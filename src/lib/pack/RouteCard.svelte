@@ -18,6 +18,10 @@
   import StaticMap from '../ui/StaticMap.svelte';
   import RoutePois from '../route/RoutePois.svelte';
   import { t, tn, num } from '../i18n.svelte.js';
+  import { phone } from '../media.svelte.js';
+  import { routeMinutes, hoursText } from '../komoot.js';
+  import { climbsDetail } from '../race/climbs-lib.js';
+  import { minOf } from '../route/routeclimbs.js';
   import { ChevronRight, Upload } from '@lucide/svelte';
 
   let { trip, onchange } = $props();
@@ -34,8 +38,22 @@
     if (route.end) out.push({ ...route.end, kind: 'end', label: plan.at(-1)?.to ?? '' });
     return out;
   });
-  const sub = $derived(route ? [`${num(Math.round(route.km))} km`, route.gainM ? `${num(Math.round(route.gainM))} Hm` : '', nights ? tn(nights, '{n} night stop', '{n} night stops') : ''].filter(Boolean).join(' · ') : t('No route yet'));
-  const foot = $derived(route ? [`${num(Math.round(route.km))} km`, nights ? tn(nights, '{n} night', '{n} nights') : '', names.join(' → ')].filter(Boolean).join(' · ') : '');
+  // Touren impeccable 4b (Noah 24.11.2026 «1-5a»): the four numbers of the route like the page of a suggestion
+  // (distance, ascent, climbs, riding time); the line under the map keeps only the night stops and the places
+  const hasProfile = $derived(!!route && (route.profile?.length > 1 || !!route.profileFine));
+  const climbN = $derived(route && hasProfile ? climbsDetail({ route, minGain: minOf(trip) }).length : null);
+  const nums = $derived(
+    route
+      ? [
+          { key: 'km', value: `${num(Math.round(route.km))}`, unit: 'km', name: t('Distance') },
+          route.gainM ? { key: 'gain', value: num(Math.round(route.gainM)), unit: 'Hm', name: t('Ascent') } : null,
+          climbN != null ? { key: 'climbs', value: num(climbN), unit: '', name: t('Climbs|race') } : null,
+          routeMinutes(route) ? { key: 'time', value: hoursText(routeMinutes(route)), unit: '', name: t('Riding time') } : null,
+        ].filter(Boolean)
+      : [],
+  );
+  const sub = $derived(route ? (nights ? tn(nights, '{n} night stop', '{n} night stops') : '') : t('No route yet'));
+  const foot = $derived(route ? names.join(' → ') : '');
 
   let msg = $state('');
   async function pick(event) {
@@ -66,6 +84,16 @@
 
 <!-- «Tour planen mit GPX» (Noah 20.10.2026 «3a und b»): the fine profile coloured by gradient and every
      climb, loaded on first use (the race code: map/ProfileStrip.svelte, race/climbs-lib.js) -->
+{#snippet figures()}
+  {#if nums.length}
+    <ul class="nums" data-route-nums>
+      {#each nums as n (n.key)}
+        <li data-route-num={n.key}><b class="num">{n.value}{#if n.unit}{' '}<small>{n.unit}</small>{/if}</b><span>{n.name}</span></li>
+      {/each}
+    </ul>
+  {/if}
+{/snippet}
+
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
     {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
@@ -76,13 +104,14 @@
   <div class="hd">
     <div>
       <h2 id="rc-h">{t('Route|map')}</h2>
-      <p class="sub num">{sub}</p>
+      {#if sub}<p class="sub num">{sub}</p>{/if}
     </div>
     {#if onchange}<label class="lk">{route ? t('Replace GPX') : t('Add GPX route')}<ChevronRight size={16} aria-hidden="true" /><input type="file" accept=".gpx,application/gpx+xml" onchange={pick} class="sr" /></label>{/if}
   </div>
   <div class="card body">
     {#if route?.line?.length > 1}
-      <StaticMap line={route.line} {marks} label={t('Map of {name}', { name: route.name || trip.title })} />
+      <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit label={t('Map of {name}', { name: route.name || trip.title })} />
+      {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />
       {@render climbs()}
@@ -90,7 +119,8 @@
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
       <a class="fuel-lk" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}<ChevronRight size={16} aria-hidden="true" /></a>
     {:else if route}
-      <p class="foot">{foot}</p>
+      {@render figures()}
+      {#if foot}<p class="foot">{foot}</p>{/if}
       {@render climbs()}
     {:else}
       <p class="none"><Upload size={20} aria-hidden="true" /><span>{t('From Komoot, Garmin or Strava: distance, climbing and a guess of the riding hours.')}</span></p>
@@ -150,6 +180,53 @@
   .body {
     display: grid;
     gap: 10px;
+  }
+  /* the key figures large, without boxes (as on the page of a tour, Tour.svelte .kpis) */
+  .nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 10px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nums li {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 2px 16px;
+    border-left: 1px solid var(--card-line);
+  }
+  .nums li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .nums b {
+    font: 700 var(--fs-sub) / 1.1 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .nums b small {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .nums span {
+    color: var(--ink-2);
+    font-size: var(--fs-tiny);
+  }
+  @media (max-width: 700px) {
+    .nums {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 0;
+    }
+    .nums li {
+      padding: 2px 16px;
+    }
+    .nums li:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
   }
   .foot {
     margin: 0;
