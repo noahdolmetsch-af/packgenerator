@@ -70,6 +70,14 @@ export const LEVEL_TEXT = {
   short: 'Several signs: maybe a shorter round today?',
 };
 
+// Unterwegs (Noah 24.11.2026 «1-5a»): the same four levels in a few words, for the one line of the closed card.
+export const SHORT_TEXT = {
+  none: 'No sleep or ride data yet',
+  ok: 'Everything in your usual range',
+  easy: 'One sign: maybe start calmly',
+  short: 'Several signs: maybe a shorter round?',
+};
+
 /* ---------- #206 «Hör-Tipp pro Tourart» ---------- */
 export const LISTEN_KEY = 'listenTips';
 const okUrl = (u) => {

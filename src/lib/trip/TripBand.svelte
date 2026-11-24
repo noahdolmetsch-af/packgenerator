@@ -50,8 +50,9 @@
 
   // weighHint: false hides the "6 not weighed" badge (v0.30.1, Noah E4: not next to the green "Day ride created" card).
   // v0.47.1 (Noah a): edit (Plan only) turns date, duration, weather and bike into chips that change the value in place.
+  // «Unterwegs · Tag 2 von 3» (Noah 24.11.2026 «1-5a»): stateWord names the state of a trip under way instead of «Geplant».
   // SN1: stateMore adds to the pill's extra («unterwegs, Tag 2 von 3»); stepText replaces «Schritt 3 von 4» in the bar.
-  let { trip, tab, kicker = '', compact = false, hint = '', action, aside = null, weighHint = true, edit = null, extra = null, stateMore = '', stepText = '', note = false, quietPlan = false, ontemplate = null, below = null } = $props();
+  let { trip, tab, kicker = '', compact = false, hint = '', action, aside = null, weighHint = true, edit = null, extra = null, stateMore = '', stateWord = '', stepText = '', note = false, quietPlan = false, ontemplate = null, below = null } = $props();
   // Impeccable 18.10.2026 (Planen 1): `below` is a snippet drawn right under the step bar (the core line of Plan)
 
   const itemsQ = liveQuery(() => db.items.toArray());
@@ -139,7 +140,7 @@
       <!-- «Tour-Pfad» (Noah 08.11.2026 «1 go A»): the way into the path of the tour, on the crumb line (no extra height), on a phone too --><a class="pfad" href={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} data-pfad-link>{t('Tour path')}<ChevronRight size={14} aria-hidden="true" /></a>
     </div>
     <div class="kline">
-      {#if stInfo?.state}<TripState state={stInfo.state} size="md" extra={stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
+      {#if stInfo?.state}<TripState state={stInfo.state} size="md" label={stateWord && stInfo.state === 'plan' ? stateWord : ''} extra={stateWord && stInfo.state === 'plan' ? stateMore : stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
       {#if kicker}<p class="kick">{kicker}</p>{/if}
       <InProgress current={trip.id} light />
       {@render extra?.()}

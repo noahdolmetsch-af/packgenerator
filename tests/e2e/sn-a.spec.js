@@ -54,8 +54,9 @@ test('SN1 Unterwegs: pill with the day, «Jetzt» card, «Notiz» main button, �
   await page.goto('./#/ride');
   await page.reload();
   const band = page.locator('.trip-band');
-  // the day is in the state pill, no kicker line of its own
-  await expect(band.locator('.kline')).toContainText(T('Planned|state'));
+  // the day is in the state pill, no kicker line of its own (Noah 24.11.2026 «1-5a»: «Unterwegs · Tag 2 von 3», not «Geplant»)
+  await expect(band.locator('.kline')).toContainText(T('On the way'));
+  await expect(band.locator('.kline')).not.toContainText(T('Planned|state'));
   await expect(band.locator('.kline')).toContainText(T('Day {n} of {total}', { n: 2, total: 3 }));
   await expect(band.locator('.kick')).toHaveCount(0);
   // the days as a quiet switch, today pressed

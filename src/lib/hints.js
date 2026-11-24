@@ -74,7 +74,7 @@ export const HINTS = {
       ['note', 'Something is missing', 'two taps and it is in the debrief'],
       ['moon', 'In the evening', 'what to charge and what to lay out for tomorrow'],
     ],
-    jumps: [['Note for the debrief', 'note-h'], ['Weather on the way', 'wx-h'], ['Charge tonight', 'chg-h']],
+    jumps: [], // Impeccable Touren (Noah 24.11.2026 «1-5a»): the three chips joined the one row under the step bar (Ride.svelte QuickLinks)
   },
   debrief: {
     lead: ['Here you look back on your rides and trips.', 'Your pace, what you learned and how trips compare, for the period you choose.'],
