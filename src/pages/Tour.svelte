@@ -26,7 +26,6 @@
   import PathHead from '../lib/ui/PathHead.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import Empty from '../lib/ui/Empty.svelte';
-  import Seg from '../lib/ui/Seg.svelte';
   import TripState from '../lib/ui/TripState.svelte';
   import MoreActions from '../lib/ui/MoreActions.svelte';
   import RenameSheet from '../lib/ui/RenameSheet.svelte';
@@ -124,10 +123,6 @@
     if (opts.mode === 'tabs') part = k;
     else document.getElementById(`tour-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  const MODE_OPTS = $derived([
-    { key: 'all', name: t('All on one page') },
-    { key: 'tabs', name: t('One at a time') },
-  ]);
 
   /* ---- values ---- */
   const secs = rideTimeS;
@@ -281,6 +276,8 @@
   const actions = $derived.by(() => {
     if (!d || d.missing) return [];
     const list = [
+      // Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): «All on one page | One at a time» is no second row of tabs, it sits here
+      { name: opts.mode === 'all' ? t('Show one part at a time') : t('Show all on one page'), explain: opts.mode === 'all' ? t('The parts as tabs; kept for every tour.') : t('The parts one below the other with a jump bar; kept for every tour.'), icon: LayoutGrid, run: () => saveOpts({ mode: opts.mode === 'all' ? 'tabs' : 'all' }) },
       { name: t('Rename'), explain: t('Your own name; Strava keeps its own.'), icon: Pencil, run: () => (renaming = true) },
       { name: t('Correct values'), explain: t('km, Hm and time; Strava’s value stays visible.'), icon: SlidersHorizontal, run: () => (correcting = true) },
     ];
@@ -376,7 +373,12 @@
 
   /* ---- Rückblick of activities: an own rating ---- */
   const STARS = [1, 2, 3, 4, 5];
+  // TourAnalysis says when it has nothing at all to show (no power, no heart rate, no Strava ride, no resting heart rate)
+  let anaEmpty = $state(false);
 </script>
+
+<!-- Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): on a phone the next step of a finished trip stays in reach at the bottom -->
+{#snippet againBar()}{#if phone.matches && d?.kind === 't' && (d.trip?.entries ?? []).length && d.state !== 'plan'}<button type="button" class="btn hi go" onclick={() => asTemplate(true)} data-again-bar><Repeat size={20} aria-hidden="true" />{t('Ride it again')}</button>{/if}{/snippet}
 
 {#if d === undefined}
   <Skeleton rows={5} />
@@ -395,7 +397,7 @@
     {#if steps}
       <!-- «Eine Tour, eine Seite» (UI-Ziele #5): the same head and step tabs on every step of the trip; here «Auswertung» -->
       <div class="tband" data-tour-steps>
-        <TripBand trip={d.trip} tab="analysis" note>
+        <TripBand trip={d.trip} tab="analysis" note="line" action={againBar}>
           {#snippet extra()}{@render headExtra()}<span class="tmore"><MoreActions title={name} label={t('More for {what}', { what: name })} {actions} /></span>{/snippet}
         </TripBand>
       </div>
@@ -416,14 +418,6 @@
         <a class="btn hi" href={planned.href} onclick={() => openTrip(d.trip.id)} data-tour-planned-go>{t(STEP_GO[planned.key] ?? 'Continue to Pack')}<ChevronRight size={16} aria-hidden="true" /></a>
       </div>
     {/if}
-    <!-- 0.174 (#18 Lernschleife): one question after the tour, at most one card a day -->
-    {#if d.kind === 't' && steps}<TourAsk {d} {key} {over} />{/if}
-    <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess made while planning next to how it felt -->
-    {#if d.kind === 't'}<ExpectCard {d} />{/if}
-    <!-- Persönliches Lernen Idee 5 (Noah 04.11.2026 «5a»): after the Rückblick, what worked can be kept as a recipe -->
-    <RecipeCard {d} />
-    <!-- Persönliches Lernen Idee 4 (Noah 04.11.2026 «2a»): ridden km a quarter or more away from the plan → one tap says why -->
-    {#if d.kind === 't' && changeKind(d.trip, d.row?.km)}<ReasonPick trip={d.trip} kind={changeKind(d.trip, d.row?.km)} km={{ plan: d.trip.route?.km, real: d.row?.km }} />{/if}
     {#if d.kind === 't' && !steps}
       <!-- Gesamttest 20.10.2026 (journey): a trip's two pages lead to each other; the Rückblick has «Tour-Seite ansehen ›» -->
       <ul class="rowlist" aria-label={t('Look back|tour')}>
@@ -438,7 +432,6 @@
           <button type="button" class="tp-chip" class:on={opts.mode === 'all' && seen === p.key} role={opts.mode === 'tabs' ? 'tab' : null} aria-selected={opts.mode === 'tabs' ? part === p.key : null} aria-pressed={opts.mode === 'tabs' ? null : false} onclick={() => go(p.key)} data-part={p.key}>{t(p.name)}</button>
         {/each}
       </div>
-      <div class="vm"><Seg full={false} label={t('Show')} value={opts.mode} options={MODE_OPTS} onchange={(v) => saveOpts({ mode: v })} /></div>
     </nav>
 
     <!-- Noah 20.10.2026 «die seitlichen Leerflächen nutzen»: on a computer the values on the left, memories, photos and gear on the right; on a phone one below the other -->
@@ -487,6 +480,13 @@
         {/if}
         <!-- Noah 20.10.2026 «1:1 die details aus komoot»: the fine profile by gradient and the speed profile, when Strava sent the course -->
         {#if hasCourse}<TourCourse acts={d.acts} trip={d.trip} moving={row.dauer} elapsed={row.verstr} onkm={(f) => (frac = f)} />{:else if prof.length > 1}<TourProfile points={prof} onpoint={(f) => (frac = f)} />{/if}
+        <!-- Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): the questions and the guess stand under the numbers and the map, not before them -->
+        <!-- 0.174 (#18 Lernschleife): one question after the tour, at most one card a day -->
+        {#if d.kind === 't' && steps}<TourAsk {d} {key} {over} />{/if}
+        <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess made while planning next to how it felt -->
+        {#if d.kind === 't'}<ExpectCard {d} />{/if}
+        <!-- Persönliches Lernen Idee 4 (Noah 04.11.2026 «2a»): ridden km a quarter or more away from the plan → one tap says why -->
+        {#if d.kind === 't' && changeKind(d.trip, d.row?.km)}<ReasonPick trip={d.trip} kind={changeKind(d.trip, d.row?.km)} km={{ plan: d.trip.route?.km, real: d.row?.km }} />{/if}
       </section>
     {/if}
 
@@ -515,9 +515,9 @@
             {/if}
           </div>
           {/if}
-          <TourAnalysis {d} />
+          <TourAnalysis {d} bind:empty={anaEmpty} />
         </div>
-        {#if d.acts.length > 1 || d.kind === 't'}
+        {#if (d.acts.length > 1 || d.kind === 't') && !(anaEmpty && !d.acts.length)}
           <h3 class="h3">{d.acts.length ? tn(d.acts.length, '{n} activity of this tour', '{n} activities of this tour') : t('No Strava activity on these days.')}</h3>
           {#if d.acts.length}
             <ul class="card acts" data-tour-acts>
@@ -620,6 +620,8 @@
 
     <section class="part-s" aria-labelledby="th-make" data-tour-make>
       <div class="sh"><h2 id="th-make">{t('Make something of it')}</h2></div>
+      <!-- Persönliches Lernen Idee 5 (Noah 04.11.2026 «5a»): after the Rückblick, what worked can be kept as a recipe; Noah 24.11.2026 «1-5a»: the first line of «Make something of it» -->
+      <RecipeCard {d} />
       <div class="make">
         {#if d.kind === 't' && (d.trip?.entries ?? []).length}
           <button type="button" class="btn" onclick={() => asTemplate(true)} data-again><Repeat size={16} aria-hidden="true" />{t('Ride it again')}</button>

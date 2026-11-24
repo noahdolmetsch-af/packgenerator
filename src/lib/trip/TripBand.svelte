@@ -140,7 +140,7 @@
       <!-- «Tour-Pfad» (Noah 08.11.2026 «1 go A»): the way into the path of the tour, on the crumb line (no extra height), on a phone too --><a class="pfad" href={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} data-pfad-link>{t('Tour path')}<ChevronRight size={14} aria-hidden="true" /></a>
     </div>
     <div class="kline">
-      {#if stInfo?.state}<TripState state={stInfo.state} size="md" label={stateWord && stInfo.state === 'plan' ? stateWord : ''} extra={stateWord && stInfo.state === 'plan' ? stateMore : stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
+      {#if stInfo?.state && !(note === 'line' && stInfo.state === 'rated')}<TripState state={stInfo.state} size="md" label={stateWord && stInfo.state === 'plan' ? stateWord : ''} extra={stateWord && stInfo.state === 'plan' ? stateMore : stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
       {#if kicker}<p class="kick">{kicker}</p>{/if}
       <InProgress current={trip.id} light />
       {@render extra?.()}
@@ -181,7 +181,7 @@
     <StepBar {trip} tabs={stepsOf(trip)} {status} current={tab} onpick={() => openTrip(trip.id)} />
   </div>
   {@render below?.()}
-  {#if note && stInfo?.state}<div class="stnote"><StateNote {trip} info={stInfo} {debrief} {tab} {ontemplate} bike={byBike} {quietPlan} /></div>{/if}
+  {#if note && stInfo?.state}<div class="stnote"><StateNote {trip} info={stInfo} {debrief} {tab} {ontemplate} bike={byBike} {quietPlan} line={note === 'line'} /></div>{/if}
 </section>
 {#if tz2.ask === trip.id}<ReopenSheet {trip} rated={stInfo?.state === 'rated'} onclose={() => (tz2.ask = null)} />{/if}
 {#if factOpen && edit}<FactSheet field={factOpen} {trip} bikes={allBikes} {edit} onclose={() => (factOpen = null)} />{/if}
