@@ -10,6 +10,7 @@ Nichts Sichtbares geändert, nur drei neue Browser-Tests, die Landkarte kennt je
 - `tests/e2e/alltagsweg-wi-gahts.spec.js`: Heute sagt, was wartet, «Los» öffnet das Fenster, eine Frage pro Bildschirm, Hauptknopf und Fenster liegen auch bei 1440×800 ganz im Bild, beantworten, speichern, nach dem Neuladen wird nicht noch einmal gefragt, die Antwort steht im Verlauf.
 - `tests/e2e/alltagsweg-suchen.spec.js`: von Heute aus «Erholung» suchen, die Seite öffnen (Titel, nichts schiebt zur Seite), ein unbekanntes Wort lässt einen Weg offen, zurück auf Heute.
 - `tests/e2e/alltagsweg-challenge.spec.js`: Challenge «Draussen» +30 Minuten mit «Rückgängig» auf Heute, die Meditation über die Suche, die Meditations-Challenge starten und ihre Karte sehen, zurück auf Heute.
+- `tests/e2e/alltagsweg-auswerten.spec.js`: von Heute über die Navigation zu Auswerten (die Antwort des Tages steht vorn), Reiter Woche (Stunden, Diagramm), Reiter Verlauf (drei Kurven, Jahre), zurück auf Heute.
 - `scripts/test-landkarte.mjs` zählt `alltagsweg-*`, `ablauf-*` und `flow` als Etage 1 (Alltagswege); die Tabelle hat eine Spalte dafür.
 - `docs/tests.md`: die zwölf Alltagswege mit Stand (neu, Durchspiel, offen).
 
@@ -29,5 +30,5 @@ Nichts Sichtbares geändert, nur drei neue Browser-Tests, die Landkarte kennt je
 - Tests auf den neuen App-Stand bringen: Schritt 1 erledigt (PR 1800), Schritt 2 zur Hälfte (Wege 1 bis 3 neu).
 
 ## Prüfschritte
-1. `npx playwright test tests/e2e/alltagsweg-morgen.spec.js tests/e2e/alltagsweg-tag-planen.spec.js tests/e2e/alltagsweg-wi-gahts.spec.js tests/e2e/alltagsweg-suchen.spec.js tests/e2e/alltagsweg-challenge.spec.js` ist auf Handy und Computer grün (lokal je 3 bis 8 Läufe grün).
+1. `npx playwright test tests/e2e/alltagsweg-morgen.spec.js tests/e2e/alltagsweg-tag-planen.spec.js tests/e2e/alltagsweg-wi-gahts.spec.js tests/e2e/alltagsweg-suchen.spec.js tests/e2e/alltagsweg-challenge.spec.js tests/e2e/alltagsweg-auswerten.spec.js` ist auf Handy und Computer grün (lokal je 3 bis 8 Läufe grün).
 2. `node scripts/test-landkarte.mjs` zeigt in der Zeile «Ganze App» die Alltagswege.

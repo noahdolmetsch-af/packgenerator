@@ -67,7 +67,7 @@ Entwurf vom 26.11.2026, Noah ändert die Liste. «Neu» heisst: in Schritt 2 geb
 | 4 | Tour vorbereiten und packen | `ablauf-packen.spec.js`, `flow.spec.js` | Durchspiel |
 | 5 | Unterwegs und zurück: Rückblick, Gipfelbuch | `ablauf-nachdertour.spec.js`, erster Fall in `gipfelbuch.spec.js` | Durchspiel |
 | 6 | Velo pflegen | Teil von `ablauf-alltag.spec.js` | Durchspiel |
-| 7 | Auswerten: Woche, Verlauf, Zusammenhänge | – | offen |
+| 7 | Auswerten: Heute, Woche, Verlauf (Zusammenhänge folgen) | `alltagsweg-auswerten.spec.js` | neu |
 | 8 | Suchen und Finden: Stichwort auf Heute, Seite öffnen, ein unbekanntes Wort lässt einen Weg offen | `alltagsweg-suchen.spec.js` | neu |
 | 9 | Meditation und Challenge: +30 Min mit Rückgängig, Meditation über die Suche, Challenge starten | `alltagsweg-challenge.spec.js` | neu |
 | 10 | Wochenplan: Woche planen, Einheit abhaken | Teil von `ablauf-alltag.spec.js` (alte Fassung) | Durchspiel |
@@ -89,7 +89,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | Nr. | Schritt | Stand |
 | --- | --- | --- |
 | 1 | Test-Landkarte (diese Seite und das Skript) | erledigt, PR 1800 |
-| 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3, 8 und 9 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt, 7 und 11 offen |
+| 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3 und 7 bis 9 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt, 11 offen |
 | 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | offen |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | offen |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | offen |
