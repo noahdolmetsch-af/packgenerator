@@ -43,7 +43,7 @@ const fits = async (page, where) => {
   expect(sw, `${where}: Seite ${sw} px breit, Fenster ${width} px`).toBeLessThanOrEqual(width);
 };
 
-test('Weg Tag planen: ansehen, Eintrag anlegen, Tag planen, zurücknehmen, anderer Tag, zurück auf heute', async ({ page, context }) => {
+test('Weg Tag planen: look, add an entry, plan the day, undo, another day, back to today', async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await page.clock.install({ time: new Date(D0) });

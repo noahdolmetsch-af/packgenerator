@@ -48,7 +48,7 @@ const fits = async (page, where) => {
 /** Ein sichtbarer Link zu einer Adresse (am Handy in der Leiste, am Computer in der Seitenleiste). */
 const link = (page, hash) => page.locator(`a[href="${hash}"]:visible`).first();
 
-test('Weg Morgen: Heute, eine Einheit abhaken, Mein Tag ansehen, zurück auf Heute', async ({ page, context }, info) => {
+test('Weg Morgen: Heute, tick one session, look at Mein Tag, back to Heute', async ({ page, context }, info) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await page.clock.install({ time: new Date(D0) });
