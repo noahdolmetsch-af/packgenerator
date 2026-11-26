@@ -71,7 +71,7 @@ Entwurf vom 26.11.2026, Noah ändert die Liste. «Neu» heisst: in Schritt 2 geb
 | 8 | Suchen und Finden: Stichwort auf Heute, Seite öffnen, ein unbekanntes Wort lässt einen Weg offen | `alltagsweg-suchen.spec.js` | neu |
 | 9 | Meditation und Challenge: +30 Min mit Rückgängig, Meditation über die Suche, Challenge starten | `alltagsweg-challenge.spec.js` | neu |
 | 10 | Wochenplan: Woche planen, Einheit abhaken | Teil von `ablauf-alltag.spec.js` (alte Fassung) | Durchspiel |
-| 11 | Alles selbst ändern: anlegen, umbenennen, löschen mit Rückgängig | – | offen |
+| 11 | Alles selbst ändern: in Mein Tag anlegen, ändern, löschen mit Rückgängig; bei Gelernt löschen (mit Frage) und zurücknehmen | `alltagsweg-selbst-aendern.spec.js` | neu |
 | 12 | Daten sichern: Backup schreiben und zurückspielen | Szenario S6 im Gesamttest, Live-Check | Durchspiel |
 
 Beim Bauen zeigte sich: Der erste Fall in `ablauf-alltag.spec.js` heisst «Mein Tag», prüft aber den Assistenten (`#/assistent`) und nicht die heutige Seite Mein Tag (`#/day`). Das ist ein Beispiel für «veraltet»; der Fall kommt in Schritt 6 an die Reihe, der heutige Mein Tag hat jetzt seinen Weg (Nr. 2).
@@ -89,7 +89,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | Nr. | Schritt | Stand |
 | --- | --- | --- |
 | 1 | Test-Landkarte (diese Seite und das Skript) | erledigt, PR 1800 |
-| 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3 und 7 bis 9 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt, 11 offen |
+| 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3, 7 bis 9 und 11 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt (alle zwölf stehen, der Teil «umbenennen» bei Weg 11 kommt mit Schritt 6) |
 | 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | offen |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | offen |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | offen |
