@@ -16,8 +16,8 @@ Das Skript ändert und löscht nichts. Es ordnet jede Datei in `tests/*.test.js`
 
 | Etage | Was | Prüft vor allem | Wo | Wann |
 | --- | --- | --- | --- | --- |
-| 1 Alltagswege | je ein Test pro Weg, den Noah wirklich geht (Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch …) | Klarheit: der Weg gelingt, ohne zu stecken, mit Absprung am Ende | kommt mit Schritt 2 | jeder PR; nachts zu vier Tageszeiten |
-| 2 Wächter | prüfen die ganze App: `guard`, `flow`, `tippzahl`, `functions`, `heimat`, `tote-knoepfe`, `seitengroesse`, `fenster-nie-abgeschnitten`, `wege-waechter`, `a11y`, dazu Gesamttest, Nacht-Rundgang, Live-Check | Klarheit und Auffindbarkeit für jede Seite: ein Titel, nie abgeschnitten, höchstens 3 Tipps, kein toter Knopf | `tests/e2e/` | die ersten sechs in jedem PR; alles nachts |
+| 1 Alltagswege | je ein Test pro Weg, den Noah wirklich geht: die neuen `alltagsweg-*` und die Durchspiele von 22.10.2026 (`ablauf-*`, `flow`) | Klarheit: der Weg gelingt, ohne zu stecken, mit Absprung am Ende | `tests/e2e/` | jeder PR (kommt in die Kern-Liste, Schritt 5); nachts zu vier Tageszeiten |
+| 2 Wächter | prüfen die ganze App: `guard`, `tippzahl`, `functions`, `heimat`, `tote-knoepfe`, `seitengroesse`, `fenster-nie-abgeschnitten`, `wege-waechter`, `a11y`, dazu Gesamttest, Nacht-Rundgang, Live-Check | Klarheit und Auffindbarkeit für jede Seite: ein Titel, nie abgeschnitten, höchstens 3 Tipps, kein toter Knopf | `tests/e2e/` | die ersten sechs in jedem PR; alles nachts |
 | 3 Bereichstests | Browser-Tests je Bereich der App | was ein Bereich leistet, am Ergebnis gemessen | `tests/e2e/*.spec.js` | im PR die Dateien der geänderten Seite; nachts alle |
 | 4 Unit-Tests | Rechenlogik, Daten, Regel-Wächter (App-Stand, Gruppen, Regeln-Doku) | Richtigkeit der Zahlen und Daten | `tests/*.test.js` | jeder PR |
 
@@ -52,8 +52,29 @@ Jede Test-Datei gehört zu genau einem Bereich. Die Bereiche folgen den Zeilen i
 - Gruppen, Freunde und Mini-Apps
 - Kochen und Alltag
 - Aussehen und Bedienung
-- Ganze App (Gesamttest, Nacht-Rundgang, Live-Check)
+- Ganze App (Alltagswege, Gesamttest, Nacht-Rundgang, Live-Check)
 - Sonstiges (noch nicht zugeordnet)
+
+## Die zwölf Alltagswege
+
+Entwurf vom 26.11.2026, Noah ändert die Liste. «Neu» heisst: in Schritt 2 gebaut. «Durchspiel» heisst: es gibt schon einen Weg von 22.10.2026, der zu Etage 1 gezählt wird, aber noch nicht alles von heute prüft. «Offen» heisst: noch kein Weg am Stück.
+
+| Nr. | Weg | Test | Stand |
+| --- | --- | --- | --- |
+| 1 | Morgen: Heute öffnen, abhaken, zu Mein Tag, zurück | `alltagsweg-morgen.spec.js` | neu |
+| 2 | Mein Tag: ansehen, Eintrag anlegen, Tag planen, zurücknehmen, anderer Tag | `alltagsweg-tag-planen.spec.js` | neu |
+| 3 | Wi gaht's: Runde beantworten, gespeichert, nur einmal gefragt, Fenster im Bild | `alltagsweg-wi-gahts.spec.js` | neu |
+| 4 | Tour vorbereiten und packen | `ablauf-packen.spec.js`, `flow.spec.js` | Durchspiel |
+| 5 | Unterwegs und zurück: Rückblick, Gipfelbuch | `ablauf-nachdertour.spec.js`, erster Fall in `gipfelbuch.spec.js` | Durchspiel |
+| 6 | Velo pflegen | Teil von `ablauf-alltag.spec.js` | Durchspiel |
+| 7 | Auswerten: Woche, Verlauf, Zusammenhänge | – | offen |
+| 8 | Suchen und Finden: eine versteckte Funktion über die Suche | – | offen |
+| 9 | Meditation und Challenge | – | offen |
+| 10 | Wochenplan: Woche planen, Einheit abhaken | Teil von `ablauf-alltag.spec.js` (alte Fassung) | Durchspiel |
+| 11 | Alles selbst ändern: anlegen, umbenennen, löschen mit Rückgängig | – | offen |
+| 12 | Daten sichern: Backup schreiben und zurückspielen | Szenario S6 im Gesamttest, Live-Check | Durchspiel |
+
+Beim Bauen zeigte sich: Der erste Fall in `ablauf-alltag.spec.js` heisst «Mein Tag», prüft aber den Assistenten (`#/assistent`) und nicht die heutige Seite Mein Tag (`#/day`). Das ist ein Beispiel für «veraltet»; der Fall kommt in Schritt 6 an die Reihe, der heutige Mein Tag hat jetzt seinen Weg (Nr. 2).
 
 ## Was die Merkmale bedeuten
 
@@ -67,8 +88,8 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 
 | Nr. | Schritt | Stand |
 | --- | --- | --- |
-| 1 | Test-Landkarte (diese Seite und das Skript) | dieser PR |
-| 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; je Weg ein PR, nur neue Tests | offen |
+| 1 | Test-Landkarte (diese Seite und das Skript) | erledigt, PR 1800 |
+| 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt, 7 bis 9 und 11 offen |
 | 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | offen |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | offen |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | offen |

@@ -16,7 +16,7 @@ describe('scripts/test-landkarte.mjs', () => {
     expect(rows.filter((r) => r.etage.startsWith('4')).length).toBe(unit);
     expect(new Set(rows.map((r) => r.path)).size).toBe(rows.length);
     for (const r of rows) {
-      expect(r.etage, r.path).toMatch(/^[234] /);
+      expect(r.etage, r.path).toMatch(/^[1234] /);
       expect(r.area, r.path).toBeTruthy();
     }
   });
@@ -31,6 +31,11 @@ describe('scripts/test-landkarte.mjs', () => {
     expect(areaOf('xyz-unbekannt', "await page.goto('#/trips/fuel'); await page.goto('#/trips');")).toBe('Touren');
     expect(areaOf('xyz-unbekannt')).toBe(SONST);
     expect(routeAreaOf("page.goto('#/pack')")).toBe('Packen');
+  });
+
+  it('counts the walks of everyday life as etage 1', () => {
+    const walks = rows.filter((r) => r.etage.startsWith('1')).map((r) => r.name);
+    for (const n of ['alltagsweg-morgen', 'alltagsweg-tag-planen', 'alltagsweg-wi-gahts', 'ablauf-packen', 'flow']) expect(walks, n).toContain(n);
   });
 
   it('writes a table with one row per area and a total', () => {

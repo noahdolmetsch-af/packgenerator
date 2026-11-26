@@ -47,9 +47,11 @@ export const SONST = 'Sonstiges';
 /** Namen aus der Zeit der Bauschritte: Version, Paket, Etappe (sagen nichts über den Teil der App). */
 export const BAUSCHRITT_NAME = /^(v0\d+|ap\d+|pf$|sn\d?[a-z]*\d?[a-z]*$|sn-[a-z]$|at1|aj1|hg1|tz\d|stage\d|teil2|abnahme|etappe|calm\d|paket|ws\d|s2-|detail\d|bugfixes\d|weigh\d|gpx\d|list\d|trips0?301|home-?0460|material0472|review044|wardrobe04\d|velo2610|rueckblick049|q1km|m4b|a-einzeln|b-einzeln|impeccable2?-)/;
 
-/** Etage 1 (Alltagswege) gibt es erst mit Schritt 2; Etage 2 sind die Wächter, die die ganze App prüfen. */
+/** Etage 1: die Alltagswege. Neue heissen `alltagsweg-*`; dazu zählen die Durchspiele von 22.10.2026 (`ablauf-*`) und der Weg einer Tour (`flow`). */
+export const ALLTAGSWEG = /^(alltagsweg-|ablauf-|flow$)/;
+/** Etage 2: die Wächter, die die ganze App prüfen. */
 export const WAECHTER = new Set([
-  'guard', 'flow', 'tippzahl', 'functions', 'heimat', 'tote-knoepfe', 'seitengroesse', 'fenster-nie-abgeschnitten',
+  'guard', 'tippzahl', 'functions', 'heimat', 'tote-knoepfe', 'seitengroesse', 'fenster-nie-abgeschnitten',
   'wege-waechter', 'a11y', 'durchklick', 'ausprobieren',
 ]);
 
@@ -88,7 +90,7 @@ function walk(dir, ext, out = []) {
 /** Etage und Art einer Datei, aus ihrem Pfad. */
 export function etageOf(path, name) {
   if (/^tests\/e2e\/(gesamttest|nachtrundgang|live)\//.test(path)) return '2 Wächter (nachts)';
-  if (/^tests\/e2e\//.test(path)) return WAECHTER.has(name) ? '2 Wächter' : '3 Bereichstest';
+  if (/^tests\/e2e\//.test(path)) return ALLTAGSWEG.test(name) ? '1 Alltagsweg' : WAECHTER.has(name) ? '2 Wächter' : '3 Bereichstest';
   return '4 Unit-Test';
 }
 
@@ -104,7 +106,7 @@ export function landkarte(root = '.') {
     return {
       path,
       name,
-      area: /\/(gesamttest|nachtrundgang|live)\//.test(path) ? 'Ganze App' : areaOf(name, text),
+      area: /\/(gesamttest|nachtrundgang|live)\//.test(path) || ALLTAGSWEG.test(name) ? 'Ganze App' : areaOf(name, text),
       etage: etageOf(path, name),
       lines: text.split('\n').length,
       cases: (text.match(/^\s*(?:test|it)(?:\.each)?\s*\(/gm) ?? []).length,
@@ -121,9 +123,10 @@ export function landkarte(root = '.') {
 export function summary(rows) {
   const by = new Map();
   for (const r of rows) {
-    const s = by.get(r.area) ?? { area: r.area, unit: 0, browser: 0, waechter: 0, cases: 0, alt: 0, wartezeiten: 0, quelltext: 0 };
+    const s = by.get(r.area) ?? { area: r.area, unit: 0, browser: 0, wege: 0, waechter: 0, cases: 0, alt: 0, wartezeiten: 0, quelltext: 0 };
     if (r.etage.startsWith('4')) s.unit++;
     else if (r.etage.startsWith('3')) s.browser++;
+    else if (r.etage.startsWith('1')) s.wege++;
     else s.waechter++;
     s.cases += r.cases;
     if (r.bauschrittName || r.versionImKopf) s.alt++;
@@ -138,10 +141,10 @@ export function toMarkdown(rows) {
   const s = summary(rows);
   const sum = (k) => s.reduce((n, x) => n + x[k], 0);
   const lines = [
-    '| Bereich | Unit-Dateien | Browser-Dateien | Wächter | Fälle | Alt (Name oder Kopf) | Feste Wartezeiten | Liest Quelltext |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
-    ...s.map((x) => `| ${x.area} | ${x.unit} | ${x.browser} | ${x.waechter} | ${x.cases} | ${x.alt} | ${x.wartezeiten} | ${x.quelltext} |`),
-    `| **Zusammen** | ${sum('unit')} | ${sum('browser')} | ${sum('waechter')} | ${sum('cases')} | ${sum('alt')} | ${sum('wartezeiten')} | ${sum('quelltext')} |`,
+    '| Bereich | Unit-Dateien | Browser-Dateien | Alltagswege | Wächter | Fälle | Alt (Name oder Kopf) | Feste Wartezeiten | Liest Quelltext |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    ...s.map((x) => `| ${x.area} | ${x.unit} | ${x.browser} | ${x.wege} | ${x.waechter} | ${x.cases} | ${x.alt} | ${x.wartezeiten} | ${x.quelltext} |`),
+    `| **Zusammen** | ${sum('unit')} | ${sum('browser')} | ${sum('wege')} | ${sum('waechter')} | ${sum('cases')} | ${sum('alt')} | ${sum('wartezeiten')} | ${sum('quelltext')} |`,
   ];
   return lines.join('\n');
 }
