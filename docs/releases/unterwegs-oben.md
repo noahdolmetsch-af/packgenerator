@@ -20,6 +20,8 @@ PR #<Nummer> · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 2
 - Daten: nichts gespeichert, kein neues Feld.
 - Wächter: `tests/e2e/unterwegs-oben.spec.js` («Jetzt» vor 700 px, keine zweite Chip-Gruppe, Zeile «Bereit für heute?», Kacheln mit «alle N ›»).
 
+- Der Heimat-Wächter (`tests/e2e/heimat.spec.js`) öffnet jetzt auch die Zeile «Bereit für heute? … Mehr» (`details.uw-fold`) wie die anderen einen Tipp tiefen Klappen; der Hör-Tipp liegt hinter «Mehr».
+
 ## Entscheide (eigene Datei `docs/decisions/unterwegs-oben.md`)
 - 24.11.2026: Unterwegs, «Jetzt» zuerst (Noah «1-5a», impeccable Touren)
 
