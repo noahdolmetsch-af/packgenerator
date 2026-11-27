@@ -1,0 +1,23 @@
+// «Fehlende Gym-Einheiten» (Noah 27.11.2026 «1a 2a 3a 4a»): the watch workouts that were thrown away are offered, and they are seen
+export default {
+  title: 'Your watch workouts are not lost',
+  lead: 'Workouts of your watch called «Sport» or «Aerobic Workout» are offered for the gym, and «Count?» now stands on Active.',
+  points: [
+    { text: '«Count?» stands under the tiles of Active; on Today a quiet line says how many watch workouts do not count yet', go: { href: '#/flow', steps: [{ sel: '[data-fitbit-zaehlen]' }] } },
+    { text: 'The same sport twice in your list (Gym, Ice hockey) offers «Merge …» under the tiles', go: { href: '#/flow', steps: [{ sel: '[data-doppelt]' }] } },
+    { text: 'The tick history on Analysis › Week starts with 30 days', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-verlauf]' }] } },
+  ],
+  small: [{ box: 'new', text: 'Nothing counts by itself: a workout counts only when you tap «Count it»' }],
+  test: ['Open Active: under the tiles «Count?» lists the workouts of your watch; tap «Count it» on one and then «Undo».', 'Open Analysis › Week: the tick history shows the last 30 days.'],
+  since: [],
+  de: {
+    'Your watch workouts are not lost': 'Deine Trainings von der Uhr gehen nicht mehr verloren',
+    'Workouts of your watch called «Sport» or «Aerobic Workout» are offered for the gym, and «Count?» now stands on Active.': 'Trainings deiner Uhr mit dem Namen «Sport» oder «Aerobic Workout» werden fürs Gym angeboten, und «Zählen?» steht jetzt auf Aktiv.',
+    '«Count?» stands under the tiles of Active; on Today a quiet line says how many watch workouts do not count yet': '«Zählen?» steht auf Aktiv unter den Kacheln; auf Heute sagt eine ruhige Zeile, wie viele Trainings der Uhr noch nicht zählen',
+    'The same sport twice in your list (Gym, Ice hockey) offers «Merge …» under the tiles': 'Steht dieselbe Sportart zweimal in deiner Liste (Gym, Eishockey), bietet Aktiv unter den Kacheln «Zusammenlegen …» an',
+    'The tick history on Analysis › Week starts with 30 days': 'Der Haken-Verlauf auf Auswerten › Woche beginnt mit 30 Tagen',
+    'Nothing counts by itself: a workout counts only when you tap «Count it»': 'Nichts zählt von selbst: Ein Training zählt erst, wenn du «Zählen» tippst',
+    'Open Active: under the tiles «Count?» lists the workouts of your watch; tap «Count it» on one and then «Undo».': 'Öffne Aktiv: Unter den Kacheln listet «Zählen?» die Trainings deiner Uhr; tippe bei einem auf «Zählen» und danach auf «Rückgängig».',
+    'Open Analysis › Week: the tick history shows the last 30 days.': 'Öffne Auswerten › Woche: Der Haken-Verlauf zeigt die letzten 30 Tage.',
+  },
+};

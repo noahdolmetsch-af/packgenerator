@@ -16,7 +16,7 @@ const read = () => {
 
 export const hakenSpan = $state({ v: read() });
 
-/** Choose a period (any other value falls back to 10 days) and remember it. */
+/** Choose a period (any other value falls back to 30 days) and remember it. */
 export function pickSpan(v) {
   hakenSpan.v = spanOf(v);
   try {

@@ -9,7 +9,7 @@ import { addDays, entriesFor, normAct, RINGS } from '../flow.js';
 
 /** The periods to choose, in days ending today. */
 export const SPANS = [10, 30, 90, 365];
-export const SPAN_DEFAULT = 10;
+export const SPAN_DEFAULT = 30; // was 10 (Noah 27.11.2026 «4a»: the gym ticks of the last two weeks were out of sight)
 /** From this many days on a column is a week, not a day. */
 export const WEEK_FROM = 32;
 

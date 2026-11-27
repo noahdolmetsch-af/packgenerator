@@ -1,7 +1,7 @@
 <script>
   /**
    * «Haken-Verlauf» (Noah 27.11.2026 «3a»): the card on top of Auswerten › Woche. All activities (rows) against the days (columns): at a glance
-   * on which days you ticked what. 10 days at first; 30 days, 3 months and a year with a tap (the choice stays on this device). From
+   * on which days you ticked what. 30 days at first (Noah 27.11.2026 «4a»); 10 days, 3 months and a year with a tap (the choice stays on this device). From
    * 32 days on a column is a week and its shade says on how many days of it there was a tick. Only looking: a tick is added or
    * taken back on Heute (Tick off) or with «Later» in the tick window, never here. The rules are flow/hakenverlauf.js.
    * acts, log: the activities and the log the page already read; today: the local day.
