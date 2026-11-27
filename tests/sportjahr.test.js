@@ -42,6 +42,12 @@ describe('the sports', () => {
     expect(rows[2]).toMatchObject({ ca: 30, prev: { mins: 0, n: 0 } });
     expect(bySport(now)[0].prev).toBeNull();
   });
+  it('counts how many units of a sport were read from Strava (Noah 27.11.2026)', () => {
+    const l = [u('1', '2026-11-01', 'bike', 60, { stravaId: '9' }), u('2', '2026-11-02', 'bike', 30), u('3', '2026-11-03', 'bike', 45, { stravaId: '10' }), u('4', '2026-11-04', 'yoga', 30)];
+    const rows = bySport(l);
+    expect(rows.find((r) => r.sport === 'bike')).toMatchObject({ n: 3, strava: 2 });
+    expect(rows.find((r) => r.sport === 'yoga').strava).toBe(0);
+  });
   it('the biggest sports get a colour, the rest is «other»', () => {
     const rows = ['a', 'b', 'c'].map((s, i) => ({ sport: s, mins: 10 - i }));
     expect([...colourOf(rows, 2)]).toEqual([['a', 0], ['b', 1], ['c', 'other']]);

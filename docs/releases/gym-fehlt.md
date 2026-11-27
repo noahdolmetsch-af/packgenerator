@@ -7,6 +7,7 @@ PR (Nummer folgt) · 27.11.2026 · Auftrag: Noah «1a 2a 3a 4a» (Thread «Fehle
 - «Zählen?» steht auf Aktiv unter den Kacheln. Auf Heute sagt eine ruhige Zeile unter «Heute abhaken», wie viele Trainings noch nicht zählen; ein Tipp führt nach Aktiv.
 - Gibt es dieselbe Sportart zweimal (zum Beispiel Gym oder Eishockey), schlägt Aktiv «Zusammenlegen …» vor; die mit mehr Haken bleibt, danach 8 Sekunden Rückgängig.
 - Der Haken-Verlauf in Auswerten › Woche beginnt mit 30 Tagen statt 10.
+- Sportjahr bei «Alles»: unter dem Zeitraum steht «Alles von 29. August 2022 bis heute», und jede Sportart nennt «davon n aus Strava». Die Zahlen selbst sind unverändert (Strava seit 2022 plus deine Haken seit Oktober 2026).
 - «Dauer nachtragen» findet die Uhr-Dauer jetzt auch beim eigenen Gym, wenn es neben dem Standard-Gym steht.
 
 ## Was fällt weg oder rutscht tiefer
@@ -29,3 +30,4 @@ PR (Nummer folgt) · 27.11.2026 · Auftrag: Noah «1a 2a 3a 4a» (Thread «Fehle
 2. Heute: unter «Heute abhaken» steht «Die Uhr kennt … Trainings, die noch nicht zählen», ein Tipp öffnet Aktiv.
 3. Aktiv: bei zwei Gym steht «Gym steht zweimal in deiner Liste» mit «Zusammenlegen …».
 4. Auswerten › Woche: der Haken-Verlauf zeigt 30 Tage.
+5. Auswerten › Sportjahr › «Alles»: unter dem Zeitraum steht «Alles von … bis heute», bei Velo draussen steht «davon n aus Strava».

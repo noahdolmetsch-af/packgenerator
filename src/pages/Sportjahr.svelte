@@ -178,7 +178,7 @@
     const pct = Math.round((val(r) / p - 1) * 100);
     return pct === 0 ? '±0 %' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)} %`;
   };
-  const roundOf = (r) => (r.ca > 0 && metric === 'hours' ? t('{n} of it «ca.»', { n: `${hrs(r.ca)} h` }) : '');
+  const roundOf = (r) => [r.ca > 0 && metric === 'hours' ? t('{n} of it «ca.»', { n: `${hrs(r.ca)} h` }) : '', r.strava > 0 ? t('{n} of them from Strava', { n: num(r.strava) }) : ''].filter(Boolean).join(' · ');
 </script>
 
 <div class="sj" data-sportjahr>
@@ -186,6 +186,7 @@
 
   <section class="card sj-sec" aria-label={t('Period')}>
     <PeriodBar {today} hint={false} />
+    {#if mode === 'all' && win.from}<p class="hint" data-sj-from>{t('Everything from {from} until today.', { from: dayTxt(win.from, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>{/if}
     <p class="hint" data-sj-source>{t('Strava and your ticks are read together. Where no time was measured, the usual duration of the sport counts and says «ca.».')}</p>
   </section>
 
