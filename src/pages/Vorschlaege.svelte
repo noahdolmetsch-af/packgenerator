@@ -29,6 +29,7 @@
   import { mapGround, chooseGround } from '../lib/map/groundpref.svelte.js';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
+  import Technik from '../lib/vorschlaege/Technik.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
@@ -499,6 +500,7 @@
       <div class="card pad prof">
           <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
           <Untergrund cls={open.cls} />
+          <Technik tour={open} />
         </div>
       <div class="steep" data-vs-steep>
         <h3>{t('The steepest pieces')}</h3>

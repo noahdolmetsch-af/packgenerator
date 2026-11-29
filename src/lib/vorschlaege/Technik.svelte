@@ -1,0 +1,100 @@
+<script>
+  /**
+   * «Tourenvorschläge»: the technical level along a tour, from OpenStreetMap (Noah 23.11.2026 «4a», 29.11.2026 «3a»): a strip of its own under the
+   * ground strip. One question when the tour is opened, kept for a month. It says «only where someone entered it» and never guesses where nothing is.
+   */
+  import { db } from '../db.js';
+  import { t, num } from '../i18n.svelte.js';
+  import { loadTechnik, carryStretches } from './technik.js';
+
+  /** tour: the open tour (id, km, line) */
+  let { tour } = $props();
+  let rec = $state(null);
+  let state = $state('loading');
+  let tick = $state(0);
+
+  $effect(() => {
+    const cur = tour;
+    const force = tick > 0;
+    if (!cur?.line?.length) return;
+    let gone = false;
+    state = 'loading';
+    rec = null;
+    loadTechnik(db, cur, { force })
+      .then((r) => {
+        if (gone) return;
+        rec = r.rec;
+        state = r.rec ? 'ok' : r.error ? 'error' : 'none';
+      })
+      .catch(() => !gone && (state = 'error'));
+    return () => (gone = true);
+  });
+
+  const runs = $derived.by(() => {
+    const out = [];
+    const s = rec?.str ?? '';
+    for (let i = 0; i < s.length; i++) {
+      const last = out[out.length - 1];
+      if (last && last.c === s[i]) last.to = i + 1;
+      else out.push({ c: s[i], from: i, to: i + 1 });
+    }
+    return out;
+  });
+  const stretches = $derived(carryStretches(rec?.str));
+  const KEY = [
+    ['0', 'S0 or S1 (easy)'],
+    ['2', 'S2'],
+    ['3', 'S3 or harder'],
+    ['c', 'Carry or push'],
+    ['-', 'Nothing entered'],
+  ];
+</script>
+
+<div class="tk" data-vs-technik data-state={state}>
+  <h3>{t('Technique along the tour')}</h3>
+  {#if state === 'loading'}
+    <p class="note" role="status">{t('Asking OpenStreetMap …')}</p>
+    <div class="bar load" aria-hidden="true"></div>
+  {:else if state === 'ok' && rec.entered === 0 && rec.carry === 0}
+    <p class="note" data-vs-technik-empty>{t('Nobody has entered the technical level on this route in OpenStreetMap. That does not mean it is easy.')}</p>
+  {:else if state === 'ok'}
+    <svg class="bar" viewBox="0 0 {Math.max(1, rec.str.length)} 1" preserveAspectRatio="none" role="img" aria-label={t('Technical level along the tour, from OpenStreetMap, where entered')}>
+      {#each runs as r (r.from)}<rect x={r.from} y="0" width={r.to - r.from} height="1" class={`k-${r.c === '-' ? 'n' : r.c}`} />{/each}
+    </svg>
+    <ul class="key">
+      {#each KEY as [k, label] (k)}
+        {#if rec.shares[k] > 0}<li><i class={`k-${k === '-' ? 'n' : k}`}></i>{t(label)}<span class="num">{rec.shares[k]} %</span></li>{/if}
+      {/each}
+    </ul>
+    <p class="note" data-vs-technik-share>{t('Entered for {pct} % of the route, only where someone has entered it.', { pct: rec.entered })}</p>
+    {#if rec.scaleMax != null}<p class="note">{t('Hardest level entered: S{n}.', { n: rec.scaleMax })}</p>{/if}
+    {#if stretches.length}
+      <p class="carry" data-vs-technik-carry>
+        <b>{t('Carry or push')}</b>
+        {t('{n} places, about {m} m in all: {list}', { n: rec.carry, m: num(rec.carryM), list: stretches.map((s) => t('km {a}–{b}', { a: num(s.fromKm), b: num(s.toKm) })).join(', ') })}
+      </p>
+    {/if}
+  {:else if state === 'error'}
+    <p class="note" data-vs-technik-error>{t('OpenStreetMap did not answer.')}</p>
+    <button type="button" class="btn" onclick={() => tick++} data-vs-technik-retry>{t('Ask again')}</button>
+  {/if}
+</div>
+
+<style>
+  .tk { display: grid; gap: 6px; margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+  .tk h3 { margin: 0; font-size: var(--fs-sub); }
+  .bar { display: block; width: 100%; height: 12px; border-radius: 4px; overflow: hidden; }
+  .bar.load { background: var(--line); }
+  .k-0 { fill: var(--ok); background: var(--ok); }
+  .k-2 { fill: var(--warn); background: var(--warn); }
+  .k-3 { fill: var(--bad); background: var(--bad); }
+  .k-c { fill: var(--ink); background: var(--ink); }
+  .k-n { fill: var(--line); background: var(--line); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-small); color: var(--ink-2); }
+  .key li { display: flex; align-items: center; gap: 6px; }
+  .key i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+  .key .num { color: var(--ink-3); }
+  .note, .carry { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
+  .carry b { color: var(--ink); }
+  .tk .btn { justify-self: start; }
+</style>

@@ -6,6 +6,7 @@ import KANTONE from '../src/lib/vorschlaege/data/kantone.js';
 import { kmMarks, stepFor, lineKm, pointAtKm, nearestOnLine } from '../src/lib/spur/kmmarks.js';
 import { fineOfTour, coarseOfTour, kmsOf, steepest, stretchOf } from '../src/lib/vorschlaege/steil.js';
 import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP } from '../src/lib/vorschlaege/karte.js';
+import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
 import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
@@ -773,5 +774,99 @@ describe('Tourenvorschläge: dreimal so viele Touren (Noah 24.11.2026)', () => {
     expect(daysOf([mk(1, [[46, 9], [46.1, 9]]), mk(3, [[46.1, 9], [46.2, 9]])])).toEqual([]);
     expect(daysOf([mk(1, [[46, 9], [46.1, 9]]), mk(2, [[46.5, 9], [46.6, 9]])])).toEqual([]);
     expect(daysOf([mk(1, [[46, 9], [46.1, 9]]), mk(2, [[46.1, 9], [46.2, 9]])]).length).toBe(1);
+  });
+});
+
+describe('Tourenvorschläge: Technik laut OpenStreetMap', () => {
+  // a line of about 1 km going east at latitude 47 (0.0132 degrees of longitude are about 1 km)
+  const line = [[47, 8], [47, 8.0066], [47, 8.0132]];
+  const way = (tags, from, to) => ({ type: 'way', tags, geometry: [{ lat: 47, lon: from }, { lat: 47, lon: to }] });
+  it('scaleOf: liest «1+» und «2-» als 1 und 2, sonst null', () => {
+    expect(scaleOf({ 'mtb:scale': '1+' })).toBe(1);
+    expect(scaleOf({ 'mtb:scale': '2-' })).toBe(2);
+    expect(scaleOf({ 'mtb:scale': '0' })).toBe(0);
+    expect(scaleOf({ 'mtb:scale': 'x' })).toBe(null);
+    expect(scaleOf({})).toBe(null);
+    expect(scaleOf()).toBe(null);
+  });
+  it('letterOf: Tragen gewinnt vor der Stufe', () => {
+    expect(carryOf({ highway: 'steps' })).toBe(true);
+    expect(carryOf({ highway: 'path', bicycle: 'dismount' })).toBe(true);
+    expect(carryOf({ highway: 'path' })).toBe(false);
+    expect(letterOf({ highway: 'steps', 'mtb:scale': '1' })).toBe('c');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '0' })).toBe('0');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '1' })).toBe('0');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '2' })).toBe('2');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '3' })).toBe('3');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '5' })).toBe('3');
+    expect(letterOf({ highway: 'track' })).toBe('-');
+  });
+  it('technikQuery: eine Frage mit allen Wegen im Umkreis, leer ohne Linie', () => {
+    const q = technikQuery(line);
+    expect(q).toContain('[out:json]');
+    expect(q).toContain('way(around:30,47,8,');
+    expect(q).toContain('out tags geom;');
+    expect(technikQuery([[47, 8]])).toBe('');
+    expect(technikQuery(null)).toBe('');
+  });
+  it('technikOf: ein Buchstabe pro 100 m, nächster Weg im Umkreis, Anteile und Tragestellen', () => {
+    const json = { elements: [
+      way({ highway: 'path', 'mtb:scale': '1' }, 7.999, 8.0044),
+      way({ highway: 'steps' }, 8.0044, 8.0088),
+      way({ highway: 'path', 'mtb:scale': '3' }, 8.0088, 8.02),
+    ] };
+    const r = technikOf(json, line);
+    expect(r.n).toBe(r.str.length);
+    expect(r.str.length).toBe(Math.floor(lineKm(line) / 0.1) + 1);
+    expect(r.str[0]).toBe('0');
+    expect(r.str.at(-1)).toBe('3');
+    expect(r.str).toMatch(/^0+c+3+$/);
+    expect(r.carry).toBe(1);
+    expect(r.carryM).toBe((r.str.match(/c/g) ?? []).length * 100);
+    expect(r.scaleMax).toBe(3);
+    expect(r.entered).toBe(100);
+    expect(r.shares['0'] + r.shares.c + r.shares['3']).toBeGreaterThanOrEqual(98);
+  });
+  it('carryStretches: ein Stück pro Reihe von Tragestellen, in km', () => {
+    expect(carryStretches('00cc0-c3')).toEqual([{ fromKm: 0.2, toKm: 0.4 }, { fromKm: 0.6, toKm: 0.7 }]);
+    expect(carryStretches('000')).toEqual([]);
+    expect(carryStretches()).toEqual([]);
+  });
+  it('technikOf: nichts eingetragen heisst «-» und keine Höchststufe; zu kurze Linie gibt null', () => {
+    const r = technikOf({ elements: [way({ highway: 'track' }, 7.99, 8.02)] }, line);
+    expect(r.str).toMatch(/^-+$/);
+    expect(r.entered).toBe(0);
+    expect(r.scaleMax).toBe(null);
+    expect(r.carry).toBe(0);
+    expect(technikOf({ elements: [] }, [[47, 8]])).toBe(null);
+    expect(technikOf(null, line).entered).toBe(0);
+  });
+  it('technikOf: ein Weg weiter als 30 m zählt nicht', () => {
+    const far = { type: 'way', tags: { highway: 'path', 'mtb:scale': '2' }, geometry: [{ lat: 47.001, lon: 8 }, { lat: 47.001, lon: 8.02 }] };
+    expect(technikOf({ elements: [far] }, line).entered).toBe(0);
+  });
+  it('loadTechnik: hält die Antwort einen Monat, zählt Force und bei Ausfall die alte', async () => {
+    const rows = new Map();
+    const db = { meta: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) } };
+    const tour = { id: 'x1', km: lineKm(line), line };
+    let n = 0;
+    const fetcher = async () => { n++; return { ok: true, json: async () => ({ elements: [way({ highway: 'path', 'mtb:scale': '2' }, 7.99, 8.02)] }) }; };
+    const t0 = 1_700_000_000_000;
+    const a = await loadTechnik(db, tour, { fetcher, now: t0 });
+    expect(a.error).toBe(false);
+    expect(a.rec.str).toMatch(/^2+$/);
+    expect((await readTechnik(db, 'x1')).rec).toEqual(a.rec);
+    expect(rows.has(technikKey('x1'))).toBe(true);
+    await loadTechnik(db, tour, { fetcher, now: t0 + 1000 });
+    expect(n).toBe(1);
+    await loadTechnik(db, tour, { fetcher, now: t0 + 1000, force: true });
+    expect(n).toBe(2);
+    const down = async () => { throw new Error('offline'); };
+    const old = await loadTechnik(db, tour, { fetcher: down, now: t0 + TECHNIK_FRESH_MS + 1000 });
+    expect(old.error).toBe(true);
+    expect(old.rec.str).toBe(a.rec.str);
+    const other = await loadTechnik(db, { ...tour, id: 'x2' }, { fetcher: down, now: t0 });
+    expect(other).toEqual({ rec: null, error: true });
+    expect(await loadTechnik(db, { id: 'x3', line: [] }, { fetcher, now: t0 })).toEqual({ rec: null, error: false });
   });
 });
