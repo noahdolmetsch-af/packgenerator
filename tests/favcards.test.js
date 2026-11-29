@@ -79,4 +79,29 @@ describe('Favoriten with life (favlive.js)', () => {
   it('German names for the new text', () => {
     for (const k of ['Chain: {km} km overdue', '{p} of {n} packed', 'Chain in {km} km']) expect(DE[k], k).toBeTruthy();
   });
+  // «Stern an Packseite und Tour» (Noah 29.11.2026 «b»): a favourite tour says when it is and how much is packed
+  describe('a favourite tour', () => {
+    const tour = (id = 'trip1') => view(`#/tour/${encodeURIComponent(`t:${id}`)}`);
+    const live = (over = {}) => ({ today: '2026-11-29', trips: [{ id: 'trip1', startDate: '2026-12-04', days: 3 }], packed: { packed: 12, of: 20 }, packedId: 'trip1', ...over });
+    it('says the days to go, and how much is packed for the next trip', () => {
+      expect(favCards(tour(), tr, 6, live())[0].sub).toBe('In 5 days|fav · 12 of 20 packed');
+    });
+    it('says tomorrow, today and the day of a tour under way', () => {
+      expect(favCards(tour(), tr, 6, live({ today: '2026-12-03' }))[0].sub).toBe('Tomorrow|fav · 12 of 20 packed');
+      expect(favCards(tour(), tr, 6, live({ today: '2026-12-04' }))[0].sub).toBe('Day 1 of 3|fav · 12 of 20 packed');
+      expect(favCards(tour(), tr, 6, live({ today: '2026-12-05' }))[0].sub).toBe('Day 2 of 3|fav');
+    });
+    it('says nothing once it is over, for an unknown tour or a one-day tour today without packing', () => {
+      expect(favCards(tour(), tr, 6, live({ today: '2026-12-07' }))[0].sub).toBe('');
+      expect(favCards(tour('zzz'), tr, 6, live())[0].sub).toBe('');
+      expect(favCards(tour(), tr, 6, live({ trips: [{ id: 'trip1', startDate: '2026-11-29', days: 1 }], packed: null }))[0].sub).toBe('Today|countdown');
+    });
+    it('packing counts only for the next trip, and the card wears the compass', () => {
+      expect(favCards(tour(), tr, 6, live({ packedId: 'other' }))[0].sub).toBe('In 5 days|fav');
+      expect(favCards(tour(), tr, 6, live())[0].icon).toBe('compass');
+    });
+    it('German names for the new texts', () => {
+      for (const k of ['In {n} days|fav', 'Tomorrow|fav', 'Day {d} of {n}|fav', 'Packing list|fav']) expect(DE[k], k).toBeTruthy();
+    });
+  });
 });

@@ -16,7 +16,7 @@ export const FAV_SUGGESTED = 2;
 /** The icon word of a feature group (features.js FEATURE_GROUPS); a view (a page with its filter) gets the arrow. */
 const ICON = { before: 'compass', onway: 'backpack', after: 'book', bike: 'bike', active: 'leaf', data: 'save' };
 /** A view of the packing page or of a bike's pages wears the icon of its area (Noah 27.11.2026 «1, 2, 3, 4», points 1 and 4). */
-const VIEW_ICON = [[/^#\/pack(\?|$)/, 'backpack'], [/^#\/bikes(\?|$)/, 'bike']];
+const VIEW_ICON = [[/^#\/pack(\?|$)/, 'backpack'], [/^#\/bikes(\?|$)/, 'bike'], [/^#\/tour\//, 'compass']];
 export const favIcon = (p) => (p.feature ? (ICON[FEATURE[p.feature]?.group] ?? 'star') : (VIEW_ICON.find(([re]) => re.test(p.href ?? ''))?.[1] ?? 'link'));
 
 /** The cards of the tile: [{ pin, label, sub, icon }], in the order the person sees the favourites. */
