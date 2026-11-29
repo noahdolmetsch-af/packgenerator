@@ -17,7 +17,5 @@ export default {
   'The plan spreads {n} hours over this week. Your goal of every other week stays.': 'Der Plan verteilt {n} Stunden auf diese Woche. Dein Ziel für jede andere Woche bleibt.',
   'Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Dein Ziel sind {n} Std. Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b} Std.).',
   'Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b} Std.).',
-  'Back to your goal for this week.': 'Diese Woche gilt wieder dein Ziel.',
-  'This week has {n} hours.': 'Diese Woche hat {n} Stunden.',
   'Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.': 'Nur diese Woche: {n} Std. statt {m} Std. Plus und Minus ändern deinen normalen Plan.',
 };

@@ -351,16 +351,9 @@
   const setWeekHours = (h) => (hoursQueue = hoursQueue.then(() => writeHours(h)));
   async function writeHours(h) {
     const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
-    const before = weekLog(cur, monday).mode;
-    const next = setMode(cur, monday, withHours(before, h), today);
-    if (next === cur) return;
-    const at = monday;
-    await db.settings.put({ key: WEEKLOG_KEY, value: next });
-    if ((before.hours == null) === (h == null)) return; // a step of the number: no message each time
-    offerDone(h == null ? t('Back to your goal for this week.') : t('This week has {n} hours.', { n: h }), async () => {
-      const now = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
-      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(now, at, before, today) });
-    });
+    const next = setMode(cur, monday, withHours(weekLog(cur, monday).mode, h), today);
+    // no message with Undo: the window of the kind of week is open, and «Back to the goal» there takes the hours back
+    if (next !== cur) await db.settings.put({ key: WEEKLOG_KEY, value: next });
   }
 
   // ---- the units of the weekly plan: tick, move, let go, Strava ----
@@ -637,9 +630,6 @@
   <!-- «Eine Wochenansicht» (Noah 29.11.2026 «1-5a»): the week bar (arrows, «Kind: Normal ▾», «Adjust the plan») and ONE card «This week»; the rest of the
        old chip rows and the goal card moved into them (nothing is lost: the goal and the race stand in the card, the plan in «Adjust the plan») -->
   <WeekBar title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
-  <WeekLoad hint={loadHint} {monday} planned={nums.planned} {hours} onshorten={shortenWeek} />
-  <Missed items={spread.items} missing={spread.missing} goalMins={weekGoal ? weekGoal * 60 : 0} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} targets={missTargets} onpick={pickMissed} oncount={countMissed} onall={spreadAll} onother={otherMissed} onletgo={letGoMissed} />
-  <TodayFits {plan} {today} level={$formQ?.ready?.level ?? null} name={planName} onlighter={lighterToday} />
   <WeekStatus
     title={weekTitle}
     planned={t('{n} h|plan', { n: num(Math.round(weekAll.mins / 6) / 10) })}
@@ -708,6 +698,9 @@
       </section>
     {/if}
   </WeekStatus>
+  <WeekLoad hint={loadHint} {monday} planned={nums.planned} {hours} onshorten={shortenWeek} />
+  <Missed items={spread.items} missing={spread.missing} goalMins={weekGoal ? weekGoal * 60 : 0} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} targets={missTargets} onpick={pickMissed} oncount={countMissed} onall={spreadAll} onother={otherMissed} onletgo={letGoMissed} />
+  <TodayFits {plan} {today} level={$formQ?.ready?.level ?? null} name={planName} onlighter={lighterToday} />
 
   <div class="lay">
     <!-- Impeccable runde 2 (clarify): the explanation stands above the days; the week and its hours sit by the week arrows -->
