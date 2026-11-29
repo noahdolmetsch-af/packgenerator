@@ -33,6 +33,8 @@
   import { WEEKPLAN_KEY } from '../../lib/training/wochenplan.js';
   import { WEEKLOG_KEY } from '../../lib/training/wochenlog.js';
   import { UNIT_NAME } from '../../lib/training/wochenplan-text.js';
+  import ZielErreicht from '../../lib/ui/ZielErreicht.svelte'; // «Auf Kurs?» (Noah 29.11.2026 «5a»): «Ziel erreicht»
+  import { weekReached } from '../../lib/kurs.js';
   import { entryToShow, sourceKey, nthThisWeek, weekNumbers, hhmm, hoursGoal, openGoals, compareLast, nextUnit, plannedFor, plannedWeek, zoneVsPlan } from '../../lib/flow/geschafft.js';
   import { actFacts, satzLines } from '../../lib/flow/satz.js';
   import { localDay } from '../../lib/localday.js';
@@ -88,6 +90,13 @@
   const nthText = $derived(nth <= 1 ? t('The first time this week') : t('Time {n} this week', { n: nth }));
   const dayShort = (d) => fmt(d, { weekday: 'short' }).replace('.', '').slice(0, 2);
   const unitText = $derived(next ? `${fmt(next.day, { weekday: 'short' }).replace('.', '')} ${next.t} · ${t(UNIT_NAME[next.type] ?? next.type)}` : '');
+  // «Ziel erreicht» only after the tick that took the week over its goal: the minutes up to and including this tick (by its time) against the goal
+  const reached = $derived.by(() => {
+    if (!goalH || !entry) return false;
+    const key = (e) => e.at || e.day;
+    const upTo = weekNumbers(log.filter((e) => key(e) <= key(entry)), acts, entry.day).mins;
+    return weekReached({ mins: upTo, goalMins: goalH * 60, justMins: entry.min || 0 });
+  });
   const pct = $derived(goalH && week ? Math.min(100, Math.round((week.mins / 60 / goalH) * 100)) : 0);
 
   // «Der Satz nach dem Haken» (Noah 27.11.2026 «1b 2a»): two lines on top, the strongest first (rules: lib/flow/satz.js)
@@ -253,6 +262,7 @@
           <small>{tn(week.daysDone, '{n} day with training this week', '{n} days with training this week')}</small>
           {#if weekPlan}<small data-geschafft-weekplan>{t('Planned {planned} h, done {done} h', { planned: hhmm(weekPlan.planned), done: hhmm(weekPlan.done) })}</small>{/if}
         </section>
+        {#if reached}<ZielErreicht text={t('With this you reached the {h} h of the week.', { h: num(goalH) })} label={t('Set the next goal')} href="#/flow/training" data-geschafft-ziel />{/if}
 
         <section class="card gs gl" data-geschafft-goals aria-labelledby="gs-goals">
           <b id="gs-goals">{t('Weekly goals')}</b>

@@ -79,6 +79,18 @@ test('no hours bar without a goal; with a goal from the weekly plan the bar and 
   await expect(pg.locator('[data-geschafft-week] .prog')).toBeVisible();
   await expect(pg.locator('[data-geschafft-week]')).toContainText(T('of {h} h weekly goal').replace('{h}', '6'));
   await shot(page, info, 'geschafft-ziel');
+  // «Ziel erreicht» (Noah 29.11.2026 «5a»): only the tick that takes the week over its goal says so, once
+  await expect(pg.locator('[data-geschafft-ziel]')).toHaveCount(0); // 1:30 of 6 h
+  await put(page, { settings: [{ key: 'training.goal', value: { hours: 1.5 } }] });
+  await page.reload();
+  await ready(page);
+  await expect(pg.locator('[data-geschafft-ziel]')).toContainText(T('Goal reached'));
+  await expect(pg.locator('[data-geschafft-ziel] a')).toHaveAttribute('href', '#/flow/training');
+  await shot(page, info, 'geschafft-ziel-erreicht');
+  await page.goto('./#/flow/geschafft?e=g-mon');
+  await page.reload();
+  await ready(page);
+  await expect(pg.locator('[data-geschafft-ziel]')).toHaveCount(0); // Monday's tick did not reach it; the Friday one did
   expect(errors).toEqual([]);
 });
 

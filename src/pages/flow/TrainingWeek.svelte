@@ -12,6 +12,11 @@
   import QuickLinks from '../../lib/ui/QuickLinks.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
   import KindIcon from '../../lib/strava/KindIcon.svelte';
+  import KursZeile from '../../lib/ui/KursZeile.svelte';
+  import ZielErreicht from '../../lib/ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
+  import { weekKurs } from '../../lib/kurs.js';
+  import Catchup from '../../lib/training/plans/Catchup.svelte'; // «Auf Kurs?»: «Aufholplan»
+  import { aufholPlan, caughtUpPlan } from '../../lib/training/aufhol.js';
   import ZoneBar from '../../lib/strava/ZoneBar.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
@@ -316,6 +321,35 @@
     const own = suggested.reduce((a, x) => a + x.mins, 0);
     return { mins: nums.planned + own + team, goalMins: (outside > 0 ? cfg.tpHours || cfg.hours : cfg.hours) * 60 };
   });
+  // «Auf Kurs?» (Noah 29.11.2026 «1a»): the hours goal of this week, in its goal card: what you did + what the plan still holds from today on, against the goal.
+  // «geplant a von b» above counts the suggestions of days that passed, too; this line counts only what can still happen.
+  const kursWeek = $derived.by(() => {
+    if (!goalHours || monday !== mondayOf(today)) return null;
+    const end = shiftDay(monday, 7);
+    const units = wpWeek ? wpWeek.wk.units.filter((u) => !['med', 'stretch', 'rest'].includes(u.type) && shiftDay(monday, u.d) >= today && !wpWeek.log.done[u.id] && !wpWeek.log.released.includes(u.id)) : [];
+    const own = plan.filter((s) => s.day >= today && s.day < end && !doneOf(s, acts.filter((a) => a.day === s.day)));
+    const left = units.reduce((a, u) => a + u.mins, 0) + own.reduce((a, s) => a + (s.mins || 0), 0);
+    return weekKurs({ doneMins: nums.secs / 60, planLeftMins: left, goalMins: goalHours * 60 });
+  });
+  // «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under «A little behind»; missed sessions of this week that move + new light sessions for the rest, one write, one Undo
+  let catchOpen = $state(false);
+  const usualKind = $derived.by(() => {
+    const from = shiftDay(today, -28);
+    const n = {};
+    for (const a of acts) if (a.day >= from && ['bike', 'run', 'hike'].includes(a.kind)) n[a.kind] = (n[a.kind] ?? 0) + 1;
+    return Object.entries(n).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'bike';
+  });
+  const catchup = $derived.by(() => {
+    if (!catchOpen || kursWeek?.state !== 'behind') return null;
+    const now = new Date();
+    return aufholPlan({ gapMins: kursWeek.gap, kind: usualKind, seed: now.getTime().toString(36), missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: goalHours * 60, doneMins: Math.round(nums.secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+  });
+  async function applyCatchup(c) {
+    const before = plan;
+    await savePlan(caughtUpPlan(plan, c));
+    catchOpen = false;
+    offerDone(t('Catch-up plan written into the week.'), () => savePlan(before));
+  }
   // V4b2 «Lighter» / «Harder» / «Rainy week» / «Ski tour week»: the kind of the shown week (this week and next), with Undo
   const weekMode = $derived(weekLog(logOf($wlQ), monday).mode);
   const modeEditable = $derived(monday >= mondayOf(today));
@@ -489,6 +523,14 @@
         <p>{t('Hours per week, the share in Z1–Z2 and a day. Unlike under «Goals», the time counts here, not how often. All optional.')}</p>
       </div>
       <button type="button" class="btn sm" onclick={openGoal}>{t('Set a goal')}</button>
+    {/if}
+    {#if kursWeek && !goalForm}
+      {#if kursWeek.state === 'done'}
+        <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(goalHours * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : openGoal} data-week-kurs data-ziel-erreicht="week" />
+      {:else}
+        <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
+        {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
+      {/if}
     {/if}
   </section>
   {#if nextRace}

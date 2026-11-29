@@ -49,7 +49,7 @@ describe('Tour planen mit GPX: climbs of a planned route', () => {
 });
 
 describe('Tour planen mit GPX in German', () => {
-  const src = import.meta.glob(['../src/lib/route/RouteClimbs.svelte', '../src/lib/map/ProfileStrip.svelte', '../src/lib/pack/RouteCard.svelte'], { eager: true, query: '?raw', import: 'default' });
+  const src = import.meta.glob(['../src/lib/route/RouteClimbs.svelte', '../src/lib/map/ProfileStrip.svelte', '../src/lib/pack/RouteCard.svelte', '../src/lib/ui/StaticMap.svelte'], { eager: true, query: '?raw', import: 'default' });
   const ph = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
   it('every t() text has a German entry with the same placeholders', () => {
     const lit = `'((?:[^'\\\\]|\\\\.)*)'`;
@@ -65,5 +65,57 @@ describe('Tour planen mit GPX in German', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('the numbered climbs on the map (Noah 29.11.2026)', () => {
+  const line = [[47.0, 7.0], [47.0, 7.1], [47.0, 7.2], [47.0, 7.3]];
+  it('a point at km: the line scaled to the GPX distance', async () => {
+    const { pointAtKm } = await import('../src/lib/route/routeclimbs.js');
+    expect(pointAtKm(line, 0, 30)).toEqual({ lat: 47, lon: 7 });
+    const mid = pointAtKm(line, 15, 30);
+    expect(mid.lat).toBe(47);
+    expect(mid.lon).toBeCloseTo(7.15, 3);
+    expect(pointAtKm(line, 99, 30).lon).toBeCloseTo(7.3, 5);
+    expect(pointAtKm([], 3, 30)).toBeNull();
+  });
+  it('one mark per climb, in the middle of it, numbered', async () => {
+    const { climbMarks, pointAtKm } = await import('../src/lib/route/routeclimbs.js');
+    const m = climbMarks(line, [{ n: 1, key: '5', fromKm: 5 }, { n: 2, key: '20', fromKm: 20 }], 30);
+    expect(m.map((x) => [x.kind, x.label, x.key])).toEqual([['climb', '1', '5'], ['climb', '2', '20']]);
+    expect(m[1].lon).toBeGreaterThan(m[0].lon);
+    const mid = climbMarks(line, [{ n: 1, key: '0', fromKm: 0, toKm: 10 }], 30)[0];
+    expect(mid.lon).toBeCloseTo(pointAtKm(line, 5, 30).lon, 6);
+    expect(climbMarks(line, [], 30)).toEqual([]);
+  });
+  it('the riding time of a climb in whole minutes', async () => {
+    const { climbMinutes } = await import('../src/lib/route/routeclimbs.js');
+    expect(climbMinutes(0.5)).toBe(30);
+    expect(climbMinutes(0.001)).toBe(1);
+    expect(climbMinutes(null)).toBeNull();
+  });
+});
+
+describe('the climbs of a planned tour: from 4 % on average, without the flat run-in', () => {
+  const hump = (k, a, b, h) => (k < a || k > b ? 0 : h * Math.sin(((k - a) / (b - a)) * Math.PI) ** 1.1);
+  const profile = Array.from({ length: 63 }, (_, k) => [k, Math.round(450 + hump(k, 6, 12, 300) + hump(k, 24, 32, 500) + (k > 36 && k < 47 ? (k - 36) * 8 : 0))]);
+  const route = { km: 62, profile };
+  it('cuts the flat run-in off the foot (the first tenth of the gain)', async () => {
+    const { trimFoot } = await import('../src/lib/route/routeclimbs.js');
+    const flat = [[0, 450], [1, 450], [2, 450], [3, 455], [4, 520], [5, 600], [6, 700]];
+    const t = trimFoot({ fromKm: 0, toKm: 6, low: 450, top: 700 }, flat);
+    expect(t.fromKm).toBe(3);
+    expect(t.low).toBe(455);
+    expect(trimFoot({ fromKm: 0, toKm: 6, low: 450, top: 700 }, [[0, 450], [6, 700]]).fromKm).toBe(0);
+  });
+  it('keeps the climbs with 4 % or more and drops the long drift, numbered again', async () => {
+    const { planClimbs, MIN_AVG_PCT } = await import('../src/lib/route/routeclimbs.js');
+    const all = planClimbs({ route, minGain: 50 });
+    expect(MIN_AVG_PCT).toBe(4);
+    expect(all).toHaveLength(2);
+    expect(all.map((c) => c.n)).toEqual([1, 2]);
+    expect(all.every((c) => c.avg >= 4)).toBe(true);
+    expect(all[0].fromKm).toBeGreaterThanOrEqual(6); // the run-in of the first climb is cut off
+    expect(Number(all[1].key)).toBeLessThan(all[1].fromKm); // the note key stays the foot of the whole stretch
   });
 });
