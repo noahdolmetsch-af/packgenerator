@@ -37,6 +37,9 @@ describe('tageslage: the shared calculation of a day', () => {
     expect(tageslage({ day, hour: 9, level: 'normal', dry: true }).card.kind).toBe('steady');
     expect(tageslage({ day, hour: 9, level: null }).card.kind).toBe('steady');
     expect(tageslage({ day, hour: 9, level: 'rest' }).card.kind).toBe('rest');
+    // on rain too: a normal day with rain is «inside, or later», not «nothing stands out»
+    expect(tageslage({ day, hour: 9, level: 'normal', dry: false }).card.kind).toBe('wet');
+    expect(tageslage({ day, hour: 9, level: null, dry: false }).card.kind).toBe('wet');
   });
   it('evening looks to tomorrow: its plan, else its weather; at night nothing', () => {
     const plan = [{ id: 'a', day: '2026-10-10', mins: 90, zone: 4, name: 'Intervals' }];

@@ -27,12 +27,15 @@ export function tagesSatz({ level = null, azm = null, dry = null, ruf = null } =
   if (level === 'normal') return busyWeek ? calm : berg;
   if (level === 'hard') {
     if (busyWeek) return calm;
-    if (dry === false) return { kind: 'wet', text: 'Today works well, but it rains: inside, or later.', href: '#/wetter', title: 'Inside today, outside later', body: 'You feel good, but it rains today: train inside or ride later.', mainLabel: 'Open the weather', mainHref: '#/wetter' };
+    if (dry === false) return WET;
     if (berg) return berg;
     return { kind: 'berg', text: 'Today works well: which mountain calls?', href: '#/flow/gipfelbuch', title: 'Which mountain calls?', body: 'Today works well. The summit book shows where to go.', mainLabel: 'Open the summit book', mainHref: '#/flow/gipfelbuch' };
   }
   return null;
 }
+
+/** A wet day (Noah 29.11.2026 «4a»: on rain there is always something concrete): inside, or outside later. */
+export const WET = { kind: 'wet', text: 'Today works well, but it rains: inside, or later.', href: '#/wetter', title: 'Inside today, outside later', body: 'It rains today: train inside or ride later.', mainLabel: 'Open the weather', mainHref: '#/wetter' };
 
 /** The mountain that calls (gipfelbuch-ruft.js): with its name, height and distance the card says them; without, the ready sentence. */
 function bergOf(ruf) {

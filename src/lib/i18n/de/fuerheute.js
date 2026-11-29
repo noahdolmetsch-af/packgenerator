@@ -11,7 +11,7 @@ export default {
   'A busy week is behind you: today may be calm.': 'Eine aktive Woche liegt hinter dir: heute darf es ruhig sein.',
   'Show the week': 'Die Woche ansehen',
   'Inside today, outside later': 'Heute drinnen, draussen später',
-  'You feel good, but it rains today: train inside or ride later.': 'Du bist gut drauf, aber es regnet heute: drinnen trainieren oder später fahren.',
+  'It rains today: train inside or ride later.': 'Heute regnet es: drinnen trainieren oder später fahren.',
   'Open the weather': 'Wetter öffnen',
   'Which mountain calls?': 'Welcher Berg ruft?',
   'Today works well. The summit book shows where to go.': 'Heute geht es gut. Das Gipfelbuch zeigt, wohin.',

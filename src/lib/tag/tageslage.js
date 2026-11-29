@@ -12,7 +12,7 @@
  *        two «too little» one step more. Nothing leaves the device.
  * Observation, never a verdict: the card says what fits, you decide.
  */
-import { tagesSatz } from '../home/tagessatz.js';
+import { tagesSatz, WET } from '../home/tagessatz.js';
 import { shiftDays } from '../daymath.js';
 
 export const LEVELS = ['rest', 'easy', 'normal', 'hard'];
@@ -76,7 +76,7 @@ export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt 
   if (phase === 'gone') return { ...base, card: null };
   if (phase === 'tomorrow') return { ...base, card: morgen({ plan: openPlan(planNext, shiftDays(day, 1)), dryNext }) };
   // 4a: on a wet or tired day there is always something concrete; a day with no value or nothing special is «go as planned»
-  const card = tagesSatz({ level: shifted, azm, dry, ruf }) ?? STEADY;
+  const card = tagesSatz({ level: shifted, azm, dry, ruf }) ?? (dry === false ? WET : STEADY);
   return { ...base, card, clash: !!mine?.hard && (shifted === 'rest' || shifted === 'easy') };
 }
 
