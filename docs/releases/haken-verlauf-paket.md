@@ -1,6 +1,6 @@
 # Deine Haken als Liste, und jede Zahl erklärt sich
 
-PR #(Nummer folgt) · 30.11.2026 · Auftrag: Noah «2-5» und «a» (Thread «Abhaken auf einen Blick verbessern», Idee vom 29.11.2026 18:20: «ein Logbuch aller abgehakten Aktivitäten, aufklappbar, mit Datum, Uhrzeit, Gerät und was genau geloggt wurde»)
+PR #1889 · 30.11.2026 · Auftrag: Noah «2-5» und «a» (Thread «Abhaken auf einen Blick verbessern», Idee vom 29.11.2026 18:20: «ein Logbuch aller abgehakten Aktivitäten, aufklappbar, mit Datum, Uhrzeit, Gerät und was genau geloggt wurde»)
 
 ## Was ist neu
 - **Haken-Verlauf als Liste** (Auswerten › Woche, Karte «Haken-Verlauf», Schalter «Raster | Liste»): jeder Haken als Zeile mit Tag, Uhrzeit, Aktivität, was geloggt wurde (Minuten, Anzahl, Zusatz) und woher er kommt (von Hand mit Handy oder Computer, Strava, Fitbit-Uhr, Timer, Plan, Arbeitsweg). Wochen klappen auf und zu, die aktuelle ist offen. Derselbe Zeitraum-Schalter wie das Raster.
