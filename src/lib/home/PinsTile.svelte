@@ -24,7 +24,8 @@
 
   const kind = deviceKind();
   // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): what Heute knows of the next trip and the bikes, for the quiet line of a card (favlive.js)
-  let { live = null } = $props();
+  // «Favoriten einzeilig» (Noah 29.11.2026 «Einzeilig bauen», impeccable F-13): `compact` (Heute, under «Heute abhaken») is one quiet line of chips; changing opens the full tile
+  let { live = null, compact = false } = $props();
   const KEY = QUICK_KEYS[kind];
   const USED = USAGE_KEYS[kind];
 
@@ -97,6 +98,29 @@
   const reset = () => change(starter(), t('Back to the suggestions.'));
 </script>
 
+{#if compact && !editing}
+  <section class="pr" data-pins-tile data-pins-compact aria-label={t('Favourites|quick')}>
+    <div class="pr-scroll">
+      <a class="pr-star" href="#/quick" data-pins-quick aria-label={t('Favourites|quick')}><Star size={18} fill="currentColor" aria-hidden="true" /></a>
+      {#each cards as c (c.pin.id)}
+        {@const I = ICONS[c.icon] ?? Star}
+        <button type="button" class="pr-pin" data-pin={c.pin.feature || c.pin.href} onclick={() => go(c.pin)}>
+          <span class="pr-i" style:--tone={TONE[c.icon] ?? 'var(--hi)'} aria-hidden="true"><I size={16} /></span>
+          <span class="pr-name">{c.label}</span>{#if c.sub}<span class="pr-sub">{c.sub}</span>{/if}
+        </button>
+      {/each}
+      {#if !cards.length}<span class="pr-empty" data-pins-empty>{t('No favourites yet. Tap the small star on a card, or «Change favourites».')}</span>{/if}
+      {#each suggested as r (r.href)}
+        <span class="pt-chip" data-pins-suggest={r.href}>
+          <button type="button" class="pt-chip-go" aria-label={t('Add «{name}» to your favourites', { name: r.title })} onclick={() => pinSuggested(r)}><Star size={14} aria-hidden="true" />{r.title}</button>
+          <button type="button" class="pt-chip-x" aria-label={t('No, thanks')} onclick={() => noThanks(r)}><X size={14} aria-hidden="true" /></button>
+        </span>
+      {/each}
+      <button type="button" class="pr-edit" data-pins-edit aria-pressed="false" aria-label={t('Change favourites')} onclick={() => ((editing = true), (open = null), (adding = false))}><Pencil size={16} aria-hidden="true" /></button>
+    </div>
+    <button type="button" class="pt-more pr-all" data-pins-all onclick={showAll}>{t('All {n}', { n: favTotal(s) })} ›</button>
+  </section>
+{:else}
 <section class="pt" data-pins-tile aria-label={t('Favourites|quick')}>
   <div class="pt-head">
     <h2 class="pt-n"><a class="pt-nl" href="#/quick" data-pins-quick><Star size={20} fill="currentColor" aria-hidden="true" />{t('Favourites|quick')}</a></h2>
@@ -173,6 +197,7 @@
     {/if}
   {/if}
 </section>
+{/if}
 
 {#if alleOpen && Alle}
   <Alle {s} {change} {go} onclose={() => (alleOpen = false)} />
@@ -227,6 +252,91 @@
     font: inherit;
     font-size: var(--fs-small);
     cursor: pointer;
+  }
+  /* the one-line row (Noah 29.11.2026 «Einzeilig bauen»): chips that scroll sideways, «All n ›» stays at the right; the full cards live in the window «All» */
+  .pr {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .pr-scroll {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 16px 2px 0;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+  .pr-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .pr-star,
+  .pr-edit {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .pr-star {
+    color: var(--hi);
+  }
+  .pr-pin {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: min(280px, 80%);
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pr-pin:hover {
+    background: var(--paper-2);
+  }
+  .pr-i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: color-mix(in srgb, var(--tone, var(--hi)) 72%, var(--ink));
+  }
+  .pr-name {
+    flex: none;
+  }
+  .pr-sub {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 400;
+  }
+  .pr-empty {
+    flex: none;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .pr-all {
+    flex: none;
+  }
+  .pr-scroll .pt-chip {
+    flex: none;
   }
   .pt-grid {
     display: grid;

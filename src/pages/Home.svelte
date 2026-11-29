@@ -1075,12 +1075,12 @@
   // «Heute abhaken» right under the chips (Noah 23.11.2026 «1a 2a»): not in the wall then, so the cards above the wall (adventure, ideas, news …) stand under it.
   // While customising it stays a tile of the wall (move, hide, size); a wall without it shows nothing here.
   const hakenTop = $derived(!editing && ready && !emptyDevice && on('haken'));
-  // «Favoriten» (Noah 27.11.2026 «1-5a», 1a): right under the greeting, even before «Heute abhaken»; same way: not in the wall then, a tile of the wall while customising
+  // «Favoriten» (Noah 27.11.2026 «1-5a», 1a; Noah 29.11.2026 «b»: under «Heute abhaken»); same way: not in the wall then, a tile of the wall while customising
   const pinsTop = $derived(!editing && ready && !emptyDevice && on('pins'));
   const wallTiles = $derived(timeWall.filter((x) => !(hakenTop && x.id === 'haken') && !(pinsTop && x.id === 'pins')));
   const hakenTile = $derived(timeWall.find((x) => x.id === 'haken') ?? null);
   const pinsTile = $derived(timeWall.find((x) => x.id === 'pins') ?? null);
-  const keepTop = (kept) => [...(pinsTop && pinsTile ? [pinsTile] : []), ...(hakenTop && hakenTile ? [hakenTile] : []), ...kept];
+  const keepTop = (kept) => [...(hakenTop && hakenTile ? [hakenTile] : []), ...(pinsTop && pinsTile ? [pinsTile] : []), ...kept];
   const saveShown = (tiles) => saveWall(keepHidden(tiles, wall, hiddenTiles));
   const toggleTile = (id) => saveWall(onWall.has(id) ? removeTile(wall, id) : addTile(wall, id));
   // «Reset» (Noah 3a): the ready wall again; the old layout no longer counts after that
@@ -1191,8 +1191,8 @@
         {#if placeOpen}<div class="pf"><HomePlaceForm onchosen={() => (placeOpen = false)} /></div>{/if}
       </div>
     </div>
-    {#if pinsTop}<div class="pntop" data-pins-top><PinsTile live={favLive} /></div>{/if}
     {#if hakenTop}<div class="hktop" data-haken-top><HakenBlock {today} /><HakenHinweis {today} /><ZaehlenZeile {today} /></div>{/if}
+    {#if pinsTop}<div class="pntop" data-pins-top><PinsTile live={favLive} compact /></div>{/if}
     {#if ready && !editing && bannerEntries.length}<NewsBanner entries={bannerEntries} from={newsUpdate?.from ?? BEFORE} onclose={() => (bannerOff = true)} />{/if}
     <!-- «Heute neu» A: one personal sentence; the idea for today moved into «Up now» -->
     {#if sentence}<p class="say" data-say>{#each sentence as p, i (i)}{#if i}{' '}{/if}{#if p.to}<a class="jump" href={`#${p.to}`} data-say-jump onclick={(e) => jumpTo(e, p.to)}>{p.text}</a>{:else}<span class:hi={p.hi}>{p.text}</span>{/if}{/each}</p>{/if}
@@ -2550,7 +2550,7 @@
     margin: 12px 0 4px;
   }
   .pntop {
-    margin: 12px 0 4px;
+    margin: 4px 0 4px;
   }
   /* «Heute neu» A «Ein Blick» (Noah 20.10.2026 «1A»): the personal sentence, the row icons of «Up now» */
   .say {
