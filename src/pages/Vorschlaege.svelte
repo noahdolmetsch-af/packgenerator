@@ -16,6 +16,10 @@
   import { heatLines } from '../lib/heat/heat.js';
   import { DREAMS_KEY, storeOf, newDream } from '../lib/dreams.js';
   import { saveGpx } from '../lib/gpxout.js';
+  import { sortBikes } from '../lib/bikes.js';
+  import { switchTrip } from '../lib/nav.js';
+  import { planDefaults, tripFromTour, plannedOf } from '../lib/vorschlaege/planen.js';
+  import PlanSheet from '../lib/dreams/PlanSheet.svelte';
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
   import Empty from '../lib/ui/Empty.svelte';
@@ -30,10 +34,11 @@
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Technik from '../lib/vorschlaege/Technik.svelte';
+  import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
-  import { anreiseOf, dayHours } from '../lib/vorschlaege/anreise.js';
+  import { anreiseOf, dayHours, HALF_DAY_H } from '../lib/vorschlaege/anreise.js';
   import { freeToday, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
@@ -44,7 +49,7 @@
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, Car, User, CloudRain, Droplets, Shirt } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, Car, User, CloudRain, Droplets, Shirt } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -161,6 +166,7 @@
   const setQ = liveQuery(() => db.settings.bulkGet([AGENDA_KEY, ITEMS_KEY]));
   const evQ = liveQuery(() => db.gEvents.where('day').aboveOrEqual(today).limit(300).toArray().catch(() => []));
   const bikesQ = liveQuery(() => db.bikes.toArray().catch(() => []));
+  const tripsQ = liveQuery(() => db.trips.toArray().catch(() => []));
   let core = $state(null);
   let coreKey = '';
   $effect(() => {
@@ -266,10 +272,16 @@
       return r.mine ? t('About {time} at your own pace.', { time: when }) : t('About {time} at the standard pace.', { time: when });
     }
     if (r.k === 'trip') {
+      // with the real timetable (Fahrplan.svelte, only for public transport) the minutes of the first connection replace the guess
+      const rt = timetable && r.mode !== 'car' ? timetable : null;
+      const out = rt ? rt.out : r.out;
+      const bk = rt ? rt.back : r.back;
+      const day = rt ? r.day - (r.out + r.back) / 60 + (rt.out + rt.back) / 60 : r.day;
+      const half = rt ? day <= HALF_DAY_H : r.half;
       const way = r.mode === 'car' ? t('By car') : t('Public transport with the bike');
-      const from = r.fromHome ? t('from home') : t('from Zurich main station');
-      const back = r.back === r.out ? t('and the same back') : t('and {back} back', { back: minText(r.back) });
-      return `${t('Journey about {out} there', { out: minText(r.out) })} ${back} (${way}, ${from}, ${t('a rough guess')}). ${r.half ? t('The whole day is about {h}: it fits into half a day.', { h: hoursText(r.day) }) : t('The whole day is about {h}.', { h: hoursText(r.day) })}`;
+      const from = rt ? t('from {name}, from the timetable', { name: rt.home }) : r.fromHome ? t('from home') : t('from Zurich main station');
+      const back = bk === out ? t('and the same back') : t('and {back} back', { back: minText(bk) });
+      return `${t('Journey about {out} there', { out: minText(out) })} ${back} (${way}, ${from}${rt ? '' : `, ${t('a rough guess')}`}). ${half ? t('The whole day is about {h}: it fits into half a day.', { h: hoursText(day) }) : t('The whole day is about {h}.', { h: hoursText(day) })}`;
     }
     if (r.k === 'free') {
       const until = r.why === 'sunset' ? t('until sunset') : r.why === 'date' ? t('until your next appointment') : t('until the evening');
@@ -385,6 +397,26 @@
     if (n && n.away <= MAP_TAP_KM) cursorKm = Math.round((n.km / lineScale) * 100) / 100;
   }
   let note = $state('');
+  // the first real connections of the open tour ({ home, out, back } in minutes), set by Fahrplan.svelte
+  let timetable = $state(null);
+  $effect(() => {
+    openId;
+    timetable = null;
+  });
+  // «Als Tour planen» (Noah 29.11.2026 «4a»): the tour becomes a trip with its route; the form suggests the best weather day; the packing list opens
+  let plan = $state.raw(null);
+  const planned = (tour) => plannedOf($tripsQ ?? [], tour, today);
+  function planTour(tour) {
+    const old = planned(tour);
+    if (old) return switchTrip(old.id, '#/pack');
+    plan = { tour, ...planDefaults(tour, wx, today) };
+  }
+  async function makeTrip({ name, start, days, bike }) {
+    const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
+    const trip = tripFromTour(plan.tour, { name, start, days, bike }, all, items);
+    await db.trips.put(trip);
+    switchTrip(trip.id, '#/pack');
+  }
   async function keepDream(tour) {
     const st = storeOf($dreamsQ?.value);
     if (st.dreams.some((d) => d.url === sourceOf(tour))) {
@@ -549,6 +581,8 @@
       </section>
     {/if}
 
+    <Fahrplan tour={open} date={planDefaults(open, wx, today).start} rideH={hoursOf(open, pace)} bind:result={timetable} />
+
     <section class="ich-sec" aria-labelledby="vs-neu" data-vs-neu-sec>
       <div class="ich-h"><div><h2 id="vs-neu">{t('New ground on this tour')}</h2><p class="ich-hs">{t('What you have not ridden or reached yet. Your rides and Neuland are only read.')}</p></div></div>
       <div class="card pad neu">
@@ -603,17 +637,17 @@
     </section>
 
     <div class="acts">
-      {#if !phone.matches}<button type="button" class="btn hi" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>{/if}
+      {#if !phone.matches}<button type="button" class="btn hi" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={16} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
+      <button type="button" class="btn" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
       <button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
     </div>
-    {#if note && !phone.matches}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
-    <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: keep it as a dream, then plan it on its day from Dreams.')}</p>
+    {#if note}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
+    <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a trip, the packing list is ready then. Or keep it as a dream for later.')}</p>
     {#if phone.matches}
       <MainBar>
         {#snippet children()}
-          {#if isDream(open)}<a class="btn go" href="#/trips/dreams" data-vs-dreamed><Check size={20} aria-hidden="true" />{t('In your dreams|vs')}</a>
-          {:else}<button type="button" class="btn hi go" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={20} aria-hidden="true" />{t('Keep as a dream')}</button>{/if}
+          <button type="button" class="btn hi go" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={20} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>
         {/snippet}
       </MainBar>
     {/if}
@@ -796,6 +830,10 @@
   {/if}
 </div>
 
+{#if plan}
+  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={sortBikes(bikes)} onsave={makeTrip} onclose={() => (plan = null)} />
+{/if}
+
 {#snippet card(tour, grey)}
   {@const share = shareMap ? shareMap.get(tour.id) ?? null : null}
   {@const fresh = freshOf(tour)}
@@ -829,10 +867,11 @@
       {#if newCanton}<span class="why" data-vs-card-canton><MapPin size={14} aria-hidden="true" />{t('A new canton for you: {name}.', { name: regionName(tour.region) })}</span>{/if}
     </a>
     <div class="cacts">
+      <button type="button" class="btn hi grow" onclick={() => planTour(tour)} data-vs-plan-card><CalendarPlus size={16} aria-hidden="true" />{planned(tour) ? t('Open the trip') : t('Plan as a trip')}</button>
       {#if isDream(tour)}
-        <a class="btn grow" href="#/trips/dreams" data-vs-dreamed><Check size={16} aria-hidden="true" />{t('In your dreams|vs')}</a>
+        <a class="btn" href="#/trips/dreams" data-vs-dreamed><Check size={16} aria-hidden="true" />{t('In your dreams|vs')}</a>
       {:else}
-        <button type="button" class="btn hi grow" onclick={() => keepDream(tour)} data-vs-dream-card><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
+        <button type="button" class="btn" onclick={() => keepDream(tour)} data-vs-dream-card><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
       {/if}
       <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[{ name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
     </div>

@@ -7,6 +7,8 @@ import { kmMarks, stepFor, lineKm, pointAtKm, nearestOnLine } from '../src/lib/s
 import { fineOfTour, coarseOfTour, kmsOf, steepest, stretchOf } from '../src/lib/vorschlaege/steil.js';
 import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP } from '../src/lib/vorschlaege/karte.js';
 import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
+import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf } from '../src/lib/vorschlaege/planen.js';
+import { stopsOf, connectionsUrl, stationsUrl, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
 import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
@@ -868,5 +870,125 @@ describe('Tourenvorschläge: Technik laut OpenStreetMap', () => {
     const other = await loadTechnik(db, { ...tour, id: 'x2' }, { fetcher: down, now: t0 });
     expect(other).toEqual({ rec: null, error: true });
     expect(await loadTechnik(db, { id: 'x3', line: [] }, { fetcher, now: t0 })).toEqual({ rec: null, error: false });
+  });
+});
+
+describe('Tourenvorschläge: als Tour planen', () => {
+  const tour = by('sm-33');
+  const bike = { id: 'b1', name: 'Hardtail', setup: {} };
+  it('routeOfTour: die Zahlen, die Linie und das Profil der Tour', () => {
+    const r = routeOfTour(tour);
+    expect(r.km).toBe(tour.km);
+    expect(r.gainM).toBe(tour.up);
+    expect(r.lossM).toBe(tour.down);
+    expect(r.line.length).toBe(tour.line.length);
+    expect(r.start).toEqual({ lat: r.line[0][0], lon: r.line[0][1] });
+    expect(r.end).toEqual({ lat: r.line.at(-1)[0], lon: r.line.at(-1)[1] });
+    expect(r.profile.length).toBe(tour.ele.length);
+    expect(r.profile[0][0]).toBe(0);
+    expect(r.profile.at(-1)[0]).toBeCloseTo(tour.km, 1);
+    expect(r.profile[0][1]).toBe(tour.ele[0]);
+    expect(r.source).toBe('schweizmobil');
+  });
+  it('planDefaults: der beste Tag der Vorhersage, sonst das nächste Wochenende', () => {
+    const today = '2026-11-25';
+    expect(planDefaults(tour, null, today)).toMatchObject({ name: tour.title, start: '2026-11-28', days: 1, why: null });
+    const cell = cellOf(tour);
+    const dayOf = (date, code, rain) => ({ date, code, tmax: 15, tmin: 6, rain, chance: rain ? 90 : 0, gust: 15 });
+    const times = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+    const wx = { [cell]: { elevation: 500, days: times.map((d, i) => (i === 1 ? dayOf(d, 1, 0) : dayOf(d, 63, 15))) } };
+    const d = planDefaults(tour, wx, today);
+    expect(d.start).toBe('2026-11-26');
+    expect(d.why).toBe('good');
+    const noWx = planDefaults(tour, {}, today);
+    expect(noWx.start).toBe('2026-11-28');
+  });
+  it('planDefaults: Tagestouren planen so viele Tage, wie sie Etappen haben', () => {
+    expect(planDefaults({ ...tour, days: 3 }, null, '2026-11-25').days).toBe(3);
+    expect(planDefaults({ ...tour, days: undefined }, null, '2026-11-25').days).toBe(1);
+  });
+  it('tripFromTour: Tour mit Strecke, Velo, Packliste und Quelle; ohne Tag ist es eine Idee', () => {
+    const items = [{ id: 'i1', name: 'Pumpe', qty: 1, ownership: 'own' }];
+    const tr = tripFromTour(tour, { name: 'Meine Runde', start: '2026-11-28', days: 1, bike }, [], items, 1_700_000_000_000);
+    expect(tr.title).toBe('Meine Runde');
+    expect(tr.startDate).toBe('2026-11-28');
+    expect(tr.idea).toBe(false);
+    expect(tr.bikeId).toBe('b1');
+    expect(tr.route.km).toBe(tour.km);
+    expect(tr.fromTour).toBe(tour.id);
+    expect(tr.note).toContain(sourceUrl(tour));
+    expect(Array.isArray(tr.entries)).toBe(true);
+    expect(tripFromTour(tour, { name: '', start: '', days: 2, bike }, [], items).idea).toBe(true);
+    expect(tripFromTour(tour, { name: '', start: '', days: 2, bike }, [], items).title).toBe(tour.title);
+  });
+  it('plannedOf: eine offene Tour dieser Strecke, vergangene zählen nicht', () => {
+    const trips = [{ id: 'a', fromTour: tour.id, startDate: '2026-11-20' }, { id: 'b', fromTour: 'other', startDate: '2026-12-01' }];
+    expect(plannedOf(trips, tour, '2026-11-25')).toBe(null);
+    trips.push({ id: 'c', fromTour: tour.id, startDate: '2026-11-28' }, { id: 'd', fromTour: tour.id, startDate: null });
+    expect(plannedOf(trips, tour, '2026-11-25').id).toBe('c');
+    expect(plannedOf([{ id: 'd', fromTour: tour.id, startDate: null }], tour, '2026-11-25').id).toBe('d');
+  });
+});
+
+describe('Tourenvorschläge: Fahrplan mit Heimbahnhof', () => {
+  const tour = by('sm-33');
+  const reply = (dep, arr, dur, transfers = 1) => ({ connections: [{ from: { departure: `2026-12-05T${dep}:00+0100` }, to: { arrival: `2026-12-05T${arr}:00+0100` }, duration: dur, transfers, products: ['IR 13', 'S 5'] }] });
+  it('stopsOf: jede Tour hat eine Haltestelle am Start, Streckentouren auch am Ende', () => {
+    for (const x of [...TOURS, ...MORE]) {
+      const s = stopsOf(x);
+      expect(s.from?.name, x.id).toBeTruthy();
+      expect(s.to?.name, x.id).toBeTruthy();
+      expect(Number.isFinite(s.from.m)).toBe(true);
+      if (x.kind === 'loop') expect(s.to).toBe(s.from);
+    }
+    expect(stopsOf(null)).toEqual({ from: null, to: null });
+    expect(stopsOf({ line: [[1, 1]], kind: 'loop' })).toEqual({ from: null, to: null });
+  });
+  it('die Fragen enthalten nur Namen, nie Koordinaten', () => {
+    const u = connectionsUrl('Zürich HB', 'Zernez', '2026-12-05', '07:00');
+    expect(decodeURIComponent(u)).toContain('from=Zürich HB&to=Zernez&date=2026-12-05&time=07:00');
+    expect(u).not.toMatch(/[?&][xy]=/);
+    expect(stationsUrl('Winti')).toContain('query=Winti');
+    const s = stopsOf(tour);
+    expect(connectionsUrl('A', s.from.name, '2026-12-05', '07:00')).not.toMatch(new RegExp(String(tour.line[0][0]).slice(0, 6)));
+  });
+  it('minutesOf, parseConnections, parseStations, backTime', () => {
+    expect(minutesOf('00d02:21:00')).toBe(141);
+    expect(minutesOf('01d00:10:00')).toBe(1450);
+    expect(minutesOf('x')).toBe(null);
+    const c = parseConnections(reply('07:07', '09:28', '00d02:21:00'));
+    expect(c).toEqual([{ dep: '07:07', arr: '09:28', min: 141, changes: 1, lines: ['IR 13', 'S 5'] }]);
+    expect(parseConnections({})).toEqual([]);
+    expect(parseStations({ stations: [{ name: 'Winterthur, Stadthaus', icon: 'bus' }, { name: 'Winterthur', icon: 'train' }, { icon: 'train' }] })).toEqual(['Winterthur', 'Winterthur, Stadthaus']);
+    expect(backTime('09:28', 3)).toBe('13:00');
+    expect(backTime('09:28', 20)).toBe('21:00');
+    expect(backTime(undefined, 0)).toBe('07:30');
+  });
+  it('loadFahrplan: hin und zurück, einen Tag gemerkt, bei Ausfall ein Fehler', async () => {
+    const rows = new Map();
+    const db = { meta: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) } };
+    const urls = [];
+    const fetcher = async (u) => { urls.push(decodeURIComponent(u)); return { ok: true, json: async () => reply(u.includes('time=07') ? '07:07' : '16:10', u.includes('time=07') ? '09:28' : '18:30', '00d02:21:00') }; };
+    const args = { home: 'Zürich HB', tour, date: '2026-12-05', rideH: 4 };
+    const t0 = 1_700_000_000_000;
+    const a = await loadFahrplan(db, args, { fetcher, now: t0 });
+    expect(a.error).toBe(false);
+    expect(a.out[0].dep).toBe('07:07');
+    expect(a.back[0].dep).toBe('16:10');
+    expect(urls.length).toBe(2);
+    expect(urls[0]).toContain('from=Zürich HB&to=');
+    expect(urls[1]).toContain('to=Zürich HB');
+    expect(urls[1]).toContain('time=14:00'); // 09:28 + 4 h + 30 min
+    expect(rows.has(FAHRPLAN_KEY)).toBe(true);
+    await loadFahrplan(db, args, { fetcher, now: t0 + 3600_000 });
+    expect(urls.length).toBe(2);
+    await loadFahrplan(db, args, { fetcher, now: t0 + 3600_000, force: true });
+    expect(urls.length).toBe(4);
+    const down = async () => { throw new Error('offline'); };
+    expect((await loadFahrplan(db, args, { fetcher: down, now: t0 + 2 * FAHRPLAN_FRESH_MS })).error).toBe(true);
+    expect((await loadFahrplan(db, { ...args, home: '' }, { fetcher })).none).toBe(true);
+    const here = await loadFahrplan(db, { ...args, home: stopsOf(tour).from.name }, { fetcher, now: t0 });
+    expect(here.same).toBe(true);
+    expect(here.out).toEqual([]);
   });
 });
