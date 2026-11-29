@@ -1,4 +1,5 @@
 // «Eine Wochenansicht» (Noah 29.11.2026): «Stunden nur diese Woche», die Arten der Woche
+// Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
 import { modeOf, logOf, setMode, hoursOverride } from '../src/lib/training/wochenlog.js';
 import { modeCfg, defaultsFor, planOf } from '../src/lib/training/wochenplan.js';
