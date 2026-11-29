@@ -1,6 +1,6 @@
 # Stand und Plan: was heute geplant und offen ist
 
-Schnappschuss vom **22. November 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
+Schnappschuss vom **29. November 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
 
 **Wie aktuell ist diese Datei?** Sie ist ein Schnappschuss und wird beim Sonntags-Brief nachgeführt (siehe unten, «So bleibt sie aktuell»). Die echte, immer frische Liste der offenen Änderungen steht auf GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Wo hier etwas anders steht als dort, gilt GitHub. Eine Versionsnummer steht hier absichtlich nicht (Regel 13): die aktuelle zeigt die App unter Ich › Was ist neu.
 
@@ -8,27 +8,16 @@ Schnappschuss vom **22. November 2026**. Für Noah, in einfachem Deutsch. Der Sc
 
 ---
 
-## 1. Offene Änderungen (PRs) am 22.11.2026
+## 1. Offene Änderungen (PRs) am 29.11.2026
 
-Stand: 22.11., Sonntag 17:56 (Zürich), 11 offene PRs auf GitHub. In der Woche vom 16. bis 22.11. sind **154 Änderungen online** gegangen, darunter alles, was am 19.11. mit «ok» wartete (#1233, #1102, #938, #1106, #1257, #1296). Einzelheiten je PR stehen in `docs/releases/`.
+Stand: 29.11., Sonntag 17:56 (Zürich), **2 offene PRs** auf GitHub. In der Woche vom 23. bis 29.11. sind **380 Änderungen online** gegangen. Alles, was am 22.11. offen war, ist erledigt (gemergt: #1374, #1416, #1430, #1431, #1433, #1435, #1436, #1437, #1438, #1439; geschlossen ohne Merge: #1043 und #1095, beide hingen seit dem 7.11. an einem Konflikt). Einzelheiten je PR stehen in `docs/releases/`.
 
-### Wartet auf dein «ok» (ohne Label)
+| PR | Was | Stand |
+|---|---|---|
+| #1871 | Fenster: der Zurück-Schritt schliesst kein neues Fenster mehr, Tests «Notiz bleibt offen» und «km-Sprung» (nichts Sichtbares) | mit «ok», Prüfung läuft; behebt den roten Nachtlauf vom 28./29.11. |
+| #1708 | Kursblick Übungsdepot: der Schlusskurs des gewählten Tages füllt den Preis im Eintrag ein | mit «ok» seit dem 24.11., der Prüfschritt «build» ist auf diesem Stand rot |
 
-| PR | Was |
-|---|---|
-| #1374 | Abgleich: Haken von zwei Geräten in derselben Packliste oder Woche bleiben beide (Einzelfreigabe, nichts Sichtbares) |
-| #1438 | Tagebuch: die Hilfezeile «Was du hier tun kannst» ist wieder da |
-| #1437, #1439 | Stopps in der Nähe in der Leiste «Touren»; Chip «Abhaken» unter dem Gruss (Tests laufen noch) |
-
-### Mit Label «ok», in der Prüfung oder im Merge
-
-#1436 (Seite «App verstehen» entfernen), #1435 (Kleiderschrank einrichten), #1433 (Logbuch L5 Schritt 3), #1431 (KI entfernen 6b), #1430 (keine Tipp-Zeile unter Seitentiteln), #1416 (Hinweise lernen aus dem Wegtippen, Einzelfreigabe).
-
-### Hängt: Konflikt mit `main`
-
-- **#1095** (Ausflugstipps ab 90 Minuten) und **#1043** (Nebelmeer-Regal auf der Sammel-Wand): beide mit «ok» seit dem 7.11., GitHub meldet einen Konflikt. Sie brauchen einen Thread, der sie auf den heutigen Stand bringt, oder du schliesst sie.
-
-Geschlossen, nicht gemergt: #976, #1093, #1094, #1179, #1185 (vorher im Schnappschuss vom 19.11.), dazu #1217 und #1249.
+**Nachtlauf 29.11.:** rot (ein Test neu rot, einer weiter rot); 23 Wackel-Tests standen an zwei Nächten auf der Wackelliste.
 
 ---
 
@@ -36,7 +25,18 @@ Geschlossen, nicht gemergt: #976, #1093, #1094, #1179, #1185 (vorher im Schnapps
 
 Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wartet), **beschlossen** (du hast ja gesagt, noch nicht gebaut), **Idee** (gesammelt, nicht entschieden). Quelle der Beschlüsse sind deine Antworten («1a 2b …») in den Threads; die Ordner `notes/…` im Projektordner enthalten die Einzelheiten.
 
-### 2.0 Seit dem 19.11. dazugekommen (alles online)
+### 2.0 Seit dem 22.11. dazugekommen (alles online, 380 Änderungen)
+
+- **Mein Tag** (17 Änderungen): klarere Zeitleiste (#1764), «Tag planen lassen» (#1606, #1630), Tagesvorlagen und wöchentlich wiederholte Einträge (#1778), Abend-Rückblick als zugeklappte Zeile (#1774), freies trockenes Fenster für das Tagesziel «Draussen» (#1770), Einträge ziehen wie überall (#1784).
+- **Heute:** «Heute abhaken» als erster Block (#1616) und direkt unter den Chips (#1654), «Weiter, wo du warst» (#1671), ruhiger Satz «Heute erholen» / «Welcher Berg ruft?» (#1715, #1801), Wochenstand auf der Wochenkarte (#1785), Körper-Band als erste Kachel (#1589).
+- **Zuletzt gelöscht:** ein Papierkorb für alles, 30 Tage (#1629), auch To-dos, Einträge in Mein Tag, Trainingseinheiten und Ferien (#1675, #1697).
+- **Packen:** Taschen-Fotos, Etiketten und Wiegen pro Tasche (#1600), Lieblingsteile zuerst (#1641), Gesamtgewicht in Stufen (#1649), «Künftig in …?» schlägt die übliche Tasche vor (#1788), Fürs-Wetter-Vorschlag (#1819).
+- **Tourenvorschläge:** dreimal so viele Touren (#1749), Anreise und «Passt zu dir» (#1650), Wetter und Neuland (#1717), Karte vor den Filtern (#1593). **Rennatlas:** richtige Karte mit drei Zoomstufen (#1723), Anmelde-Wecker aufs Handy (#1735).
+- **Wochenplan:** Standardwoche mit Fix- und Wunschplätzen (#1808), Fokus Intervalle und Kraft (#1795). **Velos:** ruhigere Seite, Pflege vor Taschen (#1627, #1645, #1702).
+- **Frag Gemini** (Assistent): Stimme, Foto und Vorlesen (#1640), Modellwahl durch den Server (#1821, #1844).
+- **Arbeitsweise:** alle Regeln an einem Ort in `docs/regeln.md`, neun Blöcke (#1680, #1694); Nachtlauf mit Morgenmeldung (#1747); Fenster passen immer in den Bildschirm (Wächter-Test).
+
+### 2.0a Vom 19. bis 22.11. Seit dem 19.11. dazugekommen (alles online)
 
 - **App vereinfachen** (Noah «1a–5a» 21.11.): Menü mit fünf Bereichen (#1368), Auswerten in fünf Reitern (#1305), «Alles hier» als eine Zeile am Seitenende (#1424), Regel «Inhalt zuerst» (#1429), Hilfen ruhiger (#1415, #1336). **KI entfernen** in Schritten (1 bis 6a: #1306, #1382, #1393, #1404, #1408, #1423), Schritt 6b wartet auf Freigabe.
 - **Abhaken im Alltag:** Gestern nachtragen und Eigene Dauer (#1384, #1347), mehrere Tage in einem Rutsch (#1385, #1389), Block-Knöpfe (#1358), Dauer nachtragen (#1405), Draussen-Challenge und eigene Challenges (#1371, #1380, #1397, #1410, #1428).
@@ -125,7 +125,7 @@ Ziel: Routen zuverlässiger, einfacher und intelligenter. Deine Antworten vom 05
 - **Versteckte Funktionen:** alle neun Schritte **online**. **Wegweiser statt Katalog** (26 PRs): Teil A (Absprünge), Teil B (Inhalte pro Bereich), Teil C. Den Stand zeigt `docs/vorhaben.md` Nr. 17.
 - **Verlust-Wächter** (#1111, **online**): ein Test auf jedem PR wird rot, wenn beim Vereinfachen eine Funktion verloren geht oder nicht mehr auffindbar ist. Geplante Folgearbeit aus dem Vereinfachen: «Weiter von hier» (#1133) und «Leere Kachel nennt die fehlende Quelle» (#1134), beides **online**, noch auf keiner Seite benutzt.
 - **Weg zum Ziel** (`#/trips/weg`, Rückwärts-Plan zum grossen Ziel): Gerüst (#1050), die Seite unter Touren (#1070), die Seite als eine Linie mit Punkten, Bearbeiten hinter «…» (#1117, Entwurf G1) und Schrittarten, die sich selbst anmelden (#1098), dazu das Wetterfenster ab 7 Tagen vor dem Start (#1138): **online**. «Start in Tagen», wenn der Start nah ist (#1145), und die Erholungskarte «Letzte Woche» (#1223): **online**. Schrittarten online: Rennplanung, Organisation, Probefahrten 50, 100, 200 km, Erholung, Velo bereit, Trainingsfortschritt, Verpflegung testen, Nachtplan, Packen testen, GPS-Tracker.
-- **Umsetzungs-Prüfung** (du hast «a» gesagt am 07.11.): eine Plan-Datei `docs/plan-ganze-app.md` mit Wächter-Test (rot, wenn ein «online»-Schritt seinen Weg verliert), nach jedem Merge eine Zeile «Plan: X von Y online» und ein Abnahme-Bericht pro Schritt. Plan-Datei und Wächter sind **online** (#1135, #1210); den Stand zeigt `node scripts/plan-stand.mjs` («Plan: X von Y online»; am 22.11.: 9 von 18). Die Reihenfolge der Schritte steht in der Plan-Datei.
+- **Umsetzungs-Prüfung** (du hast «a» gesagt am 07.11.): eine Plan-Datei `docs/plan-ganze-app.md` mit Wächter-Test (rot, wenn ein «online»-Schritt seinen Weg verliert), nach jedem Merge eine Zeile «Plan: X von Y online» und ein Abnahme-Bericht pro Schritt. Plan-Datei und Wächter sind **online** (#1135, #1210); den Stand zeigt `node scripts/plan-stand.mjs` («Plan: X von Y online»; am 29.11.: 11 von 18). Die Reihenfolge der Schritte steht in der Plan-Datei.
 - **Schritt 0 und danach** (du hast am 07.11. entschieden): «Tour-Stand» und «Meine Datenquellen» als zwei PRs; danach Pfad-Baustein auf der Linie von «Weg zum Ziel», «Meine Tour» auf Heute, Ort-Vorlage Velos (mit den 5 Gruppen wie in Packen, #1131) und der Datencenter-Reiter «Fragen». Je ein Bau-Thread, sobald der Vorgänger online ist. Alles **beschlossen, noch nicht gebaut**.
 
 ### 2.10 Das grosse Durchklicken (Etappen)
@@ -162,9 +162,9 @@ Foto-KI für Material, Live-Sync über Drive, fremde Einbettungen (nur Links), P
 
 ## 3. Was auf dich wartet (höchstens die wichtigsten)
 
-1. **«ok 1374»** (Abgleich, Einzelfreigabe) und **«ok 1438»** (Tagebuch-Hilfezeile). #1437 und #1439 folgen, sobald die Tests grün sind.
+1. **Nichts zum Freigeben:** beide offenen PRs (#1871 und #1708) haben schon dein «ok».
 2. **Kurs-Check** im Wochenbrief: eine a/b-Frage.
-3. **Auf der echten Seite prüfen:** die Sonntagskarte auf Heute (ab 17 Uhr) und die Live-Check-Liste (Abhaken, Sportjahr, Backup).
+3. **Auf der echten Seite prüfen:** «Mein Tag» (Zeitleiste, «Tag planen lassen», Abend-Rückblick) und der neue Papierkorb unter «Zuletzt gelöscht».
 
 Alles Weitere: [Noah-Wissen](noah-wissen.md).
 
