@@ -64,6 +64,21 @@ describe('Pause und freie Tage', () => {
     expect(p.act.id).toBe('yoga');
     expect(p.since).toBe(12);
   });
+  it('counts two activities with the same name as one: a tick on the copy ends the pause (two «Gym», 29.11.2026)', () => {
+    // «own» ticked every two days until 10 days ago, then «gym» (the built-in one, same name) ticked today
+    const own = [-30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10].map((n) => u(add(TODAY, n), 'own'));
+    const copy = [u(TODAY, 'gym')];
+    const log = [...own, ...copy].map((x) => ({ id: x.id, actId: x.actId, day: x.day }));
+    const acts = [{ id: 'own', name: 'Gym' }, { id: 'gym', name: 'Gym' }];
+    expect(pauseLine(log, acts, TODAY)).toBeNull();
+    // with different names the pause of «own» still shows (nothing is merged by guessing)
+    const p = pauseLine(log, [{ id: 'own', name: 'Gym' }, { id: 'gym', name: 'Kraft' }], TODAY);
+    expect(p.act.id).toBe('own');
+    expect(p.since).toBe(10);
+    // the name is compared without case and spaces; a paused copy does not count
+    expect(pauseLine(log, [{ id: 'own', name: 'Gym' }, { id: 'gym', name: ' gym ' }], TODAY)).toBeNull();
+    expect(pauseLine(log, [{ id: 'own', name: 'Gym' }, { id: 'gym', name: 'Gym', paused: true }], TODAY)?.since).toBe(10);
+  });
   it('counts the free days of the last week and the longest stretch', () => {
     const units = [...run('bike', [-1, -3, -4, -20, -30, -31, -33], 30)];
     const f = freeLine(units, TODAY);

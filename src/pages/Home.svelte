@@ -1,12 +1,16 @@
 <script>
   import { backupRows } from '../lib/home/backuprows.js';
+  import Bausteine from '../lib/home/heute/Bausteine.svelte';
+  import Gruss from '../lib/home/heute/Gruss.svelte';
+  import Kacheln from '../lib/home/heute/Kacheln.svelte';
+  import Ende from '../lib/home/heute/Ende.svelte';
+  import AnpassenLeiste from '../lib/home/heute/AnpassenLeiste.svelte';
+  import { setHeute } from '../lib/home/heute/kontext.js';
+  import { dockedRows } from '../lib/home/heute/jetzt.js';
   import { UNDO_MS } from '../lib/ui/undo.js';
-  import AlertLine from '../lib/clear/AlertLine.svelte';
-  import TipWeek from '../lib/clear/TipWeek.svelte';
   import DueToday from '../lib/home/DueToday.svelte';
   import { WALL_TIME_KEY, byTime } from '../lib/clear/tipweek.js';
   import { SECTIONS_KEY, AREAS_KEY } from '../lib/home/sections.js';
-  import AreasEdit from '../lib/home/AreasEdit.svelte';
   /**
    * Today (Heute). v0.46.0 «Startseite neu» (Noah, 9.10.2026, answers 1a 2b 3a 4b 5a+menu 6-33a 34b):
    * a calm cockpit instead of many big tiles, top to bottom (a phone stacks it in the same order):
@@ -67,7 +71,7 @@
   import { activeBikes } from '../lib/bikeretire.js';
   import { sheetReminders, laterChanges } from '../lib/sheets2.js';
   import { withVisits, tripPrep, tyreSetup } from '../lib/workshop.js';
-  import { tripSchedule, stepWords, STEP_NAME, weatherKnown } from '../lib/schedule.js';
+  import { tripSchedule, stepWords, weatherKnown } from '../lib/schedule.js';
   import { shopList, shopCount } from '../lib/shop.js';
   import { layerSuggest, openRows } from '../lib/layers.js';
   import { bikeCare, eventPrep, eventPrepLine, isShortRide } from '../lib/readiness.js';
@@ -76,25 +80,20 @@
   import { demoState } from '../lib/demo.js';
   import { startStaerken, TOUR_EVENT, END_EVENT } from '../lib/tour/run.js';
   import { readRun } from '../lib/tour.js';
-  import Continue from '../lib/home/Continue.svelte';
-  import TagesSatz from '../lib/home/TagesSatz.svelte';
   import { stepOf, lastEvening, notBegun } from '../lib/phase.js';
   import { quickDebrief, templateOffer, templateName, nextTrip, learningsFor } from '../lib/debrief.js';
-  import TemplateOffer from '../lib/debrief/TemplateOffer.svelte';
   import StartHier from '../lib/home/StartHier.svelte';
   import { health } from '../lib/health/client.svelte.js'; // connected Fitbit: the body tile also stands on an empty device (its line says why there is no value)
-  import { openNew, openNote, openTrip, openPrep, addItem, wantBike, take, dayRide, openData, openPlay } from '../lib/nav.js';
+  import { openNew, openNote, openTrip, openPrep, addItem, wantBike, take, dayRide, openData } from '../lib/nav.js';
   import { todayFocus, openDebrief, endedOn } from '../lib/today.js';
   import { t, tn, num, locale, lang, setLang, nameOf } from '../lib/i18n.svelte.js';
   import { hasBike, domainOf, domainName } from '../lib/domains.js';
-  import MeineTour from '../lib/home/MeineTour.svelte';
   import { momentOf } from '../lib/moment.js';
   import { meineTour } from '../lib/tourpfad/karte.js';
   import { phone } from '../lib/media.svelte.js';
   import { newsHint, newerThan, pointCount, SEEN_KEY, BEFORE, WHATS_NEW } from '../lib/whatsnew.js';
   import { tileDaysLeft, unpinNews, messageOn } from '../lib/know/wasneu.js';
   import { readUpdate, writeUpdate, readPin, writePin, readMute } from '../lib/know/wasneuStore.js';
-  import NewsBanner from '../lib/know/NewsBanner.svelte';
   import MaintHint from '../lib/maintenance/MaintHint.svelte';
   import { HOME_PLACE, HOME_FORECAST, usable, needsFetch, knowCards, wearWhat } from '../lib/know.js';
   import { openTodos } from '../lib/todos.js';
@@ -113,7 +112,6 @@
   import { SETS_KEY } from '../lib/sets.js';
   import { TEMPLATES_KEY } from '../lib/templates.js';
   import { standalone } from '../lib/install.js';
-  import HelloSheet from '../lib/home/HelloSheet.svelte'; // HG1d
   import { helloPart, NAME_ASKED_KEY } from '../lib/home/hallo.js'; // HG1
   import { homeTrips, testTrips, archiveChanges, greeting, weatherLine, dayDry, dayPart, countdown, timeLeft, packedOf, soonTrips, milestoneLevels, milestoneStep, milestonesNow, milestoneText, stepOf as stepOfMs, MILESTONE_KEY, LAYOUT_KEY } from '../lib/home/heute.js';
   import { isEveningOn } from '../lib/dayclock.js';
@@ -121,106 +119,52 @@
   import { todayImpulse } from '../lib/frei.js';
   import { WALL_KEY, TILE, wallOf, wallRecord, addTile, removeTile, isNew, REMOVED_TILES, hideTiles, keepHidden, tripUp, HEAD_0155 } from '../lib/home/tiles.js';
   import { tourNear } from '../lib/home/heuteneu.js';
-  import HabitCards from '../lib/home/HabitCards.svelte';
   import HabitsSheet from '../lib/home/HabitsSheet.svelte';
   import RowsSheet from '../lib/home/RowsSheet.svelte';
   import { ROWS_KEY, isHidden, putOff } from '../lib/home/rows.js';
   import { HABITS_KEY } from '../lib/home/habits.js';
   import TagesKarte from '../lib/home/TagesKarte.svelte';
   import AktivTile from '../lib/home/AktivTile.svelte';
-  import BodyTile from '../lib/home/BodyTile.svelte';
-  import VitalsTile from '../lib/home/VitalsTile.svelte';
-  import Vo2Tile from '../lib/home/Vo2Tile.svelte';
-  import WochenTraumTile from '../lib/home/WochenTraumTile.svelte'; // «Traum der Woche» (Noah 07.11.2026)
   import { wochentraum, candidates } from '../lib/dreams/wochentraum.js';
   import { DREAMS_KEY } from '../lib/dreams.js';
   import { DREAM_WX, refreshDreamWx } from '../lib/dreams/wetterfenster.js';
-  import HeuteCheckTile from '../lib/home/HeuteCheckTile.svelte';
-  import MomentTile from '../lib/home/MomentTile.svelte'; // «Heute als Begleiter» PR 4
-  import DiscoverTile from '../lib/home/DiscoverTile.svelte'; // PR 5
-  import IdeenZeile from '../lib/home/IdeenZeile.svelte'; // «Heute entdecken» (Noah 23.11.2026 «2b»)
-  import SpruchTile from '../lib/home/SpruchTile.svelte'; // «Spruch zum Einstieg» PR 1
   import { vo2Of, VO2_DAYS } from '../lib/home/vo2.js';
   import { addDays as addHealthDays } from '../lib/health.js';
-  import WeighTile from '../lib/home/WeighTile.svelte';
   import { weight as weightStore } from '../lib/weight.svelte.js';
   import { WEIGH_KEY, weighDue } from '../lib/home/weighin.js';
-  import GoalChips from '../lib/home/GoalChips.svelte';
-  import ActsTile from '../lib/home/ActsTile.svelte';
-  import HakenBlock from '../lib/home/HakenBlock.svelte';
-  import HakenHinweis from '../lib/home/HakenHinweis.svelte';
-  import ZaehlenZeile from '../lib/home/ZaehlenZeile.svelte'; // «Zählen?» (Noah 27.11.2026 «2a»): the watch knows workouts that do not count yet
   import { SERIES_STEPS } from '../lib/home/series.js';
   import { readSeries, seriesTables } from '../lib/home/series-data.js';
-  import { FUNCTIONS, USAGE_KEY, usageOf, dataUsed, usedFunctions } from '../lib/home/functions.js';
+  import { USAGE_KEY, usageOf, dataUsed, usedFunctions } from '../lib/home/functions.js';
   import { countUse } from '../lib/home/usage.js';
   import { recordCare, undoCare } from '../lib/home/care-tap.js';
   import { yearReview, tripDone } from '../lib/yearreview.js';
   import { tripState, tripStates } from '../lib/tripstate.js';
   import { asksRide } from '../lib/trip/fixed.js';
   import { answerRide } from '../lib/trip/reopen.svelte.js';
-  import TripState from '../lib/ui/TripState.svelte';
-  import InProgress from '../lib/trip/InProgress.svelte';
   import Wall from '../lib/home/Wall.svelte';
   import PullRefresh from '../lib/home/PullRefresh.svelte'; // «Ziehen zum Aktualisieren mit Velorad» (Paket D, Idee 10)
   import TileCatalog from '../lib/home/TileCatalog.svelte';
-  import PinsTile from '../lib/home/PinsTile.svelte';
-  import SmallTile from '../lib/home/SmallTile.svelte';
   import IntroKT from '../lib/home/IntroKT.svelte';
-  import RaceLine from '../lib/race/RaceLine.svelte'; // Paket U «3b»: «Race in X days»
   import { INTRO_KEY, introDue } from '../lib/home/introkt.js';
-  import SeriesTile from '../lib/home/SeriesTile.svelte';
-  import NewsTile from '../lib/home/NewsTile.svelte';
-  import NeuSeitCard from '../lib/home/NeuSeitCard.svelte';
-  import MedTile from '../lib/home/MedTile.svelte';
-  import BalanceTile from '../lib/home/BalanceTile.svelte';
-  import RoundTile from '../lib/home/RoundTile.svelte'; // WG: the round of «Wi gaht's?» (was the morning check)
-  import SkiTile from '../lib/home/SkiTile.svelte';
   import { bookingNotes, bookingRow } from '../lib/booking/notice.js'; // Termine buchen (BU4, 9a)
   import { suggest, watchSuggest } from '../lib/clear/suggest.svelte.js'; // Einzelidee 36: «Ideas to buy» can be off on every page
-  import BikeCards from '../lib/home/BikeCards.svelte';
-  import YearRow from '../lib/home/YearRow.svelte';
-  import WeekTile from '../lib/home/WeekTile.svelte';
-  import TodaySuggest from '../lib/home/TodaySuggest.svelte';
   import ImpulseHint from '../lib/home/ImpulseHint.svelte'; // Paket T «2a»: an impulse when there is no ride idea
-  import WesentlichHint from '../lib/home/WesentlichHint.svelte'; // «Was mir wesentlich ist»: once a quarter, look again
   import { essentialDue } from '../lib/frei/wesentlich-rueckblick.js';
-  import RoutineTile from '../lib/home/RoutineTile.svelte'; // Routine «Das tut mir gut» (D1)
-  import BagReminder from '../lib/home/BagReminder.svelte';
   import { CHALLENGES_KEY, challengesOf, freshDone } from '../lib/challenge.js';
-  import MonthTile from '../lib/home/MonthTile.svelte';
-  import NextMsTile from '../lib/home/NextMsTile.svelte';
-  import ChronikKarte from '../lib/lernen/ChronikKarte.svelte'; // Paket M #1027: replaces YearAgoTile (Noah «1b»)
-  import WochenKarte from '../lib/home/WochenKarte.svelte'; // «Wochenrückblick» card, Sunday 17:00 to Monday 12:00 (Noah «1b»)
-  import NeuHeute from '../lib/neuland/NeuHeute.svelte'; // Träume und Neuland N11 «Neu heute»: one line after a ride, no tile
-  import GemeindenZeile from '../lib/neuland/GemeindenZeile.svelte'; // Noah 27.11.2026 «1a»: «Gemeinden: 849 von 2134», one line, no tile
-  import MonthAdventureRow from '../lib/dreams/MonthAdventureRow.svelte'; // Träume und Neuland N12 «Ein Abenteuer im Monat»: one line, no tile
   import WearToday from '../lib/home/WearToday.svelte';
-  import FlowCard from '../lib/home/FlowCard.svelte';
   import AbCard from '../lib/abfragen/AbCard.svelte';
   import { stampOf, afterMorning } from '../lib/abfragen.js';
-  import DataWidget from '../lib/wohl/DataWidget.svelte'; // Paket P «Daten-Widget» (Noah «2 beides»)
-  import PhotoGreeting from '../lib/wohl/PhotoGreeting.svelte'; // Paket P «Fotoalbum» (Noah «3a»): own photo on top
   import HomeWindow from '../lib/home/HomeWindow.svelte'; // Noah 19.10.2026: the evening before a trip, the Wochenrückblick
-  import KmCard from '../lib/home/KmCard.svelte';
-  import StravaChanges from '../lib/strava/StravaChanges.svelte';
-  import StravaTile from '../lib/strava/StravaTile.svelte';
-  import { strava } from '../lib/strava/client.svelte.js';
-  import HomePlaceForm from '../lib/know/HomePlaceForm.svelte';
   import { tripToday } from '../lib/home/ruhig.js';
-  import { todayTrip, liveHref } from '../lib/live/start.js'; // Paket U3: the tile «Start a ride»
   import { quietHome, ops } from '../lib/bedienung.svelte.js';
   import { mundartFor } from '../lib/home/mundart.js'; // «Wetter-Sprüche auf Mundart» (Idee 27)
   import HeuteBild from '../lib/home/HeuteBild.svelte'; // «Paket G»: the drawn landscape on top
   import { bildOf, moodOf } from '../lib/home/heutebild.js';
-  import { PartyPopper, Sun, RotateCcw, Route, ChevronRight, SlidersHorizontal, Hand, X, ClipboardList, Flower2, Bike as BikeIcon, LayoutGrid, Check, Footprints } from '@lucide/svelte';
-  import DuTile from '../lib/home/DuTile.svelte'; // «Heute neu» A (Noah 20.10.2026 «3a»): «You today»
+  import { Hand, X, ClipboardList, Flower2, Bike as BikeIcon, Check } from '@lucide/svelte';
   import MedStartSheet from '../lib/flow/MedStartSheet.svelte';
-  import NachtragHint from '../lib/flow/NachtragHint.svelte'; // «Heute · Gestern» (Noah 22.11.2026 «b»): the morning hint of Aktiv also on top of Heute
   import { flowQuery, seedIfNeeded } from '../lib/flow/data.svelte.js';
   import { flowStates } from '../lib/flow.js';
   import { isMedAct } from '../lib/flow/hobby/medstart.js';
-  import Profile from '../lib/ui/Profile.svelte';
   import { MERKEN_KEY } from '../lib/merkendb.js';
   import { SP_KEY, prefsOf as spPrefsOf, dueToday as spDueToday, teamSessions } from '../lib/spielerplus.js';
   import { LISTS_KEY } from '../lib/ownlists.js';
@@ -360,7 +304,6 @@
   const bild = $derived(bildTrip ? bildOf(bildTrip, today) : null);
   const shortDate = $derived(now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
   const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), place?.name?.split(',')[0]].filter(Boolean).join(' · '));
-  let placeOpen = $state(false);
 
   // The suggestion of the day: a ride when today stays dry, on the bike of the last ride or the best
   // ready one; "Other bike" goes round the bikes.
@@ -503,18 +446,6 @@
     if (cardTrips.length < 2) return;
     cardIdx = (Math.min(cardIdx, cardTrips.length - 1) + dir + cardTrips.length) % cardTrips.length;
   }
-  // Noah 31a: a swipe sideways on the card (touch); a short tap stays a tap.
-  let sx = null;
-  const pdown = (e) => {
-    if (e.pointerType === 'touch' || e.pointerType === 'pen') sx = { x: e.clientX, y: e.clientY };
-  };
-  const pup = (e) => {
-    if (!sx) return;
-    const dx = e.clientX - sx.x;
-    const dy = e.clientY - sx.y;
-    sx = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-  };
 
   /* ---------- v0.24.1 (Noah 3a): "How was {trip}?" → "All good" saves the debrief right here ---------- */
   let quick = $state(null);
@@ -850,6 +781,8 @@
     for (const r of sheetReminders(bikes, { visits, today })) rows.push({ key: `sheet:${r.bikeId}:${r.key}`, tone: r.tone, text: r.text, act: { label: t('Open the sheet'), href: r.href }, later: () => sheetLater(r) });
     for (const n of $bookingNotes) rows.push(bookingRow(n));
     if (tests.length) rows.push({ key: 'tests', tone: 'quiet', text: tn(tests.length, 'Clean up {n} test trip', 'Clean up {n} test trips'), act: { label: t('Clean up'), run: () => (cleanAsk = true) } });
+    // rows that dock themselves (lib/home/heute/jetzt/*.js, «rows(h)»): they stand with the others and are sorted, hidden and put off like them
+    rows.push(...dockedRows(heuteState));
     // milestones and the evening rows first, then the urgent ones (bad, warn), then the rest
     const rank = { party: 0, eve: 1, bad: 2, warn: 3, info: 4, quiet: 5 };
     // «Heute lädt nicht» (19.10.2026): a key twice would stop all of Heute (Svelte keyed each); the first one stays
@@ -900,8 +833,6 @@
     const bike = await db.bikes.get(r.bikeId);
     if (bike) await db.bikes.update(r.bikeId, { sheets: laterChanges(bike, r.key, today) });
   }
-  let allRows = $state(false);
-  let openHints = $state({}); // a row's longer explanation («More»), by the row's key
   let rowsOpen = $state(false); // the window «Which rows in Up now?» (lib/home/RowsSheet.svelte)
   async function laterRow(r) {
     const before = $state.snapshot(S[ROWS_KEY] ?? null);
@@ -940,8 +871,6 @@
   // («Kette wachsen …», «3 Velos wägen», «183 Teile …») wait in their own folded line «Good to know»
   const calmRows = $derived(hereRows.filter((r) => r.tone === 'quiet'));
   const upRows = $derived([...nowRows, ...hereRows.filter((r) => r.tone !== 'quiet')]);
-  const UP_N = 4;
-  const upShown = $derived(allRows ? upRows : upRows.slice(0, UP_N));
   // the personal sentence under the greeting: the next trip and how much is up today
   const daysTo = (day) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
   // Impeccable: a title that ends with a full stop gets no second one («Heute: Tour..»)
@@ -1083,19 +1012,6 @@
   const keepTop = (kept) => [...(hakenTop && hakenTile ? [hakenTile] : []), ...(pinsTop && pinsTile ? [pinsTile] : []), ...kept];
   const saveShown = (tiles) => saveWall(keepHidden(tiles, wall, hiddenTiles));
   const toggleTile = (id) => saveWall(onWall.has(id) ? removeTile(wall, id) : addTile(wall, id));
-  // «Reset» (Noah 3a): the ready wall again; the old layout no longer counts after that
-  async function resetWall() {
-    await db.settings.delete(WALL_KEY);
-    await db.settings.delete(LAYOUT_KEY);
-  }
-  let nameIn = $state('');
-  $effect(() => {
-    if (editing) nameIn = S.userName ?? '';
-  });
-  async function saveName(e) {
-    e.preventDefault();
-    await db.settings.put({ key: 'userName', value: nameIn.trim() });
-  }
   const newTile = (id) => isNew(TILE[id], today);
   // v0.127.0 «Tages-Check» 2: the hint to the long press shows until it is closed (settings, in every backup)
   const HINT_KEY = 'homeHintLongPress';
@@ -1156,283 +1072,148 @@
     return () => delete document.documentElement.dataset.today;
   });
 
-  let online = $state(navigator.onLine);
-  $effect(() => {
-    const update = () => (online = navigator.onLine);
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
-    return () => {
-      window.removeEventListener('online', update);
-      window.removeEventListener('offline', update);
-    };
-  });
+  // Heute in Bausteine (Noah 29.11.2026 «a»): the shared state the blocks in lib/home/heute/bausteine read (getters, read-only)
+  const closeBanner = () => (bannerOff = true);
+  const heuteState = {
+    get today() { return today; },
+    get now() { return now; },
+    get ready() { return ready; },
+    get loaded() { return loaded; },
+    get editing() { return editing; },
+    get hello() { return hello; },
+    get userName() { return S.userName ?? ''; },
+    get shortDate() { return shortDate; },
+    get dateLine() { return dateLine; },
+    get wx() { return wx; },
+    get mundart() { return mundart; },
+    get place() { return place; },
+    get next() { return next; },
+    get tourOnce() { return tourOnce; },
+    startQuick,
+    openWear: () => (wearOpen = true),
+    get night() { return night; },
+    get emptyDevice() { return emptyDevice; },
+    get trips() { return trips; },
+    get debriefs() { return debriefs; },
+    get debriefsLoaded() { return !!$debriefsQ; },
+    get due() { return due; },
+    get notes() { return notes; },
+    get fc() { return fc; },
+    get todos() { return S[MERKEN_KEY] ?? []; },
+    get spDue() { return spDue; },
+    get on() { return on; },
+    get favLive() { return favLive; },
+    get pinsTop() { return pinsTop; },
+    get hakenTop() { return hakenTop; },
+    get bannerEntries() { return bannerEntries; },
+    get newsFrom() { return newsUpdate?.from; },
+    closeBanner,
+    get sentence() { return sentence; },
+    jumpTo,
+    get continueCardId() { return tripMerged ? bildTrip?.id ?? null : on('trip') ? cardTrips[0]?.id ?? null : null; },
+    get kmRowUnderWall() { return timeWall.some((x) => x.id === 'trip' && x.size === 'l'); },
+    get timeOn() { return timeOn; },
+    get secOn() { return secOn; },
+    get areasCfg() { return areasCfg; },
+    get timeWall() { return timeWall; },
+    startEditing: () => (editing = true),
+    stopEditing: () => (editing = false),
+    act,
+    get backingUp() { return backingUp; },
+    get calmRows() { return calmRows; },
+    get cheers() { return cheers; },
+    get cleanAsk() { return cleanAsk; },
+    cleanTests,
+    get medQ() { return medQ; },
+    get nachtragActs() { return nachtragActs; },
+    get notice() { return notice; },
+    get quick() { return quick; },
+    get tests() { return tests; },
+    undoNotice,
+    undoQuick,
+    get upRows() { return upRows; },
+    cancelClean: () => (cleanAsk = false),
+    openRowsSheet: () => (rowsOpen = true),
+    allGood,
+    get ask() { return ask; },
+    get bars() { return bars; },
+    get cardIdx() { return cardIdx; },
+    get cardTrips() { return cardTrips; },
+    get cd() { return cd; },
+    go,
+    get isLead() { return isLead; },
+    get left() { return left; },
+    get meta() { return meta; },
+    get openSteps() { return openSteps; },
+    get prof() { return prof; },
+    get sched() { return sched; },
+    get shownState() { return shownState; },
+    slim,
+    get startLine() { return startLine; },
+    get stepNow() { return stepNow; },
+    get S() { return S; },
+    get abAreas() { return abAreas; },
+    get abDue() { return abDue; },
+    get abEvening() { return abEvening; },
+    get allTrips() { return allTrips; },
+    get backup() { return backup; },
+    get badges() { return badges; },
+    get bikes() { return bikes; },
+    get bild() { return bild; },
+    get bildInCard() { return bildInCard; },
+    get bildTrip() { return bildTrip; },
+    get careRows() { return careRows; },
+    get debrief() { return debrief; },
+    demoQ,
+    get evening() { return evening; },
+    fnSub,
+    get focus() { return focus; },
+    hrs,
+    get important() { return important; },
+    get items() { return items; },
+    get itemsById() { return itemsById; },
+    get meineCard() { return meineCard; },
+    get milestones() { return milestones; },
+    get momentOnce() { return momentOnce; },
+    newTile,
+    get newsDays() { return newsDays; },
+    nextBike,
+    get onWall() { return onWall; },
+    get packed() { return packed; },
+    ridesQ,
+    get roundOpen() { return roundOpen; },
+    runFn,
+    get seriesParty() { return seriesParty; },
+    get showFirst() { return showFirst; },
+    get shown() { return shown; },
+    get shownWall() { return shownWall; },
+    stepHere,
+    get suggestion() { return suggestion; },
+    get tasks() { return tasks; },
+    get tipUsed() { return tipUsed; },
+    get tomorrowTrip() { return tomorrowTrip; },
+    get tripMerged() { return tripMerged; },
+    get tripsDone() { return tripsDone; },
+    get used() { return used; },
+    get visits() { return visits; },
+    get weight() { return weight; },
+    get wochen() { return wochen; },
+    askRound: () => (abAsk = true),
+    openHabits: () => (habitsOpen = true),
+    markWeighed: () => (weighedNow = true),
+    dropTile: (id) => saveWall(removeTile(wall, id)),
+  };
+  setHeute(heuteState);
+
 </script>
 
-<!-- 1. greeting and weather, the suggestion of the day -->
-{#snippet greetingS()}
-  <section class="greet solo" aria-labelledby="hello-h" data-section="greeting">
-    <div class="ghead">
-      <div class="hi-text">
-        <!-- UI-Ziele #15 (Noah 20.10.2026 «freigabe»): the short greeting is the button itself, no «antippen» line -->
-        {#if night}<h1 id="hello-h" class="hello">{hello}</h1>{:else}<HelloSheet name={S.userName ?? ''} label={hello} />{/if}
-        <p class="dl">{phone.matches ? shortDate : dateLine}{#if wx}<span aria-hidden="true">{'\u00a0· '}</span><a class="wxa" href="#/wetter" title={t('Weather at your home place')} data-weather-home><span class="sr">{t('Weather at your home place')}: </span><span class="wx" data-weather>{wx.text}</span>{#if wx.hi != null}{' '}<span class="wxr" data-weather-range>{t('↑{hi}° ↓{lo}°', { hi: wx.hi, lo: wx.lo })}</span>{/if}{'\u00a0›'}</a>{:else if ready}<span aria-hidden="true">{'\u00a0· '}</span><a class="wxa" href="#/wetter" data-weather-home>{t('Weather at your home place')}{'\u00a0›'}</a>{/if}{#if ready}<span aria-hidden="true">{'\u00a0· '}</span><button type="button" class="wearq" onclick={() => (wearOpen = true)} data-wear-open>{t('What do I wear?')}</button>{/if}{#if strava.changes.length}<span aria-hidden="true">{'\u00a0· '}</span><span data-strava-questions>{tn(strava.changes.length, '{n} question from Strava', '{n} questions from Strava')}</span>{/if}</p>
-        {#if mundart}<p class="mundart" data-mundart lang="gsw">{mundart}</p>{/if}
-        {#if loaded}<RaceLine {today} />{/if}
-        <!-- UI-Ziele #17 (Noah 20.10.2026 «freigabe»): «Was häsch vor?» as chips; while customising a list to sort -->
-        <!-- «Alltag sichtbar» (Noah 24.10.2026 «1a»): the quick start «Heute fahren» stays visible at night too -->
-        {#if ready}<GoalChips {editing} {next} {now} hideTrip={tourOnce} hideTick={hakenTop} onride={startQuick} ontrip={() => (countUse('trip'), openNew('list'))} />{/if}
-        {#if !wx && ready && !emptyDevice}
-          {#if !place}
-            <button type="button" class="linkq" aria-expanded={placeOpen} onclick={() => (placeOpen = !placeOpen)}>{t('Set your home place for the weather')}</button>
-            <!-- Alles fertig (Versteckte Funktionen, Noah 24.10.2026 «1a»): the weather page is one tap away without a home place too -->
-            <a class="linkq wxpage" href="#/wetter" data-weather-page>{t('Weather page ›')}</a>
-          {/if}
-        {/if}
-        {#if placeOpen}<div class="pf"><HomePlaceForm onchosen={() => (placeOpen = false)} /></div>{/if}
-      </div>
-    </div>
-    {#if hakenTop}<div class="hktop" data-haken-top><HakenBlock {today} /><HakenHinweis {today} /><ZaehlenZeile {today} /></div>{/if}
-    {#if pinsTop}<div class="pntop" data-pins-top><PinsTile live={favLive} compact /></div>{/if}
-    {#if ready && !editing && bannerEntries.length}<NewsBanner entries={bannerEntries} from={newsUpdate?.from ?? BEFORE} onclose={() => (bannerOff = true)} />{/if}
-    <!-- «Heute neu» A: one personal sentence; the idea for today moved into «Up now» -->
-    {#if sentence}<p class="say" data-say>{#each sentence as p, i (i)}{#if i}{' '}{/if}{#if p.to}<a class="jump" href={`#${p.to}`} data-say-jump onclick={(e) => jumpTo(e, p.to)}>{p.text}</a>{:else}<span class:hi={p.hi}>{p.text}</span>{/if}{/each}</p>{/if}
-    <!-- «Heute erholen» / «Welcher Berg ruft?» (Noah 24.11.2026 «1-5»): one quiet sentence from the form of the day, the zone minutes and the weather -->
-    {#if ready && !editing && !night && !emptyDevice}<TagesSatz {today} dry={fc ? dayDry(fc, today, now.getHours()) : null} />{/if}
-    <!-- «Heute entdecken» (Noah 23.11.2026 «2b»): one idea with its «Warum», right under the chips; it was the card «Entdecken» under «Mehr» -->
-    {#if ready && !editing}<IdeenZeile {today} hour={now.getHours()} weekday={now.getDay()} {trips} debriefDone={(tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done')} careDue={due.points} inbox={notes.length} />{/if}
-  </section>
-{/snippet}
-
 <!-- 2. the next trip -->
-{#snippet tripS(half = false)}
-  {#if focus || shown}
-    <section class="trip noswipe" class:wide2={!!prof && !half} class:half aria-labelledby="next-h" data-section="trip" data-trip={shown?.id} onpointerdown={pdown} onpointerup={pup} onpointercancel={() => (sx = null)}>
-      <div class="tc">
-        <div class="kl">
-          <Route size={16} aria-hidden="true" />
-          <!-- Gesamttest 20.10.2026: a trip under way is no «Geplant · Nächste Tour»; the countdown says «Unterwegs · Tag 2 von 3» -->
-          {#if !(cd?.under && shownState === 'plan')}<TripState state={shownState} />{/if}
-          {#if ask}
-            <span class="cdn">{t('trip ended')}</span>
-          {:else if cd}
-            {#if !cd.under}<span class="sub">{isLead ? t('Next trip') : t('Later trip')}</span>{/if}
-            <span class="cdn" class:near={cd.near} data-countdown>{cd.text}</span>
-            <!-- Paket 3 (bug from the 0.136.0 pictures): «noch 23 h · 2 Tage», with a separator -->
-            {#if Number(shown.days) > 1 && !cd.under}<span class="sub" data-trip-days>{'· '}{tn(Number(shown.days), '{n} day', '{n} days')}</span>{/if}
-          {/if}
-          <span class="kr">
-            {#if cardTrips.length > 1}
-              <button type="button" class="pos num" onclick={() => go(1)} aria-label={t('Trip {i} of {n}, show the next', { i: Math.min(cardIdx, cardTrips.length - 1) + 1, n: cardTrips.length })}>{t('Trip {i} of {n}', { i: Math.min(cardIdx, cardTrips.length - 1) + 1, n: cardTrips.length })} ›</button>
-            {/if}
-            {#if !phone.matches}<InProgress current={shown?.id} light label={(n) => t('Also in progress: {n}', { n })} />{/if}
-          </span>
-        </div>
-        <div>
-          <h2 id="next-h" class="tt">{ask ? t('How was {trip}?', { trip: shown.title }) : shown.title}</h2>
-          <p class="meta num">{meta}{#if startLine && !phone.matches}{' · '}{startLine}{/if}</p>
-        </div>
-        {#if !ask && (left || openSteps || weight)}
-          <dl class="boxes num" data-boxes>
-            {#if left}
-              {#if left.days}<div><dt>{left.days === 1 ? t('day|left') : t('days|left')}</dt><dd>{left.days}</dd></div>{/if}
-              <div><dt>{left.hours === 1 ? t('hour|left') : t('hours|left')}</dt><dd>{left.hours}</dd></div>
-            {/if}
-            <div><dt>{t('open|steps')}</dt><dd>{openSteps}</dd></div>
-            {#if weight}<div class="wt" data-weight><dt>{t('Base weight|box')}<span class="ws" data-pack-weight>{t('with food, water and worn items {w}', { w: weight.all })}</span></dt><dd>{weight.base}</dd></div>{/if}
-          </dl>
-        {/if}
-        {#if !ask && packed}
-          <div class="packed" data-packed>
-            <div class="bar" role="progressbar" aria-label={t('Packed')} aria-valuemin="0" aria-valuemax={packed.of} aria-valuenow={packed.packed}><span style:width="{Math.round((packed.packed / packed.of) * 100)}%"></span></div>
-            <p class="pl"><b>{t('{n} of {m} packed', { n: packed.packed, m: packed.of })}</b>{#if packed.left.length}<span>{t('Still: {list}', { list: packed.left.join(', ') })}</span>{/if}</p>
-          </div>
-        {/if}
-        {#if bars.length}
-          <ol class="steps" aria-label={t('Trip schedule')}>
-            {#each bars as s (s.key)}
-              {@const cur = s.key === sched.next?.key}
-              <li class:done={s.state === 'done'} class:skip={s.state === 'skip'} class:cur class:late={s.late} aria-current={cur ? 'step' : undefined}>
-                <span>{#if s.state === 'done'}<Check size={14} class="ic-in" aria-hidden="true" />{' '}{/if}{t(STEP_NAME[s.key])}</span>
-              </li>
-            {/each}
-          </ol>
-        {/if}
-        <div class="acts">
-          {#if ask}
-            <button type="button" class="btn hi main" onclick={() => allGood()}>{t('All good')}</button>
-            <a class="btn" href={focus.href} onclick={() => openTrip(shown.id)}>{t(focus.label)}</a>
-          {:else if stepNow}
-            <a class="btn hi main" href={stepNow.href} onclick={() => openTrip(shown.id)} data-step={sched.next.key}>{stepNow.button}<ChevronRight size={20} aria-hidden="true" /></a>
-            {#each stepNow.links.slice(0, 1) as l (l.href)}<a class="btn" href={l.href} onclick={() => openTrip(shown.id)}>{l.label}</a>{/each}
-            {#if stepNow.href !== stepHere(shown).href}<a class="btn" href={stepHere(shown).href} onclick={() => openTrip(shown.id)}>{t('Open the trip')}</a>{/if}
-          {:else if focus && isLead}
-            <a class="btn hi main" href={focus.href} onclick={() => openTrip(shown.id)}>{t(focus.label)}</a>
-          {/if}
-          {#if phone.matches}<InProgress current={shown?.id} light label={(n) => t('Also in progress: {n}', { n })} />{/if}
-        </div>
-      </div>
-      {#if prof && !half}
-        <div class="route" data-route>
-          <dl class="boxes sm num">
-            <div><dt>{t('Distance')}</dt><dd>{num(Math.round(shown.route.km))} km</dd></div>
-            {#if shown.route.gainM}<div><dt>{t('Climbing')}</dt><dd>{num(Math.round(shown.route.gainM))} m</dd></div>{/if}
-          </dl>
-          <Profile detail points={prof} />
-        </div>
-      {/if}
-      <!-- «Neuer Schwung» Stil S2 (Noah 26.10.2026 «1a»): a drawn landscape with the dashed route at the foot of the trip card -->
-      <svg class="land" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true" data-trip-land><path class="h1" d="M0 30 C60 14 110 18 160 26 S260 40 310 22 S380 12 400 18 V44 H0 Z" /><path class="h2" d="M0 38 C70 28 140 34 200 38 S330 30 400 34 V44 H0 Z" /><path class="rt" d="M8 40 C80 34 150 36 210 32 S320 18 392 16" /></svg>
-    </section>
-    {#if slim}
-      <div class="srow" data-suggestion data-slim>
-        <Sun size={20} aria-hidden="true" />
-        <span class="st"><b>{t('Dry today')}:</b> <span>{t('Ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name })}</span></span>
-        <Btn label={t('Quick start')} explain={explain('Quick start')} onclick={startQuick} data-quickstart />
-        {#if bikes.length > 1 && !phone.matches}<button type="button" class="linkq" onclick={nextBike}>{t('Other bike')}</button>{/if}
-      </div>
-    {/if}
-  {:else if loaded && !showFirst}
-    <section class="trip none" aria-labelledby="next-h" data-section="trip">
-      <div class="tc">
-        <h2 id="next-h" class="tt">{t('No trip planned')}</h2>
-        <p class="meta">{t('Start a packing list from a template, from your last trip or from Standard.')}</p>
-        <div class="acts"><button type="button" class="btn hi main" onclick={() => (countUse('trip'), openNew('list'))} data-explain={t('Start a new trip')}>{t('New trip')}</button></div>
-      </div>
-    </section>
-  {/if}
-{/snippet}
-
-<!-- one row of «Up now» and of «Good to know» -->
-{#snippet upRow(r, line = false)}
-    <li class="row {r.tone}" data-row={r.key.split(':')[0]}>
-      {#if r.tone === 'party'}<PartyPopper size={20} aria-hidden="true" />{:else if r.ic}<span class="rico" aria-hidden="true"><r.ic size={18} /></span>{:else}<span class="dot" aria-hidden="true"></span>{/if}
-      {#if r.key === 'tests' && cleanAsk}
-        <span class="tx">{tn(tests.length, 'Archive {n} test trip? It stays in your data, Today leaves it out.', 'Archive {n} test trips? They stay in your data, Today leaves them out.')}</span>
-        <span class="ra"><button type="button" class="btn sm" onclick={cleanTests}>{t('Archive')}</button><button type="button" class="lkb" onclick={() => (cleanAsk = false)}>{t('Cancel')}</button></span>
-      {:else}
-        <span class="tx" title={line && !allRows ? r.text : undefined}>{#if r.st}<span class="tsw"><TripState state={r.st} /></span>{/if}{line && !allRows ? (r.short ?? r.text) : r.text}{#if r.hint}
-          <button type="button" class="lkb hintbtn" aria-expanded={!!openHints[r.key]} onclick={() => (openHints[r.key] = !openHints[r.key])}>{t('More')}</button>
-          {#if openHints[r.key]}<span class="rhint" data-row-hint>{r.hint}</span>{/if}
-        {/if}</span>
-        {#if r.act2?.run}
-          <!-- TZ-2: two answers («Ja · Nicht gefahren», «Rückblick · Alles gut») stay together on one line -->
-          <span class="ra"><button type="button" class="btn sm" onclick={() => act(r)}>{r.act.label}</button><button type="button" class={r.act2.quiet ? 'lkb' : 'btn sm'} onclick={r.act2.run}>{r.act2.label}</button></span>
-        {:else}
-        {#if r.act}
-          {#if r.act.href}<a class="lk" href={r.act.href} onclick={() => act(r)}>{r.act.label}</a>
-          {:else if r.act.care}<button type="button" class="btn sm" onclick={() => act(r)}>{r.act.label}</button>
-          {:else}<button type="button" class="btn sm" disabled={r.act.busy && backingUp} onclick={() => act(r)}>{r.act.label}</button>{/if}
-        {/if}
-        {#if r.act2}<a class="lk" href={r.act2.href} onclick={() => r.act2.trip && openTrip(r.act2.trip)}>{r.act2.label}</a>{/if}
-        {/if}
-        {#if r.later}<button type="button" class="lkb" onclick={r.later}>{t('later')}</button>{/if}
-      {/if}
-    </li>
-{/snippet}
 
 <!-- 4. Important today and Tried it yet? -->
-{#snippet todayS(line = false)}
-  <div class="impw" class:line data-section="today">
-    {#if ready && !editing && $medQ}<div class="nhw"><NachtragHint {today} log={$medQ.log} acts={nachtragActs} /></div>{/if}
-    {#if cheers.length}
-      <section class="cheers" aria-label={t('Well done')} data-cheers>
-        <ul>
-          {#each cheers as r (r.key)}<li data-row={r.key.split(':')[0]}><PartyPopper size={16} aria-hidden="true" /><span>{r.text}</span></li>{/each}
-        </ul>
-      </section>
-    {/if}
-    <section class="imp" class:ln={line} class:open={line && allRows} aria-labelledby="imp-h">
-      <div class="ih"><span class="ico" aria-hidden="true"><Sun size={16} /></span><h2 id="imp-h">{t('Up now')}</h2>{#if upRows.length}<span class="cnt num" aria-hidden="true">{upRows.length}</span>{/if}</div>
-      {#if notice}<p class="notice" role="status"><span>{notice.text}</span>{#if notice.undo}<button type="button" class="btn sm" onclick={undoNotice}>{t('Undo')}</button>{/if}</p>{/if}
-      {#if quick}
-        <div class="notice" role="status"><span>{t('Saved: {trip}.', { trip: quick.trip.title })}</span>{#if quick.undo}<button type="button" class="btn sm" onclick={undoQuick}>{t('Undo')}</button>{/if}</div>
-        {#if quick.offer}<TemplateOffer trip={quick.trip} name={quick.offer} />{/if}
-      {/if}
-      {#if upRows.length}
-        <ul>
-          {#each line ? (allRows ? upRows : upRows.slice(0, 2)) : upShown as r (r.key)}
-            {@render upRow(r, line)}
-          {/each}
-        </ul>
-        {#if upRows.length > (line ? 2 : UP_N)}<button type="button" class="lkb more" aria-expanded={allRows} onclick={() => (allRows = !allRows)}>{allRows ? t('Show fewer') : t('Show all {n}', { n: upRows.length })}{#if line && !allRows}<ChevronRight size={16} aria-hidden="true" />{/if}</button>{/if}
-      {:else if ready}
-        <p class="calm">{t('Nothing urgent. Enjoy the day.')}</p>
-      {/if}
-      {#if calmRows.length}
-        <details class="good" data-good>
-          <summary>{t('Good to know')} <span class="num">· {calmRows.length}</span></summary>
-          <ul>
-            {#each calmRows as r (r.key)}{@render upRow(r, false)}{/each}
-          </ul>
-        </details>
-      {/if}
-      {#if ready}<button type="button" class="lkb rowsbtn" onclick={() => (rowsOpen = true)} data-rows-open>{t('Choose rows')}</button>{/if}
-      {#if ready && !night}<div class="impl"><WesentlichHint {today} /></div>{/if}
-      {#if ready && !line && !night}<div class="impl"><ImpulseHint {today} {now} dry={wx?.dry ?? null} /></div>{/if}
-    </section>
-  </div>
-{/snippet}
 
-<!-- v0.94.0 «Kachel-Wand»: what each tile shows (lib/home/tiles.js) -->
-{#snippet tileBody(x)}
-  {#if x.id === 'meinetour'}{#if meineCard && bildTrip}<div class="stack"><MeineTour trip={bildTrip} card={meineCard} {now} {today} season={momentOnce} pack={tripMerged ? { packed, weight } : null} bild={bildInCard ? { line: bild, mood: moodOf(now.getHours(), wx?.dry === false), weather: '', href: stepHere(bildTrip).href, onopen: () => openTrip(bildTrip.id) } : null} />{#if tripMerged && ready}<KmCard {today} />{/if}</div>{/if}
-  {:else if x.id === 'trip'}
-    <!-- Start-Karten ST1/ST2 (HN4): the card travels with the trip card, right before it (with one tour: with «Meine Tour») -->
-    {#if focus || shown || (loaded && !showFirst)}<div class="stack">{@render tripS(x.size === 'l' && !phone.matches)}{#if ready && x.size !== 'l'}<KmCard {today} />{/if}</div>{/if}
-  {:else if x.id === 'important'}{@render todayS(x.size === 'long')}
-  {:else if x.id === 'flow'}
-    {#if x.join}
-      <!-- 4a: the balance inside; its own data-tile so a long press on it customises the balance -->
-      <!-- Tages-Check T3b (Noah 18.10.2026 «2b»): the big balance ring first, in place of the 3 small Im-Flow rings -->
-      {#snippet balAside()}<div class="joined" data-tile="balance" data-size={x.join}><BalanceTile {today} size="l" isnew={newTile('balance')} {bikes} {tripsDone} bare big /></div>{/snippet}
-      <FlowCard {today} round={!onWall.has('daycard')} aside={balAside} rings={false} asideFirst />
-    {:else}<FlowCard {today} round={!onWall.has('daycard')} rings={!onWall.has('balance')} />{/if}
-  {:else if x.id === 'daycard'}<TagesKarte {today} {now} {fc} {items} {trips} {bikes} {tasks} {visits} rides={$ridesQ ?? []} idea={suggestion ? { text: t('Ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name }) } : null} onquick={startQuick} onplan={() => (countUse('trip'), openNew('list'))} onother={suggestion ? nextBike : null} onkm={() => (countUse('km'), openNew('km'))} {debrief} care={careRows} careN={due.points} tomorrowTrip={tomorrowTrip} />
-  {:else if x.id === 'du'}<DuTile {today} />
-  {:else if x.id === 'body'}<div class="bodyw"><BodyTile {today} check={!on('heutecheck')} due={abDue} areas={abAreas} evening={abEvening} open={roundOpen} onstart={() => (abAsk = true)} />{#if ready && !editing}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={due.points} sp={spDue} />{/if}</div>
-  {:else if x.id === 'haken'}<HakenBlock {today} />
-  {:else if x.id === 'acts'}<ActsTile {today} top={shownWall.some((w) => w.id === 'meditation' && w.size === 'long')} haken={onWall.has('haken')} cfg={S[HABITS_KEY] ?? null} />
-  {:else if x.id === 'aktiv'}<AktivTile {today} rides={$ridesQ ?? []} size={x.size} hm={`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`} />
-  {:else if x.id === 'series'}<SeriesTile {today} size={x.size} party={seriesParty} />
-  {:else if x.id === 'news'}<NewsTile size={x.size} days={newsDays} onremove={() => saveWall(removeTile(wall, 'news'))} />
-  {:else if x.id === 'meditation'}{#if x.size === 'long'}<HabitCards {today} cfg={S[HABITS_KEY] ?? null} onpick={() => (habitsOpen = true)} />{:else}<MedTile {today} size={x.size} isnew={newTile('meditation')} />{/if}
-  {:else if x.id === 'play'}<SmallTile tile={TILE.play} size={x.size} isnew={newTile('play')} sub={$demoQ?.play ? t('The playground is running') : t('try without risk')} onclick={openPlay} />
-  {:else if x.id === 'ski'}<SkiTile {today} size={x.size} isnew={newTile('ski')} />
-  {:else if x.id === 'bikes'}{#if ready}<div data-section="bikes"><BikeCards {bikes} {tasks} {visits} {next} {today} /></div>{/if}
-  {:else if x.id === 'year'}<div data-section="year"><YearRow {today} /></div>
-  {:else if x.id === 'milestones'}<SmallTile tile={TILE.milestones} size={x.size} href="#/flow/milestones" />
-  {:else if x.id === 'features'}<SmallTile tile={TILE.features} size={x.size} href="#/features" />
-  {:else if x.id === 'tools'}<SmallTile tile={TILE.tools} size={x.size} href="#/me/tools" />
-  {:else if x.id === 'diary'}<SmallTile tile={TILE.diary} size={x.size} href="#/tagebuch?neu" isnew={newTile('diary')} sub={t('write or dictate')} />
-  {:else if x.id === 'liveride'}{@const lt = todayTrip(trips, today)}<SmallTile tile={TILE.liveride} size={x.size} href={liveHref(lt)} isnew={newTile('liveride')} sub={lt ? lt.title : t('a free ride, without a trip')} />
-  {:else if x.id === 'inbox'}<SmallTile tile={TILE.inbox} size={x.size} href="#/inbox" badge={notes.length} />
-  {:else if x.id === 'data'}<SmallTile tile={TILE.data} size={x.size} onclick={openData} badge={backup.due ? 1 : 0} />
-  {:else if x.id === 'suggest'}<TodaySuggest {today} />
-  {:else if x.id === 'tipweek'}<TipWeek used={tipUsed} />
-  {:else if x.id === 'routine'}<RoutineTile {today} isnew={newTile('routine')} />
-  {:else if x.id === 'weighin'}<WeighTile {today} isnew={newTile('weighin')} onsaved={() => (weighedNow = true)} onstop={() => saveWall(removeTile(wall, 'weighin'))} />
-  {:else if x.id === 'vitals'}<VitalsTile {today} isnew={newTile('vitals')} />
-  {:else if x.id === 'heutecheck'}<HeuteCheckTile {today} due={abDue} evening={abEvening} isnew={newTile('heutecheck')} />
-  {:else if x.id === 'moment'}<MomentTile {today} hour={now.getHours()} weekday={now.getDay()} {trips} debriefDone={(tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done')} careDue={due.points} inbox={notes.length} isnew={newTile('moment')} />
-  {:else if x.id === 'spruch'}<SpruchTile {today} {now} forecast={fc} trip={bildTrip} packed={bildTrip ? packedOf(bildTrip, itemsById, nameOf) : null} place={place?.lat != null ? { lat: Number(place.lat), lon: Number(place.lon) } : null} isnew={newTile('spruch')} />
-  {:else if x.id === 'discover'}<DiscoverTile isnew={newTile('discover')} />
-  {:else if x.id === 'wochentraum'}<WochenTraumTile pick={wochen} isnew={newTile('wochentraum')} />
-  {:else if x.id === 'vo2max'}<Vo2Tile {today} isnew={newTile('vo2max')} />
-  {:else if x.id === 'values'}<DataWidget idp="hdw" />
-  {:else if x.id === 'week'}<WeekTile {today} rides={$ridesQ ?? []} isnew={newTile('week')} />
-  {:else if x.id === 'month'}<MonthTile {today} rides={$ridesQ ?? []} isnew={newTile('month')} />
-  {:else if x.id === 'nextms'}<NextMsTile {bikes} {tripsDone} isnew={newTile('nextms')} />
-  {:else if x.id === 'strava'}<StravaTile isnew={newTile('strava')} />
-  {:else if x.id === 'balance'}<BalanceTile {today} size={x.size} isnew={newTile('balance')} {bikes} {tripsDone} big />
-  {:else if x.id === 'morningcheck'}<RoundTile {today} size={x.size} isnew={newTile('morningcheck')} />
-  <!-- Paket M #1027 (Noah «1b»): the Chronik-Karte «Früher um diese Zeit» replaces «Vor einem Jahr»; the tile id stays -->
-  {:else if x.id === 'yearago'}<ChronikKarte trips={homeTrips(allTrips)} {debriefs} {today} rides={$ridesQ ?? null} size={x.size} isnew={newTile('yearago')} />
-  {:else if x.id === 'pins'}<PinsTile live={favLive} />
-  {:else if TILE[x.id]?.fn}
-    {@const f = FUNCTIONS.find((y) => y.id === TILE[x.id].fn)}
-    <SmallTile tile={TILE[x.id]} size={x.size} fn={f.id} badge={badges[f.id] ?? 0} sub={fnSub(f.id)} onclick={() => runFn(f)} />
-  {/if}
-{/snippet}
+<!-- v0.94.0 «Kachel-Wand»: what each tile shows (lib/home/tiles.js) is the component Kacheln (lib/home/heute); the trip card and «Up now» are still drawn here -->
+<!-- «Kachel-Wand»: what each tile shows is the component Kacheln (lib/home/heute); the trip card and «Up now» are components of their own too -->
+{#snippet tileS(x)}<Kacheln {x} />{/snippet}
 
 <div class="home">
   <PullRefresh />
@@ -1440,89 +1221,34 @@
   {#if ops.heutebild && !editing && bild && !bildInCard}<HeuteBild trip={bildTrip} line={bild} mood={moodOf(now.getHours(), wx?.dry === false)} weather="" href={stepHere(bildTrip).href} onopen={() => openTrip(bildTrip.id)} />{/if}
   <!-- «Heute neu» A (Noah «5b»): «New in …», the tip of the week and «Connect Strava» live under Ich only -->
   <!-- HG1 2a: the greeting always first on Today, the evening before a trip too; the Vorabend line follows -->
-  {@render greetingS()}
-  <!-- Paket P «Fotoalbum» (Noah 19.10.2026 «3a»): an own photo on top, only with photos in the album -->
-  {#if !editing && ready}<PhotoGreeting />{/if}
-  <!-- v0.67.0 «Übergänge 1» (U3, U007, U24b, Ü6a): «Weitermachen» and the evening reminders, on top
-       (HG1 2a: right under the greeting). -->
-  {#if loaded && $debriefsQ}<Continue {trips} {debriefs} {today} hour={now.getHours()} cardId={tripMerged ? bildTrip?.id ?? null : on('trip') ? cardTrips[0]?.id ?? null : null} />{/if}
-  <!-- «Sporttasche» (mockup AK3, 4a): the evening before a fixed date, «Morgen Yoga 07:00: Tasche packen» -->
-  <!-- «Alltag sichtbar» (Noah 24.10.2026 «1a»): «Heute fällig», only what is really due today: to-dos, birthdays, plants, bike care.
-       It stands right under «Dein Körper heute» (rule 11: the body check stays on top); here only when that tile is off. -->
-  {#if ready && !editing && !on('body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={due.points} sp={spDue} />{/if}
-  {#if loaded}<BagReminder {today} now={now.getTime()} />{/if}
-  {#if loaded && !editing}<WochenKarte now={stampOf(now)} />{/if}
-  {#if loaded && !editing}<NeuHeute {today} />{/if}
-  {#if loaded && !editing}<GemeindenZeile />{/if}
-  {#if loaded && !editing}<MonthAdventureRow {today} />{/if}
+  <Gruss />
+  <!-- the rows under the greeting (photo, «Weitermachen», due today, bag, week review, new today, Gemeinden, adventure) are blocks of their own: lib/home/heute/bausteine, place «unter-gruss» -->
+  <Bausteine slot="unter-gruss" />
   <!-- «Starte hier» (Noah 23.11.2026 «1-5a», V2): a new user: one main button, the three steps as a line, the tour, the sample race and a backup as quiet lines -->
   {#if showFirst}<StartHier {steps} onbike={wantBike} onitem={() => addItem()} ontrip={() => openNew('list')} ondata={openData} ontour={startStaerken} />{/if}
 
-  {#if editing}
-    <div class="ebar" role="region" aria-label={t('Customise the start page')}>
-      <b>{t('Customise the start page')}</b>
-      {#if !phone.matches}<span class="eh">{t('Drag to move · tap a tile for its size · × takes it away')}</span>{/if}
-      <span class="ea">
-        <button type="button" class="btn sm" onclick={resetWall}><RotateCcw size={16} aria-hidden="true" />{t('Reset')}</button>
-        <button type="button" class="btn sm hi" onclick={() => (editing = false)}>{t('Done|customise')}</button>
-      </span>
-    </div>
-  {/if}
-  <!-- v0.116.0 «Strava-Verbindung» (4b, S4): a changed Strava bike asks here, on top, until you choose -->
-  {#if !editing}<StravaChanges wide={!phone.matches} />{/if}
+  {#if editing}<AnpassenLeiste />{/if}
+  <Bausteine slot="vor-abfrage" />
   <!-- AB3 «Deine Abfragen» (replaces SN2l): what is due now, a calm card under the greeting -->
   {#if !editing && ready}<AbCard {today} bind:busy={roundOpen} bind:due={abDue} bind:areas={abAreas} bind:evening={abEvening} bind:ask={abAsk} />{/if}
   <!-- Fenster (Noah 19.10.2026 «1a 3a»): the evening before a trip and Sunday's review, only after the round window -->
   {#if !editing && ready}<HomeWindow now={stampOf(now)} trips={allTrips} {itemsById} name={nameOf} blocked={roundOpen || showFirst || touring} />{/if}
   <!-- «App-Wartung» (Noah 13.10.2026): one calm line when a key runs out, a link fails or Strava's limit is near -->
   {#if !editing}<MaintHint blocked={stravaCard} bind:shown={maintHint} />{/if}
-  <!-- Paket Q #148 (Noah 19.10.2026 «1a»): one small line, only when a warning, the avalanche danger or a pass concerns you -->
-  {#if !editing}<AlertLine />{/if}
-  {#if !editing}{#await import('../lib/wetter/HeuteWetter.svelte') then m}<m.default {today} />{:catch}{/await}{/if}
-  <!-- «Stopps in der Nähe»: on a ride day up here, on other days at the bottom (so «Dein Körper heute» stays in the first screen) -->
-  {#if !editing}{#await import('../lib/stops/HeuteStopps.svelte') then m}<m.default {today} top />{:catch}{/await}{/if}
+  <Bausteine slot="vor-wand" />
   <!-- v0.127.0 A-U2 (mockup «Laden»): calm placeholders until Today has read its data, then the wall -->
   {#if ready && emptyDevice}
-    {#if emptyTiles.length}<Wall tiles={emptyTiles} body={tileBody} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(timeWall.map((x) => kept.find((y) => y.id === x.id) ?? x))} onadd={() => (catalogOpen = true)} />{/if}
+    {#if emptyTiles.length}<Wall tiles={emptyTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(timeWall.map((x) => kept.find((y) => y.id === x.id) ?? x))} onadd={() => (catalogOpen = true)} />{/if}
     <!-- what is due today never hides (rule 11), also with a calendar and nothing else: without the body tile it stands here -->
     {#if !emptyTiles.some((x) => x.id === 'body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={due.points} sp={spDue} />{/if}
     <p class="muted emptywall" data-empty-wall>{t('Everything else (body, up now, weather) shows up as soon as you have data.')} <button type="button" class="linkq" onclick={() => (wallAnyway = true)}>{t('Show everything now')}</button></p>
-  {:else if ready}<Wall tiles={wallTiles} body={tileBody} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(keepTop(kept))} onadd={() => (catalogOpen = true)} />
+  {:else if ready}<Wall tiles={wallTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(keepTop(kept))} onadd={() => (catalogOpen = true)} />
   {:else}<Skeleton kind="home" rows={2} />{/if}
-  <!-- «Heute neu» A: the half-width trip card has no room for the weekly km check; it shows under the wall then -->
-  {#if ready && !editing && timeWall.some((x) => x.id === 'trip' && x.size === 'l')}<div class="kmrow"><KmCard {today} /></div>{/if}
-  <!-- «Bilder bei jeder Neuheit» PR 3 (Noah 23.11.2026 «1b 2a 3a 4b 5a»): «N Neuheiten seit …» under the content (Content first) -->
-  {#if ready && !editing && !emptyDevice}<NeuSeitCard {today} />{/if}
+  <Bausteine slot="nach-wand" />
   <!-- SV1 «Strava verbinden» (Noah 13.10.2026): until Strava is connected on this device, one card;
        0.155.0 HN4: at the very bottom, under the wall (was on top) -->
 
-  <div class="custom">
-    {#if editing}
-      <form class="nm" onsubmit={saveName}>
-        <label><span class="lbl">{t('Your name for the greeting')}</span><input class="inp" type="text" bind:value={nameIn} autocomplete="given-name" maxlength="40" /></label>
-        <button type="submit" class="btn">{t('Save name')}</button>
-      </form>
-      <label class="bytime" data-wall-bytime><input type="checkbox" role="switch" checked={timeOn} onchange={(e) => db.settings.put({ key: WALL_TIME_KEY, value: e.currentTarget.checked })} />{t('Order the tiles by time of day (morning tiles in the morning, evening tiles in the evening)')}</label>
-      <label class="bytime" data-wall-sections><input type="checkbox" role="switch" checked={secOn} onchange={(e) => db.settings.put({ key: SECTIONS_KEY, value: e.currentTarget.checked })} />{t('Show the tiles in areas with a heading (Now, Your body, Your week …)')}</label>
-      {#if secOn}<AreasEdit cfg={areasCfg} tiles={timeWall} />{/if}
-      {#if timeWall.some((x) => x.id === 'meditation')}<button type="button" class="btn sm" onclick={() => (habitsOpen = true)} data-habits-open>{t('Choose habits on top')}</button>{/if}
-      <button type="button" class="btn sm" onclick={() => (rowsOpen = true)} data-rows-open-custom>{t('Choose rows of «Up now»')}</button>
-    {:else}
-      <!-- «Neuer Schwung» (Noah 26.10.2026 «3a», then «diesen bereich zusammen nehmen»): the end of Heute is one quiet
-           block: stops nearby, all areas, «Customise the start page» (on a computer too; it was a button at the top
-           right) and the online line. A long press on a tile still opens customising. «Diese Seite anpassen» is not on
-           Heute (App.svelte): customising the start page does that here. -->
-      <footer class="endbar" data-home-end>
-        {#await import('../lib/stops/HeuteStopps.svelte') then m}<m.default {today} top={false} />{:catch}{/await}
-        <div class="lkrow">
-          <a class="lkb" href="#/me/karte" data-all-areas><LayoutGrid size={16} aria-hidden="true" />{t('All areas|home')}</a>
-          <button type="button" class="lkb" data-tour-end onclick={startStaerken}><Footprints size={16} aria-hidden="true" />{t('Tour of the strengths')}</button>
-          <button type="button" class="lkb" data-intro="custom" onclick={() => (editing = true)}><SlidersHorizontal size={16} aria-hidden="true" />{t('Customise the start page')}</button>
-        </div>
-        <p class="ver"><span class="odot" class:off={!online}></span>{online ? t('Online') : t('Offline')} · v{__APP_VERSION__}</p>
-      </footer>
-    {/if}
-  </div>
+  <Ende />
 
 </div>
 
@@ -1554,48 +1280,7 @@
 </dialog>
 
 <style>
-  .bytime {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-top: var(--sp-3);
-  }
-  /* v0.127.0 «Tages-Check» 2 (mockup T3): the hint to the long press, a calm yellow line */
-  .lphint {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 12px;
-    padding: 4px 4px 4px 14px;
-    border: 1px solid color-mix(in srgb, var(--warn) 25%, var(--paper));
-    border-radius: 14px;
-    background: var(--warn-soft);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .lphint > :global(svg) {
-    flex: none;
-    color: var(--warn);
-  }
-  .lphint span {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 0;
-  }
-  .lpx {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--ink-3);
-    cursor: pointer;
-  }
-  /* v0.119.0 «Schnellstart» (mockup Q2a): the green card after one click, above the page */
+    /* v0.119.0 «Schnellstart» (mockup Q2a): the green card after one click, above the page */
   .qmade {
     position: fixed;
     left: 50%;
@@ -1656,39 +1341,7 @@
     --card-shadow: 0 1px 2px color-mix(in srgb, var(--shadow) 30%, transparent), 0 10px 24px -14px var(--shadow);
     --radius-card: 18px;
   }
-  .land {
-    grid-column: 1 / -1;
-    display: block;
-    width: 100%;
-    height: 44px;
-    margin-top: -4px;
-  }
-  .land .h1 {
-    fill: color-mix(in srgb, var(--accent) 14%, var(--paper));
-  }
-  .land .h2 {
-    fill: color-mix(in srgb, var(--accent) 24%, var(--paper));
-  }
-  .land .rt {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-dasharray: 6 6;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .land .rt {
-      animation: land-go 1200ms ease-out 200ms backwards;
-    }
-  }
-  @keyframes land-go {
-    from {
-      opacity: 0;
-      stroke-dashoffset: 120;
-    }
-  }
-  @media (max-width: 719px) {
+              @media (max-width: 719px) {
     .home {
       gap: 14px;
     }
@@ -1696,49 +1349,10 @@
   .muted {
     color: var(--ink-3);
   }
-  .kick {
-    margin: 0;
-    font: 600 13px/1.3 var(--font-body);
-    color: var(--ink-2);
-  }
-  .lk,
-  .lkb {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 2px;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: 500 15px var(--font-body);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    text-decoration-thickness: 1.5px;
-    cursor: pointer;
-  }
-  /* «Jetzt dran»: the long explanation of a row waits behind «More» (Noah 05.11.2026 «2a») */
-  .hintbtn {
-    min-height: 32px;
-    margin-left: var(--sp-2);
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-  }
-  .rhint {
-    display: block;
-    margin-top: var(--sp-1);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    line-height: 1.4;
-  }
-  .emptywall {
+        .emptywall {
     margin: var(--sp-3) 0;
   }
-  .wxpage {
-    display: inline-flex;
-    align-items: center;
-    margin-left: var(--sp-3);
-  }
-  .linkq {
+    .linkq {
     min-height: 44px;
     padding: 0 2px;
     border: 0;
@@ -1751,781 +1365,8 @@
     text-align: left;
   }
 
-  /* 1. greeting */
-  .greet {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    align-items: end;
-  }
-  @media (min-width: 900px) {
-    .greet {
-      grid-template-columns: minmax(0, 1fr) minmax(320px, 480px);
-      gap: 32px;
-    }
-    .greet.solo {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  /* v0.101.0 Design-Refresh P2 (H1): the greeting alone in the heading, date and weather in one quiet
-     line under it (since «Neuer Schwung» 26.10.2026 «Customise the start page» is at the bottom) */
-  .ghead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px 24px;
-    min-width: 0;
-  }
-  .hi-text {
-    flex: 1 1 440px; /* HG1a: room for the greeting's question (was 320px) */
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
-  .greet :global(.hello) {
-    margin: 0;
-    font: 700 var(--fs-page) / 1.1 var(--font-body);
-    /* HG1a: the longer Swiss greeting (a question) is a little smaller, as in the mockup */
-    font-size: var(--fs-title);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    overflow-wrap: break-word;
-  }
-  /* «Wetter-Sprüche auf Mundart» (Idee 27): one quiet line under the date and weather */
-  .mundart {
-    margin: 2px 0 0;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    font-style: italic;
-  }
-  .dl {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  @media (max-width: 719px) {
-    .greet :global(.hello) {
-      font-size: 25px;
-    }
-  }
-  .pf {
-    max-width: 520px;
-  }
-  .sugg {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px 18px;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    box-shadow: var(--card-shadow);
-  }
-  .sugg .kick {
-    font-size: 12.5px;
-  }
-  .sq {
-    font: 600 19px/1.25 var(--font-body);
-  }
-  .ss {
-    font-size: 15px;
-    color: var(--ink-2);
-  }
-  .sa {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 16px;
-  }
-  .sa .btn {
-    min-height: 44px;
-    padding-inline: 18px;
-    border-radius: 12px;
-    font-size: 16px;
-  }
-  @media (max-width: 719px) {
-    .sugg {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px 10px;
-      padding: 8px 12px;
-      border-radius: 14px;
-    }
-    .sugg .kick {
-      display: none;
-    }
-    .sq {
-      flex: 1 1 140px;
-      font-size: 15px;
-    }
-    .sa .btn {
-      min-height: 44px;
-      padding-inline: 12px;
-      font-size: 15px;
-    }
-  }
-
-  /* 2. the trip card */
-  .trip {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    box-shadow: var(--card-shadow);
-    touch-action: pan-y;
-  }
-  @media (min-width: 900px) {
-    .trip.wide2 {
-      grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
-    }
-  }
-  .route {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-    padding: 0 14px 14px;
-  }
-  @media (min-width: 900px) {
-    .route {
-      padding: 22px 24px 18px 0;
-    }
-  }
-  /* the number boxes: days, hours and open steps; the route's distance and climbing */
-  .boxes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: 8px;
-    margin: 0;
-  }
-  .boxes div {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    padding: 10px 8px;
-    border-radius: var(--r-ctl);
-    background: var(--paper-2);
-  }
-  .boxes dd {
-    margin: 0;
-    font: 600 24px/1.15 var(--font-body);
-  }
-  .boxes dt {
-    color: var(--ink-2);
-    font-size: var(--fs-tiny);
-    text-align: center;
-  }
-  .boxes .ws {
-    display: block;
-    color: var(--ink-3);
-    font-size: var(--fs-tiny);
-  }
-  @media (max-width: 719px) {
-    .boxes div {
-      padding: 6px;
-    }
-    .boxes:has(> [data-weight]) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .boxes div[data-weight] {
-      grid-column: 1 / -1;
-    }
-    .boxes dd {
-      font-size: 20px;
-    }
-  }
-  .boxes.sm div {
-    align-items: flex-start;
-    padding: 8px 12px;
-  }
-  .boxes.sm dd {
-    font-size: 18px;
-  }
-  .packed {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .bar {
-    height: 8px;
-    border-radius: 4px;
-    background: var(--paper-2);
-    overflow: hidden;
-  }
-  .bar span {
-    display: block;
-    height: 100%;
-    border-radius: 4px;
-    background: var(--hi);
-  }
-  .pl {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 16px;
-    margin: 0;
-    font-size: var(--fs-small);
-  }
-  .pl b {
-    font-weight: 600;
-  }
-  .pl span {
-    color: var(--ink-2);
-  }
-  .tc {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-    padding: 22px 28px;
-  }
-  @media (max-width: 719px) {
-    .tc {
-      gap: 8px;
-      padding: 12px 14px;
-    }
-  }
-  .kl {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .kl > :global(svg) {
-    flex: none;
-  }
-  /* v0.125.0 TZ-1: the state pill on its own line above the text of a row in «Heute wichtig» */
-  .tsw {
-    display: flex;
-    margin-bottom: 2px;
-  }
-  .cdn {
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-  .cdn.near {
-    color: var(--hi);
-  }
-  .sub {
-    color: var(--ink-2);
-  }
-  .kr {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-  }
-  .pos {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 6px;
-    border: 0;
-    background: none;
-    color: var(--ink-2);
-    font: 500 14px var(--font-body);
-    cursor: pointer;
-  }
-  .tt {
-    margin: 0;
-    font: 700 clamp(21px, 1vw + 14px, 28px) / 1.15 var(--font-body);
-    overflow-wrap: break-word;
-  }
-  .meta {
-    margin: 4px 0 0;
-    color: var(--ink-2);
-    overflow-wrap: break-word;
-  }
-  @media (max-width: 719px) {
-    .meta {
-      margin: 2px 0 0;
-      font-size: 14px;
-    }
-  }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--fs-small);
-  }
-  .steps li {
-    min-width: 0;
-    padding-top: 6px;
-    border-top: 3px solid var(--paper-2);
-    color: var(--ink-2);
-    overflow-wrap: break-word;
-    hyphens: auto;
-  }
-  .steps li.done {
-    border-top-color: var(--ok);
-    color: var(--ink-2);
-    font-weight: 500;
-  }
-  .steps li.skip {
-    color: var(--ink-3);
-  }
-  .steps li.cur {
-    border-top-color: var(--hi);
-    color: var(--hi);
-    font-weight: 600;
-  }
-  @media (max-width: 719px) {
-    .steps {
-      gap: 4px;
-      font-size: 12.5px;
-      line-height: 1.25;
-    }
-    /* a phone: five words in 60 px columns break mid-word, so only the current step is named, in one line under the bars */
-    .steps {
-      position: relative;
-      padding-bottom: 22px;
-    }
-    .steps li {
-      padding-top: 0;
-    }
-    .steps li span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-    .steps li.cur span {
-      left: 0;
-      bottom: 0;
-      width: auto;
-      height: auto;
-      overflow: visible;
-      clip: auto;
-    }
-  }
-  .acts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 18px;
-  }
-  .acts {
-    gap: 8px 10px;
-  }
-  @media (max-width: 719px) {
-    .btn.main {
-      flex: 1 1 100%;
-    }
-  }
-  /* v0.73.0 (Noah 1a): «Idea for tomorrow» beside a trip today is one slim row with a light button */
-  .srow {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2) var(--sp-3);
-    min-height: 56px;
-    padding: var(--sp-2) 18px;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    box-shadow: var(--card-shadow);
-  }
-  .srow :global(svg) {
-    flex: none;
-    color: var(--head);
-  }
-  .st {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-  .st b {
-    font-weight: 600;
-  }
-  .st span {
-    color: var(--ink-2);
-  }
-  .srow .btn {
-    flex: none;
-    min-height: 44px;
-  }
-  @media (max-width: 719px) {
-    .srow {
-      padding: var(--sp-2) var(--sp-3);
-    }
-    .st {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  }
-  .trip.none .tc {
-    gap: 10px;
-  }
-
-  /* 4. Important today + Tried it yet? */
-  /* v0.94.0 «Kachel-Wand»: the trip tile stacks the card, the slim row and the week km */
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  /* the tile is a column: the «Well done» line on top, the card fills the rest (height 100% on the card
-     made it overflow by the height of that line onto the next tile, phone 0.165.0) */
-  .impw {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  .imp {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    box-sizing: border-box;
-    min-width: 0;
-    padding: 14px 18px 8px;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    box-shadow: var(--card-shadow);
-  }
-  /* v0.101.0 Design-Refresh P2 (H1): the tile head, an icon in a grey square, the name, the count */
-  .ih {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--line);
-  }
-  .ih h2 {
-    flex: 1;
-    margin: 0;
-    font: 600 var(--fs-body)/1.3 var(--font-body);
-  }
-  .ico {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: var(--paper-2);
-    color: var(--ink-2);
-  }
-  .cnt {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .imp ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    min-height: 52px;
-    padding: 4px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .row:last-child {
-    border-bottom: 0;
-  }
-  .row .tx {
-    flex: 1 1 200px;
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-  .row .dot {
-    flex: none;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--ink-3);
-  }
-  .row.bad .dot {
-    background: var(--bad);
-  }
-  .row.warn .dot {
-    background: var(--warn);
-  }
-  .row.eve .dot {
-    background: var(--accent);
-  }
-  .row.quiet {
-    color: var(--ink-2);
-    font-size: 15px;
-  }
-  .row.quiet .dot {
-    background: transparent;
-    border: 1.5px solid var(--line-strong);
-  }
-  .cheers ul {
-    display: grid;
-    gap: 2px;
-    margin: 0 0 var(--sp-2);
-    padding: 0;
-    list-style: none;
-  }
-  .cheers li {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    color: var(--ink-2);
-    font-size: var(--fs-body);
-    line-height: 1.4;
-  }
-  .cheers li :global(svg) {
-    flex: none;
-    margin-top: 2px;
-    color: var(--accent);
-  }
-  .row.party {
-    margin: 4px 0;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--accent-soft);
-  }
-  .row.party :global(svg) {
-    color: var(--accent);
-    flex: none;
-  }
-  .ra {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-  }
-  .row .btn.sm {
-    min-height: 44px;
-    border-radius: 22px;
-    padding-inline: 14px;
-  }
-  .more {
-    align-self: flex-start;
-    color: var(--ink-2);
-    font-size: 14px;
-  }
-  .notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 12px;
-    margin: 4px 0 6px;
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    font-weight: 500;
-  }
-  .notice span {
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-  /* «Gut zu wissen» (Noah 05.11.2026 «3a»): the calm hints, folded under «Up now» */
-  .good {
-    margin-top: var(--sp-2);
-    border-top: 1px solid var(--line);
-  }
-  .good summary {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
-    min-height: 44px;
-    color: var(--ink-2);
-    font-size: var(--fs-body);
-    cursor: pointer;
-  }
-  .rowsbtn {
-    min-height: 44px;
-    margin-top: var(--sp-1);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .calm {
-    margin: 8px 0;
-    color: var(--ink-2);
-  }
-  /* 0.155.0 HN4 2a: «Important today» as one line under the day card; «Show all» opens the list below */
-  .imp.ln {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 18px;
-    padding: 6px 16px;
-  }
-  .imp.ln .ih {
-    padding: 0;
-    border: 0;
-  }
-  .imp.ln .ih h2 {
-    flex: none;
-  }
-  .imp.ln ul {
-    display: flex;
-    flex: 1 1 320px;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 18px;
-    min-width: 0;
-  }
-  .imp.ln .row {
-    flex-wrap: nowrap;
-    gap: 8px;
-    min-height: 44px;
-    max-width: 100%;
-    padding: 0;
-    border: 0;
-    font-size: var(--fs-small);
-  }
-  .imp.ln .row .tx {
-    flex: 0 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .imp.ln .row.party {
-    margin: 0;
-    padding: 0 10px;
-  }
-  .imp.ln .row .btn.sm {
-    min-height: 44px;
-    padding-inline: 12px;
-    font-size: var(--fs-small);
-    white-space: nowrap;
-  }
-  .imp.ln .more {
-    align-self: center;
-    margin-left: auto;
-    gap: 2px;
-    color: var(--accent);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .imp.ln .notice,
-  .imp.ln .calm {
-    flex-basis: 100%;
-  }
-  .imp.ln .calm {
-    flex-basis: auto;
-    margin: 0;
-    font-size: var(--fs-small);
-  }
-  .imp.ln.open ul {
-    flex-basis: 100%;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .imp.ln.open .row {
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--line);
-  }
-  .imp.ln.open .row .tx {
-    flex: 1 1 200px;
-    white-space: normal;
-  }
-  @media (max-width: 719px) {
-    .imp.ln {
-      padding: 6px 12px;
-    }
-    .imp.ln .row {
-      flex-wrap: wrap;
-      padding: 4px 0;
-    }
-    .imp.ln .row .tx {
-      flex: 1 1 140px;
-      white-space: normal;
-    }
-    .imp.ln .more {
-      margin-left: 0;
-    }
-  }
-
-  .kmrow {
-    margin-top: var(--sp-3);
-  }
-  .custom {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .endbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 20px;
-    align-self: stretch;
-    padding: 12px 16px;
-    border-top: 1px solid var(--line);
-  }
-  .lkrow {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 20px;
-  }
-  .ver {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .custom .lkb {
-    gap: 6px;
-    color: var(--ink-2);
-    font-size: 14px;
-  }
-  .nm {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 8px 12px;
-    align-self: stretch;
-    max-width: 560px;
-    margin: 0 auto;
-  }
-  .nm label {
-    flex: 1 1 220px;
-  }
-  /* edit mode: one dark bar on top of the wall, «Reset» and «Done» always in reach */
-  .ebar {
-    position: sticky;
-    top: 8px;
-    z-index: 30;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    padding: 10px 16px;
-    border-radius: 14px;
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .eh {
-    color: color-mix(in srgb, var(--paper) 75%, transparent);
-    font-size: var(--fs-small);
-  }
-  .ea {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
-  }
-  .ea .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
+                                                                                                
+                      
   .wear {
     width: min(560px, calc(100vw - 24px));
   }
@@ -2537,107 +1378,4 @@
     font-size: 14px;
   }
 
-  .odot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ok);
-  }
-  .odot.off {
-    background: var(--ink-3);
-  }
-  .hktop {
-    margin: 12px 0 4px;
-  }
-  .pntop {
-    margin: 4px 0 4px;
-  }
-  /* «Heute neu» A «Ein Blick» (Noah 20.10.2026 «1A»): the personal sentence, the row icons of «Up now» */
-  .say {
-    margin: 6px 0 0;
-    max-width: 60ch;
-    font: 650 var(--fs-sub) / 1.4 var(--font-body);
-    color: var(--ink);
-    text-wrap: pretty;
-  }
-  .say .jump {
-    position: relative;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .say .jump::after {
-    content: '';
-    position: absolute;
-    inset: -14px -6px;
-  }
-  .say .hi {
-    color: var(--hi);
-  }
-  .imp {
-    scroll-margin-top: 72px;
-  }
-  .rico {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--hi-soft);
-    color: var(--hi);
-  }
-  .row.now .tx {
-    font-weight: 600;
-  }
-  .nhw:not(:empty) {
-    margin-bottom: 10px;
-  }
-  .impl {
-    margin-top: auto;
-    padding: 10px 0 6px;
-  }
-  .impl :global(.ih) {
-    border: 0;
-    box-shadow: none;
-    padding: 0;
-    background: transparent;
-  }
-  .trip.half {
-    height: 100%;
-    box-sizing: border-box;
-  }
-  /* «Alltag sichtbar»: «Heute fällig» right under «Dein Körper heute», inside its tile; the body card keeps filling the tile */
-  .bodyw {
-    display: flex;
-    flex-direction: column;
-  }
-  .bodyw > :global(section.bd) {
-    flex: 1 1 auto;
-  }
-  .wxr {
-    white-space: nowrap;
-  }
-  /* «Neuer Schwung» (Noah 26.10.2026 «diese beiden buttons scheinen verschoben zu sein»): the weather and «What do I
-     wear?» sit in the date line as two quiet links (they were a crooked row of their own under the chips);
-     «332 Use Cases»: «was ziehe ich an, wetter für meinen standort (höchst- und tiefsttemperatur)» on Heute */
-  .wxa,
-  .wearq {
-    display: inline;
-    padding: 12px 0; /* a taller tap area without moving the line */
-    margin: -12px 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-  .wxa:hover,
-  .wearq:hover {
-    color: var(--ink);
-    text-decoration-color: currentColor;
-  }
-</style>
+                            </style>

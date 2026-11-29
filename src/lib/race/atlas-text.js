@@ -46,6 +46,10 @@ export const kmText = (r) => (r.km ? `${num(r.km)} km` : '');
 /** «1 200 m up», «about 7 000 m up» for an estimate, «climb unknown» without. */
 export const hmText = (r) => (r.hm ? (hmApprox(r) ? t('about {n} m up', { n: num(r.hm) }) : `${num(r.hm)} ${t('m up|race')}`) : t('Climb unknown|race'));
 
+const ART_NAME = { short: () => t('Up to 250 km'), middle: () => t('250 to 800 km'), long: () => t('800 to 2000 km'), extreme: () => t('Over 2000 km') };
+/** The name of a kind of race by length: «250 to 800 km». */
+export const artName = (key) => ART_NAME[key]?.() ?? '';
+
 /** Download a text file (calendar): a link made for the moment. */
 export function download(name, text, type = 'text/calendar') {
   const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
