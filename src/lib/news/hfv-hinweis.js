@@ -3,9 +3,9 @@ export default {
   title: 'A high HRV comes first',
   lead: 'The app tells you when your HRV is high, on Today and as a message on your phone, and uses it in suggestions and in Auswerten.',
   points: [
-    { text: 'The HRV is the first field of «Your body today», big, and from 80 ms or your highest 10 % one quiet line says: a good day for something demanding', go: { href: '#/', steps: [{ sel: '[data-body="hrv"]' }] } },
-    { text: 'The switch «High HRV in the morning» sends one message to your phone when the night was high, even when the app is closed', go: { href: '#/me/push', steps: [{ text: 'High HRV in the morning' }] } },
-    { text: 'Your highest HRV days, a limit from your own feeling and the days after a long ride are in Auswerten; the suggestions use the HRV too', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-verlauf-hfv]' }] } },
+    { text: 'The HRV is the first field of «Your body today», big, and from 80 ms or your highest 10 % one quiet line says: a good day for something demanding', where: 'Only on a day when Fitbit has delivered the night', go: { href: '#/', steps: [{ sel: '[data-body="hrv"]' }] } },
+    { text: 'The switch «High HRV in the morning» sends one message to your phone when the night was high, even when the app is closed', go: { href: '#/me/push', steps: [{ sel: '[data-push-group="day"] summary' }, { text: 'High HRV in the morning' }] } },
+    { text: 'Your highest HRV days, a limit from your own feeling and the days after a long ride are in Auswerten; the suggestions use the HRV too', where: 'Only once Fitbit has delivered some nights', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-verlauf-hfv]' }] } },
   ],
   // Hinweiszeile: «Erholung tief» und «+ n weitere» (Noah 29.11.2026 «1b 2b 3b 4a 5a»)
   test: ['On Today the HRV stands first in «Your body today», with a small line of the last days.', 'On «Form and recovery» open «HRV hint on Today»: change the limit to 60 ms. On Today a day with a higher HRV now shows the line «Your HRV is … ms today».', 'In «Push reminders» switch on «High HRV in the morning» (under «Everyday life»). Tomorrow morning, when your HRV is over the limit, one message comes to your phone.'],
@@ -16,6 +16,8 @@ export default {
     'The HRV is the first field of «Your body today», big, and from 80 ms or your highest 10 % one quiet line says: a good day for something demanding': 'Die HFV ist das erste Feld in «Dein Körper heute», gross, und ab 80 ms oder bei deinen höchsten 10 % sagt eine ruhige Zeile: ein guter Tag für etwas Forderndes',
     'The switch «High HRV in the morning» sends one message to your phone when the night was high, even when the app is closed': 'Der Schalter «Hohe HFV am Morgen» schickt dir eine Mitteilung aufs Handy, wenn die Nacht hoch war, auch wenn die App zu ist',
     'High HRV in the morning': 'Hohe HFV am Morgen',
+    'Only on a day when Fitbit has delivered the night': 'Nur an einem Tag, an dem Fitbit die Nacht geliefert hat',
+    'Only once Fitbit has delivered some nights': 'Erst wenn Fitbit einige Nächte geliefert hat',
     'Your highest HRV days, a limit from your own feeling and the days after a long ride are in Auswerten; the suggestions use the HRV too': 'Deine höchsten HFV-Tage, eine Grenze aus deinem Gefühl und die Tage nach einer langen Fahrt stehen in Auswerten; auch die Vorschläge nutzen die HFV',
     'On Today the HRV stands first in «Your body today», with a small line of the last days.': 'Auf Heute steht die HFV zuerst in «Dein Körper heute», mit einer kleinen Linie der letzten Tage.',
     'On «Form and recovery» open «HRV hint on Today»: change the limit to 60 ms. On Today a day with a higher HRV now shows the line «Your HRV is … ms today».': 'Öffne auf «Form und Erholung» «HFV-Hinweis auf Heute» und stelle die Grenze auf 60 ms. Auf Heute zeigt ein Tag mit höherer HFV jetzt die Zeile «Deine HFV ist … ms».',
