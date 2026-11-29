@@ -1,3 +1,4 @@
+// Bereich: Rennen
 // «Rennatlas Teil 2» (Noah 29.11.2026 «1a 2a»): filters «Art» (by length) and «Unterstuetzung», the goal of a race
 // as a dashed line on the map, and a goal chosen in the window of one race. Fictional races, never a real list.
 import { test, expect } from './clock.js';
