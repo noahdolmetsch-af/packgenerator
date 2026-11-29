@@ -45,7 +45,7 @@ test('Was wäre, wenn: Pause, kurz und lang im Vergleich, mit Spanne', async ({ 
   await expect(card.locator('[data-ww-col]')).toHaveCount(3);
   await expect(card.locator('[data-ww-col="pause"]')).toBeVisible();
   await expect(card.locator('[data-ww-note]')).toContainText('keine Vorhersage');
-  await expect(card.getByText('Ruhepuls, HRV und Schlaf lassen sich aus einem Plan nicht vorhersagen')).toBeVisible();
+  await expect(card.getByText('Ruhepuls, HFV und Schlaf lassen sich aus einem Plan nicht vorhersagen')).toBeVisible();
   // the long session leaves more fatigue the day after than a pause
   await card.getByRole('button', { name: T('Fatigue|form') }).click();
   const n = async (id) => Number((await card.locator(`[data-ww-cell="${id}"] b`).innerText()).replace(/[^0-9.-]/g, ''));
