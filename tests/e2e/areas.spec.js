@@ -175,7 +175,7 @@ for (const lang of ['en', 'de']) {
     // 10. All my favourite things, by area.
     await page.goto('./#/favorites');
     await openShort(page);
-    await expect(page.getByRole('heading', { name: T('Favourites') })).toBeVisible();
+    await expect(page.getByRole('heading', { name: T('Proven things') })).toBeVisible();
     const wk = page.getByRole('region', { name: new RegExp(`^${esc(T('Weekend'))}`) });
     await expect(wk.getByRole('link', { name: 'Paperback book' })).toHaveAttribute('href', '#/gear?q=Paperback%20book');
     await expect(wk.getByText('Always one chapter before sleep')).toBeVisible();

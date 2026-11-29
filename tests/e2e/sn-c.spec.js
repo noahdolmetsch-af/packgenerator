@@ -140,7 +140,7 @@ test('SN5 Favoriten: one card per area, «…» takes the star away with Undo', 
   const errors = await load(page, context, TPL);
   await page.goto('./#/favorites');
   await openShort(page);
-  await expect(page.getByRole('heading', { level: 1, name: T('Favourites') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Proven things') })).toBeVisible();
   const row = page.locator('li.frow', { hasText: `${P} Taschenbuch` }).first();
   await expect(row).toBeVisible();
   await shot(page, info, 'favoriten');
