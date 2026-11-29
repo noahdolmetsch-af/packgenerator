@@ -1,6 +1,6 @@
 # Gipfel-Karte: Namen ohne Überlappung
 
-PR #<Nummer> · 29.11.2026 · Auftrag: Noah «fortfahren jetzt» (Thread «Gipfelbuch ausbauen», Fund F-11 der täglichen impeccable-Prüfung: «Oberer/Unterer Hauenstein» lagen über «Staffelegg»)
+PR #1873 · 29.11.2026 · Auftrag: Noah «fortfahren jetzt» (Thread «Gipfelbuch ausbauen», Fund F-11 der täglichen impeccable-Prüfung: «Oberer/Unterer Hauenstein» lagen über «Staffelegg»)
 
 ## Was ist neu
 - Auf der Gipfel-Karte (`#/flow/gipfelbuch/karte`) steht kein Ortsname mehr über einem anderen Namen oder einem Punkt. Wo Orte dicht liegen, bekommen zuerst der gewählte Ort, dann deine Orte, dann die nächsten offenen ihren Namen; wer keinen freien Platz findet, zeigt den Namen nicht (die Liste unter der Karte nennt jeden Ort, ein Tipp auf den Punkt zeigt ihn).
