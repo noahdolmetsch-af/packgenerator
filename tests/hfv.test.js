@@ -1,3 +1,4 @@
+// Bereich: Heute
 // «HFV in den Vordergrund» (Noah 29.11.2026 «1a 3a»): the hint on Heute, its wording and the little line in the banner. Fictional data.
 import { describe, it, expect } from 'vitest';
 import { cleanHfv, hfvHint, hfvWording, hfvSpark, HFV_DEFAULTS, SHARE_SAY } from '../src/lib/home/hfv.js';

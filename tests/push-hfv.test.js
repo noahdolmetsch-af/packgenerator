@@ -1,3 +1,4 @@
+// Bereich: Heute
 // «HFV in den Vordergrund» (Noah 29.11.2026 «2b»): the morning message about a high HRV. Server (api/push.js, api/_lib/googlehrv.js) and app (schedule.js). Fictional values only.
 import { describe, it, expect, vi } from 'vitest';
 import { createECDH, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';

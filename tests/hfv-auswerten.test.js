@@ -1,3 +1,4 @@
+// Bereich: Heute
 // «HFV in den Vordergrund» (Noah 29.11.2026 «5a»), Auswerten › Verlauf: limit, highest days, what they have in common, the match with the morning energy. Fictional data.
 import { describe, it, expect } from 'vitest';
 import { highLimit, topDays, commonOfHigh, feltOfHigh, MIN_HIGH, REST_MIN } from '../src/lib/auswerten/hfv.js';

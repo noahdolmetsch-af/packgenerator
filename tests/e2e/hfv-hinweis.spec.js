@@ -1,3 +1,4 @@
+// Bereich: Heute
 // «HFV in den Vordergrund» (Noah 29.11.2026 «1a 3a»): the HFV is the first field of «Dein Körper heute», a high value says it in one
 // quiet line, and the limit can be changed or switched off. German UI, fictional data written straight into the database.
 import { test, expect } from './clock.js';
@@ -143,4 +144,24 @@ test('HF7: the push page has the switch «Hohe HFV am Morgen», off until you sw
   await expect(row).toBeVisible();
   await expect(row).toContainText('Hohe HFV am Morgen');
   await expect(row.locator('input[type="checkbox"]')).not.toBeChecked();
+});
+
+test('HF8: with a high HFV the suggestion for the week moves a hard session to today and says why', async ({ page, context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date('2026-11-17T09:00:00+01:00') }); // a Tuesday (Monday has a strength session in the usual suggestion)
+  await page.goto('./#/');
+  await ready(page);
+  const days = Array.from({ length: 400 }, (_, i) => {
+    const d = new Date(Date.parse('2026-11-17T12:00:00Z') - i * 864e5).toISOString().slice(0, 10);
+    return { date: d, hrvMs: i === 0 ? 96 : 55 + ((i * 7) % 20), restingHr: 51, sleep: { asleepMin: 440, efficiency: 90 }, at: `${d}T07:00:00Z` };
+  });
+  await put(page, { healthDays: days, settings: [{ key: 'health', value: { connected: true, values: ['sleep', 'steps', 'azm', 'restingHr', 'hrvMs'], fetch: 'manual', lastSync: '2026-11-17T05:42:00.000Z' } }] });
+  await page.goto('./#/flow/training');
+  await page.reload();
+  await ready(page);
+  const plan = page.locator('[data-section="week-plan"]');
+  await plan.locator('[data-suggest-open]').click();
+  const sug = page.locator('[data-suggest]');
+  await expect(sug).toContainText('Deine HFV ist heute hoch: die harte Einheit rückt auf heute vor.');
 });
