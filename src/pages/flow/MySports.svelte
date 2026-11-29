@@ -463,7 +463,7 @@
         <!-- «Aktivität anlegen?» (Noah 21.11.2026 «4a», S7): Strava sports without an activity of Aktiv -->
         <StravaNeu />
         <!-- «Zählen?» (Noah 21.11.2026, K4): Fitbit workouts without a tick, a suggestion only -->
-        <FitbitZaehlen />
+        <FitbitZaehlen showRules />
         {#if tripSports.length}
           <Sec id="ts-h" title={t('Sports of your trips')} sub={t('What you pack for. Each has its page with gear, packing list and care.')}>
             <ul class="card tsl" use:sortable={{ onmove: tripDragged }} data-trip-sports>

@@ -25,3 +25,24 @@ export function pickSpan(v) {
     /* not saved: the choice still counts until the page is left */
   }
 }
+
+/**
+ * «Haken-Verlauf» shows the grid or the list (Noah 29.11.2026, Punkt 5): one name, two views of the same ticks. The choice stays on this device.
+ */
+const VIEW_KEY = 'pg.hakenansicht';
+const readView = () => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'liste' ? 'liste' : 'raster';
+  } catch {
+    return 'raster';
+  }
+};
+export const hakenAnsicht = $state({ v: readView() });
+export function pickAnsicht(v) {
+  hakenAnsicht.v = v === 'liste' ? 'liste' : 'raster';
+  try {
+    localStorage.setItem(VIEW_KEY, hakenAnsicht.v);
+  } catch {
+    /* not saved: the choice still counts until the page is left */
+  }
+}

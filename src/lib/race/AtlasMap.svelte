@@ -85,6 +85,13 @@
   }
   const landOf = $derived(new Set(numbered.map((p) => p.row.land)));
   const hit = (land) => landOf.has(land);
+  // the same numbers as the list (Noah 29.11.2026): favourites are all stars, the registered ones among them are named
+  const ownText = $derived.by(() => {
+    const a = mine.filter((r) => r.registered).length;
+    const b = mine.filter((r) => r.fav).length;
+    const c = mine.filter((r) => r.registered && r.fav).length;
+    return c ? t('{n} races: {a} registered, {b} favourites ({c} also registered)', { n: mine.length, a, b, c }) : t('{n} races: {a} registered, {b} favourites', { n: mine.length, a, b });
+  });
   const kind = (p) => (clashKeys.has(p.key) ? 'clash' : p.row.registered ? 'reg' : 'fav');
 
   /** Does a label box run into the taken ones? */
@@ -204,7 +211,7 @@
 {/snippet}
 
 <div class="mp" data-atlas-map>
-  <div class="mp-head"><div><h2 class="mp-h">{t('Start places of my races')}</h2><small>{t('{n} races: {a} registered, {b} favourites', { n: mine.length, a: mine.filter((r) => r.registered).length, b: mine.filter((r) => !r.registered && r.fav).length })}</small></div></div>
+  <div class="mp-head"><div><h2 class="mp-h">{t('Start places of my races')}</h2><small>{ownText}</small></div></div>
   {#if !numbered.length}
     <div class="mp-empty" data-atlas-map-empty>
       <p>{mine.length ? t('The start places of your races have no position in the file yet (lat and lon). Then they cannot stand on the map.') : t('Star races or mark them as registered in the list: they stand here on the map.')}</p>

@@ -64,6 +64,7 @@
   import SkiSeasonStart from '../lib/pack/SkiSeasonStart.svelte';
   import PasstHier from '../lib/ui/PasstHier.svelte'; // Wegweiser 5: a ski tour → its backpack check
   import TourSky from '../lib/pack/TourSky.svelte';
+  import { LIGHTS_KEY, cleanLights } from '../lib/live/lichter.js';
   import BikeChoice from '../lib/pack/BikeChoice.svelte';
   import { bikeChoice } from '../lib/choice.js';
   import { sharePayload, shareLink, SHARE_LONG } from '../lib/share.js';
@@ -133,6 +134,14 @@
   const leave = (ids) => change((t) => leaveAtHome(t, ids));
   const keep = (id) => change((t) => keepOnTrip(t, id));
   const templates = $derived($tplQ?.value ?? []);
+  // your lights (typed on the live page, kept in this browser) for the night-ride check of the tour
+  const lights = (() => {
+    try {
+      return cleanLights(JSON.parse(localStorage.getItem(LIGHTS_KEY) || '[]'));
+    } catch {
+      return [];
+    }
+  })();
   let saveTpl = $state(takeFlag('pack.saveTemplate'));
   function takeFlag(key) {
     try {
@@ -1176,7 +1185,7 @@
       reopen: () => askReopen(trip),
     }}>
     {#snippet onion(onswap)}{#if onionCk}<Onion check={onionCk} {moments} moment={atMoment?.key ?? 'cold'} onmoment={(k) => (onionAt = k)} onswap={locked ? null : onswap} {kit} plan={kitP} {offset} wait={Number(trip.waitMin) || 0} {chill} onwait={setWait} {itemsById} added={onionAdd?.tripId === trip.id ? onionAdd.ids : []} kitAdded={onionAdd?.tripId === trip.id ? onionAdd : null} onadd={onionItems} onkit={onionKit} {twice} ontwiceok={locked ? null : twiceOk} onremove={locked ? null : twiceHome} />{/if}{#if clothes}<ClothesAt info={clothes} {itemsById} have={new Set(trip.entries.map((e) => e.itemId))} onadd={onionItems} />{/if}{/snippet}
-    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} place={trip.route?.start ?? trip.place ?? homeOf($homeQ?.value) ?? null} onadd={helperAdd} onhide={(k) => change((c) => ({ skyOff: [...new Set([...(c.skyOff ?? []), k])] }))} />{/if}{/snippet}
+    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} place={trip.route?.start ?? trip.place ?? homeOf($homeQ?.value) ?? null} onadd={helperAdd} onhide={(k) => change((c) => ({ skyOff: [...new Set([...(c.skyOff ?? []), k])] }))} />{/if}{/snippet}
     {#snippet settings(mode)}
       {#if mode === 'conditions'}
         {#if bikeTrip}{@render layers()}<h3>{t('Building blocks')}</h3>{@render night()}{:else}<TripRoute {trip} onchange={changeContext} />{/if}

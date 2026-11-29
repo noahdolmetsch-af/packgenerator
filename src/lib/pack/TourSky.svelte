@@ -6,16 +6,20 @@
    * way round gives the tailwind home. Each item only with «Add» (with the page's Undo); hidden for this
    * trip with «×» (trip.skyOff). Nothing shows when nothing applies.
    */
-  import { lightTip, sunTip, windTip, compass } from '../toursky.js';
+  import { lightTip, sunTip, windTip, compass, lightBattery } from '../toursky.js';
+  import { modeHours } from '../live/lichter.js';
   import { t, nameOf } from '../i18n.svelte.js';
   import { Moon, Sun, Wind, Plus, Check, X } from '@lucide/svelte';
 
-  let { trip, items = [], place = null, onadd, onhide = null } = $props();
+  let { trip, items = [], place = null, lights = [], onadd, onhide = null } = $props();
 
   const off = $derived(new Set(trip?.skyOff ?? []));
   const light = $derived(trip && !off.has('light') ? lightTip(trip, items, place) : null);
   const sun = $derived(trip && !off.has('sun') ? sunTip(trip, items) : null);
   const wind = $derived(trip && !off.has('wind') ? windTip(trip) : null);
+  // your lights (typed on the live page, kept in this browser; the page hands them over) against the dark hours of the tour
+  const battery = $derived(light?.load?.darkH > 0 ? lightBattery(lights, light.load.darkH) : []);
+  const stateText = (b) => (b.state === 'ok' ? t('lasts') : b.state === 'tight' ? t('lasts barely') : t('does not last'));
   const KIND = { lamp: 'Light', vest: 'Reflective vest', sunscreen: 'Sunscreen', sunglasses: 'Sunglasses', glacier: 'Glacier glasses' };
 </script>
 
@@ -47,6 +51,25 @@
         <div class="sk-m">
           <p class="sk-t">{light.set ? t('You ride after sunset ({time}).', { time: light.set }) : t('You ride into the dark.')}</p>
           {@render wants(light.want)}
+          {#if light.load?.darkH > 0}
+            <div class="sk-bat" data-sky-battery>
+              {#if battery.length}
+                <p class="sk-s">{t('Dark on this tour: about {h} h. Your lights on a full charge:', { h: light.load.darkH })}</p>
+                <ul class="sk-lights">
+                  {#each battery as b (b.light.id)}
+                    <li data-sky-light={b.state}>
+                      <b>{b.light.name || t('Light')}</b>
+                      <span>{b.haveH} h{b.mode?.name ? ` (${b.mode.name})` : ''} · {stateText(b)}</span>
+                      {#if b.advice?.kind === 'lower'}<span class="sk-adv">{t('mode «{m}» lasts ({h} h)', { m: b.advice.mode.name || '·', h: modeHours(b.advice.mode) })}</span>
+                      {:else if b.advice?.kind === 'charge'}<span class="sk-adv">{b.advice.min ? t('plan a charge on the way (empty to full: {m} min)', { m: b.advice.min }) : t('plan a charge or a power bank on the way')}</span>{/if}
+                    </li>
+                  {/each}
+                </ul>
+              {:else}
+                <p class="sk-s">{t('Dark on this tour: about {h} h.', { h: light.load.darkH })} <a href="#/live">{t('Type your lights on the live page, then the tour counts the battery.')}</a></p>
+              {/if}
+            </div>
+          {/if}
         </div>
         {@render hide('light')}
       </div>
@@ -81,6 +104,12 @@
   .sk-m { flex: 1; min-width: 0; display: grid; gap: var(--sp-1); }
   .sk-t { margin: 0; font-size: var(--fs-small); font-weight: 600; overflow-wrap: break-word; }
   .sk-s { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
+  .sk-bat { display: grid; gap: var(--sp-1); }
+  .sk-lights { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); font-size: var(--fs-small); }
+  .sk-lights li { display: flex; flex-wrap: wrap; gap: 2px var(--sp-2); }
+  .sk-lights li[data-sky-light='short'] span:first-of-type { color: var(--bad); }
+  .sk-adv { color: var(--ink-2); }
+  .sk-s a { color: inherit; }
   .sk-want { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
   .sk-want .btn.sm { min-height: 44px; }
   .sk-on { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--fs-small); color: var(--ok); }
