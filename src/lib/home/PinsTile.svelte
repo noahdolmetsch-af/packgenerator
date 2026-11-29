@@ -101,7 +101,7 @@
 {#if compact && !editing}
   <section class="pr" data-pins-tile data-pins-compact aria-label={t('Favourites|quick')}>
     <div class="pr-scroll">
-      <a class="pr-star" href="#/quick" data-pins-quick aria-label={t('Favourites|quick')}><Star size={18} fill="currentColor" aria-hidden="true" /></a>
+      <a class="pr-star" href="#/quick" data-pins-quick aria-label={t('Favourites|quick')}><Star size={20} fill="currentColor" aria-hidden="true" /></a>
       {#each cards as c (c.pin.id)}
         {@const I = ICONS[c.icon] ?? Star}
         <button type="button" class="pr-pin" data-pin={c.pin.feature || c.pin.href} onclick={() => go(c.pin)}>
@@ -269,8 +269,8 @@
     overflow-x: auto;
     scrollbar-width: none;
     padding: 2px 16px 2px 0;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    -webkit-mask-image: linear-gradient(to right, var(--ink) calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, var(--ink) calc(100% - 20px), transparent);
   }
   .pr-scroll::-webkit-scrollbar {
     display: none;
@@ -280,7 +280,7 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 36px;
+    width: 44px;
     min-height: 44px;
     border: 0;
     background: none;
