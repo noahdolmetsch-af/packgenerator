@@ -1,6 +1,6 @@
 # Strecken-Karte beim Planen: grössere Karte, vier Zahlen
 
-PR #<Nummer> · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 4b; Thread «Packen nach Taschen am Bike ausbauen»)
+PR #1880 · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 4b; Thread «Packen nach Taschen am Bike ausbauen»)
 
 ## Was ist neu
 - Die Karte der Strecke einer geplanten Tour ist am Handy höher (etwa 220 statt 160 Pixel).
