@@ -47,7 +47,7 @@ test.describe('HA Heute neu A', () => {
     // and left the ready wall (it stays in the catalog); all values are one tap away under «Details»
     await expect(page.locator('[data-section="vitals"]')).toHaveCount(0);
     // «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a», changed on purpose): on a phone «Details» opens a sheet
-    await expect(body.getByRole(info.project.name === 'phone' ? 'button' : 'link', { name: new RegExp(T('Details|body')) })).toBeVisible();
+    await expect(body.getByRole('button', { name: new RegExp(T('Details|body')) })).toBeVisible();
     // 17.11.2026 (changed on purpose, Noah «1-5a», «Tour nur einmal»): «My tour» is on the wall and names the trip with its
     // countdown, so the chip under the greeting is away (it comes back without the card: tests/e2e/tour-einmal.spec.js)
     await expect(page.locator('[data-goals] [data-goal-countdown]')).toHaveCount(0);
@@ -71,7 +71,7 @@ test.describe('HA Heute neu A', () => {
     // «Heute ruhiger» 1a (changed on purpose): the 8 shortcuts are one list «Schnell öffnen»
     // «Schnell öffnen» (Noah 01.11.2026 «5a», changed on purpose): one tile with the pins instead of the 8 small tiles
     await expect(page.locator('.wall [data-tile^="fn:"]')).toHaveCount(0);
-    await expect(page.locator('.wall [data-pins-tile]')).toBeVisible();
+    await expect(page.locator('[data-pins-tile]')).toBeVisible();
     expect(READY.filter((x) => x.size === 's').length).toBe(0);
     // the top of the wall in the first screen; 0.180.0 P6 (Noah 21.10.2026 «2b», changed on purpose): that is the
     // meditation card now, the body follows under it (with the name question open it can be below the first screen)

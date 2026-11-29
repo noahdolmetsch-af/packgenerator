@@ -26,8 +26,8 @@
   import Seg from '../../ui/Seg.svelte';
   import { tourHref } from '../tour.js';
 
-  /** d: the tour (tourdata.js loadTour). */
-  let { d } = $props();
+  /** d: the tour (tourdata.js loadTour). empty: (bindable) true when there is nothing at all to show for this tour. */
+  let { d, empty = $bindable(false) } = $props();
 
   const vals = $derived(tourValues(d?.acts ?? []));
   const healthQ = liveQuery(() => db.healthDays.toArray().catch(() => []));
@@ -37,6 +37,11 @@
   const r = $derived(corrOf(dotsOf.dots));
   const word = $derived(corrWord(r));
   const mine = $derived(new Set((d?.acts ?? []).map((a) => String(a.id))));
+  // Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): no ride, no power, no heart rate, no resting heart rate: one line, not four empty cards
+  const nothing = $derived($healthQ !== undefined && !(d?.acts ?? []).length && !vals.power && !vals.hr && !rest);
+  $effect(() => {
+    empty = nothing;
+  });
 
   // the pauses in words (Noah 27.10.2026 «1a», was dd:hh:mm:ss)
   const secs = longTimeS;
@@ -170,6 +175,9 @@
 </script>
 
 <div class="ana" data-tour-analysis>
+  {#if nothing}
+    <p class="tp-muted tp-small nothing" data-ana-empty>{t('No power, no heart rate and no Strava ride for this tour.')} <a class="tp-link" href="#/debrief/ride" data-ana-upload>{t('Upload ride file ›')}</a></p>
+  {:else}
   <h3 class="h3">{t('Like on the Garmin')}<Help label={t('Like on the Garmin')} text={t('The values your Garmin records, from Strava. The best minutes are the highest average over that time in the ride.')} /></h3>
   <dl class="vals">
     <div class="vc" data-ana="stops"><dt>{t('Stops')}</dt><dd class="num">{stopLine}</dd></div>
@@ -198,6 +206,7 @@
     {#if rest.normal != null}<p class="tp-small" data-ana-normal>{rest.diff === 0 ? t('As your normal ({n} bpm).', { n: rest.normal }) : rest.diff > 0 ? t('{d} bpm above your normal ({n}).', { d: rest.diff, n: rest.normal }) : t('{d} bpm below your normal ({n}).', { d: -rest.diff, n: rest.normal })}</p>{/if}
   {:else}
     <p class="tp-muted tp-small" data-ana-norest>{t('No resting heart rate for these days. It comes from Fitbit: Ich › Verbindungen.')}</p>
+  {/if}
   {/if}
 
   {#if plot}

@@ -14,11 +14,12 @@ export const SPANS = [
 export const SPAN_DEFAULT = 'w12';
 
 /**
- * Your normal resting pulse: the middle half (25th to 75th percentile) of the 30 days before today.
+ * Your normal resting pulse: the middle half (25th to 75th percentile) of the 12 months (365 days) before today
+ * (Noah «1 a» 29.11.2026: the same period as Auswerten › «Dein Normal»).
  * table: Map day → { rhr }. → { lo, hi } or null with fewer than 5 values.
  */
 export function rhrNormal(table, today) {
-  const v = Array.from({ length: 30 }, (_, i) => table?.get(addDays(today, -1 - i))?.rhr)
+  const v = Array.from({ length: 365 }, (_, i) => table?.get(addDays(today, -1 - i))?.rhr)
     .filter(Number.isFinite)
     .sort((a, b) => a - b);
   if (v.length < 5) return null;

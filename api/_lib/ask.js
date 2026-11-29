@@ -4,8 +4,8 @@
  * hands back the answer. Three jobs: `ask` (a plain answer), `report` (a spoken trip report cut into points) and
  * `command` (a sentence → actions the app shows first and only does after a tap).
  *
- * Nothing is stored or logged here. Only the question and the photo go out, never the person's data: the app adds
- * names (bikes, trips) only when the person ticked it for that question.
+ * Nothing is stored here, and nothing of the question is logged (only the model names and HTTP codes of a failed call). Only the
+ * question and the photo go out, never the person's data: the app adds names (bikes, trips) only when the person ticked it.
  */
 import { ApiError } from './core.js';
 
@@ -121,16 +121,48 @@ export function modelsOf(e = process.env) {
   return [...new Set([first, ...(more.length ? more : DEFAULT_FALLBACKS)])];
 }
 
+/** The newest working model found by the last model list (kept while the server is warm, so the list is asked once). */
+let remembered = '';
+/** For tests: forget the remembered model. */
+export const forgetModel = () => { remembered = ''; };
+
+/** The «gemini-N-flash» models the key may use, newest first (flash before flash-lite of the same version), from the model list. */
+export function flashModelsOf(list) {
+  const out = [];
+  for (const m of Array.isArray(list?.models) ? list.models : []) {
+    const hit = /^models\/(gemini-(\d+(?:\.\d+)?)-flash(-lite)?)$/.exec(String(m?.name ?? ''));
+    if (!hit || !(m.supportedGenerationMethods ?? []).includes('generateContent')) continue;
+    out.push({ name: hit[1], version: Number(hit[2]), lite: !!hit[3] });
+  }
+  return out.sort((a, b) => b.version - a.version || Number(a.lite) - Number(b.lite)).map((m) => m.name);
+}
+
 /**
- * Asks Gemini, trying the next model when one is unknown (404), busy (429) or down (5xx).
- * → { text } or an ApiError: 503 not_set_up (no key), 429 busy (every model over its free limit), 502 ai_unavailable.
+ * The order to try the models of the key's list: for each of the newest versions first the «lite» model (small, fast and usually
+ * free of the rush that makes a new «flash» answer 503), then the «flash» of the same version; at most `n` models.
  */
-export async function askGemini(req, { key, models = modelsOf(), doFetch = (...a) => fetch(...a), timeout = 20_000 } = {}) {
+export function tryOrder(found, n = 4) {
+  const ver = (m) => Number(/-(\d+(?:\.\d+)?)-flash/.exec(m)?.[1] ?? 0);
+  const rank = [...found].sort((a, b) => ver(b) - ver(a) || Number(b.endsWith('-lite')) - Number(a.endsWith('-lite')));
+  return rank.slice(0, n);
+}
+
+/**
+ * Asks Gemini, trying the next model when one is unknown (404), refused (400, 403), busy (429) or down (5xx). Models are
+ * retired now and then (and a new key may not get the old ones): when every listed model fails, the key's own model list is
+ * read and the newest flash model that works is used (and remembered).
+ * → { text } or an ApiError: 503 not_set_up (no key), 429 busy (every model over its free limit), 502 ai_unavailable
+ * (with `tried`: the model names and HTTP codes, nothing else, so a failure can be understood).
+ */
+export async function askGemini(req, { key, models = modelsOf(), doFetch = (...a) => fetch(...a), timeout = 8_000, budget = 25_000, pause = 700 } = {}) {
   if (!key) throw new ApiError(503, 'not_set_up', 'Gemini is not set up on the server.');
   let busy = false;
-  for (const model of models) {
+  const tried = [];
+  const end = Date.now() + budget; // the whole call stays inside this time, so the page never waits long
+  const left = () => end - Date.now();
+  const once = async (model) => {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), timeout);
+    const timer = setTimeout(() => ctl.abort(), Math.min(timeout, left()));
     let res;
     try {
       res = await doFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -140,21 +172,55 @@ export async function askGemini(req, { key, models = modelsOf(), doFetch = (...a
         signal: ctl.signal,
       });
     } catch {
-      continue; // timeout or network: the next model
+      tried.push(`${model}:net`);
+      return { text: '' };
     } finally {
       clearTimeout(timer);
     }
-    if (res.status === 429) {
-      busy = true;
-      continue;
+    if (res.status === 429) busy = true;
+    if (!res.ok) {
+      tried.push(`${model}:${res.status}`);
+      return { text: '', status: res.status };
     }
-    if (res.status === 404 || res.status >= 500) continue;
-    if (!res.ok) throw new ApiError(502, 'ai_unavailable', 'Gemini refused the question.');
     const text = answerText(await res.json().catch(() => null));
+    if (!text) tried.push(`${model}:empty`);
+    return { text };
+  };
+  // a model that says «overloaded» (503) gets one more try after a short pause, if there is time
+  const attempt = async (model) => {
+    if (left() < 1_500) return '';
+    let r = await once(model);
+    if (!r.text && r.status === 503 && left() > 3_000) {
+      await new Promise((ok) => setTimeout(ok, pause));
+      r = await once(model);
+    }
+    return r.text;
+  };
+  for (const model of [...new Set([remembered, ...models].filter(Boolean))]) {
+    const text = await attempt(model);
     if (text) return { text };
   }
-  if (busy) throw new ApiError(429, 'busy', 'Gemini is busy or its free limit for now is used up.');
-  throw new ApiError(502, 'ai_unavailable', 'Gemini did not answer.');
+  if (!busy) {
+    // every listed model failed for another reason than the free limit: ask the key which models it has
+    let found = [];
+    try {
+      const res = await doFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+      if (res.ok) found = flashModelsOf(await res.json().catch(() => null));
+      else tried.push(`list:${res.status}`);
+    } catch {
+      tried.push('list:net');
+    }
+    for (const model of tryOrder(found.filter((m) => !tried.some((t) => t.startsWith(`${m}:`))))) {
+      const text = await attempt(model);
+      if (text) {
+        remembered = model;
+        return { text };
+      }
+    }
+  }
+  if (busy) throw new ApiError(429, 'busy', 'Gemini is busy or its free limit for now is used up.', { tried });
+  console.error(`ask: no model answered (${tried.join(' ')})`); // names and codes only, never the question
+  throw new ApiError(502, 'ai_unavailable', 'Gemini did not answer.', { tried });
 }
 
 /** The answer for the app: { ok, text } | { ok, points } | { ok, actions }. */

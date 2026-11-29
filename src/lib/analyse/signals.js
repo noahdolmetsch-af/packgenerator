@@ -1,14 +1,14 @@
 /**
  * «Gesundheitssignale» (Noah 03.11.2026, Idee 3 der Cockpit-Ideen): on the page of a Fitbit value (resting
  * pulse, HRV, sleep …) your personal range and what stands out against it. The range is the middle 80 % of
- * your last 60 days (10th to 90th percentile), so it is yours and not a textbook value. «Stands out» means:
+ * your last 12 months (10th to 90th percentile; Noah «1 a» 29.11.2026), so it is yours and not a textbook value. «Stands out» means:
  * at least RUN days in a row on the same side outside the range. Observation only, never a diagnosis.
  * Pure: days are 'YYYY-MM-DD', oldest first; nothing reads the clock or the database.
  */
 import { quantile } from './detail.js';
 
 /** The days the range is made of, ending at the last day shown. */
-export const BAND_DAYS = 60;
+export const BAND_DAYS = 365;
 /** The least days with a value before the app says a range at all. */
 export const MIN_VALUES = 14;
 /** The least days in a row outside the range that count as «stands out». */

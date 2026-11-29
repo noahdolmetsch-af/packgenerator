@@ -117,6 +117,9 @@
         <!-- «Strava-Fahrt vollständig» (Noah 19.10.2026 «2a»): kind, commute, device, bests, «How hard?», comment; loaded only here -->
         {#await import('../../lib/training/act/RideFacts.svelte') then m}<m.default {act} />{/await}
 
+        <!-- «Garmin gegen Fitbit» (Noah 27.11.2026): when the watch recorded the same ride too, one quiet card compares the two (only for a ride of a Garmin) -->
+        {#await import('../../lib/training/act/WatchCompare.svelte') then m}<m.default {act} />{/await}
+
         <PowerBlock {act} all={$allQ ?? []} {today} />
 
         <Sec id="zones-h" title={t('Time in heart rate zones')} sub={source} more={{ label: t('change zones'), href: '#/flow/training?zones=1' }}>

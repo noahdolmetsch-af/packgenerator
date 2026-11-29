@@ -119,3 +119,15 @@ describe('season', () => {
     expect(packLanes([])).toEqual([]);
   });
 });
+
+describe('goal of a race', () => {
+  it('reads goal fields and tells point, loop and unknown apart', async () => {
+    const { rowOf, goalOf } = await import('../src/lib/race/atlas.js');
+    const p = rowOf({ name: 'A', lat: 47, lon: 8, goalCity: 'Rom', goalLat: 41.9, goalLon: 12.5, goalSource: 'Veranstalter', goalChecked: '2026-11-29' });
+    expect(goalOf(p)).toEqual({ kind: 'point', city: 'Rom', lat: 41.9, lon: 12.5 });
+    expect(p.goalSource).toBe('Veranstalter');
+    expect(goalOf(rowOf({ name: 'B', loop: true })).kind).toBe('loop');
+    expect(goalOf(rowOf({ name: 'C' })).kind).toBe('unknown');
+    expect(goalOf(rowOf({ name: 'D', lat: 47, lon: 8, goalLat: 47.001, goalLon: 8.001 })).kind).toBe('loop');
+  });
+});

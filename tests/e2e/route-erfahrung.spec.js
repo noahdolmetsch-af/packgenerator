@@ -68,6 +68,9 @@ test('Route without marked stretches and without rides: the hint says where to m
   await page.goto('./#/pack');
   const known = page.locator('section.rc [data-route-known]');
   await expect(known.locator('[data-route-known-hint]')).toBeVisible();
+  await expect(known.locator('[data-help]')).toHaveCount(0); // the sentence sits behind the «?»
+  await tap(known.locator('[data-route-known-hint] button'), info);
+  await expect(known.locator('[data-help]')).toHaveText(T('After a ride you can mark stretches as good or bad. The route then tells you where they lie.'));
   await expect(known.locator('[data-route-known-line]')).toHaveCount(0);
   await tap(known.locator('[data-route-known-compare]'), info);
   await expect(known.locator('[data-route-known-empty]')).toBeVisible();

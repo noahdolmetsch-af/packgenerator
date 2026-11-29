@@ -6,6 +6,10 @@ import KANTONE from '../src/lib/vorschlaege/data/kantone.js';
 import { kmMarks, stepFor, lineKm, pointAtKm, nearestOnLine } from '../src/lib/spur/kmmarks.js';
 import { fineOfTour, coarseOfTour, kmsOf, steepest, stretchOf } from '../src/lib/vorschlaege/steil.js';
 import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP } from '../src/lib/vorschlaege/karte.js';
+import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
+import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesForTour } from '../src/lib/vorschlaege/planen.js';
+import { stopsOf, connectionsUrl, stationsUrl, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
+import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
 import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
@@ -773,5 +777,293 @@ describe('Tourenvorschläge: dreimal so viele Touren (Noah 24.11.2026)', () => {
     expect(daysOf([mk(1, [[46, 9], [46.1, 9]]), mk(3, [[46.1, 9], [46.2, 9]])])).toEqual([]);
     expect(daysOf([mk(1, [[46, 9], [46.1, 9]]), mk(2, [[46.5, 9], [46.6, 9]])])).toEqual([]);
     expect(daysOf([mk(1, [[46, 9], [46.1, 9]]), mk(2, [[46.1, 9], [46.2, 9]])]).length).toBe(1);
+  });
+});
+
+describe('Tourenvorschläge: Technik laut OpenStreetMap', () => {
+  // a line of about 1 km going east at latitude 47 (0.0132 degrees of longitude are about 1 km)
+  const line = [[47, 8], [47, 8.0066], [47, 8.0132]];
+  const way = (tags, from, to) => ({ type: 'way', tags, geometry: [{ lat: 47, lon: from }, { lat: 47, lon: to }] });
+  it('scaleOf: liest «1+» und «2-» als 1 und 2, sonst null', () => {
+    expect(scaleOf({ 'mtb:scale': '1+' })).toBe(1);
+    expect(scaleOf({ 'mtb:scale': '2-' })).toBe(2);
+    expect(scaleOf({ 'mtb:scale': '0' })).toBe(0);
+    expect(scaleOf({ 'mtb:scale': 'x' })).toBe(null);
+    expect(scaleOf({})).toBe(null);
+    expect(scaleOf()).toBe(null);
+  });
+  it('letterOf: Tragen gewinnt vor der Stufe', () => {
+    expect(carryOf({ highway: 'steps' })).toBe(true);
+    expect(carryOf({ highway: 'path', bicycle: 'dismount' })).toBe(true);
+    expect(carryOf({ highway: 'path' })).toBe(false);
+    expect(letterOf({ highway: 'steps', 'mtb:scale': '1' })).toBe('c');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '0' })).toBe('0');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '1' })).toBe('0');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '2' })).toBe('2');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '3' })).toBe('3');
+    expect(letterOf({ highway: 'path', 'mtb:scale': '5' })).toBe('3');
+    expect(letterOf({ highway: 'track' })).toBe('-');
+  });
+  it('technikQuery: eine Frage mit allen Wegen im Umkreis, leer ohne Linie', () => {
+    const q = technikQuery(line);
+    expect(q).toContain('[out:json]');
+    expect(q).toContain('way(around:30,47,8,');
+    expect(q).toContain('out tags geom;');
+    expect(technikQuery([[47, 8]])).toBe('');
+    expect(technikQuery(null)).toBe('');
+  });
+  it('technikOf: ein Buchstabe pro 100 m, nächster Weg im Umkreis, Anteile und Tragestellen', () => {
+    const json = { elements: [
+      way({ highway: 'path', 'mtb:scale': '1' }, 7.999, 8.0044),
+      way({ highway: 'steps' }, 8.0044, 8.0088),
+      way({ highway: 'path', 'mtb:scale': '3' }, 8.0088, 8.02),
+    ] };
+    const r = technikOf(json, line);
+    expect(r.n).toBe(r.str.length);
+    expect(r.str.length).toBe(Math.floor(lineKm(line) / 0.1) + 1);
+    expect(r.str[0]).toBe('0');
+    expect(r.str.at(-1)).toBe('3');
+    expect(r.str).toMatch(/^0+c+3+$/);
+    expect(r.carry).toBe(1);
+    expect(r.carryM).toBe((r.str.match(/c/g) ?? []).length * 100);
+    expect(r.scaleMax).toBe(3);
+    expect(r.entered).toBe(100);
+    expect(r.shares['0'] + r.shares.c + r.shares['3']).toBeGreaterThanOrEqual(98);
+  });
+  it('carryStretches: ein Stück pro Reihe von Tragestellen, in km', () => {
+    expect(carryStretches('00cc0-c3')).toEqual([{ fromKm: 0.2, toKm: 0.4 }, { fromKm: 0.6, toKm: 0.7 }]);
+    expect(carryStretches('000')).toEqual([]);
+    expect(carryStretches()).toEqual([]);
+  });
+  it('technikOf: nichts eingetragen heisst «-» und keine Höchststufe; zu kurze Linie gibt null', () => {
+    const r = technikOf({ elements: [way({ highway: 'track' }, 7.99, 8.02)] }, line);
+    expect(r.str).toMatch(/^-+$/);
+    expect(r.entered).toBe(0);
+    expect(r.scaleMax).toBe(null);
+    expect(r.carry).toBe(0);
+    expect(technikOf({ elements: [] }, [[47, 8]])).toBe(null);
+    expect(technikOf(null, line).entered).toBe(0);
+  });
+  it('technikOf: ein Weg weiter als 30 m zählt nicht', () => {
+    const far = { type: 'way', tags: { highway: 'path', 'mtb:scale': '2' }, geometry: [{ lat: 47.001, lon: 8 }, { lat: 47.001, lon: 8.02 }] };
+    expect(technikOf({ elements: [far] }, line).entered).toBe(0);
+  });
+  it('loadTechnik: hält die Antwort einen Monat, zählt Force und bei Ausfall die alte', async () => {
+    const rows = new Map();
+    const db = { meta: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) } };
+    const tour = { id: 'x1', km: lineKm(line), line };
+    let n = 0;
+    const asked = [];
+    const fetcher = async (u) => { n++; asked.push(u); return { ok: true, json: async () => ({ elements: [way({ highway: 'path', 'mtb:scale': '2' }, 7.99, 8.02)] }) }; };
+    const t0 = 1_700_000_000_000;
+    const a = await loadTechnik(db, tour, { fetcher, now: t0 });
+    expect(asked[0]).toContain('overpass.osm.ch'); // a tour in Switzerland asks the Swiss server first
+    expect(a.error).toBe(false);
+    expect(a.rec.str).toMatch(/^2+$/);
+    expect((await readTechnik(db, 'x1')).rec).toEqual(a.rec);
+    expect(rows.has(technikKey('x1'))).toBe(true);
+    await loadTechnik(db, tour, { fetcher, now: t0 + 1000 });
+    expect(n).toBe(1);
+    await loadTechnik(db, tour, { fetcher, now: t0 + 1000, force: true });
+    expect(n).toBe(2);
+    const down = async () => { throw new Error('offline'); };
+    const old = await loadTechnik(db, tour, { fetcher: down, now: t0 + TECHNIK_FRESH_MS + 1000 });
+    expect(old.error).toBe(true);
+    expect(old.rec.str).toBe(a.rec.str);
+    const other = await loadTechnik(db, { ...tour, id: 'x2' }, { fetcher: down, now: t0 });
+    expect(other).toEqual({ rec: null, error: true });
+    expect(await loadTechnik(db, { id: 'x3', line: [] }, { fetcher, now: t0 })).toEqual({ rec: null, error: false });
+  });
+});
+
+describe('Tourenvorschläge: als Tour planen', () => {
+  const tour = by('sm-33');
+  const bike = { id: 'b1', name: 'Hardtail', setup: {} };
+  it('routeOfTour: die Zahlen, die Linie und das Profil der Tour', () => {
+    const r = routeOfTour(tour);
+    expect(r.km).toBe(tour.km);
+    expect(r.gainM).toBe(tour.up);
+    expect(r.lossM).toBe(tour.down);
+    expect(r.line.length).toBe(tour.line.length);
+    expect(r.start).toEqual({ lat: r.line[0][0], lon: r.line[0][1] });
+    expect(r.end).toEqual({ lat: r.line.at(-1)[0], lon: r.line.at(-1)[1] });
+    expect(r.profile.length).toBe(tour.ele.length);
+    expect(r.profile[0][0]).toBe(0);
+    expect(r.profile.at(-1)[0]).toBeCloseTo(tour.km, 1);
+    expect(r.profile[0][1]).toBe(tour.ele[0]);
+    expect(r.source).toBe('schweizmobil');
+  });
+  it('planDefaults: der beste Tag der Vorhersage, sonst das nächste Wochenende', () => {
+    const today = '2026-11-25';
+    expect(planDefaults(tour, null, today)).toMatchObject({ name: tour.title, start: '2026-11-28', days: 1, why: null });
+    const cell = cellOf(tour);
+    const dayOf = (date, code, rain) => ({ date, code, tmax: 15, tmin: 6, rain, chance: rain ? 90 : 0, gust: 15 });
+    const times = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+    const wx = { [cell]: { elevation: 500, days: times.map((d, i) => (i === 1 ? dayOf(d, 1, 0) : dayOf(d, 63, 15))) } };
+    const d = planDefaults(tour, wx, today);
+    expect(d.start).toBe('2026-11-26');
+    expect(d.why).toBe('good');
+    const noWx = planDefaults(tour, {}, today);
+    expect(noWx.start).toBe('2026-11-28');
+  });
+  it('planDefaults: Tagestouren planen so viele Tage, wie sie Etappen haben', () => {
+    expect(planDefaults({ ...tour, days: 3 }, null, '2026-11-25').days).toBe(3);
+    expect(planDefaults({ ...tour, days: undefined }, null, '2026-11-25').days).toBe(1);
+  });
+  it('tripFromTour: Tour mit Strecke, Velo, Packliste und Quelle; ohne Tag ist es eine Idee', () => {
+    const items = [{ id: 'i1', name: 'Pumpe', qty: 1, ownership: 'own' }];
+    const tr = tripFromTour(tour, { name: 'Meine Runde', start: '2026-11-28', days: 1, bike }, [], items, 1_700_000_000_000);
+    expect(tr.title).toBe('Meine Runde');
+    expect(tr.startDate).toBe('2026-11-28');
+    expect(tr.idea).toBe(false);
+    expect(tr.bikeId).toBe('b1');
+    expect(tr.route.km).toBe(tour.km);
+    expect(tr.fromTour).toBe(tour.id);
+    expect(tr.note).toContain(sourceUrl(tour));
+    expect(Array.isArray(tr.entries)).toBe(true);
+    expect(tripFromTour(tour, { name: '', start: '', days: 2, bike }, [], items).idea).toBe(true);
+    expect(tripFromTour(tour, { name: '', start: '', days: 2, bike }, [], items).title).toBe(tour.title);
+  });
+  it('bikesForTour: Mountainbikes zuerst, ausgemusterte nie', () => {
+    const list = bikesForTour([{ id: 'g', name: 'Gravel', type: 'gravel' }, { id: 'm', name: 'Hardtail MTB', type: 'mtb' }, { id: 'o', name: 'Altes MTB', type: 'mtb', retired: true }]);
+    expect(list.map((b) => b.id)).toEqual(['m', 'g']);
+    expect(bikesForTour()).toEqual([]);
+  });
+  it('plannedOf: eine offene Tour dieser Strecke, vergangene zählen nicht', () => {
+    const trips = [{ id: 'a', fromTour: tour.id, startDate: '2026-11-20' }, { id: 'b', fromTour: 'other', startDate: '2026-12-01' }];
+    expect(plannedOf(trips, tour, '2026-11-25')).toBe(null);
+    trips.push({ id: 'c', fromTour: tour.id, startDate: '2026-11-28' }, { id: 'd', fromTour: tour.id, startDate: null });
+    expect(plannedOf(trips, tour, '2026-11-25').id).toBe('c');
+    expect(plannedOf([{ id: 'd', fromTour: tour.id, startDate: null }], tour, '2026-11-25').id).toBe('d');
+  });
+});
+
+describe('Tourenvorschläge: Fahrplan mit Heimbahnhof', () => {
+  const tour = by('sm-33');
+  const reply = (dep, arr, dur, transfers = 1) => ({ connections: [{ from: { departure: `2026-12-05T${dep}:00+0100` }, to: { arrival: `2026-12-05T${arr}:00+0100` }, duration: dur, transfers, products: ['IR 13', 'S 5'] }] });
+  it('stopsOf: jede Tour hat eine Haltestelle am Start, Streckentouren auch am Ende', () => {
+    for (const x of [...TOURS, ...MORE]) {
+      const s = stopsOf(x);
+      expect(s.from?.name, x.id).toBeTruthy();
+      expect(s.to?.name, x.id).toBeTruthy();
+      expect(Number.isFinite(s.from.m)).toBe(true);
+      if (x.kind === 'loop') expect(s.to).toBe(s.from);
+    }
+    expect(stopsOf(null)).toEqual({ from: null, to: null });
+    expect(stopsOf({ line: [[1, 1]], kind: 'loop' })).toEqual({ from: null, to: null });
+  });
+  it('die Fragen enthalten nur Namen, nie Koordinaten', () => {
+    const u = connectionsUrl('Zürich HB', 'Zernez', '2026-12-05', '07:00');
+    expect(decodeURIComponent(u)).toContain('from=Zürich HB&to=Zernez&date=2026-12-05&time=07:00');
+    expect(u).not.toMatch(/[?&][xy]=/);
+    expect(stationsUrl('Winti')).toContain('query=Winti');
+    const s = stopsOf(tour);
+    expect(connectionsUrl('A', s.from.name, '2026-12-05', '07:00')).not.toMatch(new RegExp(String(tour.line[0][0]).slice(0, 6)));
+  });
+  it('minutesOf, parseConnections, parseStations, backTime', () => {
+    expect(minutesOf('00d02:21:00')).toBe(141);
+    expect(minutesOf('01d00:10:00')).toBe(1450);
+    expect(minutesOf('x')).toBe(null);
+    const c = parseConnections(reply('07:07', '09:28', '00d02:21:00'));
+    expect(c).toEqual([{ dep: '07:07', arr: '09:28', min: 141, changes: 1, lines: ['IR 13', 'S 5'] }]);
+    expect(parseConnections({})).toEqual([]);
+    expect(parseStations({ stations: [{ name: 'Winterthur, Stadthaus', icon: 'bus' }, { name: 'Winterthur', icon: 'train' }, { icon: 'train' }] })).toEqual(['Winterthur', 'Winterthur, Stadthaus']);
+    expect(backTime('09:28', 3)).toBe('13:00');
+    expect(backTime('09:28', 20)).toBe('21:00');
+    expect(backTime(undefined, 0)).toBe('07:30');
+  });
+  it('loadFahrplan: hin und zurück, einen Tag gemerkt, bei Ausfall ein Fehler', async () => {
+    const rows = new Map();
+    const db = { meta: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) } };
+    const urls = [];
+    const fetcher = async (u) => { urls.push(decodeURIComponent(u)); return { ok: true, json: async () => reply(u.includes('time=07') ? '07:07' : '16:10', u.includes('time=07') ? '09:28' : '18:30', '00d02:21:00') }; };
+    const args = { home: 'Zürich HB', tour, date: '2026-12-05', rideH: 4 };
+    const t0 = 1_700_000_000_000;
+    const a = await loadFahrplan(db, args, { fetcher, now: t0 });
+    expect(a.error).toBe(false);
+    expect(a.out[0].dep).toBe('07:07');
+    expect(a.back[0].dep).toBe('16:10');
+    expect(urls.length).toBe(2);
+    expect(urls[0]).toContain('from=Zürich HB&to=');
+    expect(urls[1]).toContain('to=Zürich HB');
+    expect(urls[1]).toContain('time=14:00'); // 09:28 + 4 h + 30 min
+    expect(rows.has(FAHRPLAN_KEY)).toBe(true);
+    await loadFahrplan(db, args, { fetcher, now: t0 + 3600_000 });
+    expect(urls.length).toBe(2);
+    await loadFahrplan(db, args, { fetcher, now: t0 + 3600_000, force: true });
+    expect(urls.length).toBe(4);
+    const down = async () => { throw new Error('offline'); };
+    expect((await loadFahrplan(db, args, { fetcher: down, now: t0 + 2 * FAHRPLAN_FRESH_MS })).error).toBe(true);
+    expect((await loadFahrplan(db, { ...args, home: '' }, { fetcher })).none).toBe(true);
+    const here = await loadFahrplan(db, { ...args, home: stopsOf(tour).from.name }, { fetcher, now: t0 });
+    expect(here.same).toBe(true);
+    expect(here.out).toEqual([]);
+  });
+});
+
+describe('Tourenvorschläge: Touren aus OpenStreetMap', () => {
+  const pt = (lat, lon) => ({ lat, lon });
+  const way = (...p) => ({ type: 'way', role: '', geometry: p.map(([a, b]) => pt(a, b)) });
+  it('stitch: Teile in der Reihenfolge der Relation, falls nötig umgedreht', () => {
+    const r = stitch([way([47, 8], [47, 8.01]), way([47, 8.02], [47, 8.01]), way([47, 8.02], [47, 8.03])]);
+    expect(r.how).toBe('ordered');
+    expect(r.line.map((p) => p.lon)).toEqual([8, 8.01, 8.02, 8.03]);
+    expect(r.used).toBe(3);
+  });
+  it('stitch: unsortierte Teile fügt der gierige Weg zusammen, Varianten bleiben draussen', () => {
+    const r = stitch([way([47, 8.02], [47, 8.03]), way([47, 8], [47, 8.01]), way([47, 8.01], [47, 8.02]), { ...way([47.1, 8], [47.1, 8.1]), role: 'alternative' }, way([47, 8.5], [47, 8.6])]);
+    expect(r.how).toBe('greedy');
+    expect([r.line[0].lon, r.line.at(-1).lon].sort()).toEqual([8, 8.03]);
+    expect(r.total).toBe(4);
+    expect(r.used).toBe(3);
+    expect(stitch([]).line).toEqual([]);
+  });
+  it('lengthM und resample: höchstens n Punkte, Anfang und Ende bleiben', () => {
+    const line = Array.from({ length: 500 }, (_, i) => pt(47, 8 + i * 0.0001));
+    expect(lengthM(line)).toBeGreaterThan(3000);
+    const r = resample(line, 140);
+    expect(r.length).toBeLessThanOrEqual(142);
+    expect(r.length).toBeGreaterThan(100);
+    expect(r[0]).toEqual([47, 8]);
+    expect(r.at(-1)).toEqual([47, 8.0499]);
+    expect(resample(line.slice(0, 5), 140).length).toBe(5);
+  });
+  it('climbOf: kleine Schwankungen zählen nicht', () => {
+    expect(climbOf([100, 101, 100, 102, 101])).toEqual({ up: 0, down: 0 });
+    expect(climbOf([100, 110, 120, 105, 130])).toEqual({ up: 45, down: 15 });
+    expect(climbOf([500])).toEqual({ up: 0, down: 0 });
+  });
+  it('surfaceClass: Pfad = Single Trail, Naturstrasse = Schotter, Teer = Asphalt', () => {
+    expect(surfaceClass({ highway: 'path' })).toBe('s');
+    expect(surfaceClass({ highway: 'path', surface: 'asphalt' })).toBe('p');
+    expect(surfaceClass({ highway: 'track', tracktype: 'grade3' })).toBe('u');
+    expect(surfaceClass({ highway: 'track', tracktype: 'grade1' })).toBe('p');
+    expect(surfaceClass({ highway: 'service', surface: 'gravel' })).toBe('u');
+    expect(surfaceClass({ highway: 'residential' })).toBe('p');
+    expect(surfaceClass({ highway: 'footway' })).toBe('u');
+    expect(surfaceClass({ highway: 'unknown', 'mtb:scale': '2' })).toBe('s');
+  });
+  it('condEstimate: Länge plus ein Kilometer je 100 m Anstieg', () => {
+    expect(effortKm(20, 400)).toBe(24);
+    expect(condEstimate(19, 500)).toBe('easy');
+    expect(condEstimate(29, 980)).toBe('medium');
+    expect(condEstimate(40, 1550)).toBe('difficult');
+  });
+  it('die Touren aus OpenStreetMap haben alle Felder der amtlichen und stimmen in sich', async () => {
+    const osm = (await import('../src/lib/vorschlaege/data/osm.js')).default;
+    for (const x of osm) {
+      expect(x.id).toBe(`osm-${x.rel}`);
+      expect(x.src).toBe('osm');
+      expect(x.est).toBe(true);
+      expect(['easy', 'medium', 'difficult']).toContain(x.cond);
+      expect(x.cond).toBe(condEstimate(x.km, x.up));
+      expect(x.ele.length).toBe(x.cls.length);
+      expect(x.ele.length).toBe(Math.floor(x.lenM / 100) + 1);
+      expect(x.single + x.unpaved + x.paved).toBeGreaterThanOrEqual(99);
+      expect(x.line.length).toBeGreaterThan(20);
+      expect(x.max).toBe(Math.max(...x.ele));
+      expect(x.region).toMatch(/^[a-z]{2}$/);
+      expect(sourceUrl(x)).toBe(`https://www.openstreetmap.org/relation/${x.rel}`);
+    }
   });
 });

@@ -78,13 +78,19 @@ test('every function is visible on its home page', async ({ page, context }, inf
     await page.locator('main').waitFor();
   }
   for (const [href, list] of Object.entries(byPage)) {
+    // «?open=»: a page reads it when it starts and takes it out of the address at once, so it must start with it: a cold start of the
+    // address (a new document). goto and reload lost it whenever the page had drawn before the reload (PR 1868, f.richtext, twice red)
+    if (href.includes('open=')) await page.goto('about:blank');
     await page.goto(`./${href.replace(':trip', encodeURIComponent(trip)).replace(':race', encodeURIComponent(race)).replace(':note', note).replace(':entry', entry)}`);
-    // «?open=»: a page reads it when it starts, so start it again
-    if (href.includes('open=')) await page.reload();
     await page.locator('main').waitFor();
     // pages load later (lazy): wait for the page's own title before reading it (it sometimes came after settle)
     await page.locator('main h1').first().waitFor({ timeout: 5000 }).catch(() => {});
     await settle(page);
+    // «?open=»: the page opens the note's window a moment later, when the note has come from the database: wait for the window itself
+    // (state, not time), a slow runner needed longer than the two looks below (PR 1807, f.richtext)
+    if (href.includes('open=')) await page.locator('dialog[open]').first().waitFor({ timeout: 15000 }).catch(() => {});
+    // what the window looked like right after the wait (the Escape presses further down close it, so a later look says nothing)
+    const winState = href.includes('open=') ? await page.evaluate(() => ({ dialogs: document.querySelectorAll('dialog[open]').length, bar: !!document.querySelector('dialog[open] [data-rt-bar]') })) : null;
     // on a phone the cards «Belongs to …» and «All here» start as one line (Etappe 2, 1a): open them, they hold the functions
     await openCards(page);
     // parts that come with the page's data (mosaic, packing rows) can render a moment after settle: look a second time
@@ -111,12 +117,13 @@ test('every function is visible on its home page', async ({ page, context }, inf
     );
     // the 22 switches of «Erinnerungen aufs Handy» sit in four folds (7b-08, Noah «alles»): one tap opens a fold, so each
     // fold is looked at on its own, opened alone (the others closed), like a person who taps it. The same for the menus «Ansicht» and «…»
-    // on top of Material (Noah 23.11.2026 «Material aufräumen»): their tools show once the menu is tapped
+    // on top of Material (Noah 23.11.2026 «Material aufräumen»): their tools show once the menu is tapped. The same for the line «Bereit für heute? … Mehr»
+    // on Unterwegs (Noah 24.11.2026 «1-5a»): the listening tip sits behind its «Mehr»
     const lookAll = async () => {
       let all = await look();
-      const folds = await page.locator('details[data-push-group], details.gmore').count();
+      const folds = await page.locator('details[data-push-group], details.gmore, details.uw-fold').count();
       for (let g = 0; g < folds; g++) {
-        await page.evaluate((i) => document.querySelectorAll('details[data-push-group], details.gmore').forEach((d, j) => (d.open = i === j)), g);
+        await page.evaluate((i) => document.querySelectorAll('details[data-push-group], details.gmore, details.uw-fold').forEach((d, j) => (d.open = i === j)), g);
         const part = await look();
         all = all.map((f, k) => f || part[k]);
       }
@@ -166,7 +173,9 @@ test('every function is visible on its home page', async ({ page, context }, inf
         await page.waitForFunction(() => !history.state?.pgDialog, null, { timeout: 3000 }).catch(() => {});
       }
     }
-    list.forEach((x, i) => found[i] || missing.push(`${x.id} «${x.name}» on ${href}`));
+    // a page with «?open=» says when its window never opened: then the cause is the window, not the function
+    const noWindow = winState ? (winState.dialogs ? '' : ' (its window did not open)') + (winState.dialogs && !winState.bar ? ' (the window was open but showed no format bar)' : '') : '';
+    list.forEach((x, i) => found[i] || missing.push(`${x.id} «${x.name}» on ${href}${noWindow}`));
   }
   info.annotations.push({ type: 'checked', description: `${Object.values(byPage).flat().length} functions on ${Object.keys(byPage).length} pages` });
   expect(missing, 'not visible on the home page: fix the page, use the page name in the catalogue (2b), or add it to GAPS with why').toEqual([]);

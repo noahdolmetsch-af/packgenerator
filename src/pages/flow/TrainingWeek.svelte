@@ -12,13 +12,18 @@
   import QuickLinks from '../../lib/ui/QuickLinks.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
   import KindIcon from '../../lib/strava/KindIcon.svelte';
+  import KursZeile from '../../lib/ui/KursZeile.svelte';
+  import ZielErreicht from '../../lib/ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
+  import { weekKurs } from '../../lib/kurs.js';
+  import Catchup from '../../lib/training/plans/Catchup.svelte'; // «Auf Kurs?»: «Aufholplan»
+  import { aufholPlan, caughtUpPlan } from '../../lib/training/aufhol.js';
   import ZoneBar from '../../lib/strava/ZoneBar.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
   import { db } from '../../lib/db.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { rideTimeS } from '../../lib/review/fmt.js';
-  import { planValue, plannerSessions, PLAN_KEY, GOAL_KEY, DAYS_KEY, cleanDayLimits, SPORTGOALS_KEY, cleanSportGoals, HABITS_KEY, LIBRARY_KEY, cleanLibrary, WEEKS_KEY, cleanWeeks, weekTemplate, insertWeek, libraryOf, TODAYKEEP_KEY, LOADKEEP_KEY, NEXTKEEP_KEY, cleanHabits, planOf, goalOf, cleanSession, prunePlan, copyWeek, doneBy, weekNumbers, weeksTo, isoWeek, mondayOf, weekOf, shiftDay, zoneSecs, mainZone, hmm, KIND_NAMES, ZONE_NAMES, typeKey } from '../../lib/training.js';
+  import { planValue, plannerSessions, PLAN_KEY, GOAL_KEY, DAYS_KEY, cleanDayLimits, SPORTGOALS_KEY, cleanSportGoals, HABITS_KEY, LIBRARY_KEY, cleanLibrary, WEEKS_KEY, cleanWeeks, weekTemplate, insertWeek, libraryOf, TODAYKEEP_KEY, LOADKEEP_KEY, NEXTKEEP_KEY, cleanHabits, planOf, goalOf, cleanSession, prunePlan, copyWeek, doneBy, weekNumbers, weeksTo, isoWeek, mondayOf, weekOf, shiftDay, zoneSecs, mainZone, hmm, KIND_NAMES, ZONE_NAMES, typeKey, restOf } from '../../lib/training.js';
   import { t, tn, num, locale, lang } from '../../lib/i18n.svelte.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { stravaName } from '../../lib/stravanames.js';
@@ -43,8 +48,9 @@
   import { DREAMS_KEY, storeOf as dreamStore, dreamList } from '../../lib/dreams.js'; // «Tour einplanen»
   import { weekQuery } from '../../lib/woche/load.js'; // «Zeitplan»: the dates of the week stand in the schedule
   import { buildWeek } from '../../lib/woche.js';
-  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek } from '../../lib/training/wochenplan.js'; // «Zeitplan»: the suggestions of the weekly plan
-  import { WEEKLOG_KEY, logOf, weekLog, setMode } from '../../lib/training/wochenlog.js';
+  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf, weekHours, TYPES } from '../../lib/training/wochenplan.js';
+  import { planMissed, movedPlan, countedPlan, addLetGo, LETGO_KEY } from '../../lib/training/verpasst.js'; // «Verpasst? Ich verteile neu» // «Zeitplan»: the suggestions of the weekly plan
+  import { WEEKLOG_KEY, logOf, weekLog, weekPins, setMode } from '../../lib/training/wochenlog.js';
   import YourStand from '../../lib/training/YourStand.svelte'; // V4b2: the card «Your status»
   import { restLine } from '../../lib/training/dein-stand.js';
   import WeekModes from '../../lib/training/WeekModes.svelte'; // V4b2: «Lighter», «Harder», rain, ski on top
@@ -85,7 +91,7 @@
   const sportName = (a) => (a ? (lang.v === 'de' && a.nameDe ? a.nameDe : a.name) || t('Activity') : '');
   const sportById = (id) => ($actsQ ?? []).find((a) => a.id === id);
   const sportDone = (s) => !!s.sport && ($logQ ?? []).some((e) => e.actId === s.sport && e.day === s.day);
-  const doneOf = (s, day) => (s.sport ? (sportDone(s) ? { day: s.day, kind: s.kind, byHand: true } : s.done ? { day: s.day, kind: s.kind, byHand: true } : null) : doneBy(s, day));
+  const doneOf = (s, day) => (s.sport ? (sportDone(s) ? { day: s.day, kind: s.kind, byHand: true } : s.done ? { day: s.day, kind: s.kind, byHand: true } : null) : doneBy(s, day, plan.filter((x) => !x.sport)));
   const planName = (s) => s.name || (s.sport ? sportName(sportById(s.sport)) : '') || t(KIND_NAMES[s.kind]);
   let newSport = $state(null); // the name of a sport being added, or null
   async function addSport() {
@@ -207,18 +213,64 @@
     });
   }
 
-  // «Training verbessern» 5 «Verpasst? Verschieben»: planned earlier this week, not done: move to a day that is left, or let go (Undo)
+  // «Verpasst? Ich verteile neu» (Noah 29.11.2026 «1a 2a 3a 4a 5a»): planned earlier this week, not done. Every session gets a suggestion
+  // (day and time that fit: free day, no second hard session, dry weather, the weekly hours; next week when this one is full), «Does that
+  // count?» when an activity already covers it, one button for all, «Another day» and «Let it go» with a reason (Undo for each)
   const missed = $derived(plan.filter((s) => s.day >= mondayOf(today) && s.day < today && !doneOf(s, acts.filter((a) => a.day === s.day))));
-  const targets = $derived(Array.from({ length: 7 }, (_, i) => shiftDay(today, i)).filter((d) => d < shiftDay(mondayOf(today), 7)).map((d, i) => ({ day: d, label: i === 0 ? t('Today|missed') : fmt(d, { weekday: 'short' }) })));
-  async function moveMissed(s, day) {
+  const rangeFrom = mondayOf(today);
+  // what else the two weeks hold: the suggestions of the weekly plan (not released, not ticked) and the dates of the team
+  const busyDays = $derived.by(() => {
+    const out = [];
+    for (const mon of [rangeFrom, shiftDay(rangeFrom, 7)]) {
+      const w = wpFor(mon);
+      if (!w) continue;
+      for (const u of w.wk.units) if (!['med', 'stretch', 'rest'].includes(u.type) && !w.log.released.includes(u.id) && !w.log.done[u.id]) out.push({ day: shiftDay(mon, u.d), time: u.t, mins: u.mins, hard: TYPES[u.type]?.load === 'H' });
+    }
+    for (const x of teamSessions(spPrefsOf($spQ))) if (x.team === 'date' && x.day) out.push({ day: x.day, time: x.time, mins: x.mins, hard: true });
+    return out;
+  });
+  const forecastWx = $derived(Object.fromEntries((homeFc?.days ?? []).filter((d) => d.rain).map((d) => [d.date, d.rain])));
+  const spread = $derived.by(() => {
+    if (!missed.length) return { items: [], missing: 0, all: [] };
+    const now = new Date();
+    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: goalHours ? goalHours * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+  });
+  const whenLabel = (p) => {
+    const day = p.day === today ? t('Today|missed') : p.day === shiftDay(today, 1) ? t('Tomorrow') : fmt(p.day, { weekday: 'short' });
+    const at = p.time ? `${day} ${p.time}` : day;
+    return p.day >= shiftDay(rangeFrom, 7) && p.day !== shiftDay(today, 1) ? t('{when} (next week)', { when: at }) : at;
+  };
+  const missTargets = $derived([
+    ...Array.from({ length: 7 }, (_, i) => shiftDay(today, i)).filter((d) => d < shiftDay(rangeFrom, 7)).map((d, i) => ({ day: d, label: i === 0 ? t('Today|missed') : fmt(d, { weekday: 'short' }) })),
+    ...Array.from({ length: 7 }, (_, i) => shiftDay(rangeFrom, 7 + i)).map((d) => ({ day: d, label: fmt(d, { weekday: 'short', day: 'numeric', month: 'numeric' }) })),
+  ]);
+  async function pickMissed(s, p) {
     const before = plan;
-    await savePlan(plan.map((x) => (x.id === s.id ? { ...x, day } : x)));
+    await savePlan(movedPlan(plan, s, p));
     offerDone(t('«{name}» moved.', { name: planName(s) }), () => savePlan(before));
   }
-  async function skipMissed(s) {
+  async function otherMissed(s, day) {
+    await pickMissed(s, { day });
+  }
+  async function countMissed(s, c) {
     const before = plan;
+    await savePlan(countedPlan(plan, s, c));
+    offerDone(t('«{name}» counts as done.', { name: planName(s) }), () => savePlan(before));
+  }
+  async function spreadAll(list) {
+    const before = plan;
+    await savePlan(list.reduce((p, i) => movedPlan(p, i.s, i.pick), plan));
+    offerDone(tn(list.length, '{n} session spread.', '{n} sessions spread.'), () => savePlan(before));
+  }
+  async function letGoMissed(s, reason) {
+    const before = plan;
+    const kept = (await db.settings.get(LETGO_KEY))?.value ?? null;
     await savePlan(plan.filter((x) => x.id !== s.id));
-    offerDone(t('«{name}» let go.', { name: planName(s) }), () => savePlan(before));
+    if (reason) await db.settings.put({ key: LETGO_KEY, value: addLetGo(kept, { day: s.day, reason, kind: s.kind, mins: s.mins }) });
+    offerDone(t('«{name}» let go.', { name: planName(s) }), async () => {
+      await savePlan(before);
+      if (reason) await db.settings.put({ key: LETGO_KEY, value: kept ?? { items: [] } });
+    });
   }
 
   let monday = $state(mondayOf(today));
@@ -235,16 +287,21 @@
   );
   const wpQ = liveQuery(async () => (await db.settings.get(WEEKPLAN_KEY))?.value ?? null);
   const wlQ = liveQuery(async () => (await db.settings.get(WEEKLOG_KEY))?.value ?? null);
+  // ONE hours goal (Noah 26.11.2026): the weekly plan's hours when a plan is saved, else the training goal's while its day has not passed
+  const goalHours = $derived(weekHours({ goal: $goalQ, weekplan: $wpQ }, today));
   // only this week and next week carry suggestions, and only once a weekly plan was saved
-  const wpWeek = $derived.by(() => {
-    if ($wpQ == null || monday < mondayOf(today) || monday > shiftDay(mondayOf(today), 7)) return null;
-    const sum = isSummer(monday);
+  const wpFor = (mon) => {
+    if ($wpQ == null || mon < mondayOf(today) || mon > shiftDay(mondayOf(today), 7)) return null;
+    const sum = isSummer(mon);
     const cfgs = weekplanOf($wpQ);
-    const log = weekLog(logOf($wlQ), monday);
+    const wlog = logOf($wlQ);
+    const log = weekLog(wlog, mon);
+    const wp = weekPins(wlog, mon);
     const cfg = modeCfg(sum ? cfgs.summer : cfgs.winter, sum, log.mode);
-    const wk = planWeek(cfg, { monday, pins: log.pins, ski: !!log.mode.ski, rain: !!log.mode.rain, sessions: plannerSessions($planQ, teamSessions(spPrefsOf($spQ))) });
+    const wk = planWeek(cfg, { monday: mon, pins: wp.pins, carried: wp.carried, ski: !!log.mode.ski, rain: !!log.mode.rain, focus: focusOf(log.mode), sessions: plannerSessions($planQ, teamSessions(spPrefsOf($spQ))) });
     return { wk, log, cfg };
-  });
+  };
+  const wpWeek = $derived(wpFor(monday));
   const suggested = $derived.by(() => {
     if (!wpWeek) return [];
     const { wk, log } = wpWeek;
@@ -254,13 +311,42 @@
   // Noah 23.11.2026 «4a»: «planned 19:20 of 15 h» counts everything the week holds: the days by hand and from TrainingPeaks, the suggestions of the
   // weekly plan and the team dates; the goal is the one of the weekly plan (its own goal in a week with TrainingPeaks or team dates)
   const weekAll = $derived.by(() => {
-    if (!wpWeek) return { mins: nums.planned, goalMins: goal?.hours ? goal.hours * 60 : 0 };
+    if (!wpWeek) return { mins: nums.planned, goalMins: goalHours ? goalHours * 60 : 0 };
     const { wk, cfg } = wpWeek;
     const team = (wk.team ?? []).reduce((a, x) => a + x.mins, 0);
     const outside = (wk.tp ?? []).reduce((a, x) => a + x.mins, 0) + team;
     const own = suggested.reduce((a, x) => a + x.mins, 0);
     return { mins: nums.planned + own + team, goalMins: (outside > 0 ? cfg.tpHours || cfg.hours : cfg.hours) * 60 };
   });
+  // «Auf Kurs?» (Noah 29.11.2026 «1a»): the hours goal of this week, in its goal card: what you did + what the plan still holds from today on, against the goal.
+  // «geplant a von b» above counts the suggestions of days that passed, too; this line counts only what can still happen.
+  const kursWeek = $derived.by(() => {
+    if (!goalHours || monday !== mondayOf(today)) return null;
+    const end = shiftDay(monday, 7);
+    const units = wpWeek ? wpWeek.wk.units.filter((u) => !['med', 'stretch', 'rest'].includes(u.type) && shiftDay(monday, u.d) >= today && !wpWeek.log.done[u.id] && !wpWeek.log.released.includes(u.id)) : [];
+    const own = plan.filter((s) => s.day >= today && s.day < end && !doneOf(s, acts.filter((a) => a.day === s.day)));
+    const left = units.reduce((a, u) => a + u.mins, 0) + own.reduce((a, s) => a + (s.mins || 0), 0);
+    return weekKurs({ doneMins: nums.secs / 60, planLeftMins: left, goalMins: goalHours * 60 });
+  });
+  // «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under «A little behind»; missed sessions of this week that move + new light sessions for the rest, one write, one Undo
+  let catchOpen = $state(false);
+  const usualKind = $derived.by(() => {
+    const from = shiftDay(today, -28);
+    const n = {};
+    for (const a of acts) if (a.day >= from && ['bike', 'run', 'hike'].includes(a.kind)) n[a.kind] = (n[a.kind] ?? 0) + 1;
+    return Object.entries(n).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'bike';
+  });
+  const catchup = $derived.by(() => {
+    if (!catchOpen || kursWeek?.state !== 'behind') return null;
+    const now = new Date();
+    return aufholPlan({ gapMins: kursWeek.gap, kind: usualKind, seed: now.getTime().toString(36), missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: goalHours * 60, doneMins: Math.round(nums.secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+  });
+  async function applyCatchup(c) {
+    const before = plan;
+    await savePlan(caughtUpPlan(plan, c));
+    catchOpen = false;
+    offerDone(t('Catch-up plan written into the week.'), () => savePlan(before));
+  }
   // V4b2 «Lighter» / «Harder» / «Rainy week» / «Ski tour week»: the kind of the shown week (this week and next), with Undo
   const weekMode = $derived(weekLog(logOf($wlQ), monday).mode);
   const modeEditable = $derived(monday >= mondayOf(today));
@@ -283,7 +369,7 @@
   // V4b2 «Your status»: readiness, the hours of this week, the resting pulse of the last days, the next race
   const stand = $derived({
     ready: $formQ?.ready ?? null,
-    week: nums.secs > 0 || goal?.hours ? { done: hmm(nums.secs), goal: goal?.hours ? hours(goal.hours * 60) : null } : null,
+    week: nums.secs > 0 || goalHours ? { done: hmm(nums.secs), goal: goalHours ? hours(goalHours * 60) : null } : null,
     rest: $formQ?.table ? restLine($formQ.table, today, $formQ.opts?.rest, (d, n) => shiftDay(d, -n)) : null,
     race: nextRace?.startDate ? { href: raceHref(nextRace.id), name: nextRace.title, when: daysBetween(today, nextRace.startDate) === 0 ? t('today') : tn(daysBetween(today, nextRace.startDate), 'in {n} day', 'in {n} days') } : null,
   });
@@ -363,7 +449,8 @@
     await db.settings.delete(GOAL_KEY);
     goalForm = null;
   }
-  const goalLine = $derived(goal ? [goal.hours ? t('{n} h per week', { n: num(goal.hours) }) : '', goal.base != null ? t('{n} % in Z1–Z2', { n: goal.base }) : '', goal.until ? tn(weeksTo(goal.until, today), '{n} week to go', '{n} weeks to go') : ''].filter(Boolean).join(' · ') : '');
+  // one hours goal: with a weekly plan its hours count (and the line says so); a goal whose day has passed says so instead of «0 weeks to go»
+  const goalLine = $derived(goal ? [goalHours ? ($wpQ != null ? t('{n} h per week · from your weekly plan', { n: num(goalHours) }) : t('{n} h per week', { n: num(goalHours) })) : '', goal.base != null ? t('{n} % in Z1–Z2', { n: goal.base }) : '', goal.until ? (goal.until < today ? t('ended on {day}', { day: fmt(goal.until, { day: 'numeric', month: 'long' }) }) : tn(weeksTo(goal.until, today), '{n} week to go', '{n} weeks to go')) : ''].filter(Boolean).join(' · ') : '');
 
   // the look back: six weeks up to the shown one
   const weeks = $derived(
@@ -400,7 +487,7 @@
        review and the training plans stand 2 screens down; one chip row on top -->
   <QuickLinks label={t('On this page')} links={[{ key: 'plan', jump: '#plan-h', label: t('My week|plan') }, { key: 'review', href: '#/flow/review', label: t('Week in review') }, { key: 'plans', href: '#/flow/plans', label: t('Training plans') }, { key: 'ana', href: '#/flow/training?view=ana', label: t('Power and analyses') }]} />
   <WeekLoad hint={loadHint} {monday} planned={nums.planned} {hours} onshorten={shortenWeek} />
-  <Missed {missed} {targets} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} onmove={moveMissed} onskip={skipMissed} />
+  <Missed items={spread.items} missing={spread.missing} goalMins={goalHours ? goalHours * 60 : 0} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} targets={missTargets} onpick={pickMissed} oncount={countMissed} onall={spreadAll} onother={otherMissed} onletgo={letGoMissed} />
   <TodayFits {plan} {today} level={$formQ?.ready?.level ?? null} name={planName} onlighter={lighterToday} />
   <section class="card goal" aria-labelledby="goal-h" data-section="goal">
     <span class="gi" aria-hidden="true"><Target size={24} /></span>
@@ -413,6 +500,7 @@
           <label>{t('Share in Z1–Z2 (%)')}<input class="inp num" type="number" min="0" max="100" bind:value={goalForm.base} /></label>
           <label>{t('Until (optional)')}<input class="inp" type="date" bind:value={goalForm.until} /></label>
         </div>
+        {#if $wpQ != null}<p class="hint" data-goal-plan-hint>{t('You have a weekly plan: its hours count. This number is kept for weeks without a plan.')}</p>{/if}
         <div class="row">
           <button type="submit" class="btn hi">{t('Save')}</button>
           {#if goal}<button type="button" class="btn" onclick={dropGoal}>{t('Remove goal')}</button>{/if}
@@ -432,6 +520,14 @@
         <p>{t('Hours per week, the share in Z1–Z2 and a day. Unlike under «Goals», the time counts here, not how often. All optional.')}</p>
       </div>
       <button type="button" class="btn sm" onclick={openGoal}>{t('Set a goal')}</button>
+    {/if}
+    {#if kursWeek && !goalForm}
+      {#if kursWeek.state === 'done'}
+        <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(goalHours * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : openGoal} data-week-kurs data-ziel-erreicht="week" />
+      {:else}
+        <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
+        {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
+      {/if}
     {/if}
   </section>
   {#if nextRace}
@@ -535,9 +631,9 @@
           <p class="none" data-back-empty>{t('No training time in the last 6 weeks yet. As soon as Strava brings an activity with heart rate, a bar per week stands here.')}</p>
           <a class="btn sm" href={STRAVA_HASH} data-back-strava>{strava.key ? t('To Strava') : t('Connect Strava')}</a>
         {:else}
-        <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goal?.hours ? { v: goal.hours, text: t('Goal a week: {n} h', { n: num(goal.hours) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
+        <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goalHours ? { v: goalHours, text: t('Goal a week: {n} h', { n: num(goalHours) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
         <ZoneBar bar={false} legend />
-        <p class="tw num" data-this-week>{goal?.hours ? t('This week {a} of {b} h', { a: hmm(nums.secs), b: hours(goal.hours * 60) }) : t('This week {a} h', { a: hmm(nums.secs) })}{#if baseShare != null}{' · '}{goal?.base != null ? t('Z1–Z2 {n} % (goal {g} %)', { n: baseShare, g: goal.base }) : t('Z1–Z2 {n} %', { n: baseShare })}{/if}</p>
+        <p class="tw num" data-this-week>{goalHours ? t('This week {a} of {b} h', { a: hmm(nums.secs), b: hours(goalHours * 60) }) : t('This week {a} h', { a: hmm(nums.secs) })}{#if baseShare != null}{' · '}{goal?.base != null ? t('Z1–Z2 {n} % (goal {g} %)', { n: baseShare, g: goal.base }) : t('Z1–Z2 {n} %', { n: baseShare })}{/if}</p>
         {#if showNext && !hasWeekPlan}<NextWeek last={lastWeekHours} reason={nextReason} goals={nextGoals} hours={(h) => `${num(h)} h`} onpick={pickNext} onlater={laterNext} />{/if}
         {/if}
         <p class="fb"><span><Timer size={16} aria-hidden="true" />{t('Active zone minutes')} <i class="pill">{t('with Fitbit')}</i></span><span><Heart size={16} aria-hidden="true" />{t('Resting heart rate')} <i class="pill">{t('with Fitbit')}</i></span></p>

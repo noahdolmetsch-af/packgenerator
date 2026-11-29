@@ -467,6 +467,8 @@ import lernen from './lernen.js';
 import lernenquiz from './lernenquiz.js';
 import lernenrueckschau from './lernenrueckschau.js'; // Chronik, Was die App gelernt hat, Jahr als Bildgeschichte // Quiz am Vorabend, 3 Beobachtungen pro Woche
 import neuland from './neuland.js';
+import neulandZiel from './neuland-ziel.js';
+import kurs from './kurs.js'; // «Auf Kurs?» (Noah 29.11.2026)
 
 // Paket S «Reise-Spur» (Noah 19.10.2026): Hier bin ich, Aufzeichnen, Tour-Karte, Link für die Familie, Reisebuch
 import reisespur from './reisespur.js';
@@ -575,6 +577,7 @@ import nebelroute from './nebelroute.js';
 import profilfarben from './profilfarben.js'; // «Höhenprofil überall» (Noah 23.11.2026 «1-5a»)
 import nebelpush from './nebelpush.js';
 import sonnenfahrt from './sonnenfahrt.js'; // «Sonnen-Ausfahrt» (Noah 06.11.2026 «1-5a»)
+import nebelrueckblick from './nebelrueckblick.js'; // «Warst du über dem Nebel?» im Rückblick (Noah 27.11.2026)
 import nachtpush from './nachtpush.js';
 // Paket W «Von der Haustür bis zurück» (Noah 20.10.2026 «1a 2a 3a 4a»)
 import haustuer from './haustuer.js';
@@ -976,6 +979,8 @@ const ORDERED = [
   lernenquiz,
   lernenrueckschau,
   neuland,
+  neulandZiel,
+  kurs,
   reisespur,
   sportbausteine,
   veloimgriff,
@@ -1047,6 +1052,7 @@ const ORDERED = [
   profilfarben,
   nebelpush,
   sonnenfahrt,
+  nebelrueckblick,
   nachtpush,
   wetterfenster,
   energie,

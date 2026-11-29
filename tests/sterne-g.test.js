@@ -2,7 +2,7 @@
 // Strava, Fitbit as observation, Tages-Check streak, nothing forgotten, care on time), that they never
 // show on Heute, and their German words. Fictional data only; days are calendar days (addDays on a
 // date string), never «now + n × 24 h».
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { seedActs, addDays } from '../src/lib/flow.js';
 import { msContext, dataMilestones, allMilestones, crossMilestones, evaluate, forHeute, showcase, DATA_AREAS } from '../src/lib/flowms.js';
@@ -190,7 +190,8 @@ describe('only on Aktiv, Meilensteine and the Vitrine, never on Heute', () => {
     expect(showcase(list).groups.map((g) => g.key)).toContain('bike');
   });
   it('no Heute source reads the data milestones', () => {
-    const files = [...readdirSync('src/lib/home').map((f) => `src/lib/home/${f}`), 'src/pages/Home.svelte'];
+    // since 29.11.2026 (Heute in Bausteine) src/lib/home has a folder heute/ with the blocks: all files below it count
+    const files = [...readdirSync('src/lib/home', { recursive: true }).map((f) => `src/lib/home/${f}`).filter((f) => statSync(f).isFile()), 'src/pages/Home.svelte'];
     for (const f of files) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).not.toMatch(/dataMilestones|msExtra|flow\/msdata|hobbyQuery/);

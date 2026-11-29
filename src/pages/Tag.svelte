@@ -33,7 +33,7 @@
   import { foldSimilar } from '../lib/tag/similar.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { loadCore, atLocal } from '../lib/wetter/kern.js';
-  import { OUTDOOR_KEY, outdoorOf, dayOf as outdoorDay } from '../lib/outdoor.js';
+  import { OUTDOOR_KEY, outdoorOf, dayOf as outdoorDay, withWatch } from '../lib/outdoor.js';
   import { outdoorWindow, needOf, planRef } from '../lib/tag/draussen.js';
   import { eveningRows, laterDay } from '../lib/tag/abend.js';
   import { TEMPLATES_KEY, patternOf, saveTemplate, putTemplate, repeatItems } from '../lib/tag/vorlage.js';
@@ -79,7 +79,7 @@
       .catch(() => (forecast = null));
   });
   const actOf = $derived(new Map((src?.flowActs ?? []).map((a) => [a.id, a])));
-  const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, goalHours: src.goal?.hours ?? null, actName: (id) => actName(actOf.get(id)) || id }) : null);
+  const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, goalHours: src.goalHours ?? null, actName: (id) => actName(actOf.get(id)) || id }) : null);
   const d = $derived(week?.days.find((x) => x.day === day) ?? null);
   // a suggestion of the app that only looks like a session of your imported plan is folded into one closed line (Noah 24.11.2026)
   const split = $derived(foldSimilar(d?.entries ?? []));
@@ -111,7 +111,7 @@
   const outdoor = $derived.by(() => {
     if (!core || !rec?.from || rec.stopped || rec.closed || day < today || day < rec.from || day > rec.until) return null;
     if (items().some((x) => x.ref === planRef(day) && !x.done)) return null;
-    const need = needOf(rec.goalMin, outdoorDay(rec, src?.acts ?? [], today).total, day, today);
+    const need = needOf(rec.goalMin, outdoorDay(rec, withWatch(src?.acts ?? [], src?.outdoorHealth ?? []), today).total, day, today);
     if (need < 15) return null;
     const base = atLocal(day, 0, core.offset ?? 0);
     const busy = lay.blocks.map((b) => [base + b.start * 6e4, base + b.end * 6e4]);

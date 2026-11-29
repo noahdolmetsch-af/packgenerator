@@ -124,7 +124,8 @@ export function keepPreview(data, old, today) {
   return days.length ? { ...data, forecast: days, forecastKept: true } : data;
 }
 
-const localDayOf = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+let localDayFmt; // Tempo (29.11.2026): built once
+const localDayOf = (d) => (localDayFmt ??= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' })).format(d);
 
 /* ---------- what the card shows ---------- */
 

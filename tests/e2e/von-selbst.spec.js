@@ -6,6 +6,7 @@ import { ready } from './settle.js';
 import DE from '../../src/lib/i18n/de/index.js';
 
 const SHOTS = process.env.SHOTS || '';
+const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const zurichToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
 const day = (n) => ((d) => (d.setUTCDate(d.getUTCDate() + n), d.toISOString().slice(0, 10)))(new Date(`${zurichToday()}T12:00:00Z`));
 
@@ -182,13 +183,113 @@ test('a workout that Strava has as well is asked once (by Strava); «Später» o
   await put(page, run({ id: '8010', name: 'Beispiel-Strava-Lauf', time: '06:45', movingS: 2850 }));
   await openAktiv(page);
   const ask = page.locator('[data-section="feel-ask"]');
-  // the evening gym workout is newest and only on the watch: asked first
-  await expect(ask).toContainText('Beispiel-Gym');
-  await ask.locator('[data-feel-skip]').click();
-  // next: Strava's own run (the watch copy of it is not asked)
-  await expect(ask).toContainText(DE['New from Strava|feel']);
-  await expect(ask).toContainText('Beispiel-Strava-Lauf');
-  await ask.locator('[data-feel-word="good"]').click();
+  const rows = ask.locator('[data-feel-row]');
+  // the open ones stand as a small list, newest first: the evening gym workout (only on the watch), then Strava's own run; the watch copy of the run is not asked
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('Beispiel-Gym');
+  await expect(rows.nth(1)).toContainText(DE['New from Strava|feel']);
+  await expect(rows.nth(1)).toContainText('Beispiel-Strava-Lauf');
+  await rows.nth(0).locator('[data-feel-skip]').click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.nth(0)).toContainText('Beispiel-Strava-Lauf');
+  await rows.nth(0).locator('[data-feel-word="good"]').click();
   await expect(ask).toHaveCount(0);
   expect((await readSetting(page, 'training.healthfeel')).map[`${day(0)}|18:00|WEIGHTS`]).toEqual({ skip: true });
+});
+
+// Noah 27.11.2026 «2a 3b»: the open ones as a small list (three, then «n weitere zeigen»); every answer shows «Gespeichert» with Undo
+test('four open workouts: three are shown, the rest behind a button; an answer shows Undo that takes it back', async ({ page, context }) => {
+  await start(page, context);
+  const rowsOf = (n) => Array.from({ length: n }, (_, i) => ({ ...fitRun, type: 'TENNIS', name: `Beispiel-Tennis ${i + 1}`, start: `${String(8 + i * 2).padStart(2, '0')}:00`, end: `${String(9 + i * 2).padStart(2, '0')}:00`, min: 50, km: undefined }));
+  await putTable(page, 'healthDays', { date: day(0), exercises: rowsOf(4) });
+  await openAktiv(page);
+  const ask = page.locator('[data-section="feel-ask"]');
+  const rows = ask.locator('[data-feel-row]');
+  await expect(rows).toHaveCount(3);
+  await expect(ask.locator('[data-feel-more]')).toHaveText(DE['Show {n} more'].replace('{n}', '1'));
+  await ask.locator('[data-feel-more]').click();
+  await expect(rows).toHaveCount(4);
+  await expect(ask.locator('[data-feel-more]')).toHaveCount(0);
+  await rows.nth(0).locator('[data-feel-word="good"]').click();
+  await expect(rows).toHaveCount(3);
+  const toast = page.locator('.rtoast');
+  await expect(toast).toContainText(DE['Kept: {word}.'].replace('{word}', DE['good|feel']));
+  await toast.getByRole('button', { name: T('Undo') }).click();
+  await expect(rows).toHaveCount(4);
+  expect(await readSetting(page, 'training.healthfeel')).toBeNull(); // taken back: nothing is kept
+});
+
+// Noah 27.11.2026 «Garmin gegen Fitbit»: on the page of a ride a Garmin recorded, a quiet card shows what the watch recorded of the same ride
+test('the page of a Garmin ride shows the watch next to it; a ride of another device shows nothing', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  const ride = { id: '8020', name: 'Beispiel-Feierabendrunde', type: 'Ride', kind: 'bike', day: day(-1), time: '17:00', km: 22, hm: 120, movingS: 3700, elapsedS: 3900, hrAvg: 148, hrMax: 172, hist: null, device: 'Garmin Edge 1040' };
+  await put(page, ride);
+  await put(page, { ...ride, id: '8021', name: 'Beispiel-Handyrunde', device: 'Strava App', day: day(-2) });
+  await putTable(page, 'healthDays', { date: day(-1), exercises: [{ type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141, kcal: 380 }] });
+  await putTable(page, 'healthDays', { date: day(-2), exercises: [{ type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141, kcal: 380 }] });
+  await page.goto('./#/flow/training/a/8020');
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-section="watch-compare"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-wc-hr]')).toContainText('Garmin Ø 148');
+  await expect(card.locator('[data-wc-hr]')).toContainText('Fitbit Ø 141');
+  await expect(card.locator('[data-wc-hr]')).toContainText('7 Schläge weniger');
+  await expect(card.locator('[data-wc-time]')).toContainText('Fitbit startete 6 Min später und zeichnete 11 Min weniger auf');
+  await shot(page, info, 'fahrt-uhr');
+  await page.goto('./#/flow/training/a/8021');
+  await ready(page);
+  await expect(page.locator('[data-section="values"]')).toBeVisible();
+  await expect(page.locator('[data-section="watch-compare"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the plan comparison counts a workout of the watch as done, says from the watch, and counts a Strava ride once', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  const key = 'training.plan';
+  const plan = [
+    { id: 'u1', day: day(0), kind: 'bike', name: 'Beispiel-Grundlage', mins: 60, zone: 2 },
+    { id: 'u2', day: day(0), kind: 'run', name: 'Beispiel-Lauf', mins: 40, zone: 2 },
+  ];
+  await page.evaluate(
+    ([k, p]) =>
+      new Promise((ok, bad) => {
+        const o = indexedDB.open('pack-generator');
+        o.onsuccess = () => {
+          const tx = o.result.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key: k, value: { sessions: p } });
+          tx.oncomplete = () => (o.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    [key, plan],
+  );
+  // the bike ride only the watch recorded; the run was recorded by Garmin through Strava and by the watch as well
+  await putTable(page, 'healthDays', {
+    date: day(0),
+    exercises: [
+      { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '06:00', end: '06:55', min: 55, hr: 130, kcal: 400 },
+      { type: 'RUNNING', name: 'Laufen', start: '07:06', end: '07:44', min: 38, hr: 150, kcal: 380 },
+    ],
+  });
+  await put(page, run({ id: '8030', day: day(0), time: '07:00', movingS: 2400, elapsedS: 2400, device: 'Garmin Edge 1040' }));
+  await page.goto('./#/flow/training?view=ana');
+  await page.reload();
+  await ready(page);
+  const sec = page.locator('[data-section="week-analyses"]');
+  if (await sec.locator('[data-more-analyses]').count()) await sec.locator('[data-more-analyses]').click();
+  const card = sec.locator('[data-ana="plan"]');
+  const bike = card.locator('[data-plan-row="u1"]');
+  await expect(bike).toContainText('von der Uhr');
+  await expect(bike).not.toContainText('nicht erledigt');
+  await expect(bike.locator('[data-from-watch]')).toHaveCount(1);
+  // the run: Strava has it, the watch does not count twice and stays without the hint
+  const runRow = card.locator('[data-plan-row="u2"]');
+  await expect(runRow.locator('[data-from-watch]')).toHaveCount(0);
+  await expect(runRow.locator('a.pk-done')).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -367,7 +367,7 @@ const OWN_LISTED = [
   { id: 'f.notelinks', group: 'data', title: 'Linked notes|f', text: 'Link notes with each other, with a meaning if you like: source, counter-argument or follow-up question; see at a glance what your notes hold, a #tag finds them all.', href: '#/notes', words: 'notizen verknüpfen verknuepfen verbinden auswerten stichwort tags überblick bedeutung quelle gegenargument folgefrage' },
   { id: 'f.dreams', group: 'before', title: 'Dream tours', text: 'Your dream tours with the months they fit; the year band shows what fits when, one tap makes a trip. A small taste close by can come first.', href: '#/trips/dreams', words: 'vorgeschmack probe träume traum wunschliste wunsch tour jahresplan saison monate abenteuer kompass' },
   // «Träume und Neuland» N1 (Noah 27.10.2026 «1-5 a»)
-  { id: 'f.whitespots', group: 'before', title: 'White spots nearby', text: 'The municipalities around your home on a map: where you have been and where never; the nearest new ones as a list, within 10, 25 or 50 km.', href: '#/trips/dreams', words: 'weisse flecken gemeinden nähe umgebung neuland noch nie entdecken ausflug karte umkreis' },
+  { id: 'f.whitespots', group: 'before', title: 'White spots nearby', text: 'The municipalities around your home on a map: where you have been and where never; the nearest new ones as a list, within 10 to 100 km or a radius you type.', href: '#/trips/dreams', words: 'weisse flecken gemeinden nähe umgebung neuland noch nie entdecken ausflug karte umkreis' },
   { id: 'f.nlgoals', group: 'before', title: 'Challenges with an end', text: 'Your own New ground goal with an end day, e.g. 5 new municipalities this month or all lakes in your canton this year; the app counts by itself.', href: '#/trips/dreams', words: 'herausforderung ziel neuland enddatum gemeinden seen pässe hütten gipfel challenge zählen' },
   { id: 'f.nlround', group: 'before', title: 'New ground round', text: 'A round from home through a white spot: tap a place you have never been, the free bike router finds the way; plan it as a trip or take the GPX.', href: '#/trips/dreams', words: 'neuland runde weisse flecken gemeinde noch nie route planen überraschung gpx velo router' },
   { id: 'f.dreamlink', group: 'before', title: 'A link becomes a dream', text: 'Paste a link of a tour and the dream gets its name, km and climb; from Ride with GPS also the map.', href: '#/trips/dreams', words: 'link traum komoot ride with gps bericht km höhenmeter strecke einfügen url' },
@@ -608,8 +608,8 @@ const OWN_LISTED = [
   { id: 'f.inputbar', group: 'data', title: 'Voice note', text: 'Under the text of the diary, notes, daily check, tour diary, ride note, journey trail, bike care, gear, dreams and quick note: a voice note up to one minute, photo, file, place, tags, templates and writing prompts.', href: '#/tagebuch?neu', words: 'eingabe sprachnotiz ton aufnahme datei anhängen ort schlagwort vorlage schreibanreiz' },
   { id: 'f.inputtemplates', group: 'data', title: 'Start with a template', text: 'Gratitude, small joys, 2 good things, favourite moment and more: each page has its own templates; add, change, sort and delete them.', href: '#/tagebuch?neu', words: 'vorlage dankbarkeit kleine erfreuer gute dinge lieblingsmoment eigene vorlage' },
   // «Quick Links» (Noah 28.10.2026 «1a 2a 3a 4a 5a»): your pins, its own place
-  { id: 'f.quicklinks', group: 'data', title: 'Quick Links', text: 'Your shortcuts in their own place: pin the functions you use most, in your own groups; a tap takes you there. Phone and computer keep their own pins.', href: '#/quick', words: 'quick links pins anpinnen pinnadel abkürzung shortcut favoriten schnell lieblings verknüpfung' },
-  { id: 'f.pinmarks', group: 'data', title: 'Pins on the cards', text: 'A small pin at the top right of the cards of the app: one tap puts the card into your Quick Links, a second tap takes it out. Switch it off in Quick Links.', href: '#/quick', words: 'pinnadel pin anpinnen karte merken quick links markieren stecknadel' },
+  { id: 'f.quicklinks', group: 'data', title: 'Favourites|quick', text: 'Your shortcuts in their own place: pin the functions you use most, in your own groups; a tap takes you there. Phone and computer keep their own pins.', href: '#/quick', words: 'quick links pins anpinnen pinnadel abkürzung shortcut favoriten favorit stern schnell lieblings verknüpfung' },
+  { id: 'f.pinmarks', group: 'data', title: 'Pins on the cards', text: 'A small pin at the top right of the cards of the app: one tap puts the card into your Quick Links, a second tap takes it out. Switch it off in Quick Links.', href: '#/quick', words: 'pinnadel pin anpinnen karte merken quick links markieren stecknadel stern favorit favoriten' },
   { id: 'f.picturecard', group: 'data', title: 'Picture card', text: 'A diary entry as a picture to share: your own photo and a sentence, made on this device without AI.', href: '#/tagebuch', words: 'bildkarte bild teilen foto satz karte postkarte' },
   // Heute als Begleiter PR 2 (Noah 28.10.2026 «ok freigabe»): 5 tools and 3 phone reminders that had no line in the catalogue
   { id: 'f.calc', group: 'data', title: 'Calculator', text: 'Plus, minus, times, divided, percent', href: '#/me/tools/calc', words: 'rechner taschenrechner rechnen prozent plus minus' },
@@ -695,13 +695,23 @@ const norm = (s) => String(s ?? '').toLowerCase();
  * The functions a search finds: every word in the title, the text or the words (English and the
  * shown language: tr is t()). [{ id, title, sub, href, run }], best first, fewer than 2 letters: none.
  */
+/**
+ * «Suche: Wert-Seiten zuerst» (Noah «5 a» 29.11.2026, Klicktest Gesundheit): «Schlaf» found sleeping places and «neues Material erfassen»,
+ * «HFV» nothing. A search for a body word (sleep, pulse, HRV or HFV, heart rate, body, recovery) now leads with the functions that show
+ * these values, also when the word is not in their text. A longer word such as «Schlafplatz» is not a body word.
+ */
+export const BODY_WORD = /^(schlaf|sleep|(ruhe)?puls|pulse|hrv|hfv|herzfrequenz|heart|k(ö|oe)rper|body|erholung|recovery)$/;
+export const BODY_FEATURES = ['f.auswertenverlauf', 'f.form', 'f.weekreview', 'f.fitbit', 'f.insights'];
+
 export function findFeatures(q, tr = (s) => s) {
   const words = norm(q).trim().split(/\s+/).filter(Boolean);
   if (!words.length || norm(q).trim().length < 2) return [];
+  const body = words.length <= 2 && words.some((w) => BODY_WORD.test(w));
   const hits = FEATURES.filter((f) => {
+    if (body && BODY_FEATURES.includes(f.id)) return true;
     const hay = norm([f.title, tr(f.title), f.text, tr(f.text), f.words].join(' '));
     return words.every((w) => hay.includes(w));
   });
-  const rank = (f) => (norm(tr(f.title)).startsWith(words[0]) || norm(f.title).startsWith(words[0]) ? 0 : 1);
+  const rank = (f) => (body && BODY_FEATURES.includes(f.id) ? -1 : norm(tr(f.title)).startsWith(words[0]) || norm(f.title).startsWith(words[0]) ? 0 : 1);
   return hits.sort((a, b) => rank(a) - rank(b)).map((f) => ({ id: `feat-${f.id}`, featureId: f.id, title: tr(f.title), sub: tr(FEATURE_GROUPS.find((g) => g.key === f.group).label) }));
 }

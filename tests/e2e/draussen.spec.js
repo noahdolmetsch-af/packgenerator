@@ -10,6 +10,7 @@ function fixture(rows = {}) {
   const data = homeFixture();
   data.tables.activities = rows.activities ?? [];
   data.tables.settings = [...data.tables.settings, ...(rows.settings ?? [])];
+  if (rows.healthDays) data.tables.healthDays = [...(data.tables.healthDays ?? []), ...rows.healthDays];
   return data;
 }
 
@@ -152,4 +153,14 @@ test('Tick off is not offered when Strava alone reached the goal', async ({ page
   const card = page.locator('[data-outdoor-card]');
   await expect(card.locator('[data-outdoor-now]')).toContainText('120');
   await expect(card.locator('[data-outdoor-tick]')).toHaveCount(0);
+});
+
+test('workouts of the watch count too, but not when Strava has the same walk, and not on the trainer', async ({ page, context }, info) => {
+  const ex = (type, start, min) => ({ type, name: type, start, end: `${String(Math.floor((Number(start.slice(0, 2)) * 60 + Number(start.slice(3)) + min) / 60)).padStart(2, '0')}:${String((Number(start.slice(3)) + min) % 60).padStart(2, '0')}`, min });
+  const health = [{ date: day(0), exercises: [ex('Walk', '07:30', 25), ex('Spinning', '12:00', 30), ex('Walk', '17:00', 99)] }];
+  const acts = [walk('w', day(0), 40, { time: '17:05' })];
+  const T = await openHome(page, context, info, { hour: 18, data: fixture({ activities: acts, healthDays: health, settings: [rec()] }) });
+  const card = page.locator('[data-outdoor-card]');
+  await expect(card.locator('[data-outdoor-now]')).toContainText('65 '); // Strava 40 + watch 25; the same walk of 17:00 and the spinning do not count
+  await expect(card.locator('[data-outdoor-strava]')).toContainText(T('{n} min from the watch', { n: 25 }));
 });

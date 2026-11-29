@@ -6,7 +6,9 @@
  * into German through `t()`; nothing here is shown to a person directly.
  *
  * Setting WEEKPLAN_KEY (the goals; travels with the backup like every setting, no api/):
- *   { v: 1, winter: Config, summer: Config }, Config = { hours, counts: { [type]: n }, fixes: { [type]: [{ d, t }] }, custom: { [type]: true }, tpHours? }
+ *   { v: 1, winter: Config, summer: Config }, Config = { hours, counts: { [type]: n }, fixes: { [type]: [{ d, t }] }, wishes: { [type]: [{ d, t }] }, custom: { [type]: true }, tpHours? }
+ * `fixes` stand on their day at their time (a fixed slot). `wishes` are places the person likes, in the order of liking: a free unit goes to the first wish
+ * that is free and allowed, and the planner takes another place (and says so) when none is (Noah 26.11.2026 «Wunsch- und Fix-Plätze pro Sportart»).
  * `tpHours` (optional): the hours goal of a week that has TrainingPeaks or team dates in it; without it `hours` counts for every week.
  * `d` is the weekday 0 (Monday) … 6 (Sunday), `t` is «HH:MM». Which season counts follows the date (1 April to 30 October is summer).
  * What belongs to one week only (moved units, ticks, skiing week, rain week) is not stored here; it goes in as `ctx`.
@@ -80,6 +82,7 @@ export function defaultsFor(summer) {
         hours: 19,
         counts: { hockey: 0, tennis: 3, yoga: 2, gym: 2, sauna: 1, rest: 1, bikeOut: 4, bikeIn: 0, runOut: 2, runIn: 0, mini: 0 },
         fixes: { tennis: fx('tennis', [1, 3, 6], true), yoga: fx('yoga', [0, 3], true), gym: fx('gym', [2], true) },
+        wishes: {},
         custom: {},
         bikeHours: 8,
       }
@@ -87,6 +90,7 @@ export function defaultsFor(summer) {
         hours: 15,
         counts: { hockey: 1, tennis: 3, yoga: 2, gym: 2, sauna: 1, rest: 1, bikeOut: 1, bikeIn: 1, runOut: 1, runIn: 1, mini: 1 },
         fixes: { hockey: fx('hockey', [6], false), tennis: fx('tennis', [1, 3, 5], false), yoga: fx('yoga', [0, 3], false), gym: fx('gym', [2], false) },
+        wishes: {},
         custom: {},
         bikeHours: null,
       };
@@ -121,13 +125,43 @@ export function configOf(raw, summer) {
     if (list.length) fixes[t] = list.slice(0, counts[t]);
   }
   Object.keys(custom).forEach((t) => !custom[t] && delete custom[t]);
+  const wishes = {};
+  for (const t of FIXABLE) {
+    const seen = new Set((fixes[t] || []).map((f) => f.d)); // a day holds a fixed slot or a wish of one kind of unit, not both
+    const list = [];
+    for (const f of Array.isArray(raw.wishes?.[t]) ? raw.wishes[t] : []) {
+      const d = whole(f?.d, 0, 6);
+      if (d === null || seen.has(d)) continue;
+      seen.add(d);
+      list.push({ d, t: timeOk(f?.t) ? f.t : defTime(t, d, summer) });
+    }
+    if (list.length) wishes[t] = list; // the order is the order of liking: not sorted
+  }
   const bikeHours = counts.bikeOut && Number.isFinite(Number(raw.bikeHours)) && raw.bikeHours > 0 ? Math.min(40, Number(raw.bikeHours)) : summer && counts.bikeOut ? base.bikeHours : null;
   const tpHours = raw.tpHours == null ? null : whole(raw.tpHours, MIN_HOURS, MAX_HOURS); // optional: its own goal for weeks with TrainingPeaks or team dates (Noah 23.11.2026 «2b»)
-  return { hours, counts, fixes, custom, bikeHours, ...(tpHours ? { tpHours } : {}) };
+  return { hours, counts, fixes, wishes, custom, bikeHours, ...(tpHours ? { tpHours } : {}) };
 }
 
 /** The stored setting made safe: { v, winter, summer }. Always a full value, also for nothing at all. */
 export const planOf = (raw) => ({ v: 1, winter: configOf(raw?.winter, false), summer: configOf(raw?.summer, true) });
+
+/**
+ * ONE hours goal for a week (Noah 26.11.2026 «ja» to «ein Wochenziel statt zwei»): the hours of the weekly plan when one is saved (that is
+ * the plan the person sees and ticks off), else the hours of the training goal («Dein Trainingsziel») while its day has not passed.
+ * An old goal stays stored and untouched, it just stops counting after its day. null = no hours goal at all.
+ * `goal` is the stored training goal (or null), `weekplan` the stored setting (or null = no weekly plan yet), `day` a day of the week.
+ */
+export function weekHours({ goal = null, weekplan = null } = {}, day) {
+  if (weekplan != null) {
+    const p = planOf(weekplan);
+    const h = (isSummer(day) ? p.summer : p.winter).hours;
+    if (h > 0) return h;
+  }
+  const g = Number(goal?.hours);
+  const until = typeof goal?.until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(goal.until) ? goal.until : null;
+  if (g >= 0.5 && g <= 40 && !(until && day && until < day)) return g;
+  return null;
+}
 
 // ---- hours → units -------------------------------------------------------------------------------------------------
 
@@ -191,6 +225,16 @@ export const modeCfg = (cfg, summer, mode = {}) => {
   return { ...out, tpHours: Math.min(MAX_HOURS, Math.max(MIN_HOURS, Math.round(cfg.tpHours * share))) };
 };
 
+/**
+ * The focus of a week (Noah 23.11.2026 «3a»): «Intervals» (`hit`) or «Strength» (`kraft`), one kind of week next to lighter and harder, never both.
+ * It changes which units the week holds, not the hours: the planner swaps small units for the ones the focus needs and says so in a note.
+ */
+export const FOCUS_MODES = ['hit', 'kraft'];
+export const focusOf = (mode = {}) => FOCUS_MODES.find((k) => mode?.[k]) || null;
+const HIT_BIKES = 2; // intervals: two bike units are the hard ones
+const KRAFT_GYMS = 3; // strength: three gym sessions
+const SWAP_OUT = ['runIn', 'mini', 'bikeIn', 'runOut']; // what makes room for a focus unit first (the smallest and least important)
+
 /** True when the units are exactly what the hours goal suggests (no change by hand since). */
 export const followsHours = (cfg, summer) => same(suggestFromHours(cfg.hours, summer).counts, cfg.counts);
 
@@ -222,6 +266,57 @@ export function setFixTime(cfg, type, d, t) {
   const list = cfg.fixes[type];
   if (!FIXABLE.includes(type) || !list || !timeOk(t) || !list.some((f) => f.d === d)) return cfg;
   return { ...cfg, fixes: { ...cfg.fixes, [type]: list.map((f) => (f.d === d ? { d: f.d, t } : f)) }, custom: { ...cfg.custom, [type]: true } };
+}
+
+// ---- slots of the standard week (Noah 26.11.2026): per kind of unit fixed slots and wishes --------------------------------
+
+/** The slots of one kind of unit: the fixed ones by weekday, then the wishes in the order of liking. [{ d, t, kind: 'fix' | 'wish' }] */
+export const slotsOf = (cfg, type) => [...(cfg.fixes?.[type] || []).map((f) => ({ d: f.d, t: f.t, kind: 'fix' })), ...(cfg.wishes?.[type] || []).map((f) => ({ d: f.d, t: f.t, kind: 'wish' }))];
+
+/** Which slot (of one kind of unit) sits on a weekday: { d, t, kind } or null. */
+export const slotOn = (cfg, type, d) => slotsOf(cfg, type).find((x) => x.d === d) || null;
+
+/** Takes the slot on a weekday away (a fixed slot or a wish). Fixed days then count as set by hand. */
+export function removeSlot(cfg, type, d) {
+  if (!FIXABLE.includes(type) || !slotOn(cfg, type, d)) return cfg;
+  const fixes = { ...cfg.fixes, [type]: (cfg.fixes[type] || []).filter((f) => f.d !== d) };
+  const wishes = { ...(cfg.wishes || {}), [type]: (cfg.wishes?.[type] || []).filter((f) => f.d !== d) };
+  if (!fixes[type].length) delete fixes[type];
+  if (!wishes[type].length) delete wishes[type];
+  return { ...cfg, fixes, wishes, custom: { ...cfg.custom, [type]: true } };
+}
+
+/**
+ * Puts a slot on a weekday: a fixed slot (the unit stands on that day at that time) or a wish (a free unit prefers it, in the order the wishes
+ * were made). The weekday holds one slot of a kind of unit; an older one there is replaced. A fixed slot beyond the count raises the count; a wish
+ * makes sure the count holds one free unit that can use it. Times that are not «HH:MM» come from the usual time (defTime).
+ */
+export function setSlot(cfg, type, d, t, kind, summer) {
+  if (!FIXABLE.includes(type) || !(d >= 0 && d <= 6) || !Number.isInteger(d) || (kind !== 'fix' && kind !== 'wish')) return cfg;
+  const time = timeOk(t) ? t : defTime(type, d, summer);
+  const old = slotOn(cfg, type, d);
+  let next = old ? removeSlot(cfg, type, d) : cfg;
+  const fixes = { ...next.fixes };
+  const wishes = { ...(next.wishes || {}) };
+  if (kind === 'fix') fixes[type] = [...(fixes[type] || []), { d, t: time }].sort((a, b) => a.d - b.d);
+  else {
+    const list = (wishes[type] || []).slice();
+    const at = old?.kind === 'wish' ? Math.min(list.length, (cfg.wishes?.[type] || []).findIndex((f) => f.d === d)) : list.length; // a wish keeps its place in the order of liking when only its time changes
+    list.splice(at, 0, { d, t: time });
+    wishes[type] = list.slice(0, 7);
+  }
+  const need = (fixes[type] || []).length + (wishes[type]?.length ? 1 : 0);
+  const counts = { ...next.counts, [type]: Math.max(next.counts[type] || 0, Math.min(MAX_COUNT[type], need)) };
+  if (fixes[type]) fixes[type] = fixes[type].slice(0, counts[type]);
+  return { ...next, counts, fixes, wishes, custom: { ...next.custom, [type]: true } };
+}
+
+/** Moves a slot to another weekday (same kind, same time unless a new time is given). Nothing changes when that day already holds a slot of the kind of unit. */
+export function moveSlot(cfg, type, from, to, t, summer) {
+  const s = slotOn(cfg, type, from);
+  if (!s || from === to || slotOn(cfg, type, to)) return cfg;
+  const moved = setSlot(removeSlot(cfg, type, from), type, to, t || s.t, s.kind, summer);
+  return moved;
 }
 
 // ---- the week ------------------------------------------------------------------------------------------------------
@@ -393,6 +488,7 @@ export function fitToHours(cfg, counts, bikeHours, budget) {
 export function planWeek(cfg, ctx) {
   const summer = isSummer(ctx.monday);
   const pins = ctx.pins || {};
+  const carried = new Set(Array.isArray(ctx.carried) ? ctx.carried : []); // ids whose move comes from an earlier week (not made in this one)
   let counts = { ...cfg.counts };
   let bikeHours = cfg.bikeHours;
   const U = [];
@@ -446,6 +542,46 @@ export function planWeek(cfg, ctx) {
     notes.push(...r.notes.map((n) => ({ ...n, hours: goalH })));
     if (r.over > 0) notes.push({ key: 'soll-over', hours: goalH, mins: r.over, own: !!cfg.tpHours });
   }
+  // the focus of the week (Noah «3a»): not in a ski tour week, the tour is the plan. It comes after the hours goal was kept: the hours stay,
+  // small units make room for what the focus needs (only when enough room is freed; otherwise nothing is added and nothing is taken away).
+  const focus = !ski && FOCUS_MODES.includes(ctx.focus) ? ctx.focus : null;
+  const tpBikes = tp.filter((x) => x.type === 'bikeOut' || x.type === 'bikeIn').length; // bike sessions that TrainingPeaks or a training plan brings
+  if (focus) {
+    const room = (need, keep) => {
+      const take = {};
+      let freed = 0;
+      for (const t of SWAP_OUT.filter((x) => x !== keep)) {
+        let n = 0;
+        while (freed < need - TYPES[t].mins / 2 && (counts[t] || 0) - n > (cfg.fixes[t]?.length ?? 0) && n < 2) {
+          freed += TYPES[t].mins;
+          n++;
+        }
+        if (n) take[t] = n;
+      }
+      return freed >= need - 25 ? take : null; // not enough room: no swap
+    };
+    const swap = (take) =>
+      Object.entries(take).forEach(([t, n]) => {
+        counts[t] -= n;
+        notes.push({ key: 'focus-swap', type: t, n, mins: n * TYPES[t].mins });
+      });
+    if (focus === 'hit') {
+      let more = Math.min(Math.max(0, HIT_BIKES - tpBikes) - (counts.bikeOut + counts.bikeIn), MAX_COUNT.bikeIn - counts.bikeIn);
+      while (more-- > 0) {
+        const take = room(TYPES.bikeIn.mins, 'bikeIn');
+        if (!take) break;
+        counts.bikeIn++;
+        swap(take);
+      }
+    } else {
+      while (counts.gym < Math.min(KRAFT_GYMS, MAX_COUNT.gym)) {
+        const take = room(TYPES.gym.mins, 'gym');
+        if (!take) break;
+        counts.gym++;
+        swap(take);
+      }
+    }
+  }
   const units = (d) => U.filter((x) => x.d === d && !NOT_UNIT.includes(x.type)).length;
   const loadSum = (d) => U.filter((x) => x.d === d && !BARE.includes(x.type)).reduce((a, x) => a + LV[x.load], 0);
   const hardDays = () => new Set(U.filter((x) => x.load === 'H').map((x) => x.d));
@@ -462,7 +598,8 @@ export function planWeek(cfg, ctx) {
     const day = pin ? pin.d : d;
     const time = pin ? pin.t : t;
     const mins = o.mins || TYPES[type].mins;
-    const x = { id, type, d: day, t: time, start: toM(time), end: toM(time) + mins, mins, load: o.load || TYPES[type].load, fixed: !!o.fixed, pinned: !!pin, variant: o.variant || null, why: pin ? { key: 'pinned' } : o.why || { key: 'best' } };
+    const like = !!pin && carried.has(id);
+    const x = { id, type, d: day, t: time, start: toM(time), end: toM(time) + mins, mins, load: o.load || TYPES[type].load, fixed: !!o.fixed, pinned: !!pin, carried: like, variant: o.variant || null, why: like ? { key: 'carried' } : pin ? { key: 'pinned' } : o.why || { key: 'best' } };
     U.push(x);
     return x;
   }
@@ -518,15 +655,45 @@ export function planWeek(cfg, ctx) {
   const skippedFixed = (type) => (cfg.fixes[type] || []).slice(0, counts[type] || 0).filter((f) => ski && f.d === skiDay).length;
 
   // 3 free units
+  // wishes first (Noah 26.11.2026): a free unit goes to the first place of liking that is free and allowed, before the planner places anything else
+  // (the rest block and the other free units wait). The ids stay the ones of the order (`gym#1`, `gym#2`): a unit with a move of the person keeps its id and its move.
+  const wished = new Set(); // wishes taken by a unit of this kind (type + weekday)
+  const wishedNote = new Set();
+  const handled = new Set(); // ids placed on a wish already
+  const freeIds = (type) => {
+    const out = [];
+    for (let k = 1; k <= Math.max(0, (counts[type] || 0) - (have[type] || 0) - skippedFixed(type)); k++) out.push(`${type}#${k}`);
+    return out;
+  };
+  const reserveOf = (type) => (type === 'gym' ? 35 : 0); // the sauna after the gym needs room too
+  function wishFirst(type) {
+    const list = cfg.wishes?.[type] || [];
+    if (!list.length) return;
+    for (const id of freeIds(type)) {
+      if (pins[id]) continue; // the person moved it: that stays
+      const wish = list.find((w) => !wished.has(`${type}${w.d}`) && !banned(w.d) && !clash(w.d, w.t, TYPES[type].mins + reserveOf(type)));
+      if (!wish) continue;
+      wished.add(`${type}${wish.d}`);
+      handled.add(id);
+      put(type, wish.d, wish.t, { id, noPin: true, why: { key: 'wish' } });
+    }
+  }
+  const wishTypes = ['hockey', 'tennis', 'yoga', 'gym', 'bikeOut', 'runOut', 'bikeIn'];
+  wishTypes.forEach(wishFirst);
   function flex(type) {
-    const n = counts[type] || 0;
-    const reserve = type === 'gym' ? 35 : 0; // the sauna after the gym needs room too
-    for (let i = (have[type] || 0) + skippedFixed(type); i < n; i++) {
-      const id = nid(type);
+    const reserve = reserveOf(type);
+    const list = cfg.wishes?.[type] || [];
+    for (const id of freeIds(type)) {
+      seq[type] = (seq[type] || 0) + 1;
+      if (handled.has(id)) continue;
       const pin = pins[id];
       if (pin) {
         put(type, pin.d, pin.t, { id });
         continue;
+      }
+      if (list.some((w) => !wished.has(`${type}${w.d}`)) && !wishedNote.has(type)) {
+        wishedNote.add(type);
+        notes.push({ key: 'wish-missed', type });
       }
       let best = null;
       for (let d = 0; d < 7; d++) {
@@ -569,6 +736,12 @@ export function planWeek(cfg, ctx) {
       const pin = pins[id];
       if (pin) {
         put('rest', pin.d, pin.t, { id });
+        continue;
+      }
+      const wishR = (cfg.wishes?.rest || []).find((w) => !wished.has(`rest${w.d}`) && !banned(w.d) && !clash(w.d, w.t, 180));
+      if (wishR) {
+        wished.add(`rest${wishR.d}`);
+        put('rest', wishR.d, wishR.t, { id, noPin: true, why: { key: 'wish' } });
         continue;
       }
       const H = hardDays();
@@ -635,7 +808,7 @@ export function planWeek(cfg, ctx) {
   }
   flex('mini');
 
-  // intervals: once a week, not next to a hard day
+  // intervals: once a week, not next to a hard day; with the focus «Intervals» twice, never on following days; with «Strength» none (the bike stays easy)
   {
     const H = hardDays();
     const bikes = U.filter((x) => x.type === 'bikeIn' || x.type === 'bikeOut');
@@ -643,16 +816,22 @@ export function planWeek(cfg, ctx) {
       b.variant = 'easy';
       if (b.type === 'bikeIn') b.load = 'L';
     });
-    const cands = bikes
-      .filter((b) => !H.has(b.d))
-      .map((b) => ({ b, k: (H.has(b.d - 1) ? 1 : 0) + (H.has(b.d + 1) ? 1 : 0) + (b.type === 'bikeOut' ? 0.5 : 0) }))
-      .sort((a, b) => a.k - b.k || a.b.d - b.b.d);
-    if (cands[0]) {
+    const want = focus === 'kraft' ? 0 : focus === 'hit' ? Math.max(0, HIT_BIKES - tpBikes) : 1;
+    const chosen = [];
+    for (let i = 0; i < want; i++) {
+      const cands = bikes
+        .filter((b) => !H.has(b.d) && !chosen.some((c) => Math.abs(c.d - b.d) < 2))
+        .map((b) => ({ b, k: (H.has(b.d - 1) ? 1 : 0) + (H.has(b.d + 1) ? 1 : 0) + (b.type === 'bikeOut' ? 0.5 : 0) }))
+        .sort((a, b) => a.k - b.k || a.b.d - b.b.d);
+      if (!cands[0]) break;
       const b = cands[0].b;
       b.load = 'M';
       b.variant = 'intervals';
       b.why = { key: 'intervals', calm: cands[0].k < 1 };
+      chosen.push(b);
     }
+    if (focus === 'hit') notes.push({ key: tpBikes ? 'focus-hit-tp' : chosen.length ? 'focus-hit' : 'focus-hit-none', n: tpBikes || chosen.length });
+    if (focus === 'kraft') notes.push({ key: counts.gym >= KRAFT_GYMS ? 'focus-kraft' : 'focus-kraft-none', n: counts.gym });
   }
   // summer: spread the cycling hours, the longest ride at the weekend
   if (bikeHours) {

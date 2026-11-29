@@ -6,6 +6,7 @@
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
 import { newButton } from './newbutton.js';
+import { openHome } from './home0460-fixture.js';
 import DE from '../../src/lib/i18n/de/index.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -55,6 +56,15 @@ async function findings(page) {
     const mains = [...dlg.querySelectorAll('.btn.hi, button[type="submit"]')].filter((el) => el.getBoundingClientRect().width > 0);
     const main = mains.at(-1);
     if (main && seen(main.getBoundingClientRect()) < 0.98) out.push(`the main button «${label(main)}» is not whole on screen`);
+    // scrolled to the end: head and foot stay flush at the window's edges, no strip of content above the head or under the foot (Noah 27.11.2026 «3»)
+    if (scrolls) {
+      dlg.scrollTop = dlg.scrollHeight;
+      const head = dlg.querySelector('.vd-head');
+      const foot = dlg.querySelector('.vd-foot');
+      if (head && Math.abs(head.getBoundingClientRect().top - box.top) > 1.5) out.push(`the head is not flush at the top when scrolled (${Math.round(head.getBoundingClientRect().top - box.top)} px off)`);
+      if (foot && Math.abs(foot.getBoundingClientRect().bottom - box.bottom) > 1.5) out.push(`the foot is not flush at the bottom when scrolled (${Math.round(box.bottom - foot.getBoundingClientRect().bottom)} px off)`);
+      dlg.scrollTop = 0;
+    }
     return out;
   });
 }
@@ -94,6 +104,27 @@ test.describe('Nie abgeschnitten', () => {
       await (await newButton(page, T('New'))).click();
       await page.getByRole('dialog', { name: T('New') }).locator('[data-new-bike]').click();
       await expect(page.getByRole('dialog')).toBeVisible();
+    });
+  });
+  test('the window of a place in the standard week fits the screen', async ({ page, context }) => {
+    await blank(page, context);
+    await page.goto('./#/flow/wochenplan?view=std');
+    await ready(page);
+    await page.locator('[data-wochenplan] [data-empty] button').first().click();
+    await check(page, 'window «Place of the standard week»', async () => {
+      await page.locator('[data-sw-entry="tennis@1"]').click();
+      await expect(page.locator('[data-sw-sheet]')).toBeVisible();
+    });
+    await check(page, 'window «New place»', async () => {
+      await page.locator('[data-sw-add]').first().click();
+      await expect(page.locator('[data-sw-sheet]')).toBeVisible();
+    });
+  });
+  test('the window «Favourites» (all favourites by group) fits the screen', async ({ page, context }, info) => {
+    await openHome(page, context, info);
+    await check(page, 'window «Favourites»', async () => {
+      await page.locator('[data-pins-all]').click();
+      await expect(page.locator('[data-fav-all]')).toBeVisible();
     });
   });
   // The morning and evening check («Wi gaht's?») is built and tested by its own thread (tests/e2e/runde-*.spec.js); it uses the same .vd-head / .vd-foot.

@@ -1,0 +1,40 @@
+// «Gesundheit: eine Regel, ein Weg» (Noah 29.11.2026 «1-5 a», Thread «Gesundheits-Infos live durchklicken»)
+export default {
+  title: 'Health: one rule, one way',
+  lead: 'Your body values now say the same thing everywhere, a tap on a value always opens its curve, and the search finds the value pages first.',
+  points: [
+    { text: '«Normal» is the same everywhere: your own last 12 months, as in Auswerten; every line names its period', go: { href: '#/flow/form', steps: [{ sel: '[data-auffaellt]' }], where: 'Form and recovery › What stands out.' } },
+    { text: 'A tap on a value in the body strip opens its curve on the phone and on the laptop; «Details» opens a window with all values', go: { href: '#/', steps: [{ sel: '[data-body-open]' }], where: 'Today › Body (when the watch has delivered values).' } },
+    { text: '«Garmin against Fitbit» and «After hard days» moved to Auswerten › Verlauf; Auswerten › Woche links to them', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-uhren-erholung]' }], where: 'Auswerten › Verlauf, under the lines of HRV, resting pulse and sleep.' } },
+  ],
+  small: [
+    { box: 'new', text: 'Good morning: «Your night» stands on top, and the resting pulse is only asked when the watch has no value of today', go: { href: '#/check/morning', steps: [{ sel: '[data-night]' }], where: 'Today › Morning check.' } },
+    { box: 'new', text: 'The search for «sleep», «pulse», «HRV» or «body» leads with the pages that show these values', go: null },
+  ],
+  test: [
+    'On Today tap a value in the body strip (for example sleep): its curve opens, on the phone and on the laptop. «Details» opens a window with all values.',
+    'Open Form and recovery: under «What stands out» a value above or below your usual is named with its range and the period (last 12 months), never called «normal».',
+    'Open the morning check: «Your night» is on top. With a resting pulse of today from the watch the question for it is gone.',
+    'Open Auswerten › Verlauf: at the end stand «Garmin against Fitbit» and «After hard days»; Auswerten › Woche has one line that leads there.',
+    'Search for «sleep» or «HRV»: the first hits are value pages, not sleeping places.',
+  ],
+  since: [],
+  de: {
+    'Health: one rule, one way': 'Gesundheit: eine Regel, ein Weg',
+    'Your body values now say the same thing everywhere, a tap on a value always opens its curve, and the search finds the value pages first.': 'Deine Körperwerte sagen jetzt überall dasselbe, ein Tipp auf einen Wert öffnet immer seinen Verlauf, und die Suche findet zuerst die Wert-Seiten.',
+    '«Normal» is the same everywhere: your own last 12 months, as in Auswerten; every line names its period': '«Normal» ist überall gleich: deine eigenen letzten 12 Monate, wie in Auswerten; jede Zeile nennt ihren Zeitraum',
+    'Form and recovery › What stands out.': 'Form und Erholung › Was auffällt.',
+    'A tap on a value in the body strip opens its curve on the phone and on the laptop; «Details» opens a window with all values': 'Ein Tipp auf einen Wert im Körper-Band öffnet seinen Verlauf, am Handy und am Laptop; «Details» öffnet ein Fenster mit allen Werten',
+    'Today › Body (when the watch has delivered values).': 'Heute › Körper (wenn die Uhr Werte geliefert hat).',
+    'Good morning: «Your night» stands on top, and the resting pulse is only asked when the watch has no value of today': 'Guten Morgen: «Deine Nacht» steht oben, und der Ruhepuls wird nur gefragt, wenn die Uhr heute keinen Wert hat',
+    'Today › Morning check.': 'Heute › Morgen-Check.',
+    '«Garmin against Fitbit» and «After hard days» moved to Auswerten › Verlauf; Auswerten › Woche links to them': '«Garmin gegen Fitbit» und «Nach harten Tagen» sind nach Auswerten › Verlauf gezogen; Auswerten › Woche verweist darauf',
+    'Auswerten › Verlauf, under the lines of HRV, resting pulse and sleep.': 'Auswerten › Verlauf, unter den Linien von HRV, Ruhepuls und Schlaf.',
+    'The search for «sleep», «pulse», «HRV» or «body» leads with the pages that show these values': 'Die Suche nach «Schlaf», «Puls», «HRV» oder «Körper» zeigt zuerst die Seiten mit diesen Werten',
+    'On Today tap a value in the body strip (for example sleep): its curve opens, on the phone and on the laptop. «Details» opens a window with all values.': 'Tippe auf Heute einen Wert im Körper-Band (zum Beispiel Schlaf): Sein Verlauf öffnet sich, am Handy und am Laptop. «Details» öffnet ein Fenster mit allen Werten.',
+    'Open Form and recovery: under «What stands out» a value above or below your usual is named with its range and the period (last 12 months), never called «normal».': 'Öffne Form und Erholung: Unter «Was auffällt» steht ein Wert über oder unter deinem Üblichen mit seinem Bereich und dem Zeitraum (letzte 12 Monate), nie als «normal» bezeichnet.',
+    'Open the morning check: «Your night» is on top. With a resting pulse of today from the watch the question for it is gone.': 'Öffne den Morgen-Check: «Deine Nacht» steht oben. Mit einem Ruhepuls von heute von der Uhr entfällt die Frage danach.',
+    'Open Auswerten › Verlauf: at the end stand «Garmin against Fitbit» and «After hard days»; Auswerten › Woche has one line that leads there.': 'Öffne Auswerten › Verlauf: Am Ende stehen «Garmin gegen Fitbit» und «Nach harten Tagen»; Auswerten › Woche hat eine Zeile, die dorthin führt.',
+    'Search for «sleep» or «HRV»: the first hits are value pages, not sleeping places.': 'Suche nach «Schlaf» oder «HRV»: Die ersten Treffer sind Wert-Seiten, nicht Schlafplätze.',
+  },
+};

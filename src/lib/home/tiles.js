@@ -62,7 +62,7 @@ export const TILES = [
   // P6 «Heute ergänzen» SN2l (Noah 21.10.2026 «2b»): the weight once a week, only while no weight for 7 days
   { id: 'weighin', area: 'flow', label: 'Weight this week?', icon: 'scale', sizes: ['long'], size: 'long', pitch: 'Asks for your weight once a week; the same weight as under Me › Weight.' },
   // «Heute abhaken» (Noah 23.11.2026 «2a»): the most used function stands FIRST on Heute, in the first area
-  { id: 'haken', area: 'today', label: 'Tick off today', icon: 'flame', sizes: ['long'], size: 'long', pitch: 'Your things of today as buttons: one tap ticks, with Undo; «All» opens the whole list.' },
+  { id: 'haken', area: 'today', label: 'Tick off today', icon: 'flame', sizes: ['long'], size: 'long', pitch: 'All your things of today as fields: one tap ticks, with Undo; «All» opens the whole page.' },
   { id: 'acts', area: 'flow', label: 'Active today', icon: 'flame', sizes: ['l', 'long'], size: 'l', since: '0.169.0', pitch: 'Your activities to tick off in one tap; meditation opens its start.' },
   { id: 'du', area: 'flow', label: 'You today', icon: 'flow', sizes: ['l', 'long'], size: 'l', since: '0.165.0', pitch: 'Your balance of 7 days, sleep, resting pulse and km, only to look at.' },
   { id: 'flow', area: 'flow', label: 'In the flow', icon: 'flow', sizes: ['l', 'long'], size: 'l', pitch: 'Tick off today, your rings and the daily check.' },
@@ -136,6 +136,7 @@ export const TILE = Object.fromEntries(TILES.map((x) => [x.id, x]));
  */
 export const READY = [
   ['haken', 'long'], // «Heute abhaken» (Noah 23.11.2026 «2a»): the very first block of Heute, before the body band
+  ['pins', 'long'], // «Favoriten» (Noah 27.11.2026 «1-5a», 1a, moved by Noah 29.11.2026 «b», impeccable F-13): right under «Heute abhaken», the main thing of Heute comes first
   ['body', 'l'], // «Dein Körper heute» as a band (Noah 23.11.2026 «1-4a», point 1a): right under the greeting
   ['meinetour', 'long'], // «Meine Tour» (Plan 2a, Noah 08.11.2026 «2 a»): right under the greeting, only while a tour is planned
   ['meditation', 'long'],
@@ -153,7 +154,6 @@ export const READY = [
   ['trip', 'l'],
   ['important', 'l'],
   ['bikes', 'long'],
-  ['pins', 'long'], // «Schnell öffnen» (Noah 01.11.2026): your pins replace the 8 small tiles (they stay in the catalog)
 ].map(([id, size]) => ({ id, size }));
 /** The ready wall of «Heute neu» A «Ein Blick» (0.165.0–0.166.x, v 9), kept for the record and its tests. */
 export const READY_A = [
@@ -220,7 +220,7 @@ export const REMOVED_0155 = ['morningcheck', 'fn:dayride', 'fn:trip', 'fn:wear',
 /** 0.155.0: the new pieces of HN4; a stored wall gets them once, in their place. */
 export const ADDED_0155 = ['meditation', 'daycard', 'aktiv'];
 /** «Heute neu» N2: the tiles on top of the wall; near a trip its card moves up right under them (tripUp). */
-export const HEAD_N2 = ['haken', 'body', 'meinetour', 'meditation', 'moment', 'weighin', 'discover', 'wochentraum', 'acts', 'vitals']; // PR 4: the moment card too
+export const HEAD_N2 = ['haken', 'pins', 'body', 'meinetour', 'meditation', 'moment', 'weighin', 'discover', 'wochentraum', 'acts', 'vitals']; // PR 4: the moment card too
 /** The tiles that stand on top, in this order (the trip card may move up under the day card, tripUp). */
 export const HEAD_0155 = ['meditation', 'daycard', 'important'];
 
@@ -264,7 +264,11 @@ export function wallOf(value, legacy = null) {
     // «Dein Körper heute» as a band (Noah 23.11.2026 «1-4a», point 1a): a wall of before (v < 22) gets it on top once; moved or taken away after that, it stays so
     const bn = (value.v ?? 1) < 22 ? withBanner(mt) : mt;
     // «Heute abhaken» (Noah 23.11.2026 «2a»): a wall of before (v < 23) gets the block on top once; moved or taken away after that, it stays so
-    return (value.v ?? 1) < 23 ? withHaken(bn) : bn;
+    const hk = (value.v ?? 1) < 23 ? withHaken(bn) : bn;
+    // «Favoriten» (Noah 27.11.2026 «1-5a», step 2, 1a): a wall of before (v < 24) gets the tile once; moved or taken away after that, it stays so
+    // (Noah 29.11.2026 «b», impeccable F-13: it stands right under «Heute abhaken»; a wall of v 24 with the tile first and the block second swaps them once)
+    const v = value.v ?? 1;
+    return v < 24 ? withPinsTop(hk) : v === 24 ? pinsUnderHaken(hk) : hk;
   }
   const off = new Set((Array.isArray(legacy?.off) ? legacy.off : []).flatMap((k) => FROM_SECTION[k] ?? []));
   return READY.filter((x) => !off.has(x.id)).map((x) => ({ ...x }));
@@ -527,6 +531,18 @@ export function withHaken(tiles = []) {
   return [{ id: 'haken', size: 'long' }, ...tiles];
 }
 
+/** «Favoriten» (Noah 27.11.2026 «1-5a», 1a «alle Favoriten direkt auf Heute»): the tile stands right under «Heute abhaken» (Noah 29.11.2026 «b»), or first when the wall has no block; a wall that lacks it gets it. */
+export function withPinsTop(tiles = []) {
+  const rest = tiles.filter((x) => x.id !== 'pins');
+  rest.splice(rest.findIndex((x) => x.id === 'haken') + 1, 0, { id: 'pins', size: TILE.pins.size });
+  return rest;
+}
+
+/** A wall of v 24 as shipped (the tile first, the block second): the block goes first, once. Anything else stays as the person put it. */
+export function pinsUnderHaken(tiles = []) {
+  return tiles[0]?.id === 'pins' && tiles[1]?.id === 'haken' ? [tiles[1], tiles[0], ...tiles.slice(2)] : tiles;
+}
+
 export function withBanner(tiles = []) {
   const i = tiles.findIndex((x) => x.id === 'body');
   if (i <= 0) return tiles;
@@ -535,8 +551,8 @@ export function withBanner(tiles = []) {
   out.unshift(b);
   return out;
 }
-/** The record to store (v 22: the body band moved to the first place once; v 21: the card «My tour» came once; v 20: the tile «Traum der Woche» came once; v 19: the tile «Spruch» came once; v 18: the 8 small tiles became the tile with your pins once; v 17: the Heute-Check tile came once; v 16: the card «Discover» came once; v 15: the moment card came once; v 14: the VO2max tile came once; v 13: «Heute ruhiger», the double tiles went once; v 12: P6 «Heute ergänzen» came once; v 11: «Körperwerte» came once; v 10: «Heute neu» N2; v 9: «Heute neu» A; v 5: the order of 0.155.0 HN4; v 6: «Deine 15 Fragen» is back; v 7: the routine came once; v 8: «Your values today» (P) and the tip of the week (Q) came once). */
-export const wallRecord = (tiles) => ({ v: 23, tiles: tiles.map((x) => ({ id: x.id, size: sizeFor(x.id, x.size) })) });
+/** The record to store (v 25: the tile «Favoriten» moved under «Heute abhaken» once; v 24: the tile «Favoriten» came once; v 23: «Heute abhaken» came once; v 22: the body band moved to the first place once; v 21: the card «My tour» came once; v 20: the tile «Traum der Woche» came once; v 19: the tile «Spruch» came once; v 18: the 8 small tiles became the tile with your pins once; v 17: the Heute-Check tile came once; v 16: the card «Discover» came once; v 15: the moment card came once; v 14: the VO2max tile came once; v 13: «Heute ruhiger», the double tiles went once; v 12: P6 «Heute ergänzen» came once; v 11: «Körperwerte» came once; v 10: «Heute neu» N2; v 9: «Heute neu» A; v 5: the order of 0.155.0 HN4; v 6: «Deine 15 Fragen» is back; v 7: the routine came once; v 8: «Your values today» (P) and the tip of the week (Q) came once). */
+export const wallRecord = (tiles) => ({ v: 25, tiles: tiles.map((x) => ({ id: x.id, size: sizeFor(x.id, x.size) })) });
 
 /** Move tile `id` to place `to` (0 … n − 1). */
 export function moveTile(tiles, id, to) {

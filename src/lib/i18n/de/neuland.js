@@ -36,7 +36,7 @@ export default {
 
   // the page
   'New ground': 'Neuland',
-  'What you experienced for the first time. The app finds it from your routes and rides; you can tick everything yourself. After a ride, «New since yesterday» shows what is new; «New kilometres» counts new roads. «Towers, bridges, waterfalls» come from OpenStreetMap, once a week by themselves.': 'Was du zum ersten Mal erlebt hast. Die App findet es aus deinen Routen und Fahrten; du kannst alles selbst abhaken. Nach einer Fahrt zeigt «Neu seit gestern», was neu ist; «Neue Kilometer» zählt neue Strassen. «Türme, Brücken, Wasserfälle» kommen einmal pro Woche von selbst aus OpenStreetMap.',
+  'What you experienced for the first time, found from your routes and rides.': 'Was du zum ersten Mal erlebt hast, gefunden aus deinen Routen und Fahrten.',
   'Choose collections': 'Sammlungen wählen',
   "The maps couldn't be loaded. Reload the page; your ticks are safe.": 'Die Karten liessen sich nicht laden. Lade die Seite neu; deine Häkchen bleiben.',
   'No collection switched on': 'Keine Sammlung eingeschaltet',
@@ -147,8 +147,15 @@ export default {
   'been there': 'schon da gewesen',
   'never been': 'noch nie',
   'Nearest never visited': 'Am nächsten, noch nie besucht',
+  // «Weisse Flecken ausbauen» (Noah 27.11.2026 «1b 2a 3a 4a 5b»)
+  'Other radius': 'Anderer Umkreis',
+  'Far away: by train there and by bike home is easier.': 'Weit weg: mit dem Zug hin und mit dem Velo heim ist einfacher.',
+  'Where is the most new?': 'Wo gibt es am meisten Neues?',
+  'Never visited, of all municipalities within {km} km, by direction.': 'Noch nie besucht, von allen Gemeinden bis {km} km, nach Richtung.',
+  'from {km} km': 'ab {km} km',
+  'All municipalities in New ground': 'Alle Gemeinden in Neuland',
   'You have been to every municipality within {km} km. Try a bigger radius.': 'Du warst in jeder Gemeinde bis {km} km. Versuch einen grösseren Umkreis.',
-  'The municipalities around your home on a map: where you have been and where never; the nearest new ones as a list, within 10, 25 or 50 km.': 'Die Gemeinden um deinen Wohnort auf einer Karte: wo du schon warst und wo noch nie; die nächsten neuen als Liste, bis 10, 25 oder 50 km.',
+  'The municipalities around your home on a map: where you have been and where never; the nearest new ones as a list, within 10 to 100 km or a radius you type.': 'Die Gemeinden um deinen Wohnort auf einer Karte: wo du schon warst und wo noch nie; die nächsten neuen als Liste, bis 10 bis 100 km oder einen Umkreis, den du eintippst.',
   'Scroll to «White spots nearby».': 'Scrolle zu «Weisse Flecken in der Nähe».',
   'Choose the radius and tap a place.': 'Wähle den Umkreis und tippe einen Ort an.',
   // «Herausforderungen mit Ende» (Träume und Neuland N5, Noah 27.10.2026 «1-5 a»)
@@ -271,6 +278,8 @@ export default {
   '{km} km new': '{km} km neu',
   'of {km} km': 'von {km} km',
   'Latest rides with new km': 'Letzte Fahrten mit neuen km',
+  'Where it was new': 'Wo es neu war',
+  'Map: new kilometres': 'Karte: neue Kilometer',
   '{km} of {all} km new': '{km} von {all} km neu',
   'A stretch counts as new when none of your earlier rides passed within {m} m. Rides from Strava, GPX files and your own recordings count.': 'Ein Stück zählt als neu, wenn keine frühere Fahrt näher als {m} m vorbeiführte. Fahrten von Strava, GPX-Dateien und eigene Aufzeichnungen zählen.',
   'Per year and per ride: how many km ran on roads you rode for the first time, in New ground.': 'Pro Jahr und pro Fahrt: wie viele km auf Strassen, die du zum ersten Mal gefahren bist, in Neuland.',
@@ -332,4 +341,13 @@ export default {
   'Open New ground and choose «Lookout towers», «Suspension bridges» or «Waterfalls».': 'Öffne Neuland und wähle «Aussichtstürme», «Hängebrücken» oder «Wasserfälle».',
   'Tap «Load now» the first time (later it loads by itself once a week).': 'Tippe beim ersten Mal «Jetzt laden» (später lädt es einmal pro Woche von selbst).',
   'Ride past one: it is ticked with the day.': 'Fahr an einem vorbei: er wird mit dem Tag abgehakt.',
+  // the zoom of the map (Noah 27.11.2026)
+  Zoom: 'Zoom',
+  'Zoom in': 'Hineinzoomen',
+  'Zoom out': 'Herauszoomen',
+  'Whole map': 'Ganze Karte',
+  'Ctrl and scroll, or pinch, to zoom': 'Zum Zoomen: Ctrl und scrollen, oder zwei Finger',
+  'Show «{name}» on the map': '«{name}» auf der Karte zeigen',
+  'Show on the map': 'Auf der Karte zeigen',
+  'Full screen': 'Ganzer Bildschirm',
 };

@@ -6,6 +6,7 @@
    */
   import { t, tn } from '../i18n.svelte.js';
   import { MAX_DAYS } from './atlas-view.js';
+  import { artName } from './atlas-text.js';
 
   let { filter, facet, counts, onchange } = $props();
   let moreLand = $state(false);
@@ -38,12 +39,32 @@
       {/each}
     </div>
   </section>
+  {#if facet.art.length}
+    <section class="af-g" aria-label={t('Kind|race')}>
+      <b>{t('Kind|race')}</b>
+      <div class="af-chips">
+        {#each facet.art as a (a.key)}
+          <button type="button" class="af-chip" aria-pressed={filter.art.includes(a.key)} onclick={() => onchange({ art: flip(filter.art, a.key) })} data-atlas-art={a.key}>{artName(a.key)}<i>{a.n}</i></button>
+        {/each}
+      </div>
+    </section>
+  {/if}
   {#if facet.surface.length}
     <section class="af-g" aria-label={t('Ground|race')}>
       <b>{t('Ground|race')}</b>
       <div class="af-chips">
         {#each facet.surface as s (s.key)}
           <button type="button" class="af-chip" aria-pressed={filter.surface.includes(s.key)} onclick={() => onchange({ surface: flip(filter.surface, s.key) })} data-atlas-surface={s.key}>{s.key}<i>{s.n}</i></button>
+        {/each}
+      </div>
+    </section>
+  {/if}
+  {#if facet.support.length}
+    <section class="af-g" aria-label={t('Support|race')}>
+      <b>{t('Support|race')}</b>
+      <div class="af-chips">
+        {#each facet.support as s (s.key)}
+          <button type="button" class="af-chip" aria-pressed={filter.support.includes(s.key)} onclick={() => onchange({ support: flip(filter.support, s.key) })} data-atlas-support={s.key}>{s.key}<i>{s.n}</i></button>
         {/each}
       </div>
     </section>

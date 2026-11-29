@@ -17,6 +17,7 @@
   import { suggestPlaces, applyPlaces, dismissPlace } from '../lib/bagsuggest.js';
   import PlaceSuggest from '../lib/pack/PlaceSuggest.svelte';
   import { RIDES, layerSuggest, openRows, waterOn } from '../lib/layers.js';
+  import { weatherByBag } from '../lib/pack/wetterbag.js'; // «Fürs Wetter noch in diese Tasche»
   import { applyContext, hasContext, carryHint, activeBlocks, OFFER_ONLY } from '../lib/context.js';
   import { ridesIntoDark } from '../lib/blockplan.js';
   import { aidLevel, aidChosen } from '../lib/firstaid.js';
@@ -92,6 +93,9 @@
   import { ampelShows, ampelRows } from '../lib/trip/ampel.js';
   import { dazuRows, skipPatch } from '../lib/pack/dazu.js'; // «Dazu nötig» (Noah 23.11.2026 «G1»)
   import DazuSheet from '../lib/pack/DazuSheet.svelte';
+  import { learnedBags, withOff, LEARN_OFF } from '../lib/pack/taschelernen.js'; // «Tasche lernen» (Noah 23.11.2026 «3a»)
+  import TascheSheet from '../lib/pack/TascheSheet.svelte';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
   import { griffRows, skipGriff } from '../lib/pack/griff.js'; // «Griffbereit» (Noah 23.11.2026 «G3»)
   import GriffSheet from '../lib/pack/GriffSheet.svelte';
   import { chargeList, chargeCount } from '../lib/charge.js';
@@ -298,6 +302,22 @@
   // «Dazu nötig» (Noah 23.11.2026 «G1»): what belongs with something on the list and is not on it; the line of the card opens the window
   const dazu = $derived(trip && !over ? dazuRows({ trip, items, trips: $tripsQ ?? [], debriefs: $debriefsQ ?? [] }) : []);
   let dazuOpen = $state(false);
+  // «Tasche lernen» (Noah 23.11.2026 «3a»): things you keep putting into another bag than their usual one; the line of the card opens the window
+  const learnOffQ = liveQuery(() => db.settings.get(LEARN_OFF));
+  const tasche = $derived(trip && !over ? learnedBags({ trip, items, trips: $tripsQ ?? [], debriefs: $debriefsQ ?? [], off: $learnOffQ?.value ?? [] }) : []);
+  let tascheOpen = $state(false);
+  async function learnApply(id, slot) {
+    const before = (await db.items.get(id))?.defaultBag ?? null;
+    const was = (await db.items.get(id))?.updatedAt;
+    await db.items.update(id, { defaultBag: slot, updatedAt: new Date().toISOString() });
+    offerDone(t('The usual bag is changed.'), () => db.items.update(id, { defaultBag: before, updatedAt: was ?? new Date().toISOString() }));
+  }
+  async function learnOff(id) {
+    const rec = await db.settings.get(LEARN_OFF);
+    const before = rec?.value ?? [];
+    await db.settings.put({ key: LEARN_OFF, value: withOff(before, id) });
+    offerDone(t('We will not ask about this item again.'), () => db.settings.put({ key: LEARN_OFF, value: before }));
+  }
   // «Griffbereit» (Noah 23.11.2026 «G3»): food, rain gear and marked things that lie out of reach; the line of the card opens the window
   const griff = $derived(trip && bikeTrip && !over ? griffRows({ trip, items, bags }) : []);
   let griffOpen = $state(false);
@@ -306,7 +326,7 @@
     if (!ampelShows(trip, stats, today)) return [];
     const c = before?.care ?? before?.shortCare ?? null;
     const care = before ? { due: c?.status === 'due' ? c.rows.length : 0, late: !!c?.late, nodata: before.care?.status === 'nodata' && !before.prep.total, open: before.open.length } : null;
-    return ampelRows({ trip, stats, today, forecast: !!fcWx, wxGap: bikeTrip && !!wxGap, care, charged: charge.length ? charged : null, dazu: dazu.length ? { n: dazu.length, name: nameOf(dazu[0].item) } : null, griff: griff.length && itemsById[griff[0].itemId] ? { n: griff.length, name: nameOf(itemsById[griff[0].itemId]) } : null });
+    return ampelRows({ trip, stats, today, forecast: !!fcWx, wxGap: bikeTrip && !!wxGap, care, charged: charge.length ? charged : null, dazu: dazu.length ? { n: dazu.length, name: nameOf(dazu[0].item) } : null, griff: griff.length && itemsById[griff[0].itemId] ? { n: griff.length, name: nameOf(itemsById[griff[0].itemId]) } : null, tasche: tasche.length ? { n: tasche.length, name: nameOf(tasche[0].item) } : null });
   });
   function ampelAct(act) {
     if (act === 'pack' || act === 'weather') location.hash = '#/pack?day';
@@ -314,6 +334,7 @@
     else if (act === 'power') chargeOpen = true;
     else if (act === 'dazu') dazuOpen = true;
     else if (act === 'griff') griffOpen = true;
+    else if (act === 'tasche') tascheOpen = true;
   }
   function useForecast() {
     changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...fcWx, ...pctOf(t) }, wxFrom: 'forecast' }));
@@ -637,7 +658,7 @@
   const swapAlt = (slot, from, to) => change((cur) => {
     const has = cur.entries.some((e) => e.itemId === to);
     const entries = has ? cur.entries.filter((e) => e.itemId !== from) : cur.entries.map((e) => (e.itemId === from ? { ...e, itemId: to, packed: false } : e));
-    return { entries, layerPick: { ...(cur.layerPick ?? {}), [slot]: to === slot ? null : to } };
+    return { entries, layerPick: { ...(cur.layerPick ?? {}), [slot]: to } }; // «back to the usual one» is kept as a pick too, so a favourite does not take over again
   });
   let blockNote = $state('');
   async function addBlock(block) {
@@ -908,6 +929,19 @@
   // v0.25.0 (M3, Noah 8a): "Buy … on the way?" for amounts over more days or above what you can carry.
   const carry = $derived(new Set(trip && bikeTrip ? carryHint(trip, items).map((i) => i.id) : []));
   const openLayers = $derived(trip ? openRows(suggestion, trip) : []);
+  // Packvorschläge nach Wetter und Lieblingsteilen (Noah 24.11.2026 «1-5»): per open bag the weather pieces still missing (a tap adds, with Undo)
+  const weatherBags = $derived(trip && bikeTrip && !fixed && trip.status !== 'done' ? weatherByBag({ trip, rows: suggestion, itemsById, slotOf: (i) => tripSlot(i, trip.setup) }) : {});
+  async function weatherAdd(key, id) {
+    const row = openLayers.find((r) => r.id === id);
+    const item = itemsById[id];
+    if (!row || !item || onTrip(trip).has(id)) return;
+    await setEntries((es) => [...es, { itemId: id, slot: key, qty: row.qty || 1, packed: false }]);
+    offerDone(t('«{name}» is on the list now.', { name: nameOf(item) }), undoLast);
+  }
+  async function weatherSkip(slotKey) {
+    await change((cur) => ({ layerPick: { ...(cur.layerPick ?? {}), [slotKey]: 'none' } }));
+    offerDone(t('Not suggested again on this trip.'), undoLast);
+  }
   // What a kind of ride adds, in words (Noah did not understand the drop-down, 4.10.2026).
   // Every ride < Daily < Training: each kind also brings what the ones before it bring.
   const rideHint = $derived.by(() => {
@@ -1126,12 +1160,12 @@
   {#if packTab}
     <PackDay top={fixed ? null : blocksCard} onread={!fixed && trip.entries.some((e) => !e.packed) ? () => (reading = true) : null} {trip} {fixed} bike={bikeTrip} pressure={pressureText(targetPressure(bike), num)} wxGap={bikeTrip && !fixed ? wxGap : null} wxd={bikeTrip && !fixed ? wxd : null} onwx={() => { useForecast(); review = true; }} steps={daySteps} {itemsById} {badges} {ready} onmove={moveTo} spare={spareSteps} ontoggle={toggleIn} onready={toggleReady} onpack={packIn} onreadyall={tickAllReady} onnext={finishPacking} onend={endTrip} main={mainStep(trip, today, 'pack', phaseOpts)} onundo={undoLast} {canUndo} lessons={learningsFor(trip, $learnQ ?? [], 2)} {reminders} oncharge={charge.length ? () => (chargeOpen = true) : null} {stats} charge={charge.length ? { ...charged, names: charge.map((r) => r.name) } : null} />
   {:else}
-  <CalmPack jumpBefore={beforeOpen} {trip} {stats} {carry} {bike} {bikeTrip} domainLabel={t(domainName(domain))} {items} {itemsById} {trips} {candidates} {targets} {templates} hasPhoto={!!shot} photo={shot?.src ?? null} {openLayers} {canUndo} {changeNote} ctxChanged={!!ctxDiff} {ctxRows} {reasons} {notice} edit={locked ? null : factEdit} {fixed} {readyCount} {readyTotal} {over} {phaseOpts} made={!!(dayMade && dayMade.id === trip.id)} swapMemory={$swapQ?.value ?? {}} onroute={changeContext} onstages={(fn) => change(fn)} onlist={(fn) => change(fn)} prep={before} onprep={before ? openBefore : null} lessons={learningsFor(trip, $learnQ ?? [], 3)} {reminders} power={charge.length > 0 && !over} {ampel} onampel={ampelAct} {onionLine} bind:q bind:zoneKey bind:review
+  <CalmPack jumpBefore={beforeOpen} {trip} {stats} {carry} {bike} {bikeTrip} domainLabel={t(domainName(domain))} {items} {itemsById} {trips} {candidates} {targets} {templates} hasPhoto={!!shot} photo={shot?.src ?? null} {openLayers} {weatherBags} {canUndo} {changeNote} ctxChanged={!!ctxDiff} {ctxRows} {reasons} {notice} edit={locked ? null : factEdit} {fixed} {readyCount} {readyTotal} {over} {phaseOpts} made={!!(dayMade && dayMade.id === trip.id)} swapMemory={$swapQ?.value ?? {}} onroute={changeContext} onstages={(fn) => change(fn)} onlist={(fn) => change(fn)} prep={before} onprep={before ? openBefore : null} lessons={learningsFor(trip, $learnQ ?? [], 3)} {reminders} power={charge.length > 0 && !over} {ampel} onampel={ampelAct} {onionLine} bind:q bind:zoneKey bind:review
     actions={{
       // v0.25.0 (M3): an amount set by hand stays when the trip's context changes (qtyManual).
       // v0.26.1 (Noah 18b): a packed item stays packed when its amount changes (setQty).
       choose, addTo, addMany, qty: (id, qty) => setEntries(es => setQty(es, id, qty)),
-      move: moveTo, remove: removeEntry, helperAdd, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff,
+      move: moveTo, remove: removeEntry, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff,
       apply: choices => change(cur => acceptReview(cur, items, choices)),
       edit: () => dialog = { trip }, newTrip: () => dialog = { trip: null },
       pack: goPack, ride: goRide, packAndGo, end: endTrip,
@@ -1227,6 +1261,7 @@
     <div class="onion-toast packed-toast" role="status"><span>{t('All packed. Have a good trip!')}</span><a class="btn sm" href="#/">{t('To Today')}</a><AlsNaechstes moment="packed" ontap={() => (packedNote = null)} /></div>
   {/if}
   {#if tplNote}<p role="status">{tplNote}</p>{/if}{#if shareNote}<p role="status">{shareNote}</p>{/if}
+  {#if tascheOpen}<TascheSheet rows={tasche} onapply={learnApply} onoff={learnOff} onclose={() => (tascheOpen = false)} />{/if}
   {#if dazuOpen}<DazuSheet rows={dazu} {itemsById} onadd={helperAdd} onskip={(id) => change((c) => skipPatch(c, id))} onclose={() => (dazuOpen = false)} />{/if}
   {#if griffOpen}<GriffSheet rows={griff} {itemsById} {bags} onapply={applyRows} onskip={(id) => change((c) => skipGriff(c, id))} onclose={() => (griffOpen = false)} />{/if}
   {#if chargeOpen}<ChargeSheet {trip} {items} onclose={() => (chargeOpen = false)} />{/if}

@@ -24,8 +24,11 @@
   import { resyncPhone } from '../ruhig/store.js';
   import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm } from '../outdoor.js';
   import { addDays } from '../flow.js';
+  import KursZeile from '../ui/KursZeile.svelte';
+  import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
+  import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
-  import { readLite } from '../actlite.js';
+  import { outdoorActs } from '../outdoorquelle.js';
 
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute */
   let { today, offerLine = true } = $props();
@@ -35,7 +38,7 @@
       const [set, place, push] = await Promise.all([db.settings.get(OUTDOOR_KEY), db.settings.get(HOME_PLACE), db.settings.get(PUSH_KEY)]);
       const rec = outdoorOf(set?.value);
       const from = rec?.from ?? today;
-      const acts = rec?.from ? await readLite(db, (T) => T.where('day').between(from, rec.until, true, true).toArray()) : [];
+      const acts = rec?.from ? await outdoorActs(db, from, rec.until) : [];
       return { rec, acts, place: place?.value ?? null, remind: outdoorRemindOn(push?.value) };
     }),
   );
@@ -43,12 +46,28 @@
   const rec = $derived(d?.rec ?? null);
   const live = $derived(rec?.from && !rec.closed && !rec.stopped ? rec : null);
   const st = $derived(live ? standing(live, d.acts, today) : null);
+  // where today's minutes come from (the watch counts since Noah 29.11.2026 «1a»): shown when Strava or the watch brought some
+  const fromLine = $derived.by(() => {
+    const x = st?.today;
+    if (!x || !(x.strava > 0 || x.watch > 0)) return '';
+    const p = [];
+    if (x.strava > 0) p.push(t('{n} min from Strava', { n: x.strava }));
+    if (x.watch > 0) p.push(t('{n} min from the watch', { n: x.watch }));
+    if (x.hand > 0) p.push(t('{n} min from you', { n: x.hand }));
+    return t('of that {parts}', { parts: p.join(', ') });
+  });
   const offer = $derived(!!d && !live && offerOpen(rec, today));
   const name = $derived(!live ? '' : live.name === 'Outdoors' ? t('Outdoors') : live.name);
   const over = $derived(st?.phase === 'over');
   const late = $derived(st?.phase === 'running' && !st.today.done && new Date().getHours() >= 16);
   const light = $derived(st?.phase === 'running' && d.place ? lightLine(d.place, today, st.today.left) : null);
   const totalMin = $derived(live && over ? allMin(live, d.acts, today) : 0);
+  // «Auf Kurs?» (Noah 29.11.2026 «3a»): on course while today can still be reached; days that passed stay a number. The forecast needs a few decided days.
+  const kurs = $derived(st ? challengeKurs(st, new Date().getHours() * 60 + new Date().getMinutes()) : null);
+  const forecast = $derived(st ? challengeForecast(st) : null);
+  const ended = $derived(st ? challengeEnd(st) : null); // «Ziel erreicht» (Noah 29.11.2026 «5a»): when the time is over; never a verdict about days
+  const kursText = $derived(!kurs ? '' : kurs.state === 'done' ? t('Today is reached.') : kurs.state === 'ok' ? t('{n} min are still missing today. The day counts if you get there.', { n: kurs.left }) : t('{n} min are missing today, more than the day has left. Tomorrow is a new day.', { n: kurs.left }));
+  const kursSmall = $derived(forecast ? t('If it goes on like this, it will be about {n} of {total} days on {day}.', { n: forecast.projected, total: forecast.total, day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) }) : '');
 
   const remindOn = $derived(!!d?.remind);
   // with the phone reminder on, the phone gets its new list (the day that is reached sends no reminder)
@@ -158,7 +177,7 @@
           {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: live.goalMin })}
           {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: live.goalMin })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
         </span>
-        {#if st.today.strava > 0}<small data-outdoor-strava>{t('of that {n} min from Strava', { n: st.today.strava })}{#if st.today.hand > 0}, {t('{n} min from you', { n: st.today.hand })}{/if}</small>{/if}
+        {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
       {:else if over}
         <span class="now" data-outdoor-over>{t('{n} of {total} days reached', { n: st.doneN, total: st.total })} · {hmText(totalMin)}</span>
       {/if}
@@ -188,6 +207,10 @@
     <small class="sum">
       {tn(st.doneN, '{n} day reached', '{n} days reached')} · {t('{n} missed', { n: st.missed })}{#if st.streak > 1}{' · '}{tn(st.streak, '{n} day in a row', '{n} days in a row')}{/if} · {t('until {day}', { day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
     </small>
+    {#if kurs}<KursZeile state={kurs.state} text={kursText} small={kursSmall} data-outdoor-kurs />{/if}
+    {#if ended}
+      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name: live.name }) : t('The time of «{name}» is over. What you reached stays.', { name: live.name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
+    {/if}
     {#if st.phase === 'running' || st.phase === 'soon'}
       <span class="rem" data-outdoor-remind>
         {#if remindOn}
@@ -200,12 +223,12 @@
       </span>
     {/if}
     {#if over}
-      <span class="adds"><button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button><button type="button" class="btn sm" onclick={openSheet}>{t('Start a new one')}</button></span>
+      <span class="adds"><button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button></span>
     {/if}
   </section>
 {:else if offer && offerLine}
   <section class="none" data-outdoor-offer>
-    <p>{t('Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava and by you.')}</p>
+    <p>{t('Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava, your watch and by you.')}</p>
     <span class="adds">
       <button type="button" class="btn hi sm" onclick={openSheet} data-outdoor-start><TreePine size={16} aria-hidden="true" />{t('Start')}</button>
       <button type="button" class="btn sm" onclick={notNow}>{t('Not now')}</button>
@@ -224,7 +247,7 @@
       <label><span class="lbl">{t('Last day')}</span><DateInput bind:value={until} min={from} /></label>
     </div>
     {#if live}<label><span class="lbl">{t('Reminder time on the phone')}</span><input class="inp" type="time" bind:value={at} data-outdoor-at /></label>{/if}
-    <p class="how">{t('Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava. Everything else you add with +15, +30, +60 or your own minutes.')}</p>
+    <p class="how">{t('Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava, and the same workouts of your watch that Strava does not have. Everything else you add with +15, +30, +60 or your own minutes.')}</p>
     {#if bad}<p class="bad" role="alert">{bad}</p>{/if}
     <div class="acts">
       <button type="submit" class="btn hi">{live ? t('Save') : t('Start')}</button>

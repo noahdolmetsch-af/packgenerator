@@ -14,6 +14,7 @@
    */
   import { Info, ChevronDown, Mountain } from '@lucide/svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
+  import AlleAuswertungen from '../../lib/flow/AlleAuswertungen.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import FormVerlauf from '../../lib/flow/form/FormVerlauf.svelte';
   import FormLandschaft from '../../lib/flow/form/FormLandschaft.svelte';
@@ -75,7 +76,7 @@
     </Sec>
 
     {#if r}
-      <Sec id="parts-h" title={t('What counts today')} sub={t('against your normal of the last 30 days · + helps, − holds back')}>
+      <Sec id="parts-h" title={t('What counts today')} sub={t('against your normal of the last 12 months · + helps, − holds back')}>
         <!-- «Diagramme zum Antippen» K3 (Noah 27.10.2026 «1-5 a»): 7 days per row, a tap opens its days -->
         <FormTeile {f} {rows} {today} />
         {#if f.alarm && suggest.on.performance}<p class="note" data-form-alarm>{t('Resting pulse up and HRV down two days in a row: an easy day may help.')}</p>{/if}
@@ -142,6 +143,7 @@
       <p>{t('The answer at the top starts from that number. When two or more of sleep, HRV, resting pulse and the morning check are clearly low, it moves towards rest even if your form is good, and says which values count.')}</p>
       <p>{t('Fitness rising by more than {n} a week is a lot: a calm hint, no rule.', { n: RAMP_MAX })}</p>
     </details>
+    <AlleAuswertungen />
   {/if}
 </div>
 

@@ -73,6 +73,13 @@ export function routeAreaOf(text) {
   return best ? ROUTE_AREAS[best[0]] : null;
 }
 
+/** Die Zeile `// Bereich: <Name>` in den ersten Zeilen einer Datei (Schritt 4 des Test-Plans); sie gilt vor Namen und Adresse. */
+export const KOPF_BEREICH = /^\/\/\s*Bereich:\s*(.+?)\s*$/m;
+export const GUELTIGE_BEREICHE = [...AREAS.map(([a]) => a), 'Ganze App'];
+export function bereichImKopf(text) {
+  return text.split('\n').slice(0, 12).join('\n').match(KOPF_BEREICH)?.[1] ?? null;
+}
+
 export function areaOf(name, text = '') {
   for (const [area, re] of AREAS) if (re.test(name)) return area;
   return routeAreaOf(text) ?? SONST;
@@ -106,7 +113,8 @@ export function landkarte(root = '.') {
     return {
       path,
       name,
-      area: /\/(gesamttest|nachtrundgang|live)\//.test(path) || ALLTAGSWEG.test(name) ? 'Ganze App' : areaOf(name, text),
+      bereichImKopf: bereichImKopf(text),
+      area: bereichImKopf(text) ?? (/\/(gesamttest|nachtrundgang|live)\//.test(path) || ALLTAGSWEG.test(name) ? 'Ganze App' : areaOf(name, text)),
       etage: etageOf(path, name),
       lines: text.split('\n').length,
       cases: (text.match(/^\s*(?:test|it)(?:\.each)?\s*\(/gm) ?? []).length,

@@ -76,14 +76,16 @@
   import { stravaName } from '../lib/stravanames.js';
   import Help from '../lib/ui/Help.svelte';
   import { FIELD_HELP } from '../lib/daumen.js'; // FE14
-  import { Plus, ChevronRight, ChevronDown, Route, Upload, Flag, Star, SlidersHorizontal, Bookmark, X, Zap, ZapOff, Info, Calendar, Backpack, Search, Activity, ExternalLink } from '@lucide/svelte';
+  import { Plus, ChevronRight, ChevronDown, Route, Upload, Flag, Star, Bookmark, X, Zap, ZapOff, Info, Calendar, Backpack, Search, Activity, ExternalLink } from '@lucide/svelte';
   // SN4g: the rows, their values and the filters
   import { loadReview } from '../lib/review/load.js';
   import { tripFacts, periodOf, withActs } from '../lib/review/rueckblick.js';
   import { factStates, factCounts, matchesState, waitingCount } from '../lib/review/state.js';
   import { testTrips } from '../lib/home/heute.js';
-import { listTrips, hiddenExamples, findDoubles, joinedGroups, extraCount, shortTimeS } from '../lib/touren/aufraeumen.js';
+import { listTrips, hiddenExamples, findDoubles, joinedGroups, extraCount, shortTimeS, testLooking } from '../lib/touren/aufraeumen.js';
 import DoppelteSheet from '../lib/touren/DoppelteSheet.svelte';
+import AufraeumKarte from '../lib/touren/AufraeumKarte.svelte';
+import { cardIds } from '../lib/pack/packkarten.js';
 import { normState, skKey } from '../lib/sk/tiles.js';
   import TestDataSheet from '../lib/testdata/TestDataSheet.svelte';
   import { loadPastActs, zonesOf, zoneValues } from '../lib/review/actdata.js';
@@ -91,7 +93,9 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   import { TOUR_VIEW_KEY } from '../lib/review/pastcols.js';
   import { tourViewOf, bikeOfRow } from '../lib/review/tourzahlen.js';
   import { n0, n1, temps, dates, monthLong, rainText, DASH } from '../lib/review/fmt.js';
-  import { TOURS_KEY, KINDS, toursOf, emptyFilter, normFilter, filterRows, activeChips, withoutChip, kindOf, sameFilter, saveFilter, dropFilter } from '../lib/touren/filter.js';
+  import { TOURS_KEY, KINDS, toursOf, emptyFilter, normFilter, filterRows, activeChips, withoutChip, kindOf, sameFilter, saveFilter, dropFilter, choiceCounts } from '../lib/touren/filter.js';
+  import TourBar from '../lib/touren/TourBar.svelte';
+  import { wordRows, kindCounts, yearsOf, yearPeriod } from '../lib/touren/tourbar.js';
   import InZahlen from '../lib/review/InZahlen.svelte';
   import PackBand from '../lib/touren/PackBand.svelte';
   import FilterSheet from '../lib/touren/FilterSheet.svelte';
@@ -168,6 +172,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const nExamples = $derived(hiddenExamples($tripsQ ?? []));
   const doubles = $derived($tripsQ ? findDoubles($tripsQ, $debriefsQ ?? []) : []);
   const nDoubled = $derived(extraCount(doubles));
+  const testRows = $derived(testLooking($tripsQ ?? []));
+  const packCardIds = $derived(cardIds($tripsQ ?? [], today));
   const nJoined = $derived(joinedGroups($tripsQ ?? []).reduce((s, g) => s + g.ids.length, 0));
   let openRows = $state(new Set());
   const toggleRow = (id) => {
@@ -274,7 +280,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     { key: 'year', name: year },
     { key: 'all', name: t('All|period') },
   ]);
-  const period = $derived(periodOf(mode, today));
+  // «Ein Filter auf Touren» (Noah 26.11.2026 «Ja», «a»): the field and the four buttons on top filter this list; a chosen calendar year
+  // takes the place of the period (12 months, this year, all) until one of those is tapped
+  let word = $state('');
+  let yearSel = $state('');
+  const period = $derived(yearSel ? yearPeriod(yearSel, today) : periodOf(mode, today));
   const inPeriod = $derived(facts.filter((r) => (!period.from || r.start >= period.from) && r.start <= period.to));
   let st = $state('all');
   let filter = $state(emptyFilter());
@@ -283,14 +293,19 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   // «Touren-Liste aufräumen»: the open debriefs stand once at the top. On a computer that is the tile «Offene Rückblicke»;
   // while it is hidden, and on a phone, the line under the title is the way (no button on every row any more).
   const openTop = $derived(!phone.matches && !normState($tilesQ?.value).hidden.includes('o2'));
-  const rows = $derived(filterRows(inPeriod, filter, ctx).filter((r) => matchesState(states, r.id, st)));
+  const rows = $derived(wordRows(filterRows(inPeriod, filter, ctx), word, rowBike).filter((r) => matchesState(states, r.id, st)));
+  const barCounts = $derived(choiceCounts(inPeriod, ctx));
+  const barKinds = $derived(kindCounts(inPeriod, KINDS));
+  const barYears = $derived(yearsOf(facts));
   const chips = $derived(activeChips(filter, bikeName));
-  const filtered = $derived(chips.length > 0 || st !== 'all');
-  const filterWords = $derived([...(st !== 'all' ? [t(st === 'rated' ? 'Rated|state' : 'Completed|state')] : []), ...chips.map((c) => t(c.label, c.vars))].join(', '));
+  const filtered = $derived(chips.length > 0 || st !== 'all' || !!word.trim() || !!yearSel);
+  const filterWords = $derived([...(st !== 'all' ? [t(st === 'rated' ? 'Rated|state' : 'Completed|state')] : []), ...(yearSel ? [yearSel] : []), ...(word.trim() ? [`«${word.trim()}»`] : []), ...chips.map((c) => t(c.label, c.vars))].join(', '));
   let sheet = $state(false);
   const clearAll = () => {
     filter = emptyFilter();
     st = 'all';
+    word = '';
+    yearSel = '';
   };
   const setSaved = (s) => (filter = sameFilter(filter, s.f) ? emptyFilter() : normFilter(s.f));
 
@@ -326,6 +341,15 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     await tick();
     document.getElementById('trips-done')?.scrollIntoView({ block: 'start' });
   }
+  // «Ein Filter auf Touren»: a field or button above filters the list, so on a phone the list opens by itself; «To the list» goes there
+  $effect(() => {
+    if (word.trim() || yearSel || chips.length) packOpen = true;
+  });
+  async function showList() {
+    packOpen = true;
+    await tick();
+    document.getElementById('trips-done')?.scrollIntoView({ block: 'start' });
+  }
   const shortDone = $derived(phone.matches && !doneAll);
   // Tempo (Noah 19.10.2026 «3a»): 20 rows first on every screen, «Show n more» adds 20 at a time; a new
   // filter or period starts at 20 again. Before, every trip and ride was drawn at once.
@@ -335,7 +359,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     untrack(() => tidyAllTitles(db, { t, loc: locale(), name: stravaName }));
   });
   $effect(() => {
-    void [JSON.stringify(filter), st, mode];
+    void [JSON.stringify(filter), st, mode, word, yearSel];
     untrack(() => (tourLimit = TOUR_ROWS));
   });
   const cap = $derived(shortDone ? PHONE_ROWS : tourLimit);
@@ -380,9 +404,9 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   // «309 in 12 months · 1440 in all», so it agrees with the page it opens
   const shownActs = $derived(actRows.filter((r) => !r.hidden));
   const actsInPeriod = $derived(inPeriodRows(shownActs, period).length);
-  const actsWords = $derived(!shownActs.length ? t('No activity yet') : mode === 'all' ? tn(shownActs.length, '{n} activity', '{n} activities') : `${tn(actsInPeriod, '{n} activity', '{n} activities')} ${periodWords} · ${t('{n} in all', { n: num(shownActs.length) })}`);
-  const periodWords = $derived(mode === '12m' ? t('in 12 months') : mode === 'year' ? t('in {year}', { year }) : t('since the start'));
-  const periodName = $derived(PERIODS.find((p) => p.key === mode)?.name ?? '');
+  const actsWords = $derived(!shownActs.length ? t('No activity yet') : mode === 'all' && !yearSel ? tn(shownActs.length, '{n} activity', '{n} activities') : `${tn(actsInPeriod, '{n} activity', '{n} activities')} ${periodWords} · ${t('{n} in all', { n: num(shownActs.length) })}`);
+  const periodWords = $derived(yearSel ? t('in {year}', { year: yearSel }) : mode === '12m' ? t('in 12 months') : mode === 'year' ? t('in {year}', { year }) : t('since the start'));
+  const periodName = $derived(yearSel || (PERIODS.find((p) => p.key === mode)?.name ?? ''));
   const scope = $derived([periodName, filtered ? t('{n} of {all} trips', { n: num(rows.length), all: num(inPeriod.length) }) : tn(inPeriod.length, 'the {n} trip', 'all {n} trips')].join(', '));
 
   /* ---- SN4i: the tiles (O1 the forecast, O2 and O5 the rows shown) ---- */
@@ -404,7 +428,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const wx = $derived({ window: weatherWindow(forecast, today), tried: wxTried, place: !!$placeQ?.value });
   const tileData = $derived(tileRows(rows, states));
   const map = $derived(routeMap(tileData.map));
-  const tileExtra = (r) => stateExtraText(states[r.id]?.extra);
+  const tileExtra = (r) => stateExtraText(states[r.id]?.extra, { list: true });
 </script>
 
 {#snippet actList()}
@@ -438,9 +462,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
 
 {#snippet filterTools()}
   <div class="tools">
-    <Seg full={false} label={t('Period')} value={mode} options={PERIODS} onchange={(v) => (mode = v)} />
+    <Seg full={false} label={t('Period')} value={yearSel ? '' : mode} options={PERIODS} onchange={(v) => ((yearSel = ''), (mode = v))} />
     <StateChips value={st} counts={stCounts} onchange={(v) => (st = v)} />
-    <button type="button" class="btn k fbtn" aria-haspopup="dialog" onclick={() => (sheet = true)} data-filter-open><SlidersHorizontal size={16} aria-hidden="true" /><span class="kl">{t('Filter')}</span>{#if chips.length}<span class="fn num" data-filter-n>{chips.length}</span>{/if}</button>
   </div>
   {#if tours.saved.length}
     <div class="mine" role="group" aria-label={t('My filters')} data-my-filters>
@@ -526,9 +549,16 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {#if !onRides && plan.length}<a class="btn btn-link racelink" href="#/ride" data-to-ontheway><Route size={16} aria-hidden="true" />{t('On the way')} ›</a>{/if}
       <!-- «Knopf-Formen» (Noah 24.11.2026 «7»): three kinds in this row: the main action, the side actions as quiet text links (an outside page gets the arrow) -->
       {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-komoot onclick={() => window.open(komootFindUrl(), '_blank', 'noopener')}><ExternalLink size={16} aria-hidden="true" />{t('Tour from komoot')}</button>{/if}
-      <Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />
+      <!-- «Touren: laufende Tour zuerst» (Noah «1-5a» 24.11.2026, impeccable F2): «Upload ride» is a quiet link under «Planned» once there are trips -->
+      {#if onRides || view?.empty}<Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />{/if}
     </div>
   </header>
+  <!-- the band of the running trip («On the way · day n of m», or «Packing mode») comes first, right under the title -->
+  {#if !onRides && view && !view.empty && tours.band !== 'hidden' && topBand}
+    <PackBand band={topBand} extra={!ride && bandRow ? extraOf(bandRow) : ''} onhide={() => saveTours({ band: 'hidden' })} />
+  {/if}
+  <!-- «Ein Filter auf Touren» (Noah 26.11.2026 «Ja», «a»): one field and four buttons behind the title, they filter the list «Meine Touren» -->
+  {#if !onRides}<TourBar bind:word bind:year={yearSel} bind:filter counts={barCounts} years={barYears} {bikes} kinds={barKinds} n={chips.length} shown={rows.length} total={inPeriod.length} onlist={showList} onmore={() => (sheet = true)} />{/if}
   {#if !onRides}<PackKarten />{/if}
   <!-- «332 Use Cases» (Noah 24.10.2026 «2b»): pages for every tour that were only reachable through search -->
   <!-- «Alles hier» (Noah 03.11.2026 «1a»): every Touren function as a tile on top; the row «More for your tours» keeps only komoot (an outside page), its other links are tiles now -->
@@ -538,7 +568,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     <!-- Gesamttest 20.10.2026 B3 (Noah «3a»): every Strava activity, with its filters, tiles, map and calendar (AT1, Tour-Seite) -->
     {#if $actsQ}{@render actList()}{:else}<Skeleton rows={4} />{/if}
   {:else}
-  {#if oldRows.length && !side}{@render saBand()}{/if}
   {#if view}
     {#if view.empty}
       <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->
@@ -556,9 +585,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       <HintCard page="trips" intro="touren" foldedOnPhone only={phone.matches ? 'card' : ''} />
       {#if !phone.matches && !side}<TipLine page="trips" name={t('Trips|place')} />{/if}
       <!-- SN4g: the band «Packmodus» (answer 1b), a suggestion: «×» hides it, a quiet link brings it back -->
-      {#if tours.band !== 'hidden' && topBand}
-        <PackBand band={topBand} extra={!ride && bandRow ? extraOf(bandRow) : ''} onhide={() => saveTours({ band: 'hidden' })} />
-      {/if}
 
       <!-- Paket M (#1002, Noah «5a» 14.10.2026): «Offene Rückblicke» first, what is still to talk about -->
       <!-- Handy kurz: on a phone the open debriefs stay in the folded tiles at the end («Packmodus» counts them) -->
@@ -569,12 +595,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
            scroll: period and filter of the list, the open debriefs, the new sport band and the tip of the day -->
       {#if side}
         <aside class="tside" aria-label={t('Beside the trips')} data-trips-side>
-          {#if !tableOn}
-            <section class="card sidef" aria-labelledby="trips-side-f" data-side-filter>
-              <h2 id="trips-side-f">{t('Period and filter')}</h2>
-              {@render filterTools()}
-            </section>
-          {/if}
           {#if $dataQ}<TourTiles top {wx} open={tileData.open} {map} filtered={filtered ? filterWords : ''} go={openRow} {rateHref} extraOf={tileExtra} />{/if}
           {#if oldRows.length}{@render saBand()}{/if}
           <TipLine page="trips" name={t('Trips|place')} />
@@ -605,6 +625,10 @@ import { normState, skKey } from '../lib/sk/tiles.js';
             <a class="qa" href="#/pack/templates">{t('All templates')}<ChevronRight size={16} aria-hidden="true" /></a>
           </div>
         {/if}
+        <!-- «Touren: laufende Tour zuerst»: «Upload ride» is a quiet link here instead of a button on top (komoot stays the quiet link in the head, «Knopf-Formen») -->
+        <p class="quietrow" data-trips-quiet>
+          <a href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a>
+        </p>
         {#if plan.length}
           <ul class="pcards">
             {#each planShown as r (r.id)}
@@ -639,12 +663,13 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   <span class="pr"><span class="num">{t(r.state.label, r.state)}</span></span>
                 {/if}
                 <!-- B4: the band above no longer repeats this trip, so its card is the way into Packen -->
-                {#if bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId)}
+                {#if bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId) && !packCardIds.has(r.tripId)}
                   <a class="inpm go-pm" href={PACK_HREF} onclick={(e) => (e.preventDefault(), switchTrip(r.tripId, PACK_HREF))} data-in-pack-mode><Backpack size={14} aria-hidden="true" />{t('being packed')} · {t('Open packing')}<ChevronRight size={14} aria-hidden="true" /></a>
                 {/if}
                 <!-- UI-Prüfung T2: the ways of the trip by its phase (Packen, Wetter, Form; after the trip Rückblick, Form) -->
                 {#if r.kind === 'trip' && byId[r.tripId]}
-                  {@const hasPm = bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId)}
+                  <!-- «Touren-Seite klarer» (Noah 25.11.2026 «3a»): a trip with a packing card on top gets no second «Open packing» here -->
+                  {@const hasPm = (bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId)) || packCardIds.has(r.tripId)}
                   <nav class="pways" aria-label="{t('Ways for this trip')}: {r.title}" data-plan-ways>
                     {#each tripWays(byId[r.tripId], today).filter((w) => !(w.key === 'pack' && hasPm)) as w (w.key)}
                       <a class="pway" href={w.href} onclick={w.key === 'pack' ? (e) => (e.preventDefault(), switchTrip(r.tripId, w.href)) : undefined} data-way={w.key}>{t(w.label)}<ChevronRight size={14} aria-hidden="true" /></a>
@@ -664,33 +689,34 @@ import { normState, skKey } from '../lib/sk/tiles.js';
            Gesamttest 20.10.2026 B3: the Strava activities above it moved to the tab «Fahrten»; one quiet row below leads there. -->
       {#if phone.matches && !packOpen}
         <!-- 0.163.0: on a phone the list is one line with its count and what waits for a rating -->
-        <button type="button" class="phone-more extras" aria-expanded="false" onclick={() => (packOpen = true)} data-packmode-open><Backpack size={16} aria-hidden="true" /><span><b>{t('With packing list|section')}</b><small class="num">{[$dataQ ? tn(inPeriod.length, '{n} trip', '{n} trips') : '', stCounts.done ? tn(stCounts.done, '{n} waits for your review', '{n} wait for your review') : ''].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} aria-hidden="true" /></button>
+        <button type="button" class="phone-more extras" aria-expanded="false" onclick={() => (packOpen = true)} data-packmode-open><Backpack size={16} aria-hidden="true" /><span><b>{t('My trips|section')}</b><small class="num">{[$dataQ ? tn(inPeriod.length, '{n} trip', '{n} trips') : '', stCounts.done ? tn(stCounts.done, '{n} waits for your review', '{n} wait for your review') : ''].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} aria-hidden="true" /></button>
       {:else}
       <section class="done" aria-labelledby="trips-done" data-finished data-packmode>
         <div class="sh">
           <div>
-            <h2 id="trips-done"><Backpack size={20} aria-hidden="true" />{t('With packing list|section')}</h2>
-            <p class="ss">{t('Trips you packed in the app: what came along and what proved itself')}</p>
+            <h2 id="trips-done"><Backpack size={20} aria-hidden="true" />{t('My trips|section')}</h2>
+            <p class="ss">{t('Packed in the app or ridden with live navigation: what came along and what proved itself')}</p>
             <p class="ss" data-list-sub>{filtered ? t('{n} of {all} · filtered', { n: num(rows.length), all: num(inPeriod.length) }) : `${tn(inPeriod.length, '{n} trip', '{n} trips')} · ${t('newest first, by month')}`}</p>
             <!-- «Touren-Liste aufräumen» (Noah 23.11.2026): doubled trips are only suggested, the made-up examples can be shown again -->
-            {#if nDoubled}<p class="ss tidy" data-doubles-line>{tn(nDoubled, '{n} trip looks doubled', '{n} trips look doubled')} · <button type="button" class="btn btn-link" onclick={() => (doublesOpen = true)} data-doubles-open>{t('Check doubles')}</button></p>
-            {:else if nJoined}<p class="ss tidy" data-doubles-line>{tn(nJoined, '{n} doubled trip hidden', '{n} doubled trips hidden')} · <button type="button" class="btn btn-link" onclick={() => (doublesOpen = true)} data-doubles-open>{t('Take doubles apart')}</button></p>{/if}
+            {#if !nDoubled && nJoined}<p class="ss tidy" data-doubles-line>{tn(nJoined, '{n} doubled trip hidden', '{n} doubled trips hidden')} · <button type="button" class="btn btn-link" onclick={() => (doublesOpen = true)} data-doubles-open>{t('Take doubles apart')}</button></p>{/if}
             {#if nExamples}<p class="ss tidy" data-examples-line>{showExamples ? t('The made-up examples are shown.') : tn(nExamples, '{n} made-up example hidden', '{n} made-up examples hidden')} · <button type="button" class="btn btn-link" onclick={() => (showExamples = !showExamples)} data-examples-toggle>{showExamples ? t('Hide examples') : t('Show examples')}</button></p>{/if}
           </div>
-          <a class="btn btn-link more" href="#/pack/past">{t('As a table')}<ChevronRight size={16} aria-hidden="true" /></a>
           <!-- Paket H «3a und b»: change several trips at once (shared table) -->
           <button type="button" class="btn btn-link more" aria-pressed={tableOn} onclick={() => setTable(!tableOn)} data-trip-table>{tableOn ? t('Done') : phone.matches ? t('Change several') : t('Edit as a table')}</button>
         </div>
         <!-- «Computer-Breite» (Noah 26.10.2026 «1a»): from 1200 px period and filter stand in the right column -->
-        {#if !side}{@render filterTools()}{/if}
+        <AufraeumKarte {doubles} tests={testRows} onlook={() => (doublesOpen = true)} />
+        {@render filterTools()}
         {@render activeRow()}
 
         {#if tableOn}
           <TripTable trips={$tripsQ ?? []} onclose={() => setTable(false)} />
+          <!-- «Touren-Seite klarer» (Noah 25.11.2026 «1-5a», Fehler 6): one «Edit as a table» button; the page of past trips as a table is one link under the table -->
+          <a class="btn btn-link more" href="#/pack/past" data-past-table-link>{t('All past trips as a table')}<ChevronRight size={16} aria-hidden="true" /></a>
         {:else if !$dataQ}
           <Skeleton rows={3} />
         {:else if !rows.length}
-          <div class="none"><Empty icon={Search} title={t('No trip matches.')} text={filtered ? t('Another filter or period shows more.') : t('No trip in this period.')} action={filtered ? { label: t('Clear filters'), onclick: clearAll, explain: t('Show all trips of the period') } : mode !== 'all' ? { label: t('Show all|filter'), onclick: () => (mode = 'all'), explain: t('Show all years') } : null} /></div>
+          <div class="none"><Empty icon={Search} title={t('No trip matches.')} text={filtered ? t('Another filter or period shows more.') : t('No trip in this period.')} action={filtered ? { label: t('Clear filters'), onclick: clearAll, explain: t('Show all trips of the period') } : mode !== 'all' || yearSel ? { label: t('Show all|filter'), onclick: () => ((yearSel = ''), (mode = 'all')), explain: t('Show all years') } : null} /></div>
         {:else}
           <!-- Impeccable Touren 2: what is missing, said once; the «?» of the values explained here once -->
           <div class="vhead" data-values-head>
@@ -715,7 +741,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   <li class="tr st-{s?.state}" class:open={isOpen} data-row={r.id} data-state={s?.state}>
                     <span class="ric" aria-hidden="true">{#if s?.state === 'rated'}<Star size={20} fill="currentColor" />{:else}<Flag size={20} />{/if}</span>
                     <div class="rm">
-                      <div class="rt"><a class="rn" href={rowHref(r)} onclick={() => openRow(r)}>{r.title}</a>{#if r.live}<LiveLabel />{/if}<TripState state={s?.state} extra={stateExtraText(s?.extra)} /></div>
+                      <div class="rt"><a class="rn" href={rowHref(r)} onclick={() => openRow(r)}>{r.title}</a>{#if r.live}<LiveLabel />{/if}<TripState state={s?.state} extra={stateExtraText(s?.extra, { list: true })} /></div>
                       <p class="rs">{[dates(r.start, r.end), what(r), bike].filter(Boolean).join(' · ')}</p>
                       <!-- «Touren-Liste aufräumen» (Noah 23.11.2026): one compact row; a value without data is left out -->
                       {#if stats}<p class="rk num" data-row-stats>{stats}</p>{/if}
@@ -738,11 +764,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
           {#if moreN}
             <button type="button" class="phone-more" onclick={showMore} data-pack-phone-more><ChevronDown size={16} aria-hidden="true" />{tn(moreN, 'Show {n} more trip', 'Show {n} more trips')}</button>
           {/if}
-          <ul class="legend hide-phone" aria-label={t('What the colours mean')}>
-            <li><i class="lg rated"></i>{t('highlighted: with a Rückblick (Rated)')}</li>
-            <li><i class="lg done"></i>{t('grey: no Rückblick yet (Completed), a tap opens it anyway')}</li>
-          </ul>
-          <p class="rv-note hint hide-phone"><Info size={16} aria-hidden="true" /><span>{t('Times, pace, heart rate and power come from Strava; without Strava the times come from the uploaded ride. Weather and temp. from the forecast saved with the trip. A value without data is left out. Only to look at, no rating.')}</span></p>
+          <!-- «Touren-Seite klarer» (Noah 25.11.2026 «4a»): the legend of the colours and the note about where the values come from live in the «?» window now («Reading the list», hints.js) -->
         {/if}
       </section>
       {/if}
@@ -755,7 +777,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {:else}
       {#if phone.matches}<TipLine page="trips" name={t('Trips|place')} />{/if}
       {#if $dataQ && facts.length}
-        <InZahlen tours {rows} {facts} {vals} {mode} {today} {scope} {states} {bikes} items={$dataQ.items} containers={$dataQ.containers} entries={$moreQ?.entries ?? []} view={izView} onview={saveIz} hrefOf={(id) => facts.find((x) => x.id === id)?.href ?? null} go={(id) => openRow(facts.find((x) => x.id === id) ?? {})} />
+        <InZahlen tours {rows} {facts} {vals} mode={yearSel ? 'all' : mode} {today} {scope} {states} {bikes} items={$dataQ.items} containers={$dataQ.containers} entries={$moreQ?.entries ?? []} view={izView} onview={saveIz} hrefOf={(id) => facts.find((x) => x.id === id)?.href ?? null} go={(id) => openRow(facts.find((x) => x.id === id) ?? {})} />
       {/if}
 
       <PageMore page="trips" name={t('Trips|place')} />
@@ -767,6 +789,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     <Skeleton rows={4} />
   {/if}
   {/if}
+  <!-- «Touren: laufende Tour zuerst»: the band «New: every trip has a sport» waits at the end of the page, before «All here» -->
+  {#if !onRides && !side && oldRows.length}{@render saBand()}{/if}
   <!-- Hilfen neu 1b (Noah 21.11.2026): «Alles hier» at the end of the page, as one line -->
   {#if !onRides}<AllHere area="trips" />{/if}
 </div>
@@ -795,6 +819,27 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     justify-content: space-between;
     gap: 8px 16px;
     margin: 0 0 var(--sp-4);
+  }
+  .quietrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0 0 8px;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .quietrow a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--hi);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .ph-acts {
     display: flex;
@@ -1059,24 +1104,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     align-items: center;
     gap: var(--sp-2) var(--sp-3);
     margin: 0 0 var(--sp-2);
-  }
-  .fbtn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    margin-left: auto;
-  }
-  .fn {
-    display: inline-grid;
-    place-items: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--paper);
-    font: 600 var(--fs-tiny) / 1 var(--font-body);
   }
   .mine,
   .active {
@@ -1434,9 +1461,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     .tools :global(.stchips .sc) {
       flex: none;
     }
-    .fbtn {
-      margin-left: 0;
-    }
     /* on a phone every trip is one compact card; the details (values in a box of 4 columns, the power below
        with its own head) open on a tap */
     .tr {
@@ -1550,21 +1574,13 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       overscroll-behavior: contain;
       scrollbar-width: thin;
       padding: 2px;
-    }
-    .tside .sidef {
-      display: grid;
-      gap: var(--sp-2);
-      padding: var(--sp-3) var(--sp-4);
-    }
-    .tside .sidef h2 {
-      margin: 0;
-      font: 600 var(--fs-body) / 1.3 var(--font-body);
-    }
-    .tside .sidef .tools {
-      margin: 0;
-    }
-    .tside .sidef .fbtn {
-      margin-left: 0;
+      /* «Nie abgeschnitten» (Noah 24.11.2026): a soft shadow at the edge where more is hidden, as in the windows (app.css, dialog.sheet) */
+      --tside-ground: var(--tint, var(--ground));
+      background:
+        linear-gradient(var(--tside-ground) 30%, transparent) top / 100% 28px no-repeat local,
+        linear-gradient(transparent, var(--tside-ground) 70%) bottom / 100% 28px no-repeat local,
+        radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--shadow) 70%, transparent), transparent) top / 100% 10px no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--shadow) 70%, transparent), transparent) bottom / 100% 10px no-repeat scroll;
     }
     .tside .sa-band {
       margin: 0;

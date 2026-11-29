@@ -60,6 +60,7 @@
   import WeekGlance from '../lib/flow/WeekGlance.svelte';
   import Sec from '../lib/flow/kit/Sec.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import AlleAuswertungen from '../lib/flow/AlleAuswertungen.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import { seasonNow } from '../lib/flow/aktiv.js';
   import MedStartSheet from '../lib/flow/MedStartSheet.svelte';
@@ -67,6 +68,8 @@
   import ActEditor from '../lib/flow/ActEditor.svelte';
   import Activity from './flow/Activity.svelte';
   import MySports from './flow/MySports.svelte';
+  import DoppeltZeile from '../lib/flow/DoppeltZeile.svelte'; // «Zusammenlegen?» (Noah 27.11.2026 «3a»): the same sport twice
+  import FitbitZaehlen from '../lib/flow/FitbitZaehlen.svelte'; // «Zählen?» (Noah 27.11.2026 «2a»): the watch workouts without a tick, under the tiles
   import FeelAsk from '../lib/training/plans/FeelAsk.svelte'; // «Von selbst» (T3): «How was it?» about the newest Strava activity
   import Training from './flow/Training.svelte';
   import TrainingAct from './flow/TrainingAct.svelte';
@@ -263,6 +266,8 @@
                «Wie war's?» of a new Strava activity (T3, three words, for every sport) and the Einstieg of Aktiv
                (Noah 19.10 «2a», after the first visit one quiet line) come below them -->
           <FeelAsk />
+          <FitbitZaehlen />
+          <DoppeltZeile />
           <HintCard page="aktiv" intro="aktiv" />
         </div>
         <div class="col">
@@ -277,6 +282,8 @@
               <a class="btn btn-link sm" href="#/flow/plans" data-to-plans>{t('Training plans')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/wochenplan" data-to-wochenplan>{t('Weekly plan')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/trainingsplan" data-to-trainingsplan>{t('My training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
+              <!-- «Alle Auswertungen ›» (Noah 27.11.2026 «3a»): the tick analyses live on Auswerten › Woche -->
+              <AlleAuswertungen />
             </div>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />
