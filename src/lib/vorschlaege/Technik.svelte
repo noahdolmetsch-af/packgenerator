@@ -63,7 +63,7 @@
     </svg>
     <ul class="key">
       {#each KEY as [k, label] (k)}
-        {#if rec.shares[k] > 0}<li><i class={`k-${k === '-' ? 'n' : k}`}></i>{t(label)}<span class="num">{rec.shares[k]} %</span></li>{/if}
+        {#if rec.shares[k] > 0 || (k === 'c' && rec.carry > 0)}<li><i class={`k-${k === '-' ? 'n' : k}`}></i>{t(label)}{#if rec.shares[k] > 0}<span class="num">{rec.shares[k]} %</span>{/if}</li>{/if}
       {/each}
     </ul>
     <p class="note" data-vs-technik-share>{t('Entered for {pct} % of the route, only where someone has entered it.', { pct: rec.entered })}</p>
@@ -88,7 +88,7 @@
   .k-0 { fill: var(--ok); background: var(--ok); }
   .k-2 { fill: var(--warn); background: var(--warn); }
   .k-3 { fill: var(--bad); background: var(--bad); }
-  .k-c { fill: var(--ink); background: var(--ink); }
+  .k-c { fill: var(--ink); background: var(--ink); stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; } /* a place to carry stays visible even when it is 100 m of 50 km */
   .k-n { fill: var(--line); background: var(--line); }
   .key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-small); color: var(--ink-2); }
   .key li { display: flex; align-items: center; gap: 6px; }
