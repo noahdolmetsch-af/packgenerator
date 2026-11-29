@@ -1,4 +1,5 @@
 // «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): what brings a week that is a little behind back on course. Pure functions, fictional numbers.
+// Bereich: Training
 import { describe, it, expect } from 'vitest';
 import { aufholPlan, caughtUpPlan, lightSizes, CATCH_MAX, CATCH_MIN } from '../src/lib/training/aufhol.js';
 import { weekKurs } from '../src/lib/kurs.js';

@@ -1,4 +1,5 @@
 // «Auf Kurs?» (Noah 29.11.2026): the rules of the quiet line under a goal. Pure functions, fictional numbers.
+// Bereich: Ziele
 import { describe, it, expect } from 'vitest';
 import { weekKurs, challengeKurs, challengeForecast, gemeindenTempo, weekReached, challengeEnd, GAP_MIN } from '../src/lib/kurs.js';
 
