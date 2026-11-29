@@ -1,0 +1,400 @@
+<script>
+  /**
+   * «Gestern» as a card on Heute (Noah 29.11.2026 «neu: tagesrückblick (gestern)»): above the weekly card, the same look, the most important things about
+   * yesterday: three numbers (active minutes, time in zone 2, active zone minutes, each with your usual), one sentence of insight, what was ticked in three
+   * groups (sport, rest), the Draussen challenge, plan against done, the high point of the day with a small route, and the bridge to today (HFV, resting pulse,
+   * the night after, the feeling from «Wi gaht's», what stayed open with «Move to today», one tip that leads to «Für heute»).
+   * «Not today» puts it away until tomorrow. Tempo: nothing is read at the start; the data comes a moment after the first paint, only the last 100 days.
+   * The rules are in home/gestern.js, the texts in i18n/de/gestern.js.
+   */
+  import { liveQuery } from 'dexie';
+  import { onMount } from 'svelte';
+  import { ChevronRight, Lightbulb, MoveRight } from '@lucide/svelte';
+  import { db } from '../db.js';
+  import { readLite } from '../actlite.js';
+  import { einheiten } from '../flow/einheiten.js';
+  import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
+  import { TICKS_KEY, prefsOf } from '../stravaticks.js';
+  import { normAct } from '../flow.js';
+  import { actName } from '../flow/ui.svelte.js';
+  import { MOOD_Q, dayValues } from '../weekreview.js';
+  import { OUTDOOR_KEY } from '../outdoor.js';
+  import { PLAN_KEY, planOf, shiftDay, hmm, zonesOf, ownOf, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY } from '../training.js';
+  import { MERKEN_KEY, updateTodo } from '../merkendb.js';
+  import { GB_KEY } from '../gipfelbuch.js';
+    import { decodePolyline } from '../spur/polyline.js';
+  import { dayOfStamp as dayOf } from './windows.js';
+    import { gestern } from './gestern.js';
+  import { shownLevel } from '../tag/lage-lokal.js';
+  import { t, tn, num, locale } from '../i18n.svelte.js';
+
+  let { now } = $props();
+  const today = $derived(dayOf(now));
+  const KEY = 'homeYesterdayCard';
+
+  let ready = $state(false);
+  onMount(() => {
+    const id = setTimeout(() => (ready = true), 900); // Tempo: after the first paint
+    return () => clearTimeout(id);
+  });
+
+  const recQ = liveQuery(async () => (await db.settings.get(KEY))?.value ?? {});
+  const rec = $derived($recQ);
+  const away = $derived(!rec || rec.off === today);
+
+  const dataQ = $derived(
+    ready && !away
+      ? liveQuery(async () => {
+          const from = shiftDay(today, -100);
+          const keys = [USUAL_KEY, TICKS_KEY, OUTDOOR_KEY, PLAN_KEY, MERKEN_KEY, GB_KEY, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY];
+          const [activities, flowActs, log, answers, checks, health, sets] = await Promise.all([
+            readLite(db, (T) => T.where('day').aboveOrEqual(from).toArray()),
+            db.flowActs.toArray(),
+            db.flowLog.where('day').aboveOrEqual(from).toArray(),
+            db.abAnswers.where('qid').equals(MOOD_Q).toArray(),
+            db.flowChecks.where('day').aboveOrEqual(from).toArray(),
+            db.healthDays.where('date').aboveOrEqual(from).toArray(),
+            db.settings.where('key').anyOf(keys).toArray(),
+          ]);
+          const set = Object.fromEntries(sets.map((s) => [s.key, s.value]));
+          return { activities, flowActs: flowActs.map(normAct), log, answers, checks, health, set };
+        })
+      : null,
+  );
+  const data = $derived(dataQ ? $dataQ : null);
+  // the level of the day as «Für heute» shows it, so the tip never contradicts that card
+  let level = $state(null);
+  $effect(() => {
+    if (!ready || away) return;
+    let on = true;
+    shownLevel(today).then((l) => on && (level = l));
+    return () => (on = false);
+  });
+
+  const model = $derived.by(() => {
+    if (!data) return null;
+    const { activities, flowActs, log, answers, checks, health, set } = data;
+    const units = einheiten({ log, activities, acts: flowActs, usual: usualMap(set[USUAL_KEY]), map: prefsOf(set[TICKS_KEY]).map });
+    const names = new Map(flowActs.map((a) => [a.id, actName(a)]));
+    const yday = shiftDay(today, -1);
+    return gestern({
+      today,
+      units,
+      activities,
+      health,
+      bounds: zonesOf(set[ZONES_KEY], ownOf(set[OWN_ZONES_KEY], set[LEGACY_ZONES_KEY])).bounds,
+      mood: dayValues({ answers, checks }, MOOD_Q),
+      todos: Array.isArray(set[MERKEN_KEY]) ? set[MERKEN_KEY] : [],
+      outdoor: set[OUTDOOR_KEY],
+      plan: planOf(set[PLAN_KEY]).filter((s) => s.day === yday),
+      book: set[GB_KEY] ?? null,
+      nameOf: (u) => names.get(u.actId) ?? u.name ?? t('Activity'),
+      level,
+    });
+  });
+
+  const NAME = { active: 'Active minutes|gk', zone2: 'Time in zone 2', azm: 'Active zone minutes|metric' };
+  const min = (n) => t('{n} min|gk', { n: num(n) });
+  const std = (n) => t('{h} h|gk', { h: hmm(n * 60) });
+  const dur = (n) => (n >= 90 ? std(n) : min(n));
+  const dayName = $derived(
+    model ? new Date(`${model.day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '',
+  );
+  const numberText = (n) => (n.value == null ? '–' : n.key === 'active' && n.value >= 90 ? std(n.value) : min(n.value));
+  const usualText = (n) => (n.usual ? t('usual: {v}', { v: n.key === 'active' && n.usual >= 90 ? std(n.usual) : min(n.usual) }) : '');
+  const shown = $derived(model ? model.numbers : []);
+  const caMin = $derived(model?.numbers?.[0]?.ca ?? 0);
+
+  const groupRows = $derived(
+    model
+      ? [
+          { key: 'sport', label: t('Sport|gk'), g: model.groups.sport },
+          { key: 'rest', label: t('Rest|gk'), g: model.groups.rest },
+        ].filter((r) => r.g.n > 0)
+      : [],
+  );
+  const groupText = (g) => g.names.map((x) => (x.min > 0 ? `${x.name} ${x.ca ? t('ca.|gk') + ' ' : ''}${dur(x.min)}` : x.n > 1 ? `${x.name} ×${x.n}` : x.name)).join(' · ');
+
+  const line = $derived.by(() => {
+    const l = model?.peak?.line;
+    if (!l) return null;
+    const pts = decodePolyline(l);
+    if (pts.length < 2) return null;
+    const lats = pts.map((p) => p[0]);
+    const lons = pts.map((p) => p[1]);
+    const [la0, la1] = [Math.min(...lats), Math.max(...lats)];
+    const [lo0, lo1] = [Math.min(...lons), Math.max(...lons)];
+    const k = Math.cos(((la0 + la1) / 2) * (Math.PI / 180));
+    const w = Math.max(1e-6, (lo1 - lo0) * k);
+    const h = Math.max(1e-6, la1 - la0);
+    const s = Math.min(112 / w, 52 / h);
+    const ox = (120 - w * s) / 2;
+    const oy = (60 - h * s) / 2;
+    const step = Math.max(1, Math.floor(pts.length / 90));
+    return pts
+      .filter((_, i) => i % step === 0)
+      .map((p) => `${(ox + (p[1] - lo0) * k * s).toFixed(1)},${(oy + (la1 - p[0]) * s).toFixed(1)}`)
+      .join(' ');
+  });
+
+  const insightText = $derived.by(() => {
+    const i = model?.insight;
+    if (!i) return '';
+    if (i.kind === 'sleep') {
+      const d = Math.abs(i.diff);
+      const more = i.high ? t('more movement than usual') : t('less movement than usual');
+      return i.diff > 0
+        ? t('After days with {what} you sleep {d} min longer on average. This night: {h} h.', { what: more, d: num(d), h: hmm(i.nowMin * 60) })
+        : t('After days with {what} you sleep {d} min shorter on average. This night: {h} h.', { what: more, d: num(d), h: hmm(i.nowMin * 60) });
+    }
+    return i.level === 'strong'
+      ? t('Yesterday was a stronger day than usual: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) })
+      : i.level === 'light'
+        ? t('Yesterday was a lighter day than usual: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) })
+        : t('Yesterday was a usual day: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) });
+  });
+
+  const outdoorText = $derived.by(() => {
+    const o = model?.outdoor;
+    if (!o) return '';
+    if (o.done) return t('Outdoors yesterday: {m} min, day {n} of {total}. {s}', { m: num(o.min), n: o.dayNo, total: o.total, s: o.streak > 1 ? tn(o.streak, 'The series holds: {n} day in a row.', 'The series holds: {n} days in a row.') : '' }).trim();
+    return o.min > 0
+      ? t('Outdoors yesterday: {m} of {goal} min, day {n} of {total}.', { m: num(o.min), goal: num(o.goal), n: o.dayNo, total: o.total })
+      : t('Outdoors yesterday: 0 min, day {n} of {total}. Catch up today?', { n: o.dayNo, total: o.total });
+  });
+
+  const planText = $derived.by(() => {
+    const p = model?.plan;
+    if (!p) return '';
+    const kind = p.kind === 'hard' ? t('hard|plan') : p.kind === 'medium' ? t('medium|plan') : t('easy|plan');
+    const base = t('Planned {a} h {kind}, done {b} h.', { a: hmm(p.plannedMin * 60), kind, b: hmm(p.doneMin * 60) });
+    return p.hardMin > 0 ? `${base} ${t('Of it {m} min hard.', { m: num(p.hardMin) })}` : base;
+  });
+
+  const tipText = $derived(model?.tip === 'easy' ? t('Your body asks for calm today: an easy day is a good idea.') : model?.tip === 'move' ? t('Yesterday was quiet. A walk outside today would feel good.') : t('Nothing stands out. Go as planned.'));
+
+  /** «Tip for today» leads to the card «Für heute» on Heute (it sits right under the chips, so the top of the page). */
+  function goToday(e) {
+    e.preventDefault();
+    document.querySelector('[data-fuer-heute]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  let moved = $state(null); // { ids, undo } after «Move to today»
+  async function shiftOpen() {
+    const items = model?.open?.items ?? [];
+    if (!items.length) return;
+    const undos = [];
+    for (const it of items) undos.push(await updateTodo(db, it.id, { due: today }));
+    moved = { n: items.length, undo: async () => { for (const u of undos.reverse()) await u(); moved = null; } };
+    setTimeout(() => (moved = null), 8000);
+  }
+
+  const put = (value) => db.settings.put({ key: KEY, value });
+  const hide = () => put({ ...(rec ?? {}), off: today });
+  const show = $derived(!!model && model.any);
+</script>
+
+{#if show}
+  <section class="gk" aria-labelledby="gk-h" data-section="yesterday-card">
+    <p class="when" data-gk-when>{t('Yesterday|gk')} · {dayName}</p>
+    <h2 id="gk-h">{t('Your yesterday in three numbers')}</h2>
+    <ul class="nums">
+      {#each shown as n (n.key)}
+        <li data-gk-num={n.key}><b>{numberText(n)}</b><small>{t(NAME[n.key])}</small>{#if n.value == null}<i>{t('no value')}</i>{:else if usualText(n)}<i>{usualText(n)}</i>{/if}</li>
+      {/each}
+    </ul>
+    {#if caMin > 0}<p class="ln soft" data-gk-ca>{t('Of it {m} are estimated, because no duration was entered.', { m: dur(caMin) })} <a href="#/flow/sports">{t('Add the duration')}</a></p>{/if}
+    {#if insightText}<p class="ln hi" data-gk-insight>{insightText} <span class="soft">{t('An observation, not a cause.')}</span></p>{/if}
+
+    {#if groupRows.length}
+      <ul class="grp" data-gk-groups>
+        {#each groupRows as r (r.key)}
+          <li data-gk-group={r.key}><b>{r.label}</b><span>{groupText(r.g)}</span></li>
+        {/each}
+      </ul>
+    {/if}
+    {#if outdoorText}
+      <p class="ln" data-gk-outdoor>{outdoorText}{#if model.outdoor.watchMin > 0 && !model.outdoor.done}{' '}<span class="soft">{t('The watch knows {m} min walking or riding that do not count here.', { m: num(model.outdoor.watchMin) })}</span> <a href="#/flow/sports">{t('Count them?')}</a>{/if}</p>
+    {/if}
+    {#if planText}<p class="ln" data-gk-plan>{planText}</p>{/if}
+    {#if model.peak}
+      <div class="peak" data-gk-peak>
+        {#if line}<svg class="route" viewBox="0 0 120 60" role="img" aria-label={t('Route of yesterday')}><polyline points={line} fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
+        <p class="ln">
+          <b>{t('High point:')}</b>
+          {#if model.peak.kind === 'place'}{model.peak.ele ? t('New place «{name}» ({m} m)', { name: model.peak.name, m: num(model.peak.ele) }) : t('New place «{name}»', { name: model.peak.name })}{:else}{t('{km} km ride', { km: num(model.peak.km) })}{#if model.peak.hm}{' · '}{t('{m} m up|gk', { m: num(model.peak.hm) })}{/if}{#if model.peak.name}{' · '}{model.peak.name}{/if}{/if}
+        </p>
+      </div>
+    {/if}
+
+    {#if model.today || model.feel}
+      <div class="bridge" data-gk-today>
+        <p class="when2">{t('Yesterday → today')}</p>
+        {#if model.today?.hrv}<p class="ln" data-gk-hrv>{t('HRV today {v} ms', { v: num(model.today.hrv.value) })}{#if model.today.hrv.usual}{' · '}{t('usual {v}', { v: num(model.today.hrv.usual) })}{/if}{#if model.today?.rhr}{' · '}{t('resting pulse {v}', { v: num(model.today.rhr.value) })}{/if}</p>{/if}
+        {#if model.today?.sleep}
+          <p class="ln" data-gk-sleep>{t('Night after: {h} h', { h: hmm(model.today.sleep.asleepMin * 60) })}{#if model.today.sleep.deepMin}{' · '}{t('deep sleep {m} min', { m: num(model.today.sleep.deepMin) })}{/if}{#if model.today.sleep.start}{' · '}{t('asleep at {t}', { t: model.today.sleep.start })}{/if}</p>
+        {/if}
+        {#if model.feel}
+          <p class="ln" data-gk-feel>{t('Your feeling yesterday: {v} of 5.', { v: num(model.feel.value) })}{#if model.feel.fits === 'fits'}{' '}{t('It fits the body values.')}{:else if model.feel.fits === 'differs'}{' '}{t('It differs from the body values.')}{/if}</p>
+        {/if}
+        <p class="ln"><a href="#/auswerten/woche" data-gk-why>{t('How did yesterday work on today?')}</a></p>
+      </div>
+    {/if}
+
+    {#if model.open}
+      <p class="ln" data-gk-open><b>{t('Stayed open:')}</b> {model.open.n === 1 ? t('1 open task') : t('{n} open tasks', { n: model.open.n })}{' '}({model.open.items.map((x) => x.text).join(', ')}{model.open.n > model.open.items.length ? ` +${model.open.n - model.open.items.length}` : ''})
+        {#if moved}<span class="soft" data-gk-moved>{t('Moved to today.')}</span> <button type="button" class="lnk" onclick={moved.undo} data-gk-undo>{t('Undo|gk')}</button>
+        {:else}<button type="button" class="lnk" onclick={shiftOpen} data-gk-move><MoveRight size={14} aria-hidden="true" />{t('Move to today|gk')}</button>{/if}
+      </p>
+    {/if}
+    <p class="ln tip" data-gk-tip><Lightbulb size={16} aria-hidden="true" /><span>{tipText} <a href="#for-today" onclick={goToday} data-gk-for-today>{t('Tip for today|gk')}</a></span></p>
+
+    <div class="acts">
+      <a class="btn hi" href="#/auswerten/woche" data-gk-go>{t('Open yesterday')}<ChevronRight size={16} aria-hidden="true" /></a>
+      <button type="button" class="btn q" onclick={hide} data-gk-today-no>{t('Not today|mask')}</button>
+    </div>
+  </section>
+{/if}
+
+<style>
+  .gk {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--ok);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    box-shadow: 0 0 0 2px var(--ok-soft);
+  }
+  .when {
+    margin: 0;
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: var(--ok);
+  }
+  .when2 {
+    margin: 0;
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--fs-sub);
+  }
+  .nums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nums li {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--paper-2);
+  }
+  .nums b {
+    white-space: nowrap;
+    font-size: var(--fs-sub);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+  .nums small {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .nums i {
+    font-size: var(--fs-small);
+    font-style: normal;
+    color: var(--ink-2);
+    overflow-wrap: break-word;
+  }
+  .ln {
+    margin: 0;
+    font-size: var(--fs-body);
+    color: var(--ink-2);
+    overflow-wrap: break-word;
+  }
+  .hi {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .soft {
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  .grp {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grp li {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 8px;
+    font-size: var(--fs-body);
+    color: var(--ink-2);
+  }
+  .grp b {
+    color: var(--ink);
+  }
+  .peak {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .route {
+    flex: none;
+    width: 120px;
+    height: 60px;
+    border-radius: 10px;
+    background: var(--paper-2);
+  }
+  .bridge {
+    display: grid;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .tip :global(svg) {
+    flex: none;
+    margin-top: 2px;
+  }
+  .lnk {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    min-height: 32px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn.q {
+    color: var(--ink-3);
+    border-color: var(--line);
+  }
+</style>
