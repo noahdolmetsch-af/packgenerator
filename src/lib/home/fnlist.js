@@ -22,6 +22,6 @@ export const FUNCTIONS = [
   { id: 'note', label: 'Note · Inbox', icon: 'note', go: { run: 'note' }, pitch: 'A quick note catches an idea or a photo in two taps; you sort it later.' },
   { id: 'km', label: 'Log km', icon: 'counter', go: { run: 'km' }, pitch: 'Type the km on the counter, and Bike care knows what is due.' },
   { id: 'blocks', label: 'Building blocks', icon: 'blocks', go: { href: '#/blocks' }, pitch: 'Building blocks such as sleep, cook or rain bring their items into a trip.' },
-  { id: 'favorites', label: 'Favourites', icon: 'star', go: { href: '#/favorites' }, pitch: 'Mark your favourite things with ★ and find them all on one page.' },
+  { id: 'favorites', label: 'Proven things', icon: 'star', go: { href: '#/favorites' }, pitch: 'Mark your favourite things with ★ and find them all on one page.' },
   { id: 'debriefs', label: 'Debriefs', icon: 'book', go: { href: '#/pack/past' }, pitch: 'A debrief takes a minute and tells the app what you really used.' },
 ];
