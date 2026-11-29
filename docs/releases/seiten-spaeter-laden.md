@@ -1,6 +1,6 @@
 # Die ersten Tipps nach dem Öffnen sind schneller (Seiten im Hintergrund später laden)
 
-PR (Nummer folgt) · 29.11.2026 · Auftrag: Noah «a» 29.11.2026 16:32 (Thread «App doppelt so schnell machen», Ziel «schneller, so schnell als möglich», Paket 1)
+PR #1879 · 29.11.2026 · Auftrag: Noah «a» 29.11.2026 16:32 (Thread «App doppelt so schnell machen», Ziel «schneller, so schnell als möglich», Paket 1)
 
 ## Was ist neu
 - **Nichts Sichtbares geändert, nur die Reihenfolge des Ladens.** Sieben grosse Seiten wurden schon in den ersten Sekunden im Hintergrund geladen und gebaut, während Heute noch aufgebaut wurde. Jetzt beginnt das erst 12 Sekunden nach dem Start (`WARM_UP_MS`, `src/lib/nav/lazy.js`; `src/App.svelte`).
