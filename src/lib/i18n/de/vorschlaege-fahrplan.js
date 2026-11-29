@@ -7,7 +7,7 @@ export default {
   'e.g. Winterthur': 'z. B. Winterthur',
   'Searching …': 'Suche …',
   'From {home} to {stop} ({m} m from the start), {day}': 'Von {home} nach {stop} ({m} m vom Start), {day}',
-  'Asking the timetable …': 'Frage den Fahrplan …',
+  'Asking the timetable …': 'Der Fahrplan wird gefragt …',
   'The timetable did not answer.': 'Der Fahrplan hat nicht geantwortet.',
   'Your home station is the start: no train needed.': 'Dein Heimbahnhof ist der Start: Du brauchst keinen Zug.',
   'No connection found for this day.': 'Für diesen Tag wurde keine Verbindung gefunden.',
