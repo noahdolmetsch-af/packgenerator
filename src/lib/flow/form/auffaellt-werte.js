@@ -2,12 +2,12 @@
  * «Was auffällt» for every value (Noah 23.11.2026 «ja»): before, the card looked only at the resting pulse and said
  * «Nothing stands out» while the HRV was 42 % under the normal and the night 3 h 55. Now HRV and sleep are looked at
  * the same way as the resting pulse (auffaellt.js): the mean of the last 3 days with a value (at least 2) against the
- * middle of the 28 values before, marked days (K1) left out. Added: a single newest value that is far off counts too,
+ * middle of the values of the 12 months before (Noah «1 a» 29.11.2026), marked days (K1) left out. Added: a single newest value that is far off counts too,
  * because one bad night is what the morning shows. Only an observation, never a cause, never advice. Pure;
  * tests/form-antwort.test.js.
  */
 import { addDays } from '../../health.js';
-import { BASE_DAYS, MAX_LOOK, MIN_BASE, RECENT, MIN_RECENT, MAX_AGE } from './auffaellt.js';
+import { BASE_DAYS, MAX_LOOK, MIN_BASE, RECENT, MIN_RECENT, MAX_AGE, quartiles, placeOf } from './auffaellt.js';
 
 /** HRV: the last days this share under the normal; the newest value this share under it. */
 export const HRV_LOW = 0.15;
@@ -76,7 +76,7 @@ export function valueAlert({ table, today, key, marked = new Set() }) {
     return { ...out, state: 'low', pct: Math.round(gapMean * 100), gap: Math.round(gapMean), n, from: addDays(end, -(n - 1)) };
   }
   if (lowNow) return { ...out, state: 'lowNow', pct: Math.round(gapNow * 100), gap: Math.round(gapNow), n: 1, from: end };
-  return { ...out, state: 'none' };
+  return { ...out, state: 'none', place: placeOf(base, value), ...(quartiles(base) ?? {}) };
 }
 
 /** HRV and sleep together: [valueAlert …] (key order: hrv, sleep). */

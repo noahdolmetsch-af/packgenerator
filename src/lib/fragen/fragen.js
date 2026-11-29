@@ -38,10 +38,10 @@ const meanOf = (days, get) => {
   return { mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, n: v.length };
 };
 
-/** Is my resting pulse in my usual range? Reads the personal range (middle 80 % of 60 days) and a run outside it. */
+/** Is my resting pulse in my usual range? Reads the personal range (middle 80 % of the last 12 months) and a run outside it. */
 function koerper({ today, get }) {
   const rhr = get('rhr');
-  const days = lastDays(today, 60);
+  const days = lastDays(today, 365); // Noah «1 a» 29.11.2026: the same period as Auswerten › «Dein Normal»
   const have = days.filter((d) => fin(rhr(d)) != null).length;
   const band = bandOf(days, rhr);
   if (!band) return { state: 'few', n: have, need: MIN_VALUES };

@@ -70,7 +70,7 @@ export default {
   'This year {now} km so far, last year on the same date {prev} km ({diff} km).': 'Dieses Jahr bisher {now} km, letztes Jahr am selben Datum {prev} km ({diff} km).',
   // the limits
   'Nothing is guessed. The question answers itself as soon as there is enough data.': 'Es wird nichts geraten. Die Frage beantwortet sich von selbst, sobald genug Daten da sind.',
-  'Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 60 days.': 'Beobachtung, keine Ursache. {n} Tage mit Wert; dein Übliches sind die mittleren 80 % der letzten 60 Tage.',
+  'Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 12 months.': 'Beobachtung, keine Ursache. {n} Tage mit Wert; dein Übliches sind die mittleren 80 % der letzten 12 Monate.',
   'Observation, not a cause. Routes can differ. {a} against {b} days with a ride.': 'Beobachtung, keine Ursache. Die Strecken können verschieden sein. {a} gegen {b} Fahrtage.',
   'Observation. With {n} tour this is not yet a pattern.': 'Beobachtung. Mit {n} Tour ist das noch kein Muster.',
   'Observation. With {n} tours this is not yet a pattern.': 'Beobachtung. Mit {n} Touren ist das noch kein Muster.',
@@ -80,7 +80,7 @@ export default {
   'Observation. The distance of all sports from Strava, up to the same date.': 'Beobachtung. Die Strecke aller Sportarten aus Strava, bis zum selben Datum.',
   // how it was counted
   'Why? How it was counted': 'Warum? Wie gerechnet',
-  'Your usual range is the middle 80 % of your last 60 days (the 10th to the 90th percentile). «Above» or «below» means at least 3 days in a row outside it. It needs {n} days with a value.': 'Dein Übliches sind die mittleren 80 % deiner letzten 60 Tage (vom 10. bis zum 90. Perzentil). «Über» oder «unter» heisst: mindestens 3 Tage hintereinander ausserhalb. Es braucht {n} Tage mit Wert.',
+  'Your usual range is the middle 80 % of your last 12 months (the 10th to the 90th percentile). «Above» or «below» means at least 3 days in a row outside it. It needs {n} days with a value.': 'Dein Übliches sind die mittleren 80 % deiner letzten 12 Monate (vom 10. bis zum 90. Perzentil). «Über» oder «unter» heisst: mindestens 3 Tage hintereinander ausserhalb. Es braucht {n} Tage mit Wert.',
   'The mean of the speed of your ride days in the last 90 days against the 90 days before. It needs {n} ride days on each side.': 'Der Mittelwert des Tempos deiner Fahrtage der letzten 90 Tage gegen die 90 Tage davor. Es braucht auf jeder Seite {n} Fahrtage.',
   'The mean of sleep and resting pulse in the 7 days before the start of your last finished tour against the days after its end. It needs {n} days after the tour.': 'Der Mittelwert von Schlaf und Ruhepuls in den 7 Tagen vor dem Start deiner letzten beendeten Tour gegen die Tage nach ihrem Ende. Es braucht {n} Tage nach der Tour.',
   'The sleep of the night after a day with distance against the night after the other days, over the last 4 months. It needs {n} nights on each side.': 'Der Schlaf der Nacht nach einem Tag mit Strecke gegen die Nacht nach den anderen Tagen, über die letzten 4 Monate. Es braucht auf jeder Seite {n} Nächte.',
