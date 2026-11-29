@@ -146,7 +146,8 @@ test('Event: «Bis zum Start», the route with map and height profile, own km pe
   await expect(until.locator('.boxes li').first()).toContainText('7');
   const route = page.locator('section.rc');
   await expect(route).toContainText('135 km');
-  await expect(route.getByRole('img', { name: new RegExp(esc(T('Map of {name}', { name: 'X' })).replace('X', '.*')) })).toBeVisible();
+  // the map has a name; with the climbs on it (PR 1892) it is a group with buttons instead of a flat picture, so the name counts, not the role
+  await expect(route.getByLabel(new RegExp(esc(T('Map of {name}', { name: 'X' })).replace('X', '.*'))).first()).toBeVisible();
   // offline (the test blocks the outside world): no map tiles, so no attribution either
   await expect(route.getByText('© OpenStreetMap')).toHaveCount(0);
   const stages = page.locator('section.sc');
