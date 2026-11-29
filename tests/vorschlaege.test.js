@@ -7,7 +7,7 @@ import { kmMarks, stepFor, lineKm, pointAtKm, nearestOnLine } from '../src/lib/s
 import { fineOfTour, coarseOfTour, kmsOf, steepest, stretchOf } from '../src/lib/vorschlaege/steil.js';
 import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP } from '../src/lib/vorschlaege/karte.js';
 import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
-import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf } from '../src/lib/vorschlaege/planen.js';
+import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesForTour } from '../src/lib/vorschlaege/planen.js';
 import { stopsOf, connectionsUrl, stationsUrl, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
 import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
@@ -853,9 +853,11 @@ describe('Tourenvorschläge: Technik laut OpenStreetMap', () => {
     const db = { meta: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) } };
     const tour = { id: 'x1', km: lineKm(line), line };
     let n = 0;
-    const fetcher = async () => { n++; return { ok: true, json: async () => ({ elements: [way({ highway: 'path', 'mtb:scale': '2' }, 7.99, 8.02)] }) }; };
+    const asked = [];
+    const fetcher = async (u) => { n++; asked.push(u); return { ok: true, json: async () => ({ elements: [way({ highway: 'path', 'mtb:scale': '2' }, 7.99, 8.02)] }) }; };
     const t0 = 1_700_000_000_000;
     const a = await loadTechnik(db, tour, { fetcher, now: t0 });
+    expect(asked[0]).toContain('overpass.osm.ch'); // a tour in Switzerland asks the Swiss server first
     expect(a.error).toBe(false);
     expect(a.rec.str).toMatch(/^2+$/);
     expect((await readTechnik(db, 'x1')).rec).toEqual(a.rec);
@@ -921,6 +923,11 @@ describe('Tourenvorschläge: als Tour planen', () => {
     expect(Array.isArray(tr.entries)).toBe(true);
     expect(tripFromTour(tour, { name: '', start: '', days: 2, bike }, [], items).idea).toBe(true);
     expect(tripFromTour(tour, { name: '', start: '', days: 2, bike }, [], items).title).toBe(tour.title);
+  });
+  it('bikesForTour: Mountainbikes zuerst, ausgemusterte nie', () => {
+    const list = bikesForTour([{ id: 'g', name: 'Gravel', type: 'gravel' }, { id: 'm', name: 'Hardtail MTB', type: 'mtb' }, { id: 'o', name: 'Altes MTB', type: 'mtb', retired: true }]);
+    expect(list.map((b) => b.id)).toEqual(['m', 'g']);
+    expect(bikesForTour()).toEqual([]);
   });
   it('plannedOf: eine offene Tour dieser Strecke, vergangene zählen nicht', () => {
     const trips = [{ id: 'a', fromTour: tour.id, startDate: '2026-11-20' }, { id: 'b', fromTour: 'other', startDate: '2026-12-01' }];

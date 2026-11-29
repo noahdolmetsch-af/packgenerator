@@ -3,6 +3,9 @@
  * start and the packing list ready. Pure parts tested in tests/vorschlaege.test.js; the page does the writes (PlanSheet, db.trips).
  */
 import { newTrip } from '../trips.js';
+import { kindOf } from '../bikekind.js';
+import { activeBikes } from '../bikeretire.js';
+import { sortBikes } from '../bikes.js';
 import { fineOfTour, coarseOfTour } from './steil.js';
 import { bestDay, dateOfChoice } from './wetter.js';
 
@@ -46,3 +49,9 @@ export function tripFromTour(tour, { name, start, days, bike }, trips, items, no
 /** The open trip made from this tour (not past), or null. */
 export const plannedOf = (trips = [], tour, today) =>
   trips.find((x) => x.fromTour === tour?.id && (!x.startDate || x.startDate >= today)) ?? null;
+
+/** The bikes for the form: the active ones, mountain bikes first (the tours are made for one), the first is the one that is chosen. */
+export const bikesForTour = (bikes = []) => {
+  const act = sortBikes(activeBikes(bikes));
+  return [...act.filter((b) => kindOf(b) === 'mtb'), ...act.filter((b) => kindOf(b) !== 'mtb')];
+};

@@ -9,7 +9,7 @@ PR folgt · 29.11.2026 · Auftrag: Noah 29.11.2026 17:24 «1-5a», Thread «Mehr
 - **Grundlage für Touren aus OpenStreetMap:** Die Bauskripte und Anzeigeteile sind da (Kondition «geschätzt», Quelle «OpenStreetMap»). Welche Touren dazukommen, steht in der Entscheidung unten.
 
 ## Was fällt weg oder rutscht tiefer
-- Am Handy ist der feste Knopf unten jetzt «Als Tour planen»; «Als Traum merken» steht daneben in der Aktionsreihe der Tour (nicht mehr als Hauptknopf). Auf den Karten steht «Als Tour planen» zuerst, «Als Traum merken» daneben.
+- Am Handy ist der feste Knopf unten jetzt «Als Tour planen»; «Als Traum merken» steht daneben in der Aktionsreihe der Tour (nicht mehr als Hauptknopf). Auf den Karten steht «Als Tour planen» als Hauptknopf, «Als Traum merken» liegt im «…»-Menü der Karte.
 - Die Luftlinien-Schätzung der Anreise zeigt sich nur noch, solange noch kein Heimbahnhof gewählt ist oder der Fahrplan nicht antwortet.
 
 ## Selbst entschieden

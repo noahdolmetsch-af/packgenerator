@@ -100,7 +100,7 @@ export async function loadTechnik(db, tour, opts = {}) {
   const query = technikQuery(line);
   if (!query) return { rec: null, error: false };
   try {
-    const pts = thinLine(line, 2);
+    const pts = thinLine(line, 2).map(([lat, lon]) => ({ lat, lon })); // the Swiss server first for a tour in Switzerland
     const json = await fetchOverpass(query, { ...(opts.fetcher ? { fetcher: opts.fetcher } : {}), urls: overpassUrls(pts), timeout: 45000 });
     const rec = technikOf(json, line);
     if (!rec) return { rec: null, error: false };

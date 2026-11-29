@@ -16,9 +16,8 @@
   import { heatLines } from '../lib/heat/heat.js';
   import { DREAMS_KEY, storeOf, newDream } from '../lib/dreams.js';
   import { saveGpx } from '../lib/gpxout.js';
-  import { sortBikes } from '../lib/bikes.js';
-  import { switchTrip } from '../lib/nav.js';
-  import { planDefaults, tripFromTour, plannedOf, sourceUrl } from '../lib/vorschlaege/planen.js';
+    import { switchTrip } from '../lib/nav.js';
+  import { planDefaults, tripFromTour, plannedOf, sourceUrl, bikesForTour } from '../lib/vorschlaege/planen.js';
   import PlanSheet from '../lib/dreams/PlanSheet.svelte';
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
@@ -834,7 +833,7 @@
 </div>
 
 {#if plan}
-  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={sortBikes(bikes)} onsave={makeTrip} onclose={() => (plan = null)} />
+  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}
 
 {#snippet card(tour, grey)}
@@ -871,12 +870,7 @@
     </a>
     <div class="cacts">
       <button type="button" class="btn hi grow" onclick={() => planTour(tour)} data-vs-plan-card><CalendarPlus size={16} aria-hidden="true" />{planned(tour) ? t('Open the trip') : t('Plan as a trip')}</button>
-      {#if isDream(tour)}
-        <a class="btn" href="#/trips/dreams" data-vs-dreamed><Check size={16} aria-hidden="true" />{t('In your dreams|vs')}</a>
-      {:else}
-        <button type="button" class="btn" onclick={() => keepDream(tour)} data-vs-dream-card><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
-      {/if}
-      <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[{ name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
+      <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[isDream(tour) ? { name: t('In your dreams|vs'), icon: Check, run: () => (location.hash = '#/trips/dreams') } : { name: t('Keep as a dream'), icon: Sparkles, run: () => keepDream(tour) }, { name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
     </div>
   </li>
 {/snippet}
