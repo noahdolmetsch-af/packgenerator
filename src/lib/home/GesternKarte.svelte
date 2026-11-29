@@ -297,7 +297,7 @@
     align-content: start;
     min-width: 0;
     padding: 8px 10px;
-    border-radius: 10px;
+    border-radius: var(--r-ctl);
     background: var(--paper-2);
   }
   .nums b {
@@ -357,7 +357,7 @@
     flex: none;
     width: 120px;
     height: 60px;
-    border-radius: 10px;
+    border-radius: var(--r-ctl);
     background: var(--paper-2);
   }
   .bridge {
