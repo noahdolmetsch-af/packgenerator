@@ -82,7 +82,7 @@ test('Fragen: six cards, the first tab, a sentence and a limit each, and the way
   // the nights after a ride day are shorter
   await expect(ans('zusammen')).toContainText('kürzer');
   // the limit: never «because»
-  await expect(root.locator('[data-frage="koerper"] .lim')).toContainText(T('Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 60 days.').replace('{n}', '60'));
+  await expect(root.locator('[data-frage="koerper"] .lim')).toContainText(T('Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 12 months.').replace('{n}', '100')) // the 100 fixture days all lie inside the 12 months (Noah «1 a» 29.11.2026; before: 60 of 60);
   // the calm line: from today, the data reach up to the last value
   await expect(root.locator('[data-frage="koerper"] [data-frage-stand]')).toContainText('Stand heute, Daten bis');
   // «Why?» opens the rule

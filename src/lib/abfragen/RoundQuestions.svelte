@@ -38,8 +38,11 @@
   // the random question: the random one of the switched-off sample questions (the window's too), in the morning only
   const pool = $derived(data?.stored ? allQuestions(data.cfg).filter((x) => x.sample && !x.own && !settingOf(data.cfg, x).on) : []);
   const pick = $derived(data?.stored && part === 'morning' ? pageRandom(pool, data.answers, data.dataCfg, today) : null);
+  // Noah «3 a» 29.11.2026: what the watch already delivered is not asked again by hand: today's resting pulse from Fitbit hides the
+  // question «What is your resting pulse this morning?» (typed values stay; without a Fitbit value of today it is asked as before)
+  const hide = $derived(part === 'morning' && (data?.health ?? []).some((h) => h?.date === today && Number(h.restingHr) > 0) ? ['koerper.ruhepuls'] : []);
   const list = $derived(
-    data?.stored ? [...roundQuestions(data.cfg, part, today), ...(pick ? [{ q: pick, slot: `${today}T${configOf(data.cfg).rounds.morning}`, random: true }] : [])] : [],
+    data?.stored ? [...roundQuestions(data.cfg, part, today), ...(pick ? [{ q: pick, slot: `${today}T${configOf(data.cfg).rounds.morning}`, random: true }] : [])].filter((d) => !hide.includes(d.q.id)) : [],
   );
   // «More questions»: closed at first; eight at a time
   const STEP = 8;

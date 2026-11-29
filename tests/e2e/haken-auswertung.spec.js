@@ -11,6 +11,9 @@ const press = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.cl
 
 const tick = (actId, back, i = 0) => ({ id: `test_ha_${actId}_${back}_${i}`, actId, day: addDays(TODAY, -back), at: `${addDays(TODAY, -back)}T08:00:00+02:00`, n: 1 });
 
+// 60 days of Fitbit values so that Auswerten › Verlauf shows its groups (it needs 30 days of a value)
+const hdays = () => ({ healthDays: Array.from({ length: 60 }, (_, i) => ({ date: addDays(TODAY, -i), restingHr: 50 + (i % 3), hrvMs: 50 + (i % 5), azm: 20, src: 'file' })) });
+
 async function open(page, context, hash, rows) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
@@ -61,8 +64,8 @@ test('Woche: the card names the day, the mix needs the kinds, the window sets th
   expect(errors).toEqual([]);
 });
 
-test('Woche: the card «Nach harten Tagen» says so when there are too few days', async ({ page, context }) => {
-  const errors = await open(page, context, './#/auswerten/woche', { flowLog: [tick('gym', 0)] });
+test('Verlauf: the card «Nach harten Tagen» says so when there are too few days', async ({ page, context }) => {
+  const errors = await open(page, context, './#/auswerten/verlauf', { flowLog: [tick('gym', 0)], ...hdays() });
   const card = page.locator('[data-nach-hart]');
   await expect(card).toBeVisible();
   await expect(card.locator('[data-he-none]')).toBeVisible();

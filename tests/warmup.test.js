@@ -1,3 +1,4 @@
+// Bereich: Heute
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { warmUp, WARM_UP_MS } from '../src/lib/nav/lazy.js';
