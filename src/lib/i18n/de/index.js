@@ -725,6 +725,8 @@ import versionszeile from './versionszeile.js';
 import rennencheck from './rennencheck.js';
 // «Rennen aus dem Rennatlas» (Noah 24.11.2026 «a»); spread last
 import rennenAtlas from './rennen-atlas.js';
+// «Kommende Rennen» (Noah 29.11.2026 «1b 2a 3a 4a 5a»); spread last
+import rennenKommende from './rennen-kommende.js';
 // «332 sichtbar» 2a (Noah 27.10.2026): when a function appears, in the catalogue; spread last
 import wannsichtbar from './wannsichtbar.js';
 // «Bild bearbeiten» (Noah 28.10.2026); spread last
@@ -1140,6 +1142,7 @@ const ORDERED = [
   packenwischen,
   rennencheck,
   rennenAtlas,
+  rennenKommende,
   wannsichtbar,
   bildbearbeiten,
   notfallkarte,

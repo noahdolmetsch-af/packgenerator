@@ -84,4 +84,7 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 76 | Die nächtliche Herzfrequenzvariabilität von Fitbit (`hrvMs`) und der Hinweis auf Heute, wenn sie hoch ist | HRV, Herzratenvariabilität, Variabilität | **«HFV»** (Noah 29.11.2026, «alle 4»); der Hinweis heisst **«HFV-Hinweis auf Heute»**; im Englischen des Quelltexts bleibt `HRV` als Schlüssel, im Deutschen steht überall «HFV» |
 | 77 | Die ganze Kopie der App mit erfundenen Daten zum freien Spielen (`?test`) | Testmodus, Demo-Kopie, Staging | **«Testkopie»** (Noah 29.11.2026 «a»); die geführte Spielwiese darin und daneben heisst weiter **«Ausprobieren»** |
 
+| 70 | Die Zeile, die ein Rennen deiner Rennliste zu einem Rennen der App macht (Reise mit Packliste) | Anlegen, Übernehmen, Rennen anlegen | **«Vorbereiten»** (Noah 29.11.2026 «1b 2a 3a 4a 5a») |
+| 71 | Das Datum, an dem etwas für ein Rennen fällig wird (Anmeldestart, Anmeldeschluss, Schritt des Velo-Countdowns) | Deadline, Termin | **«Frist»**, die Liste «Als Nächstes fällig» (Noah 29.11.2026) |
+
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
