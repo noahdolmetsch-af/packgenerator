@@ -76,7 +76,7 @@
     </Sec>
 
     {#if r}
-      <Sec id="parts-h" title={t('What counts today')} sub={t('against your normal of the last 30 days · + helps, − holds back')}>
+      <Sec id="parts-h" title={t('What counts today')} sub={t('against your normal of the last 12 months · + helps, − holds back')}>
         <!-- «Diagramme zum Antippen» K3 (Noah 27.10.2026 «1-5 a»): 7 days per row, a tap opens its days -->
         <FormTeile {f} {rows} {today} />
         {#if f.alarm && suggest.on.performance}<p class="note" data-form-alarm>{t('Resting pulse up and HRV down two days in a row: an easy day may help.')}</p>{/if}

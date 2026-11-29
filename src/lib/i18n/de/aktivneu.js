@@ -31,7 +31,7 @@ export default {
   'No values from Fitbit yet. Connect Fitbit under Me › Fitbit; the values then come by themselves.': 'Noch keine Werte von Fitbit. Verbinde Fitbit unter Ich › Fitbit; die Werte kommen dann von selbst.',
   'Activity from Strava': 'Aktivität von Strava',
   'Your measured values': 'Deine Messwerte',
-  'from Fitbit and Strava · latest day, mean of 7 days, your normal of 30 days': 'von Fitbit und Strava · letzter Tag, Schnitt 7 Tage, dein Normal aus 30 Tagen',
+  'from Fitbit and Strava · latest day, mean of 7 days, your normal of the last 12 months': 'von Fitbit und Strava · letzter Tag, Schnitt 7 Tage, dein Normal der letzten 12 Monate',
   'No measured values yet. They come with Fitbit (Me › Fitbit) and Strava (Velo › Care › Strava).': 'Noch keine Messwerte. Sie kommen mit Fitbit (Ich › Fitbit) und Strava (Velo › Pflege › Strava).',
   latest: 'zuletzt',
   'from 7 days on': 'ab 7 Tagen',
