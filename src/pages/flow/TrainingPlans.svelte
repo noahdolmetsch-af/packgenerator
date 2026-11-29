@@ -26,6 +26,8 @@
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
   import { localDay } from '../../lib/localday.js';
+  import { watchQ } from '../../lib/flow/uhrquelle.js';
+  import { withWatch } from '../../lib/flow/uhreinheiten.js';
 
   let { id = '', params = new URLSearchParams() } = $props();
 
@@ -46,6 +48,9 @@
   const plans = $derived(allPlans(own, hidden));
   const sessions = $derived(planOf($planQ));
   const acts = $derived($actsQ ?? []);
+  // the workouts of the watch count like activities in the missed-sessions check (uhreinheiten.js, Noah «aaa» 29.11.2026)
+  const watchStore = watchQ(shiftDay(mondayOf(localDay()), -14));
+  const planActs = $derived(withWatch(acts, $watchStore?.rows, $watchStore?.value));
   const ftp = $derived(ftpEstimate(acts, today));
   const active = $derived($tplQ && typeof $tplQ === 'object' ? $tplQ : null);
   const activePlan = $derived(active ? planById(active.id, own) : null);
@@ -70,7 +75,7 @@
   const savePlan = async (next) => db.settings.put({ key: PLAN_KEY, value: planValue((await db.settings.get(PLAN_KEY))?.value, prunePlan(next, today)) }); // the free days of TrainingPeaks stay
 
   /* ---------- the plan in use: missed sessions of this week (default a: suggest a free day) ---------- */
-  const weekStates = $derived(active ? sessionStates(sessions.filter((s) => s.day >= mondayOf(today) && s.day < today && String(s.src ?? '').startsWith('tpl:')), acts, today, zones.bounds) : []);
+  const weekStates = $derived(active ? sessionStates(sessions.filter((s) => s.day >= mondayOf(today) && s.day < today && String(s.src ?? '').startsWith('tpl:')), planActs, today, zones.bounds) : []);
   const moves = $derived(moveSuggestions(weekStates, sessions.filter((s) => s.day >= mondayOf(today) && s.day < shiftDay(mondayOf(today), 7)), today));
   const moveTo = (s, day) => savePlan(sessions.map((x) => (x.id === s.id ? cleanSession({ ...x, day }) : x)));
   const leaveOut = (s) => savePlan(sessions.filter((x) => x.id !== s.id));
