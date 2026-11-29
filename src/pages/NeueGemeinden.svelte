@@ -160,7 +160,7 @@
                 {#if ends}<span class="why" data-ng-ends><MapPin size={14} aria-hidden="true" />{t('Start {from}, end {to}', { from: ends.from, to: ends.to })}</span>{/if}
                 <span class="why names" data-ng-names>{namesOf(r.fresh)}</span>
                 {#if r.trip}
-                  <span class="why" data-ng-trip><TrainFront size={14} aria-hidden="true" />{t('Journey about {out} there', { out: minText(r.trip.out) })} {r.trip.back === r.trip.out ? t('and the same back') : t('and {back} back', { back: minText(r.trip.back) })}{#if !(r.tour.days > 1)} · {t('whole day about {h}', { h: hoursText(dayHours(r.hours, r.trip)) })}{/if} ({t('a rough guess')})</span>
+                  <span class="why" data-ng-trip><TrainFront size={14} aria-hidden="true" />{t('Journey about {out} there', { out: minText(r.trip.out) })} {r.trip.back === r.trip.out ? t('and the same back') : t('and {back} back', { back: minText(r.trip.back) })}{#if !(r.tour.days > 1)}{' · '}{t('whole day about {h}', { h: hoursText(dayHours(r.hours, r.trip)) })}{/if} ({t('a rough guess')})</span>
                 {/if}
               </a>
               <TourFahrplan tour={r.tour} home={roundFrom} fromName={home ? String(home.name || '').split(',')[0].trim() || null : null} />
