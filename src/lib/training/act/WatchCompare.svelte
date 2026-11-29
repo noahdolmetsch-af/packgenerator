@@ -20,7 +20,7 @@
 
 {#if c}
   <div class="card wc" data-section="watch-compare">
-    <span class="wi" aria-hidden="true"><Watch size={18} /></span>
+    <span class="wi" aria-hidden="true"><Watch size={20} /></span>
     <div class="wb">
       <p class="wh">{t('Fitbit recorded this ride too')}</p>
       {#if c.garmin != null && c.fitbit != null}
