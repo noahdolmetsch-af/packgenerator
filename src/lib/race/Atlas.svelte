@@ -8,13 +8,14 @@
   import { Upload, Flag } from '@lucide/svelte';
   import Seg from '../ui/Seg.svelte';
   import AtlasList from './AtlasList.svelte';
+  import AtlasYear from './AtlasYear.svelte';
   import AtlasDetail from './AtlasDetail.svelte';
   import { db } from '../db.js';
   import { newTrip } from '../trips.js';
   import { saveRace, putRace } from './store.js';
   import { raceHref } from './parts.js';
-  import { parseAtlas, isKnown, atlasOf, keyOf, MAX_FILE } from './atlas.js';
-  import { newFilter, mineOf, yearLine } from './atlas-view.js';
+  import { parseAtlas, isKnown, atlasOf, keyOf, yearsOf, MAX_FILE } from './atlas.js';
+  import { newFilter, mineOf, yearLine, matches } from './atlas-view.js';
   import { atlasQuery, loadAtlas, putAtlas, markRace } from './atlas-store.js';
   import { longDay } from './atlas-text.js';
   import { offerDone } from '../ui/rename.svelte.js';
@@ -62,6 +63,9 @@
     for (const r of rows) if (r.date && r.date.slice(0, 4) >= today.slice(0, 4)) count[r.date.slice(0, 4)] = (count[r.date.slice(0, 4)] ?? 0) + 1;
     return Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? today.slice(0, 4);
   });
+  // the year view shows every race the filter lets through (the month a tap picked only belongs to the list)
+  const yearRows = $derived(rows.filter((r) => matches(r, { ...filter, month: '' }, ctx)));
+  const ownKeys = $derived(new Set(mine.map(keyOf)));
   const clashKeys = $derived(new Set(yearLine(rows, mine, Number(year)).items.filter((x) => x.clash).map((x) => x.key)));
   const ERRORS = {
     unreadable: 'This file could not be read. Is it the JSON file of your race list?',
@@ -145,12 +149,14 @@
   {:else}
     <div class="at-top">
       <div><h2 class="at-h1" data-atlas-title>{t('Race atlas {year}', { year })}</h2><small data-atlas-sum>{summary}</small></div>
-      <Seg chips label={t('Views of the race atlas')} value={view} options={[{ key: 'list', name: t('List|race') }, { key: 'line', name: t('Year line') }, { key: 'map', name: t('Map|race') }]} onchange={(k) => (view = k)} />
+      <Seg chips label={t('Views of the race atlas')} value={view} options={[{ key: 'list', name: t('List|race') }, { key: 'year', name: t('Year|race') }, { key: 'line', name: t('Year line') }, { key: 'map', name: t('Map|race') }]} onchange={(k) => (view = k)} />
     </div>
     {#if error}<p class="at-err" role="alert" data-race-atlas-error>{t(ERRORS[error] ?? ERRORS.unreadable)}</p>{/if}
 
     {#if view === 'list'}
       <AtlasList {atlas} {filter} {ctx} {known} onfilter={(f) => (filter = f)} onmark={mark} onopen={(r) => (open = r)} />
+    {:else if view === 'year'}
+      <AtlasYear rows={yearRows} total={rows.length} years={yearsOf(rows)} {year} own={ownKeys} {clashKeys} {wide} onopen={(r) => (open = r)} onmonth={(key) => ((filter = { ...filter, month: key }), (view = 'list'))} onlist={() => (view = 'list')} />
     {:else if view === 'line'}
       {#if Line}<Line {rows} {mine} {ctx} {wide} fresh={fresh.length} oncreate={() => make(fresh)} />{:else}<span class="at-load" aria-hidden="true"></span>{/if}
     {:else if MapView}

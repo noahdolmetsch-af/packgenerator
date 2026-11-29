@@ -5,18 +5,20 @@
    * filters, and one card per race: date tile, place, ground, km, climb, a bar for the distance, the
    * state of the registration and the star. A tap opens the race.
    */
-  import { Star, SlidersHorizontal, X, Pencil, Trash2, Plus, Search } from '@lucide/svelte';
+  import { Star, SlidersHorizontal, X, Pencil, Trash2, Plus, Search, ChevronDown, ChevronUp } from '@lucide/svelte';
   import AtlasFilters from './AtlasFilters.svelte';
   import RaceSheet from './RaceSheet.svelte';
-  import { keyOf } from './atlas.js';
-  import { matches, facets, switchCounts, sorted, statusOf, activeCount, newFilter, MAX_DAYS, SORTS } from './atlas-view.js';
+  import { keyOf, byMonth } from './atlas.js';
+  import { matches, facets, switchCounts, sorted, statusOf, activeCount, newFilter, MAX_DAYS, SORTS, shortList } from './atlas-view.js';
   import { savedIdOf, saveFilter, renameFilter, deleteFilter, putAtlas } from './atlas-store.js';
   import { statusText, tileOf, placeLine, kmText, hmText, artName } from './atlas-text.js';
   import { offerDone } from '../ui/rename.svelte.js';
-  import { t, tn } from '../i18n.svelte.js';
+  import { t, tn, locale } from '../i18n.svelte.js';
 
   let { atlas, filter, ctx, known = () => false, onfilter, onmark, onopen } = $props();
   const rows = $derived(atlas.rows);
+  let showAll = $state(false);
+  let openMonths = $state({});
   let how = $state('date');
   let sheet = $state(false);
   let manage = $state(false);
@@ -36,6 +38,10 @@
   const shown = $derived(sorted(rows.filter((r) => matches(r, filter, ctx)), how));
   const counts = $derived(switchCounts(rows, filter, ctx));
   const n = $derived(activeCount({ ...filter, show: 'all' }));
+  // the short list (Noah 29.11.2026 «2a»): yours and the next 20, the rest by month when you ask; any filter or search shows all that fit
+  const split = $derived(n === 0 && filter.show === 'all' ? shortList(shown, ctx.mine, ctx.today) : { head: shown, rest: [] });
+  const restMonths = $derived(byMonth(split.rest));
+  const monthText = (key) => (key ? new Date(`${key}-15T12:00:00Z`).toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }) : t('Without a day|race'));
   const maxKm = $derived(Math.max(1, ...rows.map((r) => r.km ?? 0)));
   const savedId = $derived(savedIdOf(atlas.saved, filter));
   const setF = (patch) => onfilter({ ...filter, ...patch });
@@ -44,6 +50,7 @@
   const pills = $derived([
     ...(filter.show !== 'all' ? [{ k: 'show', label: filter.show === 'fav' ? t('Favourites|race') : t('Registered|race'), off: () => setF({ show: 'all' }) }] : []),
     ...(filter.q.trim() ? [{ k: 'q', label: `«${filter.q.trim()}»`, off: () => setF({ q: '' }) }] : []),
+    ...(filter.month ? [{ k: 'm', label: monthText(filter.month === '-' ? '' : filter.month), off: () => setF({ month: '' }) }] : []),
     ...filter.art.map((a) => ({ k: `a${a}`, label: artName(a), off: () => setF({ art: filter.art.filter((x) => x !== a) }) })),
     ...filter.surface.map((s) => ({ k: `s${s}`, label: s, off: () => setF({ surface: filter.surface.filter((x) => x !== s) }) })),
     ...filter.support.map((s) => ({ k: `u${s}`, label: s, off: () => setF({ support: filter.support.filter((x) => x !== s) }) })),
@@ -69,6 +76,24 @@
   }
 </script>
 
+{#snippet row(r)}
+  {@const tl = tileOf(r.date)}
+  {@const st = statusText(statusOf(r, ctx.today))}
+  <li class="al-row" data-atlas-row={keyOf(r)}>
+    <button type="button" class="al-hit" onclick={() => onopen(r)} aria-label={r.name}>
+      <span class="al-tile"><b>{tl.d}</b><i>{tl.m}</i></span>
+      <span class="al-body">
+        <span class="al-name">{r.name}{#if known(r)}<small class="al-here">{t('in the app|race')}</small>{/if}</span>
+        <span class="al-place">{placeLine(r)}</span>
+        <span class="al-facts">{#if r.surface}<span class="al-f">{r.surface}</span>{/if}{#if r.km}<span class="al-f">{kmText(r)}</span>{/if}<span class="al-f" class:q={!r.hm}>{hmText(r)}</span></span>
+        {#if r.km}<span class="al-bar-d" aria-hidden="true"><i style:width={`${Math.max(4, Math.round((r.km / maxKm) * 100))}%`}></i></span>{/if}
+        <span class="al-state"><span class="al-st {st.tone}">{st.text}</span></span>
+      </span>
+    </button>
+    <button type="button" class="al-star" class:on={r.fav} aria-pressed={r.fav} aria-label={t('Favourite: {name}', { name: r.name })} onclick={() => onmark(r, { fav: !r.fav })} data-atlas-fav={keyOf(r)}><Star size={20} aria-hidden="true" fill={r.fav ? 'currentColor' : 'none'} /></button>
+  </li>
+{/snippet}
+
 <div class="al" data-atlas-list>
   <label class="al-search"><Search size={20} aria-hidden="true" /><input type="search" class="al-q" value={filter.q} placeholder={t('Search: name, place, country …')} aria-label={t('Search races')} oninput={(e) => setF({ q: e.currentTarget.value })} data-atlas-search /></label>
   <div class="al-lay">
@@ -86,7 +111,7 @@
         </div>
       {/if}
       <div class="al-sum">
-        <b data-atlas-count>{t('{a} of {b} races', { a: shown.length, b: rows.length })}</b>
+        <b data-atlas-count>{t('{a} of {b} races', { a: showAll || !split.rest.length ? shown.length : split.head.length, b: rows.length })}</b>
         {#if wide}<label class="al-sort"><span class="sr">{t('Order|race')}</span><select class="inp" bind:value={how} data-atlas-sort>{#each SORTS as s (s)}<option value={s}>{t(SORT_NAMES[s])}</option>{/each}</select></label>{/if}
       </div>
       {#if atlas.saved.length || (n && !savedId)}
@@ -109,24 +134,24 @@
 
       {#if shown.length}
         <ul class="al-rows">
-          {#each shown as r (keyOf(r))}
-            {@const tl = tileOf(r.date)}
-            {@const st = statusText(statusOf(r, ctx.today))}
-            <li class="al-row" data-atlas-row={keyOf(r)}>
-              <button type="button" class="al-hit" onclick={() => onopen(r)} aria-label={r.name}>
-                <span class="al-tile"><b>{tl.d}</b><i>{tl.m}</i></span>
-                <span class="al-body">
-                  <span class="al-name">{r.name}{#if known(r)}<small class="al-here">{t('in the app|race')}</small>{/if}</span>
-                  <span class="al-place">{placeLine(r)}</span>
-                  <span class="al-facts">{#if r.surface}<span class="al-f">{r.surface}</span>{/if}{#if r.km}<span class="al-f">{kmText(r)}</span>{/if}<span class="al-f" class:q={!r.hm}>{hmText(r)}</span></span>
-                  {#if r.km}<span class="al-bar-d" aria-hidden="true"><i style:width={`${Math.max(4, Math.round((r.km / maxKm) * 100))}%`}></i></span>{/if}
-                  <span class="al-state"><span class="al-st {st.tone}">{st.text}</span></span>
-                </span>
-              </button>
-              <button type="button" class="al-star" class:on={r.fav} aria-pressed={r.fav} aria-label={t('Favourite: {name}', { name: r.name })} onclick={() => onmark(r, { fav: !r.fav })} data-atlas-fav={keyOf(r)}><Star size={20} aria-hidden="true" fill={r.fav ? 'currentColor' : 'none'} /></button>
-            </li>
-          {/each}
+          {#each split.head as r (keyOf(r))}{@render row(r)}{/each}
         </ul>
+        {#if split.rest.length && !showAll}
+          <button type="button" class="btn al-more" onclick={() => (showAll = true)} data-atlas-showall>{tn(split.rest.length, 'Show {n} more race by month', 'Show {n} more races by month')}</button>
+        {:else if split.rest.length}
+          <div class="al-months" data-atlas-months>
+            {#each restMonths as g (g.key)}
+              <section class="al-month">
+                <button type="button" class="al-mh" aria-expanded={!!openMonths[g.key]} onclick={() => (openMonths = { ...openMonths, [g.key]: !openMonths[g.key] })} data-atlas-month={g.key}>
+                  <span>{monthText(g.key)}</span><span class="al-mc">{tn(g.rows.length, '{n} race|year', '{n} races|year')}</span>
+                  {#if openMonths[g.key]}<ChevronUp size={16} aria-hidden="true" />{:else}<ChevronDown size={16} aria-hidden="true" />{/if}
+                </button>
+                {#if openMonths[g.key]}<ul class="al-rows">{#each g.rows as r (keyOf(r))}{@render row(r)}{/each}</ul>{/if}
+              </section>
+            {/each}
+          </div>
+          <button type="button" class="btn al-more" onclick={() => (showAll = false)} data-atlas-fewer>{t('Show fewer races')}</button>
+        {/if}
       {:else}
         <div class="al-none" data-atlas-none>
           <p>{t('No race fits these filters.')}</p>
@@ -419,6 +444,40 @@
   }
   .al-star.on {
     color: var(--accent);
+  }
+  .al-more {
+    justify-self: start;
+  }
+  .al-months {
+    display: grid;
+    gap: 6px;
+  }
+  .al-mh {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .al-mh > :first-child {
+    flex: 1;
+  }
+  .al-mc {
+    color: var(--ink-3);
+    font-weight: 500;
+    font-size: var(--fs-small);
+  }
+  .al-mh:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
   .al-none {
     display: grid;
