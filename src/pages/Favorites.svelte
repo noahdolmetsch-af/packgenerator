@@ -132,8 +132,8 @@
 </script>
 
 <div class="favs">
-  <!-- v0.40.0 (design check): one name for the page, as in the menu: Favourites. -->
-  <PathHead crumbs={[{ label: t('Gear|place'), href: '#/gear' }]} title={t('Favourites')} sub={$itemsQ ? [tn(count, '{n} item', '{n} items'), count ? t('your favourite things per kind of trip') : ''].filter(Boolean).join(' · ') : ''}>
+  <!-- v0.40.0 (design check): one name for the page, as in the menu; «Proven things» since Noah 29.11.2026 (the word «Favourites» belongs to Today and the star on every page). -->
+  <PathHead crumbs={[{ label: t('Gear|place'), href: '#/gear' }]} title={t('Proven things')} sub={$itemsQ ? [tn(count, '{n} item', '{n} items'), count ? t('your favourite things per kind of trip') : ''].filter(Boolean).join(' · ') : ''}>
     {#if count}<Btn icon={Printer} label={t('Print|pdf')} explain={t('Print or save as PDF')} onclick={printAll} />{/if}
   </PathHead>
   {#if wishFavs}<label class="wishsw no-print" data-fav-wish><input type="checkbox" bind:checked={withWish} /> {tn(wishFavs, 'Show {n} from the wishlist', 'Show {n} from the wishlist')}</label>{/if}
