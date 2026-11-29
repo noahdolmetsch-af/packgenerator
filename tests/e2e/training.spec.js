@@ -178,7 +178,8 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   await page.goto('./#/flow/training');
   await expect(page.getByRole('button', { name: 'Woche', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-  // the goal: all optional
+  // the goal: all optional (behind «Details» of the card «Diese Woche»)
+  await page.locator('[data-ws-details]').click();
   const goal = page.locator('[data-section="goal"]');
   // Impeccable runde 2: an hour goal, said apart from «Ziele»; «Woche planen» explains the + above the days
   await expect(goal).toContainText('Ein Stundenziel für dein Training?');
@@ -202,7 +203,7 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   const chip = plan.locator('[data-planned]').filter({ hasText: `${P}Intervalle` });
   await expect(chip).toContainText('1:15');
   await expect(chip).toContainText('Z4');
-  await expect(plan.locator('[data-week-range]')).toContainText('geplant 1:15 von 8:00 Std.');
+  await expect(page.locator('[data-ws-planned]')).toContainText(/1[.,]3 Std\s*Ziel 8 Std/); // the card «Diese Woche» (29.11.2026)
   await shot(page, info, 'TR4');
 
   // the look back: six weeks, this week with the goal
@@ -214,14 +215,14 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   await expect(back).toContainText('mit Fitbit');
 
   // next week: «Wie letzte Woche» takes the plan over, a tap changes or removes a session
-  await plan.getByRole('button', { name: 'Woche danach' }).click();
+  await page.getByRole('button', { name: 'Woche danach' }).click();
   await expect(plan.locator('[data-planned]')).toHaveCount(0);
   await plan.getByRole('button', { name: 'Wie letzte Woche (1 Einheit)' }).click();
   await expect(plan.locator('[data-planned]')).toHaveCount(1);
   await plan.locator('[data-planned]').click();
   await plan.locator('[data-session-form]').getByRole('button', { name: 'Entfernen' }).click();
   await expect(plan.locator('[data-planned]')).toHaveCount(0);
-  await plan.getByRole('button', { name: 'Diese Woche', exact: true }).click();
+  await page.getByRole('button', { name: 'Diese Woche', exact: true }).click();
   await expect(plan.locator('[data-planned]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   expect(errors).toEqual([]);

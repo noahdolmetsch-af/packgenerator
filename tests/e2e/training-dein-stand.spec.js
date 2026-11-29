@@ -15,14 +15,15 @@ test('Training: «Dein Stand» stands once there is something to say, and leads 
   await page.goto('./#/flow/training');
   await ready(page);
   await expect(page.locator('[data-section="stand"]')).toHaveCount(0); // nothing to say yet
+  // «Eine Wochenansicht» (29.11.2026): the training goal stands behind «Details» of the card «Diese Woche»
+  await page.locator('[data-ws-details]').click();
   await page.getByRole('button', { name: T('Set a goal') }).click();
   await page.locator('[data-goal-hours]').fill('8');
   await page.getByRole('button', { name: T('Save'), exact: true }).first().click();
-  const card = page.locator('[data-section="stand"]');
-  await expect(card.getByRole('heading', { level: 2, name: T('Your status') })).toBeVisible();
-  await expect(card.locator('[data-stand="hours"]')).toHaveAttribute('href', '#/flow/review');
-  await expect(card.locator('[data-stand="hours"]')).toContainText('8');
-  await card.locator('[data-stand="hours"]').click();
+  // the hours of the week and the race stand once, in the card «Diese Woche»; «Dein Stand» keeps readiness and resting pulse
+  await expect(page.locator('[data-section="week-status"] [data-ws-planned]')).toContainText('Ziel 8');
+  await expect(page.locator('[data-section="stand"]')).toHaveCount(0);
+  await page.getByRole('link', { name: T('Week in review') }).first().click();
   await expect(page).toHaveURL(/#\/flow\/review/);
   expect(errors).toEqual([]);
 });

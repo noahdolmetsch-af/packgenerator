@@ -14,9 +14,12 @@
    * switches for one week: a lighter week (60 % of the hours), a ski tour week, a rainy week.
    * Everything is a suggestion: each unit count can be changed, the whole plan can go back to the basic plan, and the last
    * change can be taken back.
+   * «Eine Wochenansicht» (Noah 29.11.2026 «1-5a», 5a): this page is now «Adjust the plan» (the settings of the plan): two views, «Goal and units»
+   * and «Standard week», winter and summer. The week itself (the days, ticking, moving, letting go, the kind of week, the Strava
+   * question, the past weeks) lives in Training › Woche, one view of the week for everyday use.
    */
   import { liveQuery } from 'dexie';
-  import { CalendarRange, Minus, Plus, Undo2, ChevronRight, Star } from '@lucide/svelte';
+  import { CalendarRange, Minus, Plus, Undo2, ChevronRight } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
@@ -27,12 +30,9 @@
   import { mondayOf, shiftDay, PLAN_KEY, planValue, plannerSessions as sessionsOf } from '../../lib/training.js';
   import { oldSuggestions, withoutOldSuggestions } from '../../lib/training/suggest.js';
   import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../../lib/spielerplus.js';
-  import { WEEKPLAN_KEY, GOAL_TYPES, FIXABLE, MAX_COUNT, MIN_HOURS, MAX_HOURS, LIGHT_SHARE, HARD_SHARE, TYPES, planOf, isSummer, defaultsFor, setHours, stepCount, slotsOf, modeCfg, focusOf, followsHours, planWeek, plannedMins, countsMins } from '../../lib/training/wochenplan.js';
-  import { startUnitDone } from '../../lib/flow/ui.svelte.js';
-  import { timedrag } from '../../lib/ui/timedrag.js';
-  import { needsSheet as needsUnitSheet, removeUnitEntries } from '../../lib/flow/unitdone.js';
-  import { WEEKLOG_KEY, QUIET, logOf, weekLog, withSnapshot, syncTpDone, tpTicks, tpSnapUnits, setDone, dismiss, setPins, movePin, clearPin, weekPins, backToStandard, setMode, setReleased, streakNow, progress, suggest, pastWeeks } from '../../lib/training/wochenlog.js';
-  import { UNIT_NAME, UNIT_HINT, LOAD_WORD, NOTE_TEXT, WARN_TEXT, whyOf, timeChoices, lengthOf, hoursOf, reachedPct, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
+  import { WEEKPLAN_KEY, GOAL_TYPES, FIXABLE, MAX_COUNT, MIN_HOURS, MAX_HOURS, TYPES, planOf, isSummer, defaultsFor, setHours, stepCount, slotsOf, modeCfg, focusOf, followsHours, planWeek, plannedMins } from '../../lib/training/wochenplan.js';
+  import { WEEKLOG_KEY, logOf, weekLog, setPins, clearPin, weekPins, backToStandard, setMode } from '../../lib/training/wochenlog.js';
+  import { UNIT_NAME, UNIT_HINT, NOTE_TEXT, WARN_TEXT, lengthOf, hoursOf, reachedPct, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
   import { localDay } from '../../lib/localday.js';
 
@@ -54,24 +54,21 @@
   const actsQ = liveQuery(() => readLite(db, (T) => T.where('day').between(realMonday, shiftDay(realMonday, 6), true, true).toArray()).catch(() => []));
 
   let seasonPick = $state(isSummer(today) ? 'summer' : 'winter');
-  let weekPick = $state(0); // 0 this week, 1 next week (only in the season of today)
   let msg = $state('');
   let history = $state.raw([]); // what Undo takes back, newest last: { plan: earlier stored value (null = nothing was saved) } or { pins, monday }; raw: IndexedDB cannot store a proxy
-  let openMove = $state(null); // unit id whose «Move» is open
-  let openWhy = $state(null); // unit id whose «Why here?» is open
   let kept = $state.raw([]); // conflicts the person chose to leave as they are (this visit only)
 
   // Noah 26.11.2026: two views of one plan, «Week» (the suggestion of this and next week) and «Standard week» (your normal week with fixed places and wishes)
   let view = $state(typeof location !== 'undefined' && /[?&]view=std(\b|$)/.test(location.hash) ? 'std' : 'week');
   const viewOptions = $derived([
-    { key: 'week', name: t('Week|view') },
+    { key: 'week', name: t('Goal and units') },
     { key: 'std', name: t('Standard week') },
   ]);
   const summer = $derived(seasonPick === 'summer');
   const cfg = $derived(summer ? plan.summer : plan.winter);
   const isNow = $derived(isSummer(realMonday) === summer);
-  const monday = $derived(isNow ? shiftDay(realMonday, 7 * weekPick) : EXAMPLE_MONDAY[seasonPick]);
-  // the units moved by hand in the week shown (this week and next week; the example week has none)
+  const monday = $derived(isNow ? realMonday : EXAMPLE_MONDAY[seasonPick]);
+  // the units moved by hand in the week shown (this week; the example week has none)
   const shownLog = $derived(isNow ? weekLog(log ?? logOf(null), monday) : null);
   const pinsOfWeek = $derived(isNow ? weekPins(log ?? logOf(null), monday) : { pins: {}, carried: [] }); // moves of this week and the ones taken over from the weeks before (Noah 26.11.2026 «3a»)
   const pinsShown = $derived(pinsOfWeek.pins);
@@ -94,10 +91,7 @@
     { key: 'winter', name: t('Winter') },
     { key: 'summer', name: t('Summer') },
   ]);
-  const weekOptions = $derived([
-    { key: '0', name: t('This week') },
-    { key: '1', name: t('Next week') },
-  ]);
+
 
   const dayName = (d, style = 'long') => new Date(`${shiftDay(monday, d)}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: style });
   const nameOf = (type) => t(UNIT_NAME[type]);
@@ -108,67 +102,11 @@
   const hoursText = (m) => num(hoursOf(m));
   const unitById = (id) => week.units.find((u) => u.id === id);
 
-  // ---- part 3: ticks, progress, frozen weeks, Strava ----
-  const live = $derived(isNow && weekPick === 0); // only this week can be ticked; next week and the example can not
-  const nowSummer = $derived(isSummer(realMonday));
-  const nowLog = $derived(weekLog(log ?? logOf(null), realMonday));
-  const nowCfg = $derived(modeCfg(nowSummer ? plan.summer : plan.winter, nowSummer, nowLog.mode));
-  const nowPins = $derived(weekPins(log ?? logOf(null), realMonday));
-  const nowWeek = $derived(planWeek(nowCfg, { monday: realMonday, pins: nowPins.pins, carried: nowPins.carried, ski: !!nowLog.mode.ski, rain: !!nowLog.mode.rain, focus: focusOf(nowLog.mode), sessions }));
-  const done = $derived(nowLog.done);
-  const released = $derived(nowLog.released);
-  const prog = $derived(progress([...nowWeek.units, ...tpSnapUnits(nowWeek.tp)], done, released));
-  const star = $derived(prog.total > 0 && prog.done === prog.total);
-  const inARow = $derived(log ? streakNow(log, today) : 0);
-  const sugg = $derived(live && log ? suggest(nowWeek.units, $actsQ ?? [], realMonday, done, weekLog(log, realMonday).no) : {});
-  const past = $derived(log ? pastWeeks(log, today) : []);
-  // the week is stored as it was last seen; after Sunday it stays as it is (freezing). The write starts from the stored value read just now,
-  // never from the value this page read earlier: a late write must not bring back an older log (a week saved meanwhile, a restored backup).
-  $effect(() => {
-    if (!loaded || stored === null || !log || !sessLoaded) return;
-    // TrainingPeaks counts for the star (Noah «4a»): its sessions are part of the snapshot and tick when they are done
-    const snap = { units: nowWeek.units, hours: nowCfg.hours, tp: tpSnapUnits(nowWeek.tp), ticks: $actsQ ? tpTicks(sessions, $actsQ, nowWeek.tp) : null, monday: realMonday, day: today };
-    untrack(() => saveSnapshot(snap));
-  });
-  // read and write in one transaction: nothing saved in between (by another page, a restore, a test) is overwritten
-  const saveSnapshot = (o) =>
-    db.transaction('rw', db.settings, async () => {
-      const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
-      let next = withSnapshot(cur, o.monday, o.units, o.hours, o.day, o.tp);
-      if (o.ticks) next = syncTpDone(next, o.monday, o.ticks, o.day);
-      if (next !== cur) await db.settings.put({ key: WEEKLOG_KEY, value: next });
-    });
   async function writeLog(change) {
     const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
     const next = change(cur);
     if (next !== cur) await db.settings.put({ key: WEEKLOG_KEY, value: next });
   }
-  // «Plan zuerst» (T4): ticking a unit opens the short sheet (duration from the plan, feeling) and then «Geschafft»; Strava's «yes» and the
-  // daily habits tick at once. Taking a tick back also takes the entry of the unit out of the history.
-  async function tick(u, on, box = null, direct = false) {
-    if (on && !direct && needsUnitSheet(u.type)) {
-      if (box) box.checked = false; // nothing is ticked before «Save»
-      startUnitDone({ id: u.id, type: u.type, mins: u.mins, monday: realMonday, units: nowWeek.units, hours: nowCfg.hours, today, done: () => (msg = t('Ticked off: {what}.', { what: nameOf(u.type) })) });
-      return;
-    }
-    await writeLog((cur) => setDone(cur, realMonday, u.id, on, today, nowWeek.units, nowCfg.hours, tpSnapUnits(nowWeek.tp)));
-    if (!on) await removeUnitEntries(db, realMonday, u.id);
-    msg = on ? t('Ticked off: {what}.', { what: nameOf(u.type) }) : t('Tick removed: {what}.', { what: nameOf(u.type) });
-  }
-  async function stravaYes(u) {
-    await tick(u, true, null, true);
-  }
-  async function stravaNo(a) {
-    await writeLog((cur) => dismiss(cur, realMonday, a.id, today));
-    msg = t('All right, nothing ticked.');
-  }
-  const stravaLine = (a) => t('Strava: {what}, {len}. Does this fit the unit?', { what: a.name || t('Activity'), len: lengthText(Math.round((a.movingS || 0) / 60)) });
-  const rangeText = (m) => {
-    const f = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'short' });
-    return t('{from} to {to}', { from: f(m), to: f(shiftDay(m, 6)) });
-  };
-  const pastDay = (m, d) => new Date(`${shiftDay(m, d)}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short' });
-
   async function write(value, text) {
     history = [...history.slice(-19), { plan: stored ?? null }];
     if (value === null) await db.settings.delete(WEEKPLAN_KEY);
@@ -237,19 +175,6 @@
     await db.settings.put({ key: WEEKLOG_KEY, value: next });
     msg = text;
   }
-  // moves queue up one after the other, and a part left out (null) is taken from what is stored now, so two quick changes (day, then time) never undo each other
-  let queue = Promise.resolve();
-  const moveUnit = (u, d, time) => {
-    const at = monday;
-    queue = queue.then(async () => {
-      const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
-      const pin = weekLog(cur, at).pins[u.id];
-      const nd = d ?? pin?.d ?? u.d;
-      const nt = time ?? pin?.t ?? u.t;
-      await changePins((c) => movePin(c, at, u.id, nd, nt, today), t('Moved: {what} is now on {day} at {time}. The rest of the week planned itself anew.', { what: nameOf(u.type), day: dayName(nd), time: nt }));
-    });
-    return queue;
-  };
   // «Back to the suggestion»: the own move goes; when an earlier week's move would then come back, the week starts from the standard week (Noah 26.11.2026 «3a»)
   const unmoveUnit = (u) =>
     changePins(
@@ -259,46 +184,6 @@
       },
       u.carried ? t('{what} is back on the standard week.', { what: nameOf(u.type) }) : t('{what} is back on the suggestion.', { what: nameOf(u.type) }),
     );
-  const backStd = () => changePins((cur) => backToStandard(cur, monday, today), t('This week starts from the standard week again.'));
-  const carriedN = $derived(week.units.filter((u) => u.carried).length);
-  // «Termine ziehen» (Noah 24.11.2026): a unit pulled onto another day does the same as «Move» (day; the time stays), with the same Undo.
-  // Units from TrainingPeaks and the match plan are fixed and do not move. A finger: press and hold, then pull.
-  let pulled = $state(null); // { id, dy, over } while a unit is dragged
-  const pullPreview = (u) => (d) => (pulled = d ? { id: u.id, dy: d.dy, over: d.over } : null);
-  const pullDone = (u) => (g) => g.over != null && Number(g.over) !== u.d && moveUnit(u, Number(g.over), null);
-  const whyText = (u) => {
-    const w = whyOf(u.why);
-    return t(w.text, { day: dayName(u.d), a: w.a ? t(w.a) : '', b: w.b ? t(w.b) : '' });
-  };
-  // the switches of one week: lighter, ski tour, rainy; Undo takes the last one back
-  const MODES = [
-    { key: 'light', name: 'Lighter week', hint: 'Shows {share} percent of your hours for this week only.' },
-    { key: 'hard', name: 'Harder week', hint: 'Shows {share} percent of your hours for this week only.' },
-    { key: 'hit', name: 'Focus intervals', hint: 'Two bike units are intervals, the others easy. Small units make room, your hours stay.' },
-    { key: 'kraft', name: 'Focus strength', hint: 'Three gym sessions, the bike stays easy. Small units make room, your hours stay.' },
-    { key: 'ski', name: 'Ski tour week', hint: 'The ski tour takes the weekend and replaces cycling, running and the mini workout.' },
-    { key: 'rain', name: 'Rainy week', hint: 'Cycling outdoors moves indoors.' },
-  ];
-  async function toggleMode(key) {
-    const at = monday;
-    const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
-    const before = weekLog(cur, at).mode;
-    const turn = { ...before, [key]: !before[key] };
-    if (turn[key] && key === 'hard') delete turn.light; // a week is lighter or harder, never both
-    if (turn[key] && key === 'light') delete turn.hard;
-    if (turn[key] && key === 'hit') delete turn.kraft; // the focus is intervals or strength, never both
-    if (turn[key] && key === 'kraft') delete turn.hit;
-    const next = setMode(cur, at, turn, today);
-    if (next === cur) return;
-    history = [...history.slice(-19), { mode: before, monday: at }];
-    await db.settings.put({ key: WEEKLOG_KEY, value: next });
-    const m = MODES.find((x) => x.key === key);
-    msg = !before[key] ? t('{what} is on for this week.', { what: t(m.name) }) : t('{what} is off again.', { what: t(m.name) });
-  }
-  async function letGo(u, on) {
-    await writeLog((cur) => setReleased(cur, realMonday, u.id, on, today));
-    msg = on ? t('{what} is let go for this week. It does not count for the week star.', { what: nameOf(u.type) }) : t('{what} counts again.', { what: nameOf(u.type) });
-  }
   const warnKey = (w) => `${monday}|${w.key}|${w.d ?? ''}|${w.a ?? ''}|${w.b ?? ''}|${w.type ?? ''}`;
   // the way out a conflict offers: one less of a goal, or a moved unit back on the suggestion
   function wayOut(w) {
@@ -370,7 +255,9 @@
   const overLines = $derived([...week.notes.filter((n) => overKeys.includes(n.key)).map(noteText).filter(Boolean), ...(tpOver ? [t('With TrainingPeaks the week is above your {h} h. Nothing is taken away; take a unit out if it is too much.', { h: cfgW.hours })] : [])]);
   const deepLines = $derived(week.notes.filter((n) => deepKeys.includes(n.key)).map(noteText).filter(Boolean));
   const hoursLine = $derived(
-    modeShown.hard
+    modeShown.hours
+      ? t('Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: cfgW.hours, m: cfg.hours })
+      : modeShown.hard
       ? t('A harder week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: cfgW.hours, m: cfg.hours })
       : modeShown.light
       ? t('A lighter week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: cfgW.hours, m: cfg.hours })
@@ -388,8 +275,8 @@
 
 <div class="wp" data-wochenplan>
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }]} here={t('Weekly plan')} />
-    <PageHead title={t('Weekly plan')} text={t('Set your hours per week. The app suggests units and places them in the week. Everything can be changed.')} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training') }]} here={t('Adjust the plan')} />
+    <PageHead title={t('Adjust the plan')} text={t('Set your hours per week. The app suggests units and places them in the week. Everything can be changed.')} />
   </header>
 
   {#if !loaded}
@@ -402,8 +289,7 @@
   {:else}
     <div class="ctl">
       <Seg options={viewOptions} value={view} onchange={(k) => (view = k)} label={t('View')} chips />
-      <Seg options={seasonOptions} value={seasonPick} onchange={(k) => { seasonPick = k; weekPick = 0; }} label={t('Season')} chips />
-      {#if isNow && view === 'week'}<Seg options={weekOptions} value={String(weekPick)} onchange={(k) => (weekPick = Number(k))} label={t('Week')} chips />{/if}
+      <Seg options={seasonOptions} value={seasonPick} onchange={(k) => (seasonPick = k)} label={t('Season')} chips />
       <button type="button" class="btn sm" onclick={undo} disabled={!history.length} data-wp-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>
     </div>
     <p class="msg" role="status" aria-live="polite" data-wp-msg>{msg}</p>
@@ -494,36 +380,6 @@
       <div class="col">
         {@render hoursCard()}
 
-        {#if isNow}
-          <section class="card pc modes" aria-labelledby="wp-modes" data-wp-modes>
-            <h2 id="wp-modes">{weekPick === 0 ? t('This week') : t('Next week')}</h2>
-            <div class="mrow" role="group" aria-label={t('Kind of week')}>
-              {#each MODES as m (m.key)}
-                <button type="button" class="chip" aria-pressed={!!modeShown[m.key]} onclick={() => toggleMode(m.key)} data-wp-mode={m.key}>{t(m.name)}</button>
-              {/each}
-            </div>
-            {#each MODES.filter((m) => modeShown[m.key]) as m (m.key)}<p class="hint" data-wp-mode-hint={m.key}>{t(m.hint, { share: Math.round((m.key === 'hard' ? HARD_SHARE : LIGHT_SHARE) * 100) })}</p>{/each}
-            {#if modeShown.ski && focusOf(modeShown)}<p class="hint" data-wp-focus-ski>{t('In a ski tour week the focus does not apply.')}</p>{/if}
-            {#if !Object.keys(modeShown).length}<p class="hint">{t('Switch the week to lighter, harder, a focus on intervals or strength, a ski tour or rain. It changes this week only, your goals stay.')}</p>{/if}
-          </section>
-        {/if}
-
-        {#if live && prog.total > 0}
-          <section class="card pc prog" aria-labelledby="wp-prog" data-wp-progress>
-            <h2 id="wp-prog">{t('This week so far')}</h2>
-            <p class="big2 num"><b data-wp-done>{t('{a} of {b} units', { a: prog.done, b: prog.total })}</b></p>
-            <span class="bar" role="img" aria-label={t('{a} of {b} units', { a: prog.done, b: prog.total })}><i style="width:{Math.round((prog.done / prog.total) * 100)}%"></i></span>
-            <p class="sub" data-wp-quiet>{t('Meditation and stretching: {a} of {b}.', { a: prog.quietDone, b: prog.quietTotal })}</p>
-            {#if star}
-              <p class="starline" data-wp-star><Star size={20} aria-hidden="true" /> <b>{t('Week star reached.')}</b> {t('Every unit of this week is ticked off.')}</p>
-              <p class="hint">{t('It counts under Milestones › Stars.')} <a class="link" href="#/flow/milestones" data-wp-to-milestones>{t('Open the milestones')}</a></p>
-            {:else}
-              <p class="hint" data-wp-left>{tn(prog.total - prog.done, 'Still {n} unit until the week star.', 'Still {n} units until the week star.', {})} {t('Tick a unit when you did it. Only you tick: Strava only suggests.')}</p>
-            {/if}
-            {#if inARow >= 2}<p class="hint" data-wp-row>{t('{n} weeks in a row with a star.', { n: inARow })}</p>{/if}
-            <p class="hint">{t('Letting a unit go on purpose costs nothing: «Let go» takes it out of the week star.')}</p>
-          </section>
-        {/if}
         {@render goalsCard()}
       </div>
 
@@ -560,89 +416,7 @@
 
         {#if nothing}
           <Empty icon={CalendarRange} title={t('No units chosen')} text={t('With no unit the week stays empty. Let the app suggest units from your hours, or add one with plus.')} action={{ label: t('Suggest from {n} hours', { n: cfg.hours }), onclick: suggestAgain }} />
-        {:else}
-          <section class="card pc wk" aria-labelledby="wp-days" data-wp-week>
-            <h2 id="wp-days" class="vh">{t('The days of the week')}</h2>
-            {#if carriedN > 0 && isNow}
-              <p class="like" data-wp-like><b>{tn(carriedN, '1 unit like last week.', '{n} units like last week.', {})}</b> {t('You moved them then, so the plan proposes them here again. Pull or move them as you like.')}<button type="button" class="btn sm" onclick={backStd} data-wp-std>{t('Back to the standard week')}</button></p>
-            {/if}
-            {#each [0, 1, 2, 3, 4, 5, 6] as d (d)}
-              {@const list = rows(d)}
-              <div class="day" class:drop={pulled && pulled.over === String(d)} data-day={d}>
-                <div class="dn">
-                  <b>{dayName(d, 'short')}{#if isNow}{' '}{new Date(`${shiftDay(monday, d)}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric' })}.{/if}</b>
-                  <span class="lpill {list.length ? week.dayLoad[d] : 'F'}">{t(LOAD_WORD[list.length ? week.dayLoad[d] : 'F'])}</span>
-                </div>
-                <div class="evs">
-                  {#each list as u (u.id)}
-                    <div class="u k-{TYPES[u.type].kind}" class:quiet={quiet(u)} class:withtick={live} class:ticked={live && done[u.id]} class:let-go={live && released.includes(u.id)} class:td-lift={pulled?.id === u.id} style:transform={pulled?.id === u.id ? `translateY(${pulled.dy}px)` : undefined} data-unit={u.id} use:timedrag={{ day: String(d), enabled: isNow && !quiet(u), whole: true, onpreview: pullPreview(u), oncommit: pullDone(u) }}>
-                      {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!done[u.id]} disabled={released.includes(u.id)} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: nameOf(u.type), day: dayName(d) })} data-wp-tick={u.id} /></label>{/if}
-                      <time>{u.t}</time>
-                      <span class="t">{nameOf(u.type)}</span>
-                      <span class="m num">{lengthText(u.mins)}{#if live && released.includes(u.id)}<span class="tag">{t('let go')}</span>{/if}{#if u.carried}<span class="tag" data-wp-carried={u.id}>{t('like last week')}</span>{:else if u.pinned}<span class="tag">{t('moved')}</span>{:else if u.fixed}<span class="tag">{t('fixed')}</span>{/if}{#if u.variant === 'intervals'}<span class="tag">{t('intervals')}</span>{/if}</span>
-                      {#if !quiet(u)}
-                        <div class="ux">
-                          <span class="sb">
-                            <button type="button" class="ab" aria-expanded={openWhy === u.id} onclick={() => { openWhy = openWhy === u.id ? null : u.id; openMove = null; }} data-wp-why-btn={u.id}>{t('Why here?')}</button>
-                            {#if live}<button type="button" class="ab" onclick={() => letGo(u, !released.includes(u.id))} data-wp-letgo={u.id}>{released.includes(u.id) ? t('Count it again') : t('Let go|plan')}</button>{/if}
-                            {#if isNow}<button type="button" class="ab" aria-expanded={openMove === u.id} onclick={() => { openMove = openMove === u.id ? null : u.id; openWhy = null; }} data-wp-move-btn={u.id}>{t('Move')}</button>{/if}
-                          </span>
-                          {#if openWhy === u.id}
-                            <p class="whybox" data-wp-why={u.id}>{whyText(u)}{#if u.pinned}{' '}<button type="button" class="ab" onclick={() => unmoveUnit(u)} data-wp-unmove={u.id}>{u.carried ? t('Back to the standard week') : t('Back to the suggestion|plan')}</button>{/if}</p>
-                          {/if}
-                          {#if openMove === u.id && isNow}
-                            <div class="whybox mv" data-wp-move={u.id}>
-                              <label class="pick">{t('Day')}
-                                <select class="inp" value={u.d} onchange={(e) => moveUnit(u, Number(e.currentTarget.value), null)} data-wp-move-day={u.id}>
-                                  {#each [0, 1, 2, 3, 4, 5, 6] as dd (dd)}<option value={dd}>{dayName(dd)}</option>{/each}
-                                </select>
-                              </label>
-                              <label class="pick">{t('Time')}
-                                <select class="inp" value={u.t} onchange={(e) => moveUnit(u, null, e.currentTarget.value)} data-wp-move-time={u.id}>
-                                  {#each timeChoices(u.t) as c (c)}<option value={c}>{c}</option>{/each}
-                                </select>
-                              </label>
-                              <small class="muted">{t('The rest of the week plans itself anew.')}</small>
-                              {#if u.pinned}<button type="button" class="ab" onclick={() => unmoveUnit(u)}>{u.carried ? t('Back to the standard week') : t('Back to the suggestion|plan')}</button>{/if}
-                            </div>
-                          {/if}
-                        </div>
-                      {/if}
-                      {#if sugg[u.id]}
-                        <div class="strava" data-wp-strava={u.id}>
-                          <span>{stravaLine(sugg[u.id])}</span>
-                          <span class="sb">
-                            <button type="button" class="btn sm" onclick={() => stravaYes(u)} data-wp-strava-yes={u.id}>{t('Yes, tick it')}</button>
-                            <button type="button" class="btn sm" onclick={() => stravaNo(sugg[u.id])} data-wp-strava-no={u.id}>{t('No')}</button>
-                          </span>
-                        </div>
-                      {/if}
-                    </div>
-                  {:else}
-                    <p class="free">{t('Free.')}</p>
-                  {/each}
-                </div>
-              </div>
-            {/each}
-          </section>
         {/if}
-
-        <section class="card pc pastw" aria-labelledby="wp-past" data-wp-past>
-          <h2 id="wp-past">{t('Past weeks')}</h2>
-          {#each past as w (w.monday)}
-            <details class="pw" data-past-week={w.monday}>
-              <summary><span>{rangeText(w.monday)}</span><b class="num">{#if w.star}<Star size={14} aria-hidden="true" />{' '}{/if}{t('{a} of {b} units', { a: w.ticked, b: w.total })}</b></summary>
-              <ul>
-                {#each w.units.filter((x) => !QUIET.includes(x.type)) as x (x.id)}
-                  <li class:miss={!w.done[x.id]}><span aria-hidden="true">{w.released.includes(x.id) ? '–' : w.done[x.id] ? '✓' : '○'}</span> {pastDay(w.monday, x.d)} {x.t} · {nameOf(x.type)}<span class="vh">, {w.released.includes(x.id) ? t('let go') : w.done[x.id] ? t('done') : t('not ticked')}</span></li>
-                {/each}
-              </ul>
-            </details>
-          {:else}
-            <p class="hint" data-wp-past-empty>{t('A week shows up here when it is over.')}</p>
-          {/each}
-          <p class="hint">{t('A week is frozen after Sunday: later changes to the plan do not touch it.')}</p>
-        </section>
       </div>
     </div>
     {/if}
@@ -650,6 +424,7 @@
     <!-- next step: what usually comes after the plan -->
     <nav class="next" aria-label={t('As next')} data-wp-next>
       <span class="nl">{t('As next')}</span>
+      <a class="btn btn-link sm" href="#/flow/training" data-wp-to-training>{t('To your week in Training')}<ChevronRight size={16} aria-hidden="true" /></a>
       <a class="btn btn-link sm" href="#/flow" data-wp-to-goals>{t('Your week goals on Active')}<ChevronRight size={16} aria-hidden="true" /></a>
       <a class="btn btn-link sm" href="#/week" data-wp-to-week>{t('Plan the week with the weather')}<ChevronRight size={16} aria-hidden="true" /></a>
     </nav>

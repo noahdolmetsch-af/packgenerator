@@ -1,0 +1,23 @@
+// «Eine Wochenansicht» (Noah 29.11.2026 «1-5a» und «1a 2a 3a 4a»): Training › Woche ist die eine Ansicht der Woche, der Wochenplan heisst «Plan anpassen»
+export default {
+  'Take the tick back': 'Haken zurücknehmen',
+  'Kind: {name}': 'Art: {name}',
+  'Adjust the plan': 'Plan anpassen',
+  'Goal {n}': 'Ziel {n}',
+  'Ticked off {a} of {b} units': 'Abgehakt {a} von {b} Einheiten',
+  'Rain is expected on that day. {when} stays dry.': 'An diesem Tag ist Regen angesagt. {when} bleibt es trocken.',
+  'You are tired today. {when} would be calmer.': 'Du bist heute müde. {when} wäre ruhiger.',
+  'You are a little tired today. {when} would be calmer.': 'Du bist heute etwas müde. {when} wäre ruhiger.',
+  'More about {what}': 'Mehr zu «{what}»',
+  'Move to {when}': 'Auf {when} verschieben',
+  'Goal and units': 'Ziel und Einheiten',
+  'To your week in Training': 'Zu deiner Woche im Training',
+  'Hours only this week': 'Stunden nur diese Woche',
+  'Back to the goal': 'Zurück zum Ziel',
+  'The plan spreads {n} hours over this week. Your goal of every other week stays.': 'Der Plan verteilt {n} Stunden auf diese Woche. Dein Ziel für jede andere Woche bleibt.',
+  'Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Dein Ziel sind {n} Std. Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b} Std.).',
+  'Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b} Std.).',
+  'Back to your goal for this week.': 'Diese Woche gilt wieder dein Ziel.',
+  'This week has {n} hours.': 'Diese Woche hat {n} Stunden.',
+  'Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.': 'Nur diese Woche: {n} Std. statt {m} Std. Plus und Minus ändern deinen normalen Plan.',
+};
