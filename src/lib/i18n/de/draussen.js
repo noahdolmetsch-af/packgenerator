@@ -28,7 +28,6 @@ export default {
   '{n} day reached': '{n} Tag geschafft',
   '{n} days reached': '{n} Tage geschafft',
   'until {day}': 'bis {day}',
-  'Start a new one': 'Neue starten',
   'Start a challenge': 'Challenge starten',
   'Every day with enough minutes outdoors counts. Voluntary, changeable any time.': 'Jeder Tag mit genug Minuten draussen zählt. Freiwillig und jederzeit änderbar.',
   'Minutes per day|challenge': 'Minuten pro Tag',
