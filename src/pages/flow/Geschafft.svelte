@@ -19,7 +19,7 @@
   import { flowQuery, seedIfNeeded } from '../../lib/flow/data.svelte.js';
   import { flowStates } from '../../lib/flow.js';
   import { actName, undoTick, toast } from '../../lib/flow/ui.svelte.js';
-  import { putEntry } from '../../lib/flowdb.js';
+  import { putEntry, changeEntry } from '../../lib/flowdb.js';
   import { MIN_CHIPS, FEELS, canSetMinutes, withMinutes, setMinutes, withFeel } from '../../lib/flow/feel.js';
   import MinInput from '../../lib/flow/MinInput.svelte';
   import { FEEL_KEY } from '../../lib/flow/feelword.js';
@@ -105,9 +105,9 @@
 
   const FEEL_TEXT = FEEL_KEY;
   // «Haken zuerst»: both are optional and can be taken back by tapping the chosen chip again
-  const chooseMin = (m) => entry && db.flowLog.put(withMinutes(entry, m));
+  const chooseMin = (m) => entry && changeEntry(db, entry.id, (e) => withMinutes(e, m));
   // an own length typed by hand (Noah 21.11.2026): next to every row of duration buttons; the same value again keeps it
-  const ownMin = (m) => entry && db.flowLog.put(setMinutes(entry, m));
+  const ownMin = (m) => entry && changeEntry(db, entry.id, (e) => setMinutes(e, m));
   // «Block-Knöpfe» (Noah 21.11.2026 «a»): blocks of the sport (sauna 12 min, running indoors 10 min, any sport you set); the last choice is marked
   const blocksQ = liveQuery(() => db.settings.get(BLOCKS_KEY));
   const bl = $derived(entry ? blockFor(blocksMap($blocksQ?.value), entry.actId, act) : { size: 0, count: 0, own: false });
@@ -130,7 +130,7 @@
     const name = actName(act);
     offerDone(Number(v) > 0 ? t('«{name}»: blocks of {n} min.', { name, n: Math.round(Number(v)) }) : t('«{name}»: no own blocks.', { name }), () => restoreBlocks(db, before));
   }
-  const chooseFeel = (f) => entry && db.flowLog.put(withFeel(entry, f));
+  const chooseFeel = (f) => entry && changeEntry(db, entry.id, (e) => withFeel(e, f));
 
   async function back() {
     const e = entry;
