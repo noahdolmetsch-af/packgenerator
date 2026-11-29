@@ -8,6 +8,7 @@ PR #<Nummer> · 29.11.2026 · Auftrag: Noah «1a 2b 3a 4a 5a plus die 4 Ideen»,
 - Auf «Form und Erholung» (Karte «Was auffällt») gibt es unten das Feld «HFV-Hinweis auf Heute»: Hinweis ein oder aus, die Grenze in ms, die höchsten 10 % ein oder aus, «Zurück auf die üblichen Werte».
 - **Mitteilung aufs Handy:** neuer Schalter «Hohe HFV am Morgen» in den Push-Erinnerungen (Gruppe «Alltag», aus, bis du ihn einschaltest). Ab 07:30 fragt der Server alle 30 Minuten bis 11:00 bei Fitbit die HFV der Nacht ab und schickt einmal eine Mitteilung, wenn sie über der Grenze des Hinweises liegt («Deine HFV ist heute 96 ms, über deiner Grenze von 80. Ein guter Tag, etwas Forderndes zu planen.»). Der Wert wird nicht gespeichert; auf dem Server steht nur die Grenze (eine Zahl) und welche Tage schon erledigt sind.
 - **Auswerten › Verlauf:** die HFV-Linie zeigt die Grenze; die Karte «Deine höchsten HFV-Tage» listet die höchsten Tage mit «Davor: …», was sie gemeinsam haben und ob sie zu deiner Energie am Morgen passen (Beobachtung, keine Ursache).
+- **Hinweiszeile auf Heute (Noah «1b 2b 3b 4a 5a», 29.11.2026 19:25):** Neu «Erholung tief»: Schlaf oder HFV liegen deutlich unter deinem eigenen Üblichen der letzten 12 Monate (zum Beispiel «Dein Schlaf war 4 h 50, 2 h 10 weniger als üblich. Ein ruhigerer Tag passt.»). Es bleibt eine Zeile; lösen mehrere aus, steht klein «+ 1 weitere ›». Feste Reihenfolge: Erholung tief, Ruhepuls hoch, HFV hoch, Zonenminuten, Licht. Jede Zeile hat «Ansehen» und «Heute nicht». Der neue Hinweis lässt sich unter «Was auffällt» ausschalten.
 - **Vorschläge:** Eine «normale» Tagesantwort liest sich bei hoher HFV wie «bereit» (Satz unter dem Gruss); im Wochenplan rückt die nächste harte Einheit auf heute; auf «Bereit für heute?» am Tourmorgen steht «Gut erholt: HFV … ms».
 - **Ideen:** (1) Nach 20 Tagen mit HFV und Morgen-Energie bietet Auswerten «… ms als meine Grenze nehmen» an; (2) Auswerten sagt, wie viele Tage die HFV nach einer Fahrt von 3 Stunden oder mehr bis zu deinem Üblichen braucht; (3) die Wochenkarte hat eine Zeile «HFV diese Woche: im Mittel … ms, … über deinem Üblichen».
 - In der ganzen App heisst es auf Deutsch jetzt «HFV» statt «HRV» (Namensliste Nr. 70). Der englische Quelltext behält «HRV».
@@ -18,6 +19,7 @@ PR #<Nummer> · 29.11.2026 · Auftrag: Noah «1a 2b 3a 4a 5a plus die 4 Ideen»,
 - Sonst nichts.
 
 ## Selbst entschieden
+- «Erholung tief» zählt als tief, wenn der Wert unter dem unteren Viertel der 12 Monate liegt und beim Schlaf mindestens 1 Stunde, bei der HFV mindestens 10 % unter der Mitte (einstellbar ist nur ein/aus; Noah «2b» meinte einstellbare Grenzen: die Zahlen stehen in `recovery.js` als Konstanten, die HFV-Grenze nach oben bleibt einstellbar).
 - Die Einstellung liegt in der bestehenden Karte «Was auffällt» auf «Form und Erholung» (zugeklappt), nicht in einem neuen Fenster: keine neue Karte, kein neues Fenster, Heute bleibt «Inhalt zuerst».
 - Der Hinweis zählt nur den Wert von heute. Hat Fitbit die Nacht noch nicht geliefert, steht nichts da.
 - Drei Sätze je nach Lage: «höher als an n von 100 Tagen» (ab 85), sonst «über deinem Üblichen», sonst «über deiner Grenze».

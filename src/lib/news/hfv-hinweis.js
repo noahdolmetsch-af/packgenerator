@@ -7,6 +7,7 @@ export default {
     { text: 'The switch «High HRV in the morning» sends one message to your phone when the night was high, even when the app is closed', go: { href: '#/me/push', steps: [{ text: 'High HRV in the morning' }] } },
     { text: 'Your highest HRV days, a limit from your own feeling and the days after a long ride are in Auswerten; the suggestions use the HRV too', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-verlauf-hfv]' }] } },
   ],
+  // Hinweiszeile: «Erholung tief» und «+ n weitere» (Noah 29.11.2026 «1b 2b 3b 4a 5a»)
   test: ['On Today the HRV stands first in «Your body today», with a small line of the last days.', 'On «Form and recovery» open «HRV hint on Today»: change the limit to 60 ms. On Today a day with a higher HRV now shows the line «Your HRV is … ms today».', 'In «Push reminders» switch on «High HRV in the morning» (under «Everyday life»). Tomorrow morning, when your HRV is over the limit, one message comes to your phone.'],
   since: [],
   de: {

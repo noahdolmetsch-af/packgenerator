@@ -51,9 +51,9 @@ describe('the hint', () => {
 });
 
 describe('the hint line of Heute', () => {
-  it('the HFV hint comes first and «not today» puts it away for the day', () => {
+  it('the HFV hint is a kind of the hint line and «not today» puts it away for the day', () => {
     const h = hfvHint({ health: year(96), today: T });
-    expect(KINDS[0]).toBe('hfv');
+    expect(KINDS).toContain('hfv'); // the order of all hints is in hfv-recovery.test.js (Noah «4a»: what could hurt comes first)
     expect(bodyHint({ health: [], today: T, hfv: h }).kind).toBe('hfv');
     expect(bodyHint({ health: [], today: T, hfv: h, no: noOf({ hfv: T }) })).toBeNull();
     expect(bodyHint({ health: [], today: T, hfv: h, no: noOf({ hfv: addDays(T, -1) }) }).kind).toBe('hfv'); // yesterday's «not today» is over

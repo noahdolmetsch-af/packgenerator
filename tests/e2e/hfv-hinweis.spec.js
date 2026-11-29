@@ -165,3 +165,22 @@ test('HF8: with a high HFV the suggestion for the week moves a hard session to t
   const sug = page.locator('[data-suggest]');
   await expect(sug).toContainText('Deine HFV ist heute hoch: die harte Einheit rückt auf heute vor.');
 });
+
+test('HF9: a short night shows the calm line first, a high HFV waits behind «+ 1 weitere», each with «Heute nicht»', async ({ page, context }) => {
+  // the usual nights are 6 h 30 to 7 h 45; last night 4 h 50, the HFV today is high
+  const rows = year(96).map((r, i) => (i === 0 ? { ...r, sleep: { asleepMin: 290, efficiency: 88 } } : { ...r, sleep: { asleepMin: 390 + (i % 6) * 15, efficiency: 91 } }));
+  const body = await open(page, context, 96);
+  await put(page, { healthDays: rows });
+  await page.reload();
+  await ready(page);
+  const line = body.locator('[data-body-note]').first();
+  await expect(line).toHaveAttribute('data-body-note', 'recovery');
+  await expect(line).toContainText('Dein Schlaf war 4 h 50');
+  await expect(line).toContainText('Ein ruhigerer Tag passt.');
+  await expect(body.locator('[data-body-note]')).toHaveCount(1);
+  await body.locator('[data-body-note-more]').click();
+  await expect(body.locator('[data-body-note="hfv"]')).toContainText('Deine HFV ist heute 96 ms');
+  await body.locator('[data-body-note="recovery"] [data-body-note-no]').click();
+  await expect(body.locator('[data-body-note="recovery"]')).toHaveCount(0);
+  await expect(body.locator('[data-body-note="hfv"]')).toBeVisible();
+});

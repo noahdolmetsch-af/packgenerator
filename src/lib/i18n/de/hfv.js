@@ -47,6 +47,13 @@ export default {
   'HRV this week: {v} ms on average, {d} above your usual.': 'HFV diese Woche: im Mittel {v} ms, {d} über deinem Üblichen.',
   'HRV this week: {v} ms on average, {d} below your usual.': 'HFV diese Woche: im Mittel {v} ms, {d} unter deinem Üblichen.',
   'HRV this week: {v} ms on average, about your usual.': 'HFV diese Woche: im Mittel {v} ms, etwa dein Übliches.',
+  // Hinweiszeile: Erholung tief, mehrere Hinweise
+  'Your sleep was {h} and your HRV is {v} ms: both are far under your usual. A calmer day fits.': 'Dein Schlaf war {h} und deine HFV ist {v} ms: beides liegt deutlich unter deinem Üblichen. Ein ruhigerer Tag passt.',
+  'Your sleep was {h}, {d} less than usual. A calmer day fits.': 'Dein Schlaf war {h}, {d} weniger als üblich. Ein ruhigerer Tag passt.',
+  'Your HRV is {v} ms today, {d} under your usual ({usual}). A calmer day fits.': 'Deine HFV ist heute {v} ms, {d} unter deinem Üblichen ({usual}). Ein ruhigerer Tag passt.',
+  'Also tell me when my sleep or HRV is far under my usual': 'Auch melden, wenn mein Schlaf oder meine HFV deutlich unter meinem Üblichen liegt',
+  '+ {n} more ›': '+ {n} weitere ›',
+  'Fewer hints ‹': 'Weniger Hinweise ‹',
   // Schritt 3: Vorschläge
   'Your HRV is high today: the hard session moves to today.': 'Deine HFV ist heute hoch: die harte Einheit rückt auf heute vor.',
   'Well recovered: HRV {v} ms': 'Gut erholt: HFV {v} ms',

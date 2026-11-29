@@ -5,6 +5,7 @@
  */
 import { addDays } from '../health.js';
 import { HFV_KEY, HFV_LOOK_DAYS, hfvHint, hfvLimit, cleanHfv } from './hfv.js';
+import { RECOVERY_KEY, RECOVERY_LOOK_DAYS, recoveryHint, cleanRecovery } from './recovery.js';
 
 /** → the hint of hfvHint() or null. d: the database (db.js), today: YYYY-MM-DD. */
 export async function loadHfvHint(d, today) {
@@ -22,4 +23,14 @@ export async function loadHfvLimit(d, today) {
   if (!d.healthDays || !cleanHfv(set).on) return null;
   const rows = await d.healthDays.where('date').between(addDays(today, -HFV_LOOK_DAYS), today, true, true).toArray();
   return hfvLimit({ health: rows, today, settings: set });
+}
+
+/** The hint «sleep or HFV far under your usual» (recovery.js), read from the database; the 12 months only when today has a night. */
+export async function loadRecoveryHint(d, today) {
+  const set = (await d.settings.get(RECOVERY_KEY))?.value;
+  if (!d.healthDays || !cleanRecovery(set).on) return null;
+  const row = await d.healthDays.where('date').equals(today).first();
+  if (!(Number(row?.hrvMs) > 0) && !(Number(row?.sleep?.asleepMin) > 0)) return null;
+  const rows = await d.healthDays.where('date').between(addDays(today, -RECOVERY_LOOK_DAYS), today, true, true).toArray();
+  return recoveryHint({ health: rows, today, settings: set });
 }

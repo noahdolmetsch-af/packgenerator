@@ -13,6 +13,7 @@
   import Sicherheit from './Sicherheit.svelte';
   import MarkerSheet from '../MarkerSheet.svelte';
   import { HFV_KEY, HFV_DEFAULTS, HFV_MIN_LIMIT, HFV_MAX_LIMIT, cleanHfv } from '../../home/hfv.js';
+  import { RECOVERY_KEY, cleanRecovery } from '../../home/recovery.js';
   import { restingAlert, cleanSettings, SETTINGS_KEY, DEFAULTS, BASE_DAYS, MIN_BASE } from './auffaellt.js';
   import { valueAlerts, HRV_LOW, HRV_LOW_NOW, SLEEP_LOW, SLEEP_LOW_NOW, SLEEP_MIN } from './auffaellt-werte.js';
   import { shown } from '../../messwerte.js';
@@ -67,6 +68,8 @@
   const hq = liveQuery(() => db.settings.get(HFV_KEY));
   const hs = $derived(cleanHfv($hq?.value));
   const saveHfv = (patch) => db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...hs, ...patch }) });
+  const rq = liveQuery(() => db.settings.get(RECOVERY_KEY));
+  const rs = $derived(cleanRecovery($rq?.value));
   const hfvUsual = $derived(hs.on === HFV_DEFAULTS.on && hs.min === HFV_DEFAULTS.min && hs.top === HFV_DEFAULTS.top);
 </script>
 
@@ -113,6 +116,7 @@
     {#if !hfvUsual}
       <button type="button" class="btn sm" onclick={() => db.settings.delete(HFV_KEY)} data-hfv-reset>{t('Back to the usual values')}</button>
     {/if}
+    <label class="chk"><input type="checkbox" checked={rs.on} onchange={(e) => db.settings.put({ key: RECOVERY_KEY, value: cleanRecovery({ on: e.currentTarget.checked }) })} data-recovery-on /><span>{t('Also tell me when my sleep or HRV is far under my usual')}</span></label>
   </details>
 </div>
 
