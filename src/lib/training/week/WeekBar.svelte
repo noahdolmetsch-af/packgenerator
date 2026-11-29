@@ -20,8 +20,20 @@
   const on = $derived(MODES.filter((m) => mode[m.key]));
   const label = $derived([...(mode.hours ? [t('{n} h|plan', { n: mode.hours })] : []), ...on.map((m) => t(m.name))].join(', ') || t('Normal'));
   // «Hours only this week»: the plan spreads the number; without one the stepper starts at the goal of the week
-  const hoursNow = $derived(mode.hours ?? goal ?? 8);
-  const step = (d) => onhours?.(Math.min(MAX_HOURS, Math.max(MIN_HOURS, Math.round(hoursNow) + d)));
+  // quick taps: the number a tap wrote counts until the stored week shows it (so no tap is lost)
+  let pend = $state(null);
+  $effect(() => {
+    if (mode.hours === pend) pend = null;
+  });
+  const hoursNow = $derived(pend ?? mode.hours ?? goal ?? 8);
+  const step = (d) => {
+    pend = Math.min(MAX_HOURS, Math.max(MIN_HOURS, Math.round(hoursNow) + d));
+    onhours?.(pend);
+  };
+  const reset = () => {
+    pend = null;
+    onhours?.(null);
+  };
 
   let dialog = $state(null);
   let shown = $state(false);
@@ -63,7 +75,7 @@
         <button type="button" class="btn sm" onclick={() => step(1)} disabled={mode.hours != null && mode.hours >= MAX_HOURS} aria-label={t('One hour more')} data-wm-hinc><Plus size={16} aria-hidden="true" /></button>
       </span>
       {#if mode.hours != null}
-        <button type="button" class="btn btn-link sm" onclick={() => onhours?.(null)} data-wm-hreset>{t('Back to the goal')}</button>
+        <button type="button" class="btn btn-link sm" onclick={reset} data-wm-hreset>{t('Back to the goal')}</button>
       {/if}
       <p class="hint" data-wm-hhint>{mode.hours != null ? t('The plan spreads {n} hours over this week. Your goal of every other week stays.', { n: mode.hours }) : goal ? t('Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).', { n: goal, a: MIN_HOURS, b: MAX_HOURS }) : t('Write the hours you have this week and the plan spreads them ({a} to {b} h).', { a: MIN_HOURS, b: MAX_HOURS })}</p>
     </div>

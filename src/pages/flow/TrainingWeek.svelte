@@ -346,7 +346,10 @@
   }
 
   // «Stunden nur diese Woche» (Noah 29.11.2026 «1-5a»): the hours written for the shown week; the plan spreads them, the normal goal stays
-  async function setWeekHours(h) {
+  // the writes queue up one after the other: quick taps on «one hour less» never lose a step
+  let hoursQueue = Promise.resolve();
+  const setWeekHours = (h) => (hoursQueue = hoursQueue.then(() => writeHours(h)));
+  async function writeHours(h) {
     const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
     const before = weekLog(cur, monday).mode;
     const next = setMode(cur, monday, withHours(before, h), today);
