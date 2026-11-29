@@ -11,7 +11,8 @@
   import { mapGround } from '../map/groundpref.svelte.js';
   import { t } from '../i18n.svelte.js';
 
-  let { line = [], marks = [], label = '', w = 600, h = 280 } = $props();
+  // fit: the picture keeps the shape w : h (else the usual 600 : 280, whatever h says)
+  let { line = [], marks = [], label = '', w = 600, h = 280, fit = false } = $props();
 
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
   $effect(() => {
@@ -35,7 +36,7 @@
 
 {#if view}
   <div class="smap">
-    <svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label || t('Map of the route')}>
+    <svg viewBox="0 0 {w} {h}" style:aspect-ratio={fit ? `${w} / ${h}` : null} preserveAspectRatio="xMidYMid slice" role="img" aria-label={label || t('Map of the route')}>
       <rect class="ground" width={w} height={h} />
       {#each tiles as tl (tl.url)}<image class="tile" href={tl.url} crossorigin="anonymous" x={tl.left} y={tl.top} width="256" height="256" onerror={() => failed++} />{/each}
       <path class="casing" d={d} />
