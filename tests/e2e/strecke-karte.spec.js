@@ -1,3 +1,4 @@
+// Bereich: Touren
 // Touren impeccable 4b (Noah 24.11.2026 «1-5a»): the route card of a planned tour like the page of a suggestion:
 // a larger map on the phone, the four numbers, «Wie neu ist diese Route für mich?» as a link line.
 // Fictional data only (test_data_gtp_).
