@@ -1,7 +1,7 @@
 // «Draussen» (Noah 21.11.2026, Thread «Challenges in den Vordergrund stellen»): Challenge mit Tagesziel in Minuten auf Heute.
 // Keys are the English texts. Swiss spelling (ss).
 export default {
-  'Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava and by you.': 'Eine Challenge mit Tagesziel starten? Zum Beispiel jeden Tag 90 Minuten draussen, gezählt von Strava und von dir.',
+  'Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava, your watch and by you.': 'Eine Challenge mit Tagesziel starten? Zum Beispiel jeden Tag 90 Minuten draussen, gezählt von Strava, deiner Uhr und von dir.',
   '+{n} min added for today.': '+{n} Min für heute dazugezählt.',
   '+{n} min': '+{n} Min',
   'Whole minutes from 1 to {n}.': 'Ganze Minuten von 1 bis {n}.',
@@ -17,7 +17,9 @@ export default {
   'Done today: {min} of {goal} min': 'Heute geschafft: {min} von {goal} Min',
   '{min} of {goal} min today': '{min} von {goal} Min heute',
   '{n} min to go': 'noch {n} Min',
-  'of that {n} min from Strava': 'davon {n} Min aus Strava',
+  '{n} min from Strava': '{n} Min aus Strava',
+  '{n} min from the watch': '{n} Min von der Uhr',
+  'of that {parts}': 'davon {parts}',
   '{n} min from you': '{n} Min von dir',
   '{n} of {total} days reached': '{n} von {total} Tagen geschafft',
   'Change the challenge': 'Challenge ändern',
@@ -31,7 +33,7 @@ export default {
   'Start a challenge': 'Challenge starten',
   'Every day with enough minutes outdoors counts. Voluntary, changeable any time.': 'Jeder Tag mit genug Minuten draussen zählt. Freiwillig und jederzeit änderbar.',
   'Minutes per day|challenge': 'Minuten pro Tag',
-  'Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava. Everything else you add with +15, +30, +60 or your own minutes.': 'Zählt von selbst: Gehen, Wandern, Laufen, eine Fahrt nicht auf der Rolle und Skifahren aus Strava. Alles andere zählst du mit +15, +30, +60 oder eigenen Minuten dazu.',
+  'Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava, and the same workouts of your watch that Strava does not have. Everything else you add with +15, +30, +60 or your own minutes.': 'Zählt von selbst: Gehen, Wandern, Laufen, eine Fahrt nicht auf der Rolle und Skifahren aus Strava, dazu dieselben Trainings deiner Uhr, die Strava nicht hat. Alles andere zählst du mit +15, +30, +60 oder eigenen Minuten dazu.',
   'End the challenge': 'Challenge beenden',
   'Remind me on the phone every day at {time}': 'Täglich um {time} aufs Handy erinnern',
   'Reminder on the phone every day at {time}': 'Erinnerung aufs Handy: täglich um {time}',

@@ -35,7 +35,7 @@ export const loadAtlas = ({ fileName, asOf, rows }) =>
       asOf,
       rows: rows.map((r) => {
         const o = old.get(keyOf(r));
-        return o ? { ...r, fav: r.fav || o.fav, registered: r.registered || o.registered, ...(o.wecker ? { wecker: true } : {}) } : r;
+        return o ? { ...r, fav: r.fav || o.fav, registered: r.registered || o.registered, ...(o.wecker ? { wecker: true } : {}), ...(o.goalMine ? { goalCity: o.goalCity, goalLat: o.goalLat, goalLon: o.goalLon, loop: o.loop, goalMine: true } : {}) } : r;
       }),
       saved: cur?.saved ?? [],
     };

@@ -25,7 +25,7 @@ const KEYS = [AGENDA_KEY, ITEMS_KEY, TIMES_KEY, AWAY_KEY, HIDE_KEY, NO_KEY, SG_O
 /** The raw sources of the week (a liveQuery); today: YYYY-MM-DD for the bike care. */
 export function weekQuery(today) {
   return liveQuery(async () => {
-    const [sets, trips, acts, flowActs, bikes, tasks, visits, gEvents, gTasks, flowLog, book] = await Promise.all([
+    const [sets, trips, acts, flowActs, bikes, tasks, visits, gEvents, gTasks, flowLog, book, outdoorHealth] = await Promise.all([
       db.settings.where('key').anyOf(KEYS).toArray(),
       db.trips.toArray(),
       liteAll(db),
@@ -40,6 +40,8 @@ export function weekQuery(today) {
       db.flowLog.where('day').between(shiftBack(today, 14), shiftBack(today, -14), true, true).toArray(),
       // rides by hand or from a file count in «last week» too (Klick-Rundgang: «keine» although 46 km were ridden)
       db.kmBook.where('date').between(shiftBack(today, 21), today, true, true).toArray(),
+      // the outdoor workouts of the watch count for the challenge «Outdoors» (outdoor.js withWatch), a day of it is enough here
+      db.healthDays ? db.healthDays.where('date').aboveOrEqual(shiftBack(today, 2)).toArray().catch(() => []) : [],
     ]);
     const s = Object.fromEntries(sets.map((x) => [x.key, x.value]));
     const care = sortBikes(bikes)
@@ -66,6 +68,7 @@ export function weekQuery(today) {
       plans: Array.isArray(s[FLOW_PLAN_KEY]) ? s[FLOW_PLAN_KEY] : [],
       trips: trips.filter((tr) => tr.startDate && !tr.skipped).map((tr) => ({ id: tr.id, title: tr.title ?? tr.name ?? '', startDate: tr.startDate, days: tr.days })),
       acts,
+      outdoorHealth,
       flowActs,
       flowLog,
       book,
