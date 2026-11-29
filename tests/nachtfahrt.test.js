@@ -1,3 +1,4 @@
+// Bereich: Packen
 // Lange Nachtfahrt auf der Tour-Seite (Noah 29.11.2026 «2a 3a 4a»): the hint for a crowded bottle cage, the lights against
 // the dark of the tour (no more double «Leuchtstreifen»), the food line from the Verpflegungsplan. Fictional data only.
 import { describe, it, expect } from 'vitest';
