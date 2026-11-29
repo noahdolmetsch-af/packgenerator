@@ -1,6 +1,6 @@
 # Favoriten in einer Zeile, und verpasste Einheiten neu verteilt
 
-PR #NNNN · 29.11.2026 · Auftrag: Noah «b» und «Einzeilig bauen» (Thread «Lieblingsinhalte besser sichtbar machen»), Noah «1a 2a 3a 4a 5a» (Thread «Wochenplan-Vorschläge verlässlich machen»); ein gemeinsamer Heute-PR auf Noahs «a» (29.11.2026, Bündler)
+PR #1875 · 29.11.2026 · Auftrag: Noah «b» und «Einzeilig bauen» (Thread «Lieblingsinhalte besser sichtbar machen»), Noah «1a 2a 3a 4a 5a» (Thread «Wochenplan-Vorschläge verlässlich machen»); ein gemeinsamer Heute-PR auf Noahs «a» (29.11.2026, Bündler)
 
 Zwei Teile, getrennt zu lesen. Teil 1 ändert Heute, Teil 2 nur Training; sie berühren sich in keiner Datei ausser `docs/app-stand.md`.
 
