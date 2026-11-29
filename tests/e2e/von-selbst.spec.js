@@ -218,3 +218,30 @@ test('four open workouts: three are shown, the rest behind a button; an answer s
   await expect(rows).toHaveCount(4);
   expect(await readSetting(page, 'training.healthfeel')).toBeNull(); // taken back: nothing is kept
 });
+
+// Noah 27.11.2026 «Garmin gegen Fitbit»: on the page of a ride a Garmin recorded, a quiet card shows what the watch recorded of the same ride
+test('the page of a Garmin ride shows the watch next to it; a ride of another device shows nothing', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  const ride = { id: '8020', name: 'Beispiel-Feierabendrunde', type: 'Ride', kind: 'bike', day: day(-1), time: '17:00', km: 22, hm: 120, movingS: 3700, elapsedS: 3900, hrAvg: 148, hrMax: 172, hist: null, device: 'Garmin Edge 1040' };
+  await put(page, ride);
+  await put(page, { ...ride, id: '8021', name: 'Beispiel-Handyrunde', device: 'Strava App', day: day(-2) });
+  await putTable(page, 'healthDays', { date: day(-1), exercises: [{ type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141, kcal: 380 }] });
+  await putTable(page, 'healthDays', { date: day(-2), exercises: [{ type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141, kcal: 380 }] });
+  await page.goto('./#/flow/training/a/8020');
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-section="watch-compare"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-wc-hr]')).toContainText('Garmin Ø 148');
+  await expect(card.locator('[data-wc-hr]')).toContainText('Fitbit Ø 141');
+  await expect(card.locator('[data-wc-hr]')).toContainText('7 Schläge weniger');
+  await expect(card.locator('[data-wc-time]')).toContainText('Fitbit startete 6 Min später und zeichnete 11 Min weniger auf');
+  await shot(page, info, 'fahrt-uhr');
+  await page.goto('./#/flow/training/a/8021');
+  await ready(page);
+  await expect(page.locator('[data-section="values"]')).toBeVisible();
+  await expect(page.locator('[data-section="watch-compare"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
