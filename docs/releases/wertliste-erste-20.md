@@ -1,6 +1,6 @@
 # Wertliste: zuerst 20 Zeilen
 
-PR #<Nummer> · 29.11.2026 · Auftrag: Noah «b» (impeccable F-12, täglicher Test; Thread «Packen nach Taschen am Bike ausbauen»)
+PR #1865 · 29.11.2026 · Auftrag: Noah «b» (impeccable F-12, täglicher Test; Thread «Packen nach Taschen am Bike ausbauen»)
 
 ## Was ist neu
 - `#/gear/wertliste` zeigt zuerst die ersten 20 Zeilen. Darunter steht «Alle 608 zeigen»; ein Tipp öffnet den Rest, «Nur die ersten 20 zeigen» schliesst ihn wieder. Die Seite war mit 608 Einträgen am Handy 112 000 px lang.
