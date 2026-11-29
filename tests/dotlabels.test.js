@@ -21,4 +21,21 @@ describe('placeLabels', () => {
     const overlap = a.b.x0 < b.b.x1 && a.b.x1 > b.b.x0 && a.b.y0 < b.b.y1 && a.b.y1 > b.b.y0;
     expect(overlap).toBe(false);
   });
+  it('leaves a name away when no free place is left, and keeps the chosen one', () => {
+    const dots = [
+      { id: 'a', x: 100, y: 100, r: 8, name: 'Oberer Hauenstein' },
+      { id: 'b', x: 108, y: 100, r: 8, name: 'Unterer Hauenstein' },
+      { id: 'c', x: 116, y: 100, r: 8, name: 'Staffelegg' },
+      { id: 'd', x: 100, y: 108, r: 8, name: 'Benkerjoch' },
+    ];
+    const tight = { x0: 80, y0: 84, x1: 190, y1: 124 };
+    const out = placeLabels(dots, 14, tight);
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+      const [a, b] = [out[i].b, out[j].b];
+      expect(a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0, `${out[i].id} ${out[j].id}`).toBe(false);
+    }
+    expect(out.length).toBeLessThan(dots.length);
+    const forced = placeLabels(dots.map((d) => (d.id === 'd' ? { ...d, force: true } : d)), 14, tight);
+    expect(forced.some((l) => l.id === 'd')).toBe(true);
+  });
 });

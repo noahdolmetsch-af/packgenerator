@@ -96,7 +96,10 @@ test('a) a finished tour opens its page: key figures, map, profile, jump bar or 
   for (const p of ['overview', 'values', 'pack', 'diary', 'review']) await expect(tour(page).locator(`[data-tour-part="${p}"]`)).toBeVisible();
   await shot(page, info, 'T1-tour-seite');
   // «Einzeln»: tabs, one part at a time (kept for the next tour)
-  await tour(page).locator('[data-tour-bar]').getByRole('button', { name: T('One at a time') }).click();
+  // Noah 24.11.2026 «1-5a»: the switch is in the page's «…» menu, no second row of tabs
+  await expect(tour(page).locator('[data-tour-bar]').getByRole('button', { name: T('One at a time') })).toHaveCount(0);
+  await tour(page).getByRole('button', { name: T('More for {what}', { what: `${A} Abendrunde mit Wattmesser` }) }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Show one part at a time')}`) }).click();
   await expect(tour(page).locator('[data-tour-part]')).toHaveCount(1);
   await tour(page).getByRole('tab', { name: T('Values|tour') }).click();
   await expect(tour(page).locator('[data-tour-part="values"]')).toBeVisible();

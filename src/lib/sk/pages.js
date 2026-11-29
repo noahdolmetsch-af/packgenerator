@@ -45,7 +45,7 @@ const T = {
   templates: { id: 'templates', label: 'Templates', icon: 'file', href: '#/pack/templates' },
   weight: { id: 'weight', label: 'Save weight', icon: 'scale', href: '#/gear?view=never' },
   wardrobe: { id: 'wardrobe', label: 'Wardrobe', icon: 'shirt', href: '#/wardrobe' },
-  favs: { id: 'favs', label: 'Favourites', icon: 'star', href: '#/favorites' },
+  favs: { id: 'favs', label: 'Proven things', icon: 'star', href: '#/favorites' },
   wish: { id: 'wish', label: 'Wishlist', icon: 'heart', href: '#/gear?view=wish' },
   unweighed: { id: 'unweighed', label: 'Weigh|tile', icon: 'scale', href: '#/gear?view=unweighed' },
   med: { id: 'med', label: 'Meditation', icon: 'lotus', href: '#/flow' },

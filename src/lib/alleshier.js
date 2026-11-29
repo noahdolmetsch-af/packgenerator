@@ -25,7 +25,7 @@ export const ALL_HERE = {
     'f.wardrobesetup',
     'f.wardrobetryon',
     'f.wertliste',
-    { id: 'favorites', title: 'Favourites', href: '#/favorites' },
+    { id: 'favorites', title: 'Proven things', href: '#/favorites' },
     { id: 'wishlist', title: 'Wishlist', href: '#/gear?tab=wishlist' },
     'f.shop',
     { id: 'print', title: 'Share or print a list (PDF)', href: '#/pack?print' },

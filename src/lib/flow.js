@@ -16,6 +16,8 @@
  * A log entry: { id, actId, day 'YYYY-MM-DD', at ISO, n (amount), sub? (goal id), min? (minutes), via? 'commute'|'timer' }
  */
 
+import { shiftDays, dayNum } from './daymath.js';
+
 export const RINGS = ['move', 'mind', 'rest'];
 /** The ring colours are tokens of app.css (no new colours). */
 export const RING_COLOUR = { move: 'var(--hi)', mind: 'var(--accent)', rest: 'var(--l3)' };
@@ -26,10 +28,9 @@ export const SEED_KEY = 'flowSeeded';
 export const SUMMER = [4, 5, 6, 7, 8, 9, 10];
 
 /* ---------- days ---------- */
-const MS = 864e5;
-const toMs = (day) => Date.parse(`${day}T00:00:00Z`);
-export const addDays = (day, n) => new Date(toMs(day) + n * MS).toISOString().slice(0, 10);
-export const daysBetween = (a, b) => Math.round((toMs(b) - toMs(a)) / MS);
+// Tempo (29.11.2026): the day arithmetic is remembered (daymath.js), same results
+export const addDays = (day, n) => shiftDays(day, n);
+export const daysBetween = (a, b) => Math.round(dayNum(b) - dayNum(a));
 /** The last n days ending with today, oldest first. */
 export const lastDays = (today, n) => Array.from({ length: n }, (_, i) => addDays(today, i - n + 1));
 const monthOf = (day) => Number(day.slice(5, 7));

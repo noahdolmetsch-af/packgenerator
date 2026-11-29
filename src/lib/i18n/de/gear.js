@@ -448,6 +448,9 @@ export default {
   'learnt from {n} debriefs': 'gelernt aus {n} Rückblicken',
   'Most used': 'Meist genutzt',
   Proven: 'Bewährt',
+  // «Bewährtes» (Noah 29.11.2026 «ja»): the old page «Favoriten» of your starred things; «Favoriten» now means the places on Today
+  'Proven things': 'Bewährtes',
+  'Show proven things': 'Bewährtes zeigen',
   'Favourite things': 'Favoriten',
   Unweighed: 'Ungewogen',
   'Most along': 'Meist dabei',
