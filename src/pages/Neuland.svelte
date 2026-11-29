@@ -23,6 +23,8 @@
   import Bingo from '../lib/neuland/Bingo.svelte';
   import NeueKm from '../lib/neuland/NeueKm.svelte'; // N4 «Neue Kilometer»
   import FundList from '../lib/neuland/FundList.svelte'; // N10 «Eine Fundliste»
+  import GemeindeZiel from '../lib/neuland/GemeindeZiel.svelte'; // Noah 27.11.2026 «1a»: the goal «all municipalities» first
+  import { keepFrom } from '../lib/neuland/jagd.js'; // the count for the line on Heute
   import OsmBox from '../lib/neuland/OsmBox.svelte'; // N18 «Neue Sammlungen» from OpenStreetMap
   import { refreshOsmIfDue } from '../lib/neuland/osm.js';
   import ItemSheet from '../lib/neuland/ItemSheet.svelte';
@@ -60,7 +62,7 @@
     if (!raw) return;
     let live = true;
     computeFrom(raw, { today })
-      .then((r) => live && ((result = r), (failed = false)))
+      .then((r) => live && ((result = r), (failed = false), keepFrom(db, r, today)))
       .catch((err) => {
         console.error(err);
         if (live) failed = true;
@@ -286,6 +288,7 @@
   {:else if !on.length}
     <Empty icon={Compass} title={t('No collection switched on')} text={t('Switch on what you want to collect: cantons, passes, huts, peaks, lakes or your own.')} action={{ label: t('Choose collections'), onclick: () => (colsOpen = true) }} />
   {:else}
+    <GemeindeZiel {result} {year} onmap={() => choose('municipalities')} />
     {#if summary}<p class="nl-sum">{summary}</p>{/if}
     <MaybeList list={maybes} onyes={maybeYes} onno={maybeNo} onopen={(m) => (itemOpen = { cid: 'passes', id: m.id })} />
     {#if fresh?.n}

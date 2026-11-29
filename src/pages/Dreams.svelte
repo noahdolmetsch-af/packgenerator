@@ -45,7 +45,7 @@
   import { fulfilledDreams } from '../lib/dreams/erfuellt.js'; // N17 «Erfüllte Träume»
   import { refreshDreamWx, windowsOf, dayRange, DREAM_WX } from '../lib/dreams/wetterfenster.js'; // N15 «Wetterfenster»
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Sparkles, Flag, ChevronRight, Plus, Check, CalendarClock, Route, Pencil, Compass, Flame } from '@lucide/svelte';
+  import { Mountain, Sparkles, Flag, ChevronRight, Plus, Check, CalendarClock, Route, Pencil, Compass, Flame, Target } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -219,7 +219,7 @@
 
 <div class="ich-page dreams" data-page="dreams">
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams|page')} sub={t('Dream tours with their season, races as event tours')} />
-  <p class="dr-sug"><a class="btn" href="#/trips/vorschlaege" data-dreams-suggest><Mountain size={16} aria-hidden="true" />{t('Tour suggestions')}</a> <span class="ich-help">{t('Mountain bike tours from the official network, to keep as dreams.')}</span></p>
+  <p class="dr-sug"><a class="btn" href="#/trips/vorschlaege" data-dreams-suggest><Mountain size={16} aria-hidden="true" />{t('Tour suggestions')}</a> <a class="btn" href="#/trips/gemeinden" data-dreams-gemeinden><Target size={16} aria-hidden="true" />{t('New municipalities')}</a> <span class="ich-help">{t('Mountain bike tours from the official network, to keep as dreams.')}</span></p>
 
   <form class="card cap" onsubmit={add}>
     <label class="capt"><span class="sr">{t('New dream tour')}</span><input class="inp" type="text" bind:value={title} maxlength="80" placeholder={t('e.g. Over the Furka and Grimsel')} /></label>
