@@ -27,8 +27,13 @@
   const flag = $derived(front.at(-1));
 </script>
 
+{#if !photo}
+  <!-- Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): without a photo of the trip no drawn hills, only the line of chips
+       («Zurück seit 136 Tagen», the dates); the numbers and the map come right after the step bar. -->
+  {#if chips.length || warm}<p class="chips plain" data-tour-landscape>{#if warm}<span class="warm" data-tour-countdown>{warm}</span>{/if}{#each chips as c (c)}<span>{c}</span>{/each}</p>{/if}
+{:else}
 <div class="land" bind:clientWidth={w} data-tour-landscape>
-  {#if photo}<img class="sky" src={photo} alt="" aria-hidden="true" data-tour-sky />{/if}
+  <img class="sky" src={photo} alt="" aria-hidden="true" data-tour-sky />
   <svg viewBox="0 0 {W} {H}" aria-hidden="true" preserveAspectRatio="none">
     <circle cx={W * 0.82} cy="34" r="16" class="sun" />
     <path d={back(18, 70, 5, 0.6)} class="b2" />
@@ -40,6 +45,7 @@
   </svg>
   {#if chips.length || warm}<p class="chips">{#if warm}<span class="warm" data-tour-countdown>{warm}</span>{/if}{#each chips as c (c)}<span>{c}</span>{/each}</p>{/if}
 </div>
+{/if}
 
 <style>
   .land {
@@ -108,6 +114,13 @@
     background: var(--paper);
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .chips.plain {
+    position: static;
+    max-width: none;
+  }
+  .chips.plain span {
+    background: var(--paper-2);
   }
   .chips .warm {
     background: var(--warm-soft);
