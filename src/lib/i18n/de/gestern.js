@@ -26,7 +26,6 @@ export default {
   'Outdoors yesterday: 0 min, day {n} of {total}. Catch up today?': 'Draussen gestern: 0 Min., Tag {n} von {total}. Heute nachholen?',
   'The series holds: {n} day in a row.': 'Die Serie hält: {n} Tag in Folge.',
   'The series holds: {n} days in a row.': 'Die Serie hält: {n} Tage in Folge.',
-  'The watch knows {m} min walking or riding that do not count here.': 'Die Uhr kennt {m} Min. Gehen oder Fahren, die hier nicht zählen.',
   'easy|plan': 'locker',
   'medium|plan': 'mittel',
   'hard|plan': 'hart',

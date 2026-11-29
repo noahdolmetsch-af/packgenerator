@@ -1,7 +1,7 @@
 // Bereich: Heute
 // «Gestern» (Noah 29.11.2026): the rules of the daily review card. Fictional days only.
 import { describe, it, expect } from 'vitest';
-import { gestern, numbers, insight, bodyToday, openTodos, tip, feel, perDay } from '../src/lib/home/gestern.js';
+import { gestern, numbers, insight, bodyToday, openTodos, tip, feel, perDay, outdoorYesterday } from '../src/lib/home/gestern.js';
 
 const addDays = (day, n) => {
   const d = new Date(`${day}T00:00:00Z`);
@@ -95,6 +95,14 @@ describe('gestern', () => {
     expect(g.groups.rest.names[0].name).toBe('meditation');
     expect(g.groups.other).toBeUndefined();
     expect(g.any).toBe(true);
+  });
+
+  it('counts a walk of the watch for the outdoors challenge (Strava and the watch together)', () => {
+    const outdoor = { name: 'Outdoors', goalMin: 90, from: addDays(Y, -6), until: '2026-12-31', hand: {}, stopped: false, closed: false, no: null, remindAt: '16:00' };
+    const health = [{ date: Y, exercises: [{ type: 'WALKING', name: 'Gehen', start: `${Y}T10:00:00`, min: 95 }] }];
+    expect(outdoorYesterday({ yday: Y, outdoor, activities: [], health })).toMatchObject({ min: 95, done: true, dayNo: 7 });
+    expect(outdoorYesterday({ yday: Y, outdoor, activities: [], health: [] })).toMatchObject({ min: 0, done: false });
+    expect(outdoorYesterday({ yday: Y, outdoor: null, activities: [], health })).toBeNull();
   });
 
   it('has nothing to say without data', () => {

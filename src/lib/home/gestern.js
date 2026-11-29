@@ -12,8 +12,7 @@
  */
 import { addDays, daysBetween } from '../flow.js';
 import { zonesWeek } from '../weekmore.js';
-import { dayOf as outdoorDay, outdoorOf } from '../outdoor.js';
-import { coveredBy } from '../flow/dieselbe.js';
+import { dayOf as outdoorDay, outdoorOf, withWatch } from '../outdoor.js';
 import { groupTodos } from '../merken.js';
 
 /** The days the usual is taken from, and the days with a value it needs. */
@@ -25,8 +24,6 @@ export const MIN_NIGHTS = 5;
 export const MIN_DIFF = 15;
 /** A value this far from your usual counts as «higher» / «lower» (share of the usual). */
 export const NEAR = 0.1;
-/** Watch workouts that are time outdoors. */
-export const WATCH_OUTDOOR = ['WALKING', 'HIKING', 'RUNNING', 'OUTDOOR_BIKE'];
 
 const fin = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
 const median = (xs) => {
@@ -159,22 +156,19 @@ export function insight({ yday, today, units, health }) {
   return null;
 }
 
-/** Idea 3, «Draussen-Challenge»: yesterday's minutes, the day of the challenge, the series, and what the watch knows but does not count (watch workouts outdoors). */
-export function outdoorYesterday({ yday, today, outdoor, activities, health }) {
+/** Idea 3, «Draussen-Challenge»: yesterday's minutes (Strava and the watch together, as everywhere: outdoor.js `withWatch`), the day of the challenge and the series. */
+export function outdoorYesterday({ yday, outdoor, activities, health }) {
   const rec = outdoorOf(outdoor);
   if (!rec?.from || rec.stopped || yday < rec.from || yday > rec.until) return null;
-  const x = outdoorDay(rec, activities, yday);
+  const acts = withWatch(activities, health);
+  const x = outdoorDay(rec, acts, yday);
   const total = daysBetween(rec.from, rec.until) + 1;
   let streak = 0;
   for (let d = yday; d >= rec.from; d = addDays(d, -1)) {
-    if (outdoorDay(rec, activities, d).done) streak++;
+    if (outdoorDay(rec, acts, d).done) streak++;
     else break;
   }
-  const row = health.find((h) => h?.date === yday);
-  const watch = (row?.exercises ?? [])
-    .filter((e) => WATCH_OUTDOOR.includes(String(e?.type ?? '').toUpperCase()) && fin(e.min) > 0 && !coveredBy(yday, e, activities))
-    .reduce((n, e) => n + Math.round(e.min), 0);
-  return { min: x.total, goal: rec.goalMin, done: x.done, dayNo: daysBetween(rec.from, yday) + 1, total, streak, watchMin: watch };
+  return { min: x.total, goal: rec.goalMin, done: x.done, dayNo: daysBetween(rec.from, yday) + 1, total, streak };
 }
 
 /** Idea 4, «Belastung gegen Plan»: planned minutes and kind, done minutes, and how many of them hard (zones 4 and 5, from the pulse of the activities). */

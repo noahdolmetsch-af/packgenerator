@@ -214,7 +214,7 @@
       </ul>
     {/if}
     {#if outdoorText}
-      <p class="ln" data-gk-outdoor>{outdoorText}{#if model.outdoor.watchMin > 0 && !model.outdoor.done}{' '}<span class="soft">{t('The watch knows {m} min walking or riding that do not count here.', { m: num(model.outdoor.watchMin) })}</span> <a href="#/flow/sports">{t('Count them?')}</a>{/if}</p>
+      <p class="ln" data-gk-outdoor>{outdoorText}</p>
     {/if}
     {#if planText}<p class="ln" data-gk-plan>{planText}</p>{/if}
     {#if model.peak}
