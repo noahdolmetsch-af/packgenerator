@@ -25,8 +25,8 @@ describe('which week', () => {
     expect(weekParam(null, '2026-10-21')).toBe('2026-10-19');
   });
   it('the default week has no ?w=', () => {
-    expect(weekHref('2026-10-19', '2026-10-21')).toBe('#/flow/review');
-    expect(weekHref(MON, '2026-10-21')).toBe('#/flow/review?w=2026-10-12');
+    expect(weekHref('2026-10-19', '2026-10-21')).toBe('#/auswerten/woche');
+    expect(weekHref(MON, '2026-10-21')).toBe('#/auswerten/woche?w=2026-10-12');
   });
 });
 

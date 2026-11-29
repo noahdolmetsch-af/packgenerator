@@ -1,4 +1,4 @@
-// «Wochenrückblick» W1–W6 (Noah 15.10.2026 «1-5 a»): Aktiv › Woche › Wochenrückblick (#/flow/review) on a
+// «Wochenrückblick» W1–W6 (Noah 15.10.2026 «1-5 a»): Aktiv › Woche › Wochenrückblick (#/auswerten/woche, was #/flow/review) on a
 // phone and a computer, in German. On a Monday the page shows the week just finished; every card draws from
 // fictional activities, Aktiv ticks, «Wi gaht's?» answers and a training plan written straight into
 // IndexedDB. ‹ › step the weeks. (The card «Kopieren für Claude» is gone with the AI helper, KI entfernen
@@ -104,10 +104,9 @@ test('Wochenrückblick: five numbers, strip, sentences, highlights and next week
   await main.locator('[data-week-glance] .go').click();
   await expect(page).toHaveURL(/#\/flow\/week$/);
   await main.locator('[data-to-review]').click();
-  await expect(page).toHaveURL(/#\/flow\/review$/);
-  await expect(main.getByRole('heading', { level: 1, name: T('Week in review') })).toBeVisible();
-  // V4a (21.11.2026, on purpose): the pages of Aktiv are chips under the tab «Training»; «Heute abhaken» is the lit one
-  await expect(page.locator('nav.psubs a[data-sub="flowhome"]:visible')).toHaveAttribute('aria-current', 'page');
+  // 29.11.2026 (Noah «3a»): the Wochenrückblick closes Auswerten › Woche
+  await expect(page).toHaveURL(/#\/auswerten\/woche$/);
+  await expect(main.getByRole('heading', { level: 2, name: T('Week in review') })).toBeVisible();
 
   // on a Monday: the week just finished
   await expect(main.locator('[data-week]')).toHaveAttribute('data-week', MON);
@@ -161,11 +160,11 @@ test('Wochenrückblick: five numbers, strip, sentences, highlights and next week
 
   // ‹ an older week, › back, › on to the running week (no › there)
   await main.locator('[data-week-prev]').click();
-  await expect(page).toHaveURL(/#\/flow\/review\?w=2026-10-05$/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche\?w=2026-10-05$/);
   await expect(main.locator('[data-week]')).toContainText('KW 41');
   await expect(main.locator('[data-wr="highs"]')).toBeVisible();
   await main.locator('[data-week-next]').click();
-  await expect(page).toHaveURL(/#\/flow\/review$/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche$/);
   await main.locator('[data-week-next]').click();
   await expect(main.locator('[data-week]')).toHaveAttribute('data-week', TODAY);
   await expect(main.locator('[data-week-next]')).toHaveCount(0);
@@ -183,7 +182,7 @@ test('Wochenrückblick: Training › Rückblick links here', async ({ page, cont
   const main = page.locator('main');
   const back = main.locator('section[aria-labelledby="back-h"]');
   await back.getByRole('link', { name: T('Week in review') }).click();
-  await expect(page).toHaveURL(/#\/flow\/review$/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche$/);
   await expect(main.locator('[data-wr="five"]')).toBeVisible();
   await expect(main.locator('[data-wr="highs"]')).toBeVisible();
   await fits(page, 'review');
@@ -193,7 +192,7 @@ test('Wochenrückblick: Training › Rückblick links here', async ({ page, cont
 test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as times, never as hours (Schritt J)', async ({ page, context }, info) => {
   const errors = await open(page, context);
   await put(page, rows());
-  await page.goto('./#/flow/review');
+  await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
   const card = main.locator('[data-rituale="week"]');
@@ -229,7 +228,7 @@ test('Wochenrückblick: «Alles, was du angelegt hast» lists daily habits, spor
   );
   r.activities.push(ride('sw1', addDays(MON, 3), { name: `${P}Schwimmen`, type: 'Swim', kind: 'swim', km: 1.2, hm: 0, movingS: 2400, effort: 30 }));
   await put(page, r);
-  await page.goto('./#/flow/review');
+  await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
   const card = main.locator('[data-alle="week"]');

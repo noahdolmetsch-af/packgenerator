@@ -1,10 +1,10 @@
 <script>
-  import { readLite } from '../../lib/actlite.js';
+  import { readLite } from '../actlite.js';
   /**
    * «Wochenrückblick» (mockups W1–W6, Noah 15.10.2026 «1-5 a»): Aktiv › Heute › Woche › Wochenrückblick.
-   *   #/flow/review           the week shown by default (weekreview.js defaultMonday: on a Monday the week
+   *   #/auswerten/woche        the week shown by default (weekreview.js defaultMonday: on a Monday the week
    *                           just finished, from Tuesday on the running week)
-   *   #/flow/review?w=<day>   the week of that day; ‹ › step a week back and forth
+   *   #/auswerten/woche?w=<day>   the week of that day; ‹ › step a week back and forth
    * Five cards: the week in five numbers (W1), the strip Monday to Sunday (W2), two or three calm sentences
    * (W3), the highlights (W4) and one suggestion for next week (W5). A card without data shows nothing.
    * Observation only.
@@ -13,32 +13,30 @@
   import { liveQuery } from 'dexie';
   import AlleAuswertungen from '../../lib/flow/AlleAuswertungen.svelte';
   import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Minus, Moon, Smile, Mountain, Timer, Zap, Star } from '@lucide/svelte';
-  import { db } from '../../lib/db.js';
-  import PageHead from '../../lib/ui/PageHead.svelte';
-  import Crumb from '../../lib/flow/kit/Crumb.svelte';
-  import KindIcon from '../../lib/strava/KindIcon.svelte';
-  import { zones } from '../../lib/strava/zones.svelte.js';
-  import { normAct, tripDays } from '../../lib/flow.js';
-  import { homeTrips } from '../../lib/home/heute.js';
-  import { rideTimeS } from '../../lib/review/fmt.js';
-  import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, hmm, typeKey } from '../../lib/training.js';
-  import { SLEEP_Q, MOOD_Q, weekParam, weekHref, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../../lib/weekreview.js';
-  import { weekSources } from '../../lib/weeksources.js';
-  import { localDay } from '../../lib/localday.js';
-  import WeekForm from '../../lib/flow/form/WeekForm.svelte';
-  import WeekMore from '../../lib/flow/WeekMore.svelte';
-  import WeekRhythm from '../../lib/flow/WeekRhythm.svelte';
-  import Zusammenhaenge from '../../lib/flow/Zusammenhaenge.svelte';
-  import AlleWoche from '../../lib/flow/AlleWoche.svelte';
-  import { alleWeek } from '../../lib/flow/alle-woche.js';
-  import { actName as flowActName } from '../../lib/flow/ui.svelte.js';
-  import WeekAnswers from '../../lib/flow/WeekAnswers.svelte';
-  import WeekWhere from '../../lib/flow/WeekWhere.svelte';
-  import WeekOlder from '../../lib/flow/WeekOlder.svelte';
-  import WeekNote from '../../lib/flow/WeekNote.svelte';
-  import GoalCheck from '../../lib/compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
-  import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
-  import { stravaName } from '../../lib/stravanames.js';
+  import { db } from '../db.js';
+  import KindIcon from '../strava/KindIcon.svelte';
+  import { zones } from '../strava/zones.svelte.js';
+  import { normAct, tripDays } from '../flow.js';
+  import { homeTrips } from '../home/heute.js';
+  import { rideTimeS } from '../review/fmt.js';
+  import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, hmm, typeKey } from '../training.js';
+  import { SLEEP_Q, MOOD_Q, weekParam, weekHref, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
+  import { weekSources } from '../weeksources.js';
+  import { localDay } from '../localday.js';
+  import WeekForm from '../flow/form/WeekForm.svelte';
+  import WeekMore from '../flow/WeekMore.svelte';
+  import WeekRhythm from '../flow/WeekRhythm.svelte';
+  import Zusammenhaenge from '../flow/Zusammenhaenge.svelte';
+  import AlleWoche from '../flow/AlleWoche.svelte';
+  import { alleWeek } from '../flow/alle-woche.js';
+  import { actName as flowActName } from '../flow/ui.svelte.js';
+  import WeekAnswers from '../flow/WeekAnswers.svelte';
+  import WeekWhere from '../flow/WeekWhere.svelte';
+  import WeekOlder from '../flow/WeekOlder.svelte';
+  import WeekNote from '../flow/WeekNote.svelte';
+  import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
+  import { t, tn, num, locale } from '../i18n.svelte.js';
+  import { stravaName } from '../stravanames.js';
 
   let { params = new URLSearchParams() } = $props();
   const today = localDay();
@@ -122,10 +120,10 @@
   );
 </script>
 
-<div class="wrv">
+<section class="wrv" id="wochenrueckblick" aria-labelledby="wr-title" data-wochenrueckblick>
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/week', label: t('Week') }]} here={t('Week in review')} />
-    <PageHead title={t('Week in review')} text={t('Observation only: what was, nothing is rated.')} />
+    <h2 id="wr-title" class="wr-h">{t('Week in review')}</h2>
+    <p class="wr-sub">{t('Observation only: what was, nothing is rated.')}</p>
     <nav class="wnav" aria-label={t('Choose the week')}>
       <a class="wstep" href={prevHref} aria-label={t('Week before')} data-week-prev><ChevronLeft size={20} aria-hidden="true" /></a>
       <span class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</span>
@@ -141,7 +139,7 @@
     {/if}
 
     <!-- Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): from Sunday on, then frozen (lernen/beobachtungen.js) -->
-    {#await import('../../lib/lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
+    {#await import('../lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
@@ -247,7 +245,7 @@
   {/if}
   <AlleAuswertungen />
   {#if whereOpen}<WeekWhere calc={sums} onclose={() => (whereOpen = false)} />{/if}
-</div>
+</section>
 
 <style>
   /* the look of the other Aktiv pages (Week.svelte): calm cards, tokens only */
@@ -255,12 +253,16 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
-    max-width: 1240px;
-    margin: 0 auto;
     min-width: 0;
   }
-  .wrv :global(.pagehead) {
+  .wr-h {
     margin: 0;
+    font-size: var(--fs-h2, 1.25rem);
+  }
+  .wr-sub {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-sub);
   }
   .ph {
     display: flex;

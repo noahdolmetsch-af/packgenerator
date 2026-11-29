@@ -133,7 +133,7 @@
       <p class="ln" data-wk-news><b>{t('New in the app:')}</b> {news === 1 ? t('1 change this week') : t('{n} changes this week', { n: news })} · <a href={NEWS_HREF}>{t('What is new')}</a></p>
     {/if}
     <div class="acts">
-      {#if any}<a class="btn hi" href="#/flow/review" onclick={opened} data-wk-go>{t('Open the review')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
+      {#if any}<a class="btn hi" href="#/auswerten/woche" onclick={opened} data-wk-go>{t('Open the review')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
       <a class="btn" href="#/week" onclick={opened} data-wk-plan><CalendarCheck size={16} aria-hidden="true" />{week.isSunday ? t('Plan next week') : t('Plan the week')}</a>
       <button type="button" class="btn q" onclick={away} data-wk-today>{t('Not today|mask')}</button>
     </div>
