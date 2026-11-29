@@ -1,6 +1,6 @@
 # Tour-Prüfung: Strecke, Taschen, Licht und Verpflegung für eine lange Nachtfahrt
 
-PR #<Nummer> · 29.11.2026 · Auftrag: Noah «A» / «damit fortfahren» (Karte und Anstiege) und «1a 2a 3a 4a 5b» (Prüfung der geplanten Tour «Neuland-Runde»); Thread «Packen nach Taschen am Bike ausbauen»
+PR #1892 · 29.11.2026 · Auftrag: Noah «A» / «damit fortfahren» (Karte und Anstiege) und «1a 2a 3a 4a 5b» (Prüfung der geplanten Tour «Neuland-Runde»); Thread «Packen nach Taschen am Bike ausbauen»
 
 ## Was ist neu
 **Strecke**
