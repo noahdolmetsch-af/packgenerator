@@ -36,7 +36,7 @@ Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wa
 - **Frag Gemini** (Assistent): Stimme, Foto und Vorlesen (#1640), Modellwahl durch den Server (#1821, #1844).
 - **Arbeitsweise:** alle Regeln an einem Ort in `docs/regeln.md`, neun Blöcke (#1680, #1694); Nachtlauf mit Morgenmeldung (#1747); Fenster passen immer in den Bildschirm (Wächter-Test).
 
-### 2.0a Vom 19. bis 22.11. Seit dem 19.11. dazugekommen (alles online)
+### 2.0a Vom 19. bis 22.11. dazugekommen (alles online)
 
 - **App vereinfachen** (Noah «1a–5a» 21.11.): Menü mit fünf Bereichen (#1368), Auswerten in fünf Reitern (#1305), «Alles hier» als eine Zeile am Seitenende (#1424), Regel «Inhalt zuerst» (#1429), Hilfen ruhiger (#1415, #1336). **KI entfernen** in Schritten (1 bis 6a: #1306, #1382, #1393, #1404, #1408, #1423), Schritt 6b wartet auf Freigabe.
 - **Abhaken im Alltag:** Gestern nachtragen und Eigene Dauer (#1384, #1347), mehrere Tage in einem Rutsch (#1385, #1389), Block-Knöpfe (#1358), Dauer nachtragen (#1405), Draussen-Challenge und eigene Challenges (#1371, #1380, #1397, #1410, #1428).
