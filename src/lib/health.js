@@ -233,10 +233,11 @@ export function latest(rows, k, today) {
 }
 
 /**
- * «Dein Normal»: the median of value k over the 30 days before «today» (at least 7 values), or null.
- * For sleep the minutes asleep.
+ * «Dein Normal» (Noah «1 a» 29.11.2026: one rule at every place): the median of value k over the 12 months (365 days)
+ * before «today», the same period as Auswerten › «Dein Normal» (at least 7 values), or null. For sleep the minutes asleep.
  */
-export function normalOf(rows, k, today, days = 30) {
+export const NORMAL_DAYS = 365;
+export function normalOf(rows, k, today, days = NORMAL_DAYS) {
   const from = addDays(today, -days);
   const vals = rows.filter((r) => r.date >= from && r.date < today).map((r) => (k === 'sleep' ? r.sleep?.asleepMin : r[k])).filter(Number.isFinite).sort((a, b) => a - b);
   if (vals.length < 7) return null;

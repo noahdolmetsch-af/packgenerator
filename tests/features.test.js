@@ -1,7 +1,7 @@
 // v0.96.0 «F1 Alles finden» (Noah «1-5 a», mockups A/B): the catalogue of every function by situation.
 import './setup/de.js'; // this test needs the German texts
 import { describe, it, expect, afterEach } from 'vitest';
-import { FEATURES, FEATURE, FEATURE_GROUPS, PAGE_GROUPS, MOMENT_GROUPS, pageOf, catalogue, seenOf, featureHref, findFeatures } from '../src/lib/features.js';
+import { BODY_FEATURES, FEATURES, FEATURE, FEATURE_GROUPS, PAGE_GROUPS, MOMENT_GROUPS, pageOf, catalogue, seenOf, featureHref, findFeatures } from '../src/lib/features.js';
 import { TIPS, TIP } from '../src/lib/tips.js';
 import { t, lang } from '../src/lib/i18n.svelte.js';
 import DE from '../src/lib/i18n/de/index.js';
@@ -110,5 +110,21 @@ describe('by moment («Heute als Begleiter» PR 6)', () => {
     const ids = groups.flatMap((g) => g.items.map((x) => x.id));
     expect(new Set(ids).size).toBe(total);
     for (const g of MOMENT_GROUPS) expect(DE[g.label], g.label).toBeTruthy();
+  });
+});
+
+describe('search for a body word (Noah «5 a» 29.11.2026)', () => {
+  it('leads with the value pages, also for HFV that no text names', () => {
+    for (const q of ['schlaf', 'sleep', 'puls', 'hrv', 'hfv', 'körper']) {
+      const ids = findFeatures(q, t).map((x) => x.featureId);
+      expect(ids.slice(0, BODY_FEATURES.length).sort(), q).toEqual([...BODY_FEATURES].sort());
+    }
+  });
+  it('a longer word is not a body word', () => {
+    const ids = findFeatures('schlafplatz', t).map((x) => x.featureId);
+    expect(ids.filter((id) => BODY_FEATURES.includes(id)).length).toBe(0);
+  });
+  it('every body function exists', () => {
+    for (const id of BODY_FEATURES) expect(FEATURE[id], id).toBeTruthy();
   });
 });
