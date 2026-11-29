@@ -56,12 +56,14 @@ export function actFor(key, live = [], log = []) {
 /** The id of the tick a workout makes: day and start, so the same workout is never ticked twice. */
 export const idOf = (day, ex) => `fl-fbl-${day}-${String(ex?.start ?? '').replace(':', '') || 'x'}`;
 
+// Tempo (29.11.2026): built once; a new Intl.DateTimeFormat for every workout cost about 0.3 s at the start of Heute on the phone
+let zurichFmt;
 /** The moment of a local day and clock time in Europe/Zurich, as an ISO string (UTC). */
 export function zurichAt(day, hhmm) {
   const [y, mo, d] = day.split('-').map(Number);
   const mins = toMin(hhmm) ?? 12 * 60;
   const wall = Date.UTC(y, mo - 1, d, Math.floor(mins / 60), mins % 60);
-  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const fmt = (zurichFmt ??= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }));
   const localAsUtc = (ms) => {
     const p = Object.fromEntries(fmt.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
     return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
