@@ -1,6 +1,6 @@
 # Tour-Seite einer fertigen Tour: Hauptsache zuerst
 
-PR #<Nummer> · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 3; Thread «Packen nach Taschen am Bike ausbauen»)
+PR #1868 · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 3; Thread «Packen nach Taschen am Bike ausbauen»)
 
 ## Was ist neu
 - Die grüne Karte «Bewertet: Rückblick gespeichert» ist eine Zeile: «Bewertet · 28. Sept.  Rückblick ändern ›».
