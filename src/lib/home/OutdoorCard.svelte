@@ -24,6 +24,9 @@
   import { resyncPhone } from '../ruhig/store.js';
   import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm } from '../outdoor.js';
   import { addDays } from '../flow.js';
+  import KursZeile from '../ui/KursZeile.svelte';
+  import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
+  import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
 
@@ -59,6 +62,12 @@
   const late = $derived(st?.phase === 'running' && !st.today.done && new Date().getHours() >= 16);
   const light = $derived(st?.phase === 'running' && d.place ? lightLine(d.place, today, st.today.left) : null);
   const totalMin = $derived(live && over ? allMin(live, d.acts, today) : 0);
+  // «Auf Kurs?» (Noah 29.11.2026 «3a»): on course while today can still be reached; days that passed stay a number. The forecast needs a few decided days.
+  const kurs = $derived(st ? challengeKurs(st, new Date().getHours() * 60 + new Date().getMinutes()) : null);
+  const forecast = $derived(st ? challengeForecast(st) : null);
+  const ended = $derived(st ? challengeEnd(st) : null); // «Ziel erreicht» (Noah 29.11.2026 «5a»): when the time is over; never a verdict about days
+  const kursText = $derived(!kurs ? '' : kurs.state === 'done' ? t('Today is reached.') : kurs.state === 'ok' ? t('{n} min are still missing today. The day counts if you get there.', { n: kurs.left }) : t('{n} min are missing today, more than the day has left. Tomorrow is a new day.', { n: kurs.left }));
+  const kursSmall = $derived(forecast ? t('If it goes on like this, it will be about {n} of {total} days on {day}.', { n: forecast.projected, total: forecast.total, day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) }) : '');
 
   const remindOn = $derived(!!d?.remind);
   // with the phone reminder on, the phone gets its new list (the day that is reached sends no reminder)
@@ -198,6 +207,10 @@
     <small class="sum">
       {tn(st.doneN, '{n} day reached', '{n} days reached')} · {t('{n} missed', { n: st.missed })}{#if st.streak > 1}{' · '}{tn(st.streak, '{n} day in a row', '{n} days in a row')}{/if} · {t('until {day}', { day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
     </small>
+    {#if kurs}<KursZeile state={kurs.state} text={kursText} small={kursSmall} data-outdoor-kurs />{/if}
+    {#if ended}
+      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name: live.name }) : t('The time of «{name}» is over. What you reached stays.', { name: live.name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
+    {/if}
     {#if st.phase === 'running' || st.phase === 'soon'}
       <span class="rem" data-outdoor-remind>
         {#if remindOn}
@@ -210,7 +223,7 @@
       </span>
     {/if}
     {#if over}
-      <span class="adds"><button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button><button type="button" class="btn sm" onclick={openSheet}>{t('Start a new one')}</button></span>
+      <span class="adds"><button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button></span>
     {/if}
   </section>
 {:else if offer && offerLine}
