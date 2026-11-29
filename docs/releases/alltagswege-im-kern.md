@@ -1,6 +1,6 @@
 # Alltagswege laufen in jedem PR
 
-PR #<Nummer> · 29.11.2026 · Auftrag: Noah «1-8» 26.11.2026, «3a» (Thread «Tests auf den neuen App-Stand bringen», Schritt 2 und 5)
+PR #1897 · 29.11.2026 · Auftrag: Noah «1-8» 26.11.2026, «3a» (Thread «Tests auf den neuen App-Stand bringen», Schritt 2 und 5)
 
 Nichts Sichtbares geändert, nur die Auswahl der Browser-Tests in einem PR und je eine Kopfzeile in sieben Testdateien.
 
