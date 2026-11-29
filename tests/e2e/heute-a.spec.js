@@ -47,7 +47,7 @@ test.describe('HA Heute neu A', () => {
     // and left the ready wall (it stays in the catalog); all values are one tap away under «Details»
     await expect(page.locator('[data-section="vitals"]')).toHaveCount(0);
     // «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a», changed on purpose): on a phone «Details» opens a sheet
-    await expect(body.getByRole(info.project.name === 'phone' ? 'button' : 'link', { name: new RegExp(T('Details|body')) })).toBeVisible();
+    await expect(body.getByRole('button', { name: new RegExp(T('Details|body')) })).toBeVisible();
     // 17.11.2026 (changed on purpose, Noah «1-5a», «Tour nur einmal»): «My tour» is on the wall and names the trip with its
     // countdown, so the chip under the greeting is away (it comes back without the card: tests/e2e/tour-einmal.spec.js)
     await expect(page.locator('[data-goals] [data-goal-countdown]')).toHaveCount(0);

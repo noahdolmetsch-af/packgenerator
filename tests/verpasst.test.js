@@ -1,3 +1,4 @@
+// Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
 import { planMissed, countsAs, movedPlan, countedPlan, addLetGo, cleanLetGo, letGoSummary } from '../src/lib/training/verpasst.js';
 

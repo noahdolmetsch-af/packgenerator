@@ -84,7 +84,7 @@ export default {
   'How ready you are today, from your activities, Fitbit and the morning check. Only to look at, no diagnosis.':
     'Wie bereit du heute bist, aus deinen Aktivitäten, Fitbit und «Wi gaht\'s?» am Morgen. Nur zum Anschauen, keine Diagnose.',
   'What counts today': 'Was heute zählt',
-  'against your normal of the last 30 days · + helps, − holds back': 'gegen dein Normal der letzten 30 Tage · + hilft, − bremst',
+  'against your normal of the last 12 months · + helps, − holds back': 'gegen dein Normal der letzten 12 Monate · + hilft, − bremst',
   '12 weeks': '12 Wochen',
   'fitness, fatigue and form · resting pulse': 'Fitness, Müdigkeit und Form · Ruhepuls',
   'Fitness|form': 'Fitness',

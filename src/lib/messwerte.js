@@ -148,12 +148,12 @@ export function weekSeries(table, key, today, n = 12) {
   });
 }
 
-/** «Dein Normal» of one value: today (or the latest day), the mean of 7 days, the median of 30 days. */
+/** «Dein Normal» of one value: today (or the latest day), the mean of 7 days, the median of the last 12 months (Noah «1 a» 29.11.2026, one rule). */
 export function normalOf(table, key, today) {
   const vals = (days) => Array.from({ length: days }, (_, i) => table.get(addDays(today, -i))?.[key]).filter((v) => fin(v) != null);
   const last = vals(7)[0] ?? null;
   const w = vals(7);
-  const s = vals(30).sort((a, b) => a - b);
+  const s = vals(365).sort((a, b) => a - b);
   const mid = s.length >> 1;
   const median = s.length >= 7 ? (s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2) : null;
   return { key, m: METRIC[key], last, mean7: w.length ? w.reduce((a, b) => a + b, 0) / w.length : null, normal: median, n: s.length };

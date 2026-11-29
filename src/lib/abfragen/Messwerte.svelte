@@ -2,7 +2,7 @@
   /**
    * «Aktiv neu» (Noah 20.10.2026: «Wir haben keine Werte zu Herzfrequenz, Puls, Leistung, Schlafdauer,
    * Aktivzonenminuten»): «Deine Messwerte» on Ich › Daten › Auswertung. Every measured value from Fitbit
-   * and Strava with its latest day, the mean of 7 days and your normal (median of 30 days), plus an arrow
+   * and Strava with its latest day, the mean of 7 days and your normal (median of the last 12 months), plus an arrow
    * when the 7 days are clearly above or below the normal. One sentence per value what it means.
    * Only to look at, no grades.
    */
@@ -27,7 +27,7 @@
 </script>
 
 <section class="ich-sec" aria-labelledby="{idp}-h" data-section="messwerte">
-  <div class="ich-h"><div><h2 id="{idp}-h">{t('Your measured values')}</h2><p class="ich-hs">{t('from Fitbit and Strava · latest day, mean of 7 days, your normal of 30 days')}</p></div></div>
+  <div class="ich-h"><div><h2 id="{idp}-h">{t('Your measured values')}</h2><p class="ich-hs">{t('from Fitbit and Strava · latest day, mean of 7 days, your normal of the last 12 months')}</p></div></div>
   <div class="card pad">
     {#if !any}
       <p class="wait">{t('No measured values yet. They come with Fitbit (Me › Fitbit) and Strava (Velo › Care › Strava).')}</p>

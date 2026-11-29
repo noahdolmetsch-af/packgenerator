@@ -131,7 +131,7 @@
   const weekPts = $derived(picked ? pts.find((p) => p.days.includes(picked)) : null);
   const weekly = $derived(!hours && pts.length > 0 && pts.length < win.days.length);
 
-  // «Gesundheitssignale» (Noah 03.11.2026): your range of the last 60 days up to the last day shown, and the runs of 3 days or more outside it
+  // «Gesundheitssignale» (Noah 03.11.2026): your range of the last 12 months (Noah «1 a» 29.11.2026, one rule) up to the last day shown, and the runs of 3 days or more outside it
   const sig = $derived.by(() => {
     if (!hasSignals(item) || hours || isDay) return null;
     const base = windowOf('all', win.to, 0, addDays(win.to, -(BAND_DAYS - 1))).days;
@@ -440,7 +440,7 @@
           <div class="ch"><h2 id="wv-sig">{t('What stands out|signals')}</h2><small>{t('observation, no diagnosis|signals')}</small></div>
           {#if sig.band}
             <p class="sigband" data-sig-band>{t('Your range: {lo} to {hi}|signals', { lo: v(item, sig.band[0]), hi: `${v(item, sig.band[1])}${unitText(item) ? ` ${unitText(item)}` : ''}` })}</p>
-            <p class="hint">{t('The middle 80 % of your last 60 days.|signals')}</p>
+            <p class="hint">{t('The middle 80 % of your last 12 months.|signals')}</p>
             {#if sig.runs.length}
               <ul class="runs">
                 {#each sig.runs as r (r.from)}
