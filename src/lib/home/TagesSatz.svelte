@@ -1,25 +1,42 @@
 <script>
-  // «Heute erholen» / «Welcher Berg ruft?» (Noah 24.11.2026 «1-5»): the one quiet sentence under the greeting (rules in tagessatz.js).
+  // «Für heute» (Noah 24.11.2026 «1-5», card 29.11.2026): the ONE recommendation of the day, right under the chips. Rules in tag/tageslage.js
+  // (the day's calculation, shared with «Gestern»), texts in tagessatz.js. From 18:00 the card looks to tomorrow, from 22:00 it is gone.
+  // It names the plan of the week and offers «Move» (never moves it by itself), «Wrong for me» notes why (only on this device), the slider
+  // «Careful / Normal / Bold» sits in «Why?». The line «Outdoors / Meditation» (variant C) lives in the card too.
   // The calculation of «Form und Erholung» loads only once the page is calm (it is big); until then nothing stands here.
   import { liveQuery } from 'dexie';
-  import { X } from '@lucide/svelte';
+  import { X, Sparkles, MoveRight } from '@lucide/svelte';
   import { db } from '../db.js';
   import { addDays } from '../health.js';
   import { loadHint } from './bodyhints.js';
   import { loadHfvHint } from './hfv-data.js';
-  import { tagesSatz, putAway, NOT_TODAY_KEY } from './tagessatz.js';
-  import { t } from '../i18n.svelte.js';
+  import { putAway, NOT_TODAY_KEY } from './tagessatz.js';
+  import { tageslage, phaseOf } from '../tag/tageslage.js';
+  import { readMut, writeMut, readPasst, addPasst, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
+  import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
+  import { toast } from '../flow/ui.svelte.js';
+  import ChallengeLine from './ChallengeLine.svelte';
+  import { t, num } from '../i18n.svelte.js';
 
-  // dry: the forecast of today is dry (true), wet (false) or unknown (null)
-  let { today, dry = null, show = true } = $props();
-  const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
+  // dry / dryNext: the forecast of today / tomorrow is dry (true), wet (false) or unknown (null); hour: the hour of the day
+  let { today, dry = null, dryNext = null, hour = 12, show = true } = $props();
   const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
-  let level = $state(null);
+  const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
+  let loaded = $state(false);
+  let ready = $state(null);
+  const base = $derived(ready?.level ?? null);
   $effect(() => {
-    if (!show) return void (level = null);
+    if (!show) {
+      loaded = false;
+      return void (ready = null);
+    }
     const d = today;
     let live = true;
-    const run = () => import('../form-data.js').then((m) => m.loadForm(d)).then((f) => live && (level = f?.ready?.level ?? null)).catch(() => live && (level = null));
+    const run = () =>
+      import('../form-data.js')
+        .then((m) => m.loadForm(d))
+        .then((f) => live && ((ready = f?.ready ?? null), (loaded = true)))
+        .catch(() => live && ((ready = null), (loaded = true)));
     const id = typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500);
     return () => {
       live = false;
@@ -27,13 +44,26 @@
       else clearTimeout(id);
     };
   });
+  // the shared read of the level for «Gestern» (same day, same value)
+  $effect(() => {
+    if (loaded) levelOfDay(today, () => Promise.resolve({ ready }));
+  });
+
+  // the plan of the week: only a look, after the page is calm
+  const pq = $derived(loaded ? liveQuery(async () => (await db.settings.get(PLAN_KEY))?.value ?? null) : null);
+  const sessions = $derived(pq ? planOf($pq) : []);
+
+  let mut = $state(readMut());
+  let passt = $state(readPasst());
+  const phase0 = $derived(phaseOf(hour));
+
   // «Welcher Berg ruft?»: on a dry day with good form the real summit (the sums of the Gipfelbuch thread load only then, and only once the page is calm)
   let ruf = $state(null);
   $effect(() => {
     const d = today;
-    if (!show || dry !== true || (level !== 'hard' && level !== 'normal')) return void (ruf = null);
+    if (!show || dry !== true || phase0 !== 'today' || (base !== 'hard' && base !== 'normal')) return void (ruf = null);
     let live = true;
-    const lv = level;
+    const lv = base;
     const run = async () => {
       try {
         const [{ bergRuft, ruftSatz }, { loadCatalog }, gb, { homeOf }] = await Promise.all([
@@ -44,7 +74,7 @@
         ]);
         const [row, home, catalog] = await Promise.all([db.settings.get(gb.GB_KEY), db.settings.get('homePlace'), loadCatalog()]);
         const r = bergRuft({ level: lv, wx: { rainMm: 0 }, home: homeOf(home?.value), book: gb.bookOf(row?.value), catalog, today: d });
-        if (live) ruf = r ? { kind: r.kind, href: r.href, text: ruftSatz(r) } : null;
+        if (live) ruf = r ? { kind: r.kind, href: r.href, text: ruftSatz(r), name: r.it.name, m: num(r.it.m ?? 0), km: Math.round(r.km) } : null;
       } catch {
         if (live) ruf = null;
       }
@@ -64,50 +94,167 @@
     }
   })();
   let away = $state(stored);
-  const line = $derived(show && !putAway(away, today) ? tagesSatz({ level, hfv: !!$hfvq, azm: level ? loadHint({ health: $hq ?? [], today }) : null, dry, ruf }) : null);
+  const azm = $derived(base ? loadHint({ health: $hq ?? [], today }) : null);
+  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions }) : null);
+  const line = $derived(lage && !putAway(away, today) ? lage.card : null);
+  const tomorrow = $derived(lage?.phase === 'tomorrow');
+
+  let hasCl = $state(false); // the line «Outdoors / Meditation» has something to show
+  let why = $state(false);
+  let Why = $state(null);
+  async function openWhy() {
+    Why ??= (await import('./FuerHeuteWarum.svelte')).default;
+    why = true;
+  }
+  let no = $state(false);
+  let No = $state(null);
+  async function openNo() {
+    No ??= (await import('./FuerHeutePasst.svelte')).default;
+    no = true;
+  }
   function putDown() {
     away = today;
     try {
       localStorage.setItem(NOT_TODAY_KEY, today);
     } catch {
-      /* the sentence just comes back after a reload */
+      /* the card just comes back after a reload */
     }
   }
+  function onmut(m) {
+    mut = m;
+    writeMut(m);
+  }
+  function onpasst(reason) {
+    passt = addPasst(today, reason);
+    putDown();
+  }
+  function onforget() {
+    clearPasst();
+    passt = [];
+  }
+
+  /** «Move»: only on a tap, to the next day, with Undo; the plan is never changed by the card itself. */
+  async function move() {
+    const s = lage?.plan;
+    if (!s) return;
+    const cur = (await db.settings.get(PLAN_KEY))?.value;
+    const all = planOf(cur);
+    const next = all.map((x) => (x.id === s.id ? { ...x, day: shiftDay(x.day, 1) } : x));
+    const save = async (list) => db.settings.put({ key: PLAN_KEY, value: planValue((await db.settings.get(PLAN_KEY))?.value, prunePlan(list, today)) });
+    await save(next);
+    toast(t('Moved to tomorrow.'), () => save(all));
+  }
+  const planText = $derived(lage?.plan && !tomorrow ? t('In your week: {name}, {min} min.', { name: lage.plan.name || t('Training|fh'), min: num(lage.plan.mins) }) : '');
 </script>
 
-{#if line}
-  <p class="day" data-say-day data-kind={line.kind}>
-    <a class="jump" href={line.href}>{line.raw ? line.text : t(line.text)}</a>
-    <button type="button" class="away" data-say-day-away onclick={putDown} aria-label={t('Not today')}><X size={14} aria-hidden="true" /></button>
-  </p>
+<section class="fh" class:solo={!line} class:empty={!line && !hasCl} aria-labelledby={line ? 'fh-h' : undefined} data-say-day={line ? '' : undefined} data-kind={line?.kind} data-fuer-heute data-phase={lage?.phase}>
+  {#if line}
+    <h2 id="fh-h" class="k"><Sparkles size={14} aria-hidden="true" />{tomorrow ? t('For tomorrow') : t('For today')}</h2>
+    <p class="ti" data-fh-title>{line.raw && !line.title ? line.text : t(line.title ?? line.text, line.vars)}</p>
+    {#if line.body}<p class="bd">{t(line.body, line.vars)}</p>{/if}
+    {#if planText}
+      <p class="plan" data-fh-plan>
+        {planText}
+        {#if lage.clash}<span class="soft">{t('That is harder than your values suggest.')}</span>{/if}
+        <button type="button" class="btn btn-link mv" onclick={move} data-fh-move><MoveRight size={14} aria-hidden="true" />{t('Move to tomorrow')}</button>
+      </p>
+    {/if}
+    <p class="acts">
+      <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
+      <button type="button" class="btn btn-link" onclick={openWhy} data-fh-why>{t('Why?')}</button>
+      <button type="button" class="btn btn-link" onclick={openNo} data-fh-no>{t('Wrong for me')}</button>
+    </p>
+    <button type="button" class="away" data-say-day-away onclick={putDown} aria-label={t('Not today')}><X size={16} aria-hidden="true" /></button>
+  {/if}
+  {#if show}<ChallengeLine {today} onhas={(v) => (hasCl = v)} />{/if}
+</section>
+
+{#if why && Why && line}
+  <Why parts={ready?.parts ?? []} {azm} title={line.title ?? line.text} {mut} shift={lage?.shift} {onmut} {onforget} onaway={putDown} onclose={() => (why = false)} />
+{/if}
+{#if no && No}
+  <No {onpasst} onclose={() => (no = false)} />
 {/if}
 
 <style>
-  /* the sentence belongs to «Things are up today» above it: close to it; the × stays at the right edge, a full touch target */
-  .day {
-    margin: -0.45rem 0 0.5rem;
+  /* «For today» (Noah 29.11.2026): the one recommendation of the day, right under the chips */
+  .fh {
+    position: relative;
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper-2, var(--paper));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .fh.empty {
+    display: none;
+  }
+  /* without the recommendation (put away, or gone in the evening) only the line «Outdoors / Meditation» stays, without its rule */
+  .fh.solo :global(.cl) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .fh p,
+  .fh h2 {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+  .k {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    font-size: var(--fs-body);
-    line-height: 1.4;
+    gap: 6px;
+    font: 700 var(--fs-small) / 1.3 var(--font-body);
+    color: var(--hi);
   }
-  .jump {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-    text-underline-offset: 0.18em;
+  .k,
+  .ti {
+    padding-right: 34px;
+  }
+  .ti {
+    margin-top: 2px;
+    font: 700 var(--fs-sub) / 1.25 var(--font-body);
+    color: var(--ink);
+  }
+  .bd {
+    color: var(--ink);
+  }
+  .plan {
+    margin-top: 4px;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .soft {
+    display: block;
+  }
+  .mv {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 6px;
+    margin-bottom: 4px;
   }
   .away {
-    flex: none;
-    display: inline-grid;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
     place-items: center;
-    min-width: 44px;
-    min-height: 44px;
-    margin: -12px 0 -12px auto;
+    width: 44px;
+    height: 44px;
     border: 0;
+    border-radius: 50%;
     background: none;
-    color: var(--muted, inherit);
+    color: var(--ink-2);
     cursor: pointer;
   }
 </style>

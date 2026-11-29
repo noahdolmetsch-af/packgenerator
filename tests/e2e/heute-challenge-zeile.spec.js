@@ -28,15 +28,15 @@ async function open(page, context, info, withChallenge) {
 const press = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.click());
 const shot = async (page, info, name) => {
   if (!process.env.SHOTS) return;
-  const box = page.locator('[data-section="haken"]');
+  const box = page.locator('[data-fuer-heute]');
   await box.scrollIntoViewIfNeeded();
   await page.locator('[data-challenge-line]').evaluate((el) => (el.style.outline = '3px solid #f08a24'));
   await page.screenshot({ path: `${process.env.SHOTS}/${name}-${info.project.name === 'phone' ? 390 : 1440}.png` });
 };
 
-test('the line sits inside the block, shows Draussen and the meditation, +30 Min adds with Undo', async ({ page, context }, info) => {
+test('the line sits inside the card Fuer heute, shows Draussen and the meditation, +30 Min adds with Undo', async ({ page, context }, info) => {
   const errors = await open(page, context, info, true);
-  const line = page.locator('[data-section="haken"] [data-challenge-line]');
+  const line = page.locator('[data-fuer-heute] [data-challenge-line]');
   await expect(line).toBeVisible();
   await expect(line.locator('[data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
   await expect(line.locator('[data-cl-med]')).toContainText(T('still open today'));
@@ -53,7 +53,7 @@ test('the line sits inside the block, shows Draussen and the meditation, +30 Min
 
 test('without a challenge the line shows only the meditation', async ({ page, context }, info) => {
   const errors = await open(page, context, info, false);
-  const line = page.locator('[data-section="haken"] [data-challenge-line]');
+  const line = page.locator('[data-fuer-heute] [data-challenge-line]');
   await expect(line).toBeVisible();
   await expect(line.locator('[data-cl-outdoor]')).toHaveCount(0);
   await expect(line.locator('[data-cl-med]')).toBeVisible();
@@ -63,7 +63,7 @@ test('without a challenge the line shows only the meditation', async ({ page, co
 
 test('the best window today: one quiet sentence under Outdoors from the hourly rain, dry until 19 in the fixture', async ({ page, context }, info) => {
   const errors = await open(page, context, info, true);
-  const line = page.locator('[data-section="haken"] [data-challenge-line]');
+  const line = page.locator('[data-fuer-heute] [data-challenge-line]');
   await expect(line.locator('[data-cl-window]')).toHaveText(T('Dry until {h}:00 today.', { h: 19 }));
   await shot(page, info, 'zeile-fenster');
   expect(errors).toEqual([]);
