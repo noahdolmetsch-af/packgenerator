@@ -11,7 +11,7 @@
   import { keyOf } from './atlas.js';
   import { matches, facets, switchCounts, sorted, statusOf, activeCount, newFilter, MAX_DAYS, SORTS } from './atlas-view.js';
   import { savedIdOf, saveFilter, renameFilter, deleteFilter, putAtlas } from './atlas-store.js';
-  import { statusText, tileOf, placeLine, kmText, hmText } from './atlas-text.js';
+  import { statusText, tileOf, placeLine, kmText, hmText, artName } from './atlas-text.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { t, tn } from '../i18n.svelte.js';
 
@@ -44,7 +44,9 @@
   const pills = $derived([
     ...(filter.show !== 'all' ? [{ k: 'show', label: filter.show === 'fav' ? t('Favourites|race') : t('Registered|race'), off: () => setF({ show: 'all' }) }] : []),
     ...(filter.q.trim() ? [{ k: 'q', label: `«${filter.q.trim()}»`, off: () => setF({ q: '' }) }] : []),
+    ...filter.art.map((a) => ({ k: `a${a}`, label: artName(a), off: () => setF({ art: filter.art.filter((x) => x !== a) }) })),
     ...filter.surface.map((s) => ({ k: `s${s}`, label: s, off: () => setF({ surface: filter.surface.filter((x) => x !== s) }) })),
+    ...filter.support.map((s) => ({ k: `u${s}`, label: s, off: () => setF({ support: filter.support.filter((x) => x !== s) }) })),
     ...filter.land.map((l) => ({ k: `l${l}`, label: l, off: () => setF({ land: filter.land.filter((x) => x !== l) }) })),
     ...(dayText ? [{ k: 'd', label: dayText, off: () => setF({ dmin: 1, dmax: MAX_DAYS }) }] : []),
     ...(filter.opens30 ? [{ k: 'o30', label: t('Opens in the next 30 days'), off: () => setF({ opens30: false }) }] : []),

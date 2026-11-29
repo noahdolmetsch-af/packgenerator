@@ -9,7 +9,8 @@
   import { raceHref } from './parts.js';
   import { statusOf } from './atlas-view.js';
   import { statusText, longDay, daysLabel, kmText, hmText } from './atlas-text.js';
-  import { hmBasis } from './atlas.js';
+  import { hmBasis, goalOf } from './atlas.js';
+  import { CITIES } from './atlas-cities.js';
   import { wakeable, wakeDays } from './atlas-wecker.js';
   import { t, locale } from '../i18n.svelte.js';
   const dayShort = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -32,6 +33,18 @@
       [t('Last edition|race'), [row.date2026, row.edition].filter(Boolean).join(' · ')],
     ].filter(([, v]) => v),
   );
+  const goal = $derived(goalOf(row));
+  const goalText = $derived(goal.kind === 'point' ? goal.city || t('Goal on the map') : goal.kind === 'loop' ? t('Same as the start (loop)') : t('Not known yet'));
+  const goalPick = $derived(goal.kind === 'point' && CITIES.some((c) => c[0] === row.goalCity) ? row.goalCity : goal.kind === 'loop' ? '|loop' : goal.kind === 'point' ? '|file' : '');
+  const de = $derived(locale().startsWith('de'));
+  const places = $derived([...CITIES].sort((a, b) => (de ? a[0] : a[1]).localeCompare(de ? b[0] : b[1])));
+  function setGoal(v) {
+    if (v === '|file' || v === goalPick) return;
+    if (v === '') return onmark({ goalCity: '', goalLat: null, goalLon: null, loop: false, goalMine: true });
+    if (v === '|loop') return onmark({ goalCity: '', goalLat: null, goalLon: null, loop: true, goalMine: true });
+    const c = CITIES.find((x) => x[0] === v);
+    if (c) onmark({ goalCity: c[0], goalLat: c[2], goalLon: c[3], loop: false, goalMine: true });
+  }
   const canWake = $derived(wakeable(row, today));
   const wakeList = $derived(row.wecker ? wakeDays(row, today).map((w) => dayShort(w.day)).join(', ') : '');
   function save() {
@@ -51,6 +64,16 @@
     <dl class="ad-dl">
       {#each facts as [k, v, hint] (k)}<div><dt>{k}</dt><dd>{v}{#if hint}<small class="ad-hint" data-atlas-detail-hint>{hint}</small>{/if}</dd></div>{/each}
     </dl>
+    <label class="ad-goal" data-atlas-detail-goal>
+      <span>{t('Goal|race')}</span>
+      <select class="inp" value={goalPick} onchange={(e) => setGoal(e.currentTarget.value)} data-atlas-goal-select>
+        <option value="">{t('Not known yet')}</option>
+        <option value="|loop">{t('Same as the start (loop)')}</option>
+        {#if goalPick === '|file'}<option value="|file">{goalText}</option>{/if}
+        {#each places as c (c[0])}<option value={c[0]}>{de ? c[0] : c[1]}</option>{/each}
+      </select>
+    </label>
+    {#if goal.kind === 'point' && row.goalSource}<p class="ad-wake" data-atlas-detail-goalsrc>{t('Goal from {source}, checked {day}.', { source: row.goalSource, day: row.goalChecked ? longDay(row.goalChecked) : '–' })}</p>{/if}
     {#if row.note}<p class="ad-note">{row.note}</p>{/if}
     {#if row.url}<a class="btn" href={row.url} target="_blank" rel="noopener noreferrer" data-atlas-detail-link><ExternalLink size={16} aria-hidden="true" />{t('To the organiser')}</a>{/if}
     {#if row.urlLast || row.urlMore}
@@ -124,6 +147,13 @@
     margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .ad-goal {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
   }
   .ad-here {
     margin: 0;
