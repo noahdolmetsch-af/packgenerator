@@ -1,7 +1,7 @@
 // «Dein Tag und deine Woche» (Noah 27.11.2026, Fragen 8 bis 12, 18 und 22): src/lib/flow/tagwoche-text.js, TagWocheKarte.svelte
 export default {
   'Your day and your week': 'Dein Tag und deine Woche',
-  'Against your own usual, not against a goal. Without measured minutes the ticks are counted.': 'Gegen dein eigenes Übliches, nicht gegen ein Ziel. Wo Minuten fehlen, werden die Haken gezählt.',
+  'Against your own usual, not against a goal. Without measured minutes the ticks are counted. A tap on a sentence shows the ticks behind it.': 'Gegen dein eigenes Übliches, nicht gegen ein Ziel. Wo Minuten fehlen, werden die Haken gezählt. Ein Tipp auf einen Satz zeigt die Haken dahinter.',
   'Nothing to say yet. After a few weeks of ticks this card shows more.': 'Noch nichts zu sagen. Nach ein paar Wochen mit Haken zeigt diese Karte mehr.',
   'Today|tw': 'Heute',
   'Yesterday|tw': 'Gestern',

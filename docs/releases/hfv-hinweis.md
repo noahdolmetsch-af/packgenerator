@@ -11,7 +11,7 @@ PR #<Nummer> · 29.11.2026 · Auftrag: Noah «1a 2b 3a 4a 5a plus die 4 Ideen»,
 - **Hinweiszeile auf Heute (Noah «1b 2b 3b 4a 5a», 29.11.2026 19:25):** Neu «Erholung tief»: Schlaf oder HFV liegen deutlich unter deinem eigenen Üblichen der letzten 12 Monate (zum Beispiel «Dein Schlaf war 4 h 50, 2 h 10 weniger als üblich. Ein ruhigerer Tag passt.»). Es bleibt eine Zeile; lösen mehrere aus, steht klein «+ 1 weitere ›». Feste Reihenfolge: Erholung tief, Ruhepuls hoch, HFV hoch, Zonenminuten, Licht. Jede Zeile hat «Ansehen» und «Heute nicht». Der neue Hinweis lässt sich unter «Was auffällt» ausschalten.
 - **Vorschläge:** Eine «normale» Tagesantwort liest sich bei hoher HFV wie «bereit» (Satz unter dem Gruss); im Wochenplan rückt die nächste harte Einheit auf heute; auf «Bereit für heute?» am Tourmorgen steht «Gut erholt: HFV … ms».
 - **Ideen:** (1) Nach 20 Tagen mit HFV und Morgen-Energie bietet Auswerten «… ms als meine Grenze nehmen» an; (2) Auswerten sagt, wie viele Tage die HFV nach einer Fahrt von 3 Stunden oder mehr bis zu deinem Üblichen braucht; (3) die Wochenkarte hat eine Zeile «HFV diese Woche: im Mittel … ms, … über deinem Üblichen».
-- In der ganzen App heisst es auf Deutsch jetzt «HFV» statt «HRV» (Namensliste Nr. 74). Der englische Quelltext behält «HRV».
+- In der ganzen App heisst es auf Deutsch jetzt «HFV» statt «HRV» (Namensliste Nr. 76). Der englische Quelltext behält «HRV».
 
 ## Was fällt weg oder rutscht tiefer
 - Die HFV stand an vierter Stelle im Band; jetzt steht sie vorn, Ruhepuls, Zonenminuten, Schlaf und Schritte rutschen eine Stelle tiefer.
