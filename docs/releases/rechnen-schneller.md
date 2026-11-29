@@ -1,6 +1,6 @@
 # Heute rechnet beim Start weniger (Datums- und Zeitrechnungen sparen)
 
-PR (Nummer folgt) · 29.11.2026 · Auftrag: Noah «a» 29.11.2026 16:32 (Thread «App doppelt so schnell machen», Ziel «schneller, so schnell als möglich», Paket 2)
+PR #1878 · 29.11.2026 · Auftrag: Noah «a» 29.11.2026 16:32 (Thread «App doppelt so schnell machen», Ziel «schneller, so schnell als möglich», Paket 2)
 
 ## Was ist neu
 - **Nichts Sichtbares geändert, nur das Rechnen beim Start.** Das Profil des Starts mit Noahs Daten (Handy 390 × 4 gebremst) zeigte: Wochen, Ziele, Ringe und Meilensteine addieren und zählen Tage tausendfach, und jedes Mal baute der alte Code ein Datum und einen Text daraus. Neu merkt sich `src/lib/daymath.js` jede Antwort (Tag → Tageszahl, Tageszahl → Text); `addDays`, `daysBetween` (flow.js), `shiftDay` (training.js) und der Wochentag in flowms.js nutzen sie, mit denselben Ergebnissen.
