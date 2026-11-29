@@ -97,7 +97,6 @@ export default {
   'Save GPX': 'GPX speichern',
   'Not for me': 'Nicht für mich',
   'Open Dreams': 'Träume öffnen',
-  'Next: keep it as a dream, then plan it on its day from Dreams.': 'Als Nächstes: als Traum merken und dann unter Träume auf einen Tag planen.',
   '«{name}» is hidden. It will not come back as a suggestion.': '«{name}» ist ausgeblendet. Sie kommt nicht mehr als Vorschlag.',
   '«{name}» is already one of your dreams.': '«{name}» ist schon einer deiner Träume.',
   '«{name}» is kept under Dreams.': '«{name}» ist unter Träume gemerkt.',

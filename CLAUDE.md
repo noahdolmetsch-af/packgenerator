@@ -66,6 +66,7 @@ Noah writes German and is not a developer. Write replies to him in simple German
 - To run one shard by hand: `npx playwright test tests/e2e/gesamttest --project=desktop --shard=1/2 --workers=2`.
 - Tests read their lists (blocks, categories, labels) from the app source instead of keeping copies.
 - Afterwards run `git checkout -- qa/` (tests write screenshots there).
+- **Hurdles for new tests** (Noah «1-8» 26.11.2026, step 4, `docs/tests.md`): a new test file names its area in the first lines (`// Bereich: <Name>`, names in `docs/tests.md`) and has no `waitForTimeout` (wait for state); `tests/test-huerden.test.js` fails otherwise, the old stock is in `tests/huerden-basis.json`. `node scripts/test-seite.mjs <page>` lists every test that names a page.
 - Test dates use calendar-day arithmetic in Europe/Zurich, never `Date.now() + n*864e5`. Test titles are ASCII only (no ü ä ö « »).
 - For «today» in app code, use `localDay()` (src/lib/localday.js), not `toISOString().slice(0,10)`.
 - **Shared parts** (Noah «1-8» 26.11.2026 08:43, Block 7, `docs/decisions/pr-auswahl-gemeinsame-teile.md`): a PR that changes the side bar, the tabs, the page head, the window system or the global styles also runs the Wächter for all pages and windows and every test that hangs on these parts. They are listed in `SHARED_PARTS` in `scripts/ci-scope.mjs`; a new shared part goes into `SHARED_PARTS`, a new Wächter into `SHARED_WAECHTER`, the everyday paths into `CORE_SPECS`.

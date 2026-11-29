@@ -275,4 +275,4 @@ export function gpxOf(t, title = '') {
 }
 
 /** The tour as a dream (title, a note with km and climb, the source link). Used by «Keep as a dream». */
-export const dreamTextOf = (t) => `${t.km} km, +${t.up} m · SchweizMobil ${t.route}`;
+export const dreamTextOf = (t) => `${t.km} km, +${t.up} m · ${t.src === 'osm' ? 'OpenStreetMap' : `SchweizMobil ${t.route}`}`;

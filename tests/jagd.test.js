@@ -14,6 +14,11 @@ describe('goalOf', () => {
     expect(g.cantons[0]).toEqual({ kt: 'ZH', name: 'Zürich', all: 2, been: 1, open: 1 });
     expect(g.cantons[1]).toMatchObject({ kt: 'AG', open: 0 });
   });
+  it('counts the new ones of the last 12 months from a start day (the pace of «Auf Kurs?»)', () => {
+    const visited = new Map([['a', { day: '2026-03-01' }], ['b', { day: '2026-12-01' }], ['c', { day: '2025-05-05' }]]);
+    expect(goalOf(ITEMS, visited, '2026', {}, '2025-12-02').last12).toBe(2);
+    expect(goalOf(ITEMS, visited, '2026').last12).toBe(0); // without a start day nothing is counted
+  });
   it('an empty list is zero, not an error', () => {
     expect(goalOf([], new Map(), '2026')).toMatchObject({ total: 0, been: 0, pct: 0, cantons: [] });
   });
