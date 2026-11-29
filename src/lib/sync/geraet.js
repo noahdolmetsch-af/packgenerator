@@ -34,6 +34,9 @@ export const GERAET_DATEIEN = {
   'App.svelte': 'laufend',
   'booking/Book.svelte': 'privat',
   'lib/DataPanel.svelte': 'laufend',
+  'lib/TestBar.svelte': 'laufend', // Testkopie (?test): «Reset» clears the test keys of this tab's copy
+  'lib/testboot.js': 'laufend', // Testkopie: its own keys (test:) instead of the real ones
+  'lib/testmodus.js': 'laufend', // Testkopie: the tab remembers that it is a test copy
   'lib/anpassen.js': 'bewusst',
   'lib/assistent/PlanHelp.svelte': 'laufend',
   'lib/assistent/offen.js': 'bewusst',

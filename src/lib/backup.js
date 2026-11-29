@@ -1,6 +1,7 @@
 import Dexie from 'dexie';
 import { DATA_TABLES, SCHEMA_VERSION, DEVICE_SETTINGS } from './db.js';
 import { t } from './i18n.svelte.js';
+import { TEST_MODE } from './testmodus.js';
 import { backupText } from './backupcrypt.js'; // Paket Q #135: locked with a password when switched on
 import { own } from './ownlive.svelte.js';
 
@@ -31,7 +32,7 @@ export async function buildBackup(db) {
   for (const name of DATA_TABLES) tables[name] = (await db.table(name).toArray()).filter((r) => !deviceOnly(name, r));
   // v0.34.0 (L10): when the data in this file last changed, so the other device can say "newer" or "older".
   const lastChange = await lastChangeOf(db);
-  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), ...(lastChange ? { lastChange } : {}), tables };
+  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), ...(lastChange ? { lastChange } : {}), ...(TEST_MODE ? { testkopie: true } : {}), tables };
 }
 
 /**
@@ -42,6 +43,8 @@ export function validateBackup(data) {
   const problems = [];
   if (!data || typeof data !== 'object') return [t('The file is not a JSON object.')];
   if (data.app !== APP_ID) problems.push(t('This is not a Pack Generator backup file.'));
+  // «Testkopie» (?test): a file made in the test copy holds made-up data and never goes into the real app
+  if (data.testkopie && !TEST_MODE) problems.push(t('This file comes from the test copy (made-up data). It does not belong in your real app.'));
   if (typeof data.schemaVersion !== 'number') problems.push(t('The file has no schema version.'));
   else if (data.schemaVersion > SCHEMA_VERSION)
     problems.push(t('The file comes from a newer version of the app. Update the app first.'));
@@ -136,7 +139,7 @@ export const LAST_IMPORT = 'lastImport';
 
 /** File name for a backup, e.g. "pack-generator-2026-10-04.json". */
 export function backupFileName(date = new Date()) {
-  return `${APP_ID}-${date.toISOString().slice(0, 10)}.json`;
+  return `${APP_ID}${TEST_MODE ? '-testkopie' : ''}-${date.toISOString().slice(0, 10)}.json`;
 }
 
 /* ---------- backup reminder (Noah, 4.10.2026, answer 10a) ---------- */

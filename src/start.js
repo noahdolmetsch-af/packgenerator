@@ -53,6 +53,7 @@ import { loadLists, watchLists } from './lib/lists.js';
 import { watchHelloButtons } from './lib/home/hallobuttons.js'; // Gruss B: the user's own buttons of the greeting
 import { settling } from './lib/settled.js';
 import { applyClock } from './lib/demo.js';
+import { TEST_MODE } from './lib/testmodus.js';
 import { trackChanges } from './lib/backup.js';
 import { folderBackupSupported, watchForChanges } from './lib/folderBackup.js';
 import { initTheme } from './lib/theme.svelte.js';
@@ -80,6 +81,9 @@ import { watchSync } from './lib/sync/auto.svelte.js';
 import { watchUpdates } from './lib/swupdate.js';
 import FirstStart from './lib/firststart/FirstStart.svelte';
 import { mayAsk } from './lib/firststart.js';
+
+// «Testkopie» (?test, testmodus.js): the made-up data goes in on the first start, before anything reads the tables
+if (TEST_MODE) await (await import('./lib/testdaten.js')).ensureTestData(db).catch((err) => console.warn('testdaten', err));
 
 // «Aktivitäten-Zusammenfassung» (actlite.js): checks the small table of the activities before the first list reads it; builds it in the background when it is missing
 startLite(db);
@@ -187,7 +191,7 @@ settling(async () => {
   const madeCopy = await snapshotOnStart(db, { current: __APP_VERSION__, seen: seenVersion }).catch((err) => (console.warn('snapshot', err?.name ?? err), false));
   // Noah 31.10.2026 «2a»: after an update the same state also goes into the downloads folder as a file
   // (switch in Ich › App maintenance). The browser may ask once; if it refuses, nothing else happens.
-  if (madeCopy && (await readMaint(db).catch(() => ({ dl: false }))).dl && !(await db.table('meta').get('demo'))) setTimeout(() => downloadBackup(db).catch(() => {}), 10_000); // later, so the start of the app is never held up
+  if (madeCopy && (await readMaint(db).catch(() => ({ dl: false }))).dl && !TEST_MODE && !(await db.table('meta').get('demo'))) setTimeout(() => downloadBackup(db).catch(() => {}), 10_000); // later, so the start of the app is never held up
   await tidyData(db);
   await markFirstStart(db).catch(() => {}); // BF7: a first install checks a month later
 })

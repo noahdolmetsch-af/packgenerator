@@ -1,4 +1,5 @@
 import { backupText } from './backupcrypt.js';
+import { TEST_MODE } from './testmodus.js';
 import { buildBackup, backupFileName, DEVICE_SETTINGS } from './backup.js';
 import { DATA_TABLES } from './db.js';
 
@@ -26,7 +27,7 @@ const MIN_GAP_MS = 30_000;
 /** How long to wait before the next write: the quiet time of a burst, but not sooner than the gap after the last write. */
 export const waitFor = (now, lastEnd, delay = DELAY_MS, gap = MIN_GAP_MS) => Math.max(delay, lastEnd ? lastEnd + gap - now : 0);
 
-export const folderBackupSupported = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+export const folderBackupSupported = typeof window !== 'undefined' && 'showDirectoryPicker' in window && !TEST_MODE; // «Testkopie» (?test): never writes into the folder of the real backup
 
 /** Ask the user to pick a folder and remember it. */
 export async function chooseFolder(db) {
