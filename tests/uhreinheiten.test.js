@@ -1,3 +1,4 @@
+// Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
 import { watchActs, withWatch } from '../src/lib/flow/uhreinheiten.js';
 import { sessionState } from '../src/lib/training/inhalt/inhalt-woche.js';

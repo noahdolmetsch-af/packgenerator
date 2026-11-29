@@ -1,3 +1,4 @@
+// Bereich: Heute
 import { describe, it, expect } from 'vitest';
 import { dayNum, dayText, shiftDays, weekdayOf } from '../src/lib/daymath.js';
 import { addDays, daysBetween } from '../src/lib/flow.js';
