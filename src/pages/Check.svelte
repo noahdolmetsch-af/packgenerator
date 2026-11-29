@@ -174,12 +174,13 @@
           {@render morningEvening()}
           {@render weekSoFar()}
         {:else}
+          <!-- Noah «3 a» 29.11.2026: what the watch measured last night stands first, next to the questions about it -->
+          {@render night()}
           {@render morningQs()}
           {@render suggest()}
           {@render lastEvening()}
           {@render done()}
           {@render todayView()}
-          {@render night()}
         {/if}
       </div>
     {:else}
@@ -189,7 +190,7 @@
           {@render done()}
         </div>
         <div class="col">
-          {#if evening}{@render dayNumbers()}{@render morningEvening()}{@render weekSoFar()}{:else}{@render suggest()}{@render todayView()}{@render night()}{/if}
+          {#if evening}{@render dayNumbers()}{@render morningEvening()}{@render weekSoFar()}{:else}{@render night()}{@render suggest()}{@render todayView()}{/if}
         </div>
       </div>
     {/if}

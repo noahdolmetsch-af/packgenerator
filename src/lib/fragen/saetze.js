@@ -92,7 +92,7 @@ export function limit(key, a) {
   if (a.state === 'few') return t('Nothing is guessed. The question answers itself as soon as there is enough data.');
   switch (key) {
     case 'koerper':
-      return t('Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 60 days.', { n: a.n });
+      return t('Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 12 months.', { n: a.n });
     case 'tempo':
       return t('Observation, not a cause. Routes can differ. {a} against {b} days with a ride.', { a: a.nNow, b: a.nPrev });
     case 'tour':
@@ -110,7 +110,7 @@ export function limit(key, a) {
 
 /** How it was counted («Warum?»). */
 export const HOW = {
-  koerper: () => t('Your usual range is the middle 80 % of your last 60 days (the 10th to the 90th percentile). «Above» or «below» means at least 3 days in a row outside it. It needs {n} days with a value.', { n: MIN_VALUES }),
+  koerper: () => t('Your usual range is the middle 80 % of your last 12 months (the 10th to the 90th percentile). «Above» or «below» means at least 3 days in a row outside it. It needs {n} days with a value.', { n: MIN_VALUES }),
   tempo: () => t('The mean of the speed of your ride days in the last 90 days against the 90 days before. It needs {n} ride days on each side.', { n: MIN_SIDE }),
   tour: () => t('The mean of sleep and resting pulse in the 7 days before the start of your last finished tour against the days after its end. It needs {n} days after the tour.', { n: MIN_AFTER }),
   zusammen: () => t('The sleep of the night after a day with distance against the night after the other days, over the last 4 months. It needs {n} nights on each side.', { n: MIN_NIGHTS }),

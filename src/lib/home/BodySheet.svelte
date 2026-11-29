@@ -1,9 +1,9 @@
 <script>
   /**
-   * «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»): on a phone «Dein Körper heute» opens this sheet
-   * instead of leaving Heute. Per value a ring (where today stands between the lowest and the highest value of
+   * «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»): «Details» of «Dein Körper heute» opens this sheet
+   * instead of leaving Heute (on every screen since Noah «2 a» 29.11.2026; before only on a phone). Per value a ring (where today stands between the lowest and the highest value of
    * the last 4 weeks), the mean of this week next to the week before, and «All body values» for the full page.
-   * The computer keeps the tile as it is. Observation only: no colour for good or bad (body.js bodyWeek).
+   * Observation only: no colour for good or bad (body.js bodyWeek).
    */
   import { liveQuery } from 'dexie';
   import { ArrowUp, ArrowDown, ArrowRight, ChevronRight, X } from '@lucide/svelte';
@@ -59,7 +59,7 @@
     <p class="note">{t('No body values in the last 4 weeks yet.')}</p>
   {/if}
   <div class="acts">
-    <a class="btn hi" href="#/me/insights" onclick={() => (open = false)} data-sheet-all>{t('All body values')}<ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="btn hi" href="#/flow/stats/hr" onclick={() => (open = false)} data-sheet-all>{t('All body values')}<ChevronRight size={16} aria-hidden="true" /></a>
     <button type="button" class="btn btn-link" onclick={() => (open = false)}>{t('Close')}</button>
   </div>
 </dialog>

@@ -85,6 +85,11 @@ test('Auffaellt: within the normal nothing stands out; the limit can be changed'
   const card = page.locator('[data-auffaellt]');
   await expect(card).toHaveAttribute('data-auffaellt-state', 'none');
   await expect(card.locator('[data-auffaellt-mark]')).toHaveCount(0);
+  // Noah «1 a» 29.11.2026: the newest 51 lies above the usual 48 to 49, so the card says so with the range and the period instead of «within your normal»
+  const note = card.locator('[data-auffaellt-note="rhr"]');
+  await expect(note).toContainText('über deinem Üblichen der letzten 12 Monate');
+  await expect(note).toContainText('48 bis 49');
+  await expect(card).not.toContainText('liegt in deinem Normal');
   await card.locator('[data-auffaellt-how] summary').click();
   await card.locator('[data-auffaellt-delta]').fill('2');
   await card.locator('[data-auffaellt-delta]').dispatchEvent('change');
