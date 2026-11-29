@@ -11,6 +11,7 @@
    * The rules are pure and tested (lib/weekreview.js).
    */
   import { liveQuery } from 'dexie';
+  import AlleAuswertungen from '../../lib/flow/AlleAuswertungen.svelte';
   import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Minus, Moon, Smile, Mountain, Timer, Zap, Star } from '@lucide/svelte';
   import { db } from '../../lib/db.js';
   import PageHead from '../../lib/ui/PageHead.svelte';
@@ -244,6 +245,7 @@
       {/if}
     </div>
   {/if}
+  <AlleAuswertungen />
   {#if whereOpen}<WeekWhere calc={sums} onclose={() => (whereOpen = false)} />{/if}
 </div>
 
