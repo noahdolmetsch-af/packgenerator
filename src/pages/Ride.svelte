@@ -444,7 +444,19 @@
   const hh = (hm) => hm?.slice(0, 2).replace(/^0/, '') ?? '';
   const span = (b) => `${hh(b.from)}–${hh(b.to)}`;
   const tempText = (b) => (b.temp ? (b.temp.lo === b.temp.hi ? `${b.temp.lo} °C` : `${b.temp.lo}–${b.temp.hi} °C`) : '');
-  const wearText = (b, n) => (n === 0 ? (b.wear.length ? t('Start with {list}', { list: b.wear.map((w) => w.name).join(', ') }) : t('Every-ride clothes')) : [b.on.length ? t('On: {list}', { list: b.on.map((w) => w.name).join(', ') }) : '', b.off.length ? t('Off: {list}', { list: b.off.map((w) => w.name).join(', ') }) : ''].filter(Boolean).join(' · ') || t('No change'));
+  // Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 2): the tiles «Wear» and «Eat» of the «Jetzt» card name at most
+  // three things and «all 6 ›»; the longer lines (next block, all blocks) stay whole. `cap` is the number of things shown.
+  const CAP = 3;
+  const wearN = (b, n) => (n === 0 ? b.wear.length : b.on.length + b.off.length);
+  const wearText = (b, n, cap = Infinity) => {
+    const names = (list, room) => list.slice(0, Math.max(0, room)).map((w) => w.name);
+    if (n === 0) return b.wear.length ? t('Start with {list}', { list: names(b.wear, cap).join(', ') }) : t('Every-ride clothes');
+    const on = names(b.on, cap);
+    const off = names(b.off, cap - on.length);
+    return [on.length ? t('On: {list}', { list: on.join(', ') }) : '', off.length ? t('Off: {list}', { list: off.join(', ') }) : ''].filter(Boolean).join(' · ') || t('No change');
+  };
+  // which block has its tile opened to the whole list (a new block closes it again)
+  let allTile = $state({ wear: -1, eat: -1 });
   // Klick-Rundgang 22.10.2026 H07: dark without a light on the trip: one tap packs your own lamp (with Undo)
   const ownLight = $derived(items.find((i) => i.category === 'light' && isInventory(i) && !(trip?.entries ?? []).some((e) => e.itemId === i.id)) ?? null);
   let lightAdded = $state(null);
@@ -464,8 +476,8 @@
   // packed to eat and the eating reminder of the trip, instead of «Nichts geplant»
   const packedFood = $derived(onTrip.filter(({ item }) => item.category === 'food' && !item.perHours && !item.waterL).map(({ item }) => nameOf(item)));
   const eatPlan = $derived(trip ? tripEat(trip) : { on: false });
-  const foodText = (b) =>
-    b.food.map((f) => `${f.n} × ${f.name}`).join(', ') ||
+  const foodText = (b, cap = Infinity) =>
+    b.food.slice(0, cap).map((f) => `${f.n} × ${f.name}`).join(', ') ||
     (packedFood.length ? [t('From your bag: {list}', { list: packedFood.slice(0, 3).join(', ') + (packedFood.length > 3 ? ' …' : '') }), eatPlan.on ? t('every {n} min', { n: eatPlan.every }) : ''].filter(Boolean).join(' · ') : t('Nothing planned'));
   const lightText = (b) => (!b.light ? t('Not needed') : b.light.kind === 'on' ? (b.light.km == null ? t('On from about {time}', { time: b.light.at }) : t('On from about {time} (km {km})', { time: b.light.at, km: b.light.km })) : b.light.kind === 'off' ? (b.light.km == null ? t('On until about {time}', { time: b.light.at }) : t('On until about {time} (km {km})', { time: b.light.at, km: b.light.km })) : t('Dark the whole block'));
   // v0.40.0: the one word of a block in the list: rain, light or a change of clothes, else nothing.
@@ -605,9 +617,9 @@
   {#if $tripsQ}<p class="parked-solo"><button type="button" class="btn" onclick={() => (parkedOpen = true)} data-uw-parked><Bike size={20} aria-hidden="true" />{t('Bike parked')}</button></p>{/if}
 {:else}
 <div class="ride trip-page">
-  <TripBand {trip} tab="ride" {kicker} compact action={main.kind ? go : noteMain ? noteBtn : null} aside={main.kind ? pen : noteMain ? dayAside : null} extra={endLink} stateMore={running ? dayOf : ''} stepText={noteMain ? dayOf : ''} hint={main.kind === 'start' && openRide ? t('A recording of this trip is running since {time}. The blocks and the arrival count from then.', { time: nowStart }) : main.kind === 'start' ? t('Tap when you set off: the blocks and the arrival then count from now.') : main.kind === 'last' ? t('End the trip when you are back home.') : noteMain ? nextLine : ''} />
+  <TripBand {trip} tab="ride" {kicker} compact action={main.kind ? go : noteMain ? noteBtn : null} aside={main.kind ? pen : noteMain ? dayAside : null} extra={endLink} stateMore={running ? dayOf : ''} stateWord={running ? t('On the way') : ''} stepText={noteMain ? dayOf : ''} hint={main.kind === 'start' && openRide ? t('A recording of this trip is running since {time}. The blocks and the arrival count from then.', { time: nowStart }) : main.kind === 'start' ? t('Tap when you set off: the blocks and the arrival then count from now.') : main.kind === 'last' ? t('End the trip when you are back home.') : noteMain ? nextLine : ''} />
   <!-- «Unterwegs sichtbar» (332 Use Cases, Noah 24.10.2026 «2b»): parts far down the page as jump chips right under the band -->
-  <QuickLinks label={t('On this page')} links={[{ key: 'eat', jump: '#eat-h', label: t('Eat reminder') }, { key: 'here', jump: '#spur-h', label: t('I am here') }, { key: 'water', jump: '[data-fold="water"]', label: t('Water and food') }, { key: 'sky', jump: '[data-fold="sky"]', label: t('Sun, moon and places') }, { key: 'convert', jump: '[data-fold="convert"]', label: t('Route for other devices') }, { key: 'now', jump: '#now-h', label: t('The overview on the way') }, { key: 'record', jump: '.btn.rec', label: t('Record the route') }, { key: 'komoot', jump: '[data-komoot-row]', label: t('komoot tour on On the way') }, { key: 'night', jump: '[data-uw-night]', label: t('Good night') }, { key: 'parked', jump: '[data-uw-parked]', label: t('Bike parked') }, { key: 'later', jump: '[data-note-later]', label: t('Check later') }]} />
+  <QuickLinks label={t('On this page')} links={[{ key: 'eat', jump: '#eat-h', label: t('Eat reminder') }, { key: 'here', jump: '#spur-h', label: t('I am here') }, { key: 'water', jump: '[data-fold="water"]', label: t('Water and food') }, { key: 'note', jump: '#note-h', label: t('Note for the debrief') }, { key: 'wx', jump: '#wx-h', label: t('Weather on the way') }, { key: 'chg', jump: '#chg-h', label: t('Charge tonight') }, { key: 'sky', jump: '[data-fold="sky"]', label: t('Sun, moon and places') }, { key: 'convert', jump: '[data-fold="convert"]', label: t('Route for other devices') }, { key: 'now', jump: '#now-h', label: t('The overview on the way') }, { key: 'record', jump: '.btn.rec', label: t('Record the route') }, { key: 'komoot', jump: '[data-komoot-row]', label: t('komoot tour on On the way') }, { key: 'night', jump: '[data-uw-night]', label: t('Good night') }, { key: 'parked', jump: '[data-uw-parked]', label: t('Bike parked') }, { key: 'later', jump: '[data-note-later]', label: t('Check later') }]} />
   {#if ahead}
     <!-- v0.67.0 (U002, Ü4a): before the start On the way is a calm waiting state, not a loop back to Pack. -->
     {@const n = daysFrom(today, trip.startDate)}
@@ -632,11 +644,6 @@
        tonight's charging and «Mehr» (what is where, the evening, the stage). -->
   <div class="tp-grid2 r">
     <div class="col">
-      <!-- Impeccable (Noah 18.10.2026): from day 2 of a running trip the open base check
-           is one quiet line, so the days and «Jetzt» come into the first screen. -->
-      {#if !trip.finished && !Array.isArray(trip.packs)}<BaseCheck {trip} {bike} compact={bcCompact} />{/if}
-      <!-- Paket K #280 + #206 «Bereit für heute?» with the listening tip, on the tour day -->
-      {#if tripDay}{#await import('../lib/unterwegs/Bereit.svelte') then m}<m.default {trip} />{:catch}{/await}{/if}
       <!-- Paket W (Noah 20.10.2026 «2a 3a»): plan B when heavy rain or a storm comes, tonight's check-in -->
       {#if !trip.finished && st}<RideDoor {trip} {st} {nextSt} onhome={() => (homeOpen = true)} />{/if}
       <!-- Paket SP 1126: on the start morning, what goes in only now -->
@@ -664,9 +671,11 @@
           {#if nowWx?.then || sunset || nowB.wxFrom === 'trip'}<p class="wxsub num">{[nowWx?.then, sunset ? t('Sunset {time}', { time: sunset }) : '', nowB.wxFrom === 'trip' ? t('trip weather') : ''].filter(Boolean).join(' · ')}</p>{/if}
           {#if nowB.note}<p class="bn tp-small">{nowB.note}</p>{/if}
           {#if !nowB.rest}
+            {@const wearAll = allTile.wear === nowIdx}
+            {@const eatAll = allTile.eat === nowIdx}
             <ul class="tiles">
-              <li><Shirt size={20} aria-hidden="true" /><div><span class="lab">{t('Wear')}</span><span class="val">{wearText(nowB, nowIdx)}</span></div></li>
-              <li><Utensils size={20} aria-hidden="true" /><div><span class="lab">{t('Eat')}</span><span class="val">{foodText(nowB)}</span>{#if nowB.food.some((f) => f.short)}<small class="warn">{t('Not enough on the bike: from here on, buy {list} on the way', { list: nowB.food.filter((f) => f.short).map((f) => `${f.short} × ${f.name}`).join(', ') })}</small>{/if}</div></li>
+              <li class:wide={wearText(nowB, nowIdx).length > 30}><Shirt size={20} aria-hidden="true" /><div><span class="lab">{t('Wear')}</span><span class="val">{wearText(nowB, nowIdx, wearAll ? Infinity : CAP)}</span>{#if !wearAll && wearN(nowB, nowIdx) > CAP}<button type="button" class="tp-link tall" onclick={() => (allTile.wear = nowIdx)} data-tile-all="wear">{t('all {n} ›', { n: wearN(nowB, nowIdx) })}</button>{/if}</div></li>
+              <li class:wide={foodText(nowB).length > 30}><Utensils size={20} aria-hidden="true" /><div><span class="lab">{t('Eat')}</span><span class="val">{foodText(nowB, eatAll ? Infinity : CAP)}</span>{#if !eatAll && nowB.food.length > CAP}<button type="button" class="tp-link tall" onclick={() => (allTile.eat = nowIdx)} data-tile-all="eat">{t('all {n} ›', { n: nowB.food.length })}</button>{/if}{#if nowB.food.some((f) => f.short)}<small class="warn">{t('Not enough on the bike: from here on, buy {list} on the way', { list: nowB.food.filter((f) => f.short).map((f) => `${f.short} × ${f.name}`).join(', ') })}</small>{/if}</div></li>
               <li><Droplet size={20} aria-hidden="true" /><div><span class="lab">{t('Drink')}</span><span class="val num">{t('about {n} L', { n: num(nowB.drinkL) })}</span>{#if refillText(nowB)}<small>{refillText(nowB)}</small>{/if}</div></li>
               <li><Lightbulb size={20} aria-hidden="true" /><div><span class="lab">{t('Light')}</span><span class="val" class:warn={nowB.light && !bp.lights.length}>{lightText(nowB)}</span>{#if nowB.light && !bp.lights.length}<small class="warn">{t('no light on this trip')}</small>{#if ownLight}<button type="button" class="btn sm lightadd" onclick={packLight} data-pack-light><Plus size={16} aria-hidden="true" />{t('Pack a light: {name}', { name: nameOf(ownLight) })}</button>{:else}<a class="tp-link lightadd" href="#/pack">{t('Add a light in Plan')}</a>{/if}{:else if lightAdded}<small class="ok" role="status">{t('{name} packed.', { name: lightAdded.name })} <button type="button" class="tp-link" onclick={undoLight}>{t('Undo')}</button></small>{:else if nowB.light}<details class="lamps"><summary><small>{tn(bp.lights.length, '{n} lamp with you', '{n} lamps with you')}</small><ChevronRight class="chev" size={14} aria-hidden="true" /></summary><small class="lamplist">{names(bp.lights)}</small></details>{/if}</div></li>
             </ul>
@@ -704,6 +713,13 @@
       {:else if !st.km}
         <p class="card tp-muted noroute">{t('No route yet. Load the GPX in')} <a href="#/pack">{t('Plan|stage')}</a> {t('under "Trip conditions" (••• menu).')}</p>
       {/if}
+
+      <!-- Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 2): «Jetzt» stands right under the step bar; the base check
+           (from day 2 one quiet line, Noah 18.10.2026) and «Bereit für heute?» (one line, «Mehr ›» opens the signs and
+           the listening tip) follow below it. -->
+      {#if !trip.finished && !Array.isArray(trip.packs)}<BaseCheck {trip} {bike} compact={bcCompact} />{/if}
+      <!-- Paket K #280 + #206 «Bereit für heute?» with the listening tip, on the tour day -->
+      {#if tripDay}{#await import('../lib/unterwegs/Bereit.svelte') then m}<m.default {trip} fold />{:catch}{/await}{/if}
 
       <!-- Paket K «Unterwegs»: the helpers for the day on the bike, big buttons (also with gloves).
            «Touren sichtbar» (Noah 24.10.2026): right under «Jetzt», so they stand in the first screens on the phone -->
@@ -986,6 +1002,8 @@
   .tiles li > :global(svg) { margin-top: 2px; color: var(--ink-2); }
   .tiles small { display: block; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
   .tiles .val { font-weight: 600; }
+  .tiles li.wide { grid-column: 1 / -1; }
+  .tiles .tall { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-small); }
   /* Impeccable Unterwegs 2: the lamps behind one line, so the four tiles stay the same size */
   .lamps summary { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -8px 0 -12px; cursor: pointer; list-style: none; color: var(--ink-2); }
   .lamps summary::-webkit-details-marker { display: none; }
