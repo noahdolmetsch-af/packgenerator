@@ -13,7 +13,6 @@
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import TileHead from './TileHead.svelte';
-  import ChallengeLine from './ChallengeLine.svelte';
   import { hakenPick } from './haken.js';
   import { t } from '../i18n.svelte.js';
 
@@ -33,7 +32,6 @@
   <section class="hk surf" aria-labelledby="hk-h" data-section="haken">
     <TileHead icon={Check} id="hk-h" title={t('Tick off today')} side={t('{done} of {total}|haken', { done: pick.done, total: pick.total })} />
     <TickGrid states={pick.shown} {today} cols={3} compact dense onmed={(s) => (medFor = s.act.id)} />
-    <ChallengeLine {today} />
     <a class="lk" href="#/flow" data-haken-all>{t('All|haken')}<ChevronRight size={16} aria-hidden="true" /></a>
   </section>
 {/if}
