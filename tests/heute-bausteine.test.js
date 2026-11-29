@@ -1,3 +1,4 @@
+// Bereich: Heute
 // Heute in Bausteine (Noah 29.11.2026 «a»): Wächter für die Form. Jeder Baustein in src/lib/home/heute/bausteine dockt sich selbst an
 // (Platz und Reihenfolge im Modul-Skript), und alles, was die Bausteine bei Heute ablesen, gibt es auch (setHeute in Home.svelte).
 import { describe, it, expect } from 'vitest';
