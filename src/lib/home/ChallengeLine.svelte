@@ -27,7 +27,8 @@
   import { buzz, doneBuzz } from '../bedienung.svelte.js';
   import { tickFlash } from '../ui/rowout.js';
 
-  let { today } = $props();
+  // onhas(true|false): the card «Für heute» hides its frame while this line has nothing to show
+  let { today, onhas = null } = $props();
 
   /* the challenge */
   const oq = $derived(
@@ -100,6 +101,9 @@
   const start = $derived(main ? (done ? { ...main, minutes: 10 } : main) : null);
   const clock = $derived(!!clockState.tm);
   const showMed = $derived(!!mst && !!data);
+  $effect(() => {
+    onhas?.(!!(running || showMed));
+  });
 </script>
 
 {#if running || showMed}

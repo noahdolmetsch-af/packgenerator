@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
 import { MIN_CHIPS, FEELS, feelId, canSetMinutes, withMinutes, withFeel, parseMinutes, setMinutes, MAX_MIN } from '../src/lib/flow/feel.js';
 import { createDb } from '../src/lib/db.js';
+import { changeEntry } from '../src/lib/flowdb.js';
 import { buildBackup, restoreBackup, validateBackup } from '../src/lib/backup.js';
 
 const e = { id: 'fl-1', actId: 'run', day: '2026-11-19', at: '2026-11-19T07:00:00.000Z', n: 1 };
@@ -78,5 +79,23 @@ describe('the new field «feel» and the backup', () => {
     const file = { app: 'pack-generator', schemaVersion: 1, tables: { flowLog: [{ ...e, id: 'fl-x', min: 20 }] } };
     await restoreBackup(db, file, 'replace');
     expect(await db.flowLog.get('fl-x')).toEqual({ ...e, id: 'fl-x', min: 20 });
+  });
+});
+
+describe('two quick chips on «Geschafft» (Fix 29.11.2026): every change is made on what the database holds', () => {
+  it('taking the feeling back and picking a new duration right after each other keeps both', async () => {
+    const db = createDb('feel-race');
+    await db.flowLog.put({ ...e, id: 'fl-race', min: 45, feel: 'good' });
+    // both chips are tapped before the page has drawn the first change: no await between the two calls
+    await Promise.all([changeEntry(db, 'fl-race', (row) => withFeel(row, 'good')), changeEntry(db, 'fl-race', (row) => withMinutes(row, 60))]);
+    expect(await db.flowLog.get('fl-race')).toEqual({ ...e, id: 'fl-race', min: 60 });
+  });
+  it('the other order gives the same row, and an entry that is gone stays gone', async () => {
+    const db = createDb('feel-race2');
+    await db.flowLog.put({ ...e, id: 'fl-race', min: 45, feel: 'good' });
+    await Promise.all([changeEntry(db, 'fl-race', (row) => withMinutes(row, 60)), changeEntry(db, 'fl-race', (row) => withFeel(row, 'good'))]);
+    expect(await db.flowLog.get('fl-race')).toEqual({ ...e, id: 'fl-race', min: 60 });
+    expect(await changeEntry(db, 'fl-none', (row) => withFeel(row, 'hard'))).toBeNull();
+    expect(await db.flowLog.get('fl-none')).toBeUndefined();
   });
 });
