@@ -31,8 +31,11 @@ test('the map of the app lists places, searches and leads to a function', async 
   await page.locator('[data-am-filter="all"]').click();
   await expect(page.locator('[data-am-place="trips"]')).not.toHaveAttribute('open', '');
   await page.locator('[data-am-place="trips"] > summary').click();
+  // the tab «Abenteuer» holds the pages of Träume too (more than five pages): open it if it starts closed
+  await page.locator('[data-am-tab="dreams"]').evaluate((d) => { d.open = true; });
   // a page opened on this device turns its point into a filled dot
-  await page.locator('[data-am-point="#/trips/vorschlaege"]').click();
+  // (since 29.11.2026 the pages of Träume are one row of the tab «Abenteuer», with the address of Träume)
+  await page.locator('[data-am-tab="dreams"] a.am-pg[href="#/trips/dreams"]').click();
   // the visit counts once the title of the page stands still (PinMarks.svelte, about 1 s) and is then written to the settings:
   // wait for that entry itself, not for a guessed time (a fixed 1.5 s ran out on the loaded CI machines)
   await expect
@@ -43,13 +46,13 @@ test('the map of the app lists places, searches and leads to a function', async 
           const get = (key) => new Promise((ok) => (db.transaction('settings').objectStore('settings').get(key).onsuccess = (e) => ok(e.target.result)));
           const mine = [await get('quickLinks.used.phone'), await get('quickLinks.used.computer')];
           db.close();
-          return mine.some((r) => r?.value?.opened?.['#/trips/vorschlaege']);
+          return mine.some((r) => r?.value?.opened?.['#/trips/dreams']);
         }),
       { message: 'the opened page is remembered on this device' },
     )
     .toBe(true);
   await page.goto('./#/me/karte');
-  await expect(page.locator('[data-am-point="#/trips/vorschlaege"]')).toHaveAttribute('data-am-mark', 'open');
+  await expect(page.locator('[data-am-tab="dreams"] a.am-pg[href="#/trips/dreams"]')).toHaveAttribute('data-am-mark', 'open');
 
   await page.locator('[data-am-search]').fill('datenschutz');
   const item = page.locator('[data-am-item="f.privacy"]');

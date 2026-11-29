@@ -84,4 +84,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 76 | Die nächtliche Herzfrequenzvariabilität von Fitbit (`hrvMs`) und der Hinweis auf Heute, wenn sie hoch ist | HRV, Herzratenvariabilität, Variabilität | **«HFV»** (Noah 29.11.2026, «alle 4»); der Hinweis heisst **«HFV-Hinweis auf Heute»**; im Englischen des Quelltexts bleibt `HRV` als Schlüssel, im Deutschen steht überall «HFV» |
 | 77 | Die ganze Kopie der App mit erfundenen Daten zum freien Spielen (`?test`) | Testmodus, Demo-Kopie, Staging | **«Testkopie»** (Noah 29.11.2026 «a»); die geführte Spielwiese darin und daneben heisst weiter **«Ausprobieren»** |
 
+| 70 | Der Reiter von Touren, der vorher «Träume» hiess, mit den Chips Erlebt, Als Nächstes und Träume | Träume (als Reiter), Erlebtes, Nächstes | **«Abenteuer»** für den Reiter (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»); die Wunschtouren heissen weiter «Träume» (dritter Chip). «Los» ist der eine Knopf, der einen guten Tag zur Tour macht; «Festhalten» legt ein Abenteuer mit Foto und Zeile ab; «Auslöser» ist das, worauf ein Traum wartet |
+
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.

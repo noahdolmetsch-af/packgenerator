@@ -11,7 +11,7 @@ import { HOME } from './know/heimat.js';
 /** The pages that show the card (page keys as pageKey writes them); one PR per area adds its pages. */
 export const ON_PAGES = [
   // PR 11, area «Lust» (the thinnest in the content check of 01.11.2026)
-  '#/me/frei/lust', '#/me/frei/reise', '#/me/frei/wesentlich', '#/me/frei/nacht', '#/me/compass', '#/trips/dreams', '#/inspiration',
+  '#/me/frei/lust', '#/me/frei/reise', '#/me/frei/wesentlich', '#/me/frei/nacht', '#/me/compass', '#/trips/dreams', '#/trips/abenteuer', '#/trips/abenteuer/naechstes', '#/inspiration',
   // PR 15, area «Unterwegs»: On the way, before you leave, mountain, weather, ski start (not Live, not Heute)
   '#/ride', '#/ride/abfahrt', '#/mountain', '#/wetter', '#/ski/start',
   // PR 14, area «Zurück» (after a trip). '#/debrief/:trip' comes with PR 21

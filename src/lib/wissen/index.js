@@ -16,5 +16,6 @@ import zurueck from './zurueck.js';
 import alltag from './alltag.js';
 import app from './app.js';
 import offen from './offen.js';
+import abenteuer from './abenteuer.js';
 
-export const WISSEN = { ...koerper, ...lust, ...packen, ...planen, ...unterwegs, ...velo, ...zurueck, ...alltag, ...app, ...offen };
+export const WISSEN = { ...koerper, ...lust, ...packen, ...planen, ...unterwegs, ...velo, ...zurueck, ...alltag, ...app, ...offen, ...abenteuer };

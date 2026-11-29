@@ -44,10 +44,10 @@ test('Dreams forward: second tab, a dream that fits now, links to New ground', a
   await page.goto('./#/trips');
   await ready(page);
 
-  // 1. Träume comes right after the overview in the tabs of Touren
+  // 1. Träume comes right after the overview in the tabs of Touren (since 29.11.2026 as the third chip of the tab «Abenteuer», which stands there)
   const order = await page.evaluate(() => {
     const hrefs = [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
-    return { dreams: hrefs.indexOf('#/trips/dreams'), templates: hrefs.indexOf('#/pack/templates') };
+    return { dreams: hrefs.indexOf('#/trips/abenteuer'), templates: hrefs.indexOf('#/pack/templates') };
   });
   expect(order.dreams).toBeGreaterThan(-1);
   expect(order.dreams).toBeLessThan(order.templates);
