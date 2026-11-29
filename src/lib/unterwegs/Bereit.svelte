@@ -15,6 +15,7 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { startsTomorrow } from './morgen.js';
   import Morgen from './Morgen.svelte';
+  import { HFV_KEY, cleanHfv } from '../home/hfv.js';
   import { readiness, kmByDay, LEVEL_TEXT, SHORT_TEXT, LISTEN_KEY, tipsOf, tipsFor, addTip, renameTip, dropTip } from './bereit.js';
   import { HeartPulse, Headphones, ExternalLink, Plus, Pencil, Trash2, Check, ChevronRight } from '@lucide/svelte';
   import './unterwegs.css';
@@ -32,8 +33,11 @@
   const actQ = liveQuery(() => readLite(db, (T) => T.where('day').aboveOrEqual(from).toArray()));
   const ridesQ = liveQuery(() => db.rides.toArray());
   const tipsQ = liveQuery(() => db.settings.get(LISTEN_KEY));
+  const hfvQ = liveQuery(() => db.settings.get(HFV_KEY));
+  // the limit of the HFV hint (Noah 29.11.2026 «4a»): a night over it makes «ok» a «well recovered»
+  const hfvLimit = $derived(cleanHfv($hfvQ?.value).on ? cleanHfv($hfvQ?.value).min : null);
 
-  const r = $derived(readiness({ health: $healthQ ?? [], km: kmByDay($actQ ?? [], ($ridesQ ?? []).filter((x) => (x.date ?? '') >= from)), today }));
+  const r = $derived(readiness({ health: $healthQ ?? [], km: kmByDay($actQ ?? [], ($ridesQ ?? []).filter((x) => (x.date ?? '') >= from)), today, hfvLimit }));
   const domain = $derived(domainOf(trip));
   // Paket 4 «Bereit für morgen?»: on the evening before, the card asks about tomorrow and adds hints
   const tomorrow = $derived(startsTomorrow(trip, today));
@@ -108,7 +112,7 @@
   <details class="card uw-ready uw-fold lv-{r.level}" data-bereit={r.level}>
     <summary>
       <span class="ib" aria-hidden="true"><HeartPulse size={20} /></span>
-      <span class="grow"><b class="hd">{title || t('Ready for today?')}</b><span class="line">{t(SHORT_TEXT[r.level])}</span></span>
+      <span class="grow"><b class="hd">{title || t('Ready for today?')}</b><span class="line">{r.good ? t('Well recovered: HRV {v} ms', { v: r.good.v }) : t(SHORT_TEXT[r.level])}</span></span>
       <span class="more">{t('More|ready')}<ChevronRight class="chev" size={16} aria-hidden="true" /></span>
     </summary>
     <div class="in">
@@ -125,7 +129,7 @@
     <span class="ib" aria-hidden="true"><HeartPulse size={20} /></span>
     <div class="grow">
       <h2 id="ready-h-{trip.id}" class="sh">{tomorrow ? t('Ready for tomorrow?') : title || t('Ready for today?')}</h2>
-      <p class="line">{t(LEVEL_TEXT[r.level])}</p>
+      <p class="line">{r.good ? (r.good.n != null ? t('Well recovered: HRV {v} ms, above your usual {n}. Enjoy the ride.', { v: r.good.v, n: r.good.n }) : t('Well recovered: HRV {v} ms. Enjoy the ride.', { v: r.good.v })) : t(LEVEL_TEXT[r.level])}</p>
     </div>
   </div>
   {#if r.signs.length}

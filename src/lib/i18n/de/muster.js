@@ -18,7 +18,7 @@ export default {
   'Most steps|patterns': 'Meiste Schritte',
   'Longest sleep|patterns': 'Längster Schlaf',
   'Most active zone minutes|patterns': 'Meiste Aktivzonen-Minuten',
-  'Highest HRV|patterns': 'Höchste HRV',
+  'Highest HRV|patterns': 'Höchste HFV',
   'today|patterns': 'heute',
   'yesterday|patterns': 'gestern',
   '{n} days ago|patterns': 'vor {n} Tagen',

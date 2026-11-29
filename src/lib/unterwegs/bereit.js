@@ -24,12 +24,14 @@ export function kmByDay(activities = [], rides = []) {
 /**
  * health: rows of healthDays ({ date, sleep: { asleepMin }, hrvMs, restingHr }), sorted by date;
  * km: { day: km } ; today: 'YYYY-MM-DD'.
- * → { level: 'none' | 'ok' | 'easy' | 'short', signs: [{ key, text, vars }], data: bool }
- *   signs are English keys for t() with their numbers.
+ * → { level: 'none' | 'ok' | 'easy' | 'short', signs: [{ key, text, vars }], data: bool, good: { v, n } | null }
+ *   signs are English keys for t() with their numbers. good: on a level «ok» the HRV of the last night is at or over `hfvLimit` (the limit of the
+ *   HFV hint, hfv.js; null = no limit, no good sign): the card then says «well recovered».
  */
-export function readiness({ health = [], km = {}, today }) {
+export function readiness({ health = [], km = {}, today, hfvLimit = null }) {
   const signs = [];
   let data = false;
+  let good = null; // «HFV in den Vordergrund» (Noah 29.11.2026 «4a»): a high HRV is the one good sign, said as «well recovered»
   const night = latest(health, 'sleep', today);
   if (night && night.date >= addDays(today, -1) && Number.isFinite(night.sleep?.asleepMin)) {
     data = true;
@@ -42,6 +44,7 @@ export function readiness({ health = [], km = {}, today }) {
     data = true;
     const n = normalOf(health, 'hrvMs', today);
     if (n && hrvRow.hrvMs < n * 0.85) signs.push({ key: 'hrv', text: 'HRV {v} ms, lower than usual ({n})', vars: { v: Math.round(hrvRow.hrvMs), n: Math.round(n) } });
+    else if (hfvLimit != null && hrvRow.hrvMs >= hfvLimit) good = { v: Math.round(hrvRow.hrvMs), n: n ? Math.round(n) : null };
   }
   const hrRow = latest(health, 'restingHr', today);
   if (hrRow && hrRow.date >= addDays(today, -1) && Number.isFinite(hrRow.restingHr)) {
@@ -59,7 +62,7 @@ export function readiness({ health = [], km = {}, today }) {
     if (last3 >= 60 && last3 > usual3 * 1.6) signs.push({ key: 'load', text: '{km} km in the last 3 days, more than usual', vars: { km: Math.round(last3) } });
   }
   const level = !data ? 'none' : signs.length === 0 ? 'ok' : signs.length === 1 ? 'easy' : 'short';
-  return { level, signs, data };
+  return { level, signs, data, good: level === 'ok' ? good : null };
 }
 
 /** The one line of a level (English keys). */

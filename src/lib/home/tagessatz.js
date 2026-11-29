@@ -12,12 +12,15 @@ export const NOT_TODAY_KEY = 'tagessatzNichtHeute';
 /**
  * level: 'rest' | 'easy' | 'normal' | 'hard' (readiness().level, already the answer of the day) or null.
  * azm: loadHint() of bodyhints.js or null (zone minutes of the last 7 days far from your usual week).
+ * hfv: true when the HRV of today is high (hfv-data.js loadHfvHint): a «normal» level then reads like «hard».
  * dry: true / false when the forecast of today is known (dayDry), null when unknown.
  * ruf: the mountain that calls (gipfelbuch-ruft.js: { text, href, kind }, text already in the user's language) or null.
  * → { kind, text, href, raw? } | null. `text` is an English key for t(), unless `raw` (then it is already translated); href is a hash address.
  */
-export function tagesSatz({ level = null, azm = null, dry = null, ruf = null } = {}) {
-  if (!level) return null;
+export function tagesSatz({ level: given = null, azm = null, dry = null, ruf = null, hfv = false } = {}) {
+  if (!given) return null;
+  // «HFV in den Vordergrund» (Noah 29.11.2026 «4a»): a high HRV (hfv.js) makes a «normal» day a «hard» one: today works well, which mountain calls?
+  const level = given === 'normal' && hfv ? 'hard' : given;
   const busyWeek = azm?.dir > 0;
   if (level === 'rest') return { kind: 'rest', text: 'Rest today: your values say so quietly.', href: '#/flow/form' };
   if (level === 'easy') return { kind: 'easy', text: 'An easy day: a calm ride or a walk fits.', href: '#/flow/form' };

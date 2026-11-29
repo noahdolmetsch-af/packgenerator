@@ -20,7 +20,7 @@ export default {
     'Pick a day and see pause, short, long (and the plan, if one is planned that day) side by side': 'Wähle einen Tag und sieh Pause, kurz, lang (und den Plan, falls an dem Tag etwas geplant ist) nebeneinander',
     'Aktiv › Form und Erholung, the card «What if …».': 'Aktiv › Form und Erholung, die Karte «Was wäre, wenn …».',
     'Every number comes with a range (all coming loads 25 % lower or higher), so you see how sure it is': 'Jede Zahl hat eine Spanne (alle kommenden Belastungen 25 % tiefer oder höher), so siehst du, wie sicher sie ist',
-    'Only fitness, fatigue and form: resting pulse, HRV and sleep cannot be predicted, so they are left out': 'Nur Fitness, Müdigkeit und Form: Ruhepuls, HRV und Schlaf lassen sich nicht vorhersagen, darum fehlen sie',
+    'Only fitness, fatigue and form: resting pulse, HRV and sleep cannot be predicted, so they are left out': 'Nur Fitness, Müdigkeit und Form: Ruhepuls, HFV und Schlaf lassen sich nicht vorhersagen, darum fehlen sie',
     'Short and long session: set the minutes and the zone yourself': 'Kurze und lange Einheit: Minuten und Zone stellst du selbst ein',
     'Open Aktiv › Form und Erholung and scroll to «What if …».': 'Öffne Aktiv › Form und Erholung und scrolle zu «Was wäre, wenn …».',
     'Pick tomorrow: three columns, Pause, Short, Long, with the form the day after, after 3 and after 7 days.': 'Wähle morgen: drei Spalten, Pause, Kurz, Lang, mit der Form am Tag danach, nach 3 und nach 7 Tagen.',

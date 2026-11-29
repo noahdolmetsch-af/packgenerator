@@ -24,6 +24,9 @@
   import { NEWS_INDEX_ALL } from '../whatsnew.js';
   import { NEWS_HREF } from '../know/wasneu.js';
   import { weekSources } from '../weeksources.js';
+  import { hfvTable, HFV_LOOK_DAYS } from './hfv.js'; // «HFV in den Vordergrund» idea 3: one line about the week's HRV
+  import { weekHfv } from '../auswerten/hfv.js';
+  import { addDays } from '../health.js';
   import WeekWhere from '../flow/WeekWhere.svelte';
   import SurpriseLines from '../wohl/SurpriseLines.svelte'; // Paket P #256: surprises of the week (carried here from the Sunday window, Schritt F)
   import { t, tn, num } from '../i18n.svelte.js';
@@ -49,8 +52,9 @@
             db.trips.toArray(),
             db.settings.get(OUTDOOR_KEY),
           ]);
+          const hfvRows = db.healthDays ? await db.healthDays.where('date').between(addDays(today, -HFV_LOOK_DAYS - 7), today, true, true).toArray() : [];
           const more = await weekSources(db, today); // rides, usual durations and Fitbit days of the shared week calculation (weekcalc.js)
-          return { ...more, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), outdoor: outdoorOf(outdoor?.value), tripDays: tripDays(homeTrips(trips), today) };
+          return { ...more, hfvRows, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), outdoor: outdoorOf(outdoor?.value), tripDays: tripDays(homeTrips(trips), today) };
         })
       : null,
   );
@@ -67,6 +71,7 @@
   const usual = $derived(data && week ? usualWeek(data, week.monday, shiftDay(week.monday, 6)) : null);
   // «Wochenstand» (Noah 24.11.2026 «1-3»): one quiet line, Outdoors and meditation of the finished week, only to look at
   const stand = $derived(data && week ? weekStand({ rec: data.outdoor, acts: data.acts, log: data.log, medIds: data.flowActs.filter(isMedAct).map((a) => a.id), monday: week.monday, sunday: week.sunday }) : null);
+  const hw = $derived(data && week ? weekHfv(hfvTable(data.hfvRows), week.monday, shiftDay(week.monday, 6)) : null);
   let whereOpen = $state(false);
   const open = $derived(src && week?.isSunday ? cardOpen(weekClose(buildWeek({ ...src, forecast: null, monday: week.monday, today }).days, week.monday, today)) : { n: 0, titles: [] });
   const news = $derived(week ? cardNews(NEWS_INDEX_ALL, week) : 0);
@@ -107,6 +112,9 @@
           {#if stand.outdoor && stand.med}{' · '}{/if}
           {#if stand.med}<span data-wk-stand-med>{tn(stand.med.days, 'Meditation on {n} day', 'Meditation on {n} days')}</span>{/if}
         </p>
+      {/if}
+      {#if hw}
+        <p class="ln" data-wk-hfv>{hw.diff > 0 ? t('HRV this week: {v} ms on average, {d} above your usual.', { v: num(hw.v), d: num(hw.diff) }) : hw.diff < 0 ? t('HRV this week: {v} ms on average, {d} below your usual.', { v: num(hw.v), d: num(-hw.diff) }) : t('HRV this week: {v} ms on average, about your usual.', { v: num(hw.v) })}</p>
       {/if}
       {#if usual}
         <p class="ln" data-wk-usual>{t('Your usual week: {h} h, {km} km, {n} sessions.', { h: hmm(usual.secs), km: num(usual.km), n: num(Math.round(usual.n)) })}</p>

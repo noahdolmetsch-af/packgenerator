@@ -57,7 +57,7 @@ export default {
   'Between two hard days there are usually {u}; the last one was {s} ago ({n} hard days in the last 120 days).': 'Zwischen zwei harten Tagen liegen bei dir meist {u}; der letzte ist {s} her ({n} harte Tage in den letzten 120 Tagen).',
   // Frage 15: Gefühl gegen den Tag danach
   'How hard it felt': 'Wie hart es sich anfühlte',
-  'HRV the day after': 'HRV am Tag danach',
+  'HRV the day after': 'HFV am Tag danach',
   'Days you felt «hard»': 'Tage, die sich «hart» anfühlten',
   'Days you felt «light» or «good»': 'Tage, die sich «leicht» oder «gut» anfühlten',
   '{n} day with «hard»': '{n} Tag mit «hart»',

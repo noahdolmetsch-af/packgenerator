@@ -6,12 +6,14 @@
   import { db } from '../db.js';
   import { addDays } from '../health.js';
   import { loadHint } from './bodyhints.js';
+  import { loadHfvHint } from './hfv-data.js';
   import { tagesSatz, putAway, NOT_TODAY_KEY } from './tagessatz.js';
   import { t } from '../i18n.svelte.js';
 
   // dry: the forecast of today is dry (true), wet (false) or unknown (null)
   let { today, dry = null, show = true } = $props();
   const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
+  const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
   let level = $state(null);
   $effect(() => {
     if (!show) return void (level = null);
@@ -62,7 +64,7 @@
     }
   })();
   let away = $state(stored);
-  const line = $derived(show && !putAway(away, today) ? tagesSatz({ level, azm: level ? loadHint({ health: $hq ?? [], today }) : null, dry, ruf }) : null);
+  const line = $derived(show && !putAway(away, today) ? tagesSatz({ level, hfv: !!$hfvq, azm: level ? loadHint({ health: $hq ?? [], today }) : null, dry, ruf }) : null);
   function putDown() {
     away = today;
     try {

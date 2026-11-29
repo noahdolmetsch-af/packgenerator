@@ -14,6 +14,8 @@
   import { afterMorning, stampOf } from '../abfragen.js';
   import { bodyToday, bodyWeek, BANNER_KEYS } from './body.js';
   import { bodyHint, NO_KEY, noOf } from './bodyhints.js';
+  import { HFV_KEY, hfvWording, hfvSpark, cleanHfv } from './hfv.js';
+  import { loadHfvHint } from './hfv-data.js';
   import { cleanSettings, SETTINGS_KEY } from '../flow/form/auffaellt.js';
   import { MARKER_KEY, markedDays } from '../flow/marker.js';
   import { putSetting } from '../flowdb.js';
@@ -45,26 +47,36 @@
   );
   const od = $derived($odq ?? null);
   // the one quiet hint line (Noah 23.11.2026 «1-4a», point 3): pulse, then week load, then daylight; «Not today» hides one for the day
-  const setq = liveQuery(() => db.settings.bulkGet([MARKER_KEY, SETTINGS_KEY, HOME_PLACE, NO_KEY]));
+  const setq = liveQuery(() => db.settings.bulkGet([MARKER_KEY, SETTINGS_KEY, HOME_PLACE, NO_KEY, HFV_KEY]));
   let minute = $state(Date.now());
   $effect(() => {
     const id = setInterval(() => (minute = Date.now()), 60000);
     return () => clearInterval(id);
   });
   const nq = $derived(noOf($setq?.[3]?.value));
+  // «HFV in den Vordergrund» (Noah 29.11.2026 «1a 3a»): a high HFV is the first hint. It needs the last 12 months for the usual range,
+  // so the year is read only when today has an HFV value and the hint is on (hfv.js)
+  const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
+  const spark = $derived(hfvSpark($hq ?? [], today, { min: cleanHfv($setq?.[4]?.value).min }));
   const hint = $derived(
     $setq
-      ? bodyHint({ health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
+      ? bodyHint({ hfv: $hfvq ?? null, health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
       : null,
   );
   const hintText = $derived.by(() => {
     const h = hint;
     if (!h) return '';
+    if (h.kind === 'hfv') {
+      const w = hfvWording(h);
+      if (w === 'share') return t('Your HRV is {v} ms today, higher than on {share} of 100 days of yours. A good day for something demanding.', { v: h.v, share: Math.min(99, h.share) });
+      if (w === 'usual') return t('Your HRV is {v} ms today, above your usual {usual}. A good day for something demanding.', { v: h.v, usual: h.usual });
+      return t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: h.v, min: h.min });
+    }
     if (h.kind === 'pulse') return tn(h.n, 'Your resting pulse has been {above} beats above your usual for {n} day.', 'Your resting pulse has been {above} beats above your usual for {n} days.', { above: h.above });
     if (h.kind === 'load') return t(h.dir > 0 ? 'Active zone minutes of the last 7 days: {a}, {pct} % more than in your usual week ({b}).' : 'Active zone minutes of the last 7 days: {a}, {pct} % fewer than in your usual week ({b}).', { a: h.recent, pct: h.pct, b: h.base });
     return h.latest ? t('Daylight until {set}. To get the {n} outdoor minutes still missing, start by {latest}.', { set: h.set, n: h.missing, latest: h.latest }) : t('Daylight until {set}. It gets short for the {n} outdoor minutes still missing.', { set: h.set, n: h.missing });
   });
-  const HINT_GO = { pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
+  const HINT_GO = { hfv: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
   const hintNo = () => putSetting(db, NO_KEY, { ...nq, [hint.kind]: today });
   // today's level from Form und Erholung (the same answer as on Aktiv); the big calculation loads only now, not at the start
   let formLevel = $state(null);
@@ -114,7 +126,7 @@
     {/if}
   </div>
   {#snippet field(r, v, sub, fetch, stale)}
-    <div data-body={r.key} class="fld" class:off={r.off}>
+    <div data-body={r.key} class="fld" class:off={r.off} class:big={r.key === 'hrv'}>
       <dt>{label(r)}</dt>
       <dd class="v">
         {#if phone.matches}
@@ -127,6 +139,15 @@
       </dd>
       {#if sub}<dd class="yd" title={r.key === 'azm' && r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : undefined}><span class="num">{sub}</span></dd>{/if}
       {#if fetch}<dd class="yd" data-body-fetched><span class="num">{fetch}</span></dd>{/if}
+      {#if r.key === 'hrv' && spark}
+        <dd class="sp" data-body-spark>
+          <svg viewBox="0 0 100 34" role="img" aria-label={t('HRV of the last {n} days', { n: spark.n })}>
+            {#if spark.limitY != null}<line class="lm" x1="0" x2="100" y1={spark.limitY} y2={spark.limitY} />{/if}
+            <polyline class="ln" points={spark.points.map((p) => p.join(',')).join(' ')} />
+            <circle class="dt" cx={spark.last[0]} cy={spark.last[1]} r="2.6" />
+          </svg>
+        </dd>
+      {/if}
     </div>
   {/snippet}
   {#snippet extras()}
@@ -239,6 +260,57 @@
   }
   .vals.tap {
     cursor: pointer;
+  }
+  /* HFV (Noah 29.11.2026 «3a»): the first field, the whole row, the number big, the line of the last 14 days at its side */
+  .fld.big {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
+    grid-template-areas: 'dt sp' 'v sp' 'yd sp';
+    column-gap: 14px;
+    align-items: end;
+  }
+  .fld.big dt {
+    grid-area: dt;
+  }
+  .fld.big dd.v {
+    grid-area: v;
+  }
+  .fld.big .yd {
+    grid-area: yd;
+  }
+  .vals .fld.big dd.v b {
+    font-size: var(--fs-num);
+    line-height: 1.1;
+  }
+  .vals dd.sp {
+    grid-area: sp;
+    align-self: stretch;
+    min-height: 44px;
+  }
+  .sp svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 56px;
+    overflow: visible;
+  }
+  .sp .ln {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .lm {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .dt {
+    fill: var(--hi);
   }
   .fld {
     position: relative;

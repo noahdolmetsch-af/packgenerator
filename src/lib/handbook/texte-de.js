@@ -681,7 +681,7 @@ export default {
   'Example: 6 h at 28 °C → 4.5 L, 3 refills with 1.5 L bottles, 1500 kcal.': 'Beispiel: 6 h bei 28 °C → 4,5 L, 3× nachfüllen mit 1,5-L-Flaschen, 1500 kcal.',
   'Connect Fitbit (Me › Data) or Strava.': 'Verbinde Fitbit (Ich › Daten) oder Strava.',
   'Open On the way on the tour day, or the trip in Pack.': 'Öffne am Tourtag Unterwegs oder die Tour beim Packen.',
-  'Example: 5.2 h sleep and HRV lower than usual → «maybe a shorter round today?».': 'Beispiel: 5,2 h Schlaf und HRV tiefer als sonst → «heute eher eine kürzere Runde?».',
+  'Example: 5.2 h sleep and HRV lower than usual → «maybe a shorter round today?».': 'Beispiel: 5,2 h Schlaf und HFV tiefer als sonst → «heute eher eine kürzere Runde?».',
   'In «Ready for today?» add a link for this kind of tour.': 'In «Bereit für heute?» einen Link für diese Tourart hinzufügen.',
   'Rename or delete it with the pencil and the bin.': 'Mit Stift und Abfalleimer umbenennen oder löschen.',
   'Example: «Morning playlist» for bike tours, a mountain podcast for ski tours.': 'Beispiel: «Morgen-Playlist» für Velotouren, ein Berg-Podcast für Skitouren.',

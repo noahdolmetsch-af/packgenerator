@@ -1,6 +1,6 @@
 /**
  * «Dein Körper heute»: the one quiet line under the banner (Noah 23.11.2026 «1-4a», point 3). Three observations, only one
- * at a time and only when something stands out; the first that does wins:
+ * at a time and only when something stands out; the first that does wins (since 29.11.2026 a high HFV comes first, hfv.js):
  *   1. pulse: the resting pulse of the last days is above the usual (rule and changeable limit of «Was auffällt», auffaellt.js)
  *   2. load:  the active zone minutes of the last 7 days are far from your usual week (the 4 weeks before)
  *   3. light: the daylight left is getting short for the minutes of the outdoors challenge still missing
@@ -15,7 +15,7 @@ import { valueOf } from './body.js';
 
 /** The setting with the days a hint was sent away: { pulse: 'YYYY-MM-DD', load: …, light: … }. */
 export const NO_KEY = 'body.hint.no';
-export const KINDS = ['pulse', 'load', 'light'];
+export const KINDS = ['hfv', 'pulse', 'load', 'light'];
 /** The week counts as «far from usual» from this share away from the weeks before. */
 export const LOAD_SHARE = 0.3;
 /** At least so many zone minutes a week in the weeks before, so small numbers do not make a «+300 %». */
@@ -93,9 +93,11 @@ export function lightHint({ rec, activities = [], today, place, now = new Date()
   return { kind: 'light', set: line.set, latest: line.latest, missing };
 }
 
-/** The one hint to show: the first of pulse, load, light that stands out and was not sent away today. → hint | null */
-export function bodyHint({ health, today, marked, settings, rec, activities, place, now, no = {} }) {
+/** The one hint to show: the first of HFV, pulse, load, light that stands out and was not sent away today. → hint | null */
+export function bodyHint({ health, today, marked, settings, rec, activities, place, now, no = {}, hfv = null }) {
   const gone = (k) => no?.[k] === today;
+  // a high HFV (hfv.js hfvHint, counted by the tile because it needs the last 12 months) is the first hint
+  if (hfv && !gone('hfv')) return hfv;
   if (!gone('pulse')) {
     const h = pulseHint({ health, today, marked, settings });
     if (h) return h;

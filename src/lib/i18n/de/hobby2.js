@@ -39,7 +39,7 @@ export default {
   'Last 4 weeks': 'Letzte 4 Wochen',
   'current streak {n} days': 'aktuelle Serie {n} Tage',
   'longest {n}': 'längste {n}',
-  'Fitbit: resting pulse, HRV and sleep as an observation': 'Fitbit: Ruhepuls, HRV und Schlaf als Beobachtung',
+  'Fitbit: resting pulse, HRV and sleep as an observation': 'Fitbit: Ruhepuls, HFV und Schlaf als Beobachtung',
   Sound: 'Klang',
   'The sound in between; start and end: {name}': 'Klang dazwischen; Anfang und Ende: {name}',
   listen: 'anhören',

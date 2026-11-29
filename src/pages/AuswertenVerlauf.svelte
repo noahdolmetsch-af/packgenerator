@@ -22,6 +22,9 @@
   import { PART_NAMES } from '../lib/flow/form/words.js';
   import { normalOf, normalYears, NORMAL_KEYS } from '../lib/auswerten/normal.js';
   import { bedtimeGroups, rideGroups, MIN_NIGHTS } from '../lib/auswerten/muster.js';
+  import { highLimit, topDays, commonOfHigh, feltOfHigh, learnLimit, recoveryAfterRides } from '../lib/auswerten/hfv.js';
+  import { HFV_KEY, cleanHfv } from '../lib/home/hfv.js';
+  import { checkOf } from '../lib/flowcheck.js';
   import { SPANS, SPAN_DEFAULT, seriesOf, axisValue } from '../lib/auswerten/verlauf.js';
   import { localDay } from '../lib/localday.js';
   import { t, num, locale } from '../lib/i18n.svelte.js';
@@ -29,9 +32,35 @@
   import '../lib/training/charts.css';
 
   const today = localDay();
-  const q = liveQuery(async () => ({ table: await loadTable(db) }));
+  const q = liveQuery(async () => ({
+    table: await loadTable(db),
+    hfv: (await db.settings.get(HFV_KEY))?.value,
+    felt: new Map((db.flowChecks ? await db.flowChecks.toArray() : []).filter((x) => x?.day).map((x) => [x.day, { energy: checkOf(x, x.day).energy }])),
+  }));
   const table = $derived($q?.table ?? null);
   const has = $derived(!!table && NORMAL_KEYS.some((k) => normalYears(table, k).all));
+
+  /* «HFV in den Vordergrund» (Noah 29.11.2026 «5a»): the limit of the hint as a line, your highest days, what they have in common */
+  const hl = $derived(table ? highLimit(table, today, $q?.hfv) : { on: false, limit: null });
+  const topList = $derived(table && hl.limit != null ? topDays(table, today, hl.limit) : []);
+  const common = $derived(table && hl.limit != null ? commonOfHigh(table, today, hl.limit) : null);
+  const feltHigh = $derived(table && hl.limit != null ? feltOfHigh(table, $q?.felt, today, hl.limit) : null);
+  // idea 1: your own limit from how you feel (offered after 20 days with both values); idea 2: the days after a long ride
+  const learned = $derived(table && hl.on ? learnLimit(table, $q?.felt, today, hl.limit) : null);
+  const recovery = $derived(table && hl.on ? recoveryAfterRides(table, today) : null);
+  let adopted = $state(null);
+  async function adopt(limit) {
+    await db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...cleanHfv($q?.hfv), min: limit, top: false }) });
+    adopted = limit;
+  }
+  const hm = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}`;
+  const durText = (min) => (Math.abs(min) >= 60 ? `${Math.floor(Math.abs(min) / 60)} h ${String(Math.abs(min) % 60).padStart(2, '0')}` : `${Math.abs(min)} min`);
+  function before(d) {
+    const out = [];
+    if (d.sleepMin != null) out.push(t('{h} of sleep', { h: hm(d.sleepMin) }));
+    if (d.prevMove != null) out.push(d.rest ? t('a rest day before') : t('{n} min of moving the day before', { n: d.prevMove }));
+    return out.length ? t('Before: {list}.', { list: out.join(', ') }) : '';
+  }
 
   let spanKey = $state(SPAN_DEFAULT);
   try {
@@ -73,7 +102,8 @@
             items: [{ label: t(PART_NAMES[key]), value: val(key, s.v[i]), color }],
           });
           const tab = { head: [t('Day|verlauf'), t(PART_NAMES[key])], rows: [...s.cols.keys()].reverse().map((i) => ({ key: s.cols[i].key, cells: [dayTxt(s.cols[i].from, { day: 'numeric', month: 'short', year: '2-digit' }), val(key, s.v[i])] })) };
-          return { key, cols, series: [{ key, color, v: values }], band, readout, table: tab, has: values.some((v) => v != null), normal, unit: key === 'sleep' ? 'h' : UNIT[key] };
+          const goal = key === 'hrv' && hl.limit != null ? { v: hl.limit, text: t('Hint from {n} ms', { n: hl.limit }) } : null;
+          return { key, cols, series: [{ key, color, v: values }], band, goal, readout, table: tab, has: values.some((v) => v != null), normal, unit: key === 'sleep' ? 'h' : UNIT[key] };
         }),
   );
 
@@ -116,10 +146,50 @@
         <section class="card blk" aria-labelledby="vl-{c.key}" data-verlauf-chart={c.key}>
           <h2 id="vl-{c.key}" class="h2">{t(PART_NAMES[c.key])}</h2>
           <p class="det">{c.normal ? t('The soft band is your usual range of the last 12 months: {lo} to {hi}.', { lo: val(c.key, c.normal.q1), hi: val(c.key, c.normal.q3) }) : t('Your usual range comes after 30 days with this value.')}</p>
-          <LineChart id="vl-{c.key}" cols={c.cols} series={c.series} band={c.band} readout={c.readout} table={c.table} unit={c.unit} label={t('{name} over {n} days', { name: t(PART_NAMES[c.key]), n: span.days })} hint={t('Point at a day for its value.')} />
+          <LineChart id="vl-{c.key}" cols={c.cols} series={c.series} band={c.band} goal={c.goal} readout={c.readout} table={c.table} unit={c.unit} label={t('{name} over {n} days', { name: t(PART_NAMES[c.key]), n: span.days })} hint={t('Point at a day for its value.')} />
         </section>
       {/if}
     {/each}
+
+    {#if topList.length || learned || recovery}
+      <section class="card blk" aria-labelledby="vl-hfv" data-verlauf-hfv>
+        <h2 id="vl-hfv" class="h2">{t('Your highest HRV days')}</h2>
+        {#if topList.length}
+          <p class="det">{t('The highest days of the last 12 months from {n} ms, with what came before. An observation, not a cause: many things change together.', { n: hl.limit })}</p>
+          <ul class="hi" data-hfv-top>
+            {#each topList as d (d.day)}
+              <li>
+                <b class="num">{num(d.hrv)}</b>
+                <span><small>{dayTxt(d.day, { weekday: 'short', day: 'numeric', month: 'short' })}</small>{before(d)}</span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if common}
+          <h3 class="h3">{t('What these days have in common')}</h3>
+          {#if common.sleepDiff != null}<p class="det" data-hfv-common="sleep">{common.sleepDiff > 0 ? t('On your {n} high days you slept {d} longer than on the other days.', { n: common.n, d: durText(common.sleepDiff) }) : t('On your {n} high days you slept {d} less than on the other days.', { n: common.n, d: durText(common.sleepDiff) })}</p>{/if}
+          {#if common.moveDiff != null}<p class="det" data-hfv-common="move">{common.moveDiff < 0 ? t('The day before a high day you moved {d} less than usual.', { d: durText(common.moveDiff) }) : t('The day before a high day you moved {d} more than usual.', { d: durText(common.moveDiff) })}</p>{/if}
+        {/if}
+        {#if feltHigh}
+          <h3 class="h3">{t('Does it match how you feel?')}</h3>
+          <p class="det" data-hfv-felt>{t('On the {n} high days with an answer your morning energy was {a} (1 to 10), on the other days {b}.', { n: feltHigh.n, a: num(feltHigh.high), b: num(feltHigh.other) })}</p>
+        {/if}
+        {#if learned}
+          <h3 class="h3">{t('A limit from your own feeling')}</h3>
+          <p class="det" data-hfv-learn>{t('On {n} days with a morning energy of 8 or more your HRV was {a} on average, on the other days {b}.', { n: learned.n, a: num(learned.great), b: num(learned.rest) })}</p>
+          {#if adopted === learned.limit}
+            <p class="det" data-hfv-adopted>{t('The hint now speaks from {n} ms (your own limit; the rule of the highest 10 % is off).', { n: learned.limit })}</p>
+          {:else}
+            <button type="button" class="btn sm" onclick={() => adopt(learned.limit)} data-hfv-adopt>{t('Use {n} ms as my limit', { n: learned.limit })}</button>
+          {/if}
+        {/if}
+        {#if recovery}
+          <h3 class="h3">{t('After a long ride')}</h3>
+          <p class="det" data-hfv-recovery>{recovery.days > 4 ? t('After a ride of 3 hours or more your HRV needed more than 4 days to be back at your usual ({u}); {n} rides looked at.', { u: recovery.usual, n: recovery.n }) : recovery.days === 1 ? t('After a ride of 3 hours or more your HRV was back at your usual ({u}) the next morning (the middle of {n} rides).', { u: recovery.usual, n: recovery.n }) : t('After a ride of 3 hours or more your HRV needed {d} days to be back at your usual ({u}) (the middle of {n} rides).', { d: recovery.days, u: recovery.usual, n: recovery.n })}</p>
+        {/if}
+        <p class="det"><a href="#/flow/form">{t('Change the hint ›')}</a></p>
+      </section>
+    {/if}
 
     <section class="card blk" aria-labelledby="vl-years" data-verlauf-years>
       <h2 id="vl-years" class="h2">{t('Your normal over the years')}</h2>
@@ -196,6 +266,26 @@
     margin: 0;
     font: 600 var(--fs-h3, 1.1rem) / 1.25 var(--font-body);
     color: var(--ink);
+  }
+  .hi {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .hi li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--sp-3);
+    align-items: baseline;
+  }
+  .hi b {
+    font-size: var(--fs-sub);
+  }
+  .hi small {
+    display: block;
+    color: var(--ink-3);
   }
   .h3 {
     margin: var(--sp-3) 0 var(--sp-1);

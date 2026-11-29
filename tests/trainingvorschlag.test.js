@@ -7,6 +7,23 @@ const base = { monday: MON, today: MON, goal: { hours: 8, base: 80 } };
 const yoga = { id: 'yoga', name: 'Yoga', mins: 30, perWeek: 1 };
 
 describe('suggestWeek', () => {
+  it('a high HRV moves the first hard session of the week to today', () => {
+    const plain = suggestWeek(base);
+    const hardDay = plain.sessions.find((s) => (s.zone ?? 0) >= 3 && s.day > MON)?.day;
+    expect(hardDay).toBeTruthy();
+    const high = suggestWeek({ ...base, hfvHigh: true });
+    const todays = high.sessions.find((s) => s.day === MON);
+    expect(todays?.zone ?? 0).toBeGreaterThanOrEqual(3);
+    expect(high.why.map((w) => w.key)).toContain('Your HRV is high today: the hard session moves to today.');
+    expect(high.mins).toBe(plain.mins);
+    expect(plain.why.map((w) => w.key)).not.toContain('Your HRV is high today: the hard session moves to today.');
+  });
+  it('a high HRV changes nothing on a rainy today or a day kept free', () => {
+    const rainy = suggestWeek({ ...base, hfvHigh: true, wx: { [MON]: 'rain' } });
+    expect(rainy.why.map((w) => w.key)).not.toContain('Your HRV is high today: the hard session moves to today.');
+    const free = suggestWeek({ ...base, hfvHigh: true, dayLimits: { 0: 0 } });
+    expect(free.why.map((w) => w.key)).not.toContain('Your HRV is high today: the hard session moves to today.');
+  });
   it('builds about the goal hours, one session per day at most, sorted by day', () => {
     const r = suggestWeek(base);
     expect(r.mins).toBeGreaterThan(8 * 60 * 0.9);
