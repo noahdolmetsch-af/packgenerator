@@ -1,6 +1,6 @@
 # Favoriten mit Zahlen von heute
 
-PR folgt (Nummer beim Öffnen) · 27.11.2026 · Auftrag: Noah «1, 2, 3, 4» (Punkt 1) im Thread «Lieblingsinhalte besser sichtbar machen»
+PR #1862 · 27.11.2026 · Auftrag: Noah «1, 2, 3, 4» (Punkt 1) im Thread «Lieblingsinhalte besser sichtbar machen»
 
 ## Was ist neu
 - Die zweite Zeile einer Favoriten-Karte auf Heute zeigt jetzt, wie es steht, wenn der Favorit eine Seite mit Stern am Titel ist: der Packtag (`#/pack`, `#/pack?day`) zeigt «12 von 20 gepackt» (nächste Tour, Zählung wie auf der Seite: `trip.entries`, gepackt = `packed`), die Pflegeseite eines Velos (`#/bikes?…&bike=<id>`) zeigt «Kette in 80 km» oder «Kette: 20 km überfällig» (`quickHints` aus `src/lib/quickcare.js`, dieselbe Rechnung wie die Velo-Karten auf Heute). Reine Rechnung in `src/lib/quick/favlive.js`, Test in `tests/favcards.test.js`.
