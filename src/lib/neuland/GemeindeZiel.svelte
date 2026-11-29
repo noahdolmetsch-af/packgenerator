@@ -3,7 +3,7 @@
    * «Ziel: alle Gemeinden» (Noah 27.11.2026 «1a»): the goal of Neuland in one card at the top of the page: how many of the municipalities you
    * have been to, the share, what is new this year, and per canton what is still open (the most open first, the rest folded). It reads
    * the result of computeFrom (collection 'municipalities'), so it costs nothing extra. The counting is in jagd.js.
-   * A tap on «Weisse Flecken in der Nähe» goes to the municipalities around home.
+   * A tap on «Weisse Flecken in der Nähe» goes to the municipalities around home (later also «Touren für neue Gemeinden»).
    */
   import { loadBase } from './load.js';
   import { liveQuery } from 'dexie';
@@ -56,7 +56,8 @@
     {/if}
     <label class="gz-row"><input type="checkbox" checked={rowOn($rowQ)} onchange={setRow} data-gz-row />{t('Show the line on Today')}</label>
     <div class="gz-acts">
-      <a class="btn hi" href="#/trips/dreams?spots=1" data-gz-spots>{t('White spots nearby')} ›</a>
+      <a class="btn hi" href="#/trips/gemeinden" data-gz-tours>{t('Tours for new municipalities')} ›</a>
+      <a class="btn" href="#/trips/dreams?spots=1" data-gz-spots>{t('White spots nearby')}</a>
       {#if onmap}<button type="button" class="btn" onclick={onmap} data-gz-map>{t('Map of the municipalities')}</button>{/if}
     </div>
   </section>

@@ -1,6 +1,6 @@
 <script>
   /**
-   * «Gemeinden» on Heute (Noah 27.11.2026 «1a»): one quiet line «Gemeinden: 849 von 2134», a tap opens Neuland, where the goal is the card on top. No tile.
+   * «Gemeinden» on Heute (Noah 27.11.2026 «1a»): one quiet line «Gemeinden: 849 von 2134», a tap opens the tours for new municipalities (the goal itself is the card on Neuland). No tile.
    * Tempo: the line reads only the small count kept by Neuland (jagd.js, db.meta); it never works through your rides itself.
    * Without a kept count (Neuland not opened yet) there is no line. «Ausblenden» switches it off; the goal card on Neuland brings it back.
    */
@@ -18,7 +18,7 @@
 
 {#if show}
   <div class="gr" data-section="gemeinden" data-gemeinden-zeile>
-    <a class="row" href="#/neuland">
+    <a class="row" href="#/trips/gemeinden">
       <Target size={20} aria-hidden="true" />
       <span class="tx"><b>{t('Municipalities: {n} of {total}', { n: $snapQ.been, total: $snapQ.total })}</b><small>{tn($snapQ.left, '{n} still missing. A tap shows where.', '{n} still missing. A tap shows where.')}</small></span>
     </a>

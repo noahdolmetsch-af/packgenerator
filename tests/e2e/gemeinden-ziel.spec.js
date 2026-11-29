@@ -60,7 +60,7 @@ test('Goal all municipalities: card on Neuland, one line on Heute, switch off an
   await expect(line).toContainText('2134', { timeout: 20000 });
   await shot(page, info, 'GZ2-heute');
   await line.locator('a').click();
-  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/neuland');
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/trips/gemeinden');
 
   // «Ausblenden» takes it away, the checkbox on Neuland brings it back
   await page.goBack();
