@@ -7,6 +7,7 @@
    * their own count as well (that is new, nothing is left out). Only looking; the rules are in flow/auswertung.js.
    */
   import { liveQuery } from 'dexie';
+  import AlleAuswertungen from '../AlleAuswertungen.svelte';
   import { db } from '../../db.js';
   import TickAnalyses from './TickAnalyses.svelte';
   import { tilesOf } from '../auswertung.js';
@@ -75,6 +76,7 @@
   {:else}
     <p class="hint" role="status">{t('No tick in this period. Choose a longer period or another activity.')}</p>
   {/if}
+  <AlleAuswertungen />
 </section>
 
 <style>

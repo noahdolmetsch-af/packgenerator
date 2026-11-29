@@ -9,6 +9,8 @@ export default {
   '{n} velos': '{n} Velos',
   '{n} without a price': '{n} ohne Preis',
   'Show': 'Anzeigen',
+  'Show all {n}': 'Alle {n} zeigen',
+  'Show the first {n} only': 'Nur die ersten {n} zeigen',
   'Velos': 'Velos',
   'Gear': 'Material',
   'Only above CHF {n}': 'Nur über CHF {n}',
