@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { offsetFor } from '../src/lib/blockplan.js';
-import { outdoorOf, startOutdoor, isOutdoor, stravaMin, dayOf, addMin, undoMin, standing, allMin, lightLine, offerOpen, remindDays, missingMin, untickMin, REMIND_AT } from '../src/lib/outdoor.js';
+import { outdoorOf, startOutdoor, isOutdoor, stravaMin, dayOf, addMin, undoMin, standing, allMin, lightLine, offerOpen, remindDays, missingMin, untickMin, REMIND_AT, watchActs, withWatch, isOutdoorWatch, watchMin } from '../src/lib/outdoor.js';
 
 const walk = (day, min, extra = {}) => ({ id: `${day}-${min}`, day, type: 'Walk', movingS: min * 60, ...extra });
 const rec0 = () => startOutdoor({ today: '2026-11-22', until: '2026-12-31' });
@@ -124,5 +124,48 @@ describe('tick off', () => {
     expect(dayOf(back, strava(30), '2026-11-22').done).toBe(false);
     expect(back.hand['2026-11-22']).toEqual([20]);
     expect(untickMin(rec, strava(120), '2026-11-22')).toBe(rec);
+  });
+});
+
+describe('outdoor challenge: workouts of the watch count when Strava does not have them', () => {
+  const D = '2026-11-23';
+  const ex = (type, start, min, extra = {}) => ({ type, name: type, start, end: start, min, ...extra });
+  const row = (exercises, date = D) => ({ date, exercises });
+  it('knows which workouts are outdoors', () => {
+    for (const t of ['WALKING', 'HIKING', 'RUNNING', 'OUTDOOR_BIKE']) expect(isOutdoorWatch({ type: t })).toBe(true);
+    for (const t of ['TREADMILL', 'SPINNING', 'TENNIS', 'YOGA', 'INDOOR_BIKE']) expect(isOutdoorWatch({ type: t })).toBe(false);
+    expect(isOutdoorWatch(null)).toBe(false);
+  });
+  it('makes Strava-like rows for walking, running and an outdoor ride', () => {
+    const rows = watchActs([row([ex('WALKING', '07:00', 40), ex('RUNNING', '18:00', 30), ex('OUTDOOR_BIKE', '12:00', 50), ex('TENNIS', '20:00', 60)])], []);
+    expect(rows.map((r) => [r.type, r.movingS / 60, r.via])).toEqual([['Walk', 40, 'watch'], ['Ride', 50, 'watch'], ['Run', 30, 'watch']]);
+    expect(rows.every((r) => r.day === D && r.trainer === false)).toBe(true);
+  });
+  it('leaves a workout out when Strava has the same session, also when the watch started late', () => {
+    const strava = [{ id: 's1', day: D, time: '07:00', elapsedS: 3000, movingS: 2900, type: 'Walk', device: 'Garmin' }];
+    expect(watchActs([row([ex('WALKING', '07:10', 40)])], strava)).toEqual([]);
+    expect(watchActs([row([ex('WALKING', '16:00', 40)])], strava)).toHaveLength(1);
+  });
+  it('counts a workout the watch cut into pieces once, with all its minutes', () => {
+    const rows = watchActs([row([ex('WALKING', '07:00', 20, { end: '07:20' }), ex('WALKING', '07:25', 25, { end: '07:50' })])], []);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].movingS).toBe(45 * 60);
+  });
+  it('adds up with Strava and hand minutes in dayOf, standing and the reminder', () => {
+    const rec = addMin(rec0(), D, 10);
+    const strava = [walk(D, 20)];
+    const all = withWatch(strava, [row([ex('RUNNING', '18:00', 30)])]);
+    expect(dayOf(rec, all, D)).toMatchObject({ strava: 20, watch: 30, hand: 10, total: 60, done: false });
+    expect(watchMin(all, D)).toBe(30);
+    expect(stravaMin(all, D)).toBe(20);
+    expect(standing(rec, all, D).today).toMatchObject({ total: 60, left: 30 });
+    const full = withWatch([], [row([ex('OUTDOOR_BIKE', '09:00', 95)])]);
+    expect(dayOf(rec0(), full, D).done).toBe(true);
+    expect(remindDays(rec0(), full, D, 1).map((r) => r.day)).toEqual(['2026-11-24']);
+  });
+  it('does nothing without a watch', () => {
+    expect(watchActs(undefined, [])).toEqual([]);
+    expect(withWatch([walk(D, 5)], [])).toHaveLength(1);
+    expect(watchActs([{ date: D }, null], [])).toEqual([]);
   });
 });

@@ -15,7 +15,7 @@
   import { dayDots, usualWeek } from '../weekrhythm.js';
   import { normAct, tripDays } from '../flow.js';
   import { isMedAct } from '../flow/hobby/medstart.js';
-  import { OUTDOOR_KEY, outdoorOf } from '../outdoor.js';
+  import { OUTDOOR_KEY, outdoorOf, withWatch } from '../outdoor.js';
   import { weekStand } from './wochenstand.js';
   import { PLAN_KEY, planOf, hmm, shiftDay } from '../training.js';
   import { homeTrips } from './heute.js';
@@ -66,7 +66,7 @@
   const dots = $derived(calc && week ? dayDots(calc, week.monday, today) : null);
   const usual = $derived(data && week ? usualWeek(data, week.monday, shiftDay(week.monday, 6)) : null);
   // «Wochenstand» (Noah 24.11.2026 «1-3»): one quiet line, Outdoors and meditation of the finished week, only to look at
-  const stand = $derived(data && week ? weekStand({ rec: data.outdoor, acts: data.acts, log: data.log, medIds: data.flowActs.filter(isMedAct).map((a) => a.id), monday: week.monday, sunday: week.sunday }) : null);
+  const stand = $derived(data && week ? weekStand({ rec: data.outdoor, acts: withWatch(data.acts, data.health), log: data.log, medIds: data.flowActs.filter(isMedAct).map((a) => a.id), monday: week.monday, sunday: week.sunday }) : null);
   let whereOpen = $state(false);
   const open = $derived(src && week?.isSunday ? cardOpen(weekClose(buildWeek({ ...src, forecast: null, monday: week.monday, today }).days, week.monday, today)) : { n: 0, titles: [] });
   const news = $derived(week ? cardNews(NEWS_INDEX_ALL, week) : 0);
