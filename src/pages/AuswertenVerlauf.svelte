@@ -12,6 +12,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import { Activity } from '@lucide/svelte';
   import YearBands from '../lib/auswerten/YearBands.svelte';
+  import UhrenErholung from '../lib/flow/UhrenErholung.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte';
@@ -201,6 +202,9 @@
         {/if}
       {/each}
     </section>
+
+    <!-- Noah «4 a» 29.11.2026: «Garmin gegen Fitbit» and «Nach harten Tagen» moved here from the end of Auswerten › Woche -->
+    <UhrenErholung />
 
     {#if bedRows.length || rideRows.length}
       <section class="card blk" aria-labelledby="vl-good" data-verlauf-good>

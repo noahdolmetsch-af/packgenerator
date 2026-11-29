@@ -1,7 +1,7 @@
 /**
  * «Was auffällt» (Noah 21.11.2026, Klügere Auswertungen K3): the resting pulse of the last days against your normal.
  * Rule: the mean of the last 3 days with a value (at least 2) lies at least `delta` beats (usual 3, changeable) above the middle of the
- * 28 values before (marked days skipped). Marked days (K1) count neither into the normal nor as a trigger. The result is only an observation and a question
+ * values of the 12 months before (marked days skipped; Noah «1 a» 29.11.2026: the same period as Auswerten › «Dein Normal»). Marked days (K1) count neither into the normal nor as a trigger. The result is only an observation and a question
  * («Set a marker?»): never a cause, never «trained too much», no advice. Always «Tendency», because a few days are no proof.
  * Pure; tests/form-auffaellt.test.js.
  */
@@ -9,10 +9,10 @@ import { addDays } from '../../health.js';
 
 export const SETTINGS_KEY = 'training.auffaellt';
 export const DEFAULTS = { delta: 3 };
-/** Values that make the normal (the newest 28 days with a value, unmarked). */
-export const BASE_DAYS = 28;
-/** How far back the normal may look to find them. */
-export const MAX_LOOK = 120;
+/** Values that make the normal (at most the days of the last 12 months with a value, unmarked). */
+export const BASE_DAYS = 365;
+/** How far back the normal may look to find them: 12 months. */
+export const MAX_LOOK = 365;
 /** At least so many days with a value for the normal. */
 export const MIN_BASE = 14;
 /** The days looked at. */
@@ -24,6 +24,20 @@ export const MAX_AGE = 3;
 export function cleanSettings(v) {
   const d = v?.delta;
   return { delta: Number.isFinite(d) && d >= 1 && d <= 10 ? Math.round(d) : DEFAULTS.delta };
+}
+
+/** The middle half of a list of values: { q1, q3 } (nearest rank, the same as Auswerten › «Dein Normal»), or null when empty. */
+export function quartiles(list) {
+  const v = list.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const at = (p) => v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))];
+  return { q1: at(0.25), q3: at(0.75) };
+}
+/** Where a value lies against the middle half of the normal: 'below' | 'above' | 'usual' (null without values). */
+export function placeOf(base, value) {
+  const q = quartiles(base);
+  if (!q || !Number.isFinite(value)) return null;
+  return value < q.q1 ? 'below' : value > q.q3 ? 'above' : 'usual';
 }
 
 const median = (list) => {
@@ -66,7 +80,7 @@ export function restingAlert({ table, today, marked = new Set(), settings = DEFA
   const normal = median(base);
   const mean = recent.reduce((s, d) => s + rhr(d), 0) / recent.length;
   const diff = mean - normal;
-  if (diff < delta) return { state: 'none', normal, mean };
+  if (diff < delta) return { state: 'none', normal, mean, value: rhr(end), place: placeOf(base, rhr(end)), ...(quartiles(base) ?? {}) };
   // «since N days»: the days in a row up to the newest that lie at least half the limit above the normal
   let n = 0;
   for (let d = end; rhr(d) != null && !marked.has(d) && rhr(d) >= normal + delta / 2 && n < 60; d = addDays(d, -1)) n++;

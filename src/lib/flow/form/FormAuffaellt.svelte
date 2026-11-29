@@ -14,7 +14,7 @@
   import MarkerSheet from '../MarkerSheet.svelte';
   import { HFV_KEY, HFV_DEFAULTS, HFV_MIN_LIMIT, HFV_MAX_LIMIT, cleanHfv } from '../../home/hfv.js';
   import { RECOVERY_KEY, cleanRecovery } from '../../home/recovery.js';
-  import { restingAlert, cleanSettings, SETTINGS_KEY, DEFAULTS, BASE_DAYS, MIN_BASE } from './auffaellt.js';
+  import { restingAlert, cleanSettings, SETTINGS_KEY, DEFAULTS, MIN_BASE } from './auffaellt.js';
   import { valueAlerts, HRV_LOW, HRV_LOW_NOW, SLEEP_LOW, SLEEP_LOW_NOW, SLEEP_MIN } from './auffaellt-werte.js';
   import { shown } from '../../messwerte.js';
   import { MARKER_KEY, markedDays, readMarkers, withMarker, saveMarkers, restoreMarkers } from '../marker.js';
@@ -32,15 +32,27 @@
   const vs = $derived(valueAlerts({ table: f?.table, today, marked }));
   // every observation: the resting pulse (as before), then HRV and sleep
   const hits = $derived([...(r.state === 'up' ? [{ ...r, key: 'rhr' }] : []), ...vs.filter((v) => v.state === 'low' || v.state === 'lowNow')]);
-  // the values that were looked at and are in the normal
-  const calm = $derived([...(r.state === 'none' ? ['rhr'] : []), ...vs.filter((v) => v.state === 'none').map((v) => v.key)]);
-  const state = $derived(hits.length ? 'up' : calm.length ? 'none' : r.state);
+  // the values that were looked at and did not trigger: those in the usual range are «calm»; one whose newest value lies above or below the
+  // usual range (Noah «1 a» 29.11.2026: the same rule as Auswerten › «Dein Normal») is named with its range, never called «normal»
+  const looked = $derived([...(r.state === 'none' ? [{ ...r, key: 'rhr' }] : []), ...vs.filter((v) => v.state === 'none')]);
+  const calm = $derived(looked.filter((v) => v.place !== 'above' && v.place !== 'below').map((v) => v.key));
+  const notes = $derived(looked.filter((v) => v.place === 'above' || v.place === 'below'));
+  const state = $derived(hits.length ? 'up' : calm.length || notes.length ? 'none' : r.state);
   const NAMES = { rhr: 'resting pulse|aw', hrv: 'HRV|aw', sleep: 'sleep|aw' };
   const calmText = $derived.by(() => {
-    if (calm.length === 1 && calm[0] === 'rhr') return t('Nothing stands out: your resting pulse of the last days is within your normal.');
+    if (!calm.length) return '';
+    if (calm.length === 1 && calm[0] === 'rhr') return t('Nothing stands out: your resting pulse of the last days is within your usual of the last 12 months.');
     const list = new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(calm.map((k) => t(NAMES[k])));
-    return t('Nothing stands out: {list} of the last days are within your normal.', { list });
+    return t('Nothing stands out: {list} of the last days are within your usual of the last 12 months.', { list });
   });
+  const fmtOf = (k) => (k === 'sleep' ? min : (v) => num(Math.round(v)));
+  function noteText(n) {
+    const fmt = fmtOf(n.key);
+    const p = { name: t(NAMES[n.key]), value: fmt(n.value), lo: fmt(n.q1), hi: fmt(n.q3) };
+    return n.place === 'above'
+      ? t('Your latest {name} is above your usual of the last 12 months: {value} (usual {lo} to {hi}).', p)
+      : t('Your latest {name} is below your usual of the last 12 months: {value} (usual {lo} to {hi}).', p);
+  }
   const min = (v) => shown('sleep', v, num);
   function sentence(h) {
     if (h.key === 'rhr') return tn(h.n, 'Your resting pulse has been {above} beats above your normal for {n} day.', 'Your resting pulse has been {above} beats above your normal for {n} days.', { above: h.above });
@@ -49,8 +61,8 @@
   }
   function detail(h) {
     const fmt = h.key === 'sleep' ? min : (v) => num(Math.round(v));
-    if (h.state === 'lowNow') return t('Normal: {normal}. Latest: {value}.', { normal: fmt(h.normal), value: fmt(h.value) });
-    return t('Normal: {normal}. Last days: {mean}.', { normal: fmt(h.normal), mean: fmt(h.mean) });
+    if (h.state === 'lowNow') return t('Normal of the last 12 months: {normal}. Latest: {value}.', { normal: fmt(h.normal), value: fmt(h.value) });
+    return t('Normal of the last 12 months: {normal}. Last days: {mean}.', { normal: fmt(h.normal), mean: fmt(h.mean) });
   }
   // the marker window gets the whole period of all observations
   const period = $derived(hits.length ? { from: hits.map((h) => h.from).sort()[0], to: hits.map((h) => h.to).sort().at(-1) } : null);
@@ -87,7 +99,10 @@
       <button type="button" class="btn" onclick={() => (sheet = { from: period.from, to: period.to })} data-auffaellt-mark>{t('Set a marker')}</button>
     </div>
   {:else if state === 'none'}
-    <p class="wait" data-auffaellt-text>{calmText}</p>
+    {#if calmText}<p class="wait" data-auffaellt-text>{calmText}</p>{/if}
+    {#each notes as n (n.key)}
+      <p class="wait" data-auffaellt-note={n.key} data-auffaellt-text>{noteText(n)}</p>
+    {/each}
   {:else if state === 'marked'}
     <p class="wait" data-auffaellt-text>{t('The newest day carries a marker, so nothing is judged.')}</p>
   {:else if state === 'few'}
@@ -99,7 +114,7 @@
 
   <details class="how" data-auffaellt-how>
     <summary><Info size={16} aria-hidden="true" /><span>{t('How it is counted')}</span><ChevronDown class="cv" size={16} aria-hidden="true" /></summary>
-    <p>{t('Your normal is the middle of the last {n} resting pulse values before the last 3 days. The card speaks when the mean of the last 3 days is at least {d} beats above it. It only says what it sees, never why.', { n: BASE_DAYS, d: set.delta })}</p>
+    <p>{t('Your normal is the middle of your resting pulse values of the last 12 months before the last 3 days, the same period as in Auswerten. The card speaks when the mean of the last 3 days is at least {d} beats above it. It only says what it sees, never why.', { d: set.delta })}</p>
     <p>{t('HRV and sleep are looked at the same way: the card speaks when the last days are {h} % (HRV) or {s} min (sleep) under your normal, or when the newest value is {hn} % or {sn} min under it (sleep also under {m} h).', { h: Math.round(HRV_LOW * 100), s: SLEEP_LOW, hn: Math.round(HRV_LOW_NOW * 100), sn: SLEEP_LOW_NOW, m: SLEEP_MIN / 60 })}</p>
     <p>{t('Days with a marker count neither into the normal nor as a trigger. That keeps the normal clean after an illness or an injury.')}</p>
     <label class="fld"><span>{t('Beats above the normal')}</span><input class="inp" type="number" inputmode="numeric" min="1" max="10" value={set.delta} onchange={(e) => saveDelta(e.currentTarget.value)} data-auffaellt-delta /></label>

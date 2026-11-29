@@ -1,5 +1,6 @@
-// «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»): on a phone «Dein Körper heute» opens a sheet with a ring
-// per value, this week next to the week before and «Alle Körperwerte»; the computer keeps the link to the page.
+// «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»): «Details» of «Dein Körper heute» opens a sheet with a ring
+// per value, this week next to the week before and «Alle Körperwerte»; since Noah «2 a» 29.11.2026 on every screen,
+// and a tap on a value opens its curve everywhere.
 // Fictional data (home0460-fixture.js; Friday 9 October 2026, 09:00).
 import { test, expect } from './clock.js';
 import { openHome, homeFixture, day } from './home0460-fixture.js';
@@ -28,14 +29,9 @@ async function open(page, context, info) {
 }
 
 test.describe('KB Koerper Blatt', () => {
-  test('KB1: phone opens a sheet with rings and the week, computer keeps the link', async ({ page, context }, info) => {
+  test('KB1: «Details» opens a sheet with rings and the week on every screen; a tap on a value opens its curve', async ({ page, context }, info) => {
     const T = await open(page, context, info);
     const body = page.locator('[data-section="body"]');
-    if (info.project.name !== 'phone') {
-      await expect(body.getByRole('link', { name: new RegExp(T('Details|body')) })).toHaveAttribute('href', '#/me/insights');
-      await expect(page.locator('[data-body-sheet]')).toHaveCount(0);
-      return;
-    }
     await body.locator('[data-body-open]').click();
     const sheet = page.locator('[data-body-sheet]');
     await expect(sheet).toBeVisible();
@@ -52,20 +48,27 @@ test.describe('KB Koerper Blatt', () => {
     await expect(pulse.locator('[data-sheet-range]')).toContainText(T('4 weeks: {min} to {max}|body').split('{')[0]);
     await expect(pulse.locator('[data-sheet-range]')).toHaveText(/\D56$/);
     await noSideways(page);
-    // tapping the values opens it too; «Alle Körperwerte» goes to the page
-    await sheet.getByRole('button', { name: T('Close') }).first().click();
-    await expect(sheet).toBeHidden();
-    await body.locator('.vals').click();
-    await expect(sheet).toBeVisible();
+    // the main button is fully inside the screen (never cut off, phone and computer)
+    const btn = await sheet.locator('[data-sheet-all]').boundingBox();
+    const vp = page.viewportSize();
+    expect(btn.y + btn.height).toBeLessThanOrEqual(vp.height);
+    expect(btn.x + btn.width).toBeLessThanOrEqual(vp.width);
+    // «Alle Körperwerte» goes to the page Körperwerte (Noah «2 a» 29.11.2026: it led to Zusammenhänge before)
     await sheet.locator('[data-sheet-all]').click();
-    await expect(page).toHaveURL(/#\/me\/insights/);
+    await expect(page).toHaveURL(/#\/flow\/stats\/hr/);
     await expect(sheet).toHaveCount(0);
+  });
+
+  test('KB3: a tap on a value opens its curve, on a phone and on a computer alike', async ({ page, context }, info) => {
+    await open(page, context, info);
+    const body = page.locator('[data-section="body"]');
+    await body.locator('[data-body-go="hrv"], [data-body-go="pulse"]').first().click();
+    await expect(page).toHaveURL(/#\/flow\/stats\/(hr|hrv)/);
   });
 
   test('KB2: reduce motion, the rings stand still', async ({ page, context }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, context, info);
-    if (info.project.name !== 'phone') return expect(page.locator('[data-body-open]')).toHaveCount(0);
     await page.locator('[data-section="body"] [data-body-open]').click();
     const fg = page.locator('[data-body-sheet] [data-sheet-body="pulse"] .fg');
     expect(await fg.evaluate((c) => getComputedStyle(c).animationName)).toBe('none');

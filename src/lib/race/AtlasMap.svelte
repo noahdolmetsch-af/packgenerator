@@ -7,7 +7,7 @@
    * of the file (lat, lon). A tap on a number opens the race.
    */
   import { Plus, Minus } from '@lucide/svelte';
-  import { pointsOf } from './atlas-view.js';
+  import { pointsOf, linesOf } from './atlas-view.js';
   import { shortDay, daysLabel } from './atlas-text.js';
   import { CITIES } from './atlas-cities.js';
   import { SHAPES, levelsOf, inEurope, px, py, inView, frameOf, scaleOf, inAlps } from './atlas-geo.js';
@@ -32,6 +32,11 @@
   const de = $derived(locale().startsWith('de'));
   const placed = $derived(pointsOf(mine).sort((a, b) => (a.row.date || '9999').localeCompare(b.row.date || '9999')));
   const numbered = $derived(placed.map((p, i) => ({ ...p, n: i + 1 })));
+  const lined = $derived(
+    linesOf(mine)
+      .map((l) => ({ ...l, n: numbered.find((p) => p.key === l.key)?.n, k: kind({ key: l.key, row: l.row }) }))
+      .filter((l) => l.n),
+  );
   const missing = $derived(mine.filter((r) => r.lat == null || r.lon == null));
   const onEurope = $derived(numbered.filter(inEurope));
   const outside = $derived(numbered.filter((p) => !inEurope(p)));
@@ -130,10 +135,12 @@
   function mapOf(l, main, u) {
     const v = views[l];
     const pts = numbered.filter((p) => inView(v, p.lat, p.lon));
+    const lns = lined.filter((l) => inView(v, l.from.lat, l.from.lon) || inView(v, l.to.lat, l.to.lon));
     const paths = pathsOf(countries, v, l === 1 ? 2 : 1);
     return {
       v,
       pts,
+      lns,
       paths,
       lakes: l > 1 ? pathsOf(lakes, v, 1) : [],
       ...labelsOf(v, l, main ? l : 0, pts, paths, u),
@@ -164,6 +171,13 @@
         <rect class="frame" x={m.frame.x} y={m.frame.y} width={m.frame.w} height={m.frame.h} />
         <text class="frame-t" x={m.frame.x + m.frame.w - 6 * u} y={m.frame.y + m.frame.h - 6 * u} text-anchor="end" font-size={fs}>{t('Zoom {n}', { n: l + 1 })}</text>
       {/if}
+      {#each m.lns as l (l.key)}
+        <line class="ln {l.k}" x1={px(m.v, l.from.lon)} y1={py(m.v, l.from.lat)} x2={px(m.v, l.to.lon)} y2={py(m.v, l.to.lat)} data-atlas-line={l.key} />
+        <g class="goal {l.k}" data-atlas-goal={l.key}>
+          <circle cx={px(m.v, l.to.lon)} cy={py(m.v, l.to.lat)} r={(main ? 8 : 6) * u} />
+          <circle class="in" cx={px(m.v, l.to.lon)} cy={py(m.v, l.to.lat)} r={(main ? 3 : 2.2) * u} />
+        </g>
+      {/each}
       {#each m.pts as p (p.key)}
         {@const r = (main ? 13 : 10) * u}
         <g class="pt {kind(p)}" role="button" tabindex="0" aria-label={p.row.name} onclick={() => onopen(p.row)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onopen(p.row)} data-atlas-point={p.key}>
@@ -197,7 +211,7 @@
     </div>
   {:else}
     {#if maps}
-      <p class="mp-sub">{t('Zoom with + and −. The dashed frame shows where the next zoom goes.')}</p>
+      <p class="mp-sub">{t('Zoom with + and −. The dashed frame shows where the next zoom goes.')}{#if lined.length}{' '}{t('A dashed line leads from the start to the goal (ring), as the crow flies.')}{/if}</p>
       <div class="mp-grid">
         {#key level}{@render card(level, true)}{/key}
         <div class="mp-side">
@@ -333,6 +347,40 @@
   }
   .scale text {
     fill: var(--ink-2);
+  }
+  .ln {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2px;
+    stroke-dasharray: 7 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+  .goal circle {
+    fill: var(--paper);
+    stroke: var(--accent);
+    stroke-width: 2.4px;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+  .goal circle.in {
+    fill: var(--accent);
+    stroke: none;
+  }
+  .ln.clash,
+  .goal.clash circle {
+    stroke: var(--bad);
+  }
+  .goal.clash circle.in {
+    fill: var(--bad);
+  }
+  .ln.fav,
+  .goal.fav circle {
+    stroke: color-mix(in srgb, var(--accent) 60%, var(--paper));
+  }
+  .goal.fav circle.in {
+    fill: color-mix(in srgb, var(--accent) 60%, var(--paper));
   }
   .pt {
     cursor: pointer;

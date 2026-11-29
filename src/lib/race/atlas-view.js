@@ -4,7 +4,7 @@
  * the year line with its overlaps and free windows, and the map points. No page, no storage: tested
  * in tests/atlas-view.test.js. Days are 'YYYY-MM-DD' (calendar days).
  */
-import { keyOf, rangeOf } from './atlas.js';
+import { keyOf, rangeOf, goalOf } from './atlas.js';
 
 const DAY = 864e5;
 const at = (day) => Date.parse(`${day}T12:00:00Z`);
@@ -63,12 +63,22 @@ export function fits(r, mine = []) {
   return mine.every((m) => keyOf(m) === keyOf(r) || !lineOf(m) || !clashes(a, lineOf(m)));
 }
 
-export const EMPTY_FILTER = Object.freeze({ q: '', surface: [], land: [], dmin: 1, dmax: MAX_DAYS, opens30: false, open: false, fits: false, show: 'all' });
-export const newFilter = () => ({ ...EMPTY_FILTER, surface: [], land: [] });
+/** The kinds of race by length (Noah 29.11.2026 «1a»): the file has no «kind» column, the kilometres say it. */
+export const ART = [
+  { key: 'short', max: 250 },
+  { key: 'middle', max: 800 },
+  { key: 'long', max: 2000 },
+  { key: 'extreme', max: Infinity },
+];
+/** 'short', 'middle', 'long', 'extreme', or '' for a race without kilometres. */
+export const artOf = (r) => (r?.km ? ART.find((a) => r.km <= a.max).key : '');
+
+export const EMPTY_FILTER = Object.freeze({ q: '', surface: [], land: [], support: [], art: [], dmin: 1, dmax: MAX_DAYS, opens30: false, open: false, fits: false, show: 'all' });
+export const newFilter = () => ({ ...EMPTY_FILTER, surface: [], land: [], support: [], art: [] });
 
 /** How many filters are on. */
 export function activeCount(f) {
-  return (f.q.trim() ? 1 : 0) + f.surface.length + f.land.length + (f.dmin > 1 || f.dmax < MAX_DAYS ? 1 : 0) + (f.opens30 ? 1 : 0) + (f.open ? 1 : 0) + (f.fits ? 1 : 0) + (f.show !== 'all' ? 1 : 0);
+  return (f.q.trim() ? 1 : 0) + f.surface.length + f.land.length + (f.support?.length ?? 0) + (f.art?.length ?? 0) + (f.dmin > 1 || f.dmax < MAX_DAYS ? 1 : 0) + (f.opens30 ? 1 : 0) + (f.open ? 1 : 0) + (f.fits ? 1 : 0) + (f.show !== 'all' ? 1 : 0);
 }
 
 const flat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -81,6 +91,8 @@ export function matches(r, f, ctx) {
   if (q && !flat(`${r.name} ${r.city} ${r.land}`).includes(q)) return false;
   if (f.surface.length && !f.surface.includes(r.surface)) return false;
   if (f.land.length && !f.land.includes(r.land)) return false;
+  if (f.support?.length && !f.support.includes(r.support)) return false;
+  if (f.art?.length && !f.art.includes(artOf(r))) return false;
   if (f.dmin > 1 || f.dmax < MAX_DAYS) {
     const s = span(r);
     if (s.max < f.dmin || s.min > f.dmax) return false;
@@ -92,7 +104,7 @@ export function matches(r, f, ctx) {
   return true;
 }
 
-/** The filter chips with their counts: { surface: [{ key, n }], land: [{ key, n }], fav, registered }, the most common first. */
+/** The filter chips with their counts: { surface: [{ key, n }], land: [{ key, n }], support: [{ key, n }], fav, registered }, the most common first. */
 export function facets(rows = []) {
   const count = (pick) => {
     const m = new Map();
@@ -102,7 +114,7 @@ export function facets(rows = []) {
     }
     return [...m].map(([key, n]) => ({ key, n })).sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
   };
-  return { surface: count((r) => r.surface), land: count((r) => r.land), fav: rows.filter((r) => r.fav).length, registered: rows.filter((r) => r.registered).length };
+  return { surface: count((r) => r.surface), land: count((r) => r.land), support: count((r) => r.support), art: ART.map((a) => ({ key: a.key, n: rows.filter((r) => artOf(r) === a.key).length })).filter((a) => a.n), fav: rows.filter((r) => r.fav).length, registered: rows.filter((r) => r.registered).length };
 }
 
 /** How many races each switch of «Anmeldung» would show (with the rest of the filter on). */
@@ -199,6 +211,13 @@ export function yearsOfMine(mine, today) {
   const now = today.slice(0, 4);
   return ys.filter((y) => y >= now).concat(ys.filter((y) => y < now));
 }
+
+/** The start–goal lines of the races of yours that have a goal with a position (not loops). */
+export const linesOf = (mine) =>
+  mine
+    .map((r) => ({ r, g: goalOf(r) }))
+    .filter((x) => x.g.kind === 'point' && x.r.lat != null && x.r.lon != null)
+    .map((x) => ({ key: keyOf(x.r), row: x.r, from: { lat: x.r.lat, lon: x.r.lon }, to: { lat: x.g.lat, lon: x.g.lon } }));
 
 /** Where the races of yours are on the map: only the ones with a position. */
 export const pointsOf = (mine) => mine.filter((r) => r.lat != null && r.lon != null).map((r) => ({ key: keyOf(r), row: r, lat: r.lat, lon: r.lon }));

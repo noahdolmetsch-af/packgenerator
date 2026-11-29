@@ -25,7 +25,7 @@
   import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm } from '../outdoor.js';
   import { addDays } from '../flow.js';
   import { t, tn, locale } from '../i18n.svelte.js';
-  import { readLite } from '../actlite.js';
+  import { outdoorActs } from '../outdoorquelle.js';
 
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute */
   let { today, offerLine = true } = $props();
@@ -35,7 +35,7 @@
       const [set, place, push] = await Promise.all([db.settings.get(OUTDOOR_KEY), db.settings.get(HOME_PLACE), db.settings.get(PUSH_KEY)]);
       const rec = outdoorOf(set?.value);
       const from = rec?.from ?? today;
-      const acts = rec?.from ? await readLite(db, (T) => T.where('day').between(from, rec.until, true, true).toArray()) : [];
+      const acts = rec?.from ? await outdoorActs(db, from, rec.until) : [];
       return { rec, acts, place: place?.value ?? null, remind: outdoorRemindOn(push?.value) };
     }),
   );
@@ -43,6 +43,16 @@
   const rec = $derived(d?.rec ?? null);
   const live = $derived(rec?.from && !rec.closed && !rec.stopped ? rec : null);
   const st = $derived(live ? standing(live, d.acts, today) : null);
+  // where today's minutes come from (the watch counts since Noah 29.11.2026 «1a»): shown when Strava or the watch brought some
+  const fromLine = $derived.by(() => {
+    const x = st?.today;
+    if (!x || !(x.strava > 0 || x.watch > 0)) return '';
+    const p = [];
+    if (x.strava > 0) p.push(t('{n} min from Strava', { n: x.strava }));
+    if (x.watch > 0) p.push(t('{n} min from the watch', { n: x.watch }));
+    if (x.hand > 0) p.push(t('{n} min from you', { n: x.hand }));
+    return t('of that {parts}', { parts: p.join(', ') });
+  });
   const offer = $derived(!!d && !live && offerOpen(rec, today));
   const name = $derived(!live ? '' : live.name === 'Outdoors' ? t('Outdoors') : live.name);
   const over = $derived(st?.phase === 'over');
@@ -158,7 +168,7 @@
           {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: live.goalMin })}
           {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: live.goalMin })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
         </span>
-        {#if st.today.strava > 0}<small data-outdoor-strava>{t('of that {n} min from Strava', { n: st.today.strava })}{#if st.today.hand > 0}, {t('{n} min from you', { n: st.today.hand })}{/if}</small>{/if}
+        {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
       {:else if over}
         <span class="now" data-outdoor-over>{t('{n} of {total} days reached', { n: st.doneN, total: st.total })} · {hmText(totalMin)}</span>
       {/if}
@@ -205,7 +215,7 @@
   </section>
 {:else if offer && offerLine}
   <section class="none" data-outdoor-offer>
-    <p>{t('Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava and by you.')}</p>
+    <p>{t('Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava, your watch and by you.')}</p>
     <span class="adds">
       <button type="button" class="btn hi sm" onclick={openSheet} data-outdoor-start><TreePine size={16} aria-hidden="true" />{t('Start')}</button>
       <button type="button" class="btn sm" onclick={notNow}>{t('Not now')}</button>
@@ -224,7 +234,7 @@
       <label><span class="lbl">{t('Last day')}</span><DateInput bind:value={until} min={from} /></label>
     </div>
     {#if live}<label><span class="lbl">{t('Reminder time on the phone')}</span><input class="inp" type="time" bind:value={at} data-outdoor-at /></label>{/if}
-    <p class="how">{t('Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava. Everything else you add with +15, +30, +60 or your own minutes.')}</p>
+    <p class="how">{t('Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava, and the same workouts of your watch that Strava does not have. Everything else you add with +15, +30, +60 or your own minutes.')}</p>
     {#if bad}<p class="bad" role="alert">{bad}</p>{/if}
     <div class="acts">
       <button type="submit" class="btn hi">{live ? t('Save') : t('Start')}</button>

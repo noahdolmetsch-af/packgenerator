@@ -13,13 +13,13 @@ export default {
   'resting pulse|aw': 'Ruhepuls',
   'HRV|aw': 'HFV',
   'sleep|aw': 'Schlaf',
-  'Nothing stands out: {list} of the last days are within your normal.': 'Nichts fällt auf: {list} der letzten Tage liegen in deinem Normal.',
+  'Nothing stands out: {list} of the last days are within your usual of the last 12 months.': 'Nichts fällt auf: {list} der letzten Tage liegen in deinem Üblichen der letzten 12 Monate.',
   'Your HRV has been {pct} % below your normal for {n} day.': 'Deine HFV liegt seit {n} Tag {pct} % unter deinem Normal.',
   'Your HRV has been {pct} % below your normal for {n} days.': 'Deine HFV liegt seit {n} Tagen {pct} % unter deinem Normal.',
   'Your latest HRV is {pct} % below your normal.': 'Deine letzte HFV liegt {pct} % unter deinem Normal.',
   'You slept {gap} less than your normal on average over the last nights.': 'In den letzten Nächten hast du im Schnitt {gap} weniger geschlafen als sonst.',
   'Your last night was short: {value}.': 'Deine letzte Nacht war kurz: {value}.',
-  'Normal: {normal}. Latest: {value}.': 'Normal: {normal}. Zuletzt: {value}.',
+  'Normal of the last 12 months: {normal}. Latest: {value}.': 'Normal der letzten 12 Monate: {normal}. Zuletzt: {value}.',
   'HRV and sleep are looked at the same way: the card speaks when the last days are {h} % (HRV) or {s} min (sleep) under your normal, or when the newest value is {hn} % or {sn} min under it (sleep also under {m} h).':
     'HFV und Schlaf werden gleich angeschaut: Die Karte meldet sich, wenn die letzten Tage {h} % (HFV) oder {s} Min (Schlaf) unter deinem Normal liegen, oder wenn der neueste Wert {hn} % oder {sn} Min darunter liegt (beim Schlaf auch unter {m} h).',
   // Verlauf
