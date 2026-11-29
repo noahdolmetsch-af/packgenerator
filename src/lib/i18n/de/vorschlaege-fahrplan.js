@@ -1,0 +1,22 @@
+// Tourenvorschläge: der echte Fahrplan mit Heimbahnhof (Noah 29.11.2026 «5a»)
+export default {
+  'Journey by train': 'Anreise mit dem Zug',
+  'Real connections from the timetable, for the day of the best weather. Only the names of the stops are sent.': 'Echte Verbindungen aus dem Fahrplan, für den Tag mit dem besten Wetter. Es werden nur die Namen der Haltestellen verschickt.',
+  'Choose your home station and the app shows the real connections to {name}.': 'Wähle deinen Heimbahnhof, dann zeigt dir die App die echten Verbindungen nach {name}.',
+  'Your home station': 'Dein Heimbahnhof',
+  'e.g. Winterthur': 'z. B. Winterthur',
+  'Searching …': 'Suche …',
+  'From {home} to {stop} ({m} m from the start), {day}': 'Von {home} nach {stop} ({m} m vom Start), {day}',
+  'Asking the timetable …': 'Der Fahrplan wird gefragt …',
+  'The timetable did not answer.': 'Der Fahrplan hat nicht geantwortet.',
+  'Your home station is the start: no train needed.': 'Dein Heimbahnhof ist der Start: Du brauchst keinen Zug.',
+  'No connection found for this day.': 'Für diesen Tag wurde keine Verbindung gefunden.',
+  'There, from {time}': 'Hin, ab {time}',
+  'Back from {stop} ({m} m from the end)': 'Zurück ab {stop} ({m} m vom Ziel)',
+  'Back, from {time}': 'Zurück, ab {time}',
+  'direct': 'direkt',
+  '1 change': '1× umsteigen',
+  'The timetable does not say whether bikes may come along: check it in the SBB timetable.': 'Der Fahrplan sagt nicht, ob Velos mitdürfen: Schau es im SBB-Fahrplan nach.',
+  'Change home station': 'Heimbahnhof ändern',
+  'from {name}, from the timetable': 'ab {name}, laut Fahrplan',
+};
