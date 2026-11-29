@@ -79,5 +79,7 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 71 | Die ruhige Zeile unter den Zahlen eines Ziels, die sagt, ob du im Plan bist und was fehlt | Ampel, Zielstatus, Soll-Ist, Fortschrittsanzeige | **«Auf Kurs»** und **«Etwas dahinter»** (Noah 29.11.2026 «1-5a»); nie rot, nie «verpasst»; das Wort «Kurs» steht nur in dieser Zeile, nicht als Name einer Seite (Kursblick ist die Gold-App) |
 | 72 | Das Angebot, das eine Woche «Etwas dahinter» zurückbringt (verpasste Einheiten verschieben, neue lockere dazu) | Aufholjagd, Nachholplan, Catch-up, Rettungsplan | **«Aufholplan»** (Noah 29.11.2026 «unbedingt»); nur ein Angebot mit «Rückgängig», nie ein Muss |
 | 73 | Die ruhige Karte, wenn ein Ziel erreicht ist | Pokal, Erfolgsmeldung, Gratulation, Badge | **«Ziel erreicht»** (Noah 29.11.2026 «5a»); mit dem Angebot «Nächstes Ziel»; «Geschafft» bleibt die Seite nach dem Haken |
+| 74 | Die wöchentliche Prüfung der App gegen die rohen Haken (unten in der Karte «Haken-Verlauf») | Datencheck, Plausibilitätsprüfung, Validierung | **«Selbsttest»** (Noah 29.11.2026 «2-5», Zeile «Jetzt prüfen») |
+| 75 | Die Regel, dass ein Training der Uhr («Sport», «Aerobic Workout») von selbst für eine Aktivität zählt (Karte «Zählen?») | Auto-Zählen, Zuordnungsregel, Automatik | **«Immer so zählen»** (Knopf) und **«Automatisch gezählt»** (Liste der Regeln); beenden: «Nicht mehr automatisch zählen» (Noah 29.11.2026 «2-5») |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
