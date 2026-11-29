@@ -41,6 +41,23 @@ const median = (xs) => {
 /** The days with a tick of an activity up to a day, oldest first, each once. */
 export const daysOf = (log = [], actId, upTo) => [...new Set(log.filter((e) => e.actId === actId && e.day <= upTo).map((e) => e.day))].sort();
 
+/**
+ * The activities that count as one: those with the same name (29.11.2026, Noah's two «Gym»: the built-in one and one of his own; he ticked
+ * today on the one and «Ruht am längsten» watched the other). A paused one does not count. The activity itself is always in it.
+ */
+export function sameActs(act, acts = []) {
+  const key = (a) => String(a?.name ?? a?.id ?? '').trim().toLowerCase();
+  const k = key(act);
+  const ids = acts.filter((a) => a && a.id !== act.id && !a.paused && k && key(a) === k).map((a) => a.id);
+  return [act.id, ...ids];
+}
+
+/** The days with a tick of this activity and of those with the same name, up to the day. */
+export const daysOfSame = (log = [], act, acts = [], upTo) => {
+  const ids = new Set(sameActs(act, acts));
+  return [...new Set(log.filter((e) => ids.has(e.actId) && e.day <= upTo).map((e) => e.day))].sort();
+};
+
 /** The series of days in a row inside a sorted list of days: [[day, …], …]. */
 export function runsOf(days = []) {
   const out = [];
@@ -65,7 +82,7 @@ export function runsOf(days = []) {
  */
 export function actFacts({ act, acts = [], log = [], entry, goal = null }) {
   const day = entry.day;
-  const days = daysOf(log, act.id, day);
+  const days = daysOfSame(log, act, acts, day);
   const monday = mondayOf(day);
   const weekN = days.filter((d) => d >= monday).length;
   let prior = 0;

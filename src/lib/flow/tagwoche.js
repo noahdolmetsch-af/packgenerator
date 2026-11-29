@@ -9,7 +9,7 @@
  */
 import { addDays, daysBetween } from '../flow.js';
 import { mondayOf } from './hakenverlauf.js';
-import { daysOf } from './satz.js';
+import { daysOfSame, sameActs } from './satz.js';
 
 /** The days a «typical day» and the habits are taken from. */
 export const WINDOW = 90;
@@ -138,9 +138,12 @@ export function mixLine(units = [], acts = [], today) {
 /** The activity that rests longest against its own usual distance: { act, since, usual } or null. */
 export function pauseLine(log = [], acts = [], today) {
   let best = null;
+  const seen = new Set();
   for (const a of acts) {
-    if (a.paused) continue;
-    const days = daysOf(log, a.id, today).filter((d) => daysBetween(d, today) <= 120);
+    if (a.paused || seen.has(a.id)) continue;
+    // activities with the same name count as one (two «Gym»): the line asks about the activity, not about one of its copies
+    for (const id of sameActs(a, acts)) seen.add(id);
+    const days = daysOfSame(log, a, acts, today).filter((d) => daysBetween(d, today) <= 120);
     if (days.length < PAUSE_DAYS) continue;
     const gaps = [];
     for (let i = 1; i < days.length; i++) gaps.push(daysBetween(days[i - 1], days[i]));
