@@ -1,4 +1,5 @@
 // Alltagsweg 2 «Tag planen» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Der Weg durch «Mein Tag», wie Noah ihn geht: den Tag ansehen, einen eigenen Eintrag anlegen, «Tag planen» vorschlagen lassen und
 // übernehmen, es mit «Rückgängig» zurücknehmen, auf einen anderen Tag wechseln und von dort zurück auf heute.
 // Jeder Schritt hat «Rückgängig» oder einen Weg zurück; nichts bleibt stecken. Geprüft werden Aussagen («der Eintrag steht in der

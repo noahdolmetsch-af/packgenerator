@@ -54,6 +54,15 @@ export const CORE_SPECS = [
   'tests/e2e/functions.spec.js',
   'tests/e2e/heimat.spec.js',
   'tests/e2e/tote-knoepfe.spec.js',
+  // Etage 1 des Test-Plans «1-8» (Noah 26.11.2026, «3a»): die Alltagswege laufen in jedem PR mit App-Code, denn ein Umbau
+  // auf einer Seite bricht oft den Weg über mehrere Orte, und das zeigte sich sonst erst im Nachtlauf.
+  'tests/e2e/alltagsweg-morgen.spec.js',
+  'tests/e2e/alltagsweg-tag-planen.spec.js',
+  'tests/e2e/alltagsweg-wi-gahts.spec.js',
+  'tests/e2e/alltagsweg-auswerten.spec.js',
+  'tests/e2e/alltagsweg-suchen.spec.js',
+  'tests/e2e/alltagsweg-challenge.spec.js',
+  'tests/e2e/alltagsweg-selbst-aendern.spec.js',
 ];
 /** More mapped specs than this: just run everything (it shards the same, and the map is not a gain). */
 export const MAX_SPECS = 250;

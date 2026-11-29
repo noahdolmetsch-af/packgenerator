@@ -16,7 +16,7 @@ Das Skript ändert und löscht nichts. Es ordnet jede Datei in `tests/*.test.js`
 
 | Etage | Was | Prüft vor allem | Wo | Wann |
 | --- | --- | --- | --- | --- |
-| 1 Alltagswege | je ein Test pro Weg, den Noah wirklich geht: die neuen `alltagsweg-*` und die Durchspiele von 22.10.2026 (`ablauf-*`, `flow`) | Klarheit: der Weg gelingt, ohne zu stecken, mit Absprung am Ende | `tests/e2e/` | jeder PR (kommt in die Kern-Liste, Schritt 5); nachts zu vier Tageszeiten |
+| 1 Alltagswege | je ein Test pro Weg, den Noah wirklich geht: die neuen `alltagsweg-*` und die Durchspiele von 22.10.2026 (`ablauf-*`, `flow`) | Klarheit: der Weg gelingt, ohne zu stecken, mit Absprung am Ende | `tests/e2e/` | jeder PR mit App-Code (stehen in `CORE_SPECS`, `scripts/ci-scope.mjs`); nachts zu vier Tageszeiten |
 | 2 Wächter | prüfen die ganze App: `guard`, `tippzahl`, `functions`, `heimat`, `tote-knoepfe`, `seitengroesse`, `fenster-nie-abgeschnitten`, `wege-waechter`, `a11y`, dazu Gesamttest, Nacht-Rundgang, Live-Check | Klarheit und Auffindbarkeit für jede Seite: ein Titel, nie abgeschnitten, höchstens 3 Tipps, kein toter Knopf | `tests/e2e/` | die ersten sechs in jedem PR; alles nachts |
 | 3 Bereichstests | Browser-Tests je Bereich der App | was ein Bereich leistet, am Ergebnis gemessen | `tests/e2e/*.spec.js` | im PR die Dateien der geänderten Seite; nachts alle |
 | 4 Unit-Tests | Rechenlogik, Daten, Regel-Wächter (App-Stand, Gruppen, Regeln-Doku) | Richtigkeit der Zahlen und Daten | `tests/*.test.js` | jeder PR |
@@ -101,9 +101,9 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3, 7 bis 9 und 11 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt (alle zwölf stehen, der Teil «umbenennen» bei Weg 11 kommt mit Schritt 6) |
 | 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | offen |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | erledigt, PR 1881 (Hürden `tests/test-huerden.test.js`, Basis `tests/huerden-basis.json`) |
-| 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | offen |
+| 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | erledigt, PR 1803 (`SHARED_PARTS` in `scripts/ci-scope.mjs`); die sieben `alltagsweg-*`-Tests laufen als Teil von `CORE_SPECS` in jedem PR mit App-Code |
 | 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | offen |
-| 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | offen |
+| 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
 | 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | offen |
 
 Entscheide dazu: `docs/decisions/tests-neu-aufsetzen.md`.
