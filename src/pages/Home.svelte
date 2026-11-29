@@ -193,6 +193,7 @@
   import ChronikKarte from '../lib/lernen/ChronikKarte.svelte'; // Paket M #1027: replaces YearAgoTile (Noah «1b»)
   import WochenKarte from '../lib/home/WochenKarte.svelte'; // «Wochenrückblick» card, Sunday 17:00 to Monday 12:00 (Noah «1b»)
   import NeuHeute from '../lib/neuland/NeuHeute.svelte'; // Träume und Neuland N11 «Neu heute»: one line after a ride, no tile
+  import GemeindenZeile from '../lib/neuland/GemeindenZeile.svelte'; // Noah 27.11.2026 «1a»: «Gemeinden: 849 von 2134», one line, no tile
   import MonthAdventureRow from '../lib/dreams/MonthAdventureRow.svelte'; // Träume und Neuland N12 «Ein Abenteuer im Monat»: one line, no tile
   import WearToday from '../lib/home/WearToday.svelte';
   import FlowCard from '../lib/home/FlowCard.svelte';
@@ -1452,6 +1453,7 @@
   {#if loaded}<BagReminder {today} now={now.getTime()} />{/if}
   {#if loaded && !editing}<WochenKarte now={stampOf(now)} />{/if}
   {#if loaded && !editing}<NeuHeute {today} />{/if}
+  {#if loaded && !editing}<GemeindenZeile />{/if}
   {#if loaded && !editing}<MonthAdventureRow {today} />{/if}
   <!-- «Starte hier» (Noah 23.11.2026 «1-5a», V2): a new user: one main button, the three steps as a line, the tour, the sample race and a backup as quiet lines -->
   {#if showFirst}<StartHier {steps} onbike={wantBike} onitem={() => addItem()} ontrip={() => openNew('list')} ondata={openData} ontour={startStaerken} />{/if}

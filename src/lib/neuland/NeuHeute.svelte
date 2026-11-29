@@ -8,6 +8,7 @@
   import { db } from '../db.js';
   import { readRaw, readSince, computeFrom } from './store.js';
   import { refreshOsmIfDue } from './osm.js';
+  import { keepFrom } from './jagd.js';
   import { SEEN_KEY, dayBefore, rodeSince, newSince } from './neuheute.js';
   import { t } from '../i18n.svelte.js';
   import { Compass, X } from '@lucide/svelte';
@@ -32,6 +33,7 @@
     refreshOsmIfDue(db)
       .catch(() => null)
       .then(() => computeFrom(raw, { today }))
+      .then((r) => (keepFrom(db, r, today), r))
       .then((r) => live && (news = newSince(r, from)))
       .catch((err) => console.error(err));
     return () => (live = false);
