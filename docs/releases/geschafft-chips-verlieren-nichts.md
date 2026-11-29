@@ -1,6 +1,6 @@
 # Geschafft: zwei schnelle Chips behalten beide Änderungen
 
-PR #0000 · 29.11.2026 · Auftrag: Meldung des Auf-Kurs-Threads über den Koordinator, Geschafft-Test «Gefühl zurücknehmen» rot
+PR #1896 · 29.11.2026 · Auftrag: Meldung des Auf-Kurs-Threads über den Koordinator, Geschafft-Test «Gefühl zurücknehmen» rot
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur ein Fehler im Hintergrund behoben: Tippt man auf der Seite «Geschafft» kurz hintereinander zwei Chips (zum Beispiel das Gefühl «Gut» zurücknehmen und gleich eine neue Dauer wählen), blieb manchmal nur die zweite Änderung stehen und die erste kam zurück.
