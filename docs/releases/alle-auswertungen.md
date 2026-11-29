@@ -1,6 +1,6 @@
 # Alle Auswertungen ›: ein Weg von den alten Orten zu Auswerten › Woche
 
-PR (Nummer folgt) · 29.11.2026 · Auftrag: Noah «3a» vom 27.11.2026 (Thread «Abhaken auf einen Blick verbessern»), Paket C von drei
+PR #1866 · 29.11.2026 · Auftrag: Noah «3a» vom 27.11.2026 (Thread «Abhaken auf einen Blick verbessern»), Paket C von drei
 
 ## Was ist neu
 - Am Ende von **Aktiv** (unter «Diese Woche»), im **Sportjahr** (unter «Haken und Rhythmus»), im **Wochenrückblick** und in **Form und Erholung** steht die Zeile «Alle Auswertungen ›». Sie führt zu Auswerten › Woche, dem einen Ort für die Haken-Analysen (Haken-Verlauf, Tagestotal, Wochenpensum, Gesundheit, «Was auffällt»).
