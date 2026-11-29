@@ -1,6 +1,6 @@
 # Alltagswege 1 bis 3
 
-PR #<Nummer> · 26.11.2026 · Auftrag: Noah «1-8» (Thread «Tests auf den neuen App-Stand bringen», Schritt 2)
+PR #1800 · 26.11.2026 · Auftrag: Noah «1-8» (Thread «Tests auf den neuen App-Stand bringen», Schritt 2)
 
 Nichts Sichtbares geändert, nur drei neue Browser-Tests, die Landkarte kennt jetzt Etage 1, und `docs/tests.md` nennt die zwölf Alltagswege.
 
