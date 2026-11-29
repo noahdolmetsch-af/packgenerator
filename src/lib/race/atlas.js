@@ -6,7 +6,7 @@
  *
  * File: { "format": "rennatlas", "asOf": "2026-11-24", "races": [{ name, date, days, km, hm, city, land, surface, url,
  * status, registered, fav, source, checked, opens, closes, quality, note, lat, lon, support, deadline, edition, date2026,
- * hmNote, urlMore, urlLast }] } or the list alone. Only `name` is needed; the rest is shown when it is there.
+ * hmNote, urlMore, urlLast, goalCity, goalLat, goalLon, loop, goalSource, goalChecked }] } or the list alone. Only `name` is needed; the rest is shown when it is there.
  */
 export const MAX_ROWS = 400;
 export const MAX_FILE = 2_000_000;
@@ -73,7 +73,27 @@ export function rowOf(x) {
     hmNote: text(x.hmNote, 100),
     urlMore: link(x.urlMore),
     urlLast: link(x.urlLast),
+    goalCity: text(x.goalCity),
+    goalLat: coord(x.goalLat, 90),
+    goalLon: coord(x.goalLon, 180),
+    loop: x.loop === true,
+    goalSource: text(x.goalSource, 80),
+    goalChecked: dayOf(x.goalChecked),
   };
+}
+
+/**
+ * Where a race ends (Noah 29.11.2026 «2a»): { kind: 'point', city, lat, lon } when the goal has a position,
+ * { kind: 'loop' } when it ends where it starts, { kind: 'unknown' } when nobody said. A goal next to the
+ * start (under 2 km) counts as a loop: there is no line to draw.
+ */
+export function goalOf(row) {
+  if (row?.loop) return { kind: 'loop' };
+  if (row?.goalLat != null && row?.goalLon != null) {
+    if (row.lat != null && row.lon != null && Math.hypot(row.goalLat - row.lat, (row.goalLon - row.lon) * Math.cos((row.lat * Math.PI) / 180)) * 111.19 < 2) return { kind: 'loop' };
+    return { kind: 'point', city: row.goalCity, lat: row.goalLat, lon: row.goalLon };
+  }
+  return { kind: 'unknown' };
 }
 
 /** The text of a file → { rows, error, asOf } with error 'unreadable', 'format', 'empty' or ''. The dated rows come first, by day; a race twice in the file counts once. */
