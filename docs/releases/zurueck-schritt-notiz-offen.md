@@ -1,6 +1,6 @@
 # Fenster: der Zurück-Schritt schliesst kein neues Fenster mehr, Tests Nachtlauf 28./29.11.
 
-PR #NNNN · 29.11.2026 · Auftrag: Nachtlauf 28./29.11. rot (Computer-Teile 4 und 7), Meldung des Gesamttest-Threads über den Koordinator
+PR #1871 · 29.11.2026 · Auftrag: Nachtlauf 28./29.11. rot (Computer-Teile 4 und 7), Meldung des Gesamttest-Threads über den Koordinator
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur ein Fehler im Hintergrund behoben: Zeichnet die App eine Seite neu, während ein Fenster offen ist (zum Beispiel eine Notiz, die du gerade angetippt hast), ging das neue Fenster manchmal gleich wieder zu.
