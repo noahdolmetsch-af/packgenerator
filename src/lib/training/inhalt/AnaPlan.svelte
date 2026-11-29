@@ -12,12 +12,18 @@
   import { PLAN_KEY, planOf, hmm, KIND_NAMES } from '../../training.js';
   import { t, locale } from '../../i18n.svelte.js';
   import { planWeeks, PLAN_WEEKS } from './inhalt-woche.js';
+  import { LETGO_KEY, LETGO_REASONS, letGoSummary } from '../verpasst.js';
 
   let { acts = [], today = '' } = $props();
   const planQ = liveQuery(async () => (await db.settings.get(PLAN_KEY))?.value ?? null);
   const loaded = $derived($planQ !== undefined);
   const data = $derived(today && loaded ? planWeeks(planOf($planQ), acts, today, zones.bounds) : null);
   const now = $derived(data?.weeks.at(-1) ?? null);
+  // «Verpasst? Ich verteile neu»: the sessions let go with a reason in the last six weeks (a quiet line, observation only)
+  const letQ = liveQuery(async () => (await db.settings.get(LETGO_KEY))?.value ?? null);
+  const letGo = $derived(today ? letGoSummary($letQ, today) : null);
+  const REASON_NAME = { sick: 'Sick', busy: 'No time', nolust: 'Not in the mood', other: 'Did something else' };
+  const letLine = $derived(letGo ? t('Let go in the last six weeks: {list}.', { list: LETGO_REASONS.filter((r) => letGo.by[r]).map((r) => `${t(REASON_NAME[r])} ${letGo.by[r]}`).join(', ') }) : '');
   const fmt = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
 
   const planned = (s) => (s.zone ? t('{n} min Z{z}', { n: s.mins, z: s.zone }) : t('{n} min', { n: s.mins }));
@@ -81,6 +87,7 @@
         <li><i class="bk-other"></i>{t('other zone')}</li>
         <li><i class="bk-missed"></i>{t('not done|plan')}</li>
       </ul>
+      {#if letLine}<p class="cap" data-letgo>{letLine}</p>{/if}
       <p class="cap">{t('Done = an activity of that kind on that day; its zone is the one with the most time. Just to look at.')}</p>
     {/if}
   </AnaCard>

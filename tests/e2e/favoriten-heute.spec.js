@@ -1,15 +1,17 @@
-// «Favoriten» auf Heute (Noah 27.11.2026 «1-5a», step 2): the tile stands first, before «Abhaken»; «All n ›» opens the window with the groups.
+// «Favoriten» auf Heute (Noah 27.11.2026 «1-5a», step 2): the tile stands right under «Heute abhaken» (Noah 29.11.2026 «b», impeccable F-13: the main thing comes first); «All n ›» opens the window with the groups.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 
-test('Heute: the favourites tile stands above the habits, the window «All» renames a group, takes one out with Undo and orders', async ({ page, context }, info) => {
+test('Heute: the favourites tile stands under the habits, the window «All» renames a group, takes one out with Undo and orders', async ({ page, context }, info) => {
   const T = await openHome(page, context, info);
   const tile = page.locator('[data-pins-tile]');
   await expect(tile).toBeVisible();
-  // 1a: the tile is on top of everything else on the wall, before the habits block
+  // 1a (changed by Noah 29.11.2026 «b»): the tile stands right under the habits block, before the rest of the wall
   const top = await tile.evaluate((el) => el.getBoundingClientRect().top);
   const haken = page.locator('[data-haken], [data-haken-top]').first();
-  if (await haken.count()) expect(top).toBeLessThan(await haken.evaluate((el) => el.getBoundingClientRect().top));
+  if (await haken.count()) expect(top).toBeGreaterThan(await haken.evaluate((el) => el.getBoundingClientRect().top));
+  const wall = page.locator('.wall [data-tile]').first();
+  if (await wall.count()) expect(top).toBeLessThan(await wall.evaluate((el) => el.getBoundingClientRect().top));
 
   await tile.locator('[data-pins-all]').click();
   const win = page.locator('[data-fav-all]');
