@@ -42,6 +42,19 @@ export async function tick(db, act, opts) {
 export const removeEntry = (db, id) => db.flowLog.delete(id);
 export const putEntry = (db, e) => db.flowLog.put(e);
 /**
+ * Change one tick on what the database holds now, not on the copy a page drew a moment ago (Fix 29.11.2026): two quick chips on «Geschafft»
+ * (take the feeling back, then pick a new duration) each wrote the whole row from the page's copy, so the second write could bring
+ * the first change back. Reading and writing in one transaction makes both changes stay. → the saved entry, or null if it is gone.
+ */
+export const changeEntry = (db, id, change) =>
+  db.transaction('rw', db.flowLog, async () => {
+    const now = await db.flowLog.get(id);
+    if (!now) return null;
+    const next = change(now);
+    await db.flowLog.put(next);
+    return next;
+  });
+/**
  * Fix 14.10.: today's own ticks of an activity, read from the saved log (the page shows them a moment
  * later). keep(e) narrows them, for example to the commutes.
  */

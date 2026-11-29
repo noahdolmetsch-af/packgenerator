@@ -35,7 +35,7 @@ test('Weg Challenge: +30 min and undo on Heute, find the meditation, start its c
   if (await ab.isVisible().catch(() => false)) await ab.locator('[data-ab-later]').click();
 
   // 1. Heute: die Zeile zeigt die Challenge «Draussen» mit dem Stand von heute und die Meditation.
-  const line = page.locator('[data-section="haken"] [data-challenge-line]');
+  const line = page.locator('[data-fuer-heute] [data-challenge-line]');
   await expect(line).toBeVisible();
   await expect(line.locator('[data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
   await expect(line.locator('[data-cl-med]')).toBeVisible();
@@ -76,7 +76,7 @@ test('Weg Challenge: +30 min and undo on Heute, find the meditation, start its c
 
   // 6. Zurück auf Heute über die Navigation: die Challenge «Draussen» steht noch mit ihrem Stand.
   await press(page.locator('a[href="#/"]:visible').first(), info);
-  await expect(page.locator('[data-section="haken"] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
+  await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
 
   expect(errors, 'keine Fehler in der Browser-Konsole').toEqual([]);
 });

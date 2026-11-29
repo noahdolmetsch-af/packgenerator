@@ -120,6 +120,7 @@ export const GERAET_DATEIEN = {
   'lib/suche/suche.svelte.js': 'ansicht',
   'lib/sync/SyncPanel.svelte': 'laufend',
   'lib/sync/auto.svelte.js': 'laufend',
+  'lib/tag/lage-lokal.js': 'bewusst', // «Für heute» (Noah 29.11.2026 «1a 2a 3a 4a»): der Regler und was «Passt nicht» lernt bleiben nur auf diesem Gerät
   'lib/tagebuch/Reminder.svelte': 'gemerkt',
   'lib/tempo/messer.js': 'laufend',
   'lib/theme.svelte.js': 'ansicht',
