@@ -31,7 +31,7 @@ export default {
   'Nothing planned this week.': 'Diese Woche ist nichts geplant.',
   'one zone off': 'eine Zone daneben',
   'other zone': 'andere Zone',
-  'Done = an activity of that kind on that day; its zone is the one with the most time. Just to look at.': 'Erledigt = eine Aktivität dieser Art an diesem Tag; ihre Zone ist die mit der meisten Zeit. Nur zum Anschauen.',
+  'Done = an activity of that kind on that day (also one only your watch recorded); its zone is the one with the most time. Just to look at.': 'Erledigt = eine Aktivität dieser Art an diesem Tag (auch eine, die nur deine Uhr aufgezeichnet hat); ihre Zone ist die mit der meisten Zeit. Nur zum Anschauen.',
   // T3 «Ausdauer-Check»
   'On long calm rides your heart rate rises by {n} % on average at the same power. Below 5 % is commonly read as a good endurance base.': 'Auf langen ruhigen Fahrten steigt dein Puls im Schnitt um {n} % bei gleicher Leistung. Unter 5 % gilt als gute Ausdauer.',
   'On long calm rides your heart rate stays level on average at the same power ({n} %). Below 5 % is commonly read as a good endurance base.': 'Auf langen ruhigen Fahrten bleibt dein Puls im Schnitt gleich bei gleicher Leistung ({n} %). Unter 5 % gilt als gute Ausdauer.',
