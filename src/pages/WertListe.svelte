@@ -6,7 +6,7 @@
    * › Insurance. A price is the price paid, no depreciation; the PDF says so. Rules: wertliste/wertliste.js, PDF: wertliste/pdf.js.
    */
   import { liveQuery } from 'dexie';
-  import { Shield, Undo2, Check, FileText } from '@lucide/svelte';
+  import { Shield, Undo2, Check, FileText, ChevronDown, ChevronUp } from '@lucide/svelte';
   import { db } from '../lib/db.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
   import Crumbs from '../lib/ui/Crumbs.svelte';
@@ -17,6 +17,8 @@
   import { addDoc, blobOf } from '../lib/docs/client.svelte.js';
   import { rowsOf, filterRows, totalsOf, lineOf, savePlan, applyPlan, SMALL_CHF } from '../lib/wertliste/wertliste.js';
 
+  const FIRST = 20; // rows shown at first
+  const REST_MAX = 5; // a rest of 5 or fewer rows is not worth a button
   const dataQ = liveQuery(async () => {
     const [bikes, items, visits] = await Promise.all([db.bikes.toArray(), db.items.toArray(), db.visits.toArray()]);
     return { bikes, items, visits };
@@ -28,6 +30,10 @@
   let noPrice = $state(false);
   let off = $state(new Set()); // rows un-chosen: everything is chosen at first
   const shown = $derived(filterRows(rows, { bikes: showBikes, gear: showGear, big, noPrice }));
+  // Impeccable F-12 (Noah «b» 29.11.2026): 600 rows in one piece is a page nobody reads; the first rows show, «Show all» opens the rest.
+  // The sum, the PDF and the filters still count every row of `shown`.
+  let all = $state(false);
+  const visible = $derived(all || shown.length <= FIRST + REST_MAX ? shown : shown.slice(0, FIRST));
   const chosen = $derived(new Set(rows.filter((r) => !off.has(r.key)).map((r) => r.key)));
   const tot = $derived(totalsOf(rows.filter((r) => shown.includes(r)), chosen));
   const chf = (n) => `CHF ${num(n)}`;
@@ -139,7 +145,7 @@
     </div>
 
     <ul class="list" data-wl-list>
-      {#each shown as r (r.key)}
+      {#each visible as r (r.key)}
         <li data-wl-row={r.key} class:out={!chosen.has(r.key)}>
           <label class="tick"><input type="checkbox" checked={chosen.has(r.key)} onchange={() => toggle(r.key)} aria-label={t('Include {name}|wertliste', { name: r.name })} /></label>
           <div class="mid">
@@ -155,6 +161,11 @@
         </li>
       {/each}
     </ul>
+    {#if shown.length > FIRST + REST_MAX}
+      <button type="button" class="btn more" aria-expanded={all} onclick={() => (all = !all)} data-wl-more>
+        {#if all}<ChevronUp size={20} aria-hidden="true" />{t('Show the first {n} only', { n: FIRST })}{:else}<ChevronDown size={20} aria-hidden="true" />{t('Show all {n}', { n: shown.length })}{/if}
+      </button>
+    {/if}
 
     <div class="acts">
       <button type="button" class="btn hi" disabled={busy || !tot.n} onclick={makePdf} data-wl-pdf><FileText size={20} aria-hidden="true" />{busy ? t('Making the PDF …') : t('Make PDF')}</button>
@@ -194,7 +205,11 @@
   .list li:first-child { border-top: 0; }
   .list li.out { opacity: 0.55; }
   .tick { display: grid; place-items: center; width: 44px; height: 44px; }
-  .tick input { width: 22px; height: 22px; }
+  .tick input { appearance: none; position: relative; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--line-strong); border-radius: var(--r-1); background: var(--input); cursor: pointer; }
+  .tick input:checked { background: var(--brand); border-color: var(--brand); }
+  .tick input:checked::after { content: ''; position: absolute; left: 7px; top: 2px; width: 6px; height: 12px; border: solid var(--brand-ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .tick input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .more { justify-self: start; justify-content: center; }
   .mid { display: grid; gap: 2px; min-width: 0; }
   .mid small { color: var(--ink-3); font-size: var(--fs-small); overflow-wrap: break-word; }
   .pr { white-space: nowrap; }
