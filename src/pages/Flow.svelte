@@ -60,7 +60,6 @@
   import WeekGlance from '../lib/flow/WeekGlance.svelte';
   import Sec from '../lib/flow/kit/Sec.svelte';
   import Empty from '../lib/ui/Empty.svelte';
-  import AlleAuswertungen from '../lib/flow/AlleAuswertungen.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import { seasonNow } from '../lib/flow/aktiv.js';
   import MedStartSheet from '../lib/flow/MedStartSheet.svelte';
@@ -279,8 +278,6 @@
               <a class="btn btn-link sm" href="#/flow/plans" data-to-plans>{t('Training plans')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/wochenplan" data-to-wochenplan>{t('Weekly plan')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/trainingsplan" data-to-trainingsplan>{t('My training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
-              <!-- «Alle Auswertungen ›» (Noah 27.11.2026 «3a»): the tick analyses live on Auswerten › Woche -->
-              <AlleAuswertungen />
             </div>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />

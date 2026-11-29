@@ -11,7 +11,6 @@
    * The rules are pure and tested (lib/weekreview.js).
    */
   import { liveQuery } from 'dexie';
-  import AlleAuswertungen from '../../lib/flow/AlleAuswertungen.svelte';
   import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Minus, Moon, Smile, Mountain, Timer, Zap, Star } from '@lucide/svelte';
   import { db } from '../db.js';
   import KindIcon from '../strava/KindIcon.svelte';
@@ -243,7 +242,6 @@
       {/if}
     </div>
   {/if}
-  <AlleAuswertungen />
   {#if whereOpen}<WeekWhere calc={sums} onclose={() => (whereOpen = false)} />{/if}
 </section>
 
@@ -257,7 +255,7 @@
   }
   .wr-h {
     margin: 0;
-    font-size: var(--fs-h2, 1.25rem);
+    font-size: var(--fs-section);
   }
   .wr-sub {
     margin: 0;
@@ -452,7 +450,7 @@
     display: inline-block;
     width: 12px;
     height: 12px;
-    border-radius: 3px;
+    border-radius: var(--r-1);
   }
   .two {
     display: grid;
