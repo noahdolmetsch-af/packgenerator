@@ -1,6 +1,6 @@
 # Wochenbrief 29.11.2026: Stand und Plan nachgeführt
 
-PR #? · 29.11.2026 · Auftrag: Sonntags-Brief (Thread «Bauen: Wochenbrief am Sonntag»)
+PR #1872 · 29.11.2026 · Auftrag: Sonntags-Brief (Thread «Bauen: Wochenbrief am Sonntag»)
 
 Nichts Sichtbares geändert, nur Doku.
 
