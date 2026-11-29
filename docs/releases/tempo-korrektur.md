@@ -1,6 +1,6 @@
 # Tempo: ehrliche Zahlen für die zwei Pakete vom 29.11.
 
-PR (Nummer folgt) · 29.11.2026 · Auftrag: Noah «a» 29.11.2026 16:32 (Thread «App doppelt so schnell machen»)
+PR #1884 · 29.11.2026 · Auftrag: Noah «a» 29.11.2026 16:32 (Thread «App doppelt so schnell machen»)
 
 ## Was ist neu
 - **Nichts Sichtbares geändert, nur Text:** Die Wiederholung der Messung nach dem Merge zeigte, dass das stille Laden der Seiten (PR 1879) **keinen messbaren Gewinn** bringt: die Zahl «Touren 4 s → 1 s» der ersten Messung war vom Zeitpunkt abhängig. Die Neuigkeit in der App, die Release-Datei und der Entscheid sagen jetzt, was gemessen wurde. «Rechnen» (PR 1878) ist mit 5 bis 10 % der Startarbeit bescheiden; auch das steht jetzt so da.
