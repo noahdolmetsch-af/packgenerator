@@ -1,6 +1,6 @@
 # Die alte Seite «Favoriten» heisst «Bewährtes»
 
-PR folgt (Nummer beim Öffnen) · 29.11.2026 · Auftrag: Noah «ja» (29.11.2026 15:47, Frage «Bewährtes umbenennen?», Thread «Lieblingsinhalte besser sichtbar machen»)
+PR #1869 · 29.11.2026 · Auftrag: Noah «ja» (29.11.2026 15:47, Frage «Bewährtes umbenennen?», Thread «Lieblingsinhalte besser sichtbar machen»)
 
 ## Was ist neu
 - Die Seite `#/favorites` mit den Gegenständen, die du mit dem Stern markiert hast, heisst jetzt **«Bewährtes»**: Seitentitel, Eintrag im Menü und in der Suche (die Wörter «Favoriten», «Lieblingsstücke» finden sie weiter, dazu neu «bewährt»), die Zeile in «Alles hier», die Kachel in der Funktionsliste, der Link «Bewährtes →» in Material (Ansicht «Favoriten») und der Knopf «Bewährtes zeigen» im Tipp.
