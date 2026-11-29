@@ -1,7 +1,10 @@
 /**
- * Names beside the dots of a map (Gipfel-Karte, Noah 24.11.2026 «karte besser»): each name goes right of its dot, else left, below or
- * above, at the first place where it does not cover another dot or another name and stays inside the map. Pure, tested.
- * dots: [{ id, x, y, r, name? }] (all dots; only the ones with a name get a label); fs: the font size in the same units as x, y;
+ * Names beside the dots of a map (Gipfel-Karte, Noah 24.11.2026 «karte besser»): each name goes right of its dot, else left, below,
+ * above or on a corner, at the first place where it does not cover another dot or another name and stays inside the map. Pure, tested.
+ * Fund F-11 (Noah 29.11.2026 «fortfahren jetzt»): when no such place is left the name stays away (the dots before it in the list
+ * had their turn first; the list under the map names every place) instead of standing over another name or dot; a dot with `force`
+ * (the chosen one) always gets its name, at its best place.
+ * dots: [{ id, x, y, r, name?, force? }] (all dots; only the ones with a name get a label); fs: the font size in the same units as x, y;
  * bounds: { x0, y0, x1, y1 }. → [{ id, name, x, y, anchor: 'start' | 'end' | 'middle', b }] (b: the box the name covers).
  */
 export function placeLabels(dots, fs, bounds) {
@@ -20,9 +23,14 @@ export function placeLabels(dots, fs, bounds) {
       { x: x - r - g, y, anchor: 'end', b: { x0: x - r - g - w, x1: x - r, y0: y - fs / 2, y1: y + fs / 2 } },
       { x, y: y + r + fs * 0.75, anchor: 'middle', b: { x0: x - w / 2, x1: x + w / 2, y0: y + r, y1: y + r + fs * 1.3 } },
       { x, y: y - r - fs * 0.75, anchor: 'middle', b: { x0: x - w / 2, x1: x + w / 2, y0: y - r - fs * 1.3, y1: y - r } },
+      { x: x + r + g, y: y - r - fs * 0.6, anchor: 'start', b: { x0: x + r, x1: x + r + g + w, y0: y - r - fs * 1.1, y1: y - r + fs * 0.1 } },
+      { x: x + r + g, y: y + r + fs * 0.6, anchor: 'start', b: { x0: x + r, x1: x + r + g + w, y0: y + r - fs * 0.1, y1: y + r + fs * 1.1 } },
+      { x: x - r - g, y: y - r - fs * 0.6, anchor: 'end', b: { x0: x - r - g - w, x1: x - r, y0: y - r - fs * 1.1, y1: y - r + fs * 0.1 } },
+      { x: x - r - g, y: y + r + fs * 0.6, anchor: 'end', b: { x0: x - r - g - w, x1: x - r, y0: y + r - fs * 0.1, y1: y + r + fs * 1.1 } },
     ];
     const free = opts.find((o) => inside(o.b) && !boxes.some((b) => b.id !== d.id && hit(o.b, b)) && !out.some((l) => hit(o.b, l.b)));
-    const o = free ?? opts.find((q) => inside(q.b)) ?? opts[0];
+    const o = free ?? (d.force ? (opts.find((q) => inside(q.b)) ?? opts[0]) : null);
+    if (!o) continue;
     out.push({ id: d.id, name: d.name, x: o.x, y: o.y, anchor: o.anchor, b: o.b });
   }
   return out;

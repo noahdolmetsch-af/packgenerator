@@ -29,7 +29,10 @@
   });
   const R = { year: 11, old: 10, '': 5 };
   const dots = $derived(view ? points.map((p) => ({ ...p, ...view.px(p), r: R[p.st ?? ''] })).filter((d) => d.x > -20 && d.x < W + 20 && d.y > -20 && d.y < H + 20) : []);
-  const names = $derived(placeLabels(dots.map((d) => ({ id: d.id, x: d.x, y: d.y, r: d.r, name: d.st ? d.name : '' })), 14, { x0: 0, y0: 0, x1: W, y1: H }));
+  // F-11 (Noah 29.11.2026): the chosen place first and always named, then yours, then the open ones near you; a name with no free
+  // place stays away (the list under the map names every place), so no name stands over another name or a dot
+  const rank = (d) => (d.id === selId ? 0 : d.st === 'year' ? 1 : d.st === 'old' ? 2 : 3);
+  const names = $derived(placeLabels([...dots].sort((a, b) => rank(a) - rank(b)).map((d) => ({ id: d.id, x: d.x, y: d.y, r: d.r, name: d.st || d.id === selId ? d.name : '', force: d.id === selId })), 14, { x0: 0, y0: 0, x1: W, y1: H }));
   const order = { '': 0, old: 1, year: 2 };
   function pick(e) {
     const id = e.target?.closest?.('[data-id]')?.dataset.id;
