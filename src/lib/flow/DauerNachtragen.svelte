@@ -30,7 +30,7 @@
     const ticksDue = dueRows(einheiten({ log, activities, acts, usual: usualMap(usual?.value), map }), log);
     const tours = tourRows({ trips, acts, log, activities, map, today: localDay() }).map((r) => ({ id: r.id, day: r.day, actId: r.actId, tour: r.title || t('Tour') }));
     const rows = [...ticksDue, ...tours].sort((a, b) => b.day.localeCompare(a.day));
-    return { log, acts, rows, watch: watchMinutesFor({ rows: ticksDue, health, acts }) };
+    return { log, acts, rows, watch: watchMinutesFor({ rows: ticksDue, health, acts, log }) };
   });
   const d = $derived($q);
   const actOf = $derived(new Map((d?.acts ?? []).map((a) => [a.id, a])));

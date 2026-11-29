@@ -8,6 +8,7 @@
 import { knownType, defaultAct, typeLabel, VIA } from '../fitbitexport.js';
 import { normAct, newEntry, addDays } from '../flow.js';
 import { coveredBy, joinPieces } from './dieselbe.js';
+import { nameKey } from './similar.js';
 
 export const HANDLED_KEY = 'fitbit.ticked';
 /** Types that are not suggested (the person can still make a tick by hand). */
@@ -25,6 +26,32 @@ const toMin = (hhmm) => {
   const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ''));
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
+
+/**
+ * «Sport» and «Aerobic Workout» are what the watch writes for a workout it cannot name; with Noah they are his gym (Noah 27.11.2026 «1a»,
+ * thread «Fehlende Gym-Einheiten»: nine such workouts since 10.11. were thrown away without a word). They are suggested for «Gym»
+ * like the other types, never counted by themselves, and «Do not count» still leaves one out.
+ */
+export const GENERIC = new Set(['sport', 'aerobic']);
+
+/**
+ * The app activity of a workout type: the default one (fitbitexport.js defaultAct; the generic types go to «Gym»); when the person has the
+ * same sport twice (Gym and an own «Gym»), the one that is really used wins (most ticks), and a paused one gives way to an active twin.
+ * live: normalised flowActs; log: flowLog. → an activity id or null.
+ */
+export function actFor(key, live = [], log = []) {
+  const id = defaultAct(key, live) ?? (GENERIC.has(key) ? defaultAct('weights', live) : null);
+  if (!id) return null;
+  const me = live.find((a) => a.id === id);
+  const nm = nameKey(me?.nameDe || me?.name);
+  if (!nm) return id;
+  const twins = live.filter((a) => nameKey(a.nameDe || a.name) === nm && (a.id === id || !a.paused));
+  if (twins.length < 2) return id;
+  const used = (a) => log.reduce((n, e) => n + (e.actId === a.id ? 1 : 0), 0);
+  const active = twins.filter((a) => !a.paused);
+  const pool = (active.length ? active : twins).sort((a, b) => (a.id === id ? -1 : b.id === id ? 1 : 0));
+  return pool.reduce((best, a) => (used(a) > used(best) ? a : best), pool[0]).id;
+}
 
 /** The id of the tick a workout makes: day and start, so the same workout is never ticked twice. */
 export const idOf = (day, ex) => `fl-fbl-${day}-${String(ex?.start ?? '').replace(':', '') || 'x'}`;
@@ -69,7 +96,7 @@ export function suggestions({ health = [], acts = [], log = [], activities = [],
       if (!(Number(ex?.min) >= MIN_MIN) || !ex.start) continue;
       const k = typeOf(ex);
       if (!k || EXCLUDED.has(k.key)) continue;
-      const actId = defaultAct(k.key, live);
+      const actId = actFor(k.key, live, log);
       if (!actId || paused.has(actId)) continue;
       const id = idOf(day, ex);
       if (done.has(id) || logIds.has(id)) continue;
@@ -101,14 +128,14 @@ export const withoutHandled = (list = [], ids = []) => list.map(String).filter((
  * rows: [{ id, day, actId }] (the rows of «Dauer nachtragen»); health: healthDays; acts: flowActs.
  * → Map id → { min, name } (name: the workout as the watch calls it)
  */
-export function watchMinutesFor({ rows = [], health = [], acts = [] } = {}) {
+export function watchMinutesFor({ rows = [], health = [], acts = [], log = [] } = {}) {
   const live = acts.map(normAct);
   const byDay = new Map(health.map((h) => [h?.date, h?.exercises ?? []]));
   const out = new Map();
   for (const r of rows) {
     const same = (byDay.get(r.day) ?? []).filter((ex) => {
       const k = typeOf(ex);
-      return k && !EXCLUDED.has(k.key) && Number(ex?.min) >= MIN_MIN && defaultAct(k.key, live) === r.actId;
+      return k && !EXCLUDED.has(k.key) && Number(ex?.min) >= MIN_MIN && actFor(k.key, live, log) === r.actId;
     });
     if (same.length === 1) out.set(r.id, { min: Math.round(Number(same[0].min)), name: String(same[0].name ?? '') });
   }

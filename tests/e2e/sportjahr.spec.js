@@ -123,9 +123,13 @@ test('Sportjahr: Everything shows one bar per year, an empty week says so and le
   await press(pg.locator('[data-period-bar] [data-key="all"]'), info);
   await expect(pg.locator('[data-chart="sportjahr"] [data-plot]')).toHaveAttribute('data-n', '2');
   await expect(pg.locator('[data-sj-weeks]')).toHaveCount(0);
+  // «Everything» says how far back it reaches, and every sport says how many of its units come from Strava (Noah 27.11.2026)
+  await expect(pg.locator('[data-sj-from]')).toContainText(T('Everything from {from} until today.').split('{from}')[0]);
+  await expect(pg.locator('[data-sj-sport="bike"] .ca')).toContainText(T('{n} of them from Strava').split('{n}')[1]);
   await shot(page, info, 'sportjahr-alles');
   await press(pg.locator('[data-period-bar] [data-key="month"]'), info);
   await expect(pg.locator('[data-chart="sportjahr"] [data-plot]')).toHaveAttribute('data-n', '9');
+  await expect(pg.locator('[data-sj-from]')).toHaveCount(0); // only «Everything» has the line
   expect(errors).toEqual([]);
 });
 

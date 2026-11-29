@@ -1,6 +1,6 @@
 // «Zählen?» for Fitbit workouts (Noah 21.11.2026, K4): fictional days only.
 import { describe, it, expect } from 'vitest';
-import { suggestions, entryOf, idOf, zurichAt, withHandled, withoutHandled, grouped, watchMinutesFor } from '../src/lib/flow/fitbittraining.js';
+import { suggestions, actFor, entryOf, idOf, zurichAt, withHandled, withoutHandled, grouped, watchMinutesFor } from '../src/lib/flow/fitbittraining.js';
 
 const TODAY = '2026-10-09';
 const act = (id, name, extra = {}) => ({ id, name, ring: 'move', icon: 'heart', order: 0, goals: [], ...extra });
@@ -96,5 +96,42 @@ describe('watchMinutesFor: the length of the watch as a tip for a tick without m
   it('a workout shorter than the noise limit, or no health day, gives no tip', () => {
     expect(watchMinutesFor({ rows: [rows[0]], health: [day('2026-10-05', ex('Tennis', '18:00', 3))], acts: ACTS }).size).toBe(0);
     expect(watchMinutesFor({ rows, health: [], acts: ACTS }).size).toBe(0);
+  });
+});
+
+describe('«Sport» and «Aerobic Workout» of the watch count as Gym (Noah 27.11.2026 «1a»)', () => {
+  it('both are suggested for the gym, with their minutes', () => {
+    const r = run({ health: [day('2026-10-05', ex('Sport', '10:00', 60, { type: 'SPORT' })), day('2026-10-06', ex('Aerobic Workout', '12:00', 61))] });
+    expect(r.map((s) => `${s.day} ${s.actId} ${s.min} ${s.key}`)).toEqual(['2026-10-06 gym 61 aerobic', '2026-10-05 gym 60 sport']);
+  });
+  it('without a gym there is no suggestion, and a gym ticked that day is not asked twice', () => {
+    expect(run({ acts: [act('tennis', 'Tennis')], health: [day('2026-10-05', ex('Sport', '10:00', 60))] })).toEqual([]);
+    const log = [{ id: 'x', actId: 'gym', day: '2026-10-05', at: '2026-10-05T08:00:00.000Z', n: 1 }];
+    expect(run({ log, health: [day('2026-10-05', ex('Sport', '10:00', 60))] })).toEqual([]);
+  });
+  it('a short or walking workout stays out as before', () => {
+    expect(run({ health: [day('2026-10-05', ex('Sport', '10:00', 3))] })).toEqual([]);
+  });
+});
+
+describe('actFor: the same sport twice, the used one wins', () => {
+  const live = [act('act-own', 'Gym', { order: 0 }), act('gym', 'Gym', { order: 9 })].map((a) => ({ ...a }));
+  const tick = (actId) => ({ id: `t-${actId}-${Math.random()}`, actId, day: '2026-10-05', at: '2026-10-05T08:00:00.000Z', n: 1 });
+  it('without ticks the default stays', () => {
+    expect(actFor('weights', live, [])).toBe('gym');
+  });
+  it('the twin with the most ticks wins', () => {
+    expect(actFor('sport', live, [tick('act-own'), tick('act-own'), tick('gym')])).toBe('act-own');
+    expect(actFor('weights', live, [tick('gym'), tick('gym'), tick('act-own')])).toBe('gym');
+  });
+  it('a paused twin gives way to an active one, a single sport is unchanged', () => {
+    expect(actFor('weights', [act('gym', 'Gym', { paused: true }), act('act-own', 'Gym')], [tick('gym')])).toBe('act-own');
+    expect(actFor('run', [act('run', 'Laufen')], [])).toBe('run');
+    expect(actFor('x:curling', live, [])).toBe(null);
+  });
+  it('the tip for a tick without minutes finds the own gym as well', () => {
+    const rows = [{ id: 'k9', day: '2026-10-05', actId: 'act-own' }];
+    const m = watchMinutesFor({ rows, health: [day('2026-10-05', ex('Sport', '10:00', 55))], acts: live, log: [tick('act-own')] });
+    expect(m.get('k9')).toEqual({ min: 55, name: 'Sport' });
   });
 });

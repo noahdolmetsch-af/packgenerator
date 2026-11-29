@@ -1,5 +1,4 @@
 <script>
-  import { readLite } from '../actlite.js';
   /**
    * «Zählen?» (Noah 21.11.2026, Klügere Auswertungen K4): in «Meine Sportarten», when the watch knows workouts (Tennis, Hockey,
    * treadmill …) that have no tick. Never silent: one tap on «Count» makes the tick with the minutes of the workout (source Fitbit),
@@ -11,6 +10,7 @@
   import { db } from '../db.js';
   import { putEntries, removeEntries } from '../flowdb.js';
   import { normAct } from '../flow.js';
+  import { readZaehlen } from './zaehlenlese.js';
   import { suggestions, grouped, entryOf, HANDLED_KEY, withHandled, withoutHandled } from './fitbittraining.js';
   import { dayShort } from './words.js';
   import ActIcon from './ActIcon.svelte';
@@ -19,10 +19,7 @@
   import { t, tn, num } from '../i18n.svelte.js';
 
   const today = localDay();
-  const q = liveQuery(async () => {
-    const [health, acts, log, activities, handled] = await Promise.all([db.healthDays.toArray(), db.flowActs.toArray(), db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.settings.get(HANDLED_KEY)]);
-    return { health, acts, log, activities, handled: handled?.value ?? [] };
-  });
+  const q = liveQuery(() => readZaehlen(db, today));
   const d = $derived($q);
   const list = $derived(d ? suggestions({ ...d, today }) : []);
   const groups = $derived(grouped(list));

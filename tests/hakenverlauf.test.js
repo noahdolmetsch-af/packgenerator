@@ -13,11 +13,11 @@ const acts = [
 const e = (actId, day, i = 0) => ({ id: `${actId}-${day}-${i}`, actId, day, n: 1 });
 
 describe('Haken-Verlauf', () => {
-  it('knows its four spans and falls back to 10 days', () => {
+  it('knows its four spans and falls back to 30 days', () => {
     expect(SPANS).toEqual([10, 30, 90, 365]);
     expect(spanOf('30')).toBe(30);
-    expect(spanOf('7')).toBe(10);
-    expect(spanOf(null)).toBe(10);
+    expect(spanOf('7')).toBe(30);
+    expect(spanOf(null)).toBe(30);
   });
 
   it('lists the days oldest first and ends today', () => {

@@ -66,8 +66,9 @@ export function bySport(units = [], prev = null) {
   const acc = (list) => {
     const m = new Map();
     for (const u of list) {
-      const r = m.get(u.sport) ?? { sport: u.sport, mins: 0, ca: 0, n: 0, days: new Set(), km: 0, actId: u.actId ?? null, stravaType: u.stravaType };
+      const r = m.get(u.sport) ?? { sport: u.sport, mins: 0, ca: 0, n: 0, strava: 0, days: new Set(), km: 0, actId: u.actId ?? null, stravaType: u.stravaType };
       r.mins += mins(u);
+      if (u.stravaId) r.strava += 1; // read from Strava (also a tick that got the numbers of its Strava activity): «davon aus Strava» (Noah 27.11.2026)
       if (u.minQuelle === 'ca.') r.ca += mins(u);
       r.n += 1;
       r.days.add(u.day);
@@ -81,7 +82,7 @@ export function bySport(units = [], prev = null) {
   return [...now.values()]
     .map((r) => {
       const p = before?.get(r.sport);
-      return { sport: r.sport, actId: r.actId, stravaType: r.stravaType, mins: r.mins, ca: r.ca, n: r.n, days: r.days.size, km: Math.round(r.km * 10) / 10, prev: before ? { mins: p?.mins ?? 0, n: p?.n ?? 0, days: p?.days.size ?? 0, km: Math.round((p?.km ?? 0) * 10) / 10 } : null };
+      return { sport: r.sport, actId: r.actId, stravaType: r.stravaType, mins: r.mins, ca: r.ca, n: r.n, strava: r.strava, days: r.days.size, km: Math.round(r.km * 10) / 10, prev: before ? { mins: p?.mins ?? 0, n: p?.n ?? 0, days: p?.days.size ?? 0, km: Math.round((p?.km ?? 0) * 10) / 10 } : null };
     })
     .sort((a, b) => b.mins - a.mins || b.n - a.n || a.sport.localeCompare(b.sport));
 }
