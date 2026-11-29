@@ -78,9 +78,10 @@ test('every function is visible on its home page', async ({ page, context }, inf
     await page.locator('main').waitFor();
   }
   for (const [href, list] of Object.entries(byPage)) {
+    // «?open=»: a page reads it when it starts and takes it out of the address at once, so it must start with it: a cold start of the
+    // address (a new document). goto and reload lost it whenever the page had drawn before the reload (PR 1868, f.richtext, twice red)
+    if (href.includes('open=')) await page.goto('about:blank');
     await page.goto(`./${href.replace(':trip', encodeURIComponent(trip)).replace(':race', encodeURIComponent(race)).replace(':note', note).replace(':entry', entry)}`);
-    // «?open=»: a page reads it when it starts, so start it again
-    if (href.includes('open=')) await page.reload();
     await page.locator('main').waitFor();
     // pages load later (lazy): wait for the page's own title before reading it (it sometimes came after settle)
     await page.locator('main h1').first().waitFor({ timeout: 5000 }).catch(() => {});
