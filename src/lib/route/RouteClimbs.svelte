@@ -11,17 +11,21 @@
    * fields of the trip, no index). Notes: askDelete + deleteWithUndo.
    */
   import { untrack, tick } from 'svelte';
-  import { ChevronDown, Trash2, ZoomIn } from '@lucide/svelte';
+  import { ChevronDown, Trash2, ZoomIn, Droplet, ShoppingBasket } from '@lucide/svelte';
   import ProfileStrip from '../map/ProfileStrip.svelte';
-  import { climbsDetail, climbProfile, sortClimbs, climbTotals, stepOf, LEVELS, SORTS } from '../race/climbs-lib.js';
+  import { climbProfile, sortClimbs, climbTotals, stepOf, LEVELS, SORTS } from '../race/climbs-lib.js';
   import { fineOf } from '../map/fineprofile.js';
-  import { SHORT_LIST, PLAN_MIN_GAINS, minOf, viewFor, colourOf, noteKey, notesOf, withNote } from './routeclimbs.js';
+  import { SHORT_LIST, PLAN_MIN_GAINS, MIN_AVG_PCT, planClimbs, minOf, viewFor, colourOf, noteKey, notesOf, withNote, climbMinutes } from './routeclimbs.js';
+  import { readPois, fitsRoute } from './pois.js';
+  import { hoursText } from '../komoot.js';
   import { tripFog } from '../wetter/nebelroute.js'; // «Nebel auf der Tour-Route» (Noah 05.11.2026): the fog band in the profile
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
   import { t, tn, locale } from '../i18n.svelte.js';
 
-  let { trip } = $props();
+  // pick: { key, at } from a tap on a numbered dot of the map (pack/RouteCard.svelte) opens that climb; onclimbs(list): tells the
+  // card which climbs are shown ([{ n, key, fromKm }]), so the map draws the same ones
+  let { trip, pick = null, onclimbs = null } = $props();
 
   const route = $derived(trip.route ?? null);
   const f = $derived(route ? fineOf(route.profileFine ?? null, route.profile ?? []) : null);
@@ -43,7 +47,18 @@
   let open = $state(null); // key of the open climb
   let all = $state(false);
 
-  const climbs = $derived(route ? climbsDetail({ route, minGain }) : []);
+  // the fountains and bike shops of «Water and bike workshops on the way» (only when they were loaded for this route; read again when a climb opens)
+  let spots = $state.raw(null);
+  $effect(() => {
+    open; // a card opens: the search may have been made in the meantime
+    const mine = untrack(() => trip);
+    readPois(db, mine.id).then((c) => (spots = c && fitsRoute(c, mine) ? c.items : null)).catch(() => (spots = null));
+  });
+  const climbs = $derived(route ? planClimbs({ route, minGain, pois: spots ?? [] }) : []);
+  $effect(() => {
+    const list = climbs.map((c) => ({ n: c.n, key: c.key, fromKm: c.fromKm }));
+    untrack(() => onclimbs?.(list));
+  });
   const sorted = $derived(sortClimbs(climbs, sortBy));
   const shown = $derived(all ? sorted : sorted.slice(0, SHORT_LIST));
   const sum = $derived(climbTotals(climbs, Number(route?.gainM) || 0));
@@ -66,6 +81,23 @@
     view = viewFor(c, total);
     cursorKm = c.maxAt;
   }
+  // a tap on a number of the map: the climb opens, the profile zooms to it, the list scrolls to it
+  let seenPick = 0;
+  $effect(() => {
+    const p = pick;
+    if (!p?.key || p.at === seenPick) return;
+    untrack(async () => {
+      const c = sorted.find((x) => x.key === p.key);
+      if (!c) return;
+      seenPick = p.at;
+      if (!shown.includes(c)) all = true;
+      open = c.key;
+      view = viewFor(c, total);
+      cursorKm = c.maxAt;
+      await tick();
+      document.getElementById(`rcl-card-${trip.id}-${c.n}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
   async function showInProfile(c) {
     view = viewFor(c, total);
     cursorKm = c.maxAt;
@@ -102,6 +134,8 @@
   const BAR_W = 10;
   const CH_H = 100;
   const chartTop = (c) => Math.max(12, Math.ceil(Math.max(...c.bars.map((b) => b.pct), 0)));
+  const SUP_KM = 3; // climbs-lib.js NEAR_KM: the race page looks as far
+  const supplyLine = (list) => list.map((p) => `${p.name || t('Stop')} (${t('km {km}', { km: num(p.km, 1) })})`).join(', ');
   const barH = (pct, top) => Math.max(1.5, (Math.max(0, pct) / top) * (CH_H - 4));
 </script>
 
@@ -117,11 +151,12 @@
       {#if climbs.length}
         <p class="rcl-sum" data-route-climbs-sum>
           <b data-route-climbs-count>{tn(sum.n, '{n} climb of {m} m or more', '{n} climbs of {m} m or more', { m: minGain })}</b>
+          <span>{t('only climbs with {p} % or more on average', { p: MIN_AVG_PCT })}</span>
           <span>{sum.share != null ? t('{m} m up in climbs ({p} % of all)', { m: num(sum.gain), p: sum.share }) : t('{m} m up in climbs', { m: num(sum.gain) })}</span>
           <span>{t('steepest 100 m: climb {n}, km {km}', { n: sum.steepest.n, km: num(sum.steepest.maxAt, 1) })} ({num(sum.steepest.max, 1)} %)</span>
         </p>
       {:else}
-        <p class="rcl-empty">{t('No climb of {m} m or more in the profile.', { m: minGain })}</p>
+        <p class="rcl-empty">{t('No climb of {m} m or more in the profile.', { m: minGain })} {t('only climbs with {p} % or more on average', { p: MIN_AVG_PCT })}</p>
       {/if}
 
       <details class="rcl-ctl">
@@ -179,10 +214,28 @@
                   <div class="rcl-stat">
                     <div><b>{num(c.lengthKm, 1)} km</b><small>{t('length')}</small></div>
                     <div><b>{num(c.gain)} m</b><small>{t('up')}</small></div>
+                    <div><b>{num(c.low)} m</b><small>{t('bottom height')}</small></div>
                     <div><b>{num(c.top)} m</b><small>{t('top height')}</small></div>
+                    {#if climbMinutes(c.climbH)}<div data-route-climb-time><b>{t('about {t}', { t: hoursText(climbMinutes(c.climbH)) })}</b><small>{t('riding time up (estimate)')}</small></div>{/if}
                     <div><b>{num(c.avg, 1)} %</b><small>{t('average')}</small></div>
                     <div><b>{num(c.max, 1)} %</b><small>{t('steepest 100 m at km {km}', { km: num(c.maxAt, 1) })}</small></div>
                     <div><b>{num(c.score, 1)}</b><small>{t('difficulty: {level}', { level: levelName(c.level) })}</small></div>
+                  </div>
+
+                  <!-- Noah 29.11.2026: water and shops at the foot and at the top (from the loaded search; the race page shows the same) -->
+                  <div class="rcl-sup" data-route-climb-supplies={c.n}>
+                    {#if spots}
+                      {#each [{ w: 'foot', name: t('At the foot (km {km})', { km: num(c.fromKm, 1) }), s: c.foot }, { w: 'top', name: t('At the top (km {km})', { km: num(c.toKm, 1) }), s: c.summit }] as x (x.w)}
+                        <p class="rcl-sup-row">
+                          <b>{x.name}</b>
+                          {#if x.s.water.length}<span><Droplet size={16} aria-hidden="true" /> {supplyLine(x.s.water)}</span>{/if}
+                          {#if x.s.shop.length}<span><ShoppingBasket size={16} aria-hidden="true" /> {supplyLine(x.s.shop)}</span>{/if}
+                          {#if !x.s.water.length && !x.s.shop.length}<span class="rcl-sup-none">{t('No fountain or bike shop known within {km} km.', { km: SUP_KM })}</span>{/if}
+                        </p>
+                      {/each}
+                    {:else}
+                      <p class="rcl-note">{t('Fountains and bike shops at the foot and at the top show here once «Water and bike workshops on the way» (under the climbs) has been loaded.')}</p>
+                    {/if}
                   </div>
 
                   <div class="rcl-acts">
@@ -410,6 +463,25 @@
     color: var(--ink-2);
     font-size: var(--fs-tiny);
     overflow-wrap: break-word;
+  }
+  .rcl-sup {
+    display: grid;
+    gap: 6px;
+  }
+  .rcl-sup-row {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: var(--fs-sub);
+  }
+  .rcl-sup-row span {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    overflow-wrap: break-word;
+  }
+  .rcl-sup-none {
+    color: var(--ink-2);
   }
   .rcl-acts {
     display: flex;

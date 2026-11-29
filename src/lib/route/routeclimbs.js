@@ -6,6 +6,8 @@
  * Pure functions, tested in tests/routeclimbs.test.js.
  */
 import { STEEPNESS, steepKey } from '../map/fineprofile.js';
+import { distKm } from '../route.js';
+import { climbsDetail, climbStretches, climbProfile } from '../race/climbs-lib.js';
 
 /** The climbs shown before «Show all» (long lists fold on the phone, Noah 20.10.2026). */
 export const SHORT_LIST = 5;
@@ -54,4 +56,71 @@ export function withNote(notes, key, text) {
   if (v) all[key] = v;
   else delete all[key];
   return all;
+}
+
+/* ---------- the numbered climbs on the map (Noah 29.11.2026: «Anstiege nummeriert auf der Karte») ---------- */
+
+/**
+ * The point at km along a line [[lat, lon], …]: the line's own length is scaled to totalKm (the GPX
+ * distance), so a marker sits where the profile's km says. { lat, lon } or null for a line without points.
+ */
+export function pointAtKm(line, km, totalKm = null) {
+  const pts = (line ?? []).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  if (!pts.length) return null;
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distKm({ lat: pts[i - 1][0], lon: pts[i - 1][1] }, { lat: pts[i][0], lon: pts[i][1] }));
+  const sum = cum.at(-1);
+  const want = sum > 0 && totalKm > 0 ? (Math.max(0, Number(km) || 0) * sum) / totalKm : 0;
+  if (want <= 0) return { lat: pts[0][0], lon: pts[0][1] };
+  for (let i = 1; i < pts.length; i++) {
+    if (cum[i] >= want) {
+      const f = cum[i] > cum[i - 1] ? (want - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+      return { lat: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, lon: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f };
+    }
+  }
+  return { lat: pts.at(-1)[0], lon: pts.at(-1)[1] };
+}
+
+/** One map mark per climb in the middle of it (a climb often begins at the start, where the start dot stands): [{ lat, lon, kind: 'climb', label: '1', key }] (climbs: [{ n, key, fromKm, toKm }]). */
+export function climbMarks(line, climbs = [], totalKm = null) {
+  const out = [];
+  for (const c of climbs ?? []) {
+    const mid = Number.isFinite(c.toKm) ? (c.fromKm + c.toKm) / 2 : c.fromKm;
+    const p = pointAtKm(line, mid, totalKm);
+    if (p) out.push({ ...p, kind: 'climb', label: String(c.n), key: String(c.key) });
+  }
+  return out;
+}
+
+/** Riding time of a climb in whole minutes, from its hours (the metres up per hour, climbs-lib.js climbRateOf). */
+export const climbMinutes = (hours) => (Number.isFinite(hours) && hours > 0 ? Math.max(1, Math.round(hours * 60)) : null);
+
+/** A climb of a planned tour counts from this average gradient (Noah 29.11.2026 «1a … ab 4 % Steigung»): a long drift of 0.4 % is no climb. */
+export const MIN_AVG_PCT = 4;
+/** The foot of a climb is where the first tenth of its gain is made: a flat run-in at the bottom does not water the gradient down. */
+export const FOOT_SHARE = 0.1;
+
+/** A raw stretch { fromKm, toKm, low, top } with the flat run-in cut off (needs the profile [[km, m], …]). */
+export function trimFoot(stretch, profile) {
+  const gain = stretch.top - stretch.low;
+  const limit = stretch.low + gain * FOOT_SHARE;
+  let foot = null;
+  for (const [km, m] of profile ?? []) {
+    if (km < stretch.fromKm) continue;
+    if (km > stretch.toKm) break;
+    if (m <= limit) foot = { km, m };
+    else if (foot) break; // the first point above the limit after the run-in: the climb has begun
+  }
+  return foot && foot.km > stretch.fromKm && foot.km < stretch.toKm ? { ...stretch, fromKm: foot.km, low: foot.m } : stretch;
+}
+
+/** The climbs of the plan view: the race code's list with the flat run-in cut off and without the gentle drifts, numbered 1, 2, 3 … */
+export function planClimbs(args) {
+  const profile = climbProfile(args.route);
+  const raw = climbStretches(profile, args.minGain ?? 50);
+  const keyOf = (s) => String(Math.round(s.fromKm * 10) / 10); // the note key stays the foot of the whole stretch, as before (notes kept)
+  return climbsDetail({ ...args, stretches: raw.map((s) => trimFoot(s, profile)) })
+    .map((c, i) => ({ ...c, key: keyOf(raw[i]) }))
+    .filter((c) => c.avg >= MIN_AVG_PCT)
+    .map((c, i) => ({ ...c, n: i + 1 }));
 }

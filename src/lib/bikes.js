@@ -164,6 +164,9 @@ export const ON_BIKE_SLOTS = ['cage1', 'cage2'];
 export const addedWeight = (container, itemsById) => (ON_BIKE_SLOTS.includes(container.slot) ? 0 : containerWeight(container, itemsById));
 /** UI-Test T7 (G4-01): is this place a bottle cage, weighed with the bike? */
 export const onBikeSlot = (key) => ON_BIKE_SLOTS.includes(key);
+/** A bottle cage carries a bottle and a snack: from this many things in it, the hint «passt eine Tasche?» shows (Noah 29.11.2026 «2a»). */
+export const CAGE_MAX_ITEMS = 6;
+export const cageCrowded = (zone) => !!zone && onBikeSlot(zone.key) && (zone.entries?.length ?? 0) > CAGE_MAX_ITEMS;
 
 /** Bags on a bike: one row per slot the bike has, with the bag and its numbers. */
 export function bikeSetup(bike, containers, items) {
