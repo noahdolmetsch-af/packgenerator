@@ -13,15 +13,17 @@
   import { t } from '../i18n.svelte.js';
   import { STATE_NAMES } from '../tripstate.js';
 
-  let { state, size = 'sm', extra = '' } = $props();
+  // label: another word for the state on one page (Unterwegs: «Unterwegs · Tag 2 von 3» instead of «Geplant · unterwegs»).
+  let { state, size = 'sm', extra = '', label = '' } = $props();
+  const word = $derived(label || t(STATE_NAMES[state] ?? ''));
   const ICON = { plan: Pencil, done: Flag, rated: Star };
   const Icon = $derived(ICON[state]);
 </script>
 
 {#if state && Icon}
-  <span class="tst {state} {size}" data-state={state} title={extra ? `${t(STATE_NAMES[state])} · ${extra}` : null}>
+  <span class="tst {state} {size}" data-state={state} title={extra ? `${word} · ${extra}` : null}>
     <Icon size={size === 'md' ? 15 : 13} fill={state === 'rated' ? 'currentColor' : 'none'} aria-hidden="true" />
-    <span class="w">{t(STATE_NAMES[state])}</span>{#if extra}<span class="x">{` · ${extra}`}</span>{/if}
+    <span class="w">{word}</span>{#if extra}<span class="x">{` · ${extra}`}</span>{/if}
   </span>
 {/if}
 

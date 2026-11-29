@@ -40,6 +40,7 @@ test('Haken-Analysen: one switch on top, then the cards, Tagestotal against the 
   expect(order.every(Boolean)).toBe(true);
   const card = page.locator('[data-tagestotal]');
   await expect(card.getByRole('heading', { name: T('Day total') })).toBeVisible();
+  await sw.getByRole('radio', { name: T('10 days|hv') }).click(); // the period is 30 days at first (Noah 27.11.2026 4a)
   await expect(card.locator('[data-plot]')).toHaveAttribute('data-n', '10');
   const sentence = card.locator('[data-tt-sentence]');
   await expect(sentence).toContainText('Heute bisher 45 Min');

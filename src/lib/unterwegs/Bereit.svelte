@@ -15,11 +15,13 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { startsTomorrow } from './morgen.js';
   import Morgen from './Morgen.svelte';
-  import { readiness, kmByDay, LEVEL_TEXT, LISTEN_KEY, tipsOf, tipsFor, addTip, renameTip, dropTip } from './bereit.js';
-  import { HeartPulse, Headphones, ExternalLink, Plus, Pencil, Trash2, Check } from '@lucide/svelte';
+  import { readiness, kmByDay, LEVEL_TEXT, SHORT_TEXT, LISTEN_KEY, tipsOf, tipsFor, addTip, renameTip, dropTip } from './bereit.js';
+  import { HeartPulse, Headphones, ExternalLink, Plus, Pencil, Trash2, Check, ChevronRight } from '@lucide/svelte';
   import './unterwegs.css';
 
-  let { trip, title = '' } = $props();
+  // fold (Unterwegs, Noah 24.11.2026 «1-5a»): one line «Bereit für heute? Alles im üblichen Bereich. Mehr ›»; the signs and the
+  // listening tip open with «Mehr». On the evening before (Morgen) the card stays open, it asks something.
+  let { trip, title = '', fold = false } = $props();
   const today = localDay();
   const from = (() => {
     const d = new Date(`${today}T12:00:00Z`);
@@ -37,6 +39,7 @@
   const tomorrow = $derived(startsTomorrow(trip, today));
   const all = $derived(tipsOf($tipsQ?.value));
   const tips = $derived(tipsFor(all, domain));
+  const folded = $derived(fold && !tomorrow);
   const save = (list) => db.settings.put({ key: LISTEN_KEY, value: list });
 
   let adding = $state(false);
@@ -65,20 +68,7 @@
   }
 </script>
 
-<section class="card uw-ready lv-{r.level}" aria-labelledby="ready-h-{trip.id}" data-bereit={r.level}>
-  <div class="uw-row">
-    <span class="ib" aria-hidden="true"><HeartPulse size={20} /></span>
-    <div class="grow">
-      <h2 id="ready-h-{trip.id}" class="sh">{tomorrow ? t('Ready for tomorrow?') : title || t('Ready for today?')}</h2>
-      <p class="line">{t(LEVEL_TEXT[r.level])}</p>
-    </div>
-  </div>
-  {#if r.signs.length}
-    <ul class="signs">{#each r.signs as s (s.key)}<li>{t(s.text, s.vars)}</li>{/each}</ul>
-  {/if}
-  {#if r.data}<p class="uw-fine">{t('Only an observation from your data; you decide.')}</p>{/if}
-  {#if tomorrow}<Morgen {trip} />{/if}
-
+{#snippet listenPart()}
   <div class="listen">
     <h3 class="uw-h3"><Headphones size={20} aria-hidden="true" /> {t('Listening tip for {kind}', { kind: kindText(trip, t) })}</h3>
     {#if tips.length}
@@ -112,13 +102,101 @@
       <button type="button" class="tp-link" onclick={() => (adding = true)}><Plus size={14} aria-hidden="true" /> {t('Add a listening tip')}</button>
     {/if}
   </div>
+{/snippet}
+
+{#if folded}
+  <details class="card uw-ready uw-fold lv-{r.level}" data-bereit={r.level}>
+    <summary>
+      <span class="ib" aria-hidden="true"><HeartPulse size={20} /></span>
+      <span class="grow"><b class="hd">{title || t('Ready for today?')}</b><span class="line">{t(SHORT_TEXT[r.level])}</span></span>
+      <span class="more">{t('More|ready')}<ChevronRight class="chev" size={16} aria-hidden="true" /></span>
+    </summary>
+    <div class="in">
+      {#if r.signs.length}
+        <ul class="signs">{#each r.signs as s (s.key)}<li>{t(s.text, s.vars)}</li>{/each}</ul>
+      {/if}
+      {#if r.data}<p class="uw-fine">{t('Only an observation from your data; you decide.')}</p>{/if}
+      {@render listenPart()}
+    </div>
+  </details>
+{:else}
+<section class="card uw-ready lv-{r.level}" aria-labelledby="ready-h-{trip.id}" data-bereit={r.level}>
+  <div class="uw-row">
+    <span class="ib" aria-hidden="true"><HeartPulse size={20} /></span>
+    <div class="grow">
+      <h2 id="ready-h-{trip.id}" class="sh">{tomorrow ? t('Ready for tomorrow?') : title || t('Ready for today?')}</h2>
+      <p class="line">{t(LEVEL_TEXT[r.level])}</p>
+    </div>
+  </div>
+  {#if r.signs.length}
+    <ul class="signs">{#each r.signs as s (s.key)}<li>{t(s.text, s.vars)}</li>{/each}</ul>
+  {/if}
+  {#if r.data}<p class="uw-fine">{t('Only an observation from your data; you decide.')}</p>{/if}
+  {#if tomorrow}<Morgen {trip} />{/if}
+
+  {@render listenPart()}
 </section>
+{/if}
 
 <style>
   .uw-ready {
     display: grid;
     gap: 8px;
     margin: 0 0 16px;
+  }
+  .uw-fold {
+    display: block;
+    padding: 0;
+  }
+  .uw-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 14px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .uw-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .uw-fold .ib {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+  .uw-fold .grow {
+    min-width: 0;
+  }
+  .uw-fold .hd {
+    display: block;
+  }
+  .uw-fold .line {
+    display: block;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .more {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .more :global(.chev) {
+    transition: transform 0.15s;
+  }
+  .uw-fold[open] .more :global(.chev) {
+    transform: rotate(90deg);
+  }
+  .uw-fold .in {
+    display: grid;
+    gap: 8px;
+    padding: 0 14px 14px;
   }
   .ib {
     display: grid;
