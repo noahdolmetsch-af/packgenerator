@@ -190,10 +190,11 @@ const inSpan = (e, date) => !!e.span && date >= e.span[0] && date <= e.span[1];
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 const pad = (n) => String(n).padStart(2, '0');
 /** A UTC time as the calendar day in Zurich (the app's home). */
+let zurichDayFmt; // Tempo (29.11.2026): built once, not for every ride
 export function zurichDay(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  return (zurichDayFmt ??= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' })).format(d);
 }
 
 /** Strava's «Oct 4, 2026, 7:12:33 AM» (UTC) as ISO; «2026-10-04 07:12:33» (Garmin, local) gives null. */

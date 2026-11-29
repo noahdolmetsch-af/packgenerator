@@ -12,12 +12,26 @@
   import { PLAN_KEY, planOf, hmm, KIND_NAMES } from '../../training.js';
   import { t, locale } from '../../i18n.svelte.js';
   import { planWeeks, PLAN_WEEKS } from './inhalt-woche.js';
+  import { shiftDay, mondayOf } from '../../training.js';
+  import { watchQ } from '../../flow/uhrquelle.js';
+  import { localDay } from '../../localday.js';
+  import { withWatch } from '../../flow/uhreinheiten.js';
+  import { LETGO_KEY, LETGO_REASONS, letGoSummary } from '../verpasst.js';
 
   let { acts = [], today = '' } = $props();
   const planQ = liveQuery(async () => (await db.settings.get(PLAN_KEY))?.value ?? null);
   const loaded = $derived($planQ !== undefined);
-  const data = $derived(today && loaded ? planWeeks(planOf($planQ), acts, today, zones.bounds) : null);
+  // the workouts of the watch count like activities when Strava does not have them (uhreinheiten.js, Noah «aaa» 29.11.2026)
+  const watchStore = watchQ(shiftDay(mondayOf(localDay()), -7 * PLAN_WEEKS));
+  const watch = $derived($watchStore ?? null);
+  const planActs = $derived(withWatch(acts, watch?.rows, watch?.value));
+  const data = $derived(today && loaded ? planWeeks(planOf($planQ), planActs, today, zones.bounds) : null);
   const now = $derived(data?.weeks.at(-1) ?? null);
+  // «Verpasst? Ich verteile neu»: the sessions let go with a reason in the last six weeks (a quiet line, observation only)
+  const letQ = liveQuery(async () => (await db.settings.get(LETGO_KEY))?.value ?? null);
+  const letGo = $derived(today ? letGoSummary($letQ, today) : null);
+  const REASON_NAME = { sick: 'Sick', busy: 'No time', nolust: 'Not in the mood', other: 'Did something else' };
+  const letLine = $derived(letGo ? t('Let go in the last six weeks: {list}.', { list: LETGO_REASONS.filter((r) => letGo.by[r]).map((r) => `${t(REASON_NAME[r])} ${letGo.by[r]}`).join(', ') }) : '');
   const fmt = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
 
   const planned = (s) => (s.zone ? t('{n} min Z{z}', { n: s.mins, z: s.zone }) : t('{n} min', { n: s.mins }));
@@ -49,7 +63,9 @@
             <li class="pk-row" data-plan-row={r.s.id} data-state={r.state}>
               <span class="pk-day">{fmt(r.s.day)}</span>
               <span class="pk-plan">{planned(r.s)}<small>{r.s.name || t(KIND_NAMES[r.s.kind])}</small></span>
-              {#if r.act}
+              {#if r.act?.fromWatch}
+                <span class="pk-done st-{r.state}" data-from-watch>{done(r)} <small class="pk-src">{t('from the watch')}</small></span>
+              {:else if r.act}
                 <a class="pk-done st-{r.state}" href="#/flow/training/a/{encodeURIComponent(r.act.id)}">{done(r)}</a>
               {:else}
                 <span class="pk-done st-{r.state}">{done(r)}</span>
@@ -81,7 +97,8 @@
         <li><i class="bk-other"></i>{t('other zone')}</li>
         <li><i class="bk-missed"></i>{t('not done|plan')}</li>
       </ul>
-      <p class="cap">{t('Done = an activity of that kind on that day; its zone is the one with the most time. Just to look at.')}</p>
+      {#if letLine}<p class="cap" data-letgo>{letLine}</p>{/if}
+      <p class="cap">{t('Done = an activity of that kind on that day (also one only your watch recorded); its zone is the one with the most time. Just to look at.')}</p>
     {/if}
   </AnaCard>
 {/if}
@@ -127,6 +144,11 @@
   .pk-done {
     font-variant-numeric: tabular-nums;
     color: var(--ink);
+  }
+  .pk-src {
+    color: var(--ink-3);
+    font-size: var(--fs-tiny);
+    font-weight: 400;
   }
   a.pk-done {
     text-decoration: none;

@@ -10,6 +10,7 @@
  * - Health data: observation only, never a rating.
  */
 import { fixedFtp } from './strava/ftpstate.js';
+import { shiftDays } from './daymath.js';
 export const ZONES_KEY = 'strava.zones'; // Strava's zones, as fetched: { hr: [{ min, max }], at }
 export const OWN_ZONES_KEY = 'training.zones'; // Noah's own bounds: { own: [b1, b2, b3, b4] } or null
 export const ZONE_NAMES = ['Recovery|zone', 'Endurance|zone', 'Tempo|zone', 'Threshold|zone', 'Maximum|zone'];
@@ -119,9 +120,7 @@ export function needDetail(acts, today, { max = DETAIL_MAX, days = DETAIL_DAYS }
 
 /** A calendar day ± n days (no clock involved). */
 export function shiftDay(day, n) {
-  const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
+  return shiftDays(day, n); // Tempo (29.11.2026): remembered (daymath.js), same result
 }
 
 /** Strava's zones as the four bounds (upper ends of Z1–Z4), or null when Strava sent no five zones. */

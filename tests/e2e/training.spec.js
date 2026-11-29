@@ -484,7 +484,21 @@ test('Training › Heute passt: a tired day offers a lighter session, Undo, Keep
   expect(errors).toEqual([]);
 });
 
-test('Training › Verpasst: a missed session is moved to a later day or let go, with Undo', async ({ page, context, baseURL }) => {
+const seedPlan = (page, sessions) =>
+  page.evaluate(
+    (list) =>
+      new Promise((ok) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key: 'training.plan', value: { sessions: list } });
+          tx.oncomplete = () => (r.result.close(), ok());
+        };
+      }),
+    sessions,
+  );
+
+test('Training › Verpasst: a missed session gets a suggestion, another day or is let go with a reason, all with Undo', async ({ page, context, baseURL }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await start(page, context, { log: [], app: baseURL });
@@ -492,30 +506,57 @@ test('Training › Verpasst: a missed session is moved to a later day or let go,
   await ready(page);
   const today = localDay();
   const yesterday = localDay(new Date(Date.now() - 86400000 + 3600000));
-  await page.evaluate(
-    ([a, b]) =>
-      new Promise((ok) => {
-        const r = indexedDB.open('pack-generator');
-        r.onsuccess = () => {
-          const tx = r.result.transaction('settings', 'readwrite');
-          tx.objectStore('settings').put({ key: 'training.plan', value: { sessions: [{ id: 'vp1', day: a, kind: 'run', name: 'Verpasste Runde', mins: 45, zone: 2 }, { id: 'vp2', day: b, kind: 'bike', name: 'Heutige Runde', mins: 60, zone: 2 }] } });
-          tx.oncomplete = () => (r.result.close(), ok());
-        };
-      }),
-    [yesterday, today],
-  );
+  await seedPlan(page, [{ id: 'vp1', day: yesterday, kind: 'run', name: 'Verpasste Runde', mins: 45, zone: 2 }, { id: 'vp2', day: today, kind: 'bike', name: 'Heutige Runde', mins: 60, zone: 2 }]);
   await page.reload();
   await ready(page);
   const card = page.locator('[data-section="missed"]');
   // yesterday is only «missed» when it is still in this week (Monday: no card)
   if (!(await card.count())) test.skip(true, 'Monday: nothing earlier in this week');
   await expect(card).toContainText('Verpasste Runde');
+  await expect(card.locator('[data-missed="vp1"] .why')).not.toBeEmpty(); // it says why that day
+  // the suggestion: the session moves (with a time), Undo brings the card back
+  await card.locator('[data-missed-pick]').first().click();
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(card).toBeVisible();
+  // another day: today
+  await card.locator('[data-missed-other]').click();
   await card.locator(`[data-missed-move="${today}"]`).click();
   await expect(card).toHaveCount(0);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(card).toBeVisible();
+  // let it go: it asks why, a reason is optional
   await card.locator('[data-missed-skip]').click();
+  await expect(card.locator('[data-missed-reason="sick"]')).toBeVisible();
+  await card.locator('[data-missed-reason="sick"]').click();
   await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(card).toBeVisible();
+  await card.locator('[data-missed-skip]').click();
+  await card.locator('[data-missed-reason="none"]').click();
+  await expect(card).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Training › Verpasst: one button spreads all missed sessions, Undo takes it back', async ({ page, context, baseURL }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context, { log: [], app: baseURL });
+  await page.goto('./#/flow/training');
+  await ready(page);
+  const yesterday = localDay(new Date(Date.now() - 86400000 + 3600000));
+  await seedPlan(page, [
+    { id: 'va1', day: yesterday, kind: 'run', name: 'Erste Verpasste', mins: 45, zone: 2 },
+    { id: 'va2', day: yesterday, kind: 'run', name: 'Zweite Verpasste', mins: 90, zone: 4 },
+  ]);
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-section="missed"]');
+  if (!(await card.count())) test.skip(true, 'Monday: nothing earlier in this week');
+  await card.locator('[data-missed-all]').click();
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(card).toBeVisible();
   expect(errors).toEqual([]);
 });
 

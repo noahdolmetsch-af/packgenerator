@@ -4,7 +4,7 @@
     import SeitenInhalt from './lib/ui/SeitenInhalt.svelte'; // «Wegweiser statt Katalog» PR 11
   import SearchHere from './lib/suche/SearchHere.svelte'; // «Suche am Ort» (Warteliste 1, V2)
   import { hereKind } from './lib/suche/ort.js';
-    import { warmUp } from './lib/nav/lazy.js';
+    import { warmUp, WARM_UP_MS } from './lib/nav/lazy.js';
   import { noteHashMove } from './lib/nav/herkunft.svelte.js';
   import SkiTurn from './lib/ski/SkiTurn.svelte';
   import { parseBetween } from './lib/phase.js';
@@ -534,7 +534,12 @@
     Ruhig: () => import('./pages/Ruhig.svelte'), // Paket C «Ruhig und persönlich» (996 Ideen)
   };
   // once Heute is drawn, the most used pages load quietly in the background
-  $effect(() => warmUp([PAGES.Gear, PAGES.Pack, PAGES.Trips, PAGES.Bikes, PAGES.Me, PAGES.Flow, PAGES.Debrief]));
+  // Tempo (29.11.2026): not at once. At the start the phone reads Heute's data and draws; seven big pages parsed in the same
+  // seconds slowed that (and on a first visit they queued in front of Heute's own files). So they wait WARM_UP_MS, then load quietly.
+  $effect(() => {
+    const t = setTimeout(() => warmUp([PAGES.Gear, PAGES.Pack, PAGES.Trips, PAGES.Bikes, PAGES.Me, PAGES.Flow, PAGES.Debrief]), WARM_UP_MS);
+    return () => clearTimeout(t);
+  });
 </script>
 
 <!-- v0.19.6 (start page answers 1a-4a): the same places on every page, search, Inbox and one "New".
