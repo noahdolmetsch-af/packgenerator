@@ -67,7 +67,9 @@
   const learned = $derived(ride ? feelHints(feelsOf($feelQ?.value), ride.feelsMin ?? ride.tmin) : { off: [], ok: null });
   // Paket X: the one energy rule for the riding day (km and climbing of the route, the warmest riding hour)
   const days = $derived(Math.max(1, Number(trip?.days) || 1));
-  const energy = $derived(trip?.route?.km > 0 ? energyFor({ hours: durH, km: trip.route.km / days, gainM: (Number(trip.route.gainM) || 0) / days, tempC: ride?.tmax ?? null, kg: riderKg($kgQ?.value), fuel: fuelForTrip($fuelQ?.value ?? null, trip) }) : null);
+  // the energy of a riding day counts the real riding hours (a 20-hour ride is not 10 hours: durH only sizes the weather window, 2 to 10 h)
+  const energyH = $derived(Math.max(1, Number(ridingHours(trip?.route, days)) || Number(trip?.hours) || durH));
+  const energy = $derived(trip?.route?.km > 0 ? energyFor({ hours: energyH, km: trip.route.km / days, gainM: (Number(trip.route.gainM) || 0) / days, tempC: ride?.tmax ?? null, kg: riderKg($kgQ?.value), fuel: fuelForTrip($fuelQ?.value ?? null, trip) }) : null);
   // Wetter-Ausbau A: the way, not only the start (a route with a line, a start within the forecast)
   const way = $derived(inForecast && trip?.route?.line?.length > 1 ? tripPace(trip) : null);
   const camList = $derived(camsOf($camsQ?.value).filter((c) => c.place));
