@@ -1,6 +1,6 @@
 # «Ruht am längsten» zählt gleichnamige Aktivitäten als eine
 
-PR (Nummer folgt) · 29.11.2026 · Auftrag: Noahs Meldung vom 29.11.2026 («Gym: Das letzte Mal ist 10 Tage her … ich war viel mal im gym und habe es abgehakt»), Thread «Abhaken auf einen Blick verbessern», Reparatur
+PR #1883 · 29.11.2026 · Auftrag: Noahs Meldung vom 29.11.2026 («Gym: Das letzte Mal ist 10 Tage her … ich war viel mal im gym und habe es abgehakt»), Thread «Abhaken auf einen Blick verbessern», Reparatur
 
 ## Was ist neu
 - Noah hat zwei Aktivitäten, die beide «Gym» heissen (die eingebaute und eine eigene). Er hakte heute auf der einen ab, die Zeile «Ruht am längsten» schaute aber auf die andere (letzter Haken 19.11.) und sagte «10 Tage her». Jetzt zählen Aktivitäten mit demselben Namen (ohne Gross-/Kleinschreibung und Leerzeichen, pausierte nicht) für diese Zeile und für den Satz nach dem Haken als eine.
