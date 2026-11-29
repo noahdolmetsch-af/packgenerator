@@ -4,7 +4,7 @@
  * the year line with its overlaps and free windows, and the map points. No page, no storage: tested
  * in tests/atlas-view.test.js. Days are 'YYYY-MM-DD' (calendar days).
  */
-import { keyOf, rangeOf, goalOf } from './atlas.js';
+import { keyOf, rangeOf, goalOf, yearPos, packLanes } from './atlas.js';
 
 const DAY = 864e5;
 const at = (day) => Date.parse(`${day}T12:00:00Z`);
@@ -73,12 +73,12 @@ export const ART = [
 /** 'short', 'middle', 'long', 'extreme', or '' for a race without kilometres. */
 export const artOf = (r) => (r?.km ? ART.find((a) => r.km <= a.max).key : '');
 
-export const EMPTY_FILTER = Object.freeze({ q: '', surface: [], land: [], support: [], art: [], dmin: 1, dmax: MAX_DAYS, opens30: false, open: false, fits: false, show: 'all' });
-export const newFilter = () => ({ ...EMPTY_FILTER, surface: [], land: [], support: [], art: [] });
+export const EMPTY_FILTER = Object.freeze({ q: '', surface: [], land: [], support: [], art: [], month: '', dmin: 1, dmax: MAX_DAYS, opens30: false, open: false, fits: false, show: 'all' });
+export const newFilter = () => ({ ...EMPTY_FILTER, surface: [], land: [], support: [], art: [], month: '' });
 
 /** How many filters are on. */
 export function activeCount(f) {
-  return (f.q.trim() ? 1 : 0) + f.surface.length + f.land.length + (f.support?.length ?? 0) + (f.art?.length ?? 0) + (f.dmin > 1 || f.dmax < MAX_DAYS ? 1 : 0) + (f.opens30 ? 1 : 0) + (f.open ? 1 : 0) + (f.fits ? 1 : 0) + (f.show !== 'all' ? 1 : 0);
+  return (f.q.trim() ? 1 : 0) + f.surface.length + f.land.length + (f.support?.length ?? 0) + (f.art?.length ?? 0) + (f.month ? 1 : 0) + (f.dmin > 1 || f.dmax < MAX_DAYS ? 1 : 0) + (f.opens30 ? 1 : 0) + (f.open ? 1 : 0) + (f.fits ? 1 : 0) + (f.show !== 'all' ? 1 : 0);
 }
 
 const flat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -93,6 +93,7 @@ export function matches(r, f, ctx) {
   if (f.land.length && !f.land.includes(r.land)) return false;
   if (f.support?.length && !f.support.includes(r.support)) return false;
   if (f.art?.length && !f.art.includes(artOf(r))) return false;
+  if (f.month && (f.month === '-' ? r.date : (r.date ?? '').slice(0, 7) !== f.month)) return false;
   if (f.dmin > 1 || f.dmax < MAX_DAYS) {
     const s = span(r);
     if (s.max < f.dmin || s.min > f.dmax) return false;
@@ -244,4 +245,63 @@ export function calendarOf(kind, mine, today, stamp = '20260101T000000Z') {
   ev.forEach((e, i) => lines.push('BEGIN:VEVENT', `UID:${e.uid}-${i}@packgenerator`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${compact(e.from)}`, `DTEND;VALUE=DATE:${compact(e.to)}`, `SUMMARY:${ics(e.title)}`, ...(e.note ? [`DESCRIPTION:${ics(e.note)}`] : []), 'END:VEVENT'));
   lines.push('END:VCALENDAR');
   return `${lines.join('\r\n')}\r\n`;
+}
+
+/** How many of the races not yours the short list adds after yours (Noah 29.11.2026 «2a»). */
+export const NEXT_N = 20;
+
+/**
+ * The short list: yours (favourites, registered, in the app) and the next NEXT_N races to come, in the order
+ * of `shown`; `rest` is all the others. A list that is hardly longer stays whole (rest is empty).
+ */
+export function shortList(shown, mine, today, next = NEXT_N) {
+  const own = new Set(mine.map(keyOf));
+  if (shown.length <= own.size + next + 5) return { head: shown, rest: [] };
+  const soon = new Set(
+    shown
+      .filter((r) => !own.has(keyOf(r)) && r.date && r.date >= today)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name))
+      .slice(0, next)
+      .map(keyOf),
+  );
+  const head = shown.filter((r) => own.has(keyOf(r)) || soon.has(keyOf(r)));
+  return { head, rest: shown.filter((r) => !own.has(keyOf(r)) && !soon.has(keyOf(r))) };
+}
+
+/**
+ * The whole year at a glance (Noah 29.11.2026 «1a»): one thin bar per race on the year (per cent of the 365 days,
+ * the longest time), stacked on lanes so that none touches another. kind: reg, fav or other; clash: overlaps one of yours.
+ * → { year, items: [{ key, row, a, b, lane, kind, clash }], lanes, undated: [rows] }.
+ */
+export function yearBars(rows, year, own = new Set(), clashKeys = new Set()) {
+  const y = String(year);
+  const items = [];
+  const undated = [];
+  for (const r of rows) {
+    if (!r.date) {
+      undated.push(r);
+      continue;
+    }
+    const l = lineOf(r);
+    if (!l || (l.from.slice(0, 4) !== y && l.maxTo.slice(0, 4) !== y)) continue;
+    const a = l.from.slice(0, 4) === y ? yearPos(l.from, y) : 0;
+    const b = l.maxTo.slice(0, 4) === y ? yearPos(addDay(l.maxTo, 1), y) ?? 100 : 100;
+    const key = keyOf(r);
+    items.push({ key, row: r, a, b: Math.min(100, Math.max(b, a + 0.9)), kind: r.registered ? 'reg' : own.has(key) ? 'fav' : 'other', clash: clashKeys.has(key) });
+  }
+  const lane = packLanes(items.map((x) => ({ a: x.a, b: x.b })), 0.25);
+  items.forEach((x, i) => (x.lane = lane[i]));
+  return { year: y, items, lanes: Math.max(0, ...lane) + 1, undated };
+}
+
+/** The twelve months of a year with their races: [{ m, key: 'YYYY-MM', rows, own }] (own: the ones of yours). */
+export function monthsOf(rows, year, own = new Set()) {
+  const out = Array.from({ length: 12 }, (_, m) => ({ m, key: `${year}-${String(m + 1).padStart(2, '0')}`, rows: [], own: [] }));
+  for (const r of rows) {
+    if (!r.date || r.date.slice(0, 4) !== String(year)) continue;
+    const g = out[Number(r.date.slice(5, 7)) - 1];
+    g.rows.push(r);
+    if (r.registered || own.has(keyOf(r))) g.own.push(r);
+  }
+  return out;
 }
