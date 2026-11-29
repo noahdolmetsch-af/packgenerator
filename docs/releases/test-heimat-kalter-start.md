@@ -1,6 +1,6 @@
 # Test Heimat: Notiz-Fenster per kaltem Start der Adresse öffnen
 
-PR #NNNN · 29.11.2026 · Auftrag: Meldung des Bündlers, heimat f.richtext «Formatieren» war im Lauf von PR 1868 zweimal rot («its window did not open»)
+PR #1874 · 29.11.2026 · Auftrag: Meldung des Bündlers, heimat f.richtext «Formatieren» war im Lauf von PR 1868 zweimal rot («its window did not open»)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur Test für `heimat.spec.js` («every function is visible on its home page», Seiten mit `?open=`).
