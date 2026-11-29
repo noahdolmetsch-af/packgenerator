@@ -9,6 +9,7 @@
  */
 import { thinLine, fetchOverpass, overpassUrls, lineHash } from '../route/pois.js';
 import { pointAtKm, lineKm } from '../spur/kmmarks.js';
+import { waysOf, nearestWay } from './osmtour.js';
 
 export const TECHNIK_AROUND_M = 30;
 export const TECHNIK_STEP_KM = 0.1;
@@ -17,6 +18,7 @@ export const TECHNIK_FRESH_MS = 30 * 24 * 3600 * 1000;
 export const technikKey = (id) => `vs.technik.${id}`;
 
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
+export { waysOf, nearestWay };
 
 /** The Overpass QL question for a line [[lat, lon], …] (all ways with their tags and their bends), or '' without a usable line. */
 export function technikQuery(line) {
@@ -43,22 +45,6 @@ export function letterOf(tags = {}) {
   return s <= 1 ? '0' : s === 2 ? '2' : '3';
 }
 
-/** Metres between a point and a stretch (flat plane around the point, good for 30 m). */
-function awayM(p, a, b) {
-  const k = Math.cos((p[0] * Math.PI) / 180);
-  const px = 0;
-  const py = 0;
-  const ax = (a.lon - p[1]) * k * 111320 - px;
-  const ay = (a.lat - p[0]) * 110570 - py;
-  const bx = (b.lon - p[1]) * k * 111320 - px;
-  const by = (b.lat - p[0]) * 110570 - py;
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len2 = dx * dx + dy * dy;
-  const f = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
-  return Math.hypot(ax + dx * f, ay + dy * f);
-}
-
 /**
  * The Overpass answer and the line → { str, n, shares: { '0', '2', '3', c, '-' } in %, entered (% with S0 to S3+ entered), carry (places to carry),
  * carryM (about metres), scaleMax (hardest S entered or null) }. null when the line is too short.
@@ -66,21 +52,13 @@ function awayM(p, a, b) {
 export function technikOf(json, line) {
   const km = lineKm(line ?? []);
   if (!Array.isArray(line) || line.length < 2 || !(km > 0)) return null;
-  const ways = (json?.elements ?? [])
-    .filter((e) => e?.type === 'way' && Array.isArray(e.geometry) && e.geometry.length > 1)
-    .map((e) => ({ tags: e.tags ?? {}, geom: e.geometry }));
+  const ways = waysOf(json);
   const n = Math.max(1, Math.floor(km / TECHNIK_STEP_KM) + 1);
   let str = '';
   let scaleMax = null;
   for (let i = 0; i < n; i++) {
     const p = pointAtKm(line, i * TECHNIK_STEP_KM);
-    let best = null;
-    for (const w of ways) {
-      for (let j = 1; j < w.geom.length; j++) {
-        const d = awayM(p, w.geom[j - 1], w.geom[j]);
-        if (d <= TECHNIK_AROUND_M && (!best || d < best.d)) best = { d, tags: w.tags };
-      }
-    }
+    const best = nearestWay(ways, p);
     const l = best ? letterOf(best.tags) : '-';
     str += l;
     const s = best ? scaleOf(best.tags) : null;

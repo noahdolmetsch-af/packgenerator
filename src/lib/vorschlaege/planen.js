@@ -6,7 +6,7 @@ import { newTrip } from '../trips.js';
 import { fineOfTour, coarseOfTour } from './steil.js';
 import { bestDay, dateOfChoice } from './wetter.js';
 
-export const sourceUrl = (tour) => `https://map.schweizmobil.ch/?trackId=${tour?.route}`;
+export const sourceUrl = (tour) => (tour?.src === 'osm' ? `https://www.openstreetmap.org/relation/${tour.rel}` : `https://map.schweizmobil.ch/?trackId=${tour?.route}`);
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
 /** The route of a trip, as a GPX file would give it: { name, km, gainM, lossM, maxM, start, end, line, profile, profileFine, file, source }. */

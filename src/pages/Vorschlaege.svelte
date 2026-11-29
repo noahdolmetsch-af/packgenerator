@@ -18,7 +18,7 @@
   import { saveGpx } from '../lib/gpxout.js';
   import { sortBikes } from '../lib/bikes.js';
   import { switchTrip } from '../lib/nav.js';
-  import { planDefaults, tripFromTour, plannedOf } from '../lib/vorschlaege/planen.js';
+  import { planDefaults, tripFromTour, plannedOf, sourceUrl } from '../lib/vorschlaege/planen.js';
   import PlanSheet from '../lib/dreams/PlanSheet.svelte';
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
@@ -60,9 +60,10 @@
   let tours = $state(null); // the data loads with the page
   onMount(async () => {
     // the 200 first stages, the other stages and the day tours made of them (Noah 24.11.2026 «ziel 3 mal so viele touren»)
-    const [a, b, d] = await Promise.all([import('../lib/vorschlaege/data/netz.js'), import('../lib/vorschlaege/data/netz-mehr.js'), import('../lib/vorschlaege/tage.js')]);
+    const [a, b, d, o] = await Promise.all([import('../lib/vorschlaege/data/netz.js'), import('../lib/vorschlaege/data/netz-mehr.js'), import('../lib/vorschlaege/tage.js'), import('../lib/vorschlaege/data/osm.js')]);
     const stages = [...a.default, ...b.default];
-    tours = [...stages, ...d.daysOf(stages)];
+    // the tours from OpenStreetMap (Thurgau first) come after the official ones; day tours are made of official stages only
+    tours = [...stages, ...o.default, ...d.daysOf(stages)];
   });
 
   // ---- hash: the list or one tour (#/trips/vorschlaege/<id>)
@@ -475,7 +476,7 @@
     if (flt.neu) parts.push(t(NEU_NAME[flt.neu]));
     return parts.join(' · ');
   });
-  const sourceOf = (tour) => `https://map.schweizmobil.ch/?trackId=${tour.route}`;
+  const sourceOf = sourceUrl;
   async function gpx(tour) {
     await saveGpx(gpxOf(tour), tour.title);
   }
@@ -486,8 +487,9 @@
 
 {#snippet levels(tour)}
   <span class="lv">
-    {#if tour.cond}<span class="lvp" data-lv={tour.cond}>{t('Fitness|tour')}: {levelName(tour.cond)}</span>{/if}
+    {#if tour.cond}<span class="lvp" data-lv={tour.cond}>{t('Fitness|tour')}: {levelName(tour.cond)}{#if tour.est}{' '}<small data-vs-est>({t('estimated')})</small>{/if}</span>{/if}
     {#if tour.tech}<span class="lvp" data-lv={tour.tech}>{t('Skill|tour')}: {levelName(tour.tech)}</span>{/if}
+    {#if tour.src === 'osm'}<span class="lvp" data-vs-osm>OpenStreetMap</span>{/if}
   </span>
 {/snippet}
 
@@ -505,7 +507,7 @@
       {/each}
     </div>
     {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, mapSpots.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null].filter(Boolean).join(' ')}</p>{/if}
-    <p class="src">{t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}</p>
+    <p class="src">{open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}</p>
 
     <ul class="facts card" data-vs-facts>
       <li><b class="num">{num(open.km)} km</b><small>{t('Length|tour')}</small></li>
@@ -827,6 +829,7 @@
       <p class="hint"><EyeOff size={14} aria-hidden="true" />{t('{n} hidden.', { n: hidden.length })} <button type="button" class="btn btn-link" data-vs-unhide onclick={() => setHidden([])}>{t('Show all again')}</button></p>
     {/if}
     <p class="src">{t('Tours: © swisstopo, SchweizMobil («Mountainbikeland Schweiz»). 200 tours in the cantons with official routes, nearest first. Check closures and snow on the spot.')}</p>
+    <p class="src" data-vs-osm-src>{t('Tours marked with OpenStreetMap: © OpenStreetMap contributors. Their fitness level is estimated from length and climb.')}</p>
   {/if}
 </div>
 

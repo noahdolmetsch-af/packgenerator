@@ -9,6 +9,7 @@ import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP 
 import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
 import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf } from '../src/lib/vorschlaege/planen.js';
 import { stopsOf, connectionsUrl, stationsUrl, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
+import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
 import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
@@ -990,5 +991,72 @@ describe('Tourenvorschläge: Fahrplan mit Heimbahnhof', () => {
     const here = await loadFahrplan(db, { ...args, home: stopsOf(tour).from.name }, { fetcher, now: t0 });
     expect(here.same).toBe(true);
     expect(here.out).toEqual([]);
+  });
+});
+
+describe('Tourenvorschläge: Touren aus OpenStreetMap', () => {
+  const pt = (lat, lon) => ({ lat, lon });
+  const way = (...p) => ({ type: 'way', role: '', geometry: p.map(([a, b]) => pt(a, b)) });
+  it('stitch: Teile in der Reihenfolge der Relation, falls nötig umgedreht', () => {
+    const r = stitch([way([47, 8], [47, 8.01]), way([47, 8.02], [47, 8.01]), way([47, 8.02], [47, 8.03])]);
+    expect(r.how).toBe('ordered');
+    expect(r.line.map((p) => p.lon)).toEqual([8, 8.01, 8.02, 8.03]);
+    expect(r.used).toBe(3);
+  });
+  it('stitch: unsortierte Teile fügt der gierige Weg zusammen, Varianten bleiben draussen', () => {
+    const r = stitch([way([47, 8.02], [47, 8.03]), way([47, 8], [47, 8.01]), way([47, 8.01], [47, 8.02]), { ...way([47.1, 8], [47.1, 8.1]), role: 'alternative' }, way([47, 8.5], [47, 8.6])]);
+    expect(r.how).toBe('greedy');
+    expect([r.line[0].lon, r.line.at(-1).lon].sort()).toEqual([8, 8.03]);
+    expect(r.total).toBe(4);
+    expect(r.used).toBe(3);
+    expect(stitch([]).line).toEqual([]);
+  });
+  it('lengthM und resample: höchstens n Punkte, Anfang und Ende bleiben', () => {
+    const line = Array.from({ length: 500 }, (_, i) => pt(47, 8 + i * 0.0001));
+    expect(lengthM(line)).toBeGreaterThan(3000);
+    const r = resample(line, 140);
+    expect(r.length).toBeLessThanOrEqual(142);
+    expect(r.length).toBeGreaterThan(100);
+    expect(r[0]).toEqual([47, 8]);
+    expect(r.at(-1)).toEqual([47, 8.0499]);
+    expect(resample(line.slice(0, 5), 140).length).toBe(5);
+  });
+  it('climbOf: kleine Schwankungen zählen nicht', () => {
+    expect(climbOf([100, 101, 100, 102, 101])).toEqual({ up: 0, down: 0 });
+    expect(climbOf([100, 110, 120, 105, 130])).toEqual({ up: 45, down: 15 });
+    expect(climbOf([500])).toEqual({ up: 0, down: 0 });
+  });
+  it('surfaceClass: Pfad = Single Trail, Naturstrasse = Schotter, Teer = Asphalt', () => {
+    expect(surfaceClass({ highway: 'path' })).toBe('s');
+    expect(surfaceClass({ highway: 'path', surface: 'asphalt' })).toBe('p');
+    expect(surfaceClass({ highway: 'track', tracktype: 'grade3' })).toBe('u');
+    expect(surfaceClass({ highway: 'track', tracktype: 'grade1' })).toBe('p');
+    expect(surfaceClass({ highway: 'service', surface: 'gravel' })).toBe('u');
+    expect(surfaceClass({ highway: 'residential' })).toBe('p');
+    expect(surfaceClass({ highway: 'footway' })).toBe('u');
+    expect(surfaceClass({ highway: 'unknown', 'mtb:scale': '2' })).toBe('s');
+  });
+  it('condEstimate: Länge plus ein Kilometer je 100 m Anstieg', () => {
+    expect(effortKm(20, 400)).toBe(24);
+    expect(condEstimate(19, 500)).toBe('easy');
+    expect(condEstimate(29, 980)).toBe('medium');
+    expect(condEstimate(40, 1550)).toBe('difficult');
+  });
+  it('die Touren aus OpenStreetMap haben alle Felder der amtlichen und stimmen in sich', async () => {
+    const osm = (await import('../src/lib/vorschlaege/data/osm.js')).default;
+    for (const x of osm) {
+      expect(x.id).toBe(`osm-${x.rel}`);
+      expect(x.src).toBe('osm');
+      expect(x.est).toBe(true);
+      expect(['easy', 'medium', 'difficult']).toContain(x.cond);
+      expect(x.cond).toBe(condEstimate(x.km, x.up));
+      expect(x.ele.length).toBe(x.cls.length);
+      expect(x.ele.length).toBe(Math.floor(x.lenM / 100) + 1);
+      expect(x.single + x.unpaved + x.paved).toBeGreaterThanOrEqual(99);
+      expect(x.line.length).toBeGreaterThan(20);
+      expect(x.max).toBe(Math.max(...x.ele));
+      expect(x.region).toMatch(/^[a-z]{2}$/);
+      expect(sourceUrl(x)).toBe(`https://www.openstreetmap.org/relation/${x.rel}`);
+    }
   });
 });

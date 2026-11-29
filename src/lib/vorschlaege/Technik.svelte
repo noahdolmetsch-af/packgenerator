@@ -92,9 +92,9 @@
   .k-n { fill: var(--line); background: var(--line); }
   .key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-small); color: var(--ink-2); }
   .key li { display: flex; align-items: center; gap: 6px; }
-  .key i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+  .key i { width: 14px; height: 10px; border-radius: var(--r-1); display: inline-block; }
   .key .num { color: var(--ink-3); }
-  .note, .carry { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
+  .note, .carry { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
   .carry b { color: var(--ink); }
   .tk .btn { justify-self: start; }
 </style>

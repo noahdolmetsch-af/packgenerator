@@ -128,7 +128,7 @@
 <style>
   .fp { display: grid; gap: var(--sp-2); }
   .fp h3 { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
-  .note { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
+  .note { margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
   .lab { font-size: var(--fs-label); font-weight: 600; }
   .conn, .found { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
   .conn li { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); align-items: baseline; }
