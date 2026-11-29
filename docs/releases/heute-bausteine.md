@@ -1,6 +1,6 @@
 # Heute in Bausteine aufteilen
 
-PR #<Nummer> · 29.11.2026 · Auftrag: Noah «a» (Thread «Heute in Bausteine aufteilen»)
+PR #1882 · 29.11.2026 · Auftrag: Noah «a» (Thread «Heute in Bausteine aufteilen»)
 
 ## Was ist neu
 - Nichts Sichtbares: Heute (`src/pages/Home.svelte`, vorher 2643 Zeilen) ist jetzt ein Rahmen (rund 1280 Zeilen) mit den Daten; was man auf der Seite sieht, steht in eigenen Dateien unter `src/lib/home/heute/`:
