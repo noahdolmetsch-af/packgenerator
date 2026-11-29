@@ -1,6 +1,6 @@
 # Unterwegs: «Jetzt» steht oben
 
-PR #<Nummer> · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 2; Thread «Packen nach Taschen am Bike ausbauen»)
+PR #1864 · 24.11.2026 · Auftrag: Noah «1-5a» (impeccable Touren, Punkt 2; Thread «Packen nach Taschen am Bike ausbauen»)
 
 ## Was ist neu
 - Auf `#/ride` stehen gleich unter der Schrittleiste die Tage und die Karte «Jetzt» (Wetter, Anziehen, Essen, Trinken, Licht). Am Handy beginnt «Jetzt» vor 700 px (vorher bei etwa 1100 px).
