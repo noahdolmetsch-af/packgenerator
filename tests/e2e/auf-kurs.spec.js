@@ -1,4 +1,5 @@
 // «Auf Kurs?» (Noah 29.11.2026 «1-5a», «2b»): the quiet line under a goal. Draussen (today can still be reached, the forecast),
+// Bereich: Training, Woche und Challenge
 // the hours goal of the week (what is missing until Sunday), the municipalities (a forecast from your own pace, no verdict).
 // German, phone + desktop, fictional data only, the clock fixed (Wednesday 2 Dec 2026, Europe/Zurich). SHOTS=<folder> saves pictures.
 import { test, expect } from '@playwright/test';
@@ -9,7 +10,7 @@ const SHOTS = process.env.SHOTS ?? null;
 const shot = async (page, info, name) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await page.waitForTimeout(500);
+  await page.evaluate(() => document.fonts.ready); // wait for the state, not for time
   await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name === 'phone' ? 390 : 1440}.png` });
 };
 async function put(page, rows) {
