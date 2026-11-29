@@ -430,6 +430,8 @@
   const waitTrips = $derived(trips.filter((x) => !asksRide(states[x.id]) && !states[x.id]?.reopened));
   const lead = $derived(focus?.trip ?? null);
   const next = $derived(nextTrip(trips, today));
+  // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): the quiet line on a favourite card of the packing page and of a bike's care page
+  const favLive = $derived({ packed: packedOf(next, itemsById, nameOf), bikes, visits, today });
   // Noah 7a, 31a: the trip Today leads with, then the other trips still to come (swipe, "1 / 3 ›")
   const cardTrips = $derived.by(() => {
     const soon = soonTrips(trips, today);
@@ -1187,7 +1189,7 @@
         {#if placeOpen}<div class="pf"><HomePlaceForm onchosen={() => (placeOpen = false)} /></div>{/if}
       </div>
     </div>
-    {#if pinsTop}<div class="pntop" data-pins-top><PinsTile /></div>{/if}
+    {#if pinsTop}<div class="pntop" data-pins-top><PinsTile live={favLive} /></div>{/if}
     {#if hakenTop}<div class="hktop" data-haken-top><HakenBlock {today} /><HakenHinweis {today} /></div>{/if}
     {#if ready && !editing && bannerEntries.length}<NewsBanner entries={bannerEntries} from={newsUpdate?.from ?? BEFORE} onclose={() => (bannerOff = true)} />{/if}
     <!-- «Heute neu» A: one personal sentence; the idea for today moved into «Up now» -->
@@ -1423,7 +1425,7 @@
   {:else if x.id === 'morningcheck'}<RoundTile {today} size={x.size} isnew={newTile('morningcheck')} />
   <!-- Paket M #1027 (Noah «1b»): the Chronik-Karte «Früher um diese Zeit» replaces «Vor einem Jahr»; the tile id stays -->
   {:else if x.id === 'yearago'}<ChronikKarte trips={homeTrips(allTrips)} {debriefs} {today} rides={$ridesQ ?? null} size={x.size} isnew={newTile('yearago')} />
-  {:else if x.id === 'pins'}<PinsTile />
+  {:else if x.id === 'pins'}<PinsTile live={favLive} />
   {:else if TILE[x.id]?.fn}
     {@const f = FUNCTIONS.find((y) => y.id === TILE[x.id].fn)}
     <SmallTile tile={TILE[x.id]} size={x.size} fn={f.id} badge={badges[f.id] ?? 0} sub={fnSub(f.id)} onclick={() => runFn(f)} />
