@@ -1,0 +1,61 @@
+# Heute in Bausteine
+
+Since 29.11.2026 (Noah «a», thread «Heute in Bausteine aufteilen») Today (`src/pages/Home.svelte`) is a thin frame. What you see on it is
+made of blocks, each in a file of its own, so that several pull requests can change Heute at the same time without touching the same file.
+
+## The frame and its shared state
+
+`Home.svelte` keeps the data (Dexie queries, the wall, the trip it leads with, the rows of «Up now») and hands what the blocks need to them with
+`setHeute(heuteState)`, an object of getters (`kontext.js`). A block reads it with `const h = heute()` (getters: always current, read-only; to change
+something call one of its functions, for example `h.closeBanner()`). A block may also read Dexie, the stores and `src/lib/*` itself, as every
+other component does: it needs `heute()` only for what Home owns. A new thing Home alone knows goes into that one object.
+
+## Docking a block
+
+A file in `bausteine/` docks itself, nothing in `Home.svelte` changes. Its module script says where and in which order:
+
+```svelte
+<script module>
+  export const slot = 'gruss'; // the place (below)
+  export const order = 25; // smaller comes first; two blocks with the same order stand in the order of their file names
+  export const show = (h) => h.ready && !h.editing; // optional: when it shows (nothing is drawn, no empty wrapper)
+</script>
+
+<script>
+  import { heute } from '../kontext.js';
+  const h = heute();
+</script>
+
+<p>…</p>
+```
+
+A block draws no wrapper element for the place: its root is what you see (the places are grids and columns whose gaps are made for that).
+CSS of a block lives in the block's own `<style>`.
+
+| Place (`slot`) | Where on Heute |
+|---|---|
+| `gruss` | in the greeting band, under the chips: Heute abhaken (10), Favoriten (20), «Was ist neu» banner (30), the sentence (40), the day's sentence (50), the idea (60) |
+| `unter-gruss` | rows under the greeting, before «Starte hier»: photo (10), Weitermachen (20), due today (30), bag (40), week review (50), new today (60), Gemeinden (70), adventure (80) |
+| `vor-abfrage` | above the round window: Strava questions (10) |
+| `vor-wand` | between the windows and the wall: warning line (10), weather (20), stops nearby (30) |
+| `nach-wand` | under the wall: weekly km check (10), «N Neuheiten seit …» (20) |
+
+A new row of «Up now»: `jetzt/<name>.js` with `export const rows = (h) => [{ key, tone, text, act }]` (the row shape of `allImportant` in `Home.svelte`;
+`dockedRows` in `jetzt.js` adds them before the rows are sorted, hidden and put off like all others; the `key` must be unique).
+
+A new tile of the wall: `kacheln/<Name>.svelte` with `export const id = 'name'` in its module script (the id of its row in `lib/home/tiles.js`);
+`Kacheln.svelte` draws it when no tile of its own list knows the id. It gets the tile as `{x}` (id, size).
+
+## The other files
+
+| File | What it is |
+|---|---|
+| `Gruss.svelte` | the greeting band: greeting, date and weather, «What do I wear?», the chips, the home place form; then the place `gruss` |
+| `TourKarte.svelte` | the trip card (countdown, boxes, packed bar, steps, the main button) |
+| `JetztKarte.svelte` | «Up now» with «Good to know», «Choose rows» (the rows themselves are made in `Home.svelte`, `allImportant`) |
+| `Kacheln.svelte` | what each tile of the wall shows |
+| `AnpassenLeiste.svelte`, `Ende.svelte` | the bar while customising; the end of Heute (name, switches, stops, all areas, online line) |
+| `Bausteine.svelte` | draws the blocks of one place; `tests/heute-bausteine.test.js` guards the form |
+
+Rule: no visible change by moving. Before and after a split, the same states of Heute (morning, noon, evening, night, English, no trip, trip
+under way, trip ended, customising, windows, empty device) must have the same elements, styles and positions.

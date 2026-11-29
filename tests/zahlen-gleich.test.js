@@ -33,7 +33,8 @@ describe('Heute: Backup-Zeile sagt nie «kein Backup» und «Daten aus dem Backu
 });
 
 describe('Heute: die Zahlen auf der Tour-Karte haben ein Wort (1-03)', () => {
-  const home = src('src/pages/Home.svelte');
+  // die Tour-Karte ist seit 29.11.2026 (Heute in Bausteine) eine eigene Datei
+  const home = src('src/pages/Home.svelte') + src('src/lib/home/heute/TourKarte.svelte');
   it('keine nackte «1 / 8»-Zahl und kein «+9 weitere» daneben', () => {
     expect(home).not.toMatch(/\{cardTrips\.length\} ›/);
     expect(home).not.toContain("'+{n} more trip'");

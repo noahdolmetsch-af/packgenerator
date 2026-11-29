@@ -14,9 +14,9 @@ Persönliches Aktivitäts-, Touren- und Alltags-Cockpit: Tourenplanung, Packlist
 
 | Ort | Wofür | Code |
 |---|---|---|
-| Heute | Was jetzt wichtig ist; «Dein Moment», «Heute entdecken» | `src/pages/Home.svelte`, `src/lib/home` |
+| Heute | Was jetzt wichtig ist; «Dein Moment», «Heute entdecken» | `src/pages/Home.svelte` (Rahmen und Daten), `src/lib/home/heute` (Bausteine von Heute, jeder in einer eigenen Datei; Andocken: `README.md` dort), `src/lib/home` |
 | Dein Vorschlag | `#/pack/vorschlag` | Die Liste der offenen oder nächsten Tour als Angebot: Teile und Gewicht je Schritt mit «Ändern» (öffnet die Packliste in Schritten), «Weggelassen» mit «+ trotzdem mitnehmen», «Das fehlt dir» (Lücken der Zwiebel) und «Wie letztes Mal?» mit «Vergleichen» (`src/lib/pack/vorschlag.js`). Der Knopf «Vorschlag in einer Minute» oben in «Neue Tour» macht die Tour und öffnet die Seite. |
-| Heute | Was jetzt wichtig ist; «Dein Moment», Entdecken | `src/pages/Home.svelte`, `src/lib/home` |
+| Heute | Was jetzt wichtig ist; «Dein Moment», Entdecken | `src/pages/Home.svelte` (Rahmen und Daten), `src/lib/home/heute` (Bausteine von Heute, jeder in einer eigenen Datei; Andocken: `README.md` dort), `src/lib/home` |
 | Woche | Vier Reiter: Woche (Termine, Aufgaben), Training (die Seiten des früheren Aktiv: abhaken, Sportarten, Wochenplan, Trainingspläne, Erholung), Notizen, Alltag (mit Meditation als Chip) | Seiten `Woche*`, `Calendar`, `Flow`, `Aktiv` |
 | Touren | Tour planen, packen, unterwegs, Rückblick | `Pack.svelte`, `Tour.svelte`, `Live.svelte`, `Debrief.svelte` |
 | Auswerten | Zurückschauen: Form, Körper, Fahrten, Wi gaht's, eigenes Diagramm; eigener Platz in der Leiste unten und in der Seitenleiste | `Auswerten*`, `Analyse` |
