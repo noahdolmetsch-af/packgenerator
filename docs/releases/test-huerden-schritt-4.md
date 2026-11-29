@@ -1,6 +1,6 @@
 # Tests: Hürden für neue Tests (Schritt 4 des Test-Plans)
 
-PR #NNNN · 29.11.2026 · Auftrag: Noah «1-8» 26.11.2026 (Thread «Tests auf den neuen App-Stand bringen»), Schritt 4; Start freigegeben, nachdem die Test-Landkarte (PR 1800) gemergt war
+PR #1881 · 29.11.2026 · Auftrag: Noah «1-8» 26.11.2026 (Thread «Tests auf den neuen App-Stand bringen»), Schritt 4; Start freigegeben, nachdem die Test-Landkarte (PR 1800) gemergt war
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur Tests, Skripte und Doku.
