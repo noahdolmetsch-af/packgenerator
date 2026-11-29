@@ -11,6 +11,7 @@
   import { addDays } from '../health.js';
   import { bodyWeek } from './body.js';
   import { backClose } from '../ui/backclose.js';
+  import '../ui/daumen.css'; // «Nie abgeschnitten»: the main button stays in the footer at the bottom edge while the rings scroll
   import { t, locale } from '../i18n.svelte.js';
 
   let { open = $bindable(false), today } = $props();
@@ -58,7 +59,7 @@
   {:else}
     <p class="note">{t('No body values in the last 4 weeks yet.')}</p>
   {/if}
-  <div class="acts">
+  <div class="acts foot daumen-foot">
     <a class="btn hi" href="#/flow/stats/hr" onclick={() => (open = false)} data-sheet-all>{t('All body values')}<ChevronRight size={16} aria-hidden="true" /></a>
     <button type="button" class="btn btn-link" onclick={() => (open = false)}>{t('Close')}</button>
   </div>
