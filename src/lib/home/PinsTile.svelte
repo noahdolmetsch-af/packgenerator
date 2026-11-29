@@ -20,9 +20,11 @@
   import { favCards, favTotal, FAV_SUGGESTED } from '../quick/favcards.js';
   import { QUICK_KEYS, deviceKind, cleanQuick, starter, pinLabel, flatPins, moveFlat, addPin, addView, removePin, editPin, findForPin } from '../quick/quicklinks.js';
   import { localDay } from '../localday.js';
-  import { t } from '../i18n.svelte.js';
+  import { t, num } from '../i18n.svelte.js';
 
   const kind = deviceKind();
+  // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): what Heute knows of the next trip and the bikes, for the quiet line of a card (favlive.js)
+  let { live = null } = $props();
   const KEY = QUICK_KEYS[kind];
   const USED = USAGE_KEYS[kind];
 
@@ -49,7 +51,7 @@
   db.bikes.toCollection().first().then((b) => (bikeId = b?.id ?? null)).catch(() => {});
 
   const pins = $derived(flatPins(s));
-  const cards = $derived(favCards(s, t));
+  const cards = $derived(favCards(s, t, undefined, live, num));
   // Noah 27.11.2026 «5a»: up to two pages you open often, quietly under the cards («×» holds one back for 30 days)
   const suggested = $derived(suggestions(u, s, localDay(), FAV_SUGGESTED));
   const pinSuggested = (r) => change(addView(s, r.href, r.title, s.groups.at(-1)?.id ?? '', localDay()), t('«{name}» pinned.', { name: r.title }));

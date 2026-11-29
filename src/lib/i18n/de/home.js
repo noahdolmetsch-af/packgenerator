@@ -95,6 +95,7 @@ export default {
 
   /* ---------- Velos und 12 Monate ---------- */
   'Chain in {km} km': 'Kette in {km} km',
+  'Chain: {km} km overdue': 'Kette: {km} km überfällig',
   'no data|light': 'keine Daten',
   '+ log km': '+ km nachtragen',
   '{n} due soon': '{n} bald fällig',
