@@ -467,6 +467,7 @@ import lernen from './lernen.js';
 import lernenquiz from './lernenquiz.js';
 import lernenrueckschau from './lernenrueckschau.js'; // Chronik, Was die App gelernt hat, Jahr als Bildgeschichte // Quiz am Vorabend, 3 Beobachtungen pro Woche
 import neuland from './neuland.js';
+import neulandZiel from './neuland-ziel.js';
 
 // Paket S «Reise-Spur» (Noah 19.10.2026): Hier bin ich, Aufzeichnen, Tour-Karte, Link für die Familie, Reisebuch
 import reisespur from './reisespur.js';
@@ -977,6 +978,7 @@ const ORDERED = [
   lernenquiz,
   lernenrueckschau,
   neuland,
+  neulandZiel,
   reisespur,
   sportbausteine,
   veloimgriff,

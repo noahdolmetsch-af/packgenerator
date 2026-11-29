@@ -73,5 +73,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 65 | Die Karte oben in Auswerten › Woche über den Tag, die Woche, die Mischung der Arten, die Pause, freie Tage, Takt und Vorjahr | Tagesauswertung, Wochen-Check, Dashboard | **«Dein Tag und deine Woche»** (Noah 27.11.2026, eigenes Wort) |
 | 66 | Die Karte in Auswerten › Woche mit Ruhepuls und Schlaf nach harten Tagen | Belastungsfolgen, Erholungsmuster | **«Nach harten Tagen»**; ein harter Tag ist dein oberes Viertel (Regel des Ruhetag-Hinweises) |
 | 67 | Die Zeile am Ende der alten Orte (Aktiv, Sportjahr, Wochenrückblick, Form und Erholung), die zu Auswerten › Woche führt | Mehr Auswertungen, Zur Analyse, Alle Analysen | **«Alle Auswertungen»** (Noah 27.11.2026 «3a»); «Analyse» allein bleibt der Reiter mit dem eigenen Diagramm |
+| 68 | Die Seite mit den Touren, die neue Gemeinden bringen (Touren › Träume), und das Ziel auf Neuland | Gemeinden-Jagd, Gemeindetouren, Abhak-Touren | **«Neue Gemeinden»** für die Seite, **«Ziel: alle Gemeinden»** für die Karte auf Neuland (Noah 27.11.2026 «5a»). Der Knopf dahin heisst «Touren für neue Gemeinden» |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
