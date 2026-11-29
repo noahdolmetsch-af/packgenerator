@@ -644,7 +644,7 @@
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
       <button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
     </div>
-    {#if note}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
+    {#if note && !phone.matches}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
     <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a trip, the packing list is ready then. Or keep it as a dream for later.')}</p>
     {#if phone.matches}
       <MainBar>
