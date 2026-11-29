@@ -1,3 +1,4 @@
+// Bereich: Auswerten und Analyse
 // Paket «Haken-Verlauf» (Noah 29.11.2026): Liste, «Woher kommt die Zahl?», Selbsttest, «Immer so zählen», Gerät beim Abhaken. Fictional data only.
 import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';

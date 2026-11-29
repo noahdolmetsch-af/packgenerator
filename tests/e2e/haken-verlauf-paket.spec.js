@@ -1,3 +1,4 @@
+// Bereich: Auswerten und Analyse
 // Paket «Haken-Verlauf» (Noah 29.11.2026): the list with day, time and device, «Woher kommt die Zahl?», the self-test, «Immer so zählen».
 // German, phone + desktop, fictional ticks, the clock on Friday 9 October 2026.
 import { test, expect } from '@playwright/test';
