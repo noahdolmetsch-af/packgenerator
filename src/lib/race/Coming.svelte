@@ -85,11 +85,11 @@
     <div class="cm-body">
       <div class="cm-line">
         {#if it.kind === 'app'}<a class="cm-name" href={raceHref(it.key)} data-race-row={it.key}>{it.name}</a>{:else}<span class="cm-name">{it.name}</span>{/if}
-        {#if n != null && n >= 0 && (it.kind === 'app' || it.registered)}<span class="cm-in">{when(n)}</span>{:else if !(it.kind === 'app' || it.registered)}<Star size={18} class="cm-star" fill="currentColor" aria-label={t('Favourite')} />{/if}
+        {#if n != null && n >= 0 && (it.kind === 'app' || it.registered)}<span class="cm-in">{when(n)}</span>{:else if !(it.kind === 'app' || it.registered)}<Star size={20} class="cm-star" fill="currentColor" aria-label={t('Favourite')} />{/if}
       </div>
       <div class="cm-meta">{#each meta(it) as m (m)}<span>{m}</span>{/each}</div>
       <div class="cm-foot">
-        {#if st}<span class="cm-pill {st.tone}">{#if it.registered}<Check size={13} aria-hidden="true" />{/if}{st.text}</span>{/if}
+        {#if st}<span class="cm-pill {st.tone}">{#if it.registered}<Check size={14} aria-hidden="true" />{/if}{st.text}</span>{/if}
         {#if it.kind === 'app'}
           <small class="cm-prog">{t('Packing list')} {it.prep.packed}/{it.prep.total} · {t('Bike countdown')} {it.prep.sum.done}/{it.prep.sum.of}</small>
         {:else}
@@ -123,7 +123,7 @@
           <span class="cm-ax"></span>
           <span class="cm-fill" style:width="{band.todayPos}%"></span>
           {#each band.steps as s (s.id)}
-            <span class="cm-pt" class:done={s.done} class:next={band.next && band.next.id === s.id} style:left="{s.pos}%" title={s.text}>{#if s.done}<Check size={12} aria-hidden="true" />{/if}</span>
+            <span class="cm-pt" class:done={s.done} class:next={band.next && band.next.id === s.id} style:left="{s.pos}%" title={s.text}>{#if s.done}<Check size={14} aria-hidden="true" />{/if}</span>
           {/each}
           <span class="cm-flag"><Flag size={14} aria-hidden="true" /></span>
           <small class="cm-lb now" style:left="{band.todayPos}%">{t('Today')}</small>
@@ -162,7 +162,7 @@
           {@const Ic = EVENT_ICON[e.kind]}
           <li class="cm-ev" data-coming-event={e.kind}>
             <span class="cm-evic" class:warn={e.kind === 'stop' || e.late} class:good={e.kind === 'opens'} aria-hidden="true"><Ic size={20} /></span>
-            <span class="cm-evtx"><b>{eventTitle(e)}</b><small>{dayShort(e.d)} · {e.item.name}{#if e.wecker}{' · '}<span class="cm-wk"><Bell size={12} aria-hidden="true" />{t('Alarm on')}</span>{/if}</small></span>
+            <span class="cm-evtx"><b>{eventTitle(e)}</b><small>{dayShort(e.d)} · {e.item.name}{#if e.wecker}{' · '}<span class="cm-wk"><Bell size={14} aria-hidden="true" />{t('Alarm on')}</span>{/if}</small></span>
             <span class="cm-days" class:warn={e.n <= 14}>{e.late ? t('overdue') : when(e.n)}</span>
           </li>
         {/each}
@@ -213,8 +213,6 @@
   .cm-eye {
     font-size: var(--fs-tiny);
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .cm-sub,
@@ -307,7 +305,7 @@
     left: 0;
     top: 22px;
     height: 6px;
-    border-radius: 3px;
+    border-radius: var(--r-1);
   }
   .cm-ax {
     right: 0;
@@ -385,7 +383,7 @@
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    border-radius: 12px;
+    border-radius: var(--r-3);
     background: var(--paper-2);
     min-width: 0;
   }
@@ -542,7 +540,7 @@
   .cm-row.frame {
     margin-left: 0;
     padding: 10px 10px 10px 30px;
-    border-radius: 14px;
+    border-radius: var(--r-3);
     background: var(--warn-soft);
   }
   .cm-row.frame::before {
@@ -583,7 +581,7 @@
     align-content: center;
     justify-items: center;
     height: 54px;
-    border-radius: 10px;
+    border-radius: var(--r-ctl);
     background: var(--paper-2);
     line-height: 1.05;
   }
@@ -597,7 +595,6 @@
     font-style: normal;
     font-size: var(--fs-tiny);
     color: var(--ink-3);
-    text-transform: uppercase;
   }
   .cm-body {
     display: grid;
@@ -672,13 +669,13 @@
   .cm-bar {
     display: block;
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--r-1);
     background: var(--paper-2);
   }
   .cm-bar i {
     display: block;
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--r-1);
     background: var(--accent);
   }
 </style>

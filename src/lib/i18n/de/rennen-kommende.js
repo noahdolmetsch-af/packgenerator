@@ -24,7 +24,6 @@ export default {
   'Bike service|race': 'Velo-Service',
   'Alarm on': 'Wecker an',
   'Race year|race': 'Rennjahr',
-  'No day yet': 'Noch ohne Tag',
   '{n} overlap': '{n} Überschneidung',
   '{n} overlaps': '{n} Überschneidungen',
   'These races overlap: {a} and {b}': 'Diese Rennen überschneiden sich: {a} und {b}',

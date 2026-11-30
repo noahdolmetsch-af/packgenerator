@@ -16,7 +16,7 @@ PR (Nummer folgt beim Öffnen) · 29.11.2026 · Auftrag: Noah «1b 2a 3a 4a 5a»
 
 ## Selbst entschieden
 - 1b mit 4a und 5a vereint: oben das nächste Rennen mit der Frist-Liste, darunter die Zeitleiste nur mit Rennen (Fristen stehen dort nicht doppelt).
-- Rennen ohne Tag stehen am Ende der Zeitleiste unter «Noch ohne Tag».
+- Rennen ohne Tag stehen am Ende der Zeitleiste unter «Noch kein Tag».
 - Vorbereitete Rennen derselben Liste erscheinen nur einmal (als Rennen der App), die Angaben (Land, Anmeldung) kommen aus der Liste.
 - Favoriten ohne Anmeldung zählen nicht als «nächstes Rennen» oben.
 - Fertig-Regel: Seite, Absprung, «Gut zu wissen» und Leerzustand sind über die bestehende Rennen-Seite abgedeckt (Reiter, «Passt hier»-Zeile und Leerzustand dort bleiben); ein neuer Eintrag in `features.js` ist nicht nötig, die «Neu»-Zeile führt auf `#/race`.
