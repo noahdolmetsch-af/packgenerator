@@ -6,7 +6,7 @@ Auftrag: Noah «2b» vom 30.11.2026 (Thread «Neuer Gesamttest mit Noten»), daz
 - Kochen (`#/me/alltag/kochen`): unter «Alle Rezepte» stehen zehn Rezepte, dann «… weitere zeigen». Wer den Filter wechselt, sieht wieder die ersten zehn.
 - Vergangene Touren (`#/pack/past`): am Handy sechs, am Computer fünfzehn Touren, dann «… weitere zeigen». Die Summen oben zählen weiter alle Touren des Zeitraums.
 - Verlauf (`#/me/history` und «Alle Antworten» im Heute-Check, `#/check/history`): am Handy vier, am Computer sieben Tage, dann «… weitere Tage zeigen». Erst wenn alle Tage zu sehen sind, steht «Ältere Werte laden» da.
-- Drei Namen am Handy, die mit «…» endeten, brechen jetzt um: der Name im Diagramm von Auswerten › Übergreifende Analyse (Ruhepuls, späte Einheit), die Zeile «Tour» unter den Spitzentagen und die Höhepunkte der Woche im Wochenrückblick.
+- Drei Namen am Handy, die mit «…» endeten, brechen jetzt um: der Name im Diagramm von Auswerten › Übergreifende Analyse (Ruhepuls, späte Einheit), die Zeile «Tour» unter den Spitzentagen und die Höhepunkte der Woche im Wochenrückblick (dort steht der Wert am Handy unter dem Namen, damit der ganze Name in eine Zeile passt, ohne mitten im Wort zu brechen).
 - `ShowMore` kennt einen eigenen Text (`text`), für «… weitere Tage zeigen».
 
 ## Was fällt weg oder rutscht tiefer
