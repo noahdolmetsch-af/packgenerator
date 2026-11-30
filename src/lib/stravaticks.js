@@ -8,10 +8,14 @@
  * HANDLED_KEY: Strava ids already ticked, suggested or left out (a deleted tick never comes back).
  * OPEN_KEY: suggestions waiting for «Zählen» or «Nicht zählen» (mode 'suggest').
  * A tick is a flowLog entry with via 'strava' and the Strava id; nothing is ticked twice on a day.
+ * Strava wins over the watch (Noah 30.11.2026 «3a»): when the watch already made the tick of the same session (mode 'auto'), the tick of
+ * Strava takes its place (`replace`), with the feeling kept; the watch tick's id stays handled, so it never comes back.
  */
 import { db as appDb } from './db.js';
 import { normAct, newEntry, addDays, tripDays } from './flow.js';
 import { localDay } from './localday.js';
+import { tickSameSession } from './flow/dieselbe.js';
+import { VIA as WATCH } from './fitbitexport.js';
 
 export const TICKS_KEY = 'strava.ticks';
 export const HANDLED_KEY = 'strava.ticked';
@@ -97,7 +101,7 @@ export function tickEntry(act, a) {
  * → { add: [entries], suggest: [{ id, actId, day, name, type, min }], handled: [ids newly handled] }
  */
 export function planTicks({ activities = [], acts = [], log = [], handled = [], open = [], prefs = prefsOf(null), today, trips = [] }) {
-  const out = { add: [], suggest: [], handled: [] };
+  const out = { add: [], suggest: [], handled: [], replace: [] };
   if (prefs.mode === 'off') return out;
   const done = new Set([...handled.map(String), ...open.map((o) => String(o.id))]);
   const actOf = new Map(acts.map(normAct).map((a) => [a.id, a]));
@@ -117,6 +121,13 @@ export function planTicks({ activities = [], acts = [], log = [], handled = [], 
     if (!act || act.paused) continue; // stays open: a later choice in the table can still tick it
     const k = `${act.id}|${a.day}`;
     out.handled.push(id);
+    const watch = prefs.mode === 'auto' ? log.find((e) => e.actId === act.id && e.day === a.day && e.via === WATCH && !e.stravaId && !out.replace.some((r) => r.from === e.id) && tickSameSession(e, a)) : null;
+    if (watch) {
+      const entry = tickEntry(act, a);
+      out.replace.push({ from: watch.id, entry: watch.feel ? { ...entry, feel: watch.feel } : entry });
+      taken.add(k);
+      continue;
+    }
     if (taken.has(k) || (act.counts.includes('trip') && onTrip.has(a.day))) continue; // already ticked that day (by hand, another activity or a trip day)
     taken.add(k);
     if (prefs.mode === 'suggest') {
@@ -138,10 +149,14 @@ export async function applyTicks(db = appDb, { now = new Date() } = {}) {
     const handled = (await db.settings.get(HANDLED_KEY))?.value ?? [];
     const open = (await db.settings.get(OPEN_KEY))?.value ?? [];
     const plan = planTicks({ activities: await db.activities.toArray(), acts: await db.flowActs.toArray(), log: await db.flowLog.toArray(), handled, open, prefs, today, trips });
+    if (plan.replace.length) {
+      await db.flowLog.bulkDelete(plan.replace.map((r) => r.from));
+      await db.flowLog.bulkPut(plan.replace.map((r) => r.entry));
+    }
     if (plan.add.length) await db.flowLog.bulkPut(plan.add);
     if (plan.suggest.length) await db.settings.put({ key: OPEN_KEY, value: [...open, ...plan.suggest] });
     if (plan.handled.length) await db.settings.put({ key: HANDLED_KEY, value: [...handled, ...plan.handled] });
-    return { add: plan.add.length, suggest: plan.suggest.length };
+    return { add: plan.add.length, suggest: plan.suggest.length, ...(plan.replace.length ? { replaced: plan.replace.length } : {}) };
   });
 }
 
