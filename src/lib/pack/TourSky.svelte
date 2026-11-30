@@ -11,12 +11,14 @@
   import { t, nameOf } from '../i18n.svelte.js';
   import { Moon, Sun, Wind, Plus, Check, X } from '@lucide/svelte';
 
-  let { trip, items = [], place = null, lights = [], onadd, onhide = null } = $props();
+  // parts: which of the three hints show here («Enough for the tour?» takes the light, the conditions keep sun and wind, Noah 30.11.2026 «5a»);
+  // bare: without its own card, when it stands inside another one
+  let { trip, items = [], place = null, lights = [], onadd, onhide = null, parts = ['light', 'sun', 'wind'], bare = false } = $props();
 
   const off = $derived(new Set(trip?.skyOff ?? []));
-  const light = $derived(trip && !off.has('light') ? lightTip(trip, items, place) : null);
-  const sun = $derived(trip && !off.has('sun') ? sunTip(trip, items) : null);
-  const wind = $derived(trip && !off.has('wind') ? windTip(trip) : null);
+  const light = $derived(trip && parts.includes('light') && !off.has('light') ? lightTip(trip, items, place) : null);
+  const sun = $derived(trip && parts.includes('sun') && !off.has('sun') ? sunTip(trip, items) : null);
+  const wind = $derived(trip && parts.includes('wind') && !off.has('wind') ? windTip(trip) : null);
   // your lights (typed on the live page, kept in this browser; the page hands them over) against the dark hours of the tour
   const battery = $derived(light?.load?.darkH > 0 ? lightBattery(lights, light.load.darkH) : []);
   const stateText = (b) => (b.state === 'ok' ? t('lasts') : b.state === 'tight' ? t('lasts barely') : t('does not last'));
@@ -44,7 +46,7 @@
 {/snippet}
 
 {#if light || sun || wind}
-  <section class="sky card" aria-label={t('Hints for this tour')} data-section="tour-sky">
+  <section class="sky" class:card={!bare} class:bare aria-label={t('Hints for this tour')} data-section="tour-sky">
     {#if light}
       <div class="sk-row" data-sky="light">
         <span class="sk-ib" aria-hidden="true"><Moon size={20} /></span>
@@ -99,6 +101,7 @@
 
 <style>
   .sky { padding: var(--sp-3); display: grid; gap: var(--sp-3); }
+  .sky.bare { padding: 0; }
   .sk-row { display: flex; align-items: flex-start; gap: var(--sp-2); }
   .sk-ib { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius); background: var(--paper-2); color: var(--ink); flex: none; }
   .sk-m { flex: 1; min-width: 0; display: grid; gap: var(--sp-1); }

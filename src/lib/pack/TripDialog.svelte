@@ -171,6 +171,7 @@
   // v0.143.0 WS3 (Release-Analyse F5, Noah 14.10.2026 «1a»): «Like the last trip» is back, but only from a
   // trip really ridden with the chosen bike (riddenTrips: never a trip planned for later, never skipped).
   // svelte-ignore state_referenced_locally
+  let routeOpen = $state(false); // «Find a route» (Noah 30.11.2026 «1a»)
   let start = $state(startFrom);
   // v0.26.1 (AP18, Noah 17b): a template brings its days, riding hours, overnight stay (+ cooking) and
   // bike as the dialog's defaults; everything stays changeable here.
@@ -954,6 +955,10 @@
       <h2 id="trip-h">{isNew ? t('Conditions|newtrip') : t('Trip details')}</h2>
       {#if isNew}<button type="submit" class="btn sm sugg" onclick={() => (wantSuggest = true)} data-suggest-start>{t('Suggestion in a minute')}</button>{/if}
     </header>
+    <!-- Tourenplanung (Noah 30.11.2026 «1a»): a new bike tour asks for the route first; «Without a route» is just going on below -->
+    {#if isNew && byBike}
+      <p class="routestep" data-route-step><Route size={20} aria-hidden="true" /><span>{t('Start with a route?')}<small>{t('Your own, a suggestion or a new one. Without a route, go on below.')}</small></span><button type="button" class="btn sm" onclick={() => (routeOpen = true)} data-route-find>{t('Find a route')}</button></p>
+    {/if}
     {#if isNew && byBike}<IntentStep onapply={fromIntent} />{/if}
     {#if isNew && byBike && lastRidden && start !== 'last'}
       <!-- UI-Grundlagen (Noah 20.10.2026, idea 11 «Wie letztes Mal»): one tap takes the packing list of the last trip on
@@ -1104,6 +1109,9 @@
   </form>
 </dialog>
 
+{#if routeOpen}
+  {#await import('../routen/RouteFinden.svelte') then m}<m.default trips={allTrips} {bikes} onmade={() => ((ended = true), dialog?.close())} onclose={() => (routeOpen = false)} />{:catch}{/await}
+{/if}
 {#if askTourBike}
   <TourBikeAsk standard={stdBike} onanswer={answerTourBike} />
 {/if}
@@ -1268,6 +1276,27 @@
     border-radius: 14px;
     background: var(--hi-soft);
     color: var(--ink);
+  }
+  .routestep {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-3);
+  }
+  .routestep span {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+  }
+  .routestep small {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .routestep .btn {
+    min-height: 44px;
   }
   .likelast span {
     flex: 1;
