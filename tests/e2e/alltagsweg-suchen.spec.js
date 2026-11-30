@@ -1,4 +1,5 @@
 // Alltagsweg 8 «Suchen und Finden» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Ein Weg, wie Noah etwas sucht: von Heute aus ein Stichwort eintippen, die Seite finden, sie öffnen, sehen, wo man ist, zurück auf Heute.
 // Danach ein Wort, das es nicht gibt: die Suche sagt es, und es bleibt ein Weg weiter (keine Sackgasse).
 // Geprüft werden Aussagen («das Stichwort führt auf die Seite, die es nennt», «die Seite sagt in ihrem Titel, wo man ist»), nicht
@@ -40,7 +41,7 @@ test('Weg Suchen: a word on Heute leads to its page, an unknown word still leave
   await field.fill('Erholung');
   const results = page.getByRole('region', { name: T('Search results') });
   await expect(results).toBeVisible();
-  const row = results.locator('li button:visible, li a:visible', { hasText: T('Recovery|tab') }).first();
+  const row = results.locator('li button:visible, li a:visible', { hasText: `${T('Plan|place')} › ${T('Training|tab')}` }).filter({ hasText: T('Recovery|tab') }).first();
   await expect(row, 'das Stichwort findet die Seite «Erholung»').toBeVisible();
   await press(row, info);
   await expect(page).toHaveURL(/#\/flow\/rest$/);

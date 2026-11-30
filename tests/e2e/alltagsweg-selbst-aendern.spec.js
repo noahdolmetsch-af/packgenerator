@@ -1,4 +1,5 @@
 // Alltagsweg 11 «Alles selbst ändern» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Die Regel der App (Noah 19.10.2026): was Noah sieht, kann er selbst anlegen, ändern und löschen, und jedes Löschen lässt sich zurücknehmen.
 // Ein Weg über zwei Orte: in «Mein Tag» einen eigenen Eintrag anlegen, ihn ändern, ihn löschen (sofort, mit «Rückgängig»), und bei
 // «Gelernt» eine Erkenntnis ändern und löschen (die App fragt erst, danach «Rückgängig»). Nichts geht verloren, nichts bleibt stecken.

@@ -1,4 +1,5 @@
 // Alltagsweg 9 «Challenge und Meditation» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Ein Weg, wie Noah die Challenge «Draussen» und die Meditation durch den Tag nimmt: auf Heute stehen sie in einer Zeile, +30 Minuten
 // zählen sofort und lassen sich mit «Rückgängig» zurücknehmen; die Meditation ist über die Suche zu finden, dort steht der Start vorn
 // und die Meditations-Challenge zum Starten; ist sie gestartet, zeigt die Seite ihre Karte, und Heute zeigt den Stand weiter.

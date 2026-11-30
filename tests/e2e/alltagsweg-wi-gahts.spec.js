@@ -1,4 +1,5 @@
 // Alltagsweg 3 «Wi gaht's?» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Der Weg der täglichen Abfrage, wie Noah ihn geht: auf Heute steht, was wartet, «Los» öffnet das Fenster, jede Frage hat ihren Bildschirm,
 // «Weiter» führt durch, «Speichern» schliesst, danach fragt Heute nicht noch einmal, und die Antworten stehen im Verlauf.
 // Nie abgeschnitten (Block 1): Kopf und Fuss des Fensters liegen auch am Laptop 1440×800 ganz im Bild, der Hauptknopf ist erreichbar.

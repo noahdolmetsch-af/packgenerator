@@ -1,4 +1,5 @@
 // Alltagsweg 7 «Auswerten» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Ein Weg, wie Noah nachschaut, wie die Woche war: Heute, über die Navigation zu Auswerten, die Antwort des Tages sehen, über die
 // Reiter zu Woche und Verlauf, die Zahlen und Diagramme sehen, zurück auf Heute. Jede Seite sagt im Titel, wo man ist.
 // Geprüft werden Aussagen («die Woche zeigt ihre Stunden und ihr Diagramm», «der Verlauf zeigt die Kurven»), nicht Lage und Wortlaut.
