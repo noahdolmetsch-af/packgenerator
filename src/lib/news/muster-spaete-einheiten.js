@@ -17,7 +17,7 @@ export default {
     'The app now counts sessions that end at 19:00 or later, so you can ask: do I sleep shorter after them?': 'Die App zählt jetzt Einheiten, die um 19:00 Uhr oder später enden. So kannst du fragen: schlafe ich danach kürzer?',
     'New value «Late sessions» in Analyse › All values › Sports and bike': 'Neuer Wert «Späte Einheiten» in Analyse › Alle Werte › Sport und Velo',
     'Auswerten › Analyse › All values › Sports and bike › Late sessions.': 'Auswerten › Analyse › Alle Werte › Sport und Velo › Späte Einheiten.',
-    '«What goes together?» can put it next to sleep, resting pulse or HRV, also for the night after': '«Was hängt zusammen?» kann ihn neben Schlaf, Ruhepuls oder HRV legen, auch für die Nacht danach',
+    '«What goes together?» can put it next to sleep, resting pulse or HRV, also for the night after': '«Was hängt zusammen?» kann ihn neben Schlaf, Ruhepuls oder HFV legen, auch für die Nacht danach',
     'Open Auswerten › Analyse › All values › Sports and bike › «Late sessions».': 'Öffne Auswerten › Analyse › Alle Werte › Sport und Velo › «Späte Einheiten».',
     'Open «What goes together?», choose «Late sessions» horizontally and «Sleep» vertically with «the day after (night after)».': 'Öffne «Was hängt zusammen?», wähle waagrecht «Späte Einheiten» und senkrecht «Schlaf» mit «Tag danach (Nacht danach)».',
   },

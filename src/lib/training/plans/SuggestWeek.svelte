@@ -11,7 +11,7 @@
   import { KIND_NAMES, ZONE_NAMES, shiftDay, weekOf } from '../../training.js';
   import { TP_SRC } from '../wochenplan.js';
 
-  let { acts = [], flowActs = [], plan = [], goal = null, monday, today, level = null, daysToRace = null, dayLimits = {}, forecast = null, sportGoals = {}, habits = null, onlimits, onsportgoals, onhabits, onapply, preset = null } = $props();
+  let { acts = [], flowActs = [], plan = [], goal = null, monday, today, level = null, hfvHigh = false, daysToRace = null, dayLimits = {}, forecast = null, sportGoals = {}, habits = null, onlimits, onsportgoals, onhabits, onapply, preset = null } = $props();
 
   let open = $state(false);
   let variant = $state(0);
@@ -47,7 +47,7 @@
   const strengthSport = $derived(flowActs.find((a) => !a.paused && /^(gym|strength|kraft)/i.test(a.id) || /strength|kraft|gym/i.test(a.name))?.id ?? null);
   // the forecast of the home place (rain per day), when there is one: the long session avoids a rainy day
   const wx = $derived(Object.fromEntries((forecast?.days ?? []).filter((d) => d.rain).map((d) => [d.date, d.rain])));
-  const sug = $derived(suggestWeek({ monday, today, goal, daysToRace, level, recentMins: recent, mainKind, sports, variant, nameOf: sportName, hoursSet, push, focus, strengthSport, dayLimits, wx, habits }));
+  const sug = $derived(suggestWeek({ monday, today, goal, daysToRace, level, hfvHigh, recentMins: recent, mainKind, sports, variant, nameOf: sportName, hoursSet, push, focus, strengthSport, dayLimits, wx, habits }));
   // «Training verbessern» 2 (Noah 3.11.2026): every day of the suggestion can be changed here, before it is taken over:
   // swap the session for another sport, change minutes and zone, remove it, move it, add more sessions on a day
   let edits = $state(null); // the changed list, or null while the suggestion is untouched

@@ -1,7 +1,7 @@
 // «Was Bewegung mit dir macht» (Noah 27.11.2026 «4a», Paket B): src/lib/flow/GesundheitKarte.svelte
 export default {
   'What movement does for you': 'Was Bewegung mit dir macht',
-  'Active zone minutes per week, and under them your resting pulse, HRV or sleep of the same week.': 'Aktivzonen-Minuten pro Woche, darunter dein Ruhepuls, deine HRV oder dein Schlaf derselben Woche.',
+  'Active zone minutes per week, and under them your resting pulse, HRV or sleep of the same week.': 'Aktivzonen-Minuten pro Woche, darunter dein Ruhepuls, deine HFV oder dein Schlaf derselben Woche.',
   'No active zone minutes in these weeks yet. They come from your Fitbit.': 'In diesen Wochen gibt es noch keine Aktivzonen-Minuten. Sie kommen von deiner Fitbit.',
   'To connections': 'Zu den Verbindungen',
   'Value under the active zone minutes': 'Wert unter den Aktivzonen-Minuten',
@@ -14,8 +14,8 @@ export default {
   'No clear difference between the weeks with more and fewer active zone minutes ({n} weeks since {y}).': 'Kein klarer Unterschied zwischen den Wochen mit mehr und weniger Aktivzonen-Minuten ({n} Wochen seit {y}).',
   'In weeks with more active zone minutes, your resting pulse in the week after was lower: {a} instead of {b} beats per minute ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten war dein Ruhepuls in der Woche danach tiefer: {a} statt {b} Schläge pro Minute ({n} Wochen seit {y}).',
   'In weeks with more active zone minutes, your resting pulse in the week after was higher: {a} instead of {b} beats per minute ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten war dein Ruhepuls in der Woche danach höher: {a} statt {b} Schläge pro Minute ({n} Wochen seit {y}).',
-  'In weeks with more active zone minutes, your HRV in the week after was higher: {a} instead of {b} ms ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten war deine HRV in der Woche danach höher: {a} statt {b} ms ({n} Wochen seit {y}).',
-  'In weeks with more active zone minutes, your HRV in the week after was lower: {a} instead of {b} ms ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten war deine HRV in der Woche danach tiefer: {a} statt {b} ms ({n} Wochen seit {y}).',
+  'In weeks with more active zone minutes, your HRV in the week after was higher: {a} instead of {b} ms ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten war deine HFV in der Woche danach höher: {a} statt {b} ms ({n} Wochen seit {y}).',
+  'In weeks with more active zone minutes, your HRV in the week after was lower: {a} instead of {b} ms ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten war deine HFV in der Woche danach tiefer: {a} statt {b} ms ({n} Wochen seit {y}).',
   'In weeks with more active zone minutes, your sleep in the week after was longer: {a} instead of {b} ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten schliefst du in der Woche danach länger: {a} statt {b} ({n} Wochen seit {y}).',
   'In weeks with more active zone minutes, your sleep in the week after was shorter: {a} instead of {b} ({n} weeks since {y}).': 'In Wochen mit mehr Aktivzonen-Minuten schliefst du in der Woche danach kürzer: {a} statt {b} ({n} Wochen seit {y}).',
   'Garmin against Fitbit': 'Garmin gegen Fitbit',

@@ -42,6 +42,7 @@
   import SuggestWeek from '../../lib/training/plans/SuggestWeek.svelte'; // «Training verbessern» 2
   import { homeForecast } from '../../lib/home-weather.js';
   import { formQuery } from '../../lib/form-data.js';
+  import { loadHfvHint } from '../../lib/home/hfv-data.js';
   import { racesQuery } from '../../lib/race/store.js';
   import { raceTrips, daysBetween } from '../../lib/race/race.js';
   import { raceHref } from '../../lib/race/parts.js';
@@ -107,6 +108,8 @@
   }
 
   const formQ = formQuery(today);
+  // a high HRV today (Noah 29.11.2026 «4a»): the hard session of the suggested week moves to today
+  const hfvQ = liveQuery(() => loadHfvHint(db, today));
   // «Training verbessern» 2: the suggestion replaces the planned days from today on; Undo puts the old plan back
   async function applySuggestion(list) {
     const before = plan;
@@ -619,7 +622,7 @@
         {#if !sessions.length && lastHad}<button type="button" class="btn sm like" onclick={likeLast}><Copy size={16} aria-hidden="true" />{tn(lastHad, 'Like last week (1 session)', 'Like last week ({n} sessions)')}</button>{/if}
         {#if sessions.length}<p class="hint">{t('Tap a planned one to change it.')}</p>{/if}
         <WeekSaved items={keptWeeks} canKeep hasSessions={sessions.length > 0} weekdays={days.map((d) => fmt(d, { weekday: 'short' }))} {hours} onkeep={keepWeek} onput={putWeek} onchange={changeWeeks} />
-        {#if $wpQ === null}<SuggestWeek {acts} flowActs={$actsQ ?? []} {plan} {goal} {monday} {today} level={$formQ?.ready?.level ?? null} daysToRace={nextRace?.startDate ? daysBetween(today, nextRace.startDate) : null} {dayLimits} forecast={homeFc} {sportGoals} onsportgoals={saveSportGoals} {habits} onhabits={saveHabits} onlimits={saveLimits} onapply={applySuggestion} preset={nextPreset} />{/if}
+        {#if $wpQ === null}<SuggestWeek {acts} flowActs={$actsQ ?? []} {plan} {goal} {monday} {today} level={$formQ?.ready?.level ?? null} hfvHigh={!!$hfvQ} daysToRace={nextRace?.startDate ? daysBetween(today, nextRace.startDate) : null} {dayLimits} forecast={homeFc} {sportGoals} onsportgoals={saveSportGoals} {habits} onhabits={saveHabits} onlimits={saveLimits} onapply={applySuggestion} preset={nextPreset} />{/if}
       </div>
     </Sec>
 

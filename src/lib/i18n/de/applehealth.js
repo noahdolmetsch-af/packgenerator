@@ -2,7 +2,7 @@
 export default {
   'Apple Health (iPhone)': 'Apple Health (iPhone)',
   'Sleep, resting heart rate, HRV, steps, VO2max and weight from your iPhone or Apple Watch. A web app cannot read Apple Health itself, so you export it once and choose the file here.':
-    'Schlaf, Ruhepuls, HRV, Schritte, VO2max und Gewicht von deinem iPhone oder deiner Apple Watch. Eine Web-App kann Apple Health nicht selbst lesen, darum exportierst du es einmal und wählst die Datei hier.',
+    'Schlaf, Ruhepuls, HFV, Schritte, VO2max und Gewicht von deinem iPhone oder deiner Apple Watch. Eine Web-App kann Apple Health nicht selbst lesen, darum exportierst du es einmal und wählst die Datei hier.',
   'Taken back. Every day is as it was before.': 'Zurückgenommen. Jeder Tag ist wie vorher.',
   '{n} day taken over from Apple Health.': '{n} Tag aus Apple Health übernommen.',
   '{n} days taken over from Apple Health.': '{n} Tage aus Apple Health übernommen.',

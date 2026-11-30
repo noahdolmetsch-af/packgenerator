@@ -53,11 +53,11 @@ const round5 = (x) => Math.max(5, Math.round(x / 5) * 5);
 
 /**
  * The suggestion for the week starting on monday. Input: { monday, today, goal, daysToRace (null without a race),
- * level ('rest' | 'easy' | 'normal' | 'hard' | null, today's readiness), recentMins (minutes per week of the last
+ * level ('rest' | 'easy' | 'normal' | 'hard' | null, today's readiness), hfvHigh (today's HRV is high, hfv.js: the first hard session of the week moves to today), recentMins (minutes per week of the last
  * weeks, or null), mainKind ('bike' …), sports (weeklySports), variant (0–2), nameOf (a sport's name in the language shown), hoursSet (hours per week the person chose, else null), push (−1 easier, 0, +1 harder), focus (one of FOCUS), strengthSport (id of a strength sport of Aktiv, or null), dayLimits ({ [dow 0 = Monday]: max minutes, 0 = keep the day free }), wx ({ [YYYY-MM-DD]: 'none' | 'showers' | 'rain' }, the forecast of the home place), habits (what the person changed before: { drop: { [session name]: times removed }, mins: { [session name]: { n, ratio } } }, or null) }.
  * Output: { sessions, why: [{ key, vars }], mins } (why: English keys for t()).
  */
-export function suggestWeek({ monday, today, goal = null, daysToRace = null, level = null, recentMins = null, mainKind = 'bike', sports = [], variant = 0, nameOf = (s) => s.name, hoursSet = null, push = 0, focus = 'cardio', strengthSport = null, dayLimits = {}, wx = {}, habits = null } = {}) {
+export function suggestWeek({ monday, today, goal = null, daysToRace = null, level = null, hfvHigh = false, recentMins = null, mainKind = 'bike', sports = [], variant = 0, nameOf = (s) => s.name, hoursSet = null, push = 0, focus = 'cardio', strengthSport = null, dayLimits = {}, wx = {}, habits = null } = {}) {
   const v = ((variant % VARIANTS) + VARIANTS) % VARIANTS;
   const why = [];
   let hours;
@@ -162,6 +162,19 @@ export function suggestWeek({ monday, today, goal = null, daysToRace = null, lev
     if (r.role === 'quality' && r.zone <= 2) r.role = 'mid';
     else if (r.role === 'quality' && r.zone >= 4) r.role = 'hit';
   });
+  // «HFV in den Vordergrund» (Noah 29.11.2026 «4a»): a high HRV today is the day for the hard session: the next one of this week moves to today
+  // (it swaps with a calm session of today, or takes today when it is free; never onto a rainy day or a day the person keeps free)
+  if (hfvHigh) {
+    const td = days.indexOf(today);
+    const hard = td >= 0 ? rows.filter((r) => r.zone >= 3 && r.role !== 'long' && r.dow > td).sort((a, b) => a.dow - b.dow)[0] : null;
+    const here = rows.find((r) => r.dow === td);
+    const busy = sportSessions.some((x) => x.dow === td) || strength.some((x) => x.dow === td);
+    if (hard && !isOff(td) && wx[days[td]] !== 'rain' && !busy && (!here || (here.zone <= 2 && here.role !== 'long'))) {
+      if (here) here.dow = hard.dow;
+      hard.dow = td;
+      why.push({ key: 'Your HRV is high today: the hard session moves to today.', vars: {} });
+    }
+  }
   const left = new Set(); // names left out because of the person's earlier changes
   const scaled = new Set(); // names whose minutes follow the person's earlier changes
   const sessions = [

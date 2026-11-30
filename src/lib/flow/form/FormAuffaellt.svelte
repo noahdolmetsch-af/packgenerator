@@ -12,6 +12,8 @@
   import { Info, ChevronDown } from '@lucide/svelte';
   import Sicherheit from './Sicherheit.svelte';
   import MarkerSheet from '../MarkerSheet.svelte';
+  import { HFV_KEY, HFV_DEFAULTS, HFV_MIN_LIMIT, HFV_MAX_LIMIT, cleanHfv } from '../../home/hfv.js';
+  import { RECOVERY_KEY, cleanRecovery } from '../../home/recovery.js';
   import { restingAlert, cleanSettings, SETTINGS_KEY, DEFAULTS, MIN_BASE } from './auffaellt.js';
   import { valueAlerts, HRV_LOW, HRV_LOW_NOW, SLEEP_LOW, SLEEP_LOW_NOW, SLEEP_MIN } from './auffaellt-werte.js';
   import { shown } from '../../messwerte.js';
@@ -74,6 +76,13 @@
     await db.settings.put({ key: SETTINGS_KEY, value: cleanSettings({ delta: Math.round(Number(v)) }) });
   }
   const reset = () => db.settings.delete(SETTINGS_KEY);
+  // «HFV in den Vordergrund» (Noah 29.11.2026 «1a»): the hint on Heute when your HFV is high; on or off, the limit, the highest 10 % of your last 12 months
+  const hq = liveQuery(() => db.settings.get(HFV_KEY));
+  const hs = $derived(cleanHfv($hq?.value));
+  const saveHfv = (patch) => db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...hs, ...patch }) });
+  const rq = liveQuery(() => db.settings.get(RECOVERY_KEY));
+  const rs = $derived(cleanRecovery($rq?.value));
+  const hfvUsual = $derived(hs.on === HFV_DEFAULTS.on && hs.min === HFV_DEFAULTS.min && hs.top === HFV_DEFAULTS.top);
 </script>
 
 <div class="card af" data-auffaellt data-auffaellt-state={state}>
@@ -112,6 +121,17 @@
     {#if set.delta !== DEFAULTS.delta}
       <button type="button" class="btn sm" onclick={reset} data-auffaellt-reset>{t('Back to the usual values')}</button>
     {/if}
+  </details>
+  <details class="how" data-hfv-how>
+    <summary><Info size={16} aria-hidden="true" /><span>{t('HRV hint on Today')}</span><ChevronDown class="cv" size={16} aria-hidden="true" /></summary>
+    <p>{t('When your HRV is high, Today says it once, quietly: a good day for something demanding. It is only a suggestion. You can change the limit or switch it off.')}</p>
+    <label class="chk"><input type="checkbox" checked={hs.on} onchange={(e) => saveHfv({ on: e.currentTarget.checked })} data-hfv-on /><span>{t('Show the hint on Today')}</span></label>
+    <label class="fld"><span>{t('Hint from (ms)')}</span><input class="inp" type="number" inputmode="numeric" min={HFV_MIN_LIMIT} max={HFV_MAX_LIMIT} value={hs.min} disabled={!hs.on} onchange={(e) => saveHfv({ min: Number(e.currentTarget.value) })} data-hfv-min /></label>
+    <label class="chk"><input type="checkbox" checked={hs.top} disabled={!hs.on} onchange={(e) => saveHfv({ top: e.currentTarget.checked })} data-hfv-top /><span>{t('Also when it is among your highest 10 % of the last 12 months')}</span></label>
+    {#if !hfvUsual}
+      <button type="button" class="btn sm" onclick={() => db.settings.delete(HFV_KEY)} data-hfv-reset>{t('Back to the usual values')}</button>
+    {/if}
+    <label class="chk"><input type="checkbox" checked={rs.on} onchange={(e) => db.settings.put({ key: RECOVERY_KEY, value: cleanRecovery({ on: e.currentTarget.checked }) })} data-recovery-on /><span>{t('Also tell me when my sleep or HRV is far under my usual')}</span></label>
   </details>
 </div>
 
@@ -165,6 +185,20 @@
     margin: 6px 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .chk {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    margin: 6px 0;
+    padding: 6px 0;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .chk input {
+    margin-top: 2px;
+    flex: none;
   }
   .fld {
     display: grid;

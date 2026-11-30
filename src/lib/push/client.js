@@ -12,6 +12,7 @@ import { buildList, pushOf, anyOn, PUSH_KEY } from './schedule.js';
 import { BUDGET_KEY, CALM_KEY, applyBudget, applyCalm } from '../ruhig/weniger.js';
 import { INSPECT_RAIN } from '../inspect/inspect.js';
 import { PREFS_KEY as GRIFF_PREFS } from '../griff.js';
+import { loadHfvLimit } from '../home/hfv-data.js';
 import { outdoorActs } from '../outdoorquelle.js';
 
 export const PUSH_URL = 'https://packgen-three.vercel.app/api/push';
@@ -71,8 +72,10 @@ export async function readData() {
   const todayActs = outdoor ? await outdoorActs(db, from, from).catch(() => []) : [];
   // «Challenges» (Belongs to: Meditation): today's meditation minutes, so a day the sessions reached sends no reminder
   const medToday = Array.isArray(tagesziele) && tagesziele.some((c) => c?.link === 'meditation') ? await db.flowLog.where('actId').equals('meditation').and((l) => l.day === from).toArray().catch(() => []) : [];
+  // «HFV in den Vordergrund»: the one limit of the morning message (not a value of a day)
+  const hfvLimit = await loadHfvLimit(db, from).catch(() => null);
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
-  return { trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, medToday, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { hfvLimit, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, medToday, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */

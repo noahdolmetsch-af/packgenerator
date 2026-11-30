@@ -11,9 +11,9 @@ export default {
   since: [],
   de: {
     'Your body today in one band': 'Dein Körper heute in einem Band',
-    'Resting pulse, active zone minutes, sleep and HRV stand side by side, each with its comparison.': 'Ruhepuls, Aktivzonenminuten, Schlaf und HRV stehen nebeneinander, jedes mit seinem Vergleich.',
+    'Resting pulse, active zone minutes, sleep and HRV stand side by side, each with its comparison.': 'Ruhepuls, Aktivzonenminuten, Schlaf und HFV stehen nebeneinander, jedes mit seinem Vergleich.',
     'The resting pulse says when Fitbit delivered it («fetched 07:12»), and «Fetch now» sits under the values': 'Der Ruhepuls sagt, wann Fitbit ihn geliefert hat («geholt 07:12»), und «Jetzt holen» steht unter den Werten',
-    'Sleep and HRV stand next to your usual value; a small arrow shows when one is far from it': 'Schlaf und HRV stehen neben deinem üblichen Wert; ein kleiner Pfeil zeigt, wenn einer weit davon liegt',
+    'Sleep and HRV stand next to your usual value; a small arrow shows when one is far from it': 'Schlaf und HFV stehen neben deinem üblichen Wert; ein kleiner Pfeil zeigt, wenn einer weit davon liegt',
     'On a computer a tap on a value opens its history': 'Am Computer öffnet ein Tipp auf einen Wert seinen Verlauf',
     'Open Heute and look at «Your body today».': 'Öffne Heute und schau auf «Dein Körper heute».',
     'Under the resting pulse it says «fetched» with the time; under the sleep «usual» with your usual night.': 'Unter dem Ruhepuls steht «geholt» mit der Uhrzeit, unter dem Schlaf «üblich» mit deiner üblichen Nacht.',

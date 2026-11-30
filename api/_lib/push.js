@@ -123,14 +123,61 @@ export function cleanTexts(t) {
   return out;
 }
 
+/* «HFV in den Vordergrund» (Noah 29.11.2026 «2b»): in the morning the server asks Fitbit for the HRV of the night and says it once, when it is high. */
+export const MAX_HFV = 4;
+export const HFV_RETRY_MS = 30 * 60 * 1000; // the night is not there yet (the watch has not synced): look again in 30 minutes
+export const HFV_MAX_WINDOW_MS = 12 * 3600 * 1000;
+export const HFV_DONE_KEEP = 14;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * One HRV check of a morning: { key, at (ms, first look), until (ms, last look), date, limit (ms), title, body, url }. The body has «{v}» for the value
+ * (and «{min}» for the limit); null when something needed is missing. The limit is the one number the person set (or learned), never a health value.
+ */
+export function cleanHfv(x) {
+  const at = num(x?.at);
+  const until = num(x?.until);
+  const limit = num(x?.limit);
+  const key = str(x?.key, 100);
+  const date = DAY_RE.test(x?.date ?? '') ? x.date : '';
+  const title = str(x?.title, 80);
+  const body = str(x?.body, 200);
+  if (at == null || until == null || until <= at || until - at > HFV_MAX_WINDOW_MS || limit == null || limit < 30 || limit > 250 || !key || !date || !title || !body) return null;
+  const url = str(x?.url, 200);
+  return { key, at, until, date, limit, title, body, url: url.startsWith('#/') ? url : '#/' };
+}
+
+/**
+ * A new list keeps what the server already knows: the next look time of a check that is still waiting for the night, and the days already dealt with
+ * (only dates, no values: a day is «done» whether the HRV was high or not, so a resend of the app never sends a second message).
+ */
+export function keepHfv(fresh = [], old = [], done = []) {
+  const by = new Map((old ?? []).map((h) => [h.key, h]));
+  const dealt = new Set(done ?? []);
+  return fresh.filter((h) => !dealt.has(h.date)).map((h) => (by.has(h.key) ? { ...h, at: by.get(h.key).at } : h));
+}
+
+/**
+ * What to do with a check that is due at time t, given the value of the night (ms) or null when Fitbit has none yet.
+ * → { act: 'send', msg } | { act: 'quiet' } (looked, not high) | { act: 'wait', at } | { act: 'drop' } (the window is over).
+ */
+export function hfvStep(h, value, t) {
+  if (t > h.until) return { act: 'drop' };
+  if (value == null || !Number.isFinite(value)) return { act: 'wait', at: t + HFV_RETRY_MS };
+  if (value < h.limit) return { act: 'quiet' };
+  const fill = (s) => s.replaceAll('{v}', String(Math.round(value))).replaceAll('{min}', String(Math.round(h.limit)));
+  return { act: 'send', msg: { title: h.title, body: fill(h.body), url: h.url, tag: h.key } };
+}
+
 /** What the app sent, made safe. → { items, weather, texts, hotC } */
 export function cleanList(body) {
   const items = (Array.isArray(body?.items) ? body.items : []).map(cleanItem).filter(Boolean).slice(0, MAX_ITEMS);
   const weather = (Array.isArray(body?.weather) ? body.weather : []).map(cleanWeather).filter(Boolean).slice(0, MAX_WEATHER);
   const watch = (Array.isArray(body?.watch) ? body.watch : []).map(cleanWatch).filter(Boolean).slice(0, MAX_WEATHER);
   const rain = (Array.isArray(body?.rain) ? body.rain : []).map(cleanRain).filter(Boolean).slice(0, RAIN_MAX_TRIPS);
+  const hfv = (Array.isArray(body?.hfv) ? body.hfv : []).map(cleanHfv).filter(Boolean).slice(0, MAX_HFV);
   const hot = num(body?.hotC);
-  return { items, weather, watch, rain, air: body?.air ? cleanAir(body.air) : null, texts: cleanTexts(body?.texts), hotC: hot != null && hot >= 15 && hot <= 45 ? hot : 30 };
+  return { items, weather, watch, rain, hfv, air: body?.air ? cleanAir(body.air) : null, texts: cleanTexts(body?.texts), hotC: hot != null && hot >= 15 && hot <= 45 ? hot : 30 };
 }
 
 /**
@@ -155,7 +202,7 @@ export function keepRain(fresh = [], old = []) {
 }
 
 /** The earliest time anything of this record is due, or null. */
-export const nextAt = (rec) => Math.min(Infinity, ...(rec?.items ?? []).map((i) => i.at), ...(rec?.weather ?? []).map((w) => w.at), ...(rec?.watch ?? []).map((w) => w.at), ...(rec?.rain ?? []).map((w) => w.at));
+export const nextAt = (rec) => Math.min(Infinity, ...(rec?.items ?? []).map((i) => i.at), ...(rec?.weather ?? []).map((w) => w.at), ...(rec?.watch ?? []).map((w) => w.at), ...(rec?.rain ?? []).map((w) => w.at), ...(rec?.hfv ?? []).map((w) => w.at));
 
 /** Split into what is due now (and not stale), what is stale (dropped) and what waits. */
 export function split(list, now) {
