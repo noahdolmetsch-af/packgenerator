@@ -21,7 +21,7 @@
   import AskAnswer from '../assistent/AskAnswer.svelte';
   import { smartSearch } from '../kisuche/smart.js';
   import { parts, markWords } from '../suche/mark.js'; // «Treffer lesbarer»: the words found are marked
-  import { arrange, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
+  import { arrange, splitOwn, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
   import { readLearn, writeLearn, noteOpen, prefersGear, forgetWord } from '../suche/lernen.js'; // «Die Suche lernt von dir» (Noah 24.11.2026 «1-4a»): only on this device // «Klügere Suche» (Noah 24.11.2026 «1-5a»): pages first, gear only where it makes sense
   import { findFeatures, FEATURE, FEATURES, featureHref } from '../features.js';
   import { wegText } from './seiten.js';
@@ -238,6 +238,7 @@
   const learned = $derived(suche.learn && prefersGear(learn, q));
   const gearCtx = $derived(gearContext(here));
   const view = $derived(arrange(groups, { filter, context: gearCtx, learned, q, other: feats.length + cmds.length + help.length + (says ? 1 : 0) + (appHas ? 1 : 0) }));
+  const split = $derived(splitOwn(view.groups));
   // the line says why the gear stands first, only when the memory is the reason
   const learnedShown = $derived(learned && !gearCtx && !saysGear(q) && view.groups[0]?.kind === 'gear');
   /** Remember what was opened for this word: gear or anything else. */
@@ -577,7 +578,11 @@
           {/each}
         </ul>
       {/if}
-      {#each view.groups.filter((g) => g.kind === 'page' || g.kind === 'action') as g (g.kind)}
+      <!-- Wohnort und Suche (Noah 30.11.2026 «5a»): your own trips, notes, bikes … first, then pages and functions (suche/ordnung.js splitOwn) -->
+      {#each split.own as g (g.kind)}
+        {@render group(g)}
+      {/each}
+      {#each split.pages as g (g.kind)}
         {@render group(g)}
       {/each}
       {#if feats.length && (inAll || filter === 'pages')}
@@ -588,7 +593,7 @@
           {/each}
         </ul>
       {/if}
-      {#each view.groups.filter((g) => g.kind !== 'page' && g.kind !== 'action') as g (g.kind)}
+      {#each split.rest as g (g.kind)}
         {@render group(g)}
       {/each}
       {#if view.gear}

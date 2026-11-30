@@ -1,6 +1,6 @@
 // «Alles fertig» (Noah 24.10.2026 «1a 2b 3a 4a»): the leftovers of all older threads in one package.
 export default {
-  // Heute ohne Heimatort: der Weg zur Wetter-Seite
+  // Heute ohne Wohnort: der Weg zur Wetter-Seite
   'Weather page ›': 'Wetter-Seite ›',
   // H32: Heute auf einem leeren Gerät
   'The rest of Today comes as soon as you have a bike, an item or a trip.': 'Der Rest von Heute kommt, sobald du ein Velo, ein Teil oder eine Tour hast.',
