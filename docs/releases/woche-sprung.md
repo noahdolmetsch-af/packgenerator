@@ -1,6 +1,6 @@
 # Auswerten › Woche: Sprungleiste und klarere Diagramme
 
-PR (Nummer nach dem Öffnen eintragen) · 30.11.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» und «diagramme besser» vom 30.11.2026 (Thread «Abhaken auf einen Blick verbessern»)
+PR 1931 · 30.11.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» und «diagramme besser» vom 30.11.2026 (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - Unter dem Titel von **Auswerten › Woche** steht eine Reihe Chips «Auf dieser Seite»: Dein Tag und deine Woche, Haken-Verlauf, Tagestotal, Wochenpensum, Was auffällt, Bericht. Ein Tipp springt zur Karte. Alle Karten bleiben auf der Seite.
