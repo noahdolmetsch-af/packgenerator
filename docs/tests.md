@@ -104,7 +104,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | erledigt, PR 1803 (`SHARED_PARTS` in `scripts/ci-scope.mjs`); die sieben `alltagsweg-*`-Tests laufen als Teil von `CORE_SPECS` in jedem PR mit App-Code |
 | 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» (PR 1925) und die kleinen Bereiche «Mein Tag», «Auswerten und Analyse», «Wi gaht's und Fragen», «Kleider» sind erledigt (Tabellen unten), die übrigen Bereiche folgen |
 | 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
-| 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | offen |
+| 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | erledigt: Regel «Tests nach dem Alltag» in Block 7 |
 
 ## Schritt 6: Tabelle «alt → neu»
 
