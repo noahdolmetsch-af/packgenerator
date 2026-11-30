@@ -1,6 +1,6 @@
 # Eine Frage für den Moment
 
-PR #<Nummer> · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Thema A der Datenanalyse
+PR #1939 · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Thema A der Datenanalyse
 
 ## Was ist neu
 - Heute: unter dem Gruss steht eine Zeile «Frage am Morgen» (Schlaf, dann Akku) oder «Frage am Abend» (Stimmung, dann Zufriedenheit). Eine Frage nach der anderen, ein Tipp beantwortet sie, gespeichert ist sie sofort. Danach steht eine Zeile mit Haken: «Akku 8 · dein Übliches 6,4» (das Übliche erst ab fünf Tagen mit Antwort).
