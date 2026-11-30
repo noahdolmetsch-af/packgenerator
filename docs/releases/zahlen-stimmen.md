@@ -1,6 +1,6 @@
 # Die Zahlen stimmen auf jeder Seite
 
-PR (Nummer nach dem Öffnen eintragen) · 30.11.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» vom 30.11.2026 (Thread «Abhaken auf einen Blick verbessern»), Teil 1 «Zahlen»
+PR 1923 · 30.11.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» vom 30.11.2026 (Thread «Abhaken auf einen Blick verbessern»), Teil 1 «Zahlen»
 
 ## Was ist neu
 - **Lange Uhr-Aufzeichnungen:** Ein Training der Uhr über 8 Stunden zählt in keiner Zahl, bis du sagst, wie lange es wirklich war. In Auswerten › Woche fragt eine ruhige Karte danach (nur da, wenn es so eines gibt); «Zählen» speichert die Minuten, «Zurück» nimmt sie weg.
