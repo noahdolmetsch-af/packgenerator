@@ -1,6 +1,6 @@
 # Alle deine Haken seit Beginn
 
-PR #<Nummer> · 30.11.2026 · Auftrag: Noah «1a 2a 3a 5a» (Thread «Alle alten Haken wiederherstellen»)
+PR #1921 · 30.11.2026 · Auftrag: Noah «1a 2a 3a 5a» (Thread «Alle alten Haken wiederherstellen»)
 
 ## Was ist neu
 - Haken-Verlauf › Liste: unter dem Satz steht «Alle n Haken seit <Monat Jahr> zeigen». Ein Tipp holt alle Haken vor dem gewählten Zeitraum dazu, nach Monaten gegliedert und zugeklappt (zuerst 12 Monate, dann «Noch n Monate zeigen»). «Nur den gewählten Zeitraum zeigen» geht zurück. Die Wahl bleibt am Gerät.
