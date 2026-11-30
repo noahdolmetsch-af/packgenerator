@@ -1,7 +1,7 @@
 <script>
   /**
    * T3 «Ausdauer-Check» (Noah 15.10.2026 «1-5 a»): the aerobic decoupling (Pw:HR) of the long calm rides of
-   * the last six months, one dot per ride, a calm trend from three rides and one sentence with the mean.
+   * the last six months, one dot per ride, a calm trend line from five rides and one sentence with the mean (Noah «a» 30.11.2026: the head showed the trend's end, the text the mean — now both are named: «Trend line» and «Mean of all rides»).
    * Long calm = an hour or more moving, mostly Z1–Z2, with a power meter, heart rate and both halves.
    * Observation only. Without such rides one quiet line says why nothing shows. inhalt-woche.js decouplePoints.
    */
@@ -45,10 +45,11 @@
   const dmy = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const items = (i) => [
     { label: t('Heart rate drift'), value: rides[i].length ? rides[i].map((p) => pc(p.v)).join(' · ') : '–', color: C },
-    ...(trendAt(i) == null ? [] : [{ label: t('Trend'), value: pc(trendAt(i)) }]),
+    { label: t('Mean of all rides'), value: pc(data.mean) },
+    ...(trendAt(i) == null ? [] : [{ label: t('Trend line'), value: pc(trendAt(i)) }]),
   ];
   const readout = (i) => ({ title: dmy(days[i]), items: items(i) });
-  const table = $derived(has ? { head: [t('Day'), t('Heart rate drift'), t('Trend')], rows: [...data.pts].reverse().map((p, k) => ({ key: `${p.day}-${k}`, cells: [dmy(p.day), pc(p.v), pc(trendAt(p.x))] })) } : null);
+  const table = $derived(has ? { head: [t('Day'), t('Heart rate drift'), t('Trend line')], rows: [...data.pts].reverse().map((p, k) => ({ key: `${p.day}-${k}`, cells: [dmy(p.day), pc(p.v), pc(trendAt(p.x))] })) } : null);
   let open = $state(null);
   const sentence = $derived(
     !has
@@ -68,11 +69,12 @@
       </div>
       <ul class="dc-leg">
         <li><i class="dc-kd"></i>{t('one ride')}</li>
-        {#if data.trend}<li><i class="dc-kt"></i>{t('Trend')}</li>{/if}
+        {#if data.trend}<li><i class="dc-kt"></i>{t('Trend line')}</li>{/if}
         <li><i class="dc-kr"></i>{t('5 % line')}</li>
       </ul>
       <p class="cap" data-decouple-sentence>{sentence}</p>
       <p class="cap">{t('Power per heartbeat in the second half against the first. Only rides with a power meter and heart rate.')}</p>
+      {#if data.trend}<p class="cap" data-decouple-trend>{t('The trend line is a straight line through all rides; its end can differ from the mean. It shows from 5 rides.')}</p>{/if}
     {:else}
       <p class="cap" data-decouple-none>{t('No long calm ride in the last 6 months yet: it takes an hour or more, mostly in Z1–Z2, with a power meter and heart rate.')}</p>
     {/if}

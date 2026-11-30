@@ -1,12 +1,13 @@
 <script>
   /**
-   * TR7f «Monat gegen Monat»: two months side by side (chosen; first the last full month against the one
-   * before): km, Hm, hours and load of every activity, as paired bars with their values. weeks.js monthSums.
+   * TR7f «Monat gegen Monat»: two months side by side (chosen; first this month against the one before, both only
+   * up to today's day of the month): km, Hm, hours and load of every activity, as paired bars with their values.
+   * weeks.js monthSums, monthCut.
    */
   import AnaCard from '../AnaCard.svelte';
   import { t, num, locale } from '../../i18n.svelte.js';
   import { monthsOf } from '../../training.js';
-  import { loadsOf, monthSums, defaultMonths } from './weeks.js';
+  import { loadsOf, monthSums, defaultMonths, monthCut } from './weeks.js';
 
   let { acts = [], today = '' } = $props();
   const loads = $derived(loadsOf(acts));
@@ -16,8 +17,10 @@
   const a = $derived(pickA ?? defs[0]);
   const b = $derived(pickB ?? defs[1]);
   const options = $derived([...new Set([...monthsOf(acts), ...defs])].filter((m) => m && (!today || m <= today.slice(0, 7))).sort().reverse());
-  const sa = $derived(a ? monthSums(acts, a, loads) : null);
-  const sb = $derived(b ? monthSums(acts, b, loads) : null);
+  // a month that is not over is compared with the other one only up to the same day
+  const cut = $derived(monthCut(today, a, b));
+  const sa = $derived(a ? monthSums(acts, a, loads, cut) : null);
+  const sb = $derived(b ? monthSums(acts, b, loads, cut) : null);
   const has = $derived(!!today && acts.length > 0 && (sa?.n > 0 || sb?.n > 0 || pickA != null || pickB != null));
 
   const name = (ym, month = 'short', year = false) =>
@@ -37,7 +40,7 @@
 </script>
 
 {#if has}
-  <AnaCard key="month" sub={t('choosable, first: last against the one before')}>
+  <AnaCard key="month" sub={t('choosable, first: this month against the one before')}>
     <div class="pick">
       <select class="sel" aria-label={t('First month')} value={a} onchange={(e) => (pickA = e.currentTarget.value)}>
         {#each options as m (m)}<option value={m}>{name(m, 'long', true)}</option>{/each}
@@ -60,6 +63,7 @@
       <li><i class="k a"></i>{name(a, 'long')}</li>
       <li><i class="k b"></i>{name(b, 'long')}</li>
     </ul>
+    {#if cut < 31}<p class="cap" data-month-cut>{t('Both months only up to day {n}, so the comparison is fair.', { n: cut })}</p>{/if}
   </AnaCard>
 {/if}
 

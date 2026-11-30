@@ -40,12 +40,15 @@ export const mondays = (today, n = WEEKS) => Array.from({ length: n }, (_, i) =>
 // UI-Test 26.10.2026 T3 (G3-01): fitness, Müdigkeit and form per week come from form.js (formSeries, formWeeksOf),
 // the same calculation as the page «Form»; the own CTL/ATL/TSB maths here is gone.
 
-/** Load and count per week for n weeks, this week (until today) last. → [{ monday, kw, load, n, current }] */
+/**
+ * Load and count per week for n weeks, this week (until today) last. → [{ monday, kw, load, n, nl, current }]
+ * nl: how many of the n activities have no load value (no power meter and no Relative Effort, for example a workout only the watch recorded).
+ */
 export function weekLoads(acts, today, n = WEEKS, loads = loadsOf(acts)) {
   return mondays(today, n).map((m) => {
     const end = shiftDay(m, 7);
     const list = acts.filter((a) => a.day >= m && a.day < end && a.day <= today);
-    return { monday: m, kw: isoWeek(m), load: Math.round(list.reduce((s, a) => s + (loads.get(a.id) ?? 0), 0)), n: list.length, current: m === mondayOf(today) };
+    return { monday: m, kw: isoWeek(m), load: Math.round(list.reduce((s, a) => s + (loads.get(a.id) ?? 0), 0)), n: list.length, nl: list.filter((a) => !(loads.get(a.id) > 0)).length, current: m === mondayOf(today) };
   });
 }
 
@@ -129,11 +132,19 @@ export function sums(list, loads) {
   };
 }
 
-/** The sums of one month 'YYYY-MM'. */
-export const monthSums = (acts, ym, loads = loadsOf(acts)) => sums(acts.filter((a) => a.day?.slice(0, 7) === ym), loads);
+/** The sums of one month 'YYYY-MM'; upTo (a day of the month, 1–31): only the days up to it, so a part month compares fairly. */
+export const monthSums = (acts, ym, loads = loadsOf(acts), upTo = 31) =>
+  sums(acts.filter((a) => a.day?.slice(0, 7) === ym && Number(a.day.slice(8, 10)) <= upTo), loads);
 
-/** Default months: the last full month and the one before. → [ym, ym] */
-export const defaultMonths = (today) => [monthStart(today, 1).slice(0, 7), monthStart(today, 2).slice(0, 7)];
+/**
+ * Default months (Noah «a» 30.11.2026, Analysen: on 30 Nov the card showed Oct against Sep): this month against the month before.
+ * The month of today is not over, so the comparison counts both months only up to today's day of the month (see monthCut).
+ * → [ym, ym]
+ */
+export const defaultMonths = (today) => [monthStart(today, 0).slice(0, 7), monthStart(today, 1).slice(0, 7)];
+
+/** The day of the month up to which two months are compared: today's, when one of them is the month of today; else the whole month (31). */
+export const monthCut = (today, a, b) => (today && (a === today.slice(0, 7) || b === today.slice(0, 7)) ? Number(today.slice(8, 10)) : 31);
 
 /** The same day one year back (29 Feb → 28 Feb). */
 export function lastYearDay(day) {
