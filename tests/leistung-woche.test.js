@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { shiftDay, mondayOf, isoWeek, DEFAULT_BOUNDS } from '../src/lib/training.js';
 import {
   actLoad, loadsOf, dailyLoads, weekLoads, mondays, curveBests, nearSame, monthStart, daysBetween,
-  effPoints, trendOf, sums, monthSums, defaultMonths, lastYearDay, yearSums, niceTicks, WEEKS, CURVE_SPANS,
+  effPoints, trendOf, sums, monthSums, defaultMonths, monthCut, lastYearDay, yearSums, niceTicks, WEEKS, CURVE_SPANS,
 } from '../src/lib/training/week/weeks.js';
 
 const TODAY = '2026-10-14'; // a Wednesday, KW 42
@@ -37,6 +37,13 @@ describe('load per week', () => {
     expect(w.at(-2)).toMatchObject({ load: 50, n: 2, current: false, kw: 41 });
     expect(w.at(-3)).toMatchObject({ load: 0, n: 0 });
     expect(mondays(TODAY, 3)).toEqual(['2026-09-28', '2026-10-05', '2026-10-12']);
+  });
+  it('activities without a load value are counted (nl): the week has a count but no bar', () => {
+    const acts = [act('a', shiftDay(mondayOf(TODAY), -7), { effort: 0 }), act('b', shiftDay(mondayOf(TODAY), -6), { effort: 0 }), act('c', TODAY, { effort: 30 })];
+    const w = weekLoads(acts, TODAY);
+    expect(w.at(-1)).toMatchObject({ load: 30, n: 1, nl: 0 });
+    expect(w.at(-2)).toMatchObject({ load: 0, n: 2, nl: 2 }); // activities, no bar: not «without activity»
+    expect(w.at(-3)).toMatchObject({ n: 0, nl: 0 });
   });
 });
 
@@ -86,11 +93,15 @@ describe('efficiency: watts per heartbeat', () => {
 });
 
 describe('month against month, year against year', () => {
-  it('sums of every sport; the last full month against the one before', () => {
+  it('sums of every sport; this month against the one before, both up to the same day', () => {
     const acts = [act('a', '2026-09-03', { km: 50.4, hm: 700, movingS: 5400, effort: 60 }), act('b', '2026-09-20', { km: 9.1, hm: 80, movingS: 1800, effort: 30 }), act('c', '2026-08-10', { km: 40, hm: 500, movingS: 3600 })];
-    expect(defaultMonths(TODAY)).toEqual(['2026-09', '2026-08']);
-    expect(defaultMonths('2026-01-05')).toEqual(['2025-12', '2025-11']);
+    expect(defaultMonths(TODAY)).toEqual(['2026-10', '2026-09']);
+    expect(defaultMonths('2026-01-05')).toEqual(['2026-01', '2025-12']);
     expect(monthSums(acts, '2026-09')).toEqual({ km: 60, hm: 780, h: 2, load: 90, n: 2 });
+    // a part month compares up to the same day of the month: 3 Sep only, not the ride of 20 Sep
+    expect(monthSums(acts, '2026-09', undefined, 14)).toEqual({ km: 50, hm: 700, h: 1.5, load: 60, n: 1 });
+    expect(monthCut('2026-10-14', '2026-10', '2026-09')).toBe(14);
+    expect(monthCut('2026-10-14', '2026-09', '2026-08')).toBe(31);
     expect(sums([], new Map())).toEqual({ km: 0, hm: 0, h: 0, load: 0, n: 0 });
   });
   it('this year to today against last year to the same day', () => {
