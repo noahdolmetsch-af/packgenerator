@@ -40,7 +40,7 @@ test('a recording over 8 hours is asked about, counts with the minutes given and
   await expect(card.locator('[data-ul-keep]')).toBeDisabled();
   if (SHOTS) {
     await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
+    await expect(card).toBeInViewport();
     await page.screenshot({ path: `${SHOTS}/uhr-lang-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
 
