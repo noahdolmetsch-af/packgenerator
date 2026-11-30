@@ -1,6 +1,6 @@
 # Neuigkeiten-Zeile «Chip Abhaken»: «Ausprobieren» sagt, wann der Chip da ist
 
-PR #PRNR · 30.11.2026 · Auftrag: Nachtlauf 30.11., «Ausprobieren» (Handy Teil 3 und 2 von 3, Computer Teil 3) rot an 0.1043.0, `heute-abhaken.js`
+PR #1910 · 30.11.2026 · Auftrag: Nachtlauf 30.11., «Ausprobieren» (Handy Teil 3 und 2 von 3, Computer Teil 3) rot an 0.1043.0, `heute-abhaken.js`
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur eine Neuigkeiten-Zeile in `src/lib/news/heute-abhaken.js` («Heute: der Chip «Abhaken» neben «Heute fahren» öffnet «Heute abhaken»»): Sie zeigt nicht mehr auf den Chip `[data-goal="tick"]`, sondern nennt den Ort in Worten, wie die anderen Zeilen ohne festen Platz. Der Chip steht seit der Änderung «Heute abhaken: alle Aktivitäten als Raster, der Chip «Abhaken» entfällt» (Noah 27.11.2026 «2a») nur noch dort, wo der Block «Heute abhaken» nicht auf Heute steht; in den Testdaten steht der Block, also fand die Zeile nichts («nothing lit on /»).
