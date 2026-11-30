@@ -1221,7 +1221,8 @@ test('Scenario 3: 3 days bikepacking on the gravel bike: outdoor with cooking, p
     expect(rec.r.counts.lodgingItemsToRemove).toBe(0);
   });
   await rec.check('no item twice', () => expect(dupes(trip)).toEqual([]));
-  await rec.click(goBtn(page));
+  // Noah 30.11.2026 «1a»: the main button on Plan names the next open row of the tour (it may lead elsewhere); the Pack tab leads to the packing day
+  await rec.click(tab(page, 'Pack|stage'));
   await packingDay(page, rec, title);
   rec.stop();
   const packed = await tripNamed(page, title);

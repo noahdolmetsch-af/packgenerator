@@ -7,7 +7,7 @@ import { tick, saveSession, withDevice } from '../src/lib/flowdb.js';
 import { sourceOf, timeOf, listOf, weeksOf, monthsOf, recordedOf, rangeOfSpan } from '../src/lib/flow/hakenliste.js';
 import { itemsOfUnits, belegeOf, CAP } from '../src/lib/flow/belege.js';
 import { selbsttest, dueNow } from '../src/lib/flow/selbsttest.js';
-import { rulesOf, withRule, withoutRule, splitAuto, autoZaehlen, AUTO_KEY } from '../src/lib/flow/fitbitauto.js';
+import { rulesOf, withRule, withoutRule, triage, autoZaehlen, AUTO_KEY, AUTO_FROM_KEY, STOPPED } from '../src/lib/flow/fitbitauto.js';
 import { HANDLED_KEY } from '../src/lib/flow/fitbittraining.js';
 
 const TODAY = '2026-11-19'; // Thursday
@@ -164,31 +164,43 @@ describe('the self-test', () => {
 
 describe('always like this', () => {
   const rows = [{ key: 'sport', actId: 'gym' }, { key: 'aerobic', actId: 'gym' }, { key: 'sport', actId: 'gym' }];
-  it('rules are made for the types of some workouts and taken back by type', () => {
+  it('rules are made for the types of some workouts; stopping a type writes STOPPED, so it is asked about again', () => {
     expect(withRule({}, rows, 'gym')).toEqual({ sport: 'gym', aerobic: 'gym' });
-    expect(withoutRule({ sport: 'gym', aerobic: 'gym', tennis: 'tennis' }, ['sport', 'aerobic'])).toEqual({ tennis: 'tennis' });
+    expect(withoutRule({ sport: 'gym', aerobic: 'gym', tennis: 'tennis' }, ['sport', 'aerobic'])).toEqual({ sport: STOPPED, aerobic: STOPPED, tennis: 'tennis' });
     expect(rulesOf({ a: 'x', b: 3, c: '', d: null })).toEqual({ a: 'x' });
     expect(rulesOf(['x'])).toEqual({});
   });
-  it('splits the suggestions: a rule counts, a gone or paused activity is asked about again', () => {
-    const list = [{ id: 'w1', key: 'sport', actId: 'gym' }, { id: 'w2', key: 'tennis', actId: 'tennis' }, { id: 'w3', key: 'aerobic', actId: 'gym' }];
-    const s = splitAuto(list, { sport: 'act-own', aerobic: 'gone' }, ACTS);
-    expect(s.auto).toEqual([{ id: 'w1', key: 'sport', actId: 'act-own' }]);
-    expect(s.ask.map((x) => x.id)).toEqual(['w2', 'w3']);
-    expect(splitAuto(list, { sport: 'yoga' }, [act('yoga', 'Yoga', { paused: true })]).auto).toEqual([]);
+  it('sorts the suggestions: a rule counts, a stopped type and a doubt are asked about, a gone activity falls back to the own one', () => {
+    const list = [
+      { id: 'w1', key: 'sport', actId: 'gym', day: '2026-11-18', min: 50 },
+      { id: 'w2', key: 'tennis', actId: 'tennis', day: '2026-11-18', min: 50 },
+      { id: 'w3', key: 'aerobic', actId: 'gym', day: '2026-11-18', min: 50 },
+      { id: 'w4', key: 'sport', actId: 'gym', day: '2026-11-18', min: 5 },
+    ];
+    const s = triage(list, { sport: 'act-own', aerobic: 'gone' }, ACTS);
+    expect(s.auto.map((x) => `${x.id}:${x.actId}`)).toEqual(['w1:act-own', 'w3:gym']);
+    expect(s.doubts.map((x) => x.id)).toEqual(['w2', 'w4']); // tennis has no activity here; 5 minutes is a doubt
+    expect(triage(list, { sport: STOPPED }, ACTS).doubts.map((x) => x.id)).toEqual(['w1', 'w2', 'w4']);
+    expect(triage(list, { sport: 'yoga' }, [act('yoga', 'Yoga', { paused: true }), ACTS[0]]).auto.map((x) => x.id)).toEqual(['w3']); // a rule to a paused activity is asked about
   });
-  it('counts the waiting workouts once and never twice', async () => {
+  it('a clear workout counts by itself from the first day on, the older ones wait for one button, a doubt is always asked', async () => {
     const db = createDb('hv-auto');
     await db.flowActs.bulkPut([ACTS[0]]);
-    await db.healthDays.bulkPut([{ date: '2026-11-17', exercises: [{ type: 'OTHER', name: 'Sport', start: '18:00', end: '19:00', min: 50 }] }]);
-    expect(await autoZaehlen(db, TODAY)).toBe(0); // no rule: nothing is counted
-    expect(await db.flowLog.count()).toBe(0);
-    await db.settings.put({ key: AUTO_KEY, value: { sport: 'gym' } });
+    await db.healthDays.bulkPut([
+      { date: '2026-11-17', exercises: [{ type: 'OTHER', name: 'Sport', start: '18:00', end: '18:50', min: 50 }] }, // clear, from the last 7 days
+      { date: '2026-11-05', exercises: [{ type: 'OTHER', name: 'Sport', start: '18:00', end: '18:50', min: 50 }] }, // clear, but older
+      { date: '2026-11-18', exercises: [{ type: 'OTHER', name: 'Sport', start: '07:00', end: '07:06', min: 6 }] }, // doubt: short
+    ]);
     expect(await autoZaehlen(db, TODAY)).toBe(1);
-    const [row] = await db.flowLog.toArray();
-    expect(row).toMatchObject({ actId: 'gym', day: '2026-11-17', min: 50, via: 'fitbit', auto: true });
-    expect((await db.settings.get(HANDLED_KEY)).value).toContain(row.id);
-    expect(await autoZaehlen(db, TODAY)).toBe(0);
+    const rows = await db.flowLog.toArray();
+    expect(rows.map((r) => `${r.day} ${r.min}`)).toEqual(['2026-11-17 50']);
+    expect(rows[0]).toMatchObject({ actId: 'gym', via: 'fitbit', auto: true, fbKey: 'sport' });
+    expect((await db.settings.get(AUTO_FROM_KEY)).value).toBe('2026-11-12');
+    expect((await db.settings.get(HANDLED_KEY)).value).toContain(rows[0].id);
+    expect(await autoZaehlen(db, TODAY)).toBe(0); // never twice
     expect(await db.flowLog.count()).toBe(1);
+    await db.settings.put({ key: AUTO_KEY, value: { sport: STOPPED } });
+    await db.healthDays.put({ date: '2026-11-18', exercises: [{ type: 'OTHER', name: 'Sport', start: '19:00', end: '19:50', min: 50 }] });
+    expect(await autoZaehlen(db, TODAY)).toBe(0); // a stopped type counts nothing by itself
   });
 });

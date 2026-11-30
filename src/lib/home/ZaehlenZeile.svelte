@@ -1,14 +1,15 @@
 <script>
   /**
    * One quiet line under «Heute abhaken» (Noah 27.11.2026 «2a», thread «Fehlende Gym-Einheiten»): the watch knows workouts that do not count
-   * yet (they were only on «Meine Aktivitäten» before, so nobody saw them). A tap opens the card «Zählen?» on Aktiv, where each one is counted
-   * or left out. Nothing is shown without such a workout, and never counted by itself. «Performance tips» (Me › Look › Suggestions) switch
-   * it off, like the line next to it. Reads only the last 90 days (flow/zaehlenlese.js).
+   * yet. Since 30.11.2026 (Noah «1a 2a 3b 4a 5a») a clear workout counts by itself (flow/fitbitauto.js, run here because Heute opens most often),
+   * so the line speaks only of doubts (under 10 or over 180 minutes) and of older days; a tap opens the card «Zählen?» on Aktiv. Nothing is shown
+   * without such a workout. «Performance tips» (Me › Look › Suggestions) switch the line off, like the line next to it; the counting by itself
+   * does not depend on it. Reads only the last 90 days (flow/zaehlenlese.js).
    */
   import { liveQuery } from 'dexie';
   import { Watch, ChevronRight } from '@lucide/svelte';
   import { db } from '../db.js';
-  import { suggestions } from '../flow/fitbittraining.js';
+  import { pending, autoZaehlen } from '../flow/fitbitauto.js';
   import { readZaehlen } from '../flow/zaehlenlese.js';
   import { suggest, watchSuggest } from '../clear/suggest.svelte.js';
   import { t, tn } from '../i18n.svelte.js';
@@ -16,13 +17,17 @@
   let { today } = $props();
   watchSuggest();
   const q = $derived(liveQuery(() => readZaehlen(db, today)));
-  const list = $derived($q ? suggestions({ ...$q, today }) : []);
+  const pend = $derived($q ? pending($q, today) : { doubts: [], older: [], ask: [] });
+  const list = $derived(pend.ask);
+  $effect(() => {
+    if ($q) autoZaehlen(db, today, $q).catch(() => {});
+  });
 </script>
 
 {#if list.length && suggest.on.performance}
   <a class="zz" href="#/flow" data-zaehlen-zeile>
     <Watch size={16} aria-hidden="true" />
-    <span class="t">{tn(list.length, 'The watch knows {n} workout that does not count yet.', 'The watch knows {n} workouts that do not count yet.')} <b>{t('Count them?')}</b></span>
+    <span class="t">{pend.doubts.length ? tn(pend.doubts.length, 'The watch knows {n} workout that you can check.', 'The watch knows {n} workouts that you can check.') : tn(pend.older.length, 'The watch knows {n} workout that does not count yet.', 'The watch knows {n} workouts that do not count yet.')} <b>{t('Count them?')}</b></span>
     <ChevronRight size={16} aria-hidden="true" />
   </a>
 {/if}

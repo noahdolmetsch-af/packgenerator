@@ -132,7 +132,8 @@ test('Pack: a full bag jumps to the next one by itself', async ({ page, context 
   await start(page, context, info, 'de');
   const title = 'test_data_gtp_ Weiter';
   await newTrip(page, T, title, { days: 2, date: day(1) });
-  await go(page).click();
+  // Noah 30.11.2026 «1a»: the main button on Plan names the next open row of the tour (it may lead elsewhere); the Pack tab leads to the packing day
+  await tab(page, T, 'Pack|stage').click();
   await expect(page).toHaveURL(/#\/pack\?day/);
   const cur = page.locator('.pd .pbag.cur');
   const first = await cur.locator('.bagh b').textContent();

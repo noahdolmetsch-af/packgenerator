@@ -8,7 +8,7 @@
   import { ShieldCheck, TriangleAlert } from '@lucide/svelte';
   import { db } from '../db.js';
   import { readZaehlen } from './zaehlenlese.js';
-  import { suggestions } from './fitbittraining.js';
+  import { pending } from './fitbitauto.js';
   import { selbsttest, dueNow } from './selbsttest.js';
   import { actName } from './ui.svelte.js';
   import { dayShort } from './words.js';
@@ -19,7 +19,7 @@
   const KEY = 'haken.selbsttest';
   const q = liveQuery(async () => {
     const [last, gone, zaehlen] = await Promise.all([db.settings.get(KEY), db.settings.get('flow.goneActs'), readZaehlen(db, today)]);
-    return { last: last?.value ?? null, goneIds: (gone?.value ?? []).map((a) => a.id), waiting: suggestions({ ...zaehlen, today }) };
+    return { last: last?.value ?? null, goneIds: (gone?.value ?? []).map((a) => a.id), waiting: pending(zaehlen, today).ask };
   });
   const d = $derived($q);
   const live = $derived(acts.map(normAct));
