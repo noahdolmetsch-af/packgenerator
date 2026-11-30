@@ -863,10 +863,10 @@ const HITS = {
 /**
  * The questions from data that are due today: [{ q, slot, last, why: { text, vars }, data: true }].
  * health: healthDays rows; acts: Strava activities { day, movingS }; sport: sport items { sport, kind, day }; ticks: the days of your ticks (tickDays); answers: rows { qid, day, value }; checks: the old daily checks { day, mood }; snooze: { [qid]: stamp }; cfg: the DATA_KEY value;
- * slot: the stamp they show under (the morning round). A question put away today (skip, «Heute nicht», folded
+ * slot: the stamp they show under (the morning round); slotFor(q): the stamp of the random question when it is not the morning one. A question put away today (skip, «Heute nicht», folded
  * under «Show more») stays away until tomorrow.
  */
-export function dataDue({ health = [], acts = [], sport = [], ticks = [], wx = null, cal = null, tasks = null, hint = null, pool = [], answers = [], checks = [], snooze = {}, cfg = null, custom = [], today, slot = `${today}T07:00` } = {}) {
+export function dataDue({ health = [], acts = [], sport = [], ticks = [], wx = null, cal = null, tasks = null, hint = null, pool = [], answers = [], checks = [], snooze = {}, cfg = null, custom = [], today, slot = `${today}T07:00`, slotFor = null } = {}) {
   if (!today) return [];
   const off = new Set(dataOf(cfg).off);
   const pick = randomOn(cfg) ? randomPick(pool, answers, cfg, today) : null;
@@ -908,7 +908,8 @@ export function dataDue({ health = [], acts = [], sport = [], ticks = [], wx = n
   // the random question comes last, once a day, when there is room and its group is free; after «never again» not before tomorrow
   const put = pick ? snooze?.[pick.id] : null;
   if (pick && out.length < room && !usedAreas.has(pick.area) && dataOf(cfg).zufall.day !== today && !(put && dayOf(put) >= today) && !answers.some((a) => a?.qid === pick.id && a.day === today)) {
-    out.push({ q: pick, slot, last: slot, why: { text: WHY.zufall, vars: {} }, data: true, rule: 'zufall', random: true, fewer: false });
+    const ps = slotFor ? slotFor(pick) : slot; // 30.11.2026: a rotating evening question asks at its own round
+    out.push({ q: pick, slot: ps, last: ps, why: { text: WHY.zufall, vars: {} }, data: true, rule: 'zufall', random: true, fewer: false });
   }
   return out;
 }

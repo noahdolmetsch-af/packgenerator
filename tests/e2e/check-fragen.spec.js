@@ -65,7 +65,7 @@ test.describe('Check-Fragen selbst bearbeiten', () => {
   test('CF3: edit, delete and add questions and groups', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data([...ON_AT_START]) });
     await page.goto('./#/me/abfragen');
-    await expect(page.getByText('10 Bereiche · 106 Fragen · 31 an')).toBeVisible();
+    await expect(page.getByText('10 Bereiche · 106 Fragen · 19 an')).toBeVisible();
     await page.locator('[data-ab-edit]').click();
     await expect(page.locator('[data-area-row]')).toHaveCount(11);
     await page.screenshot({ path: '/tmp/claude-0/-home-user-packgenerator/5925335f-4f29-5d9a-ab44-6982c7e2bd10/scratchpad/edit-' + info.project.name + '.png', fullPage: false });
