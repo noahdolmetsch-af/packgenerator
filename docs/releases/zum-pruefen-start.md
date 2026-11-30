@@ -1,6 +1,6 @@
 # Zum Prüfen: nur, was dich braucht
 
-PR (Nummer folgt) · 30.11.2026 · Auftrag: Noah «warum sind diese fahren auf "zum prüfen"?», Antwort «1a 2b» (Thread «Abhaken auf einen Blick verbessern»)
+PR 1941 · 30.11.2026 · Auftrag: Noah «warum sind diese fahren auf "zum prüfen"?», Antwort «1a 2b» (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - **Fahrten vor dem Startwert sind «schon drin»**, auch lange. Vorher hielt die Prüfung «ungewöhnlich lang» viele davon in «Zum Prüfen» fest, obwohl ihre km längst im Startwert stecken.
