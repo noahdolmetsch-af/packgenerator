@@ -16,6 +16,7 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
+  import TrainingTabs from '../../lib/training/TrainingTabs.svelte'; // Planen und Rückschau, Schritt 2: the tabs of Training › Woche
   import Seg from '../../lib/ui/Seg.svelte';
   import { db } from '../../lib/db.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
@@ -233,6 +234,7 @@
       <PageHead title={t('Training plans')} text={t('Sample plans for ultracycling, ski tours, hiking, running, strength and mobility to try. «Try it» puts the sessions into your week plan under Training; Strava ticks them by itself. You can change or take out everything.')} />
     {/if}
   </header>
+  {#if !id}<TrainingTabs view="plans" />{/if}
 
   {#if id && !plan}
     <p class="hint" role="status">{t('This plan is no longer there.')} <a href="#/flow/plans">{t('All training plans')}</a></p>
