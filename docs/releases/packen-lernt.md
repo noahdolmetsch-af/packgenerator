@@ -1,6 +1,6 @@
 # Packen lernt
 
-PR siehe Titel · 30.11.2026 · Auftrag: Noah «1a 2a» und «jetzt statt Ende April», Antworten «1a 2a 3a 4a 5a»; Thread «Packen nach Taschen am Bike ausbauen»
+PR #1950 · 30.11.2026 · Auftrag: Noah «1a 2a» und «jetzt statt Ende April», Antworten «1a 2a 3a 4a 5a»; Thread «Packen nach Taschen am Bike ausbauen»
 
 ## Was ist neu
 - **Karte «Packen lernt»** oben in der Packliste (`src/lib/pack/PackenLernt.svelte`, Regel `src/lib/pack/lernt.js`): sie schaut auf die letzten Touren der gleichen Art (`src/lib/pack/kind.js`: gleiche Tourart, ähnlich lang) und schlägt vor, nie ändert sie von selbst.
