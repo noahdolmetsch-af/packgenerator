@@ -26,6 +26,8 @@ export const WORDS = {
   // a reflective strip or vest is no lamp (Noah 29.11.2026: «Leuchtstreifen Arm» stood twice, as the lamp and as the vest)
   lamp: (i) => !WORDS.vest(i) && (i?.category === 'light' || /stirnlampe|headlamp|velolicht|bike light|rücklicht|ruecklicht|frontlicht|lampe\b|lamp\b/i.test(nameOf(i))),
   vest: (i) => /reflex|reflective|warnweste|leuchtweste|leuchtstreifen|reflektor|hi-?vis|safety vest/i.test(nameOf(i)),
+  // the yellow glasses for riding in the dark (Noah 30.11.2026 «3a»): one more line in the night hint, whatever category they sit in
+  nightglasses: (i) => /nachtbrille|night glasses|night-?riding glasses|gelbe brille|yellow glasses|klare brille/i.test(nameOf(i)),
   sunscreen: (i) => /sonnencreme|sonnenschutz|sunscreen|sun cream|sunblock|lsf|spf/i.test(nameOf(i)),
   sunglasses: (i) => /sonnenbrille|sunglasses/i.test(nameOf(i)) && !/gletscher|glacier/i.test(nameOf(i)),
   glacier: (i) => /gletscherbrille|glacier glasses|glacier goggles|kategorie 4|category 4|cat\.? ?4/i.test(nameOf(i)),
@@ -47,7 +49,7 @@ export function lightTip(trip, items, place) {
   if (!ridesIntoDark(trip, place)) return null;
   const sun = place && trip?.startDate ? sunTimes(trip.startDate, place.lat, place.lon) : null;
   const set = sun ? new Date(sun.set + offsetFor(trip.startDate) * 6e4).toISOString().slice(11, 16) : null;
-  return { set, want: wants(['lamp', 'vest'], trip, items), load: darkLoad(trip, place) };
+  return { set, want: wants(['lamp', 'vest', 'nightglasses'], trip, items), load: darkLoad(trip, place) };
 }
 
 /** Sonne: { uv, want } from UV 6 (on a ski tour from 3, with the glacier glasses), else null. */

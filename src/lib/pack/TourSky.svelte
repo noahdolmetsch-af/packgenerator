@@ -20,7 +20,7 @@
   // your lights (typed on the live page, kept in this browser; the page hands them over) against the dark hours of the tour
   const battery = $derived(light?.load?.darkH > 0 ? lightBattery(lights, light.load.darkH) : []);
   const stateText = (b) => (b.state === 'ok' ? t('lasts') : b.state === 'tight' ? t('lasts barely') : t('does not last'));
-  const KIND = { lamp: 'Light', vest: 'Reflective vest', sunscreen: 'Sunscreen', sunglasses: 'Sunglasses', glacier: 'Glacier glasses' };
+  const KIND = { lamp: 'Light', vest: 'Reflective vest', nightglasses: 'Night glasses', sunscreen: 'Sunscreen', sunglasses: 'Sunglasses', glacier: 'Glacier glasses' };
 </script>
 
 {#snippet wants(list)}
