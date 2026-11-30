@@ -1,4 +1,5 @@
 // Alltagsweg 1 «Morgen» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Ein Weg, wie Noah ihn am Morgen geht, von Anfang bis Ende und über drei Orte: Heute öffnen, sehen, was zählt, eine Einheit
 // abhaken (mit Rückgängig), über Plan zu Mein Tag gehen, den Tag sehen, und zurück auf Heute: der Haken steht noch.
 // Der Test prüft Aussagen, die Noah unterschreiben würde, nicht Wortlaut und Lage: der Weg gelingt ohne Sackgasse, jede Seite sagt
