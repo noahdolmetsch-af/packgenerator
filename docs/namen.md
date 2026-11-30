@@ -89,4 +89,7 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 
 | 70 | Der Reiter von Touren, der vorher «Träume» hiess, mit den Chips Erlebt, Als Nächstes und Träume | Träume (als Reiter), Erlebtes, Nächstes | **«Abenteuer»** für den Reiter (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»); die Wunschtouren heissen weiter «Träume» (dritter Chip). «Los» ist der eine Knopf, der einen guten Tag zur Tour macht; «Festhalten» legt ein Abenteuer mit Foto und Zeile ab; «Auslöser» ist das, worauf ein Traum wartet |
 
+| 70 | Die Zeile, die ein Rennen deiner Rennliste zu einem Rennen der App macht (Reise mit Packliste) | Anlegen, Übernehmen, Rennen anlegen | **«Vorbereiten»** (Noah 29.11.2026 «1b 2a 3a 4a 5a») |
+| 71 | Das Datum, an dem etwas für ein Rennen fällig wird (Anmeldestart, Anmeldeschluss, Schritt des Velo-Countdowns) | Deadline, Termin | **«Frist»**, die Liste «Als Nächstes fällig» (Noah 29.11.2026) |
+
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.

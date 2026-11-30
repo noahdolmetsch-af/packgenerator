@@ -939,10 +939,9 @@ export function heartOfRide(entries, ride) {
  * 0.136.0: acts (db.activities, «Training») adds the Strava rides that have no ledger entry at all: a ride
  * before a bike's start point (its km are in the start reading, so the bike's ledger leaves it out) was
  * still ridden this month. A ride with a ledger entry follows that entry (open: after «Passt»; removed:
- * never, except a ride inside a bike's start value: UI-Test T5, inStartKm); an indoor ride without a bike is no
- * ride (as stravasync toRides).
+ * never, except a ride inside a bike's start value: UI-Test T5, inStartKm). An indoor ride (trainer, Zwift, Kickr) counts like every
+ * other ride in every km sum (Noah 30.11.2026 «1b»): it has no bike, so it never touches the ledger or the wear of a part.
  */
-const INDOOR = /virtual|indoor|trainer/i;
 /**
  * A Strava ride that stands twice in the ledger (a doubled import) counts once, in every sum: the first entry of a
  * Strava id wins, a counted one before an open or removed one. Only reading; the ledger is cleaned up separately,
@@ -958,6 +957,8 @@ export function onePerStravaId(entries = []) {
   }
   return (entries ?? []).filter((e) => !(e?.source === 'strava' && e.stravaId) || win.get(String(e.stravaId)) === e);
 }
+/** A Strava activity on the trainer (Zwift, Kickr …) that has no bike of its own. */
+export const isInsideRide = (a) => !a?.gearId && (/virtual|indoor|trainer/i.test(a?.type ?? '') || !!a?.trainer);
 export function withStravaRides(rides = [], entries = [], acts = []) {
   entries = onePerStravaId(entries);
   const files = rides ?? [];
@@ -966,8 +967,12 @@ export function withStravaRides(rides = [], entries = [], acts = []) {
     .map((e) => ({ id: e.id, date: e.date, km: Number(e.km) || 0, gainM: Number.isFinite(e.hm) ? e.hm : null, bikeId: e.bikeId, source: 'strava' }));
   const known = new Set((entries ?? []).filter((e) => e.stravaId).map((e) => String(e.stravaId)));
   const more = (acts ?? [])
-    .filter((a) => a?.kind === 'bike' && a.day && !known.has(String(a.id)) && !((INDOOR.test(a.type ?? '') || a.trainer) && !a.gearId))
-    .map((a) => ({ id: `act:${a.id}`, date: a.day, time: a.start ?? null, km: Number(a.km) || 0, gainM: Number.isFinite(a.hm) ? a.hm : null, bikeId: null, source: 'strava' }))
+    .filter((a) => a?.kind === 'bike' && a.day && !known.has(String(a.id)))
+    .map((a) => {
+      const inside = isInsideRide(a);
+      // an indoor ride counts its km, but its climbing is virtual (Zwift hills): no metres, and no «instead of a car» (yeargoals.js)
+      return { id: `act:${a.id}`, date: a.day, time: a.start ?? null, km: Number(a.km) || 0, gainM: !inside && Number.isFinite(a.hm) ? a.hm : null, bikeId: null, source: 'strava', ...(inside ? { indoor: true } : {}) };
+    })
     .filter((a) => !files.some((r) => sameFileRide(a, r)));
   return [...files, ...extra, ...more];
 }
