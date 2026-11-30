@@ -1,6 +1,6 @@
 # PR-Auswahl: je Datei fragen, über 250 Tests alles laufen lassen
 
-PR #PRNR · 30.11.2026 · Auftrag: Frage von PR 1912 (Bündler), Noahs «Ja» auf Variante a
+PR #1916 · 30.11.2026 · Auftrag: Frage von PR 1912 (Bündler), Noahs «Ja» auf Variante a
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur die Auswahl der Handy-Tests in `scripts/ci-scope.mjs` (und Tests dazu in `tests/ci-scope.test.js`).
