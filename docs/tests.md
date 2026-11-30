@@ -110,7 +110,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 
 Jeder Bereich bekommt hier seine Tabelle. Die Regel: nichts wird gelockert, nichts geht verloren. Zuerst bekommt eine Datei einen Namen, der sagt, was sie prüft, und `// Bereich:` im Kopf; Dateien, die mehrere Bereiche mischen, werden erst nach Noahs Ja aufgeteilt oder ersetzt.
 
-**Material** (30.11.2026): nur Namen und Kopfzeilen, die Fälle sind unverändert.
+**Material** (30.11.2026): Namen und Kopfzeilen, die Fälle sind unverändert; danach der Bereich «Material» ohne alte Dateien.
 
 | alt | neu | was es prüft |
 | --- | --- | --- |
@@ -125,6 +125,20 @@ Jeder Bereich bekommt hier seine Tabelle. Die Regel: nichts wird gelockert, nich
 | `tests/gearselect.test.js` | `material-mehrere-auswaehlen.test.js` | Rechnung hinter dem Mehrfach-Auswählen |
 | `tests/e2e/material-design.spec.js`, `tests/shop.test.js` | gleicher Name | nur Kopfzeile ohne Versionsnummer, `// Bereich: Material` |
 
-Noch offen im Bereich, zu entscheiden mit Noah: `a-einzeln.spec.js` (fünf Einzelideen aus fünf Bereichen in einer Datei) und `abnahme045.spec.js` (Tippflächen, Fokus, Import) mischen Bereiche und würden aufgeteilt; `material0472-shots.spec.js` und `v0540-shots.spec.js` laufen nur mit Umgebungsvariable für Bilder und prüfen nichts, sie könnten wegfallen.
+Noah «Aufteilen, Bilder-Dateien löschen» 30.11.2026 (Karte im Thread): die zwei Mischdateien sind auf ihre Bereiche verteilt, die zwei Dateien, die nur Bilder machten, sind weg. Alle Fälle stehen weiter, nur in der Datei ihres Bereichs; gemeinsame Teile liegen in `einzelideen-fixture.js` und `pf-laden.js`.
+
+| alt | neu | Bereich |
+| --- | --- | --- |
+| `a-einzeln.spec.js`, Fall Webcams | `wetter-webcam-zweck.spec.js` | Wetter |
+| `a-einzeln.spec.js`, Fall Geburtstag | `merken-geburtstag-schritte.spec.js` | Mein Tag |
+| `a-einzeln.spec.js`, Fall Menschen | `alltag-menschen-einladung.spec.js` | Kochen und Alltag |
+| `a-einzeln.spec.js`, Fall Kleider | `kleider-reparatur.spec.js` | Kleider |
+| `a-einzeln.spec.js`, Fall Wunsch | `material-wunsch-leihen.spec.js` | Material |
+| `abnahme045.spec.js`, Fall 3 | `tippflaechen-kleine-knoepfe.spec.js` | Aussehen und Bedienung |
+| `abnahme045.spec.js`, Fall 4 | `velo-zeichnung-tippflaechen.spec.js` | Velos und Pflege |
+| `abnahme045.spec.js`, Fall 5 | `tour-neu-fokus-name.spec.js` | Touren |
+| `abnahme045.spec.js`, Fall 6 | `material-kategorie-kopf-320.spec.js` | Material |
+| `abnahme045.spec.js`, Fall Import | `material-import-uebernehmen.spec.js` | Material |
+| `material0472-shots.spec.js`, `v0540-shots.spec.js` | gelöscht (machten nur Bilder, prüften nichts) | – |
 
 Entscheide dazu: `docs/decisions/tests-neu-aufsetzen.md`.
