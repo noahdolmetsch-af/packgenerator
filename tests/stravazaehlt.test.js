@@ -87,7 +87,7 @@ describe('withStravaRides with the Training activities (0.136.0)', () => {
     expect(inStartKm(book[0])).toBe(true);
     expect(book.slice(1).some(inStartKm)).toBe(false);
   });
-  it('leaves out runs, indoor rides without a bike and a ride also uploaded as a file', () => {
+  it('leaves out runs and a ride also uploaded as a file; indoor rides without a bike count (Noah 30.11.2026 1b)', () => {
     const files = [{ id: 'f1', date: '2026-10-05', km: 40, startAt: '2026-10-05T06:10:00.000Z' }];
     const acts = [
       act('r', '2026-10-04', 9, { kind: 'run', type: 'Run' }),
@@ -95,7 +95,7 @@ describe('withStravaRides with the Training activities (0.136.0)', () => {
       act('t', '2026-10-04', 25, { type: 'Ride', trainer: true, gearId: null }),
       act('f', '2026-10-05', 40.5),
     ];
-    expect(withStravaRides(files, [], acts).map((r) => r.id)).toEqual(['f1']);
+    expect(withStravaRides(files, [], acts).map((r) => r.id)).toEqual(['f1', 'act:v', 'act:t']);
   });  it('a ride on a Strava bike set to «Ignorieren» does not count (Noah 15.10.2026 «2b»)', async () => {
     const { notIgnored, bikeActs } = await import('../src/lib/kmbook.js');
     const acts = [act('1', '2026-10-06', 80, { gearId: 'g1' }), act('2', '2026-10-07', 50, { gearId: 'g2' }), act('3', '2026-10-08', 20, { gearId: null })];

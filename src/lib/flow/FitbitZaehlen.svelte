@@ -15,7 +15,7 @@
   import { normAct } from '../flow.js';
   import { readZaehlen } from './zaehlenlese.js';
   import { suggestions, grouped, entryOf, HANDLED_KEY, withHandled, withoutHandled } from './fitbittraining.js';
-  import { AUTO_KEY, rulesOf, withRule, withoutRule, splitAuto, autoZaehlen } from './fitbitauto.js';
+  import { AUTO_KEY, rulesOf, withBuiltin, withRule, withoutRule, splitAuto, autoZaehlen } from './fitbitauto.js';
   import { typeLabel } from '../fitbitexport.js';
   import { dayShort } from './words.js';
   import ActIcon from './ActIcon.svelte';
@@ -26,7 +26,7 @@
   let { showRules = false } = $props(); // «Meine Aktivitäten»: the rules show even when no workout waits
 
   const today = localDay();
-  const q = liveQuery(async () => ({ ...(await readZaehlen(db, today)), rules: rulesOf((await db.settings.get(AUTO_KEY))?.value) }));
+  const q = liveQuery(async () => ({ ...(await readZaehlen(db, today)), rules: withBuiltin(rulesOf((await db.settings.get(AUTO_KEY))?.value)) }));
   const d = $derived($q);
   const rules = $derived(d?.rules ?? {});
   const list = $derived(d ? splitAuto(suggestions({ ...d, today }), rules, d.acts).ask : []);

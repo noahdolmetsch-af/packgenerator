@@ -6,7 +6,7 @@
  *   'ride': files, Strava CSV, Strava sync, by hand, a trip's km from the debrief) plus the Strava
  *   rides of «Training» that have no ledger entry (a ride before a bike's start point, a ride without a
  *   bike). A Strava ride known to the ledger (same Strava id, or same day and km) counts by its entry,
- *   so nothing counts twice; a ride on an ignored Strava bike and an indoor ride without a bike never.
+ *   so nothing counts twice; a ride on an ignored Strava bike never (an indoor ride without a bike counts, Noah 30.11.2026 «1b»).
  * - steps, azm, sleepMin (#232): the Fitbit days (healthDays), observation only.
  * - checkDays (#233): days with any Tages-Check answer (flowChecks) or «Deine Abfragen» answer.
  * - packOk (#233): finished debriefs with nothing missing, on the trip's last day (test trips and
@@ -23,7 +23,6 @@ import { isTestTrip } from '../testname.js';
 import { notIgnored, counts, inStartKm, onePerStravaId, waitsInStrava } from '../kmbook.js';
 import { logOf, starWeeks } from '../training/wochenlog.js';
 
-const INDOOR = /virtual|indoor|trainer/i;
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const add = (m, d, v) => {
   if (isDay(d) && Number(v) > 0) m.set(d, (m.get(d) ?? 0) + Number(v));
@@ -33,7 +32,7 @@ const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.pa
 /**
  * km per day: the list of rides «Diese Woche» and the year goal use (kmbook.js withStravaRides): the counted ledger rides, a ride inside a bike's start
  * value (it was ridden, kmbook.js inStartKm), a ride that still waits in «Zum Prüfen» (Noah 30.11.2026 «3a»: the card names how much of it waits),
- * and the Strava rides the ledger does not know. Each Strava ride once (onePerStravaId). `wait` (optional Map) is filled with the part that waits.
+ * and the Strava rides the ledger does not know (indoor rides too, Noah 30.11.2026 «1b»). Each Strava ride once (onePerStravaId). `wait` (optional Map) is filled with the part that waits.
  */
 export function rideKmByDay(book = [], acts = [], ignore = [], wait = null) {
   const out = new Map();
@@ -49,7 +48,6 @@ export function rideKmByDay(book = [], acts = [], ignore = [], wait = null) {
   const near = (a) => rides.some((e) => e.state !== 'removed' && e.date === a.day && Math.abs((Number(e.km) || 0) - (Number(a.km) || 0)) <= Math.max(1, 0.03 * (Number(a.km) || 0)));
   for (const a of notIgnored(acts ?? [], ignore)) {
     if (a?.kind !== 'bike' || !a.day || ids.has(String(a.id))) continue;
-    if ((INDOOR.test(a.type ?? '') || a.trainer) && !a.gearId) continue;
     if (near(a)) continue;
     add(out, a.day, a.km);
   }

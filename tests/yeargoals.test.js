@@ -18,7 +18,7 @@ describe('«Werte überall» WU3 year goals', () => {
   });
   it('sums only this year up to today, climbing where the ride knows it', () => {
     const rides = [{ date: '2026-03-01', km: 40.4, gainM: 500 }, { date: '2026-10-13T07:00:00Z', km: 20, gainM: null }, { date: '2025-12-31', km: 99, gainM: 900 }, { date: '2026-10-14', km: 5, gainM: 50 }];
-    expect(yearSums(rides, '2026-10-13')).toEqual({ km: 60, hm: 500 });
+    expect(yearSums(rides, '2026-10-13')).toEqual({ km: 60, outKm: 60, hm: 500 });
   });
   it('says how far before or behind the plan', () => {
     const r = goalRow(3000, 5000, '2026-07-02');

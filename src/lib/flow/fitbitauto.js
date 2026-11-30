@@ -11,6 +11,16 @@ import { suggestions, entryOf, HANDLED_KEY, withHandled } from './fitbittraining
 
 export const AUTO_KEY = 'fitbit.auto';
 
+/**
+ * Rules that stand from the start (Noah 30.11.2026 «2a»): a spinning or indoor-bike workout of the watch has no doubt about its sport, so it
+ * counts for «Indoor ride» by itself (when no Strava ride is the same session, that one wins, and it is no tick of its own that day).
+ * «Stop counting automatically» writes STOPPED for the type, so the start rule does not come back.
+ */
+export const BUILTIN = { spinning: 'spin' };
+export const STOPPED = '-';
+/** The rules in force: the start rules, then what the person saved. */
+export const withBuiltin = (rules = {}) => ({ ...BUILTIN, ...rules });
+
 /** The rules of a saved value: { workoutType: actId }, only strings. */
 export function rulesOf(value) {
   const out = {};
@@ -27,7 +37,10 @@ export function withRule(rules = {}, rows = [], actId) {
 /** The rules without some types. */
 export function withoutRule(rules = {}, keys = []) {
   const next = { ...rules };
-  for (const k of keys) delete next[k];
+  for (const k of keys) {
+    if (k in BUILTIN) next[k] = STOPPED;
+    else delete next[k];
+  }
   return next;
 }
 
@@ -56,7 +69,7 @@ export const autoEntry = (s, act) => ({ ...entryOf(s, act), auto: true });
  * ids are handled, the ticks exist). → how many were counted.
  */
 export async function autoZaehlen(db, today) {
-  const rules = rulesOf((await db.settings.get(AUTO_KEY))?.value);
+  const rules = withBuiltin(rulesOf((await db.settings.get(AUTO_KEY))?.value));
   if (!Object.keys(rules).length) return 0;
   const data = await readZaehlen(db, today);
   const { auto } = splitAuto(suggestions({ ...data, today }), rules, data.acts);
