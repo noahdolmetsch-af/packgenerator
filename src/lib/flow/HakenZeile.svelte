@@ -27,12 +27,14 @@
       ? [t(SOURCE_TEXT[item.source]), item.dev ? t(DEVICE_TEXT[item.dev]) : t('device not known|hv')].join(' · ')
       : item.auto
         ? [t(SOURCE_TEXT[item.source]), t('counted automatically|hv')].join(' · ')
-        : t(SOURCE_TEXT[item.source]),
+        : item.rec
+          ? [t(SOURCE_TEXT[item.source]), item.rec].join(' · ') // a Strava tick: the device that recorded it, when Strava knows it
+          : t(SOURCE_TEXT[item.source]),
   );
   const when = $derived([withDay ? dayShort(item.day) : '', item.time].filter(Boolean).join(' · '));
 </script>
 
-<li class="hzl" data-hv-tick={item.id} data-hv-source={item.source} data-hv-dev={item.dev || undefined}>
+<li class="hzl" data-hv-tick={item.id} data-hv-source={item.source} data-hv-dev={item.dev || undefined} data-hv-rec={item.rec || undefined}>
   <span class="tm num">{when || '–'}</span>
   <span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span>
   <small class="fr">{from}</small>
