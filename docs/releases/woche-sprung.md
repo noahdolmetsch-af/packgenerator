@@ -12,7 +12,7 @@ PR (Nummer nach dem Öffnen eintragen) · 30.11.2026 · Auftrag: Noah «1a 2a 3a
 
 ## Selbst entschieden
 - Die Sprungleiste benutzt die vorhandene Chip-Reihe `QuickLinks` (wie «Auf dieser Seite» in Training › Woche); keine neue Komponente.
-- Fertig-Regel: keine neue Funktion, daher kein neuer Eintrag in `features.js`; `docs/app-stand.md` und `docs/namen.md` (Zeile 78) sind nachgeführt.
+- Fertig-Regel: keine neue Funktion, daher kein neuer Eintrag in `features.js`; `docs/app-stand.md` und `docs/namen.md` (Zeile 79) sind nachgeführt.
 
 ## Entscheide (eigene Datei `docs/decisions/woche-sprung.md`)
 - 30.11.2026: 5b, nur Sprungleiste und klarere Diagramme.
