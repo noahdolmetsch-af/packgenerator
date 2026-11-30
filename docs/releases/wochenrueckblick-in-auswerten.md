@@ -1,6 +1,6 @@
 # Der Wochenrückblick zieht ans Ende von Auswerten › Woche
 
-PR (Nummer folgt) · 29.11.2026 · Auftrag: Noah «1b 2b 3a 4a 5a» vom 27.11.2026 (Planen und Rückschau vereinen; Thread «Abhaken auf einen Blick verbessern»), Schritt 1 von vier
+PR #1899 · 29.11.2026 · Auftrag: Noah «1b 2b 3a 4a 5a» vom 27.11.2026 (Planen und Rückschau vereinen; Thread «Abhaken auf einen Blick verbessern»), Schritt 1 von vier
 
 ## Was ist neu
 - Der **Wochenrückblick** (fünf Zahlen, Rhythmus und Vergleich, Körper diese Woche, Deine Antworten, Notiz und nächstes Ziel, ältere Wochen) steht jetzt am Ende von **Auswerten › Woche**, mit eigenem Wochen-Schalter ‹ › (`?w=<Tag>`). Der Bericht darüber behält seinen Zeitraum (Woche, Monat, Jahr, Alles).
