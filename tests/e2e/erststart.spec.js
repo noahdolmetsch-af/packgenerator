@@ -36,6 +36,7 @@ test('with examples: a made-up trip shows, «Beispiele entfernen» takes it away
   await win(page).locator('[data-choice="examples"]').click();
   await expect(win(page)).toBeHidden();
   await expect(page.locator('.tour')).toHaveCount(0);
+  await backDone(page);
 
   await page.goto('./#/trips');
   await expect(page.locator('main').getByText(T('Jura loop (example)')).first()).toBeVisible();
@@ -91,6 +92,7 @@ test('the language is chosen in the window and the examples come in it', async (
   await win(page).locator('[data-choice="examples"]').click();
   await expect(win(page)).toBeHidden();
   await expect(page.locator('.tour')).toHaveCount(0);
+  await backDone(page);
   await page.goto('./#/trips');
   await expect(page.locator('main').getByText('Jura loop (example)').first()).toBeVisible();
   expect(errors).toEqual([]);
@@ -111,6 +113,7 @@ test('«Ich nutze die App schon auf einem anderen Gerät» (2a): the window clos
   await expect(page).toHaveURL(/#\/me\/data/);
   await expect(page.locator('#sync-code')).toBeVisible();
   await expect(page).not.toHaveURL(/verbinden/);
+  await backDone(page);
   // nothing was chosen: no example data was put in
   await page.goto('./#/trips');
   await expect(page.locator('main').getByText(T('Jura loop (example)'))).toHaveCount(0);
@@ -121,6 +124,8 @@ test('«Beispiele anpassen» (V1): only the chosen examples come in, what is the
   const errors = await open(page, context);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
+  // closing goes one step back in the history; a goto before it ends is undone by that step (page back on Heute)
+  await backDone(page);
   await page.goto('./#/me/data');
   await openFolds(page);
   const adjust = page.locator('[data-row="examples-adjust"]');
