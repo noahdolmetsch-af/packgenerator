@@ -11,6 +11,7 @@
   import { CalendarRange, ChevronRight } from '@lucide/svelte';
   import VeloHead from '../../lib/bikes/VeloHead.svelte';
   import Empty from '../../lib/ui/Empty.svelte';
+  import TrainingTabs from '../../lib/training/TrainingTabs.svelte'; // Planen und Rückschau, Schritt 2: the tabs of Training › Woche
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
   import { db } from '../../lib/db.js';
@@ -103,6 +104,7 @@
 
 <div class="mp" data-meinplan>
   <VeloHead crumbs={[{ label: t('Active|place'), href: '#/flow' }, { label: t('Training|tab'), href: '#/flow/training' }]} here={t('My training plan')} title={t('My training plan')} sub={t('Plan and what you did, in one place. Everything is a suggestion, you can change it any time.')} />
+  <TrainingTabs view="plan" />
 
   {#if !m}
     <p class="hint" aria-live="polite">{t('Loading…')}</p>

@@ -1,6 +1,7 @@
 // «Mein Trainingsplan» (Noah 21.11.2026 «ich möchte alle entwürfe 1-3 umsetzen», S6)
 export default {
   'My training plan': 'Mein Trainingsplan',
+  'Week pages': 'Seiten der Woche',
   'Plan and what you did, in one place. Everything is a suggestion, you can change it any time.': 'Plan und was du gemacht hast, an einem Ort. Alles ein Vorschlag, du änderst es jederzeit.',
   'No plan yet': 'Noch kein Plan',
   'Make a weekly plan or a week suggestion, and this page shows plan and what you did next to each other.': 'Mach einen Wochenplan oder einen Wochenvorschlag, dann zeigt diese Seite Plan und Gemachtes nebeneinander.',

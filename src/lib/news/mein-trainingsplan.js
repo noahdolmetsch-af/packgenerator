@@ -4,7 +4,7 @@ export default {
   lead: 'Your plan and what you did, on one page. Only to look at, nothing is graded.',
   points: [
     { text: 'The new page «My training plan» shows the week in hours and units, the hours per week against the plan and the last 4 weeks', go: 'f.meinplan' },
-    { text: 'Under «This week» on Active a new link leads there', go: { href: '#/flow', steps: [{ sel: '[data-to-trainingsplan]' }], where: 'On Active, in the box «This week».' } },
+    { text: 'Under «This week» on Active a new link leads there', go: { href: '#/flow', steps: [{ sel: '[data-to-planen]' }], where: 'On Active, in the box «This week».' } },
   ],
   small: [],
   test: ['On Active tap «My training plan» under «This week».', 'Tap a bar of the chart and read that week unit by unit.'],
