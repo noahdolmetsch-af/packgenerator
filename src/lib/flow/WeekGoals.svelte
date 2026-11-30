@@ -120,7 +120,7 @@
         {/each}
       </ul>
       {#if allMet}
-        <p class="next" data-wg-next>{t('All week goals reached.')} <a href="#/flow/review">{t('See the week in review')}<ChevronRight size={16} aria-hidden="true" /></a></p>
+        <p class="next" data-wg-next>{t('All week goals reached.')} <a href="#/auswerten/woche">{t('See the week in review')}<ChevronRight size={16} aria-hidden="true" /></a></p>
       {:else}
         <p class="hint">{tn(stands[0].left, 'Today is the last day of the week.', '{n} days left in this week.')}</p>
       {/if}

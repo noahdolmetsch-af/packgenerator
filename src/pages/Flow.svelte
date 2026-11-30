@@ -19,7 +19,7 @@
    *   #/flow/week        v0.130.0 «Woche» (mockup AK1): the week with fixed dates and suggestions (pages/flow/Week.svelte)
    *   #/flow/review/obs  «Alle Zahlen dahinter» of one observation (?kind=&w=)
    *   #/flow/review/tile «Verlauf und alle Zahlen» of one tile or sentence (?k=&w=)
-   *   #/flow/review      «Wochenrückblick» (W1–W6, Noah 15.10.2026 «1-5 a»), ?w=<Monday> (pages/flow/WeekReview.svelte)
+   *   #/flow/review      «Wochenrückblick» (W1–W6, Noah 15.10.2026 «1-5 a»), ?w=<Monday> (lib/flow/WochenRueckblick.svelte, at the end of Auswerten › Woche since 29.11.2026)
    *   #/flow/bags        «Sporttasche» (mockup AK3): a packing list per sport (pages/flow/Bags.svelte)
    *   #/flow/challenges  «Challenges» (Noah 21.11.2026 «4a»): Draussen and own daily goals with «Tick off» (pages/flow/Challenges.svelte, lazy)
    *   #/flow/gipfelbuch/karte  «Gipfel-Karte mit Lücken» (Noah 24.11.2026): the summits and passes on the map, the gaps near you, tours toward them (pages/flow/GipfelKarte.svelte, lazy)
@@ -60,7 +60,6 @@
   import WeekGlance from '../lib/flow/WeekGlance.svelte';
   import Sec from '../lib/flow/kit/Sec.svelte';
   import Empty from '../lib/ui/Empty.svelte';
-  import AlleAuswertungen from '../lib/flow/AlleAuswertungen.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import { seasonNow } from '../lib/flow/aktiv.js';
   import MedStartSheet from '../lib/flow/MedStartSheet.svelte';
@@ -77,7 +76,6 @@
   import Trophies from './flow/Trophies.svelte';
   import Gipfelbuch from './flow/Gipfelbuch.svelte';
   import Week from './flow/Week.svelte';
-  import WeekReview from './flow/WeekReview.svelte';
   import Bags from './flow/Bags.svelte';
   import Rest from './flow/Rest.svelte';
   import TickSuggest from '../lib/strava/TickSuggest.svelte';
@@ -197,8 +195,6 @@
 {:else if route[0] === 'review' && route[1] === 'tile'}
   <!-- «Verlauf und alle Zahlen» (Noah 02.11.2026 «1a»): one tile or sentence of a week over 8 weeks; loaded only when opened -->
   {#await import('../lib/flow/WeekDetail.svelte') then m}{#key sub}<m.default {params} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
-{:else if route[0] === 'review'}
-  <WeekReview {params} />
 {:else if route[0] === 'bags'}
   <Bags {params} />
 {:else if route[0] === 'rest'}
@@ -275,15 +271,13 @@
             <WeekGlance acts={data.acts} {states} log={data.log} {today} />
             <!-- «Aktiv und Auswerten» 3a (Noah 03.11.2026): the way to the Wochenrückblick and the training plans starts here;
                  from Friday evening to Monday the Sunday thread says the week is nearly over -->
-            {#if faden}<a class="faden" href="#/flow/review" data-week-faden>{t(faden.text)}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
+            {#if faden}<a class="faden" href="#/auswerten/woche" data-week-faden>{t(faden.text)}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
             <div class="wklinks">
               <a class="btn btn-link sm" href="#/flow/geschafft" data-to-geschafft>{t('Done|page')}<ChevronRight size={16} aria-hidden="true" /></a>
-              <a class="btn btn-link sm" href="#/flow/review" data-to-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
+              <a class="btn btn-link sm" href="#/auswerten/woche" data-to-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/plans" data-to-plans>{t('Training plans')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/wochenplan" data-to-wochenplan>{t('Weekly plan')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/trainingsplan" data-to-trainingsplan>{t('My training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
-              <!-- «Alle Auswertungen ›» (Noah 27.11.2026 «3a»): the tick analyses live on Auswerten › Woche -->
-              <AlleAuswertungen />
             </div>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />

@@ -331,7 +331,7 @@ const LISTED = {
   },
   'f.weekreview': {
     on: null,
-    steps: ['Open Aktiv › Week and tap «Week in review», or Training › Look back.', 'Read the five numbers, body values, the strip and highlights, then write your own note and goal; ‹ › shows other weeks.', 'Only a suggestion: you decide.'],
+    steps: ['Open Auswerten › Woche and scroll to «Week in review», or Training › Look back.', 'Read the five numbers, body values, the strip and highlights, then write your own note and goal; ‹ › shows other weeks.', 'Only a suggestion: you decide.'],
     example: 'Example: 4:10 h, 96 km, 1’240 Hm, «+1:20» against the week before → «Keep your rhythm».',
   },
   'f.weekgoals': {
@@ -1990,7 +1990,7 @@ const LISTED = {
   },
   'f.observations': {
     on: 'Needs data: Strava rides, Fitbit days or «How are you?» answers; with too little data it says so.',
-    steps: ['Open Aktiv › Week › Week in review.', 'From Sunday the three observations of the week are at the top; they are fixed after the day is over.', '«All numbers behind it» shows how it was worked out; «Do not show this kind any more» hides a kind; older weeks are folded.'],
+    steps: ['Open Auswerten › Woche › Week in review.', 'From Sunday the three observations of the week are at the top; they are fixed after the day is over.', '«All numbers behind it» shows how it was worked out; «Do not show this kind any more» hides a kind; older weeks are folded.'],
     example: 'Example: «After a day on the bike you slept 35 min longer: 7:55 h against 7:20 h on the other nights.»',
   },
   'f.chronik': {

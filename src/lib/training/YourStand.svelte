@@ -21,7 +21,7 @@
         <li><a href="#/flow/form" data-stand="ready"><span><b>{t('Readiness')} · {levelWord(ans.level)}</b><small>{answerLine(ans.level)}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
       {/if}
       {#if week}
-        <li><a href="#/flow/review" data-stand="hours"><span><b>{week.goal ? t('This week {a} of {b} h', { a: week.done, b: week.goal }) : t('This week {a} h', { a: week.done })}</b><small>{t('Week in review')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
+        <li><a href="#/auswerten/woche" data-stand="hours"><span><b>{week.goal ? t('This week {a} of {b} h', { a: week.done, b: week.goal }) : t('This week {a} h', { a: week.done })}</b><small>{t('Week in review')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
       {/if}
       {#if rest}
         <li><a href="#/flow/stats/hr" data-stand="rest"><span><b>{t('Resting pulse {n}', { n: rest.now })}</b><small>{rest.diff === 0 ? t('as usual ({m})', { m: rest.usual }) : rest.diff > 0 ? t('{n} above your usual {m}', { n: rest.diff, m: rest.usual }) : t('{n} below your usual {m}', { n: -rest.diff, m: rest.usual })}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>

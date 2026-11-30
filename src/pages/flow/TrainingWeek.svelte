@@ -488,7 +488,7 @@
   <WeekModes mode={weekMode} hasPlan={$wpQ != null} canChange={modeEditable} onmode={toggleWeekMode} onsuggest={suggestWeek} />
   <!-- «Aktiv sichtbar» (332 Use Cases, Noah 25.10.2026 «fange mit dem bereich aktiv an»): the week plan, the week in
        review and the training plans stand 2 screens down; one chip row on top -->
-  <QuickLinks label={t('On this page')} links={[{ key: 'plan', jump: '#plan-h', label: t('My week|plan') }, { key: 'review', href: '#/flow/review', label: t('Week in review') }, { key: 'plans', href: '#/flow/plans', label: t('Training plans') }, { key: 'ana', href: '#/flow/training?view=ana', label: t('Power and analyses') }]} />
+  <QuickLinks label={t('On this page')} links={[{ key: 'plan', jump: '#plan-h', label: t('My week|plan') }, { key: 'review', href: '#/auswerten/woche', label: t('Week in review') }, { key: 'plans', href: '#/flow/plans', label: t('Training plans') }, { key: 'ana', href: '#/flow/training?view=ana', label: t('Power and analyses') }]} />
   <WeekLoad hint={loadHint} {monday} planned={nums.planned} {hours} onshorten={shortenWeek} />
   <Missed items={spread.items} missing={spread.missing} goalMins={goalHours ? goalHours * 60 : 0} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} targets={missTargets} onpick={pickMissed} oncount={countMissed} onall={spreadAll} onother={otherMissed} onletgo={letGoMissed} />
   <TodayFits {plan} {today} level={$formQ?.ready?.level ?? null} name={planName} onlighter={lighterToday} />
@@ -628,7 +628,7 @@
 
     <YourStand {...stand} />
 
-    <Sec id="back-h" title={t('Look back')} sub={t('Hours per week by zone · line = plan')} more={{ href: '#/flow/review', label: t('Week in review') }}>
+    <Sec id="back-h" title={t('Look back')} sub={t('Hours per week by zone · line = plan')} more={{ href: '#/auswerten/woche', label: t('Week in review') }}>
       <div class="card back" data-section="look-back">
         {#if backEmpty}
           <p class="none" data-back-empty>{t('No training time in the last 6 weeks yet. As soon as Strava brings an activity with heart rate, a bar per week stands here.')}</p>

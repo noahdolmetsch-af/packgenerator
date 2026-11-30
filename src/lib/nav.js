@@ -308,6 +308,8 @@ export const CHECK_PAGES = ['#/check/morning', '#/check/evening', '#/check/insig
 export function redirectOf(hash = '') {
   const [h, query = ''] = (hash || '').split('?');
   if (h === '#/review' || h.startsWith('#/review/')) return { hash: '#/debrief', spot: 'period', old: '#/review' };
+  // «Planen und Rückschau vereinen» 3a (Noah 27.11.2026): the Wochenrückblick lives at the end of Auswerten › Woche; ?w=<day> stays
+  if (h === '#/flow/review' || h === '#/flow/review/') return { hash: `#/auswerten/woche${query ? `?${query}` : ''}`, spot: '', old: '#/flow/review' };
   if (h === '#/debrief/compare') return { hash: '#/debrief', spot: 'compare', old: '#/debrief/compare' };
   // v0.78.0 «Fünf Orte» 2 (Noah O2.6a): #/care was Bike care; it is Velos › Pflege now.
   if (h === '#/care') {

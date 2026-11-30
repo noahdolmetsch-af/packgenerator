@@ -387,7 +387,7 @@ const LISTED_HOME = {
   'f.parkdays': '#/flow/sports',
   'f.ownbody': '#/flow/stats/hr',
   'f.air': '#/wetter',
-  'f.observations': '#/flow/review',
+  'f.observations': '#/auswerten/woche',
   'f.ridepage': '#/trips/rides',
   'f.analyse': '#/auswerten/analyse',
   'f.tickreview': '#/flow/auswertung?what=answers',
