@@ -1,6 +1,6 @@
 # Die Wochenkarte und Auswerten zählen die Uhr
 
-PR #<Nummer> · 30.11.2026 · Auftrag: Noah «1a» (Gesamttest-Noten, Fund B «Widersprüchliche Wochenzahl») und «Auswerten ebenfalls» (30.11.2026; Thread «Heute «Diese Woche» gleich zählen»)
+PR #1911 · 30.11.2026 · Auftrag: Noah «1a» (Gesamttest-Noten, Fund B «Widersprüchliche Wochenzahl») und «Auswerten ebenfalls» (30.11.2026; Thread «Heute «Diese Woche» gleich zählen»)
 
 ## Was ist neu
 - Die Karte «Diese Woche» auf Heute (`src/lib/home/WeekTile.svelte`) zählt ein Training, das nur die Uhr (Fitbit) aufgezeichnet hat, als aktiven Tag und nennt es in der Liste unter den Tagen. Vorher stand dort «Noch nichts eingetragen», während der Plan-Vergleich in Training › Woche dasselbe Training als erledigt zählte.
