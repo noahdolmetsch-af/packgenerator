@@ -1,6 +1,6 @@
 # Testserver-Zeitlimit: 300 statt 180 Sekunden
 
-PR #PRNR · 30.11.2026 · Auftrag: Noah «a» (Entscheidungskarte, 30.11.2026 16:35); Bündler-Hinweis auf gehäufte Zeitlimits (1899, 1914, 1915)
+PR #1918 · 30.11.2026 · Auftrag: Noah «a» (Entscheidungskarte, 30.11.2026 16:35); Bündler-Hinweis auf gehäufte Zeitlimits (1899, 1914, 1915)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur `playwright.config.js`: Der Start des Testservers (App bauen und Vorschau starten) darf 300 statt 180 Sekunden dauern.
