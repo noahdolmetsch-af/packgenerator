@@ -9,6 +9,9 @@ export default {
   '{n} ride without a bike in Strava assigned by its ride type.': '{n} Fahrt ohne Velo in Strava nach der Fahrtart zugeordnet.',
   '{n} rides without a bike in Strava assigned by their ride type.': '{n} Fahrten ohne Velo in Strava nach der Fahrtart zugeordnet.',
   'Already in the start value of {bike}: does not count twice.': 'Steckt schon im Startwert von {bike}: zählt nicht doppelt.',
+  'The same Strava ride stands in the ledger more than once: this copy is left out.': 'Dieselbe Strava-Fahrt steht mehrfach im km-Buch: Diese Kopie bleibt draussen.',
+  '{n} ride that stood more than once is left out once.': '{n} Fahrt, die mehrfach im km-Buch stand, bleibt nur einmal drin.',
+  '{n} rides that stood more than once are left out once.': '{n} Fahrten, die mehrfach im km-Buch standen, bleiben nur einmal drin.',
   'Already counted: the same ride is in the ledger of {bike}.': 'Schon gezählt: Dieselbe Fahrt steht schon im km-Buch von {bike}.',
   'The Strava bike «{gear}» is your bike {bike} now: choose it below.': 'Das Strava-Velo «{gear}» ist jetzt dein Velo {bike}: Wähle es unten.',
   // B6: a problem already under «Due now» is not listed again under «Problems»
