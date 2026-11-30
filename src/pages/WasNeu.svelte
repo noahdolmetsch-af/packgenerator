@@ -32,6 +32,7 @@
   import { SORTS, sortKey, rowsOf, sortRows, searchRows, newSince, neverTried, messageOn, BANNER_DAYS, PLANNED, LIST_ROWS, NEWS_HREF } from '../lib/know/wasneu.js';
   import { readUses, readUpdate, writeUpdate, readMute, writeMute, readTested, writeTested, readResults } from '../lib/know/wasneuStore.js';
   import TestRow from '../lib/know/TestRow.svelte';
+  import Warum from '../lib/know/Warum.svelte';
   import { stepsOf, filterReleases, matchRelease } from '../lib/logbuch/testrunde.js';
   import { nextTrip } from '../lib/debrief.js';
   import { sortBikes } from '../lib/bikes.js';
@@ -134,7 +135,7 @@
   const day = (iso, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), o);
 
   // SL1: the versions by day (the newest is the card on top), a search, «New for you», one row opens
-  let vq = $state('');
+  let vq = $state(query.get('find') ?? ''); // «Das hat sich hier geändert» (the «?» window of a page) opens the list at one update, found by its PR number
   let only = $state('all');
   let openV = $state(null);
   let active = $state(null);
@@ -227,6 +228,7 @@
         <section class="wn-top" data-newest={current}>
           <VersionNews e={newest} pr={prOf(newest)} card top level={2} id="wn-top-h">
             {#snippet extra()}
+              <Warum id={newest.id} />
               <div class="ich-acts wn-topacts">
                 <a class="btn k hi" href={hrefOf(tryRow?.g) ?? NEWS_HREF} onclick={tryIt} data-news-try>{t('Try it')}<ChevronRight size={16} aria-hidden="true" /></a>
                 {#if newest.test?.length}<button type="button" class="btn k" onclick={showTest}>{t('How to test it')}</button>{/if}
@@ -327,7 +329,7 @@
                   </button>
                   {#if openV === e.version}
                     <div class="wn-vopen">
-                      {#if e.hidden}<p class="wn-vnone" data-test-none>{t('Nothing to test')} · {t('a change nobody sees')}</p>{:else}<VersionNews {e} pr={prOf(e)} level={4} /><TestRow {e} pr={prOf(e)} result={results.get(e.version)?.result ?? null} />{/if}
+                      {#if e.hidden}<p class="wn-vnone" data-test-none>{t('Nothing to test')} · {t('a change nobody sees')}</p>{:else}<VersionNews {e} pr={prOf(e)} level={4} /><Warum id={e.id} /><TestRow {e} pr={prOf(e)} result={results.get(e.version)?.result ?? null} />{/if}
                     </div>
                   {/if}
                 {/snippet}

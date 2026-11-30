@@ -16,6 +16,8 @@
   import HintCard from '../pageinfo/HintCard.svelte';
   import SeitenInhaltListe from '../ui/SeitenInhaltListe.svelte';
   import GehoertDazu from '../know/GehoertDazu.svelte';
+  import HierGeaendert from '../know/HierGeaendert.svelte';
+  import { changedHere } from '../know/hiergeaendert.js';
   import TipsSheet from '../pageinfo/TipsSheet.svelte';
   import { PAGES } from '../pageinfo.js';
   import { helpRows, pagePattern } from '../seiteninhalt.js';
@@ -38,6 +40,9 @@
   let know = $state({});
   let handbook = $state({});
   let loaded = false;
+  // «Das hat sich hier geändert» (Noah 30.11.2026 «5a»): the whole list of updates loads with the first opening too, never at the start
+  let all = $state(null);
+  const changed = $derived(all ? changedHere(all.WHATS_NEW, hash) : []);
   const here = $derived(helpRows(hash, know, handbook));
   const key = $derived(pagePattern(hash) || '#/');
   const isHome = $derived(hash === '' || hash === '#/' || hash === '#');
@@ -49,6 +54,7 @@
       loaded = true;
       loadWissen().then((w) => (know = w));
       loadHandbook().then((h) => (handbook = h.HANDBOOK));
+      import('../whatsnew-all.js').then((m) => (all = m));
     }
     open = true;
     dlg?.showModal();
@@ -94,6 +100,7 @@
       </ul>
     {/if}
     <GehoertDazu {hash} onpick={close} />
+    <HierGeaendert rows={changed} prOf={all?.prOf} onpick={close} />
     {#if !helpHere.hint && !rows.length && !here.length && !isHome}<p class="none">{t('This page has no own help yet. Everything else is in «Help and functions».')}</p>{/if}
     <div class="more">
       <a class="go" href="#/features" onclick={close} data-help-all><b>{t('Help and functions')}</b><small>{t('Everything the app can do, the handbook and how it decides')}</small><ChevronRight size={20} aria-hidden="true" /></a>

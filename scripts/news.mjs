@@ -321,6 +321,56 @@ export function sharedDe(oldDe, text) {
   return out;
 }
 
+/** A line of markdown as plain text: no bold marks, backticks, link syntax; one line, one space. */
+const plain = (s) => String(s).replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+/** Cuts a text at the last word (or sentence) end within `max` characters, with «…» when something was cut. */
+function cut(s, max) {
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('; '));
+  const at = stop > max * 0.5 ? stop + 1 : head.lastIndexOf(' ');
+  return `${head.slice(0, at > 0 ? at : max).replace(/[,;:\s]+$/, '')}…`;
+}
+
+/**
+ * «Warum» of an update (Noah «1a 2a 3a 4a 5a» 30.11.2026, question 2a): why it was built and what Noah decided, read from the update's
+ * own files of the same name: `docs/decisions/<name>.md` (the first point of the decision) and `docs/releases/<name>.md` (its line
+ * «<date> · Auftrag: Noah «…» (Thread «…»)»). Pure: the texts are handed in. Returns { d?, a?, t? } (day, order, why) or null when
+ * the files say nothing of it.
+ *   d – the day of the order («27.11.2026»)   a – the order as written after «Auftrag:»   t – the first point of the decision
+ */
+export function parseWarum(releaseText = '', decisionText = '') {
+  const order = (text) => {
+    const line = String(text).split('\n').slice(0, 8).find((l) => /Auftrag:/.test(l));
+    if (!line) return null;
+    const one = plain(line);
+    return { d: one.match(/\d{1,2}\.\d{1,2}\.\d{4}/)?.[0] ?? '', a: cut(one.slice(one.indexOf('Auftrag:') + 8).trim(), 260) };
+  };
+  const why = (text) => {
+    const point = String(text).split('\n').find((l) => /^- /.test(l));
+    return point ? cut(plain(point.slice(2)), 260) : '';
+  };
+  const o = order(decisionText) ?? order(releaseText);
+  const t = why(decisionText);
+  if (!o && !t) return null;
+  return { ...(o?.d ? { d: o.d } : {}), ...(o?.a ? { a: o.a } : {}), ...(t ? { t } : {}) };
+}
+
+/** The «Warum» of every news file, by its name without «.js»: { name: { d, a, t } }, only where there is something to say. */
+export function warumOfAll(files, dirs = { releases: join(ROOT, 'docs/releases'), decisions: join(ROOT, 'docs/decisions') }) {
+  const read = (dir, name) => {
+    const f = join(dir, `${name}.md`);
+    return existsSync(f) ? readFileSync(f, 'utf8') : '';
+  };
+  const out = {};
+  for (const file of files) {
+    const name = file.replace(/\.js$/, '');
+    const w = parseWarum(read(dirs.releases, name), read(dirs.decisions, name));
+    if (w) out[name] = w;
+  }
+  return out;
+}
+
 function writeNewsSplit(r) {
   const neu = r.news.slice(0, NEW_COUNT);
   const old = r.news.slice(NEW_COUNT);
@@ -365,6 +415,13 @@ function writeNewsSplit(r) {
     '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
     '/** The releases without a visible change («Nothing to test»), newest first: { version, date, time?, pr?, title }. */',
     `export const NEWS_OHNE = ${JSON.stringify(r.ohne ?? [])};`,
+    '',
+  ];
+  // «Warum» (Noah 30.11.2026 «2a»): why each update was built and what Noah decided; loads with the whole list, never with the start.
+  files['warum.gen.js'] = [
+    '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
+    '/** Why an update was built and what Noah decided, by the name of its news file: { d: day, a: the order, t: the first point of the decision }. */',
+    `export const NEWS_WARUM = ${JSON.stringify(warumOfAll(r.news.map((n) => n.file)))};`,
     '',
   ];
   for (const [name, lines] of Object.entries(files)) {
