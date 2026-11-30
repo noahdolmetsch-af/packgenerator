@@ -36,7 +36,7 @@ test('WW-2 Aktiv: from Friday evening the Sunday thread leads to the Wochenrück
   await expect(line).toContainText(T('The week is almost over. Look back at it'));
   await page.screenshot({ path: info.outputPath('ww-freitag.png') });
   await line.click();
-  await expect(page).toHaveURL(/#\/flow\/review/);
+  await expect(page).toHaveURL(/\#\/auswerten\/woche/);
 });
 
 test('WW-3 Aktiv: on Monday the thread looks back at the last week, on Friday noon there is none', async ({ page, context }) => {

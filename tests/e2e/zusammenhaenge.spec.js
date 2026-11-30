@@ -65,7 +65,7 @@ test('Zusammenhänge: speaks from 20 times on with how sure it is, counts before
   await page.goto('./#/flow'); // Aktiv seeds its activities (sauna, meditation, …) once
   await expect(page.locator('main [data-week-glance]')).toBeVisible();
   await put(page, rows());
-  await page.goto('./#/flow/review');
+  await page.goto('./#/auswerten/woche');
   await page.reload();
   const card = page.locator('main [data-zusammenhang]');
   await expect(card.getByRole('heading', { name: T('What goes together in your days') })).toBeVisible();

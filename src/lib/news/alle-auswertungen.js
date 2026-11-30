@@ -3,7 +3,7 @@ export default {
   title: 'One way to all analyses',
   lead: 'Where you see tick figures, a line at the end now leads to Auswerten › Woche, the one place for the analyses.',
   points: [
-    { text: 'Active, Sports year, Week in review and Form and recovery end with the line «All analyses»', go: { href: '#/flow', steps: [{ sel: '[data-alle-auswertungen]' }] } },
+    { text: 'Active, Sports year, Week in review and Form and recovery end with the line «All analyses»', go: { href: '#/flow/form', steps: [{ sel: '[data-alle-auswertungen]' }] } },
     { text: 'The line leads to Auswerten › Woche: your day, your week, the history of your ticks and what stands out', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }] } },
   ],
   small: [{ box: 'new', text: 'Nothing was removed: all old places and addresses stay.' }],

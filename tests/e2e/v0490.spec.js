@@ -162,6 +162,9 @@ test('c) Past trips: one table, the name fixed, filters and a search that finds 
   await main.getByRole('list', { name: 'Art' }).getByRole('button', { name: 'Alle', exact: true }).click();
   // period: Alle shows the older trips too
   await main.getByRole('group', { name: 'Zeitraum' }).getByRole('button', { name: 'Alle' }).click();
+  // Notentest 30.11.2026 (Noah «2b»): a phone shows six trips first; «weitere zeigen» shows the rest
+  const moreTrips = page.locator('[data-trips-more]');
+  if (await moreTrips.count()) await moreTrips.click();
   await expect(row('Alte Seerunde')).toBeVisible();
   // a row opens the trip's debrief
   await row('Herbsttour Hochland').getByRole('link').first().click();

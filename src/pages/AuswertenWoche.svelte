@@ -6,6 +6,7 @@
    * sport as bars (day by day in a week, week by week in a month, month by month in a year), how you recovered in the period
    * against YOUR OWN usual range, and the longest units. The period is the switch of Auswerten (Woche, Monat, Jahr, Alles, own).
    * 27.11.2026 (Noah «3a»): the card «Haken-Verlauf» (flow/HakenVerlauf.svelte, which activity on which day) stands on top of the page, under one shared period switch (flow/HakenZeitraum.svelte, 2a) with «Tagestotal» and «Wochenpensum» (Paket A), and «Was auffällt» (flow/HakenHinweise.svelte, 4a) under them.
+   * 29.11.2026 (Noah «3a»): the Wochenrückblick (lib/flow/WochenRueckblick.svelte) closes the page, with its own week switch.
    * The hours are the same as in the Sports year (flow/einheiten.js, flow/sportjahr.js). Only looking, nothing is judged or saved.
    */
   import { liveQuery } from 'dexie';
@@ -46,6 +47,14 @@
   import '../lib/ich/ich.css';
 
   enterPage('woche');
+  /* the week of the Wochenrückblick below the report: ?w=<day> of the address (‹ › change it) */
+  const readParams = () => new URLSearchParams((location.hash.split('?')[1] ?? '').replace(/#.*$/, ''));
+  let rparams = $state(readParams());
+  $effect(() => {
+    const on = () => (rparams = readParams());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  });
   const today = localDay();
   const q = liveQuery(async () => {
     const [log, activities, acts, usual, ticks, table, { health, declined }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
@@ -202,6 +211,10 @@
       </section>
     {/if}
   {/if}
+
+  <!-- «Planen und Rückschau vereinen» 3a (Noah 27.11.2026 «1b 2b 3a 4a 5a»): the Wochenrückblick lives here now (was #/flow/review, which leads here);
+       its own week (‹ ›, ?w=<day>) is separate from the period of the report above. Loaded only when this page opens. -->
+  {#await import('../lib/flow/WochenRueckblick.svelte') then m}<m.default params={rparams} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 
   <p class="old"><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/trips/rides">{t('Rides')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/flow">{t('Tick off today')} <ChevronRight size={14} aria-hidden="true" /></a></p>
 

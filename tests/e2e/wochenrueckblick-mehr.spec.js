@@ -80,7 +80,7 @@ const put = (page, data) =>
 test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the numbers behind them, new tiles, note and goal', async ({ page, context }, info) => {
   const errors = await open(page, context);
   await put(page, rows());
-  await page.goto('./#/flow/review');
+  await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
   await expect(main.locator('[data-week]')).toHaveAttribute('data-week', MON);
@@ -160,7 +160,7 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   await expect(older.locator('[data-older]')).toHaveCount(8);
   await expect(older.locator('[data-older="2026-10-19"]')).toContainText('3:45');
   await older.locator('[data-older="2026-10-19"] [data-older-open]').click();
-  await expect(page).toHaveURL(/#\/flow\/review\?w=2026-10-19$/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche\?w=2026-10-19$/);
   await page.goBack();
   await expect(main.locator('[data-wr="older"]')).toBeVisible();
   await older.locator('[data-older-course]').click();
@@ -177,7 +177,7 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   await expect(page.locator('[data-wd-head]')).toContainText('55 bpm');
   await expect(page.locator('[data-wd-table] tbody tr')).toHaveCount(8);
   await page.locator('[data-wd-how] a', { hasText: T('Back to the week in review') }).click();
-  await expect(page).toHaveURL(/#\/flow\/review\?w=2026-10-26$/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche\?w=2026-10-26$/);
 
   // the numbers behind an observation
   await main.locator('[data-obs-detail]').first().click();
@@ -186,7 +186,7 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   await expect(page.locator('[data-od-how]')).toContainText(T('How it was worked out'));
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/wochenrueckblick-detail-${info.project.name === 'phone' ? 390 : 1440}.png`, fullPage: true });
   await page.locator('[data-od-how] a', { hasText: T('Back to the week in review') }).click();
-  await expect(page).toHaveURL(/#\/flow\/review\?w=2026-10-26$/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche\?w=2026-10-26$/);
 
   // note and goal: kept after a reload, removable with Undo
   const note = main.locator('[data-wn-note]');
@@ -226,7 +226,7 @@ test('Wochenrückblick: your answers per area and each question, only from three
     ...rows(),
     abAnswers: [ans('erholung.schlaf', MON, 6), ans('erholung.schlaf', addDays(MON, 1), 8), ans('erholung.akku', addDays(MON, 2), 7), ans('spass.stimmung', MON, 7), ans('spass.stimmung', addDays(MON, 3), 9)],
   });
-  await page.goto('./#/flow/review');
+  await page.goto('./#/auswerten/woche');
   await page.reload();
   const a = page.locator('main [data-wr="answers"]');
   await expect(a.locator('[data-answers-days]')).toContainText('Du hast an 4 von');
