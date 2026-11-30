@@ -2,6 +2,14 @@
 
 Stand vor der Aufräumrunde vom 24.11.2026 (Noah «bringe regeln … auf den neusten stand»). Nur Verlauf, keine Regel. Aktuell gilt [regeln.md](regeln.md). Ersetzt eine neue Regel eine alte, kommt die alte hierher, mit Datum.
 
+## Aufgehoben am 30.11.2026 22:05: «Höchstens 3 neue Entwürfe pro Tag» (Block 4)
+
+Noah 30.11.2026 22:05: «ich möchte die regel, dass nur 3 neue themen gleichzeitig, aufheben» (siehe `docs/decisions/keine-grenze-neue-entwuerfe.md`). Die Grenze von Noah 29.11.2026 17:16 und 17:17 galt bis dahin. Der Punkt in `docs/regeln.md` Block 4 bis 30.11.2026 22:05, wörtlich (die Teile ausser der Grenze gelten weiter):
+
+~~~~markdown
+- **Neue Themen: höchstens 3 Entwürfe pro Tag, 1 PR pro fertigem Thema** … **Höchstens 3 neue Entwürfe pro Tag.** Ein neues Thema wird **zuerst nur lokal gebaut**; …
+~~~~
+
 ## Ersetzt am 24.11.2026 17:19: «bei Grün ohne Freigabe online» (Block 5)
 
 Noah 24.11.2026 17:19: «ich möchte für jeden PR vor merge bilder sehen … diese gebe ich frei. das geht an den bündler, und wenn platz ist, geht es online.» Das ersetzt den Normalfall «bei Grün geht alles ohne Freigabe online» für PRs mit sichtbarer Änderung. Die Entscheid-Datei `docs/decisions/alles-freigegeben.md` (23.11.2026) bleibt als Verlauf. Block 5 in der Fassung von 16:58, wörtlich:
