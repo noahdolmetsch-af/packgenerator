@@ -1,6 +1,6 @@
 # Zurück landet an derselben Stelle
 
-PR #… · 30.11.2026 · Auftrag: Noah (Thread «Sichtbares Neuladen und Scroll-Sprünge beheben»)
+PR #1951 · 30.11.2026 · Auftrag: Noah (Thread «Sichtbares Neuladen und Scroll-Sprünge beheben»)
 
 ## Was ist neu
 - «Zurück» und «Vor» bringen jede Seite an die Stelle, die du verlassen hast, auch Heute, das sich in Schritten aufbaut (390 px: vorher von 1500 auf 3435 px verschoben, jetzt 1500; am Computer unverändert). Die Stelle wird gehalten, bis die Seite wieder ihre alte Höhe hat (`src/lib/nav/scrollmem.js`).
