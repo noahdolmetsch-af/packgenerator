@@ -35,16 +35,26 @@ async function shotTop(page, info, name, height = 1500) {
   const width = info.project.name === 'phone' ? 390 : 1440;
   await page.screenshot({ path: `${process.env.SHOTS}/${name}-${width}.png`, fullPage: true, clip: { x: 0, y: 0, width, height: info.project.name === 'phone' ? height : 900 } });
 }
+// Notentest 30.11.2026 (Noah «2b»): the list shows the first ten recipes, «Show … more» shows the rest
+const moreRecipes = async (page) => {
+  const more = page.locator('[data-ko-more]');
+  if (await more.count()) await more.click();
+};
 const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 test('Alltag shows Cooking; the list filters by meal', async ({ page, context }, info) => {
   const errors = await open(page, context, './#/me/alltag');
   await page.locator('[data-alltag-page="kochen"]').click();
   await expect(page.getByRole('heading', { level: 1, name: T('Cooking') })).toBeVisible();
+  await expect(page.locator('[data-ko-recipe]')).toHaveCount(10);
+  await expect(page.locator('[data-ko-more]')).toContainText(String(RECIPES.length - 10));
+  await moreRecipes(page);
   await expect(page.locator('[data-ko-recipe]')).toHaveCount(RECIPES.length);
+  await expect(page.locator('[data-ko-more]')).toHaveCount(0);
   await expect(page.locator(`[data-ko-recipe="${oats.id}"]`)).toContainText(`${nutritionOf(oats).kcal} kcal`);
   await shot(page, info, 'kochen-liste');
   await page.locator('[data-ko-filter="breakfast"]').click();
+  await moreRecipes(page);
   await expect(page.locator('[data-ko-recipe]')).toHaveCount(RECIPES.filter((r) => r.meals.includes('breakfast')).length);
   await page.locator('[data-ko-filter="own"]').click();
   await expect(page.locator('[data-ko-empty]')).toBeVisible();
@@ -112,6 +122,7 @@ test('Groups: filter by a group, put a recipe in, rename, delete with Undo choic
   await page.locator('[data-ko-grp="grill"] [data-ko-grp-delete]').click();
   await page.getByRole('dialog').getByRole('button', { name: T('Delete') }).click();
   await expect(page.locator('[data-ko-filter="g:grill"]')).toHaveCount(0);
+  await moreRecipes(page);
   await expect(page.locator('[data-ko-recipe]')).toHaveCount(RECIPES.length); // back to «All», nothing lost
   await page.locator('[data-ko-grp-reset]').click();
   await expect(page.locator('[data-ko-group-chips] [data-ko-filter]')).toHaveCount(STD_GROUPS.length);

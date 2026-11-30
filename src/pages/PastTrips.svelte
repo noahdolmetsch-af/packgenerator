@@ -42,6 +42,8 @@
   import '../lib/review/review.css';
   import { ChevronLeft, ChevronRight, Upload, Search, ListFilter, Lightbulb, Sun, CloudRain, Cloud, Check, Info, CalendarHeart } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import ShowMore from '../lib/ui/ShowMore.svelte';
+  import { phone } from '../lib/media.svelte.js';
   // SN4+ «SN4 plus»: the columns from Strava, «Spalten» and «In Zahlen»
   import { loadPastActs, loadComments, zonesOf, zoneValues } from '../lib/review/actdata.js';
   import { rowValues, viewOf, shownCols, VIEW_KEY } from '../lib/review/inzahlen.js';
@@ -83,10 +85,19 @@
   const artLabel = $derived(art === 'all' ? t('All|art') : t(ARTNAME[art]));
   const filtered = $derived(art !== 'all' || st !== 'all' || !!q.trim());
 
+  // Notentest 30.11.2026 (Noah «2b»): the table made the page 13 phone screens long; the newest trips first, then «n weitere zeigen»
+  const TRIPS_FIRST = $derived(phone.matches ? 6 : 15);
+  let allTrips = $state(false);
+  const rowsShown = $derived(allTrips ? rows : rows.slice(0, TRIPS_FIRST));
+  $effect(() => {
+    void [mode, art, st, q];
+    allTrips = false;
+  });
+
   /** Month groups, newest first: [{ month, rows }]. */
   const groups = $derived.by(() => {
     const out = [];
-    for (const r of rows) {
+    for (const r of rowsShown) {
       const m = r.start.slice(0, 7);
       if (out.at(-1)?.month !== m) out.push({ month: m, rows: [] });
       out.at(-1).rows.push(r);
@@ -326,6 +337,7 @@
           {/each}
         </table>
       </div>
+      {#if rowsShown.length < rows.length}<ShowMore n={rows.length - rowsShown.length} onclick={() => (allTrips = true)} data-trips-more />{/if}
       <p class="rv-note hint"><Info size={16} aria-hidden="true" /><span>{t('Heart rate, max. heart rate, moving time, elapsed time, Ø km/h and the comment come from Strava; times without Strava from the uploaded ride. Weather and temp. from the forecast saved with the trip. Ø km/h = km over moving time. Without a value it says «–». Tap a comment to see it whole.')}</span></p>
       <p class="rv-note hint"><Info size={16} aria-hidden="true" /><span>{t('Planned trips are not here but under Trips › Overview. «Not ridden» and archived trips count nowhere.')}</span></p>
     {/if}

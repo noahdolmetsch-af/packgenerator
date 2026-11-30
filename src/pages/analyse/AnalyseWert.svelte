@@ -733,11 +733,12 @@
     transform: translateX(4px);
     color: var(--ink-2);
     font-size: var(--fs-label);
-    white-space: nowrap;
-    /* E6: a long name (a bike called like a sentence) stays inside the chart, it must not widen the page */
+    /* E6: a long name (a bike called like a sentence) stays inside the chart, it must not widen the page.
+       Notentest 30.11.2026 (C): it wraps to a second line instead of ending in «…» */
     max-width: 45%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.25;
   }
   .band {
     fill: var(--pz4);
@@ -1101,9 +1102,8 @@
   }
   .tprow .tn small {
     color: var(--ink-3);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* Notentest 30.11.2026 (C): a long line wraps instead of ending in «…» */
+    overflow-wrap: break-word;
   }
   .tprow .tv {
     flex: none;
