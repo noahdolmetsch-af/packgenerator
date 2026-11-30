@@ -295,3 +295,14 @@ describe('Diese Woche aufräumen', () => {
     expect(buildWeek({ ...base, sessions }).hints.some((x) => x.key === 'over')).toBe(false); // no plan, no hint
   });
 });
+
+describe('weekTitle («Woche beliebig blättern»)', () => {
+  it('names this, next and last week, any other by its number', async () => {
+    const { weekTitle } = await import('../src/lib/woche/words.js');
+    expect(weekTitle(0, '2026-11-02')).toBe('This week');
+    expect(weekTitle(1, '2026-11-09')).toBe('Next week');
+    expect(weekTitle(-1, '2026-10-26')).toBe('Last week');
+    expect(weekTitle(-2, '2026-10-19')).toBe('Week 43');
+    expect(weekTitle(10, '2027-01-11')).toBe('Week 2');
+  });
+});
