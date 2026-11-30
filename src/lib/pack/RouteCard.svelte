@@ -19,7 +19,12 @@
   import RoutePois from '../route/RoutePois.svelte';
   import { t, tn, num } from '../i18n.svelte.js';
   import { phone } from '../media.svelte.js';
-  import { routeMinutes, hoursText } from '../komoot.js';
+  import { hoursText } from '../komoot.js';
+  import { tourPace } from './tourpace.js'; // the same riding time as the line «Riding hours» (Noah 30.11.2026 «1a»)
+  import { liveQuery } from 'dexie';
+  import { PACE_KEY } from '../pace.js';
+  import { loadWerte } from '../review/actdata.js';
+  import { db } from '../db.js';
   import { minOf, climbMarks, planClimbs } from '../route/routeclimbs.js';
   import { distKm } from '../route.js';
   import { ChevronRight, Upload } from '@lucide/svelte';
@@ -46,6 +51,9 @@
   });
   // Touren impeccable 4b (Noah 24.11.2026 «1-5a»): the four numbers of the route like the page of a suggestion
   // (distance, ascent, climbs, riding time); the line under the map keeps only the night stops and the places
+  const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
+  const werteQ = liveQuery(() => loadWerte(db));
+  const rideMin = $derived(route ? tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }).minutes : null);
   const hasProfile = $derived(!!route && (route.profile?.length > 1 || !!route.profileFine));
   const climbN = $derived(route && hasProfile ? planClimbs({ route, minGain: minOf(trip) }).length : null);
   const nums = $derived(
@@ -54,7 +62,7 @@
           { key: 'km', value: `${num(Math.round(route.km))}`, unit: 'km', name: t('Distance') },
           route.gainM ? { key: 'gain', value: num(Math.round(route.gainM)), unit: 'Hm', name: t('Ascent') } : null,
           climbN != null ? { key: 'climbs', value: num(climbN), unit: '', name: t('Climbs|race') } : null,
-          routeMinutes(route) ? { key: 'time', value: hoursText(routeMinutes(route)), unit: '', name: t('Riding time') } : null,
+          rideMin ? { key: 'time', value: hoursText(rideMin), unit: '', name: t('Riding time') } : null,
         ].filter(Boolean)
       : [],
   );

@@ -15,7 +15,7 @@ describe('Licht and Sonne on the packing list', () => {
     const trip = { id: 't', startDate: '2026-11-07', days: 1, rideStart: ['15:00'], hours: 5, entries: [{ itemId: 'l1' }] };
     const tip = lightTip(trip, items, place);
     expect(tip.set).toMatch(/^1[67]:\d\d$/);
-    expect(tip.want).toEqual([expect.objectContaining({ kind: 'lamp', onList: true }), expect.objectContaining({ kind: 'vest', onList: false, item: expect.objectContaining({ id: 'v1' }) })]);
+    expect(tip.want).toEqual([expect.objectContaining({ kind: 'lamp', onList: true }), expect.objectContaining({ kind: 'vest', onList: false, item: expect.objectContaining({ id: 'v1' }) }), expect.objectContaining({ kind: 'nightglasses', onList: false, item: null })]);
     expect(lightTip({ ...trip, rideStart: ['08:00'], hours: 3 }, items, place)).toBe(null);
   });
   it('UV from 6 brings sunscreen and sunglasses; on a ski tour from 3 the glacier glasses', () => {
