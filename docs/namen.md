@@ -85,4 +85,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 77 | Die ganze Kopie der App mit erfundenen Daten zum freien Spielen (`?test`) | Testmodus, Demo-Kopie, Staging | **«Testkopie»** (Noah 29.11.2026 «a»); die geführte Spielwiese darin und daneben heisst weiter **«Ausprobieren»** |
 | 78 | Der Ort, an dem du wohnst (Einstellung unter Ich, Wetter, Zug nach Hause, Kleider) | Heimat, Heimort, Heimatort | **«Wohnort»** (Noah 30.11.2026 «5a», UX-Gesamttest). Englisch bleibt «home place». «Heimatkanton» im Neuland ist etwas anderes und bleibt |
 
+| 70 | Der Reiter von Touren, der vorher «Träume» hiess, mit den Chips Erlebt, Als Nächstes und Träume | Träume (als Reiter), Erlebtes, Nächstes | **«Abenteuer»** für den Reiter (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»); die Wunschtouren heissen weiter «Träume» (dritter Chip). «Los» ist der eine Knopf, der einen guten Tag zur Tour macht; «Festhalten» legt ein Abenteuer mit Foto und Zeile ab; «Auslöser» ist das, worauf ein Traum wartet |
+
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
