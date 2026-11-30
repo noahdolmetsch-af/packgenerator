@@ -1,4 +1,5 @@
-// v0.163.x «Pfeile und Ziehen» (Noah 15.10.2026 «2a und b möglich - gilt überall für alles»): every
+// Bereich: Mein Tag
+// «Pfeile und Ziehen» (Noah 15.10.2026 «2a und b möglich - gilt überall für alles»): every
 // sortable list has the arrows and a handle to drag. The pure parts: where a dragged row lands, how the
 // others make room, and the new order for the categories and the activity tiles.
 import { describe, it, expect } from 'vitest';

@@ -1,4 +1,5 @@
-// v0.42.0 "Excel Schritt 2 und Kleiderschrank": the wardrobe, the onion check, the temperature kits,
+// Bereich: Kleider
+// "Excel Schritt 2 und Kleiderschrank": the wardrobe, the onion check, the temperature kits,
 // the border offset and step 2 of the import (kits, blocks, tasks, old trips). Fictional data only.
 import { describe, it, expect } from 'vitest';
 import { wardrobe, isClothing, guessLayer, guessZone, zoneGroup, tempRange, coldest, ridingHours, rainChance, withRainPct, isWet, clothingOffset, felt, chooseKit, kitFits, kitPlan, onionCheck, tempKits, dayMoments } from '../src/lib/wardrobe.js';

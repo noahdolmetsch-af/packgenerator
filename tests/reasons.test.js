@@ -1,4 +1,5 @@
-// v0.27.0 (Noah 1a, AP23 PF02/PF04/PF05/PF10): the reason line of a Pack row.
+// Bereich: Packen
+// Noah 1a, AP23 PF02/PF04/PF05/PF10: the reason line of a Pack row.
 import { describe, it, expect } from 'vitest';
 import { rowReasons, amountReason, amountChecks, listDiff } from '../src/lib/reasons.js';
 

@@ -1,4 +1,5 @@
-// v0.127.0 «Tages-Check» 1 + 2 (mockups T1–T4, Noah 13.10.2026) and WG «Wi gaht's?» takes over the daily
+// Bereich: Wi gaht's und Fragen
+// «Tages-Check» 1 + 2 (mockups T1–T4, Noah 13.10.2026) and WG «Wi gaht's?» takes over the daily
 // check (Noah 14.10.2026 «a) ja, alle drei übernehmen», «ok. freigabe»): on a phone and a computer, in
 // German, with a fixed clock in Europe/Zurich. Back with Noah 18.10.2026 «1 a und b», «2b», «3 a und b»: the
 // pages #/check/morning, …/evening and …/questions are there again (tests in tages-check-seiten.spec.js), the
