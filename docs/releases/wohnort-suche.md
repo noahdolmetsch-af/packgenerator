@@ -1,6 +1,6 @@
 # In der Suche zuerst deine eigenen Sachen
 
-PR #<Nummer> · 30.11.2026 · Auftrag: Noah «5a» (UX-Gesamttest, Thread «Wohnort einheitlich, Suche zeigt Eigenes zuerst»)
+PR #1922 · 30.11.2026 · Auftrag: Noah «5a» (UX-Gesamttest, Thread «Wohnort einheitlich, Suche zeigt Eigenes zuerst»)
 
 ## Was ist neu
 - Suche: Deine Touren, Fahrten, Orte, Velos, Pflege, Notizen, Tagebuch, Logbuch und Vorlagen stehen über den Seiten und Funktionen (`OWN`, `splitOwn` in `src/lib/suche/ordnung.js`, Anzeige in `src/lib/nav/Search.svelte`). «Gotthard» zeigt zuerst die Tour, dann die Funktion «Pässe».
