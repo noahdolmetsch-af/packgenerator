@@ -31,8 +31,8 @@
       {#if !h.wx && h.ready && !h.emptyDevice}
         {#if !h.place}
           <button type="button" class="linkq" aria-expanded={placeOpen} onclick={() => (placeOpen = !placeOpen)}>{t('Set your home place for the weather')}</button>
-          <!-- Alles fertig (Versteckte Funktionen, Noah 24.10.2026 «1a»): the weather page is one tap away without a home place too -->
-          <a class="linkq wxpage" href="#/wetter" data-weather-page>{t('Weather page ›')}</a>
+          <!-- Alles fertig (Noah 24.10.2026 «1a»): the weather page stays one tap away without a home place: the link «Weather at your home place ›»
+               in the date line. Wohnort (Noah 30.11.2026 «5a»): the second link «Weather page ›» here is gone, it led to the same page. -->
         {/if}
       {/if}
       {#if placeOpen}<div class="pf"><HomePlaceForm onchosen={() => (placeOpen = false)} /></div>{/if}
@@ -43,11 +43,6 @@
 </section>
 
 <style>
-  .wxpage {
-    display: inline-flex;
-    align-items: center;
-    margin-left: var(--sp-3);
-  }
   .linkq {
     min-height: 44px;
     padding: 0 2px;

@@ -15,7 +15,7 @@ export default {
   'until {h}:00': 'bis {h} Uhr',
   '{a}–{b}:00': '{a}–{b} Uhr',
   'Tomorrow {min}–{max}°': 'Morgen {min}–{max}°',
-  'Set your home place: then the weather shows here.': 'Heimort setzen: dann steht hier das Wetter.',
+  'Set your home place: then the weather shows here.': 'Wohnort festlegen: dann steht hier das Wetter.',
   'Set out for today': 'Heute vorgenommen',
   'done|goal': 'erledigt',
   'open|goal': 'offen',

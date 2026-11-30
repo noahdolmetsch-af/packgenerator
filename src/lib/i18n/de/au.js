@@ -40,7 +40,7 @@ export default {
   'like your last {n} trips of {d} days · you can change it': 'wie deine letzten {n} Touren mit {d} Tagen · ändern möglich',
   'the bike of your last trip · you can change it': 'das Velo deiner letzten Tour · ändern möglich',
   'the bike of the open trip · you can change it': 'das Velo der offenen Tour · ändern möglich',
-  'from your home place · you can change it': 'aus deiner Heimat · ändern möglich',
+  'from your home place · you can change it': 'von deinem Wohnort · ändern möglich',
   'This name already exists ({when}).': 'Name gibt es schon ({when}).',
   'This name already exists.': 'Name gibt es schon.',
   'Suggestion: «{name}»': 'Vorschlag: «{name}»',
