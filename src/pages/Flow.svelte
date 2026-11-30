@@ -269,15 +269,14 @@
         <div class="col">
           <Sec id="week-h" title={t('This week')} sub={t('your ticks and fixed dates · a tap plans the week')}>
             <WeekGlance acts={data.acts} {states} log={data.log} {today} />
-            <!-- «Aktiv und Auswerten» 3a (Noah 03.11.2026): the way to the Wochenrückblick and the training plans starts here;
+            <!-- «Aktiv und Auswerten» 3a (Noah 03.11.2026): the way to the Wochenrückblick starts here; «Planen und Rückschau vereinen» 4a (Noah 27.11.2026):
+                 two links, «Meine Woche» (Training › Woche with the tabs Mein Trainingsplan and Trainingspläne) and the Wochenrückblick;
                  from Friday evening to Monday the Sunday thread says the week is nearly over -->
             {#if faden}<a class="faden" href="#/auswerten/woche" data-week-faden>{t(faden.text)}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
             <div class="wklinks">
               <a class="btn btn-link sm" href="#/flow/geschafft" data-to-geschafft>{t('Done|page')}<ChevronRight size={16} aria-hidden="true" /></a>
+              <a class="btn btn-link sm" href="#/flow/training" data-to-planen>{t('My week|plan')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/auswerten/woche" data-to-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
-              <a class="btn btn-link sm" href="#/flow/plans" data-to-plans>{t('Training plans')}<ChevronRight size={16} aria-hidden="true" /></a>
-              <a class="btn btn-link sm" href="#/flow/wochenplan" data-to-wochenplan>{t('Weekly plan')}<ChevronRight size={16} aria-hidden="true" /></a>
-              <a class="btn btn-link sm" href="#/flow/trainingsplan" data-to-trainingsplan>{t('My training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
             </div>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />
