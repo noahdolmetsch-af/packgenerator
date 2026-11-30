@@ -6,7 +6,7 @@ import { seedActs } from '../src/lib/flow.js';
 import { planTicks, prefsOf } from '../src/lib/stravaticks.js';
 import { withStravaRides } from '../src/lib/kmbook.js';
 import { rideKmByDay } from '../src/lib/flow/msdata.js';
-import { BUILTIN, withBuiltin, withoutRule, rulesOf, splitAuto } from '../src/lib/flow/fitbitauto.js';
+import { BUILTIN, withBuiltin, withoutRule, rulesOf, triage } from '../src/lib/flow/fitbitauto.js';
 import { suggestions, entryOf } from '../src/lib/flow/fitbittraining.js';
 import { yearSums } from '../src/lib/flow/yeargoals.js';
 import { tickSameSession } from '../src/lib/flow/dieselbe.js';
@@ -39,22 +39,21 @@ describe('spinning of the watch counts by itself (2a)', () => {
   it('a spinning workout without a Strava ride is counted by the start rule, with the minutes of the watch', () => {
     const list = suggestions({ health, acts, log: [], activities: [], handled: [], today });
     expect(list.map((s) => [s.actId, s.min])).toEqual([['spin', 62]]);
-    const { auto, ask } = splitAuto(list, withBuiltin({}), acts);
+    const { auto, doubts, older } = triage(list, withBuiltin({}), acts);
     expect(auto.length).toBe(1);
-    expect(ask.length).toBe(0);
+    expect(doubts.length + older.length).toBe(0);
     expect(entryOf(auto[0], acts.find((a) => a.id === 'spin')).via).toBe('fitbit');
   });
-  it('the start rule counts only the last days; older workouts are asked about as before', () => {
+  it('counting by itself starts at the first day; older workouts wait for one button', () => {
     const list = suggestions({ health, acts, log: [], activities: [], handled: [], today });
-    const opt = { saved: {}, from: '2026-11-23' };
-    expect(splitAuto(list, withBuiltin({}), acts, opt).ask.length).toBe(1);
-    expect(splitAuto(list, withBuiltin({}), acts, { saved: {}, from: '2026-11-10' }).auto.length).toBe(1);
+    expect(triage(list, withBuiltin({}), acts, { saved: {}, from: '2026-11-23' }).older.length).toBe(1);
+    expect(triage(list, withBuiltin({}), acts, { saved: {}, from: '2026-11-10' }).auto.length).toBe(1);
     // a rule the person saved counts every day
-    expect(splitAuto(list, withBuiltin({ spinning: 'spin' }), acts, { saved: { spinning: 'spin' }, from: '2026-11-23' }).auto.length).toBe(1);
+    expect(triage(list, withBuiltin({ spinning: 'spin' }), acts, { saved: { spinning: 'spin' }, from: '2026-11-23' }).auto.length).toBe(1);
   });
   it('a stopped rule asks again', () => {
     const list = suggestions({ health, acts, log: [], activities: [], handled: [], today });
-    expect(splitAuto(list, withBuiltin({ spinning: '-' }), acts).ask.length).toBe(1);
+    expect(triage(list, withBuiltin({ spinning: '-' }), acts).doubts.length).toBe(1);
   });
   it('a Strava ride of the same time covers the workout: no tick of its own', () => {
     const covered = [{ day: '2026-11-17', time: '09:05', start: '2026-11-17T08:05:00Z', elapsedS: 3500, movingS: 3400, type: 'VirtualRide' }];

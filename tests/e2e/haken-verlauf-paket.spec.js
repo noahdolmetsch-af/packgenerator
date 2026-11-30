@@ -1,5 +1,5 @@
 // Bereich: Auswerten und Analyse
-// Paket «Haken-Verlauf» (Noah 29.11.2026): the list with day, time and device, «Woher kommt die Zahl?», the self-test, «Immer so zählen».
+// Paket «Haken-Verlauf» (Noah 29.11.2026): the list with day, time and device, «Woher kommt die Zahl?», the self-test, «Von selbst zählen».
 // German, phone + desktop, fictional ticks, the clock on Friday 9 October 2026.
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -168,29 +168,25 @@ test('Selbsttest: clean data says all agree', async ({ page, context }) => {
   expect(errors).toEqual([]);
 });
 
-test('Immer so: a rule makes the watch workouts count by themselves and can be stopped', async ({ page, context }, info) => {
+test('Von selbst: clear watch workouts count by themselves, can be seen in the list and the type can be stopped', async ({ page, context }, info) => {
   const healthDays = [{ date: addDays(TODAY, -2), exercises: [{ type: 'OTHER', name: 'Sport', start: '18:00', end: '18:50', min: 50 }] }, { date: addDays(TODAY, -3), exercises: [{ type: 'OTHER', name: 'Aerobic Workout', start: '07:00', end: '07:40', min: 40 }] }];
   const errors = await open(page, context, './#/flow', { healthDays });
-  const card = page.locator('[data-fitbit-zaehlen]');
-  await expect(card).toBeVisible();
-  const auto = card.locator('[data-fz-auto="gym"]');
-  await expect(auto).toBeVisible();
-  expect((await auto.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await press(auto, info);
-  // both workouts count by themselves: no row waits any more, the rule stands at the end of the card (or the card is gone)
-  await expect(card.locator('[data-fz-row]')).toHaveCount(0);
+  // both workouts are clear (10 to 180 minutes, the last days): they count by themselves, nothing is asked
+  await expect(page.locator('[data-fitbit-zaehlen]')).toHaveCount(0);
   await page.goto('./#/flow/sports');
   await ready(page);
   const rules = page.locator('[data-fz-rules]');
   await expect(rules).toBeVisible();
   await expect(rules.locator('[data-fz-rule="gym"]')).toContainText(T('counts for «{name}»').replace('{name}', 'Gym'));
+  const stop = page.locator('[data-fz-stop="gym"]');
+  expect((await stop.boundingBox()).height).toBeGreaterThanOrEqual(44);
   // the list says where the ticks came from
   await page.goto('./#/auswerten/woche');
   await ready(page);
   await press(page.locator('[data-hv-ansicht] [role="radio"]').nth(1), info);
   await expect(page.locator('[data-hv-source="fitbit"]')).toHaveCount(2);
   await expect(page.locator('[data-hv-source="fitbit"]').first()).toContainText(T('counted automatically|hv'));
-  // stop the rule: workouts of the same type are asked about again, the ticks already made stay
+  // stop this kind: nothing is counted by itself for it any more, the ticks already made stay
   await page.goto('./#/flow/sports');
   await ready(page);
   await press(page.locator('[data-fz-stop="gym"]'), info);
