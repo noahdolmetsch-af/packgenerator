@@ -1,6 +1,6 @@
 # Zahlen-Wächter: derselbe Wert an jedem Ort (Nachtlauf)
 
-PR #1924 · 30.11.2026 · Auftrag: Noah «ja» zum Zahlen-Wächter (30.11.2026 16:58)
+PR #1926 · 30.11.2026 · Auftrag: Noah «ja» zum Zahlen-Wächter (30.11.2026 16:58)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur ein neuer Test im Nachtlauf: `tests/e2e/gesamttest/zahlen-waechter.spec.js`.
