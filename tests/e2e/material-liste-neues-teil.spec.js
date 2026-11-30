@@ -1,8 +1,9 @@
-// v0.23.0 (AP08, AP09): Gear shows search and items before the weight analyses; a new item needs
+// Bereich: Material
+// Gear shows search and items before the weight analyses; a new item needs
 // only name, category and status (weight may stay empty = not weighed); zero results offer to add
 // what was searched for. Changing the category of an item keeps its ID and every link to it, also
 // after a reload. Fictional data only (gear-fixture.json, test_data_gtp_…).
-// v0.23.1 (Noah 5b): the category change runs on the phone too (its read-only view has the category
+// Noah 5b: the category change runs on the phone too (its read-only view has the category
 // next to the weight).
 import { test, expect } from './clock.js';
 import { pickLook } from './gear-look.js';

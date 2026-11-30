@@ -1,6 +1,7 @@
-// v0.63.0 «Material-Detail ruhig» (Noah 1a-3a): the item window shows the name and one summary line;
+// Bereich: Material
+// «Material-Detail ruhig» (Noah 1a-3a): the item window shows the name and one summary line;
 // every other part is a row that folds away, one open at a time (the building blocks folded too).
-// v0.72.0 «Feinschliff» (Noah 1a-3a): the summary line says weight, how it comes, place and usage;
+// «Feinschliff» (Noah 1a-3a): the summary line says weight, how it comes, place and usage;
 // the weight field is the first row «Gewicht», with the lighter alternatives (bars, a card per
 // suggestion, «Als Alternative merken», «Passt nicht» and Undo). An empty «Nie gebraucht» shows a
 // green check, three numbers and «Auf dem Weg dahin» with dots and «Zu Hause lassen».
