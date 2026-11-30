@@ -8,7 +8,7 @@
  * watch is never asked (Noah 27.11.2026), pieces of one workout are asked once.
  */
 import { WORD_FEEL } from '../training.js';
-import { coveredBy, fitFamily, isWalk, joinPieces } from './dieselbe.js';
+import { coveredBy, fitFamily, isWalk, joinPieces, tooLong } from './dieselbe.js';
 
 export const HEALTH_FEEL_KEY = 'training.healthfeel';
 const MAX = 200;
@@ -20,7 +20,51 @@ export const exKey = (date, e) => `${date}|${e?.start ?? ''}|${e?.type ?? ''}`;
 /** The answers map of the stored setting value (anything else reads as none). */
 export function mapOf(value) {
   const m = value && typeof value === 'object' && value.map && typeof value.map === 'object' ? value.map : {};
-  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true)));
+  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0)));
+}
+
+/**
+ * «Wie lange war es wirklich?» (Noah 30.11.2026 «1a»): the minutes a person gave a recording of the watch that was too long to be real
+ * (dieselbe.js tooLong), kept in the same setting under { fix: minutes }. A workout with a fix counts with these minutes (`fixed: true`).
+ */
+export const fixOf = (value, date, e) => mapOf(value)[exKey(date, e)]?.fix ?? null;
+/** The new setting value with the minutes kept for a workout (null or 0 takes them back). The answers stay. */
+export function withFix(value, key, min) {
+  const map = mapOf(value);
+  const n = Math.round(Number(min));
+  if (n > 0 && n <= 1440) map[key] = { ...(map[key] ?? {}), fix: n };
+  else if (map[key]) {
+    const { fix, ...rest } = map[key]; // eslint-disable-line no-unused-vars
+    if (Object.keys(rest).length) map[key] = rest;
+    else delete map[key];
+  }
+  return { v: 1, map };
+}
+/** One day's workouts with the corrections applied: a recording that was too long counts with the minutes the person gave. */
+export function saneExercises(date, exercises = [], value = null) {
+  const map = mapOf(value);
+  return (exercises ?? []).map((e) => {
+    const fix = e && tooLong(e) ? map[exKey(date, e)]?.fix : null;
+    return fix > 0 ? { ...e, min: fix, end: null, fixed: true, km: undefined } : e;
+  });
+}
+/**
+ * The recordings of the watch that are too long to be real, and the ones the person corrected, newest first (the card «Uhr-Aufzeichnung»
+ * on Auswerten › Woche): [{ key, date, name, min (as recorded), fix (minutes given or null) }].
+ */
+export function longRecordings(rows = [], value = null) {
+  const map = mapOf(value);
+  const out = [];
+  for (const r of rows ?? []) {
+    if (!r?.date || !Array.isArray(r.exercises)) continue;
+    for (const e of r.exercises) {
+      if (!e || !tooLong(e)) continue;
+      const key = exKey(r.date, e);
+      if (isWalk(e)) continue; // a plain walk never counts anyway
+      out.push({ key, date: r.date, name: e.name ?? '', min: Math.round(e.min), fix: map[key]?.fix ?? null });
+    }
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** The word kept for a workout, or null. */
@@ -42,10 +86,10 @@ export function healthAllToAsk(rows = [], acts = [], value = null, today = '', s
   const list = [];
   for (const r of rows) {
     if (!r || !DAY_RE.test(String(r.date)) || r.date < from || r.date > today || !Array.isArray(r.exercises)) continue;
-    for (const e of joinPieces(r.exercises)) {
+    for (const e of joinPieces(saneExercises(r.date, r.exercises, value))) {
       if (!e || !(e.min > 0) || isWalk(e)) continue;
       const key = exKey(r.date, e);
-      if (map[key] || onStrava(r.date, e, acts)) continue;
+      if (map[key]?.w || map[key]?.skip || onStrava(r.date, e, acts)) continue;
       list.push({ key, date: r.date, ...e });
     }
   }
@@ -61,11 +105,11 @@ export const healthToAsk = (rows, acts, value, today, shift) => healthAllToAsk(r
  */
 export function withAnswer(value, key, answer) {
   const map = mapOf(value);
-  if (answer === 'later') map[key] = { skip: true };
-  else if (answer in WORD_FEEL) {
-    if (map[key]?.w === answer) delete map[key];
-    else map[key] = { w: answer };
-  } else delete map[key];
+  const fix = map[key]?.fix > 0 ? { fix: map[key].fix } : null; // the minutes given to a too long recording stay
+  const put = (v) => (v || fix ? (map[key] = { ...(fix ?? {}), ...(v ?? {}) }) : delete map[key]);
+  if (answer === 'later') put({ skip: true });
+  else if (answer in WORD_FEEL) put(map[key]?.w === answer ? null : { w: answer });
+  else put(null);
   const keys = Object.keys(map).sort();
   for (const k of keys.slice(0, Math.max(0, keys.length - MAX))) delete map[k];
   return { v: 1, map };

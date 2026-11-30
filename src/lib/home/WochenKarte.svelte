@@ -129,7 +129,7 @@
         <p class="ln" data-wk-waiting>{tn(kmRow.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}</p>
       {/if}
       {#if kmRow?.watch?.n}
-        <p class="ln" data-wk-watch>{tn(kmRow.watch.n, 'The watch knows {n} workout ({h} h) that is not counted yet.', 'The watch knows {n} workouts ({h} h) that are not counted yet.', { h: hmm(kmRow.watch.min * 60) })} <a href="#/flow/sports">{t('Count them?')}</a></p>
+        <p class="ln" data-wk-watch>{tn(kmRow.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: hmm(kmRow.watch.min * 60) })}</p>
       {/if}
     {/if}
     {#if any && calc}<p class="ln"><button type="button" class="where" onclick={() => (whereOpen = true)} data-wk-where-open>{t('Where from?')}</button></p>{/if}
@@ -141,7 +141,7 @@
       <p class="ln" data-wk-news><b>{t('New in the app:')}</b> {news === 1 ? t('1 change this week') : t('{n} changes this week', { n: news })} · <a href={NEWS_HREF}>{t('What is new')}</a></p>
     {/if}
     <div class="acts">
-      {#if any}<a class="btn hi" href="#/flow/review" onclick={opened} data-wk-go>{t('Open the review')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
+      {#if any}<a class="btn hi" href="#/auswerten/woche" onclick={opened} data-wk-go>{t('Open the review')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
       <a class="btn" href="#/week" onclick={opened} data-wk-plan><CalendarCheck size={16} aria-hidden="true" />{week.isSunday ? t('Plan next week') : t('Plan the week')}</a>
       <button type="button" class="btn q" onclick={away} data-wk-today>{t('Not today|mask')}</button>
     </div>

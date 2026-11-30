@@ -2,7 +2,7 @@
  * Package G «Daten kommen von selbst» (#231–#233): the other sources of the data milestones
  * (flowms.js dataMilestones), from the rows as stored. Pure functions; data.svelte.js reads the tables.
  *
- * - rideKm (#231): the km of every ride once. The bikes' ledger (kmBook: counted entries of kind
+ * - rideKm (#231, widened 30.11.2026): the km of every ride once, as «Diese Woche» counts them (see rideKmByDay). The bikes' ledger (kmBook: counted entries of kind
  *   'ride': files, Strava CSV, Strava sync, by hand, a trip's km from the debrief) plus the Strava
  *   rides of «Training» that have no ledger entry (a ride before a bike's start point, a ride without a
  *   bike). A Strava ride known to the ledger (same Strava id, or same day and km) counts by its entry,
@@ -20,7 +20,7 @@ import { checkOf } from '../flowcheck.js';
 import { partInfo } from '../care.js';
 import { tripEnd } from '../tripstate.js';
 import { isTestTrip } from '../testname.js';
-import { notIgnored } from '../kmbook.js';
+import { notIgnored, counts, inStartKm, onePerStravaId, waitsInStrava } from '../kmbook.js';
 import { logOf, starWeeks } from '../training/wochenlog.js';
 
 const INDOOR = /virtual|indoor|trainer/i;
@@ -30,11 +30,21 @@ const add = (m, d, v) => {
 };
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
 
-/** km per day: the counted ledger rides, plus the Strava rides the ledger does not know. */
-export function rideKmByDay(book = [], acts = [], ignore = []) {
+/**
+ * km per day: the list of rides «Diese Woche» and the year goal use (kmbook.js withStravaRides): the counted ledger rides, a ride inside a bike's start
+ * value (it was ridden, kmbook.js inStartKm), a ride that still waits in «Zum Prüfen» (Noah 30.11.2026 «3a»: the card names how much of it waits),
+ * and the Strava rides the ledger does not know. Each Strava ride once (onePerStravaId). `wait` (optional Map) is filled with the part that waits.
+ */
+export function rideKmByDay(book = [], acts = [], ignore = [], wait = null) {
   const out = new Map();
   const rides = (book ?? []).filter((e) => e?.kind === 'ride');
-  for (const e of rides) if (e.state === 'counted') add(out, e.date, e.km);
+  for (const e of onePerStravaId(rides)) {
+    if (counts(e) || (e.source === 'strava' && inStartKm(e))) add(out, e.date, e.km);
+    else if (waitsInStrava(e)) {
+      add(out, e.date, e.km);
+      if (wait) add(wait, e.date, e.km);
+    }
+  }
   const ids = new Set(rides.filter((e) => e.stravaId).map((e) => String(e.stravaId)));
   const near = (a) => rides.some((e) => e.state !== 'removed' && e.date === a.day && Math.abs((Number(e.km) || 0) - (Number(a.km) || 0)) <= Math.max(1, 0.03 * (Number(a.km) || 0)));
   for (const a of notIgnored(acts ?? [], ignore)) {
@@ -43,6 +53,13 @@ export function rideKmByDay(book = [], acts = [], ignore = []) {
     if (near(a)) continue;
     add(out, a.day, a.km);
   }
+  return out;
+}
+
+/** The minutes of movement per day of a list of units (flow/einheiten.js, the numbers of Auswerten). */
+export function unitMinByDay(units = []) {
+  const out = new Map();
+  for (const u of units ?? []) add(out, u?.day, u?.min);
   return out;
 }
 
@@ -121,9 +138,12 @@ export function planStars(rawLog) {
 }
 
 /** Everything msContext({ extra }) needs, from the rows as stored. */
-export function msExtra({ book = [], acts = [], ignore = [], health = [], checks = [], answers = [], trips = [], debriefs = [], bikes = [], weeklog = null } = {}) {
+export function msExtra({ book = [], acts = [], ignore = [], health = [], checks = [], answers = [], trips = [], debriefs = [], bikes = [], weeklog = null, units = null } = {}) {
+  const rideWait = new Map();
   return {
-    rideKm: rideKmByDay(book, acts, ignore),
+    rideKm: rideKmByDay(book, acts, ignore, rideWait),
+    rideWait,
+    unitMin: units ? unitMinByDay(units) : null,
     ...healthMaps(health),
     checkDays: checkDaysOf(checks, answers),
     packOk: packOkDays(trips, debriefs),

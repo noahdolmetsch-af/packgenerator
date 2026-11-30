@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
-import { scope, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs } from '../scripts/ci-scope.mjs';
+import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs } from '../scripts/ci-scope.mjs';
 
 describe('ci-scope: which phone tests a PR needs', () => {
   it('docs and news only: no phone tests', () => {
@@ -53,11 +53,29 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
   it('a shared test helper is app code for the map (it reaches the specs that import it)', () => {
     expect(scope(['tests/e2e/clock.js'], () => ['tests/e2e/a.spec.js']).mode).toBe('specs');
   });
-  it('too many specs (a file nearly every spec reaches): the Kern alone', () => {
+  it('too many specs (the files together reach more than MAX_SPECS): every spec runs, no label «voll» needed (Noah 30.11.2026)', () => {
     const many = Array.from({ length: MAX_SPECS + 1 }, (_, i) => `tests/e2e/s${i}.spec.js`);
-    const r = scope(['src/pages/Lend.svelte'], () => many);
+    const r = scope(['src/pages/Lend.svelte', 'tests/e2e/own.spec.js'], () => many, () => [...many, ...CORE_SPECS]);
     expect(r.mode).toBe('specs');
-    expect(r.specs).toEqual([...CORE_SPECS].sort());
+    expect(r.specs).toEqual([...new Set([...many, ...CORE_SPECS, 'tests/e2e/own.spec.js'])].sort());
+    expect(r.parts).toBe(5);
+  });
+  it('exactly MAX_SPECS specs still run only the mapped ones and the Kern', () => {
+    const few = Array.from({ length: MAX_SPECS }, (_, i) => `tests/e2e/s${i}.spec.js`);
+    const r = scope(['src/pages/Lend.svelte'], () => few, () => { throw new Error('not asked'); });
+    expect(r.specs).toEqual([...new Set([...few, ...CORE_SPECS])].sort());
+  });
+  it('a start file (the map says null for it) no longer cancels the specs of the PR\'s other files (PR 1904, Noah 30.11.2026)', () => {
+    const map = (changed) => (changed[0] === 'src/pages/Home.svelte' ? null : ['tests/e2e/v0490.spec.js', 'tests/e2e/trips-0301.spec.js']);
+    const r = scope(['src/pages/Home.svelte', 'src/lib/trips/PastTrips.svelte'], map);
+    expect(r.mode).toBe('specs');
+    expect(r.specs).toEqual([...new Set([...CORE_SPECS, 'tests/e2e/trips-0301.spec.js', 'tests/e2e/v0490.spec.js'])].sort());
+  });
+  it('mappedPerFile asks one file at a time, skips null and returns each spec once, sorted', () => {
+    const asked = [];
+    const map = (changed) => { asked.push(changed); return changed[0] === 'a.js' ? ['y.spec.js', 'x.spec.js'] : changed[0] === 'b.js' ? null : ['x.spec.js']; };
+    expect(mappedPerFile(['a.js', 'b.js', 'c.js'], map)).toEqual(['x.spec.js', 'y.spec.js']);
+    expect(asked).toEqual([['a.js'], ['b.js'], ['c.js']]);
   });
   it('parts: one per 20 specs, 1 to 5', () => {
     expect(partsFor(['a'])).toBe(1);
@@ -195,7 +213,7 @@ describe('ci-scope: shared parts run the Wächter and the specs that hang on the
   });
   it('the PRs of the red night of 26.11. would have run their dependents (side bar: 1759; window foot: 1762)', () => {
     const nav = sharedSpecs(['src/lib/nav/SideBar.svelte']).specs;
-    for (const n of ['ausstattung', 'taschen-setups', 'setup-rig', 'velos-material-bereich', 'head', 'bedienregeln']) expect(nav, n).toContain(`tests/e2e/${n}.spec.js`);
+    for (const n of ['ausstattung', 'taschen-setups', 'setup-rig', 'velos-material-bereich', 'kopfleiste-hell', 'bedienregeln']) expect(nav, n).toContain(`tests/e2e/${n}.spec.js`);
     const win = sharedSpecs(['src/lib/ui/Form.svelte']).specs;
     for (const n of ['daumen', 'fenster-nie-abgeschnitten']) expect(win, n).toContain(`tests/e2e/${n}.spec.js`);
     expect(nav.length).toBeLessThan(120); // narrow enough: not the whole suite

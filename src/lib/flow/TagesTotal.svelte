@@ -76,11 +76,14 @@
   {#if none}
     <p class="det" data-tt-none>{t('No movement in the last 90 days yet. Tick a sport on Active or connect Strava, and this chart fills itself.')} <a href="#/flow">{t('To Active')}</a></p>
   {:else}
-    <BarChart id="tagestotal" {initial} {cols} {readout} {table} unit="min" goal={res.typical != null ? { v: res.typical, text: t('typical day') } : null} label={t('Minutes of movement per day: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
-    {#if hasEstimate}
+    <BarChart id="tagestotal" {initial} {cols} {readout} {table} unit="min" goal={res.typical != null ? { v: res.typical } : null} label={t('Minutes of movement per day: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
+    {#if hasEstimate || res.typical != null}
       <ul class="lg" data-tt-legend>
-        <li><i style:background={MEASURED}></i>{t('measured')}</li>
-        <li><i style:background={ESTIMATED}></i>{t('estimated with the usual duration («ca.»)')}</li>
+        {#if hasEstimate}
+          <li><i style:background={MEASURED}></i>{t('measured')}</li>
+          <li><i style:background={ESTIMATED}></i>{t('estimated with the usual duration («ca.»)')}</li>
+        {/if}
+        {#if res.typical != null}<li data-tt-typical><i class="dash"></i>{t('typical day')}: {num(res.typical)} min</li>{/if}
       </ul>
     {/if}
     <p class="lead" data-tt-sentence><b>{lead}</b> {second}</p>
@@ -136,5 +139,11 @@
     height: 10px;
     border-radius: 50%;
     flex: none;
+  }
+  .lg i.dash {
+    width: 18px;
+    height: 0;
+    border-radius: 0;
+    border-top: 2px dashed var(--ink-3);
   }
 </style>

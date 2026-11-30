@@ -43,25 +43,25 @@ async function open(browser, info, trip, hash = '#/pack') {
 }
 const top = async (loc) => Math.round(await loc.evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
 
-test('Tour-Seite: the packing list stands before the conditions, the guess and the tip; the chips are one row with All n', async ({ browser }, info) => {
+test('Tour-Seite: the route stands before the list, the list before the guess and the tip; the chips are one row with All n', async ({ browser }, info) => {
   const { ctx, page, errors } = await open(browser, info, TRIP.tent);
   const main = page.locator('main');
   const list = main.locator('.list-head');
   await expect(list).toBeVisible();
   const listY = await top(list);
-  // the list stands high: a Wächter, not a length rule (the card «Gehört zu» above the title is still open; the aim is 700 px once it is a closed line)
-  expect(listY, 'Packliste vor 1200 px').toBeLessThan(phone(info) ? 1200 : 900);
-  // before the list: the head, the core line with its chips, the line for the weather, «Ready to go?»; no band «Alles bleibt änderbar»
+  // the route comes first (Noah 30.11.2026 «4a»): the route card stands before the list; «Ready to go?» is the last card, after the list
+  const rc = main.locator('section.rc').first();
+  if (await rc.count()) expect(await top(rc)).toBeLessThan(listY);
   await expect(main.locator('.trip-band .stn')).toHaveCount(0);
   expect(await top(main.locator('[data-core-line]'))).toBeLessThan(listY);
-  expect(await top(main.locator('details.ampel'))).toBeLessThan(listY);
-  // after the list: the conditions (on a phone), the guess for the effort, power, the tip
+  expect(await top(main.locator('details.ampel'))).toBeGreaterThan(listY);
+  // after the list: the guess for the effort, power, the tip; on a phone the conditions (time and weather) stand before the list
   expect(await top(main.locator('[data-expect]'))).toBeGreaterThan(listY);
-  if (phone(info)) expect(await top(main.locator('.cond'))).toBeGreaterThan(listY);
+  if (phone(info)) expect(await top(main.locator('.cond'))).toBeLessThan(listY);
   // the row «On this page» of the help card is gone; one row of chips and «Alle n» stand in its place
   await expect(main.locator('[data-onpage="pack"]')).toHaveCount(0);
   const nav = main.locator('[data-core-line]').getByRole('navigation', { name: T('Jump to') });
-  expect(await nav.locator('button').count()).toBeLessThanOrEqual(4);
+  expect(await nav.locator('button').count()).toBeLessThanOrEqual(6); // the five questions and «Alle n»
   await expect(nav.locator('[data-jump-all]')).toContainText(/Alle \d+/);
   expect((await sideways(page)).wide).toEqual([]);
   if (SHOTS) {
@@ -87,7 +87,7 @@ test('Tour-Seite: the packing list stands before the conditions, the guess and t
   await ctx.close();
 });
 
-test('Tour-Seite: the line for weather and onion goes to the conditions; the weight comes before the route', async ({ browser }, info) => {
+test('Tour-Seite: the line for weather and onion goes to the conditions; the route comes before the weight', async ({ browser }, info) => {
   const { ctx, page, errors } = await open(browser, info, TRIP.tent);
   const main = page.locator('main');
   const line = main.locator('[data-weather-line]');
@@ -96,12 +96,14 @@ test('Tour-Seite: the line for weather and onion goes to the conditions; the wei
   await tap(line, info);
   await expect(page.locator(':focus')).toBeInViewport();
   if (phone(info)) {
-    // below the list the weight and the bike with its bags come before the route
+    // the route and the bike with its bags come first, the weight stands after the list
     const wc = await top(main.locator('section.wc').first());
     const rc = await top(main.locator('section.rc').first());
     const tb = await top(main.locator('section.tbike').first());
-    expect(wc).toBeLessThan(tb);
-    expect(tb).toBeLessThan(rc);
+    const list = await top(main.locator('.list-head'));
+    expect(rc).toBeLessThan(tb);
+    expect(tb).toBeLessThan(list);
+    expect(list).toBeLessThan(wc);
     if (SHOTS) {
       await main.locator('section.wc').first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70));
       await page.screenshot({ path: `${SHOTS}/tour-unten-${info.project.name}.png` });

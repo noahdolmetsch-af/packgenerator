@@ -26,6 +26,8 @@
   import { rangeOf, labelOf } from '../lib/flow/zeitraum.js';
   import { db } from '../lib/db.js';
   import { einheiten, looseLabel } from '../lib/flow/einheiten.js';
+  import { watchUnits } from '../lib/flow/uhreinheiten.js';
+  import { watchInput } from '../lib/flow/uhrquelle.js';
   import { USUAL_KEY, usualMap } from '../lib/flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { GOAL_KEY, goalOf } from '../lib/training.js';
@@ -43,11 +45,11 @@
   enterPage('sportjahr');
   const today = localDay();
   const q = liveQuery(async () => {
-    const [log, activities, acts, usual, ticks, goal] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), db.settings.get(GOAL_KEY)]);
-    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, goal: goalOf(goal?.value) };
+    const [log, activities, acts, usual, ticks, goal, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), db.settings.get(GOAL_KEY), watchInput()]);
+    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, goal: goalOf(goal?.value), watch: watchUnits({ rows: health, activities, acts, log, declined, value: feel }) };
   });
   const d = $derived($q);
-  const allUnits = $derived(d ? einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map }) : []);
+  const allUnits = $derived(d ? einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch }) : []);
   const units = $derived(training(allUnits));
   /* S5: the old address of «Haken ausgewertet» (…?act=<id>) leads here and picks the activity of «Haken und Rhythmus» */
   const act0 = (() => {

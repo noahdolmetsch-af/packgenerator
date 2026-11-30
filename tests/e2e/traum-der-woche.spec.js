@@ -67,6 +67,8 @@ test('Traum der Woche: a dream gets a fixed date and the night flag in its windo
   await dlg.locator('[data-dream-night] input').check();
   await shot(dlg, info, 'TW3-feld');
   await dlg.getByRole('button', { name: /Schliessen|Fertig|Close/i }).first().click();
+  // closing takes its own history entry back a moment later; going on before that undoes the jump to Heute
+  await page.waitForFunction(() => !history.state?.pgDialog);
   await page.goto('./#/');
   const tile = page.locator('[data-section="wochentraum"]');
   await expect(tile).toBeVisible();

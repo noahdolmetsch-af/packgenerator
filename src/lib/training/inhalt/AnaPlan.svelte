@@ -24,7 +24,7 @@
   // the workouts of the watch count like activities when Strava does not have them (uhreinheiten.js, Noah «aaa» 29.11.2026)
   const watchStore = watchQ(shiftDay(mondayOf(localDay()), -7 * PLAN_WEEKS));
   const watch = $derived($watchStore ?? null);
-  const planActs = $derived(withWatch(acts, watch?.rows, watch?.value));
+  const planActs = $derived(withWatch(acts, watch?.rows, watch?.value, watch?.declined));
   const data = $derived(today && loaded ? planWeeks(planOf($planQ), planActs, today, zones.bounds) : null);
   const now = $derived(data?.weeks.at(-1) ?? null);
   // «Verpasst? Ich verteile neu»: the sessions let go with a reason in the last six weeks (a quiet line, observation only)
@@ -37,7 +37,7 @@
   const planned = (s) => (s.zone ? t('{n} min Z{z}', { n: s.mins, z: s.zone }) : t('{n} min', { n: s.mins }));
   function done(r) {
     if (r.state === 'missed') return t('not done|plan');
-    if (r.state === 'open') return t('still open');
+    if (r.state === 'open') return r.s.day === today ? t('still open today') : t('still open');
     const time = hmm(r.act.movingS);
     if (r.state === 'kept') return r.zone ? `${time} Z${r.zone} ✓` : `${time} ✓`;
     const harder = r.diff > 0;
@@ -47,8 +47,10 @@
   const weekName = (w) => (w.current ? t('This week') : t('Wk {n}', { n: w.kw }));
   const weekLine = (w) => {
     if (!w.rows.length) return t('nothing planned');
-    if (!w.due) return t('nothing due yet');
-    return w.near ? t('{a} of {b} as planned, {n} nearly', { a: w.kept, b: w.due, n: w.near }) : t('{a} of {b} as planned', { a: w.kept, b: w.due });
+    // Noah «a» 30.11.2026: «still open» in the row and «nothing due yet» in the week said two things; now the week counts the open ones too
+    if (!w.due) return t('{n} still open', { n: w.open });
+    const base = w.near ? t('{a} of {b} as planned, {n} nearly', { a: w.kept, b: w.due, n: w.near }) : t('{a} of {b} as planned', { a: w.kept, b: w.due });
+    return w.open ? `${base}, ${t('{n} still open', { n: w.open })}` : base;
   };
 </script>
 

@@ -28,6 +28,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import TripState from '../lib/ui/TripState.svelte';
   import MoreActions from '../lib/ui/MoreActions.svelte';
+  import FavStar from '../lib/quick/FavStar.svelte'; // «Favoriten» (Noah 29.11.2026 «b»)
   import RenameSheet from '../lib/ui/RenameSheet.svelte';
   import Help from '../lib/ui/Help.svelte';
   import TourMap from '../lib/spur/TourMap.svelte';
@@ -405,6 +406,7 @@
     <!-- Gesamttest 20.10.2026 B3: a Strava tour sits under Touren › Fahrten, a trip with a packing list under Touren -->
     <PathHead crumbs={d.kind === 't' ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Rides|tab'), href: RIDES_HREF }]} here={name} title={name} {sub}>
       {#snippet extra()}{@render headExtra()}{/snippet}
+      <FavStar href={tourHref(key)} title={name} />
       <MoreActions title={name} label={t('More for {what}', { what: name })} {actions} />
     </PathHead>
     {/if}

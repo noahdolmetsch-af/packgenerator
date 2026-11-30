@@ -1,5 +1,5 @@
-// V4b2 (Noah 22.11.2026 «1a»): one row on top of Training › Woche: «Woche vorschlagen», «Leichter», «Härter», «Regenwoche»,
-// «Skitour-Woche». The switches are the ones of the weekly plan; a week is lighter or harder, never both.
+// V4b2 (Noah 22.11.2026 «1a»), «Eine Wochenansicht» (Noah 29.11.2026 «1-5a», 2a): the button «Art: Normal ▾» on top of Training › Woche opens the
+// kinds of the week (lighter, harder, focus, ski tour, rain) and «Stunden nur diese Woche». A week is lighter or harder, never both.
 // German, phone + desktop, fictional data only, clock fixed (Tuesday 10 Nov 2026).
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -18,46 +18,84 @@ async function open(page, context, hash) {
   return errors;
 }
 
-test('Training: without a weekly plan the row offers the suggestion and the way to the plan', async ({ page, context }) => {
+test('Training: without a weekly plan the bar offers the way to the plan and the older suggestion stays', async ({ page, context }) => {
   const errors = await open(page, context, './#/flow/training');
   const row = page.locator('[data-week-modes]');
-  await expect(row.locator('[data-wm-suggest]')).toHaveText(T('Suggest the week'));
-  await expect(row.locator('[data-wm-mode]')).toHaveCount(0);
-  await row.locator('[data-wm-suggest]').click();
-  await expect(page.locator('[data-suggest]')).toBeVisible();
+  await expect(row.locator('[data-wm-open]')).toHaveCount(0);
   await expect(row.locator('[data-wm-plan]')).toHaveAttribute('href', '#/flow/wochenplan');
+  await expect(row.locator('[data-wm-adjust]')).toHaveAttribute('href', '#/flow/wochenplan');
+  await expect(page.locator('[data-suggest-open]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('Training: «Härter» and «Leichter» switch the week, never both, and the weekly plan shows the same', async ({ page, context }) => {
+test('Training: «Härter» and «Leichter» switch the week, never both, and the plan page shows the same hours', async ({ page, context }) => {
   const errors = await open(page, context, './#/flow/wochenplan');
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
   await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
   await page.goto('./#/flow/training');
   await ready(page);
   const row = page.locator('[data-week-modes]');
-  await expect(row.locator('[data-wm-mode]')).toHaveCount(4);
-  // Noah 23.11.2026 «3a»: with a weekly plan «Suggest the week» is the way to the plan, and the older suggestion is not shown
-  await expect(row.locator('[data-wm-suggest]')).toHaveAttribute('href', '#/flow/wochenplan');
-  await expect(page.locator('[data-suggest]')).toHaveCount(0);
-  await expect(row.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'false');
-  await row.locator('[data-wm-mode="hard"]').click();
-  await expect(row.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
-  await row.locator('[data-wm-mode="light"]').click();
-  await expect(row.locator('[data-wm-mode="light"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(row.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'false');
-  await row.locator('[data-wm-mode="hard"]').click();
-  await expect(row.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(row.locator('[data-wm-mode="light"]')).toHaveAttribute('aria-pressed', 'false');
-  // the weekly plan shows a harder week: 120 percent of 15 h
+  await expect(row.locator('[data-wm-open]')).toContainText(T('Normal'));
+  await expect(page.locator('[data-suggest]')).toHaveCount(0); // with a weekly plan the older suggestion is not shown
+  await row.locator('[data-wm-open]').click();
+  const sheet = page.locator('[data-kind-sheet]');
+  await expect(sheet.locator('[data-wm-mode]')).toHaveCount(6);
+  await expect(sheet.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'false');
+  await sheet.locator('[data-wm-mode="hard"]').click();
+  await expect(sheet.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
+  await sheet.locator('[data-wm-mode="light"]').click();
+  await expect(sheet.locator('[data-wm-mode="light"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'false');
+  await sheet.locator('[data-wm-mode="hard"]').click();
+  await expect(sheet.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.locator('[data-wm-mode="light"]')).toHaveAttribute('aria-pressed', 'false');
+  await sheet.getByRole('button', { name: T('Done|sheet') }).click();
+  await expect(row.locator('[data-wm-open]')).toContainText(T('Harder week'));
+  // the plan page shows a harder week: 120 percent of 15 h
   await page.goto('./#/flow/wochenplan');
   await ready(page);
-  await expect(page.locator('[data-wp-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-wp-hint]')).toContainText('18');
   // a tap again takes it back
   await page.goto('./#/flow/training');
   await ready(page);
-  await row.locator('[data-wm-mode="hard"]').click();
-  await expect(row.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'false');
+  await row.locator('[data-wm-open]').click();
+  await sheet.locator('[data-wm-mode="hard"]').click();
+  await expect(sheet.locator('[data-wm-mode="hard"]')).toHaveAttribute('aria-pressed', 'false');
+  expect(errors).toEqual([]);
+});
+
+test('Training: «Stunden nur diese Woche» replaces lighter and harder for this week, the goal of the other weeks stays', async ({ page, context }) => {
+  const errors = await open(page, context, './#/flow/wochenplan');
+  await page.locator('[data-wochenplan] [data-empty] button').first().click();
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await page.goto('./#/flow/training');
+  await ready(page);
+  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15');
+  await page.locator('[data-wm-open]').click();
+  const sheet = page.locator('[data-kind-sheet]');
+  await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('–');
+  for (let n = 0; n < 7; n++) await sheet.locator('[data-wm-hdec]').click(); // from the goal (15) down to 8
+  await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('8 Std');
+  await expect(sheet.locator('[data-wm-mode="light"]')).toBeDisabled();
+  await expect(sheet.locator('[data-wm-mode="hard"]')).toBeDisabled();
+  await sheet.getByRole('button', { name: T('Done|sheet') }).click();
+  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 8');
+  await expect(page.locator('[data-wm-open]')).toContainText('8 Std');
+  // kept after a reload, and on the plan page the hint says it is for this week only
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 8');
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std'); // the goal of the plan stays
+  await expect(page.locator('[data-wp-hint]')).toContainText('8');
+  // «Zurück zum Ziel» ends it
+  await page.goto('./#/flow/training');
+  await ready(page);
+  await page.locator('[data-wm-open]').click();
+  await sheet.locator('[data-wm-hreset]').click();
+  await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('–');
+  await sheet.getByRole('button', { name: T('Done|sheet') }).click();
+  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15');
   expect(errors).toEqual([]);
 });

@@ -5,27 +5,61 @@
    * current one is open); a day holds its ticks, newest first. Only looking: a tick is taken back on Heute or in the tick window.
    * acts, log: what the page already read; today: the local day; span: the period in days (flow/haken-zeitraum.svelte.js).
    */
+  import { liveQuery } from 'dexie';
+  import { addDays } from '../flow.js';
   import { ChevronDown } from '@lucide/svelte';
+  import { db } from '../db.js';
+  import { liteAll } from '../actlite.js';
   import HakenZeile from './HakenZeile.svelte';
-  import { listOf, weeksOf, rangeOfSpan } from './hakenliste.js';
+  import { listOf, weeksOf, monthsOf, recordedOf, rangeOfSpan } from './hakenliste.js';
   import { mondayOf } from './hakenverlauf.js';
+  import { hakenAlles, pickAlles } from './haken-zeitraum.svelte.js';
   import { dayShort, wd } from './words.js';
-  import { t, tn, num } from '../i18n.svelte.js';
+  import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { acts = [], log = [], today, span } = $props();
 
-  const days = $derived(listOf({ log, acts, ...rangeOfSpan(today, span) }));
+  // the device that recorded a Strava activity (Noah 30.11.2026 «2a»); the summary of the activities is enough, no curves are read
+  const rq = liveQuery(async () => recordedOf(await liteAll(db)));
+  const recorded = $derived($rq);
+
+  const range = $derived(rangeOfSpan(today, span));
+  // «All» (Noah 30.11.2026 «1a»): every tick since the beginning; what lies before the chosen period comes in months, not in weeks (a list of 240 weeks is too long)
+  const olderDays = $derived(listOf({ log, acts, recorded, to: addDays(range.from, -1) }));
+  const older = $derived(olderDays.reduce((n, d) => n + d.items.length, 0));
+  const alles = $derived(hakenAlles.v && older > 0);
+  const days = $derived(listOf({ log, acts, recorded, ...range }));
   const weeks = $derived(weeksOf(days));
+  const months = $derived(alles ? monthsOf(olderDays) : []);
   const total = $derived(days.reduce((n, d) => n + d.items.length, 0));
+  const first = $derived(olderDays.at(-1)?.day ?? '');
+  const since = $derived(first ? new Date(`${first}T00:00:00Z`).toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
   let open = $state({}); // monday → true / false (the choice); the current week is open until it is closed
   const isOpen = (w) => open[w.monday] ?? w.monday === mondayOf(today);
   const toggle = (w) => (open = { ...open, [w.monday]: !isOpen(w) });
-  const sentence = $derived(tn(total, '{n} tick in the last {d} days.', '{n} ticks in the last {d} days.', { d: num(span) }));
+  let openM = $state({}); // month → true / false; the months are closed until opened
+  const toggleM = (m) => (openM = { ...openM, [m.month]: !openM[m.month] });
+  const MONTHS_FIRST = 12;
+  let moreMonths = $state(false);
+  const shownMonths = $derived(moreMonths ? months : months.slice(0, MONTHS_FIRST));
+  const monthName = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const sentence = $derived(
+    alles
+      ? tn(total + older, '{n} tick since {date}.', '{n} ticks since {date}.', { date: since })
+      : tn(total, '{n} tick in the last {d} days.', '{n} ticks in the last {d} days.', { d: num(span) }),
+  );
 </script>
 
 <div class="hl" data-haken-liste>
-  {#if weeks.length}
+  {#if weeks.length || older > 0}
     <p class="det" data-hl-sentence>{sentence}</p>
+    {#if older > 0}
+      <p class="det">
+        <button type="button" class="btn btn-link" data-hl-alles={alles ? 'on' : 'off'} onclick={() => pickAlles(!alles)}>
+          {alles ? t('Show only the chosen period') : tn(older + total, 'Show all {n} tick since {date}', 'Show all {n} ticks since {date}', { date: since })}
+        </button>
+      </p>
+    {/if}
     {#each weeks as w (w.monday)}
       <section class="wk" data-hl-week={w.monday}>
         <button type="button" class="wh" aria-expanded={isOpen(w)} data-hl-toggle={w.monday} onclick={() => toggle(w)}>
@@ -45,6 +79,30 @@
         {/if}
       </section>
     {/each}
+    {#if alles}
+      {#each shownMonths as m (m.month)}
+        <section class="wk" data-hl-month={m.month}>
+          <button type="button" class="wh" aria-expanded={!!openM[m.month]} data-hl-toggle={m.month} onclick={() => toggleM(m)}>
+            <span class="wt">{monthName(m.month)}</span>
+            <span class="wn">{tn(m.n, '{n} tick', '{n} ticks')}</span>
+            <ChevronDown size={16} aria-hidden="true" class={openM[m.month] ? 'up' : ''} />
+          </button>
+          {#if openM[m.month]}
+            {#each m.days as d (d.day)}
+              <div class="dy" data-hl-day={d.day}>
+                <h3 class="dh">{wd(d.day)} {dayShort(d.day)}</h3>
+                <ul>
+                  {#each d.items as item (item.id)}<HakenZeile {item} />{/each}
+                </ul>
+              </div>
+            {/each}
+          {/if}
+        </section>
+      {/each}
+      {#if months.length > shownMonths.length}
+        <p class="det"><button type="button" class="btn btn-link" data-hl-more-months onclick={() => (moreMonths = true)}>{tn(months.length - shownMonths.length, 'Show {n} more month', 'Show {n} more months')}</button></p>
+      {/if}
+    {/if}
   {:else}
     <p class="det" data-hl-none>{t('No tick in this period yet. Tick something on Heute, and this list fills itself.')} <a href="#/flow">{t('To Active')}</a></p>
   {/if}
@@ -62,6 +120,11 @@
     color: var(--ink-3);
     font-size: var(--fs-small);
     line-height: 1.45;
+  }
+  .det :global(.btn-link) {
+    padding-inline: 0;
+    min-height: 44px;
+    text-align: left;
   }
   .wk {
     border-top: 1px solid var(--line);

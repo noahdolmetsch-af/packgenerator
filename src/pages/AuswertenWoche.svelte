@@ -6,6 +6,7 @@
    * sport as bars (day by day in a week, week by week in a month, month by month in a year), how you recovered in the period
    * against YOUR OWN usual range, and the longest units. The period is the switch of Auswerten (Woche, Monat, Jahr, Alles, own).
    * 27.11.2026 (Noah «3a»): the card «Haken-Verlauf» (flow/HakenVerlauf.svelte, which activity on which day) stands on top of the page, under one shared period switch (flow/HakenZeitraum.svelte, 2a) with «Tagestotal» and «Wochenpensum» (Paket A), and «Was auffällt» (flow/HakenHinweise.svelte, 4a) under them.
+   * 29.11.2026 (Noah «3a»): the Wochenrückblick (lib/flow/WochenRueckblick.svelte) closes the page, with its own week switch.
    * The hours are the same as in the Sports year (flow/einheiten.js, flow/sportjahr.js). Only looking, nothing is judged or saved.
    */
   import { liveQuery } from 'dexie';
@@ -18,6 +19,9 @@
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
+  import QuickLinks from '../lib/ui/QuickLinks.svelte'; // the jump bar under the title (Noah 30.11.2026 «5b»)
+  import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
+  import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
   import BarChart from '../lib/charts/BarChart.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
@@ -28,6 +32,8 @@
   import { db } from '../lib/db.js';
   import { loadTable } from '../lib/messwerte-data.js';
   import { einheiten, looseLabel } from '../lib/flow/einheiten.js';
+  import { watchUnits } from '../lib/flow/uhreinheiten.js';
+  import { watchInput } from '../lib/flow/uhrquelle.js';
   import { USUAL_KEY, usualMap } from '../lib/flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { training, windowOf, totals, bySport, colourOf, grainOf, buckets } from '../lib/flow/sportjahr.js';
@@ -44,14 +50,22 @@
   import '../lib/ich/ich.css';
 
   enterPage('woche');
+  /* the week of the Wochenrückblick below the report: ?w=<day> of the address (‹ › change it) */
+  const readParams = () => new URLSearchParams((location.hash.split('?')[1] ?? '').replace(/#.*$/, ''));
+  let rparams = $state(readParams());
+  $effect(() => {
+    const on = () => (rparams = readParams());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  });
   const today = localDay();
   const q = liveQuery(async () => {
-    const [log, activities, acts, usual, ticks, table, healthAll] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), db.healthDays.toArray()]);
-    const health = healthAll.filter((h) => Array.isArray(h?.exercises) && h.exercises.length); // the watch's own workouts, for «Garmin gegen Fitbit»
-    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health };
+    const [log, activities, acts, usual, ticks, table, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
+    // health: the watch's own workouts, for «Garmin gegen Fitbit» and for the units (Noah «Auswerten ebenfalls» 30.11.2026)
+    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health, feel, watch: watchUnits({ rows: health, activities, acts, log, declined, value: feel }) };
   });
   const d = $derived($q);
-  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map })) : []);
+  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
 
   const mode = $derived(period.mode);
   const win = $derived(windowOf(rangeOf(period, today), units, today));
@@ -131,12 +145,23 @@
     <p class="sub">{t('What you did and how you recovered. Only to look at, nothing is graded.')}</p>
   </header>
 
+  <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
+  <QuickLinks label={t('On this page')} links={[
+    { key: 'day', jump: '[data-tagwoche]', label: t('Your day and your week') },
+    { key: 'ticks', jump: '[data-haken-verlauf]', label: t('Tick history') },
+    { key: 'daytotal', jump: '[data-tagestotal]', label: t('Day total') },
+    { key: 'weekvolume', jump: '[data-wochenpensum]', label: t('Week volume') },
+    { key: 'stands', jump: '[data-haken-hinweise]', label: t('What stands out') },
+    { key: 'report', jump: '[data-woche-report]', label: t('Report|jump') },
+  ]} />
+
   {#if d}
     <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />
     <HakenZeitraum />
     <HakenVerlauf acts={d.acts} log={d.log} {today} />
     <TagesTotal {units} {today} />
     <WochenPensum {units} {today} />
+    <UhrLang rows={d.health} value={d.feel} />
     <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
     <HakenHinweise acts={d.acts} log={d.log} {today} />
   {/if}
@@ -200,6 +225,10 @@
       </section>
     {/if}
   {/if}
+
+  <!-- «Planen und Rückschau vereinen» 3a (Noah 27.11.2026 «1b 2b 3a 4a 5a»): the Wochenrückblick lives here now (was #/flow/review, which leads here);
+       its own week (‹ ›, ?w=<day>) is separate from the period of the report above. Loaded only when this page opens. -->
+  {#await import('../lib/flow/WochenRueckblick.svelte') then m}<m.default params={rparams} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 
   <p class="old"><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/trips/rides">{t('Rides')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/flow">{t('Tick off today')} <ChevronRight size={14} aria-hidden="true" /></a></p>
 

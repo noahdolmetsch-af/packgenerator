@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { arrange, countsOf, gearContext, saysGear, ORDER, FILTERS, TOPICS } from '../src/lib/suche/ordnung.js';
+import { arrange, splitOwn, OWN, countsOf, gearContext, saysGear, ORDER, FILTERS, TOPICS } from '../src/lib/suche/ordnung.js';
 import { isUnknown } from '../src/lib/nav.js';
 import DE from '../src/lib/i18n/de/index.js';
 
@@ -78,5 +78,22 @@ describe('Klügere Suche: Reihenfolge, starke und schwache Treffer, Material', (
   });
   it('has German names for the buttons', () => {
     for (const f of FILTERS) expect(DE[f.label], f.label).toBeTruthy();
+  });
+});
+
+// Wohnort und Suche (Noah 30.11.2026 «5a»): your own things stand above the pages and functions; the gear stays folded and last.
+describe('Eigene Sachen zuerst', () => {
+  it('splits the arranged groups: own things, then pages and actions, then settings', () => {
+    const r = arrange([g('gear', 3), g('setting'), g('page'), g('trip'), g('note'), g('action')], { q: 'gotthard' });
+    const s = splitOwn(r.groups);
+    expect(s.own.map((x) => x.kind)).toEqual(['trip', 'note']);
+    expect(s.pages.map((x) => x.kind)).toEqual(['page', 'action']);
+    expect(s.rest.map((x) => x.kind)).toEqual(['setting']);
+    expect(r.gear).toEqual({ n: 3, names: ['gear 0', 'gear 1', 'gear 2'] });
+  });
+  it('every kind of ORDER is own, a page, a setting or gear', () => {
+    for (const k of ORDER) expect(OWN.has(k) || ['page', 'action', 'setting', 'gear'].includes(k), k).toBe(true);
+    expect(OWN.has('gear')).toBe(false);
+    expect(OWN.has('setting')).toBe(false);
   });
 });

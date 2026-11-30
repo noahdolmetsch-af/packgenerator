@@ -10,7 +10,7 @@
    *
    * onchange(fn): fn gets a plain copy of the trip and returns the fields to store.
    */
-  import { ridingHours, SPEED_KMH, CLIMB_MH } from '../route.js';
+  import { SPEED_KMH, CLIMB_MH } from '../route.js';
   import { readRouteFile, routeFromGpx, splitRoute } from '../route/fromgpx.js'; // «Neue Quellen» 20.10.2026: with the GPX waypoints
   import RouteCheck from '../route/RouteCheck.svelte';
   import RouteKnown from '../route/RouteKnown.svelte'; // S3 «Route kennt deine Erfahrung»
@@ -21,10 +21,10 @@
   import Profile from '../ui/Profile.svelte';
   import { stageCount } from '../ride.js';
   import { liveQuery } from 'dexie';
-  import { paceOf, PACE_KEY } from '../pace.js';
+  import { PACE_KEY } from '../pace.js';
   import { loadWerte } from '../review/actdata.js';
-  import { paceFor, usualSurface, surfaceName } from '../review/werte.js';
-  import { tiredness, isLongDay } from '../pace-muede.js';
+  import { surfaceName } from '../review/werte.js';
+  import { tourPace } from './tourpace.js'; // one riding time for the card and the line «Riding hours» (Noah 30.11.2026 «1a»)
   import { db } from '../db.js';
   import { t, num, locale, lang } from '../i18n.svelte.js';
   import Woanders from '../sk/Woanders.svelte'; // SK X3, X6, X10, X12 (SKX2, SKX4)
@@ -58,12 +58,13 @@
   const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
   // SN2+ SN2h (answer 4b): the bike's own pace on its surface from 5 rides, else the rule
   const werteQ = liveQuery(() => loadWerte(db));
-  const tripBike = $derived(($werteQ?.bikes ?? []).find((b) => b.id === trip.bikeId) ?? null);
-  const pace = $derived(paceFor(paceOf($paceQ?.value), $werteQ?.grid ?? [], trip.bikeId ?? null, tripBike ? usualSurface(tripBike, $werteQ?.rides ?? []) : null));
+  const tp = $derived(tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }));
+  const tripBike = $derived(tp.bike);
+  const pace = $derived(tp.pace);
   // S1 «Lange Tage»: from a long day on, your long rides say how much slower you get (only a guess; not with the standard rule)
-  const tired = $derived(pace.standard ? null : tiredness($werteQ?.rides ?? []));
-  const tiredDay = $derived(isLongDay(tired, (trip.route?.km ?? 0) / Math.max(1, stages)));
-  const hours = $derived(ridingHours(trip.route, stages, tiredDay ? { ...pace, tired } : pace));
+  const tired = $derived(tp.tired);
+  const tiredDay = $derived(tp.tiredDay);
+  const hours = $derived(tp.hours);
   async function pickGpx(event) {
     const file = event.currentTarget.files[0];
     event.currentTarget.value = '';

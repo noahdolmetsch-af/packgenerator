@@ -21,7 +21,7 @@
   import AskAnswer from '../assistent/AskAnswer.svelte';
   import { smartSearch } from '../kisuche/smart.js';
   import { parts, markWords } from '../suche/mark.js'; // «Treffer lesbarer»: the words found are marked
-  import { arrange, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
+  import { arrange, splitOwn, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
   import { readLearn, writeLearn, noteOpen, prefersGear, forgetWord } from '../suche/lernen.js'; // «Die Suche lernt von dir» (Noah 24.11.2026 «1-4a»): only on this device // «Klügere Suche» (Noah 24.11.2026 «1-5a»): pages first, gear only where it makes sense
   import { findFeatures, FEATURE, FEATURES, featureHref } from '../features.js';
   import { wegText } from './seiten.js';
@@ -36,7 +36,9 @@
   import { spokenCommand, looksLikeQuestion } from '../suche/logic.js';
   import { localDay } from '../localday.js';
   // «Zuletzt geöffnet» in der Suche (Noah 05.11.2026 «7a»): the last pages this device opened, from Quick Links' count
-  import { deviceKind } from '../quick/quicklinks.js';
+  import { deviceKind, QUICK_KEYS, cleanQuick } from '../quick/quicklinks.js';
+  // «Stern an Packseite und Tour, Suche mit Favoriten» (Noah 29.11.2026 «b»): the empty search shows the favourites first, then the pages opened lately
+  import { favCards, favTotal } from '../quick/favcards.js';
   import { USAGE_KEYS, cleanUsage, recentPlaces, forgetVisits } from '../quick/usage.js';
   import { offerDone } from '../ui/rename.svelte.js';
   // «Suche als Alleskönner» (Noah 21.10.2026 «1-8 alle»): values, reminders, several things at once, plan, jump
@@ -105,6 +107,20 @@
   });
   // the page you are on is left out; the list is read when the search opens
   const places = $derived(recentPlaces(used, open || focused ? location.hash : '', 5));
+  const QUICK = QUICK_KEYS[deviceKind()];
+  let favs = $state(null);
+  $effect(() => {
+    const sub = liveQuery(() => db.settings.get(QUICK)).subscribe({ next: (rec) => (favs = cleanQuick(rec?.value)), error: () => {} });
+    return () => sub.unsubscribe();
+  });
+  // the first five favourites, as on Heute; a tour says when it is
+  const favRows = $derived(favs && (open || focused) ? favCards(favs, t, 5, { trips: $all?.trips ?? [], today: localDay() }) : []);
+  /** A favourite of a function opens it (like the card on Heute); a view is a link. */
+  function openFav(p) {
+    const f = FEATURE[p.feature];
+    leave();
+    if (f) goFeature(f, { bikeId: firstBike?.id ?? null });
+  }
   const saveUsed = (next) => db.settings.put({ key: USED, value: JSON.parse(JSON.stringify(next)) });
   /** Forget the list; the note offers Undo. */
   function forgetPlaces() {
@@ -222,6 +238,7 @@
   const learned = $derived(suche.learn && prefersGear(learn, q));
   const gearCtx = $derived(gearContext(here));
   const view = $derived(arrange(groups, { filter, context: gearCtx, learned, q, other: feats.length + cmds.length + help.length + (says ? 1 : 0) + (appHas ? 1 : 0) }));
+  const split = $derived(splitOwn(view.groups));
   // the line says why the gear stands first, only when the memory is the reason
   const learnedShown = $derived(learned && !gearCtx && !saysGear(q) && view.groups[0]?.kind === 'gear');
   /** Remember what was opened for this word: gear or anything else. */
@@ -440,6 +457,31 @@
         <li><button type="button" data-search-help onclick={openHelp}><span class="m"><b>{t('Help for this page')}</b><small>{t('What you can do here')}</small></span><span class="go" aria-hidden="true">›</span></button></li>
       </ul>
     {/if}
+    <!-- «Stern an Packseite und Tour, Suche mit Favoriten» (Noah 29.11.2026 «b»): before anything is typed, your favourites and the pages opened lately come first -->
+    {#if favRows.length}
+      <p class="gh">{t('Favourites|quick')}</p>
+      <ul class="places" data-search-favs>
+        {#each favRows as c (c.pin.id)}
+          <li>
+            {#if c.pin.feature}
+              <button type="button" data-search-fav={c.pin.feature} onclick={() => openFav(c.pin)}><span class="m"><b>{c.label}</b>{#if c.sub}<small>{c.sub}</small>{/if}</span><span class="go" aria-hidden="true">›</span></button>
+            {:else}
+              <a href={c.pin.href} data-search-fav={c.pin.href} onclick={leave}><span class="m"><b>{c.label}</b>{#if c.sub}<small>{c.sub}</small>{/if}</span><span class="go" aria-hidden="true">›</span></a>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+      <a class="allf" href="#/quick" data-search-favs-all onclick={leave}>{t('All {n}', { n: favTotal(favs) })} ›</a>
+    {/if}
+    {#if places.length}
+      <p class="gh">{t('Opened lately')}</p>
+      <ul class="cmds places" data-search-places>
+        {#each places as r (r.href)}
+          <li><a href={r.href} onclick={leave}><span class="m"><b>{r.title}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+        {/each}
+      </ul>
+      <button type="button" class="btn btn-link forget" data-search-forget onclick={forgetPlaces}>{t('Forget this list')}</button>
+    {/if}
     <!-- «Klügere Suche» (Noah 24.11.2026 «1-5a»): six topics; a tap searches the word, the results are pages and functions first -->
     <p class="gh">{t('Topics')}</p>
     <div class="tiles" data-search-topics>
@@ -456,15 +498,6 @@
     <div class="recent" data-search-wishes>
       {#each wishes as w (w)}<button type="button" class="rchip" onclick={() => fill(w)} data-wish={w}>{w}</button>{/each}
     </div>
-    {#if places.length}
-      <p class="gh">{t('Opened lately')}</p>
-      <ul class="cmds places" data-search-places>
-        {#each places as r (r.href)}
-          <li><a href={r.href} onclick={leave}><span class="m"><b>{r.title}</b></span><span class="go" aria-hidden="true">›</span></a></li>
-        {/each}
-      </ul>
-      <button type="button" class="btn btn-link forget" data-search-forget onclick={forgetPlaces}>{t('Forget this list')}</button>
-    {/if}
     <details class="cmdfold" data-search-cmds>
       <summary>{t('Show commands')}</summary>
       <p class="gh">{t('Try a command')}</p>
@@ -545,7 +578,11 @@
           {/each}
         </ul>
       {/if}
-      {#each view.groups.filter((g) => g.kind === 'page' || g.kind === 'action') as g (g.kind)}
+      <!-- Wohnort und Suche (Noah 30.11.2026 «5a»): your own trips, notes, bikes … first, then pages and functions (suche/ordnung.js splitOwn) -->
+      {#each split.own as g (g.kind)}
+        {@render group(g)}
+      {/each}
+      {#each split.pages as g (g.kind)}
         {@render group(g)}
       {/each}
       {#if feats.length && (inAll || filter === 'pages')}
@@ -556,7 +593,7 @@
           {/each}
         </ul>
       {/if}
-      {#each view.groups.filter((g) => g.kind !== 'page' && g.kind !== 'action') as g (g.kind)}
+      {#each split.rest as g (g.kind)}
         {@render group(g)}
       {/each}
       {#if view.gear}

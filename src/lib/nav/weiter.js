@@ -22,7 +22,7 @@ const T = {
   rides: ['#/trips/rides', 'Rides|tab'],
   training: ['#/flow/training', 'Training|tab'],
   milestones: ['#/flow/milestones', 'Milestones'],
-  review: ['#/flow/review', 'Week in review'],
+  review: ['#/auswerten/woche', 'Week in review'],
   kurse: ['#/kurse', 'Kursblick'],
   apps: ['#/me/apps', 'Small apps'],
   me: ['#/me', 'Me|place'],

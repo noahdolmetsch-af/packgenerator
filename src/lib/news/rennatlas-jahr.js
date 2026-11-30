@@ -3,9 +3,9 @@ export default {
   title: 'Race atlas: the whole year and a shorter list',
   lead: 'The new tab «Year» shows every race of your file on one year. The list starts short: yours and the next 20.',
   points: [
-    { text: 'Race atlas › Year: January to December with all races as thin bars; yours are strong, overlaps red. A tap opens the race, a tap on a month shows it in the list. On a phone: twelve month rows with the number of races and the names of yours', go: { href: '#/race', steps: [{ text: 'Open the race atlas' }, { text: 'Tap «Year»' }] } },
+    { text: 'Race atlas › Year: January to December with all races as thin bars; yours are strong, overlaps red. A tap opens the race, a tap on a month shows it in the list. On a phone: twelve month rows with the number of races and the names of yours', go: { href: '#/race', steps: [{ text: 'Open the race atlas' }] } },
     { text: 'Race atlas › List: first yours and the next 20 races; «Show … more races by month» opens the rest as closed months', go: { href: '#/race', steps: [{ text: 'Open the race atlas' }] } },
-    { text: 'Favourites are counted the same on the list and on the map: «6 favourites (2 also registered)»; races without a day stand in one line at the end of the year', go: { href: '#/race', steps: [{ text: 'Open the race atlas' }, { text: 'Tap «Map»' }] } },
+    { text: 'Favourites are counted the same on the list and on the map: «6 favourites (2 also registered)»; races without a day stand in one line at the end of the year', go: { href: '#/race', steps: [{ text: 'Open the race atlas' }] } },
   ],
   test: [
     'Go to Trips › Races › «Race atlas» (with your file loaded): the list is short, «Show … more races by month» is at its end.',
@@ -15,8 +15,6 @@ export default {
   ],
   since: [],
   de: {
-    'Tap «Year»': 'Tippe auf «Jahr»',
-    'Tap «Map»': 'Tippe auf «Karte»',
     'Race atlas: the whole year and a shorter list': 'Rennatlas: das ganze Jahr und eine kürzere Liste',
     'The new tab «Year» shows every race of your file on one year. The list starts short: yours and the next 20.': 'Der neue Reiter «Jahr» zeigt alle Rennen deiner Datei auf einem Jahr. Die Liste beginnt kurz: deine Rennen und die nächsten 20.',
     'Race atlas › Year: January to December with all races as thin bars; yours are strong, overlaps red. A tap opens the race, a tap on a month shows it in the list. On a phone: twelve month rows with the number of races and the names of yours': 'Rennatlas › Jahr: Januar bis Dezember mit allen Rennen als dünne Balken; deine sind kräftig, Überschneidungen rot. Tippen öffnet das Rennen, Tippen auf einen Monat zeigt ihn in der Liste. Am Handy: zwölf Monatszeilen mit der Zahl der Rennen und den Namen deiner Rennen',

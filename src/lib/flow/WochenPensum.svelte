@@ -64,7 +64,9 @@
   const none = $derived(weeks.every((w) => w.min === 0));
 
   /* the three numbers: the running week, last week at the same point, the whole last week against the one before */
-  const upto = $derived(`${dayTxt(addDays(today, -res.dayIdx), { weekday: 'short' }).replace('.', '')}–${dayTxt(today, { weekday: 'short' }).replace('.', '')}`);
+  const wd = (d) => dayTxt(d, { weekday: 'short' }).replace('.', '');
+  // on Monday only «Mo» (not «Mo–Mo»)
+  const upto = $derived(res.dayIdx === 0 ? wd(today) : `${wd(addDays(today, -res.dayIdx))}–${wd(today)}`);
   const sinceWeek = $derived(percent(res.prev, res.prev2));
   const pct = (p) => (p === 0 ? '±0 %' : `${p > 0 ? '+' : '−'}${num(Math.abs(p))} %`);
   const place = $derived(res.prev > 0 ? placeOf(res.prev, res.mean) : null);
@@ -89,11 +91,14 @@
       <li><b class="num">{hrs(res.prevSame)} h</b><small>{t('Last week at the same point')}</small></li>
       <li><b class="num" data-wp-prev>{hrs(res.prev)} h</b><small>{sinceWeek == null ? t('Whole last week') : t('Whole last week, {p} against the week before', { p: pct(sinceWeek) })}</small></li>
     </ul>
-    <BarChart id="wochenpensum" {initial} {cols} {readout} {table} unit="h" steps={null} goal={res.mean != null ? { v: res.mean / 60, text: t('mean of 12 weeks') } : null} label={t('Hours of movement per week: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
-    {#if hasEstimate}
+    <BarChart id="wochenpensum" {initial} {cols} {readout} {table} unit="h" steps={null} goal={res.mean != null ? { v: res.mean / 60 } : null} label={t('Hours of movement per week: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
+    {#if hasEstimate || res.mean != null}
       <ul class="lg" data-wp-legend>
-        <li><i style:background={MEASURED}></i>{t('measured')}</li>
-        <li><i style:background={ESTIMATED}></i>{t('estimated with the usual duration («ca.»)')}</li>
+        {#if hasEstimate}
+          <li><i style:background={MEASURED}></i>{t('measured')}</li>
+          <li><i style:background={ESTIMATED}></i>{t('estimated with the usual duration («ca.»)')}</li>
+        {/if}
+        {#if res.mean != null}<li data-wp-mean><i class="dash"></i>{t('mean of 12 weeks')}: {hrs(res.mean)} h</li>{/if}
       </ul>
     {/if}
     <p class="lead" data-wp-sentence><b>{lead}</b> {running}</p>
@@ -175,5 +180,11 @@
     height: 10px;
     border-radius: 50%;
     flex: none;
+  }
+  .lg i.dash {
+    width: 18px;
+    height: 0;
+    border-radius: 0;
+    border-top: 2px dashed var(--ink-3);
   }
 </style>

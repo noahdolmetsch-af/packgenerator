@@ -7,9 +7,9 @@
    * «Wie letzte Woche» can be changed or removed any time. Observation only: nothing is rated.
    */
   import { liveQuery } from 'dexie';
-  import { Target, ChevronLeft, ChevronRight, Plus, Check, Copy, Timer, Heart } from '@lucide/svelte';
+  import { untrack } from 'svelte';
+  import { Target, Plus, Check, Copy, Timer, Heart, Ellipsis, Star } from '@lucide/svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
-  import QuickLinks from '../../lib/ui/QuickLinks.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
   import KindIcon from '../../lib/strava/KindIcon.svelte';
   import KursZeile from '../../lib/ui/KursZeile.svelte';
@@ -49,13 +49,19 @@
   import { DREAMS_KEY, storeOf as dreamStore, dreamList } from '../../lib/dreams.js'; // «Tour einplanen»
   import { weekQuery } from '../../lib/woche/load.js'; // «Zeitplan»: the dates of the week stand in the schedule
   import { buildWeek } from '../../lib/woche.js';
-  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf, weekHours, TYPES } from '../../lib/training/wochenplan.js';
+  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf, weekHours, TYPES, plannedMins } from '../../lib/training/wochenplan.js';
   import { planMissed, movedPlan, countedPlan, addLetGo, LETGO_KEY } from '../../lib/training/verpasst.js'; // «Verpasst? Ich verteile neu» // «Zeitplan»: the suggestions of the weekly plan
-  import { WEEKLOG_KEY, logOf, weekLog, weekPins, setMode } from '../../lib/training/wochenlog.js';
+  import { WEEKLOG_KEY, QUIET, logOf, weekLog, weekPins, setMode, hoursOverride, setDone, dismiss, movePin, clearPin, backToStandard, setReleased, setPins, withSnapshot, syncTpDone, tpTicks, tpSnapUnits, progress, suggest, streakNow, pastWeeks } from '../../lib/training/wochenlog.js';
   import YourStand from '../../lib/training/YourStand.svelte'; // V4b2: the card «Your status»
   import { restLine } from '../../lib/training/dein-stand.js';
-  import WeekModes from '../../lib/training/WeekModes.svelte'; // V4b2: «Lighter», «Harder», rain, ski on top
-  import { UNIT_NAME } from '../../lib/training/wochenplan-text.js';
+  import WeekBar from '../../lib/training/week/WeekBar.svelte'; // «Eine Wochenansicht»: arrows, «Kind: Normal ▾», «Adjust the plan»
+  import WeekStatus from '../../lib/training/week/WeekStatus.svelte'; // the one card «This week»
+  import UnitSheet from '../../lib/training/week/UnitSheet.svelte'; // the «⋯» menu of a unit
+  import { MODES, turnMode, withHours } from '../../lib/training/week/modes.js';
+  import { startUnitDone } from '../../lib/flow/ui.svelte.js';
+  import { timedrag } from '../../lib/ui/timedrag.js';
+  import { needsSheet as needsUnitSheet, removeUnitEntries } from '../../lib/flow/unitdone.js';
+  import { UNIT_NAME, whyOf, timeChoices, lengthOf } from '../../lib/training/wochenplan-text.js';
   import { toMin, fmtMin, sortRows, busyOf, freeSlot } from '../../lib/training/zeitplan.js';
 
   let { acts = [] } = $props();
@@ -236,7 +242,7 @@
   const spread = $derived.by(() => {
     if (!missed.length) return { items: [], missing: 0, all: [] };
     const now = new Date();
-    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: goalHours ? goalHours * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal ? weekGoal * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
   });
   const whenLabel = (p) => {
     const day = p.day === today ? t('Today|missed') : p.day === shiftDay(today, 1) ? t('Tomorrow') : fmt(p.day, { weekday: 'short' });
@@ -292,6 +298,8 @@
   const wlQ = liveQuery(async () => (await db.settings.get(WEEKLOG_KEY))?.value ?? null);
   // ONE hours goal (Noah 26.11.2026): the weekly plan's hours when a plan is saved, else the training goal's while its day has not passed
   const goalHours = $derived(weekHours({ goal: $goalQ, weekplan: $wpQ }, today));
+  // the goal of THIS week: the hours written for it («Stunden nur diese Woche») or the normal goal; «You still miss …», «Missed one?» count against it
+  const weekGoal = $derived(hoursOverride(logOf($wlQ), mondayOf(today)) ?? goalHours);
   // only this week and next week carry suggestions, and only once a weekly plan was saved
   const wpFor = (mon) => {
     if ($wpQ == null || mon < mondayOf(today) || mon > shiftDay(mondayOf(today), 7)) return null;
@@ -305,12 +313,20 @@
     return { wk, log, cfg };
   };
   const wpWeek = $derived(wpFor(monday));
+  const realMonday = mondayOf(today);
+  const nowWeek = $derived(wpFor(realMonday));
+  const live = $derived(monday === realMonday); // only this week can be ticked or let go; this week and next week can be moved
+  const canMove = $derived(monday >= realMonday && monday <= shiftDay(realMonday, 7));
+  const unitName = (u) => t(UNIT_NAME[u.type] ?? 'Session');
+  const quiet = (u) => QUIET.includes(u.type);
+  // the units of the weekly plan as rows of their day; those let go stay in the week (dimmed) so «Count it again» can be found, but do not count
   const suggested = $derived.by(() => {
     if (!wpWeek) return [];
     const { wk, log } = wpWeek;
-    return wk.units.filter((u) => u.type !== 'med' && u.type !== 'stretch' && !log.released.includes(u.id))
-      .map((u) => ({ key: u.id, day: shiftDay(monday, u.d), title: t(UNIT_NAME[u.type] ?? 'Session'), time: u.t, mins: u.mins, done: !!log.done[u.id] }));
+    return wk.units.filter((u) => !quiet(u)).map((u) => ({ key: u.id, day: shiftDay(monday, u.d), title: unitName(u), time: u.t, mins: u.mins, done: !!log.done[u.id], released: log.released.includes(u.id), unit: u }));
   });
+  // meditation and stretching: small ones, only a tick (they do not take a place of the day)
+  const quietOf = (d) => (wpWeek ? wpWeek.wk.units.filter((u) => quiet(u) && shiftDay(monday, u.d) === d) : []);
   // Noah 23.11.2026 «4a»: «planned 19:20 of 15 h» counts everything the week holds: the days by hand and from TrainingPeaks, the suggestions of the
   // weekly plan and the team dates; the goal is the one of the weekly plan (its own goal in a week with TrainingPeaks or team dates)
   const weekAll = $derived.by(() => {
@@ -318,21 +334,22 @@
     const { wk, cfg } = wpWeek;
     const team = (wk.team ?? []).reduce((a, x) => a + x.mins, 0);
     const outside = (wk.tp ?? []).reduce((a, x) => a + x.mins, 0) + team;
-    const own = suggested.reduce((a, x) => a + x.mins, 0);
+    const own = suggested.filter((x) => !x.released).reduce((a, x) => a + x.mins, 0);
     return { mins: nums.planned + own + team, goalMins: (outside > 0 ? cfg.tpHours || cfg.hours : cfg.hours) * 60 };
   });
   // «Auf Kurs?» (Noah 29.11.2026 «1a»): the hours goal of this week, in its goal card: what you did + what the plan still holds from today on, against the goal.
   // «geplant a von b» above counts the suggestions of days that passed, too; this line counts only what can still happen.
   const kursWeek = $derived.by(() => {
-    if (!goalHours || monday !== mondayOf(today)) return null;
+    if (!weekGoal || monday !== mondayOf(today)) return null;
     const end = shiftDay(monday, 7);
     const units = wpWeek ? wpWeek.wk.units.filter((u) => !['med', 'stretch', 'rest'].includes(u.type) && shiftDay(monday, u.d) >= today && !wpWeek.log.done[u.id] && !wpWeek.log.released.includes(u.id)) : [];
     const own = plan.filter((s) => s.day >= today && s.day < end && !doneOf(s, acts.filter((a) => a.day === s.day)));
     const left = units.reduce((a, u) => a + u.mins, 0) + own.reduce((a, s) => a + (s.mins || 0), 0);
-    return weekKurs({ doneMins: nums.secs / 60, planLeftMins: left, goalMins: goalHours * 60 });
+    return weekKurs({ doneMins: nums.secs / 60, planLeftMins: left, goalMins: weekGoal * 60 });
   });
   // «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under «A little behind»; missed sessions of this week that move + new light sessions for the rest, one write, one Undo
   let catchOpen = $state(false);
+  let detailsOpen = $state(false); // «Details» of the card «This week» (the goal form lives there)
   const usualKind = $derived.by(() => {
     const from = shiftDay(today, -28);
     const n = {};
@@ -342,7 +359,7 @@
   const catchup = $derived.by(() => {
     if (!catchOpen || kursWeek?.state !== 'behind') return null;
     const now = new Date();
-    return aufholPlan({ gapMins: kursWeek.gap, kind: usualKind, seed: now.getTime().toString(36), missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: goalHours * 60, doneMins: Math.round(nums.secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+    return aufholPlan({ gapMins: kursWeek.gap, kind: usualKind, seed: now.getTime().toString(36), missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal * 60, doneMins: Math.round(nums.secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
   });
   async function applyCatchup(c) {
     const before = plan;
@@ -350,36 +367,197 @@
     catchOpen = false;
     offerDone(t('Catch-up plan written into the week.'), () => savePlan(before));
   }
-  // V4b2 «Lighter» / «Harder» / «Rainy week» / «Ski tour week»: the kind of the shown week (this week and next), with Undo
+  // V4b2 «Lighter» / «Harder» / «Rainy week» / «Ski tour week» (+ the two focuses): the kind of the shown week (this week and next), with Undo
   const weekMode = $derived(weekLog(logOf($wlQ), monday).mode);
-  const modeEditable = $derived(monday >= mondayOf(today));
-  const MODE_NAMES = { light: 'Lighter|week', hard: 'Harder', rain: 'Rainy week', ski: 'Ski tour week' };
   async function toggleWeekMode(key) {
     const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
     const before = weekLog(cur, monday).mode;
-    const turn = { ...before, [key]: !before[key] };
-    if (turn[key] && key === 'hard') delete turn.light; // a week is lighter or harder, never both
-    if (turn[key] && key === 'light') delete turn.hard;
-    const next = setMode(cur, monday, turn, today);
+    const next = setMode(cur, monday, turnMode(before, key), today);
     if (next === cur) return;
     const at = monday;
     await db.settings.put({ key: WEEKLOG_KEY, value: next });
-    offerDone(!before[key] ? t('{what} is on for this week.', { what: t(MODE_NAMES[key]) }) : t('{what} is off again.', { what: t(MODE_NAMES[key]) }), async () => {
+    const name = t(MODES.find((m) => m.key === key).name);
+    offerDone(!before[key] ? t('{what} is on for this week.', { what: name }) : t('{what} is off again.', { what: name }), async () => {
       const now = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
       await db.settings.put({ key: WEEKLOG_KEY, value: setMode(now, at, before, today) });
     });
   }
-  // V4b2 «Your status»: readiness, the hours of this week, the resting pulse of the last days, the next race
+
+  // «Stunden nur diese Woche» (Noah 29.11.2026 «1-5a»): the hours written for the shown week; the plan spreads them, the normal goal stays
+  // the writes queue up one after the other: quick taps on «one hour less» never lose a step
+  let hoursQueue = Promise.resolve();
+  const setWeekHours = (h) => (hoursQueue = hoursQueue.then(() => writeHours(h)));
+  async function writeHours(h) {
+    const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
+    const next = setMode(cur, monday, withHours(weekLog(cur, monday).mode, h), today);
+    // no message with Undo: the window of the kind of week is open, and «Back to the goal» there takes the hours back
+    if (next !== cur) await db.settings.put({ key: WEEKLOG_KEY, value: next });
+  }
+
+  // ---- the units of the weekly plan: tick, move, let go, Strava ----
+  // «Eine Wochenansicht» (Noah 29.11.2026 «1-5a»): what the weekly plan page did with a unit is done here, in the week itself.
+  async function writeLog(change) {
+    const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
+    const next = change(cur);
+    if (next !== cur) await db.settings.put({ key: WEEKLOG_KEY, value: next });
+  }
+  // «Plan zuerst» (T4): ticking a unit opens the short sheet (duration from the plan, feeling) and then «Geschafft»; Strava's «yes» and the
+  // daily habits tick at once. Taking a tick back also takes the entry of the unit out of the history.
+  async function tick(u, on, box = null, direct = false) {
+    const w = nowWeek;
+    if (!w) return;
+    if (on && !direct && needsUnitSheet(u.type)) {
+      if (box) box.checked = false; // nothing is ticked before «Save»
+      startUnitDone({ id: u.id, type: u.type, mins: u.mins, monday: realMonday, units: w.wk.units, hours: w.cfg.hours, today });
+      return;
+    }
+    await writeLog((cur) => setDone(cur, realMonday, u.id, on, today, w.wk.units, w.cfg.hours, tpSnapUnits(w.wk.tp)));
+    if (!on) await removeUnitEntries(db, realMonday, u.id);
+    offerDone(on ? t('Ticked off: {what}.', { what: unitName(u) }) : t('Tick removed: {what}.', { what: unitName(u) }), () => tick(u, !on, null, true));
+  }
+  async function letGo(u, on) {
+    await writeLog((cur) => setReleased(cur, realMonday, u.id, on, today));
+    offerDone(on ? t('{what} is let go for this week. It does not count for the week star.', { what: unitName(u) }) : t('{what} counts again.', { what: unitName(u) }), () => letGo(u, !on));
+  }
+  async function stravaNo(a) {
+    await writeLog((cur) => dismiss(cur, realMonday, a.id, today));
+  }
+  const stravaLine = (a) => {
+    const l = lengthOf(Math.round((a.movingS || 0) / 60));
+    return t('Strava: {what}, {len}. Does this fit the unit?', { what: a.name || t('Activity'), len: t(l.text, { ...l.vars, h: num(l.vars.h) }) });
+  };
+  const sugg = $derived(live && nowWeek ? suggest(nowWeek.wk.units, acts, realMonday, nowWeek.log.done, nowWeek.log.no) : {});
+  // a change of the week's moves; one Undo takes a move and «back to the standard week» back
+  async function changePins(change, text) {
+    const at = monday;
+    const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
+    const before = weekLog(cur, at).pins;
+    const beforeMode = weekLog(cur, at).mode;
+    const next = change(cur, at);
+    if (next === cur) return;
+    await db.settings.put({ key: WEEKLOG_KEY, value: next });
+    // a move and «back to the standard week» are both taken back by one Undo (the pins and the kind of the week as they were)
+    offerDone(text, async () => {
+      const now = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(setPins(now, at, before, today), at, beforeMode, today) });
+    });
+  }
+  // moves queue up one after the other, and a part left out (null) is taken from what is stored now, so two quick changes (day, then time) never undo each other
+  let queue = Promise.resolve();
+  const moveUnit = (u, d, time) => {
+    const at = monday;
+    queue = queue.then(async () => {
+      const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
+      const pin = weekLog(cur, at).pins[u.id];
+      const nd = d ?? pin?.d ?? u.d;
+      const nt = time ?? pin?.t ?? u.t;
+      await changePins((c) => movePin(c, at, u.id, nd, nt, today), t('Moved: {what} is now on {day} at {time}. The rest of the week planned itself anew.', { what: unitName(u), day: dayName(nd), time: nt }));
+    });
+    return queue;
+  };
+  // «Back to the suggestion»: the own move goes; when an earlier week's move would then come back, the week starts from the standard week (Noah 26.11.2026 «3a»)
+  const unmoveUnit = (u) =>
+    changePins(
+      (cur, at) => {
+        const next = clearPin(cur, at, u.id, today);
+        return weekPins(next, at).pins[u.id] ? backToStandard(next, at, today) : next;
+      },
+      u.carried ? t('{what} is back on the standard week.', { what: unitName(u) }) : t('{what} is back on the suggestion.', { what: unitName(u) }),
+    );
+  const backStd = () => changePins((cur, at) => backToStandard(cur, at, today), t('This week starts from the standard week again.'));
+  const carriedN = $derived(wpWeek ? wpWeek.wk.units.filter((u) => u.carried).length : 0);
+  const dayName = (d, style = 'long') => fmt(shiftDay(monday, d), { weekday: style });
+  const lengthText = (m) => {
+    const l = lengthOf(m);
+    return t(l.text, { ...l.vars, h: num(l.vars.h) });
+  };
+  const whyText = (u) => {
+    const w = whyOf(u.why);
+    return t(w.text, { day: dayName(u.d), a: w.a ? t(w.a) : '', b: w.b ? t(w.b) : '' });
+  };
+  // «Termine ziehen» (Noah 24.11.2026): a unit pulled onto another day does the same as «Move» (day; the time stays), with the same Undo
+  let pulled = $state(null); // { id, dy, over } while a unit is dragged
+  const pullPreview = (u) => (d) => (pulled = d ? { id: u.id, dy: d.dy, over: d.over } : null);
+  const pullDone = (u) => (g) => {
+    const over = g.over ? Math.round((Date.parse(`${g.over}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5) : null;
+    return over != null && over >= 0 && over <= 6 && over !== u.d && moveUnit(u, over, null);
+  };
+  // «Termine ziehen» also for the sessions you planned by hand (Noah 29.11.2026 «1a»): pulled onto another day of the shown week, with Undo
+  const pullSession = (s) => async (g) => {
+    if (!g.over || g.over === s.day || !days.includes(g.over)) return;
+    const before = plan;
+    await savePlan(plan.map((x) => (x.id === s.id ? { ...x, day: g.over } : x)));
+    offerDone(t('«{name}» moved.', { name: planName(s) }), () => savePlan(before));
+  };
+  // «Wetter und Tagesform» (Noah 29.11.2026 «2a 3a»): a calm line under a unit of the weekly plan. Rain on an outdoor day: the nearest dry day that fits
+  // (the same place search as «Missed one?»: no second hard session, a free time, the hours); a tired day: the hard unit of today moves to a calmer day.
+  // Always a tap that moves the unit (with Undo), never a change by itself: the plan stays the same when the forecast changes.
+  const OUTDOOR_UNITS = ['bikeOut', 'runOut'];
+  const asSession = (u) => ({ id: u.id, day: shiftDay(monday, u.d), time: u.t, mins: u.mins, kind: u.type === 'runOut' ? 'run' : 'bike', zone: TYPES[u.type]?.load === 'H' ? 4 : 2, name: unitName(u) });
+  const elsewhere = (u) => busyDays.filter((b) => !(b.day === shiftDay(monday, u.d) && b.time === u.t && b.mins === u.mins));
+  const placeFor = (u, nowMin) => {
+    const r = planMissed({ missed: [asSession(u)], plan, today, nowMin, goalMins: 0, busy: elsewhere(u), rest: restOf($planQ), wx: forecastWx, acts: [] });
+    const p = r.items[0]?.pick;
+    const d = p ? Math.round((Date.parse(`${p.day}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5) : -1;
+    return p && d >= 0 && d <= 6 && d !== u.d && forecastWx[p.day] !== 'rain' ? { d, time: p.time, day: p.day } : null;
+  };
+  const dryTips = $derived.by(() => {
+    const out = new Map();
+    if (!wpWeek || !canMove || !Object.keys(forecastWx).length) return out;
+    for (const u of wpWeek.wk.units) {
+      const day = shiftDay(monday, u.d);
+      if (!OUTDOOR_UNITS.includes(u.type) || u.variant === 'rain' || u.pinned || u.fixed || day < today || forecastWx[day] !== 'rain') continue;
+      if (wpWeek.log.done[u.id] || wpWeek.log.released.includes(u.id)) continue;
+      const tip = placeFor(u, 0);
+      if (tip) out.set(u.id, { ...tip, why: 'rain' });
+    }
+    return out;
+  });
+  const keepQ = liveQuery(async () => (await db.settings.get(TODAYKEEP_KEY))?.value ?? null);
+  const tiredTip = $derived.by(() => {
+    const level = $formQ?.ready?.level;
+    if ((level !== 'rest' && level !== 'easy') || !live || !wpWeek || $keepQ?.day === today) return null;
+    const u = wpWeek.wk.units.find((x) => shiftDay(monday, x.d) === today && TYPES[x.type]?.load === 'H' && !wpWeek.log.done[x.id] && !wpWeek.log.released.includes(x.id));
+    if (!u) return null;
+    const tip = placeFor(u, 24 * 60);
+    return tip ? { id: u.id, ...tip, why: 'tired', level } : null;
+  });
+  const tipOf = (id) => dryTips.get(id) ?? (tiredTip?.id === id ? tiredTip : null);
+  const tipText = (tip) => (tip.why === 'rain' ? t('Rain is expected on that day. {when} stays dry.', { when: whenLabel(tip) }) : tip.level === 'rest' ? t('You are tired today. {when} would be calmer.', { when: whenLabel(tip) }) : t('You are a little tired today. {when} would be calmer.', { when: whenLabel(tip) }));
+  const keepToday = () => db.settings.put({ key: TODAYKEEP_KEY, value: { day: today } });
+  let menu = $state(null); // id of the unit whose «⋯» menu is open
+  const menuUnit = $derived(menu && wpWeek ? wpWeek.wk.units.find((u) => u.id === menu) : null);
+  const menuTitle = (u) => `${unitName(u)} · ${dayName(u.d, 'short')} ${u.t}`;
+
+  // what the week has ticked: the numbers for the card «This week» (only this week can be ticked)
+  const prog = $derived(live && nowWeek ? progress([...nowWeek.wk.units, ...tpSnapUnits(nowWeek.wk.tp)], nowWeek.log.done, nowWeek.log.released) : null);
+  const star = $derived(!!prog && prog.total > 0 && prog.done === prog.total);
+  const inARow = $derived($wlQ ? streakNow(logOf($wlQ), today) : 0);
+  const past = $derived($wlQ ? pastWeeks(logOf($wlQ), today) : []);
+  // the week is stored as it was last seen; after Sunday it stays as it is (freezing). The write starts from the stored value read just now,
+  // never from the value this page read earlier: a late write must not bring back an older log (a week saved meanwhile, a restored backup).
+  $effect(() => {
+    const w = nowWeek;
+    if (!w || $wlQ === undefined || $planQ === undefined) return;
+    // TrainingPeaks counts for the star (Noah «4a»): its sessions are part of the snapshot and tick when they are done
+    const snap = { units: w.wk.units, hours: w.cfg.hours, tp: tpSnapUnits(w.wk.tp), ticks: acts ? tpTicks(plannerSessions($planQ, teamSessions(spPrefsOf($spQ))), acts, w.wk.tp) : null, monday: realMonday, day: today };
+    untrack(() => saveSnapshot(snap));
+  });
+  const saveSnapshot = (o) =>
+    db.transaction('rw', db.settings, async () => {
+      const cur = logOf((await db.settings.get(WEEKLOG_KEY))?.value);
+      let next = withSnapshot(cur, o.monday, o.units, o.hours, o.day, o.tp);
+      if (o.ticks) next = syncTpDone(next, o.monday, o.ticks, o.day);
+      if (next !== cur) await db.settings.put({ key: WEEKLOG_KEY, value: next });
+    });
+  // V4b2 «Your status»: readiness and the resting pulse of the last days. The hours of the week and the race stand in the card «This week» (once).
   const stand = $derived({
     ready: $formQ?.ready ?? null,
-    week: nums.secs > 0 || goalHours ? { done: hmm(nums.secs), goal: goalHours ? hours(goalHours * 60) : null } : null,
+    week: null,
     rest: $formQ?.table ? restLine($formQ.table, today, $formQ.opts?.rest, (d, n) => shiftDay(d, -n)) : null,
-    race: nextRace?.startDate ? { href: raceHref(nextRace.id), name: nextRace.title, when: daysBetween(today, nextRace.startDate) === 0 ? t('today') : tn(daysBetween(today, nextRace.startDate), 'in {n} day', 'in {n} days') } : null,
+    race: null,
   });
-  // Noah 23.11.2026 «3a»: with a weekly plan there is one proposal for the week, the weekly plan; «Suggest the week» opens it.
-  // Without a weekly plan the older suggestion below stays as it was.
   const hasWeekPlan = $derived($wpQ != null);
-  const suggestWeek = () => (hasWeekPlan ? (location.hash = '#/flow/wochenplan') : window.dispatchEvent(new Event('pg:suggest-week')));
   // one day: what stands on it in order, and the free slot
   const dayRows = (d) => {
     const rows = [
@@ -389,7 +567,7 @@
     ];
     return sortRows(rows);
   };
-  const slotOf = (d) => freeSlot(busyOf(dayRows(d)));
+  const slotOf = (d) => freeSlot(busyOf(dayRows(d).filter((r) => !r.released)));
   const slotText = (d) => {
     const f = slotOf(d);
     return f ? t('free {from}–{to}', { from: fmtMin(f.from), to: fmtMin(f.to) }) : t('Plan a session');
@@ -400,7 +578,7 @@
   const nums = $derived(weekNumbers(acts, plan, monday, zones.bounds));
   const lastHad = $derived(copyWeek(plan, monday).length);
   const fmt = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
-  const range = $derived(`${fmt(monday, { day: 'numeric', month: 'numeric' })}–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'long' })}`);
+  const range = $derived(monday.slice(5, 7) === shiftDay(monday, 6).slice(5, 7) ? `${fmt(monday, { day: 'numeric' })}.–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'short' })}` : `${fmt(monday, { day: 'numeric', month: 'short' })}–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'short' })}`);
   const hours = (mins) => hmm(mins * 60);
 
   async function savePlan(next) {
@@ -466,6 +644,8 @@
   const ZONE_COLOR = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z4)', 'var(--z5)'];
   const h2 = (secs) => Math.round((secs / 3600) * 100) / 100;
   const weekName = (w) => t('Week {kw}', { kw: w.kw });
+  const weekTitle = $derived(monday === realMonday ? t('This week|plan') : monday === shiftDay(realMonday, 7) ? t('Next week') : t('Week {n}', { n: isoWeek(monday) }));
+  const rangeText = (m) => t('{from} to {to}', { from: fmt(m, { day: 'numeric', month: 'short' }), to: fmt(shiftDay(m, 6), { day: 'numeric', month: 'short' }) });
   const wCols = $derived(
     weeks.map((w) => ({
       key: w.m,
@@ -485,71 +665,99 @@
 </script>
 
 <div class="wk">
-  <WeekModes mode={weekMode} hasPlan={$wpQ != null} canChange={modeEditable} onmode={toggleWeekMode} onsuggest={suggestWeek} />
-  <!-- «Aktiv sichtbar» (332 Use Cases, Noah 25.10.2026 «fange mit dem bereich aktiv an»): the week plan, the week in
-       review and the training plans stand 2 screens down; one chip row on top -->
-  <QuickLinks label={t('On this page')} links={[{ key: 'plan', jump: '#plan-h', label: t('My week|plan') }, { key: 'review', href: '#/flow/review', label: t('Week in review') }, { key: 'plans', href: '#/flow/plans', label: t('Training plans') }, { key: 'ana', href: '#/flow/training?view=ana', label: t('Power and analyses') }]} />
-  <WeekLoad hint={loadHint} {monday} planned={nums.planned} {hours} onshorten={shortenWeek} />
-  <Missed items={spread.items} missing={spread.missing} goalMins={goalHours ? goalHours * 60 : 0} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} targets={missTargets} onpick={pickMissed} oncount={countMissed} onall={spreadAll} onother={otherMissed} onletgo={letGoMissed} />
-  <TodayFits {plan} {today} level={$formQ?.ready?.level ?? null} name={planName} onlighter={lighterToday} />
-  <section class="card goal" aria-labelledby="goal-h" data-section="goal">
-    <span class="gi" aria-hidden="true"><Target size={24} /></span>
-    {#if goalForm}
-      <form class="gf" onsubmit={keepGoal}>
-        <h2 id="goal-h" class="gh">{t('Your training goal')}</h2>
-        <div class="gfl">
-          <label>{t('Name (optional)')}<input class="inp" bind:value={goalForm.name} placeholder={t('e.g. a bikepacking trip in June')} data-goal-name /></label>
-          <label>{t('Hours per week')}<input class="inp num" type="number" step="0.25" min="0.5" max="40" bind:value={goalForm.hours} data-goal-hours /></label>
-          <label>{t('Share in Z1–Z2 (%)')}<input class="inp num" type="number" min="0" max="100" bind:value={goalForm.base} /></label>
-          <label>{t('Until (optional)')}<input class="inp" type="date" bind:value={goalForm.until} /></label>
-        </div>
-        {#if $wpQ != null}<p class="hint" data-goal-plan-hint>{t('You have a weekly plan: its hours count. This number is kept for weeks without a plan.')}</p>{/if}
-        <div class="row">
-          <button type="submit" class="btn hi">{t('Save')}</button>
-          {#if goal}<button type="button" class="btn" onclick={dropGoal}>{t('Remove goal')}</button>{/if}
-          <button type="button" class="btn btn-link" onclick={() => (goalForm = null)}>{t('Cancel')}</button>
-        </div>
-      </form>
-    {:else if goal}
-      <div class="gt">
-        <h2 id="goal-h" class="gh">{goal.name ? t('Goal: {name}', { name: goal.name }) : t('Your training goal')}</h2>
-        {#if goalLine}<p class="num">{goalLine}</p>{/if}
-      </div>
-      <button type="button" class="btn sm" onclick={openGoal}>{t('change')}</button>
-    {:else}
-      <div class="gt">
-        <!-- Impeccable runde 2 (clarify): an hour goal, said apart from the goals under «Ziele» (how often) -->
-        <h2 id="goal-h" class="gh">{t('An hour goal for your training?')}</h2>
-        <p>{t('Hours per week, the share in Z1–Z2 and a day. Unlike under «Goals», the time counts here, not how often. All optional.')}</p>
-      </div>
-      <button type="button" class="btn sm" onclick={openGoal}>{t('Set a goal')}</button>
-    {/if}
+  <!-- «Eine Wochenansicht» (Noah 29.11.2026 «1-5a»): the week bar (arrows, «Kind: Normal ▾», «Adjust the plan») and ONE card «This week»; the rest of the
+       old chip rows and the goal card moved into them (nothing is lost: the goal and the race stand in the card, the plan in «Adjust the plan») -->
+  <WeekBar title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
+  <WeekStatus
+    bind:open={detailsOpen}
+    title={weekTitle}
+    planned={t('{n} h|plan', { n: num(Math.round(weekAll.mins / 6) / 10) })}
+    goal={weekAll.goalMins ? t('{n} h|plan', { n: num(Math.round(weekAll.goalMins / 6) / 10) }) : ''}
+    pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
+    done={live || monday < realMonday ? t('{n} h|plan', { n: hmm(nums.secs) }) : ''}
+    ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
+    {star}
+    quiet={prog && prog.quietTotal > 0 ? { a: prog.quietDone, b: prog.quietTotal } : null}
+    streak={inARow}
+    race={nextRace ? { href: raceHref(nextRace.id), text: t('Your race: {name} · {when}', { name: nextRace.title, when: daysBetween(today, nextRace.startDate) === 0 ? t('today') : tn(daysBetween(today, nextRace.startDate), 'in {n} day', 'in {n} days') }) } : null}
+  >
+    <!-- «Auf Kurs?» (Noah 29.11.2026): stays visible in the card, not behind «Details» -->
+    {#snippet kurs()}
     {#if kursWeek && !goalForm}
-      {#if kursWeek.state === 'done'}
-        <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(goalHours * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : openGoal} data-week-kurs data-ziel-erreicht="week" />
-      {:else}
-        <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
-        {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
+        {#if kursWeek.state === 'done'}
+          <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(weekGoal * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : () => ((detailsOpen = true), openGoal())} data-week-kurs data-ziel-erreicht="week" />
+        {:else}
+          <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
+          {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
+        {/if}
       {/if}
+    {/snippet}
+    <section class="goal" aria-labelledby="goal-h" data-section="goal">
+      <span class="gi" aria-hidden="true"><Target size={24} /></span>
+      {#if goalForm}
+        <form class="gf" onsubmit={keepGoal}>
+          <h3 id="goal-h" class="gh">{t('Your training goal')}</h3>
+          <div class="gfl">
+            <label>{t('Name (optional)')}<input class="inp" bind:value={goalForm.name} placeholder={t('e.g. a bikepacking trip in June')} data-goal-name /></label>
+            <label>{t('Hours per week')}<input class="inp num" type="number" step="0.25" min="0.5" max="40" bind:value={goalForm.hours} data-goal-hours /></label>
+            <label>{t('Share in Z1–Z2 (%)')}<input class="inp num" type="number" min="0" max="100" bind:value={goalForm.base} /></label>
+            <label>{t('Until (optional)')}<input class="inp" type="date" bind:value={goalForm.until} /></label>
+          </div>
+          {#if $wpQ != null}<p class="hint" data-goal-plan-hint>{t('You have a weekly plan: its hours count. This number is kept for weeks without a plan.')}</p>{/if}
+          <div class="row">
+            <button type="submit" class="btn hi">{t('Save')}</button>
+            {#if goal}<button type="button" class="btn" onclick={dropGoal}>{t('Remove goal')}</button>{/if}
+            <button type="button" class="btn btn-link" onclick={() => (goalForm = null)}>{t('Cancel')}</button>
+          </div>
+        </form>
+      {:else if goal}
+        <div class="gt">
+          <h3 id="goal-h" class="gh">{goal.name ? t('Goal: {name}', { name: goal.name }) : t('Your training goal')}</h3>
+          {#if goalLine}<p class="num">{goalLine}</p>{/if}
+        </div>
+        {#if goal.until && goal.until < today}
+          <button type="button" class="btn sm" onclick={() => (goalForm = { name: '', hours: goal.hours ?? 6, base: goal.base ?? 80, until: '' })} data-goal-new>{t('Set a new goal')}</button>
+        {:else}
+          <button type="button" class="btn sm" onclick={openGoal}>{t('change')}</button>
+        {/if}
+      {:else}
+        <div class="gt">
+          <!-- Impeccable runde 2 (clarify): an hour goal, said apart from the goals under «Ziele» (how often) -->
+          <h3 id="goal-h" class="gh">{t('An hour goal for your training?')}</h3>
+          <p>{t('Hours per week, the share in Z1–Z2 and a day. Unlike under «Goals», the time counts here, not how often. All optional.')}</p>
+        </div>
+        <button type="button" class="btn sm" onclick={openGoal}>{t('Set a goal')}</button>
+      {/if}
+    </section>
+      {#if past.length || live}
+      <section class="pastw" aria-labelledby="wp-past" data-wp-past>
+        <h3 id="wp-past" class="gh">{t('Past weeks')}</h3>
+        {#each past as w (w.monday)}
+          <details class="pw" data-past-week={w.monday}>
+            <summary><span>{rangeText(w.monday)}</span><b class="num">{#if w.star}<Star size={14} aria-hidden="true" />{' '}{/if}{t('{a} of {b} units', { a: w.ticked, b: w.total })}</b></summary>
+            <ul>
+              {#each w.units.filter((x) => !QUIET.includes(x.type)) as x (x.id)}
+                <li class:miss={!w.done[x.id]}><span aria-hidden="true">{w.released.includes(x.id) ? '–' : w.done[x.id] ? '✓' : '○'}</span> {fmt(shiftDay(w.monday, x.d), { weekday: 'short' })} {x.t} · {t(UNIT_NAME[x.type] ?? 'Session')}<span class="vh">, {w.released.includes(x.id) ? t('let go') : w.done[x.id] ? t('done') : t('not ticked')}</span></li>
+              {/each}
+            </ul>
+          </details>
+        {:else}
+          <p class="hint" data-wp-past-empty>{t('A week shows up here when it is over.')}</p>
+        {/each}
+        <p class="hint">{t('A week is frozen after Sunday: later changes to the plan do not touch it.')}</p>
+      </section>
     {/if}
-  </section>
-  {#if nextRace}
-    {@const d = daysBetween(today, nextRace.startDate)}
-    <a class="race-row" href={raceHref(nextRace.id)} data-next-race>{t('Your race: {name} · {when}', { name: nextRace.title, when: d === 0 ? t('today') : tn(d, 'in {n} day', 'in {n} days') })}<ChevronRight size={16} aria-hidden="true" /></a>
-  {/if}
+  </WeekStatus>
+  <WeekLoad hint={loadHint} {monday} planned={nums.planned} {hours} onshorten={shortenWeek} />
+  <Missed items={spread.items} missing={spread.missing} goalMins={weekGoal ? weekGoal * 60 : 0} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} targets={missTargets} onpick={pickMissed} oncount={countMissed} onall={spreadAll} onother={otherMissed} onletgo={letGoMissed} />
+  <TodayFits {plan} {today} level={$formQ?.ready?.level ?? null} name={planName} onlighter={lighterToday} />
 
   <div class="lay">
     <!-- Impeccable runde 2 (clarify): the explanation stands above the days; the week and its hours sit by the week arrows -->
     <!-- UI-Test Training 17.11.2026 (Fund 3): this card is the week by hand, so it is not called «Woche planen» (that is the
          place Planen › Woche); the way to the automatic «Wochenplan» stands beside the training plans -->
-    <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} edit={{ href: '#/flow/wochenplan', label: t('Weekly plan') }} more={{ href: '#/flow/plans', label: t('Training plans') }}>
+    <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} more={{ href: '#/flow/plans', label: t('Training plans') }}>
       <div class="card plan" data-section="week-plan">
-        <div class="nav">
-          <span class="rg num" data-week-range>{weekAll.goalMins ? t('{range} · planned {a} of {b} h', { range, a: hours(weekAll.mins), b: hours(weekAll.goalMins) }) : t('{range} · planned {a} h', { range, a: hours(weekAll.mins) })}</span>
-          <button type="button" class="ib" aria-label={t('Week before')} onclick={() => ((monday = shiftDay(monday, -7)), (form = null))}><ChevronLeft size={20} aria-hidden="true" /></button>
-          {#if monday !== mondayOf(today)}<button type="button" class="btn btn-link sm" onclick={() => ((monday = mondayOf(today)), (form = null))}>{t('This week|plan')}</button>{/if}
-          <button type="button" class="ib" aria-label={t('Week after')} onclick={() => ((monday = shiftDay(monday, 7)), (form = null))}><ChevronRight size={20} aria-hidden="true" /></button>
-        </div>
         <ul class="days">
           {#each days as d (d)}
             {@const done = weekActs.filter((a) => a.day === d)}
@@ -565,12 +773,44 @@
                   {#if r.row === 'plan'}
                     {@const s = r}
                     {@const by = doneOf(s, done)}
-                    <button type="button" class="ch plan" class:ok={by} onclick={() => edit(s)} data-planned={s.id}>{#if s.time}<span class="tm num">{s.time}</span>{/if}<KindIcon kind={s.kind} size={14} /><span class="cn">{planName(s)}</span>{#if s.src === 'tp'}<i class="tpm" title={t('From TrainingPeaks')} aria-label={t('From TrainingPeaks')}>TP</i>{/if}<span class="num">· {hours(s.mins)}</span>{#if s.zone}<i class="zt z{s.zone}">Z{s.zone}</i>{/if}{#if by}<span class="sr">{t('done')}</span><Check size={14} aria-hidden="true" />{/if}</button>
+                    <button type="button" class="ch plan" class:ok={by} class:td-lift={pulled?.id === s.id} style:transform={pulled?.id === s.id ? `translateY(${pulled.dy}px)` : undefined} onclick={() => edit(s)} data-planned={s.id} use:timedrag={{ day: d, enabled: !by && s.src !== 'tp' && !s.team, whole: true, onpreview: pullPreview(s), oncommit: pullSession(s) }}>{#if s.time}<span class="tm num">{s.time}</span>{/if}<KindIcon kind={s.kind} size={14} /><span class="cn">{planName(s)}</span>{#if s.src === 'tp'}<i class="tpm" title={t('From TrainingPeaks')} aria-label={t('From TrainingPeaks')}>TP</i>{/if}<span class="num">· {hours(s.mins)}</span>{#if s.zone}<i class="zt z{s.zone}">Z{s.zone}</i>{/if}{#if by}<span class="sr">{t('done')}</span><Check size={14} aria-hidden="true" />{/if}</button>
                   {:else if r.row === 'date'}
                     <span class="ch date" data-date-row>{#if r.time}<span class="tm num">{r.time}</span>{/if}<span class="cn">{r.title}</span></span>
                   {:else}
-                    <a class="ch sug" class:ok={r.done} href="#/flow/wochenplan" data-sug-row title={t('Suggestion of your weekly plan')}><span class="tm num">{r.time}</span><span class="cn">{r.title}<small class="sub">{t('Suggestion')} · {hours(r.mins)}</small></span>{#if r.done}<Check size={14} aria-hidden="true" />{/if}</a>
+                    {@const u = r.unit}
+                    <div class="ch sug" class:ok={r.done} class:let-go={r.released} class:td-lift={pulled?.id === u.id} style:transform={pulled?.id === u.id ? `translateY(${pulled.dy}px)` : undefined} data-sug-row data-unit={u.id} title={t('Suggestion of your weekly plan')} use:timedrag={{ day: d, enabled: canMove, whole: true, onpreview: pullPreview(u), oncommit: pullDone(u) }}>
+                      {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!r.done} disabled={r.released} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: r.title, day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
+                      <span class="tm num">{r.time}</span>
+                      <span class="cn">{r.title}<small class="sub">{t('Suggestion')} · {hours(r.mins)}{#if r.released}{' · '}{t('let go')}{/if}{#if u.carried}{' · '}{t('like last week')}{:else if u.pinned}{' · '}{t('moved')}{:else if u.fixed}{' · '}{t('fixed')}{/if}{#if u.variant === 'intervals'}{' · '}{t('intervals')}{/if}</small></span>
+                      <button type="button" class="ib mb" aria-label={t('More about {what}', { what: r.title })} onclick={() => (menu = u.id)} data-wp-menu={u.id}><Ellipsis size={20} aria-hidden="true" /></button>
+                      {#if tipOf(u.id)}
+                        {@const tip = tipOf(u.id)}
+                        <div class="strava" data-wp-tip={tip.why} data-wp-tip-unit={u.id}>
+                          <span>{tipText(tip)}</span>
+                          <span class="sb">
+                            <button type="button" class="btn hi sm" onclick={() => moveUnit(u, tip.d, tip.time)} data-wp-tip-go>{t('Move to {when}', { when: whenLabel(tip) })}</button>
+                            {#if tip.why === 'tired'}<button type="button" class="btn sm" onclick={keepToday} data-wp-tip-keep>{t('Keep it')}</button>{/if}
+                          </span>
+                        </div>
+                      {/if}
+                      {#if sugg[u.id]}
+                        <div class="strava" data-wp-strava={u.id}>
+                          <span>{stravaLine(sugg[u.id])}</span>
+                          <span class="sb">
+                            <button type="button" class="btn sm" onclick={() => tick(u, true, null, true)} data-wp-strava-yes={u.id}>{t('Yes, tick it')}</button>
+                            <button type="button" class="btn sm" onclick={() => stravaNo(sugg[u.id])} data-wp-strava-no={u.id}>{t('No')}</button>
+                          </span>
+                        </div>
+                      {/if}
+                    </div>
                   {/if}
+                {/each}
+                {#each quietOf(d) as u (u.id)}
+                  <div class="ch sug quiet" class:ok={wpWeek?.log.done[u.id]} data-sug-row data-unit={u.id}>
+                    {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!wpWeek?.log.done[u.id]} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: unitName(u), day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
+                    <span class="tm num">{u.t}</span>
+                    <span class="cn">{unitName(u)}<small class="sub">{lengthText(u.mins)}</small></span>
+                  </div>
                 {/each}
                 <button type="button" class="ch add" aria-label={t('Plan a session on {day}', { day: fmt(d, { weekday: 'long' }) })} onclick={() => add(d)} data-add={d}><Plus size={14} aria-hidden="true" /><span class="ft">{slotText(d)}</span></button>
               </span>
@@ -618,6 +858,9 @@
             </li>
           {/each}
         </ul>
+        {#if carriedN > 0 && canMove}
+          <p class="like" data-wp-like><b>{tn(carriedN, '1 unit like last week.', '{n} units like last week.', {})}</b> {t('You moved them then, so the plan proposes them here again. Pull or move them as you like.')}<button type="button" class="btn sm" onclick={backStd} data-wp-std>{t('Back to the standard week')}</button></p>
+        {/if}
         {#if !plan.some((s) => s.src === 'tp')}<p class="tplink"><a href="#/me/connections" data-tp-jump>{t('Plan in TrainingPeaks? Read it in')} ›</a></p>{/if}
         {#if !sessions.length && lastHad}<button type="button" class="btn sm like" onclick={likeLast}><Copy size={16} aria-hidden="true" />{tn(lastHad, 'Like last week (1 session)', 'Like last week ({n} sessions)')}</button>{/if}
         {#if sessions.length}<p class="hint">{t('Tap a planned one to change it.')}</p>{/if}
@@ -628,7 +871,7 @@
 
     <YourStand {...stand} />
 
-    <Sec id="back-h" title={t('Look back')} sub={t('Hours per week by zone · line = plan')} more={{ href: '#/flow/review', label: t('Week in review') }}>
+    <Sec id="back-h" title={t('Look back')} sub={t('Hours per week by zone · line = plan')} more={{ href: '#/auswerten/woche', label: t('Week in review') }}>
       <div class="card back" data-section="look-back">
         {#if backEmpty}
           <p class="none" data-back-empty>{t('No training time in the last 6 weeks yet. As soon as Strava brings an activity with heart rate, a bar per week stands here.')}</p>
@@ -645,6 +888,9 @@
   </div>
 
 </div>
+{#if menuUnit}
+  <UnitSheet u={menuUnit} title={menuTitle(menuUnit)} why={whyText(menuUnit)} {live} canMove={canMove && !quiet(menuUnit)} ticked={!!wpWeek?.log.done[menuUnit.id]} released={!!wpWeek?.log.released.includes(menuUnit.id)} days={[0, 1, 2, 3, 4, 5, 6].map((d) => ({ d, name: dayName(d) }))} times={timeChoices(menuUnit.t)} ontick={(on) => tick(menuUnit, on)} onletgo={(on) => letGo(menuUnit, on)} onmove={(d, time) => moveUnit(menuUnit, d, time)} onunmove={() => unmoveUnit(menuUnit)} onclose={() => (menu = null)} />
+{/if}
 {#if wSel != null && weeks[wSel]}
   {@const w = weeks[wSel]}
   <ChartSheet kicker={t('Hours per week by zone')} title={weekName(w)} onclose={() => (wSel = null)} onprev={wSel > 0 ? () => wSel-- : null} onnext={wSel < weeks.length - 1 ? () => wSel++ : null} prevLabel={t('Week before')} nextLabel={t('Next week')}>
@@ -658,21 +904,6 @@
 
 
 <style>
-  .race-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-2);
-    min-height: 44px;
-    margin: var(--sp-2) 0;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 600;
-    text-decoration: none;
-  }
   .wk {
     display: flex;
     flex-direction: column;
@@ -684,7 +915,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 16px;
-    padding: 16px 20px;
   }
   .gi {
     display: grid;
@@ -1004,5 +1234,97 @@
   }
   .fb .pill {
     font-style: normal;
+  }
+
+  /* «Eine Wochenansicht»: a unit of the weekly plan is a row with a tick (this week), the time, the name and «⋯» */
+  .ch.sug {
+    flex-wrap: wrap;
+    cursor: default;
+  }
+  .ch.sug.let-go .cn {
+    text-decoration: line-through;
+    color: var(--ink-2);
+  }
+  .ch.sug.quiet {
+    min-height: 36px;
+    border-style: dotted;
+    color: var(--ink-2);
+  }
+  .ch.sug.td-lift {
+    z-index: 2;
+    box-shadow: var(--shadow-2);
+  }
+  .tk {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .tick {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .ch.sug .cn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .mb {
+    flex: none;
+    margin-left: auto;
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .strava {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding-top: var(--sp-2);
+    border-top: 1px dashed var(--line);
+    font-size: var(--fs-small);
+  }
+  .sb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .pastw,
+  .goal {
+    margin: 0;
+  }
+  .pw summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    min-height: 44px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .pw ul {
+    list-style: none;
+    margin: 0 0 var(--sp-2);
+    padding: 0 0 0 var(--sp-2);
+    font-size: var(--fs-small);
+  }
+  .pw li.miss {
+    color: var(--ink-2);
+  }
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

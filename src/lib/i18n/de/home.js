@@ -13,7 +13,7 @@ export default {
   '{t}° and rain.': '{t}° und Regen.',
   '{t}°, showers possible.': '{t}°, Schauer möglich.',
   'Tomorrow {weather}': 'Morgen: {weather}',
-  'Set your home place for the weather': 'Heimort festlegen für das Wetter',
+  'Set your home place for the weather': 'Wohnort festlegen für das Wetter',
   'Idea for today': 'Vorschlag für heute',
   'Idea for tomorrow': 'Vorschlag für morgen',
   '{h} h ride with the {bike}?': '{h} h Runde mit dem {bike}?',
@@ -55,7 +55,7 @@ export default {
   'The wardrobe sorts your clothes from warm to cold, layer by layer.': 'Der Kleiderschrank ordnet deine Kleider von warm bis kalt, Schicht für Schicht.',
   'Your last 12 months: trips, km, nights out and what you learned.': 'Deine letzten 12 Monate: Touren, km, Nächte draussen und was du gelernt hast.',
   'Building blocks such as sleep, cook or rain bring their items into a trip.': 'Bausteine wie Schlafen, Kochen oder Regen bringen ihre Teile in eine Tour.',
-  'Your clothes for the coldest hour of a ride at your home place, from the wardrobe.': 'Deine Kleider für die kälteste Stunde einer Fahrt am Heimort, aus dem Kleiderschrank.',
+  'Your clothes for the coldest hour of a ride at your home place, from the wardrobe.': 'Deine Kleider für die kälteste Stunde einer Fahrt am Wohnort, aus dem Kleiderschrank.',
 
   /* ---------- Heute wichtig ---------- */
   'Important today': 'Heute wichtig',

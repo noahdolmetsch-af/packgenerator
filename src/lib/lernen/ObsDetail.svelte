@@ -63,7 +63,7 @@
 
 <div class="od">
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/week', label: t('Week') }, { href: `#/flow/review?w=${monday}`, label: t('Week in review') }]} here={t('Observation')} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/week', label: t('Week') }, { href: `#/auswerten/woche?w=${monday}`, label: t('Week in review') }]} here={t('Observation')} />
     <PageHead title={kind ? t(KIND_NAMES[kind]) : t('Observation')} text={t('Observation only: what was, nothing is rated.')} />
   </header>
 
@@ -72,7 +72,7 @@
   {:else if !obs}
     <section class="card odc" data-od-none>
       <p class="quiet">{t('This observation is not there for {week}.', { week: wr })}</p>
-      <a class="tp-link" href="#/flow/review?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
+      <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>
   {:else}
     <section class="card odc" data-od={obs.kind}>
@@ -121,7 +121,7 @@
       <p>{t(HOW[obs.kind])}</p>
       <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_DAYS })}</p>
       <a class="tp-link" href="#/auswerten/analyse" data-od-analyse>{t('Open all values in Analyse')}</a>
-      <a class="tp-link" href="#/flow/review?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
+      <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>
   {/if}
 </div>
