@@ -1,6 +1,6 @@
 # Überall dieselbe übliche Dauer
 
-PR (Nummer folgt) · 30.11.2026 · Auftrag: Noah «a» (Thread «Abhaken auf einen Blick verbessern»)
+PR 1944 · 30.11.2026 · Auftrag: Noah «a» (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - Die Auswertungen schätzen einen Haken ohne gemessene Zeit mit der üblichen Dauer nach dem **Namen** der Sportart, genau wie die Liste «Übliche Dauer». Eine selbst angelegte Sportart wie Eishockey zählt dort mit 120 statt mit 60 Minuten.
