@@ -3,7 +3,7 @@
    * The data of the six questions («Fragen», Plan «ganze App» Schritt 4a): reads the signals of the last year and answers each
    * question with `answerOf` (fragen.js, the one place that counts). The page «Fragen» and the assistant (#/assistent) both use it,
    * so a question has one way to its answer. It draws nothing: it hands `{ ready, answers, nothing, okQs, fewQs, stand }` to its snippet.
-   * `stand(key)` is the calm line under an answer: from today, the data reach up to the last value.
+   * `stand(key)` is the calm line under an answer: from today, the data reach up to the later of the last fetch and the last value (datenstand.js).
    */
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
@@ -14,6 +14,9 @@
   import { addDays } from '../analyse.js';
   import { tripEnd } from '../tripstate.js';
   import { localDay } from '../localday.js';
+  import { standDay, standKind } from '../datenstand.js';
+  import { HEALTH_KEY } from '../health.js';
+  import { PREFS_KEY } from '../strava/client.svelte.js';
   import { t, locale } from '../i18n.svelte.js';
 
   let { children } = $props();
@@ -54,14 +57,18 @@
     }
     return null;
   }
+  /** Which source brings the signal of a card; its last fetch time says how far the data reach (datenstand.js, Noah 30.11.2026 «1-5a»). */
+  const SOURCE = { koerper: 'fitbit', tempo: 'strava', tour: 'fitbit', zusammen: 'fitbit', jahr: 'strava' };
+  const syncQ = liveQuery(async () => ({ fitbit: (await db.settings.get(HEALTH_KEY))?.value?.lastSync ?? null, strava: (await db.settings.get(PREFS_KEY))?.value?.lastSync ?? null }));
+  const syncs = $derived($syncQ);
   /** The calm line under an answer: it is from today, and the data reach up to this day. */
   function stand(key) {
     if (!LAST[key]) return t('As of today');
-    const d = lastDay(key);
-    if (!d) return t('As of today');
-    if (d === today) return t('As of today, data up to today');
-    if (d === addDays(today, -1)) return t('As of today, data up to yesterday');
-    return t('As of today, data up to {date}', { date: new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) });
+    const k = standKind(standDay({ lastSync: syncs?.[SOURCE[key]] ?? null, lastValueDay: lastDay(key) }), today, addDays);
+    if (k.kind === 'none') return t('As of today');
+    if (k.kind === 'today') return t('As of today, data up to today');
+    if (k.kind === 'yesterday') return t('As of today, data up to yesterday');
+    return t('As of today, data up to {date}', { date: new Date(`${k.day}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) });
   }
 </script>
 
