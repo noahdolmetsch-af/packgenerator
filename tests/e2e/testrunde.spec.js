@@ -1,4 +1,4 @@
-// «Testrunde» (Noah 27.11.2026 «1b 2a 3b 4b 5a»): after an update the card on Today shows the two newest news with their PR, the first
+// «Testrunde» (Noah 27.11.2026 «1b 2a 3b 4b 5a»), since 30.11.2026 in the window after an update («Update-Fenster», neu-fenster.spec.js) instead of the card on Today: it shows the two newest news with their PR, the first
 // test step and the answers «Klappt» / «Klappt nicht»; the answer is kept on the device and as an entry of the log; Me › What is new
 // lists every update with PR and test steps and filters by answer, and the releases nobody sees say «Nichts zu testen».
 // Fictional data only (gesamttest fixture).
@@ -32,37 +32,36 @@ async function seed(page, { improve = false } = {}) {
 }
 const results = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('wasneu.results') ?? 'null'));
 
-test('the card on Today shows PR and first step, Klappt keeps the answer and the log, Undo takes it back', async ({ page, context }, info) => {
+test('the window shows PR and first step, Klappt keeps the answer and the log, Undo takes it back', async ({ page, context }, info) => {
   await start(page, context, info);
   await seed(page);
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner).toBeVisible({ timeout: 10_000 });
-  await expect(banner.getByRole('heading', { name: T('New since your last visit') })).toBeVisible();
-  await expect(banner.locator('[data-news-item]')).toHaveCount(2);
+  const banner = page.locator('dialog[open] [data-update-window]');
+  await expect(banner).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: T('New since your last visit') })).toBeVisible();
+  await expect(banner.locator('[data-news-item]')).toHaveCount(Math.min(3, NEWS.length));
   const first = banner.locator('[data-news-item]').first();
   await expect(first.locator('[data-test-row]')).toContainText(T('How to test it'));
   await expect(first.locator('[data-news-pr]')).toContainText(T('Version {v}', { v: CURRENT.replace(/\.0$/, '') }));
   await first.locator('[data-test-works]').click();
   await expect.poll(() => results(page)).toMatchObject({ [CURRENT]: { r: 'ok' } });
   await expect(first.locator('[data-test-works]')).toHaveAttribute('aria-pressed', 'true');
-  // the log keeps it, with the kind «Gut so»
+  // Undo takes the answer back (the note can be reached while the window is open), then again
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect.poll(() => results(page)).toBeNull();
+  await first.locator('[data-test-works]').click();
+  await expect.poll(() => results(page)).toMatchObject({ [CURRENT]: { r: 'ok' } });
+  // «Done»: the log keeps the answer, with the kind «Gut so»
+  await page.locator('dialog[open] [data-cw-main]').click();
   await page.goto('./#/me/logbuch');
   const entry = page.locator('[data-lb-entry][data-art="gutso"]').first();
   await expect(entry).toContainText(T('Tested, works: {title}', { title: T(NEWS[0].title) }).slice(0, 14));
-  // Undo takes the answer back
-  await page.goBack();
-  await settle(page);
-  await expect(banner).toBeVisible({ timeout: 10_000 });
-  await first.locator('[data-test-works]').click();
-  await page.getByRole('button', { name: T('Undo') }).first().click();
-  await expect.poll(() => results(page)).toBeNull();
 });
 
 test('Klappt nicht opens the window of Verbessern with the kind Fehler and the release, and saves the answer', async ({ page, context }, info) => {
   await start(page, context, info);
   await seed(page, { improve: true });
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner).toBeVisible({ timeout: 10_000 });
+  const banner = page.locator('dialog[open] [data-update-window]');
+  await expect(banner).toBeVisible({ timeout: 15_000 });
   await banner.locator('[data-test-fails]').first().click();
   const sheet = page.locator('[data-logbuch-sheet]');
   await expect(sheet).toBeVisible();
@@ -78,17 +77,15 @@ test('Klappt nicht opens the window of Verbessern with the kind Fehler and the r
   await expect(page.locator('[data-lb-entry][data-art="fehler"]').first()).toContainText(CURRENT);
 });
 
-test('plus N more opens the window by update with every step, closing it closes the card', async ({ page, context }, info) => {
+test('the window leads to the whole list with test steps and counts as done', async ({ page, context }, info) => {
   await start(page, context, info);
   await seed(page);
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner).toBeVisible({ timeout: 10_000 });
-  await banner.locator('[data-news-more]').click();
-  const sheet = page.locator('[data-neu-seit-sheet]');
-  await expect(sheet.locator('[data-nss-release]')).toHaveCount(4, { timeout: 10_000 }); // every news since the last visit
-  await expect(sheet.locator('[data-nss-release]').first().locator('[data-test-works]')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(banner).toHaveCount(0);
+  const banner = page.locator('dialog[open] [data-update-window]');
+  await expect(banner).toBeVisible({ timeout: 15_000 });
+  await banner.locator('[data-news-all]').click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#/me/news');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('wasneu.mute'))).toBe(CURRENT);
 });
 
 test('Me, Was ist neu: PR in every row, the chips by answer, the search by PR number, the hidden releases say nothing to test', async ({ page, context }, info) => {
