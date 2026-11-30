@@ -77,7 +77,8 @@
     if (!main || /^#\/quick(\/|\?|$)/.test(hash) || !hash.replace(/^#\/?/, '')) return (found = []);
     found = findCards(hash, null, { forPin: true }); // not on a bare link or button: it is a chip, no card (Noah 27.11.2026)
     // the page itself, with its filter (not on Today, which is always one tap away)
-    if (h1 && hash.replace(/^#\/?/, '') && !found.some((f) => f.title === h1 || f.card === h1)) found.push({ id: `view:${hash}`, view: hash, viewTitle: h1.innerText.trim(), card: h1, title: h1 });
+    // a page with a star of its own in the head (the packing page, a tour: FavStar.svelte) gets no second one at the title
+    if (h1 && hash.replace(/^#\/?/, '') && !main.querySelector('[data-fav-star]') && !found.some((f) => f.title === h1 || f.card === h1)) found.push({ id: `view:${hash}`, view: hash, viewTitle: h1.innerText.trim(), card: h1, title: h1 });
   }
 
   /** Does any text of this element (its own text nodes, not its children's) lie under a box in the viewport? */
