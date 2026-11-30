@@ -83,5 +83,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 75 | Die Regel, dass ein Training der Uhr («Sport», «Aerobic Workout») von selbst für eine Aktivität zählt (Karte «Zählen?») | Auto-Zählen, Zuordnungsregel, Automatik | **«Immer so zählen»** (Knopf) und **«Automatisch gezählt»** (Liste der Regeln); beenden: «Nicht mehr automatisch zählen» (Noah 29.11.2026 «2-5») |
 | 76 | Die nächtliche Herzfrequenzvariabilität von Fitbit (`hrvMs`) und der Hinweis auf Heute, wenn sie hoch ist | HRV, Herzratenvariabilität, Variabilität | **«HFV»** (Noah 29.11.2026, «alle 4»); der Hinweis heisst **«HFV-Hinweis auf Heute»**; im Englischen des Quelltexts bleibt `HRV` als Schlüssel, im Deutschen steht überall «HFV» |
 | 77 | Die ganze Kopie der App mit erfundenen Daten zum freien Spielen (`?test`) | Testmodus, Demo-Kopie, Staging | **«Testkopie»** (Noah 29.11.2026 «a»); die geführte Spielwiese darin und daneben heisst weiter **«Ausprobieren»** |
+| 78 | Der Ort, an dem du wohnst (Einstellung unter Ich, Wetter, Zug nach Hause, Kleider) | Heimat, Heimort, Heimatort | **«Wohnort»** (Noah 30.11.2026 «5a», UX-Gesamttest). Englisch bleibt «home place». «Heimatkanton» im Neuland ist etwas anderes und bleibt |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.

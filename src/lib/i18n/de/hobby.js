@@ -209,7 +209,7 @@ export default {
   'Your next free slots for a session': 'Deine nächsten freien Zeiten für eine Einheit',
   '{max} °C and dry today: good for outside': 'Heute {max} °C und trocken: gut für draussen',
   '{max} °C and wet today: maybe indoors': 'Heute {max} °C und nass: vielleicht drinnen',
-  'Set your home place under «Me» to see the weather here': 'Lege deinen Heimort unter «Ich» fest, dann steht hier das Wetter.',
+  'Set your home place under «Me» to see the weather here': 'Lege deinen Wohnort unter «Ich» fest, dann steht hier das Wetter.',
   'Form and load as a curve, only to look at': 'Form und Belastung als Kurve, nur zum Anschauen',
   'Playlists and guided sessions as links': 'Playlists und geführte Einheiten als Links',
 

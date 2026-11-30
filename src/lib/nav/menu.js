@@ -91,7 +91,9 @@ export const PAGE_GROUPS = [
       { id: 'werte', title: 'Own values', href: '#/me/werte', icon: 'sliders', words: 'own values eigene werte einstellungen settings packen packtage pack days backup erinnerung reminder km check velo-check kette wachsen chain wax dichtmilch sealant gabel fork werkstatt workshop kalt cold standard vorschläge suggestions tipps tips' },
       { id: 'features', title: 'What the app can do', href: '#/features', icon: 'sparkles', words: 'what the app can do was die app kann features funktionen tips tipps updates neuerungen' },
       // v0.76.0: «Ich» itself, with the language (v0.97.0: the look has its own page).
-      { id: 'me', title: 'Me|place', href: '#/me', icon: 'user', words: 'me ich settings einstellungen language sprache deutsch english home place heimat keyboard shortcuts tastenkürzel help hilfe version' },
+      // Wohnort (Noah 30.11.2026 «5a»): the search finds the home place under its one word and opens its window on Ich.
+      { id: 'homeplace', title: 'Home place', href: '#/me?wohnort', icon: 'user', words: 'home place wohnort heimort heimat zuhause wohnadresse' },
+      { id: 'me', title: 'Me|place', href: '#/me', icon: 'user', words: 'me ich settings einstellungen language sprache deutsch english home place heimat wohnort heimort keyboard shortcuts tastenkürzel help hilfe version' },
     ],
   },
 ];

@@ -108,7 +108,7 @@ export default {
   'Good days for a trip': 'Gute Tage für eine Tour',
   'Open debriefs|tile': 'Offene Rückblicke',
   'Map of all trips': 'Karte aller Touren',
-  'next 7 days at home · Open-Meteo': 'nächste 7 Tage am Heimort · Open-Meteo',
+  'next 7 days at home · Open-Meteo': 'nächste 7 Tage am Wohnort · Open-Meteo',
   'Without internet the last forecast stays with its time.': 'Ohne Internet steht die letzte Vorhersage mit Uhrzeit.',
   'Comes back via «Show again»': 'Kommt über «Wieder zeigen» zurück',
   'filtered: {what}': 'gefiltert: {what}',
