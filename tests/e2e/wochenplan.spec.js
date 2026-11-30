@@ -118,7 +118,7 @@ test('Wochenplan: Aktiv (through My week) and the week planner lead to the page'
   const errors = await open(page, context, './#/flow');
   await page.locator('section[aria-labelledby="week-h"] [data-to-planen]').click();
   await expect(page).toHaveURL(/#\/flow\/training$/);
-  await page.locator('section[aria-labelledby="plan-h"] [data-sec-edit]').click();
+  await page.locator('[data-week-bar] [data-wm-adjust]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
   await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Adjust the plan'));
   await page.goto('./#/week');

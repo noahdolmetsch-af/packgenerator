@@ -19,13 +19,39 @@
 <div class="tabs" data-training-tabs>
   <Seg full={false} label={t('View')} value={inWeek ? 'week' : view} onchange={(k) => go(TOP[k])} options={[{ key: 'week', name: t('Week|training') }, { key: 'list', name: t('Activities') }, { key: 'ana', name: t('Analyses|training') }]} />
   {#if inWeek}
-    <div data-week-tabs>
-      <Seg small chips full={false} label={t('Week pages')} value={view} onchange={(k) => go(SUB[k])} options={[{ key: 'week', name: t('My week|plan') }, { key: 'plan', name: t('My training plan') }, { key: 'plans', name: t('Training plans') }]} />
-    </div>
+    <!-- links, not buttons: every page of the week stays a way to find (the 3-tap test counts links) and opens in a new tab with a long press -->
+    <nav data-week-tabs aria-label={t('Week pages')}>
+      {#each [{ key: 'week', name: t('My week|plan') }, { key: 'plan', name: t('My training plan') }, { key: 'plans', name: t('Training plans') }] as o (o.key)}
+        <a href={SUB[o.key]} class:on={view === o.key} aria-current={view === o.key ? 'page' : undefined}>{o.name}</a>
+      {/each}
+    </nav>
   {/if}
 </div>
 
 <style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  nav a {
+    padding: 4px 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 500;
+    font-size: var(--fs-small);
+    text-decoration: none;
+  }
+  nav a.on {
+    border-color: var(--hi);
+    background: var(--hi);
+    color: var(--hi-ink);
+  }
   .tabs {
     display: flex;
     flex-direction: column;

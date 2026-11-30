@@ -27,11 +27,11 @@ test('WW-1 Aktiv: the week and the Wochenrückblick are one tap under «Diese Wo
   await expect(page.locator('[data-week-faden]')).toHaveCount(0);
   await week.locator('[data-to-planen]').click();
   await expect(page).toHaveURL(/#\/flow\/training$/);
-  const tabs = page.locator('[data-week-tabs] button');
+  const tabs = page.locator('[data-week-tabs] a');
   await expect(tabs).toHaveText([T('My week|plan'), T('My training plan'), T('Training plans')]);
   await tabs.nth(2).click();
   await expect(page).toHaveURL(/#\/flow\/plans/);
-  await expect(page.locator('[data-week-tabs] button[aria-pressed="true"]')).toHaveText(T('Training plans'));
+  await expect(page.locator('[data-week-tabs] a[aria-current="page"]')).toHaveText(T('Training plans'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   expect(errors).toEqual([]);
 });

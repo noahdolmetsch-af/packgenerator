@@ -119,10 +119,10 @@ test('Mein Trainingsplan: Active leads there through «My week» and the tab', a
   const link = page.locator('[data-to-planen]');
   await expect(link).toBeVisible();
   await press(link, info);
-  const tab = page.locator('[data-week-tabs] button', { hasText: T('My training plan') });
+  const tab = page.locator('[data-week-tabs] a', { hasText: T('My training plan') });
   await expect(tab).toBeVisible();
   await press(tab, info);
   await expect(pg(page)).toBeVisible();
-  await expect(page.locator('[data-week-tabs] button[aria-pressed="true"]')).toHaveText(T('My training plan'));
+  await expect(page.locator('[data-week-tabs] a[aria-current="page"]')).toHaveText(T('My training plan'));
   expect(errors).toEqual([]);
 });
