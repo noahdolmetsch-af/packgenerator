@@ -8,6 +8,7 @@ PR (Nummer nach dem Öffnen eintragen) · 30.11.2026 · Auftrag: Noah «1b 2b 3a
 
 ## Was fällt weg oder rutscht tiefer
 - Die Links «Trainingspläne», «Wochenplan» und «Mein Trainingsplan» auf Aktiv entfallen. Trainingspläne und Mein Trainingsplan sind jetzt ein Tipp tiefer (Aktiv › Meine Woche › Reiter); der Wochenplan ist über «Bearbeiten ›» der Karte «Meine Woche» in Training › Woche erreichbar (so blieb es auch von dort aus schon).
+- In der Linkreihe «Auf dieser Seite» von Training › Woche entfällt der Chip «Trainingspläne» (er stünde doppelt neben dem neuen Reiter); «Meine Woche», «Wochenrückblick» und «Leistung und Analysen» bleiben.
 - Die Adressen `#/flow/trainingsplan`, `#/flow/plans` und `#/flow/wochenplan` bleiben unverändert. Eine einzelne Planseite (`#/flow/plans/<id>`) zeigt die Reihe nicht.
 
 ## Selbst entschieden
