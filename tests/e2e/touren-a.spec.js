@@ -52,7 +52,7 @@ test('41 + 46 Plan: the route check before a GPX without heights, the own plan B
   expect(await noSideways(page)).toBe(0);
   await tap(check.locator('[data-route-check-use]'), info);
   await expect(check).toHaveCount(0);
-  await expect(rc.locator('.sub')).toContainText('km');
+  await expect(rc.locator('[data-route-num="km"]')).toContainText('km');
 
   // 46: the own trigger
   const pb = page.locator('[data-door-planb]');

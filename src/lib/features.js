@@ -695,13 +695,23 @@ const norm = (s) => String(s ?? '').toLowerCase();
  * The functions a search finds: every word in the title, the text or the words (English and the
  * shown language: tr is t()). [{ id, title, sub, href, run }], best first, fewer than 2 letters: none.
  */
+/**
+ * «Suche: Wert-Seiten zuerst» (Noah «5 a» 29.11.2026, Klicktest Gesundheit): «Schlaf» found sleeping places and «neues Material erfassen»,
+ * «HFV» nothing. A search for a body word (sleep, pulse, HRV or HFV, heart rate, body, recovery) now leads with the functions that show
+ * these values, also when the word is not in their text. A longer word such as «Schlafplatz» is not a body word.
+ */
+export const BODY_WORD = /^(schlaf|sleep|(ruhe)?puls|pulse|hrv|hfv|herzfrequenz|heart|k(ö|oe)rper|body|erholung|recovery)$/;
+export const BODY_FEATURES = ['f.auswertenverlauf', 'f.form', 'f.weekreview', 'f.fitbit', 'f.insights'];
+
 export function findFeatures(q, tr = (s) => s) {
   const words = norm(q).trim().split(/\s+/).filter(Boolean);
   if (!words.length || norm(q).trim().length < 2) return [];
+  const body = words.length <= 2 && words.some((w) => BODY_WORD.test(w));
   const hits = FEATURES.filter((f) => {
+    if (body && BODY_FEATURES.includes(f.id)) return true;
     const hay = norm([f.title, tr(f.title), f.text, tr(f.text), f.words].join(' '));
     return words.every((w) => hay.includes(w));
   });
-  const rank = (f) => (norm(tr(f.title)).startsWith(words[0]) || norm(f.title).startsWith(words[0]) ? 0 : 1);
+  const rank = (f) => (body && BODY_FEATURES.includes(f.id) ? -1 : norm(tr(f.title)).startsWith(words[0]) || norm(f.title).startsWith(words[0]) ? 0 : 1);
   return hits.sort((a, b) => rank(a) - rank(b)).map((f) => ({ id: `feat-${f.id}`, featureId: f.id, title: tr(f.title), sub: tr(FEATURE_GROUPS.find((g) => g.key === f.group).label) }));
 }

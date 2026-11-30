@@ -9,7 +9,11 @@
   import { addDays } from '../flow.js';
   import { tripDayQuery } from './tripdaylist.js';
   import { WEEK_FROM, rowsOf, daysWithTick, shadeOf } from './hakenverlauf.js';
-  import { hakenSpan } from './haken-zeitraum.svelte.js';
+  import { hakenSpan, hakenAnsicht, pickAnsicht } from './haken-zeitraum.svelte.js';
+  import ChipChoice from '../ui/ChipChoice.svelte';
+  import HakenListe from './HakenListe.svelte';
+  import DoppeltZeile from './DoppeltZeile.svelte';
+  import HakenSelbsttest from './HakenSelbsttest.svelte';
   import { actName } from './ui.svelte.js';
   import { dnum, wd } from './words.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -17,6 +21,11 @@
   let { acts = [], log = [], today } = $props();
 
   const span = $derived(hakenSpan.v);
+  const liste = $derived(hakenAnsicht.v === 'liste');
+  const ANSICHT = $derived([
+    { value: 'raster', label: t('Grid|hv') },
+    { value: 'liste', label: t('List|hv') },
+  ]);
 
   // a bike trip day counts for «Cycling outdoors» like on Heute
   const tq = tripDayQuery(today);
@@ -65,7 +74,11 @@
 
 <section class="card hv" aria-labelledby="hv-h" data-haken-verlauf>
   <h2 id="hv-h" class="h2">{t('Tick history')}</h2>
-  {#if res.groups.length}
+  <ChipChoice options={ANSICHT} value={hakenAnsicht.v} onchange={pickAnsicht} aria-label={t('View of the tick history')} data-hv-ansicht />
+  <DoppeltZeile />
+  {#if liste}
+    <HakenListe {acts} {log} {today} {span} />
+  {:else if res.groups.length}
     <p class="det" data-hv-sentence>{sentence}</p>
     <div class="grid" style:--n={cols.length} class:week class:dots class:few={dots} data-hv-grid data-hv-span-days={span}>
       <div class="row head" aria-hidden="true">
@@ -99,6 +112,7 @@
   {:else}
     <p class="det" data-hv-none>{t('No tick in this period yet. Tick something on Heute, and this grid fills itself.')} <a href="#/flow">{t('To Active')}</a></p>
   {/if}
+  <HakenSelbsttest {acts} {log} {today} />
 </section>
 
 <style>

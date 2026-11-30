@@ -13,7 +13,9 @@
   import { addDays } from '../health.js';
   import { afterMorning, stampOf } from '../abfragen.js';
   import { bodyToday, bodyWeek, BANNER_KEYS } from './body.js';
-  import { bodyHint, NO_KEY, noOf } from './bodyhints.js';
+  import { bodyHints, NO_KEY, noOf } from './bodyhints.js';
+  import { HFV_KEY, hfvWording, hfvSpark, cleanHfv } from './hfv.js';
+  import { loadHfvHint, loadRecoveryHint } from './hfv-data.js';
   import { cleanSettings, SETTINGS_KEY } from '../flow/form/auffaellt.js';
   import { MARKER_KEY, markedDays } from '../flow/marker.js';
   import { putSetting } from '../flowdb.js';
@@ -22,12 +24,11 @@
   import TileHead from './TileHead.svelte';
   import { health, fetchNow } from '../health/client.svelte.js';
   import { fitbitEmpty, fitbitStand } from '../health/emptyline.js';
-  import { phone } from '../media.svelte.js';
   import { OUTDOOR_KEY, outdoorOf, dayOf } from '../outdoor.js';
   import { levelWord } from '../flow/form/words.js';
   import BodySheet from './BodySheet.svelte';
   import { t, tn, locale } from '../i18n.svelte.js';
-  import { readLite } from '../actlite.js';
+  import { outdoorActs } from '../outdoorquelle.js';
 
   let { today, due = 0, areas = [], evening = false, open = false, onstart = () => {}, check = true } = $props();
   const late = afterMorning(stampOf()); // from 11:00: «Open from this morning» instead of «Morning check» (17.11.2026)
@@ -39,33 +40,53 @@
     liveQuery(async () => {
       const rec = outdoorOf((await db.settings.get(OUTDOOR_KEY))?.value);
       if (!rec?.from || rec.stopped || today < rec.from || today > rec.until) return null;
-      const acts = await readLite(db, (T) => T.where('day').equals(today).toArray());
+      const acts = await outdoorActs(db, today, today);
       return { goal: rec.goalMin, total: dayOf(rec, acts, today).total, rec, acts };
     }),
   );
   const od = $derived($odq ?? null);
   // the one quiet hint line (Noah 23.11.2026 «1-4a», point 3): pulse, then week load, then daylight; «Not today» hides one for the day
-  const setq = liveQuery(() => db.settings.bulkGet([MARKER_KEY, SETTINGS_KEY, HOME_PLACE, NO_KEY]));
+  const setq = liveQuery(() => db.settings.bulkGet([MARKER_KEY, SETTINGS_KEY, HOME_PLACE, NO_KEY, HFV_KEY]));
   let minute = $state(Date.now());
   $effect(() => {
     const id = setInterval(() => (minute = Date.now()), 60000);
     return () => clearInterval(id);
   });
   const nq = $derived(noOf($setq?.[3]?.value));
-  const hint = $derived(
+  // «HFV in den Vordergrund» (Noah 29.11.2026 «1a 3a»): a high HFV is the first hint. It needs the last 12 months for the usual range,
+  // so the year is read only when today has an HFV value and the hint is on (hfv.js)
+  const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
+  // «Hinweiszeile» (Noah 29.11.2026 «1b»): sleep or HFV far under your usual, the other side of the hints (recovery.js)
+  const recq = $derived(liveQuery(() => loadRecoveryHint(db, today)));
+  const spark = $derived(hfvSpark($hq ?? [], today, { min: cleanHfv($setq?.[4]?.value).min }));
+  // all hints of today in their fixed order (Noah «4a»); the first is the line, the others wait behind «+ n more» (Noah «3b»)
+  const hints = $derived(
     $setq
-      ? bodyHint({ health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
-      : null,
+      ? bodyHints({ hfv: $hfvq ?? null, recovery: $recq ?? null, health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
+      : [],
   );
-  const hintText = $derived.by(() => {
-    const h = hint;
+  const hint = $derived(hints[0] ?? null);
+  let moreOpen = $state(false);
+  const hmText = (min) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+  const hintTextOf = (h) => {
     if (!h) return '';
+    if (h.kind === 'recovery') {
+      if (h.sleep && h.hrv) return t('Your sleep was {h} and your HRV is {v} ms: both are far under your usual. A calmer day fits.', { h: hmText(h.sleep.min), v: h.hrv.v });
+      if (h.sleep) return t('Your sleep was {h}, {d} less than usual. A calmer day fits.', { h: hmText(h.sleep.min), d: hmText(h.sleep.diff) });
+      return t('Your HRV is {v} ms today, {d} under your usual ({usual}). A calmer day fits.', { v: h.hrv.v, d: h.hrv.diff, usual: h.hrv.usual });
+    }
+    if (h.kind === 'hfv') {
+      const w = hfvWording(h);
+      if (w === 'share') return t('Your HRV is {v} ms today, higher than on {share} of 100 days of yours. A good day for something demanding.', { v: h.v, share: Math.min(99, h.share) });
+      if (w === 'usual') return t('Your HRV is {v} ms today, above your usual {usual}. A good day for something demanding.', { v: h.v, usual: h.usual });
+      return t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: h.v, min: h.min });
+    }
     if (h.kind === 'pulse') return tn(h.n, 'Your resting pulse has been {above} beats above your usual for {n} day.', 'Your resting pulse has been {above} beats above your usual for {n} days.', { above: h.above });
     if (h.kind === 'load') return t(h.dir > 0 ? 'Active zone minutes of the last 7 days: {a}, {pct} % more than in your usual week ({b}).' : 'Active zone minutes of the last 7 days: {a}, {pct} % fewer than in your usual week ({b}).', { a: h.recent, pct: h.pct, b: h.base });
     return h.latest ? t('Daylight until {set}. To get the {n} outdoor minutes still missing, start by {latest}.', { set: h.set, n: h.missing, latest: h.latest }) : t('Daylight until {set}. It gets short for the {n} outdoor minutes still missing.', { set: h.set, n: h.missing });
-  });
-  const HINT_GO = { pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
-  const hintNo = () => putSetting(db, NO_KEY, { ...nq, [hint.kind]: today });
+  };
+  const HINT_GO = { recovery: '#/flow/form', hfv: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
+  const hintNo = (h) => putSetting(db, NO_KEY, { ...nq, [h.kind]: today });
   // today's level from Form und Erholung (the same answer as on Aktiv); the big calculation loads only now, not at the start
   let formLevel = $state(null);
   $effect(() => {
@@ -99,7 +120,7 @@
   const offWord = (o, key) => (key === 'steps' ? (o < 0 ? t('fewer than yesterday by now') : t('more than yesterday by now')) : o < 0 ? t('lower than usual') : t('higher than usual'));
   // the line under a value of today: pulse = when fetched; steps = yesterday by now (else yesterday whole); sleep, HRV = your usual; else yesterday
   const subOf = (r) => (r.key === 'pulse' ? fetched(r.fetched) : r.key === 'steps' ? (r.byNow != null ? t('yesterday by now {v}', { v: fmt(r, r.byNow) }) : r.before != null ? t('yesterday, whole day {v}', { v: fmt(r, r.before) }) : '') : r.usual != null ? t('usual {v}', { v: fmt(r, r.usual) }) : r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : partial ? t('today|body') : '');
-  // «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»): on a phone the tile opens a sheet, the computer keeps the link
+  // «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»), on every screen since Noah «2 a» 29.11.2026: «Details» opens the sheet, a tap on a value opens its curve
   let sheet = $state(false);
   const shortDay = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 </script>
@@ -107,33 +128,34 @@
 <section class="bd surf" aria-labelledby="bd-h" data-section="body">
   <div class="hd">
     <TileHead icon={Activity} id="bd-h" title={t('Your body today')} />
-    {#if phone.matches}
-      <button type="button" class="go" aria-haspopup="dialog" onclick={() => (sheet = true)} data-body-open>{t('Details|body')}<ChevronRight size={16} aria-hidden="true" /></button>
-    {:else}
-      <a class="go" href="#/me/insights">{t('Details|body')}<ChevronRight size={16} aria-hidden="true" /></a>
-    {/if}
+    <button type="button" class="go" aria-haspopup="dialog" onclick={() => (sheet = true)} data-body-open>{t('Details|body')}<ChevronRight size={16} aria-hidden="true" /></button>
   </div>
   {#snippet field(r, v, sub, fetch, stale)}
-    <div data-body={r.key} class="fld" class:off={r.off}>
+    <div data-body={r.key} class="fld" class:off={r.off} class:big={r.key === 'hrv'}>
       <dt>{label(r)}</dt>
       <dd class="v">
-        {#if phone.matches}
-          <b class="num" data-body-stale={stale ? '' : undefined}>{fmt(r, v)}</b>
-        {:else}
-          <a class="va" href="#/flow/stats/{TAB[r.key]}" data-body-go={r.key}><b class="num" data-body-stale={stale ? '' : undefined}>{fmt(r, v)}</b></a>
-        {/if}
+        <a class="va" href="#/flow/stats/{TAB[r.key]}" data-body-go={r.key}><b class="num" data-body-stale={stale ? '' : undefined}>{fmt(r, v)}</b></a>
         {#if UNIT[r.key]}<small>{UNIT[r.key]}</small>{/if}
         {#if r.off}<span class="mk" role="img" aria-label={offWord(r.off, r.key)} title={offWord(r.off, r.key)}>{#if r.off < 0}<ArrowDown size={14} aria-hidden="true" />{:else}<ArrowUp size={14} aria-hidden="true" />{/if}</span>{/if}
       </dd>
       {#if sub}<dd class="yd" title={r.key === 'azm' && r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : undefined}><span class="num">{sub}</span></dd>{/if}
       {#if fetch}<dd class="yd" data-body-fetched><span class="num">{fetch}</span></dd>{/if}
+      {#if r.key === 'hrv' && spark}
+        <dd class="sp" data-body-spark>
+          <svg viewBox="0 0 100 34" role="img" aria-label={t('HRV of the last {n} days', { n: spark.n })}>
+            {#if spark.limitY != null}<line class="lm" x1="0" x2="100" y1={spark.limitY} y2={spark.limitY} />{/if}
+            <polyline class="ln" points={spark.points.map((p) => p.join(',')).join(' ')} />
+            <circle class="dt" cx={spark.last[0]} cy={spark.last[1]} r="2.6" />
+          </svg>
+        </dd>
+      {/if}
     </div>
   {/snippet}
   {#snippet extras()}
     {#if od}
       <div data-body="outdoor" class="fld">
         <dt>{t('Outdoors')}</dt>
-        <dd class="v">{#if phone.matches}<b class="num">{od.total}</b>{:else}<a class="va" href="#/flow" data-body-go="outdoor"><b class="num">{od.total}</b></a>{/if}<small>min</small></dd>
+        <dd class="v"><a class="va" href="#/flow" data-body-go="outdoor"><b class="num">{od.total}</b></a><small>min</small></dd>
         <dd class="yd"><span class="num">{t('of {n}', { n: od.goal })}</span></dd>
         <dd class="bar" role="img" aria-label={t('{a} of {b} min outdoors', { a: od.total, b: od.goal })}><i style:width="{Math.min(100, Math.round((od.total / Math.max(1, od.goal)) * 100))}%"></i></dd>
       </div>
@@ -141,14 +163,13 @@
     {#if formLevel}
       <div data-body="level" class="fld">
         <dt>{t('Today|level')}</dt>
-        <dd class="v">{#if phone.matches}<b class="num">{levelWord(formLevel)}</b>{:else}<a class="va" href="#/flow/form" data-body-go="level"><b class="num">{levelWord(formLevel)}</b></a>{/if}</dd>
+        <dd class="v"><a class="va" href="#/flow/form" data-body-go="level"><b class="num">{levelWord(formLevel)}</b></a></dd>
         <dd class="yd"><span class="num">{t('Form and recovery')}</span></dd>
       </div>
     {/if}
   {/snippet}
   {#if body.rows.some((r) => r.now != null)}
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (the «Details» button does the same by keyboard) -->
-    <dl class="vals" class:tap={phone.matches} onclick={() => phone.matches && (sheet = true)}>
+    <dl class="vals">
       {#each banner(body.rows).filter((r) => r.now != null || r.last) as r (r.key)}
         {#if r.now == null}
           <!-- no reading of today yet: the last value, with its day (never an empty dash) -->
@@ -173,9 +194,21 @@
   {#if hint}
     <p class="qh" data-body-note={hint.kind}>
       <Info size={16} aria-hidden="true" />
-      <span>{hintText} <a href={HINT_GO[hint.kind]}>{t('See|note')}</a></span>
-      <button type="button" class="again" onclick={hintNo} data-body-note-no>{t('Not today')}</button>
+      <span>{hintTextOf(hint)} <a href={HINT_GO[hint.kind]}>{t('See|note')}</a></span>
+      <button type="button" class="again" onclick={() => hintNo(hint)} data-body-note-no>{t('Not today')}</button>
     </p>
+    {#if hints.length > 1}
+      <button type="button" class="more" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)} data-body-note-more>{moreOpen ? t('Fewer hints ‹') : t('+ {n} more ›', { n: hints.length - 1 })}</button>
+      {#if moreOpen}
+        {#each hints.slice(1) as h (h.kind)}
+          <p class="qh" data-body-note={h.kind}>
+            <Info size={16} aria-hidden="true" />
+            <span>{hintTextOf(h)} <a href={HINT_GO[h.kind]}>{t('See|note')}</a></span>
+            <button type="button" class="again" onclick={() => hintNo(h)} data-body-note-no>{t('Not today')}</button>
+          </p>
+        {/each}
+      {/if}
+    {/if}
   {/if}
   {#if showHint}
     <!-- Noah 7.11.2026 «2a»: why a value is not of today, and the way to fetch it -->
@@ -199,7 +232,7 @@
   </div>{/if}
   <p class="note">{t('Only to look at: a small arrow says that a value is lower or higher than usual, never good or bad.')}</p>
 </section>
-{#if phone.matches}<BodySheet bind:open={sheet} {today} />{/if}
+<BodySheet bind:open={sheet} {today} />
 
 <style>
   .bd {
@@ -237,8 +270,56 @@
     gap: 6px 8px;
     margin: 0;
   }
-  .vals.tap {
-    cursor: pointer;
+  /* HFV (Noah 29.11.2026 «3a»): the first field, the whole row, the number big, the line of the last 14 days at its side */
+  .fld.big {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
+    grid-template-areas: 'dt sp' 'v sp' 'yd sp';
+    column-gap: 14px;
+    align-items: end;
+  }
+  .fld.big dt {
+    grid-area: dt;
+  }
+  .fld.big dd.v {
+    grid-area: v;
+  }
+  .fld.big .yd {
+    grid-area: yd;
+  }
+  .vals .fld.big dd.v b {
+    font-size: var(--fs-num);
+    line-height: 1.1;
+  }
+  .vals dd.sp {
+    grid-area: sp;
+    align-self: stretch;
+    min-height: 44px;
+  }
+  .sp svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 56px;
+    overflow: visible;
+  }
+  .sp .ln {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .lm {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .sp .dt {
+    fill: var(--hi);
   }
   .fld {
     position: relative;
@@ -353,6 +434,20 @@
   .qh span {
     flex: 1;
     min-width: 0;
+  }
+  .more {
+    justify-self: start;
+    align-self: flex-start;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    cursor: pointer;
   }
   .qh a {
     color: var(--hi);

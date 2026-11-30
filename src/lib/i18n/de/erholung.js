@@ -7,7 +7,7 @@ export default {
   '{n} of {m} this week': '{n} von {m} diese Woche',
   'This week {n} of {m}': 'Diese Woche {n} von {m}',
   'Move {a} of {b} · Mindful {c} of {d}': 'Bewegen {a} von {b} · Achtsam {c} von {d}',
-  'Sleep, resting pulse and HRV come here with the Fitbit connection, as observation only.': 'Schlaf, Ruhepuls und HRV kommen hierher mit der Fitbit-Verbindung, nur als Beobachtung.',
+  'Sleep, resting pulse and HRV come here with the Fitbit connection, as observation only.': 'Schlaf, Ruhepuls und HFV kommen hierher mit der Fitbit-Verbindung, nur als Beobachtung.',
   '{n} active days in a row': '{n} aktive Tage in Folge',
   'A suggestion for today:': 'Vorschlag für heute:',
   'Tick off recovery': 'Erholung abhaken',

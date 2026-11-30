@@ -4,14 +4,17 @@
    * map of a route. The OpenStreetMap tiles under it load only online (they tell OpenStreetMap the map
    * section, never a name); offline, or when a tile does not come, the line stands on a calm ground.
    * The tiles follow the app's map ground (Kartenlayer 20.10.2026).
-   * line: [[lat, lon], …]; marks: [{ lat, lon, label, kind: 'start' | 'camp' | 'end' }]; label: the map's name.
+   * line: [[lat, lon], …]; marks: [{ lat, lon, label, kind: 'start' | 'camp' | 'end' | 'climb' }]; label: the map's name.
+   * A 'climb' mark is a numbered dot (label = the number); with onmark(mark) it is a button (Noah 29.11.2026:
+   * «Anstiege nummeriert auf der Karte, ein Tipp öffnet den Anstieg»).
    */
   import { mapView, linePath } from '../staticmap.js';
   import { rasterGround } from '../map/sources.js';
   import { mapGround } from '../map/groundpref.svelte.js';
   import { t } from '../i18n.svelte.js';
 
-  let { line = [], marks = [], label = '', w = 600, h = 280 } = $props();
+  // fit: the picture keeps the shape w : h (else the usual 600 : 280, whatever h says)
+  let { line = [], marks = [], label = '', w = 600, h = 280, fit = false, onmark = null } = $props();
 
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
   $effect(() => {
@@ -35,16 +38,30 @@
 
 {#if view}
   <div class="smap">
-    <svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label || t('Map of the route')}>
+    <svg viewBox="0 0 {w} {h}" style:aspect-ratio={fit ? `${w} / ${h}` : null} preserveAspectRatio="xMidYMid slice" role={onmark ? 'group' : 'img'} aria-label={label || t('Map of the route')}>
       <rect class="ground" width={w} height={h} />
       {#each tiles as tl (tl.url)}<image class="tile" href={tl.url} crossorigin="anonymous" x={tl.left} y={tl.top} width="256" height="256" onerror={() => failed++} />{/each}
       <path class="casing" d={d} />
       <path class="rt" d={d} />
-      {#each at as m, n (n)}
+      {#each at.filter((m) => m.kind !== 'climb') as m, n (n)}
         <g class="mk {m.kind}">
           <circle cx={m.x} cy={m.y} r={m.kind === 'end' ? 7 : 6} />
           {#if m.label}<text x={m.x + (m.x > w - 120 ? -10 : 10)} y={m.y - 10} text-anchor={m.x > w - 120 ? 'end' : 'start'}>{m.label}</text>{/if}
         </g>
+      {/each}
+      {#each at.filter((m) => m.kind === 'climb') as m (m.key ?? m.label)}
+        {#if onmark}
+          <g class="mk climb tap" role="button" tabindex="0" aria-label={t('Climb {n}', { n: m.label })} onclick={() => onmark(m)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onmark(m))} data-map-climb={m.label}>
+            <circle class="hit" cx={m.x} cy={m.y} r="22" />
+            <circle class="dot" cx={m.x} cy={m.y} r="12" />
+            <text class="nr" x={m.x} y={m.y} text-anchor="middle" dominant-baseline="central">{m.label}</text>
+          </g>
+        {:else}
+          <g class="mk climb" aria-hidden="true">
+            <circle class="dot" cx={m.x} cy={m.y} r="12" />
+            <text class="nr" x={m.x} y={m.y} text-anchor="middle" dominant-baseline="central">{m.label}</text>
+          </g>
+        {/if}
       {/each}
     </svg>
     {#if tiles.length}<span class="osm">{g.attribution}</span>{/if}
@@ -91,6 +108,27 @@
   }
   .mk.end circle {
     fill: var(--hi);
+  }
+  .mk.climb .dot {
+    fill: var(--hi);
+    stroke: var(--paper);
+    stroke-width: 2.5;
+  }
+  .mk.climb .hit {
+    fill: transparent;
+    stroke: none;
+  }
+  .mk.climb .nr {
+    fill: var(--hi-ink);
+    stroke: none;
+    font: 700 var(--fs-sub) var(--font-body);
+    pointer-events: none;
+  }
+  .mk.tap {
+    cursor: pointer;
+  }
+  .mk.tap:focus-visible .dot {
+    stroke: var(--ink);
   }
   .mk.camp circle {
     fill: var(--warn-soft);

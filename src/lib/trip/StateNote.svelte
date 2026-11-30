@@ -14,7 +14,7 @@
    * info: tripStateInfo(); debrief: the trip's debrief or null; ontemplate: opens «Save as template»
    * (null: none here); bike: a trip with a bike (the words say «bike» only then).
    */
-  import { Pencil, Flag, Star, Undo2 } from '@lucide/svelte';
+  import { Pencil, Flag, Star, Undo2, ChevronRight } from '@lucide/svelte';
   import { t, locale } from '../i18n.svelte.js';
   import { tripEnd } from '../tripstate.js';
   import { tabHref } from '../tabs.js';
@@ -24,7 +24,9 @@
   import { tz2, askReopen, answerRide } from './reopen.svelte.js';
 
   // quietPlan (Tour-Seite, Noah 24.11.2026 «1-5a»): the plan band «Alles bleibt änderbar» is not drawn (only while «Reopened … Undo» shows); its sentence moved into «Ready to go?»
-  let { trip, info, debrief = null, tab = 'plan', ontemplate = null, bike = true, quietPlan = false } = $props();
+  // line (Tour-Seite, Noah 24.11.2026 «1-5a»): a rated trip is one line «Bewertet · 28. Sept.   Rückblick ändern ›»
+  let { trip, info, debrief = null, tab = 'plan', ontemplate = null, bike = true, quietPlan = false, line = false } = $props();
+  const oneLine = $derived(line && info?.state === 'rated');
   const ICON = { plan: Pencil, done: Flag, rated: Star };
   const Icon = $derived(ICON[info?.state]);
   const ask = $derived(asksRide(info));
@@ -57,7 +59,7 @@
 </script>
 
 {#if shown}
-  <section class="stn {info.state}" class:one={info.state === 'plan'} data-state={info.state} data-ask={ask ? '' : undefined} aria-labelledby="stn-h">
+  <section class="stn {info.state}" class:one={info.state === 'plan' || oneLine} class:rline={oneLine} data-state={info.state} data-rated-line={oneLine ? '' : undefined} data-ask={ask ? '' : undefined} aria-labelledby="stn-h">
     <span class="ic" aria-hidden="true"><Icon size={22} fill={info.state === 'rated' ? 'currentColor' : 'none'} /></span>
     <div class="tx">
       {#if info.state === 'plan'}
@@ -68,6 +70,8 @@
       {:else if info.state === 'done'}
         <h2 id="stn-h">{bike ? t('Completed on {date}: this is how you rode.', { date: endedOn }) : t('Completed on {date}: this is how it went.', { date: endedOn })}</h2>
         <p>{t('The packing list is fixed now.')}{#if canDebrief}{' '}{t('A debrief takes 2 minutes and improves the next trip.')}{/if}</p>
+      {:else if oneLine}
+        <h2 id="stn-h">{ratedOn ? t('Rated · {date}', { date: ratedOn }) : t('Rated|state')}</h2>
       {:else}
         <h2 id="stn-h">{ratedOn ? t('Rated: debrief saved on {date}', { date: ratedOn }) : t('Rated: debrief saved.')}</h2>
         <p>{t('The learnings help the next trip.')}{#if ontemplate}{' '}{t('As a template you take the list with all changes from the debrief.')}{/if}</p>
@@ -83,6 +87,8 @@
       {:else if info.state === 'done'}
         {#if canDebrief && tab !== 'debrief'}<Btn label={t('Fill in the debrief')} href={debriefHref} onclick={() => openTrip(trip.id)} />{/if}
         <Btn label={t('Reopen')} onclick={() => askReopen(trip)} />
+      {:else if oneLine}
+        <a class="btn btn-link tpl" href={debriefHref} onclick={() => openTrip(trip.id)} data-change-debrief>{t('Change debrief')}<ChevronRight size={16} aria-hidden="true" /></a>
       {:else}
         {#if ontemplate}<Btn label={t('Save as template')} onclick={ontemplate} />{/if}
         <Btn label={t('Change debrief')} href={debriefHref} onclick={() => openTrip(trip.id)} />
@@ -140,6 +146,21 @@
     flex: none;
     width: auto;
     margin-left: auto;
+  }
+  /* Tour-Seite: the rated line stays one line, also on a phone («Bewertet · 28. Sept.» left, «Rückblick ändern ›» right) */
+  .stn.rline {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .stn.rline .tx {
+    flex: 1 1 auto;
+  }
+  .stn.rline h2 {
+    white-space: nowrap;
+  }
+  .stn.rline .ic {
+    align-self: center;
+    margin-top: 0;
   }
   .tpl {
     min-height: 44px;

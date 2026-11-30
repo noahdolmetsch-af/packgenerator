@@ -4,6 +4,8 @@
  * reach the goal. The minutes come from two places that add up: Strava activities of an outdoor kind (walking, hiking,
  * running, a ride that is not on the trainer, skiing …, read from the saved activities) and the minutes the person
  * adds by hand (+15, +30, +60 or their own). Everything else (tennis, swimming …) is added by hand.
+ * Workouts of the watch (Fitbit: walking, hiking, running, a ride outdoors) count as well, when Strava does not have the same
+ * session (Noah 29.11.2026 «1a», `watchActs`: dieselbe.js says whether it is the same, so nothing counts twice).
  *
  * The record (settings key `outdoor`, travels in every backup and in the device sync):
  *   { name, goalMin, from, until, hand: { 'YYYY-MM-DD': [minutes, …] }, stopped: bool, closed: bool, no: day | null, remindAt: 'HH:MM' }
@@ -12,6 +14,7 @@
  */
 import { addDays, daysBetween } from './flow.js';
 import { sunTimes, offsetFor } from './blockplan.js';
+import { coveredBy, fitFamily, joinPieces } from './flow/dieselbe.js';
 
 export const OUTDOOR_KEY = 'outdoor';
 export const DEFAULT_GOAL_MIN = 90;
@@ -58,19 +61,48 @@ export const startOutdoor = ({ today, from = today, until, goalMin = DEFAULT_GOA
 /** Whether a Strava activity counts as time outdoors. */
 export const isOutdoor = (a) => !!a && OUTDOOR_TYPES.includes(a.type) && !a.trainer;
 
-/** The minutes of Strava outdoor activities of a day. */
+const INDOOR = /TREADMILL|SPINN|INDOOR|STATIONARY|VIRTUAL|ZWIFT|TRAINER|ELLIPT/;
+/** Whether a workout of the watch (healthDays.exercises) is time outdoors: walking, hiking, running or a ride that is not indoors. */
+export const isOutdoorWatch = (ex) => !!ex && ['walk', 'run', 'bike'].includes(fitFamily(ex)) && !INDOOR.test(`${ex.type ?? ''} ${ex.name ?? ''}`.toUpperCase());
+const WATCH_TYPE = { walk: 'Walk', run: 'Run', bike: 'Ride' };
+/**
+ * The outdoor workouts of the watch that Strava does not have (coveredBy of flow/dieselbe.js, Garmin via Strava wins), as rows
+ * like the Strava rows ({ day, type, movingS, via: 'watch' }), so `dayOf` and everything built on it counts them.
+ * health: healthDays rows { date, exercises }; activities: the Strava rows of the same days.
+ */
+export function watchActs(health = [], activities = []) {
+  const out = [];
+  for (const row of health ?? []) {
+    if (!row?.date || !Array.isArray(row.exercises)) continue;
+    for (const ex of joinPieces(row.exercises.filter(isOutdoorWatch))) {
+      if (coveredBy(row.date, ex, activities)) continue;
+      out.push({ id: `watch-${row.date}-${ex.start ?? ''}-${ex.type ?? ''}`, day: row.date, type: WATCH_TYPE[fitFamily(ex)], trainer: false, movingS: Math.round(Number(ex.min) * 60), via: 'watch' });
+    }
+  }
+  return out;
+}
+/** The Strava rows and the watch workouts that count as outdoors, one list (for `dayOf`, `standing`, `remindDays`). */
+export const withWatch = (activities = [], health = []) => [...(activities ?? []), ...watchActs(health, activities)];
+
+/** The minutes of Strava outdoor activities of a day (the watch rows of `watchActs` are not in it, see `watchMin`). */
 export function stravaMin(activities = [], day) {
-  const s = activities.filter((a) => a.day === day && isOutdoor(a)).reduce((n, a) => n + (Number(a.movingS) > 0 ? Number(a.movingS) : 0), 0);
+  const s = activities.filter((a) => a.day === day && isOutdoor(a) && a.via !== 'watch').reduce((n, a) => n + (Number(a.movingS) > 0 ? Number(a.movingS) : 0), 0);
+  return Math.round(s / 60);
+}
+/** The minutes of the watch's outdoor workouts of a day (rows made by `watchActs`). */
+export function watchMin(activities = [], day) {
+  const s = activities.filter((a) => a.day === day && a.via === 'watch' && isOutdoor(a)).reduce((n, a) => n + (Number(a.movingS) > 0 ? Number(a.movingS) : 0), 0);
   return Math.round(s / 60);
 }
 /** The minutes added by hand on a day. */
 export const handMin = (rec, day) => (rec?.hand?.[day] ?? []).reduce((n, m) => n + m, 0);
-/** One day: { strava, hand, total, done }. */
+/** One day: { strava, watch, hand, total, done }. */
 export function dayOf(rec, activities, day) {
   const strava = stravaMin(activities, day);
+  const watch = watchMin(activities, day);
   const hand = handMin(rec, day);
-  const total = strava + hand;
-  return { day, strava, hand, total, done: !!rec && total >= rec.goalMin };
+  const total = strava + watch + hand;
+  return { day, strava, watch, hand, total, done: !!rec && total >= rec.goalMin };
 }
 
 /** Add minutes by hand to a day (whole minutes, 1 to 1440 a day in all). */

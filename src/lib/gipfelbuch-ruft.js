@@ -16,6 +16,8 @@ export const MAX_RAIN_MM = 1;
 export const MAX_WIND = 35;
 /** Not further than this (km, as the crow flies) from home. */
 export const MAX_KM = 90;
+/** Nothing from this height (m) up: a 4000 m peak is no day trip (Noah 29.11.2026 «5a»: not the Schreckhorn). */
+export const MAX_M = 2800;
 
 /** The highest place that is still free of snow in a month (1–12). */
 export function snowFree(month) {
@@ -34,7 +36,7 @@ export function bergRuft({ level, wx, home, book, catalog, today }) {
   if (Number.isFinite(wx.wind) && wx.wind > MAX_WIND) return null;
   if (!home || !Array.isArray(catalog) || !catalog.length || !book) return null;
   const free = snowFree(Number(String(today).slice(5, 7)));
-  const { rows } = mapRows(catalog.filter((c) => (c.m ?? 0) < free), book, home, { n: 0, withOwn: false });
+  const { rows } = mapRows(catalog.filter((c) => (c.m ?? 0) < Math.min(free, MAX_M)), book, home, { n: 0, withOwn: false });
   // level 'hard': the higher the better within the reach; 'normal': the nearest
   const open = rows.filter((r) => r.st !== 'have' && r.km != null && r.km <= MAX_KM);
   if (!open.length) return null;

@@ -1,4 +1,5 @@
 // Alltagsweg 9 «Challenge und Meditation» (Noah «1-8» 26.11.2026, Plan «Tests auf den neuen App-Stand bringen», Schritt 2, docs/tests.md, Etage 1).
+// Bereich: Ganze App
 // Ein Weg, wie Noah die Challenge «Draussen» und die Meditation durch den Tag nimmt: auf Heute stehen sie in einer Zeile, +30 Minuten
 // zählen sofort und lassen sich mit «Rückgängig» zurücknehmen; die Meditation ist über die Suche zu finden, dort steht der Start vorn
 // und die Meditations-Challenge zum Starten; ist sie gestartet, zeigt die Seite ihre Karte, und Heute zeigt den Stand weiter.
@@ -35,7 +36,7 @@ test('Weg Challenge: +30 min and undo on Heute, find the meditation, start its c
   if (await ab.isVisible().catch(() => false)) await ab.locator('[data-ab-later]').click();
 
   // 1. Heute: die Zeile zeigt die Challenge «Draussen» mit dem Stand von heute und die Meditation.
-  const line = page.locator('[data-section="haken"] [data-challenge-line]');
+  const line = page.locator('[data-fuer-heute] [data-challenge-line]');
   await expect(line).toBeVisible();
   await expect(line.locator('[data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
   await expect(line.locator('[data-cl-med]')).toBeVisible();
@@ -76,7 +77,7 @@ test('Weg Challenge: +30 min and undo on Heute, find the meditation, start its c
 
   // 6. Zurück auf Heute über die Navigation: die Challenge «Draussen» steht noch mit ihrem Stand.
   await press(page.locator('a[href="#/"]:visible').first(), info);
-  await expect(page.locator('[data-section="haken"] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
+  await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
 
   expect(errors, 'keine Fehler in der Browser-Konsole').toEqual([]);
 });

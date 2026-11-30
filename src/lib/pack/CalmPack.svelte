@@ -45,6 +45,7 @@
   import { isEvent } from '../care.js';
   import TripBand from '../trip/TripBand.svelte';
   import PowerLine from './PowerLine.svelte';
+  import FoodLine from './FoodLine.svelte';
   import TourAmpel from '../trip/TourAmpel.svelte';
   import Sum from '../ui/Sum.svelte';
   import { planningGroups } from '../preparation.js';
@@ -635,6 +636,8 @@
     </div>
     <!-- Alles fertig (Versteckte Funktionen, Noah 22.10.2026 «1a»): «Strom: reicht / reicht nicht ›» -->
     {#if power}<PowerLine {trip} {items} />{/if}
+    <!-- Noah 29.11.2026 «3a»: the amounts of the Verpflegungsplan for the riding time, next to what the bottles carry -->
+    {#if bikeTrip}<FoodLine {trip} {items} />{/if}
     <!-- v0.47.0 (Noah 8 a+b): the focal point of a bike trip: the drawing with the bag weights, or the setup photo -->
     <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess for a bike tour -->
     {#if bikeTrip}<ExpectPick {trip} {fixed} />{/if}

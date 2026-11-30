@@ -79,7 +79,7 @@ test('SN5+ Favoriten: bar, zuletzt dabei, Oft dabei, Als Baustein and the hint o
   const errors = await load(page, context, info, favData());
   await page.goto('./#/favorites');
   await openShort(page);
-  await expect(page.getByRole('heading', { level: 1, name: T('Favourites') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Proven things') })).toBeVisible();
 
   // F1: a bar per kind; Bikepacking (990 g) is the heaviest, Wochenende (310 + 240 g) in proportion.
   const bike = page.getByRole('region', { name: 'Bikepacking' });

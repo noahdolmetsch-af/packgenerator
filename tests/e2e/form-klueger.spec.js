@@ -53,7 +53,7 @@ test('Form klüger: good form but low HRV and a short night → rest, with the r
   await expect(answer.locator('[data-form-answer-line]')).toContainText('Heute Ruhe oder eine lockere halbe Stunde');
   const why = answer.locator('[data-form-why]');
   await expect(why).toHaveCount(3);
-  await expect(answer).toContainText('HRV');
+  await expect(answer).toContainText('HFV');
   await expect(answer).toContainText('3 h 55');
   await expect(answer).toContainText('Deine Form ist gut, aber diese Werte wiegen heute mehr');
   // «Was auffällt» looks at HRV and sleep and stands right under the answer, before «Was heute zählt»
@@ -85,7 +85,7 @@ test('Form klüger: a calm day says so for all three values; Verlauf starts with
   await expect(page.locator('[data-form-answer]')).not.toHaveAttribute('data-form-answer', 'rest');
   const card = page.locator('[data-auffaellt]');
   await expect(card).toHaveAttribute('data-auffaellt-state', 'none');
-  await expect(card.locator('[data-auffaellt-text]')).toContainText('Nichts fällt auf: Ruhepuls, HRV und Schlaf');
+  await expect(card.locator('[data-auffaellt-text]')).toContainText('Nichts fällt auf: Ruhepuls, HFV und Schlaf');
   const ch = page.locator('[data-chart="formweeks"]');
   await expect(ch.locator('[data-layer="form"]')).toHaveAttribute('aria-pressed', 'true');
   for (const k of ['fit', 'fat', 'rhr']) await expect(ch.locator(`[data-layer="${k}"]`)).toHaveAttribute('aria-pressed', 'false');

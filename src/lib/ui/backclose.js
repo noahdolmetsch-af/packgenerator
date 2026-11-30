@@ -18,6 +18,13 @@
 let seq = 0;
 /** Tokens of the dialogs open now, with their <dialog>. An entry whose dialog closed is stale and may be reused. */
 const live = new Map();
+/**
+ * Fix 29.11.2026 (Wackler «Notiz bleibt offen», Nachtlauf 28./29.11.): history.back() of a dialog that left the page works a few
+ * milliseconds later. When the page is drawn again, the new dialog is already open by then and read that `popstate` as the
+ * person's Back, so it closed itself. Our own backs in flight are counted here; a dialog ignores the `popstate` of a back we made
+ * and one that opens meanwhile waits for it before it takes its entry.
+ */
+let pending = 0;
 
 export function backClose(node, onBack = null) {
   let back = onBack;
@@ -28,6 +35,10 @@ export function backClose(node, onBack = null) {
 
   const push = () => {
     if (token) return;
+    if (pending > 0) {
+      window.addEventListener('popstate', () => setTimeout(() => node.open && push(), 0), { once: true });
+      return;
+    }
     token = `d${++seq}`;
     url = location.href;
     const state = { ...(history.state ?? {}), pgDialog: token };
@@ -67,6 +78,15 @@ export function backClose(node, onBack = null) {
           return;
         }
         leaving = true;
+        pending++;
+        // no popstate comes when there is no entry before ours: the count is given up after a while, so it never sticks
+        const done = () => {
+          window.removeEventListener('popstate', done);
+          clearTimeout(giveUp);
+          pending = Math.max(0, pending - 1);
+        };
+        const giveUp = setTimeout(done, 1500);
+        window.addEventListener('popstate', done);
         history.back();
       }
     }, 0);
@@ -76,7 +96,7 @@ export function backClose(node, onBack = null) {
       leaving = false;
       return;
     }
-    if (!token || !node.open) return;
+    if (pending > 0 || !token || !node.open) return;
     // still on (or above) our entry: nothing to do
     const cur = history.state?.pgDialog;
     if (cur === token) return;

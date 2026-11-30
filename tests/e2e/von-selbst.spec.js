@@ -218,3 +218,78 @@ test('four open workouts: three are shown, the rest behind a button; an answer s
   await expect(rows).toHaveCount(4);
   expect(await readSetting(page, 'training.healthfeel')).toBeNull(); // taken back: nothing is kept
 });
+
+// Noah 27.11.2026 «Garmin gegen Fitbit»: on the page of a ride a Garmin recorded, a quiet card shows what the watch recorded of the same ride
+test('the page of a Garmin ride shows the watch next to it; a ride of another device shows nothing', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  const ride = { id: '8020', name: 'Beispiel-Feierabendrunde', type: 'Ride', kind: 'bike', day: day(-1), time: '17:00', km: 22, hm: 120, movingS: 3700, elapsedS: 3900, hrAvg: 148, hrMax: 172, hist: null, device: 'Garmin Edge 1040' };
+  await put(page, ride);
+  await put(page, { ...ride, id: '8021', name: 'Beispiel-Handyrunde', device: 'Strava App', day: day(-2) });
+  await putTable(page, 'healthDays', { date: day(-1), exercises: [{ type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141, kcal: 380 }] });
+  await putTable(page, 'healthDays', { date: day(-2), exercises: [{ type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141, kcal: 380 }] });
+  await page.goto('./#/flow/training/a/8020');
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-section="watch-compare"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-wc-hr]')).toContainText('Garmin Ø 148');
+  await expect(card.locator('[data-wc-hr]')).toContainText('Fitbit Ø 141');
+  await expect(card.locator('[data-wc-hr]')).toContainText('7 Schläge weniger');
+  await expect(card.locator('[data-wc-time]')).toContainText('Fitbit startete 6 Min später und zeichnete 11 Min weniger auf');
+  await shot(page, info, 'fahrt-uhr');
+  await page.goto('./#/flow/training/a/8021');
+  await ready(page);
+  await expect(page.locator('[data-section="values"]')).toBeVisible();
+  await expect(page.locator('[data-section="watch-compare"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the plan comparison counts a workout of the watch as done, says from the watch, and counts a Strava ride once', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  const key = 'training.plan';
+  const plan = [
+    { id: 'u1', day: day(0), kind: 'bike', name: 'Beispiel-Grundlage', mins: 60, zone: 2 },
+    { id: 'u2', day: day(0), kind: 'run', name: 'Beispiel-Lauf', mins: 40, zone: 2 },
+  ];
+  await page.evaluate(
+    ([k, p]) =>
+      new Promise((ok, bad) => {
+        const o = indexedDB.open('pack-generator');
+        o.onsuccess = () => {
+          const tx = o.result.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key: k, value: { sessions: p } });
+          tx.oncomplete = () => (o.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    [key, plan],
+  );
+  // the bike ride only the watch recorded; the run was recorded by Garmin through Strava and by the watch as well
+  await putTable(page, 'healthDays', {
+    date: day(0),
+    exercises: [
+      { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '06:00', end: '06:55', min: 55, hr: 130, kcal: 400 },
+      { type: 'RUNNING', name: 'Laufen', start: '07:06', end: '07:44', min: 38, hr: 150, kcal: 380 },
+    ],
+  });
+  await put(page, run({ id: '8030', day: day(0), time: '07:00', movingS: 2400, elapsedS: 2400, device: 'Garmin Edge 1040' }));
+  await page.goto('./#/flow/training?view=ana');
+  await page.reload();
+  await ready(page);
+  const sec = page.locator('[data-section="week-analyses"]');
+  if (await sec.locator('[data-more-analyses]').count()) await sec.locator('[data-more-analyses]').click();
+  const card = sec.locator('[data-ana="plan"]');
+  const bike = card.locator('[data-plan-row="u1"]');
+  await expect(bike).toContainText('von der Uhr');
+  await expect(bike).not.toContainText('nicht erledigt');
+  await expect(bike.locator('[data-from-watch]')).toHaveCount(1);
+  // the run: Strava has it, the watch does not count twice and stays without the hint
+  const runRow = card.locator('[data-plan-row="u2"]');
+  await expect(runRow.locator('[data-from-watch]')).toHaveCount(0);
+  await expect(runRow.locator('a.pk-done')).toBeVisible();
+  expect(errors).toEqual([]);
+});

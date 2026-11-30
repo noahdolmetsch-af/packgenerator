@@ -19,8 +19,6 @@
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
-  import HakenErholung from '../lib/flow/HakenErholung.svelte';
-  import GesundheitKarte from '../lib/flow/GesundheitKarte.svelte';
   import BarChart from '../lib/charts/BarChart.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
@@ -148,8 +146,7 @@
     <HakenVerlauf acts={d.acts} log={d.log} {today} />
     <TagesTotal {units} {today} />
     <WochenPensum {units} {today} />
-    <GesundheitKarte table={d.table} health={d.health} activities={d.activities} {today} />
-    <HakenErholung table={d.table} {units} log={d.log} {today} />
+    <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
     <HakenHinweise acts={d.acts} log={d.log} {today} />
   {/if}
 
@@ -349,6 +346,19 @@
   }
   .top li:first-child {
     border-top: 0;
+  }
+  .mv {
+    margin: 0;
+    font-size: var(--fs-small);
+  }
+  .mv a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 44px;
+    color: var(--accent-ink, var(--accent));
+    font-weight: 600;
+    text-decoration: none;
   }
   .old {
     display: flex;

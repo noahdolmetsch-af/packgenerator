@@ -1,7 +1,7 @@
 // «Dein Tag und deine Woche» (Noah 27.11.2026, Fragen 8 bis 12, 18 und 22): src/lib/flow/tagwoche-text.js, TagWocheKarte.svelte
 export default {
   'Your day and your week': 'Dein Tag und deine Woche',
-  'Against your own usual, not against a goal. Without measured minutes the ticks are counted.': 'Gegen dein eigenes Übliches, nicht gegen ein Ziel. Wo Minuten fehlen, werden die Haken gezählt.',
+  'Against your own usual, not against a goal. Without measured minutes the ticks are counted. A tap on a sentence shows the ticks behind it.': 'Gegen dein eigenes Übliches, nicht gegen ein Ziel. Wo Minuten fehlen, werden die Haken gezählt. Ein Tipp auf einen Satz zeigt die Haken dahinter.',
   'Nothing to say yet. After a few weeks of ticks this card shows more.': 'Noch nichts zu sagen. Nach ein paar Wochen mit Haken zeigt diese Karte mehr.',
   'Today|tw': 'Heute',
   'Yesterday|tw': 'Gestern',
@@ -57,7 +57,7 @@ export default {
   'Between two hard days there are usually {u}; the last one was {s} ago ({n} hard days in the last 120 days).': 'Zwischen zwei harten Tagen liegen bei dir meist {u}; der letzte ist {s} her ({n} harte Tage in den letzten 120 Tagen).',
   // Frage 15: Gefühl gegen den Tag danach
   'How hard it felt': 'Wie hart es sich anfühlte',
-  'HRV the day after': 'HRV am Tag danach',
+  'HRV the day after': 'HFV am Tag danach',
   'Days you felt «hard»': 'Tage, die sich «hart» anfühlten',
   'Days you felt «light» or «good»': 'Tage, die sich «leicht» oder «gut» anfühlten',
   '{n} day with «hard»': '{n} Tag mit «hart»',

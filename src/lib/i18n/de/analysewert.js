@@ -60,7 +60,7 @@ export default {
   'What stands out|signals': 'Was auffällt',
   'observation, no diagnosis|signals': 'Beobachtung, keine Diagnose',
   'Your range: {lo} to {hi}|signals': 'Deine Bandbreite: {lo} bis {hi}',
-  'The middle 80 % of your last 60 days.|signals': 'Die mittleren 80 % deiner letzten 60 Tage.',
+  'The middle 80 % of your last 12 months.|signals': 'Die mittleren 80 % deiner letzten 12 Monate.',
   '{n} days in a row above your range|signals': '{n} Tage in Folge über deiner Bandbreite',
   '{n} days in a row below your range|signals': '{n} Tage in Folge unter deiner Bandbreite',
   'Nothing stands out: no 3 days in a row outside your range.|signals': 'Nichts fällt auf: keine 3 Tage in Folge ausserhalb deiner Bandbreite.',

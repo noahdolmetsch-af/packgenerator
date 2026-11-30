@@ -15,7 +15,7 @@ function sessions() {
   return { flowLog };
 }
 
-async function open(page, context, rows) {
+async function open(page, context, rows, hash = 'woche') {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await page.clock.install({ time: new Date(D0) });
@@ -24,7 +24,7 @@ async function open(page, context, rows) {
   await page.goto('./#/flow');
   await ready(page);
   if (rows) await put(page, rows);
-  await page.goto('./#/auswerten/woche');
+  await page.goto(`./#/auswerten/${hash}`);
   await page.reload();
   await ready(page);
   return errors;
@@ -104,7 +104,7 @@ function health() {
 }
 
 test('Haken-Analysen: health card sets the active zone minutes against the resting pulse and says it is a pattern', async ({ page, context }) => {
-  const errors = await open(page, context, { ...sessions(), ...health() });
+  const errors = await open(page, context, { ...sessions(), ...health() }, 'verlauf');
   const card = page.locator('[data-gesundheit]');
   await expect(card.getByRole('heading', { name: T('What movement does for you'), level: 2 })).toBeVisible();
   await expect(card.locator('[data-chart="gesundheit-azm"] [data-plot]')).toHaveAttribute('data-n', '12');
@@ -114,8 +114,8 @@ test('Haken-Analysen: health card sets the active zone minutes against the resti
   await expect(s).toContainText('tiefer');
   await expect(s).toContainText(T('A pattern, not a cause.'));
   // HRV is set against it too, and the line changes with the chip
-  await card.getByRole('radio', { name: 'HRV' }).click();
-  await expect(card.locator('[data-gk-sentence]')).toContainText('HRV');
+  await card.getByRole('radio', { name: 'HFV' }).click();
+  await expect(card.locator('[data-gk-sentence]')).toContainText('HFV');
   await expect(card.locator('[data-gk-sentence]')).toContainText('höher');
   await page.locator('[data-haken-zeitraum]').getByRole('radio', { name: T('Year|hv') }).click();
   await expect(card.locator('[data-chart="gesundheit-azm"] [data-plot]')).toHaveAttribute('data-n', '52');
@@ -124,10 +124,14 @@ test('Haken-Analysen: health card sets the active zone minutes against the resti
   expect(errors).toEqual([]);
 });
 
-test('Haken-Analysen: without Fitbit days the health card says where they come from', async ({ page, context }) => {
-  const errors = await open(page, context, sessions());
-  await expect(page.locator('[data-gk-none]')).toBeVisible();
-  await expect(page.locator('[data-gesundheit] [data-plot]')).toHaveCount(0);
+test('Haken-Analysen: without Fitbit days Verlauf says where they come from, and Woche only leads there', async ({ page, context }) => {
+  const errors = await open(page, context, sessions(), 'verlauf');
+  await expect(page.locator('[data-gesundheit]')).toHaveCount(0);
+  await expect(page.getByText(T('No values from your watch yet'))).toBeVisible();
+  // Noah «4 a» 29.11.2026: Woche no longer carries the health cards, one line leads to Verlauf
+  await page.goto('./#/auswerten/woche');
+  await expect(page.locator('[data-gesundheit]')).toHaveCount(0);
+  await expect(page.locator('[data-woche-uhren] a')).toHaveAttribute('href', '#/auswerten/verlauf');
   expect(errors).toEqual([]);
 });
 
@@ -140,7 +144,7 @@ test('Haken-Analysen: Garmin against Fitbit lists the sessions both recorded, th
   const backs = [6, 8, 10, 12]; // days inside the seeded Fitbit weeks (they end on Sunday 4 October)
   rows.healthDays = rows.healthDays.map((h) => (backs.some((b) => h.date === day(b)) ? { ...h, exercises: ex(130) } : h));
   rows.activities = backs.map((b) => garmin(b, 140));
-  const errors = await open(page, context, rows);
+  const errors = await open(page, context, rows, 'verlauf');
   const card = page.locator('[data-gesundheit]');
   const box = card.locator('[data-gk-pulse]');
   await expect(box).toBeVisible();
@@ -155,7 +159,7 @@ test('Haken-Analysen: Garmin against Fitbit lists the sessions both recorded, th
 });
 
 test('Haken-Analysen: no block for Garmin against Fitbit without double recordings', async ({ page, context }) => {
-  const errors = await open(page, context, { ...sessions(), ...health() });
+  const errors = await open(page, context, { ...sessions(), ...health() }, 'verlauf');
   await expect(page.locator('[data-gesundheit]')).toBeVisible();
   await expect(page.locator('[data-gk-pulse]')).toHaveCount(0);
   expect(errors).toEqual([]);

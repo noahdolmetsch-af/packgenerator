@@ -19,6 +19,16 @@ Noah 24.11.2026 17:19: «ich möchte für jeden PR vor merge bilder sehen … di
 - Merge-Prüfung (Basis `main`, konfliktfrei, linearer Zweig): `CLAUDE.md`.
 ~~~~
 
+## Eingeschränkt am 29.11.2026 17:17: Bündel-Regel gilt nicht mehr für neue Themen (Block 4)
+
+Noah 29.11.2026 17:16 und 17:17 «a» (siehe `docs/decisions/neue-themen-ein-pr.md`). Für neue Themen gilt jetzt «höchstens 3 Entwürfe pro Tag, 1 PR pro fertigem Thema». Die Fassungen bis 29.11.2026 17:17 in `docs/regeln.md` Block 4, wörtlich:
+
+~~~~markdown
+- **Ein PR pro Seite, kleine Pakete desselben Threads dürfen zusammen** (Noah «a» 27.11.2026 17:38, auf «Kleine Pakete desselben Threads: a) dürfen zusammen in einen PR, zum Beispiel die 3 Lichter-Teile · b) bleiben einzeln»): Kleine Änderungen derselben Seite und kleine, freigegebene Pakete desselben Threads (zum Beispiel die drei Lichter-Teile) dürfen in **einen PR**. Einzeln bleiben Datenänderungen (Dexie, Backup, Sync, `api/`) und Test-Fixes.
+~~~~
+
+Und der Satz in «Freie Plätze sofort füllen», wörtlich: «Bereiche mit mehreren Teilen (zum Beispiel Mein Tag) bringen **jeden grösseren Teil als eigenen PR** mit eigenen Bildern und eigener Karte; **kleine Teile desselben Threads dürfen nach der Bündel-Regel oben zusammen in einen PR.**»
+
 ## Ersetzt am 27.11.2026 17:38: «Ein PR pro Seite, kleine Änderungen derselben Seite gebündelt» (Block 4)
 
 Noah «a» 27.11.2026 17:38 (auf «Kleine Pakete desselben Threads: a) dürfen zusammen in einen PR · b) bleiben einzeln»). Das erweitert die Fassung in `docs/regeln.md` Block 4 bis 27.11.2026 17:38, wörtlich:

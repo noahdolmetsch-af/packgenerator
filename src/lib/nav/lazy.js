@@ -46,6 +46,9 @@ export async function loadPage(load, { reload = () => freshReload(), store = glo
   }
 }
 
+/** Tempo (29.11.2026): the quiet loading starts this long after the app started, not at once (App.svelte). */
+export const WARM_UP_MS = 12_000;
+
 /** Loads pages in the background when the browser is idle, so a later first visit is instant too. */
 export function warmUp(loaders, idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 1500))) {
   const list = [...loaders];

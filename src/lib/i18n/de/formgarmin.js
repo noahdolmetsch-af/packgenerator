@@ -48,14 +48,14 @@ export default {
   Readiness: 'Bereitschaft',
   'Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.':
     'Kommt mit deinen ersten Aktivitäten von Strava oder mit Fitbit: Dann zeigt die App jeden Morgen, was heute passt.',
-  'Resting pulse up and HRV down two days in a row: an easy day may help.': 'Ruhepuls höher und HRV tiefer, zwei Tage nacheinander: Ein lockerer Tag tut vielleicht gut.',
+  'Resting pulse up and HRV down two days in a row: an easy day may help.': 'Ruhepuls höher und HFV tiefer, zwei Tage nacheinander: Ein lockerer Tag tut vielleicht gut.',
   'Your fitness rose by {n} in 7 days. More than {m} a week often leads to overload.': 'Deine Fitness stieg in 7 Tagen um {n}. Mehr als {m} pro Woche führt oft zu Überlastung.',
   'Resting pulse {n} above your normal.': 'Ruhepuls {n} über deinem Normal.',
   'Resting pulse {n} below your normal.': 'Ruhepuls {n} unter deinem Normal.',
   'Resting pulse as usual.': 'Ruhepuls wie üblich.',
-  'HRV {n} % above your normal.': 'HRV {n} % über deinem Normal.',
-  'HRV {n} % below your normal.': 'HRV {n} % unter deinem Normal.',
-  'HRV as usual.': 'HRV wie üblich.',
+  'HRV {n} % above your normal.': 'HFV {n} % über deinem Normal.',
+  'HRV {n} % below your normal.': 'HFV {n} % unter deinem Normal.',
+  'HRV as usual.': 'HFV wie üblich.',
   'Slept {time}.': '{time} geschlafen.',
   'Your sleep felt {n} of 10.': 'Dein Schlaf fühlte sich an wie {n} von 10.',
   'Your energy felt {n} of 10.': 'Deine Energie fühlte sich an wie {n} von 10.',
@@ -84,7 +84,7 @@ export default {
   'How ready you are today, from your activities, Fitbit and the morning check. Only to look at, no diagnosis.':
     'Wie bereit du heute bist, aus deinen Aktivitäten, Fitbit und «Wi gaht\'s?» am Morgen. Nur zum Anschauen, keine Diagnose.',
   'What counts today': 'Was heute zählt',
-  'against your normal of the last 30 days · + helps, − holds back': 'gegen dein Normal der letzten 30 Tage · + hilft, − bremst',
+  'against your normal of the last 12 months · + helps, − holds back': 'gegen dein Normal der letzten 12 Monate · + hilft, − bremst',
   '12 weeks': '12 Wochen',
   'fitness, fatigue and form · resting pulse': 'Fitness, Müdigkeit und Form · Ruhepuls',
   'Fitness|form': 'Fitness',
@@ -107,7 +107,7 @@ export default {
   'Fitness is the mean load of about {a} days, fatigue of about {b} days. Form = fitness − fatigue: below 0 you are tired, above 0 fresh.':
     'Fitness ist die mittlere Belastung von etwa {a} Tagen, Müdigkeit die von etwa {b} Tagen. Form = Fitness − Müdigkeit: unter 0 bist du müde, über 0 frisch.',
   'Readiness starts at 60. Form, resting pulse, HRV and sleep against your normal, and how you felt in the morning check, add or take away points. 75 and more suits a hard ride, under 35 a rest day.':
-    'Die Bereitschaft beginnt bei 60. Form, Ruhepuls, HRV und Schlaf gegen dein Normal und wie du dich in «Wi gaht\'s?» am Morgen gefühlt hast, geben Punkte dazu oder ziehen ab. Ab 75 passt eine harte Fahrt, unter 35 ein Ruhetag.',
+    'Die Bereitschaft beginnt bei 60. Form, Ruhepuls, HFV und Schlaf gegen dein Normal und wie du dich in «Wi gaht\'s?» am Morgen gefühlt hast, geben Punkte dazu oder ziehen ab. Ab 75 passt eine harte Fahrt, unter 35 ein Ruhetag.',
   'Fitness rising by more than {n} a week is a lot: a calm hint, no rule.': 'Steigt die Fitness um mehr als {n} pro Woche, ist das viel: ein ruhiger Hinweis, keine Regel.',
   // the catalogue, the handbook and «So geht's» (f.form, f.overview)
   'Each morning a readiness from 0 to 100 with what today suits, from all your activities, Fitbit and the morning check; 12 weeks of fitness and form, and tour readiness.':
@@ -193,8 +193,8 @@ export default {
   '{what}: no value yet': '{what}: noch kein Wert',
   '{what}: connect Fitbit': '{what}: Fitbit verbinden',
   'From your Fitbit, the latest night; only to look at.': 'Von deiner Fitbit, die letzte Nacht; nur zum Anschauen.',
-  'Fitbit is connected; sleep, resting pulse and HRV appear after the next fetch.': 'Fitbit ist verbunden; Schlaf, Ruhepuls und HRV erscheinen nach dem nächsten Abholen.',
-  'for sleep, resting pulse and HRV, as observation only.': 'für Schlaf, Ruhepuls und HRV, nur als Beobachtung.',
+  'Fitbit is connected; sleep, resting pulse and HRV appear after the next fetch.': 'Fitbit ist verbunden; Schlaf, Ruhepuls und HFV erscheinen nach dem nächsten Abholen.',
+  'for sleep, resting pulse and HRV, as observation only.': 'für Schlaf, Ruhepuls und HFV, nur als Beobachtung.',
   'today|day': 'heute',
   'nothing in the last 7 days': 'nichts in den letzten 7 Tagen',
 };

@@ -10,7 +10,7 @@
    */
   import SetupDrawing from '../bikes/SetupDrawing.svelte';
   import Seg from '../ui/Seg.svelte';
-  import { SLOTS, onBikeSlot } from '../bikes.js';
+  import { SLOTS, onBikeSlot, cageCrowded } from '../bikes.js';
   import { bagWords } from '../bikes/bagwords.js';
   import { t, tn, locale, bagName } from '../i18n.svelte.js';
   import { UserRound, ChevronRight } from '@lucide/svelte';
@@ -26,6 +26,8 @@
       return { key: s.key, name: t(s.name), box: s.box, on: true, bag: z?.bag ? { name: bagName(z.bag.name), sub: `${tn(z.entries.length, '{n} item', '{n} items')} · ${kgN(z.grams)} kg` } : null };
     }),
   );
+  // Noah 29.11.2026 «2a»: a bottle cage that holds gear (51 things in one cage) → «is there a bag for these?»
+  const crowded = $derived(stats.zones.filter(cageCrowded));
   const onMeN = $derived(stats.zones.filter((z) => z.key === 'body' || z.worn).reduce((s, z) => s + z.entries.length, 0));
   let view = $state('drawing');
 </script>
@@ -49,6 +51,12 @@
       {:else}
         <SetupDrawing {places} quietSpots tapText={(p) => t('{bag}: {sub}, show in the list', { bag: p.bag.name, sub: p.bag.sub })} label={t('{bike} with its bags', { bike: bike?.name ?? '' })} onpick={(k) => onbag?.(k)} />
       {/if}
+      {#each crowded as z (z.key)}
+        <p class="crowd" data-cage-crowded={z.key}>
+          <span>{t('{bag} holds {items} ({kg} kg). A bottle cage carries a bottle, not gear: is there a bag for these things?', { bag: bagName(z.bag?.name ?? ''), items: tn(z.entries.length, '{n} item', '{n} items'), kg: kgN(z.grams) })}</span>
+          {#if onbags}<button type="button" class="btn btn-link lk" onclick={onbags}>{t('Change bags')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+        </p>
+      {/each}
       {#if stats.onMeG}
         <p class="onme num"><UserRound size={16} aria-hidden="true" /><span>{t('On me')}: {tn(onMeN, '{n} item', '{n} items')} · {kgN(stats.onMeG)} kg</span></p>
       {/if}
@@ -105,6 +113,20 @@
     max-height: 420px;
     object-fit: cover;
     border-radius: var(--r-ctl);
+  }
+  .crowd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-radius: var(--r-ctl);
+    background: var(--warn-soft);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    overflow-wrap: break-word;
+    min-width: 0;
   }
   .onme {
     display: flex;

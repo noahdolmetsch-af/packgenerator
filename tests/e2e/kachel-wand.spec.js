@@ -59,7 +59,7 @@ test('the ready wall: every tile in its place and size, 8 columns on a computer,
   await expect(page.locator('.wall [data-fn]')).toHaveCount(0);
   // «Heute ruhiger» 1a (changed on purpose): the small tiles are rows of one list, a quarter (computer) or a half (phone) of it
   // (the pins tile has no small rows any more; a small tile added from the catalog still stands in the list «Open quickly», see the test of «+» below)
-  await expect(page.locator('[data-pins-top] [data-pins-tile]')).toBeVisible(); // «Favoriten» (Noah 27.11.2026 «1-5a»): on top, above the habits, outside the wall
+  await expect(page.locator('[data-pins-top] [data-pins-tile]')).toBeVisible(); // «Favoriten» (Noah 27.11.2026 «1-5a»; under the habits since Noah 29.11.2026 «b»): outside the wall
   // the last field is «+»
   await expect(page.locator('.wall .plusw')).toBeVisible();
   await expect(page.locator('.wall > div').last()).toHaveClass(/plusw/);

@@ -77,7 +77,7 @@ describe('the night push in the app', () => {
   const now = new Date(2026, 10, 20, 12, 0); // 20.11.2026 12:00
   const ON = { on: true, kinds: { night: true, fog: false } };
   it('has its own switch, off until switched on', () => {
-    expect(KINDS.at(-1).key).toBe('night');
+    expect(KINDS.slice(-2).map((k) => k.key)).toEqual(['night', 'hfv']);
     expect(pushOf({ on: true }).kinds.night).toBe(false);
     expect(pushOf({ on: true, kinds: { night: true } }).kinds.night).toBe(true);
   });

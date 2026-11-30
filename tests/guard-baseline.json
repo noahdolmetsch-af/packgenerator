@@ -528,6 +528,22 @@
     "src/lib/home/YearRow.svelte": {
       "fontsize": 4
     },
+    "src/lib/home/heute/AnpassenLeiste.svelte": {
+      "radius": 1
+    },
+    "src/lib/home/heute/Ende.svelte": {
+      "fontsize": 2
+    },
+    "src/lib/home/heute/Gruss.svelte": {
+      "fontsize": 2
+    },
+    "src/lib/home/heute/JetztKarte.svelte": {
+      "fontsize": 3,
+      "radius": 3
+    },
+    "src/lib/home/heute/TourKarte.svelte": {
+      "fontsize": 8
+    },
     "src/lib/hubs/BikeQuickDialog.svelte": {
       "global": 1,
       "radius": 1
@@ -1381,8 +1397,8 @@
       "radius": 1
     },
     "src/pages/Home.svelte": {
-      "fontsize": 21,
-      "radius": 8,
+      "fontsize": 2,
+      "radius": 1,
       "shadow": 1
     },
     "src/pages/Inbox.svelte": {

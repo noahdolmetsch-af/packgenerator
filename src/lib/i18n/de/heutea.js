@@ -97,7 +97,7 @@ export default {
   // Körperwerte and the countdown chip (Noah 21.10.2026 «ok»)
   'All body values': 'Alle Körperwerte',
   'Connect Fitbit and your body values show here.': 'Verbinde Fitbit, dann stehen hier deine Körperwerte.',
-  'Resting pulse, HRV, sleep, steps, active zone minutes and calories of today; a tap opens its chart.': 'Ruhepuls, HRV, Schlaf, Schritte, Aktivzonen-Minuten und Kalorien von heute; ein Tipp öffnet die Kurve.',
+  'Resting pulse, HRV, sleep, steps, active zone minutes and calories of today; a tap opens its chart.': 'Ruhepuls, HFV, Schlaf, Schritte, Aktivzonen-Minuten und Kalorien von heute; ein Tipp öffnet die Kurve.',
   'Countdown to the next trip|goal': 'Countdown zur nächsten Tour',
   // P6 «Heute ergänzen» (Noah 21.10.2026 «2b»): the weekly weight (SN2l)
   'Weight this week?': 'Gewicht diese Woche?',

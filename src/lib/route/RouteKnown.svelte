@@ -7,7 +7,8 @@
    * Hidden for a trip without a route line.
    */
   import { liveQuery } from 'dexie';
-  import { TriangleAlert } from '@lucide/svelte';
+  import { TriangleAlert, ChevronRight } from '@lucide/svelte';
+  import Help from '../ui/Help.svelte';
   import { db } from '../db.js';
   import { WAYS_KEY, cleanMemory } from '../live/wegegedaechtnis.js';
   import { heatLines } from '../heat/heat.js';
@@ -55,11 +56,14 @@
     {/if}
     {#if lines && !lines.length}
       <p class="tp-small tp-muted" data-route-known-empty>{t('No ride with a line yet. Connect Strava or upload a ride, then the app can tell how new a route is.')}</p>
-    {:else if !lines}
-      <button type="button" class="link" onclick={compare} disabled={busy} data-route-known-compare>{busy ? t('Counting …') : t('How new is this route for me?')}</button>
     {/if}
-    {#if !ways.length}
-      <p class="tp-small tp-muted" data-route-known-hint>{t('After a ride you can mark stretches as good or bad. The route then tells you where they lie.')}</p>
+    <!-- Touren impeccable 4b (Noah 24.11.2026 «1-5a»): one link line instead of a bare button; the sentence about marking
+         stretches sits behind the «?» (nothing falls away) -->
+    {#if !lines || !ways.length}
+      <div class="ask">
+        {#if !lines}<button type="button" class="tp-link" onclick={compare} disabled={busy} data-route-known-compare>{busy ? t('Counting …') : t('How new is this route for me?')}{#if !busy}<ChevronRight size={16} aria-hidden="true" />{/if}</button>{/if}
+        {#if !ways.length}<span data-route-known-hint><Help label={t('How new is this route for me?')} text={t('After a ride you can mark stretches as good or bad. The route then tells you where they lie.')} /></span>{/if}
+      </div>
     {/if}
   </div>
 {/if}
@@ -91,7 +95,26 @@
   p {
     margin: 0;
   }
-  .link {
-    justify-self: start;
+  .ask {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+  .tp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: 600 var(--fs-small) var(--font-body);
+    cursor: pointer;
+  }
+  .tp-link:disabled {
+    color: var(--ink-3);
+    cursor: default;
   }
 </style>

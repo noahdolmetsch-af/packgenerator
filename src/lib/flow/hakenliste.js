@@ -1,0 +1,93 @@
+/**
+ * «Haken-Verlauf › Liste» (Noah 29.11.2026, Thread «Abhaken auf einen Blick verbessern», Punkt 5 des Pakets): every tick that was written,
+ * one line each, newest first: date, time, activity, what exactly was logged and where it came from (which device, Strava, the watch, the
+ * timer). The same lines open behind a number («Woher kommt die Zahl?», flow/belege.js). Pure rules, no page, no database.
+ * Observation only: nothing can be changed here. A tick is taken back on Heute or in the tick window, never in this list.
+ */
+import { addDays, normAct } from '../flow.js';
+import { mondayOf } from './hakenverlauf.js';
+
+/** The source of a tick: 'strava' | 'fitbit' | 'timer' | 'plan' | 'commute' | 'tp' | 'tennis' | 'hand'. */
+export function sourceOf(e) {
+  if (e?.src === 'tp') return 'tp';
+  const v = e?.via;
+  if (v === 'strava' || v === 'fitbit' || v === 'timer' || v === 'plan' || v === 'commute' || v === 'tennis') return v;
+  return 'hand';
+}
+
+/** The words of the sources (German through t()). */
+export const SOURCE_TEXT = {
+  hand: 'By hand|hv',
+  strava: 'Strava|hv',
+  fitbit: 'Fitbit watch|hv',
+  timer: 'Timer|hv',
+  plan: 'From the plan|hv',
+  commute: 'Ride to work|hv',
+  tp: 'TrainingPeaks|hv',
+  tennis: 'Tennis|hv',
+};
+export const DEVICE_TEXT = { phone: 'Phone|hv', computer: 'Computer|hv' };
+
+/** A placeholder time: the tick has a day but no real clock time (imports, the days of a trip). */
+const placeholder = (e) => !e?.at || e.at === `${e.day}T12:00:00.000Z`;
+
+/** «HH:MM» of the tick in Europe/Zurich, or '' when the tick has no real time. */
+let fmt;
+export function timeOf(e) {
+  if (placeholder(e)) return '';
+  const ms = Date.parse(e.at);
+  if (!Number.isFinite(ms)) return '';
+  fmt ??= new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return fmt.format(new Date(ms));
+}
+
+/**
+ * The lines of a period: [{ day, items }] newest day first, in a day the newest tick first.
+ * Each item: { id, day, time, actId, act (the activity or null when it is gone), n, min, sub, fbType, source, dev, e }.
+ * log: flowLog; acts: flowActs; from, to: the days (included).
+ */
+export function listOf({ log = [], acts = [], from, to }) {
+  const by = new Map(acts.map((a) => [a.id, normAct(a)]));
+  const byDay = new Map();
+  for (const e of log) {
+    if (!e?.day || (from && e.day < from) || (to && e.day > to)) continue;
+    const item = {
+      id: e.id,
+      day: e.day,
+      time: timeOf(e),
+      actId: e.actId,
+      act: by.get(e.actId) ?? null,
+      n: Number(e.n) > 0 ? Number(e.n) : 1,
+      min: Number(e.min) > 0 ? Math.round(Number(e.min)) : null,
+      sub: e.sub ? String(e.sub) : '',
+      fbType: e.fbType ? String(e.fbType) : '',
+      source: sourceOf(e),
+      dev: e.dev === 'phone' || e.dev === 'computer' ? e.dev : '',
+      auto: !!e.auto,
+      at: e.at ?? '',
+      e,
+    };
+    const list = byDay.get(e.day) ?? [];
+    list.push(item);
+    byDay.set(e.day, list);
+  }
+  return [...byDay.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([day, items]) => ({ day, items: items.sort((x, y) => y.at.localeCompare(x.at) || x.id.localeCompare(y.id)) }));
+}
+
+/** The days of the list in weeks (Monday to Sunday), newest week first: [{ monday, days, n }]. */
+export function weeksOf(days = []) {
+  const weeks = new Map();
+  for (const d of days) {
+    const m = mondayOf(d.day);
+    const w = weeks.get(m) ?? { monday: m, days: [], n: 0 };
+    w.days.push(d);
+    w.n += d.items.length;
+    weeks.set(m, w);
+  }
+  return [...weeks.values()].sort((a, b) => b.monday.localeCompare(a.monday));
+}
+
+/** The period of the list: the days from `today - span + 1` to today (like the grid). */
+export const rangeOfSpan = (today, span) => ({ from: addDays(today, -(span - 1)), to: today });

@@ -871,7 +871,7 @@
             <p class="count num" aria-live="polite">
               {t('{a} of {b} items', { a: inventory.length, b: stats.inventory.length })}
               {#if !searching && groups.length}<button type="button" class="link tap" onclick={() => setAll(allOpen)}>{allOpen ? t('Collapse all') : t('Expand all')}</button>{/if}
-              {#if view === 'fav'}<a class="favlink" href="#/favorites">{t('All favourites')} →</a>{/if}
+              {#if view === 'fav'}<a class="favlink" href="#/favorites">{t('Proven things')} →</a>{/if}
             </p>
           </div>
           <!-- SL2 (answer 2a): the jump bar, on a phone as chips -->

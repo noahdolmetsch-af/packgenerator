@@ -6,6 +6,7 @@ import { seedActs, normAct, newEntry, SEED_KEY } from './flow.js';
 import { QUESTIONS_KEY, SEED_QUESTIONS } from './flowcheck.js';
 import { SEED2_KEY, seed2Plan } from './flowtiles.js';
 import { MED_SEED_KEY, seedTemplates } from './flowmed.js';
+import { deviceKind } from './quick/quicklinks.js';
 
 /**
  * The small start: the twelve activities and the question pool, once. A restored backup without
@@ -25,14 +26,34 @@ export async function ensureSeed(db) {
   });
 }
 
+/**
+ * Which device a tick was made on (Noah 29.11.2026, «Haken-Verlauf›Liste»: Datum, Uhrzeit, Gerät): 'phone' or 'computer', written into
+ * the tick when it is made by hand or by the timer. Ticks of Strava and the watch name their source in `via` instead and get no device;
+ * old ticks have none («Gerät unbekannt»). An optional field: no schema change, it goes through backup and sync like the rest of the entry.
+ */
+export const withDevice = (e) => (e && !e.dev && !['strava', 'fitbit'].includes(e.via) ? { ...e, dev: deviceKind() } : e);
+
 /** Tick an activity: the new log entry (kept for «Rückgängig»). */
 export async function tick(db, act, opts) {
-  const e = newEntry(act, opts);
+  const e = withDevice(newEntry(act, opts));
   await db.flowLog.put(e);
   return e;
 }
 export const removeEntry = (db, id) => db.flowLog.delete(id);
 export const putEntry = (db, e) => db.flowLog.put(e);
+/**
+ * Change one tick on what the database holds now, not on the copy a page drew a moment ago (Fix 29.11.2026): two quick chips on «Geschafft»
+ * (take the feeling back, then pick a new duration) each wrote the whole row from the page's copy, so the second write could bring
+ * the first change back. Reading and writing in one transaction makes both changes stay. → the saved entry, or null if it is gone.
+ */
+export const changeEntry = (db, id, change) =>
+  db.transaction('rw', db.flowLog, async () => {
+    const now = await db.flowLog.get(id);
+    if (!now) return null;
+    const next = change(now);
+    await db.flowLog.put(next);
+    return next;
+  });
 /**
  * Fix 14.10.: today's own ticks of an activity, read from the saved log (the page shows them a moment
  * later). keep(e) narrows them, for example to the commutes.
@@ -170,7 +191,7 @@ export const deleteTemplate = (db, id) => db.flowTemplates.delete(id);
 export async function saveSession(db, { entry, session }) {
   await db.transaction('rw', db.flowLog, db.flowSessions, db.flowTemplates, async () => {
     const was = await db.flowSessions.get(session.id);
-    await db.flowLog.put(entry);
+    await db.flowLog.put(withDevice(entry));
     await db.flowSessions.put(JSON.parse(JSON.stringify(session)));
     if (session.tplId && !was) {
       const tpl = await db.flowTemplates.get(session.tplId);

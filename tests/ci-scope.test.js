@@ -120,6 +120,11 @@ describe('ci-scope: the app-wide Wächter run with every PR that changes app cod
     for (const f of ['guard', 'flow', 'tippzahl', 'functions', 'heimat', 'tote-knoepfe']) expect(CORE_SPECS).toContain(`tests/e2e/${f}.spec.js`);
     for (const f of CORE_SPECS) expect(existsSync(new URL(`../${f}`, import.meta.url)), f).toBe(true);
   });
+  it('the Kern holds every «alltagsweg-» spec of the app (Etage 1, Test-Plan Schritt 5)', () => {
+    const ways = readdirSync(new URL('./e2e/', import.meta.url)).filter((n) => /^alltagsweg-.+\.spec\.js$/.test(n)).map((n) => `tests/e2e/${n}`);
+    expect(ways.length).toBeGreaterThanOrEqual(7);
+    for (const f of ways) expect(CORE_SPECS, f).toContain(f);
+  });
   it('a PR that touches one small page still runs them', () => {
     const r = scope(['src/pages/Lend.svelte'], () => ['tests/e2e/paket-h.spec.js']);
     expect(r.mode).toBe('specs');

@@ -68,7 +68,7 @@ export default {
   'next trip · from {date}': 'nächste Tour · ab {date}',
   'Nothing known for today yet.': 'Für heute ist noch nichts bekannt.',
   'Your night': 'Deine Nacht',
-  'Comes with Fitbit/Google: sleep, resting pulse and HRV next to your feeling, with your normal. Until then this space stays small.': 'Kommt mit Fitbit/Google: Schlaf, Ruhepuls und HRV neben deinem Gefühl, mit deinem Normal. Bis dahin bleibt dieser Platz klein.',
+  'Comes with Fitbit/Google: sleep, resting pulse and HRV next to your feeling, with your normal. Until then this space stays small.': 'Kommt mit Fitbit/Google: Schlaf, Ruhepuls und HFV neben deinem Gefühl, mit deinem Normal. Bis dahin bleibt dieser Platz klein.',
   // evening
   'How happy are you with the day?': 'Wie zufrieden bist du mit dem Tag?',
   'not at all|sat': 'gar nicht',

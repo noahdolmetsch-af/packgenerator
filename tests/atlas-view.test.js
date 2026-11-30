@@ -1,7 +1,7 @@
 // «Rennatlas» (Noah 24.11.2026): filters, status, the three cards, the year line and the calendar file.
 import { describe, it, expect } from 'vitest';
 import { rowOf, keyOf } from '../src/lib/race/atlas.js';
-import { span, statusOf, lineOf, fits, newFilter, activeCount, matches, facets, switchCounts, sorted, dueCards, yearLine, freeCounts, yearsOfMine, pointsOf, calendarOf, diffDays } from '../src/lib/race/atlas-view.js';
+import { span, statusOf, lineOf, fits, newFilter, activeCount, matches, facets, switchCounts, sorted, dueCards, yearLine, freeCounts, yearsOfMine, pointsOf, calendarOf, diffDays, artOf, linesOf, shortList, yearBars, monthsOf, NEXT_N } from '../src/lib/race/atlas-view.js';
 
 const TODAY = '2026-11-24';
 const R = (x) => rowOf({ date: '2027-06-01', days: '2', ...x });
@@ -48,6 +48,31 @@ describe('filters', () => {
   it('filters surface, country and days together', () => {
     const f = { ...newFilter(), surface: ['Gravel / Mischbelag'], land: ['Schweiz'], dmin: 4, dmax: 6 };
     expect(ROWS.filter((r) => matches(r, f, ctx)).map((r) => r.name)).toEqual(['Juraweg']);
+  });
+  it('filters by support and counts it', () => {
+    const rows = [R({ name: 'A', support: 'Selbstversorgt' }), R({ name: 'B', support: 'Semi-Autonomie' }), R({ name: 'C', support: 'Selbstversorgt' }), R({ name: 'D' })];
+    expect(facets(rows).support).toEqual([{ key: 'Selbstversorgt', n: 2 }, { key: 'Semi-Autonomie', n: 1 }]);
+    const f = { ...newFilter(), support: ['Selbstversorgt'] };
+    expect(rows.filter((r) => matches(r, f, ctx)).map((r) => r.name)).toEqual(['A', 'C']);
+    expect(activeCount(f)).toBe(1);
+    expect(matches(rows[0], { ...f, support: undefined }, ctx)).toBe(true);
+  });
+  it('sorts races by length and filters by it', () => {
+    const rows = [R({ name: 'K', km: 200 }), R({ name: 'M', km: 700 }), R({ name: 'L', km: 800 }), R({ name: 'E', km: 4000 }), R({ name: 'N' })];
+    expect(rows.map(artOf)).toEqual(['short', 'middle', 'middle', 'extreme', '']);
+    expect(facets(rows).art).toEqual([{ key: 'short', n: 1 }, { key: 'middle', n: 2 }, { key: 'extreme', n: 1 }]);
+    const f = { ...newFilter(), art: ['middle', 'extreme'] };
+    expect(rows.filter((r) => matches(r, f, ctx)).map((r) => r.name)).toEqual(['M', 'L', 'E']);
+    expect(activeCount(f)).toBe(2);
+  });
+  it('draws a line only for a race with a goal away from the start', () => {
+    const rows = [
+      R({ name: 'Weg', lat: 47, lon: 8, goalLat: 41.9, goalLon: 12.5, goalCity: 'Rom' }),
+      R({ name: 'Runde', lat: 47, lon: 8, loop: true }),
+      R({ name: 'Nah', lat: 47, lon: 8, goalLat: 47.005, goalLon: 8.005 }),
+      R({ name: 'Offen', lat: 47, lon: 8 }),
+    ];
+    expect(linesOf(rows).map((l) => l.row.name)).toEqual(['Weg']);
   });
   it('knows a registration that opens in 30 days and one that is open', () => {
     expect(ROWS.filter((r) => matches(r, { ...newFilter(), opens30: true }, ctx)).map((r) => r.name)).toEqual(['Juraweg']);
@@ -130,5 +155,52 @@ describe('map points and calendar', () => {
     expect(calendarOf('opens', [], TODAY)).toBe('');
     expect(new Set(races.match(/UID:[^\r]+/g)).size).toBe(5);
     expect(keyOf(ROWS[0])).toContain('seeweg');
+  });
+});
+
+describe('the short list, the whole year and the month', () => {
+  const MANY = Array.from({ length: 40 }, (_, i) => R({ name: `Lauf ${String(i).padStart(2, '0')}`, date: `2027-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 27)).padStart(2, '0')}`, days: '1' }));
+  it('keeps a short list whole', () => {
+    const got = shortList(ROWS, mine, TODAY);
+    expect(got.head).toHaveLength(ROWS.length);
+    expect(got.rest).toEqual([]);
+  });
+  it('shows yours and the next 20 first, the rest after', () => {
+    const all = [...ROWS, ...MANY];
+    const got = shortList(all, mine, TODAY);
+    expect(got.head.length).toBe(mine.length + NEXT_N);
+    expect(got.head.length + got.rest.length).toBe(all.length);
+    for (const r of mine) expect(got.head).toContain(r);
+    const last = got.head.filter((r) => !mine.includes(r)).map((r) => r.date).sort().pop();
+    expect(got.rest.every((r) => !r.date || r.date >= last)).toBe(true);
+  });
+  it('filters by month and by «without a day»', () => {
+    const f = { ...newFilter(), month: '2027-06' };
+    expect(ROWS.filter((r) => matches(r, f, ctx)).map((r) => r.name).sort()).toEqual(['Juraweg', 'Passrunde', 'Talrunde']);
+    expect(activeCount(f)).toBe(1);
+    expect(ROWS.filter((r) => matches(r, { ...newFilter(), month: '-' }, ctx)).map((r) => r.name)).toEqual(['Ohne Tag']);
+  });
+  it('puts every race of the year on a bar, yours marked, and the ones without a day apart', () => {
+    const b = yearBars(ROWS, 2027, new Set(mine.map(keyOf)), new Set([keyOf(ROWS[2])]));
+    expect(b.items).toHaveLength(6);
+    expect(b.undated.map((r) => r.name)).toEqual(['Ohne Tag']);
+    const kind = Object.fromEntries(b.items.map((x) => [x.row.name, x.kind]));
+    expect(kind.Seeweg).toBe('reg');
+    expect(kind.Juraweg).toBe('fav');
+    expect(kind.Herbstpass).toBe('other');
+    expect(b.items.find((x) => x.row.name === 'Talrunde').clash).toBe(true);
+    for (const x of b.items) expect(x.b).toBeGreaterThan(x.a);
+    // no two bars of one lane touch
+    for (const x of b.items) for (const y of b.items) if (x !== y && x.lane === y.lane) expect(x.b <= y.a || y.b <= x.a).toBe(true);
+    expect(yearBars(ROWS, 2030).items).toEqual([]);
+  });
+  it('counts the races of each month and names yours', () => {
+    const m = monthsOf(ROWS, 2027, new Set(mine.map(keyOf)));
+    expect(m).toHaveLength(12);
+    expect(m[5].rows).toHaveLength(3);
+    expect(m[5].own).toHaveLength(3);
+    expect(m[8].rows.map((r) => r.name)).toEqual(['Herbstpass']);
+    expect(m[8].own).toEqual([]);
+    expect(m[0].key).toBe('2027-01');
   });
 });

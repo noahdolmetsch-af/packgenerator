@@ -62,11 +62,11 @@ test('Tagessatz: low HRV and a short night say rest, lead to Form, Not today put
   await expect(line).toBeVisible({ timeout: 20_000 });
   await expect(line).toHaveAttribute('data-kind', 'rest');
   await expect(line).toContainText('Heute erholen');
-  await expect(line.getByRole('link')).toHaveAttribute('href', '#/flow/form');
-  // it stands right under the sentence about the day, before «Heute entdecken»
+  await expect(line.locator('[data-fh-go]')).toHaveAttribute('href', '#/flow/rest');
+  // it stands right under the chips, before «Heute abhaken» (Noah 29.11.2026)
   const yLine = (await line.boundingBox()).y;
-  const ySay = (await page.locator('[data-say]').boundingBox()).y;
-  expect(yLine).toBeGreaterThan(ySay);
+  const hk = page.locator('[data-section="haken"]');
+  if (await hk.count()) expect(yLine).toBeLessThan((await hk.boundingBox()).y);
   await line.locator('[data-say-day-away]').click();
   await expect(line).toHaveCount(0);
   await page.reload();
@@ -82,9 +82,9 @@ test('Tagessatz: a fresh day without rain names the mountain that calls', async 
   await expect(line).toBeVisible({ timeout: 20_000 });
   await expect(line).toHaveAttribute('data-kind', 'berg');
   // the summit of the Gipfelbuch thread (name, height, km) once the list is loaded
-  await expect(line).toContainText('steht noch nicht in deinem Gipfelbuch', { timeout: 20_000 });
+  await expect(line).toContainText(/steht noch nicht in deinem Gipfelbuch/i, { timeout: 20_000 });
   await expect(line).toContainText('Welcher Berg ruft');
-  await expect(line.getByRole('link')).toHaveAttribute('href', '#/flow/gipfelbuch/karte');
+  await expect(line.locator('[data-fh-go]')).toHaveAttribute('href', '#/flow/gipfelbuch/karte');
   expect(errors).toEqual([]);
 });
 
@@ -106,9 +106,45 @@ test('Tagessatz: without a home place the question leads to the summit book', as
   if (await close.count()) await close.first().click();
   const line = page.locator('[data-say-day]');
   await expect(line).toBeVisible({ timeout: 20_000 });
-  await expect(line).toContainText('welcher Berg ruft');
+  await expect(line).toContainText(/welcher Berg ruft/i);
   await page.waitForTimeout(2500);
   await expect(line).not.toContainText('Gipfelbuch.');
-  await expect(line.getByRole('link')).toHaveAttribute('href', '#/flow/gipfelbuch');
+  await expect(line.locator('[data-fh-go]')).toHaveAttribute('href', '#/flow/gipfelbuch');
+  expect(errors).toEqual([]);
+});
+
+test('Tagessatz: the slider in Why moves the card one step, Wrong for me notes a reason and puts the card away', async ({ page, context }, info) => {
+  const errors = await open(page, context, info, true);
+  const line = page.locator('[data-say-day]');
+  await expect(line).toHaveAttribute('data-kind', 'rest', { timeout: 20_000 });
+  await line.locator('[data-fh-why]').click();
+  const dlg = page.locator('[data-fuerheute-why]');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('[data-fh-mut="normal"]')).toHaveAttribute('aria-checked', 'true');
+  await dlg.locator('[data-fh-mut="bold"]').click();
+  await dlg.locator('[data-fuerheute-done]').click();
+  await expect(line).toHaveAttribute('data-kind', 'easy');
+  await expect(line).toContainText('Ein lockerer Tag');
+  await line.locator('[data-fh-no]').click();
+  await page.locator('[data-fh-reason="hard"]').click();
+  await expect(page.locator('[data-say-day]')).toHaveCount(0);
+  const stored = await page.evaluate(() => localStorage.getItem('fuerHeutePasst'));
+  expect(JSON.parse(stored)).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('Tagessatz: the evening card looks to tomorrow', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const data = homeFixture();
+  Object.assign(data.tables, rows(false));
+  await openHome(page, context, info, { data, hour: 19 });
+  await settle(page);
+  const close = page.locator('dialog[open]').getByRole('button', { name: /Schliessen|Close/ });
+  if (await close.count()) await close.first().click();
+  const line = page.locator('[data-say-day]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  await expect(line).toHaveAttribute('data-phase', 'tomorrow');
+  await expect(line).toContainText('Für morgen');
   expect(errors).toEqual([]);
 });

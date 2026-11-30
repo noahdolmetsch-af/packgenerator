@@ -11,6 +11,7 @@
  * (Anfang · Gewohnheit · Hingabe · Tiefe · Ruhe · Meisterschaft · Weg).
  * Days are calendar days (YYYY-MM-DD, Europe/Zurich on the device), weeks start on Monday.
  */
+import { weekdayOf } from './daymath.js';
 import { addDays, normAct, actState } from './flow.js';
 import { localDay } from './localday.js';
 
@@ -23,7 +24,7 @@ export const SOON = 0.8;
 export const OUTDOOR = ['bike', 'run', 'walk'];
 
 /* ---------- days ---------- */
-const dow = (day) => new Date(`${day}T00:00:00Z`).getUTCDay();
+const dow = (day) => weekdayOf(day); // Tempo (29.11.2026): remembered (daymath.js)
 /** The Monday of the day's week. */
 export const weekStart = (day) => addDays(day, -((dow(day) + 6) % 7));
 /** The hour (0–23) of an ISO time in Zurich, null without a time. */

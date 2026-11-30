@@ -110,7 +110,7 @@
   const dayWords = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const wxWords = (w) => `${num(w.max)}°, ${w.rain === 'none' ? t('dry|weather') : w.rain === 'showers' ? t('showers possible') : t('rain|weather')}`;
 
-  /* 0.171 (Noah 20.10.2026 «Fitbit … das haben wir bereits»): the Fitbit values of today, with the normal of 30 days */
+  /* 0.171 (Noah 20.10.2026 «Fitbit … das haben wir bereits»): the Fitbit values of today, with the normal of 12 months (Noah «1 a» 29.11.2026) */
   const fit = $derived((data?.health ?? []).find((h) => h.date === today) ?? null);
   const fitAny = $derived((data?.health ?? []).length > 0);
   const hm = (min) => `${Math.floor(min / 60)} h ${Math.round(min % 60)} min`;
@@ -174,12 +174,13 @@
           {@render morningEvening()}
           {@render weekSoFar()}
         {:else}
+          <!-- Noah «3 a» 29.11.2026: what the watch measured last night stands first, next to the questions about it -->
+          {@render night()}
           {@render morningQs()}
           {@render suggest()}
           {@render lastEvening()}
           {@render done()}
           {@render todayView()}
-          {@render night()}
         {/if}
       </div>
     {:else}
@@ -189,7 +190,7 @@
           {@render done()}
         </div>
         <div class="col">
-          {#if evening}{@render dayNumbers()}{@render morningEvening()}{@render weekSoFar()}{:else}{@render suggest()}{@render todayView()}{@render night()}{/if}
+          {#if evening}{@render dayNumbers()}{@render morningEvening()}{@render weekSoFar()}{:else}{@render night()}{@render suggest()}{@render todayView()}{/if}
         </div>
       </div>
     {/if}
@@ -255,7 +256,7 @@
         <div data-num="rhr"><small>{t('Resting pulse')}</small><b class="num">{fin(fit.restingHr) ? Math.round(fit.restingHr) : '–'}</b><small>{fitNormal('restingHr') != null ? t('normal {v}', { v: Math.round(fitNormal('restingHr')) }) : 'Fitbit'}</small></div>
         <div data-num="hrv"><small>HRV</small><b class="num">{fin(fit.hrvMs) ? `${Math.round(fit.hrvMs)} ms` : '–'}</b><small>{fitNormal('hrvMs') != null ? t('normal {v}', { v: `${Math.round(fitNormal('hrvMs'))} ms` }) : 'Fitbit'}</small></div>
       </div>
-      <p class="fine">{t('Only to look at, next to your feeling: no rating.')}</p>
+      <p class="fine">{t('Only to look at, next to your feeling: no rating. «Normal» is your own last 12 months.')}</p>
     {:else if fitAny}
       <p class="fine" data-night-none>{t('No Fitbit values for last night yet. They often come a little later.')}</p>
     {:else}
