@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { withoutMeineTour } from './wall-fixture.js';
 
 const tr = (lang) => (en, vars) => {
   const text = (lang === 'de' ? DE[en] : null) ?? en.replace(/\|[a-z]+$/, '');
@@ -63,6 +64,7 @@ async function start(page, context, info, data) {
   await settle(page); // the tidy-up after the import done, Today decided
   await expect(panel.getByText(/importiert/)).toBeVisible();
   await page.goto('./#/');
+  await withoutMeineTour(page); // «My tour» off the wall: the trip card with the schedule stands (Noah 30.11.2026 «2a»)
 }
 
 const stored = (page, id) =>
