@@ -1,4 +1,5 @@
-// v0.45.0 "Kleiderschrank 2", German UI, phone and desktop: warm to cold within a zone, a gap row
+// Bereich: Kleider
+// "Kleiderschrank 2", German UI, phone and desktop: warm to cold within a zone, a gap row
 // with "Auf die Wunschliste" (and Undo), the learned offset in the header with "Zurücksetzen" (and
 // Undo), Alltag-only clothes only under Alltag, a photo per piece, "Als Kit speichern …" from today's
 // suggestion, and "Was ziehe ich heute an?" on Today (with and without a home place).
