@@ -20,6 +20,13 @@ import { HOME_PLACE, HOME_FORECAST, usable } from '../know.js';
 import { toWx } from '../weather.js';
 import { withStravaRides, notIgnored } from '../kmbook.js';
 import { msExtra } from './msdata.js';
+import { einheiten } from './einheiten.js';
+import { training } from './sportjahr.js';
+import { watchUnits } from './uhreinheiten.js';
+import { USUAL_KEY, usualMap } from './usualmin.js';
+import { TICKS_KEY, prefsOf as ticksOf } from '../stravaticks.js';
+import { HEALTH_FEEL_KEY } from './healthfeel.js';
+import { HANDLED_KEY } from './fitbittraining.js';
 import { WEEKLOG_KEY } from '../training/wochenlog.js';
 import { WEEKPLAN_KEY } from '../training/wochenplan.js';
 import { PLAN_KEY, plannerSessions as planSessionsOf } from '../training.js';
@@ -88,14 +95,14 @@ export function hobbyQuery(today) {
       db.flowSessions.toArray(),
       db.flowStars.toArray(),
       db.trips.toArray(),
-      db.settings.where('key').anyOf([TUNE_KEY, REWARD_KEY, HIDDEN_KEY, SEED2_KEY, 'flowSeeded', 'strava', CHALLENGES_KEY, WEEKLOG_KEY, WEEKPLAN_KEY, PLAN_KEY, SP_KEY]).toArray(),
+      db.settings.where('key').anyOf([TUNE_KEY, REWARD_KEY, HIDDEN_KEY, SEED2_KEY, 'flowSeeded', 'strava', CHALLENGES_KEY, WEEKLOG_KEY, WEEKPLAN_KEY, PLAN_KEY, SP_KEY, USUAL_KEY, TICKS_KEY, HEALTH_FEEL_KEY, HANDLED_KEY]).toArray(),
       db.items.where('ownership').equals('wishlist').toArray(),
       db.rides.toArray(),
       db.settings.get(HOME_PLACE),
       db.meta.get(HOME_FORECAST),
       // package G (#231–#233): the sources of the data milestones (flow/msdata.js)
       db.kmBook.toArray(),
-      db.activities ? readLite(db, (T) => T.where('kind').equals('bike').toArray()) : [],
+      db.activities ? readLite(db, (T) => T.toArray()) : [], // every Strava activity: the km of the bike ones and the minutes of all (the units of Auswerten)
       db.healthDays ? db.healthDays.toArray() : [],
       db.flowChecks.toArray(),
       db.abAnswers ? db.abAnswers.toArray() : [],
@@ -103,7 +110,13 @@ export function hobbyQuery(today) {
       db.bikes.toArray(),
     ]);
     const set = Object.fromEntries(sets.map((s) => [s.key, s.value]));
-    const extra = msExtra({ book, acts: stravaActs, ignore: set.strava?.ignore, health, checks, answers, trips, debriefs, bikes, weeklog: set[WEEKLOG_KEY] });
+    // the minutes of movement are the shared units of Auswerten (Noah 30.11.2026 «2a»): Strava, ticks and the watch, each session once
+    const logIds = new Set(log.map((e) => String(e.id)));
+    const declined = (Array.isArray(set[HANDLED_KEY]) ? set[HANDLED_KEY] : []).map(String).filter((id) => !logIds.has(id));
+    const rows = health.filter((h) => Array.isArray(h?.exercises) && h.exercises.length);
+    const watch = watchUnits({ rows, activities: stravaActs, acts, log, declined, value: set[HEALTH_FEEL_KEY] });
+    const units = training(einheiten({ log, activities: stravaActs, acts, usual: usualMap(set[USUAL_KEY]), map: ticksOf(set[TICKS_KEY]).map, watch }));
+    const extra = msExtra({ book, acts: stravaActs, ignore: set.strava?.ignore, health, checks, answers, trips, debriefs, bikes, weeklog: set[WEEKLOG_KEY], units });
     const day = usable(place?.value, forecast) ? forecast.days?.find((d) => d.date === today) : null;
     const wx = day ? toWx([day]) : null;
     return {

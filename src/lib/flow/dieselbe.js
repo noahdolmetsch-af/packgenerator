@@ -17,6 +17,15 @@
 export const NEAR_MIN = 30;
 /** A gap up to this many minutes between two pieces of the same sport makes them one workout. */
 export const PIECE_GAP = 15;
+/**
+ * A recording of the watch longer than this many minutes is no workout (Noah 30.11.2026 «1a»: a Fitbit «Laufband» from 08:32 to 06:29 the next
+ * morning stood as 22 hours and made one week 34 hours). It stays out of every count until the person says how long it really was
+ * (healthfeel.js `withFix`; such a corrected workout has `fixed: true` and its own minutes).
+ */
+export const LONG_MIN = 480;
+/** Whether a workout of the watch is too long to be real (and not corrected). */
+export const tooLong = (e) => !!e && !e.fixed && Number(e.min) > LONG_MIN;
+
 /** The watch's automatic walks are never asked and never suggested. */
 export const WALK_OFF = true;
 
@@ -91,7 +100,7 @@ export function coveredBy(date, ex, activities = []) {
  * exercises: one day, any order. → the same list, joined, by start.
  */
 export function joinPieces(exercises = []) {
-  const list = [...exercises].filter((e) => e && Number(e.min) > 0).sort((a, b) => String(a.start ?? '').localeCompare(String(b.start ?? '')));
+  const list = [...exercises].filter((e) => e && Number(e.min) > 0 && !tooLong(e)).sort((a, b) => String(a.start ?? '').localeCompare(String(b.start ?? '')));
   const out = [];
   for (const e of list) {
     const last = out[out.length - 1];
