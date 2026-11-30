@@ -78,6 +78,7 @@ export const GERAET_DATEIEN = {
   'lib/know/featureData.js': 'ansicht',
   'lib/know/featureRun.js': 'laufend',
   'lib/know/newsRun.js': 'laufend',
+  'lib/know/neufenster.js': 'gemerkt', // Update-Fenster (Noah 30.11.2026): the version seen last and «Later» (an hour) stay on this device
   'lib/know/wasneuStore.js': 'gemerkt',
   'lib/lastchoice.js': 'ansicht',
   'lib/listtable.js': 'ansicht',

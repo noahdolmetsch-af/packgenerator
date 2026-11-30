@@ -76,6 +76,7 @@ async function updated(page) {
   await page.goto('./#/me');
   await page.evaluate((v) => localStorage.setItem('whatsnew.seen', v), BEFORE);
   await page.goto('./#/');
+  await page.reload(); // the update is noted at the start of the app
   // Today has noted the update once its wall shows (the banner itself is under Ich since «Heute neu» A)
   await expect(page.locator('.wall [data-tile]').first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('wasneu.update'))).not.toBeNull();
@@ -86,9 +87,9 @@ test('I11: Ich, Was ist neu: the newest version, every function, all versions an
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info);
   await updated(page);
-  // v0.127.0 A-U1 (changed on purpose): a banner instead of the window, nothing to close first;
-  // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): the banner is one line on Today, nothing under Ich
-  await expect(page.locator('[data-news-banner]')).toBeVisible();
+  // «Update-Fenster» (Noah 30.11.2026 «1b 2b 3a 4a 5a», changed on purpose): one window opens by itself, no card on Today, nothing under Ich
+  await expect(page.locator('dialog[open] [data-update-window]')).toBeVisible({ timeout: 15_000 });
+  await page.locator('dialog[open] [data-cw-main]').click();
   await page.goto('./#/me');
   await expect(page.locator('.ich-cols')).toBeVisible();
   await expect(page.locator('[data-news-banner]')).toHaveCount(0);
@@ -157,7 +158,7 @@ test('I11: Ich, Was ist neu: the newest version, every function, all versions an
   // the side column: the message switch, since your last visit, how to test, planned next
   await openShort(page); // 0.163.0: on a phone each is a closed line, open here
   const sw = page.getByRole('switch', { name: new RegExp(T('Show the message after updates')) });
-  await expect(sw).toBeChecked();
+  await expect(sw).not.toBeChecked(); // «Update-Fenster»: «Done» in the window above closed the message for this version
   await expect(page.getByRole('heading', { name: T('Since your last visit') })).toBeVisible();
   // the functions newer than the version before (none when the newest version brings no function of its own)
   const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -219,26 +220,28 @@ test('I11c and I11d: the whole list by Your top 10 (counted on this device) and 
 
 // v0.127.0 A-U1 (changed on purpose, mockup A-U1, Noah 13.10.2026 answer 3a): the window became a calm banner on
 // Today (tests/e2e/au.spec.js covers it in full); here the switch under Ich that brings it back
-test('I11b: the message after an update: the banner closes with × until the next update, back on under Ich', async ({ page, context }, info) => {
+test('I11b: the window after an update: Done closes it until the next update, the switch under Ich brings it back', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info);
   await updated(page);
   await expect(page.locator('dialog.news[open]')).toHaveCount(0);
-  // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): the banner is ONE line on Today again
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner.getByRole('heading', { name: T('New since your last visit') })).toBeAttached(); // «Testrunde» (Noah 27.11.2026, changed on purpose): the line became a small card
-  await expect(banner.locator('[data-news-title]').first()).toContainText(T(NEWEST.title));
+  // «Update-Fenster» (Noah 30.11.2026, changed on purpose): a window that opens by itself instead of the card
+  const win = page.locator('dialog[open] [data-update-window]');
+  await expect(win).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: T('New since your last visit') })).toBeAttached();
+  await expect(win.locator('[data-news-title]').first()).toContainText(T(NEWEST.title));
   await shot(page, info, 'I11b-meldung');
   await noSideways(page);
-  await banner.getByRole('button', { name: T('Close the hint') }).click();
-  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  await page.locator('dialog[open] [data-cw-main]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('wasneu.mute'))).toBe(NEWEST.version);
   // the next start (a new tab): it stays away
   const next = await context.newPage();
   await next.goto('./#/');
   await expect(next.locator('div.home')).toBeVisible();
-  await expect(next.locator('[data-news-banner]')).toHaveCount(0);
+  await expect(next.locator('html')).toHaveAttribute('data-nf', 'checked', { timeout: 15_000 });
+  await expect(next.locator('dialog[open] [data-update-window]')).toHaveCount(0);
 
   // switched on again under Ich › Was ist neu: the next start shows it
   await next.goto('./#/me/news');
@@ -249,23 +252,22 @@ test('I11b: the message after an update: the banner closes with × until the nex
   await expect(sw).toBeChecked();
   const third = await context.newPage();
   await third.goto('./#/');
-  await expect(third.locator('[data-news-banner]')).toBeVisible();
+  await expect(third.locator('dialog[open] [data-update-window]')).toBeVisible({ timeout: 15_000 });
   expect(errors).toEqual([]);
 });
 
 // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): after an update Today gets ONE line under the chips,
 // the wall stays as it is; the tile «New» stays in the catalog; nothing waits under Ich any more
-test('I11e: after an update Today keeps its wall, one line New under the chips, nothing under Ich', async ({ page, context }, info) => {
+test('I11e: after an update Today keeps its wall, no card New under the chips, nothing under Ich', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info);
   await expect.poll(() => ids(page)).toEqual(SHOWN.map((x) => x.id));
   await updated(page);
+  // «Update-Fenster» (Noah 30.11.2026): closed for this version here, so the window does not open over the wall tested below (neu-fenster.spec.js tests the window)
+  await page.evaluate((v) => localStorage.setItem('wasneu.mute', v), NEWEST.version);
   await expect(page.locator('.wall [data-tile]').first()).toBeVisible();
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner).toBeVisible();
-  await expect(banner.getByRole('heading', { name: T('New since your last visit') })).toBeAttached(); // «Testrunde» (Noah 27.11.2026, changed on purpose): the line became a small card
-  await expect(banner.locator('[data-news-title]').first()).toHaveAttribute('href', '#/me/news');
+  await expect(page.locator('[data-news-banner]')).toHaveCount(0); // «Update-Fenster» (Noah 30.11.2026, changed on purpose): no card under the chips any more
   await expect(page.locator('.wall [data-tile="news"]')).toHaveCount(0);
   await expect(page.locator('[data-news-row]')).toHaveCount(0);
   await expect.poll(() => ids(page)).toEqual(SHOWN.map((x) => x.id));

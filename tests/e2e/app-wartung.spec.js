@@ -67,9 +67,10 @@ test('a copy before an update, the line in the news banner, and back to the stat
   await page.reload();
   await settle(page, { sameTrips: false });
 
-  // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): the banner «New: …» is one line on Today, under the chips
+  // «Update-Fenster» (Noah 30.11.2026, changed on purpose): the line about the copy stands in the window that opens by itself after the update
   await expect.poll(() => page.evaluate(() => localStorage.getItem('wasneu.update'))).not.toBeNull();
-  const banner = page.locator('[data-news-banner]');
+  const banner = page.locator('dialog[open] [data-update-window]');
+  await expect(banner).toBeVisible({ timeout: 15_000 });
   await expect(banner.locator('[data-news-snapshot]')).toContainText(T('Your data was backed up before the update. Something wrong?'));
   await banner.getByRole('link', { name: T('Back to the state before the update') }).click();
   await expect(page).toHaveURL(/#\/me\/data\?at=before-updates$/);

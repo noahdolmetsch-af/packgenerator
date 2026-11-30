@@ -103,7 +103,7 @@
   // the side column
   let update = $state(readUpdate());
   let mute = $state(readMute());
-  // v0.127.0 A-U1: the banner on Today, for BANNER_DAYS days; switched on again it starts its days anew
+  // «Update-Fenster» (Noah 30.11.2026): the window after an update, for BANNER_DAYS days or until «Done»; switched on again it starts its days anew
   const msgOn = $derived(messageOn({ update, mute, current, today: localDay() }));
   function setMsg(on) {
     if (on) {
@@ -371,7 +371,7 @@
         <!-- 0.163.0 «Handy kurz» (Noah 15.10.2026): on a phone the side parts are one closed line each (SL ListGroup);
              a computer keeps them open as before -->
         {#if phone.matches}
-          <ListGroup id="wn-msg" title={t('Message after updates')} peek={msgOn ? t('Show the message after updates') : t('closed with × · with the next update it comes again')} bind:open={sideOpen.msg}>{@render msgBody()}</ListGroup>
+          <ListGroup id="wn-msg" title={t('Message after updates')} peek={msgOn ? t('Show the message after updates') : t('closed with «Done» · with the next update it comes again')} bind:open={sideOpen.msg}>{@render msgBody()}</ListGroup>
           {#if since}<ListGroup id="wn-since" title={t('Since your last visit')} count={tn(since.length, '{n} new function since {v}', '{n} new functions since {v}', { v: shortVersion(update.from) })} bind:open={sideOpen.since}>{@render sinceBody()}</ListGroup>{/if}
           {#if never.length}<ListGroup id="wn-never" title={t('Never tried')} count={num(never.length)} peek={never.slice(0, 3).map((r) => t(r.title)).join(' · ')} bind:open={sideOpen.never}>{@render neverBody()}</ListGroup>{/if}
           {#if newest.test?.length}<div bind:this={testEl} id="wn-test"><ListGroup id="wn-test-g" title={t('How to test {v}', { v: shortVersion(current) })} count={tn(newest.test.length, 'in {n} step', 'in {n} steps')} bind:open={sideOpen.test}>{@render testBody()}</ListGroup></div>{/if}
@@ -419,7 +419,7 @@
 {#snippet msgBody()}
   <div class="card ich-list">
     <label class="ich-row wn-sw">
-      <span class="ich-m"><b>{t('Show the message after updates')}</b><small>{msgOn ? t('a calm banner on Today for {n} days, until you close it with ×', { n: BANNER_DAYS }) : t('closed with × · with the next update it comes again')}</small></span>
+      <span class="ich-m"><b>{t('Show the message after updates')}</b><small>{msgOn ? t('a window opens by itself after an update, until you tap «Done» (at most {n} days)', { n: BANNER_DAYS }) : t('closed with «Done» · with the next update it comes again')}</small></span>
       <input type="checkbox" role="switch" class="wn-switch" checked={msgOn} onchange={(e) => setMsg(e.currentTarget.checked)} />
     </label>
   </div>
