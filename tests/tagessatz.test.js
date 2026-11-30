@@ -21,6 +21,14 @@ describe('tagesSatz', () => {
     expect(tagesSatz({ level: 'normal', azm: quiet })).toBeNull();
     expect(tagesSatz({ level: 'normal', azm: busy })).toMatchObject({ kind: 'calm', href: '#/flow/stats/azm' });
   });
+  it('a high HRV turns a normal day into a good one, but never a rest or easy day', () => {
+    expect(tagesSatz({ level: 'normal', dry: true, hfv: true })).toMatchObject({ kind: 'berg' });
+    expect(tagesSatz({ level: 'normal', dry: false, hfv: true })).toMatchObject({ kind: 'wet' });
+    expect(tagesSatz({ level: 'normal', dry: true, hfv: false })).toBeNull();
+    expect(tagesSatz({ level: 'rest', hfv: true })).toMatchObject({ kind: 'rest' });
+    expect(tagesSatz({ level: 'easy', hfv: true })).toMatchObject({ kind: 'easy' });
+    expect(tagesSatz({ level: null, hfv: true })).toBeNull();
+  });
   it('a good day asks which mountain calls; rain and a busy week change it', () => {
     expect(tagesSatz({ level: 'hard', dry: true })).toMatchObject({ kind: 'berg', href: '#/flow/gipfelbuch' });
     expect(tagesSatz({ level: 'hard', dry: null })).toMatchObject({ kind: 'berg' });

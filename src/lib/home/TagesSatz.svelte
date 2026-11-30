@@ -9,6 +9,7 @@
   import { db } from '../db.js';
   import { addDays } from '../health.js';
   import { loadHint } from './bodyhints.js';
+  import { loadHfvHint } from './hfv-data.js';
   import { putAway, NOT_TODAY_KEY } from './tagessatz.js';
   import { tageslage, phaseOf } from '../tag/tageslage.js';
   import { readMut, writeMut, readPasst, addPasst, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
@@ -19,6 +20,7 @@
 
   // dry / dryNext: the forecast of today / tomorrow is dry (true), wet (false) or unknown (null); hour: the hour of the day
   let { today, dry = null, dryNext = null, hour = 12, show = true } = $props();
+  const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
   const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
   let loaded = $state(false);
   let ready = $state(null);
@@ -93,7 +95,7 @@
   })();
   let away = $state(stored);
   const azm = $derived(base ? loadHint({ health: $hq ?? [], today }) : null);
-  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, dry, dryNext, ruf, plan: sessions, planNext: sessions }) : null);
+  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions }) : null);
   const line = $derived(lage && !putAway(away, today) ? lage.card : null);
   const tomorrow = $derived(lage?.phase === 'tomorrow');
 

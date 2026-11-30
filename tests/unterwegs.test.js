@@ -160,6 +160,16 @@ describe('Bereit für heute? (#280) and Hör-Tipp (#206)', () => {
     expect(bad.signs.map((s) => s.key)).toEqual(['sleep', 'hrv', 'hr']);
     expect(bad.signs[0].vars.h).toBe('5.2');
   });
+  it('says well recovered when the HRV is at the limit of the hint, and only on a calm level', () => {
+    const usual = days(30, () => ({ sleep: { asleepMin: 450 }, hrvMs: 50, restingHr: 52 }));
+    const row = { date: today, sleep: { asleepMin: 440 }, hrvMs: 90, restingHr: 52 };
+    expect(readiness({ health: [...usual, row], today, hfvLimit: 80 })).toMatchObject({ level: 'ok', good: { v: 90, n: 50 } });
+    expect(readiness({ health: [...usual, row], today }).good).toBeNull();
+    expect(readiness({ health: [...usual, { ...row, hrvMs: 70 }], today, hfvLimit: 80 }).good).toBeNull();
+    const tired = readiness({ health: [...usual, { ...row, sleep: { asleepMin: 300 }, restingHr: 62 }], today, hfvLimit: 80 });
+    expect(tired.level).not.toBe('ok');
+    expect(tired.good).toBeNull();
+  });
   it('counts the last 3 days of riding against the month', () => {
     const km = kmByDay([{ day: '2026-10-18', km: 60 }, { day: '2026-10-17', km: 50 }, { day: '2026-10-01', km: 20 }], [{ date: '2026-10-18', km: 999 }]);
     expect(km['2026-10-18']).toBe(60);
