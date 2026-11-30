@@ -89,7 +89,7 @@
       {#if placeLabel}<p class="tw-note" data-tour-wetter-place><MapPin size={16} aria-hidden="true" />{placeLabel}{place.from === 'home' ? ` · ${t('your home place')}` : ''}</p>{/if}
       {#if line}
         <p class="tw-line">
-          <span><b>{num(line.tmin)}–{num(line.tmax)} °C</b></span>
+          <span data-tour-wetter-start-temp>{t('At the start, 6 to 21 h:')} <b>{num(line.tmin)}–{num(line.tmax)} °C</b></span>
           {#if line.windMax != null}<span><WindVane dir={line.dir} kmh={line.windMax} size={26} />{line.dir != null ? t('{kmh} km/h from the {dir}', { kmh: num(line.windMax), dir: t(compass(line.dir)) }) : t('{kmh} km/h', { kmh: num(line.windMax) })}</span>{/if}
           <span><CloudRain size={16} aria-hidden="true" />{line.rainFrom ? t('rain from {at}', { at: hm(line.rainFrom) }) : t('dry')}</span>
         </p>

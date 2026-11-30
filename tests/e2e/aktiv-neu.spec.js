@@ -133,6 +133,16 @@ test('Verlauf: a diary with Fitbit and whole activity rows; Auswertung with the 
   await expect(row).toContainText('185 W');
   await expect(page.getByText(T('Who reads this history'))).toHaveCount(0);
   await expect(page.getByRole('heading', { name: T('Weight') })).toHaveCount(0);
+  // Notentest 30.11.2026 (Noah «2b»): the newest days come first, «Show … more days» shows the rest
+  const dayCards = page.locator('[data-day]');
+  const firstDays = await dayCards.count();
+  expect(firstDays).toBeLessThanOrEqual(7);
+  const moreDays = page.locator('[data-days-more]');
+  if (await moreDays.count()) {
+    await moreDays.click();
+    expect(await dayCards.count()).toBeGreaterThan(firstDays);
+    await expect(moreDays).toHaveCount(0);
+  }
   await fits(page, '#/me/history');
   await row.click();
   await expect(page).toHaveURL(/#\/flow\/training\/a\/gravel1$/);

@@ -25,8 +25,10 @@
   import { actHref } from '../lib/strava/acthref.js';
   import { localDay } from '../lib/localday.js';
   import { addDays } from '../lib/flow.js';
-  import { t, num } from '../lib/i18n.svelte.js';
+  import { t, tn, num } from '../lib/i18n.svelte.js';
   import { stravaName } from '../lib/stravanames.js';
+  import { phone } from '../lib/media.svelte.js';
+  import ShowMore from '../lib/ui/ShowMore.svelte';
   import '../lib/ich/ich.css';
   import '../lib/abfragen/ab.css';
   import '../lib/bikes/velo-dlg.css';
@@ -76,6 +78,10 @@
     }
     return [...set].sort((a, b) => b.localeCompare(a)).map((day) => ({ day, fit: showFit && area === 'all' ? fitOf(day) : [], acts: showActs ? actsOf(day) : [], rows: showAnswers ? (answersBy.get(day) ?? []) : [] }));
   });
+  // Notentest 30.11.2026 (Noah «2b»): 14 days made the page 11 phone screens long; the newest days first, then «n weitere Tage zeigen»
+  const DAYS_FIRST = $derived(phone.matches ? 4 : 7);
+  let allDays = $state(false);
+  const diaryShown = $derived(allDays ? diary : diary.slice(0, DAYS_FIRST));
   const olderAny = $derived(older || [...table.keys()].some((d) => d < from));
   const fitText = (k, v) => `${shown(k, v, num)}${k === 'sleep' || !METRIC[k].unit ? '' : ` ${t(METRIC[k].unit)}`}`;
   const FIT_NAME = { sleep: 'Sleep|metric', rhr: 'Resting pulse', hrv: 'HRV', steps: 'Steps', azm: 'Active zone minutes|metric' };
@@ -140,7 +146,7 @@
         <Empty icon={History} text={src === 'fitbit' && !hasFit ? t('No values from Fitbit yet. Connect Fitbit under Me › Fitbit; the values then come by themselves.') : t('No values yet. Your answers on Today land here.')} action={src === 'fitbit' && !hasFit ? { label: t('Fitbit'), href: '#/me/fitbit' } : { label: t('Your questions'), href: '#/me/abfragen' }} />
       {:else}
         <div class="diary">
-          {#each diary as g (g.day)}
+          {#each diaryShown as g (g.day)}
             <section class="card day" data-day={g.day} aria-label={dayLong(g.day)}>
               <h2 class="hd">{dayLong(g.day)}</h2>
               {#if g.fit.length}
@@ -184,7 +190,8 @@
             </section>
           {/each}
         </div>
-        {#if olderAny}<button type="button" class="btn more" onclick={() => (days += 30)}>{t('Load older values')}</button>{/if}
+        {#if diaryShown.length < diary.length}<ShowMore n={diary.length - diaryShown.length} text={tn(diary.length - diaryShown.length, 'Show {n} more day', 'Show {n} more days')} onclick={() => (allDays = true)} data-days-more />{/if}
+        {#if olderAny && diaryShown.length === diary.length}<button type="button" class="btn more" onclick={() => (days += 30)}>{t('Load older values')}</button>{/if}
       {/if}
     </div>
 

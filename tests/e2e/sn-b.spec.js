@@ -189,6 +189,16 @@ test('Vergangene Touren: «Dein 2026», chips per state, «Bewerten» in the row
   // the chips count the rows; Art stands in the same row
   const chips = page.locator('.stchips .sc');
   const rows = page.locator('.tt tbody tr[data-state]');
+  // Notentest 30.11.2026 (Noah «2b»): a phone shows six trips first, «Show … more» shows the rest
+  const moreTrips = async () => {
+    const more = page.locator('[data-trips-more]');
+    if (await more.count()) await more.click();
+  };
+  if (info.project.name === 'phone') {
+    await expect(rows).toHaveCount(6);
+    await expect(page.locator('[data-trips-more]')).toBeVisible();
+  }
+  await moreTrips();
   const n = await rows.count();
   expect(n).toBeGreaterThan(5);
   expect(await chipN(chips.first())).toBe(n);
@@ -208,6 +218,7 @@ test('Vergangene Touren: «Dein 2026», chips per state, «Bewerten» in the row
 
   // «Bewertet» only
   await chips.nth(2).click();
+  await moreTrips();
   await expect(rows).toHaveCount(rated);
   await expect(page.locator('.tt tbody tr[data-state="done"]')).toHaveCount(0);
   expect(await wide(page)).toBeLessThanOrEqual(0);
