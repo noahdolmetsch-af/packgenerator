@@ -22,6 +22,8 @@
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
   import Empty from '../lib/ui/Empty.svelte';
+  import Help from '../lib/ui/Help.svelte';
+  import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
   import MoreActions from '../lib/ui/MoreActions.svelte';
   import ShowMore from '../lib/ui/ShowMore.svelte';
   import MainBar from '../lib/ui/MainBar.svelte';
@@ -47,7 +49,7 @@
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
-  import { t, num, locale } from '../lib/i18n.svelte.js';
+  import { t, tn, num, locale } from '../lib/i18n.svelte.js';
   import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, Car, User, CloudRain, Droplets, Shirt } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
@@ -108,6 +110,28 @@
     flt[key] = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
   };
   const resetFilters = () => (flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null });
+
+  // «Sortieren» (Noah 30.11.2026 «5a»): another order for list and map, kept on this device
+  const SORT_KEY = 'vorschlaege.sort';
+  const readSort = () => {
+    try {
+      const v = localStorage.getItem(SORT_KEY);
+      return SORTS.includes(v) ? v : 'default';
+    } catch {
+      return 'default';
+    }
+  };
+  let sortKey = $state(readSort());
+  const setSort = (v) => {
+    sortKey = SORTS.includes(v) ? v : 'default';
+    try {
+      localStorage.setItem(SORT_KEY, sortKey);
+    } catch {
+      /* private window */
+    }
+  };
+  // «Only hard tours» (Noah 30.11.2026 «4a»): at the start only tours that are hard for fitness are on; this says so and switches it off with one tap
+  const onlyHard = $derived(flt.conds.length === COND_STD.length && flt.conds.every((l) => COND_STD.includes(l)));
 
   // ---- list or map (kept on this device; the first time: the map on a wide screen, the list on a phone)
   const VIEW_KEY = 'vorschlaege.view';
@@ -248,7 +272,8 @@
   // ---- the lists
   const shownRaw = $derived(tours ? filterTours(tours, { regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, hidden, pace, ok: okFn }) : []);
   const byWeather = $derived(flt.wday && wx ? sortByWeather(shownRaw, wx, flt.wday, today) : shownRaw);
-  const shown = $derived(flt.neu === 'sort' && shareMap ? neuSort(byWeather, (x) => shareMap.get(x.id) ?? null) : byWeather);
+  const byNeu = $derived(flt.neu === 'sort' && shareMap ? neuSort(byWeather, (x) => shareMap.get(x.id) ?? null) : byWeather);
+  const shown = $derived(sortKey === 'default' ? byNeu : sortTours(byNeu, sortKey, { home, mode: flt.mode, pace, win, level, shareOf: (x) => shareMap?.get(x.id) ?? null }));
   const split = $derived(splitNow(shown, month));
   // the ring around each dot of the map: the traffic light of the chosen day (today when none is chosen)
   const lightVerdicts = $derived(wx && tours ? Object.fromEntries(shown.map((x) => [x.id, verdictFor(x, wx, flt.wday ?? 'today', today)]).filter((e) => e[1])) : {});
@@ -462,6 +487,9 @@
   $effect(() => {
     if (!phone.matches && fopen) closeFilters();
   });
+  const filtersChanged = $derived(
+    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || onlyToday,
+  );
   const filterLine = $derived.by(() => {
     const parts = [flt.regions.length ? flt.regions.map((k) => k.toUpperCase()).join(', ') : t('All cantons|vs')];
     if (flt.conds.length && flt.conds.length < LEVELS.length) parts.push(flt.conds.map(levelName).join(', '));
@@ -492,7 +520,7 @@
   </span>
 {/snippet}
 
-<div class="ich-page vs" class:wide={!open && view === 'map'} data-page="vorschlaege">
+<div class="ich-page vs" class:wide={!open && !phone.matches} data-page="vorschlaege">
   {#if open}
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={kindLine(open)} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
@@ -658,6 +686,15 @@
 
     {#snippet filtersBox()}
     <section class="card pad filters" aria-label={t('Filters|tour')} data-vs-filters>
+      {#if tours}
+        <div class="fhead" data-vs-fhead>
+          <b class="num" data-vs-fcount>{tn(shown.length, '{n} tour fits', '{n} tours fit')}</b>
+          <button type="button" class="btn sm" data-vs-reset onclick={resetFilters} disabled={!filtersChanged}>{t('Reset|vs')}</button>
+        </div>
+        {#if onlyHard}
+          <p class="only" data-vs-only-hard><span>{t('Only hard tours')}</span><button type="button" class="btn btn-link" data-vs-only-hard-off onclick={() => (flt.conds = [...LEVELS])}>{t('Show all fitness levels')}</button></p>
+        {/if}
+      {/if}
       <div class="grp" role="group" aria-label={t('Region|tour')}>
         <span class="gl">{t('Region|tour')}</span>
         {#each REGIONS.filter((r) => regionCount[r.key]) as r (r.key)}
@@ -691,20 +728,18 @@
         {/if}
       </div>
       <div class="grp" role="group" aria-label={t('Weather|wx')} data-vs-wx-group>
-        <span class="gl">{t('Weather|wx')}</span>
+        <span class="gl">{t('Weather|wx')}<Help label={t('Weather|wx')} text={wx ? t('Only a forecast. A day that fits shows first; a day with thunderstorms, a lot of rain, strong wind or frost up high is left out.') : t('The forecast for the tours is loading. Without a connection the tours stay as they are.')} /></span>
         <button type="button" class="chip" aria-pressed={flt.wday === null} data-vs-wday="any" onclick={() => (flt.wday = null)}>{t('Any|tour')}</button>
         {#each CHOICES as c (c)}
           <button type="button" class="chip" aria-pressed={flt.wday === c} data-vs-wday={c} onclick={() => (flt.wday = c)}>{t(WX_DAY[c])}</button>
         {/each}
-        <span class="hint" data-vs-wx-hint>{wx ? t('Only a forecast. A day that fits shows first; a day with thunderstorms, a lot of rain, strong wind or frost up high is left out.') : t('The forecast for the tours is loading. Without a connection the tours stay as they are.')}</span>
       </div>
       <div class="grp" role="group" aria-label={t('New ground')} data-vs-neu-group>
-        <span class="gl">{t('New ground')}</span>
+        <span class="gl">{t('New ground')}<Help label={t('New ground')} text={grid ? t('New for you means: you have not ridden there or been there yet. Your rides and Neuland are only read.') : t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')} /></span>
         <button type="button" class="chip" aria-pressed={flt.neu === null} data-vs-neu="any" onclick={() => (flt.neu = null)}>{t('Any|tour')}</button>
         {#each NEU_MODES as m (m)}
           <button type="button" class="chip" aria-pressed={flt.neu === m} data-vs-neu={m} onclick={() => (flt.neu = m)}>{t(NEU_NAME[m])}</button>
         {/each}
-        <span class="hint" data-vs-neu-hint>{grid ? t('New for you means: you have not ridden there or been there yet. Your rides and Neuland are only read.') : t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')}</span>
         <span class="hint num" data-vs-goal>{goal.on ? t('Goal for {month}: {done} of {n} tours with over {pct} % new', { month: monthName, done: doneIn(goal, thisMonth), n: goal.n, pct: goal.pct }) : t('The goal of the month is off.')}</span>
         <details class="goalbox" data-vs-goal-edit>
           <summary>{t('Change goal')}</summary>
@@ -730,7 +765,7 @@
         {/each}
       </div>
       <div class="grp" role="group" aria-label={t('Fitness|tour')} data-vs-cond-group>
-        <span class="gl">{t('Fitness|tour')}</span>
+        <span class="gl">{t('Fitness|tour')}<Help label={t('Fitness|tour')} text={t('Only tours that are hard for fitness are on at the start. Switch «Medium» or «Easy» on to see more. A tour is never left out because of its skill level: the filter only narrows it down.')} /></span>
         {#each LEVELS as l (l)}
           <button type="button" class="chip" aria-pressed={flt.conds.includes(l)} data-vs-cond={l} onclick={() => toggle('conds', l)}>{levelName(l)}</button>
         {/each}
@@ -749,7 +784,6 @@
           <button type="button" class="chip" aria-pressed={flt.maxHours === h} data-vs-hours={h} onclick={() => (flt.maxHours = h)}>{t('Up to {h} h', { h })}</button>
         {/each}
       </div>
-      <p class="hint"><Info size={14} aria-hidden="true" />{t('Only tours that are hard for fitness are on at the start. Switch «Medium» or «Easy» on to see more. A tour is never left out because of its skill level: the filter only narrows it down.')}</p>
     </section>
     {/snippet}
 
@@ -764,6 +798,11 @@
         <button type="button" class="chip" aria-pressed={view === 'list'} data-vs-view="list" onclick={() => setView('list')}>{t('List|tour')}</button>
         <button type="button" class="chip" aria-pressed={view === 'map'} data-vs-view="map" onclick={() => setView('map')}>{t('Map|tour')}</button>
         <span class="hint num" data-vs-count>{t('{n} tours', { n: shown.length })}</span>
+        <label class="sortl"><span>{t('Sort by')}</span>
+          <select class="sel" data-vs-sort value={sortKey} onchange={(e) => setSort(e.currentTarget.value)}>
+            {#each SORTS as k (k)}<option value={k} selected={sortKey === k}>{t(SORT_NAME[k])}</option>{/each}
+          </select>
+        </label>
       </div>
       {#if view === 'map'}
         {#await import('../lib/vorschlaege/Karte.svelte') then m}<m.default tours={shown} grey={split.notNow.map((x) => x.id)} regions={flt.regions} onregion={(k) => toggle('regions', k)} region={regionName} {pace} light={lightMap} lightText={lightTexts} lightDay={t(WX_DAY[flt.wday ?? 'today'])} />{:catch}{/await}
@@ -815,13 +854,21 @@
       {/if}
     {/snippet}
 
-    <!-- «Karte oben» (Noah 23.11.2026, gross und gut sichtbar): in the map view the map comes first, the filters below it -->
-    {#if view === 'map'}
-      {@render results()}
-      {@render filtersArea()}
+    <!-- Noah 30.11.2026 «2b»: on a computer all filters stay in a narrow column on the left, the tours (list or map) next to it on the right, so
+         the tours are on the first screen. On a phone the filters are one line, «Change ›» opens them (the map still comes first there). -->
+    {#if phone.matches}
+      {#if view === 'map'}
+        {@render results()}
+        {@render filtersArea()}
+      {:else}
+        {@render filtersArea()}
+        {@render results()}
+      {/if}
     {:else}
-      {@render filtersArea()}
-      {@render results()}
+      <div class="cols" data-vs-cols>
+        <aside class="fcol" aria-label={t('Filters|tour')}>{@render filtersArea()}</aside>
+        <div class="rcol">{@render results()}</div>
+      </div>
     {/if}
 
     {#if hidden.length}
@@ -879,6 +926,19 @@
   .vs { max-width: 900px; }
   .vs.wide { max-width: 1440px; }
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
+  .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--ink-2); font-weight: 600; }
+  .sel { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
+  .cols { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+  .fcol { position: sticky; top: var(--sp-3); max-height: calc(100vh - 2 * var(--sp-3)); overflow-y: auto; overflow-wrap: break-word; }
+  .rcol { min-width: 0; }
+  .fcol .filters { margin: 0; gap: var(--sp-2); }
+  .fcol .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fcol .grp .chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-2); font-size: var(--fs-small); }
+  .fcol .gl { flex-basis: 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .fcol :global(.help) { flex-basis: 100%; }
+  .only :global(.btn-link) { min-height: 0; padding: 2px 0; font-weight: 600; }
+  .fhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .only { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--r-2, 12px); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
   .intro { max-width: 65ch; margin: 0 0 var(--sp-4); color: var(--ink-2); }
   .pad { padding: var(--sp-3); }
   .filters { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-4); }
