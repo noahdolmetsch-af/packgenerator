@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { ready } from './settle.js';
+import { toTraining } from './woche-ansicht.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const SHOTS = process.env.WOCHENPLAN_SHOTS || '';
@@ -49,8 +50,11 @@ test('Wochenplan: TrainingPeaks replaces bike units, says so, counts the hours, 
   await root.locator('[data-empty] button').first().click();
   await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
   // without TrainingPeaks: one ride outdoors, one indoors, no TrainingPeaks line
-  await expect(root.locator('[data-wp-week] [data-unit^="bikeOut"]')).toHaveCount(1);
-  await expect(root.locator('[data-wp-week] [data-unit^="bikeIn"]')).toHaveCount(1);
+  await toTraining(page);
+  await expect(page.locator('[data-sug-row][data-unit^="bikeOut"]')).toHaveCount(1);
+  await expect(page.locator('[data-sug-row][data-unit^="bikeIn"]')).toHaveCount(1);
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
   await expect(root.locator('[data-wp-tp]')).toHaveCount(0);
   await shot(page, info, 'wochenplan-tp-vorher');
   // five bike sessions from TrainingPeaks (fictional), three hard days in a row
@@ -65,15 +69,16 @@ test('Wochenplan: TrainingPeaks replaces bike units, says so, counts the hours, 
   ]);
   await page.reload();
   await ready(page);
-  await expect(root.locator('[data-wp-week] [data-unit^="bikeOut"]')).toHaveCount(0);
-  await expect(root.locator('[data-wp-week] [data-unit^="bikeIn"]')).toHaveCount(0);
   const lines = root.locator('[data-wp-tp]');
   await expect(lines.first()).toContainText('TrainingPeaks');
   await expect(root.locator('[data-wp-tp]', { hasText: 'Ersetzt durch TrainingPeaks' }).first()).toBeVisible();
-  // the other sports stay
-  await expect(root.locator('[data-wp-week] [data-unit^="tennis@"]')).toHaveCount(3);
   await expect(root.locator('[data-wp-plan]')).toContainText('Std von 15 Std');
   await shot(page, info, 'wochenplan-tp-nachher');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  // in the week (Training › Woche): the bike units are replaced by TrainingPeaks, the other sports stay
+  await toTraining(page);
+  await expect(page.locator('[data-sug-row][data-unit^="bikeOut"]')).toHaveCount(0);
+  await expect(page.locator('[data-sug-row][data-unit^="bikeIn"]')).toHaveCount(0);
+  await expect(page.locator('[data-sug-row][data-unit^="tennis@"]')).toHaveCount(3);
   expect(errors).toEqual([]);
 });

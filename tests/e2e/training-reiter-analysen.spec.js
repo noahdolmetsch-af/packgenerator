@@ -18,8 +18,9 @@ test('Training: Reiter Woche, Aktivitäten, Analysen', async ({ page, context })
   await expect(page.locator('[data-section="week-analyses"]')).toHaveCount(0);
   await expect(page.locator('[data-section="zones"]')).toHaveCount(0);
   await expect(page.locator('[data-section="ftp"]')).toHaveCount(0);
-  // der Sprung «Leistung und Analysen» führt in den Reiter
-  await page.locator('[data-quick-links]').getByRole('link', { name: T('Power and analyses') }).click();
+  // «Eine Wochenansicht» (29.11.2026): die Sprungzeile ist weg, der Reiter «Analysen» führt zu den Auswertungen
+  await expect(page.locator('[data-quick-links]')).toHaveCount(0);
+  await page.getByRole('button', { name: T('Analyses|training'), exact: true }).click();
   await expect(page).toHaveURL(/view=ana/);
   await expect(page.locator('[data-section="week-analyses"]')).toBeVisible();
   await expect(page.locator('[data-section="zones"]')).toBeVisible();

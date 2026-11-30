@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { ready } from './settle.js';
+import { toTraining, openDetails, moveUnit, undoToast, dayRow } from './woche-ansicht.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 
@@ -90,32 +91,31 @@ test('Standardwoche: the week takes a wish where it is free, and the line under 
   await sheet.locator('[data-sw-time]').selectOption('16:00');
   await sheet.locator('[data-sw-save]').click();
   await expect(page.locator('[data-wp-slots="gym"]')).toContainText(T('Wish|place'));
-  // in the week the gym stands on the wish
-  await page.locator('[data-wochenplan] button', { hasText: T('Week|view') }).first().click();
-  const unit = page.locator('[data-wp-week] [data-day="4"] [data-unit="gym#1"]');
+  // in the week (Training › Woche) the gym stands on the wish
+  await toTraining(page);
+  const unit = dayRow(page, 4).locator('[data-unit="gym#1"]');
   await expect(unit).toContainText('16:00');
   expect(errors).toEqual([]);
 });
 
 test('Wochenplan: what you moved this week comes back next week, and one tap goes back to the standard week', async ({ page, context }) => {
   const errors = await open(page, context);
-  const root = page.locator('[data-wochenplan]');
+  await toTraining(page);
   // move the gym on Wednesday to Friday (the time stays)
-  await root.locator('[data-wp-move-btn="gym@2"]').click();
-  await root.locator('[data-wp-move-day="gym@2"]').selectOption('4');
-  await expect(root.locator('[data-wp-week] [data-day="4"] [data-unit="gym@2"]')).toBeVisible();
-  await expect(root.locator('[data-wp-like]')).toHaveCount(0); // this week it is a move of this week, not a taken-over one
+  await moveUnit(page, 'gym@2', { day: 4 });
+  await expect(dayRow(page, 4).locator('[data-unit="gym@2"]')).toBeVisible();
+  await expect(page.locator('[data-wp-like]')).toHaveCount(0); // this week it is a move of this week, not a taken-over one
   // next week: the same unit stands on Friday again, marked, with the line that offers the way back
-  await root.locator('button', { hasText: T('Next week') }).first().click();
-  await expect(root.locator('[data-wp-week] [data-day="4"] [data-unit="gym@2"]')).toBeVisible();
-  await expect(root.locator('[data-wp-carried="gym@2"]')).toHaveText(T('like last week'));
-  await expect(root.locator('[data-wp-like]')).toBeVisible();
+  await page.getByRole('button', { name: T('Week after') }).click();
+  await expect(dayRow(page, 4, '2026-11-16').locator('[data-unit="gym@2"]')).toBeVisible();
+  await expect(page.locator('[data-sug-row][data-unit="gym@2"] .sub')).toContainText(T('like last week'));
+  await expect(page.locator('[data-wp-like]')).toBeVisible();
   // one tap: back to the standard week (the gym is on Wednesday again), Undo brings it back
-  await root.locator('[data-wp-std]').click();
-  await expect(root.locator('[data-wp-week] [data-day="2"] [data-unit="gym@2"]')).toBeVisible();
-  await expect(root.locator('[data-wp-like]')).toHaveCount(0);
-  await root.locator('[data-wp-undo]').click();
-  await expect(root.locator('[data-wp-week] [data-day="4"] [data-unit="gym@2"]')).toBeVisible();
+  await page.locator('[data-wp-std]').click();
+  await expect(dayRow(page, 2, '2026-11-16').locator('[data-unit="gym@2"]')).toBeVisible();
+  await expect(page.locator('[data-wp-like]')).toHaveCount(0);
+  await undoToast(page);
+  await expect(dayRow(page, 4, '2026-11-16').locator('[data-unit="gym@2"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -137,8 +137,8 @@ test('Standardwoche: on a computer a place is pulled to another day', async ({ p
 
 test('Wochenziel: with a weekly plan its hours count, and a goal whose day has passed says so', async ({ page, context }) => {
   const errors = await open(page, context); // the plan of 15 hours is saved
-  await page.goto('./#/flow/training');
-  await ready(page);
+  await toTraining(page);
+  await openDetails(page); // the training goal stands behind «Details» of the card «This week»
   const card = page.locator('[data-section="goal"]');
   await card.getByRole('button', { name: T('Set a goal') }).click();
   await page.locator('[data-goal-hours]').fill('10');
