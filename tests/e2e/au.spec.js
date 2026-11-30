@@ -39,69 +39,71 @@ async function updated(page) {
   await page.goto('./#/me');
   await page.evaluate((v) => localStorage.setItem('whatsnew.seen', v), WHATS_NEW[1].version);
   await page.goto('./#/');
-  // Today notes the update once (the banner itself is under Ich since «Heute neu» A)
+  await page.reload(); // the update is noted at the start of the app (the window never reloads it by itself)
+  // the app notes the update once (the window itself opens by itself, «Update-Fenster» 30.11.2026)
   await expect.poll(() => page.evaluate(() => localStorage.getItem('wasneu.update'))).not.toBeNull();
 }
 
-// «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): the banner is ONE line on Today under the chips again (it lived under Ich since 20.10.2026)
-test('A-U1: after an update ONE calm line on Today, no window; the text opens the news, × closes it, gone after 7 days; nothing under Ich any more', async ({ page, context }, info) => {
+// «Update-Fenster» (Noah 30.11.2026 «1b 2b 3a 4a 5a», changed on purpose): after an update ONE window opens by itself (any page), the card on Today is gone
+test('A-U1: after an update ONE window opens by itself, no card on Today; the text opens the news and closes it for this version; the switch under Ich brings it back; gone after 7 days', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info);
   await updated(page);
   await expect(page.locator('div.home')).toBeVisible();
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner.getByRole('heading', { name: T('New since your last visit') })).toBeAttached(); // «Testrunde» (Noah 27.11.2026, changed on purpose): the line became a small card
-  await expect(banner.locator('[data-news-title]').first()).toContainText(T('New: {title}', { title: T(NEWEST.title) }));
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  // «Testrunde» (Noah 27.11.2026, changed on purpose): a small card instead of one narrow line, directly under the chips, above the wall of tiles;
-  // it stays within the screen (never cut off) and its text is not cut: the title has no ellipsis
-  expect((await banner.boundingBox()).height).toBeLessThan(page.viewportSize().height);
-  expect(await banner.locator('[data-news-title]').first().evaluate((el) => getComputedStyle(el).textOverflow)).not.toBe('ellipsis');
-  expect((await banner.boundingBox()).y).toBeLessThan((await page.locator('.wall [data-tile]').first().boundingBox()).y);
-  await noSideways(page);
-  await shot(page, info, 'au1-heute-banner');
-
-  // nothing under Ich any more
-  await page.goto('./#/me');
-  await expect(page.locator('.ich-cols')).toBeVisible();
+  const win = page.locator('dialog[open] [data-update-window]');
+  await expect(win).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: T('New since your last visit') })).toBeVisible();
+  await expect(win.locator('[data-news-title]').first()).toContainText(T('New: {title}', { title: T(NEWEST.title) }));
+  // no card on Today any more, the window fits the screen (never cut off) and its text is not cut: the title has no ellipsis
   await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  expect((await page.locator('dialog[open]').boundingBox()).height).toBeLessThanOrEqual(page.viewportSize().height);
+  expect(await win.locator('[data-news-title]').first().evaluate((el) => getComputedStyle(el).textOverflow)).not.toBe('ellipsis');
+  await noSideways(page);
+  await shot(page, info, 'au1-heute-fenster');
 
-  // the text opens Ich › Was ist neu (the whole news stay there) and closes the banner for this update
-  await page.goto('./#/');
-  await expect(banner).toBeVisible();
-  await banner.locator('[data-news-title]').first().click();
+  // the text opens Ich › Was ist neu (the whole news stay there) and closes the window for this version
+  await win.locator('[data-news-title]').first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe('#/me/news');
   await expect(page.getByRole('heading', { level: 1, name: T('What is new'), exact: true })).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await shot(page, info, 'au1-was-ist-neu');
-  await page.goto('./#/');
-  await expect(page.locator('div.home')).toBeVisible();
-  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  const restart = async (hash) => {
+    await page.goto(`./${hash}`);
+    await page.reload();
+    await expect(page.locator('main').first()).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-nf', /checked|open/, { timeout: 15_000 });
+  };
+  await restart('#/');
+  await expect(page.locator('dialog[open] [data-update-window]')).toHaveCount(0);
 
-  // switched on again under Ich: × closes it, it stays away after a reload
+  // switched on again under Ich: the window comes at the next start; «Done» closes it, it stays away after a reload
   await page.goto('./#/me/news');
   await openShort(page); // 0.163.0: on a phone the switch sits in a closed line
   await page.getByRole('switch', { name: new RegExp(T('Show the message after updates')) }).check();
-  await page.goto('./#/');
-  await expect(banner).toBeVisible();
-  await banner.getByRole('button', { name: T('Close the hint') }).click();
-  await expect(banner).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('div.home')).toBeVisible();
-  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  await restart('#/');
+  await expect(win).toBeVisible();
+  await page.locator('dialog[open] [data-cw-main]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await restart('#/');
+  await expect(page.locator('dialog[open] [data-update-window]')).toHaveCount(0);
 
-  // on again, but the update is 7 calendar days old: the banner is gone by itself (6 days: still there)
-  await page.evaluate(() => localStorage.removeItem('wasneu.mute'));
+  // on again, but the update is 7 calendar days old: the window is gone by itself (6 days: still there)
   const age = async (n) => {
-    await page.evaluate((at) => localStorage.setItem('wasneu.update', JSON.stringify({ ...JSON.parse(localStorage.getItem('wasneu.update')), at })), day(-n));
-    await page.goto('./#/me');
-    await page.goto('./#/');
-    await expect(page.locator('div.home')).toBeVisible();
+    await page.evaluate(
+      ([at]) => {
+        localStorage.removeItem('wasneu.mute');
+        localStorage.removeItem('wasneu.later');
+        localStorage.setItem('wasneu.update', JSON.stringify({ ...JSON.parse(localStorage.getItem('wasneu.update')), at }));
+      },
+      [day(-n)],
+    );
+    await restart('#/');
   };
   await age(BANNER_DAYS - 1);
-  await expect(banner).toBeVisible();
+  await expect(win).toBeVisible();
   await age(BANNER_DAYS);
-  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  await expect(page.locator('dialog[open] [data-update-window]')).toHaveCount(0);
   expect(day(0)).toBe('2026-10-09');
   expect(errors).toEqual([]);
 });

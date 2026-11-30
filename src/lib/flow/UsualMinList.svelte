@@ -20,6 +20,10 @@
   const list = $derived([...acts].filter((a) => !a.paused).sort((a, b) => a.order - b.order));
   const STEP = 15;
   const set = (a, min) => saveUsual(db, a.id, min);
+  async function assume(a, u) {
+    const before = await saveUsual(db, a.id, u.std);
+    offerDone(t('«{name}»: minutes assumed again.', { name: actName(a) }), () => restoreUsual(db, before));
+  }
   async function reset(a) {
     const before = await saveUsual(db, a.id, 0);
     offerDone(t('«{name}»: usual duration back to the standard.', { name: actName(a) }), () => restoreUsual(db, before));
@@ -29,18 +33,23 @@
 {#if list.length}
   <details class="card fold usual" data-usual-list>
     <summary><span>{t('Usual duration')}</span><small>{t('For ticks without a measured time, shown as «ca.»')}</small></summary>
-    <p class="hint">{t('Where Strava, the timer or you gave no minutes, the evaluation counts the usual duration of the sport and marks it «ca.». Without a setting it counts {n} min. A measured time always counts first.', { n: DEFAULT_MIN })}</p>
+    <p class="hint">{t('Where Strava, the timer or you gave no minutes, the evaluation counts the usual duration of the sport and marks it «ca.». Without a setting it counts {n} min. A measured time always counts first. Sports set to «Tick only» (cold water starts that way; in the sport itself) count the tick as a tick and assume no minutes.', { n: DEFAULT_MIN })}</p>
     <ul class="ul">
       {#each list as a (a.id)}
         {@const u = usualFor(map, a.id, a)}
         <li data-usual={a.id}>
           <ActIcon icon={a.icon} ring={a.ring} />
           <span class="nm">{actName(a)}</span>
+          {#if u.only}
+            <span class="st"><span class="v" data-usual-only={a.id}>{t('Tick only')}</span></span>
+            <button type="button" class="btn btn-link" onclick={() => assume(a, u)} data-usual-assume>{t('Assume minutes')}</button>
+          {:else}
           <span class="st">
             <button type="button" class="rb" disabled={u.min <= STEP} onclick={() => set(a, Math.max(STEP, u.min - STEP))} aria-label={t('Shorter: {name}', { name: actName(a) })}><Minus size={16} aria-hidden="true" /></button>
             <span class="v num" aria-live="polite" data-usual-min={u.min}>{u.own ? t('{n} min', { n: u.min }) : t('{n} min (standard)', { n: u.min })}</span>
             <button type="button" class="rb" disabled={u.min >= MAX_MIN} onclick={() => set(a, Math.min(MAX_MIN, u.min + STEP))} aria-label={t('Longer: {name}', { name: actName(a) })}><Plus size={16} aria-hidden="true" /></button>
           </span>
+          {/if}
           {#if u.own}<button type="button" class="btn btn-link" onclick={() => reset(a)}>{t('Standard')}</button>{/if}
         </li>
       {/each}

@@ -171,7 +171,15 @@
     return p.hardMin > 0 ? `${base} ${t('Of it {m} min hard.', { m: num(p.hardMin) })}` : base;
   });
 
-  const tipText = $derived(model?.tip === 'easy' ? t('Your body asks for calm today: an easy day is a good idea.') : model?.tip === 'move' ? t('Yesterday was quiet. A walk outside today would feel good.') : t('Nothing stands out. Go as planned.'));
+  const tipText = $derived(
+    model?.tip === 'easy'
+      ? t('Your body asks for calm today: an easy day is a good idea.')
+      : model?.tip === 'move'
+        ? t('Yesterday was quiet. A walk outside today would feel good.')
+        : model?.tip === 'outside'
+          ? t('You moved yesterday, but not outdoors. Some time outside today would round it off.')
+          : t('Nothing stands out. Go as planned.'),
+  );
 
   /** «Tip for today» leads to the card «Für heute» on Heute (it sits right under the chips, so the top of the page). */
   function goToday(e) {
@@ -200,7 +208,7 @@
     <h2 id="gk-h">{t('Your yesterday in three numbers')}</h2>
     <ul class="nums">
       {#each shown as n (n.key)}
-        <li data-gk-num={n.key}><b>{numberText(n)}</b><small>{t(NAME[n.key])}</small>{#if n.value == null}<i>{t('no value')}</i>{:else if usualText(n)}<i>{usualText(n)}</i>{/if}</li>
+        <li data-gk-num={n.key}><b>{numberText(n)}</b><small>{t(NAME[n.key])}</small>{#if n.value == null}<i data-gk-why={n.why ?? undefined}>{n.why === 'pulse' ? t('needs a recording with a pulse') : n.why === 'zones' ? t('pulse zones are not set up') : t('no value')}</i>{:else if usualText(n)}<i>{usualText(n)}</i>{/if}</li>
       {/each}
     </ul>
     {#if caMin > 0}<p class="ln soft" data-gk-ca>{t('Of it {m} are estimated, because no duration was entered.', { m: dur(caMin) })} <a href="#/flow/sports">{t('Add the duration')}</a></p>{/if}
@@ -215,6 +223,7 @@
     {/if}
     {#if outdoorText}
       <p class="ln" data-gk-outdoor>{outdoorText}</p>
+      {#if model.outdoor?.unmeasured?.length}<p class="ln soft" data-gk-outdoor-hint>{t('Ticked without a duration, so it does not count here: {names}.', { names: model.outdoor.unmeasured.join(', ') })} <a href="#/flow/sports">{t('Add the duration')}</a></p>{/if}
     {/if}
     {#if planText}<p class="ln" data-gk-plan>{planText}</p>{/if}
     {#if model.peak}

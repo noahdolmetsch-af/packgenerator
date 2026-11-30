@@ -1,4 +1,5 @@
-// v0.125.0 «Werte überall» (WU1–WU4) and «Strava verbinden» (SV1), Noah 13.10.2026 «1-5a», mockups approved
+// Bereich: Auswerten und Analyse
+// «Werte überall» (WU1–WU4) and «Strava verbinden» (SV1), Noah 13.10.2026 «1-5a», mockups approved
 // «ich gebe alle bild mockups frei»: metres climbed from Strava on Today, Aktiv, the year goals and per part;
 // the footprint; the card «Strava verbinden» until connected. Fictional fixture (test_data_gtp_) plus
 // Strava ledger entries with climbing; German, phone + desktop. WERTE_SHOTS=<dir> also saves screenshots.

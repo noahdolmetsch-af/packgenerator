@@ -1,7 +1,7 @@
 // v0.47.0 «Aufpimpen» (Noah: "a to-do list empties itself"): in the Inbox a sorted note leaves the
 // list, the next one moves up and gets the focus, Undo puts the note back and removes what it wrote;
 // the last one leaves a calm line with an action. In Gear → Check one answer brings the next item and
-// can be taken back. (The wardrobe's «Noch einordnen» is in wardrobe042.spec.js.)
+// can be taken back. (The wardrobe's «Noch einordnen» is in kleiderschrank-zwiebel-logbuch.spec.js.)
 // Fictional data only (test_data_gtp_ names, tests/e2e/v038-fixture.js). Phone and desktop.
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';

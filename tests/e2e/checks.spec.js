@@ -1,4 +1,5 @@
-// v0.111.0 «Bausteine bearbeiten» (mockups V1–V6, Noah «v1-v4 ok» and «v5-6 ok», 12.10.2026): the
+// Bereich: Packen
+// «Bausteine bearbeiten» (mockups V1–V6, Noah «v1-v4 ok» and «v5-6 ok», 12.10.2026): the
 // evening-before check as a row of «Bis zum Start» on «Gepackt» with its sheet (V1, V2), the editor
 // (V3: remove, add, a suggestion from an earlier debrief, only this trip or all of the type), Ich ›
 // Checks pro Reiseart (V4), and the after-trip check on «Tour beendet» (V5, V6). Today's evening row
