@@ -62,7 +62,7 @@
 </div>
 
 {#if shown}
-  <dialog class="sheet vdlg from-below kindsheet" bind:this={dialog} use:backClose onclose={() => (shown = false)} aria-labelledby="ks-h" data-kind-sheet>
+  <dialog class="sheet vdlg from-below kindsheet" bind:this={dialog} use:backClose onclose={() => (shown = false)} aria-labelledby="ks-h" data-kind-sheet data-toast-top>
     <div class="vd-head">
       <div class="vd-t"><h2 id="ks-h">{t('Kind of week')}</h2></div>
       <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
