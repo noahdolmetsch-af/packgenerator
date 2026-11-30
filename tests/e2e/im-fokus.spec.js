@@ -105,6 +105,27 @@ test('This week on Heute counts a Strava run without a tick as a day', async ({ 
   if (process.env.SHOTS) await week.screenshot({ path: `${process.env.SHOTS}/diese-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
 });
 
+test('This week on Heute counts a workout of the watch as a day, like the plan comparison (Noah 30.11.2026 «1a»)', async ({ page, context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./#/');
+  await flowSeeded(page);
+  const day = addDays(TODAY, -2);
+  const exercises = [
+    { type: 'TENNIS', name: 'Tennis', start: '17:06', end: '18:00', min: 54, hr: 130 },
+    { type: 'WALKING', name: 'Gehen', start: '08:00', end: '08:40', min: 40 }, // a plain walk never counts
+  ];
+  await put(page, { healthDays: [{ date: day, azm: 25, exercises, src: 'google', at: `${day}T08:00:00Z` }] });
+  await putWall(page);
+  const week = page.locator('[data-section="week"]');
+  await expect(week).toBeVisible();
+  await expect(week.locator('[data-week-sub]')).toContainText('1 Tag aktiv');
+  await expect(week.locator('[data-week-sub]')).not.toContainText(T('Nothing entered yet'));
+  await expect(week.locator('[data-week-list]')).toContainText('Tennis');
+  await expect(week.locator('[data-week-list]')).not.toContainText('Gehen');
+});
+
 test('Auswerten: «Alles, was du angelegt hast» lists every activity of the period, also a daily habit and ones with 0 times (23.11.2026)', async ({ page, context }, info) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));

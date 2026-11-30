@@ -12,6 +12,9 @@ import { gearStats } from '../src/lib/gear.js';
 import { flowStates, normAct } from '../src/lib/flow.js';
 import { weekGoals } from '../src/lib/flowweek.js';
 import { weekGoalsMet } from '../src/lib/weekreview.js';
+import { watchOthers } from '../src/lib/flow/tickfokus.js';
+import { watchActs } from '../src/lib/flow/uhreinheiten.js';
+import { weekDays, activeCount } from '../src/lib/home/bausteine.js';
 
 const P = 'test_data_gtp_';
 const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -124,5 +127,36 @@ describe('Aktiv: Kopfzeile, Wochenkarte und Wochenrückblick zählen dieselben Z
     expect(flow).toContain('unitsOfWeek(');
     expect(src('src/lib/flow/WeekGlance.svelte')).toContain('weekUnits(week)');
     expect(flow).not.toContain('rings.move.of ? tn(');
+  });
+});
+
+describe('Heute: «Diese Woche» zählt die Uhr-Trainings wie der Plan-Vergleich (Gesamttest 30.11.2026, Noah «1a»)', () => {
+  const TODAY = '2026-11-18'; // a Wednesday; the week starts 2026-11-16
+  const tennis = { type: 'TENNIS', name: 'Tennis', start: '17:06', end: '18:00', min: 54, hr: 130 };
+  const walk = { type: 'WALKING', name: 'Gehen', start: '08:00', end: '08:40', min: 40 };
+  const rows = [{ date: '2026-11-17', exercises: [tennis, walk] }];
+  const stravaTennis = { id: `${P}s1`, day: '2026-11-17', time: '17:00', type: 'Tennis', kind: 'other', movingS: 3300, elapsedS: 3400 };
+  const week = (others) => weekDays({ today: TODAY, log: [], rides: [], others });
+  it('ein Tag nur mit einem Uhr-Training ist ein aktiver Tag, ein Spaziergang nicht', () => {
+    const others = watchOthers({ rows, acts: [] });
+    expect(others).toHaveLength(1);
+    expect(others[0]).toMatchObject({ day: '2026-11-17', fromWatch: true });
+    expect(activeCount(week(others))).toBe(1);
+    expect(activeCount(week([]))).toBe(0);
+  });
+  it('dieselbe Regel wie der Plan-Vergleich: gleiche Tage, gleiche Zahl', () => {
+    const list = watchActs(rows, [], null);
+    expect(watchOthers({ rows, acts: [] }).map((o) => o.day)).toEqual(list.map((a) => a.day));
+    expect(watchOthers({ rows, acts: [stravaTennis] })).toEqual([]);
+    expect(watchActs(rows, [stravaTennis], null)).toEqual([]);
+  });
+  it('was «Zählen?» schon als Haken gemacht hat, zählt nicht doppelt', () => {
+    const log = [{ id: 'fl-fbl-2026-11-17-1706', via: 'fitbit', day: '2026-11-17', actId: 'tennis' }];
+    expect(watchOthers({ rows, acts: [], log })).toEqual([]);
+  });
+  it('die Karte liest dieselbe Quelle wie der Plan-Vergleich', () => {
+    const wk = src('src/lib/home/WeekTile.svelte');
+    expect(wk).toContain('watchOthers(');
+    expect(wk).toContain("from '../flow/uhrquelle.js'");
   });
 });

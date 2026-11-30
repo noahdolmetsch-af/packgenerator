@@ -32,15 +32,17 @@ export function rueckblick(units = [], sport, win, prevWin = null) {
   };
 }
 
-/** Where the units come from: Strava, or by hand (tick, timer, plan). */
+/** Where the units come from: Strava, the watch (workouts nothing else counts), or by hand (tick, timer, plan). */
 export function quellen(units = []) {
   let strava = 0;
   let hand = 0;
+  let fitbit = 0;
   for (const u of units) {
     if (u.quelle === 'strava') strava += 1;
+    else if (u.quelle === 'fitbit') fitbit += 1;
     else hand += 1;
   }
-  return { strava, hand };
+  return { strava, hand, fitbit };
 }
 
 /** Best values of a list: the longest measured unit, the farthest distance, the most units in one month. */

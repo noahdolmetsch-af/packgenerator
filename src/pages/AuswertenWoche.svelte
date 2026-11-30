@@ -28,6 +28,8 @@
   import { db } from '../lib/db.js';
   import { loadTable } from '../lib/messwerte-data.js';
   import { einheiten, looseLabel } from '../lib/flow/einheiten.js';
+  import { watchUnits } from '../lib/flow/uhreinheiten.js';
+  import { watchInput } from '../lib/flow/uhrquelle.js';
   import { USUAL_KEY, usualMap } from '../lib/flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { training, windowOf, totals, bySport, colourOf, grainOf, buckets } from '../lib/flow/sportjahr.js';
@@ -46,12 +48,12 @@
   enterPage('woche');
   const today = localDay();
   const q = liveQuery(async () => {
-    const [log, activities, acts, usual, ticks, table, healthAll] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), db.healthDays.toArray()]);
-    const health = healthAll.filter((h) => Array.isArray(h?.exercises) && h.exercises.length); // the watch's own workouts, for «Garmin gegen Fitbit»
-    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health };
+    const [log, activities, acts, usual, ticks, table, { health, declined }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
+    // health: the watch's own workouts, for «Garmin gegen Fitbit» and for the units (Noah «Auswerten ebenfalls» 30.11.2026)
+    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health, watch: watchUnits({ rows: health, activities, acts, log, declined }) };
   });
   const d = $derived($q);
-  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map })) : []);
+  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
 
   const mode = $derived(period.mode);
   const win = $derived(windowOf(rangeOf(period, today), units, today));
