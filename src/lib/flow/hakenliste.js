@@ -43,10 +43,11 @@ export function timeOf(e) {
 
 /**
  * The lines of a period: [{ day, items }] newest day first, in a day the newest tick first.
- * Each item: { id, day, time, actId, act (the activity or null when it is gone), n, min, sub, fbType, source, dev, e }.
- * log: flowLog; acts: flowActs; from, to: the days (included).
+ * Each item: { id, day, time, actId, act (the activity or null when it is gone), n, min, sub, fbType, source, dev, rec, e }.
+ * log: flowLog; acts: flowActs; from, to: the days (included); recorded: Map stravaId → the device that recorded the activity (recordedOf()).
+ * rec: the recording device of a Strava tick (e.g. «Garmin Edge 1040»), '' when Strava does not know it.
  */
-export function listOf({ log = [], acts = [], from, to }) {
+export function listOf({ log = [], acts = [], from, to, recorded } = {}) {
   const by = new Map(acts.map((a) => [a.id, normAct(a)]));
   const byDay = new Map();
   for (const e of log) {
@@ -63,6 +64,7 @@ export function listOf({ log = [], acts = [], from, to }) {
       fbType: e.fbType ? String(e.fbType) : '',
       source: sourceOf(e),
       dev: e.dev === 'phone' || e.dev === 'computer' ? e.dev : '',
+      rec: e.stravaId != null && recorded ? recorded.get(String(e.stravaId)) || '' : '',
       auto: !!e.auto,
       at: e.at ?? '',
       e,
@@ -91,3 +93,29 @@ export function weeksOf(days = []) {
 
 /** The period of the list: the days from `today - span + 1` to today (like the grid). */
 export const rangeOfSpan = (today, span) => ({ from: addDays(today, -(span - 1)), to: today });
+
+/**
+ * The device that recorded each Strava activity (Noah 30.11.2026 «2a»): Map stravaId → «Garmin Edge 1040» … Only activities whose device Strava
+ * knows are in it («Strava App» is a source, not a device: it says nothing about which one and stays out). rows: the activities (the summary is enough).
+ */
+export function recordedOf(rows = []) {
+  const out = new Map();
+  for (const r of rows) {
+    const d = typeof r?.device === 'string' ? r.device.trim() : '';
+    if (d && d !== 'Strava App') out.set(String(r.id), d);
+  }
+  return out;
+}
+
+/** The days of the list in months, newest month first: [{ month: 'YYYY-MM', days, n }]. For the old part of the list («All»), where weeks would be too many rows. */
+export function monthsOf(days = []) {
+  const months = new Map();
+  for (const d of days) {
+    const m = d.day.slice(0, 7);
+    const x = months.get(m) ?? { month: m, days: [], n: 0 };
+    x.days.push(d);
+    x.n += d.items.length;
+    months.set(m, x);
+  }
+  return [...months.values()].sort((a, b) => b.month.localeCompare(a.month));
+}

@@ -4,7 +4,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
 import { createDb } from '../src/lib/db.js';
 import { tick, saveSession, withDevice } from '../src/lib/flowdb.js';
-import { sourceOf, timeOf, listOf, weeksOf, rangeOfSpan } from '../src/lib/flow/hakenliste.js';
+import { sourceOf, timeOf, listOf, weeksOf, monthsOf, recordedOf, rangeOfSpan } from '../src/lib/flow/hakenliste.js';
 import { itemsOfUnits, belegeOf, CAP } from '../src/lib/flow/belege.js';
 import { selbsttest, dueNow } from '../src/lib/flow/selbsttest.js';
 import { rulesOf, withRule, withoutRule, splitAuto, autoZaehlen, AUTO_KEY } from '../src/lib/flow/fitbitauto.js';
@@ -64,6 +64,25 @@ describe('the list', () => {
   it('groups the days in weeks, Monday to Sunday, newest week first', () => {
     const days = listOf({ log: [e('1', 'gym', '2026-11-19'), e('2', 'gym', '2026-11-15'), e('3', 'gym', '2026-11-16'), e('4', 'gym', '2026-11-09')], acts: ACTS, from: '2026-11-01', to: TODAY });
     expect(weeksOf(days).map((w) => [w.monday, w.n])).toEqual([['2026-11-16', 2], ['2026-11-09', 2]]);
+  });
+});
+
+describe('the list with «All» and the device of a Strava tick (Noah 30.11.2026 «1a 2a 3a»)', () => {
+  it('names the device that recorded a Strava activity, where Strava knows it; a hand tick stays «not known»', () => {
+    const recorded = recordedOf([{ id: 11, device: 'Garmin Edge 1040' }, { id: '12', device: 'Strava App' }, { id: 13, device: '' }, { id: 14 }, { id: 15, device: 'Zwift' }]);
+    expect([...recorded]).toEqual([['11', 'Garmin Edge 1040'], ['15', 'Zwift']]);
+    const log = [e('1', 'gym', '2026-11-18', '2026-11-18T06:00:00.000Z', { via: 'strava', stravaId: 11 }), e('2', 'gym', '2026-11-18', '2026-11-18T07:00:00.000Z', { via: 'strava', stravaId: 12 }), e('3', 'gym', '2026-11-18', '2026-11-18T08:00:00.000Z')];
+    const items = listOf({ log, acts: ACTS, recorded, ...rangeOfSpan(TODAY, 10) })[0].items;
+    expect(items.map((i) => [i.id, i.source, i.rec])).toEqual([['3', 'hand', ''], ['2', 'strava', ''], ['1', 'strava', 'Garmin Edge 1040']]);
+    expect(listOf({ log, acts: ACTS, ...rangeOfSpan(TODAY, 10) })[0].items.every((i) => i.rec === '')).toBe(true); // without the activities nothing is invented
+  });
+  it('lists everything before the period too, and groups the old days by month, newest first', () => {
+    const log = [e('1', 'gym', '2026-11-19'), e('2', 'gym', '2026-08-03'), e('3', 'gym', '2026-08-30'), e('4', 'gym', '2023-05-17'), e('5', 'gym', '2023-05-17')];
+    const inPeriod = listOf({ log, acts: ACTS, ...rangeOfSpan(TODAY, 10) });
+    expect(inPeriod.flatMap((d) => d.items)).toHaveLength(1);
+    const older = listOf({ log, acts: ACTS, to: '2026-11-09' });
+    expect(monthsOf(older).map((m) => [m.month, m.n, m.days.length])).toEqual([['2026-08', 2, 2], ['2023-05', 2, 1]]);
+    expect(older.at(-1).day).toBe('2023-05-17'); // the earliest tick names «since …»
   });
 });
 
