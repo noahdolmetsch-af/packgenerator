@@ -156,6 +156,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   // A quiet band opens the window («nothing jumps by itself», app rules 14.10.2026); «Später» hides it
   // until the app is opened again, «Alle übernehmen» for good.
   const bikesQ = liveQuery(() => db.bikes.toArray());
+  let routeFinden = $state(false); // «Find a route» (Noah 30.11.2026 «1a»)
   const oldDoneQ = liveQuery(() => db.settings.get(OLD_TRIPS_DONE).then((r) => r ?? null));
   let oldLater = $state(oldTripsLater.v);
   const oldRows = $derived(loaded && $bikesQ && $oldDoneQ !== undefined && !$oldDoneQ?.value && !oldLater ? oldTripSuggestions($tripsQ, $bikesQ) : []);
@@ -548,6 +549,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       <!-- «Sitemap» Touren (Noah 24.11.2026 «K7»): with a planned tour, «On the way» is one tap away (its day overview of the next tour) -->
       {#if !onRides && plan.length}<a class="btn btn-link racelink" href="#/ride" data-to-ontheway><Route size={16} aria-hidden="true" />{t('On the way')} ›</a>{/if}
       <!-- «Knopf-Formen» (Noah 24.11.2026 «7»): three kinds in this row: the main action, the side actions as quiet text links (an outside page gets the arrow) -->
+      <!-- Tourenplanung (Noah 30.11.2026 «1a»): the first question of a tour has one door: «Find a route» (own, suggestions, new) -->
+      {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-routen onclick={() => (routeFinden = true)}><Route size={16} aria-hidden="true" />{t('Find a route')} ›</button>{/if}
       {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-komoot onclick={() => window.open(komootFindUrl(), '_blank', 'noopener')}><ExternalLink size={16} aria-hidden="true" />{t('Tour from komoot')}</button>{/if}
       <!-- «Touren: laufende Tour zuerst» (Noah «1-5a» 24.11.2026, impeccable F2): «Upload ride» is a quiet link under «Planned» once there are trips -->
       {#if onRides || view?.empty}<Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />{/if}
@@ -794,6 +797,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   <!-- Hilfen neu 1b (Noah 21.11.2026): «Alles hier» at the end of the page, as one line -->
   {#if !onRides}<AllHere area="trips" />{/if}
 </div>
+{#if routeFinden}{#await import('../lib/routen/RouteFinden.svelte') then m}<m.default trips={$tripsQ ?? []} bikes={$bikesQ ?? []} onclose={() => (routeFinden = false)} />{:catch}{/await}{/if}
 {#if shownRows}
   <OldTripsSports rows={shownRows} bikes={$bikesQ ?? []} onclose={(later) => ((shownRows = null), later && ((oldLater = true), (oldTripsLater.v = true)))} />
 {/if}

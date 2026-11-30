@@ -80,9 +80,10 @@ test('Planen 1 + 2: the core line with jump marks under the step bar; overdue ta
   expect(coreBox.y).toBeGreaterThanOrEqual(steps.y + steps.height - 1);
   expect(coreBox.y - (steps.y + steps.height)).toBeLessThan(40);
   const nav = core.getByRole('navigation', { name: T('Jump to') });
-  // Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): one row of chips (tasks, route, weather) and «Alle n»; the packing list follows right below
-  for (const k of ['Tasks|jump', 'Route|jump', 'Weather|jump']) await expect(nav.getByRole('button', { name: T(k), exact: true })).toBeVisible();
-  await expect(nav.getByRole('button', { name: T('Packing list|jump'), exact: true })).toHaveCount(0);
+  // Tourenplanung (Noah 30.11.2026 «4a», before: «1-5a» 24.11.2026 tasks, route, weather): one row of the five questions
+  // (route, time and weather, packing, food and light, ready) and «Alle n»; the tasks and the rest stay behind «Alle n»
+  for (const k of ['route', 'weather', 'list', 'reicht', 'ready']) await expect(nav.locator(`[data-jump="${k}"]`)).toBeVisible();
+  await expect(nav.getByRole('button', { name: T('Tasks|jump'), exact: true })).toHaveCount(0);
   expect((await sideways(page)).wide).toEqual([]);
 
   // «Alle n ›» opens every jump mark; «Packliste» goes to the packing list
@@ -107,16 +108,17 @@ test('Planen 1 + 2: the core line with jump marks under the step bar; overdue ta
 
   // «Aufgaben ↓» goes to the same list
   await page.evaluate(() => window.scrollTo(0, 0));
-  await tap(nav.getByRole('button', { name: T('Tasks|jump'), exact: true }), info);
+  await tap(nav.locator('[data-jump-all]'), info);
+  await tap(page.locator('[data-jump-sheet] [data-jump-all-to="tasks"]'), info);
   await expect(before.locator('summary')).toBeInViewport();
   // «Strecke ↓» and «Wetter ↓»
   await page.evaluate(() => window.scrollTo(0, 0));
-  await tap(nav.getByRole('button', { name: T('Route|jump'), exact: true }), info);
+  await tap(nav.locator('[data-jump="route"]'), info);
   await expect(main.locator('section.rc h2')).toBeFocused();
   await expect(main.locator('section.rc h2')).toBeInViewport();
   // the weather of the event (or, without a forecast, the trip conditions with the weather)
   await page.evaluate(() => window.scrollTo(0, 0));
-  await tap(nav.getByRole('button', { name: T('Weather|jump'), exact: true }), info);
+  await tap(nav.locator('[data-jump="weather"]'), info);
   const focused = page.locator(':focus');
   await expect(focused).toBeInViewport();
   await expect(focused).toContainText(/Wetter|Bedingungen|°C/);
