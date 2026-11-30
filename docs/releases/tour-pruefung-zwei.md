@@ -1,6 +1,6 @@
 # Tour-Prüfung 2: eine Fahrzeit, zwei Temperaturen mit Namen, Nachtbrille
 
-PR #<Nummer> · 30.11.2026 · Auftrag: Noah «1a 2a 3a» (Lösungen zu den drei offenen Punkten der Tour-Prüfung); Thread «Packen nach Taschen am Bike ausbauen»
+PR #1906 · 30.11.2026 · Auftrag: Noah «1a 2a 3a» (Lösungen zu den drei offenen Punkten der Tour-Prüfung); Thread «Packen nach Taschen am Bike ausbauen»
 
 ## Was ist neu
 - **Eine Fahrzeit:** die Zahl «Fahrzeit» auf der Karte der Strecke rechnet mit demselben Tempo wie «Fahrstunden: etwa … h» unter der Strecke (dein Tempo, das Tempo des Velos, lange Tage). Vorher stand dort immer die Standard-Schätzung (zum Beispiel 20 h 10 statt 17 h). Die Rechnung steht jetzt an einer Stelle (`src/lib/pack/tourpace.js`).
