@@ -1,4 +1,5 @@
-// v0.42.0 "Excel Schritt 2 und Kleiderschrank", German UI, phone and desktop:
+// Bereich: Kleider
+// "Excel Schritt 2 und Kleiderschrank", German UI, phone and desktop:
 // the wardrobe (More → Gear → Wardrobe, sorting a piece with two taps, Undo), step 2 of "Import prüfen"
 // (kits, building blocks with the ≥ 70 % choice, tasks, old trips; "Übernehmen" and a second import
 // that changes nothing), the onion check in Pack (a gap filled with one tap, the temperature kit, Undo),

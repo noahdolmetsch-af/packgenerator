@@ -1,9 +1,10 @@
+// Bereich: Packen
 import { describe, it, expect } from 'vitest';
 import { CHECK_KINDS, CHECKS_BY_DOMAIN, CHECK_LINKS, ALL_OF, checkKey, suggested, freshCheck, checkOf, checkCount, toggleCheck, removeCheck, addCheck, asStandard, differs, nextOpen, moveCheck, keepTicks, missingSuggestions, missedBefore, checkStats, lastWithOwn } from '../src/lib/checks.js';
 import { TRIP_DOMAINS, BIKEPACKING } from '../src/lib/domains.js';
 import de from '../src/lib/i18n/de/index.js';
 
-// v0.106.0 «Bausteine bearbeiten» (Noah 1-5a, 12.10.2026): evening-before and after-trip checks.
+// «Bausteine bearbeiten» (Noah 1-5a, 12.10.2026): evening-before and after-trip checks.
 describe('trip checks (eve, after)', () => {
   it('suggests a list for every trip area, every row in German', () => {
     for (const kind of CHECK_KINDS) {
