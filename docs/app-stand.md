@@ -148,7 +148,7 @@ Jede Zeile: Name, echter Link in der App (`#/…`, aus dem Durchlauf der Seite) 
 | Velo verkaufen | `#/bikes?tab=care&view=sell` | Aus den vorhandenen Daten einen Inseratstext und eine Übergabeliste vorbereiten. |
 | Velo transportieren | `#/bikes?tab=care&view=bikepack` | Verpackungscheckliste für Zug oder Flug mit eigenen Punkten und Fotos nutzen. |
 | Velo-FAQ | `#/bikes?tab=care&view=faq` | Fragen zu Pflege, Geräuschen, Pannen und Verschleiss nachschlagen. |
-| Strava verbinden | `#/bikes?tab=care&view=strava` | Strava-Velos zuordnen und Fahrten beziehungsweise Kilometer für die Velopflege übernehmen. |
+| Strava verbinden | `#/bikes?tab=care&view=strava` | Strava-Velos zuordnen und Fahrten beziehungsweise Kilometer für die Velopflege übernehmen. In «Zum Prüfen» warten nur Fahrten, die wirklich eine Entscheidung brauchen: eine Fahrt vor dem Startwert ihres Velos ist immer «schon drin» (auch eine lange), eine Fahrt, die mehrfach im km-Buch steht, wartet nur einmal (die Kopien bleiben als «Kopie» draussen), und «Ungewöhnlich lang» wird erst gesagt, wenn das Velo mindestens 10 eigene gezählte Fahrten kennt (`rematchOpen`, `MIN_USUAL_RIDES` in `src/lib/kmbook.js`); das räumt die App beim Öffnen von «Zum Prüfen» selbst auf, mit Rückgängig. |
 | Fahrten importieren | `#/bikes?tab=care&view=import` | Fahrtdaten aus Exportdateien einlesen und dem passenden Velo zuweisen. |
 | Velo-Mappe | `#/bikes?bike=<id>&sheet=all` | † Zusätzlich im Velobereich: die Mappe mit allem zu einem Velo auf einen Blick. |
 | Einfahrplan | `#/bikes?bike=<id>&sheet=breakin` | † Zusätzlich im Velobereich: Plan für die ersten Fahrten mit einem neuen Velo. |

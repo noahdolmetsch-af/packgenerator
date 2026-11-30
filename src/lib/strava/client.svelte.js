@@ -452,7 +452,7 @@ let matching = null;
  * marked noAuto and stays for you. A second call while one runs waits for it (and finds nothing).
  */
 export function autoAssign(db = appDb) {
-  if (matching) return matching.then(() => ({ n: 0, counted: 0, typed: 0, already: 0, put: [], bikes: [] }));
+  if (matching) return matching.then(() => ({ n: 0, counted: 0, typed: 0, copies: 0, already: 0, put: [], bikes: [] }));
   matching = (async () => {
     const prefs = prefsOf((await db.settings.get(PREFS_KEY))?.value);
     const skipGear = prefs.gear.filter((g) => prefs.ignore.includes(String(g.id))).map((g) => g.name).filter(Boolean);
@@ -461,6 +461,7 @@ export function autoAssign(db = appDb) {
     let before = [];
     let counted = 0;
     let typed = 0;
+    let copies = 0;
     await db.transaction('rw', db.kmBook, db.bikes, async () => {
       const entries = await db.kmBook.toArray();
       const bikes = await db.bikes.toArray();
@@ -474,9 +475,10 @@ export function autoAssign(db = appDb) {
       await db.kmBook.bulkPut(hits.map((h) => ({ ...JSON.parse(JSON.stringify(h.entry)), bikeId: h.bikeId, by: h.by === undefined ? 'gear' : h.by, sure: h.bikeId ? 'likely' : 'unclear', ...row(h) })));
       counted = hits.filter((h) => h.as === 'count' && h.by !== 'type').length;
       typed = hits.filter((h) => h.as === 'count' && h.by === 'type').length;
+      copies = hits.filter((h) => h.as === 'copy').length;
       await syncBikes(db, [...ids]);
     });
-    return { n: put.length, counted, typed, already: put.length - counted - typed, put, bikes: before };
+    return { n: put.length, counted, typed, copies, already: put.length - counted - typed - copies, put, bikes: before };
   })().finally(() => (matching = null));
   return matching;
 }
@@ -486,6 +488,7 @@ export function autoText(r) {
   const parts = [];
   if (r?.counted) parts.push(tn(r.counted, '{n} ride assigned automatically: the Strava bike has the same name.', '{n} rides assigned automatically: the Strava bike has the same name.'));
   if (r?.typed) parts.push(tn(r.typed, '{n} ride without a bike in Strava assigned by its ride type.', '{n} rides without a bike in Strava assigned by their ride type.'));
+  if (r?.copies) parts.push(tn(r.copies, '{n} ride that stood more than once is left out once.', '{n} rides that stood more than once are left out once.'));
   if (r?.already) parts.push(tn(r.already, '{n} older ride is already in the km of your bikes (start value or counted): it does not count twice.', '{n} older rides are already in the km of your bikes (start value or counted): they do not count twice.'));
   return parts.join(' ');
 }

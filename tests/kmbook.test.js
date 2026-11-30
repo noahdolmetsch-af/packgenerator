@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import {
   bikeKm, kmOn, ledgerRows, ledgerCounts, makeEntry, openingEntry, syncEntry, readingEntry, ledgerStart, inStart,
-  parseStravaCsv, stravaTime, zurichDay, parseFit, sameRide, mergeRides, signals, assignRide, planImport, importEntries,
+  parseStravaCsv, stravaTime, zurichDay, parseFit, sameRide, mergeRides, signals, assignRide, MIN_USUAL_RIDES, planImport, importEntries,
   reconcile, matches, isoWeek, partStart, partKm, q1Status, monthReport, prevMonth, reasonText, tripSpan, tripRidesIn, sensorShort, fitType, entryDetail, typeHints, dupOf,
 } from '../src/lib/kmbook.js';
 import { createDb } from '../src/lib/db.js';
@@ -190,7 +190,7 @@ describe('assignment: Sensor › Strava bike › profile rule › you, never sil
     { id: 'r3', kind: 'profile', value: 'MTB', bikeIds: [HT] },
     { id: 'r4', kind: 'profile', value: 'Downhill', bikeIds: [TRAIL] },
   ];
-  const ctx = { bikes: BIKES, rules, usual: { [TRAIL]: [22, 28, 25, 19] } };
+  const ctx = { bikes: BIKES, rules, usual: { [TRAIL]: [22, 28, 25, 19, 21, 24, 20, 23, 26, 18, 22, 27] } };
   const sensor = [{ fp: 'A1B24F2A', kind: 'speed' }];
   it('a sensor is sure; Strava bike or one profile is likely', () => {
     expect(assignRide({ km: 41, profile: 'Gravel', sensors: sensor }, ctx)).toMatchObject({ bikeId: NEU, by: 'sensor', sure: 'sure' });
@@ -217,6 +217,11 @@ describe('assignment: Sensor › Strava bike › profile rule › you, never sil
     expect(assignRide({ km: 23, gear: 'Altes Velo', sensors: [] }, ctx).reason).toMatchObject({ code: 'none', gear: 'Altes Velo' });
     const long = assignRide({ km: 52, profile: 'Downhill', sensors: [] }, ctx);
     expect(long).toMatchObject({ bikeId: TRAIL, sure: 'unclear', reason: { code: 'long', under: 30 } });
+  });
+  it('«unusually long» needs enough rides of the bike itself (Noah 30.11.2026 «1a»)', () => {
+    const few = { ...ctx, usual: { [TRAIL]: [22, 28, 25, 19] } };
+    expect(assignRide({ km: 52, profile: 'Downhill', sensors: [] }, few)).toMatchObject({ bikeId: TRAIL, sure: 'likely', reason: null });
+    expect(MIN_USUAL_RIDES).toBe(10);
   });
   it('signals: a gear rule maps another Strava name', () => {
     expect(signals({ gear: 'Mein Gravel' }, { bikes: BIKES, rules: [{ kind: 'gear', value: 'Mein Gravel', bikeIds: [GRAVEL] }] }).gear).toBe(GRAVEL);
@@ -307,7 +312,7 @@ describe('ride type rule: likely after Strava bike and profile, only for exactly
     expect(reasonText(assignRide({ km: 22, gear: 'Altes Velo', profile: 'Rad', sensors: [] }, { bikes: BIKES, rules: [] }).reason)).toBe('Strava bike «Altes Velo» is unknown here, no rule for the profile «Rad».');
   });
   it('the distance check still applies to a ride placed by its type', () => {
-    expect(assignRide({ km: 90, type: 'Ride', sensors: [] }, { ...ctx, usual: { [RENN]: [8, 9, 10] } })).toMatchObject({ bikeId: RENN, sure: 'unclear', reason: { code: 'long' } });
+    expect(assignRide({ km: 90, type: 'Ride', sensors: [] }, { ...ctx, usual: { [RENN]: [8, 9, 10, 9, 8, 10, 9, 8, 10, 9] } })).toMatchObject({ bikeId: RENN, sure: 'unclear', reason: { code: 'long' } });
   });
   it('FIT files carry the ride type in Strava words; the import keeps it on the entry', () => {
     expect([fitType(2, 46), fitType(2, 8), fitType(21, 8), fitType(2, 47), fitType(21, 0), fitType(2, 0), fitType(2, 48), fitType(1, 0)]).toEqual(['Gravel Ride', 'Mountain Bike Ride', 'E-Mountain Bike Ride', 'E-Mountain Bike Ride', 'E-Bike Ride', 'Ride', 'Ride', '']);
