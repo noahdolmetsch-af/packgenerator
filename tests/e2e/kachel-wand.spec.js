@@ -18,7 +18,8 @@ import { inAreas } from '../../src/lib/home/sections.js';
 // «Heute ruhiger» (Noah 26.10.2026 «1a», changed on purpose): the small tiles are one list «Schnell öffnen» where the first stands
 // «Heute ruhiger» 3a (changed on purpose): Heute shows the tiles in areas, inside an area in wall order
 // 17.11.2026 (changed on purpose, «Tour nur einmal»): «Your moment» about the trip is away while «My tour» stands (the fixture's trip is tomorrow)
-const SHOWN = inAreas(atHour(tripUp(READY.filter((x) => !VALUE_TILES.includes(x.id) && x.id !== 'moment' && x.id !== 'discover'), true), 9));
+const SHOWN = inAreas(atHour(tripUp(READY.filter((x) => !VALUE_TILES.includes(x.id) && x.id !== 'moment' && x.id !== 'discover' && x.id !== 'trip'), true), 9));
+// 30.11.2026 (changed on purpose, Noah «2a»): the big trip card is away beside «My tour»
 
 async function shot(page, info, name) {
   if (!process.env.SHOTS) return;
@@ -45,7 +46,7 @@ test('the ready wall: every tile in its place and size, 8 columns on a computer,
   page.on('pageerror', (e) => errors.push(e.message));
   const phone = info.project.name === 'phone';
   const T = await openHome(page, context, info);
-  await expect(page.locator('#next-h')).toBeVisible();
+  await expect(page.locator('[data-section="meinetour"] .tt')).toBeVisible();
   await shot(page, info, 'A-Kachel-Wand');
 
   await expect.poll(() => ids(page)).toEqual(SHOWN.map((x) => x.id));

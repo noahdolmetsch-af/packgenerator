@@ -6,9 +6,10 @@
  */
 import { homeTrips } from '../home/heute.js';
 import { addDays } from '../flow.js';
+import { inFuerHeute } from '../home/haken.js';
 
 /** Ticks still open today: the same number the tick list «Heute abhaken» shows as open (flowStates: a daily goal not reached). */
-export const openTicks = (states = []) => states.filter((s) => !s.resting && s.open).length;
+export const openTicks = (states = []) => states.filter((s) => !s.resting && !inFuerHeute(s) && s.open).length; // the meditation stands in «Für heute» (Noah 30.11.2026 «2a»), not in the list
 
 /** Tours that start within `days` days (today included), are not skipped or finished, and have a packing list with items not packed yet. A tour already under way does not count. */
 export function toursToPack(trips = [], today, days = 3) {

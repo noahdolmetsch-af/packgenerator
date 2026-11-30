@@ -3,9 +3,11 @@
 // (not with «Bewegung reduzieren»). Other pages keep the palette's cards. Fictional data.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
+import { withoutMeineTour } from './wall-fixture.js';
 
 test('S2 Heute: cards with depth and the trip card with its landscape', async ({ page, context }, info) => {
   await openHome(page, context, info);
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   const trip = page.locator('section.trip[data-trip]').first();
   await expect(trip).toBeVisible();
   const st = await trip.evaluate((el) => { const c = getComputedStyle(el); return { r: c.borderTopLeftRadius, b: c.borderTopColor, s: c.boxShadow }; });
@@ -21,6 +23,7 @@ test('S2 Heute: cards with depth and the trip card with its landscape', async ({
 test('S2 Heute with reduce motion: the route stands still', async ({ page, context }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openHome(page, context, info);
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   const rt = page.locator('section.trip [data-trip-land] .rt').first();
   await expect(rt).toBeAttached();
   expect(await rt.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');

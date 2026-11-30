@@ -56,8 +56,8 @@ test('morning: meditation, day card Morgen, Important today in one line, the HN4
   expect((await order(page)).slice(0, 3)).toEqual(HEAD_0155);
   for (const id of REMOVED_0155) await expect(page.locator(`.wall [data-tile="${id}"]`), id).toHaveCount(0);
 
-  // 1a: the small meditation card; 2a: «Important today» one line right under the day card
-  await expect(page.locator('[data-med-card]')).toBeVisible();
+  // 1a: the small meditation card (30.11.2026, changed on purpose, Noah «2a»: away, the meditation stands once in «For today»); 2a: «Important today» one line right under the day card
+  await expect(page.locator('[data-med-card]')).toHaveCount(0);
   const imp = page.locator('[data-tile="important"] .imp.ln');
   await expect(imp).toBeVisible();
   // «Gut zu wissen» (calm rows, folded) sits in the same tile and does not count as «Important today»

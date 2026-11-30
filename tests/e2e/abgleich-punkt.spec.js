@@ -50,10 +50,8 @@ test('The dot at Me and the line on Today: off first, green after switching on',
   await a.page.goto('./#/');
   await settle(a.page);
   await expect(a.page.locator('[data-sync-dot="off"]').first()).toBeVisible();
-  await expect(a.page.getByText(T('The sync is off. What you change here does not reach your other device.'))).toBeVisible();
-  const line = a.page.getByText(T('The sync is off. What you change here does not reach your other device.'));
-  await line.evaluate((el) => el.closest('section').scrollIntoView({ block: 'center' }));
-  await a.page.waitForTimeout(800);
+  // Heute entdoppeln (Noah 30.11.2026 «3a»): the sync is an app hint; the long line is not in «Important today» any more, it waits under Me
+  await expect(a.page.getByText(T('The sync is off. What you change here does not reach your other device.'))).toHaveCount(0);
   await shot(a.page, `P1-aus-${size}`);
   await a.page.goto('./#/me/data');
   await openFolds(a.page);
