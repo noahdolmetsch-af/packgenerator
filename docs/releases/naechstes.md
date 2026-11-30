@@ -1,6 +1,6 @@
 # Ein «Als Nächstes» pro Tour
 
-PR #PRNR · 30.11.2026 · Auftrag: Noah «1a» (Gesamttest UX, Fund 1); Thread «Packen nach Taschen am Bike ausbauen»
+PR #1937 · 30.11.2026 · Auftrag: Noah «1a» (Gesamttest UX, Fund 1); Thread «Packen nach Taschen am Bike ausbauen»
 
 ## Was ist neu
 - **Eine Regel:** `src/lib/tourpfad/naechstes.js` (`tourNext`) gibt die erste offene Zeile des Tour-Pfads weiter. «Meine Tour» auf Heute las sie schon so; jetzt lesen sie auch die Karten bei Touren › Packen (`PackKarten.svelte`) und der Hauptknopf unter dem Titel der Tour-Seite (`CalmPack.svelte`).
