@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { ready } from './settle.js';
+import { toTraining, dayRows } from './woche-ansicht.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const SHOTS = process.env.WOCHENPLAN_SHOTS || '';
@@ -34,20 +35,21 @@ async function open(page, context, hash = './#/flow/wochenplan') {
 test('Wochenplan: empty page, start, the week with times, nothing overflows', async ({ page, context }, info) => {
   const errors = await open(page, context);
   const root = page.locator('[data-wochenplan]');
-  await expect(root.locator('h1')).toHaveText(T('Weekly plan'));
+  await expect(root.locator('h1')).toHaveText(T('Adjust the plan'));
   await expect(root.locator('[data-empty]')).toContainText(T('No weekly plan yet'));
   await shot(page, info, 'wochenplan-leer');
   await root.locator('[data-empty] button', { hasText: T('Start my weekly plan') }).click();
   await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
   await expect(root.locator('[data-wp-msg]')).toContainText(T('Your weekly plan is saved. Change the hours or a unit any time.'));
-  // seven days, tennis three times, a rest block, meditation on some days
-  await expect(root.locator('[data-wp-week] [data-day]')).toHaveCount(7);
-  await expect(root.locator('[data-wp-week] [data-unit^="tennis@"]')).toHaveCount(3);
-  await expect(root.locator('[data-wp-week] [data-unit^="rest"]')).toHaveCount(1);
-  await expect(root.locator('[data-wp-week] [data-unit^="med@"]').first()).toBeVisible();
   await expect(root.locator('[data-wp-count="tennis"]')).toHaveText('3');
   await shot(page, info, 'wochenplan');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  // the week itself stands in Training › Woche: seven days, tennis three times, a rest block, meditation on some days
+  await toTraining(page);
+  await expect(dayRows(page)).toHaveCount(7);
+  await expect(page.locator('[data-sug-row][data-unit^="tennis@"]')).toHaveCount(3);
+  await expect(page.locator('[data-sug-row][data-unit^="rest"]')).toHaveCount(1);
+  await expect(page.locator('[data-sug-row][data-unit^="med@"]').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -77,13 +79,16 @@ test('Wochenplan: hours and units change the week, are saved and can be taken ba
   // one tennis unit less: two stay, the plan says it was changed by hand
   await root.locator('[data-wp-dec="tennis"]').click();
   await expect(root.locator('[data-wp-count="tennis"]')).toHaveText('2');
-  await expect(root.locator('[data-wp-week] [data-unit^="tennis"]')).toHaveCount(2);
   await expect(root.locator('[data-wp-again]')).toBeVisible();
   await shot(page, info, 'wochenplan-von-hand');
   // saved: after a reload the same
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-wochenplan] [data-wp-count="tennis"]')).toHaveText('2');
+  await toTraining(page);
+  await expect(page.locator('[data-sug-row][data-unit^="tennis"]')).toHaveCount(2);
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
   // the basic plan again
   await page.locator('[data-wochenplan] [data-wp-reset]').click();
   await expect(page.locator('[data-wochenplan] [data-wp-count="tennis"]')).toHaveText('3');
@@ -101,11 +106,11 @@ test('Wochenplan: the units can all go to zero and the page says what to do', as
       await expect(count).toHaveText(String(n - 1));
     }
   }
-  await expect(root.locator('[data-wp-week]')).toHaveCount(0);
   await expect(root.locator('[data-empty]')).toContainText(T('No units chosen'));
   await shot(page, info, 'wochenplan-keine');
   await root.locator('[data-empty] button', { hasText: T('Suggest from {n} hours').replace('{n}', '15') }).click();
-  await expect(root.locator('[data-wp-week] [data-day]')).toHaveCount(7);
+  await toTraining(page);
+  await expect(dayRows(page)).toHaveCount(7);
   expect(errors).toEqual([]);
 });
 
@@ -115,7 +120,7 @@ test('Wochenplan: Aktiv (through My week) and the week planner lead to the page'
   await expect(page).toHaveURL(/#\/flow\/training$/);
   await page.locator('section[aria-labelledby="plan-h"] [data-sec-edit]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
-  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Weekly plan'));
+  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Adjust the plan'));
   await page.goto('./#/week');
   await ready(page);
   await page.locator('[data-to-wochenplan]').click();

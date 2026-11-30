@@ -181,6 +181,12 @@
       bottom: calc(84px + env(safe-area-inset-bottom));
     }
   }
+  /* a window whose buttons sit low (the kind of week: the chips under the hours) keeps the note at the top, so it never covers the next button */
+  :global(dialog[data-toast-top]) .rstack {
+    bottom: auto;
+    top: calc(12px + env(safe-area-inset-top));
+    flex-direction: column;
+  }
   /* a note with two buttons («Rückgängig» and «Ansehen») on a phone: the text keeps the whole line, the buttons wrap below it */
   @media (max-width: 480px) {
     .rtoast,

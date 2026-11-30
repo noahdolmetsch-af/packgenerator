@@ -44,8 +44,8 @@
     }
   })();
   const q = liveQuery(async () => {
-    const [log, activities, acts, usual, ticks, { health, declined }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), watchInput()]);
-    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, watch: watchUnits({ rows: health, activities, acts, log, declined }) };
+    const [log, activities, acts, usual, ticks, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), watchInput()]);
+    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, watch: watchUnits({ rows: health, activities, acts, log, declined, value: feel }) };
   });
   const d = $derived($q);
   const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);

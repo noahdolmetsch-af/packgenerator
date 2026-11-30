@@ -89,16 +89,16 @@ describe('other sports: their own small number, never «Velo»', () => {
   });
 });
 
-describe('the watch: only a hint', () => {
+describe('the watch: counts like everywhere (Noah 30.11.2026 2a)', () => {
   const health = [{ date: '2026-10-14', exercises: [{ type: 'OTHER', name: 'Tennis', start: '18:00', end: '19:00', min: 60 }] }];
   const flowActs = [normAct({ id: 'tennis', name: 'Tennis', icon: 'heart', ring: 'move', goals: [] })];
-  it('a workout without a tick is told with its minutes, never counted', () => {
+  it('a workout without a tick counts with its minutes and is named', () => {
     const r = weekCalc({ acts: [], flowActs, health }, MON);
     expect(r.watch).toEqual({ n: 1, min: 60 });
-    expect(r.n).toBe(0);
-    expect(r.secs).toBe(0);
+    expect(r.n).toBe(1);
+    expect(r.secs).toBe(3600);
   });
-  it('a ticked workout is no hint any more', () => {
+  it('a ticked workout counts once, not twice', () => {
     const r = weekCalc({ acts: [], flowActs, health, log: [tick('tennis', '2026-10-14', { min: 60 })] }, MON);
     expect(r.watch.n).toBe(0);
     expect(r.n).toBe(1);
@@ -106,6 +106,15 @@ describe('the watch: only a hint', () => {
   it('a handled one is gone', () => {
     const r = weekCalc({ acts: [], flowActs, health, handled: ['fl-fbl-2026-10-14-1800'] }, MON);
     expect(r.watch.n).toBe(0);
+    expect(r.n).toBe(0);
+  });
+  it('a recording over 8 hours counts nowhere until it has minutes of its own (1a)', () => {
+    const lang = [{ date: '2026-10-14', exercises: [{ type: 'TREADMILL', name: 'Laufband', start: '08:32', end: '06:29', min: 1197 }] }];
+    expect(weekCalc({ acts: [], flowActs, health: lang }, MON).n).toBe(0);
+    const feel = { v: 1, map: { '2026-10-14|08:32|TREADMILL': { fix: 50 } } };
+    const r = weekCalc({ acts: [], flowActs, health: lang, feel }, MON);
+    expect(r.n).toBe(1);
+    expect(r.secs).toBe(3000);
   });
 });
 

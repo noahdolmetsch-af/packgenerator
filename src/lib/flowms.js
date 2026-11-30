@@ -63,7 +63,9 @@ export function msContext({ acts = [], log = [], sessions = [], today, tripDays 
 /**
  * The other sources the data milestones read (flow/msdata.js builds them from the database; every
  * field optional, a missing one drops its milestones):
- *   rideKm  Map day → km ridden (the counted rides of the ledger + Strava rides without a ledger entry)
+ *   rideKm  Map day → km ridden (the counted rides of the ledger, rides inside a bike's start value, rides that wait in «Zum Prüfen» and
+ *           Strava rides without a ledger entry: the list of «Diese Woche»); rideWait the part of it that waits in «Zum Prüfen»
+ *   unitMin Map day → minutes of movement of the shared units (Strava, ticks and the watch, flow/einheiten.js: the numbers of Auswerten)
  *   steps, azm, sleepMin  Map day → Fitbit value (observation only)
  *   checkDays  Set of days with a Tages-Check answer
  *   packOk     days of trips whose debrief says nothing was missing (one entry per trip)
@@ -90,6 +92,8 @@ function extraOf(x, today) {
   };
   const out = {
     rideKm: map(x.rideKm),
+    rideWait: map(x.rideWait),
+    unitMin: map(x.unitMin),
     steps: map(x.steps),
     azm: map(x.azm),
     sleepMin: map(x.sleepMin),
@@ -128,11 +132,13 @@ export function dataMilestones(ctx) {
   const from = `${year}-01-01`;
   const d = (o) => ms({ group: 'data', ...o });
   const out = [];
-  if (x.rideKm) out.push(d({ id: `d.bikeKm.${year}`, key: 'd.bikeKm', area: 'bike', name: 'Bike km {year}', vars: { year }, what: 'km by bike this year', unit: 'km', steps: [500, 1000, 2500, 5000, 7500, 10000], series: (c) => cumMap(c, c.extra.rideKm, from) }));
+  const waitKm = x.rideWait ? Math.round([...x.rideWait].filter(([day]) => day >= from).reduce((a, [, v]) => a + v, 0)) : 0;
+  if (x.rideKm) out.push(d({ id: `d.bikeKm.${year}`, key: 'd.bikeKm', area: 'bike', name: 'Bike km {year}', vars: { year }, what: 'km by bike this year', unit: 'km', counts: waitKm > 0 ? 'every ride; {n} km of it wait in «Zum Prüfen»' : 'every ride', countsVars: { n: waitKm }, steps: [500, 1000, 2500, 5000, 7500, 10000], series: (c) => cumMap(c, c.extra.rideKm, from) }));
   if (x.steps) out.push(d({ id: 'd.steps10k', area: 'fitbit', name: 'Step days', what: 'days with 10 000 steps or more', sugg: true, opt: true, steps: [10, 50, 100, 250, 500, 1000], series: (c) => cumDays(c, (_, day) => (c.extra.steps.get(day) ?? 0) >= 10000) }));
   if (x.azm) out.push(d({ id: `d.azm.${year}`, key: 'd.azm', area: 'fitbit', name: 'Active zone minutes {year}', vars: { year }, what: 'active zone minutes this year', unit: 'min', sugg: true, opt: true, steps: [1000, 2500, 5000, 7500, 10000], series: (c) => cumMap(c, c.extra.azm, from) }));
   if (x.sleepMin) out.push(d({ id: 'd.sleep7', area: 'fitbit', name: 'Nights of 7 hours', what: 'nights with 7 h of sleep or more', sugg: true, opt: true, steps: [10, 50, 100, 200, 365], series: (c) => cumDays(c, (_, day) => (c.extra.sleepMin.get(day) ?? 0) >= 420) }));
-  if (x.checkDays) out.push(d({ id: 'd.checkStreak', area: 'daily', name: 'Check in a row', what: 'days in a row with the daily check', steps: [3, 7, 14, 30, 60, 100, 365], series: (c) => streak(c, (_, day) => c.extra.checkDays.has(day)), now: streakNow }));
+  const bestCheck = x.checkDays ? Math.max(0, ...streak(ctx, (_, day) => x.checkDays.has(day))) : 0;
+  if (x.checkDays) out.push(d({ id: 'd.checkStreak', area: 'daily', name: 'Check in a row', what: 'days in a row with the daily check', counts: 'days in a row with an answer; your best run: {n}', countsVars: { n: bestCheck }, steps: [3, 7, 14, 30, 60, 100, 365], series: (c) => streak(c, (_, day) => c.extra.checkDays.has(day)), now: streakNow }));
   if (x.packOk) out.push(d({ id: 'd.packOk', area: 'daily', name: 'Nothing forgotten', what: 'trips without anything missing', steps: [1, 3, 5, 10, 25, 50], series: (c) => cumMap(c, c.extra.packOk) }));
   if (x.careOnTime) out.push(d({ id: 'd.careOnTime', area: 'bike', name: 'Care on time', what: 'bike services done on time', steps: [1, 5, 10, 25, 50, 100], series: (c) => cumMap(c, c.extra.careOnTime) }));
   // «Wochenplan» part 5: a week with every unit of the weekly plan ticked is a week star; in a row is a series
@@ -238,7 +244,7 @@ export function crossMilestones(ctx) {
     ms({ id: 'x.outdoor', name: 'Outdoor person', what: 'days with sport outside', sugg: true, steps: [10, 50, 100, 250], series: (c) => cumDays(c, (l) => l.some((e) => outdoor(c.actOf.get(e.actId)))) }),
     ms({ id: 'x.early', name: 'Early start', what: 'active before 8', sugg: true, steps: [10, 25, 50, 100], series: (c) => cumDays(c, (l) => l.some((e) => (zurichHour(e.at) ?? 24) < 8)) }),
     ms({ id: 'x.newTried', name: 'Tried something new', what: 'new activity', sugg: true, steps: [1, 3, 5, 10], series: (c) => newTried(c) }),
-    ms({ id: `x.hours.${year}`, key: 'x.hours', name: 'Hours moving {year}', vars: { year }, what: 'all sports', unit: 'h', sugg: true, steps: [50, 100, 200, 250, 400], series: (c) => cumSum(c, (e) => ringOf(c, e) === 'move', (e) => (Number(e.min) || 0) / 60, `${year}-01-01`) }),
+    ms({ id: `x.hours.${year}`, key: 'x.hours', name: 'Hours moving {year}', vars: { year }, what: 'all sports', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: [50, 100, 200, 250, 400], series: (c) => (c.extra?.unitMin ? cumMap(c, c.extra.unitMin, `${year}-01-01`).map((m) => Math.round(m / 6) / 10) : cumSum(c, (e) => ringOf(c, e) === 'move', (e) => (Number(e.min) || 0) / 60, `${year}-01-01`) )}),
   ];
 }
 function newTried(ctx) {
@@ -484,7 +490,9 @@ export function records(ctx, rides = []) {
   const s = streak(ctx, (l) => l.length > 0).reduce((m, v) => Math.max(m, v), 0);
   if (s > 1) out.push({ id: 'streak', value: s, unit: 'days', what: 'longest activity streak' });
   const weeks = new Map();
-  for (const e of ctx.log) if (e.min) weeks.set(weekStart(e.day), (weeks.get(weekStart(e.day)) ?? 0) + Number(e.min));
+  // the minutes of a week are the shared units (Strava, ticks and the watch) like in Auswerten; without them only the ticks with minutes
+  if (ctx.extra?.unitMin) for (const [day, min] of ctx.extra.unitMin) weeks.set(weekStart(day), (weeks.get(weekStart(day)) ?? 0) + min);
+  else for (const e of ctx.log) if (e.min) weeks.set(weekStart(e.day), (weeks.get(weekStart(e.day)) ?? 0) + Number(e.min));
   const wk = Math.max(0, ...weeks.values());
   if (wk > 0) out.push({ id: 'week', value: Math.round(wk), unit: 'min', what: 'most minutes in one week' });
   return out;

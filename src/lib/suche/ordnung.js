@@ -12,6 +12,21 @@ import { fold } from '../search.js';
 /** The kinds in the order they are shown (gear last; before it came first). */
 export const ORDER = ['page', 'action', 'setting', 'trip', 'ride', 'place', 'bike', 'care', 'note', 'diary', 'log', 'learning', 'training', 'task', 'template', 'gear'];
 
+/**
+ * Your own things (Noah 30.11.2026 «5a», UX-Gesamttest point 6): in «All» the strong hits of these kinds stand above the pages and
+ * functions, so «Gotthard» shows your tour before the function «Pässe». The gear stays folded and last as decided on 24.11.2026
+ * (otherwise «Schlaf» would show the sleeping bag first); settings stay with the pages.
+ */
+export const OWN = new Set(['trip', 'ride', 'place', 'bike', 'care', 'note', 'diary', 'log', 'learning', 'training', 'task', 'template']);
+
+/** The groups of `arrange` split for the screen: { own, pages (page, action), rest (settings and other app rows) }, each in ORDER. */
+export function splitOwn(groups) {
+  const own = groups.filter((g) => OWN.has(g.kind));
+  const pages = groups.filter((g) => g.kind === 'page' || g.kind === 'action');
+  const rest = groups.filter((g) => !OWN.has(g.kind) && g.kind !== 'page' && g.kind !== 'action');
+  return { own, pages, rest };
+}
+
 /** The buttons under the field: which kinds each one shows. 'pages' also shows the functions of the catalogue. */
 export const FILTERS = [
   { key: 'all', label: 'All|map', kinds: null },

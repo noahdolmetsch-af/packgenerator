@@ -13,7 +13,7 @@ export default {
   'Me, Inbox: {n} to sort': 'Ich, Eingang: {n} zum Ablegen',
   'Settings and the app, only on this device': 'Einstellungen und die App, nur auf diesem Gerät',
   'The app': 'Die App',
-  'Home place': 'Heimat',
+  'Home place': 'Wohnort',
   'Not set yet: for the weather of a ride from home': 'Noch nicht gesetzt: für das Wetter einer Fahrt ab zu Hause',
   'Notes from on the way, to sort': 'Notizen von unterwegs, zum Einordnen',
   'Kept notes, topics and checklists': 'Gemerkte Notizen, Themen und Checklisten',

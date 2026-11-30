@@ -111,7 +111,18 @@
     window.addEventListener('pg:play', onPlay);
     return () => window.removeEventListener('pg:play', onPlay);
   });
-  let placeOpen = $state(false);
+  // Wohnort (Noah 30.11.2026 «5a»): the search row «Wohnort» opens Ich with the window of the home place (#/me?wohnort)
+  const askPlace = () => /^#\/me\?(.*&)?wohnort\b/.test(location.hash);
+  let placeOpen = $state(askPlace());
+  $effect(() => {
+    const onHash = () => askPlace() && (placeOpen = true);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
+  function closePlace() {
+    placeOpen = false;
+    if (askPlace()) history.replaceState(history.state, '', '#/me');
+  }
   const keys = () => window.dispatchEvent(new Event('pg:keys'));
   // KT: false asks Today for the intro again (true = seen); then off to Today
   async function introAgain() {
@@ -459,7 +470,7 @@
   <PageMore page="me" name={t('Me|place')} />
   {#if tidyOpen}<TestDataSheet onclose={() => (tidyOpen = false)} />{/if}
   {#if playOpen}<PlaySheet running={!!$waitQ?.demo} day={playDayWish ?? 'today'} onclose={() => ((playOpen = false), (playDayWish = null))} />{/if}
-  {#if placeOpen}<HomePlaceSheet current={$waitQ?.home || null} onclose={() => (placeOpen = false)} />{/if}
+  {#if placeOpen}<HomePlaceSheet current={$waitQ?.home || null} onclose={closePlace} />{/if}
 </div>
 
 <style>

@@ -19,6 +19,8 @@
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
+  import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
+  import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
   import BarChart from '../lib/charts/BarChart.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
@@ -57,9 +59,9 @@
   });
   const today = localDay();
   const q = liveQuery(async () => {
-    const [log, activities, acts, usual, ticks, table, { health, declined }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
+    const [log, activities, acts, usual, ticks, table, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
     // health: the watch's own workouts, for «Garmin gegen Fitbit» and for the units (Noah «Auswerten ebenfalls» 30.11.2026)
-    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health, watch: watchUnits({ rows: health, activities, acts, log, declined }) };
+    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health, feel, watch: watchUnits({ rows: health, activities, acts, log, declined, value: feel }) };
   });
   const d = $derived($q);
   const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
@@ -148,6 +150,7 @@
     <HakenVerlauf acts={d.acts} log={d.log} {today} />
     <TagesTotal {units} {today} />
     <WochenPensum {units} {today} />
+    <UhrLang rows={d.health} value={d.feel} />
     <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
     <HakenHinweise acts={d.acts} log={d.log} {today} />
   {/if}

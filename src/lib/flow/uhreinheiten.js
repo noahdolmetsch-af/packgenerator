@@ -10,7 +10,7 @@
  * Pure; tests/uhreinheiten.test.js.
  */
 import { fitFamily, isWalk, joinPieces, coveredBy } from './dieselbe.js';
-import { exKey, wordOfEx } from './healthfeel.js';
+import { exKey, wordOfEx, saneExercises } from './healthfeel.js';
 import { idOf, typeOf, actFor, zurichAt } from './fitbittraining.js';
 import { normAct } from '../flow.js';
 
@@ -26,7 +26,7 @@ export function watchActs(rows = [], acts = [], value = null, declined = []) {
   const out = [];
   for (const r of rows) {
     if (!r?.date || !Array.isArray(r.exercises)) continue;
-    for (const e of joinPieces(r.exercises)) {
+    for (const e of joinPieces(saneExercises(r.date, r.exercises, value))) {
       if (!e || !(e.min > 0) || isWalk(e) || coveredBy(r.date, e, acts) || done.has(idOf(r.date, e))) continue;
       const word = wordOfEx(value, r.date, e);
       out.push({
@@ -57,15 +57,16 @@ export const withWatch = (acts = [], rows = [], value = null, declined = []) => 
  * A workout is no unit of its own when it is ticked already (its id is in the log) or when the same activity is ticked that day (the same
  * session once, like «Zählen?» in fitbittraining.js suggestions). Its sport is the app activity of its type (Tennis, Hockey, Gym …); a type
  * without an activity is a sport of its own, named as the watch names it. Time is always measured (the watch knows it), source «fitbit».
- * rows: healthDays; activities: db.activities; acts: flowActs; log: flowLog; declined: see watchActs. → units.
+ * rows: healthDays; activities: db.activities; acts: flowActs; log: flowLog; declined: see watchActs; value: the setting training.healthfeel (the minutes
+ * given to a recording that was too long, healthfeel.js `withFix`). → units.
  */
-export function watchUnits({ rows = [], activities = [], acts = [], log = [], declined = [] } = {}) {
+export function watchUnits({ rows = [], activities = [], acts = [], log = [], declined = [], value = null } = {}) {
   const live = acts.map(normAct);
   const by = new Map(live.map((a) => [a.id, a]));
   const logIds = new Set(log.map((e) => String(e.id)));
   const own = new Set(log.filter((e) => e.via !== 'trip').map((e) => `${e.actId}|${e.day}`));
   const units = [];
-  for (const w of watchActs(rows, activities, null, declined)) {
+  for (const w of watchActs(rows, activities, value, declined)) {
     const id = idOf(w.day, { start: w.time });
     if (logIds.has(id)) continue;
     const k = typeOf({ name: w.name, type: w.exType });

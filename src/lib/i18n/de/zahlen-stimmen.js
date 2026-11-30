@@ -1,0 +1,21 @@
+// Zahlen stimmen (Noah 30.11.2026 «1a 2a 3a 4b 5b», Thread «Abhaken auf einen Blick verbessern»): lange Uhr-Aufzeichnungen,
+// die Uhr zählt überall mit, Velo-km mit «Zum Prüfen», Serie mit bestem Lauf.
+export default {
+  'A recording of the watch is too long to be real': 'Eine Aufzeichnung der Uhr ist zu lang, um echt zu sein',
+  '{n} recordings of the watch are too long to be real': '{n} Aufzeichnungen der Uhr sind zu lang, um echt zu sein',
+  'A workout of more than 8 hours is left out of all numbers until you say how long it really was.': 'Ein Training über 8 Stunden bleibt in allen Zahlen draussen, bis du sagst, wie lange es wirklich war.',
+  'Workout': 'Training',
+  'the watch says {t}': 'die Uhr sagt {t}',
+  'Counts with {t}': 'Zählt mit {t}',
+  'Counts with {t} now.': 'Zählt jetzt mit {t}.',
+  'Counts no more.': 'Zählt nicht mehr.',
+  'How long was it really, in minutes?': 'Wie lange war es wirklich, in Minuten?',
+  'Count it': 'Zählen',
+  'Back': 'Zurück',
+  '{n} workout of the watch is in it ({h} h).': '{n} Training der Uhr ist dabei ({h} Std.).',
+  '{n} workouts of the watch are in it ({h} h).': '{n} Trainings der Uhr sind dabei ({h} Std.).',
+  'every ride': 'jede Fahrt',
+  'every ride; {n} km of it wait in «Zum Prüfen»': 'jede Fahrt; {n} km davon warten in «Zum Prüfen»',
+  'days in a row with an answer; your best run: {n}': 'Tage in Folge mit einer Antwort; dein bester Lauf: {n}',
+  'Strava, the watch and your ticks, like Auswerten': 'Strava, die Uhr und deine Haken, wie in Auswerten',
+};
