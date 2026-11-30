@@ -1,6 +1,6 @@
 # Tourenplanung: die Tour in fünf Fragen
 
-PR #NNNN · 30.11.2026 · Auftrag: Noah «tour planen vereinfachen, ohne funktionen zu verlieren», Antwort «1a 2a 3a 4a 5a» auf Skizze und Vergleich; Thread «Packen nach Taschen am Bike ausbauen»
+PR #1915 · 30.11.2026 · Auftrag: Noah «tour planen vereinfachen, ohne funktionen zu verlieren», Antwort «1a 2a 3a 4a 5a» auf Skizze und Vergleich; Thread «Packen nach Taschen am Bike ausbauen»
 
 ## Was ist neu
 - **Route finden:** ein Fenster (`src/lib/routen/RouteFinden.svelte`) mit deinen Routen (aus deinen Touren, jede einmal), den ersten Vorschlägen der App und «Neu planen» (komoot, Ride with GPS, SchweizMobil, GPX-Datei oder Ride-with-GPS-Link). Jede Route nennt in einer Zeile, warum sie zu dir passt (Regeln von `whyOf` der Tourenvorschläge: Tempo, neu für dich, freie Zeit, Form, Anreise, Entfernung, bester Tag, Schwierigkeit, Schnee, Velo). «Als Tour planen» fragt Name, Tag und Velo und legt die Tour mit der Route an. Zu finden bei Touren («Route finden ›» neben «Rennen ›») und als erste Zeile in «Neue Tour» (Velotouren); «Ohne Route weiter» bleibt.
