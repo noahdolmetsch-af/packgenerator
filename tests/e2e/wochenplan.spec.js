@@ -109,9 +109,11 @@ test('Wochenplan: the units can all go to zero and the page says what to do', as
   expect(errors).toEqual([]);
 });
 
-test('Wochenplan: Aktiv and the week planner lead to the page', async ({ page, context }) => {
+test('Wochenplan: Aktiv (through My week) and the week planner lead to the page', async ({ page, context }) => {
   const errors = await open(page, context, './#/flow');
-  await page.locator('section[aria-labelledby="week-h"] [data-to-wochenplan]').click();
+  await page.locator('section[aria-labelledby="week-h"] [data-to-planen]').click();
+  await expect(page).toHaveURL(/#\/flow\/training$/);
+  await page.locator('section[aria-labelledby="plan-h"] [data-sec-edit]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
   await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Weekly plan'));
   await page.goto('./#/week');

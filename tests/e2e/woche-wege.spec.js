@@ -18,14 +18,20 @@ async function open(page, context, iso) {
   return errors;
 }
 
-test('WW-1 Aktiv: the Wochenrückblick and the training plans are one tap under «Diese Woche»', async ({ page, context }) => {
+test('WW-1 Aktiv: the week and the Wochenrückblick are one tap under «Diese Woche», the plans are tabs of the week', async ({ page, context }) => {
   const errors = await open(page, context, '2026-11-04T12:00:00+01:00'); // Wednesday
   const week = page.locator('section[aria-labelledby="week-h"]');
   await expect(week.locator('[data-to-review]')).toHaveText(T('Week in review'));
-  await expect(week.locator('[data-to-plans]')).toHaveText(T('Training plans'));
+  await expect(week.locator('[data-to-planen]')).toHaveText(T('My week|plan'));
+  await expect(week.locator('[data-to-plans], [data-to-wochenplan], [data-to-trainingsplan]')).toHaveCount(0);
   await expect(page.locator('[data-week-faden]')).toHaveCount(0);
-  await week.locator('[data-to-plans]').click();
+  await week.locator('[data-to-planen]').click();
+  await expect(page).toHaveURL(/#\/flow\/training$/);
+  const tabs = page.locator('[data-week-tabs] button');
+  await expect(tabs).toHaveText([T('My week|plan'), T('My training plan'), T('Training plans')]);
+  await tabs.nth(2).click();
   await expect(page).toHaveURL(/#\/flow\/plans/);
+  await expect(page.locator('[data-week-tabs] button[aria-pressed="true"]')).toHaveText(T('Training plans'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   expect(errors).toEqual([]);
 });
