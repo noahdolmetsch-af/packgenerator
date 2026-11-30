@@ -51,6 +51,16 @@ export const isLite = (row) => !!row && row[MARK] === true;
  * Call once on the database before it opens (db.js createDb does).
  */
 export function maintainLite(db) {
+  // Tempo (30.11.2026): a save from ANOTHER window of the app (or a sync) does not pass this window's middleware: Dexie tells every window
+  // about it («storagemutated»), and the shared reads (liteAll, liteKind) are forgotten at once.
+  try {
+    Dexie.on?.('storagemutated', (parts) => {
+      const keys = Object.keys(parts ?? {});
+      if (!keys.length || keys.some((k) => !k.startsWith('idb://') || /\/activities(Lite)?\//.test(k))) stateOf(db).ver++;
+    });
+  } catch {
+    /* no Dexie events (a test double): the 1.5-second end of the sharing stays */
+  }
   db.use({
     stack: 'dbcore',
     name: 'pg-activities-lite',
@@ -178,7 +188,7 @@ export async function liteTable(db) {
  * (the middleware counts `ver`) ends the sharing at once, so a caller never gets rows older than its own question. Inside a liveQuery
  * the cheap `limit(1)` read registers the table, so the query still runs again after every change (the rows come from the shared read).
  */
-export const SHARE_MS = 1500;
+export const SHARE_MS = 8000; // Tempo (30.11.2026): was 1500; the start asks for the rides in turn over several seconds, every save and every change from another window ends the sharing at once
 export async function liteAll(db) {
   const T = await liteTable(db);
   if (T !== db.activitiesLite) return T.toArray(); // the full table (summary not ready): no sharing
@@ -195,6 +205,17 @@ export async function liteAll(db) {
     }, SHARE_MS);
   }
   return (await Dexie.Promise.resolve(s.all.p)).slice();
+}
+
+/**
+ * The rows of one `kind` ('bike' = the rides of the bikes) out of the shared whole-table read. At the start Heute asked the summary for
+ * `where('kind').equals('bike')` eight times; each answer is about 1'400 of the 1'448 rows, so the phone (4× slower) paid 1.3 s for the
+ * same list over and over. Same rows, same order as the index read (by key); a new array for every caller.
+ */
+export async function liteKind(db, kind) {
+  const T = await liteTable(db);
+  if (T !== db.activitiesLite) return T.where('kind').equals(kind).toArray(); // the full table (summary not ready): as before
+  return (await liteAll(db)).filter((r) => r.kind === kind);
 }
 
 /** `fn(table)` on the table a list should read: db.activitiesLite when ready, else db.activities (a one-line reader). */
