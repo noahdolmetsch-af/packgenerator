@@ -46,3 +46,25 @@ export function pickAnsicht(v) {
     /* not saved: the choice still counts until the page is left */
   }
 }
+
+/**
+ * «Haken-Verlauf › Liste» shows only the chosen period, or all ticks since the beginning (Noah 30.11.2026 «1a»: «alle Haken seit Beginn»). The shared period
+ * switch stays as it is (the grid and the cards under it would get 1700 days); this choice is the list's own. It stays on this device.
+ */
+const ALLES_KEY = 'pg.hakenalles';
+const readAlles = () => {
+  try {
+    return localStorage.getItem(ALLES_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+export const hakenAlles = $state({ v: readAlles() });
+export function pickAlles(on) {
+  hakenAlles.v = !!on;
+  try {
+    localStorage.setItem(ALLES_KEY, hakenAlles.v ? '1' : '0');
+  } catch {
+    /* not saved: the choice still counts until the page is left */
+  }
+}
