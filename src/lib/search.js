@@ -58,6 +58,7 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
   // strong rows come first in each kind, and only a strong hit may fold the gear away (suche/ordnung.js).
   const strongFirst = (rows) => rows.sort((a, b) => (a.weak ? 1 : 0) - (b.weak ? 1 : 0));
   const weakIf = (weak) => (weak ? { weak: true } : {});
+  const noteHead = (text) => String(text ?? '').split('\n')[0].split(/\s+/).filter(Boolean).slice(0, 3).join(' ');
   const groups = {
     gear: sort(
       items
@@ -73,9 +74,9 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
     note: notes
       .filter((n) => hit(n.text))
       .sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''))
-      // Wohnort und Suche (Noah 30.11.2026 «5a»): a note has no name; the start of its text (what the row shows) counts as one, so a note
-      // «Kette am Rennvelo bald wechseln» is a strong hit for «Kette»; a word further down in the text stays weak.
-      .map((n) => ({ ...weakIf(!hit(String(n.text ?? '').split('\n')[0].slice(0, 60))), id: n.id, title: n.text.length > 60 ? `${n.text.slice(0, 57)}…` : n.text, sub: n.status === 'open' ? t('to sort') : t('sorted'), href: '#/inbox' })),
+      // Wohnort und Suche (Noah 30.11.2026 «5a»): a note has no name; its first three words say what it is about and count as one, so
+      // «Kette am Rennvelo bald wechseln» is a strong hit for «Kette»; a word further on («Matte zu dünn, nachts kalt») stays weak.
+      .map((n) => ({ ...weakIf(!hit(noteHead(n.text))), id: n.id, title: n.text.length > 60 ? `${n.text.slice(0, 57)}…` : n.text, sub: n.status === 'open' ? t('to sort') : t('sorted'), href: '#/inbox' })),
     // diary entries: title, text, tags, place and what was added (voice notes as text, file names)
     diary: diary
       .filter((e) => hit(e.title, e.text, (e.tags ?? []).join(' '), e.place?.name, diaryExtra(e)))

@@ -29,11 +29,12 @@ describe('search everything', () => {
     expect(r[0].rows[0]).toMatchObject({ title: '★ Rain jacket', sub: 'Haglöfs', v: '180 g', href: '#/gear?q=Rain%20jacket&item=RG01' });
   });
 
-  it('a note is strong when its first line names the word, weak when the word is only further down (Noah 30.11.2026 «5a»)', () => {
-    const d = { ...data, notes: [{ id: 'n2', text: 'Kette am Rennvelo bald wechseln', status: 'open', at: '2026-11-01' }, { id: 'n3', text: 'Einkauf\nÖl für die Kette', status: 'open', at: '2026-11-02' }] };
+  it('a note is strong when its first three words name the word, weak when the word is only further on (Noah 30.11.2026 «5a»)', () => {
+    const d = { ...data, notes: [{ id: 'n2', text: 'Kette am Rennvelo bald wechseln', status: 'open', at: '2026-11-01' }, { id: 'n3', text: 'Einkauf\nÖl für die Kette', status: 'open', at: '2026-11-02' }, { id: 'n4', text: 'Matte zu dünn, nachts Kette laut', status: 'open', at: '2026-11-03' }] };
     const rows = searchAll('kette', d).find((g) => g.kind === 'note').rows;
     expect(rows.find((r) => r.id === 'n2').weak).toBeUndefined();
     expect(rows.find((r) => r.id === 'n3').weak).toBe(true);
+    expect(rows.find((r) => r.id === 'n4').weak).toBe(true);
   });
 
   it('finds trips, bikes and templates', () => {

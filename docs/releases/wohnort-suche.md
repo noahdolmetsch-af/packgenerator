@@ -4,7 +4,7 @@ PR #<Nummer> · 30.11.2026 · Auftrag: Noah «5a» (UX-Gesamttest, Thread «Wohn
 
 ## Was ist neu
 - Suche: Deine Touren, Fahrten, Orte, Velos, Pflege, Notizen, Tagebuch, Logbuch und Vorlagen stehen über den Seiten und Funktionen (`OWN`, `splitOwn` in `src/lib/suche/ordnung.js`, Anzeige in `src/lib/nav/Search.svelte`). «Gotthard» zeigt zuerst die Tour, dann die Funktion «Pässe».
-- Suche: Eine Notiz ist ein starker Treffer, wenn ihre erste Zeile das Wort nennt (`src/lib/search.js`). «Kette» zeigt die Notiz «Kette am Rennvelo bald wechseln» oben statt unter «Weiter unten erwähnt».
+- Suche: Eine Notiz ist ein starker Treffer, wenn das Wort unter ihren ersten drei Wörtern steht (`src/lib/search.js`). «Kette» zeigt die Notiz «Kette am Rennvelo bald wechseln» oben statt unter «Weiter unten erwähnt».
 - Ein Wort «Wohnort» in allen deutschen Texten (vorher auch «Heimat», «Heimort», «Heimatort»); neue Zeile 78 in `docs/namen.md`.
 - Die Suche findet «Wohnort» (auch «Heimat», «Heimort»): die Zeile «Wohnort» öffnet Ich mit dem Fenster des Wohnorts (`#/me?wohnort`, `src/pages/Me.svelte`, Zeile `homeplace` in `src/lib/nav/menu.js`).
 - Heute ohne Wohnort: nur noch die Zeile «Wohnort festlegen für das Wetter»; der doppelte Link «Wetter-Seite ›» ist weg (`src/lib/home/heute/Gruss.svelte`).
@@ -15,7 +15,7 @@ PR #<Nummer> · 30.11.2026 · Auftrag: Noah «5a» (UX-Gesamttest, Thread «Wohn
 
 ## Selbst entschieden
 - Material bleibt zugeklappt und zuletzt (Entscheid 24.11.2026), sonst stünde bei «Schlaf» der Schlafsack vor Form und Erholung. Einstellungen bleiben bei den Seiten.
-- Nur die erste Zeile einer Notiz (höchstens 60 Zeichen, was die Zeile zeigt) zählt als ihr Name.
+- Nur die ersten drei Wörter einer Notiz zählen als ihr Name (sie sagen, worum es geht); «Matte zu dünn, nachts kalt» bleibt für «kalt» ein schwacher Treffer, wie `tests/e2e/suche-klug.spec.js` prüft.
 - Alte «Was ist neu»-Texte (frühere Versionen) bleiben unverändert, sie beschreiben, was damals galt.
 - Englisch bleibt «home place».
 
