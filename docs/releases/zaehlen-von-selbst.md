@@ -1,6 +1,6 @@
 # Die Uhr zählt von selbst
 
-PR (Nummer folgt) · 30.11.2026 · Auftrag: Noah «braucht es das noch? …» und «1a 2a 3b 4a 5a» (Thread «Abhaken auf einen Blick verbessern»)
+PR 1946 · 30.11.2026 · Auftrag: Noah «braucht es das noch? …» und «1a 2a 3b 4a 5a» (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - **Eindeutige Uhr-Trainings zählen von selbst** (Tennis, Laufen, Laufband, Velo draussen, Spinning, «Sport» und «Aerobic Workout» als Gym), ab 7 Tage vor dem ersten Lauf, mit dem Vermerk «automatisch gezählt». Jeder Haken lässt sich zurücknehmen und kommt nicht wieder.
