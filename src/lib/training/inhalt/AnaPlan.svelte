@@ -24,7 +24,7 @@
   // the workouts of the watch count like activities when Strava does not have them (uhreinheiten.js, Noah «aaa» 29.11.2026)
   const watchStore = watchQ(shiftDay(mondayOf(localDay()), -7 * PLAN_WEEKS));
   const watch = $derived($watchStore ?? null);
-  const planActs = $derived(withWatch(acts, watch?.rows, watch?.value));
+  const planActs = $derived(withWatch(acts, watch?.rows, watch?.value, watch?.declined));
   const data = $derived(today && loaded ? planWeeks(planOf($planQ), planActs, today, zones.bounds) : null);
   const now = $derived(data?.weeks.at(-1) ?? null);
   // «Verpasst? Ich verteile neu»: the sessions let go with a reason in the last six weeks (a quiet line, observation only)

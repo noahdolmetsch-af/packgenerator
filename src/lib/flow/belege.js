@@ -13,7 +13,7 @@ import { WINDOW, MIX_DAYS, WEEKS } from './tagwoche.js';
 
 /** How many lines a group shows at most (the rest is only counted). */
 export const CAP = 40;
-const QUELLE = { strava: 'strava', timer: 'timer', plan: 'plan', weg: 'commute', tp: 'tp', hand: 'hand' };
+const QUELLE = { strava: 'strava', timer: 'timer', plan: 'plan', weg: 'commute', tp: 'tp', fitbit: 'fitbit', hand: 'hand' };
 
 /** The lines of some shared units (einheiten.js), newest first; the device comes from the tick of the same id. */
 export function itemsOfUnits(units = [], { acts = [], log = [] } = {}) {
