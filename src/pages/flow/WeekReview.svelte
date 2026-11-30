@@ -509,9 +509,8 @@
   }
   .hl a,
   .hl small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* Notentest 30.11.2026 (C): a long name wraps instead of ending in «…» */
+    overflow-wrap: break-word;
   }
   .hl a {
     color: var(--ink);
