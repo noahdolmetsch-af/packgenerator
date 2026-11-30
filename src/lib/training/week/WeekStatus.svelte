@@ -6,19 +6,18 @@
    *
    * title: «This week»; planned: «18 h»; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; ticked: { a, b, quietA, quietB } or null;
    * star: every unit ticked; streak: weeks in a row with a star; lines: more sentences (strings); race: { href, text } or null;
-   * children: the content of «Details».
+   * kurs: the quiet «On course?» line of the hours goal (always visible); children: the content of «Details»; open (bindable): whether «Details» is open.
    */
   import { ChevronRight, Star } from '@lucide/svelte';
   import { t, tn } from '../../i18n.svelte.js';
 
-  let { title = '', planned = '', goal = '', pct = 0, done = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, children } = $props();
-  let more = $state(false);
+  let { title = '', planned = '', goal = '', pct = 0, done = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, open = $bindable(false), children } = $props();
 </script>
 
 <section class="card ws" aria-labelledby="ws-h" data-section="week-status">
   <div class="top">
     <h2 id="ws-h" class="wh">{title}</h2>
-    <button type="button" class="btn btn-link sm dt" aria-expanded={more} onclick={() => (more = !more)} data-ws-details>{t('Details|body')} {more ? '▴' : '▾'}</button>
+    <button type="button" class="btn btn-link sm dt" aria-expanded={open} onclick={() => (open = !open)} data-ws-details>{t('Details|body')} {open ? '▴' : '▾'}</button>
   </div>
   <div class="nums">
     <div><span class="k">{t('Planned')}</span><span class="v num" data-ws-planned><b>{planned}</b>{#if goal}<span class="gl">{t('Goal {n}', { n: goal })}</span>{/if}</span></div>
@@ -33,7 +32,8 @@
   {/if}
   {#each lines as line (line)}<p class="hint" data-ws-line>{line}</p>{/each}
   {#if race}<a class="race" href={race.href} data-next-race>{race.text}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
-  {#if more}<div class="more" data-ws-more>{@render children?.()}</div>{/if}
+  {@render kurs?.()}
+  {#if open}<div class="more" data-ws-more>{@render children?.()}</div>{/if}
 </section>
 
 <style>

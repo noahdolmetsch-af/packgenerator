@@ -349,6 +349,7 @@
   });
   // «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under «A little behind»; missed sessions of this week that move + new light sessions for the rest, one write, one Undo
   let catchOpen = $state(false);
+  let detailsOpen = $state(false); // «Details» of the card «This week» (the goal form lives there)
   const usualKind = $derived.by(() => {
     const from = shiftDay(today, -28);
     const n = {};
@@ -668,6 +669,7 @@
        old chip rows and the goal card moved into them (nothing is lost: the goal and the race stand in the card, the plan in «Adjust the plan») -->
   <WeekBar title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
   <WeekStatus
+    bind:open={detailsOpen}
     title={weekTitle}
     planned={t('{n} h|plan', { n: num(Math.round(weekAll.mins / 6) / 10) })}
     goal={weekAll.goalMins ? t('{n} h|plan', { n: num(Math.round(weekAll.goalMins / 6) / 10) }) : ''}
@@ -679,6 +681,17 @@
     streak={inARow}
     race={nextRace ? { href: raceHref(nextRace.id), text: t('Your race: {name} · {when}', { name: nextRace.title, when: daysBetween(today, nextRace.startDate) === 0 ? t('today') : tn(daysBetween(today, nextRace.startDate), 'in {n} day', 'in {n} days') }) } : null}
   >
+    <!-- «Auf Kurs?» (Noah 29.11.2026): stays visible in the card, not behind «Details» -->
+    {#snippet kurs()}
+    {#if kursWeek && !goalForm}
+        {#if kursWeek.state === 'done'}
+          <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(weekGoal * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : () => ((detailsOpen = true), openGoal())} data-week-kurs data-ziel-erreicht="week" />
+        {:else}
+          <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
+          {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
+        {/if}
+      {/if}
+    {/snippet}
     <section class="goal" aria-labelledby="goal-h" data-section="goal">
       <span class="gi" aria-hidden="true"><Target size={24} /></span>
       {#if goalForm}
@@ -716,15 +729,7 @@
         <button type="button" class="btn sm" onclick={openGoal}>{t('Set a goal')}</button>
       {/if}
     </section>
-      {#if kursWeek && !goalForm}
-        {#if kursWeek.state === 'done'}
-          <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(weekGoal * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : openGoal} data-week-kurs data-ziel-erreicht="week" />
-        {:else}
-          <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
-          {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
-        {/if}
-      {/if}
-    {#if past.length || live}
+      {#if past.length || live}
       <section class="pastw" aria-labelledby="wp-past" data-wp-past>
         <h3 id="wp-past" class="gh">{t('Past weeks')}</h3>
         {#each past as w (w.monday)}
