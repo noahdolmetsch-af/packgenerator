@@ -33,7 +33,8 @@
   import { openTrip } from '../nav.js';
   import { phone } from '../media.svelte.js';
   import { localDay } from '../localday.js';
-  import { tabsOf, stepsOf, tabStatus, tripDates } from '../tabs.js';
+  import { tabsOf, stepsOf, tabStatus, tripDates, tabHref } from '../tabs.js';
+  import FavStar from '../quick/FavStar.svelte'; // «Favoriten» (Noah 29.11.2026 «b»): the star of this step
   import InProgress from './InProgress.svelte';
   import FactSheet from './FactSheet.svelte';
   import StepBar from '../ui/StepBar.svelte';
@@ -138,6 +139,8 @@
     <div class="crumbline">
       <nav class="crumb" aria-label={t('Where you are')}><a href="#/trips"><ChevronLeft size={20} aria-hidden="true" />{t('Trips|place')}</a>{#if !phone.matches}<span class="here" aria-hidden="true"><ChevronRight size={14} />{trip.title}</span>{/if}</nav>
       <!-- «Tour-Pfad» (Noah 08.11.2026 «1 go A»): the way into the path of the tour, on the crumb line (no extra height), on a phone too --><a class="pfad" href={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} data-pfad-link>{t('Tour path')}<ChevronRight size={14} aria-hidden="true" /></a>
+      <!-- «Favoriten» (Noah 29.11.2026 «b»): on the packing step the packing list is the favourite, on every other step the tour; the star of the page title finds no place beside the pencil -->
+      <span class="favs"><FavStar href={tab === 'pack' ? tabHref('pack', trip) : tabHref('analysis', trip)} title={tab === 'pack' ? t('Packing list|fav') : trip.title} /></span>
     </div>
     <div class="kline">
       {#if stInfo?.state && !(note === 'line' && stInfo.state === 'rated')}<TripState state={stInfo.state} size="md" label={stateWord && stInfo.state === 'plan' ? stateWord : ''} extra={stateWord && stInfo.state === 'plan' ? stateMore : stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
@@ -228,6 +231,11 @@
   }
   .crumbline .crumb {
     flex: 1 1 auto;
+  }
+  .favs {
+    display: inline-flex;
+    flex: none;
+    margin-inline-start: calc(var(--sp-2) * -1);
   }
   .pfad {
     display: inline-flex;
