@@ -106,6 +106,15 @@ test.describe('Nie abgeschnitten', () => {
       await expect(page.getByRole('dialog')).toBeVisible();
     });
   });
+  test('the window «Find a route» fits the screen', async ({ page, context }) => {
+    await blank(page, context);
+    await page.goto('./#/trips');
+    await check(page, 'window «Find a route»', async () => {
+      await page.locator('[data-to-routen]').click();
+      await expect(page.locator('[data-route-finden]')).toBeVisible();
+      await expect(page.locator('[data-rf-row]').first()).toBeVisible(); // the suggestions have loaded
+    });
+  });
   test('the window of a place in the standard week fits the screen', async ({ page, context }) => {
     await blank(page, context);
     await page.goto('./#/flow/wochenplan?view=std');

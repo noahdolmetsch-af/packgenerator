@@ -61,7 +61,7 @@ export default {
   'normal {v}': 'normal {v}',
   'Only to look at, next to your feeling: no rating. «Normal» is your own last 12 months.': 'Nur zum Anschauen, neben deinem Gefühl: keine Bewertung. «Normal» sind deine eigenen letzten 12 Monate.',
   'No Fitbit values for last night yet. They often come a little later.': 'Noch keine Fitbit-Werte für letzte Nacht. Sie kommen oft etwas später.',
-  'Connect Fitbit once and your sleep, resting pulse and HRV show here.': 'Verbinde Fitbit einmal, dann stehen hier Schlaf, Ruhepuls und HRV.',
+  'Connect Fitbit once and your sleep, resting pulse and HRV show here.': 'Verbinde Fitbit einmal, dann stehen hier Schlaf, Ruhepuls und HFV.',
   'Steps and active zone minutes show here once Fitbit is connected.': 'Schritte und Aktivzonen-Minuten stehen hier, sobald Fitbit verbunden ist.',
   // Noah 04.11.2026 «ein Fragebogen»
   'Adjust your questions': 'Fragen anpassen',

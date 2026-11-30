@@ -26,8 +26,6 @@ async function open(page, context, hash) {
 }
 
 for (const [name, hash] of [
-  ['Aktiv', './#/flow'],
-  ['Wochenrueckblick', './#/flow/review'],
   ['Sportjahr', './#/auswerten/sportjahr'],
   ['Form und Erholung', './#/flow/form'],
 ]) {

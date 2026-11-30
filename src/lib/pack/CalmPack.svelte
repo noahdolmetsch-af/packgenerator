@@ -47,6 +47,7 @@
   import PowerLine from './PowerLine.svelte';
   import FoodLine from './FoodLine.svelte';
   import TourAmpel from '../trip/TourAmpel.svelte';
+  import BesterTag from './BesterTag.svelte';
   import Sum from '../ui/Sum.svelte';
   import { planningGroups } from '../preparation.js';
   import { t, tn, nameOf, num, locale, bagName } from '../i18n.svelte.js';
@@ -81,7 +82,7 @@
   import BagWeigh from './BagWeigh.svelte'; // K3 «Wiegen am Starttag»: the packed bag on the scale
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
-  let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, ballastContent, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '' } = $props();
+  let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, ballastContent, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '', reicht = null, place = null } = $props();
   let grouping = $state('bags');
   let stepChoice = $state({ view: null, order: [] });
   // the remembered view and order come with the first read of the settings; a list with nothing packed opens in Steps. A browser test may ask for the bags (__pgPackView).
@@ -313,6 +314,9 @@
     { key: 'border', label: 'Crossing a border', sel: '[data-prep-border]' },
     // Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): the power line and the guess of the effort sit under the packing list now,
     // so they get a jump mark in the window «All n» (by their catalogue names)
+    // «Tourenplanung» (Noah 30.11.2026 «4a», «5a»): the two new steps of the row; «Enough for the tour?» holds food, light and power, «Ready?» is the card at the end
+    { key: 'reicht', label: 'Enough for the tour?', sel: '[data-reicht]' },
+    { key: 'ready', label: 'Ready to go?', sel: 'details.ampel' },
     { key: 'power', label: 'Power budget', sel: '[data-power-line]', page: true },
     { key: 'expect', label: 'How hard will it be?', sel: '[data-expect]', page: true },
   ];
@@ -343,8 +347,16 @@
     ...EXTRA_JUMPS.filter((x) => extraHere.includes(x.key)).map((x) => ({ key: x.key, label: t(x.label) })),
   ].filter(Boolean));
   // the chips of the row: what is open on the way to the start; the packing list is right below, the rest is behind «All n»
-  const MAIN = ['tasks', 'route', 'weather'];
-  const mainJumps = $derived(jumps.filter((j) => MAIN.includes(j.key)));
+  // «Tourenplanung» (Noah 30.11.2026 «4a»): the row is the five questions of a tour in the order of the page:
+  // route, time and weather, packing, food and light, ready. «Tasks» and the rest stay behind «All n».
+  const STEPS = [
+    ['route', 'Route|step'],
+    ['weather', 'Time and weather|step'],
+    ['list', 'Packing|step'],
+    ['reicht', 'Food and light|step'],
+    ['ready', 'Ready?|step'],
+  ];
+  const mainJumps = $derived(STEPS.map(([key, label]) => (jumps.some((j) => j.key === key) ? { key, label: t(label) } : null)).filter(Boolean));
   let jumpSheet = $state(false);
   let jumpEl = $state();
   $effect(() => {
@@ -379,11 +391,11 @@
     <p class="core-l num">{coreLine}</p>
     {#if missing && !alone}<p class="core-m" data-plan-missing>{missing}</p>{/if}
     {#if jumps.length > 1}
-      <!-- Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): one row of chips (tasks, route, weather) and «All n ›»,
-           which opens every jump mark of the page; the packing list follows right below -->
+      <!-- Tourenplanung (Noah 30.11.2026 «4a»): one row of chips with the five questions (route, time and weather, packing, food and light, ready) and «All n ›»,
+           which opens every jump mark of the page -->
       <nav class="core-j" aria-label={t('Jump to')}>
         <ArrowDown class="core-a" size={16} aria-hidden="true" />
-        {#each mainJumps as j (j.key)}<button type="button" class="tp-chip core-c" data-jump={j.key} onclick={() => jump(j.key)}>{j.label}</button>{/each}
+        {#each mainJumps as j (j.key)}<button type="button" class="tp-chip core-c" data-jump={j.key} onclick={() => jump(j.key)}>{j.label}{#if j.key === 'ready' && readyTotal && readyCount < readyTotal}<small class="core-n num"> {readyCount}/{readyTotal}</small>{/if}</button>{/each}
         {#if jumps.length > mainJumps.length}<button type="button" class="tp-chip core-c core-all" data-jump-all onclick={() => (jumpSheet = true)}>{t('All {n}', { n: jumps.length })}<ChevronRight size={14} aria-hidden="true" /></button>{/if}
       </nav>
     {/if}
@@ -433,18 +445,33 @@
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
     {@render notice?.()}
-    <!-- Tour-Ampel (Noah 05.11.2026, Touren 3a): packed, weather, bike, devices in four lines, before the trip; closed, one line.
-         Tour-Seite (Noah 24.11.2026 «1-5a»): the sentence of the old plan band «Alles bleibt änderbar» now stands inside it -->
-    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
     <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card feeds the «?» of the page; its row of jump chips «On this page» is gone (the row «All n» replaces it) -->
     <HintCard page="pack" only="line" />
     {#if trip.skipped}<p class="tp-status">{bikeTrip ? t('Not riding') : t('Not going')}</p>{/if}
     <!-- Persönliches Lernen Idee 4 (Noah 04.11.2026 «2a»): one tap says why -->
     {#if trip.skipped}<ReasonPick {trip} kind="skipped" />{/if}
+    <div class="flow">
+    <!-- Tourenplanung (Noah 30.11.2026 «4a»): 1 Route. The event, the route with its climbs and the weather of the camps come first -->
+    {#if planTop && (ev || showRoute || (camps && !ev) || (bikeTrip && bike))}
+      <div class="plan-top plan-first">
+        <div class="pcol">
+          {#if ev}<EventStart {trip} prep={prep?.prep} open={prep?.open ?? []} onopen={onprep} />{/if}
+          {#if showRoute}<RouteCard {trip} onchange={edit ? onroute : null} />{/if}
+          {#if camps && !ev}<TripWeather {trip} kind="camps" />{/if}
+        </div>
+        <div class="pcol">
+          {#if ev}<TripWeather {trip} kind="event" />{/if}
+          <!-- the bike with its bags: on a phone it comes after the conditions, right before the list (Noah 30.11.2026 «4a», step 3) -->
+          {#if bikeTrip && bike}<TripBike {trip} {stats} {bike} {photo} {trips} {items} readonly={!!over} onbag={openBag} onphoto={actions.photo} onbags={fixed ? null : () => show('bags')} />{/if}
+        </div>
+      </div>
+    {/if}
     <!-- Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): the packing list comes right after the head; the cards below it
          (power, the guess for the effort, a recipe, the tip) follow the list instead of standing in front of it -->
     <div class="tp-grid2">
       <div class="left">
+        <!-- Tourenplanung (Noah 30.11.2026 «3a»): 2 Time and weather: the best day of the week with one tap to take it -->
+        {#if bikeTrip && !fixed && !over}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
         <!-- Noah: the conditions as four fields; a tap changes them. A template is one way to start, not a must. -->
         <section class="tp-card cond" aria-label={t('Trip conditions')}>
           <div class="cgrid" class:odd={oneDay && !routeText} class:three={oneDay && !!routeText}>
@@ -634,28 +661,11 @@
         </div>
       </div>
     </div>
-    <!-- Alles fertig (Versteckte Funktionen, Noah 22.10.2026 «1a»): «Strom: reicht / reicht nicht ›» -->
-    {#if power}<PowerLine {trip} {items} />{/if}
-    <!-- Noah 29.11.2026 «3a»: the amounts of the Verpflegungsplan for the riding time, next to what the bottles carry -->
-    {#if bikeTrip}<FoodLine {trip} {items} />{/if}
-    <!-- v0.47.0 (Noah 8 a+b): the focal point of a bike trip: the drawing with the bag weights, or the setup photo -->
-    <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess for a bike tour -->
-    {#if bikeTrip}<ExpectPick {trip} {fixed} />{/if}
-    <!-- Persönliches Lernen Idee 5 (Noah 04.11.2026 «5a»): a recipe that worked, next to this tour -->
-    {#if bikeTrip}<RecipePick {trip} {fixed} />{/if}
-    <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day -->
-    <TipLine page="pack" name={t('Pack')} />
-    <!-- Ganze App neu denken, Schritt 4b (Noah 18.11.2026): the packing list comes first; route, bike, weight, stages and notes of the plan follow below it -->
+    <!-- Tourenplanung (Noah 30.11.2026 «4a»): the page follows the five questions: route (here), time and weather (conditions), packing
+         (the bike with its bags, the list, the weight), food and light, ready. Weight, stages and notes of the plan follow the list -->
     {#if planTop}
-      <div class="plan-top">
+      <div class="plan-top plan-rest">
         <div class="pcol">
-          {#if ev}<EventStart {trip} prep={prep?.prep} open={prep?.open ?? []} onopen={onprep} />{/if}
-          {#if showRoute}<RouteCard {trip} onchange={edit ? onroute : null} />{/if}
-          {#if bikeTrip && bike}<TripBike {trip} {stats} {bike} {photo} {trips} {items} readonly={!!over} onbag={openBag} onphoto={actions.photo} onbags={fixed ? null : () => show('bags')} />{/if}
-          {#if camps && !ev}<TripWeather {trip} kind="camps" />{/if}
-        </div>
-        <div class="pcol">
-          {#if ev}<TripWeather {trip} kind="event" />{/if}
           {#if trip.entries.length}<WeightCard {trip} {stats} {itemsById} onweigh={fixed ? null : weighNow} />{/if}
           {#if hasStages(trip)}<StagesCard {trip} onchange={edit ? onstages : null} />{/if}
           <!-- the rest of the planning cards sit in the groups of «More about this trip» below the packing list (PackMore) -->
@@ -666,6 +676,22 @@
     {:else}
       <PlanNotesCard {trip} {bike} {fixed} />
     {/if}
+    </div>
+    <!-- Tourenplanung (Noah 30.11.2026 «5a»): food, light and power in one card, the answer first; without the snippet the two lines stand as before -->
+    {#if reicht}{@render reicht()}{:else}
+      {#if power}<PowerLine {trip} {items} />{/if}
+      {#if bikeTrip}<FoodLine {trip} {items} />{/if}
+    {/if}
+    <!-- v0.47.0 (Noah 8 a+b): the focal point of a bike trip: the drawing with the bag weights, or the setup photo -->
+    <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess for a bike tour -->
+    {#if bikeTrip}<ExpectPick {trip} {fixed} />{/if}
+    <!-- Persönliches Lernen Idee 5 (Noah 04.11.2026 «5a»): a recipe that worked, next to this tour -->
+    {#if bikeTrip}<RecipePick {trip} {fixed} />{/if}
+    <!-- Tourenplanung (Noah 30.11.2026 «4a»): «Ready to go?» (Tour-Ampel, Noah 05.11.2026 Touren 3a) is the last of the five questions, at the end of the page;
+         how far it is stands as a mark in the row of chips at the top. The sentence «Alles bleibt änderbar» stays inside it (Noah 24.11.2026 «1-5a») -->
+    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
+    <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day -->
+    <TipLine page="pack" name={t('Pack')} />
     <PackMore {trip} {jumpBefore} weather={gWeather} before={gBefore} others={gOthers} easier={gEasier} learn={gLearn} />
   {/if}
   {#if note && sheet !== 'add'}<p class="calm-status" role="status">{note}</p>{/if}
@@ -831,19 +857,26 @@
   }
   /* Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): on every screen the packing list comes first; a phone shows the conditions
      under it, a computer beside it (Impeccable 20.10.2026 P4: the wide column on the left, the conditions on the right) */
-  .tp-grid2 > .right {
-    order: -1;
+  @media (min-width: 900px) {
+    .tp-grid2 > .right {
+      order: -1;
+    }
   }
-  /* below 900 px the cards under the list stand in one column: the weight and the bike with its bags come before the route */
+  /* Tourenplanung (Noah 30.11.2026 «4a»): below 900 px the cards stand in one column in the order of the five questions:
+     route, the conditions (time and weather), the bike with its bags, the packing list, then weight, stages and notes */
   @media (max-width: 899px) {
-    .pcol { display: contents; }
-    .pcol > :global(.es) { order: 0; }
-    .pcol > :global(.tw) { order: 1; }
-    .pcol > :global(.wc) { order: 2; }
-    .pcol > :global(.tbike) { order: 3; }
-    .pcol > :global(.rc) { order: 4; }
-    .pcol > :global(.sc) { order: 5; }
-    .pcol > :global(.pn) { order: 6; }
+    .flow { display: flex; flex-direction: column; }
+    .flow .plan-top, .flow .tp-grid2, .flow .pcol { display: contents; }
+    .flow :global(.es) { order: 0; }
+    .flow :global(.rc) { order: 1; }
+    .flow :global(.tw) { order: 2; }
+    .flow .left { order: 3; }
+    .flow :global(.tbike) { order: 4; }
+    .flow .right { order: 5; }
+    .flow :global(.wc) { order: 6; }
+    .flow :global(.sc) { order: 7; }
+    .flow :global(.pn) { order: 8; }
+    .flow :global(.es), .flow :global(.rc), .flow :global(.tw), .flow :global(.tbike), .flow :global(.wc), .flow :global(.sc), .flow :global(.pn) { margin-bottom: var(--sp-5); }
   }
   @media (min-width: 900px) {
     .tp-grid2 {

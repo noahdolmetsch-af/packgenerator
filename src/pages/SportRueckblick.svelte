@@ -18,6 +18,8 @@
   import { rangeOf, labelOf } from '../lib/flow/zeitraum.js';
   import { db } from '../lib/db.js';
   import { einheiten, looseLabel } from '../lib/flow/einheiten.js';
+  import { watchUnits } from '../lib/flow/uhreinheiten.js';
+  import { watchInput } from '../lib/flow/uhrquelle.js';
   import { USUAL_KEY, usualMap } from '../lib/flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { training, windowOf, prevWindow, buckets, grainOf, lastYearLine } from '../lib/flow/sportjahr.js';
@@ -42,11 +44,11 @@
     }
   })();
   const q = liveQuery(async () => {
-    const [log, activities, acts, usual, ticks] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY)]);
-    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map };
+    const [log, activities, acts, usual, ticks, { health, declined }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), watchInput()]);
+    return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, watch: watchUnits({ rows: health, activities, acts, log, declined }) };
   });
   const d = $derived($q);
-  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map })) : []);
+  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
   const mine = $derived(units.filter((u) => u.sport === sport));
 
   const mode = $derived(period.mode);
@@ -134,6 +136,9 @@
       <ul class="rows">
         <li><span class="nm"><i class="dot st"></i>{t('Strava')}</span><b class="num">{tn(from.strava, '{n} unit|sr', '{n} units|sr')}</b></li>
         <li><span class="nm"><i class="dot hd"></i>{t('By hand|sr')}</span><b class="num">{tn(from.hand, '{n} unit|sr', '{n} units|sr')}</b></li>
+        {#if from.fitbit}
+          <li><span class="nm"><i class="dot hd"></i>{t('Fitbit watch|hv')}</span><b class="num">{tn(from.fitbit, '{n} unit|sr', '{n} units|sr')}</b></li>
+        {/if}
       </ul>
       <p class="hint">{t('A unit by hand can be changed: day, duration, place.')}</p>
     </section>

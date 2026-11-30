@@ -229,7 +229,7 @@ export default {
   'See the history': 'Verlauf ansehen',
   'Where the values come from': 'Woher die Werte kommen',
   'you enter it when the question comes': 'du trägst ein, wenn die Frage kommt',
-  'tested: steps, sleep, resting pulse, HRV · with the connection to Fitbit': 'getestet: Schritte, Schlaf, Ruhepuls, HRV · mit der Verbindung zu Fitbit',
+  'tested: steps, sleep, resting pulse, HRV · with the connection to Fitbit': 'getestet: Schritte, Schlaf, Ruhepuls, HFV · mit der Verbindung zu Fitbit',
   'active zone minutes, oxygen, weight': 'Aktivzonenminuten, Sauerstoff, Gewicht',
   'e.g. screen time, Samsung Health: a web app cannot reach these data': 'z.B. Bildschirmzeit, Samsung Health: eine Web-App kommt nicht an diese Daten',
   'Answer kinds': 'Antwort-Arten',

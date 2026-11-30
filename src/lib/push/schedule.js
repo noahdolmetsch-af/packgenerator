@@ -51,6 +51,10 @@ export const FOG_SPOTS = 8;
 /** «Nachttemperatur am Abend» (Noah 06.11.2026 «5a», «push ja»): the next 7 evenings at 19:00, all year, for the home place; off until switched on. */
 export const NIGHT_DAYS = 7;
 export const NIGHT_AT = '19:00';
+/** «HFV in den Vordergrund» (Noah 29.11.2026 «2b»): the next 3 mornings the server asks Fitbit for the night's HRV from 07:30 (every 30 min until 11:00) and says it once when it is high. */
+export const HFV_DAYS = 3;
+export const HFV_AT = '07:30';
+export const HFV_UNTIL = '11:00';
 export const DAY_AT = '08:00';
 export const BACKUP_AT = '19:00';
 export const EVE_STD = 19 * 60;
@@ -106,6 +110,8 @@ export const KINDS = [
   { key: 'fog', label: 'Fog line in the morning', hint: 'From October to February at 07:00: how high the low fog reaches and where the sun is, or «no fog». Needs your home place.' },
   // «Nachttemperatur am Abend» sits after it for the same reason
   { key: 'night', label: 'Night temperature in the evening', hint: 'Every evening at 19:00: how low it gets tonight, with a word on frost or a change against last night. Needs your home place.' },
+  // «HFV in den Vordergrund» (Noah «2b») sits after it for the same reason; off until switched on, like every kind except the fog line
+  { key: 'hfv', label: 'High HRV in the morning', hint: 'When your HRV of the night is high (the limit of the HRV hint): one message in the morning, even when the app is closed. The server asks Fitbit and does not keep the value. Needs Fitbit connected.' },
 ];
 
 /**
@@ -116,7 +122,7 @@ export const PUSH_GROUPS = [
   { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
-  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'challengeask', 'ziele', 'own', 'note', 'backup'] },
+  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv'] },
 ];
 /** Paket H (#90): the shopping and charging reminder comes this many days before the trip. */
 export const SHOP_BEFORE = 2;
@@ -284,6 +290,15 @@ export function buildList(data) {
         if (at > ms) weather.push({ key: `night:${day}`, at, date: day, lat: home.lat, lon: home.lon, title: t('Night temperature'), url: '#/wetter', only: ['night'] });
       }
   }
+  const hfv = [];
+  // the limit comes from readData (home/hfv-data.js); without it (the hint on Today is off) the server asks for nothing
+  if (on('hfv') && Number.isFinite(data.hfvLimit))
+    for (let d = 0; d < HFV_DAYS; d++) {
+      const day = addDays(today, d);
+      const until = atMs(day, HFV_UNTIL);
+      if (until <= ms) continue;
+      hfv.push({ key: `hfv:${day}`, at: Math.max(atMs(day, HFV_AT), ms), until, date: day, limit: data.hfvLimit, title: t('High HRV'), body: t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: '{v}', min: '{min}' }), url: '#/' });
+    }
   const watch = [];
   if (on('wxwatch')) {
     const home = data.settings?.homePlace;
@@ -466,5 +481,5 @@ export function buildList(data) {
     better: t('From {day} it looks better.', { day: '{day}' }),
     wdays: [4, 5, 6, 7, 8, 9, 10].map((d) => new Date(Date.UTC(2026, 0, d, 12)).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' })), // Sun … Sat
   };
-  return { items: out, weather, watch, rain, air: on('air') ? airPrefs(data.settings?.air) : null, texts, hotC };
+  return { items: out, weather, watch, rain, hfv, air: on('air') ? airPrefs(data.settings?.air) : null, texts, hotC };
 }

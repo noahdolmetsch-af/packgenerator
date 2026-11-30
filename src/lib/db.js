@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { TEST_MODE, TEST_DB } from './testmodus.js';
 import { trackSync } from './sync/track.js';
 import { watchDeletes } from './trash/capture.js';
 import { maintainLite } from './actlite.js';
@@ -263,4 +264,4 @@ export function createDb(name = 'pack-generator') {
 }
 
 /** The one database the app uses. */
-export const db = createDb();
+export const db = createDb(TEST_MODE ? TEST_DB : 'pack-generator'); // «Testkopie» (?test): its own database

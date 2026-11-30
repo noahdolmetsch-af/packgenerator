@@ -16,7 +16,7 @@ export default {
   de: {
     'Experiments with a value': 'Experimente mit Messwert',
     'A try can now measure one value, for example sleep or resting pulse. The look back shows the mean during the try against the days before, with the range, and says plainly when the difference is within the normal swing.': 'Ein Versuch kann jetzt einen Wert messen, zum Beispiel Schlaf oder Ruhepuls. Der Rückblick zeigt den Mittelwert während des Versuchs gegen die Tage davor, mit Spannweite, und sagt klar, wenn der Unterschied innerhalb der normalen Schwankung liegt.',
-    'A new try: pick «Measure it with a value» (sleep, resting pulse, HRV, how you feel …)': 'Neuer Versuch: wähle «Mit einem Wert messen» (Schlaf, Ruhepuls, HRV, wie es dir geht …)',
+    'A new try: pick «Measure it with a value» (sleep, resting pulse, HRV, how you feel …)': 'Neuer Versuch: wähle «Mit einem Wert messen» (Schlaf, Ruhepuls, HFV, wie es dir geht …)',
     'Ich › Ruhig › Versuche, the form of a new try.': 'Ich › Ruhig › Versuche, das Formular eines neuen Versuchs.',
     'On every day of the try the card shows: before, during, the difference and an honest word on it': 'An jedem Tag des Versuchs zeigt die Karte: davor, währenddessen, den Unterschied und ein ehrliches Wort dazu',
     'Ich › Ruhig › Versuche; the comparison appears on a try that has a value.': 'Ich › Ruhig › Versuche; der Vergleich erscheint bei einem Versuch mit Wert.',

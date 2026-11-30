@@ -1,8 +1,11 @@
 // Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
-import { watchActs, withWatch } from '../src/lib/flow/uhreinheiten.js';
+import { watchActs, withWatch, watchUnits } from '../src/lib/flow/uhreinheiten.js';
 import { sessionState } from '../src/lib/training/inhalt/inhalt-woche.js';
 import { moveSuggestions } from '../src/lib/training/plans.js';
+import { einheiten, summe } from '../src/lib/flow/einheiten.js';
+import { training } from '../src/lib/flow/sportjahr.js';
+import { idOf } from '../src/lib/flow/fitbittraining.js';
 
 const ride = { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '17:06', end: '18:00', min: 54, hr: 141 };
 const rows = [{ date: '2026-11-25', exercises: [ride, { type: 'WALKING', name: 'Gehen', start: '08:00', end: '08:40', min: 40 }] }];
@@ -44,5 +47,41 @@ describe('uhreinheiten: the watch in the plan comparison', () => {
   it('without the watch a day of nothing is missed as before', () => {
     const s = { id: 'p1', day: '2026-11-25', kind: 'bike', mins: 60, zone: 2 };
     expect(sessionState(s, [], '2026-11-27', null).state).toBe('missed');
+  });
+});
+
+describe('uhreinheiten: the watch in the evaluations of Auswerten', () => {
+  const tennis = { type: 'TENNIS', name: 'Tennis', start: '18:30', end: '19:40', min: 70, hr: 128 };
+  const trows = [{ date: '2026-11-24', exercises: [tennis, { type: 'WALKING', name: 'Gehen', start: '08:00', end: '08:40', min: 40 }] }];
+  const flowActs = [{ id: 'tennis', name: 'Tennis', ring: 'move', goals: [] }];
+  const base = { rows: trows, activities: [], acts: flowActs, log: [], declined: [] };
+
+  it('a workout nothing else counts is a measured unit of its activity, a walk is not', () => {
+    const list = watchUnits(base);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ day: '2026-11-24', actId: 'tennis', sport: 'tennis', min: 70, minQuelle: 'gemessen', quelle: 'fitbit', ring: 'move' });
+  });
+  it('einheiten takes the units along, and the hours of the sport grow by them', () => {
+    const none = summe(training(einheiten({ acts: flowActs })));
+    const withIt = summe(training(einheiten({ acts: flowActs, watch: watchUnits(base) })));
+    expect(none.gemessen).toBe(0);
+    expect(withIt).toMatchObject({ gemessen: 70, n: 1 });
+  });
+  it('a workout that is ticked already, or whose activity is ticked that day, is not counted twice', () => {
+    const tick = { id: idOf('2026-11-24', tennis), day: '2026-11-24', actId: 'tennis', via: 'fitbit', n: 1, min: 70 };
+    expect(watchUnits({ ...base, log: [tick] })).toEqual([]);
+    expect(watchUnits({ ...base, log: [{ id: 'x1', day: '2026-11-24', actId: 'tennis', n: 1 }] })).toEqual([]);
+  });
+  it('«Nicht zählen» stays out, the same session on Strava stays out', () => {
+    expect(watchUnits({ ...base, declined: [idOf('2026-11-24', tennis)] })).toEqual([]);
+    const strava = { id: '9', day: '2026-11-24', time: '18:35', type: 'Tennis', kind: 'other', movingS: 4000, elapsedS: 4100 };
+    expect(watchUnits({ ...base, activities: [strava] })).toEqual([]);
+  });
+  it('a type without an activity is a sport of its own, named by the watch', () => {
+    const rows2 = [{ date: '2026-11-24', exercises: [{ type: 'KITESURF', name: 'Kitesurfen', start: '10:00', end: '11:00', min: 60 }] }];
+    const [u] = watchUnits({ ...base, rows: rows2 });
+    expect(u).toMatchObject({ actId: null, quelle: 'fitbit', min: 60 });
+    expect(u.sport.startsWith('watch:')).toBe(true);
+    expect(u.stravaType).toBe('Kitesurfen');
   });
 });

@@ -20,6 +20,20 @@ describe('a bottle cage that holds gear', () => {
   });
 });
 
+describe('night glasses in the night hint (Noah 30.11.2026 «3a»)', () => {
+  it('finds the yellow glasses whatever category they sit in and keeps the sunglasses apart', () => {
+    const night = own('g1', 'Night glasses', { category: 'rain' });
+    expect(WORDS.nightglasses(night)).toBe(true);
+    expect(WORDS.nightglasses(own('g2', 'Nachtbrille gelb'))).toBe(true);
+    expect(WORDS.nightglasses(own('g3', 'Sonnenbrille Petzl'))).toBe(false);
+    expect(WORDS.sunglasses(night)).toBe(false);
+    const trip = { id: 't', startDate: '2026-11-07', days: 1, rideStart: ['15:00'], hours: 5, entries: [] };
+    const want = lightTip(trip, [night], place).want;
+    expect(want.map((w) => w.kind)).toEqual(['lamp', 'vest', 'nightglasses']);
+    expect(want[2]).toMatchObject({ item: { id: 'g1' }, onList: false });
+  });
+});
+
 describe('light on a night tour', () => {
   const strip = own('s1', 'Leuchtstreifen Arm (Stoff)', { category: 'light' });
   const lamp = own('l1', 'Velolicht vorne');

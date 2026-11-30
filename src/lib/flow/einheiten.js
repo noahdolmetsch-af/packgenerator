@@ -4,7 +4,7 @@
  * (Sportjahr, review per sport) read both together. Only reading: nothing new is saved, nothing is written into a tick.
  *
  * A unit: { id, day, at, actId | null, sport, ring, name?, min | null, minQuelle: 'gemessen' | 'ca.' | null,
- *           quelle: 'strava' | 'timer' | 'hand' | 'plan' | 'weg' | 'tp', km?, hm?, hr?, stravaId?, feel? }
+ *           quelle: 'strava' | 'timer' | 'hand' | 'plan' | 'weg' | 'tp' | 'fitbit', km?, hm?, hr?, stravaId?, feel? }
  *
  * - A Strava tick (via 'strava', stravaId) and its Strava activity are ONE unit (never counted twice); the numbers
  *   (km, hm, heart rate, time) come from the activity.
@@ -35,9 +35,10 @@ const looseId = (a) => `strava:${sportKey(a.type, !!a.trainer)}`;
 
 /**
  * activities: db.activities; acts: flowActs; log: flowLog; usual: the setting sport.usualMin; map: the choice of
- * the Strava table (strava.ticks.map). → units, oldest first.
+ * the Strava table (strava.ticks.map); watch: ready-made units of the watch's own workouts (uhreinheiten.js watchUnits, source 'fitbit',
+ * default none). → units, oldest first.
  */
-export function einheiten({ log = [], activities = [], acts = [], usual = {}, map = {} } = {}) {
+export function einheiten({ log = [], activities = [], acts = [], usual = {}, map = {}, watch = [] } = {}) {
   const actOf = new Map(acts.map((a) => [a.id, normAct(a)]));
   const stravaById = new Map(activities.map((a) => [String(a.id), a]));
   const used = new Set();
@@ -119,6 +120,9 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     if (s.hr) u.hr = s.hr;
     units.push(u);
   }
+
+  // 3. the workouts of the watch that nothing else counts (uhreinheiten.js watchUnits; only the evaluations of Auswerten pass them)
+  for (const w of watch) units.push(w);
   return units.sort((x, y) => x.day.localeCompare(y.day) || x.at.localeCompare(y.at) || x.id.localeCompare(y.id));
 }
 

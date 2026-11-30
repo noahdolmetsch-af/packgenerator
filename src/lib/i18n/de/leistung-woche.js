@@ -12,6 +12,9 @@ export default {
   'Wk|unit': 'KW',
   'Load per week (power, else Relative Effort). Light = this week until today.': 'Belastung pro Woche (Leistung, sonst Relative Effort). Hell = diese Woche bis heute.',
   'Wk {list} without activity.': 'KW {list} ohne Aktivität.',
+  'Wk {list}: activities, but no load value.': 'KW {list}: Aktivitäten, aber ohne Belastungswert.',
+  'Without load value': 'Ohne Belastungswert',
+  'Activities without power and without Relative Effort (for example a workout only your watch recorded) count in the number of activities, but add no load. Plain walks of the watch are no training and do not count.': 'Aktivitäten ohne Leistung und ohne Relative Effort (zum Beispiel ein Training, das nur deine Uhr aufgezeichnet hat) zählen in der Zahl der Aktivitäten, geben aber keine Belastung. Einfache Spaziergänge der Uhr sind kein Training und zählen nicht.',
   // TR7e Leistungskurve
   'best mean power per duration': 'beste Ø Leistung pro Dauer',
   '{n} s|span': '{n} s',
@@ -29,7 +32,8 @@ export default {
     'Watt pro Herzschlag auf ruhigen Fahrten: heute {now}, im {month} {then}. Nur Fahrten mit Leistungsmesser und Puls.',
   '{n} calm rides; trend from {then} to {now} W per beat': '{n} ruhige Fahrten; Trend von {then} auf {now} W pro Schlag',
   // TR7f Monat gegen Monat, Jahr gegen Jahr
-  'choosable, first: last against the one before': 'wählbar, Standard: letzter gegen vorletzten',
+  'choosable, first: this month against the one before': 'wählbar, Standard: dieser Monat gegen den Monat davor',
+  'Both months only up to day {n}, so the comparison is fair.': 'Beide Monate nur bis zum {n}., damit der Vergleich fair ist.',
   'First month': 'Erster Monat',
   'Second month': 'Zweiter Monat',
   'against|compare': 'gegen',

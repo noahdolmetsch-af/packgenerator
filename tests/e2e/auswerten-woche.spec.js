@@ -8,11 +8,11 @@ import { ready } from './settle.js';
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 const P = 'test_data_wo_';
 
-function rows() {
+function rows(watch = null) {
   const healthDays = [];
   for (let i = 0; i < 150; i++) {
     const date = addDays(TODAY, -i);
-    healthDays.push({ date, azm: 20, restingHr: 50 + (i % 4), hrvMs: 70 + (i % 9), steps: 9000, sleep: { asleepMin: 400 + (i % 6) * 12, deepMin: 70, remMin: 90, lightMin: 230, awakeMin: 25, start: '23:05', end: '06:55', efficiency: 90 }, spo2: 95, breath: 14, kcal: 2300, kcalActive: 600, hrMax: 150, src: 'google', at: `${date}T08:00:00Z` });
+    healthDays.push({ date, azm: 20, ...(watch && i === watch.i ? { exercises: watch.exercises } : {}), restingHr: 50 + (i % 4), hrvMs: 70 + (i % 9), steps: 9000, sleep: { asleepMin: 400 + (i % 6) * 12, deepMin: 70, remMin: 90, lightMin: 230, awakeMin: 25, start: '23:05', end: '06:55', efficiency: 90 }, spo2: 95, breath: 14, kcal: 2300, kcalActive: 600, hrMax: 150, src: 'google', at: `${date}T08:00:00Z` });
   }
   const act = (id, day, kind, type, km, movingS) => ({
     id: `${P}${id}`, day, time: '07:10', start: `${day}T05:10:00Z`, name: `${P}${id}`, type, kind, km, hm: 300, movingS, elapsedS: movingS + 300, gearId: null,
@@ -23,7 +23,7 @@ function rows() {
   return { healthDays, activities };
 }
 
-async function open(page, context, hash) {
+async function open(page, context, hash, watch = null) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await page.clock.install({ time: new Date(D0) });
@@ -31,7 +31,7 @@ async function open(page, context, hash) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#/flow');
   await ready(page);
-  await put(page, rows());
+  await put(page, rows(watch));
   await page.goto(`./${hash}`);
   await page.reload();
   await ready(page);
@@ -68,4 +68,13 @@ test('Heute: the question «What did I do?» leads to Woche', async ({ page, con
   await open(page, context, '#/auswerten');
   await page.locator('[data-question="trained"]').click();
   await expect(page.locator('[data-page="auswerten-woche"]')).toBeVisible();
+});
+
+test('Woche: a workout that only the watch recorded counts in the hours and the sports (Noah «Auswerten ebenfalls» 30.11.2026)', async ({ page, context }) => {
+  const watch = { i: 4, exercises: [{ type: 'TENNIS', name: 'Tennis', start: '18:30', end: '19:40', min: 70, hr: 128 }, { type: 'WALKING', name: 'Gehen', start: '08:00', end: '08:40', min: 40 }] };
+  await open(page, context, '#/auswerten/woche', watch);
+  const leg = page.locator('[data-woche-legend]');
+  await expect(leg).toContainText(T('Tennis'));
+  await expect(leg).not.toContainText('Gehen');
+  await expect(leg).toContainText(T('Run|kind'));
 });

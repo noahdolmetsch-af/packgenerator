@@ -11,6 +11,7 @@
   import { t, locale } from '../../i18n.svelte.js';
   import { weight } from '../../weight.svelte.js';
   import { ftpMonths, hardRecently, FTP_MONTHS } from './inhalt-woche.js';
+  import { fixedFtp, ftpSource } from '../../strava/ftpstate.js';
 
   let { acts = [], today = '' } = $props();
   const months = $derived(today ? ftpMonths(acts, today, weight.entries) : []);
@@ -18,6 +19,8 @@
   const has = $derived(pts.length > 0);
   const now = $derived(months.at(-1) ?? null);
   const first = $derived(pts[0] ?? null);
+  // the FTP in use (set by hand or from Strava) is another number than this card's: say which is which (Noah «a» 30.11.2026)
+  const set = $derived(fixedFtp());
   const hard = $derived(today ? hardRecently(acts, today) : null);
   const f1 = (v) => Number(v).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const monthName = (ym, month = 'short') => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString(locale(), { month, timeZone: 'UTC' });
@@ -39,6 +42,9 @@
         {#if now?.ftp}<li data-ftp-now><span>{t('Today')}</span><b>{value(now)}</b></li>{/if}
         {#if first && first.ym !== now?.ym}<li data-ftp-first><span>{monthName(first.ym, 'long')} {first.ym.slice(0, 4)}</span><b>{value(first)}</b></li>{/if}
       </ul>
+      {#if set && now?.ftp && set !== now.ftp}
+        <p class="cap" data-ftp-set>{ftpSource() === 'own' ? t('Your set FTP of {w} W sets your zones and loads; this card shows what your rides say.', { w: set }) : t('The FTP of {w} W from Strava sets your zones and loads; this card shows what your rides say.', { w: set })}</p>
+      {/if}
       {#if hard === false}
         <p class="ft-hint" data-ftp-hint>{t('No full 20-minute hard effort for 6 weeks: the estimate is uncertain.')}</p>
       {/if}

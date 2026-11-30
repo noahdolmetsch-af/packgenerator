@@ -20,9 +20,9 @@ test('Training: «Dein Stand» stands once there is something to say, and leads 
   await page.getByRole('button', { name: T('Save'), exact: true }).first().click();
   const card = page.locator('[data-section="stand"]');
   await expect(card.getByRole('heading', { level: 2, name: T('Your status') })).toBeVisible();
-  await expect(card.locator('[data-stand="hours"]')).toHaveAttribute('href', '#/flow/review');
+  await expect(card.locator('[data-stand="hours"]')).toHaveAttribute('href', '#/auswerten/woche');
   await expect(card.locator('[data-stand="hours"]')).toContainText('8');
   await card.locator('[data-stand="hours"]').click();
-  await expect(page).toHaveURL(/#\/flow\/review/);
+  await expect(page).toHaveURL(/\#\/auswerten\/woche/);
   expect(errors).toEqual([]);
 });

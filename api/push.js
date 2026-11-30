@@ -25,7 +25,8 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { route, json, ApiError, pick, redis, redisEnv, NO_STORAGE, API_BASE, APP_ORIGIN } from './_lib/core.js';
 import { KEYS, hash, bearer as bearerOf } from './_lib/oauth.js';
 import { newVapidKeys, vapidOk, sendPush } from './_lib/webpush.js';
-import { devKey, cleanSub, cleanList, nextAt, split, weatherReasons, forecastUrl, weatherMessage, KEEP_S, keepWatch, watchUrl, watchVerdict, watchNews, watchMessage, zurichDay, WATCH_EVERY_MS, keepRain, placeNow, rainUrl, rainSoon, rainMessage, RAIN_EVERY_MS, RAIN_QUIET_MS, airUrl, airVerdict, airText, fogUrl, fogVerdict, fogMessage, nightUrl, nightVerdict, nightMessage } from './_lib/push.js';
+import { readHrv as readHrvOf } from './_lib/googlehrv.js';
+import { devKey, cleanSub, cleanList, keepHfv, hfvStep, HFV_DONE_KEEP, nextAt, split, weatherReasons, forecastUrl, weatherMessage, KEEP_S, keepWatch, watchUrl, watchVerdict, watchNews, watchMessage, zurichDay, WATCH_EVERY_MS, keepRain, placeNow, rainUrl, rainSoon, rainMessage, RAIN_EVERY_MS, RAIN_QUIET_MS, airUrl, airVerdict, airText, fogUrl, fogVerdict, fogMessage, nightUrl, nightVerdict, nightMessage } from './_lib/push.js';
 
 /** Compare two codes in constant time (their hashes, so the length does not leak); empty never matches. */
 export function sameToken(given, want) {
@@ -38,6 +39,7 @@ export function pushEnv(e = process.env) {
   return {
     vapid: { publicKey: pick('VAPID_PUBLIC_KEY', e), privateKey: pick('VAPID_PRIVATE_KEY', e), subject: pick('VAPID_SUBJECT', e) || DEFAULT_SUBJECT },
     tickKey: pick('PUSH_TICK_KEY', e),
+    google: { clientId: pick('GOOGLE_CLIENT_ID', e), clientSecret: pick('GOOGLE_CLIENT_SECRET', e) },
     ...redisEnv(e),
   };
 }
@@ -89,7 +91,7 @@ export async function needOwner(request, store, cfg) {
 }
 const tokenOk = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(t);
 
-export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(...a), now = () => Date.now(), send = sendPush, makeKeys = newVapidKeys } = {}) {
+export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(...a), now = () => Date.now(), send = sendPush, makeKeys = newVapidKeys, readHrv = readHrvOf } = {}) {
   async function setup() {
     const base = env();
     const store = redis(base, doFetch);
@@ -162,6 +164,25 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
           else if (status >= 200 && status < 300) sent++;
           else keepWx.push(w);
         }
+      // «HFV in den Vordergrund»: the night's HRV asked of Fitbit once per morning, said once when it is high; the value is never kept
+      const keepHfvList = [];
+      const hfvDone = [...(rec.hfvDone ?? [])];
+      for (const h of rec.hfv ?? []) {
+        if (gone || h.at > t || hfvDone.includes(h.date)) {
+          if (!hfvDone.includes(h.date)) keepHfvList.push(h);
+          continue;
+        }
+        const step = hfvStep(h, t > h.until ? null : await readHrv({ cfg, store, doFetch, now: () => t, date: h.date }), t);
+        if (step.act === 'wait') keepHfvList.push({ ...h, at: step.at });
+        else if (step.act === 'send') {
+          const status = await send(rec.sub, step.msg, cfg.vapid, { doFetch, now: t }).catch(() => 0);
+          if (status === 404 || status === 410) gone = true;
+          else if (status >= 200 && status < 300) {
+            sent++;
+            hfvDone.push(h.date);
+          } else keepHfvList.push(h); // try again on the next tick (until the window is over)
+        } else hfvDone.push(h.date); // looked and not high, or the window is over: dealt with
+      }
       // Wetter-Wecker (Paket G): each planned tour twice a day until the day before; tell only news
       const today = zurichDay(t);
       const keepWatchList = [];
@@ -217,7 +238,7 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
       if (gone) {
         await store.del(k);
         await store.cmd('SREM', DEVS, k);
-      } else await store.set(k, JSON.stringify({ ...rec, items: keepItems, weather: keepWx, watch: keepWatchList, rain: keepRainList }), KEEP_S);
+      } else await store.set(k, JSON.stringify({ ...rec, items: keepItems, weather: keepWx, watch: keepWatchList, rain: keepRainList, hfv: keepHfvList, hfvDone: hfvDone.sort().slice(-HFV_DONE_KEEP) }), KEEP_S);
     }
     return { sent, next: await renext(store) };
   }
@@ -262,10 +283,11 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
           const prev = await read(store, k);
           list.watch = keepWatch(list.watch, prev?.watch);
           list.rain = keepRain(list.rain, prev?.rain);
-          await store.set(k, JSON.stringify({ sub, ...list, updated: now() }), KEEP_S);
+          list.hfv = keepHfv(list.hfv, prev?.hfv, prev?.hfvDone);
+          await store.set(k, JSON.stringify({ sub, ...list, hfvDone: prev?.hfvDone ?? [], updated: now() }), KEEP_S);
           await store.cmd('SADD', DEVS, k);
           const next = await renext(store);
-          return json(request, 200, { ok: true, items: list.items.length, weather: list.weather.length, watch: list.watch.length, next });
+          return json(request, 200, { ok: true, items: list.items.length, weather: list.weather.length, watch: list.watch.length, hfv: list.hfv.length, next });
         }
         if (body.a === 'test') {
           const rec = await read(store, k);

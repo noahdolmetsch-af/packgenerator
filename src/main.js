@@ -1,5 +1,7 @@
 // Kern verkleinern (Noah 30.10.2026): the German texts are separate files (about 3 MB). A German app loads them first and
 // only then the app itself, so every text that a module builds while it loads is German too (start.js is the app).
+// «Testkopie» (?test, testmodus.js): first of all, before any file reads localStorage or asks the server
+import './lib/testboot.js';
 import { lang, loadDe } from './lib/i18n.svelte.js';
 import { installDoubleTapGuard } from './lib/ui/doubletap.js';
 

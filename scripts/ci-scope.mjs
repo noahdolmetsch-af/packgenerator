@@ -2,8 +2,12 @@
 // - docs, news files, German text files, unit tests: no phone tests of their own (Noah: «Texte lösen nichts aus»).
 // - whole spec files in the PR: these specs.
 // - app code and styles: the specs of the pages the changed files end in (scripts/ci-map.mjs, from the app's own
-//   imports) plus the Kern. A file that every page loads or that ends nowhere we understand now runs the Kern
-//   alone (the quick check, about 10 minutes), no longer everything.
+//   imports) plus the Kern. A file that every page loads or that ends nowhere we understand adds nothing of its
+//   own (the Kern covers it), no longer everything.
+// - Noah 30.11.2026 «Ja» (thread «Wackel-Tests», question a): the map is asked per changed file, so a start file in
+//   the PR no longer throws away the specs of the PR's other files (PR 1904: v0490 and trips-0301 did not run); and
+//   when the specs of all files together are more than MAX_SPECS, every spec runs (as the comment on MAX_SPECS always
+//   said), no longer the Kern alone (PR 1908: 345 specs, only 16 ran).
 // - «Schwer» (HEAVY): data, backup, sync, storage, import/export, api/, build and workflow files, and anything we
 //   do not understand: everything runs, as before.
 // - Noah 24.11.2026 «a» (thread «Tests schneller machen»): a «Schwer» PR no longer runs everything on every push. Until it
@@ -66,11 +70,22 @@ export const CORE_SPECS = [
 ];
 /** More mapped specs than this: just run everything (it shards the same, and the map is not a gain). */
 export const MAX_SPECS = 250;
+
+/**
+ * The specs the changed app files touch, asked one file at a time: a file the map does not know (a start file, a new
+ * file, a page without an address: `null`) adds nothing, but no longer cancels the specs of the PR's other files.
+ * Returns the sorted, unique specs.
+ */
+export function mappedPerFile(code, map) {
+  const out = new Set();
+  for (const f of code) for (const spec of map([f]) ?? []) out.add(spec);
+  return [...out].sort();
+}
 /** One phone part per this many specs (at most 5 parts): a PR with a few specs does not take 5 computers. */
 export const SPECS_PER_PART = 20;
 
 /** `map(changedAppFiles)` → the specs they touch, or null (= unknown). Without it app code is not decided yet ('all'). */
-export function scope(files, map = null) {
+export function scope(files, map = null, everySpec = allSpecFiles) {
   const list = files.map((f) => f.trim()).filter(Boolean);
   if (!list.length) return { mode: 'all', specs: [], parts: 5 };
   // data, backup, sync, storage, api, build: the full check on every PR (Noah 22.11.2026 «a»); docs, news, German texts
@@ -83,9 +98,13 @@ export function scope(files, map = null) {
   // something that is neither app code, a style, docs nor a spec: not understood, run everything
   if (rest.some((f) => !APP_CODE.some((re) => re.test(f)) && !VIEW.some((re) => re.test(f)))) return { mode: 'all', specs: [], parts: 5 };
   if (!map) return { mode: 'all', specs: [], parts: 5 }; // the caller builds the map and asks again
-  // a start file, a file that ends nowhere or a file that reaches (nearly) every spec: the Kern alone is the quick check
-  let mapped = code.length ? map(code) : [];
-  if (!mapped || mapped.length > MAX_SPECS) mapped = [];
+  // a start file or a file that ends nowhere adds nothing of its own (the Kern covers it); the other files of the PR still count
+  const mapped = code.length ? mappedPerFile(code, map) : [];
+  // nearly every spec is touched: just run them all (the specs, not «Schwer»: no label «voll» is asked for)
+  if (mapped.length > MAX_SPECS) {
+    const every = [...new Set([...everySpec(), ...specs])].sort();
+    return { mode: 'specs', specs: every, parts: partsFor(every) };
+  }
   const all = [...new Set([...CORE_SPECS, ...specs, ...mapped])].sort();
   return { mode: 'specs', specs: all, parts: partsFor(all) };
 }
@@ -115,8 +134,8 @@ export function quickStage(files, map = null, all = allSpecFiles()) {
   const list = files.map((f) => f.trim()).filter(Boolean);
   const own = list.filter((f) => SPEC.test(f));
   const code = list.filter((f) => APP_CODE.some((re) => re.test(f)) && !SPEC.test(f));
-  let mapped = map && code.length ? map(code) : [];
-  if (!mapped || mapped.length > MAX_SPECS) mapped = [];
+  let mapped = map && code.length ? mappedPerFile(code, map) : [];
+  if (mapped.length > MAX_SPECS) mapped = []; // the quick stage stays quick; the label «voll» runs everything
   const data = all.filter((f) => DATA_SPEC_NAME.test(f.slice(f.lastIndexOf('/') + 1)));
   const specs = [...new Set([...CORE_SPECS, ...own, ...mapped, ...data])].sort();
   return { mode: 'specs', specs, parts: partsFor(specs) };

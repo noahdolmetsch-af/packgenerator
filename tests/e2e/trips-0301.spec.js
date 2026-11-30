@@ -232,22 +232,23 @@ test('N8, N9: rename a past trip in its band; past trips are easy to find', asyn
   // v0.40.0: a row per past trip; its band opens from the debrief page.
   await page.locator('table.tt tbody tr').filter({ hasText: 'test_data_gtp_ Alt' }).getByRole('link').first().click();
   const band = page.locator('.trip-band');
-  await band.getByRole('button', { name: 'test_data_gtp_ Alt' }).click();
+  // the band has a favourite star since PR 1904; its name holds the trip name, so the name button is matched exactly
+  await band.getByRole('button', { name: 'test_data_gtp_ Alt', exact: true }).click();
   const field = band.getByRole('textbox', { name: T('Trip name') });
   await field.fill('test_data_gtp_ Seerunde');
   await field.press('Enter');
   await expect(band.getByRole('heading', { name: 'test_data_gtp_ Seerunde' })).toBeVisible();
   await expect.poll(async () => (await table(page, 'trips')).find((x) => x.id === 'gtp-old').title).toBe('test_data_gtp_ Seerunde');
   // Escape keeps the name; an empty name is not saved; leaving the field saves.
-  await band.getByRole('button', { name: 'test_data_gtp_ Seerunde' }).click();
+  await band.getByRole('button', { name: 'test_data_gtp_ Seerunde', exact: true }).click();
   await field.fill('');
   await field.press('Escape');
-  await band.getByRole('button', { name: 'test_data_gtp_ Seerunde' }).click();
+  await band.getByRole('button', { name: 'test_data_gtp_ Seerunde', exact: true }).click();
   await field.fill('');
   await field.blur();
   await expect(band.getByRole('heading', { name: 'test_data_gtp_ Seerunde' })).toBeVisible();
   expect((await table(page, 'trips')).find((x) => x.id === 'gtp-old').title).toBe('test_data_gtp_ Seerunde');
-  const box = await band.getByRole('button', { name: 'test_data_gtp_ Seerunde' }).boundingBox();
+  const box = await band.getByRole('button', { name: 'test_data_gtp_ Seerunde', exact: true }).boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   expect(errors).toEqual([]);

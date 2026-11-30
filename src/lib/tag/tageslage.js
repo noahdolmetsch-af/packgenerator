@@ -3,7 +3,7 @@
  * function gets its day. It is used by the card «Für heute» on Heute (today, or tomorrow in the evening), by the card «Gestern»
  * (its tip) and, later, by Abenteuer «Diese Woche passt» (one call per day of the week).
  *
- *   tageslage({ day, hour, level, mut, passt, azm, dry, dryNext, ruf, plan, planNext })
+ *   tageslage({ day, hour, level, mut, passt, azm, hfv, dry, dryNext, ruf, plan, planNext })
  *     → { day, phase, base, level, shift: { mut, learned }, card, plan, clash }
  *
  * level: 'rest' | 'easy' | 'normal' | 'hard' (readiness().level) or null without values.
@@ -66,7 +66,7 @@ function morgen({ plan, dryNext }) {
   return { kind: 'next-open', title: 'Tomorrow is open', body: 'Nothing is planned yet.', mainLabel: 'Show the week', mainHref: '#/week', text: 'Tomorrow is open.', href: '#/week' };
 }
 
-export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt = [], azm = null, dry = null, dryNext = null, ruf = null, plan = [], planNext = [] } = {}) {
+export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt = [], azm = null, hfv = false, dry = null, dryNext = null, ruf = null, plan = [], planNext = [] } = {}) {
   const phase = phaseOf(hour);
   const stepMut = mutOf(mut) === 'careful' ? -1 : mutOf(mut) === 'bold' ? 1 : 0;
   const stepLearned = learnedShift(passt, day);
@@ -76,7 +76,7 @@ export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt 
   if (phase === 'gone') return { ...base, card: null };
   if (phase === 'tomorrow') return { ...base, card: morgen({ plan: openPlan(planNext, shiftDays(day, 1)), dryNext }) };
   // 4a: on a wet or tired day there is always something concrete; a day with no value or nothing special is «go as planned»
-  const card = tagesSatz({ level: shifted, azm, dry, ruf }) ?? (dry === false ? WET : STEADY);
+  const card = tagesSatz({ level: shifted, azm, hfv, dry, ruf }) ?? (dry === false ? WET : STEADY);
   return { ...base, card, clash: !!mine?.hard && (shifted === 'rest' || shifted === 'easy') };
 }
 

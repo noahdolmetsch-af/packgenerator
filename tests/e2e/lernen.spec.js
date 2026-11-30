@@ -190,7 +190,7 @@ test('Quiz am Vorabend: the card on «Gepackt», three questions, the streak, ow
 test('3 Beobachtungen: three cards with charts on the week review, frozen, hide a kind, switch off', async ({ page, context }, info) => {
   const errors = await open(page, context, `${TODAY}T09:00:00+02:00`);
   await put(page, weekRows());
-  await page.goto('./#/flow/review');
+  await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
   const obs = main.locator('[data-wr="obs"]');

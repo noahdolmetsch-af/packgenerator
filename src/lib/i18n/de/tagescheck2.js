@@ -42,7 +42,7 @@ export default {
   'Bike rides': 'Velo-Fahrten',
   'Strava and trips → question 11': 'Strava und Touren → Frage 11',
   'ticks of the week → ring Sport': 'Häkchen der Woche → Ring Sport',
-  'Sleep, HRV, steps': 'Schlaf, HRV, Schritte',
+  'Sleep, HRV, steps': 'Schlaf, HFV, Schritte',
   'with Fitbit/Google, later': 'mit Fitbit/Google, später',
   'Every question can be switched off and skipped. Observations come only after about 2 weeks, always with the number of days. Everything stays on your device and in the backup.': 'Jede Frage ist abschaltbar und überspringbar. Beobachtungen kommen erst nach etwa 2 Wochen, immer mit der Anzahl Tage. Alles bleibt auf deinem Gerät und im Backup.',
   // the 9 categories and their gentle suggestions
