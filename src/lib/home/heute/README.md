@@ -7,7 +7,7 @@ made of blocks, each in a file of its own, so that several pull requests can cha
 
 `Home.svelte` keeps the data (Dexie queries, the wall, the trip it leads with, the rows of «Up now») and hands what the blocks need to them with
 `setHeute(heuteState)`, an object of getters (`kontext.js`). A block reads it with `const h = heute()` (getters: always current, read-only; to change
-something call one of its functions, for example `h.closeBanner()`). A block may also read Dexie, the stores and `src/lib/*` itself, as every
+something call one of its functions, for example `h.startQuick()`). A block may also read Dexie, the stores and `src/lib/*` itself, as every
 other component does: it needs `heute()` only for what Home owns. A new thing Home alone knows goes into that one object.
 
 ## Docking a block
