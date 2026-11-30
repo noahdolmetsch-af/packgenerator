@@ -56,7 +56,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     if (!min && estimable) {
       // «Nur abhaken»: the tick counts as a tick, no minutes are assumed
       if (!usualFor(usual, e.actId, act).only) {
-        min = usualFor(usual, e.actId).min;
+        min = usualFor(usual, e.actId, act).min;
         minQuelle = 'ca.';
       }
     }
@@ -113,7 +113,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     let minQuelle = min ? 'gemessen' : null;
     if (!min) {
       if (!usualFor(usual, sport, act).only) {
-        min = usualFor(usual, sport).min;
+        min = usualFor(usual, sport, act).min;
         minQuelle = 'ca.';
       }
     }
