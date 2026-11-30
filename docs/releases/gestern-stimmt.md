@@ -1,6 +1,6 @@
 # Gestern stimmt
 
-PR (Nummer folgt) · 30.11.2026 · Auftrag: Noah «falsch? aktivzonenminten gestern. was sonst noch?», Antwort «1-4a» (Thread «Abhaken auf einen Blick verbessern»)
+PR 1940 · 30.11.2026 · Auftrag: Noah «falsch? aktivzonenminten gestern. was sonst noch?», Antwort «1-4a» (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - **Aktivminuten nur Sport:** Die Karte «Gestern» zählte Erholung (Sauna, Kaltwasser, Meditation, auch geschätzt) in die Aktivminuten, «gemacht» aber nur den Sport. Jetzt zählen beide nur Sport, Erholung steht in ihrer eigenen Zeile. Dieselbe Regel gilt für den Erkenntnis-Satz, den Tipp und die «Stunden in Bewegung» der Meilensteine.
