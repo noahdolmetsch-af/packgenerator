@@ -2,6 +2,10 @@
 
 Stand vor der Aufräumrunde vom 24.11.2026 (Noah «bringe regeln … auf den neusten stand»). Nur Verlauf, keine Regel. Aktuell gilt [regeln.md](regeln.md). Ersetzt eine neue Regel eine alte, kommt die alte hierher, mit Datum.
 
+## Ergänzt am 30.11.2026 17:50: Freigabe einzeln pro PR, jetzt gesammelt in Release-Fenstern (Block 5)
+
+Noah «a) 2-3 release fenster pro tag» 30.11.2026 17:50 (siehe `docs/decisions/release-fenster.md`). Bis dahin gab Noah die Bilder jedes sichtbaren PRs einzeln frei. Der Satz in `docs/regeln.md` Block 5 bis 30.11.2026 17:50, wörtlich: «Noah gibt die Bilder frei, die Freigabe geht an den Bündler, und **wenn die Prüfung grün ist und Platz ist, geht es online**.»
+
 ## Ersetzt am 24.11.2026 17:19: «bei Grün ohne Freigabe online» (Block 5)
 
 Noah 24.11.2026 17:19: «ich möchte für jeden PR vor merge bilder sehen … diese gebe ich frei. das geht an den bündler, und wenn platz ist, geht es online.» Das ersetzt den Normalfall «bei Grün geht alles ohne Freigabe online» für PRs mit sichtbarer Änderung. Die Entscheid-Datei `docs/decisions/alles-freigegeben.md` (23.11.2026) bleibt als Verlauf. Block 5 in der Fassung von 16:58, wörtlich:
