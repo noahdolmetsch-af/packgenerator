@@ -1,6 +1,6 @@
 # Die Zeile «Daten bis» stimmt
 
-PR #<Nummer> · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Thema B der Datenanalyse (Datenbasis, erster kleiner Schritt)
+PR #1948 · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Thema B der Datenanalyse (Datenbasis, erster kleiner Schritt)
 
 ## Was ist neu
 - Auswerten › Frag deine Daten: die ruhige Zeile unter einer Antwort («Stand heute, Daten bis …») reicht jetzt so weit, wie die Quelle zuletzt geholt wurde (Strava, Fitbit), mindestens aber bis zum letzten Tag mit einem Wert. Vorher war es nur der letzte Tag mit einem Wert eines einzigen Signals: eine Woche ohne Fahrt sah aus wie veraltete Daten («bis 16. Nov.», obwohl Strava am 27. Nov. geholt war).
