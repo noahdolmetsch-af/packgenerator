@@ -1,3 +1,4 @@
+// Bereich: Material
 import { describe, it, expect } from 'vitest';
 import { materialStats, usageOf, inView, viewCounts, sortItems, neverText, tripLog, learnedRule, ruleText, alternatives, lighterAlt, ageOf, ageText, costPerUse, viewSummary, weightOf, VIEWS } from '../src/lib/gear/material.js';
 

@@ -1,4 +1,5 @@
-// v0.36.0 "Import prüfen" (Noah 1a, 2a, 3b), German UI, phone and desktop:
+// Bereich: Material
+// "Import prüfen" (Noah 1a, 2a, 3b), German UI, phone and desktop:
 // choose a fictional gear-import file in "Deine Daten" → the staging page (Schon da / Neu / Unsicher /
 // Nicht im Import) → one "Unsicher" decided with a tap → "Alle sicheren übernehmen" → the items are in
 // Gear → "Rückgängig" restores everything; archiving a "Nicht im Import" item keeps it (Gone).
