@@ -578,6 +578,7 @@ import profilfarben from './profilfarben.js'; // «Höhenprofil überall» (Noah
 import nebelpush from './nebelpush.js';
 import sonnenfahrt from './sonnenfahrt.js'; // «Sonnen-Ausfahrt» (Noah 06.11.2026 «1-5a»)
 import nebelrueckblick from './nebelrueckblick.js'; // «Warst du über dem Nebel?» im Rückblick (Noah 27.11.2026)
+import abenteuer from './abenteuer.js'; // «Abenteuer» (Noah 29.11.2026): Erlebt, Als Nächstes, Los, Festhalten, Auslöser
 import nachtpush from './nachtpush.js';
 // Paket W «Von der Haustür bis zurück» (Noah 20.10.2026 «1a 2a 3a 4a»)
 import haustuer from './haustuer.js';
@@ -1053,6 +1054,7 @@ const ORDERED = [
   nebelpush,
   sonnenfahrt,
   nebelrueckblick,
+  abenteuer,
   nachtpush,
   wetterfenster,
   energie,

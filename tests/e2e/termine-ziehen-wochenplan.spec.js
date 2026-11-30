@@ -36,21 +36,23 @@ async function pull(page, info, from, to) {
 
 test('Termine ziehen Wochenplan: a unit pulled onto the next day moves there, Undo takes it back', async ({ page, context }, info) => {
   const errors = await open(page, context);
-  const root = page.locator('[data-wochenplan]');
-  const unit = root.locator('[data-unit="tennis@3"]');
+  // «Eine Wochenansicht» (29.11.2026): the week stands in Training › Woche; Thursday is 12 Nov, Friday 13 Nov
+  await page.goto('./#/flow/training');
+  await ready(page);
+  const unit = page.locator('[data-sug-row][data-unit="tennis@3"]');
   await unit.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const a = await unit.boundingBox();
-  const target = root.locator('[data-wp-week] [data-day="4"] .dn');
+  const target = page.locator('li[data-day="2026-11-13"] .dl');
   const t = await target.boundingBox();
   // both on the screen: the unit (Thursday) and the name of Friday below it
   expect(t.y).toBeGreaterThan(0);
   expect(t.y + t.height / 2).toBeLessThan(page.viewportSize().height);
   await pull(page, info, { x: a.x + 30, y: a.y + a.height / 2 }, { x: t.x + t.width / 2, y: t.y + t.height / 2 });
-  await expect(root.locator('[data-day="4"] [data-unit="tennis@3"]')).toBeVisible();
-  await expect(root.locator('[data-unit="tennis@3"] .tag')).toHaveCount(1);
-  await expect(root.locator('[data-wp-msg]')).toContainText('Verschoben');
+  await expect(page.locator('li[data-day="2026-11-13"] [data-unit="tennis@3"]')).toBeVisible();
+  await expect(page.locator('[data-unit="tennis@3"] .sub')).toContainText('verschoben');
+  await expect(page.getByText(/Verschoben: /).first()).toBeVisible();
   // Undo puts it back on Thursday
-  await root.locator('[data-wp-undo]').click();
-  await expect(root.locator('[data-day="3"] [data-unit="tennis@3"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Rückgängig' }).first().click();
+  await expect(page.locator('li[data-day="2026-11-12"] [data-unit="tennis@3"]')).toBeVisible();
   expect(errors).toEqual([]);
 });

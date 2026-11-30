@@ -1,4 +1,5 @@
-// v0.24.1 (Noah 5a): several gear items at once. Select two items and change their category
+// Bereich: Material
+// Noah 5a: several gear items at once. Select two items and change their category
 // (the IDs stay), clean up the test entries with search → Select → Select all → Delete (also
 // off the trip and the template), Undo brings everything back, and a 320 px phone never
 // scrolls sideways. Fictional fixture plus test_data_gtp_ items; nothing outside the preview server.

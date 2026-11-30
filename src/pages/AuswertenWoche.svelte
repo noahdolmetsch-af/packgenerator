@@ -19,6 +19,7 @@
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
+  import QuickLinks from '../lib/ui/QuickLinks.svelte'; // the jump bar under the title (Noah 30.11.2026 «5b»)
   import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
   import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
   import BarChart from '../lib/charts/BarChart.svelte';
@@ -143,6 +144,16 @@
     <h1 class="title">{t('Analysis|place')}</h1>
     <p class="sub">{t('What you did and how you recovered. Only to look at, nothing is graded.')}</p>
   </header>
+
+  <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
+  <QuickLinks label={t('On this page')} links={[
+    { key: 'day', jump: '[data-tagwoche]', label: t('Your day and your week') },
+    { key: 'ticks', jump: '[data-haken-verlauf]', label: t('Tick history') },
+    { key: 'daytotal', jump: '[data-tagestotal]', label: t('Day total') },
+    { key: 'weekvolume', jump: '[data-wochenpensum]', label: t('Week volume') },
+    { key: 'stands', jump: '[data-haken-hinweise]', label: t('What stands out') },
+    { key: 'report', jump: '[data-woche-report]', label: t('Report|jump') },
+  ]} />
 
   {#if d}
     <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />

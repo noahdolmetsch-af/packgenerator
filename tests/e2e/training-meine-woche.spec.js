@@ -17,7 +17,9 @@ test('Training: «Meine Woche» mit Link zum Wochenplan', async ({ page, context
   await expect(sec.getByRole('heading', { level: 2, name: T('My week|plan') })).toBeVisible();
   await expect(page.getByRole('heading', { name: T('Plan the week'), exact: true })).toHaveCount(0);
   await expect(sec.getByRole('link', { name: T('Training plans') })).toBeVisible();
-  await sec.getByRole('link', { name: T('Weekly plan') }).click();
+  // «Eine Wochenansicht» (29.11.2026): the way to the plan is the button «Plan anpassen» in the bar on top
+  await page.locator('[data-wm-adjust]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
+  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Adjust the plan'));
   expect(errors).toEqual([]);
 });

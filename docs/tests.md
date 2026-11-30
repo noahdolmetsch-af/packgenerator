@@ -102,8 +102,43 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | offen |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | erledigt, PR 1881 (Hürden `tests/test-huerden.test.js`, Basis `tests/huerden-basis.json`) |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | erledigt, PR 1803 (`SHARED_PARTS` in `scripts/ci-scope.mjs`); die sieben `alltagsweg-*`-Tests laufen als Teil von `CORE_SPECS` in jedem PR mit App-Code |
-| 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | offen |
+| 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» ist umbenannt (Tabelle unten), die übrigen Bereiche folgen |
 | 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
 | 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | offen |
+
+## Schritt 6: Tabelle «alt → neu»
+
+Jeder Bereich bekommt hier seine Tabelle. Die Regel: nichts wird gelockert, nichts geht verloren. Zuerst bekommt eine Datei einen Namen, der sagt, was sie prüft, und `// Bereich:` im Kopf; Dateien, die mehrere Bereiche mischen, werden erst nach Noahs Ja aufgeteilt oder ersetzt.
+
+**Material** (30.11.2026): Namen und Kopfzeilen, die Fälle sind unverändert; danach der Bereich «Material» ohne alte Dateien.
+
+| alt | neu | was es prüft |
+| --- | --- | --- |
+| `tests/e2e/gear-select.spec.js` | `material-mehrere-auswaehlen.spec.js` | mehrere Teile auswählen, Kategorie ändern, aufräumen, Rückgängig |
+| `tests/e2e/gear.spec.js` | `material-liste-neues-teil.spec.js` | Liste zuerst, kurzes Fenster für ein neues Teil, Kategorie wechseln |
+| `tests/e2e/importgear.spec.js` | `material-import-pruefen.spec.js` | Import prüfen: Datei wählen, prüfen, übernehmen, Rückgängig |
+| `tests/e2e/material0472.spec.js` | `material-ansichten.spec.js` | die Ansichten mit Zahlen, Einkauf, «Nie gebraucht», Teil-Fenster, Computer-Spalte |
+| `tests/e2e/v0540.spec.js` | `material-teil-fenster.spec.js` | das Fenster eines Teils: Kopfzeile, faltbare Zeilen, leichtere Alternativen |
+| `tests/e2e/head.spec.js` | `kopfleiste-hell.spec.js` (Bereich «Aussehen und Bedienung») | heller Kopf, «Neu» oben am Handy, Seitenleiste am Computer |
+| `tests/material0472.test.js` | `material-ansichten.test.js` | Rechnung hinter den Ansichten |
+| `tests/gearimport.test.js` | `material-import-pruefen.test.js` | Rechnung hinter dem Import |
+| `tests/gearselect.test.js` | `material-mehrere-auswaehlen.test.js` | Rechnung hinter dem Mehrfach-Auswählen |
+| `tests/e2e/material-design.spec.js`, `tests/shop.test.js` | gleicher Name | nur Kopfzeile ohne Versionsnummer, `// Bereich: Material` |
+
+Noah «Aufteilen, Bilder-Dateien löschen» 30.11.2026 (Karte im Thread): die zwei Mischdateien sind auf ihre Bereiche verteilt, die zwei Dateien, die nur Bilder machten, sind weg. Alle Fälle stehen weiter, nur in der Datei ihres Bereichs; gemeinsame Teile liegen in `einzelideen-fixture.js` und `pf-laden.js`.
+
+| alt | neu | Bereich |
+| --- | --- | --- |
+| `a-einzeln.spec.js`, Fall Webcams | `wetter-webcam-zweck.spec.js` | Wetter |
+| `a-einzeln.spec.js`, Fall Geburtstag | `merken-geburtstag-schritte.spec.js` | Mein Tag |
+| `a-einzeln.spec.js`, Fall Menschen | `alltag-menschen-einladung.spec.js` | Kochen und Alltag |
+| `a-einzeln.spec.js`, Fall Kleider | `kleider-reparatur.spec.js` | Kleider |
+| `a-einzeln.spec.js`, Fall Wunsch | `material-wunsch-leihen.spec.js` | Material |
+| `abnahme045.spec.js`, Fall 3 | `tippflaechen-kleine-knoepfe.spec.js` | Aussehen und Bedienung |
+| `abnahme045.spec.js`, Fall 4 | `velo-zeichnung-tippflaechen.spec.js` | Velos und Pflege |
+| `abnahme045.spec.js`, Fall 5 | `tour-neu-fokus-name.spec.js` | Touren |
+| `abnahme045.spec.js`, Fall 6 | `material-kategorie-kopf-320.spec.js` | Material |
+| `abnahme045.spec.js`, Fall Import | `material-import-uebernehmen.spec.js` | Material |
+| `material0472-shots.spec.js`, `v0540-shots.spec.js` | gelöscht (machten nur Bilder, prüften nichts) | – |
 
 Entscheide dazu: `docs/decisions/tests-neu-aufsetzen.md`.

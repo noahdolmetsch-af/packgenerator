@@ -1,4 +1,5 @@
-// v0.98.0 Design-Refresh R2 «Heller Kopf» (G4/G5 A★, Noah 11.10 23:10 «Runde 1 alles ★ und G1–G12
+// Bereich: Aussehen und Bedienung
+// Design-Refresh R2 «Heller Kopf» (G4/G5 A★, Noah 11.10 23:10 «Runde 1 alles ★ und G1–G12
 // freigegeben»): the top bar and the sidebar are light; on a phone «Neu» (+) sits in the top bar next to
 // the search and the round + over the page is gone; on a computer the sidebar shows the pages of the
 // chosen place only and «Ich» is a card at the bottom.

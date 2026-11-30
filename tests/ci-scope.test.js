@@ -213,7 +213,7 @@ describe('ci-scope: shared parts run the Wächter and the specs that hang on the
   });
   it('the PRs of the red night of 26.11. would have run their dependents (side bar: 1759; window foot: 1762)', () => {
     const nav = sharedSpecs(['src/lib/nav/SideBar.svelte']).specs;
-    for (const n of ['ausstattung', 'taschen-setups', 'setup-rig', 'velos-material-bereich', 'head', 'bedienregeln']) expect(nav, n).toContain(`tests/e2e/${n}.spec.js`);
+    for (const n of ['ausstattung', 'taschen-setups', 'setup-rig', 'velos-material-bereich', 'kopfleiste-hell', 'bedienregeln']) expect(nav, n).toContain(`tests/e2e/${n}.spec.js`);
     const win = sharedSpecs(['src/lib/ui/Form.svelte']).specs;
     for (const n of ['daumen', 'fenster-nie-abgeschnitten']) expect(win, n).toContain(`tests/e2e/${n}.spec.js`);
     expect(nav.length).toBeLessThan(120); // narrow enough: not the whole suite
