@@ -8,6 +8,13 @@
  * timer, «at least N min»): the two are never mixed.
  */
 export const USUAL_KEY = 'sport.usualMin';
+/**
+ * «Nur abhaken» (Noah 30.11.2026 «anforderung … zudem kann "nur abhaken" selektiert werden (zb bei "kaltwasser")», «1-4a»): the value 'only' in the
+ * same map. The tick counts as a tick, but no minutes are assumed: it adds nothing to the minutes and is not «ca.».
+ */
+export const ONLY = 'only';
+/** Sports that count as «Nur abhaken» without a setting (Noah 30.11.2026 «2a»): cold water has no length worth a guess. */
+export const ONLY_RULES = [/\bcold\b|kaltwasser|cold.?(water|plunge)|eisbad/i];
 /** Without a setting a session counts one hour (Noah 21.11.2026 «wenn nichts definiert ist ist standart 1h»). */
 export const DEFAULT_MIN = 60;
 export const MAX_MIN = 24 * 60;
@@ -25,6 +32,10 @@ export function usualMap(value) {
   const out = {};
   if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
   for (const [id, v] of Object.entries(value)) {
+    if (id && v === ONLY) {
+      out[id] = ONLY;
+      continue;
+    }
     const n = cleanMin(v);
     if (id && n) out[id] = n;
   }
@@ -54,21 +65,33 @@ export function standardFor(act) {
   return rule ? rule[1] : 0;
 }
 
+/** Whether the standard of this activity is «Nur abhaken» (cold water), found by the words in the id and the name. */
+export function standardOnly(act) {
+  const text = [act?.id, act?.name, act?.nameDe].filter(Boolean).join(' ');
+  return ONLY_RULES.some((re) => re.test(text));
+}
+
 /**
  * The usual minutes of an activity: { min, own, std } — own is false when the standard counts; std is the standard minutes
  * (Noah's list, else DEFAULT_MIN). Pass the activity as third argument to find its standard by name.
+ * «Nur abhaken»: { min: 0, only: true, own, std } — no minutes are assumed (own: set by you, else the standard of the sport, cold water).
  */
 export function usualFor(map, actId, act = null) {
   const std = standardFor(act ?? { id: actId }) || DEFAULT_MIN;
-  const n = cleanMin(usualMap(map)[actId]);
-  return n ? { min: n, own: true, std } : { min: std, own: false, std };
+  const v = usualMap(map)[actId];
+  if (v === ONLY) return { min: 0, only: true, own: true, std };
+  const n = cleanMin(v);
+  if (n) return { min: n, own: true, std };
+  if (standardOnly(act ?? { id: actId })) return { min: 0, only: true, own: false, std };
+  return { min: std, own: false, std };
 }
 
 /** The map with one activity set (min > 0) or back to the standard (min empty or 0). Never changes the input. */
 export function withUsual(map, actId, min) {
   const next = { ...usualMap(map) };
   const n = cleanMin(min);
-  if (n) next[actId] = n;
+  if (min === ONLY) next[actId] = ONLY;
+  else if (n) next[actId] = n;
   else delete next[actId];
   return next;
 }

@@ -54,8 +54,11 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     // counted amounts (push-ups) and the ride to work have no time to estimate
     const estimable = act && !(act.perTap > 1) && q !== 'weg';
     if (!min && estimable) {
-      min = usualFor(usual, e.actId).min;
-      minQuelle = 'ca.';
+      // «Nur abhaken»: the tick counts as a tick, no minutes are assumed
+      if (!usualFor(usual, e.actId, act).only) {
+        min = usualFor(usual, e.actId).min;
+        minQuelle = 'ca.';
+      }
     }
     const u = { id: e.id, day: e.day, at: e.at ?? `${e.day}T12:00:00.000Z`, actId: e.actId, sport: e.actId, ring: act?.ring ?? 'move', min, minQuelle, quelle: q };
     if (s.name) u.name = s.name;
@@ -109,8 +112,10 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     let min = s.movingMin;
     let minQuelle = min ? 'gemessen' : null;
     if (!min) {
-      min = usualFor(usual, sport).min;
-      minQuelle = 'ca.';
+      if (!usualFor(usual, sport, act).only) {
+        min = usualFor(usual, sport).min;
+        minQuelle = 'ca.';
+      }
     }
     const u = { id: `strava-${id}`, day: a.day, at: a.start ?? `${a.day}T12:00:00.000Z`, actId: act ? act.id : null, sport, ring: act?.ring ?? 'move', min, minQuelle, quelle: 'strava', stravaId: id };
     if (!act) u.stravaType = sportKey(a.type, !!a.trainer);

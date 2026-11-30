@@ -58,6 +58,12 @@ export function outdoorOf(v) {
 export const startOutdoor = ({ today, from = today, until, goalMin = DEFAULT_GOAL_MIN, name = 'Outdoors' } = {}) =>
   outdoorOf({ name, goalMin, from, until: until && until >= from ? until : `${from.slice(0, 4)}-12-31`, hand: {}, stopped: false, closed: false, no: null, remindAt: REMIND_AT });
 
+/**
+ * Whether a ticked sport is meant for outdoors, by the words in its id and name («Velo draussen», Walk, Hike …), never an indoor one (Laufband, Spinning).
+ * Only for a hint on the card «Gestern»: nothing is counted by it (a tick without minutes does not count for the challenge).
+ */
+export const isOutdoorSport = (text) => /outdoor|draussen|draußen|velo|bike|cycl|ride|gravel|mtb|hik|wander|walk|spazier|run\b|lauf|ski|kajak|kayak/i.test(text) && !/indoor|innen|drinnen|laufband|treadmill|spinn|spin\b|trainer|zwift|virtual/i.test(text);
+
 /** Whether a Strava activity counts as time outdoors. */
 export const isOutdoor = (a) => !!a && OUTDOOR_TYPES.includes(a.type) && !a.trainer;
 

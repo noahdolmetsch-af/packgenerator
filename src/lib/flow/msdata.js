@@ -22,6 +22,7 @@ import { tripEnd } from '../tripstate.js';
 import { isTestTrip } from '../testname.js';
 import { notIgnored, counts, inStartKm, onePerStravaId, waitsInStrava } from '../kmbook.js';
 import { logOf, starWeeks } from '../training/wochenlog.js';
+import { training } from './sportjahr.js';
 
 const INDOOR = /virtual|indoor|trainer/i;
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -56,10 +57,13 @@ export function rideKmByDay(book = [], acts = [], ignore = [], wait = null) {
   return out;
 }
 
-/** The minutes of movement per day of a list of units (flow/einheiten.js, the numbers of Auswerten). */
+/**
+ * The minutes of movement per day of a list of units (flow/einheiten.js, the numbers of Auswerten). Sport only, like everywhere (Noah 30.11.2026 «1a»):
+ * rest and mind (sauna, cold water, meditation) and the ride to work are not hours in movement.
+ */
 export function unitMinByDay(units = []) {
   const out = new Map();
-  for (const u of units ?? []) add(out, u?.day, u?.min);
+  for (const u of training(units ?? [])) add(out, u?.day, u?.min);
   return out;
 }
 
