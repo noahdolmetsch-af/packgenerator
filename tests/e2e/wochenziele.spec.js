@@ -93,7 +93,7 @@ test('WG-3 all reached: the card says so and leads to the week in review', async
   await card.locator('[data-wg="km"] input').blur();
   await card.getByRole('button', { name: T('Done') }).click();
   await expect(card.locator('[data-wg-next]')).toBeVisible();
-  await expect(card.locator('[data-wg-next] a')).toHaveAttribute('href', '#/flow/review');
+  await expect(card.locator('[data-wg-next] a')).toHaveAttribute('href', '#/auswerten/woche');
   await shot(page, info, 'WG3-erreicht', card);
 });
 

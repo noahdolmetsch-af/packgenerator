@@ -50,7 +50,7 @@
   const acts = $derived($actsQ ?? []);
   // the workouts of the watch count like activities in the missed-sessions check (uhreinheiten.js, Noah «aaa» 29.11.2026)
   const watchStore = watchQ(shiftDay(mondayOf(localDay()), -14));
-  const planActs = $derived(withWatch(acts, $watchStore?.rows, $watchStore?.value));
+  const planActs = $derived(withWatch(acts, $watchStore?.rows, $watchStore?.value, $watchStore?.declined));
   const ftp = $derived(ftpEstimate(acts, today));
   const active = $derived($tplQ && typeof $tplQ === 'object' ? $tplQ : null);
   const activePlan = $derived(active ? planById(active.id, own) : null);

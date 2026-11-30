@@ -1,0 +1,23 @@
+// Rennatlas: Reiter «Jahr», kurze Liste, gleiche Favoriten-Zahlen (Noah 29.11.2026 «1a 2a 3a 4a»)
+export default {
+  'The year {year}': 'Das Jahr {year}',
+  '{n} race in {year}': '{n} Rennen in {year}',
+  '{n} races in {year}': '{n} Rennen in {year}',
+  'Filter of the list on': 'Filter der Liste ist an',
+  '{month}: show the races in the list': '{month}: Rennen in der Liste zeigen',
+  '{n} race|year': '{n} Rennen',
+  '{n} races|year': '{n} Rennen',
+  '{n} race without a day': '{n} Rennen ohne Tag',
+  '{n} races without a day': '{n} Rennen ohne Tag',
+  'Legend': 'Legende',
+  'Overlap|race': 'Überschneidung',
+  'Other races': 'Weitere Rennen',
+  'A tap on a bar opens the race, a tap on a month shows it in the list.': 'Ein Tipp auf einen Balken öffnet das Rennen, ein Tipp auf einen Monat zeigt seine Rennen in der Liste.',
+  'A tap on a month shows its races in the list.': 'Ein Tipp auf einen Monat zeigt seine Rennen in der Liste.',
+  'Change filters': 'Filter ändern',
+  'Without a day|race': 'Ohne Tag',
+  'Show {n} more race by month': 'Noch {n} Rennen nach Monaten zeigen',
+  'Show {n} more races by month': 'Noch {n} Rennen nach Monaten zeigen',
+  'Show fewer races': 'Weniger Rennen zeigen',
+  '{n} races: {a} registered, {b} favourites ({c} also registered)': '{n} Rennen: {a} angemeldet, {b} Favoriten ({c} davon auch angemeldet)',
+};

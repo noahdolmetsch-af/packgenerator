@@ -5,7 +5,7 @@ export default {
   points: [
     { text: 'One switch for the tick history, the day total and the week volume (10 days, 30 days, 3 months, year)', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-zeitraum]' }] } },
     { text: '«What stands out» lists a series, a gap or what you often tick together, each with its reason; on Today one quiet line shows the most useful one', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-hinweise]' }] } },
-    { text: 'Active zone minutes per week against your resting pulse, HRV or sleep; where Garmin and Fitbit both recorded a session, the two pulses stand side by side', where: 'Only with sessions that both recorded', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-gesundheit]' }] } },
+    { text: 'Active zone minutes per week against your resting pulse, HRV or sleep; where Garmin and Fitbit both recorded a session, the two pulses stand side by side', where: 'Only with sessions that both recorded', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-gesundheit]' }], where: 'Auswerten › Verlauf, under the lines of HRV, resting pulse and sleep: the card «What movement does for you».' } },
   ],
   small: [
     { box: 'new', text: 'Measured and estimated minutes («ca.») are drawn apart; nothing is graded' },
@@ -24,6 +24,7 @@ export default {
     'One switch for the tick history, the day total and the week volume (10 days, 30 days, 3 months, year)': 'Ein Schalter für Haken-Verlauf, Tagestotal und Wochenpensum (10 Tage, 30 Tage, 3 Monate, Jahr)',
     '«What stands out» lists a series, a gap or what you often tick together, each with its reason; on Today one quiet line shows the most useful one': '«Was auffällt» nennt eine Serie, eine Lücke oder was du oft zusammen abhakst, jedes mit seinem Grund; auf Heute zeigt eine ruhige Zeile das Nützlichste',
     'Active zone minutes per week against your resting pulse, HRV or sleep; where Garmin and Fitbit both recorded a session, the two pulses stand side by side': 'Aktivzonen-Minuten pro Woche gegen Ruhepuls, HRV oder Schlaf; wo Garmin und Fitbit dieselbe Einheit aufgezeichnet haben, stehen die zwei Pulse nebeneinander',
+    'Auswerten › Verlauf, under the lines of HRV, resting pulse and sleep: the card «What movement does for you».': 'Auswerten › Verlauf, unter den Linien von HRV, Ruhepuls und Schlaf: die Karte «Was Bewegung mit dir macht».',
     'Only with sessions that both recorded': 'Nur bei Einheiten, die beide aufgezeichnet haben',
     'Measured and estimated minutes («ca.») are drawn apart; nothing is graded': 'Gemessene und geschätzte Minuten («ca.») sind getrennt gezeichnet; nichts wird bewertet',
     'Switch the line on Today off under Me › Look › Suggestions › Performance tips': 'Schalte die Zeile auf Heute aus unter Ich › Aussehen › Vorschläge › Leistungstipps',

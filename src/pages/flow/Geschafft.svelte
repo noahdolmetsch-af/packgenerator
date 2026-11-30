@@ -19,7 +19,7 @@
   import { flowQuery, seedIfNeeded } from '../../lib/flow/data.svelte.js';
   import { flowStates } from '../../lib/flow.js';
   import { actName, undoTick, toast } from '../../lib/flow/ui.svelte.js';
-  import { putEntry } from '../../lib/flowdb.js';
+  import { putEntry, changeEntry } from '../../lib/flowdb.js';
   import { MIN_CHIPS, FEELS, canSetMinutes, withMinutes, setMinutes, withFeel } from '../../lib/flow/feel.js';
   import MinInput from '../../lib/flow/MinInput.svelte';
   import { FEEL_KEY } from '../../lib/flow/feelword.js';
@@ -33,6 +33,8 @@
   import { WEEKPLAN_KEY } from '../../lib/training/wochenplan.js';
   import { WEEKLOG_KEY } from '../../lib/training/wochenlog.js';
   import { UNIT_NAME } from '../../lib/training/wochenplan-text.js';
+  import ZielErreicht from '../../lib/ui/ZielErreicht.svelte'; // «Auf Kurs?» (Noah 29.11.2026 «5a»): «Ziel erreicht»
+  import { weekReached } from '../../lib/kurs.js';
   import { entryToShow, sourceKey, nthThisWeek, weekNumbers, hhmm, hoursGoal, openGoals, compareLast, nextUnit, plannedFor, plannedWeek, zoneVsPlan } from '../../lib/flow/geschafft.js';
   import { actFacts, satzLines } from '../../lib/flow/satz.js';
   import { localDay } from '../../lib/localday.js';
@@ -88,6 +90,13 @@
   const nthText = $derived(nth <= 1 ? t('The first time this week') : t('Time {n} this week', { n: nth }));
   const dayShort = (d) => fmt(d, { weekday: 'short' }).replace('.', '').slice(0, 2);
   const unitText = $derived(next ? `${fmt(next.day, { weekday: 'short' }).replace('.', '')} ${next.t} · ${t(UNIT_NAME[next.type] ?? next.type)}` : '');
+  // «Ziel erreicht» only after the tick that took the week over its goal: the minutes up to and including this tick (by its time) against the goal
+  const reached = $derived.by(() => {
+    if (!goalH || !entry) return false;
+    const key = (e) => e.at || e.day;
+    const upTo = weekNumbers(log.filter((e) => key(e) <= key(entry)), acts, entry.day).mins;
+    return weekReached({ mins: upTo, goalMins: goalH * 60, justMins: entry.min || 0 });
+  });
   const pct = $derived(goalH && week ? Math.min(100, Math.round((week.mins / 60 / goalH) * 100)) : 0);
 
   // «Der Satz nach dem Haken» (Noah 27.11.2026 «1b 2a»): two lines on top, the strongest first (rules: lib/flow/satz.js)
@@ -96,9 +105,9 @@
 
   const FEEL_TEXT = FEEL_KEY;
   // «Haken zuerst»: both are optional and can be taken back by tapping the chosen chip again
-  const chooseMin = (m) => entry && db.flowLog.put(withMinutes(entry, m));
+  const chooseMin = (m) => entry && changeEntry(db, entry.id, (e) => withMinutes(e, m));
   // an own length typed by hand (Noah 21.11.2026): next to every row of duration buttons; the same value again keeps it
-  const ownMin = (m) => entry && db.flowLog.put(setMinutes(entry, m));
+  const ownMin = (m) => entry && changeEntry(db, entry.id, (e) => setMinutes(e, m));
   // «Block-Knöpfe» (Noah 21.11.2026 «a»): blocks of the sport (sauna 12 min, running indoors 10 min, any sport you set); the last choice is marked
   const blocksQ = liveQuery(() => db.settings.get(BLOCKS_KEY));
   const bl = $derived(entry ? blockFor(blocksMap($blocksQ?.value), entry.actId, act) : { size: 0, count: 0, own: false });
@@ -121,7 +130,7 @@
     const name = actName(act);
     offerDone(Number(v) > 0 ? t('«{name}»: blocks of {n} min.', { name, n: Math.round(Number(v)) }) : t('«{name}»: no own blocks.', { name }), () => restoreBlocks(db, before));
   }
-  const chooseFeel = (f) => entry && db.flowLog.put(withFeel(entry, f));
+  const chooseFeel = (f) => entry && changeEntry(db, entry.id, (e) => withFeel(e, f));
 
   async function back() {
     const e = entry;
@@ -253,6 +262,7 @@
           <small>{tn(week.daysDone, '{n} day with training this week', '{n} days with training this week')}</small>
           {#if weekPlan}<small data-geschafft-weekplan>{t('Planned {planned} h, done {done} h', { planned: hhmm(weekPlan.planned), done: hhmm(weekPlan.done) })}</small>{/if}
         </section>
+        {#if reached}<ZielErreicht text={t('With this you reached the {h} h of the week.', { h: num(goalH) })} label={t('Set the next goal')} href="#/flow/training" data-geschafft-ziel />{/if}
 
         <section class="card gs gl" data-geschafft-goals aria-labelledby="gs-goals">
           <b id="gs-goals">{t('Weekly goals')}</b>
@@ -279,7 +289,7 @@
       <div class="row links">
         <a class="lk" href={sportHref(act)} data-geschafft-all>{t('All numbers of this training')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="lk" href="#/flow/milestones?act={encodeURIComponent(entry.actId)}" data-geschafft-ms>{t('Milestones')}<ChevronRight size={16} aria-hidden="true" /></a>
-        <a class="lk" href="#/flow/review" data-geschafft-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
+        <a class="lk" href="#/auswerten/woche" data-geschafft-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
         <button type="button" class="lk" onclick={back} data-geschafft-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>
       </div>
     </section>

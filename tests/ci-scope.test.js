@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
-import { scope, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs } from '../scripts/ci-scope.mjs';
+import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs } from '../scripts/ci-scope.mjs';
 
 describe('ci-scope: which phone tests a PR needs', () => {
   it('docs and news only: no phone tests', () => {
@@ -53,11 +53,29 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
   it('a shared test helper is app code for the map (it reaches the specs that import it)', () => {
     expect(scope(['tests/e2e/clock.js'], () => ['tests/e2e/a.spec.js']).mode).toBe('specs');
   });
-  it('too many specs (a file nearly every spec reaches): the Kern alone', () => {
+  it('too many specs (the files together reach more than MAX_SPECS): every spec runs, no label «voll» needed (Noah 30.11.2026)', () => {
     const many = Array.from({ length: MAX_SPECS + 1 }, (_, i) => `tests/e2e/s${i}.spec.js`);
-    const r = scope(['src/pages/Lend.svelte'], () => many);
+    const r = scope(['src/pages/Lend.svelte', 'tests/e2e/own.spec.js'], () => many, () => [...many, ...CORE_SPECS]);
     expect(r.mode).toBe('specs');
-    expect(r.specs).toEqual([...CORE_SPECS].sort());
+    expect(r.specs).toEqual([...new Set([...many, ...CORE_SPECS, 'tests/e2e/own.spec.js'])].sort());
+    expect(r.parts).toBe(5);
+  });
+  it('exactly MAX_SPECS specs still run only the mapped ones and the Kern', () => {
+    const few = Array.from({ length: MAX_SPECS }, (_, i) => `tests/e2e/s${i}.spec.js`);
+    const r = scope(['src/pages/Lend.svelte'], () => few, () => { throw new Error('not asked'); });
+    expect(r.specs).toEqual([...new Set([...few, ...CORE_SPECS])].sort());
+  });
+  it('a start file (the map says null for it) no longer cancels the specs of the PR\'s other files (PR 1904, Noah 30.11.2026)', () => {
+    const map = (changed) => (changed[0] === 'src/pages/Home.svelte' ? null : ['tests/e2e/v0490.spec.js', 'tests/e2e/trips-0301.spec.js']);
+    const r = scope(['src/pages/Home.svelte', 'src/lib/trips/PastTrips.svelte'], map);
+    expect(r.mode).toBe('specs');
+    expect(r.specs).toEqual([...new Set([...CORE_SPECS, 'tests/e2e/trips-0301.spec.js', 'tests/e2e/v0490.spec.js'])].sort());
+  });
+  it('mappedPerFile asks one file at a time, skips null and returns each spec once, sorted', () => {
+    const asked = [];
+    const map = (changed) => { asked.push(changed); return changed[0] === 'a.js' ? ['y.spec.js', 'x.spec.js'] : changed[0] === 'b.js' ? null : ['x.spec.js']; };
+    expect(mappedPerFile(['a.js', 'b.js', 'c.js'], map)).toEqual(['x.spec.js', 'y.spec.js']);
+    expect(asked).toEqual([['a.js'], ['b.js'], ['c.js']]);
   });
   it('parts: one per 20 specs, 1 to 5', () => {
     expect(partsFor(['a'])).toBe(1);
@@ -119,6 +137,11 @@ describe('ci-scope: the app-wide Wächter run with every PR that changes app cod
   it('the Kern holds the guards that check the whole app, and each file exists', () => {
     for (const f of ['guard', 'flow', 'tippzahl', 'functions', 'heimat', 'tote-knoepfe']) expect(CORE_SPECS).toContain(`tests/e2e/${f}.spec.js`);
     for (const f of CORE_SPECS) expect(existsSync(new URL(`../${f}`, import.meta.url)), f).toBe(true);
+  });
+  it('the Kern holds every «alltagsweg-» spec of the app (Etage 1, Test-Plan Schritt 5)', () => {
+    const ways = readdirSync(new URL('./e2e/', import.meta.url)).filter((n) => /^alltagsweg-.+\.spec\.js$/.test(n)).map((n) => `tests/e2e/${n}`);
+    expect(ways.length).toBeGreaterThanOrEqual(7);
+    for (const f of ways) expect(CORE_SPECS, f).toContain(f);
   });
   it('a PR that touches one small page still runs them', () => {
     const r = scope(['src/pages/Lend.svelte'], () => ['tests/e2e/paket-h.spec.js']);

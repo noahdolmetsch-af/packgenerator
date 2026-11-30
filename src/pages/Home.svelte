@@ -376,7 +376,7 @@
   const lead = $derived(focus?.trip ?? null);
   const next = $derived(nextTrip(trips, today));
   // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): the quiet line on a favourite card of the packing page and of a bike's care page
-  const favLive = $derived({ packed: packedOf(next, itemsById, nameOf), bikes, visits, today });
+  const favLive = $derived({ packed: packedOf(next, itemsById, nameOf), packedId: next?.id ?? null, trips: (allTrips ?? []).map((x) => ({ id: x.id, startDate: x.startDate, days: x.days })), bikes, visits, today });
   // Noah 7a, 31a: the trip Today leads with, then the other trips still to come (swipe, "1 / 3 ›")
   const cardTrips = $derived.by(() => {
     const soon = soonTrips(trips, today);

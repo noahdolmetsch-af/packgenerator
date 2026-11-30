@@ -17,7 +17,7 @@ export default {
   'This value is not known.': 'Diesen Wert gibt es nicht.',
   'How it was counted': 'So wurde gezählt',
   'Mean resting heart rate of the days with a value (Fitbit).': 'Mittlerer Ruhepuls der Tage mit Wert (Fitbit).',
-  'Mean HRV of the days with a value (Fitbit).': 'Mittlere HRV der Tage mit Wert (Fitbit).',
+  'Mean HRV of the days with a value (Fitbit).': 'Mittlere HFV der Tage mit Wert (Fitbit).',
   'Mean sleep per night of the days with a value (Fitbit).': 'Mittlerer Schlaf pro Nacht der Tage mit Wert (Fitbit).',
   'Mean steps per day of the days with a value (Fitbit).': 'Mittlere Schritte pro Tag der Tage mit Wert (Fitbit).',
   'Sum of the active zone minutes of the days (Fitbit).': 'Summe der aktiven Zonenminuten der Tage (Fitbit).',

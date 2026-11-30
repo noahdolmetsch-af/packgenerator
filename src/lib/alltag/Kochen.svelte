@@ -22,6 +22,7 @@
   import SortArrows from '../ui/SortArrows.svelte';
   import { sortable } from '../ui/sortable.js';
   import { phone } from '../media.svelte.js';
+  import ShowMore from '../ui/ShowMore.svelte';
   import { liveQuery } from 'dexie';
   import Crumb from '../flow/kit/Crumb.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
@@ -48,6 +49,14 @@
 
   let filter = $state('all');
   const list = $derived(listFor(filter, { hidden: prefs.hidden, own, prefs }));
+  // Notentest 30.11.2026 (Noah «2b»): the list of recipes made the page 13 phone screens long; the first 10, then «n weitere zeigen»
+  const FIRST = 10;
+  let allRecipes = $state(false);
+  const listShown = $derived(allRecipes ? list : list.slice(0, FIRST));
+  $effect(() => {
+    void filter;
+    allRecipes = false;
+  });
   $effect(() => {
     // a deleted group's filter goes back to «All»
     if (filter.startsWith(GROUP_FILTER) && !groups.some((g) => GROUP_FILTER + g.id === filter)) filter = 'all';
@@ -245,7 +254,7 @@
       </p>
     {:else}
       <ul class="fz-box fz-list" aria-label={t('Recipes')} data-ko-list>
-        {#each list as x (x.id)}
+        {#each listShown as x (x.id)}
           <li>
             <a class="fz-row ko-row" href={recipeHref(x.id)} data-ko-recipe={x.id}>
               <span class="fz-icon" aria-hidden="true"><ChefHat size={20} /></span>
@@ -255,6 +264,7 @@
           </li>
         {/each}
       </ul>
+      {#if listShown.length < list.length}<ShowMore n={list.length - listShown.length} onclick={() => (allRecipes = true)} data-ko-more />{/if}
     {/if}
     <p class="fz-note">{t('Your own recipes from Free time › My collections show here too.')} <a href={ownHref} data-ko-own-link>{t('Write a recipe')}</a></p>
     {#if hidden.length}

@@ -9,6 +9,11 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { goalOf, ROW_KEY, rowOn } from './jagd.js';
+  import { gemeindenTempo } from '../kurs.js';
+  import { localDay } from '../localday.js';
+  import { addDays } from '../flow.js';
+  import KursZeile from '../ui/KursZeile.svelte';
+  import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
   import { t, tn } from '../i18n.svelte.js';
   import { Target } from '@lucide/svelte';
 
@@ -18,7 +23,10 @@
   loadBase('cantons')
     .then((list) => (names = Object.fromEntries(list.map((c) => [c.id, c.name]))))
     .catch(() => {});
-  const goal = $derived(col ? goalOf(col.items, col.visited, year, names) : null);
+  const today = localDay();
+  const goal = $derived(col ? goalOf(col.items, col.visited, year, names, addDays(today, -365)) : null);
+  // «Auf Kurs?» (Noah 29.11.2026 «2b»): the municipalities have no date, so no verdict: only the forecast from your own pace of the last 12 months
+  const tempo = $derived(goal ? gemeindenTempo({ been: goal.been, total: goal.total, last12: goal.last12, today }) : null);
   const top = $derived(goal ? goal.cantons.filter((c) => c.open > 0).slice(0, 5) : []);
   const rest = $derived(goal ? goal.cantons.filter((c) => c.open > 0).slice(5) : []);
   const rowQ = liveQuery(async () => (await db.settings.get(ROW_KEY))?.value ?? null);
@@ -36,6 +44,13 @@
     <p class="gz-sub">
       {#if goal.newYear}{tn(goal.newYear, '{n} new in {year}', '{n} new in {year}', { year })}{' · '}{/if}{tn(goal.left, '{n} municipality still missing', '{n} municipalities still missing')}
     </p>
+    {#if goal.left === 0}
+      <ZielErreicht text={t('You have been in all {total} municipalities.', { total: goal.total })} data-gz-ziel />
+    {:else if tempo && tempo.etaYear}
+      <KursZeile state="plain" text={t('At your pace of {n} new in the last 12 months, you would have them all around {year}.', { n: goal.last12, year: tempo.etaYear })} small={t('Only a forecast from the last 12 months. There is no date and nothing to reach.')} data-gz-kurs />
+    {:else if tempo && goal.been > 0 && !goal.last12}
+      <KursZeile state="plain" text={t('No new municipality in the last 12 months, so there is no forecast yet.')} data-gz-kurs />
+    {/if}
     {#if top.length}
       <h3 class="gz-h3">{t('Where most is missing')}</h3>
       <ul class="gz-kt">

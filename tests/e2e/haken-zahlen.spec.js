@@ -114,8 +114,8 @@ test('Haken-Analysen: health card sets the active zone minutes against the resti
   await expect(s).toContainText('tiefer');
   await expect(s).toContainText(T('A pattern, not a cause.'));
   // HRV is set against it too, and the line changes with the chip
-  await card.getByRole('radio', { name: 'HRV' }).click();
-  await expect(card.locator('[data-gk-sentence]')).toContainText('HRV');
+  await card.getByRole('radio', { name: 'HFV' }).click();
+  await expect(card.locator('[data-gk-sentence]')).toContainText('HFV');
   await expect(card.locator('[data-gk-sentence]')).toContainText('höher');
   await page.locator('[data-haken-zeitraum]').getByRole('radio', { name: T('Year|hv') }).click();
   await expect(card.locator('[data-chart="gesundheit-azm"] [data-plot]')).toHaveAttribute('data-n', '52');

@@ -48,7 +48,7 @@ const DATA2 = { ...data, tables: { ...data.tables, ...aktivLayer(summary.today, 
 const KNOWN = {
   '#/auswerten/analyse/late/de/phone': { id: 'C6', skip: ['cut'] },
   '#/auswerten/analyse/rhr/de/phone': { id: 'C6', skip: ['cut'] },
-  '#/flow/review/de/phone': { id: 'C6, C9', skip: ['cut', 'side'] },
+  '#/auswerten/woche/de/phone': { id: 'C6, C9', skip: ['cut', 'side'] },
   '#/flow/stats/felt/de/phone': { id: 'C9', skip: ['cut', 'side'] },
   '#/me/alltag/de/phone': { id: 'C11', skip: ['broken'] },
 };

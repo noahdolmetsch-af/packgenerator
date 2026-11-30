@@ -99,7 +99,7 @@ export default {
   'One sign: maybe start calmly.': 'Ein Zeichen: vielleicht ruhig starten.',
   'Several signs: maybe a shorter round today?': 'Mehrere Zeichen: heute eher eine kürzere Runde?',
   'Slept {h} h, less than usual': '{h} h geschlafen, weniger als sonst',
-  'HRV {v} ms, lower than usual ({n})': 'HRV {v} ms, tiefer als sonst ({n})',
+  'HRV {v} ms, lower than usual ({n})': 'HFV {v} ms, tiefer als sonst ({n})',
   'Resting pulse {v}, higher than usual ({n})': 'Ruhepuls {v}, höher als sonst ({n})',
   '{km} km in the last 3 days, more than usual': '{km} km in den letzten 3 Tagen, mehr als sonst',
   'Only an observation from your data; you decide.': 'Nur eine Beobachtung aus deinen Daten; du entscheidest.',

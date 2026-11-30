@@ -24,6 +24,6 @@ test('Training: «Dein Stand» stands once there is something to say, and leads 
   await expect(page.locator('[data-section="week-status"] [data-ws-planned]')).toContainText('Ziel 8');
   await expect(page.locator('[data-section="stand"]')).toHaveCount(0);
   await page.getByRole('link', { name: T('Week in review') }).first().click();
-  await expect(page).toHaveURL(/#\/flow\/review/);
+  await expect(page).toHaveURL(/#\/auswerten\/woche/);
   expect(errors).toEqual([]);
 });

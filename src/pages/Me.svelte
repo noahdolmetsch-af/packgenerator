@@ -417,7 +417,7 @@
           <!-- Klick-Rundgang Q05 (Noah 22.10.2026 «3a»): «App verkaufen» is dropped, so Angebote, Velomech und Guide
                and Bezahlen are no longer listed here; the pages stay reachable by address and search. -->
           <li>
-            <button type="button" class="ich-row" onclick={() => (playOpen = true)} aria-haspopup="dialog">
+            <button type="button" class="ich-row" data-me-row="play" onclick={() => (playOpen = true)} aria-haspopup="dialog">
               <span class="ich-ib"><FlaskConical size={20} aria-hidden="true" /></span>
               <span class="ich-m"><b>{t('Try it out')}</b><small>{$waitQ?.play ? t('The playground is running') : t('Playground: try everything, afterwards all is as before')}</small></span>
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />

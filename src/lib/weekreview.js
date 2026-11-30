@@ -1,7 +1,7 @@
 /**
  * «Wochenrückblick» (mockups W1–W6, Noah 15.10.2026 «1-5 a»): one week, Monday to Sunday, looked back at.
  * Pure rules, no database, no clock: every function gets the days it needs (YYYY-MM-DD, calendar days).
- * The page is src/pages/flow/WeekReview.svelte (#/flow/review, ?w=<Monday> for an older week).
+ * The page is src/lib/flow/WochenRueckblick.svelte (#/auswerten/woche, ?w=<Monday> for an older week).
  *
  *   W1 weekFive      the week in five numbers, each with its change against the week before
  *   W2 weekStrip     Monday to Sunday: training, recovery, meditation, and sleep and mood when answered
@@ -46,7 +46,7 @@ export function weekParam(w, today) {
 }
 
 /** The address of a week; the default week has no ?w=. */
-export const weekHref = (monday, today) => (monday === defaultMonday(today) ? '#/flow/review' : `#/flow/review?w=${monday}`);
+export const weekHref = (monday, today) => (monday === defaultMonday(today) ? '#/auswerten/woche' : `#/auswerten/woche?w=${monday}`);
 
 /** The last day that counts: Sunday, or today in the running week. */
 export const weekEnd = (monday, today) => (shiftDay(monday, 6) < today ? shiftDay(monday, 6) : today);

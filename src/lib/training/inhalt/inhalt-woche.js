@@ -2,10 +2,11 @@
  * «Mehr Inhalt» T1, T3, T4 (Noah 15.10.2026 «1-5 a»): the pure maths of three week cards.
  * T1 «Plan erfüllt?»: each planned session against the activity of its day and kind, and its main zone.
  * T3 «Ausdauer-Check»: aerobic decoupling (Pw:HR) of the long calm rides, first half against second half.
- * T4 «FTP über die Monate»: the estimated FTP (training.js ftpEstimate) at the end of each month, with W/kg.
+ * T4 «FTP über die Monate»: the FTP estimated from the rides (training.js ftpGuess) at the end of each month, with W/kg.
+ *   Not ftpEstimate: with a FTP set by hand or from Strava that is the same number every month (Noah «a» 30.11.2026).
  * Observation only: nothing here rates. Days are calendar days (YYYY-MM-DD); nothing reads the clock.
  */
-import { ftpEstimate, shiftDay, mondayOf, isoWeek, zoneSecs, mainZone, wkg, feelOf, feelZone } from '../../training.js';
+import { ftpGuess, shiftDay, mondayOf, isoWeek, zoneSecs, mainZone, wkg, feelOf, feelZone } from '../../training.js';
 import { kgOn } from '../../weight.js';
 import { mondays, monthStart, daysBetween, trendOf } from '../week/weeks.js';
 
@@ -42,6 +43,7 @@ export function sessionStates(sessions, acts, today, bounds) {
 /**
  * This week and the last n−1 weeks. → { weeks: [{ monday, kw, current, rows, due, kept, near, other, missed }], any }
  * due: sessions whose day has passed or that are done already (the open ones of today and later do not count yet).
+ * open: the sessions of today and later with nothing done yet (named next to «due» so a week never reads «nothing due» above an open session).
  * any: is there a planned session in these weeks at all.
  */
 export function planWeeks(plan, acts, today, bounds, n = PLAN_WEEKS) {
@@ -49,7 +51,7 @@ export function planWeeks(plan, acts, today, bounds, n = PLAN_WEEKS) {
     const end = shiftDay(m, 7);
     const rows = sessionStates(plan.filter((s) => s.day >= m && s.day < end), acts, today, bounds);
     const count = (st) => rows.filter((r) => r.state === st).length;
-    return { monday: m, kw: isoWeek(m), current: m === mondayOf(today), rows, due: rows.filter((r) => r.state !== 'open').length, kept: count('kept'), near: count('near'), other: count('other'), missed: count('missed') };
+    return { monday: m, kw: isoWeek(m), current: m === mondayOf(today), rows, due: rows.filter((r) => r.state !== 'open').length, open: count('open'), kept: count('kept'), near: count('near'), other: count('other'), missed: count('missed') };
   });
   return { weeks, any: weeks.some((w) => w.rows.length > 0) };
 }
@@ -59,7 +61,7 @@ export function planWeeks(plan, acts, today, bounds, n = PLAN_WEEKS) {
 export const DEC_MONTHS = 6;
 export const DEC_MIN_S = 3600;
 export const DEC_GOOD = 5; // below 5 % is commonly read as a good endurance base
-export const DEC_TREND_MIN = 3;
+export const DEC_TREND_MIN = 5; // Noah «a» 30.11.2026: four scattered rides gave a trend of 25 % against a mean of 10 %; a line needs five
 
 /**
  * Aerobic decoupling in % of one ride from its two halves [{ s, w, hr }]:
@@ -76,7 +78,7 @@ export const longCalm = (a, bounds) =>
   a.kind === 'bike' && a.wDevice && a.hrAvg > 0 && (a.movingS || 0) >= DEC_MIN_S && decoupling(a.halves) != null && (mainZone(zoneSecs(a.hist, bounds)) ?? 9) <= 1;
 
 /**
- * The decoupling of the long calm rides since the start of the month DEC_MONTHS − 1 back, a straight trend
+ * The decoupling of the long calm rides since the start of the month DEC_MONTHS − 1 back, a straight trend line
  * (from DEC_TREND_MIN rides) and the mean. → { from, span, pts: [{ day, x, v, id }], trend, mean }
  */
 export function decouplePoints(acts, today, bounds, months = DEC_MONTHS) {
@@ -103,14 +105,14 @@ export const monthEnd = (day, today) => {
 };
 
 /**
- * The estimated FTP at the end of each of the last n months (this month: today), with W/kg where a weight is
+ * The FTP estimated from the rides at the end of each of the last n months (this month: today), with W/kg where a weight is
  * known. → [{ ym, end, ftp | null, kg | null, wkg | null }], oldest first.
  */
 export function ftpMonths(acts, today, weights = [], n = FTP_MONTHS) {
   return Array.from({ length: n }, (_, i) => {
     const first = monthStart(today, n - 1 - i);
     const end = monthEnd(first, today);
-    const ftp = ftpEstimate(acts, end);
+    const ftp = ftpGuess(acts, end);
     const kg = weights.length ? kgOn(weights, end) : null;
     return { ym: first.slice(0, 7), end, ftp, kg, wkg: ftp && kg ? wkg(ftp, kg) : null };
   });
@@ -118,10 +120,10 @@ export function ftpMonths(acts, today, weights = [], n = FTP_MONTHS) {
 
 /**
  * Was there a full 20-minute hard effort in the last 6 weeks: a ride whose best 20 minutes reach 90 % of
- * today's estimate? (A ride's best 20 minutes are only there when it had 20 minutes with power.) null without an estimate.
+ * today's estimate from the rides? (A ride's best 20 minutes are only there when it had 20 minutes with power.) null without an estimate.
  */
 export function hardRecently(acts, today, days = HARD_DAYS) {
-  const ftp = ftpEstimate(acts, today);
+  const ftp = ftpGuess(acts, today);
   if (!ftp) return null;
   const from = shiftDay(today, -days);
   return acts.some((a) => a.day >= from && a.day <= today && Number.isFinite(a.w20) && a.w20 >= HARD_SHARE * ftp);

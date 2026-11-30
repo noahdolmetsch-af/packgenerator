@@ -67,7 +67,7 @@ test('Fitbit: connect with Google, first fetch, the card on «Daten und Backup»
   // G1
   await expect(page.getByRole('heading', { level: 1, name: 'Fitbit verbinden' })).toBeVisible();
   await expect(page.getByText('So kommen deine Werte in die App')).toBeVisible();
-  await expect(page.getByText('Ruhepuls und HRV')).toBeVisible();
+  await expect(page.getByText('Ruhepuls und HFV')).toBeVisible();
   await shot(page, info, 'G1');
   await page.getByRole('button', { name: 'Mit Google verbinden' }).click();
 

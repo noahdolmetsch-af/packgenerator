@@ -1566,9 +1566,6 @@
     "src/pages/flow/Geschafft.svelte": {
       "radius": 3
     },
-    "src/pages/flow/Gipfelbuch.svelte": {
-      "radius": 4
-    },
     "src/pages/flow/Ideas.svelte": {
       "radius": 3
     },
@@ -1614,9 +1611,6 @@
     },
     "src/pages/flow/Week.svelte": {
       "radius": 3
-    },
-    "src/pages/flow/WeekReview.svelte": {
-      "radius": 1
     },
     "src/pages/mountain/Scales.svelte": {
       "radius": 1

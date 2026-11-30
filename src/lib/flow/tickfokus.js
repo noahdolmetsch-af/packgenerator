@@ -10,6 +10,8 @@
  */
 import { addDays } from '../health.js';
 import { einheiten } from './einheiten.js';
+import { watchActs } from './uhreinheiten.js';
+import { idOf } from './fitbittraining.js';
 import { training } from './sportjahr.js';
 import { BIKE_ACT } from '../sportsbase.js';
 
@@ -87,4 +89,19 @@ export function stravaOthers(data = {}) {
   return training(einheiten({ log: own, activities, acts, usual, map }))
     .filter((u) => String(u.id).startsWith('strava-') && u.stravaId && kindOf.get(String(u.stravaId)) !== 'bike')
     .map((u) => ({ day: u.day, actId: u.actId ?? null, kind: kindOf.get(String(u.stravaId)) ?? 'other', name: u.name ?? '' }));
+}
+
+/**
+ * The workouts of the watch for the card «This week» on Heute (Noah «1a» 30.11.2026, Gesamttest: the card said «nothing entered»
+ * while the page Woche counted the watch's workouts). ONE rule with the plan comparison: uhreinheiten.js `watchActs` (no plain walk,
+ * the pieces the watch cut it into are one, nothing the same session as a Strava activity, so nothing counts twice). A workout that
+ * «Zählen?» already made a tick of (via 'fitbit', the id of fitbittraining.js `idOf`) is the tick, not a second entry.
+ * rows: healthDays { date, exercises }; acts: the Strava activities; value: the setting training.healthfeel; log: flowLog.
+ * → [{ day, actId: null, kind, name, fromWatch: true }], the shape of `stravaOthers` (the card draws both the same way).
+ */
+export function watchOthers({ rows = [], acts = [], value = null, log = [], declined = [] } = {}) {
+  const ticked = new Set(log.filter((e) => e?.via === 'fitbit' && e.id).map((e) => String(e.id)));
+  return watchActs(rows, acts, value, declined)
+    .filter((w) => !ticked.has(idOf(w.day, { start: w.time })))
+    .map((w) => ({ day: w.day, actId: null, kind: w.kind, name: w.name, fromWatch: true }));
 }

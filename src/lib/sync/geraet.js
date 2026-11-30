@@ -34,6 +34,9 @@ export const GERAET_DATEIEN = {
   'App.svelte': 'laufend',
   'booking/Book.svelte': 'privat',
   'lib/DataPanel.svelte': 'laufend',
+  'lib/TestBar.svelte': 'laufend', // Testkopie (?test): «Reset» clears the test keys of this tab's copy
+  'lib/testboot.js': 'laufend', // Testkopie: its own keys (test:) instead of the real ones
+  'lib/testmodus.js': 'laufend', // Testkopie: the tab remembers that it is a test copy
   'lib/anpassen.js': 'bewusst',
   'lib/assistent/PlanHelp.svelte': 'laufend',
   'lib/assistent/offen.js': 'bewusst',
@@ -117,6 +120,7 @@ export const GERAET_DATEIEN = {
   'lib/suche/suche.svelte.js': 'ansicht',
   'lib/sync/SyncPanel.svelte': 'laufend',
   'lib/sync/auto.svelte.js': 'laufend',
+  'lib/tag/lage-lokal.js': 'bewusst', // «Für heute» (Noah 29.11.2026 «1a 2a 3a 4a»): der Regler und was «Passt nicht» lernt bleiben nur auf diesem Gerät
   'lib/tagebuch/Reminder.svelte': 'gemerkt',
   'lib/tempo/messer.js': 'laufend',
   'lib/theme.svelte.js': 'ansicht',

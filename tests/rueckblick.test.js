@@ -38,7 +38,7 @@ describe('Rückblick pro Sportart', () => {
   });
 
   it('tells where the units come from', () => {
-    expect(quellen(unitsOf(LIST, 'run'))).toEqual({ strava: 3, hand: 1 });
+    expect(quellen(unitsOf(LIST, 'run'))).toEqual({ strava: 3, hand: 1, fitbit: 0 });
   });
 
   it('finds the best values; a ca. time is never a record', () => {

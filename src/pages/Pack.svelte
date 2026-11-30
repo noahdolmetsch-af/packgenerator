@@ -64,6 +64,8 @@
   import SkiSeasonStart from '../lib/pack/SkiSeasonStart.svelte';
   import PasstHier from '../lib/ui/PasstHier.svelte'; // Wegweiser 5: a ski tour → its backpack check
   import TourSky from '../lib/pack/TourSky.svelte';
+  import ReichtKarte from '../lib/pack/ReichtKarte.svelte';
+  import { LIGHTS_KEY, cleanLights } from '../lib/live/lichter.js';
   import BikeChoice from '../lib/pack/BikeChoice.svelte';
   import { bikeChoice } from '../lib/choice.js';
   import { sharePayload, shareLink, SHARE_LONG } from '../lib/share.js';
@@ -100,7 +102,7 @@
   import GriffSheet from '../lib/pack/GriffSheet.svelte';
   import { chargeList, chargeCount } from '../lib/charge.js';
   import { tickPrep, untickPrep } from '../lib/care/prep.js';
-  import { dayRidePlan, buildBikeTrip, fetchHomeForecast, forecastPreset, rideDate, homeOf } from '../lib/dayride.js';
+  import { dayRidePlan, buildBikeTrip, fetchHomeForecast, forecastPreset, rideDate, homeOf, noWx } from '../lib/dayride.js';
   import { quickStart } from '../lib/quickstart.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { packBadges, ballast, leaveAtHome, keepOnTrip } from '../lib/packhints.js';
@@ -133,6 +135,16 @@
   const leave = (ids) => change((t) => leaveAtHome(t, ids));
   const keep = (id) => change((t) => keepOnTrip(t, id));
   const templates = $derived($tplQ?.value ?? []);
+  const skyPlace = $derived(trip?.route?.start ?? trip?.place ?? homeOf($homeQ?.value) ?? null);
+  const hideSky = (k) => change((c) => ({ skyOff: [...new Set([...(c.skyOff ?? []), k])] }));
+  // your lights (typed on the live page, kept in this browser) for the night-ride check of the tour
+  const lights = (() => {
+    try {
+      return cleanLights(JSON.parse(localStorage.getItem(LIGHTS_KEY) || '[]'));
+    } catch {
+      return [];
+    }
+  })();
   let saveTpl = $state(takeFlag('pack.saveTemplate'));
   function takeFlag(key) {
     try {
@@ -340,6 +352,14 @@
     changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...fcWx, ...pctOf(t) }, wxFrom: 'forecast' }));
     location.hash = '#/pack';
   }
+  // «Tourenplanung» (Noah 30.11.2026 «3a»): once the forecast of the tour is there, the weather is set from it, as long as nobody chose it by hand
+  // (wxTouched). The line «Changed: …» with Undo shows what moved, and the chips change it as before.
+  let wxAutoId = '';
+  $effect(() => {
+    if (!trip || fixed || over || !bikeTrip || !fcWx || trip.wxTouched || !noWx(trip.wx) || wxAutoId === trip.id) return;
+    wxAutoId = trip.id;
+    changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...fcWx, ...pctOf(t) }, wxFrom: 'forecast' }));
+  });
   // v0.21.0: a trip without a bike ends here (with a bike: on the way).
   // v0.67.0 «Übergänge 1» (U004, U013): before its last day it asks first (EndTripSheet); then the
   // interstitial «Tour beendet» (ending.js), never the debrief straight away.
@@ -902,11 +922,13 @@
     return hasContext(next) ? { ...patch, ...applyContext(next, items, cur) } : patch;
   }, { ctx: true });
   // v0.47.1 (Noah d): a range set by hand is no longer "from the forecast" (or "like the last day ride").
-  const setWx = (patch) => changeContext((t) => ({ wx: { min: t.wx?.min ?? null, max: t.wx?.max ?? null, rain: t.wx?.rain ?? 'none', ...patch }, wxFrom: null }));
+  const setWx = (patch) => changeContext((t) => ({ wx: { min: t.wx?.min ?? null, max: t.wx?.max ?? null, rain: t.wx?.rain ?? 'none', ...patch }, wxFrom: null, wxTouched: true }));
   // v0.47.1 (Noah a): the chips of the trip band change one fact in place, through the same change logic
   // as the trip dialog (context change: the amounts follow, Undo takes it back).
   const factEdit = $derived({
     date: (iso) => changeContext(() => ({ startDate: iso })),
+    // «Best day» (Noah 30.11.2026 «3a»): the day and the start time of the best window, in one step so Undo takes both back
+    day: (iso, hhmm) => changeContext((cur) => ({ startDate: iso, ...(cur.idea ? { idea: false } : {}), rideStart: { ...(cur.rideStart ?? {}), 0: hhmm } })),
     hours: (n) => changeContext(() => ({ hours: n })),
     days: (n) => changeContext(() => ({ days: Math.max(1, n) })),
     wx: setWx,
@@ -1160,7 +1182,7 @@
   {#if packTab}
     <PackDay top={fixed ? null : blocksCard} onread={!fixed && trip.entries.some((e) => !e.packed) ? () => (reading = true) : null} {trip} {fixed} bike={bikeTrip} pressure={pressureText(targetPressure(bike), num)} wxGap={bikeTrip && !fixed ? wxGap : null} wxd={bikeTrip && !fixed ? wxd : null} onwx={() => { useForecast(); review = true; }} steps={daySteps} {itemsById} {badges} {ready} onmove={moveTo} spare={spareSteps} ontoggle={toggleIn} onready={toggleReady} onpack={packIn} onreadyall={tickAllReady} onnext={finishPacking} onend={endTrip} main={mainStep(trip, today, 'pack', phaseOpts)} onundo={undoLast} {canUndo} lessons={learningsFor(trip, $learnQ ?? [], 2)} {reminders} oncharge={charge.length ? () => (chargeOpen = true) : null} {stats} charge={charge.length ? { ...charged, names: charge.map((r) => r.name) } : null} />
   {:else}
-  <CalmPack jumpBefore={beforeOpen} {trip} {stats} {carry} {bike} {bikeTrip} domainLabel={t(domainName(domain))} {items} {itemsById} {trips} {candidates} {targets} {templates} hasPhoto={!!shot} photo={shot?.src ?? null} {openLayers} {weatherBags} {canUndo} {changeNote} ctxChanged={!!ctxDiff} {ctxRows} {reasons} {notice} edit={locked ? null : factEdit} {fixed} {readyCount} {readyTotal} {over} {phaseOpts} made={!!(dayMade && dayMade.id === trip.id)} swapMemory={$swapQ?.value ?? {}} onroute={changeContext} onstages={(fn) => change(fn)} onlist={(fn) => change(fn)} prep={before} onprep={before ? openBefore : null} lessons={learningsFor(trip, $learnQ ?? [], 3)} {reminders} power={charge.length > 0 && !over} {ampel} onampel={ampelAct} {onionLine} bind:q bind:zoneKey bind:review
+  <CalmPack jumpBefore={beforeOpen} {trip} {stats} {carry} {bike} {bikeTrip} domainLabel={t(domainName(domain))} {items} {itemsById} {trips} {candidates} {targets} {templates} hasPhoto={!!shot} photo={shot?.src ?? null} {openLayers} {weatherBags} {canUndo} {changeNote} ctxChanged={!!ctxDiff} {ctxRows} {reasons} {notice} edit={locked ? null : factEdit} {fixed} {readyCount} {readyTotal} {over} {phaseOpts} made={!!(dayMade && dayMade.id === trip.id)} swapMemory={$swapQ?.value ?? {}} onroute={changeContext} onstages={(fn) => change(fn)} onlist={(fn) => change(fn)} prep={before} onprep={before ? openBefore : null} lessons={learningsFor(trip, $learnQ ?? [], 3)} {reminders} power={charge.length > 0 && !over} place={skyPlace} {ampel} onampel={ampelAct} {onionLine} bind:q bind:zoneKey bind:review
     actions={{
       // v0.25.0 (M3): an amount set by hand stays when the trip's context changes (qtyManual).
       // v0.26.1 (Noah 18b): a packed item stays packed when its amount changes (setQty).
@@ -1176,7 +1198,9 @@
       reopen: () => askReopen(trip),
     }}>
     {#snippet onion(onswap)}{#if onionCk}<Onion check={onionCk} {moments} moment={atMoment?.key ?? 'cold'} onmoment={(k) => (onionAt = k)} onswap={locked ? null : onswap} {kit} plan={kitP} {offset} wait={Number(trip.waitMin) || 0} {chill} onwait={setWait} {itemsById} added={onionAdd?.tripId === trip.id ? onionAdd.ids : []} kitAdded={onionAdd?.tripId === trip.id ? onionAdd : null} onadd={onionItems} onkit={onionKit} {twice} ontwiceok={locked ? null : twiceOk} onremove={locked ? null : twiceHome} />{/if}{#if clothes}<ClothesAt info={clothes} {itemsById} have={new Set(trip.entries.map((e) => e.itemId))} onadd={onionItems} />{/if}{/snippet}
-    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} place={trip.route?.start ?? trip.place ?? homeOf($homeQ?.value) ?? null} onadd={helperAdd} onhide={(k) => change((c) => ({ skyOff: [...new Set([...(c.skyOff ?? []), k])] }))} />{/if}{/snippet}
+    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} parts={['sun', 'wind']} place={skyPlace} onadd={helperAdd} onhide={hideSky} />{/if}{/snippet}
+    <!-- Tourenplanung (Noah 30.11.2026 «5a»): food, light and power in one card with the answer first; the sun and the wind stay with the conditions -->
+    {#snippet reicht()}{#if trip.status !== 'done'}<ReichtKarte {trip} {items} {lights} place={skyPlace} power={charge.length > 0 && !over} bikeTrip={!!bikeTrip} onadd={helperAdd} onhide={hideSky} />{/if}{/snippet}
     {#snippet settings(mode)}
       {#if mode === 'conditions'}
         {#if bikeTrip}{@render layers()}<h3>{t('Building blocks')}</h3>{@render night()}{:else}<TripRoute {trip} onchange={changeContext} />{/if}

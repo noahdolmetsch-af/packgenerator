@@ -296,7 +296,7 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    max-width: min(280px, 80%);
+    max-width: min(340px, 88%);
     padding: 0 14px 0 10px;
     border: 1px solid var(--line);
     border-radius: var(--r-pill);
@@ -316,10 +316,15 @@
     place-items: center;
     color: color-mix(in srgb, var(--tone, var(--hi)) 72%, var(--ink));
   }
+  /* in a long chip (a tour with its line) the line gives way first, the name only after it */
   .pr-name {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pr-sub {
+    flex: 0 8 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

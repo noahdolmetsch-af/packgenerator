@@ -11,7 +11,8 @@
   import { flowQuery } from '../flow/data.svelte.js';
   import { actName } from '../flow/ui.svelte.js';
   import { weekDays, activeCount, weekTotals } from './bausteine.js';
-  import { stravaOthers } from '../flow/tickfokus.js';
+  import { stravaOthers, watchOthers } from '../flow/tickfokus.js';
+  import { watchQ } from '../flow/uhrquelle.js';
   import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../stravaticks.js';
   import { sportName } from '../flow/garmin/words.js';
@@ -43,7 +44,16 @@
     const [activities, usual, ticks] = await Promise.all([liteAll(db), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY)]);
     return { activities, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map };
   });
-  const others = $derived($othQ ? stravaOthers({ log: data?.log ?? [], acts: data?.acts ?? [], ...$othQ }) : []);
+  // the workouts of the watch count like in the plan comparison (Noah «1a» 30.11.2026, Gesamttest: «Diese Woche» said «nothing entered» while the page Woche counted them)
+  const watchStore = $derived(watchQ(mondayOf(today)));
+  const others = $derived(
+    $othQ
+      ? [
+          ...stravaOthers({ log: data?.log ?? [], acts: data?.acts ?? [], ...$othQ }),
+          ...watchOthers({ rows: $watchStore?.rows ?? [], acts: $othQ.activities, value: $watchStore?.value ?? null, log: data?.log ?? [], declined: $watchStore?.declined ?? [] }),
+        ]
+      : [],
+  );
   const days = $derived(weekDays({ today, log: data?.log ?? [], rides: withStravaRides(rides, $kmQ ?? [], $actQ ?? []), others }));
   const n = $derived(activeCount(days));
   // «Werte überall» WU1 (Noah 13.10.2026 «1-5a»): km · Hm · minutes in one line, the heart rate next to it
@@ -66,7 +76,7 @@
   const azm = $derived(azmWeek($azmQ ?? [], today));
   // Noah 04.11.2026: a day column is too narrow for a name («Tennis spielen» ended in «Ten…», on a phone and on a
   // computer). The columns keep weekday and dots; the full names stand in short lines under the row.
-  const partsOf = (d) => [d.ride ? (d.km ? t('Bike {km} km', { km: num(d.km) }) : t('Bike|ride')) : '', ...d.acts.map((a) => actName(acts[a])), ...d.others.map((o) => (o.actId && acts[o.actId] ? actName(acts[o.actId]) : sportName(o.kind)))].filter(Boolean);
+  const partsOf = (d) => [d.ride ? (d.km ? t('Bike {km} km', { km: num(d.km) }) : t('Bike|ride')) : '', ...d.acts.map((a) => actName(acts[a])), ...d.others.map((o) => (o.actId && acts[o.actId] ? actName(acts[o.actId]) : o.fromWatch && o.name ? o.name : sportName(o.kind)))].filter(Boolean);
   const listed = $derived(days.filter((d) => partsOf(d).length));
   const wd = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
 </script>

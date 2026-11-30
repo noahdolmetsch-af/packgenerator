@@ -20,7 +20,7 @@ const LONG = 'Superkalifragilistischexpialigetischwiederholungsunterbrechungsmö
 // The pages with forms or lists of the user's own words (Aktiv, Training, Wohlbefinden, Auswerten,
 // Erinnerungen from Etappe 5, plus the other pages where the user types names and notes).
 const PAGES = (process.env.LWPAGES ? process.env.LWPAGES.split(',') : null) ?? [
-  '#/flow', '#/flow/sports', '#/flow/training', '#/flow/plans', '#/flow/form', '#/flow/review', '#/flow/milestones',
+  '#/flow', '#/flow/sports', '#/flow/training', '#/flow/plans', '#/flow/form', '#/auswerten/woche', '#/flow/milestones',
   '#/flow/gipfelbuch', '#/flow/act/meditation', '#/flow/sport/act%3Atennis', '#/check/morning', '#/check/evening',
   '#/me/abfragen', '#/me/insights', '#/me/wohl', '#/routine', '#/timer', '#/auswerten', '#/auswerten/analyse', '#/debrief',
   '#/debrief/tourenpass', '#/gelernt', '#/neuland', '#/trips/dreams', '#/inspiration', '#/me/reminders', '#/me/push',

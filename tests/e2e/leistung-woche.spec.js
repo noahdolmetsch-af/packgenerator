@@ -86,12 +86,15 @@ test('Training › Woche: the analyses over the weeks, hide and undo, switch in 
   await expect(card('pcurve').locator('[data-line]')).toHaveCount(2);
   await expect(card('eff')).toContainText(/Heute \d+[.,]\d\d W pro Schlag|heute \d+[.,]\d\d, im/);
   await expect(card('eff')).toContainText('Nur Fahrten mit Leistungsmesser und Puls.');
-  // month against month: last full month against the one before, then another one chosen
+  // month against month: this month against the one before (both up to today's day), then another one chosen
   const months = card('month').getByRole('combobox');
   await expect(months).toHaveCount(2);
   for (const r of ['km', 'Hm', 'Stunden', 'Belastung']) await expect(card('month').locator('.rn', { hasText: new RegExp(`^${r}$`) })).toBeVisible();
   const [first, second] = [await months.first().inputValue(), await months.nth(1).inputValue()];
   expect(first > second).toBe(true);
+  expect(first).toBe(zurichToday().slice(0, 7)); // «Analysen reparieren» (Noah «a» 30.11.2026): never the month before last
+  const dom = Number(zurichToday().slice(8, 10));
+  if (dom < 31) await expect(card('month').locator('[data-month-cut]')).toContainText(`bis zum ${dom}.`);
   const other = (await months.first().locator('option').evaluateAll((o) => o.map((x) => x.value))).find((v) => v !== first && v !== second);
   await months.first().selectOption(other);
   await expect(months.first()).toHaveValue(other);
@@ -111,6 +114,10 @@ test('Training › Woche: the analyses over the weeks, hide and undo, switch in 
   for (const l of ['wie geplant', 'eine Zone daneben', 'andere Zone', 'nicht erledigt']) await expect(card('plan').locator('.pk-leg')).toContainText(l);
   // T3 endurance check: a dot per long calm ride, a trend, one neutral sentence
   expect(await card('decouple').locator('[data-point]').count()).toBeGreaterThanOrEqual(3);
+  // the mean and the trend line are two named numbers, never both «Trend»
+  await card('decouple').locator('[data-plot]').focus();
+  await page.keyboard.press('End');
+  await expect(card('decouple').locator('[data-readout]')).toContainText('Mittel aller Fahrten');
   await expect(card('decouple').locator('[data-decouple-sentence]')).toHaveText(/^Auf langen ruhigen Fahrten (steigt dein Puls im Schnitt um \d+\.\d %|bleibt dein Puls im Schnitt gleich bei gleicher Leistung \(-?\d+\.\d %\)).* Unter 5 % gilt als gute Ausdauer\.$/);
   await expect(card('decouple').locator('[data-plot]')).toHaveAttribute('aria-label', /^\d+ lange ruhige Fahrten, im Schnitt -?\d+\.\d %$/);
   await expect(card('decouple')).toContainText(/\d+ Fahrten ab 1 Std\., meist Z1–Z2/);

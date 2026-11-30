@@ -205,7 +205,7 @@ export default {
   later: 'später',
   'not set up': 'nicht eingerichtet',
   'This week from Strava: rides, runs, minutes': 'Diese Woche aus Strava: Fahrten, Läufe, Minuten',
-  'Sleep, resting pulse and HRV: only as an observation, no score': 'Schlaf, Ruhepuls und HRV: nur Beobachtung, keine Wertung',
+  'Sleep, resting pulse and HRV: only as an observation, no score': 'Schlaf, Ruhepuls und HFV: nur Beobachtung, keine Wertung',
   'Your next free slots for a session': 'Deine nächsten freien Zeiten für eine Einheit',
   '{max} °C and dry today: good for outside': 'Heute {max} °C und trocken: gut für draussen',
   '{max} °C and wet today: maybe indoors': 'Heute {max} °C und nass: vielleicht drinnen',

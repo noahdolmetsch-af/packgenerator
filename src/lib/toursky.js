@@ -8,7 +8,9 @@
  *   round gives the tailwind on the way home.
  * Pure functions.
  */
-import { ridesIntoDark, sunTimes, offsetFor } from './blockplan.js';
+import { ridesIntoDark, sunTimes, offsetFor, darkTimes } from './blockplan.js';
+import { stage, stageCount } from './ride.js';
+import { modeOf, modeHours, usableModes, chargeMinutes } from './live/lichter.js';
 import { forecastForTrip } from './weather.js';
 import { distKm } from './route.js';
 import { domainOf } from './domains.js';
@@ -21,8 +23,11 @@ export const LOOP_KM = 1.5;
 
 const nameOf = (i) => `${i?.name ?? ''} ${i?.nameDe ?? ''}`;
 export const WORDS = {
-  lamp: (i) => i?.category === 'light' || /stirnlampe|headlamp|velolicht|bike light|rücklicht|ruecklicht|frontlicht|lampe\b|lamp\b/i.test(nameOf(i)),
-  vest: (i) => /reflex|reflective|warnweste|leuchtweste|hi-?vis|safety vest/i.test(nameOf(i)),
+  // a reflective strip or vest is no lamp (Noah 29.11.2026: «Leuchtstreifen Arm» stood twice, as the lamp and as the vest)
+  lamp: (i) => !WORDS.vest(i) && (i?.category === 'light' || /stirnlampe|headlamp|velolicht|bike light|rücklicht|ruecklicht|frontlicht|lampe\b|lamp\b/i.test(nameOf(i))),
+  vest: (i) => /reflex|reflective|warnweste|leuchtweste|leuchtstreifen|reflektor|hi-?vis|safety vest/i.test(nameOf(i)),
+  // the yellow glasses for riding in the dark (Noah 30.11.2026 «3a»): one more line in the night hint, whatever category they sit in
+  nightglasses: (i) => /nachtbrille|night glasses|night-?riding glasses|gelbe brille|yellow glasses|klare brille/i.test(nameOf(i)),
   sunscreen: (i) => /sonnencreme|sonnenschutz|sunscreen|sun cream|sunblock|lsf|spf/i.test(nameOf(i)),
   sunglasses: (i) => /sonnenbrille|sunglasses/i.test(nameOf(i)) && !/gletscher|glacier/i.test(nameOf(i)),
   glacier: (i) => /gletscherbrille|glacier glasses|glacier goggles|kategorie 4|category 4|cat\.? ?4/i.test(nameOf(i)),
@@ -44,7 +49,7 @@ export function lightTip(trip, items, place) {
   if (!ridesIntoDark(trip, place)) return null;
   const sun = place && trip?.startDate ? sunTimes(trip.startDate, place.lat, place.lon) : null;
   const set = sun ? new Date(sun.set + offsetFor(trip.startDate) * 6e4).toISOString().slice(11, 16) : null;
-  return { set, want: wants(['lamp', 'vest'], trip, items) };
+  return { set, want: wants(['lamp', 'vest', 'nightglasses'], trip, items), load: darkLoad(trip, place) };
 }
 
 /** Sonne: { uv, want } from UV 6 (on a ski tour from 3, with the glacier glasses), else null. */
@@ -112,3 +117,52 @@ export function windTip(trip) {
 /** 16 compass words for the wind direction (English keys for t()). */
 const COMPASS = ['north', 'north-northeast', 'northeast', 'east-northeast', 'east', 'east-southeast', 'southeast', 'south-southeast', 'south', 'south-southwest', 'southwest', 'west-southwest', 'west', 'west-northwest', 'northwest', 'north-northwest'];
 export const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+
+const msOf = (at) => new Date(`${at}:00Z`).getTime();
+
+/**
+ * How long the ride is in the dark: the stage with the most dark hours (a night stop recharges the lights).
+ * → { darkH, rideH, set: 'HH:MM' | null } or null (no place, no stage with a known time).
+ */
+export function darkLoad(trip, place) {
+  if (!place || !trip?.startDate) return null;
+  let best = null;
+  for (let d = 0; d < stageCount(trip); d++) {
+    const st = stage(trip, d);
+    if (!st.startAt || !st.endAt || st.hoursGuess) continue;
+    let ms = 0;
+    for (const n of darkTimes(st.startAt, st.endAt, place)) {
+      const from = Math.max(msOf(n.from), msOf(st.startAt));
+      const to = Math.min(msOf(n.to), msOf(st.endAt));
+      if (to > from) ms += to - from;
+    }
+    const darkH = Math.round((ms / 36e5) * 10) / 10;
+    if (!best || darkH > best.darkH) best = { darkH, rideH: Math.round(((msOf(st.endAt) - msOf(st.startAt)) / 36e5) * 10) / 10 };
+  }
+  return best;
+}
+
+/**
+ * Your lights against the dark of the tour (Noah 29.11.2026 «4a»): per light how many hours it burns on a full
+ * charge in its mode, and whether that lasts through the dark hours.
+ * state: 'ok' (a quarter spare), 'tight', 'short'; advice: { kind: 'lower', mode } | { kind: 'charge', min } | null.
+ * → [{ light, mode, haveH, state, advice }]  (lights without a filled-in mode are left out)
+ */
+export function lightBattery(lights, darkH) {
+  if (!(darkH > 0)) return [];
+  return (lights ?? [])
+    .map((light) => {
+      const mode = modeOf(light);
+      const haveH = modeHours(mode);
+      if (!(haveH > 0)) return null;
+      const state = haveH >= darkH * 1.25 ? 'ok' : haveH >= darkH ? 'tight' : 'short';
+      let advice = null;
+      if (state === 'short') {
+        const lower = usableModes(light).find((m) => modeHours(m) >= darkH);
+        const min = chargeMinutes(light.charge);
+        advice = lower ? { kind: 'lower', mode: lower } : { kind: 'charge', min: min || null };
+      }
+      return { light, mode, haveH, state, advice };
+    })
+    .filter(Boolean);
+}

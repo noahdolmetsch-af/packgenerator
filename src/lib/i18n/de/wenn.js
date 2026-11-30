@@ -20,7 +20,7 @@ export default {
   'After {n} day|ww': 'Nach {n} Tag',
   'After {n} days|ww': 'Nach {n} Tagen',
   'A model, not a forecast: the small numbers are the range if all coming loads are 25 % lower or higher than estimated. Planned and new sessions count by minutes and zone.|ww': 'Ein Modell, keine Vorhersage: die kleinen Zahlen sind die Spanne, falls alle kommenden Belastungen 25 % tiefer oder höher sind als geschätzt. Geplante und neue Einheiten zählen nach Minuten und Zone.',
-  'Resting pulse, HRV and sleep cannot be predicted from a plan, so they are not here. Only fitness, fatigue and form.|ww': 'Ruhepuls, HRV und Schlaf lassen sich aus einem Plan nicht vorhersagen, darum sind sie nicht hier. Nur Fitness, Müdigkeit und Form.',
+  'Resting pulse, HRV and sleep cannot be predicted from a plan, so they are not here. Only fitness, fatigue and form.|ww': 'Ruhepuls, HFV und Schlaf lassen sich aus einem Plan nicht vorhersagen, darum sind sie nicht hier. Nur Fitness, Müdigkeit und Form.',
   'Plan it in Training|ww': 'Im Training planen',
   '«What if» comes with your first activities from Strava: it needs your load to start from.|ww': '«Was wäre, wenn» kommt mit deinen ersten Aktivitäten von Strava: es braucht deine Belastung als Ausgangspunkt.',
 };

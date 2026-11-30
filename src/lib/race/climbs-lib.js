@@ -167,16 +167,17 @@ export function suppliesNear(pois = [], km, near = NEAR_KM) {
 
 /**
  * All climbs with everything the page shows.
- * In: { route, minGain, plan (etaOf, blocks) | null, as (assumptions), pois, isDark(km, ms) → bool, tempAt(km, ms) → °C | null }.
+ * In: { route, minGain, plan (etaOf, blocks) | null, as (assumptions), pois, isDark(km, ms) → bool, tempAt(km, ms) → °C | null,
+ *   stretches (the raw stretches to use instead of climbStretches, e.g. with the flat run-in cut off) }.
  * → [{ n, key, fromKm, toKm, lengthKm, gain, low, top, avg, max, maxAt, bars, estimated, score, level,
  *      sector, foot, summit, eta, etaTop, planH, climbH, dark, when }]
  */
-export function climbsDetail({ route, minGain = DEFAULT_MIN, plan = null, as = {}, pois = [], isDark = () => false, tempAt = () => null } = {}) {
+export function climbsDetail({ route, minGain = DEFAULT_MIN, plan = null, as = {}, pois = [], isDark = () => false, tempAt = () => null, stretches = null } = {}) {
   const profile = climbProfile(route);
   const step = stepOf(profile);
   const estimated = step != null && step > COARSE_KM;
   const rate = climbRateOf(as);
-  return climbStretches(profile, minGain).map((s, i) => {
+  return (stretches ?? climbStretches(profile, minGain)).map((s, i) => {
     const lengthKm = s.toKm - s.fromKm;
     const gain = Math.round(s.top - s.low);
     const bars = gradients(profile, s.fromKm, s.toKm);

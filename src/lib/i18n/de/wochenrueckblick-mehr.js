@@ -22,7 +22,7 @@ export default {
   'Dry days|obs': 'Trockene Tage',
   'Rainy days|obs': 'Regentage',
   'Your resting heart rate this week was {a} bpm, usually {b} (the same days of the four weeks before).': 'Dein Ruhepuls lag diese Woche bei {a} bpm, üblich {b} (gleiche Tage der vier Wochen davor).',
-  'Your HRV this week was {a} ms, usually {b} (the same days of the four weeks before).': 'Deine HRV lag diese Woche bei {a} ms, üblich {b} (gleiche Tage der vier Wochen davor).',
+  'Your HRV this week was {a} ms, usually {b} (the same days of the four weeks before).': 'Deine HFV lag diese Woche bei {a} ms, üblich {b} (gleiche Tage der vier Wochen davor).',
   'You took {a} steps a day this week, usually {b} (the same days of the four weeks before).': 'Du hast diese Woche {a} Schritte pro Tag gemacht, üblich {b} (gleiche Tage der vier Wochen davor).',
   'On dry days you were active on {a} % of the days, on rainy days on {b} % (12 weeks).': 'An trockenen Tagen warst du an {a} % der Tage aktiv, an Regentagen an {b} % (12 Wochen).',
   // detail page
@@ -41,7 +41,7 @@ export default {
   'Your rides of the last twelve weeks are counted by weekday and by part of the day; the one with the most rides is shown.': 'Deine Fahrten der letzten zwölf Wochen werden nach Wochentag und Tageszeit gezählt; gezeigt wird, was am häufigsten vorkommt.',
   'Days in a row with activity this week, or days in a row without one while you are usually active.': 'Tage in Folge mit Aktivität in dieser Woche, oder Tage in Folge ohne, obwohl du sonst aktiv bist.',
   'Mood on days with meditation, set against days without, over the last twelve weeks.': 'Stimmung an Tagen mit Meditation im Vergleich zu Tagen ohne, über die letzten zwölf Wochen.',
-  'Resting heart rate, HRV and steps of this week are set against the same days of the four weeks before; the value that moved most is shown (Fitbit).': 'Ruhepuls, HRV und Schritte dieser Woche werden mit den gleichen Tagen der vier Wochen davor verglichen; gezeigt wird, was sich am meisten bewegt hat (Fitbit).',
+  'Resting heart rate, HRV and steps of this week are set against the same days of the four weeks before; the value that moved most is shown (Fitbit).': 'Ruhepuls, HFV und Schritte dieser Woche werden mit den gleichen Tagen der vier Wochen davor verglichen; gezeigt wird, was sich am meisten bewegt hat (Fitbit).',
   'Days with at least 1 mm of rain are set against dry days: on how many of them were you active? Twelve weeks, weather of your home place.': 'Tage mit mindestens 1 mm Regen werden mit trockenen Tagen verglichen: An wie vielen davon warst du aktiv? Zwölf Wochen, Wetter deines Wohnorts.',
   '– = no answer that day': '– = an dem Tag keine Antwort',
   // tiles

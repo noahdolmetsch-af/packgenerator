@@ -7,11 +7,12 @@
  * A first install (no data) keeps nothing. Switchable under Ich › App maintenance (settings.js).
  */
 import Dexie from 'dexie';
+import { TEST_MODE, TEST_SNAP_DB } from '../testmodus.js';
 import { buildBackup, restoreBackup, countRows } from '../backup.js';
 import { readMaint } from './settings.js';
 import { DATA_TABLES, DEVICE_SETTINGS } from '../db.js';
 
-export const SNAP_DB = 'pack-generator-snapshots';
+export const SNAP_DB = TEST_MODE ? TEST_SNAP_DB : 'pack-generator-snapshots'; // «Testkopie» (?test): its own copies
 // P3b «Daten sicher» (Noah 15.10.2026, rule 5a): also a copy before every import of a backup file
 // («Replace all data» and «Merge»), the last 3 of them.
 // P8 «Automatischer Abgleich»: one copy before the first sync with another device.

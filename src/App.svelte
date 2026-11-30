@@ -12,6 +12,7 @@
   import { lastDeleted } from './lib/trash/trash.js'; // «Zuletzt gelöscht» (Noah 23.11.2026 «1a»): ⌘ Z
   import Punkte from './lib/nav/Punkte.svelte'; // «Ruhige Punkte an allen Orten» (Noah 23.11.2026 «4a»)
   import DemoBar from './lib/DemoBar.svelte';
+  import TestBar from './lib/TestBar.svelte';
   import LogoRide from './lib/logo/LogoRide.svelte'; // «Geheimnis im Logo» (Idee 29)
   import LogoMark from './lib/logo/LogoMark.svelte'; // «Jahreszeit» (Idee 30)
   import TourHost from './lib/tour/TourHost.svelte';
@@ -570,6 +571,7 @@
 <!-- 4a (Noah 21.11.2026 «4a»): one place for help; on a computer the «?» sits at the top right of the page, like in the phone's top bar. «Ein Eingang» (Noah 24.11.2026 «1-3a»): the assistant's bubble is gone here; the search opens it -->
 <div class="dtools"><HelpButton /></div>
 {/if}
+<TestBar />
 <DemoBar />
 <LogoRide />
 <OfflineLine />

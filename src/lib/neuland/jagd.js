@@ -11,13 +11,15 @@ import { areaAt, gridOf, densify } from './geo.js';
 export const SNAP_KEY = 'gemeinden.stand';
 
 /**
- * items: the municipalities ({ id, kt }); visited: Map id → { day } (Neuland visitedOf); year: '2026'; names: { ZH: 'Zürich' … }.
- * → { total, been, left, pct (0 to 100, whole), newYear, cantons: [{ kt, name, all, been, open }] with the most open first }.
+ * items: the municipalities ({ id, kt }); visited: Map id → { day } (Neuland visitedOf); year: '2026'; names: { ZH: 'Zürich' … };
+ * since: a day (YYYY-MM-DD), the start of the last 12 months, for `last12` (Noah 29.11.2026: the forecast of «Auf Kurs?» needs your pace).
+ * → { total, been, left, pct (0 to 100, whole), newYear, last12, cantons: [{ kt, name, all, been, open }] with the most open first }.
  */
-export function goalOf(items = [], visited = new Map(), year = '', names = {}) {
+export function goalOf(items = [], visited = new Map(), year = '', names = {}, since = '') {
   const by = new Map();
   let been = 0;
   let newYear = 0;
+  let last12 = 0;
   for (const it of items) {
     const c = by.get(it.kt) ?? { kt: it.kt, name: names[it.kt] ?? it.kt, all: 0, been: 0, open: 0 };
     c.all++;
@@ -26,12 +28,13 @@ export function goalOf(items = [], visited = new Map(), year = '', names = {}) {
       c.been++;
       been++;
       if (year && String(v.day ?? '').startsWith(year)) newYear++;
+      if (since && String(v.day ?? '') >= since) last12++;
     } else c.open++;
     by.set(it.kt, c);
   }
   const total = items.length;
   const cantons = [...by.values()].filter((c) => c.kt).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name));
-  return { total, been, left: total - been, pct: total ? Math.round((100 * been) / total) : 0, newYear, cantons };
+  return { total, been, left: total - been, pct: total ? Math.round((100 * been) / total) : 0, newYear, last12, cantons };
 }
 
 /** A grid over the municipalities, made once and handed to freshOnLine. */

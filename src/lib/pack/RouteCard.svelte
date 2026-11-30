@@ -19,9 +19,14 @@
   import RoutePois from '../route/RoutePois.svelte';
   import { t, tn, num } from '../i18n.svelte.js';
   import { phone } from '../media.svelte.js';
-  import { routeMinutes, hoursText } from '../komoot.js';
-  import { climbsDetail } from '../race/climbs-lib.js';
-  import { minOf } from '../route/routeclimbs.js';
+  import { hoursText } from '../komoot.js';
+  import { tourPace } from './tourpace.js'; // the same riding time as the line «Riding hours» (Noah 30.11.2026 «1a»)
+  import { liveQuery } from 'dexie';
+  import { PACE_KEY } from '../pace.js';
+  import { loadWerte } from '../review/actdata.js';
+  import { db } from '../db.js';
+  import { minOf, climbMarks, planClimbs } from '../route/routeclimbs.js';
+  import { distKm } from '../route.js';
   import { ChevronRight, Upload } from '@lucide/svelte';
 
   let { trip, onchange } = $props();
@@ -30,25 +35,34 @@
   const plan = $derived(hasStages(trip) ? stagePlan(trip) : []);
   const nights = $derived(plan.filter((s) => s.night).length);
   const names = $derived([plan[0]?.from, ...plan.map((s) => s.to)].filter(Boolean));
+  // the climbs of the list under the map (RouteClimbs tells which ones it shows): one numbered dot each, a tap opens it
+  let climbList = $state.raw([]);
+  let climbTap = $state(null);
   const marks = $derived.by(() => {
     if (!route) return [];
-    const out = [];
-    if (route.start) out.push({ ...route.start, kind: 'start', label: plan[0]?.from ?? '' });
+    const out = climbMarks(route.line, climbList, route.km);
+    // Noah 29.11.2026: «Start» and «Ziel» are written on the map, with the place names when the stages have them
+    // a round trip ends where it starts: one dot, one label «Start and finish» (two labels would lie on top of each other)
+    const loop = !!route.start && !!route.end && distKm(route.start, route.end) < 1;
+    if (route.start) out.push({ ...route.start, kind: 'start', label: loop ? t('Start and finish') : plan[0]?.from || t('Start') });
     for (const s of plan) if (s.night && s.end) out.push({ ...s.end, kind: 'camp', label: s.to });
-    if (route.end) out.push({ ...route.end, kind: 'end', label: plan.at(-1)?.to ?? '' });
+    if (route.end && !loop) out.push({ ...route.end, kind: 'end', label: plan.at(-1)?.to || t('Finish') });
     return out;
   });
   // Touren impeccable 4b (Noah 24.11.2026 «1-5a»): the four numbers of the route like the page of a suggestion
   // (distance, ascent, climbs, riding time); the line under the map keeps only the night stops and the places
+  const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
+  const werteQ = liveQuery(() => loadWerte(db));
+  const rideMin = $derived(route ? tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }).minutes : null);
   const hasProfile = $derived(!!route && (route.profile?.length > 1 || !!route.profileFine));
-  const climbN = $derived(route && hasProfile ? climbsDetail({ route, minGain: minOf(trip) }).length : null);
+  const climbN = $derived(route && hasProfile ? planClimbs({ route, minGain: minOf(trip) }).length : null);
   const nums = $derived(
     route
       ? [
           { key: 'km', value: `${num(Math.round(route.km))}`, unit: 'km', name: t('Distance') },
           route.gainM ? { key: 'gain', value: num(Math.round(route.gainM)), unit: 'Hm', name: t('Ascent') } : null,
           climbN != null ? { key: 'climbs', value: num(climbN), unit: '', name: t('Climbs|race') } : null,
-          routeMinutes(route) ? { key: 'time', value: hoursText(routeMinutes(route)), unit: '', name: t('Riding time') } : null,
+          rideMin ? { key: 'time', value: hoursText(rideMin), unit: '', name: t('Riding time') } : null,
         ].filter(Boolean)
       : [],
   );
@@ -96,7 +110,7 @@
 
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
-    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
+    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
   {/if}
 {/snippet}
 
@@ -110,7 +124,7 @@
   </div>
   <div class="card body">
     {#if route?.line?.length > 1}
-      <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit label={t('Map of {name}', { name: route.name || trip.title })} />
+      <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
       {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />

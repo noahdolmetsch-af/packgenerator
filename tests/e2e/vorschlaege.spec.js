@@ -5,12 +5,15 @@ import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import FIRST200 from '../../src/lib/vorschlaege/data/netz.js';
 import MORE from '../../src/lib/vorschlaege/data/netz-mehr.js';
+import OSM from '../../src/lib/vorschlaege/data/osm.js';
 import { daysOf } from '../../src/lib/vorschlaege/tage.js';
 import { anreiseOf, withinTravel } from '../../src/lib/vorschlaege/anreise.js';
-import { ready } from './settle.js';
+import { fileURLToPath } from 'node:url';
+import { ready, importAndSettle } from './settle.js';
 import { cellOf, cellsOf, addDays } from '../../src/lib/vorschlaege/wetter.js';
 import { encodePolyline } from '../../src/lib/spur/polyline.js';
 
+const FIX = fileURLToPath(new URL('../fixtures/gesamttest/test_data_gtp_daten.json', import.meta.url));
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 
 // Noah 24.11.2026 «1-5a» (impeccable): on a phone the filters sit in a sheet («Change ›»), the list shows ten tours and «Show {n} more»
@@ -35,7 +38,7 @@ const showAll = async (page) => {
 };
 // Noah 24.11.2026 «ziel 3 mal so viele touren»: the page shows the stages of both files and the day tours made of them
 const STAGES = [...FIRST200, ...MORE];
-const TOURS = [...STAGES, ...daysOf(STAGES)];
+const TOURS = [...STAGES, ...OSM, ...daysOf(STAGES)]; // the tours from OpenStreetMap come after the official stages; day tours are made of official stages only
 const hard = TOURS.filter((x) => x.cond === 'difficult');
 const hardDots = hard.filter((x) => !x.days); // the map draws the stages, not the day tours
 const NEAREST = hard.filter((x) => x.dz === Math.min(...hard.map((y) => y.dz))).map((x) => x.id); // the stage and its day tours start at the same place
@@ -411,5 +414,54 @@ test('Tour suggestions: new ground (filter, grey line, passes and peaks, goal of
   await page.goto('./#/trips/vorschlaege/sm-33');
   await ready(page);
   await expect(page.locator('[data-vs-goal-tick]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+// «Technik laut OpenStreetMap», «Als Tour planen», «Fahrplan» (Noah 29.11.2026 «1-5a»): one tour with the three new parts, all answers are made up
+test('Tour suggestions: technique strip, real timetable with the home station, plan as a trip', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  const tour = TOURS.find((x) => x.id === FIRST);
+  // the first 12 points are steps (a carry place), the rest is a path of level S2
+  const geom = (from, to) => tour.line.slice(from, to).map(([lat, lon]) => ({ lat, lon }));
+  const overpass = { elements: [{ type: 'way', tags: { highway: 'steps' }, geometry: geom(0, 12) }, { type: 'way', tags: { highway: 'path', 'mtb:scale': '2' }, geometry: geom(11, tour.line.length) }] };
+  const asked = [];
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  await context.route(/interpreter/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(overpass) }));
+  await context.route(/transport\.opendata\.ch\/v1\/locations/, (r) => {
+    asked.push(r.request().url());
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ stations: [{ name: 'Zürich HB', icon: 'train' }, { name: 'Zürich, Bahnhofplatz/HB', icon: 'bus' }] }) });
+  });
+  await context.route(/transport\.opendata\.ch\/v1\/connections/, (r) => {
+    asked.push(r.request().url());
+    const back = decodeURIComponent(r.request().url()).includes('to=Zürich HB');
+    const c = { from: { departure: `2026-12-05T${back ? '16:10' : '07:07'}:00+0100` }, to: { arrival: `2026-12-05T${back ? '17:40' : '08:30'}:00+0100` }, duration: '00d01:23:00', transfers: 1, products: ['S 5'] };
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ connections: [c] }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${FIRST}`);
+  await ready(page);
+
+  // technique strip: S2 on the whole route, one place to carry at the start
+  await expect(page.locator('[data-vs-technik-share]')).toContainText('100 %');
+  await expect(page.locator('[data-vs-technik-carry]')).toContainText(T('Carry or push'));
+  await expect(page.locator('[data-vs-technik]')).toContainText('S2');
+
+  // timetable: without a home station only a field; only names are sent
+  await expect(page.locator('[data-vs-home-input]')).toBeVisible();
+  await page.locator('[data-vs-home-input]').fill('Zür');
+  await page.locator('[data-vs-home-pick]').first().click();
+  await expect(page.locator('[data-vs-fp-out]')).toContainText('07:07');
+  await expect(page.locator('[data-vs-fp-back]')).toContainText('16:10');
+  for (const u of asked) expect(decodeURIComponent(u)).not.toMatch(/[?&][xy]=/);
+  await expect(page.locator('[data-vs-why]')).toContainText(T('from {name}, from the timetable').replace('{name}', 'Zürich HB'));
+
+  // plan as a trip: the form suggests a day, the trip has the route, the packing list opens
+  await page.locator('[data-vs-plan]').click();
+  await expect(page.locator('dialog.plansheet')).toBeVisible();
+  await page.locator('dialog.plansheet').getByRole('button', { name: T('Create the trip') }).click();
+  await expect(page).toHaveURL(/#\/pack/);
   expect(errors).toEqual([]);
 });

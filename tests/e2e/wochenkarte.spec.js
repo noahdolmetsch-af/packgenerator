@@ -79,7 +79,7 @@ test('«Open the review» opens the week review and keeps the card away', async 
   await expect(card).toBeVisible();
   await expect(card.locator('[data-wk-open]')).toHaveCount(0); // tasks slide only on Sundays
   await card.locator('[data-wk-go]').click();
-  await expect(page).toHaveURL(/#\/flow\/review/);
+  await expect(page).toHaveURL(/\#\/auswerten\/woche/);
   await page.goto('./#/');
   await ready(page);
   await expect(page.locator('[data-section="week-card"]')).toHaveCount(0);

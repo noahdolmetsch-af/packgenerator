@@ -53,6 +53,20 @@ const count = (page, table) =>
     db.close();
     return n;
   }, table);
+/** The saved clock choice («flow.medClock» in the settings table): what a reload will show. */
+const savedClock = (page) =>
+  page.evaluate(async () => {
+    const db = await new Promise((res) => {
+      const r = indexedDB.open('pack-generator');
+      r.onsuccess = () => res(r.result);
+    });
+    const row = await new Promise((res) => {
+      const q = db.transaction('settings').objectStore('settings').get('flow.medClock');
+      q.onsuccess = () => res(q.result);
+    });
+    db.close();
+    return row?.value ?? null;
+  });
 async function fits(page, where) {
   const w = page.viewportSize().width;
   const sw = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -495,7 +509,9 @@ test('Meditation Wünsche: four clocks, «Sanduhr» stays after a reload, its ti
   await expect(sess.locator('.next')).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
-  // a reload: the session keeps running; the clock opens as Sanduhr with the time hidden
+  // a reload: the session keeps running; the clock opens as Sanduhr with the time hidden.
+  // The choice is written to the database a moment after the tap: wait for the saved setting, not only for the page (Wackler 29.11.)
+  await expect.poll(() => savedClock(page)).toMatchObject({ view: 'glass', hideTime: true });
   await page.reload();
   await ready(page);
   await page.locator('.fmini .open').click();

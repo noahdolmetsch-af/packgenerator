@@ -94,14 +94,14 @@
 
 <div class="wd">
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/week', label: t('Week') }, { href: `#/flow/review?w=${monday}`, label: t('Week in review') }]} here={key ? t(NAME[key]) : t('Course')} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/week', label: t('Week') }, { href: `#/auswerten/woche?w=${monday}`, label: t('Week in review') }]} here={key ? t(NAME[key]) : t('Course')} />
     <PageHead title={key ? t(NAME[key]) : t('Course')} text={t('Observation only: what was, nothing is rated.')} />
   </header>
 
   {#if !key}
     <section class="card wdc" data-wd-none>
       <p class="quiet">{t('This value is not known.')}</p>
-      <a class="tp-link" href="#/flow/review?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
+      <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>
   {:else if !course}
     <p class="quiet">…</p>
@@ -126,7 +126,7 @@
         <thead><tr><th scope="col">{t('What')}</th><th scope="col">{t('Value')}</th></tr></thead>
         <tbody>
           {#each course.points as p (p.monday)}
-            <tr><th scope="row"><a href="#/flow/review?w={p.monday}">{t('Wk {n}', { n: p.kw })}</a></th><td class="num">{fmt(p.value, course.unit)}</td></tr>
+            <tr><th scope="row"><a href="#/auswerten/woche?w={p.monday}">{t('Wk {n}', { n: p.kw })}</a></th><td class="num">{fmt(p.value, course.unit)}</td></tr>
           {/each}
         </tbody>
       </table>
@@ -136,7 +136,7 @@
       <h2>{t('How it was counted')}</h2>
       <p>{t(HOW[key])}</p>
       <a class="tp-link" href="#/auswerten/analyse" data-wd-analyse>{t('Open all values in Analyse')}</a>
-      <a class="tp-link" href="#/flow/review?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
+      <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>
   {/if}
 </div>

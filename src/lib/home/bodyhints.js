@@ -1,6 +1,6 @@
 /**
  * «Dein Körper heute»: the one quiet line under the banner (Noah 23.11.2026 «1-4a», point 3). Three observations, only one
- * at a time and only when something stands out; the first that does wins:
+ * at a time and only when something stands out; the first that does wins (since 29.11.2026 five kinds in the order of bodyHints below):
  *   1. pulse: the resting pulse of the last days is above the usual (rule and changeable limit of «Was auffällt», auffaellt.js)
  *   2. load:  the active zone minutes of the last 7 days are far from your usual week (the 4 weeks before)
  *   3. light: the daylight left is getting short for the minutes of the outdoors challenge still missing
@@ -15,7 +15,7 @@ import { valueOf } from './body.js';
 
 /** The setting with the days a hint was sent away: { pulse: 'YYYY-MM-DD', load: …, light: … }. */
 export const NO_KEY = 'body.hint.no';
-export const KINDS = ['pulse', 'load', 'light'];
+export const KINDS = ['recovery', 'pulse', 'hfv', 'load', 'light'];
 /** The week counts as «far from usual» from this share away from the weeks before. */
 export const LOAD_SHARE = 0.3;
 /** At least so many zone minutes a week in the weeks before, so small numbers do not make a «+300 %». */
@@ -93,20 +93,30 @@ export function lightHint({ rec, activities = [], today, place, now = new Date()
   return { kind: 'light', set: line.set, latest: line.latest, missing };
 }
 
-/** The one hint to show: the first of pulse, load, light that stands out and was not sent away today. → hint | null */
-export function bodyHint({ health, today, marked, settings, rec, activities, place, now, no = {} }) {
+/**
+ * The hints of today in their fixed order (Noah 29.11.2026 «4a»): what could hurt comes before what is good: sleep or HFV far under the usual,
+ * resting pulse up, a high HFV, zone minutes, daylight. Only those that stand out and were not sent away today. The first one is the line,
+ * the others wait behind «+ n more» (Noah «3b»). recovery and hfv are counted by the tile (they need the last 12 months). → [hint]
+ */
+export function bodyHints({ health, today, marked, settings, rec, activities, place, now, no = {}, hfv = null, recovery = null }) {
   const gone = (k) => no?.[k] === today;
+  const out = [];
+  if (recovery && !gone('recovery')) out.push(recovery);
   if (!gone('pulse')) {
     const h = pulseHint({ health, today, marked, settings });
-    if (h) return h;
+    if (h) out.push(h);
   }
+  if (hfv && !gone('hfv')) out.push(hfv);
   if (!gone('load')) {
     const h = loadHint({ health, today });
-    if (h) return h;
+    if (h) out.push(h);
   }
   if (!gone('light')) {
     const h = lightHint({ rec, activities, today, place, now });
-    if (h) return h;
+    if (h) out.push(h);
   }
-  return null;
+  return out;
 }
+
+/** The first hint of bodyHints, or null. */
+export const bodyHint = (args) => bodyHints(args)[0] ?? null;

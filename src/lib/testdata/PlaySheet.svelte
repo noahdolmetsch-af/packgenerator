@@ -11,8 +11,9 @@
   import { KINDS, DAYS } from '../play.js';
   import { startPlayground } from '../tour/run.js';
   import { t } from '../i18n.svelte.js';
+  import { TEST_MODE } from '../testmodus.js';
   import '../bikes/velo-dlg.css';
-  import { ArrowRight } from '@lucide/svelte';
+  import { ArrowRight, ExternalLink } from '@lucide/svelte';
 
   // v0.96.0 «F1 Alles finden»: «Try it» on «What the app can do» opens the sheet on a day (pack, ride, after).
   let { running = false, onclose, kind: kind0 = 'weekend', day: day0 = 'today' } = $props();
@@ -76,6 +77,14 @@
     <div class="pl-tip"><TipWeek compact /></div>
     {#if msg}<p class="msg" role="alert">{msg}</p>{/if}
   {/if}
+  <!-- «Testkopie» (Noah 29.11.2026 «a»): the whole app as a play copy, in its own tab (testmodus.js) -->
+  {#if !TEST_MODE}
+    <div class="pl-copy" data-test-copy>
+      <p class="lh">{t('A whole copy to play with')}</p>
+      <p class="small">{t('The test copy is the whole app with its own made-up data. Your real app and your real data are not touched, and the server is off there. «Reset» starts it again.')}</p>
+      <a class="btn" href="?test" target="_blank" rel="noopener">{t('Open the test copy')}<ExternalLink size={16} aria-hidden="true" /></a>
+    </div>
+  {/if}
   <div class="vd-foot">
     <button type="button" class="btn" onclick={() => dialog.close()}>{t('Close')}</button>
     {#if !running}<button type="button" class="btn hi" disabled={busy} onclick={start}>{t('Start the playground')}<ArrowRight size={20} aria-hidden="true" /></button>{/if}
@@ -85,6 +94,15 @@
 <style>
   .pl-tip {
     margin-top: 14px;
+  }
+  .pl-copy {
+    margin-top: 6px;
+  }
+  .pl-copy .btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
   }
   .lead {
     margin: 0 0 6px;
