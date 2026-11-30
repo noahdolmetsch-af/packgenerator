@@ -17,7 +17,7 @@
  * - Strava only suggests (Noah «2a»): a matching activity of the same day is offered, a tick is always by hand.
  */
 import { shiftDay, mondayOf, doneBy } from '../training.js';
-import { planOf, isSummer, planWeek, modeCfg, focusOf } from './wochenplan.js';
+import { planOf, isSummer, planWeek, modeCfg, focusOf, MIN_HOURS, MAX_HOURS } from './wochenplan.js';
 
 export const WEEKLOG_KEY = 'training.weeklog';
 /** How many weeks the log keeps (older ones go on write). */
@@ -67,10 +67,20 @@ export function pinsOf(raw) {
 export function modeOf(raw) {
   const out = {};
   for (const k of ['light', 'hard', 'ski', 'rain', 'hit', 'kraft', 'std']) if (raw?.[k] === true) out[k] = true;
+  // «Stunden nur diese Woche» (Noah 29.11.2026): the hours of this one week, written by hand; they replace «lighter» and «harder»
+  const h = Number(raw?.hours);
+  if (Number.isFinite(h) && h >= MIN_HOURS && h <= MAX_HOURS) out.hours = Math.round(h);
+  if (out.hours) {
+    delete out.light;
+    delete out.hard;
+  }
   if (out.hard && out.light) delete out.light; // a week is lighter or harder, never both
   if (out.hit && out.kraft) delete out.kraft; // the focus is intervals or strength, never both
   return out;
 }
+
+/** The hours the person wrote for one week («Stunden nur diese Woche»), or null: the goal of that week is then this number. */
+export const hoursOverride = (log, monday) => weekLog(log, monday).mode.hours ?? null;
 
 /** One week of the log (empty when there is none). */
 export const weekLog = (log, monday) => log.weeks[monday] ?? { done: {}, no: [], pins: {}, mode: {}, released: [], snap: null };

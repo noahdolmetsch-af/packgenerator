@@ -9,35 +9,41 @@
  *                       ledger entry). A Strava ride that stands twice in the ledger counts once. Rides that still wait in
  *                       «Zum Prüfen» count too and are named (`waiting`), so the week never shows less quietly.
  *   Other km            Strava activities that are no ride (running, hiking): their own small number, never called «Velo».
- *   Watch               Fitbit workouts nobody ticked (fitbittraining.js): only a hint (`watch`), never counted by themselves.
+ *   Watch               Fitbit workouts nobody ticked count like everywhere else (uhreinheiten.js watchUnits, Noah 30.11.2026 «2a»: all cards
+ *                       count the same units); `watch` says how many and how long, so the line can name them.
  *
  * Left out as before: daily habits (every goal «each day»), the ride to work and trip days, the TrainingPeaks plan (a wish, no session).
  */
 import { shiftDay } from './training.js';
 import { einheiten } from './flow/einheiten.js';
 import { training } from './flow/sportjahr.js';
-import { suggestions } from './flow/fitbittraining.js';
+import { watchUnits } from './flow/uhreinheiten.js';
 import { counts, notIgnored, onePerStravaId, waitsInStrava, withStravaRides } from './kmbook.js';
 
 const round1 = (x) => Math.round(x * 10) / 10;
 
 /**
  * data: { acts (db.activities), log (flowLog), flowActs, rides (db.rides), book (db.kmBook), usual (sport.usualMin map),
- *         map (strava.ticks map), ignore (Strava bikes set to «Ignorieren»), health (healthDays), handled (fitbit.ticked) };
+ *         map (strava.ticks map), ignore (Strava bikes set to «Ignorieren»), health (healthDays), handled (fitbit.ticked), feel (training.healthfeel) };
  *         everything but acts, log and flowActs is optional.
  * → { secs, measuredSecs, caSecs, nCa, noTime, n, km, hm, waiting, other: { km, n }, watch: { n, min }, days }
  *   items: what the numbers are made of, for «Woher?»: { sessions: [{ day, id, name, min, minQuelle, quelle, km? }], rides: [{ day, km, hm, source }] } (rides that wait in «Zum Prüfen» have source 'wait')
  *   days: the days of the week (YYYY-MM-DD, oldest first) with a session or a ride (the dots of «an 4 von 7 Tagen in Bewegung»)
  */
 export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
-  const { acts = [], log = [], flowActs = [], rides = [], book = [], usual = {}, map = {}, ignore = [], health = [], handled = [] } = data ?? {};
+  const { acts = [], log = [], flowActs = [], rides = [], book = [], usual = {}, map = {}, ignore = [], health = [], handled = [], feel = null } = data ?? {};
   const end = shiftDay(monday, 6) < upto ? shiftDay(monday, 6) : upto;
   const within = (d) => !!d && d >= monday && d <= end;
 
   // sessions and time: shared units of the move ring, without daily habits, the ride to work and trip days
   const daily = new Set(flowActs.filter((a) => (a.goals ?? []).length && a.goals.every((g) => g.days === 1)).map((a) => a.id));
   const ownLog = log.filter((e) => e.via !== 'trip' && !daily.has(e.actId));
-  const units = training(einheiten({ log: ownLog, activities: acts, acts: flowActs, usual, map })).filter((u) => within(u.day));
+  // the watch's own workouts count like in Auswerten (same rule, same units): not a plain walk, not on Strava, not ticked, not «Nicht zählen»
+  const logIds = new Set(log.map((e) => String(e.id)));
+  const declined = (handled ?? []).map(String).filter((id) => !logIds.has(id));
+  const rows = (health ?? []).filter((h) => Array.isArray(h?.exercises) && h.exercises.length);
+  const watchU = rows.length ? watchUnits({ rows, activities: acts, acts: flowActs, log, declined, value: feel }).filter((u) => within(u.day)) : [];
+  const units = training(einheiten({ log: ownLog, activities: acts, acts: flowActs, usual, map, watch: watchU })).filter((u) => within(u.day));
   let measured = 0;
   let ca = 0;
   let nCa = 0;
@@ -67,9 +73,8 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const others = units.filter((u) => u.stravaId && kindOf.get(String(u.stravaId)) && kindOf.get(String(u.stravaId)) !== 'bike');
   const other = { km: round1(kmOf(others, (u) => u.km)), n: others.length };
 
-  // the watch: workouts without a tick, only told
-  const todo = suggestions({ health, acts: flowActs, log, activities: acts, handled, today: end }).filter((s) => within(s.day));
-  const watch = { n: todo.length, min: todo.reduce((s, x) => s + (Number(x.min) || 0), 0) };
+  // the watch: how many of its workouts are in the numbers
+  const watch = { n: watchU.length, min: watchU.reduce((a, u) => a + (Number(u.min) || 0), 0) };
 
   const nameOf = new Map(flowActs.map((a) => [a.id, a.name]));
   const items = {

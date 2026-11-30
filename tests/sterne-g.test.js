@@ -45,11 +45,14 @@ describe('#231 Velo-km: each ride counts once', () => {
     { id: 'k4', kind: 'ride', state: 'removed', date: `${Y}-05-03`, km: 77, source: 'strava', stravaId: '14' },
     { id: 'k5', kind: 'start', state: 'counted', date: `${Y}-01-01`, km: 5000, source: 'hand' },
     { id: 'k6', kind: 'ride', state: 'counted', date: `${Y}-06-01`, km: 40, source: 'fit' },
+    { id: 'k7', kind: 'ride', state: 'removed', reason: { code: 'start' }, date: `${Y}-01-15`, km: 25, source: 'strava', stravaId: '20' }, // inside a bike's start value: it was ridden
+    { id: 'k8', kind: 'ride', state: 'removed', reason: { code: 'twin' }, date: `${Y}-06-01`, km: 40, source: 'strava', stravaId: '21' }, // the twin of the file k6: once
+    { id: 'k9', kind: 'ride', state: 'open', date: `${Y}-05-02`, km: 99, source: 'strava', stravaId: '13' }, // the same Strava ride read twice: once
   ];
   const strava = [
     { id: '11', kind: 'bike', day: `${Y}-03-01`, km: 300 }, // in the ledger (Strava id)
     { id: '12', kind: 'bike', day: `${Y}-05-01`, km: 250 }, // in the ledger
-    { id: '13', kind: 'bike', day: `${Y}-05-02`, km: 99 }, // waits in «Zum Prüfen»: not yet
+    { id: '13', kind: 'bike', day: `${Y}-05-02`, km: 99 }, // waits in «Zum Prüfen»: counts (Noah 30.11.2026 «3a») and is named
     { id: '14', kind: 'bike', day: `${Y}-05-03`, km: 77 }, // left out by you: never
     { id: '15', kind: 'bike', day: `${Y}-02-10`, km: 60 }, // before a bike's start point: no entry, counts
     { id: '16', kind: 'bike', day: `${Y}-06-01`, km: 40.5 }, // the same ride as the file k6: once
@@ -58,18 +61,22 @@ describe('#231 Velo-km: each ride counts once', () => {
     { id: '19', kind: 'run', day: `${Y}-07-03`, km: 10 }, // not a ride
   ];
   it('ledger rides that count plus the Strava rides the ledger does not know', () => {
-    const m = rideKmByDay(book, strava, ['g9']);
+    const wait = new Map();
+    const m = rideKmByDay(book, strava, ['g9'], wait);
     expect([...m.entries()].sort()).toEqual([
+      [`${Y}-01-15`, 25],
       [`${Y}-02-10`, 60],
       [`${Y}-03-01`, 300],
       [`${Y}-05-01`, 250],
+      [`${Y}-05-02`, 99],
       [`${Y}-06-01`, 40],
     ]);
+    expect([...wait.entries()]).toEqual([[`${Y}-05-02`, 99]]);
   });
   it('stars per year: 500 km reached on the day the year passed it', () => {
     const ctx = ctxOf({ rideKm: rideKmByDay(book, strava, ['g9']) });
     const r = run(ctx, `d.bikeKm.${Y}`);
-    expect(r.value).toBe(650);
+    expect(r.value).toBe(774);
     expect(r.reached).toEqual([{ star: 1, day: `${Y}-05-01`, id: `d.bikeKm.${Y}:1` }]);
     expect(r.m.unit).toBe('km');
     expect(r.m.area).toBe('bike');

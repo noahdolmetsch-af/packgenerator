@@ -8,8 +8,6 @@ export default {
   'Running, hiking and the like: {km} km in {n} sessions.': 'Laufen, Wandern und Ähnliches: {km} km in {n} Einheiten.',
   '{n} ride waits in «Zum Prüfen» and is counted.': '{n} Fahrt wartet in «Zum Prüfen» und zählt mit.',
   '{n} rides wait in «Zum Prüfen» and are counted.': '{n} Fahrten warten in «Zum Prüfen» und zählen mit.',
-  'The watch knows {n} workout ({h} h) that is not counted yet.': 'Die Uhr kennt {n} Training ({h} Std.), das noch nicht zählt.',
-  'The watch knows {n} workouts ({h} h) that are not counted yet.': 'Die Uhr kennt {n} Trainings ({h} Std.), die noch nicht zählen.',
   'Count them?': 'Zählen?',
   'of it «ca.» {h} h': 'davon ca. {h} Std.',
   'This week is still running. Your usual week has about {h} h.': 'Diese Woche läuft noch. Deine übliche Woche hat etwa {h} Std.',

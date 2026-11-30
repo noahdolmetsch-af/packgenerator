@@ -17,7 +17,7 @@ export async function declinedIds() {
 /** The watch's own workouts for the evaluations of Auswerten: the day rows with workouts and the declined ids. → { health, declined } */
 export async function watchInput() {
   const all = await db.healthDays.toArray();
-  return { health: all.filter((h) => Array.isArray(h?.exercises) && h.exercises.length), declined: await declinedIds() };
+  return { health: all.filter((h) => Array.isArray(h?.exercises) && h.exercises.length), declined: await declinedIds(), value: (await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null };
 }
 
 /** from: the first day (YYYY-MM-DD) to read. → a store of { rows, value, declined }. */

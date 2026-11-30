@@ -45,17 +45,21 @@ test('Wochenplan: a Recovery Day from TrainingPeaks stays free, the plan says so
   await root.locator('[data-empty] button').first().click();
   await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
   await expect(root.locator('[data-wp-tp]')).toHaveCount(0);
+  // «Eine Wochenansicht» (29.11.2026): the days stand in Training › Woche
+  await page.goto('./#/flow/training');
+  await ready(page);
   // a day with a free unit of the plan (ids with # are the free ones, with @ the fixed ones)
-  const days = await root.locator('[data-wp-week] .day').evaluateAll((els) => els.map((el) => [Number(el.getAttribute('data-day')), el.querySelectorAll('[data-unit*="#"]').length]));
-  const busy = days.find(([, n]) => n > 0)?.[0];
-  expect(busy).toBeDefined();
+  const days = await page.locator('[data-section="week-plan"] li[data-day]').evaluateAll((els) => els.map((el) => [el.getAttribute('data-day'), el.querySelectorAll('[data-unit*="#"]').length]));
+  const date = days.find(([, n]) => n > 0)?.[0];
+  expect(date).toBeDefined();
   await shot(page, info, 'recovery-vorher');
-  const date = new Date(Date.UTC(2026, 10, 30 + busy, 12)).toISOString().slice(0, 10); // Monday 30 Nov + busy
   await seed(page, [['settings', { key: 'training.plan', value: { sessions: [], rest: [date] } }]]);
   await page.reload();
   await ready(page);
-  await expect(root.locator(`[data-wp-week] .day[data-day="${busy}"] [data-unit*="#"]`)).toHaveCount(0);
-  // «Wochenplan verlässlich» (PR 1783): the hint on the free day lives in the fold «Mehr dazu» now, no longer as its own line
+  await expect(page.locator(`[data-section="week-plan"] li[data-day="${date}"] [data-unit*="#"]`)).toHaveCount(0);
+  // «Wochenplan verlässlich» (PR 1783): the hint on the free day lives in the fold «Mehr dazu» of the plan page
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
   await root.locator('[data-wp-more] summary').click();
   await expect(root.locator('[data-wp-more] .hint', { hasText: 'freien Tag' })).toHaveCount(1);
   await shot(page, info, 'recovery-nachher');

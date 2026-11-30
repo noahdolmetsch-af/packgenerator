@@ -219,6 +219,11 @@ export const hardOf = (cfg, summer) => setHours(cfg, Math.min(MAX_HOURS, Math.ro
 
 /** The hours goal of a week for its modes: harder, lighter or as it is (hard and light never both). */
 export const modeCfg = (cfg, summer, mode = {}) => {
+  // «Stunden nur diese Woche» (Noah 29.11.2026 «1-5a»): the hours written for the week replace the goal, also in a week with TrainingPeaks (5a)
+  if (mode.hours >= MIN_HOURS && mode.hours <= MAX_HOURS) {
+    const out = setHours(cfg, mode.hours, summer);
+    return cfg.tpHours ? { ...out, tpHours: mode.hours } : out;
+  }
   const out = mode.hard ? hardOf(cfg, summer) : mode.light ? lightOf(cfg, summer) : cfg;
   if (out === cfg || !cfg.tpHours) return out;
   const share = mode.hard ? HARD_SHARE : LIGHT_SHARE; // the goal for weeks with TrainingPeaks follows the kind of week

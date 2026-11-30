@@ -1,0 +1,131 @@
+<script>
+  /**
+   * «Eine Wochenansicht» (Noah 29.11.2026 «1-5a», 3a): ONE card says how the week stands: planned of the goal (the goal stands once),
+   * done, how many units are ticked, the week star, the race (once) and what TrainingPeaks or the team dates add. Everything else
+   * (your training goal with its form, a goal that ended, the way to the weekly plan, the past weeks) is behind «Details», closed.
+   *
+   * title: «This week»; planned: «18 h»; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; ticked: { a, b, quietA, quietB } or null;
+   * star: every unit ticked; streak: weeks in a row with a star; lines: more sentences (strings); race: { href, text } or null;
+   * kurs: the quiet «On course?» line of the hours goal (always visible); children: the content of «Details»; open (bindable): whether «Details» is open.
+   */
+  import { ChevronRight, Star } from '@lucide/svelte';
+  import { t, tn } from '../../i18n.svelte.js';
+
+  let { title = '', planned = '', goal = '', pct = 0, done = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, open = $bindable(false), children } = $props();
+</script>
+
+<section class="card ws" aria-labelledby="ws-h" data-section="week-status">
+  <div class="top">
+    <h2 id="ws-h" class="wh">{title}</h2>
+    <button type="button" class="btn btn-link sm dt" aria-expanded={open} onclick={() => (open = !open)} data-ws-details>{t('Details|body')} {open ? '▴' : '▾'}</button>
+  </div>
+  <div class="nums">
+    <div><span class="k">{t('Planned')}</span><span class="v num" data-ws-planned><b>{planned}</b>{#if goal}<span class="gl">{t('Goal {n}', { n: goal })}</span>{/if}</span></div>
+    {#if goal}<span class="bar" role="img" aria-label={t('{n} percent of the goal', { n: pct })}><i style="width:{pct}%"></i></span>{/if}
+    {#if done}<div><span class="k">{t('Done|week')}</span><span class="v num" data-ws-done><b>{done}</b></span></div>{/if}
+  </div>
+  {#if ticked}
+    <p class="tk num" data-ws-ticked>{t('Ticked off {a} of {b} units', { a: ticked.a, b: ticked.b })}</p>
+    {#if quiet}<p class="hint" data-wp-quiet>{t('Meditation and stretching: {a} of {b}.', { a: quiet.a, b: quiet.b })}</p>{/if}
+    {#if star}<p class="st" data-wp-star><Star size={16} aria-hidden="true" /> <b>{t('Week star reached.')}</b> <a class="link" href="#/flow/milestones" data-wp-to-milestones>{t('Open the milestones')}</a></p>{/if}
+    {#if streak >= 2}<p class="hint" data-wp-row>{t('{n} weeks in a row with a star.', { n: streak })}</p>{/if}
+  {/if}
+  {#each lines as line (line)}<p class="hint" data-ws-line>{line}</p>{/each}
+  {#if race}<a class="race" href={race.href} data-next-race>{race.text}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
+  {@render kurs?.()}
+  {#if open}<div class="more" data-ws-more>{@render children?.()}</div>{/if}
+</section>
+
+<style>
+  .ws {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  .wh {
+    margin: 0;
+    font-size: var(--fs-sub);
+  }
+  .dt {
+    text-decoration: underline;
+  }
+  .nums {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    margin: 0;
+  }
+  .nums > div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-3);
+  }
+  .k {
+    min-width: 5.5em;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .v {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+  }
+  .v b {
+    font-size: var(--fs-sub);
+  }
+  .gl {
+    color: var(--ink-2);
+  }
+  .bar {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--ok);
+  }
+  .tk,
+  .st,
+  .hint {
+    margin: 0;
+  }
+  .hint {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .st {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .race {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    min-height: 44px;
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+  }
+</style>

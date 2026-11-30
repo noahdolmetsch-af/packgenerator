@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { ready } from './settle.js';
+import { toTraining, openMenu, closeMenu, moveUnit, undoToast, dayRow } from './woche-ansicht.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const SHOTS = process.env.WOCHENPLAN_SHOTS || '';
@@ -59,74 +60,80 @@ test('Wochenplan: fixed days and the wish time change the week, and Undo takes t
   await std.locator('[data-sw-entry="tennis@1"]').click();
   await sheet.locator('[data-sw-time]').selectOption('17:30');
   await sheet.locator('[data-sw-save]').click();
-  await root.locator('button', { hasText: T('Week|view') }).first().click();
-  await expect(root.locator('[data-unit="tennis@1"] time')).toHaveText('17:30');
+  // the week stands in Training › Woche
+  await toTraining(page);
+  await expect(page.locator('[data-sug-row][data-unit="tennis@1"] .tm')).toHaveText('17:30');
   // saved: after a reload the same
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-wochenplan] [data-unit="tennis@1"] time')).toHaveText('17:30');
+  await expect(page.locator('[data-sug-row][data-unit="tennis@1"] .tm')).toHaveText('17:30');
   expect(errors).toEqual([]);
 });
 
 test('Wochenplan: move a unit, the week plans anew, Undo and «Back to the suggestion»', async ({ page, context }, info) => {
   const errors = await open(page, context);
-  const root = page.locator('[data-wochenplan]');
-  await root.locator('[data-wp-move-btn="tennis@1"]').click();
-  await expect(root.locator('[data-wp-move="tennis@1"]')).toBeVisible();
+  await toTraining(page);
+  const sheet = await openMenu(page, 'tennis@1');
+  await sheet.locator('[data-wp-move-btn="tennis@1"]').click();
+  await expect(sheet.locator('[data-wp-move="tennis@1"]')).toBeVisible();
   await shot(page, info, 'verschieben');
-  await root.locator('[data-wp-move-day="tennis@1"]').selectOption('4');
-  await expect(root.locator('[data-day="4"] [data-unit="tennis@1"]')).toBeVisible();
-  await expect(root.locator('[data-unit="tennis@1"] .tag')).toHaveText(T('moved'));
-  await expect(root.locator('[data-wp-msg]')).toContainText('Verschoben');
+  await sheet.locator('[data-wp-move-day="tennis@1"]').selectOption('4');
+  await closeMenu(page);
+  const row = () => page.locator('[data-sug-row][data-unit="tennis@1"]');
+  await expect(dayRow(page, 4, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
+  await expect(row().locator('.sub')).toContainText(T('moved'));
+  await expect(page.getByText(/Verschoben: /).first()).toBeVisible();
   // kept after a reload
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-wochenplan] [data-day="4"] [data-unit="tennis@1"]')).toBeVisible();
-  // Undo puts it back on Tuesday (the page was reloaded: the move again, then Undo)
-  await page.locator('[data-wochenplan] [data-wp-move-btn="tennis@1"]').click();
-  await page.locator('[data-wochenplan] [data-wp-move-time="tennis@1"]').selectOption('18:00');
-  await expect(page.locator('[data-wochenplan] [data-unit="tennis@1"] time')).toHaveText('18:00');
-  await page.locator('[data-wochenplan] [data-wp-undo]').click();
-  await expect(page.locator('[data-wochenplan] [data-unit="tennis@1"] time')).not.toHaveText('18:00');
-  await expect(page.locator('[data-wochenplan] [data-day="4"] [data-unit="tennis@1"]')).toBeVisible();
+  await expect(dayRow(page, 4, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
+  // Undo puts it back (the page was reloaded: the new time, then Undo)
+  await moveUnit(page, 'tennis@1', { time: '18:00' });
+  await expect(row().locator('.tm')).toHaveText('18:00');
+  await undoToast(page);
+  await expect(row().locator('.tm')).not.toHaveText('18:00');
+  await expect(dayRow(page, 4, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
   // back on the suggestion: Tuesday again, no «moved»
-  await page.locator('[data-wochenplan] [data-wp-why-btn="tennis@1"]').click();
-  await page.locator('[data-wochenplan] [data-wp-unmove="tennis@1"]').click();
-  await expect(page.locator('[data-wochenplan] [data-day="1"] [data-unit="tennis@1"]')).toBeVisible();
-  await expect(page.locator('[data-wochenplan] [data-unit="tennis@1"] .tag')).toHaveText(T('fixed'));
+  await openMenu(page, 'tennis@1');
+  await page.locator('[data-wp-unmove="tennis@1"]').click();
+  await expect(dayRow(page, 1, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
+  await expect(row().locator('.sub')).toContainText(T('fixed'));
   expect(errors).toEqual([]);
 });
 
-test('Wochenplan: «Why here?» says the reason, and next week can be moved, the example week not', async ({ page, context }, info) => {
+test('Wochenplan: «Why here?» says the reason, and next week can be moved', async ({ page, context }, info) => {
   const errors = await open(page, context);
-  const root = page.locator('[data-wochenplan]');
-  await root.locator('[data-wp-why-btn="tennis@1"]').click();
-  await expect(root.locator('[data-wp-why="tennis@1"]')).toHaveText(T('A fixed day you chose.'));
+  await toTraining(page);
+  await openMenu(page, 'tennis@1');
+  await expect(page.locator('[data-wp-why="tennis@1"]')).toHaveText(T('A fixed day you chose.'));
+  await closeMenu(page);
   // a free unit: its reason starts «Here, because …» or says the best free place
-  await root.locator('[data-wp-why-btn="bikeOut#1"]').click();
-  await expect(root.locator('[data-wp-why="bikeOut#1"]')).toHaveText(/Hier, weil|Der beste freie Platz|Intervalle hier/);
-  await expect(root.locator('[data-wp-why]')).toHaveCount(1); // one box open at a time
+  await openMenu(page, 'bikeOut#1');
+  await expect(page.locator('[data-wp-why="bikeOut#1"]')).toHaveText(/Hier, weil|Der beste freie Platz|Intervalle hier/);
   await shot(page, info, 'warum-hier');
-  // meditation and stretching have no buttons
-  await expect(root.locator('[data-unit^="med@"] [data-wp-why-btn]')).toHaveCount(0);
+  await closeMenu(page);
+  // meditation and stretching have no «⋯» button
+  await expect(page.locator('[data-sug-row][data-unit^="med@"] [data-wp-menu]')).toHaveCount(0);
   // next week
-  await root.locator('button, [role="radio"]', { hasText: T('Next week') }).first().click();
-  await expect(root.locator('[data-wp-move-btn="tennis@1"]')).toBeVisible();
-  // the other season shows an example week: no moving
+  await page.getByRole('button', { name: T('Week after') }).click();
+  await expect(page.locator('[data-wp-menu="tennis@1"]')).toBeVisible();
+  // the other season shows an example week on the plan page and says so
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
+  const root = page.locator('[data-wochenplan]');
   await root.locator('button, [role="radio"]', { hasText: T('Summer') }).first().click();
-  await expect(root.locator('[data-wp-week] [data-unit]').first()).toBeVisible();
-  await expect(root.locator('[data-wp-move-btn]')).toHaveCount(0);
-  await expect(root.locator('[data-wp-why-btn]').first()).toBeVisible();
+  await expect(root.locator('.hint', { hasText: T('This is the plan for the {season} season, shown with an example week.').split('{season}')[0] })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test('Wochenplan: a conflict offers two ways, the fix or leave it', async ({ page, context }, info) => {
   const errors = await open(page, context);
+  // tennis on Tuesday moved onto the yoga of Monday 9:30: they overlap (the move is made in Training › Woche, the warning stands on the plan page)
+  await toTraining(page);
+  await moveUnit(page, 'tennis@1', { day: 0, time: '09:30' });
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
   const root = page.locator('[data-wochenplan]');
-  // tennis on Tuesday moved onto the yoga of Monday 9:30: they overlap
-  await root.locator('[data-wp-move-btn="tennis@1"]').click();
-  await root.locator('[data-wp-move-day="tennis@1"]').selectOption('0');
-  await root.locator('[data-wp-move-time="tennis@1"]').selectOption('09:30');
   const warn = root.locator('[data-wp-warning="overlap"]').first();
   await expect(warn).toBeVisible();
   await expect(warn).toContainText(T('You have the choice:'));
@@ -134,16 +141,18 @@ test('Wochenplan: a conflict offers two ways, the fix or leave it', async ({ pag
   // way 1: the moved unit goes back on the suggestion
   await warn.locator('[data-wp-way]').click();
   await expect(root.locator('[data-wp-warning="overlap"]')).toHaveCount(0);
-  await expect(root.locator('[data-day="1"] [data-unit="tennis@1"]')).toBeVisible();
-  // way 2: move it again (the move box stayed open) and leave the conflict as it is
-  await expect(root.locator('[data-wp-move="tennis@1"]')).toBeVisible();
-  await root.locator('[data-wp-move-day="tennis@1"]').selectOption('0');
-  await root.locator('[data-wp-move-time="tennis@1"]').selectOption('09:30');
+  await toTraining(page);
+  await expect(dayRow(page, 1, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
+  // way 2: move it again and leave the conflict as it is
+  await moveUnit(page, 'tennis@1', { day: 0, time: '09:30' });
+  await page.goto('./#/flow/wochenplan');
+  await ready(page);
   const again = root.locator('[data-wp-warning="overlap"]').first();
   await again.locator('[data-wp-leave]').click();
   await expect(again).toContainText(T('left as is'));
   await expect(again.locator('[data-wp-way]')).toHaveCount(0);
   // nothing was changed by leaving it
-  await expect(root.locator('[data-day="0"] [data-unit="tennis@1"]')).toBeVisible();
+  await toTraining(page);
+  await expect(dayRow(page, 0, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
