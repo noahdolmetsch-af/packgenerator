@@ -1,6 +1,6 @@
 # Favoriten bei Packliste, Tour und in der Suche
 
-PR #NNNN · 29.11.2026 · Auftrag: Noah «b» («jetzt lokal bauen», Thread «Lieblingsinhalte besser sichtbar machen»)
+PR #1904 · 29.11.2026 · Auftrag: Noah «b» («jetzt lokal bauen», Thread «Lieblingsinhalte besser sichtbar machen»)
 
 Ein Thema, ein PR (Noah 29.11.2026 17:16): der Stern an Packliste und Tour, die Zeile an Tour-Favoriten und die Suche mit Favoriten.
 
