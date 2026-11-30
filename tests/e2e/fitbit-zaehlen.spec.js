@@ -1,5 +1,6 @@
-// «Zählen?» for Fitbit workouts (Noah 21.11.2026, Klügere Auswertungen K4): fictional workouts, the clock on Friday 9 October 2026;
-// German UI, phone + desktop. SHOTS=<folder> saves pictures (Handy 390 / Computer 1440).
+// Bereich: Auswerten und Analyse
+// «Zählen?» for Fitbit workouts (Noah 21.11.2026, Klügere Auswertungen K4; counting by itself since 30.11.2026 «1a 2a 3b 4a 5a»): fictional workouts, the clock on
+// Friday 9 October 2026 (the first 7 days before count by themselves, September is «from before»); German UI, phone + desktop. SHOTS=<folder> saves pictures (Handy 390 / Computer 1440).
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { D0, TODAY, put } from './aktiv-fixture.js';
@@ -13,18 +14,18 @@ const SHOTS = process.env.SHOTS || '';
 const ex = (name, start, min, extra = {}) => ({ type: 'OTHER', name, start, end: '20:00', min, ...extra });
 const ROWS = {
   healthDays: [
-    { date: '2026-10-07', exercises: [ex('Tennis', '18:00', 60, { hr: 128 })], src: 'google', at: '2026-10-07T08:00:00Z' },
-    { date: '2026-10-02', exercises: [ex('Tennis', '18:00', 90, { hr: 131 })], src: 'google', at: '2026-10-02T08:00:00Z' },
-    { date: '2026-10-03', exercises: [ex('Hockey', '19:30', 120)], src: 'google', at: '2026-10-03T08:00:00Z' },
-    { date: '2026-10-06', exercises: [ex('Walk', '12:00', 40)], src: 'google', at: '2026-10-06T08:00:00Z' },
-    { date: '2026-10-08', exercises: [ex('Tennis', '10:00', 60)], src: 'google', at: '2026-10-08T08:00:00Z' },
-    { date: '2026-10-04', exercises: [ex('Tennis', '17:00', 60)], src: 'google', at: '2026-10-04T08:00:00Z' },
+    { date: '2026-09-17', exercises: [ex('Tennis', '18:00', 60, { hr: 128 })], src: 'google', at: '2026-09-17T08:00:00Z' },
+    { date: '2026-09-12', exercises: [ex('Tennis', '18:00', 90, { hr: 131 })], src: 'google', at: '2026-09-12T08:00:00Z' },
+    { date: '2026-09-13', exercises: [ex('Hockey', '19:30', 120)], src: 'google', at: '2026-09-13T08:00:00Z' },
+    { date: '2026-09-16', exercises: [ex('Walk', '12:00', 40)], src: 'google', at: '2026-09-16T08:00:00Z' },
+    { date: '2026-09-18', exercises: [ex('Tennis', '10:00', 60)], src: 'google', at: '2026-09-18T08:00:00Z' },
+    { date: '2026-09-14', exercises: [ex('Tennis', '17:00', 60)], src: 'google', at: '2026-09-14T08:00:00Z' },
   ],
   // the Tennis of 8 October is also a Strava activity (the same session), the one of 4 October already has a tick
   activities: [
-    { id: 'test_data_fz_s1', day: '2026-10-08', time: '10:05', start: '2026-10-08T08:05:00Z', name: 'Tennis fiction', type: 'Tennis', kind: 'other', km: 0, hm: null, movingS: 3300, elapsedS: 3600, gearId: null, hrAvg: 120, hrMax: 150, commute: false, trainer: false, wAvg: null, wMax: null, wDevice: false, spdAvg: null, spdMax: null, cad: null, tempAvg: null, wNorm: null, kj: null, effort: null, line: null, workout: null, prs: 0, achv: 0, elevHigh: null, elevLow: null },
+    { id: 'test_data_fz_s1', day: '2026-09-18', time: '10:05', start: '2026-09-18T08:05:00Z', name: 'Tennis fiction', type: 'Tennis', kind: 'other', km: 0, hm: null, movingS: 3300, elapsedS: 3600, gearId: null, hrAvg: 120, hrMax: 150, commute: false, trainer: false, wAvg: null, wMax: null, wDevice: false, spdAvg: null, spdMax: null, cad: null, tempAvg: null, wNorm: null, kj: null, effort: null, line: null, workout: null, prs: 0, achv: 0, elevHigh: null, elevLow: null },
   ],
-  flowLog: [{ id: 'test_data_fz_t1', actId: 'tennis', day: '2026-10-04', at: '2026-10-04T15:00:00+02:00', n: 1 }],
+  flowLog: [{ id: 'test_data_fz_t1', actId: 'tennis', day: '2026-09-14', at: '2026-09-14T15:00:00+02:00', n: 1 }],
 };
 
 async function open(page, context) {
@@ -59,7 +60,7 @@ test('Zaehlen: only real suggestions, one tap makes the tick with the minutes, U
   const errors = await open(page, context);
   const card = page.locator('[data-fitbit-zaehlen]');
   await expect(card).toBeVisible();
-  // Tennis: 7 and 2 October; the 4th has a tick, the 8th is the Strava session; Walk stays out; Hockey: 3 October
+  // older days (September): Tennis the 17th and the 12th; the 14th has a tick, the 18th is the Strava session; Walk stays out; Hockey: the 13th
   await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(2);
   await expect(card.locator('[data-fz-sport="hockey"] [data-fz-row]')).toHaveCount(1);
   await expect(card.locator('[data-fz-sport]')).toHaveCount(2);
@@ -68,7 +69,7 @@ test('Zaehlen: only real suggestions, one tap makes the tick with the minutes, U
 
   await press(card.locator('[data-fz-sport="hockey"] [data-fz-count]'), info);
   await expect(card.locator('[data-fz-sport="hockey"]')).toHaveCount(0);
-  await expect.poll(() => fitbitTicks(page)).toEqual([{ actId: 'hockey', day: '2026-10-03', min: 120, at: '2026-10-03T17:30:00.000Z' }]);
+  await expect.poll(() => fitbitTicks(page)).toEqual([{ actId: 'hockey', day: '2026-09-13', min: 120, at: '2026-09-13T17:30:00.000Z' }]);
   await press(page.locator('.rtoast').getByRole('button', { name: T('Undo') }), info);
   await expect(card.locator('[data-fz-sport="hockey"] [data-fz-row]')).toHaveCount(1);
   await expect.poll(() => fitbitTicks(page)).toEqual([]);
@@ -88,9 +89,67 @@ test('Zaehlen: «Count all» for a sport, «Do not count» leaves one out for go
   await press(card.locator('[data-fz-all="tennis"]'), info);
   await expect(card).toBeHidden();
   await expect.poll(() => fitbitTicks(page)).toEqual([
-    { actId: 'tennis', day: '2026-10-02', min: 90, at: '2026-10-02T16:00:00.000Z' },
-    { actId: 'tennis', day: '2026-10-07', min: 60, at: '2026-10-07T16:00:00.000Z' },
+    { actId: 'tennis', day: '2026-09-12', min: 90, at: '2026-09-12T16:00:00.000Z' },
+    { actId: 'tennis', day: '2026-09-17', min: 60, at: '2026-09-17T16:00:00.000Z' },
   ]);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/fitbit-zaehlen-danach-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  expect(errors).toEqual([]);
+});
+
+const NEW = {
+  healthDays: [
+    { date: '2026-10-07', exercises: [ex('Tennis', '18:00', 60, { hr: 128 })], src: 'google', at: '2026-10-07T08:00:00Z' }, // clear, counts by itself
+    { date: '2026-10-06', exercises: [ex('Hockey', '19:30', 120)], src: 'google', at: '2026-10-06T08:00:00Z' }, // clear, counts by itself
+    { date: '2026-10-05', exercises: [ex('Tennis', '08:00', 6, { hr: 90, kcal: 31 })], src: 'google', at: '2026-10-05T08:00:00Z' }, // doubt: short
+    { date: '2026-10-04', exercises: [ex('Tennis', '09:00', 300)], src: 'google', at: '2026-10-04T08:00:00Z' }, // doubt: long
+    { date: '2026-09-20', exercises: [ex('Tennis', '18:00', 60)], src: 'google', at: '2026-09-20T08:00:00Z' }, // clear, but from before
+  ],
+};
+const allTicks = (page) => page.evaluate(async () => {
+  const db = await new Promise((res) => { const r = indexedDB.open('pack-generator'); r.onsuccess = () => res(r.result); });
+  const all = await new Promise((res) => { const r = db.transaction('flowLog').objectStore('flowLog').getAll(); r.onsuccess = () => res(r.result); });
+  db.close();
+  return all.filter((e) => e.via === 'fitbit').map((e) => ({ actId: e.actId, day: e.day, min: e.min, auto: !!e.auto })).sort((a, b) => a.day.localeCompare(b.day));
+});
+
+test('Zaehlen: clear workouts count by themselves, only doubts and older days are asked about', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./#/flow');
+  await ready(page);
+  await flowSeeded(page);
+  await put(page, NEW);
+  await page.goto('./#/flow/sports');
+  await page.reload();
+  await ready(page);
+  await expect.poll(() => allTicks(page)).toEqual([
+    { actId: 'tennis', day: '2026-10-07', min: 60, auto: true },
+    { actId: 'hockey', day: '2026-10-06', min: 120, auto: true },
+  ].sort((a, b) => a.day.localeCompare(b.day)));
+  const card = page.locator('[data-fitbit-zaehlen]');
+  await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(2); // 6 minutes and 5 hours
+  await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(1); // 20 September: from before
+  await expect(card.locator('[data-fz-rule="tennis"]')).toContainText('Tennis'); // the list of what counts by itself
+  await expect(card.locator('[data-fz-rule="hockey"]')).toBeVisible();
+  // a doubt opens and shows what the watch wrote
+  await press(card.locator('[data-fz-open="fl-fbl-2026-10-05-0800"]'), info);
+  const detail = card.locator('[data-fz-detail="fl-fbl-2026-10-05-0800"]');
+  await expect(detail).toContainText('08:00');
+  await expect(detail).toContainText(T('Shorter than 10 minutes: perhaps only a start by mistake.'));
+  await expect(detail).toContainText('31 kcal');
+  expect((await detail.locator('[data-fz-count]').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await press(detail.locator('[data-fz-count]'), info);
+  await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(1);
+  await press(page.locator('.rtoast').getByRole('button', { name: T('Undo') }), info);
+  await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(2);
+  // one button for the older days
+  await press(card.locator('[data-fz-older-all]'), info);
+  await expect.poll(async () => (await allTicks(page)).map((x) => x.day)).toEqual(['2026-09-20', '2026-10-06', '2026-10-07']);
+  await expect(card.locator('[data-fz-sport]')).toHaveCount(0);
+  const w = page.viewportSize().width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   expect(errors).toEqual([]);
 });
