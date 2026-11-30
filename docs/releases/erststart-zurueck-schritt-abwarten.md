@@ -1,6 +1,6 @@
 # Erststart-Tests: auf den Zurück-Schritt des Startfensters warten
 
-PR 1898 · 30.11.2026 · Auftrag: Meldung des Koordinators, `erststart.spec.js:120` «Beispiele anpassen» war im PR 1894 (Testkopie) rot
+PR #1898 · 30.11.2026 · Auftrag: Meldung des Koordinators, `erststart.spec.js:120` «Beispiele anpassen» war im PR 1894 (Testkopie) rot
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur Tests: In `tests/e2e/erststart.spec.js` wartet jetzt jeder Test, der nach dem Schliessen des Startfensters eine neue Adresse aufruft, zuerst auf den Zurück-Schritt des Fensters (`backDone`).
