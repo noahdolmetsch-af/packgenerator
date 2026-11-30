@@ -84,5 +84,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 76 | Die nächtliche Herzfrequenzvariabilität von Fitbit (`hrvMs`) und der Hinweis auf Heute, wenn sie hoch ist | HRV, Herzratenvariabilität, Variabilität | **«HFV»** (Noah 29.11.2026, «alle 4»); der Hinweis heisst **«HFV-Hinweis auf Heute»**; im Englischen des Quelltexts bleibt `HRV` als Schlüssel, im Deutschen steht überall «HFV» |
 | 77 | Die ganze Kopie der App mit erfundenen Daten zum freien Spielen (`?test`) | Testmodus, Demo-Kopie, Staging | **«Testkopie»** (Noah 29.11.2026 «a»); die geführte Spielwiese darin und daneben heisst weiter **«Ausprobieren»** |
 | 78 | Der Ort, an dem du wohnst (Einstellung unter Ich, Wetter, Zug nach Hause, Kleider) | Heimat, Heimort, Heimatort | **«Wohnort»** (Noah 30.11.2026 «5a», UX-Gesamttest). Englisch bleibt «home place». «Heimatkanton» im Neuland ist etwas anderes und bleibt |
+| 79 | Die Reihe von Chips unter dem Titel einer langen Seite, die zu ihren Karten springt (Auswerten › Woche; `QuickLinks`) | Sprungleiste, Inhaltsverzeichnis, Anker | **«Auf dieser Seite»** (Noah 30.11.2026 «5b»; im Code `QuickLinks`, im Gespräch «Sprungleiste») |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
