@@ -5,7 +5,7 @@
  * automatic: a type without a rule is asked about as before, and a tick can always be taken back. The rule is a setting (`fitbit.auto`,
  * workout type → activity id) and goes through backup and sync like the others. Pure rules here; the writing is autoZaehlen().
  */
-import { normAct } from '../flow.js';
+import { normAct, addDays } from '../flow.js';
 import { readZaehlen } from './zaehlenlese.js';
 import { suggestions, entryOf, HANDLED_KEY, withHandled } from './fitbittraining.js';
 
@@ -17,6 +17,8 @@ export const AUTO_KEY = 'fitbit.auto';
  * «Stop counting automatically» writes STOPPED for the type, so the start rule does not come back.
  */
 export const BUILTIN = { spinning: 'spin' };
+/** A start rule counts only the workouts of the last days: it counts from now on and never rewrites older days. */
+export const BUILTIN_DAYS = 7;
 export const STOPPED = '-';
 /** The rules in force: the start rules, then what the person saved. */
 export const withBuiltin = (rules = {}) => ({ ...BUILTIN, ...rules });
@@ -48,13 +50,18 @@ export function withoutRule(rules = {}, keys = []) {
  * Split the suggestions: { auto: [suggestion with the actId of its rule], ask: [the others] }. A rule whose activity is gone or paused is
  * ignored (the workout is asked about again).
  */
-export function splitAuto(list = [], rules = {}, acts = []) {
+export function splitAuto(list = [], rules = {}, acts = [], { saved = null, from = null } = {}) {
   const live = new Map(acts.map(normAct).map((a) => [a.id, a]));
   const auto = [];
   const ask = [];
   for (const s of list) {
     const id = rules[s.key];
     const act = id ? live.get(id) : null;
+    // a start rule (BUILTIN) the person did not save stays out of older days: those are asked about as before
+    if (act && saved && from && s.key in BUILTIN && !(s.key in saved) && s.day < from) {
+      ask.push(s);
+      continue;
+    }
     if (act && !act.paused) auto.push({ ...s, actId: act.id });
     else ask.push(s);
   }
@@ -69,10 +76,10 @@ export const autoEntry = (s, act) => ({ ...entryOf(s, act), auto: true });
  * ids are handled, the ticks exist). → how many were counted.
  */
 export async function autoZaehlen(db, today) {
-  const rules = withBuiltin(rulesOf((await db.settings.get(AUTO_KEY))?.value));
-  if (!Object.keys(rules).length) return 0;
+  const saved = rulesOf((await db.settings.get(AUTO_KEY))?.value);
+  const rules = withBuiltin(saved);
   const data = await readZaehlen(db, today);
-  const { auto } = splitAuto(suggestions({ ...data, today }), rules, data.acts);
+  const { auto } = splitAuto(suggestions({ ...data, today }), rules, data.acts, { saved, from: addDays(today, -BUILTIN_DAYS) });
   if (!auto.length) return 0;
   const by = new Map(data.acts.map((a) => [a.id, normAct(a)]));
   const entries = auto.map((s) => autoEntry(s, by.get(s.actId)));

@@ -12,10 +12,10 @@
   import { Check } from '@lucide/svelte';
   import { db } from '../db.js';
   import { putEntries, removeEntries } from '../flowdb.js';
-  import { normAct } from '../flow.js';
+  import { normAct, addDays } from '../flow.js';
   import { readZaehlen } from './zaehlenlese.js';
   import { suggestions, grouped, entryOf, HANDLED_KEY, withHandled, withoutHandled } from './fitbittraining.js';
-  import { AUTO_KEY, rulesOf, withBuiltin, withRule, withoutRule, splitAuto, autoZaehlen } from './fitbitauto.js';
+  import { AUTO_KEY, BUILTIN, BUILTIN_DAYS, rulesOf, withBuiltin, withRule, withoutRule, splitAuto, autoZaehlen } from './fitbitauto.js';
   import { typeLabel } from '../fitbitexport.js';
   import { dayShort } from './words.js';
   import ActIcon from './ActIcon.svelte';
@@ -26,10 +26,11 @@
   let { showRules = false } = $props(); // «Meine Aktivitäten»: the rules show even when no workout waits
 
   const today = localDay();
-  const q = liveQuery(async () => ({ ...(await readZaehlen(db, today)), rules: withBuiltin(rulesOf((await db.settings.get(AUTO_KEY))?.value)) }));
+  const q = liveQuery(async () => ({ ...(await readZaehlen(db, today)), saved: rulesOf((await db.settings.get(AUTO_KEY))?.value) }));
   const d = $derived($q);
-  const rules = $derived(d?.rules ?? {});
-  const list = $derived(d ? splitAuto(suggestions({ ...d, today }), rules, d.acts).ask : []);
+  const saved = $derived(d?.saved ?? {});
+  const rules = $derived(withBuiltin(saved));
+  const list = $derived(d ? splitAuto(suggestions({ ...d, today }), rules, d.acts, { saved, from: addDays(today, -BUILTIN_DAYS) }).ask : []);
   const groups = $derived(grouped(list));
   /* the rules by sport: [{ actId, keys, names }] */
   const ruleGroups = $derived(
@@ -40,6 +41,9 @@
       }, {}),
     )
       .filter(([id]) => d?.acts.some((a) => a.id === id))
+      // a start rule (spinning) shows once it has counted something; before that nothing is on the page that you did not ask for
+      .map(([actId, keys]) => [actId, keys.filter((k) => !(k in BUILTIN) || k in saved || d?.log?.some((e) => e.auto && e.actId === actId))])
+      .filter(([, keys]) => keys.length)
       .map(([actId, keys]) => ({ actId, keys, names: keys.map((k) => t(typeLabel(k).text)).join(', ') })),
   );
   // a workout with a rule counts by itself; the same ids are never written twice (flow/fitbitauto.js)

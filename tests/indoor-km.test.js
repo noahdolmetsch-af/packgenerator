@@ -44,6 +44,14 @@ describe('spinning of the watch counts by itself (2a)', () => {
     expect(ask.length).toBe(0);
     expect(entryOf(auto[0], acts.find((a) => a.id === 'spin')).via).toBe('fitbit');
   });
+  it('the start rule counts only the last days; older workouts are asked about as before', () => {
+    const list = suggestions({ health, acts, log: [], activities: [], handled: [], today });
+    const opt = { saved: {}, from: '2026-11-23' };
+    expect(splitAuto(list, withBuiltin({}), acts, opt).ask.length).toBe(1);
+    expect(splitAuto(list, withBuiltin({}), acts, { saved: {}, from: '2026-11-10' }).auto.length).toBe(1);
+    // a rule the person saved counts every day
+    expect(splitAuto(list, withBuiltin({ spinning: 'spin' }), acts, { saved: { spinning: 'spin' }, from: '2026-11-23' }).auto.length).toBe(1);
+  });
   it('a stopped rule asks again', () => {
     const list = suggestions({ health, acts, log: [], activities: [], handled: [], today });
     expect(splitAuto(list, withBuiltin({ spinning: '-' }), acts).ask.length).toBe(1);
