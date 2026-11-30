@@ -82,6 +82,8 @@ export default defineConfig({
         command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
         url: `http://localhost:${PORT}/packgenerator/`,
         reuseExistingServer: false, // always test a fresh build
-        timeout: 180_000,
+        // The build runs inside this time: 110 s on a good GitHub runner (the server is ready after 156 s), 170 s on a slow one
+        // (30.11.2026: PR 1899, 1914, 1915 red with «Timed out waiting 180000ms from config.webServer», no test ran). Noah 30.11.2026 «a»: 300 s.
+        timeout: 300_000,
       },
 });

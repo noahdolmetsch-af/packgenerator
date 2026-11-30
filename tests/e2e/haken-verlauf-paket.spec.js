@@ -75,6 +75,46 @@ test('Liste: every tick with day, time and where it came from; weeks fold; the g
   expect(errors).toEqual([]);
 });
 
+test('Liste: «Show all» brings the older ticks in months, closed; a Strava tick names the recording device', async ({ page, context }, info) => {
+  const act = (id, device) => ({ id, day: addDays(TODAY, -2), time: '09:00', start: `${addDays(TODAY, -2)}T07:00:00Z`, name: 'Ride fiction', type: 'MountainBikeRide', kind: 'ride', km: 20, hm: 300, movingS: 3600, elapsedS: 3700, gearId: null, hrAvg: 130, hrMax: 160, commute: false, trainer: false, wAvg: null, wMax: null, wDevice: false, spdAvg: null, spdMax: null, cad: null, tempAvg: null, wNorm: null, kj: null, effort: null, line: null, workout: null, prs: 0, achv: 0, elevHigh: null, elevLow: null, device });
+  const flowLog = [
+    tick('r1', 'gym', 2, { via: 'strava', stravaId: 'test_hvp_s1', min: 60 }),
+    tick('o1', 'gym', 200, { dev: 'phone' }),
+    tick('o2', 'gym', 201),
+    tick('o3', 'yoga', 400, { via: 'strava', stravaId: 'test_hvp_s2', min: 30 }),
+  ];
+  const errors = await open(page, context, './#/auswerten/woche', { flowLog, activities: [act('test_hvp_s1', 'Garmin Edge 1040'), act('test_hvp_s2', 'Strava App')] });
+  const card = page.locator('[data-haken-verlauf]');
+  await press(card.locator('[data-hv-ansicht] [role="radio"]').nth(1), info);
+  const list = card.locator('[data-haken-liste]');
+  await expect(list.locator('[data-hv-tick="test_hvp_r1"]')).toContainText('Garmin Edge 1040');
+  await expect(list.locator('[data-hv-tick="test_hvp_r1"]')).toHaveAttribute('data-hv-rec', 'Garmin Edge 1040');
+  // the period shows no old tick; the line offers all of them
+  await expect(list.locator('[data-hv-tick="test_hvp_o1"]')).toHaveCount(0);
+  const all = list.locator('[data-hl-alles]');
+  await expect(all).toHaveAttribute('data-hl-alles', 'off');
+  expect((await all.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await press(all, info);
+  await expect(all).toHaveAttribute('data-hl-alles', 'on');
+  const months = list.locator('[data-hl-month]');
+  await expect(months).toHaveCount(2);
+  await expect(list.locator('[data-hv-tick="test_hvp_o1"]')).toHaveCount(0); // closed
+  await press(months.first().locator('[data-hl-toggle]'), info);
+  await expect(list.locator('[data-hv-tick="test_hvp_o1"]')).toBeVisible();
+  await expect(list.locator('[data-hv-tick="test_hvp_o1"]')).toContainText(T('Phone|hv'));
+  // «Strava App» is a source, not a device: the tick says only «Strava»
+  await press(months.last().locator('[data-hl-toggle]'), info);
+  await expect(list.locator('[data-hv-tick="test_hvp_o3"]')).not.toHaveAttribute('data-hv-rec', /.+/);
+  // the choice stays after a reload; «only the chosen period» goes back
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-hl-alles]')).toHaveAttribute('data-hl-alles', 'on');
+  await press(page.locator('[data-hl-alles]'), info);
+  await expect(page.locator('[data-hl-month]')).toHaveCount(0);
+  await noOverflow(page);
+  expect(errors).toEqual([]);
+});
+
 test('Woher kommt die Zahl?: a tap on a sentence lists the ticks behind it, the window fits', async ({ page, context }, info) => {
   const flowLog = [0, 1, 3, 5, 8, 10, 14, 20].map((b) => tick(`g${b}`, 'gym', b, { min: 40, dev: 'phone' }));
   const errors = await open(page, context, './#/auswerten/woche', { flowLog });

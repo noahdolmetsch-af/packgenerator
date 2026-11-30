@@ -20,6 +20,13 @@ export default {
   '{n} tick in the last {d} days.': '{n} Haken in den letzten {d} Tagen.',
   '{n} ticks in the last {d} days.': '{n} Haken in den letzten {d} Tagen.',
   'Week of {day}': 'Woche vom {day}',
+  '{n} tick since {date}.': '{n} Haken seit {date}.',
+  '{n} ticks since {date}.': '{n} Haken seit {date}.',
+  'Show all {n} tick since {date}': 'Alle {n} Haken seit {date} zeigen',
+  'Show all {n} ticks since {date}': 'Alle {n} Haken seit {date} zeigen',
+  'Show only the chosen period': 'Nur den gewählten Zeitraum zeigen',
+  'Show {n} more month': 'Noch {n} Monat zeigen',
+  'Show {n} more months': 'Noch {n} Monate zeigen',
   'No tick in this period yet. Tick something on Heute, and this list fills itself.': 'Noch kein Haken in diesem Zeitraum. Hake auf Heute etwas ab, dann füllt sich diese Liste.',
   // Woher kommt die Zahl?
   'Where does the number come from?': 'Woher kommt die Zahl?',
