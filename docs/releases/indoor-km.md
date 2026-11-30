@@ -1,6 +1,6 @@
 # Indoor-Fahrten zählen
 
-PR (Nummer nach dem Öffnen eintragen) · 30.11.2026 · Auftrag: Noah «1b 2a 3a» (Thread «Abhaken auf einen Blick verbessern»)
+PR 1938 · 30.11.2026 · Auftrag: Noah «1b 2a 3a» (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - **Indoor-km zählen:** Fahrten auf der Rolle, in Zwift oder mit dem Kickr (ohne Velo) zählen in allen Velo-km: Diese Woche, Monat, Jahr, Meilensteine, «Frag deine Daten». Das Fahrtenbuch und der Verschleiss der Velos bleiben unberührt. Die Höhenmeter einer Indoor-Fahrt (virtuelle Berge in Zwift) zählen nicht, und beim «Fussabdruck» (Velo statt Auto) zählen nur die km draussen.
