@@ -6,7 +6,7 @@ export default {
   '{n} suggestions': '{n} Vorschläge',
   'Leave out': 'Weglassen',
   'Take along': 'Dazu nehmen',
-  'Missing on {trips}.': 'Gefehlt auf: {trips}.',
+  'Missing on {trips}.': 'Gefehlt auf {trips}.',
   '{name} left out.': '{name} weggelassen.',
   '{name} left out. {g} lighter.': '{name} weggelassen. {g} leichter.',
   '{name} is on the list now.': '{name} steht jetzt auf der Liste.',
