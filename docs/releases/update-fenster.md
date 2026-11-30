@@ -1,6 +1,6 @@
 # Update-Fenster: nach einem Update geht ein Fenster von selbst auf
 
-PR (offen) · 30.11.2026 · Auftrag: Noah «1b 2b 3a 4a 5a» (Thread «Alle Releases mit Testanleitung auflisten»)
+PR 1930 · 30.11.2026 · Auftrag: Noah «1b 2b 3a 4a 5a» (Thread «Alle Releases mit Testanleitung auflisten»)
 
 Nach einem Update geht auf **jeder Seite** ein Fenster von selbst auf, bei jeder neuen Version. Es zeigt die drei neuesten Neuheiten, je mit ihrer PR-Nummer, dem ersten Testschritt, «Zeig mir», «Klappt» und «Klappt nicht». Die Karte auf Heute fällt weg.
 
