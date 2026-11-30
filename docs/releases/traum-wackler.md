@@ -1,6 +1,6 @@
 # Traum der Woche: Test wartet, bis das Fenster seinen Verlaufsschritt abgegeben hat
 
-PR #PRNR · 30.11.2026 · Auftrag: Meldung des Bündlers (Wackler `traum-der-woche.spec.js:59` auf PR 1920)
+PR #1928 · 30.11.2026 · Auftrag: Meldung des Bündlers (Wackler `traum-der-woche.spec.js:59` auf PR 1920)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/traum-der-woche.spec.js`.
