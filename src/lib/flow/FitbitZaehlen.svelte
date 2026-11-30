@@ -135,7 +135,7 @@
               <button type="button" class="rowbtn" aria-expanded={open === s.id} data-fz-open={s.id} onclick={() => (open = open === s.id ? '' : s.id)}>
                 <ActIcon icon={iconOf(s.actId)} ring="move" />
                 <span class="nm"><b>{when(s)}</b><small>{t(s.label)} · {t('{n} min', { n: num(s.min) })}</small></span>
-                <ChevronDown size={18} aria-hidden="true" class={open === s.id ? 'up' : ''} />
+                <ChevronDown size={20} aria-hidden="true" class={open === s.id ? 'up' : ''} />
               </button>
               {#if open === s.id}
                 <div class="detail" data-fz-detail={s.id}>
