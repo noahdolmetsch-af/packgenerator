@@ -3,7 +3,7 @@ export default {
   title: 'On course?',
   lead: 'Your goals now say in one quiet line whether you are on course and what is still missing.',
   points: [
-    { text: 'The challenge «Outdoors» says whether today can still be reached; on Neuland the municipalities show a forecast from your own pace, without a date and without a verdict', go: { href: '#/flow', steps: [{ sel: '[data-outdoor-kurs]' }] } },
+    { text: 'The challenge «Outdoors» says whether today can still be reached; on Neuland the municipalities show a forecast from your own pace, without a date and without a verdict', go: { href: '#/flow/challenges', steps: [{ sel: '[data-outdoor-kurs], [data-outdoor-start]' }] } },
     { text: 'Your hours goal for the week says what is missing until Sunday; when it is a little behind, the catch-up plan moves missed sessions and adds a few light ones, with Undo', go: { href: '#/flow/training', where: 'Shows in the goal card once you set an hours goal or a weekly plan; «See the catch-up plan» appears when the week is a little behind.' } },
     { text: 'A quiet card «Goal reached» says it, at the goal and on «Done», and offers the next goal', go: { href: '#/flow/training', where: 'Shows when the hours of the week are reached, when a challenge is through, and on the page «Done» after the tick that reached the goal.' } },
   ],
