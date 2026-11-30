@@ -6,7 +6,7 @@
    */
   import K from './data/kantone.js';
   import { REGIONS } from './regeln.js';
-  import { pathOf, toXY, ZURICH, countBy, sizes, tipPos, viewOf } from './karte.js';
+  import { pathOf, toXY, ZURICH, countBy, sizes, tipPos, viewOf, TIP, LEAVE_MS } from './karte.js';
   import { hoursOf, splitHours } from './regeln.js';
   import { t, num } from '../i18n.svelte.js';
 
@@ -17,13 +17,15 @@
   // the first tap shows the card and the line, the second tap (or the link in the card) opens the tour. The line of that tour is thick, the others pale.
   let tip = $state(null);
   let figH = $state(0);
+  let tipH = $state(0); // the real height of the card: it grows with the rows (fitness, skill, weather), and a guessed height put it over the dot
+  let leaveT = 0;
   const byId = $derived(new Map(tours.map((x) => [x.id, x])));
   const tipTour = $derived(tip ? byId.get(tip) ?? null : null);
   // chosen cantons: the map zooms to them (Noah 25.11.2026), dots and text stay the same size on the screen
   const view = $derived(viewOf(K.paths, regions));
   const zoomed = $derived(view.w < K.w);
   const scale = $derived(cw ? cw / view.w : 1);
-  const tipAt = $derived(tipTour ? tipPos([(toXY(tipTour.line[0])[0] - view.x) * scale, (toXY(tipTour.line[0])[1] - view.y) * scale], [cw, figH || cw * (view.h / view.w)]) : null);
+  const tipAt = $derived(tipTour ? tipPos([(toXY(tipTour.line[0])[0] - view.x) * scale, (toXY(tipTour.line[0])[1] - view.y) * scale], [cw, figH || cw * (view.h / view.w)], { ...TIP, h: tipH || TIP.h }) : null);
   const timeText = (h) => {
     const { h: hh, min } = splitHours(h);
     return min ? t('{h} h {min}', { h: hh, min }) : t('{h} h|tour', { h: hh });
@@ -31,8 +33,16 @@
   const LEVEL_NAME = { easy: 'Easy|level', medium: 'Medium|level', difficult: 'Difficult|level' };
   // on a touch screen a tap also focuses the link: the card then comes from the tap (onTap), not from the focus, or the first tap would open the tour
   const touch = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
-  const onEnter = (id, e) => e.pointerType === 'mouse' && (tip = id);
-  const onLeave = (e) => e.pointerType === 'mouse' && (tip = null);
+  // Noah 30.11.2026 (the hover card flickered and the tour could not be opened): a card that covers the dot takes the pointer from the dot, the
+  // card closed, the dot got the pointer back, and so on. The card now has its real height (it stays clear of the dot), and leaving the dot
+  // only closes it after a moment, so the pointer can rest on the card (its link) or move to the next dot.
+  const keep = () => clearTimeout(leaveT);
+  const onEnter = (id, e) => e.pointerType === 'mouse' && (keep(), (tip = id));
+  const onLeave = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    keep();
+    leaveT = setTimeout(() => (tip = null), LEAVE_MS);
+  };
   const onTap = (id, e) => {
     if (touch() && tip !== id) {
       e.preventDefault(); // the first tap only shows the card
@@ -83,7 +93,8 @@
   </svg>
   {#if zoomed}<button type="button" class="all" data-vs-karte-all onclick={() => regions.forEach((k) => onregion(k))}>{t('Whole Switzerland')}</button>{/if}
   {#if tipTour && tipAt}
-    <div class="tip" role="status" style:left="{tipAt.left}px" style:top="{tipAt.top}px" style:width="{tipAt.width}px" data-vs-tip={tipTour.id}>
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div class="tip" role="status" bind:clientHeight={tipH} onpointerenter={keep} onpointerleave={onLeave} style:left="{tipAt.left}px" style:top="{tipAt.top}px" style:width="{tipAt.width}px" data-vs-tip={tipTour.id}>
       <b>{tipTour.title}</b>
       <span class="tnums num"><span>{num(tipTour.km)} km</span><span>{timeText(hoursOf(tipTour, pace))}</span><span>+{num(tipTour.up)} m</span></span>
       <span class="tlv">
