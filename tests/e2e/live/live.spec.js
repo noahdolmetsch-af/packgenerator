@@ -21,6 +21,29 @@ const watch = (page) => {
   return errors;
 };
 
+// What the service worker install saw, for the failure message of the wait below: every answer that is not OK from the app's
+// own address (one failed file makes the whole install fail, and then «ready» never comes) and the state of the registration.
+// 30.11.2026: the Live-Check was red twice (09:28 and 10:06, 2 tries each, «ready» not after 3 minutes) and green again at 10:32 with the
+// same app; the log said nothing about why. Now the next red says it.
+const watchInstall = (context) => {
+  const bad = [];
+  const mine = (u) => u.startsWith(URL_LIVE);
+  context.on('response', (r) => {
+    if (mine(r.url()) && r.status() >= 400) bad.push(`${r.status()} ${r.url().slice(URL_LIVE.length)}`);
+  });
+  context.on('requestfailed', (r) => {
+    if (mine(r.url()) && !/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) bad.push(`${r.failure()?.errorText} ${r.url().slice(URL_LIVE.length)}`);
+  });
+  return bad;
+};
+const registrationState = (page) =>
+  page
+    .evaluate(async () => {
+      const r = await navigator.serviceWorker?.getRegistration();
+      return r ? { installing: r.installing?.state ?? null, waiting: r.waiting?.state ?? null, active: r.active?.state ?? null } : 'no registration';
+    })
+    .catch((e) => `unreadable: ${e.message}`);
+
 /** Today (or any page) has content and no error page. */
 async function opens(page, hash = '') {
   await page.goto(`./${hash}`);
@@ -31,6 +54,7 @@ async function opens(page, hash = '') {
 
 test('Live: Today opens, Ich shows the new version, and the app starts without network', async ({ page, context }) => {
   const errors = watch(page);
+  const installBad = watchInstall(context);
   // GitHub Pages can take a few minutes until every copy shows the new version: try again for up to 10 minutes.
   let shown = '';
   for (let i = 0; i < 20; i++) {
@@ -48,8 +72,14 @@ test('Live: Today opens, Ich shows the new version, and the app starts without n
   // (about 1440 files, 27 MB) and took 27 to 48 s on the GitHub computer, so the old 60 s limit cut it off in 4 runs in a row
   // on 22.11.2026 (49dd8d4 to bcd274a, a false alarm: the app was fine). 3 minutes leave room.
   await expect
-    .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker?.ready)?.active), { timeout: 180_000 })
-    .toBe(true);
+    .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker?.ready)?.active), {
+      timeout: 180_000,
+      message: 'the service worker did not become active within 3 minutes (see the state and the failed answers in the next line)',
+    })
+    .toBe(true)
+    .catch(async (e) => {
+      throw new Error(`${e.message}\nregistration: ${JSON.stringify(await registrationState(page))}\nanswers that were not OK (${installBad.length}): ${installBad.slice(0, 12).join(' | ') || 'none'}`);
+    });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker?.controller), { timeout: 60_000 }).toBe(true);
   // a later page is loaded only when used: open it once with network, so it is kept too
