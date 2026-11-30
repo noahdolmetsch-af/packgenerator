@@ -16,6 +16,7 @@ async function seed(page, { card = null } = {}) {
     ([from, current, c]) => {
       localStorage.setItem('wasneu.update', JSON.stringify({ v: current, from, at: '2026-11-23' }));
       localStorage.setItem('whatsnew.seen', current);
+      localStorage.setItem('wasneu.mute', current); // «Update-Fenster» (Noah 30.11.2026): closed, so the window does not open over the card tested here
       if (c) localStorage.setItem('wasneu.card', c);
       else localStorage.removeItem('wasneu.card');
     },
@@ -80,24 +81,4 @@ test('closing with the cross counts the news as seen, and nothing new means no c
   await expect(card).toHaveCount(0);
   await seed(page, { card: CURRENT });
   await expect(page.locator('[data-neu-seit]')).toHaveCount(0);
-});
-
-test('the line under the chips opens the same window, and closing it counts the news as seen (one way into the list)', async ({ page, context }, info) => {
-  await start(page, context, info);
-  await seed(page);
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner).toBeVisible({ timeout: 10_000 });
-  await banner.locator('[data-news-more]').click();
-  const sheet = page.locator('[data-neu-seit-sheet]');
-  await expect(sheet).toBeVisible();
-  // «Testrunde» (Noah 27.11.2026): from the line the window opens by update (every news with its steps); a switch brings the places
-  await expect(sheet.locator('[data-nss-release]').first()).toBeVisible({ timeout: 10_000 });
-  await sheet.locator('[data-nss-mode="place"]').click();
-  await expect(sheet.locator('details.grp').first()).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
-  // the line is closed for this update, and the card at the end counts as seen too
-  await expect(banner).toHaveCount(0);
-  await expect(page.locator('[data-neu-seit]')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('wasneu.card'))).toBe(CURRENT);
 });

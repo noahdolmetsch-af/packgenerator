@@ -1,7 +1,7 @@
 // Heute in Bausteine (Noah 29.11.2026 «a»): the one place where Heute hands its shared state to the blocks.
 // Home.svelte calls setHeute({ get today() { … }, … }) once; a block calls heute() and reads what it needs
 // (getters, so a block always sees the current value and re-renders on its own). Read-only: a block that has to
-// change something calls one of the functions in the object (for example closeBanner), never sets a value.
+// change something calls one of the functions in the object (for example startQuick), never sets a value.
 import { getContext, setContext } from 'svelte';
 
 const KEY = Symbol('heute');
