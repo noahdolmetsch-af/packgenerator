@@ -1,6 +1,6 @@
 # Live-Check: zeigt, warum die Offline-Installation nicht fertig wird
 
-PR #PRNR · 30.11.2026 · Auftrag: Live-Check (`tests/e2e/live/live.spec.js`, Handy) war am 30.11. um 09:28 und 10:06 (UTC) rot, um 08:34 und 10:32 grün, bei gleicher App
+PR #1914 · 30.11.2026 · Auftrag: Live-Check (`tests/e2e/live/live.spec.js`, Handy) war am 30.11. um 09:28 und 10:06 (UTC) rot, um 08:34 und 10:32 grün, bei gleicher App
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/live/live.spec.js`. Er wartet wie bisher bis 180 Sekunden darauf, dass der Offline-Dienst (Service Worker) der echten Seite bereit ist.
