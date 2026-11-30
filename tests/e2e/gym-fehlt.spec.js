@@ -1,6 +1,7 @@
+// Bereich: Auswerten und Analyse
 // «Fehlende Gym-Einheiten» (Noah 27.11.2026 «1a 2a 3a 4a»): the watch workouts «Sport» and «Aerobic Workout» are suggested for the gym, the card
 // «Zählen?» stands on Aktiv, a quiet line on Heute points to it, a sport that is in the list twice offers «Merge …», and the tick history starts
-// with 30 days. Fictional data only; the clock stands on Friday 9 October 2026; German UI, phone + desktop.
+// with 30 days. Since 30.11.2026 clear workouts count by themselves, so these stand in September, before the first day counted by itself. Fictional data only; the clock stands on Friday 9 October 2026; German UI, phone + desktop.
 // SHOTS=<folder> saves pictures (Handy 390 / Computer 1440).
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -16,9 +17,9 @@ const SHOTS = process.env.SHOTS || '';
 const ex = (name, start, min, extra = {}) => ({ type: 'OTHER', name, start, end: '20:00', min, ...extra });
 const ROWS = {
   healthDays: [
-    { date: '2026-10-07', exercises: [ex('Sport', '10:00', 60, { hr: 112 })], src: 'google', at: '2026-10-07T08:00:00Z' },
-    { date: '2026-10-05', exercises: [ex('Aerobic Workout', '12:00', 61, { hr: 103 })], src: 'google', at: '2026-10-05T08:00:00Z' },
-    { date: '2026-10-06', exercises: [ex('Sport', '09:00', 3)], src: 'google', at: '2026-10-06T08:00:00Z' },
+    { date: '2026-09-17', exercises: [ex('Sport', '10:00', 60, { hr: 112 })], src: 'google', at: '2026-10-07T08:00:00Z' },
+    { date: '2026-09-15', exercises: [ex('Aerobic Workout', '12:00', 61, { hr: 103 })], src: 'google', at: '2026-10-05T08:00:00Z' },
+    { date: '2026-09-16', exercises: [ex('Sport', '09:00', 3)], src: 'google', at: '2026-10-06T08:00:00Z' },
   ],
   // an own «Gym» next to the standard one; the own one is the one with ticks
   flowActs: [{ id: 'act-test-gym', name: 'Gym', icon: 'pushup', ring: 'move', goals: [{ id: 'g', count: 1, days: 7 }], order: 0, perTap: 1, minMin: 0, paused: false, season: null, counts: [] }],
@@ -72,8 +73,8 @@ test('Gym: Sport and Aerobic Workout of the watch are on Aktiv under the tiles a
   await shot(page, info, 'gym-zaehlen-aktiv');
   await press(card.locator('[data-fz-all="act-test-gym"]'), info);
   await expect.poll(() => fitbitTicks(page)).toEqual([
-    { actId: 'act-test-gym', day: '2026-10-05', min: 61 },
-    { actId: 'act-test-gym', day: '2026-10-07', min: 60 },
+    { actId: 'act-test-gym', day: '2026-09-15', min: 61 },
+    { actId: 'act-test-gym', day: '2026-09-17', min: 60 },
   ]);
   const w = page.viewportSize().width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
