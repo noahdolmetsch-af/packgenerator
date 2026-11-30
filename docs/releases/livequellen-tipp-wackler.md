@@ -1,6 +1,6 @@
 # Live-Karte: der Test tippt erst auf die Karte, wenn sie frei ist
 
-PR #PRNR · 30.11.2026 · Auftrag: Meldung des Bündlers (livequellen.spec.js:111 rot auf PR 1942 und auf main)
+PR #1947 · 30.11.2026 · Auftrag: Meldung des Bündlers (livequellen.spec.js:111 rot auf PR 1942 und auf main)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/livequellen.spec.js` (Eigener Ort per Tipp auf die Live-Karte).
