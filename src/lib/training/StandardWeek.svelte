@@ -3,7 +3,8 @@
    * «Standardwoche» (Noah 26.11.2026, Thread «Wochenplan-Vorschläge verlässlich machen»): your normal week at a glance, inside the weekly plan.
    * What the planner makes of the goals without TrainingPeaks, a ski tour or moves of one week: every place is fixed (the unit stands there),
    * a wish (the unit goes there when the place is free) or free (the planner chose it). A tap opens the window of the place; on a computer
-   * a place can be pulled to another day and part of the day. The goals (hours, number per kind) stand above the list and say whether the week holds them.
+   * a place can be pulled to another day and part of the day; in the list of a phone (Noah 30.11.2026 «fortfahren», the finding of the live check
+   * of 29.11.) it is pressed and held for about half a second and then pulled onto another day, with the shared pull block (`timedrag.js`). The goals (hours, number per kind) stand above the list and say whether the week holds them.
    * There is no second planner here: this view reads and writes the same goals (`training.weekplan`) the weekly plan plans from.
    *
    * cfg: the goals of the season; week: planWeek() of the example week; summer; dayName(d, style); nameOf(type);
@@ -12,6 +13,7 @@
   import { Lock, Heart, ArrowLeftRight, Plus } from '@lucide/svelte';
   import { t, num } from '../i18n.svelte.js';
   import StandardSlotSheet from './StandardSlotSheet.svelte';
+  import { timedrag } from '../ui/timedrag.js';
   import { GOAL_TYPES, FIXABLE, setSlot, moveSlot, removeSlot, slotsOf, plannedMins } from './wochenplan.js';
   import { TIME_PARTS, hoursOf } from './wochenplan-text.js';
 
@@ -58,8 +60,8 @@
   // pulling a place (computer): to another day, and to another part of the day
   let pulled = $state(null);
   let over = $state(null);
-  function drop(d, p) {
-    const u = pulled;
+  function drop(d, p, from = pulled) {
+    const u = from;
     pulled = over = null;
     if (!u || !editable(u)) return;
     const time = partOf(u.t) === p ? u.t : TIME_PARTS[p].t;
@@ -68,6 +70,13 @@
     const next = k !== 'free' && d !== u.d ? moveSlot(cfg, u.type, u.d, d, time, summer) : setSlot(cfg, u.type, d, time, k === 'free' ? 'wish' : k, summer);
     if (next !== cfg) onchange(next, t('{what} now on {day} at {time}.', { what: nameOf(u.type), day: dayName(d, 'long'), time }));
   }
+
+  // the list of a phone (and of a narrow window): press and hold (finger) or pull (mouse) a place onto the row of another day; the time stays
+  let lift = $state(null);
+  const dropOnDay = (u, day) => {
+    const d = Number(day);
+    if (Number.isInteger(d) && d !== u.d) drop(d, partOf(u.t), u);
+  };
 
   // list on a phone, grid on a computer
   let wide = $state(false);
@@ -83,7 +92,7 @@
 {#snippet entry(u)}
   {@const k = kindOf(u)}
   {#if editable(u)}
-    <button type="button" class="en k-{k}" class:pull={pulled?.id === u.id} draggable={wide ? 'true' : 'false'} ondragstart={(e) => { pulled = u; e.dataTransfer?.setData('text/plain', u.id); }} ondragend={() => (pulled = over = null)} onclick={() => open(u)} data-sw-entry={u.id} data-sw-kind-of={k}>
+    <button type="button" class="en k-{k}" class:pull={pulled?.id === u.id} class:td-lift={lift?.id === u.id} style:transform={lift?.id === u.id ? `translate(${lift.dx}px, ${lift.dy}px)` : undefined} use:timedrag={{ day: String(u.d), enabled: !wide, whole: true, onpreview: (g) => (lift = g ? { id: u.id, dx: g.dx, dy: g.dy, over: g.over } : null), oncommit: (g) => g.over && dropOnDay(u, g.over) }} draggable={wide ? 'true' : 'false'} ondragstart={(e) => { pulled = u; e.dataTransfer?.setData('text/plain', u.id); }} ondragend={() => (pulled = over = null)} onclick={() => open(u)} data-sw-entry={u.id} data-sw-kind-of={k}>
       <span class="tm num">{u.t}</span>
       <span class="nm"><b>{nameOf(u.type)}</b><small>{#if k === 'fix'}<Lock size={14} aria-hidden="true" />{t('Fixed|place')}{:else if k === 'wish'}<Heart size={14} aria-hidden="true" />{t('Wish|place')}{:else}<ArrowLeftRight size={14} aria-hidden="true" />{t('The app chooses')}{/if}</small></span>
     </button>
@@ -97,7 +106,7 @@
 
 <section class="card stw" aria-labelledby="sw-h" data-sw>
   <h2 id="sw-h">{t('Standard week')}</h2>
-  <p class="sub">{wide ? t('Your normal week. Tap a place to change it or pull it to another day.') : t('Your normal week. Tap a place to change it.')}</p>
+  <p class="sub">{wide ? t('Your normal week. Tap a place to change it or pull it to another day.') : t('Your normal week. Tap a place to change it, or press and hold it and pull it onto another day.')}</p>
 
   <div class="goals" data-sw-goals>
     <p class="gl" data-sw-hours><b>{t('Plan: {a} h of {b} h', { a: hoursText(mins), b: cfg.hours })}</b>{#if holds}<span class="okw">{t('The week holds your goals.')}</span>{/if}</p>
@@ -120,7 +129,7 @@
   {#if !wide}
     <div class="list" data-sw-list>
       {#each [0, 1, 2, 3, 4, 5, 6] as d (d)}
-        <div class="day" data-sw-day-row={d}>
+        <div class="day" class:drop={lift?.over === String(d)} data-day={d} data-sw-day-row={d}>
           <b class="dn">{dayName(d, 'short')}</b>
           <div class="ents">
             {#each onDay(d) as u (u.id)}{@render entry(u)}{/each}
@@ -238,6 +247,10 @@
   }
   .day:first-child {
     border-top: 0;
+  }
+  .day.drop {
+    background: var(--ok-soft);
+    border-radius: 12px;
   }
   .dn {
     padding-top: 10px;
