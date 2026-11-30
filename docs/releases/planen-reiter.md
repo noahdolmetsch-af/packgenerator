@@ -1,6 +1,6 @@
 # Mein Trainingsplan und die Trainingspläne werden Reiter der Woche
 
-PR (Nummer nach dem Öffnen eintragen) · 30.11.2026 · Auftrag: Noah «1b 2b 3a 4a 5a» vom 27.11.2026 (Planen und Rückschau vereinen; Thread «Abhaken auf einen Blick verbessern»), Schritt 2 von drei
+PR 1927 · 30.11.2026 · Auftrag: Noah «1b 2b 3a 4a 5a» vom 27.11.2026 (Planen und Rückschau vereinen; Thread «Abhaken auf einen Blick verbessern»), Schritt 2 von drei
 
 ## Was ist neu
 - In **Training › Woche** steht unter dem Schalter «Woche · Aktivitäten · Analysen» eine zweite Reihe: **«Meine Woche · Mein Trainingsplan · Trainingspläne»**. Dieselbe Reihe steht oben auf den Seiten «Mein Trainingsplan» und «Trainingspläne» (Liste der Pläne), sodass man zwischen den dreien wechselt, ohne zurückzugehen (`src/lib/training/TrainingTabs.svelte`).
