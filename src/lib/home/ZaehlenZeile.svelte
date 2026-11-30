@@ -17,7 +17,8 @@
   let { today } = $props();
   watchSuggest();
   const q = $derived(liveQuery(() => readZaehlen(db, today)));
-  const list = $derived($q ? pending($q, today).ask : []);
+  const pend = $derived($q ? pending($q, today) : { doubts: [], older: [], ask: [] });
+  const list = $derived(pend.ask);
   $effect(() => {
     if ($q) autoZaehlen(db, today, $q).catch(() => {});
   });
@@ -26,7 +27,7 @@
 {#if list.length && suggest.on.performance}
   <a class="zz" href="#/flow" data-zaehlen-zeile>
     <Watch size={16} aria-hidden="true" />
-    <span class="t">{tn(list.length, 'The watch knows {n} workout that you can check.', 'The watch knows {n} workouts that you can check.')} <b>{t('Count them?')}</b></span>
+    <span class="t">{pend.doubts.length ? tn(pend.doubts.length, 'The watch knows {n} workout that you can check.', 'The watch knows {n} workouts that you can check.') : tn(pend.older.length, 'The watch knows {n} workout that does not count yet.', 'The watch knows {n} workouts that do not count yet.')} <b>{t('Count them?')}</b></span>
     <ChevronRight size={16} aria-hidden="true" />
   </a>
 {/if}

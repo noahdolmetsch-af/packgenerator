@@ -60,6 +60,7 @@ test('Gym: Sport and Aerobic Workout of the watch are on Aktiv under the tiles a
   const errors = await open(page, context);
   const card = page.locator('[data-fitbit-zaehlen]');
   await expect(card).toBeVisible();
+  await press(card.locator('[data-fz-single] summary'), info);
   // the own gym has ticks, so it wins over the standard one; the 3 minute workout is noise
   await expect(card.locator('[data-fz-sport="act-test-gym"] [data-fz-row]')).toHaveCount(2);
   await expect(card.locator('[data-fz-sport]')).toHaveCount(1);

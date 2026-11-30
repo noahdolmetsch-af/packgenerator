@@ -169,6 +169,8 @@
           <button type="button" class="btn" data-fz-older-skip onclick={() => skip(pend.older)}>{t('Do not count')}</button>
         </div>
       </div>
+      <details class="grp single" data-fz-single>
+        <summary>{t('Look at them one by one')}<ChevronDown size={16} aria-hidden="true" /></summary>
       {#each groups as g (g.actId)}
         <div class="grp" data-fz-sport={g.actId}>
           <div class="gh">
@@ -192,6 +194,7 @@
           {/if}
         </div>
       {/each}
+      </details>
     {/if}
 
     {#if ruleGroups.length && (showRules || doubts.length || groups.length)}
@@ -325,5 +328,27 @@
   }
   .grp > .btn {
     justify-self: start;
+  }
+  .single summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    list-style: none;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    cursor: pointer;
+  }
+  .single summary::-webkit-details-marker {
+    display: none;
+  }
+  .single[open] > summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .single[open] > summary {
+    margin-bottom: 4px;
+  }
+  .single > .grp {
+    margin-top: 6px;
   }
 </style>

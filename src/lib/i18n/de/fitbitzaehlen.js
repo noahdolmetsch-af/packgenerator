@@ -9,6 +9,7 @@ export default {
   'Counting by itself is stopped for this kind of workout.': 'Das Zählen von selbst ist für diese Art Training ausgeschaltet.',
   'That day also: {list}': 'An dem Tag zählt sonst: {list}',
   'Other sport': 'Anderer Sport',
+  'Look at them one by one': 'Einzeln ansehen',
   '{n} clear workout from before': '{n} eindeutiges Training von früher',
   '{n} clear workouts from before': '{n} eindeutige Trainings von früher',
   'They count in your goals and in the sports year only if you say yes.': 'Sie zählen in deinen Zielen und im Sportjahr nur, wenn du Ja sagst.',

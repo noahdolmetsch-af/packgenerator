@@ -60,6 +60,7 @@ test('Zaehlen: only real suggestions, one tap makes the tick with the minutes, U
   const errors = await open(page, context);
   const card = page.locator('[data-fitbit-zaehlen]');
   await expect(card).toBeVisible();
+  await press(card.locator('[data-fz-single] summary'), info); // the older workouts one by one
   // older days (September): Tennis the 17th and the 12th; the 14th has a tick, the 18th is the Strava session; Walk stays out; Hockey: the 13th
   await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(2);
   await expect(card.locator('[data-fz-sport="hockey"] [data-fz-row]')).toHaveCount(1);
@@ -79,6 +80,7 @@ test('Zaehlen: only real suggestions, one tap makes the tick with the minutes, U
 test('Zaehlen: «Count all» for a sport, «Do not count» leaves one out for good', async ({ page, context }, info) => {
   const errors = await open(page, context);
   const card = page.locator('[data-fitbit-zaehlen]');
+  await press(card.locator('[data-fz-single] summary'), info);
   await press(card.locator('[data-fz-sport="hockey"] [data-fz-skip]'), info);
   await expect(card.locator('[data-fz-sport="hockey"]')).toHaveCount(0);
   expect(await fitbitTicks(page)).toEqual([]);
@@ -86,6 +88,7 @@ test('Zaehlen: «Count all» for a sport, «Do not count» leaves one out for go
   await ready(page);
   await expect(card.locator('[data-fz-sport="hockey"]')).toHaveCount(0); // never asked again
 
+  await press(card.locator('[data-fz-single] summary'), info);
   await press(card.locator('[data-fz-all="tennis"]'), info);
   await expect(card).toBeHidden();
   await expect.poll(() => fitbitTicks(page)).toEqual([
@@ -131,7 +134,9 @@ test('Zaehlen: clear workouts count by themselves, only doubts and older days ar
   ].sort((a, b) => a.day.localeCompare(b.day)));
   const card = page.locator('[data-fitbit-zaehlen]');
   await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(2); // 6 minutes and 5 hours
-  await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(1); // 20 September: from before
+  await expect(card.locator('[data-fz-older]')).toContainText('1'); // 20 September: from before, one button for it
+  await press(card.locator('[data-fz-single] summary'), info);
+  await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(1);
   await expect(card.locator('[data-fz-rule="tennis"]')).toContainText('Tennis'); // the list of what counts by itself
   await expect(card.locator('[data-fz-rule="hockey"]')).toBeVisible();
   // a doubt opens and shows what the watch wrote
