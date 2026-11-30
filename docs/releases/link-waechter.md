@@ -1,6 +1,6 @@
 # Link-Wächter für «Was ist neu»
 
-PR (offen) · 30.11.2026 · Auftrag: Noah «1a 2a» (Thread «Alle Releases mit Testanleitung auflisten»)
+PR 1949 · 30.11.2026 · Auftrag: Noah «1a 2a» (Thread «Alle Releases mit Testanleitung auflisten»)
 
 Nichts Sichtbares geändert, nur ein neuer Test: Er prüft, dass jeder Link, den «Zeig mir», «Ausprobieren» und die Testschritte in «Was ist neu» zeigen können, an eine Stelle der App führt, die es gibt.
 
