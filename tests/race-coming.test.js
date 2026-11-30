@@ -1,3 +1,4 @@
+// Bereich: Rennen
 // «Kommende Rennen» (Noah 29.11.2026 «1b 2a 3a 4a 5a»): races of the app and of the race list side by side.
 import { describe, it, expect } from 'vitest';
 import { rowOf } from '../src/lib/race/atlas.js';
