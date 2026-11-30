@@ -15,7 +15,7 @@
 
 <a class="aw" href={h.appWait.href} data-app-wartet>
   <DatabaseBackup size={16} aria-hidden="true" />
-  <span class="tx">{t('The app waits for you')}: {h.appWait.text}{#if h.appWait.more > 0} · {t('and {n} more', { n: h.appWait.more })}{/if}</span>
+  <span class="tx">{t('The app waits for you')}: {h.appWait.text}{#if h.appWait.more > 0}{' · '}{t('and {n} more', { n: h.appWait.more })}{/if}</span>
   <ChevronRight size={16} aria-hidden="true" />
 </a>
 
