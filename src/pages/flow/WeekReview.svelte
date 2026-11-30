@@ -520,6 +520,16 @@
     color: var(--ink);
     font-weight: 600;
   }
+  /* Notentest 30.11.2026 (C): on a phone the value sits under the name, so the whole name fits on one line */
+  @media (max-width: 520px) {
+    .highs li {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    .highs li b {
+      grid-column: 2;
+    }
+  }
   .say {
     margin: 0;
   }
