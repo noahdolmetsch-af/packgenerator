@@ -17,7 +17,7 @@ Das Skript ändert und löscht nichts. Es ordnet jede Datei in `tests/*.test.js`
 | Etage | Was | Prüft vor allem | Wo | Wann |
 | --- | --- | --- | --- | --- |
 | 1 Alltagswege | je ein Test pro Weg, den Noah wirklich geht: die neuen `alltagsweg-*` und die Durchspiele von 22.10.2026 (`ablauf-*`, `flow`) | Klarheit: der Weg gelingt, ohne zu stecken, mit Absprung am Ende | `tests/e2e/` | jeder PR mit App-Code (stehen in `CORE_SPECS`, `scripts/ci-scope.mjs`); nachts zu vier Tageszeiten |
-| 2 Wächter | prüfen die ganze App: `guard`, `tippzahl`, `functions`, `heimat`, `tote-knoepfe`, `seitengroesse`, `fenster-nie-abgeschnitten`, `wege-waechter`, `a11y`, `zahlen-waechter` (dieselbe Zahl an jedem Ort, nur nachts), dazu Gesamttest, Nacht-Rundgang, Live-Check | Klarheit und Auffindbarkeit für jede Seite: ein Titel, nie abgeschnitten, höchstens 3 Tipps, kein toter Knopf | `tests/e2e/` | die ersten sechs in jedem PR; alles nachts |
+| 2 Wächter | prüfen die ganze App: `guard`, `tippzahl`, `functions`, `heimat`, `tote-knoepfe`, `seitengroesse`, `fenster-nie-abgeschnitten`, `wege-waechter`, `a11y`, dazu Gesamttest, Nacht-Rundgang, Live-Check | Klarheit und Auffindbarkeit für jede Seite: ein Titel, nie abgeschnitten, höchstens 3 Tipps, kein toter Knopf | `tests/e2e/` | die ersten sechs in jedem PR; alles nachts |
 | 3 Bereichstests | Browser-Tests je Bereich der App | was ein Bereich leistet, am Ergebnis gemessen | `tests/e2e/*.spec.js` | im PR die Dateien der geänderten Seite; nachts alle |
 | 4 Unit-Tests | Rechenlogik, Daten, Regel-Wächter (App-Stand, Gruppen, Regeln-Doku) | Richtigkeit der Zahlen und Daten | `tests/*.test.js` | jeder PR |
 
