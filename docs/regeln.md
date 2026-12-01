@@ -10,7 +10,7 @@ Die alten 33 Regeln R1–R33 und alle überholten Fassungen stehen wörtlich in 
 
 ## Block 1 · Massstab
 
-(Noah 23.11.2026 18:09 UTC und 22:27 Leitfaden; Noah «1-5a» 24.11.2026 16:45 und 16:50; Noah «a und b» 24.11.2026 23:38; Noah «1b 2b 3a 4a 5a» 30.11.2026 17:02.)
+(Noah 23.11.2026 18:09 UTC und 22:27 Leitfaden; Noah «1-5a» 24.11.2026 16:45 und 16:50; Noah «a und b» 24.11.2026 23:38; Noah «1b 2b 3a 4a 5a» 30.11.2026 17:02; Noah 30.11.2026 22:11.)
 Die App soll Noah im Alltag unterstützen. Jede Änderung dient **Klarheit** (man sieht sofort, wo man ist und was man hier tun kann: eine Hauptsache pro Bildschirm, sinnvolle Absprünge, nie stecken bleiben),
 **Auffindbarkeit** (Wichtiges oben und mit wenigen Tipps erreichbar, Häufiges vorne, die Suche findet Verstecktes) und dem Leitfaden `docs/leitfaden.md` (bleibt ganz). Andere Ziele sind kein Massstab mehr.
 Passt etwas nirgends, fragt der Thread Noah. Der Kurs-Check kommt einmal pro Woche im Sonntags-Brief.
@@ -19,6 +19,7 @@ So fühlt sich die App für Nutzer an, auf jeder Seite:
 - **Alles ist ein Vorschlag** und alles ist selbst änderbar, mit Rückgängig. **Nichts fällt ersatzlos weg**; alte Daten und Adressen bleiben gültig. Die Lösch-Regel steht in `CLAUDE.md`.
 - **Nie abgeschnitten** (Noah «a und b» 24.11.2026 23:38, nach einem Fenster, dessen Knopf unten abgeschnitten war): Jedes Fenster und jedes Popup passt in den Bildschirm. **Kopf und Fuss bleiben fest**, im Fuss steht der Hauptknopf («Fertig»); nur die Mitte scrollt, und ein weicher Schatten am unteren Rand zeigt, dass es weitergeht. Kein Knopf ist am Rand angeschnitten. Ein Wächter-Test (Block 7) prüft jedes Fenster bei Handy 390, Laptop 1440×800 und Computer 1440×900: Hauptknopf ganz sichtbar, kein Knopf angeschnitten. Der Code dazu steht in `CLAUDE.md`.
 - **Update-Fenster** (Noah «1b 2b 3a 4a 5a» 30.11.2026 17:02, `docs/decisions/update-fenster.md`; ersetzt die Karte «Neu seit deinem letzten Besuch» auf Heute vom 27.11.2026): Nach jedem Update geht **ein Fenster von selbst auf**, auf jeder Seite, bei jeder neuen Version, mit den drei neuesten Neuheiten (PR, erster Testschritt, «Zeig mir», «Klappt», «Klappt nicht»). «Fertig» schliesst es für diese Version, «Später» (auch ✕, Escape, Zurück) holt es nach einer Stunde zurück. Es **lädt die App nie von selbst neu** und geht **nie über etwas, womit die Person gerade arbeitet** (anderes Fenster, Tour, Feld mit Cursor, Aufnahme, versteckte Seite). Der Schalter «Meldung nach Updates zeigen» bleibt (Standard an). Keine neue Karte oder Zeile über dem Inhalt von Heute für Neuigkeiten.
+- **Nie spürbar neu laden, Zurück an dieselbe Stelle** (Noah 27.11.2026 «die App lädt von alleine immer wieder neu»; erneut gemeldet 30.11.2026 22:11, `docs/decisions/zurueck-stelle-neuladen.md`): Eine sichtbare Seite lädt sich nie von selbst neu. Eine neue Version schaltet sich erst ein, wenn die App 2 Minuten aus dem Blick war und kein Fenster der App sichtbar ist; ein kurzer Abstecher in eine andere App lädt nichts. «Zurück» und «Vor» bringen jede Seite an die Stelle, die man verlassen hat, auch eine Seite, die sich in Schritten aufbaut (Heute).
 - Keine Längen-Vorgaben für Seiten; Erklärtexte dort, wo man sich verlieren könnte; einfaches Deutsch, ein Wort pro Sache (`docs/namen.md`).
 
 ## Block 2 · Wie ich mit Noah schreibe
