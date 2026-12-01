@@ -1,6 +1,6 @@
 # Starttag: erst Packen
 
-PR siehe Titel · 01.12.2026 · Auftrag: Meldung des Bündlers (main rot: `shortcuts.spec.js:102`, App-Fehler aus PR 1937 «Ein Als Nächstes pro Tour»); Thread «Packen nach Taschen am Bike ausbauen»
+PR 1955 (Reparatur) · 01.12.2026 · Auftrag: Meldung des Bündlers (main rot: `shortcuts.spec.js:102`, App-Fehler aus PR 1937 «Ein Als Nächstes pro Tour»); Thread «Packen nach Taschen am Bike ausbauen»
 
 ## Was ist neu
 - `tourStand` (`src/lib/tourpfad/stand.js`) kennt jetzt den Packtag: am Starttag vor «Packen abschliessen» (und ohne dass jemand losgefahren ist) steht die Tour in «Vorbereiten», nicht in «Unterwegs», und «Als Nächstes» ist «Packen». Vorher stand dort «Weiter mit Losfahren» vor dem Packen (die Tour-Seite, Heute und die Karten bei Touren lesen dieselbe Regel); `mainStep` und `currentStep` in `phase.js` wussten es schon.
