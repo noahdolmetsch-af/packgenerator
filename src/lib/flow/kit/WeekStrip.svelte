@@ -14,6 +14,7 @@
     { key: 'move', name: 'Move|ring' },
     { key: 'mind', name: 'Mindful|ring' },
     { key: 'rest', name: 'Recovery|ring' },
+    { key: 'everyday', name: 'Everyday|ring' },
   ];
   const first = (x) => {
     const a = byId.get(x.acts[0]);
@@ -84,6 +85,9 @@
   }
   i.rest {
     background: var(--l3);
+  }
+  i.everyday {
+    background: var(--ink-3);
   }
   small {
     max-width: 100%;

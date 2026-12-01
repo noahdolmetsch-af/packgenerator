@@ -93,5 +93,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 70 | Die Zeile, die ein Rennen deiner Rennliste zu einem Rennen der App macht (Reise mit Packliste) | Anlegen, Übernehmen, Rennen anlegen | **«Vorbereiten»** (Noah 29.11.2026 «1b 2a 3a 4a 5a») |
 | 71 | Das Datum, an dem etwas für ein Rennen fällig wird (Anmeldestart, Anmeldeschluss, Schritt des Velo-Countdowns) | Deadline, Termin | **«Frist»**, die Liste «Als Nächstes fällig» (Noah 29.11.2026) |
 | 72 | Die Zeilen einer Werkstatt-Quittung als Text (Menge, Preis, Betrag) | Beleg als Text, Rechnung als Text | **«Quittung als Text»** (Noah 01.12.2026 «1a 2a 3a 4a 5b»; in der App heisst das Foto schon «Quittung») |
+| 75 | Die Kategorie für Gewohnheiten, die weder Sport noch Erholung sind (Zähneputzen) | Sonstiges, Routine, Hygiene | **«Alltag»** (Noah 01.12.2026, vierte Wahl bei «Kategorie · Ring» einer Sportart) |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
