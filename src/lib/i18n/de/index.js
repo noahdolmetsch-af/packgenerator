@@ -167,7 +167,7 @@ import kisuche from './kisuche.js';
 import setuprig from './setuprig.js';
 // Ich › Bezahlen (mockups BZ1 + BZ2b)
 import bezahlen from './bezahlen.js';
-// Kleine Apps: Meditation, Packliste, Velopflege with their own icon
+// App-Symbole: Meditation, Packliste, Velopflege with their own icon
 import kleineapps from './kleineapps.js';
 // Benutzerhandbuch: how to switch on and use every function (src/lib/handbook.js)
 import handbuch from './handbuch.js';

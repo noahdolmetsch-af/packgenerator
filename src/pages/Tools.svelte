@@ -6,7 +6,7 @@
    * (rule 13). The list can be searched and put in the own order (arrows and drag, rule 12).
    */
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
-  import { Calculator, Ruler, Clock, Compass, Languages, FileText, Image, Paperclip, Coins, Wallet, ChevronRight, Workflow, Images, Film, QrCode, Route, Cog, Crosshair, ScanBarcode, Flashlight, Sparkles, ArrowUpDown, ScanEye, PersonStanding, Package, PenLine, Lightbulb } from '@lucide/svelte';
+  import { Calculator, Ruler, Clock, Compass, Languages, FileText, Image, Paperclip, Coins, Wallet, ChevronRight, Workflow, Images, Film, QrCode, Route, Cog, Crosshair, ScanBarcode, Flashlight, Sparkles, ArrowUpDown, ScanEye, PersonStanding, Package, PenLine, Lightbulb, Users } from '@lucide/svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import SortArrows from '../lib/ui/SortArrows.svelte';
   import SortGrip from '../lib/ui/SortGrip.svelte';
@@ -127,6 +127,18 @@
           <li class="tools-none tool-muted">{t('No tool with this word.')}</li>
         {/each}
       </ul>
+      {#if !q.trim()}
+        <!-- «Vereinfachen» 8 (Noah 01.12.2026): the helpers for a group are one row here, the page stays in Me -->
+        <ul class="card ich-list tools-list tools-groups">
+          <li>
+            <a class="ich-row" href="#/me/mini" data-tool-groups>
+              <span class="ich-ib"><Users size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Mini tools')}</b><small>{t('Ask a group by link and get the answers counted')}</small></span>
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -158,6 +170,9 @@
     max-width: 720px;
     margin: 0;
     list-style: none;
+  }
+  .tools-groups {
+    margin-top: var(--sp-3);
   }
   .tools-fit {
     display: grid;
