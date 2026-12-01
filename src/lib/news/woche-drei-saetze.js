@@ -1,6 +1,6 @@
 // «Vergangene Updates besser dokumentieren» (Noah «1a 2a 3a 4a 5a» 30.11.2026), Paket C: «Die Woche in drei Sätzen» und die Geschichte Woche für Woche
 export default {
-  title: 'The week in three sentences',
+  title: 'A short recap for every week',
   lead: 'What happened in the updates of a week, in three sentences, on top of the list of all versions.',
   points: [
     { text: 'In Me › What is new, between the newest update and «All versions», stands «The week in three sentences»: how many updates came, in which places most happened and which were the biggest', go: { href: '#/me/news', where: 'Me › What is new, the section «The week in three sentences» under the newest update.' } },
@@ -12,7 +12,7 @@ export default {
   ],
   since: [],
   de: {
-    'The week in three sentences': 'Die Woche in drei Sätzen',
+    'A short recap for every week': 'Ein kurzer Rückblick für jede Woche',
     'What happened in the updates of a week, in three sentences, on top of the list of all versions.': 'Was in den Updates einer Woche passiert ist, in drei Sätzen, oben über der Liste aller Versionen.',
     'In Me › What is new, between the newest update and «All versions», stands «The week in three sentences»: how many updates came, in which places most happened and which were the biggest': 'In Ich › Was ist neu steht zwischen dem neuesten Update und «Alle Versionen» «Die Woche in drei Sätzen»: wie viele Updates kamen, wo am meisten passiert ist und welche die grössten waren',
     'Me › What is new, the section «The week in three sentences» under the newest update.': 'Ich › Was ist neu, der Abschnitt «Die Woche in drei Sätzen» unter dem neuesten Update.',
