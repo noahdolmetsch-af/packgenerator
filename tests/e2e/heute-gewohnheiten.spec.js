@@ -3,6 +3,9 @@
 // (3b). Without a choice the card stays meditation. Fictional data only (test_data_gtp_); SHOTS=<folder> saves screenshots.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
+import { MOTION_FULL } from './settle.js';
+// the window lists move while a habit is added: playwright.config.js starts every context with «Bewegung: Aus» (0.01 ms instead of 0), so the second tap came before the list had settled
+test.use({ storageState: MOTION_FULL });
 
 async function shot(page, info, name, at = null) {
   if (!process.env.SHOTS) return;
@@ -33,6 +36,8 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   const act = sheet.locator('[data-habit-add^="act:"]').first();
   const actKey = await act.getAttribute('data-habit-add');
   await act.click();
+  // the list re-draws after every pick: wait for the first row, then pick the next one (under load the second tap met the old list and was lost)
+  await expect(sheet.locator('[data-habit-row]')).toHaveCount(2);
   const item = sheet.locator('[data-habit-add^="routine:"]').first();
   const itemKey = await item.getAttribute('data-habit-add');
   await item.click();
@@ -69,7 +74,12 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   // the same window under «Customise the start page»; taking all away leaves a hint; Undo brings them back
   await page.getByRole('button', { name: T('Customise the start page') }).click();
   await page.locator('[data-habits-open]').click();
-  for (let i = 0; i < 3; i++) await sheet.locator('[data-habit-remove]').first().click();
+  // one removal at a time: wait until the row is gone before the next tap (the list re-draws after each one)
+  await expect(sheet.locator('[data-habit-row]')).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    await sheet.locator('[data-habit-remove]').first().click();
+    await expect(sheet.locator('[data-habit-row]')).toHaveCount(2 - i);
+  }
   await sheet.locator('[data-habits-done]').click();
   await page.getByRole('button', { name: T('Done|customise') }).first().click();
   await expect(top.locator('[data-habits-empty]')).toBeVisible();

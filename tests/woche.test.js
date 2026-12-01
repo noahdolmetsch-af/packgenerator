@@ -143,7 +143,7 @@ describe('the place «Woche» (Noah 1a)', () => {
     expect(placeOf('week')).toBe('week');
     // «Ganze App neu denken» Schritt 11 (Noah 18.11.2026): eleven tabs became three, every old page is a chip (`subs`) under one of them
     expect(PLACE_TABS.week.map((x) => x.key)).toEqual(['week', 'training', 'notes', 'alltag']);
-    expect(PLACE_TABS.week.flatMap((x) => x.subs.map((s) => s.key)).sort()).toEqual(['agenda', 'alltag', 'compass', 'day', 'flowhome', 'frei', 'impulse', 'inbox', 'links', 'mail', 'meditation', 'notes', 'remember', 'rest', 'sports', 'tagebuch', 'training', 'week', 'wochenplan']); // Woche covers plan and away; «Mein Tag» (day) is one more chip
+    expect(PLACE_TABS.week.flatMap((x) => x.subs.map((s) => s.key)).sort()).toEqual(['agenda', 'alltag', 'compass', 'day', 'flowhome', 'frei', 'impulse', 'inbox', 'links', 'meditation', 'notes', 'remember', 'rest', 'sports', 'tagebuch', 'training', 'week', 'wochenplan']); // Woche covers plan and away; «Mein Tag» (day) is one more chip
     expect(tabOf('week', '#/week')).toBe('week');
     expect(tabOf('week', '#/week/plan')).toBe('week'); // UI-Ziele #6: one tap from the week
     expect(tabOf('week', '#/week/away')).toBe('week');
@@ -293,5 +293,16 @@ describe('Diese Woche aufräumen', () => {
     expect(h).toMatchObject({ over: 120, goal: 180, title: 'Long ride', day: '2026-10-23', mins: 240 });
     expect(buildWeek({ ...base, sessions, goalHours: 5 }).hints.some((x) => x.key === 'over')).toBe(false); // within the plan (+30 min)
     expect(buildWeek({ ...base, sessions }).hints.some((x) => x.key === 'over')).toBe(false); // no plan, no hint
+  });
+});
+
+describe('weekTitle («Woche beliebig blättern»)', () => {
+  it('names this, next and last week, any other by its number', async () => {
+    const { weekTitle } = await import('../src/lib/woche/words.js');
+    expect(weekTitle(0, '2026-11-02')).toBe('This week');
+    expect(weekTitle(1, '2026-11-09')).toBe('Next week');
+    expect(weekTitle(-1, '2026-10-26')).toBe('Last week');
+    expect(weekTitle(-2, '2026-10-19')).toBe('Week 43');
+    expect(weekTitle(10, '2027-01-11')).toBe('Week 2');
   });
 });

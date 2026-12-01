@@ -47,6 +47,13 @@ const write = () => {
   }
 };
 
+/**
+ * The key of an address. The app opened from the icon has NO hash (start_url is the bare address): that is Heute, the same page as
+ * «#/». An empty key counted as «nothing to keep», so the page shown at the start never remembered its place (Back to Heute after a
+ * step forward opened at the top: 01.12.2026, found on the live app).
+ */
+export const keyOf = (hash) => hash || '#/';
+
 let current = null; // the address whose position is being kept now (null: not now, e.g. while a position is restored)
 let raf = 0;
 let cancelRestore = null;
@@ -145,6 +152,7 @@ const mark = () => {
  * hash: the address shown (the key). Returns nothing.
  */
 export function arrivePage(hash, back) {
+  hash = keyOf(hash);
   const y = back ? mem[hash] ?? 0 : 0;
   const h = back ? hmem[hash] ?? 0 : 0;
   mark();
@@ -203,6 +211,7 @@ export function arrivePage(hash, back) {
  * restoring comes too early and is clamped). A new start from the icon opens at the top, as before.
  */
 export function startPage(hash, type = globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type) {
+  hash = keyOf(hash);
   if (restartOf(type) && mem[hash] > 0) return arrivePage(hash, true);
   mark();
   current = hash;

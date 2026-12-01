@@ -104,7 +104,7 @@
       <a class="pr-star" href="#/quick" data-pins-quick aria-label={t('Favourites|quick')}><Star size={20} fill="currentColor" aria-hidden="true" /></a>
       {#each cards as c (c.pin.id)}
         {@const I = ICONS[c.icon] ?? Star}
-        <button type="button" class="pr-pin" data-pin={c.pin.feature || c.pin.href} onclick={() => go(c.pin)}>
+        <button type="button" class="pr-pin" data-pin={c.pin.feature || c.pin.href} title={c.sub ? `${c.label} · ${c.sub}` : c.label} onclick={() => go(c.pin)}>
           <span class="pr-i" style:--tone={TONE[c.icon] ?? 'var(--hi)'} aria-hidden="true"><I size={16} /></span>
           <span class="pr-name">{c.label}</span>{#if c.sub}<span class="pr-sub">{c.sub}</span>{/if}
         </button>
@@ -296,7 +296,7 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    max-width: min(340px, 88%);
+    max-width: 340px; /* a chip is as wide as its words (the row swipes sideways); only a very long name ends in «…» */
     padding: 0 14px 0 10px;
     border: 1px solid var(--line);
     border-radius: var(--r-pill);

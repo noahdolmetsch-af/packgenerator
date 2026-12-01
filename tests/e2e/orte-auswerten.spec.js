@@ -22,7 +22,10 @@ test('OA-1 the tab «Fahrten» of Auswerten has the four pages as chips, and Hea
   // «Ganze App neu denken» Schritt 12 (Noah 18.11.2026): the pages of Auswerten are chips under five tabs (before: «Alle n»)
   await open(page, context, '#/trips/rides');
   const chips = page.locator('nav.psubs');
-  for (const href of ['#/heatmap', '#/neuland', '#/gelernt', '#/jahr']) await expect(chips.locator(`a[href="${href}"]`)).toHaveCount(1);
+  await expect(chips.locator('a[href="#/gelernt"]')).toHaveCount(1);
+  // «Vereinfachen» 2 (Noah 01.12.2026): Heatmap, Neuland and Jahr are chips of the fourth tab «Erreicht»
+  await page.goto('./#/flow/milestones');
+  for (const href of ['#/heatmap', '#/neuland', '#/jahr']) await expect(chips.locator(`a[href="${href}"]`)).toHaveCount(1);
   await chips.locator('a[href="#/heatmap"]').click();
   await expect(page).toHaveURL(/#\/heatmap$/);
   await expect(page.locator('main[data-s2-place="analysis"]')).toHaveCount(1);

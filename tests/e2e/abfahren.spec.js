@@ -4,8 +4,10 @@ import { test, expect } from './clock.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { sn4plusData, D0, day } from './sn4plus-fixture.js';
 import { at1Acts } from './at1-acts.js';
-import { importAndSettle } from './settle.js';
+import { importAndSettle, MOTION_FULL } from './settle.js';
 import { encodePolyline } from '../../src/lib/spur/polyline.js';
+// these tests look at the movement or at values read right after a change: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 const A = 'test_tour_';
 const lineOf = (dir, n = 14) => encodePolyline(Array.from({ length: n }, (_, i) => [47.3 + Math.sin(dir) * 0.008 * i, 8.5 + Math.cos(dir) * 0.01 * i]));
