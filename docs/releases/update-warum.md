@@ -1,6 +1,6 @@
 # «Warum» pro Update und «Das hat sich hier geändert»
 
-PR (offen) · 30.11.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» auf die fünf Vorschläge zu «vergangene Updates besser dokumentieren» (Thread «Alle Releases mit Testanleitung auflisten»), Paket A von drei
+PR 1959 · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» auf die fünf Vorschläge zu «vergangene Updates besser dokumentieren» (Thread «Alle Releases mit Testanleitung auflisten»), Paket A von drei
 
 ## Was ist neu
 - **«Warum» und «Das hast du entschieden»** unter jedem Update in Ich › Was ist neu (auch bei der neuesten Karte): der erste Punkt der Entscheid-Datei (`docs/decisions/<name>.md`) und die Zeile «Auftrag» der Release-Datei (`docs/releases/<name>.md`: Datum, Noahs Antwort, Thread). `scripts/news.mjs` liest sie beim Bau (`parseWarum`) in `src/lib/news/warum.gen.js` (nicht in git, wie `ohne.gen.js`); die Datei lädt nur mit der Seite Was ist neu, nie mit dem Start. Rund 1120 der 1170 Updates haben etwas zu sagen, rund 265 auch einen Entscheid-Satz.
