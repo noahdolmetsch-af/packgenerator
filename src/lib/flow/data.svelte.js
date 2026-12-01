@@ -10,8 +10,8 @@ import { addDays, normAct, tripDays } from '../flow.js';
 import { QUESTIONS_KEY, poolOf, OFF_KEY, offOf } from '../flowcheck.js';
 import { BOWL_KEY, bowlOf } from '../flowbowl.js';
 import { homeTrips } from '../home/heute.js';
-import { ensureSeed, ensureSeed2, ensureMedSeed } from '../flowdb.js';
-import { ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, MED_SEED_KEY, HELPED_KEY, NEXT_KEY, tplOf } from '../flowmed.js';
+import { ensureSeed, ensureSeed2, ensureMedSeed, ensureMedSeed2 } from '../flowdb.js';
+import { ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, MED_SEED_KEY, MED_SEED2_KEY, HELPED_KEY, NEXT_KEY, tplOf } from '../flowmed.js';
 import { QUOTES_KEY } from '../flowquotes.js';
 import { TUNE_KEY, REWARD_KEY } from '../flowms.js';
 import { HIDDEN_KEY } from '../flowsugg.js';
@@ -170,7 +170,7 @@ export function medQuery(actId, today) {
       db.flowStars.toArray(),
       db.trips.toArray(),
       db.flowTemplates.where('actId').equals(actId).toArray(),
-      db.settings.where('key').anyOf([TUNE_KEY, ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, QUOTES_KEY, MED_SEED_KEY, SEED2_KEY, HELPED_KEY, NEXT_KEY, 'flowSeeded']).toArray(),
+      db.settings.where('key').anyOf([TUNE_KEY, ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, QUOTES_KEY, MED_SEED_KEY, MED_SEED2_KEY, SEED2_KEY, HELPED_KEY, NEXT_KEY, 'flowSeeded']).toArray(),
     ]);
     const set = Object.fromEntries(sets.map((s) => [s.key, s.value]));
     return {
@@ -193,6 +193,7 @@ export function medQuery(actId, today) {
       seeded: !!set.flowSeeded || acts.length > 0,
       seeded2: !!set[SEED2_KEY],
       medSeeded: !!set[MED_SEED_KEY],
+      medSeeded2: !!set[MED_SEED2_KEY],
     };
   });
 }
@@ -200,12 +201,13 @@ export function medQuery(actId, today) {
 let seedingMed = false;
 /** The first seeds when needed, then the three suggested templates, once. */
 export async function seedMed(data, actId) {
-  if (!data || seedingMed || (data.seeded && data.seeded2 && data.medSeeded)) return;
+  if (!data || seedingMed || (data.seeded && data.seeded2 && data.medSeeded && data.medSeeded2)) return;
   seedingMed = true;
   try {
     if (!data.seeded) await ensureSeed(db);
     if (!data.seeded2) await ensureSeed2(db);
     if (!data.medSeeded) await ensureMedSeed(db, actId);
+    if (!data.medSeeded2) await ensureMedSeed2(db, actId);
   } finally {
     seedingMed = false;
   }

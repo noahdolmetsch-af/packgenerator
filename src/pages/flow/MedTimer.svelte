@@ -16,7 +16,7 @@
   import Dial from '../../lib/flow/hobby/Dial.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
-  import { artsOf, tplOf, newTplId, lastSession, MED_DURATIONS, freeMinutes, soundsOf, bowlOfSounds, marksText, tplSuggestion } from '../../lib/flowmed.js';
+  import { artsOf, tplOf, newTplId, lastSession, MED_DURATIONS, freeMinutes, soundsOf, bowlOfSounds, marksText, tplSuggestion, LEADS, CLOCK_KEY, CLOCK_VIEWS, clockPrefOf } from '../../lib/flowmed.js';
   import { planMarks, setMarkSound, marksOf, parseMarks, GRID } from '../../lib/flowbowl.js';
   import { msContext, actMilestones, evaluate, isOff, newStars, recentStars } from '../../lib/flowms.js';
   import { SOUNDS, soundOk, playSound, vibrate, DEFAULT_SOUND, DEFAULT_END_SOUND } from '../../lib/flowsounds.js';
@@ -78,13 +78,36 @@
   let saved = $state(false);
   let later = $state(false); // «nicht jetzt»: the card goes for this visit
   let soundsOpen = $state(false);
+  // «Ohne Ende und Sanduhr» (Noah 01.12.2026): no time limit with a gong every N minutes; a gong at the start on or off; the clock and a lead-in kept in the template
+  let isOpen = $state(false);
+  let startGong = $state(true);
+  let lead = $state(0);
+  let clockView = $state('ring');
+  let hideTime = $state(false);
+  const VIEW_NAMES = { ring: 'Ring|clock', glass: 'Hourglass', moon: 'Moon|clock', digits: 'Number|clock' };
   $effect(() => {
     if (ready || !data || !data.medSeeded) return;
     const id = params.get('tpl');
     const x = id ? data.tpls.find((y) => y.id === id) : null;
     const last = params.get('last') ? lastSession(data.sessions, data.log, actId) : null;
-    const src = x ?? (last ? { minutes: last.target ?? last.min, bowl: last.bowl, sound: last.sound, endSound: last.endSound, art: last.art } : null);
+    const src = x ?? (last ? { minutes: last.target ?? last.min, bowl: last.bowl, sound: last.sound, endSound: last.endSound, art: last.art, open: last.open } : null);
+    // the clock of the template, else the one used so far
+    if (x?.clock) {
+      clockView = x.clock.view;
+      hideTime = x.clock.hideTime;
+    } else
+      db.settings
+        .get(CLOCK_KEY)
+        .then((r) => {
+          const c = clockPrefOf(r?.value);
+          clockView = c.view;
+          hideTime = c.hideTime;
+        })
+        .catch(() => {});
     if (src) {
+      isOpen = src.open === true;
+      startGong = src.bowl?.start !== false;
+      lead = x?.lead ?? 0;
       minutes = src.minutes;
       const s = soundsOf(src.bowl);
       mode = s.mode;
@@ -111,12 +134,24 @@
   });
 
   const total = $derived(Math.max(60, Math.round(minutes * 60)));
-  const bowl = $derived(bowlOfSounds({ mode, own, every, count, marks }, total));
+  const bowl = $derived({ ...bowlOfSounds({ mode, own: isOpen ? 'every' : own, every, count, marks }, total), start: startGong });
+  const MODES_SHOWN = $derived(isOpen ? MODES.filter((m) => m.key !== 'random') : MODES);
+  function setOpen(on) {
+    isOpen = on;
+    // without an end only «none» and «every N minutes» exist; «every 10» is the start
+    if (on && !(mode === 'own' && own === 'every')) {
+      mode = 'own';
+      own = 'every';
+      every = 10;
+    }
+    changed();
+  }
+  const openLine = $derived(mode === 'own' ? (startGong ? t('Gong at the start, then every {n} minutes', { n: every }) : t('Gong every {n} minutes', { n: every })) : startGong ? t('Gong at the start only') : t('No gong'));
   // random times are drawn at the start, so the dial shows none
   const shown = $derived(mode === 'random' ? [] : planMarks(total, bowl));
   const kindName = $derived(art ? artName(arts.all.find((a) => a.id === art)) : '');
   const suggestion = $derived.by(() => {
-    const s = tplSuggestion({ kind: kindName || t('Meditation'), minutes, bowl });
+    const s = tplSuggestion({ kind: kindName || t('Meditation'), minutes, bowl, open: isOpen });
     return s.key ? `${s.head} · ${t(s.key, s.vars)}` : s.head;
   });
   $effect(() => {
@@ -192,7 +227,7 @@
     const was = tplId ? data.tpls.find((y) => y.id === tplId) : null;
     const nm = name.trim() || suggestion;
     const same = was && tplName(was) === nm;
-    return tplOf({ ...(was ?? {}), id: tplId ?? newTplId(), actId, name: same ? was.name : nm, nameDe: same ? was.nameDe : null, art, minutes, bowl, sound, endSound }, actId);
+    return tplOf({ ...(was ?? {}), id: tplId ?? newTplId(), actId, name: same ? was.name : nm, nameDe: same ? was.nameDe : null, art, minutes, bowl, sound, endSound, open: isOpen, lead, clock: { view: clockView, hideTime } }, actId);
   }
   async function save() {
     const x = record();
@@ -211,7 +246,7 @@
     location.hash = base;
   }
   // v0.86.0: the one start of a session (lib/flow/hobby/medstart.js), the same as the page and the start sheet
-  const start = () => beginMed(actId, data, { minutes, bowl, sound, endSound, art, tplId, name: tplId ? name : null });
+  const start = () => beginMed(actId, data, { minutes, bowl, sound, endSound, art, tplId, name: tplId ? name : null, open: isOpen, lead, clock: { view: clockView, hideTime } });
 </script>
 
 <div class="mt">
@@ -241,7 +276,12 @@
     {/if}
 
     <div class="cols">
-      {#if !phone.matches}
+      {#if !phone.matches && isOpen}
+        <section class="surf pad dialbox openbox" aria-label={t('No end')} data-open-box>
+          <b class="bigt">{t('No end')}</b>
+          <p class="hint c num">{openLine}</p>
+        </section>
+      {:else if !phone.matches}
         <section class="surf pad dialbox" aria-label={t('Clock')}>
           <Dial {total} marks={shown} editable labels onchange={dialChange} {onlong} label={hintLine}>
             <b class="bigt num">{clock(total)}</b>
@@ -267,16 +307,23 @@
         <section class="surf pad">
           <p class="lbl fl" id="dur">{t('Duration')}</p>
           <div class="chips" role="group" aria-labelledby="dur">
-            {#each MED_DURATIONS as m (m)}<button type="button" class="chip num" class:on={minutes === m} aria-pressed={minutes === m} onclick={() => setMinutes(m)} data-dur={m}>{m}</button>{/each}
+            {#each MED_DURATIONS as m (m)}<button type="button" class="chip num" class:on={!isOpen && minutes === m} aria-pressed={!isOpen && minutes === m} onclick={() => (isOpen && setOpen(false), setMinutes(m))} data-dur={m}>{m}</button>{/each}
+            <button type="button" class="chip" class:on={isOpen} aria-pressed={isOpen} onclick={() => setOpen(true)} data-dur="open">{t('No end')}</button>
           </div>
-          <label class="free"><span>{t('or free:')}</span><input class="inp n num" type="number" min="1" max="600" inputmode="numeric" value={minutes} oninput={(e) => typeMinutes(e.currentTarget.value)} data-min /><span>{t('minutes')}</span></label>
+          {#if isOpen}
+            <p class="hint" data-open-hint>{t('Runs until you tap «End». The app counts the time.')}</p>
+          {:else}
+            <label class="free"><span>{t('or free:')}</span><input class="inp n num" type="number" min="1" max="600" inputmode="numeric" value={minutes} oninput={(e) => typeMinutes(e.currentTarget.value)} data-min /><span>{t('minutes')}</span></label>
+          {/if}
 
           <p class="lbl fl" id="modes">{t('Sounds in between')}</p>
           <div class="chips" role="group" aria-labelledby="modes">
-            {#each MODES as m (m.key)}<button type="button" class="chip" class:on={mode === m.key} aria-pressed={mode === m.key} onclick={() => setMode(m.key)} data-mode={m.key}>{t(m.name)}</button>{/each}
+            {#each MODES_SHOWN as m (m.key)}<button type="button" class="chip" class:on={mode === m.key} aria-pressed={mode === m.key} onclick={() => setMode(m.key)} data-mode={m.key}>{t(m.name)}</button>{/each}
           </div>
           {#if mode === 'random'}
             <label class="free"><input class="inp n num" type="number" min="1" max="10" inputmode="numeric" bind:value={count} oninput={changed} /> {t('sounds at random times')}</label>
+          {:else if mode === 'own' && isOpen}
+            <label class="free"><span>{t('Gong every')}</span><input class="inp s num" type="number" min="1" max="60" inputmode="numeric" value={every} aria-label={t('every N minutes')} oninput={(e) => setEvery(e.currentTarget.value)} data-every /><span>{t('minutes')}</span></label>
           {:else if mode === 'own'}
             <div class="ownp" role="radiogroup" aria-label={t('own|marks')}>
               <label class="orow"><input type="radio" name="own" value="every" checked={own === 'every'} onchange={() => setOwn('every')} data-own="every" /><span>{t('every|minutes')}</span><input class="inp s num" type="number" min="1" max="60" inputmode="numeric" value={every} aria-label={t('every N minutes')} onfocus={() => setOwn('every')} oninput={(e) => setEvery(e.currentTarget.value)} data-every /><span>{t('minutes')}</span></label>
@@ -300,6 +347,25 @@
               <button type="button" class="hear" onclick={() => hear(endSound)}><Play size={14} aria-hidden="true" />{t('listen')}</button>
             </div>
           {/if}
+          <p class="lbl fl" id="startg">{t('Gong at the start')}</p>
+          <div class="chips" role="group" aria-labelledby="startg">
+            <button type="button" class="chip" class:on={startGong} aria-pressed={startGong} onclick={() => ((startGong = true), changed())} data-start-gong="on">{t('on')}</button>
+            <button type="button" class="chip" class:on={!startGong} aria-pressed={!startGong} onclick={() => ((startGong = false), changed())} data-start-gong="off">{t('off')}</button>
+          </div>
+          <p class="lbl fl" id="uhr">{t('Clock')}</p>
+          <div class="chips" role="group" aria-labelledby="uhr">
+            {#each CLOCK_VIEWS as v (v)}<button type="button" class="chip" class:on={clockView === v} aria-pressed={clockView === v} onclick={() => ((clockView = v), changed())} data-clock-pick={v}>{t(VIEW_NAMES[v])}</button>{/each}
+          </div>
+          {#if clockView === 'glass'}
+            <div class="chips" role="group" aria-label={t('Time')}>
+              <button type="button" class="chip" class:on={!hideTime} aria-pressed={!hideTime} onclick={() => ((hideTime = false), changed())} data-hide-time="show">{t('Show the time')}</button>
+              <button type="button" class="chip" class:on={hideTime} aria-pressed={hideTime} onclick={() => ((hideTime = true), changed())} data-hide-time="hide">{t('Hide the time')}</button>
+            </div>
+          {/if}
+          <p class="lbl fl" id="vorl">{t('Lead-in')}</p>
+          <div class="chips" role="group" aria-labelledby="vorl">
+            {#each LEADS as l (l)}<button type="button" class="chip num" class:on={lead === l} aria-pressed={lead === l} onclick={() => ((lead = l), changed())} data-lead={l}>{l ? t('{n} s', { n: l }) : t('off')}</button>{/each}
+          </div>
           <label class="kind"><span class="lbl">{t('Kind')}</span>
             <select class="sel" bind:value={art} onchange={changed}>
               <option value={null}>{t('no kind')}</option>
@@ -308,7 +374,7 @@
           </label>
         </section>
 
-        <button type="button" class="btn hi go" onclick={start} data-start="timer"><Play size={24} aria-hidden="true" />{running ? t('Open the running session') : t('Start · {n} min', { n: minutes })}</button>
+        <button type="button" class="btn hi go" onclick={start} data-start="timer"><Play size={24} aria-hidden="true" />{running ? t('Open the running session') : isOpen ? t('Start · no end') : t('Start · {n} min', { n: minutes })}</button>
         <!-- SK X8 (SKX4): «Meine Musik», your own link (e.g. a playlist), under «Start» (Noah 06.11.2026 «3a»: «Start» comes before «Save as a template?») -->
         <Woanders stack links={[{ kind: 'x8', slot: slotOf('x8'), icon: 'music', sub: t('your playlist') }]} />
 

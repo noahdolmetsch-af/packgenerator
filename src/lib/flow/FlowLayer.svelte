@@ -15,7 +15,7 @@
   import { flowQuery } from './data.svelte.js';
   import { ui, clockState, togglePause, openTimer, runUndo, closeToast, actName, pauseFlowToast, resumeFlowToast } from './ui.svelte.js';
   import { flowStates } from '../flow.js';
-  import { remainingSec, isDone, clock } from '../flowtimer.js';
+  import { shownSec, isDone, clock } from '../flowtimer.js';
   import { localDay } from '../localday.js';
   import { t } from '../i18n.svelte.js';
   import { almostLine } from './hobby/words.js';
@@ -51,7 +51,7 @@
   <div class="fmini" class:done class:lift={!!ui.toast} role="group" aria-label={t('Stopwatch')}>
     <button type="button" class="open" onclick={openClock} aria-label={tm.session ? t('Open the session') : t('Open the stopwatch')}>
       <Bell size={20} aria-hidden="true" />
-      <span class="mt"><small>{actName(tmAct)}</small><b class="num">{done ? t('done ✓') : clock(remainingSec(tm, clockState.now))}</b></span>
+      <span class="mt"><small>{actName(tmAct)}</small><b class="num">{done ? t('done ✓') : clock(shownSec(tm, clockState.now))}</b></span>
     </button>
     {#if done}
       <button type="button" class="pp" onclick={openClock} aria-label={tm.session ? t('Open the session') : t('Done · tick off')}><Check size={20} aria-hidden="true" /></button>

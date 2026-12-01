@@ -1,0 +1,11 @@
+# Meditations-Timer: Ohne Ende und Sanduhr
+
+01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Meditation mit YouTube-Playlist ausbauen», Steckbrief `steckbriefe/steckbrief-meditation-timer.md`)
+
+- **Zwei Sitzungsarten, selbst einstellbar und als Vorlage (1a):** Neben den Dauern gibt es den Chip **«Ohne Ende»** (kein Zeitlimit, die Uhr zählt hoch, die App zählt die gesessene Zeit) und die feste Dauer mit der Sanduhr. Ein Wort für die Sache: «Ohne Ende» (`docs/namen.md`).
+- **Gong (2a):** Bei «Ohne Ende» gibt es «Keine» oder «Eigene», also ein Gong alle N Minuten (Standard 10); «zufällig» und «an Minute» brauchen ein Ende und fehlen dort. Neu für alle Sitzungen: **«Gong am Start»** an oder aus (an ist wie bisher). Eine feste Sitzung mit «Gong am Start: aus» gongt nur am Schluss.
+- **Uhr und Vorlauf gehören zur Vorlage (3a):** Die Uhr (Ring, Sanduhr, Mond, Zahl, Zeit ausblenden) war bisher eine globale Einstellung. Sie steht jetzt in der Vorlage und wird beim Start zur gezeigten Uhr. Der **Vorlauf** (aus, 10, 20, 30 Sekunden vor dem ersten Gong) ist neu und steht auch in der Vorlage.
+- **Laufende offene Sitzung (4a):** «läuft seit», «nächster Gong in …»; Ring, Sanduhr und Mond zeigen eine Gong-Runde (die Sanduhr dreht sich beim Gong); ohne Gong nur die Zahl. Ist die App länger als 90 Minuten nicht offen gewesen (gesperrter oder schlafender Browser), fragt «Läuft noch?»: «Ja, weiter» oder «Beenden bei …» (zählt nur bis zur letzten gesehenen Zeit).
+- **Ehrlicher Hinweis (5a):** Auf einem gesperrten Android-Handy können Gongs ausbleiben, wenn der Browser die Seite anhält; die App plant bis zu 3 Stunden im Voraus und gongt verspätete Gongs (mehr als 5 Sekunden) nicht nach. Noah prüft einmal auf seinem Samsung: 30 Minuten, Gong alle 10, Bildschirm gesperrt.
+- **Daten:** Neue freie Felder der Vorlage (`open`, `lead`, `clock`, `bowl.start`), keine Änderung am Schema. Zwei neue Vorlagen («Sanduhr 20», «Ohne Ende · alle 10») kommen einmal (Einstellung `flow.medSeed2`); gelöschte kommen nicht wieder, eigene Vorlagen bleiben. Eine offene Sitzung zählt nicht als Bestzeit und löst keine Challenge «Schaffst du heute …» aus. Alte Vorlagen und Sitzungen bleiben unverändert.
+- **Nicht gebaut:** eigene Audiodateien (Warteliste, Noah «5b» 01.12.2026), Intervall-Phasen wie Vorbereitung/Regeneration der Vergleichs-App.
