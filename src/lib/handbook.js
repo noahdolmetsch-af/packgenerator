@@ -2176,6 +2176,11 @@ const LISTED = {
     steps: ['Open Me › Calm and personal › Less app for the moment › Reminder budget.', 'Switch «Use a budget» on and choose how many a day.', 'Sort the groups with the arrows or by dragging.'],
     example: 'Example: 2 a day, «Trips» first → birthdays wait on a tour day.',
   },
+  'f.selten': {
+    on: null,
+    steps: ['Open Me › Rarely used.', 'After 30 days of counting the list shows what you did not open for 90 days.', 'Tap «Not for me» for what you do not need; it stays findable and comes back in Calmer.'],
+    example: 'Example: «Fair draw» not opened for 90 days → «Not for me»: it no longer appears as a suggestion.',
+  },
   'f.notforme': {
     on: null,
     steps: ['Open Me › Calm and personal › Less app for the moment › Not for me.', 'Find the function and tap «Not for me».', '«Suggest again» brings it back on top.'],
