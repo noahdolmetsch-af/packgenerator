@@ -158,16 +158,16 @@
   .ab-five button.yd {
     border-style: dashed;
   }
-  /* very small phone (320 px): the five answers must not be cut («Schlecht», «Eher schlecht»); a little less side room,
-     a slightly smaller word, and the long word may break */
+  /* very small phone (320 px): the five answers must not be cut («Schlecht», «Eher schlecht»); every column is at least
+     as wide as its longest word, a little less side room and a slightly smaller word */
   @media (max-width: 359px) {
     .ab-five {
+      grid-template-columns: repeat(5, minmax(min-content, 1fr));
       gap: 4px;
     }
     .ab-five button {
-      padding: 4px 1px;
+      padding: 4px 3px;
       font-size: 13px;
-      overflow-wrap: anywhere;
     }
   }
   .ab-five small {
