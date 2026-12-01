@@ -368,3 +368,18 @@ Noah «a-c alle» 24.11.2026 22:19 (Wackel-Wächter, `docs/decisions/wackel-waec
 
 - Block 4: «**Ein Test, der 2× zufällig fällt,** kommt auf die Liste und wird noch am selben Tag stabil gemacht (Wackel-Thread).»
 - `CLAUDE.md`: «A test that fails twice by chance goes on the list and is made stable the same day.»
+
+## Eingegrenzt am 01.12.2026 16:26: «Ein PR pro Seite, kleine Pakete desselben Threads dürfen zusammen» (Block 4, `CLAUDE.md`)
+
+Noah «1a 2b» 01.12.2026 16:26 (`docs/decisions/buendeln-nur-gleiche-seite.md`): gebündelt wird nur innerhalb derselben Seite und desselben Threads, nichts über Seiten hinweg, keine Sammel-Freigabe. Wortlaut davor, wörtlich:
+
+- Block 4: «**Ein PR pro Seite, kleine Pakete desselben Threads dürfen zusammen** (Noah «a» 27.11.2026 17:38, auf «Kleine Pakete desselben Threads: a) dürfen zusammen in einen PR, zum Beispiel die 3 Lichter-Teile · b) bleiben einzeln»): Kleine Änderungen derselben Seite und kleine, freigegebene Pakete desselben Threads (zum Beispiel die drei Lichter-Teile) dürfen in **einen PR**. Einzeln bleiben Datenänderungen (Dexie, Backup, Sync, `api/`) und Test-Fixes. **Für neue Themen gilt seit 29.11.2026 stattdessen die Regel «Neue Themen: höchstens 3 Entwürfe pro Tag, 1 PR pro Thema» direkt darunter.**»
+- `CLAUDE.md`: «**Bundling** (Noah «a» 27.11.2026 17:38, Block 4): small, approved packages of the same thread (for example the three Lichter parts) may go together into one PR; data PRs (Dexie, backup, sync, `api/`) and test fixes stay single.»
+
+## Ergänzt am 01.12.2026 18:14: «Freigaben immer mit Knöpfen» (Block 5, `CLAUDE.md`)
+
+Noah 01.12.2026 18:14 «bitte immer mit freigabebuttons» (`docs/decisions/freigabe-knoepfe-ja-nnn.md`): Merge-Freigaben kommen immer als Karte mit Knöpfen, ein Knopfdruck gilt wie «ja NNN». Wortlaut davor, wörtlich:
+
+- Block 5: «**Freigaben immer mit Knöpfen** (Noah 24.11.2026 19:34: «freigabe ab sofort immer mit buttons»): Jede Frage an Noah, die eine Freigabe verlangt, geht als **Entscheid-Karte mit Knöpfen** an ihn, nicht als Frage im Text. Bei den Bildern heissen sie «Freigeben» und «Ändern»; **ein Druck auf «Freigeben» gilt als Merge-Freigabe** und geht an den Bündler. Das gilt für jede Freigabe-Frage, auch für Schliessen und Force-Push: der Knopf trägt dann den genauen Wortlaut («schliessen NNN», «Ja force push NNN»). Eine Frage mit a/b (Block 2) bleibt eine Frage; die Karte ist für Freigaben.»
+- `CLAUDE.md`: «**Approvals with buttons** (Noah 24.11.2026 19:34, «freigabe ab sofort immer mit buttons», Block 5): every question to Noah that asks for an approval goes out as a decision card with buttons (`request_decision`), not as a text question. For pictures the buttons are «Freigeben» / «Ändern»; a press on «Freigeben» counts as the merge approval and goes to the bundler. The same holds for closing and force-push: the button carries the exact words («schliessen NNN», «Ja force push NNN»). An a/b question round stays a question; the card is for approvals.»
+- Die Regel vom Morgen des 01.12.2026, dass Noah «ja NNN» tippen muss, steht in keiner Datei des Repos (nur in der Nachricht des Koordinators); sie ist damit aufgehoben.

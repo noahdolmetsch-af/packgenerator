@@ -10,6 +10,7 @@
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import Pfad from '../lib/ui/Pfad.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import KoerperZeile from '../lib/koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
   import Auffaellt from '../lib/tourpfad/Auffaellt.svelte';
   import { tourAuffaellt } from '../lib/tourpfad/auffaellt.js';
   import { db } from '../lib/db.js';
@@ -68,6 +69,7 @@
     <Empty icon={Route} title={t('This tour is not riding')} text={t('A tour that is not riding has no path. Open it again from the trips if it is on.')} action={{ label: t('Back to Trips'), href: '#/trips' }} />
   {:else}
     <Pfad {phases} {next} />
+    {#if !trip.finished && !debrief}<KoerperZeile where="tour" {today} />{/if}
     <Auffaellt {hit} />
     <p class="ich-help">{t('Every row opens the page where you do it. The path only shows where you are; it changes nothing.')}</p>
   {/if}
