@@ -363,11 +363,11 @@ export default {
   "Open Toolbox › Magnifier and light.": "Öffne Werkzeugkasten › Lupe und Taschenlampe.",
   "Allow the camera.": "Erlaube die Kamera.",
   "Zoom or switch the light on.": "Zoome oder schalte das Licht ein.",
-  // Paket L: Seite «Werkzeuge und Links»
+  // Paket L: Seite «Links zu anderen Apps»
   "«{name}» no longer suggested.": "«{name}» wird nicht mehr vorgeschlagen.",
   "Group renamed to «{name}».": "Gruppe heisst jetzt «{name}».",
   "Group «{name}» deleted. The links are still there.": "Gruppe «{name}» gelöscht. Die Links sind noch da.",
-  "Tools and links": "Werkzeuge und Links",
+  "Tools and links": "Links zu anderen Apps",
   "Other apps and pages in one place. Everything is a suggestion; switch off what you do not need.": "Andere Apps und Seiten an einem Ort. Alles ist ein Vorschlag; schalte ab, was du nicht brauchst.",
   "The helpers inside the app are in the": "Die Helfer in der App sind im",
   "Links marked with the pin carry your trip «{trip}» ({day}).": "Links mit der Nadel nehmen deine Tour «{trip}» ({day}) mit.",
@@ -415,7 +415,7 @@ export default {
   "Files|links": "Dateien",
   "Bike|links": "Velo",
   "Other apps and pages in groups: SBB, Maps, komoot, Trello, Keep and your own links; some carry your next trip.": "Andere Apps und Seiten in Gruppen: SBB, Maps, komoot, Trello, Keep und eigene Links; manche nehmen deine nächste Tour mit.",
-  "Open Me › Tools and links.": "Öffne Ich › Werkzeuge und Links.",
+  "Open Me › Tools and links.": "Öffne Ich › Links zu anderen Apps.",
   "Tap a link.": "Tippe einen Link an.",
   "Switch off or add your own.": "Abwählen oder eigene hinzufügen.",
 };
