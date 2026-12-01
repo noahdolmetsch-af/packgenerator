@@ -33,7 +33,7 @@ import { PLAN_KEY, plannerSessions as planSessionsOf } from '../training.js';
 import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
 import { BAGS_KEY, PACK_KEY, bagsOf, packsOf, packedDays } from '../flowbag.js';
 import { FIXED_KEY } from '../flowweek.js';
-import { readLite } from '../actlite.js';
+import { readLite, liteAll } from '../actlite.js';
 
 /** Klick-Rundgang H29: a ride booked on this day (kmBook: by hand, from a file, from Strava or Garmin). */
 const rodeOn = async (day) => (await db.kmBook.where('date').equals(day).count()) > 0;
@@ -102,7 +102,7 @@ export function hobbyQuery(today) {
       db.meta.get(HOME_FORECAST),
       // package G (#231–#233): the sources of the data milestones (flow/msdata.js)
       db.kmBook.toArray(),
-      db.activities ? readLite(db, (T) => T.toArray()) : [], // every Strava activity: the km of the bike ones and the minutes of all (the units of Auswerten)
+      db.activities ? liteAll(db) : [], // every Strava activity: the km of the bike ones and the minutes of all (the units of Auswerten); one shared read (actlite.js)
       db.healthDays ? db.healthDays.toArray() : [],
       db.flowChecks.toArray(),
       db.abAnswers ? db.abAnswers.toArray() : [],
