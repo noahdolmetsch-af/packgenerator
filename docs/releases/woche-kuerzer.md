@@ -1,6 +1,6 @@
 # Auswerten › Woche ist am Handy kürzer
 
-PR (Nummer folgt) · 01.12.2026 · Auftrag: Fund F-14 des täglichen impeccable-Laufs (Thread «Abhaken auf einen Blick verbessern»)
+PR 1962 · 01.12.2026 · Auftrag: Fund F-14 des täglichen impeccable-Laufs (Thread «Abhaken auf einen Blick verbessern»)
 
 ## Was ist neu
 - **Auswerten › Woche ist am Handy nur noch etwa ein Fünftel so lang:** rund 2'550 statt 12'700 px (mit deinem Backup gemessen). Am Computer bleiben alle Karten offen wie bisher (Noah: «links besser als rechts»).
