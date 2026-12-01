@@ -1,4 +1,4 @@
-# Live-Check ruhiger: ein Ausrutscher von GitHub Pages ist keine Meldung
+# Live-Check ruhiger: ein Ausrutscher von GitHub Pages ist keine Meldung (plus Live-Griff: Antippen wirkt im Klick)
 
 PR #1977 · 01.12.2026 · Auftrag: Noah 01.12.2026 («jede rote Meldung kostet Aufmerksamkeit …»)
 
@@ -7,6 +7,7 @@ PR #1977 · 01.12.2026 · Auftrag: Noah 01.12.2026 («jede rote Meldung kostet A
 - `.github/workflows/live.yml`: Die Meldung (Issue und Mail) kommt erst, wenn auch der Lauf davor rot war. Ein einzelnes Rot steht nur im Lauf selbst und in seiner Zusammenfassung («Einmal rot …»). Der Lauf bleibt rot.
 - Neuer Test `tests/live-check-ruhe.test.js` (Regel im Workflow, Wiederholung im Test, nichts gelockert).
 - Lokal nachgestellt mit einem Server, der die erste Anfrage für eine Datei mit 503 beantwortet: alte Logik rot wie im Lauf («no registration», `503 assets/Reise-….js`), neue Logik grün in 15 s.
+- Dazu ein echter Fehler auf main, der diesen PR (und jeden mit Teil 2 der Handy-Prüfung) rot machte: `src/pages/Live.svelte`, Griff des unteren Feldes (`data-live-sheet-toggle`). Das Feld wuchs schon beim Loslassen (`pointerup`), seit «Bewegung: Aus» (PR 1960) sofort; der Klick danach traf den Knopf «In der Nähe», der unter den Finger gerutscht war, und das Fenster «In der Nähe» stand offen über den Knöpfen (gruppe.spec:102 und livelaps:63, lokal auf main 3 von 9 rot, mit dem Fix 8 von 8 grün). Jetzt ändert ein Antippen das Feld erst im Klick, nur das Ziehen endet beim Loslassen. Folge: auch die Tastatur kann den Griff bedienen, was vorher nicht ging.
 - Offen und nicht Teil dieses PR: `update.spec.js:66` ist seit PR 1951 (Updates erst nach einer Pause) bei jedem Lauf rot; das repariert der Neuladen-Thread.
 
 ## Was fällt weg oder rutscht tiefer
@@ -15,6 +16,7 @@ PR #1977 · 01.12.2026 · Auftrag: Noah 01.12.2026 («jede rote Meldung kostet A
 ## Selbst entschieden
 - Der Test lässt die Wartezeit (3 Minuten) und den einen Wiederholungsversuch unverändert; geändert ist nur, dass ein gescheiterter Start nicht mehr drei Minuten angestarrt wird.
 - Regel in `docs/regeln.md` Block 7 und Entscheidungsdatei `docs/decisions/live-check-ruhiger.md`.
+- Der Live-Griff-Fix reist auf Wunsch des Bündlers in diesem PR mit, weil sonst jeder PR mit Teil 2 rot bleibt. Kein Neuigkeiten-Eintrag: sichtbar ändert sich nur, dass die Tastatur den Griff nun bedient.
 - «Schwerer» PR (Datei im Ordner `.github/`): vor dem Merge das Label `voll`.
 
 ## Stand im Plan (roadmap.md / vorhaben.md)
