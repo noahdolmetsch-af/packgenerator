@@ -1,4 +1,5 @@
-// v0.94.0 «Kachel-Wand» (Noah 4a, idea 6): one series over everything, with rest weeks (series.js).
+// Bereich: Auswerten und Analyse
+// «Kachel-Wand» (Noah 4a, idea 6): one series over everything, with rest weeks (series.js).
 // Dates are calendar days; 2026-10-05 and 2026-10-12 are Mondays.
 import { describe, it, expect } from 'vitest';
 import { activeDays, seriesOf, restOf, toggleRest, SERIES_STEPS, WEEKS_SHOWN } from '../src/lib/home/series.js';

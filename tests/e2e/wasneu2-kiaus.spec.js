@@ -31,19 +31,21 @@ test('W1: after an update a banner names the versions since the last visit, View
   await page.goto('./#/me');
   await page.evaluate((v) => localStorage.setItem('whatsnew.seen', v), from.version);
   await page.goto('./#/');
+  await page.reload(); // the update is noted at the start of the app
   await expect(page.locator('dialog.news[open]')).toHaveCount(0);
   await expect(page.locator('.wall [data-tile]').first()).toBeVisible();
-  // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): ONE line on Today, «since your last visit», not under Ich
+  // «Update-Fenster» (Noah 30.11.2026 «1b 2b 3a 4a 5a», changed on purpose): one window opens by itself with the three newest news, each with PR,
+  // the first test step and the answers; «All news with test steps» for the rest; no card on Today
   await expect.poll(() => page.evaluate(() => localStorage.getItem('wasneu.update'))).not.toBeNull();
-  const banner = page.locator('[data-news-banner]');
-  // «Testrunde» (Noah 27.11.2026 «1b 2a 3b 4b 5a», changed on purpose): the line became a small card, the two newest news each with PR,
-  // the first test step and the answers; «+N more» for the rest
-  await expect(banner.getByRole('heading', { name: T('New since your last visit') })).toBeAttached();
+  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  const banner = page.locator('dialog[open] [data-update-window]');
+  await expect(banner).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: T('New since your last visit') })).toBeAttached();
   await expect(banner.locator('[data-news-title]').first()).toContainText(T('New: {title}', { title: T(since[0].title) }));
-  await expect(banner.locator('[data-news-item]')).toHaveCount(2);
+  await expect(banner.locator('[data-news-item]')).toHaveCount(3);
   await expect(banner.locator('[data-test-works]').first()).toBeVisible();
   await expect(banner.locator('[data-test-fails]').first()).toBeVisible();
-  await expect(banner.locator('[data-news-more]')).toContainText(T('+{n} more', { n: since.length - 2 }));
+  await expect(banner.locator('[data-news-all]')).toContainText(T('All news with test steps'));
   await noSideways(page);
   await shot(page, info, 'W1-neu-banner');
   await banner.locator('[data-news-title]').first().click();

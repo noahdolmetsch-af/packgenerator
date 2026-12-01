@@ -528,6 +528,11 @@ export function signals(ride, { bikes, rules = [] }) {
  * bike: unclear, with the reason.
  * usual: { [bikeId]: [km of earlier rides] } for the distance check.
  */
+/**
+ * «Ungewöhnlich lang» is only said when the bike knows enough rides of its own (Noah 30.11.2026 «1a»): a ledger that started a few weeks ago knows
+ * three or four short rides and would flag almost every older ride of a long-time bike (seen with a real backup: 53 «too long» that were all fine).
+ */
+export const MIN_USUAL_RIDES = 10;
 export function assignRide(ride, ctx) {
   const s = signals(ride, ctx);
   const name = (id) => id;
@@ -556,7 +561,7 @@ export function assignRide(ride, ctx) {
   }
   // Plausibility: a hint, never a decision. Much longer than every earlier ride on that bike: please check.
   const earlier = out.bikeId && out.sure !== 'unclear' ? ctx.usual?.[out.bikeId] ?? [] : [];
-  if (earlier.length >= 3 && ride.km != null) {
+  if (earlier.length >= MIN_USUAL_RIDES && ride.km != null) {
     const max = Math.max(...earlier);
     if (ride.km > Math.max(max * 1.5, max + 15)) out = { ...out, sure: 'unclear', reason: { code: 'long', bike: out.bikeId, under: Math.ceil(max / 10) * 10 } };
   }
@@ -600,7 +605,8 @@ export function rematchOpen(entries = [], { bikes = [], rules = [], skipGear = [
     const s = signals(ride, ctx);
     if (!s.gear) continue;
     const a = assignRide(ride, ctx);
-    if (a.bikeId !== s.gear || a.sure === 'unclear') continue;
+    // a contradiction between the signals always waits for you; «unusually long» does not hold back a ride that is already counted anyway (Noah 30.11.2026 «1a»)
+    if (a.bikeId !== s.gear || (a.sure === 'unclear' && a.reason?.code !== 'long')) continue;
     // Noah 20.10.2026 «Fehler oder?»: a ride inside the start value, or with a counted twin, never counts
     // again, but it no longer waits either: it is marked «already in» (as: 'start' | 'twin')
     if (inStart(startOf(a.bikeId), e.date)) {
@@ -611,7 +617,19 @@ export function rematchOpen(entries = [], { bikes = [], rules = [], skipGear = [
       out.push({ entry: e, bikeId: a.bikeId, as: 'twin' });
       continue;
     }
+    if (a.sure === 'unclear') continue; // a ride that really is unusually long still waits for you
     out.push({ entry: e, bikeId: a.bikeId, as: 'count' });
+  }
+  // Noah 30.11.2026 «1a»: a Strava ride that was written several times (full fetches before entries had the Strava number as key) waits only once:
+  // an open copy of a ride whose other copy is settled, or the second open copy, is left out as a copy (as: 'copy'); nothing is lost, the entry stays
+  const settled = new Set(entries.filter((x) => x.kind === 'ride' && x.stravaId && x.state !== 'open').map((x) => String(x.stravaId)));
+  const taken = new Set(out.map((h) => h.entry.id));
+  const first = new Set();
+  for (const e of entries) {
+    if (e.kind !== 'ride' || e.state !== 'open' || e.source !== 'strava' || !e.stravaId || e.noAuto || taken.has(e.id)) continue;
+    const k = String(e.stravaId);
+    if (settled.has(k) || first.has(k)) out.push({ entry: e, bikeId: e.bikeId ?? null, as: 'copy', by: null });
+    else first.add(k);
   }
   return out;
 }
@@ -860,6 +878,7 @@ export function reasonText(reason, nameOf = (id) => id) {
   if (reason.code === 'several') return t('The profile {profile} fits {bikes}: only Strava or a sensor can tell.', { profile: reason.profile, bikes: reason.bikes.map(nameOf).join(' · ') });
   if (reason.code === 'start') return t('Already in the start value of {bike}: does not count twice.', { bike: nameOf(reason.bike) });
   if (reason.code === 'twin') return t('Already counted: the same ride is in the ledger of {bike}.', { bike: nameOf(reason.bike) });
+  if (reason.code === 'copy') return t('The same Strava ride stands in the ledger more than once: this copy is left out.');
   if (reason.code === 'long') return t('Longer than usual: with {bike} mostly under {km} km.', { bike: nameOf(reason.bike), km: num(reason.under) });
   // v0.69.1 G: a Strava ride has no profile: no «rule for the profile «–»»
   if (reason.gear && !reason.profile) return t('Strava bike «{gear}» is unknown here.', { gear: reason.gear });
@@ -939,10 +958,9 @@ export function heartOfRide(entries, ride) {
  * 0.136.0: acts (db.activities, «Training») adds the Strava rides that have no ledger entry at all: a ride
  * before a bike's start point (its km are in the start reading, so the bike's ledger leaves it out) was
  * still ridden this month. A ride with a ledger entry follows that entry (open: after «Passt»; removed:
- * never, except a ride inside a bike's start value: UI-Test T5, inStartKm); an indoor ride without a bike is no
- * ride (as stravasync toRides).
+ * never, except a ride inside a bike's start value: UI-Test T5, inStartKm). An indoor ride (trainer, Zwift, Kickr) counts like every
+ * other ride in every km sum (Noah 30.11.2026 «1b»): it has no bike, so it never touches the ledger or the wear of a part.
  */
-const INDOOR = /virtual|indoor|trainer/i;
 /**
  * A Strava ride that stands twice in the ledger (a doubled import) counts once, in every sum: the first entry of a
  * Strava id wins, a counted one before an open or removed one. Only reading; the ledger is cleaned up separately,
@@ -958,6 +976,8 @@ export function onePerStravaId(entries = []) {
   }
   return (entries ?? []).filter((e) => !(e?.source === 'strava' && e.stravaId) || win.get(String(e.stravaId)) === e);
 }
+/** A Strava activity on the trainer (Zwift, Kickr …) that has no bike of its own. */
+export const isInsideRide = (a) => !a?.gearId && (/virtual|indoor|trainer/i.test(a?.type ?? '') || !!a?.trainer);
 export function withStravaRides(rides = [], entries = [], acts = []) {
   entries = onePerStravaId(entries);
   const files = rides ?? [];
@@ -966,8 +986,12 @@ export function withStravaRides(rides = [], entries = [], acts = []) {
     .map((e) => ({ id: e.id, date: e.date, km: Number(e.km) || 0, gainM: Number.isFinite(e.hm) ? e.hm : null, bikeId: e.bikeId, source: 'strava' }));
   const known = new Set((entries ?? []).filter((e) => e.stravaId).map((e) => String(e.stravaId)));
   const more = (acts ?? [])
-    .filter((a) => a?.kind === 'bike' && a.day && !known.has(String(a.id)) && !((INDOOR.test(a.type ?? '') || a.trainer) && !a.gearId))
-    .map((a) => ({ id: `act:${a.id}`, date: a.day, time: a.start ?? null, km: Number(a.km) || 0, gainM: Number.isFinite(a.hm) ? a.hm : null, bikeId: null, source: 'strava' }))
+    .filter((a) => a?.kind === 'bike' && a.day && !known.has(String(a.id)))
+    .map((a) => {
+      const inside = isInsideRide(a);
+      // an indoor ride counts its km, but its climbing is virtual (Zwift hills): no metres, and no «instead of a car» (yeargoals.js)
+      return { id: `act:${a.id}`, date: a.day, time: a.start ?? null, km: Number(a.km) || 0, gainM: !inside && Number.isFinite(a.hm) ? a.hm : null, bikeId: null, source: 'strava', ...(inside ? { indoor: true } : {}) };
+    })
     .filter((a) => !files.some((r) => sameFileRide(a, r)));
   return [...files, ...extra, ...more];
 }

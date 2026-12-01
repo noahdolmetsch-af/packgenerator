@@ -99,12 +99,12 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | --- | --- | --- |
 | 1 | Test-Landkarte (diese Seite und das Skript) | erledigt, PR 1800 |
 | 2 | Alltagswege: zuerst Heute, Mein Tag, Wi gaht's, Packen, Gipfelbuch, dann die übrigen sieben; nur neue Tests | Wege 1 bis 3, 7 bis 9 und 11 neu, 4 bis 6, 10 und 12 als Durchspiel gezählt (alle zwölf stehen, der Teil «umbenennen» bei Weg 11 kommt mit Schritt 6) |
-| 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | offen |
+| 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | erledigt: die Adressliste (PR 1843, `adressen()` in `wege-lib.js`) und der Fenster-Test mit vier Uhrzeiten und vier Grössen (PR 1805, `tests/e2e/gesamttest/fenster-zeit.spec.js`) laufen jede Nacht |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | erledigt, PR 1881 (Hürden `tests/test-huerden.test.js`, Basis `tests/huerden-basis.json`) |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | erledigt, PR 1803 (`SHARED_PARTS` in `scripts/ci-scope.mjs`); die sieben `alltagsweg-*`-Tests laufen als Teil von `CORE_SPECS` in jedem PR mit App-Code |
-| 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» ist umbenannt (Tabelle unten), die übrigen Bereiche folgen |
+| 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» (PR 1925) und die kleinen Bereiche «Mein Tag», «Auswerten und Analyse», «Wi gaht's und Fragen», «Kleider» sind erledigt (Tabellen unten), die übrigen Bereiche folgen |
 | 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
-| 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | offen |
+| 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | erledigt: Regel «Tests nach dem Alltag» in Block 7 |
 
 ## Schritt 6: Tabelle «alt → neu»
 
@@ -140,5 +140,18 @@ Noah «Aufteilen, Bilder-Dateien löschen» 30.11.2026 (Karte im Thread): die zw
 | `abnahme045.spec.js`, Fall 6 | `material-kategorie-kopf-320.spec.js` | Material |
 | `abnahme045.spec.js`, Fall Import | `material-import-uebernehmen.spec.js` | Material |
 | `material0472-shots.spec.js`, `v0540-shots.spec.js` | gelöscht (machten nur Bilder, prüften nichts) | – |
+
+**Mein Tag, Auswerten und Analyse, Wi gaht's und Fragen, Kleider, Packen** (30.11.2026): nur Kopfzeilen (keine Versionsnummer mehr, `// Bereich:`), die vier Kleider-Dateien auch umbenannt; die Fälle sind unverändert. Danach haben diese Bereiche keine alte Datei mehr.
+
+| alt | neu | Bereich |
+| --- | --- | --- |
+| `tests/e2e/wardrobe042.spec.js` | `kleiderschrank-zwiebel-logbuch.spec.js` | Kleider |
+| `tests/e2e/wardrobe045.spec.js` | `kleiderschrank-ordnung-anziehen.spec.js` | Kleider |
+| `tests/wardrobe042.test.js` | `kleiderschrank-zwiebel.test.js` | Kleider |
+| `tests/wardrobe045.test.js` | `kleiderschrank-ordnung.test.js` | Kleider |
+| `tests/e2e/pfeile-ziehen.spec.js`, `tests/pfeileziehen.test.js` | gleicher Name, nur Kopf | Mein Tag |
+| `tests/e2e/puls.spec.js`, `tests/e2e/werte-ueberall.spec.js`, `tests/masse.test.js`, `tests/series.test.js` | gleicher Name, nur Kopf | Auswerten und Analyse |
+| `tests/e2e/tages-check.spec.js`, `tests/tagescheck.test.js` | gleicher Name, nur Kopf | Wi gaht's und Fragen |
+| `tests/e2e/checks.spec.js`, `tests/checks.test.js`, `tests/reasons.test.js` | gleicher Name, nur Kopf | Packen |
 
 Entscheide dazu: `docs/decisions/tests-neu-aufsetzen.md`.

@@ -17,7 +17,7 @@
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
   import Empty from '../../lib/ui/Empty.svelte';
-  import Seg from '../../lib/ui/Seg.svelte';
+  import TrainingTabs from '../../lib/training/TrainingTabs.svelte'; // Woche, Aktivitäten, Analysen and the three pages of the week (Planen und Rückschau, Schritt 2)
   import TrainingWeek from './TrainingWeek.svelte';
   import WeekAnalyses from '../../lib/training/week/WeekAnalyses.svelte';
   import AnaSheet from '../../lib/training/AnaSheet.svelte';
@@ -42,7 +42,6 @@
   // UI-Test Training 17.11.2026 (Fund 4): three views. «Woche» plans and looks back, «Aktivitäten» is the list, «Analysen» holds
   // the analyses over the weeks, the heart rate zones and the FTP (they stood under the week before). ?zones=1 shows the zones.
   const view = $derived(params.get('zones') === '1' || params.get('view') === 'ana' ? 'ana' : params.get('view') === 'list' ? 'list' : 'week');
-  const setView = (v) => (location.hash = v === 'list' ? '#/flow/training?view=list' : v === 'ana' ? '#/flow/training?view=ana' : '#/flow/training');
   const actsQ = liveQuery(async () => (await readLite(db, (T) => T.toArray())).sort(byNewest));
   const acts = $derived($actsQ ?? []);
   let kind = $state('all');
@@ -112,7 +111,7 @@
   </header>
   <AreaIntro place="training" quiet />
 
-  <div class="vw"><Seg full={false} label={t('View')} value={view} onchange={setView} options={[{ key: 'week', name: t('Week|training') }, { key: 'list', name: t('Activities') }, { key: 'ana', name: t('Analyses|training') }]} /></div>
+  <div class="vw"><TrainingTabs {view} /></div>
 
   {#if view === 'week'}
     <TrainingWeek {acts} />

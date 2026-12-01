@@ -66,7 +66,7 @@
   import { localDay } from '../localday.js';
   import { mainStep, packedAll } from '../phase.js';
   import '../trip/trip.css';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, CloudRain, Star, X } from '@lucide/svelte';
   // «Packen in Schritten» (Warteliste 4; Noah 22.11.2026 «2a», «3a»): the list one step after the other, the view and the order are kept
   import { SETTING as STEPS_KEY, cleanChoice, viewOf, stepGroups, moveStep, nextGroup } from './schritte.js';
@@ -82,7 +82,9 @@
   import BagWeigh from './BagWeigh.svelte'; // K3 «Wiegen am Starttag»: the packed bag on the scale
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
-  let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, ballastContent, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '', reicht = null, place = null } = $props();
+  import { tourNext } from '../tourpfad/naechstes.js';
+  import { loadTourExtra } from '../tourpfad/kontext.js';
+  let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '', reicht = null, place = null } = $props();
   let grouping = $state('bags');
   let stepChoice = $state({ view: null, order: [] });
   // the remembered view and order come with the first read of the settings; a list with nothing packed opens in Steps. A browser test may ask for the bags (__pgPackView).
@@ -249,6 +251,23 @@
   // not the next tab: an empty list adds gear, a packed trip goes on to Pack (Gesamttest 20.10.2026 B5, was «Zur Startseite»), under way it is
   // On the way, after the trip the debrief.
   const main = $derived(mainStep(trip, localDay(), 'plan', phaseOpts));
+  // «Als Nächstes» in ONE place (Noah 30.11.2026 «1a»): the plain «Continue to Pack» is the next open row of the Tour-Pfad (the same word as «Meine Tour» on
+  // Heute and the cards of Touren): «Go on with Route», «… Weather», … «… Packing». The facts the rule needs are read once per tour.
+  let tourFacts = $state(null);
+  $effect(() => {
+    const id = trip.id;
+    let live = true;
+    untrack(() => loadTourExtra($state.snapshot(trip), localDay())).then((x) => live && id === trip.id && (tourFacts = x));
+    return () => (live = false);
+  });
+  const nx = $derived(tourFacts ? tourNext(trip, { today: localDay(), ...tourFacts }) : null);
+  const nextHere = $derived(!!nx && main.kind === 'go' && main.label === 'Continue to Pack');
+  const NEXT_JUMP = { route: 'route', etappen: 'route', wetter: 'weather' };
+  function goTourNext() {
+    if (nx.key === 'packen') return toPack();
+    if (NEXT_JUMP[nx.key]) return jump(NEXT_JUMP[nx.key]);
+    window.scrollTo({ top: 0, behavior: 'smooth' }); // the goal and the date stand at the top of the page
+  }
   // v0.67.0: #/pack?add (the Pack tab of an empty list) opens «Add material» here.
   $effect(() => {
     if (!/^#\/pack\?add\b/.test(location.hash)) return;
@@ -406,6 +425,8 @@
 {#snippet go()}
   {#if main.kind === 'add'}<button class="btn hi go" onclick={() => show('add')}>{t(main.label)}<Plus size={20} aria-hidden="true" /></button>
   {:else if main.kind === 'packgo'}<button class="btn hi go" onclick={actions.packAndGo}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
+  {:else if nextHere && (nx.key === 'packen' || nx.onPage)}<button class="btn hi go" onclick={goTourNext} data-next-key={nx.key}>{nx.button}<ArrowRight size={20} aria-hidden="true" /></button>
+  {:else if nextHere}<a class="btn hi go" href={nx.href} onclick={() => actions.choose(trip.id)} data-next-key={nx.key}>{nx.button}<ArrowRight size={20} aria-hidden="true" /></a>
   {:else if main.href === '#/pack?day'}<button class="btn hi go" onclick={toPack}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
   {:else if main.kind === 'go'}<a class="btn hi go" href={main.href} onclick={() => actions.choose(trip.id)}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></a>{/if}
 {/snippet}
@@ -431,7 +452,6 @@
 {#snippet gLearn()}
   {#if planTop}<LessonsCard {lessons} {reminders} />{/if}
   <PlanHints {trip} {trips} {items} />
-  {@render ballastContent?.()}
   <PackExtras {trip} {trips} {itemsById} only={['time']} />
 {/snippet}
 
@@ -558,6 +578,8 @@
             </details>
           </div>
         </section>
+        <!-- «Packen lernt» (Noah 30.11.2026 «1a»): suggestions from the last trips of this kind, open, only when there are some -->
+        {@render lernt?.()}
         <!-- L9: a trip made without any gear lands here: say so kindly and lead to adding the first item. -->
         {#if !trip.entries.length}
           <!-- v0.127.0 A-U2: the one empty building block -->

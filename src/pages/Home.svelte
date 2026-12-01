@@ -92,8 +92,8 @@
   import { meineTour } from '../lib/tourpfad/karte.js';
   import { phone } from '../lib/media.svelte.js';
   import { newsHint, newerThan, pointCount, SEEN_KEY, BEFORE, WHATS_NEW } from '../lib/whatsnew.js';
-  import { tileDaysLeft, unpinNews, messageOn } from '../lib/know/wasneu.js';
-  import { readUpdate, writeUpdate, readPin, writePin, readMute } from '../lib/know/wasneuStore.js';
+  import { tileDaysLeft, unpinNews } from '../lib/know/wasneu.js';
+  import { readUpdate, writeUpdate, readPin, writePin } from '../lib/know/wasneuStore.js';
   import MaintHint from '../lib/maintenance/MaintHint.svelte';
   import { HOME_PLACE, HOME_FORECAST, usable, needsFetch, knowCards, wearWhat } from '../lib/know.js';
   import { openTodos } from '../lib/todos.js';
@@ -261,16 +261,7 @@
     unpinNewsTile();
   });
   const newsDays = $derived(tileDaysLeft(newsUpdate, today));
-  // «Banner Was ist neu» (Noah 23.11.2026 «1-5a»): ONE narrow line under the chips after an update, «since your last visit»
-  let bannerOff = $state(false);
-  const bannerEntries = $derived.by(() => {
-    if (bannerOff) return [];
-    try {
-      return messageOn({ update: newsUpdate, mute: readMute(), today }) ? newerThan(newsUpdate.from ?? BEFORE) : [];
-    } catch {
-      return [];
-    }
-  });
+  // «Update-Fenster» (Noah 30.11.2026 «1b»): the card under the chips is gone; after an update one window opens by itself on any page (know/NeuFenster.svelte, App.svelte)
   // I11e: a tile «New» pinned by an earlier version goes back where it stood after the 14 days
   function unpinNewsTile() {
     const p = readPin();
@@ -1073,7 +1064,6 @@
   });
 
   // Heute in Bausteine (Noah 29.11.2026 «a»): the shared state the blocks in lib/home/heute/bausteine read (getters, read-only)
-  const closeBanner = () => (bannerOff = true);
   const heuteState = {
     get today() { return today; },
     get now() { return now; },
@@ -1105,9 +1095,6 @@
     get favLive() { return favLive; },
     get pinsTop() { return pinsTop; },
     get hakenTop() { return hakenTop; },
-    get bannerEntries() { return bannerEntries; },
-    get newsFrom() { return newsUpdate?.from; },
-    closeBanner,
     get sentence() { return sentence; },
     jumpTo,
     get continueCardId() { return tripMerged ? bildTrip?.id ?? null : on('trip') ? cardTrips[0]?.id ?? null : null; },

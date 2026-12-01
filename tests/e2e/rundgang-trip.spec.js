@@ -24,11 +24,22 @@ const day = (n) => {
 };
 const MARK = { key: 'test_data_gtp_marker', value: 1 };
 const item = (id, name, f) => ({ id, name: `test_data_gtp_ ${name}`, category: 'clothing', weightG: 120, qty: 1, weightStatus: 'measured', defaultBag: 'seat', ownership: 'owned', role: null, sets: [], kits: [], domains: ['bikepacking'], ...f });
+// packing has begun (one thing packed): the tour is in its «Prepare» phase, where the next row is the packing once body and bike care are known
+const BEGUN = [{ itemId: 'TO01', slot: 'frame', qty: 1, packed: true }, { itemId: 'LI01', slot: 'top', qty: 1, packed: false }];
 const trip = (id, title, f) => ({ id, domain: 'bikepacking', title: `test_data_gtp_ ${title}`, days: 1, bikeId: 'bike-test', bike: 'Test gravel bike', setup: { seat: 'bag-TA01', frame: 'bag-TA02', top: 'bag-TA03' }, entries: [{ itemId: 'TO01', slot: 'frame', qty: 1, packed: false }], ready: [], status: 'planned', hours: 2, overnight: 'none', ...f });
 
 /** The fixture as a backup file: `empty` drops every bike, bag and item (a fresh start without gear). */
-function fixture(path, { trips = [], items = [], empty = false } = {}) {
+function fixture(path, { trips = [], items = [], empty = false, known = false } = {}) {
   const data = structuredClone(base);
+  if (known) {
+    // Noah 30.11.2026 «1a» (one «Next» per tour): the tour's next step is the first open row of its path. With the body and the bike care known
+    // (a month of fictional Fitbit days, a bike with its km) the next row is the packing, so the main button on Plan still goes to Pack and asks.
+    data.tables.healthDays = Array.from({ length: 30 }, (_, i) => {
+      const date = day(-i);
+      return { date, restingHr: 52 + (i % 3), hrvMs: 40 + (i % 4), sleep: { asleepMin: 400 + (i % 6) * 5 }, steps: 9000, src: 'google', at: `${date}T08:00:00Z` };
+    });
+    data.tables.bikes = data.tables.bikes.map((b) => ({ ...b, km: 1200 }));
+  }
   if (empty) {
     data.tables.items = [];
     data.tables.bikes = [];
@@ -83,7 +94,7 @@ test('L2: open suggestions on top of Plan; "Continue to Pack" asks once, the Pac
   page.on('pageerror', (e) => errors.push(e.message));
   // Cold (4–12 °C): arm warmers, wind vest and long gloves are suggested, none of them on the list yet.
   const cold = [item('GTPA', 'Armlinge', { coldBelow: 14 }), item('GTPB', 'Windweste', { coldBelow: 12 }), item('GTPC', 'Handschuhe lang', { coldBelow: 10 }), item('GTPD', 'Überschuhe', { coldBelow: 8 })];
-  await start(page, context, info, { items: cold, trips: [trip('gtp-l2', 'Kalt', { startDate: day(5), days: 2, overnight: 'lodging', wx: { min: 4, max: 12, rain: 'none' } })] });
+  await start(page, context, info, { known: true, items: cold, trips: [trip('gtp-l2', 'Kalt', { entries: BEGUN, startDate: day(5), days: 2, overnight: 'lodging', wx: { min: 4, max: 12, rain: 'none' } })] });
   await page.goto('./#/pack');
   const fold = page.getByRole('button', { name: new RegExp(esc(T('Review weather suggestions'))) });
   await expect(fold).toContainText(T('{n} open', { n: 4 }));
@@ -106,7 +117,7 @@ test('L2: open suggestions on top of Plan; "Continue to Pack" asks once, the Pac
   await page.goto('./#/pack');
 
   // "Continue to Pack" asks: n open, the first three names, then "Decide now" opens Still to decide.
-  await expect(goButton(page)).toHaveText(T('Continue to Pack'));
+  await expect(goButton(page)).toHaveText(T('Go on with {title}', { title: T('Packing') }));
   await goButton(page).click();
   const ask = page.locator('dialog.ask-sheet');
   await expect(ask.getByRole('heading', { name: T('{n} suggestions still open', { n: 4 }) })).toBeVisible();
@@ -135,7 +146,7 @@ test('L2: open suggestions on top of Plan; "Continue to Pack" asks once, the Pac
 });
 
 test('L2: a trip without open suggestions goes straight to Pack', async ({ page, context }, info) => {
-  await start(page, context, info, { trips: [trip('gtp-l2b', 'Warm', { startDate: day(5), days: 2, overnight: 'lodging', wx: { min: 18, max: 26, rain: 'none' } })] });
+  await start(page, context, info, { known: true, trips: [trip('gtp-l2b', 'Warm', { entries: BEGUN, startDate: day(5), days: 2, overnight: 'lodging', wx: { min: 18, max: 26, rain: 'none' } })] });
   await page.goto('./#/pack');
   await expect(page.getByRole('button', { name: new RegExp(esc(T('Review weather suggestions'))) })).not.toHaveClass(/open-work/);
   await goButton(page).click();

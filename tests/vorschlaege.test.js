@@ -6,7 +6,7 @@ import KANTONE from '../src/lib/vorschlaege/data/kantone.js';
 import { kmMarks, stepFor, lineKm, pointAtKm, nearestOnLine } from '../src/lib/spur/kmmarks.js';
 import { fineOfTour, coarseOfTour, kmsOf, steepest, stretchOf } from '../src/lib/vorschlaege/steil.js';
 import { sortTours, SORTS } from '../src/lib/vorschlaege/sortieren.js';
-import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP } from '../src/lib/vorschlaege/karte.js';
+import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP, LEAVE_MS } from '../src/lib/vorschlaege/karte.js';
 import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
 import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesForTour } from '../src/lib/vorschlaege/planen.js';
 import { stopsOf, connectionsUrl, stationsUrl, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
@@ -286,6 +286,28 @@ describe('Tourenvorschläge: die Karte zeigt die Zahlen beim Hovern', () => {
     const p = tipPos([100, 300], [300, 500]);
     expect(p.width).toBeLessThanOrEqual(300 - 8);
     expect(p.left).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('Tourenvorschläge: die Hover-Karte deckt ihren Punkt nie zu (Flackern, Noah 30.11.2026)', () => {
+  const R = 12; // the dot with its ring
+  const covers = (p, h, dot) => p.left <= dot[0] + R && dot[0] - R <= p.left + p.width && p.top <= dot[1] + R && dot[1] - R <= p.top + h;
+  it('mit der echten Höhe (auch 230 px mit Kondition, Technik und Wetter) bleibt der Punkt frei', () => {
+    for (const h of [132, 180, 230, 280]) {
+      for (const dot of [[600, 400], [600, 120], [60, 300], [1150, 700]]) {
+        const p = tipPos(dot, [1200, 800], { ...TIP, h });
+        expect(covers(p, h, dot)).toBe(false);
+      }
+    }
+  });
+  it('mit der geschätzten Höhe 132 und einer echten von 230 wäre er zugedeckt (der alte Fehler)', () => {
+    const dot = [600, 400];
+    const p = tipPos(dot, [1200, 800]);
+    expect(covers(p, 230, dot)).toBe(true);
+  });
+  it('die Karte schliesst erst nach einer kurzen Zeit, damit der Zeiger sie erreichen kann', () => {
+    expect(LEAVE_MS).toBeGreaterThanOrEqual(100);
+    expect(LEAVE_MS).toBeLessThanOrEqual(400);
   });
 });
 

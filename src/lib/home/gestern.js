@@ -12,8 +12,9 @@
  */
 import { addDays, daysBetween } from '../flow.js';
 import { zonesWeek } from '../weekmore.js';
-import { dayOf as outdoorDay, outdoorOf, withWatch } from '../outdoor.js';
+import { dayOf as outdoorDay, outdoorOf, withWatch, isOutdoorSport } from '../outdoor.js';
 import { groupTodos } from '../merken.js';
+import { training } from '../flow/sportjahr.js';
 
 /** The days the usual is taken from, and the days with a value it needs. */
 export const WINDOW = 28;
@@ -35,11 +36,17 @@ const median = (xs) => {
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const round = (x) => (x == null ? null : Math.round(x));
 
-/** day → { min, ca, n } of the units (min counts the measured minutes and the «ca.» ones; ca only the estimated part). */
+/** Sport only: the same rule as every evaluation (flow/sportjahr.js `training`: ring move, not the ride to work). */
+const isSport = (u) => training([u]).length > 0;
+
+/**
+ * day → { min, ca, n } of the units (min counts the measured minutes and the «ca.» ones; ca only the estimated part).
+ * Only sport counts (ring move); rest and mind (sauna, cold water, meditation) have their own row (Noah 30.11.2026 «1a»), so the number agrees with «done».
+ */
 export function perDay(units = []) {
   const by = new Map();
   for (const u of units) {
-    if (!u?.day) continue;
+    if (!u?.day || !isSport(u)) continue;
     const r = by.get(u.day) ?? { min: 0, ca: 0, n: 0 };
     r.n += 1;
     if (u.min > 0) {
@@ -75,7 +82,8 @@ export function numbers({ yday, units, activities, health, bounds }) {
   const z2 = zone2(yday);
   return [
     { key: 'active', value: here?.min > 0 ? here.min : null, ca: here?.ca || 0, usual: usualOf((d) => unitsBy.get(d)?.min, yday) },
-    { key: 'zone2', value: z2, usual: usualOf(zone2, yday) },
+    // why there is no value: no pulse zones set up, or no recording with a pulse that day (Noah 30.11.2026 «4a»)
+    { key: 'zone2', value: z2, usual: usualOf(zone2, yday), why: z2 == null ? (bounds ? 'pulse' : 'zones') : null },
     { key: 'azm', value: azm, usual: usualOf((d) => fin(healthBy.get(d)?.azm), yday) },
   ];
 }
@@ -156,8 +164,11 @@ export function insight({ yday, today, units, health }) {
   return null;
 }
 
-/** Idea 3, «Draussen-Challenge»: yesterday's minutes (Strava and the watch together, as everywhere: outdoor.js `withWatch`), the day of the challenge and the series. */
-export function outdoorYesterday({ yday, outdoor, activities, health }) {
+/**
+ * Idea 3, «Draussen-Challenge»: yesterday's minutes (Strava and the watch together, as everywhere: outdoor.js `withWatch`), the day of the challenge and the series.
+ * `unmeasured`: the outdoor sports ticked yesterday without a duration; they do not count here (Noah 30.11.2026 «3a»), the card says so.
+ */
+export function outdoorYesterday({ yday, outdoor, activities, health, units = [], nameOf }) {
   const rec = outdoorOf(outdoor);
   if (!rec?.from || rec.stopped || yday < rec.from || yday > rec.until) return null;
   const acts = withWatch(activities, health);
@@ -168,7 +179,14 @@ export function outdoorYesterday({ yday, outdoor, activities, health }) {
     if (outdoorDay(rec, acts, d).done) streak++;
     else break;
   }
-  return { min: x.total, goal: rec.goalMin, done: x.done, dayNo: daysBetween(rec.from, yday) + 1, total, streak };
+  const names = [];
+  for (const u of units) {
+    if (u.day !== yday || u.ring !== 'move' || u.minQuelle === 'gemessen' || u.quelle === 'strava') continue;
+    const name = nameOf ? nameOf(u) : u.name || u.sport;
+    if (!isOutdoorSport(`${u.sport ?? ''} ${name ?? ''}`)) continue;
+    if (!names.includes(name)) names.push(name);
+  }
+  return { min: x.total, goal: rec.goalMin, done: x.done, dayNo: daysBetween(rec.from, yday) + 1, total, streak, unmeasured: x.done ? [] : names };
 }
 
 /** Idea 4, «Belastung gegen Plan»: planned minutes and kind, done minutes, and how many of them hard (zones 4 and 5, from the pulse of the activities). */
@@ -221,29 +239,30 @@ export function openTodos({ today, todos }) {
 
 /**
  * Idea 8, «Ein Tipp für heute»: one sentence key that leads to the card «Für heute»; it reads the same body values and does not repeat the card.
- * → 'easy' (body says calm down), 'move' (yesterday had no movement), 'steady' (nothing special)
+ * → 'easy' (body says calm down), 'move' (yesterday had no movement), 'outside' (there was movement, but not outdoors although the challenge asks for it),
+ * 'steady' (nothing special). «Quiet» is only said when nothing moved (Noah 30.11.2026, a strong day was called quiet).
  */
 export function tip({ yday, units, body, outdoorDone, level }) {
   // «Für heute» decides the day (tag/tageslage.js): when its card asks for calm, the tip says the same and never repeats its own rule
   if (level === 'rest' || level === 'easy') return 'easy';
   if (level === 'normal' || level === 'hard') {
     const here = perDay(units).get(yday)?.min ?? 0;
-    return !here || outdoorDone === false ? 'move' : 'steady';
+    return !here ? 'move' : outdoorDone === false ? 'outside' : 'steady';
   }
   const low = (v) => v?.value && v.usual && v.value <= v.usual * (1 - NEAR);
   const high = (v) => v?.value && v.usual && v.value >= v.usual * (1 + NEAR);
   const shortNight = body?.sleep?.usual && body.sleep.asleepMin <= body.sleep.usual * 0.85;
   if (low(body?.hrv) || high(body?.rhr) || shortNight) return 'easy';
   const here = perDay(units).get(yday)?.min ?? 0;
-  if (!here || outdoorDone === false) return 'move';
-  return 'steady';
+  if (!here) return 'move';
+  return outdoorDone === false ? 'outside' : 'steady';
 }
 
 export function gestern({ today, units = [], activities = [], health = [], bounds = null, mood = new Map(), todos = [], outdoor = null, plan = [], book = null, nameOf, level = null } = {}) {
   if (!today) return null;
   const yday = addDays(today, -1);
   const body = bodyToday({ today, health });
-  const out = outdoorYesterday({ yday, today, outdoor, activities, health });
+  const out = outdoorYesterday({ yday, today, outdoor, activities, health, units, nameOf });
   const g = groups({ yday, units, nameOf });
   const nums = numbers({ yday, units, activities, health, bounds });
   const any = nums.some((n) => n.value != null) || g.sport.n + g.rest.n > 0 || !!out;

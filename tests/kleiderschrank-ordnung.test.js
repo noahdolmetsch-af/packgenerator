@@ -1,4 +1,5 @@
-// v0.45.0 "Kleiderschrank 2": warm to cold, the gaps, the everyday filter, the offset reset, the
+// Bereich: Kleider
+// "Kleiderschrank 2": warm to cold, the gaps, the everyday filter, the offset reset, the
 // outfit of the day and a kit from an outfit; plus the two import page fixes. Fictional data only.
 import { describe, it, expect } from 'vitest';
 import {

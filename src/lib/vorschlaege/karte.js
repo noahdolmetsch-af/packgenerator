@@ -71,6 +71,8 @@ export function viewOf(paths, keys = [], frame = { w: FRAME.w, h: FRAME.h }, pad
 
 /** The size of the hover card (px): the card is as wide as this at most and about this high. */
 export const TIP = { w: 232, h: 132, gap: 14 };
+/** The hover card stays this long after the pointer left the dot (so the pointer can reach the card or the next dot, and a flicker cannot start). */
+export const LEAVE_MS = 180;
 
 /**
  * Where the hover card of a dot goes, in px inside the map: above the dot, in the middle of it, pushed back into the map on the left and right,

@@ -1,7 +1,7 @@
 /**
  * AB «Deine Abfragen» (Noah 14.10.2026 00:06:40 «freigabe», AB1–AB6): ONE set of questions instead of
- * the daily check and the weekly weight question (SN2l). 50 playful questions in 10 areas, 31 of them
- * on at the start (00:06:33: the other 19 are off and can be switched on). Every question has its own
+ * the daily check and the weekly weight question (SN2l). 50 playful questions in 10 areas, a part of them
+ * on at the start (ON_AT_START below; the others are off and can be switched on). Every question has its own
  * interval (several times a day, daily, weekly, monthly or off); own questions can be added and removed.
  * «Lustig gefragt, nüchtern gespeichert»: the question may sound funny, the stored value stays plain.
  * Health values are observation only (no judgement words, no colours for good or bad).
@@ -212,22 +212,34 @@ export const QUESTION = Object.fromEntries([...QUESTIONS, ...HELLO_QUESTIONS, ..
 /**
  * Noah 14.10.2026 00:06:33: 31 of the 50 are on at the start, as drawn in AB5 (per area 4·4·3·3·2·3·2·3·4·3); Paket P adds its 4
  * evening questions, on: 35. Noah 04.11.2026 «bereinigen, wo wir sachen doppelt haben» (Tagescheck, «3a»): one question per topic,
- * six that asked the same as another are off at the start (MERGED_INTO): 29.
+ * six that asked the same as another are off at the start (MERGED_INTO): 29 (31 counting the two the weight question and the
+ * daily check brought along). Noah 30.11.2026 «1-5a» (4a): the evening asks about 8 instead of 20, twelve more are off at the start
+ * (ROTATING): 19 on. They stay in the list, one tap switches them on, and they come now and then as «question of the day» (rotatePool).
  */
 export const ON_AT_START = new Set([
-  'erholung.schlaf', 'erholung.traum', 'erholung.akku', 'erholung.koerper', 'erholung.kaffee',
+  'erholung.schlaf', 'erholung.traum', 'erholung.akku', 'erholung.koerper',
   'spass.stimmung', 'spass.coolstes',
   'sport.bewegung',
-  'achtsamkeit.kopf', 'achtsamkeit.moment', 'achtsamkeit.tabs',
-  'freunde.verbunden', 'freunde.laecheln',
-  'natur.draussen', 'natur.wetter', 'natur.luft',
+  'achtsamkeit.tabs',
+  'natur.draussen',
   'visionen.vision', 'visionen.tour', 'visionen.naeher',
   'ziele.ziel', 'ziele.liegen',
-  'erreicht.zufrieden', 'erreicht.ziel', 'erreicht.stolz', 'erreicht.pokal',
+  'erreicht.zufrieden', 'erreicht.ziel', 'erreicht.stolz',
   'koerper.waage', 'koerper.ruhepuls',
-  // Paket P (Noah 19.10.2026 «4a»): the four evening questions of «Was mir gut tut»
-  'erholung.raeuber', 'freunde.allein', 'freunde.alleingut', 'ziele.umplanen',
 ]);
+
+/**
+ * Noah 30.11.2026 «1-5a» (4a, Thread «Wie geht's-Fragen täglich sichtbar machen»): the evening asked 20 questions, the window shows three, so
+ * the mood (4th) and the satisfaction (17th) hardly ever came. The evening is now 8 questions (battery, mood, satisfaction, coolest thing,
+ * movement, outside, goal reached, proud). These twelve are off at the start; nothing is deleted, each can be switched on again, and one of them
+ * comes as the «question of the day» (the random question: at most one a day, not twice within 30 days; rotatePool).
+ */
+export const ROTATING = new Set([
+  'erholung.kaffee', 'erholung.raeuber', 'achtsamkeit.kopf', 'achtsamkeit.moment', 'freunde.verbunden', 'freunde.laecheln',
+  'freunde.allein', 'freunde.alleingut', 'natur.wetter', 'natur.luft', 'ziele.umplanen', 'erreicht.pokal',
+]);
+/** The pool of the random question: the sample questions and the rotating ones that are switched off. */
+export const rotatePool = (cfg) => allQuestions(cfg).filter((x) => (x.sample || ROTATING.has(x.id)) && !x.own && !settingOf(cfg, x).on);
 
 /**
  * Noah 04.11.2026 «3a» (Tagescheck, one question per topic): the questions that are off at the start because another one asks

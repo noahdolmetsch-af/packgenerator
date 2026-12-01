@@ -8,8 +8,6 @@ export default {
   'New in {v}|banner': 'Neu in {v}',
   'View|news': 'Ansehen',
   'Close the hint': 'Hinweis schliessen',
-  'a calm banner on Today for {n} days, until you close it with ×': 'ein ruhiges Banner auf Heute, {n} Tage lang oder bis du es mit × schliesst',
-  'closed with × · with the next update it comes again': 'mit × geschlossen · beim nächsten Update kommt es wieder',
   // A-U2: the error page and the empty building block
   'Something went wrong here': 'Hier ist etwas schiefgelaufen',
   'Page not found': 'Seite nicht gefunden',

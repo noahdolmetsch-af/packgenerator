@@ -56,7 +56,7 @@ describe('#231 Velo-km: each ride counts once', () => {
     { id: '14', kind: 'bike', day: `${Y}-05-03`, km: 77 }, // left out by you: never
     { id: '15', kind: 'bike', day: `${Y}-02-10`, km: 60 }, // before a bike's start point: no entry, counts
     { id: '16', kind: 'bike', day: `${Y}-06-01`, km: 40.5 }, // the same ride as the file k6: once
-    { id: '17', kind: 'bike', day: `${Y}-07-01`, km: 35, type: 'VirtualRide' }, // indoor without a bike
+    { id: '17', kind: 'bike', day: `${Y}-07-01`, km: 35, type: 'VirtualRide' }, // indoor without a bike: counts too (Noah 30.11.2026 «1b»)
     { id: '18', kind: 'bike', day: `${Y}-07-02`, km: 80, gearId: 'g9' }, // on an ignored Strava bike
     { id: '19', kind: 'run', day: `${Y}-07-03`, km: 10 }, // not a ride
   ];
@@ -70,13 +70,14 @@ describe('#231 Velo-km: each ride counts once', () => {
       [`${Y}-05-01`, 250],
       [`${Y}-05-02`, 99],
       [`${Y}-06-01`, 40],
+      [`${Y}-07-01`, 35],
     ]);
     expect([...wait.entries()]).toEqual([[`${Y}-05-02`, 99]]);
   });
   it('stars per year: 500 km reached on the day the year passed it', () => {
     const ctx = ctxOf({ rideKm: rideKmByDay(book, strava, ['g9']) });
     const r = run(ctx, `d.bikeKm.${Y}`);
-    expect(r.value).toBe(774);
+    expect(r.value).toBe(809);
     expect(r.reached).toEqual([{ star: 1, day: `${Y}-05-01`, id: `d.bikeKm.${Y}:1` }]);
     expect(r.m.unit).toBe('km');
     expect(r.m.area).toBe('bike');

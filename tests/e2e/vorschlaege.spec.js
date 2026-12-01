@@ -516,3 +516,49 @@ test('Tour suggestions: the count, only hard tours, reset and sorting', async ({
   await page.reload();
   await expect(page.locator('[data-vs-sort]')).toHaveValue('length');
 });
+
+// Noah 30.11.2026 (the hover card of the map flickered "ultra fast" and the tour could not be opened): the card sat over its own dot, took the
+// pointer from it, closed, the dot got the pointer back, opened the card again. Real mouse moves (no forced hover), computer only.
+test('Tour suggestions: the hover card of the map stays put and does not cover its dot', async ({ page, context }, info) => {
+  test.skip(info.project.name === 'phone', 'a phone has no hover');
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./#/trips/dreams');
+  await ready(page);
+  await page.locator('[data-dreams-suggest]').click();
+  await page.locator('[data-vs-view="map"]').click();
+  await page.mouse.move(2, 2);
+  await expect(page.locator('[data-vs-karte] svg')).toBeVisible();
+  const dot = page.locator('[data-vs-dot] circle.dot').first();
+  await dot.scrollIntoViewIfNeeded();
+  const box = await dot.boundingBox();
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(at.x - 30, at.y - 30);
+  await page.mouse.move(at.x, at.y, { steps: 6 });
+  const tip = page.locator('[data-vs-tip]');
+  await expect(tip).toBeVisible();
+  const id = await tip.getAttribute('data-vs-tip');
+  // about 40 frames (two thirds of a second): the same card all the time, and the dot, not the card, is under the pointer
+  const seen = await page.evaluate(async ({ x, y }) => {
+    const out = [];
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const t = document.querySelector('[data-vs-tip]');
+      const top = document.elementFromPoint(x, y);
+      out.push({ tip: t?.getAttribute('data-vs-tip') ?? null, onCard: !!top?.closest('.tip'), onDot: !!top?.closest('[data-vs-dot]') });
+    }
+    return out;
+  }, at);
+  const cardBox = await tip.boundingBox();
+  expect(box.y + box.height <= cardBox.y || box.y >= cardBox.y + cardBox.height || box.x + box.width <= cardBox.x || box.x >= cardBox.x + cardBox.width).toBe(true);
+  expect(seen.every((s) => s.tip === id)).toBe(true);
+  expect(seen.some((s) => s.onCard)).toBe(false);
+  expect(seen.every((s) => s.onDot)).toBe(true);
+  // the pointer can rest on the card and open the tour from its link
+  const link = tip.locator('a.topen');
+  const lb = await link.boundingBox();
+  await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2, { steps: 12 });
+  await expect(page.locator('[data-vs-tip]')).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/#\/trips\/vorschlaege\/[^/]+$/);
+});

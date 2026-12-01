@@ -84,8 +84,8 @@
   <div class="card fp" data-section="footprint">
     <span class="ib lf" aria-hidden="true"><Leaf size={24} /></span>
     <div>
-      <b class="big num">{t('≈ {n} kg CO₂ saved', { n: num(co2Saved(sums.km)) })}</b>
-      <small class="num">{t('{km} km by bike instead of by car', { km: num(sums.km) })}</small>
+      <b class="big num">{t('≈ {n} kg CO₂ saved', { n: num(co2Saved(sums.outKm)) })}</b>
+      <small class="num">{t('{km} km by bike instead of by car', { km: num(sums.outKm) })}</small>
       <small class="cap">{t('Estimated with {kg} kg CO₂ per car km.', { kg: num(CO2_PER_KM) })}</small>
     </div>
   </div>

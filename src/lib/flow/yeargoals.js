@@ -50,6 +50,8 @@ export function yearSums(rides = [], today = localDay()) {
   const xs = (rides ?? []).filter((r) => typeof r?.date === 'string' && r.date.slice(0, 4) === y && r.date.slice(0, 10) <= today);
   return {
     km: Math.round(xs.reduce((s, r) => s + (Number(r.km) || 0), 0)),
+    /** the km outside: an indoor ride replaces no car (the footprint counts only these) */
+    outKm: Math.round(xs.reduce((s, r) => s + (r.indoor ? 0 : Number(r.km) || 0), 0)),
     hm: Math.round(xs.reduce((s, r) => s + (Number.isFinite(r.gainM) ? r.gainM : 0), 0)),
   };
 }

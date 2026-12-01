@@ -267,6 +267,7 @@ test('Neu in den letzten Updates on #/features; Today says it once after an upda
   await page.goto('./#/features');
   // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): Today notes the update and shows ONE line under the chips
   await page.goto('./#/');
+  await page.reload(); // the update is noted at the start of the app
   await expect.poll(() => page.evaluate(() => localStorage.getItem('whatsnew.seen'))).toBe(WHATS_NEW[0].version);
   // v0.78.0 (Übergänge 2, Noah Ü9a): after a real update a calm sheet «New in …» with the points.
   // v0.110.0 Design-Refresh P10 (I11b, changed on purpose): «New in 0.110: name», «Try it ›», «Later» and
@@ -274,16 +275,19 @@ test('Neu in den letzten Updates on #/features; Today says it once after an upda
   // v0.118.0 «Was ist neu 2» (W1, changed on purpose): «New since your last visit», every version open, «Looos ›»
   // v0.127.0 A-U1 (changed on purpose, Noah 3a): no window any more, a calm banner on top of Today with «View»
   // and ×; × closes it until the next update
+  // «Update-Fenster» (Noah 30.11.2026 «1b 2b 3a 4a 5a», changed on purpose): the card is gone; one window opens by itself, «Done» closes it until the next update
   await expect(page.locator('dialog.news[open]')).toHaveCount(0);
-  const banner = page.locator('[data-news-banner]');
-  await expect(banner.getByRole('heading', { name: T('New since your last visit') })).toBeAttached(); // «Testrunde» (Noah 27.11.2026, changed on purpose): the line became a small card
-  await expect(banner.locator('[data-news-title]').first()).toHaveAttribute('href', '#/me/news');
+  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  const win = page.locator('dialog[open] [data-update-window]');
+  await expect(win).toBeVisible({ timeout: 15_000 });
+  await expect(win.locator('[data-news-title]').first()).toHaveAttribute('href', '#/me/news');
   await shot(page, info, 'today-hint');
   expect(await page.evaluate(() => localStorage.getItem('whatsnew.seen'))).toBe(WHATS_NEW[0].version);
-  await banner.getByRole('button', { name: T('Close the hint') }).click();
-  await expect(banner).toHaveCount(0);
+  await page.locator('dialog[open] [data-cw-main]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('div.home')).toBeVisible();
-  await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-nf', 'checked', { timeout: 15_000 });
+  await expect(page.locator('dialog[open] [data-update-window]')).toHaveCount(0);
   await expect(page.locator('[data-row=news]')).toHaveCount(0);
 });

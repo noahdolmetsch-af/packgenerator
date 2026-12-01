@@ -1,7 +1,7 @@
 // Gesamttest 20.10.2026 (Noah «3a 4a», all B/C findings) for Touren, Rennen and Reise-Spur, fictional data
 // (home0460-fixture.js, test_data_gtp_), phone 390 and desktop:
 // a) B3: Touren › Fahrten is its own tab (bar and sidebar), the old address #/trips still opens Übersicht;
-// b) C9: the races are rows like the app's other lists (not underlined, the whole row a 44 px link, ›);
+// b) C9: the races are cards like the app's other lists (name not underlined, the whole card opens the race);
 // c) C4: a very long trip name without spaces wraps on the Reise-Spur, the page never moves sideways.
 import { test, expect } from './clock.js';
 import { openHome, homeFixture } from './home0460-fixture.js';
@@ -42,24 +42,24 @@ test('a) Rides is its own tab, under Auswerten since N1; Touren keeps the trips'
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 
-test('b) Races: rows with a chevron, not underlined links', async ({ page, context }, info) => {
+test('b) Races: cards, name not underlined, the whole card opens', async ({ page, context }, info) => {
   const T = await openHome(page, context, info);
   await page.goto('./#/race');
   await page.locator('[data-race-sample-open]').click();
   await expect(page).toHaveURL(/#\/race\/race-sample$/);
   await page.goto('./#/race');
+  // «Kommende Rennen» (Noah 29.11.2026): the race of the app is a card; its name is a link, not underlined,
+  // and a tap anywhere on the card, also at its right end, opens the race
   const row = page.locator('a[data-race-row="race-sample"]');
   await expect(row).toBeVisible();
   await expect(row).toContainText(T('Sample race 1000'));
-  const look = await row.evaluate((a) => {
-    const s = getComputedStyle(a);
-    const title = getComputedStyle(a.querySelector('.t'));
-    return { deco: s.textDecorationLine, titleDeco: title.textDecorationLine, h: a.getBoundingClientRect().height, chev: !!a.querySelector('svg.chev') };
-  });
-  expect(look).toEqual({ deco: 'none', titleDeco: 'none', h: look.h, chev: true });
+  const card = page.locator('[data-coming-item="race-sample"]');
+  const look = await row.evaluate((a) => ({ deco: getComputedStyle(a).textDecorationLine, h: a.closest('[data-coming-item]').getBoundingClientRect().height }));
+  expect(look.deco).toBe('none');
   expect(look.h).toBeGreaterThanOrEqual(44);
-  // the whole row opens the race, also a tap on its right end
-  const b = await row.boundingBox();
+  await card.scrollIntoViewIfNeeded();
+  await card.evaluate((c) => c.scrollIntoView({ block: 'center' }));
+  const b = await card.boundingBox();
   await page.mouse.click(b.x + b.width - 12, b.y + b.height / 2);
   await expect(page).toHaveURL(/#\/race\/race-sample$/);
   expect(await sideways(page)).toBeLessThanOrEqual(0);

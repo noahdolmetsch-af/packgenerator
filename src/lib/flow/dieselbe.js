@@ -82,6 +82,21 @@ export function sameSession(date, ex, a) {
 }
 
 /**
+ * Is this tick (made from a workout of the watch: `at` = the start, `min` = the minutes) the same session as this Strava activity
+ * (a: { start, elapsedS, movingS })? The times touch, or lie at most NEAR_MIN minutes apart. Used when Strava arrives after the watch
+ * (Noah 30.11.2026 «3a»: the tick of the watch gives way to the tick of Strava).
+ */
+export function tickSameSession(e, a) {
+  const fs = Date.parse(e?.at);
+  const as = Date.parse(a?.start);
+  if (!Number.isFinite(fs) || !Number.isFinite(as)) return false;
+  const fe = fs + Math.max(1, Number(e?.min) || 1) * 60000;
+  const ae = as + Math.max(1, stravaMin(a)) * 60000;
+  const near = NEAR_MIN * 60000;
+  return fs < ae + near && as - near < fe;
+}
+
+/**
  * The Strava activity that is the same session as a workout of the watch, or null. When several fit, a Garmin recording wins
  * (the chest strap measures better, Noah 27.11.2026), then the one that starts closest.
  */
