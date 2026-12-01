@@ -75,7 +75,7 @@
     <p class="muted" data-kosten-leer>{t('Write the steps of the fee table of your bank, then Kursblick works out what each buy and sale costs. The table stays on your devices.')}</p>
   {:else}
     <table class="tab" data-kosten-tabelle>
-      <thead><tr><th>{t('Order')}</th><th class="r">{t('Fixed fee')}</th><th class="r">{t('Plus percent')}</th><th class="x-th"><span class="sr-only">{t('Delete')}</span></th></tr></thead>
+      <thead><tr><th>{t('Order|kurs')}</th><th class="r">{t('Fixed fee')}</th><th class="r">{t('Plus percent')}</th><th class="x-th"><span class="sr-only">{t('Delete')}</span></th></tr></thead>
       <tbody>
         {#each st.stufen as x (x.bis ?? 'offen')}
           <tr data-stufe={x.bis ?? 'offen'}>
@@ -89,7 +89,7 @@
     </table>
     <h3 class="h3">{t('What example orders cost')}</h3>
     <table class="tab" data-kosten-beispiele>
-      <thead><tr><th>{t('Order')}</th><th class="r">{t('Fee')}</th><th class="r">{t('Share of the order')}</th></tr></thead>
+      <thead><tr><th>{t('Order|kurs')}</th><th class="r">{t('Fee')}</th><th class="r">{t('Share of the order')}</th></tr></thead>
       <tbody>
         {#each bsp as b (b.betrag)}
           <tr><th scope="row">{chf(b.betrag, 0)}</th><td class="r num">{b.gebuehr == null ? '–' : chf(b.gebuehr)}</td><td class="r num">{b.anteil == null ? '–' : `${zahl(b.anteil, 2)} %`}</td></tr>
@@ -98,7 +98,7 @@
     </table>
   {/if}
 
-  <button type="button" class="btn" aria-expanded={offen} onclick={() => (offen = !offen)} data-stufe-neu><Plus size={16} aria-hidden="true" /> {t('Add a step')}</button>
+  <button type="button" class="btn" aria-expanded={offen} onclick={() => (offen = !offen)} data-stufe-neu><Plus size={16} aria-hidden="true" /> {t('Add a step|kurs')}</button>
   {#if offen}
     <form class="eingabe" onsubmit={add} data-stufe-form>
       <label>{t('Up to CHF (empty: above all)')} <input class="inp num" inputmode="decimal" bind:value={bis} data-stufe-bis /></label>

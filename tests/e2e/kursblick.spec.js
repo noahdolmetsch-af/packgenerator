@@ -1153,7 +1153,7 @@ test('Kursblick Depot: als Liste exportieren, auf das Startkapital zurücksetzen
 
 test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Index, Kosten bei deiner Bank', async ({ page, context }, info) => {
   const errors = await start(page, context);
-  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 3000 : 4200 });
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 3000 : 5600 });
 
   // Märkte: a suggestion by kind goes into the list with one tap, and Undo takes it out again
   await page.goto('./#/kurse/maerkte');
@@ -1201,7 +1201,8 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   await expect(kosten.locator('[data-kosten-jahr]')).toBeVisible();
   await expect(kosten.locator('[data-kosten-jahr]')).toContainText(T('By your fee table'));
   await shot(page, info, 'kursblick-wunschliste');
-  // a step goes with a question and Undo
+  // a step goes with a question and Undo (the older notes with their own Undo, like «wish list created», have gone first)
+  await expect(page.getByRole('button', { name: T('Undo') })).toHaveCount(0, { timeout: 30_000 });
   await kosten.locator('[data-stufe="5000"] .x').click();
   await page.getByTestId('ask-delete').locator('.btn.del').click();
   await expect(kosten.locator('[data-stufe="5000"]')).toHaveCount(0);

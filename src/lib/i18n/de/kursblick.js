@@ -514,7 +514,7 @@ export default {
   // Kostenanalyse für deine Bank (Noah 30.11.2026)
   'Costs at your bank': 'Kosten bei deiner Bank',
   'Write the steps of the fee table of your bank, then Kursblick works out what each buy and sale costs. The table stays on your devices.': 'Schreib die Stufen der Gebührentabelle deiner Bank auf, dann rechnet Kursblick, was jeder Kauf und Verkauf kostet. Die Tabelle bleibt auf deinen Geräten.',
-  'Order': 'Auftrag',
+  'Order|kurs': 'Auftrag',
   'Fixed fee': 'Fixgebühr',
   'Plus percent': 'Plus Prozent',
   'above all': 'darüber',
@@ -523,7 +523,7 @@ export default {
   'Only this step goes from your fee table. You can undo this for a few seconds.': 'Nur diese Stufe verschwindet aus deiner Gebührentabelle. Du kannst das einige Sekunden lang rückgängig machen.',
   'What example orders cost': 'Was Beispielaufträge kosten',
   'Share of the order': 'Anteil am Auftrag',
-  'Add a step': 'Stufe hinzufügen',
+  'Add a step|kurs': 'Stufe hinzufügen',
   'Up to CHF (empty: above all)': 'Bis CHF (leer: darüber)',
   'Fixed fee in CHF': 'Fixgebühr in CHF',
   'Plus percent of the order': 'Plus Prozent vom Auftrag',
