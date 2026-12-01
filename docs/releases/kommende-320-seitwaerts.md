@@ -1,6 +1,6 @@
 # Kommende Rennen: kein seitliches Wackeln auf schmalen Handys
 
-PR (Nummer folgt beim Öffnen) · 01.12.2026 · Auftrag: Koordinator (Nachtlauf-Befund, Run 46621552865: Touren › Rennen liess sich bei 320 px Breite seitwärts schieben)
+PR 1971 · 01.12.2026 · Auftrag: Koordinator (Nachtlauf-Befund, Run 46621552865: Touren › Rennen liess sich bei 320 px Breite seitwärts schieben)
 
 ## Was ist neu
 - Nichts Sichtbares geändert bei normalen Handys, nur bei sehr schmalen Bildschirmen (320 px): Die Karte «Als Nächstes fällig» auf der Seite «Kommende» war dort 15 px breiter als der Bildschirm, darum rutschte die ganze Seite nach rechts. Die Karte passt sich jetzt der Breite an, der Text bricht um.
