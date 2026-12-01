@@ -84,6 +84,7 @@
     { key: 'move', name: t('Move|ring') },
     { key: 'mind', name: t('Mindful|ring') },
     { key: 'rest', name: t('Recovery|ring') },
+    { key: 'everyday', name: t('Everyday|ring') },
   ];
   const WIN_NAME = (d) => (d === 1 ? t('Day|window') : t('{n} days', { n: d }));
   // the goals the form edits: all year, or the chosen half of the season
@@ -446,6 +447,9 @@
   .icb.rest {
     color: var(--l3);
   }
+  .icb.everyday {
+    color: var(--ink-3);
+  }
   .icb[aria-pressed='true'] {
     border-color: currentColor;
     border-width: 2px;
@@ -458,6 +462,9 @@
   }
   .icb.rest[aria-pressed='true'] {
     background: var(--l3-soft);
+  }
+  .icb.everyday[aria-pressed='true'] {
+    background: var(--paper-2);
   }
   .goal {
     display: flex;

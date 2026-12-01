@@ -140,6 +140,10 @@
     background: var(--l3);
     border-color: var(--l3);
   }
+  .dots i.on.everyday {
+    background: var(--ink-3);
+    border-color: var(--ink-3);
+  }
   .future .dots {
     opacity: 0.5;
   }
