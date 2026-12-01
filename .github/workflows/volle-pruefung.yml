@@ -14,9 +14,9 @@ on:
     # 08:39 and 10:31 UTC (once 12:21), so the result came at noon, not in the morning. Now the start is set to the evening
     # (21:17 UTC = 22:17 in Zurich in winter); with the same delay it runs in the night and is done before the morning round at 08:00.
     - cron: '17 21 * * *'
-    # 01.12.2026 (Noah «sorge dafür, dass er morgen sicher läuft»): GitHub dropped the 21:17 start of 30.11. completely (no run at
-    # all; the nights before it came 5 to 6 hours late). Two safety starts in the morning: the job «guard» below lets them
-    # through only when no run has started in the last 10 hours, so the night is never run twice.
+    # 01.12.2026 (Noah «sorge dafür, dass er morgen sicher läuft»): GitHub started the 21:17 run of 30.11. only at 09:56 UTC (12.6 hours late;
+    # the nights before it came 5 to 6 hours late), so the result came at noon. Two safety starts in the morning: the job «guard» below
+    # lets a scheduled start through only when no run has started in the last 10 hours, so the night is never run twice.
     - cron: '47 4 * * *'
     - cron: '47 6 * * *'
   workflow_dispatch:

@@ -3,7 +3,7 @@
 PR #PRNR · 01.12.2026 · Auftrag: Noah «sorge dafür, dass er morgen sicher läuft»
 
 ## Was ist neu
-- Nichts Sichtbares geändert, nur der Ablauf der Nachtprüfung (`.github/workflows/volle-pruefung.yml`). GitHub hat den Start von 21:17 UTC am 30.11. ganz ausgelassen (kein Lauf, vorher kamen die Starts 5 bis 6 Stunden zu spät). Nun gibt es zwei Sicherheits-Starts am Morgen (04:47 und 06:47 UTC).
+- Nichts Sichtbares geändert, nur der Ablauf der Nachtprüfung (`.github/workflows/volle-pruefung.yml`). GitHub hat den Start von 21:17 UTC am 30.11. erst um 09:56 UTC am 1.12. gestartet (12,6 Stunden zu spät; vorher kamen die Starts 5 bis 6 Stunden zu spät), das Ergebnis kam erst am Mittag. Nun gibt es zwei Sicherheits-Starts am Morgen (04:47 und 06:47 UTC).
 - Ein neuer Wächter-Schritt `guard` lässt einen zeitgeplanten Start nur durch, wenn in den letzten 10 Stunden kein anderer Lauf begonnen hat (ein abgebrochener zählt nicht). So läuft die Nacht nie doppelt. Ein Start von Hand («Run workflow») geht immer durch. Ist ein Start nicht nötig, werden alle Jobs übersprungen und es gibt weder Bericht noch Meldung.
 
 ## Was fällt weg oder rutscht tiefer
