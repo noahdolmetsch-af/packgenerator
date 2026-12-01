@@ -8,7 +8,7 @@
  */
 import { db as appDb } from '../db.js';
 import { begin, end } from './capture.js';
-import { mainTable, countsOf, kindOfTable } from './kinds.js';
+import { mainTable, countsOf, kindOfTable, PIECE_RACE, PIECE_DREAM, PIECE_PACE, PIECE_GONE } from './kinds.js';
 
 /** More rows than this in one delete («delete all rides»): too big to keep, the 8 seconds of Undo have to do. */
 export const MAX_ROWS = 5000;
@@ -112,10 +112,16 @@ export async function restoreEntry(db, id) {
   for (const r of e.rows ?? []) (by[r.t] ??= []).push(r);
   const items = by[LIST] ?? [];
   delete by[LIST];
+  // pieces of settings records (the race of a tour, the link of a dream, the share in «Your pace», the Strava block list)
+  const pieces = [PIECE_RACE, PIECE_DREAM, PIECE_PACE, PIECE_GONE].flatMap((k) => by[k] ?? []);
+  for (const k of [PIECE_RACE, PIECE_DREAM, PIECE_PACE, PIECE_GONE]) delete by[k];
   const names = Object.keys(by);
+  // loaded before the transaction (a wait for something other than the database would close it)
+  const gpx = pieces.some((p) => p.t === PIECE_PACE) ? await import('../gpx.js') : null;
   let back = 0;
   let skipped = 0;
-  await db.transaction('rw', [...names.map((n) => db.table(n)), ...(items.length ? [db.settings] : []), db.trash], async () => {
+  await db.transaction('rw', [...names.map((n) => db.table(n)), ...(items.length || pieces.length ? [db.settings] : []), db.trash], async () => {
+    for (const p of pieces) (await putPiece(db, p, gpx)) ? back++ : skipped++;
     // an item of a list in a settings record goes to the end of that list again, unless one with its id is there
     for (const it of items) {
       const cur = (await db.settings.get(it.key))?.value;
@@ -140,6 +146,39 @@ export async function restoreEntry(db, id) {
     await db.trash.delete(id);
   });
   return { back, skipped, entry: e };
+}
+
+/** One piece back into its settings record, unless it is there again. → true when it was put back. */
+async function putPiece(db, p, gpx) {
+  if (p.t === PIECE_RACE) {
+    const cur = (await db.settings.get('races'))?.value ?? {};
+    const races = cur.races && typeof cur.races === 'object' ? cur.races : {};
+    if (races[p.key]) return false;
+    await db.settings.put({ key: 'races', value: { ...cur, races: { ...races, [p.key]: p.row } } });
+    return true;
+  }
+  if (p.t === PIECE_DREAM) {
+    const cur = (await db.settings.get('dreams'))?.value;
+    const list = Array.isArray(cur) ? cur : Array.isArray(cur?.dreams) ? cur.dreams : [];
+    const d = list.find((x) => x?.id === p.key);
+    if (!d || d.tripId) return false;
+    const next = list.map((x) => (x?.id === p.key ? { ...x, tripId: p.row } : x));
+    await db.settings.put({ key: 'dreams', value: Array.isArray(cur) ? next : { ...cur, dreams: next } });
+    return true;
+  }
+  if (p.t === PIECE_PACE) {
+    const cur = (await db.settings.get('pace'))?.value ?? null;
+    if ((cur?.rides ?? []).some((r) => r.id === p.row?.id)) return false;
+    await db.settings.put({ key: 'pace', value: gpx.addToPace(cur, p.row) });
+    return true;
+  }
+  if (p.t === PIECE_GONE) {
+    const cur = (await db.settings.get('stravaGone'))?.value ?? [];
+    if (!cur.map(String).includes(String(p.key))) return false;
+    await db.settings.put({ key: 'stravaGone', value: cur.filter((x) => String(x) !== String(p.key)) });
+    return true;
+  }
+  return false;
 }
 
 /** Deletes entries for good. */

@@ -19,6 +19,7 @@
    * settings 'pastView'). On a phone each trip is a card with these values. Under the table «In Zahlen»: 10
    * blocks in 4 groups that follow the period and filters (review/InZahlen.svelte).
    */
+  import ZeilenMenu from '../lib/touren/ZeilenMenu.svelte';
   import MemoryTripSheet from '../lib/tourenc/MemoryTripSheet.svelte'; // Touren c 67
   import NeulandLine from '../lib/wohl/NeulandLine.svelte'; // Paket P #253 «Neuland im Jahresheft»
   import DreamsDoneLine from '../lib/dreams/DreamsDoneLine.svelte'; // Träume und Neuland N17 «Erfüllte Träume»
@@ -155,7 +156,7 @@
     }
   }
   const scope = $derived([PERIODS.find((p) => p.key === mode)?.name, art === 'all' && st === 'all' && !q.trim() ? t('all trips') : t('filtered')].filter(Boolean).join(', '));
-  const nCols = $derived(cols.length + 3);
+  const nCols = $derived(cols.length + 4);
   let c1 = $state(200);
 
   // the Art list closes on Escape and on a tap outside
@@ -277,6 +278,7 @@
               <th scope="col" class="stc">{t('State|trip')}</th>
               {#each cols as c (c.key)}<th scope="col" class:n={c.n} data-col={c.key}>{t(c.head)}</th>{/each}
               <th scope="col" class="go"><span class="sr">{t('Open')}</span></th>
+              <th scope="col" class="mn"><span class="sr">{t('More')}</span></th>
             </tr>
           </thead>
           {#each groups as g (g.month)}
@@ -324,6 +326,7 @@
                       <a class="chev" href={r.href} onclick={() => go(r)} tabindex="-1" aria-label={t('Open {trip}', { trip: r.title })}><ChevronRight size={20} aria-hidden="true" /></a>
                     {/if}
                   </td>
+                  <td class="mn"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} /></td>
                 </tr>
                 {#if openC === r.id && on('comment') && v?.comment.state === 'text'}
                   <tr class="cmt" data-comment-for={r.id}>
@@ -726,6 +729,12 @@
     text-align: right;
     white-space: nowrap;
   }
+  /* «Touren und Fahrten löschen»: the menu «⋯» at the end of a row */
+  .tt .mn {
+    width: 44px;
+    padding: 0;
+    text-align: right;
+  }
   .tt td.go a.chev {
     display: inline-grid;
     place-items: center;
@@ -774,6 +783,19 @@
     .tt tbody tr > * {
       padding: 0;
       border: 0;
+    }
+    /* the menu «⋯» sits at the top right of the card, the name keeps clear of it */
+    .tt tbody tr:not(.mrow):not(.cmt) {
+      position: relative;
+    }
+    .tt td.mn {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      width: auto;
+    }
+    .tt tbody th.first {
+      padding-right: 40px;
     }
     .tt .mrow,
     .tt .mrow th {
