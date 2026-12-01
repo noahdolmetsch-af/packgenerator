@@ -90,13 +90,10 @@ test('E5, E6: the day ride takes the bike of the last trip; every day ride is li
   const second = made.map((x) => x.title).find((x) => x !== title);
   expect(second).toBe(`${title} (2)`);
 
-  // Today lists both: v0.46.0 the trip card with its "+N more trips" list (In progress).
+  // Today (30.11.2026, changed on purpose, Noah «2a»): ONE tour card, «My tour»; the other trips are one line in it that leads to Touren
   await page.goto('./#/');
-  await page.locator('section.trip button.pill').click();
-  const list = page.getByRole('dialog', { name: new RegExp(T('In progress')) });
-  await expect(list).toContainText(second);
-  await expect(list).toContainText(title);
-  await page.keyboard.press('Escape');
+  await expect(page.locator('section.trip')).toHaveCount(0);
+  await expect(page.locator('[data-meinetour-more] a')).toHaveAttribute('href', '#/trips');
   // In Pack's trip chooser too.
   await page.goto('./#/pack');
   // wait until the chooser is filled; allTextContents() does not wait by itself

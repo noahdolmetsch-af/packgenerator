@@ -18,17 +18,19 @@
   import { habitsOf, normHabits, refKey } from './habits.js';
   import { t } from '../i18n.svelte.js';
 
-  let { today, cfg = null, onpick = null } = $props();
+  // Heute entdoppeln (Noah 30.11.2026 «2a»): the meditation stands once, in «Für heute»; skipMed leaves its card out here.
+  let { today, cfg = null, onpick = null, skipMed = false } = $props();
 
   const fq = $derived(flowQuery(today));
   const rq = $derived(routineQuery(today));
   const states = $derived($fq ? flowStates($fq.acts, $fq.log, today, $fq.tripDays) : []);
   const items = $derived($rq?.routine.items ?? []);
-  const refs = $derived($fq && $rq ? habitsOf(cfg, states.map((s) => s.act), items, isMedAct) : []);
+  const allRefs = $derived($fq && $rq ? habitsOf(cfg, states.map((s) => s.act), items, isMedAct) : []);
+  const refs = $derived(skipMed ? allRefs.filter((r) => !(r.kind === 'act' && isMedAct(stOf(r.id)?.act))) : allRefs);
   const stOf = (id) => states.find((s) => s.act.id === id) ?? null;
   const itemOf = (id) => items.find((x) => x.id === id) ?? null;
   /** chosen on purpose, but nothing left to show */
-  const empty = $derived(!!$fq && !!$rq && normHabits(cfg) !== null && !refs.length);
+  const empty = $derived(!!$fq && !!$rq && normHabits(cfg) !== null && !allRefs.length);
 </script>
 
 <div class="hw">

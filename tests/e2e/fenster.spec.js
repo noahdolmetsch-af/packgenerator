@@ -41,7 +41,7 @@ test('the evening before a trip: a window with Pack now, Later for one hour, Not
   // «Später»: away, the trip card stays on Heute; back after one hour
   await win.locator('[data-window-later]').click();
   await expect(win).toBeHidden();
-  await expect(page.locator('[data-tile="trip"]').first()).toBeVisible();
+  await expect(page.locator('[data-tile="trip"], [data-tile="meinetour"]').first()).toBeVisible(); // «My tour» holds the trip (Noah 30.11.2026 «2a»)
   await at(page, `${D0}T18:30`);
   await expect(page.locator('[data-section="greeting"]')).toBeVisible();
   await expect(win).toBeHidden();

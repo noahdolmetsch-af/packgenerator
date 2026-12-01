@@ -10,6 +10,7 @@ import DE from '../../src/lib/i18n/de/index.js';
 import { tripStates, stateCounts, STATES, STATE_NAMES } from '../../src/lib/tripstate.js';
 import { importAndSettle, settle } from './settle.js';
 import { openShort } from './kurz-open.js';
+import { withoutMeineTour } from './wall-fixture.js';
 
 const FIX = fileURLToPath(new URL('../fixtures/gesamttest/test_data_gtp_daten.json', import.meta.url));
 const TODAY = '2026-10-13'; // a Tuesday without a ride: Today does not move on to «On the way»
@@ -161,6 +162,7 @@ test('Heute: the next trip with «Geplant», an open debrief with «Abgeschlosse
   await start(page, context);
   await page.goto('./#/');
   await settle(page);
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   const card = page.locator('section.trip');
   await expect(card.locator('.kl .tst')).toHaveAttribute('data-state', 'plan');
   await expect(card.locator('.kl .tst')).toHaveText(T('Planned|state'));

@@ -790,7 +790,12 @@
   // «Heute wichtig» keeps only what is to be done
   // «Gut gemacht» (Noah 20.10.2026 «5a»: one quiet line): only the first congratulation shows
   const cheers = $derived(allImportant.filter((r) => r.tone === 'party').slice(0, 1));
-  const important = $derived(allImportant.filter((r) => r.tone !== 'party'));
+  // Noah 30.11.2026 «3a» (Gesamttest: «Heute sind 4 Dinge dran» meinte Technik): what the app needs for itself (backup, browser space, sync, inbox) waits under Ich › «Wartet auf dich», not in
+  // «Jetzt dran». Only when something urgent waits (no backup, changes not sent) Heute shows one quiet line (`appWait`).
+  const isAppRow = (r) => r.key === 'backup' || r.key === 'backupfrom' || r.key === 'inbox' || String(r.key).startsWith('z:');
+  const important = $derived(allImportant.filter((r) => r.tone !== 'party' && !isAppRow(r)));
+  const appUrgent = $derived(allImportant.filter((r) => r.key === 'backup' || r.key === 'z:unsent'));
+  const appWait = $derived(appUrgent.length ? { text: appUrgent[0].short ?? appUrgent[0].text, more: appUrgent.length - 1, href: '#/me' } : null);
   const compassStep = $derived(todayStep(compassOf(S[COMPASS_KEY]), today));
   const wegStep = $derived(wegTodayStep(wegOf(S[WEG_KEY]), today));
   const planToday = $derived(planDueToday(S[WEEKPLAN_KEY], S[WEEKLOG_KEY], today, trainingSessionsOf(S[TRAINING_PLAN_KEY], teamSessions(spPrefsOf(S[SP_KEY])))));
@@ -841,6 +846,8 @@
   const nachtragActs = $derived($medQ ? flowStates($medQ.acts, $medQ.log, today, $medQ.tripDays).filter((x) => !x.resting).map((x) => x.act) : []);
   const medSt = $derived($medQ ? (flowStates($medQ.acts, $medQ.log, today, $medQ.tripDays).find((x) => isMedAct(x.act) && !x.act.paused) ?? null) : null);
   let medOpen = $state(false);
+  // Noah 30.11.2026 «2a»: the meditation stands once on Heute, in «Für heute» (variant C, docs/decisions/fuer-heute.md); its card, its tile and its row leave the rest
+  const medInFuer = $derived(!editing && ready && !emptyDevice && !!medSt);
   // the ready activities (meditation …) are written on the first start, as the tile «Im Flow» did before
   $effect(() => {
     if ($medQ) seedIfNeeded($medQ);
@@ -850,7 +857,7 @@
     const rows = [];
     // «Heute neu» N2: with «Your body today» on the wall the check lives there, with the Aktiv tiles meditation too
     if (abDue && !roundOpen && !(on('body') && !on('heutecheck'))) rows.push({ key: 'check', tone: 'now', ic: ClipboardList, text: tn(abDue, abEvening ? 'Evening check · {n} question' : afterMorning(stampOf()) ? 'Open from this morning · {n} question' : 'Morning check · {n} question', abEvening ? 'Evening check · {n} questions' : afterMorning(stampOf()) ? 'Open from this morning · {n} questions' : 'Morning check · {n} questions'), act: { label: t('Start|round'), run: () => (abAsk = true) } });
-    if (medSt && !medSt.todayDone && !night && !on('acts')) rows.push({ key: 'med', tone: 'now', ic: Flower2, text: t('Meditation, like last time'), act: { label: t('Start|meditation'), run: () => (medOpen = true) } });
+    if (medSt && !medInFuer && !medSt.todayDone && !night && !on('acts')) rows.push({ key: 'med', tone: 'now', ic: Flower2, text: t('Meditation, like last time'), act: { label: t('Start|meditation'), run: () => (medOpen = true) } });
     if (suggestion && !night && !isHidden({ key: 'idea' }, S[ROWS_KEY], today)) rows.push({ key: 'idea', tone: 'now', ic: BikeIcon, text: t('Idea: ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name }), act: { label: t('Quick start'), run: startQuick }, ...(bikes.length > 1 ? { act2: { label: t('Other bike'), run: nextBike, quiet: true } } : {}) });
     return rows;
   });
@@ -983,7 +990,9 @@
     if (ds.length) refreshDreamWx(db, ds, place).catch(() => {});
   });
   // «Tour nur einmal», step 3b (Noah 17.11.2026 «1-5a»): the big trip card is away while «My tour» says the same tour (one trip, no debrief question, no route profile)
-  const tripMerged = $derived(tourOnce && cardTrips.length === 1 && !!shown && shown.id === bildTrip?.id && !ask && !prof);
+  // Noah 30.11.2026 «2a» (Gesamttest: «die Tour zweimal»): one tour card on Heute also with several tours; the others are one quiet line in «Meine Tour»
+  const tripMerged = $derived(tourOnce && !!shown && shown.id === bildTrip?.id && !ask && !prof);
+  const moreTours = $derived(Math.max(0, cardTrips.length - 1));
   const quiet = $derived([...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
   const shownWall = $derived(editing ? hideTiles(wall, hiddenTiles) : joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet]), !!near)));
   // Paket Q #74 (Noah 19.10.2026 «4a»): the wall follows the time of day; while editing the stored order shows
@@ -1180,6 +1189,9 @@
     get tipUsed() { return tipUsed; },
     get tomorrowTrip() { return tomorrowTrip; },
     get tripMerged() { return tripMerged; },
+    get moreTours() { return moreTours; },
+    get medInFuer() { return medInFuer; },
+    get appWait() { return appWait; },
     get tripsDone() { return tripsDone; },
     get used() { return used; },
     get visits() { return visits; },

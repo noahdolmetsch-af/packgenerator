@@ -23,8 +23,9 @@
   // card: meineTour(...) of Heute (null: no planned tour, the tile is away then); trip: the tour it is about
   // season: «Your moment» is away because it is about this tour (Noah 17.11.2026 «1-5a»): its line «Fits now» comes here
   // bild: the picture of Heute ({ line, mood, weather, href, onopen }) at the top of the card, or null (Noah 17.11.2026 «1-5a»: «My tour» holds picture and tour)
+  // more: how many further tours are planned; they have no second card on Heute (Noah 30.11.2026 «2a»: one tour card), one quiet line leads to them
   // pack: { packed, weight } of this tour while the big trip card is away (Noah 17.11.2026 «1-5a», step 3b): how far the packing is, the base weight and the way to the packing list
-  let { trip, card, now = new Date(), today = '', season = false, bild = null, pack = null } = $props();
+  let { trip, card, now = new Date(), today = '', season = false, bild = null, pack = null, more = 0 } = $props();
   // «On the way» mode (step 7a): only on when the user switched it on for THIS tour (a tap, never by itself)
   let modeValue = $state(undefined);
   $effect(() => {
@@ -89,6 +90,7 @@
       <p class="hint"><button type="button" class="quiet" onclick={() => switchOn(trip.id)} data-meinetour-on>{t('Switch on on-the-way mode')}</button></p>
     {/if}
     {#if season && today}<SeasonNow {today} compact />{/if}
+    {#if more > 0}<p class="hint" data-meinetour-more><a href="#/trips" onclick={(e) => go(e, '#/trips')}>{tn(more, 'One more tour planned', '{n} more tours planned')} ›</a></p>{/if}
     <p class="all"><a href={card.pfad} data-meinetour-all>{t('All steps')} ›</a></p>
   </section>
 {/if}
