@@ -1,6 +1,6 @@
 # Eine freiwillige Erinnerung aufs Handy
 
-PR #<Nummer> · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Teil D der Datenanalyse («Eine freiwillige Erinnerung aufs Handy»)
+PR #1965 · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Teil D der Datenanalyse («Eine freiwillige Erinnerung aufs Handy»)
 
 ## Was ist neu
 - Heute › «Frage des Moments»: Am Abend, wenn die Fragen beantwortet sind und du an drei Abenden geantwortet hast, steht einmal die Zeile «Dich jeden Abend um 20:30 erinnern? Eine Mitteilung, ein Tipp, sonst nichts.» mit «Ja, erinnern» und «Nein, danke». Die Zeit liegt 15 Minuten vor deiner üblichen Antwortzeit (Schritt 15 Minuten, zwischen 18:00 und 22:45). «Nein, danke» fragt nach 30 Tagen wieder.
