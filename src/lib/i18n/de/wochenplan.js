@@ -247,7 +247,7 @@ export default {
   '{n} units like last week.': '{n} Einheiten wie letzte Woche.',
   'You moved them then, so the plan proposes them here again. Pull or move them as you like.': 'Du hast sie damals verschoben, darum schlägt der Plan sie hier wieder vor. Zieh oder verschieb sie, wie es dir passt.',
   'Your normal week. Tap a place to change it or pull it to another day.': 'Deine normale Woche. Tipp auf einen Platz zum Ändern oder zieh ihn auf einen anderen Tag.',
-  'Your normal week. Tap a place to change it.': 'Deine normale Woche. Tipp auf einen Platz, um ihn zu ändern.',
+  'Your normal week. Tap a place to change it, or press and hold it and pull it onto another day.': 'Deine normale Woche. Tipp auf einen Platz, um ihn zu ändern, oder drück lange darauf und zieh ihn auf einen anderen Tag.',
   'of {n} h goal': 'vom Ziel von {n} Std.',
   'The week holds your goals.': 'Die Woche hält deine Ziele.',
   'Some places do not fit together. «Week» shows which.': 'Einige Plätze passen nicht zusammen. Unter «Woche» siehst du, welche.',

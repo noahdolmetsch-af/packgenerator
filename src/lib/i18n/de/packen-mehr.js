@@ -7,5 +7,5 @@ export default {
   'Packing made easier': 'Packen leichter machen',
   'Learn from it': 'Daraus lernen',
   'Bike care, charging, papers, check-in, shopping list': 'Velopflege, Laden, Papiere, Check-in, Einkaufsliste',
-  'Ballast, earlier tours, packing time': 'Ballast, frühere Touren, Packzeit',
+  'Earlier tours, packing time': 'Frühere Touren, Packzeit',
 };
