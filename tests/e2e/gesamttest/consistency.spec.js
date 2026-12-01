@@ -9,7 +9,7 @@
 //   (v0.46.0 has no Trips tile with "Past trips (n)" any more).
 import { test, expect } from '@playwright/test';
 import { start, table, fixture, tr, esc, openData } from './lib.js';
-import { flowSeeded, putWall } from '../wall-fixture.js';
+import { flowSeeded, putWall, withoutMeineTour } from '../wall-fixture.js';
 import { openViews } from '../gearmenu.js';
 
 const T = tr('de');
@@ -124,15 +124,14 @@ test('notes, gear and past trips: the same counts everywhere', async ({ page, co
   // "Me, Inbox: n to sort" (v0.76.0: «Ich» took the place of «More»)
   // (since 21.11.2026 the label may end with the state of the sync: «. Sync is off»)
   await expect(page.locator('a.me')).toHaveAttribute('aria-label', new RegExp(`^${T('Me, Inbox: {n} to sort', { n: open }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\. .+)?$`));
-  // Today, "Important today": n notes to sort (v0.46.0: a row, maybe below "Show all")
-  // The rows of "Important today" arrive one source after the other, so "Show all" can appear after the
-  // first look: open it whenever it is there and closed, until the inbox row shows.
-  const more = page.locator('[data-section="today"] button.more');
-  const inboxRow = page.locator('[data-section="today"] li[data-row="inbox"] .tx');
-  await expect(async () => {
-    if ((await more.count()) && (await more.getAttribute('aria-expanded')) === 'false') await more.click();
-    await expect(inboxRow).toHaveText(T('{n} notes to sort', { n: open }).trim(), { timeout: 1000 });
-  }).toPass({ timeout: 15000 });
+  // Heute entdoppeln (Noah 30.11.2026 «3a»): the notes to sort are an app hint; they wait under Me, «Waiting for you»,
+  // not in «Important today». Today says each thing once, so the row is not there.
+  await expect(page.locator('[data-section="today"] li[data-row="inbox"]')).toHaveCount(0);
+  await page.goto('./#/me');
+  if (open) {
+    await expect(page.locator('[data-section="waiting"] li[data-wait="inbox"] b')).toHaveText(T(open === 1 ? 'Inbox: {n} note to file' : 'Inbox: {n} notes to file', { n: open }));
+  }
+  await page.goto('./#/');
 
   // Today's "Your data" and "Weigh" (what waits to be weighed) vs the stored data and the Gear page
   const items = await table(page, 'items');
@@ -220,6 +219,7 @@ test('trip weight: the small line on Today = the trip head', async ({ page, cont
   const errors = await start(page, context, info);
   await page.goto('./#/');
   await page.reload();
+  await withoutMeineTour(page); // the big trip card stands without «My tour» (Noah 30.11.2026 «2a»)
   const card = page.locator('section[data-section="trip"]');
   await expect(card).toBeVisible();
   const line = card.locator('[data-pack-weight]');

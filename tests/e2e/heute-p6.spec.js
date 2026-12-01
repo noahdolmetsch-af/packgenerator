@@ -29,7 +29,8 @@ test.describe('P6 Heute erganzen', () => {
     expect(wall.indexOf('body')).toBe(wall.indexOf('now') + 1); // the body band right under the heading of «Jetzt»; «Heute abhaken» stands above the wall (Noah 23.11.2026 «1a 2a»)
     for (const id of ['body', 'acts', 'balance', 'strava']) expect(o, id).toContain(id);
     expect(o.indexOf('strava')).toBeGreaterThan(o.indexOf('balance'));
-    await expect(page.locator('[data-tile="meditation"]').getByText(T('Meditation')).first()).toBeVisible();
+    // Heute entdoppeln (Noah 30.11.2026 «2a», changed on purpose): the meditation stands once, in «For today»; its tile has no card of its own
+    await expect(page.locator('[data-tile="meditation"] [data-med-card]')).toHaveCount(0);
     await expect(page.locator('[data-tile="strava"]')).toBeVisible();
     await expect(page.locator('[data-section="balance"] svg').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);

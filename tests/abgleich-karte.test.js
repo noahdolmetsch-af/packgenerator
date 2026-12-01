@@ -36,7 +36,8 @@ describe('the map: what goes to the other device, what stays', () => {
   });
 
   it('every file that keeps something in the browser storage (localStorage, sessionStorage) is named with its kind', () => {
-    const used = walk('src').filter(usesStorage).map(rel).sort();
+    // .gen.js files are text the build writes from the releases (they may talk about the storage)
+    const used = walk('src').filter((f) => !f.endsWith('.gen.js')).filter(usesStorage).map(rel).sort();
     const missing = used.filter((f) => !Object.hasOwn(GERAET_DATEIEN, f));
     expect(missing, `new use of localStorage/sessionStorage: add the file to GERAET_DATEIEN (sync/geraet.js) with its kind, or keep the choice in the database (a setting) so it reaches the other device: ${missing.join(', ')}`).toEqual([]);
     const gone = Object.keys(GERAET_DATEIEN).filter((f) => !used.includes(f));

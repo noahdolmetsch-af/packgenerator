@@ -9,6 +9,7 @@ import { newButton } from './newbutton.js';
 import { PLACES, SIDE_PLACES, BAR_PLACES } from '../../src/lib/nav.js';
 import { REMOVED_0155 } from '../../src/lib/home/tiles.js';
 import { openData, settle } from './settle.js';
+import { withoutMeineTour } from './wall-fixture.js';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
 
 const tr = (lang) => (en, vars) => {
@@ -130,6 +131,7 @@ for (const [soon, button, step, wx] of [['2026-10-08', 'Pack|stage', 'Pack|stage
     // Pack last showed the other trip
     await page.evaluate(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_later'));
     await page.goto('./#/');
+    await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
     const band = page.getByRole('region', { name: 'test_data_gtp_ sooner' });
     await expect(band).toBeVisible();
     // exactly one strong button in the band (v0.101.0: the other ways are light framed buttons)
