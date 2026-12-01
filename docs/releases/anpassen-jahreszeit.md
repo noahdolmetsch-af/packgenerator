@@ -1,6 +1,6 @@
 # Test «Anpassen» hängt nicht mehr am Datum
 
-PR siehe Titel · 01.12.2026 · Auftrag: Bündler (main rot seit dem Pages-Bau nach PR 1950); Thread «Packen nach Taschen am Bike ausbauen»
+PR #1955 · 01.12.2026 · Auftrag: Bündler (main rot seit dem Pages-Bau nach PR 1950); Thread «Packen nach Taschen am Bike ausbauen»
 
 Nichts Sichtbares geändert, nur ein Test.
 
