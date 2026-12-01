@@ -71,6 +71,7 @@ function weekRows() {
 async function open(page, context, at) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
+    globalThis.__pgCardsOpen = true; // Auswerten › Woche: the cards after the first start as one line (01.12.2026); this spec looks at them
     localStorage.setItem('lang', 'de');
     if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
   });

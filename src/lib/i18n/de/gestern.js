@@ -21,6 +21,7 @@ export default {
   'An observation, not a cause.': 'Eine Beobachtung, keine Ursache.',
   'Sport|gk': 'Sport',
   'Rest|gk': 'Erholung',
+  'Everyday|gk': 'Alltag',
   'Outdoors yesterday: {m} min, day {n} of {total}. {s}': 'Draussen gestern: {m} Min., Tag {n} von {total}. {s}',
   'Outdoors yesterday: {m} of {goal} min, day {n} of {total}.': 'Draussen gestern: {m} von {goal} Min., Tag {n} von {total}.',
   'Outdoors yesterday: 0 min, day {n} of {total}. Catch up today?': 'Draussen gestern: 0 Min., Tag {n} von {total}. Heute nachholen?',

@@ -82,3 +82,23 @@ test('eine Seite, die ihre Adresse mit replaceState umschreibt, behält ihre Ste
   await expect.poll(() => scrollY(page), { timeout: 8000 }).toBeGreaterThan(before - 120);
   expect(await scrollY(page)).toBeLessThan(before + 120);
 });
+
+test('die App vom Symbol (Adresse ohne #) merkt sich die Stelle von Heute: Zurück zeigt sie wieder', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./?test'); // start_url of the installed app: no hash at all
+  await ready(page);
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(3000);
+  await settled(page, height);
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(1400);
+  const y0 = await scrollY(page);
+  await page.evaluate(() => {
+    location.hash = '#/week';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(3000);
+  await settled(page, scrollY);
+  const y1 = await scrollY(page);
+  expect(Math.abs(y1 - y0), `Zurück landet bei ${y1} statt bei ${y0}`).toBeLessThan(120);
+});

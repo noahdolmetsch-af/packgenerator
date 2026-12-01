@@ -191,6 +191,9 @@
   .done.rest .dot {
     background: var(--l3);
   }
+  .done.everyday .dot {
+    background: var(--ink-3);
+  }
   .open .dot {
     width: 14px;
     height: 14px;

@@ -19,6 +19,7 @@ function ticks() {
 async function open(page, context) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => { globalThis.__pgCardsOpen = true; }); // Auswerten › Woche: the cards after the first start as one line (01.12.2026); this spec looks at them
   await page.clock.install({ time: new Date(D0) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -104,6 +105,7 @@ test('Haken-Verlauf: 30 days, 3 months and a year, and the choice stays', async 
 test('Haken-Verlauf: without any tick it says so and points to Heute', async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => { globalThis.__pgCardsOpen = true; }); // Auswerten › Woche: the cards after the first start as one line (01.12.2026); this spec looks at them
   await page.clock.install({ time: new Date(D0) });
   await page.goto('./#/flow');
   await ready(page);

@@ -52,7 +52,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     let min = num(e.min) ?? s.movingMin ?? null;
     let minQuelle = min ? 'gemessen' : null;
     // counted amounts (push-ups) and the ride to work have no time to estimate
-    const estimable = act && !(act.perTap > 1) && q !== 'weg';
+    const estimable = act && !(act.perTap > 1) && q !== 'weg' && act.ring !== 'everyday'; // «Alltag» (brushing teeth) gets no minutes
     if (!min && estimable) {
       // «Nur abhaken»: the tick counts as a tick, no minutes are assumed
       if (!usualFor(usual, e.actId, act).only) {

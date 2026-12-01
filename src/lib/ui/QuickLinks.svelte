@@ -6,11 +6,14 @@
    * «Touren sichtbar» / «Alltag sichtbar» (Noah 24.10.2026 «1a 2b 3a»): a chip can also do something on the page:
    * { onclick } runs it, { jump: 'css selector' } scrolls to that part of the page. A jump chip shows only while its
    * part is on the page (some parts come only in some situations).
+   * { jump, card } (Auswerten › Woche, 01.12.2026): the part sits in a folded card (CardFold, id `card`); the chip is always there, a tap opens the
+   * card, waits until the part is drawn and then jumps.
    */
+  import { setCardOpen } from './CardFold.svelte';
   let { links = [], label = '' } = $props();
 
   let present = $state(new Set());
-  const jumps = $derived(links.filter((l) => l.jump).map((l) => l.jump));
+  const jumps = $derived(links.filter((l) => l.jump && !l.card).map((l) => l.jump));
   $effect(() => {
     if (!jumps.length) return;
     const look = () => (present = new Set(jumps.filter((s) => document.querySelector(s))));
@@ -26,9 +29,16 @@
       cancelAnimationFrame(raf);
     };
   });
-  const shown = $derived(links.filter((l) => !l.jump || present.has(l.jump)));
+  const shown = $derived(links.filter((l) => !l.jump || l.card || present.has(l.jump)));
 
-  function jump(sel) {
+  /** The part of a folded card: open the card, wait (up to 2 s) until the part is drawn. */
+  async function appear(sel, card) {
+    if (document.querySelector(sel)) return;
+    await setCardOpen(card, true);
+    for (let i = 0; i < 120 && !document.querySelector(sel); i++) await new Promise((r) => requestAnimationFrame(r));
+  }
+  async function jump(sel, card) {
+    if (card) await appear(sel, card);
     const el = document.querySelector(sel);
     if (!el) return;
     if (el.tagName === 'DETAILS') el.open = true; // a fold opens, so what the chip names is visible
@@ -43,7 +53,7 @@
 {#if shown.length}
   <nav class="ql" aria-label={label} data-quick-links>
     {#each shown as l (l.key ?? l.href ?? l.jump)}
-      {#if l.jump}<button type="button" onclick={() => jump(l.jump)} data-quick={l.key}>{l.label}</button>
+      {#if l.jump}<button type="button" onclick={() => jump(l.jump, l.card)} data-quick={l.key}>{l.label}</button>
       {:else if l.onclick}<button type="button" onclick={l.onclick} data-quick={l.key}>{l.label}</button>
       {:else}<a href={l.href} data-quick={l.key}>{l.label}</a>{/if}
     {/each}
