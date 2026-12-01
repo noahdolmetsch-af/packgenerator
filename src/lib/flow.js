@@ -9,7 +9,7 @@
  * tap counts as one ride (5a); Sauna is Erholung, fixed (6b).
  *
  * An activity:
- *   { id, name, nameDe?, icon, ring: 'move'|'mind'|'rest', order, perTap, minMin, paused,
+ *   { id, name, nameDe?, icon, ring: 'move'|'mind'|'rest'|'everyday', order, perTap, minMin, paused,
  *     goals: [{ id, label?, labelDe?, count, days }],         all year, or the summer goals with a season
  *     season: null | { summer: [months 1-12], winter: [goals] }, the winter goals ([] = rests)
  *     counts: ['commute' | 'trip' | <another activity id>] }   «zählt auch»
@@ -18,10 +18,12 @@
 
 import { shiftDays, dayNum } from './daymath.js';
 
-export const RINGS = ['move', 'mind', 'rest'];
+export const RINGS = ['move', 'mind', 'rest', 'everyday'];
+/** «Alltag» (Noah 01.12.2026 «zähneputzen ist keine sportart»): a habit that is ticked and has its streak, but counts as no sport, no active minutes and no recovery. It has no ring of its own. */
+export const EVERYDAY = 'everyday';
 /** The ring colours are tokens of app.css (no new colours). */
-export const RING_COLOUR = { move: 'var(--hi)', mind: 'var(--accent)', rest: 'var(--l3)' };
-export const RING_SOFT = { move: 'var(--hi-soft)', mind: 'var(--accent-soft)', rest: 'var(--l3-soft)' };
+export const RING_COLOUR = { move: 'var(--hi)', mind: 'var(--accent)', rest: 'var(--l3)', everyday: 'var(--ink-3)' };
+export const RING_SOFT = { move: 'var(--hi-soft)', mind: 'var(--accent-soft)', rest: 'var(--l3-soft)', everyday: 'var(--paper-2)' };
 /** The windows offered in the editor (days). */
 export const WINDOWS = [1, 7, 10, 30];
 export const SEED_KEY = 'flowSeeded';
@@ -246,7 +248,7 @@ export const ringFill = (r) => (r?.of ? Math.min(1, r.n / r.of) : 0);
  * nameOf gives an activity's or a goal's name in the current language.
  */
 export function summary(states = []) {
-  const list = states.filter((s) => !s.resting && s.act.ring !== 'mind' && !s.daily);
+  const list = states.filter((s) => !s.resting && s.act.ring !== 'mind' && s.act.ring !== EVERYDAY && !s.daily);
   const met = list.filter((s) => s.met).map((s) => s.act);
   const missing = [];
   for (const s of list.filter((x) => !x.met)) {
