@@ -2,8 +2,8 @@
 export default {
   'Goes along:': 'Geht mit:',
   'Stays:': 'Bleibt:',
-  '{n} thing on the packing list': '{n} Teil auf der Packliste',
-  '{n} things on the packing list': '{n} Teile auf der Packliste',
+  '{n} thing on the packing list': '{n} Ding auf der Packliste',
+  '{n} things on the packing list': '{n} Dinge auf der Packliste',
   'the debrief': 'der Rückblick',
   'the race entry': 'der Rennen-Eintrag',
   'the link to your dream "{name}" (the dream is free again)': 'die Verbindung zu deinem Traum «{name}» (der Traum ist wieder frei)',
