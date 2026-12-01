@@ -47,6 +47,12 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   await expect(strip.locator('[data-quick-scale]')).toHaveCount(1);
   await strip.locator('[data-step="6"]').click();
   await expect.poll(async () => (await read(page, 'abAnswers')).map((r) => r.id)).toContain(`ab-kern-erholung.akku-${D0}`);
+  // 2b. «Sofort sehen, was die Antwort bringt»: one quiet line names the link that is waiting for days, and opens Zusammenhänge
+  const wait = strip.locator('[data-moment-wait]');
+  await expect(wait).toBeVisible();
+  await expect(wait).toContainText(/Noch \d+ Tage? bis .+ gegen .+/);
+  await expect(wait).toHaveAttribute('href', '#/me/insights');
+  await shot(page, info, 'frage-moment-wirkung');
   // 3. thanks and the way to the round
   await expect(strip).toHaveAttribute('data-moment-state', 'done');
   await expect(strip.locator('[data-moment-thanks]')).toBeVisible();

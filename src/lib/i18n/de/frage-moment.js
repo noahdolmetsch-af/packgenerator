@@ -12,4 +12,6 @@ export default {
   'Satisfaction|short': 'Zufriedenheit',
   '{name} {v}': '{name} {v}',
   '{name} {v} · your usual {u}': '{name} {v} · dein Übliches {u}',
+  'Still {n} day until {a} against {b}': 'Noch {n} Tag bis {a} gegen {b}',
+  'Still {n} days until {a} against {b}': 'Noch {n} Tage bis {a} gegen {b}',
 };
