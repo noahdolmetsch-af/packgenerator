@@ -56,6 +56,7 @@
   import BlockPreview from '../lib/folgen/BlockPreview.svelte'; // Paket B «Folgen vorher sehen»
   import TemplateDialog from '../lib/pack/TemplateDialog.svelte';
   import PackDay from '../lib/pack/PackDay.svelte';
+  import PackenLernt from '../lib/pack/PackenLernt.svelte';
   import ShopList from '../lib/pack/ShopList.svelte';
   import StarterList from '../lib/pack/StarterList.svelte'; // Paket H «1a»: the suggestion list per sport
   import AbroadCard from '../lib/alltag/AbroadCard.svelte'; // Paket V: emergency numbers, travel insurance, currency abroad
@@ -105,7 +106,7 @@
   import { dayRidePlan, buildBikeTrip, fetchHomeForecast, forecastPreset, rideDate, homeOf, noWx } from '../lib/dayride.js';
   import { quickStart } from '../lib/quickstart.js';
   import { homeForecast } from '../lib/home-weather.js';
-  import { packBadges, ballast, leaveAtHome, keepOnTrip } from '../lib/packhints.js';
+  import { packBadges, leaveAtHome, keepOnTrip } from '../lib/packhints.js';
   import { t, tn, num, locale, nameOf, bagName, dateOf } from '../lib/i18n.svelte.js';
   import { targetPressure, pressureText } from '../lib/bikespecs.js';
   import { comesOf } from '../lib/gear/comes.js';
@@ -131,7 +132,6 @@
   // v0.19.5 (F4, answer 3a): short badges per item, the sentence behind them on tap.
   const badges = $derived(trip ? packBadges(trip, $tripsQ ?? [], $debriefsQ ?? [], tips, items) : {});
   // N3 (answer 2a): what was not used the last times, with grams and "Leave at home".
-  const extra = $derived(trip && !over ? ballast(trip, items, $tripsQ ?? [], $debriefsQ ?? []) : null);
   const leave = (ids) => change((t) => leaveAtHome(t, ids));
   const keep = (id) => change((t) => keepOnTrip(t, id));
   const templates = $derived($tplQ?.value ?? []);
@@ -1266,7 +1266,7 @@
     <!-- v0.34.0 A (L3): the shopping list, a row in the folds and its sheet (#/pack?shop opens it). -->
     {#snippet shop()}<ShopList {trip} {itemsById} />{/snippet}
     {#snippet starters()}<StarterList {trip} {items} {fixed} onadd={(id) => addTo(zone?.key, id)} onremove={removeEntry} />{/snippet}
-    {#snippet ballastContent()}{#if extra?.rows.length}<details class="tp-fold calm-extra"><summary><Package size={20} aria-hidden="true" /><span>{t('Ballast')}</span><span class="r"><i class="tp-badge">{tn(extra.rows.length, '{n} not used the last times', '{n} not used the last times')}</i><ChevronRight class="chev" size={20} aria-hidden="true" /></span></summary><div class="in extra-inner"><ul>{#each extra.rows as r}<li>{itemsById[r.itemId] ? nameOf(itemsById[r.itemId]) : r.name} · {t('{n}× not used', { n: r.n })} · {r.g == null ? t('not weighed') : formatWeight(r.g)} <button class="text-button" onclick={() => leave([r.itemId])}>{t('Leave at home')}</button> <button class="text-button" onclick={() => keep(r.itemId)}>{t('Keep')}</button></li>{/each}</ul></div></details>{/if}{/snippet}
+    {#snippet lernt()}{#if trip && !over && !fixed}<PackenLernt {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} {itemsById} {fixed} onleave={leave} onkeep={keep} onadd={helperAdd} onremove={removeEntry} onrestore={(gone) => setEntries((es) => [...es, ...gone.filter((g) => !es.some((e) => e.itemId === g.itemId))])} />{/if}{/snippet}
   </CalmPack>
   {/if}
   <!-- Paket Q Zusatz 3: from 3 days before the trip, «Für unterwegs offline speichern».
