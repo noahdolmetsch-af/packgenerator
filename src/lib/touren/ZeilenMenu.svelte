@@ -17,4 +17,14 @@
   const all = $derived([...items, { key: 'delete', label: t('Delete'), icon: Trash2, danger: true, sep: items.length > 0, onclick: remove }]);
 </script>
 
-<RowMenu items={all} name={name || t('Entry')} />
+<span class="zm"><RowMenu items={all} name={name || t('Entry')} /></span>
+
+<style>
+  /* a finger needs 44 px in both directions (the shared «⋯» button is 36 wide) */
+  .zm {
+    display: inline-flex;
+  }
+  .zm :global(.rm-btn) {
+    min-width: 44px;
+  }
+</style>
