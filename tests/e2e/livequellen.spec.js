@@ -127,7 +127,11 @@ test('An own place by a tap on the live map, then the picture to share after the
   const map = page.locator('[data-live-full] .maplibregl-canvas').first();
   await expect(map).toBeVisible();
   const box = await map.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 3);
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
+  // the sheet still slides down for a moment after it says «peek» (height transition): a tap on its way down hits the sheet, not the map
+  const onMap = () => page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.maplibregl-map'), at);
+  await expect.poll(onMap).toBe(true);
+  await page.mouse.click(at.x, at.y);
   const sheet = page.locator('dialog[open]');
   await expect(sheet.locator('[data-own-name]')).toBeVisible();
   await sheet.locator('[data-own-name]').fill('test_data_gtp_ Rastplatz');

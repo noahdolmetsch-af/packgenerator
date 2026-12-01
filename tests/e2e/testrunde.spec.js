@@ -15,13 +15,13 @@ const CURRENT = NEWS[0].version;
 async function seed(page, { improve = false } = {}) {
   await page.goto('./#/');
   await page.evaluate(
-    ([from, current, imp]) => {
-      localStorage.setItem('wasneu.update', JSON.stringify({ v: current, from, at: '2026-11-23' }));
+    ([from, current, imp, today]) => {
+      localStorage.setItem('wasneu.update', JSON.stringify({ v: current, from, at: today }));
       localStorage.setItem('whatsnew.seen', current);
       localStorage.removeItem('wasneu.results');
       if (imp) localStorage.setItem('ops.improve', '1');
     },
-    [FROM, CURRENT, improve],
+    [FROM, CURRENT, improve, new Date().toISOString().slice(0, 10)], // today, not a fixed day: the update is only «new» for 7 days
   );
   await page.reload();
   await page.locator('main').first().waitFor({ timeout: 10_000 });

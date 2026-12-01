@@ -1,5 +1,5 @@
 // «Anpassen» (Noah 20.10.2026 «1a 2a 3a 4a 5a»): the rules of src/lib/anpassen.js and the nav parts that use them.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   empty,
   clean,
@@ -38,9 +38,16 @@ globalThis.localStorage = {
   removeItem: (k) => mem.delete(k),
 };
 
+// The tab order of Touren follows the season (December to April «Ski tours» moves up, nav.js seasonTabs): the clock stands on a summer
+// day, else «without a choice a place opens as before» turned red on 1 December and stayed red until May.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-07-15T12:00:00'));
   mem.clear();
   resetCache();
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('Anpassen: order', () => {
