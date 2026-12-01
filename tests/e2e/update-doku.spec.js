@@ -21,7 +21,7 @@ test('Me and What is new: an update shows Warum and what Noah decided, found by 
   const row = page.locator(`[data-row="${WITH_WHY.version}"]`);
   await expect(row).toBeVisible({ timeout: 15_000 });
   await row.click();
-  const why = page.locator('[data-warum]').first();
+  const why = page.locator('.wn-vopen [data-warum]').first();
   await expect(why).toBeVisible();
   await expect(why.locator('[data-warum-why] b')).toHaveText(T('Why|update'));
   await expect(why.locator('[data-warum-why]')).toContainText(NEWS_WARUM[WITH_WHY.id].t.slice(0, 30));
@@ -48,8 +48,10 @@ test('the window of the question mark shows the closed line What changed here, a
   await line.locator('summary').click();
   const first = line.locator('[data-here-row]').first();
   await expect(first).toBeVisible();
+  const href = await first.getAttribute('href');
+  expect(href).toMatch(/^#\/me\/news(\?find=.+)?$/); // the newest update is the top card (no search), an older one is found by its number
   await first.click();
-  await expect.poll(() => new URL(page.url()).hash).toMatch(/^#\/me\/news\?find=/);
+  await expect.poll(() => new URL(page.url()).hash).toBe(href);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.locator('[data-row]').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: T('What is new') })).toBeVisible({ timeout: 15_000 });
 });
