@@ -1,6 +1,6 @@
 # Zwei Testgruppen folgen den Kernfragen der «Frage des Moments» (Fragen aus Daten, Abendprüfung)
 
-PR #PRNR · 01.12.2026 · Auftrag: Meldung des Bündlers (main rot in der Phone-Prüfung seit Mitternacht Zürich)
+PR #1956 · 01.12.2026 · Auftrag: Meldung des Bündlers (main rot in der Phone-Prüfung seit Mitternacht Zürich)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur Tests: `tests/e2e/fragen-aus-daten.spec.js`, `tests/e2e/tages-check-seiten.spec.js`, Hilfsdatei `tests/e2e/runde-fixture.js`.
