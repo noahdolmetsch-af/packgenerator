@@ -1,10 +1,10 @@
-// Mini-Tools (Noah 28.10.2026 «1b 2a 3a»): Ich › Mini-Tools, «Termin finden», die Seite der Gefragten
+// Für Gruppen (Noah 28.10.2026 «1b 2a 3a»): Ich › Für Gruppen, «Termin finden», die Seite der Gefragten
 export default {
-  'Mini tools': 'Mini-Tools',
+  'Mini tools': 'Für Gruppen',
   'Find a date': 'Termin finden',
   '1 answer': '1 Antwort',
   'Find a date with others': 'Mit anderen einen Termin finden',
-  'Find a date with others: Mini tools': 'Mit anderen einen Termin finden: Mini-Tools',
+  'Find a date with others: Mini tools': 'Mit anderen einen Termin finden: Für Gruppen',
   'Ask a group by link and get the answers counted': 'Eine Gruppe per Link fragen, die App zählt die Antworten',
   'Which day works for everyone? Like Doodle, without an account.': 'Welcher Tag passt allen? Wie Doodle, ohne Konto.',
   'How it works: you make a question and send the link. People answer in the browser, without the app and without an account. Their answers come back by themselves, and the app counts them for you.':
@@ -140,7 +140,7 @@ export default {
     'Ein paar kurze Fragen per Link: eine oder mehrere Antworten, eine Skala, Ja oder Nein oder ein kurzer Text. Die Leute antworten im Browser ohne Konto; die App zählt die Antworten und fasst sie zusammen, ohne KI.',
   'Pick a start, change the questions and tap «Make the link».': 'Wähle einen Start, ändere die Fragen und tipp «Link machen».',
   'Send it; the summary is on top.': 'Schick ihn; die Zusammenfassung steht oben.',
-  'Open Me › Mini tools › Mini survey.': 'Öffne Ich › Mini-Tools › Mini-Umfrage.',
+  'Open Me › Mini tools › Mini survey.': 'Öffne Ich › Für Gruppen › Mini-Umfrage.',
   'Start from a ready set or empty, change the questions and tap «Make the link».': 'Fang mit einer fertigen Vorlage oder leer an, ändere die Fragen und tipp «Link machen».',
   'Send the link; tap «Look for new answers» to see the summary.': 'Schick den Link; mit «Neue Antworten holen» siehst du die Zusammenfassung.',
   'Example: «Autumn trip» with three questions; five people answer, most chose the Jura.': 'Beispiel: «Herbsttour» mit drei Fragen; fünf Leute antworten, die meisten wählen den Jura.',
@@ -195,7 +195,7 @@ export default {
     'Eine Ausfahrt oder ein Abend mit fester Anzahl Plätze per Link: die Leute melden sich im Browser ohne Konto an; wer zu spät ist, kommt auf die Warteliste und rückt nach, wenn jemand absagt.',
   'Set the places and tap «Make the link».': 'Plätze einstellen und «Link machen» tippen.',
   'Send it; who is in and who waits is on top.': 'Schick ihn; oben steht, wer dabei ist und wer wartet.',
-  'Open Me › Mini tools › Sign-up list.': 'Öffne Ich › Mini-Tools › Anmeldeliste.',
+  'Open Me › Mini tools › Sign-up list.': 'Öffne Ich › Für Gruppen › Anmeldeliste.',
   'Write what it is, set the places and tap «Make the link».': 'Schreib, worum es geht, stell die Plätze ein und tipp «Link machen».',
   'Send the link; tap «Look for new answers» to see who is in and who waits.': 'Schick den Link; mit «Neue Antworten holen» siehst du, wer dabei ist und wer wartet.',
   'Example: «Workshop evening» with 6 places; 8 sign up, 2 wait, one signs off and the first on the waiting list moves up.':
@@ -230,7 +230,7 @@ export default {
   'One link with day, time, meeting point, route and weather; people tap «I am in», «Maybe» or «Not this time» in the browser, without an account. The link closes the day after the ride.':
     'Ein Link mit Tag, Zeit, Treffpunkt, Route und Wetter; die Leute tippen im Browser «Ich bin dabei», «Vielleicht» oder «Diesmal nicht», ohne Konto. Der Link schliesst sich am Tag nach der Fahrt.',
   'Send it; who is in is on top.': 'Schick ihn; oben steht, wer dabei ist.',
-  'Open Me › Mini tools › Quick invite.': 'Öffne Ich › Mini-Tools › Spontan-Einladung.',
+  'Open Me › Mini tools › Quick invite.': 'Öffne Ich › Für Gruppen › Spontan-Einladung.',
   'Pick the day, add the meeting point and tap «Make the link».': 'Tag wählen, Treffpunkt dazu und «Link machen» tippen.',
   'Send the link; tap «Look for new answers» to see who is in.': 'Schick den Link; mit «Neue Antworten holen» siehst du, wer dabei ist.',
   'Example: «Are you riding with me?» tomorrow 17:30 at the fountain; three are in, one maybe.': 'Beispiel: «Fährst du mit?» morgen 17:30 beim Brunnen; drei sind dabei, eine Person vielleicht.',
@@ -301,14 +301,14 @@ export default {
   'Before a group trip or a hut evening ask who eats what: diets, allergies, how hungry. The app counts it and makes a shopping list with the right swaps.':
     'Vor einer Gruppentour oder einem Hüttenabend fragen, wer was isst: Ernährung, Allergien, wie hungrig. Die App zählt es und macht eine Einkaufsliste mit passendem Ersatz.',
   'Send it; pick a menu for the shopping list.': 'Schick ihn; wähle ein Menü für die Einkaufsliste.',
-  'Open Me › Mini tools › Who eats what.': 'Öffne Ich › Mini-Tools › Wer isst was.',
+  'Open Me › Mini tools › Who eats what.': 'Öffne Ich › Für Gruppen › Wer isst was.',
   'Write what it is about, say what you eat and tap «Make the link».': 'Schreib, worum es geht, sag, was du isst, und tipp «Link machen».',
   'Send the link; pick a menu and the shopping list is ready.': 'Schick den Link; wähle ein Menü, und die Einkaufsliste steht.',
   'Example: «Hut evening» for 7; two vegetarian, one gluten-free; the pasta list has 250 g gluten-free pasta.': 'Beispiel: «Hüttenabend» für 7; zwei vegetarisch, eine Person glutenfrei; auf der Pasta-Liste stehen 250 g glutenfreie Pasta.',
   // Fair auslosen (idea 9)
   'Draw fairly who cooks, who rides in front or who sleeps in which tent; whoever was drawn less often comes first. Stays on this device.':
     'Fair auslosen, wer kocht, wer vorne fährt oder wer in welchem Zelt schläft; wer seltener dran war, kommt zuerst. Bleibt auf diesem Gerät.',
-  'Open Me › Mini tools › Fair draw.': 'Öffne Ich › Mini-Tools › Fair auslosen.',
+  'Open Me › Mini tools › Fair draw.': 'Öffne Ich › Für Gruppen › Fair auslosen.',
   'Pick a draw and add the people.': 'Wähle eine Auslosung und füge die Personen hinzu.',
   'Tap «Draw now» and send the result to the group.': 'Tipp «Jetzt auslosen» und schick das Resultat an die Gruppe.',
   'New draw': 'Neue Auslosung',
@@ -356,7 +356,7 @@ export default {
   'Who rides in front?': 'Wer fährt vorne?',
   'Who sleeps in which tent?': 'Wer schläft in welchem Zelt?',
   'Who cooks, who rides in front, who sleeps where: fair, without a link.': 'Wer kocht, wer fährt vorne, wer schläft wo: fair, ohne Link.',
-  'Open Me › Mini tools › Fair draw and pick e.g. «Who cooks?».': 'Öffne Ich › Mini-Tools › Fair auslosen und wähle z. B. «Wer kocht?».',
+  'Open Me › Mini tools › Fair draw and pick e.g. «Who cooks?».': 'Öffne Ich › Für Gruppen › Fair auslosen und wähle z. B. «Wer kocht?».',
   'Add the people; untick who is not there this time.': 'Füge die Personen hinzu; nimm das Häkchen weg bei allen, die diesmal nicht dabei sind.',
   'Tap «Draw now»; next time whoever was drawn less often comes first.': 'Tipp «Jetzt auslosen»; beim nächsten Mal kommt zuerst dran, wer seltener dran war.',
   'Example: four on a hut weekend; Lena cooked on Friday, so on Saturday one of the other three cooks.': 'Beispiel: vier an einem Hüttenwochenende; Lena hat am Freitag gekocht, also kocht am Samstag eine der anderen drei.',
@@ -399,10 +399,10 @@ export default {
   'Meeting point: {place} at {time}': 'Treffpunkt: {place} um {time}',
   '{name}: leave at {at} ({km} km)': '{name}: los um {at} ({km} km)',
   'Work out when each person leaves from their start place, so all arrive together at the meeting point. Stays on this device.': 'Ausrechnen, wann jede Person an ihrem Startort losfährt, damit alle zusammen am Treffpunkt ankommen. Bleibt auf diesem Gerät.',
-  'Open Me › Mini tools › When do I leave?': 'Öffne Ich › Mini-Tools › Wann muss ich losfahren?',
+  'Open Me › Mini tools › When do I leave?': 'Öffne Ich › Für Gruppen › Wann muss ich losfahren?',
   'Add the people with their start place; send the plan to the group.': 'Füge die Personen mit Startort hinzu; schick den Plan an die Gruppe.',
   'Pick the meeting point and the time.': 'Wähle Treffpunkt und Zeit.',
-  'Open Me › Mini tools › When do I leave? and tap «New meeting».': 'Öffne Ich › Mini-Tools › Wann muss ich losfahren? und tipp «Neues Treffen».',
+  'Open Me › Mini tools › When do I leave? and tap «New meeting».': 'Öffne Ich › Für Gruppen › Wann muss ich losfahren? und tipp «Neues Treffen».',
   'Add each person with their start place and speed; the plan shows who leaves when.': 'Füge jede Person mit Startort und Tempo hinzu; der Plan zeigt, wer wann losfährt.',
   'Example: meeting at 9:00 in Olten; Mia comes 25 km from the east and leaves at 7:55, Jon lives 3 km away and leaves at 8:45.': 'Beispiel: Treffen um 9:00 in Olten; Mia kommt 25 km von Osten und fährt um 7:55 los, Jon wohnt 3 km entfernt und fährt um 8:45 los.',
 };
