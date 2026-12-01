@@ -50,7 +50,7 @@ export default {
   'Choose font, colour world, text size and light or dark.': 'Wähle Schrift, Farbwelt, Textgrösse und hell oder dunkel.',
   'Point at a button, or hold it on a phone: it says what it does.': 'Zeig auf einen Knopf oder halt ihn auf dem Handy: er sagt, was er tut.',
   'Open Me › What is new.': 'Öffne Ich › Was ist neu.',
-  'Small apps': 'Kleine Apps',
+  'Small apps': 'App-Symbole',
   'Open Bikes › Setup and choose the bike.': 'Öffne Velos › Setup und wähle das Velo.',
   'Open Bikes › Setup › «Whole bag plan».': 'Öffne Velos › Setup › «Ganzer Taschen-Plan».',
   'See the weight front, middle and rear; tap «Move» on a hint.': 'Sieh das Gewicht vorne, Mitte und hinten; tippe bei einem Hinweis auf «Verschieben».',
@@ -467,12 +467,12 @@ export default {
   'Give the race its registration deadline.': 'Gib dem Rennen seinen Anmeldeschluss.',
   'Switch on «Race registration».': 'Schalte «Anmeldung zum Rennen» ein.',
   'A message comes 3 days and 1 day before.': '3 Tage und 1 Tag vorher kommt eine Nachricht.',
-  // Mini-Tools (Noah 28.10.2026)
-  'Open Me › Mini tools › Find a date.': 'Öffne Ich › Mini-Tools › Termin finden.',
+  // Für Gruppen (Noah 28.10.2026)
+  'Open Me › Mini tools › Find a date.': 'Öffne Ich › Für Gruppen › Termin finden.',
   'Write what it is about, pick 2 to 8 days and tap «Make the link».': 'Schreib, worum es geht, wähle 2 bis 8 Tage und tipp «Link machen».',
   // «Heute als Begleiter» PR 3 (Noah 28.10.2026): the new catalogue lines
   'Put one part of the app on the home screen as its own small app.': 'Einen Teil der App als eigene kleine App auf den Startbildschirm legen.',
-  'Open Me › Small apps.': 'Öffne Ich › Kleine Apps.',
+  'Open Me › Small apps.': 'Öffne Ich › App-Symbole.',
   'Add it to the home screen; it opens right there.': 'Lege ihn auf den Startbildschirm; er öffnet sich direkt dort.',
   'Add it to the home screen.': 'Lege ihn auf den Startbildschirm.',
   'All calm functions on one page: less app, where values come from, letters to yourself, meaning.': 'Alle ruhigen Funktionen auf einer Seite: weniger App, Herkunft der Werte, Briefe an dich, Bedeutung.',
