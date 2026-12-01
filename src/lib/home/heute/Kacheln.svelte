@@ -131,7 +131,7 @@
   const wx = $derived(h.wx);
 </script>
 
-{#if x.id === 'meinetour'}{#if meineCard && bildTrip}<div class="stack"><MeineTour trip={bildTrip} card={meineCard} {now} {today} season={momentOnce} pack={tripMerged ? { packed, weight } : null} bild={bildInCard ? { line: bild, mood: moodOf(now.getHours(), wx?.dry === false), weather: '', href: stepHere(bildTrip).href, onopen: () => openTrip(bildTrip.id) } : null} />{#if tripMerged && ready}<KmCard {today} />{/if}</div>{/if}
+{#if x.id === 'meinetour'}{#if meineCard && bildTrip}<div class="stack"><MeineTour trip={bildTrip} card={meineCard} {now} {today} season={momentOnce} pack={tripMerged ? { packed, weight } : null} more={tripMerged ? h.moreTours : 0} bild={bildInCard ? { line: bild, mood: moodOf(now.getHours(), wx?.dry === false), weather: '', href: stepHere(bildTrip).href, onopen: () => openTrip(bildTrip.id) } : null} />{#if tripMerged && ready}<KmCard {today} />{/if}</div>{/if}
 {:else if x.id === 'trip'}
   <!-- Start-Karten ST1/ST2 (HN4): the card travels with the trip card, right before it (with one tour: with «Meine Tour») -->
   {#if focus || shown || (loaded && !showFirst)}<div class="stack"><TourKarte half={x.size === 'l' && !phone.matches} />{#if ready && x.size !== 'l'}<KmCard {today} />{/if}</div>{/if}
@@ -151,7 +151,7 @@
 {:else if x.id === 'aktiv'}<AktivTile {today} rides={$ridesQ ?? []} size={x.size} hm={`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`} />
 {:else if x.id === 'series'}<SeriesTile {today} size={x.size} party={seriesParty} />
 {:else if x.id === 'news'}<NewsTile size={x.size} days={newsDays} onremove={() => h.dropTile('news')} />
-{:else if x.id === 'meditation'}{#if x.size === 'long'}<HabitCards {today} cfg={S[HABITS_KEY] ?? null} onpick={h.openHabits} />{:else}<MedTile {today} size={x.size} isnew={newTile('meditation')} />{/if}
+{:else if x.id === 'meditation'}{#if x.size === 'long'}<HabitCards {today} cfg={S[HABITS_KEY] ?? null} onpick={h.openHabits} skipMed={h.medInFuer} />{:else if !h.medInFuer}<MedTile {today} size={x.size} isnew={newTile('meditation')} />{/if}
 {:else if x.id === 'play'}<SmallTile tile={TILE.play} size={x.size} isnew={newTile('play')} sub={$demoQ?.play ? t('The playground is running') : t('try without risk')} onclick={openPlay} />
 {:else if x.id === 'ski'}<SkiTile {today} size={x.size} isnew={newTile('ski')} />
 {:else if x.id === 'bikes'}{#if ready}<div data-section="bikes"><BikeCards {bikes} {tasks} {visits} {next} {today} /></div>{/if}

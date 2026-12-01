@@ -99,10 +99,11 @@ for (const lang of ['en', 'de']) {
     page.on('pageerror', (e) => errors.push(e.message));
     await start(page, context, info, { lang, data: l5Fixture() });
 
-    // Important today: the backup (none saved yet), the Inbox and the event preparation, each once.
+    // Important today: neither the backup (none saved yet) nor the Inbox stands here any more (Noah 30.11.2026 «3a», the hints of the app wait under Me); one quiet line leads to Me
     const also = await imp(page, T);
-    await expect(also).toContainText(T('Time for a backup'));
-    await expect(also).toContainText(T('{n} note to sort', { n: 1 }));
+    await expect(also).not.toContainText(T('Time for a backup'));
+    await expect(also).not.toContainText(T('{n} note to sort', { n: 1 }));
+    await expect(page.locator('[data-app-wartet]')).toContainText(T('Backup due'));
     // «Meine Tour» (Plan 2a, Noah 08.11.2026 «2 a»): the event preparation is the hint line of the card «My tour» now, not a row of «Up now»
     await expect(also).not.toContainText(T('Event preparation: {n} open', { n: 1 }));
     const card = page.locator('[data-meinetour]');
@@ -112,8 +113,9 @@ for (const lang of ['en', 'de']) {
     await expect(also.getByRole('link', { name: T('Tick off in Bike care') })).toHaveCount(0);
 
     // each thing once
-    await expect(also.locator('[data-row="backup"]')).toHaveCount(1);
-    await expect(also.locator('[data-row="inbox"]')).toHaveCount(1);
+    await expect(also.locator('[data-row="backup"]')).toHaveCount(0);
+    await expect(also.locator('[data-row="inbox"]')).toHaveCount(0);
+    await expect(page.locator('[data-app-wartet]')).toHaveCount(1);
     await expect(also.locator('[data-row="prep"]')).toHaveCount(0);
     await expect(page.locator('[data-meinetour-hint]')).toHaveCount(1);
     await narrow(page, info, 'Today');

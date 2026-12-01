@@ -3,6 +3,9 @@
 // (3b). Without a choice the card stays meditation. Fictional data only (test_data_gtp_); SHOTS=<folder> saves screenshots.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
+import { MOTION_FULL } from './settle.js';
+// the window lists move while a habit is added: playwright.config.js starts every context with «Bewegung: Aus» (0.01 ms instead of 0), so the second tap came before the list had settled
+test.use({ storageState: MOTION_FULL });
 
 async function shot(page, info, name, at = null) {
   if (!process.env.SHOTS) return;
@@ -18,13 +21,15 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   const T = await openHome(page, context, info);
   const top = page.locator('.wall [data-tile="meditation"]');
 
-  // nothing chosen yet: the meditation card as before, now with a pencil
-  await expect(top.locator('[data-med-card]')).toBeVisible();
+  // Heute entdoppeln (Noah 30.11.2026 «2a», changed on purpose): nothing chosen yet: the meditation stands once, in «For today»,
+  // so this tile has no meditation card (and no pencil on it); the window opens under «Customise the start page»
+  await expect(top.locator('[data-med-card]')).toHaveCount(0);
   await expect(top.locator('[data-habit-card]')).toHaveCount(0);
   await shot(page, info, 'gewohnheit-vorher', top);
 
-  // 1a: the pencil opens the window; 2a + 2b: one activity and one item
-  await top.locator('[data-habit-pick]').click();
+  // 1a: «Choose habits on top» opens the window; 2a + 2b: one activity and one item
+  await page.getByRole('button', { name: T('Customise the start page') }).click();
+  await page.locator('[data-habits-open]').click();
   const sheet = page.locator('[data-habits-sheet]');
   await expect(sheet.getByRole('heading', { name: T('Which habits on top of Today?') })).toBeVisible();
   await expect(sheet.locator('[data-habit-row]')).toHaveCount(1);
@@ -47,11 +52,12 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   await shot(page, info, 'gewohnheiten-waehlen');
   await sheet.locator('[data-habits-done]').click();
   await expect(sheet).toHaveCount(0);
+  await page.getByRole('button', { name: T('Done|customise') }).first().click();
 
-  // Today: three cards in that order; the new ones tick with one tap and take it back with a second
-  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(3);
+  // Today: the two new cards in that order (the meditation stands in «For today», not here); they tick with one tap and take it back with a second
+  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(2);
   const cards = await top.locator('[data-med-card], [data-habit-card]').evaluateAll((els) => els.map((e) => e.dataset.habitCard ?? 'med'));
-  expect(cards).toEqual(['med', itemKey, actKey]);
+  expect(cards).toEqual([itemKey, actKey]);
   for (const k of [actKey, itemKey]) {
     const b = top.locator(`[data-habit-card="${k}"] [data-habit-tick]`);
     await expect(b).toHaveAttribute('aria-pressed', 'false');
@@ -71,6 +77,6 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   await page.getByRole('button', { name: T('Done|customise') }).first().click();
   await expect(top.locator('[data-habits-empty]')).toBeVisible();
   await page.getByRole('status').getByRole('button', { name: T('Undo') }).click();
-  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(3);
+  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(2);
   expect(errors).toEqual([]);
 });

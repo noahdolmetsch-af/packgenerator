@@ -26,6 +26,7 @@
   import { loadLists } from '../listsdb.js';
   import { saveList } from '../lists.js';
   import { OVERRIDES_KEY, overrideOf } from '../standard.js';
+  import { readInBackground } from '../werkstatt/belegauto.js';
   import '../bikes/velo-dlg.css';
 
   let { note, direct = false, bikes = [], trips = [], visits = [], rules = null, start = null, onclose, onfiled } = $props();
@@ -181,6 +182,7 @@
     try {
       const stored = await fileTo({ ...$state.snapshot(note), ...(photo ? { photo } : {}) }, kind, opts);
       onfiled?.(stored);
+      if (kind === 'receipt' && stored?.to?.ref) readInBackground(stored.to.ref, stored.to.bikeId ?? ''); // «Beleg als Text»
       dialog.close();
     } catch (err) {
       msg = t(err.message) || t('This note could not be sorted.');

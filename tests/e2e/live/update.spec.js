@@ -43,6 +43,8 @@ test.beforeAll(async () => {
   base = `http://127.0.0.1:${server.address().port}/packgenerator/`;
 });
 test.afterAll(() => server?.close());
+// 30.11.2026: in the app the background switch waits two minutes after the app went out of sight (swupdate.js QUIET_MS); here it must not
+test.beforeEach(({ context }) => context.addInitScript(() => { window.__PG_QUIET_MS__ = 0; }));
 
 const version = async (page) => {
   await page.goto(`${base}#/me`);

@@ -46,12 +46,12 @@ test('sections, greeting with the weather, the trip card, the 16 functions as sm
 
   await expect(page.locator('#hello-h')).toHaveText(greetFor(9, '')); // HG1: Swiss, by time of day (home/hallo.js)
   await expect(page.locator('[data-weather]')).toHaveText(T('{t}° and dry until {h}:00.', { t: 14, h: 19 }));
-  // the next trip is tomorrow's, not the test trip of today
-  await expect(page.locator('#next-h')).toHaveText('test_data_gtp_ Herbstrunde');
-  await expect(page.locator('[data-countdown]')).toHaveText(T('Tomorrow · {h} h to go', { h: 23 }));
-  await expect(page.locator('.steps li')).not.toHaveCount(0);
-  await expect(page.locator('.steps li.cur')).toHaveCount(1);
-  await expect(page.locator('section.trip .btn.hi')).toHaveCount(1);
+  // the next trip is tomorrow's, not the test trip of today; there is ONE tour card, «My tour» (Noah 30.11.2026 «2a», no second card «Next trip»)
+  await expect(page.locator('[data-section="meinetour"] .tt')).toHaveText('test_data_gtp_ Herbstrunde');
+  await expect(page.locator('[data-meinetour-countdown]')).toBeVisible();
+  await expect(page.locator('[data-section="trip"]')).toHaveCount(0);
+  await expect(page.locator('[data-meinetour-phase]')).toHaveCount(4);
+  await expect(page.locator('[data-meinetour-next]')).toHaveCount(1);
 
   // v0.94.0 «Kachel-Wand» (Noah 3a, mockup A): the functions are small tiles on the ready wall;
   // «Heute neu» A (0.165.0, Noah «4a», changed on purpose): 8 chosen shortcuts, the others back through «+»
@@ -80,8 +80,8 @@ test('sections, greeting with the weather, the trip card, the 16 functions as sm
   const areas = await page.locator('.wall [data-home-sec]').evaluateAll((els) => els.map((e) => e.dataset.homeSec));
   expect(areas.slice(0, 2)).toEqual(['now', 'week']); // «Heute aufräumen» (Noah 23.11.2026, changed on purpose): Jetzt, Deine Woche, then «Mehr»
   await expect(page.locator('[data-home-sec="now"] h2')).toHaveText(T('Now|home'));
-  const order = await page.locator('[data-section="weighin"], [data-section="body"], [data-section="acts"], [data-section="trip"], [data-section="today"]').evaluateAll((els) => els.map((e) => e.dataset.section));
-  expect(order.filter((x, i, a) => a.indexOf(x) === i)).toEqual(['body', 'trip', 'weighin', 'today', 'acts']); // the body band first (Noah 23.11.2026 «1-4a», changed on purpose)
+  const order = await page.locator('[data-section="weighin"], [data-section="body"], [data-section="acts"], [data-section="meinetour"], [data-section="today"]').evaluateAll((els) => els.map((e) => e.dataset.section));
+  expect(order.filter((x, i, a) => a.indexOf(x) === i)).toEqual(['body', 'meinetour', 'weighin', 'today', 'acts']); // the body band first (Noah 23.11.2026 «1-4a», changed on purpose)
   // a card that fills up its row reaches from where it starts to the end of the row (it once sat alone in the last column)
   if (!phone) {
     const fills = await page.locator('.wall.secs > .ti.fill').evaluateAll((els) => {
@@ -99,11 +99,9 @@ test('sections, greeting with the weather, the trip card, the 16 functions as sm
   const imp = page.getByRole('region', { name: T('Up now') });
   // «Jetzt dran» (Noah 05.11.2026 «3a», changed on purpose): only the urgent rows are up now; the calm hints are folded in «Good to know»
   const up = imp.locator(':scope > ul > li');
-  await expect(up).toHaveCount(4);
-  await expect(imp.locator('button.more')).toHaveText(new RegExp(T('Show all {n}', { n: '(\\d+)' })));
-  const all = Number((await imp.locator('button.more').textContent()).match(/\d+/)[0]);
-  await imp.locator('button.more').click();
-  await expect(up).toHaveCount(all);
+  // Noah 30.11.2026 «3a»: the backup and the Inbox no longer stand here (they wait under Me), so the three urgent rows fit without «Show all»
+  await expect(up).toHaveCount(3);
+  await expect(imp.locator('button.more')).toHaveCount(0);
   await expect(imp).toContainText(T('{bike}: lube the chain', { bike: 'test_data_gtp_ Scale' }));
   await expect(page.getByRole('region', { name: T('Tried it yet?') })).toHaveCount(0);
   await expect(page.locator('[data-section="bikes"] a.bk')).toHaveCount(4);
@@ -121,7 +119,7 @@ test('sections, greeting with the weather, the trip card, the 16 functions as sm
 test('lubed right on Today, with Undo; a function tile opens its page', async ({ page, context }, info) => {
   const T = await openHome(page, context, info);
   const imp = page.getByRole('region', { name: T('Up now') });
-  await imp.locator('button.more').click(); // «Heute neu» A: 4 rows, the lube row may wait behind «Show all»
+  if (await imp.locator('button.more').count()) await imp.locator('button.more').click(); // «Heute neu» A: 4 rows, the lube row may wait behind «Show all»
   const row = imp.locator('li').filter({ hasText: T('{bike}: lube the chain', { bike: 'test_data_gtp_ Scale' }) });
   const lubed = row.getByRole('button', { name: T('Lubed ✓') });
   if (info.project.name === 'phone') expect((await lubed.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -143,7 +141,7 @@ test('lubed right on Today, with Undo; a function tile opens its page', async ({
 
 test('test trips: hidden as next trip, cleaned up after a question on the page, Undo', async ({ page, context }, info) => {
   const T = await openHome(page, context, info);
-  await expect(page.locator('#next-h')).not.toHaveText(/TEST/);
+  await expect(page.locator('[data-section="meinetour"] .tt')).not.toHaveText(/TEST/);
   const imp = page.getByRole('region', { name: T('Up now') });
   // the cleanup of test trips is a calm hint: it waits in «Gut zu wissen»
   await imp.locator('details[data-good] summary').click();
@@ -231,7 +229,7 @@ test('the command line: wiegen opens weighing, kette geoelt spark saves with Und
   await expect(page).toHaveURL(/#\/gear\?tab=weigh$/);
 });
 
-test('the evening: review of the day and charging first; a phone swipes to the next trip', async ({ page, context }, info) => {
+test('the evening: review of the day and charging first; one tour card', async ({ page, context }, info) => {
   const data = homeFixture();
   const herbst = data.tables.trips[0];
   herbst.entries.push({ itemId: 'test_data_gtp_lamp', slot: 'top', qty: 1, packed: false });
@@ -254,20 +252,9 @@ test('the evening: review of the day and charging first; a phone swipes to the n
   expect(review, texts.join(' | ')).toBeGreaterThanOrEqual(0);
   expect(charge).toBe(review + 1);
 
-  // the card shows the trip of today first; "1 / 3 ›" (and a swipe on a phone) goes to the next
-  const title = page.locator('#next-h');
-  const first = await title.textContent();
-  if (info.project.name === 'phone') {
-    const box = await page.locator('section.trip').boundingBox();
-    await page.locator('section.trip').evaluate((el, b) => {
-      const ev = (type, x) => new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: x, clientY: b.y + 30, isPrimary: true });
-      el.dispatchEvent(ev('pointerdown', b.x + b.width - 30));
-      el.dispatchEvent(ev('pointerup', b.x + 30));
-    }, box);
-  } else {
-    await page.locator('section.trip .pos').click();
-  }
-  await expect(title).not.toHaveText(first);
+  // one tour card (Noah 30.11.2026 «2a»): no second card with «1 / 3 ›» and no swipe; the other tours are one quiet line in «My tour»
+  await expect(page.locator('section.trip')).toHaveCount(0);
+  await expect(page.locator('[data-meinetour-more]')).toBeVisible();
 });
 
 // v0.46.2 (Noah, phone): «Startseite anpassen» showed the section names as one letter per line, because the
