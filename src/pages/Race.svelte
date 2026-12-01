@@ -26,6 +26,7 @@
   import { localDay } from '../lib/localday.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
+  import KoerperZeile from '../lib/koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
   import '../lib/race/race.css';
 
   let { hash = '' } = $props();
@@ -120,6 +121,7 @@
           </section>
         {/if}
       {/if}
+      {#if tab === 'coming' && coming.length}<KoerperZeile where="race" {today} />{/if}
       {#if tab === 'coming' && coming.length}<Coming items={coming} bikes={$bikesQ ?? []} {today} />{/if}
       {#each [{ key: 'done', rows: list.past }] as g (g.key)}
         {#if tab === g.key && g.rows.length}
