@@ -3,7 +3,7 @@ export default {
   title: 'Auswerten: one start for all evaluations',
   lead: 'At the top of Auswerten one line opens everything the app evaluates, in five areas. Nothing is moved.',
   points: [
-    { text: 'The line «All analyses» under the title of Auswerten opens five areas with a few ways in each: training, body and feeling, trips, bikes, today and everyday', go: { href: '#/auswerten', steps: [{ sel: '[data-card-line="au:alle"]' }] } },
+    { text: 'The line «All analyses» under the title of Auswerten opens five areas with a few ways in each: training, body and feeling, trips, bikes, today and everyday', go: { href: '#/auswerten', steps: [{ sel: '[data-card-line="au:alle"]' }], where: 'Analysis › Today, under the title: the line «All analyses».' } },
     { text: 'An evaluation outside Auswerten, for example the training or the wear of a bike, ends with the line «More in Auswerten», so you never get stuck', go: { href: '#/flow/act/meditation/log', steps: [{ sel: '[data-mehr-auswerten]' }] } },
   ],
   small: [{ box: 'new', text: 'Nothing was removed: every evaluation stays where you use it, and the search finds each one by its name or by «Auswertung».' }],
@@ -13,6 +13,7 @@ export default {
   ],
   since: [],
   de: {
+    'Analysis › Today, under the title: the line «All analyses».': 'Auswerten › Heute, unter dem Titel: die Zeile «Alle Auswertungen».',
     'Auswerten: one start for all evaluations': 'Auswerten: ein Einstieg für alle Auswertungen',
     'At the top of Auswerten one line opens everything the app evaluates, in five areas. Nothing is moved.': 'Oben in Auswerten öffnet eine Zeile alles, was die App auswertet, in fünf Bereichen. Nichts wird umgezogen.',
     'The line «All analyses» under the title of Auswerten opens five areas with a few ways in each: training, body and feeling, trips, bikes, today and everyday': 'Die Zeile «Alle Auswertungen» unter dem Titel von Auswerten öffnet fünf Bereiche mit je einigen Wegen hinein: Training, Körper und Gefühl, Touren, Velos, Heute und Alltag',
