@@ -18,11 +18,16 @@
   import { supported, permission, syncNow, off, testNow, cronUrl } from '../lib/push/client.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import EveOffer from '../lib/remindlearn/EveOffer.svelte';
+  import { REMIND_KEY, remindOf, STD_AT } from '../lib/abfragen/erinnerung.js';
+  import { setMomentAt } from '../lib/momentpush.js';
   import { BellRing, Send, Info, Copy, Check } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const pushQ = liveQuery(() => db.settings.get(PUSH_KEY));
   const p = $derived(pushOf($pushQ?.value));
+  // Teil D «Frage am Abend»: the time of the daily message
+  const momentQ = liveQuery(() => db.settings.get(REMIND_KEY));
+  const momentAt = $derived(remindOf($momentQ?.value).at || STD_AT);
   const tripsQ = liveQuery(() => db.trips.toArray());
   const watchTrips = $derived(watchable($tripsQ ?? [], localDay()));
   const can = supported();
@@ -68,6 +73,7 @@
     }
   }
   async function setKind(key, on) {
+    if (key === 'moment' && on) await db.settings.put({ key: REMIND_KEY, value: { ...remindOf($momentQ?.value), at: momentAt } });
     await save({ ...p, kinds: { ...p.kinds, [key]: on } });
     if (p.on) await sync();
   }
@@ -159,6 +165,12 @@
               <!-- Idee A2: the name and what it does stay in sight; the offer itself comes after 3 evenings -->
               <li class="ps-row ps-sub" data-remind-time>
                 <span class="ps-m"><b>{t('Reminder at your time')}</b><small>{t('After 3 evenings the app suggests moving the reminder to when you usually do the check.')}</small></span>
+              </li>
+            {/if}
+            {#if k.key === 'moment' && p.kinds.moment}
+              <li class="ps-row ps-sub ps-time" data-push-moment-time>
+                <label class="ps-m" for="ps-moment-at"><b>{t('Time of the message')}</b></label>
+                <input id="ps-moment-at" class="inp ps-at" type="time" value={momentAt} disabled={busy} onchange={(e) => /^([01]\d|2[0-3]):[0-5]\d$/.test(e.currentTarget.value) && setMomentAt(e.currentTarget.value)} />
               </li>
             {/if}
             {#if k.key === 'wxwatch' && p.kinds.wxwatch}
@@ -326,6 +338,17 @@
     display: grid;
     gap: 6px;
     padding-left: var(--s4, 16px);
+  }
+  .ps-time {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .ps-time .ps-at {
+    flex: none;
+    width: auto;
+    min-width: 7.5rem;
   }
   .ps-tours {
     list-style: none;
