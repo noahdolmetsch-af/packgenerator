@@ -1,5 +1,5 @@
 // «Anpassen» (Noah 20.10.2026 «1a 2a 3a 4a 5a»): the rules of src/lib/anpassen.js and the nav parts that use them.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   empty,
   clean,
@@ -157,9 +157,16 @@ describe('Anpassen: the menu and the start tab in nav.js', () => {
     expect(placeHref(trips, 'trips')).toBe(tpl.href);
   });
   it('without a choice a place opens as before', () => {
-    const trips = PLACES.find((p) => p.key === 'trips');
-    expect(placeHref(trips, null)).toBe(trips.href);
-    expect(shownTabs('trips').map((x) => x.key)).toEqual(PLACE_TABS.trips.map((x) => x.key));
+    // outside the ski season (seasonTabs in nav.js moves «Ski tours» up from December to April): a fixed day, never today
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-15T12:00:00Z'));
+    try {
+      const trips = PLACES.find((p) => p.key === 'trips');
+      expect(placeHref(trips, null)).toBe(trips.href);
+      expect(shownTabs('trips').map((x) => x.key)).toEqual(PLACE_TABS.trips.map((x) => x.key));
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('a hidden first tab: the place opens at the next one', () => {
     const trips = PLACES.find((p) => p.key === 'trips');
