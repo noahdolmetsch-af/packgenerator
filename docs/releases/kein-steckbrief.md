@@ -12,7 +12,7 @@ PR (Nummer steht im PR) · 01.12.2026 · Auftrag: Noah 01.12.2026 19:43 «ab sof
 
 ## Selbst entschieden
 - Die Frage hinter «b» kenne ich nur aus der Nachricht des Koordinators.
-- Die Ausnahme «Noahs Daten könnten verloren gehen» (zuerst Noah fragen, Backup bereit) habe ich **unverändert gelassen**, weil der Koordinator «Backup vor Daten-, Sync- und `api/`-Änderungen» als bleibend nannte. Ob Noah dort weiter vorab gefragt werden soll, hat er nicht gesagt.
+- Die Ausnahme «Noahs Daten könnten verloren gehen» (zuerst Noah fragen, Backup bereit) habe ich **unverändert gelassen**; Noah hat das am 01.12.2026 20:21 mit «a» bestätigt.
 - Das Wort «freigegeben» in Block 4 (Plätze, Warteliste) lese ich ab jetzt als «fertig und grün geprüft», statt jede Stelle einzeln umzuschreiben; das steht im neuen Eintrag in Block 5.
 - Die Regeln zum Aussehen von Bildern (App-Design, Rahmen, Grössen) habe ich behalten: für Live-Bilder nach dem Merge und Entwürfe bei Grossem.
 
