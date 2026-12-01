@@ -170,7 +170,7 @@ const LISTED_MOMENTS = {
     'f.playground', 'f.shortcuts', 'f.ownvalues', 'f.ownreminders', 'f.listsmore', 'f.push',
     'f.theme', 'f.uisize', 'f.custompage', 'f.explain', 'f.connections', 'f.owncal', 'f.notestasks',
     'f.fitbitold', 'f.alerts', 'f.backuplock', 'f.yearcheck', 'f.suggestoff', 'f.hintquiet', 'f.tipweek', 'f.comeback',
-    'f.helpsearch', 'f.news', 'f.workspace', 'f.calmview', 'f.pushbudget', 'f.notforme', 'f.sources',
+    'f.helpsearch', 'f.news', 'f.workspace', 'f.calmview', 'f.pushbudget', 'f.notforme', 'f.selten', 'f.sources',
     'f.hiddenall', 'f.miniapps', 'f.ruhig',
   ],
 };
