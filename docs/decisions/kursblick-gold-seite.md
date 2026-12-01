@@ -8,5 +8,5 @@ Er will den Goldverlauf über alle Zeiträume auf einmal sehen (3 Tage bis Jahre
 - **1a:** Referenzwert = Schlusskurs vom 1. Nov. 2026, Einkaufsbetrag CHF 500; beides änderbar (Einstellungen `kurse.referenz`, `kurse.einkauf`).
 - **2a:** der günstig–teuer-Balken bleibt, jetzt pro Zeile («wo steht der heutige Preis zwischen tiefstem und höchstem Schlusskurs dieses Zeitraums»).
 - **3a:** die Gold-Seite selbst wird Karte «Mein Referenzwert» plus Tabelle «Heute gegenüber früher», der Verlauf steht darunter. Kein neuer Reiter.
-- **Reihenfolge (Entwurf 30.11. 22:48 «1b 2a 3a 4b 5a»):** zuerst diese Seite; die Wunschliste bekommt später einen eigenen Reiter, die Kopfzeile «Depot CHF … +x %» steht später auf allen Seiten, Zweitquellen folgen danach, die Kostenanalyse (Swissquote) kommt später ins Depot, der Reiter «Entscheidung» bleibt.
+- **Reihenfolge (Entwurf 30.11. 22:48 «1b 2a 3a 4b 5a»):** zuerst diese Seite; die Wunschliste bekommt später einen eigenen Reiter, die Kopfzeile «Depot CHF … +x %» steht später auf allen Seiten, Zweitquellen folgen danach, die Kostenanalyse für deine Bank kommt später ins Depot (kein Banknamen im Repo, Regel «Privat»), der Reiter «Entscheidung» bleibt.
 - Zeilen: 3 Tage, 1 und 2 Wochen, 1, 2, 3, 6, 12, 18, 24 Monate, 3, 5, 10 Jahre; eigene Zeiträume hinzufügen, Zeilen entfernen (mit Rückgängig), die üblichen Zeilen zurückholen.

@@ -69,6 +69,7 @@ export const MINI_APPS = [
       { key: 'decision', label: 'Decision|kurs', href: '#/kurse/entscheidung', match: (h) => path(h).startsWith('#/kurse/entscheidung') },
       { key: 'markets', label: 'Markets|kurs', href: '#/kurse/maerkte', match: (h) => path(h).startsWith('#/kurse/maerkte') },
       { key: 'portfolio', label: 'Portfolio|kurs', href: '#/kurse/portfolio', match: (h) => path(h).startsWith('#/kurse/portfolio') },
+      { key: 'wish', label: 'Wish list|kurs', href: '#/kurse/wunschliste', match: (h) => path(h).startsWith('#/kurse/wunschliste') },
       { key: 'mine', label: 'My numbers|kurs', href: '#/kurse/bestand', match: (h) => path(h).startsWith('#/kurse/bestand') },
       { key: 'sources', label: 'Sources|kurs', href: '#/kurse/quellen', match: (h) => path(h).startsWith('#/kurse/quellen') },
     ],

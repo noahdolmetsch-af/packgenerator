@@ -1150,3 +1150,72 @@ test('Kursblick Depot: als Liste exportieren, auf das Startkapital zurücksetzen
   await expect(page.locator('[data-kasse]')).not.toContainText(num(20000));
   expect(errors).toEqual([]);
 });
+
+test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Index, Kosten bei deiner Bank', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 3000 : 4200 });
+
+  // Märkte: a suggestion by kind goes into the list with one tap, and Undo takes it out again
+  await page.goto('./#/kurse/maerkte');
+  const ent = page.locator('[data-entdecken]');
+  await expect(ent).toBeVisible();
+  await ent.getByRole('button', { name: T('Tech|kurs'), exact: true }).click();
+  await expect(ent.locator('[data-vorschlag="AAPL"]')).toBeVisible();
+  await shot(page, info, 'kursblick-entdecken');
+  await ent.locator('[data-vorschlag="AAPL"]').getByRole('button').click();
+  await expect(ent.locator('[data-vorschlag="AAPL"]')).toHaveCount(0);
+  await expect(page.locator('[data-titel="AAPL"]')).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(page.locator('[data-titel="AAPL"]')).toHaveCount(0);
+  await expect(ent.locator('[data-vorschlag="AAPL"]')).toBeVisible();
+
+  // Wunschliste: its own tab; empty at first, then the example portfolio with the index comparison
+  await page.goto('./#/kurse/wunschliste');
+  await expect(page.getByText(T('No wish list yet'))).toBeVisible();
+  await page.getByRole('button', { name: T('Create the wish list') }).click();
+  await expect(page.locator('[data-depot] h2')).toContainText(T('Wish list'));
+  await expect(page.locator('[data-depots]')).toHaveCount(0); // no picker, no «new portfolio» here
+  const wi = page.locator('[data-wunsch-index]');
+  await expect(wi.locator('[data-wunsch-zeile="wunsch"]')).toBeVisible();
+  await expect(wi.locator('[data-wunsch-zeile="smi"]')).toBeVisible();
+  await expect(wi.locator('[data-wunsch-zeile="welt"]')).toBeVisible();
+  await expect(wi.locator('[data-chart="wunschindex"]')).toBeVisible();
+
+  // Kosten: the table of the bank (typed), example orders, and what the portfolio cost over the last 12 months
+  const kosten = page.locator('[data-kosten]');
+  await expect(kosten.locator('[data-kosten-leer]')).toBeVisible();
+  await kosten.locator('[data-stufe-neu]').click();
+  await kosten.locator('[data-stufe-bis]').fill('abc');
+  await kosten.locator('[data-stufe-fix]').fill('9');
+  await kosten.getByRole('button', { name: T('Save'), exact: true }).click();
+  await expect(kosten.locator('[data-stufe-fehler]')).toBeVisible(); // the limit is no number
+  await kosten.locator('[data-stufe-bis]').fill("5'000");
+  await kosten.getByRole('button', { name: T('Save'), exact: true }).click();
+  await expect(kosten.locator('[data-stufe="5000"]')).toBeVisible();
+  await kosten.locator('[data-stufe-neu]').click();
+  await kosten.locator('[data-stufe-fix]').fill('19');
+  await kosten.locator('[data-stufe-prozent]').fill('0,05');
+  await kosten.getByRole('button', { name: T('Save'), exact: true }).click();
+  await expect(kosten.locator('[data-stufe="offen"]')).toBeVisible();
+  await expect(kosten.locator('[data-kosten-beispiele] tbody tr')).toHaveCount(3);
+  await expect(kosten.locator('[data-kosten-jahr]')).toBeVisible();
+  await expect(kosten.locator('[data-kosten-jahr]')).toContainText(T('By your fee table'));
+  await shot(page, info, 'kursblick-wunschliste');
+  // a step goes with a question and Undo
+  await kosten.locator('[data-stufe="5000"] .x').click();
+  await page.getByTestId('ask-delete').locator('.btn.del').click();
+  await expect(kosten.locator('[data-stufe="5000"]')).toHaveCount(0);
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(kosten.locator('[data-stufe="5000"]')).toBeVisible();
+  // the table stays after a reload
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open('pack-generator');
+    r.onsuccess = () => {
+      const q = r.result.transaction('settings').objectStore('settings').get('kurse.gebuehren');
+      q.onsuccess = () => { r.result.close(); ok(q.result?.value?.stufen?.length ?? 0); };
+    };
+  }))).toBe(2);
+  await page.reload();
+  await expect(page.locator('[data-kosten] [data-stufe="5000"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});

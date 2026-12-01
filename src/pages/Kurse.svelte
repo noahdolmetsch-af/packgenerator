@@ -34,8 +34,8 @@
   import '../lib/ich/ich.css';
 
   let { sub = '', arg = '' } = $props();
-  const VIEW_NAME = { heute: 'Today|kurs', titel: 'Today|kurs', gold: 'Gold', entscheidung: 'Decision|kurs', maerkte: 'Markets|kurs', portfolio: 'Portfolio|kurs', bestand: 'My numbers|kurs', quellen: 'Sources|kurs' };
-  const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'maerkte' ? 'maerkte' : sub === 'bestand' ? 'bestand' : sub === 'entscheidung' ? 'entscheidung' : sub === 'portfolio' ? 'portfolio' : 'heute');
+  const VIEW_NAME = { heute: 'Today|kurs', titel: 'Today|kurs', gold: 'Gold', entscheidung: 'Decision|kurs', maerkte: 'Markets|kurs', portfolio: 'Portfolio|kurs', wunschliste: 'Wish list|kurs', bestand: 'My numbers|kurs', quellen: 'Sources|kurs' };
+  const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'maerkte' ? 'maerkte' : sub === 'bestand' ? 'bestand' : sub === 'entscheidung' ? 'entscheidung' : sub === 'portfolio' ? 'portfolio' : sub === 'wunschliste' ? 'wunschliste' : 'heute');
   const inMini = typeof location !== 'undefined' && !!miniAppOf(location.pathname);
   const NAMES = { gold: 'Gold', smi: 'SMI', usdchf: 'USD/CHF' };
 
@@ -110,7 +110,7 @@
 
   {#if !inMini}
     <div class="kseg">
-      <Seg label={t('View')} value={view === 'titel' ? 'heute' : view} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'entscheidung', name: t('Decision|kurs') }, { key: 'maerkte', name: t('Markets|kurs') }, { key: 'portfolio', name: t('Portfolio|kurs') }, { key: 'bestand', name: t('My numbers|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
+      <Seg label={t('View')} value={view === 'titel' ? 'heute' : view} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'entscheidung', name: t('Decision|kurs') }, { key: 'maerkte', name: t('Markets|kurs') }, { key: 'portfolio', name: t('Portfolio|kurs') }, { key: 'wunschliste', name: t('Wish list|kurs') }, { key: 'bestand', name: t('My numbers|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
     </div>
   {/if}
 
@@ -118,6 +118,8 @@
     <Maerkte {zeitraum} onzeitraum={(p) => (zeitraum = p)} />
   {:else if view === 'portfolio'}
     <Portfolio {reihen} {goldChf} />
+  {:else if view === 'wunschliste'}
+    <Portfolio {reihen} {goldChf} modus="wunsch" />
   {:else if view === 'bestand'}
     <Meins {reihen} />
   {:else if laedt && !wert}

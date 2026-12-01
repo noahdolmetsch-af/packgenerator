@@ -25,6 +25,9 @@
   import ListeSheet from './ListeSheet.svelte';
   import KopieSheet from './KopieSheet.svelte';
   import DepotVergleich from './DepotVergleich.svelte';
+  import Kosten from './Kosten.svelte';
+  import WunschIndex from './WunschIndex.svelte';
+  import { wunschDepot } from './wunsch.js';
   import Verteilung from './Verteilung.svelte';
   import { meldung } from './meldungen.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
@@ -36,7 +39,9 @@
   import { reihenId } from './maerkte.js';
   import { addDays } from './rechnen.js';
 
-  let { reihen = {}, goldChf = [] } = $props();
+  // modus 'wunsch': the tab «Wish list» (Noah 30.11.2026 «1b»): only the example portfolio, with the index comparison below it
+  let { reihen = {}, goldChf = [], modus = '' } = $props();
+  const wunsch = $derived(modus === 'wunsch');
 
   let jr = $state.raw(lies(null));
   let best = $state.raw(liesBestand(null));
@@ -50,7 +55,7 @@
   let depotLoeschen = $state.raw(null);
 
   const basis = $derived({ ...extra, ...reihen });
-  const depot = $derived(jr.depots.find((d) => d.id === gewaehlt) ?? jr.depots[0] ?? null);
+  const depot = $derived(wunsch ? wunschDepot(jr) : (jr.depots.find((d) => d.id === gewaehlt) ?? jr.depots[0] ?? null));
   const rechnung = $derived(depot ? rechne(depot.eintraege) : null);
   const titel = $derived(depot ? Object.keys(rechnung.positionen) : []);
   const preise = $derived(preiseChf(titel, basis));
@@ -191,7 +196,7 @@
       const zeilen = [];
       for (const z of leseListe(BEISPIEL.liste).zeilen) zeilen.push({ ...z, preis: (await kursAm(z.titel, tag).catch(() => null))?.preis ?? null });
       const prev = jr;
-      const r = beispielDepot(jr, t('Example portfolio'), zeilen, tag);
+      const r = beispielDepot(jr, wunsch ? t('Wish list') : t('Example portfolio'), zeilen, tag);
       if (r.error === 'leer') return offerDone(t('The prices did not come. Try again in a moment.'));
       if (r.error) return offerDone(meldung(r.error));
       await persist(r.state);
@@ -252,6 +257,13 @@
 
 {#if !geladen}
   <p class="muted" role="status">{t('Loading …')}</p>
+{:else if !depot && wunsch}
+  <Empty
+    icon={Briefcase}
+    title={t('No wish list yet')}
+    text={t('Your wish list is a practice portfolio with made-up pieces of well-known titles and a start capital. Kursblick follows what would have happened and compares it with the index.')}
+    action={{ label: t('Create the wish list'), onclick: legBeispielAn }}
+  />
 {:else if !depot}
   <Empty
     icon={Briefcase}
@@ -262,11 +274,13 @@
   />
   {@render uebernahme()}
 {:else}
+  {#if !wunsch}
   <div class="p-depots" data-depots>
     <Seg label={t('Portfolio')} value={depot.id} options={jr.depots.map((d) => ({ key: d.id, name: d.art === 'uebung' ? `${d.name} · ${t('Practice')}` : d.name }))} onchange={(k) => (gewaehlt = k)} />
     <button type="button" class="btn" onclick={() => (depotEdit = { neu: true })} data-depot-neu><Plus size={16} aria-hidden="true" /> {t('Portfolio')}</button>
     {#if !hatBeispiel(jr)}<button type="button" class="btn" onclick={legBeispielAn} disabled={beispielBusy} data-beispiel-neu>{t('Example portfolio')}</button>{/if}
   </div>
+  {/if}
 
   <section class="card p-karte" data-depot={depot.id}>
     <div class="p-kopf">
@@ -330,7 +344,11 @@
     </section>
   {/if}
 
-  {#if jr.depots.length > 1}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
+  {#if wunsch}<WunschIndex {depot} {basis} />{/if}
+
+  <Kosten {depot} />
+
+  {#if jr.depots.length > 1 && !wunsch}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
 
   <section class="card p-karte" data-journal>
     <div class="p-kopf">
@@ -369,7 +387,7 @@
   {@render uebernahme()}
 {/if}
 
-{#if geladen}
+{#if geladen && !wunsch}
   <Verteilung {jr} {basis} {goldChf} />
 {/if}
 

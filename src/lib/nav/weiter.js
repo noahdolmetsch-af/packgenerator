@@ -55,6 +55,7 @@ const NEXT = {
   '#/kurse/entscheidung': ['apps', 'me'],
   '#/kurse/maerkte': ['apps', 'me'],
   '#/kurse/portfolio': ['apps', 'me'],
+  '#/kurse/wunschliste': ['apps', 'me'],
   '#/kurse/quellen': ['apps', 'me'],
   '#/live': ['group', 'rides', 'trips'],
   '#/me/album': ['trips', 'rides'],
