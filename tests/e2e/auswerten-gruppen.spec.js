@@ -8,14 +8,14 @@ import { PLACE_TABS } from '../../src/lib/nav.js';
 
 const noSideScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
-test('AG-1 Auswerten has three tabs (Heute, Woche, Verlauf), the other pages are chips under them', async ({ page, context }, info) => {
+test('AG-1 Auswerten has four tabs (Heute, Woche, Verlauf, Erreicht), the other pages are chips under them', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openHome(page, context, info);
   await page.goto('./#/auswerten');
   const tabs = page.locator(TABS).first();
   const all = PLACE_TABS.analysis;
-  expect(all).toHaveLength(3); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf
+  expect(all).toHaveLength(4); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf; «Vereinfachen» 2 (Noah 01.12.2026): Erreicht
   // all tabs stand side by side, on the phone too, and there is no «Alle n»
   for (const x of all) await expect(tabs.locator(`a[href="${x.href}"]`)).toHaveCount(1);
   if (info.project.name === 'phone') await expect(page.locator('nav.ptabs .pmore')).toHaveCount(0);
@@ -31,8 +31,11 @@ test('AG-1 Auswerten has three tabs (Heute, Woche, Verlauf), the other pages are
     await expect(chips.locator(`a[data-sub="${sub}"]`), hash).toHaveAttribute('aria-current', 'page');
   }
   await page.goto('./#/trips/rides');
-  await expect(chips.locator('a')).toHaveCount(10); // Woche: Woche, Fahrten, Haken, Gelernt, Meilensteine, Challenges, Heatmap, Neuland, Gipfelbuch, Jahr
-  await expect(chips.locator('a')).toHaveText([/./, /./, /./, /Erkenntnisse/, /Meilensteine/, /Challenges/, /Heatmap/, /Neuland/, /Gipfel/, /Jahr/]);
+  await expect(chips.locator('a')).toHaveCount(4); // Woche: Woche, Fahrten, Haken, Gelernt
+  await expect(chips.locator('a')).toHaveText([/./, /./, /./, /Erkenntnisse/]);
+  await page.goto('./#/flow/milestones');
+  await expect(chips.locator('a')).toHaveCount(6); // Erreicht: Meilensteine, Challenges, Gipfelbuch, Neuland, Jahr, Heatmap
+  await expect(chips.locator('a')).toHaveText([/Meilensteine/, /Challenges/, /Gipfel/, /Neuland/, /Jahr/, /Heatmap/]);
   await page.goto('./#/auswerten/verlauf');
   await expect(chips.locator('a')).toHaveCount(9); // Verlauf: Verlauf, Form, Körperwerte, Erkenntnisse, Gewicht, Wi gaht's, Was mir gut tut, Ideen, Eigenes Diagramm
   await expect(chips.locator('a[data-sub="verlauf"]')).toHaveAttribute('aria-current', 'page');

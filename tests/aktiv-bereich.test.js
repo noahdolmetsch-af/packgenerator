@@ -18,7 +18,7 @@ describe('the places', () => {
     expect(PLACE_TABS.week.map((x) => x.key)).toEqual(['week', 'training', 'notes', 'alltag']);
     expect(PLACE_TABS.week.find((x) => x.key === 'training').subs.map((x) => x.key)).toEqual(['flowhome', 'training', 'wochenplan', 'sports', 'rest']);
     // Schritt 12: tabs by question, every old page is a chip under one of them (since «Auswerten neu» three: Heute, Woche, Verlauf)
-    expect(PLACE_TABS.analysis.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf']); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf
+    expect(PLACE_TABS.analysis.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'reached']); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf; «Vereinfachen» 2 (Noah 01.12.2026): Erreicht
     expect(PLACE_TABS.analysis.flatMap((x) => x.subs.map((s) => s.key))).toEqual(expect.arrayContaining(['fragen', 'start', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'ideen', 'insights', 'weight', 'milestones']));
   });
   it('the start of Auswerten is its own page', () => {
@@ -103,12 +103,13 @@ describe('«Nächstes Ziel» and shorter milestones (Noah 27.10.2026 «2a 3a»)'
 // «Ganze App neu denken» Schritt 12 (Noah 18.11.2026): Auswerten has five tabs, sorted by the question you ask (before: three groups in «Alle n»)
 describe('Auswerten in five tabs by question', () => {
   const all = PLACE_TABS.analysis;
-  it('three tabs: Heute, Woche, Verlauf (before: overview, body, rides, how you are, own diagram)', () => {
-    expect(all.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf']);
+  it('four tabs: Heute, Woche, Verlauf, Erreicht (before: overview, body, rides, how you are, own diagram)', () => {
+    expect(all.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'reached']);
     const subs = Object.fromEntries(all.map((x) => [x.key, x.subs.map((s) => s.key)]));
     expect(subs.start).toEqual(['heute', 'fragen', 'start']); // «Auswerten neu» (Noah 24.11.2026): «Heute» is the new first chip
     expect(subs.verlauf).toEqual(expect.arrayContaining(['verlauf', 'form', 'body', 'weight', 'insights']));
-    expect(subs.rides).toEqual(expect.arrayContaining(['woche', 'rides', 'ticks', 'milestones', 'heatmap', 'neuland', 'gipfel', 'year', 'learned', 'challenges']));
+    expect(subs.rides).toEqual(['woche', 'rides', 'ticks', 'learned']);
+    expect(subs.reached).toEqual(['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap']); // «Vereinfachen» 2 (Noah 01.12.2026)
     expect(subs.verlauf).toEqual(expect.arrayContaining(['history', 'wohl', 'ideen', 'analyse']));
   });
   it('no page of the old eighteen tabs is lost or stands twice', () => {

@@ -576,8 +576,10 @@ export const PLACE_TABS = {
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
     { key: 'start', label: 'Today|tab', subs: ['heute', 'fragen', 'start'] },
-    { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned', 'milestones', 'challenges', 'heatmap', 'neuland', 'gipfel', 'year'] },
+    // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is the fourth tab; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
+    { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned'] },
     { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'ideen', 'analyse'] },
+    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
 };
 
