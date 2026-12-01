@@ -76,7 +76,8 @@ export function watchUpdates(w = globalThis, { every = HOUR, behind = warnIfBehi
     try {
       const reg = await sw.getRegistration();
       if (!reg?.waiting || held()) return false;
-      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      // tests (window.__PG_QUIET_MS__ set): a test browser is always «in sight» for the worker, so the test says the page is not (public/update-sw.js)
+      reg.waiting.postMessage(w.__PG_QUIET_MS__ === undefined ? { type: 'SKIP_WAITING' } : { type: 'SKIP_WAITING', unseen: true });
       return true;
     } catch {
       return false;
