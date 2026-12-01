@@ -6,6 +6,7 @@
   import { hereKind } from './lib/suche/ort.js';
     import { warmUp, WARM_UP_MS } from './lib/nav/lazy.js';
   import { noteHashMove } from './lib/nav/herkunft.svelte.js';
+  import { startCounting } from './lib/selten/zaehler.js'; // «Vereinfachen» 9: the last day a page was opened, only on this device
   import SkiTurn from './lib/ski/SkiTurn.svelte';
   import { parseBetween } from './lib/phase.js';
   import FlowLayer from './lib/flow/FlowLayer.svelte';
@@ -153,12 +154,14 @@
       if (!back) goAt(hash);
     };
     const stopTrack = trackScroll();
+    const stopCount = startCounting();
     startPage(location.hash); // the first page: mark its entry
     goAt(location.hash);
     window.addEventListener('hashchange', update);
     return () => {
       window.removeEventListener('hashchange', update);
       stopTrack();
+      stopCount();
     };
   });
   // v0.23.0 (AP07): the address → page and its main place live in nav.js (tested there).
@@ -467,6 +470,7 @@
     Tourpfad: () => import('./pages/Tourpfad.svelte'), // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
     Weg: () => import('./pages/Weg.svelte'), // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
     Compass: () => import('./pages/Compass.svelte'), // Paket N: Ich › Mein Kompass
+    Selten: () => import('./pages/Selten.svelte'), // «Vereinfachen» 9: Ich › Selten gebraucht
     Phone: () => import('./pages/Phone.svelte'),
     Checks: () => import('./pages/Checks.svelte'),
     AppMap: () => import('./pages/AppMap.svelte'), // «Karte der App» (Noah 28.10.2026): Ich › Karte der App
@@ -776,6 +780,8 @@
     {#key hash}<LazyPage load={PAGES.MailPage} />{/key}
   {:else if page === 'compass'}
     <LazyPage load={PAGES.Compass} />
+  {:else if page === 'selten'}
+    <LazyPage load={PAGES.Selten} />
   {:else if page === 'dreams'}
     <LazyPage load={PAGES.Dreams} />
   {:else if page === 'abenteuer'}
