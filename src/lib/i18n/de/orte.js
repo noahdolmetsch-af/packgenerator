@@ -6,7 +6,7 @@ export default {
   'Overview|tab': 'Übersicht',
   'All|gear': 'Alles',
   'Clothes|tab': 'Kleider',
-  'Sets|tab': 'Sets', // Schritt 10 «Ganze App neu denken»: die Seite «Ausrüstung» ist der Reiter «Sets» in Material
+  'Take along|tab': 'Mitnehmen', // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «2a»): Bausteine und Vorlagen; «Sets» ist weg, die Hauptausrüstung ist ein Chip unter Material
   'Care|tab': 'Pflege',
   'Today|active': 'Heute',
   'Goals|tab': 'Ziele',

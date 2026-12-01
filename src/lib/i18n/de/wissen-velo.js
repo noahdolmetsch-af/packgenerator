@@ -135,5 +135,5 @@ export default {
   "Wax the skis at season end too: a layer of wax protects the base over the summer.":
     "Wachs die Ski auch am Saisonende: eine Schicht Wachs schützt den Belag über den Sommer.",
   "Save kits by weather, like «cold morning» or «warm and dry». Planning then picks the right one by itself.":
-    "Speicher Kits nach Wetter, etwa «kalter Morgen» oder «warm und trocken». Die Planung wählt dann selbst das passende.",
+    "Speicher Outfits nach Wetter, etwa «kalter Morgen» oder «warm und trocken». Die Planung wählt dann selbst das passende.",
 };
