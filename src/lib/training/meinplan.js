@@ -36,7 +36,7 @@ export function weekRows({ stored, log, sessions, planner, acts }, monday, today
   for (const s of sessions) {
     if (s.day < monday || s.day > end) continue;
     const a = doneBy(s, acts, sessions);
-    const m = a && !a.byHand && a.movingS > 0 ? Math.round(a.movingS / 60) : s.mins;
+    const m = a && !a.byHand && a.movingS > 0 ? (s.done ? Math.max(s.mins, Math.round(a.movingS / 60)) : Math.round(a.movingS / 60)) : s.mins; // a session ticked by hand counts at least its planned minutes (same rule as handSecs in training.js)
     rows.push({ id: `s:${s.id}`, src: 'session', type: 'session', kind: s.kind, name: s.name || null, d: dayIndex(monday, s.day), t: '', mins: s.mins, done: !!a, doneMins: a ? m : 0, doneDay: a ? s.day : null, released: false, byHand: !!a?.byHand, tp: s.src === TP_SRC });
   }
   return rows.sort((a, b) => a.d - b.d || a.t.localeCompare(b.t));
