@@ -26,6 +26,7 @@ function rows(watch = null) {
 async function open(page, context, hash, watch = null) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => { globalThis.__pgCardsOpen = true; }); // Auswerten › Woche: the cards after the first start as one line (01.12.2026); this spec looks at them
   await page.clock.install({ time: new Date(D0) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
