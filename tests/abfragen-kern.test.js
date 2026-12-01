@@ -2,10 +2,11 @@
 // «Frage des Moments» (Noah 30.11.2026 «1-5a»): the rules behind the one-tap strip on Heute and the core questions first.
 // Fictional data only; days by calendar arithmetic.
 import { describe, it, expect } from 'vitest';
-import { CORE, CORE_IDS, SHORT, MIN_USUAL, coreFirst, usualOf, momentOf } from '../src/lib/abfragen/kern.js';
+import { CORE, CORE_IDS, SHORT, MIN_USUAL, coreFirst, usualOf, momentOf, waitFor, SERIES_KEY, WAIT_NAME } from '../src/lib/abfragen/kern.js';
 import { QUESTION, ON_AT_START, ROTATING, rotatePool, settingOf, skipToday } from '../src/lib/abfragen.js';
 import { addDays } from '../src/lib/flow.js';
 import DE from '../src/lib/i18n/de/frage-moment.js';
+import { MIN_DAYS } from '../src/lib/erkenntnisse.js';
 
 const D0 = '2026-10-09'; // a Friday
 const d = (n) => addDays(D0, n);
@@ -127,5 +128,31 @@ describe('momentOf', () => {
   it('returns null without a time or a day', () => {
     expect(momentOf({})).toBe(null);
     expect(momentOf({ now: at('08:00') })).toBe(null);
+  });
+});
+
+describe('waitFor: what the answers bring', () => {
+  const w = (x, y, n) => ({ x, y, n });
+  it('knows a series key for each core question and a name for it', () => {
+    for (const id of CORE_IDS) {
+      expect(SERIES_KEY[id]).toBeTruthy();
+      expect(WAIT_NAME[SERIES_KEY[id]]).toBeTruthy();
+    }
+  });
+  it('picks the waiting link with the most days that one of the answered questions feeds', () => {
+    const waiting = [w('sleepFelt', 'mood', 9), w('battery', 'hrv', 11), w('steps', 'rhr', 13)];
+    expect(waitFor(waiting, ['erholung.schlaf', 'erholung.akku'], MIN_DAYS)).toEqual({ x: 'battery', y: 'hrv', n: 11, left: MIN_DAYS - 11 });
+    expect(waitFor(waiting, ['erholung.schlaf'], MIN_DAYS)).toEqual({ x: 'sleepFelt', y: 'mood', n: 9, left: MIN_DAYS - 9 });
+  });
+  it('leaves out links that no answered question feeds, ready ones and ones it cannot name', () => {
+    expect(waitFor([w('steps', 'rhr', 12)], ['erholung.akku'], MIN_DAYS)).toBe(null);
+    expect(waitFor([w('battery', 'mood', MIN_DAYS)], ['erholung.akku'], MIN_DAYS)).toBe(null);
+    expect(waitFor([w('battery', 'rainMm', 10)], ['erholung.akku'], MIN_DAYS)).toBe(null);
+    expect(waitFor([], ['erholung.akku'], MIN_DAYS)).toBe(null);
+    expect(waitFor(undefined, undefined)).toBe(null);
+  });
+  it('names an own number question by its text', () => {
+    expect(waitFor([w('own:abc', 'mood', 8)], ['spass.stimmung'], MIN_DAYS, { 'own:abc': 'Kaffee' })).toMatchObject({ x: 'own:abc', left: MIN_DAYS - 8 });
+    expect(waitFor([w('own:abc', 'mood', 8)], ['spass.stimmung'], MIN_DAYS, {})).toBe(null);
   });
 });
