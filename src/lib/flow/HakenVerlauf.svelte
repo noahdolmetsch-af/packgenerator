@@ -37,7 +37,7 @@
   const dots = $derived(!week && span <= 12);
   const withTick = $derived(daysWithTick(res.groups));
   const quietNames = $derived(res.quiet.map(actName).join(', '));
-  const RING = { move: 'Move|ring', mind: 'Mindful|ring', rest: 'Recovery|ring' };
+  const RING = { move: 'Move|ring', mind: 'Mindful|ring', rest: 'Recovery|ring', everyday: 'Everyday|ring' };
   const loc = $derived(locale());
   const monthOf = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }).replace('.', '');
 
