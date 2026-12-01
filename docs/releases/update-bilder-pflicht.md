@@ -1,6 +1,6 @@
 # Vorher/Nachher-Bild bei jedem sichtbaren Update (Pflicht mit Ausweg)
 
-PR (offen) · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (30.11.2026) auf die Vorschläge zu «vergangene Updates besser dokumentieren» (Thread «Alle Releases mit Testanleitung auflisten»), Paket B von drei
+PR 1989 · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (30.11.2026) auf die Vorschläge zu «vergangene Updates besser dokumentieren» (Thread «Alle Releases mit Testanleitung auflisten»), Paket B von drei
 
 Nichts Sichtbares geändert, nur ein neuer Wächter und die Regel dazu: Ein PR mit einer neuen News-Datei bringt die Vorher/Nachher-Bilder seiner Zeilen mit oder sagt, warum es keine geben kann.
 

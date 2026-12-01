@@ -1,6 +1,6 @@
 # Die Woche in drei Sätzen
 
-PR (offen) · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (30.11.2026) auf die Vorschläge zu «vergangene Updates besser dokumentieren» (Thread «Alle Releases mit Testanleitung auflisten»), Paket C von drei
+PR 1989 · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (30.11.2026) auf die Vorschläge zu «vergangene Updates besser dokumentieren» (Thread «Alle Releases mit Testanleitung auflisten»), Paket C von drei
 
 ## Was ist neu
 - **«Die Woche in drei Sätzen»** in Ich › Was ist neu, zwischen dem neuesten Update und «Alle Versionen»: wie viele Updates kamen, wo am meisten passiert ist, welche die grössten waren. Die letzten drei Wochen stehen geschlossen unter «Frühere Wochen» (`know/WochenBlick.svelte`, `know/woche.js`).
