@@ -14,7 +14,7 @@ import { answer, FIXTURE, titelAnswer } from './kursblick-data.js';
 import { realReihe } from '../../src/lib/kurse/teuerung.js';
 import { ampel, lage, regelVorschlag, rueckblick } from '../../src/lib/kurse/signale.js';
 import { rechne, bewerteRechnung } from '../../src/lib/kurse/journal.js';
-import { goldChfKg, verkaufswert, vergleich, verglichenMit, PERIODS } from '../../src/lib/kurse/rechnen.js';
+import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS } from '../../src/lib/kurse/rechnen.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z0-9]+$/, '');
@@ -114,7 +114,7 @@ test('Kursblick: gold with reference and sale value, the SMI, periods, the calcu
   }))).toBe(4);
   await page.reload();
   await expect(page.locator('[data-abschlag]')).toHaveValue('4');
-  await expect(page.locator('[data-alle] tbody tr')).toHaveCount(PERIODS.length);
+  await expect(page.locator('[data-alle] tbody tr')).toHaveCount(GOLD_ZEILEN.length);
   await expect(page.locator('[data-ref-text]')).toBeVisible();
   await shot(page, info, 'kursblick-gold');
 
@@ -153,6 +153,66 @@ test('Kursblick: the small app opens on its own page with its own tabs', async (
   await expect(tabs.first()).toBeVisible();
   await tabs.first().click();
   await expect(page.locator('[data-rechner]')).toBeVisible();
+});
+
+test('Kursblick Gold-Seite: Referenzwert, Tabelle «Heute gegenüber früher», Zeilen ändern, Verlauf darunter', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  // for the pictures of the pull request: one tall window, so nothing fixed sits in the middle of the page
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 3300 : 4100 });
+  await page.goto('./#/kurse/gold');
+  const ref = page.locator('[data-referenz]');
+  await expect(ref).toBeVisible();
+  // the reference value comes first, then the table, then the line, then the calculator
+  const top = async (sel) => (await page.locator(sel).first().boundingBox()).y;
+  expect(await top('[data-referenz]')).toBeLessThan(await top('[data-alle]'));
+  expect(await top('[data-alle]')).toBeLessThan(await top('[data-gold-verlauf]'));
+  expect(await top('[data-gold-verlauf]')).toBeLessThan(await top('[data-rechner]'));
+  await shot(page, info, 'kursblick-gold-seite');
+
+  // CHF 500 on the reference day, worked out with the last close
+  await expect(ref.locator('[data-einkauf]')).toHaveValue('500');
+  const w = einkaufWert(GOLD, '2026-11-01', 500);
+  await expect(ref.locator('[data-einkauf-jetzt]')).toContainText(num(w.jetzt));
+  await expect(ref.locator('[data-gold-ref]')).toContainText(`${w.pct > 0 ? '+' : '−'}${Math.abs(w.pct).toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`);
+  // the amount is changeable and stays after a reload
+  await ref.locator('[data-einkauf]').fill('1000');
+  await ref.locator('[data-einkauf]').press('Tab');
+  await expect(ref.locator('[data-einkauf-jetzt]')).toContainText(num(w.jetzt * 2));
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open('pack-generator');
+    r.onsuccess = () => {
+      const q = r.result.transaction('settings').objectStore('settings').get('kurse.einkauf');
+      q.onsuccess = () => { r.result.close(); ok(q.result?.value ?? null); };
+    };
+  }))).toBe(1000);
+  await page.reload();
+  await expect(page.locator('[data-einkauf]')).toHaveValue('1000');
+
+  // the table: one row per period, the line follows the row that is tapped
+  const rows = page.locator('[data-alle] tbody tr');
+  await expect(rows).toHaveCount(GOLD_ZEILEN.length);
+  await expect(page.locator('[data-zeile="z-1m"]')).toContainText(`${verglichenMit(GOLD, { n: 1, unit: 'm' }).pct > 0 ? '+' : '−'}`);
+  await page.locator('[data-zeile="z-3m"] .zl').click();
+  await expect(page.locator('[data-gold-verlauf] h2')).toContainText(T('{n} months', { n: 3 }));
+  await expect(page.locator('[data-gold-verlauf] [data-verlauf]')).toBeVisible();
+
+  // change the rows: add one of your own, take one away with Undo
+  await page.locator('[data-alle]').getByRole('button', { name: T('Own period') }).click();
+  await page.locator('[data-eigen-zeile] input').fill('45');
+  await page.locator('[data-eigen-zeile] select').selectOption('d');
+  await page.locator('[data-eigen-zeile]').getByRole('button', { name: T('Add row') }).click();
+  await expect(rows).toHaveCount(GOLD_ZEILEN.length + 1);
+  await expect(page.locator('[data-gold-verlauf] h2')).toContainText(T('{n} days', { n: 45 }));
+  await page.locator('[data-zeilen-aendern]').click();
+  await page.locator('[data-zeile="z-3d"] .x').click();
+  await page.getByTestId('ask-delete').locator('.btn.del').click();
+  await expect(rows).toHaveCount(GOLD_ZEILEN.length);
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(rows).toHaveCount(GOLD_ZEILEN.length + 1);
+  // the usual rows come back with one tap
+  await page.locator('[data-zeilen-standard]').click();
+  await expect(rows).toHaveCount(GOLD_ZEILEN.length);
+  expect(errors).toEqual([]);
 });
 
 test('Kursblick Märkte: groups and titles of your own, the comparison of up to five, Undo, suggestions back', async ({ page, context }, info) => {

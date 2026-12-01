@@ -43,10 +43,20 @@ describe('tourStand: the phase by date and by what is done', () => {
     expect(rowOf(s, 'ziel').state).toBe('open');
   });
   it('during: Unterwegs; earlier phases with rows open are «past», not ✓', () => {
-    const s = tourStand(trip(), { today: day(10) });
+    const s = tourStand(trip(), { today: day(11) });
     expect(s.phase).toBe('unterwegs');
     expect(s.phases.map((p) => p.state)).toEqual(['past', 'past', 'now', 'next']);
     expect(s.next.key).toBe('losfahren');
+  });
+  it('the start day before «Packen abschliessen» is still the packing day: Vorbereiten, and packing is next (like mainStep in phase.js)', () => {
+    const s = tourStand(trip({ entries: es(10, 2) }), { today: day(10) });
+    expect(s.phase).toBe('vorbereiten');
+    expect(s.next.key).toBe('packen');
+    // packing closed, or someone set off: Unterwegs
+    expect(tourStand(trip({ packedAt: `${day(10)}T07:00:00.000Z` }), { today: day(10) }).phase).toBe('unterwegs');
+    expect(tourStand(trip({ goDays: { [day(10)]: '08:00' } }), { today: day(10) }).phase).toBe('unterwegs');
+    // the days before: the body and the bike care still come first when they are open
+    expect(tourStand(trip({ startDate: day(2), entries: es(10, 2) }), { today: D0 }).next.key).not.toBe('packen');
   });
   it('arrived (finished) or over: Danach; debrief saved: fertig', () => {
     expect(tourStand(trip({ finished: day(11) }), { today: day(11) }).phase).toBe('danach');

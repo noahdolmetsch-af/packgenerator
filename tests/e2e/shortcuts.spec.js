@@ -121,7 +121,7 @@ test('Pack bag by bag with Whole bag packed, and select all in the debrief', asy
 
   // v0.29.0 (Noah 6a): Pack is a page; "Whole bag packed" fills a bag and the next one opens by itself.
   const go = page.locator('.trip-band .go');
-  await expect(go).toContainText(T('Continue to Pack'));
+  await expect(go).toHaveText(T('Go on with {title}', { title: T('Packing') })); // «Als Nächstes» pro Tour (Noah 30.11.2026 «1a»): on the packing day packing is the next row
   await go.click();
   await expect(page).toHaveURL(/#\/pack\?day/);
   const whole = page.locator('.pd .pbag.cur').getByRole('button', { name: T('Whole bag packed') });
