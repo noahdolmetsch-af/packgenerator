@@ -18,6 +18,8 @@ PR #<Nummer> · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» (Thread «Werksta
 - Die Texte der Funktion «Besuche und Quittungen» (`f.workshop`) bleiben, nur die Suchwörter sind erweitert; ein neuer Absprung ist der Abschnitt im Besuchsfenster selbst.
 - Keine neue Gut-zu-wissen-Zeile: das Fenster erklärt sich selbst.
 
+- Daten: die neuen Felder `receipt` und `receiptDraft` am Besuch brauchen keine Schema-Änderung; `tests/beleg-backup.test.js` prüft mit einer Testkopie (erfundene Daten), dass alte Backups unverändert laden und die Felder durch Export und Import gehen.
+
 ## Entscheide (eigene Datei `docs/decisions/beleg-als-text.md`)
 - 01.12.2026: Lesen auf dem Gerät, Prüfung durch Summe und Menge × Preis, Noah bestätigt (Noah «4a»)
 
