@@ -368,3 +368,10 @@ Noah «a-c alle» 24.11.2026 22:19 (Wackel-Wächter, `docs/decisions/wackel-waec
 
 - Block 4: «**Ein Test, der 2× zufällig fällt,** kommt auf die Liste und wird noch am selben Tag stabil gemacht (Wackel-Thread).»
 - `CLAUDE.md`: «A test that fails twice by chance goes on the list and is made stable the same day.»
+
+## Eingegrenzt am 01.12.2026 16:26: «Ein PR pro Seite, kleine Pakete desselben Threads dürfen zusammen» (Block 4, `CLAUDE.md`)
+
+Noah «1a 2b» 01.12.2026 16:26 (`docs/decisions/buendeln-nur-gleiche-seite.md`): gebündelt wird nur innerhalb derselben Seite und desselben Threads, nichts über Seiten hinweg, keine Sammel-Freigabe. Wortlaut davor, wörtlich:
+
+- Block 4: «**Ein PR pro Seite, kleine Pakete desselben Threads dürfen zusammen** (Noah «a» 27.11.2026 17:38, auf «Kleine Pakete desselben Threads: a) dürfen zusammen in einen PR, zum Beispiel die 3 Lichter-Teile · b) bleiben einzeln»): Kleine Änderungen derselben Seite und kleine, freigegebene Pakete desselben Threads (zum Beispiel die drei Lichter-Teile) dürfen in **einen PR**. Einzeln bleiben Datenänderungen (Dexie, Backup, Sync, `api/`) und Test-Fixes. **Für neue Themen gilt seit 29.11.2026 stattdessen die Regel «Neue Themen: höchstens 3 Entwürfe pro Tag, 1 PR pro Thema» direkt darunter.**»
+- `CLAUDE.md`: «**Bundling** (Noah «a» 27.11.2026 17:38, Block 4): small, approved packages of the same thread (for example the three Lichter parts) may go together into one PR; data PRs (Dexie, backup, sync, `api/`) and test fixes stay single.»
