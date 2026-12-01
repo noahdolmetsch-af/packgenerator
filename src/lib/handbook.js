@@ -99,8 +99,8 @@ const LISTED = {
     example: 'Example: Thursday before the trip: buy 6 bars, charge lights and GPS.',
   },
   'f.ballast': {
-    on: 'Shows after a debrief marked items as not used.',
-    steps: ['Open the trip in Pack; the ballast card lists unused items.', 'Choose «Leave at home» or «Keep» for each.'],
+    on: 'Shows after debriefs of trips of the same kind marked items as not used 3 times in a row.',
+    steps: ['Open the trip in Pack; at the top of the packing list the card «Packing learns» suggests what to leave out.', 'Choose «Leave out» or «Keep» for each.'],
     example: 'Example: the spare shirt came along 3 times unused → leave it at home.',
   },
   'f.tripbike': {

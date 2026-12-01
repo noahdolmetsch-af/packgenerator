@@ -206,7 +206,9 @@ test('T1b morning page: the random question, and «More questions» answers any 
 
 test('T2 evening review page: filled in from the ride and the meditation, the day in numbers', async ({ page, context }) => {
   const errors = await open(page, context, '21:00');
-  await put(page, { ...rows({ todayCheck: { sleep: 6, energy: 5, mood: 7, goal: { id: 'ride' } } }), rides: [{ id: 'test_ride_today', date: DAY, km: 24, movingH: 1.08, totalH: 1.1, tripId: null, name: 'Fiktive Feierabendrunde' }] });
+  // the mindful-moment question is off at the start since 30.11.2026 (Frage des Moments, PR 1939: one of the rotating evening questions): switch it on here, this test is about its auto-fill
+  const moment = { key: 'abfragen', value: { since: `${addDays(DAY, -1)}T21:00`, q: { 'achtsamkeit.moment': { on: true } }, own: [] } };
+  await put(page, { ...rows({ todayCheck: { sleep: 6, energy: 5, mood: 7, goal: { id: 'ride' } } }), settings: [moment], rides: [{ id: 'test_ride_today', date: DAY, km: 24, movingH: 1.08, totalH: 1.1, tripId: null, name: 'Fiktive Feierabendrunde' }] });
   await page.reload();
   await ready(page);
 

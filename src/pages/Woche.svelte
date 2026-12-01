@@ -617,6 +617,7 @@
     gap: 6px;
     min-width: 0;
     min-height: 320px;
+    container: daycol / inline-size; /* the entries ask how wide their day is (src/lib/woche/Entry.svelte) */
     padding: 10px 8px;
     border-radius: var(--radius-card);
     background: var(--paper);

@@ -164,6 +164,35 @@
   .tk:hover {
     background: color-mix(in srgb, var(--k) 20%, var(--paper));
   }
+  /* a narrow day column of the week grid (about 140 px): the name used to get what was left beside the box and the two buttons and broke inside
+     the word («Garag-e anrufe-n»); now box and buttons stand on their own line and the name has the whole width (Noah 30.11.2026) */
+  @container daycol (max-width: 230px) {
+    .en {
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tx {
+      order: 2;
+      flex: 1 1 100%;
+    }
+    .rmv .tx,
+    .en.rmv:has(.mv) .tx,
+    .en:not(.rmv):has(.mv) .tx {
+      padding-right: 0;
+    }
+    .tk {
+      order: 0;
+    }
+    .rm,
+    .mv {
+      position: static;
+      order: 1;
+    }
+    .mv,
+    .en:not(:has(.mv)) .rm {
+      margin-left: auto;
+    }
+  }
   @media (max-width: 719px) {
     .rmv .tx {
       padding-right: 0;
