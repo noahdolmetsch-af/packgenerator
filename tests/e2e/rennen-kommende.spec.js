@@ -90,3 +90,20 @@ test('Coming races: a prepared race is one card of the app and keeps its place',
   await expect(page.locator('a[data-race-row]', { hasText: 'Wintertest Beispiel' })).toHaveCount(1);
   await noSideways(page);
 });
+
+test('Coming races: at 320 px wide nothing pushes the page sideways', async ({ page, context }, info) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-to-list]').first().click();
+  await page.locator('[data-race-atlas-input]').first().setInputFiles(BUF);
+  await expect(page.locator('[data-atlas-row]')).toHaveCount(5);
+  await page.goto('./#/race');
+  await page.getByRole('button', { name: new RegExp(`^${T('Coming|races')}`) }).first().click();
+  await expect(page.locator('[data-coming-due]')).toBeVisible();
+  await expect(page.locator('[data-coming-item]').first()).toBeVisible();
+  await noSideways(page);
+  // the card of the dates that wait stays inside the page
+  const box = await page.locator('[data-coming-due] .cm-card').boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(320 + 0.5);
+});

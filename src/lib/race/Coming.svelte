@@ -423,6 +423,7 @@
   /* due next */
   .cm-sec {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     min-width: 0;
   }
@@ -434,6 +435,7 @@
     flex-wrap: wrap;
   }
   .cm-card {
+    min-width: 0;
     margin: 0;
     padding: 4px 16px;
     list-style: none;
@@ -478,7 +480,8 @@
     min-width: 0;
     line-height: 1.3;
   }
-  .cm-evtx b {
+  .cm-evtx b,
+  .cm-evtx small {
     overflow-wrap: break-word;
   }
   .cm-wk {
@@ -521,6 +524,7 @@
   }
   .cm-row {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding-left: 30px;
     position: relative;
