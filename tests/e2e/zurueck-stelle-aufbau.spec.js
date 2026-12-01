@@ -1,0 +1,84 @@
+// Bereich: Heute
+// 30.11.2026 (Noah: «beim navigieren zurück und nach vorne springt die seite nicht genau an die gleiche stelle wie vorher»).
+// 1. Heute draws its blocks in steps (844 px, then about 3500, then about 6100 at 390 px). The place was put back at the first step, the
+//    blocks that came later landed ABOVE it and the browser's scroll anchoring pushed the person far down (from 1500 to 3400): a
+//    different place than the one left. Now the place is held until the page has its old height back.
+// 2. Pages that rewrite their own address with replaceState(null, …) (a filter, a tab, a cleaned link) lost the mark of their history
+//    entry, so a step back to them opened at the top.
+// German UI, no network, the play copy (?test: made-up data only).
+import { test, expect } from './clock.js';
+import { ready } from './settle.js';
+
+test.beforeEach(async ({ context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/]|127\.0\.0\.1)/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+});
+
+const scrollY = (page) => page.evaluate(() => Math.round(window.scrollY));
+const height = (page) => page.evaluate(() => document.documentElement.scrollHeight);
+/** The text of the block in the middle of the screen: names the place that is in view. */
+const inView = (page) =>
+  page.evaluate(() => {
+    const e = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    return (e?.textContent ?? '').trim().slice(0, 40);
+  });
+/** Waits until a value has stopped changing (the page has finished building up). */
+async function settled(page, read, { quietMs = 1200, timeout = 20_000 } = {}) {
+  await page.waitForFunction(
+    ([quiet]) => {
+      const now = performance.now();
+      const h = document.documentElement.scrollHeight;
+      const y = Math.round(window.scrollY);
+      const s = (window.__settle ??= { h, y, at: now });
+      if (s.h !== h || s.y !== y) Object.assign(s, { h, y, at: now });
+      return now - s.at >= quiet;
+    },
+    [quietMs],
+    { timeout, polling: 100 },
+  );
+  return read(page);
+}
+
+test('Heute baut sich in Schritten auf: Zurück zeigt dieselbe Stelle, nicht eine weiter unten', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./?test#/');
+  await ready(page);
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(3000);
+  await settled(page, height); // Heute has finished drawing
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(1400);
+  const y0 = await scrollY(page);
+  const h0 = await height(page);
+  const here = await inView(page);
+  // a step forward: a link on Heute opens another page at the top
+  await page.evaluate(() => {
+    location.hash = '#/week';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/$/);
+  // Heute builds up again; the place must settle where it was and the same block must be in view
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(h0 - 200);
+  await settled(page, scrollY);
+  const y1 = await scrollY(page);
+  expect(Math.abs(y1 - y0), `Zurück landet bei ${y1} statt bei ${y0}`).toBeLessThan(120);
+  expect(await inView(page)).toBe(here);
+});
+
+test('eine Seite, die ihre Adresse mit replaceState umschreibt, behält ihre Stelle beim Zurück', async ({ page }) => {
+  await page.goto('./#/me/look'); // a long page (Darstellung)
+  await ready(page);
+  await expect(page.locator('#look-ops')).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, 1400));
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(1000);
+  const before = await scrollY(page);
+  await page.evaluate(() => history.replaceState(null, '', location.href)); // what Pack, Bikes, Mail … do
+  await page.evaluate(() => {
+    location.hash = '#/week';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/me\/look$/);
+  await expect.poll(() => scrollY(page), { timeout: 8000 }).toBeGreaterThan(before - 120);
+  expect(await scrollY(page)).toBeLessThan(before + 120);
+});
