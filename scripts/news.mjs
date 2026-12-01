@@ -329,7 +329,7 @@ function cut(s, max) {
   const head = s.slice(0, max);
   const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('; '));
   const at = stop > max * 0.5 ? stop + 1 : head.lastIndexOf(' ');
-  return `${head.slice(0, at > 0 ? at : max).replace(/[,;:\s]+$/, '')}…`;
+  return `${head.slice(0, at > 0 ? at : max).replace(/[,;:.\s]+$/, '')}…`;
 }
 
 /**
