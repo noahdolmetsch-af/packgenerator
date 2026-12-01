@@ -18,6 +18,7 @@ function sessions() {
 async function open(page, context, rows, hash = 'woche') {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => { globalThis.__pgCardsOpen = true; }); // Auswerten › Woche: the cards after the first start as one line (01.12.2026); this spec looks at them
   await page.clock.install({ time: new Date(D0) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -35,8 +36,8 @@ test('Haken-Analysen: one switch on top, then the cards, Tagestotal against the 
   const sw = page.locator('[data-haken-zeitraum]');
   await expect(sw).toBeVisible();
   await expect(sw.getByRole('heading', { name: T('Period for everything here') })).toBeVisible();
-  // the order: switch, tick history, day total, week volume, hints
-  const order = await page.evaluate(() => ['[data-haken-zeitraum]', '[data-haken-verlauf]', '[data-tagestotal]', '[data-wochenpensum]', '[data-haken-hinweise]'].map((s) => document.querySelector(s)).map((e, i, a) => (i ? !!(a[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) : !!e)));
+  // the order: switch, tick history, hints, day total, week volume (Woche kürzer 01.12.2026: the hints stand above the cards of the period)
+  const order = await page.evaluate(() => ['[data-haken-zeitraum]', '[data-haken-verlauf]', '[data-haken-hinweise]', '[data-tagestotal]', '[data-wochenpensum]'].map((s) => document.querySelector(s)).map((e, i, a) => (i ? !!(a[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) : !!e)));
   expect(order.every(Boolean)).toBe(true);
   const card = page.locator('[data-tagestotal]');
   await expect(card.getByRole('heading', { name: T('Day total') })).toBeVisible();
