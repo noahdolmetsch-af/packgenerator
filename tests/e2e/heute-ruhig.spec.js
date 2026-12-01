@@ -7,6 +7,7 @@
 import { test, expect } from './clock.js';
 import { D0, homeFixture, openHome, trip, entries } from './home0460-fixture.js';
 import { openMore } from './bike-more.js';
+import { withoutMeineTour } from './wall-fixture.js';
 import { READY, HEAD_N2 } from '../../src/lib/home/tiles.js';
 
 // «Heute ruhiger» 2a (Noah 26.10.2026, changed on purpose): «Körperwerte» left the ready wall; the rest of the head stays on top
@@ -50,6 +51,7 @@ test('a trip today: no photo although the bike has one, the 8 buttons in the fir
   page.on('pageerror', (e) => errors.push(e.message));
   const phone = info.project.name === 'phone';
   const T = await openHome(page, context, info, { data: withTripToday(), hour: 15 });
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
 
   await expect(page.locator('#next-h')).toHaveText('test_data_gtp_ Tagestour');
   // Noah 2a: «Weitermachen» would show the same trip: left out
@@ -85,7 +87,7 @@ test('a trip today: no photo although the bike has one, the 8 buttons in the fir
   // 0.180.0 P6 (Noah «2b», changed on purpose): meditation and the weekly weight before the body; the trip still right after the head
   // «Heute ruhiger» (Noah 26.10.2026 «3a», changed on purpose): areas with a heading; on a trip day the trip card stands in
   // «Jetzt» right under the meditation card, the weekly weight under the trip, then «Dein Körper» with the body and Aktiv
-  await expect.poll(() => page.locator('.wall [data-tile]').evaluateAll((els) => els.map((e) => e.dataset.tile)).then((o) => o.slice(0, 5))).toEqual(['body', 'meinetour', 'meditation', 'trip', 'weighin']); // the body band first (Noah 23.11.2026 «1-4a», changed on purpose); // 17.11.2026 (changed on purpose, «Tour nur einmal»): «Your moment» about the trip is away while «My tour» stands // «Dein Moment» sits right under the meditation card; «Entdecken» comes after the trip and the weight
+  await expect.poll(() => page.locator('.wall [data-tile]').evaluateAll((els) => els.map((e) => e.dataset.tile)).then((o) => o.slice(0, 5))).toEqual(['body', 'meditation', 'moment', 'trip', 'weighin']); // 30.11.2026 (changed on purpose, Noah «2a»): «My tour» is put away in this test (the big trip card stands), so «Your moment» is back; // the body band first (Noah 23.11.2026 «1-4a», changed on purpose); // 17.11.2026 (changed on purpose, «Tour nur einmal»): «Your moment» about the trip is away while «My tour» stands // «Dein Moment» sits right under the meditation card; «Entdecken» comes after the trip and the weight
   const o = await page.locator('.wall [data-tile]').evaluateAll((els) => els.map((e) => e.dataset.tile));
   // «Heute aufräumen» (Noah 23.11.2026, changed on purpose): «Entdecken» stands under «Mehr», after the body and Aktiv
   expect(o.filter((id) => HEAD.includes(id) && id !== 'meditation' && id !== 'discover')).toEqual(HEAD.filter((id) => id !== 'meditation' && id !== 'discover' && o.includes(id)));

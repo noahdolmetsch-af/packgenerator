@@ -9,6 +9,17 @@ const tap = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.clic
 const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const GLOVES = 'test_data_gtp_gloves';
 
+/**
+ * Opens the packing list of the Herbstrunde. The address only changes the part after «#» (openHome ends on './#/'), so the page is
+ * not loaded again and an init script would never run: the trip is put into the storage of the open page and the page loads again,
+ * otherwise the app picks its own current trip (which one depends on the day of the data against the clock).
+ */
+async function openPack(page) {
+  await page.evaluate(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_Herbstrunde'));
+  await page.goto('./#/pack');
+  await page.reload();
+}
+
 function data() {
   const d = homeFixture();
   const T = d.tables;
@@ -26,8 +37,7 @@ test('Packing learns: suggestions on top, leave out and take along with Undo', a
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { data: data(), hour: 9 });
-  await context.addInitScript(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_Herbstrunde'));
-  await page.goto('./#/pack');
+  await openPack(page);
   const card = page.locator('[data-packen-lernt]');
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(card).toContainText(T('Packing learns'));
@@ -66,8 +76,7 @@ test('Packing learns: a trip of another kind has no card', async ({ page, contex
   const d = data();
   d.tables.trips = d.tables.trips.map((x) => (x.id === 'test_data_gtp_Herbstrunde' ? { ...x, days: 5 } : x));
   await openHome(page, context, info, { data: d, hour: 9 });
-  await context.addInitScript(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_Herbstrunde'));
-  await page.goto('./#/pack');
+  await openPack(page);
   await expect(page.locator('.bag-groups')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-packen-lernt]')).toHaveCount(0);
 });

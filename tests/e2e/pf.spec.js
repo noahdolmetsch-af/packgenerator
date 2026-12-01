@@ -19,6 +19,7 @@ import DE from '../../src/lib/i18n/de/index.js';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
 import { openData, settle, replaceAll } from './settle.js';
 import { openMore } from './bike-more.js';
+import { withoutMeineTour } from './wall-fixture.js';
 import { openViews } from './gearmenu.js';
 import { RealDate } from './realtime.js'; // the real day, not the test day of an earlier spec's fixed clock (see realtime.js)
 
@@ -1081,7 +1082,10 @@ const allPacked = () => new RegExp(esc(T('{n} % packed', { n: 100 })));
 /** Today's tile (on a phone it starts folded). key: 'pack' | 'gear' | 'bikes'. */
 async function tile(page, key) {
   // v0.46.0 «Startseite neu»: the trip card and the bike cards
-  if (key === 'pack') return page.locator('section.trip');
+  if (key === 'pack') {
+    await withoutMeineTour(page); // the big trip card stands without «My tour» (Noah 30.11.2026 «2a»: with «My tour» there is one tour card)
+    return page.locator('section.trip');
+  }
   if (key === 'bikes') return page.locator('section.bikes');
   const fold = page.locator('details.hub').filter({ has: page.locator(`#${key}-h`) });
   if ((await fold.count()) && !(await fold.evaluate((d) => d.open))) await fold.locator('summary').click();

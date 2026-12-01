@@ -23,7 +23,8 @@ import { FEATURES_JS, FEATREG_SRC } from './featsrc.js';
 // «Heute ruhiger» 3a (changed on purpose): Heute shows the tiles in areas, inside an area in wall order
 // 17.11.2026 (changed on purpose, «Tour nur einmal»): while «My tour» stands, «Your moment» about the trip is away (the fixture's trip is tomorrow)
 // «Heute entdecken» (Noah 23.11.2026 «2b», changed on purpose): the old tile «Entdecken» left the wall; the row under the chips replaces it
-const SHOWN = inAreas(atHour(tripUp(READY.filter((x) => !VALUE_TILES.includes(x.id) && x.id !== 'moment' && x.id !== 'discover'), true), 9));
+// 30.11.2026 (changed on purpose, Noah «2a»): the big trip card is away beside «My tour» (it holds the trip)
+const SHOWN = inAreas(atHour(tripUp(READY.filter((x) => !VALUE_TILES.includes(x.id) && x.id !== 'moment' && x.id !== 'discover' && x.id !== 'trip'), true), 9));
 
 const NEWEST = WHATS_NEW[0];
 // the newest function (highest since-version) and whether the newest version brought it

@@ -19,6 +19,7 @@
   import Face from '../../lib/timer/Face.svelte';
   import YogaCard from '../../lib/yoga/YogaCard.svelte';
   import MedChallenge from '../../lib/challenges/MedChallenge.svelte';
+  import PlaylistCard from '../../lib/med/PlaylistCard.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { actState, addDays } from '../../lib/flow.js';
@@ -140,6 +141,7 @@
     <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->
     <HintCard page="meditation" intro={actId === 'meditation' ? 'meditation' : null} />
     <div class="cols">
+      <div class="left">
       <section class="surf pad tcard" aria-labelledby="m-timer">
         <div class="hl"><h2 id="m-timer" class="h2">{t('Timer')}</h2>{#if main?.name}<p>{t('Template «{name}»', { name: main.name })}</p>{/if}</div>
         {#if main}
@@ -176,6 +178,9 @@
           <li><a class="row" href="#/timer/faces?scope=meditation" data-opt="clock"><span class="ri" aria-hidden="true"><Clock size={20} /></span><span class="rt"><b>{t('Clock')}</b><small>{t('Ring · hourglass · moon · digits')}</small></span><span class="v">{t('Change')}<ChevronRight size={16} aria-hidden="true" /></span></a></li>
         </ul>
       </section>
+      <!-- Noah 30.11.2026 «1a 2a 3a 4a 5b»: the playlist card right under the timer (content first, nothing above it) -->
+      {#if actId === 'meditation'}<PlaylistCard {data} {actId} {minutes} {today} done={doneToday} />{/if}
+      </div>
 
       <div class="side">
         <section class="surf pad" aria-labelledby="m-review">
@@ -469,6 +474,12 @@
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       gap: 18px;
     }
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
   }
   .side {
     display: flex;

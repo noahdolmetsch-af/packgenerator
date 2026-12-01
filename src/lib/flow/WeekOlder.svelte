@@ -17,6 +17,7 @@
 {#if any}
   <section class="card wo" data-wr="older" aria-labelledby="wr-older">
     <h2 id="wr-older">{t('Older weeks')}</h2>
+    <div class="tw" data-wr-table>
     <table class="tbl">
       <thead>
         <tr>
@@ -45,6 +46,7 @@
         {/each}
       </tbody>
     </table>
+    </div>
     <p class="cap">{t('The 8 weeks before the shown one, each whole. Tap a week to open it.')} <a class="tp-link" href="#/flow/review/tile?k=hours&w={monday}" data-older-course>{t('Course of the hours over 8 weeks')}</a></p>
   </section>
 {/if}
@@ -61,6 +63,12 @@
   h2 {
     margin: 0;
     font: 600 var(--fs-sub) / 1.3 var(--font-body);
+  }
+  /* Nachtlauf 01.12.2026: six columns are wider than a 320 px phone; the table scrolls inside its card instead of widening the page */
+  .tw {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
   .tbl {
     width: 100%;
@@ -81,6 +89,12 @@
   }
   .tbl .r {
     text-align: right;
+  }
+  @media (max-width: 359px) {
+    .tbl th,
+    .tbl td {
+      padding: 6px 2px;
+    }
   }
   .tbl tbody th a {
     display: inline-flex;
