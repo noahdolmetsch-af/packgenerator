@@ -14,6 +14,11 @@ on:
     # 08:39 and 10:31 UTC (once 12:21), so the result came at noon, not in the morning. Now the start is set to the evening
     # (21:17 UTC = 22:17 in Zurich in winter); with the same delay it runs in the night and is done before the morning round at 08:00.
     - cron: '17 21 * * *'
+    # 01.12.2026 (Noah «sorge dafür, dass er morgen sicher läuft»): GitHub dropped the 21:17 start of 30.11. completely (no run at
+    # all; the nights before it came 5 to 6 hours late). Two safety starts in the morning: the job «guard» below lets them
+    # through only when no run has started in the last 10 hours, so the night is never run twice.
+    - cron: '47 4 * * *'
+    - cron: '47 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,7 +32,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A scheduled start (21:17, and the safety starts at 04:47 and 06:47 UTC) goes on only when no other run has started in the last
+  # 10 hours (a cancelled run does not count), so a late night start and a safety start never both run. «Run workflow» by hand always goes on.
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - id: check
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            since=$(date -u -d '10 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh run list --workflow volle-pruefung.yml --limit 50 --created ">=$since" --json databaseId,conclusion \
+              --jq "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion != \"cancelled\")] | length")
+            if [ "$n" != "0" ]; then echo "Another run started in the last 10 hours: this scheduled start is not needed."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "No run in the last 10 hours: this scheduled start runs the night run."
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
   e2e-part:
+    needs: guard
+    if: needs.guard.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The tag must match @playwright/test in package.json (tests/ci-image.test.js).
@@ -78,6 +108,8 @@ jobs:
 
   # v0.45.1: the Gesamttest with the big fictional data set (tests/e2e/gesamttest, 700 items).
   gesamttest:
+    needs: guard
+    if: needs.guard.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -128,6 +160,8 @@ jobs:
   # one piece in part 1: about an hour of work. Now these tests are cut out of the 7 parts (E2E_SKIP_AUSPROBIEREN) and run as
   # their own 3 parts per project. No limit of a test was raised and no test was loosened: all 85 still tap their lines.
   ausprobieren:
+    needs: guard
+    if: needs.guard.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -172,7 +206,8 @@ jobs:
 
   report:
     needs: [e2e-part, gesamttest, ausprobieren]
-    if: always()
+    # when the guard let no job through (a scheduled start that was not needed), all three are skipped: no report, no issue
+    if: always() && needs.e2e-part.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
