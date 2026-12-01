@@ -3,7 +3,6 @@
 // searches Gmail. The server (packgen-three.vercel.app/api/google) and the Google login are answered by
 // the test; everything else outside the preview server is blocked. Fictional mails only.
 import { test, expect } from './clock.js';
-import { viaTab } from './placetab.js'; // UI-Ziele #6: the pages that were rows under Ich are tabs now
 import { ready } from './settle.js';
 import DE from '../../src/lib/i18n/de/index.js';
 
@@ -65,7 +64,9 @@ test('Mail: connect, read, answer, write; «Mails dazu» from an appointment', a
   await page.goto('./');
   await ready(page);
 
-  await viaTab(page, 'week', '#/me/mail'); // UI-Ziele #6: Planen › Mail
+  await page.goto('./#/inbox'); // «Vereinfachen» 3 (01.12.2026): Mail is a line in the Inbox, no chip any more
+  await page.locator('[data-mail-open]').click();
+  await expect(page).toHaveURL(/#\/me\/mail/);
   await expect(page.getByRole('heading', { level: 1, name: de('Mail') })).toBeVisible();
   await expect(page.getByRole('heading', { name: de('Connect Gmail') })).toBeVisible();
   await shot(page, info, 'M1-verbinden');
