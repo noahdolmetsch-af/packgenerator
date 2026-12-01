@@ -42,7 +42,7 @@ describe('the pages under each place', () => {
     expect(tabOf('week', '#/tagebuch')).toBe('notes');
     expect(subOf('week', '#/tagebuch/e1').key).toBe('tagebuch');
     expect(placeOf(pageOf('#/tagebuch'))).toBe('week');
-    for (const [h, tab, sub] of [['#/week', 'week', 'week'], ['#/week/plan', 'week', 'week'], ['#/week/away', 'week', 'week'], ['#/me/agenda', 'week', 'agenda'], ['#/notes', 'notes', 'notes'], ['#/calendar', 'notes', 'remember'], ['#/inbox', 'notes', 'inbox'], ['#/tagebuch', 'notes', 'tagebuch'], ['#/me/mail', 'notes', 'mail'], ['#/me/alltag', 'alltag', 'alltag'], ['#/me/frei', 'alltag', 'frei'], ['#/me/compass', 'alltag', 'compass'], ['#/me/links', 'alltag', 'links']]) {
+    for (const [h, tab, sub] of [['#/week', 'week', 'week'], ['#/week/plan', 'week', 'week'], ['#/week/away', 'week', 'week'], ['#/me/agenda', 'week', 'agenda'], ['#/notes', 'notes', 'notes'], ['#/calendar', 'notes', 'remember'], ['#/inbox', 'notes', 'inbox'], ['#/tagebuch', 'notes', 'tagebuch'], ['#/me/mail', 'notes', 'inbox'], ['#/me/alltag', 'alltag', 'alltag'], ['#/me/frei', 'alltag', 'frei'], ['#/me/compass', 'alltag', 'compass'], ['#/me/links', 'alltag', 'links']]) {
       expect(tabOf('week', h), h).toBe(tab);
       expect(subOf('week', h)?.key, h).toBe(sub);
     }
