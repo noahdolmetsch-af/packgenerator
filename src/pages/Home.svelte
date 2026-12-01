@@ -211,8 +211,9 @@
   const S = $derived($setQ ?? {});
   const templates = $derived(S[TEMPLATES_KEY] ?? []);
   const notes = $derived(($notesQ ?? []).filter((n) => n.status === 'open'));
-  const loaded = $derived(!!$tripsQ && !!$itemsQ);
-  const ready = $derived(loaded && !!$bikesQ && !!$visitsQ && !!$tasksQ && !!$debriefsQ && !!$setQ && !!$metaQ && !!$notesQ && !!$ridesQ);
+  // «Tempo» (Noah 30.11.2026): read every store in one go. `a && b` only subscribes to `b` once `a` has answered, so the ten reads queued up one after the other
+  const loaded = $derived([$tripsQ, $itemsQ].every(Boolean));
+  const ready = $derived([$tripsQ, $itemsQ, $bikesQ, $visitsQ, $tasksQ, $debriefsQ, $setQ, $metaQ, $notesQ, $ridesQ].every(Boolean));
   const itemsById = $derived(Object.fromEntries(items.map((i) => [i.id, i])));
 
   /* ---------- the clock: greeting, evening rows ---------- */
