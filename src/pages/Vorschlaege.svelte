@@ -28,6 +28,7 @@
   import { backClose } from '../lib/ui/backclose.js';
   import { phone } from '../lib/media.svelte.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import SportWahl from '../lib/skivorschlaege/SportWahl.svelte';
   import { RASTER_GROUNDS } from '../lib/map/sources.js';
   import { mapGround, chooseGround } from '../lib/map/groundpref.svelte.js';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
@@ -73,6 +74,45 @@
     return () => removeEventListener('hashchange', on);
   });
   const openId = $derived(hash.match(/^#\/trips\/vorschlaege\/([\w-]+)/)?.[1] ?? null);
+
+  // ---- the choice «Mountain bike | Ski tours» (Noah 01.12.2026 «1a»): the same address, the choice stays on this device
+  const SPORT_KEY = 'vorschlaege.sport';
+  const readSport = () => {
+    try {
+      return localStorage.getItem(SPORT_KEY) === 'ski' ? 'ski' : 'mtb';
+    } catch {
+      return 'mtb';
+    }
+  };
+  let sport = $state(readSport());
+  const pickSport = (k) => {
+    sport = k;
+    try {
+      localStorage.setItem(SPORT_KEY, k);
+    } catch {
+      /* private window: the choice is just not kept */
+    }
+    if (openId) location.hash = '#/trips/vorschlaege';
+  };
+  // a ski route has its own address (#/trips/vorschlaege/sk-<id>), so a link always opens the right side
+  // #/trips/vorschlaege/ski opens the ski side (a link from Skitouren and the catalogue), and the choice is kept
+  const skiMode = $derived(openId === 'ski' || (openId ? openId.startsWith('sk-') : sport === 'ski'));
+  const syncSport = (h) => {
+    if (/^#\/trips\/vorschlaege\/(ski$|sk-)/.test(h) && sport !== 'ski') {
+      sport = 'ski';
+      try {
+        localStorage.setItem(SPORT_KEY, 'ski');
+      } catch {
+        /* private window */
+      }
+    }
+  };
+  syncSport(location.hash);
+  onMount(() => {
+    const on = () => syncSport(location.hash);
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  });
 
   // ---- filters (kept on this device)
   const read = () => {
@@ -492,8 +532,10 @@
   </span>
 {/snippet}
 
-<div class="ich-page vs" class:wide={!open && view === 'map'} data-page="vorschlaege">
-  {#if open}
+<div class="ich-page vs" class:wide={!skiMode && !open && view === 'map'} data-page="vorschlaege">
+  {#if skiMode}
+    {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
+  {:else if open}
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={kindLine(open)} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
     <div class="map" data-vs-map>
@@ -654,6 +696,7 @@
     {/if}
   {:else}
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Mountain bike tours from the official network of SchweizMobil')} />
+    <SportWahl sport="mtb" onpick={pickSport} />
     <p class="intro">{t('The app suggests tours you can ride. Everything is a suggestion: change the filters, hide what is not for you.')}</p>
 
     {#snippet filtersBox()}
