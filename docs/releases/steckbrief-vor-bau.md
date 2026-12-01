@@ -4,7 +4,7 @@ PR (Nummer steht im PR) · 01.12.2026 · Auftrag: Noah 01.12.2026 14:48 und 14:4
 
 ## Was ist neu
 - `docs/regeln.md` Block 5: «Steckbrief vor jedem Bau»: Vor Sichtbarem schreibt der Thread eine Seite, Noah gibt sie frei, erst dann wird gebaut. Gilt für alles Sichtbare ausser Mini-Fixes; wartende fertige Pakete bekommen nachträglich einen; zwei Karten (Steckbrief, später Bilder); bei grösseren Änderungen prüft ein unabhängiger zweiter Prüfer.
-- Neue Vorlage `docs/steckbrief.md` mit den 13 Punkten, dem Ablauf und den drei Punkten, die der Thread selbst prüft.
+- Neue Vorlage `docs/decisions/steckbrief-vorlage.md` (Verlauf) mit den 13 Punkten, dem Ablauf und den drei Punkten, die der Thread selbst prüft.
 - `CLAUDE.md` («Every PR»): gleicher Punkt.
 - Die Skills «packgenerator-release» und «packgenerator-ux» schlage ich über die Skill-Karte zur Anpassung vor (nicht Teil dieses PR).
 - Nichts Sichtbares geändert, nur Regeln.
@@ -25,4 +25,4 @@ PR (Nummer steht im PR) · 01.12.2026 · Auftrag: Noah 01.12.2026 14:48 und 14:4
 - unverändert
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
-1. Nichts zu prüfen in der App. Auf GitHub `docs/regeln.md` öffnen: Block 5 nennt «Steckbrief vor jedem Bau»; `docs/steckbrief.md` zeigt die Vorlage.
+1. Nichts zu prüfen in der App. Auf GitHub `docs/regeln.md` öffnen: Block 5 nennt «Steckbrief vor jedem Bau»; `docs/decisions/steckbrief-vorlage.md` (Verlauf) zeigt die Vorlage.
