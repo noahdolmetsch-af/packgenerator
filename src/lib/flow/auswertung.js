@@ -63,7 +63,7 @@ export function tilesOf(list = [], from, to, today = to) {
 /** Ticks per week (Monday to Sunday) from the week of `from` to the week of `to`, split by ring. */
 export function perWeek(list = [], from, to, ringOf = () => 'move') {
   const out = [];
-  for (let m = mondayOf(from); m <= to; m = addDays(m, 7)) out.push({ mon: m, n: 0, rings: { move: 0, mind: 0, rest: 0 } });
+  for (let m = mondayOf(from); m <= to; m = addDays(m, 7)) out.push({ mon: m, n: 0, rings: { move: 0, mind: 0, rest: 0, everyday: 0 } });
   const at = new Map(out.map((w, i) => [w.mon, i]));
   for (const e of inRange(list, from, to)) {
     const w = out[at.get(mondayOf(e.day))];

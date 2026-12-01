@@ -9,6 +9,7 @@ export default {
   'Move|ring': 'Bewegen',
   'Mindful|ring': 'Achtsam',
   'Recovery|ring': 'Erholung',
+  'Everyday|ring': 'Alltag',
   'goals on track': 'Ziele im Soll',
   units: 'Einheiten',
   Rings: 'Ringe',
