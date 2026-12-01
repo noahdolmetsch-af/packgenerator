@@ -44,8 +44,9 @@ export function lightOf(day, home, offsetOf = offsetFor) {
  */
 export function fogDay(fog, day) {
   if (!fog?.hours?.length) return null;
-  const off = fog.offset ?? 0;
-  const hs = fog.hours.filter((h) => localDate(h.ms, off) === day && localHour(h.ms, off) >= FOG_FROM && localHour(h.ms, off) <= FOG_TO);
+  const off = Number.isFinite(fog.offset) ? fog.offset : 0;
+  // an hour without a valid time (a kept answer in an old or odd shape) is skipped; it must never throw (night run 01.12.2026: «Invalid time value»)
+  const hs = fog.hours.filter((h) => Number.isFinite(h?.ms) && localDate(h.ms, off) === day && localHour(h.ms, off) >= FOG_FROM && localHour(h.ms, off) <= FOG_TO);
   const known = hs.map((h) => ({ h, f: fogOf(h, fog.elev) })).filter((x) => x.f);
   if (!known.length) return null;
   const decks = known.filter((x) => x.f.top != null);
