@@ -10,6 +10,7 @@ import { isInventory } from './gear.js';
 import { t } from './i18n.svelte.js';
 import { alwaysKeep, weatherCounts } from './learn.js';
 import { NEVER_USED_MIN } from './neverused.js';
+import { sameKind } from './pack/kind.js';
 
 /** Not used this many times in a row (the last times it came along) makes an item ballast (v0.144.0 RE: the shared «never used» number, 3; was 2). */
 export const BALLAST_AFTER = NEVER_USED_MIN;
@@ -18,7 +19,7 @@ const LOOK_BACK = Math.max(3, NEVER_USED_MIN);
 const NOT_BALLAST = ['bags', 'bike', 'food'];
 
 /** The other finished trips, newest first. */
-function history(trip, trips, debriefs) {
+export function history(trip, trips, debriefs) {
   return debriefedTrips(trips, debriefs)
     .filter(({ t }) => t.id !== trip?.id)
     .reverse();
@@ -66,10 +67,12 @@ export function packBadges(trip, trips, debriefs, tips = {}, items = []) {
  * along, heaviest first. Bags, bike parts and food stay out, and so do items kept on purpose
  * (trip.keep). v0.28.0 (AP25): tools and "On every trip" never; weather items only count on trips
  * with their weather. Returns { rows: [{ itemId, name, g, n, titles }], totalG, unweighed }.
+ * «Packen lernt» (Noah 30.11.2026 «2a 4a»): { like: true } looks only at trips of the same kind (kind.js), { minG } leaves
+ * out known weights below it (an unweighed item stays: it may be heavy).
  */
-export function ballast(trip, items, trips, debriefs) {
+export function ballast(trip, items, trips, debriefs, { like = false, minG = 0 } = {}) {
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
-  const hist = history(trip, trips, debriefs);
+  const hist = like ? history(trip, trips, debriefs).filter(({ t }) => sameKind(trip, t)) : history(trip, trips, debriefs);
   const keep = new Set(trip?.keep ?? []);
   const rows = [];
   for (const e of trip?.entries ?? []) {
@@ -77,7 +80,9 @@ export function ballast(trip, items, trips, debriefs) {
     if (!item || !isInventory(item) || NOT_BALLAST.includes(item.category) || keep.has(e.itemId) || alwaysKeep(item)) continue;
     const s = unusedStreak(e.itemId, hist, item);
     if (s.n < BALLAST_AFTER) continue;
-    rows.push({ itemId: e.itemId, name: item.name, g: item.weightG == null ? null : item.weightG * (e.qty || 1), n: s.n, titles: s.titles });
+    const g = item.weightG == null ? null : item.weightG * (e.qty || 1);
+    if (minG && g != null && g < minG) continue;
+    rows.push({ itemId: e.itemId, name: item.name, g, n: s.n, titles: s.titles });
   }
   rows.sort((a, b) => (b.g ?? -1) - (a.g ?? -1) || a.name.localeCompare(b.name));
   return { rows, totalG: rows.reduce((s, r) => s + (r.g ?? 0), 0), unweighed: rows.filter((r) => r.g == null).length };
