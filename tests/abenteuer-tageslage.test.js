@@ -71,6 +71,14 @@ describe('fog of a day', () => {
     expect(fogDay({ hours: [], offset: OFF }, day)).toBeNull();
     expect(fogDay(make(() => fogHour), '2026-12-20')).toBeNull();
   });
+  it('an hour without a valid time or an offset that is no number never throws', () => {
+    const good = make(() => fogHour);
+    const odd = { ...good, hours: [{ ms: NaN, low: 100 }, { ms: undefined }, null, ...good.hours] };
+    expect(() => fogDay(odd, day)).not.toThrow();
+    expect(fogDay(odd, day)).toEqual(fogDay(good, day));
+    expect(() => fogDay({ ...good, offset: NaN }, day)).not.toThrow();
+    expect(fogDay({ hours: [{ ms: NaN }, { ms: 'x' }], offset: OFF }, day)).toBeNull();
+  });
   it('a fog deck for hours at noon with clear sky above: a top and sun', () => {
     const r = fogDay(make(() => fogHour), day);
     expect(r.top).toBeGreaterThanOrEqual(800);
