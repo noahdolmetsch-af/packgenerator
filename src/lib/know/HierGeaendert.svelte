@@ -73,7 +73,7 @@
     display: grid;
     gap: 2px;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .hg small {
     color: var(--ink-3);

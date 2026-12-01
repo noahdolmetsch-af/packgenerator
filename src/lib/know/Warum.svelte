@@ -35,7 +35,7 @@
     display: grid;
     gap: 2px;
     margin: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .wy b {
     color: var(--ink);
