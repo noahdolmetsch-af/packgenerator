@@ -1,6 +1,6 @@
 // «Position merken» and «Link auf den Abschnitt» (thread «Navigation ohne Sackgassen»): the pure parts.
 import { describe, it, expect } from 'vitest';
-import { remember, restartOf, restoreStep } from '../src/lib/nav/scrollmem.js';
+import { remember, restartOf, restoreStep, keyOf } from '../src/lib/nav/scrollmem.js';
 import { atOf, atHref } from '../src/lib/nav/at.js';
 
 describe('remember: the kept positions', () => {
@@ -64,5 +64,14 @@ describe('at: the section an address names', () => {
     expect(atHref('#/bikes?tab=care', 'x')).toBe('#/bikes?tab=care&at=x');
     expect(atHref('#/bikes?tab=care&at=old', 'x')).toBe('#/bikes?tab=care&at=x');
     expect(atHref('#/bikes?at=x', '')).toBe('#/bikes');
+  });
+});
+
+describe('keyOf: the app opened from the icon has no address', () => {
+  it('the bare address is Heute, never an empty key (an empty key kept nothing)', () => {
+    expect(keyOf('')).toBe('#/');
+    expect(keyOf(undefined)).toBe('#/');
+    expect(keyOf('#/')).toBe('#/');
+    expect(keyOf('#/week')).toBe('#/week');
   });
 });

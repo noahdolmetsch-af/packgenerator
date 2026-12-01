@@ -45,6 +45,12 @@ describe('update-sw.js', () => {
     expect(w.self.skipWaiting).not.toHaveBeenCalled();
   });
 
+  it('a test browser says the page is not in sight (unseen): switches on although the window counts as visible', async () => {
+    const w = worker([{ visibilityState: 'visible' }]);
+    await w.send({ type: 'SKIP_WAITING', unseen: true });
+    expect(w.self.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps Workbox own handler from switching on at once, and ignores other messages', async () => {
     const w = worker([{ visibilityState: 'visible' }]);
     const e = await w.send({ type: 'SKIP_WAITING' });
