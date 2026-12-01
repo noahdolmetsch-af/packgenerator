@@ -1,3 +1,4 @@
+// Bereich: Ganze App
 // Live-Check calmer (Noah 01.12.2026 «jede rote Meldung kostet Aufmerksamkeit»): only the second red in a row speaks, and a single
 // failed answer of GitHub Pages during the first start does not fail the run. No test was loosened: the run stays red on a single slip.
 import { describe, it, expect } from 'vitest';
