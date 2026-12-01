@@ -1,6 +1,6 @@
 # Die Neuigkeiten-Datei in Teilen laden
 
-PR (offen) · 01.12.2026 · Auftrag: Bündler und Koordination «DRINGEND: whatsnew-all ist 3.00 MB, size-guard bricht jeden PR mit News-Datei, Grenze nicht anheben» (Thread «Alle Releases mit Testanleitung auflisten»)
+PR 1982 · 01.12.2026 · Auftrag: Bündler und Koordination «DRINGEND: whatsnew-all ist 3.00 MB, size-guard bricht jeden PR mit News-Datei, Grenze nicht anheben» (Thread «Alle Releases mit Testanleitung auflisten»)
 
 Nichts Sichtbares geändert, nur wie die Liste «Alle Versionen» geladen wird.
 
