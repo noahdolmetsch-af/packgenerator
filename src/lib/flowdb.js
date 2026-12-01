@@ -182,6 +182,10 @@ export async function ensureMedSeed(db, actId = 'meditation') {
       await db.flowTemplates.bulkPut(JSON.parse(JSON.stringify(seedTemplates(actId))));
       // a fresh database starts with the three first suggestions (the page stays short); «Ohne Ende» is a chip on «Neue Sitzung» anyway
       await db.settings.put({ key: MED_SEED2_KEY, value: true });
+    } else if (!(await db.settings.get(MED_SEED2_KEY))) {
+      // templates exist already: the two newer suggestions come in the same step, so both markers appear together (no half-seeded state in between)
+      for (const tpl of seedTemplates2(actId)) if (!(await db.flowTemplates.get(tpl.id))) await db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
+      await db.settings.put({ key: MED_SEED2_KEY, value: true });
     }
     await db.settings.put({ key: MED_SEED_KEY, value: true });
   });

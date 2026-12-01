@@ -22,7 +22,6 @@ export default {
   'End at {time}': 'Beenden bei {time}',
   'Get ready': 'Mach dich bereit',
   'running for': 'läuft seit',
-  'Meditation without an end': 'Meditation ohne Ende',
   'A session with no time limit and a gong every 10 minutes that counts how long you sit, or a fixed time with the hourglass and a gong only at the end; clock, lead-in and gongs are kept in the template.': 'Eine Sitzung ohne Zeitlimit mit einem Gong alle 10 Minuten, die zählt, wie lange du sitzt, oder eine feste Zeit mit der Sanduhr und einem Gong nur am Schluss; Uhr, Vorlauf und Gongs merkt sich die Vorlage.',
   'Open Meditation and tap «Set the clock» (or «New session»).': 'Öffne Meditation und tippe auf «Uhr einstellen» (oder «Neue Sitzung»).',
   'Pick «No end» next to the durations, set «Gong every» minutes, and choose the clock.': 'Wähle «Ohne Ende» neben den Dauern, stelle «Gong alle» Minuten ein und such die Uhr aus.',

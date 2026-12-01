@@ -1047,7 +1047,7 @@ test('PF16: ride and debrief note, GPX and weather, print/PDF, photo, share link
   // und flow.medSeed (die drei Vorlagen der Meditation, einmal). Kein Datensatz, der zurückkommen muss, sondern
   // etwas, das Heute von selbst anlegt: kam er schon im Snapshot vor, muss er zurückkommen (unten), sein Inhalt
   // und ein Neuzugang danach zählen nicht.
-  const LAZY = ['home.spruch', 'flow.medSeed'];
+  const LAZY = ['home.spruch', 'flow.medSeed', 'flow.medSeed2'];
   const volatile = (r) => r.key !== 'tips' && !String(r.key).startsWith('quickLinks.used') && !LAZY.includes(r.key);
   await rec.check('backup: every record comes back the same (items, trips, debriefs, notes, photos, bikes, bags, learnings, settings)', async () => {
     for (const name of Object.keys(snapshot)) {

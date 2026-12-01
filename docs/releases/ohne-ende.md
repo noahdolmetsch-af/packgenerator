@@ -20,6 +20,8 @@ PR (nach Freigabe) · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «M
 - Gongs werden bis 3 Stunden und höchstens 48 Schläge im Voraus geplant und nachgeladen; ein Gong, den die Seite um mehr als 5 Sekunden verpasst hat, wird nicht nachgeholt.
 - Die englische Bezeichnung der Vorlage «Sand timer 20» (nicht «Hourglass»), damit «Morgen 20» beim Sortieren für neue Nutzer die erste Vorlage bleibt.
 - Sprungstelle (Fertig-Regel 2): Die Meditationsseite führt mit «Uhr einstellen» und der Kachel dahin; kein eigenes «Passt hier».
+- Die Funktion heisst in der Funktionsliste kurz «Ohne Ende» (wie der Knopf auf der Seite), damit der Wächter «jede Funktion ist auf ihrer Seite sichtbar» sie dort findet.
+- Der Merker «flow.medSeed2» steht beim ersten Anlegen der Vorlagen zusammen mit «flow.medSeed» (ein Schritt), und im Sicherungs-Test (pf.spec) steht er wie «flow.medSeed» auf der Liste der von Heute selbst angelegten Merker, weil er kein Datensatz ist, der zurückkommen muss.
 
 ## Entscheide (eigene Datei `docs/decisions/<name>.md`)
 - 01.12.2026: Ohne Ende, Gong am Start, Uhr und Vorlauf in der Vorlage, Läuft-noch-Frage (siehe `docs/decisions/ohne-ende.md`)
