@@ -8,8 +8,10 @@ import { test, expect } from '@playwright/test';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
 import { endMenu } from './ending.js';
 import { base, tr, mockWeather } from './home0460-fixture.js';
-import { importAndSettle, settle } from './settle.js';
+import { importAndSettle, settle, MOTION_FULL } from './settle.js';
 import { readFileSync } from 'node:fs';
+// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 /** The button corner from the app's own token (UI-Grundlagen 20.10.2026: round buttons). */
 const R_BTN = readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8').match(/--r-btn:\s*([^;]+);/)[1].trim();
