@@ -1,6 +1,20 @@
 <script module>
+  import { db } from '../db.js';
+  import { putSetting } from '../flowdb.js';
+  import { CARDS_KEY, openMapOf } from './kartenzeile.js';
+
   // two taps at once (a spot that opens every folded card) must not overwrite each other's choice: one write after the other
   let chain = Promise.resolve();
+
+  /** Open or fold a card by its id from outside (a jump chip, an address that names its part). One write after the other. */
+  export function setCardOpen(id, on) {
+    chain = chain.then(async () => {
+      const cur = openMapOf((await db.settings.get(CARDS_KEY))?.value);
+      cur[id] = on;
+      await putSetting(db, CARDS_KEY, cur);
+    }).catch(() => {});
+    return chain;
+  }
 </script>
 
 <script>
@@ -12,13 +26,12 @@
   import { liveQuery } from 'dexie';
   import { ChevronDown, ChevronUp } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
-  import { db } from '../db.js';
-  import { putSetting } from '../flowdb.js';
   import { phone } from '../media.svelte.js';
-  import { CARDS_KEY, START_FOLDED, openMapOf, cardFolded } from './kartenzeile.js';
+  import { START_FOLDED, cardFolded } from './kartenzeile.js';
 
   // always: the card starts as one line on every screen («Alles hier» at the end of a page, Hilfen neu 1b), not only on a phone
-  let { id, label = '', count = 0, always = false, children } = $props();
+  // hint: a quiet second line under the name; keep: the line also shows on a phone held sideways (a page whose cards are all folded needs it)
+  let { id, label = '', hint = '', count = 0, always = false, keep = false, children } = $props();
   const mapQ = liveQuery(async () => openMapOf((await db.settings.get(CARDS_KEY))?.value));
   const first = $derived(START_FOLDED.includes(id));
   // the browser tests set __pgCardsOpen (tests/e2e/clock.js) so that a spec that does not look at the cards finds them open as before
@@ -26,20 +39,13 @@
   const asLine = $derived(always ? !globalThis.__pgCardsOpen : onPhone);
   const folded = $derived($mapQ ? cardFolded($mapQ, id, asLine) : false);
 
-  function setOpen(on) {
-    chain = chain.then(async () => {
-      const cur = openMapOf((await db.settings.get(CARDS_KEY))?.value);
-      cur[id] = on;
-      await putSetting(db, CARDS_KEY, cur);
-    }).catch(() => {});
-    return chain;
-  }
+  const setOpen = (on) => setCardOpen(id, on);
 </script>
 
 {#if $mapQ}
   {#if folded}
-    <button type="button" class="cf-line" onclick={() => setOpen(true)} data-card-line={id}>
-      <span class="cf-name">{label}{#if count}{" "}<span class="num">{count}</span>{/if}</span><span class="cf-open">{t('Open the card')}</span><ChevronDown size={16} aria-hidden="true" />
+    <button type="button" class="cf-line" class:keep onclick={() => setOpen(true)} data-card-line={id}>
+      <span class="cf-name"><span class="cf-lab">{label}{#if count}{" "}<span class="num">{count}</span>{/if}</span>{#if hint}<small class="cf-hint">{hint}</small>{/if}</span><span class="cf-open">{t('Open the card')}</span><ChevronDown size={16} aria-hidden="true" />
     </button>
   {:else}
     {@render children()}
@@ -78,10 +84,23 @@
   .cf-name {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
     text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .cf-lab {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* a quiet second line: what the card is about, so the closed line still says something (Auswerten › Woche) */
+  .cf-hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink-3, var(--ink-2));
+    font: 400 var(--fs-small) var(--font-body);
   }
   .cf-open {
     color: var(--hi);
@@ -92,7 +111,7 @@
   }
   /* A phone held sideways keeps its few lines for the page (like «What you can do here»). */
   @media (orientation: landscape) and (max-height: 500px) {
-    .cf-line {
+    .cf-line:not(.keep) {
       display: none;
     }
   }
