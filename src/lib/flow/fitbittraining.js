@@ -1,7 +1,8 @@
 /**
  * «Zählen?» for Fitbit workouts (Noah 21.11.2026, Klügere Auswertungen K4): the workouts the watch knows (Tennis, Hockey, treadmill …,
  * healthDays.exercises) that have no tick yet. Like Strava in «suggest» mode they are only a suggestion: one tap makes the tick with its
- * minutes (via 'fitbit'), «Do not count» leaves it out for good; never silent. «Walk» stays out by default. A workout is no suggestion when
+ * minutes (via 'fitbit'), «Do not count» leaves it out for good. Since 30.11.2026 (Noah «1a 2a 3b 4a 5a») a clear workout counts by itself (fitbitauto.js) and
+ * only doubts (doubtOf) and older days are asked about. «Walk» stays out by default. A workout is no suggestion when
  * the same activity is already ticked that day, when a Strava activity of that time exists (the same session once), or when a Fitbit tick of
  * the file import is within 2 minutes. Pure; tests/fitbittraining.test.js. The writing is FitbitZaehlen.svelte.
  */
@@ -11,6 +12,17 @@ import { coveredBy, joinPieces } from './dieselbe.js';
 import { nameKey } from './similar.js';
 
 export const HANDLED_KEY = 'fitbit.ticked';
+/** The rules «Always count like this» / stopped types (flow/fitbitauto.js), and the first day the watch counts by itself (Noah 30.11.2026 «1a 2a»). */
+export const AUTO_KEY = 'fitbit.auto';
+export const AUTO_FROM_KEY = 'fitbit.autoFrom';
+/**
+ * «Zweifel» (Noah 30.11.2026 «3b», thread «Abhaken auf einen Blick verbessern»): a workout of the watch counts by itself unless it is shorter than
+ * DOUBT_SHORT minutes or longer than DOUBT_LONG minutes. Pulse and overlaps are no reason to doubt. Only such workouts are asked about.
+ */
+export const DOUBT_SHORT = 10;
+export const DOUBT_LONG = 180;
+/** Whether a suggestion is a doubt: 'short' | 'long' | null. */
+export const doubtOf = (s) => (s.min < DOUBT_SHORT ? 'short' : s.min > DOUBT_LONG ? 'long' : null);
 /** Types that are not suggested (the person can still make a tick by hand). */
 export const EXCLUDED = new Set(['walk']);
 /** How far back suggestions go, in days (what the app holds of Fitbit). */
@@ -80,7 +92,7 @@ export function typeOf(ex) {
 
 /**
  * health: healthDays rows [{ date, exercises }]; acts: flowActs; log: flowLog; activities: db.activities (Strava); handled: ids done.
- * → [{ id, day, start, min, name, key, label, actId, hr? }] newest first.
+ * → [{ id, day, start, end?, min, name, key, label, actId, hr?, kcal?, steps?, km? }] newest first (the details are what the watch wrote, for the open row of «Count?»).
  */
 export function suggestions({ health = [], acts = [], log = [], activities = [], handled = [], today }) {
   const from = addDays(today, -WINDOW_DAYS);
@@ -107,7 +119,7 @@ export function suggestions({ health = [], acts = [], log = [], activities = [],
       if (fb.some((t) => Math.abs(t - at) <= 2 * 60000)) continue;
       // the same session as a Strava activity (Garmin via Strava wins): one rule for all cards, dieselbe.js
       if (coveredBy(day, ex, activities)) continue;
-      out.push({ id, day, start: ex.start, min: Math.round(ex.min), name: ex.name || typeLabel(k.key).text, key: k.key, label: typeLabel(k.key).text, actId, ...(Number.isFinite(ex.hr) ? { hr: ex.hr } : {}) });
+      out.push({ id, day, start: ex.start, min: Math.round(ex.min), name: ex.name || typeLabel(k.key).text, key: k.key, label: typeLabel(k.key).text, actId, ...(Number.isFinite(ex.hr) ? { hr: ex.hr } : {}), ...(ex.end ? { end: ex.end } : {}), ...(Number.isFinite(ex.kcal) ? { kcal: ex.kcal } : {}), ...(Number.isFinite(ex.steps) ? { steps: ex.steps } : {}), ...(Number.isFinite(ex.km) ? { km: ex.km } : {}) });
     }
   }
   return out.sort((a, b) => b.day.localeCompare(a.day) || b.start.localeCompare(a.start));

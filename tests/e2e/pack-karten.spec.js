@@ -1,5 +1,4 @@
-// «Pack-Karten» (Warteliste 4; Noah 22.11.2026 «4a»): Trips begins with the tours being prepared as cards; «Continue with …» opens the
-// packing list in Steps at the waiting step; «New trip» opens its window. Fictional data (home0460 fixture), German.
+// «Pack-Karten» (Warteliste 4; Noah 22.11.2026 «4a»): Trips begins with the tours being prepared as cards; the main button says the tour's next step («Go on with …», one rule for every place) and opens its page; «New trip» opens its window. Fictional data (home0460 fixture), German.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { mkdirSync } from 'node:fs';
@@ -26,12 +25,13 @@ test('Trips: pack cards on top, Continue opens the list in Steps', async ({ page
     mkdirSync(process.env.SHOTS, { recursive: true });
     await page.screenshot({ path: `${process.env.SHOTS}/karten-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
-  await expect(cards.first().locator('[data-pack-continue]')).toContainText(T('Continue with {step}', { step: '' }).trim().split(' ')[0]);
-  await cards.first().locator('[data-pack-continue]').click();
-  await expect(page).toHaveURL(/#\/pack/);
-  await expect(page.locator('[data-pack-view]')).toHaveValue('steps');
-  await expect(page.locator('.bag-group .bag-heading[aria-expanded="true"]').first()).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem('pg.packStep'))).toBeNull();
+  // Noah 30.11.2026 «1a» (one «Next» per tour): the main button says what the Tour-Pfad and «My tour» on Heute say, the next open row of the tour.
+  // This fixture knows no body data, so that row is «Body»; the button carries its key and leads to its page.
+  const go = cards.first().locator('[data-pack-continue]');
+  await expect(go).toHaveAttribute('data-next-key', 'koerper');
+  await expect(go).toHaveText(T('Go on with {title}', { title: T('Body') }));
+  await go.click();
+  await expect(page).toHaveURL(/#\/flow\/form/);
   expect(errors).toEqual([]);
 });
 

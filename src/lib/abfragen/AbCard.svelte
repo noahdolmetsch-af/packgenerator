@@ -20,7 +20,8 @@
   import { ClipboardList, X, ChevronRight } from '@lucide/svelte';
   import { backClose } from '../ui/backclose.js';
   import { connQuery, abQuery, hintQuery, ensureConfig, saveAnswers, saveSnooze, saveDataCfg } from '../abdb.js';
-  import { fitbitFill, dueList, snoozeAll, skipToday, quietToday, isQuiet, QUIET_KEY, QUIET_ROUND, answerRow, lastAnswer, stampOf, settingOf, fromChecks, dayOf, configOf, isEveningRound, windowPart, LATER_KEY, fitNow, notMorningAtNight, allQuestions } from '../abfragen.js';
+  import { fitbitFill, dueList, snoozeAll, skipToday, quietToday, isQuiet, QUIET_KEY, QUIET_ROUND, answerRow, lastAnswer, stampOf, settingOf, fromChecks, dayOf, configOf, isEveningRound, windowPart, LATER_KEY, fitNow, notMorningAtNight, allQuestions, rotatePool, ROTATING, roundTime, timesOf } from '../abfragen.js';
+  import { coreFirst } from './kern.js'; // «1-5a» 30.11.2026: the four core questions come first
   import { kgOf } from '../review/actdata.js';
   import { dataDue, ruleOn, DATA_QUESTIONS, noteSkip, clearSkips, setGap, neverAgain, FEWER_GAP } from '../datenfragen.js'; // 03.11.2026 «Fragen aus deinen Daten»
   import { t, tn, num as fmt } from '../i18n.svelte.js';
@@ -89,8 +90,10 @@
     };
   });
   // the sample questions that are switched off: the pool of the random question
-  const pool = $derived(data?.stored ? allQuestions(data.cfg).filter((x) => x.sample && !x.own && !settingOf(data.cfg, x).on) : []);
-  const fromData = $derived(data?.stored ? dataDue({ health: data.health, acts: data.acts, sport: data.sport, ticks: data.ticks, wx: data.wx, cal: data.cal, tasks: data.tasks, hint, pool, answers: data.answers, checks: data.checks, snooze: data.snooze, cfg: data.dataCfg, custom: allQuestions(data.cfg).filter((x) => x.rule), today, slot: `${today}T${configOf(data.cfg).rounds.morning}` }) : []);
+  const pool = $derived(data?.stored ? rotatePool(data.cfg) : []);
+  // the rotating evening questions ask in the evening round (their own time), the sample ones as before in the morning round
+  const slotFor = (q) => `${today}T${ROTATING.has(q.id) ? roundTime(timesOf(settingOf(data.cfg, q).every)[0] ?? '20:00', configOf(data.cfg).rounds) : configOf(data.cfg).rounds.morning}`;
+  const fromData = $derived(data?.stored ? dataDue({ health: data.health, acts: data.acts, sport: data.sport, ticks: data.ticks, wx: data.wx, cal: data.cal, tasks: data.tasks, hint, pool, answers: data.answers, checks: data.checks, snooze: data.snooze, cfg: data.dataCfg, custom: allQuestions(data.cfg).filter((x) => x.rule), today, slot: `${today}T${configOf(data.cfg).rounds.morning}`, slotFor }) : []);
   // the random question never opens the window on its own: it joins when something else is due, and comes last
   const shown = $derived.by(() => {
     if (!data?.stored) return [];
@@ -99,7 +102,8 @@
     const rules = night(fromData.filter((d) => !d.random));
     const due = night(fitNow(dueList(data.cfg, answered, now, data.snooze), now));
     const base = [...rules, ...due];
-    return base.length ? [...base, ...night(fromData.filter((d) => d.random))] : [];
+    // a random question whose own time has not come yet (an evening one in the morning) waits
+    return base.length ? [...base, ...night(fromData.filter((d) => d.random && d.slot <= now))] : [];
   });
 
   let draft = $state({});
@@ -207,7 +211,7 @@
   // «Save» puts the ones not shown away until their next time, so the window does not come back for them.
   const FIRST = 3;
   let more = $state(false);
-  const ordered = $derived([...shown].sort((a, b) => (dayOf(b.slot) === today) - (dayOf(a.slot) === today)));
+  const ordered = $derived(coreFirst([...shown].sort((a, b) => (dayOf(b.slot) === today) - (dayOf(a.slot) === today)), windowPart(now, configOf(data?.cfg).rounds)));
   const visible = $derived(more ? ordered : ordered.slice(0, FIRST));
   const hiddenN = $derived(Math.max(0, ordered.length - visible.length));
   // one question per screen with «Weiter» (Noah 24.11.2026 «Eine Frage pro Bildschirm»); an answer you typed stays when you step back

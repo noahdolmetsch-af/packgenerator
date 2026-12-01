@@ -129,9 +129,10 @@ test('Packen → «Gepackt»: own address, reload, «Zur Startseite», reminder 
   await expect(page.locator('.wait')).toContainText(T('Start in {n} days', { n: 4 }));
   await expect(main(page)).toHaveText(T('To the start page')); // U002: no «Zurück zum Packen» loop
   await go(page, '#/pack');
-  await expect(main(page)).toHaveText(T('Continue to Pack'));
-  await main(page).click();
-  await expect(page).toHaveURL(/#\/pack\?day$/);
+  // Noah 30.11.2026 «1a»: Plan names the next open row of the tour path (here the body, nothing is known about it), the same as «My tour» and Trips
+  await expect(main(page)).toHaveText(T('Go on with {title}', { title: T('Body') }));
+  await expect(main(page)).toHaveAttribute('data-next-key', 'koerper');
+  await go(page, '#/pack?day');
   await expect(main(page)).toHaveText(T('Packed · back to Trips'));
 });
 

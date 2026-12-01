@@ -11,6 +11,7 @@
   import { localDay } from '../localday.js';
   import { openTrip, openNew } from '../nav.js';
   import { packCards } from './packkarten.js';
+  import { loadTourNext } from '../tourpfad/naechstes.js';
   import { SETTING, STEP, cleanChoice } from './schritte.js';
   import { racesQuery } from '../race/store.js';
   import { raceTrips } from '../race/race.js';
@@ -27,6 +28,25 @@
   const cards = $derived($dataQ ? packCards({ ...$dataQ, today: localDay() }) : []);
   const dayText = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
   const when = (c) => (c.days === 0 ? t('Today') : c.days === 1 ? t('Tomorrow') : t('In {n} days', { n: c.days }));
+
+  // «Als Nächstes» in ONE place (Noah 30.11.2026 «1a»): the main button says what the Tour-Pfad says («Go on with Route»), the same as «My tour» on Heute
+  // and the button on the tour page. undefined: not read yet (the card shows the packing step as before), null: nothing open (the old text stays)
+  let nexts = $state({});
+  $effect(() => {
+    const trips = $dataQ?.trips ?? [];
+    const mine = cards.map((c) => trips.find((x) => x.id === c.id)).filter(Boolean);
+    const today = localDay();
+    let live = true;
+    Promise.all(mine.map((tr) => loadTourNext($state.snapshot(tr), today).then((n) => [tr.id, n]))).then((es) => live && (nexts = Object.fromEntries(es)));
+    return () => (live = false);
+  });
+  /** The main button of a card: the packing list at its step for «Packing», the tour page for a row that lives on it, else the page of the row. */
+  function goNext(c, nx) {
+    if (nx.key === 'packen') return go(c, c.step);
+    if (nx.onPage) return go(c);
+    openTrip(c.id);
+    location.hash = nx.href;
+  }
 
   /** A tap opens the trip's packing list; with a step that waits, the list opens in Steps at that step. */
   function go(c, step = null) {
@@ -50,7 +70,9 @@
           <h3>{c.title}</h3>
           <p>{when(c)} · {dayText(c.startDate)}</p>
           <div class="pk-acts">
-            {#if c.kind === 'continue'}
+            {#if nexts[c.id]}
+              <button type="button" class="pk-go" onclick={() => goNext(c, nexts[c.id])} data-pack-continue data-next-key={nexts[c.id].key}>{nexts[c.id].button}</button>
+            {:else if c.kind === 'continue'}
               <button type="button" class="pk-go" onclick={() => go(c, c.step)} data-pack-continue>{t('Continue with {step}', { step: t(STEP[c.step].name) })}</button>
             {:else if c.kind === 'start'}
               <button type="button" class="pk-go" onclick={() => go(c)} data-pack-continue>{t('Start the packing list')}</button>
