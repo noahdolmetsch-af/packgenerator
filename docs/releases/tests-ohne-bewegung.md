@@ -1,6 +1,6 @@
 # Tests laufen mit «Bewegung: Aus»
 
-PR #PRNR · 01.12.2026 · Auftrag: Noah «2a» (Antwort auf «wie sollten wir unsere Wackeltests optimieren?»)
+PR #1956 · 01.12.2026 · Auftrag: Noah «2a» (Antwort auf «wie sollten wir unsere Wackeltests optimieren?»)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur die Tests: `playwright.config.js` startet jeden Test-Browser mit der App-Einstellung «Bewegung: Aus» (`theme.motion = 'off'`). Keine Animation und kein Übergang läuft, ein Tipp trifft kein Fenster, das noch gleitet (Ursache der Wackler `livequellen:111` am 30.11. und des «element is not stable»-Hängers in `wochenplan-fokus`).
