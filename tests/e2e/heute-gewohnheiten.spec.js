@@ -3,6 +3,9 @@
 // (3b). Without a choice the card stays meditation. Fictional data only (test_data_gtp_); SHOTS=<folder> saves screenshots.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
+import { MOTION_FULL } from './settle.js';
+// the window lists move while a habit is added: playwright.config.js starts every context with «Bewegung: Aus» (0.01 ms instead of 0), so the second tap came before the list had settled
+test.use({ storageState: MOTION_FULL });
 
 async function shot(page, info, name, at = null) {
   if (!process.env.SHOTS) return;
