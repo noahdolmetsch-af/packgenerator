@@ -3,7 +3,7 @@ export default {
   title: 'One door for writing things down',
   lead: 'Under «Notes» the Inbox is now first, and Mail is a line in the Inbox instead of a tab of its own.',
   points: [
-    { text: 'Plan › Notes opens on the Inbox; the tab shows four chips: Inbox, Notes, Remember, Diary', go: { href: '#/inbox', steps: [] } },
+    { text: 'Plan › Notes opens on the Inbox; the tab shows four chips: Inbox, Notes, Remember, Diary', go: { href: '#/inbox' } },
     { text: 'Your Gmail mails are one tap away in the line «Matters · Mails from Gmail» at the top of the Inbox', go: { href: '#/inbox', steps: [{ sel: '[data-mail-open]' }] } },
   ],
   small: [{ box: 'new', text: 'The old address #/me/mail still works' }],
