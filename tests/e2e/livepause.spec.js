@@ -4,6 +4,9 @@
 import { test, expect } from '@playwright/test';
 import { openHome } from './home0460-fixture.js';
 import { sheetFull } from './live-sheet.js';
+import { MOTION_FULL } from './settle.js';
+// the sheet and the pause band move: playwright.config.js starts every context with «Bewegung: Aus» (0.01 ms instead of 0 makes every change slide for a moment)
+test.use({ storageState: MOTION_FULL });
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const phone = (info) => info.project.name === 'phone';

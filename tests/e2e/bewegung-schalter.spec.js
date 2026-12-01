@@ -3,6 +3,9 @@
 import { test, expect } from './clock.js';
 import NEWS from '../../src/lib/news/bewegung-schalter.js';
 import DE from '../../src/lib/i18n/de/index.js';
+import { MOTION_FULL } from './settle.js';
+// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 const T = (en) => DE[en] ?? NEWS.de[en] ?? en;
 

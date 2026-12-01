@@ -15,9 +15,11 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
 import { sn4plusData, P, D0, day } from './sn4plus-fixture.js';
 import { at1Acts } from './at1-acts.js';
-import { importAndSettle } from './settle.js';
+import { importAndSettle, MOTION_FULL } from './settle.js';
 import { actRecord } from '../../src/lib/training.js';
 import { encodePolyline } from '../../src/lib/spur/polyline.js';
+// the zone colours are read right after a change: playwright.config.js starts every context with «Bewegung: Aus» (colours then change within 0.01 ms, not at once)
+test.use({ storageState: MOTION_FULL });
 
 /** A made-up line from the home point (47.30, 8.50). */
 const lineOf = (n) => encodePolyline(Array.from({ length: n }, (_, i) => [47.3 + i * 0.002, 8.5 + i * 0.003]));

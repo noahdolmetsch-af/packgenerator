@@ -7,8 +7,10 @@ import { test, expect } from './clock.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
-import { openData, settle } from './settle.js';
+import { openData, settle, MOTION_FULL } from './settle.js';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
+// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 const base = JSON.parse(readFileSync(fileURLToPath(new URL('./fixture.json', import.meta.url)), 'utf8'));

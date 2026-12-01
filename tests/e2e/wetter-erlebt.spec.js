@@ -1,7 +1,10 @@
 // «Erlebtes Wetter im Rückblick» (Wetter-Ausbau E, Noah 22.11.2026 «a»): the answer «Weather» of the debrief is filled in from what came.
 // Fictional trip; the backup is imported first (as a copy of real data would be); Open-Meteo is mocked, everything else outside is blocked.
 import { test, expect } from './clock.js';
+import { MOTION_FULL } from './settle.js';
 import { openHome, homeFixture, trip, day } from './home0460-fixture.js';
+// these tests look at the movement or at values read right after a change: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 const ID = 'test_data_gtp_Rueckweg';
 const data = () => {
