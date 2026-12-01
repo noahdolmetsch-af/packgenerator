@@ -191,6 +191,9 @@
   .rest .ic {
     color: var(--l3);
   }
+  .everyday .ic {
+    color: var(--ink-3);
+  }
   .tx {
     min-width: 0;
     line-height: 1.25;

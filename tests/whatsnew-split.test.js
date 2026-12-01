@@ -65,10 +65,30 @@ describe('only the pages of the list load the archive', () => {
   it('archiv.gen.js is imported only by whatsnew-full.js', () => {
     expect(importers(/^\s*import .*from\s+['"][^'"]*archiv\.gen(\.js)?['"]/).map((f) => f.split('/').pop())).toEqual(['whatsnew-full.js']);
   });
+  it('archiv-teile.gen.js (the parts as loaders) is imported only by whatsnew-all.js, so the parts load one by one', () => {
+    expect(importers(/^\s*import .*from\s+['"][^'"]*archiv-teile\.gen(\.js)?['"]/).map((f) => f.split('/').pop())).toEqual(['whatsnew-all.js']);
+  });
   it('the full index.gen.js is never imported by the app, only the generator writes it', () => {
     expect(importers(/^\s*import .*from\s+['"][^'"]*news\/index\.gen(\.js)?['"]/)).toEqual([]);
   });
   it('the start German file for the news stays small', () => {
     expect(read('../src/lib/i18n/de/whatsnew.js').length).toBeLessThan(40_000);
+  });
+});
+
+describe('the older entries sit in parts, so no file passes the size limit (Dateigrösse 01.12.2026)', () => {
+  it('the app list (whatsnew-all.js, parts loaded one by one) is the same list as the whole one for tests', async () => {
+    const all = await import('../src/lib/whatsnew-all.js');
+    expect(all.WHATS_NEW.map((e) => e.version)).toEqual(ALL.map((e) => e.version));
+    expect(Object.keys(all.DE_OLDER).length).toBe(Object.keys(DE_OLDER).length);
+  });
+  it('a part holds at most ARCHIV_PART entries, counted from the oldest, and the parts together are all the older entries', async () => {
+    const { ARCHIV_PART, archivParts } = await import('../scripts/news.mjs');
+    const old = Array.from({ length: ARCHIV_PART * 2 + 7 }, (_, k) => ({ file: `f${k}.js` }));
+    const parts = archivParts(old);
+    expect(parts.map((p) => p.length)).toEqual([ARCHIV_PART, ARCHIV_PART, 7]);
+    expect(parts.flat().map((n) => n.file).sort()).toEqual(old.map((n) => n.file).sort());
+    // the oldest part is full and never changes when one more entry arrives at the front
+    expect(archivParts([{ file: 'new.js' }, ...old])[0].map((n) => n.file)).toEqual(parts[0].map((n) => n.file));
   });
 });
