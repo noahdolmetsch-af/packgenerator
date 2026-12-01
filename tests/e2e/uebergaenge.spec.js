@@ -9,6 +9,7 @@ import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (No
 import { endMenu } from './ending.js';
 import { base, tr, mockWeather } from './home0460-fixture.js';
 import { importAndSettle, settle, MOTION_FULL } from './settle.js';
+import { withoutMeineTour } from './wall-fixture.js';
 import { readFileSync } from 'node:fs';
 // these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
 test.use({ storageState: MOTION_FULL });
@@ -254,6 +255,7 @@ test('an empty list never says «Alles gepackt, los» (U014); a trip without a b
 
 test('Today: from 18:00 the evening before a reminder on top; no «Weitermachen» for the trip the card shows (Ü6a; v0.73.0 Noah 2a)', async ({ page, context }, info) => {
   await open(page, context, info, [trip('Herbst', day(1), { entries: entries(6, 2) }), trip('Später', day(9))], { hour: 19 });
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   await expect(page.locator('[data-row="eve"]')).toContainText(T('Tomorrow it starts: {trip}', { trip: 'test_data_gtp_ Herbst' }));
   await expect(page.locator('#next-h')).toHaveText('test_data_gtp_ Herbst');
   await expect(page.locator('[data-row="continue"]')).toHaveCount(0);

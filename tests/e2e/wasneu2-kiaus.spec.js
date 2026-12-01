@@ -135,7 +135,7 @@ test('KI entfernen: an old wall that still holds the removed tile «Helper» sho
   const wall = [...READY, ...REMOVED_TILES.map((id) => ({ id, size: 's' }))];
   data.tables.settings.push({ key: 'homeWall', value: wallRecord(wall) });
   await openHome(page, context, info, { data });
-  await expect(page.locator('.wall [data-tile="trip"]')).toBeVisible();
+  await expect(page.locator('.wall [data-tile="trip"], .wall [data-tile="meinetour"]').first()).toBeVisible(); // «My tour» holds the trip (Noah 30.11.2026 «2a»)
   await expect(page.locator(`.wall [data-tile="${REMOVED_TILES[0]}"]`)).toHaveCount(0);
   await noSideways(page);
   expect(errors).toEqual([]);

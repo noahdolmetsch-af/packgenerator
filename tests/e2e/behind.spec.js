@@ -45,17 +45,28 @@ test('a device behind the online version for a while gets the bar; an up-to-date
 test('a newer version online that has not arrived never loads a visible page; in the background it loads fresh once', async ({ page, context }) => {
   test.setTimeout(120_000);
   await context.route(/\/version\.json/, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: '9.9.9' }) }));
-  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  // 30.11.2026: the background switch waits a while after the app went out of sight (swupdate.js QUIET_MS, two minutes); here 6 seconds
+  await context.addInitScript(() => {
+    localStorage.setItem('lang', 'de');
+    window.__PG_QUIET_MS__ = 6000;
+  });
   let loads = 0;
   page.on('load', () => loads++);
+  const sight = (state) =>
+    page.evaluate((s) => {
+      Object.defineProperty(document, 'visibilityState', { get: () => s, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
   await page.goto('./#/');
   await page.waitForTimeout(35_000); // the old rule loaded the page anew after 30 seconds
   expect(loads, 'die sichtbare Seite lädt sich nicht von selbst neu').toBe(1);
-  // the app goes out of sight: now it may load fresh
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
+  // a quick look at another app and back (before the wait is over): nothing is loaded
+  await sight('hidden');
+  await sight('visible');
+  await page.evaluate(() => new Promise((ok) => setTimeout(ok, 9_000))); // longer than the wait of 6 seconds
+  expect(loads, 'ein kurzer Abstecher in eine andere App lädt nichts').toBe(1);
+  // the app goes out of sight for longer: now it may load fresh
+  await sight('hidden');
   await expect.poll(() => loads, { timeout: 30_000 }).toBe(2);
   await expect.poll(() => page.evaluate((f) => localStorage.getItem(f), FRESH)).toBe('9.9.9');
   // only once per version: going out of sight again does not load again

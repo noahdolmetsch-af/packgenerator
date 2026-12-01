@@ -110,13 +110,16 @@ for (const lang of ['en', 'de']) {
     await start(page, context, info, lang, knowFixture());
     await page.goto('./#/');
     const k = await know(page, T);
-    // the backup is due (never saved): a row with its button, among the first ones
-    await expect(k.locator('[data-row="backup"]').getByRole('button', { name: T('Download backup') })).toBeVisible();
-    // the insights (best upgrade, long not used …) are quiet rows after the urgent ones
+    // Heute entdoppeln (Noah 30.11.2026 «3a»): the backup is due (never saved), but it is an app hint: no row among the important things,
+    // one quiet line leads to Ich, where «Waiting for you» has the row with its button
+    await expect(k.locator('[data-row="backup"]')).toHaveCount(0);
+    await expect(page.locator('[data-app-wartet]')).toContainText(T('The app waits for you'));
+    // the insights (best upgrade, long not used …) are quiet rows
     const keys = await k.locator('li').evaluateAll((els) => els.map((e) => e.dataset.row));
-    expect(keys.indexOf('backup')).toBeLessThan(3);
     expect(keys).toContain('unused');
-    expect(keys.indexOf('unused')).toBeGreaterThan(keys.indexOf('backup'));
+    await page.goto('./#/me');
+    await expect(page.locator('[data-wait="backup"]').getByRole('link', { name: T('Make a backup') })).toBeVisible();
+    await page.goto('./#/');
     // v0.103.0 Design-Refresh P3: Gear shows the list first now (Noah «5a»); these checks count the cards
     await page.evaluate(() => localStorage.setItem('gear.display', 'cards'));
     // the overview lists everything; "Long not used" from there (Noah 3a)

@@ -18,6 +18,10 @@
   import RefundBox from '../werkstatt/RefundBox.svelte'; // Paket B part 3: a refund on the visit
   import ReceiptSplit from '../werkstatt/ReceiptSplit.svelte'; // Velo-Idee 71: split the receipt into jobs
   import { assigned } from '../werkstatt/split.js';
+  import ReceiptText from '../werkstatt/ReceiptText.svelte'; // «Beleg als Text»: the receipt lines read from the photo
+  import { sumCheck } from '../werkstatt/belegtext.js';
+  import { kmOn } from '../kmbook.js';
+  import { liveQuery } from 'dexie';
 
   let { visit, bike, onclose } = $props();
   let dialog;
@@ -31,6 +35,19 @@
   }
   let kmMsg = $state('');
   let splitting = $state(false);
+  let texting = $state(false);
+  // the note after «Take over» sits inside this window: a toast would lie under it (the window is on top of everything)
+  let textNote = $state(null);
+  async function undoText() {
+    const n = textNote;
+    textNote = null;
+    await n?.undo();
+  }
+  // «Verschleiss»: a visit with no km cannot count for the parts; the km book knows the bike's km on that day (a suggestion, one tap)
+  const kmQ = liveQuery(() => db.kmBook.toArray());
+  // svelte-ignore state_referenced_locally
+  const kmBook = $derived(visit.km == null && visit.bikeId ? kmOn($kmQ ?? [], visit.bikeId, visit.date) : null);
+  const rcheck = $derived(visit.receipt ? sumCheck(visit.receipt) : null);
   const open = $derived((visit.parts ?? []).filter((l) => !assigned(l)).length);
 
   $effect(() => {
@@ -78,6 +95,9 @@
     <input class="inp num" type="text" inputmode="numeric" value={visit.km ?? ''} placeholder={t('not known')} onchange={(e) => saveKm(e.currentTarget.value)} />
   </label>
   {#if kmMsg}<p class="err" role="alert">{kmMsg}</p>{:else}<p class="hint">{t("From Strava or Garmin: the bike's total km on that day.")}</p>{/if}
+  {#if kmBook != null}
+    <p class="hint"><button type="button" class="link" onclick={() => saveKm(String(Math.round(kmBook)))} data-visit-kmbook>{t('Take over {km} km from the km book', { km: Math.round(kmBook).toLocaleString('de-CH') })}</button> · {t('the bike on {date}', { date: visit.date })}</p>
+  {/if}
 
   {#if pics.list.length}
     <h3>{t('Receipt')}</h3>
@@ -101,6 +121,30 @@
     <button type="button" class="btn sm" onclick={() => (splitting = true)} data-visit-split>{t('Split the receipt')}</button>
     <small>{open ? tn(open, '{n} line without a part', '{n} lines without a part') : t('Part, job and order per line')}</small>
   </p>
+
+  <h3>{t('Receipt as text')}</h3>
+  {#if visit.receipt}
+    <p class="rtl" data-visit-receipt>
+      <span>{tn(visit.receipt.rows.length, '{n} line', '{n} lines')}{visit.receipt.invoice ? ` · ${t('Invoice {n}', { n: visit.receipt.invoice })}` : ''}</span>
+      <span class={rcheck.ok ? 'okc' : 'badc'} data-visit-receipt-sum>{rcheck.ok ? t('The lines add up to the total.') : t('The lines do not add up to the total yet.')}</span>
+    </p>
+    <ul class="jobs vd-panel" data-visit-receipt-rows>
+      {#each visit.receipt.rows as r, n (n)}
+        <li>
+          <span class="j"><b>{r.text}</b>{#if r.details?.length}<small>{r.details.join(' · ')}</small>{/if}<small class="num">{r.qty} {r.unit}{r.price != null ? ` × ${chf(r.price)}` : ''}</small></span>
+          <span class="num c">{chf(r.chf)}</span>
+        </li>
+      {/each}
+    </ul>
+    <p class="splitrow"><button type="button" class="btn sm" onclick={() => (texting = true)} data-visit-text>{t('Check and change the text')}</button></p>
+  {:else if visit.receiptDraft}
+    <p class="splitrow"><button type="button" class="btn sm hi" onclick={() => (texting = true)} data-visit-text>{t('Receipt read: check the lines')}</button><small>{tn(visit.receiptDraft.rows.length, '{n} line found', '{n} lines found')}</small></p>
+  {:else}
+    <p class="splitrow"><button type="button" class="btn sm" onclick={() => (texting = true)} data-visit-text>{pics.list.length ? t('Read the receipt') : t('Type the lines')}</button><small>{pics.list.length ? t('Reads the photo on this device. You check the lines first.') : t('Line by line, with quantity and price')}</small></p>
+  {/if}
+  {#if textNote}
+    <p class="rtl" role="status" data-visit-receipt-note><span>{textNote.text}</span><button type="button" class="link" onclick={undoText} data-visit-receipt-undo>{t('Undo')}</button></p>
+  {/if}
   <RefundBox {visit} total={visitTotal(visit)} />
 
   <div class="foot vd-foot">
@@ -111,6 +155,10 @@
 
 {#if splitting}
   <ReceiptSplit {visit} {bike} onclose={() => (splitting = false)} />
+{/if}
+
+{#if texting}
+  <ReceiptText {visit} {bike} onclose={() => (texting = false)} onsaved={(n) => (textNote = n)} />
 {/if}
 
 {#if page != null}
@@ -124,6 +172,20 @@
     align-items: center;
     gap: 6px 12px;
     margin: 10px 0 0;
+  }
+  .rtl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0 0 6px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .okc {
+    color: var(--ok, var(--ink-2));
+  }
+  .badc {
+    color: var(--bad);
   }
   .splitrow small {
     color: var(--ink-3);

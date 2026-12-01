@@ -84,3 +84,46 @@ export function momentOf({ now, today, cfg = null, answers = [], checks = [], sn
   const open = items.filter((x) => !x.done && !x.skipped);
   return { part, items, next: open[0] ?? null, left: open.length };
 }
+
+/**
+ * «Sofort sehen, was die Antwort bringt» (Noah 30.11.2026 «1-5a», Teil C): the series key of each core question in «Zusammenhänge»
+ * (erkenntnisse.js) and the names of the values a waiting link can have. The names are the English sources the page Erkenntnisse already
+ * translates; the own number questions (`own:<id>`) are named by their text, which the user typed.
+ */
+export const SERIES_KEY = {
+  'erholung.schlaf': 'sleepFelt',
+  'erholung.akku': 'battery',
+  'spass.stimmung': 'mood',
+  'erreicht.zufrieden': 'sat',
+};
+export const WAIT_NAME = {
+  hrv: 'HRV',
+  sleepH: 'Sleep (Fitbit)',
+  sleepFelt: 'Sleep felt',
+  battery: 'Battery',
+  mood: 'Mood',
+  sat: 'Satisfaction',
+  km: 'Bike km',
+  med: 'Meditation',
+  steps: 'Steps',
+  rhr: 'Resting pulse',
+  azm: 'Active zone minutes',
+};
+
+/**
+ * The link that is nearest to showing and that your answers feed: of the waiting pairs (`soonOf(...).waiting`: { x, y, n }, not yet
+ * ready) those that have one of the answered questions on one side, and of those the one with the most days already.
+ * qids: the questions answered today. minDays: the days a pair needs (MIN_DAYS). → { x, y, n, left } or null.
+ * A pair whose other side has no name is left out (a weather or appointment value the strip cannot name in one word).
+ */
+export function waitFor(waiting = [], qids = [], minDays = 14, own = {}) {
+  const mine = new Set(qids.map((q) => SERIES_KEY[q]).filter(Boolean));
+  const named = (k) => !!WAIT_NAME[k] || (String(k).startsWith('own:') && !!own[k]);
+  let best = null;
+  for (const w of waiting) {
+    if (!w || w.n >= minDays) continue;
+    if (!(mine.has(w.x) || mine.has(w.y)) || !named(w.x) || !named(w.y)) continue;
+    if (!best || w.n > best.n) best = w;
+  }
+  return best ? { x: best.x, y: best.y, n: best.n, left: minDays - best.n } : null;
+}
