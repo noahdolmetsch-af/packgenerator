@@ -14,19 +14,20 @@
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import Seg from '../lib/ui/Seg.svelte';
-  import DateInput from '../lib/ui/DateInput.svelte';
   import Verlauf from '../lib/kurse/Verlauf.svelte';
   import Zeitraum from '../lib/kurse/Zeitraum.svelte';
   import Maerkte from '../lib/kurse/Maerkte.svelte';
   import Meins from '../lib/kurse/Meins.svelte';
   import GoldReal from '../lib/kurse/GoldReal.svelte';
+  import Referenzwert from '../lib/kurse/Referenzwert.svelte';
+  import GoldTabelle from '../lib/kurse/GoldTabelle.svelte';
   import Entscheidung from '../lib/kurse/Entscheidung.svelte';
   import Portfolio from '../lib/kurse/Portfolio.svelte';
   import { db } from '../lib/db.js';
   import { t } from '../lib/i18n.svelte.js';
   import { miniAppOf } from '../lib/miniapps.js';
   import { ladeReihe } from '../lib/kurse/laden.js';
-  import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, vergleich, verglichenMit, backBy, ab, closeOnOrBefore } from '../lib/kurse/rechnen.js';
+  import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, vergleich, verglichenMit, backBy, ab, closeOnOrBefore, zeile } from '../lib/kurse/rechnen.js';
   import { zahl, vorzeichen, tagText, tagKurz, stundeText } from '../lib/kurse/format.js';
   import '../lib/ich/ich.css';
 
@@ -40,6 +41,7 @@
   let laedt = $state(true);
   let zeitraum = $state(PERIODS[0]);
   let chart = $state('gold');
+  let goldZeile = $state(zeile(1, 'm')); // the row of the gold table whose line is drawn
   let referenz = $state(REFERENZ_STANDARD);
   let abschlag = $state(ABSCHLAG_STANDARD);
   let form = $state('bar');
@@ -82,6 +84,8 @@
   const menge1 = $derived(Math.max(0, Number(menge) || 0));
   const boerse = $derived(wert ? (wert[1] * menge1) / 1000 : 0);
   const netto = $derived(wert ? verkaufswert(boerse, abschlag, gebuehr) : 0);
+  const goldStart = $derived(wert ? backBy(wert[0], goldZeile) : '');
+  const goldName = $derived(t(UNIT[goldZeile.unit][goldZeile.n === 1 ? 0 : 1], { n: goldZeile.n }));
   const refTag = $derived(goldChf.length ? closeOnOrBefore(goldChf, referenz) : null);
 
   const UNIT = { d: ['{n} day', '{n} days'], w: ['{n} week', '{n} weeks'], m: ['{n} month', '{n} months'], y: ['{n} year', '{n} years'] };
@@ -168,6 +172,15 @@
   {:else if view === 'entscheidung'}
     <Entscheidung {goldChf} />
   {:else if view === 'gold'}
+    <Referenzwert {goldChf} {referenz} onreferenz={setReferenz} />
+
+    <GoldTabelle {goldChf} value={goldZeile} onchange={(p) => (goldZeile = p)} />
+
+    <section class="k-zeit" data-gold-verlauf>
+      <h2 class="h2">{t('Line over {p}', { p: goldName })}</h2>
+      <Verlauf points={ab(goldChf, goldStart)} label={t('Gold in CHF per kg')} />
+    </section>
+
     <section class="card k-card" data-rechner>
       <h2>{t('What a sale brings')}</h2>
       <p class="big num" data-netto>CHF {zahl(netto, 0)}</p>
@@ -187,34 +200,6 @@
         {#if Number(gebuehr) > 0}<div><dt>{t('Fee')}</dt><dd class="num">− CHF {zahl(Number(gebuehr), 0)}</dd></div>{/if}
         <div class="sum"><dt>{t('A sale brings')}</dt><dd class="num">CHF {zahl(netto, 0)}</dd></div>
       </dl>
-    </section>
-
-    <section class="card k-card">
-      <h2>{t('Reference day')}</h2>
-      <DateInput value={referenz} onchange={setReferenz} aria-label={t('Reference day')} />
-      {#if refTag && refV}<p class="muted small" data-ref-text>{t('Close of {day}: CHF {p} per kg. Since then {c} CHF ({pc}).', { day: tagText(refTag[0]), p: zahl(refTag[1], 0), c: vorzeichen(refV.abs, 0), pc: pctText(refV) })}</p>{:else}<p class="muted small">{t('The history starts later than this day.')}</p>{/if}
-    </section>
-
-    <section class="card k-card" data-alle>
-      <h2>{t('All periods at a glance')}</h2>
-      <table class="tab">
-        <thead><tr><th>{t('Period')}</th><th class="r">{t('CHF per kg then')}</th><th class="r">{t('Change|kurs')}</th></tr></thead>
-        <tbody>
-          {#each PERIODS as p (p.key)}
-            {@const v = verglichenMit(goldChf, p)}
-            <tr>
-              <th scope="row">{t(p.label)}</th>
-              <td class="r num">{v ? zahl(v.from[1], 0) : '–'}{#if v?.kurz}<span class="muted small"> · {t('since {day}', { day: tagKurz(v.from[0]) })}</span>{/if}</td>
-              <td class="r num {tone(v)}">{pctText(v)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </section>
-
-    <section class="k-zeit">
-      <Zeitraum value={zeitraum} onchange={(p) => (zeitraum = p)} />
-      <Verlauf points={ab(goldChf, periodStart)} label={t('Gold in CHF per kg')} />
     </section>
 
     <GoldReal {goldChf} />

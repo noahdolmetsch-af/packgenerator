@@ -153,3 +153,85 @@ export function duenn(points, max = 240) {
   out.push(points[points.length - 1]);
   return out;
 }
+
+/** The rows of the gold table «Today against earlier» (Noah 30.11.2026), the person can add and remove rows. */
+export const GOLD_ZEILEN = [
+  { n: 3, unit: 'd' },
+  { n: 1, unit: 'w' },
+  { n: 2, unit: 'w' },
+  { n: 1, unit: 'm' },
+  { n: 2, unit: 'm' },
+  { n: 3, unit: 'm' },
+  { n: 6, unit: 'm' },
+  { n: 12, unit: 'm' },
+  { n: 18, unit: 'm' },
+  { n: 24, unit: 'm' },
+  { n: 3, unit: 'y' },
+  { n: 5, unit: 'y' },
+  { n: 10, unit: 'y' },
+];
+const TAGE = { d: 1, w: 7, m: 30, y: 365 };
+const laenge = (z) => z.n * TAGE[z.unit];
+/** A row of the table as a period ({ key, n, unit }). */
+export const zeile = (n, unit) => ({ key: `z-${n}${unit}`, n, unit });
+
+/** What was saved → the rows to show: a list of valid periods, longest last; anything else gives the standard rows. */
+export function liesZeilen(v) {
+  if (!Array.isArray(v)) return GOLD_ZEILEN.map((z) => zeile(z.n, z.unit));
+  const seen = new Set();
+  const out = [];
+  for (const x of v) {
+    const p = eigenerZeitraum(x?.n, x?.unit);
+    if (!p || seen.has(p.key)) continue;
+    seen.add(p.key);
+    out.push(zeile(p.n, p.unit));
+  }
+  return out.sort((a, b) => laenge(a) - laenge(b));
+}
+
+/** The rows plus one more period (a number and a unit), or the same rows when it does not fit or is there already. */
+export function mitZeile(rows, n, unit) {
+  const p = eigenerZeitraum(n, unit);
+  if (!p) return rows;
+  return liesZeilen([...rows, { n: p.n, unit: p.unit }]);
+}
+
+/** The rows without the period with this key. */
+export const ohneZeile = (rows, key) => rows.filter((r) => r.key !== key);
+
+/**
+ * Where the last price stands inside the lowest and the highest close of the period (spec, counted back from the last day).
+ * → { p: 0..1, tief, hoch, kurz } or null when the period holds fewer than two closes or all closes are the same.
+ */
+export function lageImZeitraum(points, spec) {
+  if (!points?.length) return null;
+  const last = points[points.length - 1];
+  const start = backBy(last[0], spec);
+  const part = ab(points, start);
+  if (part.length < 2) return null;
+  let tief = Infinity;
+  let hoch = -Infinity;
+  for (const [, v] of part) {
+    if (v < tief) tief = v;
+    if (v > hoch) hoch = v;
+  }
+  if (!(hoch > tief)) return null;
+  return { p: (last[1] - tief) / (hoch - tief), tief, hoch, kurz: points[0][0] > start };
+}
+
+/** The amount somebody buys for on the reference day (Noah 30.11.2026: CHF 500). */
+export const EINKAUF_STANDARD = 500;
+
+/**
+ * What an amount bought on the reference day is worth today, in francs and in grams.
+ * → { gramm, jetzt, abs, pct, from, to, kurz } or null (no prices or a zero amount).
+ */
+export function einkaufWert(points, referenzTag, betrag) {
+  const b = Number(betrag);
+  if (!points?.length || !(b > 0)) return null;
+  const v = vergleich(points, referenzTag);
+  if (!v || !(v.from[1] > 0)) return null;
+  const gramm = (b / v.from[1]) * 1000;
+  const jetzt = (gramm * v.to[1]) / 1000;
+  return { gramm, jetzt, abs: jetzt - b, pct: v.pct, from: v.from, to: v.to, kurz: v.kurz };
+}
