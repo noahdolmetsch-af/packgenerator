@@ -1,5 +1,6 @@
 <script>
   import { tripStats } from '../trips.js';
+  import { usedRows } from '../tourenb/verbrauch.js';
   import { UNDO_MS } from '../ui/undo.js';
   /**
    * v0.49.0 R1 (drei «A» Tour-Rückblick): a trip's saved Rückblick tells what the trip was, instead of
@@ -92,6 +93,9 @@
   const pvr = $derived(row ? planVsReal(row) : []);
   const next = $derived(nextTripAfter(trip, trips, today));
   const hints = $derived(nextHints({ debrief: d, next, learnings: row?.learnings ?? [], byId }));
+  // Noah 01.12.2026 «2a»: when you booked what you used up («Verbrauch buchen»), the line «Unterwegs» says how much
+  // of the food you took was eaten. No count typed, no line. (Items carry no carbohydrate values, so it counts items.)
+  const eaten = $derived(usedRows(trip, byId).filter((r) => r.item.category === 'food').reduce((a, r) => ({ n: a.n + r.taken, used: a.used + Math.min(r.used, r.taken) }), { n: 0, used: 0 }));
   const unused = $derived(trip.entries.filter((e) => d.items?.[e.itemId] === 'unused' && byId[e.itemId]));
   const broken = $derived(trip.entries.filter((e) => d.items?.[e.itemId] === 'broken' && byId[e.itemId]));
   const usedN = $derived(trip.entries.filter((e) => byId[e.itemId] && !d.items?.[e.itemId]).length);
@@ -328,8 +332,8 @@
       ? firstDot([dayF.date ? longDay(dayF.date) : '', [dayF.from, dayF.to].filter(Boolean).join(' – '), dayF.km != null ? `${n0(dayF.km)} km` : '', dayF.gainM != null ? `${n0(dayF.gainM)} Hm` : ''])
       : firstDot([row?.km != null ? `${n0(row.km)} km` : '', row?.gainM != null ? `${n0(row.gainM)} Hm` : '', row?.movingH ? rideTime(row.movingH) : '', trip.days > 1 ? tn(trip.days, '{n} day', '{n} days') : '', [line.length ? t('map') : '', tl.length ? t('timeline') : '', noteList.length ? tn(noteList.length, '{n} note', '{n} notes') : ''].filter(Boolean).join(', ')]),
     body: firstDot([values?.hrAvg != null ? t('Ø heart rate {n}', { n: num(values.hrAvg) }) : '', power ? (power.measured && power.np ? `NP ${num(power.np)} W` : t('Ø {w} W estimated', { w: num(power.avg) })) : '', effort != null ? `${t('Relative Effort')} ${num(effort)}` : '', load != null ? `${t('Load|power')} ${num(load)}` : '', dayMoods[0]?.c?.mood != null ? t('Mood {n} of 10', { n: dayMoods[0].c.mood }) : '']) || t('Heart rate and power · with Strava'),
-    way: firstDot([d.weather ? choiceName('weather', d.weather, t) : '', rainText(row?.rain, trip.days) !== DASH ? rainText(row?.rain, trip.days) : '', d.amount ? `${t('Food and drink')}: ${choiceName('amount', d.amount, t)}` : '']),
-    pack: day != null ? t('for the whole trip · «Whole trip» on top shows it') : firstDot([ptot.g ? (allG && Math.round(allG / 100) !== Math.round(ptot.g / 100) ? t('{w} in all, {b} of it in {n} bags', { w: kg(allG), b: kg(ptot.g), n: ptot.bags }) : t('{w} in {n} bags', { w: kg(ptot.g), n: ptot.bags })) : '', unused.length ? tn(unused.length, '{n} item not used', '{n} items not used') : '', d.missing?.length ? tn(d.missing.length, '{n} was missing', '{n} were missing') : '', left != null ? (left > 0 ? t('Chain: {km} km to waxing', { km: num(left) }) : t('Chain: waxing due')) : '']),
+    way: firstDot([d.weather ? choiceName('weather', d.weather, t) : '', rainText(row?.rain, trip.days) !== DASH ? rainText(row?.rain, trip.days) : '', d.amount ? `${t('Food and drink')}: ${choiceName('amount', d.amount, t)}` : '', eaten.used ? tn(eaten.n, 'Food: {used} of {n} item eaten', 'Food: {used} of {n} items eaten', { used: eaten.used }) : '']),
+    pack: day != null ? t('for the whole trip · «Whole trip» on top shows it') : firstDot([ptot.g ? (allG && Math.round(allG / 100) !== Math.round(ptot.g / 100) ? t('{w} in all, {b} of it in {n} bags', { w: kg(allG), b: kg(ptot.g), n: ptot.bags }) : t('{w} in {n} bags', { w: kg(ptot.g), n: ptot.bags })) : '', unused.length ? (counts?.unusedG > 0 ? tn(unused.length, '{n} item not used, {w} carried for nothing', '{n} items not used, {w} carried for nothing', { w: formatWeight(counts.unusedG) }) : tn(unused.length, '{n} item not used', '{n} items not used')) : '', d.missing?.length ? tn(d.missing.length, '{n} was missing', '{n} were missing') : '', left != null ? (left > 0 ? t('Chain: {km} km to waxing', { km: num(left) }) : t('Chain: waxing due')) : '']),
     next: day != null ? t('for the whole trip') : firstDot([points.length ? tn(points.length, 'For next time {n} point', 'For next time {n} points') : '', row?.learnings.length ? tn(row.learnings.length, '{n} learning', '{n} learnings') : '', group ? (other ? t('Comparison in {group}: {trip}', { group: groupName(group), trip: other.title }) : t('Comparison in {group}', { group: groupName(group) })) : '']),
   });
   function groupName(g) {
