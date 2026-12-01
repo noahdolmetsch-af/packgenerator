@@ -113,6 +113,7 @@
       ? [
           { key: 'sport', label: t('Sport|gk'), g: model.groups.sport },
           { key: 'rest', label: t('Rest|gk'), g: model.groups.rest },
+          { key: 'everyday', label: t('Everyday|gk'), g: model.groups.everyday },
         ].filter((r) => r.g.n > 0)
       : [],
   );
