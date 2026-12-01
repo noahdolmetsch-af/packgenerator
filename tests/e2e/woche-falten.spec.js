@@ -1,5 +1,5 @@
 // Bereich: Auswerten und Analyse
-// «Auswerten › Woche kürzer» (Fund F-14 des täglichen Laufs, 01.12.2026): after the card «Your day and your week» every card is one line
+// «Auswerten › Woche kürzer» (Fund F-14 des täglichen Laufs, 01.12.2026; Noah «links besser als rechts»: only on the phone): after the card «Your day and your week» every card is one line
 // (Haken-Verlauf, Was auffällt, Zeitraum und Bericht, Wochenrückblick); a line opens its card, the jump bar opens and jumps, the choice stays,
 // an address with a week opens the Wochenrückblick. Fictional data only; the clock stands on Friday 9 October 2026; German UI.
 // SHOTS=<folder> saves pictures.
@@ -30,9 +30,16 @@ async function open(page, context, hash = './#/auswerten/woche') {
   return errors;
 }
 
-test('Woche: after the first card every card is one line, and the page is short', async ({ page, context }, info) => {
+test('Woche: on the phone after the first card every card is one line and the page is short; the computer keeps the open cards', async ({ page, context }, info) => {
   const errors = await open(page, context);
   await expect(page.locator('[data-tagwoche]')).toBeVisible();
+  if (info.project.name !== 'phone') {
+    for (const id of LINES) await expect(page.locator(`[data-card-line="${id}"]`)).toHaveCount(0);
+    await expect(page.locator('[data-haken-verlauf]')).toBeVisible();
+    await expect(page.locator('[data-wochenrueckblick]')).toBeVisible();
+    expect(errors).toEqual([]);
+    return;
+  }
   for (const id of LINES) await expect(page.locator(`[data-card-line="${id}"]`)).toBeVisible();
   for (const sel of ['[data-haken-verlauf]', '[data-haken-hinweise]', '[data-tagestotal]', '[data-wochenpensum]', '[data-woche-report]', '[data-wochenrueckblick]']) {
     await expect(page.locator(sel)).toHaveCount(0);
@@ -46,6 +53,7 @@ test('Woche: after the first card every card is one line, and the page is short'
 });
 
 test('Woche: a line opens its card, a quiet button folds it, the choice stays after a reload', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'phone', 'the lines are only on the phone');
   const errors = await open(page, context);
   await press(page.locator('[data-card-line="wo:verlauf"]'), info);
   await expect(page.locator('[data-haken-verlauf]')).toBeVisible();

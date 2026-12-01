@@ -163,17 +163,17 @@
   {#if d}
     <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />
     <UhrLang rows={d.health} value={d.feel} />
-    <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} always keep>
+    <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} keep>
       <HakenZeitraum />
       <HakenVerlauf acts={d.acts} log={d.log} {today} />
     </CardFold>
-    <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} always keep>
+    <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
       <HakenHinweise acts={d.acts} log={d.log} {today} />
     </CardFold>
     <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
   {/if}
 
-  <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} always keep>
+  <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} keep>
     <section class="card blk" aria-label={t('Period')}>
       <PeriodBar {today} hint={false} />
     </section>
@@ -241,7 +241,7 @@
 
   <!-- «Planen und Rückschau vereinen» 3a (Noah 27.11.2026 «1b 2b 3a 4a 5a»): the Wochenrückblick lives here now (was #/flow/review, which leads here);
        its own week (‹ ›, ?w=<day>) is separate from the period of the report above. Loaded only when this page opens. -->
-  <CardFold id="wo:rueckblick" label={t('Week in review')} hint={t('Numbers, course and next week')} always keep>
+  <CardFold id="wo:rueckblick" label={t('Week in review')} hint={t('Numbers, course and next week')} keep>
     {#await import('../lib/flow/WochenRueckblick.svelte') then m}<m.default params={rparams} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
   </CardFold>
 
