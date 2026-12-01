@@ -40,8 +40,11 @@ async function tap(card, key) {
 }
 
 /** Step with «Weiter» (then «Zurück») until the question is on the screen; returns its locator. */
-export async function toQuestion(card, qid, max = 8) {
-  const q = card.locator(`[data-q="${qid}"]`);
+export const toQuestion = (card, qid, max = 8) => toSelector(card, `[data-q="${qid}"]`, max);
+
+/** The same for any selector of a question (for example a rule of your own: `[data-q^="own-"]`). */
+export async function toSelector(card, selector, max = 8) {
+  const q = card.locator(selector);
   for (const key of ['next', 'back']) {
     for (let i = 0; i < max && !(await q.isVisible().catch(() => false)); i++) {
       const btn = card.locator(`[data-ab-${key}]`);
