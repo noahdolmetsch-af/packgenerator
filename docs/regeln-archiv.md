@@ -2,6 +2,19 @@
 
 Stand vor der Aufräumrunde vom 24.11.2026 (Noah «bringe regeln … auf den neusten stand»). Nur Verlauf, keine Regel. Aktuell gilt [regeln.md](regeln.md). Ersetzt eine neue Regel eine alte, kommt die alte hierher, mit Datum.
 
+## Ersetzt am 01.12.2026 13:41: «höchstens 6 PRs gleichzeitig in der Prüfung» (Block 4)
+
+Noah «grenze 7» 01.12.2026 13:41 (siehe `docs/decisions/grenze-sieben.md`). Die Fassungen in `docs/regeln.md` Block 4 bis 01.12.2026 13:41, wörtlich:
+
+~~~~markdown
+- **Grenzen** (Noah «a» 24.11.2026 16:58, ersetzt «höchstens 6 offen» von 16:38; die Zahl in der Prüfung geändert von Noah 25.11.2026 01:26 «neu 5 gleichzeitig»): **höchstens 6 PRs gleichzeitig in der Prüfung auf GitHub** (5 seit 25.11.2026 01:26, 4 seit 24.11.2026 23:18, davor 5–6), **bis 8 offen insgesamt; 6–10 Threads arbeiten gleichzeitig.** Ein neuer PR wird erst geöffnet, wenn in der Prüfung weniger als 6 sind und insgesamt weniger als 8 offen; sonst wartende PRs abbauen helfen.
+- **Keine leeren Plätze** (Noah «a» 26.11.2026 00:24, auf «wie kann das in zukunft nicht mehr passieren» nach leeren Prüfplätzen trotz wartender Pakete): Damit ein Platz nicht leer bleibt, obwohl Pakete warten, gilt dreierlei. (1) **Der Bündler zählt nach jedem Merge die freien Plätze** (weniger als 6 in der Prüfung) und **schreibt selbst den nächsten wartenden Thread an**; er wartet nicht, bis sich der Thread meldet. (2) Es gibt eine **Warteliste**, die der Bündler führt: Ein Thread, dessen Paket **fertig und von Noah freigegeben** ist, setzt sich mit einer Nachricht «fertig, freigegeben: Thema, PR-Nummer» an den Bündler darauf. Der Bündler füllt Plätze in der Reihenfolge der Wichtigkeit (unten). (3) **Der Koordinator prüft bei jedem Zwischenstand**, ob Plätze frei sind und Pakete warten, und sagt es dem Bündler und Noah.
+- **Freie Plätze sofort füllen, doppelt gesichert** (Noah «1a 2a» 30.11.2026 16:37, auf die Fragen «1. Wer prüft die freien Plätze? a) beide … 2. Zusätzliche Sicherung: a) eine automatische Kontrolle alle 30 Minuten tagsüber»; Anlass: freigegebene Pakete warteten, obwohl Plätze frei waren): Solange **weniger als 6 PRs in der Prüfung** sind, wartet **kein freigegebenes Paket**. (1) **Der Bündler füllt nach jedem eigenen Merge sofort nach.** (2) **Der Koordinator prüft bei jedem Merge und bei jedem Zwischenstand zusätzlich**, ob Plätze frei sind und fertige Pakete warten, und **stupst den Bündler sofort an.** (3) **Eine automatische Kontrolle läuft tagsüber alle 30 Minuten** (07–22 Uhr Zürich) und füllt freie Plätze mit dem nächsten freigegebenen Paket; sie kostet nichts, verfällt nach 30 Tagen und wird dann erneuert. Das ergänzt «Keine leeren Plätze» (26.11.2026) und «Freie Plätze sofort füllen» (25.11.2026); es ersetzt nichts.
+- **Notbremse** (Noah «a» 25.11.2026 20:09, mit der Erlaubnis für 6): Ist **main an einem Tag zweimal rot**, gelten für den **Rest dieses Tages wieder höchstens 5 PRs** in der Prüfung; am nächsten Tag gelten wieder 6. Der Bündler zählt die roten main des Tages und sagt es Noah in einer Zeile.
+~~~~
+
+Und in `CLAUDE.md` «Limits» bis dahin: «at most **6** PRs in checking on GitHub at the same time (5 since 25.11.2026 01:26, 4 since 24.11.2026 23:18)» und «while fewer than 6 PRs are in checking».
+
 ## Aufgehoben am 30.11.2026 22:05: «Höchstens 3 neue Entwürfe pro Tag» (Block 4)
 
 Noah 30.11.2026 22:05: «ich möchte die regel, dass nur 3 neue themen gleichzeitig, aufheben» (siehe `docs/decisions/keine-grenze-neue-entwuerfe.md`). Die Grenze von Noah 29.11.2026 17:16 und 17:17 galt bis dahin. Der Punkt in `docs/regeln.md` Block 4 bis 30.11.2026 22:05, wörtlich (die Teile ausser der Grenze gelten weiter):
