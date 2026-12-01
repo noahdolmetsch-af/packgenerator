@@ -31,6 +31,13 @@ const P = 'test_data_gtp_';
 const nameOf = async (page, k) => (await table(page, 'items')).find((i) => i.id === `${P}${k}`)?.nameDe ?? k; // the German UI shows nameDe
 const RAW = readFileSync(fileURLToPath(new URL('./pf-fixture.json', import.meta.url)), 'utf8');
 const day = (n = 0) => new Date(Date.now() + n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+// A summer day (the next 17 June): in daylight the sun sets late and rises early in every season the test runs in, so «4 h from 08:00
+// is daylight, 14 h goes into the dark» holds all year. With day(3) it turned red from December on: the sun rises at about 08:00 then,
+// and the 30 minutes of «Licht early in the morning» (darkBuffer) already count.
+const summer = () => {
+  const t = day(0);
+  return `${Number(t.slice(0, 4)) + (t.slice(5) >= '06-17' ? 1 : 0)}-06-17`;
+};
 const tap = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.click());
 const SHOTS = process.env.V0550_SHOTS;
 
@@ -207,7 +214,7 @@ test('a new trip: Biwak + Zelt by default, Licht in the dark, Rennen on an event
   await expect(dlg).toBeVisible();
   const title = `${P} Jura`;
   await dlg.getByLabel(T('Name')).fill(title);
-  await dlg.getByLabel(T('Start date')).fill(day(3));
+  await dlg.getByLabel(T('Start date')).fill(summer());
   await tap(dlg.getByRole('button', { name: T('More'), exact: true }), info);
   await dlg.getByLabel(T('Days')).first().fill('2');
   await dlg.getByLabel(T('Riding hours per day')).fill('4');

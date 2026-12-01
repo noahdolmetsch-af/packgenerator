@@ -48,7 +48,7 @@
     { k: 'before', title: t('Before and the evening before'), sub: t('Bike care, charging, papers, check-in, shopping list'), body: before },
     { k: 'others', title: t('With others'), sub: t('Packing for two'), body: others },
     { k: 'easier', title: t('Packing made easier'), sub: t('Start list by sport'), body: easier },
-    { k: 'learn', title: t('Learn from it'), sub: t('Ballast, earlier tours, packing time'), body: learn },
+    { k: 'learn', title: t('Learn from it'), sub: t('Earlier tours, packing time'), body: learn },
     { k: 'tools', title: t('Tools for this tour'), sub: t('Food and water, tour path, way to the goal, stops, quiz, checks'), body: toolsBody },
   ].filter((g) => g.body));
 
