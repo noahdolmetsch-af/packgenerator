@@ -299,7 +299,7 @@
       <ul class="card rows">
         {#if hasBike(trip)}<li><a class="row" href={careHref} data-row="care"><span class="ic" aria-hidden="true"><Wrench size={20} /></span><span class="bt"><b>{t('Bike care')}</b><small>{bike?.name ?? t('Clean, oil, what is due')}</small></span><ChevronRight size={20} aria-hidden="true" /></a></li>{/if}
         <li><a class="row" href="#/me/data" data-row="backup"><span class="ic" aria-hidden="true"><Save size={20} /></span><span class="bt"><b>{t('Make a backup')}</b><small>{t('So the trip is safe on your other device too')}</small></span><ChevronRight size={20} aria-hidden="true" /></a></li>
-        <li><a class="row" href="#/debrief/logbook" data-row="logbook"><span class="ic" aria-hidden="true"><BookOpen size={20} /></span><span class="bt"><b>{t('Logbook')}</b><small>{t('All your trips in one list')}</small></span><ChevronRight size={20} aria-hidden="true" /></a></li>
+        <li><a class="row" href="#/debrief/logbook" data-row="logbook"><span class="ic" aria-hidden="true"><BookOpen size={20} /></span><span class="bt"><b>{t('Tour book')}</b><small>{t('All your trips in one list')}</small></span><ChevronRight size={20} aria-hidden="true" /></a></li>
       </ul>
     </section>
     {#snippet foot()}<a class="tp-link" href={debriefHref} onclick={pick}>{t('See the debrief')}</a>{/snippet}

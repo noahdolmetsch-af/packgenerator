@@ -152,17 +152,17 @@ test('Fragen: own question opens the assistant with the cursor in the field, Aus
   // the cursor is in the field, the place stays «Auswerten», a link with its goal leads back
   await expect(page.getByRole('searchbox', { name: T('Your question') })).toBeFocused();
   await expect(page.locator('a[data-place="analysis"][aria-current="page"], li.pl.on[data-place="analysis"]').first()).toBeVisible();
-  await expect(page.locator('[data-as-back]')).toContainText(T('Back to «Ask your data»'));
+  await expect(page.locator('main [data-crumb-back]')).toContainText(T('Ask your data'));
   // the six questions are buttons; a tap shows the same answer as on the page
   await expect(page.locator('[data-as-frage]')).toHaveCount(6);
   await page.locator('[data-as-frage="tempo"]').click();
   await expect(page.locator('[data-as-frage-antwort] [data-frage-antwort]')).toContainText('schneller');
   await expect(page.locator('[data-as-frage-antwort] [data-frage-stand]')).toContainText('Stand heute');
-  await page.locator('[data-as-back]').click();
+  await page.locator('main [data-crumb-back]').click();
   await expect(page).toHaveURL(/#\/auswerten\/fragen/);
 
   // opened on its own (not from «Fragen») the assistant is a page of «Ich» and has no link back
   await page.goto('./#/assistent');
-  await expect(page.locator('[data-as-back]')).toHaveCount(0);
+  await expect(page.locator('main [data-crumb-back]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

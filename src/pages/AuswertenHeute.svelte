@@ -51,7 +51,7 @@
 
 <div class="heute" data-page="auswerten-heute">
   <header class="ph">
-    <h1 class="title">{t('Analysis|place')}</h1>
+    <h1 class="title" data-page-title>{t('Today|tab')}</h1>
     <p class="sub">{t('What your watch says today, against your own usual.')}</p>
   </header>
 

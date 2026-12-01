@@ -87,7 +87,7 @@ export const PAGE_TEXTS = {
       { id: 'know-twice', kind: 'know', text: 'A tour is nice twice: once on the bike and once looking back.' },
     ],
     can: [
-      { id: 'logbook', title: 'Logbook', sub: 'all trips in one list', href: '#/debrief/logbook' },
+      { id: 'logbook', title: 'Tour book', sub: 'all trips in one list', href: '#/debrief/logbook' },
       { id: 'learnings', title: 'Learnings', sub: 'what you want to do differently', href: '#/debrief/learnings' },
       { id: 'compare', title: 'Compare trips', sub: 'side by side', href: '#/debrief/compare' },
     ],

@@ -106,7 +106,7 @@ export default {
   '{n}× noted': '{n}× notiert',
   'depth ⌀ {d}': 'Tiefe ⌀ {d}',
   'Nothing noted yet. After a session, «How was it?» asks what helped.': 'Noch nichts notiert. Nach einer Sitzung fragt «Wie war es?», was geholfen hat.',
-  'Only observation, no rating. The calendar and every session are in the log.': 'Nur Beobachtung, keine Bewertung. Den Kalender und jede Sitzung findest du im Logbuch.',
+  'Only observation, no rating. The calendar and every session are in the log.': 'Nur Beobachtung, keine Bewertung. Den Kalender und jede Sitzung findest du unter «Sitzungen».',
   '{n} session': '{n} Sitzung',
   '{n} sessions': '{n} Sitzungen',
   // B22 Ziel-Pfad

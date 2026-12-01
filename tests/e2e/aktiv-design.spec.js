@@ -51,11 +51,11 @@ test('Aktiv pages: one look, no sideways scroll, no page error', async ({ page, 
   const pages = [
     ['#/flow', T('Active|place')], // «Aktiv neu» (Noah 22.10.2026): Aktiv again; the looking pages are «Auswerten»
     ['#/flow/goals', T('My sports|tab')], // «Ziele» is «Meine Sportarten»
-    ['#/auswerten', T('Analysis|place')],
+    ['#/auswerten', T('Today|tab')], // Test «App aus einem Guss»: the big title names the tab (Heute), the place stands in the bars
     ['#/flow/activity', null],
     ['#/flow/milestones', T('Milestones')],
     ['#/flow/act/meditation/mehr', T('More about meditation')],
-    ['#/flow/act/meditation/log', T('Logbook')],
+    ['#/flow/act/meditation/log', T('Sessions|log')], // «Logbuch» belongs to the improvement logbook only (Noah 4a 01.12.2026)
     ['#/flow/act/meditation/muster', T('Patterns')],
   ];
   for (const [hash, h1] of pages) {

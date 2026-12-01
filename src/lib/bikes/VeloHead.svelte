@@ -4,32 +4,27 @@
    * a quiet path back («‹ Velo › Pflege › Gravel Blau»), the page title, one quiet line, and the
    * page's buttons below (children). The last step of the path is the page itself (no link).
    * crumbs: [{ label, href }] — every step before the page; the first one gets the «‹».
+   * back: { href, label } — «‹ Back to …» in front of the path, in the same line (a page opened from another one, like the assistant from «Ask your data»).
    * bike: «Bilder in der App» 1b (Noah 20.10.2026): the chosen bike; its photo shows pale behind the head
    * and a quiet button opens its setup photos (HeadPhoto). Left out: the head as before.
    */
   import HeadPhoto from '../bilder/HeadPhoto.svelte';
-  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import { helpHere } from '../pageinfo/here.svelte.js';
   import { fitSteps } from '../nav/wege.svelte.js'; // «Wege»: the path starts with the place and tab of the map of the app
   import { backCrumbsOf } from '../nav/herkunft.svelte.js';
+  import PfadZeile from '../nav/PfadZeile.svelte'; // the one path line of the app (Test «App aus einem Guss» F1)
 
-  let { crumbs = [], here = '', title, sub = '', children = null, bike = null } = $props();
+  // tabName: the name for the browser tab when the big title is only one view of a page («Gold» of Kursblick: «Gold · Kursblick»)
+  let { crumbs = [], here = '', title, sub = '', children = null, bike = null, tabName = '', back = null } = $props();
   // Durchklick-Fund 3: a one-step path names where you came from (zurueck.js)
-  const steps = $derived(crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title)) : []);
+  const steps = $derived(back ? [] : crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title)) : []);
 </script>
 
 <header class="vhead" class:withpic={!!bike}>
   {#if bike}<HeadPhoto {bike} />{/if}
-  {#if steps.length}
-    <nav class="crumbs" aria-label={t('Path')}>
-      {#each steps as c, n (n)}
-        <a href={c.href}>{#if n === 0}<ChevronLeft size={14} aria-hidden="true" />{/if}{c.label}</a><ChevronRight class="sep" size={14} aria-hidden="true" />
-      {/each}
-      <span aria-current="page">{here || title}</span>
-    </nav>
-  {/if}
-  <h1 class="title">{title}</h1>
+  <PfadZeile {steps} {back} here={here || title} cls="crumbs" label={t('Path')} />
+  <h1 class="title" data-page-title data-tab-name={tabName || undefined}>{title}</h1>
   {#if sub}<p class="vsub">{sub}</p>{/if}
   {#if children}<div class="vacts">{@render children()}</div>{/if}
 </header>
@@ -47,49 +42,6 @@
   .withpic > :global(:not(img):not(dialog)) {
     position: relative;
     z-index: 1;
-  }
-  .crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 2px;
-    margin: 0 0 4px;
-    font-size: var(--fs-small);
-    color: var(--ink);
-  }
-  .crumbs a {
-    position: relative;
-    display: inline-flex;
-    min-width: 44px; /* a short word («Teile») still gets a full tap target */
-    align-items: center;
-    gap: 2px;
-    color: var(--ink-3);
-    text-decoration: none;
-  }
-  .crumbs a:visited {
-    color: var(--ink-3);
-  }
-  .crumbs a:hover {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  /* 44 px tap area around the small words, without moving the layout. */
-  .crumbs a::after {
-    content: '';
-    position: absolute;
-    left: -4px;
-    right: -4px;
-    top: 50%;
-    height: 44px;
-    transform: translateY(-50%);
-  }
-  .crumbs :global(.sep) {
-    color: var(--ink-3);
-  }
-  .crumbs span {
-    overflow-wrap: break-word;
-    min-width: 0;
   }
   h1 {
     margin: 0;

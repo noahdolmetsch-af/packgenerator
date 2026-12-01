@@ -146,7 +146,7 @@
 
 <div class="wo" data-page="auswerten-woche">
   <header class="ph">
-    <h1 class="title">{t('Analysis|place')}</h1>
+    <h1 class="title" data-page-title>{t('Week in review')}</h1>
     <p class="sub">{t('What you did and how you recovered. Only to look at, nothing is graded.')}</p>
   </header>
 
