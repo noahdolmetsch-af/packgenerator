@@ -13,4 +13,4 @@ export const monthName = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString
 /** «5. Okt.» for a day. */
 export const dayName = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** The ring names, English sources for t(). */
-export const RING_WORDS = { move: 'Move|ring', mind: 'Mindful|ring', rest: 'Recovery|ring' };
+export const RING_WORDS = { move: 'Move|ring', mind: 'Mindful|ring', rest: 'Recovery|ring', everyday: 'Everyday|ring' };

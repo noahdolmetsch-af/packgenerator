@@ -39,6 +39,10 @@
     background: var(--l3-soft);
     color: var(--l3);
   }
+  .everyday {
+    background: var(--paper-2);
+    color: var(--ink-3);
+  }
   .dim {
     opacity: 0.55;
   }

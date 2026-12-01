@@ -88,10 +88,10 @@ export function numbers({ yday, units, activities, health, bounds }) {
   ];
 }
 
-/** The ticked things of yesterday in two groups: sport (ring move) and rest (ring rest and mind: meditation, stretching, sauna). Done to-dos are no group (Noah 29.11.2026 «5b»). */
+/** The ticked things of yesterday in three groups: sport (ring move), rest (ring rest and mind: meditation, stretching, sauna) and everyday (brushing teeth: no minutes, no sport; Noah 01.12.2026). Done to-dos are no group (Noah 29.11.2026 «5b»). */
 export function groups({ yday, units, nameOf }) {
-  const out = { sport: { n: 0, min: 0, ca: 0, names: [] }, rest: { n: 0, min: 0, ca: 0, names: [] } };
-  const seen = { sport: new Map(), rest: new Map() };
+  const out = { sport: { n: 0, min: 0, ca: 0, names: [] }, rest: { n: 0, min: 0, ca: 0, names: [] }, everyday: { n: 0, min: 0, ca: 0, names: [] } };
+  const seen = { sport: new Map(), rest: new Map(), everyday: new Map() };
   const add = (key, name, min, ca) => {
     const g = out[key];
     g.n += 1;
@@ -105,7 +105,7 @@ export function groups({ yday, units, nameOf }) {
   };
   for (const u of units) {
     if (u.day !== yday) continue;
-    add(u.ring === 'move' ? 'sport' : 'rest', nameOf ? nameOf(u) : u.name || u.sport, u.min > 0 ? u.min : 0, u.minQuelle === 'ca.' ? u.min : 0);
+    add(u.ring === 'move' ? 'sport' : u.ring === 'everyday' ? 'everyday' : 'rest', nameOf ? nameOf(u) : u.name || u.sport, u.min > 0 ? u.min : 0, u.minQuelle === 'ca.' ? u.min : 0);
   }
   for (const k of Object.keys(out)) out[k].names = [...seen[k].values()];
   return out;
