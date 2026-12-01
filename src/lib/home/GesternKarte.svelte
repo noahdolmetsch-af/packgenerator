@@ -26,6 +26,9 @@
   import { dayOfStamp as dayOf } from './windows.js';
     import { gestern } from './gestern.js';
   import { shownLevel } from '../tag/lage-lokal.js';
+  import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
+  import { nj } from '../nichtjetzt/nichtjetzt.svelte.js';
+  import { isAway } from '../nichtjetzt/nichtjetzt.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { now } = $props();
@@ -40,7 +43,7 @@
 
   const recQ = liveQuery(async () => (await db.settings.get(KEY))?.value ?? {});
   const rec = $derived($recQ);
-  const away = $derived(!rec || rec.off === today);
+  const away = $derived(!rec || isAway(nj.rec, 'gestern', today));
 
   const dataQ = $derived(
     ready && !away
@@ -197,8 +200,6 @@
     setTimeout(() => (moved = null), 8000);
   }
 
-  const put = (value) => db.settings.put({ key: KEY, value });
-  const hide = () => put({ ...(rec ?? {}), off: today });
   const show = $derived(!!model && model.any);
 </script>
 
@@ -260,7 +261,7 @@
 
     <div class="acts">
       <a class="btn hi" href="#/auswerten/woche" data-gk-go>{t('Open yesterday')}<ChevronRight size={16} aria-hidden="true" /></a>
-      <button type="button" class="btn q" onclick={hide} data-gk-today-no>{t('Not today|mask')}</button>
+      <NichtJetzt id="gestern" {today} />
     </div>
   </section>
 {/if}

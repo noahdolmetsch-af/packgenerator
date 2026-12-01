@@ -8,7 +8,7 @@
    */
   import { onMount } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { X, Sparkles } from '@lucide/svelte';
+  import { Sparkles } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn } from '../i18n.svelte.js';
   import { momentOf } from '../moment.js';
@@ -27,6 +27,9 @@
   import { IDEAS_KEY, TOUR_FEATURE, TOUR_HREF, LEARNED_HREF, ideasRecOf, ideasOf, learnedOf, setNot, unsetNot, setLast } from './ideen.js';
   import { tabHref } from '../tabs.js';
   import { momentName } from './momentcard.js';
+  import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
+  import { nj } from '../nichtjetzt/nichtjetzt.svelte.js';
+  import { isAway } from '../nichtjetzt/nichtjetzt.js';
 
   let { today, hour = 12, weekday = 3, trips = [], debriefDone = () => false, careDue = 0, inbox = 0, newsDays = 0 } = $props();
 
@@ -152,7 +155,7 @@
   }
 </script>
 
-{#if idea && w}
+{#if idea && w && !isAway(nj.rec, 'entdecken', today)}
   <section class="ir" aria-labelledby="ir-h" data-ideas-row data-idea={idea.id}>
     <div class="m">
       <h2 id="ir-h" class="k"><Sparkles size={14} aria-hidden="true" />{t('Discover today')}</h2>
@@ -162,9 +165,9 @@
       <p class="acts">
         <button type="button" class="btn sm hi" onclick={() => view(idea)} data-idea-go>{w.label}</button>
         <button type="button" class="btn btn-link" onclick={openMore} data-ideas-more>{t('More ideas')}</button>
+        <NichtJetzt id="entdecken" {today} />
       </p>
     </div>
-    <button type="button" class="x-btn" onclick={() => later(idea)} aria-label={t('Later|discover')} title={t('Later|discover')} data-idea-later><X size={16} aria-hidden="true" /></button>
   </section>
 {/if}
 
@@ -178,7 +181,7 @@
     align-items: flex-start;
     gap: 8px;
     margin: 12px 0 0;
-    padding: 10px 6px 10px 14px;
+    padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--paper-2, var(--paper));
@@ -226,17 +229,5 @@
     align-items: center;
     gap: 4px 12px;
     margin: 4px 0 0;
-  }
-  .x-btn {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--ink-2);
-    cursor: pointer;
   }
 </style>
