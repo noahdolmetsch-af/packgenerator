@@ -1,6 +1,6 @@
 # Test «Neue Tour: Licht im Dunkeln» hängt nicht mehr an der Jahreszeit
 
-PR #PRNR · 01.12.2026 · Auftrag: Meldung des Bündlers (v0550.spec.js:202 rot auf reinem main nach Mitternacht Zürich)
+PR #1952 · 01.12.2026 · Auftrag: Meldung des Bündlers (v0550.spec.js:202 rot auf reinem main nach Mitternacht Zürich)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/v0550.spec.js` (Neue Tour: Biwak + Zelt, Licht im Dunkeln, Rennen).
