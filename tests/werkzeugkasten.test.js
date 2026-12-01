@@ -493,7 +493,7 @@ describe('the toolbox list: own order and «Fits right now»', () => {
   });
 });
 
-describe('page «Werkzeuge und Links»', () => {
+describe('page «Links zu anderen Apps»', () => {
   const trip = { id: 't', title: 'Testtour Jura', startDate: '2026-10-24', days: 2, place: { name: 'Delémont', lat: 47.3649, lon: 7.3445 } };
   it('starts with the suggested groups and links, every one with German', () => {
     const st = cleanWeb(null);
@@ -504,7 +504,7 @@ describe('page «Werkzeuge und Links»', () => {
       expect(st.groups.some((g) => g.id === x.group), x.id).toBe(true);
       expect(x.url({}).startsWith('https://'), x.id).toBe(true);
     }
-    expect(de['Tools and links']).toBe('Werkzeuge und Links');
+    expect(de['Tools and links']).toBe('Links zu anderen Apps');
     expect(pageOf('#/me/links')).toBe('weblinks');
     expect(placeOf('weblinks')).toBe('week'); // «Alles finden 2» (Noah 22.10.2026 «4a»): a tab of Planen
   });
