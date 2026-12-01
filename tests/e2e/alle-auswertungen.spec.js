@@ -34,7 +34,7 @@ for (const [name, hash] of [
     const link = page.locator('[data-alle-auswertungen]').first();
     await link.scrollIntoViewIfNeeded();
     await expect(link).toBeVisible();
-    await expect(link).toContainText(T('All analyses'));
+    await expect(link).toContainText(T('More in Auswerten'));
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(32);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     await link.click();
