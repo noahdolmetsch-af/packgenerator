@@ -178,7 +178,13 @@ export const sideways = (page) =>
     wide: [...document.querySelectorAll('body *')]
       .filter((el) => {
         const r = el.getBoundingClientRect();
-        return r.width && r.right > document.documentElement.clientWidth + 1 && getComputedStyle(el).position !== 'fixed';
+        if (!r.width || r.right <= document.documentElement.clientWidth + 1 || getComputedStyle(el).position === 'fixed') return false;
+        // a row you swipe on purpose (the chips under the tabs) holds its content inside: its chips do not widen the page
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ox = getComputedStyle(p).overflowX;
+          if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') return p.getBoundingClientRect().right > document.documentElement.clientWidth + 1;
+        }
+        return true;
       })
       .slice(0, 5)
       .map((el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).join('.')}` : ''} "${(el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 30)}"`),
