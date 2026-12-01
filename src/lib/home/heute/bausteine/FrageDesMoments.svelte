@@ -8,12 +8,15 @@
 </script>
 
 <script>
-  import { Check, ChevronRight, Hourglass } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { Check, ChevronRight, Hourglass, BellRing } from '@lucide/svelte';
+  import { db } from '../../../db.js';
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
   import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
   import { answerRow, stampOf, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
   import { momentOf, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
   import { askText } from '../../../abfragen/words.js';
+  import { REMIND_KEY, PUSH_RECORD, offerOf, declined } from '../../../abfragen/erinnerung.js';
   import { addDays } from '../../../flow.js';
   import { t, tn, num } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
@@ -74,6 +77,24 @@
   const wait = $derived(waitData ? waitFor(waitData.waiting, done.map((x) => x.q.id), waitData.minDays, waitData.own) : null);
   const waitName = (k) => (WAIT_NAME[k] ? t(WAIT_NAME[k]) : (waitData?.own?.[k] ?? ''));
 
+  // «Eine freiwillige Erinnerung» (Teil D): after three evenings with an answer the strip offers one message a day at your usual time, once,
+  // in the evening, when the questions are answered. «No, thanks» asks again after 30 days; the switch also stands on Ich › Erinnerungen aufs Handy.
+  const setQ = liveQuery(() => db.settings.bulkGet([REMIND_KEY, PUSH_RECORD]));
+  const remindRec = $derived($setQ?.[0]?.value ?? null);
+  const pushRec = $derived($setQ?.[1]?.value ?? null);
+  const remindOn = $derived(pushRec?.on === true && pushRec?.kinds?.moment === true);
+  const offer = $derived(m && data && m.part === 'evening' && !cur ? offerOf({ answers: data.answers, rec: remindRec, today, on: remindOn }) : null);
+  let remindMsg = $state(null); // { ok, at } or { ok: false, code } after «Yes, remind me»
+  async function remindYes() {
+    const at = offer.at;
+    const { setMomentRemind } = await import('../../../momentpush.js');
+    const r = await setMomentRemind(true, at);
+    remindMsg = r.ok ? { ok: true, at } : { ok: false, code: r.code };
+  }
+  async function remindNo() {
+    await db.settings.put({ key: REMIND_KEY, value: declined(remindRec, today) });
+  }
+
   let saving = false;
   async function commit() {
     const q = cur?.q;
@@ -125,6 +146,22 @@
     {/if}
     {#if wait}
       <a class="wait" href="#/me/insights" data-moment-wait><Hourglass size={16} aria-hidden="true" /><span>{tn(wait.left, 'Still {n} day until {a} against {b}', 'Still {n} days until {a} against {b}', { a: waitName(wait.x), b: waitName(wait.y) })}</span><ChevronRight size={16} aria-hidden="true" /></a>
+    {/if}
+    {#if !cur && (offer || remindMsg)}
+      <div class="rem" data-moment-remind>
+        <BellRing size={16} aria-hidden="true" />
+        {#if remindMsg?.ok}
+          <p role="status">{t('Done. The message comes every day at {at}. Change the time or switch it off under Ich › Erinnerungen aufs Handy.', { at: remindMsg.at })}</p>
+        {:else if remindMsg}
+          <p role="status">{remindMsg.code === 'unsupported' ? t('This device cannot show phone messages.') : t('That did not work just now. You can switch it on later under Ich › Erinnerungen aufs Handy.')}</p>
+        {:else}
+          <p>{t('Remind you every evening at {at}? One message, one tap, nothing else.', { at: offer.at })}</p>
+          <span class="rem-acts">
+            <button type="button" class="ch" onclick={remindYes} data-moment-remind-yes>{t('Yes, remind me|moment')}</button>
+            <button type="button" class="ch" onclick={remindNo} data-moment-remind-no>{t('No, thanks')}</button>
+          </span>
+        {/if}
+      </div>
     {/if}
     {#if !cur}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
@@ -206,6 +243,24 @@
   }
   .wait span {
     flex: 1;
+  }
+  .rem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--ink-2);
+    font: 500 var(--fs-small) / 1.35 var(--font-body);
+  }
+  .rem p {
+    flex: 1 1 200px;
+    min-width: 0;
+    margin: 0;
+  }
+  .rem-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
   }
   .thx {
     margin: 0;

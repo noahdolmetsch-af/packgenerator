@@ -1,0 +1,40 @@
+/**
+ * «Playlist» auf der Meditationsseite (Noah 30.11.2026 «1a 2a 3a 4a 5b»): die Karte unter dem Timer, mehrere eigene
+ * YouTube-Playlists, «Mit Playlist starten», der Satz «Heute vielleicht». Einfaches Deutsch, ein Wort pro Sache.
+ */
+export default {
+  'Playlist': 'Playlist',
+  'Your playlists': 'Deine Playlists',
+  '+ Playlist': '+ Playlist',
+  'No playlist yet.': 'Noch keine Playlist.',
+  'for example Morning': 'zum Beispiel Morgen',
+  'YouTube link': 'YouTube-Link',
+  'That is not a YouTube link.': 'Das ist kein YouTube-Link.',
+  'A playlist or a single video. The link stays on this device.': 'Eine Playlist oder ein einzelnes Video. Der Link bleibt auf diesem Gerät.',
+  'Add playlist': 'Playlist hinzufügen',
+  'Start with playlist · {n} min': 'Mit Playlist starten · {n} Min',
+  'Just play': 'Nur abspielen',
+  'Open in YouTube': 'In YouTube öffnen',
+  'Player: {name}': 'Player: {name}',
+  'You are offline. The player needs the internet; the timer works without it.': 'Du bist offline. Der Player braucht Internet, der Timer geht auch ohne.',
+  'Close the player': 'Player schliessen',
+  'The player loads only after you tap. With the screen locked the video stops; to listen in the background, use «Open in YouTube».': 'Der Player lädt erst nach deinem Tipp. Bei gesperrtem Bildschirm stoppt das Video; im Hintergrund hörst du über «In YouTube öffnen».',
+  'Rename playlist': 'Playlist umbenennen',
+  '«{name}» removed.': '«{name}» entfernt.',
+  'Turn off': 'Ausschalten',
+  'Maybe today: {n} minutes to arrive. Your battery or mood was low today.': 'Heute vielleicht: {n} Minuten zum Ankommen. Dein Akku oder deine Stimmung war heute niedrig.',
+  'Maybe today: {n} minutes to start the day.': 'Heute vielleicht: {n} Minuten zum Start in den Tag.',
+  'Maybe today: {n} minutes to wind down.': 'Heute vielleicht: {n} Minuten zum Abschalten.',
+  'Maybe today: {n} minutes of pause.': 'Heute vielleicht: {n} Minuten Pause.',
+  // «Was die App kann», Handbuch, «Gut zu wissen»
+  'Meditation playlist': 'Meditations-Playlist',
+  'Your own YouTube playlists on the Meditation page: play them, start the timer along with one, or open them in YouTube; one calm suggestion for today.': 'Deine eigenen YouTube-Playlists auf der Meditationsseite: abspielen, den Timer mit einer starten oder sie in YouTube öffnen; dazu ein ruhiger Vorschlag für heute.',
+  'Open Meditation and find the card «Playlist» under the timer.': 'Öffne Meditation und such die Karte «Playlist» unter dem Timer.',
+  'Tap «+ Playlist», paste a YouTube link and give it a name.': 'Tippe «+ Playlist», füge einen YouTube-Link ein und gib ihr einen Namen.',
+  'Tap «Start with playlist» to run the timer along, or «Just play».': 'Tippe «Mit Playlist starten», dann läuft der Timer mit, oder «Nur abspielen».',
+  'Example: a list «Morning» with a guided sitting; «Open in YouTube» lets you listen with the screen locked.': 'Beispiel: eine Liste «Morgen» mit einer geführten Meditation; «In YouTube öffnen» lässt dich mit gesperrtem Bildschirm hören.',
+  'Open Meditation and look under the timer.': 'Öffne Meditation und schau unter den Timer.',
+  'Add the link of a YouTube playlist.': 'Füge den Link einer YouTube-Playlist hinzu.',
+  'Start with the playlist: the timer runs along.': 'Starte mit der Playlist: Der Timer läuft mit.',
+  'A guided sitting works best at the same time each day; if you want to listen with the screen locked, open the list in YouTube.': 'Eine geführte Meditation wirkt am besten jeden Tag zur gleichen Zeit; willst du bei gesperrtem Bildschirm hören, öffne die Liste in YouTube.',
+};

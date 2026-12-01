@@ -14,4 +14,15 @@ export default {
   '{name} {v} · your usual {u}': '{name} {v} · dein Übliches {u}',
   'Still {n} day until {a} against {b}': 'Noch {n} Tag bis {a} gegen {b}',
   'Still {n} days until {a} against {b}': 'Noch {n} Tage bis {a} gegen {b}',
+  'Remind you every evening at {at}? One message, one tap, nothing else.': 'Dich jeden Abend um {at} erinnern? Eine Mitteilung, ein Tipp, sonst nichts.',
+  'Yes, remind me|moment': 'Ja, erinnern',
+  'Done. The message comes every day at {at}. Change the time or switch it off under Ich › Erinnerungen aufs Handy.': 'Erledigt. Die Mitteilung kommt jeden Tag um {at}. Die Zeit ändern oder ausschalten kannst du unter Ich › Erinnerungen aufs Handy.',
+  'This device cannot show phone messages.': 'Dieses Gerät kann keine Mitteilungen zeigen.',
+  'That did not work just now. You can switch it on later under Ich › Erinnerungen aufs Handy.': 'Das hat gerade nicht geklappt. Du kannst es später unter Ich › Erinnerungen aufs Handy einschalten.',
+  // phone message and switch (push/schedule.js)
+  'Evening question': 'Frage am Abend',
+  'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.': 'Jeden Tag zur eingestellten Zeit (die App schlägt sie nach drei Abenden vor): ein Tipp, wie war dein Tag? Nicht an einem Tag, an dem du schon geantwortet hast.',
+  'How are you?|reminder': 'Wie geht’s?',
+  'One tap: how was your day?': 'Ein Tipp: Wie war dein Tag?',
+  'Time of the message': 'Zeit der Mitteilung',
 };
