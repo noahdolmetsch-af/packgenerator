@@ -1,6 +1,6 @@
 # Testrunden-Test mit heutigem Datum statt festem Tag
 
-PR (offen) · 01.12.2026 · Auftrag: Bündler «PLATZ sofort für die testrunde.spec-Reparatur» (Thread «Alle Releases mit Testanleitung auflisten»)
+PR 1953 · 01.12.2026 · Auftrag: Bündler «PLATZ sofort für die testrunde.spec-Reparatur» (Thread «Alle Releases mit Testanleitung auflisten»)
 
 Nichts Sichtbares geändert, nur ein Test repariert: `tests/e2e/testrunde.spec.js` täuschte ein Update mit dem festen Tag 23.11.2026 vor. Die App zeigt eine Update-Meldung nur 7 Tage lang, deshalb wären drei Testrunden-Tests ab dem 30.11. rot geworden (und main mit ihnen).
 
