@@ -29,7 +29,7 @@
  *   ridden         a ride (upload or Strava) is matched to the tour (true / false) or null
  * Tested in tests/tourstand.test.js.
  */
-import { tripPhase, packedAll, daysFrom, PACK_DAYS } from '../phase.js';
+import { tripPhase, packedAll, packingDay, daysFrom, PACK_DAYS } from '../phase.js';
 import { hasBike } from '../domains.js';
 import { readyDone } from '../trips.js';
 import { stageDays, ownStages } from '../stages.js';
@@ -87,6 +87,9 @@ function rowsOf(trip, c) {
   return rows.filter((r) => !c.hidden?.includes(r.key));
 }
 
+/** The start day, packing not yet closed and nobody has set off: still the packing day. */
+const onPackingDay = (trip, today) => packingDay(trip, today) && !Object.keys(trip.goDays ?? {}).length;
+
 /** The counted rows of a phase (hints are not counted). */
 const counted = (rows) => rows.filter((r) => !r.hint);
 
@@ -110,7 +113,8 @@ export function tourStand(trip, ctx = {}) {
   let phase;
   if (tp === 'done') phase = 'fertig';
   else if (tp === 'after') phase = 'danach';
-  else if (tp === 'during') phase = trip.finished ? 'danach' : 'unterwegs';
+  // the start day before «Packen abschliessen» is still the packing day (phase.js packingDay, like mainStep): the tour is in «Vorbereiten», not yet «Unterwegs»
+  else if (tp === 'during') phase = trip.finished ? 'danach' : onPackingDay(trip, c.today) ? 'vorbereiten' : 'unterwegs';
   else phase = planDone || started || begunPacking ? 'vorbereiten' : 'planen';
 
   const at = PHASES.indexOf(phase);
@@ -123,6 +127,8 @@ export function tourStand(trip, ctx = {}) {
     return { key, state, done, total: cs.length, rows: rs };
   });
   const now = phases.find((p) => p.state === 'now');
-  const next = now?.rows.find((r) => !r.hint && (r.state === 'open' || r.state === 'part')) ?? null;
+  const open = (r) => !r.hint && (r.state === 'open' || r.state === 'part');
+  // on the packing day packing comes first, as on the tour page (the body and the bike care are for the days before)
+  const next = (onPackingDay(trip, c.today) && now?.rows.find((r) => r.key === 'packen' && open(r))) || now?.rows.find(open) || null;
   return { phase, n: phase === 'fertig' ? PHASES.length : at + 1, total: PHASES.length, phases, next };
 }
