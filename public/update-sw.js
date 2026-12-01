@@ -5,6 +5,7 @@
  * installed app switched the worker on under a window that was still in sight. That window kept its old code, missed its parts
  * (the old files are gone from the server) and loaded itself fresh in front of the person.
  * Now the worker only switches on when it sees no visible window. A page that asked in vain asks again at its next break.
+ * `unseen: true` (only sent when a test sets window.__PG_QUIET_MS__) skips the look: a test browser is always «in sight» for the worker.
  * Loaded with importScripts before Workbox's own handler (vite.config.js); stopImmediatePropagation keeps Workbox's handler from
  * switching on at once. Tested in tests/update-sw.test.js.
  */
@@ -14,7 +15,7 @@ self.addEventListener('message', (event) => {
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((windows) => (windows.some((c) => c.visibilityState === 'visible') ? null : self.skipWaiting()))
+      .then((windows) => (!event.data.unseen && windows.some((c) => c.visibilityState === 'visible') ? null : self.skipWaiting()))
       .catch(() => self.skipWaiting()),
   );
 });

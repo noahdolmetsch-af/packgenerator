@@ -33,7 +33,7 @@ test('Sunday: the wrap-up names done and open, and moves the ticked tasks to Mon
   await card.locator('[data-wrap-pick="test_data_wr2"]').uncheck();
   await card.locator('[data-wrap-move-btn]').click();
   await expect(page.locator('[data-week-wrap] [data-wrap-move] li')).toHaveCount(1);
-  await page.getByRole('button', { name: T('Next week'), exact: true }).click();
+  await page.locator('[data-week-next]').click();
   await expect(page.locator('[data-day="2026-11-09"] [data-entry="test_data_wr1"]')).toHaveCount(1);
   // Undo brings it back to its day
   await page.getByRole('button', { name: T('Undo') }).first().click();

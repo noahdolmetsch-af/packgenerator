@@ -32,7 +32,7 @@ test('Woche: «n von m Einheiten erledigt» and the goals of the week stand on t
   await expect(goals.locator('[data-wg="act:meditation"] [data-wg-line]')).toHaveText(T('Reached'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   // next week: no goals there (they count the running week)
-  await page.getByRole('button', { name: T('Next week') }).first().click();
+  await page.locator('[data-week-next]').click();
   await expect(goals).toHaveCount(0);
   expect(errors).toEqual([]);
 });
