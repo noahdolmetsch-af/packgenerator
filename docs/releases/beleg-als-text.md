@@ -1,6 +1,6 @@
 # Quittung als Text
 
-PR #<Nummer> · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» (Thread «Werkstatt-Belege digitalisieren und Verschleiss erinnern»)
+PR #1963 · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» (Thread «Werkstatt-Belege digitalisieren und Verschleiss erinnern»)
 
 ## Was ist neu
 - Im Besuchsfenster gibt es den Abschnitt «Quittung als Text»: «Quittung lesen» macht aus dem Foto Zeilen (Menge, Einheit, Einzelpreis, Betrag, Details). Gelesen wird auf dem Gerät mit tesseract.js nach einer Aufbereitung des Fotos (grau, doppelt so gross, Schatten weg, Schrift schwarz); das Foto selbst bleibt unverändert.
