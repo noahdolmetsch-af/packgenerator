@@ -13,7 +13,7 @@
   import { statParts } from '../lib/ui/stat.js';
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Einstieg» for the place «Woche» (key weekplan)
   import FreeSlotCard from '../lib/freiezeit/FreeSlotCard.svelte'; // Idee A3: free time plus good weather
-  import Seg from '../lib/ui/Seg.svelte';
+  import WeekNav from '../lib/woche/WeekNav.svelte'; // «Woche beliebig blättern»: any week, back and forward
   import Entry from '../lib/woche/Entry.svelte';
   import MoveSheet from '../lib/ui/MoveSheet.svelte';
   import ShiftSheet from '../lib/ui/ShiftSheet.svelte';
@@ -24,8 +24,8 @@
   import WeekClose from '../lib/woche/WeekClose.svelte'; // «Planen 2b»: the Sunday wrap-up
   import { weekClose, moveItems, isSunday } from '../lib/woche/abschluss.js';
   import WeekDreams from '../lib/dreams/WeekDreams.svelte'; // Paket N idea 5: dreams and race deadlines of the week
-  import { weekQuery, putWeek } from '../lib/woche/load.js';
-  import { titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, reviewLine, hintText } from '../lib/woche/words.js';
+  import { weekQuery, putWeek, BROWSE_WEEKS } from '../lib/woche/load.js';
+  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, reviewLine, hintText } from '../lib/woche/words.js';
   import { ITEMS_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, SUGG_SOURCES, TRAIN_NOTE, KINDS, KIND_NAMES, buildWeek, cleanItem, pruneItems, skipFor, planMonday, dotsOf, takeSuggestion } from '../lib/woche.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { db } from '../lib/db.js';
@@ -44,8 +44,12 @@
   const fq = flowQuery(today); // the activities and ticks for the goals of the week
   const fdata = $derived($fq);
   const src = $derived($q);
-  let next = $state(false);
-  const monday = $derived(shiftDay(mondayOf(today), next ? 7 : 0));
+  // «Woche beliebig blättern» (Noah 30.11.2026): weeks from this one (0): -1 last week, 1 next week, any other too
+  let offset = $state(0);
+  const monday = $derived(shiftDay(mondayOf(today), offset * 7));
+  const here = $derived(offset === 0);
+  const pastWeek = $derived(offset < 0);
+  const title = $derived(weekTitle(offset, monday));
   const actOf = $derived(new Map((src?.flowActs ?? []).map((a) => [a.id, a])));
   // the home weather (Noah 18.10 «1a»): fetched at most every 3 hours, offline the saved one
   let forecast = $state(null);
@@ -154,7 +158,8 @@
 
   /* add a date or a to-do */
   let form = $state(null);
-  const startAdd = (kind) => (form = { kind, title: '', day: kind === 'date' ? (today >= monday ? today : monday) : '', time: '', mins: '' });
+  const inShown = (d) => d >= monday && d < shiftDay(monday, 7);
+  const startAdd = (kind) => (form = { kind, title: '', day: kind === 'date' ? (inShown(today) ? today : monday) : '', time: '', mins: '' });
   // «Planen als verbindende Mitte» 3a (Noah 1.11.2026): «+ Einplanen» in every day opens the add form with that day
   const planDay = (day) => {
     form = { kind: 'todo', title: '', day, time: '', mins: '' };
@@ -163,7 +168,7 @@
   // «Planen als verbindende Mitte» 5a (Noah 1.11.2026): close the week - open to-dos of past days: move, drop or keep without a day
   let closeLater = $state(false);
   const openOld = $derived(
-    next || closeLater ? [] : items().filter((x) => x.kind === 'todo' && !x.done && x.day && x.day < today && x.day >= shiftDay(today, -21)),
+    !here || closeLater ? [] : items().filter((x) => x.kind === 'todo' && !x.done && x.day && x.day < today && x.day >= shiftDay(today, -21)),
   );
   async function closeOne(x, how) {
     const before = items();
@@ -175,7 +180,7 @@
   // «Planen 2b» (Noah 05.11.2026): Sunday wrap-up of the shown week: done, still open, slides to next Monday
   let wrapOpen = $state(false); // asked for by hand on any day
   let wrapLater = $state(false);
-  const wrapShown = $derived(!!week && !next && !wrapLater && (wrapOpen || isSunday(today)));
+  const wrapShown = $derived(!!week && here && !wrapLater && (wrapOpen || isSunday(today)));
   // the sums under the title as one number style (Stat): the number big, the rest of the counted sentence small
   const sumParts = $derived.by(() => {
     const u = week?.sums;
@@ -245,14 +250,14 @@
 </script>
 
 <div class="wkp">
-  <PageHead title={next ? t('Next week') : t('This week')} text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
+  <PageHead {title} text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
   <!-- Diese Woche aufräumen (23.11.2026): one help line «Was du hier tun kannst»; «So geht's» does not stand a second time under it -->
   <AreaIntro place="weekplan" quiet />
-  <FreeSlotCard {monday} onfound={(w) => (win = w)} />
+  {#if !pastWeek}<FreeSlotCard {monday} onfound={(w) => (win = w)} />{/if}
 
   {#if week}
     <div class="top">
-      <Seg label={t('Which week')} full={false} options={[{ key: 'now', name: t('This week') }, { key: 'next', name: t('Next week') }]} value={next ? 'next' : 'now'} onchange={(k) => (next = k === 'next')} />
+      <WeekNav {offset} {title} range={rangeLong} limit={BROWSE_WEEKS} onchange={(n) => (offset = n)} />
       <!-- Impeccable P5: the filter chips fold away, so the days come right under the title -->
       <details class="wfold" data-week-filters open={fltOpen ?? src.hide.length > 0}>
         <summary onclick={(e) => { e.preventDefault(); fltOpen = !(fltOpen ?? src.hide.length > 0); }}>{src.hide.length ? tn(src.hide.length, 'Filter · {n} hidden', 'Filter · {n} hidden|pl') : t('Filter|week')}</summary>
@@ -271,7 +276,7 @@
       <Stat size="s" value={sumParts.todos[0]} label={sumParts.todos[1]} />
       {#if week.sums.away.length}<span class="away"><Palmtree size={14} aria-hidden="true" /> {week.sums.away.length === 1 ? dayName(week.sums.away[0]) : `${dayName(week.sums.away[0])}–${dayName(week.sums.away.at(-1))}`}</span>{/if}
       {#if week.sums.bike}<Stat size="s" value={sumParts.bike[0]} label={sumParts.bike[1]} />{/if}
-      {#if !next && !wrapShown}<button type="button" class="btn sm" data-wrap-open-btn onclick={() => { wrapLater = false; wrapOpen = true; }}>{t('Show the week wrap-up')}</button>{/if}
+      {#if here && !wrapShown}<button type="button" class="btn sm" data-wrap-open-btn onclick={() => { wrapLater = false; wrapOpen = true; }}>{t('Show the week wrap-up')}</button>{/if}
     </div>
     {#if reviewLine(week.review) || week.hints.length}
       <div class="notes">
@@ -280,7 +285,7 @@
       </div>
     {/if}
 
-    {#if wrapShown}<WeekClose close={wrap} onmove={wrapMove} onnext={() => (next = true)} onlater={() => { wrapOpen = false; wrapLater = true; }} />{/if}
+    {#if wrapShown}<WeekClose close={wrap} onmove={wrapMove} onnext={() => (offset = 1)} onlater={() => { wrapOpen = false; wrapLater = true; }} />{/if}
     {#if openOld.length && !wrapShown}
       <!-- Diese Woche aufräumen (23.11.2026): the old items are one closed row «Close the week · 4 old items» -->
       <details class="wclose" data-week-close>
@@ -298,7 +303,11 @@
       </details>
     {/if}
     {#if emptyWeek}
-      <p class="emptytop" data-week-empty><a class="btn hi" href="#/week/plan" data-plan-week-top><CalendarCheck size={20} aria-hidden="true" />{due ? t('Plan the week (10 min)') : t('Plan the week again')}</a><span class="why">{t('Nothing planned yet. Plan the week or add a day yourself.')}</span></p>
+      {#if offset === 0 || offset === 1}
+        <p class="emptytop" data-week-empty><a class="btn hi" href="#/week/plan" data-plan-week-top><CalendarCheck size={20} aria-hidden="true" />{due ? t('Plan the week (10 min)') : t('Plan the week again')}</a><span class="why">{t('Nothing planned yet. Plan the week or add a day yourself.')}</span></p>
+      {:else}
+        <p class="emptytop" data-week-empty><span class="why">{pastWeek ? t('Nothing was planned in this week.') : t('Nothing planned in this week yet. Add a date or a to-do yourself.')}</span></p>
+      {/if}
     {/if}
     <div class="lay">
       <section class="days" class:slim={emptyWeek} aria-label={t('The days of the week')}>
@@ -332,7 +341,8 @@
       </section>
 
       <aside class="side">
-        {#if !next && fdata}<div data-week-goals><WeekGoals acts={fdata.acts} log={fdata.log} tripDays={fdata.tripDays} {today} /></div>{/if}
+        {#if here && fdata}<div data-week-goals><WeekGoals acts={fdata.acts} log={fdata.log} tripDays={fdata.tripDays} {today} /></div>{/if}
+        {#if !pastWeek}
         <section class="card wc sg" aria-labelledby="wk-sg">
           <h2 id="wk-sg"><button type="button" class="sgh" aria-expanded={sgOpen} aria-controls="wk-sg-body" data-sg-toggle onclick={toggleSg}>
             <span>{t('Still to plan')}<small>{tn(week.suggestions.length, '{n} suggestion', '{n} suggestions')}</small></span>
@@ -388,11 +398,14 @@
           {/if}
           </div>
           {/if}
-          <a class="btn hi" href="#/week/plan" data-plan-week><CalendarCheck size={20} aria-hidden="true" />{due ? t('Plan the week (10 min)') : t('Plan the week again')}</a>
+          {#if offset <= 1}<a class="btn hi" href="#/week/plan" data-plan-week><CalendarCheck size={20} aria-hidden="true" />{due ? t('Plan the week (10 min)') : t('Plan the week again')}</a>{/if}
         </section>
+        {/if}
 
-        <WeekDreams {monday} {today} />
-        <WeekPeople {monday} {today} />
+        {#if !pastWeek}
+          <WeekDreams {monday} {today} />
+          <WeekPeople {monday} {today} />
+        {/if}
 
         <section class="card wc add" aria-labelledby="wk-add">
           <h2 id="wk-add">{t('Add')}</h2>

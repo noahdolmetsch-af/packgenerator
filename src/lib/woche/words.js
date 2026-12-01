@@ -1,6 +1,6 @@
 /** «Woche planen»: the words of an entry or a suggestion (the same in the week, the planning and on Heute). */
 import { t, locale } from '../i18n.svelte.js';
-import { KIND_NAMES as TRAIN_KINDS } from '../training.js';
+import { KIND_NAMES as TRAIN_KINDS, isoWeek } from '../training.js';
 import { awayName } from '../woche/away.js';
 import { HOLIDAY_NAMES, SEASON_TITLES } from './kalender.js';
 
@@ -65,4 +65,12 @@ export function hintText(h) {
   if (h.key === 'noRest') return t('No day without sport this week. One rest day keeps you fresh.');
   if (h.key === 'jump') return t('{pct} % more time than last week. Better to raise it slowly, about a tenth a week.', { pct: h.pct });
   return '';
+}
+
+/** «Woche beliebig blättern»: the name of the shown week; offset 0 is this week, 1 next, -1 last, any other «Week 50». */
+export function weekTitle(offset, monday) {
+  if (offset === 0) return t('This week');
+  if (offset === 1) return t('Next week');
+  if (offset === -1) return t('Last week');
+  return t('Week {n}', { n: isoWeek(monday) });
 }

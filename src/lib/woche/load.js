@@ -20,6 +20,10 @@ import { TEMPLATES_KEY, templatesOf } from '../tag/vorlage.js';
 
 const shiftBack = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
+/** How far the weeks can be browsed in both directions (the ticks and rides read for it); the plan keeps 120 days, own dates 60. */
+export const BROWSE_DAYS = 400;
+export const BROWSE_WEEKS = Math.floor(BROWSE_DAYS / 7);
+
 const KEYS = [AGENDA_KEY, ITEMS_KEY, TIMES_KEY, AWAY_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, PLANNED_KEY, CAL_KEY, TRAIN_KEY, GOAL_KEY, WEEKPLAN_KEY, FIXED_KEY, FLOW_PLAN_KEY, SP_KEY, TEMPLATES_KEY];
 
 /** The raw sources of the week (a liveQuery); today: YYYY-MM-DD for the bike care. */
@@ -36,10 +40,10 @@ export function weekQuery(today) {
       // Google's copy on this device (Paket B); a week back to two months ahead, so the whole table is small
       db.gEvents ? db.gEvents.toArray() : [],
       db.gTasks ? db.gTasks.toArray() : [],
-      // Klick-Rundgang 22.10.2026 H22: what was ticked in Aktiv shows in the week (two weeks back to the end of next week)
-      db.flowLog.where('day').between(shiftBack(today, 14), shiftBack(today, -14), true, true).toArray(),
+      // Klick-Rundgang 22.10.2026 H22: what was ticked in Aktiv shows in the week; «Woche beliebig blättern» (30.11.2026): any week within BROWSE_DAYS
+      db.flowLog.where('day').between(shiftBack(today, BROWSE_DAYS), shiftBack(today, -BROWSE_DAYS), true, true).toArray(),
       // rides by hand or from a file count in «last week» too (Klick-Rundgang: «keine» although 46 km were ridden)
-      db.kmBook.where('date').between(shiftBack(today, 21), today, true, true).toArray(),
+      db.kmBook.where('date').between(shiftBack(today, BROWSE_DAYS), today, true, true).toArray(),
       // the outdoor workouts of the watch count for the challenge «Outdoors» (outdoor.js withWatch), a day of it is enough here
       db.healthDays ? db.healthDays.where('date').aboveOrEqual(shiftBack(today, 2)).toArray().catch(() => []) : [],
     ]);

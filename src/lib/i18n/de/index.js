@@ -420,6 +420,7 @@ import erkenntnisse from './erkenntnisse.js';
 
 // «Woche planen» WP1–WP4: the place «Woche», the Sunday planning, the holidays, «Diese Woche» on Heute
 import wocheplanen from './wocheplanen.js';
+import wocheBlaettern from './woche-blaettern.js';
 
 // «Rundgang» and «Einstieg» on top of the places
 import rundgang from './rundgang.js';
@@ -969,6 +970,7 @@ const ORDERED = [
   fenster,
   erkenntnisse,
   wocheplanen,
+  wocheBlaettern,
   rundgang,
   paketg,
   seetemperatur,
