@@ -1,6 +1,6 @@
 # Sofort sehen, was die Antwort bringt
 
-PR #<Nummer> · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Teil C der Datenanalyse («Sofort sehen, was die Antwort bringt»)
+PR #1964 · Auftrag: Noah «1-5a» vom 30.11.2026 (Thread «Wie geht's-Fragen täglich sichtbar machen»), Teil C der Datenanalyse («Sofort sehen, was die Antwort bringt»)
 
 ## Was ist neu
 - Heute › «Frage des Moments»: Nach einem Tipp steht unter den Antworten eine ruhige Zeile, zum Beispiel «Noch 5 Tage bis Schlafgefühl gegen Stimmung ›». Sie nennt den Zusammenhang, den deine beantworteten Fragen füttern und der am nächsten daran ist, sichtbar zu werden. Ein Tipp öffnet die Seite «Was hängt zusammen?».
