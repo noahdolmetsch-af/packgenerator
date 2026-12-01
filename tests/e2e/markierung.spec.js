@@ -1,9 +1,6 @@
 // «Markierung gleitet» (Paket A Seitenwechsel 3, Noah 03.11.2026 «b»): on a phone the soft pill behind the chosen place
 // in the bottom bar is one piece that glides from place to place instead of jumping; «Reduce motion» takes the glide away.
 import { test, expect } from './clock.js';
-import { MOTION_FULL } from './settle.js';
-// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
-test.use({ storageState: MOTION_FULL });
 
 test.skip(({ viewport }) => viewport.width > 720, 'the bottom bar is the phone’s; a computer has the sidebar');
 

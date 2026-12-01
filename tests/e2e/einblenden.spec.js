@@ -1,9 +1,6 @@
 // «Ruhiges Einblenden» (Paket A Seitenwechsel 4, Noah 03.11.2026 «b»): a page that loads slowly shows the grey placeholders,
 // then its content fades in over them; a page that loads at once fades nothing; with «Reduce motion» nothing fades.
 import { test, expect } from './clock.js';
-import { MOTION_FULL } from './settle.js';
-// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
-test.use({ storageState: MOTION_FULL });
 
 // goes to a page (first visit: its code is not loaded yet) and tells what happened when the placeholders left
 const visit = (page, hash) =>

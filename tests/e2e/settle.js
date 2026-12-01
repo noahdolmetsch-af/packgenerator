@@ -163,8 +163,5 @@ export async function openHelp(page) {
   return sheet;
 }
 
-/** For the specs that test movement itself (animation, transition, confetti): playwright.config.js starts every context with «Bewegung: Aus». */
-export const MOTION_FULL = { cookies: [], origins: [{ origin: `http://localhost:${Number(process.env.E2E_PORT) || 4191}`, localStorage: [{ name: 'pg.windows', value: 'quiet' }, { name: 'pg.packmore', value: 'open' }, { name: 'pg.homeMoreOpen', value: '1' }] }] };
-
 /** For the specs of Heute's windows: a context without 'pg.windows' = 'quiet' (playwright.config.js), so the windows open by the clock. */
 export const WINDOWS_ON = { cookies: [], origins: [{ origin: `http://localhost:${Number(process.env.E2E_PORT) || 4191}`, localStorage: [{ name: 'pg.homeMoreOpen', value: '1' }] }] };

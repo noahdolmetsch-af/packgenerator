@@ -3,9 +3,6 @@
 // itself. Nothing changes size or place while it moves, so taps work at once. Fictional data only.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
-import { MOTION_FULL } from './settle.js';
-// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
-test.use({ storageState: MOTION_FULL });
 
 const anim = (loc) => loc.evaluate((el) => getComputedStyle(el).animationName);
 
