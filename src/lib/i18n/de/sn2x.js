@@ -18,6 +18,7 @@ export default {
   'Mood {n} of 10': 'Stimmung {n} von 10',
   'Food and drink': 'Essen und Trinken',
   'for the whole trip · «Whole trip» on top shows it': 'gilt für die ganze Tour · «Ganze Tour» oben zeigt es',
+  '{w} in {n} bag': '{w} in {n} Tasche',
   '{w} in {n} bags': '{w} in {n} Taschen',
   'Chain: {km} km to waxing': 'Kette: {km} km bis Wachsen',
   'Chain: waxing due': 'Kette: Wachsen fällig',
