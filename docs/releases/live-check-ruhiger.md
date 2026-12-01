@@ -1,6 +1,6 @@
 # Live-Check ruhiger: ein Ausrutscher von GitHub Pages ist keine Meldung
 
-PR #PRNR · 01.12.2026 · Auftrag: Noah 01.12.2026 («jede rote Meldung kostet Aufmerksamkeit …»)
+PR #1977 · 01.12.2026 · Auftrag: Noah 01.12.2026 («jede rote Meldung kostet Aufmerksamkeit …»)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur Prüfung. `tests/e2e/live/live.spec.js`: Scheitert die Installation des Service Workers, weil GitHub Pages bei einer Datei mit 503 oder 404 antwortet, besucht der Test die App noch einmal (wie der nächste Start einer Person, höchstens drei Besuche). Er verlangt weiter, dass der Service Worker aktiv wird und die App ohne Netz startet; nichts ist gelockert.
