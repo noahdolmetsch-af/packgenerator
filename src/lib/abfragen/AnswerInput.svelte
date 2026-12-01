@@ -158,6 +158,18 @@
   .ab-five button.yd {
     border-style: dashed;
   }
+  /* very small phone (320 px): the five answers must not be cut («Schlecht», «Eher schlecht»); a little less side room,
+     a slightly smaller word, and the long word may break */
+  @media (max-width: 359px) {
+    .ab-five {
+      gap: 4px;
+    }
+    .ab-five button {
+      padding: 4px 1px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+  }
   .ab-five small {
     color: var(--ink-3);
     font-weight: 400;
