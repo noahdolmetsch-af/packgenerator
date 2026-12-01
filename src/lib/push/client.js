@@ -14,6 +14,7 @@ import { INSPECT_RAIN } from '../inspect/inspect.js';
 import { PREFS_KEY as GRIFF_PREFS } from '../griff.js';
 import { loadHfvLimit } from '../home/hfv-data.js';
 import { outdoorActs } from '../outdoorquelle.js';
+import { REMIND_KEY, EVENING_IDS } from '../abfragen/erinnerung.js';
 
 export const PUSH_URL = 'https://packgen-three.vercel.app/api/push';
 const TOKEN_KEY = 'push.token';
@@ -62,20 +63,22 @@ async function post(body, doFetch = fetch) {
 
 /** The data schedule.js needs, read from this device. */
 export async function readData() {
-  const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY]), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
+  const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY, REMIND_KEY]), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
   // Paket VG 1128: the rain of the ride cells (inspect/rain.js) and the switch
   // Idee A1: the appointments of the next days (Google, kept on this device) for the morning message
   const from = localDay();
   const [rain, griff, events] = await Promise.all([db.meta.get(INSPECT_RAIN), db.settings.get(GRIFF_PREFS), Promise.resolve().then(() => db.gEvents.where('day').aboveOrEqual(from).limit(400).toArray()).catch(() => [])]);
-  const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm] = settings.map((r) => r?.value ?? null);
+  const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind] = settings.map((r) => r?.value ?? null);
   // «Draussen» PR 2: today's activities (the daily reminder is left out once the day is reached)
   const todayActs = outdoor ? await outdoorActs(db, from, from).catch(() => []) : [];
   // «Challenges» (Belongs to: Meditation): today's meditation minutes, so a day the sessions reached sends no reminder
   const medToday = Array.isArray(tagesziele) && tagesziele.some((c) => c?.link === 'meditation') ? await db.flowLog.where('actId').equals('meditation').and((l) => l.day === from).toArray().catch(() => []) : [];
+  // «Wi gaht's»-Frage (Teil D): an evening question answered today sends no message today
+  const momentDone = push?.on && push?.kinds?.moment ? await db.abAnswers.where('day').equals(from).filter((a) => EVENING_IDS.includes(a.qid)).count().catch(() => 0) : 0;
   // «HFV in den Vordergrund»: the one limit of the morning message (not a value of a day)
   const hfvLimit = await loadHfvLimit(db, from).catch(() => null);
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
-  return { hfvLimit, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, medToday, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { hfvLimit, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, medToday, momentDone: momentDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */

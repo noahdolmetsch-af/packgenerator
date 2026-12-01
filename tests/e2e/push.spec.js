@@ -175,7 +175,7 @@ test('the switches sit in four closed folds with a count; a tap opens one', asyn
   await expect(birthdays).toBeHidden();
   await openGroup(page, 'day');
   await birthdays.check();
-  await expect(page.locator('[data-push-group="day"] summary .ps-gs')).toHaveText(T('{n} of {m} on', { n: 1, m: 9 }));
+  await expect(page.locator('[data-push-group="day"] summary .ps-gs')).toHaveText(T('{n} of {m} on', { n: 1, m: 10 }));
   await expect(page.locator('[data-push-group="weather"] summary .ps-gs')).toHaveText(T('All off'));
 });
 
@@ -193,4 +193,24 @@ test('the wake-up call box has its steps in a closed fold «Step by step»', asy
   await expect(fold.locator('li').first()).toBeHidden();
   await fold.locator('summary').click();
   await expect(fold.locator('li').first()).toBeVisible();
+});
+
+test('Evening question: the switch shows a time row (20:30 at the start) and the chosen time is kept', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
+  await open(page, context);
+  await page.goto('./#/me/push');
+  await settle(page);
+  const box = page.locator('[data-push-page]');
+  await openGroup(page, 'day');
+  await expect(box.locator('[data-push-moment-time]')).toHaveCount(0);
+  await box.getByRole('switch', { name: T('Evening question') }).check();
+  await expect.poll(() => stored(page, 'push')).toMatchObject({ kinds: { moment: true } });
+  const time = box.locator('#ps-moment-at');
+  await expect(time).toHaveValue('20:30');
+  await time.fill('19:45');
+  await expect.poll(() => stored(page, 'momentRemind')).toMatchObject({ at: '19:45' });
+  await page.reload();
+  await settle(page);
+  await openGroup(page, 'day');
+  await expect(page.locator('#ps-moment-at')).toHaveValue('19:45');
 });
