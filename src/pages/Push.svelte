@@ -168,9 +168,9 @@
               </li>
             {/if}
             {#if k.key === 'moment' && p.kinds.moment}
-              <li class="ps-row ps-sub" data-push-moment-time>
+              <li class="ps-row ps-sub ps-time" data-push-moment-time>
                 <label class="ps-m" for="ps-moment-at"><b>{t('Time of the message')}</b></label>
-                <input id="ps-moment-at" type="time" value={momentAt} disabled={busy} onchange={(e) => /^([01]\d|2[0-3]):[0-5]\d$/.test(e.currentTarget.value) && setMomentAt(e.currentTarget.value)} />
+                <input id="ps-moment-at" class="inp ps-at" type="time" value={momentAt} disabled={busy} onchange={(e) => /^([01]\d|2[0-3]):[0-5]\d$/.test(e.currentTarget.value) && setMomentAt(e.currentTarget.value)} />
               </li>
             {/if}
             {#if k.key === 'wxwatch' && p.kinds.wxwatch}
@@ -338,6 +338,17 @@
     display: grid;
     gap: 6px;
     padding-left: var(--s4, 16px);
+  }
+  .ps-time {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .ps-time .ps-at {
+    flex: none;
+    width: auto;
+    min-width: 7.5rem;
   }
   .ps-tours {
     list-style: none;
