@@ -1,4 +1,4 @@
-// Mini-Tools «Termin finden»: den Termin festlegen (Noah 1.11.2026 «3a»)
+// Für Gruppen «Termin finden»: den Termin festlegen (Noah 1.11.2026 «3a»)
 export default {
   'Fix this date': 'Diesen Termin festlegen',
   'Fix {day}?': '{day} festlegen?',
