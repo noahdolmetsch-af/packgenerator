@@ -1,4 +1,4 @@
-// «Neue Ordnung» V5 (Noah 21.11.2026): Velos, Material and Ausrüstung are one place, «Velos und Material», with four tabs (Velos, Pflege, Material, Sets);
+// «Neue Ordnung» V5 (Noah 21.11.2026): Velos, Material and Ausrüstung are one place, «Velos und Material», with four tabs (Velos, Pflege, Material, Mitnehmen; Noah 01.12.2026: the tab «Sets» is «Mitnehmen», the main equipment a chip of Material);
 // the old pages are chips under them and keep their addresses. The switch Velos | Ausrüstung | Material on a phone is gone.
 // Fictional data (home0460-fixture.js), German UI, nothing leaves the preview.
 import { test, expect } from './clock.js';
@@ -13,7 +13,7 @@ test('Velos und Material: four tabs, the old pages as chips, every address still
   await openHome(page, context, info);
   await page.goto('./#/bikes');
   const tabs = page.locator(TABS).first();
-  await expect(tabs.locator(TAB_LINK)).toHaveCount(4); // Velos, Pflege, Material, Sets
+  await expect(tabs.locator(TAB_LINK)).toHaveCount(4); // Velos, Pflege, Material, Mitnehmen
   for (const href of ['#/bikes', '#/bikes?tab=care', '#/gear', '#/blocks']) await expect(tabs.locator(`a[href="${href}"]:not([data-side-sub])`)).toHaveCount(1);
   await expect(page.locator('[data-place-switch]')).toHaveCount(0);
   const chips = page.locator('nav.psubs');
@@ -22,7 +22,7 @@ test('Velos und Material: four tabs, the old pages as chips, every address still
   await page.screenshot({ path: info.outputPath('velos-material-velos.png') });
 
   await tabs.locator('a[href="#/gear"]').click();
-  await expect(chips.locator('a')).toHaveCount(5); // Material: Alle, Kleider, Einkauf, Vorrat, Ausgeliehen
+  await expect(chips.locator('a')).toHaveCount(6); // Material: Alle, Kleider, Einkauf, Vorrat, Ausgeliehen, Hauptausrüstung
   await expect(chips.locator('a[data-sub="all"]')).toHaveAttribute('aria-current', 'page');
   await chips.locator('a[data-sub="clothes"]').click();
   await expect(page).toHaveURL(/#\/wardrobe$/);
@@ -31,7 +31,7 @@ test('Velos und Material: four tabs, the old pages as chips, every address still
   await noSideScroll(page);
 
   // every old page opens at its old address and lights its tab and its chip
-  for (const [hash, tab, sub] of [['#/bikes?tab=care', '#/bikes?tab=care', 'care'], ['#/care', '#/bikes?tab=care', 'care'], ['#/bikes?tab=shop', '#/bikes?tab=care', 'shop'], ['#/bikes?tab=compare', '#/bikes', null], ['#/bikes?tab=rig', '#/bikes', null], ['#/gear?view=wish', '#/gear', 'wish'], ['#/gear/supplies', '#/gear', 'supplies'], ['#/gear/lend', '#/gear', 'lend'], ['#/blocks', '#/blocks', 'blocks'], ['#/equipment', '#/blocks', 'sets']]) {
+  for (const [hash, tab, sub] of [['#/bikes?tab=care', '#/bikes?tab=care', 'care'], ['#/care', '#/bikes?tab=care', 'care'], ['#/bikes?tab=shop', '#/bikes?tab=care', 'shop'], ['#/bikes?tab=compare', '#/bikes', null], ['#/bikes?tab=rig', '#/bikes', null], ['#/gear?view=wish', '#/gear', 'wish'], ['#/gear/supplies', '#/gear', 'supplies'], ['#/gear/lend', '#/gear', 'lend'], ['#/blocks', '#/blocks', 'blocks'], ['#/equipment', '#/gear', 'sets'], ['#/pack/templates?von=mitnehmen', '#/blocks', 'templates']]) {
     await page.goto(`./${hash}`);
     await expect(tabs.locator(`a[href="${tab}"]:not([data-side-sub])`), hash).toHaveAttribute('aria-current', /page|true/);
     if (sub) await expect(chips.locator(`a[data-sub="${sub}"]`), hash).toHaveAttribute('aria-current', 'page');
