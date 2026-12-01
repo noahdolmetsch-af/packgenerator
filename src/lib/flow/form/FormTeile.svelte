@@ -224,7 +224,7 @@
     align-items: center;
     gap: 2px 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 8px;
     border: 0;
     border-radius: 10px;

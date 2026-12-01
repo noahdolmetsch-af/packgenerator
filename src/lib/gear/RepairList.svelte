@@ -96,7 +96,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rp-list input {
     width: 22px;
@@ -106,7 +106,7 @@
   .rp-name {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: left;
     background: none;
     border: 0;
@@ -120,7 +120,7 @@
   }
   .rp-x {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     background: none;
     border: 0;
     color: var(--ink-2);

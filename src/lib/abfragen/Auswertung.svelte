@@ -424,7 +424,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .srcl li:first-child {

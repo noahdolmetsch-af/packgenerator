@@ -183,7 +183,7 @@
     background: var(--accent);
   }
   .kt-skip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;

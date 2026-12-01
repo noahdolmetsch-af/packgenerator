@@ -295,7 +295,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 0;
     border-radius: 99px;
@@ -449,7 +449,7 @@
   }
   input,
   select {
-    min-height: 44px;
+    min-height: var(--tap);
     font: inherit;
     font-weight: 400;
   }

@@ -401,7 +401,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px 0 0;
     border: 0;
     background: none;
@@ -512,7 +512,7 @@
     color: var(--ink);
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

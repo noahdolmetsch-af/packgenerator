@@ -209,7 +209,7 @@
   .grpedit {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-weight: 600;
     text-decoration: underline;
@@ -223,7 +223,7 @@
   }
   .bchip,
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -276,7 +276,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border-top: 1px solid var(--line);
   }
@@ -312,7 +312,7 @@
   }
   .box {
     width: 104px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1.5px solid var(--line-strong);
     border-radius: 10px;
@@ -352,7 +352,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0;
     border: 0;
     border-top: 1px solid var(--line);
@@ -370,7 +370,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-top: 1px solid var(--line);
   }
   .sl {

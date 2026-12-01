@@ -84,7 +84,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-3);
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .kr + .kr {
     border-top: 1px solid var(--line);

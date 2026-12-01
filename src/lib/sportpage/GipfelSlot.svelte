@@ -69,7 +69,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
     color: var(--ink);
     text-decoration: none;

@@ -127,7 +127,7 @@
     gap: 8px;
     flex: 1 1 12em;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ck input {
     width: 20px;

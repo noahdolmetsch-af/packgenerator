@@ -494,7 +494,7 @@
     color: var(--ink);
   }
   .linkbtn {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -530,7 +530,7 @@
     margin: 0 0 12px;
   }
   .lost summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -577,7 +577,7 @@
   .codein {
     width: 100%;
     max-width: 420px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-bottom: 10px;
     padding: 8px 10px;
     border: 1px solid var(--line);

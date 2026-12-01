@@ -375,7 +375,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 2px 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--line);
   }
   .day a {

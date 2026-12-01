@@ -39,7 +39,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 8px;
     padding: 0;
     border: 0;
@@ -67,7 +67,7 @@
   .tx {
     display: grid;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     align-content: center;
     color: var(--ink);
     text-decoration: none;
@@ -83,7 +83,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

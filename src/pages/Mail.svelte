@@ -338,7 +338,7 @@
     align-items: center;
     gap: 8px;
     padding: 0 4px 0 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--paper);
@@ -460,7 +460,7 @@
   }
   .form input,
   .form textarea {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

@@ -48,7 +48,7 @@
   .opt {
     display: grid;
     gap: 4px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 14px 16px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

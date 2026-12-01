@@ -185,7 +185,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
   }
   .links a span {

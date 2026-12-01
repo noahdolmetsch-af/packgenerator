@@ -217,7 +217,7 @@
     font-weight: 600;
   }
   .la-fld input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }

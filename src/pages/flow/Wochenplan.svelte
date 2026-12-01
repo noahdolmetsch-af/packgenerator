@@ -624,7 +624,7 @@
   }
   .fold summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
   }
@@ -864,7 +864,7 @@
   }
   .pw summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     justify-content: space-between;

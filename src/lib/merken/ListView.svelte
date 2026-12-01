@@ -69,14 +69,14 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .pt:first-child {
     border-top: 0;
   }
   .compact .pt {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .bx {
     position: relative;
@@ -154,7 +154,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 6px;
     padding: 0;
     border: 0;

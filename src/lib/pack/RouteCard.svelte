@@ -153,7 +153,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-self: start;
     color: var(--accent);
     font-weight: 600;
@@ -182,7 +182,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font: 500 var(--fs-small) var(--font-body);
     cursor: pointer;

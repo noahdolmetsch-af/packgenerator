@@ -90,7 +90,7 @@
     min-width: 0;
   }
   .lbtn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ulist {
     margin: 0;
@@ -120,6 +120,6 @@
     border-top: 1px solid var(--line);
   }
   .nav .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

@@ -46,7 +46,7 @@
     margin-top: var(--sp-3);
   }
   select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 0 var(--sp-2);
     border: 1px solid var(--line);

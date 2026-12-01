@@ -102,7 +102,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 4px;
     cursor: pointer;
   }

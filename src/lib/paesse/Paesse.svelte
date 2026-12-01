@@ -236,7 +236,7 @@
     color: var(--ink-3);
   }
   .form input {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--card-line);
     border-radius: 8px;

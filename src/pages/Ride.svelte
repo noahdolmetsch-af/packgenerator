@@ -994,7 +994,7 @@
   .wxhead { margin: 8px 0 0; font: 700 var(--fs-section) / 1.2 var(--font-body); overflow-wrap: break-word; }
   .wxsub { margin: 4px 0 0; color: var(--ink-2); font-size: var(--fs-small); overflow-wrap: break-word; }
   .tt { margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-small); overflow-wrap: break-word; }
-  .howb { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: var(--fs-small); }
+  .howb { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); font-size: var(--fs-small); }
   .howp { margin: 0 0 8px; }
   .bn { margin: 8px 0 0; color: var(--ink-3); }
   .tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; padding: 0; }
@@ -1003,9 +1003,9 @@
   .tiles small { display: block; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
   .tiles .val { font-weight: 600; }
   .tiles li.wide { grid-column: 1 / -1; }
-  .tiles .tall { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-small); }
+  .tiles .tall { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-small); }
   /* Impeccable Unterwegs 2: the lamps behind one line, so the four tiles stay the same size */
-  .lamps summary { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -8px 0 -12px; cursor: pointer; list-style: none; color: var(--ink-2); }
+  .lamps summary { display: flex; align-items: center; gap: 2px; min-height: var(--tap); margin: -8px 0 -12px; cursor: pointer; list-style: none; color: var(--ink-2); }
   .lamps summary::-webkit-details-marker { display: none; }
   .lamps summary small { text-decoration: underline; text-underline-offset: 3px; }
   .lamps :global(.chev) { flex: none; transition: transform 0.15s; }
@@ -1024,7 +1024,7 @@
   .after { display: flex; gap: 12px; align-items: baseline; margin: 12px 0 0; padding: 0 2px; overflow-wrap: break-word; }
   .after .tt { margin: 0; color: var(--ink-3); white-space: nowrap; }
   .allb { margin: 8px 0 0; }
-  .allb > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; font-weight: 500; font-size: var(--fs-small); }
+  .allb > summary { display: flex; align-items: center; gap: 8px; min-height: var(--tap); list-style: none; cursor: pointer; font-weight: 500; font-size: var(--fs-small); }
   .allb > summary::-webkit-details-marker { display: none; }
   .allb > summary :global(.chev) { flex: none; transition: transform 0.15s; color: var(--ink-3); }
   .allb[open] > summary :global(.chev) { transform: rotate(90deg); }
@@ -1036,14 +1036,14 @@
   .pick p { margin: 0; }
   .pick .lbl { margin: 6px 0 0; }
   .noteform { display: grid; gap: 8px; margin-top: 12px; }
-  .noteform .btn { justify-self: start; min-height: 44px; }
+  .noteform .btn { justify-self: start; min-height: var(--tap); }
   .ok { margin: 8px 0 0; color: var(--ink-2); font-weight: 600; }
   .ok:empty { display: none; }
   .notes { list-style: none; margin: 12px 0 0; padding: 0; font-size: var(--fs-body); }
   .notes li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
   .notes .when { flex: none; font-size: var(--fs-tiny); font-weight: 600; }
   .notes li span { min-width: 0; overflow-wrap: break-word; }
-  .allnotes { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 4px; }
+  .allnotes { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); margin-top: 4px; }
   @media (max-width: 479px) {
     .notes li { grid-template-columns: minmax(0, 1fr) auto; padding-top: 8px; }
     .notes .when { grid-column: 1 / -1; }
@@ -1051,7 +1051,7 @@
   /* every block of the day */
   .timeline { list-style: none; margin: 0; padding: 0; }
   .timeline li { padding: 0; border-top: 1px solid var(--line); font-size: var(--fs-small); overflow-wrap: break-word; }
-  .timeline summary { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 6px 0; list-style: none; cursor: pointer; }
+  .timeline summary { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: var(--tap); padding: 6px 0; list-style: none; cursor: pointer; }
   .timeline summary::-webkit-details-marker { display: none; }
   .timeline summary :global(.chev) { color: var(--ink-3); transition: transform 0.15s; }
   .timeline details[open] summary :global(.chev) { transform: rotate(90deg); }
@@ -1063,7 +1063,7 @@
   .timeline li.rest { color: var(--ink-3); }
   .timeline small { display: block; color: var(--ink-3); }
   /* the stage */
-  .ns { display: flex; gap: 8px; align-items: center; min-height: 44px; margin-bottom: 6px; }
+  .ns { display: flex; gap: 8px; align-items: center; min-height: var(--tap); margin-bottom: 6px; }
   .ns input { width: 22px; height: 22px; }
   .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .nums div { display: flex; flex-direction: column; }
@@ -1071,7 +1071,7 @@
   .nums span { color: var(--ink-3); font-size: var(--fs-small); }
   .times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 12px; }
   .times label { display: flex; gap: 8px; align-items: center; }
-  .times input { min-height: 44px; font-size: var(--fs-body); width: auto; }
+  .times input { min-height: var(--tap); font-size: var(--fs-body); width: auto; }
   .times p { margin: 0; }
   .times small { color: var(--ink-3); font-size: var(--fs-small); }
   .prof { margin-top: 12px; }
@@ -1104,7 +1104,7 @@
   /* SN1: the weather without a place: one row with «Ort wählen» */
   .noplace { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .noplace .tw { flex: 1 1 200px; }
-  .noplace .btn { min-height: 44px; }
+  .noplace .btn { min-height: var(--tap); }
   @media (max-width: 639px) { .noplace .btn { flex: 1 1 100%; } }
   /* SN1: the day next to «Notiz» in the phone's bar */
   .dayside { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.25; }
@@ -1122,6 +1122,6 @@
   .settap {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

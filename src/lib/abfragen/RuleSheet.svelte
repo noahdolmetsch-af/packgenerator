@@ -131,7 +131,7 @@
   .fld .sel,
   .conds .sel,
   .conds .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .conds {
@@ -168,7 +168,7 @@
   }
   .eb {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-grid;
     place-items: center;
     border: 0;
@@ -180,7 +180,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 12px;
   }
   .srcl {
@@ -201,7 +201,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 8px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

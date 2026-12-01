@@ -154,7 +154,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 12px;
     border: 0;
     background: none;

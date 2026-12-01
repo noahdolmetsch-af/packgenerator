@@ -153,7 +153,7 @@
     margin: var(--sp-3) 0 0;
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: 6px;
     padding: 0 6px;
     border: 0;

@@ -184,7 +184,7 @@
   .pn-fld input,
   .pn-fld select,
   .pn-opts input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -192,7 +192,7 @@
     display: flex;
     gap: var(--sp-2);
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pn-check input {
     width: 20px;
@@ -204,7 +204,7 @@
     gap: var(--sp-2);
   }
   .pn-tpl {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -248,7 +248,7 @@
   }
   .pn-type select {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pn-opts {
     list-style: none;

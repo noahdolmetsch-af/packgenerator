@@ -158,7 +158,7 @@
   .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
   .acts .btn.hi { margin-left: 8px; }
   @media (max-width: 719px) { .acts { width: 100%; } .acts .btn.hi { flex: 1 1 100%; margin: 4px 0 0; } }
-  .basic-equipment > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; list-style: none; }
+  .basic-equipment > summary { display: flex; align-items: center; gap: 12px; min-height: var(--tap-m); cursor: pointer; list-style: none; }
   .basic-equipment > summary::-webkit-details-marker { display: none; }
   .basic-equipment :global(.chev) { flex: none; color: var(--ink-3); transition: transform 0.15s; }
   .basic-equipment[open] :global(.chev) { transform: rotate(90deg); }
@@ -168,7 +168,7 @@
   .src .bt b { font-weight: 500; font-size: var(--fs-body); }
   .done, .src { list-style: none; margin: 8px 0 0; padding-top: 4px; padding-bottom: 4px; }
   .src { margin: 0; }
-  .done li, .src li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; }
+  .done li, .src li { display: flex; align-items: center; gap: 12px; min-height: var(--row-m); padding: 6px 0; }
   .done li + li, .src li + li { border-top: 1px solid var(--line); }
   .done .nm { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .done small { color: var(--ink-2); }

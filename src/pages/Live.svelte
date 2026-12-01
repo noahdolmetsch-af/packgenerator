@@ -2133,7 +2133,7 @@
     gap: 8px;
   }
   .lv-start {
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-sub);
     gap: 8px;
   }
@@ -2208,7 +2208,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 700;
     cursor: pointer;
   }
@@ -2216,12 +2216,12 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
   }
   .lv-tip summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     color: var(--ink-2);
@@ -2249,7 +2249,7 @@
   }
   .lv-num .inp {
     width: 5.5em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lvf-turn {
     pointer-events: none;
@@ -2262,7 +2262,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
@@ -2686,7 +2686,7 @@
     font-weight: 600;
   }
   .lvf-ground select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
   }
   .lvf-chips {
@@ -2698,7 +2698,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -2731,7 +2731,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     cursor: pointer;
   }
@@ -2991,7 +2991,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -3089,7 +3089,7 @@
       align-items: center;
       gap: 4px;
       width: auto;
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 10px 8px;
       border: 1px solid var(--line);
       border-right: 0;
@@ -3157,7 +3157,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 12px;

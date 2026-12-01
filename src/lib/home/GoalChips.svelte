@@ -69,7 +69,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -130,7 +130,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .ge label {
@@ -138,7 +138,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
 </style>

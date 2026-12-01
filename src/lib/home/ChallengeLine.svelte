@@ -182,7 +182,7 @@
   .tx a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -10px 0 -8px;
   }
   .tx small {

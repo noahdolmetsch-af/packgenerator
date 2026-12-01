@@ -160,7 +160,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .rows li:first-child {

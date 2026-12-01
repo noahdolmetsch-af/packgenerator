@@ -67,7 +67,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-wrap: break-word;
   }
   .lines input {

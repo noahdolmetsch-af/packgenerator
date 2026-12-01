@@ -365,7 +365,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-bottom: 1px solid var(--line);
   }
   .vals dt {

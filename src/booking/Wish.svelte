@@ -296,7 +296,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-sub);
   }
   .conf {

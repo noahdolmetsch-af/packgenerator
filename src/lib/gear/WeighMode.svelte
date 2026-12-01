@@ -273,7 +273,7 @@
   .big {
     font-size: var(--fs-title);
     font-weight: 600;
-    min-height: 56px;
+    min-height: var(--row);
     width: 100%;
     max-width: 180px;
     font-variant-numeric: tabular-nums;
@@ -320,7 +320,7 @@
     display: flex;
     gap: 12px;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border-top: 1px solid var(--line);
   }
@@ -371,7 +371,7 @@
   }
   .toast .btn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     background: none;
     border-color: transparent;
     color: var(--paper);

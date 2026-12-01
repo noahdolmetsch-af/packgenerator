@@ -87,7 +87,7 @@
     min-width: 0;
   }
   .tx {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -113,7 +113,7 @@
     gap: 0 16px;
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

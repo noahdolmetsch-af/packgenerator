@@ -86,7 +86,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-3) var(--sp-4);
     border: 1px dashed var(--line);
     border-radius: var(--r-lg, 14px);
@@ -156,7 +156,7 @@
   .nl a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
   }
   @media (max-width: 719px) {

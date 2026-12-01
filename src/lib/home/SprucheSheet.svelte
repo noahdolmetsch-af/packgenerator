@@ -199,7 +199,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .head .nm {
@@ -234,7 +234,7 @@
     border: 0;
     background: none;
     padding: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font: inherit;
     font-size: var(--fs-small);
@@ -250,7 +250,7 @@
   .own-in {
     width: 100%;
     box-sizing: border-box;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 10px;

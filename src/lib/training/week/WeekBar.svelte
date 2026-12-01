@@ -121,7 +121,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-radius: 999px;
     text-decoration: none;
   }
@@ -134,7 +134,7 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 999px;

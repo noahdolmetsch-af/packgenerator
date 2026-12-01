@@ -149,7 +149,7 @@
   .hint { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-small); }
   .hint :global(svg) { flex: none; margin-top: 2px; }
   .mv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; color: var(--ink-2); font-size: var(--fs-small); }
-  .mv select { flex: 1 1 10em; min-width: 0; min-height: 44px; }
+  .mv select { flex: 1 1 10em; min-width: 0; min-height: var(--tap); }
   .sf { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .sf .btn-link { margin-right: auto; }
   @media (max-width: 719px) {

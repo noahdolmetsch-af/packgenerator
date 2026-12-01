@@ -67,7 +67,7 @@
   }
   .dpn-acts :global(.btn),
   .dpn-learn :global(.btn) {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .dpn-acts :global(.btn[aria-pressed='true']) {
     border-color: var(--hi);

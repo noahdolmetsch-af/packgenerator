@@ -106,7 +106,7 @@
     justify-content: center;
     gap: 6px;
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     border-radius: 8px;
     background: none;

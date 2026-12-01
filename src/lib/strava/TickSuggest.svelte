@@ -65,7 +65,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .m {
     flex: 1;
@@ -79,7 +79,7 @@
     white-space: nowrap;
   }
   .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   @media (max-width: 420px) {
     .ts-lbl {

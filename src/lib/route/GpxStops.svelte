@@ -85,7 +85,7 @@
   }
   .gs-chip {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -101,6 +101,6 @@
   }
   .btn.sm {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

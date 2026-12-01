@@ -121,7 +121,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .zf-edit {
     list-style: none;

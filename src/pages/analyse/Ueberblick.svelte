@@ -482,7 +482,7 @@
   }
   @media (pointer: coarse) {
     .rrow {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .rrow:hover,

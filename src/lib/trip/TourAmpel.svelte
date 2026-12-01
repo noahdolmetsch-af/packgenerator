@@ -75,7 +75,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
   }
@@ -113,7 +113,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 2px 10px;
     border: 0;
     border-radius: 10px;

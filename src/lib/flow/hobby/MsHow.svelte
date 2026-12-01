@@ -46,7 +46,7 @@
   summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     font-weight: 600;
     font-size: var(--fs-body);

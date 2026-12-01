@@ -313,7 +313,7 @@
     align-items: flex-start;
     gap: 8px;
     margin: 12px 0 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .vd-reset {
     margin: 8px 0 0;

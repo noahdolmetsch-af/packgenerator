@@ -414,7 +414,7 @@
     align-items: center;
     gap: var(--sp-2);
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-2) var(--sp-3);
     border: 0;
     background: none;
@@ -466,7 +466,7 @@
     background: var(--paper-2);
   }
   .fzi-check .fz-row {
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
 </style>

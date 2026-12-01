@@ -151,7 +151,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
     color: var(--ink-2);

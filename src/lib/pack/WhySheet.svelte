@@ -111,7 +111,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .none {
@@ -131,7 +131,7 @@
     border-top: 1px solid var(--line);
   }
   .foot .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   @media (max-width: 719px) {

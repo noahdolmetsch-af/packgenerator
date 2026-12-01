@@ -89,6 +89,6 @@
 </dialog>
 
 <style>
-  .chk { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; min-height: var(--tap); }
   .chk span { overflow-wrap: break-word; min-width: 0; }
 </style>

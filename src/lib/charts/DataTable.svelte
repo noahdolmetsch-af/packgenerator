@@ -62,6 +62,6 @@
   }
   .more {
     margin-top: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

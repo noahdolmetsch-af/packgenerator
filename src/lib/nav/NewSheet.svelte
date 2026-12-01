@@ -212,7 +212,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 12px 0 4px;
     padding: 6px 12px;
     border: 1.5px solid var(--bad);
@@ -240,7 +240,7 @@
     gap: 6px;
   }
   .qchip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid var(--line);
     border-radius: 99px;

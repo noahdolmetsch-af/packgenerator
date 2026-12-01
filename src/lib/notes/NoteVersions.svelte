@@ -74,7 +74,7 @@
   .vo {
     display: grid;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border: 0;
     background: none;

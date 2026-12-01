@@ -334,7 +334,7 @@
   .rrow .sel {
     flex: 1 1 140px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rrow .sel + .sel {
     flex: 0 1 110px;
@@ -351,7 +351,7 @@
   }
   .lim .inp {
     width: 88px;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: center;
   }
   .unit {
@@ -420,7 +420,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
   }
   .its li + li {
@@ -461,7 +461,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     margin-top: 12px;
     padding: 6px 0;
     border: 0;
@@ -495,7 +495,7 @@
   }
   .reset {
     margin-right: auto;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   @media (max-width: 719px) {
     .foot .btn.hi {

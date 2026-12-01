@@ -156,7 +156,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 14px;
     list-style: none;
     cursor: pointer;

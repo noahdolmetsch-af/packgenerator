@@ -177,7 +177,7 @@
   .hint { color: var(--ink-3); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
   .chip { display: inline-flex; align-items: center; min-height: 32px; max-width: 100%; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: var(--fs-small); overflow-wrap: break-word; }
-  .chip.lnk { min-height: 44px; text-decoration: none; }
+  .chip.lnk { min-height: var(--tap); text-decoration: none; }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
   @media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; } }
   .side { display: grid; gap: var(--sp-4); min-width: 0; }

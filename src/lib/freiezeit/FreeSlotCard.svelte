@@ -139,6 +139,6 @@
     gap: 8px;
   }
   .fz-acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

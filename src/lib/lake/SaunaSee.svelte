@@ -92,10 +92,10 @@
   .ss-sc.warm { color: var(--ok); }
   .ss-sc.icy { color: var(--ink); }
   .ss-b { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .ss-btn { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  .ss-btn { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
   .ss-btn[aria-pressed='true'] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
   .ss-btn:disabled { opacity: 0.6; cursor: default; }
   .ss-btn:focus-visible, .ss-hide:focus-visible { outline: var(--focus-ring); }
   .ss-stat { margin: 0; color: var(--ink-2); font-size: var(--fs-tiny); }
-  .ss-hide { justify-self: start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--ink-3); font: inherit; font-size: var(--fs-tiny); text-decoration: underline; cursor: pointer; }
+  .ss-hide { justify-self: start; min-height: var(--tap); border: 0; background: none; padding: 0; color: var(--ink-3); font: inherit; font-size: var(--fs-tiny); text-decoration: underline; cursor: pointer; }
 </style>

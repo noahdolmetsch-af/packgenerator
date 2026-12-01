@@ -51,7 +51,7 @@
   gap: 6px;
 }
 .rc-chip {
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 52px;
+  min-height: var(--row-m);
   padding: 4px 0;
   min-width: 0;
   /* Gesamttest 20.10.2026 C9 / Design 4: a row that is a link is a row with ›, not an underlined title */
@@ -227,7 +227,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;

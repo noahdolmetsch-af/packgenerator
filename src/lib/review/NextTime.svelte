@@ -106,7 +106,7 @@
     align-items: baseline;
     gap: 2px 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 10px 0;
     border: 0;
     background: none;
@@ -145,7 +145,7 @@
   .ed select,
   .add select {
     flex: 0 1 auto;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
   }
   .acts {
@@ -153,7 +153,7 @@
     gap: 6px;
   }
   .acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     gap: 4px;
   }
@@ -161,7 +161,7 @@
     border-top: 1px solid var(--line);
   }
   .add .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     gap: 4px;
   }
   .sg {
@@ -174,7 +174,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px dashed var(--line-strong);
     border-radius: 999px;

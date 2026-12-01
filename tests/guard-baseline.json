@@ -9,9 +9,11 @@
       "shadow": 2
     },
     "src/booking/Book.svelte": {
+      "breite": 2,
       "radius": 3
     },
     "src/booking/Wish.svelte": {
+      "breite": 2,
       "radius": 1
     },
     "src/lib/DataPanel.svelte": {
@@ -19,19 +21,31 @@
     },
     "src/lib/DemoBar.svelte": {
       "colour": 3,
+      "dichte": 2,
       "radius": 1
     },
     "src/lib/QuickNote.svelte": {
       "radius": 1
     },
+    "src/lib/abfragen/AnswerInput.svelte": {
+      "breite": 1
+    },
     "src/lib/abfragen/Auswertung.svelte": {
       "radius": 3
     },
+    "src/lib/abfragen/IntervalPick.svelte": {
+      "dichte": 1
+    },
     "src/lib/abfragen/ab.css": {
+      "breite": 2,
+      "dichte": 1,
       "radius": 2
     },
     "src/lib/agenda/WeekGrid.svelte": {
       "radius": 3
+    },
+    "src/lib/alltag/CookMode.svelte": {
+      "breite": 1
     },
     "src/lib/alltag/Einkauf.svelte": {
       "radius": 1
@@ -40,6 +54,7 @@
       "radius": 1
     },
     "src/lib/anpassen/EditRows.svelte": {
+      "dichte": 1,
       "radius": 1,
       "shadow": 1
     },
@@ -50,9 +65,11 @@
       "radius": 1
     },
     "src/lib/bedarf/NeedsSheet.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/bikes/BagSheet.svelte": {
+      "dichte": 2,
       "radius": 1
     },
     "src/lib/bikes/BikeCards.svelte": {
@@ -76,21 +93,29 @@
       "shadow": 1
     },
     "src/lib/bikes/GarminPage.svelte": {
+      "dichte": 1,
       "radius": 2
     },
     "src/lib/bikes/GarminPages.svelte": {
+      "dichte": 2,
       "radius": 1
     },
     "src/lib/bikes/RetireSheet.svelte": {
       "radius": 1
     },
     "src/lib/bikes/RigLog.svelte": {
+      "dichte": 2,
       "radius": 5
     },
+    "src/lib/bikes/RigLogDialog.svelte": {
+      "dichte": 1
+    },
     "src/lib/bikes/RigPlan.svelte": {
+      "dichte": 1,
       "radius": 2
     },
     "src/lib/bikes/RigTab.svelte": {
+      "dichte": 1,
       "radius": 3,
       "shadow": 1
     },
@@ -104,15 +129,24 @@
       "radius": 2
     },
     "src/lib/bikes/SetupDetail.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/bikes/SetupDrawing.svelte": {
+      "breite": 1,
       "radius": 2
+    },
+    "src/lib/bikes/SetupFold.svelte": {
+      "dichte": 1
     },
     "src/lib/bikes/SetupTab.svelte": {
       "colour": 2,
+      "dichte": 2,
       "radius": 1,
       "shadow": 2
+    },
+    "src/lib/bikes/SheetFolder.svelte": {
+      "dichte": 1
     },
     "src/lib/bikes/SheetMore.svelte": {
       "radius": 4,
@@ -123,6 +157,7 @@
       "shadow": 1
     },
     "src/lib/bikes/ValueCard.svelte": {
+      "dichte": 1,
       "radius": 3
     },
     "src/lib/bikes/ValuesPage.svelte": {
@@ -144,9 +179,11 @@
       "shadow": 1
     },
     "src/lib/bikes/standardvelo.css": {
+      "dichte": 1,
       "radius": 3
     },
     "src/lib/bikes/velo-dlg.css": {
+      "dichte": 1,
       "radius": 2,
       "shadow": 1
     },
@@ -164,9 +201,11 @@
     },
     "src/lib/care/BikeCare.svelte": {
       "colour": 2,
+      "dichte": 1,
       "radius": 5
     },
     "src/lib/care/CareOverview.svelte": {
+      "dichte": 2,
       "radius": 1
     },
     "src/lib/care/CarePlanCard.svelte": {
@@ -180,13 +219,20 @@
     "src/lib/care/CareTab.svelte": {
       "shadow": 1
     },
+    "src/lib/care/ChainRotation.svelte": {
+      "dichte": 1
+    },
     "src/lib/care/GhostCamera.svelte": {
       "radius": 3
     },
     "src/lib/care/GlanceCard.svelte": {
       "radius": 3
     },
+    "src/lib/care/GriffMore.svelte": {
+      "dichte": 1
+    },
     "src/lib/care/KmBook.svelte": {
+      "dichte": 1,
       "radius": 1,
       "shadow": 1
     },
@@ -195,6 +241,9 @@
     },
     "src/lib/care/KmImport.svelte": {
       "radius": 1
+    },
+    "src/lib/care/NoiseCard.svelte": {
+      "dichte": 1
     },
     "src/lib/care/OrderDialog.svelte": {
       "colour": 4,
@@ -208,6 +257,9 @@
     },
     "src/lib/care/SellPage.svelte": {
       "radius": 1
+    },
+    "src/lib/care/StartPointDialog.svelte": {
+      "breite": 1
     },
     "src/lib/care/StartValues.svelte": {
       "radius": 1
@@ -231,10 +283,14 @@
       "radius": 1
     },
     "src/lib/care/WearPage.svelte": {
+      "dichte": 5,
       "radius": 1
     },
     "src/lib/care/WearPhotos.svelte": {
       "radius": 2
+    },
+    "src/lib/care/griff.css": {
+      "dichte": 2
     },
     "src/lib/challenges/ZielCard.svelte": {
       "radius": 1
@@ -251,9 +307,15 @@
     "src/lib/debrief/HeartZones.svelte": {
       "radius": 1
     },
+    "src/lib/debrief/Kurz.svelte": {
+      "dichte": 1
+    },
     "src/lib/debrief/Pace.svelte": {
       "radius": 3,
       "shadow": 2
+    },
+    "src/lib/debrief/PaceGrid.svelte": {
+      "dichte": 1
     },
     "src/lib/draw/DrawSheet.svelte": {
       "shadow": 1
@@ -264,6 +326,9 @@
     "src/lib/dreams/DreamsDoneLine.svelte": {
       "radius": 1
     },
+    "src/lib/dreams/DreamsMap.svelte": {
+      "breite": 1
+    },
     "src/lib/drop/DropLayer.svelte": {
       "radius": 1
     },
@@ -272,6 +337,9 @@
     },
     "src/lib/eingabe/InputBar.svelte": {
       "radius": 1
+    },
+    "src/lib/einzeln/OwnViews.svelte": {
+      "breite": 1
     },
     "src/lib/equipment/MainSheet.svelte": {
       "radius": 2
@@ -289,6 +357,7 @@
       "radius": 1
     },
     "src/lib/flow/ActEditor.svelte": {
+      "breite": 1,
       "radius": 4
     },
     "src/lib/flow/ActIcon.svelte": {
@@ -298,6 +367,7 @@
       "shadow": 2
     },
     "src/lib/flow/MedStartSheet.svelte": {
+      "dichte": 2,
       "radius": 2
     },
     "src/lib/flow/MinInput.svelte": {
@@ -312,16 +382,24 @@
     "src/lib/flow/PlaceSheet.svelte": {
       "radius": 2
     },
+    "src/lib/flow/Rings.svelte": {
+      "dichte": 1
+    },
     "src/lib/flow/RuhetagHint.svelte": {
       "radius": 1
     },
     "src/lib/flow/TickGrid.svelte": {
+      "dichte": 3,
       "radius": 1
     },
     "src/lib/flow/TimerSheet.svelte": {
       "radius": 2
     },
+    "src/lib/flow/ToneSetting.svelte": {
+      "dichte": 1
+    },
     "src/lib/flow/WeekDetail.svelte": {
+      "breite": 1,
       "radius": 2
     },
     "src/lib/flow/WeekGoals.svelte": {
@@ -355,12 +433,15 @@
       "radius": 1
     },
     "src/lib/flow/form/FormTeile.svelte": {
+      "dichte": 1,
       "radius": 3
     },
     "src/lib/flow/form/FormTour.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/flow/form/FormVerlauf.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/flow/garmin/Focus.svelte": {
@@ -379,6 +460,7 @@
       "radius": 1
     },
     "src/lib/flow/hobby/SessionView.svelte": {
+      "breite": 2,
       "radius": 1,
       "shadow": 1
     },
@@ -389,9 +471,11 @@
       "radius": 1
     },
     "src/lib/flow/kit/MsRows.svelte": {
+      "dichte": 1,
       "radius": 2
     },
     "src/lib/frei/Geteilt.svelte": {
+      "breite": 1,
       "radius": 1
     },
     "src/lib/frei/Reise.svelte": {
@@ -401,24 +485,29 @@
       "radius": 3
     },
     "src/lib/freunde/freunde.css": {
+      "breite": 1,
+      "dichte": 1,
       "radius": 5
     },
     "src/lib/gear/FavBlockSheet.svelte": {
       "radius": 3
     },
     "src/lib/gear/FavStar.svelte": {
+      "dichte": 2,
       "radius": 1
     },
     "src/lib/gear/GearRow.svelte": {
       "radius": 2
     },
     "src/lib/gear/ItemDialog.svelte": {
+      "dichte": 1,
       "radius": 5
     },
     "src/lib/gear/ItemLife.svelte": {
       "radius": 2
     },
     "src/lib/gear/MatCard.svelte": {
+      "dichte": 1,
       "radius": 1,
       "shadow": 1
     },
@@ -427,6 +516,7 @@
       "radius": 3
     },
     "src/lib/gear/ReviewMode.svelte": {
+      "breite": 2,
       "global": 1
     },
     "src/lib/gear/RuleSheet.svelte": {
@@ -434,6 +524,7 @@
       "shadow": 1
     },
     "src/lib/gear/WeighMode.svelte": {
+      "breite": 1,
       "global": 2,
       "radius": 3
     },
@@ -444,10 +535,14 @@
       "radius": 4
     },
     "src/lib/heat/HeatMap.svelte": {
+      "dichte": 1,
       "shadow": 1
     },
     "src/lib/hinweise/LeiserFrage.svelte": {
       "radius": 1
+    },
+    "src/lib/home/ActsTile.svelte": {
+      "dichte": 1
     },
     "src/lib/home/AktivTile.svelte": {
       "radius": 1
@@ -456,6 +551,7 @@
       "radius": 4
     },
     "src/lib/home/BikeCards.svelte": {
+      "dichte": 1,
       "fontsize": 3
     },
     "src/lib/home/BodySheet.svelte": {
@@ -474,6 +570,9 @@
     "src/lib/home/HabitCard.svelte": {
       "radius": 1
     },
+    "src/lib/home/HakenBlock.svelte": {
+      "dichte": 1
+    },
     "src/lib/home/IdeenZeile.svelte": {
       "radius": 1
     },
@@ -482,6 +581,7 @@
       "shadow": 2
     },
     "src/lib/home/KmCard.svelte": {
+      "dichte": 1,
       "radius": 1,
       "shadow": 1
     },
@@ -493,6 +593,9 @@
     },
     "src/lib/home/OutdoorCard.svelte": {
       "radius": 1
+    },
+    "src/lib/home/PinsTile.svelte": {
+      "dichte": 1
     },
     "src/lib/home/PullRefresh.svelte": {
       "radius": 1,
@@ -511,16 +614,24 @@
     "src/lib/home/TagesKarte.svelte": {
       "radius": 3
     },
+    "src/lib/home/TileCatalog.svelte": {
+      "dichte": 1
+    },
     "src/lib/home/TileHead.svelte": {
       "radius": 1
     },
     "src/lib/home/Wall.svelte": {
+      "dichte": 1,
       "radius": 5,
       "shadow": 1
     },
     "src/lib/home/WearToday.svelte": {
+      "dichte": 4,
       "global": 2,
       "radius": 1
+    },
+    "src/lib/home/WeighTile.svelte": {
+      "dichte": 1
     },
     "src/lib/home/WochenKarte.svelte": {
       "radius": 1
@@ -532,9 +643,11 @@
       "radius": 1
     },
     "src/lib/home/heute/Ende.svelte": {
+      "breite": 1,
       "fontsize": 2
     },
     "src/lib/home/heute/Gruss.svelte": {
+      "breite": 1,
       "fontsize": 2
     },
     "src/lib/home/heute/JetztKarte.svelte": {
@@ -548,8 +661,17 @@
       "global": 1,
       "radius": 1
     },
+    "src/lib/ich/ich.css": {
+      "dichte": 1
+    },
+    "src/lib/ichideen/ToolResults.svelte": {
+      "breite": 1
+    },
     "src/lib/inbox/FileSheet.svelte": {
       "radius": 2
+    },
+    "src/lib/inbox/SortRound.svelte": {
+      "breite": 1
     },
     "src/lib/inspect/HowTo.svelte": {
       "radius": 1
@@ -598,11 +720,21 @@
     "src/lib/kurse/Entscheidung.svelte": {
       "radius": 1
     },
+    "src/lib/kurse/GoldTabelle.svelte": {
+      "dichte": 2
+    },
+    "src/lib/kurse/Zeitraum.svelte": {
+      "dichte": 1
+    },
     "src/lib/lernen/Beobachtungen.svelte": {
       "radius": 2
     },
     "src/lib/lernen/ObsDetail.svelte": {
+      "breite": 1,
       "radius": 2
+    },
+    "src/lib/lernen/QuizEveRow.svelte": {
+      "dichte": 1
     },
     "src/lib/lernen/QuizOwnSheet.svelte": {
       "radius": 1
@@ -649,6 +781,9 @@
     },
     "src/lib/live/WayRating.svelte": {
       "radius": 1
+    },
+    "src/lib/live/event.css": {
+      "dichte": 1
     },
     "src/lib/localai/LocalAiSettings.svelte": {
       "radius": 2
@@ -704,10 +839,14 @@
       "radius": 1
     },
     "src/lib/map/PoiPanel.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/map/WxTimeline.svelte": {
       "radius": 1
+    },
+    "src/lib/med/PlaylistCard.svelte": {
+      "dichte": 1
     },
     "src/lib/merken/KindSheet.svelte": {
       "radius": 2,
@@ -723,6 +862,7 @@
       "radius": 1
     },
     "src/lib/merken/TodoSheet.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/mini/DateEdit.svelte": {
@@ -778,9 +918,11 @@
       "radius": 1
     },
     "src/lib/nav/MiniBar.svelte": {
+      "breite": 1,
       "radius": 2
     },
     "src/lib/nav/NewSheet.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/nav/PlaceBar.svelte": {
@@ -833,6 +975,9 @@
     "src/lib/pack/BikeChoice.svelte": {
       "radius": 1
     },
+    "src/lib/pack/CalmPack.svelte": {
+      "breite": 1
+    },
     "src/lib/pack/DazuSheet.svelte": {
       "radius": 1
     },
@@ -840,6 +985,7 @@
       "radius": 1
     },
     "src/lib/pack/NotPacked.svelte": {
+      "dichte": 1,
       "radius": 2,
       "shadow": 1
     },
@@ -851,6 +997,7 @@
       "radius": 2
     },
     "src/lib/pack/PackDay.svelte": {
+      "dichte": 1,
       "radius": 2,
       "shadow": 1
     },
@@ -861,12 +1008,25 @@
     "src/lib/pack/PlaceSuggest.svelte": {
       "radius": 1
     },
+    "src/lib/pack/ReadAloud.svelte": {
+      "breite": 1
+    },
     "src/lib/pack/SetupPick.svelte": {
       "radius": 2,
       "shadow": 1
     },
+    "src/lib/pack/ShopList.svelte": {
+      "breite": 1
+    },
     "src/lib/pack/SkiSeasonStart.svelte": {
       "radius": 1
+    },
+    "src/lib/pack/StarterList.svelte": {
+      "breite": 1
+    },
+    "src/lib/pack/SwapSheet.svelte": {
+      "breite": 1,
+      "dichte": 1
     },
     "src/lib/pack/TripDialog.svelte": {
       "radius": 2
@@ -881,8 +1041,12 @@
       "radius": 1
     },
     "src/lib/pack/calm-pack.css": {
+      "breite": 1,
       "radius": 2,
       "shadow": 1
+    },
+    "src/lib/paesse/Paesse.svelte": {
+      "breite": 1
     },
     "src/lib/paesse/Passschild.svelte": {
       "radius": 1
@@ -915,21 +1079,32 @@
       "radius": 1
     },
     "src/lib/pay/PayReports.svelte": {
+      "breite": 1,
       "radius": 2
     },
+    "src/lib/pay/ShotResult.svelte": {
+      "breite": 1
+    },
     "src/lib/pay/StatementResult.svelte": {
+      "breite": 1,
       "radius": 1
     },
     "src/lib/probe/DoorCheck.svelte": {
       "radius": 1
     },
     "src/lib/probe/ProbePage.svelte": {
+      "breite": 2,
       "radius": 1
     },
+    "src/lib/probe/ProbeRow.svelte": {
+      "dichte": 1
+    },
     "src/lib/race/AtlasFilters.svelte": {
+      "dichte": 1,
       "radius": 3
     },
     "src/lib/race/AtlasList.svelte": {
+      "dichte": 1,
       "radius": 4
     },
     "src/lib/race/AtlasMap.svelte": {
@@ -939,7 +1114,11 @@
     "src/lib/race/BikeCountdown.svelte": {
       "radius": 1
     },
+    "src/lib/race/Briefing.svelte": {
+      "breite": 1
+    },
     "src/lib/race/Check.svelte": {
+      "breite": 1,
       "radius": 1
     },
     "src/lib/race/Climbs.svelte": {
@@ -955,9 +1134,11 @@
       "radius": 1
     },
     "src/lib/remind/RemindCard.svelte": {
+      "breite": 1,
       "radius": 2
     },
     "src/lib/review/Group.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/review/HeartPower.svelte": {
@@ -967,7 +1148,14 @@
       "radius": 2
     },
     "src/lib/review/InZahlen.svelte": {
+      "dichte": 2,
       "radius": 4
+    },
+    "src/lib/review/Learned.svelte": {
+      "breite": 1
+    },
+    "src/lib/review/PastColumns.svelte": {
+      "dichte": 1
     },
     "src/lib/review/TripSaved.svelte": {
       "radius": 1
@@ -975,8 +1163,18 @@
     "src/lib/review/UndoToast.svelte": {
       "shadow": 1
     },
+    "src/lib/review/review.css": {
+      "dichte": 2
+    },
     "src/lib/route/RouteClimbs.svelte": {
       "radius": 2
+    },
+    "src/lib/ruhig/CalmHome.svelte": {
+      "breite": 1
+    },
+    "src/lib/sammlung/Wand.svelte": {
+      "breite": 1,
+      "dichte": 1
     },
     "src/lib/sk/SkToast.svelte": {
       "shadow": 1
@@ -992,6 +1190,7 @@
       "shadow": 1
     },
     "src/lib/ski/ski.css": {
+      "dichte": 2,
       "radius": 5
     },
     "src/lib/spielerplus/SportDates.svelte": {
@@ -1001,12 +1200,18 @@
       "radius": 1
     },
     "src/lib/sportpage/sport.css": {
+      "breite": 1,
       "radius": 8
     },
     "src/lib/sports.css": {
+      "dichte": 1,
       "radius": 2
     },
+    "src/lib/spur/RecordView.svelte": {
+      "dichte": 1
+    },
     "src/lib/spur/TourMap.svelte": {
+      "dichte": 1,
       "shadow": 2
     },
     "src/lib/stand/CancelSteps.svelte": {
@@ -1021,10 +1226,17 @@
     "src/lib/stand/WaitingGroup.svelte": {
       "radius": 1
     },
+    "src/lib/strava/StravaCheck.svelte": {
+      "dichte": 1
+    },
     "src/lib/strava/StravaConnect.svelte": {
       "radius": 1
     },
+    "src/lib/strava/StravaFriends.svelte": {
+      "dichte": 1
+    },
     "src/lib/strava/StravaPage.svelte": {
+      "dichte": 3,
       "radius": 2
     },
     "src/lib/strava/ZoneBar.svelte": {
@@ -1052,13 +1264,23 @@
       "radius": 1
     },
     "src/lib/testdata/TestDataSheet.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/timer/TimerFloat.svelte": {
       "shadow": 1
     },
+    "src/lib/tools/Ablage.svelte": {
+      "breite": 1
+    },
+    "src/lib/tools/Calc.svelte": {
+      "dichte": 1
+    },
     "src/lib/tools/Markup.svelte": {
       "radius": 1
+    },
+    "src/lib/tools/tools.css": {
+      "dichte": 1
     },
     "src/lib/tour/TourHost.svelte": {
       "radius": 2,
@@ -1083,8 +1305,18 @@
     "src/lib/touren/PackBand.svelte": {
       "radius": 2
     },
+    "src/lib/touren/strava/StravaAnalysis.svelte": {
+      "breite": 1,
+      "dichte": 2
+    },
+    "src/lib/touren/strava/StravaOverview.svelte": {
+      "breite": 1
+    },
     "src/lib/touren/tour/RouteChart.svelte": {
       "radius": 1
+    },
+    "src/lib/touren/tour/TourAnalysis.svelte": {
+      "breite": 1
     },
     "src/lib/tourenb/IntentStep.svelte": {
       "radius": 1
@@ -1101,11 +1333,17 @@
     "src/lib/tourenc/MemoryTripSheet.svelte": {
       "radius": 1
     },
+    "src/lib/tourenc/ReachChips.svelte": {
+      "dichte": 1
+    },
     "src/lib/tourenc/SplitCard.svelte": {
       "radius": 1
     },
     "src/lib/tourenc/VoiceDebrief.svelte": {
       "radius": 1
+    },
+    "src/lib/tourenpass/Tourenpass.svelte": {
+      "breite": 1
     },
     "src/lib/tourlernen/PostcardSheet.svelte": {
       "shadow": 1
@@ -1120,6 +1358,7 @@
       "shadow": 1
     },
     "src/lib/training/AnaSheet.svelte": {
+      "breite": 1,
       "radius": 1,
       "shadow": 1
     },
@@ -1147,6 +1386,9 @@
     "src/lib/training/plans/FeelAsk.svelte": {
       "radius": 1
     },
+    "src/lib/training/plans/FeelPick.svelte": {
+      "dichte": 1
+    },
     "src/lib/training/plans/NextWeek.svelte": {
       "radius": 1
     },
@@ -1167,10 +1409,15 @@
       "radius": 2
     },
     "src/lib/trip/CheckEdit.svelte": {
+      "dichte": 1,
       "shadow": 1
     },
     "src/lib/trip/CheckSheet.svelte": {
+      "dichte": 1,
       "radius": 2
+    },
+    "src/lib/trip/EndTripSheet.svelte": {
+      "breite": 1
     },
     "src/lib/trip/InProgress.svelte": {
       "colour": 2,
@@ -1181,6 +1428,9 @@
     "src/lib/trip/ProgressRows.svelte": {
       "radius": 3,
       "shadow": 1
+    },
+    "src/lib/trip/ReopenSheet.svelte": {
+      "breite": 1
     },
     "src/lib/trip/TourAmpel.svelte": {
       "radius": 1
@@ -1194,20 +1444,30 @@
     "src/lib/ui/AllHere.svelte": {
       "radius": 1
     },
+    "src/lib/ui/ChipChoice.svelte": {
+      "dichte": 1
+    },
     "src/lib/ui/DeleteSheet.svelte": {
       "radius": 1
     },
     "src/lib/ui/Empty.svelte": {
       "shadow": 1
     },
+    "src/lib/ui/ErrorPage.svelte": {
+      "breite": 1
+    },
     "src/lib/ui/Help.svelte": {
       "radius": 1
+    },
+    "src/lib/ui/Interstitial.svelte": {
+      "breite": 1
     },
     "src/lib/ui/Lightbox.svelte": {
       "colour": 9,
       "radius": 2
     },
     "src/lib/ui/ListTable.svelte": {
+      "dichte": 1,
       "radius": 1,
       "shadow": 1
     },
@@ -1215,7 +1475,11 @@
       "radius": 5,
       "shadow": 2
     },
+    "src/lib/ui/NotFound.svelte": {
+      "breite": 1
+    },
     "src/lib/ui/OptionButton.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/ui/PasstHier.svelte": {
@@ -1233,7 +1497,11 @@
     "src/lib/ui/RowMenu.svelte": {
       "shadow": 1
     },
+    "src/lib/ui/SearchSelect.svelte": {
+      "dichte": 1
+    },
     "src/lib/ui/Section.svelte": {
+      "dichte": 2,
       "radius": 1
     },
     "src/lib/ui/Seg.svelte": {
@@ -1246,6 +1514,9 @@
     "src/lib/ui/SortGrip.svelte": {
       "radius": 1
     },
+    "src/lib/ui/StepBar.svelte": {
+      "dichte": 1
+    },
     "src/lib/ui/daumen.css": {
       "shadow": 1
     },
@@ -1253,6 +1524,7 @@
       "radius": 1
     },
     "src/lib/unterwegs/unterwegs.css": {
+      "dichte": 1,
       "radius": 1
     },
     "src/lib/vision/PackPhoto.svelte": {
@@ -1275,9 +1547,12 @@
       "radius": 1
     },
     "src/lib/werkstatt/ReceiptSplit.svelte": {
+      "dichte": 1,
       "radius": 3
     },
     "src/lib/werkstatt/RoundsPage.svelte": {
+      "breite": 1,
+      "dichte": 4,
       "radius": 1
     },
     "src/lib/wetter/FensterBox.svelte": {
@@ -1325,16 +1600,44 @@
     "src/lib/yoga/YogaCard.svelte": {
       "radius": 2
     },
+    "src/pages/Abfahrt.svelte": {
+      "breite": 1
+    },
+    "src/pages/Abfragen.svelte": {
+      "dichte": 2
+    },
     "src/pages/Agenda.svelte": {
       "radius": 2
+    },
+    "src/pages/AiProjects.svelte": {
+      "breite": 1
     },
     "src/pages/Analyse.svelte": {
       "radius": 1
     },
     "src/pages/AppMap.svelte": {
+      "breite": 1,
       "radius": 1
     },
+    "src/pages/Assistent.svelte": {
+      "breite": 1
+    },
+    "src/pages/AuswertenHeute.svelte": {
+      "breite": 1,
+      "dichte": 1
+    },
+    "src/pages/AuswertenVerlauf.svelte": {
+      "breite": 1
+    },
+    "src/pages/AuswertenWoche.svelte": {
+      "breite": 1
+    },
+    "src/pages/Auswertung.svelte": {
+      "breite": 1
+    },
     "src/pages/Between.svelte": {
+      "breite": 3,
+      "dichte": 2,
       "radius": 3,
       "shadow": 1
     },
@@ -1342,21 +1645,30 @@
       "radius": 1
     },
     "src/pages/BlockCheck.svelte": {
+      "breite": 1,
       "radius": 3,
       "shadow": 1
     },
     "src/pages/Blocks.svelte": {
+      "breite": 1,
       "radius": 2,
       "shadow": 1
     },
     "src/pages/Check.svelte": {
       "radius": 2
     },
+    "src/pages/CheckInsights.svelte": {
+      "breite": 1
+    },
     "src/pages/Checks.svelte": {
       "radius": 1
     },
     "src/pages/Chronik.svelte": {
+      "breite": 1,
       "radius": 1
+    },
+    "src/pages/Compass.svelte": {
+      "breite": 1
     },
     "src/pages/Debrief.svelte": {
       "global": 1
@@ -1369,10 +1681,15 @@
       "radius": 1
     },
     "src/pages/Dreams.svelte": {
+      "breite": 1,
       "radius": 1
     },
     "src/pages/Equipment.svelte": {
+      "dichte": 1,
       "radius": 4
+    },
+    "src/pages/Erkenntnisse.svelte": {
+      "breite": 1
     },
     "src/pages/Favorites.svelte": {
       "radius": 2,
@@ -1381,7 +1698,12 @@
     "src/pages/Features.svelte": {
       "radius": 4
     },
+    "src/pages/Fragen.svelte": {
+      "breite": 1
+    },
     "src/pages/Gear.svelte": {
+      "breite": 1,
+      "dichte": 2,
       "radius": 10,
       "shadow": 4
     },
@@ -1390,50 +1712,97 @@
       "radius": 7,
       "shadow": 1
     },
+    "src/pages/Gelernt.svelte": {
+      "breite": 1
+    },
+    "src/pages/Gruppe.svelte": {
+      "breite": 1
+    },
     "src/pages/Handbook.svelte": {
+      "breite": 1,
       "radius": 1
     },
     "src/pages/Heatmap.svelte": {
       "radius": 1
+    },
+    "src/pages/Hinweise.svelte": {
+      "breite": 1
     },
     "src/pages/Home.svelte": {
       "fontsize": 2,
       "radius": 1,
       "shadow": 1
     },
+    "src/pages/Hueter.svelte": {
+      "breite": 1
+    },
     "src/pages/Inbox.svelte": {
       "shadow": 1
     },
+    "src/pages/Invoices.svelte": {
+      "breite": 3
+    },
+    "src/pages/Karte.svelte": {
+      "breite": 1
+    },
+    "src/pages/Kurse.svelte": {
+      "breite": 1
+    },
+    "src/pages/Lend.svelte": {
+      "dichte": 1
+    },
+    "src/pages/ListPage.svelte": {
+      "breite": 1
+    },
     "src/pages/Lists.svelte": {
+      "breite": 1,
       "radius": 1
     },
     "src/pages/Live.svelte": {
+      "breite": 1,
       "radius": 4,
       "shadow": 20
     },
     "src/pages/Look.svelte": {
+      "breite": 1,
       "radius": 4,
       "shadow": 1
     },
+    "src/pages/Me.svelte": {
+      "dichte": 1
+    },
     "src/pages/Merken.svelte": {
+      "breite": 1,
+      "dichte": 1,
       "radius": 5,
       "shadow": 1
     },
     "src/pages/MiniTools.svelte": {
+      "breite": 1,
       "radius": 4
     },
     "src/pages/Mitmachen.svelte": {
+      "breite": 1,
       "radius": 2
     },
     "src/pages/Neuland.svelte": {
+      "dichte": 2,
       "radius": 1
     },
+    "src/pages/NoteContext.svelte": {
+      "breite": 1
+    },
     "src/pages/Offers.svelte": {
+      "dichte": 2,
       "radius": 3
     },
     "src/pages/Pack.svelte": {
+      "dichte": 2,
       "radius": 2,
       "shadow": 1
+    },
+    "src/pages/PackCleanup.svelte": {
+      "breite": 1
     },
     "src/pages/PastTrips.svelte": {
       "radius": 1,
@@ -1443,14 +1812,28 @@
       "radius": 1
     },
     "src/pages/PayLink.svelte": {
+      "breite": 1,
       "radius": 3
+    },
+    "src/pages/PlantPass.svelte": {
+      "breite": 1
+    },
+    "src/pages/Pros.svelte": {
+      "breite": 1
     },
     "src/pages/Push.svelte": {
       "radius": 1,
       "shadow": 1
     },
+    "src/pages/Quick.svelte": {
+      "breite": 2
+    },
     "src/pages/Quiz.svelte": {
+      "dichte": 2,
       "radius": 1
+    },
+    "src/pages/Regeln.svelte": {
+      "breite": 1
     },
     "src/pages/Reminders.svelte": {
       "radius": 1,
@@ -1465,16 +1848,40 @@
     "src/pages/Routine.svelte": {
       "shadow": 1
     },
+    "src/pages/Ruhig.svelte": {
+      "breite": 1
+    },
     "src/pages/Share.svelte": {
       "colour": 2,
       "radius": 2
     },
+    "src/pages/Shop.svelte": {
+      "breite": 1
+    },
     "src/pages/ShopBuy.svelte": {
+      "breite": 1,
       "radius": 1
     },
+    "src/pages/Spur.svelte": {
+      "breite": 1
+    },
+    "src/pages/SpurLink.svelte": {
+      "breite": 1
+    },
+    "src/pages/SucheSettings.svelte": {
+      "breite": 1
+    },
+    "src/pages/Supplies.svelte": {
+      "breite": 1
+    },
     "src/pages/Tag.svelte": {
+      "breite": 1,
       "radius": 2,
       "shadow": 1
+    },
+    "src/pages/Tagebuch.svelte": {
+      "breite": 3,
+      "dichte": 1
     },
     "src/pages/TemplateEdit.svelte": {
       "radius": 2
@@ -1483,19 +1890,31 @@
       "radius": 2
     },
     "src/pages/TennisFlyer.svelte": {
+      "breite": 1,
+      "dichte": 1,
       "radius": 3
     },
     "src/pages/Timer.svelte": {
+      "dichte": 1,
       "radius": 3
     },
     "src/pages/TimerFaces.svelte": {
       "radius": 1
     },
+    "src/pages/Tools.svelte": {
+      "breite": 4
+    },
     "src/pages/Tour.svelte": {
       "radius": 1
     },
+    "src/pages/Tourpfad.svelte": {
+      "breite": 1
+    },
     "src/pages/Trash.svelte": {
       "radius": 2
+    },
+    "src/pages/TravelLinksPage.svelte": {
+      "breite": 1
     },
     "src/pages/Trips.svelte": {
       "radius": 4,
@@ -1504,21 +1923,36 @@
     "src/pages/TripsCompare.svelte": {
       "radius": 1
     },
+    "src/pages/Vorgaenge.svelte": {
+      "breite": 1
+    },
     "src/pages/Vorschlaege.svelte": {
+      "breite": 1,
       "radius": 4,
       "shadow": 1
     },
     "src/pages/Wardrobe.svelte": {
+      "breite": 1,
       "global": 3,
       "radius": 4,
       "shadow": 4
     },
+    "src/pages/WardrobeSetup.svelte": {
+      "breite": 1
+    },
     "src/pages/WardrobeTryOn.svelte": {
+      "breite": 1,
       "radius": 1
+    },
+    "src/pages/WasKommt.svelte": {
+      "breite": 1
     },
     "src/pages/WasNeu.svelte": {
       "radius": 1,
       "shadow": 1
+    },
+    "src/pages/WebLinks.svelte": {
+      "breite": 1
     },
     "src/pages/Weg.svelte": {
       "radius": 5
@@ -1526,10 +1960,18 @@
     "src/pages/Weight.svelte": {
       "radius": 1
     },
+    "src/pages/WertListe.svelte": {
+      "breite": 1
+    },
     "src/pages/Woche.svelte": {
+      "dichte": 1,
       "radius": 3
     },
+    "src/pages/WocheFerien.svelte": {
+      "breite": 1
+    },
     "src/pages/WochePlanen.svelte": {
+      "breite": 1,
       "radius": 2
     },
     "src/pages/Wohl.svelte": {
@@ -1561,41 +2003,64 @@
       "radius": 1
     },
     "src/pages/flow/Bags.svelte": {
+      "dichte": 1,
       "radius": 4
+    },
+    "src/pages/flow/Challenges.svelte": {
+      "breite": 1
+    },
+    "src/pages/flow/Form.svelte": {
+      "breite": 1
     },
     "src/pages/flow/Geschafft.svelte": {
       "radius": 3
+    },
+    "src/pages/flow/GipfelOrt.svelte": {
+      "breite": 1
     },
     "src/pages/flow/Ideas.svelte": {
       "radius": 3
     },
     "src/pages/flow/MedDone.svelte": {
+      "breite": 1,
+      "dichte": 2,
       "radius": 4
     },
     "src/pages/flow/MedLog.svelte": {
+      "breite": 1,
       "radius": 3
+    },
+    "src/pages/flow/MedMore.svelte": {
+      "dichte": 1
     },
     "src/pages/flow/MedPatterns.svelte": {
       "radius": 3
     },
     "src/pages/flow/MedReview.svelte": {
+      "dichte": 1,
       "radius": 3,
       "shadow": 2
     },
     "src/pages/flow/MedTimer.svelte": {
+      "dichte": 2,
       "radius": 5
     },
     "src/pages/flow/Meditation.svelte": {
+      "dichte": 2,
       "radius": 3
     },
     "src/pages/flow/Milestones.svelte": {
       "radius": 2
     },
     "src/pages/flow/MySports.svelte": {
+      "dichte": 1,
       "radius": 3
     },
     "src/pages/flow/Rest.svelte": {
       "radius": 2
+    },
+    "src/pages/flow/Stats.svelte": {
+      "breite": 1
     },
     "src/pages/flow/Training.svelte": {
       "radius": 2
@@ -1603,7 +2068,11 @@
     "src/pages/flow/TrainingAct.svelte": {
       "radius": 2
     },
+    "src/pages/flow/TrainingPlans.svelte": {
+      "dichte": 1
+    },
     "src/pages/flow/TrainingWeek.svelte": {
+      "dichte": 1,
       "radius": 1
     },
     "src/pages/flow/Trophies.svelte": {
@@ -1619,6 +2088,8 @@
       "radius": 1
     },
     "src/pages/ski/SkiStart.svelte": {
+      "breite": 1,
+      "dichte": 1,
       "radius": 1
     }
   },

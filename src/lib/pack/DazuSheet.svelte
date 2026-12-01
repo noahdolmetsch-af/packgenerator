@@ -118,7 +118,7 @@
     gap: 8px;
   }
   .btns .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fine {
     margin: 8px 0 0;

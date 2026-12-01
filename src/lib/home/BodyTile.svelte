@@ -258,7 +258,7 @@
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font-weight: 600;
     font-size: var(--fs-small);
@@ -295,7 +295,7 @@
   .vals dd.sp {
     grid-area: sp;
     align-self: stretch;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sp svg {
     display: block;
@@ -438,7 +438,7 @@
   .more {
     justify-self: start;
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0;
     padding: 0;
     border: 0;
@@ -461,7 +461,7 @@
     border: 0;
     background: transparent;
     padding: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font: inherit;
     font-weight: 600;
@@ -471,7 +471,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 10px;
     border-radius: 10px;
     background: color-mix(in srgb, var(--hi) 8%, var(--paper));
@@ -500,7 +500,7 @@
     color: var(--hi);
     font-weight: 600;
     font-size: var(--fs-small);
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
   }

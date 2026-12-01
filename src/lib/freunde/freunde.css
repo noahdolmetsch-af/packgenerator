@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 48px;
+  min-height: var(--tap-m);
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -79,7 +79,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 52px;
+  min-height: var(--row-m);
   padding: 10px 12px;
   border: 1px solid var(--card-line, var(--line));
   border-radius: 12px;
@@ -129,7 +129,7 @@
 .fr-in,
 .fr-url,
 .fr-line select {
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -165,7 +165,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--tap);
 }
 .fr-tx {
   flex: 1 1 160px;
@@ -211,7 +211,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--tap);
 }
 .fr-check input {
   width: 22px;
@@ -300,7 +300,7 @@
 }
 .fr-search input {
   flex: 1;
-  min-height: 44px;
+  min-height: var(--tap);
   border: 0;
   background: transparent;
   color: var(--ink);

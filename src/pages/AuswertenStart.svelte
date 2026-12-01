@@ -127,7 +127,7 @@
   .sjl a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ph .sub {
     margin: var(--sp-1) 0 0;
@@ -191,7 +191,7 @@
   .whyf summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     color: var(--ink-2);
     font-size: var(--fs-small);

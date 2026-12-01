@@ -198,7 +198,7 @@
     gap: 6px;
   }
   .oacts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .uc a {
     color: inherit;
@@ -232,7 +232,7 @@
   .links .lk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -321,7 +321,7 @@
     padding-right: 8px;
   }
   .jump button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 99px;

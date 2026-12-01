@@ -42,7 +42,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     font-weight: 600;
     color: var(--ink);
@@ -64,7 +64,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     color: inherit;
     text-decoration: none;

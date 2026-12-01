@@ -258,7 +258,7 @@
     align-items: center;
     align-self: flex-start;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .small {
@@ -268,7 +268,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .older {
     display: grid;

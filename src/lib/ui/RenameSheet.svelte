@@ -142,7 +142,7 @@
   }
   .box .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding-right: 52px;
     font-size: var(--fs-sub);
   }

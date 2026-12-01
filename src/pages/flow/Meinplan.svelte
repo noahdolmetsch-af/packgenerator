@@ -249,7 +249,7 @@
     grid-template-columns: 2.2rem minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 2px 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .dy {
@@ -278,7 +278,7 @@
     grid-template-columns: 5.5rem minmax(0, 1fr) 3.5rem;
     align-items: baseline;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .pc {

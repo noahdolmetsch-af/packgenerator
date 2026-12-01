@@ -181,7 +181,7 @@
   }
   .fade input {
     flex: 1;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .bar {
     display: flex;

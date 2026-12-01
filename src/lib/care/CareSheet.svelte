@@ -226,7 +226,7 @@
   }
   .rrow .inp {
     width: 84px;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: center;
   }
   .unit,
@@ -254,7 +254,7 @@
   }
   .reset {
     margin-right: auto;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .switch {
     position: relative;

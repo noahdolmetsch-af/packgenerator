@@ -144,7 +144,7 @@
 
 <style>
   .msum {
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     cursor: pointer;
     list-style: none;

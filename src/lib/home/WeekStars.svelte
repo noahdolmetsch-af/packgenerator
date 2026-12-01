@@ -89,7 +89,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
     font-size: var(--fs-small);
@@ -104,7 +104,7 @@
     white-space: nowrap;
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     background: none;
     border: 0;

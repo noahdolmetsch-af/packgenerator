@@ -121,7 +121,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 8px 0 14px;
     border: 0;
     background: none;
@@ -211,7 +211,7 @@
   .fnx a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 8px;
     color: var(--hi-bright);
     font-weight: 600;
@@ -221,7 +221,7 @@
     outline-color: var(--focus-on-dark);
   }
   .undo {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 0;
     background: none;

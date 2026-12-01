@@ -76,7 +76,7 @@
     overflow-wrap: break-word;
   }
   .tm-copy {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 10px;

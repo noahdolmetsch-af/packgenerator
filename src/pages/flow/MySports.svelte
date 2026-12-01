@@ -559,7 +559,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px var(--sp-3) 4px 8px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -709,7 +709,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -729,7 +729,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -763,7 +763,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -801,7 +801,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 4px var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     align-content: center;
     font-weight: 600;
     cursor: pointer;
@@ -853,7 +853,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 52px;
+    min-height: var(--row-m);
     color: var(--ink);
     text-decoration: none;
   }

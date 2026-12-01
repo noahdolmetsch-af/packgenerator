@@ -10,6 +10,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { P, SPARK, GRAVEL, v038Data, day } from './v038-fixture.js';
 import { openData, settle } from './settle.js';
 import { flowSeeded, putWall } from './wall-fixture.js';
+import { tapMin } from './tapmin.js';
 
 const SHOTS = process.env.V044_SHOTS;
 const shot = async (page, info, name, fullPage = false) => {
@@ -110,7 +111,7 @@ test('Today: the row of the last 12 months opens the review', async ({ page, con
   await noSideways(page);
   await shot(page, info, 'heute-karte');
   const view = row.getByRole('link', { name: 'Rückblick ›' });
-  expect((await view.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await view.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await view.click();
   // v0.49.0 R1: the 12 months are a part of the one Rückblick page
   await expect(page).toHaveURL(/#\/debrief$/);

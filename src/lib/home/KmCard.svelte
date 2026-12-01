@@ -261,7 +261,7 @@
   .lnk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;
@@ -350,11 +350,11 @@
     gap: 6px;
   }
   .pick .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sel.mini {
     width: auto;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .others {
     display: flex;

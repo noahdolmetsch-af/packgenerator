@@ -137,7 +137,7 @@
     color: var(--ink-2);
   }
   .fa-ps-lab .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
     font-weight: 400;
   }
@@ -145,7 +145,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 10px;
   }
   .fa-ps-sw input {
@@ -175,6 +175,6 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

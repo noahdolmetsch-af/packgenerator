@@ -125,7 +125,7 @@
     }
     .legend button,
     .fold > summary {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   /* On the phone the lists fold away; on the desktop they are always open. */

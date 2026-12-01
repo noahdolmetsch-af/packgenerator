@@ -70,7 +70,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: inherit;
     text-decoration: none;
   }
@@ -87,7 +87,7 @@
   .next {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
     font-weight: 600;
     color: inherit;

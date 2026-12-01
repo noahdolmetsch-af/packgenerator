@@ -92,7 +92,7 @@
     gap: 10px;
     width: 100%;
     height: auto;
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) 10px;
     border: 1px solid var(--line);
     border-radius: 12px;

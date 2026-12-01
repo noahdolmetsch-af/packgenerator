@@ -74,7 +74,7 @@
     margin: 0 0 var(--sp-2);
   }
   summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -98,7 +98,7 @@
     color: var(--ink);
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

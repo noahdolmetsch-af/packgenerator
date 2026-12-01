@@ -193,7 +193,7 @@
   .cu-wh h2 { margin: 0; font-size: var(--fs-section); }
   .cu-list { list-style: none; margin: 8px 0 0; padding: 0; }
   .cu-list > li + li { border-top: 1px solid var(--line); }
-  .cu-row { display: flex; width: 100%; text-align: left; background: none; border: 0; padding: 12px 0; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+  .cu-row { display: flex; width: 100%; text-align: left; background: none; border: 0; padding: 12px 0; color: inherit; font: inherit; cursor: pointer; min-height: var(--tap); }
   .cu-row small { display: block; color: var(--ink-2); }
   .cu-sheet form, .cu-sheet { display: grid; gap: 8px; }
   .cu-sh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }

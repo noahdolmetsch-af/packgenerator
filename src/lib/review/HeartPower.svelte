@@ -351,7 +351,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 12px;
     cursor: pointer;
     list-style: none;
@@ -376,7 +376,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .best li > span:first-child {
@@ -417,7 +417,7 @@
     .wl a {
       display: inline-flex;
       align-items: center;
-      min-height: 44px;
+      min-height: var(--tap);
       margin-left: 0;
     }
   }

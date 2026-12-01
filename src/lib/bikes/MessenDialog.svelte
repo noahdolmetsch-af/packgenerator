@@ -348,7 +348,7 @@
   .btn.sq {
     flex: none;
     width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     justify-content: center;
   }

@@ -161,7 +161,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 4px 4px;
     border: 0;
     background: none;
@@ -226,7 +226,7 @@
   }
   .add {
     margin-top: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     overflow-wrap: break-word;
     text-align: left;
@@ -270,14 +270,14 @@
     border-top: 1px solid var(--line);
   }
   .kbtn {
-    min-height: 44px;
+    min-height: var(--tap);
     border-radius: 99px;
   }
   .kdone {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 99px;

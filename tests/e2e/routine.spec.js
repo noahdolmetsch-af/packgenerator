@@ -7,6 +7,7 @@ import { D0, openHome, homeFixture } from './home0460-fixture.js';
 import { ROUTINE_KEY, seedItems, addDays } from '../../src/lib/routine.js';
 import { READY, HEAD_0155 } from '../../src/lib/home/tiles.js';
 import { HN4, withWall } from './wall-fixture.js';
+import { tapMin } from './tapmin.js';
 
 const back = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => addDays(D0, -(from + i)));
 /** The examples, «A walk» ticked the 11 days before today, the banana today and yesterday, a meditation today in Im Flow. */
@@ -75,7 +76,7 @@ test('Heute: the routine on top, tick and take back, streak, weekday items, mile
   await expect(page.locator('.wall [data-tile="routine"] li[data-item="walk"] button')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   // tap targets: the rows and «Change list» at least 44 px high
-  for (const el of [page.locator('.wall [data-tile="routine"] li[data-item="shower"] button'), page.locator('.wall [data-tile="routine"] [data-to="routine"]')]) expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const el of [page.locator('.wall [data-tile="routine"] li[data-item="shower"] button'), page.locator('.wall [data-tile="routine"] [data-to="routine"]')]) expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   expect(errors).toEqual([]);
 });
 

@@ -58,7 +58,7 @@
     justify-content: center;
     gap: 2px;
     min-width: 0;
-    min-height: 52px;
+    min-height: var(--row-m);
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.2 var(--font-body);
     text-decoration: none;

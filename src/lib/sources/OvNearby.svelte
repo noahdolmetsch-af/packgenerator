@@ -142,7 +142,7 @@
     gap: var(--sp-2);
     align-items: center;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-1) 0;
     border: 0;
     background: none;
@@ -197,7 +197,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

@@ -467,7 +467,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px; /* a finger-sized target */
+    min-height: var(--tap); /* a finger-sized target */
     font-weight: 600;
   }
   /* P5: the start card of the «Ablegen-Runde» */
@@ -492,14 +492,14 @@
     overflow-wrap: break-word;
   }
   .abr-start .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* «Jetzt holen»: a full-size tap target (Wächter) */
   .ib {
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: inherit;
@@ -543,7 +543,7 @@
   .vchip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 16px;
     box-sizing: border-box;
     border: 1px solid var(--line);
@@ -594,7 +594,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 6px;
     padding: 6px 2px;
     cursor: pointer;
@@ -671,7 +671,7 @@
     align-items: center;
     gap: 6px;
     max-width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     box-sizing: border-box;
     border: 1px solid var(--line);
@@ -715,7 +715,7 @@
   }
   @media (pointer: coarse) {
     .tchip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .search {

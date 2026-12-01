@@ -29,7 +29,7 @@
 <style>
   /* the look of «Adventure of the month» */
   .gr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); margin: 0 0 14px; padding-right: 10px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card); }
-  .row { display: flex; flex: 1 1 14em; min-width: 0; align-items: center; gap: 12px; min-height: 56px; padding: 8px 4px 8px 14px; color: var(--ink); text-decoration: none; }
+  .row { display: flex; flex: 1 1 14em; min-width: 0; align-items: center; gap: 12px; min-height: var(--row); padding: 8px 4px 8px 14px; color: var(--ink); text-decoration: none; }
   .row :global(svg) { flex: none; color: var(--ink-3); }
   .tx { display: grid; flex: 1; min-width: 0; gap: 2px; overflow-wrap: break-word; }
   b { font-size: var(--fs-body); font-weight: 600; }

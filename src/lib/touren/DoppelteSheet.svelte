@@ -144,7 +144,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 56px;
+    min-height: var(--row);
   }
   .gt {
     display: grid;
@@ -165,7 +165,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
   }
   .mem input {
@@ -218,7 +218,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 4px 0;
   }
   .done span {

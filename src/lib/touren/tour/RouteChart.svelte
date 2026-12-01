@@ -47,7 +47,7 @@
     grid-template-rows: auto 96px auto;
     gap: 4px;
     justify-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     text-decoration: none;
   }

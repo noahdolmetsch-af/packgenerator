@@ -60,7 +60,7 @@
     justify-self: start;
   }
   .seg button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     border-right: 1.5px solid var(--line-strong);
@@ -80,6 +80,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

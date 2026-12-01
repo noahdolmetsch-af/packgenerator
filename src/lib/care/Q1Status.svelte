@@ -139,7 +139,7 @@
     border-top: 1px solid var(--line);
   }
   .lnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;

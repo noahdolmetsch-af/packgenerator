@@ -208,7 +208,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -254,7 +254,7 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);
@@ -286,7 +286,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin-top: 6px;
     cursor: pointer;
   }
@@ -319,14 +319,14 @@
   }
   .nm input {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .save .btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .saved {
     margin: 8px 0 0;
@@ -338,7 +338,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
     font-size: var(--fs-small);
   }
@@ -370,7 +370,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);
@@ -380,7 +380,7 @@
     cursor: pointer;
   }
   .ff .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   @media (max-width: 719px) {
     .fsheet {

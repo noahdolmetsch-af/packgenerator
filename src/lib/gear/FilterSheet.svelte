@@ -156,7 +156,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font: 600 var(--fs-small) / 1.2 var(--font-body);
     text-decoration: underline;
@@ -174,7 +174,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

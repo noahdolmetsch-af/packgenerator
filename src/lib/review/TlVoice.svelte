@@ -60,7 +60,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border-radius: 999px;
     border: 1px solid var(--line);

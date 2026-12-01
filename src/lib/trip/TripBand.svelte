@@ -211,7 +211,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: -6px;
     padding: 0 6px;
     border-radius: var(--r-ctl);
@@ -241,7 +241,7 @@
     display: inline-flex;
     align-items: center;
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 2px;
     padding: 0 6px;
     font-size: var(--fs-small);
@@ -295,7 +295,7 @@
     max-width: 100%;
     box-sizing: border-box;
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     overflow-wrap: break-word;
   }
@@ -313,7 +313,7 @@
     display: block;
     width: 100%;
     box-sizing: border-box;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 2px 0 6px;
     padding: 6px 10px;
     font: 700 var(--fs-section)/1.2 var(--font-body);
@@ -407,7 +407,7 @@
   @media (max-width: 719px) {
     /* Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): the facts are quiet text, not four pills; each stays a 44 px tap (one sheet per fact) */
     .meta .fact {
-      min-height: 44px;
+      min-height: var(--tap);
       margin: 0;
       padding: 4px 0;
       border: 0;

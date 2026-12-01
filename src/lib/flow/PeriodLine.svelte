@@ -46,7 +46,7 @@
     line-height: 1.4;
   }
   .chg {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-2);
     border: 0;
     background: none;

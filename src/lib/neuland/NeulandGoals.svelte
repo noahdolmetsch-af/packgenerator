@@ -223,7 +223,7 @@
   .ng-ed {
     flex: none;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     display: grid;
     place-items: center;

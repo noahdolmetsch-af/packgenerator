@@ -113,7 +113,7 @@
     right: 0;
     top: 4px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
     justify-content: center;

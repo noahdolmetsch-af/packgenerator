@@ -535,7 +535,7 @@
     gap: 8px;
     margin: 0 0 10px;
     padding: 0 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--paper);
@@ -681,7 +681,7 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
     color: var(--ink);
     text-decoration: none;
@@ -731,7 +731,7 @@
     align-items: flex-start;
     gap: 12px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 11px 0;
     border: 0;
     background: none;
@@ -891,7 +891,7 @@
   }
   .wn-steps .ich-row {
     align-items: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   @media print {

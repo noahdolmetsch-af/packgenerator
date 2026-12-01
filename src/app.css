@@ -97,6 +97,15 @@
   --t-base: 200ms; /* choosing, folding, a row leaving */
   --t-sheet: 320ms; /* windows and page changes */
   --gut: 16px;
+  /* «Dichte» (Noah 01.12.2026 «1-5a», docs/decisions/dichte-mausmodus.md): the sizes of what a hand touches. The values here are for a finger
+     (phone, tablet, touch laptop); the block «Mausmodus» right after this one lowers them for a mouse in a wide window. New code takes these
+     tokens and never writes min-height: 44px / 48px / 56px itself (the style lint's rule `dichte` holds the line). */
+  --tap: 44px; /* button, chip, link, field */
+  --tap-m: 48px; /* a row with one control */
+  --row: 56px; /* a list row, one line of text or two */
+  --row-m: 52px; /* a middle row (52 px before the tokens came) */
+  --tap-sq: 44px; /* a square symbol button («…», ✕) */
+  --w-text: 760px; /* the widest a form or a long text may get; lists and cards fill the width (ui/Cols.svelte) */
   /* v0.46.0 (Noah 4b, 5a): tokens of the new start page, also set by every palette below. */
   --hi-hover: #a03605;
   --input: #ffffff;
@@ -140,6 +149,22 @@
   --pz7: #7d4a9e;
   --temp-scale: linear-gradient(90deg, #3f7fbf 0%, #2f9e8f 35%, #e3a43c 70%, #c7471d 100%);
   --fs-display: clamp(38px, 2.6vw + 26px, 64px);
+}
+/* «Mausmodus» (Noah 01.12.2026 «1a»): a mouse in a window of 900 px or more. A finger keeps the sizes above, because the decision is the kind of
+   pointer, not the window width (a touch laptop or an iPad stays roomy). Phone and tablet never get these values. */
+@media (pointer: fine) and (min-width: 900px) {
+  :root {
+    --tap: 36px;
+    --tap-m: 40px;
+    --row: 40px;
+    --row-m: 40px;
+    --tap-sq: 32px;
+    /* the shared steps of space one step tighter (the setting «Kompakt» below still goes further) */
+    --sp-3: 10px;
+    --sp-4: 14px;
+    --sp-5: 20px;
+    --sp-6: 28px;
+  }
 }
 
 /* ---------- v0.46.0 «Startseite neu» (Noah 4b, 5a + menu): three colour worlds, light and dark ----------
@@ -1167,7 +1192,7 @@ main[data-s2-place='active'] {
   gap: 8px;
   font: 500 var(--fs-body)/1.25 var(--font-body);
   /* v0.99.0 Design-Refresh R3 (G2): one height (44 px), a soft corner and a thin frame */
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 8px 18px;
   /* UI-Grundlagen (Gestaltungsregeln B §4): buttons are pills; fields keep the soft corner --r-ctl */
   border-radius: var(--r-btn);
@@ -1262,9 +1287,9 @@ main[data-s2-place='active'] {
 }
 .btn.dots {
   flex: none;
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
+  width: var(--tap-sq);
+  min-width: var(--tap-sq);
+  height: var(--tap-sq);
   padding: 0;
 }
 .btn.dots.sm {
@@ -1435,15 +1460,15 @@ dialog.sheet::backdrop {
    the layout. Mouse and keyboard keep the compact look. */
 @media (pointer: coarse) {
   .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* v0.45.0 (acceptance follow-up 3, Noah): small buttons get the full 44 px on touch too. */
   .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .inp,
   .sel {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tap,
   .back a,
@@ -1574,7 +1599,7 @@ dialog.sheet::backdrop {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: var(--row-m);
   padding: 8px 12px;
   color: var(--ink);
   text-decoration: none;
@@ -2031,7 +2056,7 @@ html:root[data-contrast='high'][data-theme='dark'] {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 8px 14px;
   border: 1px solid var(--help-line);
   border-radius: var(--help-r);

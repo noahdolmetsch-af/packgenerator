@@ -83,7 +83,7 @@
     gap: 10px;
     align-items: flex-start;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     border: 0;
     background: none;

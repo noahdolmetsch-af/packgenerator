@@ -25,7 +25,7 @@
   .ctabs a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

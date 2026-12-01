@@ -153,7 +153,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
     font-size: var(--fs-small);
     color: var(--ink-2);
@@ -193,7 +193,7 @@
   @media (max-width: 719px) {
     .ft .btn {
       flex: 1 1 30%;
-      min-height: 48px;
+      min-height: var(--tap-m);
     }
   }
 </style>

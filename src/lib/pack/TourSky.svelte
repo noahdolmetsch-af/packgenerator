@@ -114,9 +114,9 @@
   .sk-adv { color: var(--ink-2); }
   .sk-s a { color: inherit; }
   .sk-want { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .sk-want .btn.sm { min-height: 44px; }
-  .sk-on { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--fs-small); color: var(--ok); }
-  .sk-none { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-small); color: var(--ink-2); }
-  .sk-x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink-3); border-radius: var(--r-ctl); cursor: pointer; flex: none; }
+  .sk-want .btn.sm { min-height: var(--tap); }
+  .sk-on { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); font-size: var(--fs-small); color: var(--ok); }
+  .sk-none { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-small); color: var(--ink-2); }
+  .sk-x { min-width: 44px; min-height: var(--tap); border: 0; background: none; color: var(--ink-3); border-radius: var(--r-ctl); cursor: pointer; flex: none; }
   .sk-x:focus-visible { outline: var(--focus-ring); }
 </style>

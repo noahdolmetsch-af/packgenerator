@@ -32,7 +32,7 @@
 .sa-hb {
   flex: none;
   white-space: nowrap;
-  min-height: 44px;
+  min-height: var(--tap);
 }
 .sa-rule {
   display: flex;
@@ -84,7 +84,7 @@
 }
 .sa-pick {
   flex: none;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 6px 10px;
   border-radius: 12px;
   border: 1px solid var(--line-strong);
@@ -125,7 +125,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 56px;
+  min-height: var(--row);
   margin: 0 0 16px;
   padding: 10px 14px;
   border: 1px solid var(--line);
@@ -153,7 +153,7 @@
    title with its arrow; the window it opens lists the old trips with their count. The computer keeps both lines. */
 @media (max-width: 719px) {
   .sa-band {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     margin-bottom: 8px;
   }

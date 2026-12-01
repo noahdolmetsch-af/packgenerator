@@ -387,7 +387,7 @@
   .pick {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -413,12 +413,12 @@
   .addrow .inp {
     flex: 1 1 160px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .addrow .sel {
     flex: 1 1 140px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rcard {
     background: var(--paper);
@@ -501,7 +501,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     cursor: pointer;
   }

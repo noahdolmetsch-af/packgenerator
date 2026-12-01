@@ -39,7 +39,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

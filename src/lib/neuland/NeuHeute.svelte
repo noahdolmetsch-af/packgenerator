@@ -69,7 +69,7 @@
     min-width: 0;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 4px 8px 14px;
     color: var(--ink);
     text-decoration: none;

@@ -167,7 +167,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lbl-head {
     display: flex;
@@ -249,7 +249,7 @@
     min-width: 0;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     border: 0;
     background: none;
     color: var(--ink);

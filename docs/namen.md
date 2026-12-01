@@ -105,5 +105,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 85 | Die Seite in Woche › Training mit den sieben Tagen und dem Blättern (`#/flow/week`, bisher auch «Woche») | Woche (zweites Mal), Wochenansicht | **«Kalenderwoche»** als Titel der Seite; der Ort heisst weiter «Woche» (Noah «1-5a» 01.12.2026, Test «App aus einem Guss» F2; Wort steht zur Bestätigung bei Noah) |
 | 86 | Der Reiter Woche in Auswerten (`#/auswerten/woche`) | Woche (zweites Mal), Wochenauswertung | **«Wochenrückblick»** als Titel; der Reiter heisst weiter «Woche» (gleiches Wort wie das Heute-Fenster «Dein Wochenrückblick», das ist gewollt: derselbe Rückblick) |
 | 87 | Die Seite Ich › Verlauf mit allen Messwerten (`#/me/history`) | Verlauf (zweites Mal) | **«Alle Werte»** als Titel; «Verlauf» bleibt der Auswerten-Reiter (Test «App aus einem Guss» F2) |
+| 88 | Die Bauweise der App am Computer mit Maus: kleinere Knöpfe und Zeilen, engere Abstände, Spalten nach Breite | Kompaktmodus, Desktop-Modus, Dichte-Modus | **«Mausmodus»** (Noah «1-5a» 01.12.2026); die Einstellung «Kompakt» ist etwas anderes (sie gilt auch am Handy und geht weiter) |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.

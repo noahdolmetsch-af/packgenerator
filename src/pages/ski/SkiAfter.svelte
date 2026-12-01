@@ -242,7 +242,7 @@
   }
   .inl .inp {
     width: 10em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* on a phone: the facts, the three questions, then «Speichern» (mockup E); two columns on a computer */
   @media (max-width: 959px) {

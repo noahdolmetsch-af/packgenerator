@@ -28,7 +28,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 0;
     cursor: pointer;
     list-style: none;

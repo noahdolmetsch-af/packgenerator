@@ -151,7 +151,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: inherit;
     text-decoration: none;
   }
@@ -193,7 +193,7 @@
     align-items: center;
     column-gap: 6px;
     padding-block: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;

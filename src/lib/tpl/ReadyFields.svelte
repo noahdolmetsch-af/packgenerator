@@ -41,7 +41,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--line);
   }
   li span {

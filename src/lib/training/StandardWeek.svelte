@@ -266,7 +266,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 8px 12px;
     border: 1.5px solid var(--line);
     border-radius: 12px;
@@ -312,7 +312,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1.5px dashed var(--line-strong);
     border-radius: 12px;

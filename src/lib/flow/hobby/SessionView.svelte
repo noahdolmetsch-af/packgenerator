@@ -273,7 +273,7 @@
     box-shadow: 0 1px 2px var(--shadow);
   }
   .vb {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 0;
     border-radius: 999px;
@@ -437,7 +437,7 @@
     align-items: flex-start;
   }
   .big {
-    min-height: 52px;
+    min-height: var(--row-m);
     min-width: 200px;
     border-radius: 12px;
   }
@@ -509,7 +509,7 @@
   .vr input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     accent-color: var(--accent);
   }
   .swr {
@@ -554,7 +554,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);

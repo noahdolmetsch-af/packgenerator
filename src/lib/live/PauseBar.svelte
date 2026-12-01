@@ -154,7 +154,7 @@
     gap: 8px;
   }
   .pb-acts :global(.btn) {
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .pb-go {
     flex: 1 1 140px;

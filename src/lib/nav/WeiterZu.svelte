@@ -37,7 +37,7 @@
   a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 0.9rem;
     border: 1px solid var(--line);
     border-radius: 999px;

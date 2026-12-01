@@ -646,7 +646,7 @@ import { ringScore } from './overview.js';
   /* v0.117.0 «Knöpfe neu» (N2): a dark bar with a tick, the text and an underlined «Rückgängig». */
   .notice .undo {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;
@@ -672,7 +672,7 @@ import { ringScore } from './overview.js';
     box-sizing: border-box;
     margin: 0;
     padding: 6px 12px 6px 16px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-radius: 12px;
     background: var(--ink);
     color: var(--paper);
@@ -731,7 +731,7 @@ import { ringScore } from './overview.js';
     margin: 0 0 12px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;

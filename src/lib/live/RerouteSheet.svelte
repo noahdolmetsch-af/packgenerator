@@ -233,7 +233,7 @@
     margin: 10px 0;
   }
   .rr-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 13px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;

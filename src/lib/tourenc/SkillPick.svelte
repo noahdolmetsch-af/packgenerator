@@ -44,11 +44,11 @@
   h2 { display: flex; align-items: center; gap: 8px; }
   .sk { display: grid; gap: 12px; min-width: 0; }
   .techs { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  .chip { min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
   .chip[aria-pressed='true'] { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
   .wish { margin-left: 6px; font-size: var(--fs-small); opacity: 0.85; }
   .say { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .say b { flex: 1 1 100%; }
   .lk { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
-  .lk a { display: inline-block; min-height: 44px; line-height: 44px; }
+  .lk a { display: inline-block; min-height: var(--tap); line-height: 44px; }
 </style>

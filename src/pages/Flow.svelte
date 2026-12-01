@@ -379,7 +379,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-2);
     padding: 0 var(--sp-4);
     border: 1px solid var(--line);
@@ -400,7 +400,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     font-weight: 500;
   }
@@ -426,7 +426,7 @@
   .restf .link {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rhelp {
     margin: 0 0 var(--sp-2);
@@ -438,7 +438,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-size: var(--fs-small);
     font-weight: 600;

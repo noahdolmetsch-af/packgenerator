@@ -475,7 +475,7 @@
     margin: 0 0 var(--sp-3, 12px);
   }
   .fchip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -541,7 +541,7 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     border-radius: var(--r-ctl);
@@ -573,7 +573,7 @@
     align-items: center;
     gap: 8px;
     width: calc(100% - 32px);
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin: 8px 16px 12px;
     padding: 0 16px;
     border: 1px dashed var(--line-strong);

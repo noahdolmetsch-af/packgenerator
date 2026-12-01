@@ -282,7 +282,7 @@
     max-width: 140px;
   }
   .fzl-more summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;

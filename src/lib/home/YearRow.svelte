@@ -179,7 +179,7 @@
   .lnk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 500;
     white-space: nowrap;
   }

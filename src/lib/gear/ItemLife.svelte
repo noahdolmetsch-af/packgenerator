@@ -339,7 +339,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 12px;
     cursor: pointer;
   }
@@ -399,7 +399,7 @@
   }
   .sugg .btn,
   .undo .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     flex: none;
   }
   .sugg + .quiet {

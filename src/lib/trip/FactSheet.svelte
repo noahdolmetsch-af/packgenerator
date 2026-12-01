@@ -157,7 +157,7 @@
   .field .inp {
     width: 100%;
     max-width: 220px;
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .rain {

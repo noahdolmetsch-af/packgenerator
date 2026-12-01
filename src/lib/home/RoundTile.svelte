@@ -139,7 +139,7 @@
     align-self: flex-start;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-weight: 600;
   }

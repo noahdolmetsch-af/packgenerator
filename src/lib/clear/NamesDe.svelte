@@ -169,7 +169,7 @@
   }
   .nd-field input {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .nd-acts {
@@ -180,7 +180,7 @@
   .nd-acts .btn,
   .nd-top .btn,
   .nd-more {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .nd-more {
     margin-top: 8px;

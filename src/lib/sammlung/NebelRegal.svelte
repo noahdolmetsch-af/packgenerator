@@ -249,7 +249,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);
@@ -267,7 +267,7 @@
     color: var(--ink-3);
   }
   .form input:not(.file) {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--card-line);
     border-radius: 8px;
