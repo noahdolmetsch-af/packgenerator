@@ -1,6 +1,6 @@
 # Kopf-Wächter: Tourenvorschläge ist eine Seite
 
-PR #<Nummer> · 02.12.2026 · Auftrag: Reparatur von main (Bündler meldet kopf-waechter rot nach «Skitouren-Vorschläge» und dem Tourenfilter), Thread «Skitouren-Vorschläge inspirierend ausbauen»
+PR #2012 · 02.12.2026 · Auftrag: Reparatur von main (Bündler meldet kopf-waechter rot nach «Skitouren-Vorschläge» und dem Tourenfilter), Thread «Skitouren-Vorschläge inspirierend ausbauen»
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test «Kopf-Wächter»: `#/trips/vorschlaege` und `#/trips/vorschlaege/ski` zeigen dieselbe Seite «Tourenvorschläge» (der Umschalter Mountainbike | Skitouren wechselt nur die Sportart). Das Paar steht jetzt in der Liste `GLEICHE_SEITE` (wie `#/pack` und `#/trips/pfad`), der Wächter meldet darum keinen doppelten Titel mehr.
