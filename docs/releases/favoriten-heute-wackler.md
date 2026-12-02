@@ -1,6 +1,6 @@
 # Favoriten auf Heute: der Test liest die Lage in einem Schritt
 
-PR #PRNR · 01.12.2026 · Auftrag: Hinweis des Meditation-Threads (favoriten-heute rot auf reinem main)
+PR #1998 · 01.12.2026 · Auftrag: Hinweis des Meditation-Threads (favoriten-heute rot auf reinem main)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/favoriten-heute.spec.js` (die Kachel «Favoriten» steht unter «Heute abhaken» und vor der Wand).
