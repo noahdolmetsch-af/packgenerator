@@ -9,8 +9,8 @@ import { NEWS } from '../../src/lib/news/index.gen.js';
 import { NEWS_WARUM } from '../../src/lib/news/warum.gen.js';
 
 const T = tr('de');
-/** An update that has a decision (its first point is the why) and a PR number, found by that number. */
-const WITH_WHY = NEWS.find((e, i) => i > 12 && NEWS_WARUM[e.id]?.t && NEWS_WARUM[e.id]?.a && e.pr);
+/** An update that has a decision (its first point is the why), an order from Noah (the test reads «Noah» in it) and a PR number, found by that number. A night-run finding («Befund des Nachtlaufs …») has an order, but not from Noah. */
+const WITH_WHY = NEWS.find((e, i) => i > 12 && NEWS_WARUM[e.id]?.t && /Noah/.test(NEWS_WARUM[e.id]?.a ?? '') && e.pr);
 
 test('Me and What is new: an update shows Warum and what Noah decided, found by its PR number', async ({ page, context }, info) => {
   await start(page, context, info);
