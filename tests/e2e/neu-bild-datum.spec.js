@@ -3,13 +3,16 @@
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { mkdirSync } from 'node:fs';
+import { WHATS_NEW } from '../../src/lib/whatsnew.js';
 
 test('Was ist neu: the day with the weekday, and a picture that loads after the tap', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { hour: 9 });
   const pics = [];
-  page.on('request', (r) => /\/news\/.*\.webp/.test(r.url()) && pics.push(r.url()));
+  // the newest update shows its own pictures at once on the page; the rule is about the entry opened below
+  const top = WHATS_NEW[0].id;
+  page.on('request', (r) => /\/news\/.*\.webp/.test(r.url()) && !r.url().includes(`/news/${top}/`) && pics.push(r.url()));
   await page.goto('./#/me/news');
   const find = page.getByPlaceholder(T('Find an update'));
   await expect(find).toBeVisible();

@@ -16,8 +16,12 @@ async function open(page, e) {
   await page.goto('./#/me/news');
   await page.locator('main h1').first().waitFor({ timeout: 8000 });
   await settle(page);
-  await page.getByRole('searchbox', { name: T('Find an update') }).fill(e.version);
-  await page.locator(`[data-row="${e.version}"]`).first().click();
+  // the newest update stands as the big card on top, not as a row of the list: it is already open
+  const top = page.locator(`[data-newest="${e.version}"]`);
+  if (!(await top.count())) {
+    await page.getByRole('searchbox', { name: T('Find an update') }).fill(e.version);
+    await page.locator(`[data-row="${e.version}"]`).first().click();
+  }
   return page.locator(`.wn-vopen [data-version="${e.version}"], [data-newest="${e.version}"]`).first();
 }
 
