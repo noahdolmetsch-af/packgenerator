@@ -48,7 +48,7 @@
   import '../bikes/standardvelo.css';
   import { SPORT, CYCLING, areaOf, sportForArea, sportOf, sportLabel, orderSports, isSport, isBikeSport, sportBikeId, ownSportBike, wantsBikepacking, SPORT_BIKES } from '../sports.js';
   import '../sports.css';
-  import { askDelete, deleteWithUndo, saveFailed, once } from '../ui/ask.js'; // «Rückmeldungen» 19.10.2026
+  import { saveFailed, once } from '../ui/ask.js'; // «Rückmeldungen» 19.10.2026
   import { offerDone } from '../ui/rename.svelte.js';
   import IntentStep from '../tourenb/IntentStep.svelte'; // Idee 52 (Touren b): Tour aus einer Absicht
   import { intentRecord } from '../tourenb/absicht.js';
@@ -763,21 +763,11 @@
     dialog.close();
   }
 
-  // «Rückmeldungen» (Noah 19.10.2026): the app's own question, then 8 s «Undo».
+  // «Touren und Fahrten löschen» (Noah 01.12.2026): the same question and delete as in every list (loeschenfluss.js): the Rückblick, the race entry
+  // and the dream link go with the tour, its rides stay or go (asked), then 8 s «Undo» and «Zuletzt gelöscht».
   const remove = once(async () => {
-    const name = trip.title;
-    if ((await askDelete({ title: t('Delete the trip "{name}"?', { name }), text: t('Its packing list goes with it. You can bring it back for 8 seconds afterwards.') })) !== 'delete') return;
-    const ok = await deleteWithUndo({
-      run: async () => {
-        const rec = await db.trips.get(trip.id);
-        await db.trips.delete(trip.id);
-        return rec;
-      },
-      undo: (rec) => rec && db.trips.put(rec),
-      text: t('"{name}" deleted.', { name }),
-      name,
-    });
-    if (ok) dialog.close();
+    const { deleteFlow } = await import('../touren/loeschenfluss.js');
+    if (await deleteFlow({ kind: 'trip', id: trip.id, name: trip.title })) dialog.close();
   });
 </script>
 
