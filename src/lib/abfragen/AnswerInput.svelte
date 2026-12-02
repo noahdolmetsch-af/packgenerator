@@ -159,15 +159,14 @@
     border-style: dashed;
   }
   /* very small phone (320 px): the five answers must not be cut («Schlecht», «Eher schlecht»); every column is at least
-     as wide as its longest word, a little less side room and a slightly smaller word */
+     as wide as its longest word, a little less side room */
   @media (max-width: 359px) {
     .ab-five {
       grid-template-columns: repeat(5, minmax(min-content, 1fr));
       gap: 4px;
     }
     .ab-five button {
-      padding: 4px 3px;
-      font-size: 13px;
+      padding: 4px 2px;
     }
   }
   .ab-five small {

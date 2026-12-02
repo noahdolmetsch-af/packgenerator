@@ -13,7 +13,7 @@ Auftrag: Noah «1a 2a 3a 4a 5a» (Probe «besseres Interface», Funde 1 und 2, g
 - Klarheit: ein abgeschnittenes Wort ist keine Antwort; ein zugeklappter Bereich ohne Pfeil sieht nicht anklickbar aus.
 
 ## Selbst entschieden
-- Mini-Fix ohne Steckbrief (nur Grösse und ein vorhandener Baustein). Nur unter 360 px wird die Schrift der Antworten um 1 px kleiner und der Abstand enger; ab 360 px bleibt alles wie es war.
+- Mini-Fix ohne Steckbrief (nur Grösse und ein vorhandener Baustein). Nur unter 360 px werden die Spalten mindestens so breit wie ihr längstes Wort und der Abstand enger; die Schrift bleibt, ab 360 px bleibt alles wie es war.
 - Fertig-Regel: keine neue Funktion, daher entfallen Seite, Absprung, «Gut zu wissen»-Text und Leer-Zustand.
 
 ## Entscheide
