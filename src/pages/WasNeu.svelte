@@ -33,6 +33,7 @@
   import { readUses, readUpdate, writeUpdate, readMute, writeMute, readTested, writeTested, readResults } from '../lib/know/wasneuStore.js';
   import TestRow from '../lib/know/TestRow.svelte';
   import Warum from '../lib/know/Warum.svelte';
+  import WochenBlick from '../lib/know/WochenBlick.svelte';
   import { stepsOf, filterReleases, matchRelease } from '../lib/logbuch/testrunde.js';
   import { nextTrip } from '../lib/debrief.js';
   import { sortBikes } from '../lib/bikes.js';
@@ -295,6 +296,10 @@
         </div>
       </section>
 
+      {/if}
+
+      {#if !all}
+        <WochenBlick entries={WHATS_NEW} today={localDay()} />
       {/if}
 
       {#if !all}
