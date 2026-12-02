@@ -20,7 +20,7 @@ export default {
   'Open Trips › Look back and «Compare trips».': 'Öffne Touren › Rückblick und «Touren vergleichen».',
   'Tap what stayed in the bag; the app shows how much lighter it could be.': 'Tippe an, was in der Tasche blieb; die App zeigt, wie viel leichter es ginge.',
   'Open Trips › Look back › Past trips.': 'Öffne Touren › Rückblick › Vergangene Touren.',
-  'Open Trips › Look back › Logbook.': 'Öffne Touren › Rückblick › Logbuch.',
+  'Open Trips › Look back › Logbook.': 'Öffne Touren › Rückblick › Tourenbuch.',
   'Open Trips › Look back › Learnings.': 'Öffne Touren › Rückblick › Erkenntnisse.',
   'Open Bikes › My setup and tap «New setup».': 'Öffne Velos › Mein Setup und tippe «Neues Setup».',
   'When planning a trip, tap «Setup: …» to take another one.': 'Beim Planen einer Tour tippe «Setup: …», um ein anderes zu nehmen.',

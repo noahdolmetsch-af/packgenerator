@@ -29,7 +29,6 @@ export default {
   // the week
   'Next week': 'Nächste Woche',
   'For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.': 'Für {range} · KW {n}. Deine Termine und geplanten Aufgaben. Neue Vorschläge übernimmst du selbst.',
-  'Which week': 'Welche Woche',
   'Show in the week': 'In der Woche zeigen',
   '{n} session|week': '{n} Einheit',
   '{n} sessions|week': '{n} Einheiten',

@@ -19,6 +19,68 @@ function fake({ controller = true } = {}) {
   return { w, reg, swFire: (n) => fire(on, n), docFire: (n) => fire(docEv, n) };
 }
 
+// the fake window runs a timer at once; this one holds the timers so a test can let time pass
+function slow({ waiting = true } = {}) {
+  const f = fake();
+  const timers = [];
+  f.w.setTimeout = (fn, ms) => timers.push({ fn, ms, live: true }) - 1;
+  f.w.clearTimeout = (id) => {
+    if (timers[id]) timers[id].live = false;
+  };
+  const waitingWorker = { postMessage: vi.fn() };
+  if (waiting) f.reg.waiting = waitingWorker;
+  return { ...f, timers, waitingWorker, runTimers: () => timers.filter((t) => t.live && t.ms >= 1000).forEach((t) => ((t.live = false), t.fn())) };
+}
+const later = () => new Promise((r) => setTimeout(r, 0));
+
+describe('watchUpdates: a short trip to another app loads nothing (30.11.2026)', () => {
+  it('waits two minutes out of sight before it switches a stored new version on', async () => {
+    const f = slow();
+    watchUpdates(f.w);
+    f.w.document.visibilityState = 'hidden';
+    f.docFire('visibilitychange');
+    await later();
+    expect(f.waitingWorker.postMessage).not.toHaveBeenCalled();
+    expect(f.timers.some((t) => t.live && t.ms === 2 * 60 * 1000)).toBe(true);
+    f.runTimers();
+    await later();
+    expect(f.waitingWorker.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+  });
+
+  it('drops the timer when the person comes back before it ran out', async () => {
+    const f = slow();
+    watchUpdates(f.w);
+    f.w.document.visibilityState = 'hidden';
+    f.docFire('visibilitychange');
+    f.w.document.visibilityState = 'visible';
+    f.docFire('visibilitychange');
+    f.runTimers();
+    await later();
+    expect(f.waitingWorker.postMessage).not.toHaveBeenCalled();
+    expect(f.w.location.reload).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the timer runs after the app has come back (a timer a phone held back)', async () => {
+    const f = slow();
+    watchUpdates(f.w);
+    f.w.document.visibilityState = 'hidden';
+    f.docFire('visibilitychange');
+    f.w.document.visibilityState = 'visible'; // the visible event never reached us, the timer fires late
+    f.runTimers();
+    await later();
+    expect(f.waitingWorker.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('the wait can be set for tests (window.__PG_QUIET_MS__)', async () => {
+    const f = slow();
+    f.w.__PG_QUIET_MS__ = 0;
+    watchUpdates(f.w);
+    f.w.document.visibilityState = 'hidden';
+    f.docFire('visibilitychange');
+    expect(f.timers.some((t) => t.live && t.ms === 0)).toBe(true);
+  });
+});
+
 describe('watchUpdates', () => {
   it('asks for a new version when the app comes back to the screen, and every hour', async () => {
     const f = fake();

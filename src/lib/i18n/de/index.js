@@ -206,6 +206,8 @@ import paket2b from './paket2b.js';
 // «Timer» (Z1–Z5) and «Meditation» (ME1–ME3)
 import timer from './timer.js';
 import meditationzentral from './meditation-zentral.js';
+// «Playlist» auf der Meditationsseite (Noah 30.11.2026)
+import meditationplaylist from './meditation-playlist.js';
 
 // Durchklick: «fällig» counts the same everywhere
 import durchklick from './durchklick.js';
@@ -418,6 +420,7 @@ import erkenntnisse from './erkenntnisse.js';
 
 // «Woche planen» WP1–WP4: the place «Woche», the Sunday planning, the holidays, «Diese Woche» on Heute
 import wocheplanen from './wocheplanen.js';
+import wocheBlaettern from './woche-blaettern.js';
 
 // «Rundgang» and «Einstieg» on top of the places
 import rundgang from './rundgang.js';
@@ -873,6 +876,7 @@ const ORDERED = [
   lists,
   timer,
   meditationzentral,
+  meditationplaylist,
   pageinfo,
   durchklick,
   training,
@@ -966,6 +970,7 @@ const ORDERED = [
   fenster,
   erkenntnisse,
   wocheplanen,
+  wocheBlaettern,
   rundgang,
   paketg,
   seetemperatur,

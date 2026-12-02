@@ -1,5 +1,5 @@
 <script>
-  import { askDelete, deleteWithUndo } from '../lib/ui/ask.js'; // «Rückmeldungen» 19.10.2026: the app's own question, then 4 s «Undo»
+  import ZeilenMenu from '../lib/touren/ZeilenMenu.svelte';
   /**
    * v0.41.0 "GPX → Learning" (Noah 1-5). #/debrief/ride: upload a recorded ride (GPX or TCX), see
    * moving time and pauses, save it to a trip of that day, as a ride on its own, or as a new past
@@ -34,7 +34,7 @@
   import { savedView, saveView } from '../lib/listtable.js';
   import { phone } from '../lib/media.svelte.js';
   import Profile from '../lib/ui/Profile.svelte';
-  import { Upload, ChevronLeft, ChevronRight, Check, Route, Plus, Gauge, Coffee, Lightbulb, BookOpen, TriangleAlert, X, CircleCheck, Map, Pencil } from '@lucide/svelte';
+  import { Upload, ChevronLeft, ChevronRight, Check, Route, Plus, Gauge, Coffee, Lightbulb, BookOpen, TriangleAlert, X, CircleCheck, Map, Pencil, Trash2 } from '@lucide/svelte';
   import RenameSheet from '../lib/ui/RenameSheet.svelte';
   import { offerRename } from '../lib/ui/rename.svelte.js';
   import AlsNaechstes from '../lib/ui/AlsNaechstes.svelte';
@@ -65,24 +65,18 @@
     { key: 'km', label: 'km', type: 'number', readOnly: true },
     { key: 'trip', label: t('Trip'), type: 'text', readOnly: true, get: (r) => tripOf(r)?.title ?? '' },
   ]);
-  // several at once: like «Delete» in one ride (also out of the pace), one Undo for all
-  function delRides(list) {
-    const now = new Date().toISOString();
-    return db.transaction('rw', [db.rides, db.settings], async () => {
-      const recs = (await db.rides.bulkGet(list.map((r) => r.id))).filter(Boolean);
-      const paceRow = await db.settings.get(PACE_KEY);
-      let next = paceRow?.value ?? null;
-      for (const r of recs) if (next) next = dropFromPace(next, r.id, now);
-      if (paceRow) await db.settings.put({ key: PACE_KEY, value: next });
-      await db.rides.bulkDelete(recs.map((r) => r.id));
-      return { recs, pace: paceRow };
-    });
+  // several at once (the table): each one the way «Delete» does it in one ride: out of the pace, and the tour made from it when it is only
+  // the other face of it (loeschen.js); one Undo for all
+  async function delRides(list) {
+    const { deleteRide } = await import('../lib/touren/loeschen.js');
+    const saved = [];
+    for (const r of list) saved.push(await deleteRide(db, r.id));
+    return saved;
   }
-  const undoRides = ({ recs, pace }) =>
-    db.transaction('rw', [db.rides, db.settings], async () => {
-      await db.rides.bulkPut(recs);
-      if (pace) await db.settings.put(pace);
-    });
+  async function undoRides(saved) {
+    const { undoRide } = await import('../lib/touren/loeschen.js');
+    for (const s of [...saved].reverse()) await undoRide(db, s);
+  }
   const shared = $derived(sub === 'shared');
   const rideId = $derived(sub && sub !== 'shared' ? sub : null);
   const ride = $derived(rideId ? rides.find((r) => r.id === rideId) ?? null : null);
@@ -523,28 +517,10 @@
     await db.rides.update(id, { name });
     offerRename(name, () => db.rides.update(id, { name: was }));
   }
+  // «Touren und Fahrten löschen» (Noah 01.12.2026): the same question and the same delete as in every list (loeschenfluss.js)
   async function remove() {
-    if ((await askDelete({ title: t('Delete this ride?'), text: t('Learnings you kept stay. You can bring it back for 8 seconds afterwards.') })) !== 'delete') return;
-    const now = new Date().toISOString();
-    const name = ride.name || ride.date || t('Ride');
-    const ok = await deleteWithUndo({
-      run: () =>
-        db.transaction('rw', [db.rides, db.settings], async () => {
-          const rec = await db.rides.get(ride.id);
-          const pace = await db.settings.get(PACE_KEY);
-          if (inPace(ride)) await db.settings.put({ key: PACE_KEY, value: dropFromPace(paceSetting, ride.id, now) });
-          await db.rides.delete(ride.id);
-          return { rec, pace };
-        }),
-      undo: ({ rec, pace }) =>
-        db.transaction('rw', [db.rides, db.settings], async () => {
-          if (rec) await db.rides.put(rec);
-          if (pace) await db.settings.put(pace);
-        }),
-      text: t('"{name}" deleted.', { name }),
-      name,
-    });
-    if (ok) location.hash = '#/debrief/ride';
+    const { deleteFlow } = await import('../lib/touren/loeschenfluss.js');
+    if (await deleteFlow({ kind: 'ride', id: ride.id, name: ride.name || ride.date || t('Ride') })) location.hash = '#/debrief/ride';
   }
 </script>
 
@@ -856,6 +832,7 @@
                     <ChevronRight class="rv-chev" size={20} aria-hidden="true" />
                   </a>
                   {#if due}<button type="button" class="link okbtn" onclick={() => allGood(r)} aria-label="{t('Short: all good')}: {r.name}">{t('Short: all good')}</button>{/if}
+                  <ZeilenMenu kind="ride" id={r.id} name={r.name} />
                 </li>
               {/each}
             </ul>
@@ -871,6 +848,7 @@
             <li class="rv-row"><span class="rv-ic" aria-hidden="true"><Gauge size={16} /></span><span class="rv-m"><span class="rv-t">{t('From 20 km a ride counts for your pace')}</span><span class="rv-s">{t('shorter rides stay saved')}</span></span></li>
             <li class="rv-row"><span class="rv-ic" aria-hidden="true"><Coffee size={16} /></span><span class="rv-m"><span class="rv-t">{t('A stop of {n} minutes or more is a pause', { n: PAUSE_MIN })}</span><span class="rv-s">{t('shorter stops count as moving time')}</span></span></li>
             <li class="rv-row"><span class="rv-ic" aria-hidden="true"><Route size={16} /></span><span class="rv-m"><span class="rv-t">{t('A ride on a trip day goes to that trip')}</span><span class="rv-s">{t('chosen for you, you can change it')}</span></span></li>
+            <li class="rv-row"><span class="rv-ic" aria-hidden="true"><Trash2 size={16} /></span><span class="rv-m"><span class="rv-t">{t('Every ride can be deleted')}</span><span class="rv-s">{t('the «⋯» at the end of a row; Undo brings it back')}</span></span></li>
             <li class="rv-row"><span class="rv-ic" aria-hidden="true"><TriangleAlert size={16} /></span><span class="rv-m"><span class="rv-t">{t('Your file stays on this device')}</span><span class="rv-s">{t('nothing is uploaded')}</span></span></li>
           </ul>
         </section>
@@ -878,7 +856,7 @@
           <div class="rv-h"><div><h2 id="rmore-h">{t('More')}</h2></div></div>
           <ul class="rv-box">
             <li><a class="rv-row" href="#/debrief/pace"><span class="rv-ic" aria-hidden="true"><Gauge size={20} /></span><span class="rv-m"><span class="rv-t">{t('Your pace')}</span>{#if pace.mine}<span class="rv-s num">{t('Your pace now: {kmh} km/h', { kmh: num(pace.kmh) })}</span>{/if}</span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/logbook"><span class="rv-ic" aria-hidden="true"><BookOpen size={20} /></span><span class="rv-m"><span class="rv-t">{t('Logbook')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
+            <li><a class="rv-row" href="#/debrief/logbook"><span class="rv-ic" aria-hidden="true"><BookOpen size={20} /></span><span class="rv-m"><span class="rv-t">{t('Tour book')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             {#if firstBike}<li><a class="rv-row" href={bikesHash({ tab: 'care', bike: firstBike.id, view: 'import' })}><span class="rv-ic" aria-hidden="true"><Plus size={20} /></span><span class="rv-m"><span class="rv-t">{t('Import rides')}</span><span class="rv-s">{t('Strava export or Garmin files · the file stays on this device')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>{/if}
           </ul>
         </section>
@@ -1305,14 +1283,18 @@
     min-height: 44px;
   }
   @media (max-width: 479px) {
+    /* the menu «⋯» stays at the end of the first line, «Kurz: Alles gut» under the name */
     .rl {
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 0;
     }
     .rl > a {
-      flex-basis: 100%;
+      grid-column: 1;
     }
     .okbtn {
+      grid-column: 1 / -1;
+      justify-self: start;
       margin: -8px 0 4px 42px;
     }
   }

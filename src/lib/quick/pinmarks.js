@@ -78,3 +78,23 @@ export function placePin(card, title, w, free = () => true, size = 44, lines = [
     lines.some((l) => Math.min(l.right, b.x + size - inset) - Math.max(l.left, b.x + inset) > 2 && Math.min(l.bottom, b.y + size - inset) - Math.max(l.top, b.y + inset) > 2);
   return cands.find((b) => !covers(b) && free({ ...b, w: size, h: size })) ?? null;
 }
+
+/**
+ * «Stern auf jeder Seite» (Noah «1-5a» 01.12.2026, Test «App aus einem Guss» F11, «5a»): the star of a PAGE (view pin) always has a place,
+ * at the right end of the title row, even where something to tap lies near (placePin found no free box). First the right end of the title
+ * row, then above it at the right, then just under the title; the dot never covers a letter of the title or of the line under it. The first
+ * box that covers no text wins; where all do (a title that runs the whole width), the one above at the right. title: { top, right, height },
+ * w: the page width, lines: boxes of the text lines. Pure.
+ */
+export function titleRowPin(title, w, size = 44, lines = []) {
+  const clamp = (x) => Math.max(0, Math.min(x, w - size));
+  const cands = [
+    { x: clamp(title.right - size + 6), y: title.top + (title.height - size) / 2 },
+    { x: clamp(title.right - size + 6), y: title.top - size + 8 },
+    { x: clamp(title.right - size + 6), y: title.top + title.height - 6 },
+  ];
+  const inset = (size - (size * 30) / 44) / 2;
+  const covers = (b) =>
+    lines.some((l) => Math.min(l.right, b.x + size - inset) - Math.max(l.left, b.x + inset) > 2 && Math.min(l.bottom, b.y + size - inset) - Math.max(l.top, b.y + inset) > 2);
+  return cands.find((b) => !covers(b)) ?? cands[1];
+}

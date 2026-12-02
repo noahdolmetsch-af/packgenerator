@@ -8,7 +8,9 @@
 import { test, expect } from './clock.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { openData, settle } from './settle.js';
+import { openData, settle, MOTION_FULL } from './settle.js';
+// these tests look at the movement or at values read right after a change: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 const RAW = readFileSync(fileURLToPath(new URL('./pf-fixture.json', import.meta.url)), 'utf8');
 const day = (n = 0) => ((d) => (d.setUTCDate(d.getUTCDate() + n), d.toISOString().slice(0, 10)))(new Date(`${new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })}T12:00:00Z`));

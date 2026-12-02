@@ -27,6 +27,7 @@
   import ActMap from './ActMap.svelte';
   import { LIST_VIEWS } from './tour.js';
   import Seg from '../ui/Seg.svelte';
+  import ZeilenMenu from './ZeilenMenu.svelte';
   import TripState from '../ui/TripState.svelte';
   import Empty from '../ui/Empty.svelte';
   import ZoneBar from '../strava/ZoneBar.svelte';
@@ -40,7 +41,7 @@
   import { rideTimeS, elapsedS, n0, n1, dates, monthLong, DASH } from '../review/fmt.js';
   import { phone } from '../media.svelte.js';
   import { PHONE_ROWS, ACT_LINE, shortLine, capGroups } from './kurz.js';
-  import { ChevronRight, ChevronDown, Tag, ArrowRight, Bike, Backpack, HeartPulse, Info, Activity, SlidersHorizontal, Bookmark, X, Search, Check, ListChecks, Link2, EyeOff, Eye, LayoutGrid } from '@lucide/svelte';
+  import { ChevronRight, ChevronDown, Tag, ArrowRight, Bike, Backpack, HeartPulse, Info, Activity, SlidersHorizontal, Bookmark, X, Search, Check, ListChecks, Link2, EyeOff, Eye, LayoutGrid, Trash2 } from '@lucide/svelte';
 
   let { rows: allRows = [], bikes = [], today, periodOf, connected = true, saved = [], onsave, ondrop, view = 'rows', onview, lineOf: mapLines = () => [], onjoin, onhide, onshow } = $props();
 
@@ -61,6 +62,13 @@
   };
   const pickedRows = $derived(allRows.filter((r) => picked.has(r.id)));
   const endPick = () => ((picking = false), (picked = new Set()));
+  // «Touren und Fahrten löschen»: delete the chosen activities, one question for all, one Undo (loeschen.js)
+  async function deleteChosen() {
+    const list = pickedRows.filter((r) => !r.pm && !r.grp);
+    if (!list.length) return;
+    const { deleteMany } = await import('./loeschenfluss.js');
+    if (await deleteMany({ kind: 'act', rows: list.map((r) => ({ id: r.id, name: r.name || t(typeKey(r.type)) })) })) endPick();
+  }
 
   let mode = $state('12m');
   let kind = $state('all');
@@ -190,7 +198,7 @@
                 </p>
               </div>
               {#if !phone.matches || r.km > 0 || r.hm}<div class="ak num"><span><b>{r.km > 0 || r.kind !== 'other' ? n1(r.km) : DASH}</b><small>km</small></span><span><b>{n0(r.hm)}</b><small>{t('Hm|col')}</small></span></div>{/if}
-              <span class="chev" aria-hidden="true"><ChevronRight size={20} /></span>
+              <span class="ends">{#if !picking && !r.pm && !r.grp}<ZeilenMenu kind="act" id={r.id} name={r.name || t(typeKey(r.type))} />{/if}<span class="chev" aria-hidden="true"><ChevronRight size={20} /></span></span>
               {#if phone.matches}
                 <!-- 0.163.0 (2b): one grey line; the zones and the other values after a tap -->
                 {@const line = lineOf(r)}
@@ -234,6 +242,7 @@
       <span class="num">{tn(picked.size, '{n} chosen', '{n} chosen')}</span>
       <button type="button" class="btn" disabled={picked.size < 1} onclick={() => (onhide?.(pickedRows), endPick())} data-pick-hide><EyeOff size={16} aria-hidden="true" />{t('Hide')}</button>
       {#if showHid}<button type="button" class="btn" disabled={!pickedRows.some((r) => r.hidden)} onclick={() => (onshow?.(pickedRows), endPick())} data-pick-show><Eye size={16} aria-hidden="true" />{t('Show again')}</button>{/if}
+      <button type="button" class="btn del" disabled={picked.size < 1 || pickedRows.some((r) => r.pm || r.grp)} title={pickedRows.some((r) => r.pm || r.grp) ? t('Joined tours and tours with a packing list are deleted on their own page.') : ''} onclick={deleteChosen} data-pick-delete><Trash2 size={16} aria-hidden="true" />{t('Delete')}</button>
       <button type="button" class="btn hi" disabled={picked.size < 2} onclick={() => (onjoin?.(pickedRows), endPick())} data-pick-join><Link2 size={16} aria-hidden="true" />{t('Join into one tour')}</button>
     </div>
   {/if}
@@ -387,7 +396,7 @@
   .ar {
     position: relative;
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto 20px;
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 8px 14px;
     padding: 14px 6px;
@@ -461,6 +470,10 @@
   }
   .ar.on {
     background: var(--paper-2);
+  }
+  .pickbar .del {
+    color: var(--bad);
+    border-color: var(--bad);
   }
   .ar.hid {
     opacity: 0.7;
@@ -593,6 +606,14 @@
   }
   .chev {
     color: var(--ink-2);
+  }
+  /* «Touren und Fahrten löschen»: the menu «⋯» and the arrow at the end of the row, above the link of the whole row */
+  .ends {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
   }
   .av {
     grid-column: 2 / 5;
@@ -777,7 +798,7 @@
       padding: 4px 8px 8px;
     }
     .ar {
-      grid-template-columns: 36px minmax(0, 1fr) 18px;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
       padding: 10px 2px; /* 0.163.0: a little closer on a phone */
     }
     .aic {
@@ -794,7 +815,7 @@
       align-items: baseline;
       gap: 4px;
     }
-    .chev {
+    .ends {
       grid-column: 3;
       grid-row: 1;
     }

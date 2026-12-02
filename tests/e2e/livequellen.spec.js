@@ -3,6 +3,9 @@
 // to share after the ride. Fake GPS, every outside request mocked or blocked (openHome); no sideways scroll.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
+import { MOTION_FULL } from './settle.js';
+// the sheets of the live map move in and out: with «Bewegung: Aus» (playwright.config.js) a dialog of «Vor dir» stayed over the sheet handle
+test.use({ storageState: MOTION_FULL });
 
 // Suchvorschläge (27.10.2026): the place search sits in the window «In der Nähe»; open it from the map
 async function openNear(page, info) {

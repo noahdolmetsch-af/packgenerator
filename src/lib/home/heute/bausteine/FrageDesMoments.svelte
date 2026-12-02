@@ -8,14 +8,17 @@
 </script>
 
 <script>
-  import { Check, ChevronRight } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { Check, ChevronRight, Hourglass, BellRing } from '@lucide/svelte';
+  import { db } from '../../../db.js';
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
-  import { abQuery, saveAnswers, saveSnooze } from '../../../abdb.js';
+  import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
   import { answerRow, stampOf, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
-  import { momentOf, SHORT } from '../../../abfragen/kern.js';
+  import { momentOf, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
   import { askText } from '../../../abfragen/words.js';
+  import { REMIND_KEY, PUSH_RECORD, offerOf, declined } from '../../../abfragen/erinnerung.js';
   import { addDays } from '../../../flow.js';
-  import { t, num } from '../../../i18n.svelte.js';
+  import { t, tn, num } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
 
   const h = heute();
@@ -37,6 +40,60 @@
   const yesterday = (qid) => lastAnswer((data?.answers ?? []).filter((a) => a.day === addDays(today, -1)), qid)?.value ?? null;
   const valueText = (x) => (Number.isInteger(x.value) ? String(x.value) : num(x.value));
   const lineOf = (x) => (x.usual ? t('{name} {v} · your usual {u}', { name: t(SHORT[x.q.id]), v: valueText(x), u: num(x.usual.mean) }) : t('{name} {v}', { name: t(SHORT[x.q.id]), v: valueText(x) }));
+
+  // «Sofort sehen, was die Antwort bringt» (Teil C): after an answer one quiet line says which link of «Zusammenhänge» your answers
+  // feed and how many days it still needs («Noch 5 Tage bis Schlaf gegen Stimmung»). Worked out on this device, loaded only once something
+  // is answered (the insights code stays out of the start), and only when a link is waiting.
+  let waitData = $state(null);
+  const answered = $derived(done.length > 0);
+  $effect(() => {
+    if (!answered) {
+      waitData = null;
+      return;
+    }
+    let gone = false;
+    const sub = hintQuery().subscribe({
+      next: async (hh) => {
+        try {
+          const E = await import('../../../erkenntnisse.js');
+          if (gone) return;
+          const ownAll = E.ownNumberQuestions(configOf(hh.cfg).own);
+          const own = E.ownNumberQuestions(ownAll, hh.ownOff);
+          const series = E.seriesOf({ rows: hh.rows, health: hh.health, log: hh.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: hh.weather, events: hh.events, own });
+          const all = E.insights(series, today, { own });
+          const waiting = E.soonOf(all, series, today).waiting.map(({ x, y, n }) => ({ x, y, n }));
+          waitData = { waiting, minDays: E.MIN_DAYS, own: Object.fromEntries(ownAll.map((q) => [`own:${q.id}`, q.text])) };
+        } catch {
+          waitData = null;
+        }
+      },
+      error: () => (waitData = null),
+    });
+    return () => {
+      gone = true;
+      sub.unsubscribe();
+    };
+  });
+  const wait = $derived(waitData ? waitFor(waitData.waiting, done.map((x) => x.q.id), waitData.minDays, waitData.own) : null);
+  const waitName = (k) => (WAIT_NAME[k] ? t(WAIT_NAME[k]) : (waitData?.own?.[k] ?? ''));
+
+  // «Eine freiwillige Erinnerung» (Teil D): after three evenings with an answer the strip offers one message a day at your usual time, once,
+  // in the evening, when the questions are answered. «No, thanks» asks again after 30 days; the switch also stands on Ich › Erinnerungen aufs Handy.
+  const setQ = liveQuery(() => db.settings.bulkGet([REMIND_KEY, PUSH_RECORD]));
+  const remindRec = $derived($setQ?.[0]?.value ?? null);
+  const pushRec = $derived($setQ?.[1]?.value ?? null);
+  const remindOn = $derived(pushRec?.on === true && pushRec?.kinds?.moment === true);
+  const offer = $derived(m && data && m.part === 'evening' && !cur ? offerOf({ answers: data.answers, rec: remindRec, today, on: remindOn }) : null);
+  let remindMsg = $state(null); // { ok, at } or { ok: false, code } after «Yes, remind me»
+  async function remindYes() {
+    const at = offer.at;
+    const { setMomentRemind } = await import('../../../momentpush.js');
+    const r = await setMomentRemind(true, at);
+    remindMsg = r.ok ? { ok: true, at } : { ok: false, code: r.code };
+  }
+  async function remindNo() {
+    await db.settings.put({ key: REMIND_KEY, value: declined(remindRec, today) });
+  }
 
   let saving = false;
   async function commit() {
@@ -86,6 +143,25 @@
           <li><Check size={16} strokeWidth={2.5} aria-hidden="true" /><span class="num">{lineOf(x)}</span><button type="button" class="ch" onclick={() => (changing = x.q.id)} data-moment-change>{t('Change|moment')}</button></li>
         {/each}
       </ul>
+    {/if}
+    {#if wait}
+      <a class="wait" href="#/me/insights" data-moment-wait><Hourglass size={16} aria-hidden="true" /><span>{tn(wait.left, 'Still {n} day until {a} against {b}', 'Still {n} days until {a} against {b}', { a: waitName(wait.x), b: waitName(wait.y) })}</span><ChevronRight size={16} aria-hidden="true" /></a>
+    {/if}
+    {#if !cur && (offer || remindMsg)}
+      <div class="rem" data-moment-remind>
+        <BellRing size={16} aria-hidden="true" />
+        {#if remindMsg?.ok}
+          <p role="status">{t('Done. The message comes every day at {at}. Change the time or switch it off under Ich › Erinnerungen aufs Handy.', { at: remindMsg.at })}</p>
+        {:else if remindMsg}
+          <p role="status">{remindMsg.code === 'unsupported' ? t('This device cannot show phone messages.') : t('That did not work just now. You can switch it on later under Ich › Erinnerungen aufs Handy.')}</p>
+        {:else}
+          <p>{t('Remind you every evening at {at}? One message, one tap, nothing else.', { at: offer.at })}</p>
+          <span class="rem-acts">
+            <button type="button" class="ch" onclick={remindYes} data-moment-remind-yes>{t('Yes, remind me|moment')}</button>
+            <button type="button" class="ch" onclick={remindNo} data-moment-remind-no>{t('No, thanks')}</button>
+          </span>
+        {/if}
+      </div>
     {/if}
     {#if !cur}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
@@ -155,6 +231,36 @@
   }
   .dn li span {
     flex: 1;
+  }
+  .wait {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--ink-2);
+    font: 500 var(--fs-small) / 1.3 var(--font-body);
+    text-decoration: none;
+  }
+  .wait span {
+    flex: 1;
+  }
+  .rem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--ink-2);
+    font: 500 var(--fs-small) / 1.35 var(--font-body);
+  }
+  .rem p {
+    flex: 1 1 200px;
+    min-width: 0;
+    margin: 0;
+  }
+  .rem-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
   }
   .thx {
     margin: 0;

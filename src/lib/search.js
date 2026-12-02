@@ -26,7 +26,7 @@ export const KIND = {
   bike: { name: 'Bikes', max: 4 },
   note: { name: 'Notes', max: 3 },
   diary: { name: 'Diary', max: 3 }, // «Eingaben überall» (Noah 26.10.2026 «5a aber b möglich»): only when the diary is open
-  log: { name: 'Logbook', max: 3 }, // v0.42.0 (Noah 9): the old trips of the Excel and the logbook
+  log: { name: 'Tour book', max: 3 }, // v0.42.0 (Noah 9): the old trips of the Excel and the logbook
   ...MORE_KIND, // Warteliste 1 V1: rides, places, learnings, bike care, training, tasks, settings
   page: { name: 'Pages', max: 4 },
   action: { name: 'Actions', max: 3 },

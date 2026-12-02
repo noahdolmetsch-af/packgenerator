@@ -188,3 +188,20 @@ describe('the night run cuts «Ausprobieren» out of part 1 (24.11.2026, thread 
     expect(readFileSync(new URL('./e2e/ausprobieren.spec.js', import.meta.url), 'utf8')).toContain('test.setTimeout(300_000);');
   });
 });
+
+describe('the night run is not lost when GitHub drops its start (01.12.2026)', () => {
+  const v = files['volle-pruefung.yml'];
+  it('has two safety starts in the morning next to the evening start', () => {
+    expect(v).toContain("cron: '17 21 * * *'");
+    expect(v).toContain("cron: '47 4 * * *'");
+    expect(v).toContain("cron: '47 6 * * *'");
+  });
+  it('a guard lets a scheduled start through only when no other run started in the last 10 hours, and every job waits for it', () => {
+    expect(v).toContain("'10 hours ago'");
+    expect(v).toContain("select(.conclusion != \\\"cancelled\\\")");
+    for (const j of ['e2e-part', 'gesamttest', 'ausprobieren']) {
+      expect(new RegExp(`\\n  ${j}:\\n    needs: guard\\n    if: needs\\.guard\\.outputs\\.go == 'true'`).test(v)).toBe(true);
+    }
+    expect(v).toContain("if: always() && needs.e2e-part.result != 'skipped'"); // no report for a start that was not needed
+  });
+});

@@ -35,6 +35,8 @@ const messen = (page) =>
     const place = txt(side?.querySelector('.pl.on .pn')) || (me ? txt(me.querySelector('.tx b')) : '');
     const nav = main?.querySelector('nav.pcrumbs, nav.crumbs, nav.crumb, nav.pathline, [data-pathline] nav, nav[data-pathline]');
     const steps = nav ? [...nav.querySelectorAll('a, [aria-current="page"]')].filter((a) => !a.hasAttribute('data-crumb-back') && !a.classList.contains('back')).map((a) => txt(a)) : [];
+    // a line that starts with «‹ Zurück zu …» (data-crumb-back) starts with where you came from, by design (Noah «3a» 22.11.): then the place is not its first step
+    if (nav?.querySelector('[data-crumb-back], .back')) steps.length = 0;
     const links = new Set([...(main?.querySelectorAll('a[href^="#/"]') ?? [])].map((a) => a.getAttribute('href')));
     const body = txt(main);
     return { hash: location.hash, place, first: steps[0] ?? '', steps, links: links.size, empty: body.length === 0, lost: /^(seite nicht gefunden|page not found)/i.test(txt(main?.querySelector('h1'))) };

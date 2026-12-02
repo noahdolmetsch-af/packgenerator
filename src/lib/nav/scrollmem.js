@@ -3,13 +3,20 @@
  * page you left, not at the top. Before, the app jumped to the top on every change of address, also back to a long list.
  *   - While a page is shown, its scroll position is kept per address (this tab only: sessionStorage, 60 addresses).
  *   - A step forward (a link) opens at the top, as before. A step back or forward in the history (the entry was shown before and
- *     carries the mark `pgv` in its history state) goes back to the kept position, as soon as the page is long enough
- *     (pages load later; it waits up to 1.5 s and gives up the moment you scroll yourself).
+ *     carries the mark `pgv` in its history state) goes back to the kept position once the page has built up to the height it had
+ *     (pages load later and Heute draws its blocks one after the other; it holds the place meanwhile, waits up to 3 s and gives up
+ *     the moment you scroll yourself). A page that rewrites its own address (history.replaceState with another state) keeps the mark.
  * `remember` is pure and tested in tests/scrollmem.test.js; the rest touches the window and is tested in tests/e2e/zurueck-position.spec.js.
  */
 const KEY = 'pg.scrollmem';
+const HKEY = 'pg.scrollmem.h'; // the height of the page when the position was kept: a restore waits until the page is that long again
 const MAX = 60;
-const WAIT_MS = 1500;
+/** The longest a restore waits for a page that builds up in steps (Heute draws its blocks one after the other, about a second). */
+const WAIT_MS = 3000;
+/** A page of unknown old height counts as finished when it has not changed its height for this long. */
+const STABLE_MS = 600;
+/** The same for a page whose old height is known but not reached again (it may really have become shorter): waits longer, Heute has gaps of over 600 ms. */
+const STABLE_SHORT_MS = 1500;
 
 /** The kept positions with one more: newest last, at most `max` addresses, a position of 0 is dropped. Pure. */
 export function remember(mem, key, y, max = MAX) {
@@ -21,22 +28,31 @@ export function remember(mem, key, y, max = MAX) {
   return out;
 }
 
-const read = () => {
+const read = (key = KEY) => {
   try {
-    const v = JSON.parse(sessionStorage.getItem(KEY) ?? '{}');
+    const v = JSON.parse(sessionStorage.getItem(key) ?? '{}');
     return v && typeof v === 'object' ? v : {};
   } catch {
     return {};
   }
 };
 let mem = read();
+let hmem = read(HKEY);
 const write = () => {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(mem));
+    sessionStorage.setItem(HKEY, JSON.stringify(hmem));
   } catch {
     /* private window: the positions last until the page is closed */
   }
 };
+
+/**
+ * The key of an address. The app opened from the icon has NO hash (start_url is the bare address): that is Heute, the same page as
+ * «#/». An empty key counted as «nothing to keep», so the page shown at the start never remembered its place (Back to Heute after a
+ * step forward opened at the top: 01.12.2026, found on the live app).
+ */
+export const keyOf = (hash) => hash || '#/';
 
 let current = null; // the address whose position is being kept now (null: not now, e.g. while a position is restored)
 let raf = 0;
@@ -44,14 +60,53 @@ let cancelRestore = null;
 
 function keep() {
   raf = 0;
-  if (current) mem = remember(mem, current, window.scrollY);
+  if (!current) return;
+  mem = remember(mem, current, window.scrollY);
+  hmem = remember(hmem, current, document.documentElement.scrollHeight);
+}
+
+/**
+ * One look at a page that is being put back to its kept place. Pure (tests/scrollmem.test.js).
+ *   y: the kept position, h: the page height then (0: unknown), sh: the page height now, vh: the window height,
+ *   stable: how long the height has not changed (ms), elapsed: how long the restore has been waiting (ms).
+ * Returns { go, done }: go = scroll to y now (the page can hold it), done = the page has built up (or the wait is over): stop.
+ * Why not «as soon as the page is long enough»: Heute builds in steps (844 px, then 3500, then 6100); at the first step 1500 px
+ * is «possible», the blocks that come later land ABOVE the viewport and the browser's scroll anchoring pushed the person to a
+ * different place (30.11.2026, Noah: «springt nicht genau an die gleiche stelle»). Now it waits until the old height is back,
+ * and holds the position meanwhile.
+ */
+export function restoreStep({ y, h = 0, sh, vh, stable, elapsed }) {
+  const go = sh >= y + vh;
+  const rebuilt = h > 0 && sh >= h - 4; // as tall as when the person left
+  const calm = stable >= (h > 0 ? STABLE_SHORT_MS : STABLE_MS);
+  return { go, done: (go && rebuilt && stable >= 120) || (go && calm) || elapsed >= WAIT_MS || (!go && calm && elapsed >= 1000) };
 }
 
 /** 27.11.2026 (Noah: the app loads anew by itself, or the phone throws it out of memory): a start that came from a reload or a restored tab. Pure. */
 export const restartOf = (type) => type === 'reload' || type === 'back_forward';
 
+/**
+ * Many pages rewrite their own address with replaceState(null, …) (a filter, a tab, a cleaned link). That drops the mark `pgv`
+ * of the entry, and a later step back to it then opened at the top. The entry was shown before, so the mark stays.
+ */
+let replaceGuarded = false;
+function guardReplaceState() {
+  if (replaceGuarded || typeof history === 'undefined') return;
+  replaceGuarded = true;
+  const original = history.replaceState.bind(history);
+  history.replaceState = (state, ...rest) => {
+    try {
+      if (history.state?.pgv && !(state && state.pgv) && (state == null || typeof state === 'object')) state = { ...(state ?? {}), pgv: 1 };
+    } catch {
+      /* the state stays as it was given */
+    }
+    return original(state, ...rest);
+  };
+}
+
 /** Start keeping the position of the page shown (call once). Returns a function that stops it. */
 export function trackScroll() {
+  guardReplaceState();
   const onScroll = () => {
     if (current && !raf) raf = requestAnimationFrame(keep);
   };
@@ -97,7 +152,9 @@ const mark = () => {
  * hash: the address shown (the key). Returns nothing.
  */
 export function arrivePage(hash, back) {
+  hash = keyOf(hash);
   const y = back ? mem[hash] ?? 0 : 0;
+  const h = back ? hmem[hash] ?? 0 : 0;
   mark();
   if (!(y > 0)) {
     window.scrollTo(0, 0);
@@ -105,33 +162,43 @@ export function arrivePage(hash, back) {
     return;
   }
   current = null; // while the page is still short, the browser clamps the position: do not keep that
+  const root = document.documentElement;
   let done = false;
-  const start = performance.now();
   const stop = () => {
     done = true;
     cancelRestore = null;
+    root.style.removeProperty('overflow-anchor');
     window.removeEventListener('wheel', stop);
     window.removeEventListener('touchstart', stop);
     window.removeEventListener('keydown', stop);
   };
-  cancelRestore = () => {
-    stop();
-  };
-  const finish = (go) => {
-    if (go) window.scrollTo(0, y);
-    stop();
-    current = hash;
-  };
+  cancelRestore = stop;
   window.addEventListener('wheel', stop, { passive: true, once: true });
   window.addEventListener('touchstart', stop, { passive: true, once: true });
   window.addEventListener('keydown', stop, { once: true });
+  // While the page builds up, the browser must not move the position by itself (scroll anchoring), and it is put back every frame.
+  root.style.setProperty('overflow-anchor', 'none');
+  const start = performance.now();
+  let lastH = -1;
+  let changedAt = start;
   const step = () => {
     if (done) {
       current = hash; // the person scrolled by hand: keep from now on
       return;
     }
-    const long = document.documentElement.scrollHeight >= y + window.innerHeight;
-    if (long || performance.now() - start > WAIT_MS) return finish(true);
+    const now = performance.now();
+    const sh = root.scrollHeight;
+    if (sh !== lastH) {
+      lastH = sh;
+      changedAt = now;
+    }
+    const r = restoreStep({ y, h, sh, vh: window.innerHeight, stable: now - changedAt, elapsed: now - start });
+    if (r.go && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+    if (r.done) {
+      stop();
+      current = hash;
+      return;
+    }
     requestAnimationFrame(step);
   };
   window.scrollTo(0, 0);
@@ -144,6 +211,7 @@ export function arrivePage(hash, back) {
  * restoring comes too early and is clamped). A new start from the icon opens at the top, as before.
  */
 export function startPage(hash, type = globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type) {
+  hash = keyOf(hash);
   if (restartOf(type) && mem[hash] > 0) return arrivePage(hash, true);
   mark();
   current = hash;
@@ -152,9 +220,11 @@ export function startPage(hash, type = globalThis.performance?.getEntriesByType?
 /** For the tests: forget everything. */
 export function resetScrollMemory() {
   mem = {};
+  hmem = {};
   current = null;
   try {
     sessionStorage.removeItem(KEY);
+    sessionStorage.removeItem(HKEY);
   } catch {
     /* nothing to forget */
   }

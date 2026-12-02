@@ -119,7 +119,7 @@ test('b) Logbuch: all trips newest first, filter by year and area, a tap opens t
   const errors = await start(page, context, info);
   await page.goto('./#/debrief/logbook');
   const main = page.locator('main');
-  await expect(main.getByRole('heading', { level: 1, name: 'Logbuch' })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: 'Tourenbuch' })).toBeVisible();
   const log = main.locator('#logbook');
   const rows = log.locator('ul.log > li');
   // Gesamttest 21.10.2026 (C5): first 10 entries, then «n weitere zeigen»

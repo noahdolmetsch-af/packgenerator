@@ -10,7 +10,7 @@
    * Paket P2 (Noah 21.10.2026): the card shows the danger level and «Dein Morgen» with «Tour planen»
    * (#/ski/plan); «Unterwegs» has «Gipfel erreicht»; the row «Saison» leads to #/ski/season.
    */
-  import { MountainSnow, Siren, Phone, ChevronRight, ShieldCheck, Wrench, PenLine, Ellipsis, Lightbulb, Plus, Sunrise, History, Check, CalendarRange, Flag } from '@lucide/svelte';
+  import { MountainSnow, Siren, Phone, ChevronRight, ShieldCheck, Wrench, PenLine, Ellipsis, Lightbulb, Plus, Sunrise, History, Check, CalendarRange, Flag, Compass } from '@lucide/svelte';
   import { skiQuery, setSki, setTripFields } from '../../lib/ski/skidb.js';
   import SnowBox from '../../lib/mountain/SnowBox.svelte';
   import { CALLS, telOf } from '../../lib/mountain/sos.js';
@@ -179,6 +179,13 @@
             <a class="sk-row" href="#/ski/season" data-row="season">
               <span class="sk-ri" aria-hidden="true"><CalendarRange size={20} /></span>
               <span class="sk-rt"><b>{t('Season')}</b><small>{toStart != null ? tn(toStart, 'In {n} day the season starts', 'In {n} days the season starts') : goal.tours ? t('{n} of {m} tours', { n: stats.tours, m: goal.tours }) : t('Goal, wish tours, transceiver practice, courses')}{#if wishesOpen}{' · '}{tn(wishesOpen, '{n} wish tour open', '{n} wish tours open')}{/if}</small></span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <a class="sk-row" href="#/trips/vorschlaege/ski" data-row="vorschlaege">
+              <span class="sk-ri" aria-hidden="true"><Compass size={20} /></span>
+              <span class="sk-rt"><b>{t('Tour suggestions')}</b><small>{t('Ski routes for a day, by the way and the climb, with the numbers of the weather')}</small></span>
               <ChevronRight size={20} aria-hidden="true" />
             </a>
           </li>

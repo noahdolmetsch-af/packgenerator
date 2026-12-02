@@ -14,7 +14,7 @@
 // Without the history (a shallow clone, e.g. a Vercel preview), the numbers are a guess after the
 // highest known version and EXACT is false; GitHub's checks and Pages use the full history.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, rmSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -286,6 +286,19 @@ export function writeNewsIndex() {
 // points, «since») and archiv.gen.js (the older entries in full, loaded with the page «What is new» and its like, see
 // src/lib/whatsnew-all.js).
 export const NEW_COUNT = 10;
+// Dateigrösse (01.12.2026, Bündler «DRINGEND»): the older entries in full came to 3.00 MB in one file and stopped every PR at the size guard
+// (scripts/size-guard.mjs). They now sit in parts of at most ARCHIV_PART entries, counted from the OLDEST (a full part never changes, so its file
+// name stays the same and the offline store keeps it); the newest part is the only one that grows, and a new part starts by itself.
+export const ARCHIV_PART = 250;
+
+/** Pure: the older entries split into parts, the oldest part first, each part newest first. */
+export function archivParts(old, size = ARCHIV_PART) {
+  const oldest = [...old].reverse();
+  const parts = [];
+  for (let i = 0; i < oldest.length; i += size) parts.push(oldest.slice(i, i + size).reverse());
+  return parts;
+}
+export const archivPartName = (k) => `archiv-teil-${String(k + 1).padStart(2, '0')}.gen.js`;
 
 /** One news file's content (the file is plain data: `export default { … }`, constants above it allowed). */
 export function readNewsFile(file, dir = join(ROOT, NEWS_DIR)) {
@@ -321,6 +334,56 @@ export function sharedDe(oldDe, text) {
   return out;
 }
 
+/** A line of markdown as plain text: no bold marks, backticks, link syntax; one line, one space. */
+const plain = (s) => String(s).replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+/** Cuts a text at the last word (or sentence) end within `max` characters, with «…» when something was cut. */
+function cut(s, max) {
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('; '));
+  const at = stop > max * 0.5 ? stop + 1 : head.lastIndexOf(' ');
+  return `${head.slice(0, at > 0 ? at : max).replace(/[,;:.\s]+$/, '')}…`;
+}
+
+/**
+ * «Warum» of an update (Noah «1a 2a 3a 4a 5a» 30.11.2026, question 2a): why it was built and what Noah decided, read from the update's
+ * own files of the same name: `docs/decisions/<name>.md` (the first point of the decision) and `docs/releases/<name>.md` (its line
+ * «<date> · Auftrag: Noah «…» (Thread «…»)»). Pure: the texts are handed in. Returns { d?, a?, t? } (day, order, why) or null when
+ * the files say nothing of it.
+ *   d – the day of the order («27.11.2026»)   a – the order as written after «Auftrag:»   t – the first point of the decision
+ */
+export function parseWarum(releaseText = '', decisionText = '') {
+  const order = (text) => {
+    const line = String(text).split('\n').slice(0, 8).find((l) => /Auftrag:/.test(l));
+    if (!line) return null;
+    const one = plain(line);
+    return { d: one.match(/\d{1,2}\.\d{1,2}\.\d{4}/)?.[0] ?? '', a: cut(one.slice(one.indexOf('Auftrag:') + 8).trim(), 260) };
+  };
+  const why = (text) => {
+    const point = String(text).split('\n').find((l) => /^- /.test(l));
+    return point ? cut(plain(point.slice(2)), 260) : '';
+  };
+  const o = order(decisionText) ?? order(releaseText);
+  const t = why(decisionText);
+  if (!o && !t) return null;
+  return { ...(o?.d ? { d: o.d } : {}), ...(o?.a ? { a: o.a } : {}), ...(t ? { t } : {}) };
+}
+
+/** The «Warum» of every news file, by its name without «.js»: { name: { d, a, t } }, only where there is something to say. */
+export function warumOfAll(files, dirs = { releases: join(ROOT, 'docs/releases'), decisions: join(ROOT, 'docs/decisions') }) {
+  const read = (dir, name) => {
+    const f = join(dir, `${name}.md`);
+    return existsSync(f) ? readFileSync(f, 'utf8') : '';
+  };
+  const out = {};
+  for (const file of files) {
+    const name = file.replace(/\.js$/, '');
+    const w = parseWarum(read(dirs.releases, name), read(dirs.decisions, name));
+    if (w) out[name] = w;
+  }
+  return out;
+}
+
 function writeNewsSplit(r) {
   const neu = r.news.slice(0, NEW_COUNT);
   const old = r.news.slice(NEW_COUNT);
@@ -348,17 +411,37 @@ function writeNewsSplit(r) {
       `export const NEWS_SHARED_DE = ${JSON.stringify(shared)};`,
       '',
     ],
-    'archiv.gen.js': [
-      '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
-      ...old.map((n) => `import ${ident(n.file)} from './${n.file}';`),
-      '/** The older entries in full, newest first (loaded with «What is new», src/lib/whatsnew-all.js). */',
-      'export const NEWS_ARCHIV = [',
-      ...old.map(entry),
-      '];',
-      `export const NEWS_ARCHIV_DE = Object.assign({}, ${old.map((n) => `${ident(n.file)}.de`).join(', ') || '{}'});`,
-      '',
-    ],
   };
+  // The older entries in parts (see ARCHIV_PART). archiv.gen.js joins them for Node tests and tools (whatsnew-full.js); the app loads the
+  // parts one by one with the page «What is new» (archiv-teile.gen.js, src/lib/whatsnew-all.js), so no file passes the size limit.
+  const parts = archivParts(old);
+  parts.forEach((part, k) => {
+    files[archivPartName(k)] = [
+      '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
+      ...part.map((n) => `import ${ident(n.file)} from './${n.file}';`),
+      `/** Older entries in full, part ${k + 1} of ${parts.length} (newest first inside the part). */`,
+      'export const NEWS_ARCHIV = [',
+      ...part.map(entry),
+      '];',
+      `export const NEWS_ARCHIV_DE = Object.assign({}, ${part.map((n) => `${ident(n.file)}.de`).join(', ') || '{}'});`,
+      '',
+    ];
+  });
+  const newestFirst = parts.map((_, k) => k).reverse();
+  files['archiv.gen.js'] = [
+    '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
+    ...newestFirst.map((k) => `import * as part${k + 1} from './${archivPartName(k)}';`),
+    '/** The older entries in full, newest first (all parts at once; Node tests and tools, see src/lib/whatsnew-full.js). */',
+    `export const NEWS_ARCHIV = [${newestFirst.map((k) => `...part${k + 1}.NEWS_ARCHIV`).join(', ')}];`,
+    `export const NEWS_ARCHIV_DE = Object.assign({}, ${newestFirst.map((k) => `part${k + 1}.NEWS_ARCHIV_DE`).join(', ') || '{}'});`,
+    '',
+  ];
+  files['archiv-teile.gen.js'] = [
+    '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
+    '/** The parts of the older entries as loaders, newest part first: the app loads them with the page «What is new» (src/lib/whatsnew-all.js). */',
+    `export const ARCHIV_TEILE = [${newestFirst.map((k) => `() => import('./${archivPartName(k)}')`).join(', ')}];`,
+    '',
+  ];
   // The releases nobody sees (a merge without a news file): version, day, time, PR number and the title of the merge. They load with the
   // whole list (src/lib/whatsnew-full.js), never with the start, and they are no entries of WHATS_NEW (nothing visible to try).
   files['ohne.gen.js'] = [
@@ -367,6 +450,14 @@ function writeNewsSplit(r) {
     `export const NEWS_OHNE = ${JSON.stringify(r.ohne ?? [])};`,
     '',
   ];
+  // «Warum» (Noah 30.11.2026 «2a»): why each update was built and what Noah decided; loads with the whole list, never with the start.
+  files['warum.gen.js'] = [
+    '// Written by scripts/news.mjs (vite.config.js, playwright.config.js). Not in git, do not edit.',
+    '/** Why an update was built and what Noah decided, by the name of its news file: { d: day, a: the order, t: the first point of the decision }. */',
+    `export const NEWS_WARUM = ${JSON.stringify(warumOfAll(r.news.map((n) => n.file)))};`,
+    '',
+  ];
+  for (const f of readdirSync(join(ROOT, NEWS_DIR))) if (/^archiv-teil-\d+\.gen\.js$/.test(f) && !files[f]) rmSync(join(ROOT, NEWS_DIR, f));
   for (const [name, lines] of Object.entries(files)) {
     const out = join(ROOT, NEWS_DIR, name);
     const text = lines.join('\n');

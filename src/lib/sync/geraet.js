@@ -34,6 +34,7 @@ export const GERAET_DATEIEN = {
   'App.svelte': 'laufend',
   'booking/Book.svelte': 'privat',
   'lib/DataPanel.svelte': 'laufend',
+  'lib/skivorschlaege/SkiVorschlaege.svelte': 'ansicht',
   'lib/TestBar.svelte': 'laufend', // Testkopie (?test): «Reset» clears the test keys of this tab's copy
   'lib/testboot.js': 'laufend', // Testkopie: its own keys (test:) instead of the real ones
   'lib/testmodus.js': 'laufend', // Testkopie: the tab remembers that it is a test copy
@@ -69,10 +70,10 @@ export const GERAET_DATEIEN = {
   'lib/gear/detail.js': 'ansicht',
   'lib/home/BikeCards.svelte': 'laufend',
   'lib/home/Continue.svelte': 'gemerkt',
+  'lib/nichtjetzt/nichtjetzt.svelte.js': 'gemerkt', // «Nicht jetzt» (Noah 01.12.2026): what was put away on Heute stays on this device, like the old «Heute nicht»
   'lib/home/FlowCard.svelte': 'gemerkt',
   'lib/home/HomeWindow.svelte': 'gemerkt',
   'lib/home/NeuSeitCard.svelte': 'gemerkt',
-  'lib/home/TagesSatz.svelte': 'gemerkt',
   'lib/home/homeFold.js': 'ansicht',
   'lib/i18n.svelte.js': 'ansicht',
   'lib/know/featureData.js': 'ansicht',
@@ -80,6 +81,7 @@ export const GERAET_DATEIEN = {
   'lib/know/newsRun.js': 'laufend',
   'lib/know/neufenster.js': 'gemerkt', // Update-Fenster (Noah 30.11.2026): the version seen last and «Later» (an hour) stay on this device
   'lib/know/wasneuStore.js': 'gemerkt',
+  'lib/koerper/koerper-data.js': 'gemerkt', // «Körper-Zeile» (Noah 30.11.2026): where «Heute nicht» put the line away for the day, per place
   'lib/lastchoice.js': 'ansicht',
   'lib/listtable.js': 'ansicht',
   'lib/localai/localai.svelte.js': 'privat',

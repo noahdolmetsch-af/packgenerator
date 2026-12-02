@@ -33,16 +33,23 @@ test('Today says nothing when all is well', async ({ page, context }) => {
   await expect(page.locator('[data-row="z"]')).toHaveCount(0);
 });
 
-test('Today says it when space is low and the browser does not keep the data', async ({ page, context }, info) => {
+// Heute entdoppeln (Noah 30.11.2026 «3a», changed on purpose): the app's own state (space, «keep my data») is not on Today any more,
+// it waits under Ich, «Waiting for you»
+test('Space is low and the browser does not keep the data: not on Today, it waits under Ich with its button', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page, context, true);
-  const rows = page.locator('[data-row="z"]');
-  await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText(T('Space is running low').slice(0, 5));
-  await shot(page, info, 'heute-zustand', rows.first().locator('xpath=ancestor::section[1]'));
+  await expect(page.locator('[data-row="z"]')).toHaveCount(0);
+  await page.goto('./#/me');
+  const waits = page.locator('[data-section="waiting"]');
+  const space = waits.locator('[data-wait="space"]');
+  const keep = waits.locator('[data-wait="keep"]');
+  await expect(space).toContainText(T('Space is running low').slice(0, 5));
+  await expect(keep).toBeVisible();
+  await shot(page, info, 'ich-zustand', waits);
   // the button asks the browser to keep the data: the line goes away
-  await page.getByRole('button', { name: T('Keep my data') }).first().click();
-  await expect(rows).toHaveCount(1);
+  await keep.getByRole('button', { name: T('Keep my data') }).click();
+  await expect(keep).toHaveCount(0);
+  await expect(space).toBeVisible();
   expect(errors).toEqual([]);
 });

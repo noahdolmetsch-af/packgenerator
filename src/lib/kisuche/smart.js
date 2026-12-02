@@ -261,7 +261,7 @@ export function claudeText(q, r) {
   part(t('Gear'), r.items.map((i) => [nameOf(i), i.weightG != null ? `${num(i.weightG)} g` : null, i.tempMin != null || i.tempMax != null ? `${i.tempMin ?? '…'} bis ${i.tempMax ?? '…'} °C` : null].filter(Boolean).join(' · ')));
   part(t('Trips'), r.trips.map((x) => [clip(x.title, 80), x.startDate?.slice(0, 10), x.days ? t('{n} days', { n: x.days }) : null, x.bike].filter(Boolean).join(' · ')));
   part(t('Learnings|claude'), r.learnings.map((l) => clip([l.rule, l.action].filter(Boolean).join(' · '))));
-  part(t('Logbook'), r.events.map((e) => clip([e.name, e.date ?? e.dateText, e.learnings].filter(Boolean).join(' · '))));
+  part(t('Tour book'), r.events.map((e) => clip([e.name, e.date ?? e.dateText, e.learnings].filter(Boolean).join(' · '))));
   part(t('Notes'), r.notes.map((n) => clip(n.text)));
   if (!countRelated(r)) lines.push(t('(nothing in the app fits this question)'));
   lines.push('', t('Please answer briefly.'));

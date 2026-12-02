@@ -14,7 +14,7 @@
   import { db } from '../db.js';
   import { FEATURE } from '../features.js';
   import { QUICK_KEYS, deviceKind, cleanQuick, isPinned, addPin, isViewPinned, addView, removeView } from './quicklinks.js';
-  import { MARK_KEYS, placePin } from './pinmarks.js';
+  import { MARK_KEYS, placePin, titleRowPin } from './pinmarks.js';
   import { findCards } from './findcard.js';
   import { USAGE_KEYS, cleanUsage, recordVisit, usePin, pinsAt } from './usage.js';
   import { localDay } from '../localday.js';
@@ -76,9 +76,12 @@
     // Heute holds the favourites itself (the tile on top): no star on its cards, so none flashes up while it draws (Noah 27.11.2026 «1-5a»)
     if (!main || /^#\/quick(\/|\?|$)/.test(hash) || !hash.replace(/^#\/?/, '')) return (found = []);
     found = findCards(hash, null, { forPin: true }); // not on a bare link or button: it is a chip, no card (Noah 27.11.2026)
+    // Test «App aus einem Guss» F11: a function whose card is the page itself (its title is the page title, or its card holds it) is starred at the title, like a view
+    let headTaken = false; // one star at the page title: the first function that is the page itself
+    for (const f of found) if (h1 && !headTaken && (f.title === h1 || f.card === h1 || f.card.contains(h1))) (f.head = h1), (headTaken = true);
     // the page itself, with its filter (not on Today, which is always one tap away)
     // a page with a star of its own in the head (the packing page, a tour: FavStar.svelte) gets no second one at the title
-    if (h1 && hash.replace(/^#\/?/, '') && !main.querySelector('[data-fav-star]') && !found.some((f) => f.title === h1 || f.card === h1)) found.push({ id: `view:${hash}`, view: hash, viewTitle: h1.innerText.trim(), card: h1, title: h1 });
+    if (h1 && hash.replace(/^#\/?/, '') && !main.querySelector('[data-fav-star]') && !found.some((f) => f.head || f.title === h1 || f.card === h1)) found.push({ id: `view:${hash}`, view: hash, viewTitle: h1.innerText.trim(), card: h1, title: h1 });
   }
 
   /** Does any text of this element (its own text nodes, not its children's) lie under a box in the viewport? */
@@ -141,7 +144,9 @@
     // «Grösse» zooms the whole app (html zoom): the boxes are in screen pixels, the layer in zoomed ones
     const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     const next = [];
-    for (const f of found) {
+    for (const found1 of found) {
+      // a function that is the page itself is placed at the page title (head), like a view
+      const f = found1.head ? { ...found1, card: found1.head, title: found1.head } : found1;
       if (!f.card.isConnected) continue;
       const r = f.card.getBoundingClientRect();
       if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
@@ -154,8 +159,12 @@
       // a page title (view pin) also keeps the line of text under it free
       const sub = f.card === f.title ? f.title.nextElementSibling : null;
       if (sub && /^(P|DIV)$/.test(sub.tagName) && sub.innerText?.trim()) (range.selectNodeContents(sub), rects.push(...range.getClientRects()));
+      // the path line above the title («‹ Ort › Seite») keeps its words free too (they are links to tap)
+      if (f.card === f.title) for (const w1 of document.querySelectorAll('main nav[data-pfadzeile] a > span, main nav[data-pfadzeile] .here')) (range.selectNodeContents(w1), rects.push(...range.getClientRects()));
       const lines = rects.filter((q) => q.width > 1).map((q) => ({ left: q.left + scrollX, right: q.right + scrollX, top: q.top + scrollY, bottom: q.bottom + scrollY }));
-      const at = placePin(doc(r), doc(tr), w, free, 44 * z, lines); // the 44 px pin is 44 * z screen pixels wide while zoomed
+      let at = placePin(doc(r), doc(tr), w, free, 44 * z, lines); // the 44 px pin is 44 * z screen pixels wide while zoomed
+      // Test «App aus einem Guss» F11: the star of a page always has its place, at the right end of the title row
+      if (!at && (f.view || found1.head)) at = titleRowPin(doc(tr), w, 44 * z, lines);
       if (at) next.push({ id: f.id, view: f.view, viewTitle: f.viewTitle, x: at.x / z, y: at.y / z });
     }
     marks = next;

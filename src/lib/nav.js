@@ -412,7 +412,7 @@ const WEEK_PAGES = {
   notes: { label: 'Notes|tab', href: '#/notes', match: (h) => h.startsWith('#/notes') },
   // «Tagebuch» (Noah 20.10.2026): what you write about your day sits next to the notes
   tagebuch: { label: 'Diary|tab', href: '#/tagebuch', match: (h) => h.startsWith('#/tagebuch') },
-  inbox: { label: 'Inbox|tab', href: '#/inbox', match: (h) => h.startsWith('#/inbox') },
+  inbox: { label: 'Inbox|tab', href: '#/inbox', match: (h) => h.startsWith('#/inbox') || h.startsWith('#/me/mail') },
   mail: { label: 'Mail|tab', href: '#/me/mail', match: (h) => h.startsWith('#/me/mail') },
   compass: { label: 'Compass|tab', href: '#/me/compass', match: (h) => h.startsWith('#/me/compass') },
   alltag: { label: 'Everyday|tab', href: '#/me/alltag', match: (h) => h.startsWith('#/me/alltag') },
@@ -542,7 +542,8 @@ export const PLACE_TABS = {
     { key: 'week', label: 'Week|tab', subs: ['week', 'day', 'agenda'] },
     // Rahmen-Chips (Noah 24.11.2026 «1-5a»): «Tick off today» is the first chip, the tab still opens on «Training»
     { key: 'training', label: 'Training|tab', subs: ['flowhome', 'training', 'wochenplan', 'sports', 'rest'], home: 'training' },
-    { key: 'notes', label: 'Notes|tab', subs: ['notes', 'inbox', 'remember', 'tagebuch', 'mail'] },
+    // «Vereinfachen» 3 (Noah 01.12.2026 «1-9»): the Inbox is the one door for writing something down, so it is the first chip and where the tab opens; Mail is a line in the Inbox, no chip (its address stays)
+    { key: 'notes', label: 'Notes|tab', subs: ['inbox', 'notes', 'remember', 'tagebuch'] },
     { key: 'alltag', label: 'Everyday|tab', subs: ['alltag', 'meditation', 'frei', 'impulse', 'compass', 'links'] },
   ].map((x) => tabWithSubs(x, { ...WEEK_PAGES, ...FLOW_PAGES })),
   trips: [
@@ -576,8 +577,10 @@ export const PLACE_TABS = {
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
     { key: 'start', label: 'Today|tab', subs: ['heute', 'fragen', 'start'] },
-    { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned', 'milestones', 'challenges', 'heatmap', 'neuland', 'gipfel', 'year'] },
+    // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is the fourth tab; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
+    { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned'] },
     { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'ideen', 'analyse'] },
+    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
 };
 

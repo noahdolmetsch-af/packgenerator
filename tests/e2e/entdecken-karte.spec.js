@@ -24,9 +24,10 @@ test('Heute entdecken: one idea with its reason on the first screen, Later with 
     await page.screenshot({ path: `${process.env.SHOTS}/heute-entdecken-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
   const first = await row.getAttribute('data-idea');
-  await row.locator('[data-idea-later]').click();
-  await expect(row).not.toHaveAttribute('data-idea', first);
-  // Undo brings the idea back
+  // «Nicht jetzt» (Noah 01.12.2026): the whole row goes away, Undo brings it back
+  await row.locator('[data-nj="entdecken"]').click();
+  await row.locator('[data-nj-today]').click();
+  await expect(page.locator('[data-ideas-row]')).toHaveCount(0);
   await page.locator('.rtoast').getByRole('button', { name: T('Undo') }).click();
   await expect(row).toHaveAttribute('data-idea', first);
 

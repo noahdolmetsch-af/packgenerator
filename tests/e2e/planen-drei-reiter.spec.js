@@ -13,7 +13,7 @@ test('Planen: three tabs, the other pages as chips, every address still opens it
   await page.goto('./#/week');
   const tabs = page.locator(TABS).first();
   await expect(tabs.locator('a')).toHaveCount(4); // V4a: Woche, Training, Notizen, Alltag
-  for (const href of ['#/week', '#/flow/training', '#/notes', '#/me/alltag']) await expect(tabs.locator(`a[href="${href}"]`)).toHaveCount(1);
+  for (const href of ['#/week', '#/flow/training', '#/inbox', '#/me/alltag']) await expect(tabs.locator(`a[href="${href}"]`)).toHaveCount(1);
   // no «Alle n» window any more: nothing is hidden behind it
   await expect(page.locator('nav.ptabs .pmore')).toHaveCount(0);
   const chips = page.locator('nav.psubs');
@@ -21,20 +21,21 @@ test('Planen: three tabs, the other pages as chips, every address still opens it
   await expect(chips.locator('a[data-sub="week"]')).toHaveAttribute('aria-current', 'page');
   await page.screenshot({ path: info.outputPath('planen-woche.png') });
 
-  await tabs.locator('a[href="#/notes"]').click();
-  await expect(chips.locator('a')).toHaveCount(5); // Notizen: Notizen, Eingang, Merken, Tagebuch, Mail
-  await expect(chips.locator('a[data-sub="notes"]')).toHaveAttribute('aria-current', 'page');
-  await chips.locator('a[data-sub="inbox"]').click();
-  await expect(page).toHaveURL(/#\/inbox$/);
-  await expect(tabs.locator('a[href="#/notes"]')).toHaveAttribute('aria-current', /page|true/);
+  await tabs.locator('a[href="#/inbox"]').click();
+  await expect(chips.locator('a')).toHaveCount(4); // Notizen: Eingang, Notizen, Merken, Tagebuch (Mail is a line in the Inbox since 01.12.2026)
   await expect(chips.locator('a[data-sub="inbox"]')).toHaveAttribute('aria-current', 'page');
+  await chips.locator('a[data-sub="notes"]').click();
+  await expect(page).toHaveURL(/#\/notes$/);
+  await expect(tabs.locator('a[aria-current]:not([data-side-sub])').first()).toContainText(/Notes|Notizen/); // the tab «Notizen» stays lit on its other chip
+  await expect(chips.locator('a[data-sub="notes"]')).toHaveAttribute('aria-current', 'page');
   await page.screenshot({ path: info.outputPath('planen-notizen.png') });
   await noSideScroll(page);
 
   // every old page opens at its old address and lights its tab and its chip
-  for (const [hash, tab, sub] of [['#/me/agenda', '#/week', 'agenda'], ['#/calendar', '#/notes', 'remember'], ['#/tagebuch', '#/notes', 'tagebuch'], ['#/me/mail', '#/notes', 'mail'], ['#/me/frei', '#/me/alltag', 'frei'], ['#/me/compass', '#/me/alltag', 'compass'], ['#/me/links', '#/me/alltag', 'links']]) {
+  for (const [hash, tab, sub] of [['#/me/agenda', '#/week', 'agenda'], ['#/calendar', '#/inbox', 'remember'], ['#/tagebuch', '#/inbox', 'tagebuch'], ['#/me/mail', '#/inbox', 'inbox'], ['#/me/frei', '#/me/alltag', 'frei'], ['#/me/compass', '#/me/alltag', 'compass'], ['#/me/links', '#/me/alltag', 'links']]) {
     await page.goto(`./${hash}`);
-    await expect(tabs.locator(`a[href="${tab}"]`), hash).toHaveAttribute('aria-current', /page|true/);
+    if (hash === '#/me/mail') await expect(tabs.locator('a[aria-current]:not([data-side-sub])').first(), hash).toContainText(/Notes|Notizen/); // Mail is a line in the Inbox now: the tab «Notizen» and the chip «Eingang» stay lit
+    else await expect(tabs.locator(`a[href="${tab}"]`), hash).toHaveAttribute('aria-current', /page|true/);
     await expect(chips.locator(`a[data-sub="${sub}"]`), hash).toHaveAttribute('aria-current', 'page');
   }
   void T;

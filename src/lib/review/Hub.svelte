@@ -1,4 +1,5 @@
 <script>
+  import ZeilenMenu from '../touren/ZeilenMenu.svelte';
   import { UNDO_MS } from '../ui/undo.js';
   /**
    * v0.49.0 R1 «Rückblick ruhig» (Noah 4a-7a): ONE page «Rückblick» (#/debrief) instead of five.
@@ -445,7 +446,7 @@
             <li><a class="rv-row" href="#/debrief/freude" data-m-row="freude"><span class="rv-ic" aria-hidden="true"><Smile size={18} /></span><span class="rv-m"><span class="rv-t">{t('What made it good?')}</span><span class="rv-s">{t('Fun, nature, flow and company of your tours')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/debrief/technik" data-m-row="technik"><span class="rv-ic" aria-hidden="true"><Bike size={20} /></span><span class="rv-m"><span class="rv-t">{t('Riding technique diary')}</span><span class="rv-s">{t('What you practised and want to practise')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/debrief/tourenpass" data-m-row="tourenpass"><span class="rv-ic" aria-hidden="true"><Stamp size={18} /></span><span class="rv-m"><span class="rv-t">{t('Tour pass')}</span><span class="rv-s">{t('A stamp for every trip you looked back on')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/logbook" aria-label={t('Logbook')}><span class="rv-ic" aria-hidden="true"><BookOpen size={20} /></span><span class="rv-m"><span class="rv-t">{t('Logbook')}</span><span class="rv-s">{log.length ? logbookLine(log.filter((x) => x.kind !== 'event').length, log.filter((x) => x.kind === 'event').length) : t('No entries yet.')}</span></span><span class="rv-v">{num(log.length)}</span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
+            <li><a class="rv-row" href="#/debrief/logbook" aria-label={t('Tour book')}><span class="rv-ic" aria-hidden="true"><BookOpen size={20} /></span><span class="rv-m"><span class="rv-t">{t('Tour book')}</span><span class="rv-s">{log.length ? logbookLine(log.filter((x) => x.kind !== 'event').length, log.filter((x) => x.kind === 'event').length) : t('No entries yet.')}</span></span><span class="rv-v">{num(log.length)}</span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/pack/past"><span class="rv-ic" aria-hidden="true"><Archive size={20} /></span><span class="rv-m"><span class="rv-t">{t('Past trips')}</span><span class="rv-s">{t('Table, filter, year')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/debrief/ride"><span class="rv-ic" aria-hidden="true"><Upload size={20} /></span><span class="rv-m"><span class="rv-t">{t('Upload ride')}</span><span class="rv-s">{t('Strava, Garmin or GPX')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
           </ul>
@@ -463,7 +464,7 @@
               <p class="muted">{t('Two trips are needed to compare.')}</p>
             {:else}
               <table class="st">
-                <thead><tr><th scope="col">{t('Trip')}</th><th scope="col" class="ph-hide">{t('State|trip')}</th><th scope="col" class="n">km</th><th scope="col" class="ph-hide">{t('Weather')}</th><th scope="col" class="n ph-hide">{t('Temp.')}</th></tr></thead>
+                <thead><tr><th scope="col">{t('Trip')}</th><th scope="col" class="ph-hide">{t('State|trip')}</th><th scope="col" class="n">km</th><th scope="col" class="ph-hide">{t('Weather')}</th><th scope="col" class="n ph-hide">{t('Temp.')}</th><th scope="col" class="mn"><span class="sr">{t('More')}</span></th></tr></thead>
                 <tbody>
                   {#each cmp.rows as r (r.id)}
                     <tr data-state={states[r.id]?.state}>
@@ -472,6 +473,7 @@
                       <td class="n num">{n0(r.km)}</td>
                       <td class="ph-hide">{rainText(r.rain, r.days)}</td>
                       <td class="n num ph-hide">{temps(r.tmin, r.tmax)}</td>
+                      <td class="mn"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} /></td>
                     </tr>
                   {/each}
                 </tbody>
@@ -1100,6 +1102,13 @@
     border-bottom: 1px solid var(--line);
   }
   .st .n {
+    text-align: right;
+  }
+  /* «Touren und Fahrten löschen»: the «⋯» menu at the end of a row */
+  .st th.mn,
+  .st td.mn {
+    width: 40px;
+    padding: 0 0 0 4px;
     text-align: right;
   }
   .st tbody th,

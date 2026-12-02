@@ -69,6 +69,8 @@
   import { weight } from '../lib/weight.svelte.js';
   import { latestOf } from '../lib/weight.js';
   import { SYNC_WISH, NUDGE_KEY, needsNudge } from '../lib/sync/nudge.js';
+  import { zustandRows } from '../lib/home/zustand.js';
+  import { keepState, askKeep } from '../lib/storagekeep.js';
 
   // v0.125.0 A-J1: the hint «now under + New and at the bike» shows for 30 days from the first time
   const MOVED_KEY = 'aj1.problemMoved';
@@ -95,7 +97,7 @@
     const due = backupDue(last);
     // Impeccable: what waits on top: the open bills. Keys with an end date never come here (Noah 20.10.2026
     // «nie im Front-End, höchstens unter Ich»): they show only in App maintenance below.
-    return { inbox: notes, backup: n && !demo ? due.due : false, days: due.days, last, folder: !!folder?.name, home: place?.value?.name ?? '', demo: !!demo, play: !!demo?.play, bikes, bills: billsSummary(bills), sync: needsNudge({ items: n, demo: !!demo, cfg, nudge }) };
+    return { inbox: notes, backup: n && !demo ? due.due : false, days: due.days, last, folder: !!folder?.name, home: place?.value?.name ?? '', demo: !!demo, hasData: !!n && !demo, play: !!demo?.play, bikes, bills: billsSummary(bills), sync: needsNudge({ items: n, demo: !!demo, cfg, nudge }) };
   });
   const testQ = liveQuery(() => testDataState(db));
   let tidyOpen = $state(false);
@@ -135,6 +137,15 @@
   let maintOpen = $state(false);
   let moreOpen = $state(false);
   const dateShort = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(lang.v === 'de' ? 'de-CH' : 'en-GB', { day: 'numeric', month: 'short' });
+  // Heute entdoppeln (Noah 30.11.2026 «3a»): what the app says about its own state (browser space, «keep my data») waits here now,
+  // no longer in «Important today» on Heute
+  let space = $state(null);
+  let keep = $state('unknown');
+  $effect(() => {
+    navigator.storage?.estimate?.().then((e) => (space = e?.quota ? { used: e.usage ?? 0, quota: e.quota } : null), () => {});
+    keepState().then((k) => (keep = k));
+  });
+  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData }, { keepNow: async () => (keep = await askKeep()) }).filter((r) => r.key === 'z:space' || r.key === 'z:keep'));
   const waits = $derived.by(() => {
     const w = $waitQ;
     if (!w) return [];
@@ -145,6 +156,7 @@
     if (docDue) out.push({ key: 'docs', icon: FileText, text: tn(docDue, 'Documents: {n} expires soon', 'Documents: {n} expire soon'), sub: t('Passport, insurance, emergency sheet'), label: t('Open'), href: '#/me/docs' });
     // Noah 19.10.2026 «1a»: while the sync is off, a line with «Switch on» (it opens Data and backup at «Phone and computer»)
     if (w.sync) out.push({ key: 'sync', icon: Link2, text: t('Sync phone and computer: off'), sub: t('New entries stay on this device'), label: t('Switch on'), onclick: openSync, skip: { label: t('Only one device'), onclick: hideSync } });
+    for (const r of stateRows) out.push({ key: r.key.replace('z:', ''), icon: Database, text: r.short, sub: r.text, label: r.act.label, href: r.act.href, onclick: r.act.run });
     return out;
   });
   function openSync() {

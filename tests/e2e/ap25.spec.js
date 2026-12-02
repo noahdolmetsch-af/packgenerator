@@ -64,7 +64,8 @@ async function start(page, context, info, data) {
  */
 async function know(page) {
   const sec = page.getByRole('region', { name: T('Up now') });
-  await expect(sec.locator('li').first()).toBeVisible();
+  // Heute entdoppeln: the first row can be a quiet one behind «Show all» now, so wait for the rows, not for a visible one
+  await expect(sec.locator('li').first()).toBeAttached();
   const more = sec.locator('button.more');
   if ((await more.count()) && (await more.getAttribute('aria-expanded')) === 'false') await more.click();
   return sec;
