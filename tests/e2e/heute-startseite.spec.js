@@ -1,4 +1,5 @@
-// v0.46.0 «Startseite neu» (Noah 1a 2b 3a 4b 5a+menu 6-33a): the new Today page on a computer and a
+// Bereich: Heute
+// «Startseite neu» (Noah 1a 2b 3a 4b 5a+menu 6-33a): the new Today page on a computer and a
 // phone: the sections, test trips hidden and cleaned up with Undo, the colour worlds and dark mode, the
 // command "wiegen", no sideways scroll at 320 and 390 px. Fictional fixture plus test_data_gtp_ records;
 // the clock stands on Friday 9 October 2026, 09:00; Open-Meteo is mocked, nothing leaves the preview.

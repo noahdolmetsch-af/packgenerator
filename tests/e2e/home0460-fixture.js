@@ -1,4 +1,4 @@
-// v0.46.0 «Startseite neu»: the fictional data and the opening of Today for home-0460.spec.js.
+// v0.46.0 «Startseite neu»: the fictional data and the opening of Today for heute-startseite.spec.js.
 // The clock stands on Friday 9 October 2026; Open-Meteo is mocked, nothing leaves the preview.
 import { expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';

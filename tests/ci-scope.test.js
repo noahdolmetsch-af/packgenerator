@@ -7,12 +7,12 @@ describe('ci-scope: which phone tests a PR needs', () => {
     expect(scope(['docs/releases/x.md', 'src/lib/news/x.js']).mode).toBe('none');
   });
   it('whole spec files: only these specs', () => {
-    const r = scope(['tests/e2e/pf.spec.js', 'docs/releases/x.md', 'tests/e2e/gesamttest/scenarios.spec.js']);
-    expect(r).toEqual({ mode: 'specs', specs: ['tests/e2e/pf.spec.js', 'tests/e2e/gesamttest/scenarios.spec.js'], parts: 1 });
+    const r = scope(['tests/e2e/pruefaelle-packliste.spec.js', 'docs/releases/x.md', 'tests/e2e/gesamttest/scenarios.spec.js']);
+    expect(r).toEqual({ mode: 'specs', specs: ['tests/e2e/pruefaelle-packliste.spec.js', 'tests/e2e/gesamttest/scenarios.spec.js'], parts: 1 });
   });
   it('shared helpers or app code without a map: not decided yet (the caller builds the map and asks again)', () => {
     expect(scope(['tests/e2e/clock.js']).mode).toBe('all');
-    expect(scope(['tests/e2e/gesamttest/lib.js', 'tests/e2e/pf.spec.js']).mode).toBe('all');
+    expect(scope(['tests/e2e/gesamttest/lib.js', 'tests/e2e/pruefaelle-packliste.spec.js']).mode).toBe('all');
     expect(scope(['src/pages/Home.svelte', 'docs/releases/x.md']).mode).toBe('all');
     expect(scope(['.github/workflows/deploy.yml']).mode).toBe('all');
   });
@@ -151,7 +151,7 @@ describe('ci-scope: the app-wide Wächter run with every PR that changes app cod
 });
 
 describe('ci-scope: the quick stage of a «Schwer» PR (Noah 24.11.2026 «a»)', () => {
-  const all = ['tests/e2e/backupzeile.spec.js', 'tests/e2e/sync-hinweis.spec.js', 'tests/e2e/erwartung.spec.js', 'tests/e2e/pf.spec.js', 'tests/e2e/zuletzt-geloescht.spec.js'];
+  const all = ['tests/e2e/backupzeile.spec.js', 'tests/e2e/sync-hinweis.spec.js', 'tests/e2e/erwartung.spec.js', 'tests/e2e/pruefaelle-packliste.spec.js', 'tests/e2e/zuletzt-geloescht.spec.js'];
   it('the Kern, the data specs by name, sorted and once; a spec about «Erwartung» is no data spec', () => {
     const r = quickStage(['src/lib/db.js'], null, all);
     expect(r.mode).toBe('specs');

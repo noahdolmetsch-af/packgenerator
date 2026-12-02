@@ -1,4 +1,5 @@
-// v0.73.0 «Ruhige Startseite + Fotoband» (Noah 10.10.2026, Heute ruhiger 1–5 a, Foto auf Heute 1–4 a):
+// Bereich: Heute
+// «Ruhige Startseite + Fotoband» (Noah 10.10.2026, Heute ruhiger 1–5 a, Foto auf Heute 1–4 a):
 // 0.96.0 (Noah 11.10.2026 «bild wieder vom homescreen weg»): Today shows no photo, even when the bike
 // has photos; they stay under Velos › Setup. The 8 buttons stay in the first screen of a 390×844 phone, the greeting is one line, the
 // suggestion is one slim row under a trip of today (big beside the greeting without one), and
