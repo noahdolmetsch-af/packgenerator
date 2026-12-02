@@ -80,7 +80,6 @@ export const GERAET_DATEIEN = {
   'lib/know/newsRun.js': 'laufend',
   'lib/know/neufenster.js': 'gemerkt', // Update-Fenster (Noah 30.11.2026): the version seen last and «Later» (an hour) stay on this device
   'lib/know/wasneuStore.js': 'gemerkt',
-  'lib/koerper/koerper-data.js': 'gemerkt', // «Körper-Zeile» (Noah 30.11.2026): where «Heute nicht» put the line away for the day, per place
   'lib/lastchoice.js': 'ansicht',
   'lib/listtable.js': 'ansicht',
   'lib/localai/localai.svelte.js': 'privat',
