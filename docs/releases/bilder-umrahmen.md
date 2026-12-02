@@ -4,7 +4,7 @@ PR (Nummer steht im PR) · 01.12.2026 · Auftrag: Noah 01.12.2026 15:05 (Thread 
 
 ## Was ist neu
 - `docs/regeln.md` Block 5 («Bilder immer im App-Design»): Der neue oder geänderte Teil ist auf allen Bildern für Noah umrahmt, im Nachher-Bild mit deutlichem farbigem Rahmen.
-- `CLAUDE.md` («Pictures before the merge») und `docs/steckbrief.md` (Ablauf und Skizze, Punkt 7): gleicher Punkt.
+- `CLAUDE.md` («Pictures before the merge») und `docs/decisions/steckbrief-vorlage.md` (Verlauf) (Ablauf und Skizze, Punkt 7): gleicher Punkt.
 - Den Skill «packgenerator-mockups-zeigen» schlage ich über die Skill-Karte zur Anpassung vor (nicht Teil dieses PR).
 - Nichts Sichtbares geändert, nur Regeln.
 
