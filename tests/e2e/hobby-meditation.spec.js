@@ -1,4 +1,5 @@
-// Hobby pages 2 + 3, since v0.86.0 «Meditation einfach» (mockups A–E, Noah «1-5 a» 11.10.2026): on a
+// Bereich: Training, Woche und Challenge
+// Hobby pages 2 + 3, «Meditation einfach» (mockups A–E, Noah «1-5 a» 11.10.2026): on a
 // phone and a computer, in German, with a fixed clock (page.clock).
 // 1. Aktiv › «Heute abhaken»: a tap on Meditation opens the start sheet (A) → «andere» 1 minute → «Jetzt
 //    1 Min» starts the calm clock (D: no «Beenden» on top, the settings behind «Einstellungen ›») → the end

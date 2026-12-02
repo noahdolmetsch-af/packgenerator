@@ -1,4 +1,5 @@
-// v0.127.0 «Tages-Check» 2 (mockups T3, T4): the balance of the 9 categories, the switches of the 15
+// Bereich: Training, Woche und Challenge
+// «Tages-Check» 2 (mockups T3, T4): the balance of the 9 categories, the switches of the 15
 // questions, question 15 on Sundays and the line of «Deine 15 Fragen». Pure rules. Fictional data only;
 // days are calendar days (Europe/Zurich), counted with addDays.
 import { describe, it, expect } from 'vitest';

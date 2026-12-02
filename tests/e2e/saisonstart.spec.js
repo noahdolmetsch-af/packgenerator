@@ -1,4 +1,5 @@
-// v0.162.0 Saisonstart-Check (Noah 15.10.2026 «5a»): on a ski tour's page in October and November a card
+// Bereich: Training, Woche und Challenge
+// Saisonstart-Check (Noah 15.10.2026 «5a»): on a ski tour's page in October and November a card
 // with five things before the first tour of the winter; folded to one line on the phone, open on the
 // computer; a tick keeps its date; hidden for the season with Undo. Not on a bike trip, not in December.
 // Fictional data only (test_data_gtp_ records). The rows are read from the app source (skiseason.js): the

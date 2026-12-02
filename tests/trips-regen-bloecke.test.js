@@ -1,4 +1,5 @@
-// v0.30.1: Noah's phone test of 0.29.2 (findings A2, C1, C5). Fictional items only (test_data_gtp_).
+// Bereich: Touren
+// Noah's phone test of 0.29.2 (findings A2, C1, C5). Fictional items only (test_data_gtp_).
 import { describe, it, expect } from 'vitest';
 import { stage, blocks, NO_ROUTE_HOURS } from '../src/lib/ride.js';
 import { blockPlan } from '../src/lib/blockplan.js';

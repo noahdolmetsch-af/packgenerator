@@ -1,4 +1,5 @@
-// v0.39.0 (AP28, "Vorlagen neu"): the template list (area switch, last used, "long not used" with
+// Bereich: Touren
+// (AP28, "Vorlagen neu"): the template list (area switch, last used, "long not used" with
 // Keep and Archive), a new template in 3 steps (building blocks, single items, bike) and a trip
 // started from a template (bike and hiking). Fictional fixture (test_data_gtp_), German, phone + desktop.
 import { test, expect } from '@playwright/test';

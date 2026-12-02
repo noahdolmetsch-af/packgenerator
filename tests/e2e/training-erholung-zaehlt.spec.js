@@ -1,3 +1,4 @@
+// Bereich: Training, Woche und Challenge
 // WS6 «Wieder sichtbar» (Noah 14.10.2026 «1a 2b 3a ws1-ws7 freigeben», 3a): under the rings on Aktiv a
 // fold «Was zur Erholung zählt» opens the activities of the ring Erholung with «zuletzt am» and the
 // minutes; a link leads to Ziele. Closed at first. Fictional data only, the clock on Friday 9 October 2026.
