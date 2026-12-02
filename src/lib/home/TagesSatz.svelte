@@ -5,12 +5,14 @@
   // «Careful / Normal / Bold» sits in «Why?». The line «Outdoors / Meditation» (variant C) lives in the card too.
   // The calculation of «Form und Erholung» loads only once the page is calm (it is big); until then nothing stands here.
   import { liveQuery } from 'dexie';
-  import { X, Sparkles, MoveRight } from '@lucide/svelte';
+  import { Sparkles, MoveRight } from '@lucide/svelte';
   import { db } from '../db.js';
   import { addDays } from '../health.js';
   import { loadHint } from './bodyhints.js';
   import { loadHfvHint } from './hfv-data.js';
-  import { putAway, NOT_TODAY_KEY } from './tagessatz.js';
+  import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
+  import { nj, putAway as njAway } from '../nichtjetzt/nichtjetzt.svelte.js';
+  import { isAway } from '../nichtjetzt/nichtjetzt.js';
   import { tageslage, phaseOf } from '../tag/tageslage.js';
   import { readMut, writeMut, readPasst, addPasst, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
   import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
@@ -86,17 +88,9 @@
       else clearTimeout(id);
     };
   });
-  const stored = (() => {
-    try {
-      return localStorage.getItem(NOT_TODAY_KEY);
-    } catch {
-      return null;
-    }
-  })();
-  let away = $state(stored);
   const azm = $derived(base ? loadHint({ health: $hq ?? [], today }) : null);
   const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions }) : null);
-  const line = $derived(lage && !putAway(away, today) ? lage.card : null);
+  const line = $derived(lage && !isAway(nj.rec, 'fuerHeute', today) ? lage.card : null);
   const tomorrow = $derived(lage?.phase === 'tomorrow');
 
   let hasCl = $state(false); // the line «Outdoors / Meditation» has something to show
@@ -112,14 +106,7 @@
     No ??= (await import('./FuerHeutePasst.svelte')).default;
     no = true;
   }
-  function putDown() {
-    away = today;
-    try {
-      localStorage.setItem(NOT_TODAY_KEY, today);
-    } catch {
-      /* the card just comes back after a reload */
-    }
-  }
+  const putDown = () => njAway('fuerHeute', 'today', today);
   function onmut(m) {
     mut = m;
     writeMut(m);
@@ -163,14 +150,14 @@
       <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
       <button type="button" class="btn btn-link" onclick={openWhy} data-fh-why>{t('Why?')}</button>
       <button type="button" class="btn btn-link" onclick={openNo} data-fh-no>{t('Wrong for me')}</button>
+      <NichtJetzt id="fuerHeute" {today} />
     </p>
-    <button type="button" class="away" data-say-day-away onclick={putDown} aria-label={t('Not today')}><X size={16} aria-hidden="true" /></button>
   {/if}
   {#if show}<ChallengeLine {today} onhas={(v) => (hasCl = v)} />{/if}
 </section>
 
 {#if why && Why && line}
-  <Why parts={ready?.parts ?? []} {azm} title={line.title ?? line.text} {mut} shift={lage?.shift} {onmut} {onforget} onaway={putDown} onclose={() => (why = false)} />
+  <Why parts={ready?.parts ?? []} {azm} title={line.title ?? line.text} {mut} shift={lage?.shift} {onmut} {onforget} onclose={() => (why = false)} />
 {/if}
 {#if no && No}
   <No {onpasst} onclose={() => (no = false)} />
@@ -242,19 +229,5 @@
     gap: 4px 12px;
     margin-top: 6px;
     margin-bottom: 4px;
-  }
-  .away {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--ink-2);
-    cursor: pointer;
   }
 </style>
