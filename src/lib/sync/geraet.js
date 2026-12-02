@@ -69,10 +69,10 @@ export const GERAET_DATEIEN = {
   'lib/gear/detail.js': 'ansicht',
   'lib/home/BikeCards.svelte': 'laufend',
   'lib/home/Continue.svelte': 'gemerkt',
+  'lib/nichtjetzt/nichtjetzt.svelte.js': 'gemerkt', // «Nicht jetzt» (Noah 01.12.2026): what was put away on Heute stays on this device, like the old «Heute nicht»
   'lib/home/FlowCard.svelte': 'gemerkt',
   'lib/home/HomeWindow.svelte': 'gemerkt',
   'lib/home/NeuSeitCard.svelte': 'gemerkt',
-  'lib/home/TagesSatz.svelte': 'gemerkt',
   'lib/home/homeFold.js': 'ansicht',
   'lib/i18n.svelte.js': 'ansicht',
   'lib/know/featureData.js': 'ansicht',

@@ -67,12 +67,43 @@ test('Tagessatz: low HRV and a short night say rest, lead to Form, Not today put
   const yLine = (await line.boundingBox()).y;
   const hk = page.locator('[data-section="haken"]');
   if (await hk.count()) expect(yLine).toBeLessThan((await hk.boundingBox()).y);
-  await line.locator('[data-say-day-away]').click();
+  await line.locator('[data-nj="fuerHeute"]').click();
+  await line.locator('[data-nj-today]').click();
   await expect(line).toHaveCount(0);
   await page.reload();
   await settle(page);
   await page.waitForTimeout(2500);
   await expect(page.locator('[data-say-day]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Nicht jetzt: this week puts the card away over a reload, Eigene Werte lists it and brings it back', async ({ page, context }, info) => {
+  const errors = await open(page, context, info, true);
+  const line = page.locator('[data-say-day]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  await line.locator('[data-nj="fuerHeute"]').click();
+  // the three levels stand in the same line and fit the screen
+  for (const k of ['today', 'week', 'never']) await expect(line.locator(`[data-nj-${k}]`)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await line.locator('[data-nj-week]').click();
+  await expect(line).toHaveCount(0);
+  // Undo brings it back at once
+  await page.locator('.rtoast').getByRole('button', { name: /Rückgängig|Undo/ }).click();
+  await expect(page.locator('[data-say-day]')).toBeVisible();
+  await page.locator('[data-say-day] [data-nj="fuerHeute"]').click();
+  await page.locator('[data-say-day] [data-nj-week]').click();
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('[data-fuer-heute][data-phase]')).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator('[data-say-day]')).toHaveCount(0);
+  // Ich › Eigene Werte lists it; «Zurückholen» brings the card back
+  await page.goto(page.url().split('#')[0] + '#/me/werte');
+  await settle(page);
+  const away = page.locator('[data-own-away]');
+  await away.locator('summary').click();
+  await expect(away.locator('[data-own-away-back="fuerHeute"]')).toBeVisible();
+  await away.locator('[data-own-away-back="fuerHeute"]').click();
+  await expect(away.locator('[data-own-away-back]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
