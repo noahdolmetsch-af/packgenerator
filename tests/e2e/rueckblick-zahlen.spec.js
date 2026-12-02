@@ -1,4 +1,4 @@
-// Bereich: Rückblick
+// Bereich: Gipfelbuch und Rückblick
 // Noah 01.12.2026 «1a 2a»: the lines of a saved Rückblick name the numbers: what you carried for nothing, in grams
 // (group «Gepäck und Velo»), and, when you booked what you used up, how much of the food was eaten (group
 // «Unterwegs»). No count typed, no food line. German UI, phone 390 and desktop 1440, fictional data.
