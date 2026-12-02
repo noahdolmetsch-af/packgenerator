@@ -21,10 +21,10 @@ let open = null; // the question shown now: a second tap on «Delete» does not 
  * Ask before deleting. → 'delete', 'archive' (only when `archive` is given) or null (Cancel, ✕,
  * Escape, back, a tap beside it).
  * title: «"Tent" löschen?»; text: one or two sentences what happens; lines: names (many at once);
- * label: the red button (default «Delete»); archive: the label of the safer choice, or '';
+ * goes / stays: «Goes along: …» / «Stays: …» in one line each (a tour, a ride); label: the red button (default «Delete»); archive: the label of the safer choice, or '';
  * del: false when only «Archive» is offered (an item used on trips, swiped away).
  */
-export function askDelete({ title, text = '', lines = [], label = '', archive = '', del = true } = {}) {
+export function askDelete({ title, text = '', lines = [], goes = '', stays = '', label = '', archive = '', del = true } = {}) {
   if (typeof document === 'undefined') return Promise.resolve(null);
   if (open) return Promise.resolve(null);
   open = new Promise((resolve) => {
@@ -38,6 +38,8 @@ export function askDelete({ title, text = '', lines = [], label = '', archive = 
         title,
         text,
         lines,
+        goes,
+        stays,
         label,
         archive,
         del,
