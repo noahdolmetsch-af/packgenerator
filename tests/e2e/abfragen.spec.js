@@ -287,7 +287,7 @@ test.describe('AB Deine Abfragen', () => {
   test('AB4: the history with an old daily check, filters, change an answer', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data() });
     await page.goto('./#/me/history');
-    await expect(page.getByRole('heading', { level: 1, name: T('History') })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: T('All values|tab') })).toBeVisible();
     // the old daily check of yesterday stays readable, with its four answers
     const old = page.locator('[data-row="erholung.schlaf"]');
     await expect(old).toHaveCount(1);

@@ -160,7 +160,7 @@ export default {
   'Open Past trips.': 'Öffne «Vergangene Touren».',
   'Each row: km, climbing, time and rain.': 'Jede Zeile: km, Höhenmeter, Zeit und Regen.',
   'Tap a row for its learning.': 'Tippe eine Zeile für ihre Erkenntnis an.',
-  'Open the logbook.': 'Öffne das Logbuch.',
+  'Open the logbook.': 'Öffne das Tourenbuch.',
   'Filter by year and kind.': 'Filtere nach Jahr und Art.',
   'Read a trip like a diary page.': 'Lies eine Tour wie eine Tagebuchseite.',
   'Open Learnings.': 'Öffne «Erkenntnisse».',

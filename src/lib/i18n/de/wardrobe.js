@@ -117,7 +117,7 @@ export default {
   'Slowly shifts the borders of your temperature kits (here kit {range}).': 'Verschiebt die Grenzen deiner Temperatur-Kits langsam (hier Kit {range}).',
   'Slowly shifts the borders of your temperature kits.': 'Verschiebt die Grenzen deiner Temperatur-Kits langsam.',
   'read only': 'nur lesen',
-  'Search the logbook': 'Logbuch durchsuchen',
+  'Search the logbook': 'Tourenbuch durchsuchen',
   'from Excel': 'aus Excel',
 
   // Import prüfen, step 2
@@ -131,7 +131,7 @@ export default {
   'Kits, building blocks, tasks': 'Kits, Bausteine, Aufgaben',
   'Apply|step2': 'Übernehmen',
   'Makes {kits} kits and {blocks} building blocks, merges {merge}, {tasks} tasks go into the preparation list, {trips} old trips into the logbook.':
-    'Legt {kits} Kits und {blocks} Bausteine an, legt {merge} zusammen, {tasks} Aufgaben gehen in die Vorbereitungsliste, {trips} alte Touren ins Logbuch.',
+    'Legt {kits} Kits und {blocks} Bausteine an, legt {merge} zusammen, {tasks} Aufgaben gehen in die Vorbereitungsliste, {trips} alte Touren ins Tourenbuch.',
   'Temperature kits': 'Temperatur-Kits',
   'become building blocks': 'werden Bausteine',
   'Pack suggests the kit that fits the forecast.': 'Pack schlägt das passende Kit zur Vorhersage vor.',

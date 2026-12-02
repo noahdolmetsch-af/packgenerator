@@ -75,7 +75,7 @@ test('Woche: from Aktiv › Heute to the week, a fixed date, plan and hide a sug
   await expect(page).toHaveURL(/#\/flow\/week$/);
   // V4a (21.11.2026, on purpose): the pages of Aktiv are chips under the tab «Training»; «Heute abhaken» is the lit one
   await expect(page.locator('nav.psubs a[data-sub="flowhome"]:visible')).toHaveAttribute('aria-current', 'page');
-  await expect(main.getByRole('heading', { level: 1, name: T('Week') })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: T('Calendar week') })).toBeVisible();
   await expect(main.locator('[data-more]')).toHaveCount(0); // «Ein Kopf für Aktiv»: Titel zuerst, keine Kachelreihe darüber
 
   // Monday to Sunday; Monday shows the ride as done

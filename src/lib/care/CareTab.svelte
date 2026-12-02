@@ -428,7 +428,7 @@ import { ringScore } from './overview.js';
   {#if openC}
     <!-- Design-Refresh P7 (V7): one bike's care page: «‹ Velo › Pflege › Gravel Blau». -->
     <VeloHead
-      crumbs={[{ label: t('Bike'), href: bikesHash({ tab: 'setup', bike: openC.bike.id }) }, { label: t('Care|tab'), href: bikesHash({ tab: 'care' }) }]}
+      crumbs={[{ label: t('Care|tab'), href: bikesHash({ tab: 'care' }) }]}
       title={openC.bike.name}
       bike={openC.bike}
       sub={[t('Bike care'), typeof openC.bike.km === 'number' ? `${num(openC.bike.km)} km` : '', t('as of today')].filter(Boolean).join(' · ')}

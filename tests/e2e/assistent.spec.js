@@ -39,7 +39,7 @@ test('a question in the search opens the assistant; an example asks, the app ans
   await page.getByRole('searchbox', { name: T('What do you want to do? Search or say an action') }).locator('visible=true').first().fill('Wann ist meine nächste Tour?');
   await page.locator('[data-search-assistant]:visible').click();
   await expect(page).toHaveURL(/#\/assistent\?q=/);
-  await expect(page.getByRole('heading', { level: 1, name: T('Assistant') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Ask the app') })).toBeVisible(); // F2: the title names the tab
   await page.getByRole('button', { name: T('What is due on my bikes?') }).first().click();
   const card = page.locator('.aa[data-aa="care"]');
   await expect(card).toBeVisible();

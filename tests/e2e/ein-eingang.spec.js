@@ -56,6 +56,6 @@ test('a question leads on to the assistant, a simple word does not; ask further 
   await expect(fold).not.toHaveAttribute('open', '');
   await page.locator('[data-search-assistant]:visible').click();
   await expect(page).toHaveURL(/#\/assistent\?q=/);
-  await expect(page.getByRole('heading', { level: 1, name: T('Assistant') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Ask the app') })).toBeVisible(); // F2: the title names the tab
   expect(errors).toEqual([]);
 });

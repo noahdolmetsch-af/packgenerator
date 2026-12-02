@@ -94,7 +94,7 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
   await expect(cmp.locator('table.st tbody tr')).toHaveCount(5);
   await expect(cmp).toContainText('Tagestour');
   // 4. one level below
-  for (const [name, url, line] of [['Dein Tempo', /#\/debrief\/pace$/, 'rv-pace'], ['Alle Erkenntnisse', /#\/debrief\/learnings$/, 'rv-learned'], ['Logbuch', /#\/debrief\/logbook$/, null]]) {
+  for (const [name, url, line] of [['Dein Tempo', /#\/debrief\/pace$/, 'rv-pace'], ['Alle Erkenntnisse', /#\/debrief\/learnings$/, 'rv-learned'], ['Tourenbuch', /#\/debrief\/logbook$/, null]]) {
     if (phone && line) await main.locator(`[data-group="${line}"] .ls-gh`).click();
     await main.locator('.below').getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(url);

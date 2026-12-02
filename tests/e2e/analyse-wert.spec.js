@@ -124,7 +124,10 @@ test('«Zurück zu Heute» also on the old page of a value (5a)', async ({ page,
   const back = old.locator('[data-crumb-back]');
   await expect(back).toContainText(T('Today|place'));
   await expect(back).toHaveAttribute('href', '#/');
-  expect((await back.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  // the word is small, its tap area is 44 px (PfadZeile): a point 20 px below the middle of the word still hits the link
+  const bb = await back.boundingBox();
+  const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-crumb-back]') !== null, [bb.x + bb.width / 2, bb.y + bb.height / 2 + 20]);
+  expect(hit).toBe(true);
   // from Aktiv the crumb «‹ Aktiv» already leads back: no second button
   await page.evaluate(() => (location.hash = '#/flow'));
   await ready(page);
