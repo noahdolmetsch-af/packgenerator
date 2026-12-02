@@ -31,7 +31,7 @@ test('without My tour on the wall the chip, the sentence and Your moment are bac
 });
 
 // Step 3b (Noah 17.11.2026 «1-5a»): with ONE planned tour the big trip card is away; «My tour» holds how far the packing is,
-// the base weight and the way to the packing list. With several tours the big card (with «Trip 1 of 2») stays.
+// the base weight and the way to the packing list. With several tours it is the same since 30.11.2026 (see the last test).
 const oneTour = () => {
   const d = homeFixture();
   d.tables.trips = d.tables.trips.filter((x) => !/Seetal|TEST-Runde/.test(x.id));
@@ -59,8 +59,10 @@ test('one tour: the big trip card is away, My tour holds packed, base weight and
   expect(errors).toEqual([]);
 });
 
-test('several tours: the big trip card with Trip 1 of 2 stays and My tour does not repeat the packing', async ({ page, context }, info) => {
+// Noah 30.11.2026 «2a» (Gesamttest: «die Tour zweimal»): also with several tours there is ONE tour card on Heute; the others are one quiet line.
+test('several tours: only My tour stands, with the packing and one line for the other tours', async ({ page, context }, info) => {
   await openHome(page, context, info, { hour: 9 });
-  await expect(page.locator('[data-section="trip"]')).toHaveCount(1);
-  await expect(page.locator('[data-section="meinetour"] [data-meinetour-packed]')).toHaveCount(0);
+  await expect(page.locator('[data-section="trip"]')).toHaveCount(0);
+  await expect(page.locator('[data-section="meinetour"] [data-meinetour-packed]')).toBeVisible();
+  await expect(page.locator('[data-section="meinetour"] [data-meinetour-more]')).toContainText(/Noch (eine|\d+) Tour(en)? geplant|more tours? planned/);
 });

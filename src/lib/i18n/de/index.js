@@ -206,6 +206,8 @@ import paket2b from './paket2b.js';
 // «Timer» (Z1–Z5) and «Meditation» (ME1–ME3)
 import timer from './timer.js';
 import meditationzentral from './meditation-zentral.js';
+// «Playlist» auf der Meditationsseite (Noah 30.11.2026)
+import meditationplaylist from './meditation-playlist.js';
 
 // Durchklick: «fällig» counts the same everywhere
 import durchklick from './durchklick.js';
@@ -418,6 +420,7 @@ import erkenntnisse from './erkenntnisse.js';
 
 // «Woche planen» WP1–WP4: the place «Woche», the Sunday planning, the holidays, «Diese Woche» on Heute
 import wocheplanen from './wocheplanen.js';
+import wocheBlaettern from './woche-blaettern.js';
 
 // «Rundgang» and «Einstieg» on top of the places
 import rundgang from './rundgang.js';
@@ -578,6 +581,7 @@ import profilfarben from './profilfarben.js'; // «Höhenprofil überall» (Noah
 import nebelpush from './nebelpush.js';
 import sonnenfahrt from './sonnenfahrt.js'; // «Sonnen-Ausfahrt» (Noah 06.11.2026 «1-5a»)
 import nebelrueckblick from './nebelrueckblick.js'; // «Warst du über dem Nebel?» im Rückblick (Noah 27.11.2026)
+import abenteuer from './abenteuer.js'; // «Abenteuer» (Noah 29.11.2026): Erlebt, Als Nächstes, Los, Festhalten, Auslöser
 import nachtpush from './nachtpush.js';
 // Paket W «Von der Haustür bis zurück» (Noah 20.10.2026 «1a 2a 3a 4a»)
 import haustuer from './haustuer.js';
@@ -725,6 +729,8 @@ import versionszeile from './versionszeile.js';
 import rennencheck from './rennencheck.js';
 // «Rennen aus dem Rennatlas» (Noah 24.11.2026 «a»); spread last
 import rennenAtlas from './rennen-atlas.js';
+// «Kommende Rennen» (Noah 29.11.2026 «1b 2a 3a 4a 5a»); spread last
+import rennenKommende from './rennen-kommende.js';
 // «332 sichtbar» 2a (Noah 27.10.2026): when a function appears, in the catalogue; spread last
 import wannsichtbar from './wannsichtbar.js';
 // «Bild bearbeiten» (Noah 28.10.2026); spread last
@@ -870,6 +876,7 @@ const ORDERED = [
   lists,
   timer,
   meditationzentral,
+  meditationplaylist,
   pageinfo,
   durchklick,
   training,
@@ -963,6 +970,7 @@ const ORDERED = [
   fenster,
   erkenntnisse,
   wocheplanen,
+  wocheBlaettern,
   rundgang,
   paketg,
   seetemperatur,
@@ -1053,6 +1061,7 @@ const ORDERED = [
   nebelpush,
   sonnenfahrt,
   nebelrueckblick,
+  abenteuer,
   nachtpush,
   wetterfenster,
   energie,
@@ -1140,6 +1149,7 @@ const ORDERED = [
   packenwischen,
   rennencheck,
   rennenAtlas,
+  rennenKommende,
   wannsichtbar,
   bildbearbeiten,
   notfallkarte,

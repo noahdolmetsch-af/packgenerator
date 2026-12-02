@@ -29,7 +29,8 @@ test.describe('P6 Heute erganzen', () => {
     expect(wall.indexOf('body')).toBe(wall.indexOf('now') + 1); // the body band right under the heading of «Jetzt»; «Heute abhaken» stands above the wall (Noah 23.11.2026 «1a 2a»)
     for (const id of ['body', 'acts', 'balance', 'strava']) expect(o, id).toContain(id);
     expect(o.indexOf('strava')).toBeGreaterThan(o.indexOf('balance'));
-    await expect(page.locator('[data-tile="meditation"]').getByText(T('Meditation')).first()).toBeVisible();
+    // Heute entdoppeln (Noah 30.11.2026 «2a», changed on purpose): the meditation stands once, in «For today»; its tile has no card of its own
+    await expect(page.locator('[data-tile="meditation"] [data-med-card]')).toHaveCount(0);
     await expect(page.locator('[data-tile="strava"]')).toBeVisible();
     await expect(page.locator('[data-section="balance"] svg').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
@@ -61,19 +62,17 @@ test.describe('P6 Heute erganzen', () => {
     await expect(card).toHaveCount(0);
   });
 
-  // «Banner Was ist neu» (Noah 23.11.2026 «1-5a», changed on purpose): the whole row «New» is replaced by ONE line under the chips
-  test('P6-3: after an update ONE line New under the chips, the row New is gone', async ({ page, context }, info) => {
-    const T = await openHome(page, context, info, { data: homeFixture() });
+  // «Update-Fenster» (Noah 30.11.2026 «1b», changed on purpose): the row «New» and the card under the chips are gone; one window opens by itself
+  test('P6-3: after an update ONE window opens by itself, the row New and the card are gone', async ({ page, context }, info) => {
+    await openHome(page, context, info, { data: homeFixture() });
     await page.evaluate((k) => localStorage.setItem(k, '0.150.0'), SEEN_KEY);
     await page.reload();
     await closeCheck(page);
     await expect(page.locator('[data-news-row]')).toHaveCount(0);
-    const banner = page.locator('[data-news-banner]');
-    await expect(banner).toBeVisible();
-    const top = await banner.evaluate((el) => el.getBoundingClientRect().top);
-    const wall = await page.locator('.wall').evaluate((el) => el.getBoundingClientRect().top);
-    expect(top).toBeLessThan(wall);
-    await banner.getByRole('button', { name: T('Close the hint') }).click();
-    await expect(banner).toHaveCount(0);
+    await expect(page.locator('[data-news-banner]')).toHaveCount(0);
+    const win = page.locator('dialog[open] [data-update-window]');
+    await expect(win).toBeVisible({ timeout: 15_000 });
+    await page.locator('dialog[open] [data-cw-main]').click();
+    await expect(win).toHaveCount(0);
   });
 });

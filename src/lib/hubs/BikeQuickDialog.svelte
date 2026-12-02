@@ -26,6 +26,7 @@
   import { VISIT_JOBS } from '../inbox.js';
   import { JOB_PARTS } from '../workshop.js';
   import { visitService } from '../visitdb.js';
+  import { readInBackground } from '../werkstatt/belegauto.js';
   import { vig } from '../veloimgriff.svelte.js';
   import { hoursOn } from '../bikehours.js';
   import Btn from '../ui/Btn.svelte';
@@ -155,6 +156,7 @@
     await db.visits.put({ ...newVisit({ bikeId: bike, date, shop, km: kmN, chf: cost, photos: $state.snapshot(shots) }, { id }), parts, ...(wholeBike ? { service: true } : {}) });
     if (wholeBike) await visitService(bike, { day: date, km: kmN, hours: hoursOn(vig.hours[bike] ?? null, date), visitId: id });
     savedId = id;
+    if (shots.length) readInBackground(id, bike); // «Beleg als Text»: the photo is read on the device, the lines come as a suggestion
     return null;
   }
 

@@ -1,7 +1,7 @@
 <script>
   /**
    * Paket Q (rule 19, Noah 19.10.2026): the one window for check-ins that come by themselves
-   * (Wiedereinstieg, «Stimmt das noch?»). «Später» = in one hour again, «Heute nicht» = from tomorrow;
+   * (Wiedereinstieg, «Stimmt das noch?», «Update-Fenster»). «Später» = in one hour again, «Heute nicht» = from tomorrow (only where `onnottoday` is given);
    * ✕, Escape and back count as «Später», nothing is lost. `main` is the button that finishes it.
    */
   import { X } from '@lucide/svelte';
@@ -39,7 +39,7 @@
   </div>
   <div class="cw-body">{@render children?.()}</div>
   <div class="vd-foot cw-foot">
-    <button type="button" class="btn" onclick={() => close(onnottoday)} data-cw-nottoday>{t('Not today|window')}</button>
+    {#if onnottoday}<button type="button" class="btn" onclick={() => close(onnottoday)} data-cw-nottoday>{t('Not today|window')}</button>{/if}
     <button type="button" class="btn" onclick={() => close(onlater)} data-cw-later>{t('Later|window')}</button>
     {#if main}<button type="button" class="btn hi" onclick={() => close(main.onclick)} data-cw-main>{main.label}</button>{/if}
   </div>

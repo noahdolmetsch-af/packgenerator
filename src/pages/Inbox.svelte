@@ -261,7 +261,7 @@
   <VeloHead crumbs={[{ label: t('Plan|place'), href: '#/week' }]} title={t('Inbox')} sub={$notesQ ? `${t('Notes from on the way, to file')} · ${t('newest on top')}` : ''} />
   <!-- Hinweistexte HT 3a (Noah 14.10.2026): the card «Was hier steht» -->
   <HintCard page="inbox" />
-  <p class="vgline"><a href="#/inbox/vorgaenge" data-vorgaenge-open><FolderKanban size={16} aria-hidden="true" />{t('Matters')}</a>{#if vgSugg}{' · '}{tn(vgSugg, '{n} suggestion', '{n} suggestions')}{:else if vgCases.length}{' · '}{tn(vgCases.length, '{n} matter', '{n} matters')}{:else}{' · '}{t('mail, photo and note about the same thing')}{/if}</p>
+  <p class="vgline"><a href="#/inbox/vorgaenge" data-vorgaenge-open><FolderKanban size={16} aria-hidden="true" />{t('Matters')}</a>{#if vgSugg}{' · '}{tn(vgSugg, '{n} suggestion', '{n} suggestions')}{:else if vgCases.length}{' · '}{tn(vgCases.length, '{n} matter', '{n} matters')}{:else}{' · '}{t('mail, photo and note about the same thing')}{/if}{' · '}<a href="#/me/mail" data-mail-open>{t('Mails from Gmail')}</a></p>
   <div class="bar">
     <div class="vchips" role="group" aria-label={t('Show')}>
       <button type="button" class="vchip" aria-pressed={view === 'open'} onclick={() => (view = 'open')}><span>{t('To file')}{#if openN}{' · '}<span class="num">{openN}</span>{/if}</span></button>

@@ -114,11 +114,15 @@ test('Mein Trainingsplan: without any plan it says why and offers the weekly pla
   expect(errors).toEqual([]);
 });
 
-test('Mein Trainingsplan: Active leads there under «This week»', async ({ page, context }, info) => {
+test('Mein Trainingsplan: Active leads there through «My week» and the tab', async ({ page, context }, info) => {
   const errors = await open(page, context, './#/flow');
-  const link = page.locator('[data-to-trainingsplan]');
+  const link = page.locator('[data-to-planen]');
   await expect(link).toBeVisible();
   await press(link, info);
+  const tab = page.locator('[data-week-tabs] a', { hasText: T('My training plan') });
+  await expect(tab).toBeVisible();
+  await press(tab, info);
   await expect(pg(page)).toBeVisible();
+  await expect(page.locator('[data-week-tabs] a[aria-current="page"]')).toHaveText(T('My training plan'));
   expect(errors).toEqual([]);
 });

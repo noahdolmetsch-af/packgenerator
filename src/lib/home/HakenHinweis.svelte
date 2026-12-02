@@ -16,7 +16,9 @@
   watchSuggest();
   const q = $derived(flowQuery(today));
   const data = $derived($q);
-  const hint = $derived(data ? lineHint(hintsOf({ acts: data.acts, log: data.log, tripDayList: data.tripDays, today })) : null);
+  // the meditation stands in «Für heute» with its days in a row (Noah 30.11.2026 «2a»): a hint about it is not told a second time here
+  const medIds = $derived(new Set((data?.acts ?? []).filter((a) => a.page === 'meditation' || a.id === 'meditation').map((a) => a.id)));
+  const hint = $derived(data ? lineHint(hintsOf({ acts: data.acts, log: data.log, tripDayList: data.tripDays, today }).filter((x) => !medIds.has(x.actId) && !medIds.has(x.other))) : null);
   const x = $derived(hint ? hintText(hint, (id) => actName(normAct(data.acts.find((a) => a.id === id) ?? { id }))) : null);
   const ICONS = { balance: Leaf, gap: Clock, streak: Flame };
   const Icon = $derived(hint ? ICONS[hint.kind] : null);

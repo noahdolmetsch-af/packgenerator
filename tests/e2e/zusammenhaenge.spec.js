@@ -56,6 +56,7 @@ const put = (page, data) =>
 test('Zusammenhänge: speaks from 20 times on with how sure it is, counts before that', async ({ page, context }, info) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
+    globalThis.__pgCardsOpen = true; // Auswerten › Woche: the cards after the first start as one line (01.12.2026); this spec looks at them
     localStorage.setItem('lang', 'de');
     if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
   });

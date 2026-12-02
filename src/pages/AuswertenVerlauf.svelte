@@ -129,7 +129,7 @@
 
 <div class="vl" data-page="auswerten-verlauf">
   <header class="ph">
-    <h1 class="title">{t('Analysis|place')}</h1>
+    <h1 class="title" data-page-title>{t('Course|tab')}</h1>
     <p class="sub">{t('How your values moved, against your own usual. Only to look at, nothing is graded.')}</p>
   </header>
 
@@ -175,12 +175,13 @@
           <h3 class="h3">{t('Does it match how you feel?')}</h3>
           <p class="det" data-hfv-felt>{t('On the {n} high days with an answer your morning energy was {a} (1 to 10), on the other days {b}.', { n: feltHigh.n, a: num(feltHigh.high), b: num(feltHigh.other) })}</p>
         {/if}
-        {#if learned}
+        {#if learned || adopted != null}
           <h3 class="h3">{t('A limit from your own feeling')}</h3>
-          <p class="det" data-hfv-learn>{t('On {n} days with a morning energy of 8 or more your HRV was {a} on average, on the other days {b}.', { n: learned.n, a: num(learned.great), b: num(learned.rest) })}</p>
-          {#if adopted === learned.limit}
-            <p class="det" data-hfv-adopted>{t('The hint now speaks from {n} ms (your own limit; the rule of the highest 10 % is off).', { n: learned.limit })}</p>
+          <!-- once the limit is taken over, learnLimit answers nothing any more (the new limit is the offer): the line of thanks must stay, so it does not hang on `learned` -->
+          {#if adopted != null}
+            <p class="det" data-hfv-adopted>{t('The hint now speaks from {n} ms (your own limit; the rule of the highest 10 % is off).', { n: adopted })}</p>
           {:else}
+            <p class="det" data-hfv-learn>{t('On {n} days with a morning energy of 8 or more your HRV was {a} on average, on the other days {b}.', { n: learned.n, a: num(learned.great), b: num(learned.rest) })}</p>
             <button type="button" class="btn sm" onclick={() => adopt(learned.limit)} data-hfv-adopt>{t('Use {n} ms as my limit', { n: learned.limit })}</button>
           {/if}
         {/if}

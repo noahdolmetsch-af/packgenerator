@@ -7,11 +7,15 @@ test('Heute: the favourites tile stands under the habits, the window «All» ren
   const tile = page.locator('[data-pins-tile]');
   await expect(tile).toBeVisible();
   // 1a (changed by Noah 29.11.2026 «b»): the tile stands right under the habits block, before the rest of the wall
-  const top = await tile.evaluate((el) => el.getBoundingClientRect().top);
-  const haken = page.locator('[data-haken], [data-haken-top]').first();
-  if (await haken.count()) expect(top).toBeGreaterThan(await haken.evaluate((el) => el.getBoundingClientRect().top));
-  const wall = page.locator('.wall [data-tile]').first();
-  if (await wall.count()) expect(top).toBeLessThan(await wall.evaluate((el) => el.getBoundingClientRect().top));
+  // Heute builds itself in parts (the morning question, the habits, the wall): tile and neighbours are read in ONE step and the order is waited for
+  // (reading the tile first and the habits later let a card that arrived in between push them 200 px apart)
+  await expect.poll(() => page.evaluate(() => {
+    const top = (sel) => document.querySelector(sel)?.getBoundingClientRect().top;
+    const tile = top('[data-pins-tile]');
+    const haken = top('[data-haken], [data-haken-top]');
+    const wall = top('.wall [data-tile]');
+    return (haken == null || tile > haken) && (wall == null || tile < wall);
+  }), { message: 'the favourites tile stands under the habits and before the wall' }).toBe(true);
 
   await tile.locator('[data-pins-all]').click();
   const win = page.locator('[data-fav-all]');

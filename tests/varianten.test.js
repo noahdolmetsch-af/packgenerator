@@ -3,11 +3,12 @@ import { describe, it, expect } from 'vitest';
 import DE from '../src/lib/i18n/de/index.js';
 import VARIANT_DE from '../src/lib/i18n/de/varianten.js';
 import { VARIANTS, askVariant } from '../src/lib/abfragen/varianten.js';
-import { QUESTIONS, QUESTION, ON_AT_START, configOf, setMainOnly } from '../src/lib/abfragen.js';
+import { QUESTIONS, QUESTION, ON_AT_START, ROTATING, configOf, setMainOnly } from '../src/lib/abfragen.js';
 
 describe('the variants', () => {
   it('every question that is on at the start has two other wordings, nothing else has', () => {
-    for (const id of Object.keys(VARIANTS)) expect(ON_AT_START.has(id), id).toBe(true);
+    // Noah 30.11.2026 «1-5a»: the twelve that come as «question of the day» keep their other wordings
+    for (const id of Object.keys(VARIANTS)) expect(ON_AT_START.has(id) || ROTATING.has(id), id).toBe(true);
     expect(Object.keys(VARIANTS)).toHaveLength(29);
     for (const [id, list] of Object.entries(VARIANTS)) {
       expect(QUESTION[id], id).toBeTruthy();

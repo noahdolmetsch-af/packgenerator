@@ -1,4 +1,4 @@
-// AB «Deine Abfragen» (Noah 14.10.2026 «freigabe», AB1–AB6): the 50 questions, the 31 on at the start,
+// AB «Deine Abfragen» (Noah 14.10.2026 «freigabe», AB1–AB6): the 50 questions, the 19 on at the start,
 // switching on and off, intervals (several a day too), own questions, what is due, the old daily checks
 // in the one history, and the analyses. Fictional data only; days by calendar arithmetic.
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -48,12 +48,12 @@ describe('the 50 questions', () => {
     expect(DE['How happy are you with the day: the best of both worlds?']).toBe('Wie zufrieden bist du mit dem Tag: Fünfer und Weggli?');
   });
 
-  it('29 are on at the start (AB5 and Paket P, minus the six that ask the same as another one); the others can be switched on', () => {
-    expect(ON_AT_START.size).toBe(31);
+  it('19 are on at the start (AB5 and Paket P, minus the six that ask the same, minus the twelve that come as «Frage des Tages»); the others can be switched on', () => {
+    expect(ON_AT_START.size).toBe(19);
     for (const id of ON_AT_START) expect(QUESTION[id]).toBeTruthy();
     const n = counts(null);
-    expect(n).toMatchObject({ all: 106, on: 31 });
-    expect(AREAS.map((a) => n.per[a.key].on)).toEqual([6, 2, 1, 3, 4, 3, 3, 3, 4, 2]);
+    expect(n).toMatchObject({ all: 106, on: 19 });
+    expect(AREAS.map((a) => n.per[a.key].on)).toEqual([4, 2, 1, 1, 0, 1, 3, 2, 3, 2]);
     expect(settingOf(null, QUESTION['erholung.sofa']).on).toBe(false); // AB5: Sofa oder Sattel is off
     // Noah 04.11.2026 «3a»: one question per topic: the merged ones are off at the start, the one they merge into is on
     expect(Object.keys(MERGED_INTO)).toHaveLength(6);
@@ -77,10 +77,10 @@ describe('switching and intervals', () => {
     let c = configOf({ since: `${d(-10)}T08:00` });
     c = setOn(c, 'spass.gelacht', true, `${D0}T20:30`);
     expect(settingOf(c, QUESTION['spass.gelacht'])).toMatchObject({ on: true, since: `${D0}T20:30` });
-    expect(counts(c).on).toBe(32);
+    expect(counts(c).on).toBe(20);
     c = setOn(c, 'erholung.akku', false, `${D0}T09:00`);
     expect(settingOf(c, QUESTION['erholung.akku']).on).toBe(false);
-    expect(counts(c).on).toBe(31);
+    expect(counts(c).on).toBe(19);
   });
 
   it('own interval per question, several times a day sorted and without doubles', () => {
@@ -119,7 +119,7 @@ describe('own questions (AB2)', () => {
     expect(own).toMatchObject({ text: 'Kaffee', area: 'eigene', form: { kind: 'number', unit: 'Tassen' }, own: true, src: ['only'] });
     let c = putOwn(null, own, `${D0}T10:00`);
     expect(c.own).toHaveLength(1);
-    expect(counts(c)).toMatchObject({ all: 107, on: 32 });
+    expect(counts(c)).toMatchObject({ all: 107, on: 20 });
     expect(settingOf(c, c.own[0])).toMatchObject({ on: true, since: `${D0}T10:00`, every: { kind: 'times', times: ['12:00', '18:00'] } });
     c = putOwn(c, { ...own, text: 'Espresso', every: { kind: 'off' } }, `${D0}T11:00`);
     expect(c.own[0].text).toBe('Espresso');
@@ -248,7 +248,7 @@ describe('what is due now (AB3)', () => {
   });
 
   it('several times a day: each time asks once', () => {
-    const c = { since: `${D0}T06:00`, q: {}, ...OWN };
+    const c = { since: `${D0}T06:00`, q: { 'erholung.kaffee': { on: true } }, ...OWN };
     const at = (hm, ans = []) => dueList(c, ans, `${D0}T${hm}`).find((x) => x.q.id === 'erholung.kaffee')?.slot ?? null;
     expect(at('11:00')).toBe(null);
     expect(at('12:10')).toBe(`${D0}T12:00`);
@@ -259,7 +259,7 @@ describe('what is due now (AB3)', () => {
   it('a new start asks nothing that was before it; Save\'s fold hides until the next time', () => {
     expect(dueList({ since: `${D0}T09:00` }, [], `${D0}T09:00`)).toEqual([]);
     const later = dueList({ since: `${D0}T09:00` }, [], `${D0}T20:30`).map((x) => x.q.id);
-    expect(later).toEqual(expect.arrayContaining(['erholung.akku', 'spass.stimmung', 'achtsamkeit.kopf']));
+    expect(later).toEqual(expect.arrayContaining(['erholung.akku', 'spass.stimmung', 'erreicht.zufrieden']));
     const due = dueList(start, [], `${D0}T09:00`);
     const snooze = snoozeAll({}, due);
     expect(dueList(start, [], `${D0}T09:30`, snooze)).toEqual([]);
@@ -292,7 +292,7 @@ describe('what is due now (AB3)', () => {
 
   // Noah 21.10.2026 «wenn ein TagesCheck mit ignorieren oder heute nicht geklickt wurde, dass dann nie mehr eine Erinnerung»
   it('«Heute nicht», ✕ and «Überspringen» put away until tomorrow; the window stays quiet that day', () => {
-    const c = { since: `${D0}T06:00`, q: {}, ...OWN };
+    const c = { since: `${D0}T06:00`, q: { 'erholung.kaffee': { on: true } }, ...OWN };
     const kaffee = (snooze, now) => dueList(c, [], now, snooze).find((x) => x.q.id === 'erholung.kaffee') ?? null;
     expect(dayEnd(`${D0}T12:10`)).toBe(`${D0}T23:59`);
     // skipped at noon: not back at 18:00 the same day, back tomorrow at its time
@@ -508,7 +508,7 @@ describe('perDay', () => {
   it('counts the times of the questions that are on: 3× daily 3, daily 1, a question switched off nothing', () => {
     const at = new Date(Date.UTC(2026, 9, 9, 10));
     const base = perDay(null);
-    // the 31 on at the start ask more than once a day in sum
+    // the 19 on at the start ask more than once a day in sum
     expect(base).toBeGreaterThan(BUSY_DAY);
     const three = putOwn(null, newOwn({ text: 'Drei', form: { kind: 'scale' }, every: { kind: 'times', times: ['08:00', '13:00', '20:00'] } }, at), `${D0}T10:00`);
     expect(perDay(three)).toBe(base + 3);

@@ -32,6 +32,8 @@
   import { SORTS, sortKey, rowsOf, sortRows, searchRows, newSince, neverTried, messageOn, BANNER_DAYS, PLANNED, LIST_ROWS, NEWS_HREF } from '../lib/know/wasneu.js';
   import { readUses, readUpdate, writeUpdate, readMute, writeMute, readTested, writeTested, readResults } from '../lib/know/wasneuStore.js';
   import TestRow from '../lib/know/TestRow.svelte';
+  import Warum from '../lib/know/Warum.svelte';
+  import WochenBlick from '../lib/know/WochenBlick.svelte';
   import { stepsOf, filterReleases, matchRelease } from '../lib/logbuch/testrunde.js';
   import { nextTrip } from '../lib/debrief.js';
   import { sortBikes } from '../lib/bikes.js';
@@ -103,7 +105,7 @@
   // the side column
   let update = $state(readUpdate());
   let mute = $state(readMute());
-  // v0.127.0 A-U1: the banner on Today, for BANNER_DAYS days; switched on again it starts its days anew
+  // «Update-Fenster» (Noah 30.11.2026): the window after an update, for BANNER_DAYS days or until «Done»; switched on again it starts its days anew
   const msgOn = $derived(messageOn({ update, mute, current, today: localDay() }));
   function setMsg(on) {
     if (on) {
@@ -134,7 +136,7 @@
   const day = (iso, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), o);
 
   // SL1: the versions by day (the newest is the card on top), a search, «New for you», one row opens
-  let vq = $state('');
+  let vq = $state(query.get('find') ?? ''); // «Das hat sich hier geändert» (the «?» window of a page) opens the list at one update, found by its PR number
   let only = $state('all');
   let openV = $state(null);
   let active = $state(null);
@@ -227,6 +229,7 @@
         <section class="wn-top" data-newest={current}>
           <VersionNews e={newest} pr={prOf(newest)} card top level={2} id="wn-top-h">
             {#snippet extra()}
+              <Warum id={newest.id} />
               <div class="ich-acts wn-topacts">
                 <a class="btn k hi" href={hrefOf(tryRow?.g) ?? NEWS_HREF} onclick={tryIt} data-news-try>{t('Try it')}<ChevronRight size={16} aria-hidden="true" /></a>
                 {#if newest.test?.length}<button type="button" class="btn k" onclick={showTest}>{t('How to test it')}</button>{/if}
@@ -296,6 +299,10 @@
       {/if}
 
       {#if !all}
+        <WochenBlick entries={WHATS_NEW} today={localDay()} />
+      {/if}
+
+      {#if !all}
         <!-- SL1 (answers 1a 4a): the versions by day, only the newest open, five rows and «Show n more» -->
         <section class="ich-sec wn-vers" aria-labelledby="wn-ver-h">
           <div class="ich-h"><div><h2 id="wn-ver-h">{t('All versions')}</h2><p class="ich-hs">{t('by day, the newest open')}</p></div></div>
@@ -327,7 +334,7 @@
                   </button>
                   {#if openV === e.version}
                     <div class="wn-vopen">
-                      {#if e.hidden}<p class="wn-vnone" data-test-none>{t('Nothing to test')} · {t('a change nobody sees')}</p>{:else}<VersionNews {e} pr={prOf(e)} level={4} /><TestRow {e} pr={prOf(e)} result={results.get(e.version)?.result ?? null} />{/if}
+                      {#if e.hidden}<p class="wn-vnone" data-test-none>{t('Nothing to test')} · {t('a change nobody sees')}</p>{:else}<VersionNews {e} pr={prOf(e)} level={4} /><Warum id={e.id} /><TestRow {e} pr={prOf(e)} result={results.get(e.version)?.result ?? null} />{/if}
                     </div>
                   {/if}
                 {/snippet}
@@ -371,7 +378,7 @@
         <!-- 0.163.0 «Handy kurz» (Noah 15.10.2026): on a phone the side parts are one closed line each (SL ListGroup);
              a computer keeps them open as before -->
         {#if phone.matches}
-          <ListGroup id="wn-msg" title={t('Message after updates')} peek={msgOn ? t('Show the message after updates') : t('closed with × · with the next update it comes again')} bind:open={sideOpen.msg}>{@render msgBody()}</ListGroup>
+          <ListGroup id="wn-msg" title={t('Message after updates')} peek={msgOn ? t('Show the message after updates') : t('closed with «Done» · with the next update it comes again')} bind:open={sideOpen.msg}>{@render msgBody()}</ListGroup>
           {#if since}<ListGroup id="wn-since" title={t('Since your last visit')} count={tn(since.length, '{n} new function since {v}', '{n} new functions since {v}', { v: shortVersion(update.from) })} bind:open={sideOpen.since}>{@render sinceBody()}</ListGroup>{/if}
           {#if never.length}<ListGroup id="wn-never" title={t('Never tried')} count={num(never.length)} peek={never.slice(0, 3).map((r) => t(r.title)).join(' · ')} bind:open={sideOpen.never}>{@render neverBody()}</ListGroup>{/if}
           {#if newest.test?.length}<div bind:this={testEl} id="wn-test"><ListGroup id="wn-test-g" title={t('How to test {v}', { v: shortVersion(current) })} count={tn(newest.test.length, 'in {n} step', 'in {n} steps')} bind:open={sideOpen.test}>{@render testBody()}</ListGroup></div>{/if}
@@ -419,7 +426,7 @@
 {#snippet msgBody()}
   <div class="card ich-list">
     <label class="ich-row wn-sw">
-      <span class="ich-m"><b>{t('Show the message after updates')}</b><small>{msgOn ? t('a calm banner on Today for {n} days, until you close it with ×', { n: BANNER_DAYS }) : t('closed with × · with the next update it comes again')}</small></span>
+      <span class="ich-m"><b>{t('Show the message after updates')}</b><small>{msgOn ? t('a window opens by itself after an update, until you tap «Done» (at most {n} days)', { n: BANNER_DAYS }) : t('closed with «Done» · with the next update it comes again')}</small></span>
       <input type="checkbox" role="switch" class="wn-switch" checked={msgOn} onchange={(e) => setMsg(e.currentTarget.checked)} />
     </label>
   </div>

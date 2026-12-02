@@ -62,7 +62,10 @@ export default defineConfig({
     // 'pg.homeMoreOpen' = '1': the closed line «More» of Heute (Wall.svelte) is open for the specs that look at a tile under it;
     // tests/e2e/heute-mehr.spec.js tests the closed default without it.
     // The window specs switch them on again with test.use({ storageState: WINDOWS_ON }) from ./tests/e2e/settle.js.
-    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'pg.windows', value: 'quiet' }, { name: 'pg.packmore', value: 'open' }, { name: 'pg.homeMoreOpen', value: '1' }] }] },
+    // 'theme.motion' = 'off' (the app's own «Bewegung: Aus», src/lib/theme.svelte.js): no animation or transition runs, so a tap never meets a
+    // window that is still sliding or a row that is still folding (v0520 Live-Karte 01.12.2026, wochenplan-fokus «stable» loop under CI load).
+    // The specs that test the movement itself switch it on again with test.use({ storageState: MOTION_FULL }) from ./tests/e2e/settle.js.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'pg.windows', value: 'quiet' }, { name: 'pg.packmore', value: 'open' }, { name: 'pg.homeMoreOpen', value: '1' }, { name: 'theme.motion', value: 'off' }] }] },
     // 24.11.2026 (Noah «5», thread «Tests schneller machen»): in CI a trace is recorded only on the retry of a failed test, not for
     // every test. Recording every test cost about 13 % of the run time (35 phone tests: 431 s with, 374 s without); a failed
     // test still leaves its trace, because CI retries it once. Locally nothing changes.

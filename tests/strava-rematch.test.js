@@ -56,6 +56,47 @@ describe('rematchOpen: which waiting rides fit a bike now', () => {
   });
 });
 
+describe('rematchOpen: «unusually long» does not hold back an old ride (Noah 30.11.2026 «1a»)', () => {
+  const start = makeEntry({ bikeId: GRAVEL, kind: 'start', date: '2026-10-20', km: 3000, source: 'hand', inclusive: true }, at);
+  const shortRides = (k) => Array.from({ length: k }, (_, i) => makeEntry({ bikeId: GRAVEL, date: `2026-10-${21 + (i % 9)}`, km: 15 + (i % 5), source: 'fit', state: 'counted', stravaId: `c${i}` }, at));
+  it('a long ride before the start value is «already in», also when the bike knows only a few short rides', () => {
+    const old = open({ date: '2026-09-05', km: 97 });
+    const hits = rematchOpen([start, ...shortRides(3), old], { bikes: BIKES });
+    expect(hits.map((h) => [h.entry.id, h.as])).toEqual([[old.id, 'start']]);
+  });
+  it('a long ride before the start value is «already in», even when the bike knows many rides', () => {
+    const old = open({ date: '2026-09-05', km: 97 });
+    expect(rematchOpen([start, ...shortRides(12), old], { bikes: BIKES }).map((h) => h.as)).toEqual(['start']);
+  });
+  it('a long ride after the start value counts when the bike knows few rides, and waits when it knows many', () => {
+    const fresh = open({ date: '2026-11-02', km: 97 });
+    expect(rematchOpen([start, ...shortRides(3), fresh], { bikes: BIKES }).map((h) => h.as)).toEqual(['count']);
+    expect(rematchOpen([start, ...shortRides(12), fresh], { bikes: BIKES })).toEqual([]);
+  });
+});
+
+describe('rematchOpen: a ride that stands several times waits once (Noah 30.11.2026 «1a»)', () => {
+  const start = makeEntry({ bikeId: GRAVEL, kind: 'start', date: '2026-10-20', km: 3000, source: 'hand', inclusive: true }, at);
+  const manyShort = Array.from({ length: 12 }, (_, i) => makeEntry({ bikeId: GRAVEL, date: `2026-10-${21 + (i % 9)}`, km: 15, source: 'fit', state: 'counted', stravaId: `c${i}` }, at));
+  it('keeps the first open copy and leaves the others out as copies', () => {
+    const a = open({ date: '2026-11-02', km: 97, stravaId: 'same' });
+    const b = open({ date: '2026-11-02', km: 97, stravaId: 'same' });
+    const c = open({ date: '2026-11-02', km: 97, stravaId: 'same' });
+    const hits = rematchOpen([start, ...manyShort, a, b, c], { bikes: BIKES });
+    expect(hits.map((h) => [h.entry.id, h.as])).toEqual([[b.id, 'copy'], [c.id, 'copy']]);
+  });
+  it('an open copy of a ride that is settled already is a copy, also without a known bike', () => {
+    const settled = makeEntry({ bikeId: GRAVEL, date: '2026-11-05', km: 40, source: 'strava', state: 'counted', stravaId: 'old' }, at);
+    const again = open({ date: '2026-11-05', km: 40, stravaId: 'old', gear: '', reason: { code: 'none', gear: '', profile: '' } });
+    const hits = rematchOpen([start, settled, again], { bikes: BIKES });
+    expect(hits.map((h) => [h.entry.id, h.as])).toEqual([[again.id, 'copy']]);
+  });
+  it('a ride that stays open once is never turned into a copy', () => {
+    const only = open({ date: '2026-11-02', km: 97, stravaId: 'single' });
+    expect(rematchOpen([start, ...manyShort, only], { bikes: BIKES })).toEqual([]);
+  });
+});
+
 describe('rematchOpen: rides without a Strava bike (Noah 20.10.2026 «hat es geklappt?»)', () => {
   const start = makeEntry({ bikeId: GRAVEL, kind: 'start', date: '2026-09-01', km: 500, source: 'hand', state: 'counted', inclusive: true }, at);
   const trailStart = makeEntry({ bikeId: TRAIL, kind: 'start', date: '2026-09-03', km: 100, source: 'hand', state: 'counted', inclusive: true }, at);
@@ -97,6 +138,10 @@ describe('autoAssign: one batch, Undo, idempotent', () => {
     expect((await db.kmBook.get(list[0].id)).state).toBe('open');
     expect((await db.bikes.get(GRAVEL)).km).toBeNull();
     expect((await autoAssign(db)).n).toBe(0);
+  });
+  it('the line after the automatic assignment names the copies', () => {
+    expect(autoText({ copies: 3, already: 0 })).toContain('3 rides that stood more than once');
+    expect(autoText({ copies: 1, already: 0 })).toContain('1 ride that stood more than once');
   });
   it('a ride already in the start value leaves «Zum Prüfen» but does not count twice; Undo brings it back', async () => {
     const start = makeEntry({ bikeId: GRAVEL, kind: 'start', date: '2026-09-01', km: 500, source: 'hand', state: 'counted', inclusive: true }, at);

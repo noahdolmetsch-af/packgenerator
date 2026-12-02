@@ -7,7 +7,7 @@ made of blocks, each in a file of its own, so that several pull requests can cha
 
 `Home.svelte` keeps the data (Dexie queries, the wall, the trip it leads with, the rows of «Up now») and hands what the blocks need to them with
 `setHeute(heuteState)`, an object of getters (`kontext.js`). A block reads it with `const h = heute()` (getters: always current, read-only; to change
-something call one of its functions, for example `h.closeBanner()`). A block may also read Dexie, the stores and `src/lib/*` itself, as every
+something call one of its functions, for example `h.startQuick()`). A block may also read Dexie, the stores and `src/lib/*` itself, as every
 other component does: it needs `heute()` only for what Home owns. A new thing Home alone knows goes into that one object.
 
 ## Docking a block
@@ -35,7 +35,7 @@ CSS of a block lives in the block's own `<style>`.
 | Place (`slot`) | Where on Heute |
 |---|---|
 | `gruss` | in the greeting band, under the chips: «Für heute» (5), Heute abhaken (10), Favoriten (20), «Was ist neu» banner (30), the sentence (40), the day's sentence (50), the idea (60) |
-| `unter-gruss` | rows under the greeting, before «Starte hier»: photo (10), Weitermachen (20), due today (30), bag (40), «Gestern» (45), week review (50), new today (60), Gemeinden (70), adventure (80) |
+| `unter-gruss` | rows under the greeting, before «Starte hier»: photo (10), Weitermachen (20), due today (30), bag (40), «Gestern» (45), week review (50), new today (60), Gemeinden (70), adventure (80), «your dream fits» (85) |
 | `vor-abfrage` | above the round window: Strava questions (10) |
 | `vor-wand` | between the windows and the wall: warning line (10), weather (20), stops nearby (30) |
 | `nach-wand` | under the wall: weekly km check (10), «N Neuheiten seit …» (20) |

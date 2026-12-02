@@ -58,7 +58,7 @@
 
 <div class="aus" data-page="auswerten">
   <header class="ph">
-    <h1 class="title">{t('Analysis|place')}</h1>
+    <h1 class="title" data-page-title>{t('Overview|tab')}</h1>
     <p class="sub">{t('Form, body values, rides and what you ticked.')}</p>
     <!-- «Sportjahr» (Noah 21.11.2026 «1 a dann b»): one quiet line, not a tab (the tabs of Auswerten may not grow).
          «Knapper Seitenkopf» (Noah 23.11.2026 «3a»): one sentence; the way to «Heute abhaken» stands in the same line -->

@@ -99,8 +99,8 @@ const LISTED = {
     example: 'Example: Thursday before the trip: buy 6 bars, charge lights and GPS.',
   },
   'f.ballast': {
-    on: 'Shows after a debrief marked items as not used.',
-    steps: ['Open the trip in Pack; the ballast card lists unused items.', 'Choose «Leave at home» or «Keep» for each.'],
+    on: 'Shows after debriefs of trips of the same kind marked items as not used 3 times in a row.',
+    steps: ['Open the trip in Pack; at the top of the packing list the card «Packing learns» suggests what to leave out.', 'Choose «Leave out» or «Keep» for each.'],
     example: 'Example: the spare shirt came along 3 times unused → leave it at home.',
   },
   'f.tripbike': {
@@ -1242,6 +1242,11 @@ const LISTED = {
     on: 'Nothing to switch on; it fills after your first meditation.',
     steps: ['Open Meditation › Logbook.', 'See every session, the streak heat map and your best time of day.'],
     example: 'Example: 12 days in a row, most often at 7 am.',
+  },
+  'f.medplaylist': {
+    on: null,
+    steps: ['Open Meditation and find the card «Playlist» under the timer.', 'Tap «+ Playlist», paste a YouTube link and give it a name.', 'Tap «Start with playlist» to run the timer along, or «Just play».'],
+    example: 'Example: a list «Morning» with a guided sitting; «Open in YouTube» lets you listen with the screen locked.',
   },
   'f.medmore': {
     on: null,

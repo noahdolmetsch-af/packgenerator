@@ -5,7 +5,8 @@
 # Noah 21.11.2026 «2»: the same run also WALKS the real app like Noah does (tests/e2e/live/rundgang.spec.js): tick off
 # an activity, look at the Sportjahr, save a backup, take the tick back, put the backup in. A broken tick or
 # backup shows up the minute it is online. The browser is fresh: it touches nothing of Noah's.
-# Only on a failure it opens an issue (or adds to the open one), so Noah gets a mail and Claude repairs it.
+# Only on the second failure in a row it opens an issue (or adds to the open one), so Noah gets a mail and Claude repairs it
+# (01.12.2026: a single red, mostly a slip of GitHub Pages, is green again with the next run and says nothing; the run stays red).
 # Only GITHUB_TOKEN, no secret. Free on a public repository.
 name: Live-Check
 
@@ -76,9 +77,20 @@ jobs:
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Open or update the issue
         if: failure()
+        env:
+          RUN_ID: ${{ github.run_id }}
         run: |
           gh label create "$LABEL" --color B60205 --description 'Der Live-Check hat einen Fehler an der App gefunden' 2>/dev/null || true
           num=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+          # 01.12.2026 (Noah: «jede rote Meldung kostet Aufmerksamkeit»; 9 of 29 runs in 17 hours were red, most of them single slips of GitHub
+          # Pages that were green again with the next run): only the SECOND red in a row opens the issue and sends the mail. The run itself
+          # stays red (nothing is hidden, no test is loosened). The run before is the last one that finished green or red (not cancelled or skipped).
+          prev=$(gh run list --workflow live.yml --limit 20 --json databaseId,conclusion \
+            --jq "[.[] | select(.databaseId != $RUN_ID) | select(.conclusion == \"success\" or .conclusion == \"failure\")] | .[0].conclusion // \"\"")
+          if [ -z "$num" ] && [ "$prev" != "failure" ]; then
+            echo "Einmal rot (der Lauf davor war: ${prev:-unbekannt}): noch keine Meldung. Ein zweiter roter Lauf hintereinander öffnet sie." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ -n "$num" ]; then
             gh issue comment "$num" --body-file report.md
           else

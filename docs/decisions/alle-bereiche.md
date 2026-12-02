@@ -1,0 +1,10 @@
+# Auswerten ist der eine Einstieg für alle Auswertungen (nichts zieht um)
+
+01.12.2026 · Noah «a» zum Vorschlag des Koordinators («Auswerten wird der eine Einstieg, aber nichts wird umgezogen») im Rahmen der Vereinfachungen
+
+- **Entscheid (a):** Auswerten bleibt der eine Einstieg, aber keine Auswertung zieht um: den Pulsverlauf siehst du weiter bei der Einheit, den Verschleiss beim Velo. Nicht gewählt (b): ein echter Sammelort, an dem alle Auswertungen liegen.
+- **Umsetzung:** (1) Auf Auswerten › Heute steht unter dem Titel eine geschlossene Zeile «Alle Auswertungen», die fünf Bereiche mit je drei bis vier Wegen öffnet. (2) Am Ende einer Auswertung ausserhalb von Auswerten steht die Zeile «Mehr in Auswerten». (3) Die Suche findet jede Auswertung unter ihrem Namen und unter «Auswertung».
+- **Kein neuer Baustein** (Absprache mit dem Guss-Thread, «Weiter zu»): «Mehr in Auswerten» ist eine zweite, ruhige Zeile neben «Weiter zu», im selben Aussehen; die Liste liegt in `src/lib/auswerten/alle.js`, die Liste von «Weiter zu» (`src/lib/nav/weiter.js`) bleibt unberührt.
+- **Selbst entschieden:** Die Karte ist eine geschlossene Zeile (Content first: nichts steht vor dem Inhalt ausser einer Zeile); der Bereich «Heute und Alltag» führt «Körper heute» auf Auswerten › Heute; «Rennen» steht in der Karte, aber ohne Zeile am Ende der Rennseiten (dort ist es Planung, keine Auswertung). Das Wort «Alle Auswertungen» steht schon auf der Zeile am Ende der alten Orte (Noah 27.11.2026 «3a»); sie bleibt und führt weiter zu Auswerten › Woche.
+
+- **Nach der unabhängigen Prüfung des Steckbriefs (Noah «Beides wie empfohlen» 01.12.2026 17:51):** (1) der Bereich «Die Reiter von Auswerten» fällt weg, weil die Reiter in Auswerten schon oben stehen; es bleiben fünf Bereiche. (2) Die alte Zeile am Ende von Aktiv, Sportjahr, Wochenrückblick und Form hiess auch «Alle Auswertungen» (Nr. 67 der Namensliste, Noah 27.11. «3a»); sie heisst jetzt «Mehr in Auswerten» und führt weiter zur Woche, damit «Alle Auswertungen» nur noch die Karte auf Auswerten › Heute heisst.

@@ -1,6 +1,6 @@
 # Geschichte des Pack Generators
 
-Stand: 26. Oktober 2026. Wie das Projekt vom 4.10.2026 bis heute gewachsen ist, in Abschnitten. Jede Version steht mit ihrem Titel in `src/lib/whatsnew.js` (in der App unter Ich › Was ist neu). Die Gründe für einzelne Entscheide stehen im [Entscheidungslog](decisions.md), der heutige Stand im [Projektstand](projektstand.md).
+Stand: bis 25. Oktober 2026 von Hand geschrieben, danach Woche für Woche automatisch (Abschnitt «Woche für Woche seit dem 26. Oktober 2026», `node scripts/geschichte.mjs`). Wie das Projekt vom 4.10.2026 bis heute gewachsen ist, in Abschnitten. Jede Version steht mit ihrem Titel in `src/lib/whatsnew.js` (in der App unter Ich › Was ist neu). Die Gründe für einzelne Entscheide stehen im [Entscheidungslog](decisions.md), der heutige Stand im [Projektstand](projektstand.md).
 
 Versionsnummern haben Lücken: bis zum 15.10.2026 bekam jede Arbeit beim Start eine Nummer, und nicht jede Nummer wurde einzeln veröffentlicht.
 
@@ -108,6 +108,34 @@ Ein Klick-Rundgang durch die ganze App fand Sackgassen, tote Knöpfe und verstec
 ## 25.10.2026: 996 Ideen (0.191.0 bis 0.198.0)
 
 Die «996 Ideen» kamen in der Reihenfolge B → A → C → D: Die Werkstatt, klar (0.191.0), Ehrlicher Stand (0.192.0), Ruhig und persönlich (0.193.0), Zusammen mit Freunden ohne Konto (0.194.0), Kleine Helfer für Tour und Velo (0.195.0). Die Veröffentlichung blieb einen Tag rot, weil Heute am Sonntag in den Tests von selbst den Wochenrückblick öffnete; PR #252 machte die Tests unabhängig von der Uhrzeit. Am Abend kam «Kette vorausschauend» (0.198.0). Noah wählte 63 der 76 übrigen Einzelideen zum Bauen, und die Gruppen-Live-Karte ist gebaut (PR #253). Kurz nach Mitternacht (26.10.2026) entschied Noah, dass er ab jetzt jeden PR selbst auf GitHub zusammenführt; Claude liefert dafür den fertigen PR und einen Testlink.
+
+## Woche für Woche seit dem 26. Oktober 2026
+
+Diese Sätze entstehen automatisch aus den Updates (`node scripts/geschichte.mjs`, dieselben wie in Ich › Was ist neu unter «Die Woche in drei Sätzen»). Der Abschnitt davor ist von Hand geschrieben.
+
+<!-- wochen:start -->
+
+### KW 44 · 26. Oktober bis 1. November 2026
+
+In der Woche vom 26. Okt. bis 1. Nov. kamen 184 Updates (Versionen 0.235.0 bis 0.418.0). Am meisten bewegte sich in Touren, Ich und Heute. Die grössten Updates: «Kleine Anzeigefehler behoben», «Dein eigenes Diagramm» und «Eine Seite für jeden Wert».
+
+### KW 45 · 2. November bis 8. November 2026
+
+In der Woche vom 2. Nov. bis 8. Nov. kamen 461 Updates (Versionen 0.419.0 bis 0.879.0). Am meisten bewegte sich in Ich, Touren und Woche. Die grössten Updates: «Wochenrückblick: korrigiert und voller», «Daten und Backup, aufgeräumt» und «Sechs Anzeige-Fehler behoben».
+
+### KW 46 · 9. November bis 15. November 2026
+
+In der Woche vom 9. Nov. bis 15. Nov. kamen 38 Updates (Versionen 0.880.0 bis 0.917.0). Am meisten bewegte sich in Touren, Ich und Heute. Die grössten Updates: «Hake deinen Wochenplan ab», «Wochenstern und leichtere Wochen im Wochenplan» und «Fixtage und Verschieben im Wochenplan».
+
+### KW 47 · 16. November bis 22. November 2026
+
+In der Woche vom 16. Nov. bis 22. Nov. kamen 148 Updates (Versionen 0.918.0 bis 0.1065.0). Am meisten bewegte sich in Woche, Ich und Auswerten. Die grössten Updates: «TrainingPeaks zählt in deiner Woche mit», «Haken und Rhythmus im Sportjahr» und «Der Wochenplan kennt TrainingPeaks».
+
+### KW 48 · 23. November bis 29. November 2026
+
+In der Woche vom 23. Nov. bis 29. Nov. kamen 305 Updates (Versionen 0.1066.0 bis 0.1370.0). Am meisten bewegte sich in Heute, Touren und Woche. Die grössten Updates: «Die Warteliste mit Daten: Tippfehler, Nebelmeer und Wertliste», «Eine klarere Tourenseite» und «Eine klügere Suche».
+
+<!-- wochen:end -->
 
 ## Was wir dabei gelernt haben
 

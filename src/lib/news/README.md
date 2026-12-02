@@ -54,7 +54,7 @@ Once only, the **first** PR with a news file changes the `newerThan('0.33.0')` l
 by hand on 27.10.2026 (#282, #290, Touren c, Knöpfe) do not conflict with this change. After that,
 nobody touches that list again.
 
-`index.gen.js` is written at every build and test and is not in git. Every entry also carries its GitHub PR number (`pr`, from the merge commit; none without the whole history). The merges **without** a news file (tests, rules, repairs) are not entries; the same run writes them to `ohne.gen.js` (`RELEASES_OHNE` in `whatsnew-full.js`: version, day, time, PR number, title). The PR numbers of the hand-numbered versions (up to 0.234.0) are in `src/lib/whatsnew-alt-pr.js` (`prOf()`). The same run writes `neu.gen.js` (the newest 10 versions in full, a short line for every version, and the German the rest of the app uses) and `archiv.gen.js` (the older ones in full). The start reads only `neu.gen.js` through `src/lib/whatsnew.js`; the pages that show the whole list import `src/lib/whatsnew-all.js` (Node tests and specs: `whatsnew-full.js`).
+`index.gen.js` is written at every build and test and is not in git. Every entry also carries its GitHub PR number (`pr`, from the merge commit; none without the whole history). The merges **without** a news file (tests, rules, repairs) are not entries; the same run writes them to `ohne.gen.js` (`RELEASES_OHNE` in `whatsnew-full.js`: version, day, time, PR number, title). The PR numbers of the hand-numbered versions (up to 0.234.0) are in `src/lib/whatsnew-alt-pr.js` (`prOf()`). The same run writes `neu.gen.js` (the newest 10 versions in full, a short line for every version, and the German the rest of the app uses) and `archiv.gen.js` (the older ones in full, all at once for Node tests and tools). The older ones also sit in parts of 250 (`archiv-teil-NN.gen.js`, counted from the oldest, `ARCHIV_PART` in `scripts/news.mjs`) which the app loads one by one (`archiv-teile.gen.js`, `src/lib/whatsnew-all.js`), so no file passes the size limit (`scripts/size-guard.mjs`) however long the list grows. The start reads only `neu.gen.js` through `src/lib/whatsnew.js`; the pages that show the whole list import `src/lib/whatsnew-all.js` (Node tests and specs: `whatsnew-full.js`).
 
 ## Bilder (Noah 23.11.2026 «1b 2a 3a 4b 5a», thread «Neuheiten in der App besser zeigen»)
 
@@ -72,3 +72,8 @@ Vorher / Nachher) and in the card «New since your last visit» on Today.
 - Never anything from private folders in a picture: the tool uses the fictional data set only.
 - `tests/newsbild.test.js` checks the names, the size (90 KB at most, WebP only: the privacy guard allows no JPG in the repository) and that each line exists. The build puts the list of
   pictures into the entry (`bilder: [{ line, vorher }]`), so nothing else needs to be listed by hand.
+
+**Pflicht (Noah 30.11.2026 «3a»):** a PR that adds a news file with a line at an exact place (`go` with `steps`, no `where`) brings its pictures
+(`npm run news:bilder`, then `git add public/news`) or says why there can be none: `ohneBild: '<reason, a sentence>'` in the news file (it is not
+shown in the app). `tests/news-bild-pflicht.test.js` checks it against the news files the branch adds compared with main
+(`scripts/news-bild-pflicht.mjs`); a file whose lines have no exact place needs nothing. Older news files stay as they are.

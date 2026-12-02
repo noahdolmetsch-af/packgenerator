@@ -25,6 +25,15 @@ export function end(w) {
   return w.rows;
 }
 
+/**
+ * A part of the delete that is no table row but a piece of a settings record (the race of a tour, the link of a dream, the share of a
+ * ride in «Your pace», the Strava block list): the delete notes it in the open window, so «Zurück» brings it back too (trash.js
+ * restoreEntry knows the kinds PIECE_RACE, PIECE_DREAM, PIECE_PACE, PIECE_GONE). Outside a window nothing is noted.
+ */
+export function notePiece(piece) {
+  if (current && piece) current.rows.push(piece);
+}
+
 /** Listen on the deleting hook of every data table (db.js, once). */
 export function watchDeletes(db, tables) {
   for (const name of tables) {

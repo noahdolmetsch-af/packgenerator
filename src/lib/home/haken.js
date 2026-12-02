@@ -11,12 +11,18 @@
  * resting ones) are done. open: the ones still open (a daily goal not reached, not resting): the same number the menu shows
  * at «Plan» (src/lib/nav/punkte.js, openTicks), so both always agree.
  */
+/**
+ * Meditation stands in «Für heute» and nowhere else on Heute (Noah 30.11.2026 «2a», Gesamttest: «Meditation viermal»): the block does not
+ * show it as a tile. The same rule as `isMedAct` (flow/hobby/medstart.js), kept here so this file stays pure.
+ */
+export const inFuerHeute = (s) => !!s?.act && (s.act.page === 'meditation' || s.act.id === 'meditation');
+
 export function hakenPick(states = []) {
-  const shown = states.filter((s) => !s.resting);
+  const shown = states.filter((s) => !s.resting && !inFuerHeute(s));
   return { shown, done: shown.filter((s) => s.todayDone).length, total: shown.length, open: shown.filter((s) => s.open).length };
 }
 
-/** The activities «Aktiv heute» must not show again: all that the block on top shows. */
+/** The activities «Aktiv heute» must not show again: all that the block on top shows, and the meditation that «Für heute» shows. */
 export function hakenIds(states = []) {
-  return new Set(hakenPick(states).shown.map((s) => s.act.id));
+  return new Set([...hakenPick(states).shown, ...states.filter((s) => !s.resting && inFuerHeute(s))].map((s) => s.act.id));
 }

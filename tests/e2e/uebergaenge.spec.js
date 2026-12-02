@@ -8,8 +8,11 @@ import { test, expect } from '@playwright/test';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
 import { endMenu } from './ending.js';
 import { base, tr, mockWeather } from './home0460-fixture.js';
-import { importAndSettle, settle } from './settle.js';
+import { importAndSettle, settle, MOTION_FULL } from './settle.js';
+import { withoutMeineTour } from './wall-fixture.js';
 import { readFileSync } from 'node:fs';
+// these tests look at the movement itself: playwright.config.js starts every context with «Bewegung: Aus»
+test.use({ storageState: MOTION_FULL });
 
 /** The button corner from the app's own token (UI-Grundlagen 20.10.2026: round buttons). */
 const R_BTN = readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8').match(/--r-btn:\s*([^;]+);/)[1].trim();
@@ -129,9 +132,10 @@ test('Packen → «Gepackt»: own address, reload, «Zur Startseite», reminder 
   await expect(page.locator('.wait')).toContainText(T('Start in {n} days', { n: 4 }));
   await expect(main(page)).toHaveText(T('To the start page')); // U002: no «Zurück zum Packen» loop
   await go(page, '#/pack');
-  await expect(main(page)).toHaveText(T('Continue to Pack'));
-  await main(page).click();
-  await expect(page).toHaveURL(/#\/pack\?day$/);
+  // Noah 30.11.2026 «1a»: Plan names the next open row of the tour path (here the body, nothing is known about it), the same as «My tour» and Trips
+  await expect(main(page)).toHaveText(T('Go on with {title}', { title: T('Body') }));
+  await expect(main(page)).toHaveAttribute('data-next-key', 'koerper');
+  await go(page, '#/pack?day');
   await expect(main(page)).toHaveText(T('Packed · back to Trips'));
 });
 
@@ -251,6 +255,7 @@ test('an empty list never says «Alles gepackt, los» (U014); a trip without a b
 
 test('Today: from 18:00 the evening before a reminder on top; no «Weitermachen» for the trip the card shows (Ü6a; v0.73.0 Noah 2a)', async ({ page, context }, info) => {
   await open(page, context, info, [trip('Herbst', day(1), { entries: entries(6, 2) }), trip('Später', day(9))], { hour: 19 });
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   await expect(page.locator('[data-row="eve"]')).toContainText(T('Tomorrow it starts: {trip}', { trip: 'test_data_gtp_ Herbst' }));
   await expect(page.locator('#next-h')).toHaveText('test_data_gtp_ Herbst');
   await expect(page.locator('[data-row="continue"]')).toHaveCount(0);

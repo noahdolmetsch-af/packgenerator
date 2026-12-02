@@ -4,6 +4,7 @@
 // «New» is sorted by area. Fictional data only (test_data_gtp_), clock and weather from openHome.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
+import { withoutMeineTour } from './wall-fixture.js';
 
 const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
@@ -11,6 +12,7 @@ test('Heute in the new look: header, trip card, light tiles, new tiles, New by a
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info);
+  await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   const phone = info.project.name === 'phone';
 
   // the greeting alone in the heading, the weather in the line under it

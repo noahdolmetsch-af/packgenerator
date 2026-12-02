@@ -105,8 +105,8 @@
 
 <div class="hob">
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }]} here={t('Week')} />
-    <PageHead title={t('Week')} text={t('{range} · suggestions from your goals, fixed dates and the weather. Everything can be changed.', { range })} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }]} here={t('Calendar week')} />
+    <PageHead title={t('Calendar week')} text={t('{range} · suggestions from your goals, fixed dates and the weather. Everything can be changed.', { range })} />
     <span class="hlinks">
       <a class="btn btn-link sm" href="#/auswerten/woche" data-to-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
       <a class="btn btn-link sm" href="#/week" data-to-week>{t('Whole week with dates and notes')}<ChevronRight size={16} aria-hidden="true" /></a>

@@ -12,7 +12,8 @@
   import { t } from '../i18n.svelte.js';
   import './daumen.css';
 
-  let { title, text = '', lines = [], label = '', archive = '', del = true, ondone } = $props();
+  // goes / stays: «Geht mit: …» and «Bleibt: …» (a tour, a ride, an activity: what goes with it and what stays)
+  let { title, text = '', lines = [], goes = '', stays = '', label = '', archive = '', del = true, ondone } = $props();
 
   let dialog;
   let archBtn = $state();
@@ -36,6 +37,8 @@
   </div>
   <div id="askdel-t">
     {#if text}<p class="txt">{text}</p>{/if}
+    {#if goes}<p class="gs" data-askdel-goes><b>{t('Goes along:')}</b> {goes}</p>{/if}
+    {#if stays}<p class="gs" data-askdel-stays><b>{t('Stays:')}</b> {stays}</p>{/if}
     {#if lines.length}<ul class="names">{#each lines as l, i (i)}<li>{l}</li>{/each}</ul>{/if}
   </div>
   <div class="foot daumen-foot">
@@ -82,6 +85,15 @@
     line-height: 1.45;
     color: var(--ink-2);
     overflow-wrap: break-word;
+  }
+  .gs {
+    margin: 8px 0 0;
+    line-height: 1.45;
+    color: var(--ink-2);
+    overflow-wrap: break-word;
+  }
+  .gs b {
+    color: var(--ink);
   }
   .names {
     margin: 8px 0 0;

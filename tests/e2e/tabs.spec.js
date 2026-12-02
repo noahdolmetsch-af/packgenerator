@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
 import { openRow } from './debrief-rows.js';
+import { withoutMeineTour } from './wall-fixture.js';
 
 const tr = (lang) => (en, vars) => {
   const text = (lang === 'de' ? DE[en] : null) ?? en.replace(/\|[a-z]+$/, '');
@@ -117,9 +118,9 @@ for (const lang of ['de', 'en']) {
     await page.goto('./#/pack/day');
     await expect(steps(page, T).locator('a[aria-current="page"]')).toContainText(T(BAR.pack));
     // Today's button for this trip (it starts tomorrow) says "Pack", like the tab, and opens the same address.
-    // «Eine Karte für deine Tour»: with exactly one tour «Meine Tour» replaces the big trip card, so a second, far tour keeps the card this check is about
-    await newTrip(page, T, `test_data_gtp_ Spaeter ${lang}`, { date: day(40), weather: 'Warm' });
+    // 30.11.2026 (changed on purpose, Noah «2a»): «Meine Tour» holds the trip also with several tours, so it is put away here and the big trip card this check is about stands
     await page.goto('./#/');
+    await withoutMeineTour(page);
     const band = page.getByRole('region', { name: title });
     await expect(band.getByRole('link', { name: T('Pack|stage'), exact: true })).toHaveAttribute('href', '#/pack?day');
     expect(errors).toEqual([]);
@@ -131,7 +132,8 @@ test('Pack: a full bag jumps to the next one by itself', async ({ page, context 
   await start(page, context, info, 'de');
   const title = 'test_data_gtp_ Weiter';
   await newTrip(page, T, title, { days: 2, date: day(1) });
-  await go(page).click();
+  // Noah 30.11.2026 «1a»: the main button on Plan names the next open row of the tour (it may lead elsewhere); the Pack tab leads to the packing day
+  await tab(page, T, 'Pack|stage').click();
   await expect(page).toHaveURL(/#\/pack\?day/);
   const cur = page.locator('.pd .pbag.cur');
   const first = await cur.locator('.bagh b').textContent();

@@ -46,7 +46,7 @@
   async function view() {
     open = true;
   }
-  // the line under the chips (know/NewsBanner.svelte) opens the same window; when it is closed, the card counts as seen too
+  // the update window (know/NeuFensterWindow.svelte) closing counts as seen too
   $effect(() => {
     window.addEventListener('neuseit-seen', seen);
     return () => window.removeEventListener('neuseit-seen', seen);

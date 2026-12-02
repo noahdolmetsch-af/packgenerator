@@ -153,8 +153,9 @@ test('a trip of 2 days keeps the packing check', async ({ page, context }, info)
   const T = tr('de');
   await start(page, context, info, 'de');
   await newTrip(page, T, 'test_data_gtp_ Zwei Tage', 2);
-  await expect(page.locator('.trip-band .go')).toContainText(T('Continue to Pack'));
-  await page.locator('.trip-band .go').click();
+  // Noah 30.11.2026 «1a»: the main button on Plan names the next open row of the tour; the Pack tab leads on
+  await expect(page.locator('.trip-band .go')).toHaveAttribute('data-next-key', /.+/);
+  await page.locator('.trip-band .steps a').nth(1).click();
   await expect(page).toHaveURL(/#\/pack\?day/);
   await expect(page.locator('.pd')).toHaveAttribute('aria-label', T('Packing day: {title}', { title: 'test_data_gtp_ Zwei Tage' }));
   await expect(page.locator('.pd .pbag.cur ul.items button').first()).toBeVisible();

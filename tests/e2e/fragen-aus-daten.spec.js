@@ -5,7 +5,7 @@
 import { test, expect } from './clock.js';
 import { mkdirSync } from 'node:fs';
 import { openHome as openHomeBase, homeFixture, day } from './home0460-fixture.js';
-import { openRoundIfDue, toQuestion, saveRound, toLastStep, notAsked } from './runde-fixture.js';
+import { openRoundIfDue, toQuestion, toSelector, saveRound, toLastStep, notAsked } from './runde-fixture.js';
 import { QUESTIONS, ON_AT_START } from '../../src/lib/abfragen.js';
 
 // «Die App fragt dich» is a closed line on the page since 24.11.2026 (Noah «1-5a»): the page opens with it open
@@ -88,7 +88,8 @@ test.describe('Fragen aus deinen Daten', () => {
     const T = await openHome(page, context, info, { data: data(61) });
     const card = page.locator('[data-section="abfragen"]');
     await expect(card).toHaveJSProperty('open', true);
-    const first = card.locator('[data-q]').first();
+    // since 30.11.2026 (Frage des Moments, PR 1939) the core questions come first in the window (sleep, battery): walk to the data question
+    const first = await toQuestion(card, 'daten.ruhepuls');
     await expect(first).toHaveAttribute('data-q', 'daten.ruhepuls');
     await expect(first.getByText(T('What did you do yesterday that throws you off so much today?'))).toBeVisible();
     await expect(first.locator('[data-why]')).toContainText('Warum frage ich das?');
@@ -135,7 +136,7 @@ test.describe('Fragen aus deinen Daten', () => {
   test('a short night asks what kept you awake, with the hours as the reason', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data(52, { sleepMin: 295 }) });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.schlaf"]');
+    const q = await toQuestion(card, 'daten.schlaf');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What kept you awake last night?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('4 Std. 55 Min.');
@@ -148,7 +149,7 @@ test.describe('Fragen aus deinen Daten', () => {
   test('three low mood days ask what would do you good', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data(52, { moods: [4, 5, 4] }) });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.stimmung"]');
+    const q = await toQuestion(card, 'daten.stimmung');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What would do you good today?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('8');
@@ -173,7 +174,7 @@ test.describe('Fragen aus deinen Daten', () => {
     d.tables.activities = [{ id: 'fad-a1', day: day(-1), kind: 'bike', name: 'Long loop', km: 90, movingS: 3.4 * 3600 }];
     const T = await openHome(page, context, info, { data: d });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.training"]');
+    const q = await toQuestion(card, 'daten.training');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('How do your legs feel after yesterday?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('3 Std. 24 Min.');
@@ -189,7 +190,7 @@ test.describe('Fragen aus deinen Daten', () => {
     d.tables.activities = [{ id: 'fad-p1', day: day(-8), kind: 'bike', name: 'Loop', km: 40, movingS: 7200 }, { id: 'fad-p2', day: day(-6), kind: 'run', name: 'Run', km: 8, movingS: 3000 }];
     const T = await openHome(page, context, info, { data: d });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.pause"]');
+    const q = await toQuestion(card, 'daten.pause');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What kept you from training lately?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('vor 6 Tagen');
@@ -216,7 +217,7 @@ test.describe('Fragen aus deinen Daten', () => {
   test('a game yesterday asks what worked, with the minutes as the reason', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data(52, { sport: [['played', -1, { type: 'training', min: 90, court: 'clay', result: 'none', worked: '' }]] }) });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.spiel"]');
+    const q = await toQuestion(card, 'daten.spiel');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('How was the game yesterday? What worked, what did not?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('90 Minuten');
@@ -229,7 +230,7 @@ test.describe('Fragen aus deinen Daten', () => {
   test('a court time marked as not played asks what got in the way', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data(52, { sport: [['slot', -1, { time: '18:00', min: 60, court: 'clay', answer: 'skipped' }]] }) });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.platz"]');
+    const q = await toQuestion(card, 'daten.platz');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What got in the way of the court time?'))).toBeVisible();
     await card.screenshot({ path: `${SHOTS}/fad5-platz-${info.project.name === 'phone' ? 390 : 1440}.png` });
@@ -242,7 +243,7 @@ test.describe('Fragen aus deinen Daten', () => {
     const T = await openHome(page, context, info, { data: data(52, { moods: [8, 8, 5] }) });
     await seed(page, { wx: { rainPct: 90, rainMm: 6 } });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.grau"]');
+    const q = await toQuestion(card, 'daten.grau');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What does you good on grey days?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('Regen');
@@ -263,7 +264,7 @@ test.describe('Fragen aus deinen Daten', () => {
     const T = await openHome(page, context, info, { data: data(52) });
     await seed(page, { wx: { max: 21 }, cal: [['08', 1]] });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.draussen"]');
+    const q = await toQuestion(card, 'daten.draussen');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('Anything planned outside?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('21 Grad');
@@ -284,7 +285,7 @@ test.describe('Fragen aus deinen Daten', () => {
     const T = await openHome(page, context, info, { data: data(52) });
     await seed(page, { tasks: [8] });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.todo"]');
+    const q = await toQuestion(card, 'daten.todo');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What is in the way of this to-do?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('Steuern');
@@ -344,7 +345,7 @@ test.describe('Fragen aus deinen Daten', () => {
   test('a hint from what goes together asks yes or no on a day that fits, with the sentence as the reason', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data(52, { guess: true, sleepMin: 500 }) });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.vermutung"]');
+    const q = await toQuestion(card, 'daten.vermutung');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('Do you notice that today too?'))).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('In deinen Daten fällt auf');
@@ -384,7 +385,7 @@ test.describe('Fragen aus deinen Daten', () => {
     const cfg = { skips: { ruhepuls: { n: 3, day: day(-1) } } };
     const T = await openHome(page, context, info, { data: data(61, { cfg }) });
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q="daten.ruhepuls"]');
+    const q = await toQuestion(card, 'daten.ruhepuls');
     await expect(q.locator('[data-fewer]')).toContainText('dreimal übersprungen');
     await card.screenshot({ path: `${SHOTS}/fad6-seltener-${info.project.name === 'phone' ? 390 : 1440}.png` });
     await q.locator('[data-fewer-yes]').click();
@@ -426,7 +427,7 @@ test.describe('Fragen aus deinen Daten', () => {
     await expect(rule.locator('[data-rule-reset]')).toBeVisible();
     await page.goto('./#/');
     await openRoundIfDue(page);
-    const q = page.locator('[data-q="daten.ruhepuls"]');
+    const q = await toQuestion(page.locator('[data-section="abfragen"]'), 'daten.ruhepuls');
     await expect(q.getByText('Was war gestern anders?')).toBeVisible();
     await q.locator('[data-why-adjust]').click();
     await expect(page).toHaveURL(/#\/me\/abfragen/);
@@ -465,8 +466,7 @@ test.describe('Fragen aus deinen Daten', () => {
     await page.goto('./#/');
     await openRoundIfDue(page);
     const card = page.locator('[data-section="abfragen"]');
-    const q = card.locator('[data-q^="own-"]');
-    await expect(q).toBeVisible();
+    const q = await toSelector(card, '[data-q^="own-"]');
     await expect(q.locator('b').filter({ hasText: 'Wie bleibe ich heute in Bewegung?' })).toBeVisible();
     await expect(q.locator('[data-why]')).toContainText('Deine Regel «Regentag» passt heute.');
     await expect(q.locator('[data-why]')).toContainText('Regenchance heute beträgt 80 Prozent');
@@ -566,7 +566,7 @@ test.describe('Fragen aus deinen Daten', () => {
     await expect(page.locator('[data-rules-gone]')).toHaveCount(0);
     await page.goto('./#/');
     await openRoundIfDue(page);
-    await expect(page.locator('[data-q="daten.ruhepuls"]')).toBeVisible();
+    await toQuestion(page.locator('[data-section="abfragen"]'), 'daten.ruhepuls');
   });
 
   test('without Fitbit values the page says why the pulse and sleep rules are quiet', async ({ page, context }, info) => {

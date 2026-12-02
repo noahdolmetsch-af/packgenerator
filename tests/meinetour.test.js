@@ -48,10 +48,15 @@ describe('the card for a planned tour', () => {
     expect(c.next).toBe(null);
   });
   it('has no «Unterwegs» button (Noah «9 b»: the on-the-way mode comes with step 7a and he switches it on himself)', () => {
-    const c = meineTour(trip({ startDate: D0 }), ctx);
+    const c = meineTour(trip({ startDate: day(-1) }), ctx);
     expect(c.phase).toBe('unterwegs');
     expect(c.next.key).toBe('losfahren');
     expect(JSON.stringify(c)).not.toMatch(/modus|mode|live/i);
+  });
+  it('on the start day, before «Packen abschliessen», the card is still at packing', () => {
+    const c = meineTour(trip({ startDate: D0 }), ctx);
+    expect(c.phase).toBe('vorbereiten');
+    expect(c.next.key).toBe('packen');
   });
 });
 

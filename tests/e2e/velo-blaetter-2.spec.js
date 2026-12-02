@@ -98,8 +98,8 @@ test('the folder: eight sheets on a new bike, the Break-in plan first and marked
   // opened once, a new sheet is no longer «neu»; the next new one carries it
   await folder.locator(`a[data-sheet="${fresh[0]}"]`).click();
   await expect(page.locator(`article.paper[data-sheet="${fresh[0]}"]`)).toBeVisible();
-  // Design-Refresh P7 (V5): the way back is the path «‹ Velo › Demo XC › Mappe › …» now.
-  await page.getByRole('navigation', { name: 'Pfad' }).getByRole('link', { name: 'Demo XC', exact: true }).click();
+  // Design-Refresh P7 (V5), «App aus einem Guss» F1: the way back is the path «‹ Velos und Material › Mappe › …» (at most three steps with the page itself).
+  await page.getByRole('navigation', { name: 'Pfad' }).getByRole('link', { name: 'Mappe', exact: true }).click();
   await expect(folder.locator(`a[data-sheet="${fresh[0]}"] .new`)).toHaveCount(0);
   await expect(folder.locator(`a[data-sheet="${fresh[1]}"] .new`)).toHaveCount(1);
 

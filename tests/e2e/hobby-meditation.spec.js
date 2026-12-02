@@ -191,7 +191,7 @@ test('Meditation einfach: start sheet → calm clock → gong → a sentence and
   await main.locator('[data-to="log"]').click(); // ME2: «Logbuch» above the last sessions
   await expect(page).toHaveURL(/#\/flow\/act\/meditation\/log$/);
   // Design-Refresh P8 (A14 «Logbuch neu»): the log opens on «Übersicht»; the list is the tab «Liste»
-  await expect(main.getByRole('heading', { level: 1, name: T('Logbook') })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: T('Sessions|log') })).toBeVisible();
   await main.locator('[data-view="list"]').click();
   await expect(page).toHaveURL(/log\?view=list$/);
   const row = main.locator('[data-session]');

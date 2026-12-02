@@ -26,7 +26,7 @@
   import { artOptions, artOf } from './arten.js';
   import { goalHint } from './goalhint.js';
   import { actGoalText, goalsText, oneGoal } from './words.js';
-  import { DEFAULT_MIN, CHOICES, usualFor, standardFor, readUsual, saveUsual } from './usualmin.js';
+  import { DEFAULT_MIN, CHOICES, ONLY, usualFor, standardFor, standardOnly, readUsual, saveUsual } from './usualmin.js';
   import { t, locale, lang } from '../i18n.svelte.js';
 
   // back: where «Save» and the back link lead («Aktiv neu»: the sport's page when opened there, else «Meine Sportarten»)
@@ -53,13 +53,20 @@
   async function loadUsual(actId) {
     const u = usualFor(await readUsual(db), actId, a);
     if (loadedFor !== actId) return;
-    usualKey = !u.own || u.min === u.std ? 'std' : CHOICES.includes(u.min) ? u.min : 'own';
+    usualKey = u.only ? (u.own ? 'only' : 'std') : !u.own || u.min === u.std ? 'std' : CHOICES.includes(u.min) ? u.min : 'own';
     usualOwn = usualKey === 'own' ? String(u.min) : '';
   }
-  const usualMin = $derived(usualKey === 'std' ? 0 : usualKey === 'own' ? Math.max(0, Math.round(Number(usualOwn) || 0)) : usualKey);
+  const usualMin = $derived(usualKey === 'std' ? 0 : usualKey === 'only' ? ONLY : usualKey === 'own' ? Math.max(0, Math.round(Number(usualOwn) || 0)) : usualKey);
   /* the standard of this sport: Noah's list by its name (Eishockey 120, Sauna 12 …), else 60 */
   const stdMin = $derived(standardFor({ id: a?.id, name: name || a?.name, nameDe: a?.nameDe }) || DEFAULT_MIN);
-  const USUAL_OPTS = $derived([{ key: 'std', name: t('Standard {n} min', { n: stdMin }) }, ...CHOICES.filter((m) => m !== stdMin).map((m) => ({ key: m, name: t('{n} min', { n: m }) })), { key: 'own', name: t('own|duration') }]);
+  /* «Nur abhaken» (Noah 30.11.2026): no minutes are assumed; the standard of cold water */
+  const stdOnly = $derived(standardOnly({ id: a?.id, name: name || a?.name, nameDe: a?.nameDe }));
+  const USUAL_OPTS = $derived([
+    { key: 'std', name: stdOnly ? t('Standard: tick only') : t('Standard {n} min', { n: stdMin }) },
+    ...(stdOnly ? [] : [{ key: 'only', name: t('Tick only') }]),
+    ...CHOICES.filter((m) => m !== stdMin).map((m) => ({ key: m, name: t('{n} min', { n: m }) })),
+    { key: 'own', name: t('own|duration') },
+  ]);
   /* «Meine Sportarten» 4b: the group of the sport (own groups of the page «Meine Sportarten»), chosen here too */
   const grpQ = liveQuery(() => db.settings.get(GROUPS_KEY));
   const groups = $derived($grpQ?.value ?? []);
@@ -77,6 +84,7 @@
     { key: 'move', name: t('Move|ring') },
     { key: 'mind', name: t('Mindful|ring') },
     { key: 'rest', name: t('Recovery|ring') },
+    { key: 'everyday', name: t('Everyday|ring') },
   ];
   const WIN_NAME = (d) => (d === 1 ? t('Day|window') : t('{n} days', { n: d }));
   // the goals the form edits: all year, or the chosen half of the season
@@ -288,7 +296,7 @@
       <p class="lbl" id="ed-usual">{t('Usual duration')}</p>
       <Seg chips full={false} labelledby="ed-usual" value={usualKey} onchange={(k) => (k === 'own' ? ((usualKey = 'own'), (usualOwn = usualOwn || '75')) : ((usualKey = k), (usualOwn = '')))} options={USUAL_OPTS} />
       {#if usualKey === 'own'}<label class="inl"><input class="inp n" type="number" min="1" max="1440" inputmode="numeric" bind:value={usualOwn} aria-label={t('Usual duration')} data-usual-own /> min</label>{/if}
-      <p class="hint" data-usual-hint>{t('Used for ticks without a measured time, shown as «ca.». Never written into a tick. Measured time always counts first.')}</p>
+      <p class="hint" data-usual-hint>{usualKey === 'only' || (usualKey === 'std' && stdOnly) ? t('The tick counts as a tick. No minutes are assumed, so it adds nothing to the minutes. Minutes you enter or a watch measures still count.') : t('Used for ticks without a measured time, shown as «ca.». Never written into a tick. Measured time always counts first.')}</p>
       <label class="inl tap"><span>{t('One tap counts')}</span><input class="inp n" type="number" min="1" inputmode="numeric" value={a.perTap} oninput={(e) => (a.perTap = Math.max(1, Math.round(Number(e.currentTarget.value) || 1)))} /></label>
     </section>
 
@@ -439,6 +447,9 @@
   .icb.rest {
     color: var(--l3);
   }
+  .icb.everyday {
+    color: var(--ink-3);
+  }
   .icb[aria-pressed='true'] {
     border-color: currentColor;
     border-width: 2px;
@@ -451,6 +462,9 @@
   }
   .icb.rest[aria-pressed='true'] {
     background: var(--l3-soft);
+  }
+  .icb.everyday[aria-pressed='true'] {
+    background: var(--paper-2);
   }
   .goal {
     display: flex;

@@ -19,6 +19,8 @@
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
+  import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
+  import QuickLinks from '../lib/ui/QuickLinks.svelte'; // the jump bar under the title (Noah 30.11.2026 «5b»)
   import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
   import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
   import BarChart from '../lib/charts/BarChart.svelte';
@@ -56,6 +58,10 @@
     const on = () => (rparams = readParams());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
+  });
+  // an address that names a week (?w=<day>, «Back to the week in review») wants the Wochenrückblick open
+  $effect(() => {
+    if (rparams.has('w')) setCardOpen('wo:rueckblick', true);
   });
   const today = localDay();
   const q = liveQuery(async () => {
@@ -140,24 +146,41 @@
 
 <div class="wo" data-page="auswerten-woche">
   <header class="ph">
-    <h1 class="title">{t('Analysis|place')}</h1>
+    <h1 class="title" data-page-title>{t('Week in review')}</h1>
     <p class="sub">{t('What you did and how you recovered. Only to look at, nothing is graded.')}</p>
   </header>
 
+  <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
+  <QuickLinks label={t('On this page')} links={[
+    { key: 'day', jump: '[data-tagwoche]', label: t('Your day and your week') },
+    { key: 'ticks', jump: '[data-haken-verlauf]', card: 'wo:verlauf', label: t('Tick history') },
+    { key: 'stands', jump: '[data-haken-hinweise]', card: 'wo:hinweise', label: t('What stands out') },
+    { key: 'daytotal', jump: '[data-tagestotal]', card: 'wo:zeitraum', label: t('Day total') },
+    { key: 'weekvolume', jump: '[data-wochenpensum]', card: 'wo:zeitraum', label: t('Week volume') },
+    { key: 'report', jump: '[data-woche-report]', card: 'wo:zeitraum', label: t('Report|jump') },
+  ]} />
+
   {#if d}
     <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />
-    <HakenZeitraum />
-    <HakenVerlauf acts={d.acts} log={d.log} {today} />
-    <TagesTotal {units} {today} />
-    <WochenPensum {units} {today} />
     <UhrLang rows={d.health} value={d.feel} />
+    <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} keep>
+      <HakenZeitraum />
+      <HakenVerlauf acts={d.acts} log={d.log} {today} />
+    </CardFold>
+    <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
+      <HakenHinweise acts={d.acts} log={d.log} {today} />
+    </CardFold>
     <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
-    <HakenHinweise acts={d.acts} log={d.log} {today} />
   {/if}
 
-  <section class="card blk" aria-label={t('Period')}>
-    <PeriodBar {today} hint={false} />
-  </section>
+  <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} keep>
+    <section class="card blk" aria-label={t('Period')}>
+      <PeriodBar {today} hint={false} />
+    </section>
+    {#if d}
+      <TagesTotal {units} {today} />
+      <WochenPensum {units} {today} />
+    {/if}
 
   {#if !d}
     <p class="hint" aria-live="polite">{t('Loading…')}</p>
@@ -214,10 +237,13 @@
       </section>
     {/if}
   {/if}
+  </CardFold>
 
   <!-- «Planen und Rückschau vereinen» 3a (Noah 27.11.2026 «1b 2b 3a 4a 5a»): the Wochenrückblick lives here now (was #/flow/review, which leads here);
        its own week (‹ ›, ?w=<day>) is separate from the period of the report above. Loaded only when this page opens. -->
-  {#await import('../lib/flow/WochenRueckblick.svelte') then m}<m.default params={rparams} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
+  <CardFold id="wo:rueckblick" label={t('Week in review')} hint={t('Numbers, course and next week')} keep>
+    {#await import('../lib/flow/WochenRueckblick.svelte') then m}<m.default params={rparams} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
+  </CardFold>
 
   <p class="old"><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/trips/rides">{t('Rides')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/flow">{t('Tick off today')} <ChevronRight size={14} aria-hidden="true" /></a></p>
 

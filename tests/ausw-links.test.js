@@ -7,12 +7,12 @@ const pagesOf = (place) => PLACE_TABS[place].flatMap((x) => x.subs ?? [x]).map((
 
 // «Auswerten aufräumen» (Noah 07.11.2026 «4a»): the summit book is a tab of Auswerten, the link cards of the start are gone
 describe('the summit book is a tab of Auswerten', () => {
-  it('has its chip under the tab «Rides» and no longer lights «My sports»', () => {
+  it('has its chip under the tab «Reached» and no longer lights «My sports»', () => {
     expect(pagesOf('analysis')).toContain('gipfel');
-    expect(PLACE_TABS.analysis.find((x) => x.key === 'rides').subs.map((x) => x.key)).toContain('gipfel');
+    expect(PLACE_TABS.analysis.find((x) => x.key === 'reached').subs.map((x) => x.key)).toContain('gipfel');
     expect(subOf('analysis', '#/flow/gipfelbuch').key).toBe('gipfel');
     expect(subOf('analysis', '#/flow/gipfelbuch?sport=bike').key).toBe('gipfel');
-    expect(tabOf('analysis', '#/flow/gipfelbuch')).toBe('rides');
+    expect(tabOf('analysis', '#/flow/gipfelbuch')).toBe('reached');
     expect(tabOf('week', '#/flow/gipfelbuch')).toBeNull();
     expect(placeOf(pageOf('#/flow/gipfelbuch'), '#/flow/gipfelbuch')).toBe('analysis');
     expect(placeOf(pageOf('#/flow/sports'), '#/flow/sports')).toBe('week');

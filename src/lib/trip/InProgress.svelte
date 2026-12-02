@@ -67,17 +67,21 @@
   async function act(row, action) {
     const before = await db.trips.get(row.tripId);
     if (!before) return;
-    if (action === 'discard') await db.trips.delete(row.tripId);
+    let saved = null;
+    // «Touren und Fahrten löschen» (Noah 01.12.2026): the same delete as in every list, so the race entry, the dream link and the Rückblick go and come back with Undo.
+    if (action === 'discard') saved = await (await import('../touren/loeschen.js')).deleteTrip(db, row.tripId);
     else await db.trips.update(row.tripId, { ...actionChanges(action, localDay()), updatedAt: new Date().toISOString() });
     clearTimeout(undoTimer);
-    undo = { before, text: t(action === 'skip' && !row.bike ? 'Not going: {title}.' : DONE[action], { title: row.title }) };
+    undo = { before, saved, text: t(action === 'skip' && !row.bike ? 'Not going: {title}.' : DONE[action], { title: row.title }) };
     undoTimer = setTimeout(() => (undo = null), UNDO_MS);
   }
   async function undoAct() {
     const u = undo;
     undo = null;
     clearTimeout(undoTimer);
-    if (u) await db.trips.put(u.before);
+    if (!u) return;
+    if (u.saved) await (await import('../touren/loeschen.js')).undoTrip(db, u.saved);
+    else await db.trips.put(u.before);
   }
 </script>
 

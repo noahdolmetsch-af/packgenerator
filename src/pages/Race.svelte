@@ -10,10 +10,13 @@
   import LazyPage from '../lib/nav/LazyPage.svelte';
   import RaceSheet from '../lib/race/RaceSheet.svelte';
   import Atlas from '../lib/race/Atlas.svelte';
+  import Coming from '../lib/race/Coming.svelte';
   import Seg from '../lib/ui/Seg.svelte';
   import { db } from '../lib/db.js';
   import { newTrip } from '../lib/trips.js';
   import { racesQuery, saveRace } from '../lib/race/store.js';
+  import { atlasQuery } from '../lib/race/atlas-store.js';
+  import { comingItems } from '../lib/race/coming-lib.js';
   import { raceTrips, countdown } from '../lib/race/race.js';
   import { raceRoute, raceHref } from '../lib/race/parts.js';
   import { makeSample, SAMPLE_ID } from '../lib/race/sample.js';
@@ -23,6 +26,7 @@
   import { localDay } from '../lib/localday.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
+  import KoerperZeile from '../lib/koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
   import '../lib/race/race.css';
 
   let { hash = '' } = $props();
@@ -31,8 +35,11 @@
   const tripsQ = liveQuery(() => db.trips.toArray());
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const racesQ = racesQuery();
+  const atlasQ = atlasQuery();
   const today = localDay();
   const list = $derived(raceTrips(homeTrips($tripsQ ?? []), $racesQ ?? {}, today));
+  // «Kommende Rennen» (Noah 29.11.2026): the races of the app and the registered and favourite races of the race list, in one list
+  const coming = $derived(comingItems({ trips: $tripsQ ?? [], races: $racesQ ?? {}, atlas: $atlasQ?.rows ?? [], today, t }));
   const others = $derived(homeTrips($tripsQ ?? []).filter((x) => !list.coming.includes(x) && !list.past.includes(x) && !x.skipped));
   let info = $state(false);
   let tab = $state('coming'); // «C mit A» (Noah 24.11.2026): Kommende | Rennliste | Erledigt, like Mein Tag
@@ -103,10 +110,10 @@
 
     {#if $tripsQ !== undefined}
       <div class="rc-tabs">
-        <Seg label={t('Views of the races')} value={tab} options={[{ key: 'coming', name: t('Coming|races'), n: list.coming.length }, { key: 'list', name: t('Race atlas') }, { key: 'done', name: t('Finished|races'), n: list.past.length }]} onchange={(k) => (tab = k)} />
+        <Seg label={t('Views of the races')} value={tab} options={[{ key: 'coming', name: t('Coming|races'), n: coming.length }, { key: 'list', name: t('Race atlas') }, { key: 'done', name: t('Finished|races'), n: list.past.length }]} onchange={(k) => (tab = k)} />
       </div>
       {#if tab === 'coming'}
-        {#if !list.coming.length && !list.past.length}
+        {#if !coming.length && !list.past.length}
           <section class="rc-box rc-soft" data-race-empty>
             <h2 class="rc-h2"><Flag size={20} aria-hidden="true" /> {t('No race yet')}</h2>
             <p class="rc-text">{t('Create a race, or make one of your trips a race. Then load the route files and the stops of the organiser.')}</p>
@@ -114,7 +121,9 @@
           </section>
         {/if}
       {/if}
-      {#each [{ key: 'coming', rows: list.coming }, { key: 'done', rows: list.past }] as g (g.key)}
+      {#if tab === 'coming' && coming.length}<KoerperZeile where="race" {today} />{/if}
+      {#if tab === 'coming' && coming.length}<Coming items={coming} bikes={$bikesQ ?? []} {today} />{/if}
+      {#each [{ key: 'done', rows: list.past }] as g (g.key)}
         {#if tab === g.key && g.rows.length}
           <section class="rc-box" aria-label={t(g.key === 'coming' ? 'Coming|races' : 'Finished|races')}>
             <!-- Gesamttest 20.10.2026 C9: rows like the app's other lists (title, the date small, ›; the whole row is the link) -->
@@ -138,7 +147,7 @@
       {/if}
       <div hidden={tab !== 'list'}><Atlas trips={$tripsQ ?? []} bikes={$bikesQ ?? []} ondone={() => (tab = 'coming')} /></div>
       {#if tab === 'coming'}
-      {#if list.coming.length || list.past.length}
+      {#if coming.length || list.past.length}
         <div class="rc-acts rc-tolist"><button type="button" class="btn" onclick={() => (tab = 'list')} data-race-to-list>{t('Open the race atlas')}</button></div>
       {/if}
       <!-- Impeccable: the sample race comes after your own races, not above them -->

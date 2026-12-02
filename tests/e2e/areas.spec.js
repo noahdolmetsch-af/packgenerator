@@ -89,9 +89,10 @@ for (const lang of ['en', 'de']) {
     await expect(page.locator('.blist').getByText('Paperback book')).toBeVisible();
 
     // 6. Pack (v0.29.0, a normal page): tick everything bag by bag, then the ready check.
+    // Noah 30.11.2026 «1a»: the main button on Plan names the next open row of the tour (one rule for every place); the Pack tab leads on
     const go = page.locator('.trip-band .go');
-    await expect(go).toContainText(T('Continue to Pack'));
-    await go.click();
+    await expect(go).toHaveAttribute('data-next-key', /.+/);
+    await page.locator('.trip-band .steps a').nth(1).click();
     await expect(page).toHaveURL(/#\/pack\?day/);
     // wait for the bags: on a slow CI machine the loop below found no rows yet and stopped at once (8.10.2026)
     await expect(page.locator('.pd .pbag').first()).toBeVisible();
