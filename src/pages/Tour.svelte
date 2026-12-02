@@ -334,16 +334,17 @@
     offerDone(t('Taken out of "{name}".', { name: g.name }), () => restoreGroups(db, before));
   }
   async function remove() {
-    const ask =
-      d.kind === 'g'
-        ? { title: t('Take apart "{name}"?', { name }), text: t('The {n} activities stay, each as its own tour again. Your notes of the joined tour go.', { n: d.acts.length }), label: t('Take apart') }
-        : d.kind === 'a'
-          ? { title: t('Delete "{name}"?', { name }), text: t('It is gone from the app and is not fetched again. Strava keeps it. The km on the bike stay counted.') }
-          : { title: t('Delete the trip "{name}"?', { name }), text: t('Its packing list goes with it. You can bring it back for 8 seconds afterwards.') };
+    if (d.kind !== 'g') {
+      // «Touren und Fahrten löschen» (Noah 01.12.2026): the same question and delete as in every list (loeschenfluss.js)
+      const { deleteFlow } = await import('../lib/touren/loeschenfluss.js');
+      if (await deleteFlow({ kind: d.kind === 'a' ? 'act' : 'trip', id: d.id, name })) location.hash = d.kind === 't' ? '#/trips' : RIDES_HREF; // Gesamttest 20.10.2026 B3: back to the list it came from
+      return;
+    }
+    const ask = { title: t('Take apart "{name}"?', { name }), text: t('The {n} activities stay, each as its own tour again. Your notes of the joined tour go.', { n: d.acts.length }), label: t('Take apart') };
     if ((await askDelete(ask)) !== 'delete') return;
     const target = { kind: d.kind, id: d.id };
-    const ok = await deleteWithUndo({ run: () => deleteTour(db, target), undo: (s) => undoDelete(db, s), text: d.kind === 'g' ? t('"{name}" taken apart.', { name }) : t('"{name}" deleted.', { name }), name });
-    if (ok) location.hash = d.kind === 't' ? '#/trips' : RIDES_HREF; // Gesamttest 20.10.2026 B3: back to the list it came from
+    const ok = await deleteWithUndo({ run: () => deleteTour(db, target), undo: (s) => undoDelete(db, s), text: t('"{name}" taken apart.', { name }), name });
+    if (ok) location.hash = RIDES_HREF;
   }
 
   /* ---- «Daraus machen» ---- */

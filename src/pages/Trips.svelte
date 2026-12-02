@@ -85,6 +85,7 @@
 import { listTrips, hiddenExamples, findDoubles, joinedGroups, extraCount, shortTimeS, testLooking } from '../lib/touren/aufraeumen.js';
 import DoppelteSheet from '../lib/touren/DoppelteSheet.svelte';
 import AufraeumKarte from '../lib/touren/AufraeumKarte.svelte';
+import ZeilenMenu from '../lib/touren/ZeilenMenu.svelte';
 import { cardIds } from '../lib/pack/packkarten.js';
 import { normState, skKey } from '../lib/sk/tiles.js';
   import TestDataSheet from '../lib/testdata/TestDataSheet.svelte';
@@ -750,7 +751,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                       {#if stats}<p class="rk num" data-row-stats>{stats}</p>{/if}
                     </div>
                     <RouteShape d={shapeOf(r, (vals[r.id]?.acts ?? []))} />
-                    <button type="button" class="tog" aria-expanded={isOpen} aria-controls="det-{r.id}" aria-label="{isOpen ? t('Hide details') : t('Show details')}: {r.title}" onclick={() => toggleRow(r.id)} data-row-toggle={r.id}><ChevronDown size={20} aria-hidden="true" /></button>
+                    <span class="ends"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} /><button type="button" class="tog" aria-expanded={isOpen} aria-controls="det-{r.id}" aria-label="{isOpen ? t('Hide details') : t('Show details')}: {r.title}" onclick={() => toggleRow(r.id)} data-row-toggle={r.id}><ChevronDown size={20} aria-hidden="true" /></button></span>
                     {#if isOpen}
                       <div class="det" id="det-{r.id}" data-row-details>
                         {@render values(r)}
@@ -1165,7 +1166,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   .tr {
     position: relative;
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto 44px;
+    grid-template-columns: 36px minmax(0, 1fr) auto auto;
     grid-template-areas: 'ic main shape tog' '. det det det';
     align-items: start;
     gap: 6px 14px;
@@ -1242,15 +1243,23 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     grid-area: shape;
     align-self: center;
   }
-  .tog {
+  /* «Touren und Fahrten löschen»: the menu «⋯» and the arrow of the details side by side at the end of the row */
+  .ends {
     grid-area: tog;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    margin: -6px -8px 0 0;
+  }
+  .tog {
     position: relative;
     z-index: 1;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    margin: -6px -8px 0 0;
+    margin: 0;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -1468,7 +1477,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     /* on a phone every trip is one compact card; the details (values in a box of 4 columns, the power below
        with its own head) open on a tap */
     .tr {
-      grid-template-columns: 36px minmax(0, 1fr) 44px;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
       grid-template-areas: 'ic main tog' 'det det det';
     }
     .tr :global(.shape) {
