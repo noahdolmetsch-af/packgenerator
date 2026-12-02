@@ -29,6 +29,7 @@ export const GLEICHE_SEITE = [
   ['#/auswerten/woche', '#/flow/review'],
   ['#/pack', '#/trips/pfad'], // beide tragen den Namen der Tour
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
+  ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/sk-'], // eine Seite mit dem Umschalter «Mountainbike» / «Skitouren» (`sk-` ist der Anfang von `#/trips/vorschlaege/sk-<id>` in der App-Karte)
 ];
 /** Seiten ohne Stern: Heute, Favoriten selbst, eine Seite, die es ohne Tour nicht gibt. */
 export const OHNE_STERN = new Set(['#/', '#/quick', '#/tour/t']);
