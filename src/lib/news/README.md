@@ -72,3 +72,8 @@ Vorher / Nachher) and in the card «New since your last visit» on Today.
 - Never anything from private folders in a picture: the tool uses the fictional data set only.
 - `tests/newsbild.test.js` checks the names, the size (90 KB at most, WebP only: the privacy guard allows no JPG in the repository) and that each line exists. The build puts the list of
   pictures into the entry (`bilder: [{ line, vorher }]`), so nothing else needs to be listed by hand.
+
+**Pflicht (Noah 30.11.2026 «3a»):** a PR that adds a news file with a line at an exact place (`go` with `steps`, no `where`) brings its pictures
+(`npm run news:bilder`, then `git add public/news`) or says why there can be none: `ohneBild: '<reason, a sentence>'` in the news file (it is not
+shown in the app). `tests/news-bild-pflicht.test.js` checks it against the news files the branch adds compared with main
+(`scripts/news-bild-pflicht.mjs`); a file whose lines have no exact place needs nothing. Older news files stay as they are.
