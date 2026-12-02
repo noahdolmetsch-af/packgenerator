@@ -9,7 +9,7 @@
    * goals and the mosaic of all sports (was the top of #/flow/sports). Addresses #/flow/sports, …/goals and
    * …/activity all show this page.
    */
-  import { Search, Plus, Lightbulb, ChevronRight, Pencil, EyeOff, Pause, Play, Trash, ChevronUp, ChevronDown, ArrowUpToLine, ArrowDownToLine, Merge } from '@lucide/svelte';
+  import { Search, Plus, Lightbulb, ChevronRight, Pencil, Shapes, EyeOff, Pause, Play, Trash, ChevronUp, ChevronDown, ArrowUpToLine, ArrowDownToLine, Merge } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../../lib/db.js';
   import { flowQuery, seedIfNeeded } from '../../lib/flow/data.svelte.js';
@@ -19,6 +19,7 @@
   import MergeSheet from '../../lib/flow/MergeSheet.svelte';
   import { askDelete, deleteWithUndo } from '../../lib/ui/ask.js';
   import RenameSheet from '../../lib/ui/RenameSheet.svelte';
+  import RingSheet from '../../lib/flow/RingSheet.svelte';
   import { OVERRIDES_KEY, listFor } from '../../lib/standard.js';
   import { saveList, edit, addOwn, remove, toggleHidden } from '../../lib/lists.js';
   import RowMenu from '../../lib/ui/RowMenu.svelte';
@@ -195,6 +196,14 @@
       await saveAct(db, back);
     });
   }
+  /* «Kategorie ändern …» (Noah 01.12.2026 «ja»): the category of an activity from the menu, with Undo */
+  let ringing = $state(null); // the act whose category is being changed
+  const RING_NAME = { move: 'Move|ring', mind: 'Mindful|ring', rest: 'Recovery|ring', everyday: 'Everyday|ring' };
+  async function setRing(a, ring) {
+    const was = a.ring;
+    await saveAct(db, { ...$state.snapshot(a), ring });
+    offerDone(t('«{name}» is now in «{ring}».', { name: actName(a), ring: t(RING_NAME[ring]) }), () => saveAct(db, { ...$state.snapshot(a), ring: was }));
+  }
   /* «Zusammenlegen» (Noah 21.11.2026, S8): a sport goes into another one, with Undo */
   let merging = $state(null); // { from, into?, counts }
   async function openMerge(from, into = '') {
@@ -297,6 +306,7 @@
       return [
         { key: 'rename', label: t('Rename'), icon: Pencil, onclick: () => (renaming = a) },
         ...(a.paused ? [{ key: 'pause', label: t('Resume'), icon: Play, onclick: () => togglePause(a) }] : []),
+        { key: 'ring', label: t('Change category …'), icon: Shapes, onclick: () => (ringing = a) },
         ...(all.length > 1 ? [{ key: 'merge', label: t('Merge …|sport'), icon: Merge, onclick: () => openMerge(a) }] : []),
       { key: 'delete', label: t('Delete …'), icon: Trash, danger: true, sep: true, onclick: () => removeRow(a) },
       ];
@@ -304,6 +314,7 @@
     return [
       { key: 'rename', label: t('Rename'), icon: Pencil, onclick: () => (renaming = a) },
       { key: 'pause', label: a.paused ? t('Resume') : t('Pause'), icon: a.paused ? Play : Pause, onclick: () => togglePause(a) },
+      { key: 'ring', label: t('Change category …'), icon: Shapes, onclick: () => (ringing = a) },
       { key: 'up', label: t('Move up'), icon: ChevronUp, disabled: i === 0, sep: true, onclick: () => moveIn(list, a, i - 1) },
       { key: 'down', label: t('Move down'), icon: ChevronDown, disabled: i >= list.length - 1, onclick: () => moveIn(list, a, i + 1) },
       { key: 'top', label: t('To the top'), icon: ArrowUpToLine, disabled: i === 0, onclick: () => moveIn(list, a, 0) },
@@ -527,6 +538,9 @@
 {/if}
 {#if renaming}
   <RenameSheet kicker={t('In the flow')} title={t('Rename activity')} value={actName(renaming)} max={40} hint={t('Symbol, ring and goal stay as they are.')} onsave={(nm) => renameAct(renaming, nm)} onclose={() => (renaming = null)} />
+{/if}
+{#if ringing}
+  <RingSheet act={ringing} onpick={(ring) => setRing(ringing, ring)} onclose={() => (ringing = null)} />
 {/if}
 
 <style>
