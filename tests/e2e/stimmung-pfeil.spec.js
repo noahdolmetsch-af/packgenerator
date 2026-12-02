@@ -18,12 +18,13 @@ test('the five mood buttons fit at 320 px: no word is cut off', async ({ page, c
     btns.map((b) => {
       const w = b.querySelector('span');
       const r = b.getBoundingClientRect();
-      return { label: w.textContent, wide: w.scrollWidth > b.clientWidth, left: r.left, right: r.right };
+      return { label: w.textContent, wide: w.scrollWidth > b.clientWidth, left: r.left, right: r.right, width: r.width };
     }),
   );
   expect(cut).toHaveLength(5);
   for (const c of cut) {
     expect(c.wide, `«${c.label}» is wider than its button`).toBe(false);
+    expect(c.width, `«${c.label}» is too narrow to hit`).toBeGreaterThanOrEqual(44);
     expect(c.left).toBeGreaterThanOrEqual(box.x - 0.5);
     expect(c.right).toBeLessThanOrEqual(box.x + box.width + 0.5);
   }

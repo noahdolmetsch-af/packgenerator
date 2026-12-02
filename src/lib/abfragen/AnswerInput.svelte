@@ -158,15 +158,17 @@
   .ab-five button.yd {
     border-style: dashed;
   }
-  /* very small phone (320 px): the five answers must not be cut («Schlecht», «Eher schlecht»); every column is at least
-     as wide as its longest word, a little less side room */
+  /* very small phone (320 px): five buttons in one row would be cut («Schlecht», «Eher schlecht») or too narrow to hit;
+     so three on the first row and two on the second, in the order of the scale, every one at least 44 px wide */
   @media (max-width: 359px) {
     .ab-five {
-      grid-template-columns: repeat(5, minmax(min-content, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
     .ab-five button {
-      padding: 4px 2px;
+      grid-column: span 2;
+    }
+    .ab-five button:nth-child(n + 4) {
+      grid-column: span 3;
     }
   }
   .ab-five small {
