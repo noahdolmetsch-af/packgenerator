@@ -15,6 +15,7 @@
   import { valueCards } from '../lib/auswerten/heute.js';
   import { QUESTIONS } from '../lib/auswerten/fragen.js';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
+  import AlleBereiche from '../lib/auswerten/AlleBereiche.svelte';
   import { shown } from '../lib/messwerte.js';
   import { addTodo } from '../lib/merkendb.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
@@ -54,6 +55,9 @@
     <h1 class="title">{t('Analysis|place')}</h1>
     <p class="sub">{t('What your watch says today, against your own usual.')}</p>
   </header>
+
+  <!-- «Alle Auswertungen» (Noah «a» 01.12.2026): one closed line, the six areas open from it -->
+  <AlleBereiche />
 
   <!-- The answer for today -->
   {#if f}

@@ -214,7 +214,8 @@ test('New trip window: Standard in 3 clicks, no building blocks in it, the live 
   if (info.project.name === 'phone') {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 740 });
-      expect(await wide(page)).toBe(0);
+      // the page lays itself out again after the resize: wait for the settled width (a real overflow stays and fails after the timeout)
+      await expect.poll(() => wide(page), { message: `sideways overflow at ${width}px` }).toBe(0);
       for (const b of await dlg.locator('.tp-chip, .toggle').all()) if (await b.isVisible()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }
   }
