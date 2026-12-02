@@ -1209,7 +1209,9 @@
   /* what the map and the buttons keep free at the bottom: the sheet on the phone, nothing on the computer */
   const padB = $derived(desk ? 0 : sheetPx);
   let drag = null;
+  let skipClick = false;
   function sheetDown(e) {
+    skipClick = false;
     if (desk) return;
     drag = { y: e.clientY, h: sheetPx, moved: false };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -1220,16 +1222,24 @@
     if (Math.abs(dy) > 6) drag.moved = true;
     if (drag.moved) dragH = Math.max(snaps.peek - 40, Math.min(snaps.full + 20, drag.h - dy));
   }
+  // Only a drag ends here. A tap (or a key) changes the sheet in sheetClick: if the sheet grew on the pointer-up, the
+  // click that follows would land on what slides under the finger (with «Bewegung: Aus» at once), e.g. «In der Nähe»
   function sheetUp() {
-    if (desk) {
-      snap = snap === 'peek' ? 'full' : 'peek';
-      return;
+    if (desk || !drag) return;
+    if (drag.moved && dragH != null) {
+      snap = nearestSnap(dragH, snaps);
+      skipClick = true;
     }
-    if (!drag) return;
-    if (drag.moved && dragH != null) snap = nearestSnap(dragH, snaps);
-    else snap = snap === 'peek' ? 'half' : snap === 'half' ? 'full' : 'peek';
     drag = null;
     dragH = null;
+  }
+  function sheetClick() {
+    if (skipClick) {
+      skipClick = false;
+      return;
+    }
+    if (desk) snap = snap === 'peek' ? 'full' : 'peek';
+    else snap = snap === 'peek' ? 'half' : snap === 'half' ? 'full' : 'peek';
   }
   const openSheet = (to = 'full') => (snap = to);
 
@@ -1658,6 +1668,7 @@
           onpointermove={sheetMove}
           onpointerup={sheetUp}
           onpointercancel={sheetUp}
+          onclick={sheetClick}
           data-live-sheet-toggle
           >{#if desk}{#if snap === 'peek'}<ChevronLeft size={20} aria-hidden="true" />{t('Everything')}{:else}{t('Hide')}<ChevronRight size={20} aria-hidden="true" />{/if}{:else}<span aria-hidden="true"></span>{/if}</button
         >
