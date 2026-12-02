@@ -66,7 +66,7 @@ export default {
   'Ski routes: © swisstopo and Swiss Alpine Club SAC. The route in the terrain depends on the conditions. The avalanche bulletin and your own eyes decide.': 'Skirouten: © swisstopo und Schweizer Alpen-Club SAC. Die Route im Gelände hängt von den Verhältnissen ab. Das Lawinenbulletin und deine eigenen Augen entscheiden.',
   'This route is not in the list any more.': 'Diese Route ist nicht mehr in der Liste.',
   'To the suggestions': 'Zu den Vorschlägen',
-  'Ski tours from the ski routes of swisstopo and the Swiss Alpine Club': 'Skitouren aus den Skirouten von swisstopo und dem Schweizer Alpen-Club',
+  'Ski tour suggestions from the ski routes of swisstopo and the Swiss Alpine Club': 'Skitouren-Vorschläge aus den Skirouten von swisstopo und dem Schweizer Alpen-Club',
   'The ski season starts in November. The suggestions stay for planning.': 'Die Skisaison beginnt im November. Die Vorschläge bleiben zum Planen.',
   'Loading the ski routes …': 'Skirouten werden geladen …',
   'No route fits. Loosen the way or the grade.': 'Keine Route passt. Lockere die Anfahrt oder den Grad.',

@@ -294,7 +294,7 @@
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub="" />
   <Empty text={t('This route is not in the list any more.')} action={{ label: t('To the suggestions'), href: '#/trips/vorschlaege' }} />
 {:else}
-  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Ski tours from the ski routes of swisstopo and the Swiss Alpine Club')} />
+  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Ski tour suggestions from the ski routes of swisstopo and the Swiss Alpine Club')} />
   <SportWahl {sport} {onpick} />
   {#if !inSeason(today)}<p class="quiet" data-sv-season><Info size={14} aria-hidden="true" />{t('The ski season starts in November. The suggestions stay for planning.')}</p>{/if}
 
