@@ -1,6 +1,6 @@
 # Test «Warum» wählt ein Update mit Auftrag von Noah
 
-PR (offen) · 02.12.2026 · Auftrag: Bündler «Reparatur: update-doku.spec.js:15 ist auf main rot» (Thread «Alle Releases mit Testanleitung auflisten»)
+PR 2002 · 02.12.2026 · Auftrag: Bündler «Reparatur: update-doku.spec.js:15 ist auf main rot» (Thread «Alle Releases mit Testanleitung auflisten»)
 
 Nichts Sichtbares geändert, nur ein Test.
 
