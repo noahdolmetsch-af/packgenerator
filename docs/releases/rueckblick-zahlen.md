@@ -1,6 +1,6 @@
 # Rückblick mit Zahlen
 
-PR siehe Titel · 01.12.2026 · Auftrag: Noah «1a 2a» (Thread «Packen nach Taschen am Bike ausbauen»)
+PR 2004 · 01.12.2026 · Auftrag: Noah «1a 2a» (Thread «Packen nach Taschen am Bike ausbauen»)
 
 ## Was ist neu
 - Gespeicherter Rückblick, Zeile von «Gepäck und Velo»: bei nicht gebrauchten Teilen steht auch ihr Gewicht («2 Teile nicht gebraucht, 205 g umsonst mitgetragen»).
