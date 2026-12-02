@@ -97,5 +97,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 73 | Die Karte oben in Auswerten › Heute mit den fünf Bereichen von allem, was die App auswertet, und je drei bis vier Wegen hinein (eine geschlossene Zeile) | Auswertungs-Übersicht, Sammelort, Alle Funktionen von Auswerten | **«Alle Auswertungen»** (Noah «a» 01.12.2026); die Zeile am Ende der alten Orte (Nr. 67) heisst seit 01.12.2026 «Mehr in Auswerten», damit der Name nur eine Sache meint |
 | 74 | Die Zeile am Ende einer Auswertung ausserhalb von Auswerten (Training, Verschleiss beim Velo, Meditationsprotokoll, Tour-Rückblick), die nach Auswerten führt | Zurück zu Auswerten, Weiter zu Auswerten | **«Mehr in Auswerten»** (Noah «a» 01.12.2026); «Weiter zu» bleibt die Zeile mit dem nächsten Schritt |
 | 75 | Die Kategorie für Gewohnheiten, die weder Sport noch Erholung sind (Zähneputzen) | Sonstiges, Routine, Hygiene | **«Alltag»** (Noah 01.12.2026, vierte Wahl bei «Kategorie · Ring» einer Sportart) |
+| 82 | Der Haken beim nächsten Rennen, der die längste Strecke ohne Laden oder Wasser prüft | Verpflegungs-Check, Nachschub | **«Versorgung»** (Noah 02.12.2026 «1a 2a 3a 4c»); die Grenze heisst «Grenze: 80 km» |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
