@@ -10,7 +10,7 @@
   import { t, num } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { parts = [], azm = null, title = '', mut = 'normal', shift = null, onmut, onforget, onaway, onclose } = $props();
+  let { parts = [], azm = null, title = '', mut = 'normal', shift = null, onmut, onforget, onclose } = $props();
   const MUT_NAME = { careful: 'Careful', normal: 'Normal|mut', bold: 'Bold|mut' };
 
   let dialog;
@@ -71,7 +71,6 @@
 
   <div class="vd-foot">
     <button type="button" class="btn hi" onclick={() => dialog.close()} data-fuerheute-done>{t('Done')}</button>
-    <button type="button" class="btn btn-link" onclick={() => (onaway?.(), dialog.close())} data-fuerheute-away>{t('Not today')}</button>
   </div>
 </dialog>
 
