@@ -1,6 +1,6 @@
 # Ein Weg zu deinen Fragen
 
-PR #<Nummer> · 01.12.2026 · Auftrag: Noah 01.12.2026 «Hiermit beginnen, danach 1-9» (Vereinfachung, Punkt 7 «Fragen an dich selbst: ein Weg», Thread «Wie geht's-Fragen täglich sichtbar machen»); Ziel Klarheit
+PR #2005 · 01.12.2026 · Auftrag: Noah 01.12.2026 «Hiermit beginnen, danach 1-9» (Vereinfachung, Punkt 7 «Fragen an dich selbst: ein Weg», Thread «Wie geht's-Fragen täglich sichtbar machen»); Ziel Klarheit
 
 ## Was ist neu
 - **Heute stellt eine Frage nach der anderen.** Die Zeile «Jetzt dran › Morgen-/Abend-Check» (`Home.svelte`), die Zeile im Körper-Kachel-Block (`BodyTile.svelte`) und der Knopf «Fragebogen öffnen» der Kachel «Heute-Check» (`HeuteCheckTile.svelte`) fallen weg. Die Kachel «Heute-Check» zeigt weiter die Zahl der Antworten, den stärksten Hebel und die zwei Wege «Was zusammenpasst» und «Alle Antworten».
