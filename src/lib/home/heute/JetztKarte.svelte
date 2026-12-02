@@ -93,7 +93,7 @@
     {/if}
     {#if calmRows.length}
       <details class="good" data-good>
-        <summary>{t('Good to know')} <span class="num">· {calmRows.length}</span></summary>
+        <summary class="lrow"><span class="m t">{t('Good to know')} <span class="num">· {calmRows.length}</span></span><ChevronRight class="chev" size={16} aria-hidden="true" /></summary>
         <ul>
           {#each calmRows as r (r.key)}{@render upRow(r, false)}{/each}
         </ul>
@@ -299,14 +299,18 @@
     margin-top: var(--sp-2);
     border-top: 1px solid var(--line);
   }
+  /* the shared row «summary.lrow» brings the arrow; the card already pads the sides */
   .good summary {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
     min-height: 44px;
+    padding-inline: 0;
     color: var(--ink-2);
     font-size: var(--fs-body);
-    cursor: pointer;
+  }
+  .good summary:hover {
+    background: none;
+  }
+  .good summary .t {
+    font-weight: 400;
   }
   .rowsbtn {
     min-height: 44px;

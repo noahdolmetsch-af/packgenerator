@@ -151,12 +151,26 @@ test('Tour suggestions: 600 tours, filters, one tour, hide and undo', async ({ p
     await page.mouse.move(2, 2);
     await expect(tip).toHaveCount(0);
   }
-  // «map on top»: in the map view the map stands above the filters (Noah 23.11.2026: big and well visible)
-  const yMap = (await page.locator('[data-vs-karte]').boundingBox()).y;
-  const yFilters = (await page.locator('[data-vs-filters], [data-vs-filters-sum]').first().boundingBox()).y;
-  expect(yMap).toBeLessThan(yFilters);
+  // «map on top» (Noah 23.11.2026) on a phone: the map stands above the filters. On a computer (Noah 30.11.2026 «2b»): the filters are a narrow
+  // column on the left and the map or the list stands next to it, at the same height, so the tours are on the first screen
+  const filtersBox = page.locator('[data-vs-filters], [data-vs-filters-sum]').first();
+  if (info.project.name === 'phone') {
+    expect((await page.locator('[data-vs-karte]').boundingBox()).y).toBeLessThan((await filtersBox.boundingBox()).y);
+  } else {
+    const fb = await filtersBox.boundingBox();
+    const mb = await page.locator('[data-vs-karte]').boundingBox();
+    expect(fb.x + fb.width).toBeLessThanOrEqual(mb.x);
+    expect(fb.width).toBeLessThanOrEqual(320);
+  }
   await page.locator('[data-vs-view="list"]').click();
-  expect((await page.locator('[data-vs-filters], [data-vs-filters-sum]').first().boundingBox()).y).toBeLessThan((await page.locator('[data-vs-tour]').first().boundingBox()).y);
+  if (info.project.name === 'phone') {
+    expect((await filtersBox.boundingBox()).y).toBeLessThan((await page.locator('[data-vs-tour]').first().boundingBox()).y);
+  } else {
+    const fb = await filtersBox.boundingBox();
+    const cb = await page.locator('[data-vs-tour]').first().boundingBox();
+    expect(fb.x + fb.width).toBeLessThanOrEqual(cb.x);
+    expect(cb.y).toBeLessThan(800); // the first tour is on the first screen
+  }
   await page.locator('[data-vs-view="map"]').click();
   await page.mouse.move(2, 2); // the map is back under the resting pointer: it would open the card of a dot
   await page.locator('[data-vs-kt="gr"]').focus();
@@ -464,6 +478,43 @@ test('Tour suggestions: technique strip, real timetable with the home station, p
   await page.locator('dialog.plansheet').getByRole('button', { name: T('Create the trip') }).click();
   await expect(page).toHaveURL(/#\/pack/);
   expect(errors).toEqual([]);
+});
+
+// Noah 30.11.2026 «1a 2b 3a 4a 5a»: filters in a narrow column, «Only hard tours» with one tap to switch it off, reset, the count, «Sort by»
+test('Tour suggestions: the count, only hard tours, reset and sorting', async ({ page, context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./#/trips/dreams');
+  await ready(page);
+  await page.locator('[data-dreams-suggest]').click();
+  await page.locator('[data-vs-view="list"]').click();
+  await total(page, hard.length);
+  await openF(page);
+  // the count and the note at the top of the filters
+  await expect(page.locator('[data-vs-fcount]')).toHaveText(`${hard.length} Touren passen`);
+  await expect(page.locator('[data-vs-only-hard]')).toContainText(T('Only hard tours'));
+  await expect(page.locator('[data-vs-reset]')).toBeDisabled();
+  // a canton changes the count and switches reset on
+  await page.locator('[data-vs-region="gr"]').click();
+  await expect(page.locator('[data-vs-reset]')).toBeEnabled();
+  await page.locator('[data-vs-reset]').click();
+  await expect(page.locator('[data-vs-reset]')).toBeDisabled();
+  await expect(page.locator('[data-vs-fcount]')).toHaveText(`${hard.length} Touren passen`);
+  // one tap: all fitness levels
+  await page.locator('[data-vs-only-hard-off]').click();
+  await expect(page.locator('[data-vs-only-hard]')).toHaveCount(0);
+  await expect(page.locator('[data-vs-reset]')).toBeEnabled();
+  await closeF(page);
+  expect(await totalN(page)).toBeGreaterThan(hard.length);
+  // sorting: the shortest tour first
+  await page.locator('[data-vs-sort]').selectOption('length');
+  const km = async (i) => Number((await page.locator('[data-vs-tour]').nth(i).locator('.nums span').nth(1).innerText()).replace(/[^\d,.]/g, '').replace(',', '.'));
+  const [a, b, c] = [await km(0), await km(1), await km(2)];
+  expect(a).toBeLessThanOrEqual(b);
+  expect(b).toBeLessThanOrEqual(c);
+  // kept on this device
+  await page.reload();
+  await expect(page.locator('[data-vs-sort]')).toHaveValue('length');
 });
 
 // Noah 30.11.2026 (the hover card of the map flickered "ultra fast" and the tour could not be opened): the card sat over its own dot, took the

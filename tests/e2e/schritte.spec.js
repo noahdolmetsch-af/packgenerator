@@ -1,4 +1,5 @@
-// v0.100.0 Design-Refresh P1 «Zurück, Schritte, Weiter-Leiste» (G7, Noah 11.10.2026 23:10 «Runde 1 alles ★
+// Bereich: Touren
+// Design-Refresh P1 «Zurück, Schritte, Weiter-Leiste» (G7, Noah 11.10.2026 23:10 «Runde 1 alles ★
 // und G1–G12 freigegeben»; 12.10.2026 «10 Pakete»): a trip page is light: «‹ Touren» above the name, the
 // four steps with a number, and the next step in a bar at the bottom («Schritt 1 von 4 · Zurück zu Touren ·
 // Weiter zu …»). On a phone the bar sits above the five places.
