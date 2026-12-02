@@ -1,4 +1,5 @@
-// v0.73.0 «Ruhige Startseite»: the pure rules of the calmer Today page (fictional data).
+// Bereich: Heute
+// «Ruhige Startseite»: the pure rules of the calmer Today page (fictional data).
 import { describe, it, expect } from 'vitest';
 import { tripToday, sameAsCard, actionsFirst } from '../src/lib/home/ruhig.js';
 import { SECTIONS } from '../src/lib/home/heute.js';

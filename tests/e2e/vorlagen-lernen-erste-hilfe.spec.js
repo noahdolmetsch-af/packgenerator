@@ -1,6 +1,7 @@
-// v0.28.0 (AP25, Noah 8.10.2026): templates learn from experience, traceably. A hint says
+// Bereich: Packen
+// (AP25, Noah 8.10.2026): templates learn from experience, traceably. A hint says
 // "3 of 3 trips not used" with the trips and their context, "Not now" puts it in the History,
-// Home shows a card while there are suggestions. First aid only comes with a night (v0.72.0: small set on a day ride).
+// Home shows a card while there are suggestions. First aid only comes with a night.
 // Fictional fixture plus test_data_gtp_ records; nothing outside the preview server.
 import { test, expect } from './clock.js';
 import { readFileSync, writeFileSync } from 'node:fs';

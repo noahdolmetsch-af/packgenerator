@@ -18,7 +18,7 @@ const FSRC = readFileSync(fileURLToPath(new URL('../../src/lib/features.js', imp
 const FGROUPS = [...FSRC.slice(FSRC.indexOf('FEATURE_GROUPS = ['), FSRC.indexOf('];', FSRC.indexOf('FEATURE_GROUPS = ['))).matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
 const RAW = readFileSync(fileURLToPath(new URL('./pf-fixture.json', import.meta.url)), 'utf8');
 const day = (n = 0) => ((d) => (d.setUTCDate(d.getUTCDate() + n), d.toISOString().slice(0, 10)))(new Date(`${new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })}T12:00:00Z`));
-// the fixture's relative dates ("@+10" = in ten days) filled in, as in pf.spec.js
+// the fixture's relative dates ("@+10" = in ten days) filled in, as in pruefaelle-packliste.spec.js
 const fixture = RAW.replace(/"@([+-]\d+)"/g, (m, n) => `"${day(Number(n))}"`);
 
 async function start(page, context, info) {
