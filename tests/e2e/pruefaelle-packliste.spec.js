@@ -1045,16 +1045,24 @@ test('PF16: ride and debrief note, GPX and weather, print/PDF, photo, share link
   // Daten und Backup after the snapshot: it is a visit log like the tips memory, not a record that must come back
   // Wackler 25.11. (PR 1760 und main, 2 von 12 Läufen): Heute schreibt zwei Merk-Einträge erst, wenn die Kachel
   // gezeigt wird, und das fiel mal vor, mal nach den Snapshot: home.spruch (der gezeigte Spruch, wächst mit jedem neuen)
-  // und flow.medSeed (die drei Vorlagen der Meditation, einmal). Kein Datensatz, der zurückkommen muss, sondern
+  // und flow.medSeed (die drei Vorlagen der Meditation, einmal); Wackler 02.12. (PR 2003, Teil 3 Handy): auch flow.seed2
+  // (die zweite Vorlage, src/lib/flowdb.js) und home.ideas (die Zeile «Heute entdecken» merkt sich die erste Idee des Tages,
+  // IdeenZeile.svelte), gleiche Art. Kein Datensatz, der zurückkommen muss, sondern
   // etwas, das Heute von selbst anlegt: kam er schon im Snapshot vor, muss er zurückkommen (unten), sein Inhalt
   // und ein Neuzugang danach zählen nicht.
-  const LAZY = ['home.spruch', 'flow.medSeed'];
+  const LAZY = ['home.spruch', 'flow.medSeed', 'flow.seed2', 'home.ideas'];
   const volatile = (r) => r.key !== 'tips' && !String(r.key).startsWith('quickLinks.used') && !LAZY.includes(r.key);
   await rec.check('backup: every record comes back the same (items, trips, debriefs, notes, photos, bikes, bags, learnings, settings)', async () => {
     for (const name of Object.keys(snapshot)) {
       const now = await table(page, name);
       if (name !== 'settings') expect(now, name).toEqual(snapshot[name]);
       else {
+        // the keys first: a record that came or went is named in the message (a bare deep diff only showed «10 lines more»)
+        const nowKeys = now.filter(volatile).map((r) => r.key);
+        const snapKeys = snapshot[name].filter(volatile).map((r) => r.key);
+        const came = nowKeys.filter((k) => !snapKeys.includes(k));
+        const went = snapKeys.filter((k) => !nowKeys.includes(k));
+        expect(came.length + went.length, `${name}: came after the snapshot [${came.join(', ')}], gone [${went.join(', ')}]`).toBe(0);
         expect(now.filter(volatile), name).toEqual(snapshot[name].filter(volatile));
         for (const key of LAZY) if (snapshot[name].some((r) => r.key === key)) expect(now.some((r) => r.key === key), `settings ${key} is back`).toBe(true);
       }
