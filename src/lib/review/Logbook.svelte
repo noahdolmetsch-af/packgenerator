@@ -11,6 +11,7 @@
    * its count, combinable with the state chips, and «Filter löschen». Every row names its bike and kind.
    * The chips are not remembered: the next visit shows «Alle» again.
    */
+  import ZeilenMenu from '../touren/ZeilenMenu.svelte';
   import { liveQuery } from 'dexie';
   import Empty from '../ui/Empty.svelte';
   import OwnSpark from '../clear/OwnSpark.svelte';
@@ -180,6 +181,7 @@
                   <span class="lpill"><TripState state={s?.state} extra={stateExtraText(s?.extra)} /></span>
                   <ChevronRight class="chev" size={20} aria-hidden="true" />
                 </a>
+                <span class="lmn"><ZeilenMenu kind={e.kind === 'ride' ? 'ride' : 'trip'} id={e.id} name={e.title} /></span>
               {:else if e.ev.source === 'excel'}
                 <div class="row ro">
                   <span class="lic" aria-hidden="true"><BookOpen size={20} /></span>
@@ -328,6 +330,19 @@
   }
   .e + .e {
     border-top: 1px solid var(--line);
+  }
+  /* «Touren und Fahrten löschen»: the menu «⋯» at the right end of a row of a tour or ride, the arrow keeps clear of it */
+  .e {
+    position: relative;
+  }
+  .e:has(.lmn) > a.row {
+    padding-right: 56px;
+  }
+  .lmn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
   }
   .row {
     display: grid;
