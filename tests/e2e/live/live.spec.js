@@ -71,14 +71,31 @@ test('Live: Today opens, Ich shows the new version, and the app starts without n
   // the service worker has taken over this page: the app is kept for offline use. The first start stores the whole app
   // (about 1440 files, 27 MB) and took 27 to 48 s on the GitHub computer, so the old 60 s limit cut it off in 4 runs in a row
   // on 22.11.2026 (49dd8d4 to bcd274a, a false alarm: the app was fine). 3 minutes leave room.
+  // 01.12.2026 (Noah: «jede rote Meldung kostet Aufmerksamkeit»): 6 of the 56 Live-Checks of 30.11. were red for one reason only: GitHub Pages answered ONE
+  // of the 1700 files with 503 (or 404, a copy that is not yet fresh) while the first start stored the app. One file that fails makes the whole
+  // install fail («no registration»), and the browser then tries again at the next start. The robot did not: it waited the 3 minutes in vain, twice
+  // (6 minutes), and the run was red, with the next run green with the same app. Now it does what a person does: when the install has failed
+  // after a not-OK answer, it visits the app again (3 times at most). The app must still become active and still start without network.
+  let visits = 1;
+  const isActive = () => page.evaluate(async () => !!(await navigator.serviceWorker?.getRegistration())?.active);
   await expect
-    .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker?.ready)?.active), {
-      timeout: 180_000,
-      message: 'the service worker did not become active within 3 minutes (see the state and the failed answers in the next line)',
-    })
+    .poll(
+      async () => {
+        if (await isActive()) return true;
+        if (visits < 3 && installBad.length > 0 && (await registrationState(page)) === 'no registration') {
+          visits++;
+          await opens(page);
+        }
+        return false;
+      },
+      {
+        timeout: 180_000,
+        message: 'the service worker did not become active within 3 minutes (see the state and the failed answers in the next line)',
+      },
+    )
     .toBe(true)
     .catch(async (e) => {
-      throw new Error(`${e.message}\nregistration: ${JSON.stringify(await registrationState(page))}\nanswers that were not OK (${installBad.length}): ${installBad.slice(0, 12).join(' | ') || 'none'}`);
+      throw new Error(`${e.message}\nregistration: ${JSON.stringify(await registrationState(page))}\nvisits: ${visits}\nanswers that were not OK (${installBad.length}): ${installBad.slice(0, 12).join(' | ') || 'none'}`);
     });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker?.controller), { timeout: 60_000 }).toBe(true);

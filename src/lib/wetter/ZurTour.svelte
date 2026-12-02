@@ -22,6 +22,7 @@
   import { PACK_HREF } from '../touren.js';
   import { switchTrip, openWear } from '../nav.js';
   import { tourHref } from '../touren/tour.js';
+  import KoerperZeile from '../koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { trip, fallback = null, onplan = () => {} } = $props();
@@ -95,6 +96,7 @@
     {:else if asked}
       <p class="zt-note" data-zt-none role="status">{core && covers ? t('The forecast does not reach this day yet.') : t('The weather for this day is not available right now. The ways below still work.')}</p>
     {/if}
+    <KoerperZeile where="weather" {today} />
     {#if way}{#key trip.id}<WxTimeline route={trip.route} pace={way.kmh} startAt={atLocal(day, 8, off)} tripId={trip.id} auto advice dayKm={way.dayKm} {startHints} {camList} />{/key}{/if}
     <div class="zt-acts">
       <a class="btn k" href={PACK_HREF} onclick={openPack} data-zt-pack><Backpack size={16} aria-hidden="true" />{t('Open packing list')}<ChevronRight size={14} aria-hidden="true" /></a>

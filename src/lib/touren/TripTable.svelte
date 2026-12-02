@@ -24,15 +24,18 @@
     { key: 'note', label: t('Note'), type: 'text' },
   ]);
   const save = (pairs) => db.trips.bulkPut(pairs.map((p) => ({ ...p.after, ...touched({}) })));
+  // «Touren und Fahrten löschen» (Noah 01.12.2026): every tour goes the same way as everywhere (loeschen.js): its Rückblick, race and dream link
+  // go with it, its rides stay as single rides, one Undo brings all back
   async function del(list) {
-    const ids = list.map((r) => r.id);
-    return db.transaction('rw', db.trips, async () => {
-      const before = (await db.trips.bulkGet(ids)).filter(Boolean);
-      await db.trips.bulkDelete(ids);
-      return before;
-    });
+    const { deleteTrip } = await import('./loeschen.js');
+    const saved = [];
+    for (const r of list) saved.push(await deleteTrip(db, r.id));
+    return saved.filter(Boolean);
   }
-  const restore = (before) => db.trips.bulkPut(before);
+  async function restore(saved) {
+    const { undoTrip } = await import('./loeschen.js');
+    for (const s of [...saved].reverse()) await undoTrip(db, s);
+  }
 </script>
 
 <ListTable {rows} {cols} nameOf={(r) => r.title || t('Your trip')} onsave={save} ondelete={del} onrestore={restore} onopen={(r) => (openTrip(r.id), (location.hash = '#/pack'))} label={t('Trips|place')} {onclose} />

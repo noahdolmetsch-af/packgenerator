@@ -17,6 +17,15 @@ export const KINDS = [
   { key: 'other', label: 'Other|trash' },
 ];
 
+/**
+ * Pieces of a settings record that go with a delete and come back with «Zurück» (capture.js notePiece, trash.js restoreEntry):
+ * the race of a tour, the link of a dream to a tour, the share of a ride in «Your pace», the Strava block list.
+ */
+export const PIECE_RACE = '@race';
+export const PIECE_DREAM = '@dream';
+export const PIECE_PACE = '@pace';
+export const PIECE_GONE = '@gone';
+
 /** The table that names an entry: the first of these found among the deleted rows. */
 const MAIN_ORDER = ['bikes', 'trips', 'items', 'containers', 'kits', 'docs', 'rides', 'tracks', 'kmBook', 'activities', 'flowActs', 'visits', 'maintenance', 'inspections', 'frei', 'sportItems', 'events', 'learnings', 'debriefs'];
 const KIND_OF_TABLE = { bikes: 'bike', trips: 'trip', items: 'gear', containers: 'gear', kits: 'gear', docs: 'doc', notes: 'note', rides: 'ride', tracks: 'ride', kmBook: 'ride', activities: 'ride' };
@@ -65,6 +74,10 @@ export const TABLE_WORDS = {
   weightChecks: ['{n} weight check|trash', '{n} weight checks|trash'],
   flowLog: ['{n} tick|trash', '{n} ticks|trash'],
   bikes: ['{n} bike|trash', '{n} bikes|trash'],
+  [PIECE_RACE]: ['{n} race entry|trash', '{n} race entries|trash'],
+  [PIECE_DREAM]: ['{n} link to a dream|trash', '{n} links to dreams|trash'],
+  [PIECE_PACE]: ['{n} share of «Your pace»|trash', '{n} shares of «Your pace»|trash'],
+  [PIECE_GONE]: ['{n} Strava block|trash', '{n} Strava blocks|trash'],
 };
 
 /** «14 Fahrten, 3 Pflegeeinträge» for the rows that come along; '' when nothing does. tn is the app's one-or-many function. */

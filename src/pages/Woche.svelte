@@ -245,6 +245,7 @@
   import { seasonCfg } from '../lib/woche/kalender.js';
   import BufferPick from '../lib/stand/BufferPick.svelte'; // Paket A part 3: buffer before and after a date
   import { bufferItems } from '../lib/stand/stand.js';
+  import KoerperZeile from '../lib/koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
   import AllHere from '../lib/ui/AllHere.svelte'; // «Alles hier»: every Planen function one tap away (Noah 03.11.2026 «1a»)
   let buf = $state({ before: 0, after: 0 });
 </script>
@@ -309,6 +310,7 @@
         <p class="emptytop" data-week-empty><span class="why">{pastWeek ? t('Nothing was planned in this week.') : t('Nothing planned in this week yet. Add a date or a to-do yourself.')}</span></p>
       {/if}
     {/if}
+    <KoerperZeile where="week" {today} />
     <div class="lay">
       <section class="days" class:slim={emptyWeek} aria-label={t('The days of the week')}>
         {#each week.days as d (d.day)}
