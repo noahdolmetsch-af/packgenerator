@@ -32,6 +32,7 @@
   import '../lib/ich/ich.css';
 
   let { sub = '' } = $props();
+  const VIEW_NAME = { heute: 'Today|kurs', gold: 'Gold', entscheidung: 'Decision|kurs', maerkte: 'Markets|kurs', portfolio: 'Portfolio|kurs', bestand: 'My numbers|kurs', quellen: 'Sources|kurs' };
   const view = $derived(sub === 'gold' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'maerkte' ? 'maerkte' : sub === 'bestand' ? 'bestand' : sub === 'entscheidung' ? 'entscheidung' : sub === 'portfolio' ? 'portfolio' : 'heute');
   const inMini = typeof location !== 'undefined' && !!miniAppOf(location.pathname);
   const NAMES = { gold: 'Gold', smi: 'SMI', usdchf: 'USD/CHF' };
@@ -110,7 +111,8 @@
 </script>
 
 <div class="ich-page kurse" data-kurse>
-  <VeloHead crumbs={inMini ? [] : [{ label: t('Me|place'), href: '#/me/apps' }]} title={t('Kursblick')} here={t('Kursblick')} sub={t('Prices of the day before, nothing more')} />
+  <!-- Test «App aus einem Guss» F2: the big title names the view («Gold», «Märkte»), Kursblick stands in the path and in the browser tab -->
+  <VeloHead crumbs={inMini || view === 'heute' ? [] : [{ label: t('Kursblick'), href: '#/kurse' }]} title={view === 'heute' ? t('Kursblick') : t(VIEW_NAME[view])} here={view === 'heute' ? t('Kursblick') : t(VIEW_NAME[view])} tabName={view === 'heute' ? undefined : `${t(VIEW_NAME[view])} · ${t('Kursblick')}`} sub={t('Prices of the day before, nothing more')} />
 
   {#if !inMini}
     <div class="kseg">

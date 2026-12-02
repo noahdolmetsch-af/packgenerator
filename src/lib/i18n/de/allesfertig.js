@@ -23,7 +23,7 @@ export default {
   'The next morning tap «Riding on? Tell them».': 'Am nächsten Morgen tippe «Weiter? Kurz Bescheid geben».',
   // Logbuch: eigener Eintrag (Alles selbst bearbeiten, Runde 2)
   'New entry|logbook': 'Neuer Eintrag',
-  'New logbook entry': 'Neuer Logbuch-Eintrag',
+  'New logbook entry': 'Neuer Tourenbuch-Eintrag',
   'For a trip without a packing list, e.g. an older one.': 'Für eine Tour ohne Packliste, zum Beispiel eine ältere.',
   'Add the entry': 'Eintrag hinzufügen',
   'What you want to remember': 'Was du dir merken willst',

@@ -129,7 +129,7 @@
 
 <div class="vl" data-page="auswerten-verlauf">
   <header class="ph">
-    <h1 class="title">{t('Analysis|place')}</h1>
+    <h1 class="title" data-page-title>{t('Course|tab')}</h1>
     <p class="sub">{t('How your values moved, against your own usual. Only to look at, nothing is graded.')}</p>
   </header>
 

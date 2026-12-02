@@ -7,7 +7,7 @@
    * (sidebar, phone top bar) and from the search.
    */
   import { liveQuery } from 'dexie';
-  import { ChevronLeft, MessageCircle, Route, Sparkles } from '@lucide/svelte';
+  import { MessageCircle, Route, Sparkles } from '@lucide/svelte';
   import { db } from '../lib/db.js';
   import { TEMPLATES_KEY } from '../lib/templates.js';
   import { t, tn } from '../lib/i18n.svelte.js';
@@ -36,6 +36,7 @@
   const CHROME_EG = ['What do I take for 2 days of rain?', 'Which jacket for 5 °C?'];
   const plan = $derived(hash.startsWith('#/assistent/plan'));
   const gemini = $derived(hash.startsWith('#/assistent/gemini'));
+  const tabNameNow = $derived(gemini ? t('Ask Gemini') : plan ? t('Help me plan') : t('Ask the app'));
   // On a phone the chosen tab is always in view (the row swipes sideways).
   $effect(() => {
     void plan;
@@ -118,8 +119,8 @@
 </script>
 
 <div class="as-page">
-  {#if von}<a class="as-back" href="#/auswerten/fragen" data-as-back><ChevronLeft size={16} aria-hidden="true" />{t('Back to «Ask your data»')}</a>{/if}
-  <VeloHead title={t('Assistant')} sub={t('Ask the app, ask Gemini, or let it help you plan. Free.')} />
+  <!-- Test «App aus einem Guss» F2: the big title names the tab («Ask the app», «Ask Gemini»), Assistent stands in the path and in the browser tab -->
+  <VeloHead back={von ? { href: '#/auswerten/fragen', label: t('Ask your data') } : null} crumbs={[{ label: t('Assistant'), href: '#/assistent' }]} title={tabNameNow} here={tabNameNow} tabName={`${tabNameNow} · ${t('Assistant')}`} sub={t('Ask the app, ask Gemini, or let it help you plan. Free.')} />
   <div class="as-tabs" role="tablist" aria-label={t('Assistant')} bind:this={tabsEl}>
     <a role="tab" href="#/assistent" aria-selected={!plan && !gemini} class:on={!plan && !gemini}><MessageCircle size={16} aria-hidden="true" />{t('Ask the app')}</a>
     <a role="tab" href="#/assistent/plan" aria-selected={plan} class:on={plan}><Route size={16} aria-hidden="true" />{t('Help me plan')}</a>
@@ -207,15 +208,6 @@
 <style>
   .as-page {
     max-width: 820px;
-  }
-  .as-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    text-decoration: none;
   }
   .as-q {
     display: flex;

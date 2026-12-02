@@ -90,7 +90,7 @@ test('Change list: weekday chips, add, rename, delete with Undo, back on Heute',
   await tile.getByRole('link', { name: T('Change list') }).click();
   await expect(page).toHaveURL(/#\/routine$/);
   const main = page.locator('main');
-  await expect(main.getByRole('heading', { level: 1, name: T('What does me good') })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: T('My daily list') })).toBeVisible();
   await expect(main.getByText(T('Put what does you good on your list. It counts every day until you change it.'))).toBeVisible();
   const list = main.locator('.rtp-list > li');
   // «Every day»: six; Thursday: «Do · +1» and seven, with «Hüt Yoga?»

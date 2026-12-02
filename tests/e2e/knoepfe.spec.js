@@ -68,7 +68,8 @@ const stored = (page, id) =>
     id,
   );
 const entries = async (page) => (await stored(page, SPARK)).parts.reduce((n, p) => n + (p.history?.length ?? 0), 0);
-const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+// the page lays itself out again after setViewportSize (320 right after 390 still read 384): wait for the settled width, never read it once
+const noSideways = async (page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: 'sideways overflow' }).toBeLessThanOrEqual(page.viewportSize().width);
 const shot = async (page, info, name) => {
   if (process.env.KNOEPFE_SHOTS) await page.screenshot({ path: `${process.env.KNOEPFE_SHOTS}/${name}-${info.project.name}.png` });
 };

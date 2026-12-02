@@ -65,3 +65,39 @@ export function withoutPage(steps = [], page = '') {
   if (!name || !steps.length) return steps;
   return String(steps[steps.length - 1]?.label ?? '').trim() === name ? steps.slice(0, -1) : steps;
 }
+
+/**
+ * «Pfad-Baustein» (Noah «1-5a» 01.12.2026, Test «App aus einem Guss», F1): ONE rule for the path above every page.
+ *   1. At most three steps with the page itself: the place, one step in between, the page. A longer path keeps its first step (the place)
+ *      and the step just above the page.
+ *   2. No word twice: a step with the name of an earlier step or of the page itself goes («Velos › Pflege › Velo › Pflege › Verschleiss»).
+ * steps: [{ href, label }] (labels translated), page: the name the head shows for the page. Pure.
+ */
+export const PFAD_STUFEN = 3;
+const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+export function pfadRegel(steps = [], page = '') {
+  const seen = new Set();
+  const own = norm(page);
+  const out = [];
+  for (const s of steps ?? []) {
+    const k = norm(s?.label);
+    if (!k || seen.has(k)) continue;
+    if (k === own && out.length) continue; // the page itself is named once; the first step (the place) always stays
+    seen.add(k);
+    out.push(s);
+  }
+  const room = PFAD_STUFEN - 1; // the page itself is the last step
+  return out.length > room ? [out[0], ...out.slice(out.length - (room - 1))] : out;
+}
+
+/** A page that is a place, a tab or a chip itself (the bars on top say where you are): it has no path (F3). «#/bikes?tab=care&bike=7» counts as «#/bikes?tab=care». */
+export function isRootPage(hash = '') {
+  const h = String(hash ?? '').replace(/\/+$/, '');
+  if (!h || h === '#' || h === '#/') return true;
+  if (ROOTS.has(h)) return true;
+  const [path, query = ''] = h.split('?');
+  const q = new URLSearchParams(query);
+  const keep = ['tab', 'view'].filter((k) => q.has(k)).map((k) => `${k}=${q.get(k)}`);
+  const base = keep.length ? `${path}?${keep.join('&')}` : path;
+  return ROOTS.has(base);
+}

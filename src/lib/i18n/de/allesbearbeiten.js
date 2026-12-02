@@ -40,7 +40,7 @@ export default {
   'Rename the idea "{text}"': 'Idee «{text}» umbenennen',
   'Rename idea': 'Idee umbenennen',
   'Delete the entry "{name}"?': 'Eintrag «{name}» löschen?',
-  'It is gone from the logbook. You can bring it back for 8 seconds afterwards.': 'Er verschwindet aus dem Logbuch. Danach kannst du ihn 8 Sekunden lang zurückholen.',
+  'It is gone from the logbook. You can bring it back for 8 seconds afterwards.': 'Er verschwindet aus dem Tourenbuch. Danach kannst du ihn 8 Sekunden lang zurückholen.',
   'Rename entry': 'Eintrag umbenennen',
   // Listen und Typen: sports, places on the bike, care parts
   'Sports and areas': 'Sportarten',
@@ -66,7 +66,7 @@ export default {
   'More lists follow one by one: questions and the choices in the debrief.': 'Weitere Listen folgen einzeln: Fragen und die Auswahl im Rückblick.',
   // features, handbook, how-to
   'Change everything yourself': 'Alles selbst ändern',
-  'Bikes, problems, learnings, rides, ideas, logbook entries and the lists (sports, places on the bike, care parts): add, rename and delete them yourself. Deleting asks first and can be undone.': 'Velos, Probleme, Erkenntnisse, Fahrten, Ideen, Logbuch-Einträge und die Listen (Sportarten, Plätze am Velo, Pflege-Teile): selbst hinzufügen, umbenennen und löschen. Löschen fragt zuerst und lässt sich rückgängig machen.',
+  'Bikes, problems, learnings, rides, ideas, logbook entries and the lists (sports, places on the bike, care parts): add, rename and delete them yourself. Deleting asks first and can be undone.': 'Velos, Probleme, Erkenntnisse, Fahrten, Ideen, Tourenbuch-Einträge und die Listen (Sportarten, Plätze am Velo, Pflege-Teile): selbst hinzufügen, umbenennen und löschen. Löschen fragt zuerst und lässt sich rückgängig machen.',
   'Open the thing (bike: the pen «Edit»; problem: «…»; learning: tap it).': 'Öffne das Ding (Velo: der Stift «Bearbeiten»; Problem: «…»; Erkenntnis: antippen).',
   'Rename it, or delete it: the app asks first and offers «Undo».': 'Umbenennen oder löschen: Die App fragt zuerst und bietet «Rückgängig» an.',
   'For the lists of the app: Me › «Lists and types».': 'Für die Listen der App: Ich › «Listen und Typen».',

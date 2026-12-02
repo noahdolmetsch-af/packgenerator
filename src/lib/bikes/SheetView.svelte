@@ -83,7 +83,9 @@
   const crumbs = $derived([
     { label: t('Bike'), href: bikesHash({ tab: 'setup', bike: bikeId }) },
     from === 'care' ? { label: t('Care|tab'), href: back.href } : from === 'shop' ? { label: t('Workshop & receipts'), href: back.href } : { label: bike?.name ?? '', href: back.href },
-    ...(sheet === 'all' ? [] : [{ label: t('Folder|sheets'), href: bikesHash({ tab: 'setup', bike: bikeId, sheet: 'all', from }) }]),
+    // «App aus einem Guss» (F1): the path has at most three steps; opened from Care or Workshop, the step you came from stays and the folder step goes
+    // (the folder is one tap away: «Ganze Mappe» in the head)
+    ...(sheet === 'all' || from === 'care' || from === 'shop' ? [] : [{ label: t('Folder|sheets'), href: bikesHash({ tab: 'setup', bike: bikeId, sheet: 'all', from }) }]),
   ]);
   let choosing = $state(false);
   const EDIT = { pass: 'equipment', plan: 'care', order: 'care', pickup: 'equipment', breakin: 'setup', kit: 'gear', warranty: 'form', theft: 'form' };

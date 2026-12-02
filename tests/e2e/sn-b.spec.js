@@ -109,7 +109,7 @@ test('Logbuch: a pill per trip, chips per state, the year as a toggle', async ({
   page.on('pageerror', (e) => errors.push(e.message));
   await start(page, context);
   await page.goto('./#/debrief/logbook');
-  await expect(page.getByRole('heading', { level: 1, name: T('Logbook') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Tour book') })).toBeVisible();
   await expect(page.locator('.lbsub')).toContainText(new RegExp(esc(T('{n} debriefs missing', { n: 'X' })).replace('X', '\\d+')));
 
   // the year is a toggle, no drop-down

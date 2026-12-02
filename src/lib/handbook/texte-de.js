@@ -232,7 +232,7 @@ export default {
   'Open Active › Activity › Meditation.': 'Öffne Aktiv › Aktivität › Meditation.',
   'Example: 10 min, gong at start and end, calm clock on the screen.': 'Beispiel: 10 Min, Gong am Anfang und Ende, ruhige Uhr auf dem Bildschirm.',
   'Nothing to switch on; it fills after your first meditation.': 'Nichts aufzuschalten; es füllt sich nach der ersten Meditation.',
-  'Open Meditation › Logbook.': 'Öffne Meditation › Logbuch.',
+  'Open Meditation › Logbook.': 'Öffne Meditation › Sitzungen.',
   'See every session, the streak heat map and your best time of day.': 'Sieh jede Sitzung, das Wärmebild der Serie und deine beste Tageszeit.',
   'Example: 12 days in a row, most often at 7 am.': 'Beispiel: 12 Tage in Folge, am häufigsten um 7 Uhr.',
   'Listen to the sounds; set kinds, places, quotes and your own links.': 'Hör die Klänge an; setz Arten, Orte, Zitate und eigene Links.',

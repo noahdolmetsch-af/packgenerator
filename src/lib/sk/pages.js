@@ -28,7 +28,7 @@ const T = {
   weather: { id: 'weather', label: 'Weather and getting there', icon: 'cloudsun', url: 'meteo', link: 'x3m' },
   lighter: { id: 'lighter', label: 'Lighter gear', icon: 'feather', href: '#/gear?view=never' },
   learnings: { id: 'learnings', label: 'Learnings', icon: 'bulb', href: '#/debrief/learnings' },
-  logbook: { id: 'logbook', label: 'Logbook', icon: 'book', href: '#/debrief/logbook' },
+  logbook: { id: 'logbook', label: 'Tour book', icon: 'book', href: '#/debrief/logbook' },
   compare: { id: 'compare', label: 'Compare trips', icon: 'columns', href: '#/debrief/compare' },
   x12: { id: 'x12', label: 'SchweizMobil', icon: 'signpost', url: 'schweizmobil', link: 'x12' },
   tpl: { id: 'tpl', label: 'Adjust a template', icon: 'file', href: '#/pack/templates' },

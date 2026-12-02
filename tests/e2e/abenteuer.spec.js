@@ -138,8 +138,8 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   await page.goto('./#/trips/abenteuer');
   await ready(page);
   await expect(page.locator('[data-abenteuer-erlebt]')).toBeVisible();
-  // the path ends at the chip, the page name is not a last step again (impeccable F-15)
-  await expect(page.locator('.vhead .crumbs [aria-current="page"]')).toHaveText(T('Lived|tab'));
+  // a tab or a chip has no path line of its own (Test «App aus einem Guss» F1): the place stands in the bar, the chip is marked below the title
+  await expect(page.locator('main nav[data-pfadzeile]')).toHaveCount(0);
   for (const name of ['Adventures|tab', 'Lived|tab', 'Up next|tab', 'Dreams|tab']) await expect(page.getByRole('link', { name: T(name), exact: true }).first()).toBeVisible();
 
   // 3. Erlebt: keep a ride with a name; it lands in the adventure year; a ride kept is no longer offered
@@ -165,7 +165,7 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   // 4. Als Nächstes: 7 days, tomorrow is the fog sea day and the best one
   await page.goto('./#/trips/abenteuer/naechstes');
   await ready(page);
-  await expect(page.locator('.vhead .crumbs [aria-current="page"]')).toHaveText(T('Up next|tab'));
+  await expect(page.locator('.vhead .crumbs [aria-current="page"]')).toHaveText(T('Next adventure')); // F2: the page has its own name
   const week = page.locator('[data-woche-streifen]');
   await expect(week.locator('button')).toHaveCount(7, { timeout: 30000 });
   await expect(week.locator('button.best')).toHaveCount(1);
