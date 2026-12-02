@@ -12,8 +12,9 @@
    * ändern ›». A new session offers «Als Vorlage speichern?» with a name made from kind, duration and
    * sounds («nicht jetzt» hides it for this visit); a template keeps Save and Delete. «Starten · N Min».
    */
-  import { ChevronLeft, ChevronRight, Play, X, Volume2, Trash2, Star } from '@lucide/svelte';
+  import { ChevronRight, Play, X, Volume2, Trash2, Star } from '@lucide/svelte';
   import Dial from '../../lib/flow/hobby/Dial.svelte';
+  import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { artsOf, tplOf, newTplId, lastSession, MED_DURATIONS, freeMinutes, soundsOf, bowlOfSounds, marksText, tplSuggestion, LEADS, CLOCK_KEY, CLOCK_VIEWS, clockPrefOf } from '../../lib/flowmed.js';
@@ -250,8 +251,10 @@
 </script>
 
 <div class="mt">
-  <p class="back"><a href={base}><ChevronLeft size={16} aria-hidden="true" />{act ? actName(act) : t('Meditation')}</a></p>
-  <h1 class="h1" tabindex="-1" data-page-title>{tplId ? name : t('New session')}</h1>
+  <header class="ph">
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: base, label: act ? actName(act) : t('Meditation') }]} here={tplId ? name || t('New session') : t('New session')} />
+    <h1 class="h1" tabindex="-1" data-page-title>{tplId ? name : t('New session')}</h1>
+  </header>
 
   {#if data && ready}
     {#if nextStar || gotStars.length}
@@ -419,17 +422,10 @@
     margin: 0 auto;
     min-width: 0;
   }
-  .back {
-    margin: 0;
-  }
-  .back a {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    min-height: 44px;
-    color: var(--accent);
-    text-decoration: none;
-    font-size: var(--fs-small);
+  .ph {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
   }
   .h1 {
     margin: 0;

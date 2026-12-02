@@ -22,6 +22,7 @@ PR (nach Freigabe) · 01.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «M
 - Sprungstelle (Fertig-Regel 2): Die Meditationsseite führt mit «Uhr einstellen» und der Kachel dahin; kein eigenes «Passt hier».
 - Die Funktion heisst in der Funktionsliste kurz «Ohne Ende» (wie der Knopf auf der Seite), damit der Wächter «jede Funktion ist auf ihrer Seite sichtbar» sie dort findet.
 - Der Merker «flow.medSeed2» steht beim ersten Anlegen der Vorlagen zusammen mit «flow.medSeed» (ein Schritt), und im Sicherungs-Test (pf.spec) steht er wie «flow.medSeed» auf der Liste der von Heute selbst angelegten Merker, weil er kein Datensatz ist, der zurückkommen muss.
+- Kopf der Seite «Neue Sitzung»: die eigene Zeile «‹ Meditation» ist durch die gemeinsame Kopfzeile mit dem Pfad ersetzt (wie bei den anderen Meditations-Seiten), damit der Titel am Handy nicht tiefer als 200 px steht (Kopf-Wächter); der Weg zurück zu «Meditation» bleibt als Stufe des Pfads.
 
 ## Entscheide (eigene Datei `docs/decisions/<name>.md`)
 - 01.12.2026: Ohne Ende, Gong am Start, Uhr und Vorlauf in der Vorlage, Läuft-noch-Frage (siehe `docs/decisions/ohne-ende.md`)
