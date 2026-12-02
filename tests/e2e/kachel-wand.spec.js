@@ -1,4 +1,5 @@
-// v0.94.0 «Kachel-Wand» (Noah 11.10.2026, Trello nLi5yNmS «1-5 a», mockups #startseite-kacheln A–D):
+// Bereich: Heute
+// «Kachel-Wand» (Noah 11.10.2026, Trello nLi5yNmS «1-5 a», mockups #startseite-kacheln A–D):
 // Today is a wall of small tiles in four sizes, 8 columns on a computer and 4 on a phone, starting with
 // the ready wall; «Customise the start page» (a long press on a phone) moves, resizes and removes tiles,
 // «Reset» brings the ready wall back; «+» adds any tile from the catalog; one series over everything

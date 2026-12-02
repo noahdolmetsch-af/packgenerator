@@ -1,4 +1,5 @@
-// v0.101.0 Design-Refresh P2 (H1): the trip card's number boxes and the packing bar (fictional data).
+// Bereich: Heute
+// Design-Refresh P2 (H1): the trip card's number boxes and the packing bar (fictional data).
 import { describe, it, expect } from 'vitest';
 import { timeLeft, packedOf, START_HOUR } from '../src/lib/home/heute.js';
 

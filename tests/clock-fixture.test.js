@@ -34,7 +34,7 @@ describe('fixed clock in the browser tests', () => {
     }
   });
 
-  // 23.11.2026: the shift stays on in a worker after a test with the fixture. A spec WITHOUT the fixture (pf.spec, live-speichern: the
+  // 23.11.2026: the shift stays on in a worker after a test with the fixture. A spec WITHOUT the fixture (pruefaelle-packliste.spec, live-speichern: the
   // page runs on the real day) must read the real time all the same; before, it read the test day whenever such a test ran before it
   // in the same worker (PF13, Scenario 2, «End the ride» red in the night run, green on the retry in a fresh worker).
   it('a spec without the fixture reads the real time, a spec with it (also through a helper) the test day', () => {
@@ -45,17 +45,17 @@ describe('fixed clock in the browser tests', () => {
     const DAY = 24 * 3600 * 1000;
     try {
       const now = real.now();
-      expect(Math.abs(at(abs('pf.spec.js'))() - now), 'pf.spec.js has no fixture').toBeLessThan(5000);
+      expect(Math.abs(at(abs('pruefaelle-packliste.spec.js'))() - now), 'pruefaelle-packliste.spec.js has no fixture').toBeLessThan(5000);
       expect(Math.abs(at(abs('live-speichern.spec.js'))() - now), 'live-speichern.spec.js has no fixture').toBeLessThan(5000);
       expect(at(abs('gut-zu-wissen-suche.spec.js'))() - now, 'a spec with the fixture').toBeLessThan(-2 * DAY);
       expect(at(abs('gesamttest/pages.spec.js'))() - now, 'a spec with the fixture through gesamttest/lib.js').toBeLessThan(-2 * DAY);
       // a helper called from a spec: the spec decides
       const helper = at('/x/tests/e2e/settle.js');
-      expect(Math.abs(at(abs('pf.spec.js'), 'return inner();')(helper) - now), 'helper under a spec without the fixture').toBeLessThan(5000);
+      expect(Math.abs(at(abs('pruefaelle-packliste.spec.js'), 'return inner();')(helper) - now), 'helper under a spec without the fixture').toBeLessThan(5000);
       expect(at(abs('gut-zu-wissen-suche.spec.js'), 'return inner();')(helper) - now, 'helper under a spec with the fixture').toBeLessThan(-2 * DAY);
       // new Date() is read the same way
       const ctor = (file) => at(file, 'return new Date().getTime();');
-      expect(Math.abs(ctor(abs('pf.spec.js'))() - now), 'new Date() in a spec without the fixture').toBeLessThan(5000);
+      expect(Math.abs(ctor(abs('pruefaelle-packliste.spec.js'))() - now), 'new Date() in a spec without the fixture').toBeLessThan(5000);
       expect(ctor(abs('gut-zu-wissen-suche.spec.js'))() - now, 'new Date() in a spec with the fixture').toBeLessThan(-2 * DAY);
     } finally {
       globalThis.__pgShift = 0;

@@ -1,4 +1,5 @@
-// v0.38.0 "Heute und Menü" (Noah's answers 1a-13a): Today's ready light and quick buttons, the menu
+// Bereich: Heute
+// "Heute und Menü" (Noah's answers 1a-13a): Today's ready light and quick buttons, the menu
 // "More", Gear's compact rows with "Compact | With bag" and swipe, and Bike care as one list.
 // Fictional data only (test_data_gtp_ names, tests/e2e/v038-fixture.js). Phone and desktop.
 // V038_SHOTS=<folder> saves screenshots (never into the repo).
@@ -43,7 +44,7 @@ async function swipe(page, locator, dx, dy = 0) {
 
 // v0.46.0 «Startseite neu» (Noah 24a, 25a): "Bikes ready?" with its quick buttons became small
 // bike cards (a dot and always a word, one line, a tap opens Bike care); the quick jobs are
-// "Lubed ✓" in "Important today" and the command line (tests/e2e/home-0460.spec.js); "Jump to" is gone.
+// "Lubed ✓" in "Important today" and the command line (tests/e2e/heute-startseite.spec.js); "Jump to" is gone.
 test('Today: a bike card per bike with a dot and a word; a tap opens its Bike care', async ({ page, context }, info) => {
   const errors = await v038Start(page, context, info, expect);
   await page.goto('./#/');

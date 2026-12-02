@@ -1,4 +1,5 @@
-// v0.27.0 (AP23, M5): the 16 binding test cases PF01–PF16 of the roadmap ("Verbindliche
+// Bereich: Packen
+// (AP23, M5): the 16 binding test cases PF01–PF16 of the roadmap ("Verbindliche
 // Prüffälle"), played through the real screens with the same start data each time
 // (tests/e2e/pf-fixture.json, fictional, test_data_gtp_ names). Open-Meteo is mocked; nothing
 // leaves the preview server. Only the fixture is loaded "behind the screens" (through the app's own
