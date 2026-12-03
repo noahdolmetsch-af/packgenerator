@@ -158,4 +158,10 @@ export default {
   'Mark as registered': 'Als angemeldet markieren',
   'To the organiser': 'Zur Ausschreibung',
   'This race is already one of your races.': 'Dieses Rennen ist schon eins deiner Rennen.',
+  // Erfahrungen zurück in den Rennatlas (Noah 02.12.2026 «1b dann c»)
+  'Your experience': 'Deine Erfahrung',
+  'rode {years}': 'gefahren {years}',
+  'To «After the race»': 'Zu «Danach»',
+  '{n} more learning': 'noch {n} Erkenntnis',
+  '{n} more learnings': 'noch {n} Erkenntnisse',
 };

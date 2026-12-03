@@ -15,7 +15,7 @@
   import { offerDone } from '../ui/rename.svelte.js';
   import { t, tn, locale } from '../i18n.svelte.js';
 
-  let { atlas, filter, ctx, known = () => false, onfilter, onmark, onopen } = $props();
+  let { atlas, filter, ctx, known = () => false, rode = () => '', onfilter, onmark, onopen } = $props();
   const rows = $derived(atlas.rows);
   let showAll = $state(false);
   let openMonths = $state({});
@@ -83,7 +83,7 @@
     <button type="button" class="al-hit" onclick={() => onopen(r)} aria-label={r.name}>
       <span class="al-tile"><b>{tl.d}</b><i>{tl.m}</i></span>
       <span class="al-body">
-        <span class="al-name">{r.name}{#if known(r)}<small class="al-here">{t('in the app|race')}</small>{/if}</span>
+        <span class="al-name">{r.name}{#if known(r)}<small class="al-here">{t('in the app|race')}</small>{/if}{#if rode(r)}<small class="al-here" data-atlas-rode>{t('rode {years}', { years: rode(r) })}</small>{/if}</span>
         <span class="al-place">{placeLine(r)}</span>
         <span class="al-facts">{#if r.surface}<span class="al-f">{r.surface}</span>{/if}{#if r.km}<span class="al-f">{kmText(r)}</span>{/if}<span class="al-f" class:q={!r.hm}>{hmText(r)}</span></span>
         {#if r.km}<span class="al-bar-d" aria-hidden="true"><i style:width={`${Math.max(4, Math.round((r.km / maxKm) * 100))}%`}></i></span>{/if}
