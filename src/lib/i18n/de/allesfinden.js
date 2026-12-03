@@ -95,7 +95,7 @@ export default {
   'Reminds you 30 days before a warranty ends; also as a calendar file.': 'Erinnert 30 Tage vor dem Ende einer Garantie; auch als Kalender-Datei.',
   'Frame number, photos and insurance, ready for the police.': 'Rahmennummer, Fotos und Versicherung, bereit für die Polizei.',
   'Start point of a part': 'Startpunkt eines Teils',
-  'When and at which km a part was fitted, from another bike too.': 'Wann und bei welchen km ein Teil montiert wurde, auch vom anderen Velo.',
+  'When and at which km a part was fitted, from another bike too; or one tap per part: new, about a year ago, don’t know.': 'Wann und bei welchen km ein Teil montiert wurde, auch vom anderen Velo; oder ein Tipp pro Teil: neu, vor etwa einem Jahr, weiss ich nicht.',
   'Before the trip in the workshop': 'Vor der Tour in der Werkstatt',
   'From 14 days before a trip: what the workshop still has to do.': 'Ab 14 Tagen vor einer Tour: was die Werkstatt noch machen muss.',
   // active
