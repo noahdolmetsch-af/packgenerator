@@ -4,7 +4,7 @@
    * registered), the link to the organiser and the button that makes a race of the app of it (or opens it
    * when it is one already).
    */
-  import { Star, Check, ExternalLink, Bell } from '@lucide/svelte';
+  import { Star, Check, ExternalLink, Bell, Lightbulb, ChevronRight } from '@lucide/svelte';
   import RaceSheet from './RaceSheet.svelte';
   import { raceHref } from './parts.js';
   import { statusOf } from './atlas-view.js';
@@ -12,10 +12,10 @@
   import { hmBasis, goalOf } from './atlas.js';
   import { CITIES } from './atlas-cities.js';
   import { wakeable, wakeDays } from './atlas-wecker.js';
-  import { t, locale } from '../i18n.svelte.js';
+  import { t, tn, num, locale } from '../i18n.svelte.js';
   const dayShort = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-  let { row, today, trip = null, busy = false, onmark, onwake, oncreate, onclose } = $props();
+  let { row, today, trip = null, experience = [], busy = false, onmark, onwake, oncreate, onclose } = $props();
   const st = $derived(statusText(statusOf(row, today)));
   const facts = $derived(
     [
@@ -81,6 +81,24 @@
         {#if row.urlLast}<a href={row.urlLast} target="_blank" rel="noopener noreferrer" data-atlas-detail-last>{t('Last edition|race')}</a>{/if}
         {#if row.urlMore}<a href={row.urlMore} target="_blank" rel="noopener noreferrer" data-atlas-detail-more-link>{t('More information')}</a>{/if}
       </p>
+    {/if}
+    {#if experience.length}
+      <section class="ad-exp" aria-labelledby="ad-exp-h" data-atlas-exp>
+        <h3 id="ad-exp-h" class="ad-exp-h">{t('Your experience')}</h3>
+        {#each experience as e (e.id)}
+          <div class="ad-exp-item" data-atlas-exp-item={e.id}>
+            <p class="ad-exp-top"><b>{e.year}</b><span>{[tn(e.days, '{n} day', '{n} days'), e.km ? `${num(e.km)} km` : ''].filter(Boolean).join(' · ')}</span></p>
+            {#if e.note}<p class="ad-exp-note">{e.note}</p>{/if}
+            {#if e.learns.length}
+              <ul class="ad-exp-list">
+                {#each e.learns as l (l.id)}<li><Lightbulb size={14} aria-hidden="true" /><span>{l.rule}{#if l.action}{' · '}{l.action}{/if}</span></li>{/each}
+              </ul>
+            {/if}
+            {#if e.more}<p class="ad-exp-more">{tn(e.more, '{n} more learning', '{n} more learnings')}</p>{/if}
+            <a class="ad-exp-link" href={raceHref(e.id, 'after')} data-atlas-exp-link>{t('To «After the race»')}<ChevronRight size={14} aria-hidden="true" /></a>
+          </div>
+        {/each}
+      </section>
     {/if}
     {#if trip}<p class="ad-here">{t('This race is already one of your races.')}</p>{/if}
   </div>
@@ -154,6 +172,66 @@
     width: 100%;
     font-size: var(--fs-small);
     color: var(--ink-3);
+  }
+  .ad-exp {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-card);
+    background: var(--paper-2);
+  }
+  .ad-exp-h {
+    margin: 0;
+    font-size: var(--fs-body);
+  }
+  .ad-exp-item {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ad-exp-item + .ad-exp-item {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .ad-exp-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin: 0;
+  }
+  .ad-exp-top span,
+  .ad-exp-more {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .ad-exp-note,
+  .ad-exp-more {
+    margin: 0;
+  }
+  .ad-exp-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+  }
+  .ad-exp-list li {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    overflow-wrap: break-word;
+  }
+  .ad-exp-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    justify-self: start;
+    color: var(--accent);
+    font-size: var(--fs-small);
+    font-weight: 600;
   }
   .ad-here {
     margin: 0;
