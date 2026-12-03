@@ -52,6 +52,17 @@ export function usualOf(rows = [], qid, today) {
 }
 
 /**
+ * The part of the day the strip belongs to: 'morning' (05:00 to 17:59), 'evening' (18:00 to 23:59) or null after midnight.
+ * `now` is a stamp 'YYYY-MM-DDTHH:MM'. Also tells when the door «More questions» may stand without questions (momentDoor in the strip).
+ */
+export function momentPart(now) {
+  if (!now) return null;
+  const hour = Number(String(now).slice(11, 13));
+  const dayPart = partOfDay(hour);
+  return dayPart === 'evening' ? 'evening' : dayPart === 'night' ? (hour >= 22 ? 'evening' : null) : 'morning';
+}
+
+/**
  * What the strip on Heute shows now. `now` is a stamp 'YYYY-MM-DDTHH:MM'; answers / checks as abQuery gives them; snooze the «put away» record.
  * Morning and daytime (05:00 to 17:59): sleep and battery; evening (18:00 to 23:59): mood and satisfaction; after midnight nothing.
  * → null (nothing to show) or { part, items: [{ q, done, value, skipped, usual }], next, left }
@@ -60,9 +71,7 @@ export function usualOf(rows = [], qid, today) {
 export function momentOf({ now, today, cfg = null, answers = [], checks = [], snooze = {} } = {}) {
   if (!now || !today) return null;
   const c = configOf(cfg);
-  const hour = Number(String(now).slice(11, 13));
-  const dayPart = partOfDay(hour);
-  const part = dayPart === 'evening' ? 'evening' : dayPart === 'night' ? (hour >= 22 ? 'evening' : null) : 'morning';
+  const part = momentPart(now);
   if (!part) return null;
   if (isQuiet(snooze, now, roundsOf(c.rounds))) return null;
   const rows = [...answers, ...fromChecks(checks)];
