@@ -48,8 +48,8 @@ export default {
   'Your activities from Strava': 'Deine Aktivitäten aus Strava',
   'a tap shows all values of the ride': 'ein Tipp zeigt alle Werte der Fahrt',
   // Funktionen, Handbuch, So geht's
-  'Every ride with all its values': 'Jede Fahrt mit allen Werten',
-  'Every list with a Strava activity opens its page: laps, splits per km, segment times, «How hard was it?», your Strava comment; an uploaded GPX shows its heart rate, cadence and power too.': 'Jede Liste mit einer Strava-Aktivität öffnet ihre Seite: Runden, Zeiten pro km, Segmentzeiten, «Wie hart war es?», dein Strava-Kommentar; eine hochgeladene GPX zeigt auch ihren Puls, ihre Trittfrequenz und Leistung.',
+  'Heart rate over time of an activity': 'Puls über die Zeit einer Einheit',
+  'Open an activity from Training › Activities: its heart rate over time, laps, splits per km, segment times, «How hard was it?» and your Strava comment; an uploaded GPX shows its heart rate, cadence and power too.': 'Öffne eine Einheit unter Training › Aktivitäten: ihr Puls über die Zeit, Runden, Zeiten pro km, Segmentzeiten, «Wie hart war es?» und dein Strava-Kommentar; eine hochgeladene GPX zeigt auch ihren Puls, ihre Trittfrequenz und Leistung.',
   'Tap a Strava activity in any list.': 'Tippe in einer beliebigen Liste eine Strava-Aktivität an.',
   'Read the values at the top, then laps, splits per km and segment times.': 'Lies oben die Werte, darunter Runden, Zeiten pro km und Segmentzeiten.',
   '«…» on a card hides or moves it.': '«…» auf einer Karte blendet sie aus oder verschiebt sie.',

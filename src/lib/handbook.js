@@ -1243,6 +1243,11 @@ const LISTED = {
     steps: ['Open Meditation › Logbook.', 'See every session, the streak heat map and your best time of day.'],
     example: 'Example: 12 days in a row, most often at 7 am.',
   },
+  'f.medopen': {
+    on: null,
+    steps: ['Open Meditation and tap «Set the clock» (or «New session»).', 'Pick «No end» next to the durations, set «Gong every» minutes, and choose the clock.', 'Tap «Start · no end». «End» saves the time you sat. Save it as a template to reuse it.'],
+    example: 'Example: «No end · every 10»; or 20 minutes with the hourglass and «Gong at the start» off.',
+  },
   'f.medplaylist': {
     on: null,
     steps: ['Open Meditation and find the card «Playlist» under the timer.', 'Tap «+ Playlist», paste a YouTube link and give it a name.', 'Tap «Start with playlist» to run the timer along, or «Just play».'],
@@ -2039,7 +2044,7 @@ const LISTED = {
   },
   'f.ridepage': {
     on: 'Needs Strava on this device; an uploaded GPX shows its own values. Older rides get their details bit by bit.',
-    steps: ['Tap a Strava activity anywhere: Touren, Fahrten-Buch, Verlauf, the Rückblick of a trip or Aktiv › Training.', 'At the top: kind, commute, device, new best times, «How hard was it?» and your Strava comment.', 'Further down: laps, splits per km and segment times; «…» on a card hides or moves it.'],
+    steps: ['Tap a Strava activity anywhere: Touren, Fahrten-Buch, Verlauf, the Rückblick of a trip or Aktiv › Training.', 'At the top: kind, commute, device, new best times, «How hard was it?» and your Strava comment.', 'Further down: the heart rate over time, laps, splits per km and segment times; «…» on a card hides or moves it.'],
     example: 'Example: Saturday ride → 3 laps from the lap button, km 12 the slowest, 2 new best times.',
   },
 

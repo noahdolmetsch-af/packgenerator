@@ -779,7 +779,7 @@ export default {
   'Needs Strava on this device; an uploaded GPX shows its own values. Older rides get their details bit by bit.': 'Braucht Strava auf diesem Gerät; eine hochgeladene GPX zeigt ihre eigenen Werte. Ältere Fahrten bekommen ihre Details nach und nach.',
   'Tap a Strava activity anywhere: Touren, Fahrten-Buch, Verlauf, the Rückblick of a trip or Aktiv › Training.': 'Tippe irgendwo eine Strava-Aktivität an: Touren, Fahrten-Buch, Verlauf, den Rückblick einer Tour oder Aktiv › Training.',
   'At the top: kind, commute, device, new best times, «How hard was it?» and your Strava comment.': 'Oben: Art, Arbeitsweg, Gerät, neue Bestzeiten, «Wie hart war es?» und dein Strava-Kommentar.',
-  'Further down: laps, splits per km and segment times; «…» on a card hides or moves it.': 'Weiter unten: Runden, Zeiten pro km und Segmentzeiten; «…» auf einer Karte blendet sie aus oder verschiebt sie.',
+  'Further down: the heart rate over time, laps, splits per km and segment times; «…» on a card hides or moves it.': 'Weiter unten: der Puls über die Zeit, Runden, Zeiten pro km und Segmentzeiten; «…» auf einer Karte blendet sie aus oder verschiebt sie.',
   'Example: Saturday ride → 3 laps from the lap button, km 12 the slowest, 2 new best times.': 'Beispiel: Samstagsfahrt → 3 Runden mit der Rundentaste, km 12 der langsamste, 2 neue Bestzeiten.',
   // Paket U «Rennen»
   'Open Trips › Races and tap «New race», or make one of your trips a race.': 'Öffne Touren › Rennen und tippe «Neues Rennen», oder mach eine deiner Touren zum Rennen.',

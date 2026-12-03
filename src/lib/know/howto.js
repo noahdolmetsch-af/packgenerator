@@ -85,6 +85,7 @@ const LISTED = {
   'f.milestones': ['Tick a sport: every tick counts.', 'A new star shows right after the tick.', 'Pick a challenge on the sport page.'],
   'f.meditation': ['Open Active › Meditation.', 'Start like last time or from a template.', 'Sounds and a calm clock lead you.'],
   'f.medlog': ['Open Meditation › Log.', 'See every session and the streak heat map.', 'Find your best time of day.'],
+  'f.medopen': ['Open «New session» on the Meditation page.', 'Pick «No end» and set the gong every N minutes.', 'Start; «End» saves how long you sat.'],
   'f.medplaylist': ['Open Meditation and look under the timer.', 'Add the link of a YouTube playlist.', 'Start with the playlist: the timer runs along.'],
   'f.medmore': ['Open Meditation › More.', 'Listen to the sounds.', 'Add kinds, places, quotes or your own links.'],
   backup: ['Tap «Download backup».', 'Keep the file in a safe place.', 'On another device load it under Me › Your data.'],

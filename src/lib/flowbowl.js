@@ -15,13 +15,14 @@
 
 export const BOWL_MODES = ['none', 'every', 'marks', 'random'];
 export const BOWL_KEY = 'flowBowl';
-export const DEFAULT_BOWL = { ends: true, mode: 'none', every: 5, marks: [], count: 2 };
+export const DEFAULT_BOWL = { ends: true, start: true, mode: 'none', every: 5, marks: [], count: 2 };
 
 /** A stored bowl setting made whole. */
 export function bowlOf(value) {
   const v = value && typeof value === 'object' ? value : {};
   return {
     ends: v.ends !== false,
+    start: v.start !== false, // «Gong am Start» (Noah 01.12.2026): off = the first sound is a mark or the end
     mode: BOWL_MODES.includes(v.mode) ? v.mode : 'none',
     every: Number(v.every) > 0 ? Math.max(1, Math.round(Number(v.every))) : DEFAULT_BOWL.every,
     marks: marksOf(v.marks),
@@ -132,8 +133,28 @@ export function bowlTimes(totalSec, setting = DEFAULT_BOWL, seed = 1) {
     }
   }
   const inner = between.filter((x) => x > 0 && x < total);
-  const all = s.ends ? [0, ...inner, total] : inner;
+  const all = s.ends ? [...(s.start ? [0] : []), ...inner, total] : inner;
   return [...new Set(all)].sort((a, b) => a - b);
+}
+
+/** How far ahead the gongs of a session without an end are planned, and the most strokes planned at once. */
+export const OPEN_AHEAD_SEC = 3 * 3600;
+export const OPEN_MAX_STROKES = 48;
+/**
+ * «Ohne Ende» (Noah 01.12.2026): the gongs of a session that has no end, from `fromSec` on: the start (when
+ * «Gong am Start» is on) and one every N minutes, planned at most 3 hours and 48 strokes ahead; it is topped
+ * up while the session runs. Only «none» and «every» exist without an end (marks and random need one).
+ */
+export function openBowlTimes(setting = DEFAULT_BOWL, fromSec = 0) {
+  const s = bowlOf(setting);
+  const from = Math.max(0, Number(fromSec) || 0);
+  const out = [];
+  if (s.start && from <= 0) out.push(0);
+  if (s.mode === 'every') {
+    const step = s.every * 60;
+    for (let x = Math.floor(from / step) * step + step; x <= from + OPEN_AHEAD_SEC && out.length < OPEN_MAX_STROKES; x += step) if (x > from || from === 0) out.push(x);
+  }
+  return out;
 }
 
 /** The next bowl after `elapsedSec` (seconds), or null. */
