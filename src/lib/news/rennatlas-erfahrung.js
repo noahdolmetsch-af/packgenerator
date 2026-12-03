@@ -12,6 +12,7 @@ export default {
     'Tap it: «Your experience» shows the year, days, km, your note and your learnings; «To «After the race»» opens that race.',
   ],
   since: [],
+  ohneBild: 'the lines only show with your race list file and a race you rode in an earlier year, so the picture machine would show an ordinary list without them',
   de: {
     'Your experience at a race, back in the race atlas': 'Deine Erfahrung bei einem Rennen, zurück im Rennatlas',
     'A race you rode before shows what you lived there: the year, the days, your note and what you learned.': 'Ein Rennen, das du schon gefahren bist, zeigt, was du dort erlebt hast: das Jahr, die Tage, deine Notiz und was du gelernt hast.',
