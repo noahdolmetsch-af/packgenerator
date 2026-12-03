@@ -3,7 +3,7 @@ export default {
   'Journey': 'Anreise',
   'Outward journey': 'Hinreise',
   'Return journey': 'Rückreise',
-  'Way': 'Weg',
+  'Way of travel': 'Weg',
   'Train': 'Zug',
   'Car': 'Auto',
   'By bike': 'Mit dem Velo',

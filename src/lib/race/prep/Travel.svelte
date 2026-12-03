@@ -40,7 +40,7 @@
     {@const l = tr[leg.key] ?? {}}
     <fieldset class="tv-leg" data-race-travel={leg.key}>
       <legend>{t(leg.name)}</legend>
-      <label class="rc-lab">{t('Way')}
+      <label class="rc-lab">{t('Way of travel')}
         <select class="inp" value={l.how ?? ''} onchange={(e) => setLeg(leg.key, { how: e.currentTarget.value })} data-race-travel-how={leg.key}>
           <option value="">{t('Not planned yet')}</option>
           {#each HOWS as h (h.key)}<option value={h.key}>{t(h.name)}</option>{/each}
