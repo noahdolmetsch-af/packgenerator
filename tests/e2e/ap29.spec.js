@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { WHATS_NEW } from '../../src/lib/whatsnew.js';
 import { openData, settle } from './settle.js';
+import { tapMin } from './tapmin.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -243,7 +244,7 @@ test('Neu in den letzten Updates on #/features; Today says it once after an upda
   await expect(ranges.locator('details[open]')).toHaveCount(0);
   const first = ranges.last();
   await expect(first.locator('> summary')).toContainText(T('{from} to {to}|versions', { from: '0.1', to: '0.9' }));
-  expect((await first.locator('> summary').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await first.locator('> summary').boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page)); // 44 px on touch, the mouse value (36 px) at the computer
   await first.locator('> summary').click();
   await expect(first.locator('.ver[data-version="0.1.0"]')).toBeVisible();
   await expect(first.locator('.ver[data-version="0.1.0"] a')).toHaveCount(0); // no place left to try
