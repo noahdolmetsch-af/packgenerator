@@ -1,6 +1,6 @@
 # Mein Tag: der Test greift den Eintrag erst, wenn er still steht
 
-PR #PRNR · 03.12.2026 · Auftrag: Meldungen des Bündlers (mein-tag.spec.js:155 rot auf PR 2003 und PR 2005, im Wiederholen grün)
+PR #2017 · 03.12.2026 · Auftrag: Meldungen des Bündlers (mein-tag.spec.js:155 rot auf PR 2003 und PR 2005, im Wiederholen grün)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/mein-tag.spec.js` («drag an own entry to another time, to another day, stretch it, Undo»).
