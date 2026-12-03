@@ -95,7 +95,7 @@
   }
   .fld .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .hint,
   .err {

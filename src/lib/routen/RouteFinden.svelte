@@ -214,7 +214,7 @@
 <style>
   .routefinden { width: min(560px, calc(100vw - 24px)); }
   .rf-src { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-  .rf-src .tp-chip { min-height: 44px; }
+  .rf-src .tp-chip { min-height: var(--tap); }
   .rf-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .rf-row { display: grid; gap: 6px; padding: 12px; background: var(--card, var(--paper)); border: 1px solid var(--line); border-radius: var(--radius); }
   .rf-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; overflow-wrap: break-word; }
@@ -226,13 +226,13 @@
   .rf-chip { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-small); color: var(--ok); background: var(--paper-2); border-radius: 999px; padding: 2px 8px; }
   .rf-chip.warn { color: var(--warn); }
   .rf-a { display: flex; flex-wrap: wrap; gap: 8px; }
-  .rf-a .btn { min-height: 44px; }
+  .rf-a .btn { min-height: var(--tap); }
   .rf-empty { margin: 0 0 12px; color: var(--ink-2); }
   .rf-more { margin: 10px 0 0; font-size: var(--fs-small); }
   .rf-new { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
   .rf-new h3 { margin: 0; font-size: var(--fs-body); }
   .rf-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .rf-links .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  .rf-links .btn { min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; }
   .rf-fine { margin: 0; color: var(--ink-3); font-size: var(--fs-small); }
   .rf-err { margin: 0; color: var(--bad); }
 </style>

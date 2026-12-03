@@ -532,7 +532,7 @@
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-x: auto;
   }
   .md :global(table) {
@@ -558,7 +558,7 @@
     width: fit-content;
     max-width: 100%;
     min-width: 104px;
-    min-height: 52px;
+    min-height: var(--row-m);
   }
   .pha {
     position: absolute;
@@ -705,7 +705,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
     cursor: pointer;
   }
@@ -747,7 +747,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 2px 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -770,7 +770,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 0;
     box-sizing: border-box;
     cursor: pointer;

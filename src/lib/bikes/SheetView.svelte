@@ -686,7 +686,7 @@
     margin: 12px 0 0;
   }
   .bar .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   .said {
@@ -817,7 +817,7 @@
   .enter {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -12px 0;
     color: var(--accent);
     font-weight: 500;
@@ -895,7 +895,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     flex: 1;
     min-width: 0;
@@ -959,7 +959,7 @@
     margin-top: 20px;
   }
   .apply .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .apply small {
     flex: 1 1 260px;
@@ -981,7 +981,7 @@
     margin: 0;
   }
   .done .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .next {
     margin: 14px 0 0;
@@ -989,7 +989,7 @@
   .lnk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-weight: 600;
   }
@@ -1025,7 +1025,7 @@
     box-shadow: 0 4px 16px var(--shadow);
   }
   .undo {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--paper);
     border-radius: 6px;
@@ -1134,7 +1134,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .warnv {
     color: var(--warn);
@@ -1178,7 +1178,7 @@
     min-width: 0;
   }
   .inl2 .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .brought {
     margin: 0;
@@ -1190,7 +1190,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--line);
   }
   .xb {
@@ -1212,7 +1212,7 @@
   .lk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -1246,7 +1246,7 @@
   .mcard {
     display: grid;
     gap: 2px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

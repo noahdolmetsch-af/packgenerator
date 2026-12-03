@@ -92,7 +92,7 @@
   }
   .chm-any {
     margin-top: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: inherit;

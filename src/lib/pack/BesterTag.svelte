@@ -66,5 +66,5 @@
   .bt-t { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: var(--fs-small); font-weight: 600; overflow-wrap: break-word; }
   .bt-t :global(svg) { flex: none; margin-top: 2px; color: var(--ok); }
   .bt-s { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
-  .bt .btn { min-height: 44px; }
+  .bt .btn { min-height: var(--tap); }
 </style>

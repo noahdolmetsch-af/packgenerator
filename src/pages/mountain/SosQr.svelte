@@ -235,14 +235,14 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .quiet {
     margin-top: 10px;
   }
   .how summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wallet {
     display: none;

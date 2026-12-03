@@ -336,7 +336,7 @@
     display: grid;
     padding: 0.2rem 0;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     border-radius: 0.6rem;
     text-align: center;
     line-height: 1.15;

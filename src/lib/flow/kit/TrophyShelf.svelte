@@ -71,7 +71,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     color: var(--ink);
     font-weight: 600;

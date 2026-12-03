@@ -79,7 +79,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px var(--sp-2);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -136,7 +136,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .opsw {
     appearance: none;

@@ -148,12 +148,12 @@
   }
   .add .btn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .addb {
     align-self: flex-start;
     margin-top: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-style: dashed;
     color: var(--ink-2);
   }

@@ -92,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 4px 10px;
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
@@ -141,7 +141,7 @@
 .ab-lnk {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--tap);
   color: var(--ink-2);
   font-size: var(--fs-small);
   text-decoration: underline;
@@ -155,7 +155,7 @@
 }
 .ab-opt {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 6px 12px;
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
@@ -268,7 +268,7 @@
 .ab-num input {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--tap);
   box-sizing: border-box;
 }
 .ab-num span {
@@ -277,7 +277,7 @@
 }
 .ab-txt {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--tap);
   box-sizing: border-box;
 }
 .ab-cap {

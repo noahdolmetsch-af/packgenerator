@@ -277,7 +277,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   .tools {
@@ -291,7 +291,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: auto;
   }
   .fn {
@@ -325,7 +325,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px dashed var(--line-strong);
     border-radius: 999px;
@@ -341,7 +341,7 @@
     color: var(--hi-ink);
   }
   .clear {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .kchips {
     display: flex;
@@ -352,7 +352,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--card-line);
     border-radius: 999px;
@@ -450,7 +450,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pickhint {
     margin: -4px 0 var(--sp-2);
@@ -762,7 +762,7 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: var(--sp-2) 0 0;
     padding: 10px 14px;
     border: 1px solid var(--card-line);

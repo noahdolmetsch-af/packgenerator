@@ -72,7 +72,7 @@
   }
   .tfl.done {
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 18px;
     font-weight: 500;
     text-decoration: none;
@@ -81,7 +81,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 8px 0 14px;
     color: var(--brand-ink);
     text-decoration: none;

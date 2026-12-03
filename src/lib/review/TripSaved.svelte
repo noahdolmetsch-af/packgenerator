@@ -886,7 +886,7 @@
     max-width: 100%;
   }
   .dsb {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 0;
     border-radius: calc(var(--r-ctl) - 2px);
@@ -974,7 +974,7 @@
     font-weight: 400;
   }
   .dlink {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -1008,7 +1008,7 @@
     font-size: var(--fs-small);
   }
   .pick .sel {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 16em;
   }
   .tl {
@@ -1096,7 +1096,7 @@
     list-style: none;
   }
   .cp {
-    min-height: 44px;
+    min-height: var(--tap);
     gap: 6px;
     border: 0;
     background: none;
@@ -1112,7 +1112,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 16px;
     cursor: pointer;
     list-style: none;
@@ -1190,7 +1190,7 @@
   }
   .addm {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 8px;
   }
   .moodform {
@@ -1216,7 +1216,7 @@
     gap: 6px;
   }
   .moodform select {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .moodform .yn {
     display: flex;
@@ -1358,7 +1358,7 @@
     margin-left: auto;
   }
   .yn .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sgmore {
     justify-content: flex-end;
@@ -1396,7 +1396,7 @@
     grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto 4em;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border-top: 1px solid var(--line);
   }
@@ -1479,7 +1479,7 @@
   }
   .tb {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     gap: 6px;
   }
   .tq {
@@ -1487,7 +1487,7 @@
     align-items: center;
     gap: 6px;
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

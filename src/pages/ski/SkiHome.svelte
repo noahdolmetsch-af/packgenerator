@@ -248,7 +248,7 @@
   }
   .plan {
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .more {
     padding: 0 18px;
@@ -335,7 +335,7 @@
     margin: 0 0 14px;
   }
   .sos-line a {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     display: inline-flex;
     align-items: center;

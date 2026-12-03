@@ -367,7 +367,7 @@
     gap: 12px;
     padding: 10px 0;
     border-bottom: 1px solid var(--line);
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
   }
   .ko-rows li:last-child,
@@ -439,7 +439,7 @@
   details summary {
     cursor: pointer;
     font-weight: 600;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
   }

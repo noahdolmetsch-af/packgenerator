@@ -128,7 +128,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
     overflow-wrap: break-word;
   }

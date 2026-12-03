@@ -146,7 +146,7 @@
   }
   .hb-gh {
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .hb-n {
@@ -181,7 +181,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     list-style: none;
     font-weight: 600;
@@ -251,7 +251,7 @@
     margin: 0;
   }
   .hb-tsmall .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     background: none;
     border: 0;
     padding: 0;

@@ -153,7 +153,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
     overflow-wrap: break-word;

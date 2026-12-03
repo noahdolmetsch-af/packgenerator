@@ -520,7 +520,7 @@
     font-size: var(--fs-small);
   }
   .tb-tpl-b {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

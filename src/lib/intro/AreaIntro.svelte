@@ -209,7 +209,7 @@
   .x {
     flex: none;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -8px -10px 0 0;
     background: none;
     border: 0;
@@ -271,7 +271,7 @@
   .things b a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px; /* a short title («Teile») still gets a full tap target */
     margin: -11px 0;
   }
@@ -311,7 +311,7 @@
   }
   .lk,
   .fold {
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
     background: none;
@@ -352,7 +352,7 @@
     margin-bottom: 6px;
   }
   .tacts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ai-mini {
     position: absolute;
@@ -402,7 +402,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-bottom: var(--sp-3, 12px);
     padding: 8px 14px;
     border: 1px solid var(--help-line);

@@ -73,7 +73,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 14px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -115,7 +115,7 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     border: 0;
     background: none;
@@ -144,7 +144,7 @@
     padding: 0 1px;
   }
   .sh-all {
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 6px 0 0;
     padding: 0 4px;
     border: 0;

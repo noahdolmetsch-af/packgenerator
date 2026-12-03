@@ -583,7 +583,7 @@
     align-items: center;
     gap: 10px;
     flex: 1;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tick input {
     width: 20px;
@@ -665,7 +665,7 @@
     align-items: center;
     gap: 8px;
     padding: 0 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--paper);

@@ -750,7 +750,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-size: var(--fs-small);
   }
@@ -820,7 +820,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pad {
     padding: 16px;
@@ -959,7 +959,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 4px 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 14px;
     color: var(--ink);
     text-decoration: none;
@@ -978,7 +978,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wx {
     display: flex;

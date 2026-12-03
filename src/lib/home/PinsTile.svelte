@@ -233,7 +233,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: inherit;
     text-decoration: none;
   }
@@ -244,7 +244,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-2);
     border: 0;
     background: none;
@@ -281,7 +281,7 @@
     display: grid;
     place-items: center;
     width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);
@@ -295,7 +295,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 340px; /* a chip is as wide as its words (the row swipes sideways); only a very long name ends in «…» */
     padding: 0 14px 0 10px;
     border: 1px solid var(--line);
@@ -420,7 +420,7 @@
   .pt-chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px dashed var(--ink-3, var(--line));
     border-radius: var(--r-pill);
     background: var(--paper);
@@ -431,7 +431,7 @@
   .pt-chip-x {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);
@@ -507,7 +507,7 @@
   .pt-more {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -531,7 +531,7 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-2);
     border: 0;
     border-radius: 8px;

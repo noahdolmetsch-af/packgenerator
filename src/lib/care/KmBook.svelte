@@ -381,7 +381,7 @@
   }
   .blink,
   .bx {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     padding: 0 8px;
     border: 0;
@@ -436,7 +436,7 @@
     gap: 8px;
   }
   .fchip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -557,11 +557,11 @@
     margin-top: 4px;
   }
   .pick .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sel.mini {
     width: auto;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .k {
     font-weight: 600;
@@ -614,7 +614,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 8px;
     border: 0;
     background: none;
@@ -657,7 +657,7 @@
     justify-content: center;
     gap: 6px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 6px 0 10px;
     border: 1px dashed var(--line);
     border-radius: var(--r-ctl);

@@ -58,7 +58,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 10px 16px;
     cursor: pointer;
     list-style: none;
@@ -83,7 +83,7 @@
     padding: 0 16px;
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     padding: 8px 16px 12px;
     background: none;
@@ -120,6 +120,6 @@
   }
   /* Paket A: «Save as note» is a tap target of 44 px on a computer too (small buttons are 32 px there) */
   .keep {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

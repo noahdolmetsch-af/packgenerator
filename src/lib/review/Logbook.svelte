@@ -243,7 +243,7 @@
 
 <style>
   .logmore {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     padding: 0;
     border: 0;
@@ -308,7 +308,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -349,7 +349,7 @@
     grid-template-columns: 34px minmax(0, 1fr) auto auto;
     gap: 2px 12px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 12px 16px;
     box-sizing: border-box;
     color: var(--ink);
@@ -372,7 +372,7 @@
     grid-template-columns: 34px minmax(0, 1fr) auto;
     gap: 2px 12px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     list-style: none;
     cursor: pointer;
   }

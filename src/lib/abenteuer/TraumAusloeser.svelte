@@ -83,7 +83,7 @@
   h3 { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); color: var(--ink-2); }
   .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .rows li { display: flex; gap: 8px; align-items: center; }
-  .row { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+  .row { flex: 1; min-width: 0; min-height: var(--tap); display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
   .tx { display: grid; flex: 1; min-width: 0; }
   .tx b { overflow-wrap: break-word; }
   .tx small { color: var(--ink-3); }

@@ -116,7 +116,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid #f4f6f2;
     border-radius: 6px;

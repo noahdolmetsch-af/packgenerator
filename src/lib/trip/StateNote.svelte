@@ -163,7 +163,7 @@
     margin-top: 0;
   }
   .tpl {
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
     white-space: nowrap;
   }

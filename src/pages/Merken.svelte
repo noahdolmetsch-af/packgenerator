@@ -434,7 +434,7 @@
   .passl a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px; /* a finger-sized target */
+    min-height: var(--tap); /* a finger-sized target */
   }
   .bpl {
     list-style: none;
@@ -458,7 +458,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
   }
   .set .tlk {
@@ -482,7 +482,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 14px;
     border: 1.5px dashed var(--line-strong, var(--line));
     border-radius: 12px;
@@ -673,7 +673,7 @@
     flex: none;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1.5px solid var(--line);
     border-radius: 99px;
@@ -716,7 +716,7 @@
   .tx {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -765,7 +765,7 @@
     margin-top: 12px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid var(--line);
     border-radius: 99px;
@@ -810,7 +810,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     color: var(--ink);
     text-decoration: none;
   }
@@ -821,7 +821,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 14px;
     border: 0;
     background: none;
@@ -853,7 +853,7 @@
     flex: 1;
   }
   .undo {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     background: none;

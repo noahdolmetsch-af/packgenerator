@@ -1137,7 +1137,7 @@
     gap: 6px;
   }
   .toggle {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line-strong);
     background: var(--paper);
     border-radius: 999px;
@@ -1187,7 +1187,7 @@
     align-items: center;
     gap: 8px;
     margin-top: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ck input {
     width: 20px;
@@ -1240,7 +1240,7 @@
     max-width: 220px;
   }
   .tp-chips :global(.inp.date) {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .grid.two {
     margin-top: 8px;
@@ -1286,7 +1286,7 @@
     font-size: var(--fs-small);
   }
   .routestep .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .likelast span {
     flex: 1;
@@ -1345,7 +1345,7 @@
   .bikeadd .inp {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .err {
     color: var(--bad);
@@ -1412,7 +1412,7 @@
   .plzin .inp {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     padding-left: 0;
   }
@@ -1478,7 +1478,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     border: 0;
     background: none;
@@ -1595,7 +1595,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border-top: 1px solid var(--line);
     font-size: var(--fs-body);

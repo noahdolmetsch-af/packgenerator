@@ -148,7 +148,7 @@
   .only a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .vk {

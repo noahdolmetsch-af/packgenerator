@@ -75,7 +75,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
   }
   .bo-n {
@@ -133,7 +133,7 @@
     justify-content: center;
     align-items: center;
     gap: 5px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 10px;
     border: 0;
     border-radius: 9px;

@@ -1349,7 +1349,7 @@
     margin: var(--sp-3) 0;
   }
     .linkq {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;

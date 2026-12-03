@@ -334,7 +334,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     color: var(--ink);
     text-decoration: none;
@@ -380,7 +380,7 @@
     font-weight: 500;
   }
   .vhead .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -402,7 +402,7 @@
   .hist.one a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-weight: 500;
   }

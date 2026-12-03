@@ -233,7 +233,7 @@
     grid-template-columns: minmax(0, 1fr) auto 5.5rem;
     align-items: baseline;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .rows small {

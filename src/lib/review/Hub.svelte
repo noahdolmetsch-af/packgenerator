@@ -605,7 +605,7 @@
   .crumb a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-3);
     text-decoration: none;
   }
@@ -927,7 +927,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }
@@ -977,7 +977,7 @@
     font-size: var(--fs-small);
   }
   .ulink {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -1066,7 +1066,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -1134,7 +1134,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }

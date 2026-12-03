@@ -125,7 +125,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 14px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -204,7 +204,7 @@
     flex: none;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px 0 16px;
     border-radius: var(--r-ctl);
     background: var(--hi);
@@ -229,7 +229,7 @@
     align-items: center;
     justify-self: end;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     background: none;

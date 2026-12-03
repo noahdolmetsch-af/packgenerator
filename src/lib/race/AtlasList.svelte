@@ -203,7 +203,7 @@
     flex: 1;
     min-width: 0;
     box-sizing: border-box;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
   }
   .al-q:focus-visible {
@@ -459,7 +459,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-card);

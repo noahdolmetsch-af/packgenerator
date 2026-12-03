@@ -361,7 +361,7 @@
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .links {

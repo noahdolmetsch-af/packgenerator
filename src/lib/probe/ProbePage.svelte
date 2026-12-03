@@ -198,7 +198,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     color: var(--ink);
   }
   .row > :global(svg) {
@@ -250,7 +250,7 @@
   .add input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

@@ -40,11 +40,11 @@
   h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 var(--fs-sub) / 1.3 var(--font-body); }
   .ws { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  .chip { min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
   .chip[aria-pressed='true'] { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
   .ln { margin: 0; display: grid; gap: 4px; }
   .ln div { display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: 8px; }
   .ln dt { color: var(--ink-2); font-size: var(--fs-small); }
   .ln dd { margin: 0; }
-  .rp :global(.btn) { min-height: 44px; justify-self: start; }
+  .rp :global(.btn) { min-height: var(--tap); justify-self: start; }
 </style>

@@ -464,7 +464,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 56px;
+    min-height: var(--row);
     margin-top: 12px;
     font-size: var(--fs-sub);
   }

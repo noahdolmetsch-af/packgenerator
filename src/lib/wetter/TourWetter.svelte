@@ -133,7 +133,7 @@
     font: 600 var(--fs-body) var(--font-body);
   }
   .tw-x {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);

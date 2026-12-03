@@ -237,7 +237,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
     background: var(--paper);
   }
@@ -289,7 +289,7 @@
   .s input,
   .f input,
   .lim input {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);
@@ -321,7 +321,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .chk input {
     width: 22px;
@@ -334,7 +334,7 @@
     border-top: 1px solid var(--line);
   }
   .fold summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;

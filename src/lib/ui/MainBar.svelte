@@ -36,14 +36,14 @@
 
 <style>
   .mainbar :global(.btn.hi) {
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 10px 20px;
     font-size: var(--fs-sub);
     border-radius: var(--r-ctl);
     gap: 8px;
   }
   .second {
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 10px 18px;
     font-size: var(--fs-body);
     border-radius: var(--r-ctl);
@@ -149,12 +149,12 @@
   @media (max-height: 500px) {
     .mainbar :global(.btn.hi) {
       min-width: 0;
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 6px 16px;
       font-size: var(--fs-body);
     }
     .second {
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 6px 12px;
     }
     .hint {
@@ -207,7 +207,7 @@
     .mainbar :global(.btn.hi) {
       order: 2;
       min-width: 0;
-      min-height: 48px;
+      min-height: var(--tap-m);
       white-space: nowrap;
     }
     .band :global(.btn.hi) {

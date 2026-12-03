@@ -61,7 +61,7 @@
   }
   .big .cam {
     flex: 1 1 60%;
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-body);
   }
   .big {

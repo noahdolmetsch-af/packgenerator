@@ -78,7 +78,7 @@
   .ln dt { color: var(--ink-2); font-size: var(--fs-small); }
   .ln dd { margin: 0; }
   .fl { display: grid; gap: 4px; font-size: var(--fs-small); color: var(--ink-2); }
-  .fl input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: inherit; min-width: 0; }
+  .fl input { min-height: var(--tap); padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: inherit; min-width: 0; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-  .row :global(.btn) { min-height: 44px; }
+  .row :global(.btn) { min-height: var(--tap); }
 </style>

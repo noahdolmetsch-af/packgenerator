@@ -45,6 +45,6 @@
     margin: 0;
   }
   .dbw .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

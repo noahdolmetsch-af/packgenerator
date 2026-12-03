@@ -314,7 +314,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .nm-x {
     width: 44px;

@@ -243,7 +243,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     color: var(--ink);
     text-decoration: none;

@@ -137,7 +137,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 52px;
+    min-height: var(--row-m);
     border-bottom: 1px solid var(--line);
   }
   .fa-star {
@@ -187,7 +187,7 @@
   .fa-input {
     flex: 1 1 140px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-2);
     border: 1px solid var(--line);
     border-radius: 8px;

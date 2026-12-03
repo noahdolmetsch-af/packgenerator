@@ -48,7 +48,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     justify-content: center;
     margin: -6px 0 0 8px;

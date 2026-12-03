@@ -424,7 +424,7 @@
     flex-direction: column;
     gap: 4px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 12px;
     border: 0;
     border-radius: inherit;

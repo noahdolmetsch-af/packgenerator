@@ -229,7 +229,7 @@
   }
   .rtp-day {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -281,7 +281,7 @@
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 4px;
     border: 0;
     background: transparent;
@@ -373,7 +373,7 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 0;
     border: 0;
     background: transparent;

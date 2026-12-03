@@ -257,7 +257,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--line);
   }
   .rows li.back span {
@@ -299,7 +299,7 @@
   }
   .f input,
   .s input {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);

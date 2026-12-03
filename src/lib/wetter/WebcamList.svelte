@@ -170,7 +170,7 @@
   .wc-stale summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .wc-list {

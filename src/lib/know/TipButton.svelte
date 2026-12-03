@@ -66,7 +66,7 @@
 
 <style>
   .go {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* below the buttons, the whole width of the tile */
   .extra {

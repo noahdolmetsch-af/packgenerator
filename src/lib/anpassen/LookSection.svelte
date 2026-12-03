@@ -102,7 +102,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 12px;

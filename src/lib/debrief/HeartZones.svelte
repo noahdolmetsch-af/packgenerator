@@ -108,7 +108,7 @@
     color: var(--ink-2);
   }
   .ze .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }

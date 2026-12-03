@@ -201,7 +201,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -284,7 +284,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding-top: 12px;
     font-weight: 500;
     cursor: pointer;
@@ -298,7 +298,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     cursor: pointer;
   }
   .ico {
@@ -368,7 +368,7 @@
     margin-top: 16px;
   }
   .big {
-    min-height: 52px;
+    min-height: var(--row-m);
     flex: 1 1 120px;
     border-radius: 12px;
     font-size: var(--fs-body);

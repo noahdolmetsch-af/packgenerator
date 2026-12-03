@@ -850,7 +850,7 @@
     color: var(--l3);
   }
   .wear-btn {
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 10px 20px;
     border-radius: 12px;
     font-size: var(--fs-body);
@@ -862,7 +862,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -1058,7 +1058,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 8px;
     border: 0;
     border-top: 1px solid var(--line);
@@ -1138,7 +1138,7 @@
     }
     .pin {
       position: static;
-      min-height: 44px;
+      min-height: var(--tap);
       box-shadow: none;
       background: var(--paper-2);
       border-color: transparent;
@@ -1302,7 +1302,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0;
     border: 0;
     background: none;
@@ -1362,7 +1362,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px 4px 10px;
     border: 1.5px solid var(--accent);
     border-radius: 12px;
@@ -1378,7 +1378,7 @@
     filter: brightness(0.97);
   }
   .other {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -1559,7 +1559,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     border: 0;
     background: none;
@@ -1650,7 +1650,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
   }
   .zi {
@@ -1780,7 +1780,7 @@
     font-size: var(--fs-small);
   }
   .gaprow .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     border-color: transparent;
     background: var(--paper);
   }
@@ -1872,7 +1872,7 @@
   }
   .toast .btn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     background: none;
     border-color: transparent;
     color: var(--paper);
@@ -1953,7 +1953,7 @@
     box-shadow: 0 8px 24px var(--shadow);
   }
   .mwrap .menu button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 0;
     border-radius: 6px;
@@ -1999,7 +1999,7 @@
   .kfields .inp {
     width: 100%;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .kerr {
     margin: 6px 0 0;

@@ -565,7 +565,7 @@
     display: block;
     width: 100%;
     box-sizing: border-box;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: transparent;
     resize: vertical;
@@ -666,7 +666,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     font-weight: 600;
   }
@@ -717,7 +717,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     box-sizing: border-box;
     border: 1px solid var(--line);

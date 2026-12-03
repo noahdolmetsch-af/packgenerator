@@ -215,7 +215,7 @@
     overflow-wrap: break-word;
   }
   .undo .link {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* Phone: a sheet from the bottom. */
   .ip-sheet {

@@ -115,7 +115,7 @@
   .hint { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
   .fld { display: grid; gap: 4px; min-width: 0; }
   .lbl small { color: var(--ink-3); font-weight: 400; }
-  .fld :global(.inp) { width: 100%; min-height: 44px; }
+  .fld :global(.inp) { width: 100%; min-height: var(--tap); }
   .two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
   .pick { position: relative; overflow: hidden; justify-self: start; }
   .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

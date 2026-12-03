@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { openData, settle } from './settle.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { EXPLAIN } from '../../src/lib/ui/explaintexts.js';
+import { tapMin } from './tapmin.js';
 
 const P = 'test_data_gtp_';
 const RAW = readFileSync(fileURLToPath(new URL('./pf-fixture.json', import.meta.url)), 'utf8');
@@ -142,12 +143,12 @@ test('computer: the bubble on hover and keyboard focus; actions right-aligned; t
   for (const b of await rows.locator('.rowacts > .btn.k').all()) {
     const r = await b.boundingBox();
     expect(r.width).toBeGreaterThanOrEqual(127.5);
-    expect(r.height).toBeGreaterThanOrEqual(43.5);
-    expect(r.height).toBeLessThanOrEqual(46);
+    expect(r.height).toBeGreaterThanOrEqual((await tapMin(page)) - 0.5);
+    expect(r.height).toBeLessThanOrEqual((await tapMin(page)) + 2);
   }
   for (const b of await rows.locator('.btn.dots').all()) {
     const r = await b.boundingBox();
-    expect(Math.round(r.width)).toBe(44);
+    expect(Math.round(r.width)).toBe(await tapMin(page, '--tap-sq'));
   }
 
   // «…»: every other action with a title and a one-line explanation (N2); Escape closes, focus back

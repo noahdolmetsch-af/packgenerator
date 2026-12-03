@@ -204,7 +204,7 @@
   .not,
   .ch,
   .more {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;
@@ -233,7 +233,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
   }
@@ -244,7 +244,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
     text-decoration: none;

@@ -36,6 +36,12 @@ describe('style lint rules', () => {
     expect(checkDecl('font', '600 var(--fs-label)/1.3 var(--font-body)')).toEqual([]);
     expect(checkDecl('font', 'inherit')).toEqual([]);
   });
+  it('sizes of what a hand touches come from the tokens, widths do not stop short (baseline-only, Noah 01.12.2026 «1-5a»)', () => {
+    for (const v of ['44px', '48px', '52px', '56px', '40px', '44px !important']) expect(checkDecl('min-height', v), v).toEqual(['dichte']);
+    for (const v of ['var(--tap)', 'var(--row)', '32px', '36px', '0', '120px', '100vh']) expect(checkDecl('min-height', v), v).toEqual([]);
+    for (const v of ['760px', '720px', '1000px', '480px']) expect(checkDecl('max-width', v), v).toEqual(['breite']);
+    for (const v of ['100%', '1240px', '70ch', '320px', '460px', 'none']) expect(checkDecl('max-width', v), v).toEqual([]);
+  });
   it('corners on the ladder and shadows in three steps (baseline-only, Noah 24.11.2026 «2a»)', () => {
     expect(checkDecl('text-transform', 'uppercase')).toEqual(['upper']);
     expect(checkDecl('text-transform', 'none')).toEqual([]);

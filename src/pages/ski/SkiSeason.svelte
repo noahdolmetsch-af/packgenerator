@@ -305,7 +305,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
   }
   .wl li:last-child,
@@ -352,7 +352,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -365,11 +365,11 @@
     gap: 8px;
   }
   .add .inp {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .dt {
     width: 9.5em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .big {
     font-weight: 600;

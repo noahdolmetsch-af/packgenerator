@@ -236,7 +236,7 @@
     gap: 8px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 99px;

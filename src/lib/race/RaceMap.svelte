@@ -422,7 +422,7 @@
   .rm-find > summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     cursor: pointer;
   }

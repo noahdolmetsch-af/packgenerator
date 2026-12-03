@@ -109,7 +109,7 @@
     border: 0;
     background: none;
     padding: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     font: inherit;
     font-size: var(--fs-small);
     color: var(--ink);

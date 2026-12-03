@@ -404,7 +404,7 @@
     font-weight: 600;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -573,7 +573,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

@@ -92,7 +92,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   .chips {
@@ -102,7 +102,7 @@
     margin: 18px 0 12px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 16px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -125,7 +125,7 @@
     background: var(--paper-2);
   }
   .seg button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 0;
     border-radius: 8px;

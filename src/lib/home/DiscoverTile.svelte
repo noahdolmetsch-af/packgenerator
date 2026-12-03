@@ -43,7 +43,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
 </style>

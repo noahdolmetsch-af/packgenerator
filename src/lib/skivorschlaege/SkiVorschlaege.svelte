@@ -397,7 +397,7 @@
   .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }
   .rc { background: var(--card); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-card, 12px); min-width: 0; }
-  .rl { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 10px; color: inherit; text-decoration: none; min-height: 44px; }
+  .rl { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 10px; color: inherit; text-decoration: none; min-height: var(--tap); }
   @media (min-width: 900px) { .rl { grid-template-columns: 1fr; } }
   .th { display: block; height: 78px; background: var(--paper-2); border-radius: var(--r-3); padding: 4px; }
   .tx { display: grid; gap: 2px; min-width: 0; }
@@ -405,11 +405,11 @@
   .tx small { color: var(--ink-3); overflow-wrap: break-word; }
   .way { display: flex; gap: 4px; align-items: center; }
   .tagn { justify-self: start; background: var(--ok-soft); color: var(--ok); font-size: var(--fs-tiny); font-weight: 700; padding: 1px 8px; border-radius: var(--r-pill); }
-  .filters summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+  .filters summary { cursor: pointer; min-height: var(--tap); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
   .filters .n { color: var(--ink-3); margin-left: auto; }
   .fg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: var(--sp-3); }
   .gl { font-weight: 700; min-width: 6.5em; color: var(--ink-2); }
-  .chip { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .chip { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
   .chip[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
   .hint { display: flex; gap: 6px; align-items: flex-start; margin: var(--sp-3) 0 0; color: var(--ink-3); font-size: var(--fs-small); }
   .hint :global(svg) { flex: none; margin-top: 3px; }

@@ -9,6 +9,7 @@
   import { Plus, Pencil, Check, ChevronRight, Search as SearchIcon, X, Trash2, ArrowRightLeft, Play } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import Cols from '../lib/ui/Cols.svelte';
   import GroupActions from '../lib/ui/GroupActions.svelte';
   import GroupDeleteSheet from '../lib/ui/GroupDeleteSheet.svelte';
   import SortArrows from '../lib/ui/SortArrows.svelte';
@@ -207,7 +208,7 @@
     </div>
   {/if}
 
-  <div class="ql-groups">
+  <Cols class="ql-groups" min={420} rowGap="var(--sp-2)">
     {#each groups as g (g?.id ?? '')}
       {@const gid = g?.id ?? ''}
       {@const ps = pinsIn(s, gid)}
@@ -258,7 +259,7 @@
         {/if}
       </section>
     {/each}
-  </div>
+  </Cols>
 
   {#if newGroupOpen}
     <form class="tool-row ql-newg" onsubmit={newGroup}>
@@ -313,8 +314,9 @@
 {/if}
 
 <style>
-  .ql-page > * {
-    max-width: 760px;
+  /* «Dichte» (Noah 01.12.2026 «3a»): forms and texts stay narrow, the groups of favourites use the whole width (Cols) */
+  .ql-page > :not(.ql-groups) {
+    max-width: var(--w-text);
   }
   .ql-dev {
     margin: 0 0 var(--sp-3);
@@ -341,7 +343,7 @@
   .ql-fold summary {
     cursor: pointer;
     font-weight: 600;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -364,10 +366,6 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .ql-groups {
-    display: grid;
-    gap: var(--sp-2);
-  }
   .ql-list {
     margin: 0;
     list-style: none;
@@ -388,7 +386,7 @@
     gap: var(--sp-3);
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px var(--sp-3);
     border: 0;
     background: none;
@@ -453,7 +451,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 640px;
   }
   .ql-marks span {
@@ -467,6 +465,6 @@
   .ql-foot > a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

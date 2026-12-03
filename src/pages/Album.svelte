@@ -172,7 +172,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -191,7 +191,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .fa-hint,
@@ -293,7 +293,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fa-sw input {
     flex: none;

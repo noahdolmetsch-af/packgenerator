@@ -260,7 +260,7 @@
     background: var(--paper-2);
   }
   .seg button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 0;
     border-radius: 999px;
@@ -276,7 +276,7 @@
     box-shadow: 0 1px 3px var(--shadow);
   }
   .pick select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 0 12px;
     border: 1px solid var(--line-strong);
@@ -362,7 +362,7 @@
   .hl a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     color: var(--ink);
     text-decoration: none;
@@ -474,7 +474,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     color: var(--ink);
     text-decoration: none;

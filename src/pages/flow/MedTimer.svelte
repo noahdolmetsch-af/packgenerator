@@ -577,7 +577,7 @@
   }
   .chip {
     min-width: 52px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
@@ -602,7 +602,7 @@
   }
   .n {
     width: 96px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     text-align: right;
     font-weight: 600;
   }
@@ -620,7 +620,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
   }
   .orow input[type='radio'] {
@@ -632,14 +632,14 @@
   }
   .s {
     width: 72px;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: center;
   }
   .m {
     flex: 1 1 110px;
     min-width: 0;
     max-width: 180px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .when {
     margin: 0;
@@ -655,7 +655,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -674,7 +674,7 @@
   .srow .sel {
     flex: 1 1 150px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sl {
     flex: none;
@@ -685,7 +685,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -707,14 +707,14 @@
   .kind .sel {
     flex: 1 1 160px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .blk {
     display: block;
     margin-top: 6px;
   }
   .blk .inp {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .acts {
     display: flex;
@@ -723,7 +723,7 @@
     margin-top: 14px;
   }
   .acts .btn {
-    min-height: 48px;
+    min-height: var(--tap-m);
     flex: 1 1 120px;
   }
   .savec {
@@ -763,7 +763,7 @@
     font-size: var(--fs-small);
   }
   .nm {
-    min-height: 48px;
+    min-height: var(--tap-m);
     font-weight: 600;
   }
   .sa {
@@ -774,13 +774,13 @@
   }
   .sv {
     flex: 1 1 160px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     justify-content: center;
     gap: 8px;
     background: var(--paper);
   }
   .later {
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 16px;
     border: 0;
     background: none;

@@ -367,7 +367,7 @@
     line-height: var(--lh);
   }
   .cl-how summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;

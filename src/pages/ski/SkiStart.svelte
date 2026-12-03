@@ -168,14 +168,14 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-size: var(--fs-small);
     font-weight: 500;
   }
   .tm {
     width: auto;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .train {
     display: flex;
@@ -185,7 +185,7 @@
   }
   .dn {
     width: 90px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pts {
     display: grid;
@@ -200,7 +200,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ix {
     display: grid;
@@ -220,7 +220,7 @@
   .addp .inp {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .addp .btn {
     display: inline-flex;

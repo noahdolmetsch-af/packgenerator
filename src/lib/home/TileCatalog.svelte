@@ -77,7 +77,7 @@
   }
   .ic {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
   }
   .lead,
@@ -138,7 +138,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: 12px;

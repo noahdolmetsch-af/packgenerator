@@ -204,7 +204,7 @@
     align-items: center;
     gap: var(--sp-1);
     font-weight: 600;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .nh-more {
     min-width: 0;

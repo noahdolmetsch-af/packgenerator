@@ -103,7 +103,7 @@
   .lv-sos-call {
     justify-content: flex-start;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     border-color: var(--bad);
     color: var(--bad);
   }

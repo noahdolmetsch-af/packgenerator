@@ -77,7 +77,7 @@
     align-items: center;
     gap: 6px;
     min-width: 72px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -110,7 +110,7 @@
   .lk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

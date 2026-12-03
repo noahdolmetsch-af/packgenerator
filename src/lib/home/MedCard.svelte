@@ -99,7 +99,7 @@
   .mt a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -10px 0 -8px;
     color: var(--ink);
     text-decoration: none;
@@ -163,7 +163,7 @@
     gap: 12px;
   }
   .l {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

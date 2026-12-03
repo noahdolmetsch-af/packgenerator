@@ -626,7 +626,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -661,7 +661,7 @@
     flex: 1 1 180px;
     min-width: 0;
     max-width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .mv-lab {
     display: inline-flex;
@@ -683,7 +683,7 @@
     gap: 6px;
   }
   .mv-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

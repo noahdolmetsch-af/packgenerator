@@ -200,7 +200,7 @@
   .find input {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wink {
     display: flex;
@@ -217,7 +217,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fold {
     border-top: 1px solid var(--line);
@@ -226,7 +226,7 @@
   .fold summary {
     display: flex;
     align-items: center;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     font-weight: 500;
     overflow-wrap: break-word;
@@ -243,7 +243,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 500;
   }
   .own {

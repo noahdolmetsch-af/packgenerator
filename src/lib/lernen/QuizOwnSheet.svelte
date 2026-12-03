@@ -67,7 +67,7 @@
     min-width: 0;
   }
   .fld .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
     min-width: 0;
   }
@@ -79,7 +79,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin: 0 0 8px;
     cursor: pointer;
   }

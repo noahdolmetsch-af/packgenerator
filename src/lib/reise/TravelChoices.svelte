@@ -181,7 +181,7 @@
     flex: 1 1 140px;
   }
   .tc-dropped summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;

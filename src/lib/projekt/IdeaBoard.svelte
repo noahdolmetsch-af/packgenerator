@@ -62,7 +62,7 @@
     gap: 6px;
   }
   .ib-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -140,7 +140,7 @@
     font-size: var(--fs-tiny);
   }
   .ib-more {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 4px;
   }
   .ib-none {

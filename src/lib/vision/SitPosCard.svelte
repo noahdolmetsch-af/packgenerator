@@ -41,7 +41,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 52px;
+    min-height: var(--row-m);
     color: var(--ink);
     text-decoration: none;
   }
@@ -65,7 +65,7 @@
   }
   .spc-more {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);

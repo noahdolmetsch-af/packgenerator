@@ -439,7 +439,7 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     border-bottom: 1px solid var(--line);
   }
@@ -477,7 +477,7 @@
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     border-bottom: 1px solid var(--line);
   }

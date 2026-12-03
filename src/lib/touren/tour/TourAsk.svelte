@@ -99,7 +99,7 @@
     gap: 8px;
   }
   .row .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .quiet {
     gap: 4px 16px;

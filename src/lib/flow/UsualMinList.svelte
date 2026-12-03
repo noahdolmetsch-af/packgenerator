@@ -75,7 +75,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .nm {
     flex: 1 1 8rem;

@@ -44,10 +44,10 @@
 
 <style>
   .ev { display: grid; gap: var(--sp-3); min-width: 0; }
-  .next { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); text-decoration: none; }
+  .next { display: flex; gap: 10px; align-items: center; min-height: var(--tap-m); padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); text-decoration: none; }
   .next span { flex: 1; min-width: 0; }
   .look { margin: 0 0 var(--sp-2); font-size: var(--fs-sub); color: var(--ink-2); }
   .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
-  .links a { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+  .links a { display: flex; gap: 10px; align-items: center; min-height: var(--tap-m); padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
   .links a span { flex: 1; min-width: 0; }
 </style>

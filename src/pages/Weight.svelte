@@ -318,7 +318,7 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     border: 0;
     background: none;

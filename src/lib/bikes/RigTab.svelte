@@ -496,7 +496,7 @@
     align-items: center;
     gap: 4px;
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     color: var(--ink);
   }

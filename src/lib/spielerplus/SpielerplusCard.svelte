@@ -187,14 +187,14 @@
   .nm {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     font: 600 var(--fs-body) / 1.2 var(--font-body);
   }
   .swt {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .masked {
@@ -238,7 +238,7 @@
     color: var(--ink-2);
   }
   .spform input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     min-width: 0;
   }
@@ -263,6 +263,6 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

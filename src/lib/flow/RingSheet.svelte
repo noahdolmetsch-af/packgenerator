@@ -74,7 +74,7 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: var(--r-2);

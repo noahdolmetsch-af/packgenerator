@@ -95,8 +95,8 @@
   .gz-b { height: 8px; border-radius: var(--r-pill); background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; }
   .gz-b i { display: block; height: 100%; background: var(--accent); opacity: 0.7; }
   .gz-kt small { color: var(--ink-3); white-space: nowrap; }
-  .gz-more summary { cursor: pointer; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
-  .gz-row { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink-2); }
+  .gz-more summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
+  .gz-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap); color: var(--ink-2); }
   .gz-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   @media (max-width: 700px) { .gz-kt li { grid-template-columns: 5.5em 1fr auto; } }
 </style>

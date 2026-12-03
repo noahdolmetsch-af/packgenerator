@@ -9,6 +9,7 @@ import { lookButton, pickLook, closeLook } from './gear-look.js';
 import { openHome } from './home0460-fixture.js';
 import { materialFixture } from './material0472-fixture.js';
 import { openViews, openSortSheet } from './gearmenu.js';
+import { tapMin } from './tapmin.js';
 
 const desktop = (info) => info.project.name === 'desktop';
 const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
@@ -37,7 +38,7 @@ test('M1: the list first in one card, one toolbar, the views as a card', async (
   // Material aufräumen (23.11.2026, changed on purpose): one row with search, «Ansicht», «+ Teil» and «…», all 44 px high
   const bar = page.locator('.toolbar');
   for (const b of [bar.locator('summary.fbtn'), bar.getByRole('button', { name: 'Teil hinzufügen' }), bar.getByRole('searchbox')]) {
-    expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   }
   await expect(bar.getByRole('button', { name: 'Teil hinzufügen' })).toHaveText('Teil');
   // the views: no card any more, the menu «Ansicht» (name, a short line and the count); a tap still filters
@@ -97,7 +98,7 @@ test('M3: sort and filter as chips, the chosen one filled, the line n of m match
   const weight = sheet.getByRole('group', { name: 'Sortieren' }).getByRole('button', { name: 'Gewicht', exact: true });
   await weight.click();
   await expect(weight).toHaveAttribute('aria-pressed', 'true');
-  expect((await weight.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await weight.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await sheet.getByRole('group', { name: 'Kategorie' }).getByRole('button', { name: /^Werkzeug/ }).click();
   await expect(sheet).toContainText('3 von 24 Teilen passen');
   await page.screenshot({ path: info.outputPath(`m3-filter-${info.project.name}.png`) });

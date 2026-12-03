@@ -98,7 +98,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

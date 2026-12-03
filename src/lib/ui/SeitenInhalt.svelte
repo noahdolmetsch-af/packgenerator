@@ -82,7 +82,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     /* the line is a quiet bar, but with its own frame and a word, so it is not taken for a leftover */
     width: 100%;
     min-width: 0;

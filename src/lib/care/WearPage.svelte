@@ -320,7 +320,7 @@
     min-width: 0;
   }
   .how summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -361,7 +361,7 @@
   .shopline a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .chips {
@@ -546,7 +546,7 @@
   .edit .inp,
   .add .inp {
     width: 9rem;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .add {
     padding-top: 12px;
@@ -558,7 +558,7 @@
   .add .sel {
     flex: 1 1 160px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .err {
     color: var(--bad);

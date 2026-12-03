@@ -143,7 +143,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -159,7 +159,7 @@
     cursor: default;
   }
   .ft .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 120px;
   }
 </style>

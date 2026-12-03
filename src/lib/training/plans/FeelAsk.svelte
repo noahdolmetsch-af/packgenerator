@@ -111,5 +111,5 @@
   .fnote { margin: 10px 0 0; }
   .fmore { margin-top: 6px; }
   .fw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .fb { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
+  .fb { min-height: var(--tap); padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
 </style>

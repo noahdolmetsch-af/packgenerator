@@ -52,7 +52,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-2) 0;
     border-top: 1px solid var(--line);
     color: var(--ink);

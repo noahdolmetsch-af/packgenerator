@@ -164,7 +164,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pn-ic {
     display: grid;
@@ -193,12 +193,12 @@
   }
   .pn-make {
     margin-top: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pn-x {
     flex: none;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px;
     border: 0;
     background: none;
@@ -219,7 +219,7 @@
   }
   .pn-ways :global(.btn),
   .pn-ex :global(.btn) {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pn-add {
     display: flex;

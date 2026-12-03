@@ -45,7 +45,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 52px;
+    min-height: var(--row-m);
     box-sizing: border-box;
     padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
     border: 1px solid color-mix(in srgb, var(--k) 40%, transparent);
@@ -67,7 +67,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     color: inherit;
     text-decoration: none;
   }

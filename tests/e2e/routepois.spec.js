@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
 import { importAndSettle } from './settle.js';
+import { tapMin } from './tapmin.js';
 
 const FIX = fileURLToPath(new URL('../fixtures/gesamttest/test_data_gtp_daten.json', import.meta.url));
 const T = (en, vars) => {
@@ -64,7 +65,7 @@ test('route card: search on tap, rows by km with OSM links, chips filter, the li
   await chips.getByRole('button', { name: new RegExp(`^${T('Pump|poi')}`) }).click();
   await expect(box.locator('.rp-list li')).toHaveCount(1);
   await expect(box.locator('.rp-list a')).toHaveAttribute('href', 'https://www.openstreetmap.org/way/9002');
-  for (const a of await box.locator('.rp-list a, button').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(40);
+  for (const a of await box.locator('.rp-list a, button').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(Math.min(40, await tapMin(page)));
   expect(await wide(page)).toBeLessThanOrEqual(0);
 
   // Paket X: the route with the shown stops as one GPX for the Garmin (waypoints in km order)

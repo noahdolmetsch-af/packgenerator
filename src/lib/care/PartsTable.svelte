@@ -216,7 +216,7 @@
   }
   .prow {
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 4px;
     border: 0;
     background: none;
@@ -335,7 +335,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin-top: 6px;
     padding: 4px;
     border: 0;

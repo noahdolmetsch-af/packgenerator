@@ -1031,7 +1031,7 @@
     gap: 8px;
   }
   .iphoto .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .alsobag {
     margin-top: 8px;
@@ -1040,7 +1040,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   :global(.fld-u.alsol) {
     max-width: 200px;
@@ -1149,7 +1149,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px 0 12px;
     border: 1.5px solid var(--line);
     border-radius: 999px;
@@ -1319,7 +1319,7 @@
   }
   .sacts .btn,
   .altnote .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sacts .plain {
     border-color: transparent;
@@ -1341,7 +1341,7 @@
     overflow-wrap: break-word;
   }
   .aid {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 10px;
   }
   .rows {
@@ -1370,7 +1370,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 16px;
     border: 0;
     border-radius: 999px;
@@ -1403,7 +1403,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px 4px 10px;
     border: 1.5px solid var(--line);
     border-radius: 999px;
@@ -1469,7 +1469,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     list-style: none;
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -1496,7 +1496,7 @@
   .moreStat > summary {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-3);
     font-size: var(--fs-small);
     cursor: pointer;
@@ -1529,7 +1529,7 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 2px 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 12px 28px 12px 0;
     position: relative;
     cursor: pointer;

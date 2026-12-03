@@ -67,7 +67,7 @@
   .go {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font-weight: 600;
     font-size: var(--fs-small);
@@ -85,7 +85,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 10px;
     border-radius: var(--r-ctl);
     background: var(--paper-2);

@@ -388,7 +388,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     color: var(--ink-3);
     font-size: var(--fs-small);
@@ -519,14 +519,14 @@
   .bp {
     width: auto;
     max-width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .bp.none {
     border-style: dashed;
     color: var(--bad);
   }
   .c .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .dupchip {
     padding: 2px 10px;
@@ -543,7 +543,7 @@
     font-weight: 500;
   }
   .lnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -655,7 +655,7 @@
     gap: 6px;
   }
   .bchip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1.5px solid var(--line);
     border-radius: 10px;

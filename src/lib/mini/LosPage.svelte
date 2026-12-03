@@ -352,7 +352,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 16px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -447,7 +447,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--line);
   }
   .lo-in {
@@ -456,7 +456,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lo-in input {
     width: 20px;
@@ -466,7 +466,7 @@
   .lo-name {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -504,7 +504,7 @@
     flex: 1;
     width: auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lo-hm {
     flex: 1;

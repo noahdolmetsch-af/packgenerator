@@ -74,7 +74,7 @@
     gap: 1px;
     width: 100%;
     aspect-ratio: 1;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -114,7 +114,7 @@
     color: var(--ink-2);
   }
   .home select {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

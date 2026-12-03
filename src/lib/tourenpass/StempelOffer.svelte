@@ -86,7 +86,7 @@
     color: var(--ink-3);
   }
   input {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--card-line);
     border-radius: 8px;

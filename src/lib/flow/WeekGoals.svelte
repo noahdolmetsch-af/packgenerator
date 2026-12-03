@@ -197,7 +197,7 @@
   .way {
     position: relative;
     justify-content: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: inherit;
     text-decoration: none;
   }
@@ -256,7 +256,7 @@
   .next a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .sg {
     display: flex;
@@ -268,7 +268,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 99px;

@@ -189,6 +189,6 @@
     display: flex;
     gap: var(--sp-2);
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

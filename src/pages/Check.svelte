@@ -409,7 +409,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     padding: 0;
     border: 0;
@@ -421,7 +421,7 @@
   }
   .big {
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-sub);
   }
   .sg {
@@ -518,7 +518,7 @@
   .st {
     flex: 1 1 180px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 0;
     border: 0;
     background: none;

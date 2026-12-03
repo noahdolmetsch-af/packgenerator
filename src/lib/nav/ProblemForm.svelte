@@ -216,7 +216,7 @@
     gap: 6px;
   }
   .seg button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -263,7 +263,7 @@
     gap: 8px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -302,7 +302,7 @@
     resize: vertical;
   }
   .q {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1px dashed var(--line);
     border-radius: 999px;
@@ -352,7 +352,7 @@
   .link {
     border: 0;
     background: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     font: inherit;
     font-size: 15px;

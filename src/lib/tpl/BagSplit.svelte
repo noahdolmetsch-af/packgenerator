@@ -104,7 +104,7 @@
     display: grid;
     align-items: center;
     gap: 4px 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border: 0;
     border-bottom: 1px solid var(--line);
     background: none;
@@ -161,7 +161,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
     padding-left: 12px;
     font-size: var(--fs-body);

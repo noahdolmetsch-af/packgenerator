@@ -519,7 +519,7 @@
     grid-template-columns: 24px minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .mem input {
@@ -554,7 +554,7 @@
     grid-template-columns: minmax(0, 1fr) auto auto 44px;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-bottom: 1px solid var(--line);
   }
   .icb {
@@ -642,7 +642,7 @@
     font-size: var(--fs-small);
   }
   .fall {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ch {
     margin: 0;
@@ -656,7 +656,7 @@
     align-items: center;
     gap: 0 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 0;
     border: 0;
     background: none;
@@ -728,7 +728,7 @@
   .hist summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-3);
     font-size: var(--fs-small);
     cursor: pointer;
@@ -761,7 +761,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .used summary span {

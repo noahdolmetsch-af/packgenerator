@@ -154,7 +154,7 @@
   }
   .chip {
     min-width: 50px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
@@ -179,7 +179,7 @@
   }
   .own .inp {
     width: 96px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     text-align: right;
     font-weight: 600;
   }

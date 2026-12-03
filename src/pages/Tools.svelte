@@ -184,7 +184,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 4px var(--sp-3);
   }
   .tools-srow .ich-m {

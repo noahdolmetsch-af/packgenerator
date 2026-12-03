@@ -252,7 +252,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
   }
   .grp li.dr {
@@ -264,7 +264,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     width: 100%;
     padding: 6px 0;
     border: 0;
@@ -312,7 +312,7 @@
     color: var(--ink-3);
   }
   .other select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     font: inherit;
   }
@@ -333,7 +333,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     list-style: none;
     color: var(--ink-2);
     font-size: var(--fs-small);

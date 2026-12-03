@@ -787,7 +787,7 @@
     align-items: center;
     gap: var(--sp-1);
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -814,7 +814,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-4);
     border: 1px solid var(--brand);
     border-radius: var(--r-ctl);
@@ -849,7 +849,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-2);
     border: 0;
     background: transparent;
@@ -865,7 +865,7 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: transparent;
@@ -891,7 +891,7 @@
   }
   .pp-plain {
     grid-template-columns: auto minmax(0, 1fr) 44px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pp-plain:not(:has(.pp-ic)) {
     grid-template-columns: minmax(0, 1fr);
@@ -901,7 +901,7 @@
     align-items: center;
     gap: var(--sp-2);
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-1) 0;
     border: 0;
     background: transparent;
@@ -1027,7 +1027,7 @@
     align-items: center;
     gap: var(--sp-1);
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .pp-erow .pp-open {
@@ -1094,7 +1094,7 @@
   }
   .pp-r {
     width: 4.5em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pp-file {
     position: relative;

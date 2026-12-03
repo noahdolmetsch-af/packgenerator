@@ -81,7 +81,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 14px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -110,7 +110,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -152,7 +152,7 @@
     font: 600 var(--fs-small) var(--font-body);
   }
   .tb-go {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -161,7 +161,7 @@
     cursor: pointer;
   }
   .tb-all {
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 6px 0 0;
     padding: 0 4px;
     border: 0;

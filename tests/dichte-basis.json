@@ -1,0 +1,57 @@
+{
+  "#/": {
+    "woerter": 99,
+    "knopf": 48,
+    "zeile": 48
+  },
+  "#/week": {
+    "woerter": 165,
+    "knopf": 36,
+    "zeile": 0
+  },
+  "#/trips": {
+    "woerter": 128,
+    "knopf": 36,
+    "zeile": 0
+  },
+  "#/auswerten": {
+    "woerter": 117,
+    "knopf": 0,
+    "zeile": 77
+  },
+  "#/bikes": {
+    "woerter": 132,
+    "knopf": 36,
+    "zeile": 63
+  },
+  "#/quick": {
+    "woerter": 110,
+    "knopf": 57,
+    "zeile": 58
+  },
+  "#/pack": {
+    "woerter": 227,
+    "knopf": 36,
+    "zeile": 0
+  },
+  "#/gear": {
+    "woerter": 278,
+    "knopf": 40,
+    "zeile": 36
+  },
+  "#/me": {
+    "woerter": 159,
+    "knopf": 36,
+    "zeile": 179
+  },
+  "#/flow": {
+    "woerter": 126,
+    "knopf": 36,
+    "zeile": 46
+  },
+  "#/wetter": {
+    "woerter": 112,
+    "knopf": 38,
+    "zeile": 0
+  }
+}

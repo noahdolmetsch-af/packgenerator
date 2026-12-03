@@ -430,7 +430,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 8px;
     white-space: nowrap;
     font-size: var(--fs-small);

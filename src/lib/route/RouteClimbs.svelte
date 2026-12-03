@@ -309,7 +309,7 @@
     font-size: var(--fs-small);
   }
   .rcl-ctl summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;
@@ -331,7 +331,7 @@
     gap: 6px;
   }
   .rcl-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -358,7 +358,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border: 0;
     background: transparent;
@@ -500,6 +500,6 @@
   }
   .rcl-more {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

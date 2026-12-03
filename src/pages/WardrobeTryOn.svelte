@@ -190,14 +190,14 @@
   .hint { color: var(--ink-3); }
   .ctl { display: grid; gap: var(--sp-3); background: var(--paper); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-card, 12px); padding: var(--sp-4); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .chip { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-btn, 999px); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: break-word; text-align: left; }
+  .chip { display: inline-flex; align-items: center; min-height: var(--tap); max-width: 100%; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-btn, 999px); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: break-word; text-align: left; }
   .chip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .temp { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
   .deg { min-width: 5.5em; text-align: center; font-size: var(--fs-section); }
   .step, .arr { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); color: var(--ink); cursor: pointer; }
   .arr:disabled { opacity: 0.35; cursor: default; }
   .slide { width: 100%; min-height: 32px; accent-color: var(--ink); }
-  .rain { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
+  .rain { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); }
   .rain input { width: 22px; height: 22px; }
   .rows ul { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-card, 12px); }
   .rows li { display: grid; grid-template-columns: minmax(4.5em, 5.5em) minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); }

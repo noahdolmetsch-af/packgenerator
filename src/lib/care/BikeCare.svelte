@@ -520,7 +520,7 @@
     margin: 10px 0 0;
   }
   .sheetlinks .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   .q1on {
@@ -700,10 +700,10 @@
   }
   .km .inp {
     width: 110px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .km .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .saved {
     margin: 6px 0;
@@ -727,7 +727,7 @@
     margin: 6px 0 10px;
   }
   .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
     gap: 6px;
   }
   .parts,
@@ -812,7 +812,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px; /* v0.72.0 (D3a): a short name («Kette») too */
     margin: -8px 0;
     padding: 0;
@@ -869,7 +869,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -964,7 +964,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     list-style: none;
     cursor: pointer;
@@ -998,7 +998,7 @@
     border-top: 1px solid var(--line);
   }
   .fold.small > summary {
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-body);
   }
   .plain li {
@@ -1075,7 +1075,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-weight: 500;
   }
@@ -1085,7 +1085,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -1149,7 +1149,7 @@
       text-align: right;
     }
     .pt {
-      min-height: 52px;
+      min-height: var(--row-m);
       padding: 4px 0;
     }
     .last {

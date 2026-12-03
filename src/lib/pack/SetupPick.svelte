@@ -99,7 +99,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 0;
     border-radius: 999px;
@@ -118,7 +118,7 @@
     color: var(--ink-2);
   }
   .lnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -145,7 +145,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 8px 10px;
     border: 0;
     border-radius: 10px;
@@ -190,7 +190,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 0;
     background: none;

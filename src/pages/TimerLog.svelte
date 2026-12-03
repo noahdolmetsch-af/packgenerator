@@ -175,7 +175,7 @@
     gap: 6px;
   }
   .seg button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -208,7 +208,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border: 0;
     background: none;
@@ -252,7 +252,7 @@
   .ed .inp {
     flex: 1 1 200px;
     width: auto;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .st4 {
     display: grid;

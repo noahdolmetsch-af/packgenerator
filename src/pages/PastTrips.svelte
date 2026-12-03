@@ -361,7 +361,7 @@
   .crumb a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-3);
     text-decoration: none;
   }
@@ -480,7 +480,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px 0 34px;
     border: 0;
     border-radius: 6px;
@@ -581,7 +581,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }
@@ -659,7 +659,7 @@
     align-items: center;
     gap: 4px;
     max-width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -739,7 +739,7 @@
     display: inline-grid;
     place-items: center;
     width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-3);
   }
   /* computer: Tour and Zustand stay on the left while the other columns scroll */

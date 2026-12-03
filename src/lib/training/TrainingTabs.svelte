@@ -36,7 +36,7 @@
   }
   nav a {
     padding: 4px 14px;
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
     border: 1px solid var(--line-strong);

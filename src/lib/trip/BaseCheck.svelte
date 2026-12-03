@@ -114,7 +114,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -155,7 +155,7 @@
   .link {
     border: 0;
     background: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     color: var(--ink);
     font: 500 var(--fs-small) var(--font-body);
@@ -172,7 +172,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 8px 16px;
     border: 0;
     border-radius: inherit;

@@ -221,7 +221,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .nm {
@@ -263,7 +263,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .err {
     flex-basis: 100%;
@@ -276,7 +276,7 @@
   .fold summary {
     display: flex;
     align-items: center;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     font-weight: 500;
   }

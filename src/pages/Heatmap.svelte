@@ -218,7 +218,7 @@
     color: var(--ink-2);
   }
   .hm-bike select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 60vw;
   }
   .hm-sum {

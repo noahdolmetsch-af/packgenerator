@@ -53,7 +53,7 @@
     color: var(--ink);
     text-decoration: none;
     font-weight: 600;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .row span {
     flex: 1;

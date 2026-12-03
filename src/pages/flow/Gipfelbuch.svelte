@@ -340,7 +340,7 @@
   }
   .chip {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-pill);
@@ -386,7 +386,7 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-2) var(--sp-4);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -465,7 +465,7 @@
     font-size: var(--fs-small);
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -564,7 +564,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-2) var(--sp-4);
     list-style: none;
     cursor: pointer;
@@ -590,7 +590,7 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) var(--sp-4);
     border: 0;
     border-top: 1px solid var(--line);
@@ -696,7 +696,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 48px;
+    min-height: var(--tap-m);
     list-style: none;
     cursor: pointer;
   }
@@ -724,7 +724,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-2) var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 2px 0;
     border-top: 1px solid var(--line);
   }

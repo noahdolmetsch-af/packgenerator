@@ -114,7 +114,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding-top: var(--sp-2);
     border-top: 1px solid var(--line);
     color: var(--ink);

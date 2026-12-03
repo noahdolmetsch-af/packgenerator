@@ -386,7 +386,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent-ink, var(--accent));
     font-weight: 600;
     text-decoration: none;
@@ -401,6 +401,6 @@
   .old a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

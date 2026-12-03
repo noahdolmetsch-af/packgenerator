@@ -35,7 +35,7 @@
     flex-basis: 100%;
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

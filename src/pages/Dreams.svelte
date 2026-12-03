@@ -423,7 +423,7 @@
     max-width: 900px;
   }
   .dr-seg { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 3px; margin: 0 0 var(--sp-3); }
-  .dr-seg button { flex: 1; min-height: 44px; border: 0; border-radius: var(--r-ctl); background: transparent; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .dr-seg button { flex: 1; min-height: var(--tap); border: 0; border-radius: var(--r-ctl); background: transparent; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; }
   .dr-seg button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
   .dr-more { margin: var(--sp-3) 0; }
   .dr-cnt { margin-left: var(--sp-2); }
@@ -474,7 +474,7 @@
     justify-items: center;
     gap: 2px;
     min-width: 0;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 2px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -514,7 +514,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -526,7 +526,7 @@
   .kfold summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .kfold summary span {

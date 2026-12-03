@@ -117,7 +117,7 @@
     font-size: var(--fs-small);
   }
   .rbtn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wishes {
     display: grid;
@@ -134,7 +134,7 @@
     gap: var(--sp-2);
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px dashed var(--l2);
     border-radius: 99px;
@@ -155,7 +155,7 @@
   }
   .rform select {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ra {
     display: flex;
@@ -164,6 +164,6 @@
     gap: 8px;
   }
   .ra .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

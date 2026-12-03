@@ -1146,7 +1146,7 @@
     width: auto;
     max-width: 100%;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -1283,7 +1283,7 @@
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line-strong, var(--line));
     border-radius: 999px;
     background: var(--paper);
@@ -1314,7 +1314,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     cursor: pointer;
   }

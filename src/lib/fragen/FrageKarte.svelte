@@ -87,7 +87,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) var(--sp-4);
     cursor: pointer;
     list-style: none;
@@ -122,7 +122,7 @@
   .why summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -137,7 +137,7 @@
   .more {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-size: var(--fs-small);
     font-weight: 500;

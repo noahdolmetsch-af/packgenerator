@@ -77,7 +77,7 @@
   }
   .cf input,
   .cf select {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

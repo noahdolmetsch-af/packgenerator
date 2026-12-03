@@ -606,7 +606,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-top: 1px solid var(--line);
   }
   .er li:first-child {
@@ -652,7 +652,7 @@
   }
   .addrow .inp {
     flex: 1 1 200px;
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .err {
@@ -664,7 +664,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 6px;
     padding: 0;
     border: 0;
@@ -678,7 +678,7 @@
     padding: 4px 16px;
   }
   .gonef summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -691,7 +691,7 @@
   /* Impeccable Runde 2: «How it works», folded */
   .howsum {
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
   }
@@ -821,7 +821,7 @@
     grid-template-columns: 22px minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .reads li:first-child {
@@ -970,7 +970,7 @@
     white-space: nowrap;
   }
   .rtimes input {
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .hint {

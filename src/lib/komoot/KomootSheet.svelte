@@ -310,7 +310,7 @@
   }
   .km-f .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .km-lbl {
     padding: 0;
@@ -349,7 +349,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 0;
     border: 0;
     border-bottom: 1px solid var(--line);
@@ -382,7 +382,7 @@
   }
   .km-in .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .km-more .km-f {
     margin: 0;

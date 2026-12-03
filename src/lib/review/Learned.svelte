@@ -140,7 +140,7 @@
 
 <style>
   .lmore {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     padding: 0;
     border: 0;

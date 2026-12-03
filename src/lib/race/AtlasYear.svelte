@@ -190,7 +190,7 @@
     gap: 4px 8px;
     align-items: center;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 12px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -241,7 +241,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px dashed var(--line-strong);
     border-radius: var(--radius-card);

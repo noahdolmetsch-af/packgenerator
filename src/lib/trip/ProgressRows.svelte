@@ -100,7 +100,7 @@
     grid-template-rows: auto auto;
     column-gap: 6px;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 4px 10px 16px;
     color: var(--ink);
     text-decoration: none;
@@ -197,7 +197,7 @@
     box-shadow: 0 8px 24px var(--shadow);
   }
   .menu button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 0;
     border-radius: 6px;
@@ -229,7 +229,7 @@
     flex-wrap: wrap;
   }
   .ask .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .btn.del {
     color: var(--bad);

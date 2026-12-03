@@ -42,7 +42,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 0 16px;
     box-sizing: border-box;
