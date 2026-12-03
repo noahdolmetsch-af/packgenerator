@@ -2,7 +2,7 @@
 // «Kommende Rennen» (Noah 29.11.2026 «1b 2a 3a 4a 5a»): races of the app and of the race list side by side.
 import { describe, it, expect } from 'vitest';
 import { rowOf } from '../src/lib/race/atlas.js';
-import { comingItems, heroOf, daysToStart, clashGroups, eventsOf, bandOf, nextOf, filterItems, countsOf, isMine, BAND_WEEKS } from '../src/lib/race/coming-lib.js';
+import { supplyOf, supplyLimit, SUPPLY_KM, comingItems, heroOf, daysToStart, clashGroups, eventsOf, bandOf, nextOf, filterItems, countsOf, isMine, BAND_WEEKS } from '../src/lib/race/coming-lib.js';
 
 const TODAY = '2027-01-10';
 const R = (x) => rowOf({ days: '1', ...x });
@@ -145,5 +145,39 @@ describe('bandOf and nextOf', () => {
     expect(nextOf(items[1])).toBe('route');
     const ready = comingItems({ trips: [{ ...TRIPS[0], entries: [{ packed: true }] }], races: RACES, atlas: [], today: TODAY })[0];
     expect(nextOf(ready)).toBe('race');
+  });
+});
+
+describe('supplyOf (Versorgungs-Check)', () => {
+  const P = (kind, km) => ({ kind, km });
+  it('needs a route and stops first', () => {
+    expect(supplyOf(0, [P('shop', 10)]).state).toBe('noroute');
+    expect(supplyOf(120, []).state).toBe('nostops');
+  });
+  it('finds the longest stretch without shop, food, fuel or water and compares it with the limit', () => {
+    const pois = [P('shop', 40), P('water', 70), P('sleep', 90), P('fuel', 190)];
+    const s = supplyOf(250, pois, 80);
+    expect(s).toMatchObject({ state: 'gap', km: 120, fromKm: 70, toKm: 190, limit: 80 });
+    expect(supplyOf(250, pois, 130).state).toBe('ok');
+    expect(supplyOf(250, pois, 120).state).toBe('ok');
+  });
+  it('counts the end of the route: the last stop to the finish is a stretch too', () => {
+    expect(supplyOf(200, [P('shop', 20)], 80)).toMatchObject({ state: 'gap', km: 180, fromKm: 20, toKm: 200 });
+  });
+  it('limit: 80 km until the user sets another one (10 km or more)', () => {
+    expect(SUPPLY_KM).toBe(80);
+    expect(supplyLimit({})).toBe(80);
+    expect(supplyLimit({ supplyKm: 50 })).toBe(50);
+    expect(supplyLimit({ supplyKm: 5 })).toBe(80);
+    expect(supplyLimit({ supplyKm: null })).toBe(80);
+  });
+  it('reaches the race of the app: own stops of the race and the places from OpenStreetMap count together', () => {
+    const races = { t1: { route: { km: 100 }, pois: [{ kind: 'shop', km: 10 }], supplyKm: 40 } };
+    const osm = { t1: [{ kind: 'water', km: 50 }] };
+    const item = comingItems({ trips: TRIPS, races, atlas: ROWS, today: TODAY, osm }).find((i) => i.key === 't1');
+    expect(item.prep.supply).toMatchObject({ state: 'gap', km: 50, limit: 40 });
+    const without = comingItems({ trips: TRIPS, races, atlas: ROWS, today: TODAY }).find((i) => i.key === 't1');
+    expect(without.prep.supply).toMatchObject({ state: 'gap', km: 90 });
+    expect(make().find((i) => i.key === 't2').prep.supply.state).toBe('noroute');
   });
 });
