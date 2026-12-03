@@ -1,4 +1,4 @@
-// Mini-Tools «Termin finden»: Antworten von Hand eintragen, ändern, löschen (Noah 1.11.2026 «2a»)
+// Für Gruppen «Termin finden»: Antworten von Hand eintragen, ändern, löschen (Noah 1.11.2026 «2a»)
 export default {
   'Type in an answer': 'Antwort eintragen',
   'Change the answer of {name}': 'Antwort von {name} ändern',

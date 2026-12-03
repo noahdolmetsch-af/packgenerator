@@ -57,6 +57,7 @@ const LISTED_HOME = {
   'f.calmview': '#/me/ruhig/weniger',
   'f.pushbudget': '#/me/ruhig/weniger',
   'f.notforme': '#/me/ruhig/weniger',
+  'f.selten': '#/me/selten',
   'f.experiment': '#/me/ruhig/versuche',
   'f.specialdays': '#/me/ruhig/herkunft',
   'f.counterdays': '#/me/ruhig/herkunft',

@@ -18,7 +18,7 @@ export default {
     'Me › Mini tools › When do I leave?: meeting point, time, start places': 'Ich › Mini-Tools › Wann muss ich losfahren?: Treffpunkt, Zeit, Startorte',
     'Each person with their own speed and buffer': 'Jede Person mit eigenem Tempo und Puffer',
     'Send the plan to the group in one tap': 'Den Plan mit einem Tipp an die Gruppe schicken',
-    'Open Me › Mini tools › When do I leave? and tap «New meeting».': 'Öffne Ich › Mini-Tools › Wann muss ich losfahren? und tipp «Neues Treffen».',
+    'Open Me › Mini tools › When do I leave? and tap «New meeting».': 'Öffne Ich › Für Gruppen › Wann muss ich losfahren? und tipp «Neues Treffen».',
     'Search «Olten» as the meeting point and set 09:00.': 'Such «Olten» als Treffpunkt und stell 09:00 ein.',
     'Add a person, search «Aarau» as the start place: a departure time before 09:00 appears.': 'Füge eine Person hinzu und such «Aarau» als Startort: eine Abfahrtszeit vor 09:00 erscheint.',
   },

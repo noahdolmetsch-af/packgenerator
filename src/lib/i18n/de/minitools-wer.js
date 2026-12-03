@@ -1,4 +1,4 @@
-// Mini-Tools «Termin finden»: wer hat geantwortet, wer fehlt (Noah 1.11.2026 «1a»)
+// Für Gruppen «Termin finden»: wer hat geantwortet, wer fehlt (Noah 1.11.2026 «1a»)
 export default {
   '{n} of {m} have answered': '{n} von {m} haben geantwortet',
   'Who did you ask?': 'Wen hast du gefragt?',

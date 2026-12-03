@@ -453,6 +453,7 @@ const LISTED = {
   'f.calmview': ['Open Me › Calm and personal › Less app for the moment › Calm view.', 'Write what you do now, e.g. clean the bike.', 'Tap «Done» when you are finished.'],
   'f.pushbudget': ['Open Me › Calm and personal › Less app for the moment › Reminder budget.', 'Switch «Use a budget» on and choose how many a day.', 'Sort the groups with the arrows or by dragging.'],
   'f.notforme': ['Open Me › Calm and personal › Less app for the moment › Not for me.', 'Find the function and tap «Not for me».', '«Suggest again» brings it back on top.'],
+  'f.selten': ['Open Me › Rarely used.', 'Wait for the list: it starts after 30 days of counting.', 'Tap «Not for me» on what you do not need.'],
   'f.experiment': ['Open Me › Calm and personal › Small experiments.', 'Write your question and what you change, choose the days.', 'Tick yes or no each day; at the end write what you learned.'],
   'f.specialdays': ['Open Me › Calm and personal › Where a value comes from.', 'Choose the day and tap its kind, e.g. a lot of work.', 'The last 14 days show what explains a day.'],
   'f.counterdays': ['Open Me › Calm and personal › Where a value comes from › Counter-examples.', 'Choose an insight.', 'See the days that went together and the days against it.'],
