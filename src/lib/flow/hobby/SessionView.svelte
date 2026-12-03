@@ -291,7 +291,7 @@
     width: min(100%, 470px);
   }
   .forgot {
-    max-width: 520px;
+    max-width: var(--w-text);
     margin: 0 auto 16px;
     padding: 16px 18px;
   }

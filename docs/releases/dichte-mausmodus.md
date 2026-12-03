@@ -12,6 +12,7 @@ PR #<Nummer> · 01.12.2026 · Auftrag: Noah «1-5a» (Thread «Platz in der ganz
 - nichts (am Computer sind Knöpfe und Zeilen kleiner; Handy unverändert; «Heute abhaken» am Computer unverändert)
 
 ## Selbst entschieden
+- Beim Einspielen von main kam ein dritter Block `max-width: 520px` in `SessionView.svelte` (Meditation ohne Ende) dazu: der Hinweis «Vergessen zu beenden» nutzt jetzt `var(--w-text)`, damit die neue Breiten-Regel nicht rot wird.
 - Favoriten ist der Pilot für den Baustein «Cols» (kleine Seite, gut messbar); die übrigen Seiten folgen in den Seiten-PRs.
 - Fünf Dateien von «Heute abhaken» (`TickGrid`, `HakenBlock`, `AbhakenOben`, `tag/Abhaken`, `ActsTile`) bleiben bei den alten Massen, weil Noah sie am Computer so lassen will.
 - Zusätzlich zu den Massen sind die Abstände `--sp-3` bis `--sp-6` im Mausmodus enger (+2 % Wörter); die Einstellung «Kompakt» gewinnt weiter.
