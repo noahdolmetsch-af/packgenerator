@@ -1,6 +1,6 @@
 # PR-Auswahl: Vorher/Nachher-Bilder von «Was ist neu» machen einen PR nicht mehr «Schwer»
 
-PR #PRNR · 02.12.2026 · Auftrag: Hinweis des Wie-geht's-Threads über den Koordinator und den Bündler (jeder Neuigkeiten-PR mit Bildern lief als «Schwer»)
+PR #2014 · 02.12.2026 · Auftrag: Hinweis des Wie-geht's-Threads über den Koordinator und den Bündler (jeder Neuigkeiten-PR mit Bildern lief als «Schwer»)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur `scripts/ci-scope.mjs` und `tests/ci-scope.test.js`.

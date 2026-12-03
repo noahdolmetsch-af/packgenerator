@@ -1,6 +1,6 @@
 # Backup-Rundlauf (PF16): zwei weitere Merk-Einträge, die Heute selbst anlegt
 
-PR #PRNR · 02.12.2026 · Auftrag: Meldung des Bündlers (PR 2003, Teil 3 Handy, PF16 rot im ersten Lauf und im Wiederholen)
+PR #2014 · 02.12.2026 · Auftrag: Meldung des Bündlers (PR 2003, Teil 3 Handy, PF16 rot im ersten Lauf und im Wiederholen)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/pruefaelle-packliste.spec.js` (PF16, Backup-Rundlauf).
