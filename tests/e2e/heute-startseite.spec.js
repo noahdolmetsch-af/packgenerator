@@ -101,8 +101,10 @@ test('sections, greeting with the weather, the trip card, the 16 functions as sm
   // «Jetzt dran» (Noah 05.11.2026 «3a», changed on purpose): only the urgent rows are up now; the calm hints are folded in «Good to know»
   const up = imp.locator(':scope > ul > li');
   // Noah 30.11.2026 «3a»: the backup and the Inbox no longer stand here (they wait under Me), so the three urgent rows fit without «Show all»
-  await expect(up).toHaveCount(3);
+  // 03.12.2026 (changed on purpose, Warteliste 1, PR 2027): the day before a trip with a bike the quiet row «Quick check at the bike» is the fourth row (still at most 4, no «Show all»)
+  await expect(up).toHaveCount(4);
   await expect(imp.locator('button.more')).toHaveCount(0);
+  await expect(imp).toContainText(T('Quick check at the bike: {bike}', { bike: 'test_data_gtp_ Scale' }));
   await expect(imp).toContainText(T('{bike}: lube the chain', { bike: 'test_data_gtp_ Scale' }));
   await expect(page.getByRole('region', { name: T('Tried it yet?') })).toHaveCount(0);
   await expect(page.locator('[data-section="bikes"] a.bk')).toHaveCount(4);
