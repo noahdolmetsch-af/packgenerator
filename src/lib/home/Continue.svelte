@@ -28,6 +28,7 @@
   import { sameAsCard } from './ruhig.js';
   import { tripStateInfo } from '../tripstate.js';
   import TripState from '../ui/TripState.svelte';
+  import InProgress from '../trip/InProgress.svelte';
 
   // noLast: Today shows the card «Letzter Abend» with the trip card (Start-Karten ST2, Noah 14.10.2026 «2a»)
   let { trips, debriefs, today, hour, cardId = null, banner = false, rides = [], noLast = false } = $props();
@@ -113,8 +114,19 @@
     {/if}
   </div>
 {/if}
+<!-- «Angefangen» (Noah 02.12.2026, Warteliste 1): without a trip card on Heute the list of what you began has its door here, in the line's place;
+     with a trip card the card has it (TourKarte). Nothing is drawn while only the line's own trip is open. -->
+{#if !banner && !cardId}
+  <div class="more" data-weiter-more><InProgress current={lead?.id ?? null} light /></div>
+{/if}
 
 <style>
+  .more {
+    margin: 0 0 14px;
+  }
+  .more:not(:has(.pill)) {
+    display: none;
+  }
   .continue {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
