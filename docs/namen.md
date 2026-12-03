@@ -109,5 +109,6 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 89 | Eine kleine Gruppe von Sachen, die zusammengehören (Reparatur, Regen, Schlafen) | Set, Kit, Block | **«Baustein»** (Reiter «Mitnehmen» in Velos und Material; Noah 01.12.2026 «1a 2a 3a 4a 5a») |
 | 90 | Eine ganze gespeicherte Tour (Bausteine plus Extras) | Set, Kit, Tourvorlage | **«Vorlage»**; Seite unter Touren und unter «Mitnehmen» (dieselbe Seite) |
 | 91 | Die Zusammenstellung von Kleidern für einen Temperaturbereich | Kit | **«Outfit»** (Noah 01.12.2026 «5a»); die «Kleider-Sets» auf Heute (Was ziehe ich an?) heissen unverändert; «Repair-Kit» und «Service-Kit» sind Dinge und bleiben |
+| 92 | Teil für Teil die Startpunkte setzen, ein Tipp pro Teil | Startpunkt-Assistent, Schnellstart | **«Startpunkte schnell setzen»**, die Zeile dazu **«Schnell durchgehen»** (Noah 01.12.2026 «2a»; der einzelne Startpunkt heisst weiter «Startpunkt») |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.

@@ -40,6 +40,7 @@ import tempo from './tempo.js';
 import uebergaenge from './uebergaenge.js';
 import fix0671 from './fix0671.js';
 import kmbook from './kmbook.js';
+import startrun from './startrun.js';
 import blaetter from './blaetter.js';
 import orte from './orte.js';
 import orte2 from './orte2.js';
@@ -784,6 +785,7 @@ const ORDERED = [
   uebergaenge,
   fix0671,
   kmbook,
+  startrun,
   blaetter,
   fix0691,
   blaetter2,
