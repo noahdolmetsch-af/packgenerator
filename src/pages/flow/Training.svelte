@@ -107,7 +107,7 @@
 <div class="tr">
   <header class="ph">
     <Crumb path={[{ href: '#/flow', label: t('Active|place') }]} here={t('Training|tab')} />
-    <PageHead title={t('Training|tab')} text={t('Plan your week and see how long you spent in which heart rate zone.')} />
+    <PageHead title={t('Training|tab')} text={view === 'list' && acts.length ? t('Open any activity: heart rate over time, zones, route.') : t('Plan your week and see how long you spent in which heart rate zone.')} />
   </header>
   <AreaIntro place="training" quiet />
 
