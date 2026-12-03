@@ -287,7 +287,7 @@ test('Meditation einfach: the short page, a new template, a session from «Mehr 
   await main.locator('[data-tpl-name]').fill('Test eine Minute');
   await main.locator('[data-tpl-save]').click();
   await expect(page.locator('.ftoast')).toContainText(T('Template «{name}» saved', { name: 'Test eine Minute' }));
-  await main.locator('.back a').click();
+  await main.locator('[data-pfadzeile] a[href="#/flow/act/meditation"]').click(); // the path above the title leads one step up, to Meditation (it was a «‹ Meditation» line of its own)
   await expect(page).toHaveURL(/#\/flow\/act\/meditation$/);
   await expect(main.getByRole('button', { name: T('Start {name}', { name: 'Test eine Minute' }) })).toBeVisible();
   await expect.poll(() => count(page, 'flowTemplates')).toBe(SEED_TEMPLATES.length + 1);
