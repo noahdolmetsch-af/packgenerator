@@ -47,7 +47,7 @@ test('Generalprobe: the row in Packen, answers, a gap becomes a to-do, own steps
   await expect(off).toHaveAttribute('data-r', 'open');
 
   // an own step: add, rename, delete with Undo
-  await pr.getByLabel(T('Add own step')).fill('test_data_gtp_ Pflanzen giessen');
+  await pr.getByLabel(T('Add own step|field')).fill('test_data_gtp_ Pflanzen giessen');
   await tap(pr.getByRole('button', { name: T('Add') }), info);
   const own = pr.locator('[data-step^="own-"]');
   await expect(own).toContainText('test_data_gtp_ Pflanzen giessen');

@@ -124,7 +124,7 @@ test('Werkzeugkasten: trip costs, PDF, photos, links also in Dokumente', async (
   await page.reload();
   await ready(page);
   await expect(page.locator('main').getByRole('combobox', { name: new RegExp(`^${de('Trip')}`) })).toBeVisible();
-  await page.getByLabel(de('Add a person')).fill('Anna');
+  await page.getByLabel(de('Add a person|field')).fill('Anna');
   await page.getByRole('button', { name: de('Add'), exact: true }).click();
   await page.getByRole('button', { name: de('Add expense') }).click();
   await page.getByLabel(de('What'), { exact: true }).fill('Hotel');
