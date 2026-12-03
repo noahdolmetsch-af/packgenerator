@@ -14,9 +14,9 @@ describe('the sidebar of the new order', () => {
     expect(sidePlaceOf('trips')).toBe('trips');
     expect(SIDE_PLACES.map((p) => p.key)).not.toContain(EQUIPMENT.key);
   });
-  it('keeps the page Ausrüstung as a chip of the tab «Sets» of Velos und Material', () => {
-    expect(PLACE_TABS.bikes.find((x) => x.key === 'sets').subs.some((x) => x.key === 'sets' && x.href === '#/equipment')).toBe(true);
-    expect(tabOf('bikes', '#/equipment')).toBe('sets');
+  it('keeps the page Hauptausrüstung as a chip of the tab Material of Velos und Material (Noah 01.12.2026: no tab «Sets»)', () => {
+    expect(PLACE_TABS.bikes.find((x) => x.key === 'gear').subs.some((x) => x.key === 'sets' && x.href === '#/equipment')).toBe(true);
+    expect(tabOf('bikes', '#/equipment')).toBe('gear');
     expect(tabOf('bikes', '#/gear')).toBe('gear');
     expect(PLACE_TABS.bikes.map((x) => x.key)).toEqual(['bikes', 'care', 'gear', 'sets']);
   });

@@ -1,0 +1,35 @@
+// Paket «Touren und Velo» (Noah 01.12.2026 «1a 2a 3a 4a 5a», 02.12.2026 «1a 2a 3a 4c», Bündelung 03.12.2026 «1a 2b 3a»)
+export default {
+  title: 'Take along, the tour page, the supply check and quick start points',
+  lead: 'Material and packing have two clear questions, the tour page shows the bike with its bags, your next race checks the supply, and the care page sets start points in a few taps.',
+  points: [
+    { text: 'The tab «Sets» is now «Take along» with the chips «Building blocks» and «Templates»; the main equipment moved to the tab Material; what was called «kit» is called «outfit»', go: { href: '#/blocks' } },
+    { text: 'The tour page draws your bike with its bags, and says «planned 20 h» for the hours you typed and «along the route» for the temperature of the route', go: null },
+    { text: 'Trips › Races › Coming: the next race has a fifth tick «Supply» with the longest stretch of the route without a shop or water; you set the limit yourself', go: { href: '#/race', steps: [{ text: 'Coming|races' }] } },
+  ],
+  small: [{ box: 'new', text: 'On a bike’s care page «Due now» stands first; the line «n parts without a start point · Go through quickly» opens one part after the other: «New, with the bike», «About a year ago» or «Don’t know»', go: { href: '#/bikes?tab=care', where: 'Shows in the parts card of a bike with two or more parts without a start point.' } }, { box: 'new', text: 'The window «Set start points quickly» has «Undo» for the last answer; «Don’t know» stores nothing', go: { href: '#/bikes?tab=care', where: 'Shows in the window «Set start points quickly».' } }, { box: 'fixed', text: 'The «?» window of blocks and templates says in one line what the difference is' }],
+  test: [
+    'Open Velos und Material: the tabs are Velos, Pflege, Material and Mitnehmen; Material ends with the chip «Hauptausrüstung», Mitnehmen has «Bausteine» and «Vorlagen».',
+    'Open the tour page of a tour that has a bike with bags: under «Gear» the drawing «Bike and bags» stands above the lines of the gear.',
+    'Go to Trips › Races and open the sample race; load its route and its stops, go back to «Coming»: the next race shows the tick «Supply». Tap «Limit: 80 km», enter 40: a longer stretch turns the tick orange.',
+    'Under Bikes › Care open a bike with parts that say «without start point» and tap «Go through quickly»; tap «New, with the bike» for the first part, then «Undo».',
+  ],
+  since: [],
+  ohneBild: 'four changes in four places (tabs of Velos und Material, tour page, race ticks, bike care); the lines lead to places that need a bike, a tour or a race with a route, so one fixed picture would show an empty page',
+  de: {
+    'Take along, the tour page, the supply check and quick start points': 'Mitnehmen, die Tour-Seite und der Versorgungs-Check',
+    'Material and packing have two clear questions, the tour page shows the bike with its bags, your next race checks the supply, and the care page sets start points in a few taps.': 'Material und Packen haben zwei klare Fragen, die Tour-Seite zeigt das Velo mit den Taschen, dein nächstes Rennen prüft die Versorgung, und die Pflege-Seite setzt Startpunkte in wenigen Tipps.',
+    'The tab «Sets» is now «Take along» with the chips «Building blocks» and «Templates»; the main equipment moved to the tab Material; what was called «kit» is called «outfit»': 'Der Reiter «Sets» heisst jetzt «Mitnehmen» mit den Chips «Bausteine» und «Vorlagen»; die Hauptausrüstung steht im Reiter Material; was «Kit» hiess, heisst «Outfit»',
+    'The tour page draws your bike with its bags, and says «planned 20 h» for the hours you typed and «along the route» for the temperature of the route': 'Die Tour-Seite zeichnet dein Velo mit den Taschen und sagt «geplant 20 h» für die Stunden, die du getippt hast, und «entlang der Route» für die Temperatur der Strecke',
+    'Trips › Races › Coming: the next race has a fifth tick «Supply» with the longest stretch of the route without a shop or water; you set the limit yourself': 'Touren › Rennen › Kommende: Das nächste Rennen hat einen fünften Haken «Versorgung» mit der längsten Strecke der Route ohne Laden oder Wasser; die Grenze stellst du selbst ein',
+    'The «?» window of blocks and templates says in one line what the difference is': 'Das «?»-Fenster von Bausteinen und Vorlagen sagt in einer Zeile, was der Unterschied ist',
+    'Open Velos und Material: the tabs are Velos, Pflege, Material and Mitnehmen; Material ends with the chip «Hauptausrüstung», Mitnehmen has «Bausteine» and «Vorlagen».': 'Öffne Velos und Material: Die Reiter sind Velos, Pflege, Material und Mitnehmen; Material endet mit dem Chip «Hauptausrüstung», Mitnehmen hat «Bausteine» und «Vorlagen».',
+    'Open the tour page of a tour that has a bike with bags: under «Gear» the drawing «Bike and bags» stands above the lines of the gear.': 'Öffne die Tour-Seite einer Tour, die ein Velo mit Taschen hat: Unter «Gepäck» steht die Zeichnung «Velo und Taschen» über den Zeilen des Gepäcks.',
+    'Go to Trips › Races and open the sample race; load its route and its stops, go back to «Coming»: the next race shows the tick «Supply». Tap «Limit: 80 km», enter 40: a longer stretch turns the tick orange.': 'Geh zu Touren › Rennen und öffne das Muster-Rennen; lade Route und Stopps, geh zurück zu «Kommende»: Das nächste Rennen zeigt den Haken «Versorgung». Tippe auf «Grenze: 80 km», gib 40 ein: Eine längere Strecke färbt den Haken orange.',
+    'On a bike’s care page «Due now» stands first; the line «n parts without a start point · Go through quickly» opens one part after the other: «New, with the bike», «About a year ago» or «Don’t know»': 'Auf der Pflege-Seite eines Velos steht «Jetzt fällig» zuerst; die Zeile «n Teile ohne Startpunkt · Schnell durchgehen» fragt Teil für Teil: «Neu, mit dem Velo», «Vor etwa einem Jahr» oder «Weiss ich nicht»',
+    'Shows in the parts card of a bike with two or more parts without a start point.': 'Zeigt sich in der Teile-Karte eines Velos mit zwei oder mehr Teilen ohne Startpunkt.',
+    'Shows in the window «Set start points quickly».': 'Zeigt sich im Fenster «Startpunkte schnell setzen».',
+    'The window «Set start points quickly» has «Undo» for the last answer; «Don’t know» stores nothing': 'Das Fenster «Startpunkte schnell setzen» hat «Rückgängig» für die letzte Antwort; «Weiss ich nicht» speichert nichts',
+    'Under Bikes › Care open a bike with parts that say «without start point» and tap «Go through quickly»; tap «New, with the bike» for the first part, then «Undo».': 'Unter Velos › Pflege ein Velo mit Teilen «ohne Startpunkt» öffnen und «Schnell durchgehen» tippen; beim ersten Teil «Neu, mit dem Velo» tippen, dann «Rückgängig».',
+  },
+};

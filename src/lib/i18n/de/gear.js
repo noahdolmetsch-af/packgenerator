@@ -255,7 +255,7 @@ export default {
   'brand, quantity, bag, role, areas, overnight sets, layers, note': "Marke, Anzahl, Tasche, Rolle, Tourarten, Übernachtungssets, Schichten, Notiz",
   // v0.23.0 (AP09): the category of an existing item can change, its ID stays
   'New category: {cat}. The ID {id} stays the same, so trips, templates, kits, bags and favourites keep this item.':
-    'Neue Kategorie: {cat}. Die ID {id} bleibt gleich, Touren, Vorlagen, Kits, Taschen und Favoriten behalten das Teil.',
+    'Neue Kategorie: {cat}. Die ID {id} bleibt gleich, Touren, Vorlagen, Outfits, Taschen und Favoriten behalten das Teil.',
   // v0.24.1 (Noah 5a): several items at once
   Select: 'Auswählen',
   '{n} selected': '{n} ausgewählt',
