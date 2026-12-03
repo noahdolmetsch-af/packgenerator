@@ -35,6 +35,7 @@ export function watchActs(rows = [], acts = [], value = null, declined = []) {
         time: e.start ?? null,
         name: e.name ?? '',
         exType: e.type ?? '',
+        ...(Number.isFinite(e.km) ? { exKm: e.km } : {}),
         kind: KIND[fitFamily(e)] ?? 'other',
         movingS: Math.round(e.min * 60),
         elapsedS: Math.round(e.min * 60),
@@ -69,7 +70,7 @@ export function watchUnits({ rows = [], activities = [], acts = [], log = [], de
   for (const w of watchActs(rows, activities, value, declined)) {
     const id = idOf(w.day, { start: w.time });
     if (logIds.has(id)) continue;
-    const k = typeOf({ name: w.name, type: w.exType });
+    const k = typeOf({ name: w.name, type: w.exType, km: w.exKm });
     const actId = k ? actFor(k.key, live, log) : null;
     if (actId && own.has(`${actId}|${w.day}`)) continue;
     const slug = String(k?.key ?? (w.name || w.exType || 'workout')).toLowerCase().replace(/[^a-z0-9]+/g, '-');

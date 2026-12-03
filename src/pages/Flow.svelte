@@ -10,7 +10,7 @@
    *   #/flow/edit/<id>   edit one sport; #/flow/new a new one (the same form, empty)
    *   #/flow/activity    hobby pages 1: suggestions, ideas and connections (pages/flow/Activity.svelte), from «Meine Sportarten»
    *   #/flow/training    «Training» TR2: every Strava activity with its heart rate zones (pages/flow/Training.svelte);
-   *                      …/a/<id> one activity (TR3, TrainingAct.svelte)
+   *                      …/a/<id> one activity (TR3, TrainingAct.svelte); …/w/<day|start|type> one workout of the Fitbit watch (TrainingWatch.svelte)
    *   #/flow/plans       «Trainingspläne»: sample plans for ultracycling, …/<id> one plan (pages/flow/TrainingPlans.svelte, lazy)
    *   #/flow/geschafft   «Geschafft» (Noah 19.11.2026 «1-5a»): the page after a tick, ?e=<entry id> (pages/flow/Geschafft.svelte, lazy)
    *   #/flow/trainingsplan  «Mein Trainingsplan» (Noah 21.11.2026 «ich möchte alle entwürfe 1-3 umsetzen», S6): plan and what you did on one page, only to look at (pages/flow/Meinplan.svelte, lazy)
@@ -142,6 +142,9 @@
 
 {#if route[0] === 'training' && route[1] === 'a'}
   {#key sub}<TrainingAct id={decodeURIComponent(route[2] ?? '')} />{/key}
+{:else if route[0] === 'training' && route[1] === 'w'}
+  <!-- «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026): one workout of the watch, loaded only when opened -->
+  {#await import('./flow/TrainingWatch.svelte') then m}{#key sub}<m.default id={decodeURIComponent(route[2] ?? '')} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 {:else if route[0] === 'training'}
   <Training {params} />
 {:else if route[0] === 'plans'}

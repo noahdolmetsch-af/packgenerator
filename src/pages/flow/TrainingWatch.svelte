@@ -1,0 +1,219 @@
+<script>
+  /**
+   * «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026 «ich war heute im gym. wo sehe ich detaillierte angaben zur einheit inkl. puls über die zeit
+   * (verlauf)», «ist mit fitbit aufgezeichnet», answered «a»): one workout of the Fitbit watch, #/flow/training/w/<day|start|type>. Its numbers (what the
+   * watch wrote: length, calories, mean pulse, steps, distance), the time in the five heart rate zones and the pulse over the time. The pulse curve
+   * comes from Google Health when the page opens (api/google?step=hr-curve) and is kept on this device, so it shows offline and is fetched once.
+   * The same session on Strava has its own page (a link says so). Observation only: no value is rated. Pure parts: flow/uhrkurve.js.
+   */
+  import { liveQuery } from 'dexie';
+  import { RefreshCw } from '@lucide/svelte';
+  import Crumb from '../../lib/flow/kit/Crumb.svelte';
+  import Sec from '../../lib/flow/kit/Sec.svelte';
+  import PageHead from '../../lib/ui/PageHead.svelte';
+  import Empty from '../../lib/ui/Empty.svelte';
+  import HrCurve from '../../lib/training/act/HrCurve.svelte';
+  import ZoneRows from '../../lib/training/act/ZoneRows.svelte';
+  import { db } from '../../lib/db.js';
+  import { call } from '../../lib/health.js';
+  import { zones } from '../../lib/strava/zones.svelte.js';
+  import { STRAVA_HASH } from '../../lib/strava/client.svelte.js';
+  import { FITBIT_HASH } from '../../lib/health/client.svelte.js';
+  import { HEALTH_FEEL_KEY } from '../../lib/flow/healthfeel.js';
+  import { parseId, workoutOf, loadCurve, curveZones, sameOnStrava, stravaOfDay, watchTitle } from '../../lib/flow/uhrkurve.js';
+  import { actName } from '../../lib/flow/ui.svelte.js';
+  import { actHref } from '../../lib/strava/acthref.js';
+  import { rideTimeS } from '../../lib/review/fmt.js';
+  import { t, num, locale } from '../../lib/i18n.svelte.js';
+
+  let { id = '' } = $props();
+  const p = $derived(parseId(id));
+
+  // the day row and the corrections, live: the page also works for a workout the watch wrote a moment ago
+  const rowQ = $derived(p ? liveQuery(async () => [(await db.healthDays.get(p.date)) ?? null, (await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null]) : null);
+  const row = $derived($rowQ?.[0] ?? null);
+  const w = $derived(p && row ? workoutOf(id, row, $rowQ?.[1] ?? null) : null);
+  const loaded = $derived($rowQ !== undefined);
+
+  // the same session on Strava (the Strava page is the better one, the watch's curve stays here to compare)
+  let stravaActs = $state([]);
+  $effect(() => {
+    if (!p) return;
+    stravaOfDay(db, p.date).then((l) => (stravaActs = l), () => (stravaActs = []));
+  });
+  const onStrava = $derived(p && w ? sameOnStrava(p.date, w, stravaActs) : null);
+
+  // the pulse curve: kept on the device, else asked from the server once
+  let cur = $state({ state: 'wait' });
+  let asked = '';
+  const fetchCurve = (force = false) => {
+    if (!p || !w) return;
+    cur = { state: 'wait' };
+    loadCurve(db, p.date, w, { call, force }).then((r) => (cur = r));
+  };
+  $effect(() => {
+    if (!w || asked === id) return;
+    asked = id;
+    fetchCurve();
+  });
+
+  const secs = $derived(cur.state === 'ok' ? curveZones(cur, zones.bounds) : null);
+  const avg = $derived(cur.state === 'ok' ? cur.avg : (w?.hr ?? null));
+  const longDay = $derived(p ? new Date(`${p.date}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }) : '');
+  // called like the person's activity («Indoor-Velo», Noah 01.12.2026); the watch's word («Spinning») stands beside the day
+  const myActsQ = liveQuery(() => db.flowActs.toArray());
+  const named = $derived(w ? watchTitle(w, $myActsQ ?? [], actName, t('Workout')) : { title: '', sub: '' });
+  const title = $derived(named.title);
+  const source = $derived(zones.source === 'own' ? t('your own zones') : zones.source === 'strava' ? t('your zones from Strava') : t('standard zones (maximum heart rate {n})', { n: 190 }));
+  const errText = $derived(
+    cur.state !== 'error'
+      ? ''
+      : cur.code === 'unauthorized'
+        ? t('Connect Strava once on this device: its key shows the server that this is your device.')
+        : cur.code === 'network' || cur.code === 'timeout'
+          ? t('No connection just now. The heart rate over time comes when you are online.')
+          : cur.code === 'not_connected' || cur.code === 'google_login_needed'
+            ? t('Fitbit is not connected (any more). Connect it again under Ich › Fitbit.')
+            : t('The heart rate over time could not be fetched just now.'),
+  );
+</script>
+
+<div class="tw">
+  <header class="ph">
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training?view=list', label: t('Training|tab') }]} here={title} />
+    {#if w}<PageHead {title} sub={[`${longDay}, ${w.start ?? ''}`.replace(/, $/, ''), named.sub, t('From your Fitbit watch')].filter(Boolean).join(' · ')} />{/if}
+  </header>
+
+  {#if !loaded}
+    <p class="hint" role="status">{t('Loading …')}</p>
+  {:else if !w}
+    <Empty text={t('This workout is not here (any more).')} action={{ label: t('All activities'), href: '#/flow/training?view=list' }} />
+  {:else}
+    <div class="lay">
+      <div class="col">
+        <div class="card vals num" data-section="values">
+          <span data-val="min"><b>{rideTimeS(Math.round(w.min * 60))}</b><small>{t('Time|duration')}</small></span>
+          {#if Math.round(w.km * 10) > 0}<span data-val="km"><b>{num(w.km)} km</b><small>{t('Distance')}</small></span>{/if}
+          {#if w.hm}<span data-val="hm"><b>{num(w.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
+          {#if avg != null}<span data-val="hr"><b>{avg}{cur.state === 'ok' && cur.max ? ` / ${cur.max}` : ''}</b><small>{cur.state === 'ok' && cur.max ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
+          {#if w.kcal}<span data-val="kcal"><b>{num(w.kcal)}</b><small>kcal</small></span>{/if}
+          {#if w.azm}<span data-val="azm"><b>{num(w.azm)}</b><small>{t('Active zone minutes')}</small></span>{/if}
+          {#if w.steps}<span data-val="steps"><b>{num(w.steps)}</b><small>{t('Steps')}</small></span>{/if}
+        </div>
+
+        {#if onStrava}
+          <a class="card same" href={actHref(onStrava.id)} data-same-strava>
+            <span>{t('The same session is on Strava.')}</span>
+            <b>{t('Open the activity')}</b>
+          </a>
+        {/if}
+
+        <Sec id="zones-h" title={t('Time in heart rate zones')} sub={source} more={{ label: t('change zones'), href: '#/flow/training?zones=1' }}>
+          <div class="card zones" data-section="zone-time">
+            {#if secs}
+              <ZoneRows {secs} bounds={zones.bounds} />
+            {:else if cur.state === 'wait'}
+              <p class="hint" role="status">{t('Fetching the heart rate …')}</p>
+            {:else}
+              <p class="hint">{t('Your watch has no pulse values for this time yet. They come once the watch has synced.')}</p>
+            {/if}
+          </div>
+        </Sec>
+
+        {#if cur.state === 'ok'}
+          <HrCurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
+        {:else if cur.state !== 'wait'}
+          <Sec id="curve-h" title={t('Heart rate over time')}>
+            <div class="card nocurve" data-section="curve-missing">
+              <p class="hint" role="status">{errText || t('Your watch has no pulse values for this time yet. They come once the watch has synced.')}</p>
+              {#if cur.state === 'error' && cur.code === 'unauthorized'}
+                <a class="btn" href={STRAVA_HASH} data-curve-connect>{t('To Strava')}</a>
+              {:else if cur.state === 'error' && (cur.code === 'not_connected' || cur.code === 'google_login_needed')}
+                <a class="btn" href={FITBIT_HASH} data-curve-connect>{t('To Fitbit')}</a>
+              {:else}
+                <button type="button" class="btn" onclick={() => fetchCurve(true)} data-curve-again><RefreshCw size={16} aria-hidden="true" />{t('Try again')}</button>
+              {/if}
+            </div>
+          </Sec>
+        {/if}
+      </div>
+    </div>
+    <p class="kd">{t('Only looking: the watch recorded this workout, nothing here is rated or changed.')}</p>
+  {/if}
+</div>
+
+<style>
+  .tw {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    max-width: 1240px;
+    margin: 0 auto;
+    min-width: 0;
+  }
+  .tw :global(.pagehead) {
+    margin: 0;
+  }
+  .lay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .lay {
+      grid-template-columns: minmax(0, 1.4fr);
+    }
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    min-width: 0;
+  }
+  .vals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    padding: 16px;
+  }
+  .vals span {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+  .vals b {
+    font: 700 var(--fs-sub) / 1.25 var(--font-body);
+  }
+  .vals small {
+    color: var(--ink-2);
+    font-size: var(--fs-tiny);
+  }
+  .zones,
+  .nocurve {
+    padding: 14px 20px;
+  }
+  .same {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 20px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .hint,
+  .kd {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .hint {
+    margin: 0 0 10px;
+  }
+  .kd {
+    margin: 0;
+  }
+</style>

@@ -39,6 +39,8 @@ export const FITBIT_TYPES = [
   { key: 'outdoorbike', label: 'Outdoor bike|fbtype', ids: [1071], names: ['outdoor bike', 'radfahren im freien'], acts: ['bike'], words: /velo|bike|cycl|radfahr/i },
   { key: 'bike', label: 'Bike|fbtype', ids: [90001], names: ['bike', 'biking', 'cycling', 'radfahren'], acts: ['bike'], words: /velo|bike|cycl|radfahr/i },
   { key: 'spinning', label: 'Spinning|fbtype', ids: [55001], names: ['spinning', 'indoor bike', 'indoor cycling'], acts: ['spin'], words: /spin|indoor/i },
+  // a ride the watch recorded as «Bike» without a distance is a ride indoors (Zwift, a roller): it counts for «Indoor ride» (Noah 01.12.2026, fitbittraining.js typeOf)
+  { key: 'indoorbike', label: 'Indoor bike|fbtype', ids: [], names: [], acts: ['spin'], words: /spin|indoor/i },
   { key: 'yoga', label: 'Yoga|fbtype', ids: [52000], names: ['yoga'], acts: ['yoga'], words: /yoga/i },
   { key: 'weights', label: 'Weights|fbtype', ids: [2131], names: ['weights', 'weight training', 'gewichte', 'krafttraining'], acts: ['gym'], words: /\bgym\b|kraft|fitness|weights/i },
   { key: 'workout', label: 'Workout|fbtype', ids: [3000], names: ['workout', 'training'], acts: ['gym'], words: /\bgym\b|kraft|fitness/i },

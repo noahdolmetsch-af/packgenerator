@@ -14,7 +14,7 @@ export function stravaFacts(a, t, num) {
   if (!a) return [];
   const out = [];
   const min = a.movingS > 0 ? Math.round(a.movingS / 60) : 0;
-  if (a.km > 0) out.push(`${num(round1(a.km))} km`);
+  if (round1(a.km) > 0) out.push(`${num(round1(a.km))} km`);
   if (min > 0) out.push(t('{n} min', { n: min }));
   if (a.km > 0 && a.movingS > 0) {
     if (FOOT.has(a.type)) out.push(t('Pace {n} min/km', { n: clock(a.movingS / a.km) }));
@@ -32,7 +32,8 @@ export function stravaFacts(a, t, num) {
 export function healthFacts(e, t, num) {
   if (!e) return [];
   const out = [];
-  if (e.km > 0) out.push(`${num(round1(e.km))} km`);
+  // a distance that rounds to 0 («0 km» on a spinning workout, Noah 01.12.2026) is no distance
+  if (round1(e.km) > 0) out.push(`${num(round1(e.km))} km`);
   if (e.min > 0) out.push(t('{n} min', { n: Math.round(e.min) }));
   if (e.km > 0 && e.min > 0 && /run|walk|hik/i.test(String(e.type ?? ''))) out.push(t('Pace {n} min/km', { n: clock((e.min * 60) / e.km) }));
   if (e.hm > 0) out.push(t('{n} m up', { n: num(Math.round(e.hm)) }));
