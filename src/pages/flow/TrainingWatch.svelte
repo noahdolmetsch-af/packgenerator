@@ -200,7 +200,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 12px 20px;
     color: var(--ink);
     text-decoration: none;
