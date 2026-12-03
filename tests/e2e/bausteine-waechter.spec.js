@@ -160,7 +160,12 @@ test('Bausteine-Waechter: Velo-Wahl, Knopfwort, leere Listen und Titel auf jeder
     await page.locator('main').waitFor({ timeout: 20_000 });
     await page.waitForFunction(() => { const m = document.querySelector('main'); return !!m && m.innerText.trim().length > 0 && !m.querySelector('[aria-busy="true"]'); }, null, { timeout: 20_000 }).catch(() => {});
     await page.evaluate(() => scrollTo(0, 0));
-    const m = await messen(page);
+    let m = await messen(page);
+    // A page may still be drawing its data: a sentence with the class «none» or «quiet» stands until the data is in. A finding on an address that is not on a list counts only when it stays, so measure again until it is gone (a real problem is still reported after the poll).
+    const offenHier = (x) => (LOSE_OFFEN.includes(hash) ? 0 : x.lose.length) + (LEER_OFFEN.includes(hash) ? 0 : x.leer.filter((e) => !e.aktion).length);
+    if (offenHier(m) > 0) {
+      await expect.poll(async () => { m = await messen(page); return offenHier(m); }, { timeout: 8000, intervals: [250, 500, 1000] }).toBe(0).catch(() => {});
+    }
     if (m.chips.length > 1) velo.push(`${hash}: ${m.chips.length} Velo-Reihen`);
     for (const c of m.chips) {
       if (m.titelY != null && c.y - m.titelY > 420) velo.push(`${hash}: Velo-Reihe weit unten (${c.y - m.titelY} px unter dem Titel)`);
