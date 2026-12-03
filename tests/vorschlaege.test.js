@@ -5,6 +5,7 @@ import { daysOf, joinStages, MAX_STAGES } from '../src/lib/vorschlaege/tage.js';
 import KANTONE from '../src/lib/vorschlaege/data/kantone.js';
 import { kmMarks, stepFor, lineKm, pointAtKm, nearestOnLine } from '../src/lib/spur/kmmarks.js';
 import { fineOfTour, coarseOfTour, kmsOf, steepest, stretchOf } from '../src/lib/vorschlaege/steil.js';
+import { sortTours, SORTS } from '../src/lib/vorschlaege/sortieren.js';
 import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP, LEAVE_MS } from '../src/lib/vorschlaege/karte.js';
 import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
 import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesForTour } from '../src/lib/vorschlaege/planen.js';
@@ -1087,5 +1088,40 @@ describe('Tourenvorschläge: Touren aus OpenStreetMap', () => {
       expect(x.region).toMatch(/^[a-z]{2}$/);
       expect(sourceUrl(x)).toBe(`https://www.openstreetmap.org/relation/${x.rel}`);
     }
+  });
+});
+
+describe('Tourenvorschläge: Sortieren (Noah 30.11.2026)', () => {
+  const mk = (id, km, up, x) => ({ id, km, up, lenM: km * 1000, kind: 'loop', line: [[47.0, 8.0], [47.0 + km / 200, 8.0]], ...x });
+  const A = mk('a', 60, 1500);
+  const B = mk('b', 20, 500);
+  const C = mk('c', 40, 900);
+  it('Länge: die kürzeste Tour zuerst, gleiche behalten ihre Reihenfolge', () => {
+    expect(sortTours([A, B, C], 'length').map((x) => x.id)).toEqual(['b', 'c', 'a']);
+    const D = mk('d', 20, 500);
+    expect(sortTours([D, B], 'length').map((x) => x.id)).toEqual(['d', 'b']);
+  });
+  it('Standard ändert nichts und die Eingabe bleibt unverändert', () => {
+    const input = [A, B, C];
+    expect(sortTours(input, 'default').map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    sortTours(input, 'length');
+    expect(input.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    expect(SORTS[0]).toBe('default');
+  });
+  it('Anreise: die Tour mit der kürzesten Anreise von zu Hause zuerst', () => {
+    const near = mk('near', 30, 700, { line: [[47.0, 8.0], [47.1, 8.0]] });
+    const far = mk('far', 30, 700, { line: [[46.0, 9.0], [46.1, 9.0]] });
+    expect(sortTours([far, near], 'travel', { home: { lat: 47.0, lon: 8.0 }, mode: 'pt' }).map((x) => x.id)).toEqual(['near', 'far']);
+  });
+  it('Passt heute: Machbares zuerst, dann das, was die freie Zeit am besten füllt', () => {
+    const win = { hours: 4, start: 0, end: 0 };
+    const long = mk('long', 90, 2500);
+    const mid = mk('mid', 35, 800);
+    const out = sortTours([long, mid], 'fit', { win, level: 'normal', home: { lat: 47.0, lon: 8.0 } }).map((x) => x.id);
+    expect(out[0]).toBe('mid');
+  });
+  it('Neuland: der grösste Anteil neuer Strecke zuerst, ohne Anteil zuletzt', () => {
+    const share = { a: 0.2, b: 0.9 };
+    expect(sortTours([A, B, C], 'neu', { shareOf: (x) => share[x.id] ?? null }).map((x) => x.id)).toEqual(['b', 'a', 'c']);
   });
 });
