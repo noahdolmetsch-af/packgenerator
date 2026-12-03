@@ -203,7 +203,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .t-kopf,
   .t-verlauf {
@@ -249,7 +249,7 @@
   }
   .t-schieber input[type='range'] {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     accent-color: var(--accent);
   }
   .t-knoepfe {
@@ -277,7 +277,7 @@
   }
   .t-chip {
     flex: 0 0 auto;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

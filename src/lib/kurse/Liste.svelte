@@ -248,7 +248,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -293,7 +293,7 @@
     grid-template-columns: minmax(0, 1fr) 72px auto;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) 0;
     color: inherit;
     text-decoration: none;

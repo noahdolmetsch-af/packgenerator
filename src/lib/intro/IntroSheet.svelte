@@ -98,7 +98,7 @@
     gap: 6px;
   }
   .oacts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .jl {
     margin: 0;
@@ -173,7 +173,7 @@
   .links .lk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

@@ -84,7 +84,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font-size: var(--fs-small);
     font-weight: 600;
