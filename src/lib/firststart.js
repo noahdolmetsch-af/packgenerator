@@ -17,7 +17,7 @@ import { restoreBackup, APP_ID } from './backup.js';
 import { SCHEMA_VERSION } from './db.js';
 import { blocksAfterImport } from './updates.js';
 import { seedActs, newEntry } from './flow.js';
-import { seedTemplates } from './flowmed.js';
+import { seedTemplates, seedTemplates2 } from './flowmed.js';
 import { WALK } from './flowtiles.js';
 import { addDays } from './play.js';
 import { readCfg } from './sync/engine.js';
@@ -204,7 +204,7 @@ export async function isFresh(db) {
     const seeds = new Set([...seedIds(), WALK.id]);
     if (!(await db.flowActs.toArray()).every((a) => seeds.has(a.id))) return false;
     // The meditation templates the app puts in by itself (Heute shows meditation since 0.180), never used
-    const tpls = new Set(seedTemplates().map((x) => x.id));
+    const tpls = new Set([...seedTemplates(), ...seedTemplates2()].map((x) => x.id));
     return (await db.flowTemplates.toArray()).every((x) => tpls.has(x.id) && !x.usedAt);
   } catch {
     return false;

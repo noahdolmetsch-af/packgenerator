@@ -20,6 +20,7 @@ export const LINKS_KEY = 'flow.medLinks';
 export const SOUND_KEY = 'flow.medSound';
 export const CHALLENGE_KEY = 'flow.medChallenge';
 export const MED_SEED_KEY = 'flow.medSeed';
+export const MED_SEED2_KEY = 'flow.medSeed2';
 
 /* ---------- kinds (Arten) ---------- */
 /** Twelve kinds as a start (names in English, German via t()). */
@@ -69,10 +70,28 @@ export const SEED_TEMPLATES = [
   { id: 'tpl-sit45', name: 'Sitting 45 irregular', nameDe: 'Sitzen 45 unregelmässig', art: 'aware', minutes: 45, bowl: { mode: 'marks', marks: [{ sec: 180 }, { sec: 600 }, { sec: 1110 }, { sec: 1800 }, { sec: 2520 }] }, sound: 'bowlHigh' },
   { id: 'tpl-morning20', name: 'Morning 20', nameDe: 'Morgen 20', art: 'count', minutes: 20, bowl: { mode: 'every', every: 5 }, sound: 'bowlLow' },
 ];
+/**
+ * Two more suggestions (Noah 01.12.2026 «Ohne Ende und Sanduhr»): a fixed time with the hourglass and a gong only at the end,
+ * and a session without an end with a gong every 10 minutes. They come once for a user who already has templates
+ * (marker MED_SEED2_KEY), deletable like the others.
+ */
+export const SEED_TEMPLATES_2 = [
+  { id: 'tpl-glass20', name: 'Sand timer 20', nameDe: 'Sanduhr 20', minutes: 20, bowl: { mode: 'none', start: false }, sound: 'bowlHigh', clock: { view: 'glass' } },
+  { id: 'tpl-open10', name: 'No end · every 10', nameDe: 'Ohne Ende · alle 10', open: true, minutes: 20, bowl: { mode: 'every', every: 10, start: true }, sound: 'bowlLow', clock: { view: 'digits' } },
+];
+export const seedTemplates2 = (actId = 'meditation') => SEED_TEMPLATES_2.map((x) => tplOf({ ...x, actId }, actId));
+/** The «Vorlauf» (seconds before the first sound, to sit down) offered; 0 = off. */
+export const LEADS = [0, 10, 20, 30];
+export const leadOf = (v) => (LEADS.includes(Number(v)) ? Number(v) : 0);
+/** How long a session without an end may run before the app asks «Läuft noch?» again after the page was away (minutes). */
+export const OPEN_FORGOT_MIN = 90;
 /** A stored template made whole. */
 export function tplOf(v, actId = 'meditation') {
   const o = v && typeof v === 'object' ? v : {};
-  const b = bowlOf({ ...(o.bowl ?? {}), ends: true });
+  const open = o.open === true;
+  const b0 = bowlOf({ ...(o.bowl ?? {}), ends: true });
+  // without an end only «none» and «every» make sense (marks and random need an end)
+  const b = open && b0.mode !== 'every' ? { ...b0, mode: 'none' } : b0;
   return {
     id: String(o.id ?? ''),
     actId: o.actId ?? actId,
@@ -80,7 +99,10 @@ export function tplOf(v, actId = 'meditation') {
     nameDe: o.nameDe ? String(o.nameDe) : null,
     art: o.art ? String(o.art) : null,
     minutes: Math.max(1, Math.min(600, Math.round(Number(o.minutes) || 20))),
-    bowl: { mode: b.mode, every: b.every, count: b.count, marks: b.marks },
+    open,
+    lead: leadOf(o.lead),
+    clock: o.clock && typeof o.clock === 'object' ? clockPrefOf(o.clock) : null,
+    bowl: { mode: b.mode, every: b.every, count: b.count, marks: open ? [] : b.marks, start: b.start },
     sound: soundOk(o.sound, DEFAULT_SOUND),
     endSound: soundOk(o.endSound, DEFAULT_END_SOUND),
     usedAt: o.usedAt ?? null,
@@ -96,9 +118,13 @@ export const newTplId = (now = Date.now()) => `tpl-${now.toString(36)}-${Math.ra
  * What a bowl setting says in short: { key, vars } for t(): «alle 5:00», «eigene Marken», «zufällig»,
  * «nur Anfang und Ende».
  */
-export function bowlWords(bowl) {
+export function bowlWords(bowl, open = false) {
   const b = bowlOf(bowl);
   if (b.mode === 'every') return { key: 'every {t}', vars: { t: `${b.every}:00` } };
+  if (b.mode !== 'marks' && b.mode !== 'random') {
+    if (open) return b.start ? { key: 'only at the start', vars: {} } : { key: 'off', vars: {} };
+    if (!b.start) return { key: 'only at the end', vars: {} };
+  }
   if (b.mode === 'marks') return b.marks.length ? { key: '{n} own marks', vars: { n: b.marks.length } } : { key: 'only start and end', vars: {} };
   if (b.mode === 'random') return { key: '{n} at random', vars: { n: b.count } };
   return { key: 'only start and end', vars: {} };
@@ -135,8 +161,9 @@ export const marksText = (marks = []) =>
     .map((m) => String(Math.round((m.sec / 60) * 10) / 10).replace('.', ','))
     .join(', ');
 /** The suggested template name: the kind (or «Meditation»), the minutes and the sounds in between. */
-export function tplSuggestion({ kind = '', minutes = 20, bowl = null }) {
+export function tplSuggestion({ kind = '', minutes = 20, bowl = null, open = false }) {
   const b = bowlOf(bowl);
+  if (open) return { head: kind || 'Meditation', key: b.mode === 'every' ? 'no end, every {n} min' : 'no end', vars: b.mode === 'every' ? { n: b.every } : {} };
   const head = `${kind || 'Meditation'} ${Math.round(Number(minutes) || 20)}`;
   if (b.mode === 'every') return { head, key: 'every {n} min', vars: { n: b.every } };
   if (b.mode === 'random') return { head, key: 'sounds at random', vars: {} };
@@ -158,9 +185,9 @@ export function clockPrefOf(v) {
  */
 export function lastSession(sessions = [], log = [], actId = 'meditation') {
   const s = sessions.filter((x) => x.actId === actId).sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''))[0];
-  if (s) return { min: Math.max(1, Math.round(Number(s.min) || 1)), art: s.art ?? null, tplId: s.tplId ?? null, bowl: s.bowl ? bowlOf(s.bowl) : { mode: 'marks', marks: marksOf(s.marks) }, sound: soundOk(s.sound), endSound: soundOk(s.endSound, DEFAULT_END_SOUND), at: s.at, day: s.day, place: s.place ?? null, target: s.target ?? s.min };
+  if (s) return { min: Math.max(1, Math.round(Number(s.min) || 1)), art: s.art ?? null, tplId: s.tplId ?? null, bowl: s.bowl ? bowlOf(s.bowl) : { mode: 'marks', marks: marksOf(s.marks) }, sound: soundOk(s.sound), endSound: soundOk(s.endSound, DEFAULT_END_SOUND), at: s.at, day: s.day, place: s.place ?? null, target: s.target ?? s.min, open: s.open === true };
   const e = log.filter((x) => x.actId === actId && Number(x.min) > 0).sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''))[0];
-  return e ? { min: Math.round(Number(e.min)), art: null, tplId: null, bowl: bowlOf(null), sound: DEFAULT_SOUND, endSound: DEFAULT_END_SOUND, at: e.at, day: e.day, place: null, target: Math.round(Number(e.min)) } : null;
+  return e ? { min: Math.round(Number(e.min)), art: null, tplId: null, bowl: bowlOf(null), sound: DEFAULT_SOUND, endSound: DEFAULT_END_SOUND, at: e.at, day: e.day, place: null, target: Math.round(Number(e.min)), open: false } : null;
 }
 /** The newest sessions (log entries joined with their details), newest first. */
 export function recentSessions(log = [], sessions = [], actId = 'meditation', n = 10) {
@@ -223,7 +250,7 @@ export function weekMinutes(log = [], actId, today, n = 8) {
 export function challenge({ log = [], actId = 'meditation', today, seen = null }) {
   if (seen?.off && seen.day === today) return null;
   const mins = log.filter((e) => e.actId === actId && Number(e.min) > 0 && e.day);
-  const before = mins.filter((e) => e.day < today);
+  const before = mins.filter((e) => e.day < today && !e.open); // a session without an end is no best time
   if (before.length < 3) return null;
   const best = Math.max(...before.map((e) => Number(e.min)));
   if (best < 10) return null;
@@ -283,11 +310,16 @@ export const linksOf = (v) => (Array.isArray(v) ? v.filter((l) => l && l.id && /
 
 /* ---------- the session (B7) ---------- */
 /** What a session starts with: the timer extras for flowtimer.js (marks, sounds, the session's facts). */
-export function sessionPlan({ minutes, bowl, sound, endSound, art = null, tplId = null, name = null, place = null }) {
-  const b = bowlOf({ ...bowlOf(bowl), ends: true });
+export function sessionPlan({ minutes, bowl, sound, endSound, art = null, tplId = null, name = null, place = null, open = false, lead = 0, clock = null }) {
+  const b0 = bowlOf({ ...bowlOf(bowl), ends: true });
+  // «Ohne Ende»: no end gong, only the start and every N minutes
+  const b = open ? { ...b0, ends: false, mode: b0.mode === 'every' ? 'every' : 'none', marks: [] } : b0;
   return {
     minutes: Math.max(1, Math.round(Number(minutes) || 20)),
     bowl: b,
+    open: !!open,
+    lead: leadOf(lead),
+    clock: clock ? clockPrefOf(clock) : null,
     extra: {
       session: { art, tplId, name, place },
       bowl: b,
@@ -309,9 +341,9 @@ export function sessionRecords(tm, elapsed, now, day) {
   const at = new Date(tm.startedAt).toISOString();
   const min = Math.max(1, Math.round(elapsed / 60));
   const d = day(tm.startedAt);
-  const between = (tm.bowls ?? []).filter((s) => s > 0 && s < tm.targetSec);
+  const between = tm.open ? [] : (tm.bowls ?? []).filter((s) => s > 0 && s < tm.targetSec);
   const own = new Map((tm.marks ?? []).map((m) => [m.sec, m.sound]));
-  const entry = { id, actId: tm.actId, day: d, at, n: 1, min, via: 'timer' };
+  const entry = { id, actId: tm.actId, day: d, at, n: 1, min, via: 'timer', ...(tm.open ? { open: true } : {}) };
   const session = {
     id,
     actId: tm.actId,
@@ -319,7 +351,8 @@ export function sessionRecords(tm, elapsed, now, day) {
     at,
     endAt: new Date(now).toISOString(),
     min,
-    target: Math.round(tm.targetSec / 60),
+    target: tm.open ? null : Math.round(tm.targetSec / 60),
+    ...(tm.open ? { open: true } : {}),
     art: tm.session.art ?? null,
     tplId: tm.session.tplId ?? null,
     place: tm.session.place ?? null,
@@ -399,12 +432,13 @@ export function compareSession(log = [], actId, id, today) {
   const me = mine.find((e) => e.id === id);
   const min = Math.round(Number(me?.min) || 0);
   const others = mine.filter((e) => e.id !== id && Number(e.min) > 0);
+  const fixed = others.filter((e) => !e.open);
   const avg = others.length ? Math.round(others.reduce((s, e) => s + Number(e.min), 0) / others.length) : null;
   const w0 = weekStart(today);
   const sumIn = (from, to) => Math.round(mine.filter((e) => e.day >= from && e.day < to).reduce((s, e) => s + (Number(e.min) || 0), 0));
-  const before = others.filter((e) => !me || (e.at ?? e.day) < (me.at ?? me.day));
+  const before = fixed.filter((e) => !me || (e.at ?? e.day) < (me.at ?? me.day));
   const best = before.length ? Math.max(...before.map((e) => Number(e.min))) : null;
-  return { min, avg, week: sumIn(w0, addDays(w0, 7)), lastWeek: sumIn(addDays(w0, -7), w0), best, isBest: best != null && min > best };
+  return { min, avg, week: sumIn(w0, addDays(w0, 7)), lastWeek: sumIn(addDays(w0, -7), w0), best, isBest: best != null && !me?.open && min > best };
 }
 
 /**
@@ -455,7 +489,7 @@ export function nextUp({ log = [], tpls = [], session, today }) {
   }
   const own = tpls.find((x) => x.id === session.tplId);
   if (own) return { day, time, minutes: own.minutes, tplId: own.id, art: session.art ?? own.art ?? null, why: 'same' };
-  return { day, time, minutes: Math.max(1, Number(session.target) || min || 20), tplId: null, art: session.art ?? null, why: 'same' };
+  return { day, time, minutes: Math.max(1, Number(session.target) || (session.open ? 20 : min) || 20), tplId: null, art: session.art ?? null, why: 'same' };
 }
 
 /** Text for a calendar file: backslash, semicolon, comma and line breaks escaped. */

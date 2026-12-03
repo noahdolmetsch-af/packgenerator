@@ -62,7 +62,7 @@
   import { timedrag } from '../../lib/ui/timedrag.js';
   import { needsSheet as needsUnitSheet, removeUnitEntries } from '../../lib/flow/unitdone.js';
   import { UNIT_NAME, whyOf, timeChoices, lengthOf } from '../../lib/training/wochenplan-text.js';
-  import { toMin, fmtMin, sortRows, busyOf, freeSlot } from '../../lib/training/zeitplan.js';
+  import { toMin, fmtMin, sortRows, busyOf, freeSlot, joinAllDay } from '../../lib/training/zeitplan.js';
 
   let { acts = [] } = $props();
 
@@ -288,12 +288,14 @@
   // weekly plan (dashed) and the dates with their time; the free slot of the day is the button to plan a session.
   const srcQ = weekQuery(today);
   const dateSrc = $derived($srcQ);
-  const weekDates = $derived(
+  const weekDatesRaw = $derived(
     dateSrc
       ? buildWeek({ ...dateSrc, forecast: null, hide: [], monday, today, goalHours: null, actName: (id) => id })
-          .days.map((d) => ({ day: d.day, rows: d.entries.filter((e) => e.kind === 'date').map((e) => ({ key: e.id, title: e.sub?.src === 'spielerplus' && e.sub.name ? `${e.sub.name} · ${e.title}` : e.title, time: e.time || '', mins: e.sub?.mins ?? 60 })) }))
+          .days.map((d) => ({ day: d.day, rows: d.entries.filter((e) => e.kind === 'date').map((e) => ({ key: e.id, allDay: !!e.allDay, title: e.sub?.src === 'spielerplus' && e.sub.name ? `${e.sub.name} · ${e.title}` : e.title, time: e.time || '', mins: e.sub?.mins ?? 60 })) }))
       : [],
   );
+  // Noah 01.12.2026 «alles andere prüfen»: an all-day entry that lasts several days (a trip, a day off) stands once, on its first day, with «Fri–Sun» behind it, not on every day
+  const weekDates = $derived(joinAllDay(weekDatesRaw, (from, to) => `${fmt(from, { weekday: 'short' })}–${fmt(to, { weekday: 'short' })}`));
   const wpQ = liveQuery(async () => (await db.settings.get(WEEKPLAN_KEY))?.value ?? null);
   const wlQ = liveQuery(async () => (await db.settings.get(WEEKLOG_KEY))?.value ?? null);
   // ONE hours goal (Noah 26.11.2026): the weekly plan's hours when a plan is saved, else the training goal's while its day has not passed
@@ -327,6 +329,8 @@
   });
   // meditation and stretching: small ones, only a tick (they do not take a place of the day)
   const quietOf = (d) => (wpWeek ? wpWeek.wk.units.filter((u) => quiet(u) && shiftDay(monday, u.d) === d) : []);
+  // Noah 01.12.2026 «Reihenfolge der Zeiten»: the small ones stand in the day by their time too (06:45 meditation above the 10:00 session); the free slot ignores them
+  const listRows = (d) => sortRows([...dayRows(d), ...quietOf(d).map((u) => ({ row: 'quiet', key: u.id, time: u.t, unit: u }))]);
   // Noah 23.11.2026 «4a»: «planned 19:20 of 15 h» counts everything the week holds: the days by hand and from TrainingPeaks, the suggestions of the
   // weekly plan and the team dates; the goal is the one of the weekly plan (its own goal in a week with TrainingPeaks or team dates)
   const weekAll = $derived.by(() => {
@@ -635,7 +639,11 @@
 
   // the look back: six weeks up to the shown one
   const weeks = $derived(
-    Array.from({ length: 6 }, (_, i) => shiftDay(monday, (i - 5) * 7)).map((m) => ({ m, kw: isoWeek(m), ...weekNumbers(acts, plan, m, zones.bounds) })),
+    Array.from({ length: 6 }, (_, i) => shiftDay(monday, (i - 5) * 7)).map((m) => {
+      const w = weekNumbers(acts, plan, m, zones.bounds);
+      // the shown week plans what its card says (the suggestions of the weekly plan too), so card and look back name the same hours
+      return { m, kw: isoWeek(m), ...w, planned: m === monday ? weekAll.mins : w.planned };
+    }),
   );
   // Impeccable runde 2 (onboard): six empty weeks get one sentence and the way to Strava instead of an empty chart
   const backEmpty = $derived(weeks.every((w) => !w.secs && !w.planned));
@@ -769,11 +777,18 @@
                   {@const z = mainZone(zoneSecs(a.hist, zones.bounds))}
                   <a class="ch done" href="#/flow/training/a/{encodeURIComponent(a.id)}" data-done={a.id}><KindIcon kind={a.kind} size={14} /><span class="cn">{stravaName(a.name) || t(typeKey(a.type))}</span><span class="num">· {rideTimeS(a.movingS)}</span>{#if z != null}<i class="zt z{z + 1}">Z{z + 1}</i>{/if}<Check size={14} aria-hidden="true" /></a>
                 {/each}
-                {#each dayRows(d) as r (`${r.row}:${r.id ?? r.key}`)}
+                {#each listRows(d) as r (`${r.row}:${r.id ?? r.key}`)}
                   {#if r.row === 'plan'}
                     {@const s = r}
                     {@const by = doneOf(s, done)}
                     <button type="button" class="ch plan" class:ok={by} class:td-lift={pulled?.id === s.id} style:transform={pulled?.id === s.id ? `translateY(${pulled.dy}px)` : undefined} onclick={() => edit(s)} data-planned={s.id} use:timedrag={{ day: d, enabled: !by && s.src !== 'tp' && !s.team, whole: true, onpreview: pullPreview(s), oncommit: pullSession(s) }}>{#if s.time}<span class="tm num">{s.time}</span>{/if}<KindIcon kind={s.kind} size={14} /><span class="cn">{planName(s)}</span>{#if s.src === 'tp'}<i class="tpm" title={t('From TrainingPeaks')} aria-label={t('From TrainingPeaks')}>TP</i>{/if}<span class="num">· {hours(s.mins)}</span>{#if s.zone}<i class="zt z{s.zone}">Z{s.zone}</i>{/if}{#if by}<span class="sr">{t('done')}</span><Check size={14} aria-hidden="true" />{/if}</button>
+                  {:else if r.row === 'quiet'}
+                    {@const u = r.unit}
+                    <div class="ch sug quiet" class:ok={wpWeek?.log.done[u.id]} data-sug-row data-unit={u.id}>
+                      {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!wpWeek?.log.done[u.id]} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: unitName(u), day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
+                      <span class="tm num">{u.t}</span>
+                      <span class="cn">{unitName(u)}<small class="sub">{lengthText(u.mins)}</small></span>
+                    </div>
                   {:else if r.row === 'date'}
                     <span class="ch date" data-date-row>{#if r.time}<span class="tm num">{r.time}</span>{/if}<span class="cn">{r.title}</span></span>
                   {:else}
@@ -804,13 +819,6 @@
                       {/if}
                     </div>
                   {/if}
-                {/each}
-                {#each quietOf(d) as u (u.id)}
-                  <div class="ch sug quiet" class:ok={wpWeek?.log.done[u.id]} data-sug-row data-unit={u.id}>
-                    {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!wpWeek?.log.done[u.id]} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: unitName(u), day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
-                    <span class="tm num">{u.t}</span>
-                    <span class="cn">{unitName(u)}<small class="sub">{lengthText(u.mins)}</small></span>
-                  </div>
                 {/each}
                 <button type="button" class="ch add" aria-label={t('Plan a session on {day}', { day: fmt(d, { weekday: 'long' }) })} onclick={() => add(d)} data-add={d}><Plus size={14} aria-hidden="true" /><span class="ft">{slotText(d)}</span></button>
               </span>
