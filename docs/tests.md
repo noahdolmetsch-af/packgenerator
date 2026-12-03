@@ -102,7 +102,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | 3 | Eine Adressliste aus der App für alle Wächter; Fenster-Test mit vier Uhrzeiten in den Nachtlauf | erledigt: die Adressliste (PR 1843, `adressen()` in `wege-lib.js`) und der Fenster-Test mit vier Uhrzeiten und vier Grössen (PR 1805, `tests/e2e/gesamttest/fenster-zeit.spec.js`) laufen jede Nacht |
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | erledigt, PR 1881 (Hürden `tests/test-huerden.test.js`, Basis `tests/huerden-basis.json`) |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | erledigt, PR 1803 (`SHARED_PARTS` in `scripts/ci-scope.mjs`); die sieben `alltagsweg-*`-Tests laufen als Teil von `CORE_SPECS` in jedem PR mit App-Code |
-| 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» (PR 1925) und die kleinen Bereiche «Mein Tag», «Auswerten und Analyse», «Wi gaht's und Fragen», «Kleider» und «Heute» sind erledigt (Tabellen unten), die übrigen Bereiche folgen |
+| 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» (PR 1925) und die kleinen Bereiche «Mein Tag», «Auswerten und Analyse», «Wi gaht's und Fragen», «Kleider», «Heute», «Touren» und «Training, Woche und Challenge» sind erledigt (Tabellen unten), die übrigen Bereiche folgen |
 | 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
 | 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | erledigt: Regel «Tests nach dem Alltag» in Block 7 |
 
@@ -166,5 +166,18 @@ Noah «Aufteilen, Bilder-Dateien löschen» 30.11.2026 (Karte im Thread): die zw
 | `tests/e2e/pf.spec.js` | `pruefaelle-packliste.spec.js` | Packen |
 | `heute-design`, `heute-ruhig`, `kachel-wand`, `know`, `problem` (Browser), `heute-karte`, `heuteruhig`, `tiles`, `today` (Unit) | gleicher Name, nur Kopf | Heute |
 | `tests/e2e/schritte.spec.js` | gleicher Name, nur Kopf | Touren |
+
+**Touren und Training, Woche und Challenge** (02.12.2026): Namen und Köpfe, die Fälle sind unverändert. Danach haben beide Bereiche keine alte Datei mehr.
+
+| alt | neu | Bereich |
+| --- | --- | --- |
+| `tests/e2e/at1.spec.js` | `touren-fahrten-aus-strava.spec.js` | Touren |
+| `tests/e2e/sn4g.spec.js` | `touren-seite-geplant-monat.spec.js` | Touren |
+| `tests/trips0301.test.js` | `trips-regen-bloecke.test.js` | Touren |
+| `tests/e2e/v0510.spec.js` | `training-im-flow-start.spec.js` | Training, Woche und Challenge |
+| `tests/e2e/ws6-erholung.spec.js` | `training-erholung-zaehlt.spec.js` | Training, Woche und Challenge |
+| `tests/e2e/etappe6-320.spec.js` | `seiten-320-passen.spec.js` | Aussehen und Bedienung |
+| `tests/e2e/v0461.spec.js` | `velo-problem-diktat-suche.spec.js` | Velos und Pflege |
+| übrige Dateien beider Bereiche (14 Touren, 12 Training) | gleicher Name, nur Kopf | Touren, Training, Woche und Challenge |
 
 Entscheide dazu: `docs/decisions/tests-neu-aufsetzen.md`.

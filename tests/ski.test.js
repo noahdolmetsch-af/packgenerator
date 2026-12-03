@@ -1,4 +1,5 @@
-// v0.97.0 «Skitouren» (mockups A–E): the pure rules of the ski pages (src/lib/ski.js). Fictional data
+// Bereich: Training, Woche und Challenge
+// «Skitouren» (mockups A–E): the pure rules of the ski pages (src/lib/ski.js). Fictional data
 // only (Piz Beispiel, Muster-Gipfel, Sam, Alex); dates are fixed calendar days.
 import { describe, it, expect } from 'vitest';
 import {

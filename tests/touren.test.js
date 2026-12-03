@@ -1,4 +1,5 @@
-// v0.102.0 Design-Refresh P4 «Touren» (T1, T3): the pure helpers of the Touren pages, fictional data.
+// Bereich: Touren
+// Design-Refresh P4 «Touren» (T1, T3): the pure helpers of the Touren pages, fictional data.
 import { describe, it, expect } from 'vitest';
 import { overviewCounts, weatherWindow, daysTo, weightByPlace, rideBand } from '../src/lib/touren.js';
 import { tripStats } from '../src/lib/trips.js';

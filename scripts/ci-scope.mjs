@@ -26,6 +26,9 @@ const SAFE = [
   /^docs\//, /^src\/lib\/news\//, /^[^/]+\.md$/, /^tests\/[\w.-]+\.test\.js$/,
   // the German texts (one file per area); index.js and the merged auto.gen.js stay out, they wire the files
   /^src\/lib\/i18n\/de\/(?!index\.js$|auto\.gen\.js$)[\w.-]+\.js$/,
+  // the before/after pictures of «Was ist neu» (public/news/<name>/…): a picture only shows in the news and runs no code; the unit tests
+  // (news-bild, news-bild-pflicht, whatsnew) and «Ausprobieren» check them. Only picture files: the rest of public/ stays «Schwer»
+  /^public\/news\/(?:\w[\w.-]*\/)?\w[\w.-]*\.(?:webp|png|jpe?g|avif)$/,
 ];
 // Noah 22.11.2026 «a»: a small PR (text, view, tests, docs) gets the quick check; a PR that touches data, backup, sync,
 // the storage structure or api/ is still checked in full on every PR. Decided by the changed paths, not by hand.

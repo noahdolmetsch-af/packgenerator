@@ -1,9 +1,10 @@
-// v0.46.1 (Noah tested 0.45.2 on his Samsung phone, 9.10.2026): fictional data only (test_data_gtp_).
+// Bereich: Velos und Pflege
+// Noah tested 0.45.2 on his Samsung phone, 9.10.2026: fictional data only (test_data_gtp_).
 // 1. «Problem am Velo»: one dictated line with commas / «und» becomes single problems, shown before saving.
 // 2. Bike care: the newest problems on top.
 // 3. The priority of a problem changes on the phone in two taps (in the row), also through •••.
 // 5. The search on the phone is a clean sheet under the top bar, × closes it.
-// 6. The packing lists: Touren shows them (v0.46.3: no longer as rows in «Mehr», Noah found it untidy).
+// 6. The packing lists: Touren shows them .
 // 7. «Touren» opens an overview of all trips (#/trips), not the last trip at Packen.
 // SHOTS=<folder> saves screenshots (never into the repo).
 import { test, expect } from './clock.js';

@@ -1,4 +1,5 @@
-// v0.105.0 Design-Refresh P8 «Aktiv» (A1–A14c, mockups runde14–18): the redrawn Aktiv pages on a phone
+// Bereich: Training, Woche und Challenge
+// Design-Refresh P8 «Aktiv» (A1–A14c, mockups runde14–18): the redrawn Aktiv pages on a phone
 // and a computer, in German, with a fixed clock and 13 weeks of fictional data (aktiv-fixture.js).
 // 1. Every page: one h1, the crumb, no sideways scroll, no page error.
 // 2. A1 Aktiv heute: «Heute abhaken» with the ring's count, no «Mehr», the tab «Meine Sportarten» with rows of 7 dots.

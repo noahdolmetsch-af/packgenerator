@@ -1,4 +1,5 @@
-// v0.97.0 «Skitouren» (mockups A–E, Noah 11.10.2026): Touren › Skitouren, the Rucksack-Check in the five
+// Bereich: Training, Woche und Challenge
+// «Skitouren» (mockups A–E, Noah 11.10.2026): Touren › Skitouren, the Rucksack-Check in the five
 // groups, the Start-Check with the turnaround time, «Nach der Tour» with a Strava ski tour and its learnings
 // in the check, the Saison-Pflege with «Erledigt» and Undo. German UI, fictional data (test_data_gtp_,
 // Piz Beispiel, Muster-Gipfel, Sam); the clock stands on Saturday 12 December 2026, 09:00 (in season).
