@@ -88,7 +88,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .lead {
     margin: 4px 0 8px;

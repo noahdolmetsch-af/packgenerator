@@ -78,7 +78,7 @@
 <style>
   .pad { padding: var(--sp-3); }
   .ta { display: grid; gap: var(--sp-2); }
-  h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-section); }
+  h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-section); font-weight: 700; }
   h2 :global(svg) { flex: none; color: var(--accent-ink); }
   h3 { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); color: var(--ink-2); }
   .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

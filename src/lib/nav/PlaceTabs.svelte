@@ -452,7 +452,7 @@
   }
   .pt-head h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .pt-x {
     flex: none;

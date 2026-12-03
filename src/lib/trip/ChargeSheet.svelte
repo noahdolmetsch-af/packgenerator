@@ -49,7 +49,7 @@
   .chs { width: min(640px, calc(100vw - 24px)); padding: 20px; }
   .hd { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
   .tt { flex: 1; min-width: 0; }
-  h2 { margin: 0; font: 600 var(--fs-section) / 1.25 var(--font-body); overflow-wrap: break-word; }
+  h2 { margin: 0; font: 700 var(--fs-section) / 1.25 var(--font-body); overflow-wrap: break-word; }
   .sub { margin: 4px 0 0; color: var(--ink-2); font-size: var(--fs-small); }
   .x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-ctl); background: var(--paper-2); color: var(--ink); cursor: pointer; }
   .hint { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-small); }

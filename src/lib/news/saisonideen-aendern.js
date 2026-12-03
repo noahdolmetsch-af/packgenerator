@@ -12,7 +12,7 @@ export default {
     'Planen › Woche › Still to plan › Where do the suggestions come from? › Change season ideas': 'Planen › Woche › Noch einplanen › Woher kommen die Vorschläge? › Saisonideen ändern',
     'Planen › Woche: open «Still to plan», then «Where do the suggestions come from?» and «Change season ideas».': 'Planen › Woche: «Noch einplanen» öffnen, dann «Woher kommen die Vorschläge?» und «Saisonideen ändern».',
     'Own ideas get a season from month to month; delete asks first and has Undo': 'Eigene Ideen bekommen eine Saison von Monat bis Monat; Löschen fragt zuerst und hat Rückgängig',
-    'Planen › Woche › Still to plan › Where do the suggestions come from? › Change season ideas: tap «Add an idea», type a name, pick the months and save.': 'Planen › Woche › Noch einplanen › Woher kommen die Vorschläge? › Saisonideen ändern: «Idee hinzufügen» antippen, Namen tippen, Monate wählen und speichern.',
+    'Planen › Woche › Still to plan › Where do the suggestions come from? › Change season ideas: tap «Add an idea», type a name, pick the months and save.': 'Planen › Woche › Noch einplanen › Woher kommen die Vorschläge? › Saisonideen ändern: «Neue Idee» antippen, Namen tippen, Monate wählen und speichern.',
     'Delete an idea: the app asks first, then «Undo» brings it back. Rename one with the pencil.': 'Eine Idee löschen: die App fragt zuerst, «Rückgängig» holt sie zurück. Mit dem Stift umbenennen.',
   },
 };

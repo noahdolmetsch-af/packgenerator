@@ -219,7 +219,7 @@
   }
   h3 {
     margin: 16px 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .hint,
   .quiet {

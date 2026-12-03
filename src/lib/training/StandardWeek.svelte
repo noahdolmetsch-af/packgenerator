@@ -179,7 +179,7 @@
     margin: 0;
   }
   .stw h2 {
-    font: 600 var(--fs-body) var(--font-body);
+    font: 600 var(--fs-card) var(--font-body);
   }
   .goals {
     display: flex;

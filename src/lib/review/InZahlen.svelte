@@ -469,7 +469,7 @@
   }
   .izh h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .izh .btn {
     display: inline-flex;
@@ -809,7 +809,7 @@
     min-width: 0;
   }
   .big {
-    font: 600 var(--fs-section) / 1.2 var(--font-body);
+    font: 700 var(--fs-section) / 1.2 var(--font-body);
   }
   .big small,
   .fp > div > small {

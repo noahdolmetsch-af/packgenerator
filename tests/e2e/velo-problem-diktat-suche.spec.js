@@ -192,13 +192,13 @@ test('6 (v0.46.3, Noah: "unschön"; v0.76.0): Ich is calm, no trip rows; the lis
 });
 
 test('7: Touren opens the overview of all trips; a row opens its trip at the next step', async ({ page, context }, info) => {
-  // Empty first: one sentence and «Erste Tour anlegen».
+  // Empty first: one sentence and «Neue Tour».
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await page.goto('./#/trips');
   await openShort(page);
   await expect(page.getByRole('heading', { name: 'Touren', level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tour anlegen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Neue Tour' })).toBeVisible();
   const errors = await start(page, context, info);
   for (const width of info.project.name === 'phone' ? [320, 390] : [1440]) {
     if (info.project.name === 'phone') await page.setViewportSize({ width, height: 844 });

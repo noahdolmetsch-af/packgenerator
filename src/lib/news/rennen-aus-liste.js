@@ -20,6 +20,6 @@ export default {
     'The race countdown shows the days to the start and the stop: from 6 weeks before nothing changes on the bike, bags, lights and mounts; the bike service is 3 weeks before': 'Der Rennen-Countdown zeigt die Tage bis zum Start und bis zum Stopp: ab 6 Wochen vorher ändert sich nichts mehr an Velo, Taschen, Licht und Halterungen; der Velo-Service ist 3 Wochen vorher',
     'Go to Trips › Races, then tap «Race atlas» and choose the file of your race list.': 'Geh zu Touren › Rennen, tippe auf «Rennatlas» und wähl die Datei deiner Rennliste.',
     'Filter the list, star a race, then look at «Year line» and «Map».': 'Filtere die Liste, markiere ein Rennen mit dem Stern und schau dann «Zeitstrahl» und «Karte» an.',
-    'Open a race and tap «Create race»: it stands under «Coming»; «Undo» takes it back.': 'Öffne ein Rennen und tippe «Rennen anlegen»: Es steht unter «Kommende»; «Rückgängig» nimmt es zurück.',
+    'Open a race and tap «Create race»: it stands under «Coming»; «Undo» takes it back.': 'Öffne ein Rennen und tippe «Neues Rennen»: Es steht unter «Kommende»; «Rückgängig» nimmt es zurück.',
   },
 };

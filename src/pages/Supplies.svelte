@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * Paket H «Packen leichter», answer 2 «2b» (Noah 19.10.2026 12:09): Material › Vorrat (#/gear/supplies).
    * What expires soon (a reminder comes 2 weeks before, Ich › Erinnerungen › «Supplies»), the shopping
@@ -90,7 +91,7 @@
 
 <div class="page sup">
   <PathHead crumbs={[{ label: t('Gear|place'), href: '#/gear' }]} title={t('Supplies')} sub={$itemsQ ? tn(supplies.length, '{n} supply', '{n} supplies') : ''} />
-  <p class="intro">{t('Food, gels, medicines, gas: what runs out or expires. Set a best-before date and the app reminds you 2 weeks before. Count what you have at home and it puts the item on the shopping list when it runs low.')}</p>
+  <p class="intro"><Lead text={t('Food, gels, medicines, gas: what runs out or expires. Set a best-before date and the app reminds you 2 weeks before. Count what you have at home and it puts the item on the shopping list when it runs low.')} /></p>
   <AreaIntro place="supplies" />
   {#if problem}<p class="err" role="alert">{problem}</p>{/if}
 
@@ -148,7 +149,7 @@
       </ul>
       <ListTable rows={supplies} {cols} nameOf={(i) => nameOf(i)} onsave={saveRows} onopen={(i) => (open = i)} label={t('All supplies')} />
     {:else}
-      <Empty text={t('No supplies yet. Food & drink counts by itself; any other item becomes one as soon as you set a best-before date or a stock.')} />
+      <Empty text={t('No supplies yet. Food & drink counts by itself; any other item becomes one as soon as you set a best-before date or a stock.')} action={{ label: t('Gear|place'), href: '#/gear' }} />
     {/if}
     <div class="add">
       <div class="pick">
@@ -199,7 +200,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: var(--fs-sub);
+    font-size: var(--fs-sub); font-weight: 600;
   }
   h2 small {
     color: var(--ink-2);

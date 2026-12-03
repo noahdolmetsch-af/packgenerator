@@ -156,11 +156,11 @@
   }
   h2 {
     margin: 0 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   h3 {
     margin: 16px 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .warn {
     display: flex;

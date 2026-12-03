@@ -8,7 +8,7 @@ export default {
   'in bike care': 'in der Velopflege',
   'Part, e.g. rear tube': 'Teil, z. B. Schlauch hinten',
   'Where, e.g. after the pass': 'Wo, z. B. nach dem Pass',
-  'Add a bike-care job': 'Velopflege-Aufgabe anlegen',
+  'Add a bike-care job': 'Neue Velopflege-Aufgabe',
   'Another breakdown': 'Noch eine Panne',
   'Note a breakdown': 'Panne notieren',
   'Flat tyre': 'Platten',

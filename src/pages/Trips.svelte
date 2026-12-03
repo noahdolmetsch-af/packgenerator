@@ -876,7 +876,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     align-items: center;
     gap: 8px;
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .ss {
     margin: 2px 0 0;

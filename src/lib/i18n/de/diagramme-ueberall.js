@@ -9,7 +9,7 @@ export default {
   'Point at a week for its numbers, tap it for what is behind.': 'Zeig auf eine Woche für die Zahlen, tippe sie an für das Dahinter.',
   'Point at a month for its numbers.': 'Zeig auf einen Monat für die Zahlen.',
   'Weight, mean over 7 days now {c} kg': 'Gewicht, Mittel über 7 Tage jetzt {c} kg',
-  'Add an entry for this day': 'Eintrag für diesen Tag anlegen',
+  'Add an entry for this day': 'Neuer Eintrag für diesen Tag',
   'Your usual range': 'Deine übliche Spanne',
   'Goal a month: {n} km': 'Ziel pro Monat: {n} km',
   'Goal a week: {n} h': 'Ziel pro Woche: {n} Std.',

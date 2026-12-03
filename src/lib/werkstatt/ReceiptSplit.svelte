@@ -158,7 +158,7 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 0 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .cols {
     display: grid;

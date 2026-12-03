@@ -187,7 +187,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 6px;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .wash {
     display: flex;

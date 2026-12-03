@@ -142,7 +142,7 @@
       {/each}
     </ul>
     <form class="add" onsubmit={add}>
-      <input type="text" bind:value={newName} placeholder={t('Own step, e.g. «Water the plants»')} aria-label={t('Add own step')} />
+      <input type="text" bind:value={newName} placeholder={t('Own step, e.g. «Water the plants»')} aria-label={t('Add own step|field')} />
       <button type="submit" class="btn sm" disabled={!newName.trim()}><Plus size={16} aria-hidden="true" />{t('Add')}</button>
     </form>
     <p class="hint">{t('Own steps stay with this trip. Steps that do not fit: «Not needed».')}</p>

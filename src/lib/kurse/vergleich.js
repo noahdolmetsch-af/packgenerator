@@ -28,6 +28,49 @@ export function aufHundert(reihen, spec) {
   return { start, ende, linien };
 }
 
+/**
+ * The same chart for the title page (Noah 01.12.2026): the lines are drawn from `anfang` on and every line is 100 on the day
+ * `basis` (the reference day, or the day the person slides to), which may lie before or after `anfang`. A series that starts
+ * after `basis` is 100 on its own first day (`kurz: true`). `von` is the day of that 100. → { start, ende, basis, linien }.
+ */
+export function aufHundertAn(reihen, anfang, basis) {
+  const gueltig = (reihen ?? []).filter((r) => r?.points?.length >= 2);
+  if (!gueltig.length) return { start: anfang, ende: '', basis, linien: [] };
+  const ende = gueltig.reduce((m, r) => (r.points[r.points.length - 1][0] > m ? r.points[r.points.length - 1][0] : m), '');
+  const linien = gueltig.map((r) => {
+    const base = closeOnOrBefore(r.points, basis) ?? r.points[0];
+    const kurz = r.points[0][0] > basis;
+    const first = closeOnOrBefore(r.points, anfang) ?? r.points[0];
+    const points = r.points.filter((p) => p[0] >= first[0]).map(([day, v]) => [day, Math.round((v / base[1]) * 1e6) / 1e4]);
+    const last = points[points.length - 1][1];
+    return { id: r.id, points, von: base[0], kurz, aenderung: Math.round((last - 100) * 100) / 100 };
+  });
+  return { start: anfang, ende, basis, linien };
+}
+
+/** The periods of the title page, shortest first; the last ones are only used when the reference day lies far back. */
+export const VERLAUF_ZEITRAEUME = [
+  { key: 'quartal', n: 3, unit: 'm', zeigen: true },
+  { key: 'jahr', n: 12, unit: 'm', zeigen: true },
+  { key: 'y5', n: 5, unit: 'y', zeigen: true },
+  { key: 'y10', n: 10, unit: 'y', zeigen: false },
+  { key: 'y20', n: 20, unit: 'y', zeigen: false },
+  { key: 'y40', n: 40, unit: 'y', zeigen: false },
+];
+
+/**
+ * The period that is really drawn: the one asked for, or the next longer one when the day the lines start at 100 lies before its start
+ * (a line cannot start at 100 on a day that is not on the chart). → { period, sprung } (`sprung` true when it had to be longer).
+ */
+export function wirklicherZeitraum(ende, basis, key) {
+  const start = VERLAUF_ZEITRAEUME.findIndex((p) => p.key === key);
+  for (let i = Math.max(0, start); i < VERLAUF_ZEITRAEUME.length; i++) {
+    if (!basis || backBy(ende, VERLAUF_ZEITRAEUME[i]) <= basis) return { period: VERLAUF_ZEITRAEUME[i], sprung: i > Math.max(0, start) };
+  }
+  const last = VERLAUF_ZEITRAEUME[VERLAUF_ZEITRAEUME.length - 1];
+  return { period: last, sprung: Math.max(0, start) < VERLAUF_ZEITRAEUME.length - 1 };
+}
+
 /** Add or take away one title in the choice; at most MAX_LINIEN, a new one beyond that is not taken. → { wahl, voll }. */
 export function umschalten(wahl, id) {
   if (wahl.includes(id)) return { wahl: wahl.filter((x) => x !== id), voll: false };

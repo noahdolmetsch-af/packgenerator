@@ -74,3 +74,47 @@ describe('raster: the lines on one row of days for the chart', () => {
     expect(raster([])).toEqual({ days: [], v: {} });
   });
 });
+
+// Titel-Seite (Noah 01.12.2026): the lines are 100 on a day of the person's choice, drawn from the start of the period
+import { aufHundertAn, wirklicherZeitraum, VERLAUF_ZEITRAEUME } from '../src/lib/kurse/vergleich.js';
+
+describe('aufHundertAn: every line is 100 on the chosen day', () => {
+  const a = { id: 'a', points: [['2026-01-02', 50], ['2026-06-01', 100], ['2026-11-02', 150]] };
+  const b = { id: 'b', points: [['2026-06-01', 10], ['2026-11-02', 11]] };
+  it('counts from the base day even when the chart starts before it', () => {
+    const r = aufHundertAn([a, b], '2026-01-02', '2026-06-01');
+    const la = r.linien.find((l) => l.id === 'a');
+    expect(la.points[0]).toEqual(['2026-01-02', 50]);
+    expect(la.points[1]).toEqual(['2026-06-01', 100]);
+    expect(la.aenderung).toBe(50);
+    expect(la.von).toBe('2026-06-01');
+  });
+  it('starts a line that begins after the base day at its own first day and says so', () => {
+    const r = aufHundertAn([a, b], '2026-01-02', '2026-03-01');
+    const lb = r.linien.find((l) => l.id === 'b');
+    expect(lb.kurz).toBe(true);
+    expect(lb.von).toBe('2026-06-01');
+    expect(lb.points[0][1]).toBe(100);
+  });
+  it('leaves out a series with fewer than two points and survives nothing', () => {
+    expect(aufHundertAn([{ id: 'x', points: [['2026-01-01', 1]] }], '2026-01-01', '2026-01-01').linien).toEqual([]);
+    expect(aufHundertAn([], '', '').linien).toEqual([]);
+  });
+});
+
+describe('wirklicherZeitraum', () => {
+  it('keeps the period when the base day lies inside it', () => {
+    const r = wirklicherZeitraum('2026-11-20', '2026-11-01', 'quartal');
+    expect(r.period.key).toBe('quartal');
+    expect(r.sprung).toBe(false);
+  });
+  it('takes the next longer period when the base day lies before the start', () => {
+    const r = wirklicherZeitraum('2026-11-20', '2026-03-01', 'quartal');
+    expect(r.period.key).toBe('jahr');
+    expect(r.sprung).toBe(true);
+    expect(wirklicherZeitraum('2026-11-20', '2024-01-01', 'quartal').period.key).toBe('y5');
+  });
+  it('has three periods to choose and longer ones only to jump to', () => {
+    expect(VERLAUF_ZEITRAEUME.filter((p) => p.zeigen).map((p) => p.key)).toEqual(['quartal', 'jahr', 'y5']);
+  });
+});

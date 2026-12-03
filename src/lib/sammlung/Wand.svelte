@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../ui/Lead.svelte';
   /**
    * «Sammel-Wand» (Neuer Schwung, Idee F, Noah 05.11.2026): Touren › Rückblick › Sammel-Wand. The stamps of the tour pass,
    * the passes, the places of the Gipfelbuch, the new ground of Neuland and the stars on one page, only to look at: a few of
@@ -66,7 +67,7 @@
 </script>
 
 <div class="wand" data-wand>
-  <p class="lead">{t('Everything you collected, on one page. It only shows what is there: no goal, no count of what is missing. Each shelf is changed where it lives.')}</p>
+  <p class="lead"><Lead text={t('Everything you collected, on one page. It only shows what is there: no goal, no count of what is missing. Each shelf is changed where it lives.')} /></p>
 
   {#if !data || (!ground && isEmpty(tot) && !data.fogDays)}
     <p class="quiet" data-wand-loading>{t('Loading …')}</p>

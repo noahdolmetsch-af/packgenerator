@@ -13,7 +13,7 @@ export const PASST_HIER = {
   // Unterwegs › Helfer unterwegs: the small tools of the Toolbox for a day on the bike
   ride: ['f.phrases', 'f.zones', 'f.light', 'f.arrival'],
   // Touren › Träume › Your dreams: what you long for, what you are up for, what matters (PR 6)
-  dreams: ['f.freireise', 'f.freilust', 'f.freiwesentlich'],
+  dreams: ['f.freireise', 'f.freilust', 'f.freiwesentlich', 'f.wuensche'],
   // Neuland: a first night outside, a bingo of your own fields (PR 6)
   neuland: ['f.freinacht', 'f.ownbingo'],
   // Packen › «Before and the evening before» of a trip with a night outdoors: a first night outside as a guided trip (Noah 22.11.2026 «3b»)

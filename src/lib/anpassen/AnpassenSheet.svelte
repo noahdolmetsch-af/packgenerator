@@ -24,6 +24,12 @@
   let dialog;
   let parts = $state.raw([]);
   let menuOpen = $state(false);
+  // «Vereinfachen» 4 (Noah 01.12.2026 «1-9»): the tile row at the end of a page (sk/PageTiles) is changed here, not by buttons next to this line
+  let hasTiles = $state(false);
+  function tiles(mode) {
+    dialog.close();
+    window.dispatchEvent(new CustomEvent('pg:tiles', { detail: mode }));
+  }
 
   const cfg = $derived((void anp.v, pageCfg(anp.cfg, page)));
   const sorted = $derived(byOrder(parts, cfg.order, (p) => p.key));
@@ -34,6 +40,7 @@
 
   $effect(() => {
     parts = getParts?.() ?? [];
+    hasTiles = !!document.querySelector('main [data-sk]');
     dialog.showModal();
   });
 
@@ -84,6 +91,16 @@
     {/if}
   </section>
 
+  {#if hasTiles}
+    <section aria-labelledby="anp-tiles">
+      <h3 id="anp-tiles">{t('Tiles at the end of this page')}</h3>
+      <div class="tilebtns">
+        <button type="button" class="btn" onclick={() => tiles('add')} data-anp-tiles-add>{t('Add a tile')}</button>
+        <button type="button" class="btn" onclick={() => tiles('edit')} data-anp-tiles-edit>{t('Adjust tiles')}</button>
+      </div>
+    </section>
+  {/if}
+
   {#if hasTabs}
     <section aria-labelledby="anp-tabs">
       <h3 id="anp-tabs">{t('Tabs of {place}', { place: placeObj ? placeLabel(placeObj) : '' })}</h3>
@@ -122,11 +139,16 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   h3 {
     margin: var(--sp-4) 0 var(--sp-2);
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
+  }
+  .tilebtns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
   .x {
     flex: none;

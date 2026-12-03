@@ -1,7 +1,7 @@
 <script>
   /**
    * «Kursblick» (Noah 22.11.2026 «ja»; plan: docs/releases/kursblick.md): the small app for the daily prices of gold,
-   * the SMI and more. Six views: Today (#/kurse), Gold (#/kurse/gold, with gold after inflation), Decision (#/kurse/entscheidung: trend, position and an own buying rule for gold, src/lib/kurse/Entscheidung.svelte), Markets (#/kurse/maerkte: the titles the person
+   * the SMI and more. Six views: Today (#/kurse, the list; #/kurse/titel/<id> a title with its price history), Gold (#/kurse/gold, with gold after inflation), Decision (#/kurse/entscheidung: trend, position and an own buying rule for gold, src/lib/kurse/Entscheidung.svelte), Markets (#/kurse/maerkte: the titles the person
    * follows, src/lib/kurse/Maerkte.svelte), My numbers (#/kurse/bestand: holdings with profit or loss and goals, private, src/lib/kurse/Meins.svelte)
    * and Sources (#/kurse/quellen).
    * The closing price of the day before comes from the server (api/lake.js ?action=kurse), the last answer stays on the
@@ -20,6 +20,8 @@
   import Meins from '../lib/kurse/Meins.svelte';
   import GoldReal from '../lib/kurse/GoldReal.svelte';
   import Referenzwert from '../lib/kurse/Referenzwert.svelte';
+  import Liste from '../lib/kurse/Liste.svelte';
+  import Titel from '../lib/kurse/Titel.svelte';
   import GoldTabelle from '../lib/kurse/GoldTabelle.svelte';
   import Entscheidung from '../lib/kurse/Entscheidung.svelte';
   import Portfolio from '../lib/kurse/Portfolio.svelte';
@@ -27,13 +29,13 @@
   import { t } from '../lib/i18n.svelte.js';
   import { miniAppOf } from '../lib/miniapps.js';
   import { ladeReihe } from '../lib/kurse/laden.js';
-  import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, vergleich, verglichenMit, backBy, ab, closeOnOrBefore, zeile } from '../lib/kurse/rechnen.js';
-  import { zahl, vorzeichen, tagText, tagKurz, stundeText } from '../lib/kurse/format.js';
+  import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, backBy, ab, zeile } from '../lib/kurse/rechnen.js';
+  import { zahl, tagText, tagKurz, stundeText } from '../lib/kurse/format.js';
   import '../lib/ich/ich.css';
 
-  let { sub = '' } = $props();
-  const VIEW_NAME = { heute: 'Today|kurs', gold: 'Gold', entscheidung: 'Decision|kurs', maerkte: 'Markets|kurs', portfolio: 'Portfolio|kurs', bestand: 'My numbers|kurs', quellen: 'Sources|kurs' };
-  const view = $derived(sub === 'gold' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'maerkte' ? 'maerkte' : sub === 'bestand' ? 'bestand' : sub === 'entscheidung' ? 'entscheidung' : sub === 'portfolio' ? 'portfolio' : 'heute');
+  let { sub = '', arg = '' } = $props();
+  const VIEW_NAME = { heute: 'Today|kurs', titel: 'Today|kurs', gold: 'Gold', entscheidung: 'Decision|kurs', maerkte: 'Markets|kurs', portfolio: 'Portfolio|kurs', bestand: 'My numbers|kurs', quellen: 'Sources|kurs' };
+  const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'maerkte' ? 'maerkte' : sub === 'bestand' ? 'bestand' : sub === 'entscheidung' ? 'entscheidung' : sub === 'portfolio' ? 'portfolio' : 'heute');
   const inMini = typeof location !== 'undefined' && !!miniAppOf(location.pathname);
   const NAMES = { gold: 'Gold', smi: 'SMI', usdchf: 'USD/CHF' };
 
@@ -72,10 +74,6 @@
   const goldChf = $derived(reihen.gold && reihen.usdchf ? goldChfKg(reihen.gold.points, reihen.usdchf.points) : []);
   const smi = $derived(reihen.smi?.points ?? []);
   const wert = $derived(goldChf.length ? goldChf[goldChf.length - 1] : null);
-  const refV = $derived(goldChf.length ? vergleich(goldChf, referenz) : null);
-  const goldP = $derived(goldChf.length ? verglichenMit(goldChf, zeitraum) : null);
-  const smiP = $derived(smi.length ? verglichenMit(smi, zeitraum) : null);
-  const smiR = $derived(smi.length ? vergleich(smi, referenz) : null);
   const stand = $derived(reihen.gold ? stundeText(reihen.gold.fetchedAt) : '');
   const alt = $derived(Object.values(reihen).some((r) => r.alt));
   // the line shows the period that is chosen, not more (a week is a week)
@@ -87,12 +85,8 @@
   const netto = $derived(wert ? verkaufswert(boerse, abschlag, gebuehr) : 0);
   const goldStart = $derived(wert ? backBy(wert[0], goldZeile) : '');
   const goldName = $derived(t(UNIT[goldZeile.unit][goldZeile.n === 1 ? 0 : 1], { n: goldZeile.n }));
-  const refTag = $derived(goldChf.length ? closeOnOrBefore(goldChf, referenz) : null);
 
   const UNIT = { d: ['{n} day', '{n} days'], w: ['{n} week', '{n} weeks'], m: ['{n} month', '{n} months'], y: ['{n} year', '{n} years'] };
-  const pName = $derived(zeitraum.label ? t(zeitraum.label) : t(UNIT[zeitraum.unit][zeitraum.n === 1 ? 0 : 1], { n: zeitraum.n }));
-  const pctText = (v) => (v ? `${vorzeichen(v.pct, 1)} %` : '–');
-  const tone = (v) => (!v || !v.abs ? '' : v.abs > 0 ? 'up' : 'down');
   const go = (h) => (location.hash = h);
   function setForm(k) {
     form = k;
@@ -116,7 +110,7 @@
 
   {#if !inMini}
     <div class="kseg">
-      <Seg label={t('View')} value={view} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'entscheidung', name: t('Decision|kurs') }, { key: 'maerkte', name: t('Markets|kurs') }, { key: 'portfolio', name: t('Portfolio|kurs') }, { key: 'bestand', name: t('My numbers|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
+      <Seg label={t('View')} value={view === 'titel' ? 'heute' : view} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'entscheidung', name: t('Decision|kurs') }, { key: 'maerkte', name: t('Markets|kurs') }, { key: 'portfolio', name: t('Portfolio|kurs') }, { key: 'bestand', name: t('My numbers|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
     </div>
   {/if}
 
@@ -131,35 +125,7 @@
   {:else if fehler && !wert}
     <Empty icon={TrendingUp} title={t('No prices right now')} text={t('The price service does not answer and nothing is saved on this device yet. Try again in a moment.')} action={{ label: t('Try again'), onclick: () => lade(true) }} />
   {:else if view === 'heute'}
-    <section class="card k-card" data-gold>
-      <h2>{t('Gold')}</h2>
-      <p class="big num" data-gold-preis>CHF {zahl(wert[1], 0)} <small>{t('per kg')}</small></p>
-      <p class="muted">{t('Close of {day}', { day: tagText(wert[0]) })}</p>
-      {#if refV}
-        <p class="row"><span>{t('Since the reference {day}', { day: tagKurz(referenz) })}</span> <b class={tone(refV)} data-gold-ref>{vorzeichen(refV.abs, 0)} CHF · {pctText(refV)}</b></p>
-        {#if refTag && refTag[0] !== referenz}<p class="muted small">{t('The reference day had no trading, so the close of {day} counts.', { day: tagText(refTag[0]) })}</p>{/if}
-      {/if}
-      <p class="row"><span>{t('{p}: change', { p: pName })}</span> <b class={tone(goldP)}>{goldP ? `${vorzeichen(goldP.abs, 0)} CHF · ${pctText(goldP)}` : '–'}</b></p>
-      {#if goldP?.kurz}<p class="muted small">{t('Data since {day}', { day: tagKurz(goldP.from[0]) })}</p>{/if}
-      <p class="sale" data-verkauf>
-        <span>{t('A sale of 1 kg would bring')}</span>
-        <b class="num">CHF {zahl(verkaufswert(wert[1], abschlag), 0)}</b>
-        <small>{t('after {p} % dealer deduction', { p: zahl(abschlag, 1) })} · <a href="#/kurse/gold">{t('Change in Gold')}</a></small>
-      </p>
-    </section>
-
-    {#if smi.length}
-      <section class="card k-card" data-smi>
-        <h2>{t('SMI')}</h2>
-        <p class="big num">{zahl(smi[smi.length - 1][1], 0)} <small>{t('points')}</small></p>
-        <p class="muted">{t('Close of {day}', { day: tagText(smi[smi.length - 1][0]) })}</p>
-        <p class="row"><span>{t('{p}: change', { p: pName })}</span> <b class={tone(smiP)}>{smiP ? `${vorzeichen(smiP.abs, 0)} · ${pctText(smiP)}` : '–'}</b></p>
-        {#if smiP?.kurz}<p class="muted small">{t('Data since {day}', { day: tagKurz(smiP.from[0]) })}</p>{/if}
-        {#if smiR}<p class="row"><span>{t('Since the reference {day}', { day: tagKurz(referenz) })}</span> <b class={tone(smiR)}>{pctText(smiR)}</b></p>{/if}
-      </section>
-    {:else}
-      <p class="muted small" data-smi-fehlt>{t('The SMI is not reachable right now.')}</p>
-    {/if}
+    <Liste {reihen} {goldChf} {referenz} onreferenz={setReferenz} />
 
     <Meins modus="heute" {reihen} />
 
@@ -171,6 +137,8 @@
       </div>
       <Verlauf points={chartPoints} label={chart === 'gold' ? t('Gold in CHF per kg') : t('SMI')} dec={0} />
     </section>
+  {:else if view === 'titel'}
+    <Titel {reihen} {goldChf} {referenz} onreferenz={setReferenz} {arg} />
   {:else if view === 'entscheidung'}
     <Entscheidung {goldChf} />
   {:else if view === 'gold'}
@@ -256,41 +224,12 @@
     font-weight: 700;
     line-height: 1.1;
   }
-  .big small {
-    font-size: var(--fs-small);
-    font-weight: 400;
-    color: var(--ink-2);
-  }
   .muted {
     margin: 0;
     color: var(--ink-2);
   }
   .small {
     font-size: var(--fs-small);
-  }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    margin: 0;
-    flex-wrap: wrap;
-  }
-  .up {
-    color: var(--ok);
-  }
-  .down {
-    color: var(--bad);
-  }
-  .sale {
-    display: grid;
-    gap: 2px;
-    margin: var(--sp-2) 0 0;
-    padding: var(--sp-3);
-    border-radius: var(--r-ctl);
-    background: var(--accent-soft);
-  }
-  .sale b {
-    font-size: var(--fs-title);
   }
   .felder {
     display: grid;

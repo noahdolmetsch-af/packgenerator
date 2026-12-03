@@ -218,7 +218,7 @@
       {/if}
       {#if steps.length < MAX_STEPS}
         <div class="stadd">
-          <input class="inp" bind:value={newStep} maxlength="160" enterkeyhint="done" placeholder={t('Add a step')} aria-label={t('Add a step')} onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), pushStep())} data-step-new />
+          <input class="inp" bind:value={newStep} maxlength="160" enterkeyhint="done" placeholder={t('Add a step|field')} aria-label={t('Add a step|field')} onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), pushStep())} data-step-new />
           <button type="button" class="btn sm" onclick={pushStep} disabled={!newStep.trim()}><Plus size={14} aria-hidden="true" />{t('Add')}</button>
         </div>
       {/if}

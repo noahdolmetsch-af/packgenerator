@@ -12,7 +12,7 @@ export default {
     'The number follows what you pick until you type your own': 'Die Zahl passt sich deiner Wahl an, bis du eine eigene tippst',
     'Aktiv › My week goals › Add a week goal.': 'Aktiv › Meine Wochenziele › Wochenziel hinzufügen.',
     'An empty number says «Type a number above 0.»': 'Eine leere Zahl sagt «Tippe eine Zahl über 0.»',
-    'Open Aktiv › My week goals and tap «Add a week goal»: the number is already filled in.': 'Öffne Aktiv › Meine Wochenziele und tippe auf «Wochenziel hinzufügen»: die Zahl ist schon ausgefüllt.',
+    'Open Aktiv › My week goals and tap «Add a week goal»: the number is already filled in.': 'Öffne Aktiv › Meine Wochenziele und tippe auf «Neues Wochenziel»: die Zahl ist schon ausgefüllt.',
     'Empty the number: a hint appears and «Add» is off.': 'Leere die Zahl: ein Hinweis erscheint und «Hinzufügen» ist aus.',
   },
 };

@@ -162,7 +162,7 @@ export default {
   'Free cancellation until {day}': 'Gratis stornierbar bis {day}',
   'Choose this': 'Diese wählen',
   'Drop|choice': 'Verwerfen',
-  'Add an option': 'Option hinzufügen',
+  'Add an option': 'Neue Option',
   'Dropped ({n})': 'Verworfen ({n})',
   'Back to the options': 'Zurück zu den Optionen',
   'Change option': 'Option ändern',

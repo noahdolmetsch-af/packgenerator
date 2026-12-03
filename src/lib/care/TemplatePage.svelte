@@ -184,7 +184,7 @@
   }
   h2 {
     margin: 0 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .rows {
     list-style: none;

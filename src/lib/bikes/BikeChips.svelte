@@ -6,15 +6,17 @@
    * starts on the first screen. Used by Werkstatt & Belege, Ausstattung and Setup; the bike page
    * (SetupBand, a tab list with «+ Velo») has the same phone look.
    *
-   * bikes    the bikes in their order
+   * bikes    the bikes in their order; a bike may carry `n` (a count, e.g. its trips in the logbook): it shows small behind the name
    * current  the chosen bike's id (null: «all»)
    * all      the label of an «All bikes» chip in front, or '' for none
    * onpick   (id | null) => void
+   * hrefOf   (bike) => address: the chips are links (the address keeps `bike=…`, the back key works); without it they are buttons.
+   *          «App aus einem Guss» Paket 3 (Noah «1-5a» 01.12.2026, F7): the bike is chosen with this one row, under the help line, on every Velo page.
    */
   import { Bike } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
 
-  let { bikes = [], current = null, all = '', onpick, label = '' } = $props();
+  let { bikes = [], current = null, all = '', onpick, label = '', hrefOf = null } = $props();
   let row = $state();
   // the chosen bike moves to the front; show the row from its start again
   $effect(() => {
@@ -23,10 +25,14 @@
   });
 </script>
 
-<div class="bike-row" bind:this={row} role="group" aria-label={label || t('Bike')}>
+<div class="bike-row" data-bike-chips bind:this={row} role="group" aria-label={label || t('Bike')}>
   {#if all}<button type="button" class="bk" aria-pressed={!current} onclick={() => onpick?.(null)}>{all}</button>{/if}
   {#each bikes as b (b.id)}
-    <button type="button" class="bk" aria-pressed={b.id === current} onclick={() => onpick?.(b.id)}>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span></button>
+    {#if hrefOf}
+      <a class="bk" href={hrefOf(b)} aria-current={b.id === current ? 'page' : undefined} data-bike-chip>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span>{#if b.n != null}<small class="cn num">{b.n}</small>{/if}</a>
+    {:else}
+      <button type="button" class="bk" aria-pressed={b.id === current} onclick={() => onpick?.(b.id)} data-bike-chip>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span>{#if b.n != null}<small class="cn num">{b.n}</small>{/if}</button>
+    {/if}
   {/each}
 </div>
 
@@ -52,15 +58,21 @@
     color: var(--ink);
     font: 500 var(--fs-small) / 1.25 var(--font-body);
     cursor: pointer;
+    text-decoration: none;
   }
   .bk span {
     min-width: 0;
     overflow-wrap: break-word;
   }
+  .cn {
+    font-size: var(--fs-small);
+    opacity: 0.75;
+  }
   .bk:hover {
     background: var(--paper-2);
   }
-  .bk[aria-pressed='true'] {
+  .bk[aria-pressed='true'],
+  .bk[aria-current='page'] {
     border-color: var(--hi);
     background: var(--hi);
     color: var(--hi-ink);
@@ -87,7 +99,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .bk[aria-pressed='true'] {
+    .bk[aria-pressed='true'],
+    .bk[aria-current='page'] {
       order: -1;
     }
   }

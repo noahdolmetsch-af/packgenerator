@@ -21,6 +21,6 @@ export default {
     'Trips › Dreams › Tour suggestions › a tour › Journey by train.': 'Touren › Träume › Tourenvorschläge › eine Tour › Anreise mit dem Zug.',
     'Tours from OpenStreetMap join the official ones; their fitness level is estimated and says so': 'Touren aus OpenStreetMap kommen zu den amtlichen dazu; ihre Kondition ist geschätzt und sagt das',
     'Open a tour in Tour suggestions: under the ground strip is the strip «Technique along the tour».': 'Öffne eine Tour in den Tourenvorschlägen: unter dem Untergrund-Streifen steht der Streifen «Technik entlang der Tour».',
-    'Tap «Plan as a trip», choose a bike and tap «Create the trip»: the packing list opens.': 'Tippe auf «Als Tour planen», wähle ein Velo und tippe auf «Tour anlegen»: Die Packliste öffnet sich.',
+    'Tap «Plan as a trip», choose a bike and tap «Create the trip»: the packing list opens.': 'Tippe auf «Als Tour planen», wähle ein Velo und tippe auf «Neue Tour»: Die Packliste öffnet sich.',
   },
 };

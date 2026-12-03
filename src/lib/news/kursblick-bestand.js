@@ -17,8 +17,8 @@ export default {
     'Dividends and splits you type in: «With dividends» counts them to your profit, a split multiplies your pieces': 'Dividenden und Splits trägst du selbst ein: «Mit Dividenden» zählt sie zum Gewinn, ein Split vervielfacht deine Stück',
     'Goals, for example gold at or above a number: checked whenever you open Kursblick and shown on Today; gold after inflation under «Gold» with a year you choose': 'Ziele, zum Beispiel Gold bei oder über einer Zahl: Sie werden bei jedem Öffnen von Kursblick geprüft und auf Heute gezeigt; Gold nach Teuerung unter «Gold» mit einem Jahr deiner Wahl',
     'One help line on Kursblick with «Good to know», like the other pages': 'Eine Hilfe-Zeile bei Kursblick mit «Gut zu wissen», wie auf den anderen Seiten',
-    'Open Kursblick › «My numbers», tap «Add to my holdings», write a symbol like NESN.SW, pieces and what it cost, and save: value and profit show.': 'Öffne Kursblick › «Meine Zahlen», tippe auf «Zum Bestand hinzufügen», schreib ein Symbol wie NESN.SW, die Stückzahl und was es gekostet hat, und speichere: Wert und Gewinn erscheinen.',
-    'Tap «Add a goal», choose gold, write a number below today\'s price with «at or below»: Today shows it.': 'Tippe auf «Ziel hinzufügen», wähle Gold, schreib eine Zahl unter dem heutigen Preis und wähle «bei oder unter dem Ziel liegt»: Heute zeigt es.',
+    'Open Kursblick › «My numbers», tap «Add to my holdings», write a symbol like NESN.SW, pieces and what it cost, and save: value and profit show.': 'Öffne Kursblick › «Meine Zahlen», tippe auf «Neuer Bestand», schreib ein Symbol wie NESN.SW, die Stückzahl und was es gekostet hat, und speichere: Wert und Gewinn erscheinen.',
+    'Tap «Add a goal», choose gold, write a number below today\'s price with «at or below»: Today shows it.': 'Tippe auf «Neues Ziel», wähle Gold, schreib eine Zahl unter dem heutigen Preis und wähle «bei oder unter dem Ziel liegt»: Heute zeigt es.',
     'Open «Gold» and choose a year under «Gold after inflation»: the change with and without inflation shows.': 'Öffne «Gold» und wähle unter «Gold nach Teuerung» ein Jahr: Die Veränderung mit und ohne Teuerung erscheint.',
   },
 };

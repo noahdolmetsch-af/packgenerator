@@ -13,7 +13,7 @@ export default {
   ],
   since: [],
   de: {
-    'Today › the tile «Last 12 months» (add it under «Add a tile» if it is not on your Today).': 'Heute › die Kachel «Letzte 12 Monate» (unter «Kachel hinzufügen» holst du sie, wenn sie nicht auf deiner Heute-Seite steht).',
+    'Today › the tile «Last 12 months» (add it under «Add a tile» if it is not on your Today).': 'Heute › die Kachel «Letzte 12 Monate» (unter «Neue Kachel» holst du sie, wenn sie nicht auf deiner Heute-Seite steht).',
     'The 12 months on Today: a chart you can point at': 'Die 12 Monate auf Heute: ein Diagramm zum Antippen',
     'The km of the last 12 months now have an axis, show exact numbers and open a month with a tap.': 'Die km der letzten 12 Monate haben jetzt eine Achse, zeigen genaue Zahlen und öffnen mit einem Tipp den Monat.',
     'Point at a month for its km; tap it to see the month and go to the look back': 'Zeig auf einen Monat für seine km; tippe ihn an für den Monat und den Weg zum Rückblick',

@@ -84,6 +84,12 @@ async function shot(page, info, name, el = null) {
   await (el ? el.screenshot({ path }) : page.screenshot({ path, fullPage: true }));
 }
 
+/** «Vereinfachen» 4 (01.12.2026): the tile window opens from «Customise this page» (mode 'add' or 'edit'). */
+async function viaAnpassen(page, mode, info) {
+  await tap(page.locator('[data-anp-open]').first(), info);
+  await tap(page.locator(`dialog[open][data-anp-sheet] [data-anp-tiles-${mode}]`), info);
+}
+
 test('tiles at the end of Vergangene Touren, Rückblick, Velos, Material and Aktiv; none on Heute', async ({ page, context }, info) => {
   const errors = await start(page, context, info, './#/');
   await settle(page);
@@ -101,8 +107,9 @@ test('tiles at the end of Vergangene Touren, Rückblick, Velos, Material and Akt
     // a tile that stepped aside says so in one quiet line; together with the shown ones all are there
     const quiet = await row.locator('[data-sk-quiet]').evaluateAll((els) => els.map((e) => e.dataset.skQuiet));
     expect([...ids, ...quiet].length, key).toBeGreaterThanOrEqual(Math.min(7, list.own.length));
-    await expect(row.locator('[data-sk-plus]')).toBeVisible();
-    await expect(row.getByRole('button', { name: new RegExp(`^${esc(T('Adjust tiles'))}`) })).toBeVisible();
+    // «Vereinfachen» 4 (01.12.2026): no «+» tile and no button next to the row: «Customise this page» holds «Add a tile» and «Adjust tiles»
+    await expect(row.locator('[data-sk-plus], [data-sk-adjust]')).toHaveCount(0);
+    await expect(page.locator('[data-anp-open]').first()).toBeVisible();
     // the tile is the page's name and a short hint; an outside one opens in a new tab with the sign
     for (const a of await row.locator('[data-sk-tile] a.sk-a[target]').all()) {
       await expect(a).toHaveAttribute('target', '_blank');
@@ -155,7 +162,7 @@ test('«Kacheln anpassen»: move pins the tile, switch off and «Wieder zeigen»
   await expect(row).toBeVisible();
   const before = await tileIds(row);
   expect(before.length).toBeGreaterThanOrEqual(3);
-  await tap(row.locator('[data-sk-adjust]'), info);
+  await viaAnpassen(page, 'edit', info);
   const sheet = page.locator('dialog[open][data-sk-sheet]');
   await expect(sheet.getByRole('heading', { name: T('Adjust tiles') })).toBeVisible();
   await shot(page, info, 'SK6-anpassen', sheet);
@@ -187,7 +194,7 @@ test('«+» with all 7 places full asks first which tile goes', async ({ page, c
   await expect(row).toBeVisible();
   await expect.poll(async () => (await tileIds(row)).length).toBe(7);
   const before = await tileIds(row);
-  await tap(row.locator('[data-sk-plus]'), info);
+  await viaAnpassen(page, 'add', info);
   const sheet = page.locator('dialog[open][data-sk-sheet]');
   await expect(sheet.getByText(T('{n} of {n} places taken. If you add a tile, the app first asks which one should make room.', { n: 7 }))).toBeVisible();
   await shot(page, info, 'SK8-plus', sheet);
@@ -261,7 +268,7 @@ test('an own link not entered yet is entered from the bike’s «…»; entering
   expect(Object.keys(own)[0]).toMatch(/^x9:test_data_gtp_/);
   // an own link as a tile of the page (SK8 «Eigener Link»)
   const row = page.locator('[data-sk="bikes"]');
-  await tap(row.locator('[data-sk-adjust]'), info);
+  await viaAnpassen(page, 'edit', info);
   const tiles = page.locator('dialog[open][data-sk-sheet]');
   await tap(tiles.locator('[data-sk-ownadd]'), info);
   const sheet2 = page.locator('dialog[open][data-sk-own]');

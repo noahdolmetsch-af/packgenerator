@@ -1206,7 +1206,7 @@
     font-size: var(--fs-small);
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 0;
   }
   /* v0.30.0 (Noah, finding 2): the window of a new trip. The dark band like the trip pages,

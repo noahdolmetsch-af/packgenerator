@@ -1117,7 +1117,7 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     font-weight: 600;
   }
   .bag h3 .tp-muted {

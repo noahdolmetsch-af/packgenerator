@@ -98,7 +98,7 @@
     align-items: center;
     gap: 6px;
     margin: 16px 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .txt,
   .quiet {

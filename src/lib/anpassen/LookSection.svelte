@@ -81,7 +81,7 @@
 <style>
   h3 {
     margin: var(--sp-4) 0 var(--sp-1);
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .note {
     margin: var(--sp-1) 0 var(--sp-2);

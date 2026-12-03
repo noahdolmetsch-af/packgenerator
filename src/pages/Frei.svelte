@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * Paket T «Freie Zeit» (Noah 19.10.2026, «alle bauen»): Ich › Freie Zeit (#/me/frei) and its eight
    * pages. One entry in App.svelte (the hot file stays small); each page loads on its first visit.
@@ -34,7 +35,7 @@
   <div class="fz" data-page="frei">
     <Crumb path={[{ href: '#/week', label: t('Plan|place') }]} here={t('Free time')} />
     <h1 class="fz-h1" tabindex="-1" data-page-title>{t('Free time')}</h1>
-    <p class="fz-intro">{t('Ideas for the hours between trips: small adventures, good evenings, things worth keeping. Everything is a suggestion; change it, hide it or add your own.')}</p>
+    <p class="fz-intro"><Lead text={t('Ideas for the hours between trips: small adventures, good evenings, things worth keeping. Everything is a suggestion; change it, hide it or add your own.')} /></p>
     <AreaIntro place="frei" />
     {#each PAGE_GROUPS as g (g.key)}
       <h2 class="fz-gh" data-frei-group={g.key}>{t(g.title)}</h2>

@@ -110,7 +110,7 @@
   form { display: grid; gap: 10px; }
   .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .kick { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--ink-3); }
-  h2 { margin: 2px 0 0; font-size: var(--fs-section); }
+  h2 { margin: 2px 0 0; font-size: var(--fs-section); font-weight: 700; }
   .ib { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -6px 0 0; border: 0; border-radius: 10px; background: none; color: var(--ink-2); cursor: pointer; }
   .hint { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
   .fld { display: grid; gap: 4px; min-width: 0; }

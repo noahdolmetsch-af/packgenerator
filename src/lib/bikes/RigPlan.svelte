@@ -280,7 +280,7 @@
   .bg h3 {
     flex: 1;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     min-width: 0;
   }
   .bn {

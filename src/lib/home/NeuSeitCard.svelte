@@ -105,7 +105,7 @@
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     font-weight: 600;
   }
   .x {

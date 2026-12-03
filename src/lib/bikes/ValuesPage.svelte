@@ -1,4 +1,5 @@
 <script>
+  import BikeChips from './BikeChips.svelte';
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   /**
    * «Bugfix Dateneingabe» D2–D4 (Noah 13.10.2026, «1a 2a 3b 4b 5a», «D1–D4 freigegeben»): «Enter values»,
@@ -100,9 +101,7 @@
       <span class="daumen"><a class="btn hi" href={bikesHash({ tab: 'compare', bike: bike.id })}>{t('Done')}</a></span>
     </VeloHead>
     {#if bikes.length > 1}
-      <div class="bchips" role="group" aria-label={t('Bike')}>
-        {#each bikes as b (b.id)}<button type="button" class="bchip" aria-pressed={b.id === bike.id} onclick={() => onbike?.(b.id)}>{b.name}</button>{/each}
-      </div>
+      <BikeChips {bikes} current={bike.id} onpick={(id) => onbike?.(id)} />
     {/if}
     <p class="note">{t('«Next» on the keyboard goes to the next field. Empty fields may stay empty.')}</p>
 
@@ -265,7 +264,7 @@
     align-items: baseline;
     gap: 8px;
     margin: 0 0 4px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .grp h2 small {
     color: var(--ink-2);

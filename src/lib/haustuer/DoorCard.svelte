@@ -206,7 +206,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sub {
     margin: 2px 0 6px;

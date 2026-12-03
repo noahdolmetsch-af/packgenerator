@@ -101,6 +101,6 @@ test('Idee 18: the way in from the Rückblick, and an empty pass says why and of
   await expect(page).toHaveURL(/#\/debrief\/tourenpass$/);
   const root = page.locator('[data-tourenpass]');
   await expect(root.locator('[data-empty]')).toContainText('Noch kein Stempel');
-  await root.locator('[data-empty]').getByRole('button', { name: 'Stempel hinzufügen' }).click();
+  await root.locator('[data-empty]').getByRole('button', { name: 'Neuer Stempel' }).click();
   await expect(page.locator('#tp-place')).toBeVisible();
 });

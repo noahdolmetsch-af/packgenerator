@@ -192,12 +192,12 @@
     font-size: var(--fs-small);
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 4px 0 4px;
   }
   h3 {
     margin: 16px 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .facts {
     margin: 0 0 10px;

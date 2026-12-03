@@ -105,7 +105,7 @@
 </script>
 
 <dialog class="sheet new" bind:this={dialog} use:backClose onclose={() => ((mode = null), (kmMsg = ''))} aria-labelledby="new-h">
-  <div class="top">
+  <div class="top vd-head">
     <div>
       <h2 id="new-h" class="title">{mode === 'km' ? t('Log km') : mode === 'problem' ? t('Problem with a bike') : t('New')}</h2>
       {#if mode !== 'km' && mode !== 'problem'}<p class="lead">{t('What would you like to add?')}</p>{/if}

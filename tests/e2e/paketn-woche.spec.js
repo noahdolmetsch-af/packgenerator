@@ -34,6 +34,8 @@ test('Woche: a dream that fits now, hide, back from Träume', async ({ page, con
   await card.getByRole('button', { name: T('Hide|week') }).click();
   await expect(card).toHaveCount(0);
   await page.goto('./#/trips/dreams');
+  // the box is off until the stored choice is read; check() on the stale default would do nothing
+  await expect(page.locator('[data-week-show]')).toBeEnabled();
   await page.locator('[data-week-show]').check();
   await page.goto('./#/week');
   await expect(page.locator('[data-week-dreams]')).toBeVisible();

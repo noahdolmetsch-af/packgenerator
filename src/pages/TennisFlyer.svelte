@@ -612,7 +612,7 @@
   .tf-sec, .tf-list > li, .tf-sub, .tf-own { grid-template-columns: minmax(0, 1fr); }
   .tf-sec { display: grid; gap: 8px; min-width: 0; }
   .tf-sec :global(.inp), .tf-sec select { max-width: 100%; min-width: 0; box-sizing: border-box; }
-  .tf-sec h2 { margin: 0; font-size: var(--fs-section); }
+  .tf-sec h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; }
   .tf-h3 { margin: 12px 0 0; font-size: var(--fs-body); }
   .tf-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tf-chips { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -75,7 +75,7 @@ export default {
   // PL3 Planen › Merken
   Remember: 'Merken',
   'Your to-dos first, the dates of the app smaller below.': 'Deine To-dos zuerst, die Termine der App kleiner darunter.',
-  'Add a to-do': 'To-do hinzufügen',
+  'Add a to-do': 'Neues To-do',
   'Nothing to do. Add a to-do, or let the app remind you after an entry.': 'Nichts zu tun. Füge ein To-do hinzu, oder lass dich nach einem Eintrag erinnern.',
   Overdue: 'Überfällig',
   'This week': 'Diese Woche',
@@ -103,7 +103,7 @@ export default {
   'Also show it at': 'Auch zeigen bei',
   'Only in Remember': 'Nur in Merken',
   'It shows as an extra block when you pack this trip.': 'Sie steht als eigener Block beim Packen dieser Tour.',
-  'Create list': 'Liste anlegen',
+  'Create list': 'Neue Liste',
   'Delete list': 'Liste löschen',
   '«{name}» removed.': '«{name}» entfernt.',
   'All boxes empty again.': 'Alle Kästchen wieder leer.',

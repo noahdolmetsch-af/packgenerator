@@ -45,8 +45,8 @@ describe('«Nie abgeschnitten»: every window fits and scrolls', () => {
   });
 
   it('the head and the foot of the new windows (.vd-head, .vd-foot) stay put', () => {
-    expect(css).toMatch(/dialog\.sheet\.vdlg \.vd-head\s*\{[^}]*position:\s*sticky/);
-    expect(css).toMatch(/dialog\.sheet\.vdlg \.vd-foot\s*\{[^}]*position:\s*sticky/);
+    expect(css).toMatch(/dialog\.sheet \.vd-head\s*\{[^}]*position:\s*sticky/);
+    expect(css).toMatch(/dialog\.sheet \.vd-foot\s*\{[^}]*position:\s*sticky/);
   });
 
   it('no window sets its own height with vh only (a phone address bar would cut it): use dvh', () => {

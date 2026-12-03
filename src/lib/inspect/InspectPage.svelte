@@ -1,4 +1,5 @@
 <script>
+  import BikeChips from '../bikes/BikeChips.svelte';
   /**
    * «Velo-Inspektion» (#/bikes?tab=care&view=inspect&bike=<id>[&level=quick|monthly|full]).
    * With a level: one inspection running (InspectRun). Without: the bike's inspections: the state and
@@ -91,9 +92,7 @@
       sub={bike.name}
     />
     {#if bikes.length > 1}
-      <nav class="chips" aria-label={t('Bike')}>
-        {#each bikes as b (b.id)}<a class="chip" aria-current={b.id === bike.id ? 'page' : undefined} href={bikesHash({ tab: 'care', view: 'inspect', bike: b.id })}>{b.name}</a>{/each}
-      </nav>
+      <BikeChips {bikes} current={bike.id} label={t('Bike')} hrefOf={(b) => bikesHash({ tab: 'care', view: 'inspect', bike: b.id })} />
     {/if}
 
     {#if made}
@@ -186,26 +185,6 @@
 <style>
   .ip {
     min-width: 0;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0 0 12px;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 99px;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .chip[aria-current='page'] {
-    background: var(--ink);
-    color: var(--paper);
   }
   .mlinks {
     display: flex;

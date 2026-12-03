@@ -67,7 +67,7 @@
     align-items: center;
     gap: var(--sp-2);
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .rk-a {
     display: flex;

@@ -190,7 +190,7 @@
     align-items: center;
     gap: 4px 8px;
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
     overflow-wrap: break-word;
   }
   .badge {

@@ -114,6 +114,8 @@
 
 <style>
   .cp h2 {
+    font-size: var(--fs-section);
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 8px;

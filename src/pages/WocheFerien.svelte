@@ -139,11 +139,11 @@
   }
   h2 {
     margin: 0 0 12px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   h3 {
     margin: 16px 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   form {
     display: flex;

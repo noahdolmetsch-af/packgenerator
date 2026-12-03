@@ -97,9 +97,10 @@
   .newsfold[open] > summary {
     background: var(--paper-2);
   }
-  h2 {
+  .lrow h2.t {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
+    font-weight: 600;
   }
   .in {
     padding: 0 12px 8px;

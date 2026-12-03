@@ -259,7 +259,7 @@ export default {
   "Change": "Ändern",
   "Guess with luggage: {kmh} km/h plus 1 h per {m} m climbing.": "Schätzung mit Gepäck: {kmh} km/h plus 1 h pro {m} Höhenmeter.",
   "Learn your pace": "Dein Tempo lernen",
-  "Add GPX route": "GPX-Route hinzufügen",
+  "Add GPX route": "Neue GPX-Route",
   "From Komoot, Garmin or Strava: distance, climbing and a guess of the riding hours.": "Von Komoot, Garmin oder Strava: Distanz, Höhenmeter und eine Schätzung der Fahrstunden.",
   "Forecast": "Vorhersage",
   "Change place": "Ort ändern",

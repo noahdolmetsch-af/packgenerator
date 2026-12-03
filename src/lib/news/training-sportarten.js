@@ -14,7 +14,7 @@ export default {
     'Plan yoga, climbing, gym or any other sport of yours in the training week, not only bike, run and hike.': 'Plane Yoga, Klettern, Gym oder jede andere Sportart von dir in der Trainingswoche, nicht nur Velo, Laufen und Wandern.',
     'In «Plan the week» choose «Other», then a sport, or add a new one': 'Wähle bei «Woche planen» «Andere», dann eine Sportart, oder lege eine neue an',
     'A planned sport is done as soon as you tick it in Aktiv': 'Eine geplante Sportart ist gemacht, sobald du sie in Aktiv abhakst',
-    'Open Aktiv › Training, tap + on a day, choose «Other» and pick a sport (or tap «Add a sport»).': 'Öffne Aktiv › Training, tippe bei einem Tag auf +, wähle «Andere» und eine Sportart (oder tippe auf «Sportart anlegen»).',
+    'Open Aktiv › Training, tap + on a day, choose «Other» and pick a sport (or tap «Add a sport»).': 'Öffne Aktiv › Training, tippe bei einem Tag auf +, wähle «Andere» und eine Sportart (oder tippe auf «Neue Sportart»).',
     'Save it. Tick the same sport in Aktiv: the planned session turns green.': 'Speichere es. Hake dieselbe Sportart in Aktiv ab: die geplante Einheit wird grün.',
   },
 };
