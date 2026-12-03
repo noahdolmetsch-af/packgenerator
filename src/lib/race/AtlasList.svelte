@@ -377,6 +377,9 @@
     font-size: var(--fs-tiny);
     color: var(--accent);
   }
+  .al-here[data-atlas-rode] {
+    white-space: nowrap;
+  }
   .al-place {
     color: var(--ink-2);
     font-size: var(--fs-small);

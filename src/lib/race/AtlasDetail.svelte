@@ -91,7 +91,7 @@
             {#if e.note}<p class="ad-exp-note">{e.note}</p>{/if}
             {#if e.learns.length}
               <ul class="ad-exp-list">
-                {#each e.learns as l (l.id)}<li><Lightbulb size={14} aria-hidden="true" /><span>{l.rule}{#if l.action} · {l.action}{/if}</span></li>{/each}
+                {#each e.learns as l (l.id)}<li><Lightbulb size={14} aria-hidden="true" /><span>{l.rule}{#if l.action}{' · '}{l.action}{/if}</span></li>{/each}
               </ul>
             {/if}
             {#if e.more}<p class="ad-exp-more">{tn(e.more, '{n} more learning', '{n} more learnings')}</p>{/if}
