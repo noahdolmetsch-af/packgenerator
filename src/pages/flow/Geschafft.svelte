@@ -62,9 +62,11 @@
     (async () => {
       const [goal, weekplan, weeklog, plan, sp] = await Promise.all([db.settings.get(GOAL_KEY), db.settings.get(WEEKPLAN_KEY), db.settings.get(WEEKLOG_KEY), db.settings.get(PLAN_KEY), db.settings.get(SP_KEY)]);
             const activities = e.stravaId ? await readLite(db, (T) => T.toArray()).catch(() => []) : [];
+      // Pulsverlauf auffindbar (Noah 01.12.2026, Paket 2b): the link to the activities shows only where there are activities
+      const actN = await readLite(db, (T) => T.count()).catch(() => 0);
       const stars = await db.flowStars.toArray().catch(() => []);
       const allLog = await db.flowLog.toArray().catch(() => []);
-      if (!stale) more = { allLog, goal: goal?.value ?? null, weekplan: weekplan?.value ?? null, weeklog: weeklog?.value ?? null, plan: plan?.value ?? null, team: teamSessions(spPrefsOf(sp?.value)), activities, stars };
+      if (!stale) more = { allLog, goal: goal?.value ?? null, weekplan: weekplan?.value ?? null, weeklog: weeklog?.value ?? null, plan: plan?.value ?? null, actN, team: teamSessions(spPrefsOf(sp?.value)), activities, stars };
     })();
     return () => (stale = true);
   });
@@ -290,6 +292,7 @@
         <a class="lk" href={sportHref(act)} data-geschafft-all>{t('All numbers of this training')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="lk" href="#/flow/milestones?act={encodeURIComponent(entry.actId)}" data-geschafft-ms>{t('Milestones')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="lk" href="#/auswerten/woche" data-geschafft-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
+        {#if more?.actN > 0}<a class="lk" href="#/flow/training?view=list" data-geschafft-activities>{t('See all activities with heart rate')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
         <button type="button" class="lk" onclick={back} data-geschafft-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>
       </div>
     </section>

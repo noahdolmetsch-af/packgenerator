@@ -551,7 +551,7 @@ const OWN_LISTED = [
   { id: 'f.gelernt', group: 'after', title: 'Learned', text: 'A month card and a letter for the year: new learnings, changed templates, your pace, the clothing border, km and trips.', href: '#/gelernt', words: 'was die app gelernt hat gelernt monatskarte jahresbrief fortschritt jahr brief drucken auswertung auswerten' },
   { id: 'f.jahr', group: 'after', title: 'Your year as pictures', text: 'Your year of trips as slides: photos or routes, numbers and a thank-you; for every year.', href: '#/jahr', words: 'jahr bildgeschichte story fotos jahresrückblick dezember auswertung auswerten' },
   { id: 'f.neuland', group: 'after', title: 'New ground', text: 'New ground: cantons, municipalities, countries, passes, huts, peaks and lakes you reached for the first time, with a map and the canton bingo; own collections too.', href: '#/neuland', words: 'neuland kantone gemeinden länder pässe hütten sac gipfel viertausender seen bingo karte sammlung erstes mal neu' },
-  { id: 'f.ridepage', group: 'active', title: 'Every ride with all its values', text: 'Every list with a Strava activity opens its page: laps, splits per km, segment times, «How hard was it?», your Strava comment; an uploaded GPX shows its heart rate, cadence and power too.', href: '#/flow/training?view=list', words: 'fahrt aktivität strava runden splits kilometer segment bestzeit anstrengung kommentar gpx puls trittfrequenz leistung temperatur' },
+  { id: 'f.ridepage', group: 'active', title: 'Heart rate over time of an activity', text: 'Open an activity from Training › Activities: its heart rate over time, laps, splits per km, segment times, «How hard was it?» and your Strava comment; an uploaded GPX shows its heart rate, cadence and power too.', href: '#/flow/training?view=list', words: 'puls pulsverlauf puls über die zeit herzfrequenz kurve einheit fahrt aktivität aktivitäten strava runden splits kilometer segment bestzeit anstrengung kommentar gpx trittfrequenz leistung temperatur' },
   // «Heatmap» (Noah 20.10.2026 «1a+b 2b+a 3 alle Fahrten 4a 5a»)
   { id: 'f.heatmap', group: 'after', title: 'Heatmap', text: 'All your rides on one map: the more often you were somewhere, the stronger the colour; filter by year, sport, bike and tour.', href: '#/heatmap', words: 'heatmap wärmekarte karte alle fahrten touren strecken linien wolken häufig oft gefahren strava laufen skitour jahr velo' },
   // «Auswertung wie Training» (Noah 20.10.2026)
@@ -705,15 +705,27 @@ const norm = (s) => String(s ?? '').toLowerCase();
 export const BODY_WORD = /^(schlaf|sleep|(ruhe)?puls|pulse|hrv|hfv|herzfrequenz|heart|k(ö|oe)rper|body|erholung|recovery)$/;
 export const BODY_FEATURES = ['f.auswertenverlauf', 'f.form', 'f.weekreview', 'f.fitbit', 'f.insights'];
 
+/**
+ * «Pulsverlauf einer Einheit auffindbar» (Noah 01.12.2026, Paket 2b): a search for «Puls», «Pulsverlauf», «Herzfrequenz» or «Puls über die
+ * Zeit» (a pulse word, only filler words besides) leads with the heart rate curve of an activity (`f.ridepage`, Training › Activities),
+ * before the general body and training hits. «Ruhepuls» is not asking for the curve. `words` are the folded words of the search.
+ */
+export const PULSE_CURVE = 'f.ridepage';
+const PULSE_CURVE_WORD = /^(puls|pulsverlauf|herzfrequenz|pulse|heart|heartrate)$/;
+const PULSE_FILLER = new Set(['über', 'ueber', 'die', 'der', 'zeit', 'einer', 'einheit', 'aktivität', 'aktivitaet', 'kurve', 'von', 'over', 'time', 'of', 'an', 'activity', 'the', 'rate', 'curve']);
+export const asksPulseCurve = (words = []) => words.length > 0 && words.length <= 5 && words.some((w) => PULSE_CURVE_WORD.test(w)) && words.every((w) => PULSE_CURVE_WORD.test(w) || PULSE_FILLER.has(w));
+
 export function findFeatures(q, tr = (s) => s) {
   const words = norm(q).trim().split(/\s+/).filter(Boolean);
   if (!words.length || norm(q).trim().length < 2) return [];
   const body = words.length <= 2 && words.some((w) => BODY_WORD.test(w));
+  const curve = asksPulseCurve(words);
   const hits = FEATURES.filter((f) => {
     if (body && BODY_FEATURES.includes(f.id)) return true;
+    if (curve && f.id === PULSE_CURVE) return true;
     const hay = norm([f.title, tr(f.title), f.text, tr(f.text), f.words].join(' '));
     return words.every((w) => hay.includes(w));
   });
-  const rank = (f) => (body && BODY_FEATURES.includes(f.id) ? -1 : norm(tr(f.title)).startsWith(words[0]) || norm(f.title).startsWith(words[0]) ? 0 : 1);
+  const rank = (f) => (curve && f.id === PULSE_CURVE ? -2 : body && BODY_FEATURES.includes(f.id) ? -1 : norm(tr(f.title)).startsWith(words[0]) || norm(f.title).startsWith(words[0]) ? 0 : 1);
   return hits.sort((a, b) => rank(a) - rank(b)).map((f) => ({ id: `feat-${f.id}`, featureId: f.id, title: tr(f.title), sub: tr(FEATURE_GROUPS.find((g) => g.key === f.group).label) }));
 }
