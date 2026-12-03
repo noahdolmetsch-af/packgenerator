@@ -1,6 +1,6 @@
 # Eine Tennisstunde als Gutschein verschenken
 
-PR #<Nummer> · 03.12.2026 · Auftrag: Noah «jetzt» (Thread «Tennis-Gutscheine erstellen und einlösen»)
+PR #2031 · 03.12.2026 · Auftrag: Noah «jetzt» (Thread «Tennis-Gutscheine erstellen und einlösen»)
 
 ## Was ist neu
 - Neuer Tab «Gutscheine» unter Ich › Tennis (`#/me/tennis/gifts`): «Neuer Gutschein» mit Angebot, Anlass (nur für dich), für wen, Art und Personen, gültig bis (vorgeschlagen: ein Jahr) und einer Nachricht. Die App bereitet die Nachricht mit dem Link vor (WhatsApp oder Link kopieren); gesendet wird von Hand.
