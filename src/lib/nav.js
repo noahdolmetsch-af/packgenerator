@@ -368,7 +368,7 @@ export const PLACES = [
 ];
 
 /**
- * «Ausrüstung» (mockup AU1, Noah 15.10.2026) was a place of its own; since V5 (Noah 21.11.2026) it is the tab «Sets» of «Velos und Material».
+ * «Ausrüstung» (mockup AU1, Noah 15.10.2026) was a place of its own; since V5 (Noah 21.11.2026) it is the chip «Hauptausrüstung» of the tab Material.
  * `EQUIPMENT` stays as a name only (ALL_PLACES), so an old address or a saved path still finds a name.
  */
 export const EQUIPMENT = { key: 'equipment', href: '#/equipment', label: 'Equipment|place', shares: 'bikes' };
@@ -508,9 +508,14 @@ const BIKE_PAGES = {
   // «Alles finden 2» (Noah 22.10.2026 «5a»): Vorrat and Ausgeliehen were only in the search
   supplies: { label: 'Supplies', href: '#/gear/supplies', match: (h) => h.startsWith('#/gear/supplies') },
   lend: { label: 'Lent out', href: '#/gear/lend', match: (h) => h.startsWith('#/gear/lend') },
-  // «Ganze App neu denken» Schritt 10 (Z2, Noah 18.11.2026): Ausrüstung is the chip «Sets»
-  sets: { label: 'Sets|tab', href: '#/equipment', match: (h) => h.startsWith('#/equipment') },
+  // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a»): the chip «Sets» is gone; the main equipment (Ski, Felle, LVS) is a chip of Material
+  sets: { label: 'Main equipment', href: '#/equipment', match: (h) => h.startsWith('#/equipment') },
+  // «Mitnehmen» (Noah 01.12.2026 «2a 3a»): the templates are a chip here too; the same page, opened with `?von=mitnehmen` so that this tab stays lit
+  templates: { label: 'Templates', href: '#/pack/templates?von=mitnehmen', match: (h) => FROM_MITNEHMEN.test(h) },
 };
+
+/** The page of the templates opened from «Mitnehmen» (`#/pack/templates?von=mitnehmen`) stays in Velos und Material under the chip «Vorlagen». */
+export const FROM_MITNEHMEN = /^#\/pack\/templates\?(?:[^#]*&)?von=mitnehmen(?:&|$)/;
 
 // «Abenteuer» (Noah 29.11.2026): the chips under the tab «Abenteuer» of Touren; «Träume» keeps its addresses (Tourenvorschläge and Neue Gemeinden are pages of it)
 const ADVENTURE_PAGES = {
@@ -572,8 +577,9 @@ export const PLACE_TABS = {
     // Velos aufräumen (Noah 23.11.2026): no chips under «Velos» (Übersicht, Teile, Mein Setup were a second row of navigation); Teile and Mein Setup are rows of the page
     { key: 'bikes', label: 'Bikes|place', subs: ['overview', 'fit', 'rig'], chips: false },
     { key: 'care', label: 'Care|tab', subs: ['care', 'shop'] },
-    { key: 'gear', label: 'Gear|place', subs: ['all', 'clothes', 'wish', 'supplies', 'lend'] },
-    { key: 'sets', label: 'Sets|tab', subs: ['blocks', 'sets'] },
+    { key: 'gear', label: 'Gear|place', subs: ['all', 'clothes', 'wish', 'supplies', 'lend', 'sets'] },
+    // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a»): «Was besitze ich?» is Material, «Was nehme ich mit?» is Mitnehmen (the key stays `sets`)
+    { key: 'sets', label: 'Take along|tab', subs: ['blocks', 'templates'] },
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
@@ -630,13 +636,14 @@ export function placeOf(page, hash = '') {
   if (page === 'wetter') return 'weather'; // Wetter-Ausbau W1 (Noah 22.11.2026 «a»): a place of its own
   // N1 + UI-Ziele #6 (Noah 20.10.2026): what you plan is Planen, what you look back on is Auswerten; Ich keeps data, settings, help
   if (['vorgaenge', 'notecontext', 'plantpass', 'week', 'day', 'agenda', 'calendar', 'notes', 'tagebuch', 'inbox', 'mail', 'compass', 'wuensche', 'alltag', 'frei', 'impulse', 'weblinks'].includes(page)) return 'week';
+  if (page === 'templates' && FROM_MITNEHMEN.test(hash || '')) return 'bikes'; // «Mitnehmen» (Noah 01.12.2026 «3a»): the templates under the tab «Mitnehmen»
   if (page === 'inspiration') return 'trips'; // Schritt 10 (Z3): a tab of Touren, next to the dreams
   if (page === 'tools') return 'trips'; // «Alles finden 2» (Noah 22.10.2026 «4a»): the toolbox is a tab of Touren
   if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
   if (['trips', 'dreams', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
   if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
   if (page === 'bikes' || page === 'care') return 'bikes';
-  if (page === 'equipment') return 'bikes'; // V5: Ausrüstung is the chip «Sets» of the tab Sets
+  if (page === 'equipment') return 'bikes'; // 01.12.2026: the main equipment is a chip of the tab Material
   if (page === 'me' || page === 'aiprojects' || page === 'suchesettings' || page === 'tools' || page === 'weblinks' || page === 'hinweise' || page === 'compass' || page === 'next' || page === 'album' || page === 'freunde' || page === 'minitools' || page === 'ruhig' || page === 'wohl' || page === 'inbox' || page === 'features' || page === 'assistent' || page === 'offers' || page === 'privacy' || page === 'pros' || page === 'push' || page === 'look' || page === 'data' || page === 'logbuch' || page === 'trash' || page === 'docs' || page === 'docscan' || page === 'connections' || page === 'mail' || page === 'fitbit' || page === 'weight' || page === 'phone' || page === 'news' || page === 'checks' || page === 'abfragen' || page === 'history' || page === 'analysis' || page === 'handbook' || page === 'miniapps' || page === 'kurse' || page === 'inspiration' || page === 'lists' || page === 'pay' || page === 'invoices' || page === 'invoice' || page === 'bills' || page === 'shop' || page === 'shoporders' || page === 'werte' || page === 'regeln' || page === 'karte' || page === 'reminders' || page === 'calendar' || page === 'list') return 'me'; // Kalender: own place once Noah chose the 5 phone places (decision 11.10 1a)
   return null;
 }

@@ -271,7 +271,7 @@ export default {
 
   /* ---------- your data (DataPanel, backup.js, demo.js) ---------- */
   'Gear + wishlist': 'Material + Wunschliste',
-  Kits: 'Kits',
+  Kits: 'Outfits',
   Debriefs: 'Rückblicke',
   Events: 'Ereignisse',
   'Maintenance tasks': 'Wartungsaufgaben',

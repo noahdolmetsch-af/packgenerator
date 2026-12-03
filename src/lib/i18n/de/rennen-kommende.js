@@ -30,4 +30,13 @@ export default {
   'In {n} day|race': 'In {n} Tag',
   'In {n} days|race': 'In {n} Tagen',
   'overdue': 'überfällig',
+  // Versorgungs-Check (Noah 02.12.2026 «1a 2a 3a 4c»)
+  'Supply': 'Versorgung',
+  'no stops loaded yet': 'noch keine Stopps geladen',
+  'no stretch over {km} km without a shop or water': 'keine Strecke über {km} km ohne Laden oder Wasser',
+  '{km} km without a shop or water (km {a}–{b})': '{km} km ohne Laden oder Wasser (km {a}–{b})',
+  'Load stops': 'Stopps laden',
+  'Show on the route': 'Auf der Strecke zeigen',
+  'Warn above (km)': 'Warnen ab (km)',
+  'Limit: {km} km': 'Grenze: {km} km',
 };

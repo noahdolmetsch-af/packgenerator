@@ -38,10 +38,10 @@ test('Coming races: list races show up, mine big, favourites quiet, filter, over
   await expect(items).toHaveCount(4);
   await expect(page.locator('[data-coming-item]', { hasText: 'Nur in der Liste' })).toHaveCount(0);
 
-  // the next race stands on top, with its four ticks and the main button
+  // the next race stands on top, with its five ticks and the main button
   const hero = page.locator('[data-coming-hero]');
   await expect(hero).toContainText('Wintertest Beispiel');
-  await expect(page.locator('[data-coming-ticks] li')).toHaveCount(4);
+  await expect(page.locator('[data-coming-ticks] li')).toHaveCount(5);
   await expect(page.locator('[data-coming-prepare]')).toBeVisible();
   await noSideways(page);
 
@@ -106,4 +106,32 @@ test('Coming races: at 320 px wide nothing pushes the page sideways', async ({ p
   // the card of the dates that wait stays inside the page
   const box = await page.locator('[data-coming-due] .cm-card').boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(320 + 0.5);
+});
+
+test('Coming races: supply check of the next race with your own limit', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').first().click();
+  await expect(page).toHaveURL(/#\/race\/.+/);
+  await page.goto('./#/race');
+  await page.getByRole('button', { name: new RegExp(`^${T('Coming|races')}`) }).first().click();
+  const tick = page.locator('[data-coming-tick="supply"]');
+  await expect(tick).toBeVisible();
+  await expect(tick).toContainText(T('Supply'));
+  // the sample has a route and stops: the limit is 80 km until you set another one
+  await expect(tick.locator('[data-coming-supply-edit]')).toContainText('80');
+  const sizes = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(sizes).toBeLessThanOrEqual(1);
+  // a very high limit: nothing is too long; a very low one: a stretch is too long and leads to the route
+  await tick.locator('[data-coming-supply-edit]').click();
+  await tick.locator('[data-coming-supply-limit]').fill('2000');
+  await tick.locator('[data-coming-supply-limit]').blur();
+  await expect(tick).toContainText('2’000');
+  await expect(tick.locator('[data-coming-supply-route]')).toHaveCount(0);
+  await tick.locator('[data-coming-supply-limit]').fill('10');
+  await tick.locator('[data-coming-supply-limit]').blur();
+  await expect(tick.locator('[data-coming-supply-route]')).toBeVisible();
+  await expect(tick.locator('.cm-tick.warn')).toBeVisible();
+  await tick.locator('[data-coming-supply-route]').click();
+  await expect(page).toHaveURL(/#\/race\/.+\/route/);
 });

@@ -5,7 +5,7 @@
  * Material's item window. Keys are the English texts. Swiss spelling (ss).
  */
 export default {
-  'Equipment|place': 'Ausrüstung',
+  'Equipment|place': 'Hauptausrüstung',
   'Your main equipment per sport, with a counter and its care': 'Deine Hauptausrüstung pro Sportart, mit Zähler und Pflege',
   'Bikes or equipment': 'Velos oder Ausrüstung',
   'Your main equipment per sport, with a counter and its care. Bikes have their own place.': 'Deine Hauptausrüstung pro Sportart, mit Zähler und Pflege. Velos haben ihren eigenen Ort.',

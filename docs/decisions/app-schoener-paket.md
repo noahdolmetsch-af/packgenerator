@@ -49,7 +49,7 @@
 01.12.2026 · Auftrag: Noah «1-5a» (Test «App aus einem Guss», Thread «App aus einem Guss umsetzen», Paket «Bausteine», F7 bis F10)
 
 - **Velo-Wahl** (F7, Noah «a»): eine Chip-Reihe (`BikeChips`) direkt unter der Zeile unter dem Titel, in der Farbe des Ortes; mit `hrefOf` als Link-Reihe (Adresse und Zurück-Taste bleiben).
-- **Wortregel «anlegen»** (F9, Noah «a»): jeder Knopf «Neue/r/s Sache»; «Hinzufügen» nur im Eingabefeld einer Liste; «erfassen» für Messwerte. Zeile 92 in `docs/namen.md`.
+- **Wortregel «anlegen»** (F9, Noah «a»): jeder Knopf «Neue/r/s Sache»; «Hinzufügen» nur im Eingabefeld einer Liste; «erfassen» für Messwerte. Zeile 98 in `docs/namen.md`.
 - **Kartentitel** (F10, Noah «a»): zwei Stufen, Karte 18/600 (`--fs-card`) und Abschnitt 21/700 (`--fs-section`); keine dritte Stufe «Unterkarte».
 - **Leere Listen** (F8, Noah «a»): der Baustein `Empty` überall, mit Knopf, wo es eine Handlung gibt, sonst Satz plus Link.
 - **Stern** (F11, Noah «a»): auf der Packliste der Tour, nicht auf Unterwegs (Livebildschirm).
