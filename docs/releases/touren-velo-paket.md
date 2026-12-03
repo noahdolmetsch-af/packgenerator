@@ -1,6 +1,6 @@
 # Paket «Touren und Velo»: Mitnehmen, Tour-Seite, Versorgung
 
-PR siehe Titel · 03.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Packen nach Taschen am Bike ausbauen») und «1a 2a 3a 4c» (Thread «Bikepacking-Rennen: Stand und Ideen zeigen»), und Noah «1b 2a 3b 4b 5a» (Thread «Bereich Velos und Material verbessern»), gebündelt nach Noah «1a 2b 3a» 03.12.2026
+PR 2015 · 03.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Packen nach Taschen am Bike ausbauen») und «1a 2a 3a 4c» (Thread «Bikepacking-Rennen: Stand und Ideen zeigen»), und Noah «1b 2a 3b 4b 5a» (Thread «Bereich Velos und Material verbessern»), gebündelt nach Noah «1a 2b 3a» 03.12.2026
 
 ## Was ist neu
 - **Mitnehmen:** Velos und Material hat die Reiter Velos, Pflege, Material und **Mitnehmen**. Material hat den neuen letzten Chip **Hauptausrüstung** (Ski, Felle, LVS). Mitnehmen hat die Chips **Bausteine** und **Vorlagen** (die Vorlagen sind dieselbe Seite wie unter Touren, `#/pack/templates?von=mitnehmen`). Im «?»-Fenster sagt eine Zeile den Unterschied. «Kit» heisst überall «Outfit». `docs/namen.md`: Zeile 23 neu, Zeilen 89 bis 91.
