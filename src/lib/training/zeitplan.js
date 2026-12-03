@@ -57,3 +57,25 @@ export const sortRows = (rows) =>
 
 /** What a row occupies of the day: only a row with a time and a length counts. */
 export const busyOf = (rows) => rows.filter((r) => toMin(r.time) != null && r.mins > 0).map((r) => ({ from: toMin(r.time), to: toMin(r.time) + r.mins }));
+
+/**
+ * An all-day entry that lasts several days in a row (a trip, a day off) stands once, on its first day, with the span behind its title
+ * («Fri–Sun»), not on every day. days: [{ day, rows: [{ title, allDay }] }] in order; spanText(from, to) gives the span. Pure.
+ */
+export function joinAllDay(days, spanText) {
+  const out = days.map((d) => ({ ...d, rows: [...d.rows] }));
+  for (let i = 0; i < out.length; i++) {
+    for (const r of [...out[i].rows]) {
+      if (!r.allDay) continue;
+      let last = i;
+      for (let j = i + 1; j < out.length; j++) {
+        const k = out[j].rows.findIndex((x) => x.allDay && x.title === r.title);
+        if (k < 0) break;
+        out[j].rows.splice(k, 1);
+        last = j;
+      }
+      if (last > i) out[i].rows[out[i].rows.indexOf(r)] = { ...r, title: `${r.title} · ${spanText(out[i].day, out[last].day)}` };
+    }
+  }
+  return out;
+}

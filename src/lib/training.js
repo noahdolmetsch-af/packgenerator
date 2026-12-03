@@ -454,8 +454,21 @@ export const copyWeek = (sessions, monday) =>
 export const prunePlan = (sessions, today) => sessions.filter((s) => s.day >= shiftDay(today, -PLAN_KEEP_DAYS));
 
 /**
+ * The seconds a session ticked by hand adds to the done time of its week (Noah 01.12.2026 «a»): a session the person ticked
+ * says «I did it», so its planned minutes count; what a matching activity already counted (a short ride of its day) is taken off,
+ * so nothing is counted twice. A session that is not ticked adds nothing (its activity counts by itself).
+ */
+export function handSecs(s, acts, same = null) {
+  if (!s.done) return 0;
+  const by = doneBy(s, acts, same);
+  const own = by && !by.byHand ? by.movingS || 0 : 0;
+  return Math.max(0, (s.mins || 0) * 60 - own);
+}
+
+/**
  * One week in numbers: seconds per zone (activities with heart rate), the moving seconds of those
- * without (unknown), all seconds, the planned minutes. → { zones, unknown, secs, planned }
+ * without (unknown), all seconds, the planned minutes. A session ticked by hand counts its planned minutes (handSecs).
+ * → { zones, unknown, secs, planned }
  */
 export function weekNumbers(acts, sessions, monday, bounds) {
   const end = shiftDay(monday, 7);
@@ -472,7 +485,14 @@ export function weekNumbers(acts, sessions, monday, bounds) {
       z.forEach((x, i) => (zones[i] += sum ? (x / sum) * (a.movingS || sum) : 0));
     } else unknown += a.movingS || 0;
   }
-  const planned = sessions.filter((s) => s.day >= monday && s.day < end).reduce((s, x) => s + x.mins, 0);
+  const inWeek = sessions.filter((s) => s.day >= monday && s.day < end);
+  const weekActs = acts.filter((a) => a.day >= monday && a.day < end);
+  for (const s of inWeek) {
+    const extra = handSecs(s, weekActs, inWeek);
+    secs += extra;
+    unknown += extra;
+  }
+  const planned = inWeek.reduce((s, x) => s + x.mins, 0);
   return { zones, unknown, secs, planned };
 }
 
