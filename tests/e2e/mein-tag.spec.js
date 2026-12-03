@@ -161,6 +161,21 @@ test('Mein Tag: drag an own entry to another time, to another day, stretch it, U
   const blk = page.locator('[data-entry="wi1"]'); // Zahnarzt 12:00, 45 min
   await expect(blk).toContainText('12:00–12:45');
   const drag = async (sel, dy, to) => {
+    // the entry still moves for a moment after a drop or an Undo (the text is back before the box is): grab it only when its box has
+    // stood still for three frames, else the mouse goes down beside the handle and nothing is dragged (12:00–12:45 stayed, 1 run in 18 under load)
+    await page.locator(sel).evaluate((el) => new Promise((done) => {
+      let last = '';
+      let still = 0;
+      const look = () => {
+        const r = el.getBoundingClientRect();
+        const now = `${r.x},${r.y},${r.width},${r.height}`;
+        still = now === last ? still + 1 : 0;
+        last = now;
+        if (still >= 3) done();
+        else requestAnimationFrame(look);
+      };
+      look();
+    }));
     const g = await page.locator(sel).boundingBox();
     const x = g.x + g.width / 2;
     const y = g.y + g.height / 2;
