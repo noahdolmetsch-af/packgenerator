@@ -4,20 +4,23 @@ import { expect } from '@playwright/test';
 
 const WINDOW = 'dialog[data-section="abfragen"]';
 
-/** Press «Start» of the round on Heute (the row of «Up now» or the line of the body tile) and wait for the window. */
+/**
+ * Open the round on Heute by its one door: «More questions» of the strip (Noah 01.12.2026, Punkt 7: «Fragen an dich selbst: ein Weg»).
+ * The door stands under the open question, after the last answer and, when the strip is put away, as a quiet line. Returns the window.
+ */
 export async function openRound(page) {
-  const start = page.locator('[data-row="check"] button, [data-body-check] button.btn').first();
-  await expect(start).toBeVisible();
-  await start.click();
+  const more = page.locator('[data-moment-more]');
+  await expect(more).toBeVisible();
+  await more.click();
   await expect(page.locator(WINDOW)).toBeVisible();
   return page.locator(WINDOW);
 }
 
-/** Like openRound, but without a failure when nothing is due (no start button): returns null then. */
+/** Like openRound, but without a failure when the door is not there (night, questions off): returns null then. */
 export async function openRoundIfDue(page) {
-  const start = page.locator('[data-row="check"] button, [data-body-check] button.btn').first();
-  await start.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
-  if (!(await start.isVisible().catch(() => false))) return null;
+  const more = page.locator('[data-moment-more]');
+  await more.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
+  if (!(await more.isVisible().catch(() => false))) return null;
   return openRound(page);
 }
 

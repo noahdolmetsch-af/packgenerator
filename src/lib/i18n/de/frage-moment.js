@@ -25,4 +25,6 @@ export default {
   'How are you?|reminder': 'Wie geht’s?',
   'One tap: how was your day?': 'Ein Tipp: Wie war dein Tag?',
   'Time of the message': 'Zeit der Mitteilung',
+  // Fragen an dich selbst: ein Weg (Noah 01.12.2026 «1-9», Punkt 7)
+  'You answer on {place}, under «{more}». The results are under': 'Du antwortest auf {place}, unter «{more}». Die Ergebnisse stehen unter',
 };

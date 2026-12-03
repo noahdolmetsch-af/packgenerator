@@ -1,17 +1,16 @@
 <script>
   /**
    * «Heute neu» N2 (Noah 20.10.2026 15:49 «5a»): «Dein Körper heute», the first tile of Heute. Four Fitbit
-   * values of today next to yesterday (body.js) and the check of the moment: the Morgen-Check, from the evening
-   * round time the Abend-Check (AbCard tells Heute how many questions wait; «Los» opens its window).
+   * values of today next to yesterday (body.js). The check of the moment is not here any more (Noah 01.12.2026 «1-9», Punkt 7:
+   * the round has ONE door on Heute, «More questions» in the question strip under the greeting).
    * Observation only: the arrow says up or down, no colour for good or bad.
    * Banner (Noah 23.11.2026 «1-4a»): resting pulse (when Fitbit delivered it), active zone minutes today and yesterday,
    * sleep and HRV next to your usual, one quiet arrow when a value is far from it, «Fetch now» under the values.
    */
   import { liveQuery } from 'dexie';
-  import { Activity, ArrowUp, ArrowDown, ArrowRight, ClipboardList, Check, ChevronRight, Info } from '@lucide/svelte';
+  import { Activity, ArrowUp, ArrowDown, ArrowRight, ChevronRight, Info } from '@lucide/svelte';
   import { db } from '../db.js';
   import { addDays } from '../health.js';
-  import { afterMorning, stampOf } from '../abfragen.js';
   import { bodyToday, bodyWeek, BANNER_KEYS } from './body.js';
   import { bodyHints, NO_KEY, noOf } from './bodyhints.js';
   import { HFV_KEY, hfvWording, hfvSpark, cleanHfv } from './hfv.js';
@@ -30,8 +29,7 @@
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
 
-  let { today, due = 0, areas = [], evening = false, open = false, onstart = () => {}, check = true } = $props();
-  const late = afterMorning(stampOf()); // from 11:00: «Open from this morning» instead of «Morning check» (17.11.2026)
+  let { today } = $props();
 
   const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
   const body = $derived(bodyToday($hq ?? [], today, new Date().getHours()));
@@ -218,18 +216,6 @@
     </p>
   {/if}
   <FitbitStand again={!showHint} />
-  <!-- the check of the moment: Morgen-Check, from the evening round time the Abend-Check -->
-  <!-- Heute aufräumen (23.11.2026): when the tile «Heute-Check» is on Heute it says the same, so the row is only here without it -->
-  {#if check}<div class="ck" class:done={!due} data-body-check={evening ? 'evening' : 'morning'}>
-    <span class="ci" aria-hidden="true">{#if due}<ClipboardList size={20} />{:else}<Check size={20} strokeWidth={2.5} />{/if}</span>
-    {#if due}
-      <span class="ct">{tn(due, evening ? 'Evening check · {n} question' : late ? 'Open from this morning · {n} question' : 'Morning check · {n} question', evening ? 'Evening check · {n} questions' : late ? 'Open from this morning · {n} questions' : 'Morning check · {n} questions')}{#if areas.length}<small class="ar" data-body-areas>{areas.join(' · ')}</small>{/if}</span>
-      {#if !open}<button type="button" class="btn sm" onclick={onstart}>{t('Start|round')}</button>{/if}
-    {:else}
-      <span class="ct">{evening ? t('Evening check: nothing open') : t('Morning check: nothing open')}</span>
-      <a class="lk" href={evening ? '#/check/evening' : '#/check/morning'}>{t('See|check')}</a>
-    {/if}
-  </div>{/if}
   <p class="note">{t('Only to look at: a small arrow says that a value is lower or higher than usual, never good or bad.')}</p>
 </section>
 <BodySheet bind:open={sheet} {today} />
@@ -466,43 +452,6 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-  }
-  .ck {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--hi) 8%, var(--paper));
-  }
-  .ck.done {
-    background: transparent;
-    border: 1px solid var(--line);
-  }
-  .ci {
-    display: grid;
-    color: var(--hi);
-  }
-  .ct {
-    flex: 1;
-    min-width: 0;
-    font-weight: 600;
-  }
-  .ar {
-    display: block;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-    font-weight: 500;
-    overflow-wrap: break-word;
-  }
-  .lk {
-    color: var(--hi);
-    font-weight: 600;
-    font-size: var(--fs-small);
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
   }
   .note {
     margin-top: auto;
