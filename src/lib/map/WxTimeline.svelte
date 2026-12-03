@@ -106,7 +106,7 @@
     const parts = [];
     parts.push(sum.rain ? t('Rain from km {km} ({at})', { km: num(Math.round(sum.rain.km)), at: when(sum.rain.eta) }) : t('No rain expected'));
     if (sum.head) parts.push(t('Headwind up to {kmh} km/h at km {km}', { kmh: Math.round(sum.head.head), km: num(Math.round(sum.head.km)) }));
-    if (sum.low != null) parts.push(sum.low === sum.high ? `${Math.round(sum.low)} °C` : `${Math.round(sum.low)}–${Math.round(sum.high)} °C`);
+    if (sum.low != null) parts.push(t('along the route {range}', { range: sum.low === sum.high ? `${Math.round(sum.low)}\u00a0°C` : `${Math.round(sum.low)}\u2060–\u2060${Math.round(sum.high)}\u00a0°C` }));
     return parts.join(' · ');
   });
 </script>
