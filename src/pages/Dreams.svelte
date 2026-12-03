@@ -55,8 +55,9 @@
   const tripsQ = liveQuery(() => db.trips.toArray());
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const debriefsQ = liveQuery(() => db.debriefs.toArray()); // N17: a dream counts as fulfilled once its trip has its debrief
-  const weekHideQ = liveQuery(() => db.settings.get(WEEK_HIDE_KEY));
-  const weekHidden = $derived($weekHideQ?.value === true);
+  // The box stays off until the stored choice is read, so a tap never works on the default («shown») before the real state is there.
+  const weekHideQ = liveQuery(async () => ({ hidden: (await db.settings.get(WEEK_HIDE_KEY))?.value === true }));
+  const weekHidden = $derived($weekHideQ?.hidden === true);
 
   const store = $derived(storeOf($storeQ?.value));
   const kinds = $derived(store.kinds);
@@ -387,7 +388,7 @@
     </div>
     </details>
     <!-- idea 5: the dreams card in «Woche planen» can be hidden there and comes back here -->
-    <label class="ck wk"><input type="checkbox" checked={!weekHidden} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
+    <label class="ck wk"><input type="checkbox" checked={!weekHidden} disabled={!$weekHideQ} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
   </section>
 
   <!-- the sentence about the page and «So geht's» stand at the page end (Content first) -->
