@@ -6,6 +6,7 @@
 import { t, tn, num, nameOf, locale } from './i18n.svelte.js';
 import { PAGE_ROWS, ACTIONS } from './nav/menu.js';
 import { MORE_KIND, moreGroups } from './suche/mehr.js';
+import { FEATURE, PULSE_CURVE, asksPulseCurve, featureHref } from './features.js';
 import { mapPages, wegText } from './nav/seiten.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
@@ -102,6 +103,8 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
     })),
     action: ACTIONS.filter((a) => hit(a.words, a.title, t(a.title))).map((a) => ({ id: a.id, title: t(a.title), sub: t('New'), href: a.href ?? null, action: a.action ?? null })),
   };
+  // «Pulsverlauf einer Einheit auffindbar» (Noah 01.12.2026, Paket 2b): «Puls» leads to the activities, where every activity shows its curve
+  if (asksPulseCurve(words)) groups.page.unshift({ id: `feat-${PULSE_CURVE}`, title: t(FEATURE[PULSE_CURVE].title), sub: wegText(featureHref(FEATURE[PULSE_CURVE]), t), href: featureHref(FEATURE[PULSE_CURVE]), action: null });
   // every place, tab and chip of the map of the app, where no hand-written row leads to the same address (Noah 23.11.2026 «ja»: the search finds pages)
   const have = new Set(groups.page.map((r) => r.href));
   for (const m of mapPages()) {
