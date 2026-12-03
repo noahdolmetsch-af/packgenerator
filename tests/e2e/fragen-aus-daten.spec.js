@@ -405,7 +405,11 @@ test.describe('Fragen aus deinen Daten', () => {
     await expect(rule.locator('[data-rule-reset]')).toHaveCount(0);
     // 61 against 52 is 9 above: a threshold of 12 keeps the rule quiet
     // the page loads its settings a moment after it shows the fields: a value typed before that is overwritten, so type it again
+    // (a «change» fires only when the value differs from the one before: typing «12» again into a field that already shows «12» does nothing, so each
+    // round goes through another value; before, one lost first change made all later rounds empty and the test ran into its 20 s)
     await expect(async () => {
+      await rule.locator('[data-rule-val]').fill('11');
+      await rule.locator('[data-rule-val]').blur();
       await rule.locator('[data-rule-val]').fill('12');
       await rule.locator('[data-rule-val]').blur();
       await expect(rule.locator('[data-rule-reset]')).toBeVisible({ timeout: 3000 });
