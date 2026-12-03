@@ -7,6 +7,7 @@ export default {
   '{name} is not for you; it stays findable.': '{name} ist nichts für dich; es bleibt auffindbar.',
   'Counting is off. Nothing is noted about which pages you open.': 'Das Zählen ist aus. Es wird nichts notiert, welche Seiten du öffnest.',
   'Count my use': 'Meine Nutzung zählen',
+  'Stop counting': 'Zählen beenden',
   'Counting since {day}. The first results come after {n} days, on {from}.': 'Gezählt wird seit dem {day}. Erste Ergebnisse kommen nach {n} Tagen, am {from}.',
   'You opened everything you can see within {n} days.': 'Du hast innerhalb von {n} Tagen alles geöffnet, was du siehst.',
   'Not opened for {n} days': 'Seit {n} Tagen nicht geöffnet',

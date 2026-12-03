@@ -58,9 +58,9 @@
     {#if !data.rec.on}
       <Empty text={t('Counting is off. Nothing is noted about which pages you open.')} action={{ label: t('Count my use'), onclick: () => setOn(true) }} />
     {:else if !list.ready}
-      <Empty text={t('Counting since {day}. The first results come after {n} days, on {from}.', { day: day(list.since), n: MIN_DAYS, from: day(list.from) })} />
+      <Empty text={t('Counting since {day}. The first results come after {n} days, on {from}.', { day: day(list.since), n: MIN_DAYS, from: day(list.from) })} action={{ label: t('Stop counting'), onclick: () => setOn(false) }} />
     {:else if !items.length}
-      <Empty text={t('You opened everything you can see within {n} days.', { n: DAYS })} />
+      <Empty text={t('You opened everything you can see within {n} days.', { n: DAYS })} action={{ label: t('Stop counting'), onclick: () => setOn(false) }} />
     {:else}
       <section class="ich-sec" data-selten-list aria-labelledby="se-h">
         <div class="ich-h"><div><h2 id="se-h">{t('Not opened for {n} days', { n: DAYS })} <small class="n num">{items.length}</small></h2><p class="ich-hs">{t('Counting since {day}. «Not for me» only stops suggestions; the page, its address and the search stay.', { day: day(list.since) })}</p></div></div>
