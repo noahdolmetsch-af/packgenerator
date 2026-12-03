@@ -184,7 +184,7 @@ const OWN_LISTED = [
   { id: 'f.missing', group: 'after', title: 'What was missing?', text: 'Missing things suggest similar items or go to the wishlist.', href: '#/debrief', play: 'after', words: 'gefehlt fehlt wunschliste weggelassen zu hause gelassen hätte gefehlt' },
   { id: 'f.upload', group: 'after', title: 'Upload a ride (GPX)', text: 'Distance, climbing, pauses, planned against real, up to 3 learnings.', href: '#/debrief/ride', seen: 'rides', words: 'fahrt hochladen gpx tcx aufteilen teilen etappen mehrere aktivitäten wandern aufnahme' },
   { id: 'f.past', group: 'after', title: 'Past trips', text: 'A table with km, climbing, time, rain and the learning of each trip.', href: '#/pack/past', words: 'vergangene touren tabelle alte reise nachtragen erinnerung ohne gps foto' },
-  { id: 'f.logbook', group: 'after', title: 'Logbook', text: 'A diary of all trips, old ones too; filter by year and kind.', href: '#/debrief/logbook', seen: 'events', words: 'logbuch tagebuch excel' },
+  { id: 'f.logbook', group: 'after', title: 'Tour book', text: 'A diary of all trips, old ones too; filter by year and kind.', href: '#/debrief/logbook', seen: 'events', words: 'logbuch tagebuch excel' },
   { id: 'f.learnings', group: 'after', title: 'Learnings', text: 'All learnings by topic, with a search.', href: '#/debrief/learnings', seen: 'learnings', words: 'gelernt learnings' },
   { id: 'f.best', group: 'after', title: 'In numbers', text: 'Longest trip, longest day, most climbing, from your GPX.', href: '#/trips', words: 'bestwerte bestwerte rekord schnitt' },
   // Bike

@@ -37,7 +37,7 @@ export default {
   'Nothing on it yet': 'Noch nichts drauf',
   'Nothing ticked today yet': 'Heute noch nichts abgehakt',
   'Official cycling routes of Switzerland': 'Offizielle Velorouten der Schweiz',
-  'Pace, comparison, logbook': 'Tempo, Vergleich, Logbuch',
+  'Pace, comparison, logbook': 'Tempo, Vergleich, Tourenbuch',
   'Routes for your next trip': 'Routen für deine nächste Tour',
   'Start or tick off': 'Starten oder abhaken',
   'Still open today · 4 questions': 'Heute noch offen · 4 Fragen',

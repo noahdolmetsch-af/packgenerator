@@ -38,7 +38,7 @@ export function shiftDate(offset) {
   const isPlaywright = (frame) => /[\\/]node_modules[\\/](playwright|playwright-core|@playwright)[\\/]/.test(frame || '');
   // 23.11.2026: a spec that does not use this fixture (no import of clock.js, directly or through a helper) must read the REAL time,
   // also in a worker where an earlier spec switched the shift on (it stays on after a test, see the end of the file). The shifted
-  // time made pf.spec and live-speichern compute «tomorrow» on the test day while their page stood on the real day.
+  // time made pruefaelle-packliste.spec and live-speichern compute «tomorrow» on the test day while their page stood on the real day.
   const usesFixture = (file) => {
     const cache = (globalThis.__pgUsesFixture ||= new Map());
     if (cache.has(file)) return cache.get(file);

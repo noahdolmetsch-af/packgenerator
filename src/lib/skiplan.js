@@ -136,7 +136,13 @@ export function moveWish(list, from, to) {
   return out;
 }
 /** Done or not: a wish ticked off keeps the day. */
-export const toggleWish = (list, id, day) => (list ?? []).map((w) => (w.id === id ? (w.doneDay ? { id: w.id, name: w.name } : { ...w, doneDay: day }) : w));
+// a wish made from a suggestion keeps its routeId (Skitouren-Vorschläge, 01.12.2026) when it is ticked and un-ticked
+export const toggleWish = (list, id, day) =>
+  (list ?? []).map((w) => {
+    if (w.id !== id) return w;
+    const { doneDay, ...rest } = w;
+    return doneDay ? rest : { ...rest, doneDay: day };
+  });
 
 /* transceiver practice: [{ id, day, note }] */
 export const lvsOfSeason = (log, id) => (log ?? []).filter((x) => x.day && seasonId(x.day) === id).sort((a, b) => b.day.localeCompare(a.day));

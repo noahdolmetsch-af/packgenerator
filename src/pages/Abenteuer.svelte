@@ -21,7 +21,7 @@
 </script>
 
 <div class="ich-page abenteuer" data-page="abenteuer">
-  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} here={next ? t('Up next|tab') : t('Lived|tab')} title={t('Adventure|page')} sub={next ? t('What fits the coming days, and what your dreams wait for') : t('What you did: goals, kept adventures and your year')} />
+  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={next ? t('Next adventure') : t('Adventure|page')} sub={next ? t('What fits the coming days, and what your dreams wait for') : t('What you did: goals, kept adventures and your year')} />
   {#if next}
     <NaechstesView />
   {:else}

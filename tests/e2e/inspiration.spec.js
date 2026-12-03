@@ -77,8 +77,9 @@ test('Inspiration: add links, kind recognised, filter, a note becomes a packing 
     await expect(page.locator('.side li.pl .tabs').getByRole('link', { name: 'Inspiration' })).toHaveAttribute('aria-current', 'page');
   }
   await expect(page.getByRole('heading', { level: 1, name: 'Inspiration' })).toBeVisible();
-  // Impeccable Runde 2: the path above the title; since Schritt 10 «Ganze App neu denken» «Touren › Inspiration», phone and computer
-  await expect(page.locator('main .vhead .crumbs').getByRole('link', { name: 'Touren' })).toBeVisible();
+  // «App aus einem Guss» F1: Inspiration is a tab of Touren, so it has no path line of its own; the place and the tab say where you are
+  await expect(page.locator('main nav[data-pfadzeile]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Seiten von Touren' }).getByRole('link', { name: 'Inspiration' })).toHaveAttribute('aria-current', 'page');
 
   // The rig of Velos › Setup is already here (one list, never twice).
   await expect(page.locator('article.ic-card', { hasText: `${P} Rigs of Doom 2025` })).toContainText('Rig');

@@ -22,10 +22,12 @@
   import OwnValueSheet from '../lib/ich/OwnValueSheet.svelte';
   import { sortBikes } from '../lib/bikes.js';
   import { localDay } from '../lib/localday.js';
+  import { nj, setBack } from '../lib/nichtjetzt/nichtjetzt.svelte.js';
+  import { awayList, NJ_CARDS } from '../lib/nichtjetzt/nichtjetzt.js';
   import { pageInfo } from '../lib/pageinfo/store.svelte.js';
   import { setTipsOn, setLineOn, setKnowOn } from '../lib/pageinfo.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
-  import { t, tn, num } from '../lib/i18n.svelte.js';
+  import { t, tn, num, locale } from '../lib/i18n.svelte.js';
   import { Minus, Plus, Undo2, ChevronRight, Package, Bike, Database, Lightbulb, Wrench, Info, Activity, Pencil, BellRing, RotateCcw } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
@@ -44,6 +46,8 @@
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const bikes = $derived(sortBikes($bikesQ ?? []));
   const bikeName = (id) => bikes.find((b) => b.id === id)?.name ?? t('a deleted bike');
+  const awayCards = $derived(awayList(nj.rec, localDay()));
+  const untilText = (u) => (u === 'never' ? t('never again') : t('until {day}', { day: new Date(`${u}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }) }));
   const mine = $derived(mineOf(raw));
   const gone = $derived(goneFields(raw));
   const put = (next) => putSetting(db, OWN_KEY, Object.keys(next).length ? next : null);
@@ -196,6 +200,17 @@
       </ul>
     </section>
   </div>
+  <div class="ew-gone" data-own-away><Fold label={t('Put away on Heute')} summary={awayCards.length ? tn(awayCards.length, '{n} card', '{n} cards') : t('nothing')}>
+    {#if awayCards.length}
+      <ul class="ich-list">
+        {#each awayCards as c (c.id)}
+          <li class="ew-row"><div class="ew-top"><span class="ich-m"><b>{t(NJ_CARDS[c.id])}</b><small>{untilText(c.until)}</small></span><button type="button" class="btn sm" data-own-away-back={c.id} onclick={() => setBack(c.id)}><RotateCcw size={16} aria-hidden="true" />{t('Bring back')}</button></div></li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="ich-fine"><Info size={16} aria-hidden="true" /><span>{t('Nothing is put away. «Not now» on a card of Heute puts it here, for today, this week or for good.')}</span></p>
+    {/if}
+  </Fold></div>
   {#if gone.length}
     <div class="ew-gone" data-own-gone><Fold label={t('Deleted values')} summary={tn(gone.length, '{n} value', '{n} values')}>
       <ul class="ich-list">

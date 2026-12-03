@@ -9,7 +9,8 @@ test('Was ist neu: the day with the weekday, and a picture that loads after the 
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { hour: 9 });
   const pics = [];
-  page.on('request', (r) => /\/news\/.*\.webp/.test(r.url()) && pics.push(r.url()));
+  // the pictures of the entry under test (the newest update shows its own pictures open above its lines, they are not this entry's)
+  page.on('request', (r) => /\/news\/draussen-abhaken[^/]*\.webp/.test(r.url()) && pics.push(r.url()));
   await page.goto('./#/me/news');
   const find = page.getByPlaceholder(T('Find an update'));
   await expect(find).toBeVisible();

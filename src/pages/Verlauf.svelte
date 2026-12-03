@@ -127,7 +127,7 @@
 </script>
 
 <div class="ich-page vpage">
-  {#if !embedded}<VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }, { label: t('Data'), href: '#/me/data' }]} title={t('History')} sub={t('All values in one place: your answers, Fitbit and Strava. Only to look at, stays on this device.')} />{/if}
+  {#if !embedded}<VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }, { label: t('Data'), href: '#/me/data' }]} title={t('All values|tab')} sub={t('All values in one place: your answers, Fitbit and Strava. Only to look at, stays on this device.')} />{/if}
 
   <div class="ich-cols">
     <div class="ich-main">

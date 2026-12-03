@@ -131,7 +131,7 @@
 {#if data}<p class="page-sub lbsub num">{[tn(entries.length, '{n} entry', '{n} entries'), missing ? tn(missing, '{n} debrief missing', '{n} debriefs missing') : ''].filter(Boolean).join(' · ')}</p>{/if}
 <div class="rv-lay lb">
   <section id="logbook" class="logbook rv-col" aria-labelledby="log-h">
-    <h2 id="log-h" class="sr">{t('Logbook')}</h2>
+    <h2 id="log-h" class="sr">{t('Tour book')}</h2>
     <div class="tools">
       {#if entries.length > 5}<label class="rv-search"><Search size={20} aria-hidden="true" /><input type="search" placeholder={t('Search the logbook')} bind:value={q} aria-label={t('Search the logbook')} /></label>{/if}
       {#if years.length}<Seg full={false} label={t('Year')} value={year} options={YEARS} onchange={(v) => (year = v)} />{/if}
@@ -239,7 +239,7 @@
 </div>
 
 {#if adding}<LogEntrySheet onsave={addEv} onclose={() => (adding = false)} />{/if}
-{#if renamingEv}<RenameSheet kicker={t('Logbook')} title={t('Rename entry')} value={renamingEv.name ?? ''} onsave={(v) => renameEv(renamingEv, v)} onclose={() => (renamingEv = null)} />{/if}
+{#if renamingEv}<RenameSheet kicker={t('Tour book')} title={t('Rename entry')} value={renamingEv.name ?? ''} onsave={(v) => renameEv(renamingEv, v)} onclose={() => (renamingEv = null)} />{/if}
 
 <style>
   .logmore {

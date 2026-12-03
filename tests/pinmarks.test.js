@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { HOME, GAPS } from '../src/lib/know/heimat.js';
 import { FEATURE } from '../src/lib/features.js';
-import { homeMatches, featuresOn, cleanName, textFits, placePin } from '../src/lib/quick/pinmarks.js';
+import { homeMatches, featuresOn, cleanName, textFits, placePin, titleRowPin } from '../src/lib/quick/pinmarks.js';
 
 describe('pins on the cards', () => {
   it('matches a home page with its placeholders and queries', () => {
@@ -56,5 +56,21 @@ describe('pins on the cards', () => {
   it('zoomed to 115 %, the pin is 50.6 screen pixels wide and still stays on the page (no sideways scroll)', () => {
     const at = placePin({ top: 0, right: 400, height: 10 }, { top: 0, right: 200, height: 10 }, 390, () => true, 44 * 1.15);
     expect(at.x + 44 * 1.15).toBeLessThanOrEqual(390);
+  });
+});
+
+// Test «App aus einem Guss» F11 (Noah «1-5a» 01.12.2026): the star of a page always has a place at the right end of the title row
+describe('titleRowPin', () => {
+  const title = { top: 100, right: 380, height: 40 };
+  it('sits at the right end of the title row when no letter is there', () => {
+    expect(titleRowPin(title, 390, 44, [{ left: 16, right: 200, top: 100, bottom: 140 }])).toEqual({ x: 342, y: 98 });
+  });
+  it('goes above the title when a long title runs under it', () => {
+    const at = titleRowPin(title, 390, 44, [{ left: 16, right: 380, top: 100, bottom: 140 }]);
+    expect(at.y).toBe(64);
+    expect(at.x).toBe(342);
+  });
+  it('never leaves the page', () => {
+    expect(titleRowPin({ top: 10, right: 900, height: 30 }, 390, 44, []).x).toBe(346);
   });
 });

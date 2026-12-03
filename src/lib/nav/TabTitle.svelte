@@ -26,7 +26,8 @@
     const main = document.querySelector('main');
     if (!main) return;
     const read = () => {
-      h1 = main.querySelector('[data-page-title], h1')?.textContent?.trim() ?? '';
+      const el = main.querySelector('[data-page-title], h1');
+      h1 = el?.getAttribute('data-tab-name') || el?.textContent?.trim() || '';
     };
     read();
     const mo = new MutationObserver(read);

@@ -1,3 +1,5 @@
+> **Aufgehoben am 01.12.2026 19:43** (Noah «ab sofort kein steckbrief mehr», `docs/decisions/kein-steckbrief.md`). Diese Vorlage gilt nicht mehr; sie bleibt nur als Verlauf. Früher: `docs/decisions/steckbrief-vorlage.md` (Verlauf).
+
 # Steckbrief: eine Seite vor jedem Bau
 
 Vorlage und Ablauf. Die Regel steht in `docs/regeln.md` Block 5 («Steckbrief vor jedem Bau»; Noah «1-4a, 7-13 rein» 01.12.2026 14:49, `docs/decisions/steckbrief-vor-bau.md`).
