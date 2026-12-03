@@ -1,6 +1,6 @@
 # Quick Links: Merkzeichen-Test wartet auf die richtige Seite
 
-Auftrag: Koordinator und Bündler 03.12. (pinmarks.spec.js:43 am Handy auf main rot, Paket 4 blockiert). Nichts Sichtbares geändert, nur Test.
+PR #2024 · Auftrag: Koordinator und Bündler 03.12. (pinmarks.spec.js:43 am Handy auf main rot, Paket 4 blockiert). Nichts Sichtbares geändert, nur Test.
 
 ## Was ist neu
 - `tests/e2e/pinmarks.spec.js` «a pin lights up its card; a view is pinned at the page title»: Nach dem Wechsel von Heatmap zu Touren steht das Merkzeichen der alten Seite (`[data-pinview="#/heatmap"]`) noch kurz da, bis `PinMarks` nach seiner 300-ms-Pause neu sucht. Der Test nahm dieses alte Zeichen, las dessen Adresse und suchte danach in Quick Links eine Zeile, die es nie gab. Er wartet jetzt auf das Zeichen der Touren-Seite selbst (`[data-pinview^="#/trips"]`). Kein Warten auf Zeit, eine echte Störung scheitert weiter nach der Frist.
