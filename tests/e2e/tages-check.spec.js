@@ -20,7 +20,7 @@ import DE from '../../src/lib/i18n/de/index.js';
 import { ON_AT_START } from '../../src/lib/abfragen.js';
 import { ready } from './settle.js';
 import { put, addDays } from './aktiv-fixture.js';
-import { flowSeeded, putWall } from './wall-fixture.js';
+import { flowSeeded, putWall, wallRow } from './wall-fixture.js';
 import { saveRound, openRound, toQuestion, toLastStep } from './runde-fixture.js';
 
 const T = (en, vars) => {
@@ -371,7 +371,8 @@ test('the Sunday question (was question 15): «Näher an deiner Vision?» in the
   await ready(page);
   // only the Sunday question on (the list of the app, all others off), «Wi gaht's?» since this morning
   const q = { ...Object.fromEntries([...ON_AT_START].map((id) => [id, { on: false }])), 'visionen.vision': { on: true } };
-  await put(page, { settings: [{ key: 'abfragen', value: { since: '2026-10-18T06:00', q, own: [] } }] });
+  // a device with a wall: the empty start of Heute («Starte hier») has no strip and so no «More questions» (Punkt 7, 01.12.2026)
+  await put(page, { settings: [wallRow(), { key: 'abfragen', value: { since: '2026-10-18T06:00', q, own: [] } }] });
   await page.reload();
   await ready(page);
   // 20:00: its own time (19:00) moved to the evening round, not yet
