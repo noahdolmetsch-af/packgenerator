@@ -970,7 +970,7 @@
   .vs.wide { max-width: 1440px; }
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
   .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--ink-2); font-weight: 600; }
-  .vs-sortsel { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
+  .vs-sortsel { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
   .cols { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
   .fcol { position: sticky; top: var(--sp-3); max-height: calc(100vh - 2 * var(--sp-3)); overflow-y: auto; overflow-wrap: break-word; }
   .rcol { min-width: 0; }
