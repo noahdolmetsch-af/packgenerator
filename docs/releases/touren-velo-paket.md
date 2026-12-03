@@ -3,11 +3,11 @@
 PR 2015 · 03.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Packen nach Taschen am Bike ausbauen») und «1a 2a 3a 4c» (Thread «Bikepacking-Rennen: Stand und Ideen zeigen»), und Noah «1b 2a 3b 4b 5a» (Thread «Bereich Velos und Material verbessern»), gebündelt nach Noah «1a 2b 3a» 03.12.2026
 
 ## Was ist neu
-- **Mitnehmen:** Velos und Material hat die Reiter Velos, Pflege, Material und **Mitnehmen**. Material hat den neuen letzten Chip **Hauptausrüstung** (Ski, Felle, LVS). Mitnehmen hat die Chips **Bausteine** und **Vorlagen** (die Vorlagen sind dieselbe Seite wie unter Touren, `#/pack/templates?von=mitnehmen`). Im «?»-Fenster sagt eine Zeile den Unterschied. «Kit» heisst überall «Outfit». `docs/namen.md`: Zeile 23 neu, Zeilen 89 bis 91.
+- **Mitnehmen:** Velos und Material hat die Reiter Velos, Pflege, Material und **Mitnehmen**. Material hat den neuen letzten Chip **Hauptausrüstung** (Ski, Felle, LVS). Mitnehmen hat die Chips **Bausteine** und **Vorlagen** (die Vorlagen sind dieselbe Seite wie unter Touren, `#/pack/templates?von=mitnehmen`). Im «?»-Fenster sagt eine Zeile den Unterschied. «Kit» heisst überall «Outfit». `docs/namen.md`: Zeile 23 neu, Zeilen 89 bis 91; Versorgung Zeile 92.
 - **Tour-Seite:** im Teil «Gepäck» das gezeichnete Velo mit den Taschen und dem Gewicht jeder Tasche; die selbst getippten Stunden heissen «geplant 20 h»; der Temperaturbereich im Wetterstreifen sagt «entlang der Route».
 - **Versorgung:** das nächste Rennen in Touren › Rennen › Kommende hat einen fünften Haken «Versorgung» (längste Strecke ohne Laden oder Wasser, nur mit geladener Route; die Grenze stellst du selbst ein, Standard 80 km).
 
-- **Velos › Pflege:** Auf der Pflege-Seite eines Velos steht «Jetzt fällig» ganz oben, dann «Auf einen Blick». Bei zwei oder mehr Teilen ohne Startpunkt öffnet die Zeile «n Teile ohne Startpunkt · Schnell durchgehen» das Fenster «Startpunkte schnell setzen»: ein Tipp pro Teil («Neu, mit dem Velo», «Vor etwa einem Jahr», «Weiss ich nicht»), «Rückgängig» nimmt die letzte Antwort zurück. `docs/namen.md`: Zeile 92.
+- **Velos › Pflege:** Auf der Pflege-Seite eines Velos steht «Jetzt fällig» ganz oben, dann «Auf einen Blick». Bei zwei oder mehr Teilen ohne Startpunkt öffnet die Zeile «n Teile ohne Startpunkt · Schnell durchgehen» das Fenster «Startpunkte schnell setzen»: ein Tipp pro Teil («Neu, mit dem Velo», «Vor etwa einem Jahr», «Weiss ich nicht»), «Rückgängig» nimmt die letzte Antwort zurück. `docs/namen.md`: Zeile 93.
 
 ## Was fällt weg oder rutscht tiefer
 - Reiter «Sets» → Reiter «Mitnehmen»; Chip «Sets» → Chip «Hauptausrüstung» unter Material. Alle Adressen bleiben (`#/blocks`, `#/equipment`, `#/pack/templates`).
