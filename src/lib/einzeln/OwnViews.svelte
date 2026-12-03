@@ -103,7 +103,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);

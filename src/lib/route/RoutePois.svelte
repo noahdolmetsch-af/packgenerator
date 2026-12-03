@@ -143,7 +143,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rp-title {
     flex: 1;
@@ -152,7 +152,7 @@
   }
   .rp-re {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);
@@ -186,7 +186,7 @@
   .rp-go,
   .rp-more {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 0 var(--sp-4);
     border: 1px solid var(--line-strong);
@@ -228,7 +228,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-1) 0;
     color: var(--ink);
     text-decoration: none;

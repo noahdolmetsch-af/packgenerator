@@ -300,7 +300,7 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid var(--line);
     border-radius: 99px;
@@ -392,7 +392,7 @@
     min-width: 0;
   }
   .pick {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     width: auto;
   }

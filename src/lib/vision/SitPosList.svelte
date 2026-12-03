@@ -66,7 +66,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border-top: 1px solid var(--line);
   }
@@ -90,7 +90,7 @@
     justify-content: center;
     gap: 4px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);

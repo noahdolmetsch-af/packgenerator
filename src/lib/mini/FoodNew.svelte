@@ -120,7 +120,7 @@
   }
   .fn-fld input,
   .fn-fld select {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -128,7 +128,7 @@
     display: flex;
     gap: var(--sp-2);
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fn-check input {
     width: 20px;
@@ -140,7 +140,7 @@
     gap: 6px;
   }
   .fn-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

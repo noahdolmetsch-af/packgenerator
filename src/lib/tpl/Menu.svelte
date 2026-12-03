@@ -86,7 +86,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     font: 400 var(--fs-body) var(--font-body);

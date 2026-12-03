@@ -209,7 +209,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px;
     border: 0;
     border-radius: 6px;
@@ -296,7 +296,7 @@
   }
   .find .inp {
     padding-left: 32px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .err {
     color: var(--hi);
@@ -310,7 +310,7 @@
     margin-top: 12px;
   }
   .foot .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* A phone: comes up from below, full width. */
   @media (max-width: 719px) {

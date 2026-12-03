@@ -1243,7 +1243,7 @@
   /* v0.45.0 (acceptance follow-up 3): 44 px on touch ("Select", favourites, the toggles). */
   @media (pointer: coarse) {
     .seg button {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   /* v0.38.0: search and category on one line (one header row less); the toggles below. */
@@ -1283,7 +1283,7 @@
   /* v0.44.1 (AP21): on a touch screen the category head is a 44 px target (it was 28 px) */
   @media (pointer: coarse) {
     .ch button {
-      min-height: 44px;
+      min-height: var(--tap);
       align-content: end;
     }
   }
@@ -1379,7 +1379,7 @@
     justify-content: center;
     gap: 6px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 0;
     border: 1px dashed var(--line);
     border-radius: var(--r-ctl);
@@ -1536,7 +1536,7 @@
   }
   @media (pointer: coarse) {
     .seg button {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .rowmenu ul {
@@ -1554,7 +1554,7 @@
     justify-content: space-between;
     gap: 2px 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 10px 2px;
     border: 0;
     background: none;
@@ -1608,7 +1608,7 @@
   .analysis summary {
     list-style: none;
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -1731,7 +1731,7 @@
     background: var(--warn);
   }
   .owgo {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .owhome {
     font-size: var(--fs-small);
@@ -1744,7 +1744,7 @@
   .tolink {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     color: var(--accent);
   }
@@ -1772,7 +1772,7 @@
     align-items: center;
     gap: 2px 12px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border: 0;
     background: none;
@@ -1794,7 +1794,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     list-style: none;
     cursor: pointer;
     font-weight: 700;
@@ -1890,7 +1890,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -2143,7 +2143,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border-radius: 6px;
     text-decoration: none;
@@ -2210,7 +2210,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 0;
     border-radius: 6px;
@@ -2322,7 +2322,7 @@
     border-bottom: 0;
   }
   .ch button {
-    min-height: 52px;
+    min-height: var(--row-m);
     align-content: center;
     align-items: center;
     padding: 6px 0;
@@ -2457,7 +2457,7 @@
     pointer-events: none;
   }
   .toolbar .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     padding-left: 38px;
     border-radius: var(--r-ctl);
     background: var(--paper);
@@ -2746,7 +2746,7 @@
     background: none;
   }
   .vpanel .vbtn {
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     white-space: normal;
     justify-content: flex-start;
@@ -2806,7 +2806,7 @@
   .gq {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

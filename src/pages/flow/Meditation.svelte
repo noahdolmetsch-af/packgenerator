@@ -294,7 +294,7 @@
   .sh2 a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     color: var(--ink);
     text-decoration: none;
@@ -327,7 +327,7 @@
     border-top: 1px solid var(--line);
   }
   .opts .row {
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
   }
   .v {
@@ -358,7 +358,7 @@
   }
   /* Impeccable runde 2: the depth cell is a button that explains the number */
   .dq {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -436,7 +436,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     color: var(--ink);
     text-decoration: none;
@@ -519,7 +519,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;

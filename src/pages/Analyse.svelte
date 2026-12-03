@@ -328,7 +328,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 0;
       border: 0;
       background: none;
@@ -354,7 +354,7 @@
   }
   .tab {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -434,7 +434,7 @@
   }
   @media (pointer: coarse) {
     .chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .dot {
@@ -469,7 +469,7 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
   }

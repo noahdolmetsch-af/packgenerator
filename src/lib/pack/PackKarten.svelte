@@ -159,7 +159,7 @@
   }
   .pk-go,
   .pk-open {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border-radius: 999px;
     font: 600 var(--fs-small) var(--font-body);

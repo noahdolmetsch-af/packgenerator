@@ -158,7 +158,7 @@
     align-items: flex-start;
     gap: 12px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 9px 12px;
     border: 0;
     border-radius: 10px;

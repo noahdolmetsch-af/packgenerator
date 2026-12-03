@@ -62,7 +62,7 @@
     min-width: 0;
   }
   .find .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .found {
     list-style: none;
@@ -72,7 +72,7 @@
     gap: 4px;
   }
   .found li {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -82,7 +82,7 @@
     color: var(--ink-3);
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

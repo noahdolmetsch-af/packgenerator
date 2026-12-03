@@ -43,7 +43,7 @@
   @media (pointer: coarse) {
     .kms,
     .kms.small {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

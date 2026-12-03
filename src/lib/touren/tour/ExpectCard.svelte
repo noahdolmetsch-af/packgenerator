@@ -91,8 +91,8 @@
   .s { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .fp { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   @container expectc (min-width: 540px) { .fp { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
-  .fb { min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .fb { min-height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; }
   .fb[aria-pressed='true'] { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
   .row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .row :global(.btn) { min-height: 44px; }
+  .row :global(.btn) { min-height: var(--tap); }
 </style>

@@ -102,7 +102,7 @@
   .hd {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }
@@ -196,7 +196,7 @@
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font: 600 var(--fs-small) / 1.3 var(--font-body);
   }

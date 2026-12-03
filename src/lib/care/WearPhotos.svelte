@@ -135,7 +135,7 @@
   }
   .slide {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .one {
     display: block;

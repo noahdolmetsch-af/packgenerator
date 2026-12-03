@@ -267,7 +267,7 @@
   }
   @media (pointer: coarse) {
     .ic-chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

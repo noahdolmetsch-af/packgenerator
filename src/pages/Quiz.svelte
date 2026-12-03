@@ -191,7 +191,7 @@
     min-width: 0;
   }
   .pick .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
   }
   .orow {

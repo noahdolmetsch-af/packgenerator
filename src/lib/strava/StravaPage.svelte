@@ -501,7 +501,7 @@
   .big {
     justify-content: center;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
   }
   .lock {
     display: flex;
@@ -673,7 +673,7 @@
     color: var(--ink);
   }
   .ulnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -726,7 +726,7 @@
   .map select {
     flex: 0 1 220px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   @media (max-width: 560px) {
     .map select {
@@ -737,7 +737,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

@@ -36,6 +36,6 @@
     font-size: var(--fs-small);
   }
   .typo .tp-link {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

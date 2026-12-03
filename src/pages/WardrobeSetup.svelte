@@ -217,14 +217,14 @@
   .ph { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
   .ph.blank { display: grid; place-items: center; background: var(--l2-soft); color: var(--l2); border: 1px dashed var(--l2); }
   .lvs { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .lv { display: grid; text-align: left; gap: 0; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl, 10px); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  .lv { display: grid; text-align: left; gap: 0; min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl, 10px); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
   .lv small { color: var(--ink-3); font-size: var(--fs-tiny); }
   .lv.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .lv.on small { color: var(--paper); opacity: 0.85; }
   .lv.guess { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
   .lv.guess small { color: var(--ink-3); opacity: 1; }
   .place { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
-  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-btn, 999px); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  .chip { display: inline-flex; align-items: center; min-height: var(--tap); padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-btn, 999px); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
   .chip.on { border: 2px solid var(--l2); background: var(--l2-soft); cursor: default; }
   .pick { display: grid; gap: var(--sp-2); }
   .acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }

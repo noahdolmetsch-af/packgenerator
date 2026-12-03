@@ -236,11 +236,11 @@
   .what {
     flex: 1 1 160px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .chf {
     width: 6.5rem;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: right;
   }
   .line .hint {
@@ -255,7 +255,7 @@
   .sels .sel {
     flex: 1 1 140px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .acts {
     display: flex;

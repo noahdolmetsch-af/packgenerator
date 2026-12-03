@@ -146,7 +146,7 @@
     font-weight: 600;
   }
   .in-fld input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -156,7 +156,7 @@
     gap: var(--sp-2);
   }
   .in-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 16px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -174,7 +174,7 @@
     display: flex;
     gap: var(--sp-2);
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .in-check input {
     width: 20px;

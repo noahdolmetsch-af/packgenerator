@@ -91,7 +91,7 @@
     align-items: center;
     gap: var(--sp-2);
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 0;
     border-radius: 8px;

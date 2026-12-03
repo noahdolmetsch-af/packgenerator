@@ -448,7 +448,7 @@
     grid-template-areas: 'nm bar v' 'ca ca ca';
     align-items: center;
     gap: 2px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .rows .nm {
@@ -517,7 +517,7 @@
     grid-template-areas: 'yr bar v' '. s s';
     align-items: center;
     gap: 2px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border-top: 1px solid var(--line);
   }
@@ -573,7 +573,7 @@
     grid-template-columns: minmax(0, 1fr) auto 4.5rem;
     align-items: baseline;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .recs small {
@@ -591,7 +591,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 10px;
     align-items: baseline;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border-top: 1px solid var(--line);
   }

@@ -39,7 +39,7 @@
   .daumen:not(.off) > a.btn {
     flex: 1;
     min-width: 0;
-    min-height: 52px;
+    min-height: var(--row-m);
     margin: 0;
     font-size: var(--fs-sub);
     white-space: normal;

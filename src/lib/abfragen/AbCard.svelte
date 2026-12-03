@@ -452,7 +452,7 @@
   .lks .ab-lnk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* the foot: the main button on the right, «Heute nicht» quietly on the left; it never scrolls away */
   .ft {
@@ -474,7 +474,7 @@
   }
   .not {
     order: 1;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -498,7 +498,7 @@
     }
     .fm .btn {
       flex: 1 1 0;
-      min-height: 48px;
+      min-height: var(--tap-m);
     }
     .not {
       order: 2;

@@ -68,7 +68,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     border-bottom: 1px solid var(--line);
     background: none;
@@ -98,7 +98,7 @@
     grid-template-columns: minmax(0, 1fr) auto 44px;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
     padding-left: 26px;
   }

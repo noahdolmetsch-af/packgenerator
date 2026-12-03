@@ -113,7 +113,7 @@
   .ai-head { display: flex; align-items: center; gap: var(--sp-2); }
   .ai-ib { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius); background: var(--ok-soft); color: var(--ink); flex: none; }
   .ai-title { margin: 0; font-size: var(--fs-sub); flex: 1; }
-  .ai-re { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink-2); border-radius: var(--r-ctl); cursor: pointer; }
+  .ai-re { min-width: 44px; min-height: var(--tap); border: 0; background: none; color: var(--ink-2); border-radius: var(--r-ctl); cursor: pointer; }
   .ai-re:disabled { opacity: 0.5; cursor: default; }
   .ai-re:focus-visible { outline: var(--focus-ring); }
   .ai-re :global(.spin) { animation: ai-spin 1s linear infinite; }
@@ -124,9 +124,9 @@
   .ai-ok { color: var(--ink-2); }
   .ai-hi { color: var(--warn); }
   .ai-quiet { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
-  .ai-set summary { cursor: pointer; color: var(--ink-2); font-size: var(--fs-small); min-height: 44px; display: flex; align-items: center; }
+  .ai-set summary { cursor: pointer; color: var(--ink-2); font-size: var(--fs-small); min-height: var(--tap); display: flex; align-items: center; }
   .ai-set summary:focus-visible { outline: var(--focus-ring); }
-  .ai-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-size: var(--fs-small); }
+  .ai-row { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); font-size: var(--fs-small); }
   .ai-src { margin: 0; font-size: var(--fs-tiny); color: var(--ink-3); }
   .ai-line {
     display: flex;

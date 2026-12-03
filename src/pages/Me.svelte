@@ -584,7 +584,7 @@
   }
   /* Impeccable: folded heads («More») and the row «Help»: one tap opens them, the chevron turns */
   .fold > .fsum {
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     cursor: pointer;
     list-style: none;

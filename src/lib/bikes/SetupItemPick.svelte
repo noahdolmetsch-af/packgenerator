@@ -88,7 +88,7 @@
     grid-template-columns: 24px minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .pr input {

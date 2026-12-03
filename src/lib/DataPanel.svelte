@@ -779,13 +779,13 @@
 <style>
   .howfold summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;
   }
   .light {
-    min-height: 56px;
+    min-height: var(--row);
   }
   .dot {
     flex: none;
@@ -840,7 +840,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -906,7 +906,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
     overflow-wrap: break-word;
   }
@@ -982,7 +982,7 @@
   }
   .fitrow {
     margin: 0 0 var(--gap, 14px);
-    min-height: 56px;
+    min-height: var(--row);
     text-decoration: none;
     color: inherit;
   }

@@ -491,7 +491,7 @@
   }
   .wx-fold > summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-size: var(--fs-sub);
@@ -532,7 +532,7 @@
     gap: 6px;
   }
   .wx-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 56px;
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
@@ -601,7 +601,7 @@
     background: none;
     color: var(--ink-2);
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .cam-map {

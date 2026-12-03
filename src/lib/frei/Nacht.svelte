@@ -298,12 +298,12 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fzn-check {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

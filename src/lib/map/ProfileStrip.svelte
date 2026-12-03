@@ -367,7 +367,7 @@
     justify-content: center;
     gap: 6px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -621,7 +621,7 @@
     font-weight: 600;
   }
   .ps-help summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     color: var(--ink-2);

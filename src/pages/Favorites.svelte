@@ -256,7 +256,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 12px 14px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -293,7 +293,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: var(--sp-2) 0 0;
     padding: 0 4px;
     border: 0;
@@ -317,7 +317,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 var(--sp-3);
     color: var(--ink-2);
   }
@@ -397,7 +397,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     margin: 0 0 var(--sp-4);
     padding: 10px 14px;
     border: 1px solid var(--card-line);

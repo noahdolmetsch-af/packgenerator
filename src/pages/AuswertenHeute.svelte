@@ -202,12 +202,12 @@
     margin-top: var(--sp-3);
   }
   .acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .more {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     gap: 2px;
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -300,6 +300,6 @@
   .old a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

@@ -110,7 +110,7 @@
   .lkb {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -195,7 +195,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     border-bottom: 1px solid var(--line);
   }
@@ -269,7 +269,7 @@
     gap: 4px 12px;
   }
   .row .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
     border-radius: 22px;
     padding-inline: 14px;
   }
@@ -301,7 +301,7 @@
   }
   /* the shared row «summary.lrow» brings the arrow; the card already pads the sides */
   .good summary {
-    min-height: 44px;
+    min-height: var(--tap);
     padding-inline: 0;
     color: var(--ink-2);
     font-size: var(--fs-body);
@@ -313,7 +313,7 @@
     font-weight: 400;
   }
   .rowsbtn {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -348,7 +348,7 @@
   .imp.ln .row {
     flex-wrap: nowrap;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 0;
     border: 0;
@@ -365,7 +365,7 @@
     padding: 0 10px;
   }
   .imp.ln .row .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
     padding-inline: 12px;
     font-size: var(--fs-small);
     white-space: nowrap;

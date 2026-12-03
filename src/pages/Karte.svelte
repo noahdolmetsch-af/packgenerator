@@ -129,7 +129,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) 0;
     color: var(--ink);
     text-decoration: none;

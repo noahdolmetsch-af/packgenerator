@@ -609,7 +609,7 @@
   .tlink {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
   }
   .blocks {
@@ -792,7 +792,7 @@
   }
   @media (pointer: coarse) {
     .stchip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .rchip.off {
@@ -875,7 +875,7 @@
     gap: 8px;
     padding: 4px 0;
     border-top: 1px solid var(--line);
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .rows li.off {
     color: var(--ink-3);
@@ -958,7 +958,7 @@
     align-items: center;
   }
   .selb {
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -8px 0;
     padding: 0 8px;
     border: 0;
@@ -976,7 +976,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
   }
   .pick.on {
@@ -1076,7 +1076,7 @@
   }
   @media (pointer: coarse) {
     .dlink {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   /* Paket H #260: the rule line of an own block */

@@ -215,7 +215,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     text-decoration: none;
     font-size: var(--fs-small);
@@ -247,7 +247,7 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--card-line);
     border-radius: 12px;
@@ -299,7 +299,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     padding: 0;
     border: 0;
@@ -331,7 +331,7 @@
     gap: var(--sp-2);
   }
   .pre {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--card-line);
     border-radius: var(--r-md, 12px);
     background: var(--card);
@@ -352,7 +352,7 @@
   .scrow input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     accent-color: var(--brand);
   }
   .scb {
@@ -372,7 +372,7 @@
     cursor: default;
   }
   .back100 {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-2);
     border: 0;
     background: none;
@@ -421,7 +421,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--card-line);
     border-radius: 12px;

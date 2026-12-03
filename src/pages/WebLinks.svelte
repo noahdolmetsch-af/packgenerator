@@ -245,7 +245,7 @@
     gap: var(--sp-3);
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px var(--sp-3);
     color: inherit;
     text-decoration: none;
@@ -291,7 +291,7 @@
   .wl-off summary {
     cursor: pointer;
     font-weight: 600;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
   }

@@ -310,7 +310,7 @@
     cursor: pointer;
   }
   .as-q .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: left;
   }
   .chip.on {
@@ -396,7 +396,7 @@
   .as-belege {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 8px;
     font-size: var(--fs-small);
   }

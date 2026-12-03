@@ -330,7 +330,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 12px;
   }
   .irow.done {
@@ -357,7 +357,7 @@
     margin-left: auto;
   }
   .acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .else {
     position: relative;
@@ -369,7 +369,7 @@
   .else .sel {
     width: auto;
     max-width: 11em;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .state {
@@ -389,7 +389,7 @@
   }
   .temp .inp {
     width: 4.5em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* v0.72.0 (Noah 4a): the overview, before → after, one row per change. */
   .ovw {
@@ -531,7 +531,7 @@
     color: var(--ink-2);
   }
   .ovgo {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: auto;
   }
   @media (max-width: 719px) {
@@ -547,7 +547,7 @@
     }
   }
   .aidsm {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .aidsm[aria-pressed='true'] {
     background: var(--ok-soft);

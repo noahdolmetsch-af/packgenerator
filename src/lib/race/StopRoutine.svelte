@@ -95,7 +95,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     cursor: pointer;
   }
@@ -126,7 +126,7 @@
   }
   .st-more summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;

@@ -115,7 +115,7 @@
 
 <style>
   .split { border-top: 1px solid var(--line); padding: 10px 14px; }
-  .split summary { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
+  .split summary { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: var(--tap); }
   .split summary span { display: grid; }
   .split summary small { color: var(--ink-2); font-size: var(--fs-small); }
   .prof { position: relative; display: block; width: 100%; height: 120px; padding: 0; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); overflow: hidden; cursor: crosshair; }

@@ -38,7 +38,7 @@
 {/if}
 
 <style>
-  .lchip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 44px; color: var(--ink-2); font-size: var(--fs-small); text-decoration: none; }
+  .lchip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); color: var(--ink-2); font-size: var(--fs-small); text-decoration: none; }
   .lchip b { color: var(--ink); }
   .lchip:hover span { text-decoration: underline; }
   .lchip:focus-visible { outline: var(--focus-ring); border-radius: var(--r-ctl); }

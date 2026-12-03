@@ -6,6 +6,7 @@ import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { D0, TODAY, addDays, put } from './aktiv-fixture.js';
 import { ready } from './settle.js';
+import { tapMin } from './tapmin.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const H = (fill) => Array.from({ length: 24 }, (_, i) => fill(i));
@@ -54,7 +55,7 @@ test('A tile opens the page of its value: ranges, boxes, course, layers, weekday
   const src = wv.locator('[data-source="fitbit"]');
   await expect(src).toContainText('Fitbit');
   await expect(src.locator('a')).toHaveAttribute('href', '#/me/fitbit');
-  await expect(src.locator('a')).toHaveCSS('min-height', '44px');
+  await expect(src.locator('a')).toHaveCSS('min-height', `${await tapMin(page)}px`);
   // it looks like a way (Noah «1a»): underlined, with an arrow of 16 px
   await expect(src.locator('a')).toHaveCSS('text-decoration-line', 'underline');
   await expect(src.locator('a svg')).toHaveCSS('width', '16px');

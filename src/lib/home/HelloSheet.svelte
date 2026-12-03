@@ -220,7 +220,7 @@
     align-self: flex-start;
     max-width: 100%;
     /* a 44 px tap area that does not move the quiet line away from the greeting */
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -10px 0;
     padding: 0;
     border: 0;
@@ -300,7 +300,7 @@
   .more {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 4px;
     padding: 0;
     border: 0;

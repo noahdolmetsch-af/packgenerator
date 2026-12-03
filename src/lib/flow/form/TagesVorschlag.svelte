@@ -45,7 +45,7 @@
   .tv a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-weight: 500;
     text-decoration: none;

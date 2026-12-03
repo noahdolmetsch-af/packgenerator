@@ -196,6 +196,48 @@ export function exerciseOf(e) {
   return out;
 }
 
+/** The longest window of one workout's pulse curve the server answers (a very long recording is cut, never refused by Google). */
+export const CURVE_MAX_HOURS = 12;
+/** At most this many points go to the phone per workout (a one-hour workout then has one point every 30 seconds). */
+export const CURVE_POINTS = 150;
+
+/** The filter for the raw pulse samples between two moments (RFC 3339, UTC). */
+export const curveFilter = (fromIso, toIso) => `heart_rate.sample_time.physical_time >= "${fromIso}" AND heart_rate.sample_time.physical_time < "${toIso}"`;
+
+/**
+ * «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026): the raw pulse samples of one workout (Google Health «heart-rate» data points, one per
+ * few seconds) as a short curve [[minute, bpm], …] from the start of the workout: the samples of equal stretches of time are averaged, so a long
+ * workout has at most `max` points. Nothing is invented: a stretch without a sample gets no point. A sample outside 30–240 is dropped as a
+ * wrong reading. → { curve, n (samples used), avg, max } or null without a sample.
+ */
+export function curveOf(points = [], startIso, endIso, max = CURVE_POINTS) {
+  const t0 = Date.parse(startIso);
+  const t1 = Date.parse(endIso);
+  if (!Number.isFinite(t0) || !Number.isFinite(t1) || t1 <= t0) return null;
+  const samples = [];
+  for (const p of points ?? []) {
+    const h = p?.heartRate ?? p?.heart_rate;
+    const at = Date.parse(h?.sampleTime?.physicalTime ?? '');
+    const bpm = num(h?.beatsPerMinute);
+    if (!Number.isFinite(at) || at < t0 || at >= t1 || bpm === null || bpm < 30 || bpm > 240) continue;
+    samples.push([at, bpm]);
+  }
+  if (!samples.length) return null;
+  samples.sort((a, b) => a[0] - b[0]);
+  const step = Math.max(10_000, Math.ceil((t1 - t0) / Math.max(2, max) / 1000) * 1000);
+  const buckets = new Map();
+  for (const [at, bpm] of samples) {
+    const k = Math.floor((at - t0) / step);
+    const b = buckets.get(k) ?? { sum: 0, n: 0 };
+    b.sum += bpm;
+    b.n += 1;
+    buckets.set(k, b);
+  }
+  const curve = [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([k, b]) => [Math.round(((k * step + step / 2) / 60_000) * 10) / 10, Math.round(b.sum / b.n)]);
+  const all = samples.map((x) => x[1]);
+  return { curve, stepS: step / 1000, n: samples.length, avg: Math.round(all.reduce((a, b) => a + b, 0) / all.length), max: Math.max(...all) };
+}
+
 /** The list filters for the daily summaries and the nights that ended in from..to. */
 export function listFilter(type, from, to, { clock = false } = {}) {
   const end = nextDay(to);

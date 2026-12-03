@@ -61,12 +61,12 @@
     overflow-wrap: break-word;
   }
   .dt .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .dt-more {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
   }
 </style>

@@ -225,7 +225,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .next {
@@ -283,7 +283,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 8px;
     align-items: center;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 12px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -334,7 +334,7 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--card-line);
     border-radius: 999px;

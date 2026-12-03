@@ -122,7 +122,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     border-top: 1px solid var(--line);
   }
@@ -167,6 +167,6 @@
   }
   .next .btn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

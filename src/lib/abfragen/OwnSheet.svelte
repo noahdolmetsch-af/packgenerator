@@ -135,7 +135,7 @@
   }
   .fld .inp,
   .fld .sel {
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .srcl {
@@ -160,7 +160,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 8px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);
@@ -183,7 +183,7 @@
   .unitr .inp {
     flex: 1 1 140px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .prev {
     display: grid;
@@ -205,7 +205,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding-top: 8px;
     border-top: 1px solid var(--line);
     cursor: pointer;

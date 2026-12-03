@@ -69,7 +69,7 @@
     width: 100%;
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);

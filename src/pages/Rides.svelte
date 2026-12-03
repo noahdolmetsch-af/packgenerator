@@ -919,7 +919,7 @@
   .crumb a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-3);
     text-decoration: none;
   }
@@ -972,7 +972,7 @@
   .up .howto.slimhow summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .drop .rv-t {
     font-weight: 600;
@@ -983,7 +983,7 @@
   }
   .pickbtn {
     position: relative;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 18px;
     overflow: hidden;
   }
@@ -1017,7 +1017,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
   }
   .srow > span:first-child {
@@ -1154,7 +1154,7 @@
     margin: 4px 0 0;
   }
   .sacts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .x {
     position: absolute;
@@ -1177,7 +1177,7 @@
   .howto summary {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     cursor: pointer;
     text-decoration: underline;
@@ -1210,7 +1210,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     cursor: pointer;
   }
@@ -1234,11 +1234,11 @@
     gap: 8px 16px;
   }
   .acts2 .btn {
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 10px 22px;
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -1280,7 +1280,7 @@
   }
   .okbtn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   @media (max-width: 479px) {
     /* the menu «⋯» stays at the end of the first line, «Kurz: Alles gut» under the name */
@@ -1317,7 +1317,7 @@
     margin-left: auto;
   }
   .lr .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .cmp {
     width: 100%;

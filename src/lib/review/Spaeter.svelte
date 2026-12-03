@@ -72,5 +72,5 @@
   .ans { margin: 4px 0; display: grid; gap: 2px; }
   .ans dt { font-size: var(--fs-small); color: var(--ink-2); }
   .ans dd { margin: 0 0 6px; overflow-wrap: break-word; }
-  .spaeter :global(.tp-link) { min-height: 44px; }
+  .spaeter :global(.tp-link) { min-height: var(--tap); }
 </style>

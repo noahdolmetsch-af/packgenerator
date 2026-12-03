@@ -272,7 +272,7 @@
     gap: 4px 16px;
   }
   .lnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;

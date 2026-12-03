@@ -111,7 +111,7 @@
   }
   .add input,
   .one input {
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .one {

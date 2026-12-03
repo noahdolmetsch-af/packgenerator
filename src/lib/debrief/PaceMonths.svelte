@@ -145,7 +145,7 @@
     grid-template-columns: minmax(0, 10em) minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
   }
   .mv li + li {

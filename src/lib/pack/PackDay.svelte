@@ -678,10 +678,10 @@
   .items li.mv { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4px; }
   .items li.mv[draggable='true'] { cursor: grab; }
   .items li.dragging { opacity: 0.5; }
-  .mvbtn { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer; }
+  .mvbtn { display: inline-grid; place-items: center; min-width: 44px; min-height: var(--tap); border: 0; border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer; }
   .mvbtn:hover, .mvbtn[aria-expanded='true'] { background: var(--accent-soft); color: var(--accent); }
   .mvto { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; }
-  .bchead { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--line); }
+  .bchead { display: flex; align-items: center; gap: 10px; min-height: var(--row); border-bottom: 1px solid var(--line); }
   .board-foot { border-top: 0; margin-top: 8px; justify-content: flex-start; gap: 0 16px; }
   .board-side { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 24px; }
   .sh { margin: 0; font: 600 var(--fs-sub) / 1.3 var(--font-body); color: var(--ink); overflow-wrap: break-word; }
@@ -689,7 +689,7 @@
   .ssub { margin: 2px 0 8px; color: var(--ink-2); font-size: var(--fs-small); overflow-wrap: break-word; }
   /* Paket H: on a computer «Read aloud» stands in the line above the bags (on a phone it is next to the ring) */
   .pd-read-w { margin-left: 12px; vertical-align: middle; }
-  .photo-tick { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: 8px; vertical-align: middle; text-decoration: none; }
+  .photo-tick { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); margin-left: 8px; vertical-align: middle; text-decoration: none; }
   /* «Neuer Schwung» Packen (S2, B4): the bags as tiles with a ring each, the open one framed in the accent */
   .mlist { list-style: none; margin: 0; padding: 0; overflow: hidden; }
   .mlist li + li { border-top: 1px solid var(--line); }
@@ -700,7 +700,7 @@
   @media (max-width: 359px) { .blist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .brow { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 1px 2px var(--shadow); transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
   .brow.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .brow .bagh, .brow .bsel { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; min-height: 44px; padding: 12px 6px 10px; border: 0; border-radius: inherit; background: none; color: var(--ink); font: 400 var(--fs-body) var(--font-body); text-align: center; cursor: pointer; }
+  .brow .bagh, .brow .bsel { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; min-height: var(--tap); padding: 12px 6px 10px; border: 0; border-radius: inherit; background: none; color: var(--ink); font: 400 var(--fs-body) var(--font-body); text-align: center; cursor: pointer; }
   .bring { position: relative; display: grid; place-items: center; width: 56px; height: 56px; flex: none; }
   .bring > svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
   .bring circle { fill: none; stroke-width: 5; }
@@ -748,7 +748,7 @@
   .ibox { padding-top: 4px; padding-bottom: 4px; }
   .items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
   .items li + li { border-top: 1px solid var(--line); }
-  .it { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; background: none; color: var(--ink); font: 400 var(--fs-body) / 1.3 var(--font-body); text-align: left; cursor: pointer; }
+  .it { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row-m); padding: 6px 0; border: 0; background: none; color: var(--ink); font: 400 var(--fs-body) / 1.3 var(--font-body); text-align: left; cursor: pointer; }
   /* TZ-2: a fixed list is to read: the ticks as they were, no hand */
   .it:disabled { cursor: default; }
   /* «Neuer Schwung» Packen 2 (B6): swipe a row to the right to tick it; the row follows the finger, green shows through */

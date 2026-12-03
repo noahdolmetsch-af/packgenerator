@@ -94,7 +94,7 @@
   .nf-all a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-weight: 600;
     text-decoration: underline;

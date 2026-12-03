@@ -97,7 +97,7 @@
     display: flex;
     gap: 8px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }

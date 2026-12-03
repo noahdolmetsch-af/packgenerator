@@ -299,7 +299,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 var(--sp-3);
     border: 1.5px solid var(--line-strong);
     border-radius: 10px;
@@ -338,7 +338,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -424,7 +424,7 @@
     gap: var(--sp-3);
     width: 100%;
     min-width: 0;
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) 0;
     border: 0;
     background: none;
@@ -447,7 +447,7 @@
   }
   .fline .btn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 96px;
   }
   .fquiet {
@@ -480,7 +480,7 @@
     gap: var(--sp-2);
     width: 100%;
     height: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) var(--sp-3);
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -617,7 +617,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -690,7 +690,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

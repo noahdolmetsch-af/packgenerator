@@ -177,7 +177,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     text-decoration: none;
     font-size: var(--fs-small);
@@ -313,7 +313,7 @@
   .hint a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .starc {
@@ -360,7 +360,7 @@
   .big {
     justify-content: center;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .addrow {
     display: flex;
@@ -373,11 +373,11 @@
   }
   .addrow .inp,
   .addrow .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lnk {
     align-self: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     background: none;

@@ -93,7 +93,7 @@
     color: var(--ink-2);
   }
   .fc-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -126,7 +126,7 @@
   }
   .fc-x {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);

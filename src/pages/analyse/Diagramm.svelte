@@ -630,7 +630,7 @@
   }
   @media (pointer: coarse) {
     .chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
     .x {
       width: 36px;

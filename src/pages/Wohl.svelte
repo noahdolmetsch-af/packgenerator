@@ -845,7 +845,7 @@
     display: flex;
     gap: 10px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wl-switch input {
     width: 20px;
@@ -894,7 +894,7 @@
     display: flex;
     gap: 10px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     flex: 1 1 160px;
   }
   .wl-season input {
@@ -964,7 +964,7 @@
     grid-template-columns: 8.5em 1fr 2.5em;
     gap: 10px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wl-slider em {
     font-style: normal;

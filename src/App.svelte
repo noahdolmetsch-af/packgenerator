@@ -1022,7 +1022,7 @@
     z-index: 5;
     display: flex;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--row);
     gap: 6px 10px;
     padding: calc(6px + env(safe-area-inset-top)) var(--gut) 6px;
     background: var(--tint, var(--ground));
@@ -1037,7 +1037,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px; /* v0.44.1 (AP21): "PG" on a phone is a 44 px target too */
     color: var(--ink);
     font: 600 var(--fs-body) / 1 var(--font-brand);
@@ -1077,7 +1077,7 @@
     align-items: center;
     gap: var(--sp-1);
     padding: 0 var(--gut);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* «Navigation schlank» (Noah 24.11.2026 «was ja»): on a computer the page starts right under the two round icons, not 32 px lower (less empty room above the content) */
   .shell.wide main:not(.calm) {
@@ -1116,7 +1116,7 @@
   /* A phone turned sideways: a low top bar. */
   @media (max-height: 500px) {
     .top {
-      min-height: 48px;
+      min-height: var(--tap-m);
       padding: calc(2px + env(safe-area-inset-top)) max(var(--gut), env(safe-area-inset-right)) 2px max(var(--gut), env(safe-area-inset-left));
     }
   }

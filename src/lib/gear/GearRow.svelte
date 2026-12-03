@@ -183,7 +183,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 2px 14px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 4px 10px 2px;
     border: 0;
     background: none;
@@ -251,7 +251,7 @@
     display: inline-grid;
     place-items: center;
     width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     border-radius: 6px;
     background: none;

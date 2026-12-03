@@ -125,7 +125,7 @@
   }
   .ln-fld input,
   .ln-fld select {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -141,7 +141,7 @@
   }
   .ln-places input {
     width: 5rem;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: center;
     font-size: var(--fs-sub);
     font-weight: 700;

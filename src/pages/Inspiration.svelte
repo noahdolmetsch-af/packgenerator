@@ -333,7 +333,7 @@
   }
   @media (pointer: coarse) {
     .if-chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

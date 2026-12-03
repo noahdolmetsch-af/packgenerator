@@ -9,6 +9,8 @@
 //   fontsize   a font size that is not a type-scale token var(--fs-…) (also in the `font:` shorthand)
 //   radius     a border-radius outside the ladder 4 · 8 · 12 · 16 · pill · circle (tokens --r-1…--r-4, --r-pill, --radius-card), «Feinschliff» (Noah 24.11.2026 «2a»)
 //   shadow     a box-shadow that is not one of the three steps var(--shadow-1/2/3), var(--card-shadow) or a plain 0 0 0 ring
+//   dichte     a min-height of 40 to 64 px written as a number (use var(--tap), var(--tap-m) or var(--row): a mouse gets less than a finger), «Dichte» (Noah 01.12.2026 «1-5a»)
+//   breite     a max-width of 480 to 1000 px written as a number (a page or card that stops short leaves the rest of a wide window empty; lists and cards fill the width, only long reading text stays near 70 characters), «Dichte»
 //
 // Today's violations live in tests/guard-baseline.json (section "style": file → rule → count).
 // tests/style-lint.test.js fails only when a file has MORE than its baseline. The baseline may only
@@ -24,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE = join(ROOT, 'tests/guard-baseline.json');
-export const RULES = ['colour', 'breakword', 'global', 'fontsize', 'radius', 'shadow', 'upper'];
+export const RULES = ['colour', 'breakword', 'global', 'fontsize', 'radius', 'shadow', 'upper', 'dichte', 'breite'];
 /** The rules a strict file must keep at 0. `radius` and `shadow` (Noah 24.11.2026 «2a», no mass replacement) are baseline-only everywhere: a strict file may list them, only the count may not grow. */
 export const STRICT_RULES = ['colour', 'breakword', 'global', 'fontsize'];
 /**
@@ -237,6 +239,10 @@ export function checkDecl(prop, value, { colours = true, fonts = true } = {}) {
   if (p === 'box-shadow' && shadowStray(v)) out.push('shadow');
   // «Versalien weg» (Noah 24.11.2026 «2a»): a heading is written normally and bold; capitals only for units. Baseline-only.
   if (p === 'text-transform' && /^uppercase$/i.test(v.trim())) out.push('upper');
+  // «Dichte» (Noah 01.12.2026 «1-5a»): sizes of what a hand touches come from the tokens, widths do not stop short. Baseline-only.
+  const plain = v.replace(/\s*!important\s*$/i, '');
+  if (p === 'min-height' && /^(?:4\d|5\d|6[0-4])px$/i.test(plain)) out.push('dichte');
+  if (p === 'max-width' && /^(?:4[89]\d|[5-9]\d\d|1000)px$/i.test(plain)) out.push('breite');
   if (fonts && p === 'font-size' && !OK_SIZE.test(v)) out.push('fontsize');
   if (fonts && p === 'font') {
     // the shorthand: a size outside var(…) («500 15px/1.25 var(--font-body)»); `font: inherit` is fine

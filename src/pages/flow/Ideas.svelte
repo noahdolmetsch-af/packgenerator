@@ -251,7 +251,7 @@
     gap: 6px;
   }
   .pchip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1.5px solid var(--line);
     border-radius: 99px;
@@ -312,7 +312,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -356,7 +356,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-top: 1px solid var(--line);
   }
   .mine li:first-child {

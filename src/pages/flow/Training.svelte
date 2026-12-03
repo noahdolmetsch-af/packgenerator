@@ -31,7 +31,11 @@
   import { dayWhen } from '../../lib/strava/when.js';
   import { rideTimeS } from '../../lib/review/fmt.js';
   import PasstHier from '../../lib/ui/PasstHier.svelte'; // Zwift und Indoor (Noah 19.11.2026): older rides, the plan from TrainingPeaks
-  import { isIndoorBike, ftpGuess, byNewest, zoneSecs, kindCounts, monthsOf, typeKey, KIND_NAMES, ZONE_NAMES, zoneRange, validBounds } from '../../lib/training.js';
+  import { isIndoorBike, ftpGuess, byNewest, zoneSecs, kindCounts, monthsOf, typeKey, KIND_NAMES, ZONE_NAMES, zoneRange, validBounds, shiftDay } from '../../lib/training.js';
+  import { watchQ } from '../../lib/flow/uhrquelle.js'; // «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026): the workouts of the watch stand in the list too
+  import { watchActs } from '../../lib/flow/uhreinheiten.js';
+  import { actName } from '../../lib/flow/ui.svelte.js';
+  import { hrefOfActId, watchTitle } from '../../lib/flow/uhrkurve.js';
   import { t, num, locale } from '../../lib/i18n.svelte.js';
   import { stravaName } from '../../lib/stravanames.js';
 
@@ -44,16 +48,26 @@
   const view = $derived(params.get('zones') === '1' || params.get('view') === 'ana' ? 'ana' : params.get('view') === 'list' ? 'list' : 'week');
   const actsQ = liveQuery(async () => (await readLite(db, (T) => T.toArray())).sort(byNewest));
   const acts = $derived($actsQ ?? []);
+  // the workouts only the watch knows (not the same session as a Strava activity, no plain walk, none left out with «Nicht zählen»): one row each, opening their own page
+  const watchStore = watchQ(shiftDay(localDay(), -400));
+  const watchRows = $derived(watchActs($watchStore?.rows ?? [], acts, $watchStore?.value ?? null, $watchStore?.declined ?? []).map((w) => ({ ...w, time: w.time ?? '00:00', hrAvg: w.hrAvg ?? null })));
+  const rows = $derived(watchRows.length ? [...acts, ...watchRows].sort(byNewest) : acts);
+  const isWatch = (a) => a.fromWatch === true;
+  // a workout of the watch is called like the person's activity it counts for («Indoor-Velo», Noah 01.12.2026), the word of the watch stands small beside it
+  const myActsQ = liveQuery(() => db.flowActs.toArray());
+  const watchName = (a) => watchTitle({ name: a.name, type: a.exType, km: a.exKm }, $myActsQ ?? [], actName, t('Workout'));
+  const titleOf = (a) => (isWatch(a) ? watchName(a).title : stravaName(a.name) || t(typeKey(a.type)));
+  const rowHref = (a) => (isWatch(a) ? hrefOfActId(a.id) : `#/flow/training/a/${encodeURIComponent(a.id)}`);
   let kind = $state('all');
   let month = $state('');
   let shown = $state(PAGE);
-  const chips = $derived(kindCounts(acts));
-  const months = $derived(monthsOf(acts));
+  const chips = $derived(kindCounts(rows));
+  const months = $derived(monthsOf(rows));
   let indoor = $state(false); // «Indoor / Zwift» (Noah 19.11.2026): only the rides on the trainer or in Zwift
-  const indoorN = $derived(acts.filter(isIndoorBike).length);
-  const list = $derived(acts.filter((a) => (kind === 'all' || a.kind === kind) && (!indoor || isIndoorBike(a)) && (!month || a.day.startsWith(month))));
+  const indoorN = $derived(rows.filter(isIndoorBike).length);
+  const list = $derived(rows.filter((a) => (kind === 'all' || a.kind === kind) && (!indoor || isIndoorBike(a)) && (!month || a.day.startsWith(month))));
   const gearName = (a) => strava.prefs.gear.find((g) => g.id === a.gearId)?.name ?? '';
-  const second = (a) => (isIndoorBike(a) ? [t('Indoor / Zwift'), gearName(a)].filter(Boolean).join(' · ') : a.kind === 'bike' && gearName(a) ? gearName(a) : t(typeKey(a.type)));
+  const second = (a) => (isWatch(a) ? [watchName(a).sub, t('From your Fitbit watch')].filter(Boolean).join(' · ') : isIndoorBike(a) ? [t('Indoor / Zwift'), gearName(a)].filter(Boolean).join(' · ') : a.kind === 'bike' && gearName(a) ? gearName(a) : t(typeKey(a.type)));
   const monthName = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', month: 'long', year: 'numeric' });
 
   // the zones (3a): from Strava, changeable; «Wie Strava» goes back
@@ -118,7 +132,7 @@
   {:else if view === 'ana'}
     <WeekAnalyses {acts} {today} />
     <AnaSheet />
-  {:else if !acts.length}
+  {:else if !rows.length}
     <Empty icon={RefreshCw} title={t('No activities yet')} text={strava.key ? t('The next fetch from Strava brings them, with their heart rate.') : t('Connect Strava once: then every activity comes by itself.')} action={{ label: strava.key ? t('To Strava') : t('Connect Strava'), href: STRAVA_HASH }} />
   {:else}
     <div class="tools">
@@ -142,16 +156,16 @@
       <ul>
         {#each list.slice(0, shown) as a (a.id)}
           <li>
-            <a class="row" href="#/flow/training/a/{encodeURIComponent(a.id)}" data-activity={a.id}>
+            <a class="row" href={rowHref(a)} data-activity={a.id} data-from-watch={isWatch(a) ? '' : undefined}>
               <span class="ki"><KindIcon kind={a.kind} /></span>
               <span class="dt num">{dayWhen(a.day)}<small>{a.time}</small></span>
-              <span class="nm"><b>{stravaName(a.name) || t(typeKey(a.type))}</b><small>{second(a)}</small></span>
+              <span class="nm"><b>{titleOf(a)}</b><small>{second(a)}</small></span>
               <span class="r num" data-label={t('Time|duration')}>{rideTimeS(a.movingS)}</span>
               <span class="r num" data-label="km">{a.km ? num(a.km) : '–'}</span>
               <span class="r num" data-label={t('Hm|short')}>{a.hm != null ? num(a.hm) : '–'}</span>
               <span class="r num hr" data-label={t('Ø heart rate')}>{a.hrAvg ?? '–'}</span>
               <span class="pv num">{[rideTimeS(a.movingS), a.km ? `${num(a.km)} km` : '', a.hm != null ? `${num(a.hm)} ${t('Hm|short')}` : '', a.hrAvg != null ? `Ø ${a.hrAvg}` : ''].filter(Boolean).join(' · ')}</span>
-              <span class="zb"><ZoneBar secs={zoneSecs(a.hist, zones.bounds)} /></span>
+              <span class="zb">{#if !isWatch(a)}<ZoneBar secs={zoneSecs(a.hist, zones.bounds)} />{/if}</span>
               <span class="go" aria-hidden="true"><ChevronRight size={20} /></span>
             </a>
           </li>
@@ -222,7 +236,7 @@
     gap: 8px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 99px;

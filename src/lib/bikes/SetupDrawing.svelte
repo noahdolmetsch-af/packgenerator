@@ -201,7 +201,7 @@
     flex-direction: column;
     align-items: center;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 4px;
     border: 0;
     border-radius: 6px;

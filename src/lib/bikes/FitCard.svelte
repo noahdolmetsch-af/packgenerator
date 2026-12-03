@@ -170,7 +170,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: auto;
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -208,7 +208,7 @@
   .val {
     display: block;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0;
     padding: 4px 0;
     border: 0;
@@ -237,7 +237,7 @@
   .edit .inp {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .unit {
     flex: none;
@@ -261,7 +261,7 @@
     font-size: var(--fs-section);
   }
   .morefit {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 4px;
     padding: 0;
     border: 0;
@@ -296,7 +296,7 @@
     background: transparent;
     color: var(--brand-ink);
     border-color: var(--brand-ink-2);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   @media (max-width: 719px) {
     .fittoast {

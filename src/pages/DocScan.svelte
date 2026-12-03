@@ -400,7 +400,7 @@
     width: 100%;
     max-width: 360px;
     justify-content: center;
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-sub);
   }
   .ring {
@@ -510,7 +510,7 @@
   }
   .facts input,
   .facts select {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

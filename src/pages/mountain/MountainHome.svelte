@@ -111,7 +111,7 @@
     margin-bottom: 14px;
   }
   .big {
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-sub);
   }
   .calls {
@@ -120,7 +120,7 @@
     gap: 8px;
   }
   .call {
-    min-height: 48px;
+    min-height: var(--tap-m);
     justify-content: center;
     display: inline-flex;
     align-items: center;
@@ -141,7 +141,7 @@
   }
   .hide {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-3);

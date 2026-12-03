@@ -79,7 +79,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-wrap: break-word;
   }
   .list small {

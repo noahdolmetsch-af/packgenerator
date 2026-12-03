@@ -278,7 +278,7 @@
     align-items: center;
     gap: 10px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 8px;
     border: 0;
     background: none;
@@ -301,7 +301,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 12px 8px;
     padding: 0 8px;
     border: 0;
@@ -343,7 +343,7 @@
   }
   .ew-in {
     width: 4.5em;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: center;
   }
   .ew-unit {
@@ -371,7 +371,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

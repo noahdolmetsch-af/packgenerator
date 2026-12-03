@@ -107,7 +107,7 @@
   }
   .from select,
   .new select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
   }
   .srch {
@@ -122,7 +122,7 @@
   .srch input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: transparent;
     font: inherit;
@@ -154,7 +154,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--card-line);
     cursor: pointer;
   }

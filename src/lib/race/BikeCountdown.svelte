@@ -247,7 +247,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 12px 14px;
     border: 1px solid var(--card-line);
     border-radius: 16px;
@@ -359,7 +359,7 @@
   }
   .bc-more summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;

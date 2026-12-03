@@ -508,7 +508,7 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    min-height: 56px;
+    min-height: var(--row);
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--paper);
@@ -517,7 +517,7 @@
   }
   .step {
     width: 32px;
-    min-height: 44px;
+    min-height: var(--tap);
     align-self: center;
     flex: none;
   }
@@ -580,7 +580,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     white-space: nowrap;
     border: 1px solid var(--line);
@@ -628,7 +628,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 8px;
     padding: 8px 12px;
     box-sizing: border-box;
@@ -652,7 +652,7 @@
     font-size: var(--fs-small);
   }
   .similar summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -667,7 +667,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 2px;
     color: var(--ink-2);
     text-decoration: none;
@@ -685,7 +685,7 @@
     font-size: var(--fs-small);
   }
   .evening summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -707,7 +707,7 @@
   .evening .what {
     flex: 1 1 140px;
     display: grid;
-    min-height: 44px;
+    min-height: var(--tap);
     align-content: center;
     color: var(--ink);
     text-decoration: none;
@@ -722,7 +722,7 @@
   }
   .evening button,
   .evening .tick {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     display: inline-flex;
     align-items: center;
@@ -775,7 +775,7 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 10px;
     color: var(--ink);
     text-decoration: none;
@@ -864,7 +864,7 @@
   }
   .ghost .plan {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     border-radius: var(--r-pill);
@@ -962,7 +962,7 @@
     display: inline;
   }
   .tlfold summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;

@@ -156,7 +156,7 @@
     margin: 0 0 12px;
   }
   .am-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -171,7 +171,7 @@
   }
   .am-search {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 12px;
     padding: 0 12px;
     box-sizing: border-box;
@@ -187,7 +187,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     cursor: pointer;
     list-style: none;
@@ -216,7 +216,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 14px;
     border-top: 1px solid var(--line);
     font-weight: 600;
@@ -237,7 +237,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px 4px 22px;
     color: var(--ink);
     text-decoration: none;
@@ -276,7 +276,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 14px;
     border-top: 1px solid var(--line);
     color: var(--ink-2);
@@ -300,7 +300,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 14px;
     color: inherit;
     text-decoration: none;

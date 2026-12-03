@@ -328,7 +328,7 @@
   }
   .ab-fld input,
   .ab-fld select {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -391,7 +391,7 @@
   .ab-name {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -420,7 +420,7 @@
     gap: var(--sp-2);
   }
   .ab-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -449,6 +449,6 @@
     flex: 1;
     width: auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

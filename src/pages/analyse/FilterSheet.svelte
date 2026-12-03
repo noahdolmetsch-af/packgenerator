@@ -199,7 +199,7 @@
   }
   @media (pointer: coarse) {
     .chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .lk {

@@ -207,7 +207,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     list-style: none;
   }

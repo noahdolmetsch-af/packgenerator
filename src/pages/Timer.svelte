@@ -461,7 +461,7 @@
       flex-direction: row;
       align-items: center;
       gap: 6px;
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 0 14px;
       border-radius: 999px;
     }
@@ -489,7 +489,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -538,7 +538,7 @@
   .typed .inp,
   .own .inp,
   .done .inp {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .nums .inp {
     width: 110px;
@@ -574,7 +574,7 @@
     justify-content: center;
   }
   .ch {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -597,7 +597,7 @@
   .sh a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     color: var(--ink);
     text-decoration: none;
@@ -680,7 +680,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 12px;
     border: 0;
     border-radius: 10px;
@@ -702,7 +702,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
   }
   .rows li + li {
@@ -740,7 +740,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

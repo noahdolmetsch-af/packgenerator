@@ -113,11 +113,11 @@
   .gl-form .inp {
     flex: 1 1 12em;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .gl-acts .btn,
   .gl-form .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .gl-ib {
     display: grid;

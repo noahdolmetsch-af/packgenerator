@@ -217,7 +217,7 @@
     margin-top: var(--sp-3);
   }
   .reached summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -234,7 +234,7 @@
     gap: 8px;
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ck input {
     width: 20px;

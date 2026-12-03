@@ -18,7 +18,7 @@ div.sk {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  min-height: 44px;
+  min-height: var(--tap);
   color: var(--accent);
   text-decoration: none;
   font-size: var(--fs-small);
@@ -210,7 +210,7 @@ a.sk-row:visited {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--tap-m);
   padding: 8px 2px;
   border: 0;
   background: none;
@@ -280,7 +280,7 @@ a.sk-row:visited {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0 16px;
   border: 1.5px solid var(--line-strong);
   border-radius: 999px;
@@ -331,7 +331,7 @@ a.sk-row:visited {
 .sk-later {
   width: 100%;
   justify-content: center;
-  min-height: 48px;
+  min-height: var(--tap-m);
   border-color: transparent;
   background: none;
   color: var(--ink-2);
@@ -356,7 +356,7 @@ a.sk-row:visited {
   font-size: var(--fs-small);
 }
 .sk-notice button {
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 6px;

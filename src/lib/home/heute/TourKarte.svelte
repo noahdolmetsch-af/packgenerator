@@ -192,7 +192,7 @@
     }
   }
   .linkq {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -353,7 +353,7 @@
     margin-left: auto;
   }
   .pos {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     padding: 0 6px;
     border: 0;
@@ -458,7 +458,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2) var(--sp-3);
-    min-height: 56px;
+    min-height: var(--row);
     padding: var(--sp-2) 18px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);

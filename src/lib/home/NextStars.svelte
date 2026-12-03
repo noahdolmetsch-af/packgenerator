@@ -73,7 +73,7 @@
   a {
     display: grid;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     align-content: center;
     color: var(--ink);
     text-decoration: none;
@@ -111,7 +111,7 @@
     background: var(--accent);
   }
   .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     background: none;
     border: 0;

@@ -151,7 +151,7 @@
   }
   .pl-acts .btn,
   .pl-note .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pl-note {
     display: flex;

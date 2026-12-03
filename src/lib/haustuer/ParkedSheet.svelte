@@ -162,7 +162,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-wrap: break-word;
   }
   .pk-note {
@@ -172,7 +172,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .vd-field .inp {
     margin-top: 8px;

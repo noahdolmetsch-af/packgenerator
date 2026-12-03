@@ -62,7 +62,7 @@
     flex: 1 1 180px;
     min-width: 0;
     max-width: 260px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .prev {
     display: flex;

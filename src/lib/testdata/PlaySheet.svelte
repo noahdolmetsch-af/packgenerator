@@ -113,7 +113,7 @@
   }
   /* 44px to tap */
   .vd-chip {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lh {
     margin: 16px 0 6px;

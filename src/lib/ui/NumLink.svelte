@@ -27,7 +27,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px; /* a number is a small thing: the tap area is not */
+    min-height: var(--tap); /* a number is a small thing: the tap area is not */
     /* a way must look like one (Noah 07.11.2026 «1a»): calm green, underlined, with a dark arrow */
     color: var(--accent);
     text-decoration: underline;

@@ -109,7 +109,7 @@
     font-weight: 600;
   }
   .ia-fld input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -119,7 +119,7 @@
     gap: 6px;
   }
   .ia-r {
-    min-height: 52px;
+    min-height: var(--row-m);
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--paper);

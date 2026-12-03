@@ -74,7 +74,7 @@
     color: var(--bad);
   }
   .rec.big {
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-section);
   }
   .acts {

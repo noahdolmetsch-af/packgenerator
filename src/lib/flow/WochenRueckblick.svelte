@@ -538,7 +538,7 @@
     align-items: center;
     align-self: flex-start;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
   }

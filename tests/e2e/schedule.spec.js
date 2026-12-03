@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
 import { withoutMeineTour } from './wall-fixture.js';
+import { tapMin } from './tapmin.js';
 
 const tr = (lang) => (en, vars) => {
   const text = (lang === 'de' ? DE[en] : null) ?? en.replace(/\|[a-z]+$/, '');
@@ -107,7 +108,7 @@ test('Today: two days before, shopping and charging; the list ticks and shares a
   // v0.101.0 Design-Refresh P2 (H1): the side links are light buttons now, so count the strong one
   await expect(band.locator('.btn.hi')).toHaveCount(1);
   await expect(band.getByRole('link', { name: T('Charge devices') })).toHaveAttribute('href', '#/pack?charge');
-  expect((await main.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await main.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
 
   // the step bars: the service is not needed (skipped), the weather (set by hand) is done
   const line = band.getByRole('list', { name: T('Trip schedule') });

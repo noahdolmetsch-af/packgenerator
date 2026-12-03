@@ -143,7 +143,7 @@
     justify-content: center;
     gap: 2px;
     min-width: 0;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 2px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

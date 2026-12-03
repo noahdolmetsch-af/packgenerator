@@ -75,7 +75,7 @@
   .open {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
   }
   ul {
@@ -124,7 +124,7 @@
     margin-top: 6px;
   }
   .sb {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1.5px solid var(--line);
     border-radius: 99px;

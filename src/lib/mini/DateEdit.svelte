@@ -62,12 +62,12 @@
   .de-box h2 { margin: 0; font-size: var(--fs-sub); text-wrap: balance; }
   .de-help { margin: 0; color: var(--ink-3); font-size: var(--fs-small); }
   .de-fld { display: grid; gap: 4px; }
-  .de-fld input { min-width: 0; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: inherit; }
+  .de-fld input { min-width: 0; min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: inherit; }
   .de-names, .de-acts { display: flex; flex-wrap: wrap; gap: 6px; }
   .de-day { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; min-width: 0; }
   .de-day legend { padding: 0; font-weight: 700; }
   .de-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .de-pick { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: inherit; cursor: pointer; padding: 0 4px; overflow-wrap: break-word; }
+  .de-pick { min-height: var(--tap); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: inherit; cursor: pointer; padding: 0 4px; overflow-wrap: break-word; }
   .de-pick[aria-pressed='true'] { font-weight: 700; border-color: var(--accent); background: var(--paper-2); }
   .de-err { margin: 0; color: var(--bad); }
 </style>

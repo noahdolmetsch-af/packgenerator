@@ -332,7 +332,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1.5px solid var(--line);
     border-radius: 10px;
@@ -381,7 +381,7 @@
   .lnk {
     display: block;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     font: 500 var(--fs-body) var(--font-body);
@@ -426,7 +426,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 8px 12px;
     border: 1.5px solid var(--line);
     border-radius: 10px;
@@ -459,7 +459,7 @@
     margin: 0 0 10px;
   }
   .more summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     color: var(--ink-2);

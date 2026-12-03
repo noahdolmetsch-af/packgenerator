@@ -93,7 +93,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     border-top: 1px solid var(--line);
   }
@@ -102,7 +102,7 @@
     align-items: center;
     gap: 12px;
     flex: 1 1 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .nm {

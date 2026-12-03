@@ -344,7 +344,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -401,7 +401,7 @@
     font-size: var(--fs-small);
   }
   .more .linkbtn {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -591,7 +591,7 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: var(--sp-2) 0 0;
     padding: 10px 14px;
     border: 1px solid var(--card-line);

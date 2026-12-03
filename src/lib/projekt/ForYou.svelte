@@ -164,11 +164,11 @@
   .pa-form .inp {
     flex: 1 1 180px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pa-form .btn,
   .pa-addbtn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pa-add {
     margin-top: 4px;

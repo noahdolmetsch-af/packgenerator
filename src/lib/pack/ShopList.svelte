@@ -119,7 +119,7 @@
 {/if}
 
 <style>
-  .shop-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 16px; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
+  .shop-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row); padding: 6px 16px; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
   .shop-row > :global(svg:first-child) { color: var(--ink-3); flex: none; }
   /* Gesamttest 26.10.2026: «Einkaufsliste» stays one word at 320 px; the badge wraps instead */
   .shop-row > span:not(.r) { min-width: min-content; overflow-wrap: break-word; }
@@ -133,7 +133,7 @@
   .shop { list-style: none; margin: 0; padding: 0; }
   .shop li { border-bottom: 1px solid var(--line); }
   .shop li:last-child { border-bottom: 0; }
-  .shop label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; cursor: pointer; }
+  .shop label { display: flex; align-items: center; gap: 12px; min-height: var(--tap-m); padding: 4px 0; cursor: pointer; }
   .shop input { width: 22px; height: 22px; flex: none; accent-color: var(--ok); }
   .shop .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
   .shop .qty { flex: none; min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 600; }

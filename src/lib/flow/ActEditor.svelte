@@ -413,7 +413,7 @@
     margin-top: 0;
   }
   .big {
-    min-height: 48px;
+    min-height: var(--tap-m);
     border: 0;
     border-radius: 10px;
     background: var(--paper-2);
@@ -515,7 +515,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -596,7 +596,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     border-top: 1px solid var(--line);
   }
   .halves li:first-child {
@@ -630,7 +630,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid var(--line);
     border-radius: 10px;
@@ -663,7 +663,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 14px 28px 14px 0;
     position: relative;
     box-sizing: border-box;

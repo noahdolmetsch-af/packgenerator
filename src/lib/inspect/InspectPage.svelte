@@ -196,7 +196,7 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;
@@ -250,7 +250,7 @@
     flex: 1;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -280,7 +280,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .res li {
     display: flex;
@@ -328,7 +328,7 @@
   }
   .ev .inp {
     width: 5.5rem;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ev small {
     flex: 1 1 100%;

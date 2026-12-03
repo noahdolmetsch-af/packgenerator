@@ -27,7 +27,9 @@
   import { stravaName } from '../../stravanames.js';
   import { HEALTH_FEEL_KEY, healthAllToAsk, withAnswer } from '../../flow/healthfeel.js';
   import { stravaFacts, healthFacts } from '../../flow/actfacts.js';
+  import { actName } from '../../flow/ui.svelte.js';
   import { offerDone } from '../../ui/rename.svelte.js';
+  import { watchHref, watchTitle } from '../../flow/uhrkurve.js'; // the name of a watch workout opens its page with the pulse over time (Noah 01.12.2026)
 
   /** Noah 27.11.2026 «3b»: the open ones stand as a small list; the first SHOWN are visible, the rest behind one button. */
   const SHOWN = 3;
@@ -35,6 +37,7 @@
   const q = liveQuery(() => readLite(db, (T) => T.where('day').aboveOrEqual(shiftDay(today, -3)).toArray()));
   const hq = liveQuery(() => db.healthDays.where('date').aboveOrEqual(shiftDay(today, -3)).toArray());
   const sq = liveQuery(() => db.settings.get(HEALTH_FEEL_KEY));
+  const myActsQ = liveQuery(() => db.flowActs.toArray());
   let all = $state(false);
   const items = $derived(
     [
@@ -45,7 +48,9 @@
   const rows = $derived(all ? items : items.slice(0, SHOWN));
   const hidden = $derived(items.length - rows.length);
   const facts = (it) => (it.watch ? healthFacts(it.a, t, num) : stravaFacts(it.a, t, num));
-  const title = (it) => (it.watch ? it.a.name || t('Workout|feel') : stravaName(it.a.name) || t('Activity'));
+  // a workout of the watch is called like the person's activity («Indoor-Velo», Noah 01.12.2026); the watch's own word («Spinning») stands small beside it
+  const named = (it) => watchTitle(it.a, $myActsQ ?? [], actName, t('Workout|feel'));
+  const title = (it) => (it.watch ? named(it).title : stravaName(it.a.name) || t('Activity'));
   const when = (it) => (it.watch ? dayWhen(it.a.date, it.a.start) : dayWhen(it.a.day, it.a.time));
 
   /** Writes the answer and offers Undo (8 s): `word` is light/good/hard, or 'later'. */
@@ -72,7 +77,7 @@
         {#each rows as it (it.id)}
           <li class="fr" data-feel-row>
             <p class="fn">{it.watch ? t('New from Fitbit|feel') : t('New from Strava|feel')} · {when(it)}</p>
-            <p class="fs"><b>{title(it)}</b>{#if facts(it).length}{' '}· {facts(it).join(' · ')}{/if}</p>
+            <p class="fs"><b>{#if it.watch}<a class="fl-go" href={watchHref(it.a.date, it.a)} data-feel-detail>{title(it)}</a>{#if named(it).sub}<span class="fl-w">{' · '}{named(it).sub}</span>{/if}{:else}{title(it)}{/if}</b>{#if facts(it).length}{' '}· {facts(it).join(' · ')}{/if}</p>
             <div class="fw" role="group" aria-label={`${t('How was it?')} ${title(it)}`}>
               {#each FEEL_WORDS as w (w)}
                 <button type="button" class="fb" onclick={() => answer(it, w)} data-feel-word={w}>{t(FEEL_KEY[w])}</button>
@@ -101,8 +106,10 @@
   .fh { margin: 0 0 8px; font-size: var(--fs-sub); }
   .fs { margin: 2px 0 8px; color: var(--ink-2); font-size: var(--fs-small); }
   .fs b { color: var(--ink); }
+  .fl-go { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .fl-w { color: var(--ink-2); font-weight: 400; }
   .fnote { margin: 10px 0 0; }
   .fmore { margin-top: 6px; }
   .fw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .fb { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
+  .fb { min-height: var(--tap); padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
 </style>

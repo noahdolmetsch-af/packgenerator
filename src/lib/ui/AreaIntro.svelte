@@ -160,7 +160,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -176,7 +176,7 @@
     justify-content: space-between;
     gap: 10px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 14px;
     border: 0;
     border-radius: inherit;

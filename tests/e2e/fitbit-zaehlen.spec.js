@@ -6,6 +6,7 @@ import DE from '../../src/lib/i18n/de/index.js';
 import { D0, TODAY, put } from './aktiv-fixture.js';
 import { flowSeeded } from './wall-fixture.js';
 import { ready } from './settle.js';
+import { tapMin } from './tapmin.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const press = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.click());
@@ -145,7 +146,7 @@ test('Zaehlen: clear workouts count by themselves, only doubts and older days ar
   await expect(detail).toContainText('08:00');
   await expect(detail).toContainText(T('Shorter than 10 minutes: perhaps only a start by mistake.'));
   await expect(detail).toContainText('31 kcal');
-  expect((await detail.locator('[data-fz-count]').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await detail.locator('[data-fz-count]').boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await press(detail.locator('[data-fz-count]'), info);
   await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(1);
   await press(page.locator('.rtoast').getByRole('button', { name: T('Undo') }), info);

@@ -483,7 +483,7 @@
     display: flex;
     gap: 10px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     cursor: pointer;
   }

@@ -24,7 +24,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 2px;
     color: var(--ink-2);
     font-size: var(--fs-small);

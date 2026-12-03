@@ -83,6 +83,6 @@
 <style>
   .pm { margin: 18px 0 8px; }
   .tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-  .tl a { display: block; padding: 10px 2px; min-height: 44px; box-sizing: border-box; overflow-wrap: break-word; }
+  .tl a { display: block; padding: 10px 2px; min-height: var(--tap); box-sizing: border-box; overflow-wrap: break-word; }
   h2 { margin: 0 0 8px; font: 600 var(--fs-h3, 1.05rem) / 1.3 var(--font-body); color: var(--ink-2, var(--ink)); }
 </style>

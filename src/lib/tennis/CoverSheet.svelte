@@ -119,7 +119,7 @@
     color: var(--ink-2);
   }
   .tn-cs-lab input {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tn-cs-pick {
     margin: 8px 0;
@@ -134,6 +134,6 @@
     border-top: 1px solid var(--line);
   }
   .tn-cs-foot .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

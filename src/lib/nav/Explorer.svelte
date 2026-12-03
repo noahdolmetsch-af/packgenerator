@@ -65,7 +65,7 @@
     min-width: 0;
   }
   .off {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid currentColor;
     border-radius: 8px;

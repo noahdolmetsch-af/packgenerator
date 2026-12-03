@@ -410,7 +410,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
@@ -453,7 +453,7 @@
     font-size: var(--fs-small);
   }
   .el select {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ib {
     flex: none;

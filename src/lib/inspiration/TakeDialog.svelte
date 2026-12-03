@@ -141,7 +141,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 14px;
     border: 1px solid var(--line);
     border-radius: 14px;

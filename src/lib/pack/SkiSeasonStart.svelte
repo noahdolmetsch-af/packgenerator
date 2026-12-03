@@ -92,7 +92,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 16px;
     list-style: none;
     cursor: pointer;
@@ -169,7 +169,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 0;
     border: 0;
     background: none;
@@ -196,7 +196,7 @@
   .more {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 12px 0 0;
   }
   .hid {

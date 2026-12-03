@@ -62,7 +62,7 @@
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);
@@ -83,7 +83,7 @@
     align-items: flex-start;
     gap: 2px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-2) 0;
     border: 0;
     border-top: 1px solid var(--line);

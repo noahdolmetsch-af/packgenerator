@@ -98,7 +98,7 @@
   .fg-all {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .fg-sub {
@@ -140,7 +140,7 @@
     margin-left: auto;
   }
   .fg-acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fg-done {
     display: inline-flex;
@@ -153,7 +153,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

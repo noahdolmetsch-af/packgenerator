@@ -123,7 +123,7 @@
   }
   .det :global(.btn-link) {
     padding-inline: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: left;
   }
   .wk {
@@ -134,7 +134,7 @@
     align-items: center;
     gap: var(--sp-2);
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

@@ -970,7 +970,7 @@
   .vs.wide { max-width: 1440px; }
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
   .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--ink-2); font-weight: 600; }
-  .vs-sortsel { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
+  .vs-sortsel { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
   .cols { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
   .fcol { position: sticky; top: var(--sp-3); max-height: calc(100vh - 2 * var(--sp-3)); overflow-y: auto; overflow-wrap: break-word; }
   .rcol { min-width: 0; }
@@ -988,7 +988,7 @@
   .vs.wide .filters { margin-top: var(--sp-4); }
   .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
   .gl { font-weight: 700; min-width: 6.5em; color: var(--ink-2); }
-  .chip { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .chip { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
   .chip[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
   .hint { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: var(--ink-3); font-size: var(--fs-small); }
   .hint :global(svg) { flex: none; margin-top: 3px; }
@@ -1026,11 +1026,11 @@
   .fgrip { display: block; width: 40px; height: 5px; margin: 0 auto 8px; border-radius: 9px; background: var(--line); }
   .fsheet .filters { margin-bottom: var(--sp-3); border: 0; box-shadow: none; padding: var(--sp-2); }
   .fdone { position: sticky; bottom: 0; padding-top: var(--sp-2); background: var(--paper); }
-  .fdone .btn { width: 100%; justify-content: center; min-height: 52px; }
+  .fdone .btn { width: 100%; justify-content: center; min-height: var(--row-m); }
   .cacts { display: flex; gap: var(--sp-2); align-items: center; }
-  .cacts .grow { flex: 1; justify-content: center; min-height: 48px; }
+  .cacts .grow { flex: 1; justify-content: center; min-height: var(--tap-m); }
   .goalbox { flex-basis: 100%; }
-  .goalbox summary { cursor: pointer; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
+  .goalbox summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
   .goalbox .grp { margin-bottom: var(--sp-2); }
   .neu { display: grid; gap: var(--sp-2); }
   .neu p { display: flex; gap: 6px; align-items: flex-start; margin: 0; }
@@ -1049,7 +1049,7 @@
   .steep { margin-top: var(--sp-3); }
   .steep h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-sub); }
   .steep ul { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
-  .sp { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); align-items: baseline; width: 100%; text-align: left; padding: var(--sp-3); min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: break-word; }
+  .sp { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); align-items: baseline; width: 100%; text-align: left; padding: var(--sp-3); min-height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: break-word; }
   .sp span { color: var(--ink-2); font-size: var(--fs-small); }
   .sp.on { border-color: var(--bad); background: var(--bad-soft); }
   .grounds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--sp-2); }
@@ -1062,14 +1062,14 @@
   .warn :global(svg) { flex: none; color: var(--bad); margin-top: 2px; }
   .warn p { margin: 2px 0 0; }
   .whybox ul { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: 6px; }
-  .whybox summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .whybox summary { font-weight: 700; cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
   .whybox li { display: flex; gap: 8px; align-items: flex-start; }
   .whybox li :global(svg) { flex: none; margin-top: 3px; color: var(--ok, var(--accent)); }
   .whybox li.bad :global(svg) { color: var(--bad); }
   .lines { margin-top: var(--sp-2); }
-  .lines summary { cursor: pointer; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
+  .lines summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
   .vslrow { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .lchk { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .lchk { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp-3) 0; }
   .next { display: flex; gap: 4px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }
 </style>

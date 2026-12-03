@@ -134,5 +134,5 @@
   .conn li { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); align-items: baseline; }
   .conn span { color: var(--ink-2); font-size: var(--fs-small); }
   .fp .btn { justify-self: start; }
-  .found .btn { min-height: 44px; }
+  .found .btn { min-height: var(--tap); }
 </style>

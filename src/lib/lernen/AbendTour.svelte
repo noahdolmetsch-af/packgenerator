@@ -83,7 +83,7 @@
     font-weight: 500;
   }
   .at-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 10px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -101,7 +101,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-self: start;
   }
 </style>

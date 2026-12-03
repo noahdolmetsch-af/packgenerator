@@ -51,7 +51,7 @@
     justify-content: center;
     align-items: center;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     text-align: center;
   }
   .prog {
@@ -112,7 +112,7 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
   }
   .quiet span {
@@ -124,7 +124,7 @@
     background: none;
     border: 0;
     padding: 8px 0 8px 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
     font: inherit;

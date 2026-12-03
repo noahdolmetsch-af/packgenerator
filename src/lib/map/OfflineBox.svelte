@@ -245,7 +245,7 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .om-res input {
@@ -284,7 +284,7 @@
   }
   .om-go {
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .om-main {
     display: flex;

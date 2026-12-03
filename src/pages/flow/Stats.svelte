@@ -617,7 +617,7 @@
     display: none;
   }
   .tabs button {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     white-space: nowrap;
     border: 0;
@@ -937,7 +937,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 16px;
     color: var(--ink);
     text-decoration: none;

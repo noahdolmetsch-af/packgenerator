@@ -80,7 +80,7 @@
   .wrows { list-style: none; margin: 0; padding: 0; }
   .wrows li { border-top: 1px solid var(--line); }
   .wrows li:first-child { border-top: 0; }
-  .wrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 8px; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  .wrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--row); padding: 6px 4px; border: 0; border-radius: 8px; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
   @media (hover: hover) { .wrow:hover { background: var(--paper-2); } }
   .wrow.plain { cursor: default; }
   @media (hover: hover) { .wrow.plain:hover { background: none; } }

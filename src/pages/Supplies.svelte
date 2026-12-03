@@ -215,7 +215,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
   }
   .rows li.bad .nm small {
@@ -273,7 +273,7 @@
   }
   .add .pick :global(select) {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);

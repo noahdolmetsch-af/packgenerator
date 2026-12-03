@@ -52,7 +52,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 56px;
+    min-height: var(--row);
     text-decoration: none;
     font: 500 var(--fs-body)/1.15 var(--font-body);
     overflow-wrap: break-word;
@@ -232,7 +232,7 @@
   /* a phone turned sideways: the steps in one low row */
   @media (max-height: 500px) {
     .steps a {
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 2px 8px;
     }
   }

@@ -407,7 +407,7 @@
   }
   .go {
     margin-top: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .own {
     display: block;
@@ -446,7 +446,7 @@
     align-items: baseline;
     gap: 2px 8px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 6px;
     padding: 8px 10px;
     border: 1px solid var(--line-strong);

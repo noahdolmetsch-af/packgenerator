@@ -135,7 +135,7 @@
     font-weight: 600;
   }
   .fa-fld input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -170,7 +170,7 @@
     gap: 6px;
   }
   .fa-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

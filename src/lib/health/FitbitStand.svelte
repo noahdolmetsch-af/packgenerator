@@ -42,7 +42,7 @@
     border: 0;
     background: transparent;
     padding: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font: inherit;
     font-weight: 600;

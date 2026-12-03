@@ -249,13 +249,13 @@
   .steps li {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .steps b {
     color: var(--ink);
   }
   .done {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     padding: 0;
@@ -315,7 +315,7 @@
     grid-template-columns: 28px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 4px 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border: 0;
     background: none;
     color: var(--ink);
@@ -420,7 +420,7 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-bottom: 1px solid var(--line);
   }
   .qty {
@@ -462,7 +462,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     font-weight: 600;
     cursor: pointer;
     list-style: none;
@@ -511,7 +511,7 @@
     overflow-wrap: break-word;
   }
   .sticky .btn.hi {
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 20px;
     flex: none;
   }

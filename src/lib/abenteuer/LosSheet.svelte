@@ -62,6 +62,6 @@
 
 <style>
   .parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .chk { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; min-height: var(--tap); }
   .chk span { overflow-wrap: break-word; min-width: 0; }
 </style>

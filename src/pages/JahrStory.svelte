@@ -239,7 +239,7 @@
   }
   .yb {
     min-width: 64px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent);
     border-radius: 999px;
     background: transparent;
@@ -311,7 +311,7 @@
   .btn-story {
     display: inline-flex;
     align-items: center;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 22px;
     border-radius: 999px;
     background: var(--paper);

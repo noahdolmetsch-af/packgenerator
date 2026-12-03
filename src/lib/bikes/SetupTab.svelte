@@ -857,7 +857,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -991,7 +991,7 @@
     font-size: var(--fs-small);
   }
   .mountbtn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .worn-h {
     display: flex;
@@ -1214,7 +1214,7 @@
   .more-d {
     display: inline-block;
     margin-top: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .details-in {
@@ -1370,7 +1370,7 @@
   }
   .lbtn,
   .lsel {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1.5px solid #f4f6f2;
     border-radius: var(--r-ctl);
@@ -1431,7 +1431,7 @@
     grid-template-columns: minmax(0, 1fr) auto 5.5em;
     gap: 2px 12px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 8px;
     border: 0;
     border-bottom: 1px solid var(--line);
@@ -1518,7 +1518,7 @@
   .bq {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

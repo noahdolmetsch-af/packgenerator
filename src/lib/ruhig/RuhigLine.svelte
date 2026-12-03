@@ -102,7 +102,7 @@
     gap: 8px;
     margin: 0 0 var(--sp-3);
     padding: 6px 8px 6px 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
     background: var(--paper);

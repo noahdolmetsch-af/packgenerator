@@ -61,7 +61,7 @@
 }
 .gp .row .inp,
 .gp .row .sel {
-  min-height: 44px;
+  min-height: var(--tap);
   min-width: 0;
 }
 .gp .grow {
@@ -77,7 +77,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  min-height: 44px;
+  min-height: var(--tap);
   padding: 4px 0;
   border-top: 1px solid var(--line);
   min-width: 0;

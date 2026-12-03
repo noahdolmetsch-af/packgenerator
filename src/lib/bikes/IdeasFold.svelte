@@ -107,7 +107,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-bottom: 1px solid var(--line);
   }
   .tick {
@@ -152,7 +152,7 @@
   }
   .link {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     padding: 0 4px;

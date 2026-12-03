@@ -87,7 +87,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -120,7 +120,7 @@
     align-self: flex-start;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -6px 0;
     padding: 0;
     border: 0;
@@ -141,7 +141,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: auto 0 0;
     padding: 6px 12px;
     border: 0;

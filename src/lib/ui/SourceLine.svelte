@@ -33,7 +33,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-weight: 600;
     text-decoration: underline;

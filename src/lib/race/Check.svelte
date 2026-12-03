@@ -394,7 +394,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ck-tick input {
     width: 20px;
@@ -467,7 +467,7 @@
   }
   .ck-after summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     gap: 8px;

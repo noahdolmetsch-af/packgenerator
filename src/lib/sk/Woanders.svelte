@@ -125,7 +125,7 @@
     align-items: center;
     gap: 10px;
     max-width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 10px;

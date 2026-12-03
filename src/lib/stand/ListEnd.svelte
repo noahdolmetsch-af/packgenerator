@@ -55,7 +55,7 @@
   .way {
     display: grid;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 14px;
     border: 1.5px solid var(--line);
     border-radius: 12px;
@@ -74,7 +74,7 @@
     align-items: center;
     gap: 4px;
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

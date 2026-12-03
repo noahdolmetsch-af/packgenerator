@@ -189,7 +189,7 @@
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      min-height: 44px;
+      min-height: var(--tap);
       margin-left: auto;
       padding: 0 4px;
       color: var(--ink-2);

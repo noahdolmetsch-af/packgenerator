@@ -306,7 +306,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 6px;
     font-size: var(--fs-small);
   }

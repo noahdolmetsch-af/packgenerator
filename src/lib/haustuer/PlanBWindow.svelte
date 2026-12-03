@@ -137,7 +137,7 @@
   @media (max-width: 719px) {
     .ft .btn {
       flex: 1 1 30%;
-      min-height: 48px;
+      min-height: var(--tap-m);
     }
   }
 </style>

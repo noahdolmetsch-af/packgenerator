@@ -107,6 +107,6 @@
   }
   .ulinp {
     width: 6.5rem;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

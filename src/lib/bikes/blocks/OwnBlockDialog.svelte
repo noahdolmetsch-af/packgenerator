@@ -205,7 +205,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -220,7 +220,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     border-radius: var(--r-ctl);
     background: var(--paper-2);

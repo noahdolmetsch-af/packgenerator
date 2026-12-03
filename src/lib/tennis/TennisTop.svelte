@@ -301,12 +301,12 @@
     margin: 10px 0 0;
   }
   .tn-acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   .tn-like {
     margin-top: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-wrap: break-word;
     text-align: left;
   }

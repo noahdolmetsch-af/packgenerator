@@ -50,7 +50,7 @@
   .phf > summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     color: var(--ink-2);
     font: 500 var(--fs-small) var(--font-body);
@@ -90,7 +90,7 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

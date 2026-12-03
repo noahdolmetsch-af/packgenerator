@@ -122,7 +122,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 10px;
     border: 1px solid var(--line);
     border-radius: 12px;

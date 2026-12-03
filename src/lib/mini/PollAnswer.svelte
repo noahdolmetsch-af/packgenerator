@@ -212,7 +212,7 @@
   }
   .pa-fld input,
   .pa-fld textarea {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
     font: inherit;
@@ -232,7 +232,7 @@
     gap: 6px;
   }
   .pa-opt {
-    min-height: 48px;
+    min-height: var(--tap-m);
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--paper);

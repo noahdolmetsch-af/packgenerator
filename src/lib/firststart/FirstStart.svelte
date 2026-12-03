@@ -112,7 +112,7 @@
   .big {
     width: 100%;
     justify-content: center;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .hint {
     margin: 6px 0 12px;

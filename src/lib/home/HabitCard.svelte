@@ -107,7 +107,7 @@
   .mt a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -10px 0 -8px;
     color: var(--ink);
     text-decoration: none;
@@ -175,7 +175,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

@@ -297,7 +297,7 @@
     gap: 12px;
     align-items: center;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 8px 16px;
     border: 0;
     background: none;

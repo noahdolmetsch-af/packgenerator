@@ -262,7 +262,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     text-decoration: none;
     font-size: var(--fs-small);
@@ -428,7 +428,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
@@ -458,7 +458,7 @@
   }
   .addrow .inp,
   .addrow .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ib {
     flex: none;
@@ -481,7 +481,7 @@
     background: var(--paper-2);
   }
   .sg {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 0;
     border-radius: 9px;
@@ -516,7 +516,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
