@@ -32,8 +32,8 @@ describe('indoor km (1b)', () => {
 describe('spinning of the watch counts by itself (2a)', () => {
   const health = [{ date: '2026-11-17', exercises: [{ type: 'SPINNING', name: 'Spinning', start: '09:00', min: 62, km: 1.02 }] }];
   it('there is a start rule for spinning, stopping it stays stopped, the person can still have other rules', () => {
-    expect(BUILTIN).toEqual({ spinning: 'spin' });
-    expect(withBuiltin({})).toEqual({ spinning: 'spin' });
+    expect(BUILTIN).toEqual({ spinning: 'spin', indoorbike: 'spin' });
+    expect(withBuiltin({})).toEqual({ spinning: 'spin', indoorbike: 'spin' });
     expect(withBuiltin(withoutRule(rulesOf(null), ['spinning'])).spinning).toBe('-');
   });
   it('a spinning workout without a Strava ride is counted by the start rule, with the minutes of the watch', () => {

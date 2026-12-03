@@ -80,6 +80,9 @@ describe('more facts about an activity', () => {
   it('a watch workout shows distance, time, pace for foot sports, heart rate, zone minutes, kcal, steps', () => {
     expect(healthFacts(run, t, num)).toEqual(['8.4 km', '48 min', 'Pace 5:43 min/km', 'Heart rate avg 150', '41 zone minutes', '520 kcal']);
     expect(healthFacts({ type: 'BIKING', min: 60, km: 25, steps: 0 }, t, num)).toEqual(['25 km', '60 min']);
+    // a distance that rounds to zero (a spinning workout on the watch, 0.03 km) is not shown as «0 km» (Noah 01.12.2026)
+    expect(healthFacts({ type: 'SPINNING', min: 29, km: 0.03, hr: 131 }, t, num)).toEqual(['29 min', 'Heart rate avg 131']);
+    expect(stravaFacts({ km: 0.04, movingS: 1700 }, t, num)).not.toContain('0 km');
     expect(healthFacts({ type: 'WEIGHTS', min: 30, steps: 120 }, t, num)).toEqual(['30 min', '120 steps']);
   });
   it('the clock shows minutes and seconds', () => {

@@ -1,0 +1,151 @@
+/**
+ * «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026 «ich war heute im gym. wo sehe ich detaillierte angaben zur einheit inkl. puls über die zeit»):
+ * the page of ONE workout of the watch (#/flow/training/w/<id>, pages/flow/TrainingWatch.svelte) shows its numbers and the pulse over the time.
+ * The numbers are already in healthDays (exercises); the pulse curve comes from the server (api/google?step=hr-curve, the raw pulse samples of
+ * Google Health for the time of the workout) when the page opens, and is kept on this device (db.meta, never in a backup or the sync), so it
+ * also shows offline and is fetched only once per workout. Observation only; nothing is written to the person's data.
+ * Pure helpers plus `loadCurve` (the fetch with its cache). tests/uhrkurve.test.js.
+ */
+import { joinPieces, coveredBy } from './dieselbe.js';
+import { exKey, saneExercises } from './healthfeel.js';
+import { zurichAt, typeOf, actFor } from './fitbittraining.js';
+import { zoneSecs } from '../training.js';
+import { normAct } from '../flow.js';
+
+/** db.meta: one row per workout, key = PREFIX + exKey. */
+export const CURVE_PREFIX = 'watch.curve.';
+/** The newest curves kept on the device; older ones go (one curve is about 2 KB). */
+export const KEEP_CURVES = 60;
+/** A curve with fewer points than this is no curve (a few samples at the start only). */
+export const MIN_POINTS = 4;
+
+/** The id of a workout in the address: its day, start and type, as the app knows it everywhere (healthfeel.js exKey). */
+export const watchId = (date, e) => exKey(date, e);
+/** The address of the page of one workout. */
+export const watchHref = (date, e) => `#/flow/training/w/${encodeURIComponent(watchId(date, e))}`;
+/** The address of a workout from the id the lists use (`watch|<exKey>`, uhreinheiten.js watchActs). */
+export const hrefOfActId = (id) => (String(id ?? '').startsWith('watch|') ? `#/flow/training/w/${encodeURIComponent(String(id).slice(6))}` : null);
+
+/** «2026-12-01|18:05|WEIGHTS» → { date, start, type } or null. */
+export function parseId(id) {
+  const m = /^(\d{4}-\d{2}-\d{2})\|([^|]*)\|(.*)$/.exec(String(id ?? ''));
+  return m ? { date: m[1], start: m[2], type: m[3] } : null;
+}
+
+/**
+ * The workout of an id from the day row: the pieces the watch cut it into are one (dieselbe.js joinPieces), a correction the person gave counts.
+ * row: { date, exercises }; value: the setting training.healthfeel. → the workout (same fields as in healthDays) or null.
+ */
+export function workoutOf(id, row, value = null) {
+  const p = parseId(id);
+  if (!p || !row || row.date !== p.date || !Array.isArray(row.exercises)) return null;
+  return joinPieces(saneExercises(p.date, row.exercises, value)).find((e) => (e.start ?? '') === p.start && String(e.type ?? '') === p.type) ?? null;
+}
+
+const toMin = (hhmm) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ''));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
+/**
+ * The time window of a workout as two ISO moments (UTC): from its start to its end, or to start + minutes when the end is not known
+ * (a workout the person shortened has no end). null without a start.
+ */
+export function windowOf(date, e) {
+  const s = toMin(e?.start);
+  if (!date || s == null) return null;
+  const start = zurichAt(date, e.start);
+  const e0 = toMin(e?.end);
+  let end = null;
+  if (e0 != null && e?.end) {
+    end = zurichAt(date, e.end);
+    if (Date.parse(end) <= Date.parse(start)) end = new Date(Date.parse(end) + 864e5).toISOString(); // over midnight
+  }
+  const byMin = new Date(Date.parse(start) + Math.max(1, Number(e?.min) || 1) * 60_000).toISOString();
+  const best = end && Date.parse(end) > Date.parse(start) ? end : byMin;
+  // the server answers at most 12 hours (a recording that is too long is cut, never refused)
+  const cap = new Date(Date.parse(start) + 12 * 3_600_000).toISOString();
+  return { start, end: Date.parse(best) > Date.parse(cap) ? cap : best };
+}
+
+/** A curve from the server or the cache checked: { curve: [[min, bpm]…], stepS, avg, max, n } or null. */
+export function cleanCurve(v) {
+  if (!v || !Array.isArray(v.curve)) return null;
+  const curve = v.curve.filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[1] > 0).map((p) => [p[0], Math.round(p[1])]);
+  if (curve.length < MIN_POINTS) return null;
+  const bpm = curve.map((p) => p[1]);
+  const num = (x) => (Number.isFinite(x) && x > 0 ? Math.round(x) : null);
+  return {
+    curve,
+    stepS: Number.isFinite(v.stepS) && v.stepS > 0 ? v.stepS : null,
+    avg: num(v.avg) ?? Math.round(bpm.reduce((a, b) => a + b, 0) / bpm.length),
+    max: num(v.max) ?? Math.max(...bpm),
+    n: Number.isFinite(v.n) ? v.n : curve.length,
+  };
+}
+
+/**
+ * Seconds in each of the five zones (the app's own zones, the same ones as for a Strava activity), counted from the points of the curve:
+ * a point stands for its stretch of time (stepS). null without a curve.
+ */
+export function curveZones(c, bounds) {
+  if (!c?.curve?.length) return null;
+  const step = c.stepS ?? (c.curve.length > 1 ? Math.max(1, ((c.curve.at(-1)[0] - c.curve[0][0]) * 60) / (c.curve.length - 1)) : 30);
+  const hist = {};
+  for (const [, bpm] of c.curve) hist[bpm] = (hist[bpm] ?? 0) + step;
+  return zoneSecs(hist, bounds);
+}
+
+/** The Strava activities of one day (the page of a workout looks for the same session among them). A day has a few; the full rows are read on purpose. */
+export const stravaOfDay = async (db, date) => (await db.activities.where('day').equals(date).toArray()) ?? [];
+
+/** The Strava activity that is the same session (it has its own page), or null. */
+export const sameOnStrava = (date, e, acts = []) => coveredBy(date, e, acts);
+
+/**
+ * The curve of a workout: from this device when it is kept, else from the server (and kept). Never throws for a missing curve:
+ * { state: 'ok', ...curve } | { state: 'none' } (the watch has no pulse samples for that time, yet) | { state: 'error', code }.
+ * db: the app's database; call: health.js `call` (step, { params }); now: a Date for the «kept» stamp.
+ */
+export async function loadCurve(db, date, e, { call, now = new Date(), force = false } = {}) {
+  const key = CURVE_PREFIX + watchId(date, e);
+  const kept = force ? null : cleanCurve(await db.meta.get(key).catch(() => null));
+  if (kept) return { state: 'ok', ...kept, kept: true };
+  const w = windowOf(date, e);
+  if (!w) return { state: 'none' };
+  let res;
+  try {
+    res = await call('hr-curve', { params: { start: w.start, end: w.end } });
+  } catch (err) {
+    return { state: 'error', code: String(err?.code ?? err?.message ?? 'error') };
+  }
+  const got = cleanCurve(res);
+  if (!got) return { state: 'none' };
+  await keepCurve(db, key, got, now).catch(() => {});
+  return { state: 'ok', ...got, kept: false };
+}
+
+/** Keeps one curve on the device and drops the oldest beyond KEEP_CURVES. */
+export async function keepCurve(db, key, got, now = new Date()) {
+  await db.meta.put({ key, ...got, at: now.toISOString() });
+  const all = (await db.meta.toArray()).filter((r) => String(r.key).startsWith(CURVE_PREFIX)).sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? '')));
+  for (const old of all.slice(KEEP_CURVES)) await db.meta.delete(old.key);
+}
+
+const plain = (x) => String(x ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/**
+ * What a workout of the watch is called (Noah 01.12.2026 «ich nenne sie indoor-velo», «einverstanden»): where the app assigns it to one of the
+ * person's activities (Indoor-Velo, Gym …) that activity's name is the title and the word of the watch («Spinning») stands small beside it.
+ * Without an activity the word of the watch is the title. ex: { name, type, km } as the watch wrote it; acts: flowActs; nameOf: the activity's name in
+ * the language of the app (ui.svelte.js actName); fallback: the title when the watch gave no word. → { title, sub }.
+ */
+export function watchTitle(ex, acts = [], nameOf = (a) => a.name, fallback = '') {
+  const word = String(ex?.name ?? '').trim() || String(ex?.type ?? '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const k = typeOf(ex ?? {});
+  const live = (acts ?? []).map(normAct);
+  const id = k ? actFor(k.key, live) : null;
+  const own = String((id && nameOf(live.find((a) => a.id === id))) || '').trim();
+  if (!own) return { title: word || fallback, sub: '' };
+  return { title: own, sub: word && plain(word) !== plain(own) ? word : '' };
+}

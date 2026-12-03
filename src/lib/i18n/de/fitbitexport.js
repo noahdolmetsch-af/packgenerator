@@ -47,6 +47,7 @@ export default {
   'Outdoor bike|fbtype': 'Velo draussen',
   'Bike|fbtype': 'Velo',
   'Spinning|fbtype': 'Spinning',
+  'Indoor bike|fbtype': 'Indoor-Velo',
   'Yoga|fbtype': 'Yoga',
   'Weights|fbtype': 'Gewichte',
   'Workout|fbtype': 'Workout',

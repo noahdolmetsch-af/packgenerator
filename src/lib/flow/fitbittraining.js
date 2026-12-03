@@ -6,7 +6,7 @@
  * the same activity is already ticked that day, when a Strava activity of that time exists (the same session once), or when a Fitbit tick of
  * the file import is within 2 minutes. Pure; tests/fitbittraining.test.js. The writing is FitbitZaehlen.svelte.
  */
-import { knownType, defaultAct, typeLabel, VIA } from '../fitbitexport.js';
+import { knownType, defaultAct, typeLabel, VIA, FITBIT_TYPES } from '../fitbitexport.js';
 import { normAct, newEntry, addDays } from '../flow.js';
 import { coveredBy, joinPieces } from './dieselbe.js';
 import { nameKey } from './similar.js';
@@ -87,8 +87,12 @@ export function zurichAt(day, hhmm) {
 
 /** The known Fitbit type of a workout: by its name, else by its type words («ICE_HOCKEY»). null when unknown. */
 export function typeOf(ex) {
-  return knownType({ name: ex?.name }) ?? knownType({ name: String(ex?.type ?? '').replace(/_/g, ' ') });
+  const k = knownType({ name: ex?.name }) ?? knownType({ name: String(ex?.type ?? '').replace(/_/g, ' ') });
+  // «Bike» without a distance (Zwift, spinning on a roller; Noah 01.12.2026 «zwift und spinning aus health sollen beide zu indoor-velo», «a»): a ride indoors.
+  // A ride with a distance stays «Bike» (outdoors); «Outdoor bike» is never changed.
+  return k?.key === 'bike' && !(Math.round(Number(ex?.km) * 10) > 0) ? INDOOR_BIKE : k;
 }
+const INDOOR_BIKE = FITBIT_TYPES.find((x) => x.key === 'indoorbike');
 
 /**
  * health: healthDays rows [{ date, exercises }]; acts: flowActs; log: flowLog; activities: db.activities (Strava); handled: ids done.

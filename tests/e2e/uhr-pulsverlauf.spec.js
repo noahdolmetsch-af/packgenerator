@@ -1,0 +1,135 @@
+// Bereich: Training, Woche und Challenge
+// «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026): a workout only the Fitbit watch recorded stands in Training › Aktivitäten, opens its own page with
+// the numbers, the time in the zones and the pulse over the time. The pulse comes from the server once and is kept on the device.
+// German, phone + desktop, fictional data, the clock on Friday 9 October 2026 (Zurich is UTC+2 then).
+import { test, expect } from '@playwright/test';
+import { D0, TODAY, addDays, put } from './aktiv-fixture.js';
+import { ready } from './settle.js';
+
+const DAY = addDays(TODAY, -3);
+const KEY = 'test_data_uk_key';
+const gym = { type: 'WEIGHTS', name: 'Gym', start: '18:05', end: '19:00', min: 55, hr: 118, kcal: 310, azm: 22, steps: 900 };
+const curve = Array.from({ length: 40 }, (_, i) => [i * 1.4, 95 + Math.round(40 * Math.sin(i / 5) ** 2) + (i > 25 ? 15 : 0)]);
+
+const rows = () => ({
+  healthDays: [{ date: DAY, exercises: [gym], restingHr: 52, steps: 7000 }],
+  activities: [],
+});
+
+async function open(page, context, { server = 'ok' } = {}) {
+  const asked = [];
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+  await context.route(/packgen-three\.vercel\.app\/api\/google/, async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const url = new URL(req.url());
+    asked.push({ step: url.searchParams.get('step'), start: url.searchParams.get('start'), end: url.searchParams.get('end'), auth: req.headers().authorization ?? null });
+    if (server === 'down') return route.abort();
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, curve, stepS: 84, avg: 121, max: 150, n: 660 }) });
+  });
+  await context.addInitScript((key) => {
+    localStorage.setItem('lang', 'de');
+    localStorage.setItem('pg.strava.key', key);
+  }, KEY);
+  await page.clock.install({ time: new Date(D0) });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#/flow');
+  await ready(page);
+  await put(page, rows());
+  await page.goto('./#/flow/training?view=list');
+  await page.reload();
+  await ready(page);
+  return { asked, errors };
+}
+
+test('Fitbit workout: the list shows it, its page shows numbers, zones and the pulse over time, fetched once', async ({ page, context }) => {
+  const { asked, errors } = await open(page, context);
+  const row = page.locator('[data-from-watch][data-activity]').first();
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('Gym');
+  await expect(row).toContainText('Von deiner Fitbit-Uhr');
+  await row.click();
+  await expect(page).toHaveURL(/#\/flow\/training\/w\//);
+  await expect(page.locator('h1').first()).toContainText('Gym');
+  await expect(page.locator('[data-section="values"] [data-val="kcal"]')).toContainText('310');
+  await expect(page.locator('[data-section="values"] [data-val="hr"]')).toContainText('121 / 150');
+  await expect(page.locator('[data-section="zone-time"] [data-zone]')).toHaveCount(5);
+  await expect(page.locator('[data-section="curve"] svg path.ln')).toBeVisible();
+  expect(asked).toHaveLength(1);
+  expect(asked[0]).toMatchObject({ step: 'hr-curve', start: `${DAY}T16:05:00.000Z`, end: `${DAY}T17:00:00.000Z`, auth: `Bearer ${KEY}` });
+  // a second open (after a reload) comes from the device: nobody is asked again
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-section="curve"] svg path.ln')).toBeVisible();
+  expect(asked).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('Fitbit workout: without a connection the page says so, offers «Nochmals» and keeps the numbers', async ({ page, context }) => {
+  await open(page, context, { server: 'down' });
+  await page.locator('[data-from-watch][data-activity]').first().click();
+  await expect(page.locator('[data-section="values"] [data-val="kcal"]')).toContainText('310');
+  await expect(page.locator('[data-section="curve-missing"]')).toContainText('Gerade keine Verbindung');
+  await expect(page.locator('[data-curve-again]')).toBeVisible();
+  await expect(page.locator('[data-section="curve"]')).toHaveCount(0);
+});
+
+test('Fitbit workout: the same session on Strava is not listed twice and the Strava page is offered', async ({ page, context }) => {
+  const { asked } = await open(page, context);
+  const ride = { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '07:05', end: '08:05', min: 60, hr: 130 };
+  const strava = { id: 'test_data_uk_ride', day: DAY, time: '07:00', start: `${DAY}T05:00:00Z`, name: 'Morgenfahrt', type: 'Ride', kind: 'bike', km: 25, hm: 200, movingS: 3600, elapsedS: 3700, hrAvg: 140, hrMax: 160, hist: { 130: 1800, 150: 1800 } };
+  await put(page, { healthDays: [{ date: DAY, exercises: [gym, ride] }], activities: [strava] });
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-activity]')).toHaveCount(2); // the Strava ride and the gym workout; the watch's ride is the same session
+  await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|07:05|OUTDOOR_BIKE`)}`);
+  await ready(page);
+  await expect(page.locator('[data-same-strava]')).toBeVisible();
+  await expect(page.locator('[data-same-strava]')).toHaveAttribute('href', /#\/flow\/training\/a\/test_data_uk_ride/);
+  expect(asked.length).toBeGreaterThanOrEqual(1);
+});
+
+test('Fitbit workout: an address without a workout says so and leads back to the list', async ({ page, context }) => {
+  await open(page, context);
+  await page.goto('./#/flow/training/w/2026-01-01%7C10%3A00%7CWEIGHTS');
+  await ready(page);
+  await expect(page.getByText('Diese Einheit ist nicht (mehr) hier.')).toBeVisible();
+  await expect(page.locator('a[href="#/flow/training?view=list"]').last()).toBeVisible();
+});
+
+test('Fitbit workout: «Wie war\'s?» shows no «0 km» and its name opens the page with the pulse', async ({ page, context }) => {
+  const { asked } = await open(page, context);
+  const d = addDays(TODAY, -1);
+  const spin = { type: 'SPINNING', name: 'Spinning', start: '12:18', end: '12:47', min: 29, hr: 131, kcal: 261, azm: 47, km: 0.03 };
+  await put(page, { healthDays: [{ date: d, exercises: [spin] }] });
+  await page.goto('./#/flow');
+  await page.reload();
+  await ready(page);
+  const row = page.locator('[data-section="feel-ask"] [data-feel-row]').first();
+  // called like the activity it counts for (Indoor-Velo, Noah 01.12.2026), the watch's own word stays small beside it
+  await expect(row).toContainText('Indoor-Velo');
+  await expect(row).toContainText('Spinning');
+  await expect(row).not.toContainText('0 km');
+  await row.locator('[data-feel-detail]').click();
+  await expect(page).toHaveURL(/#\/flow\/training\/w\//);
+  await expect(page.locator('h1').first()).toContainText('Indoor-Velo');
+  await expect(page.locator('.pagehead').first()).toContainText('Spinning');
+  await expect(page.locator('[data-section="values"] [data-val="km"]')).toHaveCount(0);
+  await expect(page.locator('[data-section="curve"] svg path.ln')).toBeVisible();
+  expect(asked.at(-1)).toMatchObject({ step: 'hr-curve' });
+});
+
+test('Fitbit workout: a ride without a distance is called «Indoor-Velo», one with a distance «Velo»', async ({ page, context }) => {
+  await open(page, context);
+  const ride = (start, min, extra = {}) => ({ type: 'BIKING', name: 'Radfahren', start, end: null, min, hr: 120, kcal: 400, ...extra });
+  await put(page, { healthDays: [{ date: DAY, exercises: [ride('08:00', 60), ride('13:00', 120, { km: 42.5, hm: 600 })] }] });
+  await page.reload();
+  await ready(page);
+  const rowsW = page.locator('[data-from-watch][data-activity]');
+  const indoor = rowsW.filter({ hasText: '08:00' }).or(rowsW.filter({ hasText: 'Indoor-Velo' }));
+  await expect(indoor.first()).toContainText('Indoor-Velo');
+  await expect(indoor.first()).toContainText('Radfahren');
+  await expect(rowsW.filter({ hasText: 'Velo' }).filter({ hasNotText: 'Indoor-Velo' }).first()).toContainText('Radfahren');
+});

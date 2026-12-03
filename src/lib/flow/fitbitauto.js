@@ -19,7 +19,7 @@ export { AUTO_KEY, AUTO_FROM_KEY };
  * Rules that stand from the start (Noah 30.11.2026 «2a»): a spinning or indoor-bike workout of the watch counts for «Indoor ride» (when no
  * Strava ride is the same session, that one wins). «Stop counting automatically» writes STOPPED for the type.
  */
-export const BUILTIN = { spinning: 'spin' };
+export const BUILTIN = { spinning: 'spin', indoorbike: 'spin' };
 /** The days before the first run that count by themselves: older days are asked about once with one button. */
 export const BUILTIN_DAYS = 7;
 export const STOPPED = '-';
