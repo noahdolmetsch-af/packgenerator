@@ -102,7 +102,7 @@
   }
   .selten .se-no {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding-inline: var(--sp-2);
   }
   .selten .se-more {
@@ -117,6 +117,6 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>
