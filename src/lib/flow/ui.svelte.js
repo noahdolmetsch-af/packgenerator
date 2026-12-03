@@ -9,11 +9,11 @@ import { lang, t, locale } from '../i18n.svelte.js';
 import { localDay } from '../localday.js';
 import { tick, removeEntry, dayEntries, removeEntries, putEntries } from '../flowdb.js';
 import { tapSub, addDays } from '../flow.js';
-import { TIMER_KEY, timerOf, startTimer, pauseTimer, resumeTimer, dueBowls, isDone, loggedMinutes, elapsedSec } from '../flowtimer.js';
+import { TIMER_KEY, timerOf, startTimer, pauseTimer, resumeTimer, dueBowls, isDone, loggedMinutes, elapsedSec, sinceStart, topUpOpen, forgottenSince } from '../flowtimer.js';
 import { strike, wakeAudio } from '../flowbowl.js';
 import { strokesOf, soundAt, playSound, vibrate, schedulePlan, cancelPlan, playedByPlan, setVolume, wakeSounds } from '../flowsounds.js';
-import { sessionRecords } from '../flowmed.js';
-import { saveSession } from '../flowdb.js';
+import { sessionRecords, CLOCK_KEY, OPEN_FORGOT_MIN } from '../flowmed.js';
+import { saveSession, putSetting } from '../flowdb.js';
 import { offerActivity, offerActivityById } from '../remind/ask.svelte.js';
 import { starsAfterTick } from './starcheck.js';
 import { almostOf } from './almost.js';
@@ -23,6 +23,8 @@ import { UNITACTS_KEY, actForUnit, setUnitTick } from './unitdone.js';
 // sessionOpen: hobby pages 2, the running session in full (B7)
 // unit: «Plan zuerst» (T4), the unit whose sheet is open
 // star: «Meilensteine als Belohnung» (Noah 22.10.2026 «4a»): the new star of the last tick, shown in its own small window
+/** The clock a session was started with (the template's): the running view takes it at once, before the setting is written. */
+export const clockPick = $state({ v: null });
 export const ui = $state({ tick: null, tickDay: null, timerOpen: false, toast: null, sessionOpen: false, star: null, unit: null });
 /** «Plan zuerst» (T4): the short sheet after «Done» on a unit of the weekly plan (lib/flow/UnitDoneSheet.svelte). st: { id, type, mins, monday, units, hours, today, done? } */
 export const openUnitDone = (st) => (ui.unit = st);
@@ -215,7 +217,7 @@ const load = () => {
     return null;
   }
 };
-export const clockState = $state({ tm: typeof window === 'undefined' ? null : load(), now: Date.now(), pick: null, sub: null });
+export const clockState = $state({ tm: typeof window === 'undefined' ? null : load(), now: Date.now(), pick: null, sub: null, forgot: null });
 const keep = () => {
   try {
     if (clockState.tm) localStorage.setItem(TIMER_KEY, JSON.stringify(clockState.tm));
@@ -245,6 +247,38 @@ async function holdScreen(on) {
   }
 }
 
+/**
+ * A session without an end (Noah 01.12.2026 «Ohne Ende»): while it runs the page notes every 30 s that it was there («seenAt»), tops up the planned
+ * gongs when the plan runs short, and, when the page was away for more than 90 minutes (locked phone, tab asleep), asks «Läuft noch?»
+ * instead of counting the time as meditated.
+ */
+function openTick(now) {
+  const tm = clockState.tm;
+  if (!tm?.open || tm.pausedAt || clockState.forgot) return;
+  const gone = forgottenSince(tm, now, OPEN_FORGOT_MIN);
+  if (gone != null) {
+    clockState.forgot = { seenAt: gone };
+    ui.sessionOpen = true;
+    return;
+  }
+  const up = topUpOpen(tm, now);
+  const seen = !Number.isFinite(tm.seenAt) || now - tm.seenAt >= 30000;
+  if (up !== tm || seen) {
+    clockState.tm = { ...up, seenAt: seen ? now : tm.seenAt };
+    keep();
+    if (up !== tm && tm.session) planAhead();
+  }
+}
+/** «Läuft noch?» answered with «Ja, weiter»: the time between counts as meditated. */
+export function forgotContinue() {
+  clockState.forgot = null;
+  if (clockState.tm) {
+    clockState.tm = { ...clockState.tm, seenAt: Date.now() };
+    keep();
+    planAhead();
+  }
+}
+
 let loop = null;
 function step() {
   clockState.now = Date.now();
@@ -263,6 +297,7 @@ function step() {
   } else if (play != null) strike({ f0: play === 0 || play === tm.targetSec ? 196 : 262, gain: 0.32 });
   if (isDone(tm, clockState.now) || tm.pausedAt) holdScreen(false);
   if (tm.session && !tm.saved && isDone(tm, clockState.now)) saveDone();
+  if (tm.open) openTick(clockState.now);
 }
 function run() {
   if (loop) return;
@@ -286,9 +321,10 @@ export function openTimer(actId = null) {
   ui.timerOpen = true;
 }
 /** Start (from a tap: the audio may start now). */
-export function startClock(actId, minutes, bowl, sub = null, extra = null) {
+export function startClock(actId, minutes, bowl, sub = null, extra = null, opts = {}) {
   wakeAudio();
-  clockState.tm = { ...startTimer({ actId, minutes, bowl, now: Date.now() }), ...(sub ? { sub } : {}), ...(extra ?? {}) };
+  clockState.forgot = null;
+  clockState.tm = { ...startTimer({ actId, minutes, bowl, now: Date.now(), open: opts.open === true, lead: opts.lead ?? 0 }), ...(sub ? { sub } : {}), ...(extra ?? {}) };
   keep();
   holdScreen(true);
   run();
@@ -299,6 +335,7 @@ export function togglePause() {
   clockState.tm = clockState.tm?.pausedAt ? resumeTimer(clockState.tm, now) : pauseTimer(clockState.tm, now);
   keep();
   holdScreen(!clockState.tm?.pausedAt);
+  if (clockState.tm?.open && !clockState.tm.pausedAt) clockState.tm = { ...clockState.tm, seenAt: now }; // a long pause is no «forgotten» session
   if (clockState.tm?.session) {
     if (clockState.tm.pausedAt) cancelPlan();
     else planAhead();
@@ -307,6 +344,7 @@ export function togglePause() {
 }
 export function stopClock() {
   clockState.tm = null;
+  clockState.forgot = null;
   keep();
   holdScreen(false);
   cancelPlan();
@@ -331,8 +369,8 @@ export async function finishClock(states = []) {
 function planAhead() {
   const tm = clockState.tm;
   if (!tm?.session || tm.pausedAt) return;
-  const el = elapsedSec(tm, Date.now());
-  schedulePlan(strokesOf(tm, el), el);
+  const rel = sinceStart(tm, Date.now()); // negative during the «Vorlauf»: the start gong is planned after it
+  schedulePlan(strokesOf(tm, rel), rel);
 }
 /**
  * Start a session (from a tap: the audio may start now). plan: flowmed.js sessionPlan. The full view
@@ -341,7 +379,12 @@ function planAhead() {
 export function startSession(actId, plan) {
   wakeSounds();
   setVolume(plan.extra.vol ?? 0.8);
-  startClock(actId, plan.minutes, plan.bowl, null, { ...plan.extra, vol: plan.extra.vol ?? 0.8 });
+  startClock(actId, plan.minutes, plan.bowl, null, { ...plan.extra, vol: plan.extra.vol ?? 0.8 }, { open: plan.open, lead: plan.lead });
+  // the clock of the template (Ring · Sanduhr · Mond · Zahl) becomes the one shown
+  if (plan.clock) {
+    clockPick.v = { ...plan.clock };
+    putSetting(db, CLOCK_KEY, plan.clock).catch(() => {});
+  }
   planAhead();
   ui.timerOpen = false;
   ui.sessionOpen = true;
@@ -383,13 +426,15 @@ async function saveDone() {
  * «Beenden»: save what ran (from one minute on) and close. When the time was up the session is saved
  * already. Returns the minutes saved (0: under a minute, nothing saved).
  */
-export async function endSession() {
+export async function endSession(atMs = null) {
   const tm = clockState.tm;
   if (!tm) return 0;
   let min = tm.savedMin ?? 0;
   let id = tm.saved && tm.saved !== 'none' ? tm.saved : null;
   if (!tm.saved) {
-    const rec = sessionRecords(tm, elapsedSec(tm, Date.now()), Date.now(), (ms) => localDay(new Date(ms)));
+    // atMs: «Beenden bei …» after a forgotten session: only what ran until the page was last seen counts
+    const at = atMs ?? Date.now();
+    const rec = sessionRecords(tm, elapsedSec(tm, at), at, (ms) => localDay(new Date(ms)));
     if (rec) await saveSession(db, rec);
     if (rec) offerActivityById(tm.actId, lang.v); // ER1: after a meditation
     min = rec?.entry.min ?? 0;
@@ -410,6 +455,7 @@ function openDone(actId, id) {
 /** The session is over and saved: close the full view, but let the end gong ring out (no cancelPlan). */
 function leaveSession() {
   clockState.tm = null;
+  clockState.forgot = null;
   keep();
   holdScreen(false);
   ui.sessionOpen = false;

@@ -383,6 +383,7 @@ const LISTED_HOME = {
   'f.journal': '#/tagebuch',
   'f.impulse': '#/flow/impulse',
   'f.timer': '#/timer',
+  'f.medopen': '#/flow/act/meditation/timer?new=1',
   'f.medplaylist': '#/flow/act/meditation',
   'f.medmore': '#/flow/act/meditation/mehr',
   'f.parkdays': '#/flow/sports',

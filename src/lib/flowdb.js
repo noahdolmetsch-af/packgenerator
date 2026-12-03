@@ -5,7 +5,7 @@
 import { seedActs, normAct, newEntry, SEED_KEY } from './flow.js';
 import { QUESTIONS_KEY, SEED_QUESTIONS } from './flowcheck.js';
 import { SEED2_KEY, seed2Plan } from './flowtiles.js';
-import { MED_SEED_KEY, seedTemplates } from './flowmed.js';
+import { MED_SEED_KEY, MED_SEED2_KEY, seedTemplates, seedTemplates2 } from './flowmed.js';
 import { deviceKind } from './quick/quicklinks.js';
 
 /**
@@ -178,8 +178,27 @@ export async function ensureMedSeed(db, actId = 'meditation') {
     const mark = await db.settings.get(MED_SEED_KEY);
     if (mark) return;
     const n = await db.flowTemplates.where('actId').equals(actId).count();
-    if (!n) await db.flowTemplates.bulkPut(JSON.parse(JSON.stringify(seedTemplates(actId))));
+    if (!n) {
+      await db.flowTemplates.bulkPut(JSON.parse(JSON.stringify(seedTemplates(actId))));
+      // a fresh database starts with the three first suggestions (the page stays short); «Ohne Ende» is a chip on «Neue Sitzung» anyway
+      await db.settings.put({ key: MED_SEED2_KEY, value: true });
+    } else if (!(await db.settings.get(MED_SEED2_KEY))) {
+      // templates exist already: the two newer suggestions come in the same step, so both markers appear together (no half-seeded state in between)
+      for (const tpl of seedTemplates2(actId)) if (!(await db.flowTemplates.get(tpl.id))) await db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
+      await db.settings.put({ key: MED_SEED2_KEY, value: true });
+    }
     await db.settings.put({ key: MED_SEED_KEY, value: true });
+  });
+}
+/**
+ * The two newer suggestions «Sanduhr 20» and «Ohne Ende · alle 10», once, for someone who already had templates (a fresh database gets only the first three) (setting flow.medSeed2; Noah 01.12.2026). Existing
+ * templates stay as they are; a deleted suggestion does not come back.
+ */
+export async function ensureMedSeed2(db, actId = 'meditation') {
+  await db.transaction('rw', db.flowTemplates, db.settings, async () => {
+    if (await db.settings.get(MED_SEED2_KEY)) return;
+    for (const tpl of seedTemplates2(actId)) if (!(await db.flowTemplates.get(tpl.id))) await db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
+    await db.settings.put({ key: MED_SEED2_KEY, value: true });
   });
 }
 export const saveTemplate = (db, tpl) => db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
