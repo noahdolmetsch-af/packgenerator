@@ -3,7 +3,7 @@
 // place shows the line where it shows up. Every line of the news files and of know/newsgo-map.js is tapped once.
 // Fictional data only (gesamttest fixture).
 import { test, expect } from './clock.js';
-import { start, tr } from './gesamttest/lib.js';
+import { start, tr, day } from './gesamttest/lib.js';
 import { settle } from './settle.js';
 import { NEWS, NEWS_DE } from '../../src/lib/news/index.gen.js';
 import { GO } from '../../src/lib/know/newsgo-map.js';
@@ -52,6 +52,18 @@ test('there are lines with an exact place', () => {
 for (let part = 0; part < PARTS; part++) {
 test(`every line of What is new goes to its exact place, part ${part + 1}`, async ({ page, context }, info) => {
   await start(page, context, info);
+  // The ski suggestions ask Open-Meteo for several points at once and read a list; the shared mock answers one place with an
+  // object, so the line «Fresh snow, sun, wind…» (skitouren-vorschlaege) found no numbers in a run without network.
+  await page.route(/api\.open-meteo\.com\/v1\/forecast.*freezing_level_height/, (route) => {
+    const n = (new URL(route.request().url()).searchParams.get('latitude') || '').split(',').length;
+    const days = Array.from({ length: 10 }, (_, i) => day(i - 3));
+    const one = () => ({
+      elevation: 700,
+      daily: { time: days, sunshine_duration: days.map(() => 7 * 3600), snowfall_sum: days.map((_, i) => (i === 4 ? 10 : 0)), temperature_2m_max: days.map(() => 2), temperature_2m_min: days.map(() => -5), wind_speed_10m_max: days.map(() => 18) },
+      hourly: { time: days.flatMap((d) => [`${d}T00:00`, `${d}T12:00`]), freezing_level_height: days.flatMap(() => [1800, 2200]) },
+    });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Array.from({ length: n }, one)) });
+  });
   const rows = LINES.slice(part * PART, (part + 1) * PART);
   // «Try it» on the newest update goes to its place and says «New here: …»
   // (only when the newest update has a line with an exact place: a fix release with no place has nothing to go to)
