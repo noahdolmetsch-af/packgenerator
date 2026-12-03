@@ -216,6 +216,8 @@
   }
   .more {
     align-self: flex-start;
+    /* the 44 px hit area stays; the line itself sits close under the question, so the first screen of Heute keeps its block (HA1) */
+    margin: -6px 0 -10px;
     display: inline-flex;
     align-items: center;
     gap: 2px;
