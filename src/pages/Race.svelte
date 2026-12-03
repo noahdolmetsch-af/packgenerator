@@ -18,6 +18,7 @@
   import { atlasQuery } from '../lib/race/atlas-store.js';
   import { comingItems } from '../lib/race/coming-lib.js';
   import { raceTrips, countdown } from '../lib/race/race.js';
+  import { POI_CACHE } from '../lib/race/outside.js';
   import { raceRoute, raceHref } from '../lib/race/parts.js';
   import { makeSample, SAMPLE_ID } from '../lib/race/sample.js';
   import { putRace } from '../lib/race/store.js';
@@ -36,10 +37,13 @@
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const racesQ = racesQuery();
   const atlasQ = atlasQuery();
+  // the places from OpenStreetMap of every race (kept on this device) count for the supply check of «Kommende»
+  const osmQ = liveQuery(() => db.meta.where('key').startsWith(POI_CACHE).toArray());
+  const osmOf = (rows) => Object.fromEntries(rows.map((r) => [String(r.key).slice(POI_CACHE.length), Array.isArray(r.data) ? r.data : []]));
   const today = localDay();
   const list = $derived(raceTrips(homeTrips($tripsQ ?? []), $racesQ ?? {}, today));
   // «Kommende Rennen» (Noah 29.11.2026): the races of the app and the registered and favourite races of the race list, in one list
-  const coming = $derived(comingItems({ trips: $tripsQ ?? [], races: $racesQ ?? {}, atlas: $atlasQ?.rows ?? [], today, t }));
+  const coming = $derived(comingItems({ trips: $tripsQ ?? [], races: $racesQ ?? {}, atlas: $atlasQ?.rows ?? [], today, t, osm: osmOf($osmQ ?? []) }));
   const others = $derived(homeTrips($tripsQ ?? []).filter((x) => !list.coming.includes(x) && !list.past.includes(x) && !x.skipped));
   let info = $state(false);
   let tab = $state('coming'); // «C mit A» (Noah 24.11.2026): Kommende | Rennliste | Erledigt, like Mein Tag

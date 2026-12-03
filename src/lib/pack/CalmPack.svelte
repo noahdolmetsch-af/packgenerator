@@ -147,7 +147,7 @@
   const source = $derived(wxSource(trip));
   const perDay = $derived.by(() => {
     const r = trip.route;
-    if (r?.km) return [`${num(Math.round(r.km / days))} km`, r.gainM ? `${num(Math.round(r.gainM / days))} ${t('m up|short')}` : null, trip.hours ? t('{n} h', { n: num(trip.hours) }) : null].filter(Boolean).join(' · ');
+    if (r?.km) return [`${num(Math.round(r.km / days))} km`, r.gainM ? `${num(Math.round(r.gainM / days))} ${t('m up|short')}` : null, trip.hours ? t('planned {n} h', { n: num(trip.hours) }) : null].filter(Boolean).join(' · ');
     return trip.hours ? t('{n} h per day', { n: num(trip.hours) }) : t('Duration not set');
   });
   const tpl = $derived(templates.find((x) => x.id === trip.templateId) ?? null);

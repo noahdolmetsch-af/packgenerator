@@ -22,13 +22,13 @@
   import { bikesHash } from '../bikes.js';
   import { bikeCareWords } from '../readiness.js';
   import { wearRows } from '../wear.js';
-  import { ledgerCounts } from '../kmbook.js';
+  import { ledgerCounts, partStart } from '../kmbook.js';
   import { stravaDoubles } from '../stravasync.js';
 
   let {
     c, tasks = [], visits = [], wished = {}, kmMsg = null, open = false, filter = 'all', today,
     ontoggle, onkm, oncheck, ondone, onpart, ontyre, onvisit, onorder, onwish, onrepair, onstart = null,
-    kmEntries = [], bikes = [], onstartpoint = null, onq1 = null, stored = null, oncare = null,
+    kmEntries = [], bikes = [], onstartpoint = null, onstartrun = null, onq1 = null, stored = null, oncare = null,
   } = $props();
   // v0.144.0 RE (Noah 4a): the card «Pflege für …» above the part list (care/CarePlanCard.svelte).
   import CarePlanCard from './CarePlanCard.svelte';
@@ -260,7 +260,6 @@
 
   {#if open}
     <div class="in" id="care-in-{bike.id}">
-      <GlanceCard {bike} {visits} entries={kmEntries.filter((e) => e.bikeId === bike.id)} onverlauf={showVerlauf} onrecord={() => onpart(bike.parts.some((p) => p.key === 'chain') ? 'chain' : bike.parts[0]?.key)} />
       {#if kmOpen || bike.km == null}
         <form class="km" onsubmit={(e) => (e.preventDefault(), km(e.currentTarget.elements.km))}>
           <label>
@@ -275,6 +274,7 @@
       {#if words.text && c.care.status !== 'due'}<p class="quiet">{words.text}</p>{/if}
       <!-- v0.116.0 «Strava-Verbindung» (4b): a ride of this bike got another bike in Strava: the question stays until you choose -->
       <StravaChanges bikeId={bike.id} />
+      <!-- «Jetzt fällig» zuerst (Noah 01.12.2026 «1b»): what is due comes before «Auf einen Blick»; nothing else moved -->
       <!-- v0.47.0 (Noah 10a): "Due now" as cards above the wear list -->
       {#if due.length}
         <p class="zlabel nowh">{t('Due now')} <span class="pill act num">{due.length}</span></p>
@@ -325,6 +325,7 @@
           {/if}
         {/each}
       </ul>
+      <GlanceCard {bike} {visits} entries={kmEntries.filter((e) => e.bikeId === bike.id)} onverlauf={showVerlauf} onrecord={() => onpart(bike.parts.some((p) => p.key === 'chain') ? 'chain' : bike.parts[0]?.key)} />
       {#if nothingYet && onstart}
         <!-- v0.48.0 (Noah 9a): a bike without part data gets its start values in three steps. -->
         <div class="startcta surf">
@@ -337,7 +338,7 @@
       <!-- «Verschleiss» (Noah 20.10.2026, 2b + «Verschleiss immer im Griff»): at a glance, the chain first, the way to the page «Wear» -->
       {#await import('./WearCard.svelte') then m}<m.default {bike} entries={kmEntries.filter((e) => e.bikeId === bike.id)} />{:catch}{/await}
       {#if filter === 'all'}
-        <div class="ptcard"><PartsTable {bike} time={c.time} {today} onpart={onpart} q1={q1On} {bikes} onstartpoint={(key) => onstartpoint?.(key, mainParts)} /></div>
+        <div class="ptcard"><PartsTable {bike} time={c.time} {today} onpart={onpart} q1={q1On} {bikes} onstartpoint={(key) => onstartpoint?.(key, mainParts)} onrun={onstartrun ? () => onstartrun(mainParts.filter((p) => !partStart(p)).map((p) => p.key)) : null} /></div>
         <!-- Schritt B: the part template used to sit in the bike card; «More» is shut, so the way to it stays here (every function within 3 taps of Heute) -->
         <a class="shoplink" href={bikesHash({ tab: 'care', view: 'templates', bike: bike.id })} data-link-templates-top>{t('Part template')}<ChevronRight size={16} aria-hidden="true" /></a>
       {:else}

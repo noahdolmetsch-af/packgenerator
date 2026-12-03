@@ -37,7 +37,7 @@ export const FILTERS = [
   { key: 'gear', label: 'Gear', kinds: ['gear'] },
 ];
 
-/** The pages of the gear: Material, Vorrat, Sets, Bausteine, Ausrüstung and the packing list. */
+/** The pages of the gear: Material, Vorrat, Hauptausrüstung, Mitnehmen (Bausteine, Vorlagen) and the packing list. */
 const GEAR_PAGES = new Set(['gear', 'supplies', 'lend', 'power', 'gearimport', 'favorites', 'blocks', 'blockcheck', 'packcleanup', 'wardrobe', 'equipment', 'pack']);
 
 /** True where the gear is what you look for: the gear pages, packing, sets (read from the address, like nav.js). */

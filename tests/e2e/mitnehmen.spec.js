@@ -1,0 +1,40 @@
+// Bereich: Packen
+// «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a 3a 4a 5a»): the tab «Sets» is «Mitnehmen» (Bausteine, Vorlagen),
+// the main equipment is a chip of Material, the templates open under both places.
+// Fictional data (home0460-fixture.js), German UI.
+import { test, expect } from './clock.js';
+import { openHome } from './home0460-fixture.js';
+import { TABS, TAB_LINK, TAB_LIT } from './placetab.js';
+
+test('Mitnehmen: Bausteine and Vorlagen under one tab, the main equipment under Material', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info);
+  await page.goto('./#/bikes');
+  const tabs = page.locator(TABS).first();
+  await expect(tabs.locator(TAB_LINK)).toHaveText(['Velos', 'Pflege', 'Material', 'Mitnehmen']);
+
+  // Material: the last chip is the main equipment
+  const chips = page.locator('nav.psubs');
+  await tabs.locator('a[href="#/gear"]').click();
+  await expect(chips.locator('a').last()).toHaveText('Hauptausrüstung');
+  await chips.locator('a').last().click();
+  await expect(page).toHaveURL(/#\/equipment/);
+  await expect(tabs.locator(TAB_LIT)).toHaveText('Material');
+  await expect(page.locator('main').getByRole('heading', { level: 1 })).toHaveText('Hauptausrüstung');
+
+  // Mitnehmen: Bausteine, then Vorlagen (the same page as under Touren; the tab stays lit)
+  await tabs.locator('a[href="#/blocks"]').click();
+  await expect(page).toHaveURL(/#\/blocks/);
+  await expect(chips.locator('a')).toHaveText(['Bausteine', 'Vorlagen']);
+  await chips.locator('a[data-sub="templates"]').click();
+  await expect(page).toHaveURL(/#\/pack\/templates\?von=mitnehmen/);
+  await expect(tabs.locator(TAB_LIT)).toHaveText('Mitnehmen');
+  await expect(chips.locator('a[data-sub="templates"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('main').getByRole('heading', { level: 1 })).toBeVisible();
+
+  // the same page under Touren keeps its own place
+  await page.goto('./#/pack/templates');
+  await expect(page.locator('[data-s2-place="trips"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
