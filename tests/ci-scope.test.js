@@ -50,6 +50,13 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
     expect(scope(['src/pages/Lend.svelte', 'vite.config.js'], map).mode).toBe('all');
     expect(asked).toBe(false);
   });
+  it('a picture of «Was ist neu» (public/news/…) is safe like the news file; everything else in public/ stays «Schwer»', () => {
+    const map = () => { throw new Error('the map is not asked'); };
+    expect(scope(['public/news/dein-stand/1-vorher.webp', 'public/news/dein-stand/1-nachher.webp', 'src/lib/news/dein-stand.js', 'docs/releases/dein-stand.md'], map).mode).toBe('none');
+    expect(scope(['public/news/draussen-abhaken-vorher.webp'], map).mode).toBe('none');
+    for (const f of ['public/news/x/run.js', 'public/news/x/sw.js', 'public/offline-map-sw.js', 'public/icons/a.png', 'public/fonts/a.woff2', 'public/news/../x.png']) expect(scope([f], () => []).mode, f).toBe('all');
+    expect(scope(['public/news/x/1.webp', 'public/push-sw.js'], () => []).mode).toBe('all');
+  });
   it('a shared test helper is app code for the map (it reaches the specs that import it)', () => {
     expect(scope(['tests/e2e/clock.js'], () => ['tests/e2e/a.spec.js']).mode).toBe('specs');
   });

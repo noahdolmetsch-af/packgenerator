@@ -1,3 +1,4 @@
+// Bereich: Aussehen und Bedienung
 // Etappe 6 (Querschnitt, E6-002 bis E6-004): at 320 px four pages pushed the page wider or cut a button text:
 // the main button «Fertig gepackt» of the packing day ended in «Fertig ge…», the «+ Wert» list of Analyse was as wide
 // as its longest value, and the rows of Zeitzonen and of the race paperwork had more buttons than fit in a line

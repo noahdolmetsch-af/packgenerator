@@ -1,4 +1,5 @@
-// v0.105.0 Design-Refresh P8 «Aktiv»: the pure rules of the new Aktiv pages (src/lib/flow/aktiv.js).
+// Bereich: Training, Woche und Challenge
+// Design-Refresh P8 «Aktiv»: the pure rules of the new Aktiv pages (src/lib/flow/aktiv.js).
 // Fictional data only.
 import { describe, it, expect } from 'vitest';
 import { monthWeeks, seasonNow, goalPath, lastSeven, monthNumbers, helpedStats, medRecords, isoWeek, hourDepth, usualHour } from '../src/lib/flow/aktiv.js';

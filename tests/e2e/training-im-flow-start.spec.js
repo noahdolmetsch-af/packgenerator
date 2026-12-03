@@ -1,6 +1,7 @@
-// v0.51.0 «Im Flow – kleiner Start»: one tap ticks with Undo, a second tap takes it back, the long
+// Bereich: Training, Woche und Challenge
+// «Im Flow – kleiner Start»: one tap ticks with Undo, a second tap takes it back, the long
 // press picks the place, the countdown runs on a fake clock to its end, an activity is edited, the
-// daily check answers four questions (v0.127.0: on its own page; WG: «Wi gaht's?» took it over). The app seeds its own fictional activities; no personal data.
+// daily check answers four questions . The app seeds its own fictional activities; no personal data.
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { flowSeeded, putWall } from './wall-fixture.js';

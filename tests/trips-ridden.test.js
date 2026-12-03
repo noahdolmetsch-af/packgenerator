@@ -1,4 +1,5 @@
-// v0.143.0 WS3 «Wie letzte Tour» (Release-Analyse F5, Noah 14.10.2026 «1a»): a copy comes only from a trip
+// Bereich: Touren
+// WS3 «Wie letzte Tour» (Release-Analyse F5, Noah 14.10.2026 «1a»): a copy comes only from a trip
 // really ridden with that bike, never from one planned for later, skipped, an idea or without a list.
 import { describe, it, expect } from 'vitest';
 import { riddenTrips, lastTripOn, newTrip } from '../src/lib/trips.js';

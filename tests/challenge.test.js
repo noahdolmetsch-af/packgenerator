@@ -1,4 +1,5 @@
-// v0.102.0 «Vorschlag und Challenge» (D1b/D5): the pure rules (fictional data).
+// Bereich: Training, Woche und Challenge
+// «Vorschlag und Challenge» (D1b/D5): the pure rules (fictional data).
 import { describe, it, expect } from 'vitest';
 import { suggestOf, pickOption, addOption, toggleTick, tickedToday, monthEnd, challengesOf, newChallenge, countOf, activeFor, stepChallenges, freshDone, TODAY_OPTIONS } from '../src/lib/challenge.js';
 

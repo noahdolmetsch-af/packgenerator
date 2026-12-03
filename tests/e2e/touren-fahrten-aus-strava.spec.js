@@ -1,3 +1,4 @@
+// Bereich: Touren
 // AT1 «Abgeschlossene Touren aus Strava» (mockup AT1, Noah 14.10.2026 21:19 «1a 2a 3b 4b at1 freigeben»),
 // German UI, phone 390 and desktop 1440, fictional data (sn4plus-fixture.js plus the activities of at1-acts.js):
 // a) Touren › Fahrten (Gesamttest 20.10.2026 B3, Noah «3a»; before on Übersicht as «Abgeschlossene Touren») lists every
