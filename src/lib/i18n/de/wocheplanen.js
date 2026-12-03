@@ -147,7 +147,7 @@ export default {
   '{pct} % more time than last week. Better to raise it slowly, about a tenth a week.': '{pct} % mehr Zeit als letzte Woche. Besser langsam steigern, etwa ein Zehntel pro Woche.',
   'Move|week': 'Verschieben',
   'The weather': 'Das Wetter',
-  'Add training': 'Training hinzufügen',
+  'Add training': 'Neues Training',
   'Kind|training': 'Art',
   'Minutes|training': 'Minuten',
   'e.g. Easy ride': 'z. B. Lockere Runde',
@@ -209,6 +209,6 @@ export default {
   'e.g. Wax the chain before winter': 'z. B. Kette vor dem Winter wachsen',
   'From|season': 'Von',
   'To|season': 'Bis',
-  'Add an idea': 'Idee hinzufügen',
+  'Add an idea': 'Neue Idee',
   'Bring back «{name}»': '«{name}» zurückholen',
 };

@@ -39,7 +39,7 @@ export default {
   'Name|button': 'Name',
   'New button': 'Neuer Knopf',
   'New group of buttons': 'Neue Gruppe von Knöpfen',
-  'Add group|hello': 'Gruppe hinzufügen',
+  'Add group|hello': 'Neue Gruppe',
   '{n} button': '{n} Knopf',
   '{n} buttons': '{n} Knöpfe',
   'No group|hello': 'Ohne Gruppe',

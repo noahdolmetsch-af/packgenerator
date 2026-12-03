@@ -34,7 +34,7 @@
   }
   h2 {
     margin: 0 0 6px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .quiet {
     color: var(--ink-2);

@@ -423,7 +423,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: var(--fs-sub);
+    font-size: var(--fs-sub); font-weight: 600;
   }
   h2 small {
     color: var(--ink-2);

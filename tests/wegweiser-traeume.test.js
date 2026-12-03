@@ -9,7 +9,7 @@ const IDS = ['f.freilust', 'f.freireise', 'f.freiwesentlich', 'f.ownbingo', 'f.f
 
 describe('Wegweiser Träume', () => {
   it('Dreams shows travel wishes, what I am up for and what matters, New ground the first night and the own bingo', () => {
-    expect(passtHier('dreams').map((f) => f.id)).toEqual(['f.freireise', 'f.freilust', 'f.freiwesentlich']);
+    expect(passtHier('dreams').map((f) => f.id)).toEqual(['f.freireise', 'f.freilust', 'f.freiwesentlich', 'f.wuensche']);
     expect(passtHier('neuland').map((f) => f.id)).toEqual(['f.freinacht', 'f.ownbingo']);
   });
   it('all five have a jump now and left the list of functions without one', () => {

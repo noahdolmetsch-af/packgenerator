@@ -41,7 +41,7 @@
 <style>
   .starte h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .starte > p {
     margin: 4px 0 12px;

@@ -21,7 +21,7 @@ export default {
   'Endurance session': 'Ausdauer-Einheit',
   'Change this session': 'Diese Einheit ändern',
   'Remove this session': 'Diese Einheit entfernen',
-  'Add a session': 'Einheit hinzufügen',
+  'Add a session': 'Neue Einheit',
   'Fewer hours': 'Weniger Stunden',
   'More hours': 'Mehr Stunden',
   'Interval session': 'Intervall-Einheit',

@@ -43,7 +43,7 @@ export default {
   'Runs out on': 'Läuft ab am',
   'until {date}': 'bis {date}',
   'ran out': 'abgelaufen',
-  'Add key': 'Schlüssel hinzufügen',
+  'Add key': 'Neuer Schlüssel',
   'New key': 'Neuer Schlüssel',
   'AI helper key': 'Helfer-Code',
   'Monthly check': 'Monatlicher Check',

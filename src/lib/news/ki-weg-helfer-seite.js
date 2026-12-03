@@ -22,7 +22,7 @@ export default {
     'The week in review has no card «Copy for Claude» any more': 'Der Wochenrückblick hat keine Karte «Kopieren für Claude» mehr',
     'Active › Week › Week in review.': 'Aktiv › Woche › Wochenrückblick.',
     'Open Me: no row «AI helper» between Language and Search.': 'Öffne Ich: keine Zeile «KI-Helfer» zwischen Sprache und Suche.',
-    'Open Today › «Add a tile»: no tile «Helper» in the catalog.': 'Öffne Heute › «Kachel hinzufügen»: keine Kachel «Helfer» im Katalog.',
+    'Open Today › «Add a tile»: no tile «Helper» in the catalog.': 'Öffne Heute › «Neue Kachel»: keine Kachel «Helfer» im Katalog.',
     'Open Active › Week › Week in review: the numbers, the strip and the highlights show, no card «Copy for Claude».': 'Öffne Aktiv › Woche › Wochenrückblick: die Zahlen, der Streifen und die Höhepunkte zeigen sich, keine Karte «Kopieren für Claude».',
   },
 };

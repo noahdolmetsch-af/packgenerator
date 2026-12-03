@@ -120,7 +120,7 @@
     line-height: 1.25;
   }
   .kt-h3 {
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     margin: 12px 0 4px;
   }
   .kt-facts {

@@ -480,7 +480,7 @@
     margin: 0 0 16px;
   }
   .wn-top :global(.vn-t) {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .wn-topacts {
     margin-top: 14px;

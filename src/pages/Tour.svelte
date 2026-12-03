@@ -814,7 +814,7 @@
   }
   .sh h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .sh .btn-link {
     display: inline-flex;

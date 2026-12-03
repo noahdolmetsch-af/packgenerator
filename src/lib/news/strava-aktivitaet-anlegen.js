@@ -12,9 +12,9 @@ export default {
   de: {
     'Strava sports get a sport': 'Strava-Sportarten bekommen eine Sportart',
     'When Strava knows a sport you have no activity for, «My sports» asks once and counts the Strava activities back in time.': 'Wenn Strava eine Sportart kennt, für die du keine Aktivität hast, fragt «Meine Sportarten» einmal und zählt die Strava-Aktivitäten rückwirkend mit.',
-    'A card in «My sports» lists the Strava sports without an activity; «Make sport» makes it and counts the old activities': 'Eine Karte in «Meine Sportarten» listet die Strava-Sportarten ohne Aktivität; «Sportart anlegen» legt sie an und zählt die alten Aktivitäten mit',
+    'A card in «My sports» lists the Strava sports without an activity; «Make sport» makes it and counts the old activities': 'Eine Karte in «Meine Sportarten» listet die Strava-Sportarten ohne Aktivität; «Neue Sportart» legt sie an und zählt die alten Aktivitäten mit',
     '«Do not ask» says no for good; both can be undone right away': '«Nicht fragen» sagt für immer nein; beides lässt sich gleich rückgängig machen',
     'Open Active › My sports and look for the card «activities from Strava without a sport».': 'Öffne Aktiv › Meine Sportarten und such die Karte «Aktivitäten aus Strava ohne Sportart».',
-    'Tap «Make sport» for one and then «Undo».': 'Tippe bei einer auf «Sportart anlegen» und dann auf «Rückgängig».',
+    'Tap «Make sport» for one and then «Undo».': 'Tippe bei einer auf «Neue Sportart» und dann auf «Rückgängig».',
   },
 };

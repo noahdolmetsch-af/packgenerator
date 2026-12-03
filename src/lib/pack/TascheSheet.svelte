@@ -67,7 +67,7 @@
   }
   h2 {
     margin: 2px 0 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     overflow-wrap: break-word;
   }
   .ib {

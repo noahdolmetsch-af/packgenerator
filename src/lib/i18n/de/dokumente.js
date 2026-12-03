@@ -17,7 +17,7 @@ export default {
   'No documents yet': 'Noch keine Dokumente',
   'Add your passport, insurance or emergency sheet as a PDF or a photo. The app reminds you before it expires and puts «ID and cash with you?» in your packing list.':
     'Leg deinen Pass, die Versicherung oder das Notfallblatt als PDF oder Foto ab. Die App erinnert dich, bevor etwas abläuft, und setzt «ID und Cash dabei?» in deine Packliste.',
-  'Add PDF': 'PDF hinzufügen',
+  'Add PDF': 'Neues PDF',
   'A PDF or a photo of the paper. Then choose the group, «valid until» and whether it goes into the packing list.':
     'Ein PDF oder ein Foto vom Papier. Danach wählst du die Gruppe, «gültig bis» und ob es in die Packliste kommt.',
   'Please choose a PDF or a photo.': 'Bitte wähle ein PDF oder ein Foto.',
@@ -79,7 +79,7 @@ export default {
   'Passport, insurance and emergency sheet as PDF or photo; a reminder before they expire and «ID and cash with you?» in the packing list.':
     'Pass, Versicherung und Notfallblatt als PDF oder Foto; eine Erinnerung, bevor sie ablaufen, und «ID und Cash dabei?» in der Packliste.',
   'Open Me › Documents.': 'Öffne Ich › Dokumente.',
-  'Tap «Add PDF» and choose a PDF or a photo.': 'Tippe «PDF hinzufügen» und wähle ein PDF oder ein Foto.',
+  'Tap «Add PDF» and choose a PDF or a photo.': 'Tippe «Neues PDF» und wähle ein PDF oder ein Foto.',
   'Set «valid until» and «In the packing list».': 'Setz «gültig bis» und «In die Packliste».',
   // Dokumente-PDF (DP): photograph, gallery, text, Google Drive
   'Documents as PDF': 'Dokumente als PDF',
@@ -120,7 +120,7 @@ export default {
   'Photographed documents come here.': 'Fotografierte Dokumente kommen hierher.',
   'Empty. Move documents here with «Move to group».': 'Leer. Mit «In Gruppe verschieben» kommen Dokumente hierher.',
   'e.g. Warranties': 'z. B. Garantien',
-  'Make group': 'Gruppe anlegen',
+  'Make group': 'Neue Gruppe',
   'Where your documents are': 'Wo deine Dokumente liegen',
   'On this device': 'Auf diesem Gerät',
   'In your backup file': 'In deiner Backup-Datei',
@@ -149,7 +149,7 @@ export default {
   'The shared files could not be read.': 'Die geteilten Dateien konnten nicht gelesen werden.',
   'Check and keep as PDF': 'Prüfen und als PDF ablegen',
   'Page by page: the app cuts the paper out, straightens it and makes a PDF. Or choose photos from the gallery.': 'Seite für Seite: Die App schneidet das Papier aus, richtet es gerade und macht ein PDF. Oder wähle Fotos aus der Galerie.',
-  'Add photos': 'Fotos hinzufügen',
+  'Add photos': 'Neue Fotos',
   'Drag photos here': 'Fotos hierher ziehen',
   'JPG or PNG · every photo becomes a page · everything stays on this device': 'JPG oder PNG · jedes Foto wird eine Seite · alles bleibt auf diesem Gerät',
   'Choose photos': 'Fotos wählen',

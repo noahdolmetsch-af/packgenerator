@@ -91,7 +91,7 @@ const LISTED_MOMENTS = {
   // Lust und Ideen
   lust: [
     'dayride', 'f.quickstart', 'f.inspiration', 'f.skiseason', 'f.dreams', 'f.dreamsone', 'f.dreamweek', 'f.dreamlink', 'f.dreamsdone', 'f.triptips', 'f.dreamready', 'f.dreamwx', 'f.dreamsmap', 'f.monthideas', 'f.biwak', 'f.trainthere', 'f.suntip', 'f.dice', 'f.monthadv', 'f.whitespots', 'f.nlgoals', 'f.nlround', 'f.races',
-    'f.ownbingo', 'f.impulse', 'f.compass', 'f.freeslot', 'f.freiwesentlich', 'f.freireise', 'f.freinacht', 'f.freilust', 'f.freisamml',
+    'f.ownbingo', 'f.impulse', 'f.compass', 'f.wuensche', 'f.freeslot', 'f.freiwesentlich', 'f.freireise', 'f.freinacht', 'f.freilust', 'f.freisamml',
   ],
   // Tour planen
   planen: [

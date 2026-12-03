@@ -97,7 +97,7 @@ test('«Liste anpassen»: remove, add an own row and a suggestion, for this trip
   await expect(edit).toBeVisible();
   await edit.getByRole('button', { name: T('Remove {name} from this list', { name: EVE[1] }) }).click();
   await expect(edit.getByText(T('Suggestion of the app for {area}', { area: T('Bikepacking') }))).toBeVisible();
-  await edit.getByRole('textbox', { name: T('Add an own row') }).fill('test_data_gtp_ Brot kaufen');
+  await edit.getByRole('textbox', { name: T('Add an own row|field') }).fill('test_data_gtp_ Brot kaufen');
   await edit.locator('form').getByRole('button', { name: T('Add|row') }).click();
   // sort with the keyboard: the own row one place up
   await edit.getByRole('button', { name: T('Move {name}: arrow keys up and down', { name: 'test_data_gtp_ Brot kaufen' }) }).press('ArrowUp');

@@ -244,7 +244,7 @@
   }
   h3 {
     margin: var(--sp-3) 0 var(--sp-1);
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sub {
     margin: 2px 0 0;

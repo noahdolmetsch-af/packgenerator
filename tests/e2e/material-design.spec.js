@@ -37,10 +37,10 @@ test('M1: the list first in one card, one toolbar, the views as a card', async (
   expect(card.border).toBe('solid');
   // Material aufräumen (23.11.2026, changed on purpose): one row with search, «Ansicht», «+ Teil» and «…», all 44 px high
   const bar = page.locator('.toolbar');
-  for (const b of [bar.locator('summary.fbtn'), bar.getByRole('button', { name: 'Teil hinzufügen' }), bar.getByRole('searchbox')]) {
+  for (const b of [bar.locator('summary.fbtn'), bar.getByRole('button', { name: 'Neues Teil' }), bar.getByRole('searchbox')]) {
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   }
-  await expect(bar.getByRole('button', { name: 'Teil hinzufügen' })).toHaveText('Teil');
+  await expect(bar.getByRole('button', { name: 'Neues Teil' })).toHaveText('Teil');
   // the views: no card any more, the menu «Ansicht» (name, a short line and the count); a tap still filters
   await expect(page.locator('.vcard')).toHaveCount(0);
   const menu = await openViews(page);

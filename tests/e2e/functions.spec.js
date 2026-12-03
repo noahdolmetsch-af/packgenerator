@@ -40,7 +40,7 @@ test('all 16 functions: two taps from Today at most, each page opens without an 
   await openHome(page, context, info);
 
   // the catalog lists exactly these 16 as tiles
-  await page.getByRole('button', { name: /^(Add a tile|Kachel hinzufügen)$/ }).click();
+  await page.getByRole('button', { name: /^(Add a tile|Neue Kachel)$/ }).click();
   const sheet = page.getByRole('dialog');
   const listed = await sheet.locator('[data-add^="fn:"]').evaluateAll((els) => els.map((e) => e.dataset.add.slice(3)));
   expect(listed.sort()).toEqual(Object.keys(EXPECTED).sort());

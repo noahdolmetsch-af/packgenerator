@@ -20,6 +20,6 @@ export default {
     'On the way with no trip yet has a second button «To the trips»': 'Unterwegs ohne Tour hat einen zweiten Knopf «Zu den Touren»',
     'Trips › On the way, while no trip exists.': 'Touren › Unterwegs, solange es keine Tour gibt.',
     'Open a link to a race that was deleted: the page says «This race is not here» and «To the races» leads back.': 'Öffne einen Link zu einem gelöschten Rennen: Die Seite sagt «Dieses Rennen ist nicht da», und «Zu den Rennen» führt zurück.',
-    'On a new device without trips open «On the way»: next to «Create a trip» a button «To the trips» opens the trips.': 'Öffne auf einem neuen Gerät ohne Touren «Unterwegs»: Neben «Tour anlegen» öffnet ein Knopf «Zu den Touren» die Touren.',
+    'On a new device without trips open «On the way»: next to «Create a trip» a button «To the trips» opens the trips.': 'Öffne auf einem neuen Gerät ohne Touren «Unterwegs»: Neben «Neue Tour» öffnet ein Knopf «Zu den Touren» die Touren.',
   },
 };

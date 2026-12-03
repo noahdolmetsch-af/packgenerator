@@ -55,7 +55,7 @@
   }
   .sh {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   p {
     margin: 0;

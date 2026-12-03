@@ -79,7 +79,7 @@ export default {
   // Träume mit Auslöser
   'Dreams with a trigger': 'Träume mit Auslöser',
   'No dream yet. A dream can wait for fog, free hours or a fresh form and then tell you.': 'Noch kein Traum. Ein Traum kann auf Nebel, freie Stunden oder frische Form warten und sich dann melden.',
-  'Add a dream': 'Traum hinzufügen',
+  'Add a dream': 'Neuer Traum',
   'Fits {day}': 'Passt {day}',
   'May fit: something is not known yet': 'Kann passen: etwas ist noch nicht bekannt',
   'Does not fit this week': 'Passt diese Woche nicht',

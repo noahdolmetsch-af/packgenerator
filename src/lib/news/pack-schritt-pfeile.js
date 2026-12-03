@@ -14,6 +14,6 @@ export default {
     'The links «Earlier» and «Later» under the items are gone': 'Die Links «Früher» und «Später» unter den Teilen sind weg',
     'Open a packing list by steps (Trips › «Continue with …»): each step has two small arrows beside its title.': 'Öffne eine Packliste nach Schritten (Touren › «Weiter mit …»): jeder Schritt hat zwei kleine Pfeile neben dem Titel.',
     'Tap the down arrow of the first step: it moves behind the second one.': 'Tippe den Pfeil nach unten beim ersten Schritt: er rutscht hinter den zweiten.',
-    'Open the first step: under the items only «Next: …» and «Add an item» are left.': 'Öffne den ersten Schritt: unter den Teilen bleiben nur «Weiter: …» und «Teil hinzufügen».',
+    'Open the first step: under the items only «Next: …» and «Add an item» are left.': 'Öffne den ersten Schritt: unter den Teilen bleiben nur «Weiter: …» und «Neues Teil».',
   },
 };

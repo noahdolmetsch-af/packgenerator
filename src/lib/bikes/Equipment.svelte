@@ -396,7 +396,7 @@
   }
   .box h3 {
     margin: 0 0 10px;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .bar {
     display: grid;

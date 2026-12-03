@@ -47,7 +47,7 @@ export default {
   'Delete the page "{name}"?': 'Seite «{name}» löschen?',
   'Its fields and charts go with it. The map and the other pages stay. You can bring it back for 8 seconds afterwards.': 'Ihre Felder und Diagramme gehen mit. Die Karte und die anderen Seiten bleiben. Danach kannst du sie 8 Sekunden lang zurückholen.',
   'No data pages: only the map. Add a page to see your numbers big.': 'Keine Datenseiten: nur die Karte. Füg eine Seite hinzu, dann siehst du deine Zahlen gross.',
-  'Add page': 'Seite hinzufügen',
+  'Add page': 'Neue Seite',
   'At most {n} data pages.': 'Höchstens {n} Datenseiten.',
   'Your zones': 'Deine Zonen',
   'For the zone charts. Heart rate: 5 zones from your max heart rate (Z1 50–60 %, Z2 60–70 %, Z3 70–80 %, Z4 80–90 %, Z5 90–100 %; lower counts to Z1). Power: the 7 Coggan zones from your FTP, the same as in Training (Z1 up to 55 %, Z2 to 75 %, Z3 to 90 %, Z4 to 105 %, Z5 to 120 %, Z6 to 150 %, Z7 above). The charts only show the time in each zone; they do not judge.':

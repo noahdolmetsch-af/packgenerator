@@ -1,7 +1,7 @@
 /**
  * AB «Deine Abfragen» (Noah 14.10.2026 «freigabe», AB1–AB6): the 50 questions in 10 areas (German as in
  * notes/deine-abfragen/lustige-fragen-2026-10-13.md), their answers, Ich › Deine Abfragen, the card on
- * Heute, «Eigene Frage anlegen» and Ich › Daten › Verlauf. Keys are the English texts. Swiss spelling (ss).
+ * Heute, «Neue eigene Frage» and Ich › Daten › Verlauf. Keys are the English texts. Swiss spelling (ss).
  */
 export default {
   // the ten areas
@@ -217,7 +217,7 @@ export default {
   collapse: 'zuklappen',
   'so far: {q}': 'bisher: {q}',
   'Change «{q}»': '«{q}» ändern',
-  'Create your own question': 'Eigene Frage anlegen',
+  'Create your own question': 'Neue eigene Frage',
   'Name, area, answer kind and interval': 'Name, Bereich, Antwort-Art und Intervall',
   'Where the answers go': 'Wo die Antworten landen',
   'All answers go into one history under Data, together with the values from Fitbit and Strava.': 'Alle Antworten kommen in einen Verlauf unter Daten, zusammen mit den Werten von Fitbit und Strava.',

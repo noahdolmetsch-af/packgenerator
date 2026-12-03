@@ -49,7 +49,11 @@
   --fs-page: clamp(32px, 1.6vw + 24px, 40px);
   --fs-section: 21px;
   --fs-num: clamp(28px, 1.2vw + 22px, 36px);
-  --fs-sub: 18px;
+  /* «App aus einem Guss» Paket «Bausteine» (Noah «1-5a» 01.12.2026, F10): ein Kartentitel ist immer 18 px halbfett (--fs-card), ein Abschnittstitel immer 21 px fett
+     (--fs-section), der Seitentitel 32 px+. --fs-sub und --fs-h3 sind dieselbe Stufe wie --fs-card (alte Namen). */
+  --fs-card: 18px;
+  --fs-sub: var(--fs-card);
+  --fs-h3: var(--fs-card);
   --fs-body: 16px;
   --fs-label: 14px;
   --fs-small: 14px;
@@ -1136,6 +1140,11 @@ a {
 a:visited {
   color: var(--ink);
 }
+/* Kartentitel halbfett (Paket «Bausteine»): ohne eigene Angabe sind h2 und h3 halbfett; `.title` (Abschnittstitel) bleibt fett. */
+h2,
+h3 {
+  font-weight: 600;
+}
 /* v0.22.0 (AP03): titles in Fira Sans, sentence case, no capitals shouting. Pages set the size with
    --fs-page (h1), --fs-section or --fs-sub. */
 .title {
@@ -2089,7 +2098,9 @@ html:root[data-contrast='high'][data-theme='dark'] {
   flex-direction: column;
 }
 
-/* «Nie abgeschnitten» (Noah 24.11.2026 «a und b», docs/regeln.md Block 7): every window fits the screen. Head and foot with the
+/* «Fester Kopf» (Noah 01.12.2026 «a»): .vd-head and .vd-foot work in every window (dialog.sheet), not only in .vdlg: «Neu» and the help window keep
+   their title and ✕ when the middle is scrolled.
+   «Nie abgeschnitten» (Noah 24.11.2026 «a und b», docs/regeln.md Block 7): every window fits the screen. Head and foot with the
    main button stay put, only the middle scrolls, and a soft edge shows that more follows. The guard is tests/fenster.test.js
    (static) and tests/e2e/fenster.spec.js (390, 1440×800, 1440×900: the main button whole, no button cut at the edge).
    --dlg-px / --dlg-pt / --dlg-pb are the window's own padding; head and foot reach into it, so they sit flush at the edge. */
@@ -2124,7 +2135,7 @@ dialog.sheet.vdlg {
     --dlg-pb: 16px;
   }
 }
-dialog.sheet.vdlg .vd-head {
+dialog.sheet .vd-head {
   position: sticky;
   top: calc(-1 * var(--dlg-pt)); /* sticks flush at the window's edge: the padding of the scrolling window must not leave a strip above it */
   z-index: 3;
@@ -2132,7 +2143,7 @@ dialog.sheet.vdlg .vd-head {
   padding: var(--dlg-pt) var(--dlg-px) 14px;
   background: var(--paper);
 }
-dialog.sheet.vdlg .vd-head::after {
+dialog.sheet .vd-head::after {
   content: '';
   position: absolute;
   left: 0;
@@ -2142,7 +2153,7 @@ dialog.sheet.vdlg .vd-head::after {
   background: linear-gradient(var(--paper), transparent);
   pointer-events: none;
 }
-dialog.sheet.vdlg .vd-foot {
+dialog.sheet .vd-foot {
   position: sticky;
   bottom: calc(-1 * var(--dlg-pb));
   z-index: 3;
@@ -2150,7 +2161,7 @@ dialog.sheet.vdlg .vd-foot {
   padding: 12px var(--dlg-px) var(--dlg-pb);
   background: var(--paper);
 }
-dialog.sheet.vdlg .vd-foot::before {
+dialog.sheet .vd-foot::before {
   content: '';
   position: absolute;
   left: 0;

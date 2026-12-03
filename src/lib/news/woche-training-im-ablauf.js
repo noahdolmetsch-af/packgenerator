@@ -9,8 +9,8 @@ export default {
   de: {
     'Training in the weekly planning': 'Training in der Wochenplanung',
     'Add a training session right inside «Plan the week».': 'Füg ein Training gleich in «Woche planen» hinzu.',
-    'Step «Training»: the button «Add training» keeps you in the flow; the session also shows in Aktiv › Training': 'Schritt «Training»: Der Knopf «Training hinzufügen» lässt dich im Ablauf; die Einheit steht auch in Aktiv › Training',
-    'Planen › Woche › «Plan the week», step 2: tap «Add training», pick a day and minutes, save.': 'Planen › Woche › «Woche planen», Schritt 2: «Training hinzufügen» antippen, Tag und Minuten wählen, speichern.',
+    'Step «Training»: the button «Add training» keeps you in the flow; the session also shows in Aktiv › Training': 'Schritt «Training»: Der Knopf «Neues Training» lässt dich im Ablauf; die Einheit steht auch in Aktiv › Training',
+    'Planen › Woche › «Plan the week», step 2: tap «Add training», pick a day and minutes, save.': 'Planen › Woche › «Woche planen», Schritt 2: «Neues Training» antippen, Tag und Minuten wählen, speichern.',
     'Active › Training: the same session is there.': 'Aktiv › Training: Dieselbe Einheit steht dort.',
   },
 };

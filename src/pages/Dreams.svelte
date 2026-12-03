@@ -275,7 +275,7 @@
   <section class="ich-sec" aria-labelledby="dr-list">
     <div class="ich-h"><div><h2 id="dr-list">{month ? t('Dreams in {month}', { month: t(MONTHS[month - 1]) }) : t('Your dreams')} <small class="n num">{shown.length}</small></h2>{#if month}<button type="button" class="btn btn-link" onclick={() => (month = 0)}>{t('Show all')}</button>{/if}</div></div>
     {#if !shown.length}
-      <Empty icon={Sparkles} text={month ? t('No dream fits in this month yet.') : t('No dream yet. Write one above.')} />
+      <Empty icon={Sparkles} text={month ? t('No dream fits in this month yet.') : t('No dream yet. Write one above.')} action={month ? null : { label: t('Add a dream'), onclick: () => document.querySelector('.capt input')?.focus() }} />
     {:else}
       <ul class="card ich-list" use:sortable={{ onmove: (from, to) => !month && save({ dreams: moveDream(store.dreams, from, to) }) }}>
         {#each shown as d, i (d.id)}
@@ -313,7 +313,7 @@
       <summary><Check size={16} aria-hidden="true" />{t('Fulfilled dreams')}<small class="num dr-cnt">{fulfilled.length}</small></summary>
       <p class="ich-hs" id="dr-done">{t('Dreams you rode. They count once the debrief is done.')}</p>
       {#if !fulfilled.length}
-        <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} />
+        <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} action={{ label: t('Trips|place'), href: '#/trips' }} />
       {:else}
       <ul class="card ich-list">
         {#each fulfilled as f (f.dream.id)}
@@ -543,7 +543,7 @@
   }
   .kn {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .addk {
     display: flex;

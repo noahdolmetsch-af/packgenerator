@@ -28,7 +28,7 @@ export default {
     'Shows on the live map when you reach the end of a route you rode.': 'Zeigt sich auf der Live-Karte, wenn du das Ende einer gefahrenen Strecke erreichst.',
     'On the live map of a route tap «Find a rest»: up to three places ahead, each with its detour in km.': 'Tippe auf der Live-Karte einer Strecke «Rast suchen»: bis zu drei Orte voraus, jeder mit seinem Umweg in km.',
     'Open «Change lamp», type 25 % in 60 min for a mode and 20 % in 23 min for charging: the card says about 4 h of light on a full charge and 1:55 h from empty.': 'Öffne «Licht ändern», trag bei einem Modus 25 % in 60 min ein und beim Laden 20 % in 23 min: Die Karte sagt etwa 4 h Licht mit voller Ladung und 1:55 h Laden von leer.',
-    'Add a second light with «Add a light»; the bin deletes it again, «Undo» brings it back.': 'Füge mit «Licht hinzufügen» ein zweites Licht hinzu; der Papierkorb löscht es wieder, «Rückgängig» bringt es zurück.',
+    'Add a second light with «Add a light»; the bin deletes it again, «Undo» brings it back.': 'Füge mit «Neues Licht» ein zweites Licht hinzu; der Papierkorb löscht es wieder, «Rückgängig» bringt es zurück.',
     'Ride a route to its end: the arrival report appears by itself, «Later» folds it away.': 'Fahre eine Strecke bis zum Ende: Der Ankunfts-Bericht erscheint von selbst, «Später» klappt ihn zu.',
   },
 };

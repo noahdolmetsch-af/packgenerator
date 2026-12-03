@@ -44,7 +44,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .sn ul {
     display: flex;

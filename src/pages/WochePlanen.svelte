@@ -320,7 +320,7 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 4px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .why {
     margin: 0 0 12px;

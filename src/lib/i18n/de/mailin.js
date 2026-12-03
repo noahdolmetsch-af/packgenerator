@@ -72,7 +72,7 @@ export default {
   'A point on one of your lists': 'Ein Punkt auf einer deiner Listen',
   'Calendar › Lists': 'Kalender › Listen',
   'Appointments and bills': 'Termine und Rechnungen',
-  'Make the trip': 'Tour anlegen',
+  'Make the trip': 'Neue Tour',
   'Into «To pay»': 'In «Zu zahlen»',
   'Into the calendar': 'In den Kalender',
   'Into the tasks': 'In die Aufgaben',

@@ -518,7 +518,7 @@ export const WHATS_NEW_ALT = [
       { text: 'Sold a bike: a handover list', href: '#/bikes?tab=care&view=sell' },
     ],
     small: [{ box: 'new', text: 'A refund on a workshop visit, apart from what you paid' }, { box: 'new', text: 'Start morning: a last look at the door' }],
-    test: ['Open Velos › Werkstatt › «Auftrag teilen»: type 250 under «Höchstens CHF».', 'Open a visit: «Rückerstattung hinzufügen».'],
+    test: ['Open Velos › Werkstatt › «Auftrag teilen»: type 250 under «Höchstens CHF».', 'Open a visit: «Neue Rückerstattung».'],
   },
   {
     // v0.190.0 «Alltag sichtbar» + Sichtbar-Wächter (332 Use Cases P1 + P3, Noah 24.10.2026 «1a 2b 3a 4a 5b»): Heute fällig,

@@ -115,7 +115,7 @@ export default {
   'Your bike': 'Dein Velo',
   'Seen on rigs': 'Bei Rigs gesehen',
   From: 'Aus',
-  'Add row': 'Zeile hinzufügen',
+  'Add row': 'Neue Zeile',
   'Only to compare, nothing you must do. Your bike stays as it suits you.': 'Nur zum Vergleichen, kein Muss. Dein Velo bleibt, wie es für dich passt.',
   // Deine Rennen
   'Your races': 'Deine Rennen',
@@ -123,11 +123,11 @@ export default {
   '{n} rig of this race': '{n} Rig dieses Rennens',
   '{n} rigs of this race': '{n} Rigs dieses Rennens',
   'A race you want to ride or follow: add its page with the dates.': 'Ein Rennen, das du fahren oder verfolgen willst: Füge seine Seite mit den Daten hinzu.',
-  'Add race': 'Rennen hinzufügen',
+  'Add race': 'Neues Rennen',
   // Ideen von anderen
   'Ideas from others': 'Ideen von anderen',
   'Race-rig links you added yourself. The app gives no list.': 'Race-Rig-Links, die du selbst hinzugefügt hast. Die App gibt keine Liste vor.',
-  'Add link|rig': 'Link hinzufügen',
+  'Add link|rig': 'Neuer Link',
   Starred: 'Gemerkt',
   'Pictures are drawn placeholders. The real photos are on the linked page.': 'Bilder sind gezeichnete Platzhalter. Die echten Fotos siehst du auf der verlinkten Seite.',
   'Star {name}': '{name} merken',

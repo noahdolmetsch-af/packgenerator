@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   import PasstHier from '../lib/ui/PasstHier.svelte'; // Wegweiser 8: «Fits here»
   import { askDelete } from '../lib/ui/ask.js';
   import { trashed, forgetFor } from '../lib/trash/trash.js'; // «Zuletzt gelöscht» (Noah 23.11.2026 «1a») // «Rückmeldungen» 19.10.2026: the app's own question
@@ -373,7 +374,7 @@
     <div class="ich-cols">
       <div class="ich-main">
         {#if docs.loaded && !docs.list.length}
-          <Empty icon={FileText} title={t('No documents yet')} text={t('Add your passport, insurance or emergency sheet as a PDF or a photo. The app reminds you before it expires and puts «ID and cash with you?» in your packing list.')} /><!-- one main button on the page: «Add PDF» below -->
+          <Empty icon={FileText} title={t('No documents yet')} text={t('Add your passport, insurance or emergency sheet as a PDF or a photo. The app reminds you before it expires and puts «ID and cash with you?» in your packing list.')} action={{ label: t('Add PDF'), onclick: () => fileEl?.click() }} /><!-- one main button on the page: «Add PDF» below -->
         {:else}
           <div class="tools">
             <label class="find"><Search size={16} aria-hidden="true" /><input type="search" bind:value={q} placeholder={t('Search, also in the text of the pages')} aria-label={t('Search documents')} /></label>
@@ -416,7 +417,7 @@
           <a class="btn hi" href={SCAN_HASH}><Camera size={16} aria-hidden="true" />{t('Photograph document')}</a>
           <label class="btn" class:busy><Upload size={16} aria-hidden="true" />{t('Add PDF')}<input bind:this={fileEl} type="file" accept="application/pdf,.pdf,image/*" onchange={(e) => addFile(e)} hidden disabled={busy} /></label>
         </div>
-        <p class="ich-help">{t('Photograph the pages: the app makes a PDF and reads the text. Or add a PDF or a photo of the paper. Then choose the group, «valid until» and whether it goes into the packing list.')}</p>
+        <p class="ich-help"><Lead text={t('Photograph the pages: the app makes a PDF and reads the text. Or add a PDF or a photo of the paper. Then choose the group, «valid until» and whether it goes into the packing list.')} /></p>
         {#if docs.list.length}<p class="ich-help" data-group-help>{t('Change a group: «…» beside its name › «Rename» or «Delete». Deleting a group keeps its documents.')}</p>{/if}
         <!-- Paket L «Werkzeugkasten» (Noah «4 a und b»): links and small files, the same as Werkzeugkasten › Ablage -->
         <div class="doc-ablage"><Ablage head="h2" /></div>

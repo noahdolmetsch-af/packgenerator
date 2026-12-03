@@ -483,7 +483,7 @@
   }
   h2 {
     margin: 0 0 var(--sp-2);
-    font: 600 var(--fs-body) var(--font-body);
+    font: 600 var(--fs-card) var(--font-body);
   }
   .vh {
     position: absolute;

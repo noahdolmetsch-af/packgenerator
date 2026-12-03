@@ -170,7 +170,7 @@
   .ih h2 {
     flex: 1;
     margin: 0;
-    font: 600 var(--fs-body)/1.3 var(--font-body);
+    font: 600 var(--fs-card)/1.3 var(--font-body);
   }
   .ico {
     display: grid;

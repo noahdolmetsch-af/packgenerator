@@ -81,7 +81,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 6px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .zkh ul {
     list-style: none;

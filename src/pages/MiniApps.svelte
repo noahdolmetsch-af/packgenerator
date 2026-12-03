@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * Ich › Kleine Apps (#/me/apps; mockup HB2, Noah 14.10.2026 «1b 2b», «hb freigeben»): the small apps
    * (miniapps.js) with their icon, «Open» (their own address) and how to put them on the home screen.
@@ -17,7 +18,7 @@
 
 <div class="ich-page mini-apps">
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} title={t(H.title)} sub={t('Own icon on the phone, same data')} />
-  <p class="ma-intro">{H.intro.map((s) => t(s)).join(' ')}</p>
+  <p class="ma-intro"><Lead text={H.intro.map((s) => t(s)).join(' ')} /></p>
   <ul class="ma-list">
     {#each H.apps as a (a.key)}
       <li class="card ma-app" data-app={a.key}>

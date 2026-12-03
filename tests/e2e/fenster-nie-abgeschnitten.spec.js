@@ -17,6 +17,10 @@ const SIZES = [
   { name: 'desktop 1440x900', width: 1440, height: 900 },
 ];
 
+// the narrowest and lowest phone (Noah 01.12.2026 «a»: the head must stay there too); the windows listed in SMALL_OK are measured there as well.
+// «Place of the standard week» is 2 px off at 320×568 (its foot): not yet in this list, it may only get longer when that is mended.
+const SMALL = { name: 'phone 320x568', width: 320, height: 568 };
+
 /** What a person sees of the open window: returns the findings (empty = fine). */
 async function findings(page) {
   return page.evaluate(() => {
@@ -63,14 +67,19 @@ async function findings(page) {
       const foot = dlg.querySelector('.vd-foot');
       if (head && Math.abs(head.getBoundingClientRect().top - box.top) > 1.5) out.push(`the head is not flush at the top when scrolled (${Math.round(head.getBoundingClientRect().top - box.top)} px off)`);
       if (foot && Math.abs(foot.getBoundingClientRect().bottom - box.bottom) > 1.5) out.push(`the foot is not flush at the bottom when scrolled (${Math.round(box.bottom - foot.getBoundingClientRect().bottom)} px off)`);
+      // the close button and the title stay in sight when the middle is scrolled to the end (Noah 01.12.2026 «a»: «Neu» and the help window lost them)
+      const close = [...dlg.querySelectorAll('button[aria-label]')].find((el) => /schliessen|close/i.test(el.getAttribute('aria-label')));
+      if (close && seen(close.getBoundingClientRect()) < 0.98) out.push('the close button is scrolled out of sight');
+      const title = dlg.querySelector('h2, h1, [id$="-h"]');
+      if (title && seen(title.getBoundingClientRect()) < 0.98) out.push('the title is scrolled out of sight');
       dlg.scrollTop = 0;
     }
     return out;
   });
 }
 
-async function check(page, what, open) {
-  for (const s of SIZES) {
+async function check(page, what, open, { small = false } = {}) {
+  for (const s of small ? [SMALL, ...SIZES] : SIZES) {
     await page.setViewportSize({ width: s.width, height: s.height });
     await open();
     await page.waitForTimeout(450); // the window is done opening
@@ -99,12 +108,24 @@ test.describe('Nie abgeschnitten', () => {
     await check(page, 'window «New»', async () => {
       await (await newButton(page, T('New'))).click();
       await expect(page.getByRole('dialog', { name: T('New') })).toBeVisible();
-    });
+    }, { small: true });
     await check(page, 'window «Add bike»', async () => {
       await (await newButton(page, T('New'))).click();
       await page.getByRole('dialog', { name: T('New') }).locator('[data-new-bike]').click();
       await expect(page.getByRole('dialog')).toBeVisible();
     });
+  });
+  test('the help window «Help for this page» fits the screen and keeps its head', async ({ page, context }) => {
+    await blank(page, context);
+    await check(page, 'window «Help for this page»', async () => {
+      await page.locator('[data-help-open]').first().click();
+      await expect(page.locator('dialog[data-help]')).toBeVisible();
+    }, { small: true });
+    await page.goto('./#/flow/training');
+    await check(page, 'window «Help for this page» on Training', async () => {
+      await page.locator('[data-help-open]').first().click();
+      await expect(page.locator('dialog[data-help]')).toBeVisible();
+    }, { small: true });
   });
   test('the window «Find a route» fits the screen', async ({ page, context }) => {
     await blank(page, context);

@@ -205,7 +205,7 @@
           </div>
         {/each}
         <div class="fr-line">
-          <input class="fr-in" bind:value={newLine} placeholder={T.key === 'workshop' ? t('e.g. {x}', { x: t('change the chain') }) : t('Add a line')} aria-label={t('Add a line')} onkeydown={(e) => e.key === 'Enter' && addLine(e)} data-fr-newline />
+          <input class="fr-in" bind:value={newLine} placeholder={T.key === 'workshop' ? t('e.g. {x}', { x: t('change the chain') }) : t('Add a line|field')} aria-label={t('Add a line|field')} onkeydown={(e) => e.key === 'Enter' && addLine(e)} data-fr-newline />
           <button type="button" class="btn" onclick={addLine} disabled={!newLine.trim()}><Plus size={16} aria-hidden="true" />{t('Add')}</button>
         </div>
       </fieldset>
@@ -216,7 +216,7 @@
             <div class="fr-line"><span class="fr-tx">{l.text}</span><button type="button" class="btn btn-link" aria-label={t('Remove «{name}»', { name: l.text })} onclick={() => dropLine(l.id)}><X size={16} /></button></div>
           {/each}
           <div class="fr-line">
-            <input class="fr-in" bind:value={newQ} placeholder={t('e.g. {x}', { x: t('Who brings a chain checker?') })} aria-label={t('Add a question')} onkeydown={(e) => e.key === 'Enter' && addLine(e, true)} />
+            <input class="fr-in" bind:value={newQ} placeholder={t('e.g. {x}', { x: t('Who brings a chain checker?') })} aria-label={t('Add a question|field')} onkeydown={(e) => e.key === 'Enter' && addLine(e, true)} />
             <button type="button" class="btn" onclick={(e) => addLine(e, true)} disabled={!newQ.trim()}><Plus size={16} aria-hidden="true" />{t('Add')}</button>
           </div>
         </fieldset>

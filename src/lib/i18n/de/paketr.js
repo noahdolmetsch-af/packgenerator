@@ -74,7 +74,7 @@ export default {
   'What they do': 'Was sie machen',
   'Booking page': 'Buchungsseite',
   'e.g. closed on Mondays': 'z. B. montags zu',
-  'Add contact': 'Kontakt hinzufügen',
+  'Add contact': 'Neuer Kontakt',
   'Bike mechanic': 'Velomech',
   Guide: 'Guide',
   'Other|pro': 'Andere',
@@ -99,6 +99,6 @@ export default {
   'Read what stays on your device.': 'Lies, was auf deinem Gerät bleibt.',
   'See what the server keeps and what it costs.': 'Schau, was der Server behält und was es kostet.',
   'Open Me › «Bike mechanic and guide».': 'Öffne Ich › «Velomech und Guide».',
-  '«Add contact» with mail or booking page.': '«Kontakt hinzufügen» mit Mail oder Buchungsseite.',
+  '«Add contact» with mail or booking page.': '«Neuer Kontakt» mit Mail oder Buchungsseite.',
   '«Request» › «Write the mail».': '«Anfragen» › «Mail schreiben».',
 };

@@ -26,7 +26,7 @@ export default {
   'The bike router found no round there. Tap «Another round».': 'Der Velo-Router fand dort keine Runde. Tippe «Andere Runde».',
   'Offline: a new round needs the internet.': 'Offline: eine neue Runde braucht Internet.',
   'The bike router did not answer. Try again.': 'Der Velo-Router hat nicht geantwortet. Versuch es nochmals.',
-  'First add a bike: Bikes › «Add bike».': 'Füge zuerst ein Velo hinzu: Velos › «Velo hinzufügen».',
+  'First add a bike: Bikes › «Add bike».': 'Füge zuerst ein Velo hinzu: Velos › «Neues Velo».',
   'Surprise round planned: {km} km. Undo deletes the trip.': 'Überraschungsrunde geplant: {km} km. Rückgängig löscht die Tour.',
   // 1 Wetter zu Hause
   'At home: how was it really?': 'Zu Hause: wie war es wirklich?',

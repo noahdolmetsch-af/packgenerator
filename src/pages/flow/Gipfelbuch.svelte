@@ -190,7 +190,7 @@
 
     {#if !rows.length}
       <section data-gb-empty>
-        <Empty icon={Mountain} level={2} title={t('Your summit book is still empty')} text={t('Passes and summits come from your rides by themselves. You can also enter a place by hand, for every sport.')} />
+        <Empty icon={Mountain} level={2} title={t('Your summit book is still empty')} text={t('Passes and summits come from your rides by themselves. You can also enter a place by hand, for every sport.')} action={{ label: t('Add place'), onclick: () => (sheet = { mode: 'new' }) }} />
       </section>
     {:else if view === 'list'}
       <div class="lay">
@@ -323,7 +323,7 @@
   }
   h3 {
     margin: var(--sp-3) 0 var(--sp-1);
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sub {
     margin: 2px 0 0;

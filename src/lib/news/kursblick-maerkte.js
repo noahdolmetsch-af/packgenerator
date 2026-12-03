@@ -18,7 +18,7 @@ export default {
     'Compare up to five titles on one chart, all starting at 100; the charts now have an axis and show the day and the price where you point or touch': 'Vergleiche bis zu fünf Titel auf einer Grafik, alle beginnen bei 100; die Diagramme haben jetzt eine Achse und zeigen Tag und Preis dort, wo du hinfährst oder tippst',
     'Groups can be renamed, moved and deleted with Undo; the suggestions can be brought back': 'Gruppen lassen sich umbenennen, verschieben und mit Rückgängig löschen; die Vorschläge kommen auf Wunsch zurück',
     'Open Kursblick, tap «Markets» and read the change of a share over «Year».': 'Öffne Kursblick, tippe auf «Märkte» und lies die Veränderung einer Aktie über «Jahr».',
-    'Tap «Add a title», write XRP-USD and save: the coin shows with its price.': 'Tippe auf «Titel hinzufügen», schreibe XRP-USD und speichere: Die Münze erscheint mit ihrem Preis.',
+    'Tap «Add a title», write XRP-USD and save: the coin shows with its price.': 'Tippe auf «Neuer Titel», schreibe XRP-USD und speichere: Die Münze erscheint mit ihrem Preis.',
     'Tick two shares: the comparison chart shows both lines starting at 100.': 'Hake zwei Aktien an: Die Vergleichsgrafik zeigt beide Linien, die bei 100 beginnen.',
   },
 };

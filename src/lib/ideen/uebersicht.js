@@ -1,0 +1,49 @@
+/**
+ * «Vereinfachen» 5 Stufe 1 (Noah 01.12.2026 «Stufe 1 jetzt»): the page Ich › «Träume, Wunschliste, Ideen» (#/me/ideen).
+ * Three words, each with every place it lives in. Nothing moves and nothing is stored here: the page only reads
+ *   Träume     – the dreams of Touren › Abenteuer (DREAMS_KEY), the box «Dreams» of Mein Kompass, the thoughts of Freie Zeit › Reisewünsche
+ *   Wunschliste – things of Material with ownership «wishlist» or «to-buy»
+ *   Ideen      – the box «Ideas» of Mein Kompass and the open points of the list «Meine Ideen» (Merken)
+ * Every row says where it comes from and leads there. Pure; tested in tests/ideen-uebersicht.test.js.
+ * Labels are English keys for t().
+ */
+import { storeOf } from '../dreams.js';
+import { compassOf, entriesOf } from '../compass.js';
+import { IDEAS_ID } from '../ownlists.js';
+
+export const IDEEN_HASH = '#/me/ideen';
+/** How many rows a word shows before «All …» takes over. */
+export const SHOWN = 5;
+
+const clean = (s, n = 90) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+/** The first words of a thought: its place, else its text. */
+const thoughtText = (x) => clean(x?.data?.dest) || clean(x?.text, 90);
+
+/**
+ * input: { dreams (record), compass (record), lists (array of Merken lists), longings (rows of Freie Zeit), items (Material) }
+ * → { dreams, wishes, ideas }: each { rows: [{ id, text, from (English key), href }], n, homes: [{ label, href }] }
+ */
+export function overview({ dreams = null, compass = null, lists = [], longings = [], items = [] } = {}) {
+  const d = storeOf(dreams);
+  const c = compassOf(compass);
+  const ownIdeas = (Array.isArray(lists) ? lists : []).find((l) => l?.id === IDEAS_ID);
+  const dreamRows = [
+    ...d.dreams.filter((x) => !x.tripId).map((x) => ({ id: `dr-${x.id}`, text: clean(x.title), from: 'Adventure', href: '#/trips/dreams' })),
+    ...entriesOf(c, 'dreams').map((x) => ({ id: `ce-${x.id}`, text: clean(x.text), from: 'My compass', href: '#/me/compass' })),
+    ...longings.filter((x) => thoughtText(x)).map((x) => ({ id: `lg-${x.id}`, text: thoughtText(x), from: 'Travel wishes', href: '#/me/frei/reise' })),
+  ].filter((r) => r.text);
+  const wishRows = items
+    .filter((i) => i && (i.ownership === 'wishlist' || i.ownership === 'to-buy'))
+    .map((i) => ({ id: `gw-${i.id}`, text: clean(i.name), from: 'Wishlist|put', href: '#/gear?tab=wishlist' }))
+    .filter((r) => r.text);
+  const ideaRows = [
+    ...entriesOf(c, 'ideas').map((x) => ({ id: `ci-${x.id}`, text: clean(x.text), from: 'My compass', href: '#/me/compass' })),
+    ...((ownIdeas?.items ?? []).filter((x) => !x.done).map((x) => ({ id: `mi-${x.id}`, text: clean(x.text), from: 'My ideas', href: '#/notes' }))),
+  ].filter((r) => r.text);
+  return {
+    dreams: { rows: dreamRows, n: dreamRows.length, homes: [{ label: 'Adventure', href: '#/trips/dreams' }, { label: 'My compass', href: '#/me/compass' }, { label: 'Travel wishes', href: '#/me/frei/reise' }] },
+    wishes: { rows: wishRows, n: wishRows.length, homes: [{ label: 'Wishlist|put', href: '#/gear?tab=wishlist' }] },
+    ideas: { rows: ideaRows, n: ideaRows.length, homes: [{ label: 'My compass', href: '#/me/compass' }, { label: 'My ideas', href: '#/notes' }, { label: 'Impulses', href: '#/flow/impulse' }] },
+  };
+}

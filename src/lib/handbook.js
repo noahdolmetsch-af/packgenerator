@@ -1419,6 +1419,11 @@ const LISTED = {
     steps: ['Open Trips › Dreams › Races to plan.', 'Tap «Plan as a trip» and add the registration deadline.', 'Tick «Signed up» once you are registered.'],
     example: 'Example: a gravel race on 7 November → a trip with the race block, deadline 30 October.',
   },
+  'f.wuensche': {
+    on: null,
+    steps: ['Open Me › Dreams, wishlist, ideas.', 'Each word shows every place it lives in: a row says where it comes from.', 'Tap a row to open it where it belongs; «Lives in» names the places.'],
+    example: 'Example: «Gotthard in July» (adventure dream) and «Lofoten» (travel wish) both stand under «Dreams».',
+  },
   'f.compass': {
     on: null,
     steps: ['Open Me › My compass and add a goal with a day.', 'Type the steps, one per line: the app spreads the dates.', 'Once a week answer «How is it going?»; boxes keep ideas and resolutions.'],

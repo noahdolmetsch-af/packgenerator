@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «4b», «5 a und nutzer kann b ausschalten und ausblenden»):
    * Ich › Mein Kompass (#/me/compass), its own page apart from the notes.
@@ -88,7 +89,7 @@
 
 <div class="ich-page compass" data-page="compass">
   <VeloHead crumbs={[{ label: t('Plan|place'), href: '#/week' }]} title={t('My compass')} sub={t('Goals in steps, resolutions, dreams, ideas')} />
-  <p class="cp-intro">{t('A fixed place for what you want to reach and what is on your mind. A goal with a day becomes small steps; once a week the app asks how it is going.')}</p>
+  <p class="cp-intro"><Lead text={t('A fixed place for what you want to reach and what is on your mind. A goal with a day becomes small steps; once a week the app asks how it is going.')} /></p>
   <AreaIntro place="compass" />
 
   <GoalCheck />

@@ -538,7 +538,7 @@
       padding: 14px 16px;
     }
     .side h2 {
-      font-size: var(--fs-body);
+      font-size: var(--fs-card);
       margin: 0 0 6px;
       color: var(--ink-3);
     }

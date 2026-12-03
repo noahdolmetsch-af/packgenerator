@@ -283,7 +283,7 @@
   }
   .sech h2 {
     margin: 0;
-    font: 700 var(--fs-sub) / 1.25 var(--font-body);
+    font: 600 var(--fs-card) / 1.25 var(--font-body);
     color: var(--ink);
   }
   .sech p {

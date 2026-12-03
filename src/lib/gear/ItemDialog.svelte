@@ -671,7 +671,7 @@
     {#if withList.length}<p>{withList.map((w) => nameOf(w)).join(', ')}</p>{:else}<p class="quiet">{t('not set')}</p>{/if}
   {:else}
   <div class="dz" data-dazu-field>
-    <Field id="it-with" label={t('Add a thing')} optional>
+    <Field id="it-with" label={t('Add a thing|field')} optional>
       {#snippet children(f)}<select class="sel" {...f.attrs} value="" onchange={(e) => { const v = e.currentTarget.value; if (v) draft.withIds = withAdded(draft, v); e.currentTarget.value = ''; }}>
         <option value="">{t('Add a thing …')}</option>
         {#each withChoices as i (i.id)}<option value={i.id}>{nameOf(i)}</option>{/each}
@@ -1055,7 +1055,7 @@
     color: var(--ink-3);
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 4px 0 14px;
   }
   h2 .pen {

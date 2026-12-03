@@ -100,7 +100,7 @@
   }
   .ah-head h2 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .ah-n {
     color: var(--muted);

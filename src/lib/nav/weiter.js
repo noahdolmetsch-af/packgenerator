@@ -33,6 +33,13 @@ const T = {
   hinweise: ['#/me/hinweise', 'Alerts and news'],
   pros: ['#/me/pros', 'Bike mechanic and guide'],
   ki: ['#/me/ki-projekte', 'My AI projects'],
+  paesse: ['#/debrief/paesse', 'Passes'],
+  sammlung: ['#/debrief/sammlung', 'Collection wall'],
+  tourenpass: ['#/debrief/tourenpass', 'Tour pass'],
+  ruhig: ['#/me/ruhig', 'Calm and personal'],
+  news: ['#/me/news', 'What is new'],
+  velos: ['#/bikes', 'Bikes|place'],
+  pflege: ['#/bikes?tab=care', 'Care|tab'],
 };
 
 /** page address → the keys of T that come next (order: the most usual first). */
@@ -70,11 +77,28 @@ const NEXT = {
   '#/trips/fuel': ['weg', 'stopps', 'trips'],
   '#/trips/pfad': ['weg', 'stopps', 'trips'],
   '#/trips/weg': ['pfad', 'fuel', 'stopps'],
+  // «Hilfe und Inhalt zuerst» (Noah 01.12.2026 «1-5a», Paket 2, F6): every page has a way on (tests/e2e/hilfe-waechter.spec.js)
+  '#/debrief/paesse': ['sammlung', 'tourenpass', 'trips'],
+  '#/debrief/sammlung': ['paesse', 'tourenpass', 'trips'],
+  '#/flow/review/obs': ['review', 'training'],
+  '#/kurse/bestand': ['kurse', 'apps'],
+  '#/me/news': ['handbook', 'logbuch'],
+  '#/me/phone': ['push', 'me'],
+  '#/me/ruhig/teilen': ['ruhig', 'me'],
+  // Velos am Computer (03.12.2026, Paket 4): diese drei Unterseiten haben im Inhalt keine Reiter; der Weg weiter führt zu den Velos und zur Pflege
+  '#/bikes?tab=compare&view=enter': ['velos', 'pflege'],
+  '#/bikes?tab=rig&view=bags': ['velos', 'pflege'],
+  '#/bikes?tab=rig&view=log': ['velos', 'pflege'],
 };
 
 /** The way on for an address: [{ href, label (the English key for t) }], at most three; [] where the page has enough ways. */
 export function weiterOf(hash = '') {
-  const key = String(hash).split('?')[0].replace(/\/$/, '');
+  const [path, query = ''] = String(hash).split('?');
+  const p = path.replace(/\/$/, '');
+  // a few pages are one view of a shared page (#/bikes?tab=rig&view=bags): their key keeps `tab` and `view`
+  const sp = new URLSearchParams(query);
+  const tv = ['tab', 'view'].filter((k) => sp.get(k)).map((k) => `${k}=${sp.get(k)}`).join('&');
+  const key = tv && NEXT[`${p}?${tv}`] ? `${p}?${tv}` : p;
   return (NEXT[key] ?? []).map((k) => ({ href: T[k][0], label: T[k][1] })).filter((x) => x.href !== key).slice(0, 3);
 }
 

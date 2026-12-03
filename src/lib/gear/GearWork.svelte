@@ -55,7 +55,7 @@
   }
   .gw-h {
     margin: 0;
-    font: 600 var(--fs-section) / 1.3 var(--font-body);
+    font: 700 var(--fs-section) / 1.3 var(--font-body);
   }
   .gw-h small {
     color: var(--ink-3);

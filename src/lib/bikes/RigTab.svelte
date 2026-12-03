@@ -707,7 +707,7 @@
   }
   .rc h3 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     line-height: 1.3;
     overflow-wrap: break-word;
   }

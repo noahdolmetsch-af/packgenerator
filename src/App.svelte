@@ -467,6 +467,7 @@
     Tourpfad: () => import('./pages/Tourpfad.svelte'), // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
     Weg: () => import('./pages/Weg.svelte'), // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
     Compass: () => import('./pages/Compass.svelte'), // Paket N: Ich › Mein Kompass
+    Wuensche: () => import('./pages/Wuensche.svelte'), // «Vereinfachen» 5: Träume, Wunschliste, Ideen
     Phone: () => import('./pages/Phone.svelte'),
     Checks: () => import('./pages/Checks.svelte'),
     AppMap: () => import('./pages/AppMap.svelte'), // «Karte der App» (Noah 28.10.2026): Ich › Karte der App
@@ -776,6 +777,8 @@
     {#key hash}<LazyPage load={PAGES.MailPage} />{/key}
   {:else if page === 'compass'}
     <LazyPage load={PAGES.Compass} />
+  {:else if page === 'wuensche'}
+    <LazyPage load={PAGES.Wuensche} />
   {:else if page === 'dreams'}
     <LazyPage load={PAGES.Dreams} />
   {:else if page === 'abenteuer'}
@@ -834,8 +837,8 @@
     <!-- «Mein Tag» (Noah 23.11.2026): #/day (today) and #/day/YYYY-MM-DD -->
     {#key hash}<LazyPage load={PAGES.Tag} sub={hash.split('?')[0].split('/')[2] ?? ''} />{/key}
   {:else if page === 'kurse'}
-    <!-- «Kursblick» (Noah 22.11.2026): #/kurse (Heute), #/kurse/gold, #/kurse/maerkte, #/kurse/quellen -->
-    {#key hash}<LazyPage load={PAGES.Kurse} sub={hash.split('?')[0].split('/')[2] ?? ''} />{/key}
+    <!-- «Kursblick» (Noah 22.11.2026): #/kurse (Heute), #/kurse/gold, #/kurse/titel/<id>, #/kurse/maerkte, #/kurse/quellen -->
+    {#key hash}<LazyPage load={PAGES.Kurse} sub={hash.split('?')[0].split('/')[2] ?? ''} arg={hash.split('?')[0].split('/')[3] ?? ''} />{/key}
   {:else if page === 'miniapps'}
     <!-- Ich › Kleine Apps (mockup HB2) -->
     <LazyPage load={PAGES.MiniApps} />

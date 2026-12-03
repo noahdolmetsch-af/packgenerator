@@ -14,6 +14,7 @@ import { answer, FIXTURE, titelAnswer } from './kursblick-data.js';
 import { realReihe } from '../../src/lib/kurse/teuerung.js';
 import { ampel, lage, regelVorschlag, rueckblick } from '../../src/lib/kurse/signale.js';
 import { rechne, bewerteRechnung } from '../../src/lib/kurse/journal.js';
+import { vortag } from '../../src/lib/kurse/liste.js';
 import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS } from '../../src/lib/kurse/rechnen.js';
 
 const T = (en, vars) => {
@@ -40,6 +41,11 @@ async function start(page, context, { down = false } = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
 }
+// for the pictures of the pull request: a coloured frame round what is new (only in the capture, never in the app)
+async function frame(page, ...sels) {
+  if (!SHOTS) return;
+  await page.evaluate((list) => list.forEach((q) => document.querySelectorAll(q).forEach((el) => { el.style.outline = '3px solid #e8590c'; el.style.outlineOffset = '3px'; })), sels);
+}
 async function shot(page, info, name) {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
@@ -56,18 +62,45 @@ test('Kursblick: gold with reference and sale value, the SMI, periods, the calcu
   await expect(page).toHaveURL(/#\/kurse$/);
 
   await expect(page.getByRole('heading', { level: 1, name: 'Kursblick' })).toBeVisible();
-  const gold = page.locator('[data-gold]');
-  await expect(gold.locator('[data-gold-preis]')).toBeVisible();
-  expect(digits(await gold.locator('[data-gold-preis]').innerText())).toContain(String(Math.round(lastGold)));
-  await expect(gold).toContainText(T('Close of {day}', { day: '' }).trim());
+  // the list: the reference card on top, then gold, the SMI and the titles, each with its close and the change since the day before
+  const liste = page.locator('[data-liste]');
+  await expect(liste.locator('[data-referenz]')).toBeVisible();
+  const goldZeile = liste.locator('[data-zeile="gold"]');
+  expect(digits(await goldZeile.locator('[data-preis]').innerText())).toContain(String(Math.round(lastGold)));
+  const pctDe = (v) => `${v.pct > 0 ? '+' : v.pct < 0 ? '−' : ''}${Math.abs(v.pct).toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+  const vor = vortag(GOLD);
+  await expect(goldZeile.locator('[data-aend]')).toContainText(pctDe(vor));
+  await expect(liste.locator('[data-zeile="smi"]')).toBeVisible();
+  await expect(liste.locator('[data-zeile="smi"] [data-spur]')).toBeVisible();
+  await expect(liste.locator('[data-ansicht] [aria-pressed="true"]')).toHaveText(T('Previous day'));
+  // the reference day: the Sunday counts as the Friday before (the same number as the card on top)
   const ref = vergleich(GOLD, '2026-11-01');
-  expect(ref.from[0]).toBe('2026-10-30'); // the Sunday reference counts as the Friday before
-  await expect(gold.locator('[data-gold-ref]')).toContainText(`${ref.pct > 0 ? '+' : '−'}${Math.abs(ref.pct).toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`);
-  await expect(gold).toContainText(T('The reference day had no trading, so the close of {day} counts.', { day: '' }).split('{')[0].trim().slice(0, 20));
-  // the sale value: price minus 2 %
-  await expect(gold.locator('[data-verkauf]')).toContainText(num(verkaufswert(lastGold, 2)));
-  await expect(page.locator('[data-smi]')).toBeVisible();
+  expect(ref.from[0]).toBe('2026-10-30');
+  await liste.locator('[data-ansicht] [data-key="referenz"]').click();
+  await expect(goldZeile.locator('[data-aend]')).toContainText(pctDe(ref));
+  await expect(liste.locator('[data-referenz] [data-gold-ref]')).toContainText(pctDe(ref));
+  // the choice stays after a reload
+  await page.reload();
+  await expect(liste.locator('[data-ansicht] [aria-pressed="true"]')).toHaveText(T('Reference day'));
+  // 12 months
+  const year = verglichenMit(GOLD, PERIODS.find((p) => p.key === 'year'));
+  await liste.locator('[data-ansicht] [data-key="jahr"]').click();
+  await expect(goldZeile.locator('[data-aend]')).toContainText(pctDe(year));
+  // a purchase: nothing written down yet shows a dash and the way to «My numbers»
+  await liste.locator('[data-ansicht] [data-key="einkauf"]').click();
+  await expect(goldZeile.locator('[data-aend]')).toContainText('–');
+  await expect(liste.locator('[data-einkauf-leer]')).toBeVisible();
+  await liste.locator('[data-ansicht] [data-key="vortag"]').click();
+  // a title of the standard is a row, a group chip shows only its titles
+  await expect(liste.locator('[data-zeile="NESN.SW"]')).toBeVisible();
+  await liste.locator('[data-gruppen] [data-gruppe="aktien"]').click();
+  await expect(liste.locator('[data-zeile="NESN.SW"]')).toBeVisible();
+  await expect(goldZeile).toHaveCount(0);
+  await liste.locator('[data-gruppe-alle]').click();
+  await expect(goldZeile).toBeVisible();
   await expect(page.locator('[data-stand-zeit]')).toBeVisible();
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 2200 : 4200 });
+  await frame(page, '[data-liste] .l-karte');
   await shot(page, info, 'kursblick-heute');
 
   // the chart shows the period that is chosen (a week is a week), with an axis, and says the day and the price where you point
@@ -83,15 +116,13 @@ test('Kursblick: gold with reference and sale value, the SMI, periods, the calcu
   await plot.click({ position: { x: 200, y: 40 } });
   await expect(page.locator('[data-chart="kurs"] [data-readout]')).not.toHaveText(first);
 
-  // a period: the year, then an own one of 45 days
-  const year = verglichenMit(GOLD, PERIODS.find((p) => p.key === 'year'));
+  // an own period of 45 days for the chart
   await page.locator('[data-zeitraum]').getByRole('button', { name: T('Year'), exact: true }).click();
-  await expect(gold).toContainText(`${year.pct > 0 ? '+' : '−'}${Math.abs(year.pct).toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`);
   await page.locator('[data-zeitraum]').getByRole('button', { name: T('Own period') }).click();
   await page.locator('[data-eigen] input').fill('45');
   await page.locator('[data-eigen] select').selectOption('d');
   await page.locator('[data-eigen] button').click();
-  await expect(gold).toContainText(`45 ${T('days')}`);
+  await expect(page.locator('[data-zeitraum] [aria-pressed="true"]')).toBeVisible();
   await expect(page.locator('[data-verlauf]')).toBeVisible();
   await shot(page, info, 'kursblick-zeitraum');
 
@@ -137,6 +168,61 @@ test('Kursblick: gold with reference and sale value, the SMI, periods, the calcu
   expect(errors).toEqual([]);
 });
 
+test('Kursblick Titel-Seite: Kursverlauf mit Referenztag, Schieber, Linien, «Als Referenztag speichern» mit Rückgängig', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1500 : 2600 });
+  await page.goto('./#/kurse');
+  // a row of the list opens the page of its title
+  await page.locator('[data-zeile="NESN.SW"] a').click();
+  await expect(page).toHaveURL(/#\/kurse\/titel\/std-nesn$/);
+  const seite = page.locator('[data-titel-seite]');
+  await expect(seite.locator('[data-titel-kopf] h2')).toHaveText('Nestlé');
+  await expect(seite.locator('[data-titel-preis]')).toBeVisible();
+  // the changes since the day before, the reference day, 3 and 12 months
+  for (const k of ['vortag', 'referenz', 'quartal', 'jahr']) await expect(seite.locator(`[data-aend="${k}"]`)).toBeVisible();
+  // the title, gold and the SMI are on the chart, all 100 on the reference day
+  await expect(seite.locator('[data-kursverlauf] [data-legende]')).toHaveCount(3);
+  await expect(seite.locator('[data-schieber] label')).toContainText(T('All lines are 100 on {day}.', { day: '' }).split('{')[0].trim().slice(0, 14));
+  await frame(page, '[data-titel-kopf]', '[data-kursverlauf]');
+  await shot(page, info, 'kursblick-titel');
+
+  // a period: 3 months keeps the reference day in view, 12 months is the standard
+  await expect(seite.locator('[data-kursverlauf] [aria-pressed="true"]').first()).toHaveText(T('12 months'));
+  await seite.locator('[data-kursverlauf] button', { hasText: T('3 months') }).first().click();
+  await expect(seite.locator('[data-sprung]')).toHaveCount(0);
+
+  // a line can be taken out and put back, and a title added
+  await seite.locator('[data-legende="smi"] .weg').click();
+  await expect(seite.locator('[data-kursverlauf] [data-legende]')).toHaveCount(2);
+  await seite.locator('[data-linien-wahl] button', { hasText: 'Roche' }).click();
+  await expect(seite.locator('[data-kursverlauf] [data-legende]')).toHaveCount(3);
+
+  // the slider moves the day the lines are 100 on; only the view changes, the button saves it as the reference day
+  await expect(seite.locator('[data-als-referenz]')).toHaveCount(0);
+  const sl = seite.locator('[data-schieber] input[type=range]');
+  await sl.focus();
+  await sl.press('ArrowLeft');
+  await sl.press('ArrowLeft');
+  await expect(seite.locator('[data-als-referenz]')).toBeVisible();
+  const neu = await seite.locator('[data-schieber] label').innerText();
+  await seite.locator('[data-zurueck-referenz]').click();
+  await expect(seite.locator('[data-als-referenz]')).toHaveCount(0);
+  await expect(seite.locator('[data-schieber] label')).not.toHaveText(neu);
+  await sl.press('ArrowLeft');
+  await seite.locator('[data-als-referenz]').click();
+  await expect(page.getByText(/^Referenztag auf .+ gesetzt\.$/)).toBeVisible();
+  await expect(seite.locator('[data-als-referenz]')).toHaveCount(0);
+
+  // gold has the same page and the way to its table and calculator; an id that does not exist says so
+  await page.goto('./#/kurse/titel/gold');
+  await expect(seite.locator('[data-titel-kopf] h2')).toHaveText('Gold');
+  await seite.locator('[data-gold-seite]').click();
+  await expect(page.locator('[data-rechner]')).toBeVisible();
+  await page.goto('./#/kurse/titel/gibtsnicht');
+  await expect(page.getByText(T('This title is not in your list'))).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('Kursblick: without a service and without saved prices the page says so and offers to try again', async ({ page, context }, info) => {
   await start(page, context, { down: true });
   await page.goto('./#/kurse');
@@ -148,7 +234,7 @@ test('Kursblick: without a service and without saved prices the page says so and
 test('Kursblick: the small app opens on its own page with its own tabs', async ({ page, context }) => {
   await start(page, context);
   await page.goto('./apps/kursblick/');
-  await expect(page.locator('[data-gold]')).toBeVisible();
+  await expect(page.locator('[data-liste]')).toBeVisible();
   const tabs = page.getByRole('navigation').getByRole('link', { name: T('Gold'), exact: true });
   await expect(tabs.first()).toBeVisible();
   await tabs.first().click();

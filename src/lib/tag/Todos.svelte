@@ -99,7 +99,7 @@
 </form>
 
 {#if !open}
-  <Empty title={t('No open to-dos')} text={t('Write one above. It waits in the list, and you can give it a day when it is time.')} />
+  <Empty title={t('No open to-dos')} text={t('Write one above. It waits in the list, and you can give it a day when it is time.')} action={{ label: t('Add a to-do'), onclick: () => document.getElementById('td-new')?.focus() }} />
 {/if}
 
 {#each GROUPS as k (k)}

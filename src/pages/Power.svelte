@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * Strombudget pro Tour und Powerbank-Rechner (Noah 19.10.2026 16:53 «2a»): Material › Strom (#/gear/power,
    * #/gear/power?trip=ID). Do the devices of a trip last, which power bank and which charger to take.
@@ -97,7 +98,7 @@
 
 <div class="page pwr">
   <PathHead crumbs={[{ label: t('Gear|place'), href: '#/gear' }]} title={t('Power|electric')} sub={t('Power budget and power bank')} />
-  <p class="intro">{t('Do your devices last the trip? The app adds up what phone, lights and bike computer use per day and says which power bank and which charger to take. All values are suggestions: change them here or in the device.')}</p>
+  <p class="intro"><Lead text={t('Do your devices last the trip? The app adds up what phone, lights and bike computer use per day and says which power bank and which charger to take. All values are suggestions: change them here or in the device.')} /></p>
   {#if problem}<p class="err" role="alert">{problem}</p>{/if}
 
   <section class="box" aria-labelledby="pw-in">
@@ -226,7 +227,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: var(--fs-sub);
+    font-size: var(--fs-sub); font-weight: 600;
   }
   h2 small {
     color: var(--ink-2);

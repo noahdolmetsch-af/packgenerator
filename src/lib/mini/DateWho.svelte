@@ -43,7 +43,7 @@
     </ul>
   {/if}
   <form class="dw-add" onsubmit={add}>
-    <input type="text" bind:value={draft} maxlength="120" placeholder={t('A name, or several with commas')} aria-label={t('Add a person')} data-dw-input />
+    <input type="text" bind:value={draft} maxlength="120" placeholder={t('A name, or several with commas')} aria-label={t('Add a person|field')} data-dw-input />
     <button type="submit" class="btn sm" data-dw-add><Plus size={16} aria-hidden="true" />{t('Add')}</button>
   </form>
   {#if open && who.missing.length}

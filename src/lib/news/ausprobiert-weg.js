@@ -12,6 +12,6 @@ export default {
     '«Discover» on Today suggests one function per moment instead of «Tried it yet?»': '«Entdecken» auf Heute schlägt statt «Schon probiert?» eine Funktion pro Moment vor',
     'The card «Discover» sits on Today below the trip and the weigh-in question.': 'Die Karte «Entdecken» steht auf Heute unter der Tour und der Gewichtsfrage.',
     'Open Today: no tile «Tried it yet?».': 'Öffne Heute: keine Kachel «Schon probiert?».',
-    '«Add a tile» no longer lists «Tried it yet?»; «Discover» is there.': '«Kachel hinzufügen» nennt «Schon probiert?» nicht mehr; «Entdecken» ist da.',
+    '«Add a tile» no longer lists «Tried it yet?»; «Discover» is there.': '«Neue Kachel» nennt «Schon probiert?» nicht mehr; «Entdecken» ist da.',
   },
 };

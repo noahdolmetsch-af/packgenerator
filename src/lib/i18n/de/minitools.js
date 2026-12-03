@@ -97,7 +97,7 @@ export default {
   'Kind of question': 'Art der Frage',
   'Answer {n}': 'Antwort {n}',
   'Remove answer {n}': 'Antwort {n} entfernen',
-  'Add an answer': 'Antwort hinzufügen',
+  'Add an answer': 'Neue Antwort',
   'People pick 1 to 5. Say in the question what 1 and 5 mean.': 'Die Leute wählen 1 bis 5. Schreib in die Frage, was 1 und 5 heissen.',
   'One answer': 'Eine Antwort',
   'Several answers': 'Mehrere Antworten',

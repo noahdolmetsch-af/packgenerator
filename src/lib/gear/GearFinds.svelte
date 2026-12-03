@@ -70,7 +70,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   ul {
     list-style: none;

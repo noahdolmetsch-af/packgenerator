@@ -44,7 +44,6 @@ export const HOEHE_OFFEN = [
   '#/ride', // Unterwegs: Zustandszeile und die Knöpfe «Tour beenden» und «Notfall» stehen bewusst über dem Tournamen (Tour-Seite, Paket 3 «Bausteine»)
 ];
 export const STERN_OFFEN = [
-  '#/pack', // Tour-Seite: der Stern der Tour (FavStar) sitzt in der Zeile über dem Tournamen im Tour-Kopf; Paket «Bausteine» setzt ihn in die Titelzeile
   '#/ride', // Unterwegs: dasselbe Tour-Kopf-Bauteil (je nach Zustand der Tour sitzt der Stern schon richtig, darum nur ein Hinweis, wenn er behoben scheint)
 ];
 

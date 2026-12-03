@@ -310,7 +310,7 @@
   }
   .te h3 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     overflow-wrap: break-word;
   }
   .ba {

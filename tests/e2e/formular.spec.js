@@ -63,7 +63,7 @@ test('Formular: labels, optional, examples, errors at the field only after savin
   await days.fill('0');
   await expect(dlg.locator('.fieldmsg')).toHaveCount(0);
   // 3a: «Save» is pressable; it shows the messages at the fields, counts them and jumps to the first
-  const save = dlg.getByRole('button', { name: 'Tour-Idee anlegen' });
+  const save = dlg.getByRole('button', { name: 'Neue Tour-Idee' });
   await expect(save).toBeEnabled();
   await save.click();
   await expect(dlg.locator('[data-field=nm-name] .fieldmsg')).toHaveText('Gib einen Namen ein, zum Beispiel Jura-Wochenende.');
@@ -112,7 +112,7 @@ test('Formular: Teil bearbeiten, every message at its field, a folded row opens 
   // DK6 (Wörter, in Paket D): «Material» everywhere, the search says «Material suchen»
   await page.getByRole('searchbox', { name: 'Material suchen' }).fill(name);
   await page.getByRole('button', { name: `«${name}» als neues Material erfassen` }).click();
-  const dlg = page.getByRole('dialog', { name: 'Teil hinzufügen' });
+  const dlg = page.getByRole('dialog', { name: 'Neues Teil' });
   // 2a: only optional fields are marked; the weight keeps its «?»
   await expect(dlg.locator('[data-field=it-grams] .lbl')).toContainText('freiwillig');
   await expect(dlg.locator('[data-field=it-name] .lbl')).not.toContainText('freiwillig');

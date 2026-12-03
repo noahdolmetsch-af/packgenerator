@@ -372,7 +372,7 @@
         </ul>
       {/if}
       <form class="addp" onsubmit={(e) => (e.preventDefault(), addPoint())}>
-        <input class="inp" type="text" bind:value={point} placeholder={t('Add a point')} aria-label={t('Add a point')} />
+        <input class="inp" type="text" bind:value={point} placeholder={t('Add a point|field')} aria-label={t('Add a point|field')} />
         <button type="submit" class="btn" aria-label={t('Add')}><Plus size={16} aria-hidden="true" /></button>
       </form>
     </div>

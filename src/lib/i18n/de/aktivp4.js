@@ -45,7 +45,7 @@ export default {
   'The tick in Aktiv goes too.': 'Das Häkchen in «Heute abhaken» geht auch weg.',
   '{n} of {goal} in the last 7 days': '{n} von {goal} in den letzten 7 Tagen',
   'Change the cover photo': 'Titelbild ändern',
-  'Add a cover photo': 'Titelbild hinzufügen',
+  'Add a cover photo': 'Neues Titelbild',
   '{day} {time} booked · Played?': '{day} {time} gebucht · Gespielt?',
   '{min} min · {court}': '{min} Min · {court}',
   'Yes, played': 'Ja, gespielt',
@@ -95,7 +95,7 @@ export default {
   'every week': 'jede Woche',
   'No regular class yet. Add the classes you go to every week.': 'Noch keine Stammstunde. Füg die Stunden hinzu, in die du jede Woche gehst.',
   'e.g. Hatha': 'z.B. Hatha',
-  'Add a class': 'Stunde hinzufügen',
+  'Add a class': 'Neue Stunde',
   'Classes and studio': 'Stammstunden und Studio',
   // Tag merken
   'Day kept as a recipe in «What does me good».': 'Tag als Rezept in «Das tut mir gut» gemerkt.',

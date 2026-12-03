@@ -1,4 +1,5 @@
 <script>
+  import Lead from './Lead.svelte';
   /**
    * v0.67.0 «Übergänge 1» (kit, rules U4, U5): the same head on every page: the context line (trip,
    * dates), the title, and the one line «Was jetzt?» that says what to do here. done: a finished step
@@ -13,7 +14,7 @@
 <header class="pagehead" class:done>
   {#if context}<p class="ctx">{context}</p>{/if}
   {#if done}<Celebrate size="big" {title} {text} />
-  {:else}<h1 tabindex="-1" data-page-title>{title}</h1>{#if text}<p class="text">{text}</p>{/if}{/if}
+  {:else}<h1 tabindex="-1" data-page-title>{title}</h1>{#if text}<p class="text"><Lead {text} /></p>{/if}{/if}
   {#if sub}<p class="sub num">{sub}</p>{/if}
   {@render children?.()}
   {#if what}<p class="what"><span class="wl">{t('What now?')}</span> <span>{what}</span></p>{/if}

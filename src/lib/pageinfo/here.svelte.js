@@ -3,7 +3,7 @@
  * (nav/HelpButton), no longer in folds on the page. The page's help card (HintCard: hint, intro) and its page
  * end (PageMore: can, name, base) say here which page this is; the «?» reads it. route: the page the app shows (App.svelte).
  */
-export const helpHere = $state({ hint: null, intro: null, can: null, name: '', base: '', route: '' });
+export const helpHere = $state({ hint: null, intro: null, guide: null, more: null, can: null, name: '', base: '', route: '' });
 
 /** A page part says what it is; returns the function that forgets it again (when the part goes). */
 export function sayHere(info) {

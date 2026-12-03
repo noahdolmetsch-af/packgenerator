@@ -6,7 +6,7 @@ import { test, expect } from './clock.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
 import { makeGpx } from '../test_data_gtp_gpx.js';
-import { ready, importAndSettle } from './settle.js';
+import { ready, importAndSettle, openHelp } from './settle.js';
 import { v038Data, P } from './v038-fixture.js';
 
 const T = (en, vars) => {
@@ -42,9 +42,12 @@ test('first GPX upload: one way, what happens, saved card, counted once, route o
   await page.goto('./#/debrief/pace');
   await ready(page);
   const main = page.locator('main');
-  const intro = main.locator('[data-intro="pace"]');
-  await expect(intro).toContainText(T('How «Your pace» works'));
-  await expect(intro.locator('ol li')).toHaveCount(3);
+  // «Hilfe und Inhalt zuerst» (Noah 01.12.2026 «1-5a»): the guide is no card on the page, it stands behind «?»; the rule comes first
+  await expect(main.locator('[data-intro="pace"]')).toHaveCount(0);
+  const guide = (await openHelp(page)).locator('[data-guide="pace"]');
+  await expect(guide).toContainText(T('How «Your pace» works'));
+  await expect(guide.locator('ol li')).toHaveCount(3);
+  await page.keyboard.press('Escape');
   const rule = main.locator('section.rule');
   await expect(rule).toContainText(T('Standard rule · no ride of your own yet'));
   await expect(rule.getByRole('heading', { level: 2 })).toHaveText(T('{kmh} km/h and 1 h per {m} Hm', { kmh: '16', m: '600' }));

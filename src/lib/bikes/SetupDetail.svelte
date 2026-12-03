@@ -309,7 +309,7 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     overflow-wrap: break-word;
   }
   .meta {

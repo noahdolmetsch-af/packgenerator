@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../ui/Lead.svelte';
   /**
    * «Pässe sammeln» (Noah 03.11.2026 «E und F», Paket E, Idee 24): Touren › Rückblick › Pässe.
    * Rides that crossed a well-known pass suggest it here; a tap puts its yellow sign (name, height, day) into the
@@ -78,7 +79,7 @@
 </script>
 
 <div class="paesse" data-paesse>
-  <p class="lead">{t('The passes you rode over, as yellow signs with height and day. Rides from Strava and uploaded rides suggest them; you decide what goes in.')}</p>
+  <p class="lead"><Lead text={t('The passes you rode over, as yellow signs with height and day. Rides from Strava and uploaded rides suggest them; you decide what goes in.')} /></p>
 
   {#if !data}
     <p class="quiet">{t('Loading …')}</p>

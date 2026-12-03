@@ -151,7 +151,7 @@ export default {
   'Days past its date': 'Tage nach dem Datum',
   'No tasks on this device yet. The rule for a stuck to-do waits until your Google tasks are connected.': 'Noch keine Aufgaben auf diesem Gerät. Die Regel für ein festgefahrenes To-Do wartet, bis deine Google-Aufgaben verbunden sind.',
   // Eigene Regeln: erstellen, ändern, umbenennen, sortieren, löschen
-  'Create your own rule': 'Eigene Regel erstellen',
+  'Create your own rule': 'Neue eigene Regel',
   'Change your rule': 'Deine Regel ändern',
   'If your data fits, the window asks your question and says why. All worked out on this device.': 'Passen deine Daten, stellt das Fenster deine Frage und sagt, warum. Alles wird nur auf diesem Gerät gerechnet.',
   'Name of the rule': 'Name der Regel',

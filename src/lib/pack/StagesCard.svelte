@@ -151,7 +151,7 @@
     font-weight: 500;
   }
   .stg h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .note {
     margin: 6px 0 12px;

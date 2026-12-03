@@ -81,7 +81,6 @@ export default {
   'Tour of {place} ({n} steps)': 'Rundgang durch {place} ({n} Schritte)',
   Fold: 'Einklappen',
   'Tip for today': 'Tipp für heute',
-  'Show the introductions on top of the places again ({n})': 'Einstiege oben auf den Orten wieder zeigen ({n})',
   // the new tips (pageinfo.js)
   'Adults should also strengthen their muscles on two or more days a week.': 'Erwachsene sollten zusätzlich an zwei oder mehr Tagen pro Woche ihre Muskeln kräftigen.',
   'World Health Organization (WHO), 2020': 'Weltgesundheitsorganisation (WHO), 2020',

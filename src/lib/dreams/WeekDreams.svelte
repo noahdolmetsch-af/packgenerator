@@ -45,7 +45,7 @@
     padding: 14px 16px;
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 0 0 8px;
   }
   ul {

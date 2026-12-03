@@ -5,7 +5,7 @@ export default {
   'Your shortcuts': 'Deine Favoriten',
   'No shortcuts yet': 'Noch keine Favoriten',
   'Change shortcuts': 'Favoriten ändern',
-  'Add a shortcut': 'Favorit hinzufügen',
+  'Add a shortcut': 'Neuer Favorit',
   'Back to the suggestions': 'Zurück zu den Vorschlägen',
   'Back to the suggestions.': 'Zurück zu den Vorschlägen.',
   'Groups and notes: Quick Links': 'Gruppen und Notizen: Favoriten',

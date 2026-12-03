@@ -90,7 +90,7 @@ export default {
   "News": "News",
   "The newest of your sources": "Das Neueste aus deinen Quellen",
   "No sources yet. Add a site with velo or mountain news.": "Noch keine Quellen. Füge eine Seite mit Velo- oder Berg-News hinzu.",
-  "Add source": "Quelle hinzufügen",
+  "Add source": "Neue Quelle",
   "Nothing loaded yet. Tap «Refresh» when you are online.": "Noch nichts geladen. Tippe auf «Aktualisieren», wenn du online bist.",
   "Your sources": "Deine Quellen",
   "Add, rename, change or delete; any site with a news feed (RSS)": "Hinzufügen, umbenennen, ändern oder löschen; jede Seite mit einem News-Feed (RSS)",
