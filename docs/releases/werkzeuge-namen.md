@@ -13,6 +13,7 @@ PR (Nummer folgt beim Öffnen) · 01.12.2026 · Auftrag: Noah «1-9» und Steckb
 ## Selbst entschieden
 - Der englische Quelltext («Mini tools» usw.) bleibt; nur die deutschen Texte ändern sich (die App ist deutsch).
 - Alte «Was ist neu»-Einträge behalten ihre damalige Schreibweise (Geschichte).
+- Ich › «Mehr» hat jetzt eine Zeile «Träume, Wunschliste, Ideen» (Seite aus Paket 4). Sie war nur über die Zeile der jeweils neuesten Neuigkeit erreichbar; mit der nächsten Neuigkeit fiel sie aus «höchstens 3 Tipps von Heute» (Test `tippzahl`, jetzt auch bei mir rot). Die Zeile ist die ehrliche Lösung statt einer Ausnahme in `TAP_GAPS`.
 - Test «Ausprobieren»: die Skitouren-Neuheit mit den Wetterzahlen fand in der Prüfung (ohne Netz) keine Zahlen, weil der gemeinsame Wetter-Ersatz nur einen Ort als Objekt liefert und die Skivorschläge eine Liste lesen. Der Test liefert jetzt auch diese Antwort; nichts gelockert, nur ein Ersatz mehr.
 
 ## Entscheide (eigene Datei `docs/decisions/werkzeuge-namen.md`)

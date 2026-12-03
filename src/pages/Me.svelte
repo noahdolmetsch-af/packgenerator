@@ -431,6 +431,14 @@
             </a>
           </li>
           <li>
+            <!-- «Vereinfachen» 5: Ich › «Dreams, wishlist, ideas» (the page was reached only by the line of the newest update, so it fell out of 3 taps with the next one) -->
+            <a class="ich-row" href="#/me/ideen" data-me-row="ideen">
+              <span class="ich-ib"><Lightbulb size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Dreams, wishlist, ideas')}</b><small>{t('Everything you wish for and think of, in three words')}</small></span>
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
             <!-- «Vereinfachen» 9 (Noah 01.12.2026): what you did not open for a long time -->
             <a class="ich-row" href="#/me/selten" data-me-row="selten">
               <span class="ich-ib"><Hourglass size={20} aria-hidden="true" /></span>
