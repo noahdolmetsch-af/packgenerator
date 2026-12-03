@@ -1,6 +1,6 @@
 # Fragen aus deinen Daten: der Test tippt den Schwellenwert so, dass ein verlorener erster Versuch ihn nicht sperrt
 
-PR #PRNR · 03.12.2026 · Auftrag: Meldung des Bündlers (fragen-aus-daten.spec.js:401 zweimal im ersten Lauf rot, im Wiederholen grün; PR 2006)
+PR #2023 · 03.12.2026 · Auftrag: Meldung des Bündlers (fragen-aus-daten.spec.js:401 zweimal im ersten Lauf rot, im Wiederholen grün; PR 2006)
 
 ## Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/fragen-aus-daten.spec.js` («a higher threshold keeps the rule quiet»).
