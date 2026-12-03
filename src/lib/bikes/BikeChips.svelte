@@ -6,7 +6,7 @@
    * starts on the first screen. Used by Werkstatt & Belege, Ausstattung and Setup; the bike page
    * (SetupBand, a tab list with «+ Velo») has the same phone look.
    *
-   * bikes    the bikes in their order
+   * bikes    the bikes in their order; a bike may carry `n` (a count, e.g. its trips in the logbook): it shows small behind the name
    * current  the chosen bike's id (null: «all»)
    * all      the label of an «All bikes» chip in front, or '' for none
    * onpick   (id | null) => void
@@ -29,9 +29,9 @@
   {#if all}<button type="button" class="bk" aria-pressed={!current} onclick={() => onpick?.(null)}>{all}</button>{/if}
   {#each bikes as b (b.id)}
     {#if hrefOf}
-      <a class="bk" href={hrefOf(b)} aria-current={b.id === current ? 'page' : undefined} data-bike-chip>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span></a>
+      <a class="bk" href={hrefOf(b)} aria-current={b.id === current ? 'page' : undefined} data-bike-chip>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span>{#if b.n != null}<small class="cn num">{b.n}</small>{/if}</a>
     {:else}
-      <button type="button" class="bk" aria-pressed={b.id === current} onclick={() => onpick?.(b.id)} data-bike-chip>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span></button>
+      <button type="button" class="bk" aria-pressed={b.id === current} onclick={() => onpick?.(b.id)} data-bike-chip>{#if b.id === current}<Bike size={16} aria-hidden="true" />{/if}<span>{b.name}</span>{#if b.n != null}<small class="cn num">{b.n}</small>{/if}</button>
     {/if}
   {/each}
 </div>
@@ -63,6 +63,10 @@
   .bk span {
     min-width: 0;
     overflow-wrap: break-word;
+  }
+  .cn {
+    font-size: var(--fs-small);
+    opacity: 0.75;
   }
   .bk:hover {
     background: var(--paper-2);

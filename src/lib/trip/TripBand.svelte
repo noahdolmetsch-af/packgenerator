@@ -456,6 +456,10 @@
     .crumbline {
       display: none;
     }
+    /* the star of the title row hid with the crumb line here before; it still does (a phone on its side keeps the band low, D6) */
+    .favs {
+      display: none;
+    }
     .kick {
       display: none;
     }

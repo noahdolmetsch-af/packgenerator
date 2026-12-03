@@ -145,7 +145,7 @@
     {#if allBikes.length > 1 || areas.length > 1}
       <div class="lbf">
         {#if allBikes.length > 1}
-          <BikeChips bikes={allBikes.map((b) => ({ id: b.key, name: b.key }))} current={bike === 'all' ? null : bike} all={t('All|period')} onpick={(id) => (bike = id == null || id === bike ? 'all' : id)} />
+          <BikeChips bikes={allBikes.map((b) => ({ id: b.key, name: b.key, n: bikeChips.find((x) => x.key === b.key)?.n ?? 0 }))} current={bike === 'all' ? null : bike} all={t('All|period')} onpick={(id) => (bike = id == null || id === bike ? 'all' : id)} />
         {/if}
         {#if areas.length > 1}
           <div class="rv-chips" role="group" aria-label={t('Area')}>
