@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../ui/Lead.svelte';
   /**
    * Design-Refresh P7 «Velo» (V5–V14, Noah 12.10.2026): the head of a bike sub-page as in the mockups:
    * a quiet path back («‹ Velo › Pflege › Gravel Blau»), the page title, one quiet line, and the
@@ -25,7 +26,7 @@
   {#if bike}<HeadPhoto {bike} />{/if}
   <PfadZeile {steps} {back} here={here || title} cls="crumbs" label={t('Path')} />
   <h1 class="title" data-page-title data-tab-name={tabName || undefined}>{title}</h1>
-  {#if sub}<p class="vsub">{sub}</p>{/if}
+  {#if sub}<p class="vsub"><Lead text={sub} /></p>{/if}
   {#if children}<div class="vacts">{@render children()}</div>{/if}
 </header>
 

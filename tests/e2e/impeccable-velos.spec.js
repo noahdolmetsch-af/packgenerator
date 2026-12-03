@@ -61,8 +61,9 @@ test('Velos: Workshop, Bike care and Compare bikes are no tiles (tab Pflege and 
   await expect(row.locator('[data-sk-tile="workshop"]')).toHaveCount(0);
   await expect(row.locator('[data-sk-tile="bikecompare"]')).toHaveCount(0);
   await expect(row.locator('[data-sk-tile="velocare"]')).toHaveCount(0);
-  await expect(row.locator('[data-sk-extras]')).toHaveText(T('More tiles are under «Add a tile».'));
-  await row.locator('[data-sk-plus]').click();
+  await expect(row.locator('[data-sk-extras]')).toHaveText(T('More tiles are under «Customise this page».'));
+  await page.locator('[data-anp-open]').first().click();
+  await page.locator('dialog[open][data-anp-sheet] [data-anp-tiles-add]').click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).not.toContainText(T('Workshop|tile'));
   await expect(sheet).toContainText('bikepacking.com');

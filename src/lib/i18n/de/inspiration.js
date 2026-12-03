@@ -7,7 +7,8 @@ export default {
   'Your own links to rigs, packing lists, videos, routes, listening tips, products and races. The app recognises the kind of link. Your notes stay with you.':
     'Deine eigenen Links zu Rigs, Packlisten, Videos, Routen, Hör-Tipps, Produkten und Rennen. Die App erkennt die Art des Links. Deine Notizen bleiben bei dir.',
   'Paste a link, e.g. bikepacking.com/…': 'Link einfügen, z. B. bikepacking.com/…',
-  'Add link|insp': 'Link hinzufügen',
+  'Add link|insp': 'Neuer Link',
+  'Add link|field': 'Link hinzufügen',
   'On the phone also: in the browser «Share» › Pack Generator. The app gives no list; only your links are here.':
     'Am Handy auch: im Browser «Teilen» › Pack Generator. Die App gibt keine Liste vor, hier stehen nur deine Links.',
   'Starred|insp': 'Gemerkt',
@@ -52,7 +53,7 @@ export default {
   'Wishlist with price and weight': 'Wunschliste mit Preis und Gewicht',
   'Rigs of this race: {n}': 'Rigs dieses Rennens: {n}',
   'Price from {date}, it can change.': 'Preis vom {date}, kann sich ändern.',
-  // «Link hinzufügen» (UC2-4)
+  // «Neuer Link» (UC2-4)
   'Recognised: {kind}': 'Erkannt: {kind}',
   'Only from the address; you can change the kind and the title.': 'Nur aus der Adresse, Art und Titel kannst du ändern.',
   'The app cannot tell the kind from this address. Choose it below.': 'Die App erkennt die Art an dieser Adresse nicht. Wähle sie unten.',

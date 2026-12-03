@@ -72,7 +72,7 @@ const CASES = [
     hash: '#/inspiration',
     act: async (page, T) => {
       await page.locator('form.if-add input').fill('https://bikepacking.com/plog/complete-guide-to-bikepacking-bags/');
-      await tap(page.locator('form.if-add').getByRole('button', { name: T('Add link|insp') }));
+      await tap(page.locator('form.if-add').getByRole('button', { name: T('Add link|field') }));
     },
   },
   // v0.76.0 «Fünf Orte»: New trip opens from Trips («+ New trip»), no longer from the list's ••• menu.

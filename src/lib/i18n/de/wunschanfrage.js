@@ -27,7 +27,7 @@ export default {
   'Up to three wish times in the next 14 days.': 'Bis zu drei Wunschzeiten in den nächsten 14 Tagen.',
   'Wish day {n}': 'Wunschtag {n}',
   'Remove this wish time': 'Diese Wunschzeit entfernen',
-  'Add another wish time': 'Weitere Wunschzeit hinzufügen',
+  'Add another wish time': 'Neue Wunschzeit',
   '3. How many children?': '3. Wie viele Kinder?',
   '2. How many children?': '2. Wie viele Kinder?',
   'One child less': 'Ein Kind weniger',

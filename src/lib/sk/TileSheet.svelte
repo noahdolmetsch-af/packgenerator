@@ -163,7 +163,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     outline: none;
   }
   h3 {

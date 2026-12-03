@@ -139,7 +139,7 @@
   .ck { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--hi); }
   .ck.ic { display: grid; place-items: center; color: var(--warn); }
   .decision-reason { flex: 1; min-width: 0; }
-  .decision-reason h3 { margin: 0; font: 500 var(--fs-body) / 1.3 var(--font-body); overflow-wrap: break-word; }
+  .decision-reason h3 { margin: 0; font: 500 var(--fs-card) / 1.3 var(--font-body); overflow-wrap: break-word; }
   .decision-reason p { margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-small); overflow-wrap: break-word; }
   .tag { flex: none; margin-top: 2px; font-style: normal; background: none; color: var(--ink); }
   .tag.warn { background: var(--warn-soft); color: var(--warn); }

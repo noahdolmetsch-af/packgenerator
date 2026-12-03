@@ -230,7 +230,7 @@
   .rf-empty { margin: 0 0 12px; color: var(--ink-2); }
   .rf-more { margin: 10px 0 0; font-size: var(--fs-small); }
   .rf-new { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
-  .rf-new h3 { margin: 0; font-size: var(--fs-body); }
+  .rf-new h3 { margin: 0; font-size: var(--fs-card); }
   .rf-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .rf-links .btn { min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; }
   .rf-fine { margin: 0; color: var(--ink-3); font-size: var(--fs-small); }

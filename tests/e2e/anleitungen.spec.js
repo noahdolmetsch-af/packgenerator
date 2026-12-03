@@ -1,8 +1,9 @@
-// «Anleitungen überall» (Noah 19.10.2026): every page with a new guide shows it as one line; a tap opens the
-// three steps, «Einklappen» folds it again, × hides it. Empty app, German UI, nothing leaves the preview.
+// «Anleitungen überall» (Noah 19.10.2026): every page with a new guide has it behind the «?» («Hilfe und Inhalt zuerst», Noah 01.12.2026
+// «1-5a»: no card and no line on the page, the content stands first). Empty app, German UI, nothing leaves the preview.
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { GUIDE_INTROS, GUIDE_LATER } from '../../src/lib/guides.js';
+import { openHelp } from './settle.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -48,33 +49,27 @@ test('every guide has its page', () => {
   expect(Object.keys(WHERE).sort()).toEqual(Object.keys(GUIDE_INTROS).filter((k) => !GUIDE_LATER.includes(k)).sort());
 });
 
-test('Guides: one line first, a tap opens the steps, fold again', async ({ page }) => {
+test('Guides: nothing on the page, the three things behind the question mark', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   for (const [place, hash] of Object.entries(WHERE)) {
     await page.goto(`./${hash}`);
-    const line = page.locator(`[data-intro="${place}"][data-open="false"]`);
-    await expect(line, place).toBeVisible();
-    // Gesamttest 20.10.2026 «2a» (changed on purpose): one quiet line «So geht's» on every page
-    await expect(line, place).toContainText(T('How it works|help'));
-    await line.click();
-    const card = page.locator(`[data-intro="${place}"][data-open="true"]`);
-    await expect(card, place).toContainText(T(GUIDE_INTROS[place].title));
-    await expect(card, place).toContainText(T(GUIDE_INTROS[place].things[0].title));
-    await card.getByRole('button', { name: T('Fold') }).click();
-    await expect(line, place).toBeVisible();
+    await expect(page.locator('main').first(), place).toBeVisible();
+    // content first: neither the card nor the quiet line «So geht's» stands on the page
+    await expect(page.locator(`[data-intro="${place}"]`), place).toHaveCount(0);
+    const help = await openHelp(page);
+    await expect(help.locator(`[data-intro-things="${place}"]`), place).toContainText(T(GUIDE_INTROS[place].things[0].title));
+    await page.keyboard.press('Escape');
+    await expect(help, place).toBeHidden();
   }
   expect(errors).toEqual([]);
 });
 
-test('× hides a guide; the Handbook brings it back', async ({ page }) => {
+test('A guide cannot be hidden any more: it is one tap behind the question mark', async ({ page }) => {
   await page.goto('./#/gear/supplies');
-  await page.locator('[data-intro="supplies"][data-open="false"]').click();
-  await page.locator('[data-intro="supplies"][data-open="true"]').getByRole('button', { name: T('Hide the introduction') }).click();
-  await expect(page.locator('[data-intro="supplies"]')).toHaveCount(0);
-  await page.reload();
   await expect(page.getByRole('heading', { name: T('Supplies'), level: 1 })).toBeVisible();
   await expect(page.locator('[data-intro="supplies"]')).toHaveCount(0);
+  await expect((await openHelp(page)).locator('[data-intro-things="supplies"]')).toContainText(T(GUIDE_INTROS.supplies.things[0].title));
 });

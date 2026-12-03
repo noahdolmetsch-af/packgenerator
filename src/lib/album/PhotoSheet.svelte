@@ -72,7 +72,7 @@
   }
   .fa-ps-head h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .fa-ps-head small {
     color: var(--ink-3);

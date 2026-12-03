@@ -17,7 +17,7 @@ export default {
     'Tick a step, move it to another day, rename it, delete it (with Undo) or add your own step': 'Hake einen Schritt ab, verschiebe ihn auf einen anderen Tag, benenne ihn um, lösche ihn (mit Rückgängig) oder schreibe einen eigenen Schritt',
     'Trips › Way to the goal, once you have created a way.': 'Touren › Weg zum Ziel, sobald du einen Weg angelegt hast.',
     'Trips shows «Way to the goal» among its tiles': 'Touren zeigt «Weg zum Ziel» unter den Kacheln',
-    'Open Trips › Way to the goal and tap «New way»: name «Race in May» with a start day in a few months and tap «Create way».': 'Öffne Touren › Weg zum Ziel und tippe «Neuer Weg»: nenne ihn «Rennen im Mai» mit einem Starttag in ein paar Monaten und tippe «Weg anlegen».',
+    'Open Trips › Way to the goal and tap «New way»: name «Race in May» with a start day in a few months and tap «Create way».': 'Öffne Touren › Weg zum Ziel und tippe «Neuer Weg»: nenne ihn «Rennen im Mai» mit einem Starttag in ein paar Monaten und tippe «Neuer Weg».',
     'Add your own step «Book the train» for a day: it stands on the timeline in its group; tick it, then delete it and tap «Undo».': 'Schreibe einen eigenen Schritt «Zug buchen» für einen Tag: Er steht in seiner Gruppe auf der Zeitlinie; hake ihn ab, lösche ihn und tippe «Rückgängig».',
   },
 };

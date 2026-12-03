@@ -236,7 +236,7 @@
     color: var(--hi);
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 0 0 8px;
   }
   .starts {

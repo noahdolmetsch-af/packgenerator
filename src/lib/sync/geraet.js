@@ -130,7 +130,6 @@ export const GERAET_DATEIEN = {
   'lib/timer/run.svelte.js': 'laufend',
   'lib/tour.js': 'laufend',
   'lib/trip/ending.js': 'laufend',
-  'lib/ui/AreaIntro.svelte': 'gemerkt',
   'lib/ui/ErscheintWenn.svelte': 'laufend',
   'lib/ui/keeptyped.js': 'laufend',
   'lib/unterwegs/handschuh.svelte.js': 'ansicht',

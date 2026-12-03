@@ -1,6 +1,6 @@
 // «Rundgang» and «Einstieg» (Noah 15.10.2026, Rundgang «1a … 5a», Einstieg «1a 2a 3a 4a»): the line in First
 // steps starts the tour, with own data or the example trip; Next through six places to the end card; the
-// Einstieg on top of Active with × and «show again» in the Handbook; the small tour of a place.
+// Einstieg behind «?» of Active; the small tour of a place.
 // Empty app plus the playground's made-up trip only, German UI, nothing leaves the preview.
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -79,23 +79,22 @@ test('Einstieg in the card on top of Active; a page with only the Einstieg: × a
   await expect(page.locator('main [data-tip]')).toHaveCount(0);
   await page.goto('./#/auswerten');
   await expect(page.locator('main [data-tip]')).toHaveCount(1);
-  // Goals has no card «Was hier steht»: its own Einstieg, × and back from the Handbook
+  // Goals has no card «Was hier steht»: its Einstieg stands in the «?» window, never as a card on the page («Hilfe und Inhalt zuerst», Noah 01.12.2026 «1-5a»)
   await page.goto('./#/flow/goals');
-  await page.locator('[data-intro="goals"][data-open="false"]').click(); // «Aktiv neu»: it starts as one line
-  await page.locator('[data-intro="goals"]').getByRole('button', { name: T('Hide the introduction') }).click();
+  const goalsHelp = await openHelp(page);
+  await expect(goalsHelp.locator('[data-intro-sheet="goals"] [data-intro-things="goals"]')).toContainText(T(INTROS.goals.things[0].title));
+  await page.keyboard.press('Escape');
   await expect(page.locator('[data-intro="goals"]')).toHaveCount(0);
+  // «Einführungen wieder zeigen» is gone with the card
   await page.goto('./#/me/handbook');
-  await page.getByRole('button', { name: T('Show the introductions on top of the places again ({n})', { n: 1 }) }).click();
-  await page.goto('./#/flow/goals');
-  await expect(page.locator('[data-intro="goals"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Einstiege oben auf den Orten wieder zeigen/ })).toHaveCount(0);
 });
 
 test('The small tour of Trips from the Einstieg', async ({ page }) => {
   await page.goto('./#/trips');
-  // Trips starts as one line («Neue Tour» stays in reach, FE1); a tap opens it, the tour is offered
-  await page.locator('[data-intro="touren"][data-open="false"]').click();
-  const intro = page.locator('[data-intro="touren"][data-open="true"]');
-  await intro.locator('[data-offer]').getByRole('button', { name: T('Start ›|tour') }).click();
+  // the Einstieg is behind «?»; there the small tour is offered
+  const help = await openHelp(page);
+  await help.locator('[data-offer]').getByRole('button', { name: T('Start ›|tour') }).click();
   await expect(page.locator('.tour')).toHaveAttribute('data-tour', 'touren');
   await expect(page.locator('#tour-h')).toHaveText(T(TOURS.touren[0].title));
   for (let i = 1; i < TOURS.touren.length; i++) {
@@ -108,7 +107,7 @@ test('The small tour of Trips from the Einstieg', async ({ page }) => {
   // the offer comes once
   await page.goto('./#/flow');
   await page.goto('./#/trips');
-  await expect(page.locator('[data-intro="touren"] [data-offer]')).toHaveCount(0);
+  await expect((await openHelp(page)).locator('[data-offer]')).toHaveCount(0);
 });
 
 // Noah «4a»: Bikes and the pages below the places get the same Einstieg; Bikes has its small tour.
@@ -129,18 +128,18 @@ test('The small tour of Bikes, and the Einstieg on the pages below the places', 
   }
   await page.locator('.tcard .btn.hi').click();
   await expect(page.locator('.tour')).toHaveCount(0);
-  // a page below a place: «This is …», no tour of its own, a «Did you know» with its source
-  for (const [hash, place, title] of [
-    ['#/flow/goals', 'goals', 'Goals that fit your week'],
-    ['#/flow/rest', 'rest', 'The pause has its place too'],
+  // a page below a place: «This is …», no tour of its own, a «Did you know» with its source, all behind «?»
+  for (const [hash, place] of [
+    ['#/flow/goals', 'goals'],
+    ['#/flow/rest', 'rest'],
   ]) {
     await page.goto(`./${hash}`);
-    const box = page.locator(`[data-intro="${place}"]`);
-    if (place === 'goals') await box.click(); // «Aktiv neu»: «Meine Sportarten» starts with the one line «So geht's»
-    await expect(box, place).toContainText(T(title));
-    await expect(box.locator('.kick'), place).toHaveCount(0); // Impeccable 20.10.2026: no label above the title
+    const box = (await openHelp(page)).locator(`[data-intro-sheet="${place}"]`);
+    await expect(box, place).toContainText(T(INTROS[place].title));
     await expect(box.locator('[data-offer]'), place).toHaveCount(0);
     await expect(box.locator('[data-fact]'), place).toContainText(T('Source: {source}', { source: '' }).trim());
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`[data-intro="${place}"]`), place).toHaveCount(0);
   }
   // Noah 19.10 «2a»: where the page has the card «Was hier steht» the Einstieg lives in it (no tour of its own)
   for (const [hash, key, place] of [
@@ -165,14 +164,15 @@ test('The small tour of Bikes, and the Einstieg on the pages below the places', 
     await expect(page.locator(`[data-intro="${place}"]`), place).toHaveCount(0);
     await expect(page.locator('main [data-tip]'), place).toHaveCount(1);
   }
-  // Care and the wishlist start as one line (what is due / the list first); a tap opens them
-  for (const [hash, place, title] of [
-    ['#/bikes?tab=care', 'pflege', 'Keep every bike ready to ride'],
-    ['#/gear?view=wish', 'einkauf', 'Your wish list, with prices'],
+  // Care and the wishlist: the Einstieg is behind «?» too (what is due / the list stands first)
+  for (const [hash, place] of [
+    ['#/bikes?tab=care', 'pflege'],
+    ['#/gear?view=wish', 'einkauf'],
   ]) {
     await page.goto(`./${hash}`);
-    await page.locator(`[data-intro="${place}"][data-open="false"]`).click();
-    await expect(page.locator(`[data-intro="${place}"][data-open="true"]`), place).toContainText(T(title));
+    await expect((await openHelp(page)).locator(`[data-intro-things="${place}"]`), place).toContainText(T(INTROS[place].things[0].title));
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`[data-intro="${place}"]`), place).toHaveCount(0);
   }
   // Meditation: the Einstieg lives in the card «Was hier steht» (no round «i» in the head any more)
   await page.goto('./#/flow/act/meditation');

@@ -110,7 +110,7 @@
       </ul>
     {/if}
     {#if space.ids.length < SPACE_MAX}
-      <input class="inp" type="search" bind:value={findQ} placeholder={t('Add a function, e.g. chain')} aria-label={t('Add a function')} data-space-find />
+      <input class="inp" type="search" bind:value={findQ} placeholder={t('Add a function, e.g. chain')} aria-label={t('Add a function|field')} data-space-find />
       {#if hits.length}<div class="rh-chips">{#each hits as h (h.featureId)}<button type="button" class="rh-chip" onclick={() => (saveSpace(spaceAdd(space, h.featureId)), (findQ = ''))}><Plus size={14} aria-hidden="true" /> {h.title}</button>{/each}</div>{/if}
     {/if}
     <label class="rh-field"><span>{t('Ends by itself after (optional)')}</span><input class="inp" type="date" min={today} value={space.until ?? ''} onchange={(e) => saveSpace({ ...space, until: e.currentTarget.value || null })} /></label>

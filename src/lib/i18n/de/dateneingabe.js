@@ -29,7 +29,7 @@ export default {
   'Unit (free, may stay empty)': 'Einheit (frei, kann leer bleiben)',
   Number: 'Zahl',
   Group: 'Gruppe',
-  'Add field': 'Feld hinzufügen',
+  'Add field': 'Neues Feld',
   'Rename or delete it later under «Choose fields».': 'Umbenennen oder löschen später unter «Felder wählen».',
   'Tyres and pressure': 'Reifen und Druck',
   'Suspension|values': 'Federung',

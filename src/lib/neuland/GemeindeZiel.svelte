@@ -80,7 +80,7 @@
 
 <style>
   .gz { display: grid; gap: 10px; margin: 0 0 16px; }
-  .gz-top h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-section); }
+  .gz-top h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-section); font-weight: 700; }
   .gz-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0; }
   .gz-big b { font-size: var(--fs-page); line-height: 1.1; }
   .gz-big span { color: var(--ink-2); }

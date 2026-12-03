@@ -73,7 +73,7 @@
   }
   h3 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .ds-l {
     margin: 8px 0 0;

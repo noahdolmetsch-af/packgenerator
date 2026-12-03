@@ -114,7 +114,7 @@
   }
   .ge h2 {
     margin: 0;
-    font: 700 var(--fs-body) / 1.3 var(--font-body);
+    font: 700 var(--fs-card) / 1.3 var(--font-body);
   }
   .hint {
     margin: 2px 0 8px;

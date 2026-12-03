@@ -51,7 +51,7 @@ async function start(page, context, info) {
 async function addLink(page, url, kind, title, words = '') {
   await page.locator('form.if-add').getByLabel('Link').fill(url);
   await page.locator('form.if-add').getByRole('button', { name: 'Link hinzufügen' }).click();
-  const dlg = page.getByRole('dialog', { name: 'Link hinzufügen' });
+  const dlg = page.getByRole('dialog', { name: 'Neuer Link' });
   await expect(dlg.getByText(`Erkannt: ${kind}`)).toBeVisible();
   await expect(dlg.getByRole('radio', { name: kind })).toBeChecked();
   await dlg.getByLabel('Titel').fill(title);
@@ -94,7 +94,7 @@ test('Inspiration: add links, kind recognised, filter, a note becomes a packing 
   // An unknown site: the app says so and you choose.
   await page.locator('form.if-add').getByLabel('Link').fill('https://example.org/something');
   await page.locator('form.if-add').getByRole('button', { name: 'Link hinzufügen' }).click();
-  const dlg = page.getByRole('dialog', { name: 'Link hinzufügen' });
+  const dlg = page.getByRole('dialog', { name: 'Neuer Link' });
   await expect(dlg.getByText('Die App erkennt die Art an dieser Adresse nicht. Wähle sie unten.')).toBeVisible();
   await dlg.getByRole('button', { name: 'Speichern' }).click();
   await expect(dlg.getByRole('alert')).toHaveText('Wähle die Art des Links.');
@@ -147,7 +147,7 @@ test('Inspiration: add links, kind recognised, filter, a note becomes a packing 
 test('Inspiration: a link shared from the browser opens «Link hinzufügen»; the Inbox stays one tap away', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
   await page.goto(`./?title=${encodeURIComponent(`${P} Atlas Mountain Race 2027`)}&url=${encodeURIComponent('https://www.themountainraces.cc/atlas-mountain-race')}`);
-  const dlg = page.getByRole('dialog', { name: 'Link hinzufügen' });
+  const dlg = page.getByRole('dialog', { name: 'Neuer Link' });
   await expect(dlg.getByText('Erkannt: Rennen')).toBeVisible();
   await expect(dlg.getByLabel('Titel')).toHaveValue(`${P} Atlas Mountain Race 2027`);
   await shot(page, info, 'uc2-4');

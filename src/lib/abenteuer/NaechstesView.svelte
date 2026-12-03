@@ -86,7 +86,7 @@
 <style>
   .nv { display: grid; gap: var(--sp-3); min-width: 0; }
   .pad { padding: var(--sp-3); }
-  .h { margin: 0 0 var(--sp-2); font-size: var(--fs-section); }
+  .h { margin: 0 0 var(--sp-2); font-size: var(--fs-section); font-weight: 700; }
   .load { color: var(--ink-3); margin: 0; }
   .adv { display: flex; gap: 10px; align-items: center; min-height: var(--tap-m); padding: 10px 14px; border-radius: 12px; background: var(--paper-2); color: var(--ink); text-decoration: none; }
   .adv :global(svg) { flex: none; }

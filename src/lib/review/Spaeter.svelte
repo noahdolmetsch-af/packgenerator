@@ -65,7 +65,7 @@
 {/if}
 
 <style>
-  .spaeter h3 { margin: 12px 0 4px; font-size: var(--fs-body); display: flex; align-items: center; gap: 6px; }
+  .spaeter h3 { margin: 12px 0 4px; font-size: var(--fs-card); display: flex; align-items: center; gap: 6px; }
   .quiet { color: var(--ink-2); margin: 0 0 6px; overflow-wrap: break-word; }
   .q { display: grid; gap: 4px; margin: 8px 0; min-width: 0; font-size: var(--fs-small); color: var(--ink-2); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }

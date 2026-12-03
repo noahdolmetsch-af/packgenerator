@@ -55,8 +55,9 @@
   const tripsQ = liveQuery(() => db.trips.toArray());
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const debriefsQ = liveQuery(() => db.debriefs.toArray()); // N17: a dream counts as fulfilled once its trip has its debrief
-  const weekHideQ = liveQuery(() => db.settings.get(WEEK_HIDE_KEY));
-  const weekHidden = $derived($weekHideQ?.value === true);
+  // The box stays off until the stored choice is read, so a tap never works on the default («shown») before the real state is there.
+  const weekHideQ = liveQuery(async () => ({ hidden: (await db.settings.get(WEEK_HIDE_KEY))?.value === true }));
+  const weekHidden = $derived($weekHideQ?.hidden === true);
 
   const store = $derived(storeOf($storeQ?.value));
   const kinds = $derived(store.kinds);
@@ -275,7 +276,7 @@
   <section class="ich-sec" aria-labelledby="dr-list">
     <div class="ich-h"><div><h2 id="dr-list">{month ? t('Dreams in {month}', { month: t(MONTHS[month - 1]) }) : t('Your dreams')} <small class="n num">{shown.length}</small></h2>{#if month}<button type="button" class="btn btn-link" onclick={() => (month = 0)}>{t('Show all')}</button>{/if}</div></div>
     {#if !shown.length}
-      <Empty icon={Sparkles} text={month ? t('No dream fits in this month yet.') : t('No dream yet. Write one above.')} />
+      <Empty icon={Sparkles} text={month ? t('No dream fits in this month yet.') : t('No dream yet. Write one above.')} action={month ? null : { label: t('Add a dream'), onclick: () => document.querySelector('.capt input')?.focus() }} />
     {:else}
       <ul class="card ich-list" use:sortable={{ onmove: (from, to) => !month && save({ dreams: moveDream(store.dreams, from, to) }) }}>
         {#each shown as d, i (d.id)}
@@ -313,7 +314,7 @@
       <summary><Check size={16} aria-hidden="true" />{t('Fulfilled dreams')}<small class="num dr-cnt">{fulfilled.length}</small></summary>
       <p class="ich-hs" id="dr-done">{t('Dreams you rode. They count once the debrief is done.')}</p>
       {#if !fulfilled.length}
-        <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} />
+        <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} action={{ label: t('Trips|place'), href: '#/trips' }} />
       {:else}
       <ul class="card ich-list">
         {#each fulfilled as f (f.dream.id)}
@@ -387,7 +388,7 @@
     </div>
     </details>
     <!-- idea 5: the dreams card in «Woche planen» can be hidden there and comes back here -->
-    <label class="ck wk"><input type="checkbox" checked={!weekHidden} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
+    <label class="ck wk"><input type="checkbox" checked={!weekHidden} disabled={!$weekHideQ} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
   </section>
 
   <!-- the sentence about the page and «So geht's» stand at the page end (Content first) -->
@@ -543,7 +544,7 @@
   }
   .kn {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .addk {
     display: flex;

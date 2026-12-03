@@ -139,8 +139,6 @@
     <div class="crumbline">
       <nav class="crumb" aria-label={t('Where you are')}><a href="#/trips"><ChevronLeft size={20} aria-hidden="true" />{t('Trips|place')}</a>{#if !phone.matches}<span class="here" aria-hidden="true"><ChevronRight size={14} />{trip.title}</span>{/if}</nav>
       <!-- «Tour-Pfad» (Noah 08.11.2026 «1 go A»): the way into the path of the tour, on the crumb line (no extra height), on a phone too --><a class="pfad" href={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} data-pfad-link>{t('Tour path')}<ChevronRight size={14} aria-hidden="true" /></a>
-      <!-- «Favoriten» (Noah 29.11.2026 «b»): on the packing step the packing list is the favourite, on every other step the tour; the star of the page title finds no place beside the pencil -->
-      <span class="favs"><FavStar href={tab === 'pack' ? tabHref('pack', trip) : tabHref('analysis', trip)} title={tab === 'pack' ? t('Packing list|fav') : trip.title} /></span>
     </div>
     <div class="kline">
       {#if stInfo?.state && !(note === 'line' && stInfo.state === 'rated')}<TripState state={stInfo.state} size="md" label={stateWord && stInfo.state === 'plan' ? stateWord : ''} extra={stateWord && stInfo.state === 'plan' ? stateMore : stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
@@ -148,12 +146,16 @@
       <InProgress current={trip.id} light />
       {@render extra?.()}
     </div>
+    <!-- «Favoriten» (Noah 29.11.2026 «b»), «App aus einem Guss» Paket Bausteine: the star sits right in the title row, as on every page; on the packing step the packing list is the favourite, on every other step the tour -->
+    <div class="titlerow">
     {#if naming}
       <input class="rename" use:selectAll bind:this={nameEl} bind:value={nameDraft} onkeydown={nameKey} onblur={saveName} aria-label={t('Trip name')} enterkeyhint="done" />
     {:else}
       <!-- v0.45.0 (acceptance follow-up 5): focusable from code, so a new trip announces its name. -->
       <h1 tabindex="-1" data-trip-title><button type="button" class="name" title={t('Rename trip')} onclick={startRename}>{trip.title}<Pencil class="pen" size={20} aria-hidden="true" /></button></h1>
     {/if}
+      <span class="favs"><FavStar href={tab === 'pack' ? tabHref('pack', trip) : tabHref('analysis', trip)} title={tab === 'pack' ? t('Packing list|fav') : trip.title} /></span>
+    </div>
     <p class="meta">
       {#if edit}
         <button type="button" class="fact" aria-label={t('Date: {value}. Change', { value: tripDates(trip) })} onclick={() => (factOpen = 'date')}><CalendarDays size={16} aria-hidden="true" />{tripDates(trip)}</button>
@@ -232,10 +234,22 @@
   .crumbline .crumb {
     flex: 1 1 auto;
   }
+  .titlerow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .titlerow > :global(h1),
+  .titlerow > :global(.rename) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
   .favs {
     display: inline-flex;
     flex: none;
-    margin-inline-start: calc(var(--sp-2) * -1);
+    margin-top: 2px;
   }
   .pfad {
     display: inline-flex;
@@ -440,6 +454,10 @@
       margin-bottom: 10px;
     }
     .crumbline {
+      display: none;
+    }
+    /* the star of the title row hid with the crumb line here before; it still does (a phone on its side keeps the band low, D6) */
+    .favs {
       display: none;
     }
     .kick {

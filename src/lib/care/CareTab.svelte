@@ -838,7 +838,7 @@ import { ringScore } from './overview.js';
     gap: 8px 14px;
   }
   .rev-head .title {
-    font-size: var(--fs-sub);
+    font-size: var(--fs-sub); font-weight: 600;
     margin: 0;
   }
   .review .cat {

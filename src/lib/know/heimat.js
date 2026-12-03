@@ -414,6 +414,7 @@ const LISTED_HOME = {
   'f.inbox': '#/inbox',
   'f.notelinks': '#/notes?open=:note',
   'f.compass': '#/me/compass',
+  'f.wuensche': '#/me/ideen',
   'f.drawphoto': '#/notes?open=:note',
   'f.richtext': '#/notes?open=:note',
   'f.noteattach': '#/notes?open=:note',

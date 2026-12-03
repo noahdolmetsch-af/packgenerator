@@ -120,6 +120,7 @@ const LISTED = {
   'f.dreamsdone': ['Plan a dream as a trip, ride it and finish its debrief.', 'Trips › Dreams shows it under «Fulfilled dreams».', 'The year card of Past trips counts it too.'],
   'f.races': ['Open Trips › Dreams.', 'Under «Races to plan» tap «Plan as a trip».', 'Add the registration deadline.'],
   'f.compass': ['Open Me › My compass.', 'Add a goal with a day and type its steps.', 'Answer «How is it going?» once a week.'],
+  'f.wuensche': ['Open Me › Dreams, wishlist, ideas.', 'Look under a word for every place it lives in.', 'Tap a row to open it where it belongs.'],
   'f.drawphoto': ['Open a photo or a note and tap «Draw».', 'Draw with pen, arrows, shapes or text; «Move» changes a line later.', 'In a note «Sketch» opens a pad with pages, blank, squared or lined.'],
   'f.richtext': ['Open a note.', 'Write, and use the buttons above the text: bold, heading, list, ticks, table.', 'Tap a tick box to tick it.'],
   'f.noteattach': ['Open a note and tap «File».', 'Choose a PDF, a Word or Excel file, a GPX, a calendar or contact file.', 'Tap the file to read it in the app.'],

@@ -15,7 +15,7 @@ export default {
   'always last · for questions without a group': 'immer zuletzt · für Fragen ohne Bereich',
   'Name of the new group|questions': 'Name des neuen Bereichs',
   'New group, e.g. Work': 'Neuer Bereich, z. B. Arbeit',
-  'Add group': 'Bereich hinzufügen',
+  'Add group': 'Neuer Bereich',
   'own|question': 'eigene',
   'changed|question': 'geändert',
   'sample|question': 'Muster',

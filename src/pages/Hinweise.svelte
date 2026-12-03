@@ -221,7 +221,7 @@
     gap: 6px;
     align-items: center;
     margin: var(--sp-3) 0 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .hw-body h3:first-of-type {
     margin-top: 0;

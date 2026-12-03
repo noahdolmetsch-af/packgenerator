@@ -20,7 +20,7 @@ export default {
   de: {
     'Bikes tidied up': 'Velos aufgeräumt',
     'The Bikes page shows every bike once, has one help line and no second row of navigation.': 'Die Seite Velos zeigt jedes Velo einmal, hat eine Hilfe-Zeile und keine zweite Reihe zum Navigieren.',
-    'Every bike stands once, as a card on top; «Show details» chooses it and leads down to its page, «Add bike» is the last card': 'Jedes Velo steht einmal, als Karte oben; «Details zeigen» wählt es und führt zu seiner Seite weiter unten, «Velo hinzufügen» ist die letzte Karte',
+    'Every bike stands once, as a card on top; «Show details» chooses it and leads down to its page, «Add bike» is the last card': 'Jedes Velo steht einmal, als Karte oben; «Details zeigen» wählt es und führt zu seiner Seite weiter unten, «Neues Velo» ist die letzte Karte',
     'Bikes and gear › Bikes.': 'Velos und Material › Velos.',
     'The chips Overview, Equipment and My setup under «Bikes» are gone: «Equipment» and «My setup» are rows on the bike page': 'Die Chips Übersicht, Ausstattung und Mein Setup unter «Velos» sind weg: «Teile» und «Mein Setup» sind Zeilen auf der Velo-Seite',
     'Bikes and gear › Bikes, under «More».': 'Velos und Material › Velos, unter «Mehr».',

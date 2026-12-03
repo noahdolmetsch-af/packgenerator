@@ -55,7 +55,7 @@
         {/each}
       </ul>
       <form class="add" onsubmit={add}>
-        <input class="inp" type="text" bind:value={newName} maxlength="60" placeholder={t('Own thing, e.g. «Hearing aid»')} aria-label={t('Add own thing')} />
+        <input class="inp" type="text" bind:value={newName} maxlength="60" placeholder={t('Own thing, e.g. «Hearing aid»')} aria-label={t('Add own thing|field')} />
         <button type="submit" class="btn sm" disabled={!newName.trim()}><Plus size={16} aria-hidden="true" />{t('Add')}</button>
       </form>
     {/if}

@@ -171,7 +171,7 @@
     <div class="lay">
       <div class="col">
         <Sec id="soon-h" title={t('Soon within reach')} sub={t('from 80 %')}>
-          {#if soon.length}<MsRows list={soon} {label} title={titleOf} />{:else}<Empty text={t('Nothing at 80 % yet. The next stars are under «All».')} />{/if}
+          {#if soon.length}<MsRows list={soon} {label} title={titleOf} />{:else}<Empty text={t('Nothing at 80 % yet. The next stars are under «All».')} action={{ label: t('To Active'), href: '#/flow' }} />{/if}
         </Sec>
 
         {#if perAct.length}

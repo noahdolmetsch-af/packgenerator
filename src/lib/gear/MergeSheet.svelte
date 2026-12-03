@@ -139,7 +139,7 @@
     gap: 12px;
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 2px 0 4px;
     min-width: 0;
     overflow-wrap: break-word;

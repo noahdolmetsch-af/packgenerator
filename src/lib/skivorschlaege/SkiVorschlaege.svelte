@@ -378,7 +378,7 @@
   .pic.big { height: 200px; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
   .lab { position: absolute; left: 12px; top: 10px; font-size: var(--fs-small); font-weight: 700; color: var(--ink-2); }
   .hb { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
-  .hb h2 { margin: 0; font-size: var(--fs-section); line-height: var(--lh-title); }
+  .hb h2 { margin: 0; font-size: var(--fs-card); font-weight: 600; line-height: var(--lh-title); }
   .hb h2 a { color: inherit; text-decoration: none; }
   .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-weight: 600; }
   .badge { border: 1px solid var(--ink-2); border-radius: var(--r-pill); padding: 0 10px; font-size: var(--fs-small); font-weight: 700; }
@@ -393,7 +393,7 @@
   .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: var(--sp-1) 0; }
   .quiet-btn { background: transparent; border-color: transparent; text-decoration: underline; }
   .grp { margin-bottom: var(--sp-5); display: grid; gap: var(--sp-2); }
-  .grp h2 { margin: 0; font-size: var(--fs-section); }
+  .grp h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; }
   .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }
   .rc { background: var(--card); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-card, 12px); min-width: 0; }

@@ -53,7 +53,7 @@ export default {
   'Keep|import': 'Behalten',
   'Apply safe': 'Sichere übernehmen',
   'Plan a trip|first': 'Tour planen',
-  'Create a trip|first': 'Tour anlegen',
+  'Create a trip|first': 'Neue Tour',
   'Tick all': 'Alle abhaken',
   'As standard': 'Als Standard',
   'As template|save': 'Als Vorlage',

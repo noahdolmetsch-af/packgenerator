@@ -36,7 +36,7 @@ export default {
   'One place later': 'Einen Platz nach hinten',
   'Drag to move · tap a tile for its size · × takes it away': 'Ziehen zum Verschieben · Kachel antippen für die Grösse · × entfernt',
   Reset: 'Zurücksetzen',
-  'Add a tile': 'Kachel hinzufügen',
+  'Add a tile': 'Neue Kachel',
   'Every tile can go on your start page, as often as you like to change it.': 'Jede Kachel kann auf deine Startseite, und du kannst das jederzeit wieder ändern.',
   'Search tiles': 'Kacheln suchen',
   'All|tiles': 'Alle',

@@ -203,7 +203,7 @@ export default {
   'Give at least one border in °C; the lower one below the upper one.': 'Gib mindestens eine Grenze in °C an; die untere unter der oberen.',
   'Select at least one piece.': 'Wähle mindestens ein Teil.',
   'Kit {name} ({range}) saved. Pack suggests it.': 'Outfit {name} ({range}) gespeichert. Packen schlägt es vor.',
-  'Add photo': 'Foto hinzufügen',
+  'Add photo': 'Neues Foto',
   'Photo of {name}': 'Foto von {name}',
   // Today: what do I wear?
   'What do I wear today?': 'Was ziehe ich heute an?',

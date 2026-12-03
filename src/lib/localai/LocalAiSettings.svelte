@@ -131,7 +131,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .la-l {
     margin: 8px 0 0;

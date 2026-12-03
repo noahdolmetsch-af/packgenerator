@@ -202,7 +202,7 @@ export default {
   'Open Packen on the packing day.': 'Öffne Packen am Packtag.',
   'The card «Little stories» plays it.': 'Die Karte «Kleine Geschichten» spielt sie ab.',
   'Choose what you have in mind and answer the few questions.': 'Wähle, was du vorhast, und beantworte die wenigen Fragen.',
-  'Tap «Create trip»; the look back asks the fitting questions.': 'Tippe «Tour anlegen»; der Rückblick stellt die passenden Fragen.',
+  'Tap «Create trip»; the look back asks the fitting questions.': 'Tippe «Neue Tour»; der Rückblick stellt die passenden Fragen.',
   'Open On the way.': 'Öffne Unterwegs.',
   'Tap «Check later» and choose the item.': 'Tippe «Später prüfen» und wähle das Teil.',
   'The note waits in the Inbox.': 'Die Notiz wartet im Eingang.',

@@ -232,7 +232,7 @@
     font-size: var(--fs-small);
   }
   .v {
-    font: 600 var(--fs-section) / 1.2 var(--font-body);
+    font: 700 var(--fs-section) / 1.2 var(--font-body);
   }
   .d {
     display: inline-flex;

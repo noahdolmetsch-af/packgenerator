@@ -23,7 +23,7 @@ export default {
   'Bought {day}': 'Gekauft am {day}',
   'Price missing': 'Preis fehlt',
   '{name} saved.': '{name} gespeichert.',
-  'Make PDF': 'PDF erstellen',
+  'Make PDF': 'PDF speichern',
   'Making the PDF …': 'PDF wird erstellt …',
   'The PDF': 'Das PDF',
   'Share or save': 'Teilen oder speichern',
@@ -45,6 +45,6 @@ export default {
   'Needs velos or gear; prices are typed in the list.': 'Braucht Velos oder Material; Preise trägst du in der Liste nach.',
   'Open the theft sheet of a bike and tap «List of values», or Gear › List of values.': 'Das Diebstahl-Blatt eines Velos öffnen und «Wertliste» antippen, oder Material › Wertliste.',
   'Un-tick what you do not want, filter «Only above CHF 50» and type the missing prices.': 'Abwählen, was du nicht willst, «Nur über CHF 50» filtern und die fehlenden Preise eintippen.',
-  'Tap «Make PDF», then «Share or save»; a copy is kept in Me › Documents › Insurance.': '«PDF erstellen» antippen, dann «Teilen oder speichern»; eine Kopie liegt in Ich › Dokumente › Versicherung.',
+  'Tap «Make PDF», then «Share or save»; a copy is kept in Me › Documents › Insurance.': '«PDF speichern» antippen, dann «Teilen oder speichern»; eine Kopie liegt in Ich › Dokumente › Versicherung.',
   'Example: 3 velos and 41 pieces of gear, CHF 9 480, 5 without a price; the PDF names them and says «price paid, not the current value».': 'Beispiel: 3 Velos und 41 Teile Material, CHF 9 480, 5 ohne Preis; das PDF nennt sie und sagt «Preis laut Kauf, nicht der heutige Wert».',
 };

@@ -196,6 +196,8 @@
     gap: 4px 12px;
   }
   .yg-hl h2 {
+    font-size: var(--fs-card);
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     gap: 8px;

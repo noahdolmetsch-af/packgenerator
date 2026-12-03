@@ -130,7 +130,7 @@
   }
   .tw-hd h3 {
     margin: 0;
-    font: 600 var(--fs-body) var(--font-body);
+    font: 600 var(--fs-card) var(--font-body);
   }
   .tw-x {
     min-height: var(--tap);

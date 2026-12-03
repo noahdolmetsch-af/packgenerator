@@ -78,7 +78,7 @@ test('Werkstatt: the handover after the sale, own steps with Undo', async ({ pag
   await expect(ho.getByRole('heading', { name: T('Handover') })).toBeVisible();
   await tap(ho.locator('[data-handover-step="keys"] button').first(), info);
   await expect(ho.locator('[data-handover-step="keys"] button').first()).toHaveAttribute('aria-pressed', 'true');
-  await ho.getByLabel(T('Add own step')).fill('test_data_gtp_ Flaschenhalter ab');
+  await ho.getByLabel(T('Add own step|field')).fill('test_data_gtp_ Flaschenhalter ab');
   await tap(ho.getByRole('button', { name: T('Add') }), info);
   const own = ho.locator('[data-handover-step^="own-"]');
   await expect(own).toContainText('test_data_gtp_ Flaschenhalter ab');

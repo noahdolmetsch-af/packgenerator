@@ -362,7 +362,7 @@
   }
   .v-name {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .v-zahlen {
     display: flex;

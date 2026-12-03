@@ -56,7 +56,7 @@ export default {
   'This kind of trip goes without a bike.': 'Diese Art Tour geht ohne Velo.',
   'Show my plan': 'Plan zeigen',
   'Your plan': 'Dein Plan',
-  'Create the trip': 'Tour anlegen',
+  'Create the trip': 'Neue Tour',
   Assistant: 'Assistent',
   'Ask the app, or let it help you plan. Free, from your own data.': 'Frag die App oder lass dir beim Planen helfen. Gratis, aus deinen eigenen Daten.',
   'Ask the app': 'Frag die App',

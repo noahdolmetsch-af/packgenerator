@@ -222,7 +222,7 @@ export default {
   'Not in my gear (type the name)': 'Nicht in meinem Material (Namen schreiben)',
   'e-bike from the shop': 'E-Bike vom Laden',
   How: 'Wie',
-  'Add shared gear': 'Gemeinsames Material hinzufügen',
+  'Add shared gear': 'Neues gemeinsames Material',
   'free for you today': 'heute für dich frei',
   'not with you today': 'heute nicht bei dir',
   'ask before you plan it': 'vor dem Planen fragen',

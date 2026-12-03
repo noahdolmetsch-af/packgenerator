@@ -1,4 +1,5 @@
 <script>
+  import BikeChips from '../bikes/BikeChips.svelte';
   /**
    * Paket VG: the head of its pages (path back to the bike and to «Verschleiss», title, one line) and the
    * bikes as chips when there are several. view: the page's address part (bikes.js), so a chip keeps the page.
@@ -16,21 +17,9 @@
   {sub}
 />
 {#if bikes.length > 1 && bike}
-  <nav class="gchips" aria-label={t('Choose a bike')}>
-    {#each bikes as b (b.id)}<a class="chip" aria-current={b.id === bike.id ? 'page' : undefined} href={bikesHash({ tab: 'care', view, bike: b.id })}>{b.name}</a>{/each}
-  </nav>
+  <BikeChips {bikes} current={bike.id} label={t('Choose a bike')} hrefOf={(b) => bikesHash({ tab: 'care', view, bike: b.id })} />
 {/if}
 
 <style>
-  .gchips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0 0 14px;
-  }
   /* a long bike name breaks inside its chip instead of making the page wider than the screen */
-  .gchips .chip {
-    max-width: 100%;
-    overflow-wrap: break-word;
-  }
 </style>

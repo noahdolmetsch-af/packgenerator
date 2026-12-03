@@ -44,7 +44,7 @@ export default {
   'Name, e.g. Lake at home': 'Name, z. B. See daheim',
   'Address of the webcam': 'Adresse der Webcam',
   'Home cam (small on Today)': 'Heim-Webcam (klein auf Heute)',
-  'Add webcam': 'Webcam hinzufügen',
+  'Add webcam': 'Neue Webcam',
   'A webcam behind a login opens in the browser, where you sign in yourself; the app never keeps a password.': 'Eine Webcam mit Anmeldung öffnet sich im Browser, dort meldest du dich selbst an; die App speichert nie ein Passwort.',
   'Webcams on bergfex': 'Webcams auf bergfex',
   'Passes open or closed': 'Pässe offen oder zu',
@@ -150,6 +150,6 @@ export default {
   'Choose how long you ride.': 'Wähle, wie lange du fährst.',
   'Read the best start and the warnings; «Landi rain radar» shows the rain.': 'Lies den besten Start und die Warnungen; «Landi-Regenradar» zeigt den Regen.',
   'Open the weather page › «My webcams».': 'Öffne die Wetterseite › «Meine Webcams».',
-  'Paste the address and tap «Add webcam».': 'Füge die Adresse ein und tippe «Webcam hinzufügen».',
+  'Paste the address and tap «Add webcam».': 'Füge die Adresse ein und tippe «Neue Webcam».',
   'Tap «Make home cam» to show it on Today.': 'Tippe «Als Heim-Webcam», damit sie auf Heute erscheint.',
 };

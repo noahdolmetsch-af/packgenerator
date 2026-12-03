@@ -323,7 +323,7 @@
   .mh {
     margin: 18px 0 6px;
     font-weight: 600;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .irow {
     display: flex;

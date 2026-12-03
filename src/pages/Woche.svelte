@@ -701,7 +701,7 @@
   }
   h2 {
     margin: 0 0 4px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .why {
     margin: 0 0 8px;

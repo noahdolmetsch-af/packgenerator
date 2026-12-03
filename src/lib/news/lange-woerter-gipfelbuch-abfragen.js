@@ -12,6 +12,6 @@ export default {
     'Summit book: a long note, a long name and the line after «Save» break inside their box': 'Gipfelbuch: Eine lange Notiz, ein langer Name und die Zeile nach «Speichern» brechen in ihrem Kasten um',
     'Your questions: a long name of your own question breaks in its row': 'Deine Abfragen: Ein langer Name einer eigenen Frage bricht in seiner Zeile um',
     'Open the summit book on a phone, tap «Enter a place by hand», type one very long word as the note and tap «Save»: the page does not move sideways.': 'Öffne auf dem Handy das Gipfelbuch, tippe auf «Ort von Hand eintragen», tippe ein einziges sehr langes Wort als Notiz und tippe auf «Speichern»: Die Seite lässt sich nicht seitwärts schieben.',
-    'Open Me › Your questions, tap «Create your own question», type one very long word as the name and tap «Save»: the row stays on the screen.': 'Öffne Ich › Deine Abfragen, tippe auf «Eigene Frage anlegen», tippe ein einziges sehr langes Wort als Namen und tippe auf «Speichern»: Die Zeile bleibt auf dem Bildschirm.',
+    'Open Me › Your questions, tap «Create your own question», type one very long word as the name and tap «Save»: the row stays on the screen.': 'Öffne Ich › Deine Abfragen, tippe auf «Neue eigene Frage», tippe ein einziges sehr langes Wort als Namen und tippe auf «Speichern»: Die Zeile bleibt auf dem Bildschirm.',
   },
 };

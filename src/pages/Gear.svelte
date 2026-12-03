@@ -1263,6 +1263,8 @@
   /* v0.22.0 (AP03): a thin line under the category instead of a 3 px bar. */
   .ch {
     margin: 0;
+    font-size: var(--fs-card);
+    font-weight: 600;
     border-bottom: 1px solid var(--line-strong);
   }
   /* v0.38.0 (Noah 2a): one line: name, count (and how many not weighed), weight. */

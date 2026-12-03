@@ -87,8 +87,8 @@ test('Setup: photos, weight, bag plan, log, compare, races and own links on one 
   await shot(page, info, 'uc3-1');
 
   // A link of your own: the title comes from the address, the picture is drawn.
-  await page.getByRole('button', { name: 'Link hinzufügen' }).click();
-  const dlg = page.getByRole('dialog', { name: 'Link hinzufügen' });
+  await page.getByRole('button', { name: 'Neuer Link' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Neuer Link' });
   await dlg.getByLabel('Link').fill('example.org/bikes/2026-colorado-trail-race-rigs/');
   await dlg.getByLabel(/Deine Stichworte/).fill(`${P} Rennen auf dem Trail`);
   await dlg.getByRole('button', { name: 'Speichern' }).click();
@@ -102,7 +102,7 @@ test('Setup: photos, weight, bag plan, log, compare, races and own links on one 
   await expect(page.locator('article.rc h3')).toHaveText(`${P} Rigs of Doom 2025`);
 
   // A comparison row of your own, sent to the inbox as a note.
-  await page.getByRole('button', { name: 'Zeile hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Neue Zeile' }).click();
   await page.getByLabel('Was', { exact: true }).fill('Dynamo');
   await page.getByLabel('Dein Velo', { exact: true }).fill('nein');
   await page.getByLabel('Bei Rigs gesehen', { exact: true }).fill('oft');

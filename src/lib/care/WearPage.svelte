@@ -1,4 +1,5 @@
 <script>
+  import BikeChips from '../bikes/BikeChips.svelte';
   import { activeBikes } from '../bikeretire.js';
   /**
    * «Verschleiss» (Noah 20.10.2026, answers «1 pro Teil, 2a+b, 3a, 4a+b, 5a»):
@@ -155,9 +156,7 @@
     <p class="quiet">{t('No bike yet. Add a bike under Bikes first.')}</p>
   {:else}
     {#if bikes.length > 1}
-      <nav class="chips" aria-label={t('Choose a bike')}>
-        {#each bikes as b (b.id)}<a class="chip" aria-current={b.id === bike.id ? 'page' : undefined} href={bikesHash({ tab: 'care', view: 'wear', bike: b.id })}>{b.name}</a>{/each}
-      </nav>
+      <BikeChips {bikes} current={bike.id} label={t('Choose a bike')} hrefOf={(b) => bikesHash({ tab: 'care', view: 'wear', bike: b.id })} />
     {/if}
 
     <!-- «Alles finden 2» (new proposal): the pages of «Mehr zum Velo» (4 screens down) as one row on top;
@@ -337,7 +336,7 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 8px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .big {
     margin: 0 0 4px;

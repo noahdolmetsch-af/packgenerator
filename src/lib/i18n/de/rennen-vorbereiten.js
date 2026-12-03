@@ -99,7 +99,7 @@ export default {
   'Notes what you ate on long rides and how it went.': 'Hält fest, was du auf langen Fahrten gegessen hast und wie es ging.',
   'In the race you only take food your stomach knows after many hours.': 'Im Rennen nimmst du nur Essen mit, das dein Magen auch nach vielen Stunden kennt.',
   'What you write down after your training rides.': 'Was du nach deinen Trainingsfahrten aufschreibst.',
-  'Add a test': 'Test hinzufügen',
+  'Add a test': 'Neuer Test',
   'e.g. Rice cakes, gel, salted nuts': 'z. B. Reiskuchen, Gel, gesalzene Nüsse',
   Test: 'Test',
   'after {h} h': 'nach {h} h',

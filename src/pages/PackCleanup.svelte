@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * «Packliste aufräumen» (Noah 21.10.2026 «5a»): Bausteine › Packliste aufräumen (#/blocks/aufraeumen).
    * One page, a suggestion on top of what you have, everything changeable, one «Apply» with Undo:
@@ -115,7 +116,7 @@
 
 <div class="page tidy">
   <PathHead crumbs={[{ label: t('Building blocks'), href: '#/blocks' }]} title={t('Tidy up the packing list')} sub={plan ? tn(plan.std.length, '{n} thing always with you', '{n} things always with you') : ''} />
-  <p class="intro">{t('Fewer things that come along by themselves. The app has made a suggestion from your gear; change anything, then tap «Apply». Nothing is deleted: what leaves a list stays in Gear.')}</p>
+  <p class="intro"><Lead text={t('Fewer things that come along by themselves. The app has made a suggestion from your gear; change anything, then tap «Apply». Nothing is deleted: what leaves a list stays in Gear.')} /></p>
   {#if problem}<p class="err" role="alert">{problem}</p>{/if}
 
   {#if plan}

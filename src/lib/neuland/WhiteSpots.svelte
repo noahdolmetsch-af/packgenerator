@@ -307,7 +307,7 @@
   }
   .ws-lh {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .ws-list {
     margin: 0;

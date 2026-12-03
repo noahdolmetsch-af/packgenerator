@@ -17,7 +17,7 @@ export default {
   'Note what your bike shop told you, or what you learned on the road.': 'Notier, was dir die Werkstatt gesagt hat oder was du unterwegs gelernt hast.',
   'e.g. Which oil for my chain?': 'z. B. Welches Öl für meine Kette?',
   'Your answer': 'Deine Antwort',
-  'Add question': 'Frage hinzufügen',
+  'Add question': 'Neue Frage',
   'Type a question.': 'Schreib eine Frage.',
   'Only your own question goes. The questions of the app stay.': 'Nur deine eigene Frage geht weg. Die Fragen der App bleiben.',
 

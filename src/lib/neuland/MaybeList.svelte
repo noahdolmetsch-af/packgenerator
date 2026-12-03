@@ -45,7 +45,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     font-weight: 650;
   }
   .q {
