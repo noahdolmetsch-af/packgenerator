@@ -13,10 +13,12 @@ import { OFFERS_KEY, SEEN_KEY, allBookings } from './client.js';
 import { unseen, dayOf, timeOf, addDays, remindersOf, contactHref, waitingFree } from './model.js';
 import { WAITLIST_KEY } from './waitlist.js';
 import { CUSTOMERS_KEY, fixedSuggestions } from './customers.js';
+import { GIFTS_KEY, allGifts, wishText } from './gift.js';
 import { REMINDER_KEY, reminderSetting, reminderMessage, reminderSubject } from './reminder.js';
 
 export const bookingNotes = readable([], (set) => {
   let all = null;
+  let requests = [];
   let seen = [];
   let waiting = [];
   let customers = [];
@@ -27,6 +29,8 @@ export const bookingNotes = readable([], (set) => {
     const d = new Date();
     const now = `${today}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     set([
+      // tennis vouchers (Noah 03.12.2026): a redeemed voucher waits until Noah has entered the court he booked
+      ...requests.map((g) => ({ giftReq: true, id: g.id, name: g.redeemed.name, wish: g.redeemed.wishes[0] })),
       ...all.flatMap((o) => {
         const fresh = unseen(o.bookings, seen, today);
         return fresh.length ? [{ id: o.id, title: o.title, n: fresh.length, name: fresh[0].name, at: fresh[0].at, ask: fresh.every((b) => b.status === 'requested'), wish: fresh.every((b) => b.wish) }] : [];
@@ -40,7 +44,7 @@ export const bookingNotes = readable([], (set) => {
       ...fixedSuggestions(customers, all, now).map(({ customer, offer, slot }) => ({ fixed: true, id: offer.id, title: offer.title, c: customer, at: slot.at })),
     ]);
   };
-  const sub = liveQuery(async () => ({ offers: (await db.settings.get(OFFERS_KEY))?.value ?? [], seen: (await db.settings.get(SEEN_KEY))?.value ?? [], waiting: (await db.settings.get(WAITLIST_KEY))?.value ?? [], customers: (await db.settings.get(CUSTOMERS_KEY))?.value ?? [], reminder: (await db.settings.get(REMINDER_KEY))?.value })).subscribe((q) => {
+  const sub = liveQuery(async () => ({ offers: (await db.settings.get(OFFERS_KEY))?.value ?? [], seen: (await db.settings.get(SEEN_KEY))?.value ?? [], waiting: (await db.settings.get(WAITLIST_KEY))?.value ?? [], customers: (await db.settings.get(CUSTOMERS_KEY))?.value ?? [], reminder: (await db.settings.get(REMINDER_KEY))?.value, gifts: (await db.settings.get(GIFTS_KEY))?.value ?? [] })).subscribe((q) => {
     reminder = reminderSetting(q.reminder);
     seen = q.seen;
     waiting = q.waiting;
@@ -48,6 +52,8 @@ export const bookingNotes = readable([], (set) => {
     if (all === null && q.offers.length) {
       all = [];
       allBookings(q.offers).then((x) => ((all = x), show()));
+      // only when this device has vouchers: no extra call for anybody else
+      if (q.gifts.length) allGifts(q.offers, q.gifts).then((x) => ((requests = x.gifts.filter((g) => g.state === 'redeemed')), show()));
     }
     show();
   });
@@ -55,6 +61,7 @@ export const bookingNotes = readable([], (set) => {
 });
 
 export function bookingRow(n) {
+  if (n.giftReq) return { key: `gift:${n.id}`, tone: 'info', text: t('Voucher redeemed: {name} · wish {when}', { name: n.name, when: wishText(n.wish) }), act: { label: t('Look'), href: '#/me/tennis/gifts' } };
   if (n.remind) return reminderRow(n);
   if (n.waitfree) return waitRow(n);
   if (n.fixed) return fixedRow(n);
