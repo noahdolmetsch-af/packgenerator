@@ -2,7 +2,7 @@
 // «Frage des Moments» (Noah 30.11.2026 «1-5a»): the rules behind the one-tap strip on Heute and the core questions first.
 // Fictional data only; days by calendar arithmetic.
 import { describe, it, expect } from 'vitest';
-import { CORE, CORE_IDS, SHORT, MIN_USUAL, coreFirst, usualOf, momentOf, waitFor, SERIES_KEY, WAIT_NAME } from '../src/lib/abfragen/kern.js';
+import { CORE, CORE_IDS, SHORT, MIN_USUAL, coreFirst, usualOf, momentOf, momentPart, waitFor, SERIES_KEY, WAIT_NAME } from '../src/lib/abfragen/kern.js';
 import { QUESTION, ON_AT_START, ROTATING, rotatePool, settingOf, skipToday } from '../src/lib/abfragen.js';
 import { addDays } from '../src/lib/flow.js';
 import DE from '../src/lib/i18n/de/frage-moment.js';
@@ -128,6 +128,17 @@ describe('momentOf', () => {
   it('returns null without a time or a day', () => {
     expect(momentOf({})).toBe(null);
     expect(momentOf({ now: at('08:00') })).toBe(null);
+  });
+});
+
+describe('momentPart', () => {
+  it('names the part of the day: morning 05:00 to 17:59, evening from 18:00, nothing after midnight', () => {
+    expect(momentPart('2026-10-09T05:00')).toBe('morning');
+    expect(momentPart('2026-10-09T17:59')).toBe('morning');
+    expect(momentPart('2026-10-09T18:00')).toBe('evening');
+    expect(momentPart('2026-10-09T23:59')).toBe('evening');
+    expect(momentPart('2026-10-09T03:00')).toBe(null);
+    expect(momentPart('')).toBe(null);
   });
 });
 
