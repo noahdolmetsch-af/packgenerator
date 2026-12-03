@@ -48,7 +48,8 @@ test('Quick Links: a pin lights up its card; a view is pinned at the page title'
   await expect(page.locator('[data-spot-on="f.heatmap"]')).toBeVisible({ timeout: 8000 });
 
   await page.goto('./#/trips');
-  const view = page.locator('[data-pinview]');
+  // the mark of the page we came from (Heatmap) still stands for a moment: wait for the one of Trips itself
+  const view = page.locator('[data-pinview^="#/trips"]');
   await expect(view).toBeVisible({ timeout: 10_000 });
   const href = await view.getAttribute('data-pinview');
   await view.click();
