@@ -95,6 +95,11 @@
   <AreaIntro place="supplies" />
   {#if problem}<p class="err" role="alert">{problem}</p>{/if}
 
+  <!-- Impeccable 04.12.2026 (Punkt 9, Noah «1a»): two empty boxes that both say «nothing» take 220 px; with nothing to buy and
+       nothing expiring it is one calm line (the boxes come back as soon as one has something) -->
+  {#if $itemsQ && !buy.length && !soon.length}
+    <p class="box calm" data-supplies-calm><Check size={20} aria-hidden="true" /><span>{t('Nothing to buy and nothing expires in the next 2 weeks.')} <small>{t('An item comes to «Buy again» when its stock runs low, when it has expired, or when you tick «On the list».')}</small></span></p>
+  {:else}
   <div class="cols">
     <section class="box" aria-labelledby="buy-h">
       <h2 id="buy-h" class="title"><ShoppingCart size={20} aria-hidden="true" /> {t('Buy again')} <small class="num">{buy.length}</small></h2>
@@ -129,6 +134,7 @@
       {/if}
     </section>
   </div>
+  {/if}
 
   <section aria-labelledby="all-h" class="all">
     <h2 id="all-h" class="title">{t('All supplies')}</h2>
@@ -194,6 +200,20 @@
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
     background: var(--paper);
+  }
+  .calm {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .calm span {
+    display: grid;
+    gap: 2px;
+  }
+  .calm small {
+    font-size: var(--fs-small);
   }
   h2.title {
     display: flex;
