@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import DE from '../src/lib/i18n/de/index.js';
 import { TYPES, GOAL_TYPES, planOf, planWeek, defaultsFor, isSummer, setHours, MIN_HOURS, MAX_HOURS, stepCount, setFixTime, toggleFix, FIXABLE } from '../src/lib/training/wochenplan.js';
-import { UNIT_NAME, UNIT_HINT, LOAD_WORD, NOTE_TEXT, WARN_TEXT, whyOf, timeChoices, WHY_KEYS, lengthOf, hoursOf, reachedPct, EXAMPLE_MONDAY } from '../src/lib/training/wochenplan-text.js';
+import { UNIT_NAME, UNIT_HINT, LOAD_WORD, NOTE_TEXT, WARN_TEXT, whyOf, timeChoices, WHY_KEYS, lengthOf, hmOf, hoursOf, reachedPct, EXAMPLE_MONDAY } from '../src/lib/training/wochenplan-text.js';
 import { mondayOf } from '../src/lib/training.js';
 
 describe('Wochenplan: the words', () => {
@@ -50,9 +50,10 @@ describe('Wochenplan: the words', () => {
   });
 
   it('writes minutes and hours, and the share of the goal', () => {
-    expect(lengthOf(45)).toEqual({ text: '{n} min', vars: { n: 45 } });
-    expect(lengthOf(120)).toEqual({ text: '{h} h|plan', vars: { h: 2 } });
-    expect(lengthOf(150).vars.h).toBe(2.5);
+    expect(lengthOf(45)).toEqual({ text: '{h} h|plan', vars: { h: '0:45' } }); // one way to write hours: H:MM (Noah «2a» 04.12.2026)
+    expect(lengthOf(120)).toEqual({ text: '{h} h|plan', vars: { h: '2:00' } });
+    expect(lengthOf(150).vars.h).toBe('2:30');
+    expect(hmOf(80)).toBe('1:20');
     expect(hoursOf(750)).toBe(12.5);
     expect(reachedPct(450, 15)).toBe(50);
     expect(reachedPct(5000, 15)).toBe(100);
