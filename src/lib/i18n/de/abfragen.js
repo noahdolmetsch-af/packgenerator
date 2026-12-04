@@ -455,6 +455,5 @@ export default {
   'Answered today': 'Heute beantwortet',
   'Morning round · one tap per question': 'Morgen-Runde · ein Tipp pro Frage',
   'Evening round · one tap per question': 'Abend-Runde · ein Tipp pro Frage',
-  'change, switch off, create your own': 'ändern, ausschalten, eigene anlegen',
   'Asks when a value stands out · up to {n} a day': 'Fragt, wenn ein Wert auffällt · bis {n} pro Tag',
 };
