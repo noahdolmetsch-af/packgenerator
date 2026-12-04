@@ -16,6 +16,7 @@
   import { WEBCAMS_KEY, camsOf } from './webcams.js';
   import { tourWeather, rainGear, tourDay, RIDE_FROM, RIDE_TO } from './zurtour.js';
   import { loadRain15 } from './regen15.js';
+import { degRange } from './grad.js';
   import { rainOnDay, rainWords } from './regenzeit.js'; // the one rain start time of the page
   import { localDay } from '../localday.js';
   import { daysTo } from '../touren.js';
@@ -88,7 +89,7 @@
     {#if w}
       <p class="zt-wx" data-zt-weather>
         {#if rainy}<CloudRain size={16} aria-hidden="true" />{cap(rainWords(story, t, hmLocal))}{:else}<Sun size={16} aria-hidden="true" />{t('dry')}{/if}
-        <span>· {num(w.tmin)}–{num(w.tmax)} °C{w.windMax != null ? ` · ${t('{kmh} km/h', { kmh: num(w.windMax) })}` : ''}</span>
+        <span>· {degRange(w.tmin, w.tmax, num)}{w.windMax != null ? ` · ${t('{kmh} km/h', { kmh: num(w.windMax) })}` : ''}</span>
       </p>
       {#if rainy}
         <p class="zt-gear" data-zt-gear><span>{t('Rain things')}</span><b class:ok={gearOk} class:miss={!gearOk}>{gearLine}</b></p>
