@@ -8,6 +8,7 @@
  * The ascent time is the figure of the SAC guide book (a guide value), the turnaround time stays your own entry in «Skitour planen».
  */
 import { crowKm, travelMin, ZURICH_HB } from '../vorschlaege/anreise.js';
+import { roadExtra, round5 } from './genauer.js';
 
 /** The SAC grades in order (1..13): the scale of the ski tours. */
 export const GRADES = ['L', 'L+', 'WS-', 'WS', 'WS+', 'ZS-', 'ZS', 'ZS+', 'S-', 'S', 'S+', 'SS-', 'SS'];
@@ -79,7 +80,8 @@ const placeOf = (home) => (home && Number.isFinite(Number(home.lat)) && Number.i
 /** The way to the start: { km, car, pt } crow km and the estimated minutes by car and by public transport (anreise.js), from home or Zurich. */
 export function wayOf(r, home) {
   const km = crowKm(placeOf(home), r.start);
-  return { km: Math.round(km), car: travelMin(km, 'car'), pt: travelMin(km, 'pt'), fromHome: !!home && Number.isFinite(Number(home.lat)) };
+  // Noah 04.12.2026 «1b»: still an estimate, a little slower for a start high up the valley (genauer.js roadExtra)
+  return { km: Math.round(km), car: round5(travelMin(km, 'car') + roadExtra(r.startM, 'car')), pt: round5(travelMin(km, 'pt') + roadExtra(r.startM, 'pt')), fromHome: !!home && Number.isFinite(Number(home.lat)) };
 }
 
 /* ---------- the filters (kept on this device) ---------- */

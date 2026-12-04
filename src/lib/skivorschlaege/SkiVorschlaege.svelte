@@ -27,6 +27,8 @@
   import { Check, ChevronRight, Download, ExternalLink, EyeOff, Info, Mountain, Shuffle, SlidersHorizontal, Sparkles, TriangleAlert, Car, TrainFront, Sun, Snowflake, Wind } from '@lucide/svelte';
   import Linie from './Linie.svelte';
   import SportWahl from './SportWahl.svelte';
+  import SkiKarte from './SkiKarte.svelte';
+  import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
   import { routesOf, gradeName, GRADES, GROUPS, HMS, AWAYS, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName } from './regeln.js';
   import { loadWetter, numbersOf } from './wetter.js';
   import { WISHES_KEY } from '../skiplan.js';
@@ -90,6 +92,17 @@
   const visited = $derived(visitedOf(bookOf($bookQ), trips));
   const ctx = $derived({ home, hidden: new Set(hidden), visited, usual: usualHm(trips) });
   const seed = $derived(`${today}|${shuffle}`);
+  // «genauer» (Noah 04.12.2026 «2a 3a»): your pace from your last ski tours, your numbers of the last days (read once, from Form und Erholung)
+  const pace = $derived(paceOf(trips));
+  let body = $state(null);
+  onMount(async () => {
+    try {
+      const f = await (await import('../form-data.js')).loadForm(today);
+      body = bodyOf({ ready: f.ready, table: f.table, today });
+    } catch {
+      /* without the numbers of the body the page stays as it is */
+    }
+  });
 
   const hero = $derived(routes ? heroOf(routes, flt, ctx, seed) : null);
   const groups = $derived(routes ? groupsOf(routes, flt, ctx, seed, new Set(hero ? [hero.id] : [])) : []);
@@ -108,6 +121,13 @@
     loadWetter(db, list).then((w) => live && (wx = w)).catch(() => {});
     return () => (live = false);
   });
+  // ---- «5a» the map of the suggestions: the routes of the suggestion of the day and the groups
+  let mapOpen = $state(false);
+  const pins = $derived(
+    [hero ? { r: hero, group: 'hero' } : null, ...groups.flatMap((g) => g.items.map((r) => ({ r, group: g.key })))]
+      .filter(Boolean)
+      .map(({ r, group }) => ({ id: r.id, peak: r.peak, alt: r.alt, lat: r.start[0], lon: r.start[1], line: r.line, group })),
+  );
   const numsOf = (r) => (wx ? numbersOf(wx.data, r, today) : null);
   const ageH = $derived(wx ? Math.floor((Date.now() - wx.at) / 36e5) : 0);
 
@@ -137,6 +157,15 @@
     if (x.key === 'hut') return t('The route starts at a hut: you need a night there.');
     if (x.key === 'road') return t('The start is on a pass: check the road yourself in winter.');
     return t('The start is at a lift: check the times and the price yourself.');
+  };
+  const DIR_TEXT = { N: 'North|vs', NE: 'Northeast|vs', E: 'East|vs', SE: 'Southeast|vs', S: 'South|vs', SW: 'Southwest|vs', W: 'West|vs', NW: 'Northwest|vs' };
+  const dirText = (d) => t(DIR_TEXT[d]);
+  const sessionText = (n) => (n === 0 ? t('Today|vs') : n === 1 ? t('Yesterday|vs') : t('{n} days ago|vs', { n }));
+  const freezeText = (r, f) => {
+    const k = freezeAgainst(r, f);
+    if (k === 'above') return t('The freezing level is above the peak ({m} m).', { m: fmt(f) });
+    if (k === 'below') return t('The freezing level is below the start ({m} m).', { m: fmt(f) });
+    return t('The freezing level is between the start and the peak ({m} m).', { m: fmt(f) });
   };
   const numLine = (n) => (n ? t('Fresh snow in the last 3 days: {cm} cm', { cm: Math.round(n.fresh3) }) : '');
 
@@ -268,10 +297,36 @@
     <h2 id="sv-time" class="sh">{t('Ascent and light')}</h2>
     <ul class="tl">
       <li><span>{t('Ascent after the SAC guide (a guide value)')}</span><b>{t('about {t}', { t: hText(r.min) })}</b></li>
+      {#if pace}<li data-sv-pace><span>{t('At your pace, moving, up and down')}</span><b>{t('about {t}', { t: hText(myMinOf(r, pace)) })}</b></li>{/if}
       {#if sn}<li><span>{t('Sunrise')} · {dayText(sn.day)}</span><b>{sn.rise}</b></li><li><span>{t('Sunset')} · {dayText(sn.day)}</span><b>{sn.set}</b></li>{/if}
     </ul>
+    {#if pace}<p class="age">{t('From your last {n} ski tours, up and down. The SAC figure is for the ascent only.', { n: pace.n })}</p>{/if}
     <p class="age">{t('Your turnaround time is your own entry in «Plan a ski tour».')}</p>
   </section>
+  {@const dirs = directionsOf(r)}
+  {@const n0 = numsOf(r)?.days?.[0]}
+  {@const cellM = numsOf(r)?.cellM}
+  <section class="card pad" aria-labelledby="sv-mtn" data-sv-mtn>
+    <h2 id="sv-mtn" class="sh">{t('On the mountain')}</h2>
+    <ul class="tl">
+      <li><span>{t('Start and peak')}</span><b>{fmt(r.startM)} m → {fmt(r.alt)} m</b></li>
+      {#if dirs}<li data-sv-dir><span>{t('Direction of the climb')}</span><b>{dirText(dirs.climb)}</b></li><li><span>{t('Last stretch to the summit')}</span><b>{dirText(dirs.summit)}</b></li>{/if}
+      {#if n0?.freezeM != null}<li data-sv-freeze><span>{freezeText(r, n0.freezeM)}</span></li>{/if}
+      {#if n0?.snowDepthCm != null}<li data-sv-depth><span>{t('Snow depth in the model')}</span><b>{t('{cm} cm at {m} m', { cm: n0.snowDepthCm, m: fmt(cellM ?? 0) })}</b></li>{/if}
+    </ul>
+    <p class="age">{t('The direction is the way the route runs, from the start to the peak, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.')}</p>
+  </section>
+  {#if body}
+    <section class="card pad" aria-labelledby="sv-body" data-sv-body>
+      <h2 id="sv-body" class="sh">{t('Your numbers of the last days')}</h2>
+      <ul class="tl">
+        {#if body.score != null}<li><span>{t('Readiness today')}</span><b>{t('{n} of 100', { n: body.score })}</b></li>{/if}
+        {#if body.hours > 0}<li><span>{t('Time moving, last 7 days')}</span><b>{t('{n} h|vs', { n: body.hours.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</b></li>{/if}
+        {#if body.daysSince != null}<li><span>{t('Last session of 30 minutes or more')}</span><b>{sessionText(body.daysSince)}</b></li>{/if}
+      </ul>
+      <p class="age">{t('These are your numbers from «Form and recovery». They do not say whether the tour suits you.')}</p>
+    </section>
+  {/if}
   <section class="card pad" aria-labelledby="sv-wx">
     <h2 id="sv-wx" class="sh">{t('The numbers of the next days')}</h2>
     {@render numbers(r)}
@@ -309,6 +364,7 @@
         <div class="hb">
           <div><h2 id="sv-hero"><a href="#/trips/vorschlaege/{hero.id}">{hero.peak} · {fmt(hero.alt)} m</a></h2><p class="sub">{hero.name}{hero.canton ? ` · ${hero.canton}` : ''}</p></div>
           {@render facts(hero)}
+          {#if pace}<p class="age" data-sv-pace-hero>{t('At your pace about {t} moving, up and down', { t: hText(myMinOf(hero, pace)) })}</p>{/if}
           <ul class="whyl">
             {#each reasonsOf(hero, ctx).slice(0, 3) as x (x.key)}<li><Check size={14} aria-hidden="true" />{reasonText(x)}</li>{/each}
           </ul>
@@ -339,6 +395,12 @@
         {/if}
       </section>
     {/each}
+
+    <details class="card pad kartebox" data-sv-map ontoggle={(e) => (mapOpen = e.currentTarget.open)}>
+      <summary><b>{t('Map of the suggestions')}</b> · <span class="n">{t('{n} suggestions', { n: pins.length })}</span></summary>
+      {#if mapOpen}<SkiKarte {pins} {home} />{/if}
+      <p class="hint"><Info size={14} aria-hidden="true" />{t('Tap a pin: the name, the way to the route and its line on the map.')}</p>
+    </details>
 
     <details class="card pad filters" data-sv-filters>
       <summary><b>{t('Filter|vs')}</b> · <span data-sv-filters-text>{filterLine}</span> <span class="n">{t('{n} routes', { n: found })}</span></summary>
@@ -405,6 +467,8 @@
   .tx small { color: var(--ink-3); overflow-wrap: break-word; }
   .way { display: flex; gap: 4px; align-items: center; }
   .tagn { justify-self: start; background: var(--ok-soft); color: var(--ok); font-size: var(--fs-tiny); font-weight: 700; padding: 1px 8px; border-radius: var(--r-pill); }
+  .kartebox summary { cursor: pointer; min-height: var(--tap); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+  .kartebox { margin-bottom: var(--sp-3); }
   .filters summary { cursor: pointer; min-height: var(--tap); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
   .filters .n { color: var(--ink-3); margin-left: auto; }
   .fg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: var(--sp-3); }
@@ -423,6 +487,7 @@
   .tl { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; }
   .tl li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .tl li:last-child { border: 0; }
+  .tl b { white-space: nowrap; text-align: right; }
   .warn { display: flex; gap: var(--sp-2); background: var(--warn-soft); color: var(--ink); border-radius: var(--r-3, 12px); padding: var(--sp-3); margin: var(--sp-3) 0; }
   .warn :global(svg) { flex: none; color: var(--warn); margin-top: 2px; }
   .next { display: flex; gap: 4px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }

@@ -29,7 +29,7 @@ export function ampelShows(trip, stats, today) {
  * dazu: { n, name } | null (things missing that belong with something on the list, `name` the first one; pack/dazu.js) }.
  * griff: { n, name } | null (things you reach for on the way that lie deep in a bag, `name` the first one; pack/griff.js).
  * tasche: { n, name } | null (things you keep putting into another bag than their usual one, `name` the first one; pack/taschelernen.js).
- * → [{ key, tone, text, vars, act }]  act = what a tap does ('pack' | 'weather' | 'bike' | 'power' | 'dazu' | 'griff' | 'tasche' | null)
+ * → [{ key, tone, text, vars, act }]  act = what a tap does ('pack' | 'weather' | 'place' | 'bike' | 'power' | 'dazu' | 'griff' | 'tasche' | null)
  */
 export function ampelRows({ trip, stats, today, forecast = false, wxGap = false, care = null, charged = null, dazu = null, griff = null, tasche = null }) {
   const rows = [];
@@ -42,7 +42,7 @@ export function ampelRows({ trip, stats, today, forecast = false, wxGap = false,
   rows.push({ key: 'pack', tone: packTone, text: pct >= 100 ? 'Everything is packed' : 'Packed {n} %', vars: { n: pct }, act: pct >= 100 ? null : 'pack' });
 
   // 2. weather
-  if (!forecast) rows.push({ key: 'weather', tone: 'none', text: 'No forecast for these days yet', vars: {}, act: null });
+  if (!forecast) rows.push({ key: 'weather', tone: 'none', text: 'No forecast for these days yet', vars: {}, act: 'place' });
   else if (wxGap) rows.push({ key: 'weather', tone: 'wait', text: 'The forecast differs from your list', vars: {}, act: 'weather' });
   else rows.push({ key: 'weather', tone: 'ok', text: 'The weather fits your list', vars: {}, act: null });
 
