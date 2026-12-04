@@ -13,6 +13,7 @@
   import { newAlbumPhoto } from '../album/fotos.js';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { KEY, daysOf, valueOf, addDay, patchDay, removeDay, winterCount } from './nebelmeer.js';
+  import Empty from '../ui/Empty.svelte';
   import { CloudFog, Plus, Pencil, Trash2, Camera, ChevronDown, ChevronUp } from '@lucide/svelte';
 
   /** How many days the shelf shows before «Show all». */
@@ -143,7 +144,7 @@
       </button>
     {/if}
   {:else}
-    <p class="quiet" data-shelf-empty>{t('No fog sea day yet. On a day with fog and sun above it, «Remember today» on Today saves it; you can also add a day here, with a photo.')}</p>
+    <div data-shelf-empty><Empty size="klein" text={t('No fog sea day yet. On a day with fog and sun above it, «Remember today» on Today saves it; you can also add a day here, with a photo.')} action={{ label: t('Add a day'), onclick: () => open() }} /></div>
   {/if}
 
   {#if form}

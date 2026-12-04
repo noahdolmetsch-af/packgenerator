@@ -11,7 +11,7 @@ Auftrag: Bündler und Koordinator 04.12. (bausteine-waechter.spec.js auch nach P
 - nichts
 
 ## Selbst entschieden
-- Die vier Sätze sind echte Funde, nicht still ausgenommen; mit diesem PR allein ist der Wächter darum rot, bis Noah entscheidet (Knopf oder Link an den Sätzen, oder ein Eintrag mit Grund in `LOSE_OFFEN`):
+- Die vier Sätze sind echte Funde und nicht still ausgenommen. Noah hat am 04.12.2026 «a» gewählt: sie bekommen einen Knopf oder Link, im selben PR (`docs/releases/leere-saetze-mit-knopf.md`). Eine Ausnahme-Liste gibt es nicht. Die Stellen:
   - `#/debrief/sammlung`: «Noch kein Nebelmeer-Tag. An einem Tag mit Nebel und Sonne darüber merkt …» (`NebelRegal.svelte`, der Knopf «Tag hinzufügen» steht im Kopf desselben Fachs).
   - `#/pack`: «Von Komoot, Garmin oder Strava: Distanz, Höhenmeter und eine Schätzung der Fahrzeit.» (`RouteCard.svelte`, darunter steht die Zeile «Passt hier»).
   - `#/pack`: «Nachtbrille: noch nicht in deinem Material» (`TourSky.svelte`, einzeilige Angabe an einer Zeile).

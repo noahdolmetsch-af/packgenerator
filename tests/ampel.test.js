@@ -33,7 +33,7 @@ describe('Tour-Ampel', () => {
 
   it('weather: grey without a forecast, yellow when it differs, green otherwise', () => {
     const w = (o) => row(ampelRows({ trip: trip('2026-11-10'), stats: stats(1, 2), today: '2026-11-05', ...o }), 'weather');
-    expect(w({ forecast: false })).toMatchObject({ tone: 'none', act: null });
+    expect(w({ forecast: false })).toMatchObject({ tone: 'none', act: 'place' }); // a line that stands without a way out is a dead end (Noah 04.12.2026 «a»): the tap opens the trip window with the start place
     expect(w({ forecast: true, wxGap: true })).toMatchObject({ tone: 'wait', act: 'weather' });
     expect(w({ forecast: true, wxGap: false })).toMatchObject({ tone: 'ok', act: null });
   });
