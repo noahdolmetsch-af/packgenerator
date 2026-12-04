@@ -215,6 +215,9 @@
       name,
     });
   }
+  // a closed fold builds its content only once it is opened (Seitengrösse: tests/e2e/seitengroesse.spec.js)
+  let doneOpen = $state(false);
+  let kindsOpen = $state(false);
   import PasstHier from '../lib/ui/PasstHier.svelte'; // «Wegweiser statt Katalog» PR 6
 </script>
 
@@ -310,8 +313,9 @@
 
   {#if view === 'list'}
     <!-- N17 «Erfüllte Träume»: the dreams you rode, once the debrief is done; a closed row at the bottom of the list (Noah 03.11.2026 «5a»); a tap opens the debrief -->
-    <details class="dr-done" data-dreams-done>
+    <details class="dr-done" data-dreams-done ontoggle={(e) => (doneOpen = e.currentTarget.open)}>
       <summary><Check size={16} aria-hidden="true" />{t('Fulfilled dreams')}<small class="num dr-cnt">{fulfilled.length}</small></summary>
+      {#if doneOpen}
       <p class="ich-hs" id="dr-done">{t('Dreams you rode. They count once the debrief is done.')}</p>
       {#if !fulfilled.length}
         <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} action={{ label: t('Trips|place'), href: '#/trips' }} />
@@ -327,6 +331,7 @@
           </li>
         {/each}
       </ul>
+      {/if}
       {/if}
     </details>
   {/if}
@@ -370,8 +375,9 @@
   </section>
 
   <section class="ich-sec" aria-labelledby="dr-kinds" data-kinds>
-    <details class="kfold">
+    <details class="kfold" ontoggle={(e) => (kindsOpen = e.currentTarget.open)}>
     <summary><span><b id="dr-kinds">{t('Kinds of tour')}</b> <small class="n num">{kinds.length}</small><small class="ich-hs">{t('Each kind suggests its months. Rename, delete or add your own.')}</small></span></summary>
+    {#if kindsOpen}
     <div class="card ich-body kinds">
       {#each kinds as k (k.key)}
         <GroupActions name={kindName(kinds, k.key, t)} count={countOf(k.key)} allowEmpty={!k.key.startsWith('own-')}
@@ -386,6 +392,7 @@
       </form>
       <p class="ich-help"><Pencil size={14} aria-hidden="true" /> {t('A new kind suggests May to September; change the months on each dream.')}</p>
     </div>
+    {/if}
     </details>
     <!-- idea 5: the dreams card in «Woche planen» can be hidden there and comes back here -->
     <label class="ck wk"><input type="checkbox" checked={!weekHidden} disabled={!$weekHideQ} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
