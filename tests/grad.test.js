@@ -1,3 +1,4 @@
+// Bereich: Wetter
 // «Wetter-Seite klarer»: a temperature range is one number when low and high are the same.
 import { describe, it, expect } from 'vitest';
 import { degRange } from '../src/lib/wetter/grad.js';
