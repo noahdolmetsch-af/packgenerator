@@ -6,7 +6,15 @@ import '@fontsource/inter/700.css';
 import '../app.css';
 import { mount } from 'svelte';
 import { lang, loadDe } from '../lib/i18n.svelte.js';
+import { codeOfHash } from '../lib/booking/gift.js';
 
 if (lang.v === 'de') await loadDe();
-const { default: Book } = await import('./Book.svelte');
-mount(Book, { target: document.getElementById('app') });
+// …/buchen/#g-<code> is a tennis voucher (Noah 03.12.2026), everything else is an offer
+const code = codeOfHash(location.hash);
+if (code) {
+  const { default: Gift } = await import('./Gift.svelte');
+  mount(Gift, { target: document.getElementById('app'), props: { code } });
+} else {
+  const { default: Book } = await import('./Book.svelte');
+  mount(Book, { target: document.getElementById('app') });
+}
