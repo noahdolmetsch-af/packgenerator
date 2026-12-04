@@ -240,6 +240,10 @@ function measure(phone) {
 
 /** Measure until two readings agree (the page may still fill from the database). */
 async function settle(page, phone) {
+  // Wait for the state, not the clock: a page that is still empty reads the same twice
+  // («0 page titles (h1)» once under load on Packen). Soft: a page with no title still gets reported.
+  await page.locator('h1:visible').first().waitFor({ timeout: 10_000 }).catch(() => {});
+  await expect(page.locator('main'), 'no loading text left').not.toContainText(/Lädt …|Loading …/, { timeout: 10_000 }).catch(() => {});
   let last = null;
   for (let i = 0; i < 6; i++) {
     await page.waitForTimeout(i ? 250 : 400);
