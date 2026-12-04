@@ -469,13 +469,13 @@
   }
   .izh h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .izh .btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .grp {
     margin: 0 0 12px;
@@ -641,7 +641,7 @@
     grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 2em;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .parts li + li {
     border-top: 1px solid var(--line);
@@ -724,7 +724,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 2px 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
   }
   .kv li > span:first-child,
@@ -744,7 +744,7 @@
   .tl {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     min-width: 0;
     max-width: 100%;
@@ -809,7 +809,7 @@
     min-width: 0;
   }
   .big {
-    font: 600 var(--fs-section) / 1.2 var(--font-body);
+    font: 700 var(--fs-section) / 1.2 var(--font-body);
   }
   .big small,
   .fp > div > small {
@@ -828,7 +828,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .jump {
     position: sticky;
@@ -854,7 +854,7 @@
     flex: none;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     border-radius: var(--r-ctl);
@@ -996,7 +996,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);
@@ -1011,7 +1011,7 @@
     cursor: default;
   }
   .sh-f .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 120px;
   }
 </style>

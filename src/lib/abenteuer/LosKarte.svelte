@@ -88,7 +88,7 @@
 <style>
   .pad { padding: var(--sp-3); }
   .los { display: grid; gap: var(--sp-2); }
-  h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-section); overflow-wrap: break-word; min-width: 0; }
+  h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-section); font-weight: 700; overflow-wrap: break-word; min-width: 0; }
   h2 :global(svg) { flex: none; color: var(--accent-ink); }
   .facts { margin: 0; color: var(--ink-2); overflow-wrap: break-word; }
   .go, .open { justify-self: start; }

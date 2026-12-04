@@ -80,6 +80,6 @@
     gap: 10px;
   }
   .acts .btn {
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
 </style>

@@ -157,7 +157,7 @@
   <form class="if-add" id="if-add" onsubmit={(e) => (e.preventDefault(), openAdd())}>
     <div class="if-row">
       <label class="if-field"><span class="sr">{t('Link')}</span><input class="inp" type="url" inputmode="url" bind:value={paste} placeholder={t('Paste a link, e.g. bikepacking.com/…')} /></label>
-      <button type="submit" class="btn hi"><Plus size={16} aria-hidden="true" />{t('Add link|insp')}</button>
+      <button type="submit" class="btn" class:hi={links.length > 0}><Plus size={16} aria-hidden="true" />{t('Add link|field')}</button>
     </div>
     <p class="if-hint">{t('On the phone also: in the browser «Share» › Pack Generator. The app gives no list; only your links are here.')}</p>
   </form>
@@ -186,7 +186,7 @@
   {/if}
 
   {#if !links.length}
-    <Empty icon={Compass} title={t('No links yet')} text={t('Keep a link to a rig, a packing list or a video. What you take over from it, the app shows you as a hint while packing.')} />
+    <Empty icon={Compass} title={t('No links yet')} text={t('Keep a link to a rig, a packing list or a video. What you take over from it, the app shows you as a hint while packing.')} action={{ label: t('Add link|insp'), onclick: () => document.querySelector('.if-add input')?.focus() }} />
   {:else if !shown.length}
     <p class="if-hint">{t('Nothing of this kind yet.')}</p>
   {:else}
@@ -333,7 +333,7 @@
   }
   @media (pointer: coarse) {
     .if-chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

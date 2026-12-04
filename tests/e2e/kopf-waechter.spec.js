@@ -28,7 +28,9 @@ export const GLEICHE_SEITE = [
   ['#/me', '#/me?wohnort'],
   ['#/auswerten/woche', '#/flow/review'],
   ['#/pack', '#/trips/pfad'], // beide tragen den Namen der Tour
+  ['#/pack/templates', '#/pack/templates?von=mitnehmen'], // «von=mitnehmen» merkt nur, unter welchem Reiter die Seite steht (Velos und Material › Mitnehmen)
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
+  ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/sk-'], // eine Seite, zwei Sportarten: der Umschalter «Mountainbike | Skitouren» wechselt die Ansicht, der Titel bleibt (PR 2001); «sk-» ist die Ski-Route, die es nicht mehr gibt
 ];
 /** Seiten ohne Stern: Heute, Favoriten selbst, eine Seite, die es ohne Tour nicht gibt. */
 export const OHNE_STERN = new Set(['#/', '#/quick', '#/tour/t']);
@@ -43,7 +45,6 @@ export const HOEHE_OFFEN = [
   '#/ride', // Unterwegs: Zustandszeile und die Knöpfe «Tour beenden» und «Notfall» stehen bewusst über dem Tournamen (Tour-Seite, Paket 3 «Bausteine»)
 ];
 export const STERN_OFFEN = [
-  '#/pack', // Tour-Seite: der Stern der Tour (FavStar) sitzt in der Zeile über dem Tournamen im Tour-Kopf; Paket «Bausteine» setzt ihn in die Titelzeile
   '#/ride', // Unterwegs: dasselbe Tour-Kopf-Bauteil (je nach Zustand der Tour sitzt der Stern schon richtig, darum nur ein Hinweis, wenn er behoben scheint)
 ];
 

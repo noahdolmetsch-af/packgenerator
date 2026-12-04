@@ -115,7 +115,7 @@
   }
   .wm-btn {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-content: center;
   }
   .wm-btn[aria-pressed='true'][data-way-up] {

@@ -179,7 +179,7 @@
     min-width: 0;
     display: grid;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     border: 0;
     background: none;
@@ -212,7 +212,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-wrap: break-word;
   }
   .vd-note :global(svg) {

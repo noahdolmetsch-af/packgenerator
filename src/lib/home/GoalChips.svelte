@@ -69,7 +69,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -114,7 +114,7 @@
   }
   .ge h2 {
     margin: 0;
-    font: 700 var(--fs-body) / 1.3 var(--font-body);
+    font: 700 var(--fs-card) / 1.3 var(--font-body);
   }
   .hint {
     margin: 2px 0 8px;
@@ -130,7 +130,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .ge label {
@@ -138,7 +138,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
 </style>

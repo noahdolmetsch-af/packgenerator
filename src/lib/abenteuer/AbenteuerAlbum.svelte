@@ -49,7 +49,7 @@
       {/each}
     </ul>
   {:else}
-    <Empty size="klein" text={t('Nothing kept this year yet. Keep a ride above and it lands here with its photo.')} />
+    <Empty size="klein" text={t('Nothing kept this year yet. Keep a ride above and it lands here with its photo.')} action={{ label: t('Keep an adventure'), onclick: () => document.getElementById('fk-h')?.scrollIntoView({ block: 'center' }) }} />
   {/if}
   {#if hidden > 0 && !older}<button type="button" class="more" onclick={() => (older = true)} data-album-older>{t('Show earlier years')} ({num(hidden)})</button>{/if}
   {#if lately.length}
@@ -67,7 +67,7 @@
   .pad { padding: var(--sp-3); }
   .al { display: grid; gap: var(--sp-2); }
   .top { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-  h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-section); }
+  h2 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-section); font-weight: 700; }
   h2 :global(svg) { flex: none; color: var(--accent-ink); }
   h3 { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); color: var(--ink-2); }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
@@ -77,8 +77,8 @@
   .tx b { overflow-wrap: break-word; }
   .tx small { color: var(--ink-3); }
   .tx .ag { color: var(--accent-ink); }
-  .more { justify-self: start; min-height: 44px; background: none; border: 0; color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+  .more { justify-self: start; min-height: var(--tap); background: none; border: 0; color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
   .lately { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .lately a { display: flex; gap: 8px; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+  .lately a { display: flex; gap: 8px; align-items: center; min-height: var(--tap); color: var(--ink); text-decoration: none; }
   .lately a span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 </style>

@@ -12,12 +12,30 @@ import { isKnown, keyOf, rangeOf } from './atlas.js';
 import { statusOf, lineOf, diffDays } from './atlas-view.js';
 import { raceTrips, addDay } from './race.js';
 import { stepsOf, dueOf, summary } from './countdown-lib.js';
+import { travelOf } from './travel-lib.js';
+import { biggestGaps } from './files.js';
+
+/** The longest stretch without a shop or water that is fine (km), until you set your own (Noah 02.12.2026 «4c»). */
+export const SUPPLY_KM = 80;
+export const supplyLimit = (stored = {}) => (Number(stored?.supplyKm) >= 10 ? Math.round(Number(stored.supplyKm)) : SUPPLY_KM);
+
+/**
+ * The supply check of a race of the app (Noah 02.12.2026 «1a 2a 3a 4c»): the longest stretch of the route without a shop,
+ * restaurant, petrol station or water (the same stops as «Dry stretches» of the route part), against your limit.
+ * → { state: 'noroute' | 'nostops' | 'ok' | 'gap', limit, km, fromKm, toKm } (km, fromKm, toKm only when the stops are known)
+ */
+export function supplyOf(routeKm, pois = [], limit = SUPPLY_KM) {
+  if (!routeKm) return { state: 'noroute', limit };
+  if (!pois.length) return { state: 'nostops', limit };
+  const g = biggestGaps(pois, routeKm, ['water'], 1)[0];
+  return { state: g.km > limit ? 'gap' : 'ok', limit, km: g.km, fromKm: g.fromKm, toKm: g.toKm };
+}
 
 /** The last day of a race: its start plus its days; '' without a start. */
 const endOf = (date, days) => (date ? addDay(date, Math.max(1, Number(days) || 1) - 1) : '');
 
 /** What is ready for a race of the app: route, packing list and the steps of the bike countdown. */
-export function prepOf(trip, stored = {}, today = '', t = (x) => x) {
+export function prepOf(trip, stored = {}, today = '', t = (x) => x, osm = []) {
   const route = stored.route ?? trip.route ?? null;
   const entries = Array.isArray(trip.entries) ? trip.entries : [];
   const steps = stepsOf(stored, t);
@@ -28,22 +46,25 @@ export function prepOf(trip, stored = {}, today = '', t = (x) => x) {
     total: entries.length,
     steps,
     sum: summary(steps, trip.startDate ?? '', today),
+    travel: travelOf(stored, trip, today),
+    supply: supplyOf(route?.km ? Math.round(route.km) : 0, [...(Array.isArray(stored.pois) ? stored.pois : []), ...osm], supplyLimit(stored)),
   };
 }
 
 /**
- * The coming races of both lists, by day (races without a day last). `atlas` = the rows of the race list.
+ * The coming races of both lists, by day (races without a day last). `atlas` = the rows of the race list; `osm` = the
+ * places from OpenStreetMap kept on this device, by trip id (they count for the supply check).
  * A row of the list that is already a race of the app is one item (kind 'app'); a row of a trip that is
  * not marked as a race yet stays a row of the list with `trip` set, so «Vorbereiten» only marks it.
  */
-export function comingItems({ trips = [], races = {}, atlas = [], today = '', t = (x) => x } = {}) {
+export function comingItems({ trips = [], races = {}, atlas = [], today = '', t = (x) => x, osm = {} } = {}) {
   const items = [];
   const used = new Set();
   for (const trip of raceTrips(trips, races, today).coming) {
     const stored = races[trip.id] ?? {};
     const row = atlas.find((r) => !used.has(keyOf(r)) && isKnown(r, [trip])) ?? null;
     if (row) used.add(keyOf(row));
-    const prep = prepOf(trip, stored, today, t);
+    const prep = prepOf(trip, stored, today, t, osm[trip.id] ?? []);
     const mark = stored.atlas ?? {};
     items.push({
       key: trip.id,

@@ -36,6 +36,8 @@
   const n = $derived(min ?? tpl?.minutes ?? 20);
   const start = $derived(tpl ? tplStart(tpl, n) : { minutes: n, bowl: { mode: 'none' }, sound: undefined, endSound: undefined, art: null, tplId: null, name: null });
 
+  // «Ohne Ende»: a template without an end starts without a time until a duration is tapped
+  const openNow = $derived(!!start.open && min == null);
   $effect(() => {
     if (dlg && !dlg.open) {
       min = null;
@@ -44,7 +46,7 @@
   });
   const close = () => dlg?.open && dlg.close();
   function go() {
-    const plan = start;
+    const plan = { ...start, open: openNow };
     close();
     beginMed(actId, data, plan);
   }
@@ -70,15 +72,15 @@
       <button type="button" class="x" aria-label={t('Close')} onclick={close}><X size={20} aria-hidden="true" /></button>
     </div>
 
-    <button type="button" class="btn hi go" onclick={go} data-start="sheet"><Play size={24} aria-hidden="true" />{t('Now {n} min', { n })}</button>
+    <button type="button" class="btn hi go" onclick={go} data-start="sheet"><Play size={24} aria-hidden="true" />{openNow ? t('Now · no end') : t('Now {n} min', { n })}</button>
 
     <div class="chips" role="group" aria-label={t('Duration')}>
       {#each MED_DURATIONS as m (m)}
-        <button type="button" class="chip num" class:on={n === m} aria-pressed={n === m} onclick={() => (min = m)} data-min-chip={m}>{m}</button>
+        <button type="button" class="chip num" class:on={!openNow && n === m} aria-pressed={!openNow && n === m} onclick={() => (min = m)} data-min-chip={m}>{m}</button>
       {/each}
     </div>
     <label class="own"><span>{t('or free:')}</span><input class="inp num" type="number" inputmode="numeric" min="1" max="600" value={n} oninput={(e) => typed(e.currentTarget.value)} data-min-own /><span>{t('minutes')}</span></label>
-    <p class="line">{startLine(tpl && min != null && min !== tpl.minutes ? { ...start, name: null, like: start.name } : start)}</p>
+    <p class="line">{startLine(tpl && min != null && min !== tpl.minutes ? { ...start, open: false, name: null, like: start.name } : start)}</p>
 
     <ul class="rows">
       <li>
@@ -152,7 +154,7 @@
   }
   .chip {
     min-width: 50px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
@@ -177,7 +179,7 @@
   }
   .own .inp {
     width: 96px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     text-align: right;
     font-weight: 600;
   }

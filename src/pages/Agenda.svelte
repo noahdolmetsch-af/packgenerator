@@ -715,7 +715,7 @@
   .form select,
   .form textarea,
   .add > input {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);
@@ -907,7 +907,7 @@
     margin: 14px 0 0;
   }
   .donebox summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-size: var(--fs-small);

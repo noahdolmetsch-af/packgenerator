@@ -365,7 +365,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -412,7 +412,7 @@
     margin-top: 14px;
   }
   .acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* GPX-Weg: a ride saved in this visit */
   .rides li.fresh {
@@ -455,7 +455,7 @@
     gap: 2px;
   }
   .schip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 2px 10px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -469,7 +469,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -535,7 +535,7 @@
     background: var(--ink);
   }
   .more-rides {
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 0 0;
   }
   .rides li.off .rv-t {

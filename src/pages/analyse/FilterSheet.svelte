@@ -143,7 +143,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .sub,
   .note {
@@ -153,7 +153,7 @@
   }
   h3 {
     margin: 0 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   section {
     padding: 12px 0;
@@ -199,7 +199,7 @@
   }
   @media (pointer: coarse) {
     .chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .lk {

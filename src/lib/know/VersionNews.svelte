@@ -102,7 +102,7 @@
 
 <style>
   .vn-picbtn {
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 0 0;
     padding: 0 4px;
     border: 0;
@@ -188,7 +188,7 @@
     margin: 0 0 8px;
   }
   .vn-more summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     color: var(--ink-2);
@@ -225,7 +225,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 0;
     box-sizing: border-box;
     color: var(--ink);
@@ -293,7 +293,7 @@
     .vn-small a {
       display: flex;
       align-items: center;
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .vn-small a:hover {

@@ -310,7 +310,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -346,7 +346,7 @@
   }
   .main {
     display: block;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }
@@ -381,7 +381,7 @@
     .mainc .rowacts > :global(.btn:not(.dots)) {
       flex: none;
       min-width: 0;
-      min-height: 44px;
+      min-height: var(--tap);
       padding-inline: 10px;
       font-size: var(--fs-small);
     }

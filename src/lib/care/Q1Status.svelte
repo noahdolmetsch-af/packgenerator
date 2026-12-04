@@ -74,7 +74,7 @@
   }
   .qh h3 {
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .grow {
     flex: 1;
@@ -139,7 +139,7 @@
     border-top: 1px solid var(--line);
   }
   .lnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;

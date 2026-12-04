@@ -184,7 +184,7 @@
                       <input class="inp" bind:value={editName} aria-label={t('Name')} autofocus onblur={endEdit} />
                     </form>
                   {:else}
-                    <span class="grow nm" class:done={w.doneDay}><b>{w.name}</b>{#if w.doneDay}<small class="num">{t('done on {day}', { day: shortDay(w.doneDay) })}</small>{/if}</span>
+                    <span class="grow nm" class:done={w.doneDay}><b>{w.name}</b>{#if w.routeId}{' '}<a href="#/trips/vorschlaege/{w.routeId}" data-wish-route>{t('To the route')}</a>{/if}{#if w.doneDay}<small class="num">{t('done on {day}', { day: shortDay(w.doneDay) })}</small>{/if}</span>
                   {/if}
                   <span class="acts">
                     {#if editing !== w.id}<button type="button" class="ib" aria-label={t('Rename {name}', { name: w.name })} onclick={() => startEdit(w)}><Pencil size={16} aria-hidden="true" /></button>{/if}
@@ -199,6 +199,7 @@
             <input class="inp grow" bind:value={wishName} maxlength="80" placeholder={t('e.g. {x}', { x: 'Piz Beispiel' })} aria-label={t('New wish tour')} data-wish-new />
             <button type="submit" class="btn"><Plus size={16} aria-hidden="true" />{t('Add')}</button>
           </form>
+          <p class="sk-quiet" data-wish-suggest><a href="#/trips/vorschlaege/ski">{t('Find wish tours in the tour suggestions')}</a></p>
         </section>
 
         <section class="surf sk-pad box" aria-labelledby="wk-h" data-season="weeks">
@@ -304,7 +305,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
   }
   .wl li:last-child,
@@ -351,7 +352,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -364,11 +365,11 @@
     gap: 8px;
   }
   .add .inp {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .dt {
     width: 9.5em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .big {
     font-weight: 600;

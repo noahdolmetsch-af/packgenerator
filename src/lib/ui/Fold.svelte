@@ -24,7 +24,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 0;
     box-sizing: border-box;
     cursor: pointer;

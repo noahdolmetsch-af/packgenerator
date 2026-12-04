@@ -252,7 +252,7 @@
   }
   h2 {
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sd {
     flex: 1;
@@ -424,7 +424,7 @@
     flex-direction: column;
     gap: 4px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 12px;
     border: 0;
     border-radius: inherit;

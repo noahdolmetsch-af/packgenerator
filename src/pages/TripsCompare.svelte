@@ -162,7 +162,7 @@
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 6px 12px;
     border: 1px solid var(--line);
@@ -254,7 +254,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .hs {
     margin: 2px 0 8px;
@@ -290,7 +290,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
   }

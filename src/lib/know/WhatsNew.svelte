@@ -97,9 +97,10 @@
   .newsfold[open] > summary {
     background: var(--paper-2);
   }
-  h2 {
+  .lrow h2.t {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
+    font-weight: 600;
   }
   .in {
     padding: 0 12px 8px;
@@ -148,7 +149,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     border-top: 1px solid var(--line);
     box-sizing: border-box;
@@ -166,7 +167,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -8px 0;
     color: var(--ink);
     text-decoration: none;
@@ -188,7 +189,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
   }

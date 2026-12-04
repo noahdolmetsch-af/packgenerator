@@ -213,7 +213,7 @@
       margin: -10px -4px;
     }
     a.tx {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

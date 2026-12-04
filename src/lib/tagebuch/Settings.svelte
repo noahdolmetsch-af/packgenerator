@@ -283,7 +283,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .tbs-tags li + li {
     border-top: 1px solid var(--line);

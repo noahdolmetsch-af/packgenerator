@@ -99,7 +99,7 @@
 </form>
 
 {#if !open}
-  <Empty title={t('No open to-dos')} text={t('Write one above. It waits in the list, and you can give it a day when it is time.')} />
+  <Empty title={t('No open to-dos')} text={t('Write one above. It waits in the list, and you can give it a day when it is time.')} action={{ label: t('Add a to-do'), onclick: () => document.getElementById('td-new')?.focus() }} />
 {/if}
 
 {#each GROUPS as k (k)}
@@ -212,7 +212,7 @@
   .what {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     display: grid;
     align-content: center;
     gap: 1px;
@@ -228,7 +228,7 @@
   }
   .tod {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 0;
     background: none;
@@ -240,7 +240,7 @@
     margin: 4px 0 0;
   }
   .notes summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     gap: 6px;

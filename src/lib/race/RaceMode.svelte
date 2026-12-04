@@ -345,7 +345,7 @@
     font: 700 var(--fs-title) var(--font-body);
   }
   .rm :global(.rm-tap) {
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-title);
   }
 </style>

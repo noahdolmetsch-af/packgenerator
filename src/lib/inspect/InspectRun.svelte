@@ -408,7 +408,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .val {
     display: flex;
@@ -419,7 +419,7 @@
   }
   .val .inp {
     width: 6rem;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .vs {
     padding: 2px 8px;
@@ -448,7 +448,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;
@@ -474,7 +474,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 2px 0 0;
     padding: 0;
     border: 0;
@@ -542,7 +542,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .err {
     color: var(--bad);
@@ -583,7 +583,7 @@
     margin: 6px 0 14px;
   }
   .rb-tool {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;

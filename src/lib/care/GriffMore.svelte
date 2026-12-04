@@ -83,7 +83,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     color: inherit;
     text-decoration: none;
   }
@@ -92,7 +92,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ev {
     width: 6rem;

@@ -171,7 +171,7 @@
     <div class="lay">
       <div class="col">
         <Sec id="soon-h" title={t('Soon within reach')} sub={t('from 80 %')}>
-          {#if soon.length}<MsRows list={soon} {label} title={titleOf} />{:else}<Empty text={t('Nothing at 80 % yet. The next stars are under «All».')} />{/if}
+          {#if soon.length}<MsRows list={soon} {label} title={titleOf} />{:else}<Empty text={t('Nothing at 80 % yet. The next stars are under «All».')} action={{ label: t('To Active'), href: '#/flow' }} />{/if}
         </Sec>
 
         {#if perAct.length}
@@ -292,7 +292,7 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;
@@ -378,7 +378,7 @@
   .fold > summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     cursor: pointer;
   }
@@ -412,7 +412,7 @@
   .tune summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     cursor: pointer;
   }
@@ -447,19 +447,19 @@
   }
   .ti input {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tc {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tc input {
     width: 20px;
     height: 20px;
   }
   .tb {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

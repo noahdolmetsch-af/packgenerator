@@ -89,7 +89,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .sk-ctx {
     margin: 2px 0 0;
@@ -117,7 +117,7 @@
   }
   .sk-f .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .sk-lbl {
     font-weight: 600;
@@ -147,7 +147,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-weight: 600;
   }
@@ -160,7 +160,7 @@
     border-top: 1px solid var(--line);
   }
   .sk-tx {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

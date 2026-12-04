@@ -67,7 +67,7 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-3) var(--sp-4);
     border: 0;
     background: none;
@@ -118,7 +118,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: var(--sp-2) var(--sp-4);
     color: var(--ink);
     text-decoration: none;

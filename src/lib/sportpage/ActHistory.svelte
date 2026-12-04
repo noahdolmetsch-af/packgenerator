@@ -117,7 +117,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 2px var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .d {

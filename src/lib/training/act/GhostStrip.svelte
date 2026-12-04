@@ -44,7 +44,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius-card);

@@ -106,7 +106,7 @@
   }
   h2 {
     margin: 2px 0 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .x {
     display: grid;
@@ -181,7 +181,7 @@
   }
   .fade input {
     flex: 1;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .bar {
     display: flex;

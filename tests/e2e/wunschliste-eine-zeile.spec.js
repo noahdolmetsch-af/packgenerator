@@ -37,7 +37,7 @@ test('Wishlist - one row of buttons per wish, the wait is in the menu, the chip 
   if (phone(info)) {
     // the thumb button: «Wunsch» here, «Teil» on the inventory
     await expect(page.locator('.daumen .addb')).toContainText('Wunsch');
-    await expect(page.locator('.daumen .addb')).toHaveAccessibleName('Wunsch hinzufügen');
+    await expect(page.locator('.daumen .addb')).toHaveAccessibleName('Neuer Wunsch');
     await page.goto('./#/gear');
     await expect(page.locator('.daumen .addb')).toContainText('Teil');
   }

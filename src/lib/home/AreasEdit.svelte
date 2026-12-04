@@ -103,7 +103,7 @@
   }
   h3 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   h4 {
     margin: 12px 0 4px;
@@ -153,6 +153,6 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

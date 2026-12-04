@@ -17,9 +17,14 @@
   import { weekLoads, loadsOf, WEEKS } from './weeks.js';
   import { watchQ } from '../../flow/uhrquelle.js';
   import { withWatch } from '../../flow/uhreinheiten.js';
+  import { hrefOfActId, watchTitle } from '../../flow/uhrkurve.js';
+  import { actName } from '../../flow/ui.svelte.js';
+  import { liveQuery } from 'dexie';
+  import { db } from '../../db.js';
   import { localDay } from '../../localday.js';
 
   let { acts = [], today = '' } = $props();
+  const myActsQ = liveQuery(() => db.flowActs.toArray());
   const watchStore = watchQ(shiftDay(mondayOf(localDay()), -7 * WEEKS));
   const watch = $derived($watchStore ?? null);
   // Strava activities and the watch's own workouts together; the load comes from the activities (the watch's have none)
@@ -67,7 +72,7 @@
       <ul class="shl acts">
         {#each list as a (a.id)}
           {#if a.fromWatch}
-            <li data-from-watch><span>{a.name || t('Activity')} · {dm(a.day)} · {t('from the watch')}</span><b class="num">–</b></li>
+            <li data-from-watch><a href={hrefOfActId(a.id)}><span>{watchTitle({ name: a.name, type: a.exType, km: a.exKm }, $myActsQ ?? [], actName, t('Activity')).title} · {dm(a.day)} · {t('from the watch')}</span><b class="num">–</b></a></li>
           {:else}
             <li><a href="#/flow/training/a/{encodeURIComponent(a.id)}"><span>{stravaName(a.name) || t('Activity')} · {dm(a.day)}</span><b class="num">{num(Math.round(loads.get(a.id) ?? 0))}</b></a></li>
           {/if}

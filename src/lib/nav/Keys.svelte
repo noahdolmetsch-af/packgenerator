@@ -74,7 +74,7 @@
   h3 {
     margin: 0 0 6px;
     color: var(--ink);
-    font: 500 var(--fs-body) / 1.3 var(--font-body);
+    font: 500 var(--fs-card) / 1.3 var(--font-body);
   }
   dl {
     margin: 0;
@@ -84,7 +84,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-3);
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .kr + .kr {
     border-top: 1px solid var(--line);

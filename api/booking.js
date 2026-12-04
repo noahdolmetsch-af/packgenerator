@@ -11,6 +11,8 @@
  *   GET  ?step=mine&id=…&b=…&key=…                → { booking, offer } (the person's own booking)
  *   POST ?step=cancel { id, b, key }              → { ok } up to cancelHours before
  *   POST ?step=wish { id, venues, wishes, kids, kidNames, source, name, contact, note } → { booking } (offers in mode «wish»: no fixed times)
+ *   GET  ?step=gift&code=…                        → { gift } (a tennis voucher: what it is, its state; never contacts)
+ *   POST ?step=giftRedeem { code, venues, wishes:[{day,part}], name, contact, note } → { redeemed } (once; nothing is booked)
  * The owner (Authorization: Bearer <owner key>):
  *   POST ?step=create { offer }                   → { id, owner } (the key is shown only once)
  *   POST ?step=save { id, offer }                 → { offer }
@@ -18,21 +20,32 @@
  *   POST ?step=cancel { id, b }                   → { ok } any time
  *   POST ?step=answer { id, b, decision, pick? }  → { booking } decision «confirm» or «decline» (requests only; a wish request confirms with pick = the number of the wish time)
  *   POST ?step=cancelSlot { id, slot }            → { bookings } (the ones that were cancelled)
+ *   POST ?step=giftCreate { id, gift }            → { gift, code } (the code is shown only once; the server keeps its hash)
+ *   GET  ?step=gifts&id=…                         → { gifts } of the offer, with the requests
+ *   POST ?step=giftAnswer { id, gift, at, venue } → { gift } (the time Noah booked)
+ *   POST ?step=giftRevoke { id, gift, revoked }   → { gift } (take back an open voucher, or give it back)
+ *   POST ?step=giftRemove { id, gift }            → { ok } (the voucher and the person's data are deleted)
  *
  * Storage keys: bk:o:<id> the offer (with the owner key's hash), bk:n:<id>:<slot> booked places,
  * bk:b:<id> a hash of the bookings, bk:p:<pend> a waiting online booking (1 hour), bk:s:<session>
  * the booking of a payment, bk:c:<day> offers created that day (at most 30).
+ * Tennis vouchers: bk:vl:<offer> a hash id → voucher, bk:v:<hash of the code> → «offer|id»,
+ * bk:vr:<id> set when redeemed (the lock that makes it once), bk:gc:<day> vouchers made that day,
+ * bk:gf:<hour> failed look-ups that hour (a brake against guessing).
  * Environment: KV_REST_API_URL / KV_REST_API_TOKEN (needed); for online payment also PAY_MODE=test
  * and STRIPE_SECRET_KEY (a test key). Values only in the Vercel project «packgen».
  */
 import { route, json, redisEnv, needStore, ApiError } from './_lib/core.js';
 import { jsonBody, safeReturn, hash, randomKey, bearer } from './_lib/oauth.js';
 import { payEnv, isTestKey, CURRENCY } from './_lib/pay.js';
+import { cleanGift, cleanRedeem, cleanBooked, publicGift, ownerGift, giftState, giftStale, zurichDay, GIFT_CODE, GIFT_ID, GIFT_MAX_PER_OFFER } from './_lib/voucher.js';
 import { cleanOffer, publicOffer, holdsPlace, ANSWER_HOURS, cleanPerson, cleanWish, slotOf, typeOf, canCancel, bookable, stale, bookingForm, zurichMs, ID, MAX_BOOKINGS } from './_lib/booking.js';
 
 export const STRIPE = 'https://api.stripe.com/v1';
 const CREATE_PER_DAY = 30;
 const WISH_PER_DAY = 40;
+const GIFT_PER_DAY = 40;
+const GIFT_FAILS_PER_HOUR = 200;
 const PEND_TTL = 60 * 60;
 
 export function makeHandler({ env = () => ({ ...payEnv(), ...redisEnv() }), doFetch = (...a) => fetch(...a), now = () => Date.now(), newKey = randomKey } = {}) {
@@ -89,6 +102,29 @@ export function makeHandler({ env = () => ({ ...payEnv(), ...redisEnv() }), doFe
     const left = Number(await s.cmd('DECRBY', `bk:n:${offer.id}:${b.slot}`, 1));
     if (left < 0) await s.cmd('SET', `bk:n:${offer.id}:${b.slot}`, 0);
   }
+  /* ---------- tennis vouchers ---------- */
+  async function giftByCode(s, code) {
+    const hour = Math.floor(now() / 3600_000);
+    if (Number((await s.get(`bk:gf:${hour}`)) ?? 0) > GIFT_FAILS_PER_HOUR) throw new ApiError(429, 'too_many', 'Too many tries. Try again later.');
+    const ref = typeof code === 'string' && GIFT_CODE.test(code) ? await s.get(`bk:v:${hash(code)}`) : null;
+    const [offerId, id] = String(ref ?? '').split('|');
+    const raw = ref ? await s.cmd('HGET', `bk:vl:${offerId}`, id) : null;
+    if (!raw) {
+      const n = Number(await s.cmd('INCR', `bk:gf:${hour}`));
+      if (n === 1) await s.expire(`bk:gf:${hour}`, 7200);
+      throw new ApiError(404, 'not_found', 'This voucher does not exist (any more).');
+    }
+    return { offer: await load(s, offerId), gift: JSON.parse(raw) };
+  }
+  async function giftOfOwner(s, request, body) {
+    const offer = await load(s, body.id);
+    owns(request, offer);
+    const raw = typeof body.gift === 'string' && GIFT_ID.test(body.gift) ? await s.cmd('HGET', `bk:vl:${offer.id}`, body.gift) : null;
+    if (!raw) throw new ApiError(404, 'not_found', 'This voucher does not exist (any more).');
+    return { offer, gift: JSON.parse(raw) };
+  }
+  const saveGift = (s, offer, gift) => s.cmd('HSET', `bk:vl:${offer.id}`, gift.id, JSON.stringify(gift));
+
   const needStripe = (cfg) => {
     if (cfg.mode !== 'test' || !isTestKey(cfg.stripeKey)) throw new ApiError(503, 'pay_not_set_up', 'Online payment is not set up yet. Pay on site, or ask the owner.');
   };
@@ -134,6 +170,31 @@ export function makeHandler({ env = () => ({ ...payEnv(), ...redisEnv() }), doFe
           const slot = slotOf(offer, b.slot);
           if (!slot) throw new ApiError(404, 'not_found', 'This booking does not exist (any more).');
           return json(request, 200, { booking: { ...own(offer, slot, b, q('key')), canCancel: canCancel(offer, slot, now()) }, offer: publicOffer(offer, {}, 0) });
+        }
+        if (step === 'gift') {
+          const { offer, gift } = await giftByCode(s, q('code'));
+          return json(request, 200, { gift: publicGift(gift, offer, zurichDay(now())) });
+        }
+        if (step === 'gifts') {
+          const offer = await load(s, q('id'));
+          owns(request, offer);
+          const today = zurichDay(now());
+          const flat = (await s.cmd('HGETALL', `bk:vl:${offer.id}`)) ?? [];
+          const list = [];
+          for (let i = 0; i + 1 < flat.length; i += 2) {
+            try {
+              const g = JSON.parse(flat[i + 1]);
+              if (giftStale(g, today)) {
+                await s.cmd('HDEL', `bk:vl:${offer.id}`, g.id);
+                await s.del(`bk:v:${g.h}`);
+                await s.del(`bk:vr:${g.id}`);
+              } else list.push(ownerGift(g, today));
+            } catch {
+              /* a broken entry is skipped */
+            }
+          }
+          list.sort((a, b) => b.created - a.created);
+          return json(request, 200, { gifts: list });
         }
         if (step === 'confirm') {
           needStripe(cfg);
@@ -293,6 +354,67 @@ export function makeHandler({ env = () => ({ ...payEnv(), ...redisEnv() }), doFe
           b.answered = now();
           await s.cmd('HSET', `bk:b:${offer.id}`, b.id, JSON.stringify(b));
           return json(request, 200, { booking: forOwner(offer, b) });
+        }
+
+        if (step === 'giftCreate') {
+          const offer = await load(s, body.id);
+          owns(request, offer);
+          const today = zurichDay(now());
+          const c = cleanGift(body.gift, offer, today);
+          if (c.error) throw new ApiError(400, c.error, 'This voucher is not complete.');
+          if (Number(await s.cmd('HLEN', `bk:vl:${offer.id}`)) >= GIFT_MAX_PER_OFFER) throw new ApiError(409, 'too_many', 'This offer has too many vouchers.');
+          const n = Number(await s.cmd('INCR', `bk:gc:${today}`));
+          if (n === 1) await s.expire(`bk:gc:${today}`, 86400 * 2);
+          if (n > GIFT_PER_DAY) throw new ApiError(429, 'too_many', 'Too many new vouchers today. Try again tomorrow.');
+          const code = newKey(18);
+          const id = newKey(9).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8).padEnd(8, '0');
+          const gift = { ...c.gift, id, h: hash(code), created: now() };
+          await s.set(`bk:v:${gift.h}`, `${offer.id}|${id}`);
+          await saveGift(s, offer, gift);
+          return json(request, 200, { gift: ownerGift(gift, today), code });
+        }
+
+        if (step === 'giftRedeem') {
+          const { offer, gift } = await giftByCode(s, body.code);
+          const today = zurichDay(now());
+          const state = giftState(gift, today);
+          if (state === 'expired') throw new ApiError(409, 'gift_expired', 'This voucher is not valid any more.');
+          if (state === 'revoked') throw new ApiError(409, 'gift_revoked', 'This voucher was taken back.');
+          if (state !== 'open') throw new ApiError(409, 'gift_used', 'This voucher has already been redeemed.');
+          const c = cleanRedeem(body, offer, gift, now());
+          if (c.error) throw new ApiError(400, c.error, c.error === 'bad_person' ? 'Please enter your name and a phone number or e-mail.' : 'Please check the places and the days.');
+          // the lock: only the first one gets through, even when two people open the link at once
+          if ((await s.cmd('SET', `bk:vr:${gift.id}`, '1', 'NX')) !== 'OK') throw new ApiError(409, 'gift_used', 'This voucher has already been redeemed.');
+          gift.redeemed = c.redeem;
+          await saveGift(s, offer, gift);
+          return json(request, 200, { redeemed: { name: c.redeem.name, venues: c.redeem.venues, wishes: c.redeem.wishes } });
+        }
+
+        if (step === 'giftAnswer') {
+          const { offer, gift } = await giftOfOwner(s, request, body);
+          if (!gift.redeemed) throw new ApiError(409, 'not_redeemed', 'This voucher is not redeemed yet.');
+          const c = cleanBooked(body);
+          if (c.error) throw new ApiError(400, c.error, 'Please check the day and the time.');
+          gift.booked = { ...c.booked, made: now() };
+          await saveGift(s, offer, gift);
+          return json(request, 200, { gift: ownerGift(gift, zurichDay(now())) });
+        }
+
+        if (step === 'giftRevoke') {
+          const { offer, gift } = await giftOfOwner(s, request, body);
+          if (gift.redeemed) throw new ApiError(409, 'gift_used', 'This voucher has already been redeemed.');
+          if (body.revoked) gift.revoked = true;
+          else delete gift.revoked;
+          await saveGift(s, offer, gift);
+          return json(request, 200, { gift: ownerGift(gift, zurichDay(now())) });
+        }
+
+        if (step === 'giftRemove') {
+          const { offer, gift } = await giftOfOwner(s, request, body);
+          await s.cmd('HDEL', `bk:vl:${offer.id}`, gift.id);
+          await s.del(`bk:v:${gift.h}`);
+          await s.del(`bk:vr:${gift.id}`);
+          return json(request, 200, { ok: true });
         }
 
         if (step === 'cancelSlot') {

@@ -271,7 +271,7 @@
   }
   .lk {
     margin-right: auto;
-    min-height: 44px;
+    min-height: var(--tap);
     background: none;
     border: 0;
     padding: 0;

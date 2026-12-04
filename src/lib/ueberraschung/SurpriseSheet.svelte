@@ -166,7 +166,7 @@
     display: grid;
     gap: 2px;
     text-align: left;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 12px;
@@ -187,7 +187,7 @@
     display: flex;
     gap: 8px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 12px;
   }
   .sr-out {

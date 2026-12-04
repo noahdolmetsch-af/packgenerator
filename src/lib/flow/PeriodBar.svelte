@@ -90,7 +90,7 @@
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-md, 12px);
     background: var(--card, var(--bg));

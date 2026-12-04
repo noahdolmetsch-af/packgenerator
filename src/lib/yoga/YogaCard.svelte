@@ -196,6 +196,8 @@
     gap: 4px 12px;
   }
   .yg-hl h2 {
+    font-size: var(--fs-card);
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -251,7 +253,7 @@
     gap: 8px;
   }
   .yg-acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   .yg-h3 {
@@ -310,7 +312,7 @@
     color: var(--ink-2);
   }
   .yg-form .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
     font-weight: 400;
   }
@@ -321,6 +323,6 @@
   }
   .yg-add {
     margin-top: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

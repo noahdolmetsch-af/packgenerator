@@ -147,7 +147,7 @@
   const source = $derived(wxSource(trip));
   const perDay = $derived.by(() => {
     const r = trip.route;
-    if (r?.km) return [`${num(Math.round(r.km / days))} km`, r.gainM ? `${num(Math.round(r.gainM / days))} ${t('m up|short')}` : null, trip.hours ? t('{n} h', { n: num(trip.hours) }) : null].filter(Boolean).join(' · ');
+    if (r?.km) return [`${num(Math.round(r.km / days))} km`, r.gainM ? `${num(Math.round(r.gainM / days))} ${t('m up|short')}` : null, trip.hours ? t('planned {n} h', { n: num(trip.hours) }) : null].filter(Boolean).join(' · ');
     return trip.hours ? t('{n} h per day', { n: num(trip.hours) }) : t('Duration not set');
   });
   const tpl = $derived(templates.find((x) => x.id === trip.templateId) ?? null);
@@ -771,14 +771,14 @@
   .core-m { flex: 1 1 100%; order: 3; margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .core-all { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); }
   /* one quiet line before the list: the weather and the onion; a tap goes to the conditions below the list */
-  .core-w { flex: 1 1 100%; order: 4; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }
+  .core-w { flex: 1 1 100%; order: 4; display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }
   .core-w span { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .core-w :global(svg) { flex: none; color: var(--ink-3); }
   @media (hover: hover) { .core-w:hover { color: var(--ink); } }
   .jump-sheet { max-width: 460px; }
   .jump-all { list-style: none; margin: 0; padding: 0; display: grid; }
   .jump-all li + li { border-top: 1px solid var(--line); }
-  .jump-all button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 6px 2px; border: 0; background: none; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
+  .jump-all button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--tap-m); padding: 6px 2px; border: 0; background: none; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
   .core-j { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .core-j :global(.core-a) { flex: none; color: var(--ink-3); }
   .core-c { padding: 6px 11px; border-color: var(--line); color: var(--ink-2); font-size: var(--fs-small); }
@@ -789,12 +789,12 @@
   @media (max-height: 500px) {
     .core:not(.alone) { display: none; }
     .core.alone { display: flex; margin: 0 0 8px; }
-    .core.alone .core-c { min-height: 44px; }
+    .core.alone .core-c { min-height: var(--tap); }
   }
   @media (min-width: 900px) { .plan-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
   .cond { padding: 6px; }
   .cgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
-  .cell { display: flex; gap: 10px; align-items: center; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 var(--fs-body)/1.25 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; overflow-wrap: break-word; }
+  .cell { display: flex; gap: 10px; align-items: center; min-height: var(--row); padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 var(--fs-body)/1.25 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; min-width: 0; overflow-wrap: break-word; }
   .cell:nth-child(-n + 2) { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }
   .cell :global(svg) { color: var(--ink-3); flex: none; }
   /* TZ-2: a fixed trip's conditions and rows are to read: no hover, no hand */
@@ -811,7 +811,7 @@
   .wxq { margin: 10px 0 0; gap: 6px; }
   .wxq small { color: inherit; opacity: 0.8; }
   .wxrows { list-style: none; margin: 8px 0 0; padding: 0; }
-  .wxrows li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--paper-2); }
+  .wxrows li { display: flex; align-items: center; gap: 12px; min-height: var(--tap-m); padding: 6px 0; border-top: 1px solid var(--paper-2); }
   .wxrows li:first-child { border-top: 0; }
   .wxrows .nm { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .wxrows b { font-weight: 600; }
@@ -823,14 +823,14 @@
   .list-head h2 { flex: 1 1 auto; }
   .list-toolbar { display: flex; margin-left: auto; justify-content: flex-end; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
   .group-control { position: relative; display: inline-flex; align-items: center; }
-  .group-control select { appearance: none; background: none; border: 0; font: 400 var(--fs-small) var(--font-body); color: var(--ink-3); min-height: 44px; padding: 10px 22px 10px 0; cursor: pointer; }
+  .group-control select { appearance: none; background: none; border: 0; font: 400 var(--fs-small) var(--font-body); color: var(--ink-3); min-height: var(--tap); padding: 10px 22px 10px 0; cursor: pointer; }
   .group-control :global(svg) { position: absolute; right: 0; pointer-events: none; color: var(--ink-3); }
   .undo-live { display: contents; }
   .blist { display: grid; gap: 10px; }
   .blist.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bag-group { background: var(--paper); border: 1px solid var(--card-line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); padding: 4px 14px 8px; min-width: 0; }
   .blist.cols .bag-group.open { grid-column: 1 / -1; }
-  .bag-heading { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; color: var(--ink); text-align: left; font: 600 var(--fs-body) var(--font-body); cursor: pointer; }
+  .bag-heading { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap-m); padding: 4px 0; border: 0; background: none; color: var(--ink); text-align: left; font: 600 var(--fs-body) var(--font-body); cursor: pointer; }
   .bag-heading :global(svg) { color: var(--ink-3); flex: none; }
   .bag-heading strong { font-weight: 600; min-width: 0; overflow-wrap: break-word; }
   .bag-heading small { margin-left: auto; font-size: var(--fs-small); font-weight: 400; color: var(--ink-3); white-space: nowrap; }
@@ -843,32 +843,32 @@
   .bag-head-row { display: flex; align-items: center; gap: 4px; }
   .bag-head-row .bag-heading { flex: 1 1 auto; width: auto; min-width: 0; }
   .step-move { display: inline-flex; flex: none; }
-  .step-move .tp-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 44px; border: 0; background: none; color: var(--ink-2); cursor: pointer; border-radius: var(--r-s, 8px); }
+  .step-move .tp-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: var(--tap); border: 0; background: none; color: var(--ink-2); cursor: pointer; border-radius: var(--r-s, 8px); }
   .step-move .tp-icon :global(svg) { color: inherit; }
   .step-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0 32px; }
-  .step-nav .tp-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  .step-nav .tp-link { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); }
   .real-pack { margin: 0 0 4px 32px; }
   /* «Fürs Wetter noch in diese Tasche»: one calm line under the bag title; every tap target 44 px */
   .wx-bag { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 6px 32px; color: var(--ink-2); font-size: var(--fs-small); }
   .wx-t { flex: 1 0 100%; display: inline-flex; align-items: center; gap: 6px; }
   .wx-pick { display: inline-flex; align-items: center; }
-  .wx-pick .tp-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px; }
+  .wx-pick .tp-link { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); padding: 0 6px; }
   .wx-pick small { color: var(--ink-3); }
   .wx-pick .wx-x { padding: 0 8px; color: var(--ink-3); }
-  .quiet-link { font-size: var(--fs-small); color: var(--ink-2); min-height: 44px; }
+  .quiet-link { font-size: var(--fs-small); color: var(--ink-2); min-height: var(--tap); }
   /* P3 (RG1): «Why?» sits right of the row; amount, move and the change line take the whole width below */
   .planning-row.has-why { display: flex; flex-wrap: wrap; align-items: flex-start; }
   .planning-row.has-why > .row-main { flex: 1 1 0; width: auto; min-width: 0; }
   .planning-row.has-why > .row-ctx, .planning-row.has-why > .item-actions { flex: 1 1 100%; }
-  .why-btn { flex: none; align-self: center; min-width: 44px; min-height: 44px; padding: 0 4px; font-size: var(--fs-small); color: var(--ink-2); }
+  .why-btn { flex: none; align-self: center; min-width: 44px; min-height: var(--tap); padding: 0 4px; font-size: var(--fs-small); color: var(--ink-2); }
   .row-ctx { display: flex; align-items: center; gap: 10px; margin: -6px 0 6px 8px; }
   .folds { margin-top: 10px; }
-  .fold-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 16px; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
+  .fold-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row); padding: 6px 16px; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
   .fold-btn :global(svg:first-child) { color: var(--ink-3); flex: none; }
   .fold-btn .r { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--ink-3); }
   .left > .fold-btn { margin-top: 10px; }
   /* v0.40.0 (Noah 6a): open work shows as the badge's small dot, not an orange frame. */
-  .wxcard .fold-btn { margin: 10px 0 2px; border-radius: 8px; min-height: 48px; padding: 4px 12px; }
+  .wxcard .fold-btn { margin: 10px 0 2px; border-radius: 8px; min-height: var(--tap-m); padding: 4px 12px; }
   .empty-list { margin: 0 0 10px; }
   .ask-sheet { max-width: 520px; }
   .ask-sheet > header { margin-bottom: 12px; }

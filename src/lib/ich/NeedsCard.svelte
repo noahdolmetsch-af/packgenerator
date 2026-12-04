@@ -47,7 +47,7 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 6px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .quiet {
     color: var(--ink-2);
@@ -70,7 +70,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     color: inherit;
     text-decoration: none;

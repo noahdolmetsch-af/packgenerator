@@ -34,6 +34,7 @@ export const GERAET_DATEIEN = {
   'App.svelte': 'laufend',
   'booking/Book.svelte': 'privat',
   'lib/DataPanel.svelte': 'laufend',
+  'lib/skivorschlaege/SkiVorschlaege.svelte': 'ansicht',
   'lib/TestBar.svelte': 'laufend', // Testkopie (?test): «Reset» clears the test keys of this tab's copy
   'lib/testboot.js': 'laufend', // Testkopie: its own keys (test:) instead of the real ones
   'lib/testmodus.js': 'laufend', // Testkopie: the tab remembers that it is a test copy
@@ -128,7 +129,6 @@ export const GERAET_DATEIEN = {
   'lib/timer/run.svelte.js': 'laufend',
   'lib/tour.js': 'laufend',
   'lib/trip/ending.js': 'laufend',
-  'lib/ui/AreaIntro.svelte': 'gemerkt',
   'lib/ui/ErscheintWenn.svelte': 'laufend',
   'lib/ui/keeptyped.js': 'laufend',
   'lib/unterwegs/handschuh.svelte.js': 'ansicht',

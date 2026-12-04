@@ -47,7 +47,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-bottom: 1px solid var(--line);
   }
   .sk-act {

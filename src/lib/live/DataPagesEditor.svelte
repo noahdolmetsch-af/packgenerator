@@ -271,7 +271,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
     background: var(--paper);
   }
@@ -281,7 +281,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -386,7 +386,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     justify-content: center;
     padding: 0 12px;
@@ -420,7 +420,7 @@
   }
   .dpe-field input {
     width: 7em;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -438,7 +438,7 @@
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     padding-top: 6px;
     cursor: pointer;
   }

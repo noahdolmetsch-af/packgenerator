@@ -1,8 +1,9 @@
+// Bereich: Heute
 import { describe, it, expect } from 'vitest';
 import { todayFocus, daysFrom, openDebrief, endedOn } from '../src/lib/today.js';
 import { pageOf, placeOf, PLACES } from '../src/lib/nav.js';
 
-// v0.23.0 (AP07): Today's one next step and the main places. Fictional trips only.
+// (AP07): Today's one next step and the main places. Fictional trips only.
 const TODAY = '2026-10-07';
 const entry = (id, packed = false) => ({ itemId: id, qty: 1, packed });
 const trip = (id, startDate, extra = {}) => ({ id: `test_data_gtp_${id}`, title: `test_data_gtp_ ${id}`, startDate, days: 1, entries: [entry('a'), entry('b')], ...extra });

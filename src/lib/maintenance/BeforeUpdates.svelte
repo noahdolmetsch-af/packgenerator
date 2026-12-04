@@ -113,6 +113,6 @@
     justify-content: flex-end;
   }
   .empty {
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
 </style>

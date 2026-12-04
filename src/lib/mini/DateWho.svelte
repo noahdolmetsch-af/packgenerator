@@ -43,7 +43,7 @@
     </ul>
   {/if}
   <form class="dw-add" onsubmit={add}>
-    <input type="text" bind:value={draft} maxlength="120" placeholder={t('A name, or several with commas')} aria-label={t('Add a person')} data-dw-input />
+    <input type="text" bind:value={draft} maxlength="120" placeholder={t('A name, or several with commas')} aria-label={t('Add a person|field')} data-dw-input />
     <button type="submit" class="btn sm" data-dw-add><Plus size={16} aria-hidden="true" />{t('Add')}</button>
   </form>
   {#if open && who.missing.length}
@@ -65,5 +65,5 @@
   .dw-chips small { color: var(--ink-3); white-space: nowrap; }
   .dw-x { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; border: 0; background: none; color: var(--ink-3); border-radius: 50%; cursor: pointer; }
   .dw-add { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-  .dw-add input { flex: 1 1 12rem; min-width: 0; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: inherit; }
+  .dw-add input { flex: 1 1 12rem; min-width: 0; min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: inherit; }
 </style>

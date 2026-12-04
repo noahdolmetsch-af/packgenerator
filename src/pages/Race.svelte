@@ -4,7 +4,7 @@
    * The list of your races, a new race, and one race with its five parts (#/race/<tripId>/<part>).
    * A race is a trip; everything the race adds lives in the settings record 'races' (race.js).
    */
-  import { Flag, Plus, ChevronRight, Info } from '@lucide/svelte';
+  import { Flag, Plus, ChevronRight } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import Crumb from '../lib/flow/kit/Crumb.svelte';
   import LazyPage from '../lib/nav/LazyPage.svelte';
@@ -18,12 +18,14 @@
   import { atlasQuery } from '../lib/race/atlas-store.js';
   import { comingItems } from '../lib/race/coming-lib.js';
   import { raceTrips, countdown } from '../lib/race/race.js';
+  import { POI_CACHE } from '../lib/race/outside.js';
   import { raceRoute, raceHref } from '../lib/race/parts.js';
   import { makeSample, SAMPLE_ID } from '../lib/race/sample.js';
   import { putRace } from '../lib/race/store.js';
   import { startTour } from '../lib/tour/run.js';
   import { homeTrips } from '../lib/home/heute.js';
   import { localDay } from '../lib/localday.js';
+  import { sayHere } from '../lib/pageinfo/here.svelte.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
   import KoerperZeile from '../lib/koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
@@ -36,12 +38,17 @@
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const racesQ = racesQuery();
   const atlasQ = atlasQuery();
+  // the places from OpenStreetMap of every race (kept on this device) count for the supply check of «Kommende»
+  const osmQ = liveQuery(() => db.meta.where('key').startsWith(POI_CACHE).toArray());
+  const osmOf = (rows) => Object.fromEntries(rows.map((r) => [String(r.key).slice(POI_CACHE.length), Array.isArray(r.data) ? r.data : []]));
   const today = localDay();
   const list = $derived(raceTrips(homeTrips($tripsQ ?? []), $racesQ ?? {}, today));
   // «Kommende Rennen» (Noah 29.11.2026): the races of the app and the registered and favourite races of the race list, in one list
-  const coming = $derived(comingItems({ trips: $tripsQ ?? [], races: $racesQ ?? {}, atlas: $atlasQ?.rows ?? [], today, t }));
+  const coming = $derived(comingItems({ trips: $tripsQ ?? [], races: $racesQ ?? {}, atlas: $atlasQ?.rows ?? [], today, t, osm: osmOf($osmQ ?? []) }));
   const others = $derived(homeTrips($tripsQ ?? []).filter((x) => !list.coming.includes(x) && !list.past.includes(x) && !x.skipped));
-  let info = $state(false);
+  // Impeccable-Gesamttest 04.12.2026 (Noah «1a 2a 3a», P-5): «How it works» is no second help line on the page any more; it
+  // stands in the «?» window as «Good to know» (Content first: one closed line, «What you can do here»)
+  $effect(() => (where ? undefined : sayHere({ more: [t('A race is one of your trips. Here it gets five parts: strategy, prepare, along the route, race mode and after the race.'), t('Everything is a suggestion: every number can be changed, every list is yours.'), t('The data: your route files and stops, your rides (Strava), OpenStreetMap, Open-Meteo and the Swiss timetable. Free, and only when you tap.')].join(' ') })));
   let tab = $state('coming'); // «C mit A» (Noah 24.11.2026): Kommende | Rennliste | Erledigt, like Mein Tag
 
   let draft = $state(null); // { title, startDate, days, bikeId }
@@ -87,18 +94,9 @@
 {:else}
   <div class="rc" data-page="race">
     <Crumb path={[{ href: '#/trips', label: t('Trips|place') }]} here={t('Races')} />
-    <!-- Gesamttest 20.10.2026 Design 1: the common page head (title, one line, one main button); the
-      explanation is the quiet help line «ⓘ So geht's ›» under it instead of an ⓘ next to the title -->
+    <!-- Gesamttest 20.10.2026 Design 1: the common page head (title, one line, one main button); the explanation of the page is in the «?» window (see sayHere above) -->
     <h1 class="rc-h1" tabindex="-1" data-page-title>{t('Races')}</h1>
     {#if tab !== 'list'}<p class="rc-intro">{t('Bikepacking races and ultra rides: plan the strategy, know the route, ride with a calm head and learn afterwards.')}</p>{/if}
-    <button type="button" class="help-line" aria-expanded={info} data-race-help onclick={() => (info = !info)}><Info size={20} aria-hidden="true" /><span>{t('How it works|help')}</span><ChevronRight class="hl-chev" size={16} aria-hidden="true" /></button>
-    {#if info}
-      <div class="rc-info" data-race-explain="hub">
-        <p>{t('A race is one of your trips. Here it gets five parts: strategy, prepare, along the route, race mode and after the race.')}</p>
-        <p>{t('Everything is a suggestion: every number can be changed, every list is yours.')}</p>
-        <p>{t('The data: your route files and stops, your rides (Strava), OpenStreetMap, Open-Meteo and the Swiss timetable. Free, and only when you tap.')}</p>
-      </div>
-    {/if}
 
     {#if tab !== 'list'}
       <div class="rc-acts">
@@ -121,8 +119,8 @@
           </section>
         {/if}
       {/if}
-      {#if tab === 'coming' && coming.length}<KoerperZeile where="race" {today} />{/if}
-      {#if tab === 'coming' && coming.length}<Coming items={coming} bikes={$bikesQ ?? []} {today} />{/if}
+      <!-- P-5: «Your body today» stands under the next race, not before it -->
+      {#if tab === 'coming' && coming.length}<Coming items={coming} bikes={$bikesQ ?? []} {today}>{#snippet afterHero()}<KoerperZeile where="race" {today} />{/snippet}</Coming>{/if}
       {#each [{ key: 'done', rows: list.past }] as g (g.key)}
         {#if tab === g.key && g.rows.length}
           <section class="rc-box" aria-label={t(g.key === 'coming' ? 'Coming|races' : 'Finished|races')}>

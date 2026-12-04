@@ -148,7 +148,7 @@
   .only a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .vk {
@@ -166,7 +166,7 @@
   }
   .ch h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .ch small {
     color: var(--ink-3);
@@ -174,7 +174,7 @@
   }
   h3 {
     margin: 6px 0 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .tot,
   .wb ul {

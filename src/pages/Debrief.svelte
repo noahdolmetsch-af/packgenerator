@@ -777,7 +777,7 @@
     margin-top: 14px;
   }
   .ahead-acts .btn {
-    min-height: 48px;
+    min-height: var(--tap-m);
     justify-content: center;
   }
   /* v0.109.0 Design-Refresh P6 (T15): the debrief in two columns, as in the mockup */
@@ -815,7 +815,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -875,7 +875,7 @@
     margin-left: auto;
   }
   .yn .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .yn .btn.yes {
     background: var(--hi);
@@ -948,7 +948,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     border-top: 1px solid var(--line);
   }
@@ -976,7 +976,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -1037,7 +1037,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 6px 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     border-top: 1px solid var(--line);
   }
@@ -1085,7 +1085,7 @@
   }
   .tall :global(.btn.speak),
   .tall :global(.acl-go) {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .similar {
     display: flex;
@@ -1117,7 +1117,7 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     font-weight: 600;
   }
   .bag h3 .tp-muted {
@@ -1132,14 +1132,14 @@
   /* v0.44.1 (AP21): "All ✓" and "All –" are 44 px wide targets, not only 44 px high */
   .alls .tp-link {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-content: center;
   }
   .chk {
     display: flex;
     gap: 8px;
     align-items: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 6px;
     cursor: pointer;
   }
@@ -1173,7 +1173,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     color: var(--ink-3);
     text-decoration: none;

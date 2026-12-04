@@ -197,11 +197,11 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   h3 {
     margin: 0 0 8px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   h4 {
     margin: 16px 0 4px;

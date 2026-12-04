@@ -100,6 +100,6 @@
     min-width: 0;
   }
   .ga-rn .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

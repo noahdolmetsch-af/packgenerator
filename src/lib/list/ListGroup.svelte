@@ -61,7 +61,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 16px;
     border: 0;
     border-radius: var(--radius-card);
@@ -135,7 +135,7 @@
     justify-content: center;
     gap: 6px;
     width: calc(100% - 32px);
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 16px;
     border: 1px dashed var(--line);
     border-radius: var(--r-ctl);

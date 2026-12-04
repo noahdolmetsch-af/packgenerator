@@ -663,7 +663,7 @@
   .mt-fld input,
   .mt-fld select,
   .mt-url {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -673,7 +673,7 @@
     gap: 6px;
   }
   .mt-day {
-    min-height: 48px;
+    min-height: var(--tap-m);
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--paper);
@@ -725,7 +725,7 @@
     gap: var(--sp-2);
   }
   .mt-times input {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .mt-acts {
     display: flex;
@@ -832,7 +832,7 @@
   .mt-cyc {
     width: 100%;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px dashed var(--line);
     border-radius: 6px;
     background: transparent;

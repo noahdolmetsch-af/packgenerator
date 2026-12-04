@@ -5,8 +5,9 @@
 import { seedActs, normAct, newEntry, SEED_KEY } from './flow.js';
 import { QUESTIONS_KEY, SEED_QUESTIONS } from './flowcheck.js';
 import { SEED2_KEY, seed2Plan } from './flowtiles.js';
-import { MED_SEED_KEY, seedTemplates } from './flowmed.js';
+import { MED_SEED_KEY, MED_SEED2_KEY, seedTemplates, seedTemplates2 } from './flowmed.js';
 import { deviceKind } from './quick/quicklinks.js';
+import { tickMedUnit } from './training/medtick.js'; // a meditation ticks the unit «Meditation» of its day in the weekly plan
 
 /**
  * The small start: the twelve activities and the question pool, once. A restored backup without
@@ -37,6 +38,7 @@ export const withDevice = (e) => (e && !e.dev && !['strava', 'fitbit'].includes(
 export async function tick(db, act, opts) {
   const e = withDevice(newEntry(act, opts));
   await db.flowLog.put(e);
+  await tickMedUnit(db, e);
   return e;
 }
 export const removeEntry = (db, id) => db.flowLog.delete(id);
@@ -178,8 +180,27 @@ export async function ensureMedSeed(db, actId = 'meditation') {
     const mark = await db.settings.get(MED_SEED_KEY);
     if (mark) return;
     const n = await db.flowTemplates.where('actId').equals(actId).count();
-    if (!n) await db.flowTemplates.bulkPut(JSON.parse(JSON.stringify(seedTemplates(actId))));
+    if (!n) {
+      await db.flowTemplates.bulkPut(JSON.parse(JSON.stringify(seedTemplates(actId))));
+      // a fresh database starts with the three first suggestions (the page stays short); «Ohne Ende» is a chip on «Neue Sitzung» anyway
+      await db.settings.put({ key: MED_SEED2_KEY, value: true });
+    } else if (!(await db.settings.get(MED_SEED2_KEY))) {
+      // templates exist already: the two newer suggestions come in the same step, so both markers appear together (no half-seeded state in between)
+      for (const tpl of seedTemplates2(actId)) if (!(await db.flowTemplates.get(tpl.id))) await db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
+      await db.settings.put({ key: MED_SEED2_KEY, value: true });
+    }
     await db.settings.put({ key: MED_SEED_KEY, value: true });
+  });
+}
+/**
+ * The two newer suggestions «Sanduhr 20» and «Ohne Ende · alle 10», once, for someone who already had templates (a fresh database gets only the first three) (setting flow.medSeed2; Noah 01.12.2026). Existing
+ * templates stay as they are; a deleted suggestion does not come back.
+ */
+export async function ensureMedSeed2(db, actId = 'meditation') {
+  await db.transaction('rw', db.flowTemplates, db.settings, async () => {
+    if (await db.settings.get(MED_SEED2_KEY)) return;
+    for (const tpl of seedTemplates2(actId)) if (!(await db.flowTemplates.get(tpl.id))) await db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
+    await db.settings.put({ key: MED_SEED2_KEY, value: true });
   });
 }
 export const saveTemplate = (db, tpl) => db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
@@ -189,8 +210,10 @@ export const deleteTemplate = (db, id) => db.flowTemplates.delete(id);
  * The same session saved twice writes the same rows (the id comes from its start).
  */
 export async function saveSession(db, { entry, session }) {
+  let fresh = false;
   await db.transaction('rw', db.flowLog, db.flowSessions, db.flowTemplates, async () => {
     const was = await db.flowSessions.get(session.id);
+    fresh = !was;
     await db.flowLog.put(withDevice(entry));
     await db.flowSessions.put(JSON.parse(JSON.stringify(session)));
     if (session.tplId && !was) {
@@ -198,6 +221,7 @@ export async function saveSession(db, { entry, session }) {
       if (tpl) await db.flowTemplates.put({ ...tpl, usedAt: session.at, uses: (Number(tpl.uses) || 0) + 1 });
     }
   });
+  if (fresh) await tickMedUnit(db, entry); // only the first save: a tick taken away stays away
 }
 /** Delete a session: its log entry and its details. */
 export async function deleteSession(db, id) {

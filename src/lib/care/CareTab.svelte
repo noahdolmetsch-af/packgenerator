@@ -33,6 +33,8 @@ import { ringScore } from './overview.js';
   import OwnReminders from './OwnReminders.svelte'; // «Eigene Werte anpassbar» (Noah 21.10.2026 «2 a»)
   import StartValues from './StartValues.svelte';
   import StartPointDialog from './StartPointDialog.svelte';
+  import StartRun from './StartRun.svelte'; // «Startpunkte schnell setzen» (Noah 01.12.2026 «2a»)
+  import { withStart } from './startrun.js';
   import { partStart } from '../kmbook.js';
   import { setSpec } from '../bikespecs.js';
   import { setReading, addHand } from '../kmbookdb.js';
@@ -203,6 +205,18 @@ import { ringScore } from './overview.js';
     });
     await db.bikes.update(bikeId, { parts });
     say(t('Start point saved: {part}, {date} · {km} km.', { part: PART[key] ? t(PART[key].name) : key, date: dateOf(entry.date), km: num(entry.km) }), { bikeId, prev, itemId: null });
+  }
+  // «Startpunkte schnell setzen»: one tap per part; each answer gives back the parts as they were, for the window's Undo
+  let startRun = $state(null); // { bikeId, keys }
+  async function runSave(bikeId, key, entry) {
+    const b = await db.bikes.get(bikeId);
+    await db.bikes.update(bikeId, { parts: withStart(b.parts, key, entry) });
+    return b.parts;
+  }
+  const runUndo = (bikeId, prev) => db.bikes.update(bikeId, { parts: prev });
+  // when the window is shut: one Undo for the whole run (8 seconds, like every quick action)
+  function finishRun(bikeId, { set, before }) {
+    if (set > 0 && before) offerDone(tn(set, '{n} start point set.', '{n} start points set.'), () => runUndo(bikeId, before));
   }
   const setQ1 = (bikeId, on) => db.bikes.update(bikeId, { q1: on });
 
@@ -527,6 +541,7 @@ import { ringScore } from './overview.js';
         {kmEntries}
         {bikes}
         onstartpoint={(key, main) => (startPoint = { bikeId: c.bike.id, key, missing: main.filter((p) => !partStart(p)).map((p) => p.key) })}
+        onstartrun={(keys) => (startRun = { bikeId: c.bike.id, keys })}
         onq1={(on) => setQ1(c.bike.id, on)}
         stored={bikeById[c.bike.id] ?? null}
         oncare={(patch) => db.bikes.update(c.bike.id, patch)}
@@ -592,6 +607,10 @@ import { ringScore } from './overview.js';
   {/if}
 {/if}
 
+{#if startRun && viewById[startRun.bikeId]}
+  {@const rb = viewById[startRun.bikeId]}
+  <StartRun bike={rb} keys={startRun.keys} entries={kmEntries.filter((e) => e.bikeId === rb.id)} {today} onsave={(key, entry) => runSave(rb.id, key, entry)} onundo={(prev) => runUndo(rb.id, prev)} onfinish={(r) => finishRun(rb.id, r)} onclose={() => (startRun = null)} />
+{/if}
 {#if startPoint && viewById[startPoint.bikeId]}
   {@const sb = viewById[startPoint.bikeId]}
   {@const sp = sb.parts.find((p) => p.key === startPoint.key)}
@@ -646,7 +665,7 @@ import { ringScore } from './overview.js';
   /* v0.117.0 «Knöpfe neu» (N2): a dark bar with a tick, the text and an underlined «Rückgängig». */
   .notice .undo {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;
@@ -672,7 +691,7 @@ import { ringScore } from './overview.js';
     box-sizing: border-box;
     margin: 0;
     padding: 6px 12px 6px 16px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-radius: 12px;
     background: var(--ink);
     color: var(--paper);
@@ -731,7 +750,7 @@ import { ringScore } from './overview.js';
     margin: 0 0 12px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -819,7 +838,7 @@ import { ringScore } from './overview.js';
     gap: 8px 14px;
   }
   .rev-head .title {
-    font-size: var(--fs-sub);
+    font-size: var(--fs-sub); font-weight: 600;
     margin: 0;
   }
   .review .cat {

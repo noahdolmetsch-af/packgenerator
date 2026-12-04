@@ -232,7 +232,7 @@
     font-size: var(--fs-small);
   }
   .v {
-    font: 600 var(--fs-section) / 1.2 var(--font-body);
+    font: 700 var(--fs-section) / 1.2 var(--font-body);
   }
   .d {
     display: inline-flex;
@@ -361,7 +361,7 @@
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .links {

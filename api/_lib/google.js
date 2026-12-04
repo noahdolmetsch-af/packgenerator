@@ -65,7 +65,7 @@
 import { route, json, needStore, redisEnv, pick, ApiError, API_BASE } from './core.js';
 import { needDevice, friendOf, saveState, takeState, backToApp, jsonBody } from './oauth.js';
 import { makeAccount } from './account.js';
-import { MAX_DAYS, spanDays, rollUpBody, hourBody, listFilter, daysFrom, chunks, civilOf, sleepOf } from './googledays.js';
+import { MAX_DAYS, spanDays, rollUpBody, hourBody, listFilter, daysFrom, chunks, civilOf, sleepOf, curveOf, curveFilter, CURVE_MAX_HOURS } from './googledays.js';
 
 /** A log line about the nights Google sent: counts, wake-up days and field names only, no values. */
 export function sleepNote(points) {
@@ -480,6 +480,28 @@ export function makeHandler({ env = () => googleEnv(), doFetch = (...a) => fetch
           const token = await healthToken(cfg, store, who);
           const body = await healthCall(token, `dataTypes/${type}/dataPoints${pageToken ? `?pageToken=${encodeURIComponent(pageToken)}` : ''}`);
           return json(request, 200, { ok: true, type, points: body.dataPoints ?? [], next: body.nextPageToken ?? null });
+        }
+        if (step === 'hr-curve') {
+          // «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026): the pulse over the time of ONE workout, from the raw samples of Google Health.
+          // Nothing is kept on the server: it answers with a short curve, the app keeps it on the device.
+          const a = Date.parse(url.searchParams.get('start') ?? '');
+          const b = Date.parse(url.searchParams.get('end') ?? '');
+          if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a || b - a > CURVE_MAX_HOURS * 3_600_000) throw new ApiError(400, 'bad_request', `start and end must be moments (RFC 3339), at most ${CURVE_MAX_HOURS} hours apart.`);
+          const token = await healthToken(cfg, store, who);
+          const startIso = new Date(a).toISOString();
+          const endIso = new Date(b).toISOString();
+          const points = [];
+          let pageToken = '';
+          for (let i = 0; i < 3; i++) {
+            const q = new URLSearchParams({ filter: curveFilter(startIso, endIso), pageSize: '10000', dataSourceFamily: 'users/me/dataSourceFamilies/google-wearables', ...(pageToken ? { pageToken } : {}) });
+            const body = await healthCall(token, `dataTypes/heart-rate/dataPoints?${q}`);
+            points.push(...(body.dataPoints ?? []));
+            pageToken = body.nextPageToken ?? '';
+            if (!pageToken) break;
+          }
+          const got = curveOf(points, startIso, endIso);
+          console.log(`google hr-curve: ${points.length} samples, ${got ? got.curve.length : 0} points`);
+          return json(request, 200, { ok: true, ...(got ?? { curve: [], n: 0, avg: null, max: null }) });
         }
         if (step === 'days') {
           const from = url.searchParams.get('from');

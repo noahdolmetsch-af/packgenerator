@@ -271,7 +271,7 @@
     grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .bins li + li,
   .hl li + li {

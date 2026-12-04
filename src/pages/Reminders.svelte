@@ -236,7 +236,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink);

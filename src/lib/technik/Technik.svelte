@@ -72,10 +72,10 @@
   .tr:first-child { border-top: 0; }
   .th { display: grid; gap: 2px; }
   .ts, .ws { color: var(--ink-2); font-size: var(--fs-small); margin: 0; }
-  .chip { justify-self: start; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  .chip { justify-self: start; min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
   .chip[aria-pressed='true'] { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
   .pl { display: grid; gap: 4px; font-size: var(--fs-small); color: var(--ink-2); }
-  .pl input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: inherit; min-width: 0; }
+  .pl input { min-height: var(--tap); padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: inherit; min-width: 0; }
   .lk { margin: 0; }
-  .lk a { display: inline-block; min-height: 44px; line-height: 44px; }
+  .lk a { display: inline-block; min-height: var(--tap); line-height: 44px; }
 </style>

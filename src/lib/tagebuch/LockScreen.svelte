@@ -112,6 +112,6 @@
     color: var(--ink-3);
     text-decoration: underline;
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

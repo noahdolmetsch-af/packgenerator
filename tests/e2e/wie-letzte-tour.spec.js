@@ -1,4 +1,5 @@
-// v0.143.0 WS3 «Wie letzte Tour» (Release-Analyse F5, mockups WS3a/WS3b, Noah 14.10.2026 «1a 2b 3a ws1-ws7
+// Bereich: Touren
+// WS3 «Wie letzte Tour» (Release-Analyse F5, mockups WS3a/WS3b, Noah 14.10.2026 «1a 2b 3a ws1-ws7
 // freigeben», 1a = the last trip ridden with the same bike): Touren has «Schnell starten» again; «Wie letzte
 // Tour» opens a new trip that starts as a copy of the last ridden trip of the chosen bike, never a trip planned
 // for later; another bike chip switches the copy to that bike's last trip. Phone and computer, in German, no

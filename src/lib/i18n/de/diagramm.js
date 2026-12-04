@@ -23,7 +23,7 @@ export default {
     'Jede Linie zeigt, wie weit ein Wert über oder unter seinem eigenen Schnitt in diesem Zeitraum liegt; die Zahlen siehst du in «Untereinander».',
   'tapped|diagram': 'angetippt',
   'Tap a day: a line through every row and the day with all its values.|diagram': 'Tippe einen Tag an: eine Linie durch alle Zeilen und der Tag mit allen Werten.',
-  'Add a value|diagram': 'Wert hinzufügen',
+  'Add a value|diagram': 'Neuer Wert',
   'Search a value|diagram': 'Wert suchen',
   'Search a value, e.g. «pulse» or «sauna»|diagram': 'Wert suchen, z. B. «Puls» oder «Sauna»',
   'Picked lately|diagram': 'Zuletzt gewählt',

@@ -115,7 +115,7 @@
   }
   input[type='range'] {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .np-on {
     display: flex;

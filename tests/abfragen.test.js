@@ -351,9 +351,11 @@ describe('what is due now (AB3)', () => {
     expect(dueList(setOn(c, 'koerper.ruhepuls', false, `${D0}T09:00`), [], `${D0}T09:00`).map((x) => x.q.id)).not.toContain('koerper.ruhepuls');
   });
 
-  it('4ab: the analysis is the same component on Ich › Daten › Auswertung and on «Deine Abfragen»', () => {
+  it('4ab: the analysis lives on Ich › Daten › Auswertung only; «Deine Abfragen» is the editor and points to Auswerten', () => {
     const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-    for (const f of ['pages/Auswertung.svelte', 'pages/Abfragen.svelte']) expect(read(f)).toMatch(/import Auswertung from '\.\.\/lib\/abfragen\/Auswertung\.svelte'/);
+    expect(read('pages/Auswertung.svelte')).toMatch(/import Auswertung from '\.\.\/lib\/abfragen\/Auswertung\.svelte'/);
+    expect(read('pages/Abfragen.svelte')).not.toMatch(/abfragen\/Auswertung\.svelte/);
+    expect(read('pages/Abfragen.svelte')).toContain('#/auswerten/verlauf');
     expect(read('lib/nav.js')).toMatch(/#\/me\/analysis'\)\) return 'analysis'/);
   });
 });

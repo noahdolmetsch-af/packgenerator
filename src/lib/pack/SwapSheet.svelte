@@ -124,7 +124,7 @@
   .swap-sheet { max-width: 640px; padding: 20px 20px 16px; }
   .sh { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
   .st { flex: 1; min-width: 0; display: grid; gap: 2px; }
-  .st h2 { margin: 0; font: 600 var(--fs-section) / 1.25 var(--font-body); overflow-wrap: break-word; }
+  .st h2 { margin: 0; font: 700 var(--fs-section) / 1.25 var(--font-body); overflow-wrap: break-word; }
   .facts { color: var(--ink-2); font-size: var(--fs-small); overflow-wrap: break-word; }
   .x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-ctl); background: var(--paper-2); color: var(--ink); cursor: pointer; }
   .fav { display: block; color: var(--ink-2); font-size: var(--fs-small); overflow-wrap: break-word; }
@@ -149,7 +149,7 @@
   .hint { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--paper-2); color: var(--ink-2); font-size: var(--fs-small); }
   .hint :global(svg) { flex: none; margin-top: 2px; }
   .mv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; color: var(--ink-2); font-size: var(--fs-small); }
-  .mv select { flex: 1 1 10em; min-width: 0; min-height: 44px; }
+  .mv select { flex: 1 1 10em; min-width: 0; min-height: var(--tap); }
   .sf { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .sf .btn-link { margin-right: auto; }
   @media (max-width: 719px) {

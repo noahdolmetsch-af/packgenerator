@@ -122,7 +122,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     border-top: 1px solid var(--line);
   }
   .rows li:first-child {
@@ -151,7 +151,7 @@
     font-weight: 500;
   }
   .stg h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .note {
     margin: 6px 0 12px;

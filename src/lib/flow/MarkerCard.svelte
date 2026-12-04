@@ -72,7 +72,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .kd {
     font-weight: 600;

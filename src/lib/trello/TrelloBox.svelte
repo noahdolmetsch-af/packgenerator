@@ -76,7 +76,7 @@
     margin-top: 18px;
   }
   .lh h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 0 0 8px;
   }
   .body {
@@ -105,13 +105,13 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tsw {
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tsw input {
     margin-top: 4px;
@@ -135,7 +135,7 @@
     align-items: center;
     gap: 6px;
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;

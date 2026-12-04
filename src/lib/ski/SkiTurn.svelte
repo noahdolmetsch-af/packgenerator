@@ -75,6 +75,6 @@
   }
   .turn .btn {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

@@ -36,7 +36,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px var(--sp-4);
-    min-height: 56px;
+    min-height: var(--row);
     color: inherit;
     text-decoration: none;
   }

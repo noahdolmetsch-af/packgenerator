@@ -1,4 +1,5 @@
-// v0.102.0 Design-Refresh P4 «Touren» (T1–T5, T24, approved 12.10.2026): the Touren overview, the
+// Bereich: Touren
+// Design-Refresh P4 «Touren» (T1–T5, T24, approved 12.10.2026): the Touren overview, the
 // «Neue Tour» window with its gallery, Vorlagen, and Plan with Strecke, Velo und Taschen, Gewicht,
 // Etappen («Einteilen» with Undo) and, for an event, «Bis zum Start». Fictional fixture (test_data_gtp_),
 // German, phone + desktop, no horizontal scroll.
@@ -64,7 +65,7 @@ test('Touren: title with the count line, Weitermachen band, tiles, Wetter-Fenste
   expect(await wide(page)).toBeLessThanOrEqual(0);
   if (info.project.name === 'phone') {
     // a small phone: nothing may make the page wider than the screen (a phone would zoom out, found
-    // in v0461 test 7: the band's content once asked for 340 px)
+    // in velo-problem-diktat-suche test 7: the band's content once asked for 340 px)
     await page.setViewportSize({ width: 320, height: 760 });
     await expect.poll(() => page.evaluate(() => innerWidth)).toBe(320);
     expect(await wide(page)).toBeLessThanOrEqual(0);

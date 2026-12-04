@@ -73,7 +73,7 @@
   }
   .tn-ss-head h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     overflow-wrap: break-word;
   }
   .tn-ss-x {
@@ -119,7 +119,7 @@
     color: var(--ink-2);
   }
   .tn-ss-lab .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
     font-weight: 400;
   }
@@ -133,6 +133,6 @@
     border-top: 1px solid var(--line);
   }
   .tn-ss-foot .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

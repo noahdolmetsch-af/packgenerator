@@ -83,7 +83,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font-size: var(--fs-small);
   }

@@ -166,7 +166,7 @@
   }
   .fstar :global(.fav) {
     width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .acts {
     display: flex;

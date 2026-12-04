@@ -14,7 +14,7 @@
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
   import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
   import { answerRow, stampOf, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
-  import { momentOf, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
+  import { momentOf, momentPart, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
   import { askText } from '../../../abfragen/words.js';
   import { REMIND_KEY, PUSH_RECORD, offerOf, declined } from '../../../abfragen/erinnerung.js';
   import { addDays } from '../../../flow.js';
@@ -125,6 +125,9 @@
     saveSnooze(sn);
   }
   const partName = $derived(m?.part === 'evening' ? t('Evening question|moment') : t('Morning question|moment'));
+  // Fragen an dich selbst: ein Weg (Noah 01.12.2026 «1-9», Punkt 7): «More questions» is the ONE door to the long round on Heute: a quiet line under the open question and after the last answer. When the strip
+  // itself is away («Not today», or its questions are switched off), the same line stands alone during the day (after midnight there is nothing).
+  const door = $derived(!!data && !(m && (cur || done.length)) && !!momentPart(now));
 </script>
 
 {#if m && (cur || done.length)}
@@ -165,12 +168,17 @@
     {/if}
     {#if !cur}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
-      <button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>
     {/if}
+    <button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>
   </section>
+{:else if door}
+  <p class="door" data-moment-door><button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button></p>
 {/if}
 
 <style>
+  .door {
+    margin: 4px 0 0;
+  }
   .fm {
     display: flex;
     flex-direction: column;
@@ -196,7 +204,7 @@
   .not,
   .ch,
   .more {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;
@@ -208,6 +216,8 @@
   }
   .more {
     align-self: flex-start;
+    /* the 44 px hit area stays; the line itself sits close under the question, so the first screen of Heute keeps its block (HA1) */
+    margin: -6px 0 -10px;
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -225,7 +235,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
   }
@@ -236,7 +246,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
     text-decoration: none;

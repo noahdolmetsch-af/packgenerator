@@ -37,7 +37,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-1);
     color: var(--ink-2);
     font-size: var(--fs-small);

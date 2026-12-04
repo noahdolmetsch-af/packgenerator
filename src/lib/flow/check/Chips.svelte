@@ -52,7 +52,7 @@
     justify-content: center;
     gap: 4px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line-strong);
     border-radius: 999px;

@@ -121,7 +121,7 @@
     display: flex;
     gap: 10px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 8px;
     font-size: var(--fs-small);
     cursor: pointer;
@@ -142,7 +142,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 14px;
     list-style: none;
     cursor: pointer;
@@ -228,7 +228,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 12px;
     box-sizing: border-box;
     cursor: pointer;

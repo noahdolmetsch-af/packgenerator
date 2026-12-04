@@ -166,7 +166,7 @@
     flex: 1 1 0;
     min-width: min-content;
     margin: 0;
-    font: 600 var(--fs-body)/1.3 var(--font-body);
+    font: 600 var(--fs-card)/1.3 var(--font-body);
     overflow-wrap: break-word;
   }
   .rt-side {
@@ -236,7 +236,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border: 0;
     background: transparent;
@@ -247,7 +247,7 @@
   }
   @media (min-width: 720px) {
     .rt-row {
-      min-height: 48px;
+      min-height: var(--tap-m);
     }
   }
   .rt-row:disabled {
@@ -359,7 +359,7 @@
     gap: 6px;
   }
   .rt-pill {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -390,7 +390,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font: 600 var(--fs-small) var(--font-body);
     text-decoration: none;

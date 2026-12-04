@@ -423,7 +423,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: var(--fs-sub);
+    font-size: var(--fs-sub); font-weight: 600;
   }
   h2 small {
     color: var(--ink-2);
@@ -446,7 +446,7 @@
   .prods input[type='text'],
   .pg input,
   .add input[type='text'] {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);
@@ -552,7 +552,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-bottom: 1px solid var(--line);
     background: var(--paper);
   }
@@ -606,7 +606,7 @@
   }
   .text-button {
     justify-self: start;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--accent);

@@ -44,8 +44,8 @@
   .jl { display: grid; gap: 2px; }
   .jh, .jw { color: var(--ink-2); font-size: var(--fs-small); }
   .jw { margin: 0; }
-  .jw a { display: inline-block; min-height: 44px; line-height: 44px; }
+  .jw a { display: inline-block; min-height: var(--tap); line-height: 44px; }
   .jb { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .fb { min-height: 44px; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .fb { min-height: var(--tap); min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; }
   .fb[aria-pressed='true'] { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
 </style>

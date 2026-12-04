@@ -103,7 +103,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .sub {
     margin: 2px 0 0;
@@ -129,7 +129,7 @@
   }
   .fld .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
   }
   .parts {
     margin: 14px 0 6px;
@@ -155,7 +155,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 12px;
     cursor: pointer;
   }

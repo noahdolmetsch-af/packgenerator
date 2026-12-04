@@ -26,6 +26,9 @@ const SAFE = [
   /^docs\//, /^src\/lib\/news\//, /^[^/]+\.md$/, /^tests\/[\w.-]+\.test\.js$/,
   // the German texts (one file per area); index.js and the merged auto.gen.js stay out, they wire the files
   /^src\/lib\/i18n\/de\/(?!index\.js$|auto\.gen\.js$)[\w.-]+\.js$/,
+  // the before/after pictures of «Was ist neu» (public/news/<name>/…): a picture only shows in the news and runs no code; the unit tests
+  // (news-bild, news-bild-pflicht, whatsnew) and «Ausprobieren» check them. Only picture files: the rest of public/ stays «Schwer»
+  /^public\/news\/(?:\w[\w.-]*\/)?\w[\w.-]*\.(?:webp|png|jpe?g|avif)$/,
 ];
 // Noah 22.11.2026 «a»: a small PR (text, view, tests, docs) gets the quick check; a PR that touches data, backup, sync,
 // the storage structure or api/ is still checked in full on every PR. Decided by the changed paths, not by hand.
@@ -58,6 +61,7 @@ export const CORE_SPECS = [
   'tests/e2e/functions.spec.js',
   'tests/e2e/heimat.spec.js',
   'tests/e2e/tote-knoepfe.spec.js',
+  'tests/e2e/dichte-waechter.spec.js',
   // Etage 1 des Test-Plans «1-8» (Noah 26.11.2026, «3a»): die Alltagswege laufen in jedem PR mit App-Code, denn ein Umbau
   // auf einer Seite bricht oft den Weg über mehrere Orte, und das zeigte sich sonst erst im Nachtlauf.
   'tests/e2e/alltagsweg-morgen.spec.js',
@@ -175,7 +179,7 @@ export const SHARED_PARTS = [
 /** The Wächter that look at every page and window: they run with every shared part. */
 export const SHARED_WAECHTER = [
   'tests/e2e/fenster-nie-abgeschnitten.spec.js', 'tests/e2e/wege-waechter.spec.js', 'tests/e2e/a11y.spec.js',
-  'tests/e2e/daumen.spec.js', 'tests/e2e/seitengroesse.spec.js', 'tests/e2e/bedienregeln.spec.js',
+  'tests/e2e/daumen.spec.js', 'tests/e2e/seitengroesse.spec.js', 'tests/e2e/bedienregeln.spec.js', 'tests/e2e/dichte-waechter.spec.js',
 ];
 
 /** A helper imported by more specs than this is not a narrow link (settle.js, clock.js are in nearly every spec). */

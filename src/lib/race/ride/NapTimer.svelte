@@ -176,7 +176,7 @@
     background: var(--paper-2);
   }
   .nt :global(.nt-big) {
-    min-height: 56px;
+    min-height: var(--row);
     font-size: var(--fs-title);
   }
 </style>

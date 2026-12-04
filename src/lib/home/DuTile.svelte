@@ -112,7 +112,7 @@
   .go {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font-weight: 600;
     font-size: var(--fs-small);

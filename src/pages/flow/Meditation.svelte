@@ -81,6 +81,8 @@
   const others = $derived(tpls.filter((x) => x.id !== mainTplId).slice(0, 4));
   let mins = $state(null);
   const minutes = $derived(mins ?? main?.minutes ?? 20);
+  // «Ohne Ende»: the main start runs without a time until a duration is tapped
+  const openMain = $derived(!!main?.open && mins == null);
   const kindName = (id) => {
     const a = artOfData(data, id);
     return a ? artName(a) : '';
@@ -99,7 +101,7 @@
     const w = bowlWords(main.bowl);
     return t('Gong {when}', { when: t(w.key, w.vars) });
   });
-  const startMain = () => main && beginMed(actId, data, { ...main, minutes });
+  const startMain = () => main && beginMed(actId, data, { ...main, minutes, open: openMain });
   const startTpl = (x) => beginMed(actId, data, tplStart(x));
 
   /* the Rückblick */
@@ -147,7 +149,7 @@
         {#if main}
           <button type="button" class="btn hi go" onclick={startMain} data-start={ls ? 'last' : 'first'}>
             <Play size={24} aria-hidden="true" />
-            {#if running}{t('Open the running session')}{:else if mins != null && mins !== main.minutes}{t('Start · {n} min', { n: minutes })}{:else if ls}{t('Like last time · {n} min', { n: main.minutes })}{:else}{t('Start now · {n} min', { n: main.minutes })}{/if}
+            {#if running}{t('Open the running session')}{:else if openMain}{t('Start · no end')}{:else if mins != null && mins !== main.minutes}{t('Start · {n} min', { n: minutes })}{:else if ls}{t('Like last time · {n} min', { n: main.minutes })}{:else}{t('Start now · {n} min', { n: main.minutes })}{/if}
           </button>
           {#if mainLine}<p class="ml">{mainLine}</p>{/if}
         {:else}
@@ -156,7 +158,7 @@
         <p class="cap" id="m-dur">{t('Duration')}</p>
         <div class="tchips" role="group" aria-labelledby="m-dur">
           {#each MED_DURATIONS as n (n)}
-            <button type="button" class="tchip d" class:on={minutes === n} aria-pressed={minutes === n} onclick={() => (mins = n)} data-dur={n}>{n}</button>
+            <button type="button" class="tchip d" class:on={!openMain && minutes === n} aria-pressed={!openMain && minutes === n} onclick={() => (mins = n)} data-dur={n}>{n}</button>
           {/each}
           <a class="tchip new" href="{base}/timer?new=1">{t('own|duration')}</a>
         </div>
@@ -292,7 +294,7 @@
   .sh2 a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     color: var(--ink);
     text-decoration: none;
@@ -325,7 +327,7 @@
     border-top: 1px solid var(--line);
   }
   .opts .row {
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
   }
   .v {
@@ -356,7 +358,7 @@
   }
   /* Impeccable runde 2: the depth cell is a button that explains the number */
   .dq {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -434,7 +436,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     color: var(--ink);
     text-decoration: none;
@@ -517,7 +519,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;

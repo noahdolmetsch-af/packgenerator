@@ -138,7 +138,7 @@
   }
   .fsh-c {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -169,7 +169,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .fsh-add {
     display: flex;

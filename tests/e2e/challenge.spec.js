@@ -1,4 +1,5 @@
-// v0.102.0 «Vorschlag und Challenge» (Noah 12.10.2026 «d1-d5 freigeben», mockups D1b and D5): on Heute
+// Bereich: Training, Woche und Challenge
+// «Vorschlag und Challenge» (Noah 12.10.2026 «d1-d5 freigeben», mockups D1b and D5): on Heute
 // «Heute baden oder Sauna?» shows alternatives to choose from; the chosen one can be ticked off today
 // and set as a challenge (how often, until when). It counts by itself and, once reached, is celebrated
 // on the tile and under «Heute wichtig». Fictional data only (test_data_gtp_), clock from openHome.

@@ -506,7 +506,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -12px 0;
     color: var(--accent);
     font-weight: 500;
@@ -540,7 +540,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     flex: 1;
     min-width: 0;
@@ -670,7 +670,7 @@
   }
   .apply .btn,
   .row2 .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .apply small {
     flex: 1 1 260px;
@@ -682,7 +682,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 6px;
     font-size: var(--fs-small);
     cursor: pointer;
@@ -809,7 +809,7 @@
   .lnk {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-weight: 600;
   }
@@ -931,7 +931,7 @@
     box-shadow: 0 4px 16px var(--shadow);
   }
   .undo {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--paper);
     border-radius: 6px;

@@ -1243,6 +1243,11 @@ const LISTED = {
     steps: ['Open Meditation › Logbook.', 'See every session, the streak heat map and your best time of day.'],
     example: 'Example: 12 days in a row, most often at 7 am.',
   },
+  'f.medopen': {
+    on: null,
+    steps: ['Open Meditation and tap «Set the clock» (or «New session»).', 'Pick «No end» next to the durations, set «Gong every» minutes, and choose the clock.', 'Tap «Start · no end». «End» saves the time you sat. Save it as a template to reuse it.'],
+    example: 'Example: «No end · every 10»; or 20 minutes with the hourglass and «Gong at the start» off.',
+  },
   'f.medplaylist': {
     on: null,
     steps: ['Open Meditation and find the card «Playlist» under the timer.', 'Tap «+ Playlist», paste a YouTube link and give it a name.', 'Tap «Start with playlist» to run the timer along, or «Just play».'],
@@ -1413,6 +1418,11 @@ const LISTED = {
     on: 'Needs a race with a date in Inspiration, or a race in your Google calendar.',
     steps: ['Open Trips › Dreams › Races to plan.', 'Tap «Plan as a trip» and add the registration deadline.', 'Tick «Signed up» once you are registered.'],
     example: 'Example: a gravel race on 7 November → a trip with the race block, deadline 30 October.',
+  },
+  'f.wuensche': {
+    on: null,
+    steps: ['Open Me › Dreams, wishlist, ideas.', 'Each word shows every place it lives in: a row says where it comes from.', 'Tap a row to open it where it belongs; «Lives in» names the places.'],
+    example: 'Example: «Gotthard in July» (adventure dream) and «Lofoten» (travel wish) both stand under «Dreams».',
   },
   'f.compass': {
     on: null,
@@ -2039,7 +2049,7 @@ const LISTED = {
   },
   'f.ridepage': {
     on: 'Needs Strava on this device; an uploaded GPX shows its own values. Older rides get their details bit by bit.',
-    steps: ['Tap a Strava activity anywhere: Touren, Fahrten-Buch, Verlauf, the Rückblick of a trip or Aktiv › Training.', 'At the top: kind, commute, device, new best times, «How hard was it?» and your Strava comment.', 'Further down: laps, splits per km and segment times; «…» on a card hides or moves it.'],
+    steps: ['Tap a Strava activity anywhere: Touren, Fahrten-Buch, Verlauf, the Rückblick of a trip or Aktiv › Training.', 'At the top: kind, commute, device, new best times, «How hard was it?» and your Strava comment.', 'Further down: the heart rate over time, laps, splits per km and segment times; «…» on a card hides or moves it.'],
     example: 'Example: Saturday ride → 3 laps from the lap button, km 12 the slowest, 2 new best times.',
   },
 
@@ -2165,6 +2175,11 @@ const LISTED = {
     on: null,
     steps: ['Open Me › Calm and personal › Less app for the moment › Reminder budget.', 'Switch «Use a budget» on and choose how many a day.', 'Sort the groups with the arrows or by dragging.'],
     example: 'Example: 2 a day, «Trips» first → birthdays wait on a tour day.',
+  },
+  'f.selten': {
+    on: null,
+    steps: ['Open Me › Rarely used.', 'After 30 days of counting the list shows what you did not open for 90 days.', 'Tap «Not for me» for what you do not need; it stays findable and comes back in Calmer.'],
+    example: 'Example: «Fair draw» not opened for 90 days → «Not for me»: it no longer appears as a suggestion.',
   },
   'f.notforme': {
     on: null,

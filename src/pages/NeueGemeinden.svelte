@@ -186,7 +186,7 @@
   .gl { font-weight: 700; min-width: 6.5em; color: var(--ink-2); }
   .ng-h2 { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
   .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-  .chip { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .chip { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
   .chip[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
   .hint { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: var(--ink-3); font-size: var(--fs-small); }
   .cards { display: grid; gap: var(--sp-3); list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }

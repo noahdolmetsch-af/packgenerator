@@ -25,7 +25,7 @@ export default {
   'New entry|logbook': 'Neuer Eintrag',
   'New logbook entry': 'Neuer Tourenbuch-Eintrag',
   'For a trip without a packing list, e.g. an older one.': 'Für eine Tour ohne Packliste, zum Beispiel eine ältere.',
-  'Add the entry': 'Eintrag hinzufügen',
+  'Add the entry': 'Neuer Eintrag',
   'What you want to remember': 'Was du dir merken willst',
   // Meditation: eigene Orte und Dinge ändern
   'This name is already there.': 'Diesen Namen gibt es schon.',

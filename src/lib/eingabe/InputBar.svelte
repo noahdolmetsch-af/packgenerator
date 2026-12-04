@@ -262,7 +262,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -308,7 +308,7 @@
     align-items: flex-start;
   }
   .in-chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-card);

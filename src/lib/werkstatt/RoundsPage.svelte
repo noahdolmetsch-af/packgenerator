@@ -1,4 +1,5 @@
 <script>
+  import BikeChips from '../bikes/BikeChips.svelte';
   /**
    * Velo-Idee 76 «Eigene Wartungsabläufe» (Noah 26.10.2026 «4a 5a»): Bikes › Care › «Werkstatt-Runden»
    * (#/bikes?tab=care&view=rounds&bike=<id>). Own routines for the work at home: jobs, tools and material
@@ -164,9 +165,7 @@
   />
   <p class="lead">{t('Jobs, tools and material in one round. Make it once, tick it off again and again. What you tick with a part goes into the part as done by you.')}</p>
   {#if bikes.length > 1}
-    <nav class="chips" aria-label={t('Choose a bike')}>
-      {#each bikes as b (b.id)}<a class="chip" aria-current={b.id === bike?.id ? 'page' : undefined} href={bikesHash({ tab: 'care', view: 'rounds', bike: b.id })}>{b.name}</a>{/each}
-    </nav>
+    <BikeChips {bikes} current={bike?.id} label={t('Choose a bike')} hrefOf={(b) => bikesHash({ tab: 'care', view: 'rounds', bike: b.id })} />
   {/if}
 
   <div class="cols">
@@ -387,7 +386,7 @@
   .pick {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 0;
     border: 0;
     background: none;
@@ -413,12 +412,12 @@
   .addrow .inp {
     flex: 1 1 160px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .addrow .sel {
     flex: 1 1 140px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rcard {
     background: var(--paper);
@@ -432,7 +431,7 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 8px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .for {
     display: flex;
@@ -501,7 +500,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     cursor: pointer;
   }

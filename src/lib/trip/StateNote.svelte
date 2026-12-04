@@ -163,7 +163,7 @@
     margin-top: 0;
   }
   .tpl {
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
     white-space: nowrap;
   }
@@ -181,7 +181,7 @@
   }
   h2 {
     margin: 0;
-    font: 700 var(--fs-body) / 1.35 var(--font-body);
+    font: 700 var(--fs-card) / 1.35 var(--font-body);
     overflow-wrap: break-word;
   }
   p {

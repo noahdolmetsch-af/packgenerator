@@ -132,7 +132,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .ib {
     flex: none;
@@ -161,7 +161,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 14px;
     cursor: pointer;
   }
@@ -217,7 +217,7 @@
   .try {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: auto;
     color: var(--hi);
     font-weight: 600;

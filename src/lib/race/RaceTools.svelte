@@ -103,7 +103,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 12px;
     cursor: pointer;
   }
@@ -132,7 +132,7 @@
   }
   .tl-more summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;

@@ -219,7 +219,7 @@
   }
   h3 {
     margin: 16px 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .hint,
   .quiet {
@@ -254,7 +254,7 @@
   }
   .asel {
     max-width: 11rem;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ib {
     display: inline-grid;
@@ -287,13 +287,13 @@
   .addrow .inp,
   .addform .inp {
     flex: 1 1 12rem;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ibtn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .err {
     color: var(--bad);

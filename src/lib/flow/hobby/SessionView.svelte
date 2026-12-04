@@ -23,13 +23,13 @@
   import { Pause, Play, Square, Volume1, Volume2, Smartphone, Lock, BellRing, ChevronRight, ChevronDown, Check } from '@lucide/svelte';
   import Dial from './Dial.svelte';
   import ActIcon from '../ActIcon.svelte';
-  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName } from '../ui.svelte.js';
-  import { elapsedSec, remainingSec, isDone, clock } from '../../flowtimer.js';
+  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick } from '../ui.svelte.js';
+  import { elapsedSec, remainingSec, isDone, clock, leadLeft } from '../../flowtimer.js';
   import { soundAt, SOUNDS, canVibrate } from '../../flowsounds.js';
   import { bowlWords, CLOCK_KEY, CLOCK_VIEWS, clockPrefOf } from '../../flowmed.js';
   import { db } from '../../db.js';
   import { putSetting } from '../../flowdb.js';
-  import { t } from '../../i18n.svelte.js';
+  import { t, locale } from '../../i18n.svelte.js';
   import { wide } from '../../media.svelte.js';
 
   let { acts = [] } = $props();
@@ -40,17 +40,22 @@
   const done = $derived(!!tm && isDone(tm, now));
   const el = $derived(tm ? elapsedSec(tm, now) : 0);
   const left = $derived(tm ? remainingSec(tm, now) : 0);
-  const between = $derived(tm ? tm.bowls.filter((s) => s > 0 && s < tm.targetSec) : []);
+  // «Ohne Ende» (Noah 01.12.2026): no target; the clock counts up and the ring, the hourglass and the moon show one gong interval at a time
+  const isOpen = $derived(!!tm?.open);
+  const lead = $derived(tm ? leadLeft(tm, now) : 0);
+  const step = $derived(isOpen && tm.bowl?.mode === 'every' ? tm.bowl.every * 60 : 0);
+  const between = $derived(tm && !isOpen ? tm.bowls.filter((s) => s > 0 && s < tm.targetSec) : []);
   const marks = $derived(between.map((sec) => ({ sec, sound: (tm.marks ?? []).find((m) => m.sec === sec)?.sound })));
   const nextSec = $derived(tm ? (tm.bowls.find((s) => s > el) ?? null) : null);
-  const nextMark = $derived(nextSec != null && nextSec < tm.targetSec ? nextSec : null);
+  const nextMark = $derived(nextSec != null && (isOpen || nextSec < tm.targetSec) ? nextSec : null);
   const soundName = (id) => t(SOUNDS.find((s) => s.id === id)?.name ?? '');
   const title = $derived(tm?.session?.artLabel || (act ? actName(act) : t('Meditation')));
   const subLine = $derived.by(() => {
     if (!tm) return '';
     const parts = [];
     if (tm.session?.name) parts.push(`«${tm.session.name}»`);
-    parts.push(t('{n} min', { n: Math.round(tm.targetSec / 60) }));
+    if (isOpen) parts.push(step ? t('No end · gong every {n} min', { n: step / 60 }) : t('No end'));
+    else parts.push(t('{n} min', { n: Math.round(tm.targetSec / 60) }));
     if (tm.session?.placeLabel) parts.push(tm.session.placeLabel);
     return parts.join(' · ');
   });
@@ -79,18 +84,25 @@
       .then((r) => (pref = clockPrefOf(r?.value)))
       .catch(() => {});
   });
+  $effect(() => {
+    if (clockPick.v) pref = clockPrefOf(clockPick.v); // the clock of the template just started
+  });
   function setPref(patch) {
     pref = clockPrefOf({ ...pref, ...patch });
     putSetting(db, CLOCK_KEY, pref);
   }
-  const frac = $derived(tm && tm.targetSec > 0 ? Math.min(1, Math.max(0, el / tm.targetSec)) : 0);
+  const frac = $derived(isOpen ? (step ? (el % step) / step : 0) : tm && tm.targetSec > 0 ? Math.min(1, Math.max(0, el / tm.targetSec)) : 0);
+  // without a gong there is no lap to show: only the number
+  const view = $derived(isOpen && !step ? 'digits' : pref.view);
   const flowing = $derived(!!tm && !tm.pausedAt && !done);
   // the hourglass (viewBox 0 0 124 200): the top sand sinks to the neck, the bottom grows from the floor
   const topY = $derived(14 + frac * 84);
   const botY = $derived(186 - frac * 70);
   // the moon (viewBox 0 0 200 200, radius 92): the water rises from below
   const waterY = $derived(192 - frac * 184);
-  const timeShown = $derived(pref.view !== 'glass' || !pref.hideTime);
+  const timeShown = $derived(view !== 'glass' || !pref.hideTime);
+  // the app was away for long: «Still running?»
+  const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
   $effect(() => {
     const open = ui.sessionOpen && !!tm?.session;
@@ -101,6 +113,7 @@
   async function end() {
     await endSession();
   }
+  const endAtSeen = () => endSession(clockState.forgot?.seenAt ?? null);
   function close() {
     stopClock();
   }
@@ -118,23 +131,39 @@
         {#if wide.matches}<button type="button" class="lk side" onclick={small}>{t('Open the sidebar')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
       </header>
 
+      {#if clockState.forgot}
+        <section class="surf forgot" aria-labelledby="forgot-h" data-forgot>
+          <h3 id="forgot-h" class="zlabel">{t('Still running?')}</h3>
+          <p>{t('The app was not open since {time}. Is the session still running?', { time: hm(clockState.forgot.seenAt) })}</p>
+          <div class="acts">
+            <button type="button" class="btn hi" onclick={forgotContinue} data-forgot-go>{t('Yes, keep going')}</button>
+            <button type="button" class="btn" onclick={endAtSeen} data-forgot-end>{t('End at {time}', { time: hm(clockState.forgot.seenAt) })}</button>
+          </div>
+        </section>
+      {/if}
+
+      {#if !(isOpen && !step)}
       <div class="views" role="group" aria-label={t('Clock')}>
         {#each CLOCK_VIEWS as v (v)}<button type="button" class="vb" class:on={pref.view === v} aria-pressed={pref.view === v} onclick={() => setPref({ view: v })} data-clock-view={v}>{t(VIEW_NAMES[v])}</button>{/each}
       </div>
+      {/if}
 
-      <section class="clock" data-clock={pref.view}>
+      <section class="clock" data-clock={view}>
         {#snippet mid(withK = true)}
           {#if done}
             {#if withK}<span class="k">{t('done|session')}</span>{/if}
             <b class="time num" data-left="0"><Check size={40} aria-hidden="true" /></b>
             <span class="of num">{tm.savedMin ? t('{n} min saved', { n: tm.savedMin }) : t('Time is up ✓')}</span>
+          {:else if lead > 0}
+            {#if withK}<span class="k">{t('Get ready')}</span>{/if}
+            <b class="time num" role="timer" aria-live="off" data-lead={lead}>{lead}</b>
           {:else}
-            {#if withK}<span class="k">{tm.pausedAt ? t('paused') : t('left|time')}</span>{/if}
-            <b class="time num" role="timer" aria-live="off" data-left={Math.ceil(left)} hidden={!timeShown}>{clock(left)}</b>
+            {#if withK}<span class="k">{tm.pausedAt ? t('paused') : isOpen ? t('running for') : t('left|time')}</span>{/if}
+            <b class="time num" role="timer" aria-live="off" data-left={Math.ceil(isOpen ? el : left)} hidden={!timeShown}>{clock(isOpen ? el : left)}</b>
             {#if nextMark != null}<span class="next num" title={`${soundName(soundAt(tm, nextSec))}${modeLine ? ` · ${modeLine}` : ''}`}>{t('next gong in {t}', { t: clock(nextSec - el) })}</span>{/if}
           {/if}
         {/snippet}
-        {#if pref.view === 'glass'}
+        {#if view === 'glass'}
           <div class="glass">
             <svg viewBox="0 0 124 200" role="img" aria-label={t('Hourglass: {n} % of the time has run', { n: Math.round(frac * 100) })}>
               <defs>
@@ -153,7 +182,7 @@
             <div class="gmid">{@render mid(false)}</div>
             {#if !done}<button type="button" class="lk" aria-pressed={!pref.hideTime} onclick={() => setPref({ hideTime: !pref.hideTime })} data-hide-time>{pref.hideTime ? t('Show the time') : t('Hide the time')}</button>{/if}
           </div>
-        {:else if pref.view === 'moon'}
+        {:else if view === 'moon'}
           <div class="moon">
             <svg viewBox="0 0 200 200" role="img" aria-label={t('Moon: {n} % of the time has run', { n: Math.round(frac * 100) })}>
               <defs><clipPath id="sess-moon"><circle cx="100" cy="100" r="92" /></clipPath></defs>
@@ -165,10 +194,10 @@
             </svg>
             <div class="mmid">{@render mid()}</div>
           </div>
-        {:else if pref.view === 'digits'}
+        {:else if view === 'digits'}
           <div class="digits">{@render mid()}</div>
         {:else}
-          <Dial total={tm.targetSec} {marks} elapsed={el} next={nextMark}>
+          <Dial total={isOpen ? step : tm.targetSec} {marks} elapsed={isOpen ? el % step : el} next={isOpen ? null : nextMark}>
             {@render mid()}
           </Dial>
         {/if}
@@ -261,6 +290,19 @@
   .wide .clock :global(.dial) {
     width: min(100%, 470px);
   }
+  .forgot {
+    max-width: var(--w-text);
+    margin: 0 auto 16px;
+    padding: 16px 18px;
+  }
+  .forgot p {
+    margin: 4px 0 12px;
+  }
+  .forgot .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .views {
     display: flex;
     width: fit-content;
@@ -273,7 +315,7 @@
     box-shadow: 0 1px 2px var(--shadow);
   }
   .vb {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 0;
     border-radius: 999px;
@@ -301,7 +343,7 @@
     margin: 12px 0 8px;
   }
   .wide .glass svg {
-    height: min(52dvh, 420px);
+    height: min(38dvh, 420px); /* 1440×800: «Pause» and «Beenden» stay fully inside (they were cut off at 52dvh) */
   }
   .gin {
     fill: var(--paper);
@@ -437,7 +479,7 @@
     align-items: flex-start;
   }
   .big {
-    min-height: 52px;
+    min-height: var(--row-m);
     min-width: 200px;
     border-radius: 12px;
   }
@@ -509,7 +551,7 @@
   .vr input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     accent-color: var(--accent);
   }
   .swr {
@@ -554,7 +596,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     color: var(--ink-2);

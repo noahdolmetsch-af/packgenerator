@@ -244,7 +244,7 @@
   }
   h3 {
     margin: var(--sp-3) 0 var(--sp-1);
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sub {
     margin: 2px 0 0;
@@ -268,7 +268,7 @@
     flex: none;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;
@@ -289,7 +289,7 @@
     font-size: var(--fs-small);
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

@@ -24,7 +24,7 @@
 }
 .spot-note button {
   flex: none;
-  min-height: 44px;
+  min-height: var(--tap);
   border: 0;
   border-radius: 10px;
   background: transparent;

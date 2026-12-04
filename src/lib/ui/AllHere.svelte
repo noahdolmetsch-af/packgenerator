@@ -100,7 +100,7 @@
   }
   .ah-head h2 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .ah-n {
     color: var(--muted);
@@ -111,7 +111,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ah-grid {
     list-style: none;
@@ -124,7 +124,7 @@
   .ah-grid a {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -156,7 +156,7 @@
     flex-wrap: wrap; /* on a phone the «Hide» button drops under the name instead of pushing the page sideways */
     align-items: center;
     gap: 4px 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ah-name {
     flex: 1 1 8rem;
@@ -167,6 +167,6 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

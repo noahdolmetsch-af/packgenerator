@@ -52,10 +52,13 @@ describe('the pages under each place', () => {
     expect(placeOf(pageOf('#/trips'))).toBe('trips');
     expect(tabOf('trips', '#/trips/dreams')).toBe('dreams');
     // V5 (Noah 21.11.2026): Material is the tab «Material» of Velos und Material, its pages are chips
-    for (const [h, tab, chip] of [['#/gear?tab=weigh', 'gear', 'all'], ['#/favorites', 'gear', 'all'], ['#/wardrobe', 'gear', 'clothes'], ['#/blocks/check', 'sets', 'blocks'], ['#/gear?view=wish', 'gear', 'wish'], ['#/gear?view=never', 'gear', 'all'], ['#/gear/supplies', 'gear', 'supplies'], ['#/gear/lend', 'gear', 'lend'], ['#/equipment', 'sets', 'sets'], ['#/bikes', 'bikes', 'overview'], ['#/bikes?tab=rig', 'bikes', 'rig'], ['#/bikes?tab=compare', 'bikes', 'fit'], ['#/bikes?tab=care', 'care', 'care'], ['#/care', 'care', 'care'], ['#/bikes?tab=shop', 'care', 'shop']]) {
+    for (const [h, tab, chip] of [['#/gear?tab=weigh', 'gear', 'all'], ['#/favorites', 'gear', 'all'], ['#/wardrobe', 'gear', 'clothes'], ['#/blocks/check', 'sets', 'blocks'], ['#/gear?view=wish', 'gear', 'wish'], ['#/gear?view=never', 'gear', 'all'], ['#/gear/supplies', 'gear', 'supplies'], ['#/gear/lend', 'gear', 'lend'], ['#/equipment', 'gear', 'sets'], ['#/pack/templates?von=mitnehmen', 'sets', 'templates'], ['#/blocks', 'sets', 'blocks'], ['#/bikes', 'bikes', 'overview'], ['#/bikes?tab=rig', 'bikes', 'rig'], ['#/bikes?tab=compare', 'bikes', 'fit'], ['#/bikes?tab=care', 'care', 'care'], ['#/care', 'care', 'care'], ['#/bikes?tab=shop', 'care', 'shop']]) {
       expect(tabOf('bikes', h), h).toBe(tab);
       expect(subOf('bikes', h)?.key, h).toBe(chip);
     }
+    // «Mitnehmen» (Noah 01.12.2026 «3a»): the templates stay under Touren, and open under «Mitnehmen» with ?von=mitnehmen
+    expect(placeOf(pageOf('#/pack/templates'), '#/pack/templates')).toBe('trips');
+    expect(placeOf(pageOf('#/pack/templates?von=mitnehmen'), '#/pack/templates?von=mitnehmen')).toBe('bikes');
     expect(tabOf('bikes', '#/bikes?bike=x')).toBe('bikes');
     expect(tabOf('bikes', '#/bikes?tab=care&bike=x')).toBe('care');
     expect(tabOf('bikes', '#/care')).toBe('care');

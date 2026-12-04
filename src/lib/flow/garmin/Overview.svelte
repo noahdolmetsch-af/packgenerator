@@ -353,7 +353,7 @@
   .fb {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 4px;
     color: var(--ink);
     font-size: var(--fs-small);
@@ -381,7 +381,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 0 16px;
     color: var(--ink);
     text-decoration: none;

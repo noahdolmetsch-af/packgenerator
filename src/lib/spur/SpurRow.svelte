@@ -19,7 +19,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 12px;
     border-radius: var(--radius-card, 12px);
     background: var(--paper);

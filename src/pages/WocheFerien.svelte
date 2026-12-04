@@ -139,11 +139,11 @@
   }
   h2 {
     margin: 0 0 12px;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   h3 {
     margin: 16px 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   form {
     display: flex;
@@ -164,7 +164,7 @@
   }
   input[type='date'],
   input[type='text'] {
-    min-height: 44px;
+    min-height: var(--tap);
     font: inherit;
     font-weight: 400;
   }
@@ -182,7 +182,7 @@
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     font-weight: 400;
     cursor: pointer;
@@ -208,7 +208,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     border: 0;
     background: none;

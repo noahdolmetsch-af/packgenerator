@@ -29,14 +29,12 @@
   import IntervalSheet from '../lib/abfragen/IntervalSheet.svelte';
   import OwnSheet from '../lib/abfragen/OwnSheet.svelte';
   import RuleSheet from '../lib/abfragen/RuleSheet.svelte';
-  import Auswertung from '../lib/abfragen/Auswertung.svelte';
   import SpellHint from '../lib/abfragen/SpellHint.svelte';
   import { abQuery, ensureConfig, saveConfig, saveDataCfg } from '../lib/abdb.js';
   import { MAX_PER_DAY, DATA_QUESTIONS, VALUES, ruleList, moveRule, ruleName, setRuleName, dropRule, restoreRule, goneRules, ruleOn, setRule, ruleVal, setVal, ruleText, setText, resetRule, ruleChanged, ruleGap, GAP_DAYS, randomOn, setRandom, neverCount, bringBack as bringNeverBack } from '../lib/datenfragen.js'; // 03.11.2026 «Fragen aus deinen Daten»
   import { OWN_AREA, QUESTION, allQuestions, MERGED_INTO, configOf, settingOf, setOn, setEvery, putOwn, newOwn, counts, stampOf, setRounds, setMainOnly, timeOf, perDay, BUSY_DAY, areasOf, questionsIn, renameQuestion, moveToArea, deleteQuestion, restoreQuestion, goneQuestions, moveQuestion, renameArea, addArea, deleteArea, moveArea, listChanged, resetList } from '../lib/abfragen.js';
   import { qText, areaName, everyText, kindLabel, kindExtra, srcText } from '../lib/abfragen/words.js';
   import { localDay } from '../lib/localday.js';
-  import { FIXED, checkOf } from '../lib/flowcheck.js';
   import { t } from '../lib/i18n.svelte.js';
   import '../lib/ich/ich.css';
   import '../lib/abfragen/ab.css';
@@ -58,15 +56,6 @@
   const areas = $derived(areasOf(cfg));
   const groups = $derived([...areas.map((a) => ({ key: a.key, list: questionsIn(cfg, a.key) })), { key: OWN_AREA, list: questionsIn(cfg, OWN_AREA) }]);
   const nameOf = (key) => areaName(key, cfg);
-  // «Wi gaht's?: Heute offen und Auswertung zuerst» (Noah 24.11.2026 «1-5a»): on top, what is still open today, with the way in
-  const check = $derived(checkOf((data?.checks ?? []).find((c) => c.day === today), today));
-  const known = $derived(FIXED.some((f) => check[f.key] != null));
-  const evening = $derived((() => {
-    const [h, m] = String(cfg.rounds.evening ?? '20:30').split(':').map(Number);
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes() >= h * 60 + (m || 0);
-  })());
-
   let open = $state({ erholung: true });
   const allOpen = $derived(areas.every((a) => open[a.key]));
   // 0.171 «Handy-Längenbudget»: the sample questions that are off wait folded in their area («n Musterfragen zeigen»);
@@ -265,26 +254,9 @@
 
   <div class="ich-cols">
     <div class="ich-main">
-      <!-- Noah 24.11.2026 «1-5a»: what is open today, then what the answers show, then the questions themselves -->
-      <section class="card hnow" aria-label={t('Still open today')} data-ab-today>
-        {#if known}
-          <div class="hrow" data-check-row="done">
-            <span class="ct"><b>{t('Answered today')}</b><small>{FIXED.map((f) => `${t(f.short)} ${check[f.key] ?? '–'}`).join(' · ')}</small></span>
-            <a class="btn" href={evening ? '#/check/evening' : '#/check/morning'}>{t('Change')}</a>
-          </div>
-        {:else}
-          <div class="hrow" data-check-row="open">
-            <span class="ct"><b>{t('Still open today')}</b><small>{evening ? t('Evening round · one tap per question') : t('Morning round · one tap per question')}</small></span>
-            <a class="btn hi" href={evening ? '#/check/evening' : '#/check/morning'} data-check-start>{t('Start|check')}</a>
-          </div>
-        {/if}
-      </section>
-      <!-- AB6, Noah 14.10. 00:52:22 1a 2a 3b 4ab (4ab): the analysis here too, short, with a link to the whole page -->
-      <div class="ich-sec" data-analysis><Auswertung compact idp="awa" /></div>
-      <div class="ich-h qhead" data-ab-questions>
-        <div><h2 id="ab-qs-h">{t('Your questions')}</h2><p class="ich-hs">{t('change, switch off, create your own')}</p></div>
-      </div>
-      <div class="rbar qbar">
+      <!-- Noah 01.12.2026 «1-9», Punkt 7 (Fragen an dich selbst: ein Weg): under Ich only the editor; you answer on Heute («More questions»), the results are under Auswerten › Verlauf -->
+      <!-- Impeccable 04.12.2026 (P-3): the page head already says «Your questions» with the numbers; no second title, the buttons come first -->
+      <div class="rbar qbar" data-ab-questions>
         <button type="button" class="btn" class:hi={editing} aria-pressed={editing} onclick={() => (editing = !editing)} data-ab-edit>{#if editing}<Check size={20} aria-hidden="true" />{t('Done|edit')}{:else}<Pencil size={18} aria-hidden="true" />{t('Edit questions and groups')}{/if}</button>
         <button type="button" class="btn" onclick={() => addIn(OWN_AREA)}><Plus size={18} aria-hidden="true" />{t('Create your own question')}</button>
       </div>
@@ -514,6 +486,7 @@
           </ul>
           <a class="btn" href="#/me/history">{t('See the history')}<ChevronRight size={16} aria-hidden="true" /></a>
         </div>
+        <p class="hint" data-ab-where><Info size={15} aria-hidden="true" /><span>{t('You answer on {place}, under «{more}». The results are under', { place: t('Today|place'), more: t('More questions|moment') })} <a class="ab-lnk" href="#/auswerten/verlauf">{t('Analysis|place')} › {t('Course|tab')}</a>.</span></p>
         <PasstHier place="abfragen" />
       </section>
       <!-- Impeccable Runde 2: the two explaining blocks in one fold -->
@@ -631,7 +604,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-top: 1px solid var(--line);
   }
   .er li:first-child {
@@ -677,7 +650,7 @@
   }
   .addrow .inp {
     flex: 1 1 200px;
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .err {
@@ -689,7 +662,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0 0 6px;
     padding: 0;
     border: 0;
@@ -703,7 +676,7 @@
     padding: 4px 16px;
   }
   .gonef summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -716,7 +689,7 @@
   /* Impeccable Runde 2: «How it works», folded */
   .howsum {
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     list-style: none;
   }
@@ -846,7 +819,7 @@
     grid-template-columns: 22px minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .reads li:first-child {
@@ -947,25 +920,6 @@
     font-size: var(--fs-small);
     overflow-wrap: break-word;
   }
-  .hnow {
-    margin: 0 0 var(--sp-4, 16px);
-  }
-  .hrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .hrow .ct {
-    flex: 1;
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-  }
-  .hrow .ct small {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-    overflow-wrap: break-word;
-  }
   .qhead {
     margin-top: 8px;
   }
@@ -1014,7 +968,7 @@
     white-space: nowrap;
   }
   .rtimes input {
-    min-height: 44px;
+    min-height: var(--tap);
     box-sizing: border-box;
   }
   .hint {

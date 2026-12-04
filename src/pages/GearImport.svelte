@@ -782,7 +782,7 @@
   }
   .nifold > summary.srow {
     border-top: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
   }
   .nifold[open] > summary :global(.chev) {
@@ -830,7 +830,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 0;
     padding-top: 8px;
   }
@@ -875,7 +875,7 @@
     display: flex;
     align-items: baseline;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 11px 0;
     cursor: pointer;
     list-style: none;
@@ -921,7 +921,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border-top: 1px solid var(--line);
   }
@@ -960,7 +960,7 @@
     border: 1px solid var(--line);
   }
   .sub > summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     color: var(--ink-3);
@@ -981,7 +981,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 6px 12px;
     font: 500 var(--fs-small)/1.25 var(--font-body);
@@ -1016,7 +1016,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     cursor: pointer;
   }
@@ -1096,7 +1096,7 @@
   @media (pointer: coarse) {
     .btn,
     .btn.sm {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

@@ -59,7 +59,7 @@
   }
   .wrap h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .ln {
     display: flex;
@@ -85,7 +85,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
   }
   .mv label span {
@@ -102,6 +102,6 @@
     margin: 4px 0 0;
   }
   .acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

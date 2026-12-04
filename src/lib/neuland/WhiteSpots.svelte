@@ -193,7 +193,7 @@
   }
   .ws-own input {
     width: 72px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 8px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -307,7 +307,7 @@
   }
   .ws-lh {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .ws-list {
     margin: 0;
@@ -319,7 +319,7 @@
     gap: var(--sp-2);
     justify-content: space-between;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-2) 0;
     border: 0;
     border-top: 1px solid var(--line);

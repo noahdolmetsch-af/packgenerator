@@ -142,7 +142,7 @@
       {/each}
     </ul>
     <form class="add" onsubmit={add}>
-      <input type="text" bind:value={newName} placeholder={t('Own step, e.g. «Water the plants»')} aria-label={t('Add own step')} />
+      <input type="text" bind:value={newName} placeholder={t('Own step, e.g. «Water the plants»')} aria-label={t('Add own step|field')} />
       <button type="submit" class="btn sm" disabled={!newName.trim()}><Plus size={16} aria-hidden="true" />{t('Add')}</button>
     </form>
     <p class="hint">{t('Own steps stay with this trip. Steps that do not fit: «Not needed».')}</p>
@@ -198,7 +198,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     color: var(--ink);
   }
   .row > :global(svg) {
@@ -250,7 +250,7 @@
   .add input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);

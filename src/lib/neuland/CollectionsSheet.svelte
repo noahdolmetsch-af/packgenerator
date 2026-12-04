@@ -65,7 +65,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 4px 0;
     background: var(--paper);
   }
@@ -109,7 +109,7 @@
     display: grid;
     place-items: center;
     min-width: 56px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .nl-sr {
@@ -155,7 +155,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin: 10px 0 0;
     padding: 0 16px;
     border: 1px dashed var(--line-strong);

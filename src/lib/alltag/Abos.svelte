@@ -181,7 +181,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .al-check input {
     width: 22px;

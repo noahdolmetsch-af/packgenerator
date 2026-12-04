@@ -83,14 +83,14 @@
   }
   .gd-line .btn,
   .gd-link {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .gd-form {
     display: grid;
     gap: 8px;
   }
   .gd-form .inp {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .gd-acts {
     display: flex;
@@ -98,6 +98,6 @@
     gap: 8px;
   }
   .gd-acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

@@ -103,7 +103,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .done input {
     width: 22px;
@@ -114,7 +114,7 @@
     align-items: center;
     align-self: flex-start;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
 </style>

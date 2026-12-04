@@ -103,7 +103,7 @@
   .rg-find .inp {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .rg-count,
   .rg-status {
@@ -117,7 +117,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     list-style: none;
     cursor: pointer;
@@ -133,7 +133,7 @@
   }
   .rg-st h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .rg-n {
     color: var(--ink-2);
@@ -170,7 +170,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
 </style>

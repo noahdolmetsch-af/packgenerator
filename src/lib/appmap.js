@@ -103,7 +103,7 @@ export const ICH_GROUPS = [
   { key: 'reminders', label: 'Reminders', re: /^#\/me\/(reminders|push|hinweise)$/ },
   { key: 'settings', label: 'Settings', re: /^(#\/me\/(look|werte|lists|suche|ruhig(\/.*)?|checks|regeln)|run:(lang|f\.search))$/ },
   { key: 'help', label: 'Help|me', re: /^(#\/(features|assistent)|#\/me\/(karte|news|logbuch|privacy|handbook)|run:install)$/ },
-  { key: 'more', label: 'More', re: /^(#\/(kurse)|#\/me\/(apps|mini(\/.*)?|next|ki-projekte|album|freunde|pros|tennis(\/.*)?)|run:f\.playground)$/ },
+  { key: 'more', label: 'More', re: /^(#\/(kurse)|#\/me\/(apps|mini(\/.*)?|next|selten|ideen|ki-projekte|album|freunde|pros|tennis(\/.*)?)|run:f\.playground)$/ },
 ];
 
 /** One row of the tree for a point or a group of points (the chips of a tab that lead to the same page are one row). */

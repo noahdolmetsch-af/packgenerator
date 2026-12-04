@@ -15,7 +15,7 @@
   import { lastWork, partStatus, workWords, isDueState, RANK } from './last.js';
   import { partAreas } from './overview.js';
   import Seg from '../ui/Seg.svelte';
-  import { t, num, dateOf } from '../i18n.svelte.js';
+  import { t, tn, num, dateOf } from '../i18n.svelte.js';
   import { signFor } from '../daumen.js'; // FE13: a sign next to the colour
   import '../ui/fe-seiten.css';
 
@@ -23,7 +23,7 @@
   // «km on part» instead of «Last done» and «since»; a part without one shows «without start point · set».
   import { phone } from '../media.svelte.js';
   import { PHONE_ROWS } from '../touren/kurz.js';
-  let { bike, time = [], today, onpart, compact = false, q1 = false, onstartpoint = null, bikes = [] } = $props();
+  let { bike, time = [], today, onpart, compact = false, q1 = false, onstartpoint = null, onrun = null, bikes = [] } = $props();
 
   const SORTS = [
     ['area', 'By area'],
@@ -68,6 +68,7 @@
     if (sort === 'due') return [...main].sort((a, b) => RANK[b.st.state] - RANK[a.st.state] || (b.st.fill ?? -1) - (a.st.fill ?? -1));
     return main;
   });
+  const noStart = $derived(groups.main.flatMap((g) => g.parts).filter((p) => !byKey[p.key]?.start).length);
   const total = $derived(rows.filter((r) => !(PART[r.part.key]?.area === 'checks')).length);
   // Gesamttest 20.10.2026 C11 / Design 6: on a phone one bike's parts show PHONE_ROWS rows, then «Show n more».
   // What is due or soon always shows; the rest fills up in the order of the list.
@@ -133,6 +134,10 @@
     <h3 id="pt-h-{bike.id}" class="ph"><Wrench size={20} aria-hidden="true" />{t('Parts')} <span class="n num">{total}</span></h3>
     {#if !compact}<div class="sorts"><Seg small full={false} label={t('Sort the parts')} value={sort} onchange={setSort} options={SORTS.map(([k, n]) => ({ key: k, name: t(n) }))} /></div>{/if}
   </div>
+  {#if q1 && onrun && noStart > 1}
+    <!-- «Startpunkte schnell setzen» (Noah 01.12.2026 «2a»): one tap per part instead of the long window; sits in the parts card, not above the page -->
+    <p class="runline" data-start-run-line><span>{tn(noStart, '{n} part without a start point', '{n} parts without a start point')}</span><button type="button" class="btn sm" onclick={onrun}>{t('Go through quickly')}</button></p>
+  {/if}
   {#if q1}<p class="sphint">{t('Start point = date and bike km at mounting. From it the app counts the km of every part, also across several bikes. To change: tap the part.')}</p>{/if}
   <div class="cols" aria-hidden="true"><span>{t('Part')}</span><span>{q1 ? t('Start point: mounted on · at bike km') : t('Last done')}</span><span class="r">{q1 ? t('km on part') : t('since|km')}</span><span>{t('Wear|column')}</span><span>{t('Next|care')}</span><span></span></div>
   {#if sort === 'area'}
@@ -189,6 +194,15 @@
   .sorts {
     max-width: 100%;
   }
+  .runline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 4px 0 8px;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
   .plist {
     list-style: none;
     margin: 0;
@@ -216,7 +230,7 @@
   }
   .prow {
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 6px 4px;
     border: 0;
     background: none;
@@ -335,7 +349,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin-top: 6px;
     padding: 4px;
     border: 0;

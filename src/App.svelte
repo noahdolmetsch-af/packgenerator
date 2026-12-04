@@ -6,6 +6,7 @@
   import { hereKind } from './lib/suche/ort.js';
     import { warmUp, WARM_UP_MS } from './lib/nav/lazy.js';
   import { noteHashMove } from './lib/nav/herkunft.svelte.js';
+  import { startCounting } from './lib/selten/zaehler.js'; // «Vereinfachen» 9: the last day a page was opened, only on this device
   import SkiTurn from './lib/ski/SkiTurn.svelte';
   import { parseBetween } from './lib/phase.js';
   import FlowLayer from './lib/flow/FlowLayer.svelte';
@@ -153,12 +154,14 @@
       if (!back) goAt(hash);
     };
     const stopTrack = trackScroll();
+    const stopCount = startCounting();
     startPage(location.hash); // the first page: mark its entry
     goAt(location.hash);
     window.addEventListener('hashchange', update);
     return () => {
       window.removeEventListener('hashchange', update);
       stopTrack();
+      stopCount();
     };
   });
   // v0.23.0 (AP07): the address → page and its main place live in nav.js (tested there).
@@ -467,6 +470,8 @@
     Tourpfad: () => import('./pages/Tourpfad.svelte'), // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
     Weg: () => import('./pages/Weg.svelte'), // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
     Compass: () => import('./pages/Compass.svelte'), // Paket N: Ich › Mein Kompass
+    Wuensche: () => import('./pages/Wuensche.svelte'), // «Vereinfachen» 5: Träume, Wunschliste, Ideen
+    Selten: () => import('./pages/Selten.svelte'), // «Vereinfachen» 9: Ich › Selten gebraucht
     Phone: () => import('./pages/Phone.svelte'),
     Checks: () => import('./pages/Checks.svelte'),
     AppMap: () => import('./pages/AppMap.svelte'), // «Karte der App» (Noah 28.10.2026): Ich › Karte der App
@@ -530,6 +535,7 @@
     Offers: () => import('./pages/Offers.svelte'),
     OfferCustomers: () => import('./pages/OfferCustomers.svelte'),
     TennisFlyer: () => import('./pages/TennisFlyer.svelte'),
+    TennisGifts: () => import('./pages/TennisGifts.svelte'),
     Privacy: () => import('./pages/Privacy.svelte'),
     Pros: () => import('./pages/Pros.svelte'),
     Frei: () => import('./pages/Frei.svelte'),
@@ -776,6 +782,10 @@
     {#key hash}<LazyPage load={PAGES.MailPage} />{/key}
   {:else if page === 'compass'}
     <LazyPage load={PAGES.Compass} />
+  {:else if page === 'wuensche'}
+    <LazyPage load={PAGES.Wuensche} />
+  {:else if page === 'selten'}
+    <LazyPage load={PAGES.Selten} />
   {:else if page === 'dreams'}
     <LazyPage load={PAGES.Dreams} />
   {:else if page === 'abenteuer'}
@@ -834,8 +844,8 @@
     <!-- «Mein Tag» (Noah 23.11.2026): #/day (today) and #/day/YYYY-MM-DD -->
     {#key hash}<LazyPage load={PAGES.Tag} sub={hash.split('?')[0].split('/')[2] ?? ''} />{/key}
   {:else if page === 'kurse'}
-    <!-- «Kursblick» (Noah 22.11.2026): #/kurse (Heute), #/kurse/gold, #/kurse/maerkte, #/kurse/quellen -->
-    {#key hash}<LazyPage load={PAGES.Kurse} sub={hash.split('?')[0].split('/')[2] ?? ''} />{/key}
+    <!-- «Kursblick» (Noah 22.11.2026): #/kurse (Heute), #/kurse/gold, #/kurse/titel/<id>, #/kurse/maerkte, #/kurse/quellen -->
+    {#key hash}<LazyPage load={PAGES.Kurse} sub={hash.split('?')[0].split('/')[2] ?? ''} arg={hash.split('?')[0].split('/')[3] ?? ''} />{/key}
   {:else if page === 'miniapps'}
     <!-- Ich › Kleine Apps (mockup HB2) -->
     <LazyPage load={PAGES.MiniApps} />
@@ -847,7 +857,7 @@
     <LazyPage load={PAGES.WebLinks} />
   {:else if page === 'offers'}
     <!-- Termine buchen (mockups BU1, BU4, BU5, Noah 14.10.2026 «BU1–BU5 freigegeben»): Ich › Angebote -->
-    {#if hash.split('?')[0].split('/')[3] === 'customers'}<LazyPage load={PAGES.OfferCustomers} />{:else if hash.split('?')[0].split('/')[3] === 'flyer'}{#key hash}<LazyPage load={PAGES.TennisFlyer} offer={decodeURIComponent(new URLSearchParams(hash.split('?')[1] ?? '').get('o') ?? '')} />{/key}{:else}{#key hash}<LazyPage load={PAGES.Offers} id={decodeURIComponent(hash.split('?')[0].split('/')[3] ?? '')} />{/key}{/if}
+    {#if hash.split('?')[0].split('/')[3] === 'customers'}<LazyPage load={PAGES.OfferCustomers} />{:else if hash.split('?')[0].split('/')[3] === 'gifts'}<LazyPage load={PAGES.TennisGifts} />{:else if hash.split('?')[0].split('/')[3] === 'flyer'}{#key hash}<LazyPage load={PAGES.TennisFlyer} offer={decodeURIComponent(new URLSearchParams(hash.split('?')[1] ?? '').get('o') ?? '')} />{/key}{:else}{#key hash}<LazyPage load={PAGES.Offers} id={decodeURIComponent(hash.split('?')[0].split('/')[3] ?? '')} />{/key}{/if}
   {:else if page === 'privacy'}
     <!-- Paket R: Ich › Datenschutz und Nutzung -->
     <LazyPage load={PAGES.Privacy} />
@@ -1022,7 +1032,7 @@
     z-index: 5;
     display: flex;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--row);
     gap: 6px 10px;
     padding: calc(6px + env(safe-area-inset-top)) var(--gut) 6px;
     background: var(--tint, var(--ground));
@@ -1037,7 +1047,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px; /* v0.44.1 (AP21): "PG" on a phone is a 44 px target too */
     color: var(--ink);
     font: 600 var(--fs-body) / 1 var(--font-brand);
@@ -1077,7 +1087,7 @@
     align-items: center;
     gap: var(--sp-1);
     padding: 0 var(--gut);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   /* «Navigation schlank» (Noah 24.11.2026 «was ja»): on a computer the page starts right under the two round icons, not 32 px lower (less empty room above the content) */
   .shell.wide main:not(.calm) {
@@ -1116,7 +1126,7 @@
   /* A phone turned sideways: a low top bar. */
   @media (max-height: 500px) {
     .top {
-      min-height: 48px;
+      min-height: var(--tap-m);
       padding: calc(2px + env(safe-area-inset-top)) max(var(--gut), env(safe-area-inset-right)) 2px max(var(--gut), env(safe-area-inset-left));
     }
   }

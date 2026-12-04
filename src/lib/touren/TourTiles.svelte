@@ -151,7 +151,7 @@
   }
   .more h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .sub {
     margin: 2px 0 12px;
@@ -303,7 +303,7 @@
   .open .btn {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .again {
     display: flex;
@@ -315,6 +315,6 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

@@ -127,7 +127,7 @@ test.describe('AB Deine Abfragen', () => {
     // the X closes the window only: nothing is put away, the start is still there, a reload keeps it closed
     await card.locator('.vd-x').click();
     await expect(card).toBeHidden();
-    await expect(page.locator('[data-row="check"] button, [data-body-check] button.btn').first()).toBeVisible();
+    await expect(page.locator('[data-moment-more]')).toBeVisible();
     await page.reload();
     await expect(page.locator('[data-section="greeting"]')).toBeVisible();
     await expect(card).toBeHidden();
@@ -245,22 +245,23 @@ test.describe('AB Deine Abfragen', () => {
     await expect(page.getByText('10 Bereiche · 106 Fragen · 20 an')).toBeVisible();
   });
 
-  // Noah 24.11.2026 «1-5a»: the page starts with what is open today, then what the answers show, then the questions;
-  // «Die App fragt dich» is a closed line
-  test('AB-O: open today and the analysis come first, the rules are a closed line', async ({ page, context }, info) => {
+  // Noah 01.12.2026 «1-9», Punkt 7 («Fragen an dich selbst: ein Weg»): the page is the editor only; answering is on Heute under
+  // «More questions», the results are under Auswerten › Verlauf. «Die App fragt dich» is a closed line.
+  test('AB-O: the page is the editor, it names where to answer and where the results are, the rules are a closed line', async ({ page, context }, info) => {
     const T = await openHome(page, context, info, { data: data() });
     await viaTab(page, 'analysis', '#/me/abfragen');
-    const today = page.locator('[data-ab-today]');
-    await expect(today).toContainText(T('Still open today'));
-    await expect(today).toContainText(T('Morning round · one tap per question'));
-    await expect(today.locator('[data-check-start]')).toHaveAttribute('href', '#/check/morning');
-    await expect(page.locator('[data-analysis]')).toBeVisible();
-    const tops = await page.evaluate(() => ['[data-ab-today]', '[data-analysis]', '[data-ab-questions]', '[data-datenfragen]'].map((q) => document.querySelector(q).getBoundingClientRect().top + scrollY));
+    await expect(page.locator('[data-ab-today]')).toHaveCount(0);
+    await expect(page.locator('[data-analysis]')).toHaveCount(0);
+    const where = page.locator('[data-ab-where]');
+    await expect(where).toContainText(T('More questions|moment'));
+    await expect(where.getByRole('link')).toHaveAttribute('href', '#/auswerten/verlauf');
+    const tops = await page.evaluate(() => ['[data-ab-questions]', '[data-datenfragen]'].map((q) => document.querySelector(q).getBoundingClientRect().top + scrollY));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
-    // the first screen of a phone shows «Still open today»
+    // the first screen of a phone shows the questions
     if (info.project.name === 'phone') expect(tops[0]).toBeLessThan(page.viewportSize().height);
-    // the two buttons moved under «Deine Fragen»
-    await expect(page.locator('[data-ab-questions]')).toContainText(T('Your questions'));
+    // one title only (Impeccable 04.12.2026, P-3): the page head says «Your questions», no second heading repeats it
+    await expect(page.getByRole('heading', { name: T('Your questions') })).toHaveCount(1);
+    await expect(page.locator('[data-ab-questions] [data-ab-edit]')).toBeVisible();
     await expect(page.locator('[data-ab-edit]')).toBeVisible();
     // «Die App fragt dich»: closed, one tap opens the rules
     const rules = page.locator('[data-datenfragen]');
@@ -271,17 +272,6 @@ test.describe('AB Deine Abfragen', () => {
     await shot(page, info, 'ab-reihenfolge');
     await rules.locator('> summary').click();
     await expect(page.locator('[data-rule-add]')).toBeVisible();
-  });
-
-  test('AB-O2: answered today shows the values and a way to change them', async ({ page, context }, info) => {
-    const d = data();
-    d.tables.flowChecks = [...d.tables.flowChecks, { day: day(0), sleep: 7, energy: 6, mood: 8 }];
-    const T = await openHome(page, context, info, { data: d });
-    await viaTab(page, 'analysis', '#/me/abfragen');
-    const today = page.locator('[data-ab-today]');
-    await expect(today).toContainText(T('Answered today'));
-    await expect(today.locator('[data-check-start]')).toHaveCount(0);
-    await expect(today.getByRole('link', { name: T('Change') })).toBeVisible();
   });
 
   test('AB4: the history with an old daily check, filters, change an answer', async ({ page, context }, info) => {
@@ -315,7 +305,7 @@ test.describe('AB Deine Abfragen', () => {
     expect(D0).toBe('2026-10-09');
   });
 
-  test('AB6: the analysis under Ich Daten Auswertung and on Deine Abfragen (Noah 4ab)', async ({ page, context }, info) => {
+  test('AB6: the analysis under Ich Daten Auswertung, not repeated on Deine Abfragen (Noah 4ab, Punkt 7)', async ({ page, context }, info) => {
     const d = data();
     // fictional answers of the last days: battery and satisfaction
     for (let n = 1; n <= 8; n++) {
@@ -332,10 +322,8 @@ test.describe('AB Deine Abfragen', () => {
     await expect(page.getByText(T('Everything stays on the device and is in the backup. Nothing goes to a service.'))).toBeVisible();
     await shot(page, info, 'AB6-auswertung');
     await noSideways(page);
+    // «Deine Abfragen» is the editor only now (Punkt 7): the analysis is not repeated there
     await page.goto('./#/me/abfragen');
-    const part = page.locator('[data-analysis]');
-    await expect(part.getByRole('heading', { name: T('History and your own normal') })).toBeVisible();
-    await part.getByRole('link', { name: T('The whole analysis') }).click();
-    await expect(page).toHaveURL(/#\/me\/analysis$/);
+    await expect(page.locator('[data-analysis]')).toHaveCount(0);
   });
 });

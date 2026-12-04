@@ -27,7 +27,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 18px;
     border: 0;
     border-radius: 999px;

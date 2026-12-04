@@ -17,7 +17,7 @@ export default {
     'Practice portfolios: buy and sell in a made-up portfolio to follow what would have happened; it never counts for anything else': 'Übungsdepots: Kauf und Verkauf in einem erfundenen Depot, um zu verfolgen, was passiert wäre; es zählt nie für etwas anderes',
     'Take over what you entered under «My numbers» as «opening» entries; «My numbers» stays as it was': 'Übernimm, was du unter «Meine Zahlen» eingetragen hast, als «Eröffnung»; «Meine Zahlen» bleibt, wie es war',
     'Everything stays on your devices; only the symbols of titles go to the price service': 'Alles bleibt auf deinen Geräten; nur die Symbole der Titel gehen zum Kursdienst',
-    'Open Kursblick › «Portfolio», tap «Add a portfolio», write a name and save.': 'Öffne Kursblick › «Depot», tippe auf «Depot hinzufügen», schreib einen Namen und speichere.',
+    'Open Kursblick › «Portfolio», tap «Add a portfolio», write a name and save.': 'Öffne Kursblick › «Depot», tippe auf «Neues Depot», schreib einen Namen und speichere.',
     'Tap «Write down», choose a day, write 10 grams and a price per gram, and save: the value, the average price and the profit show.': 'Tippe auf «Eintragen», wähle einen Tag, schreib 10 Gramm und einen Preis pro Gramm und speichere: Wert, Durchschnittspreis und Gewinn erscheinen.',
     'Add a second portfolio of the kind «Practice (made up)»: it carries the mark «Practice».': 'Füge ein zweites Depot der Art «Übung (erfunden)» hinzu: Es trägt das Zeichen «Übung».',
   },

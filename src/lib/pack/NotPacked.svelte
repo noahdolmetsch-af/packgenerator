@@ -149,7 +149,7 @@
   .create {
     display: block;
     width: calc(100% - 20px);
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 8px 10px;
     padding: 8px 12px;
     border: 1.5px dashed var(--ink-3);
@@ -184,7 +184,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px; /* v0.27.0 (AP21): a thumb high (was 35 px) */
+    min-height: var(--tap); /* v0.27.0 (AP21): a thumb high (was 35 px) */
     padding: 9px 10px;
     border: 0;
     border-bottom: 1px solid var(--line);
@@ -281,7 +281,7 @@
   }
   .pick-add {
     flex: 1 1 200px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 14px;
     border: 1px solid var(--hi);
     border-radius: 6px;

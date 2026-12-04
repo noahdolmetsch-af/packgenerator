@@ -120,7 +120,7 @@
     line-height: 1.25;
   }
   .kt-h3 {
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     margin: 12px 0 4px;
   }
   .kt-facts {
@@ -138,7 +138,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;

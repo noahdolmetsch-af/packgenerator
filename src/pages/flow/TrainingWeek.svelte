@@ -61,8 +61,8 @@
   import { startUnitDone } from '../../lib/flow/ui.svelte.js';
   import { timedrag } from '../../lib/ui/timedrag.js';
   import { needsSheet as needsUnitSheet, removeUnitEntries } from '../../lib/flow/unitdone.js';
-  import { UNIT_NAME, whyOf, timeChoices, lengthOf } from '../../lib/training/wochenplan-text.js';
-  import { toMin, fmtMin, sortRows, busyOf, freeSlot } from '../../lib/training/zeitplan.js';
+  import { UNIT_NAME, whyOf, timeChoices, lengthOf, hmOf } from '../../lib/training/wochenplan-text.js';
+  import { toMin, fmtMin, sortRows, busyOf, freeSlot, joinAllDay } from '../../lib/training/zeitplan.js';
 
   let { acts = [] } = $props();
 
@@ -288,12 +288,14 @@
   // weekly plan (dashed) and the dates with their time; the free slot of the day is the button to plan a session.
   const srcQ = weekQuery(today);
   const dateSrc = $derived($srcQ);
-  const weekDates = $derived(
+  const weekDatesRaw = $derived(
     dateSrc
       ? buildWeek({ ...dateSrc, forecast: null, hide: [], monday, today, goalHours: null, actName: (id) => id })
-          .days.map((d) => ({ day: d.day, rows: d.entries.filter((e) => e.kind === 'date').map((e) => ({ key: e.id, title: e.sub?.src === 'spielerplus' && e.sub.name ? `${e.sub.name} · ${e.title}` : e.title, time: e.time || '', mins: e.sub?.mins ?? 60 })) }))
+          .days.map((d) => ({ day: d.day, rows: d.entries.filter((e) => e.kind === 'date').map((e) => ({ key: e.id, allDay: !!e.allDay, title: e.sub?.src === 'spielerplus' && e.sub.name ? `${e.sub.name} · ${e.title}` : e.title, time: e.time || '', mins: e.sub?.mins ?? 60 })) }))
       : [],
   );
+  // Noah 01.12.2026 «alles andere prüfen»: an all-day entry that lasts several days (a trip, a day off) stands once, on its first day, with «Fri–Sun» behind it, not on every day
+  const weekDates = $derived(joinAllDay(weekDatesRaw, (from, to) => `${fmt(from, { weekday: 'short' })}–${fmt(to, { weekday: 'short' })}`));
   const wpQ = liveQuery(async () => (await db.settings.get(WEEKPLAN_KEY))?.value ?? null);
   const wlQ = liveQuery(async () => (await db.settings.get(WEEKLOG_KEY))?.value ?? null);
   // ONE hours goal (Noah 26.11.2026): the weekly plan's hours when a plan is saved, else the training goal's while its day has not passed
@@ -327,6 +329,8 @@
   });
   // meditation and stretching: small ones, only a tick (they do not take a place of the day)
   const quietOf = (d) => (wpWeek ? wpWeek.wk.units.filter((u) => quiet(u) && shiftDay(monday, u.d) === d) : []);
+  // Noah 01.12.2026 «Reihenfolge der Zeiten»: the small ones stand in the day by their time too (06:45 meditation above the 10:00 session); the free slot ignores them
+  const listRows = (d) => sortRows([...dayRows(d), ...quietOf(d).map((u) => ({ row: 'quiet', key: u.id, time: u.t, unit: u }))]);
   // Noah 23.11.2026 «4a»: «planned 19:20 of 15 h» counts everything the week holds: the days by hand and from TrainingPeaks, the suggestions of the
   // weekly plan and the team dates; the goal is the one of the weekly plan (its own goal in a week with TrainingPeaks or team dates)
   const weekAll = $derived.by(() => {
@@ -424,7 +428,7 @@
   }
   const stravaLine = (a) => {
     const l = lengthOf(Math.round((a.movingS || 0) / 60));
-    return t('Strava: {what}, {len}. Does this fit the unit?', { what: a.name || t('Activity'), len: t(l.text, { ...l.vars, h: num(l.vars.h) }) });
+    return t('Strava: {what}, {len}. Does this fit the unit?', { what: a.name || t('Activity'), len: t(l.text, l.vars) });
   };
   const sugg = $derived(live && nowWeek ? suggest(nowWeek.wk.units, acts, realMonday, nowWeek.log.done, nowWeek.log.no) : {});
   // a change of the week's moves; one Undo takes a move and «back to the standard week» back
@@ -469,7 +473,7 @@
   const dayName = (d, style = 'long') => fmt(shiftDay(monday, d), { weekday: style });
   const lengthText = (m) => {
     const l = lengthOf(m);
-    return t(l.text, { ...l.vars, h: num(l.vars.h) });
+    return t(l.text, l.vars);
   };
   const whyText = (u) => {
     const w = whyOf(u.why);
@@ -631,11 +635,15 @@
     goalForm = null;
   }
   // one hours goal: with a weekly plan its hours count (and the line says so); a goal whose day has passed says so instead of «0 weeks to go»
-  const goalLine = $derived(goal ? [goalHours ? ($wpQ != null ? t('{n} h per week · from your weekly plan', { n: num(goalHours) }) : t('{n} h per week', { n: num(goalHours) })) : '', goal.base != null ? t('{n} % in Z1–Z2', { n: goal.base }) : '', goal.until ? (goal.until < today ? t('ended on {day}', { day: fmt(goal.until, { day: 'numeric', month: 'long' }) }) : tn(weeksTo(goal.until, today), '{n} week to go', '{n} weeks to go')) : ''].filter(Boolean).join(' · ') : '');
+  const goalLine = $derived(goal ? [goalHours ? ($wpQ != null ? t('{n} h per week · from your weekly plan', { n: hmOf(goalHours * 60) }) : t('{n} h per week', { n: hmOf(goalHours * 60) })) : '', goal.base != null ? t('{n} % in Z1–Z2', { n: goal.base }) : '', goal.until ? (goal.until < today ? t('ended on {day}', { day: fmt(goal.until, { day: 'numeric', month: 'long' }) }) : tn(weeksTo(goal.until, today), '{n} week to go', '{n} weeks to go')) : ''].filter(Boolean).join(' · ') : '');
 
   // the look back: six weeks up to the shown one
   const weeks = $derived(
-    Array.from({ length: 6 }, (_, i) => shiftDay(monday, (i - 5) * 7)).map((m) => ({ m, kw: isoWeek(m), ...weekNumbers(acts, plan, m, zones.bounds) })),
+    Array.from({ length: 6 }, (_, i) => shiftDay(monday, (i - 5) * 7)).map((m) => {
+      const w = weekNumbers(acts, plan, m, zones.bounds);
+      // the shown week plans what its card says (the suggestions of the weekly plan too), so card and look back name the same hours
+      return { m, kw: isoWeek(m), ...w, planned: m === monday ? weekAll.mins : w.planned };
+    }),
   );
   // Impeccable runde 2 (onboard): six empty weeks get one sentence and the way to Strava instead of an empty chart
   const backEmpty = $derived(weeks.every((w) => !w.secs && !w.planned));
@@ -655,8 +663,8 @@
     })),
   );
   const wLine = $derived(weeks.some((w) => w.planned) ? weeks.map((w) => (w.planned ? Math.round((w.planned / 60) * 100) / 100 : null)) : null);
-  const wRead = (i) => ({ title: weekName(weeks[i]), items: [{ label: t('Done|week'), value: `${hmm(weeks[i].secs)} h`, color: 'var(--z2)' }, ...(weeks[i].planned ? [{ label: t('Planned'), value: `${hours(weeks[i].planned)} h` }] : [])] });
-  const wTable = $derived({ head: [t('Week'), t('Done|week'), t('Planned')], rows: [...weeks].reverse().map((w) => ({ key: w.m, cells: [weekName(w), `${hmm(w.secs)} h`, w.planned ? `${hours(w.planned)} h` : '–'] })) });
+  const wRead = (i) => ({ title: weekName(weeks[i]), items: [{ label: t('Done|week'), value: t('{n} h|plan', { n: hmm(weeks[i].secs) }), color: 'var(--z2)' }, ...(weeks[i].planned ? [{ label: t('Planned'), value: t('{n} h|plan', { n: hours(weeks[i].planned) }) }] : [])] });
+  const wTable = $derived({ head: [t('Week'), t('Done|week'), t('Planned')], rows: [...weeks].reverse().map((w) => ({ key: w.m, cells: [weekName(w), t('{n} h|plan', { n: hmm(w.secs) }), w.planned ? t('{n} h|plan', { n: hours(w.planned) }) : '–'] })) });
   let wSel = $state(null);
   const baseShare = $derived.by(() => {
     const z = nums.zones.reduce((s, x) => s + x, 0);
@@ -671,8 +679,8 @@
   <WeekStatus
     bind:open={detailsOpen}
     title={weekTitle}
-    planned={t('{n} h|plan', { n: num(Math.round(weekAll.mins / 6) / 10) })}
-    goal={weekAll.goalMins ? t('{n} h|plan', { n: num(Math.round(weekAll.goalMins / 6) / 10) }) : ''}
+    planned={t('{n} h|plan', { n: hmOf(weekAll.mins) })}
+    goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: hmm(nums.secs) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
@@ -769,11 +777,18 @@
                   {@const z = mainZone(zoneSecs(a.hist, zones.bounds))}
                   <a class="ch done" href="#/flow/training/a/{encodeURIComponent(a.id)}" data-done={a.id}><KindIcon kind={a.kind} size={14} /><span class="cn">{stravaName(a.name) || t(typeKey(a.type))}</span><span class="num">· {rideTimeS(a.movingS)}</span>{#if z != null}<i class="zt z{z + 1}">Z{z + 1}</i>{/if}<Check size={14} aria-hidden="true" /></a>
                 {/each}
-                {#each dayRows(d) as r (`${r.row}:${r.id ?? r.key}`)}
+                {#each listRows(d) as r (`${r.row}:${r.id ?? r.key}`)}
                   {#if r.row === 'plan'}
                     {@const s = r}
                     {@const by = doneOf(s, done)}
                     <button type="button" class="ch plan" class:ok={by} class:td-lift={pulled?.id === s.id} style:transform={pulled?.id === s.id ? `translateY(${pulled.dy}px)` : undefined} onclick={() => edit(s)} data-planned={s.id} use:timedrag={{ day: d, enabled: !by && s.src !== 'tp' && !s.team, whole: true, onpreview: pullPreview(s), oncommit: pullSession(s) }}>{#if s.time}<span class="tm num">{s.time}</span>{/if}<KindIcon kind={s.kind} size={14} /><span class="cn">{planName(s)}</span>{#if s.src === 'tp'}<i class="tpm" title={t('From TrainingPeaks')} aria-label={t('From TrainingPeaks')}>TP</i>{/if}<span class="num">· {hours(s.mins)}</span>{#if s.zone}<i class="zt z{s.zone}">Z{s.zone}</i>{/if}{#if by}<span class="sr">{t('done')}</span><Check size={14} aria-hidden="true" />{/if}</button>
+                  {:else if r.row === 'quiet'}
+                    {@const u = r.unit}
+                    <div class="ch sug quiet" class:ok={wpWeek?.log.done[u.id]} data-sug-row data-unit={u.id}>
+                      {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!wpWeek?.log.done[u.id]} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: unitName(u), day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
+                      <span class="tm num">{u.t}</span>
+                      <span class="cn">{unitName(u)}<small class="sub">{lengthText(u.mins)}</small></span>
+                    </div>
                   {:else if r.row === 'date'}
                     <span class="ch date" data-date-row>{#if r.time}<span class="tm num">{r.time}</span>{/if}<span class="cn">{r.title}</span></span>
                   {:else}
@@ -804,13 +819,6 @@
                       {/if}
                     </div>
                   {/if}
-                {/each}
-                {#each quietOf(d) as u (u.id)}
-                  <div class="ch sug quiet" class:ok={wpWeek?.log.done[u.id]} data-sug-row data-unit={u.id}>
-                    {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!wpWeek?.log.done[u.id]} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: unitName(u), day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
-                    <span class="tm num">{u.t}</span>
-                    <span class="cn">{unitName(u)}<small class="sub">{lengthText(u.mins)}</small></span>
-                  </div>
                 {/each}
                 <button type="button" class="ch add" aria-label={t('Plan a session on {day}', { day: fmt(d, { weekday: 'long' }) })} onclick={() => add(d)} data-add={d}><Plus size={14} aria-hidden="true" /><span class="ft">{slotText(d)}</span></button>
               </span>
@@ -877,7 +885,7 @@
           <p class="none" data-back-empty>{t('No training time in the last 6 weeks yet. As soon as Strava brings an activity with heart rate, a bar per week stands here.')}</p>
           <a class="btn sm" href={STRAVA_HASH} data-back-strava>{strava.key ? t('To Strava') : t('Connect Strava')}</a>
         {:else}
-        <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goalHours ? { v: goalHours, text: t('Goal a week: {n} h', { n: num(goalHours) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
+        <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goalHours ? { v: goalHours, text: t('Goal a week: {n} h', { n: hmOf(goalHours * 60) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
         <ZoneBar bar={false} legend />
         <p class="tw num" data-this-week>{goalHours ? t('This week {a} of {b} h', { a: hmm(nums.secs), b: hours(goalHours * 60) }) : t('This week {a} h', { a: hmm(nums.secs) })}{#if baseShare != null}{' · '}{goal?.base != null ? t('Z1–Z2 {n} % (goal {g} %)', { n: baseShare, g: goal.base }) : t('Z1–Z2 {n} %', { n: baseShare })}{/if}</p>
         {#if showNext && !hasWeekPlan}<NextWeek last={lastWeekHours} reason={nextReason} goals={nextGoals} hours={(h) => `${num(h)} h`} onpick={pickNext} onlater={laterNext} />{/if}
@@ -895,9 +903,9 @@
   {@const w = weeks[wSel]}
   <ChartSheet kicker={t('Hours per week by zone')} title={weekName(w)} onclose={() => (wSel = null)} onprev={wSel > 0 ? () => wSel-- : null} onnext={wSel < weeks.length - 1 ? () => wSel++ : null} prevLabel={t('Week before')} nextLabel={t('Next week')}>
     <ul class="shl" data-lookback-sheet>
-      <li><span>{t('Done|week')}</span><b class="num">{hmm(w.secs)} h</b></li>
+      <li><span>{t('Done|week')}</span><b class="num">{t('{n} h|plan', { n: hmm(w.secs) })}</b></li>
       {#if w.planned}<li><span>{t('Planned')}</span><b class="num">{hours(w.planned)} h</b></li>{/if}
-      {#each w.zones as s, k (k)}{#if s}<li><span>Z{k + 1}</span><b class="num">{hmm(s)} h</b></li>{/if}{/each}
+      {#each w.zones as s, k (k)}{#if s}<li><span>Z{k + 1}</span><b class="num">{t('{n} h|plan', { n: hmm(s) })}</b></li>{/if}{/each}
     </ul>
   </ChartSheet>
 {/if}
@@ -1138,7 +1146,7 @@
     width: auto;
     max-width: 100%;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -1275,7 +1283,7 @@
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line-strong, var(--line));
     border-radius: 999px;
     background: var(--paper);
@@ -1306,7 +1314,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     cursor: pointer;
   }

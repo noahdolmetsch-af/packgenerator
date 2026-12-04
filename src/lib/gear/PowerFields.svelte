@@ -206,7 +206,7 @@
   }
   .row .sel,
   .row .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   ul {
     list-style: none;
@@ -223,11 +223,11 @@
   .nm {
     flex: 1 1 8em;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .h {
     width: 4.5em;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .u {
     color: var(--ink-2);
@@ -236,7 +236,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

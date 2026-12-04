@@ -342,6 +342,7 @@
   });
   function ampelAct(act) {
     if (act === 'pack' || act === 'weather') location.hash = '#/pack?day';
+    else if (act === 'place') dialog = { trip }; // no forecast: the trip window holds the start place the forecast comes for
     else if (act === 'bike') openBefore();
     else if (act === 'power') chargeOpen = true;
     else if (act === 'dazu') dazuOpen = true;
@@ -1198,9 +1199,9 @@
       reopen: () => askReopen(trip),
     }}>
     {#snippet onion(onswap)}{#if onionCk}<Onion check={onionCk} {moments} moment={atMoment?.key ?? 'cold'} onmoment={(k) => (onionAt = k)} onswap={locked ? null : onswap} {kit} plan={kitP} {offset} wait={Number(trip.waitMin) || 0} {chill} onwait={setWait} {itemsById} added={onionAdd?.tripId === trip.id ? onionAdd.ids : []} kitAdded={onionAdd?.tripId === trip.id ? onionAdd : null} onadd={onionItems} onkit={onionKit} {twice} ontwiceok={locked ? null : twiceOk} onremove={locked ? null : twiceHome} />{/if}{#if clothes}<ClothesAt info={clothes} {itemsById} have={new Set(trip.entries.map((e) => e.itemId))} onadd={onionItems} />{/if}{/snippet}
-    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} parts={['sun', 'wind']} place={skyPlace} onadd={helperAdd} onhide={hideSky} />{/if}{/snippet}
+    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} parts={['sun', 'wind']} place={skyPlace} onadd={helperAdd} oncreate={createAndPack} onhide={hideSky} />{/if}{/snippet}
     <!-- Tourenplanung (Noah 30.11.2026 «5a»): food, light and power in one card with the answer first; the sun and the wind stay with the conditions -->
-    {#snippet reicht()}{#if trip.status !== 'done'}<ReichtKarte {trip} {items} {lights} place={skyPlace} power={charge.length > 0 && !over} bikeTrip={!!bikeTrip} onadd={helperAdd} onhide={hideSky} />{/if}{/snippet}
+    {#snippet reicht()}{#if trip.status !== 'done'}<ReichtKarte {trip} {items} {lights} place={skyPlace} power={charge.length > 0 && !over} bikeTrip={!!bikeTrip} onadd={helperAdd} oncreate={createAndPack} onhide={hideSky} />{/if}{/snippet}
     {#snippet settings(mode)}
       {#if mode === 'conditions'}
         {#if bikeTrip}{@render layers()}<h3>{t('Building blocks')}</h3>{@render night()}{:else}<TripRoute {trip} onchange={changeContext} />{/if}
@@ -1320,20 +1321,20 @@
   /* v0.42.0 (Noah 3, 4): what the onion added, with Undo, above the bottom bar. */
   .onion-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px); padding: 6px 8px 6px 16px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: 0 8px 24px var(--shadow); font-weight: 600; overflow-wrap: break-word; }
   .packed-toast { flex-wrap: wrap; padding-bottom: 8px; }
-  .onion-toast .btn { display: inline-flex; align-items: center; flex: none; min-height: 44px; background: none; border-color: transparent; color: var(--paper); text-decoration: underline; }
+  .onion-toast .btn { display: inline-flex; align-items: center; flex: none; min-height: var(--tap); background: none; border-color: transparent; color: var(--paper); text-decoration: underline; }
   @media (max-width: 719px) { .onion-toast { bottom: calc(150px + env(safe-area-inset-bottom)); } }
   /* v0.30.2 (L5): event preparation ticked off in the trip; the button a full 44 px target. */
   .prep-rows { list-style: none; padding: 0; }
   .prep-rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
   /* v0.44.1 (AP21): the link to Bike care is a 44 px target, also when it wraps at 320 px */
-  .care-more { display: inline-flex; align-items: center; min-height: 44px; }
+  .care-more { display: inline-flex; align-items: center; min-height: var(--tap); }
   .prep-rows li > span { flex: 1 1 12em; min-width: 0; overflow-wrap: break-word; }
-  .prep-rows .btn { min-height: 44px; }
+  .prep-rows .btn { min-height: var(--tap); }
   .prep-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .prep-note .text-button { min-height: 44px; }
+  .prep-note .text-button { min-height: var(--tap); }
   /* v0.26.0 (Noah 3a): building block chips in "Add material". */
   .blockchips { display: grid; gap: 6px; }
-  .newpack { justify-self: start; min-height: 44px; }
+  .newpack { justify-self: start; min-height: var(--tap); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { min-height: 40px; padding: 6px 12px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 var(--fs-body) var(--font-body); cursor: pointer; overflow-wrap: break-word; text-align: left; }
   .chip:disabled { opacity: 0.5; cursor: default; }
@@ -1367,13 +1368,13 @@
   .hint { font-size: var(--fs-small); color: var(--ink-3); }
   .slots { list-style: none; padding: 0; }
   .slots li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: center; padding: 8px 0; }
-  .slots .sel { width: 100%; min-width: 0; min-height: 44px; }
+  .slots .sel { width: 100%; min-width: 0; min-height: var(--tap); }
   /* v0.37.0: a light header for the worn places, and the quiet ultra suggestion. */
   .worn-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0 0; font-size: var(--fs-body); font-weight: 600; color: var(--ink-2); }
   .worn-h small { font-size: var(--fs-small); font-weight: 400; color: var(--ink-3); }
   .tip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
   .addcheck { display: flex; gap: 10px; }
   .ck { display: inline-flex; gap: 10px; }
-  .x { background: none; border: 0; padding: 8px; min-width: 44px; min-height: 44px; font-size: var(--fs-section); line-height: 1; cursor: pointer; } /* v0.30.2 (N2.10): a full tap target */
+  .x { background: none; border: 0; padding: 8px; min-width: 44px; min-height: var(--tap); font-size: var(--fs-section); line-height: 1; cursor: pointer; } /* v0.30.2 (N2.10): a full tap target */
   @media print { .print { display: block; } }
 </style>

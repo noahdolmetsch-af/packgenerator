@@ -264,7 +264,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     margin: 0 8px 8px 0;
     border: 1px solid var(--line);
@@ -285,7 +285,7 @@
     width: 100%;
     text-align: left;
     padding: 10px 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     border-bottom: 1px solid var(--line);
     background: none;

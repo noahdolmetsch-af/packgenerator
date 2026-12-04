@@ -114,6 +114,6 @@
     gap: 8px;
   }
   .sb-add :global(.btn) {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

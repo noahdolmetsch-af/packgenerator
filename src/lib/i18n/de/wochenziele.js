@@ -4,7 +4,7 @@ export default {
   'A few goals of your own for the week Monday to Sunday, like 2× meditation or 150 km, with a bar each; add, change, reorder and delete them any time.': 'Ein paar eigene Ziele für die Woche von Montag bis Sonntag, zum Beispiel 2× Meditation oder 150 km, je mit einem Balken; jederzeit hinzufügen, ändern, ordnen und löschen.',
   'Monday to Sunday, your own, change them any time': 'Montag bis Sonntag, deine eigenen, jederzeit änderbar',
   'No week goals yet. A small goal for the week, like 2× meditation or 150 km, shows how far you are.': 'Noch keine Wochenziele. Ein kleines Ziel für die Woche, zum Beispiel 2× Meditation oder 150 km, zeigt, wie weit du bist.',
-  'Add a week goal': 'Wochenziel hinzufügen',
+  'Add a week goal': 'Neues Wochenziel',
   'This sport is gone. Change or delete the goal.': 'Diese Sportart gibt es nicht mehr. Ändere oder lösche das Ziel.',
   'Reached': 'Erreicht',
   '{have} of {of}': '{have} von {of}',
@@ -23,7 +23,7 @@ export default {
   'Every sport and the kilometres already have a week goal.': 'Jede Sportart und die Kilometer haben schon ein Wochenziel.',
   // Funktionskatalog, Handbuch, «So geht's»
   'Open Aktiv; «My week goals» sits next to «This week».': 'Öffne «Heute abhaken»; «Meine Wochenziele» steht neben «Diese Woche».',
-  'Tap «Add a week goal» (or one of the suggestions like 2× meditation), pick what and how much.': 'Tippe auf «Wochenziel hinzufügen» (oder einen Vorschlag wie 2× Meditation), wähle was und wie viel.',
+  'Tap «Add a week goal» (or one of the suggestions like 2× meditation), pick what and how much.': 'Tippe auf «Neues Wochenziel» (oder einen Vorschlag wie 2× Meditation), wähle was und wie viel.',
   'Tap «Change» to set another number, put the goals in another order or delete one; Undo brings it back.': 'Tippe auf «Ändern», um eine andere Zahl zu setzen, die Ziele umzuordnen oder eins zu löschen; «Rückgängig» holt es zurück.',
   'Example: «150 km» for the week; on Wednesday the bar says «103 km of 150 km, 5 days left».': 'Beispiel: «150 km» für die Woche; am Mittwoch sagt der Balken «103 km von 150 km, noch 5 Tage».',
   'Open Aktiv › «My week goals».': 'Öffne Woche › Training › Heute abhaken › «Meine Wochenziele».',

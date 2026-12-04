@@ -11,7 +11,7 @@
    */
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
-  import { Plus, Pin, ExternalLink, EyeOff, ArrowUpLeft, SlidersHorizontal, ArrowDownWideNarrow, CircleDashed, Pencil } from '@lucide/svelte';
+  import { Pin, ExternalLink, EyeOff, ArrowUpLeft, SlidersHorizontal, ArrowDownWideNarrow, CircleDashed, Pencil } from '@lucide/svelte';
   import MoreActions from '../ui/MoreActions.svelte';
   import { arrange, skKey, normState, hideTile, pin, MAX_TILES } from './tiles.js';
   import { SK_PAGES, SK_PAGE_NAME, SK_NEEDS, hintsFor, tileUrl } from './pages.js';
@@ -46,6 +46,12 @@
   let editOwn = $state(null); // an own tile being changed
   let note = $state(null);
   const menus = {};
+  // «Vereinfachen» 4 (Noah 01.12.2026 «1-9»): «Add a tile» and «Adjust tiles» are in «Customise this page» (AnpassenSheet), not next to it
+  $effect(() => {
+    const on = (e) => (sheet = e.detail === 'add' ? 'add' : 'edit');
+    window.addEventListener('pg:tiles', on);
+    return () => window.removeEventListener('pg:tiles', on);
+  });
 
   const label = (d) => (d.own ? d.label : t(d.label));
   // Velos aufräumen: an own link says where it goes («example.ch»), so a short name like «L» is no riddle; else «your link»
@@ -125,23 +131,15 @@
           </span>
         </li>
       {/each}
-      {#if arr.shown.length <= MAX_TILES}
-        <li class="sk-t sk-plus">
-          <button type="button" class="sk-a" data-sk-plus onclick={() => (sheet = 'add')}>
-            <span class="sk-pl" aria-hidden="true"><Plus size={20} /></span>
-            <span class="sk-plt">{t('Add a tile')}</span>
-          </button>
-        </li>
-      {/if}
     </ul>
     <div class="sk-foot">
       <p class="sk-quiet">
-        {#if extrasHint && arr.extras.length}<span data-sk-extras>{t('More tiles are under «Add a tile».')}</span>{/if}
+        {#if extrasHint && arr.extras.length}<span data-sk-extras>{t('More tiles are under «Customise this page».')}</span>{/if}
         {#each arr.quiet as q (q.tile.id)}<span data-sk-quiet={q.tile.id}><CircleDashed size={14} aria-hidden="true" />{t('{name}: {what} · comes back by itself', { name: label(q.tile), what: q.text })}</span>{/each}
       </p>
       <p class="sk-right">
         {#if arr.byUse}<span class="sk-by"><ArrowDownWideNarrow size={14} aria-hidden="true" />{t('sorted by your use')}</span>{/if}
-        <button type="button" class="sk-adj" data-sk-adjust onclick={() => (sheet = 'edit')}><SlidersHorizontal size={16} aria-hidden="true" />{t('Adjust tiles')}{#if arr.hidden.length}<span class="sk-n">{' · '}{t('{n} hidden', { n: arr.hidden.length })}</span>{/if}</button>
+        {#if arr.hidden.length}<button type="button" class="sk-n" data-sk-hidden onclick={() => (sheet = 'edit')}>{t('{n} hidden', { n: arr.hidden.length })}</button>{/if}
       </p>
     </div>
   </section>
@@ -259,27 +257,6 @@
     place-items: center;
     color: var(--ink-3);
   }
-  .sk-plus .sk-a {
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 1px dashed var(--line-strong);
-    background: none;
-    box-shadow: none;
-  }
-  .sk-pl {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--paper-2);
-    color: var(--ink-2);
-  }
-  .sk-plt {
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
   .sk-foot {
     display: flex;
     flex-wrap: wrap;
@@ -312,19 +289,14 @@
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
-  .sk-adj {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
+  .sk-n {
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
-    color: var(--ink-2);
-    font: 500 var(--fs-small)/1.3 var(--font-body);
-    cursor: pointer;
-  }
-  .sk-n {
     color: var(--ink-3);
+    font: 500 var(--fs-small)/1.3 var(--font-body);
+    text-decoration: underline;
+    cursor: pointer;
   }
 </style>

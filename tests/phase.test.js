@@ -1,4 +1,5 @@
-// v0.67.0 «Übergänge 1»: the phase of a trip and the one main button of each trip page (phase.js).
+// Bereich: Training, Woche und Challenge
+// «Übergänge 1»: the phase of a trip and the one main button of each trip page (phase.js).
 // Dates in calendar days (Europe/Zurich is the app's clock; here plain YYYY-MM-DD strings).
 import { describe, it, expect } from 'vitest';
 import { tripPhase, currentStep, stepOf, mainStep, afterPacking, endNeedsAsk, canReopen, eveningBefore, lastEvening, parseBetween, betweenHref, addDays, daysFrom, packedAll, goDayOf, goneToday, notBegun } from '../src/lib/phase.js';

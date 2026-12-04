@@ -101,7 +101,7 @@
     gap: 2px;
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 14px 6px;
     border: 0;
     border-radius: inherit;

@@ -54,7 +54,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
   }
   summary small {
@@ -69,7 +69,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 52px;
+    min-height: var(--row-m);
     border-top: 1px solid var(--line);
   }
   .m {

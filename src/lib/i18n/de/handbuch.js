@@ -4,7 +4,7 @@
 export default {
   '«Put back» brings it back with its photos, files and links; each row says what comes with it.': '«Zurückholen» holt sie mit Fotos, Dateien und Verbindungen zurück; jede Zeile sagt, was mitkommt.',
   'Open Gear › Building blocks to see or make blocks.': 'Öffne Material › Bausteine, um Bausteine zu sehen oder zu machen.',
-  'Open the trip in Pack and tap «Add GPX route».': 'Öffne die Tour in Packen und tippe «GPX-Route hinzufügen».',
+  'Open the trip in Pack and tap «Add GPX route».': 'Öffne die Tour in Packen und tippe «Neue GPX-Route».',
   'Take a suggestion with one tap, or leave it out.': 'Einen Vorschlag mit einem Tipp übernehmen oder weglassen.',
   'All favourites are on one page under Gear.': 'Alle Favoriten stehen unter Material auf einer Seite.',
   'Tap «New» › «Plan a trip», or «New trip» under Trips.': 'Tippe «Neu» › «Tour planen» oder «Neue Tour» unter Touren.',
@@ -50,7 +50,7 @@ export default {
   'Choose font, colour world, text size and light or dark.': 'Wähle Schrift, Farbwelt, Textgrösse und hell oder dunkel.',
   'Point at a button, or hold it on a phone: it says what it does.': 'Zeig auf einen Knopf oder halt ihn auf dem Handy: er sagt, was er tut.',
   'Open Me › What is new.': 'Öffne Ich › Was ist neu.',
-  'Small apps': 'Kleine Apps',
+  'Small apps': 'App-Symbole',
   'Open Bikes › Setup and choose the bike.': 'Öffne Velos › Setup und wähle das Velo.',
   'Open Bikes › Setup › «Whole bag plan».': 'Öffne Velos › Setup › «Ganzer Taschen-Plan».',
   'See the weight front, middle and rear; tap «Move» on a hint.': 'Sieh das Gewicht vorne, Mitte und hinten; tippe bei einem Hinweis auf «Verschieben».',
@@ -103,7 +103,7 @@ export default {
   'Everything works without the internet.': 'Alles geht ohne Internet.',
   '«Cut out» loads a model once (about 45 MB); after that it works offline.': '«Freistellen» lädt einmal ein Modell (etwa 45 MB); danach geht es offline.',
   'Type the amount and choose its currency.': 'Gib den Betrag ein und wähle seine Währung.',
-  'Tap «Add link» or «Add file» (up to 5 MB).': 'Tippe «Link dazunehmen» oder «Datei hinzufügen» (bis 5 MB).',
+  'Tap «Add link» or «Add file» (up to 5 MB).': 'Tippe «Link dazunehmen» oder «Neue Datei» (bis 5 MB).',
   "The map needs the internet; the line stays on the device.": "Die Karte braucht Internet; die Linie bleibt auf dem Gerät.",
   "Tap along the road, point by point; the length shows on top.": "Tippe der Strasse entlang, Punkt für Punkt; oben steht die Länge.",
   "Lay the phone flat on the surface or stand it on its edge.": "Leg das Handy flach auf die Fläche oder stell es auf die Kante.",
@@ -179,7 +179,7 @@ export default {
   'Pick the month or «off».': 'Wähle den Monat oder «aus».',
   'The to-do in Kalender › Merken lists what is due on each bike.': 'Das To-do in Planen › Merken listet, was an jedem Velo fällig ist.',
   'Several chains on one bike in turn: km per chain and a hint when to swap.': 'Mehrere Ketten an einem Velo im Wechsel: km pro Kette und ein Hinweis, wann tauschen.',
-  'Bikes › Care › a bike › «Wear» › «Chain rotation» › «Add a chain».': 'Velos › Pflege › ein Velo › «Verschleiss» › «Ketten-Rotation» › «Kette hinzufügen».',
+  'Bikes › Care › a bike › «Wear» › «Chain rotation» › «Add a chain».': 'Velos › Pflege › ein Velo › «Verschleiss» › «Ketten-Rotation» › «Neue Kette».',
   'Tap «Put on» on the chain that is on the bike.': 'Tippe «Montieren» bei der Kette, die am Velo ist.',
   'After the set km the app says it is time to swap.': 'Nach den eingestellten km sagt die App, dass es Zeit zum Tauschen ist.',
   // «Verschleiss» (Noah 20.10.2026)
@@ -193,7 +193,7 @@ export default {
   'Choose your Google account; the app comes back and switches on the sync.': 'Wähl dein Google-Konto; die App kommt zurück und schaltet den Abgleich ein.',
   'Me › «Privacy and terms».': 'Ich › «Datenschutz und Nutzung».',
   'Read what stays on your device and what the server keeps when you switch it on.': 'Lies, was auf deinem Gerät bleibt und was der Server behält, wenn du ihn einschaltest.',
-  'Me › «Bike mechanic and guide» › «Add contact»: name, what they do, mail, booking page or phone.': 'Ich › «Velomech und Guide» › «Kontakt hinzufügen»: Name, was sie machen, Mail, Buchungsseite oder Telefon.',
+  'Me › «Bike mechanic and guide» › «Add contact»: name, what they do, mail, booking page or phone.': 'Ich › «Velomech und Guide» › «Neuer Kontakt»: Name, was sie machen, Mail, Buchungsseite oder Telefon.',
   "Open Calendar › Remember and tap «Connect Trello»; allow it on Trello's page.": 'Öffne Planen › Merken und tippe auf «Trello verbinden»; erlaube es auf der Seite von Trello.',
   "In a list's settings choose «Also in Trello»: the list and its points appear on the board.": 'In den Einstellungen einer Liste wählst du «Auch in Trello»: Die Liste und ihre Punkte erscheinen auf dem Board.',
   'Open Trips › Races › «See the sample race».': 'Öffne Touren › Rennen › «Muster-Rennen ansehen».',
@@ -290,7 +290,7 @@ export default {
   'Tap «Place on the map» and choose the place.': 'Tippe «Ort auf der Karte» und wähle den Ort.',
   'On the live map tap the webcam point.': 'Tippe auf der Live-Karte den Webcam-Punkt.',
   'Switch on «Ice in the morning».': 'Schalte «Glätte am Morgen» ein.',
-  'Paste the address of the picture and tap «Add webcam»; «Make home cam» shows it small on Today.': 'Füge die Adresse des Bildes ein und tippe «Webcam hinzufügen»; «Als Heim-Webcam» zeigt sie klein auf Heute.',
+  'Paste the address of the picture and tap «Add webcam»; «Make home cam» shows it small on Today.': 'Füge die Adresse des Bildes ein und tippe «Neue Webcam»; «Als Heim-Webcam» zeigt sie klein auf Heute.',
   'Search the places along the route on the route card, under Supplies or on the race map.': 'Suche die Orte entlang der Strecke bei der Route, unter Verpflegung oder auf der Rennkarte.',
   'Tap «GPX with … stops» and copy the file to the Garmin or import it in the Wahoo app.': 'Tippe «GPX mit … Stopps» und kopiere die Datei auf den Garmin oder importiere sie in der Wahoo-App.',
   'Two days before the trip a reminder waits in Merken.': 'Zwei Tage vor der Tour wartet eine Erinnerung in Merken.',
@@ -335,7 +335,7 @@ export default {
   'Pick the ski in «After the tour»: its metres climbed add up here.': 'Wähle den Ski in «Nach der Tour»: Seine Höhenmeter zählen hier zusammen.',
   // Paket P8 «Fotoalbum» (0.185.0)
   'Open Me › Photo album.': 'Öffne Ich › Fotoalbum.',
-  'Tap «Add photos» and choose several.': 'Tippe auf «Fotos hinzufügen» und wähle mehrere.',
+  'Tap «Add photos» and choose several.': 'Tippe auf «Neue Fotos» und wähle mehrere.',
   'Tap a photo: give it a place, or switch «Show on Today» off.': 'Tippe auf ein Foto: gib ihm einen Ort oder schalte «Auf Heute zeigen» aus.',
   // Paket P7 «Projekt-Ablage» (0.184.0)
   'Open Me › Project shelf.': 'Öffne Ich › Projekt-Ablage.',
@@ -346,7 +346,7 @@ export default {
   'Open Aktiv › Sports › Tennis.': 'Öffne Woche › Training › Meine Aktivitäten › Tennis.',
   'Tap «Played» or «Like last time».': 'Tippe auf «Gespielt» oder «Wie letztes Mal».',
   'Booked a court? «Enter a time»: afterwards the app asks «Played?».': 'Einen Platz gebucht? «Zeit eintragen»: danach fragt die App «Gespielt?».',
-  'In the card Yoga tap «Add a class».': 'Tippe in der Karte Yoga auf «Stunde hinzufügen».',
+  'In the card Yoga tap «Add a class».': 'Tippe in der Karte Yoga auf «Neue Stunde».',
   'After the class tap «Was there» or «Skipped».': 'Tippe nach der Stunde auf «War dort» oder «Ausgelassen».',
   'At the end of the evening review tap «Keep this day».': 'Tippe am Ende des Abendrückblicks auf «Diesen Tag merken».',
   'Write what made it good and save.': 'Schreib, was ihn schön gemacht hat, und speichere.',
@@ -357,7 +357,7 @@ export default {
   'At the top: «Most often forgotten».': 'Zuoberst: «Meist vergessen».',
   'Tap «Onto the list» or «To the evening before»; pin or × to take it out.': 'Tippe auf «Auf die Liste» oder «Zum Vorabend»; anheften oder × zum Herausnehmen.',
   'Tap «Add a new item and pack it» under the building blocks.': 'Tippe unter den Bausteinen auf «Neues Teil erfassen und einpacken».',
-  '«Stop asking» takes the card away; «Add a tile» brings it back.': '«Nicht mehr fragen» nimmt die Karte weg; «Kachel hinzufügen» holt sie zurück.',
+  '«Stop asking» takes the card away; «Add a tile» brings it back.': '«Nicht mehr fragen» nimmt die Karte weg; «Neue Kachel» holt sie zurück.',
   // Gruppen-Live-Karte (f.groupmap)
   'Open the live map and tap «Invite the group» (write your name first).': 'Öffne die Live-Karte und tippe «Gruppe einladen» (schreib zuerst deinen Namen).',
   'Send the link by WhatsApp or SMS; friends open it and tap «Share my location».': 'Schick den Link per WhatsApp oder SMS; Freunde öffnen ihn und tippen «Meinen Standort teilen».',
@@ -435,7 +435,7 @@ export default {
   // «Quick Links» (Noah 28.10.2026)
   'Open Quick Links in the bar (on a computer: in the sidebar).': 'Öffne Favoriten in der Leiste (am Computer: in der Seitenleiste).',
   'Open Quick Links in the bar.': 'Öffne Favoriten in der Leiste.',
-  'Tap «Add a pin» and pin a function.': 'Tippe auf «Favorit hinzufügen» und merke eine Funktion.',
+  'Tap «Add a pin» and pin a function.': 'Tippe auf «Neuer Favorit» und merke eine Funktion.',
   'Tap a pin: the app goes there.': 'Tippe auf einen Pin: die App geht dorthin.',
   // «Träume und Neuland» N5
   'Counts from New ground: your routes, rides and own ticks.': 'Zählt aus Neuland: deine Routen, Fahrten und eigenen Haken.',
@@ -467,12 +467,12 @@ export default {
   'Give the race its registration deadline.': 'Gib dem Rennen seinen Anmeldeschluss.',
   'Switch on «Race registration».': 'Schalte «Anmeldung zum Rennen» ein.',
   'A message comes 3 days and 1 day before.': '3 Tage und 1 Tag vorher kommt eine Nachricht.',
-  // Mini-Tools (Noah 28.10.2026)
-  'Open Me › Mini tools › Find a date.': 'Öffne Ich › Mini-Tools › Termin finden.',
+  // Für Gruppen (Noah 28.10.2026)
+  'Open Me › Mini tools › Find a date.': 'Öffne Ich › Für Gruppen › Termin finden.',
   'Write what it is about, pick 2 to 8 days and tap «Make the link».': 'Schreib, worum es geht, wähle 2 bis 8 Tage und tipp «Link machen».',
   // «Heute als Begleiter» PR 3 (Noah 28.10.2026): the new catalogue lines
   'Put one part of the app on the home screen as its own small app.': 'Einen Teil der App als eigene kleine App auf den Startbildschirm legen.',
-  'Open Me › Small apps.': 'Öffne Ich › Kleine Apps.',
+  'Open Me › Small apps.': 'Öffne Ich › App-Symbole.',
   'Add it to the home screen; it opens right there.': 'Lege ihn auf den Startbildschirm; er öffnet sich direkt dort.',
   'Add it to the home screen.': 'Lege ihn auf den Startbildschirm.',
   'All calm functions on one page: less app, where values come from, letters to yourself, meaning.': 'Alle ruhigen Funktionen auf einer Seite: weniger App, Herkunft der Werte, Briefe an dich, Bedeutung.',

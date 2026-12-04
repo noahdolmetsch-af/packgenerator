@@ -193,6 +193,6 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

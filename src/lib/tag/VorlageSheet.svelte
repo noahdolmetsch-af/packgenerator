@@ -95,7 +95,7 @@
   }
   h2 {
     margin: 2px 0 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   h3 {
     margin: 16px 0 6px;
@@ -172,7 +172,7 @@
   .picker label {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-pill);

@@ -193,7 +193,7 @@
       {/each}
     </ul>
     <form class="tool-row" onsubmit={addPerson}>
-      <label class="tool-field c-grow"><span>{t('Add a person')}</span><input class="tool-input" maxlength="40" autocomplete="off" bind:value={newPerson} /></label>
+      <label class="tool-field c-grow"><span>{t('Add a person|field')}</span><input class="tool-input" maxlength="40" autocomplete="off" bind:value={newPerson} /></label>
       <button type="submit" class="btn" disabled={!newPerson.trim()}><UserPlus size={16} aria-hidden="true" />{t('Add')}</button>
     </form>
   </section>
@@ -342,6 +342,6 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

@@ -10,7 +10,7 @@
    * Paket P2 (Noah 21.10.2026): the card shows the danger level and «Dein Morgen» with «Tour planen»
    * (#/ski/plan); «Unterwegs» has «Gipfel erreicht»; the row «Saison» leads to #/ski/season.
    */
-  import { MountainSnow, Siren, Phone, ChevronRight, ShieldCheck, Wrench, PenLine, Ellipsis, Lightbulb, Plus, Sunrise, History, Check, CalendarRange, Flag } from '@lucide/svelte';
+  import { MountainSnow, Siren, Phone, ChevronRight, ShieldCheck, Wrench, PenLine, Ellipsis, Lightbulb, Plus, Sunrise, History, Check, CalendarRange, Flag, Compass } from '@lucide/svelte';
   import { skiQuery, setSki, setTripFields } from '../../lib/ski/skidb.js';
   import SnowBox from '../../lib/mountain/SnowBox.svelte';
   import { CALLS, telOf } from '../../lib/mountain/sos.js';
@@ -183,6 +183,13 @@
             </a>
           </li>
           <li>
+            <a class="sk-row" href="#/trips/vorschlaege/ski" data-row="vorschlaege">
+              <span class="sk-ri" aria-hidden="true"><Compass size={20} /></span>
+              <span class="sk-rt"><b>{t('Tour suggestions')}</b><small>{t('Ski routes for a day, by the way and the climb, with the numbers of the weather')}</small></span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
             <a class="sk-row" href="#/mountain" data-row="mountain">
               <span class="sk-ri" aria-hidden="true"><Siren size={20} /></span>
               <span class="sk-rt"><b>{t('Mountain and emergency')}</b><small>{t('Emergency position, map with steep slopes, emergency QR, grades')}</small></span>
@@ -241,7 +248,7 @@
   }
   .plan {
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .more {
     padding: 0 18px;
@@ -328,7 +335,7 @@
     margin: 0 0 14px;
   }
   .sos-line a {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     display: inline-flex;
     align-items: center;

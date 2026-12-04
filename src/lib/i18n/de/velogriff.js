@@ -100,7 +100,7 @@ export default {
   'on the bike': 'am Velo',
   'Put on': 'Montieren',
   'Name of the chain': 'Name der Kette',
-  'Add a chain': 'Kette hinzufügen',
+  'Add a chain': 'Neue Kette',
   'Remind me to swap': 'Ans Wechseln erinnern',
   every: 'alle',
   'Tap «Put on» on the chain that is on the bike now.': 'Tippe bei der Kette, die jetzt am Velo ist, auf «Montieren».',

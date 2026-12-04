@@ -3,7 +3,7 @@
 .rh-cards { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
 .rh-card { background: var(--paper); border: 1px solid var(--card-line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); }
 .rh-card > .rh-h { margin: 0; font: inherit; }
-.rh-card .rh-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: var(--sp-3) var(--sp-4); background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
+.rh-card .rh-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: var(--sp-3) var(--sp-4); background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: var(--row); }
 .rh-card .rh-head .rh-name { display: block; margin: 0; font: 600 var(--fs-sub) / 1.3 var(--font-body); }
 .rh-card .rh-head small { display: block; color: var(--ink-2); font-size: var(--fs-small); margin-top: 2px; }
 .rh-card .rh-head .rh-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }

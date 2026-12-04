@@ -255,7 +255,7 @@
   }
   .wr-h {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .wr-sub {
     margin: 0;
@@ -360,7 +360,7 @@
     font-size: var(--fs-small);
   }
   .fv {
-    font: 600 var(--fs-section) / 1.2 var(--font-body);
+    font: 700 var(--fs-section) / 1.2 var(--font-body);
   }
   .fv small {
     font: 500 var(--fs-small) / 1 var(--font-body);
@@ -538,7 +538,7 @@
     align-items: center;
     align-self: flex-start;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
   }

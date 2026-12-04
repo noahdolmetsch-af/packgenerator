@@ -119,7 +119,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 6px;
     padding: 0;
     border: 0;

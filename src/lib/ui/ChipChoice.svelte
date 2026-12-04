@@ -77,7 +77,7 @@
   }
   @media (pointer: coarse) {
     .chipc-c {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
 </style>

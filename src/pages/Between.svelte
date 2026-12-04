@@ -567,7 +567,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 0;
     border-radius: var(--r-ctl);

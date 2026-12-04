@@ -16,6 +16,7 @@
   import { watchQ } from '../../flow/uhrquelle.js';
   import { localDay } from '../../localday.js';
   import { withWatch } from '../../flow/uhreinheiten.js';
+  import { hrefOfActId } from '../../flow/uhrkurve.js';
   import { LETGO_KEY, LETGO_REASONS, letGoSummary } from '../verpasst.js';
 
   let { acts = [], today = '' } = $props();
@@ -66,7 +67,7 @@
               <span class="pk-day">{fmt(r.s.day)}</span>
               <span class="pk-plan">{planned(r.s)}<small>{r.s.name || t(KIND_NAMES[r.s.kind])}</small></span>
               {#if r.act?.fromWatch}
-                <span class="pk-done st-{r.state}" data-from-watch>{done(r)} <small class="pk-src">{t('from the watch')}</small></span>
+                <a class="pk-done st-{r.state}" href={hrefOfActId(r.act.id)} data-from-watch>{done(r)} <small class="pk-src">{t('from the watch')}</small></a>
               {:else if r.act}
                 <a class="pk-done st-{r.state}" href="#/flow/training/a/{encodeURIComponent(r.act.id)}">{done(r)}</a>
               {:else}

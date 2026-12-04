@@ -80,7 +80,7 @@
   }
   h3 {
     margin: var(--sp-3) 0 var(--sp-1);
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .x {
     display: inline-flex;

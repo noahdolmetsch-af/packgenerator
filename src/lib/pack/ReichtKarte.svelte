@@ -18,7 +18,7 @@
   import PowerLine from './PowerLine.svelte';
   import FoodLine from './FoodLine.svelte';
 
-  let { trip, items = [], place = null, lights = [], power = false, bikeTrip = false, onadd, onhide = null } = $props();
+  let { trip, items = [], place = null, lights = [], power = false, bikeTrip = false, onadd, oncreate = null, onhide = null } = $props();
 
   const fuelQ = liveQuery(() => db.settings.get(FUEL_KEY));
   const off = $derived(new Set(trip?.skyOff ?? []));
@@ -46,7 +46,7 @@
         {#if verdict.level === 'ok'}<Check size={16} aria-hidden="true" />{:else}<TriangleAlert size={16} aria-hidden="true" />{/if}{answer}
       </p>
     {/if}
-    <TourSky {trip} {items} {place} {lights} parts={['light']} bare {onadd} {onhide} />
+    <TourSky {trip} {items} {place} {lights} parts={['light']} bare {onadd} {oncreate} {onhide} />
     {#if power}<PowerLine {trip} {items} />{/if}
     {#if bikeTrip}<FoodLine {trip} {items} />{/if}
   </section>
@@ -67,7 +67,7 @@
     align-items: center;
     gap: var(--sp-2);
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .rk-a {
     display: flex;

@@ -105,7 +105,7 @@ export default {
   Role: 'Rolle',
   'All roles': 'Alle Rollen',
   'No role': 'Keine Rolle',
-  'Add item': 'Teil hinzufügen',
+  'Add item': 'Neues Teil',
   'Jump to a category': 'Zu einer Kategorie springen',
   Categories: 'Kategorien',
   '{a} of {b} items': '{a} von {b} Teilen',
@@ -255,7 +255,7 @@ export default {
   'brand, quantity, bag, role, areas, overnight sets, layers, note': "Marke, Anzahl, Tasche, Rolle, Tourarten, Übernachtungssets, Schichten, Notiz",
   // v0.23.0 (AP09): the category of an existing item can change, its ID stays
   'New category: {cat}. The ID {id} stays the same, so trips, templates, kits, bags and favourites keep this item.':
-    'Neue Kategorie: {cat}. Die ID {id} bleibt gleich, Touren, Vorlagen, Kits, Taschen und Favoriten behalten das Teil.',
+    'Neue Kategorie: {cat}. Die ID {id} bleibt gleich, Touren, Vorlagen, Outfits, Taschen und Favoriten behalten das Teil.',
   // v0.24.1 (Noah 5a): several items at once
   Select: 'Auswählen',
   '{n} selected': '{n} ausgewählt',
@@ -347,8 +347,8 @@ export default {
   'More: {name}': 'Mehr: {name}',
   'Remove {name} from {block}': '{name} aus {block} entfernen',
   'No items in this building block yet.': 'Noch keine Teile in diesem Baustein.',
-  'Add items to {block}': 'Teile zu {block} hinzufügen',
-  'Add items': 'Teile hinzufügen',
+  'Add items to {block}': 'Neue Teile in {block}',
+  'Add items': 'Neue Teile',
   'Rename {name}': '{name} umbenennen',
   'Its {n} item stays in your gear; only the building block goes.': 'Sein {n} Teil bleibt in deinem Material; nur der Baustein geht.',
   'Its {n} items stay in your gear; only the building block goes.': 'Seine {n} Teile bleiben in deinem Material; nur der Baustein geht.',
@@ -431,7 +431,7 @@ export default {
   'Nothing on your wishlist yet.': 'Noch nichts auf der Wunschliste.',
   'No wishes yet': 'Noch keine Wünsche',
   'Things you do not have yet go here. Put an item on the wishlist and you see what it costs and how much weight it saves.': 'Hier stehen Dinge, die du noch nicht hast. Setze ein Teil auf die Wunschliste, dann siehst du, was es kostet und wie viel Gewicht es spart.',
-  'Add a wish': 'Wunsch hinzufügen',
+  'Add a wish': 'Neuer Wunsch',
   'Show as': 'Zeigen als',
   Cards: 'Karten',
   List: 'Liste',

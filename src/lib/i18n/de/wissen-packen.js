@@ -76,12 +76,12 @@ export default {
     "Packen mit vollen Händen geht schneller, wenn die App vorliest: sag «ok» und behalt beide Hände für die Tasche.",
   "Save it on Wi-Fi at home: in a valley without signal the weather from yesterday is better than none.":
     "Speicher es zu Hause im WLAN: in einem Tal ohne Empfang ist das Wetter von gestern besser als keines.",
-  "Save a template right after a good trip, while you still know what was missing. A month later you only remember the views.":
-    "Speicher eine Vorlage gleich nach einer guten Tour, solange du noch weisst, was gefehlt hat. Einen Monat später erinnerst du dich nur an die Aussicht.",
+  "A template is a whole saved trip: blocks plus extras. Save one right after a good trip, while you still know what was missing. A month later you only remember the views.":
+    "Eine Vorlage ist eine ganze gespeicherte Tour: Bausteine plus Extras. Speicher eine gleich nach einer guten Tour, solange du noch weisst, was gefehlt hat. Einen Monat später erinnerst du dich nur an die Aussicht.",
   "Templates learn from your debriefs: three honest answers to «used?» make the next list noticeably lighter.":
     "Vorlagen lernen aus deinen Rückblicken: drei ehrliche Antworten auf «gebraucht?» machen die nächste Liste spürbar leichter.",
-  "Small blocks combine better than big ones: «rain» and «cold» together cover a wet April day without a third block.":
-    "Kleine Bausteine lassen sich besser kombinieren als grosse: «Regen» und «Kälte» zusammen decken einen nassen Apriltag ohne dritten Baustein.",
+  "A block is a small group of things that belong together, like Rain or Repair. Small blocks combine better than big ones: «rain» and «cold» together cover a wet April day without a third block.":
+    "Ein Baustein ist eine kleine Gruppe von Sachen, die zusammengehören, zum Beispiel Regen oder Reparatur. Kleine Bausteine lassen sich besser kombinieren als grosse: «Regen» und «Kälte» zusammen decken einen nassen Apriltag ohne dritten Baustein.",
   "Give a rule an end when you test something new. After the date the app asks, so trial items do not stay forever.":
     "Gib einer Regel ein Ende, wenn du etwas Neues testest. Nach dem Datum fragt die App, so bleiben Probe-Sachen nicht für immer.",
   "Good rules name the situation, not the item: «by train» brings the bike bag, «below 5 °C» the gloves.":

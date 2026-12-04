@@ -10,8 +10,8 @@ export default {
     'Check the address of a source': 'Adresse einer Quelle prüfen',
     'When you add a source to «Alerts and news», a single word or an address with a space is now refused.': 'Wenn du eine Quelle zu «Hinweise und News» hinzufügst, wird ein einzelnes Wort oder eine Adresse mit Leerzeichen jetzt abgelehnt.',
     'Adding a source in «Alerts and news» asks for a real web address (with a dot, without a space)': 'Beim Hinzufügen einer Quelle in «Hinweise und News» braucht es eine echte Webadresse (mit Punkt, ohne Leerzeichen)',
-    'Me › Alerts and news, at «Add source».': 'Ich › Hinweise und News, bei «Quelle hinzufügen».',
-    'Open Me › Alerts and news and tap «Add source».': 'Öffne Ich › Hinweise und News und tippe auf «Quelle hinzufügen».',
+    'Me › Alerts and news, at «Add source».': 'Ich › Hinweise und News, bei «Neue Quelle».',
+    'Open Me › Alerts and news and tap «Add source».': 'Öffne Ich › Hinweise und News und tippe auf «Neue Quelle».',
     'Type a name and the address «hallo»: the message «This is not a web address.» appears and nothing is added.': 'Schreibe einen Namen und die Adresse «hallo»: Die Meldung «Das ist keine Webadresse.» erscheint und nichts wird hinzugefügt.',
   },
 };

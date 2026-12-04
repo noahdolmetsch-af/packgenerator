@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../ui/Lead.svelte';
   /**
    * «Tourenpass mit Stempel» (Noah 03.11.2026 «E und F», Paket E, Idee 18): Touren › Rückblick › Tourenpass.
    * Every trip with a saved Rückblick can get a stamp (place, day, km); the stamps are a collection. «Not stamped»
@@ -73,7 +74,7 @@
 </script>
 
 <div class="tpass" data-tourenpass>
-  <p class="lead">{t('After the look back of a trip you can press a stamp with the place, the day and the km into your tour pass. Over time it becomes a collection; you decide what goes in.')}</p>
+  <p class="lead"><Lead text={t('After the look back of a trip you can press a stamp with the place, the day and the km into your tour pass. Over time it becomes a collection; you decide what goes in.')} /></p>
 
   {#if !data}
     <p class="quiet">{t('Loading …')}</p>
@@ -230,7 +231,7 @@
     color: var(--ink-3);
   }
   .form input {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border: 1px solid var(--card-line);
     border-radius: 8px;

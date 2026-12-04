@@ -217,7 +217,7 @@
     font-weight: 600;
   }
   .mm-fld input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     box-sizing: border-box;
   }
@@ -241,7 +241,7 @@
     gap: 6px;
   }
   .mm-pick {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--paper);

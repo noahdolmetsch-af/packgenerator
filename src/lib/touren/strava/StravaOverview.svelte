@@ -202,7 +202,7 @@
     color: var(--ink-2);
   }
   .moreb {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wx {
     display: grid;

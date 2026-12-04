@@ -153,14 +153,14 @@
   import { CHALLENGES_KEY, challengesOf, freshDone } from '../lib/challenge.js';
   import WearToday from '../lib/home/WearToday.svelte';
   import AbCard from '../lib/abfragen/AbCard.svelte';
-  import { stampOf, afterMorning } from '../lib/abfragen.js';
+  import { stampOf } from '../lib/abfragen.js';
   import HomeWindow from '../lib/home/HomeWindow.svelte'; // Noah 19.10.2026: the evening before a trip, the Wochenrückblick
   import { tripToday } from '../lib/home/ruhig.js';
   import { quietHome, ops } from '../lib/bedienung.svelte.js';
   import { mundartFor } from '../lib/home/mundart.js'; // «Wetter-Sprüche auf Mundart» (Idee 27)
   import HeuteBild from '../lib/home/HeuteBild.svelte'; // «Paket G»: the drawn landscape on top
   import { bildOf, moodOf } from '../lib/home/heutebild.js';
-  import { Hand, X, ClipboardList, Flower2, Bike as BikeIcon, Check } from '@lucide/svelte';
+  import { Hand, X, Flower2, Bike as BikeIcon, Check } from '@lucide/svelte';
   import MedStartSheet from '../lib/flow/MedStartSheet.svelte';
   import { flowQuery, seedIfNeeded } from '../lib/flow/data.svelte.js';
   import { flowStates } from '../lib/flow.js';
@@ -841,9 +841,6 @@
 
   /* ---------- «Heute neu» A «Ein Blick» (Noah 20.10.2026 10:14 «1A 2 … 3a 4a 5b») ---------- */
   // «Up now»: the round (when it waits), meditation and the idea for today first, then what is due (important)
-  let abDue = $state(0); // questions of the round due now (AbCard)
-  let abAreas = $state([]); // P6 AB3: the areas of those questions, named on the check row of «Dein Körper heute»
-  let abEvening = $state(false);
   let abAsk = $state(false); // set → AbCard opens its window again
   const medQ = $derived(flowQuery(today));
   const nachtragActs = $derived($medQ ? flowStates($medQ.acts, $medQ.log, today, $medQ.tripDays).filter((x) => !x.resting).map((x) => x.act) : []);
@@ -858,8 +855,8 @@
   const nowRows = $derived.by(() => {
     if (!ready) return [];
     const rows = [];
-    // «Heute neu» N2: with «Your body today» on the wall the check lives there, with the Aktiv tiles meditation too
-    if (abDue && !roundOpen && !(on('body') && !on('heutecheck'))) rows.push({ key: 'check', tone: 'now', ic: ClipboardList, text: tn(abDue, abEvening ? 'Evening check · {n} question' : afterMorning(stampOf()) ? 'Open from this morning · {n} question' : 'Morning check · {n} question', abEvening ? 'Evening check · {n} questions' : afterMorning(stampOf()) ? 'Open from this morning · {n} questions' : 'Morning check · {n} questions'), act: { label: t('Start|round'), run: () => (abAsk = true) } });
+    // Fragen an dich selbst, ein Weg (Noah 01.12.2026 «1-9», Punkt 7): the round has ONE door on Heute, «Weitere Fragen» in the question strip (no check row here any more)
+    // «Heute neu» N2: with the Aktiv tiles the meditation stands in «Für heute» too
     if (medSt && !medInFuer && !medSt.todayDone && !night && !on('acts')) rows.push({ key: 'med', tone: 'now', ic: Flower2, text: t('Meditation, like last time'), act: { label: t('Start|meditation'), run: () => (medOpen = true) } });
     if (suggestion && !night && !isHidden({ key: 'idea' }, S[ROWS_KEY], today)) rows.push({ key: 'idea', tone: 'now', ic: BikeIcon, text: t('Idea: ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name }), act: { label: t('Quick start'), run: startQuick }, ...(bikes.length > 1 ? { act2: { label: t('Other bike'), run: nextBike, quiet: true } } : {}) });
     return rows;
@@ -1151,9 +1148,6 @@
     get startLine() { return startLine; },
     get stepNow() { return stepNow; },
     get S() { return S; },
-    get abAreas() { return abAreas; },
-    get abDue() { return abDue; },
-    get abEvening() { return abEvening; },
     get allTrips() { return allTrips; },
     get backup() { return backup; },
     get badges() { return badges; },
@@ -1232,7 +1226,7 @@
   {#if editing}<AnpassenLeiste />{/if}
   <Bausteine slot="vor-abfrage" />
   <!-- AB3 «Deine Abfragen» (replaces SN2l): what is due now, a calm card under the greeting -->
-  {#if !editing && ready}<AbCard {today} bind:busy={roundOpen} bind:due={abDue} bind:areas={abAreas} bind:evening={abEvening} bind:ask={abAsk} />{/if}
+  {#if !editing && ready}<AbCard {today} bind:busy={roundOpen} bind:ask={abAsk} />{/if}
   <!-- Fenster (Noah 19.10.2026 «1a 3a»): the evening before a trip and Sunday's review, only after the round window -->
   {#if !editing && ready}<HomeWindow now={stampOf(now)} trips={allTrips} {itemsById} name={nameOf} blocked={roundOpen || showFirst || touring} />{/if}
   <!-- «App-Wartung» (Noah 13.10.2026): one calm line when a key runs out, a link fails or Strava's limit is near -->
@@ -1355,7 +1349,7 @@
     margin: var(--sp-3) 0;
   }
     .linkq {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;

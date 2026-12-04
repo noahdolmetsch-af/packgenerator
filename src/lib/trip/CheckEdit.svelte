@@ -129,7 +129,7 @@
       {/each}
     </ul>
     <form class="add" onsubmit={add}>
-      <input class="inp" bind:value={words} placeholder={kind === 'eve' ? t('Own row, e.g. pack the ski crampons') : t('Own row, e.g. wax the skis')} aria-label={t('Add an own row')} />
+      <input class="inp" bind:value={words} placeholder={kind === 'eve' ? t('Own row, e.g. pack the ski crampons') : t('Own row, e.g. wax the skis')} aria-label={t('Add an own row|field')} />
       <button type="submit" class="btn"><Plus size={16} aria-hidden="true" />{t('Add|row')}</button>
     </form>
   </div>
@@ -179,7 +179,7 @@
   }
   h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
     overflow-wrap: break-word;
   }
   .sub,
@@ -289,7 +289,7 @@
   .add .inp {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .add .btn,
   .ideas .btn {

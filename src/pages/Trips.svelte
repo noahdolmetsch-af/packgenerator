@@ -837,7 +837,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   .quietrow a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -876,7 +876,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     align-items: center;
     gap: 8px;
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .ss {
     margin: 2px 0 0;
@@ -893,7 +893,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     text-decoration: none;
   }
   /* «Geplant» */
@@ -1003,7 +1003,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   a.go-pm {
     position: relative;
     z-index: 1;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     font-size: var(--fs-small);
     text-decoration: none;
@@ -1020,7 +1020,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -1032,7 +1032,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     background: var(--paper-2);
   }
   .cntgo {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     font: inherit;
   }
@@ -1130,7 +1130,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px dashed var(--line-strong);
     border-radius: 999px;
@@ -1146,7 +1146,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     color: var(--hi-ink);
   }
   .clear {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .mh {
     margin: var(--sp-4) 0 var(--sp-2);
@@ -1289,7 +1289,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     justify-self: start;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .tidy {
     margin-top: 4px;
@@ -1420,7 +1420,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     align-items: center;
     gap: 6px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: var(--sp-2) 0 0;
     padding: 10px 14px;
     border: 1px solid var(--card-line);
@@ -1525,7 +1525,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     }
     .qopen {
       flex: none;
-      min-height: 44px;
+      min-height: var(--tap);
     }
     .qopen[aria-expanded='true'] :global(svg) {
       transform: rotate(180deg);
@@ -1539,7 +1539,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: 4px;
   }
   .mprof {

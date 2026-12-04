@@ -43,7 +43,7 @@
     flex: 1 1 0;
     min-width: min-content;
     margin: 0;
-    font: 600 var(--fs-body)/1.3 var(--font-body);
+    font: 600 var(--fs-card)/1.3 var(--font-body);
     overflow-wrap: break-word;
   }
   .sd {

@@ -177,7 +177,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
     color: var(--ink-2);
   }
@@ -190,7 +190,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 6px 0;
     padding: 6px 0;
     font-size: var(--fs-small);

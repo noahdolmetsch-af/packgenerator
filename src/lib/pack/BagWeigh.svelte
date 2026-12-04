@@ -72,5 +72,5 @@
   .bw-line .note { font-size: var(--fs-small); color: var(--ink-2); }
   .bw-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
   .bw-lab { display: grid; gap: 4px; font-size: var(--fs-small); color: var(--ink-2); flex: 1 1 12em; min-width: 0; }
-  .bw-row :global(.tp-link) { min-height: 44px; }
+  .bw-row :global(.tp-link) { min-height: var(--tap); }
 </style>

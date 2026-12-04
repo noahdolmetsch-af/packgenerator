@@ -261,7 +261,7 @@
   }
   .chip {
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-pill);
@@ -390,7 +390,7 @@
     gap: var(--sp-2);
   }
   .go {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     border: 0;
     background: none;
@@ -425,7 +425,7 @@
     color: var(--ink-2);
   }
   .link {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

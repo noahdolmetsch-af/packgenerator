@@ -108,7 +108,7 @@
   }
   h3 {
     margin: 2px 0 0;
-    font: 700 var(--fs-sub) / 1.25 var(--font-body);
+    font: 600 var(--fs-card) / 1.25 var(--font-body);
     overflow-wrap: break-word;
   }
   .who {

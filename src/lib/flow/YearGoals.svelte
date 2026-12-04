@@ -106,7 +106,7 @@
   .wt {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-self: start;
     font-size: var(--fs-small);
   }
@@ -172,7 +172,7 @@
     flex: none;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font-size: var(--fs-small);
     cursor: pointer;

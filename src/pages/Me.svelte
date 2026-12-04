@@ -42,7 +42,7 @@
   import Seg from '../lib/ui/Seg.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
-  import { Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Search as SearchIcon } from '@lucide/svelte';
+  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Search as SearchIcon } from '@lucide/svelte';
   import { wide } from '../lib/media.svelte.js';
   import QuickLinks from '../lib/ui/QuickLinks.svelte';
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
@@ -431,6 +431,22 @@
             </a>
           </li>
           <li>
+            <!-- «Vereinfachen» 5: Ich › «Dreams, wishlist, ideas» (the page was reached only by the line of the newest update, so it fell out of 3 taps with the next one) -->
+            <a class="ich-row" href="#/me/ideen" data-me-row="ideen">
+              <span class="ich-ib"><Lightbulb size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Dreams, wishlist, ideas')}</b><small>{t('Everything you wish for and think of, in three words')}</small></span>
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <!-- «Vereinfachen» 9 (Noah 01.12.2026): what you did not open for a long time -->
+            <a class="ich-row" href="#/me/selten" data-me-row="selten">
+              <span class="ich-ib"><Hourglass size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Rarely used')}</b><small>{t('What you have not opened for a long time')}</small></span>
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
             <a class="ich-row" href="#/me/ki-projekte" data-me-row="aiprojects">
               <span class="ich-ib"><MessageCircle size={20} aria-hidden="true" /></span>
               <span class="ich-m"><b>{t('My AI projects')}</b><small>{t('Your own links to projects, threads and chats')}</small></span>
@@ -584,7 +600,7 @@
   }
   /* Impeccable: folded heads («More») and the row «Help»: one tap opens them, the chevron turns */
   .fold > .fsum {
-    min-height: 44px;
+    min-height: var(--tap);
     align-items: center;
     cursor: pointer;
     list-style: none;

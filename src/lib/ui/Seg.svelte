@@ -71,7 +71,7 @@
   button {
     flex: 1 1 0;
     min-width: min-content;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     border: 0;
     border-radius: 9px;

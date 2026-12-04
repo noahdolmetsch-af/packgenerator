@@ -190,14 +190,14 @@
 
 <style>
   .cu-wh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .cu-wh h2 { margin: 0; font-size: var(--fs-section); }
+  .cu-wh h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; }
   .cu-list { list-style: none; margin: 8px 0 0; padding: 0; }
   .cu-list > li + li { border-top: 1px solid var(--line); }
-  .cu-row { display: flex; width: 100%; text-align: left; background: none; border: 0; padding: 12px 0; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+  .cu-row { display: flex; width: 100%; text-align: left; background: none; border: 0; padding: 12px 0; color: inherit; font: inherit; cursor: pointer; min-height: var(--tap); }
   .cu-row small { display: block; color: var(--ink-2); }
   .cu-sheet form, .cu-sheet { display: grid; gap: 8px; }
   .cu-sh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .cu-sh h2 { margin: 0; font-size: var(--fs-section); }
+  .cu-sh h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; }
   .cu-h3 { margin: 10px 0 0; font-size: var(--fs-body); }
   .cu-mini { margin: 0; padding-left: 18px; }
   .cu-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }

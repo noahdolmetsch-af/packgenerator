@@ -125,7 +125,7 @@ export default {
   'Checkpoint name': 'Name des Checkpoints',
   'e.g. Col': 'z. B. Col',
   'km of the route': 'km der Strecke',
-  'Add checkpoint': 'Checkpoint hinzufügen',
+  'Add checkpoint': 'Neuer Checkpoint',
   'No location yet. Share your location first, or choose a km of the route.': 'Noch kein Standort. Teile zuerst deinen Standort, oder wähle einen km der Strecke.',
   'The point is gone for the whole group.': 'Der Punkt ist für die ganze Gruppe weg.',
   'Meeting points and camp': 'Treffpunkte und Camp',

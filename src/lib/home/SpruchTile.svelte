@@ -232,7 +232,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .acts.more {
     justify-content: flex-start;

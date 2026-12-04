@@ -242,7 +242,7 @@
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lsearch input {
     flex: 1;
@@ -380,7 +380,7 @@
     gap: 2px 8px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--line);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lall label {
     grid-column: 1 / -1;
@@ -442,7 +442,7 @@
   }
   .lbulk select,
   .lbulk input {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);

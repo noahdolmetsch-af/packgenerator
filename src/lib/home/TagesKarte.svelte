@@ -371,7 +371,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -427,7 +427,7 @@
     flex-direction: column;
     gap: 4px;
     height: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 12px;
     box-sizing: border-box;
     border: 1px solid var(--card-line);
@@ -489,7 +489,7 @@
     }
     .clk button {
       flex: 1;
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 4px 2px;
     }
     .grid,

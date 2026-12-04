@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
     margin: var(--sp-2) 0;
     padding: var(--sp-2) var(--sp-3);
     border: 1px solid var(--line);

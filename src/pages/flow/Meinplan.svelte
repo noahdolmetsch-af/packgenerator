@@ -23,8 +23,7 @@
   import { meinPlan, LOW_PCT } from '../../lib/training/meinplan.js';
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
-  import { hoursMin } from '../../lib/charts/exact.js';
-  import '../../lib/ich/ich.css';
+    import '../../lib/ich/ich.css';
 
   const today = localDay();
   const q = liveQuery(async () => {
@@ -51,7 +50,8 @@
   const hrs = (mins) => {
     const h = mins / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
-  };
+  }; // the short label above a bar
+  const stdOf = (mins) => t('{n} h|plan', { n: hm(mins) }); // «1:20 Std», the one way to write hours (Noah «2a» 04.12.2026)
   const dayTxt = (day, o) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const nameOf = (r) => (r.src === 'session' ? r.name || t(KIND_NAMES[r.kind] ?? 'Other|kind') : t(UNIT_NAME[r.type] ?? r.type));
   const srcOf = (r) => (r.tp ? t('TrainingPeaks') : r.src === 'session' ? t('My week|plan') : t('Weekly plan'));
@@ -73,7 +73,7 @@
   const line = $derived(m ? m.weeks.map((w) => (w.plannedMins > 0 ? w.plannedMins / 60 : null)) : null);
   const readout = (i) => {
     const w = m.weeks[i];
-    return { title: t('Calendar week {n}', { n: w.kw }), items: [{ label: t('Done|mp'), value: hoursMin(w.doneMins) }, { label: t('Plan|mp'), value: w.plannedMins > 0 ? hoursMin(w.plannedMins) : '–' }] };
+    return { title: t('Calendar week {n}', { n: w.kw }), items: [{ label: t('Done|mp'), value: stdOf(w.doneMins) }, { label: t('Plan|mp'), value: w.plannedMins > 0 ? stdOf(w.plannedMins) : '–' }] };
   };
   const table = $derived(
     m
@@ -83,7 +83,7 @@
         }
       : { head: [], rows: [] },
   );
-  const aria = $derived(m ? m.weeks.map((w) => `${t('Calendar week {n}', { n: w.kw })}: ${hrs(w.doneMins)} h`).join(', ') : '');
+  const aria = $derived(m ? m.weeks.map((w) => `${t('Calendar week {n}', { n: w.kw })}: ${stdOf(w.doneMins)}`).join(', ') : '');
   let open = $state(null);
   const sheet = $derived(open == null || !m ? null : m.weeks[open]);
 </script>
@@ -95,7 +95,7 @@
       <li data-mp-row={r.id} data-mp-status={st}>
         <span class="dy">{dayTxt(shiftDay(monday, r.d), { weekday: 'short' })}</span>
         <a class="nm" href={r.src === 'session' ? '#/flow/training' : '#/flow/wochenplan'}>{nameOf(r)}<small>{srcOf(r)}{r.t ? ` · ${r.t}` : ''}</small></a>
-        <b class="num">{r.type === 'rest' ? '' : `${hm(r.done ? r.doneMins : r.mins)} h`}</b>
+        <b class="num">{r.type === 'rest' ? '' : stdOf(r.done ? r.doneMins : r.mins)}</b>
         <span class="pill" class:ok={st === 'done'}>{t(STATUS[st])}</span>
       </li>
     {/each}
@@ -127,7 +127,7 @@
       </div>
       <ul class="kpis" data-mp-kpis>
         <li><b class="num" data-mp-kw>{t('Week {n}|mp', { n: m.kw })}</b><small>{t('Calendar week')}</small></li>
-        <li><b class="num" data-mp-hours>{hm(m.week.doneMins)} h</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: hm(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
+        <li><b class="num" data-mp-hours>{stdOf(m.week.doneMins)}</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: hm(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
         <li><b class="num" data-mp-units>{t('{a} of {b}|mp', { a: m.week.doneUnits, b: m.week.units })}</b><small>{t('Units done')}</small></li>
         <li><b class="num" data-mp-pct>{m.soFar == null ? '–' : `${m.soFar} %`}</b><small>{t('of the plan hours so far')}</small></li>
       </ul>
@@ -249,7 +249,7 @@
     grid-template-columns: 2.2rem minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 2px 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-top: 1px solid var(--line);
   }
   .dy {
@@ -278,7 +278,7 @@
     grid-template-columns: 5.5rem minmax(0, 1fr) 3.5rem;
     align-items: baseline;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     border-top: 1px solid var(--line);
   }
   .pc {

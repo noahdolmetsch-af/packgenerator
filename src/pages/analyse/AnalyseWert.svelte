@@ -620,7 +620,7 @@
   }
   .ch h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .ch small {
     color: var(--ink-3);
@@ -684,7 +684,7 @@
   }
   @media (pointer: coarse) {
     .chip {
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .dot {
@@ -920,7 +920,7 @@
     list-style: none;
   }
   .runs .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     text-align: left;
   }
   .runs small {
@@ -963,7 +963,7 @@
     color: var(--ink-2);
   }
   .calc summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;
@@ -1011,7 +1011,7 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -1023,7 +1023,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border-bottom: 1px solid var(--line);
     color: var(--ink);
@@ -1054,7 +1054,7 @@
     display: grid;
     gap: 2px;
     justify-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 2px;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -1086,7 +1086,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border: 0;
     border-bottom: 1px solid var(--line);

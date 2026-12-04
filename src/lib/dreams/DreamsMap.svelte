@@ -187,7 +187,7 @@
     gap: var(--sp-2) var(--sp-3);
     align-items: center;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 4px;
     border: 0;
     border-radius: var(--r-ctl);

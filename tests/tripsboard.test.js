@@ -1,4 +1,5 @@
-// v0.78.0 «Fünf Orte» 2 / «Übergänge 2» (Noah T1–T20 a, U1–U5 a): the Touren tiles and the best values
+// Bereich: Touren
+// «Fünf Orte» 2 / «Übergänge 2» (Noah T1–T20 a, U1–U5 a): the Touren tiles and the best values
 // from the uploaded rides. Fictional data only.
 import { describe, it, expect } from 'vitest';
 import { routeOf, routePath, bestValues, kindOf, periodFrom, hmm, KINDS, PERIODS } from '../src/lib/tripsboard.js';

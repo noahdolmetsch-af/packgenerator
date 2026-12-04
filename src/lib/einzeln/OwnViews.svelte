@@ -103,7 +103,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 4px 12px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
@@ -137,7 +137,7 @@
   }
   h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .x {
     flex: none;

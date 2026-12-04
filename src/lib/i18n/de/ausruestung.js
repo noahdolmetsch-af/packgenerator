@@ -5,7 +5,7 @@
  * Material's item window. Keys are the English texts. Swiss spelling (ss).
  */
 export default {
-  'Equipment|place': 'Ausrüstung',
+  'Equipment|place': 'Hauptausrüstung',
   'Your main equipment per sport, with a counter and its care': 'Deine Hauptausrüstung pro Sportart, mit Zähler und Pflege',
   'Bikes or equipment': 'Velos oder Ausrüstung',
   'Your main equipment per sport, with a counter and its care. Bikes have their own place.': 'Deine Hauptausrüstung pro Sportart, mit Zähler und Pflege. Velos haben ihren eigenen Ort.',
@@ -25,7 +25,7 @@ export default {
   '«{name}» is no longer main equipment. It stays in Material.': '«{name}» ist keine Hauptausrüstung mehr. In Material bleibt es.',
   'No main equipment yet': 'Noch keine Hauptausrüstung',
   'Pick your skis, a racket or your shoes from Material. The app counts their uses and reminds you of their care.': 'Wähle deine Ski, einen Schläger oder deine Schuhe aus Material. Die App zählt ihre Einsätze und erinnert an ihre Pflege.',
-  'Add equipment': 'Ausrüstung hinzufügen',
+  'Add equipment': 'Neue Ausrüstung',
   'Change equipment': 'Ausrüstung ändern',
   'last {day}': 'zuletzt {day}',
   'Without equipment so far': 'Noch ohne Ausrüstung',
@@ -60,7 +60,7 @@ export default {
   'e.g. Wax the base': 'z. B. Belag wachsen',
   'Remove this care step': 'Diesen Pflegeschritt entfernen',
   'No care step. Add one if you like.': 'Keine Pflege eingetragen. Füg eine hinzu, wenn du willst.',
-  'Add a care step': 'Pflegeschritt hinzufügen',
+  'Add a care step': 'Neuer Pflegeschritt',
   'Counts from (optional)': 'Zählt ab (freiwillig)',
   'Uses come by themselves from your trips and from Aktiv. All of it is a suggestion: change or remove what does not fit.': 'Einsätze kommen von selbst aus deinen Touren und aus «Heute abhaken». Alles ist ein Vorschlag: Ändere oder entferne, was nicht passt.',
   // care suggestions (maingear.js careSuggest)

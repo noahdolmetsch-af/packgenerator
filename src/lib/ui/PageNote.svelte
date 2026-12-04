@@ -24,7 +24,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 10px 2px;
     color: var(--ink-2);
     font-size: var(--fs-body);

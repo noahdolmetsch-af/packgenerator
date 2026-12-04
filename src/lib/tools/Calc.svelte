@@ -79,7 +79,7 @@
     max-width: 420px;
   }
   .calc-k {
-    min-height: 52px;
+    min-height: var(--row-m);
     font-size: var(--fs-section);
     padding: 0;
   }

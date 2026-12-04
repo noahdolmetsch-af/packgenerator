@@ -125,7 +125,7 @@ export default {
   'no rides': 'keine Fahrten',
   Files: 'Dateien',
   'Remove {file}': '{file} entfernen',
-  'Add a file': 'Datei hinzufügen',
+  'Add a file': 'Neue Datei',
   Rules: 'Regeln',
   'done|rules': 'fertig',
   change: 'ändern',

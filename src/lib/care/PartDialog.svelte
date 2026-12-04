@@ -261,7 +261,7 @@
     gap: 6px;
   }
   h2 {
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     margin: 4px 0 6px;
   }
   .hint {
@@ -358,7 +358,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 16px;
     border: 0;
     background: var(--paper);

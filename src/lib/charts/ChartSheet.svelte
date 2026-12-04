@@ -68,7 +68,7 @@
   }
   h2 {
     margin: 2px 0 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .ib {
     flex: none;
@@ -90,7 +90,7 @@
     min-width: 0;
   }
   .lbtn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ulist {
     margin: 0;
@@ -120,6 +120,6 @@
     border-top: 1px solid var(--line);
   }
   .nav .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

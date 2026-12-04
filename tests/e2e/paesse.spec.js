@@ -102,6 +102,6 @@ test('Idee 24: without a pass the page says why and offers to add one', async ({
   await importAndSettle(page, file);
   await page.goto('./#/debrief/paesse');
   await expect(page.locator('[data-paesse] [data-empty]')).toContainText('Noch kein Pass');
-  await page.locator('[data-paesse] [data-empty]').getByRole('button', { name: 'Pass hinzufügen' }).click();
+  await page.locator('[data-paesse] [data-empty]').getByRole('button', { name: 'Neuer Pass' }).click();
   await expect(page.locator('#pa-name')).toBeVisible();
 });

@@ -88,7 +88,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .lead {
     margin: 4px 0 8px;
@@ -114,7 +114,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 4px 12px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -144,7 +144,7 @@
   .rs {
     grid-column: 2;
     justify-self: end;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .ch {
@@ -192,7 +192,7 @@
     font-size: var(--fs-small);
   }
   .foot .tp-link {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .switch {
     grid-column: 3;

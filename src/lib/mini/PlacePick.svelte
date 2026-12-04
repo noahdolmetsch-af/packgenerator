@@ -73,7 +73,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pp-name {
     flex: 1;
@@ -89,7 +89,7 @@
     flex: 1;
     width: auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pp-row .btn,
   .pp-home {
@@ -105,7 +105,7 @@
   }
   .pp-found button {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     display: grid;
     text-align: left;
     padding: 6px 10px;

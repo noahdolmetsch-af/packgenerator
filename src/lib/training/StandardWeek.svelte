@@ -15,7 +15,7 @@
   import StandardSlotSheet from './StandardSlotSheet.svelte';
   import { timedrag } from '../ui/timedrag.js';
   import { GOAL_TYPES, FIXABLE, setSlot, moveSlot, removeSlot, slotsOf, plannedMins } from './wochenplan.js';
-  import { TIME_PARTS, hoursOf } from './wochenplan-text.js';
+  import { TIME_PARTS, hmOf } from './wochenplan-text.js';
 
   let { cfg, week, summer = false, dayName, nameOf, onchange } = $props();
 
@@ -34,7 +34,7 @@
   const goals = $derived(GOAL_TYPES.filter((ty) => cfg.counts[ty] > 0).map((ty) => ({ type: ty, want: cfg.counts[ty], have: placed(ty) })));
   const missing = $derived(goals.filter((g) => g.have < g.want));
   const holds = $derived(week.warnings.length === 0 && goals.every((g) => g.have >= g.want));
-  const hoursText = (m) => num(hoursOf(m));
+  const hoursText = (m) => hmOf(m);
 
   // the window of a place
   let sheet = $state(null);
@@ -179,7 +179,7 @@
     margin: 0;
   }
   .stw h2 {
-    font: 600 var(--fs-body) var(--font-body);
+    font: 600 var(--fs-card) var(--font-body);
   }
   .goals {
     display: flex;
@@ -266,7 +266,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 8px 12px;
     border: 1.5px solid var(--line);
     border-radius: 12px;
@@ -312,7 +312,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1.5px dashed var(--line-strong);
     border-radius: 12px;

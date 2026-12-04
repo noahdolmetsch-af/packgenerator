@@ -166,7 +166,7 @@
       align-items: center;
       align-content: center;
       gap: 8px;
-      min-height: 44px;
+      min-height: var(--tap);
       padding: 4px 12px;
       text-align: left;
     }

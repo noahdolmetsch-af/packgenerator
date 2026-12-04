@@ -77,7 +77,9 @@ test('Sammel-Wand: empty, it says where things come from and offers the next ste
   const errors = await open(page, context, '#/debrief/sammlung');
   const root = page.locator('[data-wand]');
   await expect(root).toBeVisible();
-  await expect(root.locator('[data-empty]')).toContainText('Noch nichts an der Wand');
+  // The wall's own empty state (big) and, below it, the fog-sea shelf's small one with its «Neuer Tag» button.
+  await expect(root.locator('[data-empty]:not([data-empty-small])')).toContainText('Noch nichts an der Wand');
+  await expect(root.locator('[data-shelf-empty] [data-empty-small]').getByRole('button', { name: 'Neuer Tag' })).toBeVisible();
   await expect(root.getByRole('link', { name: 'Tourenpass öffnen' })).toBeVisible();
   await fits(page, 'empty wall');
   expect(errors).toEqual([]);

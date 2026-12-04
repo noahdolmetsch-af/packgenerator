@@ -83,7 +83,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -12px 0 -10px;
     padding: 0 0 0 8px;
     border: 0;

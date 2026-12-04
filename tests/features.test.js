@@ -1,7 +1,7 @@
 // v0.96.0 «F1 Alles finden» (Noah «1-5 a», mockups A/B): the catalogue of every function by situation.
 import './setup/de.js'; // this test needs the German texts
 import { describe, it, expect, afterEach } from 'vitest';
-import { BODY_FEATURES, FEATURES, FEATURE, FEATURE_GROUPS, PAGE_GROUPS, MOMENT_GROUPS, pageOf, catalogue, seenOf, featureHref, findFeatures } from '../src/lib/features.js';
+import { BODY_FEATURES, PULSE_CURVE, FEATURES, FEATURE, FEATURE_GROUPS, PAGE_GROUPS, MOMENT_GROUPS, pageOf, catalogue, seenOf, featureHref, findFeatures } from '../src/lib/features.js';
 import { TIPS, TIP } from '../src/lib/tips.js';
 import { t, lang } from '../src/lib/i18n.svelte.js';
 import DE from '../src/lib/i18n/de/index.js';
@@ -117,7 +117,10 @@ describe('search for a body word (Noah «5 a» 29.11.2026)', () => {
   it('leads with the value pages, also for HFV that no text names', () => {
     for (const q of ['schlaf', 'sleep', 'puls', 'hrv', 'hfv', 'körper']) {
       const ids = findFeatures(q, t).map((x) => x.featureId);
-      expect(ids.slice(0, BODY_FEATURES.length).sort(), q).toEqual([...BODY_FEATURES].sort());
+      // «Puls» leads with the heart rate curve of an activity (Paket 2b, 01.12.2026), then the value pages
+      const lead = q === 'puls' ? 1 : 0;
+      if (lead) expect(ids[0], q).toBe(PULSE_CURVE);
+      expect(ids.slice(lead, lead + BODY_FEATURES.length).sort(), q).toEqual([...BODY_FEATURES].sort());
     }
   });
   it('a longer word is not a body word', () => {

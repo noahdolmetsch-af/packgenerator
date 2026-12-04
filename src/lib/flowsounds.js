@@ -187,18 +187,31 @@ export function vibrate() {
 }
 
 /* ---------- planned ahead on the audio clock (B7) ---------- */
+const RING_SEC = 16; // the longest sound rings out within this many seconds (soundLength ≤ 12)
 let planned = new Map(); // sec → { nodes, at }
-/** Cancel every planned stroke (pause, stop, a new plan). */
+/**
+ * Cancel the planned strokes that have not begun yet (pause, stop, a new plan). A stroke that already
+ * sounds rings out: an open session re-plans at every stroke, which cut the gong off after a moment
+ * (Noah 03.12.2026 «gong erklingt aber nur kurz, wie abgeschnitten»). It stays in the plan until it is over.
+ */
 export function cancelPlan() {
-  for (const p of planned.values()) for (const n of p.nodes) {
-    try {
-      n.stop(0);
-      n.disconnect();
-    } catch {
-      /* already over */
+  const now = ctx?.currentTime ?? 0;
+  const kept = new Map();
+  for (const [sec, p] of planned) {
+    if (ctx && p.at <= now) {
+      if (now < p.at + RING_SEC) kept.set(sec, p); // ringing: let it ring out
+      continue;
+    }
+    for (const n of p.nodes) {
+      try {
+        n.stop(0);
+        n.disconnect();
+      } catch {
+        /* already over */
+      }
     }
   }
-  planned = new Map();
+  planned = kept;
 }
 /** Plan the strokes still to come (strokesOf) from `elapsed` on. «Vibration only» is left to the safety net. */
 export function schedulePlan(strokes, elapsed) {

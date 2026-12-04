@@ -235,7 +235,7 @@
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px; /* Paket T: Aktiv has six tabs; a short label («Ziele») stays a full tap target */
     padding: 0 var(--sp-3);
     border-bottom: 2px solid transparent;
@@ -260,7 +260,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -361,7 +361,7 @@
     align-items: center;
     gap: 4px;
     flex: 0 0 auto;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     margin-bottom: -1px;
     padding: 0 var(--sp-2);
@@ -439,7 +439,7 @@
   }
   .pt-name {
     flex: 1;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     font-weight: 600;
@@ -452,7 +452,7 @@
   }
   .pt-head h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .pt-x {
     flex: none;
@@ -484,7 +484,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 0 var(--sp-2);
     border: 1px solid var(--line);
     border-radius: 12px;

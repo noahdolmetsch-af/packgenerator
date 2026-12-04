@@ -87,7 +87,7 @@
     display: grid;
     align-content: start;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
     color: var(--ink);
     text-decoration: none;
@@ -140,7 +140,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font-size: var(--fs-small);
     cursor: pointer;
@@ -178,7 +178,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: auto;
     padding: 0 4px;
     border: 0;

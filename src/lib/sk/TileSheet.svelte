@@ -163,7 +163,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     outline: none;
   }
   h3 {
@@ -213,7 +213,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 0;
     border-bottom: 1px solid var(--line);
   }
@@ -345,7 +345,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 6px;
     border: 0;
     border-radius: 10px;
@@ -366,7 +366,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     font-weight: 600;
     cursor: pointer;
   }
@@ -385,7 +385,7 @@
     border-top: 1px solid var(--line);
   }
   .sk-tx {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

@@ -33,7 +33,7 @@
 <style>
   .ws { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
   .ws li { min-width: 0; }
-  .day { width: 100%; min-height: 44px; display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); font: inherit; cursor: pointer; min-width: 0; }
+  .day { width: 100%; min-height: var(--tap); display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--card); color: var(--ink-2); font: inherit; cursor: pointer; min-width: 0; }
   .day.best { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
   .day.on { outline: 2px solid var(--accent); outline-offset: 1px; }
   .wd { font-size: var(--fs-small); font-weight: 700; color: var(--ink); }

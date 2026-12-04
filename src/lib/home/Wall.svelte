@@ -283,7 +283,7 @@
   }
   .sech h2 {
     margin: 0;
-    font: 700 var(--fs-sub) / 1.25 var(--font-body);
+    font: 600 var(--fs-card) / 1.25 var(--font-body);
     color: var(--ink);
   }
   .sech p {
@@ -298,7 +298,7 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -6px 0;
     padding: 0;
     border: 0;
@@ -320,7 +320,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -372,7 +372,7 @@
     align-items: center;
     justify-content: flex-start;
     gap: 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     height: auto;
     padding: 4px 2px;
     border: 0;
@@ -442,7 +442,7 @@
   /* «Add a tile» outside edit mode: one quiet line at the end, no big dashed square */
   .plusw.quiet .plus {
     flex-direction: row;
-    min-height: 44px;
+    min-height: var(--tap);
     height: auto;
     border: 0;
     color: var(--ink-2);

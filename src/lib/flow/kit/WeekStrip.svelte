@@ -115,7 +115,7 @@
       display: none;
     }
     li {
-      min-height: 56px;
+      min-height: var(--row);
     }
   }
 </style>

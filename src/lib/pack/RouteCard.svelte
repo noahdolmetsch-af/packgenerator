@@ -70,6 +70,7 @@
   const foot = $derived(route ? names.join(' → ') : '');
 
   let msg = $state('');
+  let fileEl = $state(null); // the file field of «Add GPX route»; the button in the empty state opens it
   async function pick(event) {
     const file = event.currentTarget.files[0];
     event.currentTarget.value = '';
@@ -120,7 +121,7 @@
       <h2 id="rc-h">{t('Route|map')}</h2>
       {#if sub}<p class="sub num">{sub}</p>{/if}
     </div>
-    {#if onchange}<label class="lk">{route ? t('Replace GPX') : t('Add GPX route')}<ChevronRight size={16} aria-hidden="true" /><input type="file" accept=".gpx,application/gpx+xml" onchange={pick} class="sr" /></label>{/if}
+    {#if onchange}<label class="lk">{route ? t('Replace GPX') : t('Add GPX route')}<ChevronRight size={16} aria-hidden="true" /><input type="file" accept=".gpx,application/gpx+xml" onchange={pick} class="sr" bind:this={fileEl} /></label>{/if}
   </div>
   <div class="card body">
     {#if route?.line?.length > 1}
@@ -137,7 +138,7 @@
       {#if foot}<p class="foot">{foot}</p>{/if}
       {@render climbs()}
     {:else}
-      <p class="none"><Upload size={20} aria-hidden="true" /><span>{t('From Komoot, Garmin or Strava: distance, climbing and a guess of the riding hours.')}</span></p>
+      <p class="none"><Upload size={20} aria-hidden="true" /><span>{t('From Komoot, Garmin or Strava: distance, climbing and a guess of the riding hours.')}{#if onchange}{' '}<button type="button" class="btn btn-link sm" onclick={() => fileEl?.click()} data-route-pick>{t('Choose a GPX file')}</button>{/if}</span></p>
       <!-- Wegweiser 5: no GPX yet → draw the line on the map and save it as GPX -->
       <PasstHier place="route" />
     {/if}
@@ -153,7 +154,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-self: start;
     color: var(--accent);
     font-weight: 600;
@@ -182,7 +183,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font: 500 var(--fs-small) var(--font-body);
     cursor: pointer;

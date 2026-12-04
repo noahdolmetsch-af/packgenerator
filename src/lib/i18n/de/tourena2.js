@@ -37,7 +37,7 @@ export default {
   'no country': 'kein Land',
   'Per country your own points on documents, phone network and insurance. Note where you read it; the date is set when you tick it.': 'Pro Land deine eigenen Punkte zu Dokumenten, Handynetz und Versicherung. Notiere, wo du es gelesen hast; das Datum setzt sich beim Abhaken.',
   'Country, e.g. France': 'Land, z. B. Frankreich',
-  'Add country': 'Land hinzufügen',
+  'Add country': 'Neues Land',
   'Rename country': 'Land umbenennen',
   '{n} point goes with it.': '{n} Punkt wird mitgelöscht.',
   '{n} points go with it.': '{n} Punkte werden mitgelöscht.',

@@ -17,9 +17,9 @@ export const artOfData = (data, id) => (id ? (artsOf(data?.arts).all.find((a) =>
 
 /**
  * Start a session. A session already running opens again instead (the old page did the same).
- * opts: { minutes, bowl, sound, endSound, art, tplId, name }. Returns true when a new one started.
+ * opts: { minutes, bowl, sound, endSound, art, tplId, name, open, lead, clock }. Returns true when a new one started.
  */
-export function beginMed(actId, data, { minutes, bowl, sound, endSound, art = null, tplId = null, name = null }) {
+export function beginMed(actId, data, { minutes, bowl, sound, endSound, art = null, tplId = null, name = null, open = false, lead = 0, clock = null }) {
   if (clockState.tm) {
     ui.sessionOpen = true;
     return false;
@@ -28,7 +28,7 @@ export function beginMed(actId, data, { minutes, bowl, sound, endSound, art = nu
   const places = choiceList(data?.places, PLACES);
   const cur = places.list.find((p) => p.id === places.cur) ?? null;
   const a = artOfData(data, art);
-  const plan = sessionPlan({ minutes, bowl, sound, endSound, art, tplId, name, place: places.cur });
+  const plan = sessionPlan({ minutes, bowl, sound, endSound, art, tplId, name, place: places.cur, open, lead, clock });
   plan.extra.session.artLabel = a ? artName(a) : act ? actName(act) : '';
   plan.extra.session.placeLabel = !cur ? '' : cur.own ? cur.name : t(cur.name);
   startSession(actId, plan);
@@ -36,7 +36,7 @@ export function beginMed(actId, data, { minutes, bowl, sound, endSound, art = nu
 }
 
 /** The start of a template (minutes can be changed: the start sheet's chips). */
-export const tplStart = (x, minutes = null) => ({ minutes: minutes ?? x.minutes, bowl: x.bowl, sound: x.sound, endSound: x.endSound, art: x.art, tplId: x.id, name: tplName(x) });
+export const tplStart = (x, minutes = null) => ({ minutes: minutes ?? x.minutes, bowl: x.bowl, sound: x.sound, endSound: x.endSound, art: x.art, tplId: x.id, name: tplName(x), open: x.open === true, lead: x.lead ?? 0, clock: x.clock ?? null });
 
 /** The templates, the last used first; never used: the suggestions in their order. */
 export const medTemplates = (data) => sortTemplates(data?.tpls ?? []);
@@ -46,17 +46,18 @@ export function lastStart(data, actId) {
   const last = data ? lastSession(data.sessions, data.log, actId) : null;
   if (!last) return null;
   const x = last.tplId ? medTemplates(data).find((y) => y.id === last.tplId) : null;
-  return { last, tpl: x, start: { minutes: last.target ?? last.min, bowl: last.bowl, sound: last.sound, endSound: last.endSound, art: last.art, tplId: last.tplId, name: x ? tplName(x) : null } };
+  return { last, tpl: x, start: { minutes: last.target ?? last.min, bowl: last.bowl, sound: last.sound, endSound: last.endSound, art: last.art, tplId: last.tplId, name: x ? tplName(x) : null, open: last.open === true, lead: x?.lead ?? 0, clock: x?.clock ?? null } };
 }
 
 /** The muted line of a start: «Vorlage «Morgen 20» · Gong alle 5:00 · Klangschale tief». */
 export function startLine(x) {
   if (!x) return '';
-  const w = bowlWords(x.bowl);
+  const w = bowlWords(x.bowl, x.open === true);
   const parts = [];
   if (x.name) parts.push(t('Template «{name}»', { name: x.name }));
   // Klick-Rundgang A01: other minutes than the template's own: the line says so
   else if (x.like) parts.push(t('Like «{name}», with {n} min', { name: x.like, n: x.minutes }));
+  if (x.open) parts.push(t('No end'));
   parts.push(t('Gong {when}', { when: t(w.key, w.vars) }));
   parts.push(t(SOUNDS.find((s) => s.id === (x.sound ?? DEFAULT_SOUND))?.name ?? 'Singing bowl deep'));
   return parts.join(' · ');

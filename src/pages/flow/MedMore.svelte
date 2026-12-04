@@ -61,8 +61,8 @@
   /* templates */
   const tpls = $derived(medTemplates(data));
   const ls = $derived(data ? lastStart(data, actId) : null);
-  const modeLine = (bowl) => {
-    const w = bowlWords(bowl);
+  const modeLine = (bowl, open = false) => {
+    const w = bowlWords(bowl, open);
     return t(w.key, w.vars);
   };
 
@@ -272,7 +272,7 @@
                 <button type="button" class="play" aria-label={t('Start {name}', { name: tplName(x) })} onclick={() => start(tplStart(x))}><Zap size={20} aria-hidden="true" /></button>
                 <a class="tn" href="{base}/timer?tpl={encodeURIComponent(x.id)}">
                   <b>{tplName(x)}</b>
-                  <small class="num">{t('{n} min', { n: x.minutes })} · {modeLine(x.bowl)}{#if x.art && artOf(x.art)}{' · '}{artName(artOf(x.art))}{/if}</small>
+                  <small class="num">{x.open ? t('No end') : t('{n} min', { n: x.minutes })} · {modeLine(x.bowl, x.open === true)}{#if x.art && artOf(x.art)}{' · '}{artName(artOf(x.art))}{/if}</small>
                   <small>{x.usedAt ? t('last {when}', { when: whenShort(x.usedAt) }) : t('not used yet')}</small>
                 </a>
               </li>
@@ -542,7 +542,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: var(--sp-2) 0;
     cursor: pointer;
     list-style: none;
@@ -584,7 +584,7 @@
     display: none;
   }
   .go .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .in {
     padding: 0 0 var(--sp-4);
@@ -656,7 +656,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -688,7 +688,7 @@
   .fb {
     flex: 1;
     min-width: 0;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 12px;
     border: 0;
     background: none;
@@ -715,7 +715,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1.5px solid var(--line-strong);
     border-radius: 999px;
@@ -762,7 +762,7 @@
   }
   .addrow .inp,
   .addrow .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .quotes li {
     padding: 10px 0;
@@ -814,7 +814,7 @@
   .links a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
   }
   .lnk {
@@ -837,7 +837,7 @@
     transform: translateY(-50%);
   }
   .addl {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 10px;
   }
   .form {
@@ -848,7 +848,7 @@
   }
   .form .btn {
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .bad {
     margin: 0;
@@ -870,7 +870,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
-    min-height: 52px;
+    min-height: var(--row-m);
     color: var(--ink);
     text-decoration: none;
   }
@@ -918,7 +918,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    min-height: 44px;
+    min-height: var(--tap);
     justify-content: center;
     color: var(--ink);
     text-decoration: none;

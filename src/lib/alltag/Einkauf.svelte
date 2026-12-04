@@ -371,6 +371,6 @@
   }
   summary.fz-h2 {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

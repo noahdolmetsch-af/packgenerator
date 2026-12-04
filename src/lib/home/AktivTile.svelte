@@ -116,7 +116,7 @@
   }
   h2 {
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sd {
     flex: 1;
@@ -209,7 +209,7 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 2px;
     border: 1px solid var(--card-line);
     border-radius: 10px;
@@ -243,7 +243,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-left: auto;
     color: var(--accent);
     font-size: var(--fs-small);

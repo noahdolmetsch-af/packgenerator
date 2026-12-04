@@ -135,7 +135,7 @@
     align-items: center;
     justify-content: center;
     min-width: 92px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border-radius: 12px;
     background: var(--paper-2);
@@ -217,7 +217,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 16px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;

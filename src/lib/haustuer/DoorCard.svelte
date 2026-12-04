@@ -206,7 +206,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sub {
     margin: 2px 0 6px;
@@ -218,7 +218,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     list-style: none;
   }
@@ -248,7 +248,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--hi);
     font-weight: 600;
     cursor: pointer;

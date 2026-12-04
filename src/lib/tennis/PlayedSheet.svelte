@@ -87,7 +87,7 @@
   }
   .tn-head h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
     overflow-wrap: break-word;
   }
   .tn-x {
@@ -122,7 +122,7 @@
     color: var(--ink-2);
   }
   .tn-lab .inp {
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 400;
   }
   .tn-foot {
@@ -135,6 +135,6 @@
     border-top: 1px solid var(--line);
   }
   .tn-foot .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

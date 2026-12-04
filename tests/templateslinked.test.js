@@ -1,4 +1,5 @@
-// v0.39.0 (AP28, "Vorlagen neu"): templates linked to building blocks. The one-time update keeps
+// Bereich: Touren
+// (AP28, "Vorlagen neu"): templates linked to building blocks. The one-time update keeps
 // every template's content identical (Noah 2a), a changed block changes the templates (3a),
 // "without" and extras (1a), usage (7a), "long not used" with Keep (6a), deleting a block keeps its
 // items, and a trip from a template takes the template's area, also without a bike. Fictional data only.

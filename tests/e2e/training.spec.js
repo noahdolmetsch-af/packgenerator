@@ -190,7 +190,7 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   await goal.locator('[data-goal-hours]').fill('8');
   await goal.getByRole('button', { name: 'Speichern' }).click();
   await expect(goal).toContainText(`Ziel: ${P}Jura im Juni`);
-  await expect(goal).toContainText('8 Std. pro Woche · 80 % in Z1–Z2');
+  await expect(goal).toContainText('8:00 Std. pro Woche · 80 % in Z1–Z2');
 
   // plan a session today: dashed, with duration and zone
   const plan = page.locator('[data-section="week-plan"]');
@@ -203,7 +203,7 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   const chip = plan.locator('[data-planned]').filter({ hasText: `${P}Intervalle` });
   await expect(chip).toContainText('1:15');
   await expect(chip).toContainText('Z4');
-  await expect(page.locator('[data-ws-planned]')).toContainText(/1[.,]3 Std\s*Ziel 8 Std/); // the card «Diese Woche» (29.11.2026)
+  await expect(page.locator('[data-ws-planned]')).toContainText(/1:\d\d Std\s*Ziel 8:00 Std/); // the card «Diese Woche» (29.11.2026)
   await shot(page, info, 'TR4');
 
   // the look back: six weeks, this week with the goal
@@ -211,7 +211,7 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   await expect(back.locator('[data-chart="lookback"] [data-plot]')).toHaveAttribute('data-n', '6');
   await expect(back.locator('[data-this-week]')).toContainText('von 8:00 Std.');
   // «Diagramme überall verbessern»: the hour goal you typed is a dashed line in the six weeks
-  await expect(back.locator('[data-chart="lookback"] [data-goal-text]')).toHaveText('Ziel pro Woche: 8 Std.');
+  await expect(back.locator('[data-chart="lookback"] [data-goal-text]')).toHaveText('Ziel pro Woche: 8:00 Std.');
   await expect(back).toContainText('mit Fitbit');
 
   // next week: «Wie letzte Woche» takes the plan over, a tap changes or removes a session

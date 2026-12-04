@@ -397,7 +397,7 @@
     gap: var(--sp-2);
   }
   .tb {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 16px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;
@@ -438,7 +438,7 @@
   }
   .fs select,
   .ft {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);
@@ -512,7 +512,7 @@
     align-items: flex-start;
     gap: 4px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: var(--sp-2);
     border-radius: var(--r-ctl);
     color: var(--ink);
@@ -682,7 +682,7 @@
     }
     .hc {
       aspect-ratio: auto;
-      min-height: 44px;
+      min-height: var(--tap);
     }
   }
   .legend {
@@ -768,7 +768,7 @@
     grid-template-columns: 76px minmax(0, 1fr) auto 18px;
     align-items: center;
     gap: 10px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     color: var(--ink);
     text-decoration: none;
@@ -813,7 +813,7 @@
   }
   .hint + .btn {
     margin-top: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .lnk {
     position: relative;

@@ -83,7 +83,7 @@
     background: none;
     border: 0;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-section);
     color: var(--ink-2);
     cursor: pointer;

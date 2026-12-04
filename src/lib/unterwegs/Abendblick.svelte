@@ -110,7 +110,7 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 0;
     border: 0;
     background: none;
@@ -157,7 +157,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     overflow-wrap: break-word;
   }
   .dx {

@@ -196,7 +196,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 6px;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .rows {
     list-style: none;
@@ -207,7 +207,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .grow {
     flex: 1 1 auto;
@@ -241,7 +241,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .starrow {
     display: flex;

@@ -187,7 +187,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 6px;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .wash {
     display: flex;
@@ -207,7 +207,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     list-style: none;
   }

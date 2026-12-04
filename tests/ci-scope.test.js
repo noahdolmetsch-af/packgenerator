@@ -7,12 +7,12 @@ describe('ci-scope: which phone tests a PR needs', () => {
     expect(scope(['docs/releases/x.md', 'src/lib/news/x.js']).mode).toBe('none');
   });
   it('whole spec files: only these specs', () => {
-    const r = scope(['tests/e2e/pf.spec.js', 'docs/releases/x.md', 'tests/e2e/gesamttest/scenarios.spec.js']);
-    expect(r).toEqual({ mode: 'specs', specs: ['tests/e2e/pf.spec.js', 'tests/e2e/gesamttest/scenarios.spec.js'], parts: 1 });
+    const r = scope(['tests/e2e/pruefaelle-packliste.spec.js', 'docs/releases/x.md', 'tests/e2e/gesamttest/scenarios.spec.js']);
+    expect(r).toEqual({ mode: 'specs', specs: ['tests/e2e/pruefaelle-packliste.spec.js', 'tests/e2e/gesamttest/scenarios.spec.js'], parts: 1 });
   });
   it('shared helpers or app code without a map: not decided yet (the caller builds the map and asks again)', () => {
     expect(scope(['tests/e2e/clock.js']).mode).toBe('all');
-    expect(scope(['tests/e2e/gesamttest/lib.js', 'tests/e2e/pf.spec.js']).mode).toBe('all');
+    expect(scope(['tests/e2e/gesamttest/lib.js', 'tests/e2e/pruefaelle-packliste.spec.js']).mode).toBe('all');
     expect(scope(['src/pages/Home.svelte', 'docs/releases/x.md']).mode).toBe('all');
     expect(scope(['.github/workflows/deploy.yml']).mode).toBe('all');
   });
@@ -49,6 +49,13 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
     for (const f of ['package.json', 'vite.config.js', '.github/workflows/deploy.yml', 'public/x.png', 'index.html', 'scripts/news.mjs', 'tools/x.py']) expect(scope([f], map).mode, f).toBe('all');
     expect(scope(['src/pages/Lend.svelte', 'vite.config.js'], map).mode).toBe('all');
     expect(asked).toBe(false);
+  });
+  it('a picture of «Was ist neu» (public/news/…) is safe like the news file; everything else in public/ stays «Schwer»', () => {
+    const map = () => { throw new Error('the map is not asked'); };
+    expect(scope(['public/news/dein-stand/1-vorher.webp', 'public/news/dein-stand/1-nachher.webp', 'src/lib/news/dein-stand.js', 'docs/releases/dein-stand.md'], map).mode).toBe('none');
+    expect(scope(['public/news/draussen-abhaken-vorher.webp'], map).mode).toBe('none');
+    for (const f of ['public/news/x/run.js', 'public/news/x/sw.js', 'public/offline-map-sw.js', 'public/icons/a.png', 'public/fonts/a.woff2', 'public/news/../x.png']) expect(scope([f], () => []).mode, f).toBe('all');
+    expect(scope(['public/news/x/1.webp', 'public/push-sw.js'], () => []).mode).toBe('all');
   });
   it('a shared test helper is app code for the map (it reaches the specs that import it)', () => {
     expect(scope(['tests/e2e/clock.js'], () => ['tests/e2e/a.spec.js']).mode).toBe('specs');
@@ -151,7 +158,7 @@ describe('ci-scope: the app-wide Wächter run with every PR that changes app cod
 });
 
 describe('ci-scope: the quick stage of a «Schwer» PR (Noah 24.11.2026 «a»)', () => {
-  const all = ['tests/e2e/backupzeile.spec.js', 'tests/e2e/sync-hinweis.spec.js', 'tests/e2e/erwartung.spec.js', 'tests/e2e/pf.spec.js', 'tests/e2e/zuletzt-geloescht.spec.js'];
+  const all = ['tests/e2e/backupzeile.spec.js', 'tests/e2e/sync-hinweis.spec.js', 'tests/e2e/erwartung.spec.js', 'tests/e2e/pruefaelle-packliste.spec.js', 'tests/e2e/zuletzt-geloescht.spec.js'];
   it('the Kern, the data specs by name, sorted and once; a spec about «Erwartung» is no data spec', () => {
     const r = quickStage(['src/lib/db.js'], null, all);
     expect(r.mode).toBe('specs');

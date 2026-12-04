@@ -144,7 +144,7 @@
 
 <style>
   .dmore {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-2);
     padding: 0;
     border: 0;
@@ -200,7 +200,7 @@
     margin: 0 0 10px;
   }
   .jm {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 44px;
     padding: 4px 10px;
     border: 1px solid var(--line);

@@ -52,7 +52,7 @@
     align-items: center;
     gap: 6px;
     flex: none;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 12px;
     border: 0;
     border-radius: 8px;

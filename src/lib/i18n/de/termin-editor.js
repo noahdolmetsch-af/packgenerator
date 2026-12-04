@@ -23,7 +23,7 @@ export default {
   'weeks|unit': 'Wochen',
   'Remove reminder': 'Erinnerung entfernen',
   'No reminder.': 'Keine Erinnerung.',
-  'Add reminder': 'Erinnerung hinzufügen',
+  'Add reminder': 'Neue Erinnerung',
   'Show me as': 'Anzeigen als',
   'Busy|show': 'Beschäftigt',
   'Free|show': 'Frei',

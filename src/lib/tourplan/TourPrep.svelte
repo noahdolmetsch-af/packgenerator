@@ -222,7 +222,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .sub {
     margin: 2px 0 6px;
@@ -234,7 +234,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     cursor: pointer;
     list-style: none;
   }
@@ -242,7 +242,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin: 0;
   }
   .fold summary::-webkit-details-marker {
@@ -291,7 +291,7 @@
     gap: 6px;
   }
   .kc {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -316,7 +316,7 @@
   }
   .more {
     color: var(--ink-2);
-    min-height: 44px;
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
   }

@@ -60,7 +60,7 @@
   }
   h3 {
     margin: 16px 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .rf-row {
     display: flex;
@@ -109,7 +109,7 @@
     border: 0;
     background: none;
     padding: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     font: inherit;
     font-size: var(--fs-small);
     color: var(--ink);

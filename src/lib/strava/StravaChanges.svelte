@@ -79,7 +79,7 @@
   }
   h2 {
     margin: 0 0 2px;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
   .what {
     margin: 0;

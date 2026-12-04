@@ -294,7 +294,7 @@
     font-size: var(--fs-small);
   }
   .start {
-    min-height: 44px;
+    min-height: var(--tap);
     border-color: transparent;
     border-radius: 10px;
     box-shadow: var(--card-shadow);
@@ -331,7 +331,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--accent);
     font-weight: 500;
     text-decoration: none;
@@ -341,7 +341,7 @@
     align-items: center;
     gap: 6px;
     /* Fix 14.10.: a button that looks like the quiet line it was */
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

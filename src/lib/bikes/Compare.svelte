@@ -286,7 +286,7 @@
   .cell {
     display: block;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 10px;
     border: 0;
     background: none;
@@ -321,7 +321,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     background: none;
     padding: 0;
@@ -354,7 +354,7 @@
     margin: 10px 0 0;
   }
   .bpick {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -374,7 +374,7 @@
     font-size: var(--fs-small);
   }
   .showall {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

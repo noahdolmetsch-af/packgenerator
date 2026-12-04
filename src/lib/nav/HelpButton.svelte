@@ -14,6 +14,8 @@
   import { canRows } from '../pageinfo.js';
   import { backClose } from '../ui/backclose.js';
   import HintCard from '../pageinfo/HintCard.svelte';
+  import IntroSheet from '../intro/IntroSheet.svelte';
+  import GuideSheet from '../ui/GuideSheet.svelte';
   import SeitenInhaltListe from '../ui/SeitenInhaltListe.svelte';
   import GehoertDazu from '../know/GehoertDazu.svelte';
   import HierGeaendert from '../know/HierGeaendert.svelte';
@@ -36,6 +38,14 @@
     tipsOpen = true;
   }
   const hash = $derived(helpHere.route);
+  // the guide of a page (ui/AreaIntro) travels as text
+  const guide = $derived.by(() => {
+    try {
+      return helpHere.guide ? JSON.parse(helpHere.guide) : null;
+    } catch {
+      return null;
+    }
+  });
   // the tips and the steps load with the first opening, not at the start (scripts/size-guard.mjs)
   let know = $state({});
   let handbook = $state({});
@@ -81,12 +91,14 @@
 <button type="button" class="hic" aria-label={t('Help for this page')} aria-haspopup="dialog" onclick={show} bind:this={btn} data-help-open><CircleQuestionMark size={24} aria-hidden="true" /></button>
 
 <dialog class="sheet from-below hsheet" bind:this={dlg} use:backClose onclose={() => (open = false)} aria-labelledby="help-h" data-help>
-  <div class="hhead">
+  <div class="hhead vd-head">
     <h2 id="help-h">{t('Help for this page')}</h2>
     <button type="button" class="hx" aria-label={t('Close')} onclick={close}><X size={20} aria-hidden="true" /></button>
   </div>
   {#if open}
-    {#if helpHere.hint}<HintCard page={helpHere.hint} intro={helpHere.intro} only="sheet" />{/if}
+    {#if helpHere.more}<p class="lead" data-help-more><b>{t('Good to know')}:</b> {helpHere.more}</p>{/if}
+    {#if helpHere.hint}<HintCard page={helpHere.hint} intro={helpHere.intro} only="sheet" />{:else if helpHere.intro}<IntroSheet place={helpHere.intro} onpick={close} />{/if}
+    {#if guide}<GuideSheet data={guide} onpick={close} />{/if}
     {#if isHome}<p class="lead" data-help-home>{t('Today shows what counts now: your next trip, the weather, what is due and what to pack. Everything else is one tap away in the menu. Hide what you do not need with «Customise this page» at the end of the page.')}</p>{/if}
     {#if here.length}
       <SeitenInhaltListe rows={here} {key} />
@@ -101,7 +113,7 @@
     {/if}
     <GehoertDazu {hash} onpick={close} />
     <HierGeaendert rows={changed} prOf={all?.prOf} newest={all?.WHATS_NEW?.[0]?.version} onpick={close} />
-    {#if !helpHere.hint && !rows.length && !here.length && !isHome}<p class="none">{t('This page has no own help yet. Everything else is in «Help and functions».')}</p>{/if}
+    {#if !helpHere.hint && !helpHere.intro && !helpHere.more && !guide && !rows.length && !here.length && !isHome}<p class="none">{t('This page has no own help yet. Everything else is in «Help and functions».')}</p>{/if}
     <div class="more">
       <a class="go" href="#/features" onclick={close} data-help-all><b>{t('Help and functions')}</b><small>{t('Everything the app can do, the handbook and how it decides')}</small><ChevronRight size={20} aria-hidden="true" /></a>
       <div class="lks">
@@ -142,7 +154,7 @@
   }
   .hhead h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .hx {
     display: grid;
@@ -175,7 +187,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     border-top: 1px solid var(--line);
     color: var(--ink);
@@ -206,7 +218,7 @@
     grid-template-columns: 1fr auto;
     align-items: center;
     gap: 2px 8px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 10px 14px;
     border-radius: 12px;
     background: var(--hi-soft);
@@ -230,7 +242,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

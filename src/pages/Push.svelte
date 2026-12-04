@@ -254,7 +254,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 2px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 28px 8px 0;
     cursor: pointer;
   }
@@ -317,7 +317,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 0;
     border-top: 1px solid var(--line);
   }
@@ -343,7 +343,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ps-time .ps-at {
     flex: none;
@@ -361,7 +361,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ps-m {
     flex: 1;

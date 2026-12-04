@@ -124,7 +124,7 @@ export default {
   'Weigh next: {n} item': 'Als Nächstes wägen: {n} Teil',
   'Weigh next: {n} items': 'Als Nächstes wägen: {n} Teile',
   '{n} % done': '{n} % erledigt',
-  'Add item': 'Teil hinzufügen',
+  'Add item': 'Neues Teil',
   'km on {n} bike': 'km auf {n} Velo',
   'km on {n} bikes': 'km auf {n} Velos',
   'Workshop {year}:': 'Werkstatt {year}:',
@@ -271,7 +271,7 @@ export default {
 
   /* ---------- your data (DataPanel, backup.js, demo.js) ---------- */
   'Gear + wishlist': 'Material + Wunschliste',
-  Kits: 'Kits',
+  Kits: 'Outfits',
   Debriefs: 'Rückblicke',
   Events: 'Ereignisse',
   'Maintenance tasks': 'Wartungsaufgaben',

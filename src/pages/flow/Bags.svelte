@@ -277,7 +277,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1.5px dashed var(--line-strong);
     border-radius: 99px;
@@ -311,7 +311,7 @@
     color: var(--hi);
   }
   .lnk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;
@@ -338,7 +338,7 @@
   .nb select,
   .nb input,
   .add input {
-    min-height: 44px;
+    min-height: var(--tap);
     min-width: 0;
   }
   .fb {
@@ -394,7 +394,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 8px 0;
     border: 0;
     background: none;
@@ -449,7 +449,7 @@
   }
   .big {
     width: 100%;
-    min-height: 52px;
+    min-height: var(--row-m);
     margin-top: var(--sp-4);
     justify-content: center;
     font-size: var(--fs-body);

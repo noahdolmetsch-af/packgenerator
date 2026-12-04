@@ -44,7 +44,7 @@
   }
   h3 {
     margin: 0;
-    font: 600 var(--fs-body)/1.3 var(--font-body);
+    font: 600 var(--fs-card)/1.3 var(--font-body);
   }
   .sub {
     margin: 0;
@@ -58,7 +58,7 @@
     gap: 8px;
   }
   .b {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

@@ -8,6 +8,7 @@
    */
   import { Flag, Star, Lock, Wrench, LockOpen, DoorOpen, Bell, TriangleAlert, Check, ChevronRight } from '@lucide/svelte';
   import { heroOf, daysToStart, clashGroups, eventsOf, bandOf, nextOf, filterItems, countsOf, FILTERS } from './coming-lib.js';
+  import { saveRace } from './store.js';
   import { prepareRace } from './coming-make.js';
   import { byMonth } from './atlas.js';
   import { statusText, tileOf, shortDay, longDay, daysLabel } from './atlas-text.js';
@@ -18,7 +19,8 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   // items: comingItems() of coming-lib.js (made by the page, which also counts them for the tab)
-  let { items = [], bikes = [], today = '' } = $props();
+  // afterHero: a snippet of the page that stands right under the race on top («Your body today», P-5)
+  let { items = [], bikes = [], today = '', afterHero = null } = $props();
 
   const groups = $derived(clashGroups(items));
   const hero = $derived(heroOf(items, today));
@@ -59,7 +61,33 @@
     location.hash = '#/pack';
   }
 
-  // the four ticks of the next race (4a): registration, route, packing list, bike countdown
+  // the limit of the supply check is yours (Noah 02.12.2026 «4c»): 80 km until you set another one
+  let limitOpen = $state(false);
+  async function setLimit(e) {
+    const v = Math.round(Number(e.currentTarget.value));
+    await saveRace(hero.key, { supplyKm: v >= 10 ? v : null });
+  }
+  const supplyText = (s) =>
+    !s ? t('after «Prepare»')
+    : s.state === 'noroute' ? t('needs a route')
+    : s.state === 'nostops' ? t('no stops loaded yet')
+    : s.state === 'ok' ? t('no stretch over {km} km without a shop or water', { km: num(s.limit) })
+    : t('{km} km without a shop or water (km {a}–{b})', { km: num(s.km), a: num(s.fromKm), b: num(s.toKm) });
+
+  // the journey (Anreise-Check): what is still missing, the first thing first
+  const TRAVEL = {
+    out: 'the way there is missing',
+    back: 'the way home is missing',
+    late: 'you arrive after the start',
+    early: 'you travel home too early',
+    'bike-out': 'no bike place on the way there',
+    'bike-back': 'no bike place on the way home',
+    'book-out': 'the way there is not booked',
+    'book-back': 'the way home is not booked',
+  };
+  const travelText = (v) => (!v ? t('after «Prepare»') : v.state === 'none' ? t('not planned yet') : v.state === 'ok' ? t('there and back planned') : t(TRAVEL[v.issues[0].id]));
+
+  // the six ticks of the next race (4a): registration, route, packing list, bike countdown, supply, journey
   const ticks = $derived.by(() => {
     if (!hero) return [];
     const p = hero.prep;
@@ -69,6 +97,8 @@
       { id: 'route', name: t('Route|race'), ok: !!p?.route, text: p?.route ? t('{km} km loaded', { km: num(p.route) }) : t('no route yet') },
       { id: 'pack', name: t('Packing list'), ok: !!p && p.total > 0 && p.packed >= p.total, text: p ? (p.total ? t('{a} of {b} packed', { a: p.packed, b: p.total }) : t('no list yet')) : t('no list yet') },
       { id: 'cd', name: t('Bike countdown'), ok: !!p && p.sum.of > 0 && p.sum.done >= p.sum.of, text: p ? (b && !b.started ? t('starts {day}', { day: dayShort(b.from) }) : t('{a} of {b} steps', { a: p.sum.done, b: p.sum.of })) : t('after «Prepare»') },
+      { id: 'supply', name: t('Supply'), ok: p?.supply.state === 'ok', warn: p?.supply.state === 'gap', text: supplyText(p?.supply) },
+      { id: 'travel', name: t('Journey'), ok: p?.travel.state === 'ok', warn: p?.travel.state === 'open', text: travelText(p?.travel) },
     ];
   });
   const band = $derived(hero ? bandOf(hero, today) : null);
@@ -134,7 +164,24 @@
 
       <ul class="cm-ticks" data-coming-ticks>
         {#each ticks as k (k.id)}
-          <li><span class="cm-tick" class:ok={k.ok}>{#if k.ok}<Check size={14} aria-hidden="true" />{/if}</span><span class="cm-tx"><b>{k.name}</b><small>{k.text}</small></span></li>
+          <li data-coming-tick={k.id}>
+            <span class="cm-tick" class:ok={k.ok} class:warn={k.warn}>{#if k.ok}<Check size={14} aria-hidden="true" />{:else if k.warn}<TriangleAlert size={14} aria-hidden="true" />{/if}</span>
+            <span class="cm-tx">
+              <b>{k.name}</b><small>{k.text}</small>
+              {#if k.id === 'supply' && hero.prep}
+                {#if hero.prep.supply.state === 'nostops'}<a class="cm-link" href={raceHref(hero.key, 'prepare')} data-coming-supply-stops>{t('Load stops')} <ChevronRight size={14} aria-hidden="true" /></a>
+                {:else if hero.prep.supply.state === 'gap'}<a class="cm-link" href={raceHref(hero.key, 'route')} data-coming-supply-route>{t('Show on the route')} <ChevronRight size={14} aria-hidden="true" /></a>{/if}
+                {#if hero.prep.supply.state !== 'noroute'}
+                  {#if limitOpen}
+                    <label class="cm-limit"><span>{t('Warn above (km)')}</span><input class="inp" type="number" inputmode="numeric" min="10" step="10" value={hero.prep.supply.limit} onchange={setLimit} data-coming-supply-limit /></label>
+                  {:else}
+                    <button type="button" class="cm-link" onclick={() => (limitOpen = true)} data-coming-supply-edit>{t('Limit: {km} km', { km: num(hero.prep.supply.limit) })}</button>
+                  {/if}
+                {/if}
+              {/if}
+              {#if k.id === 'travel' && hero.kind === 'app' && !k.ok}<a class="cm-link" href={`${raceHref(hero.key, 'prepare')}?box=prep-travel`} data-coming-travel-link>{t('Plan the journey')} <ChevronRight size={14} aria-hidden="true" /></a>{/if}
+            </span>
+          </li>
         {/each}
       </ul>
 
@@ -153,6 +200,7 @@
       </div>
     </section>
   {/if}
+  {@render afterHero?.()}
 
   {#if events.length}
     <section class="cm-sec" aria-labelledby="cm-due-h" data-coming-due>
@@ -401,10 +449,26 @@
     background: var(--accent);
     border-color: var(--accent);
   }
+  .cm-tick.warn {
+    background: var(--warn);
+    border-color: var(--warn);
+  }
+  .cm-limit {
+    display: grid;
+    gap: 4px;
+    font-size: var(--fs-label);
+  }
+  .cm-limit .inp {
+    width: 96px;
+    min-height: var(--tap);
+  }
   .cm-tx {
     display: grid;
     min-width: 0;
     line-height: 1.3;
+  }
+  .cm-tx .cm-link {
+    justify-self: start;
   }
   .cm-tx b {
     font-size: var(--fs-label);
@@ -416,7 +480,7 @@
   }
   @media (min-width: 761px) {
     .cm-ticks {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     }
   }
 

@@ -348,7 +348,7 @@
   .fold summary {
     cursor: pointer;
     font-weight: 600;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
   }
@@ -383,7 +383,7 @@
     color: var(--ink-2);
   }
   select {
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
   }
   .btns {
@@ -392,7 +392,7 @@
     flex-wrap: wrap;
   }
   .btns .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .cn-file {
     position: absolute;

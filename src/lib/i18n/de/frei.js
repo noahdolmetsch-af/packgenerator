@@ -394,7 +394,7 @@ export default {
   'My evening music': 'Meine Abendmusik',
   Play: 'Abspielen',
   'A playlist or a song as a link, e.g. from Spotify or YouTube.': 'Eine Playlist oder ein Song als Link, z. B. von Spotify oder YouTube.',
-  'Add music': 'Musik hinzufügen',
+  'Add music': 'Neue Musik',
   'To arrive': 'Zum Ankommen',
   'Read it, or let your device read it out. Stop any time.': 'Lies es, oder lass es dir vom Gerät vorlesen. Stopp jederzeit.',
   'Read it slowly. Stop any time.': 'Lies es langsam. Stopp jederzeit.',

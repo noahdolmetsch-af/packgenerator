@@ -69,7 +69,7 @@
     {/each}
   </ul>
   <form class="ho-add" onsubmit={add}>
-    <input class="inp" type="text" bind:value={newName} maxlength="80" placeholder={t('Own step, e.g. «Bottle cages off»')} aria-label={t('Add own step')} />
+    <input class="inp" type="text" bind:value={newName} maxlength="80" placeholder={t('Own step, e.g. «Bottle cages off»')} aria-label={t('Add own step|field')} />
     <button type="submit" class="btn sm" disabled={!newName.trim()}><Plus size={16} aria-hidden="true" />{t('Add')}</button>
   </form>
 </section>
@@ -92,7 +92,7 @@
     gap: 10px;
     align-items: flex-start;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 8px 0;
     border: 0;
     background: none;

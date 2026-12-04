@@ -32,7 +32,7 @@
   import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../../lib/spielerplus.js';
   import { WEEKPLAN_KEY, GOAL_TYPES, FIXABLE, MAX_COUNT, MIN_HOURS, MAX_HOURS, TYPES, planOf, isSummer, defaultsFor, setHours, stepCount, slotsOf, modeCfg, focusOf, followsHours, planWeek, plannedMins } from '../../lib/training/wochenplan.js';
   import { WEEKLOG_KEY, logOf, weekLog, setPins, clearPin, weekPins, backToStandard, setMode } from '../../lib/training/wochenlog.js';
-  import { UNIT_NAME, UNIT_HINT, NOTE_TEXT, WARN_TEXT, lengthOf, hoursOf, reachedPct, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
+  import { UNIT_NAME, UNIT_HINT, NOTE_TEXT, WARN_TEXT, lengthOf, hmOf, reachedPct, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
   import { localDay } from '../../lib/localday.js';
 
@@ -97,9 +97,9 @@
   const nameOf = (type) => t(UNIT_NAME[type]);
   const lengthText = (m) => {
     const l = lengthOf(m);
-    return t(l.text, { ...l.vars, h: num(l.vars.h) });
+    return t(l.text, l.vars);
   };
-  const hoursText = (m) => num(hoursOf(m));
+  const hoursText = (m) => hmOf(m);
   const unitById = (id) => week.units.find((u) => u.id === id);
 
   async function writeLog(change) {
@@ -483,7 +483,7 @@
   }
   h2 {
     margin: 0 0 var(--sp-2);
-    font: 600 var(--fs-body) var(--font-body);
+    font: 600 var(--fs-card) var(--font-body);
   }
   .vh {
     position: absolute;
@@ -624,7 +624,7 @@
   }
   .fold summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
   }
@@ -864,7 +864,7 @@
   }
   .pw summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     justify-content: space-between;

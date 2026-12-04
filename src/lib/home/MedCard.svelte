@@ -58,7 +58,7 @@
       {#if start}
         <button type="button" class="btn hi" onclick={go} data-med-card-start>
           <TimerIcon size={16} aria-hidden="true" />
-          {#if running}{t('Open the running session')}{:else if done}{t('Again · {n} min', { n: start.minutes })}{:else if ls}{t('Like last time · {n} min', { n: start.minutes })}{:else}{t('Start now · {n} min', { n: start.minutes })}{/if}
+          {#if running}{t('Open the running session')}{:else if start.open}{t('Start · no end')}{:else if done}{t('Again · {n} min', { n: start.minutes })}{:else if ls}{t('Like last time · {n} min', { n: start.minutes })}{:else}{t('Start now · {n} min', { n: start.minutes })}{/if}
         </button>
       {/if}
       <button type="button" class="l" onclick={() => (sheet = true)} data-med-card-other>{t('Other duration')}</button>
@@ -99,7 +99,7 @@
   .mt a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: -10px 0 -8px;
     color: var(--ink);
     text-decoration: none;
@@ -163,7 +163,7 @@
     gap: 12px;
   }
   .l {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 4px;
     border: 0;
     background: none;

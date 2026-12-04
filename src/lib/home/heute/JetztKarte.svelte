@@ -93,7 +93,7 @@
     {/if}
     {#if calmRows.length}
       <details class="good" data-good>
-        <summary>{t('Good to know')} <span class="num">· {calmRows.length}</span></summary>
+        <summary class="lrow"><span class="m t">{t('Good to know')} <span class="num">· {calmRows.length}</span></span><ChevronRight class="chev" size={16} aria-hidden="true" /></summary>
         <ul>
           {#each calmRows as r (r.key)}{@render upRow(r, false)}{/each}
         </ul>
@@ -110,7 +110,7 @@
   .lkb {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -170,7 +170,7 @@
   .ih h2 {
     flex: 1;
     margin: 0;
-    font: 600 var(--fs-body)/1.3 var(--font-body);
+    font: 600 var(--fs-card)/1.3 var(--font-body);
   }
   .ico {
     display: grid;
@@ -195,7 +195,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     border-bottom: 1px solid var(--line);
   }
@@ -269,7 +269,7 @@
     gap: 4px 12px;
   }
   .row .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
     border-radius: 22px;
     padding-inline: 14px;
   }
@@ -299,17 +299,21 @@
     margin-top: var(--sp-2);
     border-top: 1px solid var(--line);
   }
+  /* the shared row «summary.lrow» brings the arrow; the card already pads the sides */
   .good summary {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
-    min-height: 44px;
+    min-height: var(--tap);
+    padding-inline: 0;
     color: var(--ink-2);
     font-size: var(--fs-body);
-    cursor: pointer;
+  }
+  .good summary:hover {
+    background: none;
+  }
+  .good summary .t {
+    font-weight: 400;
   }
   .rowsbtn {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     color: var(--ink-2);
     font-size: var(--fs-small);
@@ -344,7 +348,7 @@
   .imp.ln .row {
     flex-wrap: nowrap;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     max-width: 100%;
     padding: 0;
     border: 0;
@@ -361,7 +365,7 @@
     padding: 0 10px;
   }
   .imp.ln .row .btn.sm {
-    min-height: 44px;
+    min-height: var(--tap);
     padding-inline: 12px;
     font-size: var(--fs-small);
     white-space: nowrap;

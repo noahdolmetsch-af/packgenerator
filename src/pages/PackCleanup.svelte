@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../lib/ui/Lead.svelte';
   /**
    * «Packliste aufräumen» (Noah 21.10.2026 «5a»): Bausteine › Packliste aufräumen (#/blocks/aufraeumen).
    * One page, a suggestion on top of what you have, everything changeable, one «Apply» with Undo:
@@ -115,7 +116,7 @@
 
 <div class="page tidy">
   <PathHead crumbs={[{ label: t('Building blocks'), href: '#/blocks' }]} title={t('Tidy up the packing list')} sub={plan ? tn(plan.std.length, '{n} thing always with you', '{n} things always with you') : ''} />
-  <p class="intro">{t('Fewer things that come along by themselves. The app has made a suggestion from your gear; change anything, then tap «Apply». Nothing is deleted: what leaves a list stays in Gear.')}</p>
+  <p class="intro"><Lead text={t('Fewer things that come along by themselves. The app has made a suggestion from your gear; change anything, then tap «Apply». Nothing is deleted: what leaves a list stays in Gear.')} /></p>
   {#if problem}<p class="err" role="alert">{problem}</p>{/if}
 
   {#if plan}
@@ -237,7 +238,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     border-bottom: 1px solid var(--line);
     background: var(--paper);
   }
@@ -289,7 +290,7 @@
   .s input,
   .f input,
   .lim input {
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);
@@ -321,7 +322,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .chk input {
     width: 22px;
@@ -334,7 +335,7 @@
     border-top: 1px solid var(--line);
   }
   .fold summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;

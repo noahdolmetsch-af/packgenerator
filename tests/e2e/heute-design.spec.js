@@ -1,4 +1,5 @@
-// v0.101.0 Design-Refresh P2 «Heute» (H1, H7; Noah 12.10.2026 «h1-h6 freigeben», «h7-h9 freigegeben»):
+// Bereich: Heute
+// Design-Refresh P2 «Heute» (H1, H7; Noah 12.10.2026 «h1-h6 freigeben», «h7-h9 freigegeben»):
 // the greeting holds only the greeting (date and weather under it), the trip card has number fields
 // and the packing bar, every tile is a light card, the four new tiles are on the wall with «neu», and
 // «New» is sorted by area. Fictional data only (test_data_gtp_), clock and weather from openHome.

@@ -44,6 +44,7 @@
   import { kgOn } from '../lib/weight.js';
   import { courseOf } from '../lib/touren/tourcourse.js';
   import TourGear from '../lib/touren/tour/TourGear.svelte';
+  import TourBike from '../lib/touren/tour/TourBike.svelte'; // Noah 01.12.2026 «3a»: the bike with its bags on the tour page
   import TourLandscape from '../lib/touren/tour/TourLandscape.svelte';
   import RouteChart from '../lib/touren/tour/RouteChart.svelte';
   import { routeSeries, personalLine } from '../lib/touren/tourextra.js';
@@ -543,6 +544,7 @@
     {#if shows('pack')}
       <section id="tour-pack" class="part-s" aria-labelledby="th-pack" data-tour-part="pack">
         <div class="sh"><h2 id="th-pack">{t('Gear|tour')}</h2></div>
+        <TourBike {d} />
         <TourGear {d} {name} wxLine={wxText ? `${t('Weather')}: ${wxText}` : ''} />
       </section>
     {/if}
@@ -750,7 +752,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
     font-size: var(--fs-small);
   }
@@ -814,13 +816,13 @@
   }
   .sh h2 {
     margin: 0;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .sh .btn-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .pad {
     padding: 16px;
@@ -959,7 +961,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 4px 10px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 14px;
     color: var(--ink);
     text-decoration: none;
@@ -978,7 +980,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .wx {
     display: flex;

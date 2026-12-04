@@ -146,7 +146,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 6px;
     color: var(--ink);
     font: 600 var(--fs-body) / 1 var(--font-brand);
@@ -176,7 +176,7 @@
     justify-content: center;
     gap: var(--sp-2);
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 0;
     border-radius: 10px;
@@ -258,7 +258,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border-radius: 10px;
     color: var(--ink-2);

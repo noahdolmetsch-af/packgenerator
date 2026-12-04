@@ -173,7 +173,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 6px;
     overflow-wrap: break-word;
   }

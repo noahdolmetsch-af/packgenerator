@@ -13,7 +13,7 @@
 
   // parts: which of the three hints show here («Enough for the tour?» takes the light, the conditions keep sun and wind, Noah 30.11.2026 «5a»);
   // bare: without its own card, when it stands inside another one
-  let { trip, items = [], place = null, lights = [], onadd, onhide = null, parts = ['light', 'sun', 'wind'], bare = false } = $props();
+  let { trip, items = [], place = null, lights = [], onadd, oncreate = null, onhide = null, parts = ['light', 'sun', 'wind'], bare = false } = $props();
 
   const off = $derived(new Set(trip?.skyOff ?? []));
   const light = $derived(trip && parts.includes('light') && !off.has('light') ? lightTip(trip, items, place) : null);
@@ -34,7 +34,7 @@
         {:else if w.item}
           <button type="button" class="btn sm" onclick={() => onadd?.(w.item.id)} data-sky-add={w.kind}><Plus size={16} aria-hidden="true" />{t('Add {item}', { item: nameOf(w.item) })}</button>
         {:else}
-          <span class="sk-none">{t('{kind}: not in your material yet', { kind: t(KIND[w.kind]) })}</span>
+          <span class="sk-none">{t('{kind}: not in your material yet', { kind: t(KIND[w.kind]) })}{#if oncreate}{' '}<button type="button" class="btn btn-link sm" onclick={() => oncreate(t(KIND[w.kind]))} data-sky-new={w.kind}>{t('New item')}</button>{/if}</span>
         {/if}
       </li>
     {/each}
@@ -114,9 +114,10 @@
   .sk-adv { color: var(--ink-2); }
   .sk-s a { color: inherit; }
   .sk-want { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .sk-want .btn.sm { min-height: 44px; }
-  .sk-on { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--fs-small); color: var(--ok); }
-  .sk-none { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-small); color: var(--ink-2); }
-  .sk-x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink-3); border-radius: var(--r-ctl); cursor: pointer; flex: none; }
+  .sk-want .btn.sm { min-height: var(--tap); }
+  .sk-on { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); font-size: var(--fs-small); color: var(--ok); }
+  .sk-none { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-small); color: var(--ink-2); flex-wrap: wrap; gap: 0 6px; }
+  .sk-none :global(.btn) { white-space: nowrap; }
+  .sk-x { min-width: 44px; min-height: var(--tap); border: 0; background: none; color: var(--ink-3); border-radius: var(--r-ctl); cursor: pointer; flex: none; }
   .sk-x:focus-visible { outline: var(--focus-ring); }
 </style>

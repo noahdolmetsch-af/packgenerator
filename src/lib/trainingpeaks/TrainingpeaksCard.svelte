@@ -226,7 +226,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: var(--tap);
     font-size: var(--fs-small);
   }
   .masked {
@@ -274,7 +274,7 @@
     color: var(--ink-2);
   }
   .tpform input {
-    min-height: 44px;
+    min-height: var(--tap);
     width: 100%;
     min-width: 0;
   }
@@ -301,6 +301,6 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

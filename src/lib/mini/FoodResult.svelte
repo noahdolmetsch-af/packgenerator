@@ -162,7 +162,7 @@
     gap: 6px;
   }
   .fr-menu {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;

@@ -166,6 +166,6 @@
     gap: 6px 8px;
   }
   .zt-acts .btn {
-    min-height: 44px;
+    min-height: var(--tap);
   }
 </style>

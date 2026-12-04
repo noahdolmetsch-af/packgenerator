@@ -55,8 +55,9 @@
   const tripsQ = liveQuery(() => db.trips.toArray());
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const debriefsQ = liveQuery(() => db.debriefs.toArray()); // N17: a dream counts as fulfilled once its trip has its debrief
-  const weekHideQ = liveQuery(() => db.settings.get(WEEK_HIDE_KEY));
-  const weekHidden = $derived($weekHideQ?.value === true);
+  // The box stays off until the stored choice is read, so a tap never works on the default («shown») before the real state is there.
+  const weekHideQ = liveQuery(async () => ({ hidden: (await db.settings.get(WEEK_HIDE_KEY))?.value === true }));
+  const weekHidden = $derived($weekHideQ?.hidden === true);
 
   const store = $derived(storeOf($storeQ?.value));
   const kinds = $derived(store.kinds);
@@ -214,6 +215,9 @@
       name,
     });
   }
+  // a closed fold builds its content only once it is opened (Seitengrösse: tests/e2e/seitengroesse.spec.js)
+  let doneOpen = $state(false);
+  let kindsOpen = $state(false);
   import PasstHier from '../lib/ui/PasstHier.svelte'; // «Wegweiser statt Katalog» PR 6
 </script>
 
@@ -275,7 +279,7 @@
   <section class="ich-sec" aria-labelledby="dr-list">
     <div class="ich-h"><div><h2 id="dr-list">{month ? t('Dreams in {month}', { month: t(MONTHS[month - 1]) }) : t('Your dreams')} <small class="n num">{shown.length}</small></h2>{#if month}<button type="button" class="btn btn-link" onclick={() => (month = 0)}>{t('Show all')}</button>{/if}</div></div>
     {#if !shown.length}
-      <Empty icon={Sparkles} text={month ? t('No dream fits in this month yet.') : t('No dream yet. Write one above.')} />
+      <Empty icon={Sparkles} text={month ? t('No dream fits in this month yet.') : t('No dream yet. Write one above.')} action={month ? null : { label: t('Add a dream'), onclick: () => document.querySelector('.capt input')?.focus() }} />
     {:else}
       <ul class="card ich-list" use:sortable={{ onmove: (from, to) => !month && save({ dreams: moveDream(store.dreams, from, to) }) }}>
         {#each shown as d, i (d.id)}
@@ -309,11 +313,12 @@
 
   {#if view === 'list'}
     <!-- N17 «Erfüllte Träume»: the dreams you rode, once the debrief is done; a closed row at the bottom of the list (Noah 03.11.2026 «5a»); a tap opens the debrief -->
-    <details class="dr-done" data-dreams-done>
+    <details class="dr-done" data-dreams-done ontoggle={(e) => (doneOpen = e.currentTarget.open)}>
       <summary><Check size={16} aria-hidden="true" />{t('Fulfilled dreams')}<small class="num dr-cnt">{fulfilled.length}</small></summary>
+      {#if doneOpen}
       <p class="ich-hs" id="dr-done">{t('Dreams you rode. They count once the debrief is done.')}</p>
       {#if !fulfilled.length}
-        <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} />
+        <Empty icon={Check} text={t('No fulfilled dream yet. A dream counts once its trip has the debrief.')} action={{ label: t('Trips|place'), href: '#/trips' }} />
       {:else}
       <ul class="card ich-list">
         {#each fulfilled as f (f.dream.id)}
@@ -326,6 +331,7 @@
           </li>
         {/each}
       </ul>
+      {/if}
       {/if}
     </details>
   {/if}
@@ -369,8 +375,9 @@
   </section>
 
   <section class="ich-sec" aria-labelledby="dr-kinds" data-kinds>
-    <details class="kfold">
+    <details class="kfold" ontoggle={(e) => (kindsOpen = e.currentTarget.open)}>
     <summary><span><b id="dr-kinds">{t('Kinds of tour')}</b> <small class="n num">{kinds.length}</small><small class="ich-hs">{t('Each kind suggests its months. Rename, delete or add your own.')}</small></span></summary>
+    {#if kindsOpen}
     <div class="card ich-body kinds">
       {#each kinds as k (k.key)}
         <GroupActions name={kindName(kinds, k.key, t)} count={countOf(k.key)} allowEmpty={!k.key.startsWith('own-')}
@@ -385,9 +392,10 @@
       </form>
       <p class="ich-help"><Pencil size={14} aria-hidden="true" /> {t('A new kind suggests May to September; change the months on each dream.')}</p>
     </div>
+    {/if}
     </details>
     <!-- idea 5: the dreams card in «Woche planen» can be hidden there and comes back here -->
-    <label class="ck wk"><input type="checkbox" checked={!weekHidden} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
+    <label class="ck wk"><input type="checkbox" checked={!weekHidden} disabled={!$weekHideQ} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
   </section>
 
   <!-- the sentence about the page and «So geht's» stand at the page end (Content first) -->
@@ -423,7 +431,7 @@
     max-width: 900px;
   }
   .dr-seg { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 3px; margin: 0 0 var(--sp-3); }
-  .dr-seg button { flex: 1; min-height: 44px; border: 0; border-radius: var(--r-ctl); background: transparent; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .dr-seg button { flex: 1; min-height: var(--tap); border: 0; border-radius: var(--r-ctl); background: transparent; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; }
   .dr-seg button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
   .dr-more { margin: var(--sp-3) 0; }
   .dr-cnt { margin-left: var(--sp-2); }
@@ -474,7 +482,7 @@
     justify-items: center;
     gap: 2px;
     min-width: 0;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 6px 2px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -514,7 +522,7 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -526,7 +534,7 @@
   .kfold summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     cursor: pointer;
   }
   .kfold summary span {
@@ -543,7 +551,7 @@
   }
   .kn {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .addk {
     display: flex;

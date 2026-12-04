@@ -14,7 +14,7 @@ export default {
   'Continue to Plan': 'Weiter zu Planen',
   'Continue to Pack': 'Weiter zu Packen',
   'Open|trip': 'Öffnen',
-  'Create the first trip': 'Erste Tour anlegen',
+  'Create the first trip': 'Neue Tour',
   'No trips yet. A trip is the packing list for one ride or journey.': 'Noch keine Touren. Eine Tour ist die Packliste für eine Fahrt oder Reise.',
   'Look back': 'Rückblick',
   'App|more': 'App',

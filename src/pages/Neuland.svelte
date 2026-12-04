@@ -529,7 +529,7 @@
   .nl-fresh .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -617,7 +617,7 @@
     gap: 8px;
     margin: 8px 0;
     padding: 0 12px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--input);
@@ -646,7 +646,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    min-height: 56px;
+    min-height: var(--row);
   }
   .row + .row {
     border-top: 1px solid var(--line);
@@ -699,7 +699,7 @@
     min-width: 0;
     display: grid;
     gap: 1px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 4px;
     border: 0;
     border-radius: var(--r-ctl);
@@ -731,7 +731,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     margin: 8px 0 10px;
     padding: 0 16px;
     border: 1px dashed var(--line-strong);
@@ -746,7 +746,7 @@
     font-size: var(--fs-small);
   }
   .nl-hidden summary {
-    min-height: 44px;
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     cursor: pointer;

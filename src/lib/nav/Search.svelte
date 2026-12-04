@@ -646,7 +646,7 @@
   .tile {
     display: grid;
     gap: 2px;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -666,7 +666,7 @@
   .gearfold {
     display: block;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 8px 0 0;
     padding: 0 10px;
     border: 0;
@@ -711,7 +711,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 10px;
     border-radius: var(--r-2);
     color: var(--ink-2);
@@ -912,7 +912,7 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 10px;
     border: 0;
     border-radius: var(--r-ctl);
@@ -955,7 +955,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 48px;
+    min-height: var(--tap-m);
     padding: 6px 10px;
     border-radius: var(--r-ctl);
     color: var(--ink);
@@ -1001,7 +1001,7 @@
   .cmdfold > summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink-2);
     font-size: var(--fs-small);
     cursor: pointer;
@@ -1018,7 +1018,7 @@
     margin: 4px 6px;
   }
   .rchip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -1030,7 +1030,7 @@
   .allf {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     margin: 4px 6px 0;
     color: var(--ink);
     font-weight: 600;
@@ -1040,7 +1040,7 @@
   .add {
     display: block;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: 4px;
     padding: 8px 10px;
     border: 0;

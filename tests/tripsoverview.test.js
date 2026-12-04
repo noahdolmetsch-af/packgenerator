@@ -1,5 +1,6 @@
-// v0.46.1 (Noah: «Touren» opened the last trip at Packen): the trips overview behind «Touren».
-// v0.125.0 TZ-1 «Zustand sichtbar» (mockup TZ1): the groups are the three trip states (tripstate.js).
+// Bereich: Touren
+// Noah: «Touren» opened the last trip at Packen: the trips overview behind «Touren».
+// TZ-1 «Zustand sichtbar» (mockup TZ1): the groups are the three trip states (tripstate.js).
 import { describe, it, expect } from 'vitest';
 import { tripsOverview, RIDDEN_SHOWN, GROUPS } from '../src/lib/tripsoverview.js';
 import { STATES } from '../src/lib/tripstate.js';

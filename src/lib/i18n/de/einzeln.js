@@ -39,7 +39,7 @@ export default {
   '{name} stays home.': '{name} bleibt zu Hause.',
   'Both stay on the list.': 'Beide bleiben auf der Liste.',
   'Checks every layer for the coldest riding hour and suggests the kit; for two pieces with the same task it asks what for.':
-    'Prüft jede Schicht für die kälteste Fahrstunde und schlägt das Kit vor; bei zwei Teilen mit derselben Aufgabe fragt er, wofür.',
+    'Prüft jede Schicht für die kälteste Fahrstunde und schlägt das Outfit vor; bei zwei Teilen mit derselben Aufgabe fragt er, wofür.',
   'Missing layers come as a suggestion; for two pieces with the same task it asks what for.': 'Fehlende Schichten kommen als Vorschlag; bei zwei Teilen mit derselben Aufgabe fragt er, wofür.',
 
   // 22 Kategorien als Ansichten

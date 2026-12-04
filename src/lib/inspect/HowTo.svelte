@@ -98,7 +98,7 @@
     align-items: center;
     gap: 6px;
     margin: 16px 0 6px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .txt,
   .quiet {
@@ -185,7 +185,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--tap);
     color: var(--ink);
   }
   .links a span {

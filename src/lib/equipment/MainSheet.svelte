@@ -167,7 +167,7 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .ib {
     flex: none;
@@ -194,7 +194,7 @@
   }
   .fld .inp {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--tap-m);
     box-sizing: border-box;
   }
   .two {
@@ -215,7 +215,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 8px;
     border-radius: 8px;
     cursor: pointer;
@@ -245,7 +245,7 @@
     gap: 6px;
   }
   .chip {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 6px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 99px;
@@ -266,7 +266,7 @@
     align-items: center;
   }
   .care .inp {
-    min-height: 44px;
+    min-height: var(--tap);
   }
   .ev {
     color: var(--ink-3);

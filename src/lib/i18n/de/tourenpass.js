@@ -17,7 +17,7 @@ export default {
   '{n} stamps are in your pass.': '{n} Stempel sind in deinem Pass.',
   '«{name}» stays without a stamp.': '«{name}» bleibt ohne Stempel.',
   'Your tour pass': 'Dein Tourenpass',
-  'Add a stamp': 'Stempel hinzufügen',
+  'Add a stamp': 'Neuer Stempel',
   'Change the stamp': 'Stempel ändern',
   '{n} stamps · {km} km': '{n} Stempel · {km} km',
   'Remove the stamp «{name}»?': 'Den Stempel «{name}» entfernen?',

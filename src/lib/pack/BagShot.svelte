@@ -79,7 +79,7 @@
 
 <style>
   .bs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .bs-img { padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: none; line-height: 0; min-width: 44px; min-height: 44px; }
+  .bs-img { padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: none; line-height: 0; min-width: 44px; min-height: var(--tap); }
   .bs-img img { width: 72px; height: 72px; object-fit: cover; display: block; }
   .bs-note { flex: 1 1 12em; min-width: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
   .bs-row { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }

@@ -614,8 +614,8 @@
   .wg-goals { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .wg-f { display: grid; gap: var(--sp-1); margin: var(--sp-3) 0; }
   .wg-f > span { font-size: var(--fs-small); font-weight: 600; }
-  .wg-ck { display: flex; gap: var(--sp-2); align-items: center; min-height: 44px; }
-  .wg-pick { display: flex; gap: var(--sp-2); align-items: center; min-height: 44px; }
+  .wg-ck { display: flex; gap: var(--sp-2); align-items: center; min-height: var(--tap); }
+  .wg-pick { display: flex; gap: var(--sp-2); align-items: center; min-height: var(--tap); }
   .wg-acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
   .wg-sub { font-size: var(--fs-small); color: var(--ink-3); }
 

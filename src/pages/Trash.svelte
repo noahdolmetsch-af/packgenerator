@@ -184,7 +184,7 @@
     display: grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--tap);
     border: 0;
     border-radius: 10px;
     background: none;

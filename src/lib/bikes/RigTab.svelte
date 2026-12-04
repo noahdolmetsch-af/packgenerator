@@ -496,7 +496,7 @@
     align-items: center;
     gap: 4px;
     align-self: flex-start;
-    min-height: 44px;
+    min-height: var(--tap);
     font-weight: 600;
     color: var(--ink);
   }
@@ -707,7 +707,7 @@
   }
   .rc h3 {
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
     line-height: 1.3;
     overflow-wrap: break-word;
   }

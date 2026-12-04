@@ -239,7 +239,7 @@
   }
   .after h2 {
     margin: 0;
-    font-size: var(--fs-section);
+    font-size: var(--fs-section); font-weight: 700;
   }
   .nums {
     display: grid;
@@ -299,7 +299,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
   }
   .chk {
     display: flex;

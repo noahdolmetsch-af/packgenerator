@@ -12,6 +12,7 @@
    * The chips are not remembered: the next visit shows «Alle» again.
    */
   import ZeilenMenu from '../touren/ZeilenMenu.svelte';
+  import BikeChips from '../bikes/BikeChips.svelte'; // «App aus einem Guss» Paket «Bausteine»: one bike row on every page
   import { liveQuery } from 'dexie';
   import Empty from '../ui/Empty.svelte';
   import OwnSpark from '../clear/OwnSpark.svelte';
@@ -144,11 +145,7 @@
     {#if allBikes.length > 1 || areas.length > 1}
       <div class="lbf">
         {#if allBikes.length > 1}
-          <div class="rv-chips" role="group" aria-label={t('Bike')}>
-            <span class="rv-lbl lbl-i" aria-hidden="true"><Bike size={14} />{t('Bike')}</span>
-            <button type="button" class="rv-chip" aria-pressed={bike === 'all'} onclick={() => (bike = 'all')}>{t('All|period')}</button>
-            {#each allBikes as b (b.key)}<button type="button" class="rv-chip" aria-pressed={bike === b.key} onclick={() => (bike = bike === b.key ? 'all' : b.key)}>{b.key}<span class="cn num">{bikeChips.find((x) => x.key === b.key)?.n ?? 0}</span></button>{/each}
-          </div>
+          <BikeChips bikes={allBikes.map((b) => ({ id: b.key, name: b.key, n: bikeChips.find((x) => x.key === b.key)?.n ?? 0 }))} current={bike === 'all' ? null : bike} all={t('All|period')} onpick={(id) => (bike = id == null || id === bike ? 'all' : id)} />
         {/if}
         {#if areas.length > 1}
           <div class="rv-chips" role="group" aria-label={t('Area')}>
@@ -243,7 +240,7 @@
 
 <style>
   .logmore {
-    min-height: 44px;
+    min-height: var(--tap);
     margin-top: var(--sp-1);
     padding: 0;
     border: 0;
@@ -308,7 +305,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0 2px;
     border: 0;
     background: none;
@@ -349,7 +346,7 @@
     grid-template-columns: 34px minmax(0, 1fr) auto auto;
     gap: 2px 12px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 12px 16px;
     box-sizing: border-box;
     color: var(--ink);
@@ -372,7 +369,7 @@
     grid-template-columns: 34px minmax(0, 1fr) auto;
     gap: 2px 12px;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--tap);
     list-style: none;
     cursor: pointer;
   }

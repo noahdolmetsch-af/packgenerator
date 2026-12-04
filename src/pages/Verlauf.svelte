@@ -226,7 +226,7 @@
     padding: var(--sp-2) 0;
   }
   .hmore .lk {
-    min-height: 44px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -305,7 +305,7 @@
     grid-template-columns: 48px 32px minmax(0, 1fr) auto 20px;
     gap: 10px;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--row);
     padding: 4px 0;
     border-top: 1px solid var(--line);
     color: var(--ink);
@@ -328,7 +328,7 @@
     grid-template-columns: 48px 32px minmax(0, 1fr) auto auto 44px;
     gap: 10px;
     align-items: center;
-    min-height: 52px;
+    min-height: var(--row-m);
     padding: 4px 0;
     border-top: 1px solid var(--line);
   }

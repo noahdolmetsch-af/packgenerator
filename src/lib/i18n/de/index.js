@@ -40,6 +40,7 @@ import tempo from './tempo.js';
 import uebergaenge from './uebergaenge.js';
 import fix0671 from './fix0671.js';
 import kmbook from './kmbook.js';
+import startrun from './startrun.js';
 import blaetter from './blaetter.js';
 import orte from './orte.js';
 import orte2 from './orte2.js';
@@ -167,7 +168,7 @@ import kisuche from './kisuche.js';
 import setuprig from './setuprig.js';
 // Ich › Bezahlen (mockups BZ1 + BZ2b)
 import bezahlen from './bezahlen.js';
-// Kleine Apps: Meditation, Packliste, Velopflege with their own icon
+// App-Symbole: Meditation, Packliste, Velopflege with their own icon
 import kleineapps from './kleineapps.js';
 // Benutzerhandbuch: how to switch on and use every function (src/lib/handbook.js)
 import handbuch from './handbuch.js';
@@ -731,6 +732,8 @@ import rennencheck from './rennencheck.js';
 import rennenAtlas from './rennen-atlas.js';
 // «Kommende Rennen» (Noah 29.11.2026 «1b 2a 3a 4a 5a»); spread last
 import rennenKommende from './rennen-kommende.js';
+// «Anreise-Check» (Noah 02.12.2026 «1b dann c und a»); spread last
+import rennenAnreise from './rennen-anreise.js';
 // «332 sichtbar» 2a (Noah 27.10.2026): when a function appears, in the catalogue; spread last
 import wannsichtbar from './wannsichtbar.js';
 // «Bild bearbeiten» (Noah 28.10.2026); spread last
@@ -784,6 +787,7 @@ const ORDERED = [
   uebergaenge,
   fix0671,
   kmbook,
+  startrun,
   blaetter,
   fix0691,
   blaetter2,
@@ -1150,6 +1154,7 @@ const ORDERED = [
   rennencheck,
   rennenAtlas,
   rennenKommende,
+  rennenAnreise,
   wannsichtbar,
   bildbearbeiten,
   notfallkarte,

@@ -1,4 +1,5 @@
 <script>
+  import Lead from '../../lib/ui/Lead.svelte';
   /**
    * Paket J #220: the colours of the Swiss hiking signposts and the SAC scales for hiking (T1–T6) and
    * ski touring (L–EX), as information. The app never rates a route; the grade comes from the guide.
@@ -11,7 +12,7 @@
 <div class="sk sc">
   <p class="sk-back"><a href="#/mountain"><ChevronLeft size={16} aria-hidden="true" />{t('Mountain and emergency')}</a></p>
   <h1 class="sk-h1" tabindex="-1" data-page-title>{t('Signposts and grades')}</h1>
-  <p class="sk-sub">{t('What the colours on the signposts and the grades in the guide mean. The grade is for good conditions: snow, ice or fog make every route harder.')}</p>
+  <p class="sk-sub"><Lead text={t('What the colours on the signposts and the grades in the guide mean. The grade is for good conditions: snow, ice or fog make every route harder.')} /></p>
 
   <section class="surf sk-pad" aria-labelledby="sc-signs">
     <h2 class="sk-kicker" id="sc-signs">{t('Signposts in Switzerland')}</h2>

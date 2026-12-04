@@ -1,4 +1,4 @@
-// Mini-Tools «Termin finden»: wer hat geantwortet, wer fehlt (Noah 1.11.2026 «1a»)
+// Für Gruppen «Termin finden»: wer hat geantwortet, wer fehlt (Noah 1.11.2026 «1a»)
 export default {
   '{n} of {m} have answered': '{n} von {m} haben geantwortet',
   'Who did you ask?': 'Wen hast du gefragt?',
@@ -7,7 +7,8 @@ export default {
   'still missing': 'fehlt noch',
   'not on your list': 'nicht auf deiner Liste',
   'Remove {name}': '{name} entfernen',
-  'Add a person': 'Person hinzufügen',
+  'Add a person': 'Neue Person',
+  'Add a person|field': 'Person hinzufügen',
   'A name, or several with commas': 'Ein Name, oder mehrere mit Komma',
   Add: 'Hinzufügen',
   'Remind {names}': '{names} erinnern',
