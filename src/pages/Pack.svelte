@@ -342,6 +342,7 @@
   });
   function ampelAct(act) {
     if (act === 'pack' || act === 'weather') location.hash = '#/pack?day';
+    else if (act === 'place') dialog = { trip }; // no forecast: the trip window holds the start place the forecast comes for
     else if (act === 'bike') openBefore();
     else if (act === 'power') chargeOpen = true;
     else if (act === 'dazu') dazuOpen = true;
@@ -1198,9 +1199,9 @@
       reopen: () => askReopen(trip),
     }}>
     {#snippet onion(onswap)}{#if onionCk}<Onion check={onionCk} {moments} moment={atMoment?.key ?? 'cold'} onmoment={(k) => (onionAt = k)} onswap={locked ? null : onswap} {kit} plan={kitP} {offset} wait={Number(trip.waitMin) || 0} {chill} onwait={setWait} {itemsById} added={onionAdd?.tripId === trip.id ? onionAdd.ids : []} kitAdded={onionAdd?.tripId === trip.id ? onionAdd : null} onadd={onionItems} onkit={onionKit} {twice} ontwiceok={locked ? null : twiceOk} onremove={locked ? null : twiceHome} />{/if}{#if clothes}<ClothesAt info={clothes} {itemsById} have={new Set(trip.entries.map((e) => e.itemId))} onadd={onionItems} />{/if}{/snippet}
-    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} parts={['sun', 'wind']} place={skyPlace} onadd={helperAdd} onhide={hideSky} />{/if}{/snippet}
+    {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} parts={['sun', 'wind']} place={skyPlace} onadd={helperAdd} oncreate={createAndPack} onhide={hideSky} />{/if}{/snippet}
     <!-- Tourenplanung (Noah 30.11.2026 «5a»): food, light and power in one card with the answer first; the sun and the wind stay with the conditions -->
-    {#snippet reicht()}{#if trip.status !== 'done'}<ReichtKarte {trip} {items} {lights} place={skyPlace} power={charge.length > 0 && !over} bikeTrip={!!bikeTrip} onadd={helperAdd} onhide={hideSky} />{/if}{/snippet}
+    {#snippet reicht()}{#if trip.status !== 'done'}<ReichtKarte {trip} {items} {lights} place={skyPlace} power={charge.length > 0 && !over} bikeTrip={!!bikeTrip} onadd={helperAdd} oncreate={createAndPack} onhide={hideSky} />{/if}{/snippet}
     {#snippet settings(mode)}
       {#if mode === 'conditions'}
         {#if bikeTrip}{@render layers()}<h3>{t('Building blocks')}</h3>{@render night()}{:else}<TripRoute {trip} onchange={changeContext} />{/if}

@@ -535,6 +535,7 @@
     Offers: () => import('./pages/Offers.svelte'),
     OfferCustomers: () => import('./pages/OfferCustomers.svelte'),
     TennisFlyer: () => import('./pages/TennisFlyer.svelte'),
+    TennisGifts: () => import('./pages/TennisGifts.svelte'),
     Privacy: () => import('./pages/Privacy.svelte'),
     Pros: () => import('./pages/Pros.svelte'),
     Frei: () => import('./pages/Frei.svelte'),
@@ -856,7 +857,7 @@
     <LazyPage load={PAGES.WebLinks} />
   {:else if page === 'offers'}
     <!-- Termine buchen (mockups BU1, BU4, BU5, Noah 14.10.2026 «BU1–BU5 freigegeben»): Ich › Angebote -->
-    {#if hash.split('?')[0].split('/')[3] === 'customers'}<LazyPage load={PAGES.OfferCustomers} />{:else if hash.split('?')[0].split('/')[3] === 'flyer'}{#key hash}<LazyPage load={PAGES.TennisFlyer} offer={decodeURIComponent(new URLSearchParams(hash.split('?')[1] ?? '').get('o') ?? '')} />{/key}{:else}{#key hash}<LazyPage load={PAGES.Offers} id={decodeURIComponent(hash.split('?')[0].split('/')[3] ?? '')} />{/key}{/if}
+    {#if hash.split('?')[0].split('/')[3] === 'customers'}<LazyPage load={PAGES.OfferCustomers} />{:else if hash.split('?')[0].split('/')[3] === 'gifts'}<LazyPage load={PAGES.TennisGifts} />{:else if hash.split('?')[0].split('/')[3] === 'flyer'}{#key hash}<LazyPage load={PAGES.TennisFlyer} offer={decodeURIComponent(new URLSearchParams(hash.split('?')[1] ?? '').get('o') ?? '')} />{/key}{:else}{#key hash}<LazyPage load={PAGES.Offers} id={decodeURIComponent(hash.split('?')[0].split('/')[3] ?? '')} />{/key}{/if}
   {:else if page === 'privacy'}
     <!-- Paket R: Ich › Datenschutz und Nutzung -->
     <LazyPage load={PAGES.Privacy} />

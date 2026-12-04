@@ -259,7 +259,9 @@ test.describe('AB Deine Abfragen', () => {
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     // the first screen of a phone shows the questions
     if (info.project.name === 'phone') expect(tops[0]).toBeLessThan(page.viewportSize().height);
-    await expect(page.locator('[data-ab-questions]')).toContainText(T('Your questions'));
+    // one title only (Impeccable 04.12.2026, P-3): the page head says «Your questions», no second heading repeats it
+    await expect(page.getByRole('heading', { name: T('Your questions') })).toHaveCount(1);
+    await expect(page.locator('[data-ab-questions] [data-ab-edit]')).toBeVisible();
     await expect(page.locator('[data-ab-edit]')).toBeVisible();
     // «Die App fragt dich»: closed, one tap opens the rules
     const rules = page.locator('[data-datenfragen]');

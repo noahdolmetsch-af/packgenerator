@@ -27,6 +27,7 @@ export default {
   'f.meintag': 'Put things with a time on the timeline and leave the rest below it: the day then shows what is fixed and what is free.',
   'f.meintodos': 'Give a to-do a day as soon as you write it: those without a date pile up in «later» and are forgotten there.',
   'f.tennisflyer': 'Choose few parts and a large photo: a flyer with one clear offer and a QR code is read, one with ten lines is not.',
+  'f.tennisgutschein': 'Send the link only to the person it is for and ask for the wish day two weeks ahead: you need that time to find a court, and the person is not left waiting.',
   'f.appmap': 'Use the map when you do not know where something lives: search the word, tap the row and you are there.',
   'f.tour': 'Take the tour with the sample race first: it shows the app on made-up data, and you can end it at any step and come back later.',
   'f.news': 'Open «What is new» after an update and look only at the entries that touch what you use; the rest can wait.',
