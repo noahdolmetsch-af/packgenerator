@@ -159,13 +159,20 @@ test('Bausteine-Waechter: Velo-Wahl, Knopfwort, leere Listen und Titel auf jeder
     await page.reload();
     await page.locator('main').waitFor({ timeout: 20_000 });
     await page.waitForFunction(() => { const m = document.querySelector('main'); return !!m && m.innerText.trim().length > 0 && !m.querySelector('[aria-busy="true"]'); }, null, { timeout: 20_000 }).catch(() => {});
+    // A page that fetches its data later first shows «Lädt …» (Sammlung, Packen): measure only once no such line stands any more (at most 15 s, a page that never stops loading is measured as it stands).
+    await page.waitForFunction(() => ![...document.querySelectorAll('main *')].some((e) => !e.children.length && e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden' && e.textContent.trim().length < 80 && /^(Lädt|Lade[n]? |.*\b(wird|werden) geladen|.*lädt\b)/.test(e.textContent.trim())), null, { timeout: 15_000 }).catch(() => {});
+    // Packen draws its sections one after the other without any «Lädt …»: measure once nothing has been added to or taken from the page for 1.5 s (state of the page, at most 15 s; a clock that only changes a text does not count).
+    await page.evaluate(() => new Promise((done) => {
+      const main = document.querySelector('main');
+      let quiet; let limit;
+      const end = () => { mo.disconnect(); clearTimeout(quiet); clearTimeout(limit); done(); };
+      const mo = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(end, 1500); });
+      mo.observe(main, { childList: true, subtree: true });
+      quiet = setTimeout(end, 1500);
+      limit = setTimeout(end, 15_000);
+    }));
     await page.evaluate(() => scrollTo(0, 0));
-    let m = await messen(page);
-    // A page may still be drawing its data: a sentence with the class «none» or «quiet» stands until the data is in. A finding on an address that is not on a list counts only when it stays, so measure again until it is gone (a real problem is still reported after the poll).
-    const offenHier = (x) => (LOSE_OFFEN.includes(hash) ? 0 : x.lose.length) + (LEER_OFFEN.includes(hash) ? 0 : x.leer.filter((e) => !e.aktion).length);
-    if (offenHier(m) > 0) {
-      await expect.poll(async () => { m = await messen(page); return offenHier(m); }, { timeout: 8000, intervals: [250, 500, 1000] }).toBe(0).catch(() => {});
-    }
+    const m = await messen(page);
     if (m.chips.length > 1) velo.push(`${hash}: ${m.chips.length} Velo-Reihen`);
     for (const c of m.chips) {
       if (m.titelY != null && c.y - m.titelY > 420) velo.push(`${hash}: Velo-Reihe weit unten (${c.y - m.titelY} px unter dem Titel)`);
