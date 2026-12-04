@@ -46,7 +46,9 @@ test('Heute: the haken block is the first tile and ticks with one tap', async ({
   // «Abhaken auf einen Blick» (Noah 27.11.2026 «1a», changed on purpose): ALL activities of today are in the block, not only 4 or 8
   await expect(tiles.first()).toBeVisible();
   const total = Number(((await block.locator('.sd').first().textContent()) ?? '').match(/von (\d+)/)?.[1]);
-  await expect(tiles).toHaveCount(total); // the header counts the same fields it shows
+  // the header counts the meditation too (Noah 04.12.2026 «2a»): its tile stands in «Für heute», so the block shows one field less than it counts;
+  // the page «Heute abhaken» (checked at the end) shows and counts all of them
+  expect(total - (await tiles.count())).toBe(1);
   await expect(block.locator('[data-more]')).toHaveCount(0); // a dense field has no «•••», the long press opens the sheet
   await expect(block.locator('.hd .sd, .th .sd')).toContainText(`0 von ${total}`);
   // the tap on the meditation opens its start sheet instead of ticking (MedStartSheet), so the check takes the first other field
@@ -59,6 +61,10 @@ test('Heute: the haken block is the first tile and ticks with one tap', async ({
   expect(await block.locator('[data-act]:not([data-act="meditation"])').first().getAttribute('data-act')).toBe(firstId);
   await press(page.locator('.ftoast').getByRole('button', { name: T('Undo') }), info);
   await expect(tile).toHaveAttribute('aria-pressed', 'false');
+  // the same number on the page «Heute abhaken»: one tile per counted activity, the meditation among them
+  await page.goto('./#/flow');
+  await expect(page.locator('section[aria-labelledby="tick-h"] [data-act]')).toHaveCount(total);
+  await expect(page.locator('section[aria-labelledby="tick-h"] [data-act="meditation"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

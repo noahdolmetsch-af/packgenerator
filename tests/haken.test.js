@@ -21,9 +21,16 @@ describe('hakenPick', () => {
     const states = [st('a'), st('rest', { resting: true }), st('meditation'), st('b'), st('x', { act: { id: 'x', page: 'meditation' } })];
     const p = hakenPick(states);
     expect(p.shown.map((s) => s.act.id)).toEqual(['a', 'b']);
-    expect(p.total).toBe(2);
     expect(inFuerHeute(states[2])).toBe(true);
     expect(inFuerHeute(states[0])).toBe(false);
+  });
+  it('counts the meditation in «x of y», like the page «Heute abhaken» (Noah 04.12.2026 «2a»), but does not show its tile', () => {
+    const states = [st('a', { todayDone: true }), st('rest', { resting: true }), st('meditation', { todayDone: true }), st('b'), st('x', { act: { id: 'x', page: 'meditation' } })];
+    const p = hakenPick(states);
+    expect(p.shown.map((s) => s.act.id)).toEqual(['a', 'b']);
+    expect(p.done).toBe(2);
+    expect(p.total).toBe(4);
+    expect(hakenPick([st('a'), st('meditation', { todayDone: true })])).toMatchObject({ done: 1, total: 2 });
   });
   it('the menu counts the open ticks without the meditation, like the block', () => {
     const states = [st('a', { open: true }), st('meditation', { open: true }), st('b', { open: true })];
