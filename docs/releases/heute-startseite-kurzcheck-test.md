@@ -7,3 +7,6 @@ Nichts Sichtbares geändert, nur der Test `heute-startseite.spec.js` («sections
 
 ## Selbst entschieden
 - Die Zahl bleibt eine harte Erwartung (4), damit eine weitere ungewollte Zeile auffällt.
+
+## Nachtrag
+- Die News-Datei hatte nur einen Prüfschritt; `tests/wasneu.test.js` verlangt mindestens zwei. Ein zweiter Schritt steht jetzt drin, der Test wurde nicht gelockert.
