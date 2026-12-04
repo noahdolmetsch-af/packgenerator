@@ -1,6 +1,6 @@
 # Layout-Wächter wartet auf den Seitentitel
 
-PR folgt · Auftrag: Bündler 04.12. («guard layout group 4», Computer, Seite Packen, «0 h1», einmal unter Last rot, allein grün). Nichts Sichtbares geändert, nur Test.
+PR 2049 · Auftrag: Bündler 04.12. («guard layout group 4», Computer, Seite Packen, «0 h1», einmal unter Last rot, allein grün). Nichts Sichtbares geändert, nur Test.
 
 ## Was ist neu
 - `tests/e2e/guard.spec.js`, Funktion `settle()`: Der Wächter las die Seite zweimal im Abstand von 250 ms und nahm sie als fertig, sobald beide Lesungen gleich waren. Eine Seite, die unter Last noch leer ist, liest sich zweimal gleich (zweimal «0 Seitentitel»), und der Wächter meldete einen Fehler, den es auf der fertigen Seite nicht gibt. Er wartet jetzt zuerst auf einen sichtbaren Seitentitel (`h1`, höchstens 10 s) und darauf, dass keine «Lädt …»-Zeile mehr steht (höchstens 10 s), und misst erst dann wie bisher.
