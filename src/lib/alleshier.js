@@ -74,6 +74,7 @@ export const ALL_HERE = {
     'f.ruhig',
     'f.plantpass',
     'f.tennisflyer',
+    'f.tennisgutschein',
   ],
 };
 
