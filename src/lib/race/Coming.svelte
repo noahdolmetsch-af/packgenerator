@@ -19,7 +19,8 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   // items: comingItems() of coming-lib.js (made by the page, which also counts them for the tab)
-  let { items = [], bikes = [], today = '' } = $props();
+  // afterHero: a snippet of the page that stands right under the race on top («Your body today», P-5)
+  let { items = [], bikes = [], today = '', afterHero = null } = $props();
 
   const groups = $derived(clashGroups(items));
   const hero = $derived(heroOf(items, today));
@@ -199,6 +200,7 @@
       </div>
     </section>
   {/if}
+  {@render afterHero?.()}
 
   {#if events.length}
     <section class="cm-sec" aria-labelledby="cm-due-h" data-coming-due>
