@@ -235,7 +235,7 @@ test('Ski suggestions genauer: pace, numbers of the body, the mountain in number
   await expect(mtn.locator('[data-sv-dir]')).toContainText(/Norden|Nordosten|Osten|Südosten|Süden|Südwesten|Westen|Nordwesten/);
   await expect(mtn.locator('[data-sv-freeze]')).toContainText(/Nullgradgrenze liegt (über dem Gipfel|unter dem Start|zwischen Start und Gipfel)/);
   await expect(mtn.locator('[data-sv-depth]')).toContainText('40 cm');
-  await expect(mtn).toContainText(T('The direction is the way the route runs, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.'));
+  await expect(mtn).toContainText(T('The direction is the way the route runs, from the start to the peak, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.'));
   const body = page.locator('[data-sv-body]');
   await expect(body).toBeVisible();
   await expect(body).toContainText(/\d+ von 100/);

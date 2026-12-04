@@ -309,19 +309,19 @@
   <section class="card pad" aria-labelledby="sv-mtn" data-sv-mtn>
     <h2 id="sv-mtn" class="sh">{t('On the mountain')}</h2>
     <ul class="tl">
-      <li><span>{t('Height of start and peak')}</span><b>{fmt(r.startM)} m → {fmt(r.alt)} m</b></li>
-      {#if dirs}<li data-sv-dir><span>{t('Direction of the climb, start to peak')}</span><b>{dirText(dirs.climb)}</b></li><li><span>{t('Last stretch to the summit')}</span><b>{dirText(dirs.summit)}</b></li>{/if}
+      <li><span>{t('Start and peak')}</span><b>{fmt(r.startM)} m → {fmt(r.alt)} m</b></li>
+      {#if dirs}<li data-sv-dir><span>{t('Direction of the climb')}</span><b>{dirText(dirs.climb)}</b></li><li><span>{t('Last stretch to the summit')}</span><b>{dirText(dirs.summit)}</b></li>{/if}
       {#if n0?.freezeM != null}<li data-sv-freeze><span>{freezeText(r, n0.freezeM)}</span></li>{/if}
-      {#if n0?.snowDepthCm != null}<li data-sv-depth><span>{t('Snow depth of the weather model')}</span><b>{t('{cm} cm at {m} m', { cm: n0.snowDepthCm, m: fmt(cellM ?? 0) })}</b></li>{/if}
+      {#if n0?.snowDepthCm != null}<li data-sv-depth><span>{t('Snow depth in the model')}</span><b>{t('{cm} cm at {m} m', { cm: n0.snowDepthCm, m: fmt(cellM ?? 0) })}</b></li>{/if}
     </ul>
-    <p class="age">{t('The direction is the way the route runs, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.')}</p>
+    <p class="age">{t('The direction is the way the route runs, from the start to the peak, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.')}</p>
   </section>
   {#if body}
     <section class="card pad" aria-labelledby="sv-body" data-sv-body>
       <h2 id="sv-body" class="sh">{t('Your numbers of the last days')}</h2>
       <ul class="tl">
         {#if body.score != null}<li><span>{t('Readiness today')}</span><b>{t('{n} of 100', { n: body.score })}</b></li>{/if}
-        <li><span>{t('Time moving, last 7 days')}</span><b>{t('{n} h|vs', { n: body.hours.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</b></li>
+        {#if body.hours > 0}<li><span>{t('Time moving, last 7 days')}</span><b>{t('{n} h|vs', { n: body.hours.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</b></li>{/if}
         {#if body.daysSince != null}<li><span>{t('Last session of 30 minutes or more')}</span><b>{sessionText(body.daysSince)}</b></li>{/if}
       </ul>
       <p class="age">{t('These are your numbers from «Form and recovery». They do not say whether the tour suits you.')}</p>
@@ -487,6 +487,7 @@
   .tl { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; }
   .tl li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .tl li:last-child { border: 0; }
+  .tl b { white-space: nowrap; text-align: right; }
   .warn { display: flex; gap: var(--sp-2); background: var(--warn-soft); color: var(--ink); border-radius: var(--r-3, 12px); padding: var(--sp-3); margin: var(--sp-3) 0; }
   .warn :global(svg) { flex: none; color: var(--warn); margin-top: 2px; }
   .next { display: flex; gap: 4px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }
