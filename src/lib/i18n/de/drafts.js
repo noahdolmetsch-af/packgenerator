@@ -1,7 +1,7 @@
 /** German texts: v0.35.0 (AP29) "In Bearbeitung", "Gespeichert ✓" and nothing typed is lost (what is new: whatsnew.js). Keys are the English texts. */
 export default {
   // the list "In progress" in the trip band (drafts.js, trip/InProgress.svelte, trip/ProgressRows.svelte)
-  'In progress': 'In Bearbeitung',
+  'In progress': 'Angefangen',
   '{n} more|progress': '{n} weitere',
   'Nothing on the list yet': 'Noch leer',
   'Packing {done}/{total}': 'Packen {done}/{total}',

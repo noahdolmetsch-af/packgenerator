@@ -10,6 +10,7 @@
   import Kit from './prep/Kit.svelte';
   import Load from './prep/Load.svelte';
   import Papers from './prep/Papers.svelte';
+  import Travel from './prep/Travel.svelte';
   import { t } from '../i18n.svelte.js';
 
   let { ctx } = $props();
@@ -22,4 +23,5 @@
   <Kit {ctx} />
   <Load {ctx} />
   <Papers {ctx} />
+  <Travel {ctx} />
 </div>

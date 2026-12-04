@@ -12,7 +12,9 @@
   import AtlasDetail from './AtlasDetail.svelte';
   import { db } from '../db.js';
   import { newTrip } from '../trips.js';
-  import { saveRace, putRace } from './store.js';
+  import { liveQuery } from 'dexie';
+  import { saveRace, putRace, racesQuery } from './store.js';
+  import { experienceOf, rodeYears } from './experience-lib.js';
   import { raceHref } from './parts.js';
   import { parseAtlas, isKnown, atlasOf, keyOf, yearsOf, MAX_FILE } from './atlas.js';
   import { newFilter, mineOf, yearLine, matches } from './atlas-view.js';
@@ -29,6 +31,10 @@
   const MAP = () => import('./AtlasMap.svelte');
   let { trips = [], bikes = [], ondone = null } = $props();
   const atlasQ = atlasQuery();
+  // what you lived at a race you rode comes back to the race of your list (Noah 02.12.2026 «1b dann c»)
+  const racesQ = racesQuery();
+  const learnQ = liveQuery(() => db.learnings.toArray());
+  const expOf = (r) => experienceOf(r, { trips, races: $racesQ ?? {}, learnings: $learnQ ?? [], today });
   const atlas = $derived($atlasQ);
   let view = $state('list');
   let filter = $state(newFilter());
@@ -154,7 +160,7 @@
     {#if error}<p class="at-err" role="alert" data-race-atlas-error>{t(ERRORS[error] ?? ERRORS.unreadable)}</p>{/if}
 
     {#if view === 'list'}
-      <AtlasList {atlas} {filter} {ctx} {known} onfilter={(f) => (filter = f)} onmark={mark} onopen={(r) => (open = r)} />
+      <AtlasList {atlas} {filter} {ctx} {known} rode={(r) => rodeYears(expOf(r))} onfilter={(f) => (filter = f)} onmark={mark} onopen={(r) => (open = r)} />
     {:else if view === 'year'}
       <AtlasYear rows={yearRows} total={rows.length} years={yearsOf(rows)} {year} own={ownKeys} {clashKeys} {wide} onopen={(r) => (open = r)} onmonth={(key) => ((filter = { ...filter, month: key }), (view = 'list'))} onlist={() => (view = 'list')} />
     {:else if view === 'line'}
@@ -174,7 +180,7 @@
 
 {#if open}
   {@const r = rows.find((x) => keyOf(x) === keyOf(open)) ?? open}
-  <AtlasDetail row={r} {today} trip={tripOf(r)} {busy} onmark={(p) => mark(r, p)} onwake={() => wake(r)} oncreate={() => make([r])} onclose={() => (open = null)} />
+  <AtlasDetail row={r} {today} trip={tripOf(r)} experience={expOf(r)} {busy} onmark={(p) => mark(r, p)} onwake={() => wake(r)} oncreate={() => make([r])} onclose={() => (open = null)} />
 {/if}
 
 <style>

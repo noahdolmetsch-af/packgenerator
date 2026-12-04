@@ -252,7 +252,7 @@ describe('weather: only numbers, one request for the cells of the routes', () =>
 
   it('has no word of a rating in the numbers', () => {
     const n = numbersOf(parseWetter([place(5)], cellsOf([r1])), r1, '2026-12-01');
-    expect(Object.keys(n.days[0]).sort()).toEqual(['date', 'freezeM', 'snowCm', 'sunH', 'tmax', 'tmin', 'topC', 'windKmh']);
+    expect(Object.keys(n.days[0]).sort()).toEqual(['date', 'freezeM', 'snowCm', 'snowDepthCm', 'sunH', 'tmax', 'tmin', 'topC', 'windKmh']);
   });
 
   const memory = () => {
