@@ -1,6 +1,6 @@
 # Skitouren-Vorschläge, genauer
 
-PR #<Nummer> · 04.12.2026 · Auftrag: Noah «1b 2a 3a 4a 5a» (Thread «Skitouren-Vorschläge inspirierend ausbauen»)
+PR #2035 · 04.12.2026 · Auftrag: Noah «1b 2a 3a 4a 5a» (Thread «Skitouren-Vorschläge inspirierend ausbauen»)
 
 ## Was ist neu
 - **Karte der Vorschläge** (`#/trips/vorschlaege/ski`, unter den Gruppen, geschlossen): jede Route der Route des Tages und der Gruppen als Pin auf der Winterkarte von swisstopo, mit deinem Wohnort. Ein Tipp auf einen Pin zeigt Name, Link «Zur Route» und zeichnet die Linie der Route. Leaflet lädt erst beim Öffnen (`src/lib/skivorschlaege/SkiKarte.svelte`). Den Filter nach Kanton gab es schon.
