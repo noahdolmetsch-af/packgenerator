@@ -1,6 +1,6 @@
 # Merken: deine To-dos zuerst
 
-PR #<Nummer> · 04.12.2026 · Auftrag: Noah «1a 2a 3a» (Thread «Merken und Kleinkram aufräumen»), Punkt 6 des impeccable-Gesamttests
+PR #2045 · 04.12.2026 · Auftrag: Noah «1a 2a 3a» (Thread «Merken und Kleinkram aufräumen»), Punkt 6 des impeccable-Gesamttests
 
 ## Was ist neu
 - **Merken** (`#/calendar`): das To-do-Feld steht jetzt gleich unter dem Titel und der geschlossenen Hilfszeile. Die Zeile «Erinnerungen · To-dos in Mein Tag · Lange nicht gesehen» steht am Seitenende (`src/pages/Merken.svelte`, `data-merken-links`).
