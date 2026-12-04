@@ -12,6 +12,7 @@ import { isKnown, keyOf, rangeOf } from './atlas.js';
 import { statusOf, lineOf, diffDays } from './atlas-view.js';
 import { raceTrips, addDay } from './race.js';
 import { stepsOf, dueOf, summary } from './countdown-lib.js';
+import { travelOf } from './travel-lib.js';
 import { biggestGaps } from './files.js';
 
 /** The longest stretch without a shop or water that is fine (km), until you set your own (Noah 02.12.2026 «4c»). */
@@ -45,6 +46,7 @@ export function prepOf(trip, stored = {}, today = '', t = (x) => x, osm = []) {
     total: entries.length,
     steps,
     sum: summary(steps, trip.startDate ?? '', today),
+    travel: travelOf(stored, trip, today),
     supply: supplyOf(route?.km ? Math.round(route.km) : 0, [...(Array.isArray(stored.pois) ? stored.pois : []), ...osm], supplyLimit(stored)),
   };
 }

@@ -73,7 +73,20 @@
     : s.state === 'ok' ? t('no stretch over {km} km without a shop or water', { km: num(s.limit) })
     : t('{km} km without a shop or water (km {a}–{b})', { km: num(s.km), a: num(s.fromKm), b: num(s.toKm) });
 
-  // the five ticks of the next race (4a): registration, route, packing list, bike countdown, supply
+  // the journey (Anreise-Check): what is still missing, the first thing first
+  const TRAVEL = {
+    out: 'the way there is missing',
+    back: 'the way home is missing',
+    late: 'you arrive after the start',
+    early: 'you travel home too early',
+    'bike-out': 'no bike place on the way there',
+    'bike-back': 'no bike place on the way home',
+    'book-out': 'the way there is not booked',
+    'book-back': 'the way home is not booked',
+  };
+  const travelText = (v) => (!v ? t('after «Prepare»') : v.state === 'none' ? t('not planned yet') : v.state === 'ok' ? t('there and back planned') : t(TRAVEL[v.issues[0].id]));
+
+  // the six ticks of the next race (4a): registration, route, packing list, bike countdown, supply, journey
   const ticks = $derived.by(() => {
     if (!hero) return [];
     const p = hero.prep;
@@ -84,6 +97,7 @@
       { id: 'pack', name: t('Packing list'), ok: !!p && p.total > 0 && p.packed >= p.total, text: p ? (p.total ? t('{a} of {b} packed', { a: p.packed, b: p.total }) : t('no list yet')) : t('no list yet') },
       { id: 'cd', name: t('Bike countdown'), ok: !!p && p.sum.of > 0 && p.sum.done >= p.sum.of, text: p ? (b && !b.started ? t('starts {day}', { day: dayShort(b.from) }) : t('{a} of {b} steps', { a: p.sum.done, b: p.sum.of })) : t('after «Prepare»') },
       { id: 'supply', name: t('Supply'), ok: p?.supply.state === 'ok', warn: p?.supply.state === 'gap', text: supplyText(p?.supply) },
+      { id: 'travel', name: t('Journey'), ok: p?.travel.state === 'ok', warn: p?.travel.state === 'open', text: travelText(p?.travel) },
     ];
   });
   const band = $derived(hero ? bandOf(hero, today) : null);
@@ -164,6 +178,7 @@
                   {/if}
                 {/if}
               {/if}
+              {#if k.id === 'travel' && hero.kind === 'app' && !k.ok}<a class="cm-link" href={`${raceHref(hero.key, 'prepare')}?box=prep-travel`} data-coming-travel-link>{t('Plan the journey')} <ChevronRight size={14} aria-hidden="true" /></a>{/if}
             </span>
           </li>
         {/each}
