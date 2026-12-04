@@ -38,10 +38,10 @@ test('Coming races: list races show up, mine big, favourites quiet, filter, over
   await expect(items).toHaveCount(4);
   await expect(page.locator('[data-coming-item]', { hasText: 'Nur in der Liste' })).toHaveCount(0);
 
-  // the next race stands on top, with its five ticks and the main button
+  // the next race stands on top, with its six ticks and the main button
   const hero = page.locator('[data-coming-hero]');
   await expect(hero).toContainText('Wintertest Beispiel');
-  await expect(page.locator('[data-coming-ticks] li')).toHaveCount(5);
+  await expect(page.locator('[data-coming-ticks] li')).toHaveCount(6);
   await expect(page.locator('[data-coming-prepare]')).toBeVisible();
   await noSideways(page);
 
