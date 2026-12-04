@@ -255,10 +255,8 @@
   <div class="ich-cols">
     <div class="ich-main">
       <!-- Noah 01.12.2026 «1-9», Punkt 7 (Fragen an dich selbst: ein Weg): under Ich only the editor; you answer on Heute («More questions»), the results are under Auswerten › Verlauf -->
-      <div class="ich-h qhead" data-ab-questions>
-        <div><h2 id="ab-qs-h">{t('Your questions')}</h2><p class="ich-hs">{t('change, switch off, create your own')}</p></div>
-      </div>
-      <div class="rbar qbar">
+      <!-- Impeccable 04.12.2026 (P-3): the page head already says «Your questions» with the numbers; no second title, the buttons come first -->
+      <div class="rbar qbar" data-ab-questions>
         <button type="button" class="btn" class:hi={editing} aria-pressed={editing} onclick={() => (editing = !editing)} data-ab-edit>{#if editing}<Check size={20} aria-hidden="true" />{t('Done|edit')}{:else}<Pencil size={18} aria-hidden="true" />{t('Edit questions and groups')}{/if}</button>
         <button type="button" class="btn" onclick={() => addIn(OWN_AREA)}><Plus size={18} aria-hidden="true" />{t('Create your own question')}</button>
       </div>
