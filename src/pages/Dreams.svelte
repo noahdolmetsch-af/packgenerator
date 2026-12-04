@@ -11,6 +11,7 @@
    * Data: settings DREAMS_KEY (dreams.js), in every backup. Nothing is fetched online.
    */
   import { liveQuery } from 'dexie';
+  import Help from '../lib/ui/Help.svelte';
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import { db } from '../lib/db.js';
   import { DREAMS_KEY, MONTHS, linkKind, storeOf, newDream, dreamList, moveDream, monthsOf, seasonText, yearBand, nextWindow, suggestStart, kindName, addKind, renameKind, deleteKind, plannableRaces, raceDays, raceEvent, deadlines, daysUntil, WEEK_HIDE_KEY } from '../lib/dreams.js';
@@ -220,14 +221,14 @@
 
 <div class="ich-page dreams" data-page="dreams">
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams|page')} sub={t('Dream tours with their season, races as event tours')} />
-  <p class="dr-sug"><a class="btn" href="#/trips/vorschlaege" data-dreams-suggest><Mountain size={16} aria-hidden="true" />{t('Tour suggestions')}</a> <a class="btn" href="#/trips/gemeinden" data-dreams-gemeinden><Target size={16} aria-hidden="true" />{t('New municipalities')}</a> <span class="ich-help">{t('Mountain bike tours from the official network, to keep as dreams.')}</span></p>
 
   <form class="card cap" onsubmit={add}>
     <label class="capt"><span class="sr">{t('New dream tour')}</span><input class="inp" type="text" bind:value={title} maxlength="80" placeholder={t('e.g. Over the Furka and Grimsel')} /></label>
-    <button type="submit" class="btn hi" disabled={reading} data-dream-add><Plus size={16} aria-hidden="true" />{reading ? t('Reading the link…') : t('Add')}</button>
-    <p class="caph">{t('«A link becomes a dream»: paste a link from Ride with GPS, komoot or a report, and name, km and climb come along.')}</p>
+    <button type="submit" class="btn hi sm" disabled={reading} data-dream-add><Plus size={16} aria-hidden="true" />{reading ? t('Reading the link…') : t('Add')}</button>
+    <Help label={t('New dream tour')}>{t('«A link becomes a dream»: paste a link from Ride with GPS, komoot or a report, and name, km and climb come along.')} {t('Mountain bike tours from the official network, to keep as dreams.')}</Help>
     {#if msg}<p class="err" role="alert">{msg}</p>{/if}
   </form>
+  <p class="dr-sug"><a class="btn sm" href="#/trips/vorschlaege" data-dreams-suggest><Mountain size={16} aria-hidden="true" />{t('Tour suggestions')}</a> <a class="btn sm" href="#/trips/gemeinden" data-dreams-gemeinden><Target size={16} aria-hidden="true" />{t('New municipalities')}</a></p>
   {#if done}<p class="ok" role="status"><Check size={16} aria-hidden="true" /><span class="ok-text">{done}</span></p>{/if}
 
 
@@ -254,8 +255,6 @@
     <button type="button" aria-pressed={view === 'year'} data-view="year" onclick={() => (view = 'year')}>{t('Year|view')}</button>
   </div>
 
-  <!-- the one help sentence that names the functions of this page stays right under the views: tests/e2e/heimat.spec.js wants every function within 2.5 phone screens, and the list can be long -->
-  {#if view === 'list'}<p class="ich-help dr-more" data-dreams-more>{t('Open a dream for «Ready for the dream?». A dream that fits now gets a «Weather window for dreams». «All dreams on one map» is the view Map; «Fulfilled dreams» is the closed row at the end of the list; «Fits now: ideas per month» and «After-work bivouac» and «Train there, bike home» and «Sunrise on the hill» and «Adventure dice» and «One adventure a month» and «Dreams in one place» sit under the list. «Dream of the week» appears on Heute while a dream fits.')}</p>{/if}
 
   {#if view === 'year'}
   <section class="ich-sec" aria-labelledby="dr-year" data-yearband>
@@ -297,6 +296,8 @@
   </section>
 
   {/if}
+  <!-- the one help sentence that names the functions of this page comes right after the list (Gesamttest 04.12.2026, Punkt 2: «Your dreams» first); tests/e2e/heimat.spec.js wants every function within 2.5 phone screens -->
+  {#if view === 'list'}<p class="ich-help dr-more" data-dreams-more>{t('Open a dream for «Ready for the dream?». A dream that fits now gets a «Weather window for dreams». «All dreams on one map» is the view Map; «Fulfilled dreams» is the closed row at the end of the list; «Fits now: ideas per month» and «After-work bivouac» and «Train there, bike home» and «Sunrise on the hill» and «Adventure dice» and «One adventure a month» and «Dreams in one place» sit under the list. «Dream of the week» appears on Heute while a dream fits.')}</p>{/if}
 
   {#if view !== 'map'}
   <MonthAdventureCard />
@@ -432,7 +433,7 @@
   .dr-done > summary { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; padding: var(--sp-3) 0; }
   .dr-chips { display: block; margin-top: 2px; }
   .dr-chip { display: inline-block; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; border-radius: 99px; padding: 1px var(--sp-2); background: var(--accent-soft); color: var(--accent-ink); }
-  .dr-sug { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
+  .dr-sug { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
   .dr-intro {
     max-width: 65ch;
     margin: 0 0 var(--sp-4);
@@ -452,9 +453,11 @@
     font-size: var(--fs-small);
   }
   .capt {
-    flex: 1 1 14em;
+    flex: 1 1 8em;
     min-width: 0;
   }
+  .cap { align-items: center; }
+  .cap :global(.help) { flex: 1 0 100%; }
   .capt .inp {
     width: 100%;
     box-sizing: border-box;
