@@ -119,10 +119,12 @@ test('Mein Trainingsplan: Active leads there through «My week» and the tab', a
   const link = page.locator('[data-to-planen]');
   await expect(link).toBeVisible();
   await press(link, info);
-  const tab = page.locator('[data-week-tabs] a', { hasText: T('My training plan') });
+  const tab = page.locator('section[aria-labelledby="plan-h"] [data-sec-edit]'); // since 04.12.2026 (P-4) a quiet link in the head of «Meine Woche», no second row of tabs
+  await expect(tab).toHaveText(T('My training plan'));
   await expect(tab).toBeVisible();
   await press(tab, info);
   await expect(pg(page)).toBeVisible();
-  await expect(page.locator('[data-week-tabs] a[aria-current="page"]')).toHaveText(T('My training plan'));
+  await expect(page.locator('[data-week-tabs]')).toHaveCount(0);
+  await expect(page.locator('[data-training-tabs]')).toBeVisible();
   expect(errors).toEqual([]);
 });
