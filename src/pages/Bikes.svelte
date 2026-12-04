@@ -185,6 +185,10 @@
     display: none;
   }
   @media (max-width: 719px) {
+    /* P-1 (Noah 04.12.2026): room behind «Velos» for the star of the page (it lay on the tabs above), the two links keep to the right */
+    .head {
+      column-gap: 8px;
+    }
     .eqlink {
       display: inline-flex;
       align-items: center;

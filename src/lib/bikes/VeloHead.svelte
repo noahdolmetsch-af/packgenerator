@@ -48,6 +48,12 @@
     margin: 0;
     overflow-wrap: break-word;
   }
+  /* P-1 (Noah 04.12.2026): a long title on a phone leaves the right end of its row free for the star of the page (it lay on the tabs above) */
+  @media (max-width: 719px) {
+    h1 {
+      padding-right: 40px;
+    }
+  }
   .vsub {
     margin: 6px 0 0;
     color: var(--ink-3);
