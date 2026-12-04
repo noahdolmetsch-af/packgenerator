@@ -45,12 +45,11 @@ test('Heute: the haken block is the first tile and ticks with one tap', async ({
   expect(await tiles.count()).toBeGreaterThan(0);
   // «Abhaken auf einen Blick» (Noah 27.11.2026 «1a», changed on purpose): ALL activities of today are in the block, not only 4 or 8
   await expect(tiles.first()).toBeVisible();
-  const total = Number(((await block.locator('.sd').first().textContent()) ?? '').match(/von (\d+)/)?.[1]);
   // the header counts the meditation too (Noah 04.12.2026 «2a»): its tile stands in «Für heute», so the block shows one field less than it counts;
   // the page «Heute abhaken» (checked at the end) shows and counts all of them
-  expect(total - (await tiles.count())).toBe(1);
+  await expect.poll(async () => Number((((await block.locator('.sd').first().textContent()) ?? '').match(/von (\d+)/) ?? [])[1]) - (await tiles.count())).toBe(1);
   await expect(block.locator('[data-more]')).toHaveCount(0); // a dense field has no «•••», the long press opens the sheet
-  await expect(block.locator('.hd .sd, .th .sd')).toContainText(`0 von ${total}`);
+  await expect(block.locator('.hd .sd, .th .sd')).toContainText(`0 von ${(await tiles.count()) + 1}`);
   // the tap on the meditation opens its start sheet instead of ticking (MedStartSheet), so the check takes the first other field
   const firstId = await block.locator('[data-act]:not([data-act="meditation"])').first().getAttribute('data-act');
   const tile = block.locator(`[data-act="${firstId}"]`);
@@ -61,10 +60,16 @@ test('Heute: the haken block is the first tile and ticks with one tap', async ({
   expect(await block.locator('[data-act]:not([data-act="meditation"])').first().getAttribute('data-act')).toBe(firstId);
   await press(page.locator('.ftoast').getByRole('button', { name: T('Undo') }), info);
   await expect(tile).toHaveAttribute('aria-pressed', 'false');
-  // the same number on the page «Heute abhaken»: one tile per counted activity, the meditation among them
+  // the same number on the page «Heute abhaken»: one tile per counted activity, the meditation among them (read on the page, then compared on Heute,
+  // so a seed that finishes late cannot make the two numbers differ)
   await page.goto('./#/flow');
-  await expect(page.locator('section[aria-labelledby="tick-h"] [data-act]')).toHaveCount(total);
+  const flowTiles = page.locator('section[aria-labelledby="tick-h"] [data-act]');
+  await expect(flowTiles.first()).toBeVisible();
   await expect(page.locator('section[aria-labelledby="tick-h"] [data-act="meditation"]')).toHaveCount(1);
+  await expect.poll(() => flowTiles.count()).toBeGreaterThan(0);
+  const onPage = await flowTiles.count();
+  await page.goto('./#/');
+  await expect(block.locator('.hd .sd, .th .sd')).toContainText(`von ${onPage}`);
   expect(errors).toEqual([]);
 });
 
