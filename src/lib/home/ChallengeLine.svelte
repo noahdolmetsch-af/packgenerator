@@ -7,7 +7,7 @@
    * data as the cards further down (OutdoorCard, MedCard) and stores nothing of its own; the big cards stay as the details.
    */
   import { liveQuery } from 'dexie';
-  import { TreePine, Flower2, Check, Timer as TimerIcon, CloudSun } from '@lucide/svelte';
+  import { TreePine, Flower2, Check, Timer as TimerIcon, CloudSun, Sparkles } from '@lucide/svelte';
   import { homeForecast } from '../home-weather.js';
   import { localDay } from '../localday.js';
   import { dryWindow } from './fenster.js';
@@ -17,7 +17,7 @@
   import { PUSH_KEY } from '../push/schedule.js';
   import { outdoorRemindOn } from '../outdoorpush.js';
   import { resyncPhone } from '../ruhig/store.js';
-  import { OUTDOOR_KEY, outdoorOf, standing, addMin, undoMin } from '../outdoor.js';
+  import { OUTDOOR_KEY, outdoorOf, standing, addMin, undoMin, momentOf, lightOffer, setLight, clearLight, LIGHT_MIN } from '../outdoor.js';
   import { medQuery, seedMed, flowQuery } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import { beginMed, tplStart, medTemplates, lastStart, isMedAct } from '../flow/hobby/medstart.js';
@@ -28,7 +28,8 @@
   import { tickFlash } from '../ui/rowout.js';
 
   // onhas(true|false): the card «Für heute» hides its frame while this line has nothing to show
-  let { today, onhas = null } = $props();
+  // level: the answer of the day (readiness: 'rest' | 'easy' | 'normal' | 'hard' | null); with a weak one «Today only 30 min» is offered (Noah 03.12.2026 «1-5a»)
+  let { today, onhas = null, level = null } = $props();
 
   /* the challenge */
   const oq = $derived(
@@ -57,6 +58,30 @@
     };
     await save(next);
     toast(t('+{n} min added for today.', { n }), () => save(undoMin(next, today)));
+  }
+
+  /* «Day 12 of 40 · 9 days in a row» and a quiet moment (half time, 7/14/21 days in a row), Noah 03.12.2026 «1-5a» */
+  const dayLine = $derived(
+    !running ? '' : [t('Day {n} of {total}', { n: running.dayNo, total: running.total }), running.streak > 0 ? tn(running.streak, '{n} day in a row', '{n} days in a row') : ''].filter(Boolean).join(' · '),
+  );
+  const moment = $derived(momentOf(running));
+  const momentText = $derived(
+    !moment ? '' : moment.kind === 'half' ? t('Half time: day {n} of {total}, {done} days reached so far.', { n: moment.dayNo, total: moment.total, done: moment.doneN }) : t('Reached today: {n} days in a row.', { n: moment.n }),
+  );
+
+  /* «Today only 30 min» (Noah 03.12.2026 «1-5a»): on a day of weak recovery the app suggests a smaller goal; the days in a row stay; one tap, Undo, never by itself */
+  const lightDay = $derived(!!running?.today.light);
+  const lightAsk = $derived(!!running && !running.today.done && !lightDay && (level === 'rest' || level === 'easy') && lightOffer(live, today));
+  async function light(on) {
+    const before = live;
+    const next = on ? setLight(live, today, LIGHT_MIN) : clearLight(live, today);
+    if (next === live) return;
+    await putSetting(db, OUTDOOR_KEY, next);
+    if (od.remind) resyncPhone();
+    toast(on ? t('Today {n} min are enough.', { n: LIGHT_MIN }) : t('The full goal counts again.'), async () => {
+      await putSetting(db, OUTDOOR_KEY, before);
+      if (od.remind) resyncPhone();
+    });
   }
 
   /* «The best window today» (Noah 24.11.2026 «1-3»): one quiet sentence from the hourly rain, only while the day is open */
@@ -114,12 +139,25 @@
         <span class="tx">
           <b>{oname}</b>
           <small>
-            {#if running.today.done}<Check size={14} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: running.today.total, goal: live.goalMin })}
-            {:else}{t('{min} of {goal} min today', { min: running.today.total, goal: live.goalMin })}{/if}
+            {#if running.today.done}<Check size={14} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: running.today.total, goal: running.today.goal })}
+            {:else}{t('{min} of {goal} min today', { min: running.today.total, goal: running.today.goal })}{/if}
           </small>
+          <small data-cl-day>{dayLine}</small>
         </span>
         {#if !running.today.done}<button type="button" class="btn sm go" onclick={(ev) => add(30, ev)} data-cl-add="30">{t('+{n} min', { n: 30 })}</button>{/if}
       </div>
+    {/if}
+    {#if momentText}<p class="win mo" data-cl-moment><Sparkles size={14} aria-hidden="true" />{momentText}</p>{/if}
+    {#if lightAsk}
+      <p class="win lt" data-cl-light>
+        {t('Your recovery is weak today. {n} min are enough, if you like.', { n: LIGHT_MIN })}
+        <button type="button" class="btn sm" onclick={() => light(true)} data-cl-light-on>{t('Today only {n} min', { n: LIGHT_MIN })}</button>
+      </p>
+    {:else if lightDay && !running.today.done}
+      <p class="win lt" data-cl-light-set>
+        {t('Today {n} min are enough.', { n: running.today.goal })}
+        <button type="button" class="btn btn-link sm" onclick={() => light(false)} data-cl-light-off>{t('Full goal again')}</button>
+      </p>
     {/if}
     {#if winText}<p class="win" data-cl-window><CloudSun size={14} aria-hidden="true" />{winText}</p>{/if}
     {#if showMed}
@@ -191,6 +229,7 @@
   }
   .win {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     margin: -2px 0 4px 44px;

@@ -153,7 +153,7 @@
       <NichtJetzt id="fuerHeute" {today} />
     </p>
   {/if}
-  {#if show}<ChallengeLine {today} onhas={(v) => (hasCl = v)} />{/if}
+  {#if show}<ChallengeLine {today} level={base} onhas={(v) => (hasCl = v)} />{/if}
 </section>
 
 {#if why && Why && line}
