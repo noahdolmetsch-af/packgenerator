@@ -10,6 +10,7 @@ export default {
     'Open Ich › Reminders on the phone and look at the box «Wake-up call for the server»: it says every 2 minutes.',
     'Open «Step by step»: the last step says to run it every 2 minutes.',
   ],
+  ohneBild: 'only the number in two help texts changes (every 2 minutes instead of every minute); the box looks exactly as before, so a before and after picture would show the same box',
   since: [],
   de: {
     'The server needs less: reminders every 2 minutes': 'Der Server braucht weniger: Erinnerungen alle 2 Minuten',
