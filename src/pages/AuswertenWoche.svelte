@@ -257,8 +257,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
-    max-width: 880px;
-    margin: 0 auto;
+    max-width: 100%; /* the place is as wide as the others (Noah 04.12.2026 «1a»: 1120 px from main.wide) */
     min-width: 0;
   }
   .ph .sub {
