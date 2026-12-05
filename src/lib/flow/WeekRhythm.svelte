@@ -25,12 +25,14 @@
   const year = $derived(data ? lastYearWeek(data, monday, upto) : null);
   const wd = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
   const lastYear = $derived(year ? new Date(`${year.monday}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  // a week a year ago with one session says nothing to compare with (Noah 05.12.2026, Paket 4): the column says «too little data»
+  const yearOk = $derived(!!year && year.n >= 2);
   const rows = $derived([
-    { key: 'hours', label: t('Hours|five'), now: `${hmm(calc.secs)} h`, usual: usual && `${hmm(usual.secs)} h`, year: year && `${hmm(year.secs)} h` },
-    { key: 'km', label: t('km'), now: num(calc.km), usual: usual && num(usual.km), year: year && num(year.km) },
-    { key: 'hm', label: t('Hm'), now: num(calc.hm), usual: usual && num(usual.hm), year: year && num(year.hm) },
-    { key: 'n', label: t('Sessions'), now: num(calc.n), usual: usual && num(usual.n), year: year && num(year.n) },
-    { key: 'days', label: t('Days'), now: num(dots.active), usual: usual && num(usual.days), year: year && num(year.days) },
+    { key: 'hours', label: t('Hours|five'), now: `${hmm(calc.secs)} h`, usual: usual && `${hmm(usual.secs)} h`, year: yearOk ? `${hmm(year.secs)} h` : '–' },
+    { key: 'km', label: t('km'), now: num(calc.km), usual: usual && num(usual.km), year: yearOk ? num(year.km) : '–' },
+    { key: 'hm', label: t('Hm'), now: num(calc.hm), usual: usual && num(usual.hm), year: yearOk ? num(year.hm) : '–' },
+    { key: 'n', label: t('Sessions'), now: num(calc.n), usual: usual && num(usual.n), year: yearOk ? num(year.n) : '–' },
+    { key: 'days', label: t('Days'), now: num(dots.active), usual: usual && num(usual.days), year: yearOk ? num(year.days) : '–' },
   ]);
 </script>
 
@@ -72,7 +74,7 @@
       </tbody>
     </table>
     <p class="cap">
-      {#if usual}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something.', 'Your usual week: the mean of the {n} weeks before that had something.')}{' '}{/if}{#if year}{t('A year ago: the week of {date}.', { date: lastYear })}{/if}
+      {#if usual}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something.', 'Your usual week: the mean of the {n} weeks before that had something.')}{' '}{/if}{#if yearOk}{t('A year ago: the week of {date}.', { date: lastYear })}{:else if year}<span data-rhythm-year-few>{t('A year ago: too little data to compare (the week of {date}).', { date: lastYear })}</span>{/if}
       {t('Only a comparison, nothing is rated.')}
     </p>
   {:else}

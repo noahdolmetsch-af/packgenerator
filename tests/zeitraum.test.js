@@ -8,9 +8,11 @@ import { averagesBetween, averages } from '../src/lib/flowcheck.js';
 const TODAY = '2026-11-05';
 
 describe('rangeOf', () => {
-  it('week = the 7 days up to today, paging moves by 7 days', () => {
-    expect(rangeOf({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-10-30', to: '2026-11-05', now: true });
-    expect(rangeOf({ mode: 'week', back: 1 }, TODAY)).toEqual({ from: '2026-10-23', to: '2026-10-29', now: false });
+  it('week = Monday to Sunday (the running one up to today), paging moves by whole weeks (Noah 05.12.2026 «1a»)', () => {
+    expect(rangeOf({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-11-02', to: '2026-11-05', now: true });
+    expect(rangeOf({ mode: 'week', back: 1 }, TODAY)).toEqual({ from: '2026-10-26', to: '2026-11-01', now: false });
+    expect(rangeOf({ mode: 'week', back: 0 }, '2026-11-08')).toEqual({ from: '2026-11-02', to: '2026-11-08', now: true }); // Sunday: the whole week
+    expect(rangeOf({ mode: 'week', back: 0 }, '2026-11-09')).toEqual({ from: '2026-11-09', to: '2026-11-09', now: true }); // Monday: a new week
   });
   it('month = the calendar month, up to today for the current one', () => {
     expect(rangeOf({ mode: 'month', back: 0 }, TODAY)).toEqual({ from: '2026-11-01', to: '2026-11-05', now: true });

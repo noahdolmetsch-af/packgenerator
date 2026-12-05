@@ -130,6 +130,8 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   const body = main.locator('[data-wr="body"]');
   await expect(body.locator('[data-body="restingHr"]')).toContainText('55');
   await expect(body.locator('[data-body="restingHr"]')).toContainText('+4');
+  // the usual range of the same values stands in the same tile (one block, one calculation; Noah 05.12.2026 «1a»)
+  await expect(body.locator('[data-body="restingHr"] [data-usual]')).toContainText('Üblich');
   await expect(body.locator('[data-body="steps"]')).toBeVisible();
   // Schritt K: the active zone minutes next to your own usual week (median of the weeks before: 7 days × 14 = 98); the guideline of the watch only as a line
   await expect(body.locator('[data-azm-normal]')).toContainText('98');
@@ -230,7 +232,7 @@ test('Wochenrückblick: your answers per area and each question, only from three
   await page.goto('./#/auswerten/woche');
   await page.reload();
   const a = page.locator('main [data-wr="answers"]');
-  await expect(a.locator('[data-answers-days]')).toContainText('Du hast an 4 von');
+  await expect(a.locator('[data-answers-days]')).toContainText('An 4 von 7 Tagen hast du mindestens eine Frage beantwortet');
   await expect(a.locator('[data-answer-area="erholung"]')).toContainText('Ø 7');
   await expect(a.locator('[data-answer-area="spass"]')).toHaveCount(0); // two answers: no line for the area
   await expect(a.locator('[data-answer-q="spass.stimmung"]')).toContainText('Zu wenig Antworten');

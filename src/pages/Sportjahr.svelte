@@ -40,6 +40,7 @@
   import { noDataText, firstDayOf } from '../lib/charts/nodata.js';
   import { againstYear, againstMean } from '../lib/charts/compare.js';
   import { sentencesOf } from '../lib/charts/sentence.js';
+  import { moveLog } from '../lib/weekcalc.js';
   import '../lib/ich/ich.css';
 
   enterPage('sportjahr');
@@ -50,7 +51,7 @@
   });
   const d = $derived($q);
   const allUnits = $derived(d ? einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch }) : []);
-  const units = $derived(training(allUnits));
+  const units = $derived(d ? training(einheiten({ log: moveLog(d.log, d.acts), activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []); // the same rule as the week card (weekcalc.js moveLog)
   /* S5: the old address of «Haken ausgewertet» (…?act=<id>) leads here and picks the activity of «Haken und Rhythmus» */
   const act0 = (() => {
     try {
