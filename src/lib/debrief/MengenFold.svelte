@@ -35,7 +35,7 @@
           <span class="st" class:open={!known(e)}>
             <button type="button" class="b" onclick={() => step(e, -1)} disabled={value(e) <= 0} aria-label={t('One less used: {name}', { name: nameOf(item) })}><Minus size={16} aria-hidden="true" /></button>
             <output aria-label={t('{name}: {n} of {total} used', { name: nameOf(item), n: value(e), total: e.qty })}>{value(e)}</output>
-            <button type="button" class="b" onclick={() => step(e, 1)} aria-label={t('One more used: {name}', { name: nameOf(item) })}><Plus size={16} aria-hidden="true" /></button>
+            <button type="button" class="b" onclick={() => step(e, 1)} aria-label={t('One more used: {name}|menge', { name: nameOf(item) })}><Plus size={16} aria-hidden="true" /></button>
           </span>
         </li>
       {/each}

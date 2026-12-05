@@ -4,7 +4,7 @@ export default {
   '{n} answered': '{n} beantwortet',
   'Only for food and drink. Next time the app suggests how much to pack; you decide.': 'Nur bei Essen und Trinken. Beim nächsten Mal schlägt die App eine Menge vor, du entscheidest.',
   'One less used: {name}': 'Eine Einheit weniger gebraucht: {name}',
-  'One more used: {name}': 'Eine Einheit mehr gebraucht: {name}',
+  'One more used: {name}|menge': 'Eine Einheit mehr gebraucht: {name}',
   '{name}: {n} of {total} used': '{name}: {n} von {total} gebraucht',
   'Used about {rate} a day on your last {n} trips.': 'Auf deinen letzten {n} Touren etwa {rate} pro Tag gebraucht.',
   'Pack {n}': '{n} einpacken',
