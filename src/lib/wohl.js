@@ -71,7 +71,7 @@ const isRide = (e) => !!e?.date && e.kind === 'ride' && e.state !== 'removed' &&
  * rows: the history (newest first, as historyQuery gives it); km: kmBook rows ({ date, km, hm, hrAvg, kind });
  * health: healthDays rows ({ date, sleep: { asleepMin } }).
  */
-export function dayData({ rows = [], km = [], health = [], days = [] } = {}) {
+export function dayData({ rows = [], km = [], health = [], days = [], outdoor = {} } = {}) {
   const score = SCORE_QIDS.map((q) => dailyValues(rows, q));
   const draussen = pick(rows, 'natur.draussen');
   const zeit = pick(rows, 'freunde.zeit');
@@ -101,8 +101,9 @@ export function dayData({ rows = [], km = [], health = [], days = [] } = {}) {
   return days.map((day) => {
     const s = score.find((p) => p[day] != null)?.[day] ?? null;
     const kmDay = ledger[day]?.km || strava[day] || 0;
+    // one Draussen value (Noah 03.12.2026 «1-5a»): the minutes of the challenge, else the coarse answer of «Wi gaht's?»
     const out = first(draussen[day]);
-    const outsideMin = out in OUT_MIN ? OUT_MIN[out] : null;
+    const outsideMin = outdoor?.[day] != null ? outdoor[day] : out in OUT_MIN ? OUT_MIN[out] : null;
     const z = first(zeit[day]);
     const sleepH = sleepMin[day] ? sleepMin[day] / 60 : null;
     const yes = (v) => (v == null ? null : ['yes', 'often', 'several'].includes(first(v)));

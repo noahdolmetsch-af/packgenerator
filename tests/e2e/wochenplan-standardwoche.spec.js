@@ -145,7 +145,7 @@ test('Wochenziel: with a weekly plan its hours count, and a goal whose day has p
   await expect(page.locator('[data-goal-plan-hint]')).toBeVisible(); // the form says which hours count
   await page.locator('input[type="date"]').first().fill('2026-10-24'); // a day before the fixed clock
   await page.getByRole('button', { name: T('Save'), exact: true }).first().click();
-  await expect(card).toContainText(T('{n} h per week · from your weekly plan').replace('{n}', '15'));
+  await expect(card).toContainText(T('{n} h per week · from your weekly plan').replace('{n}', '15:00'));
   await expect(card).toContainText('endete am');
   await expect(card).not.toContainText('0 Wochen');
   expect(errors).toEqual([]);

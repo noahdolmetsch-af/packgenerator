@@ -23,7 +23,7 @@
   import TileHead from './TileHead.svelte';
   import { health, fetchNow } from '../health/client.svelte.js';
   import { fitbitEmpty, fitbitStand } from '../health/emptyline.js';
-  import { OUTDOOR_KEY, outdoorOf, dayOf } from '../outdoor.js';
+  import { OUTDOOR_KEY, outdoorOf, dayOf, goalFor } from '../outdoor.js';
   import { levelWord } from '../flow/form/words.js';
   import BodySheet from './BodySheet.svelte';
   import { t, tn, locale } from '../i18n.svelte.js';
@@ -39,7 +39,7 @@
       const rec = outdoorOf((await db.settings.get(OUTDOOR_KEY))?.value);
       if (!rec?.from || rec.stopped || today < rec.from || today > rec.until) return null;
       const acts = await outdoorActs(db, today, today);
-      return { goal: rec.goalMin, total: dayOf(rec, acts, today).total, rec, acts };
+      return { goal: goalFor(rec, today), total: dayOf(rec, acts, today).total, rec, acts };
     }),
   );
   const od = $derived($odq ?? null);

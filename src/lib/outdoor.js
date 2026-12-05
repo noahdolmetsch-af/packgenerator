@@ -8,7 +8,9 @@
  * session (Noah 29.11.2026 «1a», `watchActs`: dieselbe.js says whether it is the same, so nothing counts twice).
  *
  * The record (settings key `outdoor`, travels in every backup and in the device sync):
- *   { name, goalMin, from, until, hand: { 'YYYY-MM-DD': [minutes, …] }, stopped: bool, closed: bool, no: day | null, remindAt: 'HH:MM' }
+ *   { name, goalMin, from, until, hand: { 'YYYY-MM-DD': [minutes, …] }, light: { 'YYYY-MM-DD': minutes }, stopped: bool, closed: bool, no: day | null, remindAt: 'HH:MM' }
+ * light (Noah 03.12.2026 «1-5a», «Heute reicht weniger»): a day on which the person chose a smaller goal (30 instead of 90, a suggestion
+ * on a day of weak recovery); the day counts when it reaches that goal, so the days in a row stay. Never set by the app on its own.
  * remindAt: the time of the phone reminder (the switch «Outdoors» in the push settings turns it on, default 16:00).
  * no: «Not now» on the start offer (asked again after OFFER_AGAIN_DAYS). Pure functions, tested in tests/outdoor.test.js.
  */
@@ -21,6 +23,8 @@ export const DEFAULT_GOAL_MIN = 90;
 export const MAX_GOAL_MIN = 1440;
 export const CHIPS = [15, 30, 60];
 export const OFFER_AGAIN_DAYS = 30;
+/** «Heute reicht weniger»: the smaller goal of a light day (only offered while the goal is bigger than this). */
+export const LIGHT_MIN = 30;
 /** The phone reminder (Noah 21.11.2026 «2b»): every day at this time while the challenge runs. */
 export const REMIND_AT = '16:00';
 export const okHm = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
@@ -41,12 +45,16 @@ export function outdoorOf(v) {
     const l = list.map((n) => whole(n, 0, 1440)).filter((n) => n > 0);
     if (l.length) hand[d] = l;
   }
+  const goalMin = Number(v.goalMin) >= 1 ? whole(v.goalMin, 1, MAX_GOAL_MIN) : DEFAULT_GOAL_MIN;
+  const light = {};
+  for (const [d, m] of Object.entries(v.light && typeof v.light === 'object' ? v.light : {})) if (isDay(d) && Number(m) >= 1 && Number(m) < goalMin) light[d] = whole(m, 1, goalMin - 1);
   return {
     name: String(v.name ?? '').trim().slice(0, 40) || 'Outdoors',
-    goalMin: Number(v.goalMin) >= 1 ? whole(v.goalMin, 1, MAX_GOAL_MIN) : DEFAULT_GOAL_MIN,
+    goalMin,
     from: v.from,
     until: v.until,
     hand,
+    light,
     stopped: !!v.stopped,
     closed: !!v.closed,
     no: isDay(v.no) ? v.no : null,
@@ -90,6 +98,20 @@ export function watchActs(health = [], activities = []) {
 /** The Strava rows and the watch workouts that count as outdoors, one list (for `dayOf`, `standing`, `remindDays`). */
 export const withWatch = (activities = [], health = []) => [...(activities ?? []), ...watchActs(health, activities)];
 
+/** The goal of one day: the smaller one of a light day («Heute reicht weniger»), else the goal of the challenge. */
+export const goalFor = (rec, day) => rec?.light?.[day] ?? rec?.goalMin ?? 0;
+/** Whether the light goal is on offer: the goal is bigger than LIGHT_MIN and the day has none yet. */
+export const lightOffer = (rec, day) => !!rec && rec.goalMin > LIGHT_MIN && !(day in (rec.light ?? {}));
+/** «Today only 30 minutes»: a light day. */
+export const setLight = (rec, day, min = LIGHT_MIN) => (rec && rec.goalMin > min ? { ...rec, light: { ...(rec.light ?? {}), [day]: min } } : rec);
+/** Take a light day back: the day has the full goal again. */
+export function clearLight(rec, day) {
+  if (!rec?.light || !(day in rec.light)) return rec;
+  const light = { ...rec.light };
+  delete light[day];
+  return { ...rec, light };
+}
+
 /** The minutes of Strava outdoor activities of a day (the watch rows of `watchActs` are not in it, see `watchMin`). */
 export function stravaMin(activities = [], day) {
   const s = activities.filter((a) => a.day === day && isOutdoor(a) && a.via !== 'watch').reduce((n, a) => n + (Number(a.movingS) > 0 ? Number(a.movingS) : 0), 0);
@@ -108,7 +130,7 @@ export function dayOf(rec, activities, day) {
   const watch = watchMin(activities, day);
   const hand = handMin(rec, day);
   const total = strava + watch + hand;
-  return { day, strava, watch, hand, total, done: !!rec && total >= rec.goalMin };
+  return { day, strava, watch, hand, total, done: !!rec && total >= goalFor(rec, day) };
 }
 
 /** Add minutes by hand to a day (whole minutes, 1 to 1440 a day in all). */
@@ -129,7 +151,7 @@ export function undoMin(rec, day) {
 }
 
 /** «Tick off» (Noah 22.11.2026 «a»): the minutes that are missing to the goal today, counting Strava (0 when it is reached). */
-export const missingMin = (rec, activities, day) => Math.max(0, (rec?.goalMin ?? 0) - dayOf(rec, activities, day).total);
+export const missingMin = (rec, activities, day) => Math.max(0, goalFor(rec, day) - dayOf(rec, activities, day).total);
 /** Take a ticked day back: the minutes added by hand go, last first, until the day is under the goal again (Strava stays). */
 export function untickMin(rec, activities, day) {
   let next = rec;
@@ -178,7 +200,7 @@ export function standing(rec, activities, today) {
     phase,
     dayNo: phase === 'soon' ? 0 : Math.min(total, daysBetween(rec.from, last) + 1),
     total,
-    today: { ...now, left: Math.max(0, rec.goalMin - now.total) },
+    today: { ...now, left: Math.max(0, goalFor(rec, today) - now.total), goal: goalFor(rec, today), light: today in (rec.light ?? {}) },
     doneN,
     missed,
     streak,
@@ -231,7 +253,33 @@ export function remindDays(rec, activities, today, ahead = 14) {
     if (d > rec.until) break;
     const x = dayOf(rec, activities, d);
     if (x.done) continue;
-    out.push({ day: d, left: Math.max(1, rec.goalMin - x.total) });
+    out.push({ day: d, left: Math.max(1, goalFor(rec, d) - x.total) });
   }
   return out;
 }
+
+/**
+ * A quiet moment on the line of the challenge (Noah 03.12.2026 «1-5a»): on the day of half time and on the day a streak of 7, 14 or 21 days in a row is reached
+ * (the day is done). Only for a running challenge; nothing is stored, the line stands that day and is gone the next. Observation, no praise.
+ * st: standing(). → { kind: 'half', dayNo, total, doneN } | { kind: 'streak', n } | null
+ */
+export function momentOf(st) {
+  if (!st || st.phase !== 'running') return null;
+  if ([21, 14, 7].includes(st.streak) && st.today.done) return { kind: 'streak', n: st.streak };
+  if (st.total >= 14 && st.dayNo === Math.ceil(st.total / 2)) return { kind: 'half', dayNo: st.dayNo, total: st.total, doneN: st.doneN };
+  return null;
+}
+
+/**
+ * The minutes outdoors per day for the analyses («Was mir gut tut», «Deine Balance», the connections): one Draussen value (Noah 03.12.2026 «1-5a»).
+ * From the day the challenge started up to today, so before it the answers of «Wi gaht's?» still speak. → { 'YYYY-MM-DD': minutes }
+ */
+export function minutesByDay(rec, activities, today) {
+  if (!rec?.from) return {};
+  const out = {};
+  const last = today > rec.until ? rec.until : today;
+  for (let d = rec.from; d <= last; d = addDays(d, 1)) out[d] = dayOf(rec, activities, d).total;
+  return out;
+}
+/** The challenge counts as running today (the question «How long outdoors?» is not asked then). */
+export const runningToday = (rec, today) => !!rec?.from && !rec.stopped && !rec.closed && today >= rec.from && today <= rec.until;

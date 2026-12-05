@@ -7,6 +7,7 @@ import { QUESTIONS_KEY, SEED_QUESTIONS } from './flowcheck.js';
 import { SEED2_KEY, seed2Plan } from './flowtiles.js';
 import { MED_SEED_KEY, MED_SEED2_KEY, seedTemplates, seedTemplates2 } from './flowmed.js';
 import { deviceKind } from './quick/quicklinks.js';
+import { tickMedUnit } from './training/medtick.js'; // a meditation ticks the unit «Meditation» of its day in the weekly plan
 
 /**
  * The small start: the twelve activities and the question pool, once. A restored backup without
@@ -37,6 +38,7 @@ export const withDevice = (e) => (e && !e.dev && !['strava', 'fitbit'].includes(
 export async function tick(db, act, opts) {
   const e = withDevice(newEntry(act, opts));
   await db.flowLog.put(e);
+  await tickMedUnit(db, e);
   return e;
 }
 export const removeEntry = (db, id) => db.flowLog.delete(id);
@@ -208,8 +210,10 @@ export const deleteTemplate = (db, id) => db.flowTemplates.delete(id);
  * The same session saved twice writes the same rows (the id comes from its start).
  */
 export async function saveSession(db, { entry, session }) {
+  let fresh = false;
   await db.transaction('rw', db.flowLog, db.flowSessions, db.flowTemplates, async () => {
     const was = await db.flowSessions.get(session.id);
+    fresh = !was;
     await db.flowLog.put(withDevice(entry));
     await db.flowSessions.put(JSON.parse(JSON.stringify(session)));
     if (session.tplId && !was) {
@@ -217,6 +221,7 @@ export async function saveSession(db, { entry, session }) {
       if (tpl) await db.flowTemplates.put({ ...tpl, usedAt: session.at, uses: (Number(tpl.uses) || 0) + 1 });
     }
   });
+  if (fresh) await tickMedUnit(db, entry); // only the first save: a tick taken away stays away
 }
 /** Delete a session: its log entry and its details. */
 export async function deleteSession(db, id) {
