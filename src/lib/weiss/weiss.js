@@ -1,0 +1,77 @@
+/**
+ * «Was die App über dich weiss» (Datenfluss, Noah 03.12.2026 «1-5a», Schritt 3): what the app has worked out about you, as lines you can
+ * read and answer with «Stimmt» or «Stimmt nicht» (rueckmeldung.js). Pure: the page hands in what it has read; this file makes the lines.
+ * Observation only, never a cause, never a value judgement. A line is { id, group, text, source } with `text` and `source` already in the
+ * shown language (t is passed in); the group is 'usual' (your usual ranges), 'levers' (what goes with better days) or 'fuerheute' (what
+ * the card «For today» has learned).
+ */
+import { normalOf, NORMAL_KEYS } from '../auswerten/normal.js';
+import { leverLine } from '../erkenntnisse/words.js';
+import { learnedShift } from '../tag/tageslage.js';
+
+/** The groups in the order of the page; `name` is an English key for t(). */
+export const GROUPS = [
+  { key: 'usual', name: 'Your usual' },
+  { key: 'levers', name: 'What goes with your better days' },
+  { key: 'fuerheute', name: 'What «For today» has learned' },
+];
+
+const NAME = { hrv: 'HRV', rhr: 'resting pulse', sleep: 'sleep' };
+const UNIT = { hrv: ' ms', rhr: ' bpm', sleep: ' h' };
+const shownValue = (key, v) => (key === 'sleep' ? Math.round((v / 60) * 10) / 10 : Math.round(v));
+
+/** Your usual range of HRV, resting pulse and sleep over the last 12 months (the middle half of your days; auswerten/normal.js). */
+export function usualLines(table, today, t, num = (n) => String(n)) {
+  if (!table) return [];
+  const out = [];
+  for (const key of NORMAL_KEYS) {
+    const n = normalOf(table, key, today);
+    if (!n) continue;
+    const f = (v) => `${num(shownValue(key, v))}${UNIT[key]}`;
+    out.push({
+      id: `usual.${key}`,
+      group: 'usual',
+      text: t('Your usual {name}: {lo} to {hi}, the middle {mid}.', { name: t(NAME[key]), lo: f(n.q1), hi: f(n.q3), mid: f(n.median) }),
+      source: t('From {n} days of your Fitbit watch in the last 12 months.', { n: n.n }),
+    });
+  }
+  return out;
+}
+
+/** What goes with better days: the strongest levers of «Zusammenhänge» (erkenntnisse.js leversOf), one line each. */
+export function leverLines(levers, t, v, ownName = () => '') {
+  return (levers ?? []).map((x) => ({
+    id: `lever.${x.x}`,
+    group: 'levers',
+    text: leverLine(t, v, ownName, x),
+    source: t('From {n} days of your answers, Fitbit, Strava and outdoor minutes. Only what goes together, never a cause.', { n: x.n }),
+  }));
+}
+
+/** What the card «For today» has learned: its setting and the notes «Does not fit». */
+export function fuerHeuteLines(mut, passt, today, t) {
+  const out = [];
+  if (mut === 'careful' || mut === 'bold') {
+    out.push({
+      id: 'fuerheute.mut',
+      group: 'fuerheute',
+      text: mut === 'careful' ? t('«For today» is set to careful: it asks for less.') : t('«For today» is set to bold: it asks for more.'),
+      source: t('You set this on the card yourself.'),
+    });
+  }
+  const shift = learnedShift(passt, today);
+  if (shift) {
+    out.push({
+      id: 'fuerheute.passt',
+      group: 'fuerheute',
+      text: shift < 0 ? t('«For today» is calmer for now, because you said it was too much.') : t('«For today» asks for more for now, because you said it was too little.'),
+      source: t('From your notes «Does not fit» of the last week. They stay on this device.'),
+    });
+  }
+  return out;
+}
+
+/** All lines in the order of GROUPS; a group without lines is not in the result. */
+export function allLines({ usual = [], levers = [], fuerheute = [] } = {}) {
+  return [...usual, ...levers, ...fuerheute];
+}

@@ -1,0 +1,94 @@
+// Bereich: Auswerten und Analyse
+// «Was die App über dich weiss» (Datenfluss Schritt 3): die Zeilen und die zentrale Rückmeldung. Alles erfundene Daten,
+// Tage per Kalenderrechnung.
+import { describe, it, expect, beforeEach } from 'vitest';
+import 'fake-indexeddb/auto';
+import { createDb } from '../src/lib/db.js';
+import { addDays } from '../src/lib/health.js';
+import { GROUPS, usualLines, leverLines, fuerHeuteLines, allLines } from '../src/lib/weiss/weiss.js';
+import { readRueck, setRueck, countRueck } from '../src/lib/weiss/rueckmeldung.js';
+
+const TODAY = '2026-12-05';
+// t fills in {vars} and drops the context after «|», like the app's English.
+const t = (s, v = {}) => s.replace(/\|[a-z]+$/, '').replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+
+/** 40 Tage mit Werten (HRV, Ruhepuls, Schlaf in Minuten) als Tabelle wie dayTable sie liefert. */
+const table = () => {
+  const m = new Map();
+  for (let i = 1; i <= 40; i++) m.set(addDays(TODAY, -i), { day: addDays(TODAY, -i), hrv: 40 + (i % 10), rhr: 50 + (i % 5), sleep: 420 + (i % 4) * 10 });
+  return m;
+};
+
+describe('usualLines', () => {
+  it('one line per value with a usual range, each with its source and a stable id', () => {
+    const lines = usualLines(table(), TODAY, t);
+    expect(lines.map((l) => l.id)).toEqual(['usual.hrv', 'usual.rhr', 'usual.sleep']);
+    for (const l of lines) {
+      expect(l.group).toBe('usual');
+      expect(l.source).toContain('40 days');
+    }
+    expect(lines[2].text).toContain(' h');
+  });
+  it('without a table or with too few days there is no line', () => {
+    expect(usualLines(null, TODAY, t)).toEqual([]);
+    expect(usualLines(new Map([[addDays(TODAY, -1), { hrv: 40 }]]), TODAY, t)).toEqual([]);
+  });
+});
+
+describe('leverLines', () => {
+  it('turns every lever into one line with a source that names the days', () => {
+    const lever = { x: 'sleepH', y: 'mood', n: 30, cut: 7, lag: 0, lo: { mean: 5 }, hi: { mean: 7 } };
+    const lines = leverLines([lever], t, (n) => String(n));
+    expect(lines).toHaveLength(1);
+    expect(lines[0].id).toBe('lever.sleepH');
+    expect(lines[0].source).toContain('30 days');
+  });
+  it('no levers, no lines', () => {
+    expect(leverLines([], t, String)).toEqual([]);
+    expect(leverLines(undefined, t, String)).toEqual([]);
+  });
+});
+
+describe('fuerHeuteLines', () => {
+  it('the setting and the learned notes each give a line; normal and no notes give none', () => {
+    expect(fuerHeuteLines('normal', [], TODAY, t)).toEqual([]);
+    expect(fuerHeuteLines('careful', [], TODAY, t).map((l) => l.id)).toEqual(['fuerheute.mut']);
+    const passt = [1, 2, 3].map((i) => ({ day: addDays(TODAY, -i), reason: 'hard' }));
+    const lines = fuerHeuteLines('bold', passt, TODAY, t);
+    expect(lines.map((l) => l.id)).toEqual(['fuerheute.mut', 'fuerheute.passt']);
+    expect(lines[1].text).toContain('calmer');
+  });
+});
+
+describe('order and groups', () => {
+  it('the groups come in the order of the page and every line id is unique', () => {
+    expect(GROUPS.map((g) => g.key)).toEqual(['usual', 'levers', 'fuerheute']);
+    const all = allLines({ usual: usualLines(table(), TODAY, t), fuerheute: fuerHeuteLines('careful', [], TODAY, t) });
+    expect(new Set(all.map((l) => l.id)).size).toBe(all.length);
+    expect(all.at(-1).group).toBe('fuerheute');
+  });
+});
+
+describe('Rueckmeldung', () => {
+  let db;
+  beforeEach(() => {
+    db = createDb(`weiss-${Math.random().toString(36).slice(2)}`);
+  });
+  it('keeps «yes» and «no» per line, null takes it back', async () => {
+    expect(await readRueck(db)).toEqual({});
+    await setRueck(db, 'usual.hrv', 'yes', 'T1');
+    const after = await setRueck(db, 'usual.rhr', 'no', 'T2');
+    expect(after).toEqual({ 'usual.hrv': { a: 'yes', at: 'T1' }, 'usual.rhr': { a: 'no', at: 'T2' } });
+    expect(countRueck(after)).toEqual({ yes: 1, no: 1 });
+    expect(await setRueck(db, 'usual.rhr', null)).toEqual({ 'usual.hrv': { a: 'yes', at: 'T1' } });
+    expect(await readRueck(db)).toEqual({ 'usual.hrv': { a: 'yes', at: 'T1' } });
+  });
+  it('lives in the device table meta, never in the backed-up settings', async () => {
+    await setRueck(db, 'x', 'yes');
+    expect(await db.meta.get('rueckmeldungen')).toBeTruthy();
+    expect(await db.settings.get('rueckmeldungen')).toBeUndefined();
+  });
+  it('an answer other than yes or no is not kept', async () => {
+    expect(await setRueck(db, 'x', 'maybe')).toEqual({});
+  });
+});
