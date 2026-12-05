@@ -63,10 +63,10 @@ test('Tagessatz: low HRV and a short night say rest, lead to Form, Not today put
   await expect(line).toHaveAttribute('data-kind', 'rest');
   await expect(line).toContainText('Heute erholen');
   await expect(line.locator('[data-fh-go]')).toHaveAttribute('href', '#/flow/rest');
-  // it stands right under the chips, before «Heute abhaken» (Noah 29.11.2026)
+  // «Heute abhaken» stands first, «Für heute» right after it (Noah «1-5a» 05.12.2026, Design-Potenzial, changed on purpose; before: 29.11.2026 the other way round)
   const yLine = (await line.boundingBox()).y;
   const hk = page.locator('[data-section="haken"]');
-  if (await hk.count()) expect(yLine).toBeLessThan((await hk.boundingBox()).y);
+  if (await hk.count()) expect(yLine).toBeGreaterThan((await hk.boundingBox()).y);
   await line.locator('[data-nj="fuerHeute"]').click();
   await line.locator('[data-nj-today]').click();
   await expect(line).toHaveCount(0);

@@ -5,10 +5,21 @@ import { expect } from '@playwright/test';
 const WINDOW = 'dialog[data-section="abfragen"]';
 
 /**
+ * On a phone the open question of the moment is one thin line first (Design-Potenzial, Noah «1-5a» 05.12.2026): a tap opens the card with the
+ * answers and «More questions». Opens it when it is folded; nothing happens on a computer or when the card is open already.
+ */
+export async function unfoldMoment(page) {
+  const fold = page.locator('[data-moment-fold]');
+  await fold.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+  if (await fold.isVisible().catch(() => false)) await fold.click();
+}
+
+/**
  * Open the round on Heute by its one door: «More questions» of the strip (Noah 01.12.2026, Punkt 7: «Fragen an dich selbst: ein Weg»).
  * The door stands under the open question, after the last answer and, when the strip is put away, as a quiet line. Returns the window.
  */
 export async function openRound(page) {
+  await unfoldMoment(page);
   const more = page.locator('[data-moment-more]');
   await expect(more).toBeVisible();
   await more.click();
@@ -18,6 +29,7 @@ export async function openRound(page) {
 
 /** Like openRound, but without a failure when the door is not there (night, questions off): returns null then. */
 export async function openRoundIfDue(page) {
+  await unfoldMoment(page);
   const more = page.locator('[data-moment-more]');
   await more.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
   if (!(await more.isVisible().catch(() => false))) return null;

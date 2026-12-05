@@ -34,7 +34,7 @@ CSS of a block lives in the block's own `<style>`.
 
 | Place (`slot`) | Where on Heute |
 |---|---|
-| `gruss` | in the greeting band, under the chips: «Für heute» (5), Heute abhaken (10), Favoriten (20), «Was ist neu» banner (30), the sentence (40), the day's sentence (50), the idea (60) |
+| `gruss` | in the greeting band, under the chips: Heute abhaken (4, since 05.12.2026 before «Für heute»), «Für heute» (5), Favoriten (20), «Was ist neu» banner (30), the sentence (40), the day's sentence (50), the idea (60) |
 | `unter-gruss` | rows under the greeting, before «Starte hier»: photo (10), Weitermachen (20), due today (30), bag (40), «Gestern» (45), week review (50), new today (60), Gemeinden (70), adventure (80), «your dream fits» (85) |
 | `vor-abfrage` | above the round window: Strava questions (10) |
 | `vor-wand` | between the windows and the wall: warning line (10), weather (20), stops nearby (30) |

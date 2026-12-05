@@ -5,6 +5,7 @@
 // SHOTS=<folder> saves pictures (Handy 390 / Computer 1440).
 import { test, expect } from './clock.js';
 import { openHome, homeFixture, D0 } from './home0460-fixture.js';
+import { unfoldMoment } from './runde-fixture.js';
 
 const SHOTS = process.env.SHOTS || '';
 const read = (page, store) =>
@@ -30,6 +31,7 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toBeVisible();
   await expect(strip).toHaveAttribute('data-moment', 'morning');
@@ -72,6 +74,7 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
 
 test('Not today puts the questions away and the strip is gone', async ({ page, context }, info) => {
   await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toBeVisible();
   await strip.locator('[data-moment-not]').click();
@@ -89,6 +92,7 @@ test('evening: mood first, saved with one tap', async ({ page, context }, info) 
     await page.keyboard.press('Escape');
     await expect(prep).toBeHidden();
   }
+  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toHaveAttribute('data-moment', 'evening');
   await expect(strip).toContainText('Frage am Abend');
@@ -110,6 +114,7 @@ test('evening: after three evenings the strip offers a reminder, No thanks puts 
     await page.keyboard.press('Escape');
     await expect(prep).toBeHidden();
   }
+  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toHaveAttribute('data-moment', 'evening');
   // the offer comes only when the evening questions are answered
