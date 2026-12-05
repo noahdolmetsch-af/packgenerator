@@ -177,6 +177,8 @@ test('Zahlen-Wächter: eine bekannte Woche zählt auf Heute, in Woche und im Spo
   const wantMonthKm = Math.round(w.expect.rideKmStrava + tripKmMonth); // Strava rides of this week fall in this month (the test day is mid-month)
   await page.goto('./#/');
   await settle(page);
+  // wait until the tile has read its rides (Strava, the km book, the files): before that it shows a short 0 (the race of the night of 05.12.2026)
+  await expect(page.locator('[data-section="month"][data-month-ready]')).toBeVisible();
   const monthTile = page.locator('[data-section="month"] .big b');
   await expect(monthTile).toBeVisible();
   const heuteMonth = first(await monthTile.textContent());
