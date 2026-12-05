@@ -7,8 +7,8 @@
  *
  *   hakenPick(states) → { shown, done, total, open }
  *
- * states: flowStates(...) of the day. shown: the states to tick. done / total: how many of the ticks of the day (without the
- * resting ones) are done. open: the ones still open (a daily goal not reached, not resting): the same number the menu shows
+ * states: flowStates(...) of the day. shown: the states to tick (without the meditation, it stands in «Für heute»). done / total: how many
+ * of the ticks of the day (without the resting ones, the meditation counted) are done. open: the ones still open (a daily goal not reached, not resting): the same number the menu shows
  * at «Plan» (src/lib/nav/punkte.js, openTicks), so both always agree.
  */
 /**
@@ -19,7 +19,10 @@ export const inFuerHeute = (s) => !!s?.act && (s.act.page === 'meditation' || s.
 
 export function hakenPick(states = []) {
   const shown = states.filter((s) => !s.resting && !inFuerHeute(s));
-  return { shown, done: shown.filter((s) => s.todayDone).length, total: shown.length, open: shown.filter((s) => s.open).length };
+  // «x of y» counts the meditation too (Noah 04.12.2026 «2a», impeccable-Gesamttest point 11): the page «Heute abhaken» shows it as a tile
+  // and counts it, so Heute must say the same number; only its tile stays in «Für heute» (not in `shown`, not in `open`)
+  const counted = states.filter((s) => !s.resting);
+  return { shown, done: counted.filter((s) => s.todayDone).length, total: counted.length, open: shown.filter((s) => s.open).length };
 }
 
 /** The activities «Aktiv heute» must not show again: all that the block on top shows, and the meditation that «Für heute» shows. */

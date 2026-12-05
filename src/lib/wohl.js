@@ -41,7 +41,7 @@ export const SCORE_QIDS = ['erreicht.zufrieden', 'spass.stimmung', 'spass.grinse
  * Each test(day record) → true | false | null (null: not known that day).
  */
 export const FACTS = [
-  { key: 'outside', label: 'at least 30 min outside', src: ['hand', 'strava', 'fitbit'] },
+  { key: 'outside', label: 'at least 30 min outside', src: ['hand', 'strava'] },
   { key: 'ride', label: 'a ride', src: ['strava', 'hand'] },
   { key: 'friends', label: 'time with friends or family', src: ['hand'] },
   { key: 'moment', label: 'a mindful moment', src: ['hand'] },
@@ -70,8 +70,6 @@ const isRide = (e) => !!e?.date && e.kind === 'ride' && e.state !== 'removed' &&
  * values: { sleepH, outsideMin, km, hm, hrAvg, coffee, screenH } }.
  * rows: the history (newest first, as historyQuery gives it); km: kmBook rows ({ date, km, hm, hrAvg, kind });
  * health: healthDays rows ({ date, sleep: { asleepMin } }).
- * outdoor: { day: minutes } from the Tageszeile (tageszeile.js `outdoorDays`, the minutes of the challenge): where a day has them, they
- * are the time outside; the rough answer of «Wie lange draussen?» only serves the days without.
  */
 export function dayData({ rows = [], km = [], health = [], days = [], outdoor = {} } = {}) {
   const score = SCORE_QIDS.map((q) => dailyValues(rows, q));
@@ -103,14 +101,14 @@ export function dayData({ rows = [], km = [], health = [], days = [], outdoor = 
   return days.map((day) => {
     const s = score.find((p) => p[day] != null)?.[day] ?? null;
     const kmDay = ledger[day]?.km || strava[day] || 0;
+    // one Draussen value (Noah 03.12.2026 «1-5a»): the minutes of the challenge, else the coarse answer of «Wi gaht's?»
     const out = first(draussen[day]);
-    const known = outdoor?.[day] ?? null; // the Tageszeile knows the minutes of this day
-    const outsideMin = known != null ? known : out in OUT_MIN ? OUT_MIN[out] : null;
+    const outsideMin = outdoor?.[day] != null ? outdoor[day] : out in OUT_MIN ? OUT_MIN[out] : null;
     const z = first(zeit[day]);
     const sleepH = sleepMin[day] ? sleepMin[day] / 60 : null;
     const yes = (v) => (v == null ? null : ['yes', 'often', 'several'].includes(first(v)));
     const facts = {
-      outside: known != null ? known >= 30 : outsideMin != null ? outsideMin >= 30 || kmDay > 0 : kmDay > 0 ? true : null,
+      outside: outsideMin != null ? outsideMin >= 30 || kmDay > 0 : kmDay > 0 ? true : null,
       ride: kmDay > 0 ? true : km.length || Object.keys(strava).length ? false : null,
       friends: z != null ? z !== 'no' : verbunden[day] != null ? verbunden[day] >= 7 : null,
       moment: yes(moment[day]),

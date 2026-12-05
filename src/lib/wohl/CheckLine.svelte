@@ -11,15 +11,15 @@
   import { historyQuery } from '../abdb.js';
   import { lastDays } from '../flow.js';
   import { dayData, recipe, rideNumbers, morningTip, jarNotes, jarPick, FACT } from '../wohl.js';
-  import { outdoorDayMinutes } from '../outdoorquelle.js';
   import { t, locale } from '../i18n.svelte.js';
+  import { outdoorMinutes } from '../outdoorquelle.js';
 
   let { today, evening = false } = $props();
   const days = lastDays(today, 60);
   const hist = historyQuery();
   const rows = $derived($hist?.rows ?? []);
   const extraQ = liveQuery(async () => {
-    const [km, health, outdoor] = await Promise.all([db.kmBook.where('date').aboveOrEqual(days[0]).toArray(), db.healthDays ? db.healthDays.where('date').aboveOrEqual(days[0]).toArray() : [], outdoorDayMinutes(db, days, today)]);
+    const [km, health, outdoor] = await Promise.all([db.kmBook.where('date').aboveOrEqual(days[0]).toArray(), db.healthDays ? db.healthDays.where('date').aboveOrEqual(days[0]).toArray() : [], outdoorMinutes(db, today)]);
     return { km, health, outdoor };
   });
   const ex = $derived($extraQ);

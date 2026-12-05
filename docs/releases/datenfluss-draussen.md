@@ -1,22 +1,22 @@
-# Was mir gut tut: «Zeit draussen» zählt die echten Minuten
+# Zahlen-Wächter: «Zeit draussen» stimmt an allen Orten
 
-04.12.2026 · Auftrag: Noah «1-5a» auf die Datenanalyse (Datenfluss, 03.12.2026), Bilder am 04.12.2026 22:35 freigegeben (Schritt 1); Thread «Wie geht's-Fragen täglich sichtbar machen»; Ziel Klarheit und «der App vertrauen»
+05.12.2026 · Auftrag: Noah «1-5a» auf die Datenanalyse (Datenfluss, 03.12.2026); Thread «Wie geht's-Fragen täglich sichtbar machen»; Ziel «der App vertrauen». Nichts Sichtbares geändert, nur Tests.
 
 ## Was ist neu
-- Ich › Was mir gut tut (`Wohl.svelte`) und die Zeile am Fuss der Auswertung (`CheckLine.svelte`) rechnen die Draussen-Minuten eines Tages jetzt aus den Rohdaten der Challenge: Strava, Uhr und von Hand eingetragene Minuten, dieselbe Zahl wie auf Heute und bei der Challenge (`src/lib/tageszeile.js`, `outdoor.js dayOf().total`). Vorher stand dort die grobe Antwort der Tagesfrage (keine, bis 30, 30–90, über 90 Min).
-- Die Tageszeile wird nie gespeichert, sie wird jedes Mal neu aus den Rohdaten gerechnet. Fehlen Challenge-Daten für einen Tag, gilt weiter die Antwort der Tagesfrage.
-- Neuer Zahlen-Wächter `tests/tageszeile.test.js` (alte gegen neue Zahl, drei Orte stimmen überein) und `tests/e2e/wohl-draussen.spec.js`.
+- Schritt 1 des Datenflusses («Was mir gut tut» liest die echten Draussen-Minuten der Challenge) ist schon online: der Challenge-Thread hat ihn im Paket «Challenge Draussen aus einem Guss» (`outdoorMinutes`, `minutesByDay`) mitgebaut, während dieses Paket auf «Platz» wartete. Der eigene Code dieses Pakets (`tageszeile.js`) fiel deshalb weg, damit nichts doppelt gerechnet wird.
+- Neu bleibt der Zahlen-Wächter `tests/tageszeile.test.js`: die Zeit draussen von «Was mir gut tut» ist Tag für Tag dieselbe Zahl wie auf der Karte von Heute und bei der Challenge (`dayOf`); ohne Challenge bleibt jede Zahl wie vorher.
+- Neuer Browser-Test `tests/e2e/wohl-draussen.spec.js`: eine Challenge mit Handminuten zeigt in «Was mir gut tut» «über 90 Min» und «bis 30 Min» statt der groben Stufen der Antwort.
 
 ## Was fällt weg oder rutscht tiefer
-- nichts (die Antwort der Tagesfrage bleibt der Ersatz, wenn es keine Challenge-Minuten gibt).
+- nichts.
 
 ## Selbst entschieden
-- Ein Backup vorher war nicht nötig: kein Datenformat, keine Tabelle und keine Einstellung ändern sich, es wird nur gelesen.
-- Die Seiten «Für heute» und «Challenge» lasen schon dieselben Minuten; ihre Umstellung auf die gemeinsame Tageszeile folgt in einem späteren Schritt.
-- Kein neues Bauteil und kein neuer Text auf der Seite (Content first), deshalb kein `features.js`-Eintrag.
+- Keine «Was ist neu»-Zeile und kein Eintrag in `app-stand.md`: nichts Sichtbares ist neu, die Umstellung steht schon in der Neuheit der Challenge.
+- Kein Backup nötig: kein Datenformat, keine Tabelle, keine Einstellung geändert.
+- Die Bilder vom 04.12. (vorher/nachher) zeigen die Wirkung, die jetzt durch den Challenge-Schritt online ist.
 
 ## Entscheide
 - `docs/decisions/datenfluss-draussen.md`
 
 ## Stand im Plan
-- Datenfluss «1-5a»: Schritt 1 (Draussen-Minuten, Was mir gut tut) umgesetzt. Offen: «Was die App über dich weiss», zentrale Rückmeldungen, Wetter und Wochentag nur als Hinweis.
+- Datenfluss «1-5a»: Schritt 1 (Draussen-Minuten, Was mir gut tut) online, Wächter dazu. Offen: «Für heute» und «Challenge» auf dieselbe Tageszeile, «Was die App über dich weiss», zentrale Rückmeldungen, Wetter und Wochentag nur als Hinweis.

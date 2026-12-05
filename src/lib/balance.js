@@ -87,7 +87,7 @@ export function answerSignals(r) {
  * answers: WG the «Wi gaht's?» answers (abAnswers rows { qid, area, day, kind, value }), see answerSignals.
  * → { cats: [{ key, value (0–100 or null), n (signals) }], mean (0–100 or null), least (key or null), days }
  */
-export function balance({ checks = [], log = [], acts = [], rides = [], answers = [], bagDays = [], health = [], today, days = 7 } = {}) {
+export function balance({ checks = [], log = [], acts = [], rides = [], answers = [], bagDays = [], health = [], outdoor = {}, today, days = 7 } = {}) {
   const span = lastDays(today, days);
   const inSpan = new Set(span);
   const sig = Object.fromEntries(CATS.map((c) => [c.key, []]));
@@ -109,6 +109,7 @@ export function balance({ checks = [], log = [], acts = [], rides = [], answers 
   for (const r of answers) {
     if (!inSpan.has(r?.day)) continue;
     abDays.add(r.day);
+    if (r.qid === 'natur.draussen' && outdoor?.[r.day] != null) continue; // one Draussen value: the minutes of the challenge
     for (const [k, v] of answerSignals(r)) add(k, v);
   }
 
@@ -127,14 +128,16 @@ export function balance({ checks = [], log = [], acts = [], rides = [], answers 
     if (c.goalDone) add('done', STEP.goalDone[c.goalDone]);
     for (const b of c.best) if (BEST_CAT[b]) add(BEST_CAT[b], 1);
     const out = c.outside ?? (rideMin[c.day] != null ? outsideStep(rideMin[c.day]) : null);
-    if (out != null) add('nature', STEP.outside[out]);
+    if (out != null && outdoor?.[c.day] == null) add('nature', STEP.outside[out]);
     if (c.people) add('friends', STEP.people[c.people]);
     add('fun', scale(c.fun));
     if (c.mindful) add('mind', STEP.mindful[c.mindful]);
     add('vision', scale(c.vision));
   }
   // days with a ride but no check: the ride says the time outside
-  for (const d of rideDays) if (!checks.some((x) => x?.day === d)) add('nature', STEP.outside[outsideStep(rideMin[d])]);
+  for (const d of rideDays) if (!checks.some((x) => x?.day === d) && outdoor?.[d] == null) add('nature', STEP.outside[outsideStep(rideMin[d])]);
+  // one Draussen value (Noah 03.12.2026 «1-5a»): a day of the challenge says its minutes (today only once there are some)
+  for (const d of span) if (outdoor?.[d] != null && (d < today || outdoor[d] > 0)) add('nature', STEP.outside[outsideStep(outdoor[d])]);
 
   // what the app knows by itself, once per week as a share of a calm week
   const ring = Object.fromEntries(acts.map((a) => [a.id, a.ring]));

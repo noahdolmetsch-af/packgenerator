@@ -11,6 +11,8 @@ export const GOALS_KEY = 'homeGoals';
 export const GOALS = [
   // Noah 21.10.2026 06:49 «Körperwerte und countdown ok»: the countdown to the next trip, only when there is one with a date
   { key: 'count', label: 'Countdown to the next trip|goal', on: true, trip: true },
+  // Noah 03.12.2026 «1-5a»: while the challenge «Outdoors» runs, its minutes of today stand as a chip («Outdoors 52/90»), one tap opens Challenges
+  { key: 'outdoor', label: 'Outdoors challenge|goal', on: true, outdoor: true, href: '#/flow/challenges' },
   { key: 'ride', label: 'Ride today|goal', on: true },
   // Noah 22.11.2026 «ja»: since «Aktiv» sits under Woche › Training, one tap from Heute to «Tick off today»
   { key: 'tick', label: 'Tick off|goal', on: true, href: '#/flow' },

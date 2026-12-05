@@ -26,6 +26,7 @@
   import { QUESTION } from '../lib/abfragen.js';
   import { db } from '../lib/db.js';
   import { localDay } from '../lib/localday.js';
+  import { outdoorMinutes } from '../lib/outdoorquelle.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
   import {
     dayData, lifts, helps, drains, combos, comfort, recipe, goodRecipes, surprises, scoredDays, FACT, MIN_DAYS, MIN_BOTH, GOOD,
@@ -39,7 +40,6 @@
   import { dailyValues } from '../lib/abauswertung.js';
   import { albumOf, ALBUM_KEY, albumCfgOf, jarNotes, jarPick, lowToday, weatherDays, morningTip, fetchPastWeather, PAST_WX_KEY } from '../lib/wohl.js';
   import { HOME_PLACE } from '../lib/know.js';
-  import { outdoorDayMinutes } from '../lib/outdoorquelle.js';
   import PhotoPick from '../lib/ui/PhotoPick.svelte';
   import GoodDaysList from '../lib/wohl/GoodDaysList.svelte';
   import MixBars from '../lib/wohl/MixBars.svelte';
@@ -70,9 +70,9 @@
       db.settings.get(WOHL_KEY),
       db.settings.get(EXP_KEY),
       db.settings.get(PHASES_KEY),
-      outdoorDayMinutes(db, daysLong, today), // Tageszeile: the minutes outdoors of the challenge
+      outdoorMinutes(db, today),
     ]);
-    return { km, health, outdoor, wish: wish?.value ?? null, neuland: neuland?.value ?? [], season: season?.value ?? null, cfg: cfg?.value ?? null, exps: exps?.value ?? [], phases: phases?.value ?? null };
+    return { outdoor, km, health, wish: wish?.value ?? null, neuland: neuland?.value ?? [], season: season?.value ?? null, cfg: cfg?.value ?? null, exps: exps?.value ?? [], phases: phases?.value ?? null };
   });
   const ex = $derived($extraQ);
   const data = $derived(dayData({ rows, km: ex?.km ?? [], health: ex?.health ?? [], days: days60, outdoor: ex?.outdoor }));
