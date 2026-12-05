@@ -1,6 +1,6 @@
 # Rennplanung: von anderem Rennen übernehmen und Stand merken
 
-PR (Nummer folgt) · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» und «ich möchte das gesamte Rennplanungspaket als 1 Zug» (Thread «Rennen»), Schritte 5 und 6 von 6
+PR 2086 · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» und «ich möchte das gesamte Rennplanungspaket als 1 Zug» (Thread «Rennen»), Schritte 5 und 6 von 6
 
 ## Was ist neu
 - **Schritt 5, «Von anderem Rennen übernehmen»** (Knopf oben im Reiter «Planung», `PlanungUebernehmen.svelte`): Auswahl des Rennens (nur solche mit Planung) und was mitkommt: Listen (Flaschen, Halterungen, Hygiene), Notizen, Haken, Auswahl der Lichter, Erinnerungen. Was du im Rennen schon hast, bleibt: Listen werden hinten angefügt (gleiche Namen nur einmal, nicht abgehakt), Notizen nur dort, wo du keine hast, Haken und Lichter werden ergänzt. Erinnerungen werden nicht kopiert, sondern als neue To-dos für die Tage dieses Rennens gemacht (eigene Daten kommen nicht mit). Danach «Rückgängig» (stellt das Rennen und die To-dos wieder her).

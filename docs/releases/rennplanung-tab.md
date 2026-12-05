@@ -1,6 +1,6 @@
 # Die Rennplanung auf einer Seite
 
-PR (Nummer folgt) · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» (Thread «Rennen»)
+PR 2086 · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» (Thread «Rennen»)
 
 ## Was ist neu
 - Jedes Rennen hat einen neuen ersten Reiter «Planung» (`src/lib/race/Planung.svelte`, Logik `planung-lib.js`). Er zeigt die 21 Punkte aus Noahs Notiz («303, Hope, Hellenic») in vier Gruppen: Entscheiden, Velo, Ausrüstung, Training und Test.

@@ -1,6 +1,6 @@
 # Rennplanung: Listen, Lichter-Rechnung und Erinnerung pro Punkt
 
-PR (Nummer folgt) · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» und «so baue» (Thread «Rennen»), Schritte 2 bis 4 von 6
+PR 2086 · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5b» und «so baue» (Thread «Rennen»), Schritte 2 bis 4 von 6
 
 ## Was ist neu
 - Jeder Punkt in «Planung» öffnet ein Fenster (`PlanungSheet.svelte`) mit Notiz, Erinnerung und dem Knopf «Dorthin gehen» (zum bisherigen Teil des Rennens).
