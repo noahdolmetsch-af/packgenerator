@@ -1253,6 +1253,11 @@ const LISTED = {
     steps: ['Open Meditation and tap «Set the clock» (or «New session»).', 'Pick «No end» next to the durations, set «Gong every» minutes, and choose the clock.', 'Tap «Start · no end». «End» saves the time you sat. Save it as a template to reuse it.'],
     example: 'Example: «No end · every 10»; or 20 minutes with the hourglass and «Gong at the start» off.',
   },
+  'f.medaudio': {
+    on: null,
+    steps: ['Open Meditation and find the card «Own audios» under the playlist.', 'Tap «+ Audio», choose a file from your phone and rename it if you like.', 'Tap «Start with audio» to run the timer along, or «Just play».'],
+    example: 'Example: a 12-minute MP3 with 20 minutes on the timer: quiet for the last 8 minutes, then the end gong.',
+  },
   'f.medplaylist': {
     on: null,
     steps: ['Open Meditation and find the card «Playlist» under the timer.', 'Tap «+ Playlist», paste a YouTube link and give it a name.', 'Tap «Start with playlist» to run the timer along, or «Just play».'],

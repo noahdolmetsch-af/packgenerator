@@ -16,6 +16,11 @@
 //   «e2e (phone)» stays red for a Schwer PR until «voll» is on it and its run is green (the gate in deploy.yml), so nothing
 //   Schwer is merged without the full check. The reason: one PR ran the full check five times, once per push, 170 runner
 //   minutes each, and the 20 GitHub computers were busy for everyone.
+// - Noah 05.12.2026 «lass uns das machen» (thread «App doppelt so schnell machen»): after a PR is brought up to the latest main
+//   (a real push, github.event.before → after), the phone tests no longer run again for everything the PR touches, but only for
+//   the part the update touches (afterUpdate, updateDelta below). Only when the PR's own change is the same as before the update
+//   (same patch id), «e2e (phone)» was green on the old head, the PR is not «Schwer» and main brought nothing heavy or not
+//   understood. Everything else runs as before. A PR that is first opened or pushed with its own change runs as before.
 // The «Kern» (CORE_SPECS) runs with every scoped PR, so a broken start or trip loop never slips through.
 // The night run (volle-pruefung.yml) runs everything: a mistake the quick check misses shows there the next morning.
 import { execFileSync } from 'node:child_process';
@@ -89,7 +94,7 @@ export function mappedPerFile(code, map) {
 export const SPECS_PER_PART = 20;
 
 /** `map(changedAppFiles)` → the specs they touch, or null (= unknown). Without it app code is not decided yet ('all'). */
-export function scope(files, map = null, everySpec = allSpecFiles) {
+export function scope(files, map = null, everySpec = allSpecFiles, max = MAX_SPECS) {
   const list = files.map((f) => f.trim()).filter(Boolean);
   if (!list.length) return { mode: 'all', specs: [], parts: 5 };
   // data, backup, sync, storage, api, build: the full check on every PR (Noah 22.11.2026 «a»); docs, news, German texts
@@ -105,7 +110,7 @@ export function scope(files, map = null, everySpec = allSpecFiles) {
   // a start file or a file that ends nowhere adds nothing of its own (the Kern covers it); the other files of the PR still count
   const mapped = code.length ? mappedPerFile(code, map) : [];
   // nearly every spec is touched: just run them all (the specs, not «Schwer»: no label «voll» is asked for)
-  if (mapped.length > MAX_SPECS) {
+  if (mapped.length > max) {
     const every = [...new Set([...everySpec(), ...specs])].sort();
     return { mode: 'specs', specs: every, parts: partsFor(every) };
   }
@@ -212,6 +217,59 @@ export function sharedSpecs(files, all = allSpecFiles(), read = (f) => readFileS
   return { parts: hit.map((p) => p.name), specs: [...specs].sort() };
 }
 
+/**
+ * After an update (Noah 05.12.2026): the specs a scoped PR must run again. `r` = the normal result of `scope` for the PR
+ * (mode specs, its specs including the shared ones), `delta` = the files main changed since the head that was green,
+ * `map` as in `scope`, `shared(files)` = `sharedSpecs`. A spec of the PR can only change its result when a file it loads
+ * changed in main, so the PR's specs are cut to those the delta touches; the Kern stays when the delta has app code or styles
+ * (same trust as for a normal PR: a start file brings the Kern). Docs, news, German texts and unit tests in the delta
+ * run nothing. Heavy or not understood files in the delta, and a PR that is not scoped: the normal run (`update: 'no'`).
+ */
+// the baselines of the guard tests (tests/dichte-basis.json …) are read by the Wächter of the Kern: main changing one brings the Kern
+const KERN_FILES = [/^tests\/[\w.-]+\.json$/];
+export function afterUpdate(r, delta, map, shared = () => ({ specs: [] })) {
+  if (r.mode !== 'specs') return { ...r, update: 'no', why: 'the PR is not scoped (docs only or everything runs)' };
+  const all = delta.map((f) => f.trim()).filter(Boolean);
+  if (!all.length) return { mode: 'none', specs: [], parts: 1, update: 'yes', why: 'main brought nothing new' };
+  const kern = all.some((f) => KERN_FILES.some((re) => re.test(f)));
+  const list = all.filter((f) => !KERN_FILES.some((re) => re.test(f)));
+  // no cap on the number of specs: cut to the PR's own specs below, «everything» would be no gain here
+  const d = scope(list, map, undefined, Infinity);
+  if (d.mode === 'all') return { ...r, update: 'no', why: 'main brought heavy or not understood files' };
+  const touched = new Set([...d.specs, ...shared(list).specs, ...(kern ? CORE_SPECS : [])]);
+  const specs = r.specs.filter((f) => touched.has(f));
+  return { mode: specs.length ? 'specs' : 'none', specs, parts: partsFor(specs), update: 'yes', why: `${specs.length} of ${r.specs.length} specs touched by main` };
+}
+
+/**
+ * The files main changed since the PR head that was green, or why this is no pure update (then the normal run).
+ * `git(args, input?)` → stdout; `green(sha)` → true when «e2e (phone)» ran green on that commit.
+ * A pure update = the PR's own change (diff against its fork point, patch id) is the same before and after the push.
+ */
+export async function updateDelta({ base, before, after, git, green }) {
+  if (!before || !after || /^0+$/.test(before)) return { why: 'no earlier head (first push)' };
+  const has = (sha) => { try { git(['cat-file', '-e', `${sha}^{commit}`]); return true; } catch { return false; } };
+  if (!has(before)) { try { git(['fetch', '--no-tags', 'origin', before]); } catch { /* handled below */ } }
+  if (!has(before) || !has(after)) return { why: 'the earlier head is not available' };
+  const origin = `origin/${base}`;
+  const oldBase = git(['merge-base', before, origin]).trim();
+  const newBase = git(['merge-base', after, origin]).trim();
+  const own = (from, to) => git(['patch-id', '--stable'], git(['diff', '--binary', '-U0', from, to])).split(/\s/)[0];
+  if (own(oldBase, before) !== own(newBase, after)) return { why: 'the PR itself changed with this push' };
+  if (!(await green(before))) return { why: 'e2e (phone) was not green on the earlier head' };
+  return { delta: git(['diff', '--name-only', '--no-renames', oldBase, origin]).split('\n').map((f) => f.trim()).filter(Boolean) };
+}
+
+/** True when «e2e (phone)» has a finished green run on the commit (GitHub check runs; needs `checks: read`). */
+export async function phoneGreen(sha, { repo = process.env.GITHUB_REPOSITORY, token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN, fetchJson } = {}) {
+  if (!repo || !token) return false;
+  const get = fetchJson ?? (async (url) => (await fetch(url, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' } })).json());
+  const res = await get(`https://api.github.com/repos/${repo}/commits/${sha}/check-runs?per_page=100`);
+  const runs = (res.check_runs ?? []).filter((c) => c.name === 'e2e (phone)');
+  runs.sort((a, b) => String(b.started_at).localeCompare(String(a.started_at))); // the newest run counts
+  return runs[0]?.status === 'completed' && runs[0]?.conclusion === 'success';
+}
+
 export const partsFor = (specs) => Math.min(5, Math.max(1, Math.ceil(specs.length / SPECS_PER_PART)));
 
 // «Ausprobieren» (tests/e2e/ausprobieren.spec.js) taps every line of «Was ist neu»; that grows with every PR
@@ -267,11 +325,25 @@ if (process.argv[1] && process.argv[1].endsWith('ci-scope.mjs')) {
     const merged = [...new Set([...r.specs, ...shared.specs])].sort();
     r = { ...r, specs: merged, parts: partsFor(merged) };
   }
+  // after an update (push with --before/--after): only what main's news touches (Noah 05.12.2026)
+  const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+  let update = { update: 'no', why: 'not an update push' };
+  if (arg('before') && !schwer && r.mode === 'specs') {
+    const git = (args, input) => execFileSync('git', args, { encoding: 'utf8', input, maxBuffer: 256 * 1024 * 1024 });
+    const u = await updateDelta({ base, before: arg('before'), after: arg('after'), git, green: phoneGreen }).catch((e) => ({ why: `check failed: ${String(e.message).split('\n')[0]}` }));
+    if (u.delta) {
+      const a = afterUpdate(r, u.delta, await map(), sharedSpecs);
+      r = { mode: a.mode, specs: a.specs, parts: a.parts };
+      update = { update: a.update, why: a.why };
+    } else update = { update: 'no', why: u.why };
+  }
   const specs = r.specs.filter((f) => existsSync(f)); // a spec deleted in the PR is not run
   console.log(`mode=${r.mode === 'specs' && !specs.length ? 'none' : r.mode}`);
   console.log(`specs=${specs.join(' ')}`);
   console.log(`parts=${r.parts}`);
   console.log(`news=${newsScope(lines, existsSync)}`);
   console.log(`shared=${shared.parts.join(',')}`);
+  console.log(`update=${update.update}`); // yes: only the part main's news touches (see afterUpdate)
+  console.log(`update_why=${update.why.replace(/[\r\n]+/g, ' ')}`);
   console.log(`schwer=${schwer ? 'yes' : 'no'}`); // yes: «e2e (phone)» is green only with the label «voll» and its full run
 }
