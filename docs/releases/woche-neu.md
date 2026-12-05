@@ -1,6 +1,6 @@
 # Auswerten › Woche neu
 
-PR (Nummer folgt beim Öffnen) · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5a» und «1-5a» auf die impeccable-Prüfung des Wochenrückblicks mit seinen Daten (fünf Pakete in einem Stand)
+PR 2085 · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5a» und «1-5a» auf die impeccable-Prüfung des Wochenrückblicks mit seinen Daten (fünf Pakete in einem Stand)
 
 ## Paket 1: eine Woche, eine Rechnung
 
