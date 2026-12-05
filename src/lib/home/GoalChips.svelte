@@ -6,7 +6,10 @@
    * the chips are a list: switch each on or off, move it with the arrows or drag it (goals.js).
    */
   import { liveQuery } from 'dexie';
-  import { Bike, Map as MapIcon, Wrench, CalendarDays, NotebookPen, Hourglass, CircleCheck } from '@lucide/svelte';
+  import { Bike, Map as MapIcon, Wrench, CalendarDays, NotebookPen, Hourglass, CircleCheck, TreePine } from '@lucide/svelte';
+  import { OUTDOOR_KEY, outdoorOf, standing } from '../outdoor.js';
+  import { outdoorActs } from '../outdoorquelle.js';
+  import { localDay } from '../localday.js';
   import { countdown } from './heute.js';
   import { openTrip } from '../nav.js';
   import { db } from '../db.js';
@@ -21,13 +24,23 @@
   // it is back as soon as the block is taken off Heute
   // hideTrip: «My tour» is on Today and already shows the countdown (Noah 17.11.2026 «1-5a»)
   let { editing = false, onride = () => {}, ontrip = () => {}, next = null, now = new Date(), hideTrip = false, hideTick = false } = $props();
-  const ICON = { count: Hourglass, ride: Bike, tick: CircleCheck, trip: MapIcon, care: Wrench, week: CalendarDays, diary: NotebookPen };
+  const ICON = { count: Hourglass, outdoor: TreePine, ride: Bike, tick: CircleCheck, trip: MapIcon, care: Wrench, week: CalendarDays, diary: NotebookPen };
   // the countdown chip: the trip's own name (never through t()) and «In 5 days», «Tomorrow · 22 h to go», «On the way · day 2 of 3»
   // a long trip name ends in «…» on a phone; the title keeps the full name for a tooltip and a screen reader
   const cd = $derived(next?.startDate ? countdown(next, now) : null);
   const q = liveQuery(() => db.settings.get(GOALS_KEY));
   const list = $derived(goalsOf($q?.value));
-  const shown = $derived(list.filter((g) => g.on && (!g.trip || (cd && !hideTrip)) && !(g.key === 'tick' && hideTick)));
+  // the chip of the challenge: only while it runs (minutes of today against the goal of today)
+  const oq = liveQuery(async () => {
+    const rec = outdoorOf((await db.settings.get(OUTDOOR_KEY))?.value);
+    if (!rec?.from || rec.stopped || rec.closed) return null;
+    const today = localDay();
+    if (today < rec.from || today > rec.until) return null;
+    const st = standing(rec, await outdoorActs(db, today, today), today);
+    return st ? { name: rec.name === 'Outdoors' ? '' : rec.name, total: st.today.total, goal: st.today.goal, done: st.today.done } : null;
+  });
+  const od = $derived($oq ?? null);
+  const shown = $derived(list.filter((g) => g.on && (!g.trip || (cd && !hideTrip)) && (!g.outdoor || od) && !(g.key === 'tick' && hideTick)));
   const save = (l) => db.settings.put({ key: GOALS_KEY, value: goalsRecord(l) });
   const run = (g) => (g.key === 'ride' ? onride() : g.key === 'trip' ? ontrip() : null);
 </script>
@@ -52,6 +65,7 @@
     {#each shown as g (g.key)}
       {@const I = ICON[g.key]}
       {#if g.trip}<a class="chip cd" class:near={cd.near} href="#/pack" title={`${next.title || t('Trip')} · ${cd.text}`} onclick={() => openTrip(next.id)} data-goal={g.key} data-goal-countdown><I size={16} aria-hidden="true" /><span class="tn">{next.title || t('Trip')}</span><span class="cw num">{cd.text}</span></a>
+      {:else if g.outdoor}<a class="chip od" class:ok={od.done} href={g.href} data-goal={g.key} data-goal-outdoor title={t('Outdoors challenge|goal')}><I size={16} aria-hidden="true" /><span class="tn">{od.name || t('Outdoors')}</span><span class="cw num">{#if od.done}<CircleCheck size={14} aria-hidden="true" /> {od.total}{:else}{od.total}/{od.goal}{/if}</span></a>
       {:else if g.href}<a class="chip" href={g.href} data-goal={g.key}><I size={16} aria-hidden="true" />{t(g.label)}</a>
       {:else}<button type="button" class="chip" onclick={() => run(g)} data-goal={g.key}><I size={16} aria-hidden="true" />{t(g.label)}</button>{/if}
     {/each}
@@ -101,6 +115,17 @@
     flex: none;
     color: var(--ink-2);
     font-weight: 500;
+  }
+  .chip.od {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .chip.od.ok {
+    border-color: var(--hi);
+    background: color-mix(in srgb, var(--hi) 8%, var(--paper));
+  }
+  .chip .cw :global(svg) {
+    vertical-align: -2px;
   }
   .chip:hover {
     border-color: var(--hi);

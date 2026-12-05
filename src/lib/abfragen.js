@@ -239,7 +239,7 @@ export const ROTATING = new Set([
   'freunde.allein', 'freunde.alleingut', 'natur.wetter', 'natur.luft', 'ziele.umplanen', 'erreicht.pokal',
 ]);
 /** The pool of the random question: the sample questions and the rotating ones that are switched off. */
-export const rotatePool = (cfg) => allQuestions(cfg).filter((x) => (x.sample || ROTATING.has(x.id)) && !x.own && !settingOf(cfg, x).on);
+export const rotatePool = (cfg) => allQuestions(cfg).filter((x) => (x.sample || ROTATING.has(x.id)) && !x.own && !settingOf(cfg, x).on && !settingOf(cfg, x).auto);
 
 /**
  * Noah 04.11.2026 «3a» (Tagescheck, one question per topic): the questions that are off at the start because another one asks
@@ -516,6 +516,8 @@ export function configOf(value) {
     // Noah 20.10.2026: the person's changes to the list and its groups (a difference, so new questions of the app still come)
     names: texts(v.names),
     gone: strs(v.gone),
+    // «One Draussen value» (Noah 03.12.2026 «1-5a»): questions the app does not ask right now because the app knows the answer (never stored by the person)
+    auto: strs(v.auto),
     moved: texts(v.moved),
     order: Object.fromEntries(Object.entries(obj(v.order)).map(([k, y]) => [k, strs(y)])),
     areaNames: texts(v.areaNames),
@@ -585,7 +587,8 @@ export function settingOf(cfg, question) {
   const c = configOf(cfg);
   const s = c.q[question.id] ?? {};
   const on = typeof s.on === 'boolean' ? s.on : question.own ? true : ON_AT_START.has(question.id);
-  return { on, every: s.every ? everyOf(s.every) : everyOf(question.every), since: s.since ?? c.since };
+  const auto = c.auto.includes(question.id);
+  return { on: auto ? false : on, auto, every: s.every ? everyOf(s.every) : everyOf(question.every), since: s.since ?? c.since };
 }
 /** Switch a question on or off: the new settings. Switched on, it asks from its next time on. */
 export function setOn(cfg, id, on, now) {

@@ -17,6 +17,7 @@ import { TUNE_KEY, REWARD_KEY } from '../flowms.js';
 import { HIDDEN_KEY } from '../flowsugg.js';
 import { SEED2_KEY } from '../flowtiles.js';
 import { HOME_PLACE, HOME_FORECAST, usable } from '../know.js';
+import { outdoorMinutes } from '../outdoorquelle.js';
 import { toWx } from '../weather.js';
 import { withStravaRides, notIgnored } from '../kmbook.js';
 import { msExtra } from './msdata.js';
@@ -271,7 +272,7 @@ export function checkQuery(today) {
 export function balanceQuery(today) {
   const from = addDays(today, -6);
   return liveQuery(async () => {
-    const [acts, log, checks, rides, book, pool, off, answers, stravaActs, stravaPrefs, bagsRec, packsRec, health] = await Promise.all([
+    const [acts, log, checks, rides, book, pool, off, answers, stravaActs, stravaPrefs, bagsRec, packsRec, health, outdoor] = await Promise.all([
       db.flowActs.toArray(),
       db.flowLog.where('day').aboveOrEqual(from).toArray(),
       db.flowChecks.where('day').aboveOrEqual(from).toArray(),
@@ -285,6 +286,7 @@ export function balanceQuery(today) {
       db.settings.get(BAGS_KEY), // package G #222: a sport bag packed in full counts as movement
       db.settings.get(PACK_KEY),
       db.healthDays ? db.healthDays.where('date').aboveOrEqual(from).toArray() : [], // Fitbit überall: the measured days count for Sport
+      outdoorMinutes(db, today), // one Draussen value (Noah 03.12.2026 «1-5a»): the minutes of the challenge count for Nature
     ]);
     const bikeActs = notIgnored(stravaActs, stravaPrefs?.value?.ignore);
     return {
@@ -297,6 +299,7 @@ export function balanceQuery(today) {
       off: offOf(off?.value),
       bagDays: packedDays(bagsOf(bagsRec?.value), packsOf(packsRec?.value)).filter((d) => d >= from && d <= today),
       health: health.filter((h) => h.date <= today),
+      outdoor,
     };
   });
 }

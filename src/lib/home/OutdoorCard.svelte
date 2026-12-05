@@ -22,7 +22,7 @@
   import { PUSH_KEY } from '../push/schedule.js';
   import { setOutdoorRemind, outdoorRemindOn } from '../outdoorpush.js';
   import { resyncPhone } from '../ruhig/store.js';
-  import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm } from '../outdoor.js';
+  import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm, clearLight } from '../outdoor.js';
   import { addDays } from '../flow.js';
   import KursZeile from '../ui/KursZeile.svelte';
   import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
@@ -107,6 +107,11 @@
     await save(next);
     toast(ticked ? t('Taken back.') : t('Done for today: {name}.', { name }), () => save(before));
   }
+  async function fullGoal() {
+    const before = live;
+    await save(clearLight(live, today));
+    toast(t('The full goal counts again.'), () => save(before));
+  }
   const notNow = () => save({ ...(rec ?? {}), no: today });
   const close = () => save({ ...live, closed: true, no: today });
 
@@ -118,6 +123,8 @@
   let until = $state('');
   let nm = $state('');
   let at = $state(REMIND_AT);
+  // «Remind me» is offered when the challenge starts (Noah 03.12.2026 «1-5a»); it is only a switch, the phone asks once for permission
+  let remindNew = $state(true);
   let bad = $state('');
   function openSheet() {
     goal = live?.goalMin ?? DEFAULT_GOAL_MIN;
@@ -125,6 +132,7 @@
     until = live?.until ?? `${today.slice(0, 4)}-12-31`;
     nm = live ? (live.name === 'Outdoors' ? '' : live.name) : '';
     at = live?.remindAt ?? REMIND_AT;
+    remindNew = true;
     bad = '';
     open = true;
   }
@@ -138,9 +146,11 @@
     if (!(g >= 1 && g <= MAX_GOAL_MIN)) return (bad = t('Whole minutes from 1 to {n}.', { n: MAX_GOAL_MIN }));
     if (!from || !until || until < from) return (bad = t('The last day comes after the first day.'));
     if (!okHm(at)) return (bad = t('Enter the time like 16:00.'));
+    const isNew = !live;
     const base = live ? { ...live } : startOutdoor({ today, from, until, goalMin: g });
     await save(outdoorOf({ ...base, name: nm.trim() || 'Outdoors', goalMin: g, from, until, remindAt: at, stopped: false, closed: false }));
     open = false;
+    if (isNew && remindNew) await remind(true);
   }
   async function stop() {
     const before = rec;
@@ -174,10 +184,11 @@
       </span>
       {#if st.phase === 'running'}
         <span class="now" data-outdoor-now>
-          {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: live.goalMin })}
-          {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: live.goalMin })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
+          {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: st.today.goal })}
+          {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
         </span>
         {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
+        {#if st.today.light}<small data-outdoor-light>{t('Today {n} min are enough.', { n: st.today.goal })} <button type="button" class="btn btn-link sm" onclick={fullGoal} data-outdoor-light-off>{t('Full goal again')}</button></small>{/if}
       {:else if over}
         <span class="now" data-outdoor-over>{t('{n} of {total} days reached', { n: st.doneN, total: st.total })} · {hmText(totalMin)}</span>
       {/if}
@@ -185,7 +196,7 @@
     <button type="button" class="pen" aria-label={t('Change the challenge')} title={t('Change the challenge')} onclick={openSheet} data-outdoor-change><Pencil size={16} aria-hidden="true" /></button>
 
     {#if st.phase === 'running'}
-      <span class="bar" role="img" aria-label={t('{min} of {goal} min today', { min: st.today.total, goal: live.goalMin })}><i style:width="{Math.min(100, Math.round((st.today.total / live.goalMin) * 100))}%"></i></span>
+      <span class="bar" role="img" aria-label={t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}><i style:width="{Math.min(100, Math.round((st.today.total / st.today.goal) * 100))}%"></i></span>
       {#if canTick}
         <button type="button" class="btn tick" class:hi={!ticked} aria-pressed={ticked} onclick={tick} data-outdoor-tick><Check size={16} aria-hidden="true" />{ticked ? t('Ticked · take back') : t('Tick off|habit')}</button>
       {/if}
@@ -246,7 +257,8 @@
       <label><span class="lbl">{t('First day')}</span><DateInput bind:value={from} /></label>
       <label><span class="lbl">{t('Last day')}</span><DateInput bind:value={until} min={from} /></label>
     </div>
-    {#if live}<label><span class="lbl">{t('Reminder time on the phone')}</span><input class="inp" type="time" bind:value={at} data-outdoor-at /></label>{/if}
+    <label><span class="lbl">{t('Reminder time on the phone')}</span><input class="inp" type="time" bind:value={at} data-outdoor-at /></label>
+    {#if !live}<label class="chk"><input type="checkbox" bind:checked={remindNew} data-outdoor-remind-new /> {t('Remind me on the phone every day at this time (you can switch it off any time)')}</label>{/if}
     <p class="how">{t('Counts by itself: walking, hiking, running, a ride that is not on the trainer, skiing from Strava, and the same workouts of your watch that Strava does not have. Everything else you add with +15, +30, +60 or your own minutes.')}</p>
     {#if bad}<p class="bad" role="alert">{bad}</p>{/if}
     <div class="acts">
@@ -424,6 +436,14 @@
   label {
     display: grid;
     gap: 4px;
+  }
+  .chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    font-size: var(--fs-small);
+    cursor: pointer;
   }
   .two {
     display: grid;

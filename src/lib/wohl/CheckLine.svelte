@@ -12,17 +12,18 @@
   import { lastDays } from '../flow.js';
   import { dayData, recipe, rideNumbers, morningTip, jarNotes, jarPick, FACT } from '../wohl.js';
   import { t, locale } from '../i18n.svelte.js';
+  import { outdoorMinutes } from '../outdoorquelle.js';
 
   let { today, evening = false } = $props();
   const days = lastDays(today, 60);
   const hist = historyQuery();
   const rows = $derived($hist?.rows ?? []);
   const extraQ = liveQuery(async () => {
-    const [km, health] = await Promise.all([db.kmBook.where('date').aboveOrEqual(days[0]).toArray(), db.healthDays ? db.healthDays.where('date').aboveOrEqual(days[0]).toArray() : []]);
-    return { km, health };
+    const [km, health, outdoor] = await Promise.all([db.kmBook.where('date').aboveOrEqual(days[0]).toArray(), db.healthDays ? db.healthDays.where('date').aboveOrEqual(days[0]).toArray() : [], outdoorMinutes(db, today)]);
+    return { km, health, outdoor };
   });
   const ex = $derived($extraQ);
-  const data = $derived(ex ? dayData({ rows, km: ex.km, health: ex.health, days }) : []);
+  const data = $derived(ex ? dayData({ rows, km: ex.km, health: ex.health, days, outdoor: ex.outdoor }) : []);
   const f1 = (v) => (v == null ? '–' : Number(v).toLocaleString(locale(), { maximumFractionDigits: 1 }));
   const fact = (k) => t(FACT[k].label);
 

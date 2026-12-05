@@ -26,6 +26,7 @@
   import { QUESTION } from '../lib/abfragen.js';
   import { db } from '../lib/db.js';
   import { localDay } from '../lib/localday.js';
+  import { outdoorMinutes } from '../lib/outdoorquelle.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
   import {
     dayData, lifts, helps, drains, combos, comfort, recipe, goodRecipes, surprises, scoredDays, FACT, MIN_DAYS, MIN_BOTH, GOOD,
@@ -60,7 +61,7 @@
   const hist = historyQuery();
   const rows = $derived($hist?.rows ?? []);
   const extraQ = liveQuery(async () => {
-    const [km, health, wish, neuland, season, cfg, exps, phases] = await Promise.all([
+    const [km, health, wish, neuland, season, cfg, exps, phases, outdoor] = await Promise.all([
       db.kmBook.where('date').aboveOrEqual(daysLong[0]).toArray(),
       db.healthDays ? db.healthDays.where('date').aboveOrEqual(daysLong[0]).toArray() : [],
       db.settings.get(WISH_KEY),
@@ -69,11 +70,12 @@
       db.settings.get(WOHL_KEY),
       db.settings.get(EXP_KEY),
       db.settings.get(PHASES_KEY),
+      outdoorMinutes(db, today),
     ]);
-    return { km, health, wish: wish?.value ?? null, neuland: neuland?.value ?? [], season: season?.value ?? null, cfg: cfg?.value ?? null, exps: exps?.value ?? [], phases: phases?.value ?? null };
+    return { outdoor, km, health, wish: wish?.value ?? null, neuland: neuland?.value ?? [], season: season?.value ?? null, cfg: cfg?.value ?? null, exps: exps?.value ?? [], phases: phases?.value ?? null };
   });
   const ex = $derived($extraQ);
-  const data = $derived(dayData({ rows, km: ex?.km ?? [], health: ex?.health ?? [], days: days60 }));
+  const data = $derived(dayData({ rows, km: ex?.km ?? [], health: ex?.health ?? [], days: days60, outdoor: ex?.outdoor }));
   const n = $derived(scoredDays(data));
   const cfg = $derived(wohlOf(ex?.cfg));
   const save = (key, value) => db.settings.put({ key, value: plain(value) });
@@ -199,7 +201,7 @@
 
   // #245 Kleine Experimente: a suggestion for 7 days, or your own (3, 7 or 14 days)
   const exps = $derived(experimentsOf(ex?.exps));
-  const dataLong = $derived(dayData({ rows, km: ex?.km ?? [], health: ex?.health ?? [], days: daysLong }));
+  const dataLong = $derived(dayData({ rows, km: ex?.km ?? [], health: ex?.health ?? [], days: daysLong, outdoor: ex?.outdoor }));
   const expRows = $derived(exps.map((x) => ({ x, s: experimentState(x, dataLong, today) })));
   const running = $derived(expRows.filter((r) => !r.s.done));
   const finished = $derived(expRows.filter((r) => r.s.done).slice(-3).reverse());
