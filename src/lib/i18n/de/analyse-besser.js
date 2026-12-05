@@ -19,6 +19,9 @@ export default {
   'before {n}×|overview': 'davor {n}×',
   'Tap a line for the exact numbers.|overview': 'Tippe eine Zeile an für die genauen Zahlen.',
   'ticks per week · {n} weeks|overview': 'Haken pro Woche · {n} Wochen',
+  // Design-Potenzial 05.12.2026: the card heading was «Verlauf» a third time (place tab, chip, card); the sources line says what a tap does
+  'Week by week|overview': 'Woche für Woche',
+  'Tap a source to leave it out of the numbers.|analyse': 'Tippe eine Quelle an, um sie aus den Zahlen zu nehmen.',
   'Point at a week for its numbers. The dashed week is not over yet.|overview': 'Zeige auf eine Woche für ihre Zahlen. Die gestrichelte Woche ist noch nicht vorbei.',
   'axis stops at {a}, highest day {m}|diagram': 'Achse endet bei {a}, höchster Tag {m}',
   'Trips ({n}), tap a day for the name|diagram': 'Touren ({n}), tippe einen Tag für den Namen',

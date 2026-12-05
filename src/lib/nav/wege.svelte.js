@@ -16,9 +16,9 @@ export function fitSteps(hash, passed = [], page = '') {
   const trail = trailOf(h);
   if (!trail) return pfadRegel(withoutPage(passed, page), page);
   const start = trail.map((s) => ({ href: s.href, label: s.kind === 'place' ? (s.entry === ME ? t(ME.label) : placeLabel(s.entry)) : tabLabel(s.place, s.entry) }));
-  // a place, a tab or a chip whose title is its own name has no path: the bars on top say where you are (Test «App aus einem Guss» F3);
-  // a tab with a title of its own («Woche» › «Diese Woche») keeps the line
-  if (h === '#/' || h === '#' || (isRootPage(h) && (!page || start.some((s) => String(s.label).trim().toLowerCase() === String(page).trim().toLowerCase())))) return [];
+  // a place, a tab or a chip has no path, whatever its title says: the bars on top (tabs, chips, the sidebar) already say where you are
+  // (Test «App aus einem Guss» F3; Noah «1-5a» 05.12.2026, Design-Potenzial Bereich 1: «Woche › Diese Woche» above the title said it a third time)
+  if (h === '#/' || h === '#' || isRootPage(h)) return [];
   const out = [];
   for (const s of [...start, ...keepSteps(h, passed)]) {
     // never the same name twice in a row («Woche › Woche»)
