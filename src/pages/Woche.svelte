@@ -498,6 +498,10 @@
   .wfold[open] > summary {
     margin-bottom: 6px;
   }
+  /* closed, the chips are not there at all: the fold sits in a row at the width of its word «Filter», and the hidden chips would stand out of the screen at 320 px (Nachtlauf 05.12.2026) */
+  .wfold:not([open]) > .chips {
+    display: none;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
