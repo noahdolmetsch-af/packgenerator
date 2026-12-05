@@ -10,7 +10,7 @@
   import { liveQuery } from 'dexie';
   import { db } from '../../lib/db.js';
   import { withVisits } from '../../lib/workshop.js';
-  import { wearRows } from '../../lib/wear.js';
+  import { wearRows, dueShown } from '../../lib/wear.js';
   import { bikesHash } from '../../lib/bikes.js';
   import { velosHref } from '../../lib/analyse/jump.js';
   import { bikeWeeks, bikeTotals } from '../../lib/analyse/bikes.js';
@@ -35,6 +35,9 @@
   const WEEKS = 12;
   const totals = $derived(bikeTotals(entries, bikes, days));
   const top = $derived(Math.max(1, ...totals.map((x) => x.km)));
+  const sum = $derived(totals.reduce((a, x) => a + x.km, 0));
+  // bikes without a counted ride in the period: named, so they are not «missing» (they still have wear below)
+  const idle = $derived(bikes.filter((b) => !totals.some((x) => x.bike.id === b.id)).map((b) => b.name));
   const shownIds = $derived(totals.slice(0, SERIES_COLORS.length).map((x) => x.bike.id));
   const weeks = $derived(bikeWeeks(entries, shownIds, today, WEEKS));
   const sc = $derived(niceScale(weeks.flatMap((w) => shownIds.map((id) => w.km[id] ?? 0)), { zero: true }));
@@ -79,6 +82,7 @@
           </li>
         {/each}
       </ul>
+      <p class="hint" data-bike-sum>{t('Together {km} km in {n} days. Only rides given to a bike. Strava in the overview counts all.|bikesan', { km: num(sum), n: days.length })}{#if idle.length && !one}&nbsp;{t('No counted ride in this period: {names}.|bikesan', { names: idle.join(', ') })}{/if}</p>
       <p class="pv" data-bike-week aria-live="polite">
         <b>{t('Week of {day}|bikesan', { day: dfmt(weeks[pw].key, { day: 'numeric', month: 'short' }) })}</b>
         {#each shownIds as id, i (id)}<span><i class="dot" style="background:{SERIES_COLORS[i]}"></i>{totals[i].bike.name}&nbsp;<b class="num">{num(weeks[pw].km[id] ?? 0)} km</b></span>{/each}
@@ -96,7 +100,7 @@
         {#each shownIds as id, i (id)}{#each weeks as w, j (w.key)}<i class="pt" class:on={j === pw} style="left:calc(62px + (100% - 62px) * {x(j) / W}); top:{(y(w.km[id] ?? 0) / H) * 100}%; background:{SERIES_COLORS[i]}"></i>{/each}{/each}
       </div>
       <div class="xl" aria-hidden="true" style="margin-left:62px"><span>{dfmt(weeks[0].key, { day: 'numeric', month: 'short' })}</span><span>{dfmt(weeks.at(-1).key, { day: 'numeric', month: 'short' })}</span></div>
-      <p class="hint">{t('km per week, {n} weeks|bikesan', { n: WEEKS })}. {t('Tap a week for its exact km.|bikesan')}</p>
+      <p class="hint">{t('km per week, the last {n} weeks, whatever period you chose|bikesan', { n: WEEKS })}. {t('Tap a week for its exact km.|bikesan')}</p>
       <div class="srw">{#each weeks as w, j (w.key)}<button type="button" onclick={() => (pickedWeek = j)}>{dfmt(w.key, { day: 'numeric', month: 'short' })}</button>{/each}</div>
     {:else}
       {#if bookEmpty && one?.km != null}
@@ -117,7 +121,7 @@
               <li class={r.state} data-wear-part={r.key}>
                 <span class="nm">{r.name}</span>
                 <span class="bar"><i style="width:{Math.min(100, (r.frac ?? 0) * 100)}%"></i></span>
-                <span class="lf">{r.left != null ? t('{km} km left|bikesan', { km: num(Math.max(0, r.left)) }) : t(STATE[r.state])}{#if r.due && r.state !== 'due'}&nbsp;· {dfmt(r.due, { month: 'short', year: 'numeric' })}{/if}</span>
+                <span class="lf">{r.left != null ? t('{km} km left|bikesan', { km: num(Math.max(0, r.left)) }) : t(STATE[r.state])}{#if dueShown(r.due, today) && r.state !== 'due'}&nbsp;· {dfmt(r.due, { month: 'short', year: 'numeric' })}{/if}</span>
               </li>
             {/each}
           </ul>
