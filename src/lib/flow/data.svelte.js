@@ -86,8 +86,11 @@ export async function seedIfNeeded(data) {
   if (!data || seeding || (data.seeded && data.seeded2 !== false && data.umzug !== false)) return; // seeded2 and umzug are false only where the query reads them (flowQuery)
   seeding = true;
   try {
-    if (!data.seeded) await ensureSeed(db);
-    await ensureSeed2(db);
+    // the seeds only where they were asked for before; the one-time move of everyday care must not start seed 2 where only the move is due
+    if (!data.seeded || data.seeded2 === false) {
+      if (!data.seeded) await ensureSeed(db);
+      await ensureSeed2(db);
+    }
     await alltagUmzug();
   } finally {
     seeding = false;
