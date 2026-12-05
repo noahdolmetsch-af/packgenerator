@@ -142,7 +142,7 @@ test('Keep a good day in the evening, plan it again; wished and lived with minus
   await gd.locator('[data-good-day-text]').fill('test_data_gtp_ Morgens Ruhe, nachmittags raus');
   await gd.locator('[data-good-day-save]').click();
   await expect(gd.locator('[data-good-day-kept]')).toContainText('test_data_gtp_ Morgens Ruhe');
-  await page.goto('./#/me/wohl');
+  await page.goto('./#/me/wohl?offen=probieren');
   const list = page.locator('[data-good-days]');
   const row = list.locator('[data-good-day-row]');
   await expect(row).toHaveCount(1);

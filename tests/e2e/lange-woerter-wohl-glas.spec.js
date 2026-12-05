@@ -45,7 +45,7 @@ test('Wohlbefinden: eine Phase mit langem Namen bleibt auf dem Bildschirm', asyn
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
-  await page.goto('./#/me/wohl');
+  await page.goto('./#/me/wohl?offen=jahr');
   await ready(page);
   await page.locator('[data-phase-add]').click();
   const sheet = page.locator('dialog[open][data-phase-sheet]');
@@ -65,8 +65,9 @@ test('Wohlbefinden: ein Punkt der Saisonwechsel-Liste mit langem Namen bleibt au
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
-  await page.goto('./#/me/wohl');
+  await page.goto('./#/me/wohl?offen=jahr');
   await ready(page);
+  await page.locator('[data-season-adjust]').click(); // the buttons of the rows (arrows, pencil, bin) are the widest case
   await page.locator('[data-season-add]').click();
   const sheet = page.getByRole('dialog').filter({ has: page.locator('input') }).last();
   const input = sheet.locator('input').first();

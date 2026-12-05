@@ -346,3 +346,46 @@ describe('routineCarry', () => {
     expect(routineCarry(items, data, { ...opts, feltOf: () => null, doneOf: () => false })).toEqual([]);
   });
 });
+
+// Noah 05.12.2026 «1a 2a 3a 4b 5a»: one threshold, «Coming soon» with days to go, no outside experiment during the challenge,
+// no share of good days from too few days.
+import { MIN_DAYS, MIN_BOTH, daysToHelps, daysToComfort, ideasFor } from '../src/lib/wohl.js';
+
+describe('one threshold of 5 days (Noah 05.12.2026 «3a»)', () => {
+  it('every part uses MIN_DAYS: lifts, combinations, comfort range and the list', () => {
+    expect(MIN_DAYS).toBe(5);
+    expect(MIN_BOTH).toBe(MIN_DAYS);
+    // 4 days with and 4 days without a thing: nothing shows (it needed 4 for the comfort range before)
+    const four = Array.from({ length: 8 }, (_, i) => ({ day: `2026-10-${10 + i}`, score: i < 4 ? 8 : 5, facts: { outside: i < 4 }, values: { outsideMin: i < 4 ? 100 : 0 } }));
+    expect(comfort(four)).toEqual([]);
+    expect(lifts(four)).toEqual([]);
+  });
+  it('days to go: the closest fact, and 0 when the days are there', () => {
+    expect(daysToHelps([])).toBe(10);
+    const six = Array.from({ length: 10 }, (_, i) => ({ day: `2026-10-${10 + i}`, score: 7, facts: { outside: i < 4 }, values: {} }));
+    expect(daysToHelps(six)).toBe(1); // 4 days with, 6 days without: one more day with it
+    const ten = Array.from({ length: 10 }, (_, i) => ({ day: `2026-10-${10 + i}`, score: 7, facts: { outside: i < 5 }, values: { sleepH: i < 5 ? 6.5 : 7.5 } }));
+    expect(daysToHelps(ten)).toBe(0);
+    expect(daysToComfort(ten)).toBe(0);
+    expect(daysToComfort([])).toBe(10);
+  });
+});
+
+describe('experiments during the challenge «Draussen» (Noah 05.12.2026 «4b»)', () => {
+  it('no idea about time outside while the challenge runs, whatever area is lowest', () => {
+    expect(expSuggestion('nature').fact).toBe('outside'); // today's behaviour without a challenge
+    expect(expSuggestion('nature', { noOutside: true }).fact).not.toBe('outside');
+    expect(ideasFor({ noOutside: true }).some((x) => x.fact === 'outside')).toBe(false);
+    expect(ideasFor().length).toBe(EXP_IDEAS.length);
+  });
+});
+
+describe('a phase with few days (Noah 05.12.2026)', () => {
+  it('shows no share of good days from fewer than 5 scored days, but still the km', () => {
+    const data = days.map((d, i) => ({ day: d, score: i < 2 ? 6 : null, facts: {}, values: { km: 10 } }));
+    const [r] = phaseRows([{ id: 'a', from: days[0], until: T }], data);
+    expect(r.n).toBe(2);
+    expect(r.goodShare).toBeNull();
+    expect(r.km).toBe(300);
+  });
+});

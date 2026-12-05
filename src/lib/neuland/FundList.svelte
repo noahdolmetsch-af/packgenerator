@@ -53,9 +53,9 @@
       {#if list.length > MAX}
         <button type="button" class="btn sm fl-more" onclick={() => (all = !all)} data-fund-more>{all ? t('Show fewer') : t('Show {n} more', { n: list.length - MAX })}</button>
       {/if}
-      <p class="fl-next">{t('This list is the «Neuland of the year» in your year review.')} <a href="#/me/wohl" data-fund-wohl>{t('Add your own Neuland')} ›</a></p>
+      <p class="fl-next">{t('This list is the «Neuland of the year» in your year review.')} <a href="#/me/wohl?offen=jahr" data-fund-wohl>{t('Add your own Neuland')} ›</a></p>
     {:else}
-      <Empty icon={Compass} text={mode === 'year' ? t('Nothing found yet this year. A ride past a new place, a visit in the summit book or an own entry lands here by itself.') : t('Nothing found yet. A ride past a new place, a visit in the summit book or an own entry lands here by itself.')} action={{ label: t('Add your own Neuland'), href: '#/me/wohl' }} />
+      <Empty icon={Compass} text={mode === 'year' ? t('Nothing found yet this year. A ride past a new place, a visit in the summit book or an own entry lands here by itself.') : t('Nothing found yet. A ride past a new place, a visit in the summit book or an own entry lands here by itself.')} action={{ label: t('Add your own Neuland'), href: '#/me/wohl?offen=jahr' }} />
     {/if}
   </section>
 {/if}
