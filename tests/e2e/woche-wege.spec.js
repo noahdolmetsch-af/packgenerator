@@ -27,11 +27,13 @@ test('WW-1 Aktiv: the week and the Wochenrückblick are one tap under «Diese Wo
   await expect(page.locator('[data-week-faden]')).toHaveCount(0);
   await week.locator('[data-to-planen]').click();
   await expect(page).toHaveURL(/#\/flow\/training$/);
-  const tabs = page.locator('[data-week-tabs] a');
-  await expect(tabs).toHaveText([T('My week|plan'), T('My training plan'), T('Training plans')]);
-  await tabs.nth(2).click();
+  // since 04.12.2026 (P-4, one choice instead of four rows): no second row of tabs, the two other pages are quiet links in the head of «Meine Woche»
+  await expect(page.locator('[data-week-tabs]')).toHaveCount(0);
+  const head = page.locator('section[aria-labelledby="plan-h"]');
+  await expect(head.locator('.sh a.mr')).toHaveText([T('My training plan'), T('Training plans')]);
+  await head.locator('.sh a.mr').nth(1).click();
   await expect(page).toHaveURL(/#\/flow\/plans/);
-  await expect(page.locator('[data-week-tabs] a[aria-current="page"]')).toHaveText(T('Training plans'));
+  await expect(page.locator('[data-training-tabs]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   expect(errors).toEqual([]);
 });

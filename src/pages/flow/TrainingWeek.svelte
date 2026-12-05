@@ -764,7 +764,7 @@
     <!-- Impeccable runde 2 (clarify): the explanation stands above the days; the week and its hours sit by the week arrows -->
     <!-- UI-Test Training 17.11.2026 (Fund 3): this card is the week by hand, so it is not called «Woche planen» (that is the
          place Planen › Woche); the way to the automatic «Wochenplan» stands beside the training plans -->
-    <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} more={{ href: '#/flow/plans', label: t('Training plans') }}>
+    <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} edit={{ href: '#/flow/trainingsplan', label: t('My training plan') }} more={{ href: '#/flow/plans', label: t('Training plans') }}>
       <div class="card plan" data-section="week-plan">
         <ul class="days">
           {#each days as d (d)}
