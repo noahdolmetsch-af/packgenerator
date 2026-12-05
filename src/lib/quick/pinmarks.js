@@ -86,9 +86,13 @@ export function placePin(card, title, w, free = () => true, size = 44, lines = [
  * box that covers no text wins; where all do (a title that runs the whole width), the one above at the right. title: { top, right, height },
  * w: the page width, lines: boxes of the text lines. Pure.
  */
-export function titleRowPin(title, w, size = 44, lines = []) {
+export function titleRowPin(title, w, size = 44, lines = [], dotFree = () => true) {
   const clamp = (x) => Math.max(0, Math.min(x, w - size));
+  const inset0 = (size - (size * 30) / 44) / 2;
+  // P-1 (Noah 04.12.2026): a title that is only as wide as its words (Velos) has its star right behind the words, on the title row, if the dot fits there without covering anything; the star above the title lay on the tabs
+  const after = { x: title.right + 1 - inset0, y: title.top + (title.height - size) / 2 };
   const cands = [
+    ...(after.x + size <= w && dotFree(after) ? [after] : []), // only when there is room behind the words; a title as wide as the page keeps its place
     { x: clamp(title.right - size + 6), y: title.top + (title.height - size) / 2 },
     { x: clamp(title.right - size + 6), y: title.top - size + 8 },
     { x: clamp(title.right - size + 6), y: title.top + title.height - 6 },
