@@ -3,6 +3,13 @@
 html[data-glove='on'] {
   --fs-glove: 112.5%;
   font-size: var(--fs-glove);
+  /* The mouse mode (app.css «Mausmodus») must not shrink the glove mode: with the glove on, the sizes of a finger stay, also on a computer
+     (Noah «Handschuh-Modus soll grosse Tippflächen behalten», 05.12.2026; the same values as the finger block at the top of app.css). */
+  --tap: 44px;
+  --tap-m: 48px;
+  --row: 56px;
+  --row-m: 52px;
+  --tap-sq: 44px;
 }
 html[data-glove='on'] :is(button, .btn, a.btn, .tp-chip, .chip, select, input:not([type='checkbox']):not([type='radio'])) {
   min-height: var(--row);

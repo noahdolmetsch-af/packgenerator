@@ -14,10 +14,12 @@
   const stored = liveQuery(async () => (await db.settings.get('userName')) ?? null);
   let name = $state('');
   let loaded = false;
+  // typed before the stored name came in (a slow start): the stored one must not wipe what was typed (the night run of 05.12.2026: the greeting lost its name now and then)
+  let typed = false;
   $effect(() => {
     if (loaded || $stored === undefined) return;
     loaded = true;
-    name = $stored?.value ?? '';
+    if (!typed) name = $stored?.value ?? '';
   });
   // HG1 (selbst entschieden): the preview shows the greeting of this hour; at night (no name then) the morning one
   const hour = new Date().getHours();
@@ -34,7 +36,7 @@
   <h2 id="look-name">{t('Your name')}</h2>
   <p class="note">{t('For the greeting on Today. Leave it empty: the greeting without a name.')}</p>
   <form class="row" onsubmit={save}>
-    <input class="inp" type="text" bind:value={name} oninput={() => (saved = false)} autocomplete="given-name" maxlength="40" aria-labelledby="look-name" />
+    <input class="inp" type="text" bind:value={name} oninput={() => ((typed = true), (saved = false))} autocomplete="given-name" maxlength="40" aria-labelledby="look-name" />
     <button type="submit" class="btn">{t('Save')}</button>
   </form>
   <p class="prev"><Sun size={16} aria-hidden="true" /><span>{t('On Today: «{text}»', { text: preview })}</span></p>

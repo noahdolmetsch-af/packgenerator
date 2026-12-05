@@ -167,9 +167,9 @@ export function hintQuery() {
       historyRows(),
       db.healthDays ? db.healthDays.toArray().catch(() => []) : [],
       db.flowLog ? db.flowLog.where('actId').equals('meditation').toArray().catch(() => []) : [],
-      loadDayData(db).catch(() => ({ weather: {}, events: {} })),
+      loadDayData(db).catch(() => ({ weather: {}, events: {}, outdoor: {} })),
       db.settings.get(OWN_OFF_KEY),
     ]);
-    return { ...hist, health, log, weather: days.weather, events: days.events, ownOff: off?.value ?? [] };
+    return { ...hist, health, log, weather: days.weather, events: days.events, outdoor: days.outdoor ?? {}, ownOff: off?.value ?? [] };
   });
 }

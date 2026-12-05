@@ -1,5 +1,5 @@
 // Bereich: Auswerten und Analyse
-// Datenfluss (Noah 03.12.2026 «1-5a», 04.12.2026): «Was mir gut tut» liest die Minuten draussen der Challenge aus der Tageszeile.
+// Datenfluss (Noah 03.12.2026 «1-5a», 04.12.2026): «Was mir gut tut» liest die Minuten draussen der Challenge.
 // Die Antworten auf «Wie lange draussen?» sagen auf allen Tagen «30 bis 90 Minuten»; die Minuten der Challenge sagen an jedem zweiten Tag
 // 120 und an den anderen 10. Der Wohlfühlbereich muss den Minuten folgen («über 90 Min» am besten), nicht den groben Stufen.
 // Alles erfundene Daten.

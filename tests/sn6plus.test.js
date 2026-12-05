@@ -116,12 +116,13 @@ describe('K3 «Fits right now»', () => {
 });
 
 describe('the order of the blocks (answer 3b)', () => {
-  it('head, progress, Fits right now, Your top 5, search, New since your last visit, the six cards', () => {
-    expect(BLOCKS).toEqual(['progress', 'fits', 'top', 'search', 'news', 'groups']);
+  it('head, search, help rows, progress, Fits right now, Your top 5, New since your last visit, the six cards', () => {
+    expect(BLOCKS).toEqual(['search', 'progress', 'fits', 'top', 'news', 'groups']);
     const src = readFileSync(new URL('../src/pages/Features.svelte', import.meta.url), 'utf8');
     const markup = src.slice(src.indexOf('<div class="feat"'));
     const found = [...markup.matchAll(/data-block="(\w+)"/g)].map((m) => m[1]);
-    expect(found).toEqual(['help', ...BLOCKS.filter((b) => b !== 'groups')]); // «Alles finden 2» (Noah 22.10.2026 «3a»): the help rows (handbook, rules, keys, intro) on top
+    // «Alles finden 2» (Noah 22.10.2026 «3a»): the help rows (handbook, rules, keys, intro) on top; Impeccable 04.12.2026 (Noah «1a», changed on purpose): the search stands before them
+    expect(found).toEqual(['search', 'help', ...BLOCKS.filter((b) => b !== 'groups' && b !== 'search')]);
     // «New for you» is gone (K6 replaces it)
     expect(src.includes("t('New for you')")).toBe(false);
   });

@@ -30,6 +30,7 @@
   import HeuteKarten from './HeuteKarten.svelte'; // «Wetter oben» W2 (Noah 23.11.2026 «b»): the week, the chain after rain, the ride window
   import HeuteHoehe from './HeuteHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026): one calm line under that
   import { t, num, locale } from '../i18n.svelte.js';
+  import { degRange } from './grad.js';
 
   let { today } = $props();
   const tripsQ = liveQuery(() => db.trips.toArray());
@@ -107,7 +108,7 @@
       <div class="hw-now">
         {#if trip && line}
           <a class="hw-line" {href} data-heute-wetter-line>
-            <span class="hw-temp"><b>{num(line.tmin)}–{num(line.tmax)} °C</b></span>
+            <span class="hw-temp"><b>{degRange(line.tmin, line.tmax, num)}</b></span>
             {#if line.windMax != null}<span><WindVane dir={line.dir} kmh={line.windMax} size={26} />{line.dir != null ? t('{kmh} km/h from the {dir}', { kmh: num(line.windMax), dir: t(compass(line.dir)) }) : t('{kmh} km/h', { kmh: num(line.windMax) })}</span>{/if}
             <span><CloudRain size={16} aria-hidden="true" />{rainWords(story, t, hm) || t('dry')}</span>
             {#if loopTip}<span class="hw-tip" data-heute-wetter-wind>{loopTip === 'keep' ? t('Ride the loop as planned: tailwind home.') : t('Ride the loop the other way: tailwind home.')}</span>{/if}

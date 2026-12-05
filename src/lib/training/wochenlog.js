@@ -271,7 +271,7 @@ export function dueToday(stored, rawLog, today, sessions = []) {
 }
 
 /** Which Strava activities fit which kind of unit. `a` is a record of db.activities. */
-const FITS = {
+export const FITS = {
   bikeOut: (a) => a.kind === 'bike' && !a.trainer && a.type !== 'VirtualRide',
   bikeIn: (a) => a.kind === 'bike' && (a.trainer || a.type === 'VirtualRide'),
   runOut: (a) => a.kind === 'run' && !a.trainer && a.type !== 'VirtualRun',
@@ -282,7 +282,7 @@ const FITS = {
   ski: (a) => a.type === 'BackcountrySki',
 };
 /** An activity must last at least half of the unit. */
-const LONG_ENOUGH = 0.5;
+export const LONG_ENOUGH = 0.5;
 
 /**
  * Suggestions: { [unitId]: activity } for open units of a week that a Strava activity of the same day fits.

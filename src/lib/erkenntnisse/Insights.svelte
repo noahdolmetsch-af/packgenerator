@@ -48,7 +48,7 @@
   const ownAll = $derived(ownNumberQuestions(configOf($hist?.cfg).own));
   const own = $derived(ownNumberQuestions(ownAll, $offQ ?? []));
   const series = $derived(
-    seriesOf({ rows: $hist?.rows ?? [], health: $healthQ ?? [], log: $logQ ?? [], days: lastDays(today, WINDOW_DAYS + 1), weather: $dayQ?.weather, events: $dayQ?.events, own, acts: $actsQ }),
+    seriesOf({ rows: $hist?.rows ?? [], health: $healthQ ?? [], log: $logQ ?? [], days: lastDays(today, WINDOW_DAYS + 1), weather: $dayQ?.weather, events: $dayQ?.events, outdoor: $dayQ?.outdoor, own, acts: $actsQ }),
   );
   const all = $derived(insights(series, today, { own }));
   const shown = $derived(all.filter((x) => x.shown));
@@ -221,6 +221,7 @@
     <div class="card pad src" data-insights-sources>
       <b class="wh">{t('Also compared')}</b>
       <p class="ich-hs">{t('The weather and daylight of each day at your home place, and how many appointments your Google calendar had. Both are kept quietly on this device.')}</p>
+      <p class="ich-hs">{t('The minutes outdoors of your outdoor challenge (Strava, watch and by hand, the same as on Today) are compared with your mood, satisfaction and battery of the same day.')}</p>
       <p class="ich-hs">{t('Every activity you tick in Aktiv (training, sauna, cold water, friends, meditation, habits) is compared with your sleep, resting pulse, HRV, battery and mood, on the day and the day after. An activity needs 6 ticked days first.')}</p>
       {#if $placeQ === false}<p class="ich-hs" data-insights-noplace>{t('No home place yet: set it under Me › Settings › Home place, then the weather is compared too.')}</p>{/if}
       {#if ownAll.length}

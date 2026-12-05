@@ -51,6 +51,7 @@
   import { buildWeek } from '../../lib/woche.js';
   import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf, weekHours, TYPES, plannedMins } from '../../lib/training/wochenplan.js';
   import { planMissed, movedPlan, countedPlan, addLetGo, LETGO_KEY } from '../../lib/training/verpasst.js'; // «Verpasst? Ich verteile neu» // «Zeitplan»: the suggestions of the weekly plan
+  import { handTicks, weekUnitsOf } from '../../lib/training/abgehakt.js';
   import { WEEKLOG_KEY, QUIET, logOf, weekLog, weekPins, setMode, hoursOverride, setDone, dismiss, movePin, clearPin, backToStandard, setReleased, setPins, withSnapshot, syncTpDone, tpTicks, tpSnapUnits, progress, suggest, streakNow, pastWeeks } from '../../lib/training/wochenlog.js';
   import YourStand from '../../lib/training/YourStand.svelte'; // V4b2: the card «Your status»
   import { restLine } from '../../lib/training/dein-stand.js';
@@ -60,7 +61,7 @@
   import { MODES, turnMode, withHours } from '../../lib/training/week/modes.js';
   import { startUnitDone } from '../../lib/flow/ui.svelte.js';
   import { timedrag } from '../../lib/ui/timedrag.js';
-  import { needsSheet as needsUnitSheet, removeUnitEntries } from '../../lib/flow/unitdone.js';
+  import { needsSheet as needsUnitSheet, removeUnitEntries, isUnitEntry } from '../../lib/flow/unitdone.js';
   import { UNIT_NAME, whyOf, timeChoices, lengthOf, hmOf } from '../../lib/training/wochenplan-text.js';
   import { toMin, fmtMin, sortRows, busyOf, freeSlot, joinAllDay } from '../../lib/training/zeitplan.js';
 
@@ -135,7 +136,7 @@
 
   // «Training verbessern» 8: the look back suggests next week (hours like last week, a little more, easier); a tap opens its suggestion
   let nextPreset = $state(null);
-  const lastWeekHours = $derived(weekNumbers(acts, plan, shiftDay(mondayOf(today), -7), zones.bounds).secs / 3600);
+  const lastWeekHours = $derived(weekNumbers(acts, plan, shiftDay(mondayOf(today), -7), zones.bounds, tickOf(shiftDay(mondayOf(today), -7)).secs).secs / 3600);
   // from Friday to Sunday, until next week is planned or «Not now» is tapped; it says why and shows the goals per sport
   const nextMonday = $derived(shiftDay(mondayOf(today), 7));
   const todayDow = $derived((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7);
@@ -211,7 +212,7 @@
   }
 
   // «Training verbessern» 6 «Wochenlast-Wächter»: the planned week against the 3 weeks before; «Shorten» scales what is still to come (Undo)
-  const loadHint = $derived(monday >= mondayOf(today) ? weekLoadHint([3, 2, 1].map((n) => Math.round(weekNumbers(acts, plan, shiftDay(monday, -7 * n), zones.bounds).secs / 60)), nums.planned) : null);
+  const loadHint = $derived(monday >= mondayOf(today) ? weekLoadHint([3, 2, 1].map((n) => Math.round(weekNumbers(acts, plan, shiftDay(monday, -7 * n), zones.bounds, tickOf(shiftDay(monday, -7 * n)).secs).secs / 60)), nums.planned) : null);
   async function shortenWeek(h) {
     const before = plan;
     await db.settings.put({ key: LOADKEEP_KEY, value: { monday } }); // answered: the card does not offer it twice
@@ -242,7 +243,7 @@
   const spread = $derived.by(() => {
     if (!missed.length) return { items: [], missing: 0, all: [] };
     const now = new Date();
-    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal ? weekGoal * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal ? weekGoal * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds, tickOf(rangeFrom).secs).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
   });
   const whenLabel = (p) => {
     const day = p.day === today ? t('Today|missed') : p.day === shiftDay(today, 1) ? t('Tomorrow') : fmt(p.day, { weekday: 'short' });
@@ -315,6 +316,13 @@
     return { wk, log, cfg };
   };
   const wpWeek = $derived(wpFor(monday));
+  // «Abgehakt zählt mit» (Noah 05.12.2026 «1a 2b 3a»): ticked units with the real duration count at «Done» while the day holds no recording of the same sport (training/abgehakt.js)
+  const planLogQ = liveQuery(() => db.flowLog.where('day').between(shiftDay(today, -400), shiftDay(today, 60), true, true).filter(isUnitEntry).toArray());
+  const tickOf = (m) => {
+    const wlog = logOf($wlQ);
+    const w = weekLog(wlog, m);
+    return handTicks({ units: weekUnitsOf(wlog, m, (m === monday ? wpWeek : wpFor(m))?.wk.units), done: w.done, released: w.released, entries: $planLogQ ?? [], acts, monday: m });
+  };
   const realMonday = mondayOf(today);
   const nowWeek = $derived(wpFor(realMonday));
   const live = $derived(monday === realMonday); // only this week can be ticked or let go; this week and next week can be moved
@@ -579,7 +587,7 @@
   const days = $derived(weekOf(monday));
   const sessions = $derived(plan.filter((s) => s.day >= monday && s.day < shiftDay(monday, 7)));
   const weekActs = $derived(acts.filter((a) => a.day >= monday && a.day < shiftDay(monday, 7)));
-  const nums = $derived(weekNumbers(acts, plan, monday, zones.bounds));
+  const nums = $derived(weekNumbers(acts, plan, monday, zones.bounds, tickOf(monday).secs));
   const lastHad = $derived(copyWeek(plan, monday).length);
   const fmt = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
   const range = $derived(monday.slice(5, 7) === shiftDay(monday, 6).slice(5, 7) ? `${fmt(monday, { day: 'numeric' })}.–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'short' })}` : `${fmt(monday, { day: 'numeric', month: 'short' })}–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'short' })}`);
@@ -640,7 +648,7 @@
   // the look back: six weeks up to the shown one
   const weeks = $derived(
     Array.from({ length: 6 }, (_, i) => shiftDay(monday, (i - 5) * 7)).map((m) => {
-      const w = weekNumbers(acts, plan, m, zones.bounds);
+      const w = weekNumbers(acts, plan, m, zones.bounds, tickOf(m).secs);
       // the shown week plans what its card says (the suggestions of the weekly plan too), so card and look back name the same hours
       return { m, kw: isoWeek(m), ...w, planned: m === monday ? weekAll.mins : w.planned };
     }),
@@ -683,6 +691,7 @@
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: hmm(nums.secs) }) : ''}
+    handNote={nums.hand > 0 ? t('of which {n} h only ticked off', { n: hmOf(nums.hand / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
     {star}
     quiet={prog && prog.quietTotal > 0 ? { a: prog.quietDone, b: prog.quietTotal } : null}
@@ -764,7 +773,7 @@
     <!-- Impeccable runde 2 (clarify): the explanation stands above the days; the week and its hours sit by the week arrows -->
     <!-- UI-Test Training 17.11.2026 (Fund 3): this card is the week by hand, so it is not called «Woche planen» (that is the
          place Planen › Woche); the way to the automatic «Wochenplan» stands beside the training plans -->
-    <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} more={{ href: '#/flow/plans', label: t('Training plans') }}>
+    <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} edit={{ href: '#/flow/trainingsplan', label: t('My training plan') }} more={{ href: '#/flow/plans', label: t('Training plans') }}>
       <div class="card plan" data-section="week-plan">
         <ul class="days">
           {#each days as d (d)}

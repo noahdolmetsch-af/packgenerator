@@ -44,3 +44,13 @@ export function markFails(e, pr = null) {
   if (!ev.defaultPrevented) offerDone(t('Switch on the button «Improve» (Me › Appearance › Handling), then you can write what does not work.'));
   return ev.defaultPrevented;
 }
+
+/** «Comment» (Noah 04.12.2026 «Kommentar pro Neuheit», 4a): a free comment on a release, no verdict: the same window, the release in it. */
+export function markComment(e, pr = null) {
+  const release = releaseOfNews(e, pr);
+  if (!release) return false;
+  const ev = new CustomEvent('pg:test-comment', { detail: { release, title: t(release.title) }, cancelable: true });
+  window.dispatchEvent(ev);
+  if (!ev.defaultPrevented) offerDone(t('Switch on the button «Improve» (Me › Appearance › Handling), then you can write a comment.'));
+  return ev.defaultPrevented;
+}

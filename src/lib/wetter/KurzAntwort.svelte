@@ -7,12 +7,13 @@
    */
   import { CloudRain, Sun } from '@lucide/svelte';
   import { rainWords } from './regenzeit.js';
+import { degRange } from './grad.js';
   import { t, num } from '../i18n.svelte.js';
 
   let { story = null, line = null, hints = [], hm = (ms) => String(ms) } = $props();
 
   const rainy = $derived(!!story && story.kind !== 'dry');
-  const head = $derived(line ? `${t('Today')}: ${rainWords(story, t, hm) || t('dry')}, ${num(line.tmin)}–${num(line.tmax)} °C.` : '');
+  const head = $derived(line ? `${t('Today')}: ${rainWords(story, t, hm) || t('dry')}, ${degRange(line.tmin, line.tmax, num)}.` : '');
   const gear = $derived.by(() => {
     const out = [];
     if (rainy) out.push(t('Take rain gear.'));

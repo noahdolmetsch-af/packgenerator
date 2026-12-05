@@ -79,18 +79,18 @@
   };
   const titleOf = (key) => (key === READY ? t('Ready check') : steps.find((s) => s.key === key)?.title ?? '');
 
-  // v0.30.1 (Noah B4, B6, phone test of 0.29.2): on a phone a quick double tap is two clicks, and
-  // after the first one the ticked row slides down, so the second lands on another row (or on the same
-  // one again). A second tap within TAP_MS on the same spot of the screen (or, from the keyboard, on
-  // the same item) counts as the first one. Quick taps on two different rows both count, and a
-  // deliberate later tap still unticks (B3).
+  // v0.30.1 (Noah B4, B6, phone test of 0.29.2): on a phone a quick double tap is two clicks. A second
+  // tap within TAP_MS on the same item counts as the first one. Since v0.30.2 the rows stay put while
+  // the bag is open, so a double tap always hits the same row again. Quick taps on two different rows
+  // both count (Nachtlauf 05.12.2026, Fund 2: the old «same spot of the screen» test swallowed the
+  // tap on a different row that stood where the first one had been), and a deliberate later tap still
+  // unticks (B3).
   const TAP_MS = 400;
-  const SAME_SPOT = 40; // px: rows are 60 px high
   // Noah 6a: a full bag jumps to the next one by itself, a moment later so the last tick is seen.
   // The jump waits JUMP_MS and is called off when the bag is not full any more, or when the finger
   // touches the bag again in between (B6: "tick the last item and tap it again" keeps the bag open).
   const JUMP_MS = 700;
-  let lastTap = { at: -Infinity, y: null, id: null };
+  let lastTap = { at: -Infinity, id: null };
   let downAt = -Infinity; // the last pointerdown inside the open bag
   const now = () => performance.now();
   function cancelJump() {
@@ -140,10 +140,8 @@
   const busy = new Set();
   async function tick(step, e, ev) {
     const at = now();
-    const y = ev?.detail ? ev.clientY : null; // detail 0: Enter or Space
-    const same = y != null && lastTap.y != null ? Math.abs(y - lastTap.y) < SAME_SPOT : lastTap.id === e.itemId;
-    if (at - lastTap.at < TAP_MS && same) return;
-    lastTap = { at, y, id: e.itemId };
+    if (at - lastTap.at < TAP_MS && lastTap.id === e.itemId) return;
+    lastTap = { at, id: e.itemId };
     if (busy.has(e.itemId)) return;
     busy.add(e.itemId);
     const willFill = !e.packed && step.done + 1 === step.entries.length;

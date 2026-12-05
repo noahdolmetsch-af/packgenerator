@@ -99,14 +99,26 @@
     const { release, title } = ev.detail;
     ctx = { page: hash || location.hash || '#/', pageTitle: pageTitleOf(), block: title, at: new Date().toISOString(), device: deviceOf(width()), width: width(), photo: null, photoNote: null, art: hasArt(cfg, 'fehler') ? 'fehler' : '', release };
   }
+  /** «Comment» on a release (know/testact.js): the same window, the kind «Good as it is» at first (a note), no answer for the release. */
+  async function commented(ev) {
+    ev.preventDefault();
+    if (ctx || busy) return;
+    cfg = await loadKinds().catch(() => DEFAULT_KINDS);
+    const { release, title } = ev.detail;
+    ctx = { page: hash || location.hash || '#/', pageTitle: pageTitleOf(), block: title, at: new Date().toISOString(), device: deviceOf(width()), width: width(), photo: null, photoNote: null, art: hasArt(cfg, 'gutso') ? 'gutso' : '', release, source: 'comment' };
+  }
   $effect(() => {
     window.addEventListener('pg:test-fail', failed);
-    return () => window.removeEventListener('pg:test-fail', failed);
+    window.addEventListener('pg:test-comment', commented);
+    return () => {
+      window.removeEventListener('pg:test-fail', failed);
+      window.removeEventListener('pg:test-comment', commented);
+    };
   });
   async function save(v) {
     try {
-      const entry = await addEntry({ ...v, device: ctx.device, width: ctx.width, now: new Date(ctx.at) });
-      if (entry?.release) {
+      const entry = await addEntry({ ...v, device: ctx.device, width: ctx.width, now: new Date(ctx.at), ...(ctx.source ? { source: ctx.source } : {}) });
+      if (entry?.release && entry.source !== 'comment') {
         // «Does not work» of the test round: the answer of that release on this device (know/testact.js)
         const { readResults, writeResult } = await import('../know/wasneuStore.js');
         const before = readResults().get(entry.release.version) ?? null;
