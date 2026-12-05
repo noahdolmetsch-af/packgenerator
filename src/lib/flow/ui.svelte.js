@@ -12,6 +12,7 @@ import { tapSub, addDays } from '../flow.js';
 import { TIMER_KEY, timerOf, startTimer, pauseTimer, resumeTimer, dueBowls, isDone, loggedMinutes, elapsedSec, sinceStart, topUpOpen, forgottenSince } from '../flowtimer.js';
 import { strike, wakeAudio } from '../flowbowl.js';
 import { strokesOf, soundAt, playSound, vibrate, schedulePlan, cancelPlan, playedByPlan, setVolume, wakeSounds } from '../flowsounds.js';
+import { endSessionAudio, pauseSessionAudio } from '../med/ownaudio.svelte.js';
 import { sessionRecords, CLOCK_KEY, OPEN_FORGOT_MIN } from '../flowmed.js';
 import { saveSession, putSetting } from '../flowdb.js';
 import { offerActivity, offerActivityById } from '../remind/ask.svelte.js';
@@ -335,6 +336,7 @@ export function togglePause() {
   clockState.tm = clockState.tm?.pausedAt ? resumeTimer(clockState.tm, now) : pauseTimer(clockState.tm, now);
   keep();
   holdScreen(!clockState.tm?.pausedAt);
+  pauseSessionAudio(!!clockState.tm?.pausedAt); // an own audio of the session pauses and goes on with the timer
   if (clockState.tm?.open && !clockState.tm.pausedAt) clockState.tm = { ...clockState.tm, seenAt: now }; // a long pause is no «forgotten» session
   if (clockState.tm?.session) {
     if (clockState.tm.pausedAt) cancelPlan();
@@ -343,6 +345,7 @@ export function togglePause() {
   step();
 }
 export function stopClock() {
+  endSessionAudio();
   clockState.tm = null;
   clockState.forgot = null;
   keep();
@@ -454,6 +457,7 @@ function openDone(actId, id) {
 }
 /** The session is over and saved: close the full view, but let the end gong ring out (no cancelPlan). */
 function leaveSession() {
+  endSessionAudio();
   clockState.tm = null;
   clockState.forgot = null;
   keep();

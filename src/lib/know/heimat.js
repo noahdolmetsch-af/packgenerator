@@ -386,6 +386,7 @@ const LISTED_HOME = {
   'f.timer': '#/timer',
   'f.medopen': '#/flow/act/meditation/timer?new=1',
   'f.medplaylist': '#/flow/act/meditation',
+  'f.medaudio': '#/flow/act/meditation',
   'f.medmore': '#/flow/act/meditation/mehr',
   'f.parkdays': '#/flow/sports',
   'f.ownbody': '#/flow/stats/hr',
