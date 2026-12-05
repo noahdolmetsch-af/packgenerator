@@ -68,6 +68,7 @@ describe('weekNumbers with ticks', () => {
   it('without ticks nothing changes', () => {
     const w = weekNumbers(acts, [], MON, undefined);
     expect(w.secs).toBe(3600);
-    expect(w.hand).toBe(0);
+    expect(w.hand ?? 0).toBe(0);
+    expect(Object.keys(w)).toEqual(['zones', 'unknown', 'secs', 'planned']);
   });
 });

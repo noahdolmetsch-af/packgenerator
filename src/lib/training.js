@@ -468,7 +468,7 @@ export function handSecs(s, acts, same = null) {
 /**
  * One week in numbers: seconds per zone (activities with heart rate), the moving seconds of those
  * without (unknown), all seconds, the planned minutes. A session ticked by hand counts its planned minutes (handSecs).
- * → { zones, unknown, secs, planned }
+ * → { zones, unknown, secs, planned } (and `hand`, the seconds that only count by a tick, when tickSecs is given: training/abgehakt.js)
  */
 export function weekNumbers(acts, sessions, monday, bounds, tickSecs = 0) {
   const end = shiftDay(monday, 7);
@@ -497,7 +497,7 @@ export function weekNumbers(acts, sessions, monday, bounds, tickSecs = 0) {
   secs += hand;
   unknown += hand;
   const planned = inWeek.reduce((s, x) => s + x.mins, 0);
-  return { zones, unknown, secs, planned, hand };
+  return hand > 0 ? { zones, unknown, secs, planned, hand } : { zones, unknown, secs, planned };
 }
 
 /**
