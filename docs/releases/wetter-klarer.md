@@ -1,6 +1,6 @@
 # Wetter-Seite klarer
 
-PR #<Nummer> · 04.12.2026 · Auftrag: Noah 04.12.2026 «Warteliste sofort aufheben … zeig mir zuerst bilder» (Thread «Wetter-Seite verbessern»); Grundlage: die Liste vom 25.11.2026 (Fehler 2, 3, 6, 8, 9 und Verbesserungen 14, 15)
+PR #2057 · 04.12.2026 · Auftrag: Noah 04.12.2026 «Warteliste sofort aufheben … zeig mir zuerst bilder» (Thread «Wetter-Seite verbessern»); Grundlage: die Liste vom 25.11.2026 (Fehler 2, 3, 6, 8, 9 und Verbesserungen 14, 15)
 
 ## Was ist neu
 - Reiter «Jetzt»: Nach «Heute» kommen «Regen in den nächsten 3 Stunden» und «Die nächsten Stunden». Schneefallgrenze, Nebelgrenze und Temperaturen nach Höhe stehen in der eigenen Karte «Schnee, Nebel und Höhe» darunter (vorher mitten in der Karte «Heute»).
