@@ -214,6 +214,8 @@ test('mood, review with cloud and series, evening reminder, year book', async ({
   await page.locator('[data-tb-book]').click();
   expect((await down).suggestedFilename()).toBe('tagebuch-2026.pdf');
   await page.keyboard.press('Escape');
+  // the window closes with one step back in the history; a goto before that step is done is taken back by it (the page stays on the diary)
+  await page.waitForFunction(() => !history.state?.pgDialog);
 
   // the evening window: today has no entry, after 21:00 on another page
   await page.goto('./#/me');
