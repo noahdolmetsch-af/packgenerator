@@ -34,13 +34,13 @@ test('Live map: at the end of the route the arrival report shows, Later folds it
   await tap(page.locator('[data-live-start]'), info);
   await expect(page.locator('[data-live-full]')).toBeVisible();
   await expect(page.locator('[data-live-report]')).toHaveCount(0);
-  // ride along the line to its end, back and to the end again: the made-up line is only 370 km long on the ground (its km are scaled), so half of the route needs more than one pass
+  // ride along the line to its end, back and to the end again: the made-up line is only 370 km long on the ground (its km are scaled), so half of the route needs more than one pass; 30 points of 10 minutes per pass (the same speed as 120 points of 2.5 minutes, but a quarter of the waits: with 120 the desktop ran into the 90 s limit on the loaded night machines)
   let t = await page.evaluate(() => Date.now());
-  const steps = 120;
+  const steps = 30;
   const pass = [...Array(steps + 1).keys()].map((s) => s / steps);
   for (const f of [...pass.slice(1), ...pass.slice(1).reverse(), ...pass.slice(1)]) {
     const p = line[Math.round((line.length - 1) * f)];
-    t += 150_000;
+    t += 600_000;
     await page.clock.setFixedTime(t);
     await context.setGeolocation({ latitude: p[0], longitude: p[1], accuracy: 6 });
     await page.waitForTimeout(100);
