@@ -1,6 +1,6 @@
 # Packtag: Ein schneller zweiter Tipp auf eine andere Zeile zählt
 
-PR #NNNN · 05.12.2026 · Auftrag: Nachtlauf 05.12.2026, Fund 2 (Koordinator-Auftrag an den Thread «Packen nach Taschen am Bike ausbauen»)
+PR #2063 · 05.12.2026 · Auftrag: Nachtlauf 05.12.2026, Fund 2 (Koordinator-Auftrag an den Thread «Packen nach Taschen am Bike ausbauen»)
 
 ## Was ist neu
 - Auf dem Packtag haken zwei schnelle Tipps (unter 0,4 Sekunden) auf zwei verschiedene Zeilen jetzt beide ab. Vorher zählte der zweite nicht, wenn er auf der gleichen Stelle des Bildschirms landete wie der erste (`src/lib/pack/PackDay.svelte`, `tick()`).
