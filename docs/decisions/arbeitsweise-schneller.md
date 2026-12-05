@@ -8,4 +8,6 @@
 4. **Höchstens 4 Themen gleichzeitig:** Die anderen ruhen, ihre fertigen Pakete bleiben lokal. Ersetzt «6–10 Threads arbeiten gleichzeitig» (Block 4, «Grenzen»).
 5. **Kleinigkeiten entscheidet der Thread selbst:** Er meldet, was er gewählt hat, «Ändern» stoppt es; Fragen an Noah nur bei Daten, Kosten oder grossen Umbauten (Block 2). Ersetzt «Zuerst alles fragen, was man braucht, dann selbständig arbeiten».
 
+6. **Nachtlauf (Noah «1a 2a 3a» 05.12.2026 18:46, aus dem Wortlaut des Koordinators, die Nachricht selbst habe ich nicht):** Der Nachtlauf hat Vorrang wie eine Reparatur von main; der schnelle Nachtest nach dem Aktualisieren wird erst eingeschaltet, wenn der Nachtlauf grün ist (stand schon in Block 7); die Morgenmeldung bekommt die Zeile «seit N Nächten nicht grün». Er stand entgegen dem Gedächtnis nicht in `docs/regeln.md` (geprüft auf `main`).
+
 Eingetragen in `docs/regeln.md` (Block 2, 4, 7) und `CLAUDE.md`. Die Fragen hinter «1-5a» kenne ich aus Noahs angehängter Nachricht (die fünf Fragetexte stehen dort mit); die Erklärungen dazu kenne ich nur aus der Nachricht des Koordinators.
