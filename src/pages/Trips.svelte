@@ -217,6 +217,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   // Gesamttest 20.10.2026 B4: a pack draft whose trip stands in «Geplant» is not said twice; its card leads into Packen
   const draftInPlan = $derived(!!bandRow && planShown.some((r) => r.tripId === bandRow.tripId));
   const topBand = $derived(ride ?? (draftInPlan ? null : band));
+  const bandShown = $derived(!onRides && !!view && !view.empty && tours.band !== 'hidden' && !!topBand);
   // Paket D (Noah 18.10.2026 «1b»): on a phone «Schnell starten» is one line in the head of «Geplant» (where «New trip»
   // sits on a computer); a tap opens its buttons. So Touren stays within three phone screens (Handy kurz).
   let quickOpen = $state(false);
@@ -548,7 +549,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       <!-- Gesamttest 20.10.2026 Design 1: one head with at most one button; «Races» is a quiet link beside it -->
       {#if !onRides}<a class="btn btn-link racelink" href="#/race" data-to-races><Flag size={16} aria-hidden="true" />{t('Races')} ›</a>{/if}
       <!-- «Sitemap» Touren (Noah 24.11.2026 «K7»): with a planned tour, «On the way» is one tap away (its day overview of the next tour) -->
-      {#if !onRides && plan.length}<a class="btn btn-link racelink" href="#/ride" data-to-ontheway><Route size={16} aria-hidden="true" />{t('On the way')} ›</a>{/if}
+      <!-- the blue band under the head («On the way · day 2 of 3», with «Open On the way») says the same: then no second link here (Gesamttest 04.12.2026, Punkt 7) -->
+      {#if !onRides && plan.length && !bandShown}<a class="btn btn-link racelink" href="#/ride" data-to-ontheway><Route size={16} aria-hidden="true" />{t('On the way')} ›</a>{/if}
       <!-- «Knopf-Formen» (Noah 24.11.2026 «7»): three kinds in this row: the main action, the side actions as quiet text links (an outside page gets the arrow) -->
       <!-- Tourenplanung (Noah 30.11.2026 «1a»): the first question of a tour has one door: «Find a route» (own, suggestions, new) -->
       {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-routen onclick={() => (routeFinden = true)}><Route size={16} aria-hidden="true" />{t('Find a route')} ›</button>{/if}
@@ -558,7 +560,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     </div>
   </header>
   <!-- the band of the running trip («On the way · day n of m», or «Packing mode») comes first, right under the title -->
-  {#if !onRides && view && !view.empty && tours.band !== 'hidden' && topBand}
+  {#if bandShown}
     <PackBand band={topBand} extra={!ride && bandRow ? extraOf(bandRow) : ''} onhide={() => saveTours({ band: 'hidden' })} />
   {/if}
   <!-- «Ein Filter auf Touren» (Noah 26.11.2026 «Ja», «a»): one field and four buttons behind the title, they filter the list «Meine Touren» -->
@@ -851,6 +853,13 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+  /* Gesamttest 04.12.2026 Punkt 7: on a phone the quiet links are one tight row (Races, Find a route, Tour from komoot), the list starts higher */
+  @media (max-width: 700px) {
+    .ph-acts { gap: 0 4px; }
+    .ph-acts .racelink { padding: 0 2px; font-size: var(--fs-small); }
+    .ph-acts .racelink:not([data-to-komoot]) :global(svg) { display: none; } /* only the outside link keeps its arrow icon */
+    .ph { margin-bottom: var(--sp-3); }
   }
   .ph .title {
     margin: 0;
