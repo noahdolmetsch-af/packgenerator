@@ -1,4 +1,4 @@
-// Bereich: Training
+// Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
 import { handTicks } from '../src/lib/training/abgehakt.js';
 import { weekNumbers } from '../src/lib/training.js';

@@ -67,7 +67,6 @@ test('Haken mit Dauer zählt, eine Aufzeichnung derselben Sportart ersetzt ihn, 
   await expect(done(page)).toContainText('1:30 Std');
   await expect(page.locator('[data-ws-hand]')).toHaveText(T('of which {n} h only ticked off').replace('{n}', '1:30'));
   if (SHOTS) {
-    await page.waitForTimeout(500);
     await page.screenshot({ path: `${SHOTS}/abgehakt-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
 
