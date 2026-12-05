@@ -19,6 +19,7 @@ import { PEOPLE_KEY as ALLTAG_PEOPLE_KEY } from './alltag.js';
 import { WEIGHT_KEY as ENTRIES_KEY, entriesOf, withEntry, cleanKg } from './weight.js';
 import { dreamEntry, DREAM_Q } from './tagebuch/traum.js';
 import { readLite } from './actlite.js';
+import { OUTDOOR_KEY, outdoorOf, runningToday } from './outdoor.js';
 
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
@@ -56,7 +57,7 @@ export function abQuery(today) {
     calFrom.setUTCDate(calFrom.getUTCDate() - 7);
     const calTo = new Date(`${today}T00:00:00Z`);
     calTo.setUTCDate(calTo.getUTCDate() + 1);
-    const [cfg, snooze, answers, weight, checks, health, dataCfg, acts, sport, place, saved, gEvents, gTasks, tickLog, flowActs, weeklog] = await Promise.all([
+    const [cfg, snooze, answers, weight, checks, health, dataCfg, acts, sport, place, saved, gEvents, gTasks, tickLog, flowActs, weeklog, outdoorOn] = await Promise.all([
       db.settings.get(AB_KEY),
       db.settings.get(AB_SNOOZE_KEY),
       db.abAnswers.where('day').aboveOrEqual(from.toISOString().slice(0, 10)).toArray(),
@@ -78,9 +79,11 @@ export function abQuery(today) {
       db.flowLog ? db.flowLog.where('day').aboveOrEqual(actFrom.toISOString().slice(0, 10)).toArray().catch(() => []) : [],
       db.flowActs ? db.flowActs.toArray().catch(() => []) : [],
       db.settings.get(WEEKLOG_KEY),
+      // «One Draussen value» (Noah 03.12.2026 «1-5a»): while the challenge runs, its minutes are the answer to «How long outdoors?», so the question is not asked
+      db.settings.get(OUTDOOR_KEY).then((r) => runningToday(outdoorOf(r?.value), today)).catch(() => false),
     ]);
     const wx = usable(place?.value ?? null, saved, Date.now()) ? (saved.days ?? []).find((d) => d.date === today) ?? null : null;
-    return { wx, cal: { used: gEvents.length > 0, events: gEvents }, tasks: { used: gTasks.length > 0, open: gTasks.filter((x) => !x.done && !x.parent && x.due) }, cfg: cfg?.value ?? null, stored: !!cfg, snooze: snooze?.value ?? {}, answers, weightG: weight?.value ?? null, checks, health, acts, sport, ticks: tickDays({ log: tickLog, flowActs, weeklog: weeklog?.value ?? null, today }), dataCfg: dataCfg?.value ?? null };
+    return { wx, cal: { used: gEvents.length > 0, events: gEvents }, tasks: { used: gTasks.length > 0, open: gTasks.filter((x) => !x.done && !x.parent && x.due) }, cfg: outdoorOn ? { ...(cfg?.value && typeof cfg.value === 'object' ? cfg.value : {}), auto: ['natur.draussen'] } : cfg?.value ?? null, stored: !!cfg, snooze: snooze?.value ?? {}, answers, weightG: weight?.value ?? null, checks, health, acts, sport, ticks: tickDays({ log: tickLog, flowActs, weeklog: weeklog?.value ?? null, today }), dataCfg: dataCfg?.value ?? null };
   });
 }
 
@@ -94,7 +97,8 @@ export async function ensureConfig(now = stampOf()) {
     await db.settings.put({ key: AB_KEY, value: { since: now, q: {}, own: [] } });
   });
 }
-export const saveConfig = (cfg) => db.settings.put({ key: AB_KEY, value: plain(configOf(cfg)) });
+// `auto` (questions the app does not ask right now, e.g. «How long outdoors?» while the challenge runs) is never stored
+export const saveConfig = (cfg) => db.settings.put({ key: AB_KEY, value: plain((({ auto, ...rest }) => rest)(configOf(cfg))) });
 export const saveDataCfg = (value) => db.settings.put({ key: DATA_KEY, value: plain(value ?? {}) });
 export const saveSnooze = (snooze) => db.settings.put({ key: AB_SNOOZE_KEY, value: plain(snooze ?? {}) });
 

@@ -104,6 +104,11 @@
    * a grid over the dot, where neither a thing to tap nor a letter may lie.
    */
   function free(b) {
+    return boxFree(b) && dotFree(b);
+  }
+
+  /** The five points of the 44 px box: no bar or window on top, nothing to tap. */
+  function boxFree(b) {
     const view = (px, py) => [px - scrollX, py - scrollY];
     for (const [px, py] of [
       [b.x + b.w / 2, b.y + b.h / 2],
@@ -119,6 +124,12 @@
       if (!top.closest('main')) return false; // a bar or a window on top
       if (top.closest(TAP)) return false;
     }
+    return true;
+  }
+
+  /** The 30 px dot in the box: no thing to tap and no letter under it (the dot alone is what the eye sees). */
+  function dotFree(b) {
+    const view = (px, py) => [px - scrollX, py - scrollY];
     const inset = (b.w - (b.w * 30) / 44) / 2;
     const [x0, y0] = view(b.x + inset, b.y + inset);
     const x1 = x0 + b.w - 2 * inset;
@@ -164,7 +175,7 @@
       const lines = rects.filter((q) => q.width > 1).map((q) => ({ left: q.left + scrollX, right: q.right + scrollX, top: q.top + scrollY, bottom: q.bottom + scrollY }));
       let at = placePin(doc(r), doc(tr), w, free, 44 * z, lines); // the 44 px pin is 44 * z screen pixels wide while zoomed
       // Test «App aus einem Guss» F11: the star of a page always has its place, at the right end of the title row
-      if (!at && (f.view || found1.head)) at = titleRowPin(doc(tr), w, 44 * z, lines);
+      if (!at && (f.view || found1.head)) at = titleRowPin(doc(tr), w, 44 * z, lines, (b) => dotFree({ ...b, w: 44 * z, h: 44 * z }));
       if (at) next.push({ id: f.id, view: f.view, viewTitle: f.viewTitle, x: at.x / z, y: at.y / z });
     }
     marks = next;

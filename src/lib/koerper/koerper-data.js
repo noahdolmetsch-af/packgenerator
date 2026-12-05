@@ -1,8 +1,8 @@
 // The reading for the «Körper-Zeile» (koerper.js): the answer of the day from «Form und Erholung» once per day and page, the slider and the
-// notes of «Für heute» (tag/lage-lokal.js) and the places sent away. Never throws: on trouble there is no line.
+// notes of «Für heute» (tag/lage-lokal.js). Never throws: on trouble there is no line.
 import { readMut, readPasst, writeMut } from '../tag/lage-lokal.js';
 import { addDays } from '../health.js';
-import { zeileOf, noOf, sendAway, NO_KEY } from './koerper.js';
+import { zeileOf } from './koerper.js';
 
 let memo = { day: null, p: null };
 /** The whole «Form und Erholung» of the day, read once (the same value for every line of the page). */
@@ -32,20 +32,4 @@ export async function loadKoerper(day) {
   return zeile ? { zeile, parts: f?.ready?.parts ?? [], mut } : null;
 }
 
-export function readNo() {
-  try {
-    return noOf(localStorage.getItem(NO_KEY));
-  } catch {
-    return {};
-  }
-}
-export function writeNo(where, day) {
-  const next = sendAway(readNo(), where, day);
-  try {
-    localStorage.setItem(NO_KEY, JSON.stringify(next));
-  } catch {
-    /* the line just comes back after a reload */
-  }
-  return next;
-}
 export { writeMut };

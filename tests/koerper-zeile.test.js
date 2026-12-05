@@ -1,7 +1,8 @@
 // Bereich: Heute
 // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden): the one line with the body state. Fictional data only.
 import { describe, it, expect } from 'vitest';
-import { zeileOf, noOf, isAway, sendAway, standOf, SAYS, WHERES } from '../src/lib/koerper/koerper.js';
+import { zeileOf, standOf, SAYS, WHERES, CARD_OF } from '../src/lib/koerper/koerper.js';
+import { isAway, putAwayNj, NJ_CARDS } from '../src/lib/nichtjetzt/nichtjetzt.js';
 
 const DAY = '2026-12-02';
 
@@ -48,18 +49,18 @@ describe('Koerper-Zeile: Stand', () => {
   });
 });
 
-describe('Koerper-Zeile: Heute nicht', () => {
-  it('keeps each place on its own and only for the day', () => {
-    const no = sendAway({}, 'week', DAY);
-    expect(isAway(no, 'week', DAY)).toBe(true);
-    expect(isAway(no, 'tour', DAY)).toBe(false);
-    expect(isAway(no, 'week', '2026-12-03')).toBe(false);
-    expect(isAway(sendAway(no, 'tour', DAY), 'week', DAY)).toBe(true);
-  });
-  it('reads stored text and drops what is not a place with a day', () => {
-    expect(noOf('{"week":"2026-12-02","tour":5,"x":"2026-12-02"}')).toEqual({ week: DAY });
-    expect(noOf('kaputt')).toEqual({});
-    expect(noOf(null)).toEqual({});
+describe('Koerper-Zeile: Nicht jetzt', () => {
+  it('has its own card of «Nicht jetzt» for each place', () => {
+    expect(Object.keys(CARD_OF)).toEqual(WHERES);
+    for (const w of WHERES) expect(NJ_CARDS[CARD_OF[w]]).toBeTruthy();
     expect(WHERES).toEqual(['week', 'tour', 'race', 'weather']);
+  });
+  it('keeps each place on its own: away on Woche, the tour stays', () => {
+    const rec = putAwayNj({}, CARD_OF.week, 'today', DAY);
+    expect(isAway(rec, CARD_OF.week, DAY)).toBe(true);
+    expect(isAway(rec, CARD_OF.tour, DAY)).toBe(false);
+    expect(isAway(rec, CARD_OF.week, '2026-12-03')).toBe(false);
+    expect(isAway(putAwayNj(rec, CARD_OF.tour, 'week', DAY), CARD_OF.week, DAY)).toBe(true);
+    expect(isAway(putAwayNj(rec, CARD_OF.race, 'never', DAY), CARD_OF.race, '2027-06-01')).toBe(true);
   });
 });

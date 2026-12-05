@@ -12,7 +12,7 @@
  */
 import { addDays, daysBetween } from '../flow.js';
 import { zonesWeek } from '../weekmore.js';
-import { dayOf as outdoorDay, outdoorOf, withWatch, isOutdoorSport } from '../outdoor.js';
+import { dayOf as outdoorDay, outdoorOf, withWatch, isOutdoorSport, goalFor } from '../outdoor.js';
 import { groupTodos } from '../merken.js';
 import { training } from '../flow/sportjahr.js';
 
@@ -186,7 +186,7 @@ export function outdoorYesterday({ yday, outdoor, activities, health, units = []
     if (!isOutdoorSport(`${u.sport ?? ''} ${name ?? ''}`)) continue;
     if (!names.includes(name)) names.push(name);
   }
-  return { min: x.total, goal: rec.goalMin, done: x.done, dayNo: daysBetween(rec.from, yday) + 1, total, streak, unmeasured: x.done ? [] : names };
+  return { min: x.total, goal: goalFor(rec, yday), done: x.done, dayNo: daysBetween(rec.from, yday) + 1, total, streak, unmeasured: x.done ? [] : names };
 }
 
 /** Idea 4, «Belastung gegen Plan»: planned minutes and kind, done minutes, and how many of them hard (zones 4 and 5, from the pulse of the activities). */

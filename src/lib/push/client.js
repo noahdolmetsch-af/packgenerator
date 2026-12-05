@@ -13,6 +13,7 @@ import { BUDGET_KEY, CALM_KEY, applyBudget, applyCalm } from '../ruhig/weniger.j
 import { INSPECT_RAIN } from '../inspect/inspect.js';
 import { PREFS_KEY as GRIFF_PREFS } from '../griff.js';
 import { loadHfvLimit } from '../home/hfv-data.js';
+import { homeForecast } from '../home-weather.js';
 import { outdoorActs } from '../outdoorquelle.js';
 import { REMIND_KEY, EVENING_IDS } from '../abfragen/erinnerung.js';
 
@@ -71,6 +72,8 @@ export async function readData() {
   const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind] = settings.map((r) => r?.value ?? null);
   // «Draussen» PR 2: today's activities (the daily reminder is left out once the day is reached)
   const todayActs = outdoor ? await outdoorActs(db, from, from).catch(() => []) : [];
+  // «Draussen» (Noah 03.12.2026 «1-5a»): the home forecast (saved copy) gives the reminder its dry window
+  const outdoorFc = outdoor && push?.kinds?.outdoor ? await homeForecast(db).catch(() => null) : null;
   // «Challenges» (Belongs to: Meditation): today's meditation minutes, so a day the sessions reached sends no reminder
   const medToday = Array.isArray(tagesziele) && tagesziele.some((c) => c?.link === 'meditation') ? await db.flowLog.where('actId').equals('meditation').and((l) => l.day === from).toArray().catch(() => []) : [];
   // «Wi gaht's»-Frage (Teil D): an evening question answered today sends no message today
@@ -78,7 +81,7 @@ export async function readData() {
   // «HFV in den Vordergrund»: the one limit of the morning message (not a value of a day)
   const hfvLimit = await loadHfvLimit(db, from).catch(() => null);
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
-  return { hfvLimit, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, medToday, momentDone: momentDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { hfvLimit, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */
