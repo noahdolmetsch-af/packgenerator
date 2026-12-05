@@ -39,7 +39,8 @@
     if (!text.trim()) return;
     const id = uid();
     const l = litres;
-    upd((cur) => addToList(cur, key, text, id, l) ?? {});
+    const tx = text; // the change is built later, inside the save: take the words now, before the field is emptied
+    upd((cur) => addToList(cur, key, tx, id, l) ?? {});
     text = '';
     litres = '';
   }
@@ -117,7 +118,7 @@
             <li>
               <label class="pls-chk">
                 <input type="checkbox" checked={l.on} onchange={(e) => { const checked = e.currentTarget.checked; upd((cur) => lightPatch(cur, l.id, checked)); }} />
-                <span class="pls-tx"><b>{l.name}</b><small>{t('{h} h on', { h: num(l.runH) })}{#if l.chargeH} · {t('charges {h} h', { h: num(l.chargeH) })}{/if}</small></span>
+                <span class="pls-tx"><b>{l.name}</b><small>{t('{h} h on', { h: num(l.runH) })}{#if l.chargeH}{' '}· {t('charges {h} h', { h: num(l.chargeH) })}{/if}</small></span>
               </label>
             </li>
           {/each}
@@ -267,12 +268,14 @@
     grid-column: 2;
   }
   .pls-sum {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 6px;
     color: var(--ink-2);
     font-size: var(--fs-label);
+    overflow-wrap: break-word;
+  }
+  .pls-sum :global(svg) {
+    display: inline;
+    vertical-align: -2px;
+    margin-right: 6px;
   }
   .pls-warn {
     display: flex;
