@@ -3,7 +3,7 @@ export default {
   title: 'Your questions: what is open today comes first',
   lead: 'The page «Your questions» starts with what is still open today and what your answers show; the settings come below.',
   points: [
-    { text: 'On top: «Still open today» with «Start» (or «Answered today» with your values); then what your answers show', go: { href: '#/me/abfragen', steps: [{ sel: '[data-ab-today]' }] } },
+    { text: 'On top: «Still open today» with «Start» (or «Answered today» with your values); then what your answers show', go: null },
     { text: 'Below that, under «Your questions»: edit questions, create your own and the areas', go: { href: '#/me/abfragen', steps: [{ sel: '[data-ab-questions]' }] } },
     { text: '«The app asks you» is a closed line now; one tap opens all rules', go: { href: '#/me/abfragen', steps: [{ sel: '[data-datenfragen] > summary' }] } },
   ],
