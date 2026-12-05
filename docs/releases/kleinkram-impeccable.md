@@ -1,6 +1,6 @@
 # Drei kleine Aufräumarbeiten
 
-PR #<Nummer> · 04.12.2026 · Auftrag: Noah «1a 2a 3a» (Thread «Merken und Kleinkram aufräumen»), Punkte 8, 9 und 12 des impeccable-Gesamttests
+PR #2055 · 04.12.2026 · Auftrag: Noah «1a 2a 3a» (Thread «Merken und Kleinkram aufräumen»), Punkte 8, 9 und 12 des impeccable-Gesamttests
 
 ## Was ist neu
 - **Ich › Wartet auf dich** (`src/pages/Me.svelte`): «Backup: noch keins» und «Daten noch nicht gesichert» sind eine Zeile mit den Knöpfen «Backup speichern» und «Daten behalten». Der erklärende Satz sagt jetzt: «alles liegt nur auf diesem Gerät, und der Browser darf es löschen, wenn der Platz knapp wird».
