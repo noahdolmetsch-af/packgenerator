@@ -4,14 +4,14 @@
    * done, how many units are ticked, the week star, the race (once) and what TrainingPeaks or the team dates add. Everything else
    * (your training goal with its form, a goal that ended, the way to the weekly plan, the past weeks) is behind «Details», closed.
    *
-   * title: «This week»; planned: «18 h»; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; ticked: { a, b, quietA, quietB } or null;
+   * title: «This week»; planned: «18 h»; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; handNote: «of which 1:20 h only ticked off» or '' (Noah 05.12.2026 «3a»); ticked: { a, b, quietA, quietB } or null;
    * star: every unit ticked; streak: weeks in a row with a star; lines: more sentences (strings); race: { href, text } or null;
    * kurs: the quiet «On course?» line of the hours goal (always visible); children: the content of «Details»; open (bindable): whether «Details» is open.
    */
   import { ChevronRight, Star } from '@lucide/svelte';
   import { t, tn } from '../../i18n.svelte.js';
 
-  let { title = '', planned = '', goal = '', pct = 0, done = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, open = $bindable(false), children } = $props();
+  let { title = '', planned = '', goal = '', pct = 0, done = '', handNote = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, open = $bindable(false), children } = $props();
 </script>
 
 <section class="card ws" aria-labelledby="ws-h" data-section="week-status">
@@ -22,7 +22,7 @@
   <div class="nums">
     <div><span class="k">{t('Planned')}</span><span class="v num" data-ws-planned><b>{planned}</b>{#if goal}<span class="gl">{t('Goal {n}', { n: goal })}</span>{/if}</span></div>
     {#if goal}<span class="bar" role="img" aria-label={t('{n} percent of the goal', { n: pct })}><i style="width:{pct}%"></i></span>{/if}
-    {#if done}<div><span class="k">{t('Done|week')}</span><span class="v num" data-ws-done><b>{done}</b></span></div>{/if}
+    {#if done}<div><span class="k">{t('Done|week')}</span><span class="v num" data-ws-done><b>{done}</b>{#if handNote}<span class="gl" data-ws-hand>{handNote}</span>{/if}</span></div>{/if}
   </div>
   {#if ticked}
     <p class="tk num" data-ws-ticked>{t('Ticked off {a} of {b} units', { a: ticked.a, b: ticked.b })}</p>
@@ -73,10 +73,12 @@
   }
   .v {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--sp-2);
+    gap: 0 var(--sp-2);
   }
   .v b {
+    white-space: nowrap;
     font-size: var(--fs-sub);
   }
   .gl {
