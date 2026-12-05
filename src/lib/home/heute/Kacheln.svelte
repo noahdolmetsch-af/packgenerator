@@ -172,7 +172,7 @@
 {:else if x.id === 'vo2max'}<Vo2Tile {today} isnew={newTile('vo2max')} />
 {:else if x.id === 'values'}<DataWidget idp="hdw" />
 {:else if x.id === 'week'}<WeekTile {today} rides={$ridesQ ?? []} isnew={newTile('week')} />
-{:else if x.id === 'month'}<MonthTile {today} rides={$ridesQ ?? []} isnew={newTile('month')} />
+{:else if x.id === 'month'}<MonthTile {today} rides={$ridesQ ?? []} ridesReady={$ridesQ !== undefined} isnew={newTile('month')} />
 {:else if x.id === 'nextms'}<NextMsTile {bikes} {tripsDone} isnew={newTile('nextms')} />
 {:else if x.id === 'strava'}<StravaTile isnew={newTile('strava')} />
 {:else if x.id === 'balance'}<BalanceTile {today} size={x.size} isnew={newTile('balance')} {bikes} {tripsDone} big />
