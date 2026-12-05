@@ -415,6 +415,7 @@ const LISTED_HOME = {
   'f.contracts': '#/me/alltag',
   'f.people': '#/me/alltag',
   'f.cook': '#/me/alltag',
+  'f.hoeren': '#/hoeren',
   'f.search': '#/',
   'f.inbox': '#/inbox',
   'f.notelinks': '#/notes?open=:note',

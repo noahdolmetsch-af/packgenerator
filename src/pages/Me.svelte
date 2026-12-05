@@ -42,7 +42,7 @@
   import Seg from '../lib/ui/Seg.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
-  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Search as SearchIcon } from '@lucide/svelte';
+  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, Search as SearchIcon } from '@lucide/svelte';
   import { wide } from '../lib/media.svelte.js';
   import QuickLinks from '../lib/ui/QuickLinks.svelte';
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
@@ -478,6 +478,14 @@
             <a class="ich-row" href="#/kurse" data-me-row="kurse">
               <span class="ich-ib"><TrendingUp size={20} aria-hidden="true" /></span>
               <span class="ich-m"><b>{t('Kursblick')}</b><small>{t('Gold and the SMI, with the close of the day before')}</small></span>
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <!-- «Hören» (Noah 05.12.2026 «2a»): the podcast library is a place under Ich -->
+            <a class="ich-row" href="#/hoeren" data-me-row="hoeren">
+              <span class="ich-ib"><Headphones size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Listen|place')}</b><small>{t('New podcast episodes for the topics of your app')}</small></span>
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </a>
           </li>
