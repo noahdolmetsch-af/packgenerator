@@ -149,10 +149,13 @@
         </ul>
       </fieldset>
       <!-- E2-005: the message stands next to «Save» (before: above the form, out of sight with a long gear list) -->
-      {#if problem}<p class="err wide" role="alert">{problem}</p>{/if}
-      <div class="foot wide">
-        <button type="button" class="btn" onclick={() => (form = null)}>{t('Cancel')}</button>
-        <button type="submit" class="btn hi">{t('Save')}</button>
+      <!-- the message and the buttons stand together at the bottom edge while the long form scrolls, so the message never pushes «Save» out of the window -->
+      <div class="end wide">
+        {#if problem}<p class="err" role="alert">{problem}</p>{/if}
+        <div class="foot">
+          <button type="button" class="btn" onclick={() => (form = null)}>{t('Cancel')}</button>
+          <button type="submit" class="btn hi">{t('Save')}</button>
+        </div>
       </div>
     </form>
   {/if}
@@ -334,6 +337,23 @@
   }
   .s input {
     flex: 1;
+  }
+  .end {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    gap: 8px;
+    padding: 8px 0;
+    background: var(--paper);
+  }
+  @media (max-width: 599px) {
+    .end {
+      bottom: calc(62px + env(safe-area-inset-bottom));
+    }
+  }
+  .end .err {
+    margin: 0;
   }
   .foot {
     display: flex;
