@@ -11,10 +11,12 @@
   import { withStravaRides, waitingThisMonth, bikeActs } from '../kmbook.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
-  let { today, rides = [], isnew = false } = $props();
+  let { today, rides = [], ridesReady = true, isnew = false } = $props();
   // v0.121.0 (Noah «1a»): the counted Strava rides count too, a ride uploaded as a file once
   const kmQ = liveQuery(() => db.kmBook.toArray());
   const actQ = liveQuery(() => bikeActs(db));
+  // all three sources have answered: before that the tile counts what it has so far (a short 0), `data-month-ready` lets a test wait for the real number
+  const ready = $derived(ridesReady && $kmQ !== undefined && $actQ !== undefined);
   const m = $derived(monthKm(withStravaRides(rides, $kmQ ?? [], $actQ ?? []), today));
   // 0.136.0: Strava rides without a bike count after «Passt»; the tile says how many still wait
   const waiting = $derived(waitingThisMonth($kmQ ?? [], today));
@@ -23,7 +25,7 @@
   const prevMonth = $derived(new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15, 12)).toLocaleDateString(locale(), { month: 'long', timeZone: 'UTC' }));
 </script>
 
-<a class="mo surf" href="#/debrief/ride" aria-labelledby="mo-h" data-section="month">
+<a class="mo surf" href="#/debrief/ride" aria-labelledby="mo-h" data-section="month" data-month-ready={ready ? '' : undefined}>
   <TileHead icon={Bike} id="mo-h" title={t('Bike in {month}', { month })} {isnew} />
   <p class="big num"><b>{num(m.km)}</b> km{#if m.pct != null}<span class="ch" class:down={m.pct < 0}>{m.pct >= 0 ? '▲' : '▼'} {num(Math.abs(m.pct))} %</span>{/if}</p>
   {#if m.pct != null}<p class="cmp" data-month-cmp>{t('Same days in {month}: {km} km', { month: prevMonth, km: num(m.before) })}</p>{/if}
