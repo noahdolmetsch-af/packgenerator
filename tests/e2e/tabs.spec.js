@@ -3,6 +3,7 @@
 // page where a full bag jumps to the next one; quick notes on the way go straight into the debrief;
 // the debrief is one page (0 exceptions = 1 tap); weather changes show their reason and an Undo per row.
 // Fictional fixture plus test_data_gtp_ items; nothing outside the preview server.
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
 import { endToDebrief } from './ending.js';
@@ -156,7 +157,7 @@ test('Pack: a full bag jumps to the next one by itself', async ({ page, context 
   await expect(done.locator('[data-bag-ring] .rn svg')).toHaveCount(1);
   await expect(done.locator('.bagh')).toHaveAttribute('aria-expanded', 'false');
   // The current bag's rows are a thumb high.
-  expect((await cur.locator('ul.items button').first().boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await cur.locator('ul.items button').first().boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await noSideScroll(page);
 });
 

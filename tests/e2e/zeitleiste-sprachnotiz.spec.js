@@ -1,6 +1,7 @@
 // Noah 27.10.2026 «1a 2a»: the voice notes of a trip in the Rückblick timeline, played where they were spoken.
 // A note with its voice note and a «Hier bin ich» place with one. German UI, phone 390 and desktop 1440,
 // fictional data (sn2x-fixture.js plus test_data_ voice notes).
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -73,7 +74,7 @@ test('voice notes in the Rückblick timeline: play where spoken', async ({ page,
   await expect(b2).toContainText(T('Play'));
   // phone: the buttons are big enough to tap, and nothing scrolls sideways
   const box = await b1.boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(await tapMin(page));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   if (process.env.ZLSN_SHOTS) {
     await place.scrollIntoViewIfNeeded();

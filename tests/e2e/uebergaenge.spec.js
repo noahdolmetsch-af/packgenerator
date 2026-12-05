@@ -4,6 +4,7 @@
 // the back key closing dialogs first, and «Weitermachen» on Today jumping into the right step.
 // Fictional data only (tests/e2e/fixture.json, test_data_gtp_ records). Labels come from the app's
 // German texts (src/lib/i18n/de), the button names from phase.js.
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
 import { endMenu } from './ending.js';
@@ -349,7 +350,7 @@ test('the kit: soft 44 px buttons, the empty card with its picture, confetti onc
   const look = await btn.evaluate((el) => ({ r: getComputedStyle(el).borderTopLeftRadius, h: el.getBoundingClientRect().height }));
   // UI-Grundlagen (Noah 20.10.2026, changed on purpose): buttons are round, the corner comes from --r-btn
   expect(look.r).toBe(R_BTN);
-  expect(look.h).toBeGreaterThanOrEqual(44);
+  expect(look.h).toBeGreaterThanOrEqual(await tapMin(page));
 
   await page.evaluate((id) => localStorage.setItem('pack.currentTrip', id), ID('Alpen'));
   await go(page, '#/pack?day');

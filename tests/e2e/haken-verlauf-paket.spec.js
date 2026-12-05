@@ -1,6 +1,7 @@
 // Bereich: Auswerten und Analyse
 // Paket «Haken-Verlauf» (Noah 29.11.2026): the list with day, time and device, «Woher kommt die Zahl?», the self-test, «Von selbst zählen».
 // German, phone + desktop, fictional ticks, the clock on Friday 9 October 2026.
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { D0, TODAY, addDays, put } from './aktiv-fixture.js';
@@ -63,7 +64,7 @@ test('Liste: every tick with day, time and where it came from; weeks fold; the g
   await press(old, info);
   await expect(list.locator('[data-hv-tick="test_hvp_e"]')).toBeVisible();
   await expect(old).toHaveAttribute('aria-expanded', 'true');
-  expect((await old.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await old.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await press(old, info);
   await expect(list.locator('[data-hv-tick="test_hvp_e"]')).toHaveCount(0);
   // the choice stays after a reload; back to the grid
@@ -94,7 +95,7 @@ test('Liste: «Show all» brings the older ticks in months, closed; a Strava tic
   await expect(list.locator('[data-hv-tick="test_hvp_o1"]')).toHaveCount(0);
   const all = list.locator('[data-hl-alles]');
   await expect(all).toHaveAttribute('data-hl-alles', 'off');
-  expect((await all.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await all.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await press(all, info);
   await expect(all).toHaveAttribute('data-hl-alles', 'on');
   const months = list.locator('[data-hl-month]');
@@ -121,7 +122,7 @@ test('Woher kommt die Zahl?: a tap on a sentence lists the ticks behind it, the 
   const errors = await open(page, context, './#/auswerten/woche', { flowLog });
   const sentence = page.locator('[data-tw-belege="day"]');
   await expect(sentence).toBeVisible();
-  expect((await sentence.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await sentence.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await press(sentence, info);
   const sheet = page.locator('[data-belege-sheet="day"]');
   await expect(sheet).toBeVisible();
@@ -180,7 +181,7 @@ test('Von selbst: clear watch workouts count by themselves, can be seen in the l
   await expect(rules).toBeVisible();
   await expect(rules.locator('[data-fz-rule="gym"]')).toContainText(T('counts for «{name}»').replace('{name}', 'Gym'));
   const stop = page.locator('[data-fz-stop="gym"]');
-  expect((await stop.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await stop.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   // the list says where the ticks came from
   await page.goto('./#/auswerten/woche');
   await ready(page);

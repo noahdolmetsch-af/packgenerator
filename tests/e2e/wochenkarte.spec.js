@@ -1,6 +1,7 @@
 // «Wochenrückblick» card on Heute (Noah 10.11.2026 «1b»): Sunday 17:00 to Monday 12:00, three numbers, the tasks that
 // slide to Monday, three buttons. Fictional data only; the clock stands on Sunday 15 November 2026, 18:30 (Zürich).
 // SHOTS=<folder> saves pictures.
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { put } from './aktiv-fixture.js';
@@ -53,7 +54,7 @@ test('on Sunday evening Heute shows the week in three numbers and what slides to
   } else await expect(card.locator('[data-wk-news]')).toHaveCount(0);
   for (const sel of ['[data-wk-go]', '[data-wk-plan]', '[data-wk-today]']) {
     const box = await card.locator(sel).boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(await tapMin(page));
   }
   if (process.env.SHOTS) {
     await page.waitForTimeout(1200);

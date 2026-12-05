@@ -73,7 +73,7 @@ test('a) the columns, Tour and Zustand stay, «Spalten» with its reset, a card 
 
   if (!phone) {
     // all columns at first (answer 2: Wetter, Temp. and Max. Puls too), Velo as its type only (3b)
-    await expect(table.getByRole('columnheader')).toHaveText([T('Trip'), T('State|trip'), ...COLS.map((c) => T(c.head)), T('Open')]);
+    await expect(table.getByRole('columnheader')).toHaveText([T('Trip'), T('State|trip'), ...COLS.map((c) => T(c.head)), T('Open'), T('More')]);
     const cells = row.locator('td.col');
     await expect(cells).toHaveText(['148', '2’210', moving, hm(herbstRides.reduce((s, r) => s + r.totalH, 0)), /^\d+\.\d$/, String(herbstHeart.avg), String(herbstHeart.max), T('Gravel bike'), T('Rain day {n}', { n: 2 }), '4–15°', '–']);
     // the table scrolls sideways inside its card; Tour and Zustand stay where they are
@@ -136,7 +136,7 @@ test('a) the columns, Tour and Zustand stay, «Spalten» with its reset, a card 
   await expect(dlg.getByRole('checkbox', { name: T('Weather'), exact: true })).toBeChecked();
   await expect(dlg.getByRole('checkbox', { name: T('Ø heart rate'), exact: true })).toBeChecked();
   await dlg.getByRole('button', { name: T('Done') }).click();
-  if (!phone) await expect(table.getByRole('columnheader')).toHaveCount(COLS.length + 3);
+  if (!phone) await expect(table.getByRole('columnheader')).toHaveCount(COLS.length + 4); // Trip, Zustand, Öffnen, Mehr plus the columns
   else await expect(row.locator('td.pc')).toContainText(T('Ø heart rate'));
   // without Strava details the comment is «–» (the Training PR brings them)
   await expect(page.getByRole('button', { name: T('Load comment') })).toHaveCount(0);

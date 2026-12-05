@@ -2,6 +2,7 @@
 // the debrief in two columns, the saved debrief, Rückblick, Gelernt, Dein Tempo, Logbuch, Vergangene Touren,
 // Fahrten and one ride. Fictional fixture (test_data_gtp_), German, phone + desktop, no horizontal scroll,
 // 44 px tap targets.
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -40,18 +41,19 @@ async function fits(page, info) {
 }
 
 /**
- * The new rows, chips, path links and buttons are at least 44 px high. A small button (`.btn.sm`) is 44 px only on a
+ * The new rows, chips, path links and buttons are at least --tap high (44 px on touch, 36 px with a mouse). A small button (`.btn.sm`) is 44 px only on a
  * touch screen (app.css `pointer: coarse`, plus an invisible tap area); with a mouse it is meant to be 32 px, so it
  * counts only where the page has a coarse pointer.
  */
 async function targets(page) {
-  const small = await page.evaluate(() =>
+  const min = (await tapMin(page)) - 0.5; // 44 px on touch, 36 px with a mouse (--tap)
+  const small = await page.evaluate((min) =>
     [...document.querySelectorAll('main a.rv-row, main button.rv-row, main label.rv-row, main .rv-chip, main .crumb a, main label.btn, main a.btn, main button.btn')]
       .filter((el) => el.offsetParent !== null)
       .filter((el) => !el.matches('.btn.sm') || matchMedia('(pointer: coarse)').matches)
       .map((el) => ({ h: el.getBoundingClientRect().height, text: el.textContent.trim().slice(0, 40) }))
-      .filter((x) => x.h < 43.5),
-  );
+      .filter((x) => x.h < min),
+  min);
   expect(small).toEqual([]);
 }
 

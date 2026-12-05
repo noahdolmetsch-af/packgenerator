@@ -49,9 +49,15 @@ test('Wochenplan: a Recovery Day from TrainingPeaks stays free, the plan says so
   await page.goto('./#/flow/training');
   await ready(page);
   // a day with a free unit of the plan (ids with # are the free ones, with @ the fixed ones)
-  const days = await page.locator('[data-section="week-plan"] li[data-day]').evaluateAll((els) => els.map((el) => [el.getAttribute('data-day'), el.querySelectorAll('[data-unit*="#"]').length]));
-  const date = days.find(([, n]) => n > 0)?.[0];
-  expect(date).toBeDefined();
+  // the suggestions of the plan come into the days a moment after the page: wait for a day that has a free unit
+  let date;
+  await expect
+    .poll(async () => {
+      const days = await page.locator('[data-section="week-plan"] li[data-day]').evaluateAll((els) => els.map((el) => [el.getAttribute('data-day'), el.querySelectorAll('[data-unit*="#"]').length]));
+      date = days.find(([, n]) => n > 0)?.[0];
+      return date;
+    }, { message: 'a day with a free unit of the plan' })
+    .toBeDefined();
   await shot(page, info, 'recovery-vorher');
   await seed(page, [['settings', { key: 'training.plan', value: { sessions: [], rest: [date] } }]]);
   await page.reload();

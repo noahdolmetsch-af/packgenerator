@@ -60,10 +60,12 @@ test('Ich › Darstellung: font, colour world, size and light, kept after a relo
   // vh and vw are divided back (scripts/viewport-zoom.mjs), so a sheet stays inside the screen while zoomed
   expect(await page.evaluate(() => [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => r.cssText.includes('vh / var(--ui-zoom')); } catch { return false; } }))).toBe(true);
   const gap = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sp-4')));
-  expect(await gap()).toBe(16);
+  // 16 px on touch, one step tighter (14 px) with a mouse in a wide window (Mausmodus, app.css)
+  const base = info.project.name === 'phone' ? 16 : 14;
+  expect(await gap()).toBe(base);
   await page.getByRole('switch', { name: new RegExp(T('Compact|size')) }).check();
   await expect(html).toHaveAttribute('data-dense', '1');
-  expect(await gap()).toBeLessThan(16);
+  expect(await gap()).toBeLessThan(base);
 
   // dark stays possible, also for the new worlds (Noah 1a)
   await page.getByRole('group', { name: T('Light or dark') }).getByRole('button', { name: T('Dark|theme') }).click();

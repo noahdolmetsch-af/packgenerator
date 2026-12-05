@@ -8,6 +8,7 @@
 // PLACEMENT: the tests marked [needs placement] need the map worker to put <PoiPanel> into src/pages/Live.svelte
 // (#/live and #/live/<trip>). The test marked [no placement] runs today (OfflineBox → PoiKeepAlong).
 // Fictional data only (test_data_gtp_ names). Every outside request is mocked or blocked (openHome).
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 
@@ -78,7 +79,7 @@ test('places around me: chips, one query per tap, list nearest first, Navigate, 
   const overflow = await chips.evaluate((e) => getComputedStyle(e).overflowX);
   expect(overflow).toBe('auto');
   await noSideways(page, 'chips');
-  for (const b of await chips.locator('[data-poi-chip]').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const b of await chips.locator('[data-poi-chip]').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
 
   // two chips tapped fast: one query with both kinds; «Around me» 10 km by default
   // both taps in the same moment, so a slow test machine cannot pull them apart past the 600 ms wait
@@ -273,7 +274,7 @@ test('an own radius: typed, checked, used for the query and remembered', async (
   expect(st.calls.at(-1)).toContain('around:10000');
   const own = panel.locator('[data-poi-radius-own]');
   await expect(own).toBeVisible();
-  expect((await own.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await own.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   // out of range: a line says what fits, nothing is asked
   await own.fill('80');
   await own.press('Enter');
