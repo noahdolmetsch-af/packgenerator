@@ -3,6 +3,7 @@
 // 1. «…» of an own group › «Umbenennen»: the heading and the document change; «Rückgängig» takes it back.
 // 2. The default «Importierte PDF» can be renamed (only «Umbenennen», no «Löschen»).
 // 3. «…» › «Löschen» asks once, keeps the document (back in the default group); «Rückgängig» restores.
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { v048File } from './v048-fixture.js';
@@ -52,7 +53,7 @@ test('Me - Documents: rename and delete a group, with Undo; no document is lost'
   // 1. rename an own group, then Undo, then again
   const travel = T('Travel|docs'); // «Reisen», not the bike's «Federweg»
   await expect(main.getByRole('heading', { level: 2, name: travel })).toBeVisible();
-  await expect(page.getByRole('button', { name: T('More for the group {name}', { name: travel }) })).toHaveCSS('min-height', /^(4[4-9]|[5-9]\d)/);
+  await expect(page.getByRole('button', { name: T('More for the group {name}', { name: travel }) })).toHaveCSS('min-height', `${await tapMin(page)}px`);
   const form = await renameGroupVia(page, travel, 'Ferien Muster');
   await expect(form).toHaveCount(0);
   await expect(main.getByRole('heading', { level: 2, name: 'Ferien Muster' })).toBeVisible();
@@ -76,7 +77,7 @@ test('Me - Documents: rename and delete a group, with Undo; no document is lost'
   await expect(items.first()).toContainText(T('Rename'));
   await items.first().click();
   const rn = page.locator('[data-group-rename]');
-  for (const b of await rn.getByRole('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const b of await rn.getByRole('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await rn.getByLabel(T('New name of the group')).fill('Scans Muster');
   await rn.getByRole('button', { name: T('Save'), exact: true }).click();
   await expect(main.getByRole('heading', { level: 2, name: 'Scans Muster' })).toBeVisible();

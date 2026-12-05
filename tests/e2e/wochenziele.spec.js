@@ -1,5 +1,6 @@
 // «Eigene Wochenziele» (Noah 05.11.2026, Aktiv 4b): own goals for Monday to Sunday with a bar each; add, change, reorder, delete
 // (with Undo). German UI, fictional data, phone + desktop. SHOTS=<folder> saves screenshots.
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -105,12 +106,12 @@ test('WG-4 ways: a week goal and a ring row lead to their value in Analyse (44 p
   const med = card.locator('[data-wg-way="act:meditation"]');
   await expect(med).toHaveAttribute('href', '#/auswerten/analyse/act%3Ameditation?zeit=w');
   await expect(card.locator('[data-wg-way="km"]')).toHaveAttribute('href', '#/auswerten/analyse/km%3Abike?zeit=w');
-  expect((await med.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await med.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await expect(med.locator('[data-wg-line]')).toHaveText('1× von 2×');
   // a ring with one sport is a way, a ring with several folds open (2a)
   const rings = page.locator('[data-ring-way], [data-ring-fold]');
   await expect(rings).toHaveCount(3);
-  for (const r of await rings.all()) expect((await r.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const r of await rings.all()) expect((await r.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   for (const r of await page.locator('[data-ring-way]').all()) expect(await r.getAttribute('href')).toMatch(/^#\/(auswerten\/analyse\/act%3A[^/]+\?zeit=w|flow\/auswertung)$/);
   const fold = page.locator('[data-ring-fold]').first();
   await expect(fold).toHaveAttribute('aria-expanded', 'false');
@@ -119,7 +120,7 @@ test('WG-4 ways: a week goal and a ring row lead to their value in Analyse (44 p
   const sports = page.locator('[data-ring-parts] [data-ring-part]');
   expect(await sports.count()).toBeGreaterThanOrEqual(2);
   for (const r of await sports.all()) {
-    expect((await r.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await r.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
     expect(await r.getAttribute('href')).toMatch(/^#\/auswerten\/analyse\/act%3A[^/]+\?zeit=w$/);
   }
   await expect(page.locator('[data-ring-all]').first()).toHaveAttribute('href', '#/auswerten/sportjahr');

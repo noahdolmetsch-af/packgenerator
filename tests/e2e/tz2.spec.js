@@ -3,6 +3,7 @@
 // and makes it planned again (with Undo), and a trip whose date passed without an end asks «Bist du
 // gefahren?» in its header and on Heute. Fictional fixture (test_data_gtp_), German, phone + desktop, no
 // horizontal scroll. Which trip is in which state comes from the app's own rule (src/lib/tripstate.js).
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -174,7 +175,7 @@ test('Heute: «Rückblick ausfüllen» and «Bist du gefahren?» with Ja · Nich
   await expect(ask.locator('.tst')).toHaveAttribute('data-state', 'done');
   const yes = ask.getByRole('button', { name: T('Yes|rode'), exact: true });
   const no = ask.getByRole('button', { name: T('Not ridden|answer') });
-  for (const b of [yes, no]) expect((await b.boundingBox()).height, '44 px target').toBeGreaterThanOrEqual(44 - 0.5);
+  for (const b of [yes, no]) expect((await b.boundingBox()).height, '44 px target').toBeGreaterThanOrEqual((await tapMin(page)) - 0.5);
   expect(await wide(page)).toBeLessThanOrEqual(0);
   await no.click();
   await expect(imp.locator('li[data-row="ride"]').filter({ hasText: ASK.title })).toHaveCount(0);

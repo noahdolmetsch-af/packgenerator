@@ -6,6 +6,7 @@
 // L9: a first start: the browser's language, "First steps" until bike, gear and trip have data, and no
 //     tip that needs data the app does not have yet.
 // Fictional fixture plus test_data_gtp_ records; nothing leaves the preview.
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -129,7 +130,7 @@ for (const lang of ['en', 'de']) {
     await expect(before.getByText(TASK)).toBeVisible();
     const done = before.getByRole('button', { name: T('Done: {task}', { task: TASK }) });
     const box = await done.boundingBox();
-    expect(box.height, 'Done is a 44 px target').toBeGreaterThanOrEqual(44);
+    expect(box.height, 'Done is a 44 px target').toBeGreaterThanOrEqual(await tapMin(page));
     await narrow(page, info, 'Before the trip');
     const entries = (await stored(page, 'trips', 'test_data_gtp_Rennen')).entries;
     await done.click();
@@ -173,7 +174,7 @@ test('L6: a trip within 14 days leads; an old open debrief waits in Important to
   const row = also.getByRole('listitem').filter({ hasText: T('{title} ({date}): fill in the debrief · 2 min.', { title: 'test_data_gtp_ Alt', date: 'X' }).split(' (X')[0] }).filter({ hasText: T('{title} ({date}): fill in the debrief · 2 min.', { title: 'X', date: 'Y' }).split('Y)')[1] });
   await expect(row).toBeVisible();
   const good = row.getByRole('button', { name: T('All good') });
-  expect((await good.boundingBox()).height, 'All good is a 44 px target').toBeGreaterThanOrEqual(44);
+  expect((await good.boundingBox()).height, 'All good is a 44 px target').toBeGreaterThanOrEqual(await tapMin(page));
   await narrow(page, info, 'Today with an open debrief');
 
   // "All good" saves the debrief at once, with Undo; the hero stays with the next trip.
@@ -229,7 +230,7 @@ test.describe('L9: first start on a German browser', () => {
     await expect(first.getByRole('link', { name: T('Add your first bike') })).toHaveAttribute('href', '#/bikes');
     await expect(first.locator('.prog li')).toHaveCount(3);
     await expect(first.getByRole('button', { name: T('Import ›') })).toBeVisible();
-    for (const b of await first.locator('.big, .lk').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for (const b of await first.locator('.big, .lk').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
     // in place of "No trip planned"; no "No bikes yet" line besides step 1
     await expect(page.locator('#next-h')).toHaveCount(0);
     await expect(page.locator('[data-row="nobike"]')).toHaveCount(0);
