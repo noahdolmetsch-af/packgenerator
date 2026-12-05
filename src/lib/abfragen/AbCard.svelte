@@ -78,7 +78,7 @@
         if (gone) return;
         const ownAll = E.ownNumberQuestions(configOf(h.cfg).own);
         const own = E.ownNumberQuestions(ownAll, h.ownOff);
-        const series = E.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, own });
+        const series = E.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own });
         const row = E.testHint(series, today, { own });
         hint = row ? { ...row, sentence: W.sentenceOf(t, fmt, (key) => ownAll.find((q) => `own:${q.id}` === key)?.text ?? '', row) } : null;
       },

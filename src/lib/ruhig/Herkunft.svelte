@@ -49,7 +49,7 @@
   const offQ = liveQuery(async () => (await db.settings.get(OWN_OFF_KEY))?.value ?? []);
   const own = $derived(ownNumberQuestions(ownNumberQuestions(configOf($hist?.cfg).own), $offQ ?? []));
   const span = lastDays(today, WINDOW_DAYS);
-  const series = $derived(open.counter ? seriesOf({ rows: $hist?.rows ?? [], health: $healthQ ?? [], log: $medQ ?? [], days: lastDays(today, WINDOW_DAYS + 1), weather: $dayQ?.weather, events: $dayQ?.events, own }) : {});
+  const series = $derived(open.counter ? seriesOf({ rows: $hist?.rows ?? [], health: $healthQ ?? [], log: $medQ ?? [], days: lastDays(today, WINDOW_DAYS + 1), weather: $dayQ?.weather, events: $dayQ?.events, outdoor: $dayQ?.outdoor, own }) : {});
   const shown = $derived(open.counter ? insights(series, today, { own }).filter((x) => x.shown) : []);
   let pick = $state('');
   const pair = $derived(shown.find((x) => x.id === pick) ?? shown[0] ?? null);

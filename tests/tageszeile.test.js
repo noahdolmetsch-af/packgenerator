@@ -7,6 +7,8 @@ import { describe, it, expect } from 'vitest';
 import { dayData, lifts, FACTS } from '../src/lib/wohl.js';
 import { dayOf, startOutdoor, addMin, withWatch, minutesByDay } from '../src/lib/outdoor.js';
 import { lastDays } from '../src/lib/flow.js';
+import { seriesOf, insights, PAIRS, isLever } from '../src/lib/erkenntnisse.js';
+import { xText, tipOf } from '../src/lib/erkenntnisse/words.js';
 
 const TODAY = '2026-12-04';
 const days = lastDays(TODAY, 12);
@@ -87,5 +89,37 @@ describe('dayData reads the Tageszeile', () => {
     const { rec, acts } = sample();
     const data = dayData({ rows, days, outdoor: dayMinutes(rec, acts, days, TODAY) });
     expect(Array.isArray(lifts(data))).toBe(true);
+  });
+});
+
+describe('the connections read the minutes outdoors (Datenfluss, Schritt 2)', () => {
+  const span = lastDays(TODAY, 29);
+  const pass = (k) => k;
+  it('seriesOf takes the minutes of the challenge as the series «outdoor», exactly as dayOf counts them', () => {
+    const { rec, acts } = sample();
+    const col = dayMinutes(rec, acts, span, TODAY);
+    const s = seriesOf({ days: span, outdoor: col });
+    expect(s.outdoor).toEqual(col);
+    for (const d of Object.keys(s.outdoor)) expect(s.outdoor[d], d).toBe(dayOf(rec, acts, d).total);
+    expect(seriesOf({ days: span }).outdoor).toEqual({}); // without a challenge nothing is compared
+    expect(seriesOf({ days: span, outdoor: { a: 'x', b: null, c: 40 } }).outdoor).toEqual({ c: 40 });
+  });
+  it('long days outside with a better mood show as «more than N min outdoors»', () => {
+    const outdoor = {};
+    const mood = {};
+    span.forEach((d, i) => ((outdoor[d] = i % 2 ? 100 : 10), (mood[d] = i % 2 ? 8 : 5)));
+    const all = insights({ outdoor, mood }, TODAY);
+    const x = all.find((r) => r.id === 'outdoor-mood');
+    expect(x).toMatchObject({ shown: true, hi: { mean: 8 }, lo: { mean: 5 } });
+    expect(xText(pass, (v) => String(v), () => '', 'outdoor', 55)).toBe('more than {v} min outdoors');
+    expect(tipOf(pass, () => '', { x: 'outdoor' })).toBe('Try it today: some time outside.');
+    expect(isLever('outdoor')).toBe(true);
+    expect(PAIRS.filter((p) => p.x === 'outdoor').map((p) => p.y).sort()).toEqual(['battery', 'mood', 'sat']);
+  });
+  it('without a challenge the pairs are simply not shown yet', () => {
+    const mood = {};
+    span.forEach((d, i) => (mood[d] = i % 2 ? 8 : 5));
+    const all = insights({ outdoor: {}, mood }, TODAY);
+    expect(all.filter((r) => r.id.startsWith('outdoor-')).every((r) => !r.shown)).toBe(true);
   });
 });
