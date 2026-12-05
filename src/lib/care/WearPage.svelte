@@ -20,7 +20,7 @@
   import { localDay } from '../localday.js';
   import { withVisits } from '../workshop.js';
   import { partName, ensureParts } from '../care.js';
-  import { FLAG_KINDS, flagChange, wearRows, weeklyKm, lifeChange, addableParts, servicePeriods, serviceDropDay, WEEKS } from '../wear.js';
+  import { FLAG_KINDS, flagChange, wearRows, weeklyKm, lifeChange, addableParts, servicePeriods, serviceDropDay, dueShown, WEEKS } from '../wear.js';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { changeList, restoreLists, loadLists } from '../frei/shoplist.js'; // «Verschleiss → Einkaufsliste» (UI-Prüfung 07.11.2026, V1)
@@ -220,7 +220,7 @@
               {#if r.key === 'tyres'}<div class="tread-row" data-wear-tread><TreadDraw frac={r.frac} /></div>{/if}
               <p class="num line">
                 {t('{km} of {life} km', { km: num(r.km), life: num(r.life.km) })} ·
-                {r.left > 0 ? t('{km} km left', { km: num(r.left) }) : t('{km} km over', { km: num(-r.left) })}{#if r.due && r.left > 0}{' · '}{t('about in {month}', { month: month(r.due) })}{/if}
+                {r.left > 0 ? t('{km} km left', { km: num(r.left) }) : t('{km} km over', { km: num(-r.left) })}{#if dueShown(r.due, today) && r.left > 0}{' · '}{t('about in {month}', { month: month(r.due) })}{/if}
               </p>
             {:else if r.state === 'unknown'}
               <p class="quiet">{t('The app does not know when this part was mounted.')} <a class="lnk" href={bikesHash({ tab: 'care', bike: bike.id, open: true })}>{t('Set a start point in Bike care')}</a></p>

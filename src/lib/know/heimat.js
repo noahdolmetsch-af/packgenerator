@@ -401,6 +401,7 @@ const LISTED_HOME = {
   'f.weight': '#/me/weight',
   'f.namesde': '#/me/data?names',
   'f.wohl': '#/me',
+  'f.weiss': '#/me/weiss',
   'f.remember': '#/calendar',
   'f.todoquick': '#/calendar',
   'f.todosteps': '#/calendar',

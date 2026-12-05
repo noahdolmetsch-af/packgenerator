@@ -149,7 +149,7 @@ const LISTED_MOMENTS = {
     'f.medlog', 'f.medreview', 'f.gipfelbuch', 'f.routine', 'f.insights', 'f.timer', 'f.medmore', 'f.medplaylist', 'f.medopen',
     'f.parkdays', 'f.tennistop', 'f.yogaclasses', 'f.ownbody', 'f.observations', 'f.ridepage', 'f.tickreview',
     'f.experiment', 'f.specialdays', 'f.counterdays', 'f.laterview', 'f.freerewards', 'f.tworoles',
-    'f.scalemeaning', 'f.bodytalk', 'f.weight', 'f.wohl', 'f.weighin', 'f.goodday', 'f.fitbit',
+    'f.scalemeaning', 'f.bodytalk', 'f.weight', 'f.wohl', 'f.weiss', 'f.weighin', 'f.goodday', 'f.fitbit',
   ],
   // Alltag und Woche
   alltag: [

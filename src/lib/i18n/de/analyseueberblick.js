@@ -7,7 +7,7 @@ export default {
   'active zone minutes a day, mean of {n} days|overview': 'Aktivzonen pro Tag, Schnitt von {n} Tagen',
   'resting pulse|overview': 'Ruhepuls',
   '{n} days|overview': '{n} Tage',
-  'longest run|overview': 'längste Serie',
+  'longest run in {n} days|overview': 'längste Serie in {n} Tagen',
   'Every day a field|overview': 'Jeder Tag ein Feld',
   'calendar · all ticks|overview': 'Kalender · alle Haken',
   '{day}: {n} ticked|overview': '{day}: {n} abgehakt',
