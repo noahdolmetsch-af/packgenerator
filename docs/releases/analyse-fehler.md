@@ -1,6 +1,6 @@
 # Analyse: sechs Fehler behoben
 
-PR (Nummer folgt beim Öffnen) · 05.12.2026 · Auftrag: Noah «1a 2a» auf die Prüfung der Analyse-Seiten (Fehler 1 bis 6)
+PR 2069 · 05.12.2026 · Auftrag: Noah «1a 2a» auf die Prüfung der Analyse-Seiten (Fehler 1 bis 6)
 
 ## Was ist neu
 - **1 Verschleiss:** Ein Monat steht nur, wenn das Teil in etwa 3 Jahren fällig wird (`dueShown`, `src/lib/wear.js`). Sonst steht nur «noch X km». Gilt in Analyse › Velos, auf der Pflegekarte und auf der Verschleiss-Seite.
