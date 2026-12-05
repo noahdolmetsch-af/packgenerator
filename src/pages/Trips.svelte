@@ -120,7 +120,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   import { strava } from '../lib/strava/client.svelte.js';
   import { actHref } from '../lib/strava/acthref.js';
   import '../lib/review/review.css';
-  import '../lib/ui/daumen.css'; // FE1: the main action at the bottom on a phone
   import AreaIntro from '../lib/intro/AreaIntro.svelte';
 
   import OldTripsSports from '../lib/trip/OldTripsSports.svelte';
@@ -136,6 +135,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const setTable = (on) => ((tableOn = on), saveView('trips', on ? 'table' : 'list'));
   // «Computer-Breite» (Noah 26.10.2026 «1a»): from 1200 px a right column that goes along while you scroll
   const side = $derived(cols12.matches && !phone.matches);
+  // «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): on a phone, with trips, the list is first; the race row, the dream row and the filter come after it
+  const railBelow = $derived(phone.matches && !!view && !view.empty && !onRides);
   const debriefsQ = liveQuery(() => db.debriefs.toArray());
   const ridesQ = liveQuery(() => db.rides.toArray());
   const placeQ = liveQuery(() => db.settings.get(HOME_PLACE));
@@ -463,6 +464,10 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   </button>
 {/snippet}
 
+{#snippet tourBar(compact)}
+  <TourBar {compact} bind:word bind:year={yearSel} bind:filter counts={barCounts} years={barYears} {bikes} kinds={barKinds} n={chips.length} shown={rows.length} total={inPeriod.length} onlist={showList} onmore={() => (sheet = true)} />
+{/snippet}
+
 {#snippet filterTools()}
   <div class="tools">
     <Seg full={false} label={t('Period')} value={yearSel ? '' : mode} options={PERIODS} onchange={(v) => ((yearSel = ''), (mode = v))} />
@@ -564,12 +569,13 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     <PackBand band={topBand} extra={!ride && bandRow ? extraOf(bandRow) : ''} onhide={() => saveTours({ band: 'hidden' })} />
   {/if}
   <!-- «Ein Filter auf Touren» (Noah 26.11.2026 «Ja», «a»): one field and four buttons behind the title, they filter the list «Meine Touren» -->
-  {#if !onRides}<TourBar bind:word bind:year={yearSel} bind:filter counts={barCounts} years={barYears} {bikes} kinds={barKinds} n={chips.length} shown={rows.length} total={inPeriod.length} onlist={showList} onmore={() => (sheet = true)} />{/if}
+  <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): on a phone the list comes first; the filter is one button right above the list it filters -->
+  {#if !onRides && !phone.matches}{@render tourBar(false)}{/if}
   {#if !onRides}<PackKarten />{/if}
   <!-- «332 Use Cases» (Noah 24.10.2026 «2b»): pages for every tour that were only reachable through search -->
   <!-- «Alles hier» (Noah 03.11.2026 «1a»): every Touren function as a tile on top; the row «More for your tours» keeps only komoot (an outside page), its other links are tiles now -->
-  {#if !onRides}<NextRaceRow />{/if}
-  {#if !onRides}<DreamNowRow />{/if}
+  {#if !onRides && !railBelow}<NextRaceRow />{/if}
+  {#if !onRides && !railBelow}<DreamNowRow />{/if}
   {#if onRides}
     <!-- Gesamttest 20.10.2026 B3 (Noah «3a»): every Strava activity, with its filters, tiles, map and calendar (AT1, Tour-Seite) -->
     {#if $actsQ}{@render actList()}{:else}<Skeleton rows={4} />{/if}
@@ -616,8 +622,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
           </div>
           <div class="sha">
             {#if tours.band === 'hidden'}<button type="button" class="btn btn-link" onclick={() => saveTours({ band: null })} data-band-show><Backpack size={16} aria-hidden="true" />{t('Show the packing band')}</button>{/if}
-            <!-- FE1: on a phone «New trip» sits at the bottom, in reach of the thumb -->
-            <span class="daumen"><button type="button" class="btn btn-link" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button></span>
+            <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026): no fixed bar «New trip» at the bottom on a phone any more; the «+» in the head and this link do it -->
+            <button type="button" class="btn btn-link" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
             {#if phone.matches && (hasRidden || recentTpls.length)}<button type="button" class="btn btn-link qopen" aria-expanded={quickOpen} aria-controls="trips-quick" onclick={() => (quickOpen = !quickOpen)} data-quick-open>{t('Start quickly')}<ChevronDown size={16} aria-hidden="true" /></button>{/if}
           </div>
         </div>
@@ -693,6 +699,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
 
       <!-- AT1: «Mit Packliste» (was «App-Touren», then «Packmodus»): the trips packed in the app, the only place to rate (SN4g answers 4a, 5a).
            Gesamttest 20.10.2026 B3: the Strava activities above it moved to the tab «Fahrten»; one quiet row below leads there. -->
+      {#if railBelow}
+        <NextRaceRow />
+        <DreamNowRow />
+        {@render tourBar(true)}
+      {/if}
       {#if phone.matches && !packOpen}
         <!-- 0.163.0: on a phone the list is one line with its count and what waits for a rating -->
         <button type="button" class="phone-more extras" aria-expanded="false" onclick={() => (packOpen = true)} data-packmode-open><Backpack size={16} aria-hidden="true" /><span><b>{t('My trips|section')}</b><small class="num">{[$dataQ ? tn(inPeriod.length, '{n} trip', '{n} trips') : '', stCounts.done ? tn(stCounts.done, '{n} waits for your review', '{n} wait for your review') : ''].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} aria-hidden="true" /></button>

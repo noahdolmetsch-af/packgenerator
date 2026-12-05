@@ -3,6 +3,7 @@
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { mkdirSync } from 'node:fs';
+import { unfoldTourBar } from './tourbar.js';
 
 const shot = async (page, info, name) => {
   if (!process.env.SHOTS) return;
@@ -37,6 +38,7 @@ test('Touren: field and four buttons filter the list itself; Auswerten has its f
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { hour: 9 });
   await page.goto('./#/trips');
+  await unfoldTourBar(page);
   await expect(page.locator('[data-suche-hier="trips"] input')).toHaveAttribute('placeholder', T('Find a trip or ride'));
   await expect(page.locator('[data-suche-filter]')).toHaveCount(4);
   await page.locator('[data-suche-filter="dist"]').click();
