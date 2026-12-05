@@ -27,10 +27,6 @@ export const DAY_CAPS = {
   // cron-job.org wakes the server every minute (1440 a day); 25.10.2026 had 25 hours (end of summer time),
   // so its 1500 ticks plus the phones' own calls passed the old cap of 1500 and stopped the last reminders
   push: 2000,
-  // the tick of cron-job.org itself (api/push.js ?a=tick, 1440 a day, 1500 on a 25-hour day). It has its
-  // own cap and never stops because of the total: on 27.10.2026 the total was reached in the evening,
-  // the ticks got 429, and cron-job.org switched the job off after many failures (no reminders).
-  tick: 1600,
   linkcheck: 300,
   spielerplus: 300, // Spielerplus-Kalender 06.11.2026: the private calendar link read for the app (api/linkcheck.js POST ?a=spielerplus)
   trainingpeaks: 300, // TrainingPeaks-Plan 19.11.2026: the private calendar link read for the app (api/linkcheck.js POST ?a=trainingpeaks)
@@ -41,10 +37,14 @@ export const DAY_CAPS = {
   ask: 150, // «Frag Gemini» 23.11.2026: the free tier of Gemini must not be used up by one day (api/ask.js)
   ov: 1500, // stops and departures (api/lake.js ?action=ov-…; Vercel's cache answers most)
 };
-/** Never counted: the watcher must always be able to look. */
-export const UNCAPPED = new Set(['health']);
-/** Counted (also in the total), but stopped only by their own cap, never by the total. */
-export const OWN_CAP_ONLY = new Set(['tick']);
+/**
+ * Never counted: the watcher must always be able to look, and the tick of cron-job.org (api/push.js ?a=tick).
+ * The tick is not counted since 04.12.2026 (Noah «1a 2b 3b», Upstash mail at 90 %): counting cost 1 of its 5
+ * Redis commands every minute, and it filled the total (on 23.11.2026 the total was reached, 1440 of 4594 calls
+ * were ticks). It never stops because of a cap (on 27.10.2026 cron-job.org switched itself off after many 429);
+ * it needs the secret tick code, a wrong code costs the server one read at most.
+ */
+export const UNCAPPED = new Set(['health', 'tick']);
 export const CAP_TTL_S = 2 * 86_400;
 
 export const CAP_LUA =
@@ -72,7 +72,7 @@ export async function countCall(store, name, now = Date.now(), caps = DAY_CAPS) 
   const n = Number(out?.[0]) || 0;
   const total = Number(out?.[1]) || 0;
   const own = caps[name];
-  const overTotal = !OWN_CAP_ONLY.has(name) && total > caps.total;
+  const overTotal = total > caps.total;
   return { n, total, over: overTotal || (Number.isFinite(own) && n > own) };
 }
 

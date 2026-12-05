@@ -43,6 +43,8 @@ export function makeHandler({ env = () => redisEnv(), doFetch = (...a) => fetch(
           const since = Number(body.since ?? 0);
           if (!Number.isSafeInteger(since) || since < 0) throw new ApiError(400, 'bad_request', 'since must be a whole number.');
           const seq = await seqNow();
+          // Upstash mail at 90 % (04.12.2026): nothing newer than the device has seen → no look into the list (a quiet poll is 1 command less)
+          if (since >= seq) return json(request, 200, { seq, items: [], next: since, more: false });
           const flat = (await store.cmd('ZRANGEBYSCORE', keys.log, `(${since}`, '+inf', 'WITHSCORES', 'LIMIT', 0, PULL_MAX + 1)) ?? [];
           const rows = [];
           for (let i = 0; i + 1 < flat.length; i += 2) rows.push({ k: String(flat[i]), s: Number(flat[i + 1]) });

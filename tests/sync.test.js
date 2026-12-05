@@ -139,6 +139,29 @@ describe('the server space (api/sync.js)', () => {
     await api.call('forget', { token });
     expect(await api.call('status', { token })).toEqual({ seq: 0 });
   });
+  it('a quiet pull (nothing newer than the device has seen) reads only the counter: 1 Redis command (Upstash mail at 90 %, 04.12.2026)', async () => {
+    const r = fakeRedis();
+    const seen = [];
+    const api = server(async (url, init) => {
+      const a = JSON.parse(init.body);
+      seen.push(a[0]);
+      return Response.json({ result: r.run(a[0], a.slice(1)) });
+    });
+    const token = 'd'.repeat(64);
+    const k = 'e'.repeat(32);
+    await api.call('push', { token, items: [{ k, base: 0, e: 'QQ==' }] });
+    seen.length = 0;
+    expect(await api.call('pull', { token, since: 1 })).toEqual({ seq: 1, items: [], next: 1, more: false });
+    expect(seen).toEqual(['GET']);
+    // a device that is ahead of the server (the space was emptied): the same quiet answer, the engine reads the seq from it
+    seen.length = 0;
+    expect(await api.call('pull', { token, since: 5 })).toEqual({ seq: 1, items: [], next: 5, more: false });
+    expect(seen).toEqual(['GET']);
+    // with news the list is read as before
+    seen.length = 0;
+    expect(await api.call('pull', { token, since: 0 })).toEqual({ seq: 1, items: [{ k, s: 1, e: 'QQ==' }], next: 1, more: false });
+    expect(seen).toEqual(['GET', 'ZRANGEBYSCORE', 'HMGET']);
+  });
   it('says clearly when the store is not connected', async () => {
     const handler = makeHandler({ env: () => ({ redisUrl: '', redisToken: '' }) });
     const res = await handler(new Request('https://x.test/api/sync?step=status', { method: 'POST', body: JSON.stringify({ token: 'b'.repeat(64) }) }));

@@ -3,7 +3,7 @@
  * «Benachrichtigungen erlauben?»), gets a random code (only on this device, never in a backup) and
  * sends the server its next reminders: when the switches change, when the app opens and when it goes
  * to the background (schedule.js builds the list). The server (api/push.js) sends them at their time;
- * cron-job.org wakes it every minute (Noah «2b»). public/push-sw.js shows them.
+ * cron-job.org wakes it every 2 minutes (Noah «2b» 18.10.2026 every minute; «2b» 04.12.2026 every 2 minutes, Upstash limit). public/push-sw.js shows them.
  */
 import { db } from '../db.js';
 import { localDay } from '../localday.js';

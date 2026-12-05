@@ -94,7 +94,7 @@
       fail(e);
     }
   }
-  // cron-job.org wakes the server every minute (Noah «2b»): the address to paste there, set up once
+  // cron-job.org wakes the server every 2 minutes (Noah «2b» 18.10.2026 every minute; «1a 2b 3b» 04.12.2026 every 2 minutes, Upstash limit): the address to paste there, set up once
   let cron = $state({ busy: false, done: false, shown: '', msg: '' });
   const CRON_WHY = {
     no_owner: 'First connect Strava on this device.',
@@ -203,7 +203,7 @@
   <section class="ps-sec" aria-labelledby="ps-cron-h" data-push-cron>
     <h2 id="ps-cron-h">{t('Wake-up call for the server')}</h2>
     <div class="card ps-card">
-      <p class="ps-txt">{t('The reminders only come on time if someone wakes the server every minute. The free service cron-job.org does that. You set it up once, then you have nothing more to do.')}</p>
+      <p class="ps-txt">{t('The reminders only come on time if someone wakes the server every 2 minutes. The free service cron-job.org does that. You set it up once, then you have nothing more to do.')}</p>
       <p class="ps-acts ps-cron-acts">
         <button type="button" class="btn" onclick={copyCron} disabled={cron.busy} data-push-cron-copy><Copy size={16} aria-hidden="true" />{t('Copy the address for cron-job.org')}</button>
       </p>
@@ -219,14 +219,14 @@
           <li>{t('Copy the address with the button above.')}</li>
           <li>{t('Open cron-job.org and sign in. The account is free.')}</li>
           <li>{t('Create a new cron job and paste the address as the URL.')}</li>
-          <li>{t('Set it to run every minute, then save.')}</li>
+          <li>{t('Set it to run every 2 minutes, then save.')}</li>
         </ol>
       </details>
       <p class="ps-txt ps-small">{t('Keep the address to yourself: with it, anyone can wake the server.')}</p>
     </div>
   </section>
 
-  <p class="ps-note"><Info size={16} aria-hidden="true" /><span>{t('The reminders come through our free server, on the minute. It only gets the words of the reminders you switched on and forgets them once they are sent.')}</span></p>
+  <p class="ps-note"><Info size={16} aria-hidden="true" /><span>{t('The reminders come through our free server, at most 2 minutes late. It only gets the words of the reminders you switched on and forgets them once they are sent.')}</span></p>
   <!-- Wegweiser 8: how many reminders a day, and what the app no longer suggests -->
   <PasstHier place="push" />
 </div>
