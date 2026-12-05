@@ -14,6 +14,11 @@ export const NJ_CARDS = {
   fuerHeute: 'For today',
   gestern: 'Yesterday',
   entdecken: 'Discover today',
+  // «Körper-Zeile» (Noah 30.11.2026): one card for each place of the line, so it can be put away on Woche and stay on a tour
+  koerperWeek: 'Body line on Week',
+  koerperTour: 'Body line on a tour',
+  koerperRace: 'Body line on Races',
+  koerperWeather: 'Body line in the weather of a tour',
 };
 
 /** Normalise what was stored (an old or broken value gives an empty record). */

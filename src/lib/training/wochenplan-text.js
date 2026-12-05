@@ -116,12 +116,18 @@ export function timeChoices(current) {
   return out.sort();
 }
 
-/** Minutes as the page writes them: «45 min» up to 2 hours, then hours. */
+/** Minutes as H:MM, e.g. 1:20 or 0:10 (Noah «2a» 04.12.2026: one way to write hours on Training › Woche; «Std» stands after it in the text). */
+export const hmOf = (mins) => {
+  const m = Math.max(0, Math.round(Number(mins) || 0));
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+};
+
+/** A length as the page writes it: always H:MM with «Std» (the text '{h} h|plan'), never «45 min» or «1.7 h». */
 export function lengthOf(mins) {
-  return mins >= 120 ? { text: '{h} h|plan', vars: { h: Math.round(mins / 6) / 10 } } : { text: '{n} min', vars: { n: mins } };
+  return { text: '{h} h|plan', vars: { h: hmOf(mins) } };
 }
 
-/** Hours with one decimal: 12.5. */
+/** Hours with one decimal: 12.5 (for sums and bars, not for text). */
 export const hoursOf = (mins) => Math.round(mins / 6) / 10;
 
 /** Share of the hours goal reached by the plan, 0 to 100. */

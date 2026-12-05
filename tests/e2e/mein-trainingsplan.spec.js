@@ -80,7 +80,7 @@ test('Mein Trainingsplan: goal, the week in numbers, bars against the plan line,
   await expect(pg.locator('[data-mp-goal]')).toContainText('Fictional alps crossing');
   await expect(pg.locator('[data-mp-sources]')).toContainText(T('Weekly plan'));
   await expect(pg.locator('[data-mp-kw]')).toContainText('41');
-  await expect(pg.locator('[data-mp-hours]')).toContainText(/\d+:\d\d h/);
+  await expect(pg.locator('[data-mp-hours]')).toContainText(/\d+:\d\d Std/);
   await expect(pg.locator('[data-mp-units]')).toContainText(/\d+ von \d+/);
   await expect(pg.locator('[data-chart="meinplan"] [data-plot]')).toHaveAttribute('data-n', '8');
   const rowsN = await pg.locator('[data-mp-week] [data-mp-row]').count();

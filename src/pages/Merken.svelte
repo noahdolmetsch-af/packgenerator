@@ -201,14 +201,6 @@
       x.remind?.at ? `${x.remind.before ? t('1 day before') + ' ' : ''}${x.remind.at}` : '',
     ].filter(Boolean);
   }
-  // «332 sichtbar»: the Trello box is the last part of the page
-  function toTrello() {
-    const h = document.getElementById('tb-h');
-    if (!h) return;
-    h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    h.setAttribute('tabindex', '-1');
-    h.focus({ preventScroll: true });
-  }
 </script>
 
 {#snippet todoRow(x, g, i)}
@@ -246,12 +238,6 @@
 <div class="mk">
   <PageHead title={t('Remember')} text={t('Your to-dos first, the dates of the app smaller below.')} />
   <AreaIntro place="merken" />
-  <p class="set"><a href="#/me/reminders"><Settings2 size={16} aria-hidden="true" />{t('Reminders')}</a>
-    <!-- «332 sichtbar»: Trello stands at the end of the page; one tap brings you there -->
-    <button type="button" class="tlk" onclick={toTrello} data-merken-trello><ListChecks size={16} aria-hidden="true" />{t('Trello')}</button>
-    <!-- Wegweiser 8 (Noah 01.11.2026): people you want to see again remind you here -->
-    <a href="#/day/todos" data-merken-day><CalendarDays size={16} aria-hidden="true" />{t('To-dos in My day')}</a>
-    <a href="#/me/alltag/menschen" data-merken-people><Users size={16} aria-hidden="true" />{t('Not seen for a while')}</a></p>
 
   <div class="card list">
     <!-- F1: the quick line; the full window stays behind «Add a to-do» and «More …» -->
@@ -409,6 +395,13 @@
       </ul>
     {/if}
   {/if}
+
+  <!-- Impeccable 04.12.2026 (Punkt 6, Noah «1a»): Content first. The three links that stood above the to-do field are
+       one line at the end of the page; the Trello box now follows directly above, so its jump link is not needed. -->
+  <p class="set" data-merken-links><a href="#/me/reminders"><Settings2 size={16} aria-hidden="true" />{t('Reminders')}</a>
+    <!-- Wegweiser 8 (Noah 01.11.2026): people you want to see again remind you here -->
+    <a href="#/day/todos" data-merken-day><CalendarDays size={16} aria-hidden="true" />{t('To-dos in My day')}</a>
+    <a href="#/me/alltag/menschen" data-merken-people><Users size={16} aria-hidden="true" />{t('Not seen for a while')}</a></p>
 </div>
 
 {#if notice}
@@ -448,26 +441,17 @@
     max-width: 720px;
   }
   .set {
-    margin: -6px 0 14px;
+    margin: 14px 0 6px;
     display: flex;
     flex-wrap: wrap;
     gap: 4px 18px;
   }
-  .set a,
-  .set .tlk {
+  .set a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: var(--tap);
     color: var(--ink-2);
-  }
-  .set .tlk {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
   }
   .list {
     padding: 16px 18px;

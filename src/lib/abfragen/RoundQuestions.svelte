@@ -36,7 +36,7 @@
   });
 
   // the random question: the random one of the switched-off sample questions (the window's too), in the morning only
-  const pool = $derived(data?.stored ? allQuestions(data.cfg).filter((x) => x.sample && !x.own && !settingOf(data.cfg, x).on) : []);
+  const pool = $derived(data?.stored ? allQuestions(data.cfg).filter((x) => x.sample && !x.own && !settingOf(data.cfg, x).on && !settingOf(data.cfg, x).auto) : []);
   const pick = $derived(data?.stored && part === 'morning' ? pageRandom(pool, data.answers, data.dataCfg, today) : null);
   // Noah «3 a» 29.11.2026: what the watch already delivered is not asked again by hand: today's resting pulse from Fitbit hides the
   // question «What is your resting pulse this morning?» (typed values stay; without a Fitbit value of today it is asked as before)

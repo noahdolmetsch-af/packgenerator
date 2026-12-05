@@ -31,6 +31,7 @@ import { wetRides, prefsOf, wetSince, wetPushToday } from '../griff.js';
 import { wetOf } from '../inspect/rain.js';
 import { bundleMorning, morningOn } from './morning.js';
 import { outdoorOf, remindDays } from '../outdoor.js';
+import { remindBody } from '../outdoor-text.js';
 import { askDay, ASK_AT } from '../challengeask.js';
 import { tageszieleOf, withAuto, remindDays as zielDays } from '../tagesziel.js';
 import { wakeRows, wakeDays } from '../race/atlas-wecker.js';
@@ -431,8 +432,11 @@ export function buildList(data) {
   if (on('outdoor')) {
     const rec = outdoorOf(data.settings?.outdoor);
     if (rec?.from)
-      for (const { day, left } of remindDays(rec, data.todayActs ?? [], today, AHEAD_DAYS))
-        add({ key: `outdoor:${day}`, at: atMs(day, rec.remindAt), title: t('Outdoors'), body: t('{min} min outdoors still to go today. Even a short walk counts.', { min: left }), url: '#/' });
+      for (const { day, left } of remindDays(rec, data.todayActs ?? [], today, AHEAD_DAYS)) {
+        // Noah 03.12.2026 «1-5a»: the text says what helps today: dry window and latest start (what is not known stays out)
+        const at = atMs(day, rec.remindAt);
+        add({ key: `outdoor:${day}`, at, title: t('Outdoors'), body: remindBody({ left, day, at: new Date(at), fc: data.outdoorFc ?? null, place: data.settings?.homePlace ?? null }), url: '#/' });
+      }
   }
   // «Wi gaht's»-Frage (Teil D): one message a day at the set time (today left out when it has passed or an evening question is answered)
   if (on('moment')) {
