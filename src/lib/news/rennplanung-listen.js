@@ -1,5 +1,6 @@
 // «Rennplanung» Schritte 2 bis 4 (Noah 05.12.2026 «1a 2a 3a 4a 5b», «so baue»): Listen, Lichter-Rechnung, Erinnerung pro Punkt
 export default {
+  ohneBild: 'The windows of the points live inside a single race, which the picture tool cannot open from the list of races.',
   title: 'Race planning: lists, lights and reminders',
   lead: 'Every point of the race planning opens its own window: your lists for this race, the lights counted against the night, a note and a reminder.',
   points: [

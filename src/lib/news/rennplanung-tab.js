@@ -1,5 +1,6 @@
 // «Rennplanung» (Noah 05.12.2026 «1a 2a 3a 4a 5b»): der erste Reiter «Planung» in jedem Rennen
 export default {
+  ohneBild: 'The tab «Planning» lives inside a single race, which the picture tool cannot open from the list of races.',
   title: 'Race planning on one page',
   lead: 'Every race has a new first tab «Planning» with all the points you plan before a long race, in order and with their state.',
   points: [

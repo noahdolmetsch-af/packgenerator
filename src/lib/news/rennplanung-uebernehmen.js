@@ -1,5 +1,6 @@
 // «Rennplanung» Schritte 5 und 6 (Noah 05.12.2026 «4a» und «5b»): von anderem Rennen übernehmen, Stand merken
 export default {
+  ohneBild: 'The two buttons live inside a single race, which the picture tool cannot open from the list of races.',
   title: 'Race planning: take over and keep a state',
   lead: 'Start a new race from the planning of another one, and keep a named state of your planning to put back later.',
   points: [
