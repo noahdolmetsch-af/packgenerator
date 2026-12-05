@@ -8,7 +8,7 @@
 import { normalOf, NORMAL_KEYS } from '../auswerten/normal.js';
 import { leverLine } from '../erkenntnisse/words.js';
 import { leverId } from '../erkenntnisse.js';
-import { learnedShift } from '../tag/tageslage.js';
+import { learnedShift, fitRate } from '../tag/tageslage.js';
 
 /** The groups in the order of the page; `name` is an English key for t(). */
 export const GROUPS = [
@@ -67,6 +67,15 @@ export function fuerHeuteLines(mut, passt, today, t) {
       group: 'fuerheute',
       text: shift < 0 ? t('«For today» is calmer for now, because you said it was too much.') : t('«For today» asks for more for now, because you said it was too little.'),
       source: t('From your notes «Does not fit» of the last week. They stay on this device.'),
+    });
+  }
+  const fit = fitRate(passt, today);
+  if (fit.ok >= 1 && fit.total >= 3) {
+    out.push({
+      id: 'fuerheute.fit',
+      group: 'fuerheute',
+      text: t('In the last two weeks «For today» fitted on {ok} of {total} days you answered.', { ok: fit.ok, total: fit.total }),
+      source: t('From your answers «It fit» and «Wrong for me». They stay on this device.'),
     });
   }
   return out;

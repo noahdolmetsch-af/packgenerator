@@ -61,6 +61,17 @@ describe('fuerHeuteLines', () => {
   });
 });
 
+describe('fuerHeuteLines: Hat gepasst', () => {
+  const p = (i, reason) => ({ day: addDays(TODAY, -i), reason });
+  it('a line says how often it fitted, only with at least 3 answers and one yes', () => {
+    expect(fuerHeuteLines('normal', [p(1, 'ok'), p(2, 'ok')], TODAY, t)).toEqual([]);
+    expect(fuerHeuteLines('normal', [p(1, 'hard'), p(2, 'easy'), p(3, 'time')], TODAY, t)).toEqual([]);
+    const lines = fuerHeuteLines('normal', [p(1, 'ok'), p(2, 'ok'), p(3, 'hard')], TODAY, t);
+    expect(lines.map((l) => l.id)).toEqual(['fuerheute.fit']);
+    expect(lines[0].text).toContain('2 of 3');
+  });
+});
+
 describe('order and groups', () => {
   it('the groups come in the order of the page and every line id is unique', () => {
     expect(GROUPS.map((g) => g.key)).toEqual(['usual', 'levers', 'fuerheute']);

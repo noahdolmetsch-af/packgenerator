@@ -40,6 +40,12 @@ export function addPasst(day, reason) {
   write(PASST_KEY, JSON.stringify(next));
   return next;
 }
+/** Notes «Hat gepasst» for a day (once a day, and not on a day with «Passt nicht»); returns the list. */
+export function addOk(day) {
+  const cur = readPasst();
+  if (cur.some((p) => p.day === day)) return cur;
+  return addPasst(day, 'ok');
+}
 export const clearPasst = () => write(PASST_KEY, '[]');
 
 let memo = { day: null, p: null };
