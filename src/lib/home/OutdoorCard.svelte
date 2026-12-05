@@ -29,6 +29,7 @@
   import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
+  import OutdoorOffer from '../remindlearn/OutdoorOffer.svelte'; // Lern-Paket Stufe 3: the reminder learns when you go out
 
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute */
   let { today, offerLine = true } = $props();
@@ -231,6 +232,7 @@
           <button type="button" class="btn sm" onclick={() => remind(true)} data-outdoor-remind-on><Bell size={16} aria-hidden="true" />{t('Remind me on the phone every day at {time}', { time: live.remindAt })}</button>
         {/if}
         {#if remindMsg}<small class="bad" role="alert">{remindMsg}</small>{/if}
+        {#if st.phase === 'running'}<OutdoorOffer {live} acts={d.acts} {today} save={save} />{/if}
       </span>
     {/if}
     {#if over}
