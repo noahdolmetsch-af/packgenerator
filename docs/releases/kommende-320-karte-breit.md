@@ -1,6 +1,6 @@
 # Kommende Rennen: die Rennkarte passt auch mit langer Packzeile auf 320 px
 
-PR (Nummer folgt) · 05.12.2026 · Auftrag: Noah «1a» zum Nachtlauf-Fund (Thread «Rennen»)
+PR 2083 · 05.12.2026 · Auftrag: Noah «1a» zum Nachtlauf-Fund (Thread «Rennen»)
 
 ## Was ist neu
 - Im Reiter «Kommende» (Touren › Rennen) ragte die Rennkarte am 320-px-Handy 6 px seitwärts heraus (Name, «In 10 Tagen», Meta-Zeile, «Packliste 0/30 · Velo-Countdown»). Der Textbereich der Karte (`.cm-body`) bekommt eine Spalte `minmax(0, 1fr)`, so schrumpft er mit der Karte statt an seinen längsten Zeilen zu hängen (gleiche Ursache wie in PR 2062 bei den anderen Kästen).
