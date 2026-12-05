@@ -7,6 +7,7 @@
  */
 import { normalOf, NORMAL_KEYS } from '../auswerten/normal.js';
 import { leverLine } from '../erkenntnisse/words.js';
+import { leverId } from '../erkenntnisse.js';
 import { learnedShift } from '../tag/tageslage.js';
 
 /** The groups in the order of the page; `name` is an English key for t(). */
@@ -41,7 +42,7 @@ export function usualLines(table, today, t, num = (n) => String(n)) {
 /** What goes with better days: the strongest levers of «Zusammenhänge» (erkenntnisse.js leversOf), one line each. */
 export function leverLines(levers, t, v, ownName = () => '') {
   return (levers ?? []).map((x) => ({
-    id: `lever.${x.x}`,
+    id: leverId(x),
     group: 'levers',
     text: leverLine(t, v, ownName, x),
     source: t('From {n} days of your answers, Fitbit, Strava and outdoor minutes. Only what goes together, never a cause.', { n: x.n }),

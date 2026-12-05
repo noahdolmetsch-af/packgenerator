@@ -6,7 +6,8 @@ import 'fake-indexeddb/auto';
 import { createDb } from '../src/lib/db.js';
 import { addDays } from '../src/lib/health.js';
 import { GROUPS, usualLines, leverLines, fuerHeuteLines, allLines } from '../src/lib/weiss/weiss.js';
-import { readRueck, setRueck, countRueck } from '../src/lib/weiss/rueckmeldung.js';
+import { leversOf, leverId } from '../src/lib/erkenntnisse.js';
+import { readRueck, setRueck, countRueck, rejectedIds } from '../src/lib/weiss/rueckmeldung.js';
 
 const TODAY = '2026-12-05';
 // t fills in {vars} and drops the context after «|», like the app's English.
@@ -90,5 +91,29 @@ describe('Rueckmeldung', () => {
   });
   it('an answer other than yes or no is not kept', async () => {
     expect(await setRueck(db, 'x', 'maybe')).toEqual({});
+  });
+});
+
+describe('«Stimmt nicht» wirkt in den Hebeln (Lern-Paket Stufe 1)', () => {
+  const row = (x, rho, n = 30) => ({ id: `${x}-mood-0`, x, y: 'mood', lag: 0, n, rho, shown: true, hi: { mean: 8, n: 12 }, lo: { mean: 5, n: 12 } });
+  const rows = [row('sleepH', 0.5), row('outdoor', 0.4), row('km', 0.3)];
+  it('without a rejected line nothing changes (alt gegen neu)', () => {
+    expect(leversOf(rows).map((l) => l.x)).toEqual(['sleepH', 'outdoor', 'km']);
+    expect(leversOf(rows, undefined, new Set()).map((l) => l.x)).toEqual(['sleepH', 'outdoor', 'km']);
+  });
+  it('a rejected lever is left out and the next one moves up, also for «only the strongest»', () => {
+    const hidden = new Set([leverId('sleepH')]);
+    expect(leversOf(rows, undefined, hidden).map((l) => l.x)).toEqual(['outdoor', 'km']);
+    expect(leversOf(rows, 1, hidden).map((l) => l.x)).toEqual(['outdoor']);
+  });
+  it('the id of a lever is the id of its line on «Was die App weiss»', () => {
+    const line = leverLines([{ ...row('steps', 0.4), cut: 8000, gain: 3 }], t, (n) => String(n))[0];
+    expect(line.id).toBe(leverId('steps'));
+  });
+  it('only lines called wrong count, only of the asked kind', () => {
+    const items = { 'lever.km': { a: 'no', at: 'T' }, 'lever.med': { a: 'yes', at: 'T' }, 'usual.hrv': { a: 'no', at: 'T' } };
+    expect([...rejectedIds(items, 'lever.')]).toEqual(['lever.km']);
+    expect([...rejectedIds(items)].sort()).toEqual(['lever.km', 'usual.hrv']);
+    expect(rejectedIds().size).toBe(0);
   });
 });
