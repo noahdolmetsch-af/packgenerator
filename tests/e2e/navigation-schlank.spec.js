@@ -22,9 +22,12 @@ test('Mein Tag: no path line, the chip is lit and the «i» stands with the chip
   await expect(page.locator('[data-pathrow]')).toHaveCount(0);
 });
 
-test('a page with a title of its own keeps the path line (Woche › Diese Woche)', async ({ page, context }) => {
+// Noah «1-5a» 05.12.2026 (Design-Potenzial, Frage 2 «a», docs/decisions/kopf-eine-ebene.md): this test said the opposite since 25.11.2026
+// («a page with a title of its own keeps the path line»). A tab or chip page has no path line any more, whatever its title says.
+test('a tab page with a title of its own (Woche › Diese Woche) has no path line, the tabs say where you are', async ({ page, context }) => {
   await open(page, context, '#/week');
-  await expect(page.locator('[data-pathline]')).toBeVisible();
+  await expect(page.locator('h1').first()).toHaveText('Diese Woche');
+  await expect(page.locator('main nav[data-pfadzeile], [data-pathline]')).toHaveCount(0);
 });
 
 test('on a computer the sidebar names «Mein Tag» under «Woche»', async ({ page, context }, info) => {

@@ -221,7 +221,7 @@
       {/if}
     </section>
     <section class="card wk" id="an-course" tabindex="-1" aria-labelledby="wk-h" data-weekly>
-      <div class="ch"><h2 id="wk-h">{t('Course|analyse')}</h2><small>{t('ticks per week · {n} weeks|overview', { n: weeks.length })}</small></div>
+      <div class="ch"><h2 id="wk-h">{t('Week by week|overview')}</h2><small>{t('ticks per week · {n} weeks|overview', { n: weeks.length })}</small></div>
       <BarChart id="ovweeks" cols={wcols} line={wline} lineColor="var(--l1)" readout={wread} table={wtable} label={t('Ticks per week|overview')} unit="" steps={[1, 2, 5, 10, 20, 50, 100]} hint={t('Point at a week for its numbers. The dashed week is not over yet.|overview')} />
       <ul class="legend"><li><i class="lsw"></i>{t('ticks per week|overview')}</li><li><i class="lsw ln"></i>{t('mean of 4 weeks|overview')}</li>{#if weeks.at(-1)?.running}<li><i class="lsw dash"></i>{t('running|overview')}</li>{/if}</ul>
     </section>
@@ -236,7 +236,7 @@
   }
   .boxes {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); /* auto-fit: six boxes fill the whole row, no empty column on the right (Noah 05.12.2026) */
     gap: 8px;
     margin: 0;
     padding: 0;
@@ -438,6 +438,14 @@
   @media (max-width: 860px) {
     .two {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* next to a long ranking the chart card does not stretch to half an empty card: it keeps its own height and follows while you scroll the list */
+  @media (min-width: 861px) {
+    .two > .wk {
+      align-self: start;
+      position: sticky;
+      top: var(--sp-3, 12px);
     }
   }
   .rk ul {
