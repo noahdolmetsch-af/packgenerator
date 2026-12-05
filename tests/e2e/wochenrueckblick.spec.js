@@ -210,6 +210,8 @@ test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as 
   // the same card in the Sports year, for the period
   await page.goto('./#/auswerten/sportjahr');
   await expect(main.locator('[data-sportjahr]')).toBeVisible();
+  // the test clock stands on a Monday: the period «week» is Monday to Sunday now (Noah 05.12.2026 «1a»), so one step back shows the week of the ticks
+  await main.locator('[data-period-prev]').click();
   const period = main.locator('[data-rituale="period"]');
   await expect(period).toBeVisible();
   await expect(period.locator('[data-ritual="sauna"]')).toContainText('1 Mal');
