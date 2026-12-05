@@ -90,7 +90,7 @@
 </script>
 
 {#if where}
-  {#key where.id}<LazyPage load={DETAIL} id={where.id} part={where.part} box={hash.match(/[?&]box=([\w-]+)/)?.[1] ?? ''} />{/key}
+  {#key where.id}<LazyPage load={DETAIL} id={where.id} part={where?.part} box={hash.match(/[?&]box=([\w-]+)/)?.[1] ?? ''} />{/key}
 {:else}
   <div class="rc" data-page="race">
     <Crumb path={[{ href: '#/trips', label: t('Trips|place') }]} here={t('Races')} />
