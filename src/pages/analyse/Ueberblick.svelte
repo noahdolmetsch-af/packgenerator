@@ -69,7 +69,7 @@
     one('sleep', t('sleep on average|overview'));
     one('azm', t('active zone minutes a day, mean of {n} days|overview', { n: days.length }), true);
     one('rhr', t('resting pulse|overview'));
-    if (aktiv) out.push({ key: 'run', big: t('{n} days|overview', { n: run }), small: t('longest run|overview'), vs: vsText(run, longestRun(prevDays, perDay)), to: 'an-course' });
+    if (aktiv) out.push({ key: 'run', big: t('{n} days|overview', { n: run }), small: t('longest run in {n} days|overview', { n: days.length }), vs: vsText(run, longestRun(prevDays, perDay)), to: 'an-course' });
     return out;
   });
   // a tick or a run opens the course below (the box has no page of its own)

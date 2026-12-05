@@ -71,6 +71,12 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* «Platz am Computer» (Noah «1-5a» 03.12.2026, Seite Heute): with a mouse the blocks under the greeting stand one step closer */
+  @media (min-width: 900px) and (pointer: fine) {
+    .greet.solo {
+      row-gap: var(--sp-4);
+    }
+  }
   /* v0.101.0 Design-Refresh P2 (H1): the greeting alone in the heading, date and weather in one quiet
      line under it (since «Neuer Schwung» 26.10.2026 «Customise the start page» is at the bottom) */
   .ghead {

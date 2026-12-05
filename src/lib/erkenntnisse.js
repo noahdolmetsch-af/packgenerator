@@ -76,7 +76,7 @@ function perDay(rows, qid) {
  * ride or meditation counts as 0 (only days where the app was used at all).
  * acts: { acts, log } as Analyse counts them (Aktiv ticks plus the Strava sports without a tick), optional.
  */
-export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null } = {}) {
+export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {} } = {}) {
   const used = new Set(days);
   const km = {};
   for (const r of rows) if (r?.kind === 'ride' && r.day && num(r.value) != null) km[r.day] = (km[r.day] ?? 0) + r.value;
@@ -103,6 +103,8 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     steps: h('steps'),
     ...weatherSeries(weather),
     evts: events && typeof events === 'object' ? Object.fromEntries(Object.entries(events).filter(([, v]) => num(v) != null)) : {},
+    // the minutes outdoors of the challenge (outdoor.js, the same as on Today): only the days the challenge counted
+    outdoor: outdoor && typeof outdoor === 'object' ? Object.fromEntries(Object.entries(outdoor).filter(([, v]) => num(v) != null)) : {},
     ...ownSeries(rows, own),
     ...actSeries(acts, days, new Set([...answered, ...health.filter((r) => r?.date).map((r) => r.date)])),
   };
@@ -206,6 +208,10 @@ export const PAIRS = [
   { id: 'sun-battery', x: 'sunH', y: 'battery', lag: 0 },
   { id: 'light-mood', x: 'lightH', y: 'mood', lag: 0 },
   { id: 'rain-mood', x: 'rainMm', y: 'mood', lag: 0 },
+  // minutes outdoors (Datenfluss, Noah 03.12.2026 «1-5a»): the challenge's minutes against the mood, the satisfaction and the battery of the same day
+  { id: 'outdoor-mood', x: 'outdoor', y: 'mood', lag: 0 },
+  { id: 'outdoor-sat', x: 'outdoor', y: 'sat', lag: 0 },
+  { id: 'outdoor-battery', x: 'outdoor', y: 'battery', lag: 0 },
   // appointments (3a): the day itself, and the night after it (felt sleep and Fitbit sleep are of the next date)
   { id: 'evts-battery', x: 'evts', y: 'battery', lag: 0 },
   { id: 'evts-mood', x: 'evts', y: 'mood', lag: 0 },
@@ -245,7 +251,7 @@ const stepOf = (key, v) => {
   if (key === 'sleepH' || key === 'sunH' || key === 'lightH') return 0.5;
   if (key === 'km') return v >= 20 ? 5 : 1;
   if (key === 'steps') return 500;
-  if (key === 'med' || key === 'azm') return 5;
+  if (key === 'med' || key === 'azm' || key === 'outdoor') return 5;
   if (key === 'rhr' || key === 'evts' || key === 'rainMm' || key === 'tmax') return 1;
   if (key === 'sleepFelt' || key.startsWith('own:')) return v >= 10 ? 1 : 0.5;
   return 0;
@@ -364,7 +370,7 @@ export function rhrHigh(health = [], today) {
 /** Higher is better for these (the resting pulse is better lower). */
 export const BETTER_UP = new Set(['battery', 'mood', 'sat', 'sleepH', 'sleepFelt', 'hrv']);
 /** What a person can do today: sleep, bike, meditation, steps, active zone minutes and every activity of Aktiv (weather, appointments and the body's own values are not levers). */
-export const isLever = (key) => ['sleepH', 'km', 'med', 'steps', 'azm'].includes(key) || String(key).startsWith('act:');
+export const isLever = (key) => ['sleepH', 'km', 'med', 'steps', 'azm', 'outdoor'].includes(key) || String(key).startsWith('act:');
 /** Is the group «more of x» the better one for y? */
 export const goodWay = (row) => (row.y === 'rhr' ? row.hi.mean < row.lo.mean : BETTER_UP.has(row.y) && row.hi.mean > row.lo.mean);
 

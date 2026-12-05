@@ -21,6 +21,7 @@ export default {
   'Try it today: a ride, even a short one.': 'Probier es heute: eine Fahrt, auch eine kurze.',
   'Try it today: a few minutes of meditation.': 'Probier es heute: ein paar Minuten Meditation.',
   'Try it today: a walk.': 'Probier es heute: ein Spaziergang.',
+  'Try it today: some time outside.': 'Probier es heute: etwas Zeit draussen.',
   'Try it today: something that gets your pulse up.': 'Probier es heute: etwas, das den Puls hochbringt.',
   'Try it today: {name}.': 'Probier es heute: {name}.',
   'With {x}': 'Mit {x}',

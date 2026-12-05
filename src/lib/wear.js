@@ -81,6 +81,15 @@ export function dueDay(left, perWeek, today = localDay()) {
   return addDays(today, Math.ceil((left / perWeek) * 7));
 }
 
+/** Further away than this the pace says nothing («Mai 2052»): then only the km left are shown (Noah 05.12.2026). */
+export const DUE_HORIZON_DAYS = 1095;
+
+/** The month a part is due to show, or null when the day is more than about 3 years away. */
+export function dueShown(due, today = localDay()) {
+  if (!due) return null;
+  return due > addDays(today, DUE_HORIZON_DAYS) ? null : due;
+}
+
 /** The last service or change of a part with known km (for «since service»), or null. */
 const lastService = (part) => [...(part?.history ?? [])].reverse().find((h) => (h.action === 'service' || h.action === 'replace') && h.result !== 'needed' && typeof h.km === 'number') ?? null;
 

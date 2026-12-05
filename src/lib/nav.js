@@ -260,6 +260,7 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/me/push')) return 'push'; // Erinnerungen aufs Handy (Web-Push, Noah 15.10.2026 «1a 2b 3a 4b 5a»)
   if (h.startsWith('#/me/checks')) return 'checks'; // v0.111.0 (mockup V4): Ich › Checks pro Reiseart
   if (h.startsWith('#/me/wohl')) return 'wohl'; // Paket P «Was mir gut tut» (Noah 19.10.2026)
+  if (h.startsWith('#/me/weiss')) return 'weiss'; // «Was die App über dich weiss» (Datenfluss, Noah 03.12.2026 «1-5a»)
   if (h.startsWith('#/me/weight')) return 'weight'; // TR6/TR6b: Ich › Meine Daten › Gewicht
   // Tages-Check back (Noah 18.10.2026 «1 a und b»): the morning check, the evening review and the questions are pages of Heute again
   if (CHECK_PAGES.some((x) => h === x || h.startsWith(`${x}/`))) return 'check';
@@ -471,6 +472,8 @@ const ANALYSIS_PAGES = {
   // UI-Ziele #6: the answers of «Wi gaht's?» with the history, what does you good and the weight
   history: { label: 'How you are|tab', href: '#/me/abfragen', match: (h) => h.startsWith('#/me/history') || h.startsWith('#/me/abfragen') || h.startsWith('#/me/analysis') },
   wohl: { label: 'Good for me|tab', href: '#/me/wohl', match: (h) => h.startsWith('#/me/wohl') },
+  // Datenfluss Schritt 3: what the app has worked out about you, each line with «Fits» / «Does not fit»
+  weiss: { label: 'What the app knows|tab', href: '#/me/weiss', match: (h) => h.startsWith('#/me/weiss') },
   // Runde 3 «3b»: the ideas for your balance stand here; the page Impulse moved to Planen › Alltag (Noah 21.11.2026 «2a»)
   ideen: { label: 'Ideas', href: '#/flow/ideen', match: (h) => /^#\/flow\/ideen(\/|\?|$)/.test(h) },
   // N1: Erkenntnisse (resting pulse, sleep and rides together)
@@ -587,7 +590,7 @@ export const PLACE_TABS = {
     { key: 'start', label: 'Today|tab', subs: ['heute', 'fragen', 'start'] },
     // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is the fourth tab; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
     { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned'] },
-    { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'ideen', 'analyse'] },
+    { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'weiss', 'ideen', 'analyse'] },
     { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
 };
@@ -640,7 +643,7 @@ export function placeOf(page, hash = '') {
   if (page === 'templates' && FROM_MITNEHMEN.test(hash || '')) return 'bikes'; // «Mitnehmen» (Noah 01.12.2026 «3a»): the templates under the tab «Mitnehmen»
   if (page === 'inspiration') return 'trips'; // Schritt 10 (Z3): a tab of Touren, next to the dreams
   if (page === 'tools') return 'trips'; // «Alles finden 2» (Noah 22.10.2026 «4a»): the toolbox is a tab of Touren
-  if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
+  if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
   if (['trips', 'dreams', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
   if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
   if (page === 'bikes' || page === 'care') return 'bikes';

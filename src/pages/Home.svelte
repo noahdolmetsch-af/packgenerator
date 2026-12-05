@@ -1342,6 +1342,12 @@
       gap: 14px;
     }
   }
+  /* «Platz am Computer» (Noah «1-5a» 03.12.2026, Seite Heute): with a mouse the blocks stand one step closer (the shared step --sp-4 is 14 px there) */
+  @media (min-width: 900px) and (pointer: fine) {
+    .home {
+      gap: var(--sp-4);
+    }
+  }
   .muted {
     color: var(--ink-3);
   }

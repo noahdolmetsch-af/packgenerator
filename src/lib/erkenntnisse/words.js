@@ -8,6 +8,7 @@ export function xText(t, v, ownName, key, cut) {
   if (key === 'sleepFelt') return t('sleep felt above {v}', { v: v(cut) });
   if (key === 'km') return cut ? t('more than {v} km by bike', { v: v(cut) }) : t('a bike ride');
   if (key === 'med') return cut ? t('more than {v} min of meditation', { v: v(cut) }) : t('meditation');
+  if (key === 'outdoor') return cut ? t('more than {v} min outdoors', { v: v(cut) }) : t('time outdoors');
   if (key === 'steps') return t('more than {v} steps', { v: v(Math.round(cut)) });
   if (key === 'rhr') return t('a resting pulse above {v}', { v: v(cut) });
   if (key === 'azm') return cut ? t('more than {v} active zone minutes', { v: v(cut) }) : t('active zone minutes');
@@ -62,6 +63,7 @@ export function tipOf(t, ownName, x) {
   if (k === 'km') return t('Try it today: a ride, even a short one.');
   if (k === 'med') return t('Try it today: a few minutes of meditation.');
   if (k === 'steps') return t('Try it today: a walk.');
+  if (k === 'outdoor') return t('Try it today: some time outside.');
   if (k === 'azm') return t('Try it today: something that gets your pulse up.');
   return t('Try it today: {name}.', { name: ownName(k) });
 }
@@ -76,7 +78,7 @@ export const sentenceOf = (t, v, ownName, x) =>
   });
 
 /** The unit after a number of x in a range («7 h»). */
-const X_UNIT = { sleepH: ' h', km: ' km', med: ' min', azm: ' min', sunH: ' h', lightH: ' h', rainMm: ' mm', tmax: ' °C' };
+const X_UNIT = { sleepH: ' h', km: ' km', med: ' min', azm: ' min', outdoor: ' min', sunH: ' h', lightH: ' h', rainMm: ' mm', tmax: ' °C' };
 /** A range of x: «up to 6 h», «6 to 7.5 h», «over 7.5 h» (from / to null at the open ends). */
 export function rangeText(t, v, key, from, to) {
   const u = X_UNIT[key] ?? '';

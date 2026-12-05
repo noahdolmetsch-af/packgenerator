@@ -353,6 +353,7 @@ const LISTED = {
   'f.analyses': ['Open Aktiv › Training and tap a ride.', 'Power, load and the analyses stand on its page.', 'Tap «…» on an analysis to hide or move it.'],
   'f.weekgoals': ['Open Aktiv › «My week goals».', 'Add a goal, like 2× meditation or 150 km.', 'The bar fills from Monday to Sunday; change or delete it any time.'],
   'f.weekreview': ['Open Auswerten › Woche and scroll to «Week in review».', 'Read the five numbers, the body values, the strip and the highlights.', 'Write your note and a goal for next week; step to other weeks with ‹ ›.'],
+  'f.weiss': ['Open Me › What the app knows (under Auswerten › Course).', 'Read a line: it says where it comes from.', 'Tap «Does not fit» to take a line out; «Take back» puts it back.'],
   'f.wohl': ['Open Me › What is good for me.', 'Tap «Try it» for a 7-day experiment or start your own.', 'Under each result «How does the app know?» shows where it comes from.'],
   'f.weight': ['Open Me › Weight.', 'Tap «Enter weight», type it and save.', 'The curve and watts per kg follow by themselves.'],
   'f.weighin': ['Open Heute.', 'Type your weight in «Weight this week?» and save.', 'The weight is under Me › Weight.'],

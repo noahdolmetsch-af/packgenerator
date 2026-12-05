@@ -98,8 +98,22 @@ export async function keepDayEvents(db, events, from, to, today = localDay()) {
   });
 }
 
-/** The kept records as plain maps: { weather: { day: {…} }, events: { day: n } }. */
-export async function loadDayData(db) {
-  const [w, e] = await Promise.all([db.meta.get(DAY_WEATHER), db.meta.get(DAY_EVENTS)]);
-  return { weather: w?.days ?? {}, events: e?.days ?? {} };
+/** The kept records as plain maps: { weather: { day: {…} }, events: { day: n }, outdoor: { day: minutes } }. */
+export async function loadDayData(db, today = localDay()) {
+  const [w, e, outdoor] = await Promise.all([db.meta.get(DAY_WEATHER), db.meta.get(DAY_EVENTS), outdoorDays(db, today)]);
+  return { weather: w?.days ?? {}, events: e?.days ?? {}, outdoor };
+}
+
+/**
+ * «One Draussen value» for the connections (Noah 03.12.2026 «1-5a», Datenfluss): the minutes outdoors of every finished day of the challenge
+ * (outdoorquelle.js `outdoorMinutes`, the same as on Today); today is left out, its minutes are not final. Without a challenge an empty map.
+ */
+async function outdoorDays(db, today) {
+  try {
+    const { outdoorMinutes } = await import('./outdoorquelle.js');
+    const all = await outdoorMinutes(db, today);
+    return Object.fromEntries(Object.entries(all).filter(([d]) => d < today));
+  } catch {
+    return {};
+  }
 }

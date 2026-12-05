@@ -56,7 +56,7 @@
     <div class="wx-r3-axis" aria-hidden="true">
       {#each axis as a, i (i)}<span>{i === 0 ? t('now') : hm(a.ms)}</span>{/each}
     </div>
-    {#if onradar}<button type="button" class="btn sm" onclick={onradar} data-wx-r3-radar><CloudRain size={16} aria-hidden="true" />{t('Landi rain radar in a window')}</button>{/if}
+    {#if onradar}<button type="button" class="btn sm" onclick={onradar} data-wx-r3-radar><CloudRain size={16} aria-hidden="true" />{t('To the radar')}</button>{/if}
     <p class="rc-src">{t('From the forecast, in steps of 15 minutes. A guide, not a promise.')}</p>
   </section>
 {/if}
@@ -86,7 +86,7 @@
   }
   .wx-r3-bar {
     flex: 1;
-    background: var(--line);
+    background: var(--line-strong);
     border-radius: 3px 3px 0 0;
   }
   .wx-r3-bar.wet {
