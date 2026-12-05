@@ -25,6 +25,11 @@
 # it runs the quick stage (the Kern, its own pages, the data specs). The full run starts with the label «voll», which Claude
 # sets right before the merge. «e2e (phone)» stays red for a Schwer PR until «voll» is on it and the run is green, so nothing
 # Schwer is merged without the full check. A push after «voll» runs everything again.
+# Noah 05.12.2026 17:34 «lass uns das machen» (thread «App doppelt so schnell machen»): when a green PR is brought up to the
+# latest main with a real push, «e2e (phone)» runs again only the specs that load a file main changed since (scripts/ci-scope.mjs,
+# afterUpdate): the scope step gets the old and the new head of the push and asks GitHub whether «e2e (phone)» was green on the old one
+# (checks: read). It is OFF until the repository variable PRUEFUNG_NACH_UPDATE is set to «an» (Noah 05.12.2026 «2a»: only when the night run
+# is green again; the Wackel-Tests thread names the day). Not a pure update, not green before, a Schwer PR, or something heavy from main: the selection as before.
 name: Build and deploy
 
 on:
@@ -77,6 +82,9 @@ jobs:
       github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ok') || contains(github.event.pull_request.labels.*.name, 'voll')) &&
       (github.event.action != 'labeled' || github.event.label.name == 'ok' || github.event.label.name == 'voll')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read # was «e2e (phone)» green on the head before this push? (scripts/ci-scope.mjs, phoneGreen)
     # 45 since 22.10.2026: on slow runners the parts passed every test but hit 30 min (#238).
     # 50 since 07.11.2026: Handy-Test part 1 hit the 35 min limit twice (#1048, #1046 needed 32 min).
     # 35 since 05.11.2026 (Noah «3a», thread «GitHub-Warteschlange»): the slowest green part of that day took
@@ -111,7 +119,14 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE" # the job runs in a container as another user
           git fetch --no-tags origin ${{ github.base_ref }}
-          node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} | tee -a "$GITHUB_OUTPUT"
+          node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} ${{ github.event.action == 'synchronize' && vars.PRUEFUNG_NACH_UPDATE == 'an' && format('--before={0} --after={1}', github.event.before, github.event.after) || '' }} | tee -a "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.scope.outputs.update_why != ''
+        run: echo "::notice::After update - $UPDATE ($WHY)"
+        env:
+          UPDATE: ${{ steps.scope.outputs.update }}
+          WHY: ${{ steps.scope.outputs.update_why }}
       - if: steps.scope.outputs.mode != 'none' && (steps.scope.outputs.mode == 'all' || matrix.shard <= steps.scope.outputs.parts)
         run: npm ci
       - if: steps.scope.outputs.mode == 'all'

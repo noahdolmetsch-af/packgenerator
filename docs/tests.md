@@ -105,6 +105,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» (PR 1925) und die kleinen Bereiche «Mein Tag», «Auswerten und Analyse», «Wi gaht's und Fragen», «Kleider», «Heute», «Touren» und «Training, Woche und Challenge» sind erledigt (Tabellen unten), die übrigen Bereiche folgen |
 | 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
 | 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | erledigt: Regel «Tests nach dem Alltag» in Block 7 |
+| 9 | Nach dem Aktualisieren eines grünen PR nur die berührten Handy-Tests laufen lassen (Noah 05.12.2026 17:34) | `afterUpdate` und `updateDelta` in `scripts/ci-scope.mjs`; Regel in Block 7 von `docs/regeln.md` |
 
 ## Schritt 6: Tabelle «alt → neu»
 
