@@ -37,6 +37,16 @@ describe('steps and answers', () => {
     expect(resultOf(makeEntry({ art: 'fehler', text: 'x', page: '#/', device: 'phone', width: 390, now }))).toBeNull();
     expect(resultOf({ ...bad, source: 'auto' })).toBeNull();
   });
+  it('a free comment (source comment) keeps its release but is no answer', () => {
+    const rel = releaseOfNews(NEWS);
+    const c = makeEntry({ art: 'gutso', text: 'nice, but small', page: '#/me/news', device: 'phone', width: 390, now, release: rel, source: 'comment' });
+    expect(c.source).toBe('comment');
+    expect(c.release).toEqual(rel);
+    expect(resultOf(c)).toBeNull();
+    expect(resultsOf([c]).size).toBe(0);
+    // an entry without a kind is still refused for a comment, like for the user
+    expect(makeEntry({ art: '', text: 'x', page: '#/', device: 'phone', width: 390, now, release: rel, source: 'comment' })).toBeNull();
+  });
   it('the newest answer of a version wins', () => {
     const rel = releaseOfNews(NEWS);
     const bad = makeEntry({ art: 'fehler', text: 'bad', page: '#/', device: 'phone', width: 390, now: new Date('2026-11-27T10:00:00'), release: rel });

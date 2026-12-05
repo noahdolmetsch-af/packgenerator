@@ -6,6 +6,7 @@ export default {
   'All news with test steps': 'Alle Neuheiten mit Testanleitung',
   'Works|test': 'Klappt',
   'Does not work|test': 'Klappt nicht',
+  'Comment|test': 'Kommentar',
   'Nothing to test': 'Nichts zu testen',
   '+ {n} more step': '+ {n} weiterer Schritt',
   '+ {n} more steps': '+ {n} weitere Schritte',
@@ -25,4 +26,5 @@ export default {
   'Tested, works: {title}': 'Getestet, klappt: {title}',
   'Noted: it works.': 'Notiert: klappt.',
   'Switch on the button «Improve» (Me › Appearance › Handling), then you can write what does not work.': 'Schalte den Knopf «Verbessern» ein (Ich › Darstellung › Bedienung), dann kannst du aufschreiben, was nicht klappt.',
+  'Switch on the button «Improve» (Me › Appearance › Handling), then you can write a comment.': 'Schalte den Knopf «Verbessern» ein (Ich › Darstellung › Bedienung), dann kannst du einen Kommentar schreiben.',
 };
