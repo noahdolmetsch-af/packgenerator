@@ -1,6 +1,6 @@
 # Die App lernt selbst: fünf Stellen
 
-PR folgt · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a», «alles als 1 PR»
+PR 2103 · 05.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a», «alles als 1 PR»
 
 ## Was ist neu
 - **«Stimmt nicht» wirkt überall:** ein abgelehnter Hebel verschwindet aus Ich › Zusammenhänge und aus der Heute-Zeile («N ausgeblendet», Link zu «Was die App über dich weiss», dort «Zurücknehmen»).
