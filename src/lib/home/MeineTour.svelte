@@ -103,6 +103,20 @@
     padding: 14px 18px;
     box-sizing: border-box;
   }
+  /* «Platz am Computer» (Noah «1-5a» 03.12.2026, Seite Heute): with a mouse the small links at the end of the card (switch on, hint, more tours,
+     all steps) stand side by side in one line instead of one under the other; everything else keeps its full row */
+  @media (min-width: 900px) and (pointer: fine) {
+    .mt {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--sp-5);
+    }
+    .mt > :global(*:not(.hint):not(.all):not(.sn-line)) {
+      flex: 0 0 100%;
+      min-width: 0;
+    }
+  }
   .t1 {
     display: flex;
     flex-wrap: wrap;
