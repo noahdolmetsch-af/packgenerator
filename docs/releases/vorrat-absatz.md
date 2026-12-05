@@ -1,6 +1,6 @@
 # Vorrat: ruhige Zeile als zwei kurze Absätze
 
-PR #<Nummer> · 05.12.2026 · Auftrag: Bündler-Meldung zum Hilfe-Wächter (Lauf 47549627438 auf PR 2068), Thread «Merken und Kleinkram aufräumen»
+PR #2073 · 05.12.2026 · Auftrag: Bündler-Meldung zum Hilfe-Wächter (Lauf 47549627438 auf PR 2068), Thread «Merken und Kleinkram aufräumen»
 
 ## Was ist neu
 Nichts Sichtbares geändert, nur der Aufbau: die ruhige Zeile unter Velos und Material › Vorrat (`data-supplies-calm`, `src/pages/Supplies.svelte`) ist kein einzelner Absatz von 180 Zeichen mehr, sondern ein Kasten mit zwei kurzen Absätzen (63 und 122 Zeichen). Der Hilfe-Wächter (`tests/e2e/hilfe-waechter.spec.js`, Art ABSATZ) erlaubt höchstens 160 Zeichen je Absatz im ersten Bildschirm.
