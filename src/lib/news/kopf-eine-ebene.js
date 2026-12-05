@@ -16,6 +16,7 @@ export default {
     'Scroll down in Analyse: the card «Woche für Woche» stays next to the ranking.',
   ],
   since: [],
+  ohneBild: 'The changes are a missing line above the title and the widths of boxes on a computer: no single place lights up; Noah gets before and after pictures in the project chat.',
   de: {
     'A calmer top of the page': 'Ein ruhigerer Seitenanfang',
     'Pages with tabs or chips no longer repeat the place in a path line, and Analyse gets more room for the numbers.': 'Seiten mit Reitern oder Chips wiederholen den Ort nicht mehr in einer Pfadzeile, und Analyse gibt den Zahlen mehr Platz.',
