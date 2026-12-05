@@ -1,0 +1,37 @@
+/**
+ * «Eigene Audios» auf der Meditationsseite (Noah 05.12.2026 «4a», Antworten «1a 2a 3a»): die Karte unter der Playlist,
+ * eigene Audiodateien vom Handy, «Mit Audio starten». Einfaches Deutsch, ein Wort pro Sache.
+ */
+export default {
+  'Own audios': 'Eigene Audios',
+  'Your audios': 'Deine Audios',
+  '+ Audio': '+ Audio',
+  'Audio': 'Audio',
+  'Rename audio': 'Audio umbenennen',
+  'No own audio yet. A file from your phone plays here, also offline.': 'Noch kein eigenes Audio. Eine Datei von deinem Handy spielt hier, auch ohne Internet.',
+  'Start with audio · {n} min': 'Mit Audio starten · {n} Min.',
+  'Stop the audio': 'Audio stoppen',
+  'Go on': 'Weiter',
+  'Playing: {name}': 'Es spielt: {name}',
+  'This file could not be played.': 'Diese Datei lässt sich nicht abspielen.',
+  'The file of «{name}» is not on this device. Audio files are not in the backup; choose the file again.': 'Die Datei von «{name}» liegt nicht auf diesem Gerät. Audiodateien sind nicht im Backup; wähle die Datei noch einmal.',
+  'Choose the file again': 'Datei neu wählen',
+  'The file stays on this phone and plays offline; it is not in the backup. With the screen locked it should go on, and the lock screen shows Pause. When the file is over, it is quiet until the end gong.': 'Die Datei bleibt auf diesem Handy und spielt auch ohne Internet; sie ist nicht im Backup. Bei gesperrtem Bildschirm sollte sie weiterlaufen, und der Sperrbildschirm zeigt Pause. Ist die Datei zu Ende, ist es still bis zum Gong am Schluss.',
+  'Takes {size} on this device.': 'Belegt {size} auf diesem Gerät.',
+  'Your audios take {size} together. That is a lot for a phone; remove the ones you do not need.': 'Deine Audios belegen zusammen {size}. Das ist viel für ein Handy; entferne die, die du nicht brauchst.',
+  'This file is bigger than {size}.': 'Diese Datei ist grösser als {size}.',
+  'That is not an audio file (MP3, M4A, OGG or WAV).': 'Das ist keine Audiodatei (MP3, M4A, OGG oder WAV).',
+  'There is not enough room on this device.': 'Auf diesem Gerät ist nicht genug Platz.',
+  'This file could not be read.': 'Diese Datei konnte nicht gelesen werden.',
+  // «Was die App kann», Handbuch, «Gut zu wissen»
+  'Own audios': 'Eigene Audios',
+  'Your own audio files on the Meditation page: they stay on the phone, play offline, and the timer can run along; quiet until the end gong when the file is shorter.': 'Deine eigenen Audiodateien auf der Meditationsseite: Sie bleiben auf dem Handy, spielen auch ohne Internet, und der Timer kann mitlaufen; ist die Datei kürzer, ist es still bis zum Gong am Schluss.',
+  'Open Meditation and find the card «Own audios» under the playlist.': 'Öffne Meditation und such die Karte «Eigene Audios» unter der Playlist.',
+  'Tap «+ Audio», choose a file from your phone and rename it if you like.': 'Tippe «+ Audio», wähle eine Datei von deinem Handy und benenne sie um, wenn du magst.',
+  'Tap «Start with audio» to run the timer along, or «Just play».': 'Tippe «Mit Audio starten», dann läuft der Timer mit, oder «Nur abspielen».',
+  'Example: a 12-minute MP3 with 20 minutes on the timer: quiet for the last 8 minutes, then the end gong.': 'Beispiel: eine MP3 von 12 Minuten bei 20 Minuten auf dem Timer: die letzten 8 Minuten still, dann der Gong.',
+  'Open Meditation and look under the playlist.': 'Öffne Meditation und schau unter die Playlist.',
+  'Tap «+ Audio» and choose a file from your phone.': 'Tippe «+ Audio» und wähle eine Datei von deinem Handy.',
+  'Start with the audio: the timer runs along.': 'Starte mit dem Audio: Der Timer läuft mit.',
+  'Put the file on the phone once; it plays without internet. A file is stored only here: on a new phone you choose it again.': 'Leg die Datei einmal aufs Handy; sie spielt ohne Internet. Eine Datei liegt nur hier: auf einem neuen Handy wählst du sie noch einmal.',
+};

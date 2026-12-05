@@ -38,6 +38,7 @@ export default {
   'f.insights': "Going together is not cause and effect: a link between sleep and rides is a hint to watch, not a rule.",
   'f.timer': "Name the timer before you start; after a break it tells you what it was running for.",
   'f.medopen': "Without an end you do not watch the clock: the gong every ten minutes tells you the time has passed, and the app counts for you.",
+  'f.medaudio': "Put the file on the phone once; it plays without internet. A file is stored only here: on a new phone you choose it again.",
   'f.medplaylist': "A guided sitting works best at the same time each day; if you want to listen with the screen locked, open the list in YouTube.",
   'f.medmore': "Try a sound for a week before you switch; the first days every new sound feels strange.",
   'f.tennistop': "Book the next court right after playing; the good evening slots go first.",

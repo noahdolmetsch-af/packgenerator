@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync } from 'node:fs';
-import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs } from '../scripts/ci-scope.mjs';
+import { existsSync, readdirSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs, afterUpdate, updateDelta, phoneGreen } from '../scripts/ci-scope.mjs';
 
 describe('ci-scope: which phone tests a PR needs', () => {
   it('docs and news only: no phone tests', () => {
@@ -224,5 +227,132 @@ describe('ci-scope: shared parts run the Wächter and the specs that hang on the
     const win = sharedSpecs(['src/lib/ui/Form.svelte']).specs;
     for (const n of ['daumen', 'fenster-nie-abgeschnitten']) expect(win, n).toContain(`tests/e2e/${n}.spec.js`);
     expect(nav.length).toBeLessThan(120); // narrow enough: not the whole suite
+  });
+});
+
+describe('ci-scope: after an update only what main brought is run again (Noah 05.12.2026)', () => {
+  const pr = { mode: 'specs', specs: [...CORE_SPECS, 'tests/e2e/lend.spec.js', 'tests/e2e/packen.spec.js'].sort(), parts: 1 };
+  const map = (files) => (files[0] === 'src/pages/Lend.svelte' ? ['tests/e2e/lend.spec.js'] : files[0] === 'src/lib/home/rows.js' ? null : []);
+  it('docs, news, German texts and unit tests from main run nothing', () => {
+    const r = afterUpdate(pr, ['docs/releases/x.md', 'src/lib/news/x.js', 'src/lib/i18n/de/pack.js', 'tests/a.test.js'], map);
+    expect(r).toMatchObject({ mode: 'none', specs: [], update: 'yes' });
+  });
+  it('main brought nothing: nothing runs', () => {
+    expect(afterUpdate(pr, [], map)).toMatchObject({ mode: 'none', update: 'yes' });
+  });
+  it('a page main changed: only the PR\'s specs of that page, plus the Kern (a normal PR brings the Kern too)', () => {
+    const r = afterUpdate(pr, ['src/pages/Lend.svelte'], map);
+    expect(r.mode).toBe('specs');
+    expect(r.specs).toEqual([...CORE_SPECS, 'tests/e2e/lend.spec.js'].sort());
+    expect(r.specs).not.toContain('tests/e2e/packen.spec.js');
+    expect(r.update).toBe('yes');
+  });
+  it('a spec of main that the PR does not run stays out (it ran in main\'s own PR)', () => {
+    const r = afterUpdate(pr, ['src/pages/Lend.svelte'], () => ['tests/e2e/other.spec.js', 'tests/e2e/lend.spec.js']);
+    expect(r.specs).not.toContain('tests/e2e/other.spec.js');
+    expect(r.specs).toContain('tests/e2e/lend.spec.js');
+  });
+  it('a start file or a style from main: the Kern alone, not the PR\'s pages', () => {
+    expect(afterUpdate(pr, ['src/lib/home/rows.js'], map).specs).toEqual([...CORE_SPECS].sort());
+    expect(afterUpdate(pr, ['src/pages/x.css'], map).specs).toEqual([...CORE_SPECS].sort());
+  });
+  it('a spec file that main changed runs when the PR runs it too', () => {
+    const r = afterUpdate(pr, ['tests/e2e/packen.spec.js', 'tests/e2e/fremd.spec.js'], map);
+    expect(r.specs).toEqual(['tests/e2e/packen.spec.js']);
+  });
+  it('heavy or not understood files from main: the normal run, as before', () => {
+    for (const f of ['package.json', '.github/workflows/deploy.yml', 'src/lib/db.js', 'api/x.js', 'src/lib/sync/a.js', 'scripts/news.mjs', 'public/sw.js', 'index.html', 'vite.config.js', 'Dockerfile']) {
+      const r = afterUpdate(pr, [f, 'docs/x.md'], map);
+      expect(r, f).toMatchObject({ mode: 'specs', specs: pr.specs, update: 'no' });
+    }
+  });
+  it('a PR that is not scoped (docs only, everything) stays as it is', () => {
+    expect(afterUpdate({ mode: 'none', specs: [], parts: 1 }, ['src/pages/Lend.svelte'], map)).toMatchObject({ mode: 'none', update: 'no' });
+    expect(afterUpdate({ mode: 'all', specs: [], parts: 5 }, ['docs/x.md'], map)).toMatchObject({ mode: 'all', update: 'no' });
+  });
+  it('the shared specs of a shared part of main count, cut to the PR\'s specs', () => {
+    const r = afterUpdate(pr, ['src/app.css'], map, () => ({ specs: ['tests/e2e/packen.spec.js', 'tests/e2e/a11y.spec.js'] }));
+    expect(r.specs).toContain('tests/e2e/packen.spec.js');
+    expect(r.specs).not.toContain('tests/e2e/a11y.spec.js');
+  });
+  it('the parts follow the number of specs', () => {
+    const many = { mode: 'specs', specs: Array.from({ length: 70 }, (_, i) => `tests/e2e/s${i}.spec.js`), parts: 4 };
+    expect(afterUpdate(many, many.specs.slice(0, 3), () => [], () => ({ specs: [] }))).toMatchObject({ mode: 'specs', parts: 1 });
+  });
+});
+
+describe('ci-scope: updateDelta finds the files main changed, only for a pure update (Noah 05.12.2026)', () => {
+  // a real little repository: main, a PR branch of two commits, main moves on, the PR is rebased on it
+  const dir = mkdtempSync(join(tmpdir(), 'ciscope-'));
+  const run = (args, input) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', input });
+  const put = (f, text) => { mkdirSync(join(dir, f, '..'), { recursive: true }); writeFileSync(join(dir, f), text); };
+  const commit = (msg) => { run(['add', '-A']); run(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', msg]); return run(['rev-parse', 'HEAD']).trim(); };
+  run(['init', '-q', '-b', 'main']);
+  put('src/a.js', 'a\n'); put('docs/x.md', 'x\n'); put('src/b.js', '1\n2\n3\n4\n5\n6\n7\n8\n9\n');
+  const m0 = commit('m0');
+  run(['checkout', '-qb', 'pr']);
+  put('src/pages/Lend.svelte', 'lend\n'); put('src/b.js', '1\n2\n3\n4\n5\n6\n7\n8\n9\nend\n');
+  const before = commit('pr');
+  run(['checkout', '-q', 'main']);
+  put('docs/y.md', 'y\n'); put('src/b.js', 'top\n1\n2\n3\n4\n5\n6\n7\n8\n9\n'); // main touches the same file elsewhere: a clean rebase
+  const m1 = commit('m1');
+  run(['update-ref', 'refs/remotes/origin/main', m1]);
+  run(['checkout', '-q', 'pr']);
+  run(['-c', 'user.name=t', '-c', 'user.email=t@t', 'rebase', '-q', 'main']);
+  const after = run(['rev-parse', 'HEAD']).trim();
+  const git = (args, input) => run(args, input);
+  it('a rebase onto a newer main is a pure update: the delta is what main changed since the old fork point', async () => {
+    const r = await updateDelta({ base: 'main', before, after, git, green: async () => true });
+    expect(r.delta).toEqual(['docs/y.md', 'src/b.js']);
+  });
+  it('main merged into the PR (a merge commit, the owner\'s push or «Update branch») is a pure update as well', async () => {
+    run(['checkout', '-q', '-B', 'pr2', before]);
+    run(['-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '-q', '--no-edit', 'main']);
+    const merged = run(['rev-parse', 'HEAD']).trim();
+    const r = await updateDelta({ base: 'main', before, after: merged, git, green: async () => true });
+    expect(r.delta).toEqual(['docs/y.md', 'src/b.js']);
+    run(['checkout', '-q', 'pr']);
+  });
+  it('the PR\'s own change is no longer the same (a new push): no reduction', async () => {
+    put('src/c.js', 'new\n');
+    const changed = commit('more');
+    const r = await updateDelta({ base: 'main', before, after: changed, git, green: async () => true });
+    expect(r.delta).toBeUndefined();
+    expect(r.why).toMatch(/PR itself changed/);
+  });
+  it('the earlier head was not green: no reduction', async () => {
+    const r = await updateDelta({ base: 'main', before, after, git, green: async () => false });
+    expect(r.delta).toBeUndefined();
+    expect(r.why).toMatch(/not green/);
+  });
+  it('no earlier head, or one that cannot be fetched: no reduction', async () => {
+    expect((await updateDelta({ base: 'main', before: undefined, after, git, green: async () => true })).delta).toBeUndefined();
+    expect((await updateDelta({ base: 'main', before: '0'.repeat(40), after, git, green: async () => true })).delta).toBeUndefined();
+    const gone = 'f'.repeat(40);
+    const r = await updateDelta({ base: 'main', before: gone, after, git: (a, i) => (a[0] === 'fetch' ? '' : git(a, i)), green: async () => true });
+    expect(r.why).toMatch(/not available/);
+  });
+  it('a push that only brings main in (the PR files identical) with no change from main is an empty delta', async () => {
+    const same = await updateDelta({ base: 'main', before: after, after, git, green: async () => true });
+    expect(same.delta).toEqual([]);
+  });
+});
+
+describe('ci-scope: phoneGreen reads the check «e2e (phone)» of a commit', () => {
+  const runs = (list) => async () => ({ check_runs: list });
+  const ok = { name: 'e2e (phone)', status: 'completed', conclusion: 'success', started_at: '2026-12-05T10:00:00Z' };
+  it('green, red, running, missing, no token', async () => {
+    const o = { repo: 'a/b', token: 't' };
+    expect(await phoneGreen('x', { ...o, fetchJson: runs([ok]) })).toBe(true);
+    expect(await phoneGreen('x', { ...o, fetchJson: runs([{ ...ok, conclusion: 'failure' }]) })).toBe(false);
+    expect(await phoneGreen('x', { ...o, fetchJson: runs([{ ...ok, status: 'in_progress', conclusion: null }]) })).toBe(false);
+    expect(await phoneGreen('x', { ...o, fetchJson: runs([{ name: 'build', status: 'completed', conclusion: 'success' }]) })).toBe(false);
+    expect(await phoneGreen('x', { repo: 'a/b', token: '', fetchJson: runs([ok]) })).toBe(false);
+  });
+  it('the newest run of the check counts (a re-run after a red one)', async () => {
+    const o = { repo: 'a/b', token: 't' };
+    const red = { ...ok, conclusion: 'failure', started_at: '2026-12-05T09:00:00Z' };
+    expect(await phoneGreen('x', { ...o, fetchJson: runs([red, ok]) })).toBe(true);
+    expect(await phoneGreen('x', { ...o, fetchJson: runs([ok, { ...red, started_at: '2026-12-05T11:00:00Z' }]) })).toBe(false);
   });
 });
