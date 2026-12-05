@@ -1,6 +1,6 @@
 # Ein Kommentar zu jeder Neuheit
 
-PR #<Nummer> · 05.12.2026 · Auftrag: Noah «1-5a» (Punkt 4a Kleinkram-Liste; Thread «Merken und Kleinkram aufräumen»)
+PR #2066 · 05.12.2026 · Auftrag: Noah «1-5a» (Punkt 4a Kleinkram-Liste; Thread «Merken und Kleinkram aufräumen»)
 
 ## Was ist neu
 - Unter jeder Neuheit (im Fenster nach einem Update und in Ich › Was ist neu) steht neben «Klappt» und «Klappt nicht» der Knopf «Kommentar» (`src/lib/know/TestRow.svelte`, `data-test-comment`). Er öffnet das Fenster von «Verbessern» mit der Neuheit drin; der Eintrag steht im Logbuch mit «Release …» und PR-Nummer. Er zählt nicht als Antwort.
