@@ -98,7 +98,7 @@
   <!-- Impeccable 04.12.2026 (Punkt 9, Noah «1a»): two empty boxes that both say «nothing» take 220 px; with nothing to buy and
        nothing expiring it is one calm line (the boxes come back as soon as one has something) -->
   {#if $itemsQ && !buy.length && !soon.length}
-    <p class="box calm" data-supplies-calm><Check size={20} aria-hidden="true" /><span>{t('Nothing to buy and nothing expires in the next 2 weeks.')} <small>{t('An item comes to «Buy again» when its stock runs low, when it has expired, or when you tick «On the list».')}</small></span></p>
+    <div class="box calm" data-supplies-calm><Check size={20} aria-hidden="true" /><span><p>{t('Nothing to buy and nothing expires in the next 2 weeks.')}</p><p><small>{t('An item comes to «Buy again» when its stock runs low, when it has expired, or when you tick «On the list».')}</small></p></span></div>
   {:else}
   <div class="cols">
     <section class="box" aria-labelledby="buy-h">
@@ -211,6 +211,9 @@
   .calm span {
     display: grid;
     gap: 2px;
+  }
+  .calm p {
+    margin: 0;
   }
   .calm small {
     font-size: var(--fs-small);
