@@ -17,6 +17,16 @@ export function valueText(x, v, num) {
   return num(Math.round(v));
 }
 
+/**
+ * The value as valueText writes it, as a number again: so a change is worked out from what stands on the page
+ * (51 and 49 give −2, not the hidden −2.9). Sleep, bedtime and skin keep their own writing and are left as they are.
+ */
+export function roundedLike(x, v) {
+  if (v == null || !Number.isFinite(v) || x.key === 'sleep' || x.key === 'bed') return v;
+  if (x.key === 'skin' || x.dec || (Math.abs(v) < 20 && !x.sum && x.key !== 'actHours')) return Math.round(v * 10) / 10;
+  return Math.round(v);
+}
+
 /** The unit after the number (sleep and bedtime carry it in the number). */
 export const unitText = (x) => (x.key === 'sleep' || x.key === 'bed' ? '' : (x.unit ?? ''));
 

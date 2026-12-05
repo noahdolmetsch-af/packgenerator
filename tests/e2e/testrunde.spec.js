@@ -77,6 +77,29 @@ test('Klappt nicht opens the window of Verbessern with the kind Fehler and the r
   await expect(page.locator('[data-lb-entry][data-art="fehler"]').first()).toContainText(CURRENT);
 });
 
+// «Kommentar pro Neuheit» (Noah 04.12.2026 «4a»): a free comment on a release, no verdict
+test('Kommentar opens the window of Verbessern with the release, is saved in the log and gives no answer', async ({ page, context }, info) => {
+  await start(page, context, info);
+  await seed(page, { improve: true });
+  const banner = page.locator('dialog[open] [data-update-window]');
+  await expect(banner).toBeVisible({ timeout: 15_000 });
+  await banner.locator('[data-test-comment]').first().click();
+  const sheet = page.locator('[data-logbuch-sheet]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-art="gutso"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(sheet).toContainText(`Release ${CURRENT}`);
+  await sheet.locator('[data-lb-text]').fill('Gefaellt mir, der Stern ist gut zu sehen.');
+  await sheet.locator('[data-lb-save]').click();
+  await expect(sheet).toBeHidden();
+  // no answer for the release: neither «Klappt» nor «Klappt nicht» is on
+  expect(await results(page)).toBeNull();
+  await expect(banner.locator('[data-test-fails]').first()).toHaveAttribute('aria-pressed', 'false');
+  await page.goto('./#/me/logbuch');
+  const entry = page.locator('[data-lb-entry][data-art="gutso"]').first();
+  await expect(entry).toContainText('Gefaellt mir');
+  await expect(entry).toContainText(CURRENT);
+});
+
 test('the window leads to the whole list with test steps and counts as done', async ({ page, context }, info) => {
   await start(page, context, info);
   await seed(page);

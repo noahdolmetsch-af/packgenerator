@@ -13,7 +13,7 @@ export const releaseOfNews = (e, pr = null) => cleanRelease({ version: e?.versio
 /** The test steps of a news entry (plain English keys), [] when there is nothing to test. */
 export const stepsOf = (e) => (Array.isArray(e?.test) ? e.test.filter((s) => typeof s === 'string' && s.trim()) : []);
 
-/** 'ok' (works) | 'fail' (does not work) | null for an entry of the log. */
+/** 'ok' (works) | 'fail' (does not work) | null for an entry of the log (a free comment, source 'comment', is no answer). */
 export const resultOf = (entry) => (!entry?.release?.version ? null : entry.source === 'test' ? 'ok' : entry.source === 'user' ? 'fail' : null);
 
 /** The newest answer per version: Map version → { result, at, id }. A later answer replaces an earlier one. */

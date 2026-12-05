@@ -8,7 +8,7 @@
    */
   import { t, tn } from '../i18n.svelte.js';
   import { stepsOf } from '../logbuch/testrunde.js';
-  import { Check, X } from '@lucide/svelte';
+  import { Check, X, MessageCircle } from '@lucide/svelte';
 
   let { e, pr = null, result = null, compact = false, onshow = null, showLabel = '' } = $props();
   const steps = $derived(stepsOf(e));
@@ -17,6 +17,9 @@
   }
   async function fails() {
     (await import('./testact.js')).markFails(e, pr);
+  }
+  async function comment() {
+    (await import('./testact.js')).markComment(e, pr);
   }
 </script>
 
@@ -34,10 +37,14 @@
       {#if onshow}<button type="button" class="tr-b tr-go" onclick={onshow} data-test-show>{showLabel || t('Show me')}</button>{/if}
       <button type="button" class="tr-b" class:on={result === 'ok'} aria-pressed={result === 'ok'} onclick={works} data-test-works><Check size={16} aria-hidden="true" />{t('Works|test')}</button>
       <button type="button" class="tr-b" class:on={result === 'fail'} aria-pressed={result === 'fail'} onclick={fails} data-test-fails><X size={16} aria-hidden="true" />{t('Does not work|test')}</button>
+      <button type="button" class="tr-b" onclick={comment} data-test-comment><MessageCircle size={16} aria-hidden="true" />{t('Comment|test')}</button>
     </div>
   {:else}
     <p class="tr-s" data-test-none>{t('Nothing to test')}</p>
-    {#if onshow}<div class="tr-a"><button type="button" class="tr-b tr-go" onclick={onshow} data-test-show>{showLabel || t('Show me')}</button></div>{/if}
+    <div class="tr-a">
+      {#if onshow}<button type="button" class="tr-b tr-go" onclick={onshow} data-test-show>{showLabel || t('Show me')}</button>{/if}
+      <button type="button" class="tr-b" onclick={comment} data-test-comment><MessageCircle size={16} aria-hidden="true" />{t('Comment|test')}</button>
+    </div>
   {/if}
 </div>
 
