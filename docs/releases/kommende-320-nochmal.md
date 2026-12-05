@@ -1,6 +1,6 @@
 # Kommende Rennen: Rennkarte passt wieder auf 320 px, kein Konsolenfehler beim Verlassen
 
-PR (Nummer folgt beim Öffnen) · 05.12.2026 · Auftrag: Koordinator (Nachtlauf vom 05.12.: Gesamttest «alle Seiten» `#/race` rot, Konsolenfehler in `rennen-hilfe`)
+PR 2062 · 05.12.2026 · Auftrag: Koordinator (Nachtlauf vom 05.12.: Gesamttest «alle Seiten» `#/race` rot, Konsolenfehler in `rennen-hilfe`)
 
 ## Was ist neu
 - Nichts Sichtbares geändert bei normalen Handys und am Computer. Auf sehr schmalen Bildschirmen (320 px) war die Karte eines Rennens der App in Touren › Rennen › «Kommende» 6 px zu breit und die Seite liess sich seitwärts schieben. Die Textspalte der Karte und der Kopf-Kasten des nächsten Rennens passen sich jetzt der Breite an, lange Namen brechen um.
