@@ -86,11 +86,11 @@
               disabled={p.auto && !p.ticked}
               onclick={() => tick(p)}
             >
-              {#if p.state === 'done'}<Check size={14} strokeWidth={3} aria-hidden="true" />{:else if p.state === 'warn'}<TriangleAlert size={14} aria-hidden="true" />{/if}
+              {#if p.state === 'done'}<Check size={14} strokeWidth={2.5} aria-hidden="true" />{:else if p.state === 'warn'}<TriangleAlert size={14} aria-hidden="true" />{/if}
             </button>
             <button type="button" class="pl-go" onclick={() => (openKey = p.key)} data-planung-open={p.key}>
               <span class="pl-tx"><b>{t(p.title)}</b><small>{say(p)}</small></span>
-              {#if p.remind}<span class="pl-due" data-planung-bell><Bell size={12} aria-hidden="true" /> {dayOf(p.remind.day)}</span>{:else if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
+              {#if p.remind}<span class="pl-due" data-planung-bell><Bell size={14} aria-hidden="true" /> {dayOf(p.remind.day)}</span>{:else if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
               <ChevronRight size={16} aria-hidden="true" />
             </button>
           </li>

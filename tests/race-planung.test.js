@@ -25,7 +25,7 @@ describe('the race planning', () => {
   it('leads to the part, the race check or the way', () => {
     expect(hrefOf('map', 'trip-1')).toBe('#/race/trip-1/map');
     expect(hrefOf('check', 'a b')).toBe('#/racecheck/a%20b');
-    expect(hrefOf('weg', 'trip-1')).toBe('#/weg');
+    expect(hrefOf('weg', 'trip-1')).toBe('#/trips/weg');
   });
 
   it('starts with every point open and nothing counted', () => {

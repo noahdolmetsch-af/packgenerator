@@ -96,7 +96,7 @@
         </ul>
       {/if}
       <form class="pls-add" onsubmit={add} data-planung-add>
-        <input class="inp" type="text" list="pls-names" placeholder={t('Add a thing')} aria-label={t('Add a thing')} bind:value={text} />
+        <input class="inp" type="text" list="pls-names" placeholder={t('Add a thing|planung')} aria-label={t('Add a thing|planung')} bind:value={text} />
         {#if key === 'bottles'}<input class="inp pls-l" type="number" inputmode="decimal" min="0" step="0.05" placeholder={t('Litres')} aria-label={t('Litres')} bind:value={litres} />{/if}
         <button type="submit" class="btn" disabled={!text.trim()}>{t('Add')}</button>
         <datalist id="pls-names">{#each names as n (n)}<option value={n}></option>{/each}</datalist>
@@ -118,7 +118,7 @@
             <li>
               <label class="pls-chk">
                 <input type="checkbox" checked={l.on} onchange={(e) => { const checked = e.currentTarget.checked; upd((cur) => lightPatch(cur, l.id, checked)); }} />
-                <span class="pls-tx"><b>{l.name}</b><small>{t('{h} h on', { h: num(l.runH) })}{#if l.chargeH}{' '}· {t('charges {h} h', { h: num(l.chargeH) })}{/if}</small></span>
+                <span class="pls-tx"><b>{l.name}</b><small>{t('{h} h on', { h: num(l.runH) })}{#if l.chargeH}{' '}· {t('charges {h} h|planung', { h: num(l.chargeH) })}{/if}</small></span>
               </label>
             </li>
           {/each}
@@ -149,8 +149,8 @@
     </label>
 
     <div class="pls-rem" data-planung-remind>
-      <p class="pls-remh"><Bell size={16} aria-hidden="true" /> {t('Remind me')}</p>
-      <div class="chips" role="group" aria-label={t('Remind me')}>
+      <p class="pls-remh"><Bell size={16} aria-hidden="true" /> {t('Remind me|planung')}</p>
+      <div class="chips" role="group" aria-label={t('Remind me|planung')}>
         {#each REMINDS as r (r.k)}
           <button type="button" class="chip" class:on={remind?.when === r.k} aria-pressed={remind?.when === r.k} data-planung-when={r.k} onclick={() => setRemind(r.k)}>{t(r.label)}</button>
         {/each}

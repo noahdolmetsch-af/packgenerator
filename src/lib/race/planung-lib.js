@@ -60,7 +60,7 @@ export const POINTS = [
 export function hrefOf(go, tripId) {
   const id = encodeURIComponent(tripId);
   if (go === 'check') return `#/racecheck/${id}`;
-  if (go === 'weg') return '#/weg';
+  if (go === 'weg') return '#/trips/weg';
   return `#/race/${id}/${go}`;
 }
 
