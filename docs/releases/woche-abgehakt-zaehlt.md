@@ -1,6 +1,6 @@
 # Abgehakte Einheiten zählen bei «Erledigt» mit
 
-PR #NNNN · 05.12.2026 · Auftrag: Noah «1a 2b 3a» (Vorschlag des Koordinators vom 05.12.2026, ersetzt Noahs frühere Antwort «5a»), Thread «Wochenplan-Vorschläge verlässlich machen»
+PR #2064 · 05.12.2026 · Auftrag: Noah «1a 2b 3a» (Vorschlag des Koordinators vom 05.12.2026, ersetzt Noahs frühere Antwort «5a»), Thread «Wochenplan-Vorschläge verlässlich machen»
 
 ## Was ist neu
 - **Abgehakt zählt mit** (`src/lib/training/abgehakt.js`, `weekNumbers` in `src/lib/training.js`, `src/pages/flow/TrainingWeek.svelte`): Eine Einheit des Wochenplans, die mit der echten Dauer abgehakt wurde (Blatt «Wie lange?»), zählt mit dieser Dauer bei «Erledigt» in Training › Woche. Das gilt nur, solange am selben Tag keine Aufzeichnung derselben Sportart da ist. Kommt später eine dazu (Strava, Uhr), ersetzt sie den Haken von selbst.
