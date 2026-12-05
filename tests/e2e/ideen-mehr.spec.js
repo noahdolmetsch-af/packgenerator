@@ -66,7 +66,8 @@ test('Ideas: another idea, like brings the next one, further areas have buttons'
   // no double crumb: on the computer the path ends with the page once, then the title (the phone shows only the last step)
   if (info.project.name === 'desktop') {
     const words = (await page.locator('.ph').first().innerText()).split('\n').map((x) => x.trim().replace(/·$/, ''));
-    expect(words.filter((x) => x === 'Ideen')).toHaveLength(2);
+    // «Kopf aus einem Guss» (PR 1988): a page that is a tab of its group has no path line of its own, so the name stands once, in the title
+    expect(words.filter((x) => x === 'Ideen')).toHaveLength(1);
   }
   expect(errors).toEqual([]);
 });

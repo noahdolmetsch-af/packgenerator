@@ -134,7 +134,7 @@ test('c) Past trips: one table, the name fixed, filters and a search that finds 
   const row = (name) => table.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: new RegExp(name) }) });
   // SN4 «Seiten neu»: a column Zustand; the learning stands under the name.
   // SN4+ «SN4 plus» (answer 2, 3b): Hm, Fahrzeit, Verstrichen, Ø km/h, Ø Puls, Max. Puls, Velo (its type), Wetter, Temp., Strava-Kommentar
-  if (info.project.name === 'desktop') await expect(table.getByRole('columnheader')).toHaveText(['Tour', 'Zustand', 'km', 'Hm', 'Fahrzeit', 'Verstrichen', 'Ø km/h', 'Ø Puls', 'Max. Puls', 'Velo', 'Wetter', 'Temp.', 'Strava-Kommentar', 'Öffnen']);
+  if (info.project.name === 'desktop') await expect(table.getByRole('columnheader')).toHaveText(['Tour', 'Zustand', 'km', 'Hm', 'Fahrzeit', 'Verstrichen', 'Ø km/h', 'Ø Puls', 'Max. Puls', 'Velo', 'Wetter', 'Temp.', 'Strava-Kommentar', 'Öffnen', 'Mehr']);
   await expect(row('Herbsttour Hochland')).toContainText('148');
   await expect(row('Herbsttour Hochland')).toContainText('Regen Tag 2');
   await expect(row('Herbsttour Hochland')).toContainText('4–15°');

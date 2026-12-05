@@ -1,5 +1,6 @@
 // «Dein Tag und deine Woche», «Art der Sportart» und «Der Satz nach dem Haken» (Noah 27.11.2026 «1b 2a 3b 4a 5b»): the card on Auswerten › Woche,
 // the window for the kinds, the sentence on «Geschafft». German, phone + desktop, fictional ticks, the clock on Friday 9 October 2026.
+import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { D0, TODAY, addDays, aktivRows, put } from './aktiv-fixture.js';
@@ -46,7 +47,7 @@ test('Woche: the card names the day, the mix needs the kinds, the window sets th
   // no kind yet: the mix row offers the window
   const choose = card.locator('[data-tw-art]');
   await expect(choose).toBeVisible();
-  expect((await choose.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await choose.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await press(choose, info);
   const sheet = page.locator('[data-art-sheet]');
   await expect(sheet).toBeVisible();

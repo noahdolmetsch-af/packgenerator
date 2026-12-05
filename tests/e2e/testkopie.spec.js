@@ -8,25 +8,32 @@ const SERVER = 'packgen-three.vercel.app';
 const BAR = '[aria-label="Testkopie"], [aria-label="Test copy"]';
 
 /** Rows of a table in a database of this page (-1: no such database or table). */
-const count = (page, dbName, store) =>
-  page.evaluate(
-    async ([dbName, store]) => {
-      const names = (await indexedDB.databases()).map((d) => d.name);
-      if (!names.includes(dbName)) return -1;
-      const db = await new Promise((res) => {
-        const r = indexedDB.open(dbName);
-        r.onsuccess = () => res(r.result);
-      });
-      if (!db.objectStoreNames.contains(store)) return -1;
-      const n = await new Promise((res) => {
-        const q = db.transaction(store).objectStore(store).count();
-        q.onsuccess = () => res(q.result);
-      });
-      db.close();
-      return n;
-    },
-    [dbName, store],
-  );
+const count = async (page, dbName, store) => {
+  try {
+    return await page.evaluate(
+      async ([dbName, store]) => {
+        const names = (await indexedDB.databases()).map((d) => d.name);
+        if (!names.includes(dbName)) return -1;
+        const db = await new Promise((res) => {
+          const r = indexedDB.open(dbName);
+          r.onsuccess = () => res(r.result);
+        });
+        if (!db.objectStoreNames.contains(store)) return -1;
+        const n = await new Promise((res) => {
+          const q = db.transaction(store).objectStore(store).count();
+          q.onsuccess = () => res(q.result);
+        });
+        db.close();
+        return n;
+      },
+      [dbName, store],
+    );
+  } catch (e) {
+    // the page starts itself again once after the made-up data went in: that read counts as «not there yet» and the caller waits on
+    if (/Execution context was destroyed|navigation/.test(String(e.message))) return -1;
+    throw e;
+  }
+};
 
 test.beforeEach(async ({ page }) => {
   // the windows of Heute that open by the clock stay quiet in the test copy as in the real app (the config sets the real key)

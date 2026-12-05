@@ -1,5 +1,6 @@
 // «Was auffällt» (Noah 27.11.2026 «4a»): hints across the activities, a card under the Haken-Verlauf on Auswerten › Woche
 // and one quiet line under «Heute abhaken» on Heute. German, phone + desktop, fictional ticks of the seeded activities.
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { flowSeeded } from './wall-fixture.js';
@@ -39,7 +40,7 @@ test('Heute: four days of movement without recovery give one line, a tap opens t
   });
   expect(below).toBe(true);
   const box = await line.boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(await tapMin(page));
   await (info.project.name === 'phone' ? line.tap() : line.click());
   await expect(page).toHaveURL(/#\/auswerten\/woche/);
   const card = page.locator('[data-haken-hinweise]');

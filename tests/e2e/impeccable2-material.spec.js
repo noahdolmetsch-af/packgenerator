@@ -5,6 +5,7 @@
 //   «Auswählen» and «Kompakt | Mit Tasche» in one line; on a phone the two toggles are in «Sortieren und filtern»
 //   under «Darstellung»; the link says «… ohne Gewicht · jetzt wiegen».
 // Fictional data only (material0472-fixture.js).
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { materialFixture } from './material0472-fixture.js';
@@ -153,7 +154,7 @@ test('Kleider 1 and 2: the head follows the switch, the switch explained once; a
     await expect(tog).toHaveAttribute('aria-expanded', 'false');
     await expect(tog).toContainText('Basis');
     await expect(page.getByText('Merino shirt', { exact: false })).toHaveCount(0);
-    for (const b of await layers.locator('.ltog').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for (const b of await layers.locator('.ltog').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
     await tog.click();
     await expect(tog).toHaveAttribute('aria-expanded', 'true');
     await expect(base.getByText('Merino shirt', { exact: false })).toBeVisible();
@@ -176,7 +177,7 @@ test('Import prüfen 1: the empty page in plain words, choosing a gear list is t
   await expect(card).not.toContainText('Ausrüstung');
   const pick = card.locator('label.btn', { hasText: 'Material-Liste wählen' });
   await expect(pick).toHaveClass(/\bhi\b/);
-  expect((await pick.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await pick.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await expect(page.getByText('Noch kein Import.')).toBeVisible();
   await noSideways(page);
 });

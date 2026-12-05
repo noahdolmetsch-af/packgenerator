@@ -1,6 +1,7 @@
 // Packvorschläge nach Wetter und Lieblingsteilen pro Tasche (Noah 24.11.2026 «1-5»): under a bag title one calm line names what
 // the weather asks for in this bag and is not packed yet; a tap adds it (Undo in the message), × stops suggesting it.
 // German UI, fictional data (test_data_gtp_).
+import { tapMin } from './tapmin.js';
 import { test, expect } from './clock.js';
 import { openHome, homeFixture } from './home0460-fixture.js';
 
@@ -37,7 +38,7 @@ test('Weather per bag - the line names the pieces, a tap adds with Undo, x stops
   // the favourite stands first
   const adds = line.locator('[data-wx-add]');
   await expect(adds.first()).toHaveAttribute('data-wx-add', COVERS.id);
-  for (const b of await adds.all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const b of await adds.all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   // tap: packed in the bag, the line loses it, Undo brings it back
   await adds.first().click();

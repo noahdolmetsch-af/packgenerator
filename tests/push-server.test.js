@@ -170,6 +170,54 @@ describe('/api/push', () => {
     expect((await h(get('a=tick&key='))).status).toBe(401);
     expect((await h(get('a=tick&key=undefined'))).status).toBe(401);
   });
+  it('an idle tick costs 1 Redis command once the server instance is warm (Upstash mail at 90 %, 04.12.2026)', async () => {
+    const w = world();
+    w.store[VAPID_KEY] = JSON.stringify({ publicKey: vapid.publicKey, privateKey: vapid.privateKey });
+    w.store[TICK_KEY] = TICK;
+    let now = T0;
+    const h = makeHandler({ env: env({ vapid: { publicKey: '', privateKey: '', subject: DEFAULT_SUBJECT }, tickKey: '' }), doFetch: w.doFetch, now: () => now });
+    const commands = () => w.doFetch.mock.calls.filter(([u]) => u === REDIS).map(([, i]) => JSON.parse(i.body)[0]);
+    const before = () => commands().length;
+    // the first tick of a new instance: the two keys, «last tick», «next»
+    expect((await h(get(`a=tick&key=${TICK}`))).status).toBe(200);
+    expect(commands()).toEqual(['GET', 'GET', 'SET', 'GET']);
+    // the next minutes: only «next» (nothing is due)
+    for (let i = 1; i <= 8; i++) {
+      now = T0 + i * 60_000;
+      const n = before();
+      expect((await h(get(`a=tick&key=${TICK}`))).status).toBe(200);
+      expect(commands().length - n).toBe(1);
+    }
+    // «last tick» is written again after 10 minutes, the keys are read again after 10 minutes
+    now = T0 + 10 * 60_000 + 1000;
+    const n = before();
+    await h(get(`a=tick&key=${TICK}`));
+    expect(commands().slice(n)).toEqual(['GET', 'GET', 'SET', 'GET']);
+    expect(w.store[LAST_TICK]).toBe(String(now));
+  });
+  it('a wrong tick code costs one fresh look, a changed code works at once, the old one only until the memory is fresh again (10 minutes)', async () => {
+    const w = world();
+    w.store[VAPID_KEY] = JSON.stringify({ publicKey: vapid.publicKey, privateKey: vapid.privateKey });
+    w.store[TICK_KEY] = TICK;
+    let now = T0;
+    const h = makeHandler({ env: env({ vapid: { publicKey: '', privateKey: '', subject: DEFAULT_SUBJECT }, tickKey: '' }), doFetch: w.doFetch, now: () => now });
+    expect((await h(get(`a=tick&key=${TICK}`))).status).toBe(200);
+    expect((await h(get('a=tick&key=wrong'))).status).toBe(401);
+    w.store[TICK_KEY] = 'a-new-test-tick-code'; // the code was changed while this instance was warm
+    expect((await h(get('a=tick&key=a-new-test-tick-code'))).status).toBe(200); // the new one works at once (one fresh look)
+    expect((await h(get(`a=tick&key=${TICK}`))).status).toBe(401); // and the old one is gone
+    // a changed code seen only by a warm instance: the old one still works until its memory runs out
+    const w2 = world();
+    w2.store[VAPID_KEY] = JSON.stringify({ publicKey: vapid.publicKey, privateKey: vapid.privateKey });
+    w2.store[TICK_KEY] = TICK;
+    now = T0;
+    const h2 = makeHandler({ env: env({ vapid: { publicKey: '', privateKey: '', subject: DEFAULT_SUBJECT }, tickKey: '' }), doFetch: w2.doFetch, now: () => now });
+    expect((await h2(get(`a=tick&key=${TICK}`))).status).toBe(200);
+    w2.store[TICK_KEY] = 'a-new-test-tick-code';
+    expect((await h2(get(`a=tick&key=${TICK}`))).status).toBe(200);
+    now = T0 + 10 * 60_000 + 1000;
+    expect((await h2(get(`a=tick&key=${TICK}`))).status).toBe(401);
+  });
   it('saves the phone, sends a due reminder on the tick (readable only by the phone) and then forgets it', async () => {
     const w = world();
     const ph = phone();

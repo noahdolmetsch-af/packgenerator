@@ -185,7 +185,7 @@ test('the wake-up call box has its steps in a closed fold «Step by step»', asy
   await page.goto('./#/me/push');
   await settle(page);
   const box = page.locator('[data-push-cron]');
-  await expect(box).toContainText(T('The reminders only come on time if someone wakes the server every minute. The free service cron-job.org does that. You set it up once, then you have nothing more to do.'));
+  await expect(box).toContainText(T('The reminders only come on time if someone wakes the server every 2 minutes. The free service cron-job.org does that. You set it up once, then you have nothing more to do.'));
   const fold = box.locator('[data-push-cron-steps]');
   await expect(fold.locator('summary')).toHaveText(T('Step by step'));
   expect(await fold.evaluate((el) => el.open)).toBe(false);
