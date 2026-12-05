@@ -20,6 +20,11 @@ export const MIN_DAYS = 3;
 /** The period one step before the shown one ({ from, to }), null for «All» and an own range. */
 export function prevRange(period, today) {
   if (!STEPPED.includes(period.mode)) return null;
+  // a running week meets the same days of the week before, not a whole week (Noah 05.12.2026 «1a»)
+  if (period.mode === 'week') {
+    const now = rangeOf(period, today);
+    return { from: addDays(now.from, -7), to: addDays(now.to, -7) };
+  }
   const r = rangeOf({ ...period, back: (period.back ?? 0) + 1 }, today);
   return { from: r.from, to: r.to };
 }

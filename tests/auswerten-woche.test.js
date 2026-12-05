@@ -12,7 +12,9 @@ const table = (n, f, key = 'hrv') => {
 
 describe('woche: the period against the one before and the recovery of the period', () => {
   it('pages one step back for a week and a month, nothing for all', () => {
-    expect(prevRange({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: addDays(TODAY, -13), to: addDays(TODAY, -7) });
+    // the week is Monday to Sunday (Noah 05.12.2026 «1a»); Tuesday 20.10. meets Monday and Tuesday of the week before
+    expect(prevRange({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-10-12', to: '2026-10-13' });
+    expect(prevRange({ mode: 'week', back: 1 }, TODAY)).toEqual({ from: '2026-10-05', to: '2026-10-11' });
     expect(prevRange({ mode: 'month', back: 0 }, TODAY)).toEqual({ from: '2026-09-01', to: '2026-09-30' });
     expect(prevRange({ mode: 'all', back: 0 }, TODAY)).toBeNull();
   });

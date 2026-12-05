@@ -32,6 +32,7 @@
   import { noDataText, firstDayOf } from '../lib/charts/nodata.js';
   import { againstMean } from '../lib/charts/compare.js';
   import { sentencesOf } from '../lib/charts/sentence.js';
+  import { moveLog } from '../lib/weekcalc.js';
   import '../lib/ich/ich.css';
 
   enterPage('sportrueckblick');
@@ -48,7 +49,7 @@
     return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, watch: watchUnits({ rows: health, activities, acts, log, declined, value: feel }) };
   });
   const d = $derived($q);
-  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
+  const units = $derived(d ? training(einheiten({ log: moveLog(d.log, d.acts), activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
   const mine = $derived(units.filter((u) => u.sport === sport));
 
   const mode = $derived(period.mode);

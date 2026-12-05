@@ -74,7 +74,7 @@
   const strip = $derived(data ? weekStrip(data, monday, today) : []);
   const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
-  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today) : null);
+  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs) : null);
   const hasSleep = $derived(strip.some((d) => d.sleep != null));
   const hasMood = $derived(strip.some((d) => d.mood != null));
 
