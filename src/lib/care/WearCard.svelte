@@ -8,7 +8,7 @@
   import { t, tn, num, dateOf, locale } from '../i18n.svelte.js';
   import { bikesHash } from '../bikes.js';
   import { localDay } from '../localday.js';
-  import { wearRows, wearSummary, servicePeriods } from '../wear.js';
+  import { wearRows, wearSummary, servicePeriods, dueShown } from '../wear.js';
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { nextTrip } from '../debrief.js';
@@ -49,7 +49,7 @@
         <li class={r.state} data-wear-mini={r.key}>
           <span class="n">{r.name}</span>
           <span class="bar" aria-hidden="true"><span style:width="{Math.min(100, Math.round((r.frac ?? 0) * 100))}%"></span></span>
-          <small class="num">{r.left == null ? t(r.state === 'due' ? 'replace now' : 'soon') : r.left > 0 ? t('{km} km left', { km: num(r.left) }) : t('{km} km over', { km: num(-r.left) })}{#if r.due && r.left > 0}{' · '}{month(r.due)}{/if}</small>
+          <small class="num">{r.left == null ? t(r.state === 'due' ? 'replace now' : 'soon') : r.left > 0 ? t('{km} km left', { km: num(r.left) }) : t('{km} km over', { km: num(-r.left) })}{#if dueShown(r.due, today) && r.left > 0}{' · '}{month(r.due)}{/if}</small>
           {#if r.key === 'tyres' && r.frac != null}<span class="tr"><TreadDraw frac={r.frac} /></span>{/if}
         </li>
       {/each}

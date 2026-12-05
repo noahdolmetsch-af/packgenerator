@@ -8,7 +8,7 @@
    */
   import { X } from '@lucide/svelte';
   import Seg from '../../lib/ui/Seg.svelte';
-  import { valueText, unitText, axisOf } from '../../lib/analyse/format.js';
+  import { valueText, unitText, axisOf, roundedLike } from '../../lib/analyse/format.js';
   import { niceScale, tickText } from '../../lib/charts/axis.js';
   import GridLines from '../../lib/charts/GridLines.svelte';
   import YTicks from '../../lib/charts/YTicks.svelte';
@@ -132,7 +132,12 @@
       .filter((x) => x.r && (x.r.before != null || x.r.after != null));
   });
   const rText = (it, v) => (v == null ? '–' : `${valueText(it, v, num)}${unitText(it) ? ` ${unitText(it)}` : ''}`);
-  const dText = (it, v) => (v == null ? '' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${valueText(it, Math.abs(v), num)}`);
+  // the change is worked out from the two numbers as they stand in the row (51 → 49 is −2), never from the hidden decimals
+  const dText = (it, r) => {
+    if (r.diff == null) return '';
+    const d = it.key === 'sleep' || it.key === 'bed' ? r.diff : Math.round((roundedLike(it, r.after) - roundedLike(it, r.before)) * 10) / 10;
+    return `${d > 0 ? '+' : d < 0 ? '−' : '±'}${valueText(it, Math.abs(d), num)}`;
+  };
 
   $effect(() => {
     try {
@@ -231,7 +236,7 @@
         <thead><tr><th scope="col">{t('Value|compare')}</th><th scope="col">{t('Before|compare')}</th><th scope="col">{t('After|compare')}</th><th scope="col">{t('Change|compare')}</th></tr></thead>
         <tbody>
           {#each aroundRows as row (row.it.key)}
-            <tr data-cmp-row={row.it.key}><th scope="row">{row.it.name}</th><td class="num">{rText(row.it, row.r.before)}</td><td class="num">{rText(row.it, row.r.after)}</td><td class="num">{dText(row.it, row.r.diff)}</td></tr>
+            <tr data-cmp-row={row.it.key}><th scope="row">{row.it.name}</th><td class="num">{rText(row.it, row.r.before)}</td><td class="num">{rText(row.it, row.r.after)}</td><td class="num">{dText(row.it, row.r)}</td></tr>
           {/each}
         </tbody>
       </table>
