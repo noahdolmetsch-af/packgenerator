@@ -344,6 +344,11 @@ const LISTED = {
     steps: ['Open Me › What is good for me.', 'Read your recipe, what does you good and the good combinations; «How does the app know?» shows the days behind each line.', 'Start a small experiment, set your wished mix, add Neuland, phases or season points.'],
     example: 'Example: «Days with at least 30 min outside: 8 instead of 6».',
   },
+  'f.weiss': {
+    on: 'Nothing to switch on; lines show after about a month of Fitbit days and answers.',
+    steps: ['Open Me › What the app knows (under Auswerten › Course).', 'Read a line: it says where it comes from.', 'Tap «Does not fit» to take a line out; «Take back» puts it back.'],
+    example: 'Example: «Your usual resting pulse: 52 to 57 bpm» with «From 210 days of your Fitbit watch».',
+  },
   'f.namesde': {
     on: 'Needs items from an import with English names.',
     steps: ['Open Me › Data and backup › English names.', 'Tap «Take over» for a suggestion, or «Do not suggest».'],

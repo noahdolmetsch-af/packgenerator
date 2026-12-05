@@ -197,7 +197,7 @@
 
 <div class="two">
   <section class="card mu" aria-labelledby="rec-h" data-records>
-    <div class="ch"><h2 id="rec-h">{t('Records|patterns')}</h2><small>{t('your best values · 2 years|patterns')}</small></div>
+    <div class="ch"><h2 id="rec-h">{t('Records|patterns')}</h2><small>{t('your best values · last 2 years, whatever period|patterns')}</small></div>
     {#if records.length}
       <div class="tw"><table>
         <thead><tr><th scope="col">{t('Value|compare')}</th><th scope="col">{t('Best|patterns')}, {t('When|patterns')}</th></tr></thead>
@@ -213,17 +213,17 @@
   </section>
 
   <section class="card mu" aria-labelledby="rg-h" data-runs>
-    <div class="ch"><h2 id="rg-h">{t('Runs and gaps|patterns')}</h2><small>{t('per activity · days in a row|patterns')}</small></div>
+    <div class="ch"><h2 id="rg-h">{t('Runs and gaps|patterns')}</h2><small>{t('per activity · days in a row, all your ticks|patterns')}</small></div>
     {#if runs.length}
       <div class="tw"><table>
         <thead><tr><th scope="col">{t('Activity|patterns')}</th><th scope="col">{t('Now|patterns')}</th><th scope="col">{t('Longest|patterns')}</th><th scope="col">{t('Longest gap|patterns')}</th><th scope="col">{t('Last|patterns')}</th></tr></thead>
         <tbody>
           {#each runs as x (x.a.id)}
-            <tr data-run={x.a.id}><th scope="row">{actName(x.a)}</th><td class="num">{x.r.current || '–'}</td><td class="num">{x.r.longest}</td><td class="num">{x.r.gap}</td><td>{sinceText(x.r.since)}</td></tr>
+            <tr data-run={x.a.id}><th scope="row">{actName(x.a)}</th><td class="num">{x.r.current || '–'}</td><td class="num">{x.r.longest}</td><td class="num">{x.r.gap || '–'}</td><td>{sinceText(x.r.since)}</td></tr>
           {/each}
         </tbody>
       </table></div>
-      <p class="hint">{t('Numbers are days. «Now» counts while you ticked today or yesterday.|patterns')}</p>
+      <p class="hint">{t('Numbers are days. «Now» counts while you ticked today or yesterday. A dash means no gap.|patterns')}</p>
     {:else}
       <p class="hint">{t('No ticks yet.|patterns')}</p>
     {/if}

@@ -8,7 +8,7 @@ const IDS = ['f.tennistop', 'f.experiment', 'f.specialdays', 'f.counterdays', 'f
 
 describe('Wegweiser Körper', () => {
   it('Insights, Your questions and My sports show their quiet helpers, in this order', () => {
-    expect(passtHier('insights').map((f) => f.id)).toEqual(['f.counterdays', 'f.specialdays', 'f.experiment']);
+    expect(passtHier('insights').map((f) => f.id)).toEqual(['f.counterdays', 'f.specialdays', 'f.experiment', 'f.weiss']);
     expect(passtHier('abfragen').map((f) => f.id)).toEqual(['f.scalemeaning', 'f.bodytalk']);
     expect(passtHier('sports').map((f) => f.id)).toEqual(['f.tennistop', 'f.tworoles', 'f.freerewards']);
   });
