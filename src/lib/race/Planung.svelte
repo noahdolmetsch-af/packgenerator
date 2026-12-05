@@ -5,9 +5,10 @@
    * the race already knows (planung-lib.js); a point you ticked off by hand counts as done. Gets `ctx` from RaceDetail.
    */
   import { Check, ChevronRight, TriangleAlert, Bell } from '@lucide/svelte';
-  import { planungOf, countOf, tickPatch, remindsToMove, remindPatch, GROUPS } from './planung-lib.js';
+  import { planungOf, countOf, tickPatch, remindsToMove, remindPatch, snapsOf, GROUPS } from './planung-lib.js';
   import PlanungSheet from './PlanungSheet.svelte';
   import PlanungUebernehmen from './PlanungUebernehmen.svelte';
+  import PlanungStaende from './PlanungStaende.svelte';
   import { sunTimes } from '../blockplan.js';
   import { db } from '../db.js';
   import { updateTodo } from '../merkendb.js';
@@ -20,6 +21,7 @@
   const points = $derived(planungOf(pctx, t));
   let openKey = $state('');
   let taking = $state(false);
+  let keeping = $state(false);
   const openPoint = $derived(points.find((p) => p.key === openKey) ?? null);
   // the start day moved: the reminders that count from it move with it (their to-dos too)
   let moving = false;
@@ -35,6 +37,7 @@
       moving = false;
     })();
   });
+  const snapN = $derived(snapsOf(ctx.stored).length);
   const count = $derived(countOf(points));
   const next = $derived(points.find((p) => p.state !== 'done') ?? null);
   const toStart = $derived(ctx.trip.startDate ? Math.round((Date.parse(`${ctx.trip.startDate}T12:00:00Z`) - Date.parse(`${ctx.today}T12:00:00Z`)) / 864e5) : null);
@@ -56,7 +59,10 @@
       {/each}
     </div>
     {#if next}<p class="pl-next">{t('Next: {title}', { title: t(next.title) })}</p>{/if}
-    <button type="button" class="pl-take" onclick={() => (taking = true)} data-planung-take-open>{t('Take over from another race')}</button>
+    <div class="pl-acts">
+      <button type="button" class="pl-take" onclick={() => (taking = true)} data-planung-take-open>{t('Take over from another race')}</button>
+      <button type="button" class="pl-take" onclick={() => (keeping = true)} data-planung-snaps-open>{t('Keep a state')}{#if snapN}{' '}({snapN}){/if}</button>
+    </div>
   </section>
 
   {#each GROUPS as g (g.key)}
@@ -96,6 +102,7 @@
 </div>
 {#if openPoint}<PlanungSheet ctx={pctx} point={openPoint} onclose={() => (openKey = '')} />{/if}
 {#if taking}<PlanungUebernehmen {ctx} onclose={() => (taking = false)} />{/if}
+{#if keeping}<PlanungStaende {ctx} onclose={() => (keeping = false)} />{/if}
 
 <style>
   .pl {
@@ -155,8 +162,12 @@
     color: var(--ink-2);
     font-size: var(--fs-label);
   }
+  .pl-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
   .pl-take {
-    justify-self: start;
     min-height: var(--tap);
     padding: 0;
     border: 0;

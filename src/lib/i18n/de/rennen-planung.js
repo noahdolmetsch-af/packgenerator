@@ -92,4 +92,16 @@ export default {
   '{n} entries to take over': '{n} Einträge',
   'Take over {n}': '{n} übernehmen',
   'Took over from «{name}».': 'Von «{name}» übernommen.',
+  // step 6: keep a state
+  'Keep a state': 'Stand merken',
+  'Keep state': 'Merken',
+  'The planning saves itself in this race. Here you keep a state under a name, for example before you change a lot, and can put it back later.': 'Die Planung speichert sich in diesem Rennen von selbst. Hier merkst du dir einen Stand unter einem Namen, zum Beispiel bevor du viel änderst, und kannst ihn später zurückholen.',
+  'Name of the state': 'Name des Stands',
+  'State from {day}': 'Stand vom {day}',
+  'No state kept yet. Keep the first one when the planning is where you want it.': 'Noch kein Stand gemerkt. Merke den ersten, wenn die Planung dort ist, wo du sie haben willst.',
+  '{ticks} ticked · {things} things · {notes} notes · {remind} reminders': '{ticks} Haken · {things} Dinge · {notes} Notizen · {remind} Erinnerungen',
+  'Put back': 'Zurücksetzen',
+  'Put back «{name}»': '«{name}» zurücksetzen',
+  'Put back «{name}».': '«{name}» zurückgesetzt.',
+  'State «{name}» deleted.': 'Stand «{name}» gelöscht.',
 };

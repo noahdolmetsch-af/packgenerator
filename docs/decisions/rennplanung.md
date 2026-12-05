@@ -13,3 +13,8 @@
 - Die Entwürfe (Flaschen/Hygiene-Liste, Lichter-Balken, Erinnern-Auswahl) wurden gebaut wie gezeigt; Halterungen sieht aus wie Flaschen.
 - Gespeichert wird im bestehenden Rennen-Eintrag (`stored.planung`), nicht in einer neuen Tabelle; die Erinnerung ist ein To-do in Merken.
 - Lichter addieren ihre Stunden (nacheinander gedacht); bei den Flaschen steht die Literzahl neben der längsten Strecke ohne Wasser, ohne eigene «reicht»-Regel.
+
+## Schritte 5 und 6 (gebaut am 05.12.2026, «ich möchte das gesamte Rennplanungspaket als 1 Zug»)
+- Das ganze Paket (Schritte 1 bis 6) geht als ein einziger PR online.
+- Übernehmen: Erinnerungen werden für die Tage des neuen Rennens neu gemacht, eigene Daten kommen nicht mit; alles mit Rückgängig.
+- Stand merken: ein Stand hält Haken, Listen, Notizen, Lichter und Erinnerungen; Zurücksetzen ersetzt diese fünf Dinge, die Stände bleiben.

@@ -162,3 +162,46 @@ test('Race planning: take over from another race, choose what comes along, and u
   });
   expect(todos.some((x) => String(x.src ?? '').startsWith('planung:race-sample:'))).toBe(false);
 });
+
+test('Race planning: keep a state under a name, put it back, rename and delete it', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page).toHaveURL(/#\/race\/race-sample$/);
+  await page.locator('[data-race-tab="planung"]').click();
+  const hygiene = page.locator('[data-planung-point="hygiene"]');
+  await hygiene.locator('.pl-st').click();
+  await expect(hygiene).toHaveAttribute('data-state', 'done');
+  // keep this state under a name
+  await page.locator('[data-planung-snaps-open]').click();
+  const sheet = page.locator('[data-planung-snaps]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-planung-snap-none]')).toBeVisible();
+  await sheet.locator('[data-planung-snap-add] input').fill('Vor dem Training');
+  await sheet.locator('[data-planung-snap-add] button').click();
+  await expect(sheet.locator('[data-planung-snap]')).toHaveCount(1);
+  await expect(sheet.locator('[data-planung-snap] .pst-name')).toHaveValue('Vor dem Training');
+  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  await expect(page.locator('[data-planung-snaps-open]')).toContainText('(1)');
+  // change the planning, then put the kept state back: the tick is there again; Undo takes it away
+  await hygiene.locator('.pl-st').click();
+  await expect(hygiene).toHaveAttribute('data-state', 'open');
+  await page.locator('[data-planung-snaps-open]').click();
+  await sheet.locator('[data-planung-snap-back]').click();
+  await expect(sheet).toBeHidden();
+  await expect(hygiene).toHaveAttribute('data-state', 'done');
+  await page.getByRole('button', { name: T('Undo'), exact: true }).first().click();
+  await expect(hygiene).toHaveAttribute('data-state', 'open');
+  // rename it and delete it (with Undo); the state survives reloading
+  await page.reload();
+  await page.locator('[data-race-tab="planung"]').click();
+  await page.locator('[data-planung-snaps-open]').click();
+  await sheet.locator('[data-planung-snap] .pst-name').fill('Nach dem Test');
+  await sheet.locator('[data-planung-snap] .pst-name').blur();
+  await page.locator('[data-planung-snap-del]').click();
+  await expect(sheet.locator('[data-planung-snap-none]')).toBeVisible();
+  await page.getByRole('button', { name: T('Undo'), exact: true }).first().click();
+  await expect(sheet.locator('[data-planung-snap] .pst-name')).toHaveValue('Nach dem Test');
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over).toBeLessThanOrEqual(1);
+});

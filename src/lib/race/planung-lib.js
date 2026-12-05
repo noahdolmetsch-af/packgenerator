@@ -11,6 +11,7 @@
  *   notes:  { [key]: 'text' }                     – a note per point
  *   lightsOff: [itemId]                           – lights of the packing list you do not take (step 3)
  *   remind: { [key]: { when, day, todoId } }      – the reminder of a point, a to-do with a date (step 4)
+ *   snaps:  [{ id, name, at, data }]               – named states of the planning, «Stand merken» (step 6)
  * }
  * A point: { key, group, title, href, state: 'done' | 'begun' | 'open' | 'warn', text, due, auto, ticked }
  * (text and title are English keys for t(); `args` fills the {…} of the text).
@@ -341,4 +342,68 @@ export function takeOverPlan(mine, other, what = {}, id = () => `pl-${Date.now()
         .map(([key, r]) => ({ key, when: r.when }))
     : [];
   return { patch: { planung: next }, reminds, n: n + reminds.length };
+}
+
+/* ---------- step 6: named states («Stand merken») ---------- */
+
+const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
+
+/** What a state keeps: ticks, lists, notes, the choice of lights and the reminders (day and kind, no to-do: that is made again). */
+export function snapData(stored) {
+  const p = planOf(stored);
+  const remind = {};
+  for (const [k, r] of Object.entries(p.remind ?? {})) if (r?.when) remind[k] = { when: r.when, day: r.when === 'day' ? (r.day ?? '') : '' };
+  return { ticks: clone(p.ticks ?? {}), lists: clone(p.lists ?? {}), notes: clone(p.notes ?? {}), lightsOff: clone(p.lightsOff ?? []), remind };
+}
+
+/** The named states of a race, newest first, made safe. */
+export const snapsOf = (stored) =>
+  (Array.isArray(planOf(stored).snaps) ? planOf(stored).snaps : [])
+    .filter((x) => x?.id && x.data)
+    .slice()
+    .sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? '')));
+
+/** How much a state holds, for its row: { ticks, things (list entries), notes, remind }. */
+export function snapCounts(snap) {
+  const d = snap?.data ?? {};
+  return {
+    ticks: Object.keys(d.ticks ?? {}).length,
+    things: Object.values(d.lists ?? {}).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0),
+    notes: Object.values(d.notes ?? {}).filter((x) => String(x ?? '').trim()).length,
+    remind: Object.keys(d.remind ?? {}).length,
+  };
+}
+
+/** Keep the planning as it is now under a name (empty name → `fallback`). → patch for ctx.save. */
+export function addSnap(stored, name, id, at, fallback = '') {
+  const p = planOf(stored);
+  const nm = String(name ?? '').trim().slice(0, 60) || String(fallback);
+  return { planung: { ...p, snaps: [...snapsOf(stored).reverse(), { id, name: nm, at, data: snapData(stored) }] } };
+}
+
+export function renameSnap(stored, id, name) {
+  const p = planOf(stored);
+  const nm = String(name ?? '').trim().slice(0, 60);
+  if (!nm) return {};
+  return { planung: { ...p, snaps: (p.snaps ?? []).map((x) => (x.id === id ? { ...x, name: nm } : x)) } };
+}
+
+export function removeSnap(stored, id) {
+  const p = planOf(stored);
+  return { planung: { ...p, snaps: (p.snaps ?? []).filter((x) => x.id !== id) } };
+}
+
+/**
+ * Put the planning back to a state. The states themselves stay. The reminders are not set here: `reminds` says which
+ * ones to make again ([{ key, when, day }], day = what the state kept, '' for «from the start day»).
+ * → { patch (for ctx.save), reminds, drop (to-do ids of the reminders you have now) } or null when there is no such state.
+ */
+export function restoreSnap(stored, id) {
+  const snap = snapsOf(stored).find((x) => x.id === id);
+  if (!snap) return null;
+  const p = planOf(stored);
+  const d = clone(snap.data);
+  const reminds = Object.entries(d.remind ?? {}).map(([key, r]) => ({ key, when: r.when, day: r.day ?? '' }));
+  const drop = Object.values(p.remind ?? {}).map((r) => r?.todoId).filter(Boolean);
+  return { patch: { planung: { ...p, ticks: d.ticks, lists: d.lists, notes: d.notes, lightsOff: d.lightsOff, remind: {} } }, reminds, drop };
 }

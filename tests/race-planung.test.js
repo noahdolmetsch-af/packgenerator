@@ -1,7 +1,7 @@
 // Bereich: Rennen
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
-import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 
 const trip = { id: 'trip-1', title: 'Beispiel', startDate: '2027-06-12', entries: [], bikeId: null };
@@ -159,5 +159,37 @@ describe('the race planning', () => {
     expect(part.patch.planung.ticks).toEqual({ hygiene: true });
     expect(part.reminds).toEqual([]);
     expect(takeOverPlan({}, {}, { lists: true, notes: true, ticks: true, lights: true, remind: true }).n).toBe(0);
+  });
+
+  it('keeps named states of the planning, puts one back and leaves the others', () => {
+    const now = { planung: { ticks: { hygiene: true }, lists: { bottles: [{ id: 'a', text: 'Flasche', l: 0.75, done: true }] }, notes: { bike: 'Kette' }, lightsOff: ['l1'], remind: { bike: { when: '3d', day: '2027-06-09', todoId: 't1' }, lights: { when: 'day', day: '2027-05-30', todoId: 't2' } } } };
+    // a state keeps no to-do id and no day for a reminder that counts from the start
+    const d = snapData(now);
+    expect(d.remind).toEqual({ bike: { when: '3d', day: '' }, lights: { when: 'day', day: '2027-05-30' } });
+    let next = { ...now, ...addSnap(now, '  Vor dem Training  ', 's1', '2027-05-01T10:00:00Z', 'Stand') };
+    next = { ...next, ...addSnap(next, '', 's2', '2027-05-02T10:00:00Z', 'Stand 2 Mai') };
+    expect(snapsOf(next).map((x) => x.name)).toEqual(['Stand 2 Mai', 'Vor dem Training']); // newest first, empty name → fallback
+    expect(snapCounts(snapsOf(next)[1])).toEqual({ ticks: 1, things: 1, notes: 1, remind: 2 });
+    // a state does not hold the states (no nesting)
+    expect(snapsOf(next)[0].data.snaps).toBeUndefined();
+    // change things, then put the first state back
+    const changed = { ...next, planung: { ...next.planung, ticks: {}, lists: {}, notes: {}, remind: {} } };
+    const r = restoreSnap(changed, 's1');
+    const pl = r.patch.planung;
+    expect(pl.ticks).toEqual({ hygiene: true });
+    expect(pl.lists.bottles.map((x) => x.text)).toEqual(['Flasche']);
+    expect(pl.notes).toEqual({ bike: 'Kette' });
+    expect(pl.lightsOff).toEqual(['l1']);
+    expect(pl.remind).toEqual({}); // the to-dos are made again by the caller
+    expect(r.reminds).toEqual([{ key: 'bike', when: '3d', day: '' }, { key: 'lights', when: 'day', day: '2027-05-30' }]);
+    expect(snapsOf({ planung: pl }).length).toBe(2); // both states stay
+    expect(r.drop).toEqual([]);
+    expect(restoreSnap(next, 's1').drop.sort()).toEqual(['t1', 't2']); // the to-dos of the reminders you have now go
+    expect(restoreSnap(next, 'nope')).toBeNull();
+    // rename and delete
+    expect(snapsOf({ planung: renameSnap(next, 's1', 'Nach dem Test').planung }).map((x) => x.name)).toContain('Nach dem Test');
+    expect(renameSnap(next, 's1', '   ')).toEqual({});
+    expect(snapsOf({ planung: removeSnap(next, 's1').planung }).map((x) => x.id)).toEqual(['s2']);
+    expect(snapsOf({}).length).toBe(0);
   });
 });
