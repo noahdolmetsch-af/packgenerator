@@ -35,7 +35,7 @@
 <div class="si-row" class:two={!!side && rows.length > 0}>
   {#if rows.length}
   <button type="button" class="si-line" onclick={openHelp} aria-haspopup="dialog" data-seiteninhalt-line>
-    <Lightbulb size={16} aria-hidden="true" /><span class="si-linet">{t('What you can do here')} <span class="num">{rows.length}</span></span>{#if fresh}<span class="si-new" data-seiteninhalt-new title={t('{n} new on this page', { n: fresh })}>{t('{n} new', { n: fresh })}</span>{/if}<span class="si-open">{t('Open the help')}</span><ChevronRight size={16} aria-hidden="true" />
+    <Lightbulb size={16} aria-hidden="true" /><span class="si-linet">{t('What you can do here')}{#if rows.length > 1}{' '}<span class="num">{rows.length}</span>{/if}</span>{#if fresh}<span class="si-new" data-seiteninhalt-new title={t('{n} new on this page', { n: fresh })}>{t('{n} new', { n: fresh })}</span>{/if}<span class="si-open">{t('Open the help')}</span><ChevronRight size={16} aria-hidden="true" />
   </button>
   {/if}
   {@render side?.()}

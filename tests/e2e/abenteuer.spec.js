@@ -165,7 +165,9 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   // 4. Als Nächstes: 7 days, tomorrow is the fog sea day and the best one
   await page.goto('./#/trips/abenteuer/naechstes');
   await ready(page);
-  await expect(page.locator('.vhead .crumbs [aria-current="page"]')).toHaveText(T('Next adventure')); // F2: the page has its own name
+  // F2: the page has its own name as title; a tab page shows no path line above it (one level per page)
+  await expect(page.locator('.vhead h1').first()).toHaveText(T('Next adventure'));
+  await expect(page.locator('.vhead .crumbs')).toHaveCount(0);
   const week = page.locator('[data-woche-streifen]');
   await expect(week.locator('button')).toHaveCount(7, { timeout: 30000 });
   await expect(week.locator('button.best')).toHaveCount(1);

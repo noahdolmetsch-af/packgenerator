@@ -211,6 +211,7 @@
                 <button type="button" class="chip" class:on={on.includes(s)} aria-pressed={on.includes(s)} data-src={s} onclick={() => toggle(s)}><i class="dot {s}" aria-hidden="true"></i>{t(SRC_NAMES[s])}</button>
               {/each}
             </div>
+            <small class="pnote" data-src-note>{t('Tap a source to leave it out of the numbers.|analyse')}</small>
           </div>
         {/if}
         {#if filters.includes('period')}
@@ -307,6 +308,19 @@
     flex-direction: column;
     gap: 16px;
   }
+  /* the title block and the next row each kept a gap of their own (16 px + 16 px + 8 px): one gap is enough (Design-Potenzial 05.12.2026) */
+  .an > header :global(.pagehead) {
+    margin-bottom: 0;
+  }
+  /* on a computer the sources and the period are one quiet row, not a second box: three levels of bars (sidebar, chips, tabs) are already there */
+  @media (min-width: 861px) {
+    .an .pick {
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
   .pick {
     display: flex;
     flex-direction: column;
@@ -393,6 +407,10 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+  .pnote {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .pr {
     display: flex;
