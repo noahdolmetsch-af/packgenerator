@@ -110,3 +110,55 @@ test('Race planning: the lights window lists the lights of the packing list and 
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
+
+test('Race planning: take over from another race, choose what comes along, and undo it', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page).toHaveURL(/#\/race\/race-sample$/);
+  // a second race with a planning of its own (made-up data, written straight into the database)
+  await page.evaluate(async () => {
+    const db = await new Promise((res) => { const o = indexedDB.open('pack-generator'); o.onsuccess = () => res(o.result); });
+    const get = (store, key) => new Promise((res) => { const g = db.transaction(store).objectStore(store).get(key); g.onsuccess = () => res(g.result); });
+    const put = (store, val) => new Promise((res) => { const p = db.transaction(store, 'readwrite').objectStore(store).put(val); p.onsuccess = () => res(); });
+    const trip = await get('trips', 'race-sample');
+    await put('trips', { ...trip, id: 'race-other', title: 'Anderes Rennen Beispiel' });
+    const rec = await get('settings', 'races');
+    const planung = {
+      ticks: { hygiene: true },
+      lists: { bottles: [{ id: 'o1', text: 'Trinkflasche Beispiel', l: '0.75', done: true }, { id: 'o2', text: 'Trinkblase Beispiel', l: '2', done: false }] },
+      notes: { bottles: 'Faltflasche erst ab Tag 3' },
+      remind: { bottles: { when: '3d', day: '2000-01-01', todoId: null } },
+    };
+    await put('settings', { key: 'races', value: { ...rec?.value, races: { ...(rec?.value?.races ?? {}), 'race-other': { planung } } } });
+  });
+  await page.reload();
+  await page.locator('[data-race-tab="planung"]').click();
+  await page.locator('[data-planung-take-open]').click();
+  const take = page.locator('[data-planung-take]');
+  await expect(take).toBeVisible();
+  await expect(take.locator('[data-planung-take-from]')).toHaveValue('race-other');
+  await expect(take.locator('[data-planung-take-list] li')).toHaveCount(4);
+  // leave the notes behind: only what is ticked comes along
+  await take.locator('[data-planung-take-what="notes"]').uncheck();
+  await take.locator('[data-planung-take-go]').click();
+  await expect(take).toBeHidden();
+  // the bottles came along (not ticked off), the tick came along, the note did not, the reminder is a to-do for this race
+  await expect(page.locator('[data-planung-point="hygiene"]')).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('[data-planung-point="bottles"] [data-planung-bell]')).toBeVisible();
+  await page.locator('[data-planung-open="bottles"]').click();
+  const sheet = page.locator('[data-planung-sheet="bottles"]');
+  await expect(sheet.locator('[data-planung-list] li')).toHaveCount(2);
+  await expect(sheet.locator('[data-planung-list] input[type="checkbox"]:checked')).toHaveCount(0);
+  await expect(sheet.locator('[data-planung-note]')).toHaveValue('');
+  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  // undo puts everything back as it was, and the to-do goes again
+  await page.getByRole('button', { name: T('Undo'), exact: true }).first().click();
+  await expect(page.locator('[data-planung-point="hygiene"]')).toHaveAttribute('data-state', 'open');
+  await expect(page.locator('[data-planung-point="bottles"] [data-planung-bell]')).toHaveCount(0);
+  const todos = await page.evaluate(async () => {
+    const open = indexedDB.open('pack-generator');
+    return new Promise((res) => { open.onsuccess = () => { const g = open.result.transaction('settings').objectStore('settings').get('merken'); g.onsuccess = () => res(g.result?.value ?? []); }; });
+  });
+  expect(todos.some((x) => String(x.src ?? '').startsWith('planung:race-sample:'))).toBe(false);
+});

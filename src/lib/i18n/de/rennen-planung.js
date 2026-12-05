@@ -78,4 +78,18 @@ export default {
   'This race has no start date yet, so the reminder has no day.': 'Dieses Rennen hat noch kein Startdatum, darum hat die Erinnerung keinen Tag.',
   'Open the place': 'Dorthin gehen',
   '{title}: {race}': '{title}: {race}',
+  // step 5: take over from another race
+  'Take over from another race': 'Von anderem Rennen übernehmen',
+  'No other race has a planning yet. Plan one first, then you can take it over here.': 'Noch kein anderes Rennen hat eine Planung. Plane zuerst eines, dann kannst du es hier übernehmen.',
+  'Choose the race and what comes along. What you already have here stays. You can undo it right after.': 'Wähle das Rennen und was mitkommt. Was du hier schon hast, bleibt. Gleich danach kannst du es rückgängig machen.',
+  'From which race': 'Von welchem Rennen',
+  'My lists (bottles, mounts, hygiene)': 'Meine Listen (Flaschen, Halterungen, Hygiene)',
+  'My notes': 'Meine Notizen',
+  'My ticks': 'Meine Haken',
+  'My choice of lights': 'Meine Auswahl der Lichter',
+  'The reminders (for the days of this race)': 'Die Erinnerungen (für die Tage dieses Rennens)',
+  '{n} entry to take over': '{n} Eintrag',
+  '{n} entries to take over': '{n} Einträge',
+  'Take over {n}': '{n} übernehmen',
+  'Took over from «{name}».': 'Von «{name}» übernommen.',
 };

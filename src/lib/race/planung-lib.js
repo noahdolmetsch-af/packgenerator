@@ -262,3 +262,83 @@ export function remindsToMove(stored, startDate) {
   }
   return out;
 }
+
+/* ---------- step 5: take over from another race ---------- */
+
+/** What can come along (Noah 05.12.2026 «4a»: he chooses). */
+export const TAKE = [
+  { k: 'lists', label: 'My lists (bottles, mounts, hygiene)' },
+  { k: 'notes', label: 'My notes' },
+  { k: 'ticks', label: 'My ticks' },
+  { k: 'lights', label: 'My choice of lights' },
+  { k: 'remind', label: 'The reminders (for the days of this race)' },
+];
+
+/** What another race has to take: { lists: number of things, notes, ticks, lights, remind }. */
+export function takeCounts(other = {}) {
+  const p = planOf(other);
+  return {
+    lists: ['bottles', 'mounts', 'hygiene'].reduce((a, k) => a + listOf(other, k).length, 0),
+    notes: Object.keys(p.notes ?? {}).length,
+    ticks: Object.keys(p.ticks ?? {}).length,
+    lights: (p.lightsOff ?? []).length,
+    remind: Object.values(p.remind ?? {}).filter((r) => r?.when && r.when !== 'day').length,
+  };
+}
+
+/**
+ * The planning of another race laid into this one. Lists: its things are added after yours (a thing that is already there by
+ * name stays once) and come along not ticked off; notes only where you wrote none; ticks and the choice of lights are added
+ * to yours. Reminders are not copied: `reminds` says which ones to make again for the days of this race.
+ * what = { lists, notes, ticks, lights, remind } (true = take it). → { patch (for ctx.save), reminds: [{ key, when }], n (things taken) }
+ */
+export function takeOverPlan(mine, other, what = {}, id = () => `pl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`) {
+  const m = planOf(mine);
+  const o = planOf(other);
+  const next = { ...m };
+  let n = 0;
+  if (what.lists) {
+    const lists = { ...(m.lists ?? {}) };
+    for (const k of ['bottles', 'mounts', 'hygiene']) {
+      const have = listOf(mine, k);
+      const names = new Set(have.map((r) => r.text.toLowerCase()));
+      const add = listOf(other, k).filter((r) => !names.has(r.text.toLowerCase())).map((r) => ({ id: id(), text: r.text, l: r.l, done: false }));
+      if (add.length) lists[k] = [...have, ...add];
+      n += add.length;
+    }
+    next.lists = lists;
+  }
+  if (what.notes) {
+    const notes = { ...(m.notes ?? {}) };
+    for (const [k, v] of Object.entries(o.notes ?? {})) {
+      if (String(notes[k] ?? '').trim() || !String(v ?? '').trim()) continue;
+      notes[k] = v;
+      n++;
+    }
+    next.notes = notes;
+  }
+  if (what.ticks) {
+    const ticks = { ...(m.ticks ?? {}) };
+    for (const k of Object.keys(o.ticks ?? {})) {
+      if (ticks[k]) continue;
+      ticks[k] = true;
+      n++;
+    }
+    next.ticks = ticks;
+  }
+  if (what.lights) {
+    const off = new Set(m.lightsOff ?? []);
+    for (const lid of o.lightsOff ?? []) {
+      if (off.has(lid)) continue;
+      off.add(lid);
+      n++;
+    }
+    next.lightsOff = [...off];
+  }
+  const reminds = what.remind
+    ? Object.entries(o.remind ?? {})
+        .filter(([k, r]) => r?.when && r.when !== 'day' && !(m.remind ?? {})[k])
+        .map(([key, r]) => ({ key, when: r.when }))
+    : [];
+  return { patch: { planung: next }, reminds, n: n + reminds.length };
+}

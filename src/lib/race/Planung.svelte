@@ -7,6 +7,7 @@
   import { Check, ChevronRight, TriangleAlert, Bell } from '@lucide/svelte';
   import { planungOf, countOf, tickPatch, remindsToMove, remindPatch, GROUPS } from './planung-lib.js';
   import PlanungSheet from './PlanungSheet.svelte';
+  import PlanungUebernehmen from './PlanungUebernehmen.svelte';
   import { sunTimes } from '../blockplan.js';
   import { db } from '../db.js';
   import { updateTodo } from '../merkendb.js';
@@ -18,6 +19,7 @@
   const pctx = $derived({ ...ctx, sun: (day) => (startPt ? sunTimes(day, Number(startPt.lat), Number(startPt.lon)) : null) });
   const points = $derived(planungOf(pctx, t));
   let openKey = $state('');
+  let taking = $state(false);
   const openPoint = $derived(points.find((p) => p.key === openKey) ?? null);
   // the start day moved: the reminders that count from it move with it (their to-dos too)
   let moving = false;
@@ -54,6 +56,7 @@
       {/each}
     </div>
     {#if next}<p class="pl-next">{t('Next: {title}', { title: t(next.title) })}</p>{/if}
+    <button type="button" class="pl-take" onclick={() => (taking = true)} data-planung-take-open>{t('Take over from another race')}</button>
   </section>
 
   {#each GROUPS as g (g.key)}
@@ -92,6 +95,7 @@
   <p class="pl-foot">{t('A point ticks itself when the race knows the answer. Everything else you tick off yourself.')}</p>
 </div>
 {#if openPoint}<PlanungSheet ctx={pctx} point={openPoint} onclose={() => (openKey = '')} />{/if}
+{#if taking}<PlanungUebernehmen {ctx} onclose={() => (taking = false)} />{/if}
 
 <style>
   .pl {
@@ -150,6 +154,17 @@
   .pl-next {
     color: var(--ink-2);
     font-size: var(--fs-label);
+  }
+  .pl-take {
+    justify-self: start;
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: 600 var(--fs-label) var(--font-body);
+    text-decoration: underline;
+    cursor: pointer;
   }
   .pl-sec {
     display: grid;

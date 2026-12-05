@@ -1,7 +1,7 @@
 // Bereich: Rennen
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
-import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 
 const trip = { id: 'trip-1', title: 'Beispiel', startDate: '2027-06-12', entries: [], bikeId: null };
@@ -135,5 +135,29 @@ describe('the race planning', () => {
     expect(remindsToMove(st, '')).toEqual([]);
     expect(remindPatch(st, 'lights', null).planung.remind).toEqual({ bike: st.planung.remind.bike });
     expect(planungOf(ctx({ stored: st })).find((p) => p.key === 'lights').remind.day).toBe('2027-06-09');
+  });
+
+  it('takes the planning of another race over: lists after yours, notes where you wrote none, nothing ticked off', () => {
+    const other = { planung: { ticks: { tracker: true, hygiene: true }, lists: { bottles: [{ id: 'o1', text: 'Flasche', l: 0.75, done: true }, { id: 'o2', text: 'Trinkblase', l: 2, done: true }], hygiene: [{ id: 'o3', text: 'Zahnbürste', l: null, done: true }] }, notes: { lights: 'Stirnlampe', bike: 'Kette neu' }, lightsOff: ['l3'], remind: { lights: { when: '3d', day: '2026-06-09', todoId: 't9' }, bike: { when: 'day', day: '2026-05-01', todoId: 't8' } } } };
+    const mine = { planung: { lists: { bottles: [{ id: 'm1', text: 'flasche', l: 1, done: false }] }, notes: { bike: 'Meine Notiz' }, ticks: { hygiene: true } } };
+    expect(takeCounts(other)).toEqual({ lists: 3, notes: 2, ticks: 2, lights: 1, remind: 1 });
+    expect(takeCounts({})).toEqual({ lists: 0, notes: 0, ticks: 0, lights: 0, remind: 0 });
+    let k = 0;
+    const r = takeOverPlan(mine, other, { lists: true, notes: true, ticks: true, lights: true, remind: true }, () => `n${++k}`);
+    const pl = r.patch.planung;
+    expect(pl.lists.bottles.map((x) => x.text)).toEqual(['flasche', 'Trinkblase']); // «Flasche» is already there by name
+    expect(pl.lists.bottles.every((x) => x.done === false)).toBe(true);
+    expect(pl.lists.hygiene).toEqual([{ id: 'n2', text: 'Zahnbürste', l: null, done: false }]);
+    expect(pl.notes).toEqual({ bike: 'Meine Notiz', lights: 'Stirnlampe' }); // yours stays
+    expect(pl.ticks).toEqual({ hygiene: true, tracker: true });
+    expect(pl.lightsOff).toEqual(['l3']);
+    expect(r.reminds).toEqual([{ key: 'lights', when: '3d' }]); // an own date does not come along
+    expect(r.n).toBe(2 + 1 + 1 + 1 + 1);
+    // only what you choose; the old record stays as it is
+    const part = takeOverPlan(mine, other, { notes: true });
+    expect(part.patch.planung.lists).toEqual(mine.planung.lists);
+    expect(part.patch.planung.ticks).toEqual({ hygiene: true });
+    expect(part.reminds).toEqual([]);
+    expect(takeOverPlan({}, {}, { lists: true, notes: true, ticks: true, lights: true, remind: true }).n).toBe(0);
   });
 });
