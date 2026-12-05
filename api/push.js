@@ -51,6 +51,13 @@ export const LAST_TICK = 'push:lasttick';
 export const DEVS = 'push:devs';
 const NEXT = 'push:next';
 const LAST_TICK_S = 7 * 24 * 3600;
+/**
+ * Upstash mail at 90 % (30.11.2026, Noah «1a 2b 3b» 04.12.2026): an idle tick used to cost 5 Redis commands, every
+ * minute. The server now keeps the two never-changing keys (VAPID pair, tick code) in memory for this long and
+ * writes «last tick» at most this often (api/health says «late» only after 30 minutes).
+ */
+export const MEMO_MS = 10 * 60 * 1000;
+export const LAST_TICK_EVERY_MS = 10 * 60 * 1000;
 
 /**
  * The VAPID key pair: the one from Vercel when both halves are set there, else the server's own,
@@ -92,11 +99,30 @@ export async function needOwner(request, store, cfg) {
 const tokenOk = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(t);
 
 export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(...a), now = () => Date.now(), send = sendPush, makeKeys = newVapidKeys, readHrv = readHrvOf } = {}) {
+  /** What this server instance remembers between calls (a warm Vercel function lives for minutes): never anything a phone sent. */
+  const memo = { url: '', vapid: null, vapidAt: 0, tick: '', tickAt: 0, lastTickAt: 0 };
+  const fresh = (at) => now() - at < MEMO_MS;
   async function setup() {
     const base = env();
     const store = redis(base, doFetch);
-    const cfg = { ...base, vapid: await vapidKeys(base, store, makeKeys) };
+    if (memo.url !== base.redisUrl) Object.assign(memo, { url: base.redisUrl, vapid: null, vapidAt: 0, tick: '', tickAt: 0, lastTickAt: 0 });
+    let vapid;
+    if (base.vapid.publicKey && base.vapid.privateKey) vapid = base.vapid;
+    else if (memo.vapid && fresh(memo.vapidAt)) vapid = { ...memo.vapid, subject: base.vapid.subject };
+    else {
+      vapid = await vapidKeys(base, store, makeKeys);
+      if (vapid.publicKey && vapid.privateKey) Object.assign(memo, { vapid: { publicKey: vapid.publicKey, privateKey: vapid.privateKey }, vapidAt: now() });
+    }
+    const cfg = { ...base, vapid };
     return { cfg, store, ready: vapidOk(cfg.vapid) && !!store };
+  }
+  /** The tick code: from memory for MEMO_MS, else from the store. `again` skips the memory (a wrong code gets one fresh look). */
+  async function tickCode(cfg, store, again = false) {
+    if (cfg.tickKey) return cfg.tickKey;
+    if (!again && memo.tick && fresh(memo.tickAt)) return memo.tick;
+    const code = await tickKey(cfg, store);
+    if (code) Object.assign(memo, { tick: code, tickAt: now() });
+    return code;
   }
   const read = async (store, k) => {
     const v = await store.get(k);
@@ -305,10 +331,16 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
   async function doTick(request, key, cfg, store, ready) {
     const bearer = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
     if (!store) throw NO_STORAGE();
-    const want = await tickKey(cfg, store);
-    if (!want || !(sameToken(key ?? '', want) || sameToken(bearer, want))) throw new ApiError(401, 'unauthorized', 'Wrong or missing tick code.');
+    const matches = (want) => !!want && (sameToken(key ?? '', want) || sameToken(bearer, want));
+    let want = await tickCode(cfg, store);
+    // a wrong code may only mean the memory is old (the code was changed): one fresh look before saying no
+    if (!matches(want)) want = await tickCode(cfg, store, true);
+    if (!matches(want)) throw new ApiError(401, 'unauthorized', 'Wrong or missing tick code.');
     if (!ready) throw new ApiError(503, 'not_set_up', 'Push is not set up on the server yet.');
-    await store.set(LAST_TICK, String(now()), LAST_TICK_S);
+    if (!memo.lastTickAt || now() - memo.lastTickAt >= LAST_TICK_EVERY_MS) {
+      await store.set(LAST_TICK, String(now()), LAST_TICK_S);
+      memo.lastTickAt = now();
+    }
     return json(request, 200, { ok: true, ...(await tick(cfg, store)) });
   }
 

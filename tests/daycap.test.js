@@ -1,7 +1,7 @@
 // Paket R: the daily cap of the small server (api/_lib/daycap.js, route() in api/_lib/core.js) and the
 // watcher's check «tagesgrenze». A tiny fake store; fictional values only.
 import { describe, it, expect } from 'vitest';
-import { DAY_CAPS, CAP_LUA, UNCAPPED, OWN_CAP_ONLY, countCall, dayUsage, dayOf, capKeys } from '../api/_lib/daycap.js';
+import { DAY_CAPS, CAP_LUA, UNCAPPED, countCall, dayUsage, dayOf, capKeys } from '../api/_lib/daycap.js';
 import { route, json } from '../api/_lib/core.js';
 import { makeChecks } from '../api/_lib/health.js';
 
@@ -52,17 +52,17 @@ describe('the daily cap', () => {
     expect(UNCAPPED.has('health')).toBe(true);
     expect(await countCall(fakeStore(), 'health')).toBeNull();
   });
-  it('the cron-job.org tick is stopped only by its own cap, never by the total (27.10.2026)', async () => {
+  it('the cron-job.org tick is never counted and never stopped (04.12.2026, Upstash mail at 90 %)', async () => {
     const s = fakeStore();
-    const caps = { total: 1, tick: 2 };
-    expect(OWN_CAP_ONLY.has('tick')).toBe(true);
-    s.kv.set('cap:2026-10-19:total', '50');
-    expect(await countCall(s, 'tick', LATE, caps)).toEqual({ n: 1, total: 51, over: false });
-    expect((await countCall(s, 'tick', LATE, caps)).over).toBe(false);
-    expect((await countCall(s, 'tick', LATE, caps)).over).toBe(true);
-    expect((await countCall(s, 'push', LATE, caps)).over).toBe(true);
-    // a whole 25-hour day of ticks every minute fits
-    expect(DAY_CAPS.tick).toBeGreaterThan(25 * 60);
+    expect(UNCAPPED.has('tick')).toBe(true);
+    expect(DAY_CAPS.tick).toBeUndefined();
+    // even when the total is long over, the tick is not counted, so it is neither stopped nor does it fill the total (it did on 23.11.2026)
+    s.kv.set('cap:2026-10-19:total', '5000');
+    expect(await countCall(s, 'tick', LATE)).toBeNull();
+    expect(s.kv.get('cap:2026-10-19:total')).toBe('5000');
+    expect(s.kv.has('cap:2026-10-19:tick')).toBe(false);
+    // the other names are counted and stopped by the total as before
+    expect((await countCall(s, 'push', LATE)).over).toBe(true);
   });
   it('keeps every cap below the free tiers (rule «0 Kosten»)', () => {
     // Vercel Hobby: about 1 000 000 calls a month; Upstash free: about 500 000 commands a month
@@ -85,7 +85,7 @@ describe('route() with the cap', () => {
     expect(pre.status).toBe(204);
     expect(s.kv.get('cap:2026-10-19:sync')).toBe(String(DAY_CAPS.sync + 1));
   });
-  it('counts the push tick as «tick»: it still goes when the total is reached', async () => {
+  it('does not count the push tick at all: it still goes when the total is reached, and costs no Redis command', async () => {
     const { pushCapName } = await import('../api/push.js');
     const names = [];
     const r = route({ GET: async (q) => json(q, 200, { ok: true }) }, 'push', {
@@ -98,7 +98,8 @@ describe('route() with the cap', () => {
     expect((await r(new Request('https://packgen.test/api/push?a=tick&key=x'))).status).toBe(200);
     expect((await r(new Request('https://packgen.test/api/push?a=key'))).status).toBe(429);
     expect(names).toEqual(['tick', 'push']);
-    expect(s.kv.get('cap:2026-10-19:tick')).toBe('1');
+    expect(s.kv.has('cap:2026-10-19:tick')).toBe(false);
+    expect(s.kv.get('cap:2026-10-19:total')).toBe(String(DAY_CAPS.total + 1)); // only the 429 call of «push» counted
   });
   it('lets the call through below the cap', async () => {
     s = fakeStore();
