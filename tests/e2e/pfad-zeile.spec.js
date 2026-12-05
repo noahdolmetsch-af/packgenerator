@@ -12,8 +12,9 @@ async function open(page, context, hash) {
   await ready(page);
 }
 
-test('Planen Woche shows Place, Tab and Title and the first steps are links', async ({ page, context }) => {
-  await open(page, context, '#/week');
+// 05.12.2026 (Noah «1-5a»): a place, a tab or a chip has no path line; a page deeper than that («Woche › Woche planen») keeps it
+test('a page below a tab shows Place and Title and the first step is a link', async ({ page, context }) => {
+  await open(page, context, '#/week/plan');
   const line = page.locator('[data-pathline]');
   await expect(line).toBeVisible();
   await expect(line.locator('a').first()).toHaveAttribute('href', '#/week');
@@ -30,12 +31,12 @@ test('Heute has no path line; a page with its own path keeps only that one', asy
 });
 
 test('the switch in Darstellung removes the line and it stays off after a reload', async ({ page, context }) => {
-  await open(page, context, '#/week');
+  await open(page, context, '#/week/plan');
   await expect(page.locator('[data-pathline]')).toBeVisible();
   await page.goto('./#/me/look');
   await ready(page);
   await page.locator('[data-ops] input[data-op="path"]').uncheck();
-  await page.goto('./#/week');
+  await page.goto('./#/week/plan');
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-pathline]')).toHaveCount(0);
