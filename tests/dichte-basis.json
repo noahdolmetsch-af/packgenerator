@@ -1,6 +1,6 @@
 {
   "#/": {
-    "woerter": 99,
+    "woerter": 105,
     "knopf": 48,
     "zeile": 48
   },
@@ -10,7 +10,7 @@
     "zeile": 0
   },
   "#/trips": {
-    "woerter": 140,
+    "woerter": 128,
     "knopf": 36,
     "zeile": 0
   },
@@ -25,7 +25,7 @@
     "zeile": 63
   },
   "#/quick": {
-    "woerter": 120,
+    "woerter": 110,
     "knopf": 57,
     "zeile": 58
   },

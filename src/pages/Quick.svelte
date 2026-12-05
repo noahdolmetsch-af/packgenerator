@@ -208,7 +208,7 @@
     </div>
   {/if}
 
-  <Cols class="ql-groups" min={340} rowGap="var(--sp-2)">
+  <Cols class="ql-groups" min={420} rowGap="var(--sp-2)">
     {#each groups as g (g?.id ?? '')}
       {@const gid = g?.id ?? ''}
       {@const ps = pinsIn(s, gid)}

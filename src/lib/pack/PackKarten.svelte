@@ -96,16 +96,6 @@
     gap: 10px;
     min-width: 0;
   }
-  /* «Platz am Computer» (Noah «1-5a» 05.12.2026, Seite Touren): with a mouse the cards stand side by side as many as fit (the label above them spans the row) */
-  @media (min-width: 900px) and (pointer: fine) {
-    .pk {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    }
-    .pk > h2,
-    .pk > .pk-new {
-      grid-column: 1 / -1;
-    }
-  }
   h2 {
     margin: 0;
     color: var(--ink-3);

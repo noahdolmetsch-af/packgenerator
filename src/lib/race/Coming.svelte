@@ -248,7 +248,6 @@
 <style>
   .cm {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     min-width: 0;
   }
@@ -299,7 +298,6 @@
   /* the next race */
   .cm-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 18px;
     border: 1px solid var(--card-line);
@@ -316,7 +314,6 @@
   }
   .cm-hero-name {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: 5px;
     min-width: 0;
   }
@@ -427,7 +424,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
   .cm-ticks li {
     display: flex;
@@ -467,7 +464,6 @@
   }
   .cm-tx {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     line-height: 1.3;
   }
@@ -670,7 +666,6 @@
   }
   .cm-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: 5px;
     min-width: 0;
   }

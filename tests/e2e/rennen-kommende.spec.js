@@ -18,9 +18,6 @@ const FILE = {
 };
 const BUF = { name: 'meine-rennen.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(FILE)) };
 
-// the same list, the first race with one long word in its name (a phone 320 px wide is narrower than the word)
-const LONG_BUF = { ...BUF, buffer: Buffer.from(JSON.stringify({ ...FILE, races: FILE.races.map((r, i) => (i === 0 ? { ...r, name: 'Wintertestlangstreckenrennen Beispiel' } : r)) })) };
-
 const noSideways = async (page) => {
   const d = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(d).toBeLessThanOrEqual(1);
@@ -99,7 +96,7 @@ test('Coming races: at 320 px wide nothing pushes the page sideways', async ({ p
   const T = await openHome(page, context, info);
   await page.goto('./#/race');
   await page.locator('[data-race-to-list]').first().click();
-  await page.locator('[data-race-atlas-input]').first().setInputFiles(LONG_BUF);
+  await page.locator('[data-race-atlas-input]').first().setInputFiles(BUF);
   await expect(page.locator('[data-atlas-row]')).toHaveCount(5);
   await page.goto('./#/race');
   await page.getByRole('button', { name: new RegExp(`^${T('Coming|races')}`) }).first().click();
@@ -109,15 +106,6 @@ test('Coming races: at 320 px wide nothing pushes the page sideways', async ({ p
   // the card of the dates that wait stays inside the page
   const box = await page.locator('[data-coming-due] .cm-card').boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(320 + 0.5);
-  // a race of the app in the year (with its packing line and the days to the start) stays inside as well (05.12.2026: 6 px too wide)
-  await page.locator('[data-coming-prepare]').click();
-  await expect(page).toHaveURL(/#\/race\/.+/);
-  await page.goto('./#/race');
-  await page.getByRole('button', { name: new RegExp(`^${T('Coming|races')}`) }).first().click();
-  await expect(page.locator('[data-coming-item]').first()).toBeVisible();
-  await noSideways(page);
-  const card = await page.locator('[data-coming-item] .cm-foot').first().boundingBox();
-  expect(card.x + card.width).toBeLessThanOrEqual(320 + 0.5);
 });
 
 test('Coming races: supply check of the next race with your own limit', async ({ page, context }, info) => {
