@@ -5,11 +5,19 @@
  * bike countdown, supply check, strategy) and links to that part. What has no home yet stays a point you tick off
  * yourself (stored.planung.ticks). Pure functions; tested in tests/race-planung.test.js.
  *
- * stored.planung = { ticks: { [key]: true } }  – the points you ticked off by hand
+ * stored.planung = {
+ *   ticks:  { [key]: true }                       – the points you ticked off by hand
+ *   lists:  { bottles|mounts|hygiene: [{ id, text, l, done }] }  – your own lists of this race (step 2)
+ *   notes:  { [key]: 'text' }                     – a note per point
+ *   lightsOff: [itemId]                           – lights of the packing list you do not take (step 3)
+ *   remind: { [key]: { when, day, todoId } }      – the reminder of a point, a to-do with a date (step 4)
+ * }
  * A point: { key, group, title, href, state: 'done' | 'begun' | 'open' | 'warn', text, due, auto, ticked }
  * (text and title are English keys for t(); `args` fills the {…} of the text).
  */
 import { filled, setupWeight } from './check-lib.js';
+import { darkRiding, addDay } from './race.js';
+import { biggestGaps } from './files.js';
 import { supplyOf, supplyLimit } from './coming-lib.js';
 import { stepsOf, dueOf, daysTo } from './countdown-lib.js';
 import { WAYS } from './strategy.js';
@@ -31,15 +39,15 @@ export const POINTS = [
   { key: 'food', group: 'decide', title: 'Food strategy and resupply', go: 'route' },
   { key: 'bike', group: 'bike', title: 'Bike', go: 'prepare' },
   { key: 'bags', group: 'bike', title: 'Bags', go: 'check' },
-  { key: 'bottles', group: 'bike', title: 'Bottles', go: 'prepare' },
-  { key: 'mounts', group: 'bike', title: 'Mounts', go: 'prepare' },
+  { key: 'bottles', group: 'bike', title: 'Bottles', go: 'prepare', list: true },
+  { key: 'mounts', group: 'bike', title: 'Mounts', go: 'prepare', list: true },
   { key: 'lights', group: 'bike', title: 'Lights|planung', go: 'check' },
   { key: 'bikecheck', group: 'bike', title: 'Bike check a month before', go: 'check' },
   { key: 'wear', group: 'kit', title: 'Riding gear (what you wear at the start)', go: 'check' },
   { key: 'warm', group: 'kit', title: 'Warmth and rain', go: 'check' },
   { key: 'electronics', group: 'kit', title: 'Electronics', go: 'check' },
   { key: 'repair', group: 'kit', title: 'Repair and maintenance', go: 'check' },
-  { key: 'hygiene', group: 'kit', title: 'Hygiene', go: 'check' },
+  { key: 'hygiene', group: 'kit', title: 'Hygiene', go: 'check', list: true },
   { key: 'tracker', group: 'kit', title: 'Tracker', go: 'weg' },
   { key: 'training', group: 'train', title: 'Training plan', go: 'weg' },
   { key: 'nights', group: 'train', title: 'Night rides', go: 'check' },
@@ -91,9 +99,6 @@ export function autoOf(ctx, t = (x) => x) {
     out.bags = packed >= entries.length ? { state: 'done', text: '{n} things packed', args: { n: packed } } : { state: 'begun', text: '{a} of {b} things packed', args: { a: packed, b: entries.length } };
   } else if (setupWeight(check).counted > 0) out.bags = { state: 'begun', text: 'Target setup weighed' };
 
-  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
-  const lights = entries.filter((e) => Number(byId[e.itemId]?.runH) > 0);
-  if (lights.length) out.lights = { state: 'begun', text: '{n} lights on the list', args: { n: lights.length } };
 
   const steps = stepsOf(stored, t);
   const shop = steps.find((s) => s.id === 'cd-shop');
@@ -107,6 +112,19 @@ export function autoOf(ctx, t = (x) => x) {
 
   const nightDone = filled(check, 'nacht');
   if (nightDone.done > 0) out.nights = { state: 'begun', text: 'One night played through' };
+
+  for (const p of POINTS.filter((x) => x.list)) {
+    const rows = listOf(stored, p.key);
+    if (!rows.length) continue;
+    const ready = cnt(rows, (r) => r.done);
+    out[p.key] = ready >= rows.length ? { state: 'done', text: '{n} ready', args: { n: ready } } : { state: 'begun', text: '{a} of {b} ready', args: { a: ready, b: rows.length } };
+  }
+  const lc = lightsOf(ctx);
+  if (lc.lights.length) {
+    if (lc.nightH == null) out.lights = { state: 'begun', text: '{n} lights on the list', args: { n: lc.lights.length } };
+    else if (lc.missingH > 0) out.lights = { state: 'warn', text: '{h} h of the night are not covered', args: { h: lc.missingH } };
+    else out.lights = { state: 'done', text: 'Lights cover the {h} h night', args: { h: lc.nightH } };
+  }
 
   const liste = filled(check, 'liste');
   if (liste.done > 0) {
@@ -123,7 +141,8 @@ export function planungOf(ctx, t = (x) => x) {
     const a = auto[p.key] ?? null;
     const ticked = ticks[p.key] === true;
     const state = ticked ? 'done' : (a?.state ?? 'open');
-    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked };
+    const r = ctx.stored?.planung?.remind?.[p.key] ?? null;
+    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, remind: r?.day ? r : null };
   });
 }
 
@@ -142,4 +161,104 @@ export function tickPatch(stored = {}, key, on) {
   if (on) ticks[key] = true;
   else delete ticks[key];
   return { planung: { ...(stored.planung ?? {}), ticks } };
+}
+
+/* ---------- step 2: your own lists per race ---------- */
+
+const planOf = (stored) => stored?.planung ?? {};
+const num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) || Number(v) < 0 ? null : Math.round(Number(v) * 100) / 100);
+
+/** The list of a point (bottles, mounts, hygiene), made safe: [{ id, text, l, done }]. */
+export const listOf = (stored, key) =>
+  (Array.isArray(planOf(stored).lists?.[key]) ? planOf(stored).lists[key] : [])
+    .filter((r) => r?.id && String(r.text ?? '').trim())
+    .map((r) => ({ id: r.id, text: String(r.text).trim(), l: num(r.l), done: r.done === true }));
+
+/** Save a whole list (add, change, tick, delete all go through here); the rest of the record stays as it is. */
+export const listPatch = (stored, key, list) => ({ planung: { ...planOf(stored), lists: { ...(planOf(stored).lists ?? {}), [key]: list } } });
+export const addToList = (stored, key, text, id, l = null) => (String(text ?? '').trim() ? listPatch(stored, key, [...listOf(stored, key), { id, text: String(text).trim(), l: num(l), done: false }]) : null);
+export const changeInList = (stored, key, id, change) => listPatch(stored, key, listOf(stored, key).map((r) => (r.id === id ? { ...r, ...change } : r)));
+export const removeFromList = (stored, key, id) => listPatch(stored, key, listOf(stored, key).filter((r) => r.id !== id));
+
+/** The litres of your bottles (those with a size) and the longest stretch of the route without water. */
+export function bottlesOf(stored, routeKm, pois = []) {
+  const rows = listOf(stored, 'bottles');
+  const litres = Math.round(rows.filter((r) => r.l).reduce((a, r) => a + r.l, 0) * 100) / 100;
+  const gap = routeKm && pois.length ? biggestGaps(pois, routeKm, ['water'], 1)[0] : null;
+  return { rows, litres, gapKm: gap ? gap.km : null };
+}
+
+/** A note per point. */
+export const notePatch = (stored, key, text) => {
+  const notes = { ...(planOf(stored).notes ?? {}) };
+  if (String(text ?? '').trim()) notes[key] = String(text);
+  else delete notes[key];
+  return { planung: { ...planOf(stored), notes } };
+};
+
+/* ---------- step 3: the lights against the night ---------- */
+
+/**
+ * The lights of this race: the things on its packing list that have a burn time (runH), with your choice «not this time».
+ * The night: the longest stretch in the dark you ride in the plan (the same count as «Light» on the route part). The lights
+ * burn one after another, so their hours add up; what is missing is the night minus that. `ctx.sun(day)` gives sunrise and
+ * sunset at the start (the page makes it with sunTimes, so this file stays free of the heavy imports).
+ * → { lights: [{ id, name, runH, chargeH, on }], burnH, nightH (null without a plan), nights, missingH }
+ */
+export function lightsOf(ctx) {
+  const { trip, stored = {}, items = [], plan = null, sun: sunAt = null } = ctx;
+  const off = new Set(planOf(stored).lightsOff ?? []);
+  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+  const seen = new Set();
+  const lights = [];
+  for (const e of Array.isArray(trip?.entries) ? trip.entries : []) {
+    const it = byId[e.itemId];
+    if (!it || seen.has(it.id) || !(Number(it.runH) > 0)) continue;
+    seen.add(it.id);
+    lights.push({ id: it.id, name: it.name, runH: Number(it.runH), chargeH: Number(it.chargeH) > 0 ? Number(it.chargeH) : null, on: !off.has(it.id) });
+  }
+  const burnH = Math.round(lights.filter((l) => l.on).reduce((a, l) => a + l.runH, 0) * 10) / 10;
+  const nights = plan && sunAt ? darkRiding(plan, sunAt, burnH || 8) : [];
+  const nightH = nights.length ? Math.max(...nights.map((n) => n.darkH)) : null;
+  return { lights, burnH, nightH, nights, missingH: nightH != null ? Math.max(0, Math.round((nightH - burnH) * 10) / 10) : 0 };
+}
+
+export const lightPatch = (stored, id, on) => {
+  const off = new Set(planOf(stored).lightsOff ?? []);
+  if (on) off.delete(id);
+  else off.add(id);
+  return { planung: { ...planOf(stored), lightsOff: [...off] } };
+};
+
+/* ---------- step 4: a reminder per point ---------- */
+
+/** When you can be reminded: days before the start (`day` is your own date). */
+export const REMINDS = [
+  { k: '1w', days: 7, label: 'A week before' },
+  { k: '3d', days: 3, label: '3 days before' },
+  { k: 'eve', days: 1, label: 'The evening before' },
+  { k: 'day', days: null, label: 'Own date' },
+];
+/** The day of a reminder: the start minus its days; your own date for `day`; '' when it cannot be known. */
+export function remindDay(startDate, when, own = '') {
+  const r = REMINDS.find((x) => x.k === when);
+  if (!r) return '';
+  if (r.days == null) return /^\d{4}-\d{2}-\d{2}$/.test(own) ? own : '';
+  return startDate ? addDay(startDate, -r.days) : '';
+}
+export const remindPatch = (stored, key, value) => {
+  const remind = { ...(planOf(stored).remind ?? {}) };
+  if (value) remind[key] = value;
+  else delete remind[key];
+  return { planung: { ...planOf(stored), remind } };
+};
+/** The reminders whose day moved with the start date: [{ key, day, todoId }]. */
+export function remindsToMove(stored, startDate) {
+  const out = [];
+  for (const [key, r] of Object.entries(planOf(stored).remind ?? {})) {
+    if (!r?.todoId || r.when === 'day') continue;
+    const day = remindDay(startDate, r.when);
+    if (day && day !== r.day) out.push({ key, day, todoId: r.todoId });
+  }
+  return out;
 }

@@ -4,18 +4,42 @@
    * long race, in four groups, each with its state and a link to the part where you do it. The state comes from what
    * the race already knows (planung-lib.js); a point you ticked off by hand counts as done. Gets `ctx` from RaceDetail.
    */
-  import { Check, ChevronRight, TriangleAlert } from '@lucide/svelte';
-  import { planungOf, countOf, tickPatch, GROUPS } from './planung-lib.js';
+  import { Check, ChevronRight, TriangleAlert, Bell } from '@lucide/svelte';
+  import { planungOf, countOf, tickPatch, remindsToMove, remindPatch, GROUPS } from './planung-lib.js';
+  import PlanungSheet from './PlanungSheet.svelte';
+  import { sunTimes } from '../blockplan.js';
+  import { db } from '../db.js';
+  import { updateTodo } from '../merkendb.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { ctx } = $props();
-  const points = $derived(planungOf(ctx, t));
+  // the sun at the start of the route, so the lights can be counted against the night
+  const startPt = $derived(ctx.pts?.[0] ?? null);
+  const pctx = $derived({ ...ctx, sun: (day) => (startPt ? sunTimes(day, Number(startPt.lat), Number(startPt.lon)) : null) });
+  const points = $derived(planungOf(pctx, t));
+  let openKey = $state('');
+  const openPoint = $derived(points.find((p) => p.key === openKey) ?? null);
+  // the start day moved: the reminders that count from it move with it (their to-dos too)
+  let moving = false;
+  $effect(() => {
+    const moves = remindsToMove(ctx.stored, ctx.trip.startDate ?? '');
+    if (!moves.length || moving) return;
+    moving = true;
+    (async () => {
+      for (const m of moves) {
+        await updateTodo(db, m.todoId, { due: m.day });
+        await ctx.save((cur) => (cur.planung?.remind?.[m.key] ? { ...cur, ...remindPatch(cur, m.key, { ...cur.planung.remind[m.key], day: m.day }) } : cur));
+      }
+      moving = false;
+    })();
+  });
   const count = $derived(countOf(points));
   const next = $derived(points.find((p) => p.state !== 'done') ?? null);
   const toStart = $derived(ctx.trip.startDate ? Math.round((Date.parse(`${ctx.trip.startDate}T12:00:00Z`) - Date.parse(`${ctx.today}T12:00:00Z`)) / 864e5) : null);
   const say = (p) => (p.text ? t(p.text, p.args ? { ...p.args, ...(p.args.kg != null ? { kg: num(p.args.kg) } : {}) } : undefined) : t('Nothing yet'));
   const dayOf = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
-  const tick = (p) => ctx.save(tickPatch(ctx.stored, p.key, !p.ticked));
+  // every save builds its change from the record as it is in the store at that moment (two quick taps must both count)
+  const tick = (p) => ctx.save((cur) => ({ ...cur, ...tickPatch(cur, p.key, !p.ticked) }));
 </script>
 
 <div class="pl" data-race-part="planung" data-planung>
@@ -55,11 +79,11 @@
             >
               {#if p.state === 'done'}<Check size={14} strokeWidth={3} aria-hidden="true" />{:else if p.state === 'warn'}<TriangleAlert size={14} aria-hidden="true" />{/if}
             </button>
-            <a class="pl-go" href={p.href}>
+            <button type="button" class="pl-go" onclick={() => (openKey = p.key)} data-planung-open={p.key}>
               <span class="pl-tx"><b>{t(p.title)}</b><small>{say(p)}</small></span>
-              {#if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
+              {#if p.remind}<span class="pl-due" data-planung-bell><Bell size={12} aria-hidden="true" /> {dayOf(p.remind.day)}</span>{:else if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
               <ChevronRight size={16} aria-hidden="true" />
-            </a>
+            </button>
           </li>
         {/each}
       </ul>
@@ -67,6 +91,7 @@
   {/each}
   <p class="pl-foot">{t('A point ticks itself when the race knows the answer. Everything else you tick off yourself.')}</p>
 </div>
+{#if openPoint}<PlanungSheet ctx={pctx} point={openPoint} onclose={() => (openKey = '')} />{/if}
 
 <style>
   .pl {
@@ -189,6 +214,12 @@
     cursor: default;
   }
   .pl-go {
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
@@ -213,6 +244,9 @@
     overflow-wrap: break-word;
   }
   .pl-due {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     color: var(--ink-2);
     font-size: var(--fs-small);
     white-space: nowrap;

@@ -8,3 +8,8 @@
 - 4a: «Von anderem Rennen übernehmen» (303, Hope, Hellenic) mit Auswahl, was mitkommt, und Rückgängig.
 - 5b: Zwischenstände speichern von selbst pro Rennen; dazu benannte Stände («Stand merken», zurückholen).
 - Umsetzung in sechs kleinen Schritten: 1 Gerüst, 2 Flaschen/Halterungen/Hygiene, 3 Lichter-Rechnung, 4 Erinnern pro Punkt, 5 Übernehmen, 6 benannte Stände.
+
+## Schritte 2 bis 4 (gebaut am 05.12.2026, «so baue»)
+- Die Entwürfe (Flaschen/Hygiene-Liste, Lichter-Balken, Erinnern-Auswahl) wurden gebaut wie gezeigt; Halterungen sieht aus wie Flaschen.
+- Gespeichert wird im bestehenden Rennen-Eintrag (`stored.planung`), nicht in einer neuen Tabelle; die Erinnerung ist ein To-do in Merken.
+- Lichter addieren ihre Stunden (nacheinander gedacht); bei den Flaschen steht die Literzahl neben der längsten Strecke ohne Wasser, ohne eigene «reicht»-Regel.

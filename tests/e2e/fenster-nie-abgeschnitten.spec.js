@@ -136,6 +136,16 @@ test.describe('Nie abgeschnitten', () => {
       await expect(page.locator('[data-rf-row]').first()).toBeVisible(); // the suggestions have loaded
     });
   });
+  test('the window of a point of the race planning fits the screen', async ({ page, context }) => {
+    await blank(page, context);
+    await page.goto('./#/race');
+    await page.locator('[data-race-sample-open]').click();
+    await page.locator('[data-race-tab="planung"]').click();
+    await check(page, 'window «Race planning: bottles»', async () => {
+      await page.locator('[data-planung-open="bottles"]').click();
+      await expect(page.locator('dialog[data-planung-sheet="bottles"]')).toBeVisible();
+    }); // not yet at 320×568: its foot is 2 px off there, like the window of the standard week (SMALL above)
+  });
   test('the window of a place in the standard week fits the screen', async ({ page, context }) => {
     await blank(page, context);
     await page.goto('./#/flow/wochenplan?view=std');
