@@ -40,7 +40,7 @@ describe('gearChanges', () => {
 });
 
 // v0.116.0 «Strava-Verbindung»: one fetch planned (decisions 2a, 3b, 4b; server answer 3a)
-import { planSync, suggestBike, recheckFrom, mergeChanges, errorText } from '../src/lib/stravasync.js';
+import { planSync, suggestBike, rideContext, recheckFrom, mergeChanges, errorText } from '../src/lib/stravasync.js';
 import { makeEntry } from '../src/lib/kmbook.js';
 
 describe('planSync', () => {
@@ -179,5 +179,46 @@ describe('«Werte überall» (Noah 13.10.2026 «1-5a»): the metres climbed of a
     const p = planSync({ activities: acts, gear, bikes, entries: [old], rules: [] }, new Date('2026-10-07T10:00:00Z'));
     expect(p.updates).toContainEqual({ id: 'k1', changes: { hm: 410 } });
     expect(p.entries.find((e) => e.stravaId === '6').hm).toBe(720);
+  });
+});
+
+describe('suggestBike: die Gewohnheit (Lern-Paket Stufe 4)', () => {
+  const bikes = [{ id: 'gb', name: 'Gravel Blau' }, { id: 'mr', name: 'MTB Rot' }];
+  // 2026-10-03 is a Saturday, 2026-10-05 a Monday (Zurich, summer time: 05:30Z = 07:30)
+  const e = (id, bikeId, date, time, km, over = {}) => makeEntry({ id, bikeId, date, time, km, kind: 'ride', source: 'strava', type: 'Ride', state: 'counted', ...over });
+  const sat = (n, bikeId, over = {}) => e(`s${n}-${bikeId}`, bikeId, `2026-09-${String(5 + n * 7).padStart(2, '0')}`, `2026-09-${String(5 + n * 7).padStart(2, '0')}T05:30:00Z`, 90, over);
+  const mon = (n, bikeId) => e(`m${n}-${bikeId}`, bikeId, '2026-09-07', '2026-09-07T16:30:00Z', 25);
+  it('rideContext: weekend, time of day and length in Zurich time', () => {
+    expect(rideContext({ date: '2026-10-03', time: '2026-10-03T05:30:00Z', km: 90 })).toEqual({ weekend: true, part: 'early', long: true });
+    expect(rideContext({ date: '2026-10-05', time: '2026-10-05T16:30:00Z', km: 25 })).toEqual({ weekend: false, part: 'evening', long: false });
+    expect(rideContext({ date: '2026-10-05', km: 25 })).toEqual({ weekend: false, part: null, long: false });
+    expect(rideContext({ type: 'Ride' })).toBe(null);
+  });
+  it('without date or with too few like rides it stays the plain usual bike (alt gegen neu)', () => {
+    const entries = [mon(1, 'mr'), mon(2, 'mr'), mon(3, 'mr'), mon(4, 'mr'), sat(0, 'gb'), sat(1, 'gb'), sat(2, 'gb')];
+    expect(suggestBike({ type: 'Ride', gear: '' }, { bikes, entries })).toEqual({ bikeId: 'mr', why: 'usual', n: 4 });
+    const ride = { type: 'Ride', gear: '', date: '2026-10-03', time: '2026-10-03T05:30:00Z', km: 88 };
+    expect(suggestBike(ride, { bikes, entries })).toEqual({ bikeId: 'mr', why: 'usual', n: 4 });
+  });
+  it('a long early Saturday ride goes to the bike you take then, even when another bike has more rides overall', () => {
+    const entries = [mon(1, 'mr'), mon(2, 'mr'), mon(3, 'mr'), mon(4, 'mr'), mon(5, 'mr'), sat(0, 'gb'), sat(1, 'gb'), sat(2, 'gb'), sat(3, 'gb')];
+    const ride = { type: 'Ride', gear: '', date: '2026-10-03', time: '2026-10-03T05:30:00Z', km: 88 };
+    const sug = suggestBike(ride, { bikes, entries });
+    expect(sug).toMatchObject({ bikeId: 'gb', why: 'habit', n: 4, ctx: { weekend: true, part: 'early', long: true } });
+    // a short evening ride on a Monday still goes to the usual bike
+    expect(suggestBike({ type: 'Ride', gear: '', date: '2026-10-05', time: '2026-10-05T16:30:00Z', km: 20 }, { bikes, entries }).why).toBe('usual');
+  });
+  it('a ride you corrected counts twice; a mixed habit does not decide', () => {
+    const ride = { type: 'Ride', gear: '', date: '2026-10-03', time: '2026-10-03T05:30:00Z', km: 88 };
+    const base = [mon(1, 'mr'), mon(2, 'mr'), mon(3, 'mr'), mon(4, 'mr'), mon(5, 'mr')];
+    const mixed = [sat(0, 'gb'), sat(1, 'gb'), sat(2, 'mr'), sat(3, 'mr')];
+    expect(suggestBike(ride, { bikes, entries: [...base, ...mixed] }).why).toBe('usual');
+    const corrected = [sat(0, 'gb', { by: 'user' }), sat(1, 'gb', { by: 'user' }), sat(2, 'gb'), sat(3, 'mr')];
+    expect(suggestBike(ride, { bikes, entries: [...base, ...corrected] })).toMatchObject({ bikeId: 'gb', why: 'habit' });
+  });
+  it('the ride type rule still wins over the habit', () => {
+    const entries = [sat(0, 'gb'), sat(1, 'gb'), sat(2, 'gb'), sat(3, 'gb'), mon(1, 'mr'), mon(2, 'mr'), mon(3, 'mr'), mon(4, 'mr'), mon(5, 'mr')];
+    const ride = { type: 'Ride', gear: '', date: '2026-10-03', time: '2026-10-03T05:30:00Z', km: 88 };
+    expect(suggestBike(ride, { bikes, rules: [{ kind: 'type', value: 'ride', bikeIds: ['mr'] }], entries })).toEqual({ bikeId: 'mr', why: 'rule', n: 0 });
   });
 });
