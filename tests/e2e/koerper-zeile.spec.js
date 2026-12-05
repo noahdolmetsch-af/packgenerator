@@ -1,5 +1,5 @@
 // Bereich: Training, Woche und Challenge
-// «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden): one line with the state of the body on Woche, with «Stand», «Warum?» and «Heute nicht».
+// «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden): one line with the state of the body on Woche, with «Stand», «Warum?» and «Nicht jetzt».
 // Fictional days only (test_data_ts_); the clock stands on Friday 9 October 2026; German UI.
 import { test, expect } from './clock.js';
 import { TODAY, addDays } from './aktiv-fixture.js';
@@ -59,7 +59,7 @@ async function openWeek(page, context, info, { values }) {
   return errors;
 }
 
-test('Koerper-Zeile: a bad night says rest on Woche, Warum shows the values, Heute nicht puts it away for the day', async ({ page, context }, info) => {
+test('Koerper-Zeile: a bad night says rest on Woche, Warum shows the values, Nicht jetzt puts it away for the day', async ({ page, context }, info) => {
   const errors = await openWeek(page, context, info, { values: 'bad' });
   const line = page.locator('[data-koerperzeile="week"]');
   await expect(line).toBeVisible({ timeout: 20_000 });
@@ -70,7 +70,8 @@ test('Koerper-Zeile: a bad night says rest on Woche, Warum shows the values, Heu
   await line.locator('[data-kz-why]').click();
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');
-  await line.locator('[data-kz-no]').click();
+  await line.locator('[data-nj="koerperWeek"]').click();
+  await line.locator('[data-nj-today]').click();
   await expect(line).toHaveCount(0);
   await page.reload();
   await settle(page);

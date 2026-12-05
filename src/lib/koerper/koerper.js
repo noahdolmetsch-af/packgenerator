@@ -1,15 +1,15 @@
 // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden): ONE quiet line with the state of the body, where the body decides something:
-// Woche, a planned tour (Tour-Pfad), a race, and the weather of a tour. Always with «Stand», «Warum?» and «Heute nicht».
+// Woche, a planned tour (Tour-Pfad), a race, and the weather of a tour. Always with «Stand», «Warum?» and «Nicht jetzt».
 // It only looks at the answer of the day that «Für heute» gives (tag/tageslage.js, form-data.js): no cause, no advice, never good or bad.
 // Pure; the reading of the database is koerper-data.js, the line is KoerperZeile.svelte. Tested in tests/koerper-zeile.test.js.
 import { shiftLevel, learnedShift, mutOf, LEVELS } from '../tag/tageslage.js';
 import { fetchedOf } from '../home/body.js';
 import { addDays } from '../health.js';
 
-/** Where the line may stand. «Heute nicht» is kept for each place and day (a line sent away on Woche stays on a tour). */
+/** Where the line may stand. «Nicht jetzt» is kept for each place (a line put away on Woche stays on a tour). */
 export const WHERES = ['week', 'tour', 'race', 'weather'];
-/** localStorage key of the places sent away for today: { week: 'YYYY-MM-DD', … }. */
-export const NO_KEY = 'koerperzeileHeuteNicht';
+/** The card of «Nicht jetzt» for each place (nichtjetzt.js). */
+export const CARD_OF = { week: 'koerperWeek', tour: 'koerperTour', race: 'koerperRace', weather: 'koerperWeather' };
 
 /** The sentence of each level (English source, through t() in the component). */
 export const SAYS = {
@@ -18,26 +18,6 @@ export const SAYS = {
   normal: 'Your values say: as planned.',
   hard: 'Your values say: well recovered, something demanding works.',
 };
-
-/** The places sent away → a clean { where: day } object. */
-export function noOf(raw) {
-  const out = {};
-  let v = raw;
-  if (typeof v === 'string') {
-    try {
-      v = JSON.parse(v);
-    } catch {
-      v = null;
-    }
-  }
-  if (v && typeof v === 'object') for (const k of WHERES) if (typeof v[k] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v[k])) out[k] = v[k];
-  return out;
-}
-
-export const isAway = (no, where, day) => noOf(no)[where] === day;
-
-/** The day put away: the other places stay. */
-export const sendAway = (no, where, day) => ({ ...noOf(no), [where]: day });
 
 /**
  * «Stand …»: when Fitbit delivered the day (row.at) as { day: 'today' | 'yesterday' | ISO day, hm }, else null.
