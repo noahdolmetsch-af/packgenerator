@@ -34,7 +34,7 @@ Jede Zeile: Name, echter Link in der App (`#/…`, aus dem Durchlauf der Seite) 
 
 ### 1. Startseite und Bedienung
 
-Am Computer mit Maus (Fenster ab 900 px) gilt der **Mausmodus** (Noah «1-5a» 01.12.2026): Knöpfe 36 px, Zeilen 40 px, engere Abstände (Werte `--tap`, `--row` in `src/app.css`); Handy und Touch behalten 44 px. Wächter: `tests/e2e/dichte-waechter.spec.js` und die Stilprüfung.
+Am Computer mit Maus (Fenster ab 900 px) gilt der **Mausmodus** (Noah «1-5a» 01.12.2026): Knöpfe 36 px, Zeilen 40 px, engere Abstände (Werte `--tap`, `--row` in `src/app.css`); Handy und Touch behalten 44 px, ebenso der eingeschaltete Handschuh-Modus (`src/lib/unterwegs/handschuh.css` setzt die Fingerwerte zurück). Wächter: `tests/e2e/dichte-waechter.spec.js` und die Stilprüfung.
 
 | Funktion | Link | Was man damit tun kann |
 |---|---|---|
