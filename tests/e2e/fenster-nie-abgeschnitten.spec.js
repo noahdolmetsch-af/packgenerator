@@ -145,6 +145,14 @@ test.describe('Nie abgeschnitten', () => {
       await page.locator('[data-planung-open="bottles"]').click();
       await expect(page.locator('dialog[data-planung-sheet="bottles"]')).toBeVisible();
     }); // not yet at 320×568: its foot is 2 px off there, like the window of the standard week (SMALL above)
+    await check(page, 'window «Race planning: take over from another race»', async () => {
+      await page.locator('[data-planung-take-open]').click();
+      await expect(page.locator('dialog[data-planung-take]')).toBeVisible();
+    });
+    await check(page, 'window «Race planning: keep a state»', async () => {
+      await page.locator('[data-planung-snaps-open]').click();
+      await expect(page.locator('dialog[data-planung-snaps]')).toBeVisible();
+    });
   });
   test('the window of a place in the standard week fits the screen', async ({ page, context }) => {
     await blank(page, context);

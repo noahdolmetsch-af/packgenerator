@@ -99,7 +99,7 @@ export default {
   'Name of the state': 'Name des Stands',
   'State from {day}': 'Stand vom {day}',
   'No state kept yet. Keep the first one when the planning is where you want it.': 'Noch kein Stand gemerkt. Merke den ersten, wenn die Planung dort ist, wo du sie haben willst.',
-  '{ticks} ticked · {things} things · {notes} notes · {remind} reminders': '{ticks} Haken · {things} Dinge · {notes} Notizen · {remind} Erinnerungen',
+  'Ticks {ticks} · Things {things} · Notes {notes} · Reminders {remind}': 'Haken {ticks} · Dinge {things} · Notizen {notes} · Erinnerungen {remind}',
   'Put back|planung': 'Zurücksetzen',
   'Put back «{name}»': '«{name}» zurücksetzen',
   'Put back «{name}».': '«{name}» zurückgesetzt.',

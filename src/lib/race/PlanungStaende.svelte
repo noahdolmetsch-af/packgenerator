@@ -96,7 +96,7 @@
           <li data-planung-snap={s.id}>
             <div class="pst-tx">
               <input class="pst-name" type="text" maxlength="60" value={s.name} aria-label={t('Name of the state')} onchange={(e) => { const v = e.currentTarget.value; ctx.save((cur) => ({ ...cur, ...renameSnap(cur, s.id, v) })); }} />
-              <small>{when(s.at)} · {t('{ticks} ticked · {things} things · {notes} notes · {remind} reminders', { ...c })}</small>
+              <small>{when(s.at)} · {t('Ticks {ticks} · Things {things} · Notes {notes} · Reminders {remind}', { ...c })}</small>
             </div>
             <button type="button" class="btn" aria-label={t('Put back «{name}»', { name: s.name })} onclick={() => putBack(s)} data-planung-snap-back>{t('Put back|planung')}</button>
             <button type="button" class="pst-del" aria-label={t('Delete «{name}»', { name: s.name })} onclick={() => drop(s)} data-planung-snap-del><Trash2 size={16} aria-hidden="true" /></button>
