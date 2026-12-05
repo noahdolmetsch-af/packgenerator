@@ -14,6 +14,7 @@
   import { loadCore, COST_WORD } from './kern.js';
   import { weekBest, afterRain, rideWindow } from './heutekarten.js';
   import { t, num, locale } from '../i18n.svelte.js';
+  import { degRange } from './grad.js';
 
   const KEY = 'heuteKartenOff'; // { week, chain, window: 'YYYY-MM-DD' of the day it was put aside }
   const homeQ = liveQuery(() => db.settings.get(HOME_PLACE));
@@ -70,7 +71,7 @@
         <a class="hk-link" href="#/wetter">
           <span class="hk-h"><CalendarCheck size={16} aria-hidden="true" />{t('Best day to ride')}</span>
           <b>{weekName}, {hm(week.start)}–{hm(week.end)}</b>
-          <span class="hk-sub">{num(week.tmin)}–{num(week.tmax)} °C · {weekDry} · {t(COST_WORD[week.word])}</span>
+          <span class="hk-sub">{degRange(week.tmin, week.tmax, num)} · {weekDry} · {t(COST_WORD[week.word])}</span>
         </a>
         <button type="button" class="hk-later" onclick={() => later('week')}>{t('Not today')}</button>
       </section>

@@ -11,7 +11,7 @@
    * - Meine Webcams (extra 7): add, rename, order with arrows and drag, delete with Undo; on this device only.
    */
   import { liveQuery } from 'dexie';
-  import { CloudRain, Wind, TriangleAlert, Train, Sun, ExternalLink, Search, X, Plus, Camera, Mountain, CalendarDays, Target, Moon, Waves, Copy, ChevronRight } from '@lucide/svelte';
+  import { CloudRain, Wind, TriangleAlert, Train, Sun, ExternalLink, Search, X, Plus, Camera, Mountain, Snowflake, CalendarDays, Target, Moon, Waves, Copy, ChevronRight } from '@lucide/svelte';
   import WindVane from '../lib/wetter/WindVane.svelte'; // «Windfahne beim Wetter» (Paket D, Idee 15)
   import PageHead from '../lib/ui/PageHead.svelte';
   import { db } from '../lib/db.js';
@@ -20,6 +20,7 @@
   import { searchPlace } from '../lib/weather.js';
   import { compass } from '../lib/toursky.js';
   import { loadCore, hoursBetween, dayLine, warningsOf, bestWindows, packHints, darkAfter, foehnBise, trainInstead, outdoorOk, localDate, atLocal, costWord, COST_WORD, WARN_TEXT, LANDI_RADAR, METEOSWISS, SRF_WEBCAMS } from '../lib/wetter/kern.js';
+  import { degRange } from '../lib/wetter/grad.js';
   import { loadClimate, climateFor } from '../lib/wetter/klima.js';
   import { SAID_KEY, noteSaid, hits } from '../lib/wetter/treffer.js';
   import WebcamList from '../lib/wetter/WebcamList.svelte';
@@ -246,13 +247,16 @@
   {#if core}<KurzAntwort {story} {line} hints={hintKeys} {hm} />{/if}
   <ZurTour trip={forTrip} fallback={$homeQ?.value ?? null} onplan={() => pick('planen')} />
   <div class="card wx-place">
-    {#if $homeQ?.value || nextTrip}
+    <!-- Wetter-Seite klarer: the choice «Wohnort / Nächste Tour» shows only when there is a choice (two or more places) -->
+    {#if $homeQ?.value && nextTrip}
       <div class="wx-chips" role="group" aria-label={t('Weather for')} data-wx-pick>
         {#if $homeQ?.value}<button type="button" class="wx-chip" aria-pressed={!picked && !trip} onclick={() => ((picked = null), (found = []), (sel = 'home'))} data-wx-pick-home>{t('Home place|wx')}</button>{/if}
         {#if nextTrip}<button type="button" class="wx-chip" aria-pressed={!picked && trip?.id === nextTrip.id} onclick={() => ((picked = null), (found = []), (sel = nextTrip.id))} data-wx-pick-next>{t('Next tour: {name}', { name: nextTrip.title })}</button>{/if}
       </div>
     {/if}
-    <p class="wx-where"><b>{shortPlace(place?.name) || t('No place yet')}</b>{#if asOf}<small>{t('As of {at}', { at: asOf })}{core?.old ? ` · ${t('older than 3 hours')}` : ''}</small>{/if}</p>
+    <p class="wx-where"><b>{shortPlace(place?.name) || t('No place yet')}</b>{#if asOf}<small>{t('As of {at}', { at: asOf })}{core?.old ? ` · ${t('older than 3 hours')}` : ''}</small>{/if}
+      {#if !picked && !trip}<button type="button" class="btn sm wx-where-act" onclick={() => (homeSheet = true)} data-wx-home>{$homeQ?.value ? t('Change your home place') : t('Set your home place')}</button>{/if}
+    </p>
     <form class="wx-search" onsubmit={search}>
       <input class="inp" type="search" bind:value={q} oninput={() => (searchHint = '')} placeholder={t('Another place')} aria-label={t('Another place')} data-wx-q />
       <button type="submit" class="btn sm" disabled={searching}><Search size={16} aria-hidden="true" />{t('Search')}</button>
@@ -265,7 +269,6 @@
       </ul>
     {/if}
     {#if !place}<p class="rc-note">{t('Set your home place, or search a place above.')}</p>{/if}
-    {#if !picked && !trip}<button type="button" class="btn sm" onclick={() => (homeSheet = true)} data-wx-home>{$homeQ?.value ? t('Change your home place') : t('Set your home place')}</button>{/if}
   </div>
   {/if}
 
@@ -283,21 +286,17 @@
       <h2 id="wx-today" class="wx-h">{t('Today')}</h2>
       {#if line}
         <p class="wx-line">
-          <span><Sun size={16} aria-hidden="true" />{num(line.tmin)}–{num(line.tmax)} °C</span>
+          <span><Sun size={16} aria-hidden="true" />{degRange(line.tmin, line.tmax, num)}</span>
           {#if line.windMax != null}<span><WindVane dir={line.dir} kmh={line.windMax} size={26} />{line.dir != null ? t('{kmh} km/h from the {dir}', { kmh: num(line.windMax), dir: t(compass(line.dir)) }) : t('{kmh} km/h', { kmh: num(line.windMax) })}</span>{/if}
           <span><CloudRain size={16} aria-hidden="true" />{rainWords(story, t, hm) || t('dry')}</span>
         </p>
       {/if}
-      <SchneeBlock {core} {now} />
-      <NebelBlock {core} {now} />
       {#each storms as x (x.from)}<p class="wx-warn" data-wx-warn="thunder" data-wx-thunder={x.day}><TriangleAlert size={16} aria-hidden="true" />{stormText(x)}{#if x.rainP != null}{' '}{t('Rain chance up to {p} %.', { p: num(Math.round(x.rainP)) })}{/if}</p>{/each}
       {#each warns as w (w.kind)}<p class="wx-warn" data-wx-warn={w.kind}><TriangleAlert size={16} aria-hidden="true" />{warnText(w)}</p>{/each}
       {#if fb}<p class="wx-note" data-wx-fb={fb}><Wind size={16} aria-hidden="true" />{fb === 'foehn' ? t('Föhn: strong, dry wind from the south. Gusty in the valleys.') : t('Bise: cold wind from the north-east. It feels colder than the number.')}</p>{/if}
       {#if train}<p class="wx-note" data-wx-train><Train size={16} aria-hidden="true" />{t('Today rather the train? On the way to and from work: {why}.', { why: train.why.map((k) => t(k === 'rain' ? 'heavy rain' : k === 'thunder' ? 'thunderstorms' : k === 'storm' ? 'storm gusts' : 'ice')).join(', ') })} <a href="https://www.sbb.ch/" target="_blank" rel="noopener noreferrer">SBB</a></p>{/if}
       {#if outside}<p class="wx-note" data-wx-outside><Sun size={16} aria-hidden="true" />{outside.now ? t('Good for outside now ({temp} °C).', { temp: num(outside.temp) }) : t('Good for outside from {at} ({temp} °C).', { at: hm(outside.at), temp: num(outside.temp) })}</p>{/if}
       {#if road}<p class="wx-note" data-wx-road={road.kind}><Waves size={16} aria-hidden="true" />{road.kind === 'raining' ? t('It rains now: the road is wet.') : road.kind === 'wet' ? (road.until ? t('Road still wet, dry again around {at}.', { at: hm(road.until) }) : t('Road stays wet: too cold to dry.')) : t('Road dry again since about {at}.', { at: hm(road.since) })}</p>{/if}
-      <LakeChip />
-      <HoeheBlock {place} {now} />
       <div class="rc-acts">
         <a class="btn" href={LANDI_RADAR} target="_blank" rel="noopener noreferrer" data-landi><CloudRain size={20} aria-hidden="true" />{t('Landi rain radar')}<ExternalLink size={14} aria-hidden="true" /></a>
         <a class="btn sm" href={METEOSWISS} target="_blank" rel="noopener noreferrer">{t('MeteoSwiss')}<ExternalLink size={14} aria-hidden="true" /></a>
@@ -307,9 +306,17 @@
 
     <Regen3h {place} {now} onradar={() => pick('radar')} />
 
-    <NachtBlock {core} {now} />
-
     <NextHours {place} />
+
+    <!-- Wetter-Seite klarer (Noah 04.12.2026): the snow limit, the fog limit and the temperatures by height moved out of «Today» to here, under the hours -->
+    <section class="card wx-sec" aria-labelledby="wx-up" data-wx-up>
+      <h2 id="wx-up" class="wx-h"><Snowflake size={20} aria-hidden="true" />{t('Snow, fog and height')}</h2>
+      <SchneeBlock {core} {now} />
+      <NebelBlock {core} {now} />
+      <HoeheBlock {place} {now} />
+    </section>
+
+    <NachtBlock {core} {now} />
   {/if}
   <!-- «Aktiv neu» (Noah 22.10.2026, spec): the lake temperature, ozone and pollen moved here from the Aktiv start -->
   <Licht {core} {now} />
@@ -345,7 +352,7 @@
         {#each DURS as d (d)}<button type="button" class="wx-chip" aria-pressed={dur === d} onclick={() => (dur = d)} data-wx-dur={d}>{t('{n} h', { n: d })}</button>{/each}
       </div>
       {#if windows.best}
-        <p class="wx-bestline" data-wx-bestline>{t('Best: {day}, {from}–{to}', { day: wd(windows.best.date), from: hm(windows.best.start), to: hm(windows.best.end) })}{#if windows.best.line}{' '}· {num(windows.best.line.tmin)}–{num(windows.best.line.tmax)} °C{/if}</p>
+        <p class="wx-bestline" data-wx-bestline>{t('Best: {day}, {from}–{to}', { day: wd(windows.best.date), from: hm(windows.best.start), to: hm(windows.best.end) })}{#if windows.best.line}{' '}· {degRange(windows.best.line.tmin, windows.best.line.tmax, num)}{/if}</p>
         {#if darkAfter(core, windows.best.end)}<p class="wx-note" data-wx-best-dark><Moon size={16} aria-hidden="true" />{t('Back {n} min after sunset: lights on.', { n: num(darkAfter(core, windows.best.end)) })}</p>{/if}
         <div class="rc-acts"><button type="button" class="btn sm" onclick={copyWindow} data-wx-share><Copy size={16} aria-hidden="true" />{copied ? t('Copied') : t('Share this window (copy the text)')}</button></div>
         <p class="rc-src" data-wx-share-text>{shareText}</p>
@@ -355,7 +362,7 @@
               <b>{wd(d.date)}</b>
               <span>{hm(d.start)}–{hm(d.end)}</span>
               <span class="wx-word w-{costWord(d.cost)}">{t(COST_WORD[costWord(d.cost)])}</span>
-              <small>{d.line ? `${num(d.line.tmin)}–${num(d.line.tmax)} °C · ${d.line.rainFrom ? t('rain') : t('dry')}${d.line.windMax ? ` · ${num(d.line.windMax)} km/h` : ''}` : ''}{d.warnings.length ? ` · ${d.warnings.map((w) => t(w.kind === 'thunder' ? 'thunderstorms' : w.kind)).join(', ')}` : ''}</small>
+              <small>{d.line ? `${degRange(d.line.tmin, d.line.tmax, num)} · ${d.line.rainFrom ? t('rain') : t('dry')}${d.line.windMax ? ` · ${num(d.line.windMax)} km/h` : ''}` : ''}{d.warnings.length ? ` · ${d.warnings.map((w) => t(w.kind === 'thunder' ? 'thunderstorms' : w.kind)).join(', ')}` : ''}</small>
             </li>
           {/each}
         </ul>
@@ -464,6 +471,9 @@
   }
   .wx-where small {
     color: var(--ink-2);
+  }
+  .wx-where-act {
+    margin-left: auto;
   }
   .wx-search {
     display: flex;

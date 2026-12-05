@@ -66,7 +66,7 @@ describe('rain15Strip', () => {
     expect(s.bars[0].ms).toBe(t0 + 2 * QUARTER);
   });
   it('keeps a dry quarter as a thin line and a wet one visible', () => {
-    expect(bar15Pct({ mm: 0 }, 2)).toBe(3);
+    expect(bar15Pct({ mm: 0 }, 2)).toBe(8);
     expect(bar15Pct({ mm: 0.1 }, 4)).toBe(10);
     expect(bar15Pct({ mm: 4 }, 4)).toBe(100);
   });

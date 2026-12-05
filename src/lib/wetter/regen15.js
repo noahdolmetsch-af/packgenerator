@@ -87,8 +87,8 @@ export function rain15Say(s) {
   return s.toEnd ? { kind: 'laterAll', from: s.from } : { kind: 'later', from: s.from, to: s.to, minutes: s.minutes };
 }
 
-/** Bar height in percent (a dry quarter keeps a thin line). */
-export const bar15Pct = (b, max) => (b.mm <= 0 ? 3 : Math.max(10, Math.min(100, Math.round((b.mm / max) * 100))));
+/** Bar height in percent (a dry quarter keeps a short stub, so the strip never looks empty). */
+export const bar15Pct = (b, max) => (b.mm <= 0 ? 8 : Math.max(10, Math.min(100, Math.round((b.mm / max) * 100))));
 
 /**
  * The quarters for a place: the kept answer while it is under RAIN15_MAX_AGE_MIN old, else one request (online).
