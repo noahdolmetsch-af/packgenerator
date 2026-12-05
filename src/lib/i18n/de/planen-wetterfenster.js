@@ -11,5 +11,5 @@ export default {
   'In the week: the best free window with dry weather at home, with a round that fits (3 hours, else 2). One tap plans it.': 'In der Woche: das beste freie Fenster mit trockenem Wetter zu Hause, mit passender Runde (3 Stunden, sonst 2). Ein Tipp plant sie ein.',
   'Set your home place. Your Google calendar under Me › Appointments and tasks is optional.': 'Setz deinen Wohnort. Dein Google-Kalender unter Ich › Termine und Aufgaben ist freiwillig.',
   'Open Plan › Week: the best window of the week is marked on its day and on top.': 'Öffne Planen › Woche: das beste Fenster der Woche ist an seinem Tag und oben markiert.',
-  'Tap «Plan the ride»: a date «Ride» appears on that day. «Not now» hides it.': 'Tippe auf «Fahrt einplanen»: an diesem Tag steht ein Termin «Ausfahrt». «Jetzt nicht» blendet es aus.',
+  'Tap «Plan the ride»: a date «Ride» appears on that day. «Not now» hides it.': 'Tippe auf «Fahrt einplanen»: an diesem Tag steht ein Termin «Ausfahrt». «Nicht jetzt» blendet es aus.',
 };

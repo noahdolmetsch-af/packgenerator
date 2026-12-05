@@ -149,7 +149,6 @@
     <p class="acts">
       <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
       <button type="button" class="btn btn-link" onclick={openWhy} data-fh-why>{t('Why?')}</button>
-      <button type="button" class="btn btn-link" onclick={openNo} data-fh-no>{t('Wrong for me')}</button>
       <NichtJetzt id="fuerHeute" {today} />
     </p>
   {/if}
@@ -157,7 +156,7 @@
 </section>
 
 {#if why && Why && line}
-  <Why parts={ready?.parts ?? []} {azm} title={line.title ?? line.text} {mut} shift={lage?.shift} {onmut} {onforget} onclose={() => (why = false)} />
+  <Why parts={ready?.parts ?? []} {azm} title={line.title ?? line.text} {mut} shift={lage?.shift} {onmut} {onforget} onno={openNo} onclose={() => (why = false)} />
 {/if}
 {#if no && No}
   <No {onpasst} onclose={() => (no = false)} />

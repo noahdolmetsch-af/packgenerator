@@ -156,7 +156,10 @@ test('Tagessatz: the slider in Why moves the card one step, Wrong for me notes a
   await dlg.locator('[data-fuerheute-done]').click();
   await expect(line).toHaveAttribute('data-kind', 'easy');
   await expect(line).toContainText('Ein lockerer Tag');
-  await line.locator('[data-fh-no]').click();
+  // «Wrong for me» moved into the window «Why?» (Design-Potenzial, Noah «1-5a» 05.12.2026: one main button and «Not now» on the card)
+  await expect(line.locator('[data-fh-no]')).toHaveCount(0);
+  await line.locator('[data-fh-why]').click();
+  await page.locator('[data-fuerheute-why] [data-fh-no]').click();
   await page.locator('[data-fh-reason="hard"]').click();
   await expect(page.locator('[data-say-day]')).toHaveCount(0);
   const stored = await page.evaluate(() => localStorage.getItem('fuerHeutePasst'));

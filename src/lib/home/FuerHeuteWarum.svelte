@@ -10,7 +10,7 @@
   import { t, num } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { parts = [], azm = null, title = '', mut = 'normal', shift = null, onmut, onforget, onclose } = $props();
+  let { parts = [], azm = null, title = '', mut = 'normal', shift = null, onmut, onforget, onno, onclose } = $props();
   const MUT_NAME = { careful: 'Careful', normal: 'Normal|mut', bold: 'Bold|mut' };
 
   let dialog;
@@ -68,6 +68,9 @@
       <button type="button" class="btn btn-link" onclick={() => onforget?.()} data-fh-forget>{t('Forget my notes')}</button>
     </p>
   {/if}
+
+  <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 3): the card on Heute has one main button and «Nicht jetzt»; «Wrong for me» lives here -->
+  {#if onno}<p class="hint"><button type="button" class="btn btn-link" onclick={() => (dialog.close(), onno())} data-fh-no>{t('Wrong for me')}</button></p>{/if}
 
   <div class="vd-foot">
     <button type="button" class="btn hi" onclick={() => dialog.close()} data-fuerheute-done>{t('Done')}</button>

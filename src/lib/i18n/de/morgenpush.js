@@ -27,5 +27,5 @@ export default {
   // Idee A3 «Freie Zeit plus gutes Wetter» (Noah 27.10.2026): here, so de/index.js needs no new line
   '{day} {from}–{to} free and dry': '{day} {from}–{to} frei und trocken',
   'Free time and good weather': 'Freie Zeit und gutes Wetter',
-  '«Not now» hides it; the next one comes.': '«Jetzt nicht» blendet es aus; das nächste kommt.',
+  '«Not now» hides it; the next one comes.': '«Nicht jetzt» blendet es aus; das nächste kommt.',
 };
