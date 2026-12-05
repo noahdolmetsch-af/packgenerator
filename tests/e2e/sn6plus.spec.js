@@ -70,7 +70,8 @@ test('SN6+ Funktionen: order, progress, Passt gerade, Top 5, Neu seit deinem let
   // «Alles finden 2» (Noah 22.10.2026 «3a», changed on purpose): the help rows come first
   await expect(page.locator('[data-block]')).toHaveCount(BLOCKS.length);
   const order = await page.locator('[data-block], section[data-group]').evaluateAll((els) => els.map((e) => e.dataset.block ?? 'groups'));
-  expect([...new Set(order)]).toEqual(['help', ...BLOCKS]);
+  // Impeccable 04.12.2026 (Noah «1a», changed on purpose): the search stands first, then the help rows
+  expect([...new Set(order)]).toEqual(['search', 'help', ...BLOCKS.slice(1)]);
 
   // K1: «x von y genutzt» with the real numbers, a bar in every card
   const prog = page.locator('[data-block="progress"]');
@@ -175,11 +176,12 @@ test('SN6+ without data: one quiet line in Passt gerade; Top 5 and Neu seit dein
   await expect(fit.locator('[data-fit]')).toHaveCount(0);
   await expect(fit.getByRole('status')).toHaveText(T('Nothing fits right now. A trip coming up, chain care or a debrief brings a tip here.'));
   // Impeccable Runde 2 (on purpose): Top 5 and «New since your last visit» stay away while they have nothing,
-  // so the search comes right after «Fits right now»
+  // the search stands first on the page (Impeccable 04.12.2026)
   await expect(page.getByRole('region', { name: T('Your top 5') })).toHaveCount(0);
   await expect(page.getByRole('region', { name: T('New since your last visit') })).toHaveCount(0);
   const order = await page.locator('[data-block]').evaluateAll((els) => els.map((e) => e.dataset.block));
-  expect(order.indexOf('search')).toBe(order.indexOf('fits') + 1);
+  expect(order[0]).toBe('search');
+  expect(order.indexOf('fits')).toBeGreaterThan(order.indexOf('search'));
   await expect(page.locator('[data-block="progress"] .more')).toHaveCount(0);
   await shot(page, info, 'SN6p-leer');
   await fits(page, info);

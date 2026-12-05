@@ -15,8 +15,8 @@ import { rowsOf, sortRows, newSince, daysBetween } from './wasneu.js';
 import { toDebrief, nextTrip } from '../debrief.js';
 import { quickHints } from '../quickcare.js';
 
-/** SN6+ answer 3b: the blocks of the page from the top (the six cards last). */
-export const BLOCKS = ['progress', 'fits', 'top', 'search', 'news', 'groups'];
+/** SN6+ answer 3b: the blocks of the page from the top (the six cards last). Impeccable 04.12.2026 (Noah «1a»): the search stands first, then the help rows. */
+export const BLOCKS = ['search', 'progress', 'fits', 'top', 'news', 'groups'];
 
 /* ---------- K1 progress ---------- */
 

@@ -162,6 +162,16 @@
 <div class="feat" data-blocks="sn6plus">
   <!-- Design-Refresh P9 (I7): the path back to Ich. SN6: «Ich › Funktionen», one line with «tap to go there». -->
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} here={t('Help and functions')} title={t('Help and functions')} sub={all ? `${t('{total} functions · you use {n}', { total: all.total, n: all.used })} · ${t('tap to go there')}` : ''} />
+  <!-- Impeccable 04.12.2026 (Punkt 12, Noah «1a»): the search is the first thing on the page, before the help rows (it stood after four link cards) -->
+  <div class="ftop" data-block="search">
+    <label class="ffind">
+      <Search size={20} aria-hidden="true" />
+      <input type="search" bind:value={q} placeholder={t('What do you want to do? e.g. «warranty»')} aria-label={t('Find a function')} autocomplete="off" />
+    </label>
+    <!-- Noah «1 a und b beides umstellbar»: by situation or by the page a function lives on -->
+    <div class="fby"><Seg full={false} label={t('Sort')} options={[{ key: 'situation', name: t('By situation') }, { key: 'page', name: t('By page') }, { key: 'moment', name: t('By moment') }]} value={by} onchange={(k) => (by = k)} /></div>
+  </div>
+  {#if by === 'moment'}<p class="fsub" data-moment-hint>{t('By moment: the functions sorted by the situation in which you need them. Today shows the moment you are in.')}</p>{/if}
   <ul class="fhelp" data-block="help" aria-label={t('Help|me')}>
     <li><a href="#/me/handbook" data-help-row="handbook"><BookOpen size={20} aria-hidden="true" /><span><b>{t('Handbook')}</b><small>{t('How to switch on every function, with an example')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
     <li><a href="#/me/regeln" data-help-row="rules"><RuleIcon size={18} aria-hidden="true" /><span><b>{t('How the app decides')}</b><small>{t('Every rule, where to change it')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
@@ -217,15 +227,6 @@
       </ol>
     </section>
   {/if}
-  <div class="ftop" data-block="search">
-    <label class="ffind">
-      <Search size={20} aria-hidden="true" />
-      <input type="search" bind:value={q} placeholder={t('What do you want to do? e.g. «warranty»')} aria-label={t('Find a function')} autocomplete="off" />
-    </label>
-    <!-- Noah «1 a und b beides umstellbar»: by situation or by the page a function lives on -->
-    <div class="fby"><Seg full={false} label={t('Sort')} options={[{ key: 'situation', name: t('By situation') }, { key: 'page', name: t('By page') }, { key: 'moment', name: t('By moment') }]} value={by} onchange={(k) => (by = k)} /></div>
-  </div>
-  {#if by === 'moment'}<p class="fsub" data-moment-hint>{t('By moment: the functions sorted by the situation in which you need them. Today shows the moment you are in.')}</p>{/if}
   <!-- SN6+ K6 «New since your last visit» (answers 1b and 5b), in place of «New for you» -->
   {#if d && !hits && fresh.rows.length}
     <section class="fblock" data-block="news" aria-labelledby="fsince-h">

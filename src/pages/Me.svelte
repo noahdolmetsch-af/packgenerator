@@ -150,13 +150,16 @@
     const w = $waitQ;
     if (!w) return [];
     const out = [];
-    if (w.backup) out.push({ key: 'backup', icon: Database, text: w.days != null ? tn(w.days, 'Backup: the last one {n} day ago', 'Backup: the last one {n} days ago') : t('Backup: none yet'), sub: t('everything is only on this device'), label: t('Make a backup'), href: '#/me/data' });
+    // Impeccable 04.12.2026 (Punkt 8, Noah «1a»): «Backup: none yet» and «Data not kept yet» both talk about saving the data, so they are one line:
+    // the backup button leads, «Keep my data» (the browser keeps the data) is the quiet second button of the same line
+    const keepRow = stateRows.find((r) => r.key === 'z:keep');
+    if (w.backup) out.push({ key: 'backup', icon: Database, text: w.days != null ? tn(w.days, 'Backup: the last one {n} day ago', 'Backup: the last one {n} days ago') : t('Backup: none yet'), sub: keepRow ? t('everything is only on this device, and the browser may delete it when the space runs low') : t('everything is only on this device'), label: t('Make a backup'), href: '#/me/data', skip: keepRow ? { label: keepRow.act.label, onclick: keepRow.act.run } : undefined });
     if (w.inbox) out.push({ key: 'inbox', icon: Inbox, text: tn(w.inbox, 'Inbox: {n} note to file', 'Inbox: {n} notes to file'), sub: t('Notes from on the way'), label: t('File'), href: '#/inbox' });
     if (w.bills.count) out.push({ key: 'bills', icon: CreditCard, text: tn(w.bills.count, 'Bills: {n} open', 'Bills: {n} open'), sub: `${formatAmount(w.bills.sum)} CHF${w.bills.next ? ` · ${t('due {date}', { date: dateShort(w.bills.next) })}` : ''}`, label: t('Open'), href: '#/me/pay/bills' });
     if (docDue) out.push({ key: 'docs', icon: FileText, text: tn(docDue, 'Documents: {n} expires soon', 'Documents: {n} expire soon'), sub: t('Passport, insurance, emergency sheet'), label: t('Open'), href: '#/me/docs' });
     // Noah 19.10.2026 «1a»: while the sync is off, a line with «Switch on» (it opens Data and backup at «Phone and computer»)
     if (w.sync) out.push({ key: 'sync', icon: Link2, text: t('Sync phone and computer: off'), sub: t('New entries stay on this device'), label: t('Switch on'), onclick: openSync, skip: { label: t('Only one device'), onclick: hideSync } });
-    for (const r of stateRows) out.push({ key: r.key.replace('z:', ''), icon: Database, text: r.short, sub: r.text, label: r.act.label, href: r.act.href, onclick: r.act.run });
+    for (const r of stateRows) if (!(r.key === 'z:keep' && w.backup)) out.push({ key: r.key.replace('z:', ''), icon: Database, text: r.short, sub: r.text, label: r.act.label, href: r.act.href, onclick: r.act.run });
     return out;
   });
   function openSync() {
