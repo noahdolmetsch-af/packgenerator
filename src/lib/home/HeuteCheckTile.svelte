@@ -12,6 +12,7 @@
   import { db } from '../db.js';
   import { configOf } from '../abfragen.js';
   import { t, tn, num as fmt } from '../i18n.svelte.js';
+  import { readRueck, rejectedIds } from '../weiss/rueckmeldung.js';
 
   let { today, isnew = false } = $props();
   const query = $derived(abQuery(today));
@@ -31,7 +32,7 @@
           const ownAll = E.ownNumberQuestions(configOf(h.cfg).own);
           const own = E.ownNumberQuestions(ownAll, h.ownOff);
           const series = E.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own, acts });
-          const row = E.leversOf(E.insights(series, today, { own }), 1)[0];
+          const row = E.leversOf(E.insights(series, today, { own }), 1, rejectedIds(await readRueck(db), 'lever.'))[0]; // «Stimmt nicht» keeps a lever out (Was die App über dich weiss)
           const name = (key) => (key.startsWith('act:') ? F.actName(acts.acts.find((a) => a.id === key.slice(4))) : (ownAll.find((q) => `own:${q.id}` === key)?.text ?? ''));
           lever = row ? { line: W.leverLine(t, fmt, name, row), tip: W.tipOf(t, name, row) } : null;
         } catch {
