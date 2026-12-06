@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
+import { localOf } from '../src/lib/race/race.js';
 
 const trip = { id: 'trip-1', title: 'Beispiel', startDate: '2027-06-12', entries: [], bikeId: null };
 const ctx = (over = {}) => ({ trip, stored: {}, bike: null, items: [], today: '2027-05-01', ...over });
@@ -46,6 +47,31 @@ describe('the race planning', () => {
     expect(by.route.state).toBe('begun');
     expect(by.sleep.state).toBe('done');
     expect(by.bags).toMatchObject({ state: 'begun', args: { a: 1, b: 2 } });
+  });
+
+  it('Verschleiss: a part that runs out before or on the race turns the point Bike into a warning', () => {
+    const bike = { id: 'b1', name: 'Gravelrad Beispiel' };
+    expect(autoOf(ctx({ bike })).bike.state).toBe('done');
+    expect(autoOf(ctx({ bike, wear: [] })).bike.state).toBe('done');
+    expect(autoOf(ctx({ bike, wear: [{ key: 'chain', name: 'Chain', when: 'during', left: 80 }] })).bike).toMatchObject({ state: 'warn', args: { name: 'Chain' } });
+    expect(autoOf(ctx({ bike, wear: [{ name: 'Chain' }, { name: 'Tyres' }] })).bike).toMatchObject({ state: 'warn', args: { n: 2 } });
+    expect(autoOf(ctx({ bike: null, wear: [{ name: 'Chain' }] })).bike).toBeUndefined();
+  });
+
+  it('Cut-offs: the tightest buffer fills the point Hours, and under 2 hours it warns', () => {
+    const start = Date.parse('2027-06-12T08:00');
+    const plan = { etaOf: (km) => start + (km / 20) * 36e5 }; // 20 km/h
+    const at = (km, h) => ({ id: `c${km}`, name: `CP${km}`, km, cutoff: localOf(start + (km / 20) * 36e5 + h * 36e5) });
+    const race = (list) => ({ checkpoints: list });
+    const buf = (list) => autoOf(ctx({ race: race(list), plan })).hours;
+    expect(autoOf(ctx({ race: race([]), plan })).hours).toBeUndefined();
+    expect(autoOf(ctx({ race: race([at(100, 6)]) })).hours).toBeUndefined(); // no plan yet: nothing to compare
+    const tight = buf([at(100, 6), at(200, 1)]);
+    expect(tight.state).toBe('warn');
+    expect(tight.args.name).toBe('CP200');
+    expect(buf([at(100, 6), at(200, 5)]).state).toBe('begun');
+    // your own numbers keep the point done when nothing is tight
+    expect(autoOf(ctx({ race: race([at(100, 6)]), plan, stored: { assume: { kmh: 22 } } })).hours.state).toBe('done');
   });
 
   it('warns when a stretch is longer than your limit without supply', () => {

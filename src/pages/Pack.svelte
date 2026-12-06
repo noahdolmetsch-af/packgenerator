@@ -94,6 +94,7 @@
   import ChargeSheet from '../lib/trip/ChargeSheet.svelte';
   import ChargeList from '../lib/trip/ChargeList.svelte';
   import { ampelShows, ampelRows } from '../lib/trip/ampel.js';
+  import { wearRows, wearForTrip } from '../lib/wear.js'; // «Verschleiss» (Noah 06.12.2026 «1-4a»): parts that run out on the trip
   import { dazuRows, skipPatch } from '../lib/pack/dazu.js'; // «Dazu nötig» (Noah 23.11.2026 «G1»)
   import DazuSheet from '../lib/pack/DazuSheet.svelte';
   import { learnedBags, withOff, LEARN_OFF } from '../lib/pack/taschelernen.js'; // «Tasche lernen» (Noah 23.11.2026 «3a»)
@@ -121,6 +122,7 @@
   const photosQ = liveQuery(() => db.photos.toArray());
   const visitsQ = liveQuery(() => db.visits.toArray());
   const tasksQ = liveQuery(() => db.maintenance.toArray());
+  const kmQ = liveQuery(() => db.kmBook.toArray()); // «Verschleiss» in «Ready to go?»: the km of the parts come from the ride ledger
   const riderQ = liveQuery(() => db.settings.get('riderWeightG'));
   const rearQ = liveQuery(() => db.settings.get('rearLimitPct'));
   // Always an object, also before any template is saved (else "New → Packing list" never opens).
@@ -333,17 +335,24 @@
   // «Griffbereit» (Noah 23.11.2026 «G3»): food, rain gear and marked things that lie out of reach; the line of the card opens the window
   const griff = $derived(trip && bikeTrip && !over ? griffRows({ trip, items, bags }) : []);
   let griffOpen = $state(false);
+  // «Verschleiss» (Noah 06.12.2026 «1-4a»): the parts that reach the end of their life before or on this trip (wear.js, the same rule as in Bike care › Before the trip)
+  const wearTrip = $derived.by(() => {
+    if (!trip || !bike || !before?.care) return null;
+    const rows = wearForTrip(wearRows(withVisits(bike, $visitsQ ?? []), { entries: $kmQ ?? [], today }), trip, today);
+    return rows.length ? { n: rows.length, name: rows[0].name, now: rows[0].when === 'now' } : null;
+  });
   // «Tour-Ampel» (Noah 05.11.2026, Touren 3a): packed, weather, bike, devices; a tap leads to what fixes it
   const ampel = $derived.by(() => {
     if (!ampelShows(trip, stats, today)) return [];
     const c = before?.care ?? before?.shortCare ?? null;
     const care = before ? { due: c?.status === 'due' ? c.rows.length : 0, late: !!c?.late, nodata: before.care?.status === 'nodata' && !before.prep.total, open: before.open.length } : null;
-    return ampelRows({ trip, stats, today, forecast: !!fcWx, wxGap: bikeTrip && !!wxGap, care, charged: charge.length ? charged : null, dazu: dazu.length ? { n: dazu.length, name: nameOf(dazu[0].item) } : null, griff: griff.length && itemsById[griff[0].itemId] ? { n: griff.length, name: nameOf(itemsById[griff[0].itemId]) } : null, tasche: tasche.length ? { n: tasche.length, name: nameOf(tasche[0].item) } : null });
+    return ampelRows({ trip, stats, today, forecast: !!fcWx, wxGap: bikeTrip && !!wxGap, care, charged: charge.length ? charged : null, dazu: dazu.length ? { n: dazu.length, name: nameOf(dazu[0].item) } : null, griff: griff.length && itemsById[griff[0].itemId] ? { n: griff.length, name: nameOf(itemsById[griff[0].itemId]) } : null, tasche: tasche.length ? { n: tasche.length, name: nameOf(tasche[0].item) } : null, wear: wearTrip });
   });
   function ampelAct(act) {
     if (act === 'pack' || act === 'weather') location.hash = '#/pack?day';
     else if (act === 'place') dialog = { trip }; // no forecast: the trip window holds the start place the forecast comes for
     else if (act === 'bike') openBefore();
+    else if (act === 'wear') location.hash = bikesHash({ tab: 'care', view: 'wear', bike: bike?.id });
     else if (act === 'power') chargeOpen = true;
     else if (act === 'dazu') dazuOpen = true;
     else if (act === 'griff') griffOpen = true;
