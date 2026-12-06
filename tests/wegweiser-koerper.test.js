@@ -10,7 +10,7 @@ describe('Wegweiser Körper', () => {
   it('Insights, Your questions and My sports show their quiet helpers, in this order', () => {
     expect(passtHier('insights').map((f) => f.id)).toEqual(['f.counterdays', 'f.specialdays', 'f.experiment', 'f.weiss']);
     expect(passtHier('abfragen').map((f) => f.id)).toEqual(['f.scalemeaning', 'f.bodytalk']);
-    expect(passtHier('sports').map((f) => f.id)).toEqual(['f.tennistop', 'f.tworoles', 'f.freerewards']);
+    expect(passtHier('sports').map((f) => f.id)).toEqual(['f.tennistop', 'f.tworoles', 'f.freerewards', 'f.ziele']);
   });
   it('all eight have a jump now and left the list of functions without one', () => {
     const linked = new Set([...PASST_HIER.insights, ...PASST_HIER.abfragen, ...PASST_HIER.sports]);
@@ -20,7 +20,7 @@ describe('Wegweiser Körper', () => {
     }
   });
   it('a function marked «Not for me» stays out', () => {
-    expect(passtHier('sports', { 'f.tennistop': true }).map((f) => f.id)).toEqual(['f.tworoles', 'f.freerewards']);
+    expect(passtHier('sports', { 'f.tennistop': true }).map((f) => f.id)).toEqual(['f.tworoles', 'f.freerewards', 'f.ziele']);
   });
   it('the rows sit on the pages', () => {
     expect(readFileSync('src/pages/Erkenntnisse.svelte', 'utf8')).toContain('<PasstHier place="insights"');
