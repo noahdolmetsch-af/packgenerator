@@ -539,6 +539,8 @@ test('Kursblick Entscheidung: Trend, Lage und die eigene Kaufregel mit Rückblic
   await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Gold'), exact: true }).click();
   await expect(page).toHaveURL(/#\/kurse\/gold$/);
   await expect(page.locator('[data-entscheidung] [data-trend]')).toBeVisible();
+  await frame(page, '[data-entscheidung]');
+  await shot(page, info, 'kursblick-gold-entscheidung');
 
   // the trend and the position are worked out from the series: the same answer as the calculation
   await expect(page.locator('[data-trend] [data-ampel]')).toHaveAttribute('data-ampel', A.farbe);
@@ -1165,6 +1167,7 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   await expect(ent).toBeVisible();
   await ent.getByRole('button', { name: T('Tech|kurs'), exact: true }).click();
   await expect(ent.locator('[data-vorschlag="AAPL"]')).toBeVisible();
+  await frame(page, '[data-entdecken]');
   await shot(page, info, 'kursblick-entdecken');
   await ent.locator('[data-vorschlag="AAPL"]').getByRole('button').click();
   await expect(ent.locator('[data-vorschlag="AAPL"]')).toHaveCount(0);
@@ -1204,6 +1207,7 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   await expect(kosten.locator('[data-kosten-beispiele] tbody tr')).toHaveCount(3);
   await expect(kosten.locator('[data-kosten-jahr]')).toBeVisible();
   await expect(kosten.locator('[data-kosten-jahr]')).toContainText(T('By your fee table'));
+  await frame(page, '[data-wunsch-index], [data-kosten]');
   await shot(page, info, 'kursblick-wunschliste');
   // a step goes with a question and Undo (the older notes with their own Undo, like «wish list created», have gone first)
   await expect(page.getByRole('button', { name: T('Undo') })).toHaveCount(0, { timeout: 30_000 });
@@ -1226,11 +1230,14 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   expect(errors).toEqual([]);
 });
 
-test('Kursblick Meine Anlagen: vier Reiter, die alten Adressen zeigen dasselbe, Teile als zweite Auswahl', async ({ page, context }) => {
+test('Kursblick Meine Anlagen: vier Reiter, die alten Adressen zeigen dasselbe, Teile als zweite Auswahl', async ({ page, context }, info) => {
   const errors = await start(page, context);
   await page.goto('./#/kurse');
   const reiter = page.getByRole('group', { name: T('View') }).getByRole('button');
   await expect(reiter).toHaveText([T('Today|kurs'), T('Gold'), T('My investments|kurs'), T('Sources|kurs')]);
+  await page.goto('./#/kurse/anlagen');
+  await frame(page, '.kseg');
+  await shot(page, info, 'kursblick-meine-anlagen');
   const teile = page.getByRole('group', { name: T('Part|kurs') });
   const lit = (name) => expect(page.getByRole('group', { name: T('View') }).getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
   // old address → the part and the lit tab
