@@ -66,7 +66,13 @@ test('Tagessatz: low HRV and a short night say rest, lead to Form, Not today put
   // «Heute abhaken» stands first, «Für heute» right after it (Noah «1-5a» 05.12.2026, Design-Potenzial, changed on purpose; before: 29.11.2026 the other way round)
   const yLine = (await line.boundingBox()).y;
   const hk = page.locator('[data-section="haken"]');
-  if (await hk.count()) expect(yLine).toBeGreaterThan((await hk.boundingBox()).y);
+  // On a wide screen with a mouse (1100 px and up) «Für heute» stands next to the morning question, above «Heute abhaken» (Noah 05.12.2026 «ja», dichte-heute-spalten); on the phone it stays below it
+  const wide = (page.viewportSize()?.width ?? 0) >= 1100;
+  if (await hk.count()) {
+    const hkY = (await hk.boundingBox()).y;
+    if (wide) expect(yLine).toBeLessThan(hkY);
+    else expect(yLine).toBeGreaterThan(hkY);
+  }
   await line.locator('[data-nj="fuerHeute"]').click();
   await line.locator('[data-nj-today]').click();
   await expect(line).toHaveCount(0);

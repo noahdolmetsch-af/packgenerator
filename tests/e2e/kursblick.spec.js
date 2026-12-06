@@ -1180,7 +1180,7 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   // Wunschliste: its own tab; empty at first, then the example portfolio with the index comparison
   await page.goto('./#/kurse/wunschliste');
   await expect(page.getByText(T('No wish list yet'))).toBeVisible();
-  await page.getByRole('button', { name: T('Create the wish list') }).click();
+  await page.getByRole('button', { name: T('New wish list') }).click();
   await expect(page.locator('[data-depot] h2')).toContainText(T('Wish list'));
   await expect(page.locator('[data-depots]')).toHaveCount(0); // no picker, no «new portfolio» here
   const wi = page.locator('[data-wunsch-index]');
