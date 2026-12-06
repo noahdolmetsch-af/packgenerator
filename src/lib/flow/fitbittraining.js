@@ -123,7 +123,7 @@ export function suggestions({ health = [], acts = [], log = [], activities = [],
       if (fb.some((t) => Math.abs(t - at) <= 2 * 60000)) continue;
       // the same session as a Strava activity (Garmin via Strava wins): one rule for all cards, dieselbe.js
       if (coveredBy(day, ex, activities)) continue;
-      out.push({ id, day, start: ex.start, min: Math.round(ex.min), name: ex.name || typeLabel(k.key).text, key: k.key, label: typeLabel(k.key).text, actId, ...(Number.isFinite(ex.hr) ? { hr: ex.hr } : {}), ...(ex.end ? { end: ex.end } : {}), ...(Number.isFinite(ex.kcal) ? { kcal: ex.kcal } : {}), ...(Number.isFinite(ex.steps) ? { steps: ex.steps } : {}), ...(Number.isFinite(ex.km) ? { km: ex.km } : {}) });
+      out.push({ id, day, start: ex.start, min: Math.round(ex.min), name: ex.name || typeLabel(k.key).text, ...(ex.type ? { type: ex.type } : {}), key: k.key, label: typeLabel(k.key).text, actId, ...(Number.isFinite(ex.hr) ? { hr: ex.hr } : {}), ...(ex.end ? { end: ex.end } : {}), ...(Number.isFinite(ex.kcal) ? { kcal: ex.kcal } : {}), ...(Number.isFinite(ex.steps) ? { steps: ex.steps } : {}), ...(Number.isFinite(ex.km) ? { km: ex.km } : {}) });
     }
   }
   return out.sort((a, b) => b.day.localeCompare(a.day) || b.start.localeCompare(a.start));

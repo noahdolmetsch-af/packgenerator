@@ -19,6 +19,7 @@
   import { AUTO_KEY, OLDER_KEY, BUILTIN, STOPPED, rulesOf, withBuiltin, withoutRule, pending, autoZaehlen, undoOlder } from './fitbitauto.js';
   import { countOlderWithMessage } from './zaehlenmeldung.js';
   import { typeLabel } from '../fitbitexport.js';
+  import { watchHref } from './uhrkurve.js';
   import { dayShort } from './words.js';
   import { actName } from './ui.svelte.js';
   import ActIcon from './ActIcon.svelte';
@@ -152,6 +153,7 @@
                   <p class="why">{reason(s)}</p>
                   <p class="facts">{facts(s)}</p>
                   {#if sameDay(s)}<p class="facts">{t('That day also: {list}', { list: sameDay(s) })}</p>{/if}
+                  {#if s.type}<p class="facts"><a href={watchHref(s.day, s)} data-fz-watch={s.id}>{t('See the workout with its pulse')}</a></p>{/if}
                   <div class="acts">
                     <button type="button" class="btn hi" data-fz-count={s.id} onclick={() => count([s])}><Check size={16} aria-hidden="true" />{t('Count it|fz')}</button>
                     <button type="button" class="btn" data-fz-skip={s.id} onclick={() => skip([s])}>{t('Do not count')}</button>
@@ -312,6 +314,13 @@
   }
   .facts {
     color: var(--ink-3);
+  }
+  .facts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--accent-ink, var(--ink));
+    text-decoration: underline;
   }
   .acts {
     display: flex;
