@@ -27,7 +27,7 @@
       {#each liste as x (x.symbol)}
         <li data-vorschlag={x.symbol}>
           <span><b>{nameOf(x)}</b> <small class="muted">{x.symbol}</small></span>
-          <button type="button" class="btn" onclick={() => onadd?.({ name: nameOf(x), symbol: x.symbol, art: x.art, gruppe: x.gruppe })} aria-label={t('Add {name} to the list', { name: nameOf(x) })}><Plus size={16} aria-hidden="true" /> {t('Add')}</button>
+          <button type="button" class="btn" onclick={() => onadd?.({ name: nameOf(x), symbol: x.symbol, art: x.art, gruppe: x.gruppe })} aria-label={t('Take {name} into the list', { name: nameOf(x) })}><Plus size={16} aria-hidden="true" /> {t('Take over')}</button>
         </li>
       {/each}
     </ul>
