@@ -371,6 +371,7 @@ const LISTED_HOME = {
   'f.analyses': '#/flow/training',
   'f.weekreview': '#/flow/training',
   'f.weekgoals': '#/flow',
+  'f.ziele': '#/flow/ziele',
   'f.weekplan': '#/week',
   'f.milestones': '#/auswerten',
   'f.meditation': '#/flow/act/meditation',

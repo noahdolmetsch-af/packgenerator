@@ -334,6 +334,11 @@ const LISTED = {
     steps: ['Open Auswerten › Woche and scroll to «Week in review», or Training › Look back.', 'Read the five numbers, body values, the strip and highlights, then write your own note and goal; ‹ › shows other weeks.', 'Only a suggestion: you decide.'],
     example: 'Example: 4:10 h, 96 km, 1’240 Hm, «+1:20» against the week before → «Keep your rhythm».',
   },
+  'f.ziele': {
+    on: 'Nothing to switch on; the card on Heute shows up as soon as one goal has a time frame.',
+    steps: ['Open Woche › Training › Goals (or tap «All goals» on the card on Heute).', 'Read the sentence on top and the offers «A little gas now»; tap an offer to go to the goal, a row for its history.', 'Open the closed line («15 on track») to see the quiet activities, too.'],
+    example: 'Example: «4 of 6 goals are on course.» and the offer «The plan holds 2:53 too little. One easy session helps.».',
+  },
   'f.weekgoals': {
     on: null,
     steps: ['Open Aktiv; «My week goals» sits next to «This week».', 'Tap «Add a week goal» (or one of the suggestions like 2× meditation), pick what and how much.', 'Tap «Change» to set another number, put the goals in another order or delete one; Undo brings it back.'],

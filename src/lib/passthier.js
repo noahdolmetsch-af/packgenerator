@@ -51,7 +51,7 @@ export const PASST_HIER = {
   // Ich › Wi gaht's?: what an answer meant, a talk prepared from your own values (PR 7)
   abfragen: ['f.scalemeaning', 'f.bodytalk'],
   // Aktiv › Meine Sportarten: the tennis page, a ride with two roles, rewards without buying (PR 7)
-  sports: ['f.tennistop', 'f.tworoles', 'f.freerewards'],
+  sports: ['f.tennistop', 'f.tworoles', 'f.freerewards', 'f.ziele'],
 };
 
 /** The functions of a place that exist and are not marked «Not for me». */
