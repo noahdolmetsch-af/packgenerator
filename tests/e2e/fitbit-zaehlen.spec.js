@@ -159,6 +159,11 @@ test('Zaehlen: clear workouts count by themselves, also the older ones once; onl
   await expect(detail).toContainText('08:00');
   await expect(detail).toContainText(T('Shorter than 10 minutes: perhaps only a start by mistake.'));
   await expect(detail).toContainText('31 kcal');
+  // the doubt leads to the page of the workout (numbers and pulse over the time), a link of full tap height
+  const look = detail.locator('[data-fz-watch]');
+  await expect(look).toHaveText(T('See the workout with its pulse'));
+  await expect(look).toHaveAttribute('href', /^#\/flow\/training\/w\/2026-10-05/);
+  expect((await look.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   expect((await detail.locator('[data-fz-count]').boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
   await press(detail.locator('[data-fz-count]'), info);
   await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(1);
