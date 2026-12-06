@@ -6,7 +6,8 @@
  * Every goal keeps its own card; there is no extra page for goals (Noah «1a»).
  *
  *  - weekKurs():          the hours goal of the week: done + what the plan still holds from now on, against the goal.
- *  - challengeKurs():     the daily goal (Draussen, own challenges): on course while today can still be reached; days that passed are only a number (Noah «3a»).
+ *  - challengeKurs():     the daily goal (Draussen, own challenges): on course only while the forecast reaches all days; before the forecast exists, while today can
+ *                         still be reached (Noah «3a», changed by Noah «Weiter» 06.12.2026, Gesamtklicktest B4: «Auf Kurs» only when the pace reaches the days).
  *  - challengeForecast(): «if it goes on like this, N of M days».
  *  - weekReached():       «Ziel erreicht» on Geschafft: this tick took the week over its hours goal (Noah «5a»).
  *  - challengeEnd():      a challenge that is through: every day counted or not, no verdict (Noah «5a»).
@@ -41,14 +42,18 @@ export function weekKurs({ doneMins = 0, planLeftMins = 0, goalMins = 0 } = {}) 
 
 /**
  * The daily goal. st: the result of standing() (outdoor.js) or the same shape; nowMin: minutes since midnight.
- * Only a running challenge has a course. On course while the goal of today is reached or can still be reached before midnight;
- * «behind» only when what is left no longer fits into the day (Noah «3a»). Days that passed are a number, never a verdict.
- * → null without a running challenge; else { state: 'done' | 'ok' | 'behind', left }
+ * Only a running challenge has a course. «On course» only when the forecast (challengeForecast) reaches all days of the challenge (Noah «Weiter» 06.12.2026,
+ * Gesamtklicktest B4: 2 days reached and 12 missed said «On course»). «A little behind» otherwise, never red and never a reproach. Before the forecast exists
+ * (fewer than FORECAST_MIN_DAYS decided days) the old rule holds: on course while the goal of today is reached or can still be reached before midnight (Noah «3a»).
+ * A reached today is «done» (it says «Done», not «On course»).
+ * → null without a running challenge; else { state: 'done' | 'ok' | 'behind', left, pace? } (pace: true when the pace, not the day, makes it «behind»).
  */
 export function challengeKurs(st, nowMin = 0) {
   if (!st || st.phase !== 'running') return null;
   const left = whole(st.today?.left);
   if (st.today?.done || left <= 0) return { state: 'done', left: 0 };
+  const f = challengeForecast(st);
+  if (f && f.projected < f.total) return { state: 'behind', left, pace: true };
   return { state: left > 1440 - whole(nowMin) ? 'behind' : 'ok', left };
 }
 
