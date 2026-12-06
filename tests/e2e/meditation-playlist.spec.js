@@ -76,6 +76,8 @@ test.describe('Meditation: Playlist', () => {
     expect(src).toContain('https://www.youtube-nocookie.com/embed/videoseries');
     expect(src).toContain(`list=${LIST_A}`);
     await expect(card.locator('[data-playlist-open]')).toHaveAttribute('href', `https://www.youtube.com/playlist?list=${LIST_A}`);
+    // «This video is unavailable» (embedding blocked by its owner): a line under the open player says what to do (Noah 05.12.2026)
+    await expect(card.locator('[data-playlist-blocked]')).toContainText(T('Open in YouTube'));
     await card.getByRole('button', { name: T('Close the player') }).click();
     await expect(card.locator('iframe')).toHaveCount(0);
     // the list stays after a reload
