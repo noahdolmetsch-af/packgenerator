@@ -19,7 +19,7 @@
   // tabName: the name for the browser tab when the big title is only one view of a page («Gold» of Kursblick: «Gold · Kursblick»)
   let { crumbs = [], here = '', title, sub = '', children = null, bike = null, tabName = '', back = null } = $props();
   // Durchklick-Fund 3: a one-step path names where you came from (zurueck.js)
-  const steps = $derived(back ? [] : crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title)) : []);
+  const steps = $derived(back ? [] : crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title, { bars: false, own: !!bike })) : []);
 </script>
 
 <header class="vhead" class:withpic={!!bike}>
