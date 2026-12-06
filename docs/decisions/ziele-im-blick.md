@@ -7,7 +7,7 @@
 - **2c Form:** A (Wochen-Cockpit) als Start, ein Tipp auf ein Ziel öffnet den Verlauf aus B (Plan, Prognose «so weiter wie bisher», «Ziel realistisch?» nur als Angebot), dazu ein Satz aus C («Heute passt: locker»).
 - **3b Welche Ziele:** alles, was einen Zeitraum hat, zählt im Satz; die Liste zeigt nur, was etwas braucht; der Rest steht in einer geschlossenen Zeile («15 im Soll · 4 brauchen noch etwas»).
 - **4a Lautstärke:** höchstens drei Gas-Vorschläge, nur Angebote, bei Form «Ruhe» keine («Erholen zählt»).
-- **5a Aktivzonen-Jahr:** die Jahressumme von Fitbit nachladen (nur lesen), vorher eine Datenkarte. **Noch nicht gebaut**: bis dahin zählen die gespeicherten Tage («so weit bekannt»).
+- **5a Aktivzonen-Jahr:** die Jahressumme von Fitbit nachladen (nur lesen), vorher eine Datenkarte. **Entschieden und gebaut (Datenkarte 06.12.2026 «Ja, nachladen (Backup vorher)»):** ein Knopf «Jahr von Fitbit laden» unter «Dieses Jahr», nur solange Tage fehlen und Fitbit verbunden ist; liest die älteren Tage des Jahres (30-Tage-Fenster, neueste zuerst, höchstens zwei Minuten), schreibt nur `azm` in Tage ohne diesen Wert, überschreibt nichts, nie von selbst. Backup vorher: das vom 05.12.2026 23:21 (`/mnt/project-files/private/backups/`) ist das aktuelle; getestet mit einer Kopie-Datenbank (`tests/ziele-azmjahr.test.js`).
 - **6a Ordnung:** nach Zeitraum: Heute, Diese Woche, Bis zum Termin, Dieses Jahr, Fast geschafft, Nebenbei.
 - **7c Stufe 1:** alle Bereiche gleich (Challenges, Trainingsplan, Meilensteine, Rennen, Weg zum Ziel, Wochenziele, Jahresziele, Gemeinden …).
 - **8b:** keine Karte «Bereit für die nächste Tour?»; Velo und Packen bleiben auf Touren und Velos.
@@ -31,4 +31,4 @@
 - Der Link zum Wochenrückblick steht am Seitenende («Wie die ganze Woche lief»), nicht oben.
 
 ## Stand
-- Stufe 1 (Seite und Karte), Stufe 2 (Fenster mit Verlauf, Prognose, «Ziel realistisch?») und Stufe 3 (Muster, Link) gebaut. Offen: die Aktivzonen-Jahressumme von Fitbit (5a, mit Datenkarte).
+- Stufe 1 (Seite und Karte), Stufe 2 (Fenster mit Verlauf, Prognose, «Ziel realistisch?») und Stufe 3 (Muster, Link) gebaut. Auch das Nachladen der Aktivzonen-Jahressumme von Fitbit (5a) ist gebaut.

@@ -126,4 +126,13 @@ export default {
   'Counted from your ticks of the last {weeks} weeks ({n} ticks). Nothing else is counted.|ziele': 'Gezählt aus deinen Haken der letzten {weeks} Wochen ({n} Haken). Sonst wird nichts gezählt.',
   'Counted from the days of «{name}»: a day counts when its goal was reached.|ziele': 'Gezählt aus den Tagen von «{name}»: ein Tag zählt, wenn sein Ziel erreicht wurde.',
   'Counted from the finished weeks of your plan: a week counts when its hours reach the goal of the week.|ziele': 'Gezählt aus den abgeschlossenen Wochen deines Plans: eine Woche zählt, wenn ihre Stunden das Wochenziel erreichen.',
+  // Fitbit: the older days of the year (Datenkarte 06.12.2026)
+  'The active zone minutes are only known for part of the year. Fitbit can fill in the older days.|ziele': 'Die Aktivzonenminuten sind nur für einen Teil des Jahres bekannt. Fitbit kann die älteren Tage nachliefern.',
+  'Load the year from Fitbit|ziele': 'Jahr von Fitbit laden',
+  'That did not work. Try again later.|ziele': 'Das hat nicht geklappt. Versuch es später nochmals.',
+  'Loading … {done} of {total}|ziele': 'Lädt … {done} von {total}',
+  '{n} day came in.|ziele': '{n} Tag ist dazugekommen.',
+  '{n} days came in.|ziele': '{n} Tage sind dazugekommen.',
+  'Fitbit has no older days to add.|ziele': 'Fitbit hat keine älteren Tage zu ergänzen.',
+  'Not all of them yet; tap again for the rest.|ziele': 'Noch nicht alle; tippe nochmals für den Rest.',
 };

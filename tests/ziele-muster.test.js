@@ -48,6 +48,9 @@ describe('weeksPattern', () => {
     expect(weeksPattern(h([9, 7, 8, 8, 2], 0))).toBeNull();
     expect(weeksPattern(null)).toBeNull();
   });
+  it('says nothing when no finished week reached the goal', () => {
+    expect(weeksPattern(h([2, 3, 1, 4, 2, null]))).toBeNull();
+  });
 });
 
 describe('muster', () => {

@@ -3,14 +3,15 @@
 // challenge Draussen, an own daily goal, two week goals, the year goals, four activities, a way to a goal.
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
-import { seedAll, ziele, clear } from './ziele-data.js';
+import { seedAll, seed, ziele, clear } from './ziele-data.js';
 
-async function open(page, context, hash, withData = true) {
+async function open(page, context, hash, withData = true, before = null) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
     if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
     if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
   });
+  await before?.(); // later routes win: a mock set here answers before the block above
   await page.goto('./');
   await ready(page);
   if (withData) await seedAll(page, ziele());
@@ -93,4 +94,36 @@ test('Ziele: a challenge opens its window with the days as a trail', async ({ pa
   await expect(win).toBeVisible();
   await expect(win.locator('[data-ziele-trail] li').first()).toBeVisible();
   expect(await win.locator('[data-ziele-trail] li[data-day-state="today"]').count()).toBe(1);
+});
+
+test('Ziele: the zone minutes of the year can be loaded from Fitbit with one tap, and nothing stored is overwritten', async ({ page, context }) => {
+  const asked = [];
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+  const days = (from, to) => {
+    const out = [];
+    for (let d = new Date(`${from}T00:00:00Z`); d <= new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) out.push({ date: d.toISOString().slice(0, 10), azm: 22, steps: 999 });
+    return out;
+  };
+  await open(page, context, '#/flow/ziele', true, async () => {
+    await context.addInitScript(() => localStorage.setItem('pg.strava.key', 'test_data_gtp_key'));
+    await context.route(/packgen-three\.vercel\.app\/api\/google/, async (route) => {
+      const req = route.request();
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const u = new URL(req.url());
+      asked.push({ from: u.searchParams.get('from'), to: u.searchParams.get('to') });
+      return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, days: days(u.searchParams.get('from'), u.searchParams.get('to')) }) });
+    });
+  });
+  await seed(page, 'settings', [{ key: 'health', value: { connected: true, fetch: 'manual' } }]);
+  await page.reload();
+  const azm = page.locator('[data-ziel="year:azm"]');
+  await expect(azm).toContainText('so weit bekannt');
+  const knopf = page.locator('[data-ziele-azm-knopf]');
+  await expect(knopf).toBeVisible();
+  await knopf.click();
+  await expect(page.locator('[data-ziele-azm-fertig]')).toContainText('dazugekommen');
+  expect(asked.length).toBeGreaterThan(3);
+  // the days came in: the year is known now, the line and the offer are gone
+  await expect(azm).not.toContainText('so weit bekannt');
+  await expect(knopf).toHaveCount(0);
 });

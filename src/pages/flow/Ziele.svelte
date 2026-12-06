@@ -11,6 +11,7 @@
   import Cols from '../../lib/ui/Cols.svelte';
   import ZieleKopf from '../../lib/ziele/ZieleKopf.svelte';
   import ZielZeile from '../../lib/ziele/ZielZeile.svelte';
+  import AzmNachladen from '../../lib/ziele/AzmNachladen.svelte';
   import ZielFenster from '../../lib/ziele/ZielFenster.svelte';
   import { zieleQuery } from '../../lib/ziele/daten.svelte.js';
   import { nearStars } from '../../lib/ziele/laden.js';
@@ -45,6 +46,12 @@
   // the goal whose window is open (by id: the data may change while it is open)
   let openId = $state(null);
   const openItem = $derived(openId ? (items.find((i) => i.id === openId) ?? null) : null);
+  // the offer to load the year from Fitbit stays on the page once it was shown, so its answer («n Tage sind dazugekommen») is not gone when the data arrives
+  const azmPartial = $derived(items.some((i) => i.id === 'year:azm' && i.extra?.partial));
+  let azmSeen = $state(false);
+  $effect(() => {
+    if (azmPartial) azmSeen = true;
+  });
   const hasGoals = $derived(items.some((i) => i.count));
 </script>
 
@@ -84,6 +91,7 @@
             </Cols>
           </details>
         {/if}
+        {#if s.horizon === 'year' && (azmPartial || azmSeen)}<AzmNachladen />{/if}
       </section>
     {/each}
 

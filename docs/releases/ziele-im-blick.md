@@ -7,6 +7,7 @@ Auftrag: Noah «A und B und C» und «1c 2c 3b 4a 5a 6a 7c 8b» (Thread «Motivi
 - **Karte auf Heute** unter «Für heute»: derselbe Satz, der Balken, die Angebote und «Alle Ziele». Sie erscheint nur, wenn mindestens ein Ziel einen Zeitraum hat.
 - **Fenster pro Ziel:** Tipp auf ein Ziel zeigt das Jahr Monat für Monat gegen den Plan, die Wochen gegen das Wochenziel oder die Tage einer Challenge, «Wenn es so weitergeht», nur bei zu langsamem Tempo das Angebot «Ziel realistisch?» und nach einem übertroffenen Jahresziel das Angebot eines höheren.
 - **Muster** unten auf der Seite (höchstens drei, nur Beobachtung, je «Woher kommt die Zahl?») und der Link zum Wochenrückblick.
+- **Aktivzonenminuten des Jahres von Fitbit laden:** fehlen Tage im Jahr, bietet «Dieses Jahr» einen Knopf; er holt die älteren Tage bei Fitbit (nur lesen) und trägt nur den Wert der Aktivzonenminuten in Tage ohne diesen Wert ein. Nie von selbst, nichts wird überschrieben.
 - Alle Quellen zählen: Draussen, eigene Challenges, Wochenstunden, Trainingsplan, Wochenziele, Aktivitäten, Wege zum Ziel, nächstes Rennen, Jahresziele (Velo-km, Höhenmeter, Aktivzonenminuten), Meilensteine, Gemeinden.
 
 ## Was fällt weg oder rutscht tiefer
@@ -20,7 +21,7 @@ Auftrag: Noah «A und B und C» und «1c 2c 3b 4a 5a 6a 7c 8b» (Thread «Motivi
 - 05.12.2026: «Ziele im Blick» als Seite und Karte (Noah «1c 2c 3b 4a 5a 6a 7c 8b»); ersetzt für die Gesamtsicht den Entscheid vom 29.11.2026 «keine Seite Meine Ziele».
 
 ## Stand im Plan (roadmap.md / vorhaben.md)
-- Stufen 1 bis 3 fertig. Offen: die Aktivzonen-Jahressumme von Fitbit nachladen (5a, mit eigener Datenkarte).
+- Stufen 1 bis 3 und das Nachladen der Aktivzonen (5a) fertig.
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Heute: unter «Für heute» steht die Karte «n von m Zielen sind auf Kurs».

@@ -37,14 +37,16 @@ export function streakPattern(trail = []) {
   return best >= 3 ? { best } : null;
 }
 
-/** How many of the finished weeks (the last six, not this one) reached the goal of the week: { n, of } or null under three finished weeks. */
+/** How many of the finished weeks (the last six, not this one) reached the goal of the week: { n, of } or null under three finished weeks or when none did. */
 export function weeksPattern(history) {
   if (history?.kind !== 'weeks' || !(history.goal > 0)) return null;
   const done = history.done;
   const last = done.reduce((a, v, i) => (v != null ? i : a), -1);
   const past = done.slice(0, Math.max(0, last)).filter((v) => v != null).slice(-6);
   if (past.length < 3) return null;
-  return { n: past.filter((v) => v >= history.goal).length, of: past.length };
+  const n = past.filter((v) => v >= history.goal).length;
+  // «0 of 4» would only be a mood-killer: a pattern needs at least one week that worked
+  return n > 0 ? { n, of: past.length } : null;
 }
 
 /**
