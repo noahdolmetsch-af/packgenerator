@@ -30,6 +30,13 @@
 # afterUpdate): the scope step gets the old and the new head of the push and asks GitHub whether «e2e (phone)» was green on the old one
 # (checks: read). It is OFF until the repository variable PRUEFUNG_NACH_UPDATE is set to «an» (Noah 05.12.2026 «2a»: only when the night run
 # is green again; the Wackel-Tests thread names the day). Not a pure update, not green before, a Schwer PR, or something heavy from main: the selection as before.
+# Noah 06.12.2026 «a und b» (thread «App doppelt so schnell machen», 17 Läufe in der Warteschlange): (a) a push to a PR replaces its old check
+# ALSO for the phone parts that the label «ok» or «voll» had started (they sat in a group of their own and ran on for the old head):
+# every phone part has its own group per PR and shard (job concurrency below), the newer one cancels the older one; main and the night
+# run never cancel. (b) a PR that changes only docs, news or German texts has no phone parts to run: a light job «scope» (no Playwright
+# image) decides first, and the five parts do not start at all when there is nothing to run (before, five containers started and skipped
+# their steps); a PR with a few specs starts only as many parts as it needs. «e2e (phone)» counts a skipped part as green only
+# when the scope says «none». No test is loosened.
 name: Build and deploy
 
 on:
@@ -75,16 +82,75 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Phone browser tests in five parts at the same time (about 13 minutes). Only on pull requests with the
-  # label «ok» (Noah's ok, see above): they ran here already before the merge, so main does not wait again.
-  e2e-part:
+  # Which phone specs does this PR need? A light job (no Playwright image, no npm install): the scope needs only Node and git. The phone
+  # parts below start only when there is something to run and only as many as needed (Noah 06.12.2026 «b»).
+  scope:
     if: >-
       github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ok') || contains(github.event.pull_request.labels.*.name, 'voll')) &&
       (github.event.action != 'labeled' || github.event.label.name == 'ok' || github.event.label.name == 'voll')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       checks: read # was «e2e (phone)» green on the head before this push? (scripts/ci-scope.mjs, phoneGreen)
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+      specs: ${{ steps.scope.outputs.specs }}
+      parts: ${{ steps.scope.outputs.parts }}
+      news: ${{ steps.scope.outputs.news }}
+      update: ${{ steps.scope.outputs.update }}
+      update_why: ${{ steps.scope.outputs.update_why }}
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: scripts/news.mjs numbers versions by the order of merges
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Noah 1.11.2026 «4a» and 05.11.2026 «3a ja»: a PR runs only the phone specs of the areas it changed
+      # (scripts/ci-scope.mjs, ci-map.mjs: the app's own imports, the Kern always). Docs, news and German
+      # texts alone run none. Data, backup, sync, storage, api/, build files or anything not understood run everything
+      # (HEAVY in ci-scope.mjs); a file every page loads is only the quick check now (the Kern guards those ways).
+      - id: scope
+        run: |
+          git fetch --no-tags origin ${{ github.base_ref }}
+          node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} ${{ github.event.action == 'synchronize' && vars.PRUEFUNG_NACH_UPDATE == 'an' && format('--before={0} --after={1}', github.event.before, github.event.after) || '' }} | tee -a "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # the parts that start: all five for «all», as many as the specs need for «specs»; one (never started) for «none»
+      - id: shards
+        run: |
+          mode='${{ steps.scope.outputs.mode }}'
+          parts='${{ steps.scope.outputs.parts }}'
+          case "$mode" in
+            all) shards='[1,2,3,4,5]' ;;
+            specs) shards=$(node -e "console.log(JSON.stringify(Array.from({ length: Math.min(5, Math.max(1, +process.argv[1] || 1)) }, (_, i) => i + 1)))" "$parts") ;;
+            *) shards='[1]' ;;
+          esac
+          echo "shards=$shards" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.update_why != ''
+        run: echo "::notice::After update - $UPDATE ($WHY)"
+        env:
+          UPDATE: ${{ steps.scope.outputs.update }}
+          WHY: ${{ steps.scope.outputs.update_why }}
+
+  # Phone browser tests in up to five parts at the same time (about 13 minutes). Only on pull requests with the
+  # label «ok» (Noah's ok, see above): they ran here already before the merge, so main does not wait again.
+  e2e-part:
+    needs: [scope]
+    if: >-
+      github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ok') || contains(github.event.pull_request.labels.*.name, 'voll')) &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ok' || github.event.label.name == 'voll') &&
+      needs.scope.result == 'success' && needs.scope.outputs.mode != 'none'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Noah 06.12.2026 «a»: one group per PR and part, the newer run replaces the older one (a push after «ok», or «voll» after the quick stage).
+    # A label that starts no part lands in a group of its own, so it cancels nothing.
+    concurrency:
+      group: e2e-part-${{ github.event.pull_request.number }}-${{ matrix.shard }}${{ github.event.action == 'labeled' && github.event.label.name != 'ok' && github.event.label.name != 'voll' && format('-x-{0}', github.event.label.name) || '' }}
+      cancel-in-progress: true
     # 45 since 22.10.2026: on slow runners the parts passed every test but hit 30 min (#238).
     # 50 since 07.11.2026: Handy-Test part 1 hit the 35 min limit twice (#1048, #1046 needed 32 min).
     # 35 since 05.11.2026 (Noah «3a», thread «GitHub-Warteschlange»): the slowest green part of that day took
@@ -101,7 +167,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: ${{ fromJSON(needs.scope.outputs.shards || '[1]') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -110,36 +176,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Noah 1.11.2026 «4a» and 05.11.2026 «3a ja»: a PR runs only the phone specs of the areas it changed
-      # (scripts/ci-scope.mjs, ci-map.mjs: the app's own imports, the Kern always). Docs, news and German
-      # texts alone run none. Data, backup, sync, storage, api/, build files or anything not understood run everything
-      # (HEAVY in ci-scope.mjs); a file every page loads is only the quick check now (the Kern guards those ways).
-      # The scope needs only Node, so it runs before «npm ci»: a part that has nothing to do skips the install.
-      - id: scope
-        run: |
+      - run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE" # the job runs in a container as another user
           git fetch --no-tags origin ${{ github.base_ref }}
-          node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} ${{ github.event.action == 'synchronize' && vars.PRUEFUNG_NACH_UPDATE == 'an' && format('--before={0} --after={1}', github.event.before, github.event.after) || '' }} | tee -a "$GITHUB_OUTPUT"
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - if: steps.scope.outputs.update_why != ''
-        run: echo "::notice::After update - $UPDATE ($WHY)"
-        env:
-          UPDATE: ${{ steps.scope.outputs.update }}
-          WHY: ${{ steps.scope.outputs.update_why }}
-      - if: steps.scope.outputs.mode != 'none' && (steps.scope.outputs.mode == 'all' || matrix.shard <= steps.scope.outputs.parts)
-        run: npm ci
-      - if: steps.scope.outputs.mode == 'all'
+      - run: npm ci
+      - if: needs.scope.outputs.mode == 'all'
         run: npm run e2e -- --project=phone --shard=${{ matrix.shard }}/5
         env:
           E2E_SKIP_GESAMTTEST: '1' # runs every night (volle-pruefung.yml)
-          NEWS_ONLY: ${{ steps.scope.outputs.news }} # «Ausprobieren» taps only this PR's news lines (all of them at night)
+          NEWS_ONLY: ${{ needs.scope.outputs.news }} # «Ausprobieren» taps only this PR's news lines (all of them at night)
       # Only the specs of the PR's areas, spread over as many parts as they need (2 to 5 parts for a big one, 1 for a few)
-      - if: steps.scope.outputs.mode == 'specs' && matrix.shard <= steps.scope.outputs.parts
-        run: npm run e2e -- --project=phone --shard=${{ matrix.shard }}/${{ steps.scope.outputs.parts }} --pass-with-no-tests ${{ steps.scope.outputs.specs }}
+      - if: needs.scope.outputs.mode == 'specs'
+        run: npm run e2e -- --project=phone --shard=${{ matrix.shard }}/${{ needs.scope.outputs.parts }} --pass-with-no-tests ${{ needs.scope.outputs.specs }}
         env:
           E2E_SKIP_GESAMTTEST: '1'
-          NEWS_ONLY: ${{ steps.scope.outputs.news }}
+          NEWS_ONLY: ${{ needs.scope.outputs.news }}
       # Failed and flaky (passed only on the retry) tests by name, in the summary of the run
       - if: always()
         run: node scripts/test-summary.mjs pw-report.json "phone part ${{ matrix.shard }}"
@@ -161,10 +212,13 @@ jobs:
     if: >-
       always() && github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ok') || contains(github.event.pull_request.labels.*.name, 'voll')) &&
       (github.event.action != 'labeled' || github.event.label.name == 'ok' || github.event.label.name == 'voll')
-    needs: [e2e-part]
+    needs: [scope, e2e-part]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.e2e-part.result }}" = "success"
+      # the parts passed, or there was nothing to run (docs, news, German texts: the scope says «none» and no part started)
+      - run: |
+          test "${{ needs.scope.result }}" = "success"
+          test "${{ needs.e2e-part.result }}" = "success" || { test "${{ needs.e2e-part.result }}" = "skipped" && test "${{ needs.scope.outputs.mode }}" = "none"; }
       # A «Schwer» PR (scripts/ci-scope.mjs prints schwer=yes) is checked in full only with the label «voll» (24.11.2026):
       # until then its parts ran the quick stage and this check stays red, so the merge waits for the full run.
       - uses: actions/checkout@v7
