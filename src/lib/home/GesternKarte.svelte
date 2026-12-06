@@ -328,14 +328,14 @@
   .nums small {
     font-size: var(--fs-small);
     color: var(--ink-3);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
   }
   .nums i {
     font-size: var(--fs-small);
     font-style: normal;
     color: var(--ink-2);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
   }
   .ln {

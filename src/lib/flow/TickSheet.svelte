@@ -119,7 +119,7 @@
     </div>
     <div class="wk" data-tick-week>
       <span class="dots" role="img" aria-label={t('{n} of 7 days', { n: week.filter((g) => g.on).length })}>
-        {#each week as g (g.day)}<span><i class:ok={g.on} aria-hidden="true">{#if g.on}<Check size={12} strokeWidth={2.5} />{/if}</i>{wd(g.day)}</span>{/each}
+        {#each week as g (g.day)}<span><i class:ok={g.on} aria-hidden="true">{#if g.on}<Check size={14} strokeWidth={2.5} />{/if}</i>{wd(g.day)}</span>{/each}
       </span>
       {#if row > 1}<span class="ser">{tn(row, '{n} day in a row', '{n} days in a row')}</span>{/if}
     </div>
