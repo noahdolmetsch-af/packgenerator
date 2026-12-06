@@ -1,7 +1,7 @@
 // Bereich: Heute
 // «Tageslage» (Noah 29.11.2026): the shared calculation of the card «Für heute» (slider, evening, plan, «Passt nicht»). Fictional days only.
 import { describe, it, expect } from 'vitest';
-import { tageslage, shiftLevel, learnedShift, phaseOf, openPlan, tipOfLevel } from '../src/lib/tag/tageslage.js';
+import { tageslage, shiftLevel, learnedShift, fitRate, phaseOf, openPlan, tipOfLevel } from '../src/lib/tag/tageslage.js';
 
 const day = '2026-10-09';
 
@@ -71,5 +71,24 @@ describe('tageslage: the shared calculation of a day', () => {
     expect(tipOfLevel('easy')).toBe('easy');
     expect(tipOfLevel('normal')).toBe(null);
     expect(tipOfLevel(null)).toBe(null);
+  });
+});
+
+describe('Hat gepasst (Lern-Paket Stufe 2): ein Ja ist das Gegengewicht zu «Passt nicht»', () => {
+  const p = (d, reason) => ({ day: d, reason });
+  it('without a «Hat gepasst» the result is the same as before (alt gegen neu)', () => {
+    expect(learnedShift([p('2026-10-08', 'hard'), p('2026-10-05', 'hard')], day)).toBe(-1);
+    expect(learnedShift([p('2026-10-08', 'easy'), p('2026-10-07', 'easy')], day)).toBe(1);
+  });
+  it('each yes takes one «too much» away: two «too much» and one yes are not enough to make it calmer', () => {
+    expect(learnedShift([p('2026-10-08', 'hard'), p('2026-10-07', 'hard'), p('2026-10-06', 'ok')], day)).toBe(0);
+    expect(learnedShift([p('2026-10-08', 'hard'), p('2026-10-07', 'hard'), p('2026-10-06', 'hard'), p('2026-10-05', 'ok')], day)).toBe(-1);
+    expect(learnedShift([p('2026-10-08', 'hard'), p('2026-10-07', 'hard'), p('2026-10-06', 'hard'), p('2026-10-05', 'ok'), p('2026-10-04', 'ok')], day)).toBe(0);
+    expect(learnedShift([p('2026-10-08', 'hard'), p('2026-10-07', 'hard'), p('2026-10-06', 'hard'), p('2026-10-05', 'hard')], day)).toBe(-1);
+    expect(learnedShift([p('2026-10-08', 'ok'), p('2026-10-07', 'ok'), p('2026-10-06', 'ok')], day)).toBe(0);
+  });
+  it('fitRate counts the answers of the last 14 days: yes against all notes', () => {
+    expect(fitRate([], day)).toEqual({ ok: 0, total: 0 });
+    expect(fitRate([p('2026-10-08', 'ok'), p('2026-10-07', 'hard'), p('2026-10-06', 'ok'), p('2026-09-01', 'ok')], day)).toEqual({ ok: 2, total: 3 });
   });
 });

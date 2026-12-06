@@ -13,7 +13,7 @@
   import { historyQuery } from '../abdb.js';
   import { localDay } from '../localday.js';
   import { t, tn, num as fmt } from '../i18n.svelte.js';
-  import { seriesOf, insights, rhrHigh, lastDays, ownNumberQuestions, leversOf, soonOf, isLever, expMetricOf, certaintyOf, MIN_DAYS, SURE_DAYS, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
+  import { seriesOf, insights, rhrHigh, lastDays, ownNumberQuestions, leversOf, leverId, soonOf, isLever, expMetricOf, certaintyOf, MIN_DAYS, SURE_DAYS, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
   import Sicherheit from '../flow/form/Sicherheit.svelte';
   import { keepDayWeather, loadDayData } from '../daydata.js';
   import { configOf } from '../abfragen.js';
@@ -28,6 +28,7 @@
   import { settingQ, readSetting, saveSetting } from '../ruhig/store.js';
   import { EXP_KEY, expsOf, expState, newExp } from '../ruhig/versuche.js';
   import { HOME_PLACE } from '../know.js';
+  import { readRueck, rejectedIds } from '../weiss/rueckmeldung.js';
   import '../abfragen/ab.css';
 
   let { compact = false, idp = 'ek' } = $props();
@@ -55,7 +56,10 @@
   /** Waiting: only pairs whose first value has data at all (no weather without a home place, no calendar without Google); soon: from 7 days; first: a first trend. */
   const soon = $derived(soonOf(all, series, today));
   const waiting = $derived(soon.waiting);
-  const levers = $derived(leversOf(all));
+  // «Stimmt nicht» (Was die App über dich weiss): a lever you called wrong stays out here too; one quiet line says so and leads back
+  const rueckQ = liveQuery(() => readRueck(db));
+  const hiddenLevers = $derived(rejectedIds($rueckQ ?? {}, 'lever.'));
+  const levers = $derived(leversOf(all, undefined, hiddenLevers));
   const span = lastDays(today, WINDOW_DAYS);
   /** What is new this week: shown today but not a week ago, or clearly stronger. */
   const fresh = $derived(compact ? [] : newThisWeek(series, today, { own }));
@@ -179,6 +183,7 @@
       </ol>
     </div>
   {/if}
+  {#if !compact && hiddenLevers.size}<p class="ich-hs" data-levers-hidden>{tn(hiddenLevers.size, '{n} lever left out because you said «Does not fit».', '{n} levers left out because you said «Does not fit».')} <a href="#/me/weiss">{t('What the app knows about you')}</a></p>{/if}
   {#if !compact}<div class="ich-h"><div><h2 id="{idp}-h">{t('All that goes together')}</h2><p class="ich-hs">{t('what goes together in your data, the last {n} days', { n: WINDOW_DAYS })}</p></div></div>{/if}
   {#if list.length}
     <ul class="card pad ins">

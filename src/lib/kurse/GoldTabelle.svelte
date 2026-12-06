@@ -68,7 +68,7 @@
           <th>{t('Period')}</th>
           <th class="r">{t('CHF per kg then')}</th>
           <th class="r">{t('Change|kurs')}</th>
-          <th class="lage-th">{t('Position')}</th>
+          <th class="lage-th">{t('Position|kurs')}</th>
         </tr>
       </thead>
       <tbody>
