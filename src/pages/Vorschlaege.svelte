@@ -38,6 +38,9 @@
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
+  import Uebernachten from '../lib/vorschlaege/Uebernachten.svelte';
+  import RoutePois from '../lib/route/RoutePois.svelte';
+  import { einkehrNote } from '../lib/vorschlaege/einkehr.js';
   import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
@@ -484,8 +487,13 @@
   }
   async function makeTrip({ name, start, days, bike }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
-    const trip = tripFromTour(plan.tour, { name, start, days, bike }, all, items);
+    // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
+    const reach = plan.tour.reachKm ?? plan.tour.km;
+    const extra = einkehrNote(foodStops, reach, { t, num });
+    const trip = tripFromTour(plan.tour, { name, start, days, bike, extra }, all, items);
     await db.trips.put(trip);
+    const found = (await db.meta.get(`pois.vs-${plan.tour.id}`))?.value;
+    if (found) await db.meta.put({ key: `pois.${trip.id}`, value: found });
     switchTrip(trip.id, '#/pack');
   }
   async function keepDream(tour) {
@@ -634,7 +642,12 @@
       </div>
     </section>
 
-    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:stops={foodStops} />
+    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:stops={foodStops} onplan={planTour} {planned} />
+
+    <Uebernachten tour={open} />
+
+    <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
+    <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
 
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}

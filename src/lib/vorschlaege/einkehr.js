@@ -211,3 +211,29 @@ export async function loadFood(db, tour, { fetcher, force = false, now = Date.no
 
 /** Huts and huts closed in winter: from November to April a restaurant up high and a hut are often shut. */
 export const winterMonth = (month) => month >= 11 || month <= 4;
+
+// ---- the short variant as a tour of its own (Noah 06.12.2026 «1-4»: «Als Tour planen» also for the short variant)
+/**
+ * The short variant as a tour that planTour and tripFromTour can take: the way to the stop and back on the same line. It keeps the id of the tour it comes from
+ * (variant: 'short' tells them apart), is a round trip of one day and says where it turns round (via, reachKm). The long variant is the tour itself.
+ */
+export function variantTour(tour, v) {
+  if (v?.key !== 'short' || !v.stop) return tour;
+  return { ...tour, variant: 'short', via: v.stop.name, reachKm: v.stop.km, title: `${tour.title} · ${v.stop.name}`, km: v.km, up: v.up, down: v.up, lenM: Math.round(v.km * 1000), kind: 'loop', days: 1, cuts: undefined, line: v.line, ele: v.ele };
+}
+
+/**
+ * The lines for the note of a trip made from a tour (Noah 06.12.2026): the stops on the way and, when a stretch of GAP_NOTE_KM or more has none, the word to take food and water.
+ * stops: the list of the page (km along the tour); reach: how far the trip goes (km; the short variant turns round at the stop); t, num: the translator.
+ */
+export const GAP_NOTE_KM = 25;
+export function einkehrNote(stops = [], reach, { t, num }) {
+  const on = stops.filter((s) => s.km <= reach + 0.05).slice(0, 8);
+  const lines = [];
+  if (on.length) lines.push(t('Stops on the way: {list}.', { list: on.map((s) => `${s.name} (${t('km {a}', { a: num(s.km) })})`).join(', ') }));
+  const gap = gapsOf(on, reach, GAP_NOTE_KM)[0];
+  if (!on.length) {
+    if (reach >= GAP_NOTE_KM) lines.push(t('No stop known on this tour: take food and water with you.'));
+  } else if (gap) lines.push(t('No stop for {km} km (km {a}–{b}): take food and water with you.', { km: num(gap.km), a: num(gap.fromKm), b: num(gap.toKm) }));
+  return lines.join('\n');
+}

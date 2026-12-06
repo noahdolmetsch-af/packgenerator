@@ -4,16 +4,16 @@
    * Neuland, when you get there at your own pace, the long stretches without a stop, and a short variant that turns round at a stop.
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
-  import { Utensils, Coffee, House, MapPin, Phone, Check, Clock, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
+  import { Utensils, Coffee, House, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, reachHours, winterMonth } from './einkehr.js';
+  import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, variantTour, reachHours, winterMonth } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; stops: bound, the places of the tour (for the map) */
-  let { tour, pace = null, month, hoursText, startMs = null, stops = $bindable([]) } = $props();
+  let { tour, pace = null, month, hoursText, startMs = null, stops = $bindable([]), onplan = null, planned = () => null } = $props();
 
   const SHOW = 6;
   let huts = $state.raw([]);
@@ -123,7 +123,10 @@
             <p class="num">{num(v.km)} km · +{num(v.up)} m · {hoursText(v.hours)}</p>
             <p class="mt">{v.key === 'short' ? t('To «{name}» and back the same way: you are at the start again, no train needed.', { name: v.stop.name }) : tour.kind === 'loop' ? t('The round trip as it is.') : t('The whole way, then home by train or car.')}</p>
             {#if v.stops}<p class="mt">{tn(v.stops, '{n} place for a stop on the way', '{n} places for a stop on the way')}</p>{/if}
-            <button type="button" class="btn sm" onclick={v.key === 'short' ? saveShort : saveFull} data-vs-ek-gpx={v.key}><Download size={16} aria-hidden="true" />{t('Save GPX with the stops')}</button>
+            <div class="acts">
+              {#if v.key === 'short' && onplan}<button type="button" class="btn sm hi" onclick={() => onplan(variantTour(tour, v))} data-vs-ek-plan><CalendarPlus size={16} aria-hidden="true" />{planned(variantTour(tour, v)) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
+              <button type="button" class="btn sm" onclick={v.key === 'short' ? saveShort : saveFull} data-vs-ek-gpx={v.key}><Download size={16} aria-hidden="true" />{t('Save GPX with the stops')}</button>
+            </div>
           </div>
         {/each}
       </div>
@@ -166,5 +169,5 @@
   .vars { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .var { display: grid; gap: 4px; align-content: start; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
   .var p { margin: 0; }
-  .var .btn { justify-self: start; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

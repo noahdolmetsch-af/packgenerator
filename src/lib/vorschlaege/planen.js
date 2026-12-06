@@ -55,14 +55,15 @@ export function planDefaults(tour, wx, today) {
 }
 
 /** The trip for a tour: newTrip (bike, bags, packing list) plus the route and a note with the source. fromTour tells a second tap that it is planned. */
-export function tripFromTour(tour, { name, start, days, bike }, trips, items, now = Date.now()) {
+export function tripFromTour(tour, { name, start, days, bike, extra = '' }, trips, items, now = Date.now()) {
   const base = newTrip({ title: name || tour.title, startDate: start || null, days, bike }, trips, items, now);
-  return { ...base, idea: !start, route: routeOfTour(tour), fromTour: tour.id, note: `${tour.title} ${sourceUrl(tour)}` };
+  // the short variant (einkehr.js variantTour) keeps the id of its tour and says so in `fromVariant`, so both can be planned apart
+  return { ...base, idea: !start, route: routeOfTour(tour), fromTour: tour.id, ...(tour.variant ? { fromVariant: tour.variant } : {}), note: `${tour.title} ${sourceUrl(tour)}${extra ? `\n${extra}` : ''}` };
 }
 
-/** The open trip made from this tour (not past), or null. */
+/** The open trip made from this tour (or from its short variant: tour.variant), not past, or null. */
 export const plannedOf = (trips = [], tour, today) =>
-  trips.find((x) => x.fromTour === tour?.id && (!x.startDate || x.startDate >= today)) ?? null;
+  trips.find((x) => x.fromTour === tour?.id && (x.fromVariant ?? null) === (tour?.variant ?? null) && (!x.startDate || x.startDate >= today)) ?? null;
 
 /** The bikes for the form: the active ones, mountain bikes first (the tours are made for one), the first is the one that is chosen. */
 export const bikesForTour = (bikes = []) => {
