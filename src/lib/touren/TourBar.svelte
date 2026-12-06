@@ -51,7 +51,7 @@
 
 <section class="tb" data-suche-hier="trips" data-suchehier-host data-placed="title" data-tour-bar aria-label={placeholder}>
   {#if compact}
-    <button type="button" class="tb-fold" class:on={active} aria-expanded={expanded} onclick={() => (unfolded = !unfolded)} data-tour-bar-fold><Search size={18} aria-hidden="true" /><span>{t('Search and filter')}</span>{#if n}<span class="fn num" data-filter-n-fold>{n}</span>{/if}<span class="car" aria-hidden="true">{expanded ? '▴' : '▾'}</span></button>
+    <button type="button" class="tb-fold" class:on={active} aria-expanded={expanded} onclick={() => (unfolded = !unfolded)} data-tour-bar-fold><Search size={16} aria-hidden="true" /><span>{t('Search and filter')}</span>{#if n}<span class="fn num" data-filter-n-fold>{n}</span>{/if}<span class="car" aria-hidden="true">{expanded ? '▴' : '▾'}</span></button>
   {/if}
   {#if expanded}
   <label class="tb-field">
