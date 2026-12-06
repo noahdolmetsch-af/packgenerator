@@ -8,6 +8,8 @@
  *     the moment you scroll yourself). A page that rewrites its own address (history.replaceState with another state) keeps the mark.
  * `remember` is pure and tested in tests/scrollmem.test.js; the rest touches the window and is tested in tests/e2e/zurueck-position.spec.js.
  */
+import { trackUi, forgetUi, restoreUi } from './uimem.js';
+
 const KEY = 'pg.scrollmem';
 const HKEY = 'pg.scrollmem.h'; // the height of the page when the position was kept: a restore waits until the page is that long again
 const MAX = 60;
@@ -136,6 +138,7 @@ function guardReplaceState() {
 /** Start keeping the position of the page shown (call once). Returns a function that stops it. */
 export function trackScroll() {
   guardReplaceState();
+  const stopUi = trackUi();
   const onScroll = () => {
     if (current && !raf) raf = requestAnimationFrame(keep);
   };
@@ -167,6 +170,7 @@ export function trackScroll() {
   return () => {
     window.removeEventListener('scroll', onScroll);
     document.removeEventListener('click', onUp, true);
+    stopUi();
     window.removeEventListener('pagehide', write);
     document.removeEventListener('visibilitychange', onHide);
   };
@@ -199,6 +203,8 @@ export function arrivePage(hash, back) {
   hash = keyOf(hash);
   back = back || upValid(upAt, Date.now());
   upAt = 0;
+  if (back) restoreUi(hash);
+  else forgetUi(hash);
   const y = back ? mem[hash] ?? 0 : 0;
   const h = back ? hmem[hash] ?? 0 : 0;
   mark();
