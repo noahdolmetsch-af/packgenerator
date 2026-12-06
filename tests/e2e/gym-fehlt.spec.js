@@ -23,6 +23,8 @@ const ROWS = {
   ],
   // an own «Gym» next to the standard one; the own one is the one with ticks
   flowActs: [{ id: 'act-test-gym', name: 'Gym', icon: 'pushup', ring: 'move', goals: [{ id: 'g', count: 1, days: 7 }], order: 0, perTap: 1, minMin: 0, paused: false, season: null, counts: [] }],
+  // the older days were decided before (taken back with Undo): they are asked about again, the card still works (Noah 06.12.2026, once-only count: fitbitauto.js countOlder)
+  settings: [{ key: 'fitbit.olderCounted', value: { day: '2026-10-09', n: 0, ids: [] } }],
   flowLog: [
     { id: 'test_gym_1', actId: 'act-test-gym', day: '2026-10-01', at: '2026-10-01T18:00:00+02:00', n: 1 },
     { id: 'test_gym_2', actId: 'act-test-gym', day: '2026-10-02', at: '2026-10-02T18:00:00+02:00', n: 1 },

@@ -80,6 +80,40 @@
       row-gap: var(--sp-4);
     }
   }
+  /* «Platz am Computer» (Noah «ja» 05.12.2026, «fortfahren» 06.12.2026): «Frage am Morgen» and «Für heute» stand one under the other with «Heute abhaken» between them;
+     on a wide window they stand side by side (two equal columns), «Heute abhaken» keeps its own full row under them. Alone, each takes the full width. */
+  @media (min-width: 1100px) and (pointer: fine) {
+    .greet.solo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--sp-4);
+    }
+    .greet.solo > :global(*) {
+      grid-column: 1 / -1;
+      order: 5;
+    }
+    .greet.solo > .ghead {
+      order: 0;
+    }
+    .greet.solo > :global(.fm),
+    .greet.solo > :global(.fh) {
+      align-self: stretch;
+    }
+    .greet.solo > :global(.fm) {
+      grid-column: 1;
+      order: 1;
+    }
+    .greet.solo > :global(.fh) {
+      grid-column: 2;
+      order: 2;
+    }
+    .greet.solo > :global(.hktop) {
+      order: 3;
+    }
+    :global(.greet.solo:not(:has(> .fh)) > .fm),
+    :global(.greet.solo:not(:has(> .fm)) > .fh) {
+      grid-column: 1 / -1;
+    }
+  }
   /* v0.101.0 Design-Refresh P2 (H1): the greeting alone in the heading, date and weather in one quiet
      line under it (since «Neuer Schwung» 26.10.2026 «Customise the start page» is at the bottom) */
   .ghead {
