@@ -51,7 +51,7 @@
   import { buildWeek } from '../../lib/woche.js';
   import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf, weekHours, TYPES, plannedMins } from '../../lib/training/wochenplan.js';
   import { planMissed, movedPlan, countedPlan, addLetGo, LETGO_KEY } from '../../lib/training/verpasst.js'; // «Verpasst? Ich verteile neu» // «Zeitplan»: the suggestions of the weekly plan
-  import { handTicks, weekUnitsOf } from '../../lib/training/abgehakt.js';
+  import { loadWeekData, doneWeek, planWeekNumbers } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: Erledigt and Geplant of the week, ONE place
   import { WEEKLOG_KEY, QUIET, logOf, weekLog, weekPins, setMode, hoursOverride, setDone, dismiss, movePin, clearPin, backToStandard, setReleased, setPins, withSnapshot, syncTpDone, tpTicks, tpSnapUnits, progress, suggest, streakNow, pastWeeks } from '../../lib/training/wochenlog.js';
   import YourStand from '../../lib/training/YourStand.svelte'; // V4b2: the card «Your status»
   import { restLine } from '../../lib/training/dein-stand.js';
@@ -61,7 +61,7 @@
   import { MODES, turnMode, withHours } from '../../lib/training/week/modes.js';
   import { startUnitDone } from '../../lib/flow/ui.svelte.js';
   import { timedrag } from '../../lib/ui/timedrag.js';
-  import { needsSheet as needsUnitSheet, removeUnitEntries, isUnitEntry } from '../../lib/flow/unitdone.js';
+  import { needsSheet as needsUnitSheet, removeUnitEntries } from '../../lib/flow/unitdone.js';
   import { UNIT_NAME, whyOf, timeChoices, lengthOf, hmOf } from '../../lib/training/wochenplan-text.js';
   import { toMin, fmtMin, sortRows, busyOf, freeSlot, joinAllDay } from '../../lib/training/zeitplan.js';
 
@@ -136,7 +136,7 @@
 
   // «Training verbessern» 8: the look back suggests next week (hours like last week, a little more, easier); a tap opens its suggestion
   let nextPreset = $state(null);
-  const lastWeekHours = $derived(weekNumbers(acts, plan, shiftDay(mondayOf(today), -7), zones.bounds, tickOf(shiftDay(mondayOf(today), -7)).secs).secs / 3600);
+  const lastWeekHours = $derived(weekNumbers(acts, plan, shiftDay(mondayOf(today), -7), zones.bounds, doneSecsOf(shiftDay(mondayOf(today), -7))).secs / 3600);
   // from Friday to Sunday, until next week is planned or «Not now» is tapped; it says why and shows the goals per sport
   const nextMonday = $derived(shiftDay(mondayOf(today), 7));
   const todayDow = $derived((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7);
@@ -212,7 +212,7 @@
   }
 
   // «Training verbessern» 6 «Wochenlast-Wächter»: the planned week against the 3 weeks before; «Shorten» scales what is still to come (Undo)
-  const loadHint = $derived(monday >= mondayOf(today) ? weekLoadHint([3, 2, 1].map((n) => Math.round(weekNumbers(acts, plan, shiftDay(monday, -7 * n), zones.bounds, tickOf(shiftDay(monday, -7 * n)).secs).secs / 60)), nums.planned) : null);
+  const loadHint = $derived(monday >= mondayOf(today) ? weekLoadHint([3, 2, 1].map((n) => Math.round(weekNumbers(acts, plan, shiftDay(monday, -7 * n), zones.bounds, doneSecsOf(shiftDay(monday, -7 * n))).secs / 60)), nums.planned) : null);
   async function shortenWeek(h) {
     const before = plan;
     await db.settings.put({ key: LOADKEEP_KEY, value: { monday } }); // answered: the card does not offer it twice
@@ -243,7 +243,7 @@
   const spread = $derived.by(() => {
     if (!missed.length) return { items: [], missing: 0, all: [] };
     const now = new Date();
-    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal ? weekGoal * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds, tickOf(rangeFrom).secs).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
+    return planMissed({ missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal ? weekGoal * 60 : 0, doneMins: Math.round(weekNumbers(acts, plan, rangeFrom, zones.bounds, doneSecsOf(rangeFrom)).secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
   });
   const whenLabel = (p) => {
     const day = p.day === today ? t('Today|missed') : p.day === shiftDay(today, 1) ? t('Tomorrow') : fmt(p.day, { weekday: 'short' });
@@ -316,13 +316,12 @@
     return { wk, log, cfg };
   };
   const wpWeek = $derived(wpFor(monday));
-  // «Abgehakt zählt mit» (Noah 05.12.2026 «1a 2b 3a»): ticked units with the real duration count at «Done» while the day holds no recording of the same sport (training/abgehakt.js)
-  const planLogQ = liveQuery(() => db.flowLog.where('day').between(shiftDay(today, -400), shiftDay(today, 60), true, true).filter(isUnitEntry).toArray());
-  const tickOf = (m) => {
-    const wlog = logOf($wlQ);
-    const w = weekLog(wlog, m);
-    return handTicks({ units: weekUnitsOf(wlog, m, (m === monday ? wpWeek : wpFor(m))?.wk.units), done: w.done, released: w.released, entries: $planLogQ ?? [], acts, monday: m });
-  };
+  // «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): «Done» is the shared Erledigt of the week (ticks, the watch and Strava once each: the same number as
+  // Heute, the Wochenrückblick and Auswerten), «Planned» and «ticked off» come from the same place (training/wochenzahlen.js)
+  const dataQ = liveQuery(() => loadWeekData(db, today));
+  const wdata = $derived($dataQ ?? null);
+  const sharedDone = (m) => doneWeek(wdata, m);
+  const doneSecsOf = (m) => sharedDone(m)?.secs ?? null; // null while the data is read: the recordings alone count
   const realMonday = mondayOf(today);
   const nowWeek = $derived(wpFor(realMonday));
   const live = $derived(monday === realMonday); // only this week can be ticked or let go; this week and next week can be moved
@@ -339,15 +338,15 @@
   const quietOf = (d) => (wpWeek ? wpWeek.wk.units.filter((u) => quiet(u) && shiftDay(monday, u.d) === d) : []);
   // Noah 01.12.2026 «Reihenfolge der Zeiten»: the small ones stand in the day by their time too (06:45 meditation above the 10:00 session); the free slot ignores them
   const listRows = (d) => sortRows([...dayRows(d), ...quietOf(d).map((u) => ({ row: 'quiet', key: u.id, time: u.t, unit: u }))]);
-  // Noah 23.11.2026 «4a»: «planned 19:20 of 15 h» counts everything the week holds: the days by hand and from TrainingPeaks, the suggestions of the
-  // weekly plan and the team dates; the goal is the one of the weekly plan (its own goal in a week with TrainingPeaks or team dates)
+  // Noah 23.11.2026 «4a»: «planned 19:20 of 15 h» counts everything the week holds: the units of the weekly plan, the sessions (TrainingPeaks, a training plan, by hand)
+  // and the team dates; the goal is the one of the weekly plan (its own goal in a week with TrainingPeaks or team dates).
+  // Noah 06.12.2026 «ja»: ONE count for all pages (training/wochenzahlen.js): the free rest day holds no hours, a unit let go does not count
   const weekAll = $derived.by(() => {
-    if (!wpWeek) return { mins: nums.planned, goalMins: goalHours ? goalHours * 60 : 0 };
+    const p = planWeekNumbers({ units: wpWeek?.wk.units ?? [], released: wpWeek?.log.released ?? [], sessions: plan, team: wpWeek?.wk.team ?? [], monday });
+    if (!wpWeek) return { mins: p.mins, goalMins: goalHours ? goalHours * 60 : 0, ...p };
     const { wk, cfg } = wpWeek;
-    const team = (wk.team ?? []).reduce((a, x) => a + x.mins, 0);
-    const outside = (wk.tp ?? []).reduce((a, x) => a + x.mins, 0) + team;
-    const own = suggested.filter((x) => !x.released).reduce((a, x) => a + x.mins, 0);
-    return { mins: nums.planned + own + team, goalMins: (outside > 0 ? cfg.tpHours || cfg.hours : cfg.hours) * 60 };
+    const outside = (wk.tp ?? []).reduce((a, x) => a + x.mins, 0) + p.team;
+    return { ...p, goalMins: (outside > 0 ? cfg.tpHours || cfg.hours : cfg.hours) * 60 };
   });
   // «Auf Kurs?» (Noah 29.11.2026 «1a»): the hours goal of this week, in its goal card: what you did + what the plan still holds from today on, against the goal.
   // «geplant a von b» above counts the suggestions of days that passed, too; this line counts only what can still happen.
@@ -587,7 +586,7 @@
   const days = $derived(weekOf(monday));
   const sessions = $derived(plan.filter((s) => s.day >= monday && s.day < shiftDay(monday, 7)));
   const weekActs = $derived(acts.filter((a) => a.day >= monday && a.day < shiftDay(monday, 7)));
-  const nums = $derived(weekNumbers(acts, plan, monday, zones.bounds, tickOf(monday).secs));
+  const nums = $derived(weekNumbers(acts, plan, monday, zones.bounds, doneSecsOf(monday)));
   const lastHad = $derived(copyWeek(plan, monday).length);
   const fmt = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
   const range = $derived(monday.slice(5, 7) === shiftDay(monday, 6).slice(5, 7) ? `${fmt(monday, { day: 'numeric' })}.–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'short' })}` : `${fmt(monday, { day: 'numeric', month: 'short' })}–${fmt(shiftDay(monday, 6), { day: 'numeric', month: 'short' })}`);
@@ -648,7 +647,7 @@
   // the look back: six weeks up to the shown one
   const weeks = $derived(
     Array.from({ length: 6 }, (_, i) => shiftDay(monday, (i - 5) * 7)).map((m) => {
-      const w = weekNumbers(acts, plan, m, zones.bounds, tickOf(m).secs);
+      const w = weekNumbers(acts, plan, m, zones.bounds, doneSecsOf(m));
       // the shown week plans what its card says (the suggestions of the weekly plan too), so card and look back name the same hours
       return { m, kw: isoWeek(m), ...w, planned: m === monday ? weekAll.mins : w.planned };
     }),
@@ -688,10 +687,12 @@
     bind:open={detailsOpen}
     title={weekTitle}
     planned={t('{n} h|plan', { n: hmOf(weekAll.mins) })}
+    plannedNote={weekAll.mins > 0 ? t('plan, TrainingPeaks and dates, with stretching and meditation') : ''}
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: hmm(nums.secs) }) : ''}
-    handNote={nums.hand > 0 ? t('of which {n} h only ticked off', { n: hmOf(nums.hand / 60) }) : ''}
+    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} unit with a tick, watch or Strava', '{n} units with a tick, watch or Strava') : ''}
+    handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
     {star}
     quiet={prog && prog.quietTotal > 0 ? { a: prog.quietDone, b: prog.quietTotal } : null}

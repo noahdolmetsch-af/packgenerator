@@ -17,6 +17,7 @@ import { WEEKPLAN_KEY, weekHours } from '../training/wochenplan.js';
 import { WEEKLOG_KEY, logOf, hoursOverride } from '../training/wochenlog.js';
 import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
 import { meinPlan } from '../training/meinplan.js';
+import { loadWeekData, doneWeek } from '../training/wochenzahlen.js';
 import { readLite } from '../actlite.js';
 import { normAct, flowStates, tripDays, addDays } from '../flow.js';
 import { homeTrips } from '../home/heute.js';
@@ -77,11 +78,14 @@ export async function ladeZiele(db, today, now = new Date()) {
   const plan = await part(() => meinPlan({ stored: set[WEEKPLAN_KEY] ?? null, rawLog: set[WEEKLOG_KEY] ?? null, rawPlan: set[PLAN_KEY] ?? null, rawGoal: set[GOAL_KEY] ?? null, team: teamSessions(spPrefsOf(set[SP_KEY])), acts: activities, today }));
   let week = null;
   if (goalHours > 0) {
-    const recorded = Math.round(weekNumbers(activities, sessions, monday, DEFAULT_BOUNDS, 0).secs / 60);
+    // «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): the hours done are the shared Erledigt of the week (ticks, watch and Strava once each, training/wochenzahlen.js),
+    // the same number as on Training, Heute and Auswerten; only when it cannot be read do the recordings alone and the ticks of the plan count
+    const shared = await part(async () => doneWeek(await loadWeekData(db, today), monday)?.mins ?? null, null);
+    const recorded = Math.round(weekNumbers(activities, sessions, monday, DEFAULT_BOUNDS, null).secs / 60);
     const ticked = plan?.week?.doneMins ?? 0;
     const idx = Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5);
     const left = (plan?.week?.rows ?? []).filter((r) => !r.done && !r.released && r.d >= idx && !NOT_HOURS.includes(r.type)).reduce((s, r) => s + (r.mins || 0), 0);
-    week = { goalMins: Math.round(goalHours * 60), doneMins: Math.max(recorded, ticked), planLeftMins: left };
+    week = { goalMins: Math.round(goalHours * 60), doneMins: shared ?? Math.max(recorded, ticked), planLeftMins: left };
   }
   const weekGoalList = weekGoalsOf(set[WEEK_GOALS_KEY]);
   const weekRides = weekGoalList.some((g) => g.kind === 'km') ? await part(() => countedRidesSince(db, weekRange(today).from), []) : [];

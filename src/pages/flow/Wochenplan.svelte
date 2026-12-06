@@ -27,7 +27,8 @@
   import Empty from '../../lib/ui/Empty.svelte';
   import StandardWeek from '../../lib/training/StandardWeek.svelte';
   import { db } from '../../lib/db.js';
-  import { mondayOf, shiftDay, PLAN_KEY, planValue, plannerSessions as sessionsOf } from '../../lib/training.js';
+  import { mondayOf, shiftDay, PLAN_KEY, planValue, plannerSessions as sessionsOf, planOf as planSessionsOf } from '../../lib/training.js';
+  import { planWeekNumbers } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: «Plan: a of b h» is counted at ONE place, like on Training
   import { oldSuggestions, withoutOldSuggestions } from '../../lib/training/suggest.js';
   import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../../lib/spielerplus.js';
   import { WEEKPLAN_KEY, GOAL_TYPES, FIXABLE, MAX_COUNT, MIN_HOURS, MAX_HOURS, TYPES, planOf, isSummer, defaultsFor, setHours, stepCount, slotsOf, modeCfg, focusOf, followsHours, planWeek, plannedMins } from '../../lib/training/wochenplan.js';
@@ -83,7 +84,8 @@
   // the goal of this week: its own goal when TrainingPeaks or team dates are in it and one is set (Noah «2b»)
   const goalNow = $derived(week.tp.length || week.team.length ? cfgW.tpHours || cfgW.hours : cfgW.hours);
   const teamMins = $derived(week.team.reduce((a, x) => a + x.mins, 0));
-  const allMins = $derived(mins + teamMins); // what the week holds: own units, TrainingPeaks and the team dates
+  // what the week holds (Noah 06.12.2026 «ja»): the same count as «Planned» on Training: units not let go, sessions (TrainingPeaks, training plan, by hand), team dates
+  const allMins = $derived(planWeekNumbers({ units: week.units, released: shownLog?.released ?? [], sessions: isNow ? planSessionsOf($sessQ) : [], team: week.team, monday }).mins);
   const pct = $derived(reachedPct(allMins, goalNow));
   const byHand = $derived(!followsHours(cfg, summer));
   const nothing = $derived(GOAL_TYPES.every((k) => !cfg.counts[k]));
