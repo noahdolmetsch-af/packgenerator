@@ -1293,7 +1293,7 @@ test('Kursblick Wochenrückblick: die Woche in Zahlen für SMI, Welt-ETF, Gold, 
   const size = page.viewportSize();
   for (const w of [320, 390]) {
     await page.setViewportSize({ width: w, height: size.height });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true); // the width follows the window a moment later
   }
   expect(errors).toEqual([]);
 });
