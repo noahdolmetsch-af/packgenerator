@@ -25,9 +25,9 @@
     "halb": 0.066
   },
   "#/quick@390": {
-    "woerter": 69,
-    "leer": 0.154,
-    "halb": 0.088
+    "woerter": 70,
+    "leer": 0.088,
+    "halb": 0.06
   },
   "#/pack@390": {
     "woerter": 97,
@@ -55,9 +55,9 @@
     "halb": 0.247
   },
   "#/me/phone@390": {
-    "woerter": 60,
-    "leer": 0.242,
-    "halb": 0.599
+    "woerter": 66,
+    "leer": 0.269,
+    "halb": 0.352
   },
   "#/debrief/tourenpass@390": {
     "woerter": 73,
@@ -105,9 +105,9 @@
     "halb": 0.11
   },
   "#/quick@330": {
-    "woerter": 61,
-    "leer": 0.17,
-    "halb": 0.214
+    "woerter": 60,
+    "leer": 0.104,
+    "halb": 0.28
   },
   "#/pack@330": {
     "woerter": 96,
