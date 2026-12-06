@@ -1,7 +1,7 @@
 /**
  * «Inspiration» (UC2-1, UC2-2, UC2-4; mockups 13.10.2026, Noah «3b» + «a», 4a, 5a): your own links to
  * rigs, packing lists, videos, routes, listening tips, products, races and guides, with your own key
- * words and the note «Das übernehme ich». The app gives no list of its own: only links you add.
+ * words and the note «Das übernehme ich». Your own links are only the ones you add; the links the app picked sit apart under «Suggestions of the app» (inspiration/appvorschlaege.js).
  *
  * - The kind comes from the address only (detectType); nothing is fetched online, no text or photo is
  *   copied from the page. The title is guessed from the address (rig.js guessTitle) and can be changed.
