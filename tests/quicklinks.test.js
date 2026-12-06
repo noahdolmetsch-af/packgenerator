@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { FEATURE } from '../src/lib/features.js';
 import {
-  STARTER, QUICK_KEYS, flatPins, moveFlat, starter, cleanQuick, deviceKind, otherKind, groupLabel, pinLabel, pinsIn, isPinned, shownGroups,
-  addPin, removePin, editPin, movePin, addGroup, renameGroup, deleteGroup, moveGroup, findForPin,
+  STARTER, QUICK_KEYS, QUICK_ALL, flatPins, moveFlat, starter, cleanQuick, deviceKind, otherKind, groupLabel, pinLabel, pinsIn, isPinned, shownGroups,
+  addPin, addView, removePin, editPin, movePin, addGroup, renameGroup, deleteGroup, moveGroup, findForPin, mergeQuick, quickFrom, groupChips, pinsFor,
 } from '../src/lib/quick/quicklinks.js';
 
 describe('Quick Links', () => {
@@ -32,7 +32,7 @@ describe('Quick Links', () => {
     expect(s.pins[1].group).toBe(''); // a group that no longer exists: «Without a group»
   });
 
-  it('keeps one record per kind of device', () => {
+  it('the old records stay one per kind of device (read only, for the first merge)', () => {
     expect(QUICK_KEYS.phone).not.toBe(QUICK_KEYS.computer);
     expect(otherKind('phone')).toBe('computer');
     expect(deviceKind({ matchMedia: () => ({ matches: true }) })).toBe('phone');
@@ -56,15 +56,15 @@ describe('Quick Links', () => {
     expect(pinsIn(s, g).filter((p) => p.feature === 'f.heatmap')).toHaveLength(0); // already pinned elsewhere
     s = addPin(s, 'f.race', g);
     expect(isPinned(s, 'f.race')).toBe(true);
-    expect(pinsIn(s, g).at(-1).feature).toBe('f.race');
-    const id = pinsIn(s, g).at(-1).id;
+    expect(pinsIn(s, g)[0].feature).toBe('f.race'); // a new favourite stands first
+    const id = pinsIn(s, g)[0].id;
     s = editPin(s, id, { name: '  Rennen  ', note: 'Mai' });
     expect(s.pins.find((p) => p.id === id)).toMatchObject({ name: 'Rennen', note: 'Mai' });
     s = editPin(s, id, { group: 'nope' });
     expect(s.pins.find((p) => p.id === id).group).toBe(g);
     const n = pinsIn(s, g).length;
-    s = movePin(s, g, n - 1, 0);
-    expect(pinsIn(s, g)[0].id).toBe(id);
+    s = movePin(s, g, 0, n - 1);
+    expect(pinsIn(s, g).at(-1).id).toBe(id);
     expect(movePin(s, g, 0, 99)).toBe(s);
     s = removePin(s, id);
     expect(isPinned(s, 'f.race')).toBe(false);
@@ -114,5 +114,54 @@ describe('Quick Links step 3: views with their filter', () => {
     expect(pinLabel(v)).toBe('Touren');
     expect(isPinned(back, '')).toBe(false);
     expect(isViewPinned(removeView(back, '#/trips?f=planned'), '#/trips?f=planned')).toBe(false);
+  });
+
+  it('«Favoriten verlässlich» 1a: a new favourite, however it was pinned, is the first of the list, in no group', () => {
+    let s = starter();
+    s = addView(s, '#/flow/ziele', 'Ziele im Blick', '', '2026-12-06');
+    expect(flatPins(s)[0]).toMatchObject({ href: '#/flow/ziele', group: '' });
+    s = addPin(s, 'f.race', '', '2026-12-06');
+    expect(flatPins(s).slice(0, 2).map((p) => p.feature || p.href)).toEqual(['f.race', '#/flow/ziele']);
+    expect(flatPins(s)).toHaveLength(15);
+  });
+
+  it('1a: the list is in the order of the pins, a group does not change it; a move keeps every pin and its group', () => {
+    const s = starter();
+    const m = moveFlat(s, 12, 0);
+    expect(flatPins(m).map((p) => p.id).sort()).toEqual(flatPins(s).map((p) => p.id).sort());
+    expect(flatPins(m)[0].id).toBe(flatPins(s)[12].id);
+    expect(flatPins(m)[0].group).toBe(flatPins(s)[12].group);
+    expect(moveFlat(s, 0, 99)).toBe(s);
+  });
+
+  it('2a: the chips show only groups that hold pins, «Without a group» last; a filter shows one group, none shows all', () => {
+    let s = starter();
+    s = addGroup(s, 'Leer');
+    s = addPin(s, 'f.race', '');
+    const chips = groupChips(s);
+    expect(chips.map((c) => c.id)).toEqual([...s.groups.slice(0, 5).map((g) => g.id), '']);
+    expect(chips.at(-1).count).toBe(1);
+    expect(pinsFor(s, null)).toHaveLength(14);
+    expect(pinsFor(s, s.groups[0].id)).toHaveLength(3);
+    expect(pinsFor(s, '')).toHaveLength(1);
+  });
+
+  it('3a: phone and computer are one list: merged once, the computer first, a function or view only once, nothing lost; the shared record wins afterwards', () => {
+    const computer = cleanQuick({ groups: [{ id: 's1', std: 'Before the trip' }, { id: 'gc', name: 'Winter' }], pins: [
+      { id: 'a', feature: 'f.live', group: 's1' }, { id: 'v1', feature: '', href: '#/flow/ziele', title: 'Ziele im Blick', group: 'gc' }] });
+    const phone = cleanQuick({ groups: [{ id: 's1', std: 'Before the trip' }, { id: 'gp', name: 'Handy' }], pins: [
+      { id: 'b', feature: 'f.live', group: 's1' }, { id: 'c', feature: 'f.sos', group: 'gp' }, { id: 'v2', feature: '', href: '#/flow/ziele', title: 'Ziele', group: '' }] });
+    const m = mergeQuick(computer, phone);
+    expect(m.groups.map((g) => g.id)).toEqual(['s1', 'gc', 'gp']);
+    expect(m.pins.map((p) => p.feature || p.href)).toEqual(['f.live', '#/flow/ziele', 'f.sos']);
+    expect(m.pins.map((p) => p.id)).toEqual(['a', 'v1', 'c']);
+    expect(quickFrom({ computer: computer, phone: phone })).toEqual(m);
+    expect(quickFrom({ phone, computer })).toEqual(m); // the same on both devices
+    expect(quickFrom({ all: phone, computer, phone: computer })).toEqual(phone); // the shared record wins
+    expect(quickFrom({ computer })).toEqual(computer);
+    expect(quickFrom({ phone })).toEqual(phone);
+    expect(quickFrom({}).pins).toHaveLength(13); // nothing stored: the suggestions
+    expect(QUICK_ALL).not.toBe(QUICK_KEYS.phone);
+    expect(QUICK_ALL).not.toBe(QUICK_KEYS.computer);
   });
 });

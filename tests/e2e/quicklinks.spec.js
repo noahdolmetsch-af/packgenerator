@@ -26,13 +26,17 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
     await expect(page.locator('.side li.pl .tabs a[aria-current="page"]')).toHaveText(T('Quick Links|place'));
   }
 
-  // the suggestions in five groups
+  // the suggestions in one list; the five groups are filter chips (Noah «2a» 06.12.2026), «All» first
   await expect(page.locator('[data-quick-pin]')).toHaveCount(PINS.length);
-  await expect(page.locator('[data-quick-group]')).toHaveCount(STARTER.length);
-  await expect(page.locator('[data-quick-group="s1"] h2')).toHaveText(T(STARTER[0].std));
+  await expect(page.locator('[data-fav-chip]')).toHaveCount(STARTER.length);
+  await expect(page.locator('[data-fav-chip="s1"]')).toContainText(T(STARTER[0].std));
+  await page.locator('[data-fav-chip="s1"]').click();
+  await expect(page.locator('[data-quick-pin]')).toHaveCount(STARTER[0].pins.length);
+  await page.locator('[data-fav-chip-all]').click();
+  await expect(page.locator('[data-quick-pin]')).toHaveCount(PINS.length);
 
   // a tap goes to the function
-  await page.locator('[data-quick-pin="f.heatmap"] .ql-a').click();
+  await page.locator('[data-quick-pin="f.heatmap"] .fl-go').click();
   await expect(page).toHaveURL(/#\/heatmap/);
   await page.goto('./#/quick');
 
@@ -41,21 +45,24 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
   const add = page.locator('[data-quick-add]');
   await add.getByRole('searchbox').fill(T(titleOf('f.race')));
   await add.locator('[data-quick-fn="f.race"]').getByRole('button').click();
-  await expect(page.locator('[data-quick-group="s1"] [data-quick-pin="f.race"]')).toBeVisible();
+  // a new favourite stands first (Noah «1a» 06.12.2026)
+  await expect(page.locator('[data-quick-pin]').first()).toHaveAttribute('data-quick-pin', 'f.race');
   await add.getByRole('button', { name: T('Close') }).click();
 
-  // edit: move up with the arrow, a note, unpin with Undo
+  // edit: move down with the arrow, a note, unpin with Undo
   await page.getByRole('button', { name: T('Edit|quick') }).click();
-  const g1 = page.locator('[data-quick-group="s1"] [data-quick-pin]');
+  const all = page.locator('[data-quick-pin]');
   const name = T(titleOf('f.race'));
-  await page.getByRole('button', { name: T('Move {name} up', { name }) }).click();
-  await expect(g1.nth(PINS.indexOf(STARTER[0].pins.at(-1)))).toHaveAttribute('data-quick-pin', 'f.race');
-  await page.getByRole('button', { name: T('Change name and note of «{name}»', { name }) }).click();
+  await page.getByRole('button', { name: T('Move {name} down', { name }) }).click();
+  await expect(all.nth(1)).toHaveAttribute('data-quick-pin', 'f.race');
+  await page.getByRole('button', { name: T('More for {name}', { name }) }).click();
+  await page.getByRole('menuitem', { name: T('Change|item') }).click();
   const form = page.locator('[data-quick-edit]');
   await form.locator('input[name="note"]').fill('test_data_gtp_ im Mai');
   await form.getByRole('button', { name: T('Save') }).click();
   await expect(page.locator('[data-quick-pin="f.race"] [data-quick-note]')).toHaveText('test_data_gtp_ im Mai');
-  await page.getByRole('button', { name: T('Unpin «{name}»', { name }) }).click();
+  await page.getByRole('button', { name: T('More for {name}', { name }) }).click();
+  await page.getByRole('menuitem', { name: T('Delete|item') }).click();
   await expect(page.locator('[data-quick-pin="f.race"]')).toHaveCount(0);
   // the note «unpinned» comes a moment after the pin is gone (the save first); until then «Pin saved» is the newest note and its
   // «Undo» would take the note text back instead. So wait for the right note first.
@@ -63,11 +70,12 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
   await page.getByRole('button', { name: T('Undo') }).first().click();
   await expect(page.locator('[data-quick-pin="f.race"]')).toHaveCount(1);
 
-  // own group: add, then delete it again (the pins stay)
+  // own group: «Order groups» opens their care; a new group is added there (the favourites stay)
+  await page.locator('[data-fav-manage]').click();
   await page.getByRole('button', { name: T('New group') }).click();
   await page.getByLabel(T('Name of the new group')).fill('test_data_gtp_ Winter');
   await page.getByRole('button', { name: T('Add'), exact: true }).click();
-  await expect(page.locator('[data-quick-group] h2').filter({ hasText: 'test_data_gtp_ Winter' })).toHaveCount(1);
+  await expect(page.locator('[data-fav-groups] [data-quick-group]').filter({ hasText: 'test_data_gtp_ Winter' })).toHaveCount(1);
 
   // it stays after a reload, on this kind of device
   await page.reload();

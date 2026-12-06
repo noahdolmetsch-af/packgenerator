@@ -1,64 +1,51 @@
 <script>
   /**
    * «Quick Links» (Noah 28.10.2026 «1a 2a 3a 4a 5a»): your shortcuts to the functions of the app, its own
-   * place in the bar (#/quick). Step 1: 20 suggestions to start, pins in your own groups, «Edit» to
-   * rename, note, regroup, order (arrows and drag) and unpin with Undo, «Add a pin» from all functions,
-   * and the pins of the other device to take over (Noah «13»: phone and computer keep their own).
-   * A tap on a pin goes to its function (goFeature: the page, the action, the spot). Model: lib/quick/quicklinks.js.
+   * place in the bar (#/quick). Step 1: 20 suggestions to start, «Edit» to rename, note, regroup, order (arrows and drag)
+   * and unpin with Undo, «Add a pin» from all functions. «Favoriten verlässlich» (Noah «1a 2a 3a 4a 5a» 06.12.2026): ONE list for the phone and the
+   * computer, a new favourite first, groups only as filter chips (FavList), the place of a page as quiet line, one quiet suggestion under the list.
+   * A tap on a pin goes to its function (goFeature: the page, the action, the spot). Model: lib/quick/quicklinks.js, record: lib/quick/store.js.
    */
-  import { Plus, Pencil, Check, ChevronRight, Search as SearchIcon, X, Trash2, ArrowRightLeft, Play } from '@lucide/svelte';
+  import { Plus, Pencil, Check, Search as SearchIcon, X, Play } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
-  import Cols from '../lib/ui/Cols.svelte';
-  import GroupActions from '../lib/ui/GroupActions.svelte';
-  import GroupDeleteSheet from '../lib/ui/GroupDeleteSheet.svelte';
-  import SortArrows from '../lib/ui/SortArrows.svelte';
-  import SortGrip from '../lib/ui/SortGrip.svelte';
-  import { sortable } from '../lib/ui/sortable.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { db } from '../lib/db.js';
   import { FEATURES, FEATURE, FEATURE_GROUPS } from '../lib/features.js';
   import { goFeature, runOf } from '../lib/know/featureRun.js';
   import { MARK_KEYS } from '../lib/quick/pinmarks.js';
   import { glowFeature } from '../lib/quick/findcard.js';
-  import { USAGE_KEYS, cleanUsage, suggestions, stalePins, usePin, pathOf } from '../lib/quick/usage.js';
+  import { USAGE_KEYS, cleanUsage, suggestions, stalePins, usePin, pathOf, pinsAt } from '../lib/quick/usage.js';
+  import FavList from '../lib/quick/FavList.svelte';
+  import { wegText } from '../lib/nav/seiten.js';
+  import { readQuick, saveQuick, shareQuick } from '../lib/quick/store.js';
   import { localDay } from '../lib/localday.js';
   import { startTour } from '../lib/tour/run.js';
-  import {
-    QUICK_KEYS, deviceKind, otherKind, cleanQuick, groupLabel, pinLabel, pinsIn, isPinned, shownGroups, addView, isViewPinned,
-    addPin, removePin, editPin, movePin, addGroup, renameGroup, deleteGroup, moveGroup, findForPin,
-  } from '../lib/quick/quicklinks.js';
-  import { t, tn } from '../lib/i18n.svelte.js';
+  import { deviceKind, cleanQuick, groupLabel, pinLabel, isPinned, addView, addPin, removePin, findForPin } from '../lib/quick/quicklinks.js';
+  import { t } from '../lib/i18n.svelte.js';
   import '../lib/ich/ich.css';
   import '../lib/tools/tools.css';
 
   const kind = deviceKind();
-  const KEY = QUICK_KEYS[kind];
-  const OTHER = QUICK_KEYS[otherKind(kind)];
   const USED = USAGE_KEYS[kind];
   const today = localDay();
 
   let s = $state(cleanQuick(null));
-  let other = $state(null);
   let bikeId = $state(null);
   let editing = $state(false);
   let adding = $state(false);
   let addTo = $state('');
   let q = $state('');
-  let deleting = $state(null);
-  let newGroupOpen = $state(false);
-  let groupText = $state('');
-  let open = $state(null); // the pin whose name and note are being changed
   let marksOn = $state(true); // step 2: the small pin on every card in the app
   let u = $state(cleanUsage(null)); // step 4: what this device opened lately
 
   $effect(() => {
-    const sub = liveQuery(() => db.settings.bulkGet([KEY, OTHER, MARK_KEYS.on, USED])).subscribe({
-      next: ([mine, theirs, marks, used]) => {
+    shareQuick(); // once: the lists of the phone and the computer of earlier versions become the one list
+    const sub = liveQuery(async () => [await readQuick(), ...(await db.settings.bulkGet([MARK_KEYS.on, USED]))]).subscribe({
+      next: ([mine, marks, used]) => {
         u = cleanUsage(used?.value);
         marksOn = marks?.value !== false;
-        s = cleanQuick(mine?.value);
-        other = theirs?.value ? cleanQuick(theirs.value) : null;
+        s = mine;
       },
       error: () => {},
     });
@@ -66,21 +53,19 @@
   });
   db.bikes.toCollection().first().then((b) => (bikeId = b?.id ?? null)).catch(() => {});
 
-  const groups = $derived(shownGroups(s));
-  // step 4 (Noah «6a 7a», «20»): recently opened, one suggestion to pin, one pin to tidy up
+  // step 4 (Noah «6a 7a», «20»): recently opened, one quiet suggestion under the list (Noah «4a» 06.12.2026: at most one, never two cards on top)
   const recent = $derived(u.recent.slice(0, 5));
   const suggest = $derived(suggestions(u, s, today)[0] ?? null);
   const stale = $derived(s.pins.find((p) => p.id === stalePins(u, s, today)[0]) ?? null);
   const saveUsage = (next) => db.settings.put({ key: USED, value: JSON.parse(JSON.stringify(next)) });
-  const pinView = (r) => change(addView(s, r.href, r.title, s.groups[0]?.id ?? '', today), t('«{name}» pinned.', { name: r.title }));
+  const pinView = (r) => change(addView(s, r.href, r.title, '', today), t('«{name}» pinned.', { name: r.title }));
   const noThanks = (r) => saveUsage({ ...u, no: { ...u.no, [pathOf(r.href)]: today } });
   const keep = (p) => saveUsage({ ...u, keep: { ...u.keep, [p.id]: today } });
   const gName = (g) => groupLabel(g, t);
+  const isFav = (href) => pinsAt(s, href).length > 0; // the same check as the star: a page counts as a favourite however it was pinned
   const hits = $derived(findForPin(FEATURES, q, t).slice(0, 40));
-  const here = $derived(kind === 'phone' ? t('this phone') : t('this computer'));
-  const there = $derived(kind === 'phone' ? t('the computer') : t('the phone'));
 
-  const save = (next) => db.settings.put({ key: KEY, value: JSON.parse(JSON.stringify(next)) });
+  const save = saveQuick;
   async function change(next, text) {
     const before = $state.snapshot(s);
     s = next;
@@ -99,41 +84,19 @@
   }
   const pin = (f) => change(addPin(s, f.id, addTo), t('«{name}» pinned.', { name: t(f.title) }));
   const unpin = (p) => change(removePin(s, p.id), t('«{name}» unpinned.', { name: pinLabel(p, t) }));
-  const regroup = (p, gid) => change(editPin(s, p.id, { group: gid }));
-  const move = (gid, a, b) => change(movePin(s, gid, a, b));
-  const moveG = (a, b) => change(moveGroup(s, a, b));
-  function saveText(p, e) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    change(editPin(s, p.id, { name: String(fd.get('name') ?? ''), note: String(fd.get('note') ?? '') }), t('Pin saved.'));
-    open = null;
-  }
-  function rename(g, v) {
-    change(renameGroup(s, g.id, v), v.trim() ? t('Group renamed to «{name}».', { name: v.trim() }) : null);
-  }
-  const removeGroup = (g, to) => change(deleteGroup(s, g.id, to ?? ''), t('Group «{name}» deleted. The pins are still there.', { name: gName(g) }));
-  function newGroup(e) {
-    e.preventDefault();
-    if (!groupText.trim()) return;
-    change(addGroup(s, groupText));
-    groupText = '';
-    newGroupOpen = false;
-  }
   function setMarks(v) {
     db.settings.put({ key: MARK_KEYS.on, value: v });
     offerDone(v ? t('Pins on the cards are on.') : t('Pins on the cards are off.'), () => db.settings.put({ key: MARK_KEYS.on, value: !v }));
   }
-  const takeOver = () => other && change(other, t('Pins of {device} taken over.', { device: there }));
 </script>
 
 <div class="ich-page ql-page" data-quick={kind}>
   <VeloHead title={t('Quick Links|place')} sub={t('Your shortcuts. Pin the functions you use most; a tap takes you straight there.')}>
-    <button type="button" class="btn" aria-expanded={adding} onclick={() => ((adding = !adding), (q = ''), (addTo = s.groups[0]?.id ?? ''))}><Plus size={16} aria-hidden="true" />{t('Add a pin')}</button>
-    <button type="button" class="btn" data-quick-editbtn aria-pressed={editing} onclick={() => ((editing = !editing), (open = null))}>
+    <button type="button" class="btn" aria-expanded={adding} onclick={() => ((adding = !adding), (q = ''), (addTo = ''))}><Plus size={16} aria-hidden="true" />{t('Add a pin')}</button>
+    <button type="button" class="btn" data-quick-editbtn aria-pressed={editing} onclick={() => ((editing = !editing))}>
       {#if editing}<Check size={16} aria-hidden="true" />{t('Done')}{:else}<Pencil size={16} aria-hidden="true" />{t('Edit|quick')}{/if}
     </button>
   </VeloHead>
-  <p class="tool-help ql-dev" data-quick-device>{t('These pins are for {device}. The other device keeps its own.', { device: here })}</p>
 
   {#if adding}
     <section class="tool-card ql-add" data-quick-add aria-labelledby="ql-add-h">
@@ -144,8 +107,8 @@
         </label>
         <label class="tool-field"><span>{t('Into the group')}</span>
           <select class="tool-input" bind:value={addTo}>
-            {#each s.groups as g (g.id)}<option value={g.id}>{gName(g)}</option>{/each}
             <option value="">{t('Without a group|quick')}</option>
+            {#each s.groups as g (g.id)}<option value={g.id}>{gName(g)}</option>{/each}
           </select>
         </label>
       </div>
@@ -172,103 +135,27 @@
     </section>
   {/if}
 
-  {#if suggest}
-    <div class="ql-tip" role="status" data-quick-suggest={suggest.href}>
-      <p>{t('You often open «{name}». Pin it here?', { name: suggest.title })}</p>
-      <div class="tool-row">
-        <button type="button" class="btn sm hi" onclick={() => pinView(suggest)}><Plus size={16} aria-hidden="true" />{t('Pin|quick')}</button>
-        <button type="button" class="btn sm" onclick={() => noThanks(suggest)}>{t('No, thanks')}</button>
-      </div>
-    </div>
-  {/if}
-  {#if stale && !editing}
-    <div class="ql-tip" role="status" data-quick-stale={stale.id}>
-      <p>{t('You have not opened «{name}» for 30 days. Unpin it?', { name: pinLabel(stale, t) })}</p>
-      <div class="tool-row">
-        <button type="button" class="btn sm" onclick={() => unpin(stale)}><Trash2 size={16} aria-hidden="true" />{t('Unpin|quick')}</button>
-        <button type="button" class="btn sm" onclick={() => keep(stale)}>{t('Keep|quick')}</button>
-      </div>
-    </div>
-  {/if}
-
-  {#if editing && s.groups.length > 1}
-    <section class="ich-sec ql-order" aria-labelledby="ql-order-h">
-      <div class="ich-h"><div><h2 id="ql-order-h">{t('Order of the groups')}</h2><p class="ich-hs">{t('Drag or use the arrows.')}</p></div></div>
-      <ul class="card ich-list ql-list" use:sortable={{ onmove: moveG }}>
-        {#each s.groups as g, i (g.id)}
-          <li data-sort-id={g.id} class="ql-row ql-grow"><SortGrip name={gName(g)} onstep={(d) => moveG(i, i + d)} /><span class="ql-m"><b>{gName(g)}</b></span><SortArrows name={gName(g)} {i} n={s.groups.length} onstep={(d) => moveG(i, i + d)} /></li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
-
   {#if !s.pins.length && !adding}
     <div class="tool-card ql-empty" data-quick-empty>
       <p><b>{t('No pins yet.')}</b> {t('Tap «Add a pin» and choose what you use most.')}</p>
     </div>
   {/if}
 
-  <Cols class="ql-groups" min={340} rowGap="var(--sp-2)">
-    {#each groups as g (g?.id ?? '')}
-      {@const gid = g?.id ?? ''}
-      {@const ps = pinsIn(s, gid)}
-      <section class="ich-sec ql-sec" data-quick-group={gid || 'none'} aria-labelledby={`ql-h-${gid || 'none'}`}>
-        {#if g}
-          <GroupActions name={gName(g)} count={ps.length} renameExplain={t('only the name changes')} deleteExplain={t('the pins stay')} deleteAsk="" allowEmpty={!!g.std} onrename={(v) => rename(g, v)} ondelete={() => (deleting = g)}>
-            <h2 id={`ql-h-${gid}`}>{gName(g)}</h2><p class="ich-hs">{tn(ps.length, '{n} pin', '{n} pins')}</p>
-          </GroupActions>
-        {:else}
-          <div class="ich-h"><div><h2 id="ql-h-none">{gName(g)}</h2><p class="ich-hs">{tn(ps.length, '{n} pin', '{n} pins')}</p></div></div>
-        {/if}
-        {#if ps.length}
-          <ul class="card ich-list ql-list" use:sortable={{ onmove: (a, b) => move(gid, a, b), off: !editing, row: ':scope > li.ql-row' }}>
-            {#each ps as p, i (p.id)}
-              {@const f = FEATURE[p.feature]}
-              <li data-sort-id={p.id} data-quick-pin={p.feature || null} data-quick-view={p.feature ? null : p.href} class="ql-row">
-                {#if editing}<SortGrip name={pinLabel(p, t)} onstep={(d) => move(gid, i, i + d)} />{/if}
-                <button type="button" class="ql-a" onclick={() => go(p)}>
-                  <span class="ql-m"><b>{pinLabel(p, t)}</b>{#if p.note}<i data-quick-note>{p.note}</i>{/if}<small>{f ? (p.name ? t(f.title) : t(FEATURE_GROUPS.find((x) => x.key === f.group)?.label ?? '')) : p.name ? p.title : t('View with its filter')}</small></span>
-                  {#if !editing}<ChevronRight size={20} aria-hidden="true" />{/if}
-                </button>
-                {#if editing}
-                  <button type="button" class="btn sm" aria-label={t('Change name and note of «{name}»', { name: pinLabel(p, t) })} aria-expanded={open === p.id} onclick={() => (open = open === p.id ? null : p.id)}><Pencil size={16} aria-hidden="true" /></button>
-                  <button type="button" class="btn sm" aria-label={t('Unpin «{name}»', { name: pinLabel(p, t) })} onclick={() => unpin(p)}><Trash2 size={16} aria-hidden="true" /></button>
-                  <SortArrows name={pinLabel(p, t)} {i} n={ps.length} onstep={(d) => move(gid, i, i + d)} />
-                {/if}
-              </li>
-              {#if editing && open === p.id}
-                <li class="ql-edit">
-                  <form class="ql-form" onsubmit={(e) => saveText(p, e)} data-quick-edit>
-                    <label class="tool-field"><span>{t('Name')}</span><input class="tool-input" name="name" value={p.name} placeholder={f ? t(f.title) : p.title} maxlength="60" autocomplete="off" /></label>
-                    <label class="tool-field"><span>{t('Note')}</span><input class="tool-input" name="note" value={p.note} placeholder={t('e.g. before every ski tour')} maxlength="120" autocomplete="off" /></label>
-                    <label class="tool-field"><span>{t('Group')}</span>
-                      <select class="tool-input" value={gid} onchange={(e) => regroup(p, e.currentTarget.value)}>
-                        {#each s.groups as x (x.id)}<option value={x.id}>{gName(x)}</option>{/each}
-                        <option value="">{t('Without a group|quick')}</option>
-                      </select>
-                    </label>
-                    <div class="tool-row"><button type="submit" class="btn hi">{t('Save')}</button><button type="button" class="btn" onclick={() => (open = null)}>{t('Discard')}</button></div>
-                    <p class="tool-muted">{t('An empty name brings back the name of the function.')}</p>
-                  </form>
-                </li>
-              {/if}
-            {/each}
-          </ul>
-        {:else}
-          <p class="tool-muted">{t('No pins in this group yet.')}</p>
-        {/if}
-      </section>
-    {/each}
-  </Cols>
+  <FavList {s} change={change} {go} {editing} />
 
-  {#if newGroupOpen}
-    <form class="tool-row ql-newg" onsubmit={newGroup}>
-      <label class="tool-field ql-gname"><span>{t('Name of the new group')}</span><input class="tool-input" bind:value={groupText} autocomplete="off" /></label>
-      <button type="submit" class="btn hi" disabled={!groupText.trim()}>{t('Add')}</button>
-      <button type="button" class="btn btn-link" onclick={() => (newGroupOpen = false)}>{t('Cancel')}</button>
-    </form>
-  {:else}
-    <div class="tool-row"><button type="button" class="btn" onclick={() => (newGroupOpen = true)}><Plus size={16} aria-hidden="true" />{t('New group')}</button></div>
+  <!-- «Favoriten verlässlich» (Noah «4a» 06.12.2026): at most ONE quiet suggestion, under the list: a page you open often, else a pin not opened for 30 days -->
+  {#if suggest}
+    <p class="ql-quiet" role="status" data-quick-suggest={suggest.href}>
+      <span>{t('You often open «{name}». Pin it here?', { name: suggest.title })}</span>
+      <button type="button" class="btn sm hi" onclick={() => pinView(suggest)}><Plus size={16} aria-hidden="true" />{t('Pin|quick')}</button>
+      <button type="button" class="btn sm" onclick={() => noThanks(suggest)}>{t('No, thanks')}</button>
+    </p>
+  {:else if stale && !editing}
+    <p class="ql-quiet" role="status" data-quick-stale={stale.id}>
+      <span>{t('You have not opened «{name}» for 30 days. Unpin it?', { name: pinLabel(stale, t) })}</span>
+      <button type="button" class="btn sm" onclick={() => unpin(stale)}>{t('Unpin|quick')}</button>
+      <button type="button" class="btn sm" onclick={() => keep(stale)}>{t('Keep|quick')}</button>
+    </p>
   {/if}
 
   <div class="ql-foot">
@@ -278,9 +165,6 @@
     </label>
     <button type="button" class="btn btn-link" data-quick-tour onclick={() => startTour('quick')}><Play size={16} aria-hidden="true" />{t('Tour of Quick Links')}</button>
     <a href="#/features">{t('All {n} functions of the app', { n: FEATURES.length })} ›</a>
-    {#if other && other.pins.length}
-      <button type="button" class="btn btn-link" data-quick-takeover onclick={takeOver}><ArrowRightLeft size={16} aria-hidden="true" />{tn(other.pins.length, 'Take over the pins of {device} ({n} pin)', 'Take over the pins of {device} ({n} pins)', { device: there })}</button>
-    {/if}
   </div>
 
   {#if recent.length && !editing}
@@ -289,8 +173,8 @@
       <ul class="card ich-list ql-list">
         {#each recent as r (r.href)}
           <li class="ql-row">
-            <a class="ql-a" href={r.href}><span class="ql-m"><b>{r.title}</b><small>{r.href.includes('?') ? t('View with its filter') : t('Page|quick')}</small></span></a>
-            {#if isViewPinned(s, r.href)}<span class="ql-on"><Check size={16} aria-hidden="true" />{t('Pinned|quick')}</span>
+            <a class="ql-a" href={r.href}><span class="ql-m"><b>{r.title}</b><small>{wegText(r.href, t, r.href.includes('?') ? t('View with its filter') : t('Page|quick'))}</small></span></a>
+            {#if isFav(r.href)}<span class="ql-on"><Check size={16} aria-hidden="true" />{t('Pinned|quick')}</span>
             {:else}<button type="button" class="btn sm" aria-label={t('Pin «{name}»', { name: r.title })} onclick={() => pinView(r)}><Plus size={16} aria-hidden="true" />{t('Pin|quick')}</button>{/if}
           </li>
         {/each}
@@ -299,27 +183,10 @@
   {/if}
 </div>
 
-{#if deleting}
-  {@const g = deleting}
-  <GroupDeleteSheet
-    title={t('Delete group «{name}»?', { name: gName(g) })}
-    count={pinsIn(s, g.id).length}
-    what={(n) => tn(n, '{n} pin', '{n} pins')}
-    none={t('Without a group|quick')}
-    noneHint={t('The pins stay and show under «Without a group». No pin is deleted.')}
-    targets={s.groups.filter((x) => x.id !== g.id).map((x) => ({ id: x.id, name: gName(x) }))}
-    onconfirm={(to) => removeGroup(g, to)}
-    onclose={() => (deleting = null)}
-  />
-{/if}
-
 <style>
-  /* «Dichte» (Noah 01.12.2026 «3a»): forms and texts stay narrow, the groups of favourites use the whole width (Cols) */
-  .ql-page > :not(.ql-groups) {
+  /* «Dichte» (Noah 01.12.2026 «3a»): one list of favourites, as wide as running text */
+  .ql-page > :not(:global(.fl)) {
     max-width: var(--w-text);
-  }
-  .ql-dev {
-    margin: 0 0 var(--sp-3);
   }
   .ql-h2 {
     margin: 0 0 var(--sp-2);
@@ -377,9 +244,6 @@
     padding: 0 var(--sp-2) 0 0;
     min-width: 0;
   }
-  .ql-grow {
-    padding: 4px var(--sp-2);
-  }
   .ql-a {
     display: flex;
     align-items: center;
@@ -406,27 +270,9 @@
   }
   .ql-m b,
   .ql-m small,
-  .ql-m i {
-    overflow-wrap: break-word;
-  }
   .ql-m small {
     color: var(--ink-2);
     font-size: var(--fs-small);
-  }
-  .ql-m i {
-    font-style: normal;
-    color: var(--accent, var(--ok));
-    font-size: var(--fs-small);
-  }
-  .ql-edit {
-    padding: var(--sp-2) var(--sp-3) var(--sp-3);
-  }
-  .ql-form {
-    display: grid;
-    gap: var(--sp-2);
-  }
-  .ql-gname {
-    flex: 1 1 220px;
   }
   .ql-foot {
     display: grid;
@@ -434,17 +280,16 @@
     gap: var(--sp-2);
     margin: var(--sp-4) 0;
   }
-  .ql-tip {
-    display: grid;
+  .ql-quiet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--sp-2);
-    padding: var(--sp-3) var(--sp-4);
-    margin: 0 0 var(--sp-4);
-    border-radius: var(--r-md, 12px);
-    background: var(--paper-2);
-    max-width: 640px;
+    margin: var(--sp-3) 0 0;
+    color: var(--ink-2);
   }
-  .ql-tip p {
-    margin: 0;
+  .ql-quiet span {
+    flex: 1 1 100%;
   }
   .ql-marks {
     justify-self: stretch;

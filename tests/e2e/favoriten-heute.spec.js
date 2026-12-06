@@ -20,12 +20,12 @@ test('Heute: the favourites tile stands under the habits, the window «All» ren
   await tile.locator('[data-pins-all]').click();
   const win = page.locator('[data-fav-all]');
   await expect(win).toBeVisible();
-  const groups = win.locator('[data-fav-group]');
-  expect(await groups.count()).toBeGreaterThan(1);
+  // one list; the groups are filter chips (Noah «2a» 06.12.2026)
+  expect(await win.locator('[data-fav-chip]').count()).toBeGreaterThan(1);
   const n = await win.locator('[data-fav-row]').count();
 
   // take the first favourite out with its star, then Undo
-  await win.locator('.fa-star').first().click();
+  await win.locator('.fl-star').first().click();
   await expect(win.locator('[data-fav-row]')).toHaveCount(n - 1);
   await page.getByRole('button', { name: T('Undo') }).first().click();
   await expect(win.locator('[data-fav-row]')).toHaveCount(n);
@@ -36,12 +36,14 @@ test('Heute: the favourites tile stands under the habits, the window «All» ren
   await first.locator('.sort-ar').nth(1).click();
   await expect(win.locator('[data-fav-row]').nth(1)).toHaveAttribute('data-fav-row', id);
 
-  // a new group lands in the window
+  // a new group lands in the care of the groups
+  await win.locator('[data-fav-manage]').click();
+  const groups = win.locator('[data-fav-groups] [data-quick-group]');
   const before = await groups.count();
   await win.locator('[data-fav-newgroup]').click();
-  await win.locator('.fa-input').fill('Weekend');
+  await win.getByLabel(T('Name of the new group')).fill('Weekend');
   await win.getByRole('button', { name: T('Add'), exact: true }).click();
-  await expect(win.locator('[data-fav-group]')).toHaveCount(before + 1);
+  await expect(groups).toHaveCount(before + 1);
 
   await win.locator('[data-fav-done]').click();
   await expect(win).toHaveCount(0);

@@ -15,6 +15,9 @@ export const ITEM_PLACES = [
   // the own words of the tiles of Aktiv and Meditation: the page holds the tile, ui/OwnWords.svelte holds the verbs
   { name: 'Own words of the suggestion in Aktiv', file: 'src/pages/flow/Activity.svelte', marker: 'OwnWords', verbs: [] },
   { name: 'Own words of the suggestion in Meditation', file: 'src/pages/flow/MedMore.svelte', marker: 'OwnWords', verbs: [] },
+  // Favoriten (Noah «1-5a» 06.12.2026): one list; every row has the one menu, the page holds the list
+  { name: 'Favourites list (rows with the menu)', file: 'src/lib/quick/FavList.svelte', marker: 'ItemMenu', verbs: ['rename', 'move', 'remove'] },
+  { name: 'Favourites (the page)', file: 'src/pages/Quick.svelte', marker: 'FavList', verbs: [] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
 ];
 

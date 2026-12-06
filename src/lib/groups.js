@@ -49,7 +49,7 @@ export const GROUP_PLACES = [
   { name: 'Groups of the kept weeks', file: 'src/lib/training/plans/WeekSaved.svelte' }, // «Training verbessern» 11 (Noah «1a 2a 3a 4a»)
   { name: 'Groups of the whole picture', file: 'src/lib/kurse/Verteilung.svelte' }, // «Kursblick» Verteilung (Noah 23.11.2026): gold, stocks, bonds, crypto … with a goal each
   { name: 'Groups of the markets', file: 'src/lib/kurse/Maerkte.svelte' }, // «Kursblick» Märkte (Noah 22.11.2026): the titles the person follows
-  { name: 'Groups of the Quick Links', file: 'src/pages/Quick.svelte' }, // «Quick Links» (Noah 28.10.2026 «5a») // «Bereiche anpassen» (Noah 27.10.2026 «2a»): hidden, not deleted
+  { name: 'Groups of the Quick Links', file: 'src/lib/quick/FavList.svelte' }, // «Quick Links» (Noah 28.10.2026 «5a») // «Bereiche anpassen» (Noah 27.10.2026 «2a»): hidden, not deleted
 ];
 
 /** The items of category `from` moved to `to` (only the ones that change). */

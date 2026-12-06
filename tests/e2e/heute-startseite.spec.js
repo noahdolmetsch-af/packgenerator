@@ -138,7 +138,7 @@ test('lubed right on Today, with Undo; a function tile opens its page', async ({
   // «Heute neu» A (0.165.0): «Note» is one of the 8 shortcuts
   // «Schnell öffnen» (Noah 01.11.2026 «5a»): a pin opens its page
   await page.locator('[data-pins-tile] [data-pins-all]').click();
-  await page.locator('[data-fav-all] [data-fav-row="f.heatmap"] .fa-go').click();
+  await page.locator('[data-fav-all] [data-fav-row="f.heatmap"] .fl-go').click();
   await expect(page).not.toHaveURL(/#\/?$/);
 });
 

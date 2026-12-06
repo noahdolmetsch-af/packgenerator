@@ -1,8 +1,8 @@
 <script>
   /**
    * «Favoriten» (Noah 27.11.2026 «1-5a»): the pin is a star now («Quick Links» step 2, Noah 28.10.2026 «1a 2a»): the small star at the top right of every card,
-   * table and tab that is a function of the catalogue. A tap pins it into the Quick Links of this device
-   * (into the first group), a second tap unpins it; both with Undo. The first note says what the pin does.
+   * table and tab that is a function of the catalogue. A tap pins it as the first of the favourites (the one list of the phone and the
+   * computer, Noah «1a» 06.12.2026), a second tap unpins it; both with Undo. The first note says what the pin does.
    *
    * The pins sit in their own layer above the page, so no page needs its own code: the functions whose home
    * is this page (heimat.js) are found by their title, as tests/e2e/heimat.spec.js does. A pin only sits
@@ -13,7 +13,8 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { FEATURE } from '../features.js';
-  import { QUICK_KEYS, deviceKind, cleanQuick, isPinned, addPin, isViewPinned, addView, removeView } from './quicklinks.js';
+  import { deviceKind, isPinned, addPin, isViewPinned, addView, removeView } from './quicklinks.js';
+  import { readQuick, saveQuick, shareQuick } from './store.js';
   import { MARK_KEYS, placePin, titleRowPin } from './pinmarks.js';
   import { findCards } from './findcard.js';
   import { USAGE_KEYS, cleanUsage, recordVisit, usePin, pinsAt } from './usage.js';
@@ -23,7 +24,6 @@
 
   let { hash = '' } = $props();
 
-  const KEY = QUICK_KEYS[deviceKind()];
   const USED = USAGE_KEYS[deviceKind()];
   let s = $state(null);
   let on = $state(false);
@@ -33,9 +33,10 @@
   let layer = $state(null);
 
   $effect(() => {
-    const sub = liveQuery(() => db.settings.bulkGet([KEY, MARK_KEYS.on, MARK_KEYS.hint])).subscribe({
+    shareQuick(); // once: the lists of the phone and the computer of earlier versions become the one list
+    const sub = liveQuery(async () => [await readQuick(), ...(await db.settings.bulkGet([MARK_KEYS.on, MARK_KEYS.hint]))]).subscribe({
       next: ([mine, onRec, hint]) => {
-        s = cleanQuick(mine?.value);
+        s = mine;
         on = onRec?.value !== false;
         hintSeen = !!hint?.value;
       },
@@ -227,7 +228,7 @@
     return pinned ? t('«{name}» is in your Quick Links. A tap takes it out.', { name }) : t('Pin «{name}» to Quick Links', { name });
   }
 
-  const save = (v) => db.settings.put({ key: KEY, value: JSON.parse(JSON.stringify(v)) });
+  const save = saveQuick;
   async function toggle(m) {
     const before = $state.snapshot(s);
     if (m.view) {
@@ -235,7 +236,7 @@
         await save(removeView(s, m.view));
         offerDone(t('«{name}» unpinned.', { name: m.viewTitle }), () => save(before));
       } else {
-        await save(addView(s, m.view, m.viewTitle, s.groups[0]?.id ?? '', localDay()));
+        await save(addView(s, m.view, m.viewTitle, '', localDay()));
         offerDone(t('This view of «{name}» is in your Quick Links, with its filter.', { name: m.viewTitle }), () => save(before));
       }
       return;
@@ -246,7 +247,7 @@
       await save({ ...s, pins: s.pins.filter((p) => p.feature !== id) });
       offerDone(t('«{name}» unpinned.', { name }), () => save(before));
     } else {
-      await save(addPin(s, id, s.groups[0]?.id ?? '', localDay()));
+      await save(addPin(s, id, '', localDay()));
       // the first time the note says what the pin does (Noah «2a»: explain where users could get lost)
       const text = hintSeen ? t('«{name}» is in your Quick Links.', { name }) : t('«{name}» is in your Quick Links. A tap there brings you right back here.', { name });
       offerDone(text, () => save(before));

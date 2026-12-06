@@ -7,23 +7,18 @@
    * href: the address of the page, title: the name it gets in the list.
    */
   import { Star } from '@lucide/svelte';
-  import { liveQuery } from 'dexie';
-  import { db } from '../db.js';
-  import { QUICK_KEYS, deviceKind, cleanQuick, isViewPinned, addView, removeView } from './quicklinks.js';
+  import { watchQuick, saveQuick } from './store.js';
+  import { isViewPinned, addView, removeView } from './quicklinks.js';
   import { localDay } from '../localday.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { t } from '../i18n.svelte.js';
 
   let { href, title } = $props();
 
-  const KEY = QUICK_KEYS[deviceKind()];
   let s = $state(null);
-  $effect(() => {
-    const sub = liveQuery(() => db.settings.get(KEY)).subscribe({ next: (rec) => (s = cleanQuick(rec?.value)), error: () => {} });
-    return () => sub.unsubscribe();
-  });
+  $effect(() => watchQuick((rec) => (s = rec)));
   const pinned = $derived(!!s && isViewPinned(s, href));
-  const save = (v) => db.settings.put({ key: KEY, value: JSON.parse(JSON.stringify(v)) });
+  const save = saveQuick;
 
   async function toggle() {
     if (!s) return;
@@ -32,7 +27,7 @@
       await save(removeView(before, href));
       offerDone(t('«{name}» is no favourite any more.', { name: title }), () => save(before));
     } else {
-      await save(addView(before, href, title, before.groups[0]?.id ?? '', localDay()));
+      await save(addView(before, href, title, '', localDay()));
       offerDone(t('«{name}» is a favourite now. You find it on Heute and in the search.', { name: title }), () => save(before));
     }
   }

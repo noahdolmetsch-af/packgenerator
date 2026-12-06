@@ -36,7 +36,8 @@
   import { spokenCommand, looksLikeQuestion } from '../suche/logic.js';
   import { localDay } from '../localday.js';
   // «Zuletzt geöffnet» in der Suche (Noah 05.11.2026 «7a»): the last pages this device opened, from Quick Links' count
-  import { deviceKind, QUICK_KEYS, cleanQuick } from '../quick/quicklinks.js';
+  import { deviceKind } from '../quick/quicklinks.js';
+  import { watchQuick } from '../quick/store.js';
   // «Stern an Packseite und Tour, Suche mit Favoriten» (Noah 29.11.2026 «b»): the empty search shows the favourites first, then the pages opened lately
   import { favCards, favTotal } from '../quick/favcards.js';
   import { USAGE_KEYS, cleanUsage, recentPlaces, forgetVisits } from '../quick/usage.js';
@@ -107,12 +108,8 @@
   });
   // the page you are on is left out; the list is read when the search opens
   const places = $derived(recentPlaces(used, open || focused ? location.hash : '', 5));
-  const QUICK = QUICK_KEYS[deviceKind()];
   let favs = $state(null);
-  $effect(() => {
-    const sub = liveQuery(() => db.settings.get(QUICK)).subscribe({ next: (rec) => (favs = cleanQuick(rec?.value)), error: () => {} });
-    return () => sub.unsubscribe();
-  });
+  $effect(() => watchQuick((rec) => (favs = rec)));
   // the first five favourites, as on Heute; a tour says when it is
   const favRows = $derived(favs && (open || focused) ? favCards(favs, t, 5, { trips: $all?.trips ?? [], today: localDay() }) : []);
   /** A favourite of a function opens it (like the card on Heute); a view is a link. */
