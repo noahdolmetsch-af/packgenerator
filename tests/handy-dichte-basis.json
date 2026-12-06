@@ -1,0 +1,162 @@
+{
+  "#/@390": {
+    "woerter": 65,
+    "leer": 0.242,
+    "halb": 0.308
+  },
+  "#/week@390": {
+    "woerter": 77,
+    "leer": 0.275,
+    "halb": 0.308
+  },
+  "#/trips@390": {
+    "woerter": 92,
+    "leer": 0.082,
+    "halb": 0.143
+  },
+  "#/auswerten@390": {
+    "woerter": 65,
+    "leer": 0.401,
+    "halb": 0.242
+  },
+  "#/bikes@390": {
+    "woerter": 143,
+    "leer": 0.154,
+    "halb": 0.066
+  },
+  "#/quick@390": {
+    "woerter": 69,
+    "leer": 0.154,
+    "halb": 0.088
+  },
+  "#/pack@390": {
+    "woerter": 97,
+    "leer": 0.143,
+    "halb": 0.159
+  },
+  "#/gear@390": {
+    "woerter": 118,
+    "leer": 0.165,
+    "halb": 0.181
+  },
+  "#/me@390": {
+    "woerter": 80,
+    "leer": 0.225,
+    "halb": 0.302
+  },
+  "#/flow@390": {
+    "woerter": 49,
+    "leer": 0.198,
+    "halb": 0.132
+  },
+  "#/wetter@390": {
+    "woerter": 69,
+    "leer": 0.203,
+    "halb": 0.247
+  },
+  "#/me/phone@390": {
+    "woerter": 60,
+    "leer": 0.242,
+    "halb": 0.599
+  },
+  "#/debrief/tourenpass@390": {
+    "woerter": 73,
+    "leer": 0.198,
+    "halb": 0.302
+  },
+  "#/me/tennis@390": {
+    "woerter": 54,
+    "leer": 0.264,
+    "halb": 0.473
+  },
+  "#/blocks@390": {
+    "woerter": 92,
+    "leer": 0.231,
+    "halb": 0.44
+  },
+  "#/bikes?tab=care&view=inspect@390": {
+    "woerter": 94,
+    "leer": 0.313,
+    "halb": 0.418
+  },
+  "#/@330": {
+    "woerter": 57,
+    "leer": 0.22,
+    "halb": 0.132
+  },
+  "#/week@330": {
+    "woerter": 77,
+    "leer": 0.253,
+    "halb": 0.137
+  },
+  "#/trips@330": {
+    "woerter": 77,
+    "leer": 0.093,
+    "halb": 0.22
+  },
+  "#/auswerten@330": {
+    "woerter": 64,
+    "leer": 0.385,
+    "halb": 0.154
+  },
+  "#/bikes@330": {
+    "woerter": 106,
+    "leer": 0.176,
+    "halb": 0.11
+  },
+  "#/quick@330": {
+    "woerter": 61,
+    "leer": 0.17,
+    "halb": 0.214
+  },
+  "#/pack@330": {
+    "woerter": 96,
+    "leer": 0.143,
+    "halb": 0.187
+  },
+  "#/gear@330": {
+    "woerter": 116,
+    "leer": 0.176,
+    "halb": 0.126
+  },
+  "#/me@330": {
+    "woerter": 70,
+    "leer": 0.231,
+    "halb": 0.335
+  },
+  "#/flow@330": {
+    "woerter": 49,
+    "leer": 0.209,
+    "halb": 0.099
+  },
+  "#/wetter@330": {
+    "woerter": 66,
+    "leer": 0.198,
+    "halb": 0.247
+  },
+  "#/me/phone@330": {
+    "woerter": 60,
+    "leer": 0.242,
+    "halb": 0.489
+  },
+  "#/debrief/tourenpass@330": {
+    "woerter": 63,
+    "leer": 0.17,
+    "halb": 0.247
+  },
+  "#/me/tennis@330": {
+    "woerter": 50,
+    "leer": 0.22,
+    "halb": 0.269
+  },
+  "#/blocks@330": {
+    "woerter": 81,
+    "leer": 0.236,
+    "halb": 0.33
+  },
+  "#/bikes?tab=care&view=inspect@330": {
+    "woerter": 87,
+    "leer": 0.319,
+    "halb": 0.39
+  }
+}
