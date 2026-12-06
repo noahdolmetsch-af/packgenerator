@@ -47,6 +47,18 @@ describe('challengeKurs', () => {
   it('is behind only when the rest no longer fits into the day', () => {
     expect(challengeKurs(st(), 23 * 60 + 40)).toEqual({ state: 'behind', left: 35 });
   });
+  // Noah «Weiter» 06.12.2026 (Gesamtklicktest B4): «On course» only when the forecast reaches all days
+  it('is on course with a forecast only when the pace reaches all days', () => {
+    expect(challengeKurs(st({ doneN: 10, missed: 0, total: 40 }), 17 * 60)).toEqual({ state: 'ok', left: 35 });
+  });
+  it('is a little behind when the forecast falls short, early in the day too, and says it is the pace', () => {
+    expect(challengeKurs(st({ doneN: 9, missed: 1, total: 40 }), 10 * 60)).toEqual({ state: 'behind', left: 35, pace: true }); // 36 of 40
+    expect(challengeKurs(st({ doneN: 2, missed: 12, total: 40 }), 10 * 60)).toEqual({ state: 'behind', left: 35, pace: true }); // 2 of 14 days: not «On course»
+  });
+  it('keeps the day rule before the forecast exists, and a reached today stays «done»', () => {
+    expect(challengeKurs(st({ doneN: 1, missed: 1, total: 40 }), 10 * 60)).toEqual({ state: 'ok', left: 35 });
+    expect(challengeKurs(st({ doneN: 2, missed: 12, total: 40, today: { left: 0, done: true } }), 10 * 60)).toEqual({ state: 'done', left: 0 });
+  });
 });
 
 describe('challengeForecast', () => {
