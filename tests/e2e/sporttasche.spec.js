@@ -68,7 +68,7 @@ test('Sporttasche: the reminder on Heute, pack the bag, often forgotten, switch 
   await expect(rem).toContainText(T('Tomorrow {name} {time}: pack the bag', { name: 'Yoga', time: '07:00' }));
   await rem.click();
   await expect(page).toHaveURL(/#\/flow\/bags\?b=bag-yoga$/);
-  await expect(page.locator('nav.psubs a[data-sub="sports"]')).toHaveAttribute('aria-current', 'page'); // «Aktiv neu»: the sport bag belongs to «Meine Sportarten» (since V4a a chip under Training)
+  await expect(page.locator('nav.psubs a[data-sub="sports"], .side .tabs a[data-sub="sports"]')).toHaveAttribute('aria-current', 'page'); // «Aktiv neu»: the sport bag belongs to «Meine Sportarten» (since V4a a chip under Training)
   await expect(main.getByRole('heading', { level: 1, name: T('Sport bag') })).toBeVisible(); // «Ein Kopf für Aktiv»: Titel zuerst, keine Kachelreihe darüber
   await expect(main.locator('[data-more]')).toHaveCount(0);
   const bag = main.locator('[data-open-bag="bag-yoga"]');
