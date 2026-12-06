@@ -15,7 +15,7 @@ import { shiftDay, mondayOf, isoWeek, zoneSecs, doneBy, hmm } from './training.j
 import { flowStates } from './flow.js';
 import { weekGoals } from './flowweek.js';
 import { loadsOf } from './training/week/weeks.js';
-import { weekCalc } from './weekcalc.js';
+import { weekCalc, moveLog } from './weekcalc.js';
 
 /** The two «Wi gaht's?» questions the strip shows (abfragen.js), and their field in the old daily check. */
 export const SLEEP_Q = 'erholung.schlaf';
@@ -144,9 +144,10 @@ function kindsByDay({ acts = [], log = [], flowActs = [], tripDays = [] }) {
   const add = (d, k) => (by.get(d) ?? by.set(d, new Set()).get(d)).add(k);
   for (const a of acts) if (a.day) add(a.day, 'train');
   for (const d of tripDays) add(d, 'train');
+  const own = new Set(moveLog(log, flowActs)); // daily habits are no training day (the same rule as the numbers, Noah 05.12.2026 «1a»)
   for (const e of log) {
     const r = ring.get(e.actId);
-    if (r === 'move') add(e.day, 'train');
+    if (r === 'move') own.has(e) && add(e.day, 'train');
     else if (r === 'rest') add(e.day, 'rest');
     else if (r === 'mind') add(e.day, 'mind');
   }
@@ -284,12 +285,13 @@ export function weekHighs(acts = [], monday) {
  *   running  the shown week is not over: only what is usual, no «quiet week»
  * plan: the sessions already planned for the week after. → { key, hours, plan: { n, mins } } or null without any activity.
  */
-export function weekAhead(acts = [], sessions = [], monday, today = null) {
+export function weekAhead(acts = [], sessions = [], monday, today = null, secsOfWeek = null) {
   const ms = Array.from({ length: USUAL_WEEKS }, (_, i) => shiftDay(monday, (i - USUAL_WEEKS + 1) * 7));
   const loads = loadsOf(acts);
   const sum = (m, f) => acts.filter((a) => inWeek(a.day, m)).reduce((s, a) => s + f(a), 0);
   const byLoad = ms.map((m) => sum(m, (a) => loads.get(a.id) ?? 0));
-  const bySecs = ms.map((m) => sum(m, (a) => Number(a.movingS) || 0));
+  // secsOfWeek: the time of a week from the shared calculation (weekcalc.js), so «your usual week» says the same here as in the numbers above (Noah 05.12.2026 «1a»)
+  const bySecs = ms.map((m) => (secsOfWeek ? secsOfWeek(m) : sum(m, (a) => Number(a.movingS) || 0)));
   const series = byLoad.some((x) => x > 0) ? byLoad : bySecs;
   if (!series.some((x) => x > 0)) return null;
   const next = shiftDay(monday, 7);

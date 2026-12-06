@@ -28,8 +28,9 @@
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte';
-  import { period, enterPage } from '../lib/flow/zeitraum.svelte.js';
-  import { rangeOf, labelOf } from '../lib/flow/zeitraum.js';
+  import { period, enterPage, setPeriod } from '../lib/flow/zeitraum.svelte.js';
+  import { rangeOf, labelOf, mondayOf } from '../lib/flow/zeitraum.js';
+  import { addDays } from '../lib/health.js';
   import { db } from '../lib/db.js';
   import { loadTable } from '../lib/messwerte-data.js';
   import { einheiten, looseLabel } from '../lib/flow/einheiten.js';
@@ -38,11 +39,16 @@
   import { USUAL_KEY, usualMap } from '../lib/flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { training, windowOf, totals, bySport, colourOf, grainOf, buckets } from '../lib/flow/sportjahr.js';
-  import { prevRange, changePct, periodRecovery, longest } from '../lib/auswerten/woche.js';
+  import { prevRange, periodRecovery, longest } from '../lib/auswerten/woche.js';
   import { shown } from '../lib/messwerte.js';
   import { PART_NAMES } from '../lib/flow/form/words.js';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
+  import { hmm } from '../lib/training.js';
+  import { zusIds } from '../lib/flow/doppelt-ticks.js';
+  import { trenneTicks } from '../lib/flow/trennen.js';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
+  import { moveLog } from '../lib/weekcalc.js'; // the same rule as the week card and the Wochenrückblick
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
   import { hoursMin } from '../lib/charts/exact.js';
   import { sportColour, OTHER } from '../lib/charts/sportcolors.js';
@@ -51,7 +57,8 @@
   import '../lib/ich/ich.css';
 
   enterPage('woche');
-  /* the week of the Wochenrückblick below the report: ?w=<day> of the address (‹ › change it) */
+  /* ONE switch for the page (Noah 05.12.2026 «3a»): the period under the title. The week of «This week» on top follows it (in the mode Week; in the other
+     modes it is the running week). An address that names a week (?w=<day>, «Back to the week in review») sets the period to that week. */
   const readParams = () => new URLSearchParams((location.hash.split('?')[1] ?? '').replace(/#.*$/, ''));
   let rparams = $state(readParams());
   $effect(() => {
@@ -59,18 +66,23 @@
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   });
-  // an address that names a week (?w=<day>, «Back to the week in review») wants the Wochenrückblick open
-  $effect(() => {
-    if (rparams.has('w')) setCardOpen('wo:rueckblick', true);
-  });
   const today = localDay();
+  $effect(() => {
+    const w = rparams.get('w');
+    if (!w || !/^\d{4}-\d{2}-\d{2}$/.test(w)) return;
+    const mon = mondayOf(w);
+    let back = 0;
+    for (let m = mondayOf(today); m > mon && back < 400; m = addDays(m, -7)) back += 1;
+    setPeriod({ mode: 'week', back });
+  });
+  const rvMonday = $derived(period.mode === 'week' ? rangeOf(period, today).from : mondayOf(today));
   const q = liveQuery(async () => {
     const [log, activities, acts, usual, ticks, table, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
     // health: the watch's own workouts, for «Garmin gegen Fitbit» and for the units (Noah «Auswerten ebenfalls» 30.11.2026)
     return { log, activities, acts, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, table, health, feel, watch: watchUnits({ rows: health, activities, acts, log, declined, value: feel }) };
   });
   const d = $derived($q);
-  const units = $derived(d ? training(einheiten({ log: d.log, activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
+  const units = $derived(d ? training(einheiten({ log: moveLog(d.log, d.acts), activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
 
   const mode = $derived(period.mode);
   const win = $derived(windowOf(rangeOf(period, today), units, today));
@@ -90,6 +102,7 @@
     const h = m / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
   };
+  const hm = (m) => hmm(m * 60); // hours and minutes in one notation (2:36), as in the Wochenrückblick (Noah 05.12.2026, Paket 4)
   const dayTxt = (day, o) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const nameOf = (r) => {
     const act = r.actId ? d?.acts.find((a) => a.id === r.actId) : null;
@@ -100,11 +113,10 @@
   const legend = $derived([...rows.filter((r) => colours.get(r.sport) !== 'other').map((r) => ({ key: r.sport, name: names.get(r.sport), color: colour(r.sport) })), ...(rows.some((r) => colours.get(r.sport) === 'other') ? [{ key: 'other', name: t('Others'), color: OTHER }] : [])]);
 
   /* the sentence over the numbers, and the period before in one line */
-  const change = $derived(totBefore ? changePct(tot.mins, totBefore.mins) : null);
   const beforeLine = $derived(
     !totBefore || !(totBefore.mins > 0)
       ? ''
-      : t('The period before: {h} h in {n} units ({p}).', { h: hrs(totBefore.mins), n: num(totBefore.n), p: change === 0 ? '±0 %' : `${change > 0 ? '+' : '−'}${Math.abs(change)} %` }),
+      : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
   );
 
   const bucketTitle = (b) => (grain === 'day' ? dayTxt(b.from, { weekday: 'short', day: 'numeric', month: 'short' }) : grain === 'month' ? dayTxt(b.from, { month: 'long', year: 'numeric' }) : b.key);
@@ -142,6 +154,11 @@
   const PLACE = { below: 'Lower than usual for you', usual: 'Usual for you', above: 'Higher than usual for you' };
 
   const top = $derived(longest(inWin, 3));
+  /** «Trennen»: the ticks that were merged count as separate sessions again; Undo marks them as merged once more. */
+  async function trenne(u) {
+    const undo = await trenneTicks(db, zusIds(u));
+    offerDone(t('Counted as separate sessions again.'), undo);
+  }
 </script>
 
 <div class="wo" data-page="auswerten-woche">
@@ -151,99 +168,105 @@
   </header>
 
   <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
-  <QuickLinks label={t('On this page')} links={[
-    { key: 'day', jump: '[data-tagwoche]', label: t('Your day and your week') },
-    { key: 'ticks', jump: '[data-haken-verlauf]', card: 'wo:verlauf', label: t('Tick history') },
-    { key: 'stands', jump: '[data-haken-hinweise]', card: 'wo:hinweise', label: t('What stands out') },
-    { key: 'daytotal', jump: '[data-tagestotal]', card: 'wo:zeitraum', label: t('Day total') },
-    { key: 'weekvolume', jump: '[data-wochenpensum]', card: 'wo:zeitraum', label: t('Week volume') },
-    { key: 'report', jump: '[data-woche-report]', card: 'wo:zeitraum', label: t('Report|jump') },
+  <QuickLinks sticky label={t('On this page')} links={[
+    { key: 'week', jump: '[data-wochenrueckblick]', label: t('This week') },
+    { key: 'day', jump: '[data-tagwoche]', card: 'wo:mehr', label: t('Your day and your week') },
+    { key: 'ticks', jump: '[data-haken-verlauf]', card: ['wo:mehr', 'wo:verlauf'], label: t('Tick history') },
+    { key: 'stands', jump: '[data-haken-hinweise]', card: ['wo:mehr', 'wo:hinweise'], label: t('What stands out') },
+    { key: 'daytotal', jump: '[data-tagestotal]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Day total') },
+    { key: 'weekvolume', jump: '[data-wochenpensum]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Week volume') },
+    { key: 'report', jump: '[data-woche-report]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Report|jump') },
   ]} />
 
-  {#if d}
-    <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />
-    <UhrLang rows={d.health} value={d.feel} />
-    <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} keep>
-      <HakenZeitraum />
-      <HakenVerlauf acts={d.acts} log={d.log} {today} />
-    </CardFold>
-    <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
-      <HakenHinweise acts={d.acts} log={d.log} {today} />
-    </CardFold>
-    <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
-  {/if}
+  <!-- ONE period switch under the title (Noah 05.12.2026 «3a»); «This week» with the five numbers stands first, everything else sits behind «More on it» -->
+  <section class="card blk" aria-label={t('Period')} data-woche-period>
+    <PeriodBar {today} hint={false} />
+  </section>
 
-  <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} keep>
-    <section class="card blk" aria-label={t('Period')}>
-      <PeriodBar {today} hint={false} />
-    </section>
-    {#if d}
-      <TagesTotal {units} {today} />
-      <WochenPensum {units} {today} />
-    {/if}
+  {#await import('../lib/flow/WochenRueckblick.svelte') then m}
+    <m.default week={rvMonday}>
+      <!-- a recording of the watch that is too long to be real asks for an answer: it stays under «This week», above «More on it» -->
+      {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} />{/if}{/snippet}
+      {#snippet after()}
+          {#if d}
+            <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />
+            <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} keep>
+              <HakenZeitraum />
+              <HakenVerlauf acts={d.acts} log={d.log} {today} />
+            </CardFold>
+            <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
+              <HakenHinweise acts={d.acts} log={d.log} {today} />
+            </CardFold>
+            <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
+          {/if}
 
-  {#if !d}
-    <p class="hint" aria-live="polite">{t('Loading…')}</p>
-  {:else if !inWin.length}
-    <Empty icon={Dumbbell} title={t('Nothing in this period')} text={t('No unit of movement in this period. Tick a sport on Active or connect Strava, and your report fills itself.')} action={{ label: t('To Active'), href: '#/flow' }} />
-  {:else}
-    <section class="card blk" aria-labelledby="wo-h" data-woche-report>
-      <h2 id="wo-h" class="lead">{title ? `${title}: ` : ''}{t('{h} h in {n} units on {d} days', { h: hrs(tot.mins), n: num(tot.n), d: num(tot.days) })}</h2>
-      {#if beforeLine}<p class="det" data-woche-before>{beforeLine}</p>{/if}
-      <ul class="kpis">
-        <li><b class="num" data-woche-hours>{hrs(tot.mins)} h</b><small>{t('Time in motion')}</small></li>
-        <li><b class="num">{num(tot.n)}</b><small>{t('Units')}</small></li>
-        <li><b class="num">{num(tot.days)}</b><small>{t('Days with training')}</small></li>
-        <li><b class="num">{num(tot.sports)}</b><small>{t('Sports')}</small></li>
-      </ul>
-      {#if tot.nCa > 0}<p class="det">{tn(tot.nCa, 'For {n} unit the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', { h: hrs(tot.ca) })}</p>{/if}
-    </section>
+          <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} keep>
+            {#if d}
+              <TagesTotal {units} {today} />
+              <WochenPensum {units} {today} />
+            {/if}
 
-    <section class="card blk" aria-labelledby="wo-chart-h" data-woche-chart>
-      <h2 id="wo-chart-h" class="h2">{grain === 'month' ? t('Hours per month') : grain === 'year' ? t('Hours per year') : t('Hours per day')}</h2>
-      <p class="det">{t('by sport')}</p>
-      <BarChart sentences={sentencesOf(bars.map((b) => ({ label: bucketTitle(b), v: b.mins, none: noneOf(b) })), hoursMin)} id="woche" {cols} {readout} {table} unit="h" label={t('Hours by sport: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
-      <ul class="lg" data-woche-legend>
-        {#each legend as l (l.key)}<li><i style:background={l.color}></i>{l.name}</li>{/each}
-      </ul>
-    </section>
+          {#if !d}
+            <p class="hint" aria-live="polite">{t('Loading…')}</p>
+          {:else if !inWin.length}
+            <Empty icon={Dumbbell} title={t('Nothing in this period')} text={t('No unit of movement in this period. Tick a sport on Active or connect Strava, and your report fills itself.')} action={{ label: t('To Active'), href: '#/flow' }} />
+          {:else}
+            <section class="card blk" aria-labelledby="wo-h" data-woche-report>
+              <h2 id="wo-h" class="lead">{title ? `${title}: ` : ''}{t('{h} h in {n} units on {d} days', { h: hm(tot.mins), n: num(tot.n), d: num(tot.days) })}</h2>
+              {#if beforeLine}<p class="det" data-woche-before>{beforeLine}</p>{/if}
+              <ul class="kpis">
+                <li><b class="num" data-woche-hours>{hm(tot.mins)} h</b><small>{t('Time in motion')}</small></li>
+                <li><b class="num">{num(tot.n)}</b><small>{t('Units')}</small></li>
+                <li><b class="num">{num(tot.days)}</b><small>{t('Days with training')}</small></li>
+                <li><b class="num">{num(tot.sports)}</b><small>{t('Sports')}</small></li>
+              </ul>
+              {#if tot.nCa > 0}<p class="det">{tn(tot.nCa, 'For {n} unit the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', { h: hm(tot.ca) })}</p>{/if}
+            </section>
 
-    {#if recovery.length}
-      <section class="card blk" aria-labelledby="wo-rec-h" data-woche-recovery>
-        <h2 id="wo-rec-h" class="h2">{t('How you recovered')}</h2>
-        <p class="det">{t('The middle of the period against your own last 12 months. Observation, not a cause.')}</p>
-        <ul class="vals">
-          {#each recovery as r (r.key)}
-            <li data-value={r.key}>
-              <div class="tp"><b>{t(PART_NAMES[r.key])}</b><span class="v num">{val(r.key, r.median)}</span></div>
-              {#if r.normal}
-                <NormalBand normal={r.normal} value={r.median} label="{t(PART_NAMES[r.key])}: {r.place ? t(PLACE[r.place]) : ''}" />
-                <p class="det"><b data-place={r.place}>{r.place ? t(PLACE[r.place]) : ''}</b> · {t('Usual: {lo} to {hi}', { lo: shown(r.key, r.normal.q1, num), hi: shown(r.key, r.normal.q3, num) })} · {tn(r.n, '{n} day with a value', '{n} days with a value')}</p>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
+            <section class="card blk" aria-labelledby="wo-chart-h" data-woche-chart>
+              <h2 id="wo-chart-h" class="h2">{grain === 'month' ? t('Hours per month') : grain === 'year' ? t('Hours per year') : t('Hours per day')}</h2>
+              <p class="det">{t('by sport')}</p>
+              <BarChart sentences={sentencesOf(bars.map((b) => ({ label: bucketTitle(b), v: b.mins, none: noneOf(b) })), hoursMin)} id="woche" {cols} {readout} {table} unit="h" label={t('Hours by sport: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
+              <ul class="lg" data-woche-legend>
+                {#each legend as l (l.key)}<li><i style:background={l.color}></i>{l.name}</li>{/each}
+              </ul>
+            </section>
 
-    {#if top.length}
-      <section class="card blk" aria-labelledby="wo-top-h" data-woche-longest>
-        <h2 id="wo-top-h" class="h2">{t('The longest units')}</h2>
-        <ul class="top">
-          {#each top as u, i (`${u.day}-${i}`)}
-            <li><span>{dayTxt(u.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>{names.get(u.sport) ?? u.sport}</b><span class="num">{u.minQuelle === 'ca.' ? 'ca. ' : ''}{hoursMin(Number(u.min))}</span></li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-  {/if}
-  </CardFold>
+            {#if recovery.length && mode !== 'week'}
+              <!-- in the mode Week the same values stand once, in «Body this week» (one block, one calculation; Noah 05.12.2026 «1a») -->
+              <section class="card blk" aria-labelledby="wo-rec-h" data-woche-recovery>
+                <h2 id="wo-rec-h" class="h2">{t('How you recovered')}</h2>
+                <p class="det">{t('The mean per day of the period against your own last 12 months. Observation, not a cause.')}</p>
+                <ul class="vals">
+                  {#each recovery as r (r.key)}
+                    <li data-value={r.key}>
+                      <div class="tp"><b>{t(PART_NAMES[r.key])}</b><span class="v num">{val(r.key, r.mean)}</span></div>
+                      {#if r.normal}
+                        <NormalBand normal={r.normal} value={r.mean} label="{t(PART_NAMES[r.key])}: {r.place ? t(PLACE[r.place]) : ''}" />
+                        <p class="det"><b data-place={r.place}>{r.place ? t(PLACE[r.place]) : ''}</b> · {t('Usual: {lo} to {hi}', { lo: shown(r.key, r.normal.q1, num), hi: shown(r.key, r.normal.q3, num) })} · {tn(r.n, '{n} day with a value', '{n} days with a value')}</p>
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              </section>
+            {/if}
 
-  <!-- «Planen und Rückschau vereinen» 3a (Noah 27.11.2026 «1b 2b 3a 4a 5a»): the Wochenrückblick lives here now (was #/flow/review, which leads here);
-       its own week (‹ ›, ?w=<day>) is separate from the period of the report above. Loaded only when this page opens. -->
-  <CardFold id="wo:rueckblick" label={t('Week in review')} hint={t('Numbers, course and next week')} keep>
-    {#await import('../lib/flow/WochenRueckblick.svelte') then m}<m.default params={rparams} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
-  </CardFold>
+            {#if top.length}
+              <section class="card blk" aria-labelledby="wo-top-h" data-woche-longest>
+                <h2 id="wo-top-h" class="h2">{t('The longest units')}</h2>
+                <ul class="top">
+                  {#each top as u, i (`${u.day}-${i}`)}
+                    <li><span>{dayTxt(u.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>{names.get(u.sport) ?? u.sport}</b><span class="num">{u.minQuelle === 'ca.' ? 'ca. ' : ''}{hoursMin(Number(u.min))}</span>
+                      {#if u.zus?.length}<span class="zus" data-zus>{t('merged: {n} ticks within a few minutes', { n: u.zus.length + 1 })} <button type="button" class="btn btn-link" data-trennen onclick={() => trenne(u)}>{t('Separate')}</button></span>{/if}</li>
+                  {/each}
+                </ul>
+              </section>
+            {/if}
+          {/if}
+          </CardFold>
+      {/snippet}
+    </m.default>
+  {:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 
   <p class="old"><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/trips/rides">{t('Rides')} <ChevronRight size={14} aria-hidden="true" /></a><a href="#/flow">{t('Tick off today')} <ChevronRight size={14} aria-hidden="true" /></a></p>
 
@@ -373,6 +396,10 @@
     padding: 8px 0;
     border-top: 1px solid var(--line);
     font-size: var(--fs-small);
+  }
+  .zus {
+    grid-column: 2 / -1;
+    color: var(--ink-3);
   }
   .top li:first-child {
     border-top: 0;

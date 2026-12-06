@@ -5,6 +5,7 @@
    * their own too. It replaces the card «Erholung und Rituale» (its rows stay, now one group of this card). The numbers above
    * (hours, km, sessions) do not change. Only a look back, nothing is rated. The rules are pure (lib/flow/alle-woche.js).
    */
+  import { goalWords } from './zielworte.js';
   import { tn, t, num } from '../i18n.svelte.js';
   import { RING_WORDS } from './auswertung/words.js';
 
@@ -16,6 +17,12 @@
     { ring: 'move', set: week?.move, extra: loose },
     { ring: 'rest', set: week?.rest, extra: [] },
   ]);
+  /** «Goal: 3 a week», but «about 1 a month» for a goal under once a week (Noah 05.12.2026) */
+  const goalText = (g) => {
+    const w = goalWords(g);
+    if (!w) return '';
+    return w.kind === 'week' ? t('Goal: {n} a week', { n: num(w.n) }) : w.kind === 'every' ? t('Goal: every {n} weeks', { n: w.n }) : t('Goal: about {n} a month', { n: w.n });
+  };
 </script>
 
 {#if week}
@@ -32,7 +39,7 @@
                 <b class="num">{tn(r.n, '{n} time', '{n} times')}</b>
                 <small>
                   {#if r.n > 0}{tn(r.days, 'on {n} day', 'on {n} days')}{/if}
-                  {#if r.goal != null}{r.n > 0 ? ' · ' : ''}{t('Goal: {n} a week', { n: num(r.goal) })}{/if}
+                  {#if r.goal != null}{r.n > 0 ? ' · ' : ''}{goalText(r.goal)}{/if}
                   {#if r.measuredMin > 0}{' · '}{t('{n} min measured', { n: num(r.measuredMin) })}{/if}
                   {#if r.waiting > 0}{' · '}{t('{n} only from Strava, not counted yet', { n: r.waiting })}{/if}
                 </small>

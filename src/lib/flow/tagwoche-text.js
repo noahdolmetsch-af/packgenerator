@@ -30,7 +30,9 @@ export function tagwocheRows({ day, week, mix, pause, free, rhythm, year, nameOf
   }
   if (week) {
     const fmt = (v) => (week.by === 'min' ? mins(v) : daysTxt(v));
-    rows.push({ key: 'week', label: t('Week|tw'), text: t('This week so far: {cur}, {place} for these days (the last four weeks: about {mean}).', { cur: fmt(week.cur), place: t(WEEK_PLACE[week.kind]), mean: fmt(week.mean) }) });
+    // by minutes only the MEASURED time is compared (the estimate is never compared), so the line says so: the numbers of the report count the estimate too (Noah 05.12.2026 «1a»)
+    const key = week.by === 'min' ? 'This week so far, measured time only: {cur}, {place} for these days (the last four weeks: about {mean}).' : 'This week so far: {cur}, {place} for these days (the last four weeks: about {mean}).';
+    rows.push({ key: 'week', label: t('Week|tw'), text: t(key, { cur: fmt(week.cur), place: t(WEEK_PLACE[week.kind]), mean: fmt(week.mean) }) });
   }
   if (mix) {
     const parts = mix.kinds.map((k) => `${artName(k.id)} ${tn(k.days, '{n} day', '{n} days')}`);

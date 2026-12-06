@@ -1,7 +1,7 @@
 // Bereich: Auswerten und Analyse
-// «Auswerten › Woche kürzer» (Fund F-14 des täglichen Laufs, 01.12.2026; Noah «links besser als rechts»: only on the phone): after the card «Your day and your week» every card is one line
-// (Haken-Verlauf, Was auffällt, Zeitraum und Bericht, Wochenrückblick); a line opens its card, the jump bar opens and jumps, the choice stays,
-// an address with a week opens the Wochenrückblick. Fictional data only; the clock stands on Friday 9 October 2026; German UI.
+// «Auswerten › Woche kürzer» (Fund F-14 des täglichen Laufs, 01.12.2026; Noah «links besser als rechts»: only on the phone) and «Aufbau» (Noah 05.12.2026 «3a»):
+// «This week» with the five numbers stands first, everything else is ONE line «More on it» (and inside it one line per card: Haken-Verlauf, Was auffällt,
+// Zeitraum und Bericht); a line opens its card, the jump bar opens and jumps, the choice stays, an address with a week sets the one period switch to that week. Fictional data only; the clock stands on Friday 9 October 2026; German UI.
 // SHOTS=<folder> saves pictures.
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -12,7 +12,7 @@ import { ready } from './settle.js';
 const T = (en) => DE[en] ?? en;
 const press = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.click());
 const SHOTS = process.env.SHOTS || '';
-const LINES = ['wo:verlauf', 'wo:hinweise', 'wo:zeitraum', 'wo:rueckblick'];
+const LINES = ['wo:mehr', 'wo:verlauf', 'wo:hinweise', 'wo:zeitraum'];
 
 async function open(page, context, hash = './#/auswerten/woche') {
   const errors = [];
@@ -30,31 +30,38 @@ async function open(page, context, hash = './#/auswerten/woche') {
   return errors;
 }
 
-test('Woche: on the phone after the first card every card is one line and the page is short; the computer keeps the open cards', async ({ page, context }, info) => {
+test('Woche: on the phone «This week» stands first and the rest is one line, the page is short; the computer keeps the open cards', async ({ page, context }, info) => {
   const errors = await open(page, context);
-  await expect(page.locator('[data-tagwoche]')).toBeVisible();
+  await expect(page.locator('[data-wochenrueckblick]')).toBeVisible();
   if (info.project.name !== 'phone') {
+    await expect(page.locator('[data-tagwoche]')).toBeVisible();
     for (const id of LINES) await expect(page.locator(`[data-card-line="${id}"]`)).toHaveCount(0);
     await expect(page.locator('[data-haken-verlauf]')).toBeVisible();
     await expect(page.locator('[data-wochenrueckblick]')).toBeVisible();
     expect(errors).toEqual([]);
     return;
   }
-  for (const id of LINES) await expect(page.locator(`[data-card-line="${id}"]`)).toBeVisible();
-  for (const sel of ['[data-haken-verlauf]', '[data-haken-hinweise]', '[data-tagestotal]', '[data-wochenpensum]', '[data-woche-report]', '[data-wochenrueckblick]']) {
+  await expect(page.locator('[data-card-line="wo:mehr"]')).toBeVisible();
+  for (const sel of ['[data-tagwoche]', '[data-haken-verlauf]', '[data-haken-hinweise]', '[data-tagestotal]', '[data-wochenpensum]', '[data-woche-report]']) {
     await expect(page.locator(sel)).toHaveCount(0);
   }
-  await expect(page.locator('[data-card-line="wo:verlauf"]')).toContainText(T('Tick history'));
-  await expect(page.locator('[data-card-line="wo:verlauf"]')).toContainText(T('When you ticked what'));
+  await expect(page.locator('[data-card-line="wo:mehr"]')).toContainText(T('More on it'));
+  await expect(page.locator('[data-wr="five"]')).toBeVisible(); // the five numbers need no tap
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(h).toBeLessThan(3200);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/woche-falten-start-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  await press(page.locator('[data-card-line="wo:mehr"]'), info);
+  await expect(page.locator('[data-tagwoche]')).toBeVisible();
+  for (const id of LINES.slice(1)) await expect(page.locator(`[data-card-line="${id}"]`)).toBeVisible();
+  await expect(page.locator('[data-card-line="wo:verlauf"]')).toContainText(T('Tick history'));
+  await expect(page.locator('[data-card-line="wo:verlauf"]')).toContainText(T('When you ticked what'));
   expect(errors).toEqual([]);
 });
 
 test('Woche: a line opens its card, a quiet button folds it, the choice stays after a reload', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone', 'the lines are only on the phone');
   const errors = await open(page, context);
+  await press(page.locator('[data-card-line="wo:mehr"]'), info);
   await press(page.locator('[data-card-line="wo:verlauf"]'), info);
   await expect(page.locator('[data-haken-verlauf]')).toBeVisible();
   await expect(page.locator('[data-card-line="wo:verlauf"]')).toHaveCount(0);
@@ -79,9 +86,9 @@ test('Woche: the jump bar opens a folded card and jumps to it', async ({ page, c
   expect(errors).toEqual([]);
 });
 
-test('Woche: an address with a week opens the Wochenrueckblick', async ({ page, context }) => {
+test('Woche: an address with a week sets the one period switch to that week', async ({ page, context }) => {
   const errors = await open(page, context, './#/auswerten/woche?w=2026-10-05');
   await expect(page.locator('[data-wochenrueckblick]')).toBeVisible();
-  await expect(page.locator('[data-card-line="wo:rueckblick"]')).toHaveCount(0);
+  await expect(page.locator('[data-week]')).toHaveAttribute('data-week', '2026-10-05');
   expect(errors).toEqual([]);
 });
