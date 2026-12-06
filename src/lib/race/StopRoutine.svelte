@@ -15,7 +15,13 @@
   const n = $derived(stopCount(ctx.stored));
   const done = $derived(rows.filter((r) => r.done).length);
   const save = (list, count = n) => ctx.save({ stops: { list: list.map((r) => ({ id: r.id, text: r.text, done: r.done === true })), n: count } });
-  const tick = (id, v) => save(rows.map((r) => (r.id === id ? { ...r, done: v } : r)));
+  // built from the record as it is in the store at that moment: two quick ticks must both count (the second used to overwrite the first
+  // with the list it had read before the first save came back)
+  const tick = (id, v) =>
+    ctx.save((cur) => ({
+      ...cur,
+      stops: { list: stopsOf(cur, t).map((r) => ({ id: r.id, text: r.text, done: r.id === id ? v : r.done === true })), n: stopCount(cur) },
+    }));
   function again() {
     const before = ctx.stored.stops ?? null;
     ctx.save({ stops: nextStop(rows, n) });

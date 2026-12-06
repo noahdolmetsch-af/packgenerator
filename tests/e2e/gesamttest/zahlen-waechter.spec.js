@@ -37,6 +37,13 @@ const first = (s) => {
   return m ? Number(m[0].replace(',', '.')) : NaN;
 };
 const round1 = (n) => Math.round(n * 10) / 10;
+/** Stunden aus «6,6 h» oder (seit Auswerten › Woche neu, 06.12.2026: eine Schreibweise wie im Wochenrückblick) «6:36 h» → 6.6 (wie `hoursShown`). */
+const hoursOf = (s) => {
+  const m = String(s ?? '').match(/(\d+):(\d{2})/);
+  if (!m) return first(s);
+  const h = Number(m[1]) + Number(m[2]) / 60;
+  return h < 10 ? round1(h) : Math.round(h);
+};
 /** Stunden so, wie die App sie zeigt (unter 10 eine Stelle, sonst ganz). */
 const hoursShown = (mins) => {
   const h = mins / 60;
@@ -140,8 +147,10 @@ test('Zahlen-Wächter: eine bekannte Woche zählt auf Heute, in Woche und im Spo
   await settle(page);
   const kpi = async (root) => {
     const nums = await root.locator('.kpis li b.num').allTextContents();
-    return { hours: first(nums[0]), units: first(nums[1]), days: first(nums[2]), sports: first(nums[3]) };
+    return { hours: hoursOf(nums[0]), units: first(nums[1]), days: first(nums[2]), sports: first(nums[3]) };
   };
+  // the report comes after «This week» (the week in review loads first, the report follows): wait until its numbers are there, never read an empty page
+  await expect(page.locator('[data-woche-report] .kpis li b.num').first()).toBeVisible();
   const wo = await kpi(page.locator('[data-woche-report]'));
   // «Auswerten» counts movement, the big data set adds no ticks or units: the hand count above is the whole truth
   same('woche-stunden', 'Zeit in Bewegung dieser Woche', { 'Rohdaten (von Hand gezählt)': hoursShown(w.expect.mins), 'Auswerten › Woche': wo.hours });

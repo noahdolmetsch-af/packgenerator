@@ -4,6 +4,7 @@ Soll helfen, unser Vorhaben darauf abzustimmen.
 
 Dieser Leitfaden ergänzt die zwei Ziele Klarheit und Auffindbarkeit. Er ersetzt keine Regel in `CLAUDE.md`.
 Er gibt Noahs Wortlaut vom 23.11.2026 (21:27 UTC) wieder, nur sprachlich geglättet, nichts weggelassen.
+Seit 06.12.2026 steht unten am Ende der Abschnitt «Eine selbsterklärende App» (Noah 06.12.2026 07:55, als Prüfregel bestätigt um 08:02).
 Jede Änderung dient diesem Leitfaden (und einem der sechs Ziele in `vorhaben.md`).
 
 ## Grundsatz
@@ -47,3 +48,11 @@ z. B. «heute erholen» oder «heute geht's bombastisch, welcher Berg ruft?».
 
 Tagebuch, Kochen, Tennis, Mein Tag, Wochenplan, Analysen und Auswertungen und weitere bestehende Tools in der App
 werden alle weitergezogen, müssen aber alle gut getestet und optimiert werden.
+
+## Eine selbsterklärende App
+
+(Noah 06.12.2026 07:55; als Prüfregel bestätigt per Karte «Ja, als Prüfregel» 08:02. Der Wortlaut ist so, wie ihn der Koordinator aus Noahs Nachricht übernommen hat; Noahs eigene Nachricht kam im Anhang nur abgeschnitten bei mir an.)
+
+Eine selbsterklärende App, ohne den Nutzer an irgendeiner Stelle mit Informationen zu überladen oder die aktuelle Nutzer-Experience in irgendeiner Form negativ zu beeinflussen.
+
+Sie gilt als Prüfregel vor jedem PR, siehe Block 1 in `docs/regeln.md`.

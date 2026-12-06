@@ -4,9 +4,9 @@ export default {
   title: 'Race planning on one page',
   lead: 'Every race has a new first tab «Planning»: all the points you plan before a long race, your lists, the lights against the night, reminders, taking over from another race and named states.',
   points: [
-    { text: 'In a race, the tab «Planning»: 21 points in four groups (decide, bike, kit, train and test). Each shows where it stands, ticks itself when the race knows the answer and leads to the place where you do it', go: { href: '#/race', steps: [{ text: 'Race planning|tab' }] } },
-    { text: 'Each point opens its window: bottles, mounts and hygiene as your own lists of this race, the lights counted against the longest night, a note and a reminder that stands in your to-dos', go: { href: '#/race', steps: [{ text: 'Race planning|tab' }] } },
-    { text: 'Take over from another race (you choose what comes along, Undo puts it back) and keep a named state of the planning to put back later', go: { href: '#/race', steps: [{ text: 'Race planning|tab' }] } },
+    { text: 'In a race, the tab «Planning»: 21 points in four groups (decide, bike, kit, train and test). Each shows where it stands, ticks itself when the race knows the answer and leads to the place where you do it', go: { href: '#/race', where: 'In a single race under Trips › Races: the first tab «Planning». The tab lives inside a race, so it cannot light up on the list of races.' } },
+    { text: 'Each point opens its window: bottles, mounts and hygiene as your own lists of this race, the lights counted against the longest night, a note and a reminder that stands in your to-dos', go: { href: '#/race', where: 'In a single race under Trips › Races: the first tab «Planning». The tab lives inside a race, so it cannot light up on the list of races.' } },
+    { text: 'Take over from another race (you choose what comes along, Undo puts it back) and keep a named state of the planning to put back later', go: { href: '#/race', where: 'In a single race under Trips › Races: the first tab «Planning». The tab lives inside a race, so it cannot light up on the list of races.' } },
   ],
   test: [
     'Open a race under Trips › Races. The first tab is «Planning». Tap the circle of a point: it counts as done; tap it again: the tick is gone.',
@@ -16,6 +16,7 @@ export default {
   ],
   since: [],
   de: {
+    'In a single race under Trips › Races: the first tab «Planning». The tab lives inside a race, so it cannot light up on the list of races.': 'In einem einzelnen Rennen unter Touren › Rennen: der erste Reiter «Planung». Der Reiter liegt im Rennen, deshalb leuchtet er auf der Liste der Rennen nicht.',
     'Race planning on one page': 'Die Rennplanung auf einer Seite',
     'Every race has a new first tab «Planning»: all the points you plan before a long race, your lists, the lights against the night, reminders, taking over from another race and named states.': 'Jedes Rennen hat einen neuen ersten Reiter «Planung»: alle Punkte, die du vor einem langen Rennen planst, deine Listen, die Lichter gegen die Nacht, Erinnerungen, Übernehmen von einem anderen Rennen und benannte Stände.',
     'In a race, the tab «Planning»: 21 points in four groups (decide, bike, kit, train and test). Each shows where it stands, ticks itself when the race knows the answer and leads to the place where you do it': 'Im Rennen der Reiter «Planung»: 21 Punkte in vier Gruppen (Entscheiden, Velo, Ausrüstung, Training und Test). Jeder zeigt seinen Stand, hakt sich selbst ab, wenn das Rennen die Antwort kennt, und führt dorthin, wo du ihn erledigst',
