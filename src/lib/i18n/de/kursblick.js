@@ -554,4 +554,8 @@ export default {
   'Point at the lines, or touch them and slide, to read the day and the change.': 'Zeig mit der Maus auf die Linien oder tippe darauf und wische, dann siehst du den Tag und die Veränderung.',
   'The world fund has no prices right now; the SMI is shown.': 'Der Welt-Fonds hat gerade keine Kurse; der SMI wird gezeigt.',
   'The chart needs the wish list with its first entries and the price history.': 'Das Diagramm braucht die Wunschliste mit ihren ersten Einträgen und den Kursverlauf.',
+  'The week in numbers|kurs': 'Die Woche in Zahlen',
+  'Close of {to} against a week earlier ({from}).': 'Schlusskurs vom {to} gegen eine Woche davor ({from}).',
+  'More than {n} % in the week: {names}.': 'Mehr als {n} % in der Woche: {names}.',
+  'Only numbers, no advice. The sentence on top names moves of more than {n} %.': 'Nur Zahlen, keine Beratung. Der Satz oben nennt Bewegungen von mehr als {n} %.',
 };
