@@ -46,7 +46,7 @@ const rodeOn = async (day) => (await db.kmBook.where('date').equals(day).count()
 /** today: YYYY-MM-DD. */
 export function flowQuery(today) {
   return liveQuery(async () => {
-    const [acts, log, checks, trips, pool, bowl, seeded, umzug] = await Promise.all([
+    const [acts, log, checks, trips, pool, bowl, seeded, umzug, seed2] = await Promise.all([
       db.flowActs.toArray(),
       db.flowLog.where('day').aboveOrEqual(addDays(today, -70)).toArray(),
       db.flowChecks.where('day').aboveOrEqual(addDays(today, -30)).toArray(),
@@ -55,6 +55,7 @@ export function flowQuery(today) {
       db.settings.get(BOWL_KEY),
       db.settings.get('flowSeeded'),
       db.settings.get(UMZUG_KEY),
+      db.settings.get(SEED2_KEY),
     ]);
     return {
       acts: acts.map(normAct).sort((a, b) => a.order - b.order),
@@ -65,6 +66,9 @@ export function flowQuery(today) {
       pool: poolOf(pool?.value),
       bowl: bowlOf(bowl?.value),
       seeded: !!seeded || acts.length > 0,
+      // «Grösse» (06.12.2026): the first seed may be written by the start (updates.js) before this page asks; seed 2 (the names, the
+      // favourites and the walk) must not wait for a visit of Aktiv then, so the query says whether it is done (seedIfNeeded reads it)
+      seeded2: !!seed2,
     };
   });
 }

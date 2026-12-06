@@ -4,6 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { sizeGuard } from './scripts/size-guard.mjs';
 import { viewportZoom } from './scripts/viewport-zoom.mjs';
 import { bootShell } from './scripts/boot-shell.mjs';
+import { deSplit } from './scripts/de-split.mjs';
+import { startGroupTests } from './scripts/start-chunks.mjs';
 
 // GitHub Pages serves the app from https://<user>.github.io/packgenerator/.
 // A test link (a Vercel preview per pull request, or a Cloudflare Pages preview, so Noah can test
@@ -24,6 +26,9 @@ const pkg = { version: writeNewsIndex().version };
 const noOpaqueForCors = {
   cachedResponseWillBeUsed: async ({ cachedResponse, request }) => (cachedResponse && cachedResponse.type === 'opaque' && request.mode === 'cors' ? null : cachedResponse),
 };
+
+// «Grösse» (06.12.2026): the modules the start imports statically go into two chunks instead of 330 small ones (scripts/start-chunks.mjs)
+const START = startGroupTests();
 
 export default defineConfig({
   base,
@@ -54,18 +59,19 @@ export default defineConfig({
         // Tempo «Seiten später laden» (19.10.2026): pages load on their first visit (App.svelte PAGES), the rest
         // is split automatically. Only the icons go into one file, else each icon would be its own small file.
         codeSplitting: { groups: [{ name: 'icons', test: /node_modules[\\/]@lucide/ },
-          // Kern verkleinern (30.10.2026): the German texts load as four files of about 0.7 MB (by first letter of the part's file),
-          // only when the app is German (i18n.svelte.js loadDe). Not by maxSize: that split made the chunks depend on each other
-          // and a text file could be missing when index.js merged them. vo2heute sits with its importer heuteruhiger; index.js and auto.gen.js (the merge) stay out, else the chunks import each other and a part can be missing.
-          { name: 'de-texts-1', includeDependenciesRecursively: false, test: /src[\\/]lib[\\/]i18n[\\/]de[\\/](?!auto\.gen\.)[a-g][^\\/]*\.js$/ },
-          { name: 'de-texts-2', includeDependenciesRecursively: false, test: /src[\\/]lib[\\/]i18n[\\/]de[\\/](?!index\.)(?:[h-o][^\\/]*|vo2heute)\.js$/ },
-          { name: 'de-texts-3', includeDependenciesRecursively: false, test: /src[\\/]lib[\\/]i18n[\\/]de[\\/][p-s][^\\/]*\.js$/ },
-          { name: 'de-texts-4', includeDependenciesRecursively: false, test: /src[\\/]lib[\\/]i18n[\\/]de[\\/](?!vo2heute\.|wissen-)[t-z][^\\/]*\.js$/ }] },
+          // «Grösse» (06.12.2026): the German texts are the two virtual modules of scripts/de-split.mjs (the first screen's: «de-core»,
+          // read before it; the rest: «de-rest», read right after it). They stay two files of their own, so a page's chunk never holds them.
+          { name: 'de-core', test: /virtual:de-core/ },
+          { name: 'start-lib', includeDependenciesRecursively: false, test: START.lib },
+          { name: 'start-ui', includeDependenciesRecursively: false, test: START.ui },
+          { name: 'de-rest', test: /virtual:de-rest/ }] },
       },
     },
   },
   plugins: [
     svelte(),
+    // «Grösse» (06.12.2026): the German texts in two sets, the first screen's (virtual:de-core) and the rest (virtual:de-rest), scripts/de-split.mjs
+    deSplit(),
     // «Sofort ein Bild» (23.11.2026): the quiet frame of index.html, its colours read from app.css (scripts/boot-shell.mjs)
     bootShell(),
     // Wächter: no JavaScript file over 3 MB (the offline store keeps up to 6 MiB per file)
