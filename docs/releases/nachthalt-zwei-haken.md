@@ -1,6 +1,6 @@
 # Nachthalt-Routine: zwei schnelle Haken zählen beide
 
-PR (Nummer folgt) · 05.12.2026 · Auftrag: Wackel-Fund im Test «Night stop routine» (rennen-check.spec.js:305, am Computer), Thread «Rennen»
+PR 2097 · 05.12.2026 · Auftrag: Wackel-Fund im Test «Night stop routine» (rennen-check.spec.js:305, am Computer), Thread «Rennen»
 
 ## Was ist neu
 - Hakt man in Rennen › Rennen-Check › «Nachthalt-Routine» zwei Schritte schnell hintereinander ab, ging der erste Haken manchmal verloren: der zweite Tipp baute die Liste aus dem Stand, den die Seite vor dem Zurückkommen des ersten Speicherns hatte, und überschrieb ihn. Der Haken baut seine Änderung jetzt aus dem Stand, wie er im Speicher gerade ist (`StopRoutine.svelte`, `ctx.save` mit Funktion).
