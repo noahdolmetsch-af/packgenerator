@@ -20,7 +20,7 @@
   /** lines: [{ id, pts, n, src }]; points: [{ id, pos, kind, photo, text, n, cls? }] (kind 'friend': text is the whole label); cells: squares to tint (Neuland); pick(point). */
   let { lines = [], points = [], cells = null, cellZ = 14, height = 420, ground = null, focus = null, onpick = null, label = '', marker = null, strong = false, onmap = null, light = null, old = null, spots = [] } = $props();
   // old [{ pts }]: the pieces of the tour you have ridden before, drawn grey on top of the line (tour suggestions, «Neuland»)
-  // spots [{ id, name, kind: 'pass' | 'peak', lat, lon, alt, fresh }]: passes (diamond) and peaks (triangle) on the way; fresh = new for you
+  // spots [{ id, name, kind: 'pass' | 'peak' | 'food', lat, lon, alt, fresh }]: passes (diamond), peaks (triangle) and places for a bite (square) on the way; fresh = new for you
   // onmap([lat, lon]): a tap (no drag) on the map ground (tour suggestions: moves the dot of the profile); light { pts }: a stretch of the tour drawn on top in dark red (the steep pieces)
   // strong (tour suggestions): a thick, strongly coloured line with km marks and big start and end, so it stands out from the map
   // Tour-Seite (19.10.2026): marker [lat, lon] = the place the finger is on in the elevation profile
@@ -88,6 +88,7 @@
   const lit = $derived(light?.pts?.length > 1 ? pathOf(light.pts, view, w, h) : null);
   const oldPaths = $derived((old ?? []).filter((r) => r.pts?.length > 1).map((r, i) => ({ i, d: pathOf(r.pts, view, w, h) })));
   const spotDots = $derived(spots.map((p) => ({ ...p, s: toScreen(merc([p.lat, p.lon]), view, w, h) })).filter((p) => p.s.x > -60 && p.s.x < w + 60 && p.s.y > -30 && p.s.y < h + 30));
+  const foodSeen = $derived(spotDots.filter((p) => p.kind === 'food').length); // many squares on the screen: no names, they would cover each other
   const dots = $derived(points.map((p) => ({ ...p, s: toScreen(merc(p.pos), view, w, h) })).filter((p) => p.s.x > -30 && p.s.x < w + 30 && p.s.y > -30 && p.s.y < h + 30));
   const squares = $derived.by(() => {
     if (!cells || view.zoom < 9) return [];
@@ -195,8 +196,8 @@
     {#if lit}<path d={lit} class="lit-halo" /><path d={lit} class="lit" data-map-lit />{/if}
     {#each spotDots as p (p.id)}
       <g class="spot" class:fresh={p.fresh} data-map-spot={p.id} data-fresh={p.fresh ? 'yes' : 'no'}>
-        {#if p.kind === 'peak'}<polygon points="{p.s.x},{p.s.y - 11} {p.s.x + 10},{p.s.y + 7} {p.s.x - 10},{p.s.y + 7}" class="sp-shape" />{:else}<polygon points="{p.s.x},{p.s.y - 11} {p.s.x + 11},{p.s.y} {p.s.x},{p.s.y + 11} {p.s.x - 11},{p.s.y}" class="sp-shape" />{/if}
-        <text x={p.s.x + 15} y={p.s.y + 4} class="sp-text">{p.name}{p.alt ? ` ${p.alt}` : ''}</text>
+        {#if p.kind === 'food'}<rect x={p.s.x - 8} y={p.s.y - 8} width="16" height="16" rx="4" class="sp-shape food" />{:else if p.kind === 'peak'}<polygon points="{p.s.x},{p.s.y - 11} {p.s.x + 10},{p.s.y + 7} {p.s.x - 10},{p.s.y + 7}" class="sp-shape" />{:else}<polygon points="{p.s.x},{p.s.y - 11} {p.s.x + 11},{p.s.y} {p.s.x},{p.s.y + 11} {p.s.x - 11},{p.s.y}" class="sp-shape" />{/if}
+        {#if p.kind !== 'food' || foodSeen <= 8}<text x={p.s.x + 15} y={p.s.y + 4} class="sp-text">{p.name}{p.alt ? ` ${p.alt}` : ''}</text>{/if}
       </g>
     {/each}
     {#each ends as e (e.k)}<circle cx={e.s.x} cy={e.s.y} r={strong ? 11 : 7} class="end {e.k}" />{/each}
@@ -309,6 +310,9 @@
   }
   .spot.fresh .sp-shape {
     fill: var(--accent);
+  }
+  .sp-shape.food {
+    fill: var(--hi, var(--ink));
   }
   .sp-text {
     fill: var(--ink);

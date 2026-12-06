@@ -17,7 +17,7 @@
   import { DREAMS_KEY, storeOf, newDream } from '../lib/dreams.js';
   import { saveGpx } from '../lib/gpxout.js';
     import { switchTrip } from '../lib/nav.js';
-  import { planDefaults, tripFromTour, plannedOf, sourceUrl, bikesForTour } from '../lib/vorschlaege/planen.js';
+  import { planDefaults, tripFromTour, plannedOf, sourceUrl, originalOf, bikesForTour } from '../lib/vorschlaege/planen.js';
   import PlanSheet from '../lib/dreams/PlanSheet.svelte';
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
@@ -37,6 +37,8 @@
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
+  import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
+  import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
@@ -51,7 +53,7 @@
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, Car, User, CloudRain, Droplets, Shirt } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -421,7 +423,11 @@
   const runs = $derived(open && grid ? runsOf(open.line, grid) : null);
   const oldRuns = $derived(runs ? runs.filter((r) => !r.fresh) : null);
   const along = $derived(open && spotMap ? spotMap.get(open.id) ?? [] : []);
-  const mapSpots = $derived(along.map((x) => ({ ...x, fresh: !reached.has(x.id) })));
+  // «A stop on the way» (Noah 06.12.2026): the places for a bite, drawn on the map as squares beside the passes and peaks
+  let foodStops = $state([]);
+  const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
+  const original = $derived(open ? originalOf(open) : null);
+  const originalText = $derived(original ? (original.src === 'osm' ? t('View the route on OpenStreetMap') : original.stage ? t('View the original: SchweizMobil route {route}, stage {stage}', { route: original.route, stage: original.stage }) : t('View the original: SchweizMobil route {route}', { route: original.route })) : '')
   const openShare = $derived(open && shareMap ? shareMap.get(open.id) ?? null : null);
   const openCanton = $derived(open && nl ? cantonNew(open, nl) : null);
   const ticked = $derived(open ? (goal.done[thisMonth] ?? []).includes(open.id) : false);
@@ -575,8 +581,8 @@
         <button type="button" class="chip" aria-pressed={mapGround.key === g.key} data-vs-ground={g.key} onclick={() => chooseGround(g.key)}>{t(g.name)}</button>
       {/each}
     </div>
-    {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, mapSpots.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null].filter(Boolean).join(' ')}</p>{/if}
-    <p class="src">{open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}</p>
+    {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.length ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
+    <p class="src">{open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
 
     <ul class="facts card" data-vs-facts>
       <li><b class="num">{num(open.km)} km</b><small>{t('Length|tour')}</small></li>
@@ -597,6 +603,8 @@
         </div>
       </section>
     {/if}
+
+    <PasstMir tour={open} rides={$paceQ?.rides ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
 
     <section class="ich-sec" aria-labelledby="vs-prof">
       <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
@@ -625,6 +633,8 @@
         {/if}
       </div>
     </section>
+
+    <Einkehr tour={open} {pace} {month} {hoursText} bind:stops={foodStops} />
 
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}
@@ -711,6 +721,7 @@
       {#if !phone.matches}<button type="button" class="btn hi" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={16} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
       <button type="button" class="btn" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
+      {#if original}<a class="btn" href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original><ExternalLink size={16} aria-hidden="true" />{t('View original')}</a>{/if}
       <button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
     </div>
     {#if note && !phone.matches}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
