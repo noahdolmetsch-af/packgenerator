@@ -36,7 +36,7 @@ export default {
   'Impulse for today': 'Impuls für heute',
   'All impulses': 'Alle Impulse',
   'Another idea': 'Andere Idee',
-  'Not today': 'Heute nicht',
+  'Not today': 'Nicht jetzt',
   'Bring back now': 'Jetzt zurückholen',
   '«{name}» rests for {n} days. It will not come back before.': '«{name}» ruht {n} Tage. Vorher kommt sie nicht wieder vor.',
   'rests until {day}': 'ruht bis {day}',

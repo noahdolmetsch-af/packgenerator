@@ -18,6 +18,7 @@
 import { normAct } from '../flow.js';
 import { actFor, sportKey, SPORTS } from '../stravaticks.js';
 import { usualFor } from './usualmin.js';
+import { fasseZusammen } from './doppelt-ticks.js';
 
 const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
 const mins = (s) => (num(s) ? Math.max(1, Math.round(Number(s) / 60)) : null);
@@ -66,13 +67,14 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     if (s.hm) u.hm = s.hm;
     if (s.hr) u.hr = s.hr;
     if (e.stravaId) u.stravaId = String(e.stravaId);
+    if (e.zus?.length) u.zus = e.zus; // ticks of the same sport a few minutes apart, merged into this one (doppelt-ticks.js)
     if (e.feel) u.feel = e.feel; // the feeling arrives with «Training erfassen»; only passed on
     return u;
   };
 
   // 1. every tick; a Strava tick takes the numbers of its activity
   const handFree = new Map(); // `${actId}|${day}` → the hand tick units that still wait for Strava data
-  for (const e of log) {
+  for (const e of fasseZusammen(log, actOf)) {
     if (!e?.actId || !e.day) continue;
     const a = e.stravaId ? stravaById.get(String(e.stravaId)) : null;
     if (e.stravaId) used.add(String(e.stravaId));

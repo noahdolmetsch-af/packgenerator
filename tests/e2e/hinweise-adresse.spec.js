@@ -6,6 +6,8 @@ test('Hinweise: ein Wort oder eine Adresse mit Leerzeichen ist keine Quelle', as
   await start(page, context, info);
   await page.goto('./#/me/hinweise');
   await page.locator('[data-feed-add]').click();
+  // the list of sources comes from the data a moment after the page: count it only when it is there (never 0 against 2)
+  await expect(page.locator('[data-feed]').first()).toBeVisible();
   const before = await page.locator('[data-feed]').count();
   await page.locator('[data-feed-name]').fill('Meine Quelle');
   for (const bad of ['hallo', 'kein url']) {

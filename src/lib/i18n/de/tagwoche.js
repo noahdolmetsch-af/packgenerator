@@ -29,6 +29,7 @@ export default {
   '{when}: {n} of movement. That is {place} (about {u}).': '{when}: {n} Bewegung. Das ist {place} (etwa {u}).',
   '{when}: {n} ticked. That is {place} (about {u}).': '{when}: {n} abgehakt. Das ist {place} (etwa {u}).',
   'This week so far: {cur}, {place} for these days (the last four weeks: about {mean}).': 'Diese Woche bisher: {cur}, {place} für diese Tage (die letzten vier Wochen: etwa {mean}).',
+  'This week so far, measured time only: {cur}, {place} for these days (the last four weeks: about {mean}).': 'Diese Woche bisher, nur die gemessene Zeit: {cur}, {place} für diese Tage (die letzten vier Wochen: etwa {mean}).',
   'Your last 28 days by kind: {list}.': 'Deine letzten 28 Tage nach Art: {list}.',
   'Nothing of: {list}.': 'Nichts von: {list}.',
   'Choose the kind of your sports (strength, endurance …) and this shows the mix of your last 28 days.': 'Wähle die Art deiner Sportarten (Kraft, Ausdauer …), dann zeigt das die Mischung deiner letzten 28 Tage.',

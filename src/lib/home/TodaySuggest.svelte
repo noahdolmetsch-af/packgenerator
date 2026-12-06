@@ -20,9 +20,17 @@
   import { offerDone } from '../ui/rename.svelte.js';
   import { wordIdeas } from '../ui/wordideas.js';
   import { CHALLENGES_KEY, suggestKey, suggestOf, pickOption, addOption, replaceOption, renameInChallenges, removeOption, restoreStandard, missingStandard, hasHistory, isFull, toggleTick, tickedToday, challengesOf, newChallenge, countOf, activeFor, stepChallenges, freshDone, monthEnd } from '../challenge.js';
+  import { flowQuery } from '../flow/data.svelte.js';
+  import { flowStates } from '../flow.js';
+  import { actName } from '../flow/ui.svelte.js';
+  import { hakenNames, inGrid } from './haken.js';
   import { t, lang } from '../i18n.svelte.js';
 
-  let { today } = $props();
+  // Every tick stands once (Noah 05.12.2026 «1a»): with `haken` (the block «Tick off today» is on the wall) a choice that is also a field of the
+  // block is not offered a second time. The one chosen right now stays: its tick and its challenge belong to this tile.
+  let { today, haken = false } = $props();
+  const fq = $derived(flowQuery(today));
+  const names = $derived(haken && $fq ? hakenNames(flowStates($fq.acts, $fq.log, today, $fq.tripDays), actName) : new Set());
   const KEY = suggestKey('today');
   const q = liveQuery(async () => {
     const [s, c] = await Promise.all([db.settings.get(KEY), db.settings.get(CHALLENGES_KEY)]);
@@ -32,6 +40,7 @@
   const list = $derived($q?.list ?? []);
   // the alternatives of the start are English keys (t), own ones stay as typed
   const label = (x) => t(x);
+  const options = $derived(s.options.filter((o) => o === s.pick || !inGrid(names, label(o))));
   const done = $derived(!!s.pick && tickedToday(s, s.pick, today));
   const running = $derived(s.pick ? activeFor(list, s.pick, today) : null);
   const challenge = $derived(running ? { ...running, n: countOf(running, s) } : null);
@@ -112,7 +121,7 @@
   const stop = () => putSetting(db, CHALLENGES_KEY, list.map((c) => (c.id === running?.id ? { ...c, stopped: true } : c)));
 </script>
 
-<SuggestTile icon={Waves} id="sg-today" title={t('Swim or sauna today?')} options={s.options} pick={s.pick} {done} {label} {wordVerbs} full={isFull(s)} {cardActions} emptyNote={t('Every word is gone. Add your own or bring the Standard words back.')} {challenge} {reached} onpick={(o) => saveS(pickOption(s, o))} onadd={(o) => saveS(addOption(s, o))} ontick={tick} onchallenge={() => (sheet = true)} />
+<SuggestTile icon={Waves} id="sg-today" title={t('Swim or sauna today?')} {options} pick={s.pick} {done} {label} {wordVerbs} full={isFull(s)} {cardActions} emptyNote={s.options.length ? '' : t('Every word is gone. Add your own or bring the Standard words back.')} {challenge} {reached} onpick={(o) => saveS(pickOption(s, o))} onadd={(o) => saveS(addOption(s, o))} ontick={tick} onchallenge={() => (sheet = true)} />
 <ChallengeSheet bind:open={sheet} what={s.pick ? label(s.pick) : ''} times={running?.times ?? 10} until={running?.until ?? monthEnd(today)} min={today} running={!!running} onsave={saveChallenge} onstop={stop} />
 
 {#if renaming}

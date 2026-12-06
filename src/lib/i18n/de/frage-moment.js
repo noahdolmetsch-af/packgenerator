@@ -2,7 +2,7 @@
 export default {
   'Morning question|moment': 'Frage am Morgen',
   'Evening question|moment': 'Frage am Abend',
-  'Not today|moment': 'Heute nicht',
+  'Not today|moment': 'Nicht jetzt',
   'Change|moment': 'Ändern',
   'More questions|moment': 'Weitere Fragen',
   'Thanks, enough for now.': 'Danke, für jetzt genug.',

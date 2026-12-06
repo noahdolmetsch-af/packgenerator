@@ -3,6 +3,7 @@
  * Labels are English keys for t(). Each part loads on its first visit (a page of its own, Tempo rule).
  */
 export const PARTS = [
+  { key: 'planung', title: 'Race planning|tab', sub: 'Every point you plan before a long race, in order, each with its state' },
   { key: 'plan', title: 'Plan|race', sub: 'The whole race on one page: summary, day plan, ways, scenarios, the 40 cases' },
   { key: 'map', title: 'Race map', sub: 'The route with its sectors, stops, your own points, the weather and the profile below' },
   { key: 'climbs', title: 'Climbs|race', sub: 'Every climb on its own: length, height, gradient per 100 m and when you are there' },

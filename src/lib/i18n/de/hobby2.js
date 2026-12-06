@@ -31,7 +31,7 @@ export default {
   'Remove {name} from today': '{name} aus «Heute vielleicht» nehmen',
   'Can you do {n} minutes today? Your longest so far: {best}.': 'Schaffst du heute {n} Minuten? Bisher am längsten: {best}.',
   'try it': 'so starten',
-  'Not today': 'Heute nicht',
+  'Not today': 'Nicht jetzt',
   'All kinds': 'Alle Arten',
   'Own kind': 'Eigene Art',
   '+ Kind': '+ Art',

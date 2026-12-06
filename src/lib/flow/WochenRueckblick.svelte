@@ -11,7 +11,7 @@
    * The rules are pure and tested (lib/weekreview.js).
    */
   import { liveQuery } from 'dexie';
-  import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Minus, Moon, Smile, Mountain, Timer, Zap, Star } from '@lucide/svelte';
+  import { ChevronRight, ArrowUp, ArrowDown, Minus, Moon, Smile, Mountain, Timer, Zap, Star } from '@lucide/svelte';
   import { db } from '../db.js';
   import KindIcon from '../strava/KindIcon.svelte';
   import { zones } from '../strava/zones.svelte.js';
@@ -19,7 +19,7 @@
   import { homeTrips } from '../home/heute.js';
   import { rideTimeS } from '../review/fmt.js';
   import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, hmm, typeKey } from '../training.js';
-  import { SLEEP_Q, MOOD_Q, weekParam, weekHref, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
+  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
   import { localDay } from '../localday.js';
   import WeekForm from '../flow/form/WeekForm.svelte';
@@ -33,11 +33,15 @@
   import WeekWhere from '../flow/WeekWhere.svelte';
   import WeekOlder from '../flow/WeekOlder.svelte';
   import WeekNote from '../flow/WeekNote.svelte';
+  import CardFold from '../ui/CardFold.svelte';
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
 
-  let { params = new URLSearchParams() } = $props();
+  // week: the Monday the page's one period switch shows (Auswerten › Woche); without it the week of ?w= or the default
+  // between: something that asks for an answer (a snippet), between «This week» and «More on it»
+  // after: the rest of the page (a snippet), shown inside «More on it»
+  let { params = new URLSearchParams(), week = null, between = null, after = null } = $props();
   const today = localDay();
 
   // everything once (a person's data is small); the week only picks from it
@@ -57,7 +61,7 @@
   const data = $derived($q);
 
   let whereOpen = $state(false);
-  const monday = $derived(weekParam(params.get('w'), today));
+  const monday = $derived(week ?? weekParam(params.get('w'), today));
   const sunday = $derived(shiftDay(monday, 6));
   const fmt = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
   const range = $derived(`${fmt(monday, { day: 'numeric', month: monday.slice(5, 7) === sunday.slice(5, 7) ? undefined : 'long' })}–${fmt(sunday, { day: 'numeric', month: 'long' })}`);
@@ -65,8 +69,6 @@
   /* «Alles, was du angelegt hast» (Noah 23.11.2026): every activity of Aktiv as times; rituals (Schritt J) stay a group of it */
   const alle = $derived(data ? alleWeek(data, monday, running ? today : sunday) : null);
   const ritNames = $derived(new Map((data?.flowActs ?? []).map((a) => [a.id, flowActName(a)])));
-  const prevHref = $derived(weekHref(shiftDay(monday, -7), today));
-  const nextHref = $derived(running ? null : weekHref(shiftDay(monday, 7), today));
 
   const any = $derived(data ? hasAnything(data, monday) : false);
   const five = $derived(data ? weekFive(data, monday, today) : []);
@@ -74,7 +76,7 @@
   const strip = $derived(data ? weekStrip(data, monday, today) : []);
   const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
-  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today) : null);
+  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs) : null);
   const hasSleep = $derived(strip.some((d) => d.sleep != null));
   const hasMood = $derived(strip.some((d) => d.mood != null));
 
@@ -121,24 +123,16 @@
 
 <section class="wrv" id="wochenrueckblick" aria-labelledby="wr-title" data-wochenrueckblick>
   <header class="ph">
-    <h2 id="wr-title" class="wr-h">{t('Week in review')}</h2>
-    <p class="wr-sub">{t('Observation only: what was, nothing is rated.')}</p>
-    <nav class="wnav" aria-label={t('Choose the week')}>
-      <a class="wstep" href={prevHref} aria-label={t('Week before')} data-week-prev><ChevronLeft size={20} aria-hidden="true" /></a>
-      <span class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</span>
-      {#if nextHref}<a class="wstep" href={nextHref} aria-label={t('Week after')} data-week-next><ChevronRight size={20} aria-hidden="true" /></a>{:else}<span class="wstep off" aria-hidden="true"><ChevronRight size={20} /></span>{/if}
-    </nav>
+    <h2 id="wr-title" class="wr-h">{running ? t('This week') : t('Week {n}', { n: isoWeek(monday) })}</h2>
+    <p class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</p>
   </header>
 
-  {#if !nextHref}<GoalCheck link />{/if}
+  {#if running}<GoalCheck link />{/if}
 
   {#if data}
     {#if !any}
       <p class="card quiet" data-wr-empty>{t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')}</p>
     {/if}
-
-    <!-- Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): from Sunday on, then frozen (lernen/beobachtungen.js) -->
-    {#await import('../lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
@@ -159,88 +153,100 @@
       {/if}
     </section>
 
-    <WeekRhythm {data} calc={sums} {monday} {today} />
 
-    <!-- «Form und Erholung» (Noah 20.10.2026): fitness and form at the end of the week -->
-    <WeekForm end={running ? today : sunday} />
+    {#if notes.length}
+      <section class="card wcard" data-wr="notes" aria-labelledby="wr-notes">
+        <h2 id="wr-notes">{t('Went well · missing')}</h2>
+        <ul class="notes">
+          {#each notes as n (n.key)}<li data-note={n.key}>{noteText(n)}{#if NOTE_COURSE(n.key)}{' '}<a class="tp-link" href="#/flow/review/tile?k={NOTE_COURSE(n.key)}&w={monday}" data-note-detail={n.key}>{t('Course and all numbers')}</a>{/if}</li>{/each}
+        </ul>
+      </section>
+    {/if}
 
-    {#if alle}<AlleWoche week={alle} names={ritNames} />{/if}
-
-    <!-- «Mehr Daten» (Noah 01.11.2026 «3c»): body, zones, bikes, weather and appointments of the week -->
-    <WeekMore {monday} upto={running ? today : sunday} {today} />
-
-    <!-- «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): only said from 20 times on, before that it only counts -->
-    <Zusammenhaenge />
-
-    <section class="card wcard" data-wr="strip" aria-labelledby="wr-strip">
-      <h2 id="wr-strip">{t('Week strip')}</h2>
-      <ol class="strip">
-        {#each strip as d (d.day)}
-          <li class:fut={d.future} class:now={d.day === today} data-strip-day={d.day} aria-label={dayLabel(d)}>
-            <span class="sd">{fmt(d.day, { weekday: 'short' }).replace('.', '')}</span>
-            <span class="cell" aria-hidden="true">{#each d.kinds as k (k)}<i class="k-{k}"></i>{/each}</span>
-            {#if hasSleep}<span class="sv num" aria-hidden="true">{d.sleep != null ? num(d.sleep) : '–'}</span>{/if}
-            {#if hasMood}<span class="sv num" aria-hidden="true">{d.mood != null ? num(d.mood) : '–'}</span>{/if}
-          </li>
-        {/each}
-      </ol>
-      <p class="legend">
-        <span><i class="dot k-train"></i>{t('Training|strip')}</span>
-        <span><i class="dot k-rest"></i>{t('Recovery|strip')}</span>
-        <span><i class="dot k-mind"></i>{t('Meditation')}</span>
-        <span><i class="dot k-none"></i>{t('nothing|strip')}</span>
-        {#if hasSleep}<span><Moon size={14} aria-hidden="true" />{t('first line: sleep 1–10')}</span>{/if}
-        {#if hasSleep || hasMood}<span>{t('– = no answer that day')}</span>{/if}
-        {#if hasMood}<span><Smile size={14} aria-hidden="true" />{hasSleep ? t('second line: mood 1–10') : t('line: mood 1–10')}</span>{/if}
-      </p>
-    </section>
-
-    <WeekAnswers {monday} upto={weekEnd(monday, today)} />
-
-    <WeekOlder {data} {monday} {today} />
 
     <WeekNote {monday} />
 
-    <div class="two">
-      {#if notes.length}
-        <section class="card wcard" data-wr="notes" aria-labelledby="wr-notes">
-          <h2 id="wr-notes">{t('Went well · missing')}</h2>
-          <ul class="notes">
-            {#each notes as n (n.key)}<li data-note={n.key}>{noteText(n)}{#if NOTE_COURSE(n.key)}{' '}<a class="tp-link" href="#/flow/review/tile?k={NOTE_COURSE(n.key)}&w={monday}" data-note-detail={n.key}>{t('Course and all numbers')}</a>{/if}</li>{/each}
-          </ul>
-        </section>
-      {/if}
+    {@render between?.()}
 
-      {#if highs}
-        <section class="card wcard" data-wr="highs" aria-labelledby="wr-highs">
-          <h2 id="wr-highs">{t('Highlights')}</h2>
-          <ul class="highs">
-            {#if highs.longest}
-              <li data-high="longest"><KindIcon kind={highs.longest.kind} size={18} /><span class="hl">{t('Longest activity')}<a href="#/flow/training/a/{encodeURIComponent(highs.longest.id)}">{actName(highs.longest)}</a></span><b class="num">{rideTimeS(highs.longest.movingS)}{#if highs.longest.km}{' · '}{num(highs.longest.km)} km{/if}</b></li>
-            {/if}
-            {#if highs.w20}
-              <li data-high="w20"><Zap size={20} aria-hidden="true" /><span class="hl">{t('Best 20 minutes')}<a href="#/flow/training/a/{encodeURIComponent(highs.w20.id)}">{actName(highs.w20)}</a></span><b class="num">{num(highs.w20.w20)} W</b></li>
-            {/if}
-            {#if highs.hm}
-              <li data-high="hm"><Mountain size={20} aria-hidden="true" /><span class="hl">{t('Most climbing')}<a href="#/flow/training/a/{encodeURIComponent(highs.hm.id)}">{actName(highs.hm)}</a></span><b class="num">{num(highs.hm.hm)} m</b></li>
-            {/if}
-            {#each highs.bests as b (b.key)}
-              <li data-high="best-{b.key}"><Star size={20} aria-hidden="true" /><span class="hl">{t('New best: {what}', { what: t(BEST[b.key]) })}<small>{t('before: {v}', { v: bestWas(b) })}</small></span><b class="num">{bestValue(b)}</b></li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
+    <!-- «Diese Woche» above, everything else behind one fold «Mehr dazu» (Noah 05.12.2026 «3a»); on a computer it stays open (CardFold) -->
+    <CardFold id="wo:mehr" label={t('More on it')} hint={t('Observations, rhythm, strip, other weeks')} keep>
+      <!-- Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): from Sunday on, then frozen (lernen/beobachtungen.js) -->
+      {#await import('../lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
 
-      {#if ahead}
-        <section class="card wcard" data-wr="ahead" aria-labelledby="wr-ahead">
-          <h2 id="wr-ahead">{t('Looking ahead')}</h2>
-          <p class="say">{aheadText}</p>
-          <p class="cap"><Timer size={14} aria-hidden="true" />{ahead.plan.n ? tn(ahead.plan.n, 'Week {kw}: {n} session planned already ({h} h).', 'Week {kw}: {n} sessions planned already ({h} h).', { kw: ahead.kw, h: hmm(ahead.plan.mins * 60) }) : t('Week {kw}: nothing planned yet.', { kw: ahead.kw })}</p>
-          <a class="more" href="#/flow/training" data-to-plan>{t('To the training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
-          <p class="cap">{t('Only a suggestion: you decide.')}</p>
-        </section>
-      {/if}
-    </div>
+      <WeekRhythm {data} calc={sums} {monday} {today} />
+
+      <!-- «Form und Erholung» (Noah 20.10.2026): fitness and form at the end of the week -->
+      <WeekForm end={running ? today : sunday} />
+
+      {#if alle}<AlleWoche week={alle} names={ritNames} />{/if}
+
+      <!-- «Mehr Daten» (Noah 01.11.2026 «3c»): body, zones, bikes, weather and appointments of the week -->
+      <WeekMore {monday} upto={running ? today : sunday} {today} />
+
+      <!-- «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): only said from 20 times on, before that it only counts -->
+      <Zusammenhaenge />
+
+      <section class="card wcard" data-wr="strip" aria-labelledby="wr-strip">
+        <h2 id="wr-strip">{t('Week strip')}</h2>
+        <ol class="strip">
+          {#each strip as d (d.day)}
+            <li class:fut={d.future} class:now={d.day === today} data-strip-day={d.day} aria-label={dayLabel(d)}>
+              <span class="sd">{fmt(d.day, { weekday: 'short' }).replace('.', '')}</span>
+              <span class="cell" aria-hidden="true">{#each d.kinds as k (k)}<i class="k-{k}"></i>{/each}</span>
+              {#if hasSleep}<span class="sv num" aria-hidden="true">{d.sleep != null ? num(d.sleep) : '–'}</span>{/if}
+              {#if hasMood}<span class="sv num" aria-hidden="true">{d.mood != null ? num(d.mood) : '–'}</span>{/if}
+            </li>
+          {/each}
+        </ol>
+        <p class="legend">
+          <span><i class="dot k-train"></i>{t('Training|strip')}</span>
+          <span><i class="dot k-rest"></i>{t('Recovery|strip')}</span>
+          <span><i class="dot k-mind"></i>{t('Meditation')}</span>
+          <span><i class="dot k-none"></i>{t('nothing|strip')}</span>
+          {#if hasSleep}<span><Moon size={14} aria-hidden="true" />{t('first line: sleep 1–10')}</span>{/if}
+          {#if hasSleep || hasMood}<span>{t('– = no answer that day')}</span>{/if}
+          {#if hasMood}<span><Smile size={14} aria-hidden="true" />{hasSleep ? t('second line: mood 1–10') : t('line: mood 1–10')}</span>{/if}
+        </p>
+      </section>
+
+      <WeekAnswers {monday} upto={weekEnd(monday, today)} />
+
+      <WeekOlder {data} {monday} {today} />
+
+
+      <div class="two">
+        {#if highs}
+          <section class="card wcard" data-wr="highs" aria-labelledby="wr-highs">
+            <h2 id="wr-highs">{t('Highlights')}</h2>
+            <ul class="highs">
+              {#if highs.longest}
+                <li data-high="longest"><KindIcon kind={highs.longest.kind} size={18} /><span class="hl">{t('Longest activity')}<a href="#/flow/training/a/{encodeURIComponent(highs.longest.id)}">{actName(highs.longest)}</a></span><b class="num">{rideTimeS(highs.longest.movingS)}{#if highs.longest.km}{' · '}{num(highs.longest.km)} km{/if}</b></li>
+              {/if}
+              {#if highs.w20}
+                <li data-high="w20"><Zap size={20} aria-hidden="true" /><span class="hl">{t('Best 20 minutes')}<a href="#/flow/training/a/{encodeURIComponent(highs.w20.id)}">{actName(highs.w20)}</a></span><b class="num">{num(highs.w20.w20)} W</b></li>
+              {/if}
+              {#if highs.hm}
+                <li data-high="hm"><Mountain size={20} aria-hidden="true" /><span class="hl">{t('Most climbing')}<a href="#/flow/training/a/{encodeURIComponent(highs.hm.id)}">{actName(highs.hm)}</a></span><b class="num">{num(highs.hm.hm)} m</b></li>
+              {/if}
+              {#each highs.bests as b (b.key)}
+                <li data-high="best-{b.key}"><Star size={20} aria-hidden="true" /><span class="hl">{t('New best: {what}', { what: t(BEST[b.key]) })}<small>{t('before: {v}', { v: bestWas(b) })}</small></span><b class="num">{bestValue(b)}</b></li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+
+        {#if ahead}
+          <section class="card wcard" data-wr="ahead" aria-labelledby="wr-ahead">
+            <h2 id="wr-ahead">{t('Looking ahead')}</h2>
+            <p class="say">{aheadText}</p>
+            <p class="cap"><Timer size={14} aria-hidden="true" />{ahead.plan.n ? tn(ahead.plan.n, 'Week {kw}: {n} session planned already ({h} h).', 'Week {kw}: {n} sessions planned already ({h} h).', { kw: ahead.kw, h: hmm(ahead.plan.mins * 60) }) : t('Week {kw}: nothing planned yet.', { kw: ahead.kw })}</p>
+            <a class="more" href="#/flow/training" data-to-plan>{t('To the training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
+            <p class="cap">{t('Only a suggestion: you decide.')}</p>
+          </section>
+        {/if}
+      </div>
+      {@render after?.()}
+    </CardFold>
   {/if}
   {#if whereOpen}<WeekWhere calc={sums} onclose={() => (whereOpen = false)} />{/if}
 </section>
@@ -253,42 +259,33 @@
     gap: var(--sp-4);
     min-width: 0;
   }
+  /* A computer from 1200 px (Platz besser nutzen): the day total sits beside the week volume (the tick grid stays full width, it gets too thin beside another card); the page
+     keeps its order, a lone card stays on the left. Everything else spans the whole row. */
+  @media (min-width: 1200px) and (min-height: 501px) {
+    .wrv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .wrv > :global(*) {
+      grid-column: 1 / -1;
+    }
+    .wrv > :global([data-tagestotal]),
+    .wrv > :global([data-wochenpensum]) {
+      grid-column: auto;
+    }
+  }
   .wr-h {
     margin: 0;
     font-size: var(--fs-section); font-weight: 700;
   }
-  .wr-sub {
-    margin: 0;
-    color: var(--ink-3);
-    font-size: var(--fs-sub);
-  }
   .ph {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-3);
-  }
-  .wnav {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    min-width: 0;
-  }
-  .wstep {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-ctl);
-    background: var(--paper);
-    color: var(--ink);
-  }
-  .wstep.off {
-    color: var(--line);
+    gap: 2px;
   }
   .wlabel {
+    margin: 0;
     min-width: 0;
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.3 var(--font-body);

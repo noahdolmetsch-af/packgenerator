@@ -57,10 +57,10 @@ test('Haken-Analysen: Wochenpensum shows this week, last week at the same point 
   const card = page.locator('[data-wochenpensum]');
   await expect(card.getByRole('heading', { name: T('Week volume') })).toBeVisible();
   await expect(card.locator('[data-plot]')).toHaveAttribute('data-n', '12');
-  await expect(card.locator('[data-wp-cur]')).toHaveText(/^2[.,]3 h$/); // 135 min
-  await expect(card.locator('[data-wp-prev]')).toHaveText(/^3[.,]5 h$/); // 210 min
-  await expect(card.locator('[data-wp-kpis]')).toContainText('+75 %'); // 210 against 120
-  await expect(card.locator('[data-wp-sentence]')).toContainText('+125 %'); // 135 against 60 at the same point
+  await expect(card.locator('[data-wp-cur]')).toHaveText('2:15 h'); // 135 min, in hours and minutes (05.12.2026, Paket 4)
+  await expect(card.locator('[data-wp-prev]')).toHaveText('3:30 h'); // 210 min
+  await expect(card.locator('[data-wp-kpis]')).toContainText('2:00 h'); // 210 min, and the week before: 120 min (no percent any more)
+  await expect(card.locator('[data-wp-sentence]')).toContainText('1:00 h'); // 135 now, 60 at the same point of last week
   expect(errors).toEqual([]);
 });
 

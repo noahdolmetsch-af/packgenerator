@@ -29,6 +29,7 @@ export const GLEICHE_SEITE = [
   ['#/auswerten/woche', '#/flow/review'],
   ['#/pack', '#/trips/pfad'], // beide tragen den Namen der Tour
   ['#/pack/templates', '#/pack/templates?von=mitnehmen'], // «von=mitnehmen» merkt nur, unter welchem Reiter die Seite steht (Velos und Material › Mitnehmen)
+  ['#/inspiration', '#/inspiration?thema=ski'], // «thema=» öffnet nur die Ansicht «Vorschläge der App» zu einem Thema, die Seite bleibt dieselbe
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
   ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/sk-'], // eine Seite, zwei Sportarten: der Umschalter «Mountainbike | Skitouren» wechselt die Ansicht, der Titel bleibt (PR 2001); «sk-» ist die Ski-Route, die es nicht mehr gibt
 ];

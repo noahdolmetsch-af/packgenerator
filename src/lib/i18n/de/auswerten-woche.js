@@ -4,7 +4,6 @@ export default {
   '{h} h in {n} units on {d} days': '{h} h in {n} Einheiten an {d} Tagen',
   'The period before: {h} h in {n} units ({p}).': 'Der Zeitraum davor: {h} h in {n} Einheiten ({p}).',
   'How you recovered': 'Wie du dich erholt hast',
-  'The middle of the period against your own last 12 months. Observation, not a cause.': 'Die Mitte des Zeitraums gemessen an deinen eigenen letzten 12 Monaten. Beobachtung, keine Ursache.',
   'The longest units': 'Die längsten Einheiten',
   '{n} day with a value': '{n} Tag mit Wert',
   '{n} days with a value': '{n} Tage mit Wert',

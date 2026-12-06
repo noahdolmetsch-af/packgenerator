@@ -46,8 +46,12 @@ test('Woche: the sentence, the bars, the recovery and the longest units', async 
   const rep = page.locator('[data-woche-report]');
   await expect(rep).toBeVisible();
   await expect(rep.locator('[data-woche-hours]')).toContainText('h');
-  await expect(rep.locator('[data-woche-before]')).toContainText(T('The period before: {h} h in {n} units ({p}).').split('{h}')[0]);
+  await expect(rep.locator('[data-woche-before]')).toContainText(T('The period before: {h} h in {n} units.').split('{h}')[0]);
   await expect(page.locator('[data-woche-chart]')).toBeVisible();
+  // one block, one calculation (Noah 05.12.2026 «1a»): in the mode Week the body values stand once, in «Body this week» with the usual range; the report card is for a month, a year
+  await expect(page.locator('[data-woche-recovery]')).toHaveCount(0);
+  await expect(page.locator('[data-wr="body"] [data-usual]').first()).toBeVisible();
+  await page.locator('[data-period-bar]').getByRole('button', { name: T('Month|period'), exact: true }).click();
   await expect(page.locator('[data-woche-recovery] [data-value]')).toHaveCount(3);
   await expect(page.locator('[data-woche-recovery] [data-normal-band]').first()).toBeVisible();
   await expect(page.locator('[data-woche-longest] li').first()).toBeVisible();

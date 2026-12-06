@@ -194,8 +194,9 @@ test('3 Beobachtungen: three cards with charts on the week review, frozen, hide 
   await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
+  await main.locator('[data-period-prev]').click(); // the page starts on the running week (a Monday); the observations are of the week before (05.12.2026 «3a»)
   const obs = main.locator('[data-wr="obs"]');
-  await expect(obs.getByRole('heading', { name: T('3 observations') })).toBeVisible();
+  await expect(obs.getByRole('heading', { name: T('Observations of the week') })).toBeVisible();
   const cards = obs.locator('[data-obs]');
   await expect(cards).toHaveCount(3);
   for (let i = 0; i < 3; i++) {
@@ -218,6 +219,7 @@ test('3 Beobachtungen: three cards with charts on the week review, frozen, hide 
     };
   }));
   await page.reload();
+  await main.locator('[data-period-prev]').click();
   await expect(cards).toHaveCount(3);
   expect(await cards.evaluateAll((els) => els.map((e) => e.dataset.obsKey))).toEqual(keys);
 
@@ -229,9 +231,9 @@ test('3 Beobachtungen: three cards with charts on the week review, frozen, hide 
   await expect(cards).toHaveCount(3);
 
   // the running week waits for its Sunday; the week before is under «Ältere Wochen»
-  await main.locator('[data-week-next]').click();
+  await main.locator('[data-period-next]').click();
   await expect(obs.locator('[data-obs-state="waiting"]')).toBeVisible();
-  await obs.getByText(T('Older weeks')).click();
+  await obs.getByText(T('Older observations')).click();
   await expect(obs.locator('[data-obs-older] > li')).toHaveCount(1);
 
   // switched off
