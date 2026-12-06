@@ -1,6 +1,6 @@
 # Favoriten verlässlich
 
-PR #… · 06.12.2026 · Auftrag: Noah «favoriten besser … verlässlicher, besser und schöner machen» (10:35), Antworten «1a 2a 3a 4a 5a» (Thread «Lieblingsinhalte besser sichtbar machen»)
+PR #2112 · 06.12.2026 · Auftrag: Noah «favoriten besser … verlässlicher, besser und schöner machen» (10:35), Antworten «1a 2a 3a 4a 5a» (Thread «Lieblingsinhalte besser sichtbar machen»)
 
 Ein Thema, ein PR. Datenänderung: eine gemeinsame Favoriten-Liste für Handy und Computer (Noah gab sie mit «3a» ausdrücklich frei).
 
