@@ -1,6 +1,6 @@
 # Volle Taschen, Stufen, Verschleiss und Cut-offs
 
-PR #<Nummer> · 06.12.2026 · Auftrag: Noah «1-4a» (Thread «Ideen aus ChatGPT-Analyse prüfen»)
+PR #2137 · 06.12.2026 · Auftrag: Noah «1-4a» (Thread «Ideen aus ChatGPT-Analyse prüfen»)
 
 ## Was ist neu
 - **Packliste:** Eine Tasche sagt ab 80 % ihrer Grösse schon in einer eigenen Zeile unter dem Namen «82 % voll» (auch zugeklappt), über ihrer Grösse «über 10 L». Die Gewichtskarte zeigt je Tasche «11 von 14 L · 79 %» und ein Zeichen «fast voll» oder «zu voll». Nur aus Litern, die du eingetragen hast; fehlen bei Teilen die Liter, steht «mindestens».
