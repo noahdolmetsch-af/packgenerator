@@ -119,6 +119,17 @@ describe('readAll: one read for everybody', () => {
     sub.unsubscribe();
   });
 
+  it('a liveQuery on it runs again when a row that is not the first one is changed', async () => {
+    await db.kmBook.bulkPut([entry(1), entry(2), entry(3)]);
+    await readAll(db, 'kmBook'); // somebody else read it first: the liveQuery gets the shared rows and only its own registration
+    const seen = [];
+    const sub = Dexie.liveQuery(() => readAll(db, 'kmBook')).subscribe((rows) => seen.push(rows.find((r) => r.id === 'e3')?.km));
+    await vi.waitFor(() => expect(seen).toEqual([13]));
+    await db.kmBook.update('e3', { km: 99 });
+    await vi.waitFor(() => expect(seen.at(-1)).toBe(99));
+    sub.unsubscribe();
+  });
+
   it('forgetting a database starts fresh', async () => {
     await db.kmBook.put(entry(1));
     await readAll(db, 'kmBook');

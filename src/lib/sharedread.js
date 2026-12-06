@@ -6,8 +6,9 @@
  * themselves are shared, so a reader never changes a row it got (the readers that did were left on their own read).
  *
  * A save into one of these tables (the middleware counts a version per table) or a change from another window (`storagemutated`)
- * ends the sharing at once, so nobody gets rows older than their own question. Inside a liveQuery the cheap `limit(1)` read registers
- * the table, so the query still runs again after every change (the rows come from the shared read).
+ * ends the sharing at once, so nobody gets rows older than their own question. Inside a liveQuery the cheap `limit(1)` read of one row
+ * registers the whole table for changes of rows as well (a `primaryKeys()` read would register only adds and deletes, and a save into a
+ * row that is not the first one would not run the query again), so the query still runs again after every change (the rows come from the shared read).
  */
 import Dexie from 'dexie';
 
@@ -74,7 +75,7 @@ export async function readAll(db, name) {
   const T = db.table(name);
   if (!SHARED_TABLES.includes(name) || (Dexie.currentTransaction && Dexie.currentTransaction.mode !== 'readonly')) return T.toArray();
   // asked at the same time as the read, not before it (two requests one after the other cost the phone a round trip more)
-  const registered = T.limit(1).primaryKeys();
+  const registered = T.limit(1).toArray();
   const s = stateOf(db);
   let e = s.all[name];
   if (!e || e.ver !== (s.ver[name] ?? 0)) {
