@@ -1,26 +1,27 @@
-# Auswerten › Analyse: eine Ebene
+# Auswerten: eine Liste der Seiten am Computer
 
-Auftrag: Noah «Ja, eine Ebene» 06.12.2026 (Entscheid-Karte im Thread «Design-Potenzial der App aufzeigen», Bereich 5). Ein Thema, ein PR.
+PR 2147 · 06.12.2026 · Auftrag: Noah «ja» auf die Frage «Chips und Reiter in Auswerten auf eine Ebene?» (06.12.2026 18:20)
 
-## Was ist neu
-- Auf Analyse stehen nicht mehr zwei gleich aussehende Chip-Reihen übereinander. Die Reihe der Schwesterseiten (Verlauf, Form und Erholung, Körperwerte …) über dem Titel ist weg; ein stiller Link «‹ Verlauf» über dem Titel führt zu ihnen zurück.
-- Die sechs Teile (Übersicht, Eigenes Diagramm, Vergleiche, Rekorde und Serien, Velos, Alle Werte) stehen gleich unter dem Titel; die Karte «Daten aus / Zeitraum» folgt darunter, weil sie zum gewählten Teil gehört.
+### Was ist neu
+- Am Computer stehen in Auswerten die Seiten des gewählten Reiters verschachtelt unter dem Reiter in der Seitenleiste (`ONE_LEVEL` in `src/lib/nav.js`, `src/lib/nav/SideBar.svelte`). Die Chipreihe über dem Titel entfällt dort (`src/lib/nav/PlaceTabs.svelte`). Alle Adressen bleiben.
+- Hat die erste Seite denselben Namen wie der Reiter (Woche unter «Woche»), steht sie nur einmal da; heisst sie anders (Meilensteine unter «Erreicht»), steht sie als erster Eintrag darunter.
+- Am Handy bleiben Reiterzeile und Chips wie bisher.
 
-## Was fällt weg oder rutscht tiefer
-- Die Schwesterchips auf der Analyse: weg (Verlauf erreichst du über den Link, die Seitenleiste am Computer, den Reiter «Verlauf» am Handy und «Mehr in Auswerten»).
-- Die Karte «Daten aus / Zeitraum» rutscht unter die Teile.
+### Was fällt weg oder rutscht tiefer
+- Die Chipreihe über dem Titel am Computer; ihre Seiten stehen jetzt in der Seitenleiste. Am 1440×800-Fenster steht «Wetter» in der Seitenleiste tiefer (Erreicht hat sechs Seiten) und ist mit «Weitere Orte» zu erreichen.
 
-## Selbst entschieden
-- Die Unterseiten einer Kennzahl (`#/auswerten/analyse/<Wert>`) behalten die Schwesterchips.
-- Der Rückweg heisst «Verlauf» (wie der Reiter), nicht «Zurück», weil er immer dorthin führt.
+### Selbst entschieden
+- Nur Auswerten (Noahs Frage nannte nur Auswerten); andere Orte stehen als Frage an Noah.
+- Der kleine Info-Punkt am Ende der Chipreihe (`tabHelp`) entfällt am Computer mit der Reihe; die Hilfe bleibt im «?» der Seite.
+- Tests: die Locatoren für die Chips zählen am Computer die verschachtelten Seiten (`.side li:has(> [data-side-subs])`, `a[data-sub]`), am Handy die Chips; kein Test wurde gelockert.
 
-## Entscheide (eigene Datei `docs/decisions/auswerten-eine-ebene.md`)
-- 06.12.2026: eine Ebene auf Analyse (Noah, Entscheid-Karte).
+### Entscheide (eigene Datei `docs/decisions/auswerten-eine-ebene-computer.md`)
+- 06.12.2026: Noah «ja» (Chips und Reiter in Auswerten auf eine Ebene).
 
-## Stand im Plan (roadmap.md / vorhaben.md)
-- Keine Änderung.
+### Stand im Plan (roadmap.md / vorhaben.md)
+- Unverändert.
 
-## Prüfschritte (nach dem Merge auf der echten Seite)
-1. Analyse öffnen: über dem Titel nur «Verlauf», darunter die sechs Teile.
-2. «Verlauf» antippen: die Seite Verlauf mit ihrer Reihe öffnet sich.
-3. Einen Teil antippen: er öffnet sich sofort.
+### Prüfschritte (nach dem Merge)
+1. Am Computer Auswerten › Woche: unter «Woche» in der Seitenleiste Woche, Fahrten, Antworten ausgewertet, Erkenntnisse; keine Chipreihe über dem Titel.
+2. «Erreicht» antippen: Meilensteine, Challenges, Gipfelbuch, Neuland, Jahr, Heatmap stehen darunter; jede Seite öffnet und bleibt markiert.
+3. Am Handy: Reiterzeile und Chips wie vorher.

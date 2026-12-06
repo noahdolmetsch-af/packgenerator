@@ -17,10 +17,11 @@ test('AG-1 Auswerten has four tabs (Heute, Woche, Verlauf, Erreicht), the other 
   const all = PLACE_TABS.analysis;
   expect(all).toHaveLength(4); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf; «Vereinfachen» 2 (Noah 01.12.2026): Erreicht
   // all tabs stand side by side, on the phone too, and there is no «Alle n»
-  for (const x of all) await expect(tabs.locator(`a[href="${x.href}"]`)).toHaveCount(1);
+  for (const x of all) await expect(tabs.locator(`a[href="${x.href}"]:not([data-side-sub])`)).toHaveCount(1); // the nested pages in the sidebar (data-side-sub) are no tabs
   if (info.project.name === 'phone') await expect(page.locator('nav.ptabs .pmore')).toHaveCount(0);
-  const chips = page.locator('nav.psubs');
-  await expect(chips.locator('a')).toHaveCount(3); // Heute: Heute, Fragen, Übersicht («Auswerten neu», Noah 24.11.2026)
+  // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the tab stand nested in the sidebar, on a phone as chips on top
+  const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])');
+  await expect(chips.locator('a[data-sub]')).toHaveCount(3); // Heute: Heute, Fragen, Übersicht («Auswerten neu», Noah 24.11.2026)
   await expect(chips.locator('a[data-sub="heute"]')).toHaveAttribute('aria-current', 'page');
   await page.goto('./#/auswerten/uebersicht');
   await expect(chips.locator('a[data-sub="start"]')).toHaveAttribute('aria-current', 'page');
@@ -31,13 +32,13 @@ test('AG-1 Auswerten has four tabs (Heute, Woche, Verlauf, Erreicht), the other 
     await expect(chips.locator(`a[data-sub="${sub}"]`), hash).toHaveAttribute('aria-current', 'page');
   }
   await page.goto('./#/trips/rides');
-  await expect(chips.locator('a')).toHaveCount(4); // Woche: Woche, Fahrten, Haken, Gelernt
-  await expect(chips.locator('a')).toHaveText([/./, /./, /./, /Erkenntnisse/]);
+  await expect(chips.locator('a[data-sub]')).toHaveCount(4); // Woche: Woche, Fahrten, Haken, Gelernt
+  await expect(chips.locator('a[data-sub]')).toHaveText([/./, /./, /./, /Erkenntnisse/]);
   await page.goto('./#/flow/milestones');
-  await expect(chips.locator('a')).toHaveCount(6); // Erreicht: Meilensteine, Challenges, Gipfelbuch, Neuland, Jahr, Heatmap
-  await expect(chips.locator('a')).toHaveText([/Meilensteine/, /Challenges/, /Gipfel/, /Neuland/, /Jahr/, /Heatmap/]);
+  await expect(chips.locator('a[data-sub]')).toHaveCount(6); // Erreicht: Meilensteine, Challenges, Gipfelbuch, Neuland, Jahr, Heatmap
+  await expect(chips.locator('a[data-sub]')).toHaveText([/Meilensteine/, /Challenges/, /Gipfel/, /Neuland/, /Jahr/, /Heatmap/]);
   await page.goto('./#/auswerten/verlauf');
-  await expect(chips.locator('a')).toHaveCount(10); // Verlauf: Verlauf, Form, Körperwerte, Erkenntnisse, Gewicht, Was mir gut tut, Wi gaht's, Was die App über dich weiss (Datenfluss Schritt 3, PR 2067), Ideen, Eigenes Diagramm
+  await expect(chips.locator('a[data-sub]')).toHaveCount(10); // Verlauf: Verlauf, Form, Körperwerte, Erkenntnisse, Gewicht, Was mir gut tut, Wi gaht's, Was die App über dich weiss (Datenfluss Schritt 3, PR 2067), Ideen, Eigenes Diagramm
   await expect(chips.locator('a[data-sub="weiss"]')).toHaveCount(1);
   await expect(chips.locator('a[data-sub="verlauf"]')).toHaveAttribute('aria-current', 'page');
   await noSideScroll(page);
