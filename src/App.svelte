@@ -516,6 +516,7 @@
     Handbook: () => import('./pages/Handbook.svelte'),
     MiniApps: () => import('./pages/MiniApps.svelte'),
     Inspiration: () => import('./pages/Inspiration.svelte'),
+    Hoeren: () => import('./pages/Hoeren.svelte'),
     TravelLinks: () => import('./pages/TravelLinksPage.svelte'),
     Lists: () => import('./pages/Lists.svelte'),
     Equipment: () => import('./pages/Equipment.svelte'),
@@ -896,6 +897,9 @@
   {:else if page === 'inspiration'}
     <!-- «Inspiration» UC2-1, UC2-2, UC2-4: your own links; sidebar on a computer, Ich › Inspiration on a phone -->
     <LazyPage load={PAGES.Inspiration} />
+  {:else if page === 'hoeren'}
+    <!-- «Hören» (Noah 05.12.2026): podcast library, Ich › Hören -->
+    <LazyPage load={PAGES.Hoeren} />
   {:else if page === 'karte'}
     <!-- «Karte der App» (Pfad Schritt 5): every place and function with its path -->
     <LazyPage load={PAGES.AppMap} />

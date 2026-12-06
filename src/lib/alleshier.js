@@ -63,6 +63,7 @@ export const ALL_HERE = {
     'f.reminders',
     'f.shopping',
     'f.cook',
+    'f.hoeren',
     'f.contracts',
     'f.people',
     { id: 'friends', title: 'With friends', href: '#/me/freunde' },

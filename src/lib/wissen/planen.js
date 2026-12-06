@@ -26,6 +26,7 @@ export default {
   'f.shopping': 'Group the list by shop aisle: you walk the shop once instead of three times, and nothing melts in the bag.',
   'f.contracts': 'Most subscriptions renew a month before the end. Set the reminder six weeks ahead and decide calmly.',
   'f.people': 'An invitation with a plan works better than «we should meet»: a coffee ride on Saturday is easy to say yes to.',
+  'f.hoeren': 'Choose a few search words per topic and leave out what you do not want: five good topics beat twenty that you scroll past.',
   'f.cook': 'Cook a double portion before a long day: one for tonight, one in a box for the bag tomorrow.',
   // Wegweiser 26b: pages that had no card yet
   'f.plan': 'Start with when and how long, not with the list: the packing list follows the weather and the days, so it gets shorter on its own.',

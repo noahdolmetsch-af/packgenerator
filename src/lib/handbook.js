@@ -1213,6 +1213,11 @@ const LISTED = {
     steps: ['Open Plan › Everyday life › Cooking and choose a meal.', 'Tap a recipe: set the portions, put the ingredients on the shopping list and read all steps.'],
     example: 'Example: «Pasta with tomatoes and tuna», 2 portions → 4 ingredients for two on your shopping list.',
   },
+  'f.hoeren': {
+    on: null,
+    steps: ['Open Me › Listen.', 'Tap «Listen» at an episode: it opens in your podcast app. «Other suggestions» shows more of the topic.', 'Tap «Topics and shows» to change the search words, the language and the words to leave out, or to add a topic.'],
+    example: 'Example: in the topic «Recovery and sleep» put «Golf» under «Leave out», and the page stops showing golf.',
+  },
   'f.contracts': {
     on: null,
     steps: ['Open Me › Documents › Contracts and subscriptions, or Me › Everyday life.', 'Enter the cost, the end of the term and the notice period: the app shows the last day to cancel and reminds you in Remember.'],
