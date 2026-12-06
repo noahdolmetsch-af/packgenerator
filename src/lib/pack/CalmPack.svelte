@@ -609,7 +609,7 @@
               <div class="bag-head-row">
               <button class="bag-heading" aria-expanded={isOpen} aria-controls={`calm-bag-${group.key}`} onclick={() => flip(group.key)}>
                 <Icon size={20} strokeWidth={1.8} aria-hidden="true" /><strong>{zoneTitle(group)}</strong>
-                <small class="num">{#if full}<i class="tp-badge">{t('over {cap} L', { cap: num(full.cap) })}</i> {:else if near}<i class="tp-badge" data-bag-near={group.key}>{near.exact ? t('{pct} % full', { pct: near.pct }) : t('at least {pct} % full', { pct: near.pct })}</i> {/if}{tn(group.entries.length, '{n} item', '{n} items')}{group.entries.length ? ` · ${miss === group.entries.length ? t('not weighed') : (miss ? '~' : '') + formatWeight(g)}` : ''}</small>
+                <small class="num">{#if full}<i class="tp-badge">{t('over {cap} L', { cap: num(full.cap) })}</i> {/if}{tn(group.entries.length, '{n} item', '{n} items')}{group.entries.length ? ` · ${miss === group.entries.length ? t('not weighed') : (miss ? '~' : '') + formatWeight(g)}` : ''}</small>
                 {#if isOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
               </button>
               <!-- Noah 24.11.2026 «a»: the two arrows move the whole step, so they stand at its heading, not under the items. -->
@@ -620,6 +620,7 @@
                 </span>
               {/if}
               </div>
+              {#if near}<p class="fill-line"><i class="tp-badge" data-bag-near={group.key}>{near.exact ? t('{pct} % full', { pct: near.pct }) : t('at least {pct} % full', { pct: near.pct })}</i></p>{/if}
               {#if !isOpen && group.entries.length}<p class="preview">{preview(group)}</p>{/if}
               <!-- Packvorschläge nach Wetter und Lieblingsteilen (Noah 24.11.2026 «1-5»): what the weather asks for in this bag and is not packed yet; a tap adds it (Undo), × stops suggesting it -->
               {#if grouping === 'bags' && !fixed && weatherBags[group.key]?.length}
@@ -846,6 +847,7 @@
   .bag-heading { flex-wrap: wrap; row-gap: 0; }
   .bag-heading strong { flex: 1 1 auto; }
   .preview { margin: 0 0 4px 32px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+  .fill-line { margin: 0 0 4px 32px; }
   .addrow { margin: 4px 0 0 32px; }
   .bag-head-row { display: flex; align-items: center; gap: 4px; }
   .bag-head-row .bag-heading { flex: 1 1 auto; width: auto; min-width: 0; }
