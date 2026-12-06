@@ -46,10 +46,11 @@ describe('phone and computer: the suggestion on import', () => {
 });
 
 describe('rule 5a: a copy before every import', () => {
-  it('keeps the newest 3 import copies beside the update copies', () => {
-    expect(KEEP.import).toBe(3);
+  // changed by Noah «a» 06.12.2026: 2 copies in all (was: the newest 3 import copies beside the update copies)
+  it('an import copy counts like every other copy: the 2 newest stay', () => {
+    expect(KEEP).toBe(2);
     const list = [1, 2, 3, 4].map((i) => ({ id: i, at: `2026-10-1${i}T10:00:00Z`, kind: 'import' }));
-    expect(pruneIds([...list, { id: 9, at: '2026-10-01T10:00:00Z', kind: 'update' }])).toEqual([1]);
+    expect(pruneIds([...list, { id: 9, at: '2026-10-20T10:00:00Z', kind: 'update' }]).sort()).toEqual([1, 2, 3]);
   });
 });
 

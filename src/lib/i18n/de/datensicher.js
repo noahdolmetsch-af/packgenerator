@@ -38,7 +38,7 @@ export default {
   // 3a: Fenster schliessen behält das Getippte
   'Your text from before is back.': 'Dein Getipptes von vorhin ist wieder da.',
   'Back to the state before the import': 'Zurück zum Stand vor dem Import',
-  'A copy of your data before the last update and before each of the last 3 imports, only on this device.': 'Eine Kopie deiner Daten vor dem letzten Update und vor jedem der letzten 3 Importe, nur auf diesem Gerät.',
+  'The 2 newest copies of your data, made before an update, an import or «Start fresh», only on this device. Older ones go by themselves.': 'Die 2 neusten Kopien deiner Daten, gemacht vor einem Update, einem Import oder vor «Neu beginnen», nur auf diesem Gerät. Ältere gehen von selbst weg.',
   // Funktionen, Handbuch, So geht's
   'Send the backup file to the other device; it says which is newer and suggests what to do, with a copy of before.':
     'Schick die Backup-Datei an das andere Gerät; es sagt, was neuer ist, und schlägt vor, was zu tun ist, mit einer Kopie von vorher.',
