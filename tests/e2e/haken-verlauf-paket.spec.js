@@ -179,6 +179,8 @@ test('Von selbst: clear watch workouts count by themselves, can be seen in the l
   await ready(page);
   const rules = page.locator('[data-fz-rules]');
   await expect(rules).toBeVisible();
+  await expect(rules.locator('summary')).toContainText('Gym'); // one quiet line with the sports in the person's words
+  await press(rules.locator('summary'), info);
   await expect(rules.locator('[data-fz-rule="gym"]')).toContainText(T('counts for «{name}»').replace('{name}', 'Gym'));
   const stop = page.locator('[data-fz-stop="gym"]');
   expect((await stop.boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
@@ -191,6 +193,7 @@ test('Von selbst: clear watch workouts count by themselves, can be seen in the l
   // stop this kind: nothing is counted by itself for it any more, the ticks already made stay
   await page.goto('./#/flow/sports');
   await ready(page);
+  await press(page.locator('[data-fz-rules] summary'), info);
   await press(page.locator('[data-fz-stop="gym"]'), info);
   await expect(page.locator('[data-fz-rules]')).toHaveCount(0);
   expect(errors).toEqual([]);

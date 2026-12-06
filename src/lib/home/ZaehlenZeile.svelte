@@ -10,6 +10,7 @@
   import { Watch, ChevronRight } from '@lucide/svelte';
   import { db } from '../db.js';
   import { pending, autoZaehlen } from '../flow/fitbitauto.js';
+  import { countOlderWithMessage } from '../flow/zaehlenmeldung.js';
   import { readZaehlen } from '../flow/zaehlenlese.js';
   import { suggest, watchSuggest } from '../clear/suggest.svelte.js';
   import { t, tn } from '../i18n.svelte.js';
@@ -20,7 +21,7 @@
   const pend = $derived($q ? pending($q, today) : { doubts: [], older: [], ask: [] });
   const list = $derived(pend.ask);
   $effect(() => {
-    if ($q) autoZaehlen(db, today, $q).catch(() => {});
+    if ($q) autoZaehlen(db, today, $q).then(() => countOlderWithMessage(db, today, $q)).catch(() => {});
   });
 </script>
 
