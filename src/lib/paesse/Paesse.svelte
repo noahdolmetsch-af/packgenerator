@@ -9,7 +9,7 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { putSetting } from '../flowdb.js';
-  import { loadActs } from '../review/actdata.js';
+  import { loadActsLite } from '../review/actdata.js';
   import { decodePolyline } from '../spur/polyline.js';
   import { localDay } from '../localday.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -21,7 +21,7 @@
   import { Plus, Check, X, Pencil, Trash2, Mountain, ChevronRight } from '@lucide/svelte';
 
   const dataQ = liveQuery(async () => {
-    const [set, acts, rides] = await Promise.all([db.settings.get(PAESSE_KEY), loadActs(db), db.rides.toArray().catch(() => [])]);
+    const [set, acts, rides] = await Promise.all([db.settings.get(PAESSE_KEY), loadActsLite(db), db.rides.toArray().catch(() => [])]);
     return { state: stateOf(set?.value), acts, rides };
   });
   const data = $derived($dataQ ?? null);

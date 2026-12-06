@@ -60,7 +60,11 @@ describe('only the pages of the list load the archive', () => {
   const importers = (re) => FILES.filter((f) => new RegExp(re.source, 'm').test(readFileSync(new URL(f, import.meta.url), 'utf8')));
   it('whatsnew-all.js is imported by the list pages only', () => {
     const found = importers(/^\s*import .*from\s+['"][^'"]*whatsnew-all(\.js)?['"]/).map((f) => f.split('/').pop());
-    expect(found.sort()).toEqual(['WasKommt.svelte', 'WasNeu.svelte', 'WhatsNew.svelte'].sort());
+    expect(found.sort()).toEqual(['WasKommt.svelte', 'WasNeu.svelte'].sort());
+  });
+  it('the Functions page opens the archive only with import(), when «Older updates» is opened', () => {
+    const found = importers(/^[^/\n]*import\(\s*['"][^'"]*whatsnew-all(\.js)?['"]/).map((f) => f.split('/').pop());
+    expect(found).toContain('WhatsNew.svelte');
   });
   it('archiv.gen.js is imported only by whatsnew-full.js', () => {
     expect(importers(/^\s*import .*from\s+['"][^'"]*archiv\.gen(\.js)?['"]/).map((f) => f.split('/').pop())).toEqual(['whatsnew-full.js']);

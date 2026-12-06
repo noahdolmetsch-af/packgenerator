@@ -11,6 +11,7 @@ import { dayLoads, formSeries, readinessOf, recoveryParts, readiness, recoveryAl
 import { ftpEstimate, DEFAULT_MAX, PLAN_KEY, planOf } from './training.js';
 import { checkOf } from './flowcheck.js';
 import { isExample } from './touren/aufraeumen.js';
+import { readAll } from './sharedread.js';
 
 /** The highest pulse of the last year's activities (at least 160), else the app's default. */
 export function maxOf(acts, today) {
@@ -59,7 +60,7 @@ export function formOf({ table, trips: allTrips = [], checks = [], plan = [], to
 }
 
 export async function loadForm(today, d = db) {
-  const [table, trips, checks, planRow] = await Promise.all([loadTable(d), d.trips ? d.trips.toArray() : [], d.flowChecks ? d.flowChecks.where('day').aboveOrEqual(addDays(today, -31)).toArray() : [], d.settings ? d.settings.get(PLAN_KEY) : null]);
+  const [table, trips, checks, planRow] = await Promise.all([loadTable(d), d.trips ? readAll(d, 'trips') : [], d.flowChecks ? d.flowChecks.where('day').aboveOrEqual(addDays(today, -31)).toArray() : [], d.settings ? d.settings.get(PLAN_KEY) : null]);
   return formOf({ table, trips, checks, plan: planOf(planRow?.value), today });
 }
 /** A Svelte store: the whole «Form und Erholung» of today, again after every change. */

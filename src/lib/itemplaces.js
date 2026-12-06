@@ -1,0 +1,25 @@
+/**
+ * «Jedes Ding hat ein ⋯» (Noah 06.12.2026 «1b 2a 3a 4b», thread «Alles mit einem Klick anpassen»): every thing a person made or
+ * chose (a chip, a row, a card) has the one menu of the app: ui/ItemMenu.svelte with the verbs of ui/itemverbs.js (Change,
+ * Replace with …, Copy, Move …, Hide, Delete, always in this order, Delete red and last with Undo).
+ *
+ * This list names the places that have it and which verbs each gives. The guard test (tests/itemplaces.test.js) checks that
+ * each file really offers them (the marker is in the file, every verb is wired, Delete goes through askDelete / offerDone /
+ * deleteWithUndo, never confirm()), and a ratchet (tests/itemmenu-basis.json): a file that draws a list AND deletes things but has no
+ * menu is only allowed while it stands in that basis file, which may only get shorter. A new card with a list and no menu
+ * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
+ */
+export const ITEM_PLACES = [
+  // Heute › «Swim or sauna today?» (Heute): the words of the tile; the same tile in Aktiv and Meditation comes with the next places
+  { name: 'Words of the suggestion tile on Heute', file: 'src/lib/home/TodaySuggest.svelte', marker: 'wordVerbs', verbs: ['rename', 'replace', 'remove'] },
+  // the own words of the tiles of Aktiv and Meditation: the page holds the tile, ui/OwnWords.svelte holds the verbs
+  { name: 'Own words of the suggestion in Aktiv', file: 'src/pages/flow/Activity.svelte', marker: 'OwnWords', verbs: [] },
+  { name: 'Own words of the suggestion in Meditation', file: 'src/pages/flow/MedMore.svelte', marker: 'OwnWords', verbs: [] },
+  { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
+];
+
+/** A file that draws a list and deletes things (the things a person made): it needs the menu. */
+export const DRAWS_LIST = /\{#each/;
+export const DELETES = /deleteWithUndo|askDelete|offerDone|DeleteSheet|\.delete\(/;
+/** What counts as «has the menu of the app» (the new one or an older menu of the same kind). */
+export const HAS_MENU = /ItemMenu|itemActions|MoreActions|RowMenu|GroupActions|SwipeRow/;
