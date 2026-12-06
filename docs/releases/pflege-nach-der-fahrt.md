@@ -17,6 +17,7 @@ PR folgt · 06.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Bereich Vel
 - Die Zeile steht in der Übersicht der Tour-Seite unter Zahlen und Karte (Inhalt zuerst), nicht in einem neuen Block oben.
 - «Lang» nach Stunden gilt nur dort, wo die Tour eine Fahrzeit hat; im Fahrtenbuch stehen nur km, dort zählt nur die Strecke.
 - Die Markierung «schmutzig» liegt in den Einstellungen (`griff.dirty`, pro Velo und Tag, 120 Tage), nicht an der Fahrt, damit ein neuer Strava-Import sie nicht überschreibt. Kein neues Datenbankfeld; Backup von Noah lag vor (06.12. 08:16).
+- Prüfregel «selbsterklärend, nie überladen, nie schlechter» (06.12.): die Zeile sagt in einem Satz pro Grund, was zu tun ist; sie ist eine kleine Karte in der Übersicht, nichts steht neu oben oder an einer anderen Stelle; ohne Pflegebedarf und mit schon gepflegter Kette bleibt sie ruhig oder fehlt, Verschleiss-Seite und Handy-Erinnerung sind unverändert.
 - Keine Erinnerung am Handy für «schmutzig» und «lang» (nur die Nass-Erinnerung wie bisher), weil die App «schmutzig» nicht selbst erkennt.
 
 ## Entscheide (eigene Datei `docs/decisions/<name>.md`)
