@@ -1,0 +1,271 @@
+// Gesamttest: der Zahlen-Wächter, Teil 2, mit einem erfundenen Datensatz in der Form von Noahs Daten.
+// Bereich: Ganze App
+// Noah 06.12.2026 «ja» (Gesamtklicktest, Funde B1 bis B4): dieselbe Zahl muss an jedem Ort gleich sein, auch bei Daten, wie Noah sie wirklich hat:
+//   - eine kurze Zwift-Fahrt (2 km) neben einer abgehakten Einheit,
+//   - ein Wochenplan mit Einheiten vom Plan, von TrainingPeaks und vom Team,
+//   - geplante Touren mit Datum in der Vergangenheit, Touren mit «Test» im Namen,
+//   - eine HFV- und Schlaf-Reihe über mehr als ein Jahr.
+// Alles erfunden (Namen mit Vorsilbe `zw_`), nichts aus Noahs Backup. Die Erwartung steht hier im Text (von Hand gezählt), nicht im App-Code.
+// Läuft nur im Nachtlauf (Ordner gesamttest). Was sich noch nicht deckt, steht in KNOWN mit Grund (nie gelockert, Zahlen-Wächter-Regel in docs/regeln.md, Block 7).
+import { test, expect } from '@playwright/test';
+import { start, table, day } from './lib.js';
+import { flowSeeded, putWall } from '../wall-fixture.js';
+import { put } from '../aktiv-fixture.js';
+import { settle } from '../settle.js';
+import { mondayOf, addDays, first, minsOf, zahlenWaechter } from './zahlen-lib.js';
+
+/** Bekannte, noch offene Widersprüche: Schlüssel → Grund (und wer ihn behebt). Leer = alles muss stimmen. */
+const WP = 'Wochenzahlen-Stelle `src/lib/training/wochenzahlen.js` (Wochenplan-Thread, Fund B1 vom 06.12.2026): Training, Wochenplan, Ziele und Meine Woche lesen dort eine Rechnung; Eintrag streichen, sobald sie gemergt ist';
+const WOCHE = 'Woche (#/week) und der Kopf von Aktiv rechnen noch selbst (Wochenplan-Thread, Folge-PR nach `wochenzahlen.js`, Fund B1); Eintrag streichen, sobald beide weekCalc lesen';
+const TOUR = 'Tourenbuch zählt alle Jahre, Touren und Rückblick die letzten 12 Monate, und keine Seite sagt es (Fund B2, Touren- und Auswerten-Thread); der Reparatur-PR macht den Zeitraum gleich oder nennt ihn im Text und passt diese Prüfung auf «gleicher Zeitraum» an (nicht lockern)';
+const KNOWN = {
+  'erledigt-zeit-training': WP,
+  'fehlt-training': WP,
+  'fehlt-ziele': WP,
+  'geplant-wochenplan': WP,
+  'geplant-woche': WP,
+  'plan-einheiten-ziele': WP,
+  'erledigt-zeit-woche': WOCHE,
+  'erledigt-einheiten-woche': WOCHE,
+  'erledigt-einheiten-kopf': WOCHE,
+  'touren-warten-tourenbuch': TOUR,
+  'touren-bewertet-tourenbuch': TOUR,
+  'hfv-anteil': 'Heute zählt über die letzten 12 Monate und zeigt höchstens 99, Auswerten über alle Tage (Fund B3, Heute- und Auswerten-Thread); Eintrag streichen, sobald beide dasselbe Fenster meinen',
+  'schlaf-minuten': 'Heute («Dein Körper») zeigt den Schlaf auf 5 Minuten gerundet, Auswerten auf die Minute (Fund B3, Heute-Thread); Eintrag streichen, sobald beide gleich zeigen',
+};
+const { same } = zahlenWaechter(KNOWN);
+
+const P = 'zw_';
+const strava = (id, dayStr, kind, type, km, movingS, extra = {}) => ({
+  id: `${P}${id}`, day: dayStr, time: '07:10', start: `${dayStr}T05:10:00Z`, name: `${P}${id}`, type, kind, km, hm: 300, movingS, elapsedS: movingS + 300, gearId: null,
+  hrAvg: 140, hrMax: 165, commute: false, trainer: false, wAvg: null, wMax: null, wDevice: false, spdAvg: null, spdMax: null, cad: 84, hist: { 120: movingS / 2, 150: movingS / 2 },
+  tempAvg: 8, wNorm: null, kj: null, effort: 70, line: null, workout: null, prs: 0, achv: 0, elevHigh: null, elevLow: null, kcal: Math.round(movingS / 6), ...extra,
+});
+const tp = (id, dayStr, mins, name, kind = 'bike') => ({ id, day: dayStr, kind, name, mins, zone: 2, src: 'tp', time: '07:30' });
+
+/** Den Text eines Orts lesen: erst wenn er da ist (die Seiten laden ihre Zahlen nach) und zweimal hintereinander gleich lautet. */
+async function textOf(page, selector, pattern) {
+  const loc = page.locator(selector).first();
+  await expect(loc).toBeVisible({ timeout: 20_000 });
+  await expect(loc).toContainText(pattern, { timeout: 20_000 });
+  let prev = null;
+  await expect.poll(async () => {
+    const now = (await loc.innerText()).replace(/\s+/g, ' ').trim();
+    const same = now === prev;
+    prev = now;
+    return same;
+  }, { intervals: [600], timeout: 20_000, message: `${selector} hat sich nicht beruhigt` }).toBe(true);
+  return prev;
+}
+
+test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche gleich', async ({ page, context }, info) => {
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  const today = day();
+  const mon = mondayOf(today);
+  expect(new Date(`${today}T12:00:00Z`).getUTCDay()).toBeGreaterThanOrEqual(3);
+  await flowSeeded(page);
+  // Noahs Form: ein Lauf (45 Min), eine Radfahrt draussen (2 h) und eine kurze Zwift-Fahrt (2 km, 15 Min) heute; dazu zwei TrainingPeaks-Einheiten dieser Woche
+  const gym = (id, dayStr, min) => ({ id: `${P}${id}`, actId: 'gym', day: dayStr, at: `${dayStr}T18:00:00+01:00`, min, n: 1 });
+  const flowLog = [gym('gym_mon', mon, 60), gym('gym_tue', addDays(mon, 1), 40)];
+  const activities = [
+    strava('run', mon, 'run', 'Run', 8, 2700),
+    strava('ride', addDays(mon, 1), 'bike', 'Ride', 40, 7200),
+    strava('zwift', today, 'bike', 'VirtualRide', 2, 900, { trainer: true }),
+  ];
+  await put(page, { flowLog, activities, settings: [{ key: 'training.plan', value: { sessions: [tp('zw-tp-a', addDays(mon, 3), 120, `${P}Ausdauer`), tp('zw-tp-b', addDays(mon, 5), 240, `${P}Langer Tag`)] } }] });
+  await putWall(page);
+
+  // der Wochenplan von Hand anlegen lassen (wie Noah: «Plan anlegen»)
+  await page.goto('./#/flow/wochenplan');
+  await settle(page);
+  const make = page.locator('[data-wochenplan] [data-empty] button').first();
+  if (await make.count()) await make.click();
+  await expect(page.locator('[data-wp-hvalue]')).toBeVisible();
+
+  // ---- die Orte
+  const read = {};
+  await page.goto('./#/flow');
+  await settle(page);
+  read.kopf = await textOf(page, '[data-week-glance] .wgl', /\d+ von \d+ Einheiten/);
+  await page.goto('./#/week');
+  await settle(page);
+  read.woche = await textOf(page, '[data-week-units]', /Einheiten erledigt/);
+  await page.goto('./#/flow/training');
+  await settle(page);
+  read.trainingAlles = await textOf(page, 'main', /Abgehakt \d+ von \d+ Einheiten/);
+  await page.goto('./#/flow/wochenplan');
+  await settle(page);
+  read.wochenplan = await textOf(page, 'main', /Plan: \d+:\d\d Std von/);
+  await page.goto('./#/flow/ziele');
+  await settle(page);
+  read.ziele = await textOf(page, 'main', /Einheiten des Plans abgehakt/);
+  await page.goto('./#/auswerten/woche');
+  await settle(page);
+  await expect(page.locator('[data-woche-report] .kpis li b.num').first()).toBeVisible();
+  read.auswerten = (await page.locator('[data-woche-report] .kpis li b.num').allTextContents()).join(' | ');
+
+  // ---- die Zahlen aus dem Text lesen (Schreibweisen: «3:00 Std», «7 h 40», «4:40 h»); was nicht da steht, ist NaN und fällt auf
+  const m = (txt, re, i = 1) => {
+    const r = String(txt).match(re);
+    return r ? r[i] : null;
+  };
+  const kopfDone = Number(m(read.kopf, /(\d+) von \d+ Einheiten/) ?? NaN);
+  const wocheDone = Number(m(read.woche, /(\d+) von \d+ Einheiten erledigt/) ?? NaN);
+  const wocheMins = minsOf(m(read.woche, /erledigt · (\d+ h(?: \d+)?)/));
+  const wochePlanMins = minsOf(m(read.woche, /\(Plan: ([^)]+)\)/));
+  const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+:\d\d) Std/));
+  const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+:\d\d) Std/));
+  const trErledigt = minsOf(m(read.trainingAlles, /Erledigt (\d+:\d\d) Std/));
+  const trAbgehakt = [Number(m(read.trainingAlles, /Abgehakt (\d+) von \d+ Einheiten/) ?? NaN), Number(m(read.trainingAlles, /Abgehakt \d+ von (\d+) Einheiten/) ?? NaN)];
+  const trFehlt = minsOf(m(read.trainingAlles, /Dir fehlen noch (\d+:\d\d) Std/));
+  const wpPlan = minsOf(m(read.wochenplan, /Plan: (\d+:\d\d) Std von/));
+  const wpZiel = minsOf(m(read.wochenplan, /Plan: \d+:\d\d Std von (\d+) Std/) + ' Std');
+  const zlFehlt = minsOf(m(read.ziele, /Noch (\d+:\d\d) Std bis Sonntag/));
+  const zlAbgehakt = [Number(m(read.ziele, /(\d+) von \d+ Einheiten des Plans abgehakt/) ?? NaN), Number(m(read.ziele, /\d+ von (\d+) Einheiten des Plans abgehakt/) ?? NaN)];
+  const [auH, auU] = read.auswerten.split(' | ');
+  const auMins = minsOf(auH);
+  const auUnits = Number(auU);
+  info.annotations.push({ type: 'gelesen', description: JSON.stringify({ kopfDone, wocheDone, wocheMins, wochePlanMins, trGeplant, trZiel, trErledigt, trAbgehakt, trFehlt, wpPlan, wpZiel, zlFehlt, zlAbgehakt, auMins, auUnits }) });
+
+  // Von Hand gezählt: Haken Gym 60 + 40, Lauf 45, Fahrt draussen 120, Zwift-Fahrt 15 = 280 Minuten in 5 Einheiten (die Zwift-Fahrt ist kurz, zählt aber)
+  const HAND = 60 + 40 + 45 + 120 + 15;
+  const HAND_UNITS = 5;
+  const GOAL = 15 * 60;
+  const wo = 'Rohdaten (von Hand gezählt)';
+  // Erledigt, Zeit
+  same('erledigt-zeit-auswerten', 'Erledigt (Zeit) dieser Woche', { [wo]: HAND, 'Auswerten › Woche': auMins });
+  same('erledigt-zeit-training', 'Erledigt (Zeit) dieser Woche', { [wo]: HAND, 'Training «Erledigt»': trErledigt });
+  same('erledigt-zeit-woche', 'Erledigt (Zeit) dieser Woche', { [wo]: HAND, 'Woche (#/week)': wocheMins });
+  // Erledigt, Einheiten
+  same('erledigt-einheiten-auswerten', 'Erledigte Einheiten dieser Woche', { [wo]: HAND_UNITS, 'Auswerten › Woche': auUnits });
+  same('erledigt-einheiten-woche', 'Erledigte Einheiten dieser Woche', { [wo]: HAND_UNITS, 'Woche (#/week)': wocheDone });
+  same('erledigt-einheiten-kopf', 'Erledigte Einheiten dieser Woche', { [wo]: HAND_UNITS, 'Training (Kopf)': kopfDone });
+  // Fehlt bis zum Ziel = Ziel minus Erledigt (Training «Dir fehlen noch» und Ziele «Noch … bis Sonntag»)
+  same('fehlt-training', 'Es fehlen bis zum Wochenziel', { 'Ziel minus von Hand gezählt': GOAL - HAND, 'Training «Dir fehlen noch»': trFehlt });
+  same('fehlt-ziele', 'Es fehlen bis zum Wochenziel', { 'Ziel minus von Hand gezählt': GOAL - HAND, 'Ziele «Noch … bis Sonntag»': zlFehlt });
+  // Geplant (Stunden der Woche im Plan): eine Zahl, die drei Seiten nennen
+  same('geplant-wochenplan', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Wochenplan «Plan: … von …»': wpPlan });
+  same('geplant-woche', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Woche (#/week) «Plan:»': wochePlanMins });
+  same('ziel-wochenplan', 'Ziel der Woche (Stunden)', { 'Training «Ziel»': trZiel, 'Wochenplan «… von 15 Std»': wpZiel });
+  // Einheiten des Plans zum Abhaken: Training «Abgehakt a von b» gegen Ziele «a von b Einheiten des Plans abgehakt»
+  same('plan-einheiten-ziele', 'Einheiten des Plans (abgehakt, im Plan)', { 'Training «Abgehakt a von b»': trAbgehakt.join(' von '), 'Ziele «a von b … des Plans»': zlAbgehakt.join(' von ') });
+  expect(errors).toEqual([]);
+});
+
+/** Tourenzahlen von jeder Seite, die sie nennt (nach Zeitraum «Alle», sonst zählt jede Seite andere Touren). */
+async function readTours(page) {
+  const out = {};
+  const main = async (url, wait) => {
+    await page.goto(url);
+    await settle(page);
+    return textOf(page, 'main', wait);
+  };
+  const num = (txt, re) => {
+    const m = txt.match(re);
+    return m ? Number(m[1] ?? m[2]) : 0;
+  };
+  const trips = await main('./#/trips', /\d+ geplant · \d+ gefahren/);
+  out['Touren «warten auf deinen Rückblick»'] = num(trips, /(\d+) (?:Touren? )?(?:warten|wartet) auf deinen Rückblick|(\d+) Touren? noch ohne Rückblick/);
+  const review = await main('./#/review', /Abgeschlossen\s*·?\s*\d+[\s\S]*Bewertet\s*·?\s*\d+/);
+  out['Rückblick «Abgeschlossen»'] = num(review, /Abgeschlossen\s*·?\s*(\d+)/);
+  out['Rückblick «Bewertet»'] = num(review, /Bewertet\s*·?\s*(\d+)/);
+  const past = await main('./#/pack/past', /\d+ in 12 Monaten/);
+  out['Vergangene Touren «ohne Rückblick»'] = num(past, /(\d+) ohne Rückblick/);
+  const log = await main('./#/debrief/logbook', /\d+ Einträge?/);
+  out['Tourenbuch «Bewertet»'] = num(log, /Bewertet\s*·?\s*(\d+)/);
+  out['Tourenbuch «Rückblicke fehlen»'] = num(log, /(\d+) Rückblicke? fehl/);
+  return { out, trips, review, past, log };
+}
+
+test('Zahlen-Waechter: Touren zaehlen wartet-auf-Rueckblick und bewertet ueberall gleich', async ({ page, context }, info) => {
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  const today = day();
+  await flowSeeded(page);
+  await putWall(page);
+  const before = await readTours(page);
+  // Noahs Form: geplante Touren mit Datum in der Vergangenheit (das Datum ist vorbei, die Tour wurde nie abgeschlossen), Touren mit «Test» im Namen,
+  // dazu Touren, die älter als zwölf Monate sind (Noahs Tourenbuch reicht weiter zurück als der Rückblick)
+  const trips = await table(page, 'trips');
+  const debriefs = await table(page, 'debriefs');
+  const model = trips.find((x) => !x.skipped && !x.archivedAt && !x.finished && x.status === 'planned' && x.startDate < today);
+  const rated = debriefs.find((d) => d.status === 'done' && trips.some((x) => x.id === d.tripId));
+  expect(model, 'der Datensatz hat eine geplante Tour mit Datum in der Vergangenheit').toBeTruthy();
+  expect(rated, 'der Datensatz hat einen bewerteten Rückblick').toBeTruthy();
+  const copy = (src, id, title, daysAgo) => ({ ...src, id, title, startDate: addDays(today, -daysAgo), days: 1, entries: [], reopened: false });
+  const recent = [20, 35, 50].map((n, i) => copy(model, `${P}test_tour_${i}`, `${P}Test ${i + 1}`, n));
+  const oldOpen = copy(model, `${P}test_alt_offen`, `${P}Test alt offen`, 400);
+  const oldRated = copy(trips.find((x) => x.id === rated.tripId), `${P}test_alt_bewertet`, `${P}Test alt bewertet`, 420);
+  await put(page, { trips: [...recent, oldOpen, oldRated], debriefs: [{ ...rated, id: `${P}deb_alt`, tripId: oldRated.id }] });
+  const after = await readTours(page);
+  const d = (key) => after.out[key] - before.out[key];
+  const WAIT = 'Touren «warten auf deinen Rückblick»';
+  info.annotations.push({ type: 'vorher', description: JSON.stringify(before.out) }, { type: 'nachher', description: JSON.stringify(after.out) });
+  // von Hand: drei geplante Touren mit vergangenem Datum in den letzten zwölf Monaten warten auf ihren Rückblick: jede Seite mit Zeitraum «12 Monate» zählt +3
+  same('touren-warten-alle', 'Touren, die auf den Rückblick warten (drei neue in den letzten 12 Monaten)', { 'von Hand: +3': 3, Touren: d(WAIT), 'Rückblick «Abgeschlossen»': d('Rückblick «Abgeschlossen»'), 'Vergangene Touren «ohne Rückblick»': d('Vergangene Touren «ohne Rückblick»') });
+  // Tourenbuch und Touren sagen beide «wartet auf den Rückblick», das Tourenbuch zählt alle Jahre, Touren die letzten 12 Monate: zwei Zahlen, kein Zeitraum dabei (Fund B2: 8 gegen 9)
+  same('touren-warten-tourenbuch', 'Touren, die auf den Rückblick warten (Touren, 12 Monate, gegen Tourenbuch, alle Jahre)', { 'Touren': after.out[WAIT], 'Tourenbuch «Rückblicke fehlen»': after.out['Tourenbuch «Rückblicke fehlen»'] });
+  same('touren-bewertet-tourenbuch', 'Bewertete Touren (Rückblick, 12 Monate, gegen Tourenbuch, alle Jahre)', { 'Rückblick «Bewertet»': after.out['Rückblick «Bewertet»'], 'Tourenbuch «Bewertet»': after.out['Tourenbuch «Bewertet»'] });
+  expect(errors).toEqual([]);
+});
+
+/**
+ * Die erfundene Körper-Reihe: 431 Tage, älter als ein Jahr (Noahs Fitbit-Daten reichen weiter zurück als zwölf Monate). Die letzten zwölf Monate liegen
+ * bei 60 bis 90 ms, die älteren Tage höher (100 bis 130 ms): so zählt «an n von 100 Tagen tiefer» je nach Fenster anders. Heute: HFV 105 ms, Schlaf 7 h 01.
+ */
+function bodyRows(today) {
+  const rows = [];
+  for (let i = 0; i <= 430; i++) {
+    const date = addDays(today, -i);
+    const base = 60 + ((i * 37) % 31); // 60..90, vorhersehbar, nichts Zufälliges
+    rows.push({
+      date, restingHr: 50 + (i % 5), hrvMs: i === 0 ? 105 : i > 365 ? base + 40 : base, steps: 6000 + ((i * 131) % 4000),
+      sleep: { asleepMin: i === 0 ? 421 : 400 + ((i * 17) % 40), deepMin: 70, remMin: 85, lightMin: 220, awakeMin: 20, start: '23:20', end: '06:50', efficiency: 90 },
+      src: 'google', at: `${date}T08:00:00Z`,
+    });
+  }
+  return rows;
+}
+
+test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswerten ueberein', async ({ page, context }, info) => {
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  const today = day();
+  await flowSeeded(page);
+  await put(page, { healthDays: bodyRows(today) });
+  await page.goto('./#/');
+  await page.reload();
+  const read = {};
+  await page.goto('./#/');
+  await settle(page);
+  await expect(page.locator('[data-section="body"] [data-body="hrv"]')).toBeVisible();
+  read.hfvKarte = await textOf(page, '[data-section="body"] [data-body="hrv"]', /\d/);
+  read.schlafKarte = await textOf(page, '[data-section="body"] [data-body="sleep"]', /\d/);
+  read.hinweis = await textOf(page, '[data-section="body"]', /von 100 Tagen/);
+  await page.goto('./#/auswerten');
+  await settle(page);
+  read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
+  read.schlaf = await textOf(page, '[data-value="sleep"]', /\d/);
+  const n = (txt, re) => Number(txt.match(re)?.[1] ?? NaN);
+  const hm = (txt) => minsOf(txt.match(/(\d+) h (\d+)/)?.[0]);
+  const heute = {
+    anteil: n(read.hinweis, /höher als an (\d+) von 100 Tagen/),
+    ueblich: n(read.hfvKarte, /üblich (\d+)/),
+    schlafMin: hm(read.schlafKarte),
+  };
+  const ausw = {
+    anteil: n(read.hfv, /(\d+) von 100 Tagen waren tiefer/),
+    von: n(read.hfv, /Üblich: (\d+) bis/),
+    bis: n(read.hfv, /Üblich: \d+ bis (\d+)/),
+    vier: n(read.hfv, /Letzte 4 Wochen: (\d+)/),
+    schlafMin: hm(read.schlaf.replace(/^Schlaf\s*/, '')),
+  };
+  // Von Hand gezählt (erfunden): die letzten 365 Tage liegen unter 105 ms (365 von 365), die 65 älteren Tage zu 40 % darunter;
+  // das Fenster ist die Frage: «an n von 100 Tagen» soll an beiden Orten dasselbe Fenster meinen (Fund B3: 93 gegen 96).
+  same('hfv-anteil', 'HFV heute: an wie vielen von 100 Tagen war sie tiefer', { 'Auswerten › Heute «n von 100 Tagen waren tiefer»': ausw.anteil, 'Heute «höher als an n von 100 Tagen»': heute.anteil });
+  same('ueblich-vier-wochen', 'HFV «üblich» heute gegen «Letzte 4 Wochen» in Auswerten', { 'Auswerten «Letzte 4 Wochen»': ausw.vier, 'Heute «üblich»': heute.ueblich });
+  same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
+  same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
+  expect(errors).toEqual([]);
+});
