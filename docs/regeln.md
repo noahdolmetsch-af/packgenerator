@@ -76,7 +76,7 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 - **Wächter:** «Nie abgeschnitten» (jedes Fenster bei 390, 1440×800, 1440×900, Hauptknopf ganz sichtbar), Dichte am Computer (Stilprüfung und `dichte-waechter.spec.js`, nur schrumpfende Altliste), Zeitabhängiges für Morgen, Mittag, Abend, Nacht, und die Text-Durchsicht nach `docs/namen.md`.
 - **Neue Tests:** erste Zeilen `// Bereich: <Name>` (Namen in `docs/tests.md`), keine festen Wartezeiten, Tests ohne Bewegung (`theme.motion = 'off'`, `docs/decisions/tests-ohne-bewegung.md`).
 - **Wackel-Wächter:** Ein Wackler (ohne App-Änderung mal grün, mal rot) wird einmal gemeldet, steht auf `docs/wackelliste.md` und wird noch am selben Tag stabil gemacht (nie lockern, nie feste Wartezeit); sein Fix-PR geht beim Bündler ganz nach vorn.
-- **Nachtlauf:** Jede Nacht laufen alle Tests auf `main`; das Ergebnis steht im Issue «Nacht-Meldung». Der Koordinator meldet um 08:00 in einer Zeile, ob alles grün ist, bei Rot mit «seit N Nächten nicht grün»; was rot ist, kommt auf die Wackelliste.
+- **Nachtlauf:** Jede Nacht laufen alle Tests auf `main`; das Ergebnis steht im Issue «Nacht-Meldung». Der Koordinator meldet um 08:00 in einer Zeile, ob alles grün ist, bei Rot mit «seit N Nächten nicht grün» (`scripts/nacht-meldung.mjs`); was rot ist, kommt auf die Wackelliste.
 - **Nach dem Aktualisieren** laufen am Handy nur die berührten Tests, aber erst wenn der Schalter `PRUEFUNG_NACH_UPDATE` auf `an` steht, also erst bei grünem Nachtlauf (`docs/decisions/pruefung-nach-update.md`).
 - Befehle, Phone-Test-Mechanik (Label `ok`) und Lessons zu Wackel-Tests: `CLAUDE.md`.
 

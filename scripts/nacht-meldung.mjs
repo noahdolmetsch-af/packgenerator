@@ -6,7 +6,7 @@
 // (no comment, so no mail): the title says green or red with the date, the body has the line below. The coordinator
 // reads it in the morning round and tells Noah. Costs nothing (GITHUB_TOKEN, a public repository).
 // Red tests are named (up to 5): the new ones from the comparison report (vergleich.md), else the first of the red list.
-// Usage: node scripts/nacht-meldung.mjs titel|text   (the facts come from the environment, see `fromEnv`)
+// Usage: node scripts/nacht-meldung.mjs titel|text|marker   (the facts come from the environment, see `fromEnv`)
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -34,6 +34,27 @@ export function listenNamen(list) {
 }
 
 /**
+ * «Seit N Nächten nicht grün» (Noah «1a 2a 3a» 05.12.2026, 3a): the night run was red for weeks and nobody saw how long. The body of the
+ * standing issue keeps, hidden, the moment of the first red night of the current series (`<!-- rot-seit: 1764900000 -->`, seconds); the
+ * next night reads it back from the issue (workflow) and counts. A green night writes no marker, so the series ends.
+ * seit / jetzt: seconds since 1970 (seit empty = this is the first red night).
+ */
+export function naechte(seit, jetzt) {
+  const a = num(seit);
+  const b = num(jetzt);
+  if (a === null || b === null || b <= a) return 1;
+  return Math.round((b - a) / 86400) + 1;
+}
+
+/** The hidden marker for the body of the issue; empty on a green night. */
+export function marker(i) {
+  if (gruen(i)) return '';
+  const jetzt = num(i.jetzt);
+  const seit = num(i.seit) ?? jetzt;
+  return seit === null ? '' : `<!-- rot-seit: ${seit} -->`;
+}
+
+/**
  * i: { datum, sha, e2e, gesamttest, rot, neu, erster, unvollstaendig, wackler, rundgang, rundgangAlterH, run }
  * namen: names of the red tests to show (array, optional).
  * e2e / gesamttest: job results of this run («success», «failure», «cancelled», «skipped»).
@@ -55,6 +76,8 @@ export function text(i) {
     out.push(`Nacht ${i.datum}: alles grün. Browsertests (Handy und Computer) und Gesamttest sind auf main \`${i.sha}\` durchgelaufen.`);
   } else {
     out.push(`Nacht ${i.datum}: ROT.`);
+    const n = naechte(i.seit, i.jetzt);
+    out.push(n === 1 ? 'Erste rote Nacht.' : `Seit ${n} Nächten nicht grün.`);
     if (i.erster === true || i.erster === 'yes') {
       out.push(`${tests(rot ?? 0)} rot (erster Vergleich: sie gelten ab jetzt als bekannt).`);
     } else if (neu > 0) {
@@ -95,6 +118,8 @@ export function fromEnv(env) {
     rundgang: env.RUNDGANG,
     rundgangAlterH: env.RUNDGANG_ALTER_H,
     run: env.RUN,
+    seit: env.ROT_SEIT,
+    jetzt: env.JETZT,
   };
 }
 
@@ -103,8 +128,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const i = fromEnv(process.env);
   if (what === 'titel') process.stdout.write(`${titel(i)}\n`);
   else if (what === 'text') process.stdout.write(`${text(i)}\n`);
+  else if (what === 'marker') process.stdout.write(marker(i) ? `${marker(i)}\n` : '');
   else {
-    process.stderr.write('Usage: node scripts/nacht-meldung.mjs titel|text\n');
+    process.stderr.write('Usage: node scripts/nacht-meldung.mjs titel|text|marker\n');
     process.exit(2);
   }
 }
