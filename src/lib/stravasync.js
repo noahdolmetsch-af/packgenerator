@@ -56,9 +56,31 @@ export const RECHECK_DAYS = 30;
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
+/** From this many own rides of the same kind of day (weekend or weekday, time of day, long or short) the habit may decide the bike. */
+export const HABIT_MIN = 4;
+/** …and this share of them (counting your own corrections twice) must be on one bike. */
+export const HABIT_SHARE = 0.75;
+/** A ride from this km on is «long» (Lern-Paket Stufe 4). */
+export const LONG_RIDE_KM = 60;
+
+const zurichHourFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hourCycle: 'h23' });
+/** The kind of day of a ride: { weekend, part: 'early' | 'day' | 'evening' | null, long }, or null without a date. Pure, Zurich time. */
+export function rideContext(ride) {
+  const day = ride?.date ?? (ride?.time ? zurichDay(ride.time) : null);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return null;
+  const dow = new Date(`${day}T12:00:00Z`).getUTCDay();
+  const t = ride.time ? new Date(ride.time) : null;
+  const h = t && !Number.isNaN(t.getTime()) ? Number(zurichHourFmt.format(t)) : null;
+  return { weekend: dow === 0 || dow === 6, part: h == null ? null : h < 10 ? 'early' : h < 16 ? 'day' : 'evening', long: Number(ride.km) >= LONG_RIDE_KM };
+}
+const sameContext = (a, b) => a.weekend === b.weekend && a.long === b.long && (a.part == null || b.part == null || a.part === b.part);
+
 /**
- * The bike suggested for a ride without a bike in Strava: the ride type rule (when there is one), else
- * the bike with the most counted rides of that ride type in the ledger. → { bikeId, why, n } or null.
+ * The bike suggested for a ride without a bike in Strava: the ride type rule (when there is one), else (Lern-Paket Stufe 4, Noah «4a» 05.12.2026)
+ * the bike you usually take on this kind of day (the same weekend or weekday, time of day and length, at least HABIT_MIN of your rides and
+ * HABIT_SHARE of them on one bike; a ride you corrected in «Zum Prüfen» counts twice), else the bike with the most counted rides of
+ * that ride type in the ledger. The habit only speaks when it differs from the plain «usual» bike. → { bikeId, why, n, ctx? } or null.
+ * why: 'rule' | 'habit' (with ctx) | 'usual'.
  */
 export function suggestBike(ride, { bikes = [], rules = [], entries = [] }) {
   const s = signals(ride, { bikes, rules });
@@ -66,12 +88,35 @@ export function suggestBike(ride, { bikes = [], rules = [], entries = [] }) {
   const type = String(ride.type ?? '').trim().toLowerCase();
   if (!type) return null;
   const votes = {};
+  const mine = [];
   for (const e of entries) {
     if (e.kind !== 'ride' || !counts(e) || !e.bikeId || String(e.type ?? '').trim().toLowerCase() !== type) continue;
-    if (bikes.some((b) => b.id === e.bikeId)) votes[e.bikeId] = (votes[e.bikeId] ?? 0) + 1;
+    if (bikes.some((b) => b.id === e.bikeId)) {
+      votes[e.bikeId] = (votes[e.bikeId] ?? 0) + 1;
+      mine.push(e);
+    }
   }
   const best = Object.entries(votes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
-  return best ? { bikeId: best[0], why: 'usual', n: best[1] } : null;
+  if (!best) return null;
+  const ctx = rideContext(ride);
+  if (ctx) {
+    const like = mine.filter((e) => {
+      const c = rideContext(e);
+      return c && sameContext(ctx, c);
+    });
+    if (like.length >= HABIT_MIN) {
+      const w = {};
+      let all = 0;
+      for (const e of like) {
+        const k = e.by === 'user' ? 2 : 1;
+        w[e.bikeId] = (w[e.bikeId] ?? 0) + k;
+        all += k;
+      }
+      const top = Object.entries(w).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+      if (top[0] !== best[0] && top[1] / all >= HABIT_SHARE) return { bikeId: top[0], why: 'habit', n: like.filter((e) => e.bikeId === top[0]).length, ctx };
+    }
+  }
+  return { bikeId: best[0], why: 'usual', n: best[1] };
 }
 
 /** The first day that is looked at again for a changed bike: 30 days before `from` (an ISO time). */

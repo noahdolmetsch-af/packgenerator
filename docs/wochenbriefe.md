@@ -6,7 +6,8 @@ Keine Versionsnummern, keine privaten Daten.
 
 | Woche bis | Online diese Woche | Plan | Kurs-Check (Frage → Noahs Antwort) |
 |---|---|---|---|
-| 29.11.2026 | 380 | 11 von 18 | Reihenfolge: weiter nach der Liste der Wichtigkeit (Mein Tag, dann Auswerten), oder einen Tag nur aufräumen (rote Nacht-Tests, Mein Tag live durchgehen)? (offen) |
+| 06.12.2026 | 235 | 11 von 18 | Plan: die 5 «gebauten» Schritte (1b, 4a, 6, 7a, 7b) prüfen und auf «online» setzen, oder so lassen? (offen) |
+| 29.11.2026 | 380 | 11 von 18 | Reihenfolge: weiter nach der Liste der Wichtigkeit (Mein Tag, dann Auswerten), oder einen Tag nur aufräumen (rote Nacht-Tests, Mein Tag live durchgehen)? → keine Antwort; die Reihenfolge lief nach der Empfehlung weiter |
 | 22.11.2026 | 154 | 9 von 18 | Tempo: bleibt es bei kleinen PRs mit Live-Check, oder eine Woche weniger neu bauen? → a) Tempo bleibt (Noah 23.11.) |
 | 15.11.2026 | erster Brief (Stand und Plan) | siehe `stand-und-plan.md` | offen |
 

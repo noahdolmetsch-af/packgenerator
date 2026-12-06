@@ -66,7 +66,13 @@ test('Tagessatz: low HRV and a short night say rest, lead to Form, Not today put
   // «Heute abhaken» stands first, «Für heute» right after it (Noah «1-5a» 05.12.2026, Design-Potenzial, changed on purpose; before: 29.11.2026 the other way round)
   const yLine = (await line.boundingBox()).y;
   const hk = page.locator('[data-section="haken"]');
-  if (await hk.count()) expect(yLine).toBeGreaterThan((await hk.boundingBox()).y);
+  // On a wide screen with a mouse (1100 px and up) «Für heute» stands next to the morning question, above «Heute abhaken» (Noah 05.12.2026 «ja», dichte-heute-spalten); on the phone it stays below it
+  const wide = (page.viewportSize()?.width ?? 0) >= 1100;
+  if (await hk.count()) {
+    const hkY = (await hk.boundingBox()).y;
+    if (wide) expect(yLine).toBeLessThan(hkY);
+    else expect(yLine).toBeGreaterThan(hkY);
+  }
   await line.locator('[data-nj="fuerHeute"]').click();
   await line.locator('[data-nj-today]').click();
   await expect(line).toHaveCount(0);
@@ -181,4 +187,35 @@ test('Tagessatz: the evening card looks to tomorrow', async ({ page, context }, 
   await expect(line).toHaveAttribute('data-phase', 'tomorrow');
   await expect(line).toContainText('Für morgen');
   expect(errors).toEqual([]);
+});
+
+test('Tagessatz: Hat gepasst notes the yes once, from noon, and the card stays', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const data = homeFixture();
+  Object.assign(data.tables, rows(false));
+  await openHome(page, context, info, { data, hour: 15 });
+  await settle(page);
+  const close = page.locator('dialog[open]').getByRole('button', { name: /Schliessen|Close/ });
+  if (await close.count()) await close.first().click();
+  const line = page.locator('[data-say-day]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  await line.locator('[data-fh-fit]').click();
+  await expect(line.locator('[data-fh-fit-done]')).toContainText('Gemerkt');
+  await expect(line.locator('[data-fh-fit]')).toHaveCount(0);
+  await expect(line).toBeVisible();
+  const stored = JSON.parse(await page.evaluate(() => localStorage.getItem('fuerHeutePasst')));
+  expect(stored).toHaveLength(1);
+  expect(stored[0].reason).toBe('ok');
+  expect(errors).toEqual([]);
+});
+
+test('Tagessatz: before noon there is no Hat gepasst yet', async ({ page, context }, info) => {
+  const data = homeFixture();
+  Object.assign(data.tables, rows(false));
+  await openHome(page, context, info, { data, hour: 9 });
+  await settle(page);
+  const line = page.locator('[data-say-day]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  await expect(line.locator('[data-fh-fit]')).toHaveCount(0);
 });

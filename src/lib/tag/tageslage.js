@@ -18,7 +18,7 @@ import { shiftDays } from '../daymath.js';
 export const LEVELS = ['rest', 'easy', 'normal', 'hard'];
 export const MUTS = ['careful', 'normal', 'bold'];
 /** The reasons of «Passt nicht»; only 'hard' and 'easy' teach the card, the others only put it away for the day. */
-export const REASONS = ['hard', 'easy', 'time', 'weather', 'other'];
+export const REASONS = ['hard', 'easy', 'time', 'weather', 'other', 'ok'];
 export const LEARN_DAYS = 7;
 export const LEARN_MIN = 2;
 /** From this hour the card looks to tomorrow, from the second one it is gone (Noah 29.11.2026 «2a»). */
@@ -36,15 +36,27 @@ export function shiftLevel(level, step) {
   return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, i + step))];
 }
 
-/** What the notes of «Passt nicht» of the last week teach: -1 (calmer), 0 or +1. */
+/**
+ * What the notes of the last week teach: -1 (calmer), 0 or +1. A note «Passt nicht» (too much / too little) pushes, a note «Hat gepasst»
+ * (reason 'ok', Lern-Paket Stufe 2, Noah «2a» 05.12.2026) pushes back: each one takes one note of each kind away. Without «Hat gepasst» the result is
+ * the same as before.
+ */
 export function learnedShift(passt = [], day) {
   const from = shiftDays(day, -LEARN_DAYS);
   const recent = passt.filter((p) => p?.day > from && p.day <= day);
-  const hard = recent.filter((p) => p.reason === 'hard').length;
-  const easy = recent.filter((p) => p.reason === 'easy').length;
+  const ok = recent.filter((p) => p.reason === 'ok').length;
+  const hard = Math.max(0, recent.filter((p) => p.reason === 'hard').length - ok);
+  const easy = Math.max(0, recent.filter((p) => p.reason === 'easy').length - ok);
   if (hard >= LEARN_MIN && hard > easy) return -1;
   if (easy >= LEARN_MIN && easy > hard) return 1;
   return 0;
+}
+
+/** How often the card fitted: { ok, total } over the last `days` days (the notes of «Hat gepasst» against all notes, one per day). */
+export function fitRate(passt = [], day, days = 14) {
+  const from = shiftDays(day, -days);
+  const recent = passt.filter((p) => p?.day > from && p.day <= day);
+  return { ok: recent.filter((p) => p.reason === 'ok').length, total: recent.length };
 }
 
 /** 'today' until 18:00, 'tomorrow' until 22:00, then 'gone' (also at night, until 05:00). */

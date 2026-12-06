@@ -29,6 +29,7 @@
   import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
+  import OutdoorOffer from '../remindlearn/OutdoorOffer.svelte'; // Lern-Paket Stufe 3: the reminder learns when you go out
 
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute */
   let { today, offerLine = true } = $props();
@@ -62,11 +63,11 @@
   const late = $derived(st?.phase === 'running' && !st.today.done && new Date().getHours() >= 16);
   const light = $derived(st?.phase === 'running' && d.place ? lightLine(d.place, today, st.today.left) : null);
   const totalMin = $derived(live && over ? allMin(live, d.acts, today) : 0);
-  // «Auf Kurs?» (Noah 29.11.2026 «3a»): on course while today can still be reached; days that passed stay a number. The forecast needs a few decided days.
+  // «Auf Kurs?» (Noah 29.11.2026 «3a», changed 06.12.2026 «Weiter»): «On course» only when the forecast reaches all days; before the forecast exists, while today can still be reached.
   const kurs = $derived(st ? challengeKurs(st, new Date().getHours() * 60 + new Date().getMinutes()) : null);
   const forecast = $derived(st ? challengeForecast(st) : null);
   const ended = $derived(st ? challengeEnd(st) : null); // «Ziel erreicht» (Noah 29.11.2026 «5a»): when the time is over; never a verdict about days
-  const kursText = $derived(!kurs ? '' : kurs.state === 'done' ? t('Today is reached.') : kurs.state === 'ok' ? t('{n} min are still missing today. The day counts if you get there.', { n: kurs.left }) : t('{n} min are missing today, more than the day has left. Tomorrow is a new day.', { n: kurs.left }));
+  const kursText = $derived(!kurs ? '' : kurs.state === 'done' ? t('Today is reached.') : kurs.state === 'ok' ? t('{n} min are still missing today. The day counts if you get there.', { n: kurs.left }) : kurs.pace ? t('{n} min are still missing today. Every day that counts helps.', { n: kurs.left }) : t('{n} min are missing today, more than the day has left. Tomorrow is a new day.', { n: kurs.left }));
   const kursSmall = $derived(forecast ? t('If it goes on like this, it will be about {n} of {total} days on {day}.', { n: forecast.projected, total: forecast.total, day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) }) : '');
 
   const remindOn = $derived(!!d?.remind);
@@ -231,6 +232,7 @@
           <button type="button" class="btn sm" onclick={() => remind(true)} data-outdoor-remind-on><Bell size={16} aria-hidden="true" />{t('Remind me on the phone every day at {time}', { time: live.remindAt })}</button>
         {/if}
         {#if remindMsg}<small class="bad" role="alert">{remindMsg}</small>{/if}
+        {#if st.phase === 'running'}<OutdoorOffer {live} acts={d.acts} {today} save={save} />{/if}
       </span>
     {/if}
     {#if over}

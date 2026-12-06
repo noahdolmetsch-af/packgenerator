@@ -1,0 +1,11 @@
+# Die App lernt selbst: fünf Stellen, ein Paket
+
+05.12.2026 · Noah «1a 2a 3a 4a 5a», «alles als 1 PR», «du kannst trotzdem schon bauen» auf die Bestandsaufnahme «Die App lernt selbst: was kann sie schon, was könnte sie besser».
+
+- **Entscheid:** Alle fünf Lern-Stellen als ein Paket und ein PR, lokal in der Reihenfolge 1, 2, 4, 3, 5 gebaut. Alles auf dem Gerät, ohne fremde KI, ohne Kosten, nie von selbst: die App schlägt vor, du bestätigst, «Rückgängig» 8 Sekunden.
+- **1 «Stimmt nicht» wirkt überall:** ein abgelehnter Hebel fehlt in Ich › Zusammenhänge (mit Hinweis und Link) und in der Heute-Zeile, bis er zurückgenommen wird. Nicht gewählt: die Zahlen selbst ändern, weil «Stimmt nicht» eine Anzeige-Antwort ist und kein Messwert.
+- **2 «Hat gepasst»:** ein leiser Knopf am Nachmittag und Abend, einmal pro Tag; zählt als Gegengewicht zu «Zu viel» / «Zu wenig». Nicht gewählt: ein Daumen-Paar, weil das Nein schon da ist.
+- **4 Velo-Vorschlag lernt die Gewohnheit:** nur wenn dieselbe Lage (Wochenende, Tageszeit, lang) mindestens 4-mal zum selben Velo geführt hat (mindestens 75 %, Korrekturen von Hand zählen doppelt); die feste Regel gewinnt weiter. Der Grund steht in «Zum Prüfen»: «Weil: …».
+- **3 Erinnerung lernt die Zeit:** nach 8 Tagen mit Draussen-Aktivität in 21 Tagen und gleichbleibender Startzeit bietet die Karte an, die Erinnerung zu verschieben; «Nein, danke» merkt sich das. Die Erinnerung bleibt freiwillig und wird nie von selbst verschoben.
+- **5 Packen lernt Mengen:** im Rückblick optional «Wie viel hast du gebraucht?» (nur Essen und Trinken, mindestens zweimal gepackt, Feld `amounts`); ab 3 Antworten schlägt «Packen lernt» die Menge (Verbrauch pro Tag mal Tage, aufgerundet) vor. Eine von Hand gesetzte Menge wird nicht mehr vorgeschlagen. Nicht gewählt: auch Kleidung und Werkzeug, weil nur Verbrauchtes sinnvoll in Mengen zählt.
+- **Daten:** nur Stufe 5 ändert das Format, und nur um ein freiwilliges Feld im Rückblick; alte Rückblicke und Sicherungen bleiben gültig (Probe mit der Kopie der Sicherung vom 05.12.: geprüft, dann mit angefügtem Feld nochmals, kein Fehler, keine Vorschläge aus alten Daten). «Hat gepasst» liegt im Browser-Speicher des Geräts, die Antworten von «Stimmt nicht» in `meta` (nicht im Backup).

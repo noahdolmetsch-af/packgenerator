@@ -23,7 +23,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function learnOf(value) {
   const v = value && typeof value === 'object' ? value : {};
   const eve = (Array.isArray(v.eve) ? v.eve : []).filter((s) => s && DAY.test(s.day ?? '') && Number.isInteger(s.min) && s.min >= 0 && s.min < 1440).slice(-MAX_SAMPLES);
-  const no = Number.isInteger(v.no?.eve) ? { eve: v.no.eve } : {};
+  const no = { ...(Number.isInteger(v.no?.eve) ? { eve: v.no.eve } : {}), ...(Number.isInteger(v.no?.out) ? { out: v.no.out } : {}) };
   return { eve, no };
 }
 
@@ -52,3 +52,6 @@ export function eveOffer(value, current) {
 
 /** «No, thanks» to an offer. */
 export const declineEve = (value, at) => ({ ...learnOf(value), no: { eve: at } });
+
+/** «No, thanks» to the offer for the outdoor reminder (Lern-Paket Stufe 3): the same time is not offered again. */
+export const declineOut = (value, at) => ({ ...learnOf(value), no: { ...learnOf(value).no, out: at } });
