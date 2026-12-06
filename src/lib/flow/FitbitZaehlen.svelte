@@ -16,7 +16,8 @@
   import { normAct } from '../flow.js';
   import { readZaehlen } from './zaehlenlese.js';
   import { grouped, entryOf, doubtOf, HANDLED_KEY, withHandled } from './fitbittraining.js';
-  import { AUTO_KEY, BUILTIN, STOPPED, rulesOf, withBuiltin, withoutRule, pending, autoZaehlen } from './fitbitauto.js';
+  import { AUTO_KEY, OLDER_KEY, BUILTIN, STOPPED, rulesOf, withBuiltin, withoutRule, pending, autoZaehlen, undoOlder } from './fitbitauto.js';
+  import { countOlderWithMessage } from './zaehlenmeldung.js';
   import { typeLabel } from '../fitbitexport.js';
   import { dayShort } from './words.js';
   import { actName } from './ui.svelte.js';
@@ -53,7 +54,7 @@
   });
   // a clear workout counts by itself; the same ids are never written twice (flow/fitbitauto.js)
   $effect(() => {
-    if (d) autoZaehlen(db, today, d).catch(() => {});
+    if (d) autoZaehlen(db, today, d).then(() => countOlderWithMessage(db, today, d)).catch(() => {});
   });
   const actOf = (id) => normAct(d.acts.find((a) => a.id === id));
   const iconOf = (id) => d.acts.find((a) => a.id === id)?.icon ?? 'heart';
@@ -62,6 +63,15 @@
   let all = $state({}); // actId → shows every row (else the newest 4)
   let open = $state(''); // the doubt that is opened
   const SHOW = 4;
+
+  const oq = liveQuery(() => db.settings.get(OLDER_KEY));
+  const olderDone = $derived($oq?.value ?? null);
+  async function takeBackOlder() {
+    const done = olderDone;
+    await undoOlder(db, done.ids);
+    await db.settings.put({ key: OLDER_KEY, value: { ...done, n: 0, ids: [] } });
+    offerDone(tn(done.n, '{n} older workout taken back. It is not asked about again.', '{n} older workouts taken back. They are not asked about again.'));
+  }
 
   const handledNow = async () => (await db.settings.get(HANDLED_KEY))?.value ?? [];
   async function setHandled(v) {
@@ -198,8 +208,9 @@
     {/if}
 
     {#if ruleGroups.length && (showRules || doubts.length || groups.length)}
-      <div class="grp" data-fz-rules>
-        <b>{t('Counted automatically')}</b>
+      <!-- one quiet line (Noah 06.12.2026 «a: eine Zeile»): the sports in your words; «Change» opens the rules with their buttons -->
+      <details class="grp single" data-fz-rules>
+        <summary><span class="rs"><b>{t('Counted automatically')}:</b> {ruleGroups.map((rg) => nameOf(rg.actId)).join(', ')}</span><span class="chg">{t('Change|fz')}</span><ChevronDown size={16} aria-hidden="true" /></summary>
         <ul>
           {#each ruleGroups as rg (rg.actId)}
             <li data-fz-rule={rg.actId}>
@@ -208,7 +219,11 @@
             </li>
           {/each}
         </ul>
-      </div>
+        {#if olderDone?.n > 0 && olderDone.ids?.length}
+          <p class="hint" data-fz-older-done>{tn(olderDone.n, 'Once counted on {day}: {n} older workout.', 'Once counted on {day}: {n} older workouts.', { day: dayShort(olderDone.day) })}
+            <button type="button" class="btn" data-fz-older-undo onclick={takeBackOlder}>{t('Take them back')}</button></p>
+        {/if}
+      </details>
     {/if}
   </section>
 {/if}
@@ -350,5 +365,17 @@
   }
   .single > .grp {
     margin-top: 6px;
+  }
+  .single summary .rs {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .single summary .rs b {
+    color: var(--ink);
+  }
+  .single summary .chg {
+    flex: none;
+    margin-left: auto;
+    color: var(--ink-3);
   }
 </style>

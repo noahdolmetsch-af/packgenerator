@@ -37,7 +37,7 @@ export function place() {
     if (history.state?.eg) return true;
     const here = location.pathname + location.search + location.hash;
     history.replaceState({ eg: 1 }, '', location.pathname + location.search + '#/');
-    history.pushState(null, '', here);
+    history.pushState({ pgv: 1 }, '', here); // the page shown was shown: a step back to it keeps its place (scrollmem.js)
     return true;
   } catch {
     return true; // no history: nothing to do
