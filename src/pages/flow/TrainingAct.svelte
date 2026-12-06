@@ -8,6 +8,8 @@
    * 19.10.2026 «Strava-Fahrt vollständig»: every list in the app that shows a Strava activity opens this page; it
    * also shows the kind, commute/indoor, device, bests, «How hard?», Strava's comment, laps, splits and segment times.
    * Observation only: no value is rated.
+   * 07.12.2026 «Puls von der Fitbit» (Noah «ja»): a ride without its own pulse (Zwift without a chest strap) shows the pulse of the Fitbit when the
+   * watch recorded the same session (flow/fahrtpuls.js watchStandIn): its Ø and max, the time in the zones and the curve, said to come from the Fitbit.
    */
   import { liveQuery } from 'dexie';
   import FeelPick from '../../lib/training/plans/FeelPick.svelte';
@@ -35,6 +37,10 @@
   import GhostStrip from '../../lib/training/act/GhostStrip.svelte';
   import AnaSheet from '../../lib/training/AnaSheet.svelte';
   import { hmsOrDays } from '../../lib/touren/strava/fmt.js';
+  import { watchStandIn } from '../../lib/flow/fahrtpuls.js';
+  import { loadCurve, curveZones, watchHref } from '../../lib/flow/uhrkurve.js';
+  import { HEALTH_FEEL_KEY } from '../../lib/flow/healthfeel.js';
+  import { call } from '../../lib/health.js';
 
   let { id = '' } = $props();
   const today = localDay();
@@ -42,7 +48,27 @@
   const actQ = $derived(liveQuery(async () => (await db.activities.get(id)) ?? null));
   const allQ = liveQuery(() => db.activities.toArray());
   const act = $derived($actQ);
-  const secs = $derived(act ? zoneSecs(act.hist, zones.bounds) : null);
+  // «Puls von der Fitbit» (Noah 07.12.2026): without its own pulse the ride borrows the pulse of the watch's recording of the same session
+  const watchQ = $derived(act && act.hrAvg == null ? liveQuery(async () => [(await db.healthDays.get(act.day)) ?? null, (await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null]) : null);
+  const watch = $derived(act && $watchQ ? watchStandIn(act, $watchQ[0], ($allQ ?? []).filter((a) => a.day === act.day), $watchQ[1]) : null);
+  let wcur = $state({ state: 'wait' });
+  let wAsked = '';
+  $effect(() => {
+    if (!act || !watch) return;
+    const key = `${act.id}|${watch.start ?? ''}|${watch.type ?? ''}`;
+    if (wAsked === key) return;
+    wAsked = key;
+    wcur = { state: 'wait' };
+    loadCurve(db, act.day, watch, { call }).then((r) => {
+      if (wAsked === key) wcur = r; // a late answer for the ride opened before stays out
+    });
+  });
+  const wOk = $derived(watch && wcur.state === 'ok' ? wcur : null);
+  const watchAvg = $derived(watch ? (wOk?.avg ?? (Number(watch.hr) > 0 ? Math.round(Number(watch.hr)) : null)) : null);
+  const watchMax = $derived(wOk?.max ?? null);
+  const ownSecs = $derived(act ? zoneSecs(act.hist, zones.bounds) : null);
+  const secs = $derived(ownSecs ?? (wOk ? curveZones(wOk, zones.bounds) : null));
+  const fromWatch = $derived(!ownSecs && !!secs);
   const same = $derived(act ? sameRoute($allQ ?? [], act) : { list: [], fastest: null });
   // the values card: speed from Strava or from distance and time; the power values go to «Leistung» with a power meter
   const spdAvg = $derived(act ? (act.spdAvg ?? speed(act)) : null);
@@ -87,6 +113,7 @@
           {#if act.hm != null}<span data-val="hm"><b>{num(act.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
           {#if spdAvg != null}<span data-val="speed"><b>{num(spdAvg)}{act.spdMax ? ` / ${num(act.spdMax)}` : ''}</b><small>{act.spdMax ? t('Ø / max km/h') : t('Ø km/h')}</small></span>{/if}
           {#if act.hrAvg != null}<span data-val="hr"><b>{act.hrAvg}{act.hrMax != null ? ` / ${act.hrMax}` : ''}</b><small>{act.hrMax != null ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
+          {#if act.hrAvg == null && watchAvg != null}<span data-val="hr-watch"><b>{watchAvg}{watchMax != null ? ` / ${watchMax}` : ''}</b><small>{watchMax != null ? t('Ø / max heart rate (Fitbit)') : t('Ø heart rate (Fitbit)')}</small></span>{/if}
           {#if act.cad}<span data-val="cad"><b>{act.cad}</b><small>{t('Ø cadence')}</small></span>{/if}
           {#if act.kcal}<span data-val="kcal"><b>{num(act.kcal)}</b><small>kcal</small></span>{/if}
           {#if act.tempAvg != null}<span data-val="temp"><b>{num(act.tempAvg)} °C</b><small>{t('Temperature (bike computer)')}</small></span>{/if}
@@ -109,6 +136,15 @@
           <div class="card zones" data-section="zone-time">
             {#if secs}
               <ZoneRows {secs} bounds={zones.bounds} />
+              {#if fromWatch}
+                <p class="hint" data-hr-from="watch">{t('Heart rate from your Fitbit: it recorded this session too.')}</p>
+                <a class="wlink" href={watchHref(act.day, watch)} data-watch-open>{t('Open the workout of the watch')} ›</a>
+              {/if}
+            {:else if act.hrAvg == null && watch && wcur.state === 'wait'}
+              <p class="hint" role="status">{t('Fetching the heart rate of your Fitbit …')}</p>
+            {:else if act.hrAvg == null && watchAvg != null}
+              <p class="hint" data-hr-from="watch">{t('Your Fitbit recorded this session (Ø {n}), but its heart rate over time is not here just now.', { n: watchAvg })}</p>
+              <a class="wlink" href={watchHref(act.day, watch)} data-watch-open>{t('Open the workout of the watch')} ›</a>
             {:else if act.hrAvg == null}
               <p class="hint">{t('This activity has no heart rate.')}</p>
             {:else if fetchErr}
@@ -123,7 +159,7 @@
           </div>
         </Sec>
 
-        <HrCurve curve={act.curve ?? []} bounds={zones.bounds} avg={act.hrAvg} max={act.hrMax} />
+        <HrCurve curve={act.curve?.length ? act.curve : (wOk?.curve ?? [])} bounds={zones.bounds} avg={act.hrAvg ?? watchAvg} max={act.hrMax ?? watchMax} />
       </div>
 
       <div class="col">
@@ -231,6 +267,14 @@
   }
   .hint {
     margin: 10px 0 0;
+  }
+  .wlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: var(--fs-small);
   }
   .same {
     padding: 6px 20px;
