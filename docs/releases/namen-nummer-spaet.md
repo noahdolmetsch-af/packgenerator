@@ -4,6 +4,7 @@ PR (Nummer steht im PR) · 06.12.2026 · Auftrag: Vorschlag des Bündlers, vom T
 
 ## Was ist neu
 - `CLAUDE.md` Punkt «Names»: Eine neue Zeile in `docs/namen.md` kommt ohne Nummer ans Ende, die Nummer wird nach dem «go» des Bündlers und dem Update auf `main` vergeben.
+- `docs/regeln.md` Block 4: «Wächter-Runde und Weckrufe» (Noah «1a 2a 3a» 06.12.2026 10:33): alle 30 Minuten eine Wächter-Runde auf rote PRs und roten `main`, feste Weckrufe für den Bündler, Meldung an Noah nur bei einer Reparatur, die länger als 1 Stunde hängt.
 - Nichts Sichtbares geändert, nur Regeln.
 
 ## Was fällt weg oder rutscht tiefer
@@ -14,6 +15,7 @@ PR (Nummer steht im PR) · 06.12.2026 · Auftrag: Vorschlag des Bündlers, vom T
 
 ## Entscheide (eigene Datei `docs/decisions/<name>.md`)
 - 06.12.2026: Nummern in `docs/namen.md` erst spät vergeben, siehe `docs/decisions/namen-nummer-spaet.md`
+- 06.12.2026: Wächter-Runde und Weckrufe, siehe `docs/decisions/waechter-runde-weckrufe.md`
 
 ## Stand im Plan (roadmap.md / vorhaben.md)
 - unverändert

@@ -37,12 +37,13 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 4 · So kommt eine Änderung online
 
-(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
+(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
 - **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
 - **Höchstens 5 Ort-PRs gleichzeitig offen** (`docs/decisions/kurzfassung-regeln.md`); Einzel-PRs kommen dazu. Wie viele Themen gleichzeitig arbeiten, ist nicht begrenzt. Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
 - **Drei feste Merge-Züge pro Tag:** mittags/nachmittags, abends, nachts (Uhrzeiten legt der Koordinator mit dem Bündler fest). Ein Zug prüft die grünen PRs der Orte gemeinsam und mergt sie bei Grün nacheinander; was nicht grün ist, fährt im nächsten mit.
 - **Nie zwei PRs im selben Augenblick mergen:** Jeder PR wird zuerst auf das neueste `main` gebracht, geprüft, dann gemergt.
 - **Reparaturen sofort:** Ein Fix für roten `main`, einen Wackler oder einen roten Nachtlauf wartet auf keinen Zug und geht ganz nach vorn. Ist `main` rot, wird bis zu 1 Stunde nichts anderes gemergt.
+- **Wächter-Runde und Weckrufe** (Noah «1a 2a 3a» 06.12.2026 10:33, `docs/decisions/waechter-runde-weckrufe.md`): Eine geplante Aufgabe schaut alle 30 Minuten auf GitHub nach roten PRs und rotem `main` und weckt bei Rot sofort den zuständigen Thread. Der Bündler hat feste Weckrufe zu jedem Zug, damit seine Kette nie abreisst. Noah wird nur gemeldet, wenn eine Reparatur länger als 1 Stunde hängt; alles andere läuft still.
 - **Nachtlauf zuerst grün** (`docs/decisions/arbeitsweise-schneller.md`): Ist die neueste Nacht-Meldung nicht grün, warten **nur PRs mit App-Code**. Doku, Regeln und Tests fahren trotzdem mit, Reparaturen gehen sofort.
 - **Wackler** (jeder zufällig rote Test) kommen auf die Wackelliste und gehen vor neuen PRs (Block 7).
 
