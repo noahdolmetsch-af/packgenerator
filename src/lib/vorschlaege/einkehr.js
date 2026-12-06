@@ -1,0 +1,213 @@
+/**
+ * «Einkehr unterwegs» of the tour suggestions (Noah 06.12.2026 «mein neues lieblingsfeature»): where you can stop for a bite along a tour,
+ * and a short variant that turns round at such a stop. Free and without a key:
+ *   - the SAC huts of Neuland (data/huts.js, in the app, work offline), and
+ *   - restaurants, cafés, beer gardens and mountain huts from OpenStreetMap through the free Overpass API (the servers of pois.js),
+ *     asked once when a tour is opened and kept on this device (db.meta `einkehr.<tour id>`, not in backups, not synced) for 30 days.
+ * Names and opening hours come from the sources as they are and never go through t(). Opening hours are what OpenStreetMap says, never a promise.
+ * Pure parts (tested in tests/einkehr.test.js): the query, the parsing, the merge with the huts, the gaps, the variants.
+ */
+import { distKm } from '../route.js';
+import { thinLine, projectKm, fetchOverpass, overpassUrls, MAX_PTS, TIMEOUT_MS } from '../route/pois.js';
+import { hoursOf } from './regeln.js';
+
+export const CACHE_PREFIX = 'einkehr.';
+export const FRESH_DAYS = 30;
+export const ROUND_M = 500; // a restaurant counts when it lies this close to the line (a village place a little off the way is still a stop)
+export const HUT_M = 800; // the huts of the list have rounded places (a few hundred metres off)
+export const MAX_ITEMS = 60;
+export const GAP_KM = 15; // a stretch without a stop that is worth a word
+
+export const KINDS = ['hut', 'restaurant', 'cafe'];
+const OSM_KIND = { restaurant: 'restaurant', biergarten: 'restaurant', pub: 'restaurant', cafe: 'cafe' };
+
+const r5 = (v) => Math.round(v * 1e5) / 1e5;
+const r1 = (v) => Math.round(v * 10) / 10;
+
+/** The Overpass query for the line, or '' without a usable line: restaurants, cafés, beer gardens, pubs and alpine huts near it. */
+export function buildFoodQuery(line, { around = ROUND_M, max = MAX_PTS, timeout = Math.round(TIMEOUT_MS / 1000) } = {}) {
+  const pts = thinLine(line, max);
+  if (pts.length < 2) return '';
+  const coords = pts.map(([lat, lon]) => `${r5(lat)},${r5(lon)}`).join(',');
+  const huts = Math.max(around, HUT_M / 2);
+  return `[out:json][timeout:${timeout}];\n(\n  nwr(around:${around},${coords})["amenity"~"^(restaurant|cafe|biergarten|pub)$"]["name"];\n  nwr(around:${huts},${coords})["tourism"="alpine_hut"]["name"];\n);\nout center tags ${MAX_ITEMS * 4};`;
+}
+
+/** The kind of an OSM element by its tags: 'hut' | 'restaurant' | 'cafe' | null. */
+export function kindOfTags(tags = {}) {
+  if (tags.tourism === 'alpine_hut') return 'hut';
+  return OSM_KIND[tags.amenity] ?? null;
+}
+
+/**
+ * The Overpass answer → [{ id, kind, name, lat, lon, km, off, open, phone, web, alt }] sorted by km. km: along the tour, off: metres beside it.
+ * Deduped: the same element, or the same name within 150 m (a place drawn as a point and as a building).
+ */
+export function parseFood(json, line, totalKm) {
+  const els = Array.isArray(json?.elements) ? json.elements : [];
+  const seen = new Set();
+  const out = [];
+  for (const el of els) {
+    const lat = Number(el?.lat ?? el?.center?.lat);
+    const lon = Number(el?.lon ?? el?.center?.lon);
+    const tags = el?.tags ?? {};
+    const kind = kindOfTags(tags);
+    const name = String(tags.name ?? '').trim();
+    if (!kind || !name || !Number.isFinite(lat) || !Number.isFinite(lon) || !['node', 'way', 'relation'].includes(el?.type)) continue;
+    const id = `${el.type}/${el.id}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const { km, off } = projectKm(line, lat, lon, totalKm);
+    if (off > (kind === 'hut' ? HUT_M : ROUND_M + 50)) continue;
+    const alt = Number(tags.ele);
+    out.push({ id, src: 'osm', kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(), phone: String(tags.phone ?? tags['contact:phone'] ?? '').trim(), web: String(tags.website ?? tags['contact:website'] ?? '').trim(), alt: Number.isFinite(alt) ? Math.round(alt) : null });
+  }
+  out.sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
+  const kept = [];
+  for (const p of out) if (!kept.some((q) => q.name === p.name && distKm(q, p) < 0.15)) kept.push(p);
+  return kept.slice(0, MAX_ITEMS);
+}
+
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9äöüéèà]+/g, '');
+
+/**
+ * The SAC huts of Neuland near the line: [[name, lat, lon, height, canton]] → the same shape as parseFood, with sac: true.
+ * Their places are rounded, so they count up to HUT_M beside the line.
+ */
+export function hutsNear(line, huts = [], totalKm = null) {
+  const out = [];
+  for (const h of huts) {
+    const [name, lat, lon, alt, canton] = h;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const { km, off } = projectKm(line, lat, lon, totalKm);
+    if (off > HUT_M) continue;
+    out.push({ id: `h-${slug(name)}`, src: 'sac', kind: 'hut', sac: true, name, lat, lon, km, off, open: '', phone: '', web: '', alt: Number.isFinite(alt) ? alt : null, canton: canton ?? '' });
+  }
+  return out.sort((a, b) => a.km - b.km);
+}
+
+/**
+ * The list of the tour: the huts of the list and the places of OpenStreetMap in one, by km. An OSM hut within 600 m of a SAC hut (or with the
+ * same name) is the same hut: it keeps the OSM place, hours and phone, and gets the sign «SAC».
+ */
+export function mergeStops(osm = [], huts = []) {
+  const rest = [...osm];
+  const out = [];
+  for (const h of huts) {
+    const at = rest.findIndex((o) => o.kind === 'hut' && (slug(o.name) === slug(h.name) || distKm(o, h) < 0.6));
+    if (at >= 0) {
+      const o = rest.splice(at, 1)[0];
+      out.push({ ...o, sac: true, alt: o.alt ?? h.alt, canton: h.canton });
+    } else out.push(h);
+  }
+  return [...out, ...rest].sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
+}
+
+/** Stretches without a stop, including the way from the start and to the end: [{ fromKm, toKm, km }] of at least minKm, longest first. */
+export function gapsOf(stops = [], totalKm = 0, minKm = GAP_KM) {
+  const marks = [0, ...stops.map((s) => s.km).filter((k) => k > 0 && k < totalKm), totalKm].sort((a, b) => a - b);
+  const out = [];
+  for (let i = 1; i < marks.length; i++) {
+    const km = r1(marks[i] - marks[i - 1]);
+    if (km >= minKm) out.push({ fromKm: r1(marks[i - 1]), toKm: r1(marks[i]), km });
+  }
+  return out.sort((a, b) => b.km - a.km);
+}
+
+// ---- the profile of a tour: the heights are spread evenly over its length (steil.js kmsOf)
+/** The climb and the descent (m) from the start to `km` of a tour. */
+export function climbTo(tour, km) {
+  const ele = tour?.ele ?? [];
+  if (ele.length < 2 || !(tour.km > 0)) return { up: 0, down: 0 };
+  const last = Math.max(1, Math.min(ele.length - 1, Math.round((km / tour.km) * (ele.length - 1))));
+  let up = 0;
+  let down = 0;
+  for (let i = 1; i <= last; i++) {
+    const d = ele[i] - ele[i - 1];
+    if (d > 0) up += d;
+    else down -= d;
+  }
+  return { up: Math.round(up), down: Math.round(down) };
+}
+
+/** The line of a tour from its start to `km`: [[lat, lon]] (the last point is the first one at or after km). */
+export function lineTo(tour, km) {
+  const line = tour?.line ?? [];
+  if (line.length < 2) return line;
+  const cum = [0];
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + distKm({ lat: line[i - 1][0], lon: line[i - 1][1] }, { lat: line[i][0], lon: line[i][1] }));
+  const scale = tour.km > 0 && cum.at(-1) > 0 ? tour.km / cum.at(-1) : 1;
+  const at = cum.findIndex((c) => c * scale >= km);
+  return line.slice(0, at < 0 ? line.length : at + 1);
+}
+
+/** The ele samples of a tour from its start to `km` (for the GPX of a variant). */
+const eleTo = (tour, km) => {
+  const ele = tour?.ele ?? [];
+  if (!ele.length || !(tour.km > 0)) return [];
+  return ele.slice(0, Math.max(2, Math.round((km / tour.km) * (ele.length - 1)) + 1));
+};
+
+/** The hours at a km of the tour: the way from the start there, at your pace (pace as hoursOf takes it). */
+export const reachHours = (tour, km, pace = null) => hoursOf({ km, up: climbTo(tour, km).up }, pace);
+
+/**
+ * The variants of a tour with stops (Noah 06.12.2026 «eine kurze und eine lange Variante mit Einkehr»):
+ *   long = the whole tour as it is; short = to a stop and back the same way, so you are at the start again (no train, no car shuttle).
+ * The short one takes the farthest stop that still makes it clearly shorter than the tour (at most SHORT_MAX of its length there and back, from 15 % of it).
+ * → [{ key: 'short' | 'long', km, up, hours, stop?, line?, ele?, stops }]. Only a tour of 12 km or more can have the short one.
+ */
+export const SHORT_MAX = 0.85;
+export function variantsOf(tour, stops = [], pace = null) {
+  if (!tour?.km) return [];
+  const long = { key: 'long', km: tour.km, up: tour.up ?? 0, hours: hoursOf(tour, pace), stops: stops.length };
+  if (tour.km < 12) return [long];
+  const there = (s) => r1(s.km * 2 + (s.off ?? 0) / 500); // there and back, with the way beside the line
+  const fit = stops.filter((s) => s.km >= tour.km * 0.15 && there(s) <= tour.km * SHORT_MAX);
+  if (!fit.length) return [long];
+  const stop = fit.reduce((a, b) => (b.km > a.km ? b : a));
+  const c = climbTo(tour, stop.km);
+  const km = there(stop);
+  const up = c.up + c.down;
+  const out = lineTo(tour, stop.km);
+  const ele = eleTo(tour, stop.km);
+  const short = {
+    key: 'short',
+    km,
+    up,
+    hours: hoursOf({ km, up }, pace),
+    stop,
+    line: [...out, ...[...out].reverse().slice(1)],
+    ele: [...ele, ...[...ele].reverse().slice(1)],
+    stops: stops.filter((s) => s.km <= stop.km).length,
+  };
+  return [short, long];
+}
+
+// ---- asking and keeping
+export const cacheKey = (tourId) => `${CACHE_PREFIX}${tourId}`;
+const isFresh = (rec, now) => !!rec?.fetchedAt && now - Date.parse(rec.fetchedAt) < FRESH_DAYS * 864e5;
+
+/**
+ * The places of OpenStreetMap along a tour: { items, fetchedAt, stale?, error? }. The kept answer when it is fresh (unless force), else a new
+ * question to the free servers (kept). On an error the kept answer (stale) or { items: null, error }. Nothing is asked without a line.
+ */
+export async function loadFood(db, tour, { fetcher, force = false, now = Date.now(), urls } = {}) {
+  const key = cacheKey(tour.id);
+  const rec = (await db.meta.get(key))?.value;
+  const kept = rec && Array.isArray(rec.items) ? rec : null;
+  if (kept && !force && isFresh(kept, now)) return kept;
+  const query = buildFoodQuery(tour.line);
+  if (!query) return { items: [], fetchedAt: null };
+  try {
+    const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(thinLine(tour.line).map(([lat, lon]) => ({ lat, lon }))) });
+    const next = { items: parseFood(json, tour.line, tour.km), fetchedAt: new Date(now).toISOString() };
+    await db.meta.put({ key, value: next });
+    return next;
+  } catch (err) {
+    return kept ? { ...kept, stale: true, error: err?.why ?? 'failed' } : { items: null, fetchedAt: null, error: err?.why ?? 'failed' };
+  }
+}
+
+/** Huts and huts closed in winter: from November to April a restaurant up high and a hut are often shut. */
+export const winterMonth = (month) => month >= 11 || month <= 4;

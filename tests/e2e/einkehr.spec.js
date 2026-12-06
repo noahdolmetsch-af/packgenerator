@@ -1,0 +1,95 @@
+// Bereich: Touren
+// «Tourenvorschläge, eine Tour» (Noah 06.12.2026): der Link zur Originalroute, «Passt die Tour zu mir?» und «Eine Einkehr unterwegs» mit kurzer
+// und langer Variante. Overpass wird nachgebaut (erfundene Orte auf der Linie einer echten Vorschlags-Tour); nichts verlässt den Vorschau-Server.
+import { test, expect } from './clock.js';
+import DE from '../../src/lib/i18n/de/index.js';
+import FIRST200 from '../../src/lib/vorschlaege/data/netz.js';
+import { ready } from './settle.js';
+
+const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
+const TOUR = FIRST200.find((x) => x.km >= 25 && x.km <= 60 && x.line.length > 40 && !x.days && x.et > 0);
+const at = (f) => TOUR.line[Math.round((TOUR.line.length - 1) * f)];
+
+test('Tour page: link to the original, does it fit me, a stop on the way with a short variant', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  let asked = 0;
+  await context.route(/overpass/, (r) => {
+    // the technique strip asks the same servers for the ground of the tour: only the question for the places counts here
+    if (!(r.request().postData() ?? '').includes('alpine_hut')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    asked++;
+    const [a, b] = [at(0.5), at(0.25)];
+    return r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ elements: [
+        { type: 'node', id: 11, lat: a[0], lon: a[1], tags: { amenity: 'restaurant', name: 'Gasthaus Fiktiv', opening_hours: 'Mo-Su 09:00-18:00', phone: '+41 71 000 00 00' } },
+        { type: 'node', id: 12, lat: b[0], lon: b[1], tags: { amenity: 'cafe', name: 'Café Beispiel' } },
+      ] }),
+    });
+  });
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  await expect(page.locator('[data-page="vorschlaege"] h1')).toContainText(TOUR.title.split(' ')[0]);
+
+  // the link to the original: in the buttons and under the map, a new tab, the route page of the source
+  const original = page.locator('[data-vs-original]');
+  await expect(original).toHaveAttribute('href', new RegExp(`/route-${TOUR.route}$`));
+  await expect(original).toHaveAttribute('target', '_blank');
+  await expect(original).toHaveAttribute('rel', /noopener/);
+  await expect(page.locator('[data-vs-original-line]')).toHaveAttribute('href', await original.getAttribute('href'));
+
+  // «Does the tour fit me?»: no rides here, so it says what is missing, and the time is there
+  const fit = page.locator('[data-vs-fit]');
+  await expect(fit.locator('h2')).toHaveText(T('Does the tour fit me?'));
+  await expect(fit.locator('[data-vs-fit-none]')).toBeVisible();
+  await expect(fit.locator('[data-vs-fit-time]')).toBeVisible();
+
+  // «A stop on the way»: the two places of the fake server, by km, with hours and phone; the map shows them
+  const ek = page.locator('[data-vs-einkehr]');
+  await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(2);
+  const names = await ek.locator('[data-vs-ek-stop] b').allInnerTexts();
+  expect(names).toEqual(['Café Beispiel', 'Gasthaus Fiktiv']);
+  // open or closed when you get there: Gasthaus is open every day 09:00-18:00 (the start is tomorrow 09:00 without a forecast), the café has no hours
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'open');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1)).toContainText('09:00-18:00');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(0).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'unknown');
+  await expect(ek.locator('[data-vs-ek-check]')).toHaveCount(2);
+  // a start so early that the Gasthaus is still closed: it says so, and the summary counts it
+  await ek.locator('[data-vs-ek-time]').fill('05:00');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'closed');
+  await expect(ek.locator('[data-vs-ek-open-sum]')).toContainText(T('{open} open, {closed} closed when you get there.').replace('{open}', '0').replace('{closed}', '1'));
+  await ek.locator('[data-vs-ek-time]').fill('09:00');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'open');
+  await expect(ek.locator('a[href^="tel:"]')).toHaveCount(1);
+  await expect(page.locator('[data-map-spot^="node/"]')).toHaveCount(2);
+  expect(asked).toBe(1);
+
+  // two ways: the short one turns round at the stop in the middle
+  await expect(ek.locator('[data-vs-ek-variant]')).toHaveCount(2);
+  await expect(ek.locator('[data-vs-ek-variant="short"]')).toContainText('Café Beispiel'); // the farthest stop that makes it clearly shorter than the tour
+  await expect(ek.locator('[data-vs-ek-variant="long"]')).toContainText(`${TOUR.km}`.replace('.', ','));
+  const [dl] = await Promise.all([page.waitForEvent('download'), ek.locator('[data-vs-ek-gpx="short"]').click()]);
+  expect(dl.suggestedFilename()).toMatch(/\.gpx$/);
+
+  // asked once: after a reload the kept answer is shown without a new question
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-vs-einkehr] [data-vs-ek-stop]')).toHaveCount(2);
+  expect(asked).toBe(1);
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: info.outputPath('einkehr.png'), fullPage: true });
+});
+
+test('Tour page: without internet only the huts of the app, with a way to search again', async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  const ek = page.locator('[data-vs-einkehr]');
+  await expect(ek.locator('[data-vs-ek-retry]')).toBeVisible();
+  await expect(ek).toContainText(T('No internet: only the huts of the app are shown.'));
+  // either a hut of the list lies at the tour, or it says that no place is known and that food and water are needed
+  await expect(ek.locator('[data-vs-ek-stop], [data-vs-ek-none]').first()).toBeVisible();
+});

@@ -3,7 +3,7 @@ export default {
   'Last activity': 'Letzte Aktivität',
   'Training with heart rate zones': 'Training mit Pulszonen',
   'Every activity from Strava with the minutes in each zone; plan the week and look back.': 'Jede Aktivität aus Strava mit den Minuten in jeder Zone; Woche planen und Rückblick.',
-  'Your newest activity from Strava with time, km, Hm, heart rate and zones.': 'Deine neuste Aktivität aus Strava mit Dauer, km, Hm, Puls und Pulszonen.',
+  'The last fetch from Strava: new rides, the km per bike and what waits to be checked. The newest activity stands at the top of Today.': 'Der letzte Abruf aus Strava: neue Fahrten, die km pro Velo und was zum Prüfen wartet. Die neuste Aktivität steht ganz oben auf Heute.',
   'from Strava': 'aus Strava',
   'All activities': 'Alle Aktivitäten',
   'Time|duration': 'Dauer',

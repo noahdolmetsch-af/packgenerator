@@ -1,0 +1,8 @@
+# Letzte Aktivität zuoberst auf Heute
+
+06.12.2026 · Auftrag: Noah (Thread «Letzte Aktivität zuoberst auf Heute zeigen»): «Ich habe soeben ein Training abgehakt in Strava … Jetzt möchte ich, dass es in der App zuoberst auf Heute erscheint als letztes Training, letzte Aktivität und mit allen Auswertungen dazu … Und danach soll man abspringen können zu allen anderen abgeschlossenen Aktivitäten, nicht nur Bike, sondern alle Sportarten.»
+
+- **Die Karte ersetzt die alte Kachel.** «Letzte Aktivität» gab es schon als Kachel «Letzte Aktivität» (nur Strava, unter «Mehr», fast nie gesehen). Sie wird zur Karte ganz oben unter dem Gruss; die Kachel heisst wieder «Strava» und zeigt nur noch den Abruf. Grund: «Jede Sache nur einmal» auf Heute (Noah 30.11.2026 «2a» «3a»).
+- **Alle Auswertungen werden nicht kopiert.** Die Seite jeder Aktivität (`#/flow/training/a/<id>`, bei der Uhr `#/flow/training/w/<id>`) hat sie schon; die Karte zeigt nur die Kernzahlen, die Zeit in den Pulszonen und das Mal davor, und ein Hauptknopf «Alle Auswertungen» öffnet die Seite. Verworfen: die Auswertungen auf Heute einklappbar nachbauen (Heute bleibt ruhig, nichts doppelt gebaut).
+- **Eine Liste für alles.** `src/lib/flow/abgeschlossen.js` ist die eine Liste von Strava, Fitbit-Uhr und nur abgehakten Sportarten; Training › Aktivitäten und die Karte lesen sie beide. Nur Sportarten zählen (keine Meditation, Sauna, Alltagsgewohnheit, keine Zählmengen wie Liegestütze, nicht der Arbeitsweg, keine TrainingPeaks-Einträge).
+- **Wie lange die Karte oben steht (Entscheid des Threads, Kleinigkeit):** für heute und gestern als Karte, bis eine Woche danach als eine ruhige Zeile, danach nichts. «Nicht jetzt» legt sie weg. Noah kann das ändern («Ändern»).
