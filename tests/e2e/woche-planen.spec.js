@@ -137,7 +137,12 @@ test('Woche: the days with their kinds, chips hide a kind, a to-do is ticked, a 
     await form.getByRole('button', { name: T('Cancel') }).click();
   }
   // take the suggestion: the to-do gets a day
+  // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «3b»): «Take» opens the window with the proposed day; «Plan it» writes
   await page.locator('[data-sugg="todo:test_data_gtp_t2"]').getByRole('button', { name: T('Take') }).click();
+  const planSheet = page.locator('[data-plan-sheet]');
+  await expect(planSheet).toBeVisible();
+  await expect(planSheet.locator('[data-plan-day].on')).toHaveCount(1);
+  await planSheet.locator('[data-plan-save]').click();
   await expect(page.locator('[data-entry="test_data_gtp_t2"]')).toHaveCount(1);
 });
 
@@ -260,11 +265,13 @@ test('Content: weather per day, the rainy long ride moves, last week, load hints
   for (const what of ['pack', 'wx', 'bike']) await expect(page.locator(`[data-sugg="tour:test_data_gtp_Herbstrunde:${what}"]`)).toBeVisible();
   const pack = page.locator('[data-sugg="tour:test_data_gtp_Herbstrunde:pack"]');
   await pack.getByRole('button', { name: T('Take') }).click();
+  await page.locator('[data-plan-sheet] [data-plan-save]').click(); // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «3b»): the window confirms the proposed day
   await expect(page.locator(`[data-day="${day(0)}"] [data-kind="todo"]`).filter({ hasText: T('Packing list: {trip}', { trip: 'test_data_gtp_ Herbstrunde' }) })).toHaveCount(1);
   await expect(pack).toHaveCount(0);
   // 1a the long ride on rainy Sunday moves to dry Saturday
   const wx = page.locator('[data-sugg="wx:test_data_gtp_s3"]');
   await wx.getByRole('button', { name: T('Move|week') }).click();
+  await page.locator('[data-plan-sheet] [data-plan-save]').click();
   await expect(page.locator(`[data-day="${day(1)}"] [data-entry="tr:test_data_gtp_s3"]`)).toHaveCount(1);
   await expect(wx).toHaveCount(0);
 });
