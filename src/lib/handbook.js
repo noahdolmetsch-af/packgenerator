@@ -1241,7 +1241,7 @@ const LISTED = {
   'f.challenges': {
     on: 'Nothing to switch on. Start «Outdoors» on Today, or a goal of your own on the page Challenges.',
     steps: ['Open Milestones › Challenges, or the card on Today.', 'Tap «New challenge»: name, unit (minutes, a count or steps), goal per day, first and last day.', 'Each day tap «Tick off» when you reached the goal; under «More» add smaller or larger amounts.'],
-    example: 'Example: «Outdoors», 90 min a day until 31 December; a walk of 40 min plus 50 min by hand reaches the day.',
+    example: 'Example: «Outdoors», 60 min a day until 31 December; a walk of 40 min plus 20 min by hand reaches the day.',
   },
   'f.meditation': {
     on: null,

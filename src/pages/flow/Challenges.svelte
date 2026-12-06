@@ -2,7 +2,7 @@
   /**
    * «Challenges» (Noah 21.11.2026 «4a», Entwurf freigegeben 22.11.2026): #/flow/challenges, in Meilensteine. One page for
    * every challenge with a daily goal:
-   *   «Running now»  Draussen (90 minutes outdoors, counts Strava by itself) and your own daily goals, each as a card with
+   *   «Running now»  Draussen (60 minutes outdoors, counts Strava by itself) and your own daily goals, each as a card with
    *                  «Tick off» (the goal of today is reached) and, under «More», smaller or larger amounts;
    *   «New challenge»  name, unit (minutes, a count, steps), goal per day, first and last day;
    *   «Ideas»        a few to take over, only ideas, nothing starts by itself;

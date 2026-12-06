@@ -8,7 +8,7 @@ import { balance } from '../src/lib/balance.js';
 import { configOf, settingOf, rotatePool } from '../src/lib/abfragen.js';
 
 const walk = (day, min) => ({ id: `${day}-${min}`, day, type: 'Walk', movingS: min * 60 });
-const base = (extra = {}) => outdoorOf({ ...startOutdoor({ today: '2026-11-22', until: '2026-12-31' }), ...extra });
+const base = (extra = {}) => outdoorOf({ ...startOutdoor({ today: '2026-11-22', until: '2026-12-31', goalMin: 90 }), ...extra });
 
 describe('«Heute reicht weniger»', () => {
   it('a light day has a smaller goal; the day counts at that goal and the days in a row stay', () => {
