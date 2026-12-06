@@ -16,9 +16,10 @@
   import { withStravaRides } from '../kmbook.js';
   import { lastActivity, nextFixed, feltSleep, lastFitbitSleep, addDay } from './heuteneu.js';
   import { t, num, locale } from '../i18n.svelte.js';
+  import { readAll } from '../sharedread.js';
 
   let { today, rides = [], size = 'long', compact = false, hm = '00:00' } = $props();
-  const kmQ = liveQuery(() => db.kmBook.toArray());
+  const kmQ = liveQuery(() => readAll(db, 'kmBook'));
   const fixQ = liveQuery(async () => fixedList((await db.settings.get(FIXED_KEY))?.value));
   const abq = $derived(abQuery(today));
   const fq = $derived(flowQuery(today));

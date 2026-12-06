@@ -38,6 +38,21 @@ export async function loadActs(db) {
   }
 }
 
+/**
+ * All activities WITHOUT the raw curves (the summary table `activitiesLite`, read once and shared, see actlite.js), or [] without
+ * the table. For lists that draw only the small fields (km, time, zones, best values, the route line); a page that draws the curves
+ * of ONE ride, or that writes a row back, reads `loadActs`. Tempo (Noah 05.12.2026 «app schneller machen»): the page Touren read the
+ * whole table (36 MB, about 1 s of the phone) for its list of activities.
+ */
+export async function loadActsLite(db) {
+  if (!hasActivities(db)) return [];
+  try {
+    return await liteAll(db);
+  } catch {
+    return [];
+  }
+}
+
 /** The highest heart rate in the ledger's rides (and activities), or null. */
 export function maxHeart(entries = [], acts = []) {
   const all = [...entries.filter((e) => e.state !== 'removed').map((e) => Number(e.hrMax) || 0), ...acts.map((a) => Number(a.hrMax) || 0)];

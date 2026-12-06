@@ -171,20 +171,21 @@
   import { TRELLO_KEY, dueInTrello } from '../lib/trello.js';
   import { backClose } from '../lib/ui/backclose.js';
   import { unitsOf as trelloUnits } from '../lib/trello/client.svelte.js';
+  import { readAll } from '../lib/sharedread.js';
 
   /* ---------- the records ---------- */
-  const tripsQ = liveQuery(() => db.trips.toArray());
+  const tripsQ = liveQuery(() => readAll(db, 'trips'));
   const itemsQ = liveQuery(() => db.items.toArray());
   const bikesQ = liveQuery(() => db.bikes.toArray());
-  const visitsQ = liveQuery(() => db.visits.toArray());
+  const visitsQ = liveQuery(() => readAll(db, 'visits'));
   const bagsQ = liveQuery(() => db.containers.toArray());
-  const tasksQ = liveQuery(() => db.maintenance.toArray());
+  const tasksQ = liveQuery(() => readAll(db, 'maintenance'));
   const debriefsQ = liveQuery(() => db.debriefs.toArray());
-  const notesQ = liveQuery(() => db.notes.toArray());
+  const notesQ = liveQuery(() => readAll(db, 'notes'));
   const ridesQ = liveQuery(() => db.rides.toArray());
   const learnQ = liveQuery(() => db.learnings.toArray());
   // AU1 «Ausrüstung» 4a (Noah 15.10.2026): the care due of the main equipment is a row of «Important today»
-  const mainLogQ = liveQuery(async () => ((await db.items.filter((i) => !!i.main).count()) ? db.flowLog.toArray() : []));
+  const mainLogQ = liveQuery(async () => ((await db.items.filter((i) => !!i.main).count()) ? readAll(db, 'flowLog') : []));
   const NEWS_OFF_KEY = 'homeNewsOff'; // P6 H1: «New» on top taken away for this version
   const SKEYS = [DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
   const setQ = liveQuery(async () => {

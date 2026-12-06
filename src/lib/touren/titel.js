@@ -7,7 +7,8 @@
  * Plain module (no runes): the words come in as `t` and `fmtDay`.
  */
 import { activitiesForTrip } from '../training.js';
-import { loadActs } from '../review/actdata.js';
+import { loadActsLite } from '../review/actdata.js';
+import { readAll } from '../sharedread.js';
 
 /** True when the text looks like a file name, not like a name a person gives. */
 export function looksLikeFile(s) {
@@ -64,6 +65,6 @@ export const dayText = (iso, loc = 'de-CH') => new Date(`${iso}T12:00:00`).toLoc
 /** The sweep the trip pages run when they open: loads the rides itself. */
 export async function tidyAllTitles(db, { t, loc, name } = {}) {
   if (!(await db.trips.toArray()).some(needsTitle)) return 0;
-  const [acts, kmBook] = await Promise.all([loadActs(db), db.kmBook.toArray().catch(() => [])]);
+  const [acts, kmBook] = await Promise.all([loadActsLite(db), readAll(db, 'kmBook').catch(() => [])]);
   return tidyTitles(db, { acts, kmBook, t, name, fmtDay: (d) => dayText(d, loc) });
 }

@@ -8,11 +8,12 @@ import { withStrava } from '../analyse/alle.js';
 import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
 import { TICKS_KEY, prefsOf } from '../stravaticks.js';
 import { liteAll } from '../actlite.js';
+import { readAll } from '../sharedread.js';
 
 export async function countedActs(db) {
   const [acts, log, activities, usual, ticks] = await Promise.all([
     db.flowActs.toArray(),
-    db.flowLog.toArray(),
+    readAll(db, 'flowLog'),
     db.activities ? liteAll(db) : [],
     db.settings.get(USUAL_KEY),
     db.settings.get(TICKS_KEY),
