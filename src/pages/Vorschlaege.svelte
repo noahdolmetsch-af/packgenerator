@@ -428,6 +428,8 @@
   const along = $derived(open && spotMap ? spotMap.get(open.id) ?? [] : []);
   // «A stop on the way» (Noah 06.12.2026): the places for a bite, drawn on the map as squares beside the passes and peaks
   let foodStops = $state([]);
+  let sleepKind = $state(null); // the chip of «Where to sleep»: room, hut, camp or bivouac; the plan form starts with the night that matches
+  const NIGHT_OF = { room: 'hotel', hut: 'hotel', camp: 'tent', bivouac: 'bivy' };
   let startPick = $state(null); // the start moment chosen in «A stop on the way» (for «open on my date» of «Where to sleep»)
   const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
   const original = $derived(open ? originalOf(open) : null);
@@ -486,12 +488,12 @@
     if (old) return switchTrip(old.id, '#/pack');
     plan = { tour, ...planDefaults(tour, wx, today) };
   }
-  async function makeTrip({ name, start, days, bike }) {
+  async function makeTrip({ name, start, days, bike, night }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
     // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
     const reach = plan.tour.reachKm ?? plan.tour.km;
     const extra = einkehrNote(foodStops, reach, { t, num });
-    const trip = tripFromTour(plan.tour, { name, start, days, bike, extra }, all, items);
+    const trip = tripFromTour(plan.tour, { name, start, days, bike, extra, night }, all, items);
     await db.trips.put(trip);
     const found = (await db.meta.get(`pois.vs-${plan.tour.id}`))?.value;
     if (found) await db.meta.put({ key: `pois.${trip.id}`, value: found });
@@ -645,7 +647,7 @@
 
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:stops={foodStops} onplan={planTour} {planned} />
 
-    <Uebernachten tour={open} startAt={startPick} />
+    <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
 
     <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
     <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
@@ -948,7 +950,7 @@
 </div>
 
 {#if plan}
-  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} onsave={makeTrip} onclose={() => (plan = null)} />
+  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}
 
 {#snippet card(tour, grey)}

@@ -5,6 +5,7 @@ import { anchorsOf, buildStayQuery, kindOfTags, parseStays, hutStays, mergeStays
 import { variantTour, variantsOf, einkehrNote } from '../src/lib/vorschlaege/einkehr.js';
 import { tripFromTour, plannedOf } from '../src/lib/vorschlaege/planen.js';
 import { joinStages } from '../src/lib/vorschlaege/tage.js';
+import { applyContext, nightFields } from '../src/lib/context.js';
 
 const N = 41;
 const line = Array.from({ length: N }, (_, i) => [47 + i * 0.01, 8]); // about 44 km north
@@ -209,5 +210,40 @@ describe('Mehr, Art, Abstand zur Strecke und Nacht (Noah «1, 2 und 5»)', () =>
     expect(hh(nightMs(start, 'stage-1', t3))).toBe('2026-12-07 20:00:00');
     expect(hh(nightMs(start, 'stage-2', t3))).toBe('2026-12-08 20:00:00');
     expect(hh(nightMs(start, 'end', t3))).toBe('2026-12-09 20:00:00');
+  });
+});
+
+describe('die Nacht kommt mit in die Tour (Noah «5»): Camping bringt Zelt und Schlafsack', () => {
+  const it_ = (id, f = {}) => ({ id, name: `test_data_gtp_ ${id}`, ownership: 'owned', role: null, sets: [], defaultBag: 'seat', domains: ['bikepacking'], ...f });
+  const bike = { id: 'b1', name: 'MTB', kind: 'mtb', setup: {} };
+  const gear = [it_('TOOL', { role: 'standard', defaultBag: 'frame' }), it_('SLEEPBAG', { sets: ['sleep', 'bivy'] }), it_('TENT', { sets: ['tent'] }), it_('SHOWER', { sets: ['lodging', 'hotel'] })];
+  const ids = (t) => t.entries.map((e) => e.itemId);
+  const plan = (night) => tripFromTour(tour, { name: '', start: '2026-12-12', days: 2, bike, night }, [], gear);
+  it('Camping: Zelt und Schlafsack, einmal, als Kontext; keine Hotel-Dinge', () => {
+    const tr = plan('tent');
+    expect(tr.overnight).toBe('outdoor');
+    expect(tr.tent).toBe(true);
+    expect(ids(tr)).toEqual(expect.arrayContaining(['TENT', 'SLEEPBAG']));
+    expect(ids(tr)).not.toContain('SHOWER');
+    expect(new Set(ids(tr)).size).toBe(ids(tr).length);
+    expect(tr.entries.filter((e) => e.itemId === 'TENT')[0].src).toBe('context');
+  });
+  it('Biwak ohne Zelt, Hotel ohne Zelt und Schlafsack', () => {
+    expect(ids(plan('bivy'))).toContain('SLEEPBAG');
+    expect(ids(plan('bivy'))).not.toContain('TENT');
+    expect(ids(plan('hotel'))).toContain('SHOWER');
+    expect(ids(plan('hotel'))).not.toContain('SLEEPBAG');
+  });
+  it('ohne Wahl bleibt die Tour wie bisher: keine Nacht, nichts von der Nacht', () => {
+    const tr = plan(null);
+    expect(tr.overnight).toBeUndefined();
+    expect(ids(tr)).not.toContain('TENT');
+  });
+  it('Rückgängig: die Nacht in Packen auf Hotel stellen nimmt Zelt und Schlafsack wieder weg', () => {
+    const tr = plan('tent');
+    const back = { ...tr, ...nightFields('hotel') };
+    const changed = applyContext(back, gear, tr);
+    expect((changed.entries ?? back.entries).map((e) => e.itemId)).not.toContain('TENT');
+    expect((changed.entries ?? back.entries).map((e) => e.itemId)).not.toContain('SLEEPBAG');
   });
 });

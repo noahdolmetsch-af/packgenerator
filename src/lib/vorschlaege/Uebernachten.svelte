@@ -14,7 +14,7 @@
   import { openAt, localParts } from './oeffnung.js';
 
   /** tour: the open tour (days > 1: asks at once); startAt: the moment of the start the page works with (for «open on my date»), or null */
-  let { tour, startAt = null } = $props();
+  let { tour, startAt = null, kind = $bindable(null) } = $props();
 
   let huts = $state.raw([]);
   let rec = $state.raw(null); // { items, fetchedAt, stale?, error? } | null
@@ -22,6 +22,9 @@
   let tick = $state(0);
   let shown = $state({}); // per place: how many are shown
   let group = $state(null); // the chip: a kind, or null for all
+  $effect(() => {
+    kind = group; // the page offers the night of this kind when the tour is planned
+  });
   let onlyOpen = $state(false);
   let wide = $state(false); // asked up to WIDE_M instead of AROUND_M
   const around = $derived(wide ? WIDE_M : AROUND_M);

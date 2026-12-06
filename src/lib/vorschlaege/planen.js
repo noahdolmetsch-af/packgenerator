@@ -3,6 +3,7 @@
  * start and the packing list ready. Pure parts tested in tests/vorschlaege.test.js; the page does the writes (PlanSheet, db.trips).
  */
 import { newTrip } from '../trips.js';
+import { contextTrip, nightFields } from '../context.js';
 import { kindOf } from '../bikekind.js';
 import { activeBikes } from '../bikeretire.js';
 import { sortBikes } from '../bikes.js';
@@ -55,10 +56,16 @@ export function planDefaults(tour, wx, today) {
 }
 
 /** The trip for a tour: newTrip (bike, bags, packing list) plus the route and a note with the source. fromTour tells a second tap that it is planned. */
-export function tripFromTour(tour, { name, start, days, bike, extra = '' }, trips, items, now = Date.now()) {
-  const base = newTrip({ title: name || tour.title, startDate: start || null, days, bike }, trips, items, now);
+/**
+ * night (Noah 06.12.2026 «1, 2 und 5»): where you sleep, one of the night choices of the app ('bivy', 'tent', 'hotel', 'none'), or null when it is not
+ * decided. With it the trip knows its night (`overnight`, `tent`) and the building blocks of that night come onto the packing list by themselves,
+ * the same way as in «New tour» (context.js): camping brings the tent and the sleeping bag; changing the night in Packen takes them off again.
+ */
+export function tripFromTour(tour, { name, start, days, bike, extra = '', night = null }, trips, items, now = Date.now()) {
+  const base = newTrip({ title: name || tour.title, startDate: start || null, days, bike, overnight: night || null }, trips, items, now);
   // the short variant (einkehr.js variantTour) keeps the id of its tour and says so in `fromVariant`, so both can be planned apart
-  return { ...base, idea: !start, route: routeOfTour(tour), fromTour: tour.id, ...(tour.variant ? { fromVariant: tour.variant } : {}), note: `${tour.title} ${sourceUrl(tour)}${extra ? `\n${extra}` : ''}` };
+  const trip = { ...base, idea: !start, route: routeOfTour(tour), fromTour: tour.id, ...(tour.variant ? { fromVariant: tour.variant } : {}), note: `${tour.title} ${sourceUrl(tour)}${extra ? `\n${extra}` : ''}` };
+  return night ? contextTrip({ ...trip, ...nightFields(night) }, items) : trip;
 }
 
 /** The open trip made from this tour (or from its short variant: tour.variant), not past, or null. */

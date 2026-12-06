@@ -1,5 +1,7 @@
 // Tour-Vorschlagsseite (Noah 06.12.2026): Link zur Originalroute, «Passt die Tour zu mir?», «Eine Einkehr unterwegs» mit kurzer und langer Variante
 export default {
+  'Not decided': 'Noch offen',
+  '«Bivouac + tent» brings the tent and the sleeping bag onto the packing list; you can change it in Packen.': '«Biwak + Zelt» bringt Zelt und Schlafsack auf die Packliste; in Packen kannst du es ändern.',
   'Kind of place': 'Art des Ortes',
   'Hotels and rooms': 'Hotels und Zimmer',
   'Huts': 'Hütten',

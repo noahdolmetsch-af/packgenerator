@@ -211,6 +211,47 @@ test('Tour page: where to sleep with chips for the kind, more places, the way to
   expect(errors).toEqual([]);
 });
 
+// Noah 06.12.2026 «5»: choosing Camping in «Where to sleep» makes «Bivouac + tent» the night of the trip; the trip then knows it
+test('Tour page: Camping chip, plan the tour, the night of the trip is Bivouac + tent', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  const p0 = MULTI.line[0];
+  await context.route(/overpass/, (r) => {
+    if (!(r.request().postData() ?? '').includes('camp_site')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const els = [{ type: 'node', id: 1, lat: p0[0], lon: p0[1], tags: { tourism: 'hotel', name: 'Hotel Start' } }, { type: 'node', id: 2, lat: p0[0] + 0.0004, lon: p0[1], tags: { tourism: 'camp_site', name: 'Camping Start' } }];
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: els }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${MULTI.id}`);
+  await ready(page);
+  await page.locator('[data-vs-stay-kind="camp"]').click();
+  await page.locator('[data-vs-plan]:visible').first().click();
+  const sheet = page.locator('dialog.plansheet');
+  await expect(sheet).toBeVisible();
+  // the form starts with the night that matches the chip
+  await expect(sheet.getByRole('radio', { name: T('Bivouac + tent') })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByRole('button', { name: T('Create the trip') }).click();
+  await expect(page).toHaveURL(/#\/pack/);
+  const trip = await page.evaluate(
+    () =>
+      new Promise((res, rej) => {
+        const open = indexedDB.open('pack-generator');
+        open.onerror = rej;
+        open.onsuccess = () => {
+          const all = open.result.transaction('trips').objectStore('trips').getAll();
+          all.onsuccess = () => res(all.result.find((x) => x.fromTour) ?? null);
+        };
+      }),
+  );
+  expect(trip).not.toBe(null);
+  expect(trip.overnight).toBe('outdoor');
+  expect(trip.tent).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Tour page: a day tour waits for a tap before it looks for a place to sleep', async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   let asked = 0;

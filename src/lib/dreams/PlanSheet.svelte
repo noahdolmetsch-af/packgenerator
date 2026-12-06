@@ -3,7 +3,8 @@
    * Paket N (19.10.2026): «Tour planen» from a dream (#32) or a race (#1008). One form: name, start day
    * (suggested: the race day, or the first Saturday of the dream's next season window), days, the bike
    * and, for a race, the registration deadline (optional). Saving makes the trip; the page does the write.
-   * onsave({ name, start, days, bike, signupBy }) may be async.
+   * onsave({ name, start, days, bike, signupBy, night }) may be async. nights: the field «Where do you sleep?» (Tourenvorschläge, Noah 06.12.2026 «5»),
+   * night0 the choice it starts with ('' = not decided); onsave then gets night: 'bivy' | 'tent' | 'hotel' | 'none' | null.
    */
   import { backClose } from '../ui/backclose.js';
   import DateInput from '../ui/DateInput.svelte';
@@ -11,11 +12,12 @@
   import Field from '../ui/Field.svelte';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { checkAll } from '../ui/formchecks.js';
+  import { NIGHT_CHOICES } from '../context.js';
   import { t } from '../i18n.svelte.js';
   import { X } from '@lucide/svelte';
   import '../bikes/velo-dlg.css';
 
-  let { title = '', sub = '', name: name0 = '', start: start0 = '', days: days0 = 2, race = false, bikes = [], onsave, onclose } = $props();
+  let { title = '', sub = '', name: name0 = '', start: start0 = '', days: days0 = 2, race = false, bikes = [], nights = false, night0 = '', onsave, onclose } = $props();
 
   let dialog;
   // svelte-ignore state_referenced_locally
@@ -25,6 +27,8 @@
   // svelte-ignore state_referenced_locally
   let days = $state(String(days0));
   let signupBy = $state('');
+  // svelte-ignore state_referenced_locally
+  let night = $state(night0);
   // svelte-ignore state_referenced_locally
   let bike = $state(bikes[0]?.id ?? null);
   let errors = $state({});
@@ -43,7 +47,7 @@
       t,
     );
   async function save() {
-    await onsave?.({ name: name.trim(), start: start || null, days: Number(days) || 1, bike: bikes.find((b) => b.id === bike), signupBy: signupBy || '' });
+    await onsave?.({ name: name.trim(), start: start || null, days: Number(days) || 1, bike: bikes.find((b) => b.id === bike), signupBy: signupBy || '', ...(nights ? { night: night || null } : {}) });
     dialog.close();
   }
 </script>
@@ -76,6 +80,11 @@
       <Field id="pl-bike" group label={t('Bike')} error={errors.bike}>
         {#snippet children(f)}<ChipChoice {...f.attrs} options={bikes.map((b) => ({ value: b.id, label: b.name }))} bind:value={bike} />{/snippet}
       </Field>
+      {#if nights}
+        <Field id="pl-night" group label={t('Where do you sleep?')} optional example={t('«Bivouac + tent» brings the tent and the sleeping bag onto the packing list; you can change it in Packen.')}>
+          {#snippet children(f)}<ChipChoice {...f.attrs} options={[{ value: '', label: t('Not decided') }, ...NIGHT_CHOICES.filter((c) => c.key !== 'none').map((c) => ({ value: c.key, label: t(c.name) }))]} bind:value={night} />{/snippet}
+        </Field>
+      {/if}
     </Form>
   {/if}
 </dialog>
