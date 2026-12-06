@@ -196,6 +196,7 @@ import bausteine from './bausteine.js';
 
 // «Inspiration» UC2-1, UC2-2, UC2-4: your own links, «Aus der Notiz wird …», the packing hint
 import inspiration from './inspiration.js';
+import appvorschlaege from './appvorschlaege.js';
 
 // v0.134.0 «Listen und Typen» (LI1–LI4)
 import lists from './lists.js';
@@ -877,6 +878,7 @@ const ORDERED = [
   kacheln,
   kamera,
   inspiration,
+  appvorschlaege,
   lists,
   timer,
   meditationzentral,

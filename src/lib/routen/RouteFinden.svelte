@@ -10,17 +10,10 @@
   import { X, MapPin, ExternalLink, Upload, Mountain, CalendarPlus, ChevronRight, Check, TriangleAlert } from '@lucide/svelte';
   import '../trip/trip.css';
   import { db } from '../db.js';
-  import { PACE_KEY, paceOf } from '../pace.js';
-  import { HOME_PLACE } from '../know.js';
-  import { heatLines } from '../heat/heat.js';
-  import { AGENDA_KEY, prefsOf } from '../agenda.js';
-  import { ITEMS_KEY } from '../woche.js';
-  import { loadForm } from '../form-data.js';
-  import { dayAnswer } from '../flow/form/tagesantwort.js';
-  import { loadCore } from '../wetter/kern.js';
   import { loadWetter, bestDay } from '../vorschlaege/wetter.js';
-  import { whyOf, filterTours, splitNow, gridOf, COND_STD, TECH_STD } from '../vorschlaege/regeln.js';
-  import { freeToday } from '../vorschlaege/passt.js';
+  import { PACE_KEY, paceOf } from '../pace.js';
+  import { whyOf, filterTours, splitNow, COND_STD, TECH_STD } from '../vorschlaege/regeln.js';
+  import { loadAllTours, loadRouteBasis } from './laden.js';
   import { routeOfTour, planDefaults, bikesForTour } from '../vorschlaege/planen.js';
   import { komootFindUrl, komootSport, tripFromKomoot } from '../komoot.js';
   import { schweizMobilUrl } from '../sk/links.js';
@@ -53,33 +46,11 @@
   const own = $derived(ownRoutes(trips));
 
   onMount(async () => {
-    const load = async () => {
-      const [a, b, d, o] = await Promise.all([import('../vorschlaege/data/netz.js'), import('../vorschlaege/data/netz-mehr.js'), import('../vorschlaege/tage.js'), import('../vorschlaege/data/osm.js')]);
-      const stages = [...a.default, ...b.default];
-      return [...stages, ...(o?.default ?? []), ...d.daysOf(stages)];
-    };
-    const all = await load().catch(() => []);
-    const [paceS, homeS, bikesR, form, rides, set2, evs, hiddenS] = await Promise.all([
-      db.settings.get(PACE_KEY),
-      db.settings.get(HOME_PLACE),
-      db.bikes.toArray().catch(() => []),
-      loadForm(today).catch(() => null),
-      Promise.all([db.activities ? db.activities.toArray() : [], db.rides.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : []]).catch(() => [[], [], []]),
-      db.settings.bulkGet([AGENDA_KEY, ITEMS_KEY]),
-      db.gEvents.where('day').aboveOrEqual(today).limit(300).toArray().catch(() => []),
-      db.settings.get('tourvorschlaege'),
-    ]);
-    const pace = paceOf(paceS?.value ?? null);
-    const home = homeS?.value?.lat != null ? homeS.value : null;
-    const [activities, ridesT, tracks] = rides;
-    const grid = gridOf(heatLines({ activities, rides: ridesT, tracks, today }).filter((l) => l.kind === 'bike').map((l) => l.pts));
-    const core = home ? await loadCore(db, home).catch(() => null) : null;
-    const calOn = prefsOf(set2?.[0]?.value).calendar;
-    const win = core ? freeToday(core, calOn ? evs : [], Array.isArray(set2?.[1]?.value) ? set2[1].value : []) : null;
-    ctx = { month, pace, grid, home, mode: 'pt', win, form: dayAnswer(form?.ready)?.level ?? null, bikes: bikesR };
-    const hidden = Array.isArray(hiddenS?.value?.hidden) ? hiddenS.value.hidden : [];
+    const all = await loadAllTours().catch(() => []);
+    const { ctx: c, hidden } = await loadRouteBasis(today, month);
+    ctx = c;
     // the first suggestions as the list of «Tour suggestions» shows them without your filters (the page keeps those)
-    apps = splitNow(filterTours(all, { conds: COND_STD, techs: TECH_STD, home, hidden, pace }), month).fits.slice(0, MAX_APP);
+    apps = splitNow(filterTours(all, { conds: COND_STD, techs: TECH_STD, home: c.home, hidden, pace: c.pace }), month).fits.slice(0, MAX_APP);
     wx = await loadWetter(db, [...apps, ...own]).catch(() => null);
   });
 
