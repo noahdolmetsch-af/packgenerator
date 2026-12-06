@@ -134,3 +134,27 @@ test('der Link «Zurueck» der Pfadzeile oeffnet die Seite an der Stelle, an der
   });
   await expect.poll(() => scrollY(page)).toBe(0);
 });
+
+test('ein Ort der Leiste kommt an der Stelle zurueck, an der man ihn verlassen hat; der zweite Tipp springt nach oben', async ({ page }) => {
+  await page.goto('./?test#/week');
+  await ready(page);
+  const vh = page.viewportSize().height;
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(vh + 700);
+  await settled(page, height);
+  const want = Math.min(900, (await height(page)) - vh - 200);
+  await page.evaluate((y) => window.scrollTo(0, y), want);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(want - 50);
+  const y0 = await scrollY(page);
+  const place = (key) => page.locator(`a[data-place="${key}"], li[data-place="${key}"] > a.pa`).locator('visible=true').first();
+  await place('today').click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await place('week').click();
+  await expect(page).toHaveURL(/#\/week/);
+  await settled(page, scrollY);
+  const y1 = await scrollY(page);
+  expect(Math.abs(y1 - y0), `der Ort kommt bei ${y1} statt bei ${y0} zurueck`).toBeLessThan(120);
+  // the second tap on the open place goes to the top
+  await place('week').click();
+  await expect.poll(() => scrollY(page), { timeout: 5_000 }).toBeLessThan(5);
+});

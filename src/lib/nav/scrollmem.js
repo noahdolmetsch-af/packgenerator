@@ -144,7 +144,14 @@ export function trackScroll() {
   const onUp = (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target?.closest?.('a[href]');
-    if (a && a.closest('[data-pfadzeile], [data-crumb-back]')) upAt = Date.now();
+    if (!a) return;
+    if (a.closest('[data-pfadzeile], [data-crumb-back]')) upAt = Date.now();
+    // a place of the bottom bar or the sidebar (Noah 06.12.2026 «1b»): it comes back at the place where it was left; a second tap
+    // on the place that is open goes to the top
+    else if (a.matches('a[data-place], li[data-place] > a.pa')) {
+      if (!a.hasAttribute('aria-current')) upAt = Date.now();
+      else if (a.getAttribute('href') === location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
   document.addEventListener('click', onUp, true);
   window.addEventListener('pagehide', write);
