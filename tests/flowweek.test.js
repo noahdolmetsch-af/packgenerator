@@ -252,6 +252,16 @@ describe('weekUnits: ONE number for the week (V3)', () => {
     ];
     expect(weekUnits(days)).toEqual({ done: 2, total: 4 });
   });
+  it('doneN is the shared number of the units done: it replaces the ticks, the dates still to come are added', () => {
+    const days = [
+      day([{ kind: 'done', actId: 'a', n: 2, min: 60, ticks: 2 }, { kind: 'fix', actId: 'b', time: '18:00', id: 'x' }]),
+      day([{ kind: 'plan', actId: 'c' }, { kind: 'sug', actId: 'd', why: 'goal' }]),
+    ];
+    expect(weekUnits(days, 5)).toEqual({ done: 5, total: 7 });
+    expect(weekUnits(days, 0)).toEqual({ done: 0, total: 2 });
+    expect(weekUnits([], 0)).toBeNull();
+    expect(weekUnits([], 3)).toEqual({ done: 3, total: 3 });
+  });
   it('counts a tick once, whatever its repetitions (push-ups · 20 is one unit, like in Woche)', () => {
     expect(weekUnits([day([{ kind: 'done', actId: 'a', n: 20, min: 0, ticks: 1 }])])).toEqual({ done: 1, total: 1 });
     const w = weekPlan({

@@ -3,7 +3,7 @@
 // Stelle gerechnet (src/lib/training/wochenzahlen.js); Training, Wochenplan, Meine Woche und Ziele lesen sie dort. Fiktive Daten, Kalendertage.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { doneWeek, planWeekNumbers, sessionsOfWeek } from '../src/lib/training/wochenzahlen.js';
+import { doneWeek, planWeekNumbers, sessionsOfWeek, weekPlanOf, geplantWeek } from '../src/lib/training/wochenzahlen.js';
 import { weekCalc } from '../src/lib/weekcalc.js';
 import { weekNumbers, DEFAULT_BOUNDS } from '../src/lib/training.js';
 import { normAct } from '../src/lib/flow.js';
@@ -113,6 +113,32 @@ describe('Geplant and Einheiten im Plan: one count', () => {
   });
 });
 
+describe('Geplant of any page: the planner week and the count come from the shared place', () => {
+  const TODAY = '2026-11-10'; // a Tuesday of the week of MON
+  const planner = { weekplan: {}, weeklog: null, plan: { sessions: [{ id: 's1', day: '2026-11-11', kind: 'bike', mins: 120, src: 'tp' }] }, sp: null };
+  it('there is a planner week only for this week and next week, and only once a weekly plan is saved', () => {
+    expect(weekPlanOf({ ...planner, weekplan: null }, MON, TODAY)).toBeNull();
+    expect(weekPlanOf(planner, '2026-11-02', TODAY)).toBeNull();
+    expect(weekPlanOf(planner, '2026-11-23', TODAY)).toBeNull();
+    expect(weekPlanOf(planner, MON, TODAY).wk.units.length).toBeGreaterThan(0);
+    expect(weekPlanOf(planner, '2026-11-16', TODAY).wk.units.length).toBeGreaterThan(0);
+  });
+  it('geplantWeek is planWeekNumbers of that planner week plus the sessions of the plan (what Training, Woche and Wochenplan all say)', () => {
+    const data = { acts: [], flowActs: FLOW, log: [], sessions: [{ id: 's1', day: '2026-11-11', kind: 'bike', mins: 120, src: 'tp' }], planner };
+    const wp = weekPlanOf(planner, MON, TODAY);
+    const g = geplantWeek(data, MON, TODAY);
+    expect(g).toEqual(planWeekNumbers({ units: wp.wk.units, released: wp.log.released, sessions: data.sessions, team: wp.wk.team, monday: MON }));
+    expect(g.sessions).toBe(120);
+  });
+  it('a week without a planner week holds the sessions alone; without data there is no number', () => {
+    const data = { acts: [], flowActs: FLOW, log: [], sessions: [{ id: 's1', day: '2026-11-04', kind: 'bike', mins: 90, src: 'tp' }], planner };
+    const g = geplantWeek(data, '2026-11-02', TODAY);
+    expect(g.mins).toBe(90);
+    expect(g.units).toBe(1);
+    expect(geplantWeek(null, MON, TODAY)).toBeNull();
+  });
+});
+
 describe('the Training numbers take the shared Erledigt', () => {
   it('weekNumbers with doneSecs: the total is the shared number, what the beats do not explain is «unknown»', () => {
     const acts = [{ id: 'a', day: '2026-11-10', movingS: 3600, hist: null }];
@@ -125,7 +151,7 @@ describe('the Training numbers take the shared Erledigt', () => {
 
 describe('Wächter: the pages read the numbers at the shared place', () => {
   const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-  it.each(['src/pages/flow/TrainingWeek.svelte', 'src/pages/flow/Wochenplan.svelte', 'src/pages/flow/Meinplan.svelte', 'src/lib/ziele/laden.js'])('%s imports training/wochenzahlen.js', (p) => {
+  it.each(['src/pages/flow/TrainingWeek.svelte', 'src/pages/flow/Wochenplan.svelte', 'src/pages/flow/Meinplan.svelte', 'src/lib/ziele/laden.js', 'src/pages/Woche.svelte', 'src/lib/flow/weekunits.js'])('%s imports training/wochenzahlen.js', (p) => {
     expect(src(p)).toMatch(/training\/wochenzahlen\.js/);
   });
 });

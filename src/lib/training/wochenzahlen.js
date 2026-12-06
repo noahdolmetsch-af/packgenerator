@@ -14,17 +14,52 @@
  *
  * Everything is pure: no database, no clock (the loader `loadWeekData` only reads).
  */
-import { QUIET } from './wochenlog.js';
+import { QUIET, WEEKLOG_KEY, logOf, weekLog, weekPins } from './wochenlog.js';
+import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf } from './wochenplan.js';
+import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
 import { weekCalc } from '../weekcalc.js';
 import { weekSources } from '../weeksources.js';
 import { readLite } from '../actlite.js';
 import { normAct } from '../flow.js';
-import { shiftDay, planOf, PLAN_KEY } from '../training.js';
+import { shiftDay, planOf, plannerSessions, mondayOf, PLAN_KEY } from '../training.js';
 
 /** What the shared week calculation reads: the activities, the Aktiv list and ticks, the rides, usual durations and Fitbit days. Read once, the weeks only pick from it. */
 export async function loadWeekData(db, today) {
-  const [acts, flowActs, log, plan, more] = await Promise.all([readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.flowLog.toArray(), db.settings.get(PLAN_KEY), weekSources(db, today)]);
-  return { ...more, acts, flowActs: flowActs.map(normAct), log, sessions: planOf(plan?.value) };
+  const [acts, flowActs, log, plan, more, weekplan, weeklog, sp] = await Promise.all([
+    readLite(db, (T) => T.toArray()),
+    db.flowActs.toArray(),
+    db.flowLog.toArray(),
+    db.settings.get(PLAN_KEY),
+    weekSources(db, today),
+    db.settings.get(WEEKPLAN_KEY),
+    db.settings.get(WEEKLOG_KEY),
+    db.settings.get(SP_KEY),
+  ]);
+  // `planner`: what the weekly plan needs to say what a week holds (weekPlanOf); `sessions`: the sessions of the plan, any source
+  return { ...more, acts, flowActs: flowActs.map(normAct), log, sessions: planOf(plan?.value), planner: { weekplan: weekplan?.value ?? null, weeklog: weeklog?.value ?? null, plan: plan?.value ?? null, sp: sp?.value ?? null } };
+}
+
+/**
+ * The weekly plan of a week as the planner builds it: { wk (units, team, tp), log, cfg }, or null (no weekly plan saved, or a week other than this one and next).
+ * src: { weekplan, weeklog, plan, sp } — the saved values of the weekly plan, its log, the training plan and the team dates (`data.planner`, or the live values of a page).
+ */
+export function weekPlanOf(src, monday, today) {
+  if (src?.weekplan == null || monday < mondayOf(today) || monday > shiftDay(mondayOf(today), 7)) return null;
+  const sum = isSummer(monday);
+  const cfgs = weekplanOf(src.weekplan);
+  const wlog = logOf(src.weeklog);
+  const log = weekLog(wlog, monday);
+  const wp = weekPins(wlog, monday);
+  const cfg = modeCfg(sum ? cfgs.summer : cfgs.winter, sum, log.mode);
+  const wk = planWeek(cfg, { monday, pins: wp.pins, carried: wp.carried, ski: !!log.mode.ski, rain: !!log.mode.rain, focus: focusOf(log.mode), sessions: plannerSessions(src.plan, teamSessions(spPrefsOf(src.sp))) });
+  return { wk, log, cfg };
+}
+
+/** Geplant and Einheiten im Plan of the week starting `monday`, from the loaded data (see planWeekNumbers); null while the data is not read. */
+export function geplantWeek(data, monday, today) {
+  if (!data) return null;
+  const wp = weekPlanOf(data.planner, monday, today);
+  return planWeekNumbers({ units: wp?.wk.units ?? [], released: wp?.log.released ?? [], sessions: data.sessions, team: wp?.wk.team ?? [], monday });
 }
 
 /** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */

@@ -15,19 +15,8 @@ import { settle } from '../settle.js';
 import { mondayOf, addDays, first, minsOf, zahlenWaechter } from './zahlen-lib.js';
 
 /** Bekannte, noch offene Widersprüche: Schlüssel → Grund (und wer ihn behebt). Leer = alles muss stimmen. */
-const WP = 'Wochenzahlen-Stelle `src/lib/training/wochenzahlen.js` (Wochenplan-Thread, Fund B1 vom 06.12.2026): Training, Wochenplan, Ziele und Meine Woche lesen dort eine Rechnung; Eintrag streichen, sobald sie gemergt ist';
-const WOCHE = 'Woche (#/week) und der Kopf von Aktiv rechnen noch selbst (Wochenplan-Thread, Folge-PR nach `wochenzahlen.js`, Fund B1); Eintrag streichen, sobald beide weekCalc lesen';
 const TOUR = 'Tourenbuch zählt alle Jahre, Touren und Rückblick die letzten 12 Monate, und keine Seite sagt es (Fund B2, Touren- und Auswerten-Thread); der Reparatur-PR macht den Zeitraum gleich oder nennt ihn im Text und passt diese Prüfung auf «gleicher Zeitraum» an (nicht lockern)';
 const KNOWN = {
-  'erledigt-zeit-training': WP,
-  'fehlt-training': WP,
-  'fehlt-ziele': WP,
-  'geplant-wochenplan': WP,
-  'geplant-woche': WP,
-  'plan-einheiten-ziele': WP,
-  'erledigt-zeit-woche': WOCHE,
-  'erledigt-einheiten-woche': WOCHE,
-  'erledigt-einheiten-kopf': WOCHE,
   'touren-warten-tourenbuch': TOUR,
   'touren-bewertet-tourenbuch': TOUR,
   'hfv-anteil': 'Heute zählt über die letzten 12 Monate und zeigt höchstens 99, Auswerten über alle Tage (Fund B3, Heute- und Auswerten-Thread); Eintrag streichen, sobald beide dasselbe Fenster meinen',

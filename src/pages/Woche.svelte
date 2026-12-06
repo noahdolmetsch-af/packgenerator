@@ -8,6 +8,8 @@
    * one line each (Noah «2a»), today open. Rules: lib/woche.js; data: lib/woche/load.js.
    */
   import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
   import PageHead from '../lib/ui/PageHead.svelte';
   import Stat from '../lib/ui/Stat.svelte';
   import { statParts } from '../lib/ui/stat.js';
@@ -26,7 +28,7 @@
   import WeekDreams from '../lib/dreams/WeekDreams.svelte'; // Paket N idea 5: dreams and race deadlines of the week
   import { weekQuery, putWeek, BROWSE_WEEKS } from '../lib/woche/load.js';
   import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, reviewLine, hintText } from '../lib/woche/words.js';
-  import { ITEMS_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, SUGG_SOURCES, TRAIN_NOTE, KINDS, KIND_NAMES, buildWeek, cleanItem, pruneItems, skipFor, planMonday, dotsOf, takeSuggestion } from '../lib/woche.js';
+  import { ITEMS_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, SUGG_SOURCES, TRAIN_NOTE, KINDS, KIND_NAMES, buildWeek, loadHints, cleanItem, pruneItems, skipFor, planMonday, dotsOf, takeSuggestion } from '../lib/woche.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { db } from '../lib/db.js';
   import { PLAN_KEY as TRAIN_KEY, mondayOf, shiftDay, isoWeek, prunePlan } from '../lib/training.js';
@@ -41,6 +43,9 @@
 
   const today = localDay();
   const q = weekQuery(today);
+  // «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): «k of n units done · hours (Plan: hours)» are the numbers of Training and Heute (training/wochenzahlen.js), for any week shown
+  const wdQ = liveQuery(() => loadWeekData(db, today));
+  const wdata = $derived($wdQ ?? null);
   const fq = flowQuery(today); // the activities and ticks for the goals of the week
   const fdata = $derived($fq);
   const src = $derived($q);
@@ -182,12 +187,17 @@
   let wrapLater = $state(false);
   const wrapShown = $derived(!!week && here && !wrapLater && (wrapOpen || isSunday(today)));
   // the sums under the title as one number style (Stat): the number big, the rest of the counted sentence small
+  const wkDone = $derived(doneWeek(wdata, monday));
+  const wkPlan = $derived(geplantWeek(wdata, monday, today));
+  // the hints on the load («586 % more time than last week», «1 h 07 more than your weekly plan») compare the same planned hours that the line above says (Geplant), not their own sum
+  const hints = $derived(week ? (wkPlan ? loadHints(week.days, wkPlan.mins, week.review, week.sums.goalMins) : week.hints) : []);
   const sumParts = $derived.by(() => {
     const u = week?.sums;
     if (!u) return { trips: ['', ''], units: ['', ''], dates: ['', ''], todos: ['', ''], bike: ['', ''] };
     return {
       trips: statParts(tn(u.trips, '{n} trip|week', '{n} trips|week')),
-      units: statParts(u.sessions ? tn(u.sessions, '{done} of {n} session done|week', '{done} of {n} sessions done|week', { done: u.sessionsDone }) : tn(0, '{n} session|week', '{n} sessions|week')),
+      // the done units are the shared Erledigt of the week; the ones still open are the sessions and dates of the week that are not done yet
+      units: wkDone ? (wkDone.n + u.sessions - u.sessionsDone ? statParts(tn(wkDone.n + u.sessions - u.sessionsDone, '{done} of {n} session done|week', '{done} of {n} sessions done|week', { done: wkDone.n })) : statParts(tn(0, '{n} session|week', '{n} sessions|week'))) : ['', ''],
       dates: statParts(tn(u.dates, '{n} date', '{n} dates')),
       todos: statParts(tn(u.todos, '{n} to-do', '{n} to-dos')),
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),
@@ -272,17 +282,17 @@
 
     <div class="sum" data-week-sum>
       {#if week.sums.trips}<Stat size="s" value={sumParts.trips[0]} label={sumParts.trips[1]} data-week-trips />{/if}
-      <Stat size="s" value={sumParts.units[0]} label={sumParts.units[1] + (week.sums.mins ? ' · ' + hours(week.sums.mins) : '') + (week.sums.goalMins ? ' ' + t('(plan: {h})', { h: hours(week.sums.goalMins) }) : '')} data-week-units />
+      {#if wkDone}<Stat size="s" value={sumParts.units[0]} label={sumParts.units[1] + (wkDone?.mins ? ' · ' + hours(wkDone.mins) : '') + (wkPlan?.mins ? ' ' + t('(plan: {h})', { h: hours(wkPlan.mins) }) : '')} data-week-units />{/if}
       <Stat size="s" value={sumParts.dates[0]} label={sumParts.dates[1]} />
       <Stat size="s" value={sumParts.todos[0]} label={sumParts.todos[1]} />
       {#if week.sums.away.length}<span class="away"><Palmtree size={14} aria-hidden="true" /> {week.sums.away.length === 1 ? dayName(week.sums.away[0]) : `${dayName(week.sums.away[0])}–${dayName(week.sums.away.at(-1))}`}</span>{/if}
       {#if week.sums.bike}<Stat size="s" value={sumParts.bike[0]} label={sumParts.bike[1]} />{/if}
       {#if here && !wrapShown}<button type="button" class="btn sm" data-wrap-open-btn onclick={() => { wrapLater = false; wrapOpen = true; }}>{t('Show the week wrap-up')}</button>{/if}
     </div>
-    {#if reviewLine(week.review) || week.hints.length}
+    {#if reviewLine(week.review) || hints.length}
       <div class="notes">
         {#if reviewLine(week.review)}<p class="why" data-review><History size={16} aria-hidden="true" /><span>{reviewLine(week.review)}</span></p>{/if}
-        {#each week.hints as h (h.key + (h.day ?? ''))}<p class="why" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
+        {#each hints as h (h.key + (h.day ?? ''))}<p class="why" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
       </div>
     {/if}
 

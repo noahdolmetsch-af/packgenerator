@@ -172,8 +172,10 @@ export function weekPlan({ acts = [], states = [], log = [], today, fixed = [], 
  * «Eine Zahl für die Woche» (V3): the units of the week, Monday to Sunday, from the days of weekPlan.
  * done: what was ticked (a tick counts once per tick, whatever its repetitions: «push-ups · 20» is one unit, like in Woche); total: done plus the fixed and planned dates still to come.
  * Suggestions do not count (they are only ideas). null when nothing is ticked or planned.
+ * «Eine Wochenrechnung» (Noah 06.12.2026): `doneN` is the shared Erledigt of the week (training/wochenzahlen.js `doneWeek`, ticks, the watch and Strava once each);
+ * it replaces the ticks counted here, the fixed and planned dates still to come are added to it.
  */
-export function weekUnits(days = []) {
+export function weekUnits(days = [], doneN = null) {
   let done = 0;
   let ahead = 0;
   for (const d of days)
@@ -181,6 +183,7 @@ export function weekUnits(days = []) {
       if (x.kind === 'done') done += Math.max(1, Number(x.ticks) || 1);
       else if (x.kind === 'fix' || x.kind === 'plan') ahead += 1;
     }
+  if (doneN != null) done = doneN;
   return done + ahead ? { done, total: done + ahead } : null;
 }
 
