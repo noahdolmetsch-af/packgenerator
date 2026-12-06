@@ -34,14 +34,14 @@ describe('Schnellspur (Weg zu online)', () => {
     expect(online).toContain("if: github.ref == 'refs/heads/main'");
     expect(online).not.toMatch(/\n    needs:/);
     for (const step of ['npm test', 'npm run build', 'actions/upload-pages-artifact', 'actions/deploy-pages']) expect(online).toContain(step);
-    expect(deploy.slice(deploy.indexOf('\njobs:')).match(/\n  [\w-]+:\n/g).map((s) => s.trim())).toEqual(['build:', 'e2e-part:', 'e2e-phone:', 'e2e-desktop:', 'online:']);
+    expect(deploy.slice(deploy.indexOf('\njobs:')).match(/\n  [\w-]+:\n/g).map((s) => s.trim())).toEqual(['build:', 'scope:', 'e2e-part:', 'e2e-phone:', 'e2e-desktop:', 'online:']);
     expect(deploy).toContain("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}");
   });
 
   it('the phone browser tests of a PR run only with the label «ok» (Noah 28.10.2026 «1a»)', () => {
     const job = (name) => deploy.slice(deploy.indexOf(`\n  ${name}:`), deploy.indexOf('\n\n', deploy.indexOf(`\n  ${name}:`)));
     expect(deploy).toContain('types: [opened, synchronize, reopened, labeled]');
-    for (const name of ['e2e-part', 'e2e-phone']) {
+    for (const name of ['scope', 'e2e-part', 'e2e-phone']) {
       expect(job(name)).toContain("contains(github.event.pull_request.labels.*.name, 'ok')");
       expect(job(name)).toContain("github.event.label.name == 'ok'");
     }
@@ -52,12 +52,12 @@ describe('Schnellspur (Weg zu online)', () => {
 
   it('a «Schwer» PR runs everything only with the label «voll», and «e2e (phone)» stays red without it (Noah 24.11.2026 «a»)', () => {
     const job = (name) => deploy.slice(deploy.indexOf(`\n  ${name}:`), deploy.indexOf('\n\n', deploy.indexOf(`\n  ${name}:`)));
-    for (const name of ['e2e-part', 'e2e-phone']) {
+    for (const name of ['scope', 'e2e-part', 'e2e-phone']) {
       expect(job(name)).toContain("contains(github.event.pull_request.labels.*.name, 'voll')");
       expect(job(name)).toContain("github.event.label.name == 'voll'");
     }
-    // the parts hand the label to the scope; the gate asks the scope whether the PR is Schwer
-    expect(job('e2e-part')).toContain("contains(github.event.pull_request.labels.*.name, 'voll') && '--voll'");
+    // the light scope job gets the label; the gate asks the scope whether the PR is Schwer
+    expect(job('scope')).toContain("contains(github.event.pull_request.labels.*.name, 'voll') && '--voll'");
     expect(job('e2e-phone')).toContain('steps.scope.outputs.schwer == \'yes\' && !contains(github.event.pull_request.labels.*.name, \'voll\')');
     expect(job('e2e-phone')).toContain('exit 1');
   });
@@ -111,6 +111,31 @@ describe('the night run has as many browser parts as it divides the specs into (
     const ausprobieren = (/shard: \[1, 2, 3\]\n    steps:\n(?:.*\n)*?      - run: npx playwright test tests\/e2e\/ausprobieren\.spec\.js/.test(v) ? 3 : 0) * 2; // phone and computer
     expect(ausprobieren).toBe(6);
     expect(v).toContain(`rot-liste.txt ${n * 2 + gesamt + ausprobieren} >`);
+  });
+});
+
+describe('Stau-Regel: veraltete Läufe abbrechen, leichte PRs leicht prüfen (Noah 06.12.2026 «a und b»)', () => {
+  const deploy = files['deploy.yml'];
+  const job = (name) => deploy.slice(deploy.indexOf(`\n  ${name}:`), deploy.indexOf('\n\n', deploy.indexOf(`\n  ${name}:`)));
+  it('every phone part has a group per PR and part, the newer run cancels the older one, and a label that starts no part cancels nothing', () => {
+    const part = job('e2e-part');
+    expect(part).toMatch(/concurrency:\n\s+group: e2e-part-\$\{\{ github\.event\.pull_request\.number \}\}-\$\{\{ matrix\.shard \}\}/);
+    expect(part).toContain('cancel-in-progress: true');
+    expect(part).toContain("github.event.label.name != 'ok' && github.event.label.name != 'voll'");
+  });
+  it('main and the night run are never cancelled', () => {
+    expect(deploy).toContain("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}");
+    expect(deploy.slice(deploy.indexOf('\n  online:'))).not.toContain('cancel-in-progress: true');
+    for (const f of ['volle-pruefung.yml', 'nacht.yml', 'waechter.yml', 'live.yml']) expect(read(f)).not.toContain('cancel-in-progress: true');
+  });
+  it('a light job decides what runs; no part starts when there is nothing to run, and the gate counts that as green only for «none»', () => {
+    expect(job('scope')).not.toContain('container:');
+    expect(job('scope')).toContain('node scripts/ci-scope.mjs');
+    expect(job('e2e-part')).toContain("needs.scope.outputs.mode != 'none'");
+    expect(job('e2e-part')).toContain("fromJSON(needs.scope.outputs.shards || '[1]')");
+    const gate = job('e2e-phone');
+    expect(gate).toContain('needs: [scope, e2e-part]');
+    expect(gate).toContain('"skipped" && test "${{ needs.scope.outputs.mode }}" = "none"');
   });
 });
 
