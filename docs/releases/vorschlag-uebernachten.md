@@ -9,6 +9,8 @@ PR · 06.12.2026 · Auftrag: Noah «1-4» (Thread «Mehr schwere MTB-Touren», S
 - **Kurze Variante planbar:** «Als Tour planen» auch bei «Kurz, mit Einkehr»; die Tour hat die Route bis zur Einkehr und zurück. Ganze Tour und kurze Variante lassen sich getrennt planen.
 - `tage.js`: Tagestouren aus Etappen merken, wo die Etappen enden (`cuts`).
 
+- **Nächsten Bahnhof von zuhause suchen** (Noah 06.12. «Ja»): «Anreise mit dem Zug» zeigt mit einem gesetzten Wohnort den Knopf «Nächsten Bahnhof von zuhause suchen»; erst der Tipp schickt den Wohnort, auf etwa 100 m gerundet, an den öffentlichen Fahrplan (`transport.opendata.ch`), die drei nächsten Bahnhöfe erscheinen mit Abstand, ein Tipp macht einen zum Heimbahnhof. Der Text unter dem Knopf sagt das offen.
+
 ## Was fällt weg oder rutscht tiefer
 - nichts; «Wetter» rutscht um zwei Karten tiefer.
 
@@ -26,4 +28,5 @@ PR · 06.12.2026 · Auftrag: Noah «1-4» (Thread «Mehr schwere MTB-Touren», S
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Eine Tour über mehrere Tage öffnen: «Wo schlafen» zeigt Orte am Start, an den Etappenenden und am Ziel.
 2. Bei einer Tagestour «Übernachtung suchen» tippen.
-3. Unter «Eine Einkehr unterwegs» bei «Kurz, mit Einkehr» «Als Tour planen»: die Tour hat die kurze Route, ihre Notiz nennt die Einkehr-Orte.
+3. Ohne Heimbahnhof, mit gesetztem Wohnort: «Anreise mit dem Zug» › «Nächsten Bahnhof von zuhause suchen» tippen, einen Bahnhof wählen: die Verbindungen erscheinen.
+4. Unter «Eine Einkehr unterwegs» bei «Kurz, mit Einkehr» «Als Tour planen»: die Tour hat die kurze Route, ihre Notiz nennt die Einkehr-Orte.

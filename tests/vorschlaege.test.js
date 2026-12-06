@@ -9,7 +9,7 @@ import { sortTours, SORTS } from '../src/lib/vorschlaege/sortieren.js';
 import { FRAME, lv95, toXY, pathOf, ZURICH, countBy, sizes, tipPos, viewOf, TIP, LEAVE_MS } from '../src/lib/vorschlaege/karte.js';
 import { technikQuery, carryStretches, scaleOf, carryOf, letterOf, technikOf, loadTechnik, readTechnik, technikKey, TECHNIK_FRESH_MS } from '../src/lib/vorschlaege/technik.js';
 import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesForTour } from '../src/lib/vorschlaege/planen.js';
-import { stopsOf, connectionsUrl, stationsUrl, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
+import { stopsOf, connectionsUrl, stationsUrl, nearUrl, parseNear, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
 import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
 import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
@@ -982,6 +982,16 @@ describe('Tourenvorschläge: Fahrplan mit Heimbahnhof', () => {
     expect(stationsUrl('Winti')).toContain('query=Winti');
     const s = stopsOf(tour);
     expect(connectionsUrl('A', s.from.name, '2026-12-05', '07:00')).not.toMatch(new RegExp(String(tour.line[0][0]).slice(0, 6)));
+  });
+  it('nearUrl rundet den Wohnort auf etwa 100 m; parseNear nimmt Bahnhöfe zuerst, nach Abstand', () => {
+    const u = nearUrl(47.50567, 8.72412);
+    expect(u).toContain('x=47.506');
+    expect(u).toContain('y=8.724');
+    expect(u).not.toContain('47.5056');
+    const r = parseNear({ stations: [{ name: 'Bus', icon: 'bus', distance: 50 }, { name: 'Fern', icon: 'train', distance: 2100.4 }, { name: 'Nah', icon: 'train', distance: 640 }, { icon: 'train' }, { name: 'Ohne', icon: 'train' }] });
+    expect(r).toEqual([{ name: 'Nah', m: 640 }, { name: 'Fern', m: 2100 }, { name: 'Ohne', m: null }]);
+    expect(parseNear({ stations: [{ name: 'Bus', icon: 'bus', distance: 50 }] })).toEqual([{ name: 'Bus', m: 50 }]);
+    expect(parseNear({})).toEqual([]);
   });
   it('minutesOf, parseConnections, parseStations, backTime', () => {
     expect(minutesOf('00d02:21:00')).toBe(141);

@@ -1,5 +1,9 @@
 // Tourenvorschläge: der echte Fahrplan mit Heimbahnhof (Noah 29.11.2026 «5a»)
 export default {
+  'Find the nearest station to my home place': 'Nächsten Bahnhof von zuhause suchen',
+  'Tapping sends your home place, rounded to about 100 m, to the public timetable. Nothing else leaves the app.': 'Mit dem Tipp geht dein Wohnort, auf etwa 100 m gerundet, an den öffentlichen Fahrplan. Sonst verlässt nichts die App.',
+  'No station found near your home place. Type a name below.': 'Kein Bahnhof in der Nähe deines Wohnorts gefunden. Tippe unten einen Namen.',
+  '{m} m away': '{m} m entfernt',
   'Journey by train': 'Anreise mit dem Zug',
   'Real connections from the timetable, for the day of the best weather. Only the names of the stops are sent.': 'Echte Verbindungen aus dem Fahrplan, für den Tag mit dem besten Wetter. Es werden nur die Namen der Haltestellen verschickt.',
   'Choose your home station and the app shows the real connections to {name}.': 'Wähle deinen Heimbahnhof, dann zeigt dir die App die echten Verbindungen nach {name}.',
