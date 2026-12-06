@@ -1,0 +1,11 @@
+# Platz am Handy: Regel für die ganze App und Touren als erste Seite
+
+- **06.12.2026 06:51, Noah:** zwei Beispiele (Touren am Handy: Kopf mit stillen Links, Packkarten mit leerer rechter Spalte), «zeig mir Vorschläge, wie wir das hier und überall sonst in der App jetzt und in Zukunft immer besser machen». **06.12.2026 08:04 «1-5a danach alle anderen Seiten»:**
+  1. Packkarten am Handy: die ganze Karte öffnet die Tour, der Fortschritt ist ein Balken am Kartenfuss plus «50 %» in der Datumszeile, «Zum Rennen» ist ein Flaggen-Knopf, der Knopf «Öffnen» entfällt (der Hauptknopf «Weiter mit …» bleibt).
+  2. Touren-Kopf: die stillen Links sind Chips in einer Reihe (Tippfläche bleibt 44 px).
+  3. **Handy-Dichte-Wächter** (`tests/e2e/handy-dichte-waechter.spec.js`, Stand in `tests/handy-dichte-basis.json`) ist rot im PR, wenn eine Seite lockerer wird; Nachtbericht ergänzt. Gemessen wird bei 390 und 330 px (grosse Schrift) in Streifen zu 4 px über dem Inhalt: leere Streifen, halbleere Streifen (Inhalt endet vor 60 % der Breite), Wörter. Leer und halbleer dürfen höchstens 4 Prozentpunkte steigen, Wörter nicht unter 90 % fallen. Wer eine Seite dichter baut, trägt den neuen Stand ein (`HANDY_DICHTE_UPDATE=1`) und sagt im PR warum.
+  4. Bausteine **Aktionsreihe** (`src/lib/ui/ActionRow.svelte`: ein Hauptknopf füllt die Reihe, der Rest bleibt klein) und **Linkreihe** (`src/lib/ui/LinkRow.svelte`: stille Links als Chips) sind Pflicht bei jeder Seite, die wir anfassen.
+  5. Reihenfolge der Handy-Seiten: zuerst die fünf Hauptseiten (Heute, Woche, Touren, Auswerten, Ich), dann die schlechtesten laut Messung vom 06.12. (Ich › Telefon, Tourenpass, Ich › Tennis, Blöcke, Velo-Inspektion), dann alle anderen Seiten.
+- Die Tippfläche am Handy bleibt 44 px (`guard.spec.js`); gespart wird an Leerzeilen und halbleeren Zeilen, nicht an der Fingergrösse.
+
+- **06.12.2026, Noah «fortfahren»:** Velos (Übersicht `#/bikes`) am Computer, nur mit Maus ab 900 px: «Als Nächstes» und «Werkstatt und Verlauf» nebeneinander, «Fahrten-Buch» und «Inspektion starten» auch, Knöpfe der Velokarte in Reihen, «Neues Velo» als schmale Leiste; das Handy bleibt (wischbare Kartenreihe). Gebündelt mit Touren (ein PR pro Ort, Bündler 06.12.).

@@ -114,6 +114,7 @@
       <li><a href={bikesHash({ tab: 'care', view: 'inspect', bike: chosen.id, level: 'quick' })} data-inspect-row><span class="ib"><ClipboardCheck size={20} aria-hidden="true" /></span><span class="m"><b>{t('Start inspection')}</b><small>{checkLine}</small></span><ChevronRight class="chev" size={20} aria-hidden="true" /></a></li>
     </ul>
   {/if}
+  <div class="duo">
   {#if cards.length}
     <section class="vcard next-up" data-next-up aria-label={t('Next up')}>
       <b>{t('Next up')} <small>{t('all bikes')}</small></b>
@@ -149,6 +150,7 @@
     {/if}
   </section>
   {/if}
+  </div>
   {#if saved}
     <p class="saved" role="status" data-card-saved>{saved.kind === 'visit' ? t('Workshop visit saved.') : t('Saved in Bike care.')} <a href={bikesHash({ tab: 'care', bike: saved.bikeId, open: true })}>{t('Open')}</a>
       {#if saved.resets?.length}<br /><span data-saved-resets>{t('Changed:')} {saved.resets.join(' · ')}</span>{/if}</p>
@@ -182,6 +184,62 @@
     }
     .cards .addcard {
       flex: 0 0 40%;
+    }
+  }
+  .duo {
+    display: contents;
+  }
+  /* «Platz am Computer» (Noah «fortfahren» 06.12.2026, Seite Velos): with a mouse «Next up» and «Workshop and history» stand side by side, the two quick rows too,
+     the buttons of a card wrap in a row (three rows, not four) and «Add bike» is a slim bar under the cards instead of a card of its own */
+  @media (min-width: 900px) and (pointer: fine) {
+    .cards {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    }
+    .cards .addcard {
+      grid-column: 1 / -1;
+      grid-auto-flow: column;
+      justify-content: center;
+      align-content: center;
+      gap: 8px;
+      min-height: var(--tap);
+    }
+    .vcard .acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .vcard .acts > :global(.btn:first-child) {
+      order: 1;
+    }
+    .vcard .acts > :global([data-card-details]) {
+      order: 2;
+    }
+    .vcard .acts > :global([data-card-problem]) {
+      order: 3;
+    }
+    .vcard .acts > :global([data-card-visit]) {
+      order: 4;
+    }
+    .duo {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-3);
+      align-items: start;
+      margin-bottom: var(--sp-3);
+    }
+    .duo > .vcard {
+      margin-bottom: 0;
+    }
+    .duo > .vcard.hist.one {
+      grid-column: 1 / -1;
+    }
+    .qrows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--sp-3);
+    }
+    .vcard.qrows li + li {
+      border-top: 0;
     }
   }
   .vcard {

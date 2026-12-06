@@ -1,4 +1,5 @@
 <script>
+  import ActionRow from '../ui/ActionRow.svelte';
   import Lead from '../ui/Lead.svelte';
   /**
    * «Tourenpass mit Stempel» (Noah 03.11.2026 «E und F», Paket E, Idee 18): Touren › Rückblick › Tourenpass.
@@ -89,10 +90,10 @@
           {#each offers as r (r.trip.id)}
             <li data-offer={r.trip.id}>
               <div class="sm"><b>{r.place}</b><small>{[dayText(r.date), r.km ? t('{km} km', { km: num(r.km) }) : ''].filter(Boolean).join(' · ')}</small></div>
-              <div class="sa">
+              <ActionRow class="sa">
                 <button type="button" class="btn hi" onclick={() => take(r)} aria-label={t('Stamp «{name}»', { name: r.place })} data-stamp-take><Stamp size={16} aria-hidden="true" />{t('Stamp')}</button>
                 <button type="button" class="btn" onclick={() => notStamped(r)} aria-label={t('No stamp for «{name}»', { name: r.place })} data-stamp-skip><X size={16} aria-hidden="true" />{t('No stamp')}</button>
-              </div>
+              </ActionRow>
             </li>
           {/each}
         </ul>
@@ -204,7 +205,6 @@
   .sm small {
     color: var(--ink-3);
   }
-  .sa,
   .pa,
   .fa {
     display: flex;
@@ -250,5 +250,16 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
+  }
+  /* «Platz am Handy» (Noah «1-5a» 06.12.2026): «Stamp» and «No stamp» stand in one row under the trip (ui/ActionRow.svelte) */
+  @media (max-width: 700px) {
+    .srows li > :global(.sa) {
+      flex: 1 1 100%;
+    }
+  }
+  @media (max-width: 360px) {
+    .srows li > :global(.sa) {
+      flex-wrap: wrap;
+    }
   }
 </style>

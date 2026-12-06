@@ -40,6 +40,7 @@
   import LiveLabel from '../lib/live/LiveLabel.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import AllHere from '../lib/ui/AllHere.svelte';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import PackKarten from '../lib/pack/PackKarten.svelte'; // Warteliste 4: the tours being prepared, with «Continue with …»
   import { komootFindUrl } from '../lib/komoot.js';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
@@ -549,7 +550,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {/if}
     </div>
     <!-- Paket D (Noah 19.10.2026 «1a»): on a phone the folded «Was hier steht ›» sits in the head beside «Fahrt hochladen» -->
-    <div class="ph-acts">
+    <LinkRow class="ph-acts">
       {#if !onRides && phone.matches && view && !view.empty}<HintCard page="trips" foldedOnPhone only="line" />{/if}
       <!-- Paket U «Rennen» (Noah 19.10.2026 «1b»): the races have their own area under Touren -->
       <!-- Gesamttest 20.10.2026 Design 1: one head with at most one button; «Races» is a quiet link beside it -->
@@ -563,7 +564,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-komoot onclick={() => window.open(komootFindUrl(), '_blank', 'noopener')}><ExternalLink size={16} aria-hidden="true" />{t('Tour from komoot')}</button>{/if}
       <!-- «Touren: laufende Tour zuerst» (Noah «1-5a» 24.11.2026, impeccable F2): «Upload ride» is a quiet link under «Planned» once there are trips -->
       {#if onRides || view?.empty}<Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />{/if}
-    </div>
+    </LinkRow>
   </header>
   <!-- the band of the running trip («On the way · day n of m», or «Packing mode») comes first, right under the title -->
   {#if bandShown}
@@ -860,18 +861,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     text-decoration: underline;
     cursor: pointer;
   }
-  .ph-acts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
   /* Gesamttest 04.12.2026 Punkt 7: on a phone the quiet links are one tight row (Races, Find a route, Tour from komoot), the list starts higher */
   @media (max-width: 700px) {
-    .ph-acts { gap: 0 4px; }
-    .ph-acts .racelink { padding: 0 2px; font-size: var(--fs-small); }
-    .ph-acts .racelink:not([data-to-komoot]) :global(svg) { display: none; } /* only the outside link keeps its arrow icon */
+    :global(.ph-acts) .racelink:not([data-to-komoot]) :global(svg) { display: none; } /* only the outside link keeps its arrow icon */
     .ph { margin-bottom: var(--sp-3); }
+    /* «Platz am Handy» (Noah «1-5a» 06.12.2026): the quiet links are chips in one row (ui/LinkRow.svelte) */
   }
   .ph .title {
     margin: 0;
