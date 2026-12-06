@@ -9,6 +9,7 @@ import { HOME, GAPS } from '../../src/lib/know/heimat.js';
 import { start, tr } from './gesamttest/lib.js';
 import { settle } from './settle.js';
 import { openCards } from './karte-auf.js';
+import { activities, seedActivities } from './leistung-data.js';
 
 const T = tr('de');
 const SCREENS = 2.5;
@@ -26,7 +27,8 @@ test('every function is visible on its home page', async ({ page, context }, inf
   test.skip(info.project.name !== 'phone', 'measured on the phone, where space is short');
   await start(page, context, info);
   const byPage = {};
-  for (const id of Object.keys(HOME)) if (!GAPS[id]) (byPage[HOME[id]] ??= []).push({ id, name: nameOf(id) });
+  // «f.lastactivity» is looked for on Today with one finished activity (its card shows only with one), the others on Today as it is
+  for (const id of Object.keys(HOME)) if (!GAPS[id]) (byPage[id === 'f.lastactivity' ? '#/?letzte' : HOME[id]] ??= []).push({ id, name: nameOf(id) });
   const missing = Object.keys(HOME).filter((id) => !GAPS[id] && !TITLE[id]).map((id) => `${id}: title not found in features.js or tips.js`);
   // «:trip»: the trip whose debrief is still open («Rückblick weiterschreiben» under Touren › Rückblick)
   let trip = null;
@@ -81,6 +83,11 @@ test('every function is visible on its home page', async ({ page, context }, inf
     // «?open=»: a page reads it when it starts and takes it out of the address at once, so it must start with it: a cold start of the
     // address (a new document). goto and reload lost it whenever the page had drawn before the reload (PR 1868, f.richtext, twice red)
     if (href.includes('open=')) await page.goto('about:blank');
+    // «#/?letzte»: Today's card «Last activity» shows only with a finished activity, so the robot writes one fictional ride first
+    if (href === '#/?letzte') {
+      await seedActivities(page, { acts: activities().slice(0, 1) });
+      await page.reload(); // the slim copy of the activities is made when the app starts
+    }
     await page.goto(`./${href.replace(':trip', encodeURIComponent(trip)).replace(':race', encodeURIComponent(race)).replace(':note', note).replace(':entry', entry)}`);
     await page.locator('main').waitFor();
     // pages load later (lazy): wait for the page's own title before reading it (it sometimes came after settle)

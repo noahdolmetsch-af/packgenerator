@@ -13,7 +13,6 @@ export default {
   'Ticked': 'Abgehakt',
   'From your Fitbit watch|la': 'Von deiner Fitbit-Uhr',
   'Last activity: {name}, {when}': 'Letzte Aktivität: {name}, {when}',
-  'Last activity on Today': 'Letzte Aktivität auf Heute',
   'Right under the greeting stands the newest thing you did, every sport (Strava, your Fitbit watch or a ticked sport): its name, when, time, distance, climb and heart rate, the time in your heart rate zones and the time before. One button opens every evaluation of that activity; «All activities» opens the list of everything you did.': 'Direkt unter dem Gruss steht das Neuste, was du gemacht hast, jede Sportart (Strava, deine Fitbit-Uhr oder eine abgehakte Sportart): Name, wann, Zeit, Strecke, Aufstieg und Puls, die Zeit in deinen Pulszonen und das Mal davor. Ein Knopf öffnet alle Auswertungen dieser Aktivität; «Alle Aktivitäten» öffnet die Liste von allem, was du gemacht hast.',
   'Open Today: under the greeting stands the card «Last activity».': 'Öffne Heute: Unter dem Gruss steht die Karte «Letzte Aktivität».',
   'Tap «All evaluations» for heart rate over time, power, laps and more.': 'Tippe auf «Alle Auswertungen» für Puls über die Zeit, Leistung, Runden und mehr.',
