@@ -360,3 +360,16 @@ Aufbau, Wege durch die App, Zusammenhänge, Daten, Regeln und Designregeln in ei
 | Funktionen ohne eigenen Link | Schnellaktionen (Notiz, Beleg, Kilometer, Problem, Backup, Sprache, Demo, Installieren, Spielwiese, Suche) haben keinen eigenen Ort; sie hängen an «Passt hier» oder am Plus-Knopf. |
 
 Wird eine Zeile hier erledigt, wird sie im PR gestrichen.
+
+## 8. Verhalten, das überall gilt
+
+Diese Beschlüsse von Noah gelten auf jeder Seite der App. Sie standen früher in Block 1 von `docs/regeln.md`; ihre Wächter-Tests stehen in Block 7 dort.
+
+| Verhalten | Was gilt | Mehr |
+|---|---|---|
+| Nie abgeschnitten | Jedes Fenster und Popup passt in den Bildschirm. Kopf und Fuss bleiben fest, der Hauptknopf («Fertig») steht im Fuss, nur die Mitte scrollt, ein weicher Schatten am unteren Rand zeigt, dass es weitergeht. Kein Knopf ist am Rand angeschnitten (Handy 390, Laptop 1440×800, Computer 1440×900). | `docs/decisions/nie-abgeschnitten.md` |
+| Dichte am Computer | Am Computer (Maus, ab 900 px) nutzen die Seiten den Platz: Knöpfe 36 px, Zeilen 40 px, Abstände eine Stufe enger. Das Handy bleibt bei 44 px. «Heute abhaken» am Computer bleibt, wie es ist. | `docs/decisions/dichte-mausmodus.md` |
+| Update-Fenster | Nach jedem Update geht ein Fenster von selbst auf, mit den drei neuesten Neuheiten. «Fertig» schliesst es für diese Version, «Später» holt es nach einer Stunde zurück. Es lädt die App nie von selbst neu und geht nie über etwas, womit die Person gerade arbeitet. Der Schalter «Meldung nach Updates zeigen» bleibt (Standard an). | `docs/decisions/update-fenster.md` |
+| Nie spürbar neu laden | Eine sichtbare Seite lädt sich nie von selbst neu. Eine neue Version schaltet sich erst ein, wenn die App 2 Minuten aus dem Blick war und kein Fenster der App sichtbar ist. | `docs/decisions/zurueck-stelle-neuladen.md` |
+| «Zurück» an dieselbe Stelle | «Zurück» und «Vor» bringen jede Seite an die Stelle, die man verlassen hat, auch eine Seite, die sich in Schritten aufbaut (Heute). | `docs/decisions/zurueck-stelle-neuladen.md` |
+
