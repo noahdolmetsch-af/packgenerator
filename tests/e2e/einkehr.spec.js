@@ -166,6 +166,51 @@ test('Tour page: where to sleep at the start, at the stage ends and at the end',
   expect(errors).toEqual([]);
 });
 
+// Noah 06.12.2026 «1, 2 und 5» (Wo schlafen): the kind chips, «More», the way beside the route, «Search up to 10 km»
+test('Tour page: where to sleep with chips for the kind, more places, the way to the route and a wider search', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  const p0 = MULTI.line[0];
+  const around = [];
+  await context.route(/overpass/, (r) => {
+    const body = decodeURIComponent(r.request().postData() ?? '');
+    if (!body.includes('camp_site')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const wide = body.includes('around:10000');
+    around.push(wide ? 'wide' : 'near');
+    const els = [];
+    for (let i = 0; i < 7; i++) els.push({ type: 'node', id: 100 + i, lat: p0[0] + i * 0.0006, lon: p0[1], tags: { tourism: 'hotel', name: `Hotel Nummer ${i + 1}` } });
+    els.push({ type: 'node', id: 200, lat: p0[0] + 0.0003, lon: p0[1], tags: { tourism: 'camp_site', name: 'Camping Fiktiv', opening_hours: 'Jun-Sep' } });
+    els.push({ type: 'node', id: 201, lat: p0[0] + 0.0004, lon: p0[1] + 0.02, tags: { tourism: 'wilderness_hut', name: 'Biwak Fiktiv', ele: '2400' } });
+    if (wide) els.push({ type: 'node', id: 300, lat: p0[0] + 0.07, lon: p0[1], tags: { tourism: 'camp_site', name: 'Camping Weit' } });
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: els }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${MULTI.id}`);
+  await ready(page);
+  const start = page.locator('[data-vs-stay-place="start"]');
+  await expect(start.locator('[data-vs-stay-item]')).toHaveCount(5);
+  // more: five further, one by one
+  await start.locator('[data-vs-stay-more]').click();
+  await expect(start.locator('[data-vs-stay-item]')).toHaveCount(9);
+  // the chips: camping only
+  await expect(page.locator('[data-vs-stay-kind="camp"]')).toBeVisible();
+  await page.locator('[data-vs-stay-kind="camp"]').click();
+  await expect(start.locator('[data-vs-stay-item]')).toHaveCount(1);
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText('Camping Fiktiv');
+  // the way to the route is told, a place 1.5 km aside says how long the detour is
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText(/direkt an der Strecke|m neben der Strecke/);
+  await page.locator('[data-vs-stay-kind="bivouac"]').click();
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText('Biwak Fiktiv');
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText(/Umweg/);
+  // a wider search asks again with the larger radius and finds the far camp site
+  await page.locator('[data-vs-stay-kind="camp"]').click();
+  await page.locator('[data-vs-stay-wide]').click();
+  await expect(start.locator('[data-vs-stay-item]', { hasText: 'Camping Weit' })).toBeVisible();
+  expect(around).toEqual(['near', 'wide']);
+  expect(errors).toEqual([]);
+});
+
 test('Tour page: a day tour waits for a tap before it looks for a place to sleep', async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   let asked = 0;

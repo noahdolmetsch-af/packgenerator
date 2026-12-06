@@ -13,7 +13,7 @@
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; stops: bound, the places of the tour (for the map) */
-  let { tour, pace = null, month, hoursText, startMs = null, stops = $bindable([]), onplan = null, planned = () => null } = $props();
+  let { tour, pace = null, month, hoursText, startMs = null, startAt: startOut = $bindable(null), stops = $bindable([]), onplan = null, planned = () => null } = $props();
 
   const SHOW = 6;
   let huts = $state.raw([]);
@@ -40,6 +40,9 @@
   const startDate = $derived(pick?.date ?? sug.date);
   const startTime = $derived(pick?.time ?? `${String(Math.floor(sug.min / 60)).padStart(2, '0')}:${String(sug.min % 60).padStart(2, '0')}`);
   const startAt = $derived(zurichMs(startDate, Number(startTime.slice(0, 2)) || 9, Number(startTime.slice(3, 5)) || 0));
+  $effect(() => {
+    startOut = startAt;
+  });
   const dayChips = $derived(Array.from({ length: 7 }, (_, i) => addDays(nowAt.date, i)));
   const dayName = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
   const raw = $derived(mergeStops(food?.items ?? [], huts));

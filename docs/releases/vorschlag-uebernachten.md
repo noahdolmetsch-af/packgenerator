@@ -11,6 +11,8 @@ PR · 06.12.2026 · Auftrag: Noah «1-4» (Thread «Mehr schwere MTB-Touren», S
 
 - **Nächsten Bahnhof von zuhause suchen** (Noah 06.12. «Ja»): «Anreise mit dem Zug» zeigt mit einem gesetzten Wohnort den Knopf «Nächsten Bahnhof von zuhause suchen»; erst der Tipp schickt den Wohnort, auf etwa 100 m gerundet, an den öffentlichen Fahrplan (`transport.opendata.ch`), die drei nächsten Bahnhöfe erscheinen mit Abstand, ein Tipp macht einen zum Heimbahnhof. Der Text unter dem Knopf sagt das offen.
 
+- **«Wo schlafen» ausgebaut** (Noah 06.12. «Mehr», «Campingplätze», «1, 2 und 5»): «Mehr (n weitere)» zeigt je fünf weitere Orte; «Bis 10 km suchen» fragt mit grösserem Umkreis nach; Chips «Alle», «Hotels und Zimmer», «Hütten», «Camping», «Biwaks» (nur die Arten, die es gibt) und «Nur offen an meinem Datum» (blendet nur aus, was OpenStreetMap als geschlossen führt; ohne Zeiten bleibt ein Ort); bei jedem Ort steht, wie weit er von der Strecke selbst liegt («25 m neben der Strecke», «1,6 km Umweg, 150 Hm hinauf»).
+
 ## Was fällt weg oder rutscht tiefer
 - nichts; «Wetter» rutscht um zwei Karten tiefer.
 

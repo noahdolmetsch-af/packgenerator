@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Wo schlafen» der Tourvorschläge (Noah 06.12.2026): Orte, Fragen, Zuordnung zum Start, Ziel und den Etappenenden. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { anchorsOf, buildStayQuery, kindOfTags, parseStays, hutStays, mergeStays, staysAt, loadStays, cacheKey, bookUrl, AROUND_M } from '../src/lib/vorschlaege/unterkunft.js';
+import { anchorsOf, buildStayQuery, kindOfTags, parseStays, hutStays, mergeStays, staysAt, loadStays, cacheKey, bookUrl, AROUND_M, WIDE_M, routeOf, nightMs, groupOf, GROUPS } from '../src/lib/vorschlaege/unterkunft.js';
 import { variantTour, variantsOf, einkehrNote } from '../src/lib/vorschlaege/einkehr.js';
 import { tripFromTour, plannedOf } from '../src/lib/vorschlaege/planen.js';
 import { joinStages } from '../src/lib/vorschlaege/tage.js';
@@ -45,7 +45,7 @@ describe('the question and the answer', () => {
   it('asks for places to sleep with a name around every anchor', () => {
     const q = buildStayQuery(anchorsOf(tour));
     expect(q).toContain('[out:json]');
-    expect(q).toContain('hotel|motel|guest_house|hostel|chalet|apartment|alpine_hut|camp_site|caravan_site');
+    expect(q).toContain('hotel|motel|guest_house|hostel|chalet|apartment|alpine_hut|wilderness_hut|camp_site|caravan_site');
     expect(q.match(/around:3000/g)).toHaveLength(2);
     expect(buildStayQuery([])).toBe('');
   });
@@ -158,5 +158,56 @@ describe('the note of the trip', () => {
     expect(einkehrNote([{ name: 'A', km: 5 }, { name: 'B', km: 40 }], 24, { t, num })).not.toContain('B (km');
     expect(einkehrNote([], 40, { t, num })).toBe('No stop known on this tour: take food and water with you.');
     expect(einkehrNote([], 10, { t, num })).toBe('');
+  });
+});
+
+describe('Mehr, Art, Abstand zur Strecke und Nacht (Noah «1, 2 und 5»)', () => {
+  it('ordnet die Arten vier Gruppen zu, Biwak kommt dazu', () => {
+    expect(['hotel', 'guest_house', 'hostel', 'holiday', 'hut', 'camp', 'bivouac'].map(groupOf)).toEqual(['room', 'room', 'room', 'room', 'hut', 'camp', 'bivouac']);
+    expect(GROUPS).toEqual(['room', 'hut', 'camp', 'bivouac']);
+    expect(kindOfTags({ tourism: 'wilderness_hut' })).toBe('bivouac');
+    expect(parseStays({ elements: [el(9, 20, { tourism: 'wilderness_hut', name: 'Biwak Fiktiv', ele: '2400', opening_hours: 'Jun-Sep' })] })[0]).toMatchObject({ kind: 'bivouac', alt: 2400, open: 'Jun-Sep' });
+  });
+  it('filtert nach Gruppe und zählt danach', () => {
+    const list = parseStays({ elements: [el(1, 0, { tourism: 'hotel', name: 'H' }), el(2, 0.2, { tourism: 'camp_site', name: 'C1' }), el(3, 0.4, { tourism: 'caravan_site', name: 'C2' })] });
+    const a = anchorsOf(tour);
+    expect(staysAt(a, list, { all: true })[0].total).toBe(3);
+    const camp = staysAt(a, list, { all: true, group: 'camp' })[0];
+    expect(camp.total).toBe(2);
+    expect(camp.stays.map((s) => s.name)).toEqual(['C1', 'C2']);
+  });
+  it('wide: zehn Kilometer statt drei, eigener Schlüssel im Speicher', async () => {
+    const far = parseStays({ elements: [{ type: 'node', id: 7, lat: 47 + 0.07, lon: 8, tags: { tourism: 'camp_site', name: 'Camping Weit' } }] }); // etwa 7,7 km vom Start
+    expect(staysAt(anchorsOf(tour), far)[0].total).toBe(0);
+    expect(staysAt(anchorsOf(tour), far, { around: WIDE_M })[0].total).toBe(1);
+    expect(cacheKey('t1', WIDE_M)).not.toBe(cacheKey('t1'));
+    const rows = new Map();
+    const db = { meta: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) } };
+    let q = '';
+    const fetcher = async (u, init) => { q = String(init?.body ?? u); return { ok: true, json: async () => ({ elements: [] }) }; };
+    await loadStays(db, tour, { fetcher, around: WIDE_M });
+    expect(decodeURIComponent(q)).toContain(`around:${WIDE_M}`);
+    expect(rows.has(cacheKey('t1', WIDE_M))).toBe(true);
+    expect(rows.has(cacheKey('t1'))).toBe(false);
+  });
+  it('routeOf: neben der Route, Umweg und Höhenmeter nur mit bekannter Höhe', () => {
+    const beside = routeOf(tour, { lat: at(10), lon: 8.003, alt: null }); // etwa 220 m
+    expect(beside.off).toBeGreaterThan(150);
+    expect(beside.off).toBeLessThan(300);
+    expect(beside.detour).toBe(null);
+    const far = routeOf(tour, { lat: at(10), lon: 8.02, alt: 900 }); // etwa 1,5 km
+    expect(far.detour.km).toBeGreaterThan(2);
+    expect(far.detour.up).toBeGreaterThan(0);
+    expect(routeOf(tour, { lat: at(10), lon: 8.02, alt: null }).detour.up).toBe(null);
+    expect(routeOf({ line: [] }, { lat: 1, lon: 1 }).off).toBe(null);
+  });
+  it('nightMs: Start am Starttag, Etappe n am Tag n, Ziel am letzten Tag, 20 Uhr Schweizer Zeit', () => {
+    const start = Date.parse('2026-12-07T08:00:00Z'); // 09:00 in Zürich
+    const hh = (ms) => new Date(ms).toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' });
+    const t3 = { ...tour, days: 3 };
+    expect(hh(nightMs(start, 'start', t3))).toBe('2026-12-07 20:00:00');
+    expect(hh(nightMs(start, 'stage-1', t3))).toBe('2026-12-07 20:00:00');
+    expect(hh(nightMs(start, 'stage-2', t3))).toBe('2026-12-08 20:00:00');
+    expect(hh(nightMs(start, 'end', t3))).toBe('2026-12-09 20:00:00');
   });
 });
