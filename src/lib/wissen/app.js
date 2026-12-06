@@ -49,6 +49,7 @@ export default {
   'f.icepush': 'Shaded corners and bridges freeze first. On an icy morning, lower tyre pressure a little and take the main road, which is salted.',
   'f.rainsoon': '15 minutes is enough for the rain jacket and a covered bus stop. Put the jacket at the top of the bag, not under the tent.',
   'f.lightpush': 'Charge the light the evening before, not at the last stop: a dead rear light on a dark road is worse than none packed.',
+  'f.afterride': 'A long ride calls for the chain too, not only a wet one: wipe it, a drop of oil on every link, and look at tyres and bolts while you are at it.',
   'f.wetchain': 'Dry first, then oil, and wipe off what is left: a wet, over-oiled chain grinds sand into the cassette.',
   'f.wearpush': 'Order the part when the reminder comes, not when it breaks: chains and pads are always out of stock the week before a tour.',
   'f.push': 'Switch on only what you would act on. A reminder you swipe away three times is better off; turn it off and the others get read again.',

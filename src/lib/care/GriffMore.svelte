@@ -12,11 +12,13 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { bikesHash } from '../bikes.js';
   import { PREFS_KEY, prefsOf, BRAND_PARTS } from '../griff.js';
+  import { longOf, LONG_STD } from './afterride.js';
   import { changeSetting, syncSpringTodo } from '../griffdb.js';
 
   let { bike, stats } = $props();
   const prefsQ = liveQuery(() => db.settings.get(PREFS_KEY));
   const prefs = $derived(prefsOf($prefsQ?.value));
+  const long = $derived(longOf($prefsQ?.value)); // «Pflege nach der Fahrt»: from when a tour counts as long
   const GROUP = { chain: 'Chains', tyres: 'Tyres', pads: 'Brake pads' };
   const monthName = (m) => new Date(Date.UTC(2026, m - 1, 1)).toLocaleDateString(locale(), { month: 'long', timeZone: 'UTC' });
   const set = async (patch) => {
@@ -71,6 +73,12 @@
       <option value="">{t('off')}</option>
       {#each Array.from({ length: 12 }, (_, i) => i + 1) as m (m)}<option value={m}>{monthName(m)}</option>{/each}
     </select>
+  </label>
+  <!-- «Pflege nach der Fahrt» (Noah 06.12.2026 «2a»): from when a tour counts as long -->
+  <label class="gsw" data-pref-long><span>{t('A tour counts as long from')}</span>
+    <input class="inp ev" type="number" min="10" max="1000" step="10" value={long.longKm ?? ''} placeholder={t('off')} onchange={(e) => set({ longKm: e.currentTarget.value === '' ? null : Math.max(10, Math.round(Number(e.currentTarget.value) || LONG_STD.longKm)) })} aria-label={t('km for a long tour')} /> km
+    <span>{t('or|choice')}</span>
+    <input class="inp ev" type="number" min="1" max="48" step="0.5" value={long.longHours ?? ''} placeholder={t('off')} onchange={(e) => set({ longHours: e.currentTarget.value === '' ? null : Math.max(1, Number(e.currentTarget.value) || LONG_STD.longHours) })} aria-label={t('hours for a long tour')} /> h
   </label>
   <p class="quiet">{t('The spring reminder is a to-do in Kalender › Merken, with what is due on each bike. On the phone: Me › Reminders on the phone.')}</p>
   <!-- Noah 26.10.2026 «7a»: the coming changes in the Google calendar «Packgenerator» -->
