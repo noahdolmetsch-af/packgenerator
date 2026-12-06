@@ -38,6 +38,7 @@ import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
 import { BAGS_KEY, PACK_KEY, bagsOf, packsOf, packedDays } from '../flowbag.js';
 import { FIXED_KEY } from '../flowweek.js';
 import { readLite, liteAll } from '../actlite.js';
+import { readAll } from '../sharedread.js';
 
 /** Klick-Rundgang H29: a ride booked on this day (kmBook: by hand, from a file, from Strava or Garmin). */
 const rodeOn = async (day) => (await db.kmBook.where('date').equals(day).count()) > 0;
@@ -49,7 +50,7 @@ export function flowQuery(today) {
       db.flowActs.toArray(),
       db.flowLog.where('day').aboveOrEqual(addDays(today, -70)).toArray(),
       db.flowChecks.where('day').aboveOrEqual(addDays(today, -30)).toArray(),
-      db.trips.toArray(),
+      readAll(db, 'trips'),
       db.settings.get(QUESTIONS_KEY),
       db.settings.get(BOWL_KEY),
       db.settings.get('flowSeeded'),
@@ -109,19 +110,19 @@ export function hobbyQuery(today) {
   return liveQuery(async () => {
     const [acts, log, sessions, stars, trips, sets, wish, rides, place, forecast, book, stravaActs, health, checks, answers, debriefs, bikes] = await Promise.all([
       db.flowActs.toArray(),
-      db.flowLog.toArray(),
+      readAll(db, 'flowLog'),
       db.flowSessions.toArray(),
       db.flowStars.toArray(),
-      db.trips.toArray(),
+      readAll(db, 'trips'),
       db.settings.where('key').anyOf([TUNE_KEY, REWARD_KEY, HIDDEN_KEY, SEED2_KEY, 'flowSeeded', 'strava', CHALLENGES_KEY, WEEKLOG_KEY, WEEKPLAN_KEY, PLAN_KEY, SP_KEY, USUAL_KEY, TICKS_KEY, HEALTH_FEEL_KEY, HANDLED_KEY]).toArray(),
       db.items.where('ownership').equals('wishlist').toArray(),
       db.rides.toArray(),
       db.settings.get(HOME_PLACE),
       db.meta.get(HOME_FORECAST),
       // package G (#231–#233): the sources of the data milestones (flow/msdata.js)
-      db.kmBook.toArray(),
+      readAll(db, 'kmBook'),
       db.activities ? liteAll(db) : [], // every Strava activity: the km of the bike ones and the minutes of all (the units of Auswerten); one shared read (actlite.js)
-      db.healthDays ? db.healthDays.toArray() : [],
+      db.healthDays ? readAll(db, 'healthDays') : [],
       db.flowChecks.toArray(),
       db.abAnswers ? db.abAnswers.toArray() : [],
       db.debriefs.toArray(),
@@ -186,7 +187,7 @@ export function medQuery(actId, today) {
       db.flowLog.where('actId').equals(actId).toArray(),
       db.flowSessions.where('actId').equals(actId).toArray(),
       db.flowStars.toArray(),
-      db.trips.toArray(),
+      readAll(db, 'trips'),
       db.flowTemplates.where('actId').equals(actId).toArray(),
       db.settings.where('key').anyOf([TUNE_KEY, ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, QUOTES_KEY, MED_SEED_KEY, MED_SEED2_KEY, SEED2_KEY, HELPED_KEY, NEXT_KEY, 'flowSeeded']).toArray(),
     ]);

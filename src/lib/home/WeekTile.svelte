@@ -30,13 +30,14 @@
   import { azmWeek, addDays } from '../health.js';
   import { health } from '../health/client.svelte.js';
   import { liteAll } from '../actlite.js';
+  import { readAll } from '../sharedread.js';
 
   let { today, rides = [], isnew = false } = $props();
   const q = $derived(flowQuery(today));
   const data = $derived($q);
   const acts = $derived(Object.fromEntries((data?.acts ?? []).map((a) => [a.id, a])));
   // heart rate of this week's Strava rides (observation only, Noah 12.10.2026 «2a»)
-  const kmQ = liveQuery(() => db.kmBook.toArray());
+  const kmQ = liveQuery(() => readAll(db, 'kmBook'));
   // v0.121.0 (Noah «1a»): the counted Strava rides count too, a ride uploaded as a file once
   const actQ = liveQuery(() => bikeActs(db)); // 0.136.0: Strava rides before a bike's start point
   // «Alle Sportarten» (Noah 22.11.2026, Schritt E): a run or a hike from Strava without a tick counts as a day of the week too

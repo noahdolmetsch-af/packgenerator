@@ -25,7 +25,7 @@
   import { db } from '../db.js';
   import { loadReview } from './load.js';
   import { tripFacts, periodStats, compareSet, planVsReal, ARTS, withActs } from './rueckblick.js';
-  import { loadActs } from './actdata.js';
+  import { loadActsLite } from './actdata.js';
   import { activitiesForTrip } from '../training.js';
   import { homeTrips } from '../home/heute.js';
   import { rideTime, elapsed, n0, n1, hours, temps, kg, dates, monthShort, monthLong, dayLong, rainText, DASH } from './fmt.js';
@@ -55,6 +55,7 @@
   import ListGroup from '../list/ListGroup.svelte';
   import { phone } from '../media.svelte.js';
   import { dhms } from '../touren/strava/fmt.js';
+  import { readAll } from '../sharedread.js';
 
   let { spot = '' } = $props();
 
@@ -87,9 +88,9 @@
   const stats = $derived(data ? periodStats(facts, data.learnings, mode, today) : null);
   const cmp = $derived(compareSet(facts, base, today));
   // heart rate from the Strava rides of the last tour (observation only, Noah 12.10.2026 «2a und b»)
-  const kmQ = liveQuery(() => db.kmBook.toArray());
+  const kmQ = liveQuery(() => readAll(db, 'kmBook'));
   // Noah 21.10.2026 «2 leere Kacheln»: a tour ridden with Strava only takes its numbers from those rides
-  const actsQ = liveQuery(() => loadActs(db));
+  const actsQ = liveQuery(() => loadActsLite(db));
   const last = $derived(facts[0] && facts[0].trip ? withActs(facts[0], activitiesForTrip(facts[0].trip, $actsQ ?? [], $kmQ ?? [])) : (facts[0] ?? null));
   const lastHeart = $derived(!last || !$kmQ ? null : last.kind === 'ride' ? heartOfRide($kmQ, last.rides?.[0]) : heartBetween($kmQ, last.start, last.end, last.trip?.bikeId ?? null));
   const lastPlan = $derived(last ? planVsReal(last).find((x) => x.key === 'movingH') ?? null : null);

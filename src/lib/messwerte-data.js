@@ -7,13 +7,14 @@ import { db } from './db.js';
 import { dayTable } from './messwerte.js';
 import { withStravaRides, bikeActs, notIgnored } from './kmbook.js';
 import { liteAll } from './actlite.js';
+import { readAll } from './sharedread.js';
 
 export async function loadTable(d = db) {
   const [health, acts, rides, kmBook, bikes, prefs] = await Promise.all([
-    d.healthDays ? d.healthDays.toArray() : [],
+    d.healthDays ? readAll(d, 'healthDays') : [],
     d.activities ? liteAll(d) : [],
     d.rides ? d.rides.toArray() : [],
-    d.kmBook ? d.kmBook.toArray() : [],
+    d.kmBook ? readAll(d, 'kmBook') : [],
     bikeActs(d),
     d.settings.get('strava'),
   ]);

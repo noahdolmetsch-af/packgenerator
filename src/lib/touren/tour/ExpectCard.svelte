@@ -10,12 +10,13 @@
   import { Gauge, ChevronRight } from '@lucide/svelte';
   import { db } from '../../db.js';
   import { t, num } from '../../i18n.svelte.js';
-  import { loadActs } from '../../review/actdata.js';
+  import { loadActsLite } from '../../review/actdata.js';
   import { activitiesForTrip } from '../../training.js';
   import Stat from '../../ui/Stat.svelte';
   import FeelPick from '../../training/plans/FeelPick.svelte';
   import { touched } from '../../trips.js';
   import { expectOf, feltOf, feltChange, compare, habit, unanswered, wordOf, MIN_TOURS } from '../../erwartung.js';
+  import { readAll } from '../../sharedread.js';
 
   let { d } = $props();
   const guess = $derived(d?.kind === 't' ? expectOf(d.trip) : null);
@@ -30,7 +31,7 @@
   const histQ = liveQuery(async () => {
     const trips = (await db.trips.toArray()).filter((x) => expectOf(x) != null);
     if (trips.length < MIN_TOURS) return [];
-    const [all, kmBook] = await Promise.all([loadActs(db), db.kmBook.toArray()]);
+    const [all, kmBook] = await Promise.all([loadActsLite(db), readAll(db, 'kmBook')]);
     return trips.map((x) => ({ guess: expectOf(x), felt: feltOf(activitiesForTrip(x, all, kmBook), x)?.value ?? null }));
   });
   const pattern = $derived(habit($histQ ?? []));

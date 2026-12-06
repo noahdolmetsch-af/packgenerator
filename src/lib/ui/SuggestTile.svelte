@@ -9,13 +9,19 @@
    * times, until, n } | null), reached (a challenge just reached), onpick(name), onadd(name), ontick(),
    * onchallenge() (opens the sheet).
    * v0.105.0 Design-Refresh P8 «Aktiv» (A7): sub, an optional quiet line under the head (why suggested).
+   * «Jedes Ding hat ein ⋯» (Noah 06.12.2026 «1b 2a 3a 4b»): wordVerbs(name) → { rename, replace, remove } gives every word the menu of
+   * the app (the chosen word shows the «…», a right click or a long press opens it on any word); full: no room for another word
+   * (12), the tile says so instead of «+ own»; cardActions: [{ name, explain, run }] a «…» in the head of the card (Standard words back);
+   * emptyNote: the line when every word is gone.
    */
   import { Check, Trophy, Plus, ChevronRight } from '@lucide/svelte';
   import TileHead from '../home/TileHead.svelte';
+  import ItemMenu from './ItemMenu.svelte';
+  import MoreActions from './MoreActions.svelte';
   import { t, num, locale } from '../i18n.svelte.js';
 
   // Impeccable runde 2 (distill, Aktiv › Aktivität): fold = the alternatives wait behind «Anderer Vorschlag ›»
-  let { title, icon, id = 'sg-h', side = '', sub = '', options = [], pick = null, done = false, label = (x) => x, challenge = null, reached = null, onpick, onadd, ontick, onchallenge, fold = false } = $props();
+  let { title, icon, id = 'sg-h', side = '', sub = '', options = [], pick = null, done = false, label = (x) => x, challenge = null, reached = null, onpick, onadd, ontick, onchallenge, fold = false, wordVerbs = null, full = false, cardActions = [], emptyNote = '' } = $props();
   let adding = $state(false);
   let altOpen = $state(false);
   const showAlt = $derived(!fold || altOpen || !pick);
@@ -31,17 +37,27 @@
 
 <section class="sg surf" aria-labelledby={id} data-suggest>
   <TileHead {icon} {id} {title} {side} />
+  {#if cardActions.length}<span class="cardm"><MoreActions small title={title} label={t('More for {name}', { name: title })} actions={cardActions} /></span>{/if}
   {#if sub}<p class="sub">{sub}</p>{/if}
   {#if fold && pick}
     <button type="button" class="btn tick" class:on={done} aria-pressed={done} onclick={() => ontick?.()}>{#if done}<Check size={20} aria-hidden="true" />{/if}{done ? t('{what}: done today', { what: label(pick) }) : t('{what} today: tick off', { what: label(pick) })}</button>
     <button type="button" class="alt" aria-expanded={altOpen} aria-controls="{id}-alt" onclick={() => (altOpen = !altOpen)} data-alt>{t('Another suggestion')}<ChevronRight size={16} aria-hidden="true" /></button>
   {/if}
   {#if showAlt}
+  {#if emptyNote && !options.length}<p class="sub" data-empty-words>{emptyNote}</p>{/if}
   <div class="chips" id="{id}-alt" role="group" aria-label={t('Alternatives')}>
     {#each options as o (o)}
-      <button type="button" class="chip" aria-pressed={o === pick} onclick={() => onpick?.(o)}>{label(o)}</button>
+      {#if wordVerbs}
+        <ItemMenu name={label(o)} verbs={wordVerbs(o)} button={o === pick}>
+          <button type="button" class="chip" class:menu={o === pick} aria-pressed={o === pick} onclick={() => onpick?.(o)} data-word={o}>{label(o)}</button>
+        </ItemMenu>
+      {:else}
+        <button type="button" class="chip" aria-pressed={o === pick} onclick={() => onpick?.(o)}>{label(o)}</button>
+      {/if}
     {/each}
-    {#if adding}
+    {#if full}
+      <p class="full" data-full>{t('All {n} places are taken. Replace or delete a word to make room.', { n: num(options.length) })}</p>
+    {:else if adding}
       <form class="own" onsubmit={addOwn}>
         <!-- svelte-ignore a11y_autofocus -->
         <input class="inp" type="text" maxlength="40" bind:value={own} aria-label={t('Your own suggestion')} autofocus />
@@ -100,6 +116,38 @@
     border-color: var(--hi);
     background: var(--hi);
     color: var(--hi-ink);
+  }
+  /* the chosen word with its «…»: one pill, the button sits at the right end */
+  .chip.menu {
+    border-radius: 999px 0 0 999px;
+    border-right: 0;
+    padding-right: 6px;
+  }
+  .chip.menu + :global(.ma) :global(.btn.dots) {
+    min-height: var(--tap);
+    width: 34px;
+    padding: 0;
+    border: 1px solid var(--hi);
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+    background: var(--hi);
+    color: var(--hi-ink);
+    box-shadow: none;
+  }
+  .full {
+    margin: 0;
+    padding: 0 4px;
+    align-self: center;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .sg {
+    position: relative;
+  }
+  .cardm {
+    position: absolute;
+    top: 8px;
+    right: 10px;
   }
   .chip.add {
     color: var(--ink-2);

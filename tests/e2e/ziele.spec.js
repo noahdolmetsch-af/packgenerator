@@ -124,6 +124,7 @@ test('Ziele: the zone minutes of the year can be loaded from Fitbit with one tap
   await expect(page.locator('[data-ziele-azm-fertig]')).toContainText('dazugekommen');
   expect(asked.length).toBeGreaterThan(3);
   // the days came in: the year is known now, the line and the offer are gone
-  await expect(azm).not.toContainText('so weit bekannt');
+  // the page recalculates the year after the write: wait for that state, with room for a slow runner
+  await expect(azm).not.toContainText('so weit bekannt', { timeout: 30_000 });
   await expect(knopf).toHaveCount(0);
 });

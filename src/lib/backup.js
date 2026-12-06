@@ -26,13 +26,18 @@ export const APP_ID = 'pack-generator';
 export { DEVICE_SETTINGS }; // the list lives in db.js (P8: the automatic sync skips these rows too)
 const deviceOnly = (name, row) => name === 'settings' && DEVICE_SETTINGS.includes(row?.key);
 
+/** The backup object without its tables: the app, the schema, the time, when the data last changed, the test copy mark. */
+export async function backupHeader(db) {
+  // v0.34.0 (L10): when the data in this file last changed, so the other device can say "newer" or "older".
+  const lastChange = await lastChangeOf(db);
+  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), ...(lastChange ? { lastChange } : {}), ...(TEST_MODE ? { testkopie: true } : {}) };
+}
+
 /** Read every data table and build the backup object. */
 export async function buildBackup(db) {
   const tables = {};
   for (const name of DATA_TABLES) tables[name] = (await db.table(name).toArray()).filter((r) => !deviceOnly(name, r));
-  // v0.34.0 (L10): when the data in this file last changed, so the other device can say "newer" or "older".
-  const lastChange = await lastChangeOf(db);
-  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), ...(lastChange ? { lastChange } : {}), ...(TEST_MODE ? { testkopie: true } : {}), tables };
+  return { ...(await backupHeader(db)), tables };
 }
 
 /**
