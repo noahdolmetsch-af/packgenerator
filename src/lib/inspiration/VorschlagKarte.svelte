@@ -80,7 +80,7 @@
   }
   h3 {
     margin: 0;
-    font: 600 var(--fs-body) / 1.3 var(--font-body);
+    font: 600 var(--fs-sub) / 1.3 var(--font-body);
     overflow-wrap: break-word;
   }
   .vk-why {
