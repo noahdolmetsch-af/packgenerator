@@ -1,7 +1,7 @@
 // Bereich: Rennen
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
-import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
 
@@ -217,5 +217,62 @@ describe('the race planning', () => {
     expect(renameSnap(next, 's1', '   ')).toEqual({});
     expect(snapsOf({ planung: removeSnap(next, 's1').planung }).map((x) => x.id)).toEqual(['s2']);
     expect(snapsOf({}).length).toBe(0);
+  });
+});
+
+describe('what the real rides show (idea 3.1: observation only)', () => {
+  // a fixed sun: light from 05:00 to 17:00 UTC, dark from 17:00 to 05:00 the next day
+  const sun = (day) => ({ rise: Date.parse(`${day}T05:00:00Z`), set: Date.parse(`${day}T17:00:00Z`) });
+  const act = (id, day, km, over = {}) => ({ id, day, km, kind: 'bike', trainer: false, commute: false, start: `${day}T08:00:00Z`, movingS: km * 150, elapsedS: km * 170, ...over });
+  const plan = { start: Date.parse('2027-06-12T06:00:00Z'), end: Date.parse('2027-06-14T20:00:00Z'), blocks: [], days: [{ day: '2027-06-12', km: 120 }, { day: '2027-06-13', km: 190 }, { day: '2027-06-14', km: 160 }] };
+  const base = { today: '2027-05-01', plan, sun, trips: [], stored: {} };
+
+  it('shows nothing without rides', () => {
+    expect(seenOf({ ...base, acts: [], rides: [] })).toEqual({});
+    expect(planungOf(ctx({ ...base })).every((p) => p.seen === null)).toBe(true);
+  });
+
+  it('counts the long rides of the last 8 weeks, without a verdict', () => {
+    const acts = [act('a', '2027-04-20', 80), act('b', '2027-04-10', 55), act('c', '2027-02-01', 90), act('d', '2027-04-22', 30)];
+    expect(seenOf({ ...base, acts }).training).toEqual({ text: '{n} rides of 40 km or more in the last 8 weeks, {km} km in all', args: { n: 2, km: 135 } });
+    expect(seenOf({ ...base, acts: [acts[0]] }).training.text).toBe('One ride of 40 km or more in the last 8 weeks, {km} km');
+  });
+
+  it('sets the longest loaded ride next to the longest planned day', () => {
+    const acts = [act('a', '2027-04-02', 142), act('b', '2027-04-20', 160)];
+    // a two-day trip makes its days loaded; the 142 km ride lies on its first day
+    const trips = [{ id: 't', startDate: '2027-04-02', days: 2 }];
+    expect(seenOf({ ...base, acts, trips }).long).toEqual({ text: 'Longest loaded ride {km} km, planned {plan} km', args: { km: 142, plan: 190 } });
+    // marked by hand
+    expect(seenOf({ ...base, acts, stored: { loadedIds: ['b'] } }).long.args.km).toBe(160);
+    // no loaded ride: the longest ride, said so
+    expect(seenOf({ ...base, acts }).long).toEqual({ text: 'Longest ride {km} km, planned {plan} km', args: { km: 160, plan: 190 } });
+    // no plan: no planned value
+    expect(seenOf({ ...base, plan: null, acts }).long).toEqual({ text: 'Longest ride {km} km', args: { km: 160 } });
+  });
+
+  it('counts the rides that went into the dark, not the trainer and not the way to work', () => {
+    const acts = [
+      act('a', '2027-04-10', 60, { start: '2027-04-10T14:00:00Z', elapsedS: 5 * 3600 }), // 17:00 to 19:00 dark
+      act('b', '2027-04-12', 60, { start: '2027-04-12T03:00:00Z', elapsedS: 4 * 3600 }), // 03:00 to 05:00 dark, the night before
+      act('c', '2027-04-14', 60, { start: '2027-04-14T08:00:00Z', elapsedS: 5 * 3600 }), // daylight
+      act('d', '2027-04-16', 60, { start: '2027-04-16T15:00:00Z', elapsedS: 3 * 3600, trainer: true }),
+      act('e', '2027-04-18', 60, { start: '2027-04-18T15:00:00Z', elapsedS: 3 * 3600, commute: true }),
+      act('f', '2027-04-20', 60, { start: '2027-04-20T14:00:00Z', elapsedS: 3.2 * 3600 }), // 17:00 to 17:12: under 30 min
+    ];
+    expect(seenOf({ ...base, acts }).nights).toEqual({ text: '{n} rides in the dark in the last year', args: { n: 2 } });
+    expect(seenOf({ ...base, acts: [acts[0]] }).nights.text).toBe('One ride in the dark in the last year');
+    // without the sun nothing is said about the dark; recorded rides without a time never count
+    expect(seenOf({ ...base, sun: null, acts }).nights).toBeUndefined();
+    expect(seenOf({ ...base, acts: [], rides: [{ id: 'r', date: '2027-04-10', km: 90 }] }).nights).toBeUndefined();
+  });
+
+  it('adds recorded rides to the longest ride and puts the lines on the points; the state stays as it was', () => {
+    const rides = [{ id: 'r1', date: '2027-04-05', km: 150 }];
+    const pts = planungOf(ctx({ ...base, acts: [], rides }));
+    const long = pts.find((p) => p.key === 'long');
+    expect(long.seen).toEqual({ text: 'Longest ride {km} km, planned {plan} km', args: { km: 150, plan: 190 } });
+    expect(long.state).toBe('open');
+    expect(pts.find((p) => p.key === 'bike').seen).toBeNull();
   });
 });
