@@ -10,6 +10,7 @@ export default {
   ],
   test: ['Open Kursblick: below the list stands «The week in numbers» with seven rows, each with a percent and a small line.', 'A value that moved by more than 5 % in the week is named in the sentence at the top of the card.'],
   since: [],
+  ohneBild: 'The card needs prices from the price service, which the picture run cannot reach, so no place lights up. Noah gets the pictures with invented prices in the project chat.',
   de: {
     'Kursblick: the week in numbers': 'Kursblick: die Woche in Zahlen',
     'Kursblick shows what the SMI, a world ETF, gold, silver, platinum, palladium and the dollar did in the last week.': 'Kursblick zeigt, was der SMI, ein Welt-ETF, Gold, Silber, Platin, Palladium und der Dollar in der letzten Woche gemacht haben.',
