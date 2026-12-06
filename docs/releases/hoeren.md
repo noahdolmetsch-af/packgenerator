@@ -16,6 +16,7 @@ Auftrag: Noah «1a und b später 2a 3a» (05.12.2026), «1b 3a 4a 5b» (Runde 2)
 ## Selbst entschieden
 - Quelle: Apples kostenloses Podcast-Verzeichnis (iTunes Search und Lookup), ohne Konto, ohne Schlüssel; gesendet werden nur Suchwörter oder Sendungsnummern. Die Antworten liegen für 6 Stunden in `db.meta` (nicht im Backup, kein neues Dexie-Schema) und dienen offline als Rückfall. Die Einstellung `hoeren` (Themen, Markierungen) liegt im Backup.
 - Die Suche findet manchmal Unpassendes (Erholung → Golf). Darum die Filter und die Weglassen-Liste; Sprache wird aus den Wörtern erraten und lässt im Zweifel durch.
+- Von Heute aus geht nichts nach aussen, bevor du Hören einmal geöffnet hast: die Zeile fragt Apples Verzeichnis erst, wenn schon eine gespeicherte Antwort da ist (der Assistent-Test «nichts geht raus» ist deshalb unverändert grün; Apples Verzeichnis steht nicht in `PUBLIC_DATA`).
 - Das Abspielen in der App und offline kommt später (braucht einen kleinen Vermittler in `api/`; Noah «1a und b später»).
 - Fertig-Regel: Seite (`f.hoeren` in `features.js`), Absprung (Zeile auf Ich und die Zeile auf Heute), «Gut zu wissen» (`wissen/planen.js`), leere Ansicht (Hinweis und Knopf), Folgeschritt («Andere Vorschläge», «Themen und Sendungen»), Zeile in `docs/app-stand.md`. Kein «Passt hier»-Ort, weil Ich und Heute selbst auf die Seite führen.
 - Neben dem bestehenden «Hörtipp» (`f.listentip`, ein Link pro Tourenart) bleibt Hören eigenständig; der Hörtipp wurde nicht verändert.

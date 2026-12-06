@@ -3,7 +3,7 @@
    * «Heute hören» on Heute (Noah 05.12.2026 «2a»): one calm line with an episode that fits today (low recovery value: something calm; a trip is near: a race or trip episode; in the evening: something
    * to wind down; else something for outdoors). A tap on the title opens the episode in your podcast app, «More» opens Hören, «Other» shows the next suggestion of the day (Noah «Heute auch»), «Not today» hides the line for the day.
    * It can be switched off in Hören › Topics and shows (setting hoeren, off). No tile; Tempo: it reads only the saved answer in db.meta (hoeren.cache); at rest it asks
-   * Apple's directory when the saved answer is old (api.js is imported only then). Nothing is shown without a saved answer. Low recovery value: a calm, short episode.
+   * Apple's directory when the saved answer is old (api.js is imported only then), and only after Hören was opened once. Nothing is shown without a saved answer. Low recovery value: a calm, short episode.
    */
   import { onMount } from 'svelte';
   import { liveQuery } from 'dexie';
@@ -30,7 +30,8 @@
       try {
         const cache = (await db.meta.get(HOEREN_CACHE))?.value ?? null;
         const s = stateOf((await db.settings.get(HOEREN_KEY))?.value, t);
-        if (!live || s.off || cacheFresh(cache)) return;
+        // nothing goes out from Heute before the person has opened Hören once (no saved answer yet)
+        if (!live || s.off || !cache?.byShelf || cacheFresh(cache)) return;
         await (await import('../hoeren/api.js')).episodesFor(s);
       } catch {
         /* offline: no line, nothing breaks */
