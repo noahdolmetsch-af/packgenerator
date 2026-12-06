@@ -18,6 +18,7 @@ export default {
   'Player: {name}': 'Player: {name}',
   'You are offline. The player needs the internet; the timer works without it.': 'Du bist offline. Der Player braucht Internet, der Timer geht auch ohne.',
   'Close the player': 'Player schliessen',
+  'Does the player say «This video is unavailable»? Then the owner of that video has blocked embedding. Add the list address without «v=…» (youtube.com/playlist?list=…), or use «Open in YouTube».': 'Zeigt der Player «Dieses Video ist nicht verfügbar»? Dann hat der Besitzer dieses Videos das Einbetten gesperrt. Füge die Adresse der Liste ohne «v=…» ein (youtube.com/playlist?list=…) oder nutze «In YouTube öffnen».',
   'The player loads only after you tap. With the screen locked the video stops; to listen in the background, use «Open in YouTube».': 'Der Player lädt erst nach deinem Tipp. Bei gesperrtem Bildschirm stoppt das Video; im Hintergrund hörst du über «In YouTube öffnen».',
   'Rename playlist': 'Playlist umbenennen',
   '«{name}» removed.': '«{name}» entfernt.',

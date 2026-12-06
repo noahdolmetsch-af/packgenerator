@@ -1,7 +1,7 @@
 // «Draussen» (Noah 21.11.2026, Thread «Challenges in den Vordergrund stellen»): Challenge mit Tagesziel in Minuten auf Heute.
 // Keys are the English texts. Swiss spelling (ss).
 export default {
-  'Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava, your watch and by you.': 'Eine Challenge mit Tagesziel starten? Zum Beispiel jeden Tag 90 Minuten draussen, gezählt von Strava, deiner Uhr und von dir.',
+  'Start a challenge with a daily goal? For example 60 minutes outdoors every day, counted by Strava, your watch and by you.': 'Eine Challenge mit Tagesziel starten? Zum Beispiel jeden Tag 60 Minuten draussen, gezählt von Strava, deiner Uhr und von dir.',
   '+{n} min added for today.': '+{n} Min für heute dazugezählt.',
   '+{n} min': '+{n} Min',
   'Whole minutes from 1 to {n}.': 'Ganze Minuten von 1 bis {n}.',

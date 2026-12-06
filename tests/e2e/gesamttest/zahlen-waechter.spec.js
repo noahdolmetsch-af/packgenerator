@@ -14,40 +14,11 @@ import { start, table, day } from './lib.js';
 import { flowSeeded, putWall } from '../wall-fixture.js';
 import { put } from '../aktiv-fixture.js';
 import { settle } from '../settle.js';
+import { mondayOf, addDays, first, hoursOf, hoursShown, zahlenWaechter } from './zahlen-lib.js';
 
 /** Bekannte, noch offene Widersprüche: Schlüssel der Prüfung → Grund. Leer = alles muss stimmen. */
 const KNOWN = {
   'meilenstein-stunden': 'Meilensteine «Stunden in Bewegung» zählen nur Haken, Auswerten auch Strava und Uhr (Noah 30.11.: «zu wenige Stunden»); noch nicht entschieden',
-};
-
-/** Montag der Woche von `today` (Kalendertage, nie «jetzt + n × 24 h»). */
-const mondayOf = (today) => {
-  const d = new Date(`${today}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-};
-const addDays = (dayStr, n) => {
-  const d = new Date(`${dayStr}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
-/** «6,6 h» / «1’234 km» / «3 Tage aktiv» → die erste Zahl darin. */
-const first = (s) => {
-  const m = String(s ?? '').replace(/[’'  ]/g, '').match(/\d+(?:[.,]\d+)?/);
-  return m ? Number(m[0].replace(',', '.')) : NaN;
-};
-const round1 = (n) => Math.round(n * 10) / 10;
-/** Stunden aus «6,6 h» oder (seit Auswerten › Woche neu, 06.12.2026: eine Schreibweise wie im Wochenrückblick) «6:36 h» → 6.6 (wie `hoursShown`). */
-const hoursOf = (s) => {
-  const m = String(s ?? '').match(/(\d+):(\d{2})/);
-  if (!m) return first(s);
-  const h = Number(m[1]) + Number(m[2]) / 60;
-  return h < 10 ? round1(h) : Math.round(h);
-};
-/** Stunden so, wie die App sie zeigt (unter 10 eine Stelle, sonst ganz). */
-const hoursShown = (mins) => {
-  const h = mins / 60;
-  return h < 10 ? round1(h) : Math.round(h);
 };
 
 /** Die bekannte Woche. Alle Zeiten in Minuten, alle Namen erfunden. */
@@ -87,27 +58,7 @@ function seedWeek(today) {
   };
 }
 
-/** Eine Prüfung: bei Abweichung mit Zahl, Orten und Werten melden (oder als «bekannt» durchlassen). */
-const found = [];
-function same(key, label, values) {
-  const list = Object.entries(values);
-  const [, want] = list[0];
-  const bad = list.filter(([, v]) => !(typeof want === 'number' && typeof v === 'number' ? Math.abs(v - want) < 1e-9 : v === want));
-  if (!bad.length) return;
-  const line = `${label}: ${list.map(([where, v]) => `${where} = ${v}`).join(' · ')}`;
-  if (KNOWN[key]) {
-    test.info().annotations.push({ type: 'bekannt', description: `${key}: ${KNOWN[key]} (${line})` });
-    return;
-  }
-  found.push(line);
-}
-
-test.beforeEach(() => {
-  found.length = 0;
-});
-test.afterEach(() => {
-  expect(found, `Zahlen-Wächter: dieselbe Zahl ist an zwei Orten verschieden\n${found.join('\n')}`).toEqual([]);
-});
+const { same } = zahlenWaechter(KNOWN);
 
 async function setPeriod(page, name, from, to) {
   await page.evaluate(([n, f, t]) => localStorage.setItem(`pg.period.${n}`, JSON.stringify({ mode: 'custom', from: f, to: t })), [name, from, to]);

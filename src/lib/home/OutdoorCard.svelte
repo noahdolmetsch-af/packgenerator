@@ -1,7 +1,7 @@
 <script>
   /**
    * «Draussen» (Noah 21.11.2026, Thread «Challenges in den Vordergrund stellen»): the card for a challenge with a daily
-   * goal in minutes («90 minutes outdoors every day until 31.12.2026»), on top of Heute under the habits. Shows today's
+   * goal in minutes («60 minutes outdoors every day until 31.12.2026»), on top of Heute under the habits. Shows today's
    * minutes against the goal, adds minutes by hand (+15, +30, +60 or your own, Undo), counts Strava outdoor activities
    * by itself, and shows every day of the challenge as a dot. From 16:00 an open day gets a stronger frame and, with a
    * home place, the sunset and the latest start that still fits. Without a challenge one quiet line offers it
@@ -241,7 +241,7 @@
   </section>
 {:else if offer && offerLine}
   <section class="none" data-outdoor-offer>
-    <p>{t('Start a challenge with a daily goal? For example 90 minutes outdoors every day, counted by Strava, your watch and by you.')}</p>
+    <p>{t('Start a challenge with a daily goal? For example 60 minutes outdoors every day, counted by Strava, your watch and by you.')}</p>
     <span class="adds">
       <button type="button" class="btn hi sm" onclick={openSheet} data-outdoor-start><TreePine size={16} aria-hidden="true" />{t('Start')}</button>
       <button type="button" class="btn sm" onclick={notNow}>{t('Not now')}</button>

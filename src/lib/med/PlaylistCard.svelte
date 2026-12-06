@@ -138,6 +138,7 @@
           <div class="vid" data-playlist-player>
             <iframe title={t('Player: {name}', { name: cur.title })} src={embedUrl(cur)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           </div>
+          <p class="hint" data-playlist-blocked>{t('Does the player say «This video is unavailable»? Then the owner of that video has blocked embedding. Add the list address without «v=…» (youtube.com/playlist?list=…), or use «Open in YouTube».')}</p>
         {:else}
           <p class="hint" data-playlist-offline>{t('You are offline. The player needs the internet; the timer works without it.')}</p>
         {/if}

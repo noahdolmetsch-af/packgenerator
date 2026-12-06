@@ -1,6 +1,6 @@
 /**
  * «Draussen» (Noah 21.11.2026, Thread «Challenges in den Vordergrund stellen»): a challenge with a daily goal in
- * minutes, the first one «90 minutes outdoors every day until 31.12.2026». A day counts when the minutes of that day
+ * minutes, the first one «60 minutes outdoors every day until 31.12.2026». A day counts when the minutes of that day
  * reach the goal. The minutes come from two places that add up: Strava activities of an outdoor kind (walking, hiking,
  * running, a ride that is not on the trainer, skiing …, read from the saved activities) and the minutes the person
  * adds by hand (+15, +30, +60 or their own). Everything else (tennis, swimming …) is added by hand.
@@ -19,7 +19,7 @@ import { sunTimes, offsetFor } from './blockplan.js';
 import { coveredBy, fitFamily, joinPieces } from './flow/dieselbe.js';
 
 export const OUTDOOR_KEY = 'outdoor';
-export const DEFAULT_GOAL_MIN = 90;
+export const DEFAULT_GOAL_MIN = 60; // Noah 06.12.2026: «60 minuten gilt» (it was 90)
 export const MAX_GOAL_MIN = 1440;
 export const CHIPS = [15, 30, 60];
 export const OFFER_AGAIN_DAYS = 30;
@@ -62,7 +62,7 @@ export function outdoorOf(v) {
   };
 }
 
-/** The challenge of 90 minutes: from a day (default today) until a day (default the end of the year). */
+/** The challenge of 60 minutes: from a day (default today) until a day (default the end of the year). */
 export const startOutdoor = ({ today, from = today, until, goalMin = DEFAULT_GOAL_MIN, name = 'Outdoors' } = {}) =>
   outdoorOf({ name, goalMin, from, until: until && until >= from ? until : `${from.slice(0, 4)}-12-31`, hand: {}, stopped: false, closed: false, no: null, remindAt: REMIND_AT });
 
