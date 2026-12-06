@@ -63,6 +63,7 @@
   import SkillPick from '../lib/tourenc/SkillPick.svelte';
   import FeelScale from '../lib/tourenc/FeelScale.svelte'; // Touren c 70
   import ReachChips from '../lib/tourenc/ReachChips.svelte'; // Touren c 65
+  import MengenFold from '../lib/debrief/MengenFold.svelte'; // Packen lernt Mengen
   import VoiceDebrief from '../lib/tourenc/VoiceDebrief.svelte'; // Touren c 68
   import LearnCard from '../lib/tourlernen/LearnCard.svelte'; // Paket Z
   import Spaeter from '../lib/review/Spaeter.svelte'; // R1: three questions again after 1 day, 1 week, 1 month
@@ -563,6 +564,7 @@
               </div>
               <p class="tally" role="status">{#if unusedN}<b>{tn(unusedN, '{n} not used', '{n} not used')}</b>{#if unusedG > 0}{' · '}{t('{weight} less next time?', { weight: formatWeight(unusedG) })}{/if}{:else}{t('Nothing tapped: everything counts as used.')}{/if}</p>
               <ReachChips rows={chips} {d} onchange={(list) => set('reach', list)} />
+              <MengenFold rows={chips} {d} onchange={(map) => set('amounts', map)} onunused={(id) => mark(id, 'used')} />
             </div>
           </section>
 
