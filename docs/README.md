@@ -5,6 +5,7 @@
 | Frage | Dokument | Verantwortung |
 |---|---|---|
 | Was kann die App, wo steht es, wie hängt es zusammen? | [App-Stand](app-stand.md) | **Zuerst lesen, vor jeder Abfrage** (Noah, 03.11.2026). Alle Funktionsbereiche mit Link, Orte, Daten, Verbindungen; ein Test hält es wahr |
+| Was ist das Projekt, wie arbeiten wir, wo steht was? (eine Seite) | [Projekt-Beschrieb](projekt-beschrieb.md) | **Für Neue zuerst lesen.** Zweck, Ziele, Aufbau, Arbeitsweise, Datenschutz, Wegweiser zu allen Dateien; der Sonntagsbrief prüft sie |
 | Wo stehen wir heute, was ist offen, was ist geplant? | [Stand und Plan](stand-und-plan.md) | **Aktueller Einstieg** (Schnappschuss mit Datum; der Sonntags-Brief führt ihn nach). Offene PRs, Pläne nach Thema, was auf Noah wartet |
 | Wie funktionieren Code, Daten, Tests und Veröffentlichung? | [Technik-Handbuch](technik-handbuch.md) | Ordnerkarte, Dexie, Wetter, Routing, Tests und CI, Ablauf von der Idee bis online, häufige Stolpersteine, Pflege-Tabelle |
 | Was haben wir gemacht und warum, was haben wir verworfen? | [Verlauf und Entscheide](verlauf-und-entscheide.md) | Zeitleiste, Entscheide mit Grund, Gelerntes, abgelehnte Ideen |
