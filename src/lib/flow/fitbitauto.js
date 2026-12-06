@@ -15,6 +15,9 @@ import { suggestions, entryOf, doubtOf, HANDLED_KEY, AUTO_KEY, AUTO_FROM_KEY, wi
 
 export { AUTO_KEY, AUTO_FROM_KEY };
 
+/** Set once the clear workouts from before the first day were counted (Noah 06.12.2026): { day, n, ids } — the ids of the ticks, for the one «Take back». */
+export const OLDER_KEY = 'fitbit.olderCounted';
+
 /**
  * Rules that stand from the start (Noah 30.11.2026 «2a»): a spinning or indoor-bike workout of the watch counts for «Indoor ride» (when no
  * Strava ride is the same session, that one wins). «Stop counting automatically» writes STOPPED for the type.
@@ -104,4 +107,44 @@ export async function autoZaehlen(db, today, data = null) {
     await db.settings.put({ key: HANDLED_KEY, value: withHandled(now, auto.map((s) => s.id)) });
   });
   return entries.length;
+}
+
+/**
+ * «Die älteren eindeutigen Trainings einmalig zählen» (Noah 06.12.2026, cards on «Zählen?»: «a: einmalig selbst zählen»): the clear workouts of the
+ * days before the first day (the 55 older ones, up to 90 days back) count once, by themselves, instead of waiting for a «Yes» on the card. Doubts
+ * stay asked about. One transaction: the ticks (auto, like the others), the handled ids and the mark OLDER_KEY, so it runs once, also from two
+ * places or two tabs. data: what readZaehlen() read (needs the first day, i.e. autoZaehlen ran).
+ * → null (nothing to do or done before) or { n, entries, before, groups: [{ actId, n }] } for the message and the Undo (undoOlder).
+ */
+export async function countOlder(db, today, data = null, now = today) {
+  const d = data ?? (await readZaehlen(db, today));
+  if (!d.health?.length || !d.from) return null;
+  const saved = d.saved ?? {};
+  const list = suggestions({ ...d, today });
+  const rules = withBuiltin(saved);
+  const ids = new Set(triage(list, rules, d.acts, { saved, from: d.from }).older.map((s) => s.id));
+  const rows = triage(list, rules, d.acts, { saved, from: null }).auto.filter((s) => ids.has(s.id));
+  const by = new Map(d.acts.map((a) => [a.id, normAct(a)]));
+  const entries = rows.map((s) => autoEntry(s, by.get(s.actId)));
+  let res = null;
+  await db.transaction('rw', db.flowLog, db.settings, async () => {
+    if ((await db.settings.get(OLDER_KEY))?.value) return;
+    const before = (await db.settings.get(HANDLED_KEY))?.value ?? [];
+    await db.settings.put({ key: OLDER_KEY, value: { day: now, n: entries.length, ids: entries.map((e) => e.id) } });
+    if (!entries.length) return;
+    await db.flowLog.bulkPut(entries);
+    await db.settings.put({ key: HANDLED_KEY, value: withHandled(before, rows.map((s) => s.id)) });
+    const count = {};
+    for (const s of rows) count[s.actId] = (count[s.actId] ?? 0) + 1;
+    res = { n: entries.length, entries, before, groups: Object.entries(count).map(([actId, n]) => ({ actId, n })).sort((a, b) => b.n - a.n) };
+  });
+  return res;
+}
+
+/** Takes the older workouts back (the ticks go, the ids are handled again as before, so the card asks about them once more). ids: the ticks of OLDER_KEY or of countOlder. */
+export async function undoOlder(db, ids, before = null) {
+  await db.transaction('rw', db.flowLog, db.settings, async () => {
+    await db.flowLog.bulkDelete(ids);
+    if (before) await db.settings.put({ key: HANDLED_KEY, value: before });
+  });
 }

@@ -33,16 +33,17 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 (Noah 23.11.2026 20:54; Noah 24.11.2026; Noah «a» 26.11.2026 00:24.)
 - **Besitzer pro Ort:** Neue Arbeit geht an den Thread, der den Ort besitzt (Liste im Projekt-Gedächtnis). Keine neuen Threads ohne Grund, nichts doppelt.
 - **Nur Noahs eigene Worte lösen Folgenreiches aus:** Pushen erst mit Noahs angehängter Nachricht (Weiterleitung allein genügt nicht), einen PR schliessen nur mit «schliessen NNN», einen Force-Push nur mit «Ja force push NNN». Ein Druck auf den Knopf mit genau diesem Wortlaut gilt als Noahs Antwort.
-- **Bündler und Koordinator:** Der Bündler («Mein Überblick») führt Reihenfolge und Züge und setzt das Label `ok`; der Koordinator hat keinen GitHub-Zugriff und führt die Warteliste.
+- **Bündler und Koordinator:** Der Bündler («Mein Überblick») führt die Reihenfolge, mergt bei Grün einen PR nach dem anderen und setzt das Label `ok`; der Koordinator hat keinen GitHub-Zugriff und führt die Warteliste.
 
 ## Block 4 · So kommt eine Änderung online
 
-(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
+(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
 - **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
 - **Höchstens 5 Ort-PRs gleichzeitig offen** (`docs/decisions/kurzfassung-regeln.md`); Einzel-PRs kommen dazu. Wie viele Themen gleichzeitig arbeiten, ist nicht begrenzt. Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
-- **Drei feste Merge-Züge pro Tag:** mittags/nachmittags, abends, nachts (Uhrzeiten legt der Koordinator mit dem Bündler fest). Ein Zug prüft die grünen PRs der Orte gemeinsam und mergt sie bei Grün nacheinander; was nicht grün ist, fährt im nächsten mit.
+- **Alles, was fertig ist, geht sofort online** (Noah 06.12.2026 13:43 «jetzt sofort immer alles online bringen, das fertig ist. Also nicht mehr mit diesen verschiedenen Slots», `docs/decisions/keine-merge-zuege.md`): Es gibt keine Merge-Züge und keine festen Zeiten mehr. Ein PR geht bei Grün gleich nach dem anderen online, mit der Pause, die die Prüfung braucht.
 - **Nie zwei PRs im selben Augenblick mergen:** Jeder PR wird zuerst auf das neueste `main` gebracht, geprüft, dann gemergt.
-- **Reparaturen sofort:** Ein Fix für roten `main`, einen Wackler oder einen roten Nachtlauf wartet auf keinen Zug und geht ganz nach vorn. Ist `main` rot, wird bis zu 1 Stunde nichts anderes gemergt.
+- **Reparaturen sofort:** Ein Fix für roten `main`, einen Wackler oder einen roten Nachtlauf geht ganz nach vorn. Ist `main` rot, wird bis zu 1 Stunde nichts anderes gemergt.
+- **Wächter-Runde und Weckrufe** (Noah «1a 2a 3a» 06.12.2026 10:33, `docs/decisions/waechter-runde-weckrufe.md`): Eine geplante Aufgabe schaut alle 30 Minuten auf GitHub nach roten PRs und rotem `main` und weckt bei Rot sofort den zuständigen Thread. Der Bündler hat Weckrufe, damit seine durchgehende Kette nie abreisst. Noah wird nur gemeldet, wenn eine Reparatur länger als 1 Stunde hängt; alles andere läuft still.
 - **Nachtlauf zuerst grün** (`docs/decisions/arbeitsweise-schneller.md`): Ist die neueste Nacht-Meldung nicht grün, warten **nur PRs mit App-Code**. Doku, Regeln und Tests fahren trotzdem mit, Reparaturen gehen sofort.
 - **Wackler** (jeder zufällig rote Test) kommen auf die Wackelliste und gehen vor neuen PRs (Block 7).
 
@@ -51,7 +52,7 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 (Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26.)
 - **Keine Merge-Freigabe, auch nicht für Regel-PRs:** Ein PR geht bei grüner Prüfung und freiem Platz von selbst online; nur «Ändern» von Noah stoppt ihn. Das gilt auch für PRs an `docs/regeln.md`, `CLAUDE.md` und `docs/leitfaden.md`. Nur die Projekt-Anweisung ändert der Koordinator erst nach Noahs Ja.
 - **Kein Steckbrief, kein Warten vor dem Bau** (`docs/decisions/kein-steckbrief.md`).
-- **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro Zug** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
+- **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
 - **Bild-Regeln:** nur aus der echten gebauten App im App-Design; ein Bildschirm pro Bild, mit Kopf und Leiste; der neue Teil umrahmt; Handy 390, Laptop 1440×800 und Computer 1440×900; Fenster bis unten gescrollt; daneben dasselbe Bild der heutigen Online-Version; vor dem Senden mit impeccable geprüft.
 - **«Was ist neu»-Bilder:** Eine News-Datei mit Zeile an genauer Stelle bringt das Vorher/Nachher-Bild (`npm run news:bilder`) oder sagt mit `ohneBild`, warum keins geht (`docs/decisions/update-bilder-pflicht.md`).
 - **Dauer-Ja für reine Test-Fixes:** Sie gehen bei Grün ohne Karte online. Ein Fix, der auch Code oder Daten ändert, ist kein reiner Test-Fix.

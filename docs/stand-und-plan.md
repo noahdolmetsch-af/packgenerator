@@ -1,6 +1,6 @@
 # Stand und Plan: was heute geplant und offen ist
 
-Schnappschuss vom **29. November 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
+Schnappschuss vom **6. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
 
 **Wie aktuell ist diese Datei?** Sie ist ein Schnappschuss und wird beim Sonntags-Brief nachgeführt (siehe unten, «So bleibt sie aktuell»). Die echte, immer frische Liste der offenen Änderungen steht auf GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Wo hier etwas anders steht als dort, gilt GitHub. Eine Versionsnummer steht hier absichtlich nicht (Regel 13): die aktuelle zeigt die App unter Ich › Was ist neu.
 
@@ -8,22 +8,48 @@ Schnappschuss vom **29. November 2026**. Für Noah, in einfachem Deutsch. Der Sc
 
 ---
 
-## 1. Offene Änderungen (PRs) am 29.11.2026
+## 1. Offene Änderungen (PRs) am 06.12.2026
 
-Stand: 29.11., Sonntag 17:56 (Zürich), **2 offene PRs** auf GitHub. In der Woche vom 23. bis 29.11. sind **380 Änderungen online** gegangen. Alles, was am 22.11. offen war, ist erledigt (gemergt: #1374, #1416, #1430, #1431, #1433, #1435, #1436, #1437, #1438, #1439; geschlossen ohne Merge: #1043 und #1095, beide hingen seit dem 7.11. an einem Konflikt). Einzelheiten je PR stehen in `docs/releases/`.
+Stand: 06.12., Sonntag nachmittags (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem 29.11. sind **über 230 Änderungen online** gegangen. Die beiden PRs vom 29.11. (#1871, #1708) sind erledigt. Einzelheiten je PR stehen in `docs/releases/`.
 
-| PR | Was | Stand |
-|---|---|---|
-| #1871 | Fenster: der Zurück-Schritt schliesst kein neues Fenster mehr, Tests «Notiz bleibt offen» und «km-Sprung» (nichts Sichtbares) | mit «ok», Prüfung läuft; behebt den roten Nachtlauf vom 28./29.11. |
-| #1708 | Kursblick Übungsdepot: der Schlusskurs des gewählten Tages füllt den Preis im Eintrag ein | mit «ok» seit dem 24.11., der Prüfschritt «build» ist auf diesem Stand rot |
+**Am 6.12. online gegangen:**
 
-**Nachtlauf 29.11.:** rot (ein Test neu rot, einer weiter rot); 23 Wackel-Tests standen an zwei Nächten auf der Wackelliste.
+| PR | Was |
+|---|---|
+| #2096 | Ziele im Blick: Karte auf Heute, Seite «Ziele», Fenster pro Ziel, Muster, Aktivzonen-Jahr von Fitbit nachladen |
+| #2097 | Nachthalt-Routine: zwei schnelle Haken zählen beide |
+| #2098, #2107 | Nacht-Meldung: Zeile «Seit N Nächten nicht grün»; ein übersprungener Lauf zählt nie als grün |
+| #2099 | Tempo: kleiner und agiler (geteilte Lesungen, Sicherung im Hintergrund, schlanke Seiten) |
+| #2100 | Jedes Ding hat ein ⋯: Wörter der Karten Baden/Sauna, Aktiv und Meditation änderbar |
+| #2101 | Was mir gut tut: geordnet, kürzer, ehrlicher |
+| #2102, #2104 | Regeln: Vision «selbsterklärende App» als Prüfregel; Kurzfassung der Regeln |
+| #2106 | Auswerten › Analyse: eine Reihe statt zwei |
+
+**Was gerade in der Prüfung ist,** ändert sich im Minutentakt und steht nur auf GitHub (Pull requests); hier steht es absichtlich nicht.
+
+**Nachtlauf:** Der Lauf vom 6.12. um 05:24 UTC war rot; die Reste hat #2095 (Rennplanung-Zeilen, Zahlen-Wächter) behoben. Ob die nächste Nacht grün ist, zeigt die Morgenmeldung. Die Wackelliste wird aufgeräumt, sobald drei echte Nächte in Folge grün waren.
+
+**Arbeitsweise:** Die geltenden Regeln stehen in `docs/regeln.md` (am 6.12. gekürzt, #2104). Seit dem 6.12. nachmittags gehen fertige, grüne PRs sofort online, es gibt keine festen Merge-Züge mehr (Noah).
 
 ---
 
 ## 2. Alles, was geplant ist (nach Thema)
 
 Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wartet), **beschlossen** (du hast ja gesagt, noch nicht gebaut), **Idee** (gesammelt, nicht entschieden). Quelle der Beschlüsse sind deine Antworten («1a 2b …») in den Threads; die Ordner `notes/…` im Projektordner enthalten die Einzelheiten.
+
+### 2.0b Seit dem 29.11. dazugekommen (online, über 230 Änderungen)
+
+- **Challenges** (Noah «1-5a» 03.12.): Chip «Draussen x/y» unter dem Gruss, Zeile «Tag x von y», Meilenstein-Zeilen, «Heute nur 30 Min», Erinnerung gleich beim Start, ein Draussen-Wert (#2047); «Draussen» als eigene Reihe in Zusammenhänge (#2058). Das Tagesziel steht bei dir auf 60 Min.
+- **Heute ruhiger:** am Handy dünne Frage, Abhaken oben, ein «Nicht jetzt», jeder Haken nur einmal (#2092); Körper-Zeile mit «Nicht jetzt» (#2050); am Computer engere Abstände (#2061, #2068 auch für Favoriten, Woche, Touren).
+- **Touren:** am Handy die Liste zuerst, ein Filterknopf, keine feste Leiste «Neue Tour» (#2094); engere Links oben (#2051); in «Neue Tour» Routen direkt unter der Sportart (#2079); Skitouren genauer (#2035).
+- **Auswerten und Daten:** Woche neu mit einer Rechnung Mo bis So (#2085), Analyse: sechs Fehler behoben (#2069), am Computer so breit wie die anderen Orte (#2059); neue Seite «Was die App über dich weiss» mit Rückmeldung (#2067, Datenfluss Schritt 3).
+- **Training und Wochenplan:** abgehakte Einheiten zählen bei «Erledigt» mit (#2064); Training mit einer Wahl statt vier Reihen (#2056); Wochenseite kürzer (#2093).
+- **Rennen:** Reiter «Planung» pro Rennen mit Listen, Lichtern, Erinnerungen, Übernehmen und Ständen (#2086); Rennkarte passt auf 320 px (#2062, #2083); Reparatur der Zeilen (#2095).
+- **Inspiration, Hören, Meditation:** «Vorschläge der App» mit 43 ausgesuchten Links (#2077); eigene Audios im Meditations-Timer, offline (#2072); «Hören» (Podcast-Bibliothek) liegt fertig lokal und wartet auf einen Platz.
+- **Kleineres:** Wetter-Seite klarer (#2057); ruhigerer Seitenanfang ohne Pfadzeile auf Reiter-Seiten (#2078); Kommentar pro Neuheit in «Was ist neu» (#2066); Kleinkram bei Datensicherung, Vorrat und Suche (#2055); Tennis-Gutschein (#2031); Anreise-Check (#2030).
+- **Technik und Arbeitsweise:** Server braucht weniger Upstash-Befehle, Weckruf alle 2 Minuten (#2043); Seitengrösse-Wächter zählt nur die Seite (#2082); neue Arbeitsregeln (#2081); viele Wackler behoben (siehe `docs/wackelliste.md`).
+
+**Fertig gebaut, wartet auf einen Platz:** «Hören» (Podcast-Bibliothek, Ich › Hören), «Neue Tour» für Skitouren (Block «Welcher Berg?»). **Noch ohne Bau:** Velos «Pflege nach der Fahrt» (wartet auf deine 5 Fragen), Frage «Chips und Reiter von Analyse zu einer Ebene?».
 
 ### 2.0 Seit dem 22.11. dazugekommen (alles online, 380 Änderungen)
 
@@ -162,11 +188,14 @@ Foto-KI für Material, Live-Sync über Drive, fremde Einbettungen (nur Links), P
 
 ## 3. Was auf dich wartet (höchstens die wichtigsten)
 
-1. **Nichts zum Freigeben:** beide offenen PRs (#1871 und #1708) haben schon dein «ok».
-2. **Kurs-Check** im Wochenbrief: eine a/b-Frage.
-3. **Auf der echten Seite prüfen:** «Mein Tag» (Zeitleiste, «Tag planen lassen», Abend-Rückblick) und der neue Papierkorb unter «Zuletzt gelöscht».
+1. **Nichts zum Freigeben:** die PRs in der Prüfung haben dein «ok» und gehen bei Grün von selbst online. «Ändern» im Thread stoppt einen PR.
+2. **Offene Fragen an dich:** Velos «Pflege nach der Fahrt» (5 Fragen; eine erste ruhige Zeile ist als #2105 unterwegs); Analyse: Chips und Reiter zu einer Ebene (#2106 hat die Reihe schon vereinfacht) Der Wochenplan-Thread hatte am 4.12. drei Fragen (Meditations-Haken, Schreibweise der Stunden, Länge von Training › Woche); im Thread prüfen, ob sie noch offen sind.
+3. **Auf der echten Seite prüfen:** die 43 Links unter Inspiration › «Vorschläge der App» antippen (kaputte melden); «Ziele im Blick» ist online: der Knopf «Jahr von Fitbit laden» (nur mit deiner echten Fitbit-Verbindung prüfbar).
+4. **Kurs-Check** im Wochenbrief: eine a/b-Frage.
 
 Alles Weitere: [Noah-Wissen](noah-wissen.md).
+
+---
 
 ## 4. So bleibt sie aktuell
 
