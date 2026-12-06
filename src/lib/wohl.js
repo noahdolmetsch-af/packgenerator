@@ -28,8 +28,8 @@ const sd = (xs) => {
 export const GOOD = 7;
 /** At least this many days in each group before a fact says something. */
 export const MIN_DAYS = 5;
-/** Two facts together: at least this many days with both. */
-export const MIN_BOTH = 4;
+/** Two facts together: at least this many days with both. One threshold everywhere (Noah 05.12.2026 «3a»: 5 days). */
+export const MIN_BOTH = MIN_DAYS;
 /** A difference of the day score that is worth a line (on 1–10). */
 export const MIN_DIFF = 0.8;
 
@@ -179,7 +179,7 @@ export function combos(data = [], { min = MIN_DAYS, minBoth = MIN_BOTH, top = 3 
 /**
  * #248 Wohlfühlbereich: per value its ranges and the range with the best day score.
  * → [{ key, label, best: { label, mean, n }, all: [{ label, mean, n }], overall }] (only values with
- * at least 2 ranges of MIN_DAYS − 1 days).
+ * at least 2 ranges of MIN_DAYS days).
  */
 export const RANGES = [
   { key: 'sleepH', label: 'Sleep (Fitbit)', unit: 'h', cuts: [[0, 6, 'under 6 h'], [6, 7, '6–7 h'], [7, 8, '7–8 h'], [8, 24, 'over 8 h']] },
@@ -188,7 +188,7 @@ export const RANGES = [
   { key: 'coffee', label: 'Coffees', unit: 'cups', cuts: [[0, 1, 'none|coffee'], [1, 2, '1|cups'], [2, 3, '2|cups'], [3, 99, '3 or more']] },
   { key: 'screenH', label: 'Screen time', unit: 'h', cuts: [[0, 2, 'up to 2 h'], [2, 4, '2–4 h'], [4, 6, '4–6 h'], [6, 24, 'over 6 h']] },
 ];
-export function comfort(data = [], { min = MIN_DAYS - 1 } = {}) {
+export function comfort(data = [], { min = MIN_DAYS } = {}) {
   const out = [];
   for (const r of RANGES) {
     const known = data.filter((d) => d.score != null && d.values[r.key] != null);
@@ -203,6 +203,30 @@ export function comfort(data = [], { min = MIN_DAYS - 1 } = {}) {
     out.push({ key: r.key, label: r.label, best, all, overall: r1(mean(known.map((d) => d.score))) });
   }
   return out;
+}
+
+/**
+ * How many more days with a day score until «What does you good» can show something (Noah 05.12.2026 «2a»): the fact that is closest,
+ * MIN_DAYS days with it and MIN_DAYS without it. 0: enough days, there is just no clear difference yet.
+ */
+export function daysToHelps(data = []) {
+  let best = MIN_DAYS * 2;
+  for (const { key } of FACTS) {
+    const yes = data.filter((d) => d.score != null && d.facts[key] === true).length;
+    const no = data.filter((d) => d.score != null && d.facts[key] === false).length;
+    best = Math.min(best, Math.max(0, MIN_DAYS - yes) + Math.max(0, MIN_DAYS - no));
+  }
+  return best;
+}
+/** The same for «Your comfort range»: two ranges of a value with MIN_DAYS days each. */
+export function daysToComfort(data = []) {
+  let best = MIN_DAYS * 2;
+  for (const r of RANGES) {
+    const known = data.filter((d) => d.score != null && d.values[r.key] != null);
+    const counts = r.cuts.map(([lo, hi]) => known.filter((d) => d.values[r.key] >= lo && d.values[r.key] < hi).length).sort((a, b) => b - a);
+    best = Math.min(best, Math.max(0, MIN_DAYS - (counts[0] ?? 0)) + Math.max(0, MIN_DAYS - (counts[1] ?? 0)));
+  }
+  return best;
 }
 
 /**
@@ -460,9 +484,12 @@ export const EXP_IDEAS = [
   { cat: 'rest', what: 'No screen after 21:00', fact: 'screen' },
 ];
 /** The suggestion for the area lowest in your balance (or the first). */
-export function expSuggestion(least) {
-  return EXP_IDEAS.find((x) => x.cat === least) ?? EXP_IDEAS[0];
+export function expSuggestion(least, { noOutside = false } = {}) {
+  const ideas = ideasFor({ noOutside });
+  return ideas.find((x) => x.cat === least) ?? ideas[0];
 }
+/** The ideas; while the challenge «Draussen» runs, none about time outside (Noah 05.12.2026 «4b»: «10 Minuten draussen» does not fit 60 or 90). */
+export const ideasFor = ({ noOutside = false } = {}) => (noOutside ? EXP_IDEAS.filter((x) => x.fact !== 'outside') : EXP_IDEAS);
 export function experimentsOf(value) {
   return (Array.isArray(value) ? value : [])
     .filter((x) => x && typeof x.id === 'string' && String(x.what ?? '').trim() && isDay(x.from))
@@ -580,7 +607,7 @@ export function phaseRows(phases = [], data = []) {
     const sc = in_.filter((d) => d.score != null);
     const good = sc.filter((d) => d.score >= GOOD);
     const rec = goodRecipes(in_)[0]?.key ?? null;
-    return { id: p.id, from: p.from, until: p.until, n: sc.length, mean: r1(mean(sc.map((d) => d.score))), goodShare: sc.length ? Math.round((good.length / sc.length) * 100) : null, km: Math.round(in_.reduce((s, d) => s + (d.values.km || 0), 0)), top: rec };
+    return { id: p.id, from: p.from, until: p.until, n: sc.length, mean: r1(mean(sc.map((d) => d.score))), goodShare: sc.length >= MIN_DAYS ? Math.round((good.length / sc.length) * 100) : null, km: Math.round(in_.reduce((s, d) => s + (d.values.km || 0), 0)), top: rec };
   });
 }
 
@@ -709,7 +736,7 @@ export const WX_GROUPS = [
  * the best group. The weather of a day: Open-Meteo, else your answer «Welches Wetter hattest du im
  * Gesicht?» (sun → dry, rain or snow → rain). → { groups, best, all (mean of all days with weather) }
  */
-export function weatherDays(data = [], wx = [], rows = [], { min = MIN_DAYS - 1 } = {}) {
+export function weatherDays(data = [], wx = [], rows = [], { min = MIN_DAYS } = {}) {
   const byDay = Object.fromEntries(wx.filter((w) => w?.date).map((w) => [w.date, w]));
   const said = {};
   for (const r of rows) if (r.qid === 'natur.wetter' && r.value != null && !(r.day in said)) said[r.day] = Array.isArray(r.value) ? r.value : [r.value];

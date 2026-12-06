@@ -60,6 +60,10 @@ test('Was mir gut tut: results with their source, experiment, Neuland, season, w
   await viaTab(page, 'analysis', '#/me/wohl');
   await expect(page.getByRole('heading', { level: 1, name: 'Was mir gut tut' })).toBeVisible();
   await expect(page.locator('[data-wohl-wait]')).toContainText('Noch 10 Tage mit Tagesbewertung');
+  // «Kommt bald» (Noah 05.12.2026 «2a»): the blocks that wait for days stand in one block, with the days to go, not as empty cards
+  await expect(page.locator('[data-wohl-soon] [data-soon="helps"]')).toContainText('Noch 10 Tage mit Tagesbewertung, dann erscheint das Erste.');
+  await expect(page.locator('[data-wohl-helps]')).toHaveCount(0);
+  await expect(page.locator('[data-wohl-comfort]')).toHaveCount(0);
 
   await seed(page, answers());
   await page.reload();
@@ -77,6 +81,12 @@ test('Was mir gut tut: results with their source, experiment, Neuland, season, w
   await expect(page.locator('[data-wohl-morning]')).toContainText('Weil deine guten Tage oft');
   await shot(page, info, 'P-wohl');
 
+  // the two closed groups (Noah 05.12.2026 «1a»): what does not explain the good days waits behind one tap each
+  await expect(page.locator('[data-wohl-exp]')).toHaveCount(0);
+  await expect(page.locator('[data-wohl-season]')).toHaveCount(0);
+  await page.locator('summary', { hasText: 'Ausprobieren' }).click();
+  await page.locator('summary', { hasText: 'Mein Jahr' }).click();
+
   // a small experiment: the suggestion for 7 days
   await page.locator('[data-exp-suggest]').click();
   const exp = page.locator('[data-exp-sheet]');
@@ -93,10 +103,16 @@ test('Was mir gut tut: results with their source, experiment, Neuland, season, w
   await nl.getByRole('button', { name: '«Seeweg zur alten Mühle» löschen' }).click();
   await expect(nl).not.toContainText('Seeweg zur alten Mühle');
 
-  // season switch: tick the first point
+  // season switch: tick the first point; arrows, pencil and bin only after «Anpassen» (Noah 05.12.2026 «5a»)
   const season = page.locator('[data-wohl-season]');
   await season.locator('input[type="checkbox"]').first().check();
   await expect(season).toContainText(/1 von \d+ erledigt/);
+  await expect(season.locator('.wl-iacts')).toHaveCount(0);
+  await season.locator('[data-season-adjust]').click();
+  await expect(season.locator('.wl-iacts').first()).toBeVisible();
+  await expect(season.locator('[data-season-add]')).toBeVisible();
+  await season.locator('[data-season-adjust]').click();
+  await expect(season.locator('.wl-iacts')).toHaveCount(0);
 
   // wished mix
   await page.locator('[data-wish-edit]').click();

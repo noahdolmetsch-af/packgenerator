@@ -50,6 +50,8 @@
   const subs = $derived((void order, tabs.find((x) => x.key === cur)?.subs ?? []));
   let subsEl = $state();
   const curSub = $derived(subs.find((x) => x.match(hash || '#/'))?.key ?? null);
+  // a page with its own row of parts (Analyse) shows no second row of sister pages above it
+  const solo = $derived(!!subs.find((x) => x.key === curSub)?.solo?.(hash || '#/'));
   // Impeccable «Ganze App» Paket 1 (Noah 24.11.2026 «1-5a»): on a phone the chips stand in one row you can swipe; the chosen chip is always in view.
   $effect(() => {
     void curSub;
@@ -212,7 +214,7 @@
   {/if}
 {/if}
 <!-- v0.137.0 (Durchklick DK6): no note about an old address; the old address still leads here -->
-{#if subs.length > 1 && curTab?.chips !== false}
+{#if subs.length > 1 && curTab?.chips !== false && !solo}
   <nav class="psubs noswipe" bind:this={subsEl} aria-label={t('Pages of {place}', { place: curName })} data-subtabs={cur}>
     {#each subs as x (x.key)}
       <a href={hrefOf(x)} aria-current={curSub === x.key ? 'page' : undefined} data-sub={x.key}>{tabLabel(place, x)}{#if x.key === 'inbox' && waiting}<span class="pdot num" aria-label={t('{n} to sort', { n: waiting })}>{waiting}</span>{/if}</a>

@@ -18,7 +18,7 @@
 </script>
 
 {#if p}
-  <a class="pg" href="#/me/wohl" data-photo-greeting aria-label={t('Your photo album')}>
+  <a class="pg" href="#/me/wohl?offen=jahr" data-photo-greeting aria-label={t('Your photo album')}>
     <img src={p.data} alt={p.name || t('Your photo')} />
     {#if p.name}<span>{p.name}</span>{/if}
   </a>

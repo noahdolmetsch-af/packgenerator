@@ -10,7 +10,7 @@
    * season switch (#89). Everything here is a suggestion: nothing is mandatory.
    */
   import { liveQuery } from 'dexie';
-  import { Sun, Sunrise, Shuffle as Again, FlaskConical, Layers, Shuffle, User, Sparkles, Heart, HeartHandshake, Puzzle, Gauge, BatteryLow, CalendarSearch, Target, Timer, Compass, Leaf, Plus, Pencil, Trash2, ChevronUp, ChevronDown, Check } from '@lucide/svelte';
+  import { Sun, Sunrise, Shuffle as Again, FlaskConical, Layers, Shuffle, User, Sparkles, Heart, HeartHandshake, Puzzle, Gauge, BatteryLow, CalendarSearch, Target, Timer, Compass, Leaf, Plus, Pencil, Trash2, ChevronUp, ChevronDown, Check, Hourglass } from '@lucide/svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import AreaIntro from '../lib/ui/AreaIntro.svelte';
   import Section from '../lib/ui/Section.svelte';
@@ -27,6 +27,7 @@
   import { db } from '../lib/db.js';
   import { localDay } from '../lib/localday.js';
   import { outdoorMinutes } from '../lib/outdoorquelle.js';
+  import { outdoorOf, OUTDOOR_KEY } from '../lib/outdoor.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
   import {
     dayData, lifts, helps, drains, combos, comfort, recipe, goodRecipes, surprises, scoredDays, FACT, MIN_DAYS, MIN_BOTH, GOOD,
@@ -34,7 +35,7 @@
     NEULAND_KEY, neulandYear, addNeuland, renameNeuland, dropNeuland,
     SEASON_KEY, seasonOf, nextSeason, seasonListOf, tickSeason, addSeasonItem, renameSeasonItem, dropSeasonItem, moveSeasonItem,
     WOHL_KEY, wohlOf,
-    EXP_KEY, EXP_DAYS, EXP_IDEAS, expSuggestion, experimentsOf, startExperiment, tickExperiment, stopExperiment, dropExperiment, renameExperiment, experimentState,
+    EXP_KEY, EXP_DAYS, EXP_IDEAS, ideasFor, expSuggestion, daysToHelps, daysToComfort, experimentsOf, startExperiment, tickExperiment, stopExperiment, dropExperiment, renameExperiment, experimentState,
     PHASES_KEY, phasesOf, suggestedPhases, addPhase, renamePhase, dropPhase, phaseRows,
   } from '../lib/wohl.js';
   import { dailyValues } from '../lib/abauswertung.js';
@@ -61,7 +62,7 @@
   const hist = historyQuery();
   const rows = $derived($hist?.rows ?? []);
   const extraQ = liveQuery(async () => {
-    const [km, health, wish, neuland, season, cfg, exps, phases, outdoor] = await Promise.all([
+    const [km, health, wish, neuland, season, cfg, exps, phases, outdoor, challenge] = await Promise.all([
       db.kmBook.where('date').aboveOrEqual(daysLong[0]).toArray(),
       db.healthDays ? db.healthDays.where('date').aboveOrEqual(daysLong[0]).toArray() : [],
       db.settings.get(WISH_KEY),
@@ -71,8 +72,9 @@
       db.settings.get(EXP_KEY),
       db.settings.get(PHASES_KEY),
       outdoorMinutes(db, today),
+      db.settings.get(OUTDOOR_KEY),
     ]);
-    return { outdoor, km, health, wish: wish?.value ?? null, neuland: neuland?.value ?? [], season: season?.value ?? null, cfg: cfg?.value ?? null, exps: exps?.value ?? [], phases: phases?.value ?? null };
+    return { outdoor, km, health, wish: wish?.value ?? null, neuland: neuland?.value ?? [], season: season?.value ?? null, cfg: cfg?.value ?? null, exps: exps?.value ?? [], phases: phases?.value ?? null, challenge: challenge?.value ?? null };
   });
   const ex = $derived($extraQ);
   const data = $derived(dayData({ rows, km: ex?.km ?? [], health: ex?.health ?? [], days: days60, outdoor: ex?.outdoor }));
@@ -197,6 +199,25 @@
 
   const dayLong = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'long' });
   const missing = $derived(Math.max(0, MIN_DAYS * 2 - n));
+  // Noah 05.12.2026 «1a»: two closed groups; a link from elsewhere (photo greeting, Neuland line) opens the one it means: #/me/wohl?offen=jahr
+  const want = (typeof location !== 'undefined' ? (new URLSearchParams(location.hash.split('?')[1] ?? '').get('offen') ?? '') : '').split(',');
+  let grpTry = $state(want.includes('probieren'));
+  let grpYear = $state(want.includes('jahr'));
+
+  // Noah 05.12.2026 «2a»: what still waits for days, in one block «Coming soon»
+  const toHelps = $derived(daysToHelps(data));
+  const toComfort = $derived(daysToComfort(data));
+  const soon = $derived([
+    ...(help.length ? [] : [{ key: 'helps', title: t('What does you good'), text: toHelps > 0 ? tn(toHelps, 'Still {n} day with a day score, then the first thing shows.', 'Still {n} days with a day score, then the first thing shows.') : t('Enough days, but no clear difference yet. That is fine.') }]),
+    ...(combo.length ? [] : [{ key: 'combos', title: t('Good combinations'), text: t('Shows once two things came together on {n} days.', { n: MIN_DAYS }) }]),
+    ...(zone.length ? [] : [{ key: 'comfort', title: t('Your comfort range'), text: toComfort > 0 ? tn(toComfort, 'Still {n} day with a day score, then the first value shows.', 'Still {n} days with a day score, then the first value shows.') : t('Enough days, but no clear range yet. That is fine.') }]),
+    ...(wxRes.best ? [] : [{ key: 'weather', title: t('Weather and good days'), text: wxState === 'noplace' && !wxRes.n ? t('Set your home place under Me, then the app fetches the weather by itself.') : t('Shows from {n} days in two kinds of weather with a day score.', { n: MIN_DAYS }) }]),
+    ...(aloneN >= MIN_DAYS || aloneLift || replans.length ? [] : [{ key: 'alone', title: t('Alone and replanned'), text: t('Shows from {n} days answered in the evening check.', { n: MIN_DAYS }) }]),
+  ]);
+  // Noah 05.12.2026 «5a»: the arrows, pencil and bin of the season list only after «Adjust»
+  let sAdjust = $state(false);
+  // a phase with fewer than MIN_DAYS days with a day score shows no share of good days
+  const phTooFew = (r) => !!r?.n && r.goodShare == null;
   const WX_LABEL = { dry: 'dry days', rain: 'rainy days', cold: 'under 10 °C', mild: '10–20 °C', warm: 'over 20 °C' };
 
   // #245 Kleine Experimente: a suggestion for 7 days, or your own (3, 7 or 14 days)
@@ -205,7 +226,10 @@
   const expRows = $derived(exps.map((x) => ({ x, s: experimentState(x, dataLong, today) })));
   const running = $derived(expRows.filter((r) => !r.s.done));
   const finished = $derived(expRows.filter((r) => r.s.done).slice(-3).reverse());
-  const sugg = $derived(expSuggestion(bal?.least));
+  // Noah 05.12.2026 «4b»: while the challenge «Draussen» runs, no experiment about time outside (60 or 90 minutes a day is already the goal)
+  const chal = $derived(outdoorOf(ex?.challenge));
+  const noOutside = $derived(!!chal?.from && chal.from <= today && today <= chal.until && !chal.stopped && !chal.closed);
+  const sugg = $derived(expSuggestion(bal?.least, { noOutside }));
   const expName = (x) => (x.std ? t(x.what) : x.what);
   let expDlg = $state();
   let expForm = $state({ what: '', days: 7, idea: null });
@@ -383,54 +407,6 @@
         </Section>
       {/if}
 
-      <!-- Idee 1: Glas der guten Momente -->
-      <Section title={t('Jar of good moments')} sub={low ? t('A lower day: three of your good moments') : t('Your notes of thanks and pride')}>
-        <div class="card wl-box" data-wohl-jar>
-          {#each jarNow as n (n.id)}
-            <p class="wl-jar"><span class="muted small">{dayLong(n.day)} · {n.kind === 'thanks' ? t('grateful') : t('proud')}</span><span>{n.text}</span></p>
-          {:else}
-            <p class="muted">{t('Still empty. Write a word at «What are you grateful for today?» or «What are you a tiny bit proud of today?» and it lands here.')}</p>
-          {/each}
-          {#if jar.length > 3}<button type="button" class="btn wl-add" onclick={() => (seed = Math.random())} data-jar-again><Again size={20} aria-hidden="true" />{t('Show others')}</button>{/if}
-          {#if jar.length}<p class="muted small">{tn(jar.length, '{n} moment in the jar', '{n} moments in the jar')}</p>{/if}
-        </div>
-      </Section>
-
-      <!-- #245 Kleine Experimente -->
-      <Section title={t('Small experiments')} sub={t('Try something for a few days and see what it does')}>
-        <div class="card wl-box" data-wohl-exp>
-          {#each running as r (r.x.id)}
-            <div class="wl-exp" data-exp={r.x.id}>
-              <p class="wl-big"><FlaskConical size={20} aria-hidden="true" /><b>{expName(r.x)}</b></p>
-              <p class="muted">{t('Day {d} of {n} · {k} done', { d: r.s.day, n: r.x.days, k: r.s.ticks })}</p>
-              <label class="wl-switch"><input type="checkbox" checked={r.x.ticks.includes(today)} onchange={() => expSave((l) => tickExperiment(l, r.x.id, today))} /><span>{t('Done today')}</span></label>
-              {#if r.x.fact}<p class="muted small">{t('The app also ticks a day by itself when it sees «{fact}».', { fact: fact(r.x.fact) })}</p>{/if}
-              <span class="wl-iacts">
-                <button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: expName(r.x) })} onclick={() => (expEdit = { id: r.x.id, name: expName(r.x) })}><Pencil size={16} aria-hidden="true" /></button>
-                <button type="button" class="btn" onclick={() => expSave((l) => stopExperiment(l, r.x.id), t('Experiment ended.'))}>{t('End now')}</button>
-              </span>
-            </div>
-          {/each}
-          {#if !running.length}
-            <p>{t('Suggestion for 7 days: {what}', { what: t(sugg.what) })}</p>
-            <div class="wl-acts">
-              <button type="button" class="btn hi" onclick={() => openExp(sugg)} data-exp-suggest><FlaskConical size={20} aria-hidden="true" />{t('Try it')}</button>
-              <button type="button" class="btn" onclick={() => openExp()} data-exp-own><Plus size={20} aria-hidden="true" />{t('Own experiment')}</button>
-            </div>
-          {:else}
-            <button type="button" class="btn wl-add" onclick={() => openExp()}><Plus size={20} aria-hidden="true" />{t('Another experiment')}</button>
-          {/if}
-          {#each finished as r (r.x.id)}
-            <div class="wl-done" data-exp-done={r.x.id}>
-              <p><b>{expName(r.x)}</b> · <span class="muted">{t('ended')}</span></p>
-              <p>{diffText(r.s)}</p>
-              <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('{a} days of the experiment with a day score, {b} days before it with the same length. Ticks: {k}. Only an observation: many things change a day.', { a: r.s.during.n, b: r.s.before.n, k: r.s.ticks })}</p></details>
-              <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: expName(r.x) })} onclick={() => expSave((l) => dropExperiment(l, r.x.id), t('«{name}» removed.', { name: expName(r.x) }))}><Trash2 size={16} aria-hidden="true" /></button>
-            </div>
-          {/each}
-        </div>
-      </Section>
-
       <!-- #249 Rezept für gute Tage -->
       <Section title={t('Recipe of your day')} sub={t('What was there {day}', { day: recDay })}>
         <div class="card wl-box" data-wohl-recipe>
@@ -457,7 +433,7 @@
               <span class="sib {c.carries ? 'ok' : ''}"><Heart size={20} aria-hidden="true" /></span>
               <span class="sm"><b>{routineName(c.item)}</b>
                 {#if c.withScore != null}<small>{c.carries ? t('carries your good days: {a} instead of {b}', { a: f1(c.withScore), b: f1(c.without) }) : t('day score {a} with it, {b} without', { a: f1(c.withScore), b: f1(c.without) })}</small>{/if}
-                {#if c.felt.n}<small data-felt-n={c.felt.n}>{t('did you good {yes} of {n} times, a little {little}×', { yes: c.felt.yes, n: c.felt.n, little: c.felt.little })}</small>{/if}
+                {#if c.felt.n}<small data-felt-n={c.felt.n}>{c.felt.little ? t('did you good {yes} of {n} times, a little {little}×', { yes: c.felt.yes, n: c.felt.n, little: c.felt.little }) : t('did you good {yes} of {n} times', { yes: c.felt.yes, n: c.felt.n })}</small>{/if}
                 {#if c.withScore != null}<details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('From your ticks on Heute and your day score: {a} days with it, {b} days without it; «Did it do you good?» you answered {n} times.', { a: c.nWith, b: c.nWithout, n: c.felt.n })}</p></details>{/if}
               </span>
             </li>
@@ -467,53 +443,53 @@
         </ul>
       </Section>
 
-      <!-- what helps + #259 -->
-      <Section title={t('What does you good')} sub={t('A day score of {good} or more counts as a good day', { good: GOOD })}>
-        <ul class="card slist" data-wohl-helps>
-          {#each help as h (h.key)}
-            <li class="srow wl-row">
-              <span class="sib ok"><HeartHandshake size={20} aria-hidden="true" /></span>
-              <span class="sm"><b>{t('Days with {fact}: {a} instead of {b}', { fact: fact(h.key), a: f1(h.with), b: f1(h.without) })}</b>
-                <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('From {n} days with a day score: {a} days with it, mean {x}; {b} days without it, mean {y}. Sources: {src}.', { n: h.nWith + h.nWithout, a: h.nWith, x: f1(h.with), b: h.nWithout, y: f1(h.without), src: srcOf([h.key]) })}</p></details>
-              </span>
-            </li>
-          {:else}
-            <li class="srow"><span class="sm"><small>{t('Shows from {n} days with and {n} days without a thing.', { n: MIN_DAYS })}</small></span></li>
-          {/each}
-        </ul>
-      </Section>
+      {#if help.length}
+        <!-- what helps + #259 -->
+        <Section title={t('What does you good')} sub={t('A day score of {good} or more counts as a good day', { good: GOOD })}>
+          <ul class="card slist" data-wohl-helps>
+            {#each help as h (h.key)}
+              <li class="srow wl-row">
+                <span class="sib ok"><HeartHandshake size={20} aria-hidden="true" /></span>
+                <span class="sm"><b>{t('Days with {fact}: {a} instead of {b}', { fact: fact(h.key), a: f1(h.with), b: f1(h.without) })}</b>
+                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('From {n} days with a day score: {a} days with it, mean {x}; {b} days without it, mean {y}. Sources: {src}.', { n: h.nWith + h.nWithout, a: h.nWith, x: f1(h.with), b: h.nWithout, y: f1(h.without), src: srcOf([h.key]) })}</p></details>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </Section>
+      {/if}
 
-      <!-- #246 Gute Kombinationen -->
-      <Section title={t('Good combinations')} sub={t('Two things on the same day, better together than alone')}>
-        <ul class="card slist" data-wohl-combos>
-          {#each combo as c (c.keys.join('+'))}
-            <li class="srow wl-row">
-              <span class="sib plan"><Puzzle size={20} aria-hidden="true" /></span>
-              <span class="sm"><b>{t('{a} + {b}: {x} instead of {y}', { a: fact(c.keys[0]), b: fact(c.keys[1]), x: f1(c.both), y: f1(c.rest) })}</b>
-                <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('{a} days with both, mean {x}; {b} days with one or none, mean {y}. Only shown when both together are better than each alone. Sources: {src}.', { a: c.nBoth, x: f1(c.both), b: c.nRest, y: f1(c.rest), src: srcOf(c.keys) })}</p></details>
-              </span>
-            </li>
-          {:else}
-            <li class="srow"><span class="sm"><small>{t('Shows from 4 days with both things together.')}</small></span></li>
-          {/each}
-        </ul>
-      </Section>
+      {#if combo.length}
+        <!-- #246 Gute Kombinationen -->
+        <Section title={t('Good combinations')} sub={t('Two things on the same day, better together than alone')}>
+          <ul class="card slist" data-wohl-combos>
+            {#each combo as c (c.keys.join('+'))}
+              <li class="srow wl-row">
+                <span class="sib plan"><Puzzle size={20} aria-hidden="true" /></span>
+                <span class="sm"><b>{t('{a} + {b}: {x} instead of {y}', { a: fact(c.keys[0]), b: fact(c.keys[1]), x: f1(c.both), y: f1(c.rest) })}</b>
+                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('{a} days with both, mean {x}; {b} days with one or none, mean {y}. Only shown when both together are better than each alone. Sources: {src}.', { a: c.nBoth, x: f1(c.both), b: c.nRest, y: f1(c.rest), src: srcOf(c.keys) })}</p></details>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </Section>
+      {/if}
 
-      <!-- #248 Wohlfühlbereich -->
-      <Section title={t('Your comfort range')} sub={t('The range with your best days, per value')}>
-        <ul class="card slist" data-wohl-comfort>
-          {#each zone as z (z.key)}
-            <li class="srow wl-row">
-              <span class="sib info"><Gauge size={20} aria-hidden="true" /></span>
-              <span class="sm"><b>{t(z.label)}: {t(z.best.label)}</b><small>{t('mean {x} on {n} days, all days {y}', { x: f1(z.best.mean), n: z.best.n, y: f1(z.overall) })}</small>
-                <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{z.all.map((a) => `${t(a.label)}: ${f1(a.mean)} (${tn(a.n, '{n} day', '{n} days')})`).join(' · ')}</p></details>
-              </span>
-            </li>
-          {:else}
-            <li class="srow"><span class="sm"><small>{t('Shows from 4 days in at least two ranges (sleep, time outside, km, coffee, screen).')}</small></span></li>
-          {/each}
-        </ul>
-      </Section>
+      {#if zone.length}
+        <!-- #248 Wohlfühlbereich -->
+        <Section title={t('Your comfort range')} sub={t('The range with your best days, per value')}>
+          <ul class="card slist" data-wohl-comfort>
+            {#each zone as z (z.key)}
+              <li class="srow wl-row">
+                <span class="sib info"><Gauge size={20} aria-hidden="true" /></span>
+                <span class="sm"><b>{t(z.label)}: {t(z.best.label)}</b><small>{t('mean {x} on {n} days, all days {y}', { x: f1(z.best.mean), n: z.best.n, y: f1(z.overall) })}</small>
+                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{z.all.map((a) => `${t(a.label)}: ${f1(a.mean)} (${tn(a.n, '{n} day', '{n} days')})`).join(' · ')}</p></details>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </Section>
+      {/if}
 
       <!-- #251 Energieräuber, voluntary -->
       <Section title={t('Energy drains')} sub={t('Voluntary: what comes with lower days')}>
@@ -531,52 +507,58 @@
         </div>
       </Section>
 
-      <!-- #255 Lebensphasen -->
-      <Section title={t('Life phases')} sub={t('Compare times of your life: your own and the seasons')}>
-        <ul class="card slist" data-wohl-phases>
-          {#each phone.matches && !phasesAll ? phases.slice(0, 2) : phases as p (p.id)}
-            {@const r = phRows[p.id]}
-            <li class="srow wl-row" data-phase={p.id}>
-              <span class="sib purple"><Layers size={20} aria-hidden="true" /></span>
-              <span class="sm"><b>{p.name}</b><small>{dayLong(p.from)} – {dayLong(p.until)}</small>
-                <small>{r?.n ? t('Day score {m} · good days {g} % · {km} km', { m: f1(r.mean), g: r.goodShare, km: r.km }) : t('No day score in this time yet · {km} km', { km: r?.km ?? 0 })}{r?.top ? ` · ${t('often: {fact}', { fact: fact(r.top) })}` : ''}</small>
-              </span>
-              <span class="rowacts">
-                <button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: p.name })} onclick={() => openPhase(p)}><Pencil size={16} aria-hidden="true" /></button>
-                <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: p.name })} onclick={() => delPhase(p)}><Trash2 size={16} aria-hidden="true" /></button>
-              </span>
-            </li>
-          {/each}
-        </ul>
-        {#if phone.matches && !phasesAll && phases.length > 2}<button type="button" class="btn btn-link" onclick={() => (phasesAll = true)} data-phases-more>{t('Show all {n}', { n: phases.length })} ›</button>{/if}
-        <button type="button" class="btn wl-add" onclick={() => openPhase()} data-phase-add><Plus size={20} aria-hidden="true" />{t('Add phase')}</button>
-      </Section>
-
-      <!-- #252 Alleinsein, #257 Gutes Umplanen -->
-      <Section title={t('Alone and replanned')} sub={t('From the evening questions, both can be switched off')}>
-        <div class="card wl-box" data-wohl-alone>
-          <p class="wl-line"><User size={20} aria-hidden="true" /><span>{aloneN ? t('Time alone did you good: {m} of 10 on {n} days.', { m: f1(aloneMean), n: aloneN }) : t('Not answered yet: «Were you alone on purpose today?» comes in the evening check.')}{aloneLift ? ` ${t('Days alone: day score {a} instead of {b}.', { a: f1(aloneLift.with), b: f1(aloneLift.without) })}` : ''}</span></p>
-          <p class="wl-line"><Shuffle size={20} aria-hidden="true" /><span>{replans.length ? t('Replanning that was good:') : t('No good replanning noted yet. When it happens, it lands here.')}</span></p>
-          {#if replans.length}<ul class="wl-list">{#each replans as r (r.id)}<li><span>{dayLong(r.day)}{r.note ? ` · ${r.note}` : ''}</span></li>{/each}</ul>{/if}
-          <a class="btn" href="#/me/abfragen">{t('Switch questions on or off')}</a>
-        </div>
-      </Section>
+      {#if soon.length}
+        <!-- Noah 05.12.2026 «2a»: what still waits for days, in one block instead of three empty cards -->
+        <Section title={t('Coming soon')} sub={t('These show up by themselves once there are enough days')}>
+          <ul class="card slist" data-wohl-soon>
+            {#each soon as w (w.key)}
+              <li class="srow wl-row" data-soon={w.key}>
+                <span class="sib"><Hourglass size={20} aria-hidden="true" /></span>
+                <span class="sm"><b>{w.title}</b><small>{w.text}</small></span>
+              </li>
+            {/each}
+          </ul>
+        </Section>
+      {/if}
     </div>
 
     <div class="ich-side">
-      <!-- Idee 2: Wetter und gute Tage -->
-      <Section title={t('Weather and good days')} sub={t('The weather at home of the last 60 days next to your day score')}>
-        <div class="card wl-box" data-wohl-weather>
-          {#if wxRes.best}
-            <p class="wl-big"><Sun size={20} aria-hidden="true" /><b>{t('Your best days: {group} ({x} instead of {y})', { group: t(WX_LABEL[wxRes.best.key]), x: f1(wxRes.best.mean), y: f1(wxRes.all) })}</b></p>
-            <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{wxRes.groups.map((g) => `${t(g.label)}: ${f1(g.mean)} (${tn(g.n, '{n} day', '{n} days')})`).join(' · ')}. {t('Weather: Open-Meteo for your home place, else your evening answer.')}</p></details>
-          {:else if wxState === 'noplace' && !wxRes.n}
-            <p class="muted">{t('Set your home place under Me, then the app fetches the weather by itself.')}</p>
+      <!-- Idee 1: Glas der guten Momente -->
+      <Section title={t('Jar of good moments')} sub={low ? t('A lower day: three of your good moments') : t('Your notes of thanks and pride')}>
+        <div class="card wl-box" data-wohl-jar>
+          {#each jarNow as n (n.id)}
+            <p class="wl-jar"><span class="muted small">{dayLong(n.day)} · {n.kind === 'thanks' ? t('grateful') : t('proud')}</span><span>{n.text}</span></p>
           {:else}
-            <p class="muted">{t('Shows from 4 days in two kinds of weather with a day score.')}</p>
-          {/if}
+            <p class="muted">{t('Still empty. Write a word at «What are you grateful for today?» or «What are you a tiny bit proud of today?» and it lands here.')}</p>
+          {/each}
+          {#if jar.length > 3}<button type="button" class="btn wl-add" onclick={() => (seed = Math.random())} data-jar-again><Again size={20} aria-hidden="true" />{t('Show others')}</button>{/if}
+          {#if jar.length}<p class="muted small">{tn(jar.length, '{n} moment in the jar', '{n} moments in the jar')}</p>{/if}
         </div>
       </Section>
+
+      {#if aloneN >= MIN_DAYS || aloneLift || replans.length}
+        <!-- #252 Alleinsein, #257 Gutes Umplanen -->
+        <Section title={t('Alone and replanned')} sub={t('From the evening questions, both can be switched off')}>
+          <div class="card wl-box" data-wohl-alone>
+            <p class="wl-line"><User size={20} aria-hidden="true" /><span>{aloneN >= MIN_DAYS ? t('Time alone did you good: {m} of 10 on {n} days.', { m: f1(aloneMean), n: aloneN }) : t('Not answered yet: «Were you alone on purpose today?» comes in the evening check.')}{aloneLift ? ` ${t('Days alone: day score {a} instead of {b}.', { a: f1(aloneLift.with), b: f1(aloneLift.without) })}` : ''}</span></p>
+            <p class="wl-line"><Shuffle size={20} aria-hidden="true" /><span>{replans.length ? t('Replanning that was good:') : t('No good replanning noted yet. When it happens, it lands here.')}</span></p>
+            {#if replans.length}<ul class="wl-list">{#each replans as r (r.id)}<li><span>{dayLong(r.day)}{r.note ? ` · ${r.note}` : ''}</span></li>{/each}</ul>{/if}
+            <a class="btn" href="#/me/abfragen">{t('Switch questions on or off')}</a>
+          </div>
+        </Section>
+      {/if}
+
+      {#if wxRes.best}
+        <!-- Idee 2: Wetter und gute Tage -->
+        <Section title={t('Weather and good days')} sub={t('The weather at home of the last 60 days next to your day score')}>
+          <div class="card wl-box" data-wohl-weather>
+            {#if wxRes.best}
+              <p class="wl-big"><Sun size={20} aria-hidden="true" /><b>{t('Your best days: {group} ({x} instead of {y})', { group: t(WX_LABEL[wxRes.best.key]), x: f1(wxRes.best.mean), y: f1(wxRes.all) })}</b></p>
+              <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{wxRes.groups.map((g) => `${t(g.label)}: ${f1(g.mean)} (${tn(g.n, '{n} day', '{n} days')})`).join(' · ')}. {t('Weather: Open-Meteo for your home place, else your evening answer.')}</p></details>
+            {/if}
+          </div>
+        </Section>
+      {/if}
 
       <!-- #256 Überraschungen -->
       <Section title={t('Surprises this week')} sub={t('Far from your normal of the 30 days before')}>
@@ -589,106 +571,176 @@
         </ul>
       </Section>
 
-      <!-- #254 Gewünschte Mischung -->
-      <Section title={t('Wished mix')} sub={t('How your balance ring should look, ideally')}>
-        <div class="card wl-box wl-ring" data-wohl-wish>
-          {#if bal}
-            <svg viewBox="0 0 {R} {R}" width="180" height="180" role="img" aria-label={t('Your balance with the wished mix as a line')}>
-              {#each paths as p (p.key)}
-                <path d={p.bg} class="bg" />
-                {#if p.fg}<path d={p.fg} class="fg" />{/if}
-              {/each}
-              {#each arcs as a (a.key)}<path d={a.d} class="wish" data-wish={a.key} />{/each}
-            </svg>
-          {/if}
-          {#if gaps.length}
-            <p>{t('Furthest below your wish: {list}.', { list: gaps.map((g) => `${t(CAT[g.key].label)} (${g.value} / ${g.wish})`).join(', ') })}</p>
-          {:else if Object.keys(wish).length}
-            <p class="muted">{t('Your ring is close to your wish.')}</p>
-          {:else}
-            <p class="muted">{t('No wish yet. The line on the ring shows it once you set one.')}</p>
-          {/if}
-          <!-- Paket P4 (mockup E5): wished and lived per area, − / + change the wish -->
-          {#if bal}<MixBars cats={bal.cats} {wish} onwish={stepSave} />{/if}
-          <button type="button" class="btn" onclick={openWish} data-wish-edit><Target size={20} aria-hidden="true" />{Object.keys(wish).length ? t('Change wish') : t('Set wish')}</button>
-        </div>
-      </Section>
-
-      <!-- #250 Kurze Version -->
-      <Section title={t('Short and good')} sub={t('Every suggestion in 5, 20 or 60 minutes')}>
-        <div class="card wl-box" data-wohl-short>
-          <Seg full={false} small label={t('Time')} value={mins} onchange={(v) => (mins = v)} options={MINUTES.map((m) => ({ key: m, name: t('{n} min', { n: m }) }))} />
-          <ul class="wl-list">
-            {#each shortCats as k (k)}<li><Timer size={16} aria-hidden="true" /><span><b>{t(CAT[k].label)}</b> · {t(shortOf(k, mins))}</span></li>{/each}
-          </ul>
-          <p class="muted small">{t('The three areas lowest in your balance come first.')}</p>
-        </div>
-      </Section>
-
-      <!-- #253 Neuland -->
-      <Section title={t('Neuland {year}', { year })} sub={t('New places and things of the year')}>
-        <ul class="card slist" data-wohl-neuland>
-          {#each neuShown as x (x.id)}
-            <li class="srow">
-              <span class="sib done"><Compass size={20} aria-hidden="true" /></span>
-              <span class="sm"><b>{x.name}</b><small>{neuNote(x)}{dayLong(x.day)}{x.from === 'evening' ? ` · ${t('from your evening answer')}` : ''}</small></span>
-              {#if !x.auto}<span class="rowacts"><button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: x.name })} onclick={() => (nlEdit = { id: x.id, name: x.name })}><Pencil size={16} aria-hidden="true" /></button><button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: x.name })} onclick={() => delNeuland(x)}><Trash2 size={16} aria-hidden="true" /></button></span>{/if}
-            </li>
-          {:else}
-            <li class="srow"><span class="sm"><small>{t('Nothing new yet this year. An evening with «New» and a note lands here by itself.')}</small></span></li>
-          {/each}
-        </ul>
-        {#if neu.length > NEU_MAX}<button type="button" class="btn sm wl-add" onclick={() => (neuAll = !neuAll)} data-neuland-more>{neuAll ? t('Show fewer') : t('Show {n} more', { n: neu.length - NEU_MAX })}</button>{/if}
-        <button type="button" class="btn wl-add" onclick={() => (nlEdit = { name: '' })} data-neuland-add><Plus size={20} aria-hidden="true" />{t('Add Neuland')}</button>
-      </Section>
-
-      <!-- #79 Fotoalbum -->
-      <Section title={t('Photo album')} sub={t('Your own photo greets you on Today, another one each time')}>
-        <div class="card wl-box" data-wohl-album id="album">
-          {#if album.length}
-            <ul class="wl-album">
-              {#each album as p (p.id)}
-                <li>
-                  <img src={p.data} alt={p.name || t('Your photo')} />
+      <!-- Noah 05.12.2026 «1a»: what does not explain your good days sits in two closed groups; nothing moved away, every address stays -->
+      <Section fold title={t('Try out')} sub={t('Experiments, short versions, wished mix')} bind:open={grpTry} id="wl-grp-try">
+        <div class="wl-group" data-wohl-group="try">
+          <!-- #245 Kleine Experimente -->
+          <Section title={t('Small experiments')} sub={t('Try something for a few days and see what it does')}>
+            <div class="card wl-box" data-wohl-exp>
+              {#each running as r (r.x.id)}
+                <div class="wl-exp" data-exp={r.x.id}>
+                  <p class="wl-big"><FlaskConical size={20} aria-hidden="true" /><b>{expName(r.x)}</b></p>
+                  <p class="muted">{t('Day {d} of {n} · {k} done', { d: r.s.day, n: r.x.days, k: r.s.ticks })}</p>
+                  <label class="wl-switch"><input type="checkbox" checked={r.x.ticks.includes(today)} onchange={() => expSave((l) => tickExperiment(l, r.x.id, today))} /><span>{t('Done today')}</span></label>
+                  {#if r.x.fact}<p class="muted small">{t('The app also ticks a day by itself when it sees «{fact}».', { fact: fact(r.x.fact) })}</p>{/if}
                   <span class="wl-iacts">
-                    <button type="button" class="btn ic" aria-label={t('Caption')} onclick={() => (capEdit = { id: p.id, name: p.name ?? '' })}><Pencil size={16} aria-hidden="true" /></button>
-                    <button type="button" class="btn ic" aria-label={t('Remove photo')} onclick={() => delPhoto(p)}><Trash2 size={16} aria-hidden="true" /></button>
+                    <button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: expName(r.x) })} onclick={() => (expEdit = { id: r.x.id, name: expName(r.x) })}><Pencil size={16} aria-hidden="true" /></button>
+                    <button type="button" class="btn" onclick={() => expSave((l) => stopExperiment(l, r.x.id), t('Experiment ended.'))}>{t('End now')}</button>
+                  </span>
+                </div>
+              {/each}
+              {#if !running.length}
+                <p>{t('Suggestion for 7 days: {what}', { what: t(sugg.what) })}</p>
+                <div class="wl-acts">
+                  <button type="button" class="btn hi" onclick={() => openExp(sugg)} data-exp-suggest><FlaskConical size={20} aria-hidden="true" />{t('Try it')}</button>
+                  <button type="button" class="btn" onclick={() => openExp()} data-exp-own><Plus size={20} aria-hidden="true" />{t('Own experiment')}</button>
+                </div>
+              {:else}
+                <button type="button" class="btn wl-add" onclick={() => openExp()}><Plus size={20} aria-hidden="true" />{t('Another experiment')}</button>
+              {/if}
+              {#each finished as r (r.x.id)}
+                <div class="wl-done" data-exp-done={r.x.id}>
+                  <p><b>{expName(r.x)}</b> · <span class="muted">{t('ended')}</span></p>
+                  <p>{diffText(r.s)}</p>
+                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('{a} days of the experiment with a day score, {b} days before it with the same length. Ticks: {k}. Only an observation: many things change a day.', { a: r.s.during.n, b: r.s.before.n, k: r.s.ticks })}</p></details>
+                  <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: expName(r.x) })} onclick={() => expSave((l) => dropExperiment(l, r.x.id), t('«{name}» removed.', { name: expName(r.x) }))}><Trash2 size={16} aria-hidden="true" /></button>
+                </div>
+              {/each}
+            </div>
+          </Section>
+
+          <!-- #250 Kurze Version -->
+          <Section title={t('Short and good')} sub={t('Every suggestion in 5, 20 or 60 minutes')}>
+            <div class="card wl-box" data-wohl-short>
+              <Seg full={false} small label={t('Time')} value={mins} onchange={(v) => (mins = v)} options={MINUTES.map((m) => ({ key: m, name: t('{n} min', { n: m }) }))} />
+              <ul class="wl-list">
+                {#each shortCats as k (k)}<li><Timer size={16} aria-hidden="true" /><span><b>{t(CAT[k].label)}</b> · {t(shortOf(k, mins))}</span></li>{/each}
+              </ul>
+              <p class="muted small">{t('The three areas lowest in your balance come first.')}</p>
+            </div>
+          </Section>
+
+          <!-- #254 Gewünschte Mischung -->
+          <Section title={t('Wished mix')} sub={t('How your balance ring should look, ideally')}>
+            <div class="card wl-box wl-ring" data-wohl-wish>
+              {#if bal}
+                <svg viewBox="0 0 {R} {R}" width="180" height="180" role="img" aria-label={t('Your balance with the wished mix as a line')}>
+                  {#each paths as p (p.key)}
+                    <path d={p.bg} class="bg" />
+                    {#if p.fg}<path d={p.fg} class="fg" />{/if}
+                  {/each}
+                  {#each arcs as a (a.key)}<path d={a.d} class="wish" data-wish={a.key} />{/each}
+                </svg>
+              {/if}
+              {#if gaps.length}
+                <p>{t('Furthest below your wish: {list}.', { list: gaps.map((g) => `${t(CAT[g.key].label)} (${g.value} / ${g.wish})`).join(', ') })}</p>
+              {:else if Object.keys(wish).length}
+                <p class="muted">{t('Your ring is close to your wish.')}</p>
+              {:else}
+                <p class="muted">{t('No wish yet. The line on the ring shows it once you set one.')}</p>
+              {/if}
+              <!-- Paket P4 (mockup E5): wished and lived per area, − / + change the wish -->
+              {#if bal}<MixBars cats={bal.cats} {wish} onwish={stepSave} />{/if}
+              <button type="button" class="btn" onclick={openWish} data-wish-edit><Target size={20} aria-hidden="true" />{Object.keys(wish).length ? t('Change wish') : t('Set wish')}</button>
+            </div>
+          </Section>
+        </div>
+      </Section>
+
+      <Section fold title={t('My year')} sub={t('Neuland, life phases, photo album, season switch')} bind:open={grpYear} id="wl-grp-year">
+        <div class="wl-group" data-wohl-group="year">
+          <!-- #253 Neuland -->
+          <Section title={t('Neuland {year}', { year })} sub={t('New places and things of the year')}>
+            <ul class="card slist" data-wohl-neuland>
+              {#each neuShown as x (x.id)}
+                <li class="srow">
+                  <span class="sib done"><Compass size={20} aria-hidden="true" /></span>
+                  <span class="sm"><b>{x.name}</b><small>{neuNote(x)}{dayLong(x.day)}{x.from === 'evening' ? ` · ${t('from your evening answer')}` : ''}</small></span>
+                  {#if !x.auto}<span class="rowacts"><button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: x.name })} onclick={() => (nlEdit = { id: x.id, name: x.name })}><Pencil size={16} aria-hidden="true" /></button><button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: x.name })} onclick={() => delNeuland(x)}><Trash2 size={16} aria-hidden="true" /></button></span>{/if}
+                </li>
+              {:else}
+                <li class="srow"><span class="sm"><small>{t('Nothing new yet this year. An evening with «New» and a note lands here by itself.')}</small></span></li>
+              {/each}
+            </ul>
+            {#if neu.length > NEU_MAX}<button type="button" class="btn sm wl-add" onclick={() => (neuAll = !neuAll)} data-neuland-more>{neuAll ? t('Show fewer') : t('Show {n} more', { n: neu.length - NEU_MAX })}</button>{/if}
+            <button type="button" class="btn wl-add" onclick={() => (nlEdit = { name: '' })} data-neuland-add><Plus size={20} aria-hidden="true" />{t('Add Neuland')}</button>
+          </Section>
+
+          <!-- #255 Lebensphasen -->
+          <Section title={t('Life phases')} sub={t('Compare times of your life: your own and the seasons')}>
+            <ul class="card slist" data-wohl-phases>
+              {#each phone.matches && !phasesAll ? phases.slice(0, 2) : phases as p (p.id)}
+                {@const r = phRows[p.id]}
+                <li class="srow wl-row" data-phase={p.id}>
+                  <span class="sib purple"><Layers size={20} aria-hidden="true" /></span>
+                  <span class="sm"><b>{p.name}</b><small>{dayLong(p.from)} – {dayLong(p.until)}</small>
+                    <small>{r?.goodShare != null ? t('Day score {m} · good days {g} % · {km} km', { m: f1(r.mean), g: r.goodShare, km: r.km }) : phTooFew(r) ? tn(r.n, 'Only {n} day with a day score so far · {km} km', 'Only {n} days with a day score so far · {km} km', { km: r.km }) : t('No day score in this time yet · {km} km', { km: r?.km ?? 0 })}{r?.top ? ` · ${t('often: {fact}', { fact: fact(r.top) })}` : ''}</small>
+                  </span>
+                  <span class="rowacts">
+                    <button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: p.name })} onclick={() => openPhase(p)}><Pencil size={16} aria-hidden="true" /></button>
+                    <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: p.name })} onclick={() => delPhase(p)}><Trash2 size={16} aria-hidden="true" /></button>
                   </span>
                 </li>
               {/each}
             </ul>
-          {:else}
-            <p class="muted">{t('No photo yet. Add one and it greets you at the top of Today.')}</p>
-          {/if}
-          <PhotoPick onfile={addPhoto} {busy} has={album.length > 0} camera="Take photo" again="Another photo" />
-          {#if photoErr}<p class="err" role="alert">{photoErr}</p>{/if}
-          <label class="wl-switch"><input type="checkbox" checked={albumCfg.greet} onchange={(e) => save(ALBUM_KEY, { greet: e.currentTarget.checked })} /><span>{t('Show a photo on Today')}</span></label>
-          <p class="muted small">{t('The photos stay on this device and in your backup.')}</p>
-          <!-- P8: all photos of the app, by month and place -->
-          <a class="btn btn-link" href="#/me/album" data-wohl-album-all>{t('All photos in the photo album')} ›</a>
-        </div>
-      </Section>
+            {#if phone.matches && !phasesAll && phases.length > 2}<button type="button" class="btn btn-link" onclick={() => (phasesAll = true)} data-phases-more>{t('Show all {n}', { n: phases.length })} ›</button>{/if}
+            <button type="button" class="btn wl-add" onclick={() => openPhase()} data-phase-add><Plus size={20} aria-hidden="true" />{t('Add phase')}</button>
+          </Section>
 
-      <!-- #89 Saisonwechsel -->
-      <Section title={t('Season switch')} sub={sNow ? t('Now is the time: tick off what is done') : t('Next: {season}', { season: t(seasonPick === 'spring' ? 'Spring' : 'Autumn') })}>
-        <div class="card wl-box" data-wohl-season>
-          <Seg full={false} small label={t('Season')} value={seasonPick} onchange={(v) => (seasonPick = v)} options={SEASONS} />
-          <ul class="wl-season">
-            {#each sList.items as i, idx (i.id)}
-              {@const done = sDone.includes(i.id)}
-              <li class:done>
-                <label><input type="checkbox" checked={done} onchange={() => setSeason(tickSeason(season, seasonPick, year, i.id))} /><span>{itemName(i)}</span></label>
-                <span class="wl-iacts">
-                  <button type="button" class="btn ic" disabled={idx === 0} aria-label={t('Move up')} onclick={() => setSeason(moveSeasonItem(season, seasonPick, i.id, -1))}><ChevronUp size={16} aria-hidden="true" /></button>
-                  <button type="button" class="btn ic" disabled={idx === sList.items.length - 1} aria-label={t('Move down')} onclick={() => setSeason(moveSeasonItem(season, seasonPick, i.id, 1))}><ChevronDown size={16} aria-hidden="true" /></button>
-                  <button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: itemName(i) })} onclick={() => (sEdit = { id: i.id, name: itemName(i) })}><Pencil size={16} aria-hidden="true" /></button>
-                  <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: itemName(i) })} onclick={() => delSeasonItem(i)}><Trash2 size={16} aria-hidden="true" /></button>
-                </span>
-              </li>
-            {/each}
-          </ul>
-          <p class="muted small"><Check size={14} aria-hidden="true" /> {t('{a} of {b} done in {year}', { a: sDone.length, b: sList.items.length, year })}</p>
-          <button type="button" class="btn wl-add" onclick={() => (sEdit = { name: '' })} data-season-add><Plus size={20} aria-hidden="true" />{t('Add point')}</button>
+          <!-- #79 Fotoalbum -->
+          <Section title={t('Photo album')} sub={t('Your own photo greets you on Today, another one each time')}>
+            <div class="card wl-box" data-wohl-album id="album">
+              {#if album.length}
+                <ul class="wl-album">
+                  {#each album as p (p.id)}
+                    <li>
+                      <img src={p.data} alt={p.name || t('Your photo')} />
+                      <span class="wl-iacts">
+                        <button type="button" class="btn ic" aria-label={t('Caption')} onclick={() => (capEdit = { id: p.id, name: p.name ?? '' })}><Pencil size={16} aria-hidden="true" /></button>
+                        <button type="button" class="btn ic" aria-label={t('Remove photo')} onclick={() => delPhoto(p)}><Trash2 size={16} aria-hidden="true" /></button>
+                      </span>
+                    </li>
+                  {/each}
+                </ul>
+              {:else}
+                <p class="muted">{t('No photo yet. Add one and it greets you at the top of Today.')}</p>
+              {/if}
+              <PhotoPick onfile={addPhoto} {busy} has={album.length > 0} camera="Take photo" again="Another photo" />
+              {#if photoErr}<p class="err" role="alert">{photoErr}</p>{/if}
+              <label class="wl-switch"><input type="checkbox" checked={albumCfg.greet} onchange={(e) => save(ALBUM_KEY, { greet: e.currentTarget.checked })} /><span>{t('Show a photo on Today')}</span></label>
+              <p class="muted small">{t('The photos stay on this device and in your backup.')}</p>
+              <!-- P8: all photos of the app, by month and place -->
+              <a class="btn btn-link" href="#/me/album" data-wohl-album-all>{t('All photos in the photo album')} ›</a>
+            </div>
+          </Section>
+
+          <!-- #89 Saisonwechsel -->
+          <Section title={t('Season switch')} sub={sNow ? t('Now is the time: tick off what is done') : t('Next: {season}', { season: t(seasonPick === 'spring' ? 'Spring' : 'Autumn') })}>
+            <div class="card wl-box" data-wohl-season>
+              <div class="wl-seasonhead">
+                <Seg full={false} small label={t('Season')} value={seasonPick} onchange={(v) => (seasonPick = v)} options={SEASONS} />
+                <button type="button" class="btn sm" aria-pressed={sAdjust} onclick={() => (sAdjust = !sAdjust)} data-season-adjust>{sAdjust ? t('Done|season') : t('Adjust|season')}</button>
+              </div>
+              <ul class="wl-season">
+                {#each sList.items as i, idx (i.id)}
+                  {@const done = sDone.includes(i.id)}
+                  <li class:done>
+                    <label><input type="checkbox" checked={done} onchange={() => setSeason(tickSeason(season, seasonPick, year, i.id))} /><span>{itemName(i)}</span></label>
+                    {#if sAdjust}
+                      <span class="wl-iacts">
+                        <button type="button" class="btn ic" disabled={idx === 0} aria-label={t('Move up')} onclick={() => setSeason(moveSeasonItem(season, seasonPick, i.id, -1))}><ChevronUp size={16} aria-hidden="true" /></button>
+                        <button type="button" class="btn ic" disabled={idx === sList.items.length - 1} aria-label={t('Move down')} onclick={() => setSeason(moveSeasonItem(season, seasonPick, i.id, 1))}><ChevronDown size={16} aria-hidden="true" /></button>
+                        <button type="button" class="btn ic" aria-label={t('Rename «{name}»', { name: itemName(i) })} onclick={() => (sEdit = { id: i.id, name: itemName(i) })}><Pencil size={16} aria-hidden="true" /></button>
+                        <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: itemName(i) })} onclick={() => delSeasonItem(i)}><Trash2 size={16} aria-hidden="true" /></button>
+                      </span>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+              <p class="muted small"><Check size={14} aria-hidden="true" /> {t('{a} of {b} done in {year}', { a: sDone.length, b: sList.items.length, year })}</p>
+              {#if sAdjust}<button type="button" class="btn wl-add" onclick={() => (sEdit = { name: '' })} data-season-add><Plus size={20} aria-hidden="true" />{t('Add point')}</button>{/if}
+            </div>
+          </Section>
         </div>
       </Section>
     </div>
@@ -714,7 +766,7 @@
     <div class="hd"><h2 id="wl-exp-h" class="title">{t('Small experiment')}</h2><span class="muted">{t('voluntary, you can end it any time')}</span></div>
     <label class="wl-field"><span class="lbl">{t('What do you try?')}</span><input class="inp" type="text" maxlength="80" bind:value={expForm.what} /></label>
     <p class="muted small">{t('Or pick an idea:')}</p>
-    <div class="wl-ideas">{#each EXP_IDEAS.slice(0, 3) as i (i.what)}<button type="button" class="rv-chip" aria-pressed={expForm.what === t(i.what)} onclick={() => (expForm = { ...expForm, what: t(i.what), idea: i })}>{t(i.what)}</button>{/each}</div>
+    <div class="wl-ideas">{#each ideasFor({ noOutside }).slice(0, 3) as i (i.what)}<button type="button" class="rv-chip" aria-pressed={expForm.what === t(i.what)} onclick={() => (expForm = { ...expForm, what: t(i.what), idea: i })}>{t(i.what)}</button>{/each}</div>
     <Seg full={false} small label={t('How long?')} value={expForm.days} onchange={(v) => (expForm.days = v)} options={EXP_DAYS.map((d) => ({ key: d, name: tn(d, '{n} day', '{n} days') }))} />
     <div class="acts foot daumen-foot">
       <button type="submit" class="btn hi" disabled={!String(expForm.what ?? '').trim()}>{t('Start')}</button>
@@ -832,6 +884,11 @@
     display: flex;
     align-items: center;
   }
+  @media (pointer: coarse) {
+    .wl-how summary {
+      min-height: var(--tap); /* a finger needs the full height on a phone (Noah 05.12.2026) */
+    }
+  }
   .wl-how p,
   .wl-how span {
     margin: 4px 0 0;
@@ -852,6 +909,7 @@
   .wl-switch input {
     width: 20px;
     height: 20px;
+    flex: 0 0 auto;
   }
   .wl-ring {
     justify-items: center;
@@ -902,6 +960,19 @@
   .wl-season input {
     width: 20px;
     height: 20px;
+    flex: 0 0 auto; /* the box keeps its size when the text runs over two lines */
+  }
+  .wl-seasonhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wl-group {
+    display: grid;
+    gap: var(--sp-5);
+    padding-top: var(--sp-3);
   }
   .wl-season li.done span {
     color: var(--ink-2);
