@@ -1,6 +1,6 @@
 // «Position merken» and «Link auf den Abschnitt» (thread «Navigation ohne Sackgassen»): the pure parts.
 import { describe, it, expect } from 'vitest';
-import { remember, restartOf, restoreStep, keyOf } from '../src/lib/nav/scrollmem.js';
+import { remember, restartOf, restoreStep, keyOf, upValid, UP_MS, clampedByShrink } from '../src/lib/nav/scrollmem.js';
 import { atOf, atHref } from '../src/lib/nav/at.js';
 
 describe('remember: the kept positions', () => {
@@ -73,5 +73,26 @@ describe('keyOf: the app opened from the icon has no address', () => {
     expect(keyOf(undefined)).toBe('#/');
     expect(keyOf('#/')).toBe('#/');
     expect(keyOf('#/week')).toBe('#/week');
+  });
+});
+
+describe('upValid: a click on a link that leads one step up counts for the page that opens right after', () => {
+  it('counts within a moment, not later, not without a click', () => {
+    expect(upValid(1000, 1000 + 50)).toBe(true);
+    expect(upValid(1000, 1000 + UP_MS - 1)).toBe(true);
+    expect(upValid(1000, 1000 + UP_MS)).toBe(false);
+    expect(upValid(0, 5000)).toBe(false);
+    expect(upValid(2000, 1000)).toBe(false);
+  });
+});
+
+describe('clampedByShrink: a position the browser moved because the page got shorter is not kept', () => {
+  it('is skipped when the page is shorter and the place is higher', () => {
+    expect(clampedByShrink({ lastSh: 3612, lastY: 900, sh: 2905, y: 765 })).toBe(true);
+  });
+  it('counts a scroll by the person on the same page, a taller page and the first look', () => {
+    expect(clampedByShrink({ lastSh: 3612, lastY: 900, sh: 3612, y: 400 })).toBe(false);
+    expect(clampedByShrink({ lastSh: 3000, lastY: 900, sh: 3612, y: 950 })).toBe(false);
+    expect(clampedByShrink({ lastSh: 0, lastY: 0, sh: 2905, y: 765 })).toBe(false);
   });
 });

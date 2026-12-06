@@ -102,3 +102,35 @@ test('die App vom Symbol (Adresse ohne #) merkt sich die Stelle von Heute: Zurü
   const y1 = await scrollY(page);
   expect(Math.abs(y1 - y0), `Zurück landet bei ${y1} statt bei ${y0}`).toBeLessThan(120);
 });
+
+test('der Link «Zurueck» der Pfadzeile oeffnet die Seite an der Stelle, an der man war, nicht oben', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./?test#/me');
+  await ready(page);
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(2000);
+  await settled(page, height);
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(800);
+  const y0 = await scrollY(page);
+  // a step forward: a page below Ich (a new entry, opens at the top)
+  await page.evaluate(() => {
+    location.hash = '#/me/news';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+  const up = page.locator('[data-pfadzeile] a[href="#/me"]').first();
+  await expect(up).toBeVisible();
+  await up.click();
+  await expect(page).toHaveURL(/#\/me$/);
+  await settled(page, scrollY);
+  const y1 = await scrollY(page);
+  expect(Math.abs(y1 - y0), `der Link nach oben landet bei ${y1} statt bei ${y0}`).toBeLessThan(120);
+  // a fresh forward link to the same page still opens at the top
+  await page.evaluate(() => {
+    location.hash = '#/me/news';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await page.evaluate(() => {
+    location.hash = '#/me';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+});
