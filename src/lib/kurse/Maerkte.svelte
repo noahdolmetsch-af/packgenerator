@@ -20,6 +20,7 @@
   import Zeitraum from './Zeitraum.svelte';
   import TitelSheet from './TitelSheet.svelte';
   import Linien from './Linien.svelte';
+  import Entdecken from './Entdecken.svelte';
   import { aufHundert, umschalten, MAX_LINIEN } from './vergleich.js';
   import { ladeReihe } from './laden.js';
   import { verglichenMit } from './rechnen.js';
@@ -153,6 +154,15 @@
       name,
     });
   }
+  /** «Discover new titles»: a tap adds a suggestion to the list (Undo for a few seconds). */
+  async function entdeckeAdd({ name, symbol, art, gruppe }) {
+    const prev = st;
+    const r = neuerTitel(st, { name, symbol, art, gruppe });
+    if (r.error) return;
+    await save(r.state);
+    offerDone(t('"{name}" added.', { name: name || symbol }), () => save(prev));
+    lade();
+  }
   async function bringBack() {
     const prev = st;
     await save(ergaenzeVorschlaege(st));
@@ -249,6 +259,7 @@
     {#if view.length > 1 || view.some((g) => g.id)}
       <p class="muted small">{t('Groups and titles are suggestions: rename, move or delete them as you like.')}</p>
     {/if}
+    <Entdecken state={st} onadd={entdeckeAdd} />
     {#if fehlend}
       <button type="button" class="btn" onclick={bringBack} data-vorschlaege><RotateCcw size={16} aria-hidden="true" /> {t('Bring back the suggestions')}</button>
     {/if}

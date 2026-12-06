@@ -10,7 +10,7 @@
    * only what the person wrote down and the prices of the day before. reihen: what the page has loaded (gold, usdchf, smi).
    */
   import { onMount, untrack } from 'svelte';
-  import { Plus, Briefcase, Pencil, Trash2, ArrowUp, ArrowDown, Download } from '@lucide/svelte';
+  import { Plus, Briefcase, Pencil, Trash2, ArrowUp, ArrowDown, Download, FileUp, Copy, FileDown, RotateCcw } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import Seg from '../ui/Seg.svelte';
   import MoreActions from '../ui/MoreActions.svelte';
@@ -22,16 +22,26 @@
   import { localDay } from '../localday.js';
   import DepotSheet from './DepotSheet.svelte';
   import EintragSheet from './EintragSheet.svelte';
+  import ListeSheet from './ListeSheet.svelte';
+  import KopieSheet from './KopieSheet.svelte';
+  import DepotVergleich from './DepotVergleich.svelte';
+  import Kosten from './Kosten.svelte';
+  import WunschIndex from './WunschIndex.svelte';
+  import { wunschDepot } from './wunsch.js';
   import Verteilung from './Verteilung.svelte';
   import { meldung } from './meldungen.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import {
-    JOURNAL_KEY, GOLD, lies, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, neuerEintrag, aendereEintrag, loescheEintrag, geordnet, rechne, bewerteRechnung, symbole, uebernehmen,
+    JOURNAL_KEY, GOLD, lies, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, neuerEintrag, aendereEintrag, loescheEintrag, geordnet, rechne, kasse as kasseVon, kopiereDepot, exportListe, setzeDepotZurueck, leseListe, uebernimmListe, BEISPIEL, hatBeispiel, beispielDepot, bewerteRechnung, symbole, uebernehmen,
   } from './journal.js';
-  import { ladeJournalPreise, preiseChf, titelText } from './preise.js';
+  import { ladeJournalPreise, ladeTitelReihe, preiseChf, schlussAm, titelText } from './preise.js';
   import { zahl, anzahl, vorzeichen, tagKurz } from './format.js';
+  import { reihenId } from './maerkte.js';
+  import { addDays } from './rechnen.js';
 
-  let { reihen = {}, goldChf = [] } = $props();
+  // modus 'wunsch': the tab «Wish list» (Noah 30.11.2026 «1b»): only the example portfolio, with the index comparison below it
+  let { reihen = {}, goldChf = [], modus = '' } = $props();
+  const wunsch = $derived(modus === 'wunsch');
 
   let jr = $state.raw(lies(null));
   let best = $state.raw(liesBestand(null));
@@ -40,14 +50,19 @@
   let gewaehlt = $state('');
   let depotEdit = $state.raw(null); // { depot } to change, { neu: true } to add
   let eintragEdit = $state.raw(null); // { eintrag } to change, { neu: true } to add
+  let listeOffen = $state(false);
+  let kopieOffen = $state.raw(null); // the portfolio to copy
   let depotLoeschen = $state.raw(null);
 
   const basis = $derived({ ...extra, ...reihen });
-  const depot = $derived(jr.depots.find((d) => d.id === gewaehlt) ?? jr.depots[0] ?? null);
+  const depot = $derived(wunsch ? wunschDepot(jr) : (jr.depots.find((d) => d.id === gewaehlt) ?? jr.depots[0] ?? null));
   const rechnung = $derived(depot ? rechne(depot.eintraege) : null);
   const titel = $derived(depot ? Object.keys(rechnung.positionen) : []);
   const preise = $derived(preiseChf(titel, basis));
   const wert = $derived(rechnung ? bewerteRechnung(rechnung, preise) : null);
+  const kasse = $derived(depot && rechnung ? kasseVon(depot, rechnung) : null);
+  // value of everything: the cash and the positions; null while a held title has no price
+  const gesamtWert = $derived(kasse == null || !wert || wert.fehlt.length ? null : kasse + wert.wert);
   const eintraege = $derived(depot ? geordnet(depot.eintraege).reverse() : []);
   // «My numbers» positions that are not in the journal yet (a position by hand has no pieces: nothing to take over)
   const alleEintraege = $derived(jr.depots.flatMap((d) => d.eintraege));
@@ -95,6 +110,35 @@
     offerDone(e.depot ? t('Saved.') : t('Portfolio added.'), () => persist(prev));
     return '';
   }
+  // the positions as a list for «Read in a list»: a file on the device, nothing is sent anywhere
+  function exportiere(d) {
+    const text = exportListe(d);
+    if (!text) return offerDone(t('Nothing is held here, so there is nothing to export.'));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.download = `${d.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'depot'}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    offerDone(t('Exported as a list: {n} titles.', { n: text.trim().split('\n').length - 1 }));
+  }
+  async function setzeZurueck(d) {
+    const name = d.name;
+    if ((await askDelete({ title: t('Reset «{name}»?', { name }), text: t('All entries go; the name and the start capital stay. You can undo this for a few seconds.'), label: t('Reset') })) !== 'delete') return;
+    const prev = jr;
+    const r = setzeDepotZurueck(jr, d.id);
+    if (r.error) return offerDone(meldung(r.error));
+    await persist(r.state);
+    offerDone(t('"{name}" is reset.', { name }), () => persist(prev));
+  }
+  async function kopiere(d) {
+    const prev = jr;
+    const r = kopiereDepot(jr, kopieOffen.id, d);
+    if (r.error) return r.error === 'name' ? meldung('name') : meldung(r.error);
+    await persist(r.state);
+    gewaehlt = r.depot.id;
+    offerDone(t('Copied: "{name}".', { name: r.depot.name }), () => persist(prev));
+    return '';
+  }
   function frageDepotLoeschen(d) {
     depotLoeschen = d;
   }
@@ -107,6 +151,15 @@
   }
 
   // ---- entries
+  // the close of a title on a day (the series of the title and its rate are fetched when missing)
+  async function kursAm(key, tag) {
+    let b = basis;
+    if (key !== GOLD && !b[reihenId(key)]) {
+      b = await ladeTitelReihe(key, b);
+      extra = { ...extra, ...b };
+    }
+    return schlussAm(key, tag, b);
+  }
   const zuvielText = (gehalten) => t('You hold {n} at that day, so this sale is too big. Write the buy first, or a smaller amount.', { n: anzahl(gehalten, 4) });
   async function saveEintrag(d) {
     const e = eintragEdit;
@@ -131,6 +184,47 @@
       text: t('"{name}" deleted.', { name }),
       name,
     });
+  }
+
+  // ---- the example portfolio: invented pieces, bought on a day some weeks back at that day's close
+  let beispielBusy = $state(false);
+  async function legBeispielAn() {
+    if (beispielBusy) return;
+    beispielBusy = true;
+    try {
+      const tag = addDays(localDay(), -BEISPIEL.tage);
+      const zeilen = [];
+      for (const z of leseListe(BEISPIEL.liste).zeilen) zeilen.push({ ...z, preis: (await kursAm(z.titel, tag).catch(() => null))?.preis ?? null });
+      const prev = jr;
+      const r = beispielDepot(jr, wunsch ? t('Wish list') : t('Example portfolio'), zeilen, tag);
+      if (r.error === 'leer') return offerDone(t('The prices did not come. Try again in a moment.'));
+      if (r.error) return offerDone(meldung(r.error));
+      await persist(r.state);
+      gewaehlt = r.depot.id;
+      offerDone(t('Example portfolio added: made-up pieces, bought {n} days ago at the close of that day.', { n: BEISPIEL.tage }), () => persist(prev));
+    } finally {
+      beispielBusy = false;
+    }
+  }
+
+  // ---- a list read in (title;pieces;price;fee)
+  async function leseEin(text, tag) {
+    const { zeilen } = leseListe(text);
+    if (!zeilen.length) return meldung('liste');
+    // the lines without a price get the close of the day (one title after the other: the service is asked for each symbol once)
+    const mitPreis = [];
+    for (const z of zeilen) {
+      if (z.preis) mitPreis.push(z);
+      else mitPreis.push({ ...z, preis: (await kursAm(z.titel, tag).catch(() => null))?.preis ?? null });
+    }
+    const prev = jr;
+    const r = uebernimmListe(jr, depot.id, mitPreis, tag);
+    if (r.error) return meldung(r.error);
+    if (!r.neu) return t('Nothing new was read in: {n} titles were already there or have no price.', { n: r.schon.length + r.ohnePreis.length });
+    await persist(r.state);
+    const rest = r.schon.length + r.ohnePreis.length;
+    offerDone(rest ? t('Read in: {n} entries; {m} left out (already there or no price).', { n: r.neu, m: rest }) : t('Read in: {n} entries.', { n: r.neu }), () => persist(prev));
+    return '';
   }
 
   // ---- take over «My numbers»
@@ -163,19 +257,30 @@
 
 {#if !geladen}
   <p class="muted" role="status">{t('Loading …')}</p>
+{:else if !depot && wunsch}
+  <Empty
+    icon={Briefcase}
+    title={t('No wish list yet')}
+    text={t('Your wish list is a practice portfolio with made-up pieces of well-known titles and a start capital. Kursblick follows what would have happened and compares it with the index.')}
+    action={{ label: t('Create the wish list'), onclick: legBeispielAn }}
+  />
 {:else if !depot}
   <Empty
     icon={Briefcase}
     title={t('No portfolio yet')}
     text={t('Write down your buys and sales and Kursblick follows them: value, average price and profit. You can also make up a practice portfolio to follow what would have happened.')}
     action={{ label: t('Add a portfolio'), onclick: () => (depotEdit = { neu: true }) }}
+    action2={{ label: t('Try an example portfolio'), onclick: legBeispielAn }}
   />
   {@render uebernahme()}
 {:else}
+  {#if !wunsch}
   <div class="p-depots" data-depots>
     <Seg label={t('Portfolio')} value={depot.id} options={jr.depots.map((d) => ({ key: d.id, name: d.art === 'uebung' ? `${d.name} · ${t('Practice')}` : d.name }))} onchange={(k) => (gewaehlt = k)} />
     <button type="button" class="btn" onclick={() => (depotEdit = { neu: true })} data-depot-neu><Plus size={16} aria-hidden="true" /> {t('Portfolio')}</button>
+    {#if !hatBeispiel(jr)}<button type="button" class="btn" onclick={legBeispielAn} disabled={beispielBusy} data-beispiel-neu>{t('Example portfolio')}</button>{/if}
   </div>
+  {/if}
 
   <section class="card p-karte" data-depot={depot.id}>
     <div class="p-kopf">
@@ -186,6 +291,9 @@
         label={t('More for {what}', { what: depot.name })}
         actions={[
           { name: t('Change'), explain: t('name or kind'), icon: Pencil, run: () => (depotEdit = { depot }) },
+          { name: t('Copy'), explain: t('with all entries or up to a day'), icon: Copy, run: () => (kopieOffen = depot) },
+          { name: t('Export as list'), explain: t('a file with your positions'), icon: FileDown, run: () => exportiere(depot) },
+          { name: t('Reset'), explain: t('removes all entries, keeps the start capital'), icon: RotateCcw, run: () => setzeZurueck(depot) },
           ...(jr.depots[0]?.id !== depot.id ? [{ name: t('Up'), explain: t('one place up in the list'), icon: ArrowUp, run: () => persist(schiebeDepot(jr, depot.id, -1)) }] : []),
           ...(jr.depots.at(-1)?.id !== depot.id ? [{ name: t('Down'), explain: t('one place down in the list'), icon: ArrowDown, run: () => persist(schiebeDepot(jr, depot.id, 1)) }] : []),
           { name: t('Delete'), explain: t('asks where the entries go'), icon: Trash2, run: () => frageDepotLoeschen(depot) },
@@ -194,10 +302,20 @@
     </div>
     {#if depot.art === 'uebung'}<p class="muted small">{t('This portfolio is made up: it never counts for your whole picture, your goals or your rules.')}</p>{/if}
 
+    {#if kasse != null}
+      <p class="big num" data-gesamtwert>{gesamtWert == null ? '–' : chf(gesamtWert)}</p>
+      <dl class="rech" data-start>
+        <div><dt>{t('Start capital')}</dt><dd class="num">{chf(depot.start)}</dd></div>
+        <div><dt>{t('Cash')}</dt><dd class="num {kasse < 0 ? 'down' : ''}" data-kasse>{chf(kasse)}</dd></div>
+        <div><dt>{t('Positions now')}</dt><dd class="num" data-wert>{wert?.fehlt.length ? '–' : chf(wert?.wert ?? 0)}</dd></div>
+        <div class="sum"><dt>{t('Change since the start')}</dt><dd class="num {tone(gesamtWert == null ? 0 : gesamtWert - depot.start)}" data-seit-start>{gesamtWert == null ? '–' : `${vorzeichen(gesamtWert - depot.start, 0)} CHF · ${pctText(((gesamtWert - depot.start) / depot.start) * 100)}`}</dd></div>
+      </dl>
+      {#if kasse < 0}<p class="muted small warn" data-kasse-minus>{t('You bought for more than the start capital: the cash is below zero. Nothing is blocked; change the start capital or the entries if that is not what you meant.')}</p>{/if}
+    {/if}
     {#if !depot.eintraege.length}
       <p class="muted" data-depot-leer>{t('Nothing written down here yet. Write down a buy and the value and the profit show.')}</p>
     {:else}
-      <p class="big num" data-wert>{wert.fehlt.length ? '–' : chf(wert.wert)}</p>
+      {#if kasse == null}<p class="big num" data-wert>{wert.fehlt.length ? '–' : chf(wert.wert)}</p>{/if}
       <dl class="rech">
         <div><dt>{t('Paid in total')}</dt><dd class="num">{chf(wert.eingesetzt)}</dd></div>
         {#if wert.erloes}<div><dt>{t('Received from sales')}</dt><dd class="num">{chf(wert.erloes)}</dd></div>{/if}
@@ -226,10 +344,19 @@
     </section>
   {/if}
 
+  {#if wunsch}<WunschIndex {depot} {basis} />{/if}
+
+  <Kosten {depot} />
+
+  {#if jr.depots.length > 1 && !wunsch}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
+
   <section class="card p-karte" data-journal>
     <div class="p-kopf">
       <h2>{t('Journal')}</h2>
-      <button type="button" class="btn hi" onclick={() => (eintragEdit = { neu: true })} data-eintrag-neu><Plus size={16} aria-hidden="true" /> {t('Write down')}</button>
+      <div class="p-knoepfe">
+        <button type="button" class="btn" onclick={() => (listeOffen = true)} data-liste-neu><FileUp size={16} aria-hidden="true" /> {t('Read in a list')}</button>
+        <button type="button" class="btn hi" onclick={() => (eintragEdit = { neu: true })} data-eintrag-neu><Plus size={16} aria-hidden="true" /> {t('Write down')}</button>
+      </div>
     </div>
     {#if !eintraege.length}
       <p class="muted">{t('Every buy, sale, dividend and split you write down shows here, the newest first.')}</p>
@@ -260,17 +387,23 @@
   {@render uebernahme()}
 {/if}
 
-{#if geladen}
+{#if geladen && !wunsch}
   <Verteilung {jr} {basis} {goldChf} />
 {/if}
 
-<p class="muted small hinweis" data-hinweis>{t('Only what you wrote down and the prices of the day before. Nothing here predicts a price and nothing is investment advice. Everything stays on your devices.')}</p>
+<p class="muted small hinweis" data-hinweis>{t('Only what you wrote down and the prices of the day before. No forecast, no investment advice. Everything stays on your devices.')}</p>
 
 {#if depotEdit}
   <DepotSheet depot={depotEdit.depot ?? null} onsave={saveDepot} onclose={() => (depotEdit = null)} />
 {/if}
 {#if eintragEdit && depot}
-  <EintragSheet eintrag={eintragEdit.eintrag ?? null} titel={GOLD} {vorschlaege} onsave={saveEintrag} onclose={() => (eintragEdit = null)} />
+  <EintragSheet eintrag={eintragEdit.eintrag ?? null} titel={GOLD} {vorschlaege} kurs={kursAm} onsave={saveEintrag} onclose={() => (eintragEdit = null)} />
+{/if}
+{#if kopieOffen}
+  <KopieSheet depot={kopieOffen} onsave={kopiere} onclose={() => (kopieOffen = null)} />
+{/if}
+{#if listeOffen && depot}
+  <ListeSheet onsave={leseEin} onclose={() => (listeOffen = false)} />
 {/if}
 {#if depotLoeschen}
   <GroupDeleteSheet
@@ -332,6 +465,12 @@
     background: var(--accent-soft);
     font-size: var(--fs-small);
     font-weight: 400;
+  }
+  .p-knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    justify-content: flex-end;
   }
   .warn {
     color: var(--warn);
