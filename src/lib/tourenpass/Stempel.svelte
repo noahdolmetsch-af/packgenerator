@@ -27,6 +27,7 @@
   }
   .ring {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* a long place name breaks inside the ring instead of making the column as wide as the word */
     gap: 2px;
     justify-items: center;
     align-content: center;
@@ -43,6 +44,7 @@
     overflow: hidden;
   }
   .pl {
+    min-width: 0;
     max-width: 100%;
     font: 700 var(--fs-small) / 1.15 var(--font-body);
     overflow-wrap: break-word;
@@ -59,13 +61,14 @@
     font-size: var(--fs-tiny);
   }
   @keyframes stamp-down {
+    /* it comes down from a little above and a little bigger; a bigger start (1.35) pushed the stamp of the right column past the screen edge for the length of the press (nightly «Langes Wort») */
     from {
       opacity: 0;
-      transform: rotate(var(--turn, 0deg)) scale(1.35);
+      transform: translateY(-12px) rotate(var(--turn, 0deg)) scale(1.06);
     }
     60% {
       opacity: 1;
-      transform: rotate(var(--turn, 0deg)) scale(0.96);
+      transform: translateY(0) rotate(var(--turn, 0deg)) scale(0.97);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
