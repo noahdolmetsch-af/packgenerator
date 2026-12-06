@@ -75,7 +75,7 @@ test('72 km jump: rides outside the app, a smaller number is a typo first', asyn
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#/');
   await page.locator('[data-pins-tile] [data-pins-all]').click();
-  await page.locator('[data-fav-all] [data-fav-row="km"] .fa-go').click();
+  await page.locator('[data-fav-all] [data-fav-row="km"] .fl-go').click();
   const km = page.getByRole('dialog', { name: T('Log km') });
   const pick = km.locator('select').first();
   if (await pick.count()) await pick.selectOption(BIKE.id);
@@ -95,7 +95,7 @@ test('72 km jump: rides outside the app, a smaller number is a typo first', asyn
   // fewer km: «Tippfehler» is chosen first, nothing is saved, the km window stays open to type again
   await expect(km).toBeHidden();
   await page.locator('[data-pins-tile] [data-pins-all]').click();
-  await page.locator('[data-fav-all] [data-fav-row="km"] .fa-go').click();
+  await page.locator('[data-fav-all] [data-fav-row="km"] .fl-go').click();
   if (await pick.count()) await pick.selectOption(BIKE.id);
   await km.getByLabel(T('km on the counter')).fill('280');
   // since the Tippfehler-Frage (PR 1833): leaving the field shows «Meintest du 2'800 km?» under it and moves the button down.

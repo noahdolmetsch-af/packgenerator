@@ -48,8 +48,8 @@ describe('Quick Links usage', () => {
     expect(stalePins(u, s, day(30))).not.toContain(id);
     expect(stalePins({ ...u, keep: { [s.pins[1].id]: day(30) } }, s, day(40))).not.toContain(s.pins[1].id);
     s = addView(s, '#/calendar', 'Kalender', '', day(20));
-    expect(stalePins(u, s, day(40))).not.toContain(s.pins.at(-1).id);
-    expect(pinsAt(s, '#/calendar?x=1')).toEqual([s.pins.at(-1).id]);
+    expect(stalePins(u, s, day(40))).not.toContain(s.pins[0].id); // a new pin stands first and counts from its day
+    expect(pinsAt(s, '#/calendar?x=1')).toEqual([s.pins[0].id]);
   });
 
   it('the search lists the last five pages without the one you are on; forgetting clears the list and the counts', () => {

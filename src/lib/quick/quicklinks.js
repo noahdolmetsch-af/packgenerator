@@ -5,9 +5,8 @@
  *
  * Every pin points at a function of the catalogue (features.js); a tap goes there (goFeature).
  * Step 3 (Noah «18a»): a pin can also hold a view, a page with its filter (`href`, `title` as shown then).
- * Noah «13»: a phone and a computer keep their own pins (one settings record each, both in the backup
- * and synced, so a second phone shows the same pins as the first). «Take over from the other device»
- * copies the other record.
+ * Noah «13» (replaced 06.12.2026 «3a»): a phone and a computer keep one list together (`QUICK_ALL`, in the backup and synced).
+ * The order of the list is the order of `pins`: a new favourite stands first (Noah «1a»); a group is only a label and a filter (Noah «2a»).
  *
  * Group and pin names: a suggested group keeps its English key in `std` and is shown through t();
  * a name the person typed sits in `name` and is never translated (app rule «Gruppen überall»).
@@ -15,7 +14,13 @@
  */
 import { FEATURE } from '../features.js';
 
-/** The record of each kind of device in the settings table. */
+/**
+ * «Favoriten verlässlich» (Noah «1a 2a 3a 4a 5a» 06.12.2026, `docs/decisions/favoriten-verlaesslich.md`): ONE list for the phone and the computer,
+ * in one settings record. The two records of the earlier versions (`QUICK_KEYS`) stay where they are (the backup of an older version holds only
+ * those); as long as the shared record does not exist, both are read as one (`quickFrom`) and the first save writes it.
+ */
+export const QUICK_ALL = 'quickLinks.all';
+/** The two records of the earlier versions, one per kind of device (read only, for the first merge). */
 export const QUICK_KEYS = { phone: 'quickLinks.phone', computer: 'quickLinks.computer' };
 
 /** Noah «4a»; «Schnell öffnen» on Heute (Noah 01.11.2026 «4a»): about a dozen favourites from the 400 functions, by situation (English keys of the group names). */
@@ -68,6 +73,29 @@ export function cleanQuick(raw) {
   return { groups, pins };
 }
 
+const keyOf = (p) => (p.feature ? `f:${p.feature}` : `v:${p.href}`);
+/**
+ * Two lists as one (the phone and the computer of the earlier versions): everything of `a` as it is, then what only `b` has (a function or a view
+ * counts once, however it was pinned). Groups by their id. Pure, and the same whichever device computes it, as long as `a` and `b` are in the same order.
+ */
+export function mergeQuick(a, b) {
+  const groups = [...a.groups, ...b.groups.filter((g) => !a.groups.some((x) => x.id === g.id))];
+  const have = new Set(a.pins.map(keyOf));
+  const ids = new Set(a.pins.map((p) => p.id));
+  const extra = b.pins.filter((p) => !have.has(keyOf(p))).map((p) => (ids.has(p.id) ? { ...p, id: `${p.id}-2` } : p));
+  return cleanQuick({ groups, pins: [...a.pins, ...extra] });
+}
+
+/**
+ * The list as the app reads it: the shared record when it exists, else the two old records as one (the computer's first, so both devices
+ * compute the same), else the suggestions. rows: { all, computer, phone } = the stored values (undefined when missing).
+ */
+export function quickFrom({ all, computer, phone } = {}) {
+  if (all) return cleanQuick(all);
+  const old = [computer, phone].filter(Boolean).map(cleanQuick);
+  return old.length ? old.reduce(mergeQuick) : starter();
+}
+
 /** The shown name of a group (tr: t()); a typed name is never translated. '' is «Without a group». */
 export const groupLabel = (g, tr = (s) => s) => (g ? g.name || tr(g.std) : tr('Without a group|quick'));
 /** A pin of a view: an address of the app (no outside link). */
@@ -80,24 +108,31 @@ export const pinsIn = (s, gid) => s.pins.filter((p) => p.group === gid);
 /** Is a function pinned already? */
 export const isPinned = (s, feature) => !!feature && s.pins.some((p) => p.feature === feature);
 
+/** The groups that hold pins, as filter chips: [{ id ('' = without a group), count }], yours in order, «Without a group» last. */
+export function groupChips(s) {
+  return [...s.groups.map((g) => ({ id: g.id, count: pinsIn(s, g.id).length })), { id: '', count: pinsIn(s, '').length }].filter((c) => c.count > 0);
+}
+/** The pins a filter shows: `null` = all of them, else the pins of that group ('' = without a group). */
+export const pinsFor = (s, filter) => (filter == null ? flatPins(s) : pinsIn(s, filter));
+
 /** The groups as the page shows them: yours in order, «Without a group» last when it holds pins. */
 export function shownGroups(s) {
   return [...s.groups, ...(pinsIn(s, '').length ? [null] : [])];
 }
 
-/** Pin a function into a group (at its end). Already pinned: nothing changes. */
+/** Pin a function (as the first of the list; `gid`: a group, '' = without a group). Already pinned: nothing changes. */
 export function addPin(s, feature, gid = '', at = null) {
   if (!FEATURE[feature] || isPinned(s, feature)) return s;
   const group = gid === '' || s.groups.some((g) => g.id === gid) ? gid : '';
-  return { ...s, pins: [...s.pins, { id: newId('p'), feature, group, name: '', note: '', ...(at ? { at } : {}) }] };
+  return { ...s, pins: [{ id: newId('p'), feature, group, name: '', note: '', ...(at ? { at } : {}) }, ...s.pins] };
 }
 /** Is this view (address with its filter) pinned? */
 export const isViewPinned = (s, href) => s.pins.some((p) => !p.feature && p.href === href);
-/** Pin a view: the address with its filter and the title it shows. Already pinned: nothing changes. */
+/** Pin a view: the address with its filter and the title it shows (as the first of the list). Already pinned: nothing changes. */
 export function addView(s, href, title, gid = '', at = null) {
   if (!isView({ href }) || isViewPinned(s, href)) return s;
   const group = gid === '' || s.groups.some((g) => g.id === gid) ? gid : '';
-  return { ...s, pins: [...s.pins, { id: newId('v'), feature: '', href, title: str(title, 80), group, name: '', note: '', ...(at ? { at } : {}) }] };
+  return { ...s, pins: [{ id: newId('v'), feature: '', href, title: str(title, 80), group, name: '', note: '', ...(at ? { at } : {}) }, ...s.pins] };
 }
 export const removeView = (s, href) => ({ ...s, pins: s.pins.filter((p) => p.feature || p.href !== href) });
 export const removePin = (s, id) => ({ ...s, pins: s.pins.filter((p) => p.id !== id) });
@@ -162,20 +197,14 @@ export function findForPin(all, q, tr = (s) => s) {
   });
 }
 
-/** All pins in the order the person sees them: the groups in order, then the pins without a group (tile «Open quickly» on Heute). */
-export const flatPins = (s) => [...s.groups.flatMap((g) => pinsIn(s, g.id)), ...pinsIn(s, '')];
+/** All pins in the order the person sees them: the order of the list (a new favourite first). A group is a label, it does not change the order. */
+export const flatPins = (s) => [...s.pins];
 
-/** Move a pin to the place `to` of the flat list (the tile on Heute shows one list; the pin keeps or takes the group of its new neighbour). */
+/** Move a pin to the place `to` of the list (Heute and the page show the same list; the pin keeps its group). */
 export function moveFlat(s, from, to) {
-  const flat = flatPins(s);
-  if (from === to || from < 0 || to < 0 || from >= flat.length || to >= flat.length) return s;
-  const order = [...flat];
-  const [x] = order.splice(from, 1);
-  order.splice(to, 0, x);
-  const nb = order[to + 1] ?? order[to - 1];
-  const group = nb ? nb.group : x.group;
-  order[to] = { ...x, group };
-  // the pins in the new order, each group keeping its pins together in that order
-  const keys = [...s.groups.map((g) => g.id), ''];
-  return { ...s, pins: keys.flatMap((k) => order.filter((p) => p.group === k)) };
+  if (from === to || from < 0 || to < 0 || from >= s.pins.length || to >= s.pins.length) return s;
+  const pins = [...s.pins];
+  const [x] = pins.splice(from, 1);
+  pins.splice(to, 0, x);
+  return { ...s, pins };
 }

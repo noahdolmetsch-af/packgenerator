@@ -18,7 +18,8 @@
   import { glowFeature } from '../quick/findcard.js';
   import { USAGE_KEYS, cleanUsage, usePin, suggestions, pathOf } from '../quick/usage.js';
   import { favCards, favTotal, FAV_SUGGESTED } from '../quick/favcards.js';
-  import { QUICK_KEYS, deviceKind, cleanQuick, starter, pinLabel, flatPins, moveFlat, addPin, addView, removePin, editPin, findForPin } from '../quick/quicklinks.js';
+  import { deviceKind, cleanQuick, starter, pinLabel, flatPins, moveFlat, addPin, addView, removePin, editPin, findForPin } from '../quick/quicklinks.js';
+  import { readQuick, saveQuick } from '../quick/store.js';
   import { localDay } from '../localday.js';
   import { t, num } from '../i18n.svelte.js';
 
@@ -26,7 +27,6 @@
   // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): what Heute knows of the next trip and the bikes, for the quiet line of a card (favlive.js)
   // «Favoriten einzeilig» (Noah 29.11.2026 «Einzeilig bauen», impeccable F-13): `compact` (Heute, under «Heute abhaken») is one quiet line of chips; changing opens the full tile
   let { live = null, compact = false } = $props();
-  const KEY = QUICK_KEYS[kind];
   const USED = USAGE_KEYS[kind];
 
   let s = $state(cleanQuick(null));
@@ -43,8 +43,8 @@
   let u = $state(cleanUsage(null)); // what this device opened (for the suggestion to pin a page you open often)
 
   $effect(() => {
-    const sub = liveQuery(() => db.settings.bulkGet([KEY, USED])).subscribe({
-      next: ([r, used]) => ((s = cleanQuick(r?.value)), (u = cleanUsage(used?.value))),
+    const sub = liveQuery(async () => [await readQuick(), await db.settings.get(USED)]).subscribe({
+      next: ([r, used]) => ((s = r), (u = cleanUsage(used?.value))),
       error: () => {},
     });
     return () => sub.unsubscribe();
@@ -55,7 +55,7 @@
   const cards = $derived(favCards(s, t, undefined, live, num));
   // Noah 27.11.2026 «5a»: up to two pages you open often, quietly under the cards («×» holds one back for 30 days)
   const suggested = $derived(suggestions(u, s, localDay(), FAV_SUGGESTED));
-  const pinSuggested = (r) => change(addView(s, r.href, r.title, s.groups.at(-1)?.id ?? '', localDay()), t('«{name}» pinned.', { name: r.title }));
+  const pinSuggested = (r) => change(addView(s, r.href, r.title, '', localDay()), t('«{name}» pinned.', { name: r.title }));
   async function showAll() {
     Alle ??= (await import('./FavoritenAlle.svelte')).default;
     alleOpen = true;
@@ -63,7 +63,7 @@
   const noThanks = (r) => db.settings.put({ key: USED, value: JSON.parse(JSON.stringify({ ...u, no: { ...u.no, [pathOf(r.href)]: localDay() } })) });
   const hits = $derived(findForPin(FEATURES, q, t).filter((f) => !pins.some((p) => p.feature === f.id)).slice(0, 8));
 
-  const save = (next) => db.settings.put({ key: KEY, value: JSON.parse(JSON.stringify(next)) });
+  const save = saveQuick;
   async function change(next, text) {
     const before = $state.snapshot(s);
     s = next;
@@ -87,7 +87,7 @@
   const move = (a, b) => change(moveFlat(s, a, b));
   const unpin = (p) => change(removePin(s, p.id), t('«{name}» unpinned.', { name: pinLabel(p, t) }));
   const pin = (f) => {
-    change(addPin(s, f.id, s.groups.at(-1)?.id ?? ''), t('«{name}» pinned.', { name: t(f.title) }));
+    change(addPin(s, f.id, ''), t('«{name}» pinned.', { name: t(f.title) }));
     q = '';
   };
   function rename(p, e) {

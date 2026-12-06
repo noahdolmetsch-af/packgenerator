@@ -20,7 +20,7 @@ test('pins on the cards: pin, unpin, switch off', async ({ page, context }, info
   const name = await mark.getAttribute('data-pinname');
   await expect(page.getByText(T('«{name}» is in your Quick Links. A tap there brings you right back here.', { name }))).toBeVisible();
   await page.goto('./#/quick');
-  await expect(page.locator(`[data-quick-group="s1"] [data-quick-pin="${id}"]`)).toBeVisible();
+  await expect(page.locator(`[data-quick-pin="${id}"]`)).toBeVisible();
   await expect(page.locator('[data-pinmark]')).toHaveCount(0); // no pins on the pins page
 
   // switch them off: the card shows none (wait until the switch is stored, then for the page itself)
@@ -43,7 +43,7 @@ test('pins on the cards: pin, unpin, switch off', async ({ page, context }, info
 test('Quick Links: a pin lights up its card; a view is pinned at the page title', async ({ page, context }, info) => {
   await openHome(page, context, info);
   await page.goto('./#/quick');
-  await page.locator('[data-quick-pin="f.heatmap"] .ql-a').click();
+  await page.locator('[data-quick-pin="f.heatmap"] .fl-go').click();
   await expect(page).toHaveURL(/#\/heatmap/);
   await expect(page.locator('[data-spot-on="f.heatmap"]')).toBeVisible({ timeout: 8000 });
 
@@ -55,7 +55,7 @@ test('Quick Links: a pin lights up its card; a view is pinned at the page title'
   await view.click();
   await expect(view).toHaveAttribute('aria-pressed', 'true');
   await page.goto('./#/quick');
-  await page.locator(`[data-quick-view="${href}"] .ql-a`).click();
+  await page.locator(`[data-quick-view="${href}"] .fl-go`).click();
   await expect(page).toHaveURL(new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
 });
 
