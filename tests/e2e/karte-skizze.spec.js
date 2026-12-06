@@ -34,6 +34,8 @@ test('the map opens as a list; the mind map opens the same pages', async ({ page
   const first = page.locator('[data-am-twig="training"] a[data-am-point]').first();
   await first.click();
   await expect(page).not.toHaveURL(/#\/me\/karte/);
+  // wait until the map is really gone (the new page loads later): an address back to the map while it still stands does not build it again, and the mind map stays open
+  await expect(page.locator('[data-appmap]')).toHaveCount(0);
   // back on the map the list is the first view again
   await page.goto('./#/me/karte');
   await ready(page);
