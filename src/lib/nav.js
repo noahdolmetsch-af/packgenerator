@@ -434,6 +434,8 @@ const FLOW_PAGES = {
   training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans)(\/|\?|$)/.test(h) },
   // the old start of Aktiv: tick off, this week, the rings; the week page and the Wochenrückblick open from it
   flowhome: { label: 'Tick off today', href: '#/flow', match: (h) => /^#\/flow(\/week|\/review)?\/?$/.test(h.split('?')[0]) },
+  // «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): the overview over all goals, a chip of the tab «Training» (a fifth tab would push «Alltag» under «Mehr» on the phone)
+  ziele: { label: 'Goals|tab', href: '#/flow/ziele', match: (h) => /^#\/flow\/ziele(\/|\?|$)/.test(h) },
   wochenplan: { label: 'Weekly plan', href: '#/flow/wochenplan', match: (h) => /^#\/flow\/wochenplan(\/|\?|$)/.test(h) },
   // Noah «4a» (Runde 2): «Ziele», «Aktivität» and «Sportarten» are one list; every sport has its page. Meditation is a sport too (Runde 3 «1b»).
   // «Neue Ordnung» V4b2 (Noah 21.11.2026 «V4 ok», Meditation nach «Alltag»): the Meditation pages are a chip of «Alltag»; the other sports stay here
@@ -551,7 +553,7 @@ export const PLACE_TABS = {
   week: [
     { key: 'week', label: 'Week|tab', subs: ['week', 'day', 'agenda'] },
     // Rahmen-Chips (Noah 24.11.2026 «1-5a»): «Tick off today» is the first chip, the tab still opens on «Training»
-    { key: 'training', label: 'Training|tab', subs: ['flowhome', 'training', 'wochenplan', 'sports', 'rest'], home: 'training' },
+    { key: 'training', label: 'Training|tab', subs: ['flowhome', 'training', 'ziele', 'wochenplan', 'sports', 'rest'], home: 'training' },
     // «Vereinfachen» 3 (Noah 01.12.2026 «1-9»): the Inbox is the one door for writing something down, so it is the first chip and where the tab opens; Mail is a line in the Inbox, no chip (its address stays)
     { key: 'notes', label: 'Notes|tab', subs: ['inbox', 'notes', 'remember', 'tagebuch'] },
     { key: 'alltag', label: 'Everyday|tab', subs: ['alltag', 'meditation', 'frei', 'impulse', 'compass', 'links'] },
