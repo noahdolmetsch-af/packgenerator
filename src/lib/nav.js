@@ -543,7 +543,7 @@ function tabWithSubs({ key, label, subs, chips = true, home }, pages) {
  * «Eine Ebene» (Noah 06.12.2026 «ja» zu «Chips und Reiter in Auswerten auf eine Ebene?»): in these places a computer shows the pages of the lit tab
  * nested under it in the sidebar and no row of chips on top, so there is one list of pages, not two. A phone keeps tab bar and chips.
  */
-export const ONE_LEVEL = new Set(['analysis']);
+export const ONE_LEVEL = new Set(['analysis', 'week']);
 
 /** The chip of a tab that holds several pages (its `subs`) an address belongs to: { key, … } or null. */
 export function subOf(place, hash = '') {
