@@ -1,7 +1,7 @@
 /**
  * «Kursblick» Teuerung (Noah 22.11.2026 «alles davon»; Bauplan K15): gold in the francs of another year. The series «lik» comes
  * from the server (api/lake.js ?action=kurse&id=lik): one value a year of the Swiss consumer prices, put on 1 July of the year
- * (a year's average lies in its middle). Between two years the index is drawn as a straight line; after the last year it stays
+ * (a year's average lies in its middle). With the Federal Statistical Office the index is one value a month (the 15th); the same lines serve both. Between two years the index is drawn as a straight line; after the last year it stays
  * at the last value, and the screen says so (an estimate). Pure, tested in tests/kurse-teuerung.test.js.
  * Days are calendar days (YYYY-MM-DD), counted with Date.UTC, never with milliseconds from the clock.
  */
