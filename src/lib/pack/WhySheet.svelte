@@ -10,12 +10,14 @@
   import { SETS_KEY } from '../sets.js';
   import { rainLimit } from '../rainlimit.svelte.js';
   import { whyLines } from '../regeln.js';
+  import { levelOf, LEVEL_WORD, LEVEL_WHY } from './stufen.js'; // «Pflicht, empfohlen, optional» (Noah 06.12.2026 «1-4a»)
   import { backClose } from '../ui/backclose.js';
   import { t, nameOf } from '../i18n.svelte.js';
 
   let { item, reason, onclose } = $props();
 
   const setsQ = liveQuery(() => db.settings.get(SETS_KEY));
+  const level = $derived(levelOf(item, reason));
   const lines = $derived(whyLines(item, reason, { setsValue: $setsQ?.value ?? [], rainLimit: rainLimit() }));
   let dialog;
   $effect(() => {
@@ -32,6 +34,7 @@
     </div>
     <button type="button" class="ib" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
+  {#if level}<p class="lvl" data-why-level={level}><i class="tp-badge">{t(LEVEL_WORD[level])}</i> {t(LEVEL_WHY[level])}</p>{/if}
   {#if lines.length}
     <ul class="wl">
       {#each lines as l, i (i)}
@@ -53,6 +56,15 @@
 </dialog>
 
 <style>
+  .lvl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
   .why {
     width: min(480px, calc(100vw - 24px));
   }

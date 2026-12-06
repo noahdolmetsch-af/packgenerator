@@ -9,7 +9,10 @@
   import PlanungSheet from './PlanungSheet.svelte';
   import PlanungUebernehmen from './PlanungUebernehmen.svelte';
   import PlanungStaende from './PlanungStaende.svelte';
+  import { liveQuery } from 'dexie';
   import { sunTimes } from '../blockplan.js';
+  import { wearRows, wearForTrip } from '../wear.js'; // «Verschleiss»: parts that run out before or on the race
+  import { withVisits } from '../workshop.js';
   import { db } from '../db.js';
   import { updateTodo } from '../merkendb.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -17,7 +20,10 @@
   let { ctx } = $props();
   // the sun at the start of the route, so the lights can be counted against the night
   const startPt = $derived(ctx.pts?.[0] ?? null);
-  const pctx = $derived({ ...ctx, sun: (day) => (startPt ? sunTimes(day, Number(startPt.lat), Number(startPt.lon)) : null) });
+  const kmQ = liveQuery(() => db.kmBook.toArray());
+  const visitsQ = liveQuery(() => db.visits.toArray());
+  const wear = $derived(ctx.bike && ctx.trip?.startDate ? wearForTrip(wearRows(withVisits(ctx.bike, $visitsQ ?? []), { entries: $kmQ ?? [], today: ctx.today }), { ...ctx.trip, route: ctx.stored?.route ?? ctx.trip.route }, ctx.today) : []);
+  const pctx = $derived({ ...ctx, wear, sun: (day) => (startPt ? sunTimes(day, Number(startPt.lat), Number(startPt.lon)) : null) });
   const points = $derived(planungOf(pctx, t));
   let openKey = $state('');
   let taking = $state(false);
@@ -41,7 +47,7 @@
   const count = $derived(countOf(points));
   const next = $derived(points.find((p) => p.state !== 'done') ?? null);
   const toStart = $derived(ctx.trip.startDate ? Math.round((Date.parse(`${ctx.trip.startDate}T12:00:00Z`) - Date.parse(`${ctx.today}T12:00:00Z`)) / 864e5) : null);
-  const say = (p) => (p.text ? t(p.text, p.args ? { ...p.args, ...(p.args.kg != null ? { kg: num(p.args.kg) } : {}) } : undefined) : t('Nothing yet'));
+  const say = (p) => (p.text ? t(p.text, p.args ? { ...p.args, ...(p.args.kg != null ? { kg: num(p.args.kg) } : {}), ...(p.args.h != null ? { h: num(p.args.h) } : {}) } : undefined) : t('Nothing yet'));
   const dayOf = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   // every save builds its change from the record as it is in the store at that moment (two quick taps must both count)
   const tick = (p) => ctx.save((cur) => ({ ...cur, ...tickPatch(cur, p.key, !p.ticked) }));

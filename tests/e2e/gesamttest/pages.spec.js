@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, statSync, mkdirSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { settle } from '../settle.js';
-import { fixture, prepare, importBackup, view, sideways, cutOff, brokenWords, unnamed, untranslated, record, tr, table, shot } from './lib.js';
+import { fixture, prepare, importBackup, view, quiet, sideways, cutOff, brokenWords, unnamed, untranslated, record, tr, table, shot } from './lib.js';
 import { newButton } from '../newbutton.js';
 
 const { summary } = fixture();
@@ -91,7 +91,8 @@ const CASES = [
   { id: 'plan-ski', hash: '#/pack', trip: TRIP.ski },
   { id: 'plan-world', hash: '#/pack', trip: TRIP.travel },
   { id: 'pack-tent', hash: '#/pack?day', trip: TRIP.tent },
-  { id: 'ride-running', hash: '#/ride', trip: TRIP.running },
+  // «Grösse» (06.12.2026): the evening look (Abendblick) shows two rows more for a moment; the app is now ready before it settles, so the measure waits
+  { id: 'ride-running', hash: '#/ride', trip: TRIP.running, act: (page) => quiet(page) },
   { id: 'templates', hash: '#/pack/templates' },
   { id: 'past', hash: '#/pack/past' },
   { id: 'debriefs', hash: '#/debrief' }, // v0.49.0 R1: also the old #/review and #/debrief/compare

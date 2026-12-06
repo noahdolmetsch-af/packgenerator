@@ -11,15 +11,31 @@
  */
 import { setNameLang } from './stravanames.js';
 
-// Kern verkleinern (Noah 30.10.2026 «1+2»): the German texts are about 3 MB, so they are a separate set of files
-// (vite.config.js «de-texts»), fetched by loadDe() before the first screen when the app is German. Until then DE is empty
-// and t() gives the English text, so nothing ever breaks.
+// Kern verkleinern (Noah 30.10.2026 «1+2»): the German texts are about 3 MB, so they are a separate set of files, fetched by
+// loadDe() before the first screen when the app is German. Until then DE is empty and t() gives the English text, so nothing ever breaks.
+// «Grösse» (Noah «a» 06.12.2026): only the texts that the first screen needs («core», about a fifth) come before it (loadDeCore, called by
+// main.js); the rest (`virtual:de-rest`, both written by the build, scripts/de-split.mjs) comes right after it (loadDe, called by start.js when
+// the page is quiet) and before any other page opens (LazyPage waits for it). loadDe() is the whole dictionary, as it always was (tests, the
+// small apps and the shops' German words use it). A text of the rest that was asked for before it came shows English for a moment and
+// turns German by itself: t() reads `lang.rev`, which changes once when the rest arrives.
 let DE = {};
 let GEAR_DE = {};
 let deLoad = null;
-/** Fetch the German texts once (also called by the start for English, so the shops' German words are there too). */
-export const loadDe = () => (deLoad ??= Promise.all([import('./i18n/de/index.js'), import('./i18n/de/gear.js')]).then(([m, g]) => { DE = m.default; GEAR_DE = g.default; }));
-/** The German texts as far as they are loaded (for places that always need German, like the bike shop sheet). */
+let restLoad = null;
+let restDone = false;
+let missed = false; // a text was asked for before the rest was there (it may be one of the rest)
+/** Fetch the German texts of the first screen once (main.js, before the first screen). */
+export const loadDeCore = () => (deLoad ??= Promise.all([import('virtual:de-core'), import('./i18n/de/gear.js')]).then(([m, g]) => { DE = m.default; GEAR_DE = g.default; }));
+/** Fetch the whole German dictionary once: the first screen's texts and then the rest. Resolves when t() knows every text. */
+export const loadDe = () =>
+  (restLoad ??= loadDeCore()
+    .then(() => import('virtual:de-rest'))
+    .then((m) => {
+      Object.assign(DE, m.default);
+      restDone = true;
+      if (missed) lang.rev++; // only when a text was shown in English meanwhile: no second drawing of the page otherwise
+    }));
+/** The German texts as far as they are loaded (for places that always need German, like the bike shop sheet: wait for loadDe() first). */
 export const deTexts = () => DE;
 /** The gear file's own German words (a few differ from the shared ones: «Velobekleidung»); the gear import reads both. */
 export const deGearTexts = () => GEAR_DE;
@@ -45,7 +61,7 @@ const read = () => {
   return pickLang(saved);
 };
 
-export const lang = $state({ v: typeof window === 'undefined' ? 'en' : read() });
+export const lang = $state({ v: typeof window === 'undefined' ? 'en' : read(), rev: 0 });
 // stravanames.js reads the language through this (it must stay loadable without runes, see there)
 setNameLang(() => lang.v);
 
@@ -77,7 +93,12 @@ const fill = (text, vars) =>
  */
 export function t(en, vars) {
   if (typeof en !== 'string') return en ?? '';
-  const de = lang.v === 'de' ? (DE[en] ?? LATER[en]) : null;
+  let de = null;
+  if (lang.v === 'de') {
+    void lang.rev;
+    de = DE[en] ?? LATER[en];
+    if (de === undefined && !restDone) missed = true;
+  }
   return fill(de ?? en.replace(/\|[a-z]+$/, ''), vars);
 }
 

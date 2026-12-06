@@ -61,7 +61,8 @@ describe('size guard', () => {
     const files = [
       { name: 'assets/main-a.js', bytes: 10 },
       { name: 'assets/start-b.js', bytes: 600 },
-      { name: 'assets/de-texts-2-c.js', bytes: 700 },
+      { name: 'assets/de-core-c.js', bytes: 700 },
+      { name: 'assets/de-rest-e.js', bytes: 90_000 }, // read after the first screen: not the start
       { name: 'assets/Pack-d.js', bytes: 450 },
       { name: 'assets/style.css', bytes: 999 },
     ];

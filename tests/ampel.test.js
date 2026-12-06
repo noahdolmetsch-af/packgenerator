@@ -61,4 +61,16 @@ describe('Tour-Ampel', () => {
     expect(ampelHead([{ tone: 'ok' }, { tone: 'wait' }])).toBe('Almost ready');
     expect(ampelHead([{ tone: 'wait' }, { tone: 'stop' }])).toBe('Not ready yet');
   });
+
+  it('Verschleiss: a part that runs out on the trip adds a hint line, never red, only on a trip with bike care', () => {
+    const care = { due: 0, late: false, nodata: false, open: 0 };
+    const base = { trip: trip('2026-11-10'), stats: stats(10, 10), today: '2026-11-05', care };
+    expect(row(ampelRows(base), 'wear')).toBeUndefined();
+    expect(row(ampelRows({ ...base, wear: { n: 1, name: 'Chain', now: false } }), 'wear')).toMatchObject({ tone: 'wait', text: 'Wear: {name} runs out on this trip', vars: { name: 'Chain' }, act: 'wear' });
+    expect(row(ampelRows({ ...base, wear: { n: 1, name: 'Chain', now: true } }), 'wear').text).toBe('Wear: {name} is at the end of its life');
+    expect(row(ampelRows({ ...base, wear: { n: 2, name: 'Chain', now: false } }), 'wear')).toMatchObject({ vars: { n: 2 }, act: 'wear' });
+    expect(row(ampelRows({ ...base, care: null, wear: { n: 1, name: 'Chain', now: false } }), 'wear')).toBeUndefined();
+    // it makes the headline «Almost ready», never «Not ready yet»
+    expect(ampelHead(ampelRows({ ...base, wear: { n: 3, name: 'Chain', now: true } }))).toBe('Almost ready');
+  });
 });
