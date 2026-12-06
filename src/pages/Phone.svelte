@@ -87,10 +87,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 20px;
+    gap: 16px;
   }
   .st {
-    flex: 1 1 14em;
+    flex: 1 1 9em; /* «Platz am Handy»: the text stands beside the code on a phone (160 px + 9 em), it only drops below on a very narrow window */
     min-width: 0;
     display: flex;
     flex-direction: column;
