@@ -1,6 +1,6 @@
 # Favoriten: Chips am Handy in einer Reihe
 
-PR #… · 06.12.2026 · Reparatur zu «Favoriten verlässlich» (PR 2112), Auftrag des Bündlers: der Handy-Dichte-Wächter war auf `#/quick@330` rot («28 % halbleere Zeilen, Basis 21 %»).
+PR #2134 · 06.12.2026 · Reparatur zu «Favoriten verlässlich» (PR 2112), Auftrag des Bündlers: der Handy-Dichte-Wächter war auf `#/quick@330` rot («28 % halbleere Zeilen, Basis 21 %»).
 
 ## Was ist neu
 - Die Gruppen-Chips über der Favoriten-Liste stehen am Handy (bis 700 px Breite) in **einer** Reihe, die seitlich scrollt, statt in drei bis vier Zeilen, die vor der Hälfte der Breite enden (`src/lib/quick/FavList.svelte`). Am Computer brechen sie wie bisher um. Die Reihe gilt auf der Seite «Favoriten» und im Fenster «Alle».
