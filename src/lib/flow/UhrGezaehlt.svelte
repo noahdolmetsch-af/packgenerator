@@ -1,6 +1,6 @@
 <script>
   /**
-   * «Von der Uhr gezählt» (Noah 06.12.2026, Ausbau «4.1», Thread «Fitbit-Einheiten mit Puls»): one quiet grey line on Auswerten › Woche, under the tick history:
+   * «Von der Uhr gezählt» (Noah 06.12.2026, Ausbau «4.1», Thread «Fitbit-Einheiten mit Puls»): one quiet grey line on Auswerten › Woche, under «This week» (above «More on it»):
    * what the watch counted by itself in the week that is shown («3 workouts counted by the watch: 2× Gym, 1× Tennis»). Observation only; nothing at zero.
    * «Take back» removes those ticks (with Undo for 8 seconds); the workouts stay handled, so the card «Zählen?» does not ask about them again.
    * The rule that finds them is flow/fitbitauto.js (autoCounted). from, to: the first and last day of the week; acts, log: what the page read.
