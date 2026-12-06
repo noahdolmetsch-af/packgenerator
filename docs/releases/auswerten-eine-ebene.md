@@ -1,6 +1,6 @@
 # Auswerten: eine Liste der Seiten am Computer
 
-PR folgt · 06.12.2026 · Auftrag: Noah «ja» auf die Frage «Chips und Reiter in Auswerten auf eine Ebene?» (06.12.2026 18:20)
+PR 2147 · 06.12.2026 · Auftrag: Noah «ja» auf die Frage «Chips und Reiter in Auswerten auf eine Ebene?» (06.12.2026 18:20)
 
 ### Was ist neu
 - Am Computer stehen in Auswerten die Seiten des gewählten Reiters verschachtelt unter dem Reiter in der Seitenleiste (`ONE_LEVEL` in `src/lib/nav.js`, `src/lib/nav/SideBar.svelte`). Die Chipreihe über dem Titel entfällt dort (`src/lib/nav/PlaceTabs.svelte`). Alle Adressen bleiben.
