@@ -21,6 +21,7 @@
   import { WEEKLOG_KEY } from '../../lib/training/wochenlog.js';
   import { UNIT_NAME } from '../../lib/training/wochenplan-text.js';
   import { meinPlan, LOW_PCT } from '../../lib/training/meinplan.js';
+  import { loadWeekData, doneWeek } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: the done hours are the shared Erledigt
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
     import '../../lib/ich/ich.css';
@@ -28,18 +29,19 @@
   const today = localDay();
   const q = liveQuery(async () => {
     const mon = mondayOf(today);
-    const [wp, wl, pl, gl, sp, acts] = await Promise.all([
+    const [wp, wl, pl, gl, sp, acts, wdata] = await Promise.all([
       db.settings.get(WEEKPLAN_KEY),
       db.settings.get(WEEKLOG_KEY),
       db.settings.get(PLAN_KEY),
       db.settings.get(GOAL_KEY),
       db.settings.get(SP_KEY),
       readLite(db, (T) => T.where('day').between(shiftDay(mon, -28), shiftDay(mon, 27), true, true).toArray()).catch(() => []),
+      loadWeekData(db, today).catch(() => null),
     ]);
-    return { stored: wp?.value ?? null, rawLog: wl?.value ?? null, rawPlan: pl?.value ?? null, rawGoal: gl?.value ?? null, team: teamSessions(spPrefsOf(sp?.value)), acts };
+    return { stored: wp?.value ?? null, rawLog: wl?.value ?? null, rawPlan: pl?.value ?? null, rawGoal: gl?.value ?? null, team: teamSessions(spPrefsOf(sp?.value)), acts, wdata };
   });
   const d = $derived($q);
-  const m = $derived(d ? meinPlan({ ...d, today }) : null);
+  const m = $derived(d ? meinPlan({ ...d, today, done: d.wdata ? (mon) => doneWeek(d.wdata, mon)?.mins ?? null : null }) : null);
 
   /* numbers and days in words */
   const loc = $derived(locale());
@@ -125,10 +127,11 @@
         <a class="btn btn-link sm" href="#/flow/wochenplan" data-mp-change>{t('Change the plan')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="btn btn-link sm" href="#/flow/training" data-mp-goal-edit>{m.goal ? t('Change the goal') : t('Set a goal')}<ChevronRight size={16} aria-hidden="true" /></a>
       </div>
+      <p class="hs" data-mp-explain>{t('Done: every unit with a tick, watch or Strava, once each. Planned: plan, TrainingPeaks and dates.')}</p>
       <ul class="kpis" data-mp-kpis>
         <li><b class="num" data-mp-kw>{t('Week {n}|mp', { n: m.kw })}</b><small>{t('Calendar week')}</small></li>
         <li><b class="num" data-mp-hours>{stdOf(m.week.doneMins)}</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: hm(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
-        <li><b class="num" data-mp-units>{t('{a} of {b}|mp', { a: m.week.doneUnits, b: m.week.units })}</b><small>{t('Units done')}</small></li>
+        <li><b class="num" data-mp-units>{t('{a} of {b}|mp', { a: m.week.doneUnits, b: m.week.units })}</b><small>{t('Plan units ticked off')}</small></li>
         <li><b class="num" data-mp-pct>{m.soFar == null ? '–' : `${m.soFar} %`}</b><small>{t('of the plan hours so far')}</small></li>
       </ul>
     </section>

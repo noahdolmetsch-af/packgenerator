@@ -1,0 +1,10 @@
+# Eine Wochenrechnung für Training, Wochenplan, Meine Woche und Ziele
+
+Noah «ja» 06.12.2026 (auf den Vorschlag des Koordinators nach dem Gesamtklicktest mit Noahs Daten, Fund B1: «Diese Woche» hatte sieben Antworten). Reihenfolge: Wochenzahlen zuerst, dann Touren, dann HFV/Schlaf.
+
+- **Was falsch war:** Training rechnete «Erledigt» nur aus Strava (1:08 Std, wo Auswerten 5:07 Std sagte), «Geplant» zählte auf Training den Ruhetag (3 Std) mit (18:08), im Wochenplan Dehnen und Meditation (17:08), in «Meine Woche» keins von beiden (15:08). Die Einheiten zum Abhaken waren 13, 12 und 12.
+- **Eine Stelle:** `src/lib/training/wochenzahlen.js`. **Erledigt** = `weekCalc` (`src/lib/weekcalc.js`), die Rechnung von Heute, Wochenrückblick und Auswerten. **Geplant** = Einheiten des Wochenplans ohne Ruhetag und ohne Losgelassenes (Dehnen und Meditation zählen mit, wie in den Stunden des Planers: sonst widerspräche die Zeile «etwa 2.5 Std. über deinen 15 Std.»), plus die Einheiten der Woche (TrainingPeaks, Trainingsplan, von Hand), plus die Termine des Teams. **Einheiten im Plan** = was man abhaken kann: ohne Dehnen und Meditation (eigene Zeile), mit dem Ruhetag.
+- **Jede Zahl sagt, was sie zählt:** Training: «Geplant … Plan, TrainingPeaks und Termine, mit Dehnen und Meditation», «Erledigt … 8 Einheiten mit Haken, Uhr oder Strava». «Meine Woche»: ein Satz über den Zahlen, «Einheiten im Plan abgehakt» statt «Einheiten gemacht».
+- **Meine Woche, Rückschau:** die erledigten Stunden jeder Woche sind jetzt dieselbe Zahl wie sonst, nicht mehr nur die Einheiten des Plans; die Einheiten der Liste bleiben Haken des Plans.
+- **Nicht in diesem PR:** die Seite «Woche» (Planen) und der Kopf von Aktiv («15 von 15 Einheiten (Mo bis So)» zählt alle Haken in Aktiv und Termine) haben noch ihre eigene Rechnung; sie folgen als eigene Pakete nach demselben Muster. Danach Touren, dann HFV/Schlaf.
+- **Ohne Risiko:** nichts gespeichert, nichts umgestellt; alles wird bei jedem Ansehen berechnet. Die Wächter: `tests/wochenzahlen.test.js` (die Seiten lesen die Zahlen an der gemeinsamen Stelle), `tests/e2e/wochenzahlen-eine-stelle.spec.js`.

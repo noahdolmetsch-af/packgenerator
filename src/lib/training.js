@@ -474,9 +474,9 @@ export function handSecs(s, acts, same = null) {
 /**
  * One week in numbers: seconds per zone (activities with heart rate), the moving seconds of those
  * without (unknown), all seconds, the planned minutes. A session ticked by hand counts its planned minutes (handSecs).
- * → { zones, unknown, secs, planned } (and `hand`, the seconds that only count by a tick, when tickSecs is given: training/abgehakt.js)
+ * → { zones, unknown, secs, planned }; with `doneSecs` the total is the shared Erledigt of the week (training/wochenzahlen.js)
  */
-export function weekNumbers(acts, sessions, monday, bounds, tickSecs = 0) {
+export function weekNumbers(acts, sessions, monday, bounds, doneSecs = null) {
   const end = shiftDay(monday, 7);
   const zones = [0, 0, 0, 0, 0];
   let unknown = 0;
@@ -498,12 +498,15 @@ export function weekNumbers(acts, sessions, monday, bounds, tickSecs = 0) {
     secs += extra;
     unknown += extra;
   }
-  // «Abgehakt zählt mit» (Noah 05.12.2026 «1a 2b 3a»): the ticked units without a recording of their own sport (training/abgehakt.js) count with the duration given
-  const hand = Number.isFinite(tickSecs) && tickSecs > 0 ? tickSecs : 0;
-  secs += hand;
-  unknown += hand;
+  // «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): with `doneSecs` (training/wochenzahlen.js doneWeek) the week's total is the shared Erledigt, the same
+  // number as Heute, the Wochenrückblick and Auswerten; what the recordings with heart beats do not explain (ticks, the watch, a recording
+  // without beats) stands as «unknown». Without it the total is what the recordings and the hand-ticked sessions give.
+  if (Number.isFinite(doneSecs) && doneSecs >= 0) {
+    unknown = Math.max(0, doneSecs - zones.reduce((a, x) => a + x, 0));
+    secs = doneSecs;
+  }
   const planned = inWeek.reduce((s, x) => s + x.mins, 0);
-  return hand > 0 ? { zones, unknown, secs, planned, hand } : { zones, unknown, secs, planned };
+  return { zones, unknown, secs, planned };
 }
 
 /**
