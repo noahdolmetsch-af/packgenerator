@@ -158,3 +158,24 @@ test('ein Ort der Leiste kommt an der Stelle zurueck, an der man ihn verlassen h
   await place('week').click();
   await expect.poll(() => scrollY(page), { timeout: 5_000 }).toBeLessThan(5);
 });
+
+test('eine tief geoeffnete Seite (Eingang legt Heute darunter) behaelt ihre Stelle beim Zurueck', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./?test#/me');
+  await ready(page);
+  await expect.poll(() => height(page), { timeout: 20_000 }).toBeGreaterThan(2000);
+  await settled(page, height);
+  await page.keyboard.press('Shift'); // the first tap or key puts Heute under the page (src/lib/nav/eingang.js)
+  await expect.poll(() => page.evaluate(() => history.length)).toBeGreaterThan(1);
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(800);
+  const y0 = await scrollY(page);
+  await page.evaluate(() => {
+    location.hash = '#/me/news';
+  });
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/me$/);
+  await settled(page, scrollY);
+  await expect.poll(async () => Math.abs((await scrollY(page)) - y0), { message: 'Zurueck landet nicht an der Stelle', timeout: 10_000 }).toBeLessThan(120);
+});
