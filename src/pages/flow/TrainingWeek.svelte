@@ -49,9 +49,9 @@
   import { DREAMS_KEY, storeOf as dreamStore, dreamList } from '../../lib/dreams.js'; // «Tour einplanen»
   import { weekQuery } from '../../lib/woche/load.js'; // «Zeitplan»: the dates of the week stand in the schedule
   import { buildWeek } from '../../lib/woche.js';
-  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf, weekHours, TYPES, plannedMins } from '../../lib/training/wochenplan.js';
+  import { WEEKPLAN_KEY, weekHours, TYPES, plannedMins } from '../../lib/training/wochenplan.js';
   import { planMissed, movedPlan, countedPlan, addLetGo, LETGO_KEY } from '../../lib/training/verpasst.js'; // «Verpasst? Ich verteile neu» // «Zeitplan»: the suggestions of the weekly plan
-  import { loadWeekData, doneWeek, planWeekNumbers } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: Erledigt and Geplant of the week, ONE place
+  import { loadWeekData, doneWeek, planWeekNumbers, weekPlanOf } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: Erledigt and Geplant of the week, ONE place
   import { WEEKLOG_KEY, QUIET, logOf, weekLog, weekPins, setMode, hoursOverride, setDone, dismiss, movePin, clearPin, backToStandard, setReleased, setPins, withSnapshot, syncTpDone, tpTicks, tpSnapUnits, progress, suggest, streakNow, pastWeeks } from '../../lib/training/wochenlog.js';
   import YourStand from '../../lib/training/YourStand.svelte'; // V4b2: the card «Your status»
   import { restLine } from '../../lib/training/dein-stand.js';
@@ -304,17 +304,7 @@
   // the goal of THIS week: the hours written for it («Stunden nur diese Woche») or the normal goal; «You still miss …», «Missed one?» count against it
   const weekGoal = $derived(hoursOverride(logOf($wlQ), mondayOf(today)) ?? goalHours);
   // only this week and next week carry suggestions, and only once a weekly plan was saved
-  const wpFor = (mon) => {
-    if ($wpQ == null || mon < mondayOf(today) || mon > shiftDay(mondayOf(today), 7)) return null;
-    const sum = isSummer(mon);
-    const cfgs = weekplanOf($wpQ);
-    const wlog = logOf($wlQ);
-    const log = weekLog(wlog, mon);
-    const wp = weekPins(wlog, mon);
-    const cfg = modeCfg(sum ? cfgs.summer : cfgs.winter, sum, log.mode);
-    const wk = planWeek(cfg, { monday: mon, pins: wp.pins, carried: wp.carried, ski: !!log.mode.ski, rain: !!log.mode.rain, focus: focusOf(log.mode), sessions: plannerSessions($planQ, teamSessions(spPrefsOf($spQ))) });
-    return { wk, log, cfg };
-  };
+  const wpFor = (mon) => weekPlanOf({ weekplan: $wpQ, weeklog: $wlQ, plan: $planQ, sp: $spQ }, mon, today); // the planner's week: one place (training/wochenzahlen.js)
   const wpWeek = $derived(wpFor(monday));
   // «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): «Done» is the shared Erledigt of the week (ticks, the watch and Strava once each: the same number as
   // Heute, the Wochenrückblick and Auswerten), «Planned» and «ticked off» come from the same place (training/wochenzahlen.js)

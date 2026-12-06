@@ -125,7 +125,7 @@ describe('Aktiv: Kopfzeile, Wochenkarte und Wochenrückblick zählen dieselben Z
   it('die Kopfzeile von Aktiv zählt seit V3 eine Zahl, die Einheiten der Woche (wie die Wochenkarte), nicht die Ziele des Rings «Bewegen»', () => {
     const flow = src('src/pages/Flow.svelte');
     expect(flow).toContain('unitsOfWeek(');
-    expect(src('src/lib/flow/WeekGlance.svelte')).toContain('weekUnits(week)');
+    expect(src('src/lib/flow/WeekGlance.svelte')).toContain('weekUnits(week, doneN)');
     expect(flow).not.toContain('rings.move.of ? tn(');
   });
 });

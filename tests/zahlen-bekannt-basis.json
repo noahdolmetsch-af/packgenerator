@@ -1,10 +1,6 @@
 {
   "_hinweis": "Die bekannten, noch nicht behobenen Widersprüche des Zahlen-Wächters (KNOWN in tests/e2e/gesamttest/zahlen-waechter*.spec.js). Diese Liste darf nur kürzer werden (Noah 06.12.2026 «ja»): ein neuer Widerspruch wird behoben, nicht eingetragen. Wer einen Widerspruch behebt, streicht den Schlüssel hier und in KNOWN.",
   "bekannt": [
-    "erledigt-einheiten-kopf",
-    "erledigt-einheiten-woche",
-    "erledigt-zeit-woche",
-    "geplant-woche",
     "hfv-anteil",
     "meilenstein-stunden",
     "schlaf-minuten",

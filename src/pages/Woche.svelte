@@ -8,6 +8,8 @@
    * one line each (Noah «2a»), today open. Rules: lib/woche.js; data: lib/woche/load.js.
    */
   import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
   import PageHead from '../lib/ui/PageHead.svelte';
   import Stat from '../lib/ui/Stat.svelte';
   import { statParts } from '../lib/ui/stat.js';
@@ -41,6 +43,9 @@
 
   const today = localDay();
   const q = weekQuery(today);
+  // «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): «k of n units done · hours (Plan: hours)» are the numbers of Training and Heute (training/wochenzahlen.js), for any week shown
+  const wdQ = liveQuery(() => loadWeekData(db, today));
+  const wdata = $derived($wdQ ?? null);
   const fq = flowQuery(today); // the activities and ticks for the goals of the week
   const fdata = $derived($fq);
   const src = $derived($q);
@@ -182,12 +187,15 @@
   let wrapLater = $state(false);
   const wrapShown = $derived(!!week && here && !wrapLater && (wrapOpen || isSunday(today)));
   // the sums under the title as one number style (Stat): the number big, the rest of the counted sentence small
+  const wkDone = $derived(doneWeek(wdata, monday));
+  const wkPlan = $derived(geplantWeek(wdata, monday, today));
   const sumParts = $derived.by(() => {
     const u = week?.sums;
     if (!u) return { trips: ['', ''], units: ['', ''], dates: ['', ''], todos: ['', ''], bike: ['', ''] };
     return {
       trips: statParts(tn(u.trips, '{n} trip|week', '{n} trips|week')),
-      units: statParts(u.sessions ? tn(u.sessions, '{done} of {n} session done|week', '{done} of {n} sessions done|week', { done: u.sessionsDone }) : tn(0, '{n} session|week', '{n} sessions|week')),
+      // the done units are the shared Erledigt of the week; the ones still open are the sessions and dates of the week that are not done yet
+      units: wkDone ? (wkDone.n + u.sessions - u.sessionsDone ? statParts(tn(wkDone.n + u.sessions - u.sessionsDone, '{done} of {n} session done|week', '{done} of {n} sessions done|week', { done: wkDone.n })) : statParts(tn(0, '{n} session|week', '{n} sessions|week'))) : ['', ''],
       dates: statParts(tn(u.dates, '{n} date', '{n} dates')),
       todos: statParts(tn(u.todos, '{n} to-do', '{n} to-dos')),
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),
@@ -272,7 +280,7 @@
 
     <div class="sum" data-week-sum>
       {#if week.sums.trips}<Stat size="s" value={sumParts.trips[0]} label={sumParts.trips[1]} data-week-trips />{/if}
-      <Stat size="s" value={sumParts.units[0]} label={sumParts.units[1] + (week.sums.mins ? ' · ' + hours(week.sums.mins) : '') + (week.sums.goalMins ? ' ' + t('(plan: {h})', { h: hours(week.sums.goalMins) }) : '')} data-week-units />
+      {#if wkDone}<Stat size="s" value={sumParts.units[0]} label={sumParts.units[1] + (wkDone?.mins ? ' · ' + hours(wkDone.mins) : '') + (wkPlan?.mins ? ' ' + t('(plan: {h})', { h: hours(wkPlan.mins) }) : '')} data-week-units />{/if}
       <Stat size="s" value={sumParts.dates[0]} label={sumParts.dates[1]} />
       <Stat size="s" value={sumParts.todos[0]} label={sumParts.todos[1]} />
       {#if week.sums.away.length}<span class="away"><Palmtree size={14} aria-hidden="true" /> {week.sums.away.length === 1 ? dayName(week.sums.away[0]) : `${dayName(week.sums.away[0])}–${dayName(week.sums.away.at(-1))}`}</span>{/if}
