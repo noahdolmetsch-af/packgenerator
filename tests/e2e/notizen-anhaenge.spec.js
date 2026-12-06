@@ -5,6 +5,7 @@
 import { test, expect } from './clock.js';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import DE from '../../src/lib/i18n/de/index.js';
+import { ready } from './settle.js';
 import { png, prep, newNote, storedNote, noSideScroll, zip } from './notes-helpers.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -113,6 +114,7 @@ test('scan straight into a note: the pages come back as a PDF of the note', asyn
   await sheet.locator('[data-add-scan]').click();
   await expect(page).toHaveURL(/#\/me\/docs\/scan\?note=/);
   await expect(page.locator('[data-scan-note]')).toHaveCount(0);
+  await ready(page); // the start-up tidy-up has finished: a photo set before that is lost when the page builds again
   await page.locator('input[type="file"][accept="image/*"]:not([capture])').first().setInputFiles({ name: 'seite.png', mimeType: 'image/png', buffer: png(600, 800) });
   await expect(page.locator('[data-scan-note]')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: T('Save as PDF') }).click();
