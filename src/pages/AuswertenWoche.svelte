@@ -17,6 +17,7 @@
   import HakenVerlauf from '../lib/flow/HakenVerlauf.svelte';
   import HakenHinweise from '../lib/flow/HakenHinweise.svelte';
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
+  import UhrGezaehlt from '../lib/flow/UhrGezaehlt.svelte'; // one quiet line: what the watch counted by itself this week (Noah 06.12.2026, 4.1)
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
   import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
@@ -194,6 +195,7 @@
               <HakenZeitraum />
               <HakenVerlauf acts={d.acts} log={d.log} {today} />
             </CardFold>
+            <UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />
             <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
               <HakenHinweise acts={d.acts} log={d.log} {today} />
             </CardFold>

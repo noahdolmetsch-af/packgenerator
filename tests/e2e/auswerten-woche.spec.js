@@ -84,3 +84,21 @@ test('Woche: a workout that only the watch recorded counts in the hours and the 
   await expect(leg).not.toContainText('Gehen');
   await expect(leg).toContainText(T('Run|kind'));
 });
+
+test('Woche: one quiet line says what the watch counted by itself this week, and «Take them back» takes it back with Undo (Noah 06.12.2026, Ausbau 4.1)', async ({ page, context }) => {
+  await open(page, context, '#/auswerten/woche');
+  const tick = (id, actId, day, min) => ({ id, actId, day, at: `${day}T18:30:00+02:00`, n: 1, min, via: 'fitbit', auto: true });
+  // two Gym and one Tennis of this week (Monday 5 to Sunday 11 October), one Gym of the week before, one hand tick
+  await put(page, { flowLog: [tick('test_ug_1', 'gym', '2026-10-06', 50), tick('test_ug_2', 'gym', '2026-10-08', 45), tick('test_ug_3', 'tennis', '2026-10-07', 70), tick('test_ug_4', 'gym', '2026-10-01', 40), { id: 'test_ug_5', actId: 'gym', day: '2026-10-09', at: '2026-10-09T07:00:00+02:00', n: 1, min: 30 }] });
+  await page.reload();
+  await ready(page);
+  const line = page.locator('[data-uhr-gezaehlt]');
+  await expect(line).toContainText('3 Trainings von der Uhr gezählt');
+  await expect(line).toContainText('2× Gym');
+  await expect(line).toContainText('1× Tennis spielen');
+  await line.locator('[data-uhr-gezaehlt-back]').click();
+  await expect(line).toHaveCount(0);
+  await expect(page.locator('.rtoast')).toContainText('3 Trainings der Uhr zurückgenommen');
+  await page.locator('.rtoast').getByRole('button', { name: T('Undo') }).click();
+  await expect(line).toContainText('3 Trainings von der Uhr gezählt');
+});
