@@ -1,0 +1,189 @@
+// Bereich: Packen
+// «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
+import { describe, it, expect } from 'vitest';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, HUT_M } from '../src/lib/vorschlaege/einkehr.js';
+import { originalOf } from '../src/lib/vorschlaege/planen.js';
+
+// a straight tour north from (47, 8): 0.01° of latitude is about 1.11 km, 40 points over about 44 km
+const N = 41;
+const line = Array.from({ length: N }, (_, i) => [47 + i * 0.01, 8]);
+const ele = Array.from({ length: N }, (_, i) => 500 + (i <= 20 ? i * 30 : (40 - i) * 30 + 0)); // up 600 m, then down 600 m
+const tour = { id: 't1', title: 'Fictional', km: 44, up: 600, down: 600, kind: 'oneway', line, ele };
+const at = (km) => 47 + (km / 44) * 0.4; // the latitude at a km of the straight tour
+const el = (id, km, tags, side = 0) => ({ type: 'node', id, lat: at(km), lon: 8 + side, tags });
+
+describe('originalOf', () => {
+  it('names the page of the official route with the stage', () => {
+    expect(originalOf({ route: '33', et: 2, days: 1 })).toEqual({ url: 'https://veloland.ch/de/mountainbikeland/route-33', src: 'sm', route: '33', stage: 2 });
+  });
+  it('a day tour of several stages has no single stage, a tour from OpenStreetMap links its relation', () => {
+    expect(originalOf({ route: '33', et: 1, days: 2 }).stage).toBe(null);
+    expect(originalOf({ src: 'osm', rel: 123 })).toEqual({ url: 'https://www.openstreetmap.org/relation/123', src: 'osm', route: null, stage: null });
+  });
+  it('gives nothing without a usable route and never an address that could be bent', () => {
+    expect(originalOf(null)).toBe(null);
+    expect(originalOf({ route: '../x' })).toBe(null);
+    expect(originalOf({ src: 'osm' })).toBe(null);
+  });
+});
+
+describe('the question', () => {
+  it('asks for restaurants, cafés, beer gardens and alpine huts with a name, near the line', () => {
+    const q = buildFoodQuery(line);
+    expect(q).toContain('[out:json]');
+    expect(q).toContain('"amenity"~"^(restaurant|cafe|biergarten|pub)$"');
+    expect(q).toContain('"tourism"="alpine_hut"');
+    expect(q).toContain('47,8');
+  });
+  it('asks nothing without a line', () => {
+    expect(buildFoodQuery([])).toBe('');
+    expect(buildFoodQuery([[47, 8]])).toBe('');
+  });
+  it('knows the kind by the tags', () => {
+    expect(kindOfTags({ tourism: 'alpine_hut' })).toBe('hut');
+    expect(kindOfTags({ amenity: 'biergarten' })).toBe('restaurant');
+    expect(kindOfTags({ amenity: 'cafe' })).toBe('cafe');
+    expect(kindOfTags({ amenity: 'bench' })).toBe(null);
+  });
+});
+
+describe('parseFood', () => {
+  const json = {
+    elements: [
+      el(1, 30, { amenity: 'restaurant', name: 'Alpenblick', opening_hours: 'Mo-Su 09:00-18:00', phone: '+41 71 000 00 00' }),
+      el(2, 12, { amenity: 'cafe', name: 'Dorfcafé' }),
+      el(3, 12, { amenity: 'cafe' }), // no name: left out
+      el(4, 20, { amenity: 'restaurant', name: 'Too far' }, 0.05), // about 3.8 km beside the line
+      el(5, 30, { amenity: 'restaurant', name: 'Alpenblick' }), // the same place twice
+      { type: 'way', id: 6, center: { lat: at(40), lon: 8 }, tags: { tourism: 'alpine_hut', name: 'Hütte Fiktiv', ele: '1800' } },
+    ],
+  };
+  const out = parseFood(json, line, 44);
+  it('keeps what lies at the route, sorted by km, without twins, nameless ones and far ones', () => {
+    expect(out.map((p) => p.name)).toEqual(['Dorfcafé', 'Alpenblick', 'Hütte Fiktiv']);
+    expect(out[0].km).toBeGreaterThan(11);
+    expect(out[0].km).toBeLessThan(13);
+  });
+  it('carries the hours, the phone and the height as they are', () => {
+    expect(out[1]).toMatchObject({ open: 'Mo-Su 09:00-18:00', phone: '+41 71 000 00 00', kind: 'restaurant' });
+    expect(out[2]).toMatchObject({ kind: 'hut', alt: 1800 });
+  });
+  it('survives a wrong answer', () => {
+    expect(parseFood(null, line, 44)).toEqual([]);
+    expect(parseFood({ elements: [{ type: 'node', id: 1 }] }, line, 44)).toEqual([]);
+  });
+});
+
+describe('the SAC huts of the app', () => {
+  const huts = [['Hütte Fiktiv', at(40), 8.001, 1800, 'GR'], ['Weit Weg', 46.2, 7.2, 2000, 'VS']];
+  it('takes the huts near the line only', () => {
+    const near = hutsNear(line, huts, 44);
+    expect(near.map((h) => h.name)).toEqual(['Hütte Fiktiv']);
+    expect(near[0]).toMatchObject({ sac: true, kind: 'hut', src: 'sac' });
+    expect(near[0].off).toBeLessThan(HUT_M);
+  });
+  it('is the same hut as the one of OpenStreetMap: one entry with the sign SAC and the hours of OpenStreetMap', () => {
+    const osm = parseFood({ elements: [{ type: 'node', id: 9, lat: at(40), lon: 8, tags: { tourism: 'alpine_hut', name: 'Hütte Fiktiv', opening_hours: 'Jun-Oct' } }] }, line, 44);
+    const merged = mergeStops(osm, hutsNear(line, huts, 44));
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({ sac: true, open: 'Jun-Oct', src: 'osm' });
+  });
+  it('a SAC hut alone stays, other places stay too, all sorted by km', () => {
+    const osm = parseFood({ elements: [el(1, 5, { amenity: 'cafe', name: 'Früh' })] }, line, 44);
+    const merged = mergeStops(osm, hutsNear(line, huts, 44));
+    expect(merged.map((s) => s.name)).toEqual(['Früh', 'Hütte Fiktiv']);
+  });
+});
+
+describe('gaps', () => {
+  it('counts the way from the start and to the end', () => {
+    expect(gapsOf([{ km: 10 }, { km: 40 }], 44)).toEqual([{ fromKm: 10, toKm: 40, km: 30 }]);
+    expect(gapsOf([], 44)).toEqual([{ fromKm: 0, toKm: 44, km: 44 }]);
+  });
+  it('lists nothing when stops are close, longest first when several', () => {
+    expect(gapsOf([{ km: 10 }, { km: 20 }, { km: 30 }, { km: 40 }], 44)).toEqual([]);
+    expect(gapsOf([{ km: 5 }, { km: 28 }], 44, 10).map((g) => g.km)).toEqual([23, 16, 5].filter((k) => k >= 10));
+  });
+});
+
+describe('the profile', () => {
+  it('counts climb and descent to a km', () => {
+    expect(climbTo(tour, 22)).toMatchObject({ up: 600 });
+    const all = climbTo(tour, 44);
+    expect(all.up).toBe(600);
+    expect(all.down).toBe(600);
+  });
+  it('cuts the line at a km', () => {
+    const cut = lineTo(tour, 22);
+    expect(cut.length).toBeGreaterThan(18);
+    expect(cut.length).toBeLessThan(23);
+    expect(cut[0]).toEqual(line[0]);
+  });
+});
+
+describe('the variants', () => {
+  const stops = [{ id: 'a', name: 'Dorfcafé', km: 12, off: 0, lat: at(12), lon: 8 }, { id: 'b', name: 'Alpenblick', km: 23, off: 100, lat: at(23), lon: 8 }];
+  it('long is the tour as it is; short turns round at the farthest stop that makes it clearly shorter and ends at the start', () => {
+    const v = variantsOf(tour, stops, null);
+    expect(v.map((x) => x.key)).toEqual(['short', 'long']);
+    const short = v[0];
+    expect(short.stop.name).toBe('Dorfcafé'); // Alpenblick at km 23 would make 46 km there and back: more than the tour
+    expect(short.km).toBe(24);
+    expect(short.km).toBeLessThan(44 * 0.85);
+    expect(short.line[0]).toEqual(short.line.at(-1));
+    expect(short.up).toBeGreaterThan(300);
+    expect(v[1]).toMatchObject({ km: 44, up: 600, stops: 2 });
+  });
+  it('the way beside the route counts in the short variant', () => {
+    const v = variantsOf(tour, [{ id: 'a', name: 'Off', km: 12, off: 250, lat: at(12), lon: 8 }], null);
+    expect(v[0].km).toBe(24.5);
+  });
+  it('a short tour, or a stop only in the second half, leaves only the long way', () => {
+    expect(variantsOf({ ...tour, km: 8 }, stops, null).map((x) => x.key)).toEqual(['long']);
+    expect(variantsOf(tour, [{ id: 'c', name: 'Early', km: 3, off: 0 }], null).map((x) => x.key)).toEqual(['long']);
+    expect(variantsOf(tour, [{ id: 'd', name: 'Late', km: 30, off: 0 }], null).map((x) => x.key)).toEqual(['long']);
+    expect(variantsOf(null, stops)).toEqual([]);
+  });
+  it('the time at your pace: a faster pace is less', () => {
+    const slow = reachHours(tour, 22, null);
+    const fast = reachHours(tour, 22, { kmh: 25, climbMh: 900 });
+    expect(fast).toBeLessThan(slow);
+  });
+});
+
+describe('asking and keeping', () => {
+  const store = new Map();
+  const db = { meta: { get: async (k) => (store.has(k) ? { key: k, value: store.get(k) } : undefined), put: async (r) => void store.set(r.key, r.value) } };
+  const answer = { elements: [el(1, 30, { amenity: 'restaurant', name: 'Alpenblick' })] };
+  const ok = async () => ({ ok: true, json: async () => answer });
+  const down = async () => {
+    throw new TypeError('Failed to fetch');
+  };
+  const NOW = Date.parse('2026-12-06T12:00:00Z');
+
+  it('asks once, keeps the answer and does not ask again for 30 days', async () => {
+    let calls = 0;
+    const f = async (...a) => (calls++, ok(...a));
+    const a = await loadFood(db, tour, { fetcher: f, now: NOW });
+    expect(a.items.map((p) => p.name)).toEqual(['Alpenblick']);
+    expect(store.has(cacheKey('t1'))).toBe(true);
+    const b = await loadFood(db, tour, { fetcher: f, now: NOW + 29 * 864e5 });
+    expect(b.items).toHaveLength(1);
+    const callsAfterKept = calls;
+    expect(callsAfterKept).toBe(1);
+    await loadFood(db, tour, { fetcher: f, now: NOW + 31 * 864e5 });
+    expect(calls).toBe(2);
+  });
+  it('on an error the kept answer comes back as stale, without one the error says why', async () => {
+    const stale = await loadFood(db, tour, { fetcher: down, now: NOW + 90 * 864e5 });
+    expect(stale.stale).toBe(true);
+    expect(stale.items).toHaveLength(1);
+    const none = await loadFood(db, { ...tour, id: 't2' }, { fetcher: down, now: NOW });
+    expect(none.items).toBe(null);
+    expect(none.error).toBe('net');
+  });
+  it('winter months', () => {
+    expect([11, 12, 1, 4].every(winterMonth)).toBe(true);
+    expect([5, 7, 10].some(winterMonth)).toBe(false);
+  });
+});

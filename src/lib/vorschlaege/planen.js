@@ -12,6 +12,20 @@ import { bestDay, dateOfChoice } from './wetter.js';
 export const sourceUrl = (tour) => (tour?.src === 'osm' ? `https://www.openstreetmap.org/relation/${tour.rel}` : `https://map.schweizmobil.ch/?trackId=${tour?.route}`);
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
+/**
+ * The page of the original route at its source (Noah 06.12.2026 «link zur originalroute»): { url, src: 'osm' | 'sm', route, stage } or null.
+ * An official tour: the route page of SchweizMobil («Mountainbikeland», route number; stage = the number of the stage, null for a whole route
+ * or a day tour made of several stages). A tour from OpenStreetMap: its relation. Only a link, nothing is sent from the app.
+ */
+export function originalOf(tour) {
+  if (!tour) return null;
+  if (tour.src === 'osm') return tour.rel ? { url: `https://www.openstreetmap.org/relation/${tour.rel}`, src: 'osm', route: null, stage: null } : null;
+  const route = String(tour.route ?? '').trim();
+  if (!/^\d{1,6}$/.test(route)) return null;
+  const stage = Number(tour.et) > 0 && !(Number(tour.days) > 1) ? Number(tour.et) : null;
+  return { url: `https://veloland.ch/de/mountainbikeland/route-${route}`, src: 'sm', route, stage };
+}
+
 /** The route of a trip, as a GPX file would give it: { name, km, gainM, lossM, maxM, start, end, line, profile, profileFine, file, source }. */
 export function routeOfTour(tour) {
   const line = (tour?.line ?? []).map(([a, b]) => [r5(a), r5(b)]);
