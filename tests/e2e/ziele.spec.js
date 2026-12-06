@@ -1,0 +1,96 @@
+// Bereich: Training, Woche und Challenge
+// «Ziele im Blick» (Noah 05.12.2026 «1c 2c 3b 4a 5a 6a 7c 8b»): the page behind the tab «Training» of Woche and the card on Heute. Invented data: one
+// challenge Draussen, an own daily goal, two week goals, the year goals, four activities, a way to a goal.
+import { test, expect } from './clock.js';
+import { ready } from './settle.js';
+import { seedAll, ziele, clear } from './ziele-data.js';
+
+async function open(page, context, hash, withData = true) {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => {
+    if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
+    if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.goto('./');
+  await ready(page);
+  if (withData) await seedAll(page, ziele());
+  else await clear(page, ['flowActs', 'flowLog']);
+  await page.goto(`./${hash}`);
+}
+
+test('Ziele: the page says how many goals are on course, lists them by time frame and offers at most three ways to step on the gas', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, context, '#/flow/ziele');
+  await expect(page.locator('[data-ziele-satz]')).toContainText(/Zielen? sind auf Kurs/);
+  await expect(page.locator('[data-ziele-segmente] i').first()).toBeVisible();
+  const gas = page.locator('[data-ziele-gas] li');
+  expect(await gas.count()).toBeGreaterThan(0);
+  expect(await gas.count()).toBeLessThanOrEqual(3);
+  for (const h of ['today', 'week', 'until', 'year']) await expect(page.locator(`[data-ziele-abschnitt="${h}"]`)).toBeVisible();
+  // the quiet activities sit in one closed line
+  const calm = page.locator('[data-ziele-ruhig="week"]');
+  await expect(calm).toBeVisible();
+  await expect(calm.locator('summary')).toContainText('im Soll');
+  // never red, never «missed»
+  await expect(page.locator('[data-ziele-seite]')).not.toContainText('verpasst');
+  expect(errors).toEqual([]);
+});
+
+test('Ziele: a row opens its window, which leads to the place where the goal lives', async ({ page, context }) => {
+  await open(page, context, '#/flow/ziele');
+  const row = page.locator('[data-ziel="outdoor"]');
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('Draussen');
+  // a goal with a history opens its window, the window leads to the place where the goal lives
+  await row.click();
+  await expect(page.locator('[data-ziele-fenster="outdoor"] [data-ziele-zum-ziel]')).toHaveAttribute('href', '#/flow/challenges');
+});
+
+test('Ziele: without a goal the page says why it is empty and offers the next step', async ({ page, context }) => {
+  await open(page, context, '#/flow/ziele', false);
+  await expect(page.locator('[data-empty]')).toContainText('Noch kein Ziel mit Zeitraum');
+  await expect(page.locator('[data-empty] a[href="#/flow/sports"]')).toBeVisible();
+});
+
+test('Heute: the card shows the sentence and leads to the page, and it stays away without goals', async ({ page, context }) => {
+  await open(page, context, '#/');
+  await expect(page.locator('[data-ziele-karte]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-ziele-karte] [data-ziele-satz]')).toContainText(/Zielen? sind auf Kurs/);
+  await page.locator('[data-ziele-alle]').click();
+  await expect(page).toHaveURL(/#\/flow\/ziele/);
+  await expect(page.locator('[data-ziele-seite]')).toBeVisible();
+});
+
+test('Heute: without goals no card', async ({ page, context }) => {
+  await open(page, context, '#/', false);
+  await expect(page.locator('[data-ziele-karte]')).toHaveCount(0);
+});
+
+test('Ziele: a goal with a history opens its window with the chart, going on like this and the way to the goal', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, context, '#/flow/ziele');
+  const row = page.locator('[data-ziel="year:km"]');
+  await expect(row).toHaveAttribute('data-detail', '');
+  await row.click();
+  const win = page.locator('[data-ziele-fenster="year:km"]');
+  await expect(win).toBeVisible();
+  await expect(win.locator('[data-chart="ziel-year"]')).toBeVisible();
+  await expect(win.locator('[data-ziele-prognose]')).toContainText('Wenn es so weitergeht');
+  await expect(win.locator('[data-ziele-zum-ziel]')).toHaveAttribute('href', '#/flow/sports');
+  // the offer is a question, never a verdict
+  await expect(win).not.toContainText('verpasst');
+  await page.keyboard.press('Escape');
+  await expect(win).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Ziele: a challenge opens its window with the days as a trail', async ({ page, context }) => {
+  await open(page, context, '#/flow/ziele');
+  await page.locator('[data-ziel="outdoor"]').click();
+  const win = page.locator('[data-ziele-fenster="outdoor"]');
+  await expect(win).toBeVisible();
+  await expect(win.locator('[data-ziele-trail] li').first()).toBeVisible();
+  expect(await win.locator('[data-ziele-trail] li[data-day-state="today"]').count()).toBe(1);
+});
