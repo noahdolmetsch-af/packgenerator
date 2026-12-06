@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { gruen, titel, text, fromEnv, neueNamen, listenNamen } from '../scripts/nacht-meldung.mjs';
+import { gruen, titel, text, fromEnv, neueNamen, listenNamen, naechte, marker } from '../scripts/nacht-meldung.mjs';
 
 const base = { datum: '25.11.', sha: 'abcdef12', e2e: 'success', gesamttest: 'success', rot: '0', neu: '0', erster: 'no', unvollstaendig: 'no', wackler: '0', rundgang: 'success', rundgangAlterH: '2', run: 'https://example.test/run/1' };
 
@@ -53,6 +53,34 @@ describe('night message: the short line for the morning (Noah 24.11.2026 «a-c a
     const env = { ...process.env, DATUM: '25.11.', SHA: 'abcdef1234', E2E: 'success', GESAMTTEST: 'success', ROT: '0', RUNDGANG: 'success', RUNDGANG_ALTER_H: '1' };
     expect(execFileSync('node', ['scripts/nacht-meldung.mjs', 'titel'], { env }).toString().trim()).toBe('Nacht-Meldung 25.11.: alles grün');
     expect(execFileSync('node', ['scripts/nacht-meldung.mjs', 'text'], { env }).toString()).toContain('Rundgang: grün.');
+  });
+});
+
+describe('night message: «Seit N Nächten nicht grün» (Noah «1a 2a 3a» 05.12.2026, 3a)', () => {
+  const T0 = 1764900000;
+  const rot = { ...base, e2e: 'failure', rot: '3', neu: '0' };
+  it('the first red night says so and starts the series with a hidden marker', () => {
+    const i = { ...rot, seit: '', jetzt: String(T0) };
+    expect(text(i)).toContain('Erste rote Nacht.');
+    expect(marker(i)).toBe(`<!-- rot-seit: ${T0} -->`);
+  });
+  it('every following red night counts one more and keeps the start', () => {
+    const i = { ...rot, seit: String(T0), jetzt: String(T0 + 3 * 86400 + 600) };
+    expect(text(i)).toContain('Seit 4 Nächten nicht grün.');
+    expect(marker(i)).toBe(`<!-- rot-seit: ${T0} -->`);
+    expect(naechte(String(T0), String(T0 + 86400))).toBe(2);
+    expect(naechte('', String(T0))).toBe(1);
+  });
+  it('a green night writes no line and no marker, so the series ends', () => {
+    const i = { ...base, seit: String(T0), jetzt: String(T0 + 86400) };
+    expect(text(i)).not.toContain('Nächten nicht grün');
+    expect(marker(i)).toBe('');
+  });
+  it('the workflow reads the start back from the issue and writes the marker with the text', () => {
+    const v = readFileSync('.github/workflows/volle-pruefung.yml', 'utf8');
+    expect(v).toContain("grep -o 'rot-seit: [0-9]*'");
+    expect(v).toContain('node scripts/nacht-meldung.mjs marker >> meldung.md');
+    expect(v.indexOf('ROT_SEIT=$(')).toBeLessThan(v.indexOf('node scripts/nacht-meldung.mjs text'));
   });
 });
 
