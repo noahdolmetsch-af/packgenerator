@@ -58,7 +58,7 @@
       : [],
   );
   const dateText = (key) => new Date(night(key)).toLocaleDateString(locale(), { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' });
-  const routeText = (r) => (r.off === null ? '' : r.detour ? (r.detour.up ? t('{km} km detour, {up} m up', { km: num(r.detour.km), up: num(r.detour.up) }) : t('{km} km detour', { km: num(r.detour.km) })) : r.off < 50 ? t('on the route') : t('{m} m beside the route', { m: num(Math.round(r.off / 10) * 10) }));
+  const routeText = (r) => (r.off === null ? '' : r.detour ? (r.detour.up ? t('{km} km detour, {up} m up', { km: num(r.detour.km), up: num(r.detour.up) }) : t('{km} km detour', { km: num(r.detour.km) })) : r.off < 50 ? t('on the route|ue') : t('{m} m beside the route|ue', { m: num(Math.round(r.off / 10) * 10) }));
   const ICON = { hotel: Hotel, guest_house: Bed, hostel: Bed, holiday: House, hut: House, camp: Tent, bivouac: Mountain };
   const KIND = { hotel: 'Hotel|poi', guest_house: 'Guest house', hostel: 'Hostel', holiday: 'Holiday flat', hut: 'Mountain hut|poi', camp: 'Campsite', bivouac: 'Bivouac' };
   const CHIP = { room: 'Hotels and rooms', hut: 'Huts', camp: 'Camping', bivouac: 'Bivouacs' };
@@ -99,7 +99,7 @@
                       <p class="mt num">{routeText(s.route)}{s.alt ? ` · ${num(s.alt)} m` : ''}{#if s.state !== 'unknown'}{' · '}{s.state === 'open' ? t('open on {day}', { day: dateText(p.key) }) : t('closed on {day}', { day: dateText(p.key) })}{/if}</p>
                       <p class="lk">
                         {#if s.phone}<a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} aria-hidden="true" />{s.phone}</a>{/if}
-                        <a href={bookUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-stay-book>{s.kind === 'hut' ? t('Reserve at the SAC') : t('Look for a room')}<ExternalLink size={14} aria-hidden="true" /></a>
+                        {#if s.kind !== 'camp' && s.kind !== 'bivouac'}<a href={bookUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-stay-book>{s.kind === 'hut' ? t('Reserve at the SAC') : t('Look for a room')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                         {#if s.src === 'osm'}<a href={osmUrl(s.id)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />{t('On the map')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                         {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                       </p>
