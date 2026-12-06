@@ -7,7 +7,8 @@
    * depot: the portfolio that is shown (its entries).
    */
   import { onMount } from 'svelte';
-  import { Plus, X } from '@lucide/svelte';
+  import { Plus, Trash2 } from '@lucide/svelte';
+  import MoreActions from '../ui/MoreActions.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
@@ -75,14 +76,14 @@
     <p class="muted" data-kosten-leer>{t('Write the steps of the fee table of your bank, then Kursblick works out what each buy and sale costs. The table stays on your devices.')}</p>
   {:else}
     <table class="tab" data-kosten-tabelle>
-      <thead><tr><th>{t('Order|kurs')}</th><th class="r">{t('Fixed fee')}</th><th class="r">{t('Plus percent')}</th><th class="x-th"><span class="sr-only">{t('Delete')}</span></th></tr></thead>
+      <thead><tr><th>{t('Order|kurs')}</th><th class="r">{t('Fixed fee')}</th><th class="r">{t('Plus percent')}</th><th class="x-th"><span class="sr-only">{t('More')}</span></th></tr></thead>
       <tbody>
         {#each st.stufen as x (x.bis ?? 'offen')}
           <tr data-stufe={x.bis ?? 'offen'}>
             <th scope="row">{stufeText(x)}</th>
             <td class="r num">{chf(x.fix)}</td>
             <td class="r num">{zahl(x.prozent, 2)} %</td>
-            <td><button type="button" class="x" onclick={() => remove(x)} aria-label={t('Delete the step «{name}»?', { name: stufeText(x) })}><X size={14} aria-hidden="true" /></button></td>
+            <td class="x"><MoreActions small title={stufeText(x)} label={t('More for {what}', { what: stufeText(x) })} actions={[{ name: t('Delete'), explain: t('only this step goes'), icon: Trash2, danger: true, run: () => remove(x) }]} /></td>
           </tr>
         {/each}
       </tbody>
@@ -168,15 +169,9 @@
     text-align: right;
   }
   .x {
-    display: inline-grid;
-    place-items: center;
-    min-width: 40px;
-    min-height: 40px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-ctl);
-    background: var(--card, transparent);
-    color: var(--ink-2);
-    cursor: pointer;
+    text-align: right;
+    width: 1%;
+    white-space: nowrap;
   }
   .sr-only {
     position: absolute;

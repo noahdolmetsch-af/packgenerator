@@ -5,7 +5,7 @@
 // Märkte: the groups and titles of the person (add, change, move, delete with Undo, bring the suggestions back), the
 // comparison of up to five titles on one chart, a typo in the symbol shows the check.
 // Verteilung (PR 5): groups with goals, titles sorted, values by hand.
-// Meine Zahlen (K-C): holdings with profit and loss, dividends and splits, goals on Today, gold after inflation; private, on the device.
+// Meine Anlagen (Noah 06.12.2026 «3a»: 4 Reiter; die alten Adressen bleiben gültig). Meine Zahlen (K-C): holdings with profit and loss, dividends and splits, goals on Today, gold after inflation; private, on the device.
 // KURS_SHOTS=<folder> saves the screenshots for the pull request.
 import { test, expect } from './clock.js';
 import { mkdirSync } from 'node:fs';
@@ -516,7 +516,9 @@ test('Kursblick Meine Zahlen: Bestand mit Gewinn, Dividende und Split, Ziele auf
 
   // the small app has its own tab for it
   await page.goto('./apps/kursblick/');
-  await page.getByRole('navigation').getByRole('link', { name: T('My numbers|kurs'), exact: true }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: T('My investments|kurs'), exact: true }).first().click();
+  await page.getByRole('group', { name: T('Part|kurs') }).getByRole('button', { name: T('My numbers|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/anlagen\/zahlen$/);
   await expect(page.locator('[data-meins]')).toBeVisible();
 
   // nothing runs off the side on a small phone
@@ -533,8 +535,10 @@ test('Kursblick Entscheidung: Trend, Lage und die eigene Kaufregel mit Rückblic
   const A = ampel(GOLD);
   const L = lage(GOLD);
   await page.goto('./#/kurse');
-  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Decision|kurs'), exact: true }).click();
-  await expect(page).toHaveURL(/#\/kurse\/entscheidung$/);
+  // Noah 06.12.2026 «3a»: the decision is the end of the Gold page, not a tab of its own
+  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Gold'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/gold$/);
+  await expect(page.locator('[data-entscheidung] [data-trend]')).toBeVisible();
 
   // the trend and the position are worked out from the series: the same answer as the calculation
   await expect(page.locator('[data-trend] [data-ampel]')).toHaveAttribute('data-ampel', A.farbe);
@@ -586,7 +590,7 @@ test('Kursblick Entscheidung: Trend, Lage und die eigene Kaufregel mit Rückblic
 
   // the small app has its own tab for it, and nothing runs off the side on a small phone
   await page.goto('./apps/kursblick/');
-  await page.getByRole('navigation').getByRole('link', { name: T('Decision|kurs'), exact: true }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: T('Gold'), exact: true }).first().click();
   await expect(page.locator('[data-regel]')).toBeVisible();
   const size = page.viewportSize();
   for (const w of [320, 390]) {
@@ -614,8 +618,8 @@ test('Kursblick Depot: Depots, Käufe und Verkäufe eintragen, Übungsdepot, Üb
 
   // nothing yet: the page says why and offers the first step
   await page.goto('./#/kurse');
-  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Portfolio|kurs'), exact: true }).click();
-  await expect(page).toHaveURL(/#\/kurse\/portfolio$/);
+  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('My investments|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/anlagen$/);
   await expect(page.getByText(T('No portfolio yet'))).toBeVisible();
   await shot(page, info, 'kursblick-depot-leer');
 
@@ -1203,7 +1207,8 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   await shot(page, info, 'kursblick-wunschliste');
   // a step goes with a question and Undo (the older notes with their own Undo, like «wish list created», have gone first)
   await expect(page.getByRole('button', { name: T('Undo') })).toHaveCount(0, { timeout: 30_000 });
-  await kosten.locator('[data-stufe="5000"] .x').click();
+  await kosten.locator('[data-stufe="5000"]').getByRole('button', { name: new RegExp(T('More for {what}', { what: '' }).trim()) }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Delete')}`) }).last().click();
   await page.getByTestId('ask-delete').locator('.btn.del').click();
   await expect(kosten.locator('[data-stufe="5000"]')).toHaveCount(0);
   await page.getByRole('button', { name: T('Undo') }).last().click();
@@ -1218,5 +1223,32 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   }))).toBe(2);
   await page.reload();
   await expect(page.locator('[data-kosten] [data-stufe="5000"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Meine Anlagen: vier Reiter, die alten Adressen zeigen dasselbe, Teile als zweite Auswahl', async ({ page, context }) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  const reiter = page.getByRole('group', { name: T('View') }).getByRole('button');
+  await expect(reiter).toHaveText([T('Today|kurs'), T('Gold'), T('My investments|kurs'), T('Sources|kurs')]);
+  const teile = page.getByRole('group', { name: T('Part|kurs') });
+  const lit = (name) => expect(page.getByRole('group', { name: T('View') }).getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // old address → the part and the lit tab
+  for (const [hash, teil] of [['portfolio', 'Portfolio|kurs'], ['wunschliste', 'Wish list|kurs'], ['bestand', 'My numbers|kurs'], ['anlagen', 'Portfolio|kurs'], ['anlagen/zahlen', 'My numbers|kurs'], ['anlagen/gibtsnicht', 'Portfolio|kurs']]) {
+    await page.goto(`./#/kurse/${hash}`);
+    await lit(T('My investments|kurs'));
+    await expect(teile.getByRole('button', { name: T(teil), exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
+  // the second choice changes the part and the address
+  await page.goto('./#/kurse/anlagen');
+  await teile.getByRole('button', { name: T('Wish list|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/anlagen\/wunschliste$/);
+  await expect(teile.getByRole('button', { name: T('Wish list|kurs'), exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // the old decision address shows the Gold page with the decision at its end; the markets stay under Start
+  await page.goto('./#/kurse/entscheidung');
+  await lit(T('Gold'));
+  await expect(page.locator('[data-entscheidung] [data-regel]')).toBeAttached();
+  await page.goto('./#/kurse/maerkte');
+  await lit(T('Today|kurs'));
   expect(errors).toEqual([]);
 });
