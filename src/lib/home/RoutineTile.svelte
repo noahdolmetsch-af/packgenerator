@@ -14,19 +14,27 @@
    */
   import { Heart, Check, Flame, ChevronRight, Link2 } from '@lucide/svelte';
   import { routineQuery, saveRoutine, readRoutine } from '../routine-data.js';
-  import { itemsFor, isDone, isAuto, toggleTick, countFor, streakOf, nextMilestone, weekdayOf, weekDots, setFelt, feltOf, FELT, FELT_WORDS, SHOW_STREAK } from '../routine.js';
+  import { itemsFor, isDone, isAuto, toggleTick, streakOf, nextMilestone, weekdayOf, weekDots, setFelt, feltOf, FELT, FELT_WORDS, SHOW_STREAK } from '../routine.js';
   import { itemName, daysWords, dayShort, daysN } from '../routine-words.js';
   import { flip } from '../ui/flip.js';
   import { laterSort, glide } from '../ui/latersort.svelte.js';
+  import { flowQuery } from '../flow/data.svelte.js';
+  import { flowStates } from '../flow.js';
+  import { actName } from '../flow/ui.svelte.js';
+  import { hakenNames, inGrid } from './haken.js';
   import { t, tn, num } from '../i18n.svelte.js';
 
-  let { today, isnew = false } = $props();
+  // Every tick stands once (Noah 05.12.2026 «1a»): with `haken` (the block «Tick off today» is on the wall) a row with the name of a field of the
+  // block is not shown a second time; the count, the ring and the sentence count only the rows that stay. The list itself (#/routine) keeps all rows.
+  let { today, isnew = false, haken = false } = $props();
+  const fq = $derived(flowQuery(today));
+  const gridNames = $derived(haken && $fq ? hakenNames(flowStates($fq.acts, $fq.log, today, $fq.tripDays), actName) : new Set());
   const q = $derived(routineQuery(today));
   const data = $derived($q);
   const routine = $derived(data?.routine ?? null);
   const auto = $derived(data?.auto ?? {});
-  const list = $derived(routine ? itemsFor(routine.items, today) : []);
-  const count = $derived(routine ? countFor(routine, today, auto) : { n: 0, of: 0 });
+  const list = $derived(routine ? itemsFor(routine.items, today).filter((x) => !inGrid(gridNames, itemName(x))) : []);
+  const count = $derived(routine ? { n: list.filter((x) => isDone(routine, x, today, auto)).length, of: list.length } : { n: 0, of: 0 });
   const ms = $derived(routine ? nextMilestone(routine, today, auto) : null);
   const left = $derived(count.of - count.n);
 

@@ -9,17 +9,19 @@ import { rangeOf, STEPPED } from '../flow/zeitraum.js';
 import { normalOf, placeIn, valuesOf, NORMAL_KEYS } from './normal.js';
 
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const median = (s) => {
-  if (!s.length) return null;
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
+/** The mean of the days with a value: the ONE calculation of the body values on the week page (Noah 05.12.2026 «1a»), the same as the tiles of «Body this week». */
+const mean = (s) => (s.length ? s.reduce((a, x) => a + x, 0) / s.length : null);
 /** Fewer days with a value than this: no middle for the period (a single night says little). */
 export const MIN_DAYS = 3;
 
 /** The period one step before the shown one ({ from, to }), null for «All» and an own range. */
 export function prevRange(period, today) {
   if (!STEPPED.includes(period.mode)) return null;
+  // a running week meets the same days of the week before, not a whole week (Noah 05.12.2026 «1a»)
+  if (period.mode === 'week') {
+    const now = rangeOf(period, today);
+    return { from: addDays(now.from, -7), to: addDays(now.to, -7) };
+  }
   const r = rangeOf({ ...period, back: (period.back ?? 0) + 1 }, today);
   return { from: r.from, to: r.to };
 }
@@ -31,8 +33,8 @@ export function changePct(now, before) {
 }
 
 /**
- * The middle of HRV, resting pulse and sleep in the days from..to, against the own usual range of the 12 months before the end of the period:
- * [{ key, median, n, normal, place }] for every value with at least MIN_DAYS days; place 'below' | 'usual' | 'above' | null.
+ * The mean per day of HRV, resting pulse and sleep in the days from..to, against the own usual range of the 12 months before the end of the period:
+ * [{ key, mean, n, normal, place }] for every value with at least MIN_DAYS days; place 'below' | 'usual' | 'above' | null.
  */
 export function periodRecovery(table, win, today) {
   const end = win.to < today ? win.to : today;
@@ -40,9 +42,9 @@ export function periodRecovery(table, win, today) {
   for (const key of NORMAL_KEYS) {
     const v = valuesOf(table, key, win.from, win.to);
     if (v.length < MIN_DAYS) continue;
-    const m = median(v);
+    const m = mean(v);
     const normal = normalOf(table, key, addDays(end, 1));
-    out.push({ key, median: m, n: v.length, normal, place: normal ? placeIn(normal, m) : null });
+    out.push({ key, mean: m, n: v.length, normal, place: normal ? placeIn(normal, m) : null });
   }
   return out;
 }

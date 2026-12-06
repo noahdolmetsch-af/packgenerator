@@ -8,7 +8,8 @@
    */
   import BarChart from '../charts/BarChart.svelte';
   import { hoursMin } from '../charts/exact.js';
-  import { weekTotals, placeOf, percent } from './hakenzahlen.js';
+  import { weekTotals, placeOf } from './hakenzahlen.js';
+  import { hmm } from '../training.js';
   import { hakenSpan } from './haken-zeitraum.svelte.js';
   import { addDays } from '../flow.js';
   import { dnum } from './words.js';
@@ -27,6 +28,7 @@
     const h = m / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
   };
+  const hm = (m) => hmm(m * 60); // hours and minutes in one notation (2:36), as in the Wochenrückblick (Noah 05.12.2026, Paket 4)
   const few = $derived(weeks.length <= 14);
   const monthOf = (key) => Number(addDays(key, 3).slice(5, 7)); // a week belongs to the month of its Thursday
 
@@ -67,16 +69,13 @@
   const wd = (d) => dayTxt(d, { weekday: 'short' }).replace('.', '');
   // on Monday only «Mo» (not «Mo–Mo»)
   const upto = $derived(res.dayIdx === 0 ? wd(today) : `${wd(addDays(today, -res.dayIdx))}–${wd(today)}`);
-  const sinceWeek = $derived(percent(res.prev, res.prev2));
-  const pct = (p) => (p === 0 ? '±0 %' : `${p > 0 ? '+' : '−'}${num(Math.abs(p))} %`);
   const place = $derived(res.prev > 0 ? placeOf(res.prev, res.mean) : null);
   const PLACE = { on: 'Last week ({h} h) was right on your mean ({m} h).', above: 'Last week ({h} h) was above your mean ({m} h).', below: 'Last week ({h} h) was below your mean ({m} h).' };
-  const lead = $derived(place ? t(PLACE[place], { h: hrs(res.prev), m: hrs(res.mean) }) : res.prev > 0 ? t('Last week you moved {h} h.', { h: hrs(res.prev) }) : t('No movement last week.'));
+  const lead = $derived(place ? t(PLACE[place], { h: hm(res.prev), m: hm(res.mean) }) : res.prev > 0 ? t('Last week you moved {h} h.', { h: hm(res.prev) }) : t('No movement last week.'));
   const running = $derived.by(() => {
     if (res.dayIdx <= 1) return t('The running week has only just begun.');
-    const p = percent(res.cur, res.prevSame);
-    if (p == null) return t('So far this week {h} h.', { h: hrs(res.cur) });
-    return t('So far this week {h} h, {p} against last week at the same point.', { h: hrs(res.cur), p: pct(p) });
+    if (!(res.prevSame > 0)) return t('So far this week {h} h.', { h: hm(res.cur) });
+    return t('So far this week {h} h, last week at the same point {l} h.', { h: hm(res.cur), l: hm(res.prevSame) });
   });
 </script>
 
@@ -87,9 +86,9 @@
     <p class="det" data-wp-none>{t('No movement in these weeks yet. Tick a sport on Active or connect Strava, and this chart fills itself.')} <a href="#/flow">{t('To Active')}</a></p>
   {:else}
     <ul class="kpis" data-wp-kpis>
-      <li><b class="num" data-wp-cur>{hrs(res.cur)} h</b><small>{t('This week so far ({a})', { a: upto })}</small></li>
-      <li><b class="num">{hrs(res.prevSame)} h</b><small>{t('Last week at the same point')}</small></li>
-      <li><b class="num" data-wp-prev>{hrs(res.prev)} h</b><small>{sinceWeek == null ? t('Whole last week') : t('Whole last week, {p} against the week before', { p: pct(sinceWeek) })}</small></li>
+      <li><b class="num" data-wp-cur>{hm(res.cur)} h</b><small>{t('This week so far ({a})', { a: upto })}</small></li>
+      <li><b class="num">{hm(res.prevSame)} h</b><small>{t('Last week at the same point')}</small></li>
+      <li><b class="num" data-wp-prev>{hm(res.prev)} h</b><small>{res.prev2 > 0 ? t('Whole last week (the week before: {h} h)', { h: hm(res.prev2) }) : t('Whole last week')}</small></li>
     </ul>
     <BarChart id="wochenpensum" {initial} {cols} {readout} {table} unit="h" steps={null} goal={res.mean != null ? { v: res.mean / 60 } : null} label={t('Hours of movement per week: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
     {#if hasEstimate || res.mean != null}
@@ -98,7 +97,7 @@
           <li><i style:background={MEASURED}></i>{t('measured')}</li>
           <li><i style:background={ESTIMATED}></i>{t('estimated with the usual duration («ca.»)')}</li>
         {/if}
-        {#if res.mean != null}<li data-wp-mean><i class="dash"></i>{t('mean of 12 weeks')}: {hrs(res.mean)} h</li>{/if}
+        {#if res.mean != null}<li data-wp-mean><i class="dash"></i>{t('mean of 12 weeks')}: {hm(res.mean)} h</li>{/if}
       </ul>
     {/if}
     <p class="lead" data-wp-sentence><b>{lead}</b> {running}</p>

@@ -44,6 +44,7 @@
     return () => clearInterval(timer);
   });
   const LOAD = {
+    planung: () => import('./Planung.svelte'),
     plan: () => import('./Plan.svelte'),
     map: () => import('./RaceMap.svelte'),
     climbs: () => import('./Climbs.svelte'),

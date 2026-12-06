@@ -993,7 +993,9 @@
   // Noah 30.11.2026 «2a» (Gesamttest: «die Tour zweimal»): one tour card on Heute also with several tours; the others are one quiet line in «Meine Tour»
   const tripMerged = $derived(tourOnce && !!shown && shown.id === bildTrip?.id && !ask && !prof);
   const moreTours = $derived(Math.max(0, cardTrips.length - 1));
-  const quiet = $derived([...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
+  // «Nachts ruhig» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 4a): from 22 to 5 o'clock the day card, «Weight this week?» and «Swim or sauna today?» wait for the morning;
+  // at night «Heute abhaken», meditation and sleep stay (customising still shows them)
+  const quiet = $derived([...(night ? ['daycard', 'weighin', 'suggest'] : []), ...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
   const shownWall = $derived(editing ? hideTiles(wall, hiddenTiles) : joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet]), !!near)));
   // Paket Q #74 (Noah 19.10.2026 «4a»): the wall follows the time of day; while editing the stored order shows
   const timeOn = $derived(S[WALL_TIME_KEY] !== false);

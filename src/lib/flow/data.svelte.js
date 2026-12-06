@@ -16,6 +16,9 @@ import { QUOTES_KEY } from '../flowquotes.js';
 import { TUNE_KEY, REWARD_KEY } from '../flowms.js';
 import { HIDDEN_KEY } from '../flowsugg.js';
 import { SEED2_KEY } from '../flowtiles.js';
+import { UMZUG_KEY, ensureAlltagUmzug, undoAlltagUmzug } from './alltag-umzug.js';
+import { offerDone } from '../ui/rename.svelte.js';
+import { t } from '../i18n.svelte.js';
 import { HOME_PLACE, HOME_FORECAST, usable } from '../know.js';
 import { outdoorMinutes } from '../outdoorquelle.js';
 import { toWx } from '../weather.js';
@@ -42,7 +45,7 @@ const rodeOn = async (day) => (await db.kmBook.where('date').equals(day).count()
 /** today: YYYY-MM-DD. */
 export function flowQuery(today) {
   return liveQuery(async () => {
-    const [acts, log, checks, trips, pool, bowl, seeded] = await Promise.all([
+    const [acts, log, checks, trips, pool, bowl, seeded, umzug] = await Promise.all([
       db.flowActs.toArray(),
       db.flowLog.where('day').aboveOrEqual(addDays(today, -70)).toArray(),
       db.flowChecks.where('day').aboveOrEqual(addDays(today, -30)).toArray(),
@@ -50,9 +53,11 @@ export function flowQuery(today) {
       db.settings.get(QUESTIONS_KEY),
       db.settings.get(BOWL_KEY),
       db.settings.get('flowSeeded'),
+      db.settings.get(UMZUG_KEY),
     ]);
     return {
       acts: acts.map(normAct).sort((a, b) => a.order - b.order),
+      umzug: !!umzug,
       log,
       checks,
       tripDays: tripDays(homeTrips(trips), today, { rodeToday: await rodeOn(today) }),
@@ -69,12 +74,24 @@ let seeding = false;
  * favourites and the walk) comes with it: Noah 17.11.2026 «c» (UI-Test Flow, Fund 4): it no longer waits for a first tap on
  * «Meditation» or a visit of «Aktivität», where the number of goals suddenly went from 10 to 11.
  */
+/** «Zähneputzen ist nie Bewegung» (Noah 05.12.2026 «2a»): once, everyday care moves to «Alltag»; one calm note with Undo says so. */
+async function alltagUmzug() {
+  const moved = await ensureAlltagUmzug(db);
+  if (!moved.length) return;
+  const names = moved.map((m) => m.name).filter(Boolean).join(', ');
+  offerDone(t('«{name}» now belongs to «Everyday»: it counts as no movement.', { name: names }), () => undoAlltagUmzug(db, moved));
+}
+
 export async function seedIfNeeded(data) {
-  if (!data || seeding || (data.seeded && data.seeded2 !== false)) return; // seeded2 is false only where the query reads it (flowQuery)
+  if (!data || seeding || (data.seeded && data.seeded2 !== false && data.umzug !== false)) return; // seeded2 and umzug are false only where the query reads them (flowQuery)
   seeding = true;
   try {
-    if (!data.seeded) await ensureSeed(db);
-    await ensureSeed2(db);
+    // the seeds only where they were asked for before; the one-time move of everyday care must not start seed 2 where only the move is due
+    if (!data.seeded || data.seeded2 === false) {
+      if (!data.seeded) await ensureSeed(db);
+      await ensureSeed2(db);
+    }
+    await alltagUmzug();
   } finally {
     seeding = false;
   }

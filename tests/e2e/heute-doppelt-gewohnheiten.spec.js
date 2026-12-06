@@ -2,16 +2,20 @@
 // card is not shown a second time in «Aktiv heute»; a quiet line says which ones are up there. Without that habit it is back.
 // Fictional data only (home0460-fixture.js, clock on Friday 9 October 2026).
 import { test, expect } from './clock.js';
+import { READY } from '../../src/lib/home/tiles.js';
+import { withWall } from './wall-fixture.js';
 import { homeFixture, openHome } from './home0460-fixture.js';
 
-const withHabits = (habits) => {
+const withHabits = (habits, wall = null) => {
   const data = homeFixture();
   data.tables.settings.push({ key: 'homeHabits', value: habits });
-  return data;
+  return wall ? withWall(data, wall) : data;
 };
+// the block «Tick off today» is not on Heute (the user took it away): then the own habit rows and «Aktiv heute» work as before
+const WITHOUT_BLOCK = READY.filter((x) => x.id !== 'haken');
 
-test('Aktiv heute leaves out the habits on top and names them in one line', async ({ page, context }, info) => {
-  await openHome(page, context, info, { data: withHabits([{ kind: 'act', id: 'yoga' }, { kind: 'act', id: 'pushups' }]), hour: 9 });
+test('without the block Aktiv heute leaves out the habits on top and names them in one line', async ({ page, context }, info) => {
+  await openHome(page, context, info, { data: withHabits([{ kind: 'act', id: 'yoga' }, { kind: 'act', id: 'pushups' }], WITHOUT_BLOCK), hour: 9 });
   const habits = page.locator('[data-habits]');
   await expect(habits).toBeVisible();
   const acts = page.locator('[data-section="acts"]');
@@ -36,4 +40,10 @@ test('with the block on top every activity stands there once, a habit too', asyn
   await expect(haken.locator('[data-act="pushups"]')).toHaveCount(1);
   await expect(acts.locator('[data-act="yoga"]')).toHaveCount(0);
   await expect(acts.locator('[data-act="pushups"]')).toHaveCount(0);
+});
+
+test('with the block on Heute an activity has no own habit row (Noah 05.12.2026 1a)', async ({ page, context }, info) => {
+  await openHome(page, context, info, { data: withHabits([{ kind: 'act', id: 'yoga' }, { kind: 'act', id: 'pushups' }]), hour: 9 });
+  await expect(page.locator('[data-section="haken"] [data-act="yoga"]')).toHaveCount(1);
+  await expect(page.locator('[data-habit-card^="act:"]')).toHaveCount(0);
 });

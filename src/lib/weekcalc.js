@@ -15,6 +15,7 @@
  * Left out as before: daily habits (every goal «each day»), the ride to work and trip days, the TrainingPeaks plan (a wish, no session).
  */
 import { shiftDay } from './training.js';
+import { normAct } from './flow.js';
 import { einheiten } from './flow/einheiten.js';
 import { training } from './flow/sportjahr.js';
 import { watchUnits } from './flow/uhreinheiten.js';
@@ -30,14 +31,22 @@ const round1 = (x) => Math.round(x * 10) / 10;
  *   items: what the numbers are made of, for «Woher?»: { sessions: [{ day, id, name, min, minQuelle, quelle, km? }], rides: [{ day, km, hm, source }] } (rides that wait in «Zum Prüfen» have source 'wait')
  *   days: the days of the week (YYYY-MM-DD, oldest first) with a session or a ride (the dots of «an 4 von 7 Tagen in Bewegung»)
  */
+/**
+ * The ticks that count as movement units: without trip days and without daily habits (every goal «each day»). ONE rule for the
+ * week card, the Wochenrückblick and the Auswerten pages Woche, Sportjahr and per sport (Noah 05.12.2026 «1a»: all numbers from one calculation).
+ */
+export function moveLog(log = [], flowActs = []) {
+  const daily = new Set(flowActs.map(normAct).filter((a) => a.ring === 'everyday' || ((a.goals ?? []).length && a.goals.every((g) => g.days === 1))).map((a) => a.id)); // «Alltag» and daily habits are no movement
+  return log.filter((e) => e.via !== 'trip' && !daily.has(e.actId));
+}
+
 export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const { acts = [], log = [], flowActs = [], rides = [], book = [], usual = {}, map = {}, ignore = [], health = [], handled = [], feel = null } = data ?? {};
   const end = shiftDay(monday, 6) < upto ? shiftDay(monday, 6) : upto;
   const within = (d) => !!d && d >= monday && d <= end;
 
   // sessions and time: shared units of the move ring, without daily habits, the ride to work and trip days
-  const daily = new Set(flowActs.filter((a) => (a.goals ?? []).length && a.goals.every((g) => g.days === 1)).map((a) => a.id));
-  const ownLog = log.filter((e) => e.via !== 'trip' && !daily.has(e.actId));
+  const ownLog = moveLog(log, flowActs);
   // the watch's own workouts count like in Auswerten (same rule, same units): not a plain walk, not on Strava, not ticked, not «Nicht zählen»
   const logIds = new Set(log.map((e) => String(e.id)));
   const declined = (handled ?? []).map(String).filter((id) => !logIds.has(id));

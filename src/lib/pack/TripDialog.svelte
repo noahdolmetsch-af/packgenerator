@@ -43,6 +43,7 @@
   import { similarHours, nameClash } from '../formprefill.js';
   import '../ui/daumen.css'; // FE1: Save stays at the bottom edge of the window on a phone
   import { tourBike, tourBikeId, standardBike, setTourBike, TOUR_BIKE } from '../tourbike.svelte.js';
+  import { routeFields } from '../routen/sportroutes.js';
   import TourBikeAsk from '../bikes/TourBikeAsk.svelte';
   import BikeOrderSheet from '../bikes/BikeOrderSheet.svelte';
   import '../bikes/standardvelo.css';
@@ -148,7 +149,7 @@
   // v0.66.0 (Noah 7a, 9a): dark: the ride goes into the dark (Light comes); sets: the ride blocks taken off here.
   // Idee 52 (Touren b): the intent the new tour was made from (its questions come back in the Rückblick)
   let intent = $state(null);
-  const ctxFields = () => ({ ...(isNew && intent ? { intent: $state.snapshot(intent) } : {}), eat: { on: ctx.eatOn, every: ctx.eatEvery }, hours: hoursOk ? hoursNum : null, overnight: night, cook: night === 'outdoor' && ctx.cook, tent: night === 'outdoor' && ctx.tent, wx: wxOut, event: ctx.event, dark, ...(isNew && off.length ? { sets: Object.fromEntries(off.map((k) => [k, false])) } : {}), ...(isNew && wxPlace ? { place: wxPlace } : {}) });
+  const ctxFields = () => ({ ...(isNew && intent ? { intent: $state.snapshot(intent) } : {}), eat: { on: ctx.eatOn, every: ctx.eatEvery }, hours: hoursOk ? hoursNum : null, overnight: night, cook: night === 'outdoor' && ctx.cook, tent: night === 'outdoor' && ctx.tent, wx: wxOut, event: ctx.event, dark, ...(isNew && off.length ? { sets: Object.fromEntries(off.map((k) => [k, false])) } : {}), ...(isNew && wxPlace ? { place: wxPlace } : {}), ...(isNew && pickedRoute ? routeFields(pickedRoute, (n) => (n ? t('Start of {name}', { name: n }) : t('Route start'))) : {}) });
   // v0.66.0 (Noah 8a): the night as one choice: none, Bivouac, Bivouac + tent, Hotel/hut.
   const choice = $derived(night === 'outdoor' ? (ctx.tent ? 'tent' : 'bivy') : night === 'lodging' ? 'hotel' : night);
   function pickNight(key) {
@@ -172,6 +173,15 @@
   // trip really ridden with the chosen bike (riddenTrips: never a trip planned for later, never skipped).
   // svelte-ignore state_referenced_locally
   let routeOpen = $state(false); // «Find a route» (Noah 30.11.2026 «1a»)
+  // Neue Tour (Noah 05.12.2026 «3a»): «Take this route» fills the window, «Create trip» then builds the trip with the route.
+  let pickedRoute = $state.raw(null);
+  function takeRoute(c) {
+    pickedRoute = c;
+    if (c.name) (draft.title = c.name.slice(0, 80)), (autoName = false);
+    if (c.start) draft.startDate = c.start;
+    if (c.days) draft.days = c.days;
+    if (c.hours != null) ctx.hours = String(c.hours);
+  }
   let start = $state(startFrom);
   // v0.26.1 (AP18, Noah 17b): a template brings its days, riding hours, overnight stay (+ cooking) and
   // bike as the dialog's defaults; everything stays changeable here.
@@ -945,16 +955,6 @@
       <h2 id="trip-h">{isNew ? t('Conditions|newtrip') : t('Trip details')}</h2>
       {#if isNew}<button type="submit" class="btn sm sugg" onclick={() => (wantSuggest = true)} data-suggest-start>{t('Suggestion in a minute')}</button>{/if}
     </header>
-    <!-- Tourenplanung (Noah 30.11.2026 «1a»): a new bike tour asks for the route first; «Without a route» is just going on below -->
-    {#if isNew && byBike}
-      <p class="routestep" data-route-step><Route size={20} aria-hidden="true" /><span>{t('Start with a route?')}<small>{t('Your own, a suggestion or a new one. Without a route, go on below.')}</small></span><button type="button" class="btn sm" onclick={() => (routeOpen = true)} data-route-find>{t('Find a route')}</button></p>
-    {/if}
-    {#if isNew && byBike}<IntentStep onapply={fromIntent} />{/if}
-    {#if isNew && byBike && lastRidden && start !== 'last'}
-      <!-- UI-Grundlagen (Noah 20.10.2026, idea 11 «Wie letztes Mal»): one tap takes the packing list of the last trip on
-           this bike; everything below stays changeable, and «Choose a template» shows the choice. -->
-      <p class="likelast"><History size={20} aria-hidden="true" /><span>{t('Like last time: {name}', { name: lastRidden.title || t('Last trip') })}{#if lastLine}<small>{lastLine}</small>{/if}</span><button type="button" class="btn sm" onclick={pickLast} data-like-last>{t('Take over')}</button></p>
-    {/if}
     {#if isNew}
       <!-- v0.114.0 (answer 2a): «Sportart», Fahrrad first; the other areas behind «+ Andere». -->
       <fieldset class="ctx area">
@@ -968,6 +968,16 @@
           {/if}
         </div>
       </fieldset>
+    {/if}
+    <!-- Neue Tour (Noah 05.12.2026 «1a 2a 3a 4a 5a»): the sport first, then the route that fits it (the same block for every sport), then the intention. -->
+    {#if isNew && byBike}
+      {#await import('../routen/VeloRouten.svelte') then m}<m.default trips={allTrips} sport={sport ?? 'cycling'} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfull={() => (routeOpen = true)} onleave={() => dialog?.close()} />{:catch}{/await}
+    {/if}
+    {#if isNew && byBike}<IntentStep onapply={fromIntent} />{/if}
+    {#if isNew && byBike && lastRidden && start !== 'last'}
+      <!-- UI-Grundlagen (Noah 20.10.2026, idea 11 «Wie letztes Mal»): one tap takes the packing list of the last trip on
+           this bike; everything below stays changeable, and «Choose a template» shows the choice. -->
+      <p class="likelast"><History size={20} aria-hidden="true" /><span>{t('Like last time: {name}', { name: lastRidden.title || t('Last trip') })}{#if lastLine}<small>{lastLine}</small>{/if}</span><button type="button" class="btn sm" onclick={pickLast} data-like-last>{t('Take over')}</button></p>
     {/if}
     {#if isNew && byBike}
       <Field id="tn-name" class="name" label={t('Name')} error={errors.title}>
@@ -1266,27 +1276,6 @@
     border-radius: 14px;
     background: var(--hi-soft);
     color: var(--ink);
-  }
-  .routestep {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-3);
-  }
-  .routestep span {
-    flex: 1;
-    min-width: 0;
-    display: grid;
-  }
-  .routestep small {
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .routestep .btn {
-    min-height: var(--tap);
   }
   .likelast span {
     flex: 1;

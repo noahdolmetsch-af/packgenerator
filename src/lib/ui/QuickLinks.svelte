@@ -10,7 +10,8 @@
    * card, waits until the part is drawn and then jumps.
    */
   import { setCardOpen } from './CardFold.svelte';
-  let { links = [], label = '' } = $props();
+  // sticky: on a computer the row stays at the top while the page scrolls (Auswerten › Woche, Noah 05.12.2026 «4b»)
+  let { links = [], label = '', sticky = false } = $props();
 
   let present = $state(new Set());
   const jumps = $derived(links.filter((l) => l.jump && !l.card).map((l) => l.jump));
@@ -34,7 +35,7 @@
   /** The part of a folded card: open the card, wait (up to 2 s) until the part is drawn. */
   async function appear(sel, card) {
     if (document.querySelector(sel)) return;
-    await setCardOpen(card, true);
+    for (const c of [card].flat()) await setCardOpen(c, true);
     for (let i = 0; i < 120 && !document.querySelector(sel); i++) await new Promise((r) => requestAnimationFrame(r));
   }
   async function jump(sel, card) {
@@ -51,7 +52,7 @@
 </script>
 
 {#if shown.length}
-  <nav class="ql" aria-label={label} data-quick-links>
+  <nav class="ql" class:sticky aria-label={label} data-quick-links>
     {#each shown as l (l.key ?? l.href ?? l.jump)}
       {#if l.jump}<button type="button" onclick={() => jump(l.jump, l.card)} data-quick={l.key}>{l.label}</button>
       {:else if l.onclick}<button type="button" onclick={l.onclick} data-quick={l.key}>{l.label}</button>
@@ -68,6 +69,17 @@
     overflow-x: auto;
     scrollbar-width: none;
     padding-bottom: 2px;
+  }
+  /* a computer keeps the row in view; a phone keeps it in the flow (the bottom bar and the top bar already take room) */
+  @media (min-width: 900px) and (min-height: 501px) {
+    .ql.sticky {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 8px 0;
+      background: var(--tint, var(--ground));
+      border-bottom: 1px solid var(--line);
+    }
   }
   .ql a,
   .ql button {

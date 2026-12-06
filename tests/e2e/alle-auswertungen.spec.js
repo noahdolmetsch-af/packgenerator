@@ -38,7 +38,8 @@ for (const [name, hash] of [
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(32);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     await link.click();
-    await expect(page.locator('[data-tagwoche]')).toBeVisible();
+    // «Diese Woche» stands first (05.12.2026 «3a»); «Dein Tag und deine Woche» sits behind «Mehr dazu» on a phone
+    await expect(page.locator('[data-page="auswerten-woche"] [data-wochenrueckblick]')).toBeVisible();
     expect(page.url()).toContain('#/auswerten/woche');
     expect(errors).toEqual([]);
   });

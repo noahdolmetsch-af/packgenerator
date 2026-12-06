@@ -19,7 +19,7 @@
   // tabName: the name for the browser tab when the big title is only one view of a page («Gold» of Kursblick: «Gold · Kursblick»)
   let { crumbs = [], here = '', title, sub = '', children = null, bike = null, tabName = '', back = null } = $props();
   // Durchklick-Fund 3: a one-step path names where you came from (zurueck.js)
-  const steps = $derived(back ? [] : crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title)) : []);
+  const steps = $derived(back ? [] : crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title, { bars: false, own: !!bike })) : []);
 </script>
 
 <header class="vhead" class:withpic={!!bike}>
@@ -52,6 +52,10 @@
   @media (max-width: 719px) {
     h1 {
       padding-right: 40px;
+      /* Nachtlauf 05.12.2026: at 320 px a long one-word title («Zusammenhänge», «Werkzeugkasten») broke inside the word because of the 40 px; the title gets
+         a little smaller on a narrow phone instead (32 px from 372 px on, as before) */
+      --fs-page-schmal: min(var(--fs-page), 8.4vw);
+      font-size: var(--fs-page-schmal);
     }
   }
   .vsub {

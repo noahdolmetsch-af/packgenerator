@@ -66,7 +66,7 @@
 
 <section class="card obs" data-wr="obs" aria-labelledby="wr-obs">
   <div class="oh">
-    <h2 id="wr-obs">{t('3 observations')}</h2>
+    <h2 id="wr-obs">{t('Observations of the week')}</h2>
     {#if cfg.on}<button type="button" class="tp-link quiet" onclick={() => save({ ...cfg, on: false })} data-obs-off>{t('Switch off|obs')}</button>{/if}
   </div>
   <p class="cap">{t('Worked out on this device from your data, every Sunday. Only what was, nothing is rated.')}</p>
@@ -121,7 +121,7 @@
   {/if}
 
   {#if older.length && cfg.on}
-    <Fold label={t('Older weeks')} summary={t('{n} weeks', { n: older.length })}>
+    <Fold label={t('Older observations')} summary={t('{n} weeks', { n: older.length })}>
       <ul class="older" data-obs-older>
         {#each older as w (w.key)}
           <li><b class="num">{t('Wk {n}', { n: Number(w.key.slice(6)) })} {w.key.slice(0, 4)}</b><ul>{#each w.list as o (o.kind)}<li>{sentence(o)}</li>{/each}</ul></li>

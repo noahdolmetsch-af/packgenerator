@@ -20,6 +20,7 @@ import { SK_BIG } from '../../src/lib/sk/tiles.js';
 import { sn4plusData, P, D0, day } from './sn4plus-fixture.js';
 import { openData, settle } from './settle.js';
 import { openShort } from './kurz-open.js';
+import { unfoldTourBar } from './tourbar.js';
 
 const SHOTS = '/tmp/claude-0/sn-shots/sn4g';
 const T = (en, vars) => {
@@ -184,6 +185,7 @@ test('b) every finished trip of the period by month with its values; grey rows k
 test('c) «Filter»: counts, the active filters as chips, «Filter löschen», a saved filter under «Meine Filter»', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
   const all = await list(page).locator('li[data-row]').count();
+  await unfoldTourBar(page);
   await page.getByRole('button', { name: T('More filters'), exact: true }).click();
   const dlg = page.getByRole('dialog', { name: T('Filter') });
   await expect(dlg).toBeVisible();
@@ -229,6 +231,7 @@ test('c) «Filter»: counts, the active filters as chips, «Filter löschen», a
   await page.locator('section[data-finished] [data-clear-filters]').click();
   await expect(list(page).locator('li[data-row]')).toHaveCount(all);
   // FL4 several days and FL6 rain together («and»): only multi-day trips with rain
+  await unfoldTourBar(page);
   await page.getByRole('button', { name: T('More filters'), exact: true }).click();
   await dlg.locator('[data-fs="FL4"]').getByRole('button', { name: new RegExp(`^${T('Several days|duration')}`) }).click();
   await dlg.locator('[data-fs="FL6"] [data-value="rain"]').click();
@@ -310,6 +313,7 @@ test('e) the tiles: «Offene Rückblicke» and «Karte» follow a filter, «Gute
   expect(routes).toBeGreaterThan(0);
   await expect(tiles.locator('[data-filtered]')).toHaveCount(0);
   // a filter: Velo Rennrad Blau (its one trip has a Rückblick)
+  await unfoldTourBar(page);
   await page.getByRole('button', { name: T('More filters'), exact: true }).click();
   const dlg = page.getByRole('dialog', { name: T('Filter') });
   await dlg.locator('[data-fs="FL2"] [data-value="bike-road"]').click();
@@ -341,7 +345,7 @@ test('f) one filter: the field and four buttons on top filter the trip list, no 
   expect(all).toBeGreaterThan(2);
   // Noah 26.11.2026 «Ja», «a»: one place to filter; the box «Liste filtern» beside the list is gone
   await expect(page.locator('[data-side-filter]')).toHaveCount(0);
-  const bar = page.locator('[data-tour-bar]');
+  const bar = await unfoldTourBar(page);
   await expect(bar.locator('input')).toHaveAttribute('placeholder', T('Find a trip or ride'));
   await expect(bar.locator('[data-suche-filter]')).toHaveCount(4);
   await expect(bar.getByRole('button', { name: T('More filters'), exact: true })).toBeVisible();

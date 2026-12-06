@@ -63,10 +63,10 @@ test('Tagessatz: low HRV and a short night say rest, lead to Form, Not today put
   await expect(line).toHaveAttribute('data-kind', 'rest');
   await expect(line).toContainText('Heute erholen');
   await expect(line.locator('[data-fh-go]')).toHaveAttribute('href', '#/flow/rest');
-  // it stands right under the chips, before «Heute abhaken» (Noah 29.11.2026)
+  // «Heute abhaken» stands first, «Für heute» right after it (Noah «1-5a» 05.12.2026, Design-Potenzial, changed on purpose; before: 29.11.2026 the other way round)
   const yLine = (await line.boundingBox()).y;
   const hk = page.locator('[data-section="haken"]');
-  if (await hk.count()) expect(yLine).toBeLessThan((await hk.boundingBox()).y);
+  if (await hk.count()) expect(yLine).toBeGreaterThan((await hk.boundingBox()).y);
   await line.locator('[data-nj="fuerHeute"]').click();
   await line.locator('[data-nj-today]').click();
   await expect(line).toHaveCount(0);
@@ -156,7 +156,10 @@ test('Tagessatz: the slider in Why moves the card one step, Wrong for me notes a
   await dlg.locator('[data-fuerheute-done]').click();
   await expect(line).toHaveAttribute('data-kind', 'easy');
   await expect(line).toContainText('Ein lockerer Tag');
-  await line.locator('[data-fh-no]').click();
+  // «Wrong for me» moved into the window «Why?» (Design-Potenzial, Noah «1-5a» 05.12.2026: one main button and «Not now» on the card)
+  await expect(line.locator('[data-fh-no]')).toHaveCount(0);
+  await line.locator('[data-fh-why]').click();
+  await page.locator('[data-fuerheute-why] [data-fh-no]').click();
   await page.locator('[data-fh-reason="hard"]').click();
   await expect(page.locator('[data-say-day]')).toHaveCount(0);
   const stored = await page.evaluate(() => localStorage.getItem('fuerHeutePasst'));

@@ -1,6 +1,6 @@
 // «Heute abhaken» as the first block of Heute (Noah 23.11.2026 «2a»). Fictional data.
 import { describe, it, expect } from 'vitest';
-import { hakenPick, hakenIds, inFuerHeute } from '../src/lib/home/haken.js';
+import { hakenPick, hakenIds, inFuerHeute, hakenNames, inGrid } from '../src/lib/home/haken.js';
 import { openTicks } from '../src/lib/nav/punkte.js';
 import { TILE, READY, wallOf, wallRecord, withHaken, HEAD_N2 } from '../src/lib/home/tiles.js';
 import { SECTION_OF, sectionsOf } from '../src/lib/home/sections.js';
@@ -72,5 +72,24 @@ describe('the block on the wall', () => {
     expect(ids(wallOf({ v: 24, tiles: [{ id: 'body', size: 'l' }, { id: 'week', size: 'l' }] }))).toEqual(['body', 'week']); // both taken away by hand: stay away
     expect(ids(wallOf({ v: 21, tiles: [{ id: 'body', size: 'l' }, { id: 'week', size: 'l' }] }))).toEqual(['haken', 'pins', 'body', 'week']);
     expect(wallRecord([]).v).toBe(25);
+  });
+});
+
+describe('every tick stands once on Heute (Noah 05.12.2026 «1a»)', () => {
+  const nameOf = (a) => a.name;
+  const states = [
+    { act: { id: 'gym', name: 'Gym' }, todayDone: false, open: true },
+    { act: { id: 'med', name: 'Meditation', page: 'meditation' }, todayDone: false, open: true },
+    { act: { id: 'cold', name: ' Kaltwasser ' }, resting: true, todayDone: false },
+  ];
+  it('names what the block shows, in lower case, without the meditation and the resting ones', () => {
+    expect([...hakenNames(states, nameOf)]).toEqual(['gym']);
+  });
+  it('finds a name of another list in that set, regardless of case and spaces', () => {
+    const names = hakenNames(states, nameOf);
+    expect(inGrid(names, ' GYM')).toBe(true);
+    expect(inGrid(names, 'Kaltwasser')).toBe(false);
+    expect(inGrid(names, 'Yoga')).toBe(false);
+    expect(inGrid(undefined, 'Gym')).toBe(false);
   });
 });
