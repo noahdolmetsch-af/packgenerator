@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Ist es offen, wenn du kommst?» (Noah 06.12.2026): die Öffnungszeiten von OpenStreetMap für einen Zeitpunkt. Erfundene Zeiten.
 import { describe, it, expect } from 'vitest';
-import { openAt, zurichMs, localParts } from '../src/lib/vorschlaege/oeffnung.js';
+import { openAt, zurichMs, localParts, legacyAt } from '../src/lib/vorschlaege/oeffnung.js';
 
 // 2026-12-05 is a Saturday, 2026-12-06 a Sunday, 2026-12-07 a Monday; 2026-07-04 a Saturday (summer time)
 const at = (date, h, m = 0) => zurichMs(date, h, m);
@@ -50,5 +50,34 @@ describe('openAt', () => {
     for (const spec of ['', 'sunrise-sunset', 'Mo-Su 09:00-sunset', 'by appointment', 'Mo[1] 09:00-12:00', 'week 1-53 Mo 09:00-12:00', 'Dec 25 off', '"nach Vereinbarung"']) {
       expect(openAt(spec, at('2026-12-06', 12)).state).toBe('unknown');
     }
+  });
+});
+
+describe('the one reader: lists of days, past midnight, closes and opens', () => {
+  it('a list of days is one rule, not an all-day rule per day', () => {
+    const spec = 'Sa,Su 10:00-16:00';
+    expect(openAt(spec, at('2026-12-05', 8)).state).toBe('closed');
+    expect(openAt(spec, at('2026-12-05', 11)).state).toBe('open');
+    expect(openAt(spec, at('2026-12-05', 11)).today).toBe('10:00-16:00');
+    expect(openAt('Mo-Su,PH 08:00-18:00', at('2026-12-06', 7)).state).toBe('closed');
+  });
+  it('a span past midnight is open in the early morning of the next day', () => {
+    expect(openAt('Fr 18:00-02:00', at('2026-12-05', 1)).state).toBe('open'); // Saturday 01:00
+    expect(openAt('Fr 18:00-02:00', at('2026-12-05', 1)).closes).toBe('02:00');
+    expect(openAt('Fr 18:00-02:00', at('2026-12-05', 3)).state).toBe('closed');
+  });
+  it('says when it closes and when it opens next', () => {
+    const spec = 'Mo-Fr 08:00-18:30; Sa 08:00-16:00; Su off';
+    expect(openAt(spec, at('2026-12-07', 17))).toMatchObject({ state: 'open', closes: '18:30' });
+    expect(openAt(spec, at('2026-12-07', 19))).toMatchObject({ state: 'closed', opens: '08:00', inDays: 1 });
+    expect(openAt(spec, at('2026-12-07', 6))).toMatchObject({ state: 'closed', opens: '08:00' });
+    expect(openAt(spec, at('2026-12-07', 6)).inDays).toBeUndefined();
+    expect(openAt(spec, at('2026-12-06', 12))).toMatchObject({ state: 'closed', opens: '08:00', inDays: 1 }); // Sunday off, Monday opens
+    expect(openAt('24/7', at('2026-12-06', 3)).closes).toBeNull();
+  });
+  it('the older shape on the clock of the device', () => {
+    const mon = new Date(2026, 6, 6, 17, 0);
+    expect(legacyAt('Mo-Fr 08:00-18:30', mon)).toMatchObject({ open: true, closes: '18:30' });
+    expect(legacyAt('sunrise-sunset', mon)).toEqual({ open: null, closes: null, opens: null });
   });
 });
