@@ -33,7 +33,7 @@ describe('Nicht jetzt: levels', () => {
   it('the list shows only what is away now, and only known cards', () => {
     const rec = { fuerHeute: '2026-11-30', gestern: 'never', entdecken: '2026-12-03', fremd: 'never' };
     expect(awayList(rec, TUE).map((x) => x.id).sort()).toEqual(['entdecken', 'gestern']);
-    expect(Object.keys(NJ_CARDS)).toEqual(['fuerHeute', 'gestern', 'entdecken', 'koerperWeek', 'koerperTour', 'koerperRace', 'koerperWeather']);
+    expect(Object.keys(NJ_CARDS)).toEqual(['fuerHeute', 'gestern', 'entdecken', 'letzte', 'koerperWeek', 'koerperTour', 'koerperRace', 'koerperWeather']);
   });
   it('a broken record gives an empty one', () => {
     expect(normNj(null)).toEqual({});

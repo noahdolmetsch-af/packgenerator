@@ -1,0 +1,22 @@
+/** «Letzte Aktivität» auf Heute (Noah 06.12.2026): die Karte mit den Kernzahlen und dem Weg zu allen Auswertungen, die ruhige Zeile danach, der Weg zur Liste. */
+export default {
+  'Time|la': 'Zeit',
+  'Distance|la': 'Strecke',
+  'Climb|la': 'Aufstieg',
+  'Heart rate|la': 'Ø Puls',
+  'All evaluations': 'Alle Auswertungen',
+  'Heart rate and zones': 'Puls und Zonen',
+  'See it|la': 'Ansehen',
+  'All activities': 'Alle Aktivitäten',
+  'Most time in zone {z} {name} ({p} %)': 'Die meiste Zeit in Zone {z} {name} ({p} %)',
+  'Last time ({when}): {what}': 'Letztes Mal ({when}): {what}',
+  'Ticked': 'Abgehakt',
+  'From your Fitbit watch|la': 'Von deiner Fitbit-Uhr',
+  'Last activity: {name}, {when}': 'Letzte Aktivität: {name}, {when}',
+  'Right under the greeting stands the newest thing you did, every sport (Strava, your Fitbit watch or a ticked sport): its name, when, time, distance, climb and heart rate, the time in your heart rate zones and the time before. One button opens every evaluation of that activity; «All activities» opens the list of everything you did.': 'Direkt unter dem Gruss steht das Neuste, was du gemacht hast, jede Sportart (Strava, deine Fitbit-Uhr oder eine abgehakte Sportart): Name, wann, Zeit, Strecke, Aufstieg und Puls, die Zeit in deinen Pulszonen und das Mal davor. Ein Knopf öffnet alle Auswertungen dieser Aktivität; «Alle Aktivitäten» öffnet die Liste von allem, was du gemacht hast.',
+  'Open Today: under the greeting stands the card «Last activity».': 'Öffne Heute: Unter dem Gruss steht die Karte «Letzte Aktivität».',
+  'Tap «All evaluations» for heart rate over time, power, laps and more.': 'Tippe auf «Alle Auswertungen» für Puls über die Zeit, Leistung, Runden und mehr.',
+  'Tap «All activities» for the list of everything you did, every sport.': 'Tippe auf «Alle Aktivitäten» für die Liste von allem, was du gemacht hast, jede Sportart.',
+  'Needs Strava, your Fitbit watch or a ticked sport': 'Braucht Strava, deine Fitbit-Uhr oder eine abgehakte Sportart',
+  'Example: you rode 42 km yesterday evening; Today shows 1:42, 42 km, 680 m climbed and the zone with most time.': 'Beispiel: Du bist gestern Abend 42 km gefahren; Heute zeigt 1:42, 42 km, 680 m Aufstieg und die Zone mit der meisten Zeit.',
+};
