@@ -144,6 +144,9 @@
     padding: 0 1px;
   }
   .sh-all {
+    max-width: 100%;
+    overflow-wrap: break-word; /* the word the person typed can be as long as it likes */
+    text-align: left;
     min-height: var(--tap);
     margin: 6px 0 0;
     padding: 0 4px;

@@ -262,7 +262,7 @@
     icon={Briefcase}
     title={t('No wish list yet')}
     text={t('Your wish list is a practice portfolio with made-up pieces of well-known titles and a start capital. Kursblick follows what would have happened and compares it with the index.')}
-    action={{ label: t('Create the wish list'), onclick: legBeispielAn }}
+    action={{ label: t('New wish list'), onclick: legBeispielAn }}
   />
 {:else if !depot}
   <Empty
