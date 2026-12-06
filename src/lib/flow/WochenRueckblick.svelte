@@ -259,6 +259,22 @@
     gap: var(--sp-4);
     min-width: 0;
   }
+  /* A computer from 1200 px (Platz besser nutzen): the day total sits beside the week volume (the tick grid stays full width, it gets too thin beside another card); the page
+     keeps its order, a lone card stays on the left. Everything else spans the whole row. */
+  @media (min-width: 1200px) and (min-height: 501px) {
+    .wrv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .wrv > :global(*) {
+      grid-column: 1 / -1;
+    }
+    .wrv > :global([data-tagestotal]),
+    .wrv > :global([data-wochenpensum]) {
+      grid-column: auto;
+    }
+  }
   .wr-h {
     margin: 0;
     font-size: var(--fs-section); font-weight: 700;
