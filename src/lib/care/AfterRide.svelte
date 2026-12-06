@@ -85,7 +85,9 @@
       <p class="quiet" data-after-cared>{t('The chain has been cared for since this ride.')}</p>
     {:else if needs.any}
       <ul class="why" data-after-reasons>
-        {#each needs.reasons as r (r)}<li data-after-reason={r}>{t(REASON_LINE[r])}</li>{/each}
+        {#if needs.wet}<li data-after-reason="wet">{t(REASON_LINE.wet)}</li>{/if}
+        {#if needs.dirty}<li data-after-reason="dirty">{t(REASON_LINE.dirty)}</li>{/if}
+        {#if needs.long}<li data-after-reason="long">{t(REASON_LINE.long)}</li>{/if}
       </ul>
     {:else}
       <p class="quiet" data-after-none>{t('Dry and short: nothing needed.')}</p>
