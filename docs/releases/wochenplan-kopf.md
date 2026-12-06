@@ -1,6 +1,6 @@
 # Wochenplan: Jahreszeit und Rückgängig in der Zielkarte
 
-PR NNNN · 06.12.2026 · Auftrag: Noah «2a» (06.12.2026 21:07)
+PR 2151 · 06.12.2026 · Auftrag: Noah «2a» (06.12.2026 21:07)
 
 ### Was ist neu
 - Auf `#/flow/wochenplan` stehen «Winter / Sommer» und «Rückgängig» jetzt in der Karte «Ziel pro Woche» (`src/pages/flow/Wochenplan.svelte`). Über den Karten bleibt nur die Wahl «Ziel und Einheiten | Standardwoche». Der Hinweis zur Beispielwoche der anderen Jahreszeit steht dort mit.
