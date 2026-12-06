@@ -71,6 +71,17 @@ test('36: the kinds of suggestions switch on «Ausgeblendet und aus»; Darstellu
   await sw.uncheck();
   await expect(sw).not.toBeChecked();
   // the switch is saved in the database; after a reload it stays off
+  // (wait until the record is written before the first reload: a reload that cuts the write off leaves the switch on for every later reload, 46 s lost once)
+  await expect
+    .poll(() => page.evaluate(() => new Promise((ok) => {
+      const r = indexedDB.open('pack-generator');
+      r.onsuccess = () => {
+        const db = r.result;
+        const q = db.transaction('settings').objectStore('settings').get('suggestOff');
+        q.onsuccess = () => { db.close(); ok(q.result?.value ?? []); };
+      };
+    })))
+    .toContain('impulse');
   // (the page gets its time to open after each reload: a reload every 2 s cut the opening off again and again on a busy machine)
   await expect(async () => {
     await page.reload();

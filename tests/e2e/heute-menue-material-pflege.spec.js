@@ -32,6 +32,16 @@ const shot = async (page, info, name, fullPage = false) => {
 
 /** A finger swipe on a row (Chrome DevTools touch events: pointer events with pointerType "touch"). */
 async function swipe(page, locator, dx, dy = 0) {
+  // the row closes with a short slide after a tap (Favourite): a swipe that starts while it still slides starts from the wrong place (the next window never came, 90 s lost once)
+  let last = '';
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await locator.boundingBox());
+      const same = now === last;
+      last = now;
+      return same;
+    }, { intervals: [100, 100, 250] })
+    .toBe(true);
   const box = await locator.boundingBox();
   const cdp = await page.context().newCDPSession(page);
   const x = box.x + box.width / 2;

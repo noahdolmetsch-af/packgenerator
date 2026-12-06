@@ -73,6 +73,7 @@ test('c) Travel track: a very long trip name wraps, no sideways scroll', async (
   await page.goto(`./#/spur/${NAPF}`);
   await expect(page.getByRole('heading', { level: 1, name: LONG })).toBeVisible();
   expect(await sideways(page), (await wideOnes(page)).join(' | ')).toBeLessThanOrEqual(0);
-  const h1 = await page.getByRole('heading', { level: 1, name: LONG }).boundingBox();
-  expect(h1.x + h1.width).toBeLessThanOrEqual(page.viewportSize().width);
+  // the title settles once the page is drawn (fonts, the head): read its right edge until it stands still instead of once
+  const title = page.getByRole('heading', { level: 1, name: LONG });
+  await expect.poll(async () => { const b = await title.boundingBox(); return b.x + b.width; }).toBeLessThanOrEqual(page.viewportSize().width);
 });
