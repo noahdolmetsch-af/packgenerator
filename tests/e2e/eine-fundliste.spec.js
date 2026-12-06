@@ -71,10 +71,10 @@ test('List of finds: Neuland places, the summit book and own entries in one list
   await card.getByRole('button', { name: T('All years') }).click();
   await card.locator('[data-fund-more]').click();
   await expect(card.locator('[data-fund="own"]', { hasText: `${P}Eigener Fund` })).toHaveCount(1);
-  await expect(card.locator('[data-fund-wohl]')).toHaveAttribute('href', '#/me/wohl');
+  await expect(card.locator('[data-fund-wohl]')).toHaveAttribute('href', '#/me/wohl?offen=jahr');
 
   // 3. Ich › Was mir gut tut shows the same list (own, the summit-book place, the Neuland places)
-  await page.goto('./#/me/wohl');
+  await page.goto('./#/me/wohl?offen=jahr');
   await ready(page);
   const wl = page.locator('[data-wohl-neuland]');
   await expect(wl).toContainText(`${P}Eigener Fund`, { timeout: 20000 });
