@@ -128,7 +128,7 @@
   }
   .what b {
     font-weight: 600;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .what small {
     color: var(--ink-3);
