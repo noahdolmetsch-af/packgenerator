@@ -40,7 +40,7 @@
 </script>
 
 {#if data}
-  <TickSheet st={tickState} />
+  <TickSheet st={tickState} log={data.log} />
   <TimerSheet {states} bowl={data.bowl} />
 {/if}
 <UnitDoneSheet st={ui.unit} />

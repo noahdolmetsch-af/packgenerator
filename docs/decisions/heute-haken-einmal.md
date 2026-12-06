@@ -1,0 +1,10 @@
+# Heute: jeder Haken nur an einer Stelle, Gestern nur mit Werten, 320 px
+
+05.12.2026, Noah «1-5a» nach dem impeccable-Test der Seite Heute (Backup vom 05.12. 23:21). Dieses Paket ist 1a, 3a und der Teil von 5a, der die Gestern-Kacheln betrifft; Seitenanfang, Nacht-Regel und Überbreite der Seite baut das Design-Paket Heute.
+
+- **1a (Entscheid):** Steht ein Haken im Raster «Heute abhaken», fallen seine eigene Zeile (zum Beispiel Freunde, Gym, Kaltwasser), sein Eintrag in «Heute baden oder Sauna?» und die Doppelung in «Was mir gut tut» weg. Die Wochenkreise erscheinen beim Antippen im Raster.
+- **Selbst entschieden:** «Beim Antippen» heisst hier der lange Druck (Rechtsklick am Computer), weil der einfache Tipp abhakt; das Fenster zeigt oben die Kreise der letzten 7 Tage und die Tage in Folge. Die gerade gewählte Möglichkeit in «Heute baden oder Sauna?» bleibt stehen, auch wenn sie ein Feld im Raster ist: ihr Haken und ihre Challenge gehören zu dieser Kachel. Verglichen wird über den Namen (Gross-/Kleinschreibung und Leerzeichen egal), denn die beiden Listen sind eigene Listen. Steht der Block nicht auf Heute, bleibt alles wie bisher.
+- **Offen für Noah:** Das Fenster «Welche Gewohnheiten oben?» bietet Aktivitäten weiter an; sie erscheinen aber nur noch, wenn der Block «Heute abhaken» nicht auf Heute steht.
+- **3a (Entscheid):** Die Karte «Dein Gestern» zeigt nur Kacheln mit einem Wert; die Überschrift passt sich an («in drei, zwei, einer Zahl», ohne Wert «Dein Gestern»). Hat Gestern gar keinen Wert, steht nur die Zeile «Gestern: nichts gemessen». Die Hinweise «braucht eine Aufzeichnung mit Puls» und «Pulszonen sind nicht eingerichtet» entfallen auf dieser Karte.
+- **5a (Teil):** In den Gestern-Kacheln ist bei 320 px kein Text abgeschnitten: die Kacheln stehen so breit nebeneinander, wie sie mindestens 7,5 rem haben (bei 320 px zwei), lange Wörter brechen um.
+- **Verworfen (b):** Eigene Zeilen mit Wochenkreisen bleiben und die Haken verschwinden aus dem Raster; alle drei Kacheln bleiben mit einem klareren Hinweis statt «–».

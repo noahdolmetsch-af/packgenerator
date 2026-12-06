@@ -16,13 +16,17 @@
   import { db } from '../db.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { ui, tickWith, tickMany, openTimer, actName, goalName, clockState, dayWord } from './ui.svelte.js';
-  import { t, locale } from '../i18n.svelte.js';
+  import { t, tn, locale } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
   import { quickDays, pickedDay, momentOf, BACK_MAX } from './nachtragen.js';
   import { addDays } from '../flow.js';
+  import { lastSeven } from '../home/habits.js';
+  import { wd } from './words.js';
+  import { streaks } from '../flowmed.js';
 
   const MIN_BUTTONS = [15, 30, 45, 60];
-  let { st = null } = $props();
+  // `log`: the ticks of Aktiv, for the week circles (Noah 05.12.2026 «1a»: the own rows with the circles left Heute, the circles show here)
+  let { st = null, log = [] } = $props();
   let dlg = $state();
   let sub = $state(null);
   let amount = $state(null);
@@ -36,6 +40,8 @@
   let picks = $state([]); // the keys switched on in that mode: quick days and 'other'
 
   const a = $derived(st?.act ?? null);
+  const week = $derived(a ? lastSeven(new Set(log.filter((e) => e.actId === a.id && e.day).map((e) => e.day)), today, addDays) : []);
+  const row = $derived(a ? streaks(log, a.id, today).now : 0);
   $effect(() => {
     if (st && dlg && !dlg.open) {
       sub = st.goals.length > 1 ? st.openSub : null;
@@ -110,6 +116,12 @@
     <div class="hd">
       <div class="ht"><h2 id="tick-h">{t('Tick {name}', { name: actName(a) })}</h2><p class="muted">{t('long press · only when needed')}</p></div>
       <button type="button" class="xb" aria-label={t('Close')} onclick={close}><X size={20} aria-hidden="true" /></button>
+    </div>
+    <div class="wk" data-tick-week>
+      <span class="dots" role="img" aria-label={t('{n} of 7 days', { n: week.filter((g) => g.on).length })}>
+        {#each week as g (g.day)}<span><i class:ok={g.on} aria-hidden="true">{#if g.on}<Check size={12} strokeWidth={2.5} />{/if}</i>{wd(g.day)}</span>{/each}
+      </span>
+      {#if row > 1}<span class="ser">{tn(row, '{n} day in a row', '{n} days in a row')}</span>{/if}
     </div>
     <p class="lbl" id="tick-when">{t('When')}</p>
     {#if multi}
@@ -200,6 +212,48 @@
   }
   dialog .lbl {
     margin: var(--sp-4) 0 6px;
+  }
+  /* the last 7 days as circles, as the own habit rows had them (Noah 05.12.2026 «1a») */
+  .wk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 0 0 var(--sp-2);
+  }
+  .dots {
+    display: flex;
+    gap: 8px;
+  }
+  .dots > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--ink-3);
+    font-size: var(--fs-tiny);
+  }
+  .dots i {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--paper);
+  }
+  .dots i.ok {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .ser {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    white-space: nowrap;
   }
   .own {
     margin-top: 8px;

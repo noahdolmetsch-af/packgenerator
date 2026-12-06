@@ -105,7 +105,9 @@
   );
   const numberText = (n) => (n.value == null ? '–' : n.key === 'active' && n.value >= 90 ? std(n.value) : min(n.value));
   const usualText = (n) => (n.usual ? t('usual: {v}', { v: n.key === 'active' && n.usual >= 90 ? std(n.usual) : min(n.usual) }) : '');
-  const shown = $derived(model ? model.numbers : []);
+  // only the numbers that have a value (Noah 05.12.2026 «3a», impeccable-Test of Heute): a tile with a dash is left out; with no value at all one line says so
+  const shown = $derived(model ? model.numbers.filter((n) => n.value != null) : []);
+  const titleText = $derived(shown.length === 3 ? t('Your yesterday in three numbers') : shown.length === 2 ? t('Your yesterday in two numbers') : shown.length === 1 ? t('Your yesterday in one number') : t('Your yesterday'));
   const caMin = $derived(model?.numbers?.[0]?.ca ?? 0);
 
   const groupRows = $derived(
@@ -207,12 +209,16 @@
 {#if show}
   <section class="gk" aria-labelledby="gk-h" data-section="yesterday-card">
     <p class="when" data-gk-when>{t('Yesterday|gk')} · {dayName}</p>
-    <h2 id="gk-h">{t('Your yesterday in three numbers')}</h2>
-    <ul class="nums">
-      {#each shown as n (n.key)}
-        <li data-gk-num={n.key}><b>{numberText(n)}</b><small>{t(NAME[n.key])}</small>{#if n.value == null}<i data-gk-why={n.why ?? undefined}>{n.why === 'pulse' ? t('needs a recording with a pulse') : n.why === 'zones' ? t('pulse zones are not set up') : t('no value')}</i>{:else if usualText(n)}<i>{usualText(n)}</i>{/if}</li>
-      {/each}
-    </ul>
+    <h2 id="gk-h">{titleText}</h2>
+    {#if shown.length}
+      <ul class="nums" data-gk-nums>
+        {#each shown as n (n.key)}
+          <li data-gk-num={n.key}><b>{numberText(n)}</b><small>{t(NAME[n.key])}</small>{#if usualText(n)}<i>{usualText(n)}</i>{/if}</li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="ln" data-gk-nothing>{t('Yesterday: nothing measured')}</p>
+    {/if}
     {#if caMin > 0}<p class="ln soft" data-gk-ca>{t('Of it {m} are estimated, because no duration was entered.', { m: dur(caMin) })} <a href="#/flow/sports">{t('Add the duration')}</a></p>{/if}
     {#if insightText}<p class="ln hi" data-gk-insight>{insightText} <span class="soft">{t('An observation, not a cause.')}</span></p>{/if}
 
@@ -294,9 +300,10 @@
     margin: 0;
     font-size: var(--fs-sub);
   }
+  /* as many columns as fit, at least 7.5 rem each: at 320 px two, never a word cut off at the edge (Noah 05.12.2026 «5a») */
   .nums {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
     gap: 8px;
     margin: 0;
     padding: 0;
@@ -321,12 +328,15 @@
   .nums small {
     font-size: var(--fs-small);
     color: var(--ink-3);
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .nums i {
     font-size: var(--fs-small);
     font-style: normal;
     color: var(--ink-2);
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .ln {
     margin: 0;

@@ -14,19 +14,22 @@
   import { flowQuery } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import { isMedAct } from '../flow/hobby/medstart.js';
+  import { hakenPick } from './haken.js';
   import { routineQuery } from '../routine-data.js';
   import { habitsOf, normHabits, refKey } from './habits.js';
   import { t } from '../i18n.svelte.js';
 
   // Heute entdoppeln (Noah 30.11.2026 «2a»): the meditation stands once, in «Für heute»; skipMed leaves its card out here.
-  let { today, cfg = null, onpick = null, skipMed = false } = $props();
+  // Every tick stands once (Noah 05.12.2026 «1a»): with `haken` (the block «Tick off today» is on the wall) an activity the block shows has no own row here.
+  let { today, cfg = null, onpick = null, skipMed = false, haken = false } = $props();
 
   const fq = $derived(flowQuery(today));
   const rq = $derived(routineQuery(today));
   const states = $derived($fq ? flowStates($fq.acts, $fq.log, today, $fq.tripDays) : []);
   const items = $derived($rq?.routine.items ?? []);
   const allRefs = $derived($fq && $rq ? habitsOf(cfg, states.map((s) => s.act), items, isMedAct) : []);
-  const refs = $derived(skipMed ? allRefs.filter((r) => !(r.kind === 'act' && isMedAct(stOf(r.id)?.act))) : allRefs);
+  const inBlock = $derived(haken ? new Set(hakenPick(states).shown.map((s) => s.act.id)) : new Set());
+  const refs = $derived(allRefs.filter((r) => !(skipMed && r.kind === 'act' && isMedAct(stOf(r.id)?.act)) && !(r.kind === 'act' && inBlock.has(r.id))));
   const stOf = (id) => states.find((s) => s.act.id === id) ?? null;
   const itemOf = (id) => items.find((x) => x.id === id) ?? null;
   /** chosen on purpose, but nothing left to show */

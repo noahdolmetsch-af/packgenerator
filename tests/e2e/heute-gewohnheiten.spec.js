@@ -56,11 +56,14 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   await expect(sheet).toHaveCount(0);
   await page.getByRole('button', { name: T('Done|customise') }).first().click();
 
-  // Today: the two new cards in that order (the meditation stands in «For today», not here); they tick with one tap and take it back with a second
-  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(2);
+  // Today: the card of the list item stands here, ticks with one tap and takes it back with a second. The activity has no own card any more: it stands in the
+  // block «Tick off today» (Noah 05.12.2026 «1a», every tick once on Heute; tests/e2e/heute-einmal.spec.js)
+  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(1);
   const cards = await top.locator('[data-med-card], [data-habit-card]').evaluateAll((els) => els.map((e) => e.dataset.habitCard ?? 'med'));
-  expect(cards).toEqual([itemKey, actKey]);
-  for (const k of [actKey, itemKey]) {
+  expect(cards).toEqual([itemKey]);
+  await expect(page.locator(`[data-habit-card="${actKey}"]`)).toHaveCount(0);
+  await expect(page.locator('[data-section="haken"]').locator(`[data-act="${actKey.replace('act:', '')}"]`)).toHaveCount(1);
+  for (const k of [itemKey]) {
     const b = top.locator(`[data-habit-card="${k}"] [data-habit-tick]`);
     await expect(b).toHaveAttribute('aria-pressed', 'false');
     await b.click();
@@ -84,6 +87,6 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   await page.getByRole('button', { name: T('Done|customise') }).first().click();
   await expect(top.locator('[data-habits-empty]')).toBeVisible();
   await page.getByRole('status').getByRole('button', { name: T('Undo') }).click();
-  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(2);
+  await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
