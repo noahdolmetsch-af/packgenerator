@@ -63,9 +63,13 @@ test('FE1 Daumen-Zone: the main button at the bottom on a phone, Save stays in s
   await expectThumb(page, info, add);
   await shot(page, info, 'fe1-material');
 
+  // «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): Touren has no fixed bar «Neue Tour» any more; the link sits in the head of «Geplant»
   await page.goto('./#/trips');
   await openShort(page);
-  await expectThumb(page, info, page.locator('[data-plan-new]'));
+  const planNew = page.locator('[data-plan-new]');
+  await expect(planNew).toBeVisible();
+  await expect(planNew).not.toHaveCSS('position', /fixed|sticky/);
+  expect(await planNew.evaluate((b) => !!b.closest('.daumen'))).toBe(false);
   await page.goto('./#/pack/templates');
   await expectThumb(page, info, page.locator('main .daumen > .btn'));
 

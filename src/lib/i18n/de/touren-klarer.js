@@ -13,6 +13,7 @@ export default {
   'All past trips as a table': 'Alle vergangenen Touren als Tabelle',
   'Race page': 'Zum Rennen',
   'More filters': 'Mehr Filter',
+  'Search and filter': 'Suchen und filtern',
   'To the list': 'Zur Liste',
   'Reading the list': 'So liest du die Liste',
   'green rows have a debrief, grey ones do not yet (a tap opens them anyway). Times, pace, heart rate and power come from Strava, without it from the uploaded ride; weather and temperature from the forecast saved with the trip. A value without data is left out. Only to look at, no rating.': 'Grün hinterlegt heisst: Rückblick gemacht, grau: noch keiner (ein Tipp öffnet die Tour trotzdem). Zeiten, Tempo, Puls und Leistung kommen aus Strava, ohne Strava aus der hochgeladenen Fahrt; Wetter und Temperatur aus der Vorhersage, die mit der Tour gespeichert ist. Ein Wert ohne Daten fehlt einfach. Nur zum Anschauen, ohne Wertung.',
