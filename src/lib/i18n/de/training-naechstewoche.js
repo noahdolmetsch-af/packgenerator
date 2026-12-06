@@ -10,5 +10,5 @@ export default {
   'All planned sessions of last week were done.': 'Alle geplanten Einheiten der letzten Woche wurden erledigt.',
   'Nothing was planned last week: the hours you trained count.': 'Letzte Woche war nichts geplant: Es zählen die Stunden, die du trainiert hast.',
   'Your goals per sport:': 'Deine Ziele pro Sportart:',
-  'Not now|next week': 'Jetzt nicht',
+  'Not now|next week': 'Nicht jetzt',
 };

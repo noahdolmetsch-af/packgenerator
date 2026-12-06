@@ -106,7 +106,7 @@ export default {
   'History under Me › Weight': 'Verlauf unter Ich › Gewicht',
   'Stop asking': 'Nicht mehr fragen',
   'Weight once a week': 'Gewicht einmal pro Woche',
-  'When no weight was typed for a week, Heute asks once: type it, «Not today» or «Stop asking». The same weight as under Me › Weight.': 'Wenn eine Woche kein Gewicht eingetragen ist, fragt Heute einmal: eintippen, «Heute nicht» oder «Nicht mehr fragen». Dasselbe Gewicht wie unter Ich › Gewicht.',
+  'When no weight was typed for a week, Heute asks once: type it, «Not today» or «Stop asking». The same weight as under Me › Weight.': 'Wenn eine Woche kein Gewicht eingetragen ist, fragt Heute einmal: eintippen, «Nicht jetzt» oder «Nicht mehr fragen». Dasselbe Gewicht wie unter Ich › Gewicht.',
   'Open Heute.': 'Öffne Heute.',
   'Type your weight in «Weight this week?» and save.': 'Tippe dein Gewicht in «Gewicht diese Woche?» und speichere.',
   'The weight is under Me › Weight.': 'Das Gewicht steht unter Ich › Gewicht.',

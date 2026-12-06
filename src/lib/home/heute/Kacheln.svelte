@@ -147,7 +147,7 @@
 {:else if x.id === 'aktiv'}<AktivTile {today} rides={$ridesQ ?? []} size={x.size} hm={`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`} />
 {:else if x.id === 'series'}<SeriesTile {today} size={x.size} party={seriesParty} />
 {:else if x.id === 'news'}<NewsTile size={x.size} days={newsDays} onremove={() => h.dropTile('news')} />
-{:else if x.id === 'meditation'}{#if x.size === 'long'}<HabitCards {today} cfg={S[HABITS_KEY] ?? null} onpick={h.openHabits} skipMed={h.medInFuer} />{:else if !h.medInFuer}<MedTile {today} size={x.size} isnew={newTile('meditation')} />{/if}
+{:else if x.id === 'meditation'}{#if x.size === 'long'}<HabitCards {today} cfg={S[HABITS_KEY] ?? null} onpick={h.openHabits} skipMed={h.medInFuer} haken={onWall.has('haken')} />{:else if !h.medInFuer}<MedTile {today} size={x.size} isnew={newTile('meditation')} />{/if}
 {:else if x.id === 'play'}<SmallTile tile={TILE.play} size={x.size} isnew={newTile('play')} sub={$demoQ?.play ? t('The playground is running') : t('try without risk')} onclick={openPlay} />
 {:else if x.id === 'ski'}<SkiTile {today} size={x.size} isnew={newTile('ski')} />
 {:else if x.id === 'bikes'}{#if ready}<div data-section="bikes"><BikeCards {bikes} {tasks} {visits} {next} {today} /></div>{/if}
@@ -159,9 +159,9 @@
 {:else if x.id === 'liveride'}{@const lt = todayTrip(trips, today)}<SmallTile tile={TILE.liveride} size={x.size} href={liveHref(lt)} isnew={newTile('liveride')} sub={lt ? lt.title : t('a free ride, without a trip')} />
 {:else if x.id === 'inbox'}<SmallTile tile={TILE.inbox} size={x.size} href="#/inbox" badge={notes.length} />
 {:else if x.id === 'data'}<SmallTile tile={TILE.data} size={x.size} onclick={openData} badge={backup.due ? 1 : 0} />
-{:else if x.id === 'suggest'}<TodaySuggest {today} />
+{:else if x.id === 'suggest'}<TodaySuggest {today} haken={onWall.has('haken')} />
 {:else if x.id === 'tipweek'}<TipWeek used={tipUsed} />
-{:else if x.id === 'routine'}<RoutineTile {today} isnew={newTile('routine')} />
+{:else if x.id === 'routine'}<RoutineTile {today} isnew={newTile('routine')} haken={onWall.has('haken')} />
 {:else if x.id === 'weighin'}<WeighTile {today} isnew={newTile('weighin')} onsaved={h.markWeighed} onstop={() => h.dropTile('weighin')} />
 {:else if x.id === 'vitals'}<VitalsTile {today} isnew={newTile('vitals')} />
 {:else if x.id === 'heutecheck'}<HeuteCheckTile {today} isnew={newTile('heutecheck')} />
