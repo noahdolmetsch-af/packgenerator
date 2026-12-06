@@ -7,8 +7,11 @@
  * database table and no schema change; it goes into the backup file like every setting and into the automatic sync only
  * sealed with the sync code. Nothing of it goes to the price server: it only ever hears the symbol of a title.
  *
- * { depots: [{ id, name, art, eintraege: [{ id, art, titel, tag, menge, preis, gebuehr, betrag, faktor, eroeffnung, ohneTag, quelle }] }] }
+ * { depots: [{ id, name, art, start?, eintraege: [{ id, art, titel, tag, menge, preis, gebuehr, betrag, faktor, eroeffnung, ohneTag, quelle }] }] }
  *   depot.art:   'echt' (a real portfolio: it counts) or 'uebung' (made up: it never counts for the whole picture, the goals or the rules)
+ *   depot.beispiel: true for the example portfolio the app offers (invented pieces; the person can rename, change and delete it)
+ *   depot.start: the start capital in francs of a practice portfolio (Noah 24.11.2026 «startkapital beliebig»), or not there: then only
+ *                the pieces are followed. The cash is start − what was paid in + proceeds + dividends.
  *   eintrag.art: 'kauf' and 'verkauf' (menge, preis per piece or gram in francs, gebuehr in francs), 'dividende' (betrag in francs)
  *                and 'split' (the pieces times faktor from tag on)
  *   titel:       'gold' (grams) or a symbol of the price service («NESN.SW»)
@@ -39,6 +42,13 @@ const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const dayOk = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`));
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+/** A start capital as typed or saved: empty → { start: null }, a number above zero → { start }, anything else → { error: 'start' }. */
+export function pruefeStart(v) {
+  if (v == null || (typeof v === 'string' && !v.trim())) return { start: null };
+  const n = zahlEin(v);
+  return n > 0 ? { start: n } : { error: 'start' };
+}
+
 /** A title as typed → its key: «gold», or the symbol in capitals. null when it is neither. */
 export function titelKey(s) {
   const t = String(s ?? '').trim();
@@ -58,6 +68,8 @@ export function lies(saved) {
     if (!id || dseen.has(id)) continue;
     dseen.add(id);
     const depot = { id, name: text(d.name, 60), art: depotArtOk(d.art) ? d.art : 'echt', eintraege: [] };
+    if (depot.art === 'uebung' && num(d.start) > 0) depot.start = d.start;
+    if (d.beispiel === true) depot.beispiel = true;
     for (const e of Array.isArray(d.eintraege) ? d.eintraege : []) {
       const eid = text(e?.id, 40);
       const titel = titelKey(e?.titel);
@@ -97,22 +109,50 @@ export const standardJournal = () => copy({ depots: [] });
 
 /* ---------- depots ---------- */
 
-/** Add a portfolio. → { state, depot } or { error: 'name' }. */
+/** Add a portfolio. → { state, depot } or { error: 'name' | 'start' }. A start capital only belongs to a practice portfolio. */
 export function neuesDepot(state, d, id = newId('d')) {
   const name = text(d?.name, 60);
   if (!name) return { error: 'name' };
+  const st = pruefeStart(d?.start);
+  if (st.error) return st;
   const depot = { id, name, art: depotArtOk(d?.art) ? d.art : 'echt', eintraege: [] };
+  if (depot.art === 'uebung' && st.start) depot.start = st.start;
   return { state: { ...state, depots: [...state.depots, depot] }, depot };
 }
 
-/** Rename a portfolio or change its kind. → { state } or { error: 'gone' | 'name' }. */
+/** Rename a portfolio, change its kind or its start capital (empty takes it away). → { state } or { error: 'gone' | 'name' | 'start' }. */
 export function aendereDepot(state, id, d) {
   const old = state.depots.find((x) => x.id === id);
   if (!old) return { error: 'gone' };
   const name = d && 'name' in d ? text(d.name, 60) : old.name;
   if (!name) return { error: 'name' };
   const art = d && 'art' in d && depotArtOk(d.art) ? d.art : old.art;
-  return { state: { ...state, depots: state.depots.map((x) => (x.id === id ? { ...x, name, art } : x)) } };
+  const st = d && 'start' in d ? pruefeStart(d.start) : { start: old.start ?? null };
+  if (st.error) return st;
+  const next = { ...old, name, art };
+  delete next.start;
+  if (art === 'uebung' && st.start) next.start = st.start;
+  return { state: { ...state, depots: state.depots.map((x) => (x.id === id ? next : x)) } };
+}
+
+/**
+ * Copy a portfolio (Noah 24.11.2026 «kopieren … kopie ab einem Tag, was wäre gewesen, wenn»): the copy is always a practice portfolio
+ * (made up, it never counts for the whole picture), stands right after the original and has the start capital and all entries of it,
+ * or only those up to and including the day `bis` (then new buys and sales can follow as «what if»). The entries get ids of their own.
+ * → { state, depot } or { error: 'gone' | 'name' | 'tag' }.
+ */
+export function kopiereDepot(state, id, { name, bis = '' } = {}, idFn = newId) {
+  const old = state.depots.find((x) => x.id === id);
+  if (!old) return { error: 'gone' };
+  const n = text(name, 60);
+  if (!n) return { error: 'name' };
+  if (bis && !dayOk(bis)) return { error: 'tag' };
+  const eintraege = old.eintraege.filter((e) => !bis || e.tag <= bis).map((e) => ({ ...e, id: idFn('e') }));
+  const depot = { id: idFn('d'), name: n, art: 'uebung', eintraege };
+  if (old.start > 0) depot.start = old.start;
+  const i = state.depots.findIndex((x) => x.id === id);
+  const depots = [...state.depots.slice(0, i + 1), depot, ...state.depots.slice(i + 1)];
+  return { state: { ...state, depots }, depot };
 }
 
 /**
@@ -299,6 +339,13 @@ export function bewerteRechnung(r, preise = {}) {
 }
 
 /**
+ * The cash of a practice portfolio with a start capital: the start − what was paid in (fees inside) + the proceeds + the dividends.
+ * null without a start capital. Nothing is blocked when it falls below zero: the page says so.
+ * depot: { start }; r: the result of `rechne`.
+ */
+export const kasse = (depot, r) => (depot?.start > 0 ? depot.start - r.eingesetzt + r.erloes + r.dividenden : null);
+
+/**
  * The course of a list of entries over time. tage: the days to look at, ascending (for example the days of a price series);
  * preisAm(titel, tag) → price in francs or null (the last known price is kept when a day has none).
  * → { tage, wert, netto } from the first entry's day on, or null; netto is what is paid in net (purchases with fees minus proceeds).
@@ -400,4 +447,110 @@ export function uebernehmen(state, bestand, heute, { depotId = '', name = 'My po
     neu: eintraege.length,
     uebersprungen,
   };
+}
+
+/* ---------- to a list, and back to the start ---------- */
+
+const rund = (v, dec) => String(Math.round(v * 10 ** dec) / 10 ** dec);
+
+/**
+ * The positions of a portfolio as a list that «Read in a list» takes back (Noah 24.11.2026 «als liste exportieren»): a heading and one
+ * line `title;pieces;price;fee` for each title held, the price being the average price in francs. '' when nothing is held.
+ */
+export function exportListe(depot) {
+  const zeilen = Object.entries(rechne(depot?.eintraege ?? []).positionen)
+    .filter(([, p]) => p.menge > 0)
+    .map(([titel, p]) => `${titel};${rund(p.menge, 6)};${rund(p.kosten / p.menge, 4)};`);
+  return zeilen.length ? ['titel;menge;preis;gebuehr', ...zeilen].join('\n') + '\n' : '';
+}
+
+/** Back to the start (Noah 24.11.2026 «alles zurücksetzen auf das Startkapital»): all entries go; the name, the kind and the start capital stay. → { state } or { error: 'gone' }. */
+export function setzeDepotZurueck(state, id) {
+  if (!state.depots.some((x) => x.id === id)) return { error: 'gone' };
+  return { state: { ...state, depots: state.depots.map((x) => (x.id === id ? { ...x, eintraege: [] } : x)) } };
+}
+
+/* ---------- from a list ---------- */
+
+/** The cells of a line: separated by «;» or by a tab (a comma is a decimal sign in Switzerland). */
+const zellen = (zeile) => zeile.split(zeile.includes(';') ? ';' : '\t').map((c) => c.trim());
+
+/**
+ * A list as text → what can be written down. One line a title: `title;pieces;price;fee`, the price and the fee in francs per piece
+ * (gold: per gram) and optional; more cells are ignored. The first line may be a heading (its pieces are no number). Empty lines are skipped.
+ * → { zeilen: [{ titel, menge, preis (null when not given), gebuehr }], fehler: [{ nr, grund: 'titel' | 'menge' | 'preis' | 'gebuehr' }] }.
+ */
+export function leseListe(text) {
+  const zeilen = [];
+  const fehler = [];
+  const alle = String(text ?? '').split(/\r?\n/);
+  let erste = true;
+  alle.forEach((roh, i) => {
+    if (!roh.trim()) return;
+    const c = zellen(roh);
+    const kopf = erste;
+    erste = false;
+    const menge = zahlEin(c[1]);
+    if (kopf && !(menge > 0) && c[1] && Number.isNaN(Number(String(c[1]).replace(',', '.')))) return; // a heading
+    const titel = titelKey(c[0]);
+    if (!titel) return fehler.push({ nr: i + 1, grund: 'titel' });
+    if (!(menge > 0)) return fehler.push({ nr: i + 1, grund: 'menge' });
+    const preis = c[2] ? zahlEin(c[2]) : null;
+    if (c[2] && !(preis > 0)) return fehler.push({ nr: i + 1, grund: 'preis' });
+    const gebuehr = c[3] ? zahlEin(c[3]) : 0;
+    if (gebuehr == null || gebuehr < 0) return fehler.push({ nr: i + 1, grund: 'gebuehr' });
+    zeilen.push({ titel, menge, preis, gebuehr });
+  });
+  return { zeilen, fehler };
+}
+
+/**
+ * Write the lines of a list into a portfolio as «Eröffnung» purchases on `tag` (Noah 24.11.2026 «mit stückzahlen»). A line needs its
+ * price in `preis` (the page fills the close of the day where the list gave none); a line without one is named in `ohnePreis`.
+ * Reading the same list twice does not double anything: a title that already has an entry from a list in that portfolio is named in `schon`.
+ * The entries carry `ohneTag` (unless `ohneTag: false`, for the example): the real day of the purchase is not known, so the position counts from `tag`.
+ * → { state, neu, schon, ohnePreis } or { error: 'gone' | 'tag' }.
+ */
+export function uebernimmListe(state, depotId, zeilen, tag, idFn = newId, { ohneTag = true } = {}) {
+  const depot = state.depots.find((x) => x.id === depotId);
+  if (!depot) return { error: 'gone' };
+  if (!dayOk(tag)) return { error: 'tag' };
+  const vorhanden = new Set(depot.eintraege.filter((e) => e.quelle?.startsWith('liste:')).map((e) => e.quelle));
+  const eintraege = [];
+  const schon = [];
+  const ohnePreis = [];
+  for (const z of zeilen ?? []) {
+    const quelle = `liste:${z.titel}`;
+    if (vorhanden.has(quelle)) schon.push(z.titel);
+    else if (!(z.preis > 0)) ohnePreis.push(z.titel);
+    else eintraege.push({ id: idFn('e'), art: 'kauf', titel: z.titel, tag, menge: z.menge, preis: z.preis, gebuehr: z.gebuehr ?? 0, eroeffnung: true, ...(ohneTag ? { ohneTag: true } : {}), quelle });
+  }
+  const next = eintraege.length ? { ...state, depots: state.depots.map((x) => (x.id === depotId ? { ...x, eintraege: [...x.eintraege, ...eintraege] } : x)) } : state;
+  return { state: next, neu: eintraege.length, schon, ohnePreis };
+}
+
+/* ---------- the example portfolio ---------- */
+
+/** The example portfolio (Noah 24.11.2026 «beispielkonto»): invented pieces of well-known titles, read in on a day some weeks back at the close of that day. */
+export const BEISPIEL = {
+  start: 100000,
+  tage: 60,
+  liste: 'NESN.SW;100\nNOVN.SW;80\nRO.SW;20\nMSFT;30\nSAP.DE;40\nCHSPI.SW;60\nVWRL.SW;100\ngold;20',
+};
+
+/** Is there a portfolio that is the example (it keeps the mark when it is renamed)? */
+export const hatBeispiel = (state) => state.depots.some((d) => d.beispiel === true);
+
+/**
+ * Add the example portfolio: a practice portfolio with the start capital and the lines of `zeilen` (with their prices) as purchases on `tag`.
+ * → { state, depot, neu, ohnePreis } or { error: 'name' | 'tag' | 'leer' } (`leer`: no line had a price, so there is nothing to show).
+ */
+export function beispielDepot(state, name, zeilen, tag, idFn = newId) {
+  const r = neuesDepot(state, { name, art: 'uebung', start: BEISPIEL.start }, idFn('d'));
+  if (r.error) return r;
+  const l = uebernimmListe(r.state, r.depot.id, zeilen, tag, idFn, { ohneTag: false });
+  if (l.error) return l;
+  if (!l.neu) return { error: 'leer' };
+  const depots = l.state.depots.map((d) => (d.id === r.depot.id ? { ...d, beispiel: true } : d));
+  return { state: { ...l.state, depots }, depot: depots.find((d) => d.id === r.depot.id), neu: l.neu, ohnePreis: l.ohnePreis };
 }
