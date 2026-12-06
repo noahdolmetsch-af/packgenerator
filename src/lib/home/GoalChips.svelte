@@ -79,6 +79,31 @@
     gap: 8px;
     margin: 4px 0 0;
   }
+  /* «Handy: Seitenanfang» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 2a): the chips are one swipe row, not three rows, so «Heute abhaken» comes up into the first screen */
+  @media (max-width: 719px) {
+    .gc {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+      padding-right: 28px;
+      -webkit-mask-image: linear-gradient(to right, var(--ink) calc(100% - 28px), transparent);
+      mask-image: linear-gradient(to right, var(--ink) calc(100% - 28px), transparent);
+    }
+    .gc::-webkit-scrollbar {
+      display: none;
+    }
+    .gc .chip {
+      flex: none;
+      scroll-snap-align: start;
+      white-space: nowrap;
+    }
+    .gc .chip.cd,
+    .gc .chip.od {
+      max-width: 80%;
+    }
+  }
   .chip {
     display: inline-flex;
     align-items: center;

@@ -22,9 +22,12 @@
     <div class="hi-text">
       <!-- UI-Ziele #15 (Noah 20.10.2026 «freigabe»): the short greeting is the button itself, no «antippen» line -->
       {#if h.night}<h1 id="hello-h" class="hello">{h.hello}</h1>{:else}<HelloSheet name={h.userName} label={h.hello} />{/if}
-      <p class="dl">{phone.matches ? h.shortDate : h.dateLine}{#if h.wx}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" title={t('Weather at your home place')} data-weather-home><span class="sr">{t('Weather at your home place')}: </span><span class="wx" data-weather>{h.wx.text}</span>{#if h.wx.hi != null}{' '}<span class="wxr" data-weather-range>{t('↑{hi}° ↓{lo}°', { hi: h.wx.hi, lo: h.wx.lo })}</span>{/if}{' ›'}</a>{:else if h.ready}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" data-weather-home>{t('Weather at your home place')}{' ›'}</a>{/if}{#if h.ready}<span aria-hidden="true">{' · '}</span><button type="button" class="wearq" onclick={h.openWear} data-wear-open>{t('What do I wear?')}</button>{/if}{#if strava.changes.length}<span aria-hidden="true">{' · '}</span><span data-strava-questions>{tn(strava.changes.length, '{n} question from Strava', '{n} questions from Strava')}</span>{/if}</p>
+      <!-- «Handy: Seitenanfang» (Noah «1-5a» 05.12.2026, Frage 2a): date, weather and the next race stand in one row, not three -->
+      <div class="meta">
+        <p class="dl">{phone.matches ? h.shortDate : h.dateLine}{#if h.wx}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" title={t('Weather at your home place')} data-weather-home><span class="sr">{t('Weather at your home place')}: </span><span class="wx" data-weather>{h.wx.text}</span>{#if h.wx.hi != null}{' '}<span class="wxr" data-weather-range>{t('↑{hi}° ↓{lo}°', { hi: h.wx.hi, lo: h.wx.lo })}</span>{/if}{' ›'}</a>{:else if h.ready}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" data-weather-home>{t('Weather at your home place')}{' ›'}</a>{/if}{#if h.ready}<span aria-hidden="true">{' · '}</span><button type="button" class="wearq" onclick={h.openWear} data-wear-open>{t('What do I wear?')}</button>{/if}{#if strava.changes.length}<span aria-hidden="true">{' · '}</span><span data-strava-questions>{tn(strava.changes.length, '{n} question from Strava', '{n} questions from Strava')}</span>{/if}</p>
+        {#if h.loaded}<RaceLine today={h.today} />{/if}
+      </div>
       {#if h.mundart}<p class="mundart" data-mundart lang="gsw">{h.mundart}</p>{/if}
-      {#if h.loaded}<RaceLine today={h.today} />{/if}
       <!-- UI-Ziele #17 (Noah 20.10.2026 «freigabe»): «Was häsch vor?» as chips; while customising a list to sort -->
       <!-- «Alltag sichtbar» (Noah 24.10.2026 «1a»): the quick start «Heute fahren» stays visible at night too -->
       {#if h.ready}<GoalChips editing={h.editing} next={h.next} now={h.now} hideTrip={h.tourOnce} hideTick={h.hakenTop} onride={h.startQuick} ontrip={() => (countUse('trip'), openNew('list'))} />{/if}
@@ -109,6 +112,15 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
     font-style: italic;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 14px;
+  }
+  .meta :global(.raceline) {
+    margin: 0;
   }
   .dl {
     margin: 0;
