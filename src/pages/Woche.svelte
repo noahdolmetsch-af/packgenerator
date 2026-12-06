@@ -645,6 +645,15 @@
   .days.slim .dc {
     min-height: 120px;
   }
+  /* «Platz am Computer» (Noah «1-5a» 05.12.2026, Seite Woche): with a mouse an empty day is not 320 px tall; a full day still grows with its entries */
+  @media (min-width: 900px) and (pointer: fine) {
+    .dc {
+      min-height: 240px;
+    }
+    .days.slim .dc {
+      min-height: 120px;
+    }
+  }
   .dayadd {
     display: inline-flex;
     align-items: center;
