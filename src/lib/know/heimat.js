@@ -323,6 +323,7 @@ const LISTED_HOME = {
   'f.spick': '#/bikes?tab=care&view=spick',
   'f.partwear': '#/bikes?tab=care&view=wear',
   'f.wetchain': '#/me/push',
+  'f.afterride': '#/bikes?tab=care&view=wear',
   // Noah 26.10.2026 «1 3 6 7 8 12a»: the chips on top of «Verschleiss», the care series under the rain hint
   'f.chainmeasure': '#/bikes?tab=care&view=wear',
   'f.noises': '#/bikes?tab=care&view=wear',

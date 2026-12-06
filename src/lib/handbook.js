@@ -751,6 +751,11 @@ const LISTED = {
     steps: ['Me › Connections › Calendar «Packgenerator».', 'Switch on «Part changes of your bikes».', 'The evening before at 18:00 your phone reminds you.'],
     example: 'Example: «Test bike: replace Chain» on 1 December.',
   },
+  'f.afterride': {
+    on: null,
+    steps: ['Touren › a finished tour: below the numbers «For the bike afterwards» shows what the bike could use.', '«Done: bike cared for» writes the entry for the chain (dirty: a wash too), with «Undo».', '«It was dirty» marks the ride. When a tour is long: Bikes › Care › «Wear» › «Reminders».'],
+    example: 'Example: 120 km in the rain, marked dirty → «Wet», «Dirty» and «Long» with one «Done».',
+  },
   'f.wetchain': {
     on: null,
     steps: ['Ride in the rain: «Wear» shows «Dry and oil the chain», the phone reminds you at 19:00.', '«Done: chain oiled» writes a care entry for the chain, and the hint goes.', 'Switch it off: Bikes › Care › a bike › «Wear» › «Reminders».'],

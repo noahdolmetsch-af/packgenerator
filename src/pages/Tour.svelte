@@ -59,6 +59,7 @@
   import { kindOf as changeKind } from '../lib/gruende.js';
   import { countdownOf, sayOf, kpisShown, hasSteps } from '../lib/touren/tourstep.js';
   import { tripEnd } from '../lib/tripstate.js';
+  import AfterRide from '../lib/care/AfterRide.svelte'; // «Pflege nach der Fahrt» (Noah 06.12.2026): one quiet line in the overview
   import { loadTour } from '../lib/touren/tourdata.js';
   import { renameTour, saveOwn, setHidden, saveNotes, deleteTour, undoDelete, leaveTour, restoreGroups } from '../lib/touren/touredit.js';
   import { PARTS, KPIS, pageOpts, linesOf, joinedLine, profileOf, kpiOf, tourHref, shareText, TOUR_PAGE_KEY } from '../lib/touren/tour.js';
@@ -491,6 +492,8 @@
         {#if d.kind === 't'}<ExpectCard {d} />{/if}
         <!-- Persönliches Lernen Idee 4 (Noah 04.11.2026 «2a»): ridden km a quarter or more away from the plan → one tap says why -->
         {#if d.kind === 't' && changeKind(d.trip, d.row?.km)}<ReasonPick trip={d.trip} kind={changeKind(d.trip, d.row?.km)} km={{ plan: d.trip.route?.km, real: d.row?.km }} />{/if}
+        <!-- «Pflege nach der Fahrt» (Noah 06.12.2026 «4a»): after a wet, dirty or long tour, what the bike could use now; quiet, below the numbers and the map -->
+        {#if over && row?.km > 0}<AfterRide day={row.day} endDay={row.endDay ?? row.day} km={row.km} movingS={row.dauer ?? null} tripBikeId={d.kind === 't' ? (d.trip?.bikeId ?? null) : null} />{/if}
       </section>
     {/if}
 

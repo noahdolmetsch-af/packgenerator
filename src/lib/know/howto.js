@@ -240,6 +240,7 @@ const LISTED = {
   'f.parttemplate': ['Open Bikes › Care › a bike › «Part template».', 'Choose the kind and switch parts on or off.', 'Add your own parts; a new bike of that kind gets them.'],
   'f.inspect': ['Open Bikes › Care › a bike › «Inspection».', 'Start a level; tap a state for every point, add a value, a note or a photo.', 'Tap «Done»: the history keeps it, problems go to the bike.'],
   'f.partwear': ['Open Bikes › Care › a bike › «Wear».', 'Look at the bars: green fine, yellow soon, red replace.', '«Change how long it lasts» sets your own value; «Back to the suggestion» undoes it.'],
+  'f.afterride': ['Touren › a finished tour: «For the bike afterwards», below the numbers.', '«Done: bike cared for» saves the care; «It was dirty» marks the ride.', 'What is long: Bikes › Care › «Wear» › «Reminders».'],
   'f.wetchain': ['Ride in the rain: «Wear» shows «Dry and oil the chain», the phone reminds you at 19:00.', '«Done: chain oiled» writes a care entry for the chain, and the hint goes.', 'Switch it off: Bikes › Care › a bike › «Wear» › «Reminders».'],
   'f.chainmeasure': ['Measure the chain in Bike care with the chain checker, e.g. 0.3 %.', '«Wear» shows the value and the km to 0.5 %.', 'When it wears faster than the km say, the forecast follows it.'],
   'f.bikeyear': ['Bikes › Care › a bike › «Wear» › «Year in review».', 'Choose a year; all bikes on top, then each bike.', 'Each change says how long the old part lasted.'],

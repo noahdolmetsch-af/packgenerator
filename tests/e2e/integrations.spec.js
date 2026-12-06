@@ -87,6 +87,22 @@ async function importFile(page, lang, file, button) {
   return data;
 }
 
+/**
+ * This device keeps a «what I opened» record per kind of device (`quickLinks.used.phone` / `.computer`, PinMarks). The app writes it once a page other than
+ * Heute has stood still for a moment, so it may or may not exist when the test takes its snapshot (it turned up between the snapshot and the file once:
+ * «Received + quickLinks.used.phone»). Writing both records first makes the set of keys the same from the start, whatever the app does later: it only changes them.
+ */
+const seedUsage = (page) =>
+  page.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open('pack-generator');
+    r.onsuccess = () => {
+      const db = r.result;
+      const tx = db.transaction('settings', 'readwrite');
+      for (const key of ['quickLinks.used.phone', 'quickLinks.used.computer']) tx.objectStore('settings').put({ key, value: {} });
+      tx.oncomplete = () => { db.close(); ok(); };
+    };
+  }));
+
 /** All keys of every data table, straight from IndexedDB. */
 const allKeys = (page) =>
   page.evaluate(() => new Promise((ok) => {
@@ -293,6 +309,7 @@ for (const lang of ['de', 'en']) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await start(page, context, info, lang);
+    await seedUsage(page);
     const before = await allKeys(page);
     // Every record of the fixture arrived (the app may add its own settings next to them).
     const fx = fixture();
