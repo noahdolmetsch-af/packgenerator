@@ -32,6 +32,8 @@ export const GLEICHE_SEITE = [
   ['#/inspiration', '#/inspiration?thema=ski'], // «thema=» öffnet nur die Ansicht «Vorschläge der App» zu einem Thema, die Seite bleibt dieselbe
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
   ['#/me/wohl', '#/me/wohl?offen=jahr'], // «offen=» klappt nur eine Gruppe der Seite auf (Foto-Gruss, Neuland-Zeile, Fundliste verlinken so, PR 2101), die Seite bleibt dieselbe
+  ['#/kurse/anlagen', '#/kurse/anlagen/depot', '#/kurse/anlagen/wunschliste', '#/kurse/anlagen/zahlen', '#/kurse/portfolio', '#/kurse/wunschliste', '#/kurse/bestand'], // «Meine Anlagen» (Noah 06.12.2026 «3a»): eine Seite mit drei Teilen; die alten Adressen zeigen denselben Teil
+  ['#/kurse/gold', '#/kurse/entscheidung'], // die Entscheidung steht am Ende der Seite Gold; die alte Adresse springt dorthin
   ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/sk-'], // eine Seite, zwei Sportarten: der Umschalter «Mountainbike | Skitouren» wechselt die Ansicht, der Titel bleibt (PR 2001); «sk-» ist die Ski-Route, die es nicht mehr gibt
 ];
 /** Seiten ohne Stern: Heute, Favoriten selbst, eine Seite, die es ohne Tour nicht gibt. */

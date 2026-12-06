@@ -624,6 +624,8 @@
 
   const moveTo = (itemId, slot) => setEntries((es) => es.map((e) => (e.itemId === itemId ? { ...e, slot, packed: false } : e)));
   const removeEntry = (itemId) => setEntries((es) => es.filter((e) => e.itemId !== itemId));
+  // «Packen lernt Mengen» (Noah 05.12.2026 «5a»): the amount of one entry, as confirmed or taken back; manual = counts as set by hand.
+  const setAmount = (itemId, qty, manual = true) => setEntries((es) => es.map((e) => { if (e.itemId !== itemId) return e; const { qtyManual, ...rest } = e; return manual ? { ...rest, qty, qtyManual: true } : { ...rest, qty }; }));
   /** v0.77.0 (answer 4a): «Hinzufügen» from «Liste prüfen»: into the item's usual bag (other areas: their first bag), with Undo. */
   function helperAdd(itemId) {
     const it = itemsById[itemId];
@@ -1267,7 +1269,7 @@
     <!-- v0.34.0 A (L3): the shopping list, a row in the folds and its sheet (#/pack?shop opens it). -->
     {#snippet shop()}<ShopList {trip} {itemsById} />{/snippet}
     {#snippet starters()}<StarterList {trip} {items} {fixed} onadd={(id) => addTo(zone?.key, id)} onremove={removeEntry} />{/snippet}
-    {#snippet lernt()}{#if trip && !over && !fixed}<PackenLernt {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} {itemsById} {fixed} onleave={leave} onkeep={keep} onadd={helperAdd} onremove={removeEntry} onrestore={(gone) => setEntries((es) => [...es, ...gone.filter((g) => !es.some((e) => e.itemId === g.itemId))])} />{/if}{/snippet}
+    {#snippet lernt()}{#if trip && !over && !fixed}<PackenLernt {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} {itemsById} {fixed} onleave={leave} onkeep={keep} onadd={helperAdd} onremove={removeEntry} onqty={setAmount} onrestore={(gone) => setEntries((es) => [...es, ...gone.filter((g) => !es.some((e) => e.itemId === g.itemId))])} />{/if}{/snippet}
   </CalmPack>
   {/if}
   <!-- Paket Q Zusatz 3: from 3 days before the trip, «Für unterwegs offline speichern».

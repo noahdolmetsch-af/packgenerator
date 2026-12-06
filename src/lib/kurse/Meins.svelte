@@ -270,7 +270,7 @@
       {/if}
     </section>
 
-    <p class="muted small">{t('Only numbers, no advice. Your holdings and goals stay on your devices: they go into your backup file and, sealed, into the sync, never to the price service.')}</p>
+    <p class="muted small">{t('Only numbers, no advice. Your holdings and goals stay on your devices and never go to the price service.')}</p>
   </div>
 {/if}
 

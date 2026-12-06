@@ -4,7 +4,7 @@
    * of the packing list. From the last trips of the same kind it suggests what to leave out (not used 3 times in a
    * row, from 20 g) and what to take along (missing on 2 of the last 3). Nothing changes by itself; every change
    * offers Undo for 8 seconds. It replaces the old «Ballast» fold (the rule is lib/packhints.js ballast()).
-   * onleave(ids), onrestore(entries), onkeep(id), onadd(id), onremove(id): the page's own changes (each one is a step of its Undo).
+   * onleave(ids), onrestore(entries), onkeep(id), onadd(id), onremove(id), onqty(id, qty, manual): the page's own changes (each one is a step of its Undo).
    */
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
@@ -15,11 +15,11 @@
   import { UNDO_MS } from '../ui/undo.js';
   import { t, tn, nameOf } from '../i18n.svelte.js';
 
-  let { trip, trips = [], debriefs = [], items = [], itemsById = {}, fixed = false, onleave, onrestore, onkeep, onadd, onremove } = $props();
+  let { trip, trips = [], debriefs = [], items = [], itemsById = {}, fixed = false, onleave, onrestore, onkeep, onadd, onremove, onqty } = $props();
 
   const prefsQ = liveQuery(() => db.settings.get(FORGOT_KEY));
   const resolve = (r) => items.find((i) => forgotKey(nameOf(i)) === r.key || forgotKey(i.name) === r.key) ?? (r.itemId ? itemsById[r.itemId] ?? null : null);
-  const sug = $derived(fixed ? { weg: [], dazu: [], total: 0 } : lernt(trip, items, trips, debriefs, { prefs: $prefsQ?.value ?? null, resolve }));
+  const sug = $derived(fixed ? { weg: [], dazu: [], menge: [], total: 0 } : lernt(trip, items, trips, debriefs, { prefs: $prefsQ?.value ?? null, resolve }));
   const label = (id, fallback) => (itemsById[id] ? nameOf(itemsById[id]) : fallback);
 
   let note = $state(null); // { text, undo } of the change just made
@@ -40,6 +40,15 @@
     await onadd(r.itemId);
     say(t('{name} is on the list now.', { name: label(r.itemId, r.name) }), () => onremove(r.itemId));
   }
+  // «Packen lernt Mengen» (Noah 05.12.2026 «5a»): the suggested amount of food or drink; the user confirms, Undo brings the old one back.
+  const mengeOf = (id) => (trip.entries ?? []).find((e) => e.itemId === id);
+  async function pack(r) {
+    const was = mengeOf(r.itemId);
+    const old = { qty: was?.qty ?? r.qty, manual: !!was?.qtyManual };
+    await onqty(r.itemId, r.want, true);
+    say(t('{name}: {n} on the list now.', { name: label(r.itemId, r.name), n: r.want }), () => onqty(r.itemId, old.qty, old.manual));
+  }
+  const leaveAmount = (r) => onqty(r.itemId, mengeOf(r.itemId)?.qty ?? r.qty, true);
   async function no(r) {
     try {
       await db.settings.put({ key: FORGOT_KEY, value: hideForgot($prefsQ?.value ?? null, r.key) });
@@ -79,6 +88,15 @@
           <span class="pl-acts">
             <button type="button" class="btn sm" onclick={() => take(r)} data-lernt-take>{t('Take along')}</button>
             <button type="button" class="btn sm" onclick={() => no(r)} data-lernt-no>{t('No')}</button>
+          </span>
+        </li>
+      {/each}
+      {#each sug.menge as r (r.itemId)}
+        <li data-lernt-menge={r.itemId}>
+          <span class="pl-m"><b>{label(r.itemId, r.name)} × {r.qty}</b><small>{t('Used about {rate} a day on your last {n} trips.', { rate: r.perDay, n: r.n })}</small></span>
+          <span class="pl-acts">
+            <button type="button" class="btn sm" onclick={() => pack(r)} data-lernt-pack>{t('Pack {n}', { n: r.want })}</button>
+            <button type="button" class="btn sm" onclick={() => leaveAmount(r)} data-lernt-menge-keep>{t('Keep')}</button>
           </span>
         </li>
       {/each}

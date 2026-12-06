@@ -1,0 +1,71 @@
+/**
+ * «Eine Wochenrechnung» (Noah «ja» 06.12.2026, Gesamtklicktest Fund B1 «Diese Woche hat sieben Antworten»): the numbers of ONE
+ * week, calculated at ONE place, for Training (head, hours, look back), the weekly plan, «Meine Woche» and the goals.
+ * Only reading, nothing is saved. A new number of a week is made HERE, never next to a page (docs/regeln.md Block 7, tests/wochenzahlen.test.js).
+ *
+ * Three numbers, each with one name that says what it counts:
+ *
+ *   Erledigt            what was really done: every unit of the move ring with a tick, a recording of the watch or of Strava, once each
+ *                       (the shared week calculation weekcalc.js, the same as Heute, the Wochenrückblick and Auswerten). Hours and units.
+ *   Geplant             what the week holds: the units of the weekly plan that were not let go (without the free rest day, with meditation
+ *                       and stretching, which the planner counts too), the sessions of the week (TrainingPeaks, a training plan, by hand) and the team dates.
+ *   Einheiten im Plan   how many things of the plan can be ticked: the units not let go without meditation and stretching (those have
+ *                       their own line), the rest day included (it can be ticked for the week star), plus the sessions of the week.
+ *
+ * Everything is pure: no database, no clock (the loader `loadWeekData` only reads).
+ */
+import { QUIET } from './wochenlog.js';
+import { weekCalc } from '../weekcalc.js';
+import { weekSources } from '../weeksources.js';
+import { readLite } from '../actlite.js';
+import { normAct } from '../flow.js';
+import { shiftDay, planOf, PLAN_KEY } from '../training.js';
+
+/** What the shared week calculation reads: the activities, the Aktiv list and ticks, the rides, usual durations and Fitbit days. Read once, the weeks only pick from it. */
+export async function loadWeekData(db, today) {
+  const [acts, flowActs, log, plan, more] = await Promise.all([readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.flowLog.toArray(), db.settings.get(PLAN_KEY), weekSources(db, today)]);
+  return { ...more, acts, flowActs: flowActs.map(normAct), log, sessions: planOf(plan?.value) };
+}
+
+/** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */
+const ONLY_TICK = ['plan', 'hand'];
+
+/**
+ * Erledigt of the week starting `monday` (the whole week, Monday to Sunday; days to come are empty anyway).
+ * → { secs, mins, n, tickedSecs, tickedN, noTime } — `secs` and `n` are the numbers of weekcalc.js; `tickedSecs` / `tickedN` the part that
+ * stands only on a tick («davon nur abgehakt»), `noTime` the ticks that have no duration to count.
+ */
+export function doneWeek(data, monday) {
+  if (!data) return null;
+  const c = weekCalc(data, monday, shiftDay(monday, 6));
+  const only = c.items.sessions.filter((s) => ONLY_TICK.includes(s.quelle) && !s.stravaId && Number(s.min) > 0); // a recording of the same session (stravaId) takes the tick's place
+  const tickedSecs = only.reduce((a, s) => a + Number(s.min) * 60, 0);
+  // the sessions of the plan ticked by hand count by the tick as well (weekcalc.js `hand`)
+  return { secs: c.secs, mins: Math.round(c.secs / 60), n: c.n, tickedSecs: tickedSecs + c.hand.secs, tickedN: only.length + c.hand.n, noTime: c.noTime };
+}
+
+/** The sessions of the plan that fall into the week (the free days of TrainingPeaks and the team entries have no hours of their own and stay out). */
+export const sessionsOfWeek = (sessions = [], monday) => {
+  const end = shiftDay(monday, 6);
+  return (Array.isArray(sessions) ? sessions : []).filter((s) => s && !s.rest && !s.team && s.day >= monday && s.day <= end && Number(s.mins) > 0);
+};
+
+/**
+ * Geplant and Einheiten im Plan of one week.
+ *   units: the units of the weekly plan (planWeek `wk.units`; empty without a weekly plan); released: the ids let go this week;
+ *   sessions: the sessions of the plan (planOf, any source); team: the team dates of the week (planWeek `wk.team`, [{ mins }]).
+ * → { mins, units, quietUnits, own, sessions, team } — mins: planned minutes; units: Einheiten im Plan; quietUnits: meditation and stretching units (own line);
+ *   own / sessions / team: the minutes by their kind, for the line «davon …».
+ */
+export function planWeekNumbers({ units = [], released = [], sessions = [], team = [], monday }) {
+  const gone = new Set(released);
+  const live = units.filter((u) => !gone.has(u.id));
+  const sum = (xs, f) => xs.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+  const hours = live.filter((u) => u.type !== 'rest'); // the free rest day holds no hours
+  const own = sum(hours, (u) => u.mins);
+  const sess = sessionsOfWeek(sessions, monday);
+  const sessMins = sum(sess, (s) => s.mins);
+  const teamMins = sum(team ?? [], (x) => x.mins);
+  const quiet = live.filter((u) => QUIET.includes(u.type));
+  return { mins: own + sessMins + teamMins, units: live.length - quiet.length + sess.length, quietUnits: quiet.length, own, sessions: sessMins, team: teamMins };
+}

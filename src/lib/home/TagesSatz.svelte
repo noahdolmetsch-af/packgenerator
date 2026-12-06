@@ -14,7 +14,7 @@
   import { nj, putAway as njAway } from '../nichtjetzt/nichtjetzt.svelte.js';
   import { isAway } from '../nichtjetzt/nichtjetzt.js';
   import { tageslage, phaseOf } from '../tag/tageslage.js';
-  import { readMut, writeMut, readPasst, addPasst, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
+  import { readMut, writeMut, readPasst, addPasst, addOk, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
   import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
   import { toast } from '../flow/ui.svelte.js';
   import ChallengeLine from './ChallengeLine.svelte';
@@ -115,6 +115,12 @@
     passt = addPasst(today, reason);
     putDown();
   }
+  // «Hat gepasst» (Lern-Paket Stufe 2): from noon one tap says the card was right; «Für heute» learns from yes as well as from «Wrong for me»
+  const fitToday = $derived(passt.some((p) => p.day === today && p.reason === 'ok'));
+  const askFit = $derived(!!line && lage?.phase === 'today' && hour >= 12 && !passt.some((p) => p.day === today && p.reason !== 'ok'));
+  function onfit() {
+    passt = addOk(today);
+  }
   function onforget() {
     clearPasst();
     passt = [];
@@ -149,6 +155,8 @@
     <p class="acts">
       <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
       <button type="button" class="btn btn-link" onclick={openWhy} data-fh-why>{t('Why?')}</button>
+      {#if askFit && !fitToday}<button type="button" class="btn btn-link" onclick={onfit} data-fh-fit>{t('It fit')}</button>{/if}
+      {#if fitToday}<span class="soft" data-fh-fit-done>{t('Noted, thanks.')}</span>{/if}
       <NichtJetzt id="fuerHeute" {today} />
     </p>
   {/if}

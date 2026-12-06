@@ -42,6 +42,10 @@
     const s = e.reason?.suggest;
     const type = e.type ? t('Ride type «{type}»', { type: e.type }) : '';
     if (s?.why === 'rule') return [type, t('your rule')].filter(Boolean).join(' · ');
+    if (s?.why === 'habit' && s.ctx) {
+      const when = [s.ctx.weekend ? t('at the weekend') : t('on weekdays'), s.ctx.part === 'early' ? t('early') : s.ctx.part === 'day' ? t('around noon') : s.ctx.part === 'evening' ? t('in the evening') : '', s.ctx.long ? t('a long ride') : t('a short ride')].filter(Boolean).join(', ');
+      return [type, t('Because: {when}, mostly this bike', { when }), tn(s.n, 'like {n} ride so far', 'like {n} rides so far')].filter(Boolean).join(' · ');
+    }
     if (s?.why === 'usual') return [type, tn(s.n, 'like {n} ride so far', 'like {n} rides so far')].filter(Boolean).join(' · ');
     // Noah 20.10.2026: the reason was stored at the import; a Strava bike that has an app bike of that name now is no longer «unknown»
     const now = e.reason?.code === 'none' && e.reason.gear ? bikes.find((b) => same(b.name, e.reason.gear) || same(b.stravaName, e.reason.gear)) : null;

@@ -2,12 +2,14 @@
  * «Packen lernt» (Noah 30.11.2026 «1a 2a 3a 4a 5a»): the card at the top of the packing list. It looks at the
  * last trips of the same kind (kind.js) and suggests, never changes by itself:
  * - leave out: the ballast (3 times not used in a row, packhints.js), from 20 g (unweighed stays), heaviest first;
- * - take along: a thing named missing in 2 of the last 3 debriefs of this kind (a hidden one stays hidden).
+ * - take along: a thing named missing in 2 of the last 3 debriefs of this kind (a hidden one stays hidden);
+ * - amount (Noah 05.12.2026 «5a»): how much food and drink was really used per day, mengen.js.
  * At most MAX_ROWS rows. Pure, tested in tests/packlernt.test.js.
  */
 import { ballast, history } from '../packhints.js';
 import { sameKind } from './kind.js';
 import { forgotKey } from '../checks.js';
+import { mengen } from './mengen.js';
 
 export const MAX_ROWS = 3;
 export const MIN_G = 20;
@@ -37,12 +39,12 @@ export function missedLike(trip, trips, debriefs, prefs = null) {
 }
 
 /**
- * The suggestions: { weg: [{ itemId, name, g, n, titles }], dazu: [{ key, name, n, titles, itemId }], total }.
+ * The suggestions: { weg: [{ itemId, name, g, n, titles }], dazu: [{ key, name, n, titles, itemId }], menge: [{ itemId, name, qty, want, perDay, n, used }], total }.
  * resolve(row) gives the gear item of a missing thing (or null): a thing that is no gear item stays with the
  * card «Most often forgotten». A thing already on the list is not suggested.
  */
 export function lernt(trip, items, trips, debriefs, { prefs = null, resolve = () => null } = {}) {
-  if (!trip) return { weg: [], dazu: [], total: 0 };
+  if (!trip) return { weg: [], dazu: [], menge: [], total: 0 };
   const on = new Set((trip.entries ?? []).map((e) => e.itemId));
   const weg = ballast(trip, items, trips, debriefs, { like: true, minG: MIN_G }).rows.slice(0, MAX_ROWS);
   const dazu = [];
@@ -53,5 +55,6 @@ export function lernt(trip, items, trips, debriefs, { prefs = null, resolve = ()
   }
   const room = Math.max(0, MAX_ROWS - weg.length);
   const shown = dazu.slice(0, room);
-  return { weg, dazu: shown, total: weg.length + shown.length };
+  const menge = mengen(trip, items, trips, debriefs);
+  return { weg, dazu: shown, menge, total: weg.length + shown.length + menge.length };
 }
