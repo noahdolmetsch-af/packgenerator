@@ -3,7 +3,7 @@
 PR #<Nummer> · 06.12.2026 · Auftrag: Noah «1-4a» (Thread «Ideen aus ChatGPT-Analyse prüfen»)
 
 ## Was ist neu
-- **Packliste:** Eine Tasche sagt ab 80 % ihrer Grösse schon im Kopf «82 % voll» (auch zugeklappt), über ihrer Grösse «über 10 L». Die Gewichtskarte zeigt je Tasche «11 von 14 L · 79 %» und ein Zeichen «fast voll» oder «zu voll». Nur aus Litern, die du eingetragen hast; fehlen bei Teilen die Liter, steht «mindestens».
+- **Packliste:** Eine Tasche sagt ab 80 % ihrer Grösse schon in einer eigenen Zeile unter dem Namen «82 % voll» (auch zugeklappt), über ihrer Grösse «über 10 L». Die Gewichtskarte zeigt je Tasche «11 von 14 L · 79 %» und ein Zeichen «fast voll» oder «zu voll». Nur aus Litern, die du eingetragen hast; fehlen bei Teilen die Liter, steht «mindestens».
 - **Stufen:** Jede Zeile der Packliste hat (wenn es eine gibt) eine Stufe: **Pflicht** (Erste Hilfe, dein Block «Standard»), **Empfohlen** (eine Regel hat es gebracht) oder **Optional** (als «Zu Hause lassen» markiert). Sie steht zuoberst im «Warum?»-Fenster; «Dein Vorschlag» zählt sie in einer ruhigen Zeile.
 - **Verschleiss:** «Bereit zur Abfahrt?» hat eine Zeile «Verschleiss: Kette ist auf dieser Tour am Ende» (ein Tipp führt zu Velopflege › Verschleiss). Im Punkt «Velo» der Rennplanung steht dieselbe Warnung.
 - **Cut-offs:** Der Punkt «Stunden pro Tag und Stopps» der Rennplanung nennt den engsten Cut-off mit seinem Puffer; unter 2 Stunden ist er eine Warnung.
@@ -27,7 +27,7 @@ PR #<Nummer> · 06.12.2026 · Auftrag: Noah «1-4a» (Thread «Ideen aus ChatGPT
 - Keine Änderung an Plan oder Vorhaben.
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
-1. Packen: eine Tour mit einer Tasche öffnen, deren Liter eingetragen sind, Teile mit Litern hineinlegen: ab 80 % steht im Kopf «… % voll».
+1. Packen: eine Tour mit einer Tasche öffnen, deren Liter eingetragen sind, Teile mit Litern hineinlegen: ab 80 % steht in einer Zeile unter dem Namen «… % voll».
 2. «Warum?» neben einer Zeile tippen, die eine Regel gebracht hat: oben steht «Empfohlen».
 3. «Dein Vorschlag» öffnen: eine ruhige Zeile zählt Pflicht, Empfohlen und Optional.
 4. Eine Tour mit Velo und einer langen Strecke planen, bei der eine Kette fast am Ende ist: «Bereit zur Abfahrt?» zeigt die Zeile «Verschleiss».
