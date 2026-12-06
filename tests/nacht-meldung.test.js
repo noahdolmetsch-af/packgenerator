@@ -71,6 +71,15 @@ describe('night message: «Seit N Nächten nicht grün» (Noah «1a 2a 3a» 05.1
     expect(naechte(String(T0), String(T0 + 86400))).toBe(2);
     expect(naechte('', String(T0))).toBe(1);
   });
+  it('a skipped run never counts as green: only «success» ends the series (the guard of 06.12.2026 reported a run without tests as success)', () => {
+    for (const i of [{ ...base, e2e: 'skipped' }, { ...base, gesamttest: 'skipped' }, { ...base, e2e: '', gesamttest: '' }]) {
+      expect(gruen(i)).toBe(false);
+      expect(titel(i)).toContain('ROT');
+    }
+    const v = readFileSync('.github/workflows/volle-pruefung.yml', 'utf8');
+    // a start that the guard did not need runs no report at all, so it neither writes «alles grün» nor touches the series
+    expect(v).toContain("if: always() && needs.e2e-part.result != 'skipped'");
+  });
   it('a green night writes no line and no marker, so the series ends', () => {
     const i = { ...base, seit: String(T0), jetzt: String(T0 + 86400) };
     expect(text(i)).not.toContain('Nächten nicht grün');
