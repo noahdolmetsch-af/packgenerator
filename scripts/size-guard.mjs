@@ -26,8 +26,11 @@ export function heavyStatic(text) {
 // The budget leaves about 13 % room; going over it needs a reason (and a new number here), not a quiet creep.
 // 04.11.2026 (Noah «a»): 4.5 → 4.6 MB, because the app start measured 4.50 MB after the new Analyse and Form texts.
 // 04.11.2026 (Noah «b», thread «Erklären und beheben: Start-Grenze bei 98 %»): 4.6 → 5.0 MB, because the start measured 4.52 MB (98 %).
+// 06.12.2026 («Grösse», Noah «a»): the German texts are split (scripts/de-split.mjs): only the first screen's («de-core») counts for the start, the
+// rest («de-rest») comes after it. The modules of the start that pages also use now sit in the «start» chunk (vite.config.js), so they count too
+// (before they were 330 small files that this sum did not see: the start was really about 4.4 MB, not 3.5). The budget stays.
 export const MAX_START_JS_BYTES = 5_000_000;
-const START_NAME = /^assets\/(main|start|icons|i18n|de|de-texts-\d+|gear|index\.gen|neu\.gen|preload-helper|modulepreload-polyfill|stravanames)[-.]/;
+const START_NAME = /^assets\/(main|start|icons|i18n|de-core|gear|index\.gen|neu\.gen|preload-helper|modulepreload-polyfill|stravanames)[-.]/;
 
 // Warning before the limit (Noah 04.11.2026 «Test-Plan 1»): at 90 % of the start budget every build says so, as a
 // yellow note on the check and in the summary, without failing the PR. Then Noah decides (move texts behind

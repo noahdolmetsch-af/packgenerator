@@ -263,6 +263,30 @@ export const brokenWords = (page) =>
     return [...new Set(out)].slice(0, 10);
   });
 
+/**
+ * Wait until the page has not changed for 600 ms (at most 8 s). For a page that shows a first state and a moment later a second one
+ * (a list that is filtered when the second read is there): the measures look at the settled page, not at a fixed time after the first text.
+ */
+export const quiet = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        let timer = setTimeout(stop, 600);
+        const cap = setTimeout(stop, 8000);
+        const mo = new MutationObserver(() => {
+          clearTimeout(timer);
+          timer = setTimeout(stop, 600);
+        });
+        mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+        function stop() {
+          clearTimeout(timer);
+          clearTimeout(cap);
+          mo.disconnect();
+          done();
+        }
+      })
+  );
+
 /** Controls without an accessible name (from the accessibility tree). */
 export async function unnamed(locator) {
   const snap = await locator.ariaSnapshot();

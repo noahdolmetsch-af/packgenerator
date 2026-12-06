@@ -39,7 +39,7 @@ import './lib/ui/touch.css';
 import App from './App.svelte';
 import { watchWhitePage } from './lib/ui/whitepage.js';
 import { watchErrors } from './lib/fehler/felog.js';
-import { lang, loadDe } from './lib/i18n.svelte.js';
+import { loadDe } from './lib/i18n.svelte.js';
 // Tempo-Messer (Noah 02.11.2026): only when the person switched it on (Ich › Daten); loads on demand, never at the start otherwise
 try {
   if (localStorage.getItem('tempoMesser') === '1') import('./lib/tempo/messer.js').then((m) => m.begin());
@@ -151,12 +151,13 @@ takeTrelloReturn(); // Trello: back from Trello's permission page (#/calendar?tr
 noteAppOpen();
 
 // Svelte renders the App component into <div id="app"> in index.html.
-// Kern verkleinern (Noah 30.10.2026): an English app fetches the German texts quietly after the first screen
-// (the bike shop sheet and the gear import use German words); a German app has them already (main.js).
-if (lang.v !== 'de') loadDe().catch(() => {});
+// Kern verkleinern (Noah 30.10.2026) and «Grösse» (06.12.2026): a German app has the texts of the first screen already (main.js); all other
+// German texts come quietly right after the first screen (and in any case before another page opens, lazy.js loadPage). An English app
+// fetches them the same way (the bike shop sheet and the gear import use German words).
 mount(App, { target: document.getElementById('app') });
 // «Sofort ein Bild» (23.11.2026): the quiet frame of index.html (#boot) goes as soon as the app is drawn
 document.getElementById('boot')?.remove();
+(globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 800)))(() => loadDe().catch(() => {}), { timeout: 1500 });
 watchWhitePage();
 watchErrors(); // «Fehler-Melder»: errors nobody caught are noted on this device (nothing is sent)
 
