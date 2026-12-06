@@ -25,4 +25,13 @@ export default {
   '{n} workouts count for «{name}».': '{n} Trainings zählen für «{name}».',
   '{n} workout is no longer asked about.': 'Nach {n} Training wird nicht mehr gefragt.',
   '{n} workouts are no longer asked about.': 'Nach {n} Trainings wird nicht mehr gefragt.',
+  // einmalig älteres zählen (Noah 06.12.2026, Karten «a: einmalig selbst zählen», «a: eine Zeile»)
+  '{n} older workout counted: {list}.': '{n} älteres Training gezählt: {list}.',
+  '{n} older workouts counted: {list}.': '{n} ältere Trainings gezählt: {list}.',
+  'Change|fz': 'Ändern',
+  'Once counted on {day}: {n} older workout.': 'Einmalig am {day} nachgezählt: {n} älteres Training.',
+  'Once counted on {day}: {n} older workouts.': 'Einmalig am {day} nachgezählt: {n} ältere Trainings.',
+  'Take them back': 'Zurücknehmen',
+  '{n} older workout taken back. It is not asked about again.': '{n} älteres Training zurückgenommen. Danach wird nicht mehr gefragt.',
+  '{n} older workouts taken back. They are not asked about again.': '{n} ältere Trainings zurückgenommen. Danach wird nicht mehr gefragt.',
 };
