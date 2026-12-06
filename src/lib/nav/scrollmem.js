@@ -8,6 +8,8 @@
  *     the moment you scroll yourself). A page that rewrites its own address (history.replaceState with another state) keeps the mark.
  * `remember` is pure and tested in tests/scrollmem.test.js; the rest touches the window and is tested in tests/e2e/zurueck-position.spec.js.
  */
+import { trackUi, forgetUi, restoreUi } from './uimem.js';
+
 const KEY = 'pg.scrollmem';
 const HKEY = 'pg.scrollmem.h'; // the height of the page when the position was kept: a restore waits until the page is that long again
 const MAX = 60;
@@ -54,15 +56,45 @@ const write = () => {
  */
 export const keyOf = (hash) => hash || '#/';
 
+/**
+ * The links «‹ Back to …» and the steps of the path line lead one step UP. They are ordinary links (a new entry of the history), so the
+ * page they open started at the top, not where the person had been (06.12.2026, Noah: «mit dem Zurück soll der Nutzer immer an derselben
+ * Stelle landen … momentan oft nur auf der Seite, aber zuoberst»). A click on such a link is noted; the page that opens within a moment
+ * is put back to its kept place like after a step back. Pure: tests/scrollmem.test.js.
+ */
+export const UP_MS = 1500;
+export const upValid = (at, now) => at > 0 && now - at >= 0 && now - at < UP_MS;
+let upAt = 0;
+
 let current = null; // the address whose position is being kept now (null: not now, e.g. while a position is restored)
 let raf = 0;
 let cancelRestore = null;
+const restoring = () => !!cancelRestore;
+
+/**
+ * The page got shorter and the browser moved the position up with it: that is no place the person chose. It happens when the page below
+ * is already being replaced while the address changes (a sub page of the same page: Ich › Was ist neu), so the position kept at the
+ * moment of leaving was the clamped one (900 became 765; found 06.12.2026 with the path line). Pure: tests/scrollmem.test.js.
+ */
+export const clampedByShrink = ({ lastSh, lastY, sh, y }) => lastSh > 0 && sh < lastSh - 4 && y < lastY;
+let lastSh = 0;
+let lastY = 0;
+const setCurrent = (h) => {
+  current = h;
+  lastSh = 0;
+  lastY = 0;
+};
 
 function keep() {
   raf = 0;
   if (!current) return;
-  mem = remember(mem, current, window.scrollY);
-  hmem = remember(hmem, current, document.documentElement.scrollHeight);
+  const y = window.scrollY;
+  const sh = document.documentElement.scrollHeight;
+  if (clampedByShrink({ lastSh, lastY, sh, y })) return;
+  lastSh = sh;
+  lastY = y;
+  mem = remember(mem, current, y);
+  hmem = remember(hmem, current, sh);
 }
 
 /**
@@ -107,10 +139,25 @@ function guardReplaceState() {
 /** Start keeping the position of the page shown (call once). Returns a function that stops it. */
 export function trackScroll() {
   guardReplaceState();
+  const stopUi = trackUi();
   const onScroll = () => {
     if (current && !raf) raf = requestAnimationFrame(keep);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  // a click on a link that leads one step up (path line, «‹ Back to …»): the page it opens keeps its place
+  const onUp = (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target?.closest?.('a[href]');
+    if (!a) return;
+    if (a.closest('[data-pfadzeile], [data-crumb-back]')) upAt = Date.now();
+    // a place of the bottom bar or the sidebar (Noah 06.12.2026 «1b»): it comes back at the place where it was left; a second tap
+    // on the place that is open goes to the top
+    else if (a.matches('a[data-place], li[data-place] > a.pa')) {
+      if (!a.hasAttribute('aria-current')) upAt = Date.now();
+      else if (a.getAttribute('href') === location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  document.addEventListener('click', onUp, true);
   window.addEventListener('pagehide', write);
   // a phone often takes a hidden app out of memory without a pagehide: write the position when the app goes out of sight
   const onHide = () => {
@@ -123,6 +170,8 @@ export function trackScroll() {
   document.addEventListener('visibilitychange', onHide);
   return () => {
     window.removeEventListener('scroll', onScroll);
+    document.removeEventListener('click', onUp, true);
+    stopUi();
     window.removeEventListener('pagehide', write);
     document.removeEventListener('visibilitychange', onHide);
   };
@@ -153,12 +202,16 @@ const mark = () => {
  */
 export function arrivePage(hash, back) {
   hash = keyOf(hash);
+  back = back || upValid(upAt, Date.now());
+  upAt = 0;
+  if (back) restoreUi(hash, restoring);
+  else forgetUi(hash);
   const y = back ? mem[hash] ?? 0 : 0;
   const h = back ? hmem[hash] ?? 0 : 0;
   mark();
   if (!(y > 0)) {
     window.scrollTo(0, 0);
-    current = hash;
+    setCurrent(hash);
     return;
   }
   current = null; // while the page is still short, the browser clamps the position: do not keep that
@@ -183,7 +236,7 @@ export function arrivePage(hash, back) {
   let changedAt = start;
   const step = () => {
     if (done) {
-      current = hash; // the person scrolled by hand: keep from now on
+      setCurrent(hash); // the person scrolled by hand: keep from now on
       return;
     }
     const now = performance.now();
@@ -196,7 +249,7 @@ export function arrivePage(hash, back) {
     if (r.go && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
     if (r.done) {
       stop();
-      current = hash;
+      setCurrent(hash);
       return;
     }
     requestAnimationFrame(step);
@@ -214,7 +267,7 @@ export function startPage(hash, type = globalThis.performance?.getEntriesByType?
   hash = keyOf(hash);
   if (restartOf(type) && mem[hash] > 0) return arrivePage(hash, true);
   mark();
-  current = hash;
+  setCurrent(hash);
 }
 
 /** For the tests: forget everything. */
