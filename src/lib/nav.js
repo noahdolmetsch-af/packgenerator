@@ -464,7 +464,8 @@ const ANALYSIS_PAGES = {
   verlauf: { label: 'Course|tab', href: '#/auswerten/verlauf', match: (h) => /^#\/auswerten\/verlauf(\/|\?|$)/.test(h) },
   start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf)/.test(h) },
   // Analyse PR 1 (Noah 27.10.2026 «1a»): every value as a tile, also behind «Mehr» on Heute
-  analyse: { label: 'Analyse|page', href: '#/auswerten/analyse', match: (h) => /^#\/auswerten\/analyse(\/|\?|$)/.test(h) },
+  // `solo`: the page has its own row of parts (Analyse: Übersicht, Diagramm …), so the row of sister pages is not shown above it: one row, not two (Noah «Ja, eine Ebene» 06.12.2026)
+  analyse: { label: 'Analyse|page', href: '#/auswerten/analyse', match: (h) => /^#\/auswerten\/analyse(\/|\?|$)/.test(h), solo: (h) => !/^#\/auswerten\/analyse\/[^?#]/.test(h) },
   form: { label: 'Form|tab', href: '#/flow/form', match: (h) => /^#\/flow\/form(\/|\?|$)/.test(h) },
   body: { label: 'Body values', href: '#/flow/stats/hr', match: (h) => /^#\/flow\/stats(\/|\?|$)/.test(h) },
   // Gesamttest 20.10.2026 B3: the Strava activities, tab «Fahrten»; same address

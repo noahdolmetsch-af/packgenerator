@@ -8,7 +8,7 @@
    * («2a»: no second page for the same thing). Only to look at, nothing is rated. Rules in lib/analyse.js.
    * Loaded only when opened (App.svelte PAGES.Analyse).
    */
-  import { ChevronRight, ChevronDown } from '@lucide/svelte';
+  import { ChevronRight, ChevronDown, ChevronLeft } from '@lucide/svelte';
   import Crumb from '../lib/flow/kit/Crumb.svelte';
   import PageHead from '../lib/ui/PageHead.svelte';
   import Seg from '../lib/ui/Seg.svelte';
@@ -194,8 +194,15 @@
 <div class="an">
   <header>
     <Crumb path={[{ href: '#/auswerten', label: t('Analysis|place') }]} here={t('Analyse|page')} />
+    <a class="back" href="#/auswerten/verlauf" data-back-verlauf><ChevronLeft size={16} aria-hidden="true" />{t('Course|tab')}</a>
     <PageHead title={t('Analyse|page')} sub={t('Only to look at, nothing is rated.|analyse')} />
   </header>
+
+  <div class="tabs" role="tablist" aria-label={t('Parts of the analysis|analyse')}>
+    {#each TABS as k (k)}
+      <button type="button" role="tab" class="tab" class:on={tab === k} aria-selected={tab === k} data-tab={k} onclick={() => (tab = k)}>{t(TAB_NAMES[k])}</button>
+    {/each}
+  </div>
 
   {#if filters.length}
     <section class="card pick" aria-label={t('Choose what you see')}>
@@ -232,11 +239,6 @@
     <p class="hint" data-filter-note>{t(FILTER_NOTES[tab])}</p>
   {/if}
 
-  <div class="tabs" role="tablist" aria-label={t('Parts of the analysis|analyse')}>
-    {#each TABS as k (k)}
-      <button type="button" role="tab" class="tab" class:on={tab === k} aria-selected={tab === k} data-tab={k} onclick={() => (tab = k)}>{t(TAB_NAMES[k])}</button>
-    {/each}
-  </div>
 
   {#if loading}
     <p class="hint" role="status">{t('Loading …')}</p>
@@ -365,6 +367,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+  }
+  /* one row on this page: the sister pages (Verlauf, Form …) are not shown above; one quiet way back instead */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--tap);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .back:visited {
+    color: var(--ink-2);
   }
   .tab {
     flex: none;
