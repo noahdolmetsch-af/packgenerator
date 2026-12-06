@@ -26,13 +26,42 @@
   import InspoCard from '../lib/inspiration/InspoCard.svelte';
   import LinkDialog from '../lib/inspiration/LinkDialog.svelte';
   import TakeDialog from '../lib/inspiration/TakeDialog.svelte';
+  import VorschlagKarte from '../lib/inspiration/VorschlagKarte.svelte';
+  import { APP_KEY, THEMES, appState, suggestionsOf, countOf, setHidden, themeFromHash } from '../lib/inspiration/appvorschlaege.js';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
   import { Plus, Check, Compass } from '@lucide/svelte';
 
   const rigQ = liveQuery(() => db.settings.get(RIG_KEY));
   const inspQ = liveQuery(() => db.settings.get(INSPO_KEY));
   const links = $derived(allLinks($rigQ?.value ?? [], $inspQ?.value ?? []));
   let filter = $state('all');
-  const shown = $derived(filterLinks(links, filter));
+  const shown = $derived(filter === 'app' ? [] : filterLinks(links, filter));
+
+  // «Vorschläge der App» (Noah 05.12.2026 «1a 2a 3a 4a 5b»): the links the app picked, by theme; «Only German», links put away
+  const appQ = liveQuery(() => db.settings.get(APP_KEY));
+  const app = $derived(appState($appQ?.value));
+  let theme = $state('all');
+  const sugg = $derived(suggestionsOf({ theme, onlyDe: app.onlyDe, hidden: app.hidden }));
+  const saveApp = (v) => db.settings.put({ key: APP_KEY, value: v });
+  async function hide(s) {
+    const before = app;
+    await saveApp(setHidden(app, s.id, true));
+    offerDone(t('Link put away.'), () => saveApp(before));
+  }
+  const bringBack = () => saveApp({ ...app, hidden: [] });
+  // «Links of the app on …» in the «?» window of a page opens this page with a theme chosen (#/inspiration?thema=ski)
+  const askedTheme = () => {
+    const th = themeFromHash(location.hash);
+    if (th) {
+      filter = 'app';
+      theme = th;
+    }
+  };
+  $effect(() => {
+    askedTheme();
+    window.addEventListener('hashchange', askedTheme);
+    return () => window.removeEventListener('hashchange', askedTheme);
+  });
   const recent = $derived(recentTaken(links, 3));
 
   let paste = $state('');
@@ -159,22 +188,23 @@
       <label class="if-field"><span class="sr">{t('Link')}</span><input class="inp" type="url" inputmode="url" bind:value={paste} placeholder={t('Paste a link, e.g. bikepacking.com/…')} /></label>
       <button type="submit" class="btn" class:hi={links.length > 0}><Plus size={16} aria-hidden="true" />{t('Add link|field')}</button>
     </div>
-    <p class="if-hint">{t('On the phone also: in the browser «Share» › Pack Generator. The app gives no list; only your links are here.')}</p>
+    <p class="if-hint">{t('On the phone also: in the browser «Share» › Pack Generator. Under «Suggestions of the app» you find links the app picked.')}</p>
   </form>
 
-  {#if links.length}
-    <div class="if-chips" role="group" aria-label={t('Show')}>
+  <div class="if-chips" role="group" aria-label={t('Show')}>
+    {#if links.length}
       <button type="button" class="if-chip" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>{t('All')}</button>
       {#each TYPES as k (k.key)}<button type="button" class="if-chip" aria-pressed={filter === k.key} onclick={() => (filter = k.key)}>{t(k.plural)}</button>{/each}
       <button type="button" class="if-chip" aria-pressed={filter === 'star'} onclick={() => (filter = 'star')}>{t('Starred|insp')}</button>
-    </div>
-  {/if}
+    {/if}
+    <button type="button" class="if-chip" aria-pressed={filter === 'app'} onclick={() => (filter = 'app')} data-insp-app>{t('Suggestions of the app')}</button>
+  </div>
 
   <div class="if-live" role="status">
     {#if done}<p class="if-done" class:warn={done.warn}><Check size={16} aria-hidden="true" /><span>{done.text}{#if done.href}{' · '}<a href={done.href}>{t(done.label)}</a>{/if}</span></p>{/if}
   </div>
 
-  {#if recent.length}
+  {#if recent.length && filter !== 'app'}
     <section class="if-recent" aria-labelledby="if-rec-h">
       <h2 id="if-rec-h">{t('Taken over lately')}</h2>
       <ul>
@@ -185,8 +215,32 @@
     </section>
   {/if}
 
-  {#if !links.length}
-    <Empty icon={Compass} title={t('No links yet')} text={t('Keep a link to a rig, a packing list or a video. What you take over from it, the app shows you as a hint while packing.')} action={{ label: t('Add link|insp'), onclick: () => document.querySelector('.if-add input')?.focus() }} />
+  {#if filter === 'app'}
+    <section class="if-app" aria-labelledby="if-app-h" data-insp-app-list>
+      <h2 id="if-app-h" class="sr">{t('Suggestions of the app')}</h2>
+      <p class="if-hint">{t('Links the app picked for you, sorted by theme. Always free to read, one is partly paid and says so. Nothing from the pages is copied.')}</p>
+      <div class="if-themes" role="group" aria-label={t('Theme|vs')}>
+        <button type="button" class="if-chip" aria-pressed={theme === 'all'} onclick={() => (theme = 'all')}>{t('All')} · {countOf('all', app)}</button>
+        {#each THEMES as th (th.key)}
+          <button type="button" class="if-chip" aria-pressed={theme === th.key} onclick={() => (theme = th.key)} data-insp-theme={th.key}>{t(th.name)} · {countOf(th.key, app)}</button>
+        {/each}
+      </div>
+      <label class="if-de"><input type="checkbox" checked={app.onlyDe} onchange={(e) => saveApp({ ...app, onlyDe: e.currentTarget.checked })} data-insp-onlyde /> <span>{t('Only German')}</span> <small>{t('Hides the pages in English.')}</small></label>
+      {#if sugg.length}
+        <div class="if-grid">
+          {#each sugg as s (s.id)}
+            <VorschlagKarte item={s} onkeep={(x) => (linkDlg = { url: x.url, title: t(x.title) })} onhide={hide} />
+          {/each}
+        </div>
+      {:else}
+        <Empty size="klein" text={t('Nothing in this theme under your choice.')} action={{ label: t('Switch «Only German» off or bring put-away links back.'), onclick: () => (app.onlyDe ? saveApp({ ...app, onlyDe: false }) : bringBack()) }} />
+      {/if}
+      {#if app.hidden.length}
+        <p class="if-hint">{t('{n} put away', { n: app.hidden.length })} · <button type="button" class="if-link" onclick={bringBack} data-insp-back>{t('Bring back')}</button></p>
+      {/if}
+    </section>
+  {:else if !links.length}
+    <Empty icon={Compass} title={t('No links yet')} text={t('Keep a link to a rig, a packing list or a video. What you take over from it, the app shows you as a hint while packing.')} action={{ label: t('Add link|insp'), onclick: () => document.querySelector('.if-add input')?.focus() }} action2={{ label: t('See suggestions of the app'), onclick: () => (filter = 'app') }} />
   {:else if !shown.length}
     <p class="if-hint">{t('Nothing of this kind yet.')}</p>
   {:else}
@@ -260,6 +314,33 @@
     border-color: var(--hi);
     background: var(--hi);
     color: var(--hi-ink);
+  }
+  .if-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .if-de {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: var(--tap);
+    margin: 0 0 12px;
+    font-size: var(--fs-small);
+  }
+  .if-de small {
+    color: var(--ink-3);
+  }
+  .if-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .if-done {
     display: flex;
