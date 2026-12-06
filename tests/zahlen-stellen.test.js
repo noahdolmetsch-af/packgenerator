@@ -25,7 +25,8 @@ export const FAMILIEN = [
     exports: ['weekCalc'],
     low: [{ import: /from '[^']*\/flow\/(einheiten|uhreinheiten|sportjahr)\.js'/ }],
     // training/wochenzahlen.js: die gemeinsame Stelle des Wochenplan-Threads (Fund B1); sie rechnet Erledigt über weekCalc und darf die Bausteine einbinden
-    also: ['src/lib/training/wochenzahlen.js'],
+    // flow/abgeschlossen.js: die eine Liste aller abgeschlossenen Aktivitäten (Strava, Uhr, abgehakte Sportarten) für Training › Aktivitäten und die Karte «Letzte Aktivität» auf Heute (Noah 06.12.2026); sie zählt nichts, sie liefert Zeilen
+    also: ['src/lib/training/wochenzahlen.js', 'src/lib/flow/abgeschlossen.js'],
     allowed: [
       'src/lib/home/GesternKarte.svelte',
       'src/lib/home/gestern.js',
@@ -34,7 +35,6 @@ export const FAMILIEN = [
       'src/pages/AuswertenWoche.svelte',
       'src/pages/SportRueckblick.svelte',
       'src/pages/Sportjahr.svelte',
-      'src/pages/flow/Training.svelte',
       'src/pages/flow/TrainingPlans.svelte',
     ],
     waechter: ['woche-stunden', 'woche-einheiten'],

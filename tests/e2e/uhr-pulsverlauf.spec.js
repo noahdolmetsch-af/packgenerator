@@ -88,7 +88,7 @@ test('Fitbit workout: the same session on Strava is not listed twice and the Str
   await ready(page);
   await expect(page.locator('[data-same-strava]')).toBeVisible();
   await expect(page.locator('[data-same-strava]')).toHaveAttribute('href', /#\/flow\/training\/a\/test_data_uk_ride/);
-  expect(asked.length).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => asked.length).toBeGreaterThanOrEqual(1); // the pulse is fetched a moment after the page has drawn (red once under load, 06.12.2026)
 });
 
 test('Fitbit workout: an address without a workout says so and leads back to the list', async ({ page, context }) => {
