@@ -86,7 +86,6 @@
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
-      scroll-snap-type: x proximity;
       padding-right: 28px;
       -webkit-mask-image: linear-gradient(to right, var(--ink) calc(100% - 28px), transparent);
       mask-image: linear-gradient(to right, var(--ink) calc(100% - 28px), transparent);
@@ -96,7 +95,6 @@
     }
     .gc .chip {
       flex: none;
-      scroll-snap-align: start;
       white-space: nowrap;
     }
     .gc .chip.cd,
