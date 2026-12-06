@@ -22,7 +22,11 @@ export const WEEKS_AHEAD = 3;
 export const LOW_PCT = 85;
 
 const dayIndex = (monday, day) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5);
-const counts = (r) => !r.released && !QUIET.includes(r.type) && r.type !== 'rest';
+// «Eine Wochenrechnung» (Noah 06.12.2026 «ja», training/wochenzahlen.js): the same two counts as Training and the weekly plan.
+// Hours: everything the week holds that was not let go, without the free rest day (meditation and stretching count, like in the planner's hours).
+// Units: what can be ticked, without meditation and stretching (their own line), the rest day included.
+const hoursOf = (r) => !r.released && r.type !== 'rest';
+const unitOf = (r) => !r.released && !QUIET.includes(r.type);
 
 /** The rows of one week: the units of the Wochenplan (frozen after Sunday) and the sessions of the week suggestion. */
 export function weekRows({ stored, log, sessions, planner, acts }, monday, today) {
@@ -42,13 +46,14 @@ export function weekRows({ stored, log, sessions, planner, acts }, monday, today
   return rows.sort((a, b) => a.d - b.d || a.t.localeCompare(b.t));
 }
 
-/** Planned minutes, done minutes, units and the share of the plan reached (null without a plan). */
-export function sumOf(rows) {
-  const main = rows.filter(counts);
-  const plannedMins = main.reduce((a, r) => a + r.mins, 0);
-  const doneMins = main.reduce((a, r) => a + r.doneMins, 0);
-  const tpMins = main.filter((r) => r.tp).reduce((a, r) => a + r.mins, 0); // only there when TrainingPeaks is in the week
-  return { plannedMins, doneMins, ...(tpMins > 0 ? { tpMins } : {}), units: main.length, doneUnits: main.filter((r) => r.done).length, pct: plannedMins > 0 ? Math.round((doneMins / plannedMins) * 100) : null };
+/** Planned minutes (+ `teamMins`, the team dates), done minutes of the plan's own units, units and the share of the plan reached (null without a plan). */
+export function sumOf(rows, teamMins = 0) {
+  const hours = rows.filter(hoursOf);
+  const main = rows.filter(unitOf);
+  const plannedMins = hours.reduce((a, r) => a + r.mins, 0) + teamMins;
+  const doneMins = hours.reduce((a, r) => a + r.doneMins, 0);
+  const tpMins = hours.filter((r) => r.tp).reduce((a, r) => a + r.mins, 0); // only there when TrainingPeaks is in the week
+  return { plannedMins, doneMins, ...(tpMins > 0 ? { tpMins } : {}), ...(teamMins > 0 ? { teamMins } : {}), units: main.length, doneUnits: main.filter((r) => r.done).length, pct: plannedMins > 0 ? Math.round((doneMins / plannedMins) * 100) : null };
 }
 
 /**
@@ -56,8 +61,18 @@ export function sumOf(rows) {
  * { goal: { name, until, weeks, passed } | null, hasPlan, sources: { weekplan, sessions }, monday, kw,
  *   week: { rows, ...sumOf }, weeks: [{ monday, kw, current, future, rows, ...sumOf }] (oldest first), last: [the 4 weeks before this one with a plan],
  *   soFar: share of the plan hours of the days up to today (null without a plan) }
+ * done: (monday) => minutes, the shared Erledigt of that week (training/wochenzahlen.js doneWeek); with it the done hours of every week are the same number as on Heute,
+ * the Wochenrückblick and Auswerten, not only what the plan's own units hold (Noah 06.12.2026 «ja»). Without it the plan's own ticks count.
  */
-export function meinPlan({ stored = null, rawLog = null, rawPlan = null, rawGoal = null, team = [], acts = [], today }) {
+/** The minutes of the team dates of one week (Spielerplus, from the weekly plan); a week that has passed holds none (its frozen snapshot knows only the units). */
+function teamMinsOf({ stored, log, planner }, monday, today) {
+  if (stored == null || isPast(monday, today)) return 0;
+  const w = weekLog(log, monday);
+  const wp = weekPins(log, monday);
+  return (weekFor(stored, monday, wp.pins, w.mode, planner, wp.carried).week.team ?? []).reduce((a, x) => a + (Number(x.mins) || 0), 0);
+}
+
+export function meinPlan({ stored = null, rawLog = null, rawPlan = null, rawGoal = null, team = [], acts = [], today, done = null }) {
   const log = logOf(rawLog);
   const sessions = sessionsOf(rawPlan);
   const monday = mondayOf(today);
@@ -65,19 +80,25 @@ export function meinPlan({ stored = null, rawLog = null, rawPlan = null, rawGoal
   const g = goalOf(rawGoal);
   const goal = g && (g.name || g.until) ? { name: g.name, until: g.until, weeks: weeksTo(g.until, today), passed: !!g.until && g.until < today } : null;
 
+  const withDone = (x, m) => {
+    const d = done ? done(m) : null;
+    return d == null ? x : { ...x, doneMins: d, pct: x.plannedMins > 0 ? Math.round((d / x.plannedMins) * 100) : null };
+  };
   const weeks = [];
   for (let i = -WEEKS_BACK; i <= WEEKS_AHEAD; i++) {
     const m = shiftDay(monday, i * 7);
     const r = weekRows(ctx, m, today);
-    weeks.push({ monday: m, kw: isoWeek(m), current: i === 0, future: i > 0, rows: r, ...sumOf(r) });
+    weeks.push({ monday: m, kw: isoWeek(m), current: i === 0, future: i > 0, rows: r, ...withDone(sumOf(r, teamMinsOf(ctx, m, today)), m) });
   }
   const rows = weekRows(ctx, monday, today);
-  const week = { rows, ...sumOf(rows) };
+  const week = { rows, ...withDone(sumOf(rows, teamMinsOf(ctx, monday, today)), monday) };
   // «so far»: only the units of the days up to today count against what was done
   const todayD = dayIndex(monday, today);
   const upTo = sumOf(rows.filter((r) => r.d <= todayD));
   const sources = { weekplan: stored != null, sessions: sessions.length > 0 };
   const hasPlan = sources.weekplan || sources.sessions;
   const last = weeks.filter((x) => !x.current && !x.future && x.plannedMins > 0).slice(-4);
-  return { goal, hasPlan, sources, monday, kw: isoWeek(monday), week, weeks, last, soFar: upTo.plannedMins > 0 ? Math.round((upTo.doneMins / upTo.plannedMins) * 100) : null, upTo };
+  const doneNow = done ? done(monday) : null;
+  const soFar = upTo.plannedMins > 0 ? Math.round(((doneNow ?? upTo.doneMins) / upTo.plannedMins) * 100) : null;
+  return { goal, hasPlan, sources, monday, kw: isoWeek(monday), week, weeks, last, soFar, upTo };
 }

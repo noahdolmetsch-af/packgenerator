@@ -8,8 +8,11 @@ const MON = '2026-11-09';
 const WED = '2026-11-11';
 const stored = weekplanOf(null);
 const { cfg, week } = weekFor(stored, MON);
-const main = week.units.filter((u) => !['med', 'stretch', 'rest'].includes(u.type));
-const planned = main.reduce((a, u) => a + u.mins, 0);
+// «Eine Wochenrechnung» (Noah 06.12.2026 «ja», training/wochenzahlen.js): hours = every unit without the free rest day (meditation and stretching count,
+// like in the planner's hours); units = what can be ticked: without meditation and stretching, the rest day included
+const main = week.units.filter((u) => !['med', 'stretch'].includes(u.type));
+const hoursUnits = week.units.filter((u) => u.type !== 'rest');
+const planned = hoursUnits.reduce((a, u) => a + u.mins, 0);
 
 describe('meinplan: nothing to show', () => {
   it('has no plan without a weekly plan and without sessions', () => {
@@ -39,19 +42,20 @@ describe('meinplan: the week', () => {
     expect(m.week.pct).toBe(Math.round((first.mins / planned) * 100));
   });
 
-  it('does not count the small habits, the rest block or units let go', () => {
+  it('counts meditation and stretching as hours but not as units, and leaves out the rest block and units let go', () => {
     const rows = [
       { type: 'tennis', mins: 60, doneMins: 60, done: true, released: false },
       { type: 'med', mins: 30, doneMins: 30, done: true, released: false },
       { type: 'rest', mins: 180, doneMins: 0, done: false, released: false },
       { type: 'gym', mins: 50, doneMins: 0, done: false, released: true },
     ];
-    expect(sumOf(rows)).toEqual({ plannedMins: 60, doneMins: 60, units: 1, doneUnits: 1, pct: 100 });
+    expect(sumOf(rows)).toEqual({ plannedMins: 90, doneMins: 90, units: 2, doneUnits: 1, pct: 100 });
+    expect(sumOf(rows, 45).plannedMins).toBe(135); // plus the team dates of the week
     expect(sumOf([]).pct).toBeNull();
   });
 
   it('«so far» counts only the plan up to today', () => {
-    const early = main.filter((u) => u.d <= 2);
+    const early = hoursUnits.filter((u) => u.d <= 2);
     const log = early.reduce((l, u) => setDone(l, MON, u.id, true, WED, week.units, cfg.hours), logOf(null));
     const m = meinPlan({ stored, rawLog: log, today: WED });
     expect(m.soFar).toBe(100);

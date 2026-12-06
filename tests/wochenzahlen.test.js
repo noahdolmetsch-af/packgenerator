@@ -1,0 +1,131 @@
+// Bereich: Training, Woche und Challenge
+// «Eine Wochenrechnung» (Noah «ja» 06.12.2026, Gesamtklicktest Fund B1): Erledigt, Geplant und Einheiten im Plan einer Woche werden an EINER
+// Stelle gerechnet (src/lib/training/wochenzahlen.js); Training, Wochenplan, Meine Woche und Ziele lesen sie dort. Fiktive Daten, Kalendertage.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { doneWeek, planWeekNumbers, sessionsOfWeek } from '../src/lib/training/wochenzahlen.js';
+import { weekCalc } from '../src/lib/weekcalc.js';
+import { weekNumbers, DEFAULT_BOUNDS } from '../src/lib/training.js';
+import { normAct } from '../src/lib/flow.js';
+import { meinPlan } from '../src/lib/training/meinplan.js';
+
+const P = 'test_data_gtp_';
+const MON = '2026-11-09';
+const FLOW = [
+  normAct({ id: 'tennis', name: 'Tennis', icon: 'tennis', ring: 'move', goals: [{ id: 'g', count: 1, days: 7 }] }),
+  normAct({ id: 'yoga', name: 'Yoga', icon: 'yoga', ring: 'move', goals: [{ id: 'g', count: 1, days: 7 }] }),
+  normAct({ id: 'meditation', name: 'Meditation', icon: 'lotus', ring: 'mind', goals: [{ id: 'g', count: 1, days: 1 }] }),
+];
+const tick = (id, actId, day, f = {}) => ({ id: `${P}${id}`, actId, day, at: `${day}T10:00:00.000Z`, n: 1, ...f });
+const planTick = (id, actId, day, min) => tick(id, actId, day, { via: 'plan', unit: `${actId}@1`, min });
+const strava = (id, day, f = {}) => ({ id: `${P}${id}`, day, time: '18:00', name: `${P}Runde`, type: 'Tennis', kind: 'other', movingS: 3600, ...f });
+
+describe('Erledigt: one number from the shared week calculation', () => {
+  it('is the number of weekCalc (the same as Heute, the Rückblick and Auswerten), in hours and units', () => {
+    const data = { acts: [strava('a', '2026-11-12', { type: 'Yoga' })], flowActs: FLOW, log: [planTick('t1', 'tennis', '2026-11-10', 90)] };
+    const d = doneWeek(data, MON);
+    const c = weekCalc(data, MON);
+    expect(d.secs).toBe(c.secs);
+    expect(d.n).toBe(c.n);
+    expect(d.mins).toBe(Math.round(c.secs / 60));
+    expect(d.secs).toBeGreaterThanOrEqual(90 * 60);
+  });
+  it('a tick with a duration counts, and says how much of it stands only on the tick', () => {
+    const d = doneWeek({ acts: [], flowActs: FLOW, log: [planTick('t1', 'tennis', '2026-11-10', 90)] }, MON);
+    expect(d.mins).toBe(90);
+    expect(d.tickedSecs).toBe(90 * 60);
+    expect(d.tickedN).toBe(1);
+  });
+  it('a recording of the same session takes the tick\'s place: one unit, no «only ticked»', () => {
+    const d = doneWeek({ acts: [strava('r', '2026-11-10')], flowActs: FLOW, log: [planTick('t1', 'tennis', '2026-11-10', 90)] }, MON);
+    expect(d.n).toBe(1);
+    expect(d.tickedSecs).toBe(0);
+  });
+  it('a recording of another day or of another sport is its own unit', () => {
+    const d = doneWeek({ acts: [strava('r', '2026-11-12'), strava('y', '2026-11-10', { type: 'Yoga' })], flowActs: FLOW, log: [planTick('t1', 'tennis', '2026-11-10', 90)] }, MON);
+    expect(d.n).toBe(3);
+    expect(d.tickedSecs).toBe(90 * 60);
+  });
+  it('a tick of another week and meditation do not count in this week', () => {
+    const d = doneWeek({ acts: [], flowActs: FLOW, log: [planTick('t0', 'tennis', '2026-11-03', 60), tick('m', 'meditation', '2026-11-10', { min: 20 })] }, MON);
+    expect(d.n).toBe(0);
+    expect(d.secs).toBe(0);
+  });
+  it('a planned session ticked by hand counts its planned minutes, minus what a recording of its day counted already (nothing twice)', () => {
+    const sessions = [
+      { id: 's1', day: '2026-11-10', kind: 'bike', name: 'Intervalle', mins: 79, zone: 2, src: 'tp', done: true },
+      { id: 's2', day: '2026-11-09', kind: 'bike', name: 'Kontrolliert', mins: 64, zone: 2, src: 'tp', done: true },
+      { id: 's3', day: '2026-11-12', kind: 'bike', name: 'Offen', mins: 250, zone: 2, src: 'tp' },
+    ];
+    const ride = { id: `${P}r6`, day: '2026-11-10', time: '12:00', name: `${P}Zwift`, type: 'Ride', kind: 'bike', km: 3, hm: 0, movingS: 6 * 60 };
+    const d = doneWeek({ acts: [ride], flowActs: FLOW, log: [], sessions }, MON);
+    expect(d.mins).toBe(64 + 79); // the 6 minute ride is part of the 79
+    expect(d.tickedSecs).toBe((64 + 73) * 60);
+    expect(doneWeek({ acts: [ride], flowActs: FLOW, log: [], sessions: [] }, MON).mins).toBe(6); // without the plan sessions only the recording
+  });
+  it('without data there is no number (the page shows the recordings alone)', () => {
+    expect(doneWeek(null, MON)).toBeNull();
+  });
+});
+
+describe('Geplant and Einheiten im Plan: one count', () => {
+  const units = [
+    { id: 'tennis@1', type: 'tennis', mins: 60, d: 1 },
+    { id: 'gym@2', type: 'gym', mins: 50, d: 2 },
+    { id: 'med@1', type: 'med', mins: 30, d: 1 },
+    { id: 'stretch@4', type: 'stretch', mins: 10, d: 4 },
+    { id: 'rest#1', type: 'rest', mins: 180, d: 4 },
+    { id: 'yoga@0', type: 'yoga', mins: 60, d: 0 },
+  ];
+  const sessions = [
+    { id: 's1', day: '2026-11-11', kind: 'bike', mins: 120, src: 'tp' },
+    { id: 's2', day: '2026-11-14', kind: 'run', mins: 40 },
+    { id: 's3', day: '2026-11-20', kind: 'run', mins: 99 }, // next week
+    { id: 'rest-1', day: '2026-11-12', rest: true, mins: 0 },
+  ];
+  it('the free rest day holds no hours, meditation and stretching do (like the planner), what was let go does not', () => {
+    const p = planWeekNumbers({ units, released: ['yoga@0'], sessions, team: [{ mins: 90 }], monday: MON });
+    expect(p.own).toBe(60 + 50 + 30 + 10); // tennis, gym, med, stretch
+    expect(p.sessions).toBe(160);
+    expect(p.team).toBe(90);
+    expect(p.mins).toBe(150 + 160 + 90);
+  });
+  it('units are what can be ticked: without meditation and stretching, the rest day and the sessions in', () => {
+    const p = planWeekNumbers({ units, released: ['yoga@0'], sessions, monday: MON });
+    expect(p.units).toBe(2 + 1 + 2); // tennis, gym + rest + two sessions
+    expect(p.quietUnits).toBe(2);
+  });
+  it('without a weekly plan the sessions alone are the plan', () => {
+    const p = planWeekNumbers({ sessions, monday: MON });
+    expect(p).toMatchObject({ mins: 160, units: 2, own: 0, team: 0 });
+  });
+  it('sessionsOfWeek leaves out the free days, the team entries and other weeks', () => {
+    expect(sessionsOfWeek(sessions, MON).map((s) => s.id)).toEqual(['s1', 's2']);
+    expect(sessionsOfWeek(null, MON)).toEqual([]);
+  });
+  it('Meine Woche counts the same hours and units as the shared place (one count, not two)', () => {
+    const stored = null;
+    const rawPlan = { sessions: [{ id: 's1', day: '2026-11-11', kind: 'bike', name: 'Ride', mins: 120, zone: 2 }, { id: 's2', day: '2026-11-14', kind: 'run', name: 'Run', mins: 40, zone: 2 }] };
+    const m = meinPlan({ stored, rawPlan, today: '2026-11-11' });
+    const p = planWeekNumbers({ sessions: rawPlan.sessions, monday: MON });
+    expect(m.week.plannedMins).toBe(p.mins);
+    expect(m.week.units).toBe(p.units);
+  });
+});
+
+describe('the Training numbers take the shared Erledigt', () => {
+  it('weekNumbers with doneSecs: the total is the shared number, what the beats do not explain is «unknown»', () => {
+    const acts = [{ id: 'a', day: '2026-11-10', movingS: 3600, hist: null }];
+    const w = weekNumbers(acts, [], MON, DEFAULT_BOUNDS, 5 * 3600);
+    expect(w.secs).toBe(5 * 3600);
+    expect(w.zones.reduce((a, x) => a + x, 0) + w.unknown).toBe(5 * 3600);
+    expect(weekNumbers(acts, [], MON, DEFAULT_BOUNDS).secs).toBe(3600); // without it: the recordings alone
+  });
+});
+
+describe('Wächter: the pages read the numbers at the shared place', () => {
+  const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  it.each(['src/pages/flow/TrainingWeek.svelte', 'src/pages/flow/Wochenplan.svelte', 'src/pages/flow/Meinplan.svelte', 'src/lib/ziele/laden.js'])('%s imports training/wochenzahlen.js', (p) => {
+    expect(src(p)).toMatch(/training\/wochenzahlen\.js/);
+  });
+});
