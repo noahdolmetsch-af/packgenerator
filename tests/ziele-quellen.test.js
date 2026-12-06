@@ -5,7 +5,7 @@ import { QUELLEN, itemsOf } from '../src/lib/ziele/quellen.js';
 import { HORIZONS, STATES, headline, gasOffers, sections } from '../src/lib/ziele/modell.js';
 import { startOutdoor } from '../src/lib/outdoor.js';
 import { newZiel } from '../src/lib/tagesziel.js';
-import { flowStates, normAct } from '../src/lib/flow.js';
+import { flowStates, normAct, addDays } from '../src/lib/flow.js';
 import { goalsOf as yearGoalsOf } from '../src/lib/flow/yeargoals.js';
 import { wegOf } from '../src/lib/weg/weg.js';
 
@@ -63,11 +63,18 @@ describe('the registry', () => {
 describe('the items', () => {
   const items = itemsOf(full);
   const by = (id) => items.find((i) => i.id === id);
-  it('Draussen: on course while today can still be reached, a little behind when it no longer fits into the day', () => {
-    expect(by('outdoor')).toMatchObject({ horizon: 'today', state: 'ok', have: 0, of: 90 });
-    const late = itemsOf({ ...full, nowMin: 23 * 60 + 30 }).find((i) => i.id === 'outdoor');
+  // every day of the challenge before today reached by hand: the forecast reaches all days
+  const everyDay = { ...outdoor, rec: { ...outdoor.rec, hand: Object.fromEntries(Array.from({ length: 13 }, (_, n) => [addDays('2026-11-22', n), [90]])) } };
+  it('Draussen: on course only when the pace reaches all days, then a little behind when today no longer fits into the day', () => {
+    const ok = itemsOf({ ...full, outdoor: everyDay }).find((i) => i.id === 'outdoor');
+    expect(ok).toMatchObject({ horizon: 'today', state: 'ok', have: 0, of: 90 });
+    const late = itemsOf({ ...full, outdoor: everyDay, nowMin: 23 * 60 + 30 }).find((i) => i.id === 'outdoor');
     expect(late.state).toBe('behind');
     expect(late.gas.kind).toBe('outdoor');
+  });
+  it('Draussen: 13 decided days without one reached say a little behind even early in the day, never more than that', () => {
+    expect(by('outdoor')).toMatchObject({ horizon: 'today', state: 'behind', have: 0, of: 90 });
+    expect(by('outdoor').forecast).toMatchObject({ kind: 'days', projected: 0, reach: 'far' });
   });
   it('the week hours go by the plan that is left', () => {
     expect(by('weekhours')).toMatchObject({ state: 'behind', have: 382, of: 900 });

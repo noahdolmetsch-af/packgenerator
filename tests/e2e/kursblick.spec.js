@@ -5,7 +5,7 @@
 // Märkte: the groups and titles of the person (add, change, move, delete with Undo, bring the suggestions back), the
 // comparison of up to five titles on one chart, a typo in the symbol shows the check.
 // Verteilung (PR 5): groups with goals, titles sorted, values by hand.
-// Meine Zahlen (K-C): holdings with profit and loss, dividends and splits, goals on Today, gold after inflation; private, on the device.
+// Meine Anlagen (Noah 06.12.2026 «3a»: 4 Reiter; die alten Adressen bleiben gültig). Meine Zahlen (K-C): holdings with profit and loss, dividends and splits, goals on Today, gold after inflation; private, on the device.
 // KURS_SHOTS=<folder> saves the screenshots for the pull request.
 import { test, expect } from './clock.js';
 import { mkdirSync } from 'node:fs';
@@ -516,7 +516,9 @@ test('Kursblick Meine Zahlen: Bestand mit Gewinn, Dividende und Split, Ziele auf
 
   // the small app has its own tab for it
   await page.goto('./apps/kursblick/');
-  await page.getByRole('navigation').getByRole('link', { name: T('My numbers|kurs'), exact: true }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: T('My investments|kurs'), exact: true }).first().click();
+  await page.getByRole('group', { name: T('Part|kurs') }).getByRole('button', { name: T('My numbers|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/anlagen\/zahlen$/);
   await expect(page.locator('[data-meins]')).toBeVisible();
 
   // nothing runs off the side on a small phone
@@ -533,8 +535,12 @@ test('Kursblick Entscheidung: Trend, Lage und die eigene Kaufregel mit Rückblic
   const A = ampel(GOLD);
   const L = lage(GOLD);
   await page.goto('./#/kurse');
-  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Decision|kurs'), exact: true }).click();
-  await expect(page).toHaveURL(/#\/kurse\/entscheidung$/);
+  // Noah 06.12.2026 «3a»: the decision is the end of the Gold page, not a tab of its own
+  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Gold'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/gold$/);
+  await expect(page.locator('[data-entscheidung] [data-trend]')).toBeVisible();
+  await frame(page, '[data-entscheidung]');
+  await shot(page, info, 'kursblick-gold-entscheidung');
 
   // the trend and the position are worked out from the series: the same answer as the calculation
   await expect(page.locator('[data-trend] [data-ampel]')).toHaveAttribute('data-ampel', A.farbe);
@@ -586,7 +592,7 @@ test('Kursblick Entscheidung: Trend, Lage und die eigene Kaufregel mit Rückblic
 
   // the small app has its own tab for it, and nothing runs off the side on a small phone
   await page.goto('./apps/kursblick/');
-  await page.getByRole('navigation').getByRole('link', { name: T('Decision|kurs'), exact: true }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: T('Gold'), exact: true }).first().click();
   await expect(page.locator('[data-regel]')).toBeVisible();
   const size = page.viewportSize();
   for (const w of [320, 390]) {
@@ -614,8 +620,8 @@ test('Kursblick Depot: Depots, Käufe und Verkäufe eintragen, Übungsdepot, Üb
 
   // nothing yet: the page says why and offers the first step
   await page.goto('./#/kurse');
-  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('Portfolio|kurs'), exact: true }).click();
-  await expect(page).toHaveURL(/#\/kurse\/portfolio$/);
+  await page.getByRole('group', { name: T('View') }).getByRole('button', { name: T('My investments|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/anlagen$/);
   await expect(page.getByText(T('No portfolio yet'))).toBeVisible();
   await shot(page, info, 'kursblick-depot-leer');
 
@@ -857,5 +863,399 @@ test('Kursblick Verteilung: Gruppen mit Ziel, Titel einordnen, Werte von Hand, G
     await page.setViewportSize({ width: w, height: size.height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   }
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Depot: der Schlusskurs des gewählten Tages füllt den Preis ein, ein eigener Preis bleibt', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  const sheet = page.locator('[data-eintrag-sheet]');
+  const pts = titelAnswer('y:NESN.SW').points;
+  const close = (day) => String(Math.round(pts.find((p) => p[0] === day)[1] * 100) / 100);
+
+  await page.goto('./#/kurse/portfolio');
+  await page.getByRole('button', { name: T('Add a portfolio') }).click();
+  await page.locator('[data-depot-name]').fill('Übung');
+  await page.locator('[data-depot-save]').click();
+  await page.locator('[data-eintrag-neu]').click();
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-eintrag-titel]').fill('nesn.sw');
+
+  // a Friday: that day's close
+  await sheet.locator('input[type="date"]').fill('2026-11-13');
+  await expect(sheet.locator('[data-eintrag-preis]')).toHaveValue(close('2026-11-13'));
+  await expect(sheet.locator('[data-eintrag-kurs-text]')).not.toContainText(T('That day had no trading, so this is the last trading day before it.'));
+
+  // a Saturday: the last trading day before it, and the text says so
+  await sheet.locator('input[type="date"]').fill('2026-11-14');
+  await expect(sheet.locator('[data-eintrag-preis]')).toHaveValue(close('2026-11-13'));
+  await expect(sheet.locator('[data-eintrag-kurs-text]')).toContainText(T('That day had no trading, so this is the last trading day before it.'));
+  await shot(page, info, 'kursblick-schlusskurs');
+
+  // an own price stays when the day changes; «Use this close» brings the close back
+  await sheet.locator('[data-eintrag-preis]').fill('123.45');
+  await sheet.locator('input[type="date"]').fill('2026-11-12');
+  await expect(sheet.locator('[data-eintrag-kurs]')).toBeVisible();
+  await expect(sheet.locator('[data-eintrag-preis]')).toHaveValue('123.45');
+  await sheet.locator('[data-eintrag-kurs]').click();
+  await expect(sheet.locator('[data-eintrag-preis]')).toHaveValue(close('2026-11-12'));
+
+  // the entry keeps the price that stands there
+  await sheet.locator('[data-eintrag-menge]').fill('4');
+  await sheet.locator('[data-eintrag-save]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('[data-position="NESN.SW"]')).toContainText('4');
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Depot: eine Liste einlesen (Datei), ohne Preis gilt der Schlusskurs des Tages, zweimal doppelt nichts; Rückgängig', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  const ls = page.locator('[data-liste-sheet]');
+  const pts = titelAnswer('y:SAP.DE').points;
+  const close = Math.round(pts.find((p) => p[0] === '2026-06-30')[1] * 100) / 100;
+
+  await page.goto('./#/kurse/portfolio');
+  await page.getByRole('button', { name: T('Add a portfolio') }).click();
+  await page.locator('[data-depot-name]').fill('Liste');
+  await page.locator('[data-depot-save]').click();
+
+  await page.locator('[data-liste-neu]').click();
+  await expect(ls).toBeVisible();
+  await expect(ls.locator('[data-liste-save]')).toBeDisabled(); // nothing to read yet
+  await ls.locator('[data-liste-datei]').setInputFiles({ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from('titel;menge;preis;gebuehr\nNESN.SW;100;90.5;\nSAP.DE;20\n?!;1\n', 'utf8') });
+  await expect(ls.locator('[data-liste-stand]')).toContainText(T('{n} lines ready.', { n: 2 }));
+  await expect(ls.locator('[data-liste-stand]')).toContainText(T('Not understood: lines {nr}.', { nr: 4 }));
+  await ls.locator('input[type="date"]').fill('2026-06-30');
+  await shot(page, info, 'kursblick-liste');
+  await ls.locator('[data-liste-save]').click();
+  await expect(ls).toHaveCount(0);
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+  await expect(page.locator('[data-position="NESN.SW"]')).toContainText('100');
+  await expect(page.locator('[data-position="SAP.DE"]')).toContainText(String(close).replace('.', '.'));
+  await expect(page.getByText(T('The day of the purchase was not known: it counts from this day.')).first()).toBeVisible();
+
+  // the same list twice: nothing is doubled, the window says so
+  await page.locator('[data-liste-neu]').click();
+  await ls.locator('[data-liste-text]').fill('NESN.SW;100;90.5');
+  await ls.locator('input[type="date"]').fill('2026-06-30');
+  await ls.locator('[data-liste-save]').click();
+  await expect(ls.locator('[data-liste-fehler]')).toBeVisible();
+  await ls.getByRole('button', { name: T('Cancel') }).click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+
+  // a new title in a second list, then Undo
+  await page.locator('[data-liste-neu]').click();
+  await ls.locator('[data-liste-text]').fill('GIVN.SW;5;3000');
+  await ls.locator('input[type="date"]').fill('2026-06-30');
+  await ls.locator('[data-liste-save]').click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(3);
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Depot: Übungsdepot mit Startkapital führt das Bargeld, ohne Startkapital nur die Stücke', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  const pro_g = lastGold / 1000;
+  const more = (row) => row.getByRole('button', { name: new RegExp(T('More for {what}', { what: '' }).trim()) });
+  const sheet = page.locator('[data-eintrag-sheet]');
+  const ds = page.locator('[data-depot-sheet]');
+  const kauf = async (menge, preis) => {
+    await page.locator('[data-eintrag-neu]').click();
+    await sheet.locator('input[type="date"]').fill('2026-01-05');
+    await sheet.locator('[data-eintrag-menge]').fill(String(menge));
+    await sheet.locator('[data-eintrag-preis]').fill(String(preis));
+    await sheet.locator('[data-eintrag-save]').click();
+    await expect(sheet).toHaveCount(0);
+  };
+
+  await page.goto('./#/kurse/portfolio');
+  await page.getByRole('button', { name: T('Add a portfolio') }).click();
+  await ds.locator('[data-depot-name]').fill('Mein Spiel');
+  // the start capital belongs to a practice portfolio only
+  await expect(ds.locator('[data-depot-start]')).toHaveCount(0);
+  await ds.getByRole('button', { name: T('Practice (made up)'), exact: true }).click();
+  await ds.locator('[data-depot-start]').fill('viel');
+  await ds.locator('[data-depot-save]').click();
+  await expect(ds.locator('[data-depot-fehler]')).toBeVisible();
+  await ds.locator('[data-depot-start]').fill("10'000");
+  await ds.locator('[data-depot-save]').click();
+  await expect(ds).toHaveCount(0);
+  await expect(page.locator('[data-kasse]')).toContainText(num(10000));
+  await expect(page.locator('[data-gesamtwert]')).toContainText(num(10000));
+
+  // a buy takes from the cash; the whole is the cash and the positions
+  await kauf(10, 50);
+  await expect(page.locator('[data-kasse]')).toContainText(num(9500));
+  await expect(page.locator('[data-gesamtwert]')).toContainText(num(9500 + 10 * pro_g));
+  await expect(page.locator('[data-seit-start]')).toContainText('%');
+  await shot(page, info, 'kursblick-startkapital');
+
+  // more than the cash is not blocked, it is said
+  await kauf(1000, 50);
+  await expect(page.locator('[data-kasse-minus]')).toBeVisible();
+
+  // the start capital can be changed and taken away: then only the pieces are followed
+  await more(page.locator('[data-depot]').first()).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Change')}`) }).click();
+  await ds.locator('[data-depot-start]').fill('');
+  await ds.locator('[data-depot-save]').click();
+  await expect(ds).toHaveCount(0);
+  await expect(page.locator('[data-kasse]')).toHaveCount(0);
+  await expect(page.locator('[data-wert]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Depot: ein Depot kopieren (ganz oder bis zu einem Tag), die Kopie ist ein Übungsdepot und das Original bleibt', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  const more = (row) => row.getByRole('button', { name: new RegExp(T('More for {what}', { what: '' }).trim()) });
+  const sheet = page.locator('[data-eintrag-sheet]');
+  const ks = page.locator('[data-kopie-sheet]');
+  const kauf = async (tag, menge, preis) => {
+    await page.locator('[data-eintrag-neu]').click();
+    await sheet.locator('input[type="date"]').fill(tag);
+    await sheet.locator('[data-eintrag-menge]').fill(String(menge));
+    await sheet.locator('[data-eintrag-preis]').fill(String(preis));
+    await sheet.locator('[data-eintrag-save]').click();
+    await expect(sheet).toHaveCount(0);
+  };
+
+  await page.goto('./#/kurse/portfolio');
+  await page.getByRole('button', { name: T('Add a portfolio') }).click();
+  await page.locator('[data-depot-name]').fill('Echt');
+  await page.locator('[data-depot-save]').click();
+  await kauf('2026-01-05', 10, 50);
+  await kauf('2026-02-05', 10, 60);
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+
+  // a copy up to a day: only the first buy, as a practice portfolio, selected right away
+  await more(page.locator('[data-depot]').first()).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Copy')}`) }).click();
+  await expect(ks.locator('[data-kopie-name]')).toHaveValue(T('{name} copy', { name: 'Echt' }));
+  await ks.getByRole('button', { name: T('Up to a day'), exact: true }).click();
+  await ks.locator('input[type="date"]').fill('2026-01-31');
+  await shot(page, info, 'kursblick-kopie');
+  await ks.locator('[data-kopie-save]').click();
+  await expect(ks).toHaveCount(0);
+  await expect(page.locator('[data-uebung]')).toBeVisible();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(1);
+
+  // the copy goes its own way: one more buy there, the original keeps its two entries
+  await kauf('2026-03-05', 5, 70);
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+  await page.getByRole('group', { name: T('Portfolio') }).getByRole('button', { name: 'Echt', exact: true }).click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+  await expect(page.locator('[data-position="gold"]')).toContainText('20');
+
+  // a whole copy of the original, then Undo takes it away
+  await more(page.locator('[data-depot]').first()).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Copy')}`) }).click();
+  await ks.locator('[data-kopie-name]').fill('');
+  await ks.locator('[data-kopie-save]').click();
+  await expect(ks.locator('[data-kopie-fehler]')).toBeVisible(); // a name is needed
+  await ks.locator('[data-kopie-name]').fill('Ganze Kopie');
+  await ks.locator('[data-kopie-save]').click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(2);
+  await expect(page.getByRole('group', { name: T('Portfolio') }).getByRole('button', { name: /Ganze Kopie/ })).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(page.getByRole('group', { name: T('Portfolio') }).getByRole('button', { name: /Ganze Kopie/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Depot: das Beispielkonto aus erfundenen Stückzahlen, umbenennen, löschen, zurückholen', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  const more = (row) => row.getByRole('button', { name: new RegExp(T('More for {what}', { what: '' }).trim()) });
+
+  // nothing yet: the empty page offers the example next to «Add a portfolio»
+  await page.goto('./#/kurse/portfolio');
+  await expect(page.getByText(T('No portfolio yet'))).toBeVisible();
+  await page.getByRole('button', { name: T('Try an example portfolio') }).click();
+  await expect(page.locator('[data-depot]')).toBeVisible();
+  await expect(page.locator('[data-depot] h2')).toContainText(T('Example portfolio'));
+  await expect(page.locator('[data-uebung]')).toBeVisible();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(8);
+  await expect(page.locator('[data-kasse]')).toBeVisible();
+  await expect(page.locator('[data-gesamtwert]')).toContainText('CHF');
+  await expect(page.locator('[data-beispiel-neu]')).toHaveCount(0); // it is there: nothing to bring back
+  await shot(page, info, 'kursblick-beispiel');
+
+  // it is an ordinary portfolio: renamed (it keeps its mark), then deleted, and then it can be brought back
+  await more(page.locator('[data-depot]').first()).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Change')}`) }).click();
+  await page.locator('[data-depot-name]').fill('Mein Spiel');
+  await page.locator('[data-depot-save]').click();
+  await expect(page.locator('[data-depot] h2')).toContainText('Mein Spiel');
+  await more(page.locator('[data-depot]').first()).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Delete')}`) }).click();
+  await page.locator('dialog.gds').getByRole('button', { name: new RegExp(`^${T('Delete')}`) }).click();
+  await expect(page.locator('[data-depot]')).toHaveCount(0);
+  await page.getByRole('button', { name: T('Try an example portfolio') }).click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(8);
+
+  // a second portfolio of the person: the example can come back next to it only when it is gone
+  await page.locator('[data-depot-neu]').click();
+  await page.locator('[data-depot-name]').fill('Eigenes');
+  await page.locator('[data-depot-save]').click();
+  await expect(page.locator('[data-beispiel-neu]')).toHaveCount(0); // the example is still there
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Depot: als Liste exportieren, auf das Startkapital zurücksetzen mit Rückgängig, zwei Depots vergleichen', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  const more = (row) => row.getByRole('button', { name: new RegExp(T('More for {what}', { what: '' }).trim()) });
+  const sheet = page.locator('[data-eintrag-sheet]');
+  const ds = page.locator('[data-depot-sheet]');
+  const kauf = async (tag, menge, preis, titel = 'gold') => {
+    await page.locator('[data-eintrag-neu]').click();
+    await sheet.locator('[data-eintrag-titel]').fill(titel);
+    await sheet.locator('input[type="date"]').fill(tag);
+    await sheet.locator('[data-eintrag-menge]').fill(String(menge));
+    await sheet.locator('[data-eintrag-preis]').fill(String(preis));
+    await sheet.locator('[data-eintrag-save]').click();
+    await expect(sheet).toHaveCount(0);
+  };
+
+  await page.goto('./#/kurse/portfolio');
+  await page.getByRole('button', { name: T('Add a portfolio') }).click();
+  await ds.locator('[data-depot-name]').fill('Mein Spiel');
+  await ds.getByRole('button', { name: T('Practice (made up)'), exact: true }).click();
+  await ds.locator('[data-depot-start]').fill('20000');
+  await ds.locator('[data-depot-save]').click();
+  await kauf('2026-01-05', 10, 50);
+  await kauf('2026-02-05', 10, 60);
+  await kauf('2026-02-10', 5, 90, 'NESN.SW');
+  await expect(page.locator('[data-vergleich-depots]')).toHaveCount(0); // one portfolio: nothing to compare with
+
+  // export: a file with the positions, average price
+  await more(page.locator('[data-depot]').first()).click();
+  const [datei] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: new RegExp(`^${T('Export as list')}`) }).click()]);
+  expect(datei.suggestedFilename()).toBe('Mein-Spiel.csv');
+  const inhalt = (await (await import('node:fs/promises')).readFile(await datei.path(), 'utf8')).trim().split('\n');
+  expect(inhalt).toEqual(['titel;menge;preis;gebuehr', 'gold;20;55;', 'NESN.SW;5;90;']);
+
+  // a second portfolio, then the comparison: the numbers side by side and the chart
+  await page.locator('[data-depot-neu]').click();
+  await ds.locator('[data-depot-name]').fill('Ohne Start');
+  await ds.locator('[data-depot-save]').click();
+  await kauf('2026-03-05', 4, 70);
+  await page.getByRole('group', { name: T('Portfolio') }).getByRole('button', { name: 'Mein Spiel', exact: false }).first().click();
+  const vgl = page.locator('[data-vergleich-depots]');
+  await expect(vgl).toBeVisible();
+  await expect(vgl.locator('[data-vergleich-zeile="gesamt"]')).toBeVisible();
+  await expect(vgl.locator('[data-vergleich-zeile="kasse"]')).toBeVisible(); // one of the two has a start capital
+  await expect(vgl.locator('[data-vergleich-kurve]')).toBeVisible();
+  await shot(page, info, 'kursblick-vergleich');
+
+  // reset: the entries go, the start capital stays, Undo brings everything back
+  await more(page.locator('[data-depot]').first()).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Reset')}`) }).click();
+  await page.getByTestId('ask-delete').locator('.btn.del').click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(0);
+  await expect(page.locator('[data-kasse]')).toContainText(num(20000));
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(page.locator('[data-eintrag]')).toHaveCount(3);
+  await expect(page.locator('[data-kasse]')).not.toContainText(num(20000));
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Index, Kosten bei deiner Bank', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 3000 : 5600 });
+
+  // Märkte: a suggestion by kind goes into the list with one tap, and Undo takes it out again
+  await page.goto('./#/kurse/maerkte');
+  const ent = page.locator('[data-entdecken]');
+  await expect(ent).toBeVisible();
+  await ent.getByRole('button', { name: T('Tech|kurs'), exact: true }).click();
+  await expect(ent.locator('[data-vorschlag="AAPL"]')).toBeVisible();
+  await frame(page, '[data-entdecken]');
+  await shot(page, info, 'kursblick-entdecken');
+  await ent.locator('[data-vorschlag="AAPL"]').getByRole('button').click();
+  await expect(ent.locator('[data-vorschlag="AAPL"]')).toHaveCount(0);
+  await expect(page.locator('[data-titel="AAPL"]')).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(page.locator('[data-titel="AAPL"]')).toHaveCount(0);
+  await expect(ent.locator('[data-vorschlag="AAPL"]')).toBeVisible();
+
+  // Wunschliste: its own tab; empty at first, then the example portfolio with the index comparison
+  await page.goto('./#/kurse/wunschliste');
+  await expect(page.getByText(T('No wish list yet'))).toBeVisible();
+  await page.getByRole('button', { name: T('New wish list') }).click();
+  await expect(page.locator('[data-depot] h2')).toContainText(T('Wish list'));
+  await expect(page.locator('[data-depots]')).toHaveCount(0); // no picker, no «new portfolio» here
+  const wi = page.locator('[data-wunsch-index]');
+  await expect(wi.locator('[data-wunsch-zeile="wunsch"]')).toBeVisible();
+  await expect(wi.locator('[data-wunsch-zeile="smi"]')).toBeVisible();
+  await expect(wi.locator('[data-wunsch-zeile="welt"]')).toBeVisible();
+  await expect(wi.locator('[data-chart="wunschindex"]')).toBeVisible();
+
+  // Kosten: the table of the bank (typed), example orders, and what the portfolio cost over the last 12 months
+  const kosten = page.locator('[data-kosten]');
+  await expect(kosten.locator('[data-kosten-leer]')).toBeVisible();
+  await kosten.locator('[data-stufe-neu]').click();
+  await kosten.locator('[data-stufe-bis]').fill('abc');
+  await kosten.locator('[data-stufe-fix]').fill('9');
+  await kosten.getByRole('button', { name: T('Save'), exact: true }).click();
+  await expect(kosten.locator('[data-stufe-fehler]')).toBeVisible(); // the limit is no number
+  await kosten.locator('[data-stufe-bis]').fill("5'000");
+  await kosten.getByRole('button', { name: T('Save'), exact: true }).click();
+  await expect(kosten.locator('[data-stufe="5000"]')).toBeVisible();
+  await kosten.locator('[data-stufe-neu]').click();
+  await kosten.locator('[data-stufe-fix]').fill('19');
+  await kosten.locator('[data-stufe-prozent]').fill('0,05');
+  await kosten.getByRole('button', { name: T('Save'), exact: true }).click();
+  await expect(kosten.locator('[data-stufe="offen"]')).toBeVisible();
+  await expect(kosten.locator('[data-kosten-beispiele] tbody tr')).toHaveCount(3);
+  await expect(kosten.locator('[data-kosten-jahr]')).toBeVisible();
+  await expect(kosten.locator('[data-kosten-jahr]')).toContainText(T('By your fee table'));
+  await frame(page, '[data-wunsch-index], [data-kosten]');
+  await shot(page, info, 'kursblick-wunschliste');
+  // a step goes with a question and Undo (the older notes with their own Undo, like «wish list created», have gone first)
+  await expect(page.getByRole('button', { name: T('Undo') })).toHaveCount(0, { timeout: 30_000 });
+  await kosten.locator('[data-stufe="5000"]').getByRole('button', { name: new RegExp(T('More for {what}', { what: '' }).trim()) }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Delete')}`) }).last().click();
+  await page.getByTestId('ask-delete').locator('.btn.del').click();
+  await expect(kosten.locator('[data-stufe="5000"]')).toHaveCount(0);
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(kosten.locator('[data-stufe="5000"]')).toBeVisible();
+  // the table stays after a reload
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open('pack-generator');
+    r.onsuccess = () => {
+      const q = r.result.transaction('settings').objectStore('settings').get('kurse.gebuehren');
+      q.onsuccess = () => { r.result.close(); ok(q.result?.value?.stufen?.length ?? 0); };
+    };
+  }))).toBe(2);
+  await page.reload();
+  await expect(page.locator('[data-kosten] [data-stufe="5000"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Meine Anlagen: vier Reiter, die alten Adressen zeigen dasselbe, Teile als zweite Auswahl', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  const reiter = page.getByRole('group', { name: T('View') }).getByRole('button');
+  await expect(reiter).toHaveText([T('Today|kurs'), T('Gold'), T('My investments|kurs'), T('Sources|kurs')]);
+  await page.goto('./#/kurse/anlagen');
+  await frame(page, '.kseg');
+  await shot(page, info, 'kursblick-meine-anlagen');
+  const teile = page.getByRole('group', { name: T('Part|kurs') });
+  const lit = (name) => expect(page.getByRole('group', { name: T('View') }).getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // old address → the part and the lit tab
+  for (const [hash, teil] of [['portfolio', 'Portfolio|kurs'], ['wunschliste', 'Wish list|kurs'], ['bestand', 'My numbers|kurs'], ['anlagen', 'Portfolio|kurs'], ['anlagen/zahlen', 'My numbers|kurs'], ['anlagen/gibtsnicht', 'Portfolio|kurs']]) {
+    await page.goto(`./#/kurse/${hash}`);
+    await lit(T('My investments|kurs'));
+    await expect(teile.getByRole('button', { name: T(teil), exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
+  // the second choice changes the part and the address
+  await page.goto('./#/kurse/anlagen');
+  await teile.getByRole('button', { name: T('Wish list|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/anlagen\/wunschliste$/);
+  await expect(teile.getByRole('button', { name: T('Wish list|kurs'), exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // the old decision address shows the Gold page with the decision at its end; the markets stay under Start
+  await page.goto('./#/kurse/entscheidung');
+  await lit(T('Gold'));
+  await expect(page.locator('[data-entscheidung] [data-regel]')).toBeAttached();
+  await page.goto('./#/kurse/maerkte');
+  await lit(T('Today|kurs'));
   expect(errors).toEqual([]);
 });

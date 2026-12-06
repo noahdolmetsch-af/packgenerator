@@ -35,6 +35,9 @@ const outdoor = ['settings', { key: 'outdoor', value: { name: 'Outdoors', goalMi
 // 9 days reached, 1 missed (25 Nov), today (2 Dec) at 55 of 90
 const OUT_ROWS = [outdoor, ...[['2026-11-22', 120], ['2026-11-23', 95], ['2026-11-24', 100], ['2026-11-25', 40], ['2026-11-26', 110], ['2026-11-27', 95], ['2026-11-28', 200], ['2026-11-29', 150], ['2026-11-30', 92], ['2026-12-01', 100], ['2026-12-02', 55]].map(([d, m], i) => walk(i, d, m))];
 
+// the same days with the 25 Nov reached: the forecast reaches all 40 days (Noah «Weiter» 06.12.2026: «On course» only then)
+const OUT_ALL = OUT_ROWS.map((r) => (r[1].id === 'test_data_ak_walk3' ? walk(3, '2026-11-25', 100) : r));
+
 async function start(page, context, iso) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
@@ -43,11 +46,11 @@ async function start(page, context, iso) {
   await ready(page);
 }
 
-test('Draussen says on course while today can still be reached, with the forecast, and a little behind when the rest no longer fits the day', async ({ page, context }, info) => {
+test('Draussen says on course when the forecast reaches all days, with the forecast, and a little behind when the rest no longer fits the day', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await start(page, context, '2026-12-02T17:00:00+01:00');
-  await put(page, OUT_ROWS);
+  await put(page, OUT_ALL);
   await page.goto('./#/flow');
   await page.reload();
   await ready(page);
@@ -56,7 +59,7 @@ test('Draussen says on course while today can still be reached, with the forecas
   await expect(kz).toHaveAttribute('data-kurs', 'ok');
   await expect(kz).toContainText('Auf Kurs');
   await expect(kz).toContainText('Heute fehlen noch 35 Min.');
-  await expect(kz).toContainText('etwa 36 von 40 Tagen'); // 9 of 10 decided days, carried over the 40 days
+  await expect(kz).toContainText('etwa 40 von 40 Tagen'); // 10 of 10 decided days, carried over the 40 days
   await expect(kz).not.toContainText('verpasst');
   await shot(page, info, 'AK1-draussen');
   expect(errors).toEqual([]);
@@ -66,6 +69,25 @@ test('Draussen says on course while today can still be reached, with the forecas
   await ready(page);
   await expect(page.locator('[data-outdoor-card] [data-outdoor-kurs]')).toHaveAttribute('data-kurs', 'behind', { timeout: 20000 });
   await expect(page.locator('[data-outdoor-card] [data-outdoor-kurs]')).toContainText('Etwas dahinter');
+});
+
+test('Draussen says a little behind, calmly, when the forecast falls short, even early in the day', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context, '2026-12-02T10:00:00+01:00');
+  await put(page, OUT_ROWS);
+  await page.goto('./#/flow');
+  await page.reload();
+  await ready(page);
+  const kz = page.locator('[data-outdoor-card] [data-outdoor-kurs]');
+  await expect(kz).toBeVisible({ timeout: 20000 });
+  await expect(kz).toHaveAttribute('data-kurs', 'behind');
+  await expect(kz).toContainText('Etwas dahinter');
+  await expect(kz).not.toContainText('Auf Kurs');
+  await expect(kz).toContainText('Heute fehlen noch 35 Min. Jeder Tag, der zählt, hilft.');
+  await expect(kz).toContainText('etwa 36 von 40 Tagen'); // 9 of 10 decided days, carried over the 40 days
+  await shot(page, info, 'AK1b-draussen-dahinter');
+  expect(errors).toEqual([]);
 });
 
 test('Draussen: a reached day says so, without a number that is missing', async ({ page, context }) => {

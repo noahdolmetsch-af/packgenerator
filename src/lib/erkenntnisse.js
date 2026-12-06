@@ -377,11 +377,14 @@ export const goodWay = (row) => (row.y === 'rhr' ? row.hi.mean < row.lo.mean : B
 /**
  * The strongest levers (Noah 23.11.2026 «ja»): the shown insights where more of something you can do goes with a better value
  * (more battery, mood, sleep or HRV, a lower resting pulse), the strongest first and every thing once. gain: the difference of the means.
+ * `hidden`: the ids (leverId) the person called wrong with «Stimmt nicht» (weiss/rueckmeldung.js); they are left out BEFORE the strongest are
+ * picked, so the next one moves up and every place that shows levers agrees.
  */
-export function leversOf(rows = [], top = LEVERS) {
+export const leverId = (x) => `lever.${typeof x === 'string' ? x : x.x}`;
+export function leversOf(rows = [], top = LEVERS, hidden = null) {
   const seen = new Set();
   const out = [];
-  const good = rows.filter((r) => r.shown && r.hi && r.lo && isLever(r.x) && goodWay(r)).sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho) || b.n - a.n);
+  const good = rows.filter((r) => r.shown && r.hi && r.lo && isLever(r.x) && goodWay(r) && !hidden?.has(leverId(r))).sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho) || b.n - a.n);
   for (const r of good) {
     if (seen.has(r.x)) continue;
     seen.add(r.x);

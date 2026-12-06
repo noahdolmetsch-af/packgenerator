@@ -30,3 +30,6 @@ export async function setRueck(db, id, answer, at = new Date().toISOString()) {
 
 /** Counts of the answers: { yes, no }. */
 export const countRueck = (items = {}) => Object.values(items).reduce((s, x) => ((s[x?.a] = (s[x?.a] ?? 0) + 1), s), { yes: 0, no: 0 });
+
+/** The ids of the lines the person called wrong («Stimmt nicht»), as a Set; `prefix` keeps only one kind (for example `lever.`). */
+export const rejectedIds = (items = {}, prefix = '') => new Set(Object.entries(items).filter(([id, x]) => x?.a === 'no' && id.startsWith(prefix)).map(([id]) => id));

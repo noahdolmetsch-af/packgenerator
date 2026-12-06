@@ -5,6 +5,7 @@ export default {
   Done: 'Geschafft',
   'Today is reached.': 'Heute ist geschafft.',
   '{n} min are still missing today. The day counts if you get there.': 'Heute fehlen noch {n} Min. Der Tag zählt, wenn du sie schaffst.',
+  '{n} min are still missing today. Every day that counts helps.': 'Heute fehlen noch {n} Min. Jeder Tag, der zählt, hilft.',
   '{n} min are missing today, more than the day has left. Tomorrow is a new day.': 'Heute fehlen {n} Min., mehr als der Tag noch hat. Morgen ist ein neuer Tag.',
   'If it goes on like this, it will be about {n} of {total} days on {day}.': 'Wenn es so weitergeht, sind es am {day} etwa {n} von {total} Tagen.',
   'At your pace of {n} new in the last 12 months, you would have them all around {year}.': 'Mit deinem Tempo von {n} neuen in den letzten 12 Monaten hättest du alle etwa {year}.',

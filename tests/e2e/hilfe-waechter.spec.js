@@ -25,7 +25,6 @@ const ROUTEN_OHNE_LINK = new Set(); // a page that is known to have no link: the
 export const HILFE_OFFEN = [];
 export const ABSATZ_OFFEN = [
   '#/trips/dreams', // Träume: der Hilfetext steht schon am Seitenende («Träume zuerst», 24.11.2026); nur auf der leeren Seite liegt er im ersten Bildschirm
-  '#/kurse/portfolio', // Kursblick Portfolio: der Hinweis «keine Anlageberatung» steht am Seitenende; nur auf der leeren Seite liegt er im ersten Bildschirm
 ];
 export const AUSGANG_OFFEN = [
   '#/me/mini/abfahrt', // kleine App mit eigenem Symbol auf dem Startbildschirm: bewusst eine Seite für sich, der Weg zurück ist die Pfadzeile
