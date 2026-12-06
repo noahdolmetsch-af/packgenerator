@@ -1,0 +1,10 @@
+# Zurück an dieselbe Stelle
+
+06.12.2026 · Auftrag: Noah «1b 2a 3a» (Thread «Sichtbares Neuladen und Scroll-Sprünge beheben»), Antwort auf seine Frage «wie könnte es zudem noch besser sein?»: alle drei Empfehlungen (★). Baut auf `docs/decisions/zurueck-stelle-neuladen.md` und `zurueck-stelle-symbol.md` auf.
+
+- Befund (Handy 390, Testkopie, jede Seite der Wächter-Liste): der Browser-«Zurück» landet auf 62 von 62 scrollbaren Seiten an der Stelle. Die «Seite, aber zuoberst» entsteht an anderer Stelle: der Link «‹ Zurück zu …», die Pfadzeile und die Orte der Leiste sind gewöhnliche Links, also ein neuer Eintrag, und eine neue Seite beginnt oben.
+- Entscheid 1 (Noah «1b»): Ein Klick auf einen Link der Pfadzeile (`[data-pfadzeile]`, `[data-crumb-back]`) oder auf einen Ort (`a[data-place]`, Seitenleiste `li[data-place] > a.pa`), der noch nicht offen ist, zählt 1,5 Sekunden lang als Schritt zurück; die Seite wird an ihre gemerkte Stelle gestellt, ohne gemerkte Stelle oben. Ein zweiter Tipp auf den schon offenen Ort springt weich nach oben. Schrumpft die Seite vor dem Speichern (Ich › Unterseite), wird die geklemmte Stelle nicht gemerkt (`clampedByShrink`).
+- Gefunden beim Testen und behoben: der Eingang (`eingang.js`) legte den Eintrag einer direkt geöffneten Seite ohne die Marke «schon gezeigt» an; Zurück dorthin öffnete oben.
+- Entscheid 2 (Noah «2a»): aufgeklappte und zugeklappte Teile (`<details>` im Inhalt) werden pro Adresse gemerkt (`src/lib/nav/uimem.js`, Sitzungsspeicher, höchstens 40 Seiten, Art «ansicht») und nach «Zurück» wieder so gesetzt. Reiter und Filter in der Adresse kamen schon zurück; Filter nur im Seitenzustand sind nicht allgemein gemerkt (Seite für Seite, Folgeschritt). Menüs, Fenster und Leisten sind ausgenommen.
+- Entscheid 3 (Noah «3a»): der zuletzt angetippte Link im Inhalt leuchtet nach «Zurück» 2,4 Sekunden (Ring wie «Link auf den Abschnitt», ruhig bei «weniger Bewegung»), ohne zu scrollen. Gleiche Ziele auf einer Seite: der wievielte mit derselben Adresse.
+- Als ein PR gebündelt (Bündler, nach Noahs «1a»: ein PR pro Ort), drei Commits.

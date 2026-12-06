@@ -98,6 +98,7 @@ export const GERAET_DATEIEN = {
   'lib/nav/keyhint.js': 'gemerkt',
   'lib/nav/lazy.js': 'laufend',
   'lib/nav/scrollmem.js': 'laufend',
+  'lib/nav/uimem.js': 'ansicht',
   'lib/notes/richtext.js': 'ansicht',
   'lib/pack/CalmPack.svelte': 'laufend',
   'lib/pack/PackDay.svelte': 'ansicht',
