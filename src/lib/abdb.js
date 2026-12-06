@@ -20,6 +20,7 @@ import { WEIGHT_KEY as ENTRIES_KEY, entriesOf, withEntry, cleanKg } from './weig
 import { dreamEntry, DREAM_Q } from './tagebuch/traum.js';
 import { readLite } from './actlite.js';
 import { OUTDOOR_KEY, outdoorOf, runningToday } from './outdoor.js';
+import { readAll } from './sharedread.js';
 
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
@@ -165,7 +166,7 @@ export function hintQuery() {
     const [{ loadDayData }, { OWN_OFF_KEY }] = await Promise.all([import('./daydata.js'), import('./erkenntnisse.js')]);
     const [hist, health, log, days, off] = await Promise.all([
       historyRows(),
-      db.healthDays ? db.healthDays.toArray().catch(() => []) : [],
+      db.healthDays ? readAll(db, 'healthDays').catch(() => []) : [],
       db.flowLog ? db.flowLog.where('actId').equals('meditation').toArray().catch(() => []) : [],
       loadDayData(db).catch(() => ({ weather: {}, events: {}, outdoor: {} })),
       db.settings.get(OWN_OFF_KEY),

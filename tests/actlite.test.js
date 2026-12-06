@@ -9,6 +9,7 @@ import { createDb, DATA_TABLES } from '../src/lib/db.js';
 import { HEAVY_KEYS, LITE_KEY, liteOf, isLite, checkLite, buildLite, startLite, liteTable, resetLite } from '../src/lib/actlite.js';
 import { KEEP } from '../src/lib/training.js';
 import { restoreBackup } from '../src/lib/backup.js';
+import { loadActs, loadActsLite } from '../src/lib/review/actdata.js';
 
 const act = (id, extra = {}) => ({
   id: String(id), day: '2026-11-0' + (1 + (id % 9)), kind: id % 2 ? 'bike' : 'run', km: 10 + id, movingS: 3600, name: `Ride ${id}`,
@@ -184,5 +185,25 @@ describe('the readers of the summary never need a curve', () => {
   it('no reader of the summary writes what it read back into activities (a slim row)', () => {
     const bad = readers.filter((f) => /activities\.(put|bulkPut|add|bulkAdd)\(/.test(strip(fs.readFileSync(f, 'utf8'))));
     expect(bad).toEqual([]);
+  });
+});
+
+describe('loadActsLite: the lists of Touren read the activities without raw curves (Tempo 05.12.2026)', () => {
+  it('same rows as the full table, without the raw curves, with the route line and the small fields', async () => {
+    await db.activities.bulkPut([act(1), act(2), act(3)]);
+    await buildLite(db, { breath: async () => {} });
+    const full = await loadActs(db);
+    const lite = await loadActsLite(db);
+    expect(lite.map((a) => a.id).sort()).toEqual(full.map((a) => a.id).sort());
+    for (const a of lite) {
+      for (const k of HEAVY_KEYS) expect(a, `${a.id} has «${k}»`).not.toHaveProperty(k);
+      expect(a.line).toBe('abc');
+      expect(a.km).toBeGreaterThan(10);
+      expect(isLite(a)).toBe(true);
+    }
+    expect(full.every((a) => a.ser && a.prof)).toBe(true);
+  });
+  it('no activities table or an empty one: an empty list', async () => {
+    expect(await loadActsLite(db)).toEqual([]);
   });
 });

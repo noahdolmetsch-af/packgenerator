@@ -29,10 +29,18 @@ export function findCards(hash, ids = null, { forPin = false } = {}) {
     .sort((a, b) => rank(a) - rank(b));
   const used = new Set();
   const out = [];
+  // «Tempo» (Noah «1a-5a» 05.12.2026): the text of an element is asked once (innerText makes the browser lay out the page), not once for
+  // every function of the page
+  const texts = new Map();
+  const textOf = (e) => {
+    let x = texts.get(e);
+    if (x === undefined) texts.set(e, (x = e.innerText || e.getAttribute('aria-label') || ''));
+    return x;
+  };
   for (const id of ids ?? featuresOn(hash)) {
     if (!FEATURE[id]) continue;
     const name = t(FEATURE[id].title);
-    const title = els.find((e) => textFits(e.innerText || e.getAttribute('aria-label') || '', name));
+    const title = els.find((e) => textFits(textOf(e), name));
     if (!title) continue;
     let card = title.closest(CARD);
     if (!card || !main.contains(card) || card.getBoundingClientRect().height > innerHeight * 1.5) card = title;

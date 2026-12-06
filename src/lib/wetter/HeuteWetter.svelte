@@ -31,9 +31,10 @@
   import HeuteHoehe from './HeuteHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026): one calm line under that
   import { t, num, locale } from '../i18n.svelte.js';
   import { degRange } from './grad.js';
+  import { readAll } from '../sharedread.js';
 
   let { today } = $props();
-  const tripsQ = liveQuery(() => db.trips.toArray());
+  const tripsQ = liveQuery(() => readAll(db, 'trips'));
   const homeQ = liveQuery(() => db.settings.get(HOME_PLACE));
   const camsQ = liveQuery(() => db.settings.get(WEBCAMS_KEY));
 

@@ -3,6 +3,7 @@ import { TEST_MODE, TEST_DB } from './testmodus.js';
 import { trackSync } from './sync/track.js';
 import { watchDeletes } from './trash/capture.js';
 import { maintainLite } from './actlite.js';
+import { maintainShared } from './sharedread.js';
 
 /**
  * The app's database. It lives in IndexedDB, inside the browser on this device.
@@ -255,6 +256,8 @@ export function createDb(name = 'pack-generator') {
   });
   // the summary is written in the same step as every save of an activity (actlite.js)
   maintainLite(db);
+  // «Tempo»: the big tables are read once for everybody who asks within a moment (sharedread.js); this counts the saves
+  maintainShared(db);
   // «Zuletzt gelöscht»: while a delete of the user runs, the rows that go are kept (trash/capture.js); outside of that nothing is noted
   watchDeletes(db, DATA_TABLES);
   // P8 «Automatischer Abgleich»: every save of a data record notes when it changed (and a delete leaves

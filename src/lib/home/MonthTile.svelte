@@ -10,10 +10,11 @@
   import { monthKm } from './bausteine.js';
   import { withStravaRides, waitingThisMonth, bikeActs } from '../kmbook.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
+  import { readAll } from '../sharedread.js';
 
   let { today, rides = [], ridesReady = true, isnew = false } = $props();
   // v0.121.0 (Noah «1a»): the counted Strava rides count too, a ride uploaded as a file once
-  const kmQ = liveQuery(() => db.kmBook.toArray());
+  const kmQ = liveQuery(() => readAll(db, 'kmBook'));
   const actQ = liveQuery(() => bikeActs(db));
   // all three sources have answered: before that the tile counts what it has so far (a short 0), `data-month-ready` lets a test wait for the real number
   const ready = $derived(ridesReady && $kmQ !== undefined && $actQ !== undefined);
