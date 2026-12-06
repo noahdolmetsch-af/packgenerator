@@ -16,7 +16,7 @@ describe('the places', () => {
   });
   it('Woche has the four tabs of the new order (the pages of Aktiv are chips under Training), Auswerten the looking pages', () => {
     expect(PLACE_TABS.week.map((x) => x.key)).toEqual(['week', 'training', 'notes', 'alltag']);
-    expect(PLACE_TABS.week.find((x) => x.key === 'training').subs.map((x) => x.key)).toEqual(['flowhome', 'training', 'wochenplan', 'sports', 'rest']);
+    expect(PLACE_TABS.week.find((x) => x.key === 'training').subs.map((x) => x.key)).toEqual(['flowhome', 'training', 'ziele', 'wochenplan', 'sports', 'rest']);
     // Schritt 12: tabs by question, every old page is a chip under one of them (since «Auswerten neu» three: Heute, Woche, Verlauf)
     expect(PLACE_TABS.analysis.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'reached']); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf; «Vereinfachen» 2 (Noah 01.12.2026): Erreicht
     expect(PLACE_TABS.analysis.flatMap((x) => x.subs.map((s) => s.key))).toEqual(expect.arrayContaining(['fragen', 'start', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'ideen', 'insights', 'weight', 'milestones']));
