@@ -48,6 +48,8 @@ test('Meine Woche: «geplant» counts the suggestions of the weekly plan, the we
   await seed(page, [['settings', { key: 'training.plan', value: { sessions: [tp('tp-a', '2026-12-03', 120, 'Test Ausdauer'), tp('tp-b', '2026-12-05', 240, 'Test Langer Tag')] } }]]);
   await page.reload();
   await ready(page);
+  // after the reload the line first shows what is planned, the goal comes a moment later: wait for it, read the text once after
+  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15:00 Std');
   const txt = await page.locator('[data-ws-planned]').innerText();
   expect(hm(txt)).toBe(15);
   expect(planned(txt)).toBeGreaterThan(own - 6);
