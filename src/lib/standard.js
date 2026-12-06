@@ -24,7 +24,6 @@ import { WEATHER, AMOUNT, BAGS_OK } from './debrief.js';
 import { FIXED, SEED_QUESTIONS } from './flowcheck.js';
 import { ARTS } from './flowmed.js';
 import { FUN_IDEAS } from './flowsugg.js';
-import { TODAY_OPTIONS } from './challenge.js';
 import { STD_TOPICS } from './inbox.js';
 import { VALUE_GROUPS } from './valuefields.js';
 import { POINT_KINDS_STD } from './map/ownkinds.js';
@@ -82,7 +81,7 @@ export const STANDARD_LISTS = [
   { key: 'dailyQuestions', area: 'active', name: 'Daily questions', entries: () => [...FIXED.map((q) => ({ id: q.key, name: q.text })), ...SEED_QUESTIONS.map((q) => ({ id: q.id, name: q.text }))] },
   { key: 'medArts', area: 'active', name: 'Kinds of meditation', entries: () => ARTS.map((a) => ({ id: a.id, name: a.name })) },
   { key: 'funIdeas', area: 'active', name: 'Ideas for rest and fun', entries: () => FUN_IDEAS.map((a) => ({ id: a.id, name: a.name })) },
-  { key: 'challenges', area: 'active', name: 'Challenge ideas', entries: () => TODAY_OPTIONS.map((name) => ({ id: name, name })) },
+  // «Challenge ideas» was a list nobody read (the tile "Swim or sauna today?" keeps its own words, which are changed on the tile itself, Noah 06.12.2026 «Jedes Ding hat ein ⋯»)
   // «Alle Daten anpassbar» (Noah 21.10.2026 «4a»), put in place by applists.js
   { key: 'pointKinds', area: 'trips', name: 'Kinds of own map points', entries: () => POINT_KINDS_STD },
   { key: 'bikeKinds', area: 'bikes', name: 'Kinds of bike', entries: () => BIKE_KINDS_STD },

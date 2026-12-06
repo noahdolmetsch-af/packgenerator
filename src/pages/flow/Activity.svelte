@@ -15,9 +15,10 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import WeekStrip from '../../lib/flow/kit/WeekStrip.svelte';
   import SuggestTile from '../../lib/ui/SuggestTile.svelte';
+  import OwnWords from '../../lib/ui/OwnWords.svelte';
   import ChallengeSheet from '../../lib/ui/ChallengeSheet.svelte';
   import { weekDays, activeCount } from '../../lib/home/bausteine.js';
-  import { CHALLENGES_KEY, suggestKey, toggleTick, tickedToday, challengesOf, newChallenge, countOf, activeFor, stepChallenges, freshDone, monthEnd } from '../../lib/challenge.js';
+  import { MAX_OPTIONS, CHALLENGES_KEY, suggestKey, toggleTick, tickedToday, challengesOf, newChallenge, countOf, activeFor, stepChallenges, freshDone, monthEnd } from '../../lib/challenge.js';
   import PageHead from '../../lib/ui/PageHead.svelte';
   import RenameSheet from '../../lib/ui/RenameSheet.svelte';
   import { offerRename } from '../../lib/ui/rename.svelte.js';
@@ -170,10 +171,11 @@
   const challenge = $derived(running ? { ...running, n: countOf(running, sg) } : null);
   const reached = $derived(freshDone(clist, today).find((c) => c.area === 'aktiv' && c.what === sgPick) ?? null);
   let sheet = $state(false);
+  let words = $state(); // «Jedes Ding hat ein ⋯»: change, replace, delete an own word (ui/OwnWords.svelte)
   const saveSg = (next) => putSetting(db, SG_KEY, next);
   function addOwnSg(name) {
     const n = String(name ?? '').trim().slice(0, 40);
-    if (n) saveSg({ ...sg, own: [...new Set([...sg.own, n])].slice(0, 8), pick: n });
+    if (n) saveSg({ ...sg, own: [...new Set([...sg.own, n])].slice(0, MAX_OPTIONS), pick: n });
   }
   // 0.133.0 (fix 14.10.): one tap at a time, toggled on the saved record (the live query lags behind,
   // so a quick double tap ticked twice and the next tap could not take it back)
@@ -265,7 +267,8 @@
       <aside class="col">
         {#if sugg.length || sg.own.length}
           <Sec id="sg-h" title={t('Suggestion for today')} sub={t('by day, weather and rings')}>
-            <SuggestTile icon={Lightbulb} id="sg-aktiv" title={sgPick ?? ''} sub={sgReason} options={sgOptions} pick={sgPick} done={sgDone} {challenge} {reached} onpick={(o) => saveSg({ ...sg, pick: o })} onadd={addOwnSg} ontick={tickSg} onchallenge={() => (sheet = true)} fold />
+            <SuggestTile icon={Lightbulb} id="sg-aktiv" wordVerbs={(o) => words?.verbs(o, sg.own)} full={sg.own.length >= MAX_OPTIONS} title={sgPick ?? ''} sub={sgReason} options={sgOptions} pick={sgPick} done={sgDone} {challenge} {reached} onpick={(o) => saveSg({ ...sg, pick: o })} onadd={addOwnSg} ontick={tickSg} onchallenge={() => (sheet = true)} fold />
+            <OwnWords bind:this={words} area="aktiv" taken={sgOptions} />
           </Sec>
         {/if}
         <Sec id="more-h" title={t('More|item')}>

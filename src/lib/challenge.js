@@ -13,6 +13,8 @@ export const CHALLENGES_KEY = 'challenges';
 export const suggestKey = (area) => `suggest.${area}`;
 /** Today's suggestion on Heute (D1b): «Heute baden oder Sauna?», always with its alternatives. */
 export const TODAY_OPTIONS = ['Swim', 'Sauna', 'Walk by the lake'];
+/** How many words a suggestion tile holds (Noah 06.12.2026 «4b»: 12, it was 8). */
+export const MAX_OPTIONS = 12;
 
 const isDay = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
 const clean = (s) => String(s ?? '').trim().slice(0, 40);
@@ -20,7 +22,9 @@ const clean = (s) => String(s ?? '').trim().slice(0, 40);
 /** A stored suggestion record made safe; without one the given options. */
 export function suggestOf(value, options = TODAY_OPTIONS) {
   const v = value && typeof value === 'object' ? value : {};
-  const opts = [...new Set((Array.isArray(v.options) && v.options.length ? v.options : options).map(clean).filter(Boolean))].slice(0, 8);
+  // «Jedes Ding hat ein ⋯» (Noah 06.12.2026 «3a»): the words are the person's, the Standard included; a stored list, even an
+  // empty one after deleting every word, is kept. Only a record without any list starts with the Standard.
+  const opts = [...new Set((Array.isArray(v.options) ? v.options : options).map(clean).filter(Boolean))].slice(0, MAX_OPTIONS);
   const ticks = {};
   for (const [k, days] of Object.entries(v.ticks && typeof v.ticks === 'object' ? v.ticks : {})) if (Array.isArray(days)) ticks[k] = [...new Set(days.filter(isDay))].sort();
   return { options: opts, pick: opts.includes(v.pick) ? v.pick : opts[0] ?? null, ticks };
@@ -31,8 +35,65 @@ export const pickOption = (s, name) => ({ ...s, pick: s.options.includes(name) ?
 export function addOption(s, name) {
   const n = clean(name);
   if (!n) return s;
-  return { ...s, options: s.options.includes(n) ? s.options : [...s.options, n].slice(0, 8), pick: n };
+  if (!s.options.includes(n) && s.options.length >= MAX_OPTIONS) return s; // full: the place says so (isFull)
+  return { ...s, options: s.options.includes(n) ? s.options : [...s.options, n], pick: n };
 }
+/** No room for another word (the tile then offers «Replace» and «Delete» instead of «+ own»). */
+export const isFull = (s) => s.options.length >= MAX_OPTIONS;
+
+/**
+ * «Jedes Ding hat ein ⋯» (Noah 06.12.2026): change a word or put another in its place. The history moves along: the ticks
+ * of the old word join those of the new one (a word that is already there keeps its place), the chosen one follows.
+ * Returns the same record when nothing changes.
+ */
+export function replaceOption(s, from, to) {
+  const n = clean(to);
+  if (!n || n === from || !s.options.includes(from)) return s;
+  const options = s.options.includes(n) ? s.options.filter((o) => o !== from) : s.options.map((o) => (o === from ? n : o));
+  const ticks = { ...s.ticks };
+  const merged = [...new Set([...(ticks[n] ?? []), ...(ticks[from] ?? [])])].sort();
+  delete ticks[from];
+  if (merged.length) ticks[n] = merged;
+  return { ...s, options, ticks, pick: s.pick === from ? n : s.pick };
+}
+/** The challenges of an area follow a word that was changed (they name the word as text). */
+export const renameInChallenges = (list, area, from, to) => {
+  const n = clean(to);
+  return n && n !== from ? list.map((c) => (c.area === area && c.what === from ? { ...c, what: n } : c)) : list;
+};
+/** Take a word away. Its ticks stay in the record, so Undo and a word typed again find the history. */
+export function removeOption(s, name) {
+  if (!s.options.includes(name)) return s;
+  const options = s.options.filter((o) => o !== name);
+  return { ...s, options, pick: s.pick === name ? options[0] ?? null : s.pick };
+}
+/** The Standard words that are not among the words now (a deleted or changed one). */
+export const missingStandard = (s, std = TODAY_OPTIONS) => std.filter((o) => !s.options.includes(o));
+/** «Standard words back»: put the missing ones at the end, as far as there is room. */
+export function restoreStandard(s, std = TODAY_OPTIONS) {
+  const back = missingStandard(s, std).slice(0, Math.max(0, MAX_OPTIONS - s.options.length));
+  return back.length ? { ...s, options: [...s.options, ...back], pick: s.pick ?? back[0] } : s;
+}
+/**
+ * The same for the record of Aktiv and Meditation ({ pick, own: [words], ticks }): only the own words can be changed or deleted
+ * (the others are the app's suggestions of the day).
+ */
+export function replaceOwn(r, from, to) {
+  const n = clean(to);
+  if (!n || n === from || !(r.own ?? []).includes(from)) return r;
+  const own = r.own.includes(n) ? r.own.filter((o) => o !== from) : r.own.map((o) => (o === from ? n : o));
+  const ticks = { ...(r.ticks ?? {}) };
+  const merged = [...new Set([...(ticks[n] ?? []), ...(ticks[from] ?? [])])].sort();
+  delete ticks[from];
+  if (merged.length) ticks[n] = merged;
+  return { ...r, own, ticks, pick: r.pick === from ? n : r.pick };
+}
+export function removeOwn(r, name) {
+  if (!(r.own ?? []).includes(name)) return r;
+  return { ...r, own: r.own.filter((o) => o !== name), pick: r.pick === name ? null : r.pick };
+}
+/** Is there a running or finished challenge for this word? (then a delete asks first) */
+export const hasHistory = (s, list, area, name) => (s.ticks[name]?.length ?? 0) > 0 || list.some((c) => c.area === area && c.what === name && !c.stopped);
 /** Done today or not (a second tap takes it back). */
 export function toggleTick(s, name, today) {
   const days = s.ticks[name] ?? [];

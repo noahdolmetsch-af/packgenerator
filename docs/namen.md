@@ -129,3 +129,4 @@ Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-T
 | 105 | Die eigenen Audiodateien auf der Meditationsseite (Karte unter der «Playlist»), die auf dem Handy liegen und auch ohne Internet spielen | Eigene Musik, Meine Dateien, Soundfiles, Hörstücke | **«Eigene Audios»** (Noah 05.12.2026 «4a», «1a 2a 3a»; im Code `medaudio`); ein einzelnes heisst **«Audio»**, der Start **«Mit Audio starten»** |
 
 Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen oben gelten ab heute auch für alles Neue.
+| 106 | Das Menü an einem Ding, das du angelegt oder gewählt hast (Wort, Zeile, Karte) mit den Verben in fester Reihenfolge | Optionen, Kontextmenü, Aktionen, Drei-Punkte-Menü | **«Mehr zu …»** (der Knopf ⋯) mit **«Ändern»**, **«Ersetzen durch …»**, **«Kopieren»**, **«Verschieben …»**, **«Ausblenden»**, **«Löschen»**; ein Verb heisst überall gleich (Noah «1b 2a 3a 4b» 06.12.2026, `docs/decisions/jedes-ding-menue.md`) |

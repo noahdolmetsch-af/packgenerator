@@ -19,8 +19,9 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import SuggestTile from '../../lib/ui/SuggestTile.svelte';
+  import OwnWords from '../../lib/ui/OwnWords.svelte';
   import ChallengeSheet from '../../lib/ui/ChallengeSheet.svelte';
-  import { CHALLENGES_KEY, suggestKey, toggleTick, tickedToday, challengesOf, newChallenge, countOf, activeFor, stepChallenges, freshDone, monthEnd } from '../../lib/challenge.js';
+  import { MAX_OPTIONS, CHALLENGES_KEY, suggestKey, toggleTick, tickedToday, challengesOf, newChallenge, countOf, activeFor, stepChallenges, freshDone, monthEnd } from '../../lib/challenge.js';
   import MsBlock from '../../lib/flow/hobby/MsBlock.svelte';
   import Sugg from '../../lib/flow/hobby/Sugg.svelte';
   import { db } from '../../lib/db.js';
@@ -218,10 +219,11 @@
   const chRun = $derived(running ? { ...running, n: countOf(running, sg) } : null);
   const reached = $derived(freshDone(clist, today).find((c) => c.area === 'med' && c.what === sgPick) ?? null);
   let sheet = $state(false);
+  let words = $state(); // «Jedes Ding hat ein ⋯»: change, replace, delete an own word (ui/OwnWords.svelte)
   const saveSg = (next) => putSetting(db, SG_KEY, next);
   function addOwnSg(name) {
     const n = name.trim().slice(0, 40);
-    if (n) saveSg({ ...sg, own: [...new Set([...sg.own, n])].slice(0, 8), pick: n });
+    if (n) saveSg({ ...sg, own: [...new Set([...sg.own, n])].slice(0, MAX_OPTIONS), pick: n });
   }
   // 0.133.0 (fix 14.10.): one tap at a time, toggled on the saved record (the live query lags behind,
   // so a quick double tap ticked twice and the next tap could not take it back)
@@ -449,7 +451,8 @@
     <aside class="col">
       {#if sgOptions.length}
         <Sec id="maybe-h" title={t('Maybe today')}>
-          <SuggestTile icon={Lightbulb} id="sg-med" title={sgPick ?? ''} sub={ch && sgPick === chName ? t('Can you do {n} minutes today? Your longest so far: {best}.', { n: ch.target, best: ch.best }) : ''} options={sgOptions} pick={sgPick} done={sgDone} challenge={chRun} {reached} onpick={(o) => saveSg({ ...sg, pick: o })} onadd={addOwnSg} ontick={tickSg} onchallenge={() => (sheet = true)} />
+          <SuggestTile icon={Lightbulb} id="sg-med" wordVerbs={(o) => words?.verbs(o, sg.own)} full={sg.own.length >= MAX_OPTIONS} title={sgPick ?? ''} sub={ch && sgPick === chName ? t('Can you do {n} minutes today? Your longest so far: {best}.', { n: ch.target, best: ch.best }) : ''} options={sgOptions} pick={sgPick} done={sgDone} challenge={chRun} {reached} onpick={(o) => saveSg({ ...sg, pick: o })} onadd={addOwnSg} ontick={tickSg} onchallenge={() => (sheet = true)} />
+          <OwnWords bind:this={words} area="med" taken={sgOptions} />
           <p class="go">
             {#if sgArt}
               <button type="button" class="btn" onclick={() => startArt(sgArt)}>{t('Maybe today|start')}</button>
