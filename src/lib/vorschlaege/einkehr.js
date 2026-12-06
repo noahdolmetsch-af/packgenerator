@@ -13,7 +13,7 @@ import { hoursOf } from './regeln.js';
 
 export const CACHE_PREFIX = 'einkehr.';
 export const FRESH_DAYS = 30;
-export const ROUND_M = 300; // a restaurant counts when it lies this close to the line
+export const ROUND_M = 500; // a restaurant counts when it lies this close to the line (a village place a little off the way is still a stop)
 export const HUT_M = 800; // the huts of the list have rounded places (a few hundred metres off)
 export const MAX_ITEMS = 60;
 export const GAP_KM = 15; // a stretch without a stop that is worth a word

@@ -51,8 +51,17 @@ test('Tour page: link to the original, does it fit me, a stop on the way with a 
   await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(2);
   const names = await ek.locator('[data-vs-ek-stop] b').allInnerTexts();
   expect(names).toEqual(['Café Beispiel', 'Gasthaus Fiktiv']);
-  await expect(ek.locator('[data-vs-ek-stop]').nth(1)).toContainText('Mo-Su 09:00-18:00');
-  await expect(ek.locator('[data-vs-ek-stop]').nth(0)).toContainText(T('Hours not known: ask before you go.'));
+  // open or closed when you get there: Gasthaus is open every day 09:00-18:00 (the start is tomorrow 09:00 without a forecast), the café has no hours
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'open');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1)).toContainText('09:00-18:00');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(0).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'unknown');
+  await expect(ek.locator('[data-vs-ek-check]')).toHaveCount(2);
+  // a start so early that the Gasthaus is still closed: it says so, and the summary counts it
+  await ek.locator('[data-vs-ek-time]').fill('05:00');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'closed');
+  await expect(ek.locator('[data-vs-ek-open-sum]')).toContainText(T('{open} open, {closed} closed when you get there.').replace('{open}', '0').replace('{closed}', '1'));
+  await ek.locator('[data-vs-ek-time]').fill('09:00');
+  await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'open');
   await expect(ek.locator('a[href^="tel:"]')).toHaveCount(1);
   await expect(page.locator('[data-map-spot^="node/"]')).toHaveCount(2);
   expect(asked).toBe(1);

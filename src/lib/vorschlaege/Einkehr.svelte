@@ -4,15 +4,16 @@
    * Neuland, when you get there at your own pace, the long stretches without a stop, and a short variant that turns round at a stop.
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
-  import { Utensils, Coffee, House, MapPin, Phone, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
+  import { Utensils, Coffee, House, MapPin, Phone, Check, Clock, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
   import { db } from '../db.js';
-  import { t, tn, num } from '../i18n.svelte.js';
+  import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
   import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, reachHours, winterMonth } from './einkehr.js';
+  import { openAt, zurichMs, localParts } from './oeffnung.js';
 
-  /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; stops: bound, the places of the tour (for the map) */
-  let { tour, pace = null, month, hoursText, stops = $bindable([]) } = $props();
+  /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; stops: bound, the places of the tour (for the map) */
+  let { tour, pace = null, month, hoursText, startMs = null, stops = $bindable([]) } = $props();
 
   const SHOW = 6;
   let huts = $state.raw([]);
@@ -31,14 +32,31 @@
     return () => (gone = true);
   });
 
-  const list = $derived(mergeStops(food?.items ?? [], huts));
+  // «Open when you get there»: the day and the time of the start (what the page suggests, changeable); the arrival at a stop = start + the riding time there
+  const addDays = (date, n) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const nowAt = localParts(Date.now());
+  const sug = $derived(localParts(startMs ?? zurichMs(addDays(nowAt.date, 1), 9, 0)));
+  let pick = $state(null); // { date, time } once you changed it
+  const startDate = $derived(pick?.date ?? sug.date);
+  const startTime = $derived(pick?.time ?? `${String(Math.floor(sug.min / 60)).padStart(2, '0')}:${String(sug.min % 60).padStart(2, '0')}`);
+  const startAt = $derived(zurichMs(startDate, Number(startTime.slice(0, 2)) || 9, Number(startTime.slice(3, 5)) || 0));
+  const dayChips = $derived(Array.from({ length: 7 }, (_, i) => addDays(nowAt.date, i)));
+  const dayName = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
+  const raw = $derived(mergeStops(food?.items ?? [], huts));
+  const list = $derived(raw.map((s) => {
+    const arrive = startAt + reachHours(tour, s.km, pace) * 36e5;
+    return { ...s, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
+  }));
+  const usable = $derived(list.filter((s) => s.state !== 'closed')); // a stop that is closed when you come is no stop for the gaps and the short variant
+  const nOpen = $derived(list.filter((s) => s.state === 'open').length);
+  const nClosed = $derived(list.filter((s) => s.state === 'closed').length);
   $effect(() => {
     stops = list;
   });
   const shown = $derived(all ? list : list.slice(0, SHOW));
-  const gaps = $derived(gapsOf(list, tour.km));
+  const gaps = $derived(gapsOf(usable, tour.km));
   const longest = $derived(gaps[0] ?? null);
-  const variants = $derived(variantsOf(tour, list, pace));
+  const variants = $derived(variantsOf(tour, usable, pace));
   const short = $derived(variants.find((v) => v.key === 'short') ?? null);
   const loading = $derived(food === null);
   const ICON = { hut: House, restaurant: Utensils, cafe: Coffee };
@@ -49,6 +67,8 @@
   const saveFull = () => saveGpx(gpxString({ name: tour.title, line: withEle(tour.line, tour.ele), stops: stopsOf(tour.km) }), tour.title);
   const saveShort = () => saveGpx(gpxString({ name: `${tour.title} · ${short.stop.name}`, line: withEle(short.line, short.ele), stops: stopsOf(short.stop.km) }), `${tour.title} ${short.stop.name}`);
   const timeText = (h) => (h < 1 ? t('{min} min', { min: Math.max(5, Math.round((h * 60) / 5) * 5) }) : hoursText(h)); // under an hour: «35 min», not «0 h 35»
+  const clock = (ms) => new Date(ms).toLocaleTimeString(locale(), { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });
+  const mapsUrl = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.lat},${s.lon}`)}`;
   const timeAt = (s) => timeText(reachHours(tour, s.km, pace));
   const meta = (s) => [t('km {a}', { a: num(s.km) }), s.off >= 50 ? t('{m} m beside the tour', { m: num(Math.round(s.off / 10) * 10) }) : t('right on the tour'), s.alt ? `${num(s.alt)} m` : ''].filter(Boolean).join(' · ');
   const errText = $derived(food?.error === 'busy' ? t('The free map servers are busy right now.') : food?.error === 'net' ? t('No internet: only the huts of the app are shown.') : t('The places could not be loaded.'));
@@ -58,7 +78,12 @@
   <div class="ich-h"><div><h2 id="vs-ek">{t('A stop on the way')}</h2><p class="ich-hs">{t('Huts and restaurants along the tour, with the SAC huts of the app. Free: the places come from OpenStreetMap, the hours are only what is entered there.')}</p></div></div>
   <div class="card pad ek">
     {#if list.length}
-      <p class="sum" data-vs-ek-sum><Utensils size={16} aria-hidden="true" /><b>{tn(list.length, '{n} place for a stop', '{n} places for a stop')}</b>{#if longest}<span>{t('Longest stretch without a stop: {km} km (km {a}–{b}).', { km: num(longest.km), a: num(longest.fromKm), b: num(longest.toKm) })}</span>{/if}</p>
+      <p class="sum" data-vs-ek-sum><Utensils size={16} aria-hidden="true" /><b>{tn(list.length, '{n} place for a stop', '{n} places for a stop')}</b>{#if nOpen || nClosed}<span data-vs-ek-open-sum>{t('{open} open, {closed} closed when you get there.', { open: nOpen, closed: nClosed })}</span>{/if}{#if longest}<span>{t('Longest stretch without an open stop: {km} km (km {a}–{b}).', { km: num(longest.km), a: num(longest.fromKm), b: num(longest.toKm) })}</span>{/if}</p>
+      <div class="when" data-vs-ek-when>
+        <span class="wl">{t('Start|ek')}</span>
+        {#each dayChips as d (d)}<button type="button" class="chip" aria-pressed={startDate === d} data-vs-ek-day={d} onclick={() => (pick = { date: d, time: startTime })}>{dayName(d)}</button>{/each}
+        <label class="wt"><span class="wl">{t('at|ek')}</span><input type="time" value={startTime} data-vs-ek-time onchange={(e) => e.currentTarget.value && (pick = { date: startDate, time: e.currentTarget.value })} /></label>
+      </div>
       <ul class="stops" data-vs-ek-list>
         {#each shown as s (s.id)}
           {@const Icon = ICON[s.kind]}
@@ -67,9 +92,11 @@
             <div class="body">
               <p class="nm"><b>{s.name}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}</p>
               <p class="mt num">{meta(s)} · {t('there after about {time}', { time: timeAt(s) })}</p>
-              <p class="mt">{s.open ? t('Hours (OpenStreetMap): {h}', { h: s.open }) : t('Hours not known: ask before you go.')}</p>
+              {#if s.state === 'open'}<p class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</p>{:else if s.state === 'closed'}<p class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</p>{:else}<p class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{s.open ? t('Hours as entered: {h}. The app cannot read them: ask before you go.', { h: s.open }) : s.sac ? t('Hours not known: SAC huts are often staffed only in season. Ask before you go.') : t('Hours not known: ask before you go.')}</p>{/if}
+              {#if s.state === 'open' && s.today}<p class="mt">{t('That day: {h}', { h: s.today })} · {t('Hours as entered in OpenStreetMap.')}</p>{/if}
               <p class="lk">
                 {#if s.phone}<a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} aria-hidden="true" />{s.phone}</a>{/if}
+                <a href={mapsUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-ek-check>{t('Hours on Google Maps')}<ExternalLink size={14} aria-hidden="true" /></a>
                 {#if s.src === 'osm'}<a href={osmUrl(s.id)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />{t('On the map')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                 {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
               </p>
@@ -122,8 +149,18 @@
   .note { display: flex; gap: 6px; align-items: flex-start; }
   .note.warn { color: var(--warn); }
   .note :global(svg) { flex: none; margin-top: 2px; }
-  .lk { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: var(--fs-small); }
+  .lk { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-size: var(--fs-small); }
   .lk a { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); color: var(--ink); text-decoration: underline; }
+  .when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .wl { font-size: var(--fs-small); color: var(--ink-2); }
+  .wt { display: inline-flex; align-items: center; gap: 6px; }
+  .wt input { min-height: var(--tap); font: inherit; }
+  .chip { min-height: var(--tap); padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font: inherit; font-size: var(--fs-small); cursor: pointer; }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .st { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
+  .st :global(svg) { flex: none; margin-top: 2px; }
+  .st.ok { color: var(--ok); font-weight: 600; }
+  .st.bad { color: var(--warn); font-weight: 600; }
   .more, .ek > .btn { justify-self: start; }
   .vh { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
   .vars { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

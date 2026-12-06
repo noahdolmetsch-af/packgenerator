@@ -634,7 +634,7 @@
       </div>
     </section>
 
-    <Einkehr tour={open} {pace} {month} {hoursText} bind:stops={foodStops} />
+    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:stops={foodStops} />
 
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}
