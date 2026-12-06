@@ -171,7 +171,7 @@ describe('the quiet hint line', () => {
   });
   it('light: only while the challenge runs and minutes are missing, from an hour before the latest start until sunset', () => {
     const place = { lat: 47.37, lon: 8.54 };
-    const rec = startOutdoor({ today: '2026-11-20', until: '2026-12-31' });
+    const rec = startOutdoor({ today: '2026-11-20', until: '2026-12-31', goalMin: 90 });
     // 23 Nov at Zürich: sunset about 15:43 UTC; 90 minutes missing → the latest start about 14:13 UTC (moments, so any device zone gives the same answer)
     const at = (utc) => new Date(`2026-11-23T${utc}:00Z`);
     expect(lightHint({ rec, today: '2026-11-23', place, now: at('11:00') })).toBeNull(); // plenty of time

@@ -3,10 +3,12 @@ import { offsetFor } from '../src/lib/blockplan.js';
 import { outdoorOf, startOutdoor, isOutdoor, stravaMin, dayOf, addMin, undoMin, standing, allMin, lightLine, offerOpen, remindDays, missingMin, untickMin, REMIND_AT, watchActs, withWatch, isOutdoorWatch, watchMin } from '../src/lib/outdoor.js';
 
 const walk = (day, min, extra = {}) => ({ id: `${day}-${min}`, day, type: 'Walk', movingS: min * 60, ...extra });
-const rec0 = () => startOutdoor({ today: '2026-11-22', until: '2026-12-31' });
+// the rules below are written for a goal of 90 minutes; the default of a new challenge is 60 (Noah 06.12.2026), tested in «starts with 60 minutes»
+const rec0 = () => startOutdoor({ today: '2026-11-22', until: '2026-12-31', goalMin: 90 });
 
 describe('outdoor challenge', () => {
-  it('starts with 90 minutes from the first day to the end of the year', () => {
+  it('starts with 60 minutes (the default goal) from the first day to the end of the year', () => {
+    expect(startOutdoor({ today: '2026-11-22', until: '2026-12-31' })).toMatchObject({ goalMin: 60, from: '2026-11-22', until: '2026-12-31', stopped: false, closed: false });
     const r = rec0();
     expect(r).toMatchObject({ goalMin: 90, from: '2026-11-22', until: '2026-12-31', stopped: false, closed: false });
     expect(standing(r, [], '2026-11-22').total).toBe(40);
@@ -15,7 +17,7 @@ describe('outdoor challenge', () => {
     expect(outdoorOf(null)).toBeNull();
     expect(outdoorOf({ from: '2026-12-02', until: '2026-12-01' })).toBeNull();
     expect(outdoorOf({ no: '2026-11-21' })).toEqual({ no: '2026-11-21' });
-    expect(outdoorOf({ from: '2026-11-22', until: '2026-12-31', goalMin: 'x', hand: { '2026-11-22': [30, -5, 'a'], bad: [1] } })).toMatchObject({ goalMin: 90, hand: { '2026-11-22': [30] } });
+    expect(outdoorOf({ from: '2026-11-22', until: '2026-12-31', goalMin: 'x', hand: { '2026-11-22': [30, -5, 'a'], bad: [1] } })).toMatchObject({ goalMin: 60, hand: { '2026-11-22': [30] } });
   });
   it('counts Strava outdoor kinds, not the trainer and not indoor kinds', () => {
     const acts = [walk('2026-11-22', 40), walk('2026-11-22', 20, { type: 'Ride', trainer: true }), walk('2026-11-22', 30, { type: 'VirtualRide' }), walk('2026-11-22', 25, { type: 'Ride' }), walk('2026-11-23', 50)];
