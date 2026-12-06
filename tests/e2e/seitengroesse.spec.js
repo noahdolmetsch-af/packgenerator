@@ -6,6 +6,10 @@
 // lighter keeps its old budget until someone lowers it (tests/seitengroesse-budget.json). Run
 // SEITE_UPDATE=1 npx playwright test tests/e2e/seitengroesse.spec.js --project=desktop
 // to write today's counts (+12 %) as the new budget (say why in the PR). The window is 390 px wide (a phone): the sidebar of a computer adds its own.
+// 05.12.2026 (Nachtlauf, #/flow/milestones 1775 > 1710 only in CI): only the elements of the page itself count (document.body). The <link> tags
+// that Vite puts into <head> for every lazy chunk are no part of the page, and the warm-up (WARM_UP_MS, src/lib/nav/lazy.js) adds about 200 of them
+// 12 s after the start: a slow run counted them, a quick one did not, and every new chunk made the count grow without the page growing.
+// The budgets were measured again for the body and are lower than before.
 import { test, expect } from './clock.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +40,7 @@ async function count(page) {
   let last = -1;
   for (let i = 0; i < 12; i++) {
     await page.waitForTimeout(i ? 300 : 500);
-    const n = await page.evaluate(() => document.getElementsByTagName('*').length);
+    const n = await page.evaluate(() => document.body.getElementsByTagName('*').length);
     if (n === last) return n;
     last = n;
   }
