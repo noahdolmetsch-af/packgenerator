@@ -1,6 +1,6 @@
 # Hilfe-Wächter: die verschachtelte Seitenleiste zählt als Weg weiter
 
-PR NNNN · 06.12.2026 · Reparatur zu «Auswerten: eine Ebene am Computer» (PR 2147, Noah «ja» 06.12.2026 18:20)
+PR 2150 · 06.12.2026 · Reparatur zu «Auswerten: eine Ebene am Computer» (PR 2147, Noah «ja» 06.12.2026 18:20)
 
 ### Was ist neu
 - Nichts Sichtbares geändert, nur der Test `tests/e2e/hilfe-waechter.spec.js` («ein Ausgang auf jeder Adresse»): Am Computer stehen die Seiten des offenen Reiters in Auswerten verschachtelt in der Seitenleiste (`data-side-subs`), die Chipreihe im Inhalt fehlt. Der Wächter zählt diese Liste jetzt als Weg weiter, sonst meldete er für `#/heatmap`, `#/jahr`, `#/gelernt`, `#/flow/ideen`, `#/me/weight`, `#/me/wohl` «kein Weg weiter».
