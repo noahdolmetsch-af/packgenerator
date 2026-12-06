@@ -16,6 +16,7 @@ test('Heute: the strongest lever stands as one line in the check tile and leads 
   d.tables.settings.push({ key: 'abfragen', value: { since: '2026-10-08T19:00', q: {}, own: [] } });
   await openHome(page, context, info, { data: d });
   await put(page, { healthDays, abAnswers });
+  await page.reload(); // written past the app: the page reads it again (the big tables are read once for a moment, src/lib/sharedread.js)
   const tile = page.locator('[data-section="heutecheck"]');
   await expect(tile).toBeVisible();
   const line = tile.locator('[data-hc-lever]');

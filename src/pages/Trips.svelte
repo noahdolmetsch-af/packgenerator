@@ -111,7 +111,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   // AT1: the Strava activities
   import Activities from '../lib/touren/Activities.svelte';
   import { tourRows, stravaOfTrip, inPeriodRows } from '../lib/touren/aktivitaeten.js';
-  import { loadActs } from '../lib/review/actdata.js';
+  import { loadActsLite } from '../lib/review/actdata.js';
   import { phone, cols12 } from '../lib/media.svelte.js';
   import { PHONE_ROWS, TOUR_ROWS, nextRows, capGroups } from '../lib/touren/kurz.js';
   import { untrack, tick } from 'svelte';
@@ -249,7 +249,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const vals = $derived($dataQ && $moreQ ? Object.fromEntries(facts.map((r) => [r.id, rowValues(r, { acts: $moreQ.acts, entries: $moreQ.entries, bikes, bounds: $moreQ.zones?.bounds ?? null })])) : {});
 
   /* ---- AT1: «Abgeschlossene Touren» = every Strava activity; a trip of the Packmodus marks its own ---- */
-  const actsQ = liveQuery(() => loadActs(db));
+  // Tempo (05.12.2026): the list reads the activities without their raw curves (the summary table); the page of ONE ride reads the full row
+  const actsQ = liveQuery(() => loadActsLite(db));
   const acts = $derived($actsQ ?? []);
   const packed = $derived(facts.filter((r) => r.kind === 'trip' && r.trip && (states[r.id]?.state === 'done' || states[r.id]?.state === 'rated')).map((r) => ({ trip: r.trip, state: states[r.id].state })));
   // Tour-Seite (Noah 19.10.2026 «4 beides 5a»): joined tours, hidden ones (shown on demand), the list view, the lines

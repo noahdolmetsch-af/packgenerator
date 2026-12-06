@@ -8,6 +8,7 @@
 import { activeDays, seriesOf, restOf, REST_KEY } from './series.js';
 import { homeTrips } from './heute.js';
 import { withStravaRides, bikeActs } from '../kmbook.js';
+import { readAll } from '../sharedread.js';
 
 /** The tables readSeries reads, for a transaction around it. */
 export const seriesTables = (d) => [d.flowLog, d.rides, d.kmBook, d.activities, d.activitiesLite, d.trips, d.debriefs, d.settings].filter(Boolean);
@@ -15,11 +16,11 @@ export const seriesTables = (d) => [d.flowLog, d.rides, d.kmBook, d.activities, 
 /** The series of `today` from the database. → { s: seriesOf(...), trips: the trips of Today, debriefs } */
 export async function readSeries(d, today) {
   const [log, rides, book, acts, trips, debriefs, rest] = await Promise.all([
-    d.flowLog.toArray(),
+    readAll(d, 'flowLog'),
     d.rides.toArray(),
-    d.kmBook ? d.kmBook.toArray() : [],
+    d.kmBook ? readAll(d, 'kmBook') : [],
     bikeActs(d),
-    d.trips.toArray(),
+    readAll(d, 'trips'),
     d.debriefs.toArray(),
     d.settings.get(REST_KEY),
   ]);

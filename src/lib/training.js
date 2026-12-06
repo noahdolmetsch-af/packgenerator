@@ -163,9 +163,15 @@ export const zoneOf = (bpm, bounds) => {
 export function zoneSecs(hist, bounds) {
   if (!hist || typeof hist !== 'object') return null;
   const out = [0, 0, 0, 0, 0];
-  for (const [bpm, s] of Object.entries(hist)) {
-    const n = Number(s);
-    if (Number(bpm) > 0 && n > 0) out[zoneOf(Number(bpm), bounds)] += n;
+  // «Tempo» (Noah «1a-5a» 05.12.2026): a plain loop (no list of pairs, no search with a function) for every one of the 1'400 activities
+  const last = bounds.length;
+  for (const key in hist) {
+    const n = Number(hist[key]);
+    const bpm = Number(key);
+    if (!(bpm > 0 && n > 0)) continue;
+    let i = 0;
+    while (i < last && bpm >= bounds[i]) i++;
+    out[i > 4 ? 4 : i] += n;
   }
   return out.some((s) => s > 0) ? out : null;
 }

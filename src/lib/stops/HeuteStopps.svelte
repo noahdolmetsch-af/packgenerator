@@ -13,11 +13,12 @@
   import { HEUTE_OFF_KEY, stopsHref } from './nearby.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { t } from '../i18n.svelte.js';
+  import { readAll } from '../sharedread.js';
 
   // top: the place under the sentence (ride days); top={false}: the place at the bottom of Heute (other days)
   let { today, top = true } = $props();
   const offQ = liveQuery(async () => (await db.settings.get(HEUTE_OFF_KEY)) ?? null); // null: never set (shown)
-  const tripsQ = liveQuery(() => db.trips.toArray());
+  const tripsQ = liveQuery(() => readAll(db, 'trips'));
   // test trips and archived trips do not count (like the trip card of Heute)
   const real = $derived(homeTrips($tripsQ ?? []));
   const rideDay = $derived(real.some((tr) => !tr.skipped && onTripDay(tr, today)));

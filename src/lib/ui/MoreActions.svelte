@@ -10,7 +10,9 @@
    *
    * title    the list's head line (what the row is about)
    * label    the «…» button's accessible name (also its bubble, ui/explain.js)
-   * actions  [{ name, explain?, icon?, run, current? }]; `current` marks the row's main action (shaded)
+   * actions  [{ name, explain?, icon?, run, current?, danger?, sep? }]; `current` marks the row's main action (shaded);
+   *          `danger` colours the entry red (Delete), `sep` draws a line above it (Noah 06.12.2026, «Jedes Ding hat ein ⋯»)
+   * quiet    no visible «…» button: the list only opens from outside (show(), a long press or a right click, ui/ItemMenu.svelte)
    * small    a «…» of the old small size (32 px, 44 on touch) for dense rows
    * howto    SN6+ K4 (answer 4a): { title, count, steps } short steps shown open above the actions as text
    *
@@ -24,7 +26,7 @@
   import { backClose } from './backclose.js';
   import { away } from './away.js';
 
-  let { title = '', label = '', actions = [], small = false, howto = null, class: cls = '' } = $props();
+  let { title = '', label = '', actions = [], small = false, howto = null, quiet = false, class: cls = '' } = $props();
   let open = $state(false);
   let wrap = $state(null);
   let btn = $state(null);
@@ -80,7 +82,8 @@
 
 {#snippet items(size)}
   {#each actions as a, n (n)}
-    <button type="button" role="menuitem" class="ma-i" class:cur={a.current} data-explain="off" onclick={() => choose(a)}>
+    {#if a.sep && n > 0}<hr class="ma-sep" />{/if}
+    <button type="button" role="menuitem" class="ma-i" class:cur={a.current} class:danger={a.danger} data-explain="off" data-menu={a.key} onclick={() => choose(a)}>
       {#if a.icon}<a.icon {size} aria-hidden="true" />{:else}<span class="ma-ic" aria-hidden="true"></span>{/if}
       <span class="ma-t"><b>{a.name}</b>{#if a.explain}<small>{a.explain}</small>{/if}</span>
     </button>
@@ -99,7 +102,7 @@
 
 <!-- v0.115.0 Menü-Fix: a tap anywhere next to the open list closes it (ui/away.js); the phone sheet closes on its background -->
 <span class="ma {cls}" bind:this={wrap} onfocusout={left} use:away={() => open && !phone.matches && close(false)}>
-  <button type="button" class="btn dots" class:sm={small} bind:this={btn} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? uid : undefined} onclick={toggle}><Ellipsis size={20} aria-hidden="true" /></button>
+  <button type="button" class="btn dots" class:sm={small} class:quiet bind:this={btn} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? uid : undefined} onclick={toggle}><Ellipsis size={20} aria-hidden="true" /></button>
   {#if open && !phone.matches}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <!-- SN6+ K4: with steps the list is a group of the steps and the menu (a menu holds only its entries) -->
@@ -183,6 +186,19 @@
   .ma-i:focus-visible {
     outline: var(--focus-ring);
     outline-offset: -2px;
+  }
+  .ma-sep {
+    margin: 4px 8px;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .ma-i.danger,
+  .ma-i.danger :global(svg),
+  .ma-i.danger small {
+    color: var(--bad);
+  }
+  .dots.quiet {
+    display: none;
   }
   .ma-t {
     display: flex;
