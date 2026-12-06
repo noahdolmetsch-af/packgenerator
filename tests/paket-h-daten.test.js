@@ -56,7 +56,7 @@ describe('«Start fresh»', () => {
     }
     const list = await listSnapshots(sdb);
     expect(list[0]).toMatchObject({ id, kind: 'reset' });
-    expect(KEEP.reset).toBe(1);
+    expect(KEEP).toBeGreaterThanOrEqual(1); // the copy of «Start fresh» is the newest: it always stays, so «Undo» works
     await undoReset(db, sdb, id);
     expect((await db.bikes.get(bike.id)).name).toBe(bike.name);
     expect(await db.items.count()).toBe(1);

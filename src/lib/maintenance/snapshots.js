@@ -2,8 +2,8 @@
  * BF4 «Sicherung vor jedem Update» (Noah 13.10.2026): when the app starts on another version than last
  * time, a copy of all data is kept BEFORE the data updates of the new version run (main.js, before
  * tidyData). The copies live in their own small database (SNAP_DB), so they never go into an export,
- * a backup file or the folder backup, and never make the backup bigger. The last KEEP.update copies
- * stay, plus one copy of the state before a «Back to the state before …» (KEEP.restore).
+ * a backup file or the folder backup, and never make the backup bigger. Only the newest KEEP (2) copies
+ * stay, whatever their kind (update, restore, import, sync, reset).
  * A first install (no data) keeps nothing. Switchable under Ich › App maintenance (settings.js).
  */
 import Dexie from 'dexie';
@@ -17,7 +17,9 @@ export const SNAP_DB = TEST_MODE ? TEST_SNAP_DB : 'pack-generator-snapshots'; //
 // («Replace all data» and «Merge»), the last 3 of them.
 // P8 «Automatischer Abgleich»: one copy before the first sync with another device.
 // Noah 24.11.2026 (Karte «Vor Updates»: 3 Kopien = 166 MB): only the last copy before an update stays (was 3).
-export const KEEP = { update: 1, restore: 1, import: 3, sync: 1, reset: 1 };
+// Noah «a» 06.12.2026 (Einstellungen: «Vor Updates: 4 Kopien, 216 MB» bei 55 MB Daten): at most the 2 newest copies in
+// all, whatever their kind (was one per kind, up to 7 together). Every copy holds all data, so this is real space.
+export const KEEP = 2;
 /** The version this device started with last time (in the snapshot database, never exported). */
 export const VERSION_KEY = 'version';
 
@@ -35,14 +37,15 @@ export function shouldSnapshot({ last, current, hasData, on = true }) {
   return !!(on && hasData && last && current && last !== current);
 }
 
-/** The ids to delete so that the newest KEEP[kind] copies of each kind stay. */
-export function pruneIds(list, keep = KEEP) {
-  const out = [];
-  for (const kind of new Set(list.map((s) => s.kind))) {
-    const mine = list.filter((s) => s.kind === kind).sort((a, b) => String(b.at).localeCompare(String(a.at)) || (b.id ?? 0) - (a.id ?? 0));
-    out.push(...mine.slice(keep[kind] ?? 1).map((s) => s.id));
-  }
-  return out;
+/**
+ * The ids to delete so that only the newest `keep` copies stay (all kinds together). «Newest» is the copy
+ * written last (the highest id, ids only grow), so a copy that was just written is never the one to go, even if
+ * the clock of the device jumped. `protect`: ids that stay in any case (the copy a «go back» is reading from).
+ */
+export function pruneIds(list, keep = KEEP, protect = []) {
+  const safe = new Set(protect);
+  const newest = [...list].sort((a, b) => (b.id ?? 0) - (a.id ?? 0) || String(b.at).localeCompare(String(a.at)));
+  return newest.slice(Math.max(1, keep)).map((s) => s.id).filter((id) => !safe.has(id));
 }
 
 /** How many records a backup object holds. */
@@ -68,9 +71,9 @@ async function lightList(sdb) {
   return atIds.map((id, i) => ({ id, at: ats[i], kind: kindOf.get(id) }));
 }
 
-/** Drop the copies beyond KEEP (indexes only, no copy is read). Returns how many went. */
-export async function pruneNow(sdb) {
-  const drop = pruneIds(await lightList(sdb));
+/** Drop the copies beyond KEEP (indexes only, no copy is read; the newest copy always stays). Returns how many went. */
+export async function pruneNow(sdb, protect = []) {
+  const drop = pruneIds(await lightList(sdb), KEEP, protect);
   if (drop.length) {
     await sdb.snaps.bulkDelete(drop);
     await sdb.meta.bulkDelete(drop.map((x) => HEAD + x));
@@ -116,7 +119,7 @@ async function copyInWorker(db, sdb, entry) {
  * background: the copy before an update is made by a worker, so the first start after an update is not blocked (measured on the phone:
  * 5 s of blocked page less); where there is no worker, or it fails, the copy is made here as before.
  */
-export async function takeSnapshot(db, sdb, { version, to = null, kind = 'update', now = new Date(), background = false }) {
+export async function takeSnapshot(db, sdb, { version, to = null, kind = 'update', now = new Date(), background = false, protect = null }) {
   let id = null;
   let rows = 0;
   const entry = { at: now.toISOString(), version: version ?? null, to, kind };
@@ -134,7 +137,8 @@ export async function takeSnapshot(db, sdb, { version, to = null, kind = 'update
     id = await sdb.snaps.add({ ...entry, rows, data });
   }
   await sdb.meta.put({ key: HEAD + id, value: headOf({ ...entry, rows, id }) });
-  await pruneNow(sdb);
+  // only now, with the new copy completely written, the oldest ones go (if writing failed, nothing was deleted)
+  await pruneNow(sdb, protect ?? []);
   return id;
 }
 
@@ -203,8 +207,10 @@ export async function snapshotOnStart(db, { sdb = snapDb(), current, seen = null
 export async function restoreSnapshot(db, sdb, id, { current, now = new Date() } = {}) {
   const snap = await sdb.snaps.get(id);
   if (!snap?.data) throw new Error('snapshot not found');
-  await takeSnapshot(db, sdb, { version: current, kind: 'restore', now });
+  // the copy we read from stays until the data is back; afterwards the limit applies again
+  await takeSnapshot(db, sdb, { version: current, kind: 'restore', now, protect: [id] });
   await restoreBackup(db, snap.data, 'replace');
+  await pruneNow(sdb).catch(() => {});
   return snap;
 }
 

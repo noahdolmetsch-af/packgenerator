@@ -37,10 +37,29 @@ describe('BF4 copies before an update', () => {
     expect(shouldSnapshot({ last: '0.1.0', current: '0.2.0', hasData: true, on: false })).toBe(false);
   });
 
-  it('keeps the newest update copy and 1 restore copy', () => {
-    const list = [1, 2, 3, 4, 5].map((id) => ({ id, kind: 'update', at: `2026-10-0${id}T10:00:00Z` })).concat([{ id: 6, kind: 'restore', at: '2026-10-01T00:00:00Z' }, { id: 7, kind: 'restore', at: '2026-10-02T00:00:00Z' }]);
-    expect(pruneIds(list).sort()).toEqual([1, 2, 3, 4, 6]);
-    expect(KEEP).toEqual({ update: 1, restore: 1, import: 3, sync: 1, reset: 1 }); // P3b (rule 5a): also 3 copies before an import; P8: one before the first sync; Paket H: one before «Start fresh»
+  // Noah «a» 06.12.2026 («Vor Updates: 4 Kopien, 216 MB»): the 2 newest copies in all, whatever their kind
+  it('keeps the 2 newest copies in all, whatever their kind', () => {
+    const kinds = ['update', 'restore', 'import', 'sync', 'reset', 'update', 'import'];
+    const list = kinds.map((kind, i) => ({ id: i + 1, kind, at: `2026-10-0${i + 1}T10:00:00Z` }));
+    expect(KEEP).toBe(2);
+    expect(pruneIds(list).sort()).toEqual([1, 2, 3, 4, 5]);
+    expect(pruneIds(list.slice(0, 2))).toEqual([]);
+    expect(pruneIds([])).toEqual([]);
+  });
+
+  it('the copy written last is never dropped, even when the clock of the device jumped back', () => {
+    const list = [
+      { id: 1, kind: 'update', at: '2026-12-01T10:00:00Z' },
+      { id: 2, kind: 'update', at: '2026-12-02T10:00:00Z' },
+      { id: 3, kind: 'update', at: '2026-01-01T10:00:00Z' }, // written last, but the clock said January
+    ];
+    expect(pruneIds(list)).toEqual([1]);
+    expect(pruneIds(list, 0)).toEqual([2, 1]); // never less than one copy
+  });
+
+  it('a protected copy stays (the one a «go back» reads from)', () => {
+    const list = [1, 2, 3, 4].map((id) => ({ id, kind: 'update', at: `2026-10-0${id}T10:00:00Z` }));
+    expect(pruneIds(list, 2, [1])).toEqual([2]);
   });
 
   it('a first install keeps nothing and notes the version', async () => {
@@ -84,7 +103,39 @@ describe('BF4 copies before an update', () => {
   it('takeSnapshot prunes to the newest update', async () => {
     await db.items.put(item('EL01'));
     for (let i = 1; i <= 5; i++) await takeSnapshot(db, sdb, { version: `0.${i}.0`, to: `0.${i + 1}.0`, now: new Date(`2026-10-0${i}T08:00:00Z`) });
-    expect((await listSnapshots(sdb)).map((s) => s.version)).toEqual(['0.5.0']);
+    expect((await listSnapshots(sdb)).map((s) => s.version)).toEqual(['0.5.0', '0.4.0']);
+  });
+
+  it('a mix of kinds also stays at 2 in all, the newest ones', async () => {
+    await db.items.put(item('EL01'));
+    const kinds = ['update', 'import', 'sync', 'reset', 'restore'];
+    for (let i = 0; i < kinds.length; i++) await takeSnapshot(db, sdb, { version: `0.${i}.0`, kind: kinds[i], now: new Date(`2026-10-0${i + 1}T08:00:00Z`) });
+    expect((await listSnapshots(sdb)).map((s) => s.kind)).toEqual(['restore', 'reset']);
+    expect(await sdb.snaps.count()).toBe(2);
+  });
+
+  it('a copy that could not be written deletes nothing', async () => {
+    await db.items.put(item('EL01'));
+    await takeSnapshot(db, sdb, { version: '0.1.0', to: '0.2.0', now: new Date('2026-10-01T08:00:00Z') });
+    await takeSnapshot(db, sdb, { version: '0.2.0', to: '0.3.0', now: new Date('2026-10-02T08:00:00Z') });
+    const add = vi.spyOn(sdb.snaps, 'add').mockRejectedValueOnce(new Error('quota'));
+    await expect(takeSnapshot(db, sdb, { version: '0.3.0', to: '0.4.0', now: new Date('2026-10-03T08:00:00Z') })).rejects.toThrow('quota');
+    add.mockRestore();
+    expect((await listSnapshots(sdb)).map((s) => s.version)).toEqual(['0.2.0', '0.1.0']);
+  });
+
+  it('going back from the older of the 2 copies: the copy is read, the data is back, then the limit applies', async () => {
+    await db.items.put(item('EL01'));
+    await takeSnapshot(db, sdb, { version: '0.1.0', to: '0.2.0', now: new Date('2026-10-01T08:00:00Z') });
+    await db.items.put(item('EL02'));
+    await takeSnapshot(db, sdb, { version: '0.2.0', to: '0.3.0', now: new Date('2026-10-02T08:00:00Z') });
+    const [, older] = await listSnapshots(sdb);
+    await restoreSnapshot(db, sdb, older.id, { current: '0.3.0', now: new Date('2026-10-03T08:00:00Z') });
+    expect((await db.items.toArray()).map((i) => i.id)).toEqual(['EL01']);
+    const list = await listSnapshots(sdb);
+    expect(list).toHaveLength(2);
+    expect(list[0].kind).toBe('restore'); // the state before going back: the way back stays
+    expect(await sdb.snaps.get(list[0].id)).toBeTruthy();
   });
 
   // Noah 24.11.2026: each copy holds all data (~140 MB); the page «Data» read every copy to show a list line (4.5 s with 3 copies)
@@ -94,7 +145,7 @@ describe('BF4 copies before an update', () => {
     const get = vi.spyOn(sdb.snaps, 'get');
     const toArray = vi.spyOn(sdb.snaps, 'toArray');
     const list = await readSnapshotList(sdb);
-    expect(list.map((s) => s.version)).toEqual(['0.4.0']);
+    expect(list.map((s) => s.version)).toEqual(['0.4.0', '0.3.0']);
     expect((await snapshotFor(sdb, '0.5.0'))?.version).toBe('0.4.0');
     expect(list[0]).toEqual({ id: expect.any(Number), at: '2026-10-04T08:00:00.000Z', version: '0.4.0', to: '0.5.0', kind: 'update', rows: expect.any(Number) });
     expect(list[0]).not.toHaveProperty('data');
@@ -111,8 +162,8 @@ describe('BF4 copies before an update', () => {
     expect(get).not.toHaveBeenCalled();
     expect(toArray).not.toHaveBeenCalled();
     // the notes of pruned copies go with them
-    expect(await sdb.meta.where('key').startsWith(HEAD).count()).toBe(1);
-    expect((await readSnapshotList(sdb)).map((s) => s.version)).toEqual(['0.5.0']);
+    expect(await sdb.meta.where('key').startsWith(HEAD).count()).toBe(2);
+    expect((await readSnapshotList(sdb)).map((s) => s.version)).toEqual(['0.5.0', '0.4.0']);
   });
 
   it('a copy from before the notes existed gets its note once, and nothing is lost', async () => {
@@ -126,18 +177,21 @@ describe('BF4 copies before an update', () => {
     expect((await listSnapshots(sdb)).map((s) => s.id)).toEqual([id]);
   });
 
-  // Noah 24.11.2026 (card «Vor Updates»: «Nur 1 Kopie»): copies beyond the new limit go at the next start, not only at the next update
-  it('the start drops older update copies beyond the limit and keeps the newest, other kinds stay', async () => {
-    for (let i = 1; i <= 3; i++) await takeSnapshot(db, sdb, { version: `0.${i}.0`, to: `0.${i + 1}.0`, now: new Date(`2026-10-0${i}T08:00:00Z`) });
-    await sdb.snaps.bulkAdd([
-      { at: '2026-09-01T08:00:00.000Z', version: '0.0.1', to: '0.0.2', kind: 'update', rows: 1, data: {} },
-      { at: '2026-09-02T08:00:00.000Z', version: '0.0.2', kind: 'import', rows: 1, data: {} },
-    ]);
+  // Noah «a» 06.12.2026: copies beyond the new limit (2 in all) go at the next start, not only at the next update
+  it('the start drops the older copies beyond the 2 newest, whatever their kind', async () => {
+    // a device that still holds the old limit's copies: one per kind, 3 imports (7 copies, written oldest first)
+    const kinds = ['import', 'import', 'import', 'sync', 'reset', 'restore', 'update'];
+    await sdb.snaps.bulkAdd(kinds.map((kind, i) => ({ at: `2026-09-0${i + 1}T08:00:00.000Z`, version: `0.0.${i}`, kind, rows: 1, data: { n: i } })));
     await ensureHeads(sdb);
+    expect(await sdb.snaps.count()).toBe(7);
     await snapshotOnStart(db, { sdb, current: '0.9.0', seen: '0.9.0' }); // same version: no new copy, only the tidy-up
     const list = await readSnapshotList(sdb);
-    expect(list.filter((s) => s.kind === 'update').map((s) => s.version)).toEqual(['0.3.0']);
-    expect(list.filter((s) => s.kind === 'import')).toHaveLength(1);
+    expect(list.map((s) => s.kind)).toEqual(['update', 'restore']);
+    expect(await sdb.snaps.count()).toBe(2);
+    expect(await sdb.meta.where('key').startsWith(HEAD).count()).toBe(2);
+    expect((await sdb.snaps.get(list[0].id)).data).toEqual({ n: 6 }); // the newest copy is whole
+    // and again: nothing more goes
+    await snapshotOnStart(db, { sdb, current: '0.9.0', seen: '0.9.0' });
     expect(await sdb.snaps.count()).toBe(2);
   });
 
