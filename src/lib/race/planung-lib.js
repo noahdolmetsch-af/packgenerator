@@ -17,7 +17,7 @@
  * (text and title are English keys for t(); `args` fills the {…} of the text).
  */
 import { filled, setupWeight } from './check-lib.js';
-import { darkRiding, addDay } from './race.js';
+import { darkRiding, addDay, checkpointRows } from './race.js';
 import { biggestGaps } from './files.js';
 import { supplyOf, supplyLimit } from './coming-lib.js';
 import { stepsOf, dueOf, daysTo } from './countdown-lib.js';
@@ -68,8 +68,21 @@ const cnt = (list, f) => list.filter(f).length;
 
 /**
  * What the race already knows for each point: { state, text, args, due }; no key = nothing known (open, tick by hand).
- * ctx = { trip, stored, bike, items, today } (the race page's own context).
+ * ctx = { trip, stored, bike, items, today } (the race page's own context), plus two things the Planung tab adds:
+ * ctx.wear = wearForTrip(…) rows of the bike (parts that reach the end of their life before or on the race; «Verschleiss»), and
+ * ctx.race + ctx.plan (the checkpoints with their cut-offs against the planned times).
  */
+/** Under this many hours of buffer a cut-off is tight (the same limit the briefing marks). */
+export const CUTOFF_TIGHT_H = 2;
+
+/** The tightest cut-off of the plan: { name, h (buffer, negative = the plan arrives after it) } or null without a cut-off and a plan. */
+export function tightestCutoff(race, plan) {
+  if (!race?.checkpoints?.length || !plan) return null;
+  let min = null;
+  for (const r of checkpointRows(race, plan)) if (r.bufferH != null && (min == null || r.bufferH < min.h)) min = { name: r.name || '', h: Math.round(r.bufferH * 10) / 10 };
+  return min;
+}
+
 export function autoOf(ctx, t = (x) => x) {
   const { trip, stored = {}, bike = null, items = [], today = '' } = ctx;
   const check = stored.check ?? {};
@@ -85,6 +98,12 @@ export function autoOf(ctx, t = (x) => x) {
 
   const own = stored.assume ?? {};
   if (Object.values(own).some((v) => v != null && v !== '')) out.hours = { state: 'done', text: 'Your own numbers are set' };
+  // cut-offs against the plan (Noah 06.12.2026 «1-4a»): the tightest buffer; under CUTOFF_TIGHT_H it is a warning, else it fills an open point
+  const cut = tightestCutoff(ctx.race, ctx.plan);
+  if (cut) {
+    if (cut.h < CUTOFF_TIGHT_H) out.hours = { state: 'warn', text: cut.h < 0 ? 'The plan arrives {h} h after the cut-off at {name}' : 'Tightest cut-off: {name}, {h} h buffer', args: { name: cut.name || '–', h: Math.abs(cut.h) } };
+    else if (!out.hours) out.hours = { state: 'begun', text: 'Cut-offs are fine, tightest buffer {h} h', args: { h: cut.h } };
+  }
 
   if (stored.way) out.sleep = { state: 'done', text: 'Way chosen: {way}', args: { way: t(WAYS.find((x) => x.key === stored.way)?.name ?? stored.way) } };
   else if (filled(check, 'schlaf').done > 0) out.sleep = { state: 'begun', text: 'Variants played through' };
@@ -94,7 +113,13 @@ export function autoOf(ctx, t = (x) => x) {
   else if (sup.state === 'gap') out.food = { state: 'warn', text: 'Gap of {km} km without supply', args: { km: Math.round(sup.km) } };
   else if (sup.state === 'nostops') out.food = { state: 'open', text: 'No stops on the route yet' };
 
-  if (bike) out.bike = { state: 'done', text: 'Your bike: {name}', args: { name: bike.name ?? bike.title ?? '' } };
+  if (bike) {
+    // «Verschleiss» (Noah 06.12.2026 «1-4a»): a part that reaches the end of its life before or on the race turns the point into a hint
+    const wear = Array.isArray(ctx.wear) ? ctx.wear : [];
+    if (wear.length === 1) out.bike = { state: 'warn', text: 'Wear: {name} runs out before or on the race', args: { name: wear[0].name } };
+    else if (wear.length > 1) out.bike = { state: 'warn', text: 'Wear: {n} parts run out before or on the race', args: { n: wear.length } };
+    else out.bike = { state: 'done', text: 'Your bike: {name}', args: { name: bike.name ?? bike.title ?? '' } };
+  }
 
   if (entries.length) {
     out.bags = packed >= entries.length ? { state: 'done', text: '{n} things packed', args: { n: packed } } : { state: 'begun', text: '{a} of {b} things packed', args: { a: packed, b: entries.length } };

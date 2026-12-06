@@ -29,9 +29,11 @@ export function ampelShows(trip, stats, today) {
  * dazu: { n, name } | null (things missing that belong with something on the list, `name` the first one; pack/dazu.js) }.
  * griff: { n, name } | null (things you reach for on the way that lie deep in a bag, `name` the first one; pack/griff.js).
  * tasche: { n, name } | null (things you keep putting into another bag than their usual one, `name` the first one; pack/taschelernen.js).
- * → [{ key, tone, text, vars, act }]  act = what a tap does ('pack' | 'weather' | 'place' | 'bike' | 'power' | 'dazu' | 'griff' | 'tasche' | null)
+ * wear: { n, name, now } | null (parts of the bike that reach the end of their life before or on the trip, `name` the first one, `now`: it is already
+ *   at the end; wear.js wearForTrip, «Verschleiss»; a part without a known life says nothing). Never red: it is a hint to plan the change.
+ * → [{ key, tone, text, vars, act }]  act = what a tap does ('pack' | 'weather' | 'place' | 'bike' | 'power' | 'dazu' | 'griff' | 'tasche' | 'wear' | null)
  */
-export function ampelRows({ trip, stats, today, forecast = false, wxGap = false, care = null, charged = null, dazu = null, griff = null, tasche = null }) {
+export function ampelRows({ trip, stats, today, forecast = false, wxGap = false, care = null, charged = null, dazu = null, griff = null, tasche = null, wear = null }) {
   const rows = [];
   const left = daysBetween(today, trip.startDate.slice(0, 10));
 
@@ -52,6 +54,12 @@ export function ampelRows({ trip, stats, today, forecast = false, wxGap = false,
     if (n > 0) rows.push({ key: 'bike', tone: care.late ? 'stop' : 'wait', text: n === 1 ? 'Bike: 1 thing to do' : 'Bike: {n} things to do', vars: { n }, act: 'bike' });
     else if (care.nodata) rows.push({ key: 'bike', tone: 'none', text: 'Bike: no check recorded yet', vars: {}, act: 'bike' });
     else rows.push({ key: 'bike', tone: 'ok', text: 'Bike: nothing due', vars: {}, act: null });
+  }
+
+  // 3b. «Verschleiss» (Noah 06.12.2026 «1-4a», ChatGPT-Ideen): a part that wears out before or on the trip; only when there is one
+  if (care && wear?.n > 0) {
+    if (wear.n === 1) rows.push({ key: 'wear', tone: 'wait', text: wear.now ? 'Wear: {name} is at the end of its life' : 'Wear: {name} runs out on this trip', vars: { name: wear.name }, act: 'wear' });
+    else rows.push({ key: 'wear', tone: 'wait', text: 'Wear: {n} parts run out before or on this trip', vars: { n: wear.n }, act: 'wear' });
   }
 
   // 4. devices

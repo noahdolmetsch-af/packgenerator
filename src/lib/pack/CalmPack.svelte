@@ -25,6 +25,7 @@
   import RouteCard from './RouteCard.svelte';
   import { placeWords } from '../bikes/bagwords.js';
   import WeightCard from './WeightCard.svelte';
+  import { fillOf } from './auslastung.js'; // «Wie voll?»: the fill of a bag from known litres
   import StagesCard from './StagesCard.svelte';
   import DoorCard from '../haustuer/DoorCard.svelte';
   import TourPrep from '../tourplan/TourPrep.svelte';
@@ -171,6 +172,11 @@
   const icon = (g) => g.key === 'body' ? UserRound : g.key === 'mounted' ? Bike : g.worn || g.bag?.pack ? Backpack : Briefcase;
   // v0.37.0 (Noah 5a): a quiet litre note, only from known litres (litreWarning never guesses).
   const litresOver = (g) => (grouping === 'bags' ? litreWarning(g, itemsById) : null);
+  // «Wie voll?» (Noah 06.12.2026 «1-4a»): a bag over its limit says so at its heading, closed too; from known litres only, «at least» when some have none
+  const nearFull = (g) => {
+    const f = grouping === 'bags' ? fillOf(g, itemsById) : null;
+    return f?.level === 'tight' ? f : null;
+  };
   const flip = (key) => opened = { ...opened, [key]: !opened[key] };
   // «Next: Food and water»: this step closes, the next one opens and comes into view
   function goNext(from, to) {
@@ -593,6 +599,7 @@
           {#each groups as group (group.key)}
             {@const Icon = icon(group)}
             {@const full = litresOver(group)}
+            {@const near = full ? null : nearFull(group)}
             {@const isOpen = !!opened[group.key]}
             {@const g = groupG(group)}
             {@const miss = groupMissing(group)}
@@ -602,7 +609,7 @@
               <div class="bag-head-row">
               <button class="bag-heading" aria-expanded={isOpen} aria-controls={`calm-bag-${group.key}`} onclick={() => flip(group.key)}>
                 <Icon size={20} strokeWidth={1.8} aria-hidden="true" /><strong>{zoneTitle(group)}</strong>
-                <small class="num">{#if full}<i class="tp-badge">{t('over {cap} L', { cap: num(full.cap) })}</i> {/if}{tn(group.entries.length, '{n} item', '{n} items')}{group.entries.length ? ` · ${miss === group.entries.length ? t('not weighed') : (miss ? '~' : '') + formatWeight(g)}` : ''}</small>
+                <small class="num">{#if full}<i class="tp-badge">{t('over {cap} L', { cap: num(full.cap) })}</i> {:else if near}<i class="tp-badge" data-bag-near={group.key}>{near.exact ? t('{pct} % full', { pct: near.pct }) : t('at least {pct} % full', { pct: near.pct })}</i> {/if}{tn(group.entries.length, '{n} item', '{n} items')}{group.entries.length ? ` · ${miss === group.entries.length ? t('not weighed') : (miss ? '~' : '') + formatWeight(g)}` : ''}</small>
                 {#if isOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
               </button>
               <!-- Noah 24.11.2026 «a»: the two arrows move the whole step, so they stand at its heading, not under the items. -->
