@@ -10,6 +10,8 @@ Ein Thema, ein PR. Datenänderung: eine gemeinsame Favoriten-Liste für Handy un
 - **Eine Liste «Alle», Gruppen als Filter** (`src/lib/quick/FavList.svelte`, auf der Seite und im Fenster «Alle»): die Chips zeigen nur Gruppen mit Favoriten; «Gruppen ordnen» öffnet Umbenennen, Löschen (mit der Frage, wohin die Favoriten gehen), Ordnen und «Neue Gruppe». Neue Favoriten stehen in keiner Gruppe.
 - **Ort als zweite Zeile** (`src/lib/quick/place.js`): unter dem Namen steht die Notiz, sonst der Ort in der App («Training › Ziele») statt «Heute abhaken». Auch in «Zuletzt geöffnet».
 - **«Zuletzt geöffnet» stimmt mit dem Stern überein** (`pinsAt`): ein Favorit zeigt «Favorit», nicht «+ Merken».
+- **Das eine ⋯-Menü** (Noah «Jedes Ding hat ein ⋯»): jede Zeile hat Ändern (Name, Notiz, Gruppe), Verschieben und Löschen mit Rückgängig; «Bearbeiten» zeigt zusätzlich die Pfeile.
+- **Spalten nach Breite** am Computer (`fl-cols`): die Liste füllt die Breite statt einer schmalen Spalte (Dichte-Wächter: 150 statt 120 Wörter auf dem ersten Bildschirm, `tests/dichte-basis.json`).
 - **Ruhiger:** höchstens ein leiser Vorschlag («Merken» oder «Entfernen») unter der Liste statt zweier Karten darüber.
 
 ## Was fällt weg oder rutscht tiefer
@@ -22,7 +24,7 @@ Ein Thema, ein PR. Datenänderung: eine gemeinsame Favoriten-Liste für Handy un
 - Neue Favoriten stehen in keiner Gruppe (nicht in der ersten): eine falsche Gruppe war die Ursache für die Verwirrung.
 - «Zuletzt geöffnet» und «Oft genutzt» bleiben pro Gerät, weil sie zählen, was dieses Gerät öffnet.
 - Streiten zwei Geräte um die eine Liste, gilt wie bei jeder Einstellung die neuere Änderung; eine eigene Zusammenführungsregel würde einen entfernten Favoriten zurückbringen.
-- Im Bearbeiten-Modus am Handy steht der Stern nicht, damit die Zeile (Griff, Stift, Papierkorb, Pfeile) in 390 px passt.
+- Im Bearbeiten-Modus am Handy steht der Stern nicht, damit die Zeile (⋯, Pfeile) in 390 px passt.
 
 ## Backup
 - **Datenänderung:** neue Einstellung `quickLinks.all` (im Backup und im Abgleich wie jede Einstellung). Die alten `quickLinks.phone` und `quickLinks.computer` bleiben unverändert (ein älteres Backup lässt sich weiter einspielen, es wird beim ersten Start vereint). Kein Dexie-Schema, kein `api/`.
