@@ -1,6 +1,6 @@
 # Wochenseite kürzer, nichts abgeschnitten
 
-PR folgt · 06.12.2026 · Auftrag: Notentest 06.12.2026, Anzeige-Funde C (abgeschnittene Zeilen am Handy, Wochenrückblick am Laptop 11,7 Bildschirme); Regel «Platz besser nutzen»
+PR 2093 · 06.12.2026 · Auftrag: Notentest 06.12.2026, Anzeige-Funde C (abgeschnittene Zeilen am Handy, Wochenrückblick am Laptop 11,7 Bildschirme); Regel «Platz besser nutzen»
 
 ### Was ist neu
 - Die zweite Zeile einer zugeklappten Karte (`CardFold`, `.cf-hint`) bricht um, statt mit «…» abgeschnitten zu werden (Handy: «Tagestotal, Wochenpensum, Bericht» 239 px in 230 px).
