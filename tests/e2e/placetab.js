@@ -29,7 +29,8 @@ export async function viaTab(page, place, href) {
     const own = page.locator(`nav.ptabs a[href="${owner.href}"], .side .tabs a[href="${owner.href}"]`).filter({ visible: true }).first();
     await expect(own).toBeVisible();
     await own.click();
-    await expect(page.locator('nav.psubs')).toBeVisible();
+    // «Eine Ebene» (Auswerten, Computer): the pages of the tab stand nested in the sidebar instead of a row of chips
+    await expect(page.locator('nav.psubs, .side [data-side-subs]').filter({ visible: true }).first()).toBeVisible();
   }
   let tab = page.locator(`nav.ptabs a[href="${href}"], .side .tabs a[href="${href}"], nav.psubs a[href="${href}"]`).filter({ visible: true }).first();
   // on a phone a tab may sit under «Mehr»

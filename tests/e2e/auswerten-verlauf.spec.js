@@ -56,7 +56,8 @@ test('Verlauf: the span is remembered and the old pages stay chips beside it', a
   await page.reload();
   await ready(page);
   await expect(page.getByRole('button', { name: T('2 yr|verlauf') })).toHaveAttribute('aria-pressed', 'true');
-  const chips = page.locator('nav.psubs');
+  // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the tab stand nested in the sidebar, on a phone as chips on top
+  const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])');
   await expect(chips.locator('a[data-sub="verlauf"]')).toHaveAttribute('aria-current', 'page');
   await expect(chips.locator('a[data-sub="analyse"]')).toHaveCount(1);
 });

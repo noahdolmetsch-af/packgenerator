@@ -8,7 +8,7 @@
    * «Ganze App neu denken» Schritt 10 (Noah 18.11.2026): seven places and «Ich»; Ausrüstung is the tab «Sets» of Material,
    * Quick Links stands under Heute, Inspiration is a tab of Touren (nav.js SIDE_PLACES, sidePlaceOf).
    */
-  import { menuSide, shownTabs, tabOf, placeHref, sidePlaceOf, subOf } from '../nav.js';
+  import { menuSide, shownTabs, tabOf, placeHref, sidePlaceOf, subOf, ONE_LEVEL } from '../nav.js';
   import { anp, placeLabel, tabLabel } from '../anpassen.svelte.js'; // «Anpassen» 2a + 3a: your menu, tabs and names
   import { t, tn } from '../i18n.svelte.js';
   import LogoMark from '../logo/LogoMark.svelte'; // «Jahreszeit» (Idee 30)
@@ -96,7 +96,22 @@
                   <!-- «Navigation schlank» (Noah 24.11.2026 «was ja»): the page under the lit tab (a chip, e.g. «Mein Tag» under «Woche») is named in the sidebar too, so the row never says «Woche» while you are on «Mein Tag» -->
                   {@const sub = tab === x.key && x.subs?.length > 1 ? subOf(p.key, hash) : null}
                   {@const subName = sub && tabLabel(p.key, sub).trim() !== tabLabel(p.key, x).trim() ? tabLabel(p.key, sub) : ''}
+                  <!-- «Eine Ebene» (Noah 06.12.2026): in Auswerten all pages of the lit tab stand nested here, the chips on top are gone on a computer -->
+                  {@const nested = ONE_LEVEL.has(p.key) && tab === x.key && x.chips !== false && x.subs?.length > 1}
+                  {#if nested}
+                    <!-- the first page has the tab's own address and name: the tab row stands for it, so no second «Woche» under «Woche» -->
+                    {@const dupe = (s) => s.href === x.href && tabLabel(p.key, s).trim() === tabLabel(p.key, x).trim()}
+                    {@const onFirst = !sub || dupe(sub)}
+                    <li><a href={x.href} class:parent={!onFirst} class:cur={onFirst} aria-current={onFirst ? 'page' : 'true'} data-sub={x.subs.find(dupe)?.key}>{tabLabel(p.key, x)}</a>
+                      <ul class="subs" data-side-subs={x.key}>
+                        {#each x.subs.filter((s) => !dupe(s)) as s (s.key)}
+                          <li><a class="subnow" class:cur={sub?.key === s.key} href={s.href} aria-current={sub?.key === s.key ? 'page' : undefined} data-side-sub data-sub={s.key}>{tabLabel(p.key, s)}</a></li>
+                        {/each}
+                      </ul>
+                    </li>
+                  {:else}
                   <li><a href={x.href} class:cur={tab === x.key && !subName} class:parent={!!subName} aria-current={tab === x.key ? (subName ? 'true' : 'page') : undefined}>{tabLabel(p.key, x)}</a>{#if subName}<a class="subnow cur" href={sub.href} aria-current="page" data-side-sub>{subName}</a>{/if}</li>
+                  {/if}
                 {/each}
               </ul>
             {/if}
@@ -327,6 +342,11 @@
     padding-left: var(--sp-5, 20px);
     min-height: 32px;
     overflow-wrap: break-word;
+  }
+  .tabs .subs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .tabs a.cur {
     margin-left: -1px;

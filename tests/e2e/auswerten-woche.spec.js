@@ -63,7 +63,8 @@ test('Woche: the sentence, the bars, the recovery and the longest units', async 
 
 test('Woche: the tab is lit and the old pages stay chips beside it', async ({ page, context }) => {
   await open(page, context, '#/auswerten/woche');
-  const chips = page.locator('nav.psubs');
+  // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the tab stand nested in the sidebar, on a phone as chips on top
+  const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])');
   await expect(chips.locator('a[data-sub="woche"]')).toHaveAttribute('aria-current', 'page');
   await expect(chips.locator('a[data-sub="rides"]')).toHaveCount(1);
   await expect(page.locator('[data-page="auswerten-heute"]')).toHaveCount(0);

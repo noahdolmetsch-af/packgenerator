@@ -7,7 +7,7 @@
    * The tab opened last is remembered per place (nav.js keepTab / placeHref). An old address that
    * leads here (#/care, #/review …) says so once, in a small note you can close.
    */
-  import { PLACES, ALL_PLACES, tabOf, tabStep, shownTabs, phoneTabs, setTabOrder, groupTabs } from '../nav.js';
+  import { PLACES, ALL_PLACES, tabOf, tabStep, shownTabs, phoneTabs, setTabOrder, groupTabs, ONE_LEVEL } from '../nav.js';
   import { anp, placeLabel, tabLabel } from '../anpassen.svelte.js'; // «Anpassen» 2a + 3a: hidden tabs and own names
   import { t } from '../i18n.svelte.js';
   import { phone, wide } from '../media.svelte.js';
@@ -214,7 +214,7 @@
   {/if}
 {/if}
 <!-- v0.137.0 (Durchklick DK6): no note about an old address; the old address still leads here -->
-{#if subs.length > 1 && curTab?.chips !== false && !solo}
+{#if subs.length > 1 && curTab?.chips !== false && !solo && !(wide.matches && ONE_LEVEL.has(place))}
   <nav class="psubs noswipe" bind:this={subsEl} aria-label={t('Pages of {place}', { place: curName })} data-subtabs={cur}>
     {#each subs as x (x.key)}
       <a href={hrefOf(x)} aria-current={curSub === x.key ? 'page' : undefined} data-sub={x.key}>{tabLabel(place, x)}{#if x.key === 'inbox' && waiting}<span class="pdot num" aria-label={t('{n} to sort', { n: waiting })}>{waiting}</span>{/if}</a>

@@ -21,7 +21,8 @@ const PAGES = [
 test('OA-1 the tab «Fahrten» of Auswerten has the four pages as chips, and Heatmap opens inside Auswerten', async ({ page, context }) => {
   // «Ganze App neu denken» Schritt 12 (Noah 18.11.2026): the pages of Auswerten are chips under five tabs (before: «Alle n»)
   await open(page, context, '#/trips/rides');
-  const chips = page.locator('nav.psubs');
+  // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the tab stand nested in the sidebar, on a phone as chips on top
+  const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])');
   await expect(chips.locator('a[href="#/gelernt"]')).toHaveCount(1);
   // «Vereinfachen» 2 (Noah 01.12.2026): Heatmap, Neuland and Jahr are chips of the fourth tab «Erreicht»
   await page.goto('./#/flow/milestones');
