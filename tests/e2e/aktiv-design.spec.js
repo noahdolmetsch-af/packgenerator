@@ -52,7 +52,7 @@ test('Aktiv pages: one look, no sideways scroll, no page error', async ({ page, 
   const pages = [
     ['#/flow', T('Active|place')], // «Aktiv neu» (Noah 22.10.2026): Aktiv again; the looking pages are «Auswerten»
     ['#/flow/goals', T('My sports|tab')], // «Ziele» is «Meine Sportarten»
-    ['#/auswerten', T('Today|tab')], // Test «App aus einem Guss»: the big title names the tab (Heute), the place stands in the bars
+    ['#/auswerten', T('Status|tab')], // Test «App aus einem Guss»: the big title names the tab (Stand since 07.12.2026, Noah «1-5a»), the place stands in the bars
     ['#/flow/activity', null],
     ['#/flow/milestones', T('Milestones')],
     ['#/flow/act/meditation/mehr', T('More about meditation')],

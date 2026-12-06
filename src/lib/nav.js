@@ -458,7 +458,7 @@ const ANALYSIS_PAGES = {
   // «Fragen» (Plan 4a, Noah 08.11.2026 «D b»): the first tab; it stands before «Overview», whose address also starts with #/auswerten
   fragen: { label: 'Questions|tab', href: '#/auswerten/fragen', match: (h) => /^#\/auswerten\/fragen(\/|\?|$)/.test(h) || FROM_FRAGEN.test(h) },
   // «Auswerten neu» (Noah 24.11.2026 «1b 2a 3b 4a 5a»): «Heute» is the new start at #/auswerten; the old overview moved, unchanged, to #/auswerten/uebersicht
-  heute: { label: 'Today|tab', href: '#/auswerten', match: (h) => /^#\/auswerten(\?|$)/.test(h) },
+  heute: { label: 'Status|tab', href: '#/auswerten', match: (h) => /^#\/auswerten(\?|$)/.test(h) },
   // «Auswerten neu» Teil 2: «Woche» (what you did and how you recovered, per week, month or year) is the first chip of the tab «Woche»
   woche: { label: 'Week|tab', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) },
   // «Auswerten neu» Teil 3: «Verlauf» (your values over time, your normal over the years, what your data shows) is the first chip of the tab «Verlauf»
@@ -603,7 +603,7 @@ export const PLACE_TABS = {
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
-    { key: 'start', label: 'Today|tab', subs: ['heute', 'fragen', 'start'] },
+    { key: 'start', label: 'Status|tab', subs: ['heute', 'fragen', 'start'] },
     // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is the fourth tab; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
     { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned'] },
     { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'weiss', 'ideen', 'analyse'] },
