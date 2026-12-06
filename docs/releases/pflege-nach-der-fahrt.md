@@ -1,6 +1,6 @@
 # Pflege nach der Fahrt
 
-PR folgt · 06.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Bereich Velos und Material verbessern», Velos 5a)
+PR 2105 · 06.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Bereich Velos und Material verbessern», Velos 5a)
 
 ## Was ist neu
 - Auf der Tour-Seite steht in der Übersicht, unter den Zahlen und der Karte, bei einer Tour der letzten zwei Wochen die ruhige Zeile «Danach fürs Velo». Sie sagt, was das Velo brauchen kann: nach einer **nassen** Fahrt Kette trocknen und ölen, nach einer **schmutzigen** das Velo waschen und die Kette reinigen und ölen, nach einer **langen** die Kette ölen und Reifen und Schrauben ansehen.
