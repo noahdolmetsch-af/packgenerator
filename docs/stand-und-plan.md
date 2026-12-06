@@ -10,7 +10,7 @@ Schnappschuss vom **6. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Sch
 
 ## 1. Offene Änderungen (PRs) am 06.12.2026
 
-Stand: 06.12., Sonntag nachmittags (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem 29.11. sind **über 230 Änderungen online** gegangen. Die beiden PRs vom 29.11. (#1871, #1708) sind erledigt. Einzelheiten je PR stehen in `docs/releases/`.
+Stand: 06.12., Sonntag abends (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem 29.11. sind **235 Änderungen online** gegangen. Die beiden PRs vom 29.11. (#1871, #1708) sind erledigt. Einzelheiten je PR stehen in `docs/releases/`.
 
 **Am 6.12. online gegangen:**
 
@@ -24,10 +24,18 @@ Stand: 06.12., Sonntag nachmittags (Zürich). Welche PRs gerade in der Prüfung 
 | #2101 | Was mir gut tut: geordnet, kürzer, ehrlicher |
 | #2102, #2104 | Regeln: Vision «selbsterklärende App» als Prüfregel; Kurzfassung der Regeln |
 | #2106 | Auswerten › Analyse: eine Reihe statt zwei |
+| #2103 | Die App lernt selbst: «Stimmt nicht» wirkt überall, «Hat gepasst», Velo-Gewohnheit, Erinnerungszeit, Mengen |
+| #2105 | Pflege nach der Fahrt: ruhige Zeile auf der Tour-Seite (nass, schmutzig, lang) |
+| #2108 | Zurück landet an derselben Stelle (Links, Orte, aufgeklappte Teile) |
+| #2110 | Ältere eindeutige Uhr-Trainings zählen einmal von selbst, mit Meldung und «Zurücknehmen» |
+| #2111, #2118, #2120 | Platz: Heute am Computer, Touren am Handy, Velos am Computer, Ich › Aufs Handy |
+| #2112 | Favoriten verlässlich: neuer Favorit zuoberst, eine gemeinsame Liste |
+| #2113 | Challenge «Draussen»: 60 Minuten als Voreinstellung |
+| #2123 | Eine Wochenrechnung: Training, Wochenplan, Meine Woche und Ziele nennen dieselbe Woche |
 
 **Was gerade in der Prüfung ist,** ändert sich im Minutentakt und steht nur auf GitHub (Pull requests); hier steht es absichtlich nicht.
 
-**Nachtlauf:** Der Lauf vom 6.12. um 05:24 UTC war rot; die Reste hat #2095 (Rennplanung-Zeilen, Zahlen-Wächter) behoben. Ob die nächste Nacht grün ist, zeigt die Morgenmeldung. Die Wackelliste wird aufgeräumt, sobald drei echte Nächte in Folge grün waren.
+**Nachtlauf:** Der Lauf von Hand vom 6.12. um 05:24 UTC war rot; die Reste hat #2095 (Rennplanung-Zeilen, Zahlen-Wächter) behoben. Die «Volle Prüfung» war danach dreimal grün (6.12. 02:19, 13:57 und 15:59 UTC). Offen bleibt der **Nacht-Rundgang**: er ist seit dem 30.11. jede Nacht rot, weil im Test «Langes Wort» (Computer, 1440 px) eine Seite mit einem sehr langen Wort breiter als der Bildschirm wird. Die Wackelliste wird aufgeräumt, sobald drei echte Nächte in Folge grün waren.
 
 **Arbeitsweise:** Die geltenden Regeln stehen in `docs/regeln.md` (am 6.12. gekürzt, #2104). Seit dem 6.12. nachmittags gehen fertige, grüne PRs sofort online, es gibt keine festen Merge-Züge mehr (Noah).
 
@@ -37,7 +45,7 @@ Stand: 06.12., Sonntag nachmittags (Zürich). Welche PRs gerade in der Prüfung 
 
 Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wartet), **beschlossen** (du hast ja gesagt, noch nicht gebaut), **Idee** (gesammelt, nicht entschieden). Quelle der Beschlüsse sind deine Antworten («1a 2b …») in den Threads; die Ordner `notes/…` im Projektordner enthalten die Einzelheiten.
 
-### 2.0b Seit dem 29.11. dazugekommen (online, über 230 Änderungen)
+### 2.0b Seit dem 29.11. dazugekommen (online, 235 Änderungen)
 
 - **Challenges** (Noah «1-5a» 03.12.): Chip «Draussen x/y» unter dem Gruss, Zeile «Tag x von y», Meilenstein-Zeilen, «Heute nur 30 Min», Erinnerung gleich beim Start, ein Draussen-Wert (#2047); «Draussen» als eigene Reihe in Zusammenhänge (#2058). Das Tagesziel steht bei dir auf 60 Min.
 - **Heute ruhiger:** am Handy dünne Frage, Abhaken oben, ein «Nicht jetzt», jeder Haken nur einmal (#2092); Körper-Zeile mit «Nicht jetzt» (#2050); am Computer engere Abstände (#2061, #2068 auch für Favoriten, Woche, Touren).
@@ -189,7 +197,7 @@ Foto-KI für Material, Live-Sync über Drive, fremde Einbettungen (nur Links), P
 ## 3. Was auf dich wartet (höchstens die wichtigsten)
 
 1. **Nichts zum Freigeben:** die PRs in der Prüfung haben dein «ok» und gehen bei Grün von selbst online. «Ändern» im Thread stoppt einen PR.
-2. **Offene Fragen an dich:** Velos «Pflege nach der Fahrt» (5 Fragen; eine erste ruhige Zeile ist als #2105 unterwegs); Analyse: Chips und Reiter zu einer Ebene (#2106 hat die Reihe schon vereinfacht) Der Wochenplan-Thread hatte am 4.12. drei Fragen (Meditations-Haken, Schreibweise der Stunden, Länge von Training › Woche); im Thread prüfen, ob sie noch offen sind.
+2. **Offene Fragen an dich:** Velos «Pflege nach der Fahrt» (5 Fragen; eine erste ruhige Zeile ist mit #2105 online); Analyse: Chips und Reiter zu einer Ebene (#2106 hat die Reihe schon vereinfacht) Der Wochenplan-Thread hatte am 4.12. drei Fragen (Meditations-Haken, Schreibweise der Stunden, Länge von Training › Woche); im Thread prüfen, ob sie noch offen sind.
 3. **Auf der echten Seite prüfen:** die 43 Links unter Inspiration › «Vorschläge der App» antippen (kaputte melden); «Ziele im Blick» ist online: der Knopf «Jahr von Fitbit laden» (nur mit deiner echten Fitbit-Verbindung prüfbar).
 4. **Kurs-Check** im Wochenbrief: eine a/b-Frage.
 

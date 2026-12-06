@@ -172,6 +172,25 @@
     flex-wrap: wrap;
     gap: var(--sp-2);
   }
+  /* «Handy-Dichte» (Noah «1-5a» 06.12.2026): on a phone the filter chips stand in ONE row that scrolls sideways, instead of wrapping into
+     rows that end at half the width (the Handy-Dichte-Wächter counts those as half-empty); on a computer they wrap as before */
+  @media (max-width: 700px) {
+    .fl-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--sp-1));
+      padding-inline: var(--sp-1);
+    }
+    .fl-chips::-webkit-scrollbar {
+      display: none;
+    }
+    .fl-chip {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
   .fl-chip {
     display: inline-flex;
     align-items: center;
