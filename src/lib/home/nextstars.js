@@ -7,6 +7,7 @@ import { msContext, TUNE_KEY, REWARD_KEY, rewardOf } from '../flowms.js';
 import { actList } from '../flow/starcheck.js';
 import { CHALLENGES_KEY, challengesOf } from '../challenge.js';
 import { WEEK_KEY } from './weekstars.js';
+import { readAll } from '../sharedread.js';
 
 export const HIDE_KEY = 'homeNextStars';
 /** How many rows Heute shows. */
@@ -38,7 +39,7 @@ export function nextStars(acts, ctx, stored, tune = {}, n = SHOWN) {
 export async function readNextStars(db, today) {
   const [acts, log, sessions, rows, sets] = await Promise.all([
     db.flowActs.toArray(),
-    db.flowLog.toArray(),
+    readAll(db, 'flowLog'),
     db.flowSessions.toArray(),
     db.flowStars.toArray(),
     db.settings.where('key').anyOf([TUNE_KEY, CHALLENGES_KEY, REWARD_KEY, HIDE_KEY, WEEK_KEY]).toArray(),

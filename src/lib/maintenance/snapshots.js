@@ -8,7 +8,7 @@
  */
 import Dexie from 'dexie';
 import { TEST_MODE, TEST_SNAP_DB } from '../testmodus.js';
-import { buildBackup, restoreBackup, countRows } from '../backup.js';
+import { buildBackup, backupHeader, restoreBackup, countRows } from '../backup.js';
 import { readMaint } from './settings.js';
 import { DATA_TABLES, DEVICE_SETTINGS } from '../db.js';
 
@@ -78,12 +78,62 @@ export async function pruneNow(sdb) {
   return drop.length;
 }
 
-/** Keep a copy of the data now. kind: 'update' (before an update), 'restore' (before going back) or 'import' (before an import). */
-export async function takeSnapshot(db, sdb, { version, to = null, kind = 'update', now = new Date() }) {
-  const data = await buildBackup(db);
-  const entry = { at: now.toISOString(), version: version ?? null, to, kind, rows: rowsOf(data) };
-  const id = await sdb.snaps.add({ ...entry, data });
-  await sdb.meta.put({ key: HEAD + id, value: headOf({ ...entry, id }) });
+/**
+ * The copy made by a worker («Tempo», snapcopy.js): the main thread only gives the order and answers once for the header. Resolves
+ * with { id, rows }, or rejects when there is no worker, or it fails (the caller then copies on its own).
+ */
+const WORKER_MAX_MS = 180_000; // a worker that neither answers nor fails must not hold up the start for ever: then the copy is made here
+async function copyInWorker(db, sdb, entry) {
+  if (typeof Worker === 'undefined') throw new Error('no worker');
+  await sdb.open(); // the store must be there before the worker writes into it
+  const worker = new Worker(new URL('./snapwork.js', import.meta.url), { type: 'module' });
+  let timer = null;
+  try {
+    return await new Promise((ok, no) => {
+      timer = setTimeout(() => no(new Error('worker took too long')), WORKER_MAX_MS);
+      worker.onerror = (e) => no(new Error(e?.message || 'worker failed'));
+      worker.onmessage = async (ev) => {
+        const m = ev.data;
+        if (m?.need === 'header') {
+          try {
+            worker.postMessage({ header: await backupHeader(db) });
+          } catch (err) {
+            no(err);
+          }
+        } else if (m?.ok) ok(m);
+        else no(new Error(m?.error || 'worker failed'));
+      };
+      worker.postMessage({ dbName: db.name, snapName: sdb.name, tables: DATA_TABLES, deviceSettings: DEVICE_SETTINGS, entry });
+    });
+  } finally {
+    clearTimeout(timer);
+    worker.terminate();
+  }
+}
+
+/**
+ * Keep a copy of the data now. kind: 'update' (before an update), 'restore' (before going back) or 'import' (before an import).
+ * background: the copy before an update is made by a worker, so the first start after an update is not blocked (measured on the phone:
+ * 5 s of blocked page less); where there is no worker, or it fails, the copy is made here as before.
+ */
+export async function takeSnapshot(db, sdb, { version, to = null, kind = 'update', now = new Date(), background = false }) {
+  let id = null;
+  let rows = 0;
+  const entry = { at: now.toISOString(), version: version ?? null, to, kind };
+  if (background) {
+    try {
+      ({ id, rows } = await copyInWorker(db, sdb, entry));
+    } catch (err) {
+      console.warn('snapshot worker', err?.message ?? err);
+      id = null;
+    }
+  }
+  if (id == null) {
+    const data = await buildBackup(db);
+    rows = rowsOf(data);
+    id = await sdb.snaps.add({ ...entry, rows, data });
+  }
+  await sdb.meta.put({ key: HEAD + id, value: headOf({ ...entry, rows, id }) });
   await pruneNow(sdb);
   return id;
 }
@@ -138,7 +188,7 @@ export async function snapshotOnStart(db, { sdb = snapDb(), current, seen = null
   if (last && last !== current) {
     const { snap } = await readMaint(db);
     if (shouldSnapshot({ last, current, hasData: await hasDataIn(db), on: snap })) {
-      await takeSnapshot(db, sdb, { version: last, to: current, kind: 'update', now });
+      await takeSnapshot(db, sdb, { version: last, to: current, kind: 'update', now, background: true });
       made = true;
     }
   }

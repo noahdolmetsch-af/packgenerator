@@ -13,14 +13,15 @@ import { SETS_KEY } from '../sets.js';
 import { LAST_BACKUP } from '../backup.js';
 import { demoState } from '../demo.js';
 import { standalone } from '../install.js';
+import { readAll } from '../sharedread.js';
 
 /** Everything the used marks need (for a liveQuery). */
 export async function featureData() {
   const [trips, items, bikes, visits, debriefs, notesN, setting, file, folder, demo, counts] = await Promise.all([
-    db.trips.toArray(),
+    readAll(db, 'trips'),
     db.items.toArray(),
     db.bikes.toArray(),
-    db.visits.toArray(),
+    readAll(db, 'visits'),
     db.debriefs.toArray(),
     db.notes.count(),
     db.settings.bulkGet([TIPS_KEY, HOME_PLACE, PACE_KEY, TEMPLATES_KEY, SETS_KEY]),

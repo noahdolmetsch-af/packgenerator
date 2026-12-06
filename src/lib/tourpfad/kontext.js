@@ -12,6 +12,7 @@
  */
 import { bikeCare } from '../readiness.js';
 import { tripOwnOf } from '../fuel.js';
+import { readAll } from '../sharedread.js';
 
 /** The form of the body as the path knows it: from the readiness level of the day, null without data. */
 export function formOf(ready) {
@@ -48,8 +49,8 @@ export async function loadTourExtra(trip, today) {
     const [rides, bike, tasks, visits, form] = await Promise.all([
       db.rides.toArray(),
       trip.bikeId ? db.bikes.get(trip.bikeId) : null,
-      db.maintenance.toArray(),
-      db.visits.toArray(),
+      readAll(db, 'maintenance'),
+      readAll(db, 'visits'),
       import('../form-data.js').then((m) => m.loadForm(today)).catch(() => null),
     ]);
     return tourExtra({ trip, today, rides, bike, tasks, visits, ready: form?.ready ?? null });

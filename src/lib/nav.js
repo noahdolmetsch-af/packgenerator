@@ -434,6 +434,8 @@ const FLOW_PAGES = {
   training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans)(\/|\?|$)/.test(h) },
   // the old start of Aktiv: tick off, this week, the rings; the week page and the Wochenrückblick open from it
   flowhome: { label: 'Tick off today', href: '#/flow', match: (h) => /^#\/flow(\/week|\/review)?\/?$/.test(h.split('?')[0]) },
+  // «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): the overview over all goals, a chip of the tab «Training» (a fifth tab would push «Alltag» under «Mehr» on the phone)
+  ziele: { label: 'Goals|tab', href: '#/flow/ziele', match: (h) => /^#\/flow\/ziele(\/|\?|$)/.test(h) },
   wochenplan: { label: 'Weekly plan', href: '#/flow/wochenplan', match: (h) => /^#\/flow\/wochenplan(\/|\?|$)/.test(h) },
   // Noah «4a» (Runde 2): «Ziele», «Aktivität» and «Sportarten» are one list; every sport has its page. Meditation is a sport too (Runde 3 «1b»).
   // «Neue Ordnung» V4b2 (Noah 21.11.2026 «V4 ok», Meditation nach «Alltag»): the Meditation pages are a chip of «Alltag»; the other sports stay here
@@ -462,7 +464,8 @@ const ANALYSIS_PAGES = {
   verlauf: { label: 'Course|tab', href: '#/auswerten/verlauf', match: (h) => /^#\/auswerten\/verlauf(\/|\?|$)/.test(h) },
   start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf)/.test(h) },
   // Analyse PR 1 (Noah 27.10.2026 «1a»): every value as a tile, also behind «Mehr» on Heute
-  analyse: { label: 'Analyse|page', href: '#/auswerten/analyse', match: (h) => /^#\/auswerten\/analyse(\/|\?|$)/.test(h) },
+  // `solo`: the page has its own row of parts (Analyse: Übersicht, Diagramm …), so the row of sister pages is not shown above it: one row, not two (Noah «Ja, eine Ebene» 06.12.2026)
+  analyse: { label: 'Analyse|page', href: '#/auswerten/analyse', match: (h) => /^#\/auswerten\/analyse(\/|\?|$)/.test(h), solo: (h) => !/^#\/auswerten\/analyse\/[^?#]/.test(h) },
   form: { label: 'Form|tab', href: '#/flow/form', match: (h) => /^#\/flow\/form(\/|\?|$)/.test(h) },
   body: { label: 'Body values', href: '#/flow/stats/hr', match: (h) => /^#\/flow\/stats(\/|\?|$)/.test(h) },
   // Gesamttest 20.10.2026 B3: the Strava activities, tab «Fahrten»; same address
@@ -551,7 +554,7 @@ export const PLACE_TABS = {
   week: [
     { key: 'week', label: 'Week|tab', subs: ['week', 'day', 'agenda'] },
     // Rahmen-Chips (Noah 24.11.2026 «1-5a»): «Tick off today» is the first chip, the tab still opens on «Training»
-    { key: 'training', label: 'Training|tab', subs: ['flowhome', 'training', 'wochenplan', 'sports', 'rest'], home: 'training' },
+    { key: 'training', label: 'Training|tab', subs: ['flowhome', 'training', 'ziele', 'wochenplan', 'sports', 'rest'], home: 'training' },
     // «Vereinfachen» 3 (Noah 01.12.2026 «1-9»): the Inbox is the one door for writing something down, so it is the first chip and where the tab opens; Mail is a line in the Inbox, no chip (its address stays)
     { key: 'notes', label: 'Notes|tab', subs: ['inbox', 'notes', 'remember', 'tagebuch'] },
     { key: 'alltag', label: 'Everyday|tab', subs: ['alltag', 'meditation', 'frei', 'impulse', 'compass', 'links'] },

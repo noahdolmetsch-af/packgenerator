@@ -69,9 +69,13 @@ export function formSeries(loads, from, to, warm = 120) {
   return out;
 }
 
+// «Tempo» (Noah «1a-5a» 05.12.2026): sorted as numbers without a compare function (a typed array sorts by value): the same median, four times
+// faster. The readiness of a whole span asks for it three times per day over 365 days: on the phone the page Analyse stood 1.2 s in it.
 const median = (vals) => {
-  const s = vals.filter((v) => fin(v) != null).sort((a, b) => a - b);
-  if (s.length < 7) return null;
+  const t = [];
+  for (const v of vals) if (fin(v) != null) t.push(v);
+  if (t.length < 7) return null;
+  const s = Float64Array.from(t).sort();
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };

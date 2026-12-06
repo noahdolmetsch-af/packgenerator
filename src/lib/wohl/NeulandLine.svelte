@@ -29,7 +29,7 @@
 </script>
 
 {#if list.length}
-  <a class="nl" href="#/me/wohl" data-neuland-line>
+  <a class="nl" href="#/me/wohl?offen=jahr" data-neuland-line>
     <Compass size={16} aria-hidden="true" />
     <span>{tn(list.length, 'Neuland {year}: {n} new place or thing', 'Neuland {year}: {n} new places and things', { year })} · {list.slice(0, 3).map((x) => x.name).join(', ')}</span>
   </a>

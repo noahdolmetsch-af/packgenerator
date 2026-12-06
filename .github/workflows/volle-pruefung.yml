@@ -408,12 +408,18 @@ jobs:
           at=$(gh run list --workflow nacht.yml --status completed --limit 1 --json updatedAt --jq '.[0].updatedAt // empty' || true)
           RUNDGANG_ALTER_H=''
           [ -n "$at" ] && RUNDGANG_ALTER_H=$(( ($(date -u +%s) - $(date -u -d "$at" +%s)) / 3600 ))
-          export DATUM RUNDGANG RUNDGANG_ALTER_H
-          title=$(node scripts/nacht-meldung.mjs titel)
-          node scripts/nacht-meldung.mjs text > meldung.md
-          { echo '### Morgenmeldung'; echo; cat meldung.md; } >> "$GITHUB_STEP_SUMMARY"
+          # 05.12.2026 (Noah «1a 2a 3a», 3a): the line «Seit N Nächten nicht grün». The body of the issue keeps the start of the red series
+          # hidden (<!-- rot-seit: SECONDS -->); a green night writes none.
           gh label create "$MLABEL" --color 0E8A16 --description 'Stand der letzten Nacht, wird jede Nacht überschrieben (kein Kommentar, keine Mail)' 2>/dev/null || true
           num=$(gh issue list --label "$MLABEL" --state open --json number --jq '.[0].number // empty')
+          ROT_SEIT=''
+          [ -n "$num" ] && ROT_SEIT=$(gh issue view "$num" --json body --jq .body | grep -o 'rot-seit: [0-9]*' | grep -o '[0-9]*$' | head -1 || true)
+          JETZT=$(date -u +%s)
+          export DATUM RUNDGANG RUNDGANG_ALTER_H ROT_SEIT JETZT
+          title=$(node scripts/nacht-meldung.mjs titel)
+          node scripts/nacht-meldung.mjs text > meldung.md
+          node scripts/nacht-meldung.mjs marker >> meldung.md
+          { echo '### Morgenmeldung'; echo; cat meldung.md; } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$num" ]; then
             gh issue edit "$num" --title "$title" --body-file meldung.md
           else
