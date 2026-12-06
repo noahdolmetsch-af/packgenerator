@@ -391,7 +391,7 @@
   <Verteilung {jr} {basis} {goldChf} />
 {/if}
 
-<p class="muted small hinweis" data-hinweis>{t('Only what you wrote down and the prices of the day before. Nothing here predicts a price and nothing is investment advice. Everything stays on your devices.')}</p>
+<p class="muted small hinweis" data-hinweis>{t('Only what you wrote down and the prices of the day before. No forecast, no investment advice. Everything stays on your devices.')}</p>
 
 {#if depotEdit}
   <DepotSheet depot={depotEdit.depot ?? null} onsave={saveDepot} onclose={() => (depotEdit = null)} />
