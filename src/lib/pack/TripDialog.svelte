@@ -44,6 +44,7 @@
   import '../ui/daumen.css'; // FE1: Save stays at the bottom edge of the window on a phone
   import { tourBike, tourBikeId, standardBike, setTourBike, TOUR_BIKE } from '../tourbike.svelte.js';
   import { routeFields } from '../routen/sportroutes.js';
+  import { tripFromRoute } from '../skivorschlaege/regeln.js'; // «Welcher Berg?» (Noah 05.12.2026 «1-5a»): the ski route becomes the trip's route
   import TourBikeAsk from '../bikes/TourBikeAsk.svelte';
   import BikeOrderSheet from '../bikes/BikeOrderSheet.svelte';
   import '../bikes/standardvelo.css';
@@ -175,6 +176,8 @@
   let routeOpen = $state(false); // «Find a route» (Noah 30.11.2026 «1a»)
   // Neue Tour (Noah 05.12.2026 «3a»): «Take this route» fills the window, «Create trip» then builds the trip with the route.
   let pickedRoute = $state.raw(null);
+  // Skitouren: the route that «Suggestion in a minute» takes when no mountain was chosen (SkiRouten.svelte tells the first row)
+  let firstSki = $state.raw(null);
   function takeRoute(c) {
     pickedRoute = c;
     if (c.name) (draft.title = c.name.slice(0, 80)), (autoName = false);
@@ -214,10 +217,12 @@
   let sport = $state(isSport(sportForArea(area)) ? sportForArea(area) : null);
   /** A sport chip: its area follows; a bike sport brings its own standard bike (2a, below). */
   function pickSport(key) {
+    if ((key === 'ski') !== (sport === 'ski')) pickedRoute = null; // a mountain is no route for a bike, a bike route none for a mountain
     sport = key;
     area = areaOf(key);
   }
   function pickArea(key) {
+    if (sport === 'ski') pickedRoute = null;
     sport = null;
     area = key;
   }
@@ -597,8 +602,14 @@
   /** v0.39.0 (AP28): a new trip without a bike: from a template of this area, a copy of the last one, or the area's items. */
   function packTrip(readyStandard, now) {
     const snap = $state.snapshot(draft);
-    if (chosenTpl) return withSport(tripFromTemplate(snap, $state.snapshot(chosenTpl), items, now ?? Date.now(), $state.snapshot(setsValue)));
-    return withSport(newPackTrip({ ...snap, domain: area, readyStandard }, start === 'standard' ? [] : start === 'history' && hist ? [hist] : trips, items, now ?? Date.now()));
+    if (chosenTpl) return withSkiRoute(withSport(tripFromTemplate(snap, $state.snapshot(chosenTpl), items, now ?? Date.now(), $state.snapshot(setsValue))));
+    return withSkiRoute(withSport(newPackTrip({ ...snap, domain: area, readyStandard }, start === 'standard' ? [] : start === 'history' && hist ? [hist] : trips, items, now ?? Date.now())));
+  }
+  // Skitouren (Noah 05.12.2026 «1-5a»): the chosen mountain brings its route and the ski fields (peak, climb, heights) into the trip, as «Plan as a
+  // ski tour» does; «Suggestion in a minute» without a choice takes the first route of the block.
+  function withSkiRoute(nt) {
+    const r = sport === 'ski' ? (pickedRoute?.skiRoute ?? (wantSuggest && !pickedRoute ? firstSki : null)) : null;
+    return r ? tripFromRoute($state.snapshot(r), nt, nt.startDate || null) : nt;
   }
 
   // «Rückmeldungen» (Noah 19.10.2026 «2a»): «Save», ✕, back and Escape say what was saved; a second tap
@@ -972,6 +983,9 @@
     <!-- Neue Tour (Noah 05.12.2026 «1a 2a 3a 4a 5a»): the sport first, then the route that fits it (the same block for every sport), then the intention. -->
     {#if isNew && byBike}
       {#await import('../routen/VeloRouten.svelte') then m}<m.default trips={allTrips} sport={sport ?? 'cycling'} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfull={() => (routeOpen = true)} onleave={() => dialog?.close()} />{:catch}{/await}
+    {/if}
+    {#if isNew && sport === 'ski'}
+      {#await import('../skivorschlaege/SkiRouten.svelte') then m}<m.default day={draft.startDate} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfirst={(r) => (firstSki = r)} onleave={() => dialog?.close()} />{:catch}{/await}
     {/if}
     {#if isNew && byBike}<IntentStep onapply={fromIntent} />{/if}
     {#if isNew && byBike && lastRidden && start !== 'last'}
