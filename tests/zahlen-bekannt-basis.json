@@ -3,15 +3,10 @@
   "bekannt": [
     "erledigt-einheiten-kopf",
     "erledigt-einheiten-woche",
-    "erledigt-zeit-training",
     "erledigt-zeit-woche",
-    "fehlt-training",
-    "fehlt-ziele",
     "geplant-woche",
-    "geplant-wochenplan",
     "hfv-anteil",
     "meilenstein-stunden",
-    "plan-einheiten-ziele",
     "schlaf-minuten",
     "touren-bewertet-tourenbuch",
     "touren-warten-tourenbuch"
