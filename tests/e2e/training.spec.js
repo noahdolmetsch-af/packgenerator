@@ -69,7 +69,7 @@ async function start(page, context, server) {
   await expect(page.getByRole('heading', { level: 1, name: 'Alle Fahrten geholt' })).toBeVisible();
 }
 
-test('Training: the tile «Letzte Aktivität», every activity with its zones, one activity, own zones', async ({ page, context, baseURL }, info) => {
+test('Training: the card Last activity on Heute, every activity with its zones, one activity, own zones', async ({ page, context, baseURL }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const server = { log: [], app: baseURL };
@@ -79,17 +79,22 @@ test('Training: the tile «Letzte Aktivität», every activity with its zones, o
   expect(server.log.filter((x) => x.step === 'zones').length).toBe(1);
   expect(server.log.filter((x) => x.step === 'detail').map((x) => x.id)).toEqual(['2001', '2002', '2004', '2003']);
 
-  // TR1: on Today the newest activity, its numbers and its zones
+  // TR1: on Today, at the top, the newest activity (card «Letzte Aktivität», since 06.12.2026), its numbers and its zones
   await page.goto('./#/');
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText('Letzte Aktivität');
+  await expect(card).toContainText(`${P}Abendrunde`);
+  await expect(card).toContainText(`Gestern 17:05 · ${P}Gravel Blau`);
+  await expect(card.locator('[data-letzte-values]')).toContainText('1:42');
+  await expect(card.locator('[data-letzte-values]')).toContainText('42.3');
+  await expect(card.locator('[data-letzte-values]')).toContainText('680');
+  await expect(card.locator('[data-letzte-values]')).toContainText('138');
+  await expect(card.locator('[data-zones]')).toHaveAttribute('aria-label', /Z1 10 Min, Z2 30 Min, Z3 15 Min, Z4 5 Min, Z5 1 Min/);
+  await expect(card).toContainText('Die meiste Zeit in Zone 2 Grundlage');
+  await expect(card.locator('[data-letzte-list]')).toHaveAttribute('href', '#/flow/training?view=list');
+  // the tile «Strava» (under «Mehr») no longer draws the activity a second time: it keeps the fetch and the way to the Strava page
   const tile = page.locator('[data-section="strava"]');
-  await expect(tile).toContainText('Letzte Aktivität');
-  await expect(tile).toContainText(`${P}Abendrunde`);
-  await expect(tile).toContainText(`Gestern 17:05 · ${P}Gravel Blau · Grundlage`);
-  await expect(tile.locator('.vals')).toContainText('1:42');
-  await expect(tile.locator('.vals')).toContainText('42.3');
-  await expect(tile.locator('.vals')).toContainText('680');
-  await expect(tile.locator('.vals')).toContainText('138');
-  await expect(tile.locator('[data-zones]')).toHaveAttribute('aria-label', /Z1 10 Min, Z2 30 Min, Z3 15 Min, Z4 5 Min, Z5 1 Min/);
+  await expect(tile.locator('[data-last-activity]')).toHaveCount(0);
   await expect(tile.locator('[data-strava-page]')).toHaveAttribute('href', '#/bikes?tab=care&view=strava');
   await shot(page, info, 'TR1');
   // release analysis P2: after a fetch with new rides the km per bike stay under the activity (a fictional last fetch)
@@ -104,10 +109,11 @@ test('Training: the tile «Letzte Aktivität», every activity with its zones, o
   }), { at: new Date().toISOString(), n: 3, km: 118.4, perBike: { [`${P}gb`]: { km: 80.2 } }, counts: {}, assigned: 3, check: 0, changes: 0 });
   await page.reload();
   await ready(page);
-  await expect(tile.locator('[data-fetch-km]')).toHaveText(`+118 km · ${P}Gravel Blau +80`);
+  await expect(tile).toContainText('+118 km');
+  await expect(tile.locator('[data-fetch-km]')).toHaveText(`${P}Gravel Blau +80`);
 
-  // TR3: a tap opens the activity
-  await tile.locator('[data-last-activity]').click();
+  // TR3: a tap on «Alle Auswertungen» opens the activity
+  await card.locator('[data-letzte-main]').click();
   await expect(page.getByRole('heading', { level: 1, name: `${P}Abendrunde` })).toBeVisible();
   const values = page.locator('[data-section="values"]');
   await expect(values.locator('[data-val="moving"]')).toContainText('1:42');
