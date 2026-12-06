@@ -69,6 +69,7 @@ let upAt = 0;
 let current = null; // the address whose position is being kept now (null: not now, e.g. while a position is restored)
 let raf = 0;
 let cancelRestore = null;
+const restoring = () => !!cancelRestore;
 
 /**
  * The page got shorter and the browser moved the position up with it: that is no place the person chose. It happens when the page below
@@ -203,7 +204,7 @@ export function arrivePage(hash, back) {
   hash = keyOf(hash);
   back = back || upValid(upAt, Date.now());
   upAt = 0;
-  if (back) restoreUi(hash);
+  if (back) restoreUi(hash, restoring);
   else forgetUi(hash);
   const y = back ? mem[hash] ?? 0 : 0;
   const h = back ? hmem[hash] ?? 0 : 0;

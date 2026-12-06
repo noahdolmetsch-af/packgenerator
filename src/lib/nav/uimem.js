@@ -1,9 +1,11 @@
 /**
- * «Zurück» keeps more than the place (Noah 06.12.2026 «2a», thread «Sichtbares Neuladen und Scroll-Sprünge beheben»):
- * Folds (<details>) the person opened or closed on a page are as they were after «Zurück» (same address, this device only).
+ * «Zurück» keeps more than the place (Noah 06.12.2026 «2a» and «3a», thread «Sichtbares Neuladen und Scroll-Sprünge beheben»):
+ *  - folds (<details>) the person opened or closed on a page are as they were after «Zurück» (same address, this device only),
+ *  - the card or link the person opened last glows for a moment after «Zurück» (the same ring as «Link auf den Abschnitt»,
+ *    but it never scrolls), so it is clear where one was.
  * Reiter and filters that stand in the address come back with the address itself; this file adds what the address does not hold.
  * Menus (class «more», «list-menu») are left out: a menu that opened a page must not pop open again.
- * scrollmem.js calls trackUi/forgetUi/restoreUi; every part that touches the page is guarded (a page without them stays as it was).
+ * scrollmem.js calls remember/forget/restore; every part that touches the page is guarded (a page without them stays as it was).
  */
 const KEY = 'pg.uimem';
 const MAX = 40;
@@ -49,7 +51,7 @@ function snapshotFolds() {
 }
 
 let installed = false;
-/** Start watching the folds of the page (call once). Returns a function that stops it. */
+/** Start watching (call once, with the page's address key reader). */
 export function trackUi() {
   if (installed || typeof document === 'undefined') return () => {};
   installed = true;
@@ -60,10 +62,23 @@ export function trackUi() {
     mem = trimEntries(mem);
     write();
   };
+  const onClick = (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target?.closest?.('main a[href^="#/"]');
+    if (!a || a.closest(SKIP)) return;
+    const href = a.getAttribute('href');
+    const same = [...document.querySelectorAll('main a[href]')].filter((x) => x.getAttribute('href') === href);
+    const h = location.hash || '#/';
+    mem[h] = { ...(mem[h] ?? {}), l: { href, n: Math.max(0, same.indexOf(a)) } };
+    mem = trimEntries(mem);
+    write();
+  };
   document.addEventListener('toggle', onToggle, true);
+  document.addEventListener('click', onClick, true);
   return () => {
     installed = false;
     document.removeEventListener('toggle', onToggle, true);
+    document.removeEventListener('click', onClick, true);
   };
 }
 
@@ -76,14 +91,39 @@ export function forgetUi(hash) {
 }
 
 /**
- * A page is shown again (Back, a link up): put the folds back while it builds up (once per fold, so a tap of the person is never undone).
+ * The ring of «Link auf den Abschnitt» (src/lib/know/spot.js), but without scrolling: the place must stay exactly where it was put back.
+ * Without motion (the device asks for less) the ring just stands for the same time.
  */
-export function restoreUi(hash) {
+const GLOW_MS = 2400;
+function glow(el) {
+  el.dataset.zurueckOn = '1';
+  const ring = '0 0 0 4px color-mix(in srgb, var(--accent, #276a43) 55%, transparent)';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const done = () => delete el.dataset.zurueckOn;
+  if (calm || !el.animate) {
+    const old = el.style.boxShadow;
+    el.style.boxShadow = ring;
+    setTimeout(() => {
+      el.style.boxShadow = old;
+      done();
+    }, GLOW_MS);
+    return;
+  }
+  const keys = [{ boxShadow: '0 0 0 0 transparent' }, { boxShadow: ring, offset: 0.25 }, { boxShadow: ring, offset: 0.75 }, { boxShadow: '0 0 0 0 transparent' }];
+  el.animate(keys, { duration: GLOW_MS / 2, iterations: 2 }).finished.then(done, done);
+}
+
+/**
+ * A page is shown again (Back, a link up): put the folds back while it builds up (once per fold, so a tap of the person is never undone),
+ * then light the card the person opened last. busy(): true while the position is still being put back.
+ */
+export function restoreUi(hash, busy = () => false) {
   const kept = mem[hash];
   if (!kept || typeof requestAnimationFrame === 'undefined') return;
   const done = new WeakSet();
   const seenKeys = new Set();
   const start = performance.now();
+  let lit = false;
   const step = () => {
     const now = performance.now();
     if (kept.d) {
@@ -97,8 +137,17 @@ export function restoreUi(hash) {
         if (d.open !== want) d.open = want;
       });
     }
+    if (kept.l && !lit && !busy() && now - start > 250) {
+      const same = [...document.querySelectorAll('main a[href]')].filter((x) => x.getAttribute('href') === kept.l.href);
+      const el = same[kept.l.n] ?? same[0];
+      if (el && el.getClientRects().length > 0) {
+        lit = true;
+        glow(el);
+      }
+    }
+    const waitingForLight = kept.l && !lit;
     const waitingForFolds = kept.d && Object.keys(kept.d).some((k) => !seenKeys.has(k));
-    if (now - start < WAIT_MS && waitingForFolds) requestAnimationFrame(step);
+    if (now - start < WAIT_MS && (waitingForLight || waitingForFolds)) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
