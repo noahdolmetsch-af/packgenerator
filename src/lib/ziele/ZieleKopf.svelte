@@ -52,8 +52,9 @@
   }
   .sent {
     margin: 0;
-    font-size: var(--fs-title);
-    line-height: 1.2;
+    font-size: var(--fs-section);
+    font-weight: 700;
+    line-height: 1.25;
     overflow-wrap: break-word;
   }
   .segs {
@@ -136,5 +137,6 @@
   }
   .compact .sent {
     font-size: var(--fs-card);
+    font-weight: 600;
   }
 </style>
