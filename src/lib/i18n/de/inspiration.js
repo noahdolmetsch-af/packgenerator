@@ -9,13 +9,13 @@ export default {
   'Paste a link, e.g. bikepacking.com/…': 'Link einfügen, z. B. bikepacking.com/…',
   'Add link|insp': 'Neuer Link',
   'Add link|field': 'Link hinzufügen',
-  'On the phone also: in the browser «Share» › Pack Generator. The app gives no list; only your links are here.':
-    'Am Handy auch: im Browser «Teilen» › Pack Generator. Die App gibt keine Liste vor, hier stehen nur deine Links.',
+  'On the phone also: in the browser «Share» › Pack Generator. Under «Suggestions of the app» you find links the app picked.':
+    'Am Handy auch: im Browser «Teilen» › Pack Generator. Unter «Vorschläge der App» findest du Links, die die App ausgesucht hat.',
   'Starred|insp': 'Gemerkt',
   'Taken over lately': 'Zuletzt übernommen',
   'No links yet': 'Noch keine Links',
-  'Paste your first link above: a rig, a packing list, a video or a route. Only your own links are here.':
-    'Füge oben deinen ersten Link ein: ein Rig, eine Packliste, ein Video oder eine Route. Hier stehen nur deine eigenen Links.',
+  'Paste your first link above: a rig, a packing list, a video or a route.':
+    'Füge oben deinen ersten Link ein: ein Rig, eine Packliste, ein Video oder eine Route.',
   'Nothing of this kind yet.': 'Von dieser Art noch nichts.',
   'A trip draft needs a bike first.': 'Für einen Tourentwurf braucht es zuerst ein Velo.',
   'Calendar file for «{title}» saved. Open it to add the race to your calendar.': 'Kalenderdatei für «{title}» gespeichert. Öffne sie, um das Rennen in deinen Kalender zu übernehmen.',

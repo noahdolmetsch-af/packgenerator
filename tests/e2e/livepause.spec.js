@@ -53,13 +53,16 @@ test('Pause: the band says «Paused», the riding time stands, the pause is kept
   await expect(band).toBeVisible();
   await expect(band).toContainText(T('Paused|ride'));
   await expect(band).toContainText(T('The riding time stands. Nothing is recorded until you go on.'));
+  // the band shows at once, the record of the pause is written a moment later: wait for it, never read it once
+  await expect.poll(async () => (await recRow(page))?.breaks ?? []).toHaveLength(1);
   const row = await recRow(page);
-  expect(row.breaks).toHaveLength(1);
   expect(row.breaks[0][1]).toBe(null);
   await noSideways(page, 'paused');
   await tap(page.locator('[data-live-resume]'), info);
   await expect(band).toBeHidden();
   await expect(page.locator('[data-live-pause]')).toBeVisible();
+  // the end of the pause is written a moment after the band goes
+  await expect.poll(async () => (await recRow(page))?.breaks?.[0]?.[1] ?? null).not.toBe(null);
   const after = await recRow(page);
   expect(after.breaks[0][1]).toBeGreaterThanOrEqual(after.breaks[0][0]);
 });

@@ -18,6 +18,7 @@
   import GuideSheet from '../ui/GuideSheet.svelte';
   import SeitenInhaltListe from '../ui/SeitenInhaltListe.svelte';
   import GehoertDazu from '../know/GehoertDazu.svelte';
+  import VorschlagZeile from '../inspiration/VorschlagZeile.svelte';
   import HierGeaendert from '../know/HierGeaendert.svelte';
   import { changedHere } from '../know/hiergeaendert.js';
   import TipsSheet from '../pageinfo/TipsSheet.svelte';
@@ -112,6 +113,7 @@
       </ul>
     {/if}
     <GehoertDazu {hash} onpick={close} />
+    <VorschlagZeile {hash} onpick={close} />
     <HierGeaendert rows={changed} prOf={all?.prOf} newest={all?.WHATS_NEW?.[0]?.version} onpick={close} />
     {#if !helpHere.hint && !helpHere.intro && !helpHere.more && !guide && !rows.length && !here.length && !isHome}<p class="none">{t('This page has no own help yet. Everything else is in «Help and functions».')}</p>{/if}
     <div class="more">
