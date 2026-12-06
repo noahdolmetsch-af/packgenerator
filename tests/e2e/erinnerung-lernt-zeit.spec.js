@@ -20,6 +20,9 @@ async function open(page, context, info, count) {
   await openHome(page, context, info, { hour: 17, data });
   await flowSeeded(page);
   await page.reload();
+  // At 17:00 the evening window «Bereit für morgen?» can open a moment late and covers the card: wait for it, put it away with «Später»
+  const eve = page.locator('dialog[data-window="eve"] [data-window-later]');
+  if (await eve.waitFor({ timeout: 8000 }).then(() => true, () => false)) await eve.click();
   const ab = page.locator('[data-section="abfragen"]');
   if (await ab.isVisible().catch(() => false)) await ab.locator('[data-ab-later]').click();
   return errors;
