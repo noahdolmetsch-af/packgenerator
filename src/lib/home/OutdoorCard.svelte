@@ -313,11 +313,15 @@
     color: var(--ink-3);
     font-weight: 500;
   }
+  /* 320 px (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 5a): one running text, not a flex row that tore «0 von 60 · noch … Min heute» into columns */
   .now {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    display: block;
     font-size: var(--fs-body);
+  }
+  .now :global(svg) {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: 4px;
   }
   .mt small,
   .lt,

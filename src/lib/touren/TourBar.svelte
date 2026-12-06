@@ -5,7 +5,7 @@
    * It takes the place of the field of «Suche am Ort» on Touren and of the box «Liste filtern» beside the list.
    * word: the words of the field; year: the chosen calendar year or ''; filter: the list filter (filter.js); counts: choiceCounts of the
    * period; years: the years there are; bikes: the bikes; kinds: the kinds there are (kindCounts); n: the number of active filters;
-   * shown / total: the trips of the list now and of the period (the line under the buttons while something filters); onlist(): go to the list
+   * compact: on a phone the bar is one button («Search and filter») that opens the field and the buttons (Design-Potenzial, Noah «1-5a» 05.12.2026); shown / total: the trips of the list now and of the period (the line under the buttons while something filters); onlist(): go to the list
    * (on a phone it opens it); onmore(): open the window.
    */
   import { Search, SlidersHorizontal } from '@lucide/svelte';
@@ -14,15 +14,22 @@
   import { DISTS, distKeyOf, withDist } from './tourbar.js';
   import { openSearch } from '../know/featureRun.js';
 
-  let { word = $bindable(''), year = $bindable(''), filter = $bindable(), counts = { bikes: {}, kinds: {} }, years = [], bikes = [], kinds = [], n = 0, shown = 0, total = 0, onlist, onmore } = $props();
+  let { compact = false, word = $bindable(''), year = $bindable(''), filter = $bindable(), counts = { bikes: {}, kinds: {} }, years = [], bikes = [], kinds = [], n = 0, shown = 0, total = 0, onlist, onmore } = $props();
 
   let open = $state(null); // the button whose choices show
+  let unfolded = $state(false); // compact: the field and the buttons show
   const placeholder = $derived(t('Find a trip or ride'));
   const f = $derived(normFilter(filter));
   const q = $derived(word.trim());
   const dist = $derived(distKeyOf(f));
   const active = $derived(q.length > 0 || !!year || n > 0);
   const liveBikes = $derived(bikes.filter((b) => !b.archived || counts.bikes?.[b.id] || f.bikes.includes(b.id)));
+
+  const expanded = $derived(!compact || unfolded);
+  // something filters (also set from another place): the bar shows it, it does not hide it
+  $effect(() => {
+    if (compact && active) unfolded = true;
+  });
 
   const BUTTONS = $derived([
     { key: 'year', name: year ? year : t('Year'), on: !!year, show: years.length > 0 },
@@ -43,6 +50,10 @@
 </script>
 
 <section class="tb" data-suche-hier="trips" data-suchehier-host data-placed="title" data-tour-bar aria-label={placeholder}>
+  {#if compact}
+    <button type="button" class="tb-fold" class:on={active} aria-expanded={expanded} onclick={() => (unfolded = !unfolded)} data-tour-bar-fold><Search size={16} aria-hidden="true" /><span>{t('Search and filter')}</span>{#if n}<span class="fn num" data-filter-n-fold>{n}</span>{/if}<span class="car" aria-hidden="true">{expanded ? '▴' : '▾'}</span></button>
+  {/if}
+  {#if expanded}
   <label class="tb-field">
     <Search size={20} aria-hidden="true" />
     <input type="search" bind:value={word} {placeholder} aria-label={placeholder} autocomplete="off" enterkeyhint="search" data-suche-hier-input />
@@ -53,7 +64,8 @@
     {/each}
     <button type="button" class="chip more" aria-haspopup="dialog" onclick={onmore} data-filter-open><SlidersHorizontal size={16} aria-hidden="true" />{t('More filters')}{#if n}<span class="fn num" data-filter-n>{n}</span>{/if}</button>
   </div>
-  {#if open}
+  {/if}
+  {#if expanded && open}
     <div class="tb-chips" role="group" aria-label={BUTTONS.find((b) => b.key === open)?.name}>
       {#if open === 'year'}
         {#each years as y (y)}<button type="button" class="chip" class:on={year === y} onclick={() => pickYear(y)} data-suche-choice={y}>{y}</button>{/each}
@@ -76,6 +88,30 @@
   .tb {
     margin: 8px 0 12px;
     min-width: 0;
+  }
+  .tb-fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--tap-m);
+    padding: 0 14px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    color: var(--ink);
+    font: 600 var(--fs-body, 16px) var(--font-body);
+    cursor: pointer;
+  }
+  .tb-fold.on {
+    border-color: var(--hi);
+  }
+  .tb-fold .car {
+    margin-left: auto;
+    color: var(--ink-2);
+  }
+  .tb-fold + .tb-field {
+    margin-top: 8px;
   }
   .tb-field {
     display: flex;

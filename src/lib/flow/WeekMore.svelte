@@ -12,12 +12,16 @@
   import { zones } from '../strava/zones.svelte.js';
   import { loadDayData } from '../daydata.js';
   import { shiftDay, hmm } from '../training.js';
+  import { dayTable } from '../messwerte.js';
+  import { normalOf, placeIn } from '../auswerten/normal.js';
+  import { MIN_DAYS } from '../auswerten/woche.js';
   import { bodyTiles, azmNormal, zonesWeek, bikesWeek, outdoorWeek, weightWeek, meditationWeek, tripsWeek, sleepPhasesWeek } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
   import { PAUSE_KEY, pausesOf } from '../weekrhythm.js';
   import { AZM_WEEK_KEY, azmWeekOf } from '../health.js';
   import { homeTrips } from '../home/heute.js';
   import { tourHref } from '../touren/tour.js';
+  import { bikesHash } from '../bikes.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { monday, upto, today } = $props();
@@ -37,6 +41,17 @@
   const med = $derived($q ? meditationWeek($q.log, monday, upto) : null);
   const tours = $derived($q ? tripsWeek($q.trips, monday, upto) : []);
   const phases = $derived($q ? sleepPhasesWeek($q.health, monday, upto) : null);
+  /* The usual range for you (the middle half of the last 12 months, the same one as «Auswerten › Woche» for a month or a year) next to the mean of the week:
+     ONE block, ONE calculation (Noah 05.12.2026 «1a»). Under three days with a value of the week the line stays away. */
+  const USUAL = { restingHr: 'rhr', hrvMs: 'hrv', sleep: 'sleep' };
+  const PLACE = { below: 'Lower than usual for you', usual: 'Usual for you', above: 'Higher than usual for you' };
+  const usualTable = $derived($q ? dayTable({ health: $q.health }) : new Map());
+  const usualOf = (b) => {
+    if (!USUAL[b.key] || b.n < MIN_DAYS) return null;
+    const end = upto < today ? upto : today;
+    const normal = normalOf(usualTable, USUAL[b.key], shiftDay(end, 1));
+    return normal ? { normal, place: placeIn(normal, b.value) } : null;
+  };
   const signed = (x, unit) => (x === 0 ? '±0' : `${x > 0 ? '+' : '−'}${num(Math.abs(x))} ${unit}`);
   const range = (a, b) => (a === b ? fmtDay(a) : `${fmtDay(a)}–${fmtDay(b)}`);
   const fmtDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'short' });
@@ -63,16 +78,18 @@
       {#each body as b (b.key)}
         {@const Arrow = b.diff > 0 ? ArrowUp : b.diff < 0 ? ArrowDown : Minus}
         {@const max = Math.max(1, ...b.days.map((d) => d.v ?? 0))}
+        {@const us = usualOf(b)}
         <li data-body={b.key}>
           <span class="l">{t(NAME[b.key])}</span>
           <b class="v num">{val(b, b.value)}</b>
           <span class="d num"><Arrow size={14} aria-hidden="true" />{diffText(b)}</span>
           <ol class="mini" aria-label={t('Per day')}>
             {#each b.days as d (d.day)}
-              <li><span class="n num">{d.v == null ? '·' : b.key === 'sleep' ? hmm(d.v * 60) : b.key === 'steps' ? `${num(Math.round(d.v / 100) / 10)}k` : num(Math.round(d.v))}</span><i style:height="{d.v ? Math.max(4, (d.v / max) * 28) : 2}px" class:none={d.v == null}></i><span class="w">{wd(d.day)}</span></li>
+              <li><span class="n num">{d.v == null ? '·' : b.key === 'sleep' ? hmm(d.v * 60) : b.key === 'steps' ? `${num(d.v >= 10000 ? Math.round(d.v / 1000) : Math.round(d.v / 100) / 10)}k` : num(Math.round(d.v))}</span><i style:height="{d.v ? Math.max(4, (d.v / max) * 28) : 2}px" class:none={d.v == null}></i><span class="w">{wd(d.day)}</span></li>
             {/each}
           </ol>
           <span class="s">{t(NOTE[b.how])} · {t('{n} days with a value', { n: b.n })}</span>
+          {#if us}<span class="s" data-usual><b data-place={us.place}>{t(PLACE[us.place])}</b> · {t('Usual: {lo} to {hi}', { lo: val(b, us.normal.q1), hi: val(b, us.normal.q3) })}</span>{/if}
           {#if b.key === 'azm' && azn}
             {#if azn.normal != null}<span class="s" data-azm-normal>{tn(azn.weeks, 'Your usual: {m} min a week (median of {n} week).', 'Your usual: {m} min a week (median of {n} weeks).', { m: num(azn.normal) })}</span>{/if}
             {#if azn.year != null}<span class="s" data-azm-year>{t('The same week a year ago: {n} min.', { n: num(azn.year) })}</span>{/if}
@@ -160,7 +177,7 @@
         <h2 id="wr-bikes">{t('Km per bike')}</h2>
         <ul class="zl">
           {#each bikes as b (b.id)}
-            <li data-bike={b.id}><span class="l bn">{bike(b)}</span><b class="num">{num(b.km)} km · {t('{n} rides', { n: b.n })}</b></li>
+            <li data-bike={b.id}><span class="l bn">{bike(b)}</span><b class="num">{num(b.km)} km · {tn(b.n, '{n} ride', '{n} rides')}</b>{#if !b.id}<a class="tp-link" href={bikesHash({ tab: 'care' })} data-bike-choose>{t('Choose a bike')}</a>{/if}</li>
           {/each}
         </ul>
         <p class="cap">{t('The bike Strava noted on each ride.')}</p>
@@ -177,10 +194,14 @@
       {#each out.days as d (d.day)}
         <li data-out-day={d.day} class:fut={d.day > today}>
           <span class="w">{wd(d.day)}</span>
-          <b class="num">{d.tmax != null ? `${num(Math.round(d.tmax))}°` : '·'}</b>
-          <span class="num s">{d.rainMm != null ? `${num(d.rainMm)} mm` : '·'}</span>
-          <span class="num s">{d.sunH != null ? `${num(d.sunH)} h` : '·'}</span>
-          <span class="num s">{d.events != null ? tn(d.events, '{n} appointment', '{n} appointments', { n: d.events }) : '·'}</span>
+          {#if d.tmax == null && d.rainMm == null && d.sunH == null && d.events == null}
+            <span class="s novalue" data-out-none>{t('no value yet')}</span>
+          {:else}
+            <b class="num">{d.tmax != null ? `${num(Math.round(d.tmax))}°` : '·'}</b>
+            <span class="num s">{d.rainMm != null ? `${num(d.rainMm)} mm` : '·'}</span>
+            <span class="num s">{d.sunH != null ? `${num(d.sunH)} h` : '·'}</span>
+            <span class="num s">{d.events != null ? tn(d.events, '{n} appointment', '{n} appointments', { n: d.events }) : '·'}</span>
+          {/if}
         </li>
       {/each}
     </ol>
@@ -259,7 +280,10 @@
     min-width: 0;
   }
   .mini .n {
+    max-width: 100%;
+    overflow: hidden; /* seven columns in a tile: a number never runs into its neighbour (Noah 05.12.2026, Paket 4) */
     font-size: var(--fs-small);
+    letter-spacing: -0.02em;
     color: var(--ink-2);
     white-space: nowrap;
   }

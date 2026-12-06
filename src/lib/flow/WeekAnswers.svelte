@@ -34,7 +34,7 @@
 {#if lines && (lines.areas.length || lines.questions.length)}
   <section class="card wa" data-wr="answers" aria-labelledby="wr-answers">
     <h2 id="wr-answers">{t('Your answers')}</h2>
-    <p class="say" data-answers-days>{tn(lines.of, 'You answered on {n} of {m} day.', 'You answered on {n} of {m} days.', { n: lines.days, m: lines.of })}</p>
+    <p class="say" data-answers-days>{tn(lines.of, 'On {n} of {m} day you answered at least one question. Several answers on a day all count below.', 'On {n} of {m} days you answered at least one question. Several answers on a day all count below.', { n: lines.days, m: lines.of })}</p>
     {#if lines.areas.length}
       <ul class="areas" data-answers="areas">
         {#each lines.areas as a (a.area)}

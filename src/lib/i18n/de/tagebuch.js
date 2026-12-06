@@ -152,7 +152,7 @@ export default {
   'Your year book is downloaded.': 'Dein Jahrbuch ist heruntergeladen.',
   'The year book could not be made here.': 'Das Jahrbuch liess sich hier nicht erstellen.',
   'Evening reminder': 'Erinnerung am Abend',
-  'When today has no entry yet, ask once in the evening. «Later» asks again in an hour, «Not today» waits until tomorrow.': 'Wenn heute noch kein Eintrag da ist, am Abend einmal fragen. «Später» fragt in einer Stunde wieder, «Heute nicht» wartet bis morgen.',
+  'When today has no entry yet, ask once in the evening. «Later» asks again in an hour, «Not today» waits until tomorrow.': 'Wenn heute noch kein Eintrag da ist, am Abend einmal fragen. «Später» fragt in einer Stunde wieder, «Nicht jetzt» wartet bis morgen.',
   'From|reminder': 'Ab',
   'Year book (PDF)': 'Jahrbuch (PDF)',
   'One year as a book: a cover, then every month with its entries and up to three photos each. Made on this device.': 'Ein Jahr als Buch: ein Titelblatt, dann jeder Monat mit seinen Einträgen und je bis zu drei Fotos. Auf diesem Gerät erstellt.',

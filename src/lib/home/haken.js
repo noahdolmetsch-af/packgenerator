@@ -29,3 +29,13 @@ export function hakenPick(states = []) {
 export function hakenIds(states = []) {
   return new Set([...hakenPick(states).shown, ...states.filter((s) => !s.resting && inFuerHeute(s))].map((s) => s.act.id));
 }
+
+/**
+ * «Every tick stands once on Heute» (Noah 05.12.2026 «1a», impeccable-Test of Heute): what the block «Heute abhaken» shows is not shown a
+ * second time as an own row with the week circles (HabitCards), as a choice in «Heute baden oder Sauna?» (TodaySuggest) or as a row of
+ * «Was mir gut tut» (RoutineTile). The first is matched by id, the other two by the name (lower case, trimmed), because they are own lists
+ * with their own names. `nameOf(act)` is the name as the app shows it (actName), passed in so this file stays pure.
+ */
+export const normName = (s) => String(s ?? '').trim().toLocaleLowerCase('de');
+export const hakenNames = (states = [], nameOf = (a) => a?.name) => new Set(hakenPick(states).shown.map((s) => normName(nameOf(s.act))).filter(Boolean));
+export const inGrid = (names, label) => names instanceof Set && names.has(normName(label));

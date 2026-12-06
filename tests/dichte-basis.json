@@ -10,7 +10,7 @@
     "zeile": 0
   },
   "#/trips": {
-    "woerter": 128,
+    "woerter": 140,
     "knopf": 36,
     "zeile": 0
   },
@@ -25,7 +25,7 @@
     "zeile": 63
   },
   "#/quick": {
-    "woerter": 110,
+    "woerter": 120,
     "knopf": 57,
     "zeile": 58
   },

@@ -45,7 +45,7 @@ test('Today shows the week, the chain after rain and the ride window; Not today 
   await page.screenshot({ path: info.outputPath(`heute-karten-${info.project.name}.png`) });
 
   // «Not today»: the card goes and stays away after a reload; the others stay
-  await chain.getByRole('button', { name: 'Heute nicht' }).click();
+  await chain.getByRole('button', { name: 'Nicht jetzt' }).click();
   await expect(chain).toHaveCount(0);
   await page.reload();
   await expect(cards).toBeVisible({ timeout: 20_000 });

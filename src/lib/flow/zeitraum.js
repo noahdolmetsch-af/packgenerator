@@ -2,8 +2,8 @@
  * «Zeitraum» on Auswerten (Noah 05.11.2026 «Idee B: 1a 2b 3a 4a»): one switch on top that every group of the
  * place follows: Woche, Monat, Jahr, Alles and an own range. The first three can be paged back with ‹ ›.
  * Pure: a period is { mode, back, from, to } (from/to only for 'custom'); rangeOf() gives the days it covers.
- * The week is the rolling 7 days up to today (the same as «Letzte 7 Tage» before), the month and the year are
- * calendar ones. Tests: tests/zeitraum.test.js.
+ * The week is the calendar week Monday to Sunday (Noah 05.12.2026 «1a», «überall Montag bis Sonntag»; it was the rolling 7 days before),
+ * the running week counts up to today; the month and the year are calendar ones. Tests: tests/zeitraum.test.js.
  */
 import { addDays } from '../health.js';
 
@@ -23,6 +23,8 @@ export function normalize(p) {
   return { mode, back, from: mode === 'custom' ? from : null, to: mode === 'custom' ? to : null };
 }
 
+/** The Monday of the week a day lies in. */
+export const mondayOf = (day) => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7));
 const parts = (day) => day.split('-').map(Number);
 const monthStart = (day, n = 0) => new Date(Date.UTC(parts(day)[0], parts(day)[1] - 1 + n, 1)).toISOString().slice(0, 10);
 
@@ -33,8 +35,9 @@ const monthStart = (day, n = 0) => new Date(Date.UTC(parts(day)[0], parts(day)[1
 export function rangeOf(period, today) {
   const p = normalize(period);
   if (p.mode === 'week') {
-    const to = addDays(today, -7 * p.back);
-    return { from: addDays(to, -6), to, now: p.back === 0 };
+    const from = mondayOf(addDays(today, -7 * p.back));
+    const end = addDays(from, 6);
+    return { from, to: end > today ? today : end, now: p.back === 0 };
   }
   if (p.mode === 'month') {
     const from = monthStart(today, -p.back);

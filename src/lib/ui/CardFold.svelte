@@ -97,8 +97,9 @@
   }
   /* a quiet second line: what the card is about, so the closed line still says something (Auswerten › Woche) */
   .cf-hint {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* the second line wraps instead of being cut off at a narrow phone (Notentest 06.12.2026: 239 px in 230) */
+    white-space: normal;
+    overflow-wrap: break-word;
     color: var(--ink-3, var(--ink-2));
     font: 400 var(--fs-small) var(--font-body);
   }

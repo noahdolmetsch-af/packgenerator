@@ -1,5 +1,5 @@
 <script module>
-  // «Für heute» (Noah 24.11.2026 «1-5», card 29.11.2026): the one recommendation of the day, right under the chips and before «Heute abhaken»
+  // «Für heute» (Noah 24.11.2026 «1-5», card 29.11.2026): the one recommendation of the day, under the chips and since 05.12.2026 (Noah «1-5a», Design-Potenzial) after «Heute abhaken»
   // (it also holds the line «Draussen / Meditation»). It replaces the sentence of the old block TagesSatzZeile (order 50).
   export const slot = 'gruss';
   export const order = 5;

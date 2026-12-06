@@ -4,6 +4,7 @@
 // German UI, fictional data (home0460-fixture.js). SHOTS=<folder> saves pictures.
 import { test, expect } from './clock.js';
 import { openHome, homeFixture } from './home0460-fixture.js';
+import { unfoldMoment } from './runde-fixture.js';
 
 const SHOTS = process.env.SHOTS || '';
 
@@ -11,6 +12,7 @@ test('the five mood buttons fit at 320 px: no word is cut off', async ({ page, c
   test.skip(info.project.name !== 'phone', 'phone width only');
   await page.setViewportSize({ width: 320, height: 700 });
   await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  await unfoldMoment(page);
   const five = page.locator('[data-moment] [data-quick-scale]');
   await expect(five).toBeVisible();
   const box = await five.boundingBox();

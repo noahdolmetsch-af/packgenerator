@@ -9,7 +9,7 @@
 
 <script>
   import { liveQuery } from 'dexie';
-  import { Check, ChevronRight, Hourglass, BellRing } from '@lucide/svelte';
+  import { Check, ChevronRight, ChevronDown, Hourglass, BellRing } from '@lucide/svelte';
   import { db } from '../../../db.js';
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
   import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
@@ -20,6 +20,7 @@
   import { addDays } from '../../../flow.js';
   import { t, tn, num } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
+  import { phone } from '../../../media.svelte.js';
 
   const h = heute();
   const today = $derived(h.today);
@@ -32,6 +33,9 @@
   const data = $derived($query);
   const m = $derived(data ? momentOf({ now, today, cfg: data.cfg, answers: data.answers, checks: data.checks, snooze: data.snooze }) : null);
 
+  // «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 2, Frage 3 «a»): on a phone the open question is a thin line first («Frage am Morgen: Hast du …? ›»), so
+  // «Heute abhaken» fits on the first screen; a tap opens the card with the answers. The answered lines and the computer stay as they were.
+  let unfolded = $state(false);
   // the question that is open: the next one, or the one you tapped «Change» on
   let changing = $state(null);
   let draft = $state(null);
@@ -124,6 +128,7 @@
     }
     saveSnooze(sn);
   }
+  const thin = $derived(phone.matches && !!cur && !changing && !unfolded);
   const partName = $derived(m?.part === 'evening' ? t('Evening question|moment') : t('Morning question|moment'));
   // Fragen an dich selbst: ein Weg (Noah 01.12.2026 «1-9», Punkt 7): «More questions» is the ONE door to the long round on Heute: a quiet line under the open question and after the last answer. When the strip
   // itself is away («Not today», or its questions are switched off), the same line stands alone during the day (after midnight there is nothing).
@@ -131,8 +136,13 @@
 </script>
 
 {#if m && (cur || done.length)}
-  <section class="fm surf" aria-label={partName} data-moment={m.part} data-moment-state={cur ? 'open' : 'done'}>
-    {#if cur}
+  <section class="fm surf" class:thin aria-label={partName} data-moment={m.part} data-moment-state={cur ? 'open' : 'done'}>
+    {#if thin}
+      <button type="button" class="fold" aria-expanded="false" aria-label="{partName}: {askText(cur.q, today, data.cfg)}" onclick={() => (unfolded = true)} data-moment-fold>
+        <b class="fq">{askText(cur.q, today, data.cfg)}</b>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+    {:else if cur}
       <div class="top">
         <small class="part">{partName}</small>
         {#if !changing}<button type="button" class="not" onclick={notToday} data-moment-not>{t('Not today|moment')}</button>{/if}
@@ -169,7 +179,7 @@
     {#if !cur}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
     {/if}
-    <button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>
+    {#if !thin}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </section>
 {:else if door}
   <p class="door" data-moment-door><button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button></p>
@@ -185,6 +195,31 @@
     gap: 8px;
     margin: 12px 0 4px;
     padding: 12px 14px;
+  }
+  .fm.thin {
+    padding: 0 14px;
+    margin: 12px 0 0;
+  }
+  .fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--tap-m);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .fq {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 var(--fs-small) / 1.3 var(--font-body);
   }
   .top {
     display: flex;

@@ -46,6 +46,13 @@
     font: 600 var(--fs-card)/1.3 var(--font-body);
     overflow-wrap: break-word;
   }
+  /* 320 px (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 5a): a one-column tile is 88 px wide; «Meilenstein» (101 px at card size) pushed the page 8 px wider.
+     The title is a little smaller there; the word still stands whole. */
+  @media (max-width: 340px) {
+    h2 {
+      font-size: var(--fs-small);
+    }
+  }
   .sd {
     color: var(--ink-3);
     font-size: var(--fs-small);

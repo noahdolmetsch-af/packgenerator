@@ -1,5 +1,6 @@
 // «Wochenrückblick» W1–W6 (Noah 15.10.2026 «1-5 a»): Aktiv › Woche › Wochenrückblick (#/auswerten/woche, was #/flow/review) on a
-// phone and a computer, in German. On a Monday the page shows the week just finished; every card draws from
+// phone and a computer, in German. «This week» (the running week, on a Monday just that one day) stands first; the page's one period switch
+// pages back to the week just finished; every card draws from
 // fictional activities, Aktiv ticks, «Wi gaht's?» answers and a training plan written straight into
 // IndexedDB. ‹ › step the weeks. (The card «Kopieren für Claude» is gone with the AI helper, KI entfernen
 // Schritt 7.) No sideways scroll, no page errors. SHOTS=<dir> saves wochenrueckblick-390.png / -1440.png.
@@ -107,9 +108,12 @@ test('Wochenrückblick: five numbers, strip, sentences, highlights and next week
   await main.locator('[data-to-review]').click();
   // 29.11.2026 (Noah «3a»): the Wochenrückblick closes Auswerten › Woche
   await expect(page).toHaveURL(/#\/auswerten\/woche$/);
-  await expect(main.getByRole('heading', { level: 2, name: T('Week in review') })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: T('Week in review') })).toBeVisible();
 
-  // on a Monday: the week just finished
+  // Noah 05.12.2026 «3a»: the running week stands first, the ONE period switch under the title pages back to the week just finished
+  await expect(main.locator('[data-week]')).toHaveAttribute('data-week', TODAY);
+  await expect(main.getByRole('heading', { level: 2, name: T('This week') })).toBeVisible();
+  await main.locator('[data-period-prev]').click();
   await expect(main.locator('[data-week]')).toHaveAttribute('data-week', MON);
   await expect(main.locator('[data-week]')).toContainText('KW 42');
 
@@ -159,16 +163,16 @@ test('Wochenrückblick: five numbers, strip, sentences, highlights and next week
   await fits(page, 'review');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/wochenrueckblick-${info.project.name === 'phone' ? 390 : 1440}.png`, fullPage: true });
 
-  // ‹ an older week, › back, › on to the running week (no › there)
-  await main.locator('[data-week-prev]').click();
-  await expect(page).toHaveURL(/#\/auswerten\/woche\?w=2026-10-05$/);
+  // ‹ an older week, › back, › on to the running week (no › there): the period switch under the title
+  await main.locator('[data-period-prev]').click();
+  await expect(main.locator('[data-week]')).toHaveAttribute('data-week', '2026-10-05');
   await expect(main.locator('[data-week]')).toContainText('KW 41');
   await expect(main.locator('[data-wr="highs"]')).toBeVisible();
-  await main.locator('[data-week-next]').click();
-  await expect(page).toHaveURL(/#\/auswerten\/woche$/);
-  await main.locator('[data-week-next]').click();
+  await main.locator('[data-period-next]').click();
+  await expect(main.locator('[data-week]')).toHaveAttribute('data-week', MON);
+  await main.locator('[data-period-next]').click();
   await expect(main.locator('[data-week]')).toHaveAttribute('data-week', TODAY);
-  await expect(main.locator('[data-week-next]')).toHaveCount(0);
+  await expect(main.locator('[data-period-next]')).toBeDisabled();
   await fits(page, 'running week');
 
   expect(errors).toEqual([]);
@@ -185,6 +189,7 @@ test('Wochenrückblick: Training › Rückblick links here', async ({ page, cont
   await back.getByRole('link', { name: T('Week in review') }).click();
   await expect(page).toHaveURL(/#\/auswerten\/woche$/);
   await expect(main.locator('[data-wr="five"]')).toBeVisible();
+  await main.locator('[data-period-prev]').click(); // the running week of a Monday has one day; the week before has the highlights
   await expect(main.locator('[data-wr="highs"]')).toBeVisible();
   await fits(page, 'review');
   expect(errors).toEqual([]);
@@ -196,6 +201,7 @@ test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as 
   await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
+  await main.locator('[data-period-prev]').click(); // the test clock stands on a Monday: the running week has one day
   const card = main.locator('[data-rituale="week"]');
   await expect(card.getByRole('heading', { name: T('Rest and rituals') })).toBeVisible();
   await expect(card.locator('[data-ritual="sauna"]')).toContainText('1 Mal');
@@ -210,6 +216,8 @@ test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as 
   // the same card in the Sports year, for the period
   await page.goto('./#/auswerten/sportjahr');
   await expect(main.locator('[data-sportjahr]')).toBeVisible();
+  // the test clock stands on a Monday: the period «week» is Monday to Sunday now (Noah 05.12.2026 «1a»), so one step back shows the week of the ticks
+  await main.locator('[data-period-prev]').click();
   const period = main.locator('[data-rituale="period"]');
   await expect(period).toBeVisible();
   await expect(period.locator('[data-ritual="sauna"]')).toContainText('1 Mal');
@@ -232,6 +240,7 @@ test('Wochenrückblick: «Alles, was du angelegt hast» lists daily habits, spor
   await page.goto('./#/auswerten/woche');
   await page.reload();
   const main = page.locator('main');
+  await main.locator('[data-period-prev]').click(); // the test clock stands on a Monday: the running week has one day
   const card = main.locator('[data-alle="week"]');
   await expect(card.getByRole('heading', { name: T('Everything you created') })).toBeVisible();
   await expect(card.locator('[data-alle-row="pushups"]')).toContainText('2 Mal');
