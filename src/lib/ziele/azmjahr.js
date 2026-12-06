@@ -33,7 +33,7 @@ export async function fillAzmYear(db, { c = call, now = new Date(), onProgress =
     .filter((w) => missing.some((d) => d >= w.from && d <= w.to))
     .reverse();
   const at = now.toISOString();
-  let added = 0;
+  const found = [];
   let asked = 0;
   let incomplete = false;
   onProgress?.({ done: 0, total: wins.length });
@@ -52,9 +52,10 @@ export async function fillAzmYear(db, { c = call, now = new Date(), onProgress =
     }
     asked++;
     // only the value azm, only on a missing day: nothing stored is overwritten
-    const rows = (r?.days ?? []).filter((d) => need.has(d?.date) && Number.isFinite(d?.azm)).map((d) => ({ date: d.date, azm: d.azm }));
-    added += await saveDays(db, rows, { src: 'google', at });
+    found.push(...(r?.days ?? []).filter((d) => need.has(d?.date) && Number.isFinite(d?.azm)).map((d) => ({ date: d.date, azm: d.azm })));
     onProgress?.({ done: asked, total: wins.length });
   }
+  // one write for everything that came (also after a stop): the page recalculates once, not after every window (a slow phone, a slow test run)
+  const added = await saveDays(db, found, { src: 'google', at });
   return { added, asked, incomplete, left: (await missingAzmDays(db, today)).length };
 }

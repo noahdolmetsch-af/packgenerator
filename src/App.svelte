@@ -85,6 +85,7 @@
   import { goAt } from './lib/nav/at.js'; // «Link auf den Abschnitt»: ?at=… scrolls to and lights a section
   import { entrance } from './lib/nav/eingang.js';
   import { trackScroll, leavePage, arrivePage, startPage } from './lib/nav/scrollmem.js'; // «Position merken»: Zurück lands where you were
+  import { readAll } from './lib/sharedread.js';
 
   // A tiny "router": the part of the address after # decides which page is shown,
   // e.g. …/packgenerator/#/gear. It works offline and needs no server setup.
@@ -365,7 +366,7 @@
   $effect(() => useOwn($ownQ?.value));
   // v0.38.0 (Noah E): a number only where something waits (Bikes place).
   const dueQ = liveQuery(async () => {
-    const [bikes, tasks, visits, ownRec] = await Promise.all([db.bikes.toArray(), db.maintenance.toArray(), db.visits.toArray(), db.settings.get(OWN_KEY)]);
+    const [bikes, tasks, visits, ownRec] = await Promise.all([db.bikes.toArray(), readAll(db, 'maintenance'), readAll(db, 'visits'), db.settings.get(OWN_KEY)]);
     useOwn(ownRec?.value); // the km check of «Eigene Werte» counts here too, also right after a change
     const today = localDay();
     // v0.137.0 (DK1): the points due over all bikes, the same number as Bikes › Care.

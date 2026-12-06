@@ -16,12 +16,13 @@
   import { addEntries, updateEntry, restoreEntries, KM_WEEK, KM_MONTH } from '../kmbookdb.js';
   import KmChips from '../care/KmChips.svelte';
   import { t, tn, num, dateOf, locale } from '../i18n.svelte.js';
+  import { readAll } from '../sharedread.js';
   import { weiter } from '../daumen.js'; // FE16: «Weiter» to the next field, the number keyboard
 
   let { today } = $props();
 
   const bikesQ = liveQuery(() => db.bikes.toArray());
-  const bookQ = liveQuery(() => db.kmBook.toArray());
+  const bookQ = liveQuery(() => readAll(db, 'kmBook'));
   const weekQ = liveQuery(() => db.meta.get(KM_WEEK));
   const monthQ = liveQuery(() => db.meta.get(KM_MONTH));
   const bikes = $derived(sortBikes(activeBikes($bikesQ ?? [])).filter((b) => b.q1 !== false));

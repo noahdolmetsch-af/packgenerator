@@ -51,3 +51,76 @@ describe('a challenge', () => {
     expect(activeFor(list, 'Sauna', '2026-10-12')).toBeNull();
   });
 });
+
+// «Jedes Ding hat ein ⋯» (Noah 06.12.2026 «1b 2a 3a 4b»): change, replace and delete a word; 12 words; the Standard words are the person's.
+import { MAX_OPTIONS, replaceOption, renameInChallenges, removeOption, restoreStandard, missingStandard, hasHistory, isFull } from '../src/lib/challenge.js';
+
+describe('the words of the tile belong to the person', () => {
+  const rec = (over = {}) => ({ options: ['Swim', 'Sauna', 'Yoga'], pick: 'Sauna', ticks: { Sauna: ['2026-10-07', '2026-10-08'], Yoga: ['2026-10-08'] }, ...over });
+  it('holds 12 words and says so when it is full', () => {
+    expect(MAX_OPTIONS).toBe(12);
+    let s = { options: [], pick: null, ticks: {} };
+    for (let i = 1; i <= 14; i++) s = addOption(s, `W${i}`);
+    expect(s.options).toHaveLength(12);
+    expect(isFull(s)).toBe(true);
+    expect(s.pick).toBe('W12'); // a refused word is not chosen
+    expect(addOption(s, 'W13')).toBe(s);
+    expect(suggestOf({ options: Array.from({ length: 20 }, (_, i) => `W${i}`) }).options).toHaveLength(12);
+  });
+  it('keeps a record of 8 words from before, and an empty list after deleting every word', () => {
+    expect(suggestOf({ options: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] }).options).toHaveLength(8);
+    expect(suggestOf({ options: [], ticks: { A: ['2026-10-01'] } })).toEqual({ options: [], pick: null, ticks: { A: ['2026-10-01'] } });
+    expect(suggestOf({}).options).toEqual(TODAY_OPTIONS);
+  });
+  it('replaces a word and takes its ticks and its choice along', () => {
+    const s = replaceOption(rec(), 'Sauna', 'Tennis');
+    expect(s.options).toEqual(['Swim', 'Tennis', 'Yoga']);
+    expect(s.pick).toBe('Tennis');
+    expect(s.ticks).toEqual({ Tennis: ['2026-10-07', '2026-10-08'], Yoga: ['2026-10-08'] });
+  });
+  it('lets a Standard word be changed like an own one', () => {
+    const s = replaceOption(rec(), 'Swim', '  Schwimmen ');
+    expect(s.options[0]).toBe('Schwimmen');
+    expect(missingStandard(s)).toEqual(['Swim', 'Walk by the lake']);
+  });
+  it('joins the ticks when the new word is already there, and the old word goes', () => {
+    const s = replaceOption(rec(), 'Sauna', 'Yoga');
+    expect(s.options).toEqual(['Swim', 'Yoga']);
+    expect(s.ticks.Yoga).toEqual(['2026-10-07', '2026-10-08']);
+    expect(s.ticks.Sauna).toBeUndefined();
+  });
+  it('changes nothing for an empty word, the same word or a word that is not there', () => {
+    const s = rec();
+    expect(replaceOption(s, 'Sauna', '  ')).toBe(s);
+    expect(replaceOption(s, 'Sauna', 'Sauna')).toBe(s);
+    expect(replaceOption(s, 'Nope', 'X')).toBe(s);
+  });
+  it('lets the running challenge follow its word, in its own area only', () => {
+    const list = [{ id: '1', area: 'today', what: 'Sauna' }, { id: '2', area: 'aktiv', what: 'Sauna' }, { id: '3', area: 'today', what: 'Yoga' }];
+    expect(renameInChallenges(list, 'today', 'Sauna', 'Tennis').map((c) => c.what)).toEqual(['Tennis', 'Sauna', 'Yoga']);
+    expect(renameInChallenges(list, 'today', 'Sauna', ' ')).toBe(list);
+  });
+  it('deletes a word, keeps its ticks for Undo, and moves the choice on', () => {
+    const s = removeOption(rec(), 'Sauna');
+    expect(s.options).toEqual(['Swim', 'Yoga']);
+    expect(s.pick).toBe('Swim');
+    expect(s.ticks.Sauna).toEqual(['2026-10-07', '2026-10-08']);
+    expect(removeOption(rec(), 'Nope').options).toHaveLength(3);
+    expect(removeOption({ options: ['A'], pick: 'A', ticks: {} }, 'A').pick).toBeNull();
+  });
+  it('knows a word with a history (it asks before it deletes)', () => {
+    const list = [{ id: '1', area: 'today', what: 'Yoga', stopped: false }];
+    expect(hasHistory(rec(), [], 'today', 'Sauna')).toBe(true);
+    expect(hasHistory(rec({ ticks: {} }), list, 'today', 'Yoga')).toBe(true);
+    expect(hasHistory(rec({ ticks: {} }), [], 'today', 'Yoga')).toBe(false);
+  });
+  it('brings the missing Standard words back at the end, as far as there is room', () => {
+    let s = { options: ['Yoga'], pick: 'Yoga', ticks: {} };
+    s = restoreStandard(s);
+    expect(s.options).toEqual(['Yoga', ...TODAY_OPTIONS]);
+    expect(restoreStandard(s)).toBe(s);
+    const full = { options: Array.from({ length: 12 }, (_, i) => `W${i}`), pick: 'W0', ticks: {} };
+    expect(restoreStandard(full)).toBe(full);
+    expect(restoreStandard({ options: [], pick: null, ticks: {} }).pick).toBe('Swim');
+  });
+});

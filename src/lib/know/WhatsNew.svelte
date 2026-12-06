@@ -10,16 +10,26 @@
   import { t, locale } from '../i18n.svelte.js';
   import { goOf, hrefOf } from './newsgo.js';
   import { goNews } from './newsRun.js';
-  import { splitNews, groupOlder, shortVersion } from '../whatsnew.js';
-  import { WHATS_NEW } from '../whatsnew-all.js'; // the whole list: it loads with this card
+  import { WHATS_NEW as NEWEST, NEWS_INDEX_ALL, splitNews, groupOlder, shortVersion } from '../whatsnew.js';
 
-  const { recent, older } = splitNews(WHATS_NEW);
-  const groups = groupOlder(older);
+  // «Tempo» (Noah «1a-5a» 05.12.2026): the card starts with the newest versions and the number of the older ones (the short list of the
+  // start). The whole list (every text of all versions, 800 KB) loads when «Older updates» is opened, not with the page.
+  const { recent } = splitNews(NEWEST);
+  const olderCount = NEWS_INDEX_ALL.length - recent.length;
+  let groups = $state([]);
   const opened = typeof location !== 'undefined' && /[?&]news\b/.test(location.hash);
   const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
   // «Ausprobieren» (Noah 27.10.2026 «1a»): each line to its exact place (know/newsgo.js)
   const go = (p, e) => goNews(p, e);
   const linkOf = (p) => hrefOf(goOf(p)) ?? (goOf(p) ? '#/me/news' : null);
+  // The older updates are drawn when their fold is opened. Folded, the 400 versions made 22'000 elements and blocked the phone for
+  // 2 to 3 seconds (measured) before the page was there; each range draws its versions when it is opened.
+  let olderOpen = $state(false);
+  let rangeOpen = $state({});
+  async function openOlder(on) {
+    olderOpen = on;
+    if (on && !groups.length) groups = groupOlder(splitNews((await import('../whatsnew-all.js')).WHATS_NEW).older);
+  }
 </script>
 
 {#snippet version(e, prev)}
@@ -61,19 +71,19 @@
   </summary>
   <div class="in">
   {@render list(recent)}
-  {#if older.length}
-    <details class="older">
-      <summary><span>{t('Older updates')}</span><span class="n num">{older.length}</span><ChevronRight class="chev" size={20} aria-hidden="true" /></summary>
-      {#each groups as g (g.key)}
-        <details class="range" data-range={g.key}>
+  {#if olderCount > 0}
+    <details class="older" ontoggle={(e) => openOlder(e.currentTarget.open)}>
+      <summary><span>{t('Older updates')}</span><span class="n num">{olderCount}</span><ChevronRight class="chev" size={20} aria-hidden="true" /></summary>
+      {#if olderOpen}{#each groups as g (g.key)}
+        <details class="range" data-range={g.key} ontoggle={(e) => (rangeOpen[g.key] = e.currentTarget.open)}>
           <summary>
             <span class="num">{g.from === g.to ? g.from : t('{from} to {to}|versions', { from: g.from, to: g.to })}</span>
             <span class="n num">{g.entries.length}</span>
             <ChevronRight class="chev" size={20} aria-hidden="true" />
           </summary>
-          {@render list(g.entries)}
+          {#if rangeOpen[g.key]}{@render list(g.entries)}{/if}
         </details>
-      {/each}
+      {/each}{/if}
     </details>
   {/if}
   </div>

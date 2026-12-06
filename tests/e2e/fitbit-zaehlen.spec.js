@@ -14,6 +14,8 @@ const SHOTS = process.env.SHOTS || '';
 
 const ex = (name, start, min, extra = {}) => ({ type: 'OTHER', name, start, end: '20:00', min, ...extra });
 const ROWS = {
+  // the older days were decided before (taken back with Undo): they are asked about again, the card still works (Noah 06.12.2026, once-only count: fitbitauto.js countOlder)
+  settings: [{ key: 'fitbit.olderCounted', value: { day: '2026-10-09', n: 0, ids: [] } }],
   healthDays: [
     { date: '2026-09-17', exercises: [ex('Tennis', '18:00', 60, { hr: 128 })], src: 'google', at: '2026-09-17T08:00:00Z' },
     { date: '2026-09-12', exercises: [ex('Tennis', '18:00', 90, { hr: 131 })], src: 'google', at: '2026-09-12T08:00:00Z' },
@@ -116,7 +118,7 @@ const allTicks = (page) => page.evaluate(async () => {
   return all.filter((e) => e.via === 'fitbit').map((e) => ({ actId: e.actId, day: e.day, min: e.min, auto: !!e.auto })).sort((a, b) => a.day.localeCompare(b.day));
 });
 
-test('Zaehlen: clear workouts count by themselves, only doubts and older days are asked about', async ({ page, context }, info) => {
+test('Zaehlen: clear workouts count by themselves, also the older ones once; only doubts are asked about', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
@@ -129,17 +131,28 @@ test('Zaehlen: clear workouts count by themselves, only doubts and older days ar
   await page.goto('./#/flow/sports');
   await page.reload();
   await ready(page);
+  // the older clear workout (20 September) counts once by itself too, and the person is told what was counted, by sport
   await expect.poll(() => allTicks(page)).toEqual([
-    { actId: 'tennis', day: '2026-10-07', min: 60, auto: true },
+    { actId: 'tennis', day: '2026-09-20', min: 60, auto: true },
     { actId: 'hockey', day: '2026-10-06', min: 120, auto: true },
-  ].sort((a, b) => a.day.localeCompare(b.day)));
+    { actId: 'tennis', day: '2026-10-07', min: 60, auto: true },
+  ]);
   const card = page.locator('[data-fitbit-zaehlen]');
+  const told = page.locator('.rtoast');
+  await expect(told).toContainText('1 älteres Training gezählt: 1× ');
   await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(2); // 6 minutes and 5 hours
-  await expect(card.locator('[data-fz-older]')).toContainText('1'); // 20 September: from before, one button for it
-  await press(card.locator('[data-fz-single] summary'), info);
-  await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(1);
-  await expect(card.locator('[data-fz-rule="tennis"]')).toContainText('Tennis'); // the list of what counts by itself
+  await expect(card.locator('[data-fz-older]')).toHaveCount(0); // nothing older waits for a yes
+  // one quiet line for what counts by itself; «Ändern» opens the rules
+  const rules = card.locator('[data-fz-rules]');
+  await expect(rules.locator('summary')).toContainText(T('Counted automatically'));
+  await expect(rules.locator('summary')).toContainText('Tennis');
+  await press(rules.locator('summary'), info);
+  await expect(card.locator('[data-fz-rule="tennis"]')).toContainText('Tennis');
   await expect(card.locator('[data-fz-rule="hockey"]')).toBeVisible();
+  // Undo takes the older one back: the card asks about it again, with its one button
+  await press(told.getByRole('button', { name: T('Undo') }), info);
+  await expect.poll(async () => (await allTicks(page)).map((x) => x.day)).toEqual(['2026-10-06', '2026-10-07']);
+  await expect(card.locator('[data-fz-older]')).toContainText('1');
   // a doubt opens and shows what the watch wrote
   await press(card.locator('[data-fz-open="fl-fbl-2026-10-05-0800"]'), info);
   const detail = card.locator('[data-fz-detail="fl-fbl-2026-10-05-0800"]');
@@ -151,10 +164,53 @@ test('Zaehlen: clear workouts count by themselves, only doubts and older days ar
   await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(1);
   await press(page.locator('.rtoast').getByRole('button', { name: T('Undo') }), info);
   await expect(card.locator('[data-fz-doubts] [data-fz-row]')).toHaveCount(2);
-  // one button for the older days
+  // the one button for the older days stays for what was taken back
   await press(card.locator('[data-fz-older-all]'), info);
   await expect.poll(async () => (await allTicks(page)).map((x) => x.day)).toEqual(['2026-09-20', '2026-10-06', '2026-10-07']);
   await expect(card.locator('[data-fz-sport]')).toHaveCount(0);
+  const w = page.viewportSize().width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+  expect(errors).toEqual([]);
+});
+
+test('Zaehlen: the older workouts count once, a line says so and takes them back for good', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./#/flow');
+  await ready(page);
+  await flowSeeded(page);
+  await put(page, {
+    healthDays: [
+      { date: '2026-10-07', exercises: [ex('Tennis', '18:00', 60, { hr: 128 })], src: 'google', at: '2026-10-07T08:00:00Z' },
+      { date: '2026-09-20', exercises: [ex('Tennis', '18:00', 60)], src: 'google', at: '2026-09-20T08:00:00Z' },
+      { date: '2026-09-13', exercises: [ex('Hockey', '19:30', 120)], src: 'google', at: '2026-09-13T08:00:00Z' },
+    ],
+  });
+  await page.goto('./#/flow/sports');
+  await page.reload();
+  await ready(page);
+  await expect.poll(async () => (await allTicks(page)).length).toBe(3);
+  await expect(page.locator('.rtoast')).toContainText('2 ältere Trainings gezählt: ');
+  // it ran once: a reload counts nothing more and asks nothing
+  await page.reload();
+  await ready(page);
+  expect((await allTicks(page)).length).toBe(3);
+  const card = page.locator('[data-fitbit-zaehlen]');
+  await expect(card.locator('[data-fz-older]')).toHaveCount(0);
+  await press(card.locator('[data-fz-rules] summary'), info);
+  await expect(card.locator('[data-fz-older-done]')).toContainText('2 ältere Trainings');
+  expect((await card.locator('[data-fz-older-undo]').boundingBox()).height).toBeGreaterThanOrEqual(await tapMin(page));
+  // taking them back later removes their ticks and does not ask again
+  await press(card.locator('[data-fz-older-undo]'), info);
+  await expect.poll(async () => (await allTicks(page)).map((x) => x.day)).toEqual(['2026-10-07']);
+  await expect(card.locator('[data-fz-older-done]')).toHaveCount(0);
+  await page.reload();
+  await ready(page);
+  await expect(card.locator('[data-fz-older]')).toHaveCount(0);
+  expect((await allTicks(page)).length).toBe(1);
   const w = page.viewportSize().width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   expect(errors).toEqual([]);
