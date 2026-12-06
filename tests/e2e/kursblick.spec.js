@@ -15,6 +15,7 @@ import { realReihe } from '../../src/lib/kurse/teuerung.js';
 import { ampel, lage, regelVorschlag, rueckblick } from '../../src/lib/kurse/signale.js';
 import { rechne, bewerteRechnung } from '../../src/lib/kurse/journal.js';
 import { vortag } from '../../src/lib/kurse/liste.js';
+import { woche, wochenZeilen, bewegt } from '../../src/lib/kurse/woche.js';
 import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS } from '../../src/lib/kurse/rechnen.js';
 
 const T = (en, vars) => {
@@ -1257,5 +1258,42 @@ test('Kursblick Meine Anlagen: vier Reiter, die alten Adressen zeigen dasselbe, 
   await expect(page.locator('[data-entscheidung] [data-regel]')).toBeAttached();
   await page.goto('./#/kurse/maerkte');
   await lit(T('Today|kurs'));
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Wochenrückblick: die Woche in Zahlen für SMI, Welt-ETF, Gold, Silber, Platin, Palladium und Dollar, Bewegungen über 5 % genannt', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  const karte = page.locator('[data-wochenblick]');
+  await expect(karte).toBeVisible();
+  await expect(karte.locator('[data-woche-zeile]')).toHaveCount(7);
+  await expect(karte.locator('[data-woche-zeile="platin"] [data-woche-pct]')).toBeVisible();
+
+  // each percent is worked out from the series: the same answer as the calculation
+  const fmt = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('de-CH', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+  const punkte = { smi: FIXTURE.smi.points, usdchf: FIXTURE.usdchf.points, gold: GOLD, 'y:SWDA.SW': titelAnswer('y:SWDA.SW').points, 'y:SI=F': titelAnswer('y:SI=F').points, 'y:PL=F': titelAnswer('y:PL=F').points, 'y:PA=F': titelAnswer('y:PA=F').points };
+  const rows = wochenZeilen(punkte);
+  for (const r of rows) await expect(karte.locator(`[data-woche-zeile="${r.id}"] [data-woche-pct]`)).toHaveText(fmt(woche(r.points).pct));
+  expect(woche(GOLD).to[0]).toBe(GOLD[GOLD.length - 1][0]);
+
+  // a move of more than 5 % is named on top and marked in its row; the others are not
+  const gross = rows.filter((r) => bewegt(woche(r.points).pct));
+  if (gross.length) {
+    await expect(karte.locator('[data-woche-gross]')).toBeVisible();
+    await expect(karte.locator('[data-bewegt]')).toHaveCount(gross.length);
+  } else {
+    await expect(karte.locator('[data-woche-gross]')).toHaveCount(0);
+    await expect(karte.locator('[data-bewegt]')).toHaveCount(0);
+  }
+  await expect(karte.locator('[data-woche-spanne]')).toContainText('2026');
+  await frame(page, '[data-wochenblick]');
+  await shot(page, info, 'kursblick-wochenblick');
+
+  // nothing runs off the side on a small phone
+  const size = page.viewportSize();
+  for (const w of [320, 390]) {
+    await page.setViewportSize({ width: w, height: size.height });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
   expect(errors).toEqual([]);
 });
