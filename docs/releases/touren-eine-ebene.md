@@ -1,6 +1,6 @@
 # Touren › Abenteuer: eine Liste der Seiten am Computer
 
-PR NNNN · 06.12.2026 · Auftrag: Noah «1a» (06.12.2026 21:07): dasselbe Muster wie in Auswerten auch für Touren › Abenteuer
+PR 2162 · 06.12.2026 · Auftrag: Noah «1a» (06.12.2026 21:07): dasselbe Muster wie in Auswerten auch für Touren › Abenteuer
 
 ### Was ist neu
 - Am Computer stehen in Touren unter dem Reiter «Abenteuer» die Seiten Erlebt, Als Nächstes und Träume verschachtelt in der Seitenleiste (`ONE_LEVEL` in `src/lib/nav.js` um `trips` erweitert). Die Chipreihe über dem Titel entfällt dort. Alle Adressen bleiben. Die übrigen Reiter von Touren haben keine Chips und ändern sich nicht.
