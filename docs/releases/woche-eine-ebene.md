@@ -1,6 +1,6 @@
 # Woche: eine Liste der Seiten am Computer
 
-PR NNNN · 06.12.2026 · Auftrag: Noah «1a» (06.12.2026 21:07) auf «wo macht das sonst noch sinn»: dasselbe Muster wie in Auswerten auch für Woche
+PR 2155 · 06.12.2026 · Auftrag: Noah «1a» (06.12.2026 21:07) auf «wo macht das sonst noch sinn»: dasselbe Muster wie in Auswerten auch für Woche
 
 ### Was ist neu
 - Am Computer stehen in Woche die Seiten des gewählten Reiters verschachtelt unter dem Reiter in der Seitenleiste (`ONE_LEVEL` in `src/lib/nav.js` um `week` erweitert, Darstellung wie in Auswerten). Die Chipreihe über dem Titel entfällt dort. Alle Adressen bleiben.
