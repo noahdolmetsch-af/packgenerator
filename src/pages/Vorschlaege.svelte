@@ -40,7 +40,8 @@
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
   import Uebernachten from '../lib/vorschlaege/Uebernachten.svelte';
   import RoutePois from '../lib/route/RoutePois.svelte';
-  import { einkehrNote } from '../lib/vorschlaege/einkehr.js';
+  import { einkehrNote, suggestPicks, reachHours, BITE } from '../lib/vorschlaege/einkehr.js';
+  import { openAt, localParts, zurichMs } from '../lib/vorschlaege/oeffnung.js';
   import { keepForTrip } from '../lib/orte/strecke.js';
   import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
@@ -431,6 +432,7 @@
   let foodStops = $state([]);
   let sleepKind = $state(null); // the chip of «Where to sleep»: room, hut, camp or bivouac; the plan form starts with the night that matches
   const NIGHT_OF = { room: 'hotel', hut: 'hotel', camp: 'tent', bivouac: 'bivy' };
+  let startChanged = $state(false); // the person changed the day or the time there
   let startPick = $state(null); // the start moment chosen in «A stop on the way» (for «open on my date» of «Where to sleep»)
   const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops.filter((s) => s.kind !== 'fountain') : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
   const original = $derived(open ? originalOf(open) : null);
@@ -487,17 +489,31 @@
   function planTour(tour) {
     const old = planned(tour);
     if (old) return switchTrip(old.id, '#/pack');
-    plan = { tour, ...planDefaults(tour, wx, today) };
+    const d = planDefaults(tour, wx, today);
+    // «Where do you want to stop?» (Noah «1a» 07.12.2026): the day and the time chosen under «A stop on the way» are the start of the trip too; the places for a bite are
+    // ticked beforehand by what closes the longest stretches (suggestPicks); the window shows each one open or closed on the day it holds
+    const start = startPick && startChanged ? localParts(startPick).date : d.start;
+    const min = startPick ? localParts(startPick).min : 9 * 60; // the time of day is the one of the page («at») either way
+    const stateAt = (s, date) => {
+      const arrive = zurichMs(date || localParts(Date.now() + 864e5).date, Math.floor(min / 60), min % 60) + reachHours(open ?? tour, s.km, pace) * 36e5;
+      return { arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
+    };
+    const reach = tour.reachKm ?? tour.km;
+    const places = foodStops.filter((s) => BITE.includes(s.kind) && s.km <= reach + 0.05).map(({ id, name, kind, km, off, open: hours }) => ({ id, name, kind, km, off, open: hours }));
+    const must = tour.variant === 'short' ? places.find((s) => s.name === tour.via && Math.abs(s.km - tour.reachKm) < 0.1)?.id ?? null : null;
+    const picks = suggestPicks(places.map((s) => ({ ...s, ...stateAt(s, start) })), reach, 3, { must });
+    plan = { tour, ...d, start, places, picks, stateAt };
   }
-  async function makeTrip({ name, start, days, bike, night }) {
+  async function makeTrip({ name, start, days, bike, night, picks = null }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
     // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
     const reach = plan.tour.reachKm ?? plan.tour.km;
-    const extra = einkehrNote(foodStops, reach, { t, num });
+    const picked = picks ? new Set(picks) : null;
+    const extra = einkehrNote(picked ? foodStops.filter((s) => !BITE.includes(s.kind) || picked.has(s.id)) : foodStops, reach, { t, num });
     const trip = tripFromTour(plan.tour, { name, start, days, bike, extra, night }, all, items);
     await db.trips.put(trip);
     // the places of the tour page go to the shared place of the trip: the live map, «Rast suchen» and the fuel plan find them without asking again
-    await keepForTrip(trip.id, foodStops, { maxKm: reach });
+    await keepForTrip(trip.id, foodStops, { maxKm: reach, picked });
     const found = (await db.meta.get(`pois.vs-${plan.tour.id}`))?.value;
     if (found) await db.meta.put({ key: `pois.${trip.id}`, value: found });
     switchTrip(trip.id, '#/pack');
@@ -648,7 +664,7 @@
       </div>
     </section>
 
-    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:stops={foodStops} onplan={planTour} {planned} />
+    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
 
     <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
 
@@ -953,7 +969,7 @@
 </div>
 
 {#if plan}
-  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} onsave={makeTrip} onclose={() => (plan = null)} />
+  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} places={plan.places ?? []} picks0={plan.picks ?? []} stateAt={plan.stateAt ?? null} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}
 
 {#snippet card(tour, grey)}

@@ -244,6 +244,37 @@ export function variantTour(tour, v) {
   return { ...tour, variant: 'short', via: v.stop.name, reachKm: v.stop.km, title: `${tour.title} · ${v.stop.name}`, km: v.km, up: v.up, down: v.up, lenM: Math.round(v.km * 1000), kind: 'loop', days: 1, cuts: undefined, line: v.line, ele: v.ele };
 }
 
+const before = (a, b) => {
+  const i = a.findIndex((v, k) => v !== b[k]);
+  return i >= 0 && a[i] < b[i];
+};
+/**
+ * «Wo willst du einkehren?» (Noah «1a» 07.12.2026): the stops the planning window ticks beforehand: the ones that close the longest stretches
+ * without a stop, at most `max`, only places for a bite that are not closed when you get there and lie on the way (km 0 to reach).
+ * Greedy: each round takes the place after which the longest stretch is shortest (then the stretches are most even); it stops when no stretch of GAP_KM or more is left (but takes at
+ * least one when there is any). `must`: the id of a place that is taken first (the stop a short variant turns round at). A place to sit down comes before a shop when they are equal. → the ids, by km.
+ */
+export function suggestPicks(stops = [], reach = 0, max = 3, { must = null } = {}) {
+  const pool = stops.filter((s) => BITE.includes(s.kind) && s.state !== 'closed' && Number.isFinite(s.km) && s.km > 0 && s.km <= reach + 0.05);
+  const picked = must && pool.find((s) => s.id === must) ? [pool.find((s) => s.id === must)] : []; // the stop a short variant turns round at is always one
+  const longest = (marks) => marks.slice(1).reduce((m, k, i) => Math.max(m, k - marks[i]), 0);
+  while (picked.length < max && pool.length > picked.length) {
+    const marks = [0, ...picked.map((s) => s.km), reach].sort((a, b) => a - b);
+    if (picked.length && longest(marks) < GAP_KM) break;
+    let best = null;
+    for (const c of pool) {
+      if (picked.includes(c)) continue;
+      const next = [...marks, c.km].sort((a, b) => a - b);
+      const squares = next.slice(1).reduce((sum, k, i) => sum + (k - next[i]) ** 2, 0); // two equal long stretches: the one that splits more wins
+      const rank = [longest(next), Math.round(squares), SIT.includes(c.kind) ? 0 : 1, c.off ?? 0, c.km];
+      if (!best || before(rank, best.rank)) best = { c, rank };
+    }
+    if (!best) break;
+    picked.push(best.c);
+  }
+  return picked.sort((a, b) => a.km - b.km).map((s) => s.id);
+}
+
 /**
  * The lines for the note of a trip made from a tour (Noah 06.12.2026): the stops on the way and, when a stretch of GAP_NOTE_KM or more has none, the word to take food and water.
  * stops: the list of the page (km along the tour); reach: how far the trip goes (km; the short variant turns round at the stop); t, num: the translator.

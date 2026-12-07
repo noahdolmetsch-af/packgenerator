@@ -88,10 +88,28 @@ export async function keepRoute(routeId, add = [], opts = {}) {
   return list;
 }
 
-/** Hand the places of the tour page to a new trip (up to `maxKm`, a short variant turns round earlier). */
-export async function keepForTrip(tripId, stops = [], { maxKm = Infinity } = {}) {
-  const add = stops.filter((s) => s && Number.isFinite(s.km) && s.km <= maxKm + 0.01 && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map((s) => toPlace(s));
+/**
+ * Hand the places of the tour page to a new trip (up to `maxKm`, a short variant turns round earlier). `picked` (a Set of ids, Noah «1a» 07.12.2026
+ * «Wo willst du einkehren?»): only those carry «planned»; the others stay in the place without it, so the fuel plan and the live map still know them.
+ * Without `picked` every place counts as planned (the old way).
+ */
+export async function keepForTrip(tripId, stops = [], { maxKm = Infinity, picked = null } = {}) {
+  const add = stops
+    .filter((s) => s && Number.isFinite(s.km) && s.km <= maxKm + 0.01 && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+    .map((s) => toPlace(s, { planned: picked ? picked.has(s.id) : true }));
   return add.length ? keepRoute(tripId, add) : readRoute(tripId);
+}
+
+/** Change which places of a route carry «planned»: the ids in `ids` get it, the other places for a bite lose it (what the servers found stays). */
+export async function setPlanned(routeId, ids = []) {
+  const on = new Set(ids);
+  const list = (await readRoute(routeId)).map((p) => {
+    if (!['restaurant', 'cafe', 'hut', 'shop'].includes(kindOfPlace(p))) return p;
+    const { planned, ...rest } = p;
+    return on.has(p.id) ? { ...rest, planned: true } : rest;
+  });
+  await cacheSet(keyOf(routeId), list);
+  return list;
 }
 
 const R = 6371000;
