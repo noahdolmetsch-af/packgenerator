@@ -1,6 +1,6 @@
 # Touren: fünf Seiten in der Seitenleiste, der Rest unter «Mehr»
 
-PR NNNN · 07.12.2026 · Auftrag: Noah «1-5a» (06.12.2026 23:40), Navigation Punkt 2
+PR 2175 · 07.12.2026 · Auftrag: Noah «1-5a» (06.12.2026 23:40), Navigation Punkt 2
 
 ### Was ist neu
 - Am Computer zeigt die Seitenleiste von Touren fünf Seiten (Übersicht, Abenteuer, Rennen, Skitouren, Rückblick; im Sommer ohne Skitouren in der Mitte, die Reihenfolge der Jahreszeit bleibt) und eine Zeile «Mehr (4)». Sie klappt Vorlagen, Inspiration, Reise-Links und Werkzeugkasten an Ort und Stelle auf («Weniger» klappt zu). Die Liste steht in `SIDE_RARE` in `src/lib/nav.js`, die Zeile in `src/lib/nav/SideBar.svelte`.
