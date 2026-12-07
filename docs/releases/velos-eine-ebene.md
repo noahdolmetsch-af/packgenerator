@@ -1,6 +1,6 @@
 # Velos und Material: eine Liste der Seiten am Computer
 
-PR NNNN · 06.12.2026 · Auftrag: Noah «1a» (06.12.2026 21:07): dasselbe Muster wie in Auswerten auch für Velos und Material
+PR 2161 · 06.12.2026 · Auftrag: Noah «1a» (06.12.2026 21:07): dasselbe Muster wie in Auswerten auch für Velos und Material
 
 ### Was ist neu
 - Am Computer stehen in Velos und Material die Seiten der Reiter Pflege, Material und Mitnehmen verschachtelt unter dem Reiter in der Seitenleiste (`ONE_LEVEL` in `src/lib/nav.js` um `bikes` erweitert). Die Chipreihe über dem Titel entfällt dort. Alle Adressen bleiben.
