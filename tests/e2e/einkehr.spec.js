@@ -309,10 +309,20 @@ test('Tour page: shops and fountains as kinds, and the places go to the shared p
   await page.locator('[data-vs-ek-plan]').click();
   const sheet = page.locator('dialog.plansheet');
   await expect(sheet).toBeVisible();
+  // «Where do you want to stop?» (Noah «1a» 07.12.2026): the stop the short variant turns round at is ticked, the bakery on the way can be ticked too
+  await expect(sheet.locator('[data-pl-stops] [data-ea-place]')).toHaveCount(2);
+  await expect(sheet.locator('[data-ea-place="node/22"]')).toBeChecked();
+  await expect(sheet.locator('[data-ea-place="node/23"]')).not.toBeChecked();
+  await sheet.locator('[data-ea-place="node/23"]').check();
   await sheet.getByRole('button', { name: T('Create the trip') }).click();
   await expect(page).toHaveURL(/#\/pack/);
-  // the packing list says it in one line, and the line can be hidden with an Undo
+  // the packing list says it in one line; the choice can be changed there; the line can be hidden with an Undo
   await expect(page.locator('[data-eat-line]')).toContainText(T('Food for the way'));
+  await expect(page.locator('[data-eat-line]')).toContainText('Café Beispiel');
+  await expect(page.locator('[data-eat-line]')).toContainText('Bäckerei Fiktiv');
+  await page.locator('[data-eat-change]').click();
+  await page.locator('[data-eat-pick] [data-ea-place="node/23"]').uncheck();
+  await expect(page.locator('[data-eat-line]')).not.toContainText('Bäckerei Fiktiv');
   await expect(page.locator('[data-eat-line]')).toContainText('Café Beispiel');
   await page.locator('[data-eat-hide]').click();
   await expect(page.locator('[data-eat-line]')).toHaveCount(0);
@@ -335,6 +345,6 @@ test('Tour page: shops and fountains as kinds, and the places go to the shared p
   expect(kept).not.toBe(null);
   expect(kept.map((p) => p.name)).toEqual(['Bäckerei Fiktiv', '', 'Café Beispiel']);
   expect(kept.map((p) => p.kind)).toEqual(['shop', 'water', 'food']);
-  expect(kept.every((p) => p.planned)).toBe(true);
+  expect(kept.map((p) => !!p.planned)).toEqual([false, false, true]); // only the café stayed ticked
   expect(errors).toEqual([]);
 });

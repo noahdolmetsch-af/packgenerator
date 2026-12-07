@@ -12,8 +12,8 @@
   import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
-  /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; stops: bound, the places of the tour (for the map) */
-  let { tour, pace = null, month, hoursText, startMs = null, startAt: startOut = $bindable(null), stops = $bindable([]), onplan = null, planned = () => null } = $props();
+  /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
+  let { tour, pace = null, month, hoursText, startMs = null, startAt: startOut = $bindable(null), changed: changedOut = $bindable(false), stops = $bindable([]), onplan = null, planned = () => null } = $props();
 
   const SHOW = 6;
   let huts = $state.raw([]);
@@ -44,6 +44,7 @@
   const startAt = $derived(zurichMs(startDate, Number(startTime.slice(0, 2)) || 9, Number(startTime.slice(3, 5)) || 0));
   $effect(() => {
     startOut = startAt;
+    changedOut = pick !== null; // the person chose a day or a time: «Plan the tour» takes it over
   });
   const dayChips = $derived(Array.from({ length: 7 }, (_, i) => addDays(nowAt.date, i)));
   const dayName = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });

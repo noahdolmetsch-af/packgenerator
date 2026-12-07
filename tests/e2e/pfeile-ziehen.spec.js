@@ -72,6 +72,8 @@ test('Aktiv › Ziele: arrows next to the handle', async ({ page, context }) => 
   await page.goto('./#/flow/goals');
   const rows = page.locator('main ul.acts > li[data-id]');
   await expect(rows.first()).toBeVisible();
+  // opening the page starts the second example pack (since «Grösse»): «Spaziergang» (walk) comes after the first drawing, so wait for it before the list is read once
+  await expect(page.locator('main ul.acts > li[data-id="walk"]')).toBeVisible();
   const before = await ids(rows);
   expect(before.length).toBeGreaterThan(1);
   // Noah 02.11.2026 «1a»: the grip is always there (computer and phone); the arrows come with «Sort»

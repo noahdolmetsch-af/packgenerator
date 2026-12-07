@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, HUT_M } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, HUT_M } from '../src/lib/vorschlaege/einkehr.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
 // a straight tour north from (47, 8): 0.01° of latitude is about 1.11 km, 40 points over about 44 km
@@ -232,5 +232,33 @@ describe('shops and fountains (Noah 1b/2a 06.12.2026)', () => {
     const r = await loadFood(db, { ...tour, id: 'old-v1' }, { fetcher: f });
     expect(asked).toBe(1);
     expect(r.v).toBe(2);
+  });
+});
+
+describe('suggestPicks: the stops ticked beforehand', () => {
+  const st = (id, km, kind = 'restaurant', extra = {}) => ({ id, km, kind, off: 0, ...extra });
+  it('takes the places that cut the longest stretch, at most three, by km', () => {
+    const stops = [st('a', 5), st('b', 20), st('c', 22), st('d', 35), st('e', 36), st('f', 58)];
+    const ids = suggestPicks(stops, 60);
+    expect(ids.length).toBeLessThanOrEqual(3);
+    // the longest stretch without a stop gets shorter than 25 km, which one stop at 20 km and one at 35 km could not do alone
+    const marks = [0, ...stops.filter((s) => ids.includes(s.id)).map((s) => s.km), 60];
+    expect(Math.max(...marks.slice(1).map((k, i) => k - marks[i]))).toBeLessThan(25);
+  });
+  it('stops as soon as no stretch of 15 km is left, but takes one place at least', () => {
+    expect(suggestPicks([st('a', 5), st('b', 10), st('c', 14)], 20)).toHaveLength(1);
+    expect(suggestPicks([], 20)).toEqual([]);
+  });
+  it('leaves out a place that is closed when you get there, a fountain and a place beyond the turning point', () => {
+    const stops = [st('closed', 20, 'restaurant', { state: 'closed' }), st('well', 25, 'fountain'), st('far', 70), st('ok', 30, 'cafe', { state: 'open' })];
+    expect(suggestPicks(stops, 60)).toEqual(['ok']);
+  });
+  it('always takes the stop a short variant turns round at, then fills the longest stretches', () => {
+    const stops = [st('bakery', 4, 'shop'), st('turn', 20, 'cafe')];
+    expect(suggestPicks(stops, 20, 3, { must: 'turn' })).toEqual(['bakery', 'turn']);
+    expect(suggestPicks([...stops, st('mid', 12)], 40, 3, { must: 'turn' })).toEqual(['bakery', 'mid', 'turn']); // a stretch of 20 km is left, so the third place comes too
+  });
+  it('prefers a place to sit down to a shop at the same distance', () => {
+    expect(suggestPicks([st('shop', 20, 'shop'), st('inn', 20, 'restaurant')], 40, 1)).toEqual(['inn']);
   });
 });

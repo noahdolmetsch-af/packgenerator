@@ -31,6 +31,7 @@
   import GarminPage from '../lib/bikes/GarminPage.svelte';
   import { t } from '../lib/i18n.svelte.js';
   import { ChevronRight } from '@lucide/svelte';
+  import Abschnitte from '../lib/ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { lastBikeChoice, chooseBike } from '../lib/lastchoice.js';
 
   let route = $state(parseBikesHash(location.hash));
@@ -69,9 +70,18 @@
   const opened = () => (route = { ...route, open: false });
   // «Garmin-Seiten»: the Edge chosen on the pages list stays while you open a page and come back
   let garminDevice = $state('1040');
+  // The parts of the bike page the «Sections» button lists (only the ones on the page are shown)
+  const SECTIONS_BIKES = [
+    { key: 'stand', label: t('Your standing in numbers'), sel: '#stand-velos' },
+    { key: 'bikes', label: t('Your bikes'), sel: '[data-bikes-head]' },
+    { key: 'care', label: t('Care and equipment'), sel: '#pa-h' },
+    { key: 'bags', label: t('Bags'), sel: '#std-h' },
+    { key: 'more', label: t('More'), sel: '#vm-h' },
+  ];
 </script>
 
 <div class="bikes">
+  <Abschnitte sections={SECTIONS_BIKES} />
   <!-- Design-Refresh P7: «Velos» heads the bike page only; every sub-page (folder, care, import, workshop,
        equipment, compare) has its own path back and title (VeloHead). -->
   <!-- Impeccable Runde 2 (Setup 1): Setup has its own head «‹ Velo › {bike} › Setup» too -->

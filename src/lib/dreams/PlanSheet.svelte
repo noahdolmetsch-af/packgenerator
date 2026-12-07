@@ -5,19 +5,22 @@
    * and, for a race, the registration deadline (optional). Saving makes the trip; the page does the write.
    * onsave({ name, start, days, bike, signupBy, night }) may be async. nights: the field «Where do you sleep?» (Tourenvorschläge, Noah 06.12.2026 «5»),
    * night0 the choice it starts with ('' = not decided); onsave then gets night: 'bivy' | 'tent' | 'hotel' | 'none' | null.
+   * places: the places for a bite of the tour (Tourenvorschläge, Noah «1a» 07.12.2026): the field «Where do you want to stop?» lists them to tick; picks0 the ids ticked
+   * beforehand; stateAt(place, date) says whether the place is open when you get there on that day (it follows the day you choose); onsave then gets picks: [ids].
    */
   import { backClose } from '../ui/backclose.js';
   import DateInput from '../ui/DateInput.svelte';
   import Form from '../ui/Form.svelte';
   import Field from '../ui/Field.svelte';
   import ChipChoice from '../ui/ChipChoice.svelte';
+  import EinkehrAuswahl from '../vorschlaege/EinkehrAuswahl.svelte';
   import { checkAll } from '../ui/formchecks.js';
   import { NIGHT_CHOICES } from '../context.js';
   import { t } from '../i18n.svelte.js';
   import { X } from '@lucide/svelte';
   import '../bikes/velo-dlg.css';
 
-  let { title = '', sub = '', name: name0 = '', start: start0 = '', days: days0 = 2, race = false, bikes = [], nights = false, night0 = '', onsave, onclose } = $props();
+  let { title = '', sub = '', name: name0 = '', start: start0 = '', days: days0 = 2, race = false, bikes = [], nights = false, night0 = '', places = [], picks0 = [], stateAt = null, onsave, onclose } = $props();
 
   let dialog;
   // svelte-ignore state_referenced_locally
@@ -31,6 +34,9 @@
   let night = $state(night0);
   // svelte-ignore state_referenced_locally
   let bike = $state(bikes[0]?.id ?? null);
+  // svelte-ignore state_referenced_locally
+  let picks = $state([...picks0]);
+  const shown = $derived(stateAt ? places.map((p) => ({ ...p, ...stateAt(p, start || null) })) : places);
   let errors = $state({});
   $effect(() => {
     if (dialog && !dialog.open) dialog.showModal();
@@ -47,7 +53,7 @@
       t,
     );
   async function save() {
-    await onsave?.({ name: name.trim(), start: start || null, days: Number(days) || 1, bike: bikes.find((b) => b.id === bike), signupBy: signupBy || '', ...(nights ? { night: night || null } : {}) });
+    await onsave?.({ name: name.trim(), start: start || null, days: Number(days) || 1, bike: bikes.find((b) => b.id === bike), signupBy: signupBy || '', ...(nights ? { night: night || null } : {}), ...(places.length ? { picks: [...picks] } : {}) });
     dialog.close();
   }
 </script>
@@ -80,6 +86,11 @@
       <Field id="pl-bike" group label={t('Bike')} error={errors.bike}>
         {#snippet children(f)}<ChipChoice {...f.attrs} options={bikes.map((b) => ({ value: b.id, label: b.name }))} bind:value={bike} />{/snippet}
       </Field>
+      {#if places.length}
+        <Field id="pl-stops" group label={t('Where do you want to stop?')} optional example={t('What you tick is planned: the live map and «Find a rest» show it first. You can change it later on the packing list.')}>
+          {#snippet children(f)}<div {...f.attrs} data-pl-stops><EinkehrAuswahl places={shown} bind:picked={picks} /></div>{/snippet}
+        </Field>
+      {/if}
       {#if nights}
         <Field id="pl-night" group label={t('Where do you sleep?')} optional example={t('«Bivouac + tent» brings the tent and the sleeping bag onto the packing list; you can change it in Packen.')}>
           {#snippet children(f)}<ChipChoice {...f.attrs} options={[{ value: '', label: t('Not decided') }, ...NIGHT_CHOICES.filter((c) => c.key !== 'none').map((c) => ({ value: c.key, label: t(c.name) }))]} bind:value={night} />{/snippet}

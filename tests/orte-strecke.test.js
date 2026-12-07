@@ -2,7 +2,7 @@
 // «Orte an der Strecke» (Noah «1b» 06.12.2026): eine gemeinsame Stelle für Restaurants, Cafés, Hütten, Läden und Brunnen entlang einer Route. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
 import 'fake-indexeddb/auto';
-import { toPlace, kindOfPlace, mergePlaces, joinPlaces, ALL_KM, keepRoute, keepForTrip, readRoute, plannedOf, EINKEHR_KINDS } from '../src/lib/orte/strecke.js';
+import { toPlace, kindOfPlace, mergePlaces, joinPlaces, ALL_KM, keepRoute, keepForTrip, setPlanned, readRoute, plannedOf, EINKEHR_KINDS } from '../src/lib/orte/strecke.js';
 import { loadAlong } from '../src/lib/live/stops.js';
 import { restStops } from '../src/lib/live/rast.js';
 
@@ -45,6 +45,17 @@ describe('keeping places for a trip', () => {
     expect(list.map((p) => p.id)).toEqual(['node/1', 'node/2']);
     expect((await readRoute('orte-test-trip-1')).length).toBe(2);
     expect(await readRoute('orte-test-trip-none')).toEqual([]);
+  });
+  it('only the places that were ticked carry «planned»; the others stay known without it', async () => {
+    const stops = [stop({ id: 'node/1', km: 10 }), stop({ id: 'node/2', km: 20, kind: 'cafe' }), stop({ id: 'node/3', km: 30, kind: 'fountain' })];
+    const list = await keepForTrip('orte-test-pick-1', stops, { maxKm: 50, picked: new Set(['node/2']) });
+    expect(list.map((p) => [p.id, !!p.planned])).toEqual([['node/1', false], ['node/2', true], ['node/3', false]]);
+  });
+  it('the choice can be changed later: the ticked ids are planned, the other places for a bite are not, a fountain stays as it is', async () => {
+    await keepForTrip('orte-test-pick-2', [stop({ id: 'node/1', km: 10 }), stop({ id: 'node/2', km: 20, kind: 'cafe' }), stop({ id: 'node/3', km: 30, kind: 'fountain' })], { picked: new Set(['node/1']) });
+    const list = await setPlanned('orte-test-pick-2', ['node/2']);
+    expect(list.map((p) => [p.id, !!p.planned])).toEqual([['node/1', false], ['node/2', true], ['node/3', false]]);
+    expect((await readRoute('orte-test-pick-2')).find((p) => p.id === 'node/2').planned).toBe(true);
   });
   it('a stop without a place is not kept', async () => {
     expect(await keepForTrip('orte-test-trip-2', [stop({ lat: null })])).toEqual([]);
