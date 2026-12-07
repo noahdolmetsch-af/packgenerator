@@ -9,7 +9,7 @@
    * The record is the setting `outdoor` (src/lib/outdoor.js).
    */
   import { liveQuery } from 'dexie';
-  import { TreePine, Pencil, Check, Bell, BellOff, Compass } from '@lucide/svelte';
+  import { TreePine, Pencil, Check, Bell, BellOff, Compass, Sprout } from '@lucide/svelte';
   import { db } from '../db.js';
   import { HOME_PLACE } from '../know.js';
   import { putSetting } from '../flowdb.js';
@@ -24,6 +24,7 @@
   import { resyncPhone } from '../ruhig/store.js';
   import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm, clearLight } from '../outdoor.js';
   import { addDays } from '../flow.js';
+import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the look back on the last day and after (the window loads when it is opened)
   import KursZeile from '../ui/KursZeile.svelte';
   import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
   import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
@@ -64,6 +65,7 @@
   const light = $derived(st?.phase === 'running' && d.place ? lightLine(d.place, today, st.today.left) : null);
   const totalMin = $derived(live && over ? allMin(live, d.acts, today) : 0);
   // «Auf Kurs?» (Noah 29.11.2026 «3a», changed 06.12.2026 «Weiter»): «On course» only when the forecast reaches all days; before the forecast exists, while today can still be reached.
+  const yearOk = $derived(!!live && yearReady(live, today));
   const kurs = $derived(st ? challengeKurs(st, new Date().getHours() * 60 + new Date().getMinutes()) : null);
   const forecast = $derived(st ? challengeForecast(st) : null);
   const ended = $derived(st ? challengeEnd(st) : null); // «Ziel erreicht» (Noah 29.11.2026 «5a»): when the time is over; never a verdict about days
@@ -127,6 +129,14 @@
   // «Remind me» is offered when the challenge starts (Noah 03.12.2026 «1-5a»); it is only a switch, the phone asks once for permission
   let remindNew = $state(true);
   let bad = $state('');
+  // «Dein Draussen-Jahr» (Noah «5.1» 06.12.2026): the look back; its suggestion opens this window with the goal and 30 days filled in
+  let YearC = $state(null);
+  let yearOpen = $state(false);
+  async function openYear() {
+    YearC ??= (await import('./OutdoorYear.svelte')).default;
+    yearOpen = true;
+  }
+  let fresh = $state(false); // the next challenge replaces the one that is over (its days and minutes by hand start again)
   function openSheet() {
     goal = live?.goalMin ?? DEFAULT_GOAL_MIN;
     from = live?.from ?? today;
@@ -135,7 +145,15 @@
     at = live?.remindAt ?? REMIND_AT;
     remindNew = true;
     bad = '';
+    fresh = false;
     open = true;
+  }
+  function openNext(goalMin, span) {
+    openSheet();
+    goal = goalMin;
+    from = span.from;
+    until = span.until;
+    fresh = true;
   }
   $effect(() => {
     if (open && dialog && !dialog.open) dialog.showModal();
@@ -148,7 +166,7 @@
     if (!from || !until || until < from) return (bad = t('The last day comes after the first day.'));
     if (!okHm(at)) return (bad = t('Enter the time like 16:00.'));
     const isNew = !live;
-    const base = live ? { ...live } : startOutdoor({ today, from, until, goalMin: g });
+    const base = live && !fresh ? { ...live } : startOutdoor({ today, from, until, goalMin: g });
     await save(outdoorOf({ ...base, name: nm.trim() || 'Outdoors', goalMin: g, from, until, remindAt: at, stopped: false, closed: false }));
     open = false;
     if (isNew && remindNew) await remind(true);
@@ -235,8 +253,11 @@
         {#if st.phase === 'running'}<OutdoorOffer {live} acts={d.acts} {today} save={save} />{/if}
       </span>
     {/if}
-    {#if over}
-      <span class="adds"><button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button></span>
+    {#if yearOk}
+      <span class="adds">
+        <button type="button" class="btn sm" class:hi={!over} onclick={openYear} data-outdoor-year-open><Sprout size={16} aria-hidden="true" />{t('Your outdoor year')}</button>
+        {#if over}<button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button>{/if}
+      </span>
     {/if}
   </section>
 {:else if offer && offerLine}
@@ -248,6 +269,8 @@
     </span>
   </section>
 {/if}
+
+{#if yearOpen && YearC && live}<YearC rec={live} {today} onclose={() => (yearOpen = false)} onnext={openNext} />{/if}
 
 <dialog use:keepTyped={'outdoor'} class="sheet oc-sheet" bind:this={dialog} use:backClose onclose={() => (open = false)} aria-labelledby="oc-sh">
   <form onsubmit={submit}>
