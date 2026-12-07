@@ -7,7 +7,7 @@
    * the button «Plan the week» and a small form to add a date or a to-do. On a phone the days fold to
    * one line each (Noah «2a»), today open. Rules: lib/woche.js; data: lib/woche/load.js.
    */
-  import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History } from '@lucide/svelte';
+  import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History, Check } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
   import PageHead from '../lib/ui/PageHead.svelte';
@@ -283,7 +283,6 @@
   <PageHead {title} text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
   <!-- Diese Woche aufräumen (23.11.2026): one help line «Was du hier tun kannst»; «So geht's» does not stand a second time under it -->
   <AreaIntro place="weekplan" quiet />
-  {#if !pastWeek}<FreeSlotCard {monday} onfound={(w) => (win = w)} />{/if}
 
   {#if week}
     <div class="top">
@@ -308,13 +307,45 @@
       {#if week.sums.bike}<Stat size="s" value={sumParts.bike[0]} label={sumParts.bike[1]} />{/if}
       {#if here && !wrapShown}<button type="button" class="btn sm" data-wrap-open-btn onclick={() => { wrapLater = false; wrapOpen = true; }}>{t('Show the week wrap-up')}</button>{/if}
     </div>
-    {#if reviewLine(week.review) || hints.length}
-      <div class="notes">
-        {#if reviewLine(week.review)}<p class="why" data-review><History size={16} aria-hidden="true" /><span>{reviewLine(week.review)}</span></p>{/if}
-        {#each hints as h (h.key + (h.day ?? ''))}<p class="why" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
-      </div>
+    {#if emptyWeek}
+      {#if offset === 0 || offset === 1}
+        <p class="emptytop" data-week-empty><a class="btn hi" href="#/week/plan" data-plan-week-top><CalendarCheck size={20} aria-hidden="true" />{due ? t('Plan the week (10 min)') : t('Plan the week again')}</a><span class="why">{t('Nothing planned yet. Plan the week or add a day yourself.')}</span></p>
+      {:else}
+        <p class="emptytop" data-week-empty><span class="why">{pastWeek ? t('Nothing was planned in this week.') : t('Nothing planned in this week yet. Add a date or a to-do yourself.')}</span></p>
+      {/if}
     {/if}
-
+    <div class="lay">
+      <section class="days" class:slim={emptyWeek} aria-label={t('The days of the week')}>
+        {#each week.days as d (d.day)}
+          {#if phone.matches}
+            <details class="dr" class:today={d.today} class:drop={overDay === d.day} open={d.today || undefined} data-day={d.day}>
+              <summary>
+                <b>{dayName(d.day)}</b>
+                {#if d.wx}{@render wxMark(d.wx)}{/if}
+                {#if win?.date === d.day}{@render winMark(win)}{/if}
+                <span class="dots" aria-hidden="true">{#each dotsOf(d) as k (k)}<i class="k-{k}"></i>{/each}</span>
+                <span class="cnt">{d.holiday ? holidayName(d.holiday) : d.today ? t('today') : tn(d.entries.length, '{n} entry', '{n} entries')}</span>
+                <ChevronRight size={20} aria-hidden="true" />
+              </summary>
+              <div class="ens">
+                {#each d.entries as e (e.id)}<Entry {e} day={d.day} quiet ondone={toggleDone} onremove={remove} ondrop={moveEntry} onover={(x) => (overDay = x)} onmove={(x) => (moving = { e: x })} />{:else}<p class="none">{t('Nothing planned')}</p>{/each}
+                {#if !d.past}<button type="button" class="dayadd" onclick={() => planDay(d.day)} data-day-add={d.day}><Plus size={16} aria-hidden="true" />{t('Add to plan')}</button>{/if}
+                {#if !d.past && shiftable(d.day).length > 1}<button type="button" class="dayadd" onclick={() => (shifting = { day: d.day })} data-day-shift={d.day}><Move size={16} aria-hidden="true" />{t('Move all …')}</button>{/if}
+              </div>
+            </details>
+          {:else}
+            <div class="dc" class:today={d.today} class:past={d.past} class:drop={overDay === d.day} data-day={d.day}>
+              <h3><span>{dayName(d.day).split(' ')[0]}</span> <b class="num">{dayName(d.day).split(' ').slice(1).join(' ')}</b></h3>
+              {#if d.wx || d.holiday || win?.date === d.day}<p class="dm">{#if d.wx}{@render wxMark(d.wx)}{/if}{#if win?.date === d.day}{@render winMark(win)}{/if}{#if d.holiday}<span class="hol" data-holiday={d.holiday}>{holidayName(d.holiday)}</span>{/if}</p>{/if}
+              {#each d.entries as e (e.id)}<Entry {e} day={d.day} quiet ondone={toggleDone} onremove={remove} ondrop={moveEntry} onover={(x) => (overDay = x)} onmove={(x) => (moving = { e: x })} />{/each}
+              {#if !d.past}<button type="button" class="dayadd" onclick={() => planDay(d.day)} data-day-add={d.day}><Plus size={16} aria-hidden="true" />{t('Add to plan')}</button>{/if}
+                {#if !d.past && shiftable(d.day).length > 1}<button type="button" class="dayadd" onclick={() => (shifting = { day: d.day })} data-day-shift={d.day}><Move size={16} aria-hidden="true" />{t('Move all …')}</button>{/if}
+            </div>
+          {/if}
+        {/each}
+      </section>
+      {#if week.days.some((d) => d.entries.some((e) => e.sub?.aktiv))}<div class="notes"><p class="why" data-week-aktiv-note><Check size={16} aria-hidden="true" /><span>{t('Struck through: done in Aktiv')}</span></p></div>{/if}
+      <!-- Noah «3a» 07.12.2026 (Browser-Rundgang): the days come right under the title; the wrap-up and the hint «Free time» stand below them -->
     {#if wrapShown}<WeekClose close={wrap} onmove={wrapMove} onnext={() => (offset = 1)} onlater={() => { wrapOpen = false; wrapLater = true; }} />{/if}
     {#if openOld.length && !wrapShown}
       <!-- Diese Woche aufräumen (23.11.2026): the old items are one closed row «Close the week · 4 old items» -->
@@ -332,44 +363,14 @@
         <button type="button" class="btn" data-close-later onclick={() => (closeLater = true)}>{t('Later')}</button>
       </details>
     {/if}
-    {#if emptyWeek}
-      {#if offset === 0 || offset === 1}
-        <p class="emptytop" data-week-empty><a class="btn hi" href="#/week/plan" data-plan-week-top><CalendarCheck size={20} aria-hidden="true" />{due ? t('Plan the week (10 min)') : t('Plan the week again')}</a><span class="why">{t('Nothing planned yet. Plan the week or add a day yourself.')}</span></p>
-      {:else}
-        <p class="emptytop" data-week-empty><span class="why">{pastWeek ? t('Nothing was planned in this week.') : t('Nothing planned in this week yet. Add a date or a to-do yourself.')}</span></p>
-      {/if}
+      {#if !pastWeek}<FreeSlotCard {monday} onfound={(w) => (win = w)} />{/if}
+    {#if reviewLine(week.review) || hints.length}
+      <div class="notes">
+        {#if reviewLine(week.review)}<p class="why" data-review><History size={16} aria-hidden="true" /><span>{reviewLine(week.review)}</span></p>{/if}
+        {#each hints as h (h.key + (h.day ?? ''))}<p class="why" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
+      </div>
     {/if}
     <KoerperZeile where="week" {today} />
-    <div class="lay">
-      <section class="days" class:slim={emptyWeek} aria-label={t('The days of the week')}>
-        {#each week.days as d (d.day)}
-          {#if phone.matches}
-            <details class="dr" class:today={d.today} class:drop={overDay === d.day} open={d.today || undefined} data-day={d.day}>
-              <summary>
-                <b>{dayName(d.day)}</b>
-                {#if d.wx}{@render wxMark(d.wx)}{/if}
-                {#if win?.date === d.day}{@render winMark(win)}{/if}
-                <span class="dots" aria-hidden="true">{#each dotsOf(d) as k (k)}<i class="k-{k}"></i>{/each}</span>
-                <span class="cnt">{d.holiday ? holidayName(d.holiday) : d.today ? t('today') : tn(d.entries.length, '{n} entry', '{n} entries')}</span>
-                <ChevronRight size={20} aria-hidden="true" />
-              </summary>
-              <div class="ens">
-                {#each d.entries as e (e.id)}<Entry {e} day={d.day} ondone={toggleDone} onremove={remove} ondrop={moveEntry} onover={(x) => (overDay = x)} onmove={(x) => (moving = { e: x })} />{:else}<p class="none">{t('Nothing planned')}</p>{/each}
-                {#if !d.past}<button type="button" class="dayadd" onclick={() => planDay(d.day)} data-day-add={d.day}><Plus size={16} aria-hidden="true" />{t('Add to plan')}</button>{/if}
-                {#if !d.past && shiftable(d.day).length > 1}<button type="button" class="dayadd" onclick={() => (shifting = { day: d.day })} data-day-shift={d.day}><Move size={16} aria-hidden="true" />{t('Move all …')}</button>{/if}
-              </div>
-            </details>
-          {:else}
-            <div class="dc" class:today={d.today} class:past={d.past} class:drop={overDay === d.day} data-day={d.day}>
-              <h3><span>{dayName(d.day).split(' ')[0]}</span> <b class="num">{dayName(d.day).split(' ').slice(1).join(' ')}</b></h3>
-              {#if d.wx || d.holiday || win?.date === d.day}<p class="dm">{#if d.wx}{@render wxMark(d.wx)}{/if}{#if win?.date === d.day}{@render winMark(win)}{/if}{#if d.holiday}<span class="hol" data-holiday={d.holiday}>{holidayName(d.holiday)}</span>{/if}</p>{/if}
-              {#each d.entries as e (e.id)}<Entry {e} day={d.day} ondone={toggleDone} onremove={remove} ondrop={moveEntry} onover={(x) => (overDay = x)} onmove={(x) => (moving = { e: x })} />{/each}
-              {#if !d.past}<button type="button" class="dayadd" onclick={() => planDay(d.day)} data-day-add={d.day}><Plus size={16} aria-hidden="true" />{t('Add to plan')}</button>{/if}
-                {#if !d.past && shiftable(d.day).length > 1}<button type="button" class="dayadd" onclick={() => (shifting = { day: d.day })} data-day-shift={d.day}><Move size={16} aria-hidden="true" />{t('Move all …')}</button>{/if}
-            </div>
-          {/if}
-        {/each}
-      </section>
 
       <aside class="side">
         {#if here && fdata}<div data-week-goals><WeekGoals acts={fdata.acts} log={fdata.log} tripDays={fdata.tripDays} {today} /></div>{/if}
@@ -614,6 +615,9 @@
     flex-direction: column;
     gap: 4px;
     margin: -4px 0 14px;
+  }
+  .lay > .notes {
+    margin: 0;
   }
   .notes p {
     display: flex;

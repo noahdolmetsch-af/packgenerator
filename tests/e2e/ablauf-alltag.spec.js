@@ -82,7 +82,15 @@ test('Meine Woche: a tick in Aktiv shows as done in the week, and the count agre
   const entry = page.locator('[data-entry="log:' + day + ':test-ablauf-tennis"]');
   await expect(entry).toHaveCount(1);
   await expect(entry).toContainText('test_data_gtp_ Tennis');
-  await expect(entry).toContainText(T('done in Aktiv'));
+  // Noah «3a» 07.12.2026: the words «done in Aktiv» stand once under the days, the entry keeps only its minutes
+  await expect(entry).toContainText(T('{n} min', { n: 45 }));
+  await expect(entry).not.toContainText(T('done in Aktiv'));
+  await expect(page.locator('[data-week-aktiv-note]')).toHaveCount(1);
+  await expect(page.locator('[data-week-aktiv-note]')).toContainText(T('Struck through: done in Aktiv'));
+  // the days come right under the title, before the note and the wrap-up
+  const daysY = (await page.locator('section.days').boundingBox()).y;
+  expect(daysY).toBeLessThan((await page.locator('[data-week-aktiv-note]').boundingBox()).y);
+  expect(daysY).toBeLessThan(page.viewportSize().height * 0.7); // the days start inside the first screen
   await expect(entry).toHaveClass(/done/);
   // the head counts it: at least one session, and the 45 min
   await expect(page.locator('[data-week-sum]')).toContainText(/45 min/i);
