@@ -33,6 +33,9 @@ export async function viaTab(page, place, href) {
     await expect(page.locator('nav.psubs, .side [data-side-subs]').filter({ visible: true }).first()).toBeVisible();
   }
   let tab = page.locator(`nav.ptabs a[href="${href}"], .side .tabs a[href="${href}"], nav.psubs a[href="${href}"]`).filter({ visible: true }).first();
+  // «Mehr (n)» in the sidebar (Noah «1-5a» 07.12.2026): the rare tabs of Touren stand behind one row on a computer
+  const sideMore = page.locator('.side [data-side-more]');
+  if (!(await tab.isVisible()) && (await sideMore.isVisible())) await sideMore.click();
   // on a phone a tab may sit under «Mehr»
   if (!(await tab.isVisible()) && (await page.locator('nav.ptabs .pmore').isVisible())) {
     await page.locator('nav.ptabs .pmore').click();
@@ -51,6 +54,12 @@ export async function tapTab(page, name) {
   const tab = page.locator(`${TABS}, nav.psubs:visible`).getByRole('link', { name, exact: true });
   // a chip row changes after a tab was tapped: give it a moment before looking under «Mehr» (the check was timing-dependent)
   if (await tab.first().waitFor({ state: 'visible', timeout: 2500 }).then(() => true, () => false)) return tab.first().click();
+  // «Mehr (n)» in the sidebar of a computer (Touren): open it, then the tab stands there
+  const sideMore = page.locator('.side [data-side-more]');
+  if (await sideMore.isVisible()) {
+    await sideMore.click();
+    return tab.first().click();
+  }
   await page.locator('nav.ptabs .pmore').click();
   await page.locator('dialog.ptsheet').getByRole('link', { name, exact: true }).click();
 }
