@@ -18,10 +18,16 @@ test('Mein Tag: no path line, the chip is lit and the «i» stands with the chip
   await open(page, context, '#/day');
   await expect(page.locator('nav.psubs a[data-sub="day"], .side .tabs a[data-sub="day"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-pathline]')).toHaveCount(0);
-  // «Eine Ebene» (Noah 06.12.2026 «1a»): on a computer the pages of «Woche» stand nested in the sidebar, there is no chip row and so no «i» beside it (on purpose); the phone keeps both
-  if (info.project.name === 'phone') await expect(page.locator('nav.psubs [data-info-open="tab.week"]')).toBeVisible();
-  else await expect(page.locator('nav.psubs')).toHaveCount(0);
-  await expect(page.locator('[data-pathrow]')).toHaveCount(0);
+  // «Eine Ebene» (Noah 06.12.2026 «1a»): on a computer the pages of «Woche» stand nested in the sidebar, there is no chip row; the «i» of the tab then stands
+  // alone in the small line above the title (PR 2166, pictures approved by Noah 07.12.2026, no path in it); the phone keeps the «i» at the end of the chips
+  if (info.project.name === 'phone') {
+    await expect(page.locator('nav.psubs [data-info-open="tab.week"]')).toBeVisible();
+    await expect(page.locator('[data-pathrow]')).toHaveCount(0);
+  } else {
+    await expect(page.locator('nav.psubs')).toHaveCount(0);
+    await expect(page.locator('[data-pathrow] [data-info-open="tab.week"]')).toBeVisible();
+    await expect(page.locator('[data-pathrow] [data-pathline]')).toHaveCount(0);
+  }
 });
 
 // Noah «1-5a» 05.12.2026 (Design-Potenzial, Frage 2 «a», docs/decisions/kopf-eine-ebene.md): this test said the opposite since 25.11.2026

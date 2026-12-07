@@ -37,7 +37,9 @@ const messen = (page) =>
     const steps = nav ? [...nav.querySelectorAll('a, [aria-current="page"]')].filter((a) => !a.hasAttribute('data-crumb-back') && !a.classList.contains('back')).map((a) => txt(a)) : [];
     // a line that starts with «‹ Zurück zu …» (data-crumb-back) starts with where you came from, by design (Noah «3a» 22.11.): then the place is not its first step
     if (nav?.querySelector('[data-crumb-back], .back')) steps.length = 0;
-    const links = new Set([...(main?.querySelectorAll('a[href^="#/"]') ?? [])].map((a) => a.getAttribute('href')));
+    // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the open tab stand nested in the sidebar (and no row of chips stands in the page any more): that list, with the row of the tab above it, is the way on
+    const sideLinks = [...(document.querySelectorAll('aside.side [data-side-subs] a, aside.side li:has(> [data-side-subs]) > a') ?? [])].filter((a) => a.getBoundingClientRect().width > 0 && a.getAttribute('href') !== location.hash);
+    const links = new Set([...(main?.querySelectorAll('a[href^="#/"]') ?? []), ...sideLinks].map((a) => a.getAttribute('href')));
     const body = txt(main);
     return { hash: location.hash, place, first: steps[0] ?? '', steps, links: links.size, empty: body.length === 0, lost: /^(seite nicht gefunden|page not found)/i.test(txt(main?.querySelector('h1'))) };
   });
