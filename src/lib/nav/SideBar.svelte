@@ -8,7 +8,7 @@
    * «Ganze App neu denken» Schritt 10 (Noah 18.11.2026): seven places and «Ich»; Ausrüstung is the tab «Sets» of Material,
    * Quick Links stands under Heute, Inspiration is a tab of Touren (nav.js SIDE_PLACES, sidePlaceOf).
    */
-  import { menuSide, shownTabs, tabOf, placeHref, sidePlaceOf, subOf, ONE_LEVEL } from '../nav.js';
+  import { menuSide, shownTabs, tabOf, placeHref, sidePlaceOf, subOf, ONE_LEVEL, SIDE_RARE } from '../nav.js';
   import { anp, placeLabel, tabLabel } from '../anpassen.svelte.js'; // «Anpassen» 2a + 3a: your menu, tabs and names
   import { t, tn } from '../i18n.svelte.js';
   import LogoMark from '../logo/LogoMark.svelte'; // «Jahreszeit» (Idee 30)
@@ -29,6 +29,7 @@
   const QUICK_TAB = { key: 'quick', label: 'Quick Links|place', href: '#/quick' };
   // Einzelidee 31 «Tastenkürzel nach und nach»: after a few mouse clicks on the same place, its shortcut once
   let hint = $state(null); // { key, name }
+  let moreOpen = $state({}); // «Mehr (n)» in the sidebar: which place shows its rare tabs
   // UI-Test T11 (G4-11): the list of places scrolls above «Ich». A soft edge says there is more, and the
   // place of the page scrolls into view, so «Material» is never hidden behind the open «Velos»
   let placesEl = $state(null);
@@ -91,8 +92,14 @@
               {#if d}<span class="cnt due num" data-place-dot={p.key}><span class="sr">, {dotTip(p.key, d)}</span>{#if p.key === 'week'}<span aria-hidden="true">{d.n}</span>{:else}<span class="dotm" aria-hidden="true"></span>{/if}</span>{/if}
             </a>
             {#if on && (tabs.length > 1 || p.key === 'today') && tabs.length}
+              <!-- «Mehr (n)» (Noah «1-5a» 07.12.2026): the rare tabs of a place stand behind one row; the lit tab is never hidden -->
+              {@const rare = SIDE_RARE[p.key] ?? []}
+              {@const rareTabs = tabs.filter((x) => rare.includes(x.key))}
+              {@const rareLit = !!tab && rare.includes(tab)}
+              {@const open = !!moreOpen[p.key] || rareLit}
+              {@const listed = rareTabs.length && !open ? tabs.filter((x) => !rare.includes(x.key)) : tabs}
               <ul class="tabs">
-                {#each tabs as x (x.key)}
+                {#each listed as x (x.key)}
                   <!-- «Navigation schlank» (Noah 24.11.2026 «was ja»): the page under the lit tab (a chip, e.g. «Mein Tag» under «Woche») is named in the sidebar too, so the row never says «Woche» while you are on «Mein Tag» -->
                   {@const sub = tab === x.key && x.subs?.length > 1 ? subOf(p.key, hash) : null}
                   {@const subName = sub && tabLabel(p.key, sub).trim() !== tabLabel(p.key, x).trim() ? tabLabel(p.key, sub) : ''}
@@ -113,6 +120,9 @@
                   <li><a href={x.href} class:cur={tab === x.key && !subName} class:parent={!!subName} aria-current={tab === x.key ? (subName ? 'true' : 'page') : undefined}>{tabLabel(p.key, x)}</a>{#if subName}<a class="subnow cur" href={sub.href} aria-current="page" data-side-sub>{subName}</a>{/if}</li>
                   {/if}
                 {/each}
+                {#if rareTabs.length && !rareLit}
+                  <li><button type="button" class="moretabs" aria-expanded={open} onclick={() => (moreOpen = { ...moreOpen, [p.key]: !open })} data-side-more>{open ? t('Fewer') : t('More ({n})', { n: rareTabs.length })}</button></li>
+                {/if}
               </ul>
             {/if}
           </li>
@@ -332,6 +342,22 @@
     text-decoration: none;
   }
   .tabs a:hover {
+    color: var(--ink);
+  }
+  .tabs .moretabs {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    background: none;
+    color: var(--hi, var(--ink-2));
+    font: 500 var(--fs-small) var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .tabs .moretabs:hover {
     color: var(--ink);
   }
   .tabs a.parent {
