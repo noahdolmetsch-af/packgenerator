@@ -84,6 +84,7 @@
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { tourNext } from '../tourpfad/naechstes.js';
+  import Abschnitte from '../ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { loadTourExtra } from '../tourpfad/kontext.js';
   let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '', reicht = null, place = null } = $props();
   let grouping = $state('bags');
@@ -462,6 +463,8 @@
 {/snippet}
 
 <div class="calm-pack trip-page" class:review-mode={review} bind:this={rootEl}>
+  <!-- «Navigation verbessern» 5: the same parts as the jump chips, as a button that appears after scrolling -->
+  {#if !review}<Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />{/if}
   {#if review}
     <TripBand {trip} tab="plan" {kicker} action={null} />
     {#key trip.id}<DecisionReview {trip} {items} onapply={apply} oncancel={() => review = false} onconditions={() => show('conditions')} />{/key}
