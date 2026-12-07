@@ -18,7 +18,8 @@ import { saveSession, putSetting } from '../flowdb.js';
 import { offerActivity, offerActivityById } from '../remind/ask.svelte.js';
 import { starsAfterTick } from './starcheck.js';
 import { almostOf } from './almost.js';
-import { actFacts, satzShort } from './satz.js';
+import { actFacts } from './satz.js';
+import { zeileFuer } from '../rueckmeldung/zeile.js';
 import { UNITACTS_KEY, actForUnit, setUnitTick } from './unitdone.js';
 
 // sessionOpen: hobby pages 2, the running session in full (B7)
@@ -175,7 +176,7 @@ export async function tickWith(a, opts) {
   let satz = '';
   if (opts.via !== 'commute') {
     try {
-      satz = satzShort(actFacts({ act: a, acts: [], log: await db.flowLog.toArray(), entry: e }), actName(a));
+      satz = zeileFuer(actFacts({ act: a, acts: [], log: await db.flowLog.toArray(), entry: e }), actName(a))?.text ?? '';
     } catch {
       satz = ''; // a line is a bonus: the tick itself is saved
     }
