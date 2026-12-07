@@ -7,7 +7,8 @@
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
-  import { take } from '../lib/nav.js';
+  import { take, openNew } from '../lib/nav.js';
+  import FirstNext from '../lib/home/FirstNext.svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { LENDS_KEY, lentOut } from '../lib/lend.js';
@@ -371,6 +372,31 @@
   // A new item is never hidden in a closed category (U8 «nothing gets lost»): when the new-item sheet closes,
   // the category of the item it made opens and stays the last opened one. (Same fix as «Paket Aktiv», a67379c5.)
   let before = $state(null); // the item ids when the new-item sheet opened
+  // «Weiter zu Schritt 3» (Noah «5a» 07.12.2026): the first item of the first steps is done → one calm card leads on to the first trip
+  let firstNext = $state(false);
+  let firstWatch = $state(false); // the new-item window opened on an empty gear list during the first steps
+  let watchedFor = null;
+  const inFirstSteps = () => {
+    try {
+      return localStorage.getItem('home.firstSteps') === '1';
+    } catch {
+      return false;
+    }
+  };
+  // not tied to the «made» check below: the list may not have caught up when the window closes, so the card waits for the first item to show
+  $effect(() => {
+    const d = dialog;
+    if (d && !d.item && $itemsQuery && watchedFor !== d) {
+      watchedFor = d;
+      firstWatch = untrack(() => items.length) === 0 && inFirstSteps();
+    }
+  });
+  $effect(() => {
+    if (firstWatch && !dialog && items.length > 0 && !($tripsQ ?? []).length) {
+      firstWatch = false;
+      firstNext = true;
+    }
+  });
   $effect(() => {
     if (dialog && !dialog.item && !before && $itemsQuery) before = new Set($itemsQuery.map((i) => i.id));
   });
@@ -1219,6 +1245,9 @@
   <!-- Paket E CI: one window per item; when another item opens before the last close has run through (search
        hit, ?item=), the window starts fresh instead of keeping the last item's draft -->
   {#key dialog.item?.id ?? 'new'}<ItemDialog item={dialog.item} {items} preset={dialog.preset ?? {}} onclose={() => (dialog = null)} />{/key}
+{/if}
+{#if firstNext && !dialog}
+  <FirstNext title={t('Step 2 done: your gear is in.')} sub={t('Next: your first trip.')} label={t('Continue to step 3')} onclose={() => (firstNext = false)} onrun={() => openNew('list')} />
 {/if}
 
 <style>

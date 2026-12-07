@@ -12,6 +12,12 @@ export default {
   // das Fenster (ein Fenster, Noah 23.11.2026 «1-5a»)
   'Plan and pack your bike trips, tick off your training and keep bikes and gear in order. Your data stays on this device.': 'Plant und packt deine Velotouren, hakt dein Training ab und hält Velos und Material in Ordnung. Deine Daten bleiben auf diesem Gerät.',
   'Here you can': 'Hier kannst du',
+  'What brings you here? Tap what fits:': 'Wofür kommst du? Tippe, was passt:',
+  'Made-up examples for what you picked. You can change or delete all of it.': 'Erfundene Beispiele zu dem, was du gewählt hast. Du kannst alles ändern oder löschen.',
+  'The examples are in: two trips, a bike and some gear. Remove them under Me › Data and backup.': 'Die Beispiele sind da: zwei Touren, ein Velo und Ausrüstung. Entfernen: Ich › Daten und Backup.',
+  'The examples are in: your starter activities. Remove them under Me › Data and backup.': 'Die Beispiele sind da: deine Start-Aktivitäten. Entfernen: Ich › Daten und Backup.',
+  'See the example trip ›': 'Beispiel-Tour ansehen ›',
+  'See the example ride ›': 'Beispiel-Fahrt ansehen ›',
   'Plan and pack trips': 'Touren planen und packen',
   'Tick off every day': 'Täglich abhaken',
   'Look after bike and gear': 'Velo und Material pflegen',
