@@ -1094,6 +1094,12 @@
   .menubtn:hover {
     background: var(--paper-2, var(--ground));
   }
+  /* the app at 130 % on a phone is only 300 px wide: «PG», «Menu», «?», search, «New» and «Me» need 276 px; the button gives 8 px back (tests/e2e/live.spec.js, zoom 130 %) */
+  @container (max-width: 275px) {
+    .menubtn {
+      width: 36px;
+    }
+  }
   /* v0.98.0 R2: «Neu» in the top bar, round, between the search and «Ich» */
   .plus {
     display: grid;
