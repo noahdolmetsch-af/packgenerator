@@ -19,6 +19,9 @@
   import Entry from '../lib/woche/Entry.svelte';
   import MoveSheet from '../lib/ui/MoveSheet.svelte';
   import ShiftSheet from '../lib/ui/ShiftSheet.svelte';
+  import PlanSheet from '../lib/ui/PlanSheet.svelte'; // «Vorschläge in den Wochenplan übernehmen»: day, time and a full week in one window
+  import { dueActs, fitWeek } from '../lib/training/einplanen.js';
+  import { tripDayQuery } from '../lib/flow/tripdaylist.js';
   import { timedrag } from '../lib/ui/timedrag.js';
   import WeekPeople from '../lib/alltag/WeekPeople.svelte'; // «Alles finden»: people to see again this week
   import WeekGoals from '../lib/flow/WeekGoals.svelte'; // «Woche» (Schritt V1): the goals of the week stand here, not only on Aktiv
@@ -63,7 +66,11 @@
       .then((f) => (forecast = f))
       .catch(() => (forecast = null));
   });
-  const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, goalHours: src.goalHours ?? null, actName: (id) => actName(actOf.get(id)) || id }) : null);
+  // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «5»): every activity you tick in Aktiv that is due this week by your own rhythm is a suggestion
+  const tq = tripDayQuery(today);
+  const nameOfAct = (id) => actName(actOf.get(id)) || id;
+  const dueList = $derived(src && offset >= 0 ? dueActs({ acts: src.flowActs, log: src.flowLog, tripDayList: $tq ?? [], sessions: src.sessions, usual: src.usual, monday, today, nameOf: nameOfAct }) : []);
+  const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, due: dueList, goalHours: src.goalHours ?? null, actName: nameOfAct }) : null);
   // «Planen als verbindende Mitte» 5a: «For 2.–8. Nov.» instead of a bare number range
   const rangeLong = $derived(`${new Date(`${monday}T12:00:00Z`).getUTCDate()}.–${new Date(`${shiftDay(monday, 6)}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'short' })}`);
   const range = $derived(`${shortDate(monday)}–${shortDate(shiftDay(monday, 6))}`);
@@ -132,16 +139,28 @@
   const toggleKind = (k) => putWeek(HIDE_KEY, src.hide.includes(k) ? src.hide.filter((x) => x !== k) : [...src.hide, k]);
 
   // Impeccable P5: every suggestion button says what it did and offers Undo
-  async function take(s, day = s.day) {
+  async function take(s, day = s.day, extra = {}) {
     const before = { items: items(), sessions: src.sessions };
-    const ch = takeSuggestion(s, { items: items(), sessions: src.sessions }, day, titleOf(s));
+    const ch = takeSuggestion(s, { items: items(), sessions: src.sessions }, day, titleOf(s), extra);
     if (ch.items) await saveItems(ch.items);
     if (ch.sessions) await putWeek(TRAIN_KEY, { sessions: prunePlan(ch.sessions, today) });
-    offerDone(t('«{name}» planned for {day}.', { name: titleOf(s), day: dayName(day) }), async () => {
+    offerDone(t('«{name}» planned for {day}.', { name: titleOf(s), day: extra.time ? `${dayName(day)} ${extra.time}` : dayName(day) }), async () => {
       if (ch.items) await saveItems(before.items);
       if (ch.sessions) await putWeek(TRAIN_KEY, { sessions: before.sessions });
     });
   }
+  // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «2b 3b 4a»): the app proposes the day, the window asks day and time and says when the week is full
+  let planning = $state(null); // the suggestion while the window is open
+  const planDays = $derived(Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)).map((d) => ({ day: d, past: d < today })));
+  const planMins = (s) => (s.act === 'move' ? (src?.sessions.find((x) => x.id === s.id)?.mins ?? 0) : (s.mins ?? s.sub?.mins ?? 0));
+  const planWhy = (s) => (s.source === 'haken' ? subOf(s) : '');
+  // the open sessions of the shown week that could give way (still ahead, not done) and the weekly plan: 4a
+  const openSessions = $derived((week?.days ?? []).flatMap((d) => (d.past ? [] : d.entries.filter((e) => e.sid && !e.done).map((e) => ({ id: e.sid, title: titleOf(e), day: d.day, mins: e.mins ?? 0 })))));
+  const fitFor = (s) => (day, mins) => {
+    if (!mins || !week) return null;
+    const r = fitWeek({ plannedMins: (wkPlan?.mins ?? week.sums.mins) - (s.act === 'move' ? planMins(s) : 0), goalMins: week.sums.goalMins, addMins: mins, open: openSessions.filter((x) => x.id !== s.id) });
+    return r.full ? r : null;
+  };
   async function drop(s) {
     // a session paused by holidays: «leave it out» takes it out of the training plan
     const id = s.ref.slice('drop:'.length);
@@ -226,7 +245,7 @@
   const sgMore = $derived(week ? week.suggestions.length - sgShown.length : 0);
   const sgOpen = $derived(!!src?.sgOpen);
   // «Where do the suggestions come from?» (Noah 2.11.2026 «a»): each source on or off; Undo
-  const SOURCE_NAMES = { todo: 'Own to-dos without a day', google: 'Google tasks', bike: 'Bike care', tour: 'Before a trip: packing list, weather, bike check', season: 'Season ideas', sport: 'Sport: rainy days and holidays' };
+  const SOURCE_NAMES = { todo: 'Own to-dos without a day', google: 'Google tasks', bike: 'Bike care', tour: 'Before a trip: packing list, weather, bike check', season: 'Season ideas', sport: 'Sport: rainy days and holidays', haken: 'Your activities from Aktiv' };
   async function toggleSource(k) {
     const before = src.sgOff;
     const on = before.includes(k);
@@ -383,8 +402,8 @@
                 <span class="st"><b>{titleOf({ ...s, sessionKind: s.sessionKind })}</b><small>{[subOf(s), s.day && s.act === 'take' ? (s.source === 'todo' ? t('Your to-do, no day yet · fits {day}', { day: dayName(s.day) }) : t('suggested: {day}', { day: dayName(s.day) })) : ''].filter(Boolean).join(' · ')}</small></span>
                 <span class="sb">
                   {#if s.act === 'drop'}<button type="button" class="btn sm" onclick={() => drop(s)}>{t('Leave out')}</button>
-                  {:else if s.act === 'move'}<button type="button" class="btn sm" onclick={() => take(s)}>{t('Move|week')}</button>
-                  {:else if s.day}<button type="button" class="btn sm" onclick={() => take(s)}>{t('Take')}</button>{/if}
+                  {:else if s.act === 'move'}<button type="button" class="btn sm" data-sg-take onclick={() => (planning = s)}>{t('Move|week')}</button>
+                  {:else if s.day}<button type="button" class="btn sm" data-sg-take onclick={() => (planning = s)}>{t('Take')}</button>{/if}
                   <button type="button" class="btn sm" onclick={() => skip(s)}>{t('Not this week')}</button>
                   {#if s.source === 'todo'}<button type="button" class="btn sm" data-sg-remove onclick={() => remove(s)}>{t('Remove|to-do')}</button>
                   {:else}<button type="button" class="btn sm" data-sg-never onclick={() => never(s)}>{t('Never suggest')}</button>{/if}
@@ -474,6 +493,19 @@
     onsave={({ day, time }) => moveEntry(moving.e, day, time)}
     oncopy={moving.e.own ? ({ day, time }) => copyEntry(moving.e, day, time) : null}
     onclose={() => (moving = null)}
+  />
+{/if}
+{#if planning}
+  <PlanSheet
+    title={titleOf(planning)}
+    days={planDays}
+    day={planning.day ?? ''}
+    mins={planMins(planning)}
+    noMins={planning.source !== 'haken' && planning.act !== 'move' && !planMins(planning)}
+    why={planWhy(planning)}
+    fit={fitFor(planning)}
+    onsave={({ day, time, mins }) => take(planning, day, { time, mins })}
+    onclose={() => (planning = null)}
   />
 {/if}
 {#if shifting}
