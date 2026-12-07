@@ -20,15 +20,15 @@
     <ul class="cl">
       {#each plan.moves as m (m.s.id)}
         <li data-catchup-move={m.s.id}>
-          <b>{name(m.s)}</b> · {hours(m.pick.mins || m.s.mins)}
-          <span class="cw">{t('moves from {from} to {to}', { from: dayLabel(m.s.day), to: whenLabel(m.pick) })}</span>
+          <span class="cx"><b>{name(m.s)}</b> · {hours(m.pick.mins || m.s.mins)}
+          <span class="cw">{t('moves from {from} to {to}', { from: dayLabel(m.s.day), to: whenLabel(m.pick) })}</span></span>
           {#if onedit}<button type="button" class="btn btn-link sm ce" data-catchup-edit onclick={() => onedit({ key: `m:${m.s.id}`, title: name(m.s), day: m.pick.day, time: m.pick.time || '', mins: m.pick.mins || m.s.mins || 0 })}>{t('Change|catchup')}</button>{/if}
         </li>
       {/each}
       {#each plan.adds as a, i (a.id)}
         <li data-catchup-add={a.id}>
-          <b>{t('Light session')}</b> · {hours(a.mins)}
-          <span class="cw">{t('new, {when}', { when: whenLabel(a) })}</span>
+          <span class="cx"><b>{t('Light session')}</b> · {hours(a.mins)}
+          <span class="cw">{t('new, {when}', { when: whenLabel(a) })}</span></span>
           {#if onedit}<button type="button" class="btn btn-link sm ce" data-catchup-edit onclick={() => onedit({ key: `a:${i}`, title: t('Light session'), day: a.day, time: a.time || '', mins: a.mins })}>{t('Change|catchup')}</button>{/if}
         </li>
       {/each}
@@ -50,7 +50,9 @@
   .ch { margin: 0 0 4px; font-size: var(--fs-sub); }
   .cp { margin: 0 0 8px; color: var(--ink-2); font-size: var(--fs-small); }
   .cl { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .ce { padding: 0; min-height: var(--tap); }
+  .cl li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .cx { min-width: 0; }
+  .ce { flex: none; padding: 0 4px; min-height: var(--tap); }
   .cw { display: block; color: var(--ink-2); font-size: var(--fs-small); }
   .cb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 </style>
