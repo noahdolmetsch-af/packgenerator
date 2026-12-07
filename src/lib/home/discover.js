@@ -18,6 +18,13 @@ export function discoverOf(value) {
 export const putOff = (rec, id, day) => ({ ...rec, later: { ...rec.later, [id]: day } });
 export const bringBack = (rec, id) => ({ ...rec, later: Object.fromEntries(Object.entries(rec.later).filter(([k]) => k !== id)) });
 
+/**
+ * «Lieblingsfunktionen» (Noah 07.12.2026 «5a», thread «Die 5 Lieblingsfunktionen»): the functions of the five favourites that are
+ * features of their own come first in «Heute entdecken» while you have not opened them (the tour suggestions have their own idea,
+ * TOUR_FEATURE in ideen.js; the packing suggestion and the watch workouts are shown by the Rundgang der Stärken). No new card.
+ */
+export const FAVORITE_FEATURES = ['f.race', 'f.challenges'];
+
 /** A small number from a text, so a day picks the same function all day (no random). */
 const hash = (s) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
@@ -44,6 +51,8 @@ export function discoverList({ moment, today, used = new Set(), notForMe = {}, r
   const all = FEATURES.filter((f) => momentOfFeature(f.id) === moment && !used.has(f.id) && !notForMe[f.id]);
   const open = all.filter((f) => !(rec.later[f.id] && rec.later[f.id] >= today));
   if (!open.length) return [];
-  const at = hash(`${today}|${moment}`) % open.length;
-  return Array.from({ length: Math.min(n, open.length) }, (_, i) => open[(at + i) % open.length]);
+  // the favourites first, each group in the day's rotation (no favourite: the same order as before)
+  const rot = (list) => (list.length ? list.map((_, i) => list[(hash(`${today}|${moment}`) % list.length + i) % list.length]) : []);
+  const ordered = [...rot(open.filter((f) => FAVORITE_FEATURES.includes(f.id))), ...rot(open.filter((f) => !FAVORITE_FEATURES.includes(f.id)))];
+  return ordered.slice(0, n);
 }

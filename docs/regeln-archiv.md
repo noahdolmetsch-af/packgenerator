@@ -604,3 +604,10 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 
 - **Drei feste Merge-Züge pro Tag:** mittags/nachmittags, abends, nachts (Uhrzeiten legt der Koordinator mit dem Bündler fest). Ein Zug prüft die grünen PRs der Orte gemeinsam und mergt sie bei Grün nacheinander; was nicht grün ist, fährt im nächsten mit.
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro Zug** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
+
+
+## Ergänzt am 07.12.2026 18:44: «Bilder freigegeben heisst: alles darf online» (Block 5)
+
+(Noah 07.12.2026 18:44: «ab sofort darf immer alles online, nachdem ich bilder freigegeben habe»; `docs/decisions/bilder-freigabe-alles-online.md`. Die Zeile «Bilder vor jedem PR … ohne Freigabe» bleibt als Regel bestehen und wird nur ergänzt; hier ihr Wortlaut vor der Ergänzung:)
+
+- **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
