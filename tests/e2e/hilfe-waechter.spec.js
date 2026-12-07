@@ -48,7 +48,8 @@ const messen = (page, max) =>
     const own = (a) => { const h = a.getAttribute('href') ?? ''; return h.startsWith('#/') && h !== location.hash; };
     const crumb = (a) => !!a.closest('nav.pcrumbs, nav.crumbs, nav.crumb, nav.pathline, nav[data-pfadzeile], .vd-head, header');
     // «Eine Ebene» (Noah 06.12.2026 «ja»): on a computer the pages of the open tab stand nested in the sidebar (data-side-subs) and no row of chips stands in the page any more: that list is the way on
-    const side = [...document.querySelectorAll('.side [data-side-subs] a')].filter((a) => vis(a) && own(a)).length;
+    // the row of the tab itself counts too: on the last page of a tab (Velos › Pflege › Werkstatt) the nested list holds only the open page, and «Pflege» above it is the way on
+    const side = [...document.querySelectorAll('.side [data-side-subs] a, .side li:has(> [data-side-subs]) > a')].filter((a) => vis(a) && own(a)).length;
     const links = [...main.querySelectorAll('a')].filter((a) => vis(a) && own(a) && !crumb(a)).length + side;
     const buttons = [...main.querySelectorAll('button')].filter((b) => vis(b)).length;
     return {

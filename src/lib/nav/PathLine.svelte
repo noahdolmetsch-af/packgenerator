@@ -6,7 +6,8 @@
    * this line stays away when `main` holds one. Switch in Ich › Darstellung › Bedienung (ops.path).
    */
   import { t } from '../i18n.svelte.js';
-  import { PLACE_TABS, tabOf } from '../nav.js';
+  import { PLACE_TABS, tabOf, ONE_LEVEL } from '../nav.js';
+  import { wide } from '../media.svelte.js';
   import InfoDot from './InfoDot.svelte';
   import PfadZeile from './PfadZeile.svelte';
   import { infoOfTab } from './spotinfo.js';
@@ -44,7 +45,8 @@
   // the «i» of the tab stands at the end of the chips when there are chips (PlaceTabs.svelte); here only when there is no row of chips
   const tabs = $derived(PLACE_TABS[place] ?? []);
   const curTab = $derived(tabs.find((x) => x.key === tabOf(place, hash)));
-  const chipsShown = $derived((curTab?.subs?.length ?? 0) > 1 && curTab?.chips !== false);
+  // «Eine Ebene» (Noah 06.12.2026): on a computer the chips of ONE_LEVEL places are gone (the pages stand in the sidebar), so the «i» stands here
+  const chipsShown = $derived((curTab?.subs?.length ?? 0) > 1 && curTab?.chips !== false && !(wide.matches && ONE_LEVEL.has(place)));
 </script>
 
 {#if showPath || (tabInfo && !chipsShown)}
