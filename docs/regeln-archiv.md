@@ -611,12 +611,3 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah 07.12.2026 18:44: «ab sofort darf immer alles online, nachdem ich bilder freigegeben habe»; `docs/decisions/bilder-freigabe-alles-online.md`. Die Zeile «Bilder vor jedem PR … ohne Freigabe» bleibt als Regel bestehen und wird nur ergänzt; hier ihr Wortlaut vor der Ergänzung:)
 
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
-
-
-## Ersetzt am 07.12.2026 21:39: «Ein PR pro Ort» und «Bilder einmal pro PR» (Block 4, 5)
-
-(Noah «1a 5a 3a 4a» 07.12.2026 21:39 auf die Fragen des Koordinators; `docs/decisions/sammel-pr-pro-ort.md`. Wörtlich die beiden ersetzten Zeilen aus `docs/regeln.md`:)
-
-- **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
-
-- **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
