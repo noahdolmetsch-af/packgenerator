@@ -1,6 +1,6 @@
 # Tour in der Seitenleiste, «Schritt n von 5»
 
-PR NNNN · 07.12.2026 · Auftrag: Noah «1-5a» (06.12.2026 23:40), Navigation Punkt 1
+PR 2186 · 07.12.2026 · Auftrag: Noah «1-5a» (06.12.2026 23:40), Navigation Punkt 1
 
 ### Was ist neu
 - Am Computer zeigt die Seitenleiste in einer Tour unter «Touren» die Zeile «‹ Alle Touren», den Namen der Tour und ihre Schritte (Planen, Vorbereiten, Unterwegs, Danach, Auswertung). Der Schritt, auf dem man ist, ist markiert. Das Kopfband der Tour sagt der Seitenleiste, welche Tour und welcher Schritt gezeigt wird (`src/lib/trip/tourside.svelte.js`, `TripBand.svelte`, `SideBar.svelte`).
