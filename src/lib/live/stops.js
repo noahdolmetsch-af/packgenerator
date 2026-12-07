@@ -10,6 +10,7 @@ import { POI_CACHE, poiQuery, poisFrom, overpassFailed } from '../race/outside.j
 import { queued, postTimed } from '../route/oneatatime.js';
 import { overpassUrls, whyFailed } from '../route/pois.js';
 import { cacheGet, cacheSet } from '../race/store.js';
+import { mergePlaces } from '../orte/strecke.js';
 import { aroundQuery, aroundFresh } from './live-lib.js';
 
 export const AROUND_CACHE = 'live-poi-around';
@@ -95,8 +96,8 @@ export async function loadAlong(tripId, pts, { fetcher = fetch, fromKm = 0, ahea
     const b = part.at(-1).km;
     const json = await queued(() => askServers(fetcher, poiQuery(part), part, ALONG_REQUEST_MS));
     const found = poisFrom(json, pts);
-    const ids = new Set(found.map((p) => p.id));
-    list = [...list.filter((p) => !ids.has(p.id) && !(p.km >= a && p.km <= b)), ...found].sort((x, y) => x.km - y.km);
+    // the shared place of the route (orte/strecke.js): a new answer replaces the stretch, but a place the person planned stays
+    list = mergePlaces(list, found, { replaceKm: [a, b] });
     await cacheSet(key, list);
   }
   return list;

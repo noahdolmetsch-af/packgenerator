@@ -32,6 +32,21 @@ export function stopsOf(tour) {
 export const connectionsUrl = (from, to, date, time, limit = 3) =>
   `${API}/connections?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${date}&time=${time}&limit=${limit}`;
 export const stationsUrl = (query) => `${API}/locations?query=${encodeURIComponent(query)}&type=station`;
+/**
+ * The stations near your home place (Noah 06.12.2026 «Ja»): the one question that sends a place, only when you tap «Find the nearest station»,
+ * rounded to three decimals (about 100 m) so that your front door stays yours. x is the latitude and y the longitude, as the timetable names them.
+ */
+export const nearUrl = (lat, lon) => `${API}/locations?x=${Number(lat).toFixed(3)}&y=${Number(lon).toFixed(3)}&type=station`;
+
+/** The nearest stations from the answer: trains first, then by distance, at most n: [{ name, m }] (m: metres, null when unknown). */
+export function parseNear(json, n = 3) {
+  const st = (json?.stations ?? [])
+    .filter((s) => s?.name)
+    .map((s) => ({ name: s.name, m: Number.isFinite(Number(s.distance)) ? Math.round(Number(s.distance)) : null, train: s.icon === 'train' }));
+  const by = (a, b) => (a.m ?? 1e9) - (b.m ?? 1e9);
+  const trains = st.filter((x) => x.train).sort(by);
+  return (trains.length ? trains : st.sort(by)).slice(0, n).map(({ name, m }) => ({ name, m }));
+}
 
 /** «00d02:21:00» → minutes. */
 export function minutesOf(d) {

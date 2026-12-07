@@ -24,7 +24,8 @@ export function restStops({ pois = [], km, now = Date.now(), pace = {}, profile 
   };
   const closed = (p) => p.open?.open === false;
   const inRange = ahead.filter((p) => p.distKm <= rangeKm).map(row);
-  inRange.sort((a, b) => closed(a) - closed(b) || a.detourKm - b.detourKm || a.distKm - b.distKm);
+  // a stop the person planned on the tour page (orte/strecke.js) comes first among the open ones (Noah «4a» 06.12.2026)
+  inRange.sort((a, b) => closed(a) - closed(b) || Number(!!b.planned) - Number(!!a.planned) || a.detourKm - b.detourKm || a.distKm - b.distKm);
   const beyond = ahead.filter((p) => p.distKm > rangeKm).sort((a, b) => a.distKm - b.distKm)[0];
   return { rows: inRange.slice(0, n), next: beyond ? row(beyond) : null };
 }

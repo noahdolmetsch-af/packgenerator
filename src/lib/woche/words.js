@@ -21,6 +21,8 @@ export function subOf(e) {
   const s = e.sub;
   if (!s) return e.done ? t('done|week') : '';
   if (s.aktiv) return s.mins ? `${dur(s.mins)} · ${t('done in Aktiv')}` : t('done in Aktiv');
+  // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «5»): an activity of Aktiv that is due by your own rhythm
+  if (s.due) return [t('{n} days since the last tick, usually every {k} days', { n: s.due.since, k: s.due.every }), s.mins ? dur(s.mins) : ''].filter(Boolean).join(' · ');
   if (s.mins) return `${dur(s.mins)}${e.done ? ` · ${t('done|week')}` : ''}`;
   if (s.src === 'spielerplus') return [t('Spielerplus'), s.name, t('Sign up ›')].filter(Boolean).join(' · ');
   if (s.src) return s.src === 'google' ? t('Google Calendar') : s.src === 'google-tasks' ? t('Google Tasks') : t('Calendar');

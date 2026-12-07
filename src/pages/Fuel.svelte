@@ -25,6 +25,7 @@
   import { cacheKey, fitsRoute, lineHash } from '../lib/route/pois.js';
   import { keepAlong, cacheKeyOf, labelOf } from '../lib/map/poisearch.js';
   import { placeStore } from '../lib/map/poiprefs.js';
+  import { keyOf, joinPlaces } from '../lib/orte/strecke.js';
   import { lineKm, snap } from '../lib/race/race.js';
   import { openAt } from '../lib/race/outside.js';
   import {
@@ -70,12 +71,21 @@
   const keptFits = $derived(!!trip?.route?.line && kept?.hash === lineHash(trip.route.line) && Array.isArray(kept.list));
   const poisQ = $derived(trip?.id ? liveQuery(() => db.meta.get(cacheKey(trip.id))) : null);
   const poiCache = $derived(poisQ ? $poisQ?.value ?? null : null);
+  // 3. the shared place of the route (orte/strecke.js): what the tour page, the live map and the race page found; it joins the two above
+  const sharedQ = $derived(trip?.id ? liveQuery(() => db.meta.get(keyOf(trip.id))) : null);
+  const shared = $derived(sharedQ && Array.isArray($sharedQ?.data) ? $sharedQ.data.filter((p) => ['food', 'shop', 'fuel', 'water'].includes(p.kind)) : []);
   const source = $derived.by(() => {
     if (keptFits) {
       const pts = lineKm({ line: trip.route.line, km: trip.route.km });
-      return { kinds: PLACE_KINDS, pois: kept.list.map((p) => ({ ...p, km: snap(pts, p).km })), full: true, count: kept.list.length };
+      const list = joinPlaces(kept.list.map((p) => ({ ...p, km: snap(pts, p).km })), shared);
+      return { kinds: PLACE_KINDS, pois: list, full: true, count: list.length };
     }
-    return { kinds: ROUTE_KINDS, pois: trip && fitsRoute(poiCache, trip) ? poiCache.items : [], full: false, count: 0 };
+    const fountains = trip && fitsRoute(poiCache, trip) ? poiCache.items : [];
+    if (shared.length) {
+      const list = joinPlaces(fountains, shared);
+      return { kinds: PLACE_KINDS, pois: list, full: true, count: list.length };
+    }
+    return { kinds: ROUTE_KINDS, pois: fountains, full: false, count: 0 };
   });
 
   const route = $derived(trip?.route ?? null);

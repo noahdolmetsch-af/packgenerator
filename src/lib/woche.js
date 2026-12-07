@@ -28,6 +28,7 @@ import { wxOf } from './flowweek.js';
 import { holidayOn, seasonOf } from './woche/kalender.js';
 import { prefsOf as agendaPrefs, weekItems, undatedTasks } from './agenda.js';
 import { isAwayType } from './woche/away.js';
+import { sessionOf, OVER_MARGIN } from './training/einplanen.js';
 
 export const ITEMS_KEY = 'week.items';
 export const AWAY_KEY = 'week.away';
@@ -47,7 +48,7 @@ export const SG_NEVER_KEY = 'week.sgnever';
 export const neverOf = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x.ref === 'string').map((x) => ({ ref: x.ref, title: String(x.title ?? '').slice(0, 120) })) : []);
 /** The ideas of the season, changed by the person (Noah 2.11.2026 «c»). */
 export const SEASON_KEY = 'week.seasons';
-export const SUGG_SOURCES = ['todo', 'google', 'bike', 'tour', 'season', 'sport'];
+export const SUGG_SOURCES = ['todo', 'google', 'bike', 'tour', 'season', 'sport', 'haken'];
 export const PLANNED_KEY = 'week.planned';
 /** The door for an outside calendar (Google Teil 2): a list of dates, read here, written there. */
 export const CAL_KEY = 'week.calendar';
@@ -197,7 +198,7 @@ const norm = (x) => String(x ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 const tripCopy = (title) => norm(title).replace(/^(tour|trip)\s*:\s*/, '');
 
 export function buildWeek(src) {
-  const { monday, today, items = [], away = [], hide = [], no = [], cal = [], trips = [], sessions = [], acts = [], fixed = [], plans = [], actName = (id) => id, care = [], goalHours = null, forecast = null, google = null, spielerplus = null, flowLog = [], book = [], sgOff = [], sgNever = [], seasons = null, times = {} } = src;
+  const { monday, today, items = [], away = [], hide = [], no = [], cal = [], trips = [], sessions = [], acts = [], fixed = [], plans = [], actName = (id) => id, care = [], goalHours = null, forecast = null, google = null, spielerplus = null, flowLog = [], book = [], sgOff = [], sgNever = [], seasons = null, times = {}, due = [] } = src;
   const week = daysOf(monday);
   const end = shiftDay(monday, 7);
   const skipped = new Set(no.filter((k) => k.endsWith(`|${monday}`)).map((k) => k.slice(0, k.lastIndexOf('|'))));
@@ -214,7 +215,7 @@ export function buildWeek(src) {
       paused.push({ ref: `drop:${s.id}`, kind: 'sport', title: s.name || null, mins: s.mins, sessionKind: s.kind, day: s.day, away: a });
       continue;
     }
-    d.entries.push({ id: `tr:${s.id}`, kind: 'sport', title: s.name || null, sessionKind: s.kind, sub: { mins: s.mins }, time: '', done: !!doneBy(s, acts, sessions), own: false, href: '#/flow/training', mins: s.mins, zone: s.zone, sid: s.id });
+    d.entries.push({ id: `tr:${s.id}`, kind: 'sport', title: s.name || null, sessionKind: s.kind, sub: { mins: s.mins }, time: s.time || '', done: !!doneBy(s, acts, sessions), own: false, href: '#/flow/training', mins: s.mins, zone: s.zone, sid: s.id });
   }
   for (const d of days) {
     if (d.away?.pause) continue;
@@ -327,6 +328,12 @@ export function buildWeek(src) {
   // the season (4a)
   for (const x of seasonOf(monday, seasons)) if (!taken.has(x.ref) && !skipped.has(x.ref)) suggestions.push({ ref: x.ref, kind: 'todo', title: x.title, season: x.key, sub: null, day: freeDay(days, from, away), act: 'take', source: 'season' });
 
+  // every activity you tick in Aktiv (Noah 06.12.2026 «5»): the ones that are due for this week by your own rhythm (lib/training/einplanen.js dueActs, calculated by the page)
+  for (const x of due) {
+    const ref = `haken:${x.actId}`;
+    if (!skipped.has(ref)) suggestions.push({ ref, kind: 'sport', title: x.name, sessionKind: 'other', sub: { due: { since: x.since, every: x.every }, mins: x.mins }, day: freeDay(days, from, away), act: 'take', sport: x.actId, mins: x.mins, source: 'haken' });
+  }
+
   const shown = (k) => !hide.includes(k);
   const all = days.flatMap((d) => d.entries);
   const sums = {
@@ -426,7 +433,7 @@ export function loadHints(days, plannedMins, review, goalMins = null) {
   if (days.every((d) => d.entries.some((e) => e.kind === 'sport'))) out.push({ key: 'noRest' });
   if (review?.mins >= 60 && plannedMins > review.mins * 1.3) out.push({ key: 'jump', pct: Math.round((plannedMins / review.mins - 1) * 100) });
   // «Diese Woche aufräumen» (Noah 23.11.2026): more time in the week than the weekly plan of your training: how much, and the longest open session that could go
-  if (goalMins && plannedMins >= goalMins + 30) {
+  if (goalMins && plannedMins >= goalMins + OVER_MARGIN) {
     const open = days.flatMap((d) => (d.past ? [] : d.entries.filter((e) => e.sid && !e.done).map((e) => ({ e, day: d.day })))).sort((a, b) => (b.e.mins ?? 0) - (a.e.mins ?? 0))[0];
     out.push({ key: 'over', over: plannedMins - goalMins, goal: goalMins, ...(open ? { title: open.e.title ?? '', kind: open.e.sessionKind ?? '', mins: open.e.mins ?? 0, day: open.day } : {}) });
   }
@@ -437,11 +444,16 @@ export function loadHints(days, plannedMins, review, goalMins = null) {
  * Taking a suggestion, as the change to save: { items } (the week's list) or { sessions } (the
  * training plan). title: the words of the suggestion (titleOf on the page), for new to-dos.
  */
-export function takeSuggestion(s, { items = [], sessions = [] }, day = s.day, title = s.title) {
-  if (s.act === 'move') return { sessions: sessions.map((x) => (x.id === s.id ? { ...x, day } : x)) };
-  if (s.kind === 'todo' && s.id) return { items: items.map((x) => (x.id === s.id ? { ...x, day } : x)) };
-  if (s.kind === 'todo') return { items: [...items, cleanItem({ kind: 'todo', title, day, ref: s.ref })] };
-  if (s.kind === 'bike') return { items: [...items, cleanItem({ kind: 'bike', title: s.title, day, bikeId: s.bikeId, part: s.part })] };
+export function takeSuggestion(s, { items = [], sessions = [] }, day = s.day, title = s.title, { time = '', mins = 0 } = {}) {
+  // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «3b»): the window gives day, time and minutes; no time keeps what the entry had
+  if (s.act === 'move') return { sessions: sessions.map((x) => (x.id === s.id ? { ...x, day, ...(time ? { time } : {}), ...(mins ? { mins } : {}) } : x)) };
+  if (s.source === 'haken') {
+    const one = sessionOf({ actId: s.sport, name: title, mins: mins || s.mins || 60, day, time });
+    return one ? { sessions: [...sessions, one] } : {};
+  }
+  if (s.kind === 'todo' && s.id) return { items: items.map((x) => (x.id === s.id ? { ...x, day, ...(time ? { time } : {}), ...(mins ? { mins } : {}) } : x)) };
+  if (s.kind === 'todo') return { items: [...items, cleanItem({ kind: 'todo', title, day, ref: s.ref, ...(time ? { time } : {}), ...(mins ? { mins } : {}) })] };
+  if (s.kind === 'bike') return { items: [...items, cleanItem({ kind: 'bike', title: s.title, day, bikeId: s.bikeId, part: s.part, ...(time ? { time } : {}), ...(mins ? { mins } : {}) })] };
   return {};
 }
 

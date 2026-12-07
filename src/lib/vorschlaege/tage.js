@@ -41,6 +41,7 @@ export function joinStages(list) {
     region: first.region,
     kind: closed ? 'loop' : 'oneway',
     km: Math.round(list.reduce((s, t) => s + (t.km ?? 0), 0) * 10) / 10,
+    cuts: list.slice(0, -1).map((_, i) => Math.round(list.slice(0, i + 1).reduce((s, t) => s + (t.km ?? 0), 0) * 10) / 10), // the km where a stage ends (where you sleep on a tour of several days)
     up: list.reduce((s, t) => s + (t.up ?? 0), 0),
     down: list.reduce((s, t) => s + (t.down ?? 0), 0),
     cond: list.reduce((c, t) => hardest(c, t.cond), null),

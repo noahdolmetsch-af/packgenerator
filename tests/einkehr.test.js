@@ -187,3 +187,50 @@ describe('asking and keeping', () => {
     expect([5, 7, 10].some(winterMonth)).toBe(false);
   });
 });
+
+describe('shops and fountains (Noah 1b/2a 06.12.2026)', () => {
+  it('asks for shops and drinking water too', () => {
+    const q = buildFoodQuery(line);
+    expect(q).toContain('"shop"~"^(bakery|supermarket');
+    expect(q).toContain('"amenity"="drinking_water"');
+    expect(q).toContain('"man_made"="water_tap"');
+  });
+  it('knows shops and fountains by the tags', () => {
+    expect(kindOfTags({ shop: 'bakery' })).toBe('shop');
+    expect(kindOfTags({ shop: 'clothes' })).toBe(null);
+    expect(kindOfTags({ amenity: 'drinking_water' })).toBe('fountain');
+    expect(kindOfTags({ amenity: 'fountain', drinking_water: 'yes' })).toBe('fountain');
+    expect(kindOfTags({ amenity: 'fountain' })).toBe(null);
+    expect(kindOfTags({ man_made: 'water_tap', drinking_water: 'no' })).toBe(null);
+  });
+  it('a fountain needs no name, a shop needs a name or a brand, a fountain far from the line is no stop', () => {
+    const json = {
+      elements: [
+        el(1, 10, { shop: 'bakery', name: 'Bäckerei Fiktiv' }),
+        el(2, 11, { shop: 'convenience', brand: 'Kiosk AG' }),
+        el(3, 12, { shop: 'bakery' }), // no name, no brand
+        el(4, 15, { amenity: 'drinking_water' }),
+        el(5, 15, { amenity: 'drinking_water' }), // the same spot twice
+        el(6, 20, { amenity: 'drinking_water' }, 0.01), // about 0.8 km beside the line
+      ],
+    };
+    const out = parseFood(json, line, 44);
+    expect(out.map((p) => `${p.kind}:${p.name}`)).toEqual(['shop:Bäckerei Fiktiv', 'shop:Kiosk AG', 'fountain:']);
+  });
+  it('many fountains never push the restaurants out', () => {
+    const els = [el(1, 10, { amenity: 'restaurant', name: 'Gasthaus A' })];
+    for (let i = 0; i < 150; i++) els.push({ type: 'node', id: 100 + i, lat: at(2 + i * 0.25), lon: 8, tags: { amenity: 'drinking_water' } });
+    const out = parseFood({ elements: els }, line, 44);
+    expect(out.filter((p) => p.kind === 'restaurant').length).toBe(1);
+    expect(out.filter((p) => p.kind === 'fountain').length).toBeLessThanOrEqual(80);
+  });
+  it('a kept answer from before shops and fountains is shown, but asked again', async () => {
+    const store = new Map([[cacheKey('old-v1'), { items: [{ id: 'x', kind: 'restaurant', name: 'Old', km: 3, off: 0 }], fetchedAt: new Date(Date.now()).toISOString() }]]);
+    const db = { meta: { get: async (k) => (store.has(k) ? { key: k, value: store.get(k) } : undefined), put: async (r) => void store.set(r.key, r.value) } };
+    let asked = 0;
+    const f = async () => { asked++; return { ok: true, status: 200, json: async () => ({ elements: [] }) }; };
+    const r = await loadFood(db, { ...tour, id: 'old-v1' }, { fetcher: f });
+    expect(asked).toBe(1);
+    expect(r.v).toBe(2);
+  });
+});
