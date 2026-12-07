@@ -135,7 +135,7 @@
   .plot {
     position: relative;
     height: 96px;
-    border-radius: 6px;
+    border-radius: var(--r-1);
     overflow: hidden;
     touch-action: pan-y;
     cursor: crosshair;
