@@ -16,13 +16,13 @@ test('Velos und Material: four tabs, the old pages as chips, every address still
   await expect(tabs.locator(TAB_LINK)).toHaveCount(4); // Velos, Pflege, Material, Mitnehmen
   for (const href of ['#/bikes', '#/bikes?tab=care', '#/gear', '#/blocks']) await expect(tabs.locator(`a[href="${href}"]:not([data-side-sub])`)).toHaveCount(1);
   await expect(page.locator('[data-place-switch]')).toHaveCount(0);
-  const chips = page.locator('nav.psubs');
+  const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])'); // «Eine Ebene» (Noah 06.12.2026 «1a»): on a computer the pages of the tab stand nested in the sidebar
   await expect(chips).toHaveCount(0); // Velos aufräumen (23.11.2026): no chips under «Velos»; Teile and Mein Setup are rows of the page
   await expect(page.locator('[data-my-setup-row]')).toBeVisible();
   await page.screenshot({ path: info.outputPath('velos-material-velos.png') });
 
   await tabs.locator('a[href="#/gear"]').click();
-  await expect(chips.locator('a')).toHaveCount(6); // Material: Alle, Kleider, Einkauf, Vorrat, Ausgeliehen, Hauptausrüstung
+  await expect(chips.locator('a[data-sub]')).toHaveCount(6); // Material: Alle, Kleider, Einkauf, Vorrat, Ausgeliehen, Hauptausrüstung
   await expect(chips.locator('a[data-sub="all"]')).toHaveAttribute('aria-current', 'page');
   await chips.locator('a[data-sub="clothes"]').click();
   await expect(page).toHaveURL(/#\/wardrobe$/);

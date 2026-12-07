@@ -151,7 +151,7 @@ test('Kleiderschrank, Import Schritt 2, Zwiebel in Pack, Logbuch', async ({ page
   if (info.project.name === 'desktop') {
     await page.locator('.side li[data-place="bikes"] > a.pa').click();
     await page.locator('.side li[data-place="bikes"] .tabs').getByRole('link', { name: T('Gear|place') }).click();
-    await page.locator('nav.psubs').getByRole('link', { name: T('Clothes|tab') }).click();
+    await page.locator('nav.psubs, .side li:has(> [data-side-subs])').getByRole('link', { name: T('Clothes|tab') }).click();
   } else {
     await page.getByRole('button', { name: T('Search everything') }).click();
     await page.locator('.search input').fill(T('Wardrobe'));

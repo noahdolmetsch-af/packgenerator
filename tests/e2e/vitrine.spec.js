@@ -73,7 +73,7 @@ test('Trophäen-Vitrine: from the shelf to all stars by area and year', async ({
   await expect(page).toHaveURL(/#\/flow\/trophies$/);
   // «Aktiv neu» (Noah 22.10.2026): milestones and trophies are Auswerten › Meilensteine
   // «Auswerten in fünf Reiter» (Schritt 12a): Meilensteine is a chip under the tab «Fahrten»
-  await expect(page.locator('nav.psubs').getByRole('link', { name: T('Milestones'), exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('nav.psubs, .side li:has(> [data-side-subs])').getByRole('link', { name: T('Milestones'), exact: true })).toHaveAttribute('aria-current', 'page');
 
   // TV1: over all first, then Meditation; per milestone one badge, the next one dashed
   await expect(main.getByRole('heading', { level: 1, name: T('Trophy showcase') })).toBeVisible();

@@ -50,7 +50,7 @@ test('Ausrüstung: from Material to the page, care due with Erledigt, the row on
     await expect(page.locator('.side li.pl .tabs a[aria-current]:not([data-side-sub])')).toHaveText(T('Gear|place'));
   }
   await expect(page.locator('[data-place-switch]')).toHaveCount(0);
-  await expect(page.locator('nav.psubs a[aria-current="page"]')).toHaveText(T('Main equipment'));
+  await expect(page.locator('nav.psubs a[aria-current="page"], .side .tabs a[aria-current="page"]')).toHaveText(T('Main equipment'));
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(T('Equipment|place'));
   await expect(main.locator('[data-mg-empty]')).toBeVisible();
   await fits(page, 'empty');
@@ -116,7 +116,7 @@ test('Ausrüstung: from Material to the page, care due with Erledigt, the row on
     await expect(page.locator('[data-place-switch]')).toHaveCount(0);
     await page.locator('[data-equipment-link]').click();
     await expect(page).toHaveURL(/#\/equipment/);
-    await expect(page.locator('nav.psubs a[aria-current="page"]')).toHaveText(T('Main equipment'));
+    await expect(page.locator('nav.psubs a[aria-current="page"], .side .tabs a[aria-current="page"]')).toHaveText(T('Main equipment'));
   } else {
     await page.goto('./#/bikes');
     await expect(page.locator('[data-equipment-link]')).toBeHidden();
