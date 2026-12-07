@@ -10,9 +10,8 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { DREAMS_KEY, WEEK_HIDE_KEY, weekDreams, storeOf } from '../dreams.js';
-  import { newTrip } from '../trips.js';
+  import { planDreamTrip } from './wochenplan.js';
   import { sortBikes } from '../bikes.js';
-  import { offerDone } from '../ui/rename.svelte.js';
   import PlanSheet from './PlanSheet.svelte';
   import { t, locale } from '../i18n.svelte.js';
   import { Sparkles, Flag } from '@lucide/svelte';
@@ -32,20 +31,7 @@
   const bikes = $derived(sortBikes($bq ?? []));
   let planning = $state(null); // { id, title, day } while the window is open (it opens when the bikes are read: the first bike is the preset one)
   const dreamOf = (id) => storeOf($q?.store).dreams.find((d) => d.id === id);
-  const putStore = (value) => db.settings.put({ key: DREAMS_KEY, value: JSON.parse(JSON.stringify(value)) });
-  async function makeTrip({ name, start, days, bike }) {
-    const store = storeOf($q?.store);
-    const dream = store.dreams.find((d) => d.id === planning.id);
-    if (!dream) return;
-    const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
-    const trip = { ...newTrip({ title: name, startDate: start, days, bike }, all, items), idea: !start, fromDream: dream.id, ...(dream.url ? { note: `${dream.title} ${dream.url}` } : {}) };
-    await db.trips.put(trip);
-    await putStore({ dreams: store.dreams.map((d) => (d.id === dream.id ? { ...d, tripId: trip.id } : d)), kinds: store.kinds });
-    offerDone(start ? t('«{name}» planned for {day}.', { name: trip.title, day: dayText(start) }) : t('Planned as a trip'), async () => {
-      await db.trips.delete(trip.id);
-      await putStore({ dreams: store.dreams, kinds: store.kinds });
-    });
-  }
+  const makeTrip = ({ name, start, days, bike }) => planDreamTrip({ store: $q?.store, dreamId: planning.id, name, start, days, bike, day: dayText });
 </script>
 
 {#if w && (w.deadlines.length || w.dreams.length)}
