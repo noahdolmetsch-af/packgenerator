@@ -1,6 +1,6 @@
 # Mehrere Rennen in einem Trainingsplan
 
-PR #<Nummer> · 07.12.2026 · Auftrag: Noah «3» (Thread «Training rückwärts vom Rennen planen»)
+PR #2188 · 07.12.2026 · Auftrag: Noah «3» (Thread «Training rückwärts vom Rennen planen»)
 
 ## Was ist neu
 - **Trainingspläne:** Läuft ein Plan «Rückwärts ab Renntag» auf ein Rennen zu und liegen weitere Rennen davor, steht unter «Wann und wie viel» die Gruppe «Weitere Rennen vor deinem Renntag». Jedes dieser Rennen lässt sich als **B-Rennen** (Woche davor 80 %, Rennwoche 60 %, Woche danach 70 % der Minuten) oder **C-Rennen** (nur die Rennwoche 85 %) merken; «Nicht beachten» ist die Voreinstellung und ändert nichts.
