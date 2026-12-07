@@ -611,3 +611,7 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah 07.12.2026 18:44: «ab sofort darf immer alles online, nachdem ich bilder freigegeben habe»; `docs/decisions/bilder-freigabe-alles-online.md`. Die Zeile «Bilder vor jedem PR … ohne Freigabe» bleibt als Regel bestehen und wird nur ergänzt; hier ihr Wortlaut vor der Ergänzung:)
 
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
+
+## Ergänzt am 07.12.2026 23:12: Bilder-Freigabe gilt zugleich als «ok», kleine PRs nur betroffene Tests (Block 5 und 7)
+
+(Noah «1a 2a» 07.12.2026 23:12; `docs/decisions/kleine-pruefung-bilder-ok.md`. Beide Zeilen sind neu; keine frühere Regel wurde ersetzt. Vorher galt, dass Noahs «ok NNNN» getrennt von der Bilder-Freigabe kam, siehe «Ergänzt am 07.12.2026 18:44» oben.)
