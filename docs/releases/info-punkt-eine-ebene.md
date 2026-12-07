@@ -1,6 +1,6 @@
 # Das «i» der Reiter bleibt am Computer (Reparatur nach «Eine Ebene»)
 
-PR NNNN · 07.12.2026 · Auftrag: Reparatur des Nachtlaufs 07.12. (Meldung des Wackel-Threads), Folge von «Eine Ebene» (Noah «1a» 06.12.2026)
+PR 2166 · 07.12.2026 · Auftrag: Reparatur des Nachtlaufs 07.12. (Meldung des Wackel-Threads), Folge von «Eine Ebene» (Noah «1a» 06.12.2026)
 
 ### Was ist neu
 - Am Computer steht das «i» eines Reiters (Pfad, Text, was dazugehört) wieder auf der Seite: in der kleinen Zeile über dem Titel, wo auch sonst bei Reitern ohne Chipreihe (`src/lib/nav/PathLine.svelte`). Seit «Eine Ebene» fiel die Chipreihe weg, an deren Ende das «i» stand, und es zeigte sich nirgends mehr.
