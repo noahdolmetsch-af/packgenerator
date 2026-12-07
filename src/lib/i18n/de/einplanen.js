@@ -9,4 +9,5 @@ export default {
   'Nothing is removed for you. You decide.': 'Es wird nichts für dich entfernt. Du entscheidest.',
   'Your activities from Aktiv': 'Deine Aktivitäten aus Aktiv',
   '{n} days since the last tick, usually every {k} days': 'Seit {n} Tagen nicht abgehakt, sonst alle {k} Tage',
+  'Plan this week': 'Diese Woche einplanen',
 };

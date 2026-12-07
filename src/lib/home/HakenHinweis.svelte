@@ -11,6 +11,7 @@
   import { actName } from '../flow/ui.svelte.js';
   import { normAct } from '../flow.js';
   import { suggest, watchSuggest } from '../clear/suggest.svelte.js';
+  import HakenEinplanen from './HakenEinplanen.svelte'; // «Vorschläge in den Wochenplan übernehmen»: a gap can be put into the week with one tap
 
   let { today } = $props();
   watchSuggest();
@@ -25,15 +26,27 @@
 </script>
 
 {#if hint && x && suggest.on.performance}
-  <a class="hh" href="#/auswerten/woche" data-haken-hinweis={hint.kind}>
-    <Icon size={16} aria-hidden="true" />
-    <span class="t">{x.text}</span>
-    <ChevronRight size={16} aria-hidden="true" />
-  </a>
+  <div class="hhrow">
+    <a class="hh" href="#/auswerten/woche" data-haken-hinweis={hint.kind}>
+      <Icon size={16} aria-hidden="true" />
+      <span class="t">{x.text}</span>
+      <ChevronRight size={16} aria-hidden="true" />
+    </a>
+    {#if hint.kind === 'gap'}<HakenEinplanen {today} actId={hint.actId} />{/if}
+  </div>
 {/if}
 
 <style>
+  .hhrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 var(--sp-2);
+  }
   .hh {
+    flex: 1 1 16rem;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: var(--sp-2);
