@@ -71,7 +71,7 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 7 · Tests
 
-(Noah 11.10.2026; Noah «1-8» 26.11.2026; Noah «ja» und «a und b» 24.11.2026 23:38 und 23:40; Noah «a» 03.12.2026 06:53; Noah 05.12.2026 17:34; Noah «1a 2a 3a» 05.12.2026 18:46; Noah «ja» 06.12.2026 (Zahlen); Wortlaut je Regel in `docs/decisions/`.)
+(Noah 11.10.2026; Noah «1-8» 26.11.2026; Noah «ja» und «a und b» 24.11.2026 23:38 und 23:40; Noah «a» 03.12.2026 06:53; Noah 05.12.2026 17:34; Noah «1a 2a 3a» 05.12.2026 18:46; Noah «ja» 06.12.2026 (Zahlen); Noah «1a» 07.12.2026 (kleine PRs); Wortlaut je Regel in `docs/decisions/`.)
 - **Lokal:** die eigenen Tests und alle Tests, die die geänderte Seite antippen (`node scripts/test-seite.mjs <Seite>`). Der Gesamttest läuft auf GitHub.
 - **Nie lockern:** Kein Test wird übersprungen, abgeschaltet oder gelockert, um Grün zu bekommen.
 - **Volle Prüfung** nur einmal pro schwerem PR (Daten, Backup, Sync, Speicher, `api/`, Build- und Workflow-Dateien, alles Unklare), am Schluss mit Label «voll» (`scripts/ci-scope.mjs`). Gemeinsame Teile (Seitenleiste, Reiter, Seitenkopf, Fenster, globale Stile) ziehen zusätzlich alle Wächter und deren Tests nach; die Auswahl je Datei und die kurze Prüfung bei reinen News-Bildern stehen in `docs/decisions/`.
@@ -80,7 +80,8 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 - **Neue Zahl nur an der gemeinsamen Stelle:** Eine Zahl, die an mehr als einem Ort steht (Wocheneinheiten und -stunden, Touren mit offenem Rückblick, «n von 100 Tagen», Schlaf), rechnet genau eine Stelle; neue Seiten lesen sie dort und sagen, was sie zählt (`tests/zahlen-stellen.test.js`, `docs/decisions/zahlen-eine-stelle.md`). Der Zahlen-Wächter (Nachtlauf, `tests/e2e/gesamttest/zahlen-waechter*.spec.js`) vergleicht jede Zahl an allen Orten mit erfundenen Daten in Noahs Form; ein noch offener Widerspruch steht mit Grund in `KNOWN`, nie gelockert, und die Liste `tests/zahlen-bekannt-basis.json` wird nur kürzer.
 - **Wackel-Wächter:** Ein Wackler (ohne App-Änderung mal grün, mal rot) wird einmal gemeldet, steht auf `docs/wackelliste.md` und wird noch am selben Tag stabil gemacht (nie lockern, nie feste Wartezeit); sein Fix-PR geht beim Bündler ganz nach vorn.
 - **Nachtlauf:** Jede Nacht laufen alle Tests auf `main`; das Ergebnis steht im Issue «Nacht-Meldung». Der Koordinator meldet um 08:00 in einer Zeile, ob alles grün ist, bei Rot mit «seit N Nächten nicht grün» (`scripts/nacht-meldung.mjs`); was rot ist, kommt auf die Wackelliste.
-- **Nach dem Aktualisieren** laufen am Handy nur die berührten Tests, aber erst wenn der Schalter `PRUEFUNG_NACH_UPDATE` auf `an` steht, also erst bei grünem Nachtlauf (`docs/decisions/pruefung-nach-update.md`).
+- **Nach dem Aktualisieren** laufen am Handy nur die berührten Tests; das gilt seit Noah «1a» 07.12.2026 immer (der Schalter `PRUEFUNG_NACH_UPDATE` auf `aus` schaltet es ab, `docs/decisions/pruefung-nach-update.md`).
+- **Kleine PRs, wenige Tests** (Noah «1a» 07.12.2026): Ein PR, der nicht schwer ist, lässt am Handy höchstens etwa 60 Tests laufen (Kern, eigene Tests, Tests, die die geänderte Datei einbinden, und die nächstliegenden nach Namen und Adressen); die volle Prüfung läuft nachts über alles und bei schweren PRs mit «voll». Kein Test wird gelockert, er läuft nur später (`docs/decisions/pruefung-klein.md`).
 - Befehle, Phone-Test-Mechanik (Label `ok`) und Lessons zu Wackel-Tests: `CLAUDE.md`.
 
 ## Block 8 · Privat und gratis
