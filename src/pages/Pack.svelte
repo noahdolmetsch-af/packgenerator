@@ -780,6 +780,14 @@
     onionDone([], t('{new} instead of {old}', { new: name(to), old: name(from) }), 'swap');
     onionAdd = { ...onionAdd, memory: prev };
   }
+  // «Gewichtsziel» (Noah 06.12.2026 «1.1»): the target weight of the tour (grams, null takes it away) and the swap for a
+  // lighter piece of the person's gear; each is one change, so one Undo.
+  const setGoal = (g) => change(() => ({ weightGoalG: g }));
+  async function swapLighter(from, to) {
+    await change((cur) => ({ entries: swapEntries(cur.entries, from, to) }));
+    const name = (id) => (itemsById[id] ? nameOf(itemsById[id]) : id);
+    onionDone([], t('{new} instead of {old}', { new: name(to), old: name(from) }), 'lighter');
+  }
   async function takeOff(id) {
     await removeEntry(id);
     onionDone([], t('{name} left off. It stays in the wardrobe.', { name: itemsById[id] ? nameOf(itemsById[id]) : id }));
@@ -1199,7 +1207,7 @@
       // v0.25.0 (M3): an amount set by hand stays when the trip's context changes (qtyManual).
       // v0.26.1 (Noah 18b): a packed item stays packed when its amount changes (setQty).
       choose, addTo, addMany, qty: (id, qty) => setEntries(es => setQty(es, id, qty)),
-      move: moveTo, remove: removeEntry, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff,
+      move: moveTo, remove: removeEntry, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff, goal: setGoal, lighter: swapLighter,
       apply: choices => change(cur => acceptReview(cur, items, choices)),
       edit: () => dialog = { trip }, newTrip: () => dialog = { trip: null },
       pack: goPack, ride: goRide, packAndGo, end: endTrip,

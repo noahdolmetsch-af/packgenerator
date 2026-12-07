@@ -22,6 +22,7 @@
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
   import Empty from '../lib/ui/Empty.svelte';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import Help from '../lib/ui/Help.svelte';
   import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
   import MoreActions from '../lib/ui/MoreActions.svelte';
@@ -504,6 +505,8 @@
     const picks = suggestPicks(places.map((s) => ({ ...s, ...stateAt(s, start) })), reach, 3, { must });
     plan = { tour, ...d, start, places, picks, stateAt };
   }
+  // «Jump to» (Noah 07.12.2026): the cards of the tour page are far apart; a tap scrolls to one (the card is there as soon as its data came)
+  const jump = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   async function makeTrip({ name, start, days, bike, night, picks = null }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
     // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
@@ -620,6 +623,11 @@
       <li><b class="num">{hoursText(hoursOf(open, pace))}</b><small>{pace.mine ? t('At your pace') : t('Time|tour')}</small></li>
       <li><b class="num">{num(open.single)} %</b><small>{t('Single trail|tour')}</small></li>
     </ul>
+    <LinkRow class="jump" data-vs-jump aria-label={t('Jump to')}>
+      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-einkehr]')} data-vs-jump-ek>{t('Stop on the way|jump')}</button>
+      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-stay]')} data-vs-jump-stay>{t('Where to sleep')}</button>
+      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-fahrplan]')} data-vs-jump-fp>{t('Journey by train')}</button>
+    </LinkRow>
     {@render levels(open)}
 
     {#if warns.length}
@@ -635,6 +643,11 @@
     {/if}
 
     <PasstMir tour={open} rides={$paceQ?.rides ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
+
+    <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
+    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
+
+    <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
 
     <section class="ich-sec" aria-labelledby="vs-prof">
       <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
@@ -664,9 +677,7 @@
       </div>
     </section>
 
-    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
 
-    <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
 
     <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
     <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
@@ -1102,6 +1113,7 @@
   .src { margin: 0 0 var(--sp-3); color: var(--ink-3); font-size: var(--fs-small); }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: var(--sp-2); list-style: none; margin: 0 0 var(--sp-3); padding: var(--sp-3); }
   .facts li { display: grid; }
+  .vs :global(.jump) { margin: 0 0 var(--sp-2); }
   .facts b { font-size: var(--fs-body); }
   .facts small { color: var(--ink-3); }
   .warn { display: flex; gap: var(--sp-2); border: 1px solid var(--bad); border-radius: var(--r-card); padding: var(--sp-3); margin: var(--sp-3) 0; color: var(--ink); }

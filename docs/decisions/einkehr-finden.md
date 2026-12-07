@@ -1,0 +1,5 @@
+# Die Einkehr auf der Tour-Seite finden
+
+- 07.12.2026 16:34, Noah: «Ich sehe die Einkehr-Funktion nicht». Der Thread prüfte live (Version 0.1531.0): die Karte «Eine Einkehr unterwegs» war da und lief, stand aber auf der Seite einer Tour 2012 px (Computer) und 2734 px (Handy) tief, nach «Passt die Tour zu mir?», «Höhe und Untergrund», «Technik» und «Die steilsten Stücke». Die Liste der Tourvorschläge zeigt keine Einkehr, erst die Seite einer Tour.
+- Behoben (kleiner Schritt, rückgängig zu machen, ohne Rückfrage): (1) «Eine Einkehr unterwegs» und «Wo schlafen» stehen direkt unter «Passt die Tour zu mir?», vor der schweren Karte «Höhe und Untergrund». (2) Unter den vier Zahlen der Tour steht eine Linkreihe «Springen zu» mit «Einkehr», «Wo schlafen» und «Anreise mit dem Zug» (`LinkRow`, ein Tipp scrollt zur Karte).
+- Selbst entschieden: Die Sprungzeile ist Navigation, keine Hilfe; sie steht unter den Zahlen, also nach dem Anfang der Seite («Content first» bleibt gewahrt). Die Liste der Tourvorschläge bekommt noch keinen Hinweis «Einkehr bekannt», weil dafür pro Tour eine Anfrage an die freien Server nötig wäre.

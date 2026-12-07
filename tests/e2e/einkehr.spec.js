@@ -348,3 +348,23 @@ test('Tour page: shops and fountains as kinds, and the places go to the shared p
   expect(kept.map((p) => !!p.planned)).toEqual([false, false, true]); // only the café stayed ticked
   expect(errors).toEqual([]);
 });
+
+// Noah 07.12.2026 «Ich sehe die Einkehr-Funktion nicht»: sie stand vier Bildschirme tief; jetzt direkt unter «Passt die Tour zu mir?», dazu eine Sprungzeile
+test('Tour page: the stop card sits right under «Does the tour fit me?» and a jump row leads to the cards', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  const y = (sel) => page.locator(sel).first().evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  // order: fit, then the stop, then where to sleep, then the heavy card with height and ground
+  const [fit, ek, stay, prof] = [await y('[data-vs-fit]'), await y('[data-vs-einkehr]'), await y('[data-vs-stay]'), await y('#vs-prof')];
+  expect(fit).toBeLessThan(ek);
+  expect(ek).toBeLessThan(stay);
+  expect(stay).toBeLessThan(prof);
+  await expect(page.locator('[data-vs-jump] button')).toHaveCount(3);
+  await page.locator('[data-vs-jump-stay]').click();
+  await expect.poll(() => page.locator('[data-vs-stay]').evaluate((el) => el.getBoundingClientRect().top), { timeout: 5000 }).toBeLessThan(300);
+  expect(errors).toEqual([]);
+});

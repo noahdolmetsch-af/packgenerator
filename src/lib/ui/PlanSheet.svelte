@@ -5,7 +5,7 @@
    * plan and which open sessions could give way. Nothing is removed or moved for you; one tap on «Plan it» writes, the page offers Undo.
    * title: the name of the suggestion; days: the days that can be chosen [{ day, past? }]; day: the proposed day; time: '' (you choose it);
    * mins: its length (can be changed); fit(day, mins) → null or { over, yield: [{ title, day, mins }] } (lib/training/einplanen.js fitWeek);
-   * why: a short reason line (optional); noMins: true hides the length (a to-do without one); onsave({ day, time, mins }); onclose.
+   * why: a short reason line (optional); noMins: true hides the length (a to-do without one); saveLabel: the main button (default «Plan it»); onsave({ day, time, mins }); onclose.
    */
   import { tick } from 'svelte';
   import { X } from '@lucide/svelte';
@@ -14,7 +14,7 @@
   import { t } from '../i18n.svelte.js';
   import './daumen.css';
 
-  let { title = '', days = [], day = '', time = '', mins = 0, why = '', noMins = false, fit = () => null, onsave, onclose } = $props();
+  let { title = '', days = [], day = '', time = '', mins = 0, why = '', noMins = false, saveLabel = '', fit = () => null, onsave, onclose } = $props();
 
   /* svelte-ignore state_referenced_locally */
   let f = $state({ day, time, mins: mins || '' });
@@ -82,7 +82,7 @@
     {/if}
     {#if error}<p class="err" role="alert">{error}</p>{/if}
     <div class="foot daumen-foot">
-      <button type="submit" class="btn hi" data-plan-save>{t('Plan it')}</button>
+      <button type="submit" class="btn hi" data-plan-save>{saveLabel || t('Plan it')}</button>
     </div>
   </form>
 </dialog>
