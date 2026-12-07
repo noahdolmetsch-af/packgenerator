@@ -27,6 +27,7 @@
   import { rideTimeS } from '../review/fmt.js';
   import { shiftDay, zoneSecs, mainZone, ZONE_NAMES, typeKey } from '../training.js';
   import { stravaName } from '../stravanames.js';
+  import { zeileFuerRow } from '../rueckmeldung/zeile.js';
   import { letzte, before, tilesOf } from './letzte.js';
   import { t, num } from '../i18n.svelte.js';
 
@@ -40,6 +41,9 @@
   const pick = $derived(away ? null : letzte(rows, today));
   const r = $derived(pick?.row ?? null);
   const card = $derived(pick?.mode === 'card');
+  // «Eine ruhige Rückmeldung pro Ereignis» (Noah «1a 2a» 07.12.2026): for the card only, the ticks are read to say the one line of the central place
+  // (rueckmeldung/): the same for a tick by hand, a Strava ride and a workout of the watch that counted by itself
+  const logQ = $derived(card ? liveQuery(() => db.flowLog.toArray()) : null);
 
   const isWatch = $derived(r?.fromWatch === true);
   const isTick = $derived(r?.fromTick === true);
@@ -74,6 +78,8 @@
     prev ? t('Last time ({when}): {what}', { when: dayWhen(prev.day, '', today), what: [rideTimeS(prev.movingS), prev.km ? `${num(prev.km)} km` : '', prev.hrAvg ? `Ø ${prev.hrAvg}` : ''].filter(Boolean).join(' · ') }) : '',
   );
 
+  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName }) : null);
+
   const href = $derived(r ? hrefOfRow(r) : '#/flow/training?view=list');
   const mainLabel = $derived(isTick ? t('See it|la') : isWatch ? t('Heart rate and zones') : t('All evaluations'));
   const LIST = '#/flow/training?view=list';
@@ -95,6 +101,7 @@
           {#each tiles as x (x.k)}<li data-val={x.k}><b>{valueOf(x)}</b><small>{t(LABEL[x.k])}</small></li>{/each}
         </ul>
       {/if}
+      {#if rm}<p class="rm" data-letzte-rueckmeldung data-kind={rm.kind}>{rm.text}</p>{/if}
       {#if secs}
         <div class="zn"><ZoneBar {secs} /><p class="zl">{zoneLine}</p></div>
       {/if}
@@ -182,12 +189,17 @@
     color: var(--ink-2);
     font-size: var(--fs-tiny);
   }
+  .rm,
   .zl,
   .pv {
     margin: 4px 0 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
     line-height: 1.35;
+  }
+  .rm {
+    margin: 0;
+    color: var(--ink);
   }
   .pv {
     margin: 0;
