@@ -1,0 +1,4 @@
+# Touren-Übersicht: eine Liste
+
+- 07.12.2026 (Noah «4a» beim Browser-Rundgang, Fund 4: dieselben Touren standen als «Packen»-Karten oben und noch einmal in «Geplant», «Weiter mit Route» dreimal gleich, die leere Karte «Offene Rückblicke» nahm den Platz): Die Übersicht Touren hat eine einzige Liste «Geplant». Der Hauptknopf einer Zeile sagt den nächsten Schritt der Tour (wie «Meine Tour» auf Heute), und «Offene Rückblicke» erscheint nur, solange etwas offen ist.
+- Selbst entschieden: Die Pack-Karten (`PackKarten.svelte`) sind weg, ihr Knopf-Teil lebt als `src/lib/touren/PlanNext.svelte` in der Zeile (die Regeln `packkarten.js` und die Tests dazu bleiben). Die Karte «Neue Tour» gibt es nicht mehr, der Knopf «Neue Tour» im Kopf der Liste bleibt. Der Fortschrittsring entfällt, der Balken «x von n gepackt» in der Zeile bleibt. Am Handy öffnet der Titel die Tour (kein zweiter Knopf «Öffnen»). Der Weg «Packen» der Zeile steht nicht noch einmal, wenn der Hauptknopf da ist.
