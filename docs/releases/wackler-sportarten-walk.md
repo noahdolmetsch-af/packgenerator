@@ -21,3 +21,6 @@ Auftrag: Reparatur mit Vorrang (main war rot wegen `tests/e2e/sportarten-menue.s
 
 ## Prüfschritte (nach dem Merge)
 Nichts von Hand: der Nacht-Rundgang zeigt in der nächsten Nacht «Alles in Ordnung» (oder nur echte Funde).
+
+## Nachtrag: gleicher Grund bei «Ziele» (`pfeile-ziehen.spec.js:70`)
+Auch die Seite Ziele (`#/flow/goals`) startet beim Öffnen das zweite Beispiel-Paket, «Spaziergang» (`walk`) kommt erst nach dem ersten Zeichnen; der Test «Aktiv › Ziele: arrows next to the handle» las die Liste einmal und meldete «walk» als zusätzliche Zeile (zweimal rot in PR 2164, Teil 3). Er wartet jetzt zuerst auf `li[data-id="walk"]`. Nichts gelockert.
