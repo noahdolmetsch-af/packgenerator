@@ -32,6 +32,7 @@
   import { ladeReihe } from '../lib/kurse/laden.js';
   import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, backBy, ab, zeile } from '../lib/kurse/rechnen.js';
   import { zahl, tagText, tagKurz, stundeText } from '../lib/kurse/format.js';
+  import { quellName } from '../lib/kurse/quellen.js';
   import '../lib/ich/ich.css';
 
   let { sub = '', arg = '' } = $props();
@@ -201,14 +202,15 @@
     <section class="card k-card" data-quellen>
       <h2>{t('Where the prices come from')}</h2>
       <p>{t('Stooq and Yahoo Finance, free and unofficial. They are meant for private use and can change or stop without notice; that is why every price has two sources and says which day it is from.')}</p>
+      <p>{t('For the dollar rate the European Central Bank is a third source, for Bitcoin and Ether CoinGecko is a second one.')}</p>
       <p>{t('The prices are fetched by the small server of the app (not by your phone), once a day is enough: you see the close of the day before.')}</p>
-      <p>{t('The consumer price index for «Gold after inflation» comes from the World Bank, one value a year.')}</p>
+      <p>{t('The consumer price index for «Gold after inflation» comes from the Federal Statistical Office, one value a month; if it does not answer, the World Bank with one value a year takes over.')}</p>
       <ul class="stand">
         {#each Object.keys(NAMES) as id (id)}
           {@const r = reihen[id]}
           <li data-stand={id}>
             <b>{NAMES[id]}</b>
-            {#if r}<span>{t('Close of {day}', { day: tagText(r.last.day) })} · {t('fetched {at}', { at: stundeText(r.fetchedAt) })} · {r.source === 'stooq' ? 'Stooq' : 'Yahoo'} · {t('Data since {day}', { day: tagKurz(r.since) })}{r.alt ? ` · ${t('older, the server did not answer')}` : ''}</span>
+            {#if r}<span>{t('Close of {day}', { day: tagText(r.last.day) })} · {t('fetched {at}', { at: stundeText(r.fetchedAt) })} · {quellName(r.source)} · {t('Data since {day}', { day: tagKurz(r.since) })}{r.alt ? ` · ${t('older, the server did not answer')}` : ''}</span>
             {:else}<span class="muted">{t('not loaded')}</span>{/if}
           </li>
         {/each}
