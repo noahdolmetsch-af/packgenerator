@@ -15,10 +15,10 @@ test('Mitnehmen: Bausteine and Vorlagen under one tab, the main equipment under 
   await expect(tabs.locator(TAB_LINK)).toHaveText(['Velos', 'Pflege', 'Material', 'Mitnehmen']);
 
   // Material: the last chip is the main equipment
-  const chips = page.locator('nav.psubs');
+  const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])'); // «Eine Ebene» (06.12.2026): on a computer the pages stand nested in the sidebar
   await tabs.locator('a[href="#/gear"]').click();
-  await expect(chips.locator('a').last()).toHaveText('Hauptausrüstung');
-  await chips.locator('a').last().click();
+  await expect(chips.locator('a[data-sub]').last()).toHaveText('Hauptausrüstung');
+  await chips.locator('a[data-sub]').last().click();
   await expect(page).toHaveURL(/#\/equipment/);
   await expect(tabs.locator(TAB_LIT)).toHaveText('Material');
   await expect(page.locator('main').getByRole('heading', { level: 1 })).toHaveText('Hauptausrüstung');
@@ -26,7 +26,7 @@ test('Mitnehmen: Bausteine and Vorlagen under one tab, the main equipment under 
   // Mitnehmen: Bausteine, then Vorlagen (the same page as under Touren; the tab stays lit)
   await tabs.locator('a[href="#/blocks"]').click();
   await expect(page).toHaveURL(/#\/blocks/);
-  await expect(chips.locator('a')).toHaveText(['Bausteine', 'Vorlagen']);
+  await expect(chips.locator('a[data-sub]')).toHaveText(['Bausteine', 'Vorlagen']);
   await chips.locator('a[data-sub="templates"]').click();
   await expect(page).toHaveURL(/#\/pack\/templates\?von=mitnehmen/);
   await expect(tabs.locator(TAB_LIT)).toHaveText('Mitnehmen');
