@@ -30,17 +30,19 @@ export const TOURS = {
     { href: '#/flow', place: 'week', target: ['section[aria-labelledby="tick-h"]', '.flow header.ph'], title: 'Active|place', text: 'For everyday life: meditation, training, recovery. One tap ticks off, a long press enters the duration.' },
     { href: '#/', place: 'me', end: true, target: [], title: 'Done. Well done!', text: 'You always find help under Me › Handbook. You can start the tour again there.' },
   ],
-  // «Rundgang der Stärken» (Noah 23.11.2026 «1-5a»): four stations, each a question of a rider. A station is an
-  // `ask` card (the question, one sentence: «Show me ›» or «Skip») and a `show` step that lights the real part of the sample.
+  // «Rundgang der Stärken» (Noah 23.11.2026 «1-5a»; Noah 07.12.2026 «1a»: the five favourite functions): five stations, each a question of a
+  // rider. A station is an `ask` card (the question, one sentence: «Show me ›» or «Skip») and a `show` step that lights the real part of the app.
   staerken: [
-    { station: 1, ask: true, href: '#/race/race-sample', place: 'trips', target: [], title: 'How far do I get with luggage?', text: 'The sample race plans ten days from your own experience. Every number says where it comes from.' },
-    { station: 1, href: '#/race/race-sample', place: 'trips', target: ['[data-race-box="plan-assume"]', 'main h1'], title: 'The assumptions|race', text: 'Every number behind the plan, with its source. Change one and the whole plan recalculates.' },
-    { station: 2, ask: true, href: '#/race/race-sample', place: 'trips', target: [], title: 'Where do I have to shop?', text: 'A Sunday with no shop on the way: the app finds it before you stand there.' },
-    { station: 2, href: '#/race/race-sample', place: 'trips', target: ['[data-race-box="summary"]', 'main h1'], title: 'The gaps', text: 'Where there is no shop for a long time, and which days are Sundays: buy before.' },
-    { station: 3, ask: true, href: '#/race/race-sample/ride', place: 'trips', target: [], title: 'Which bag is the jacket in?', text: 'Photograph, label and weigh your bags. On the bike you see at once what lies where.' },
-    { station: 3, href: '#/race/race-sample/ride', place: 'trips', target: ['[data-race-box="ride-bags"]', 'main h1'], title: 'What lies where', text: 'Every bag with its photo, label and weight. Tap a bag: race mode shows what lies where while you ride.' },
-    { station: 4, ask: true, href: '#/', place: 'today', target: [], title: 'What do I do today?', text: 'Today shows what is on now. In the evening a short check asks how the day went.' },
-    { station: 4, href: '#/', place: 'today', target: ['[data-section="haken"]', '[data-pagemore]', 'main h1'], title: 'Tick off today', text: 'One tap ticks an activity off. The evening check asks how you feel, in your own words.' },
+    { station: 1, ask: true, href: '#/', place: 'trips', target: [], title: 'What do I pack?', text: 'The list comes from your trip and your gear, with the weight of every bag. Everything is only a suggestion.' },
+    { station: 1, href: '#/pack', place: 'trips', prep: 'raceSample', target: ['.bag-groups', '.calm-pack', 'main h1'], title: 'The packing list|race', text: 'This is the packing list of the sample race, made from your own gear. Every bag shows its weight.' },
+    { station: 2, ask: true, href: '#/trips/vorschlaege', place: 'trips', target: [], title: 'Where can I stop on the way?', text: 'The app suggests tours that fit you and looks for huts and restaurants along the way.' },
+    { station: 2, href: '#/trips/vorschlaege', place: 'trips', target: ['main h1'], title: 'Tour suggestions', text: 'Open a tour: the places for a stop, with «Open when you get there», and a short and a long variant as GPX.' },
+    { station: 3, ask: true, href: '#/race/race-sample', place: 'trips', target: [], title: 'Am I ready for the race?', text: 'The sample race plans ten days from your own experience. Every number says where it comes from.' },
+    { station: 3, href: '#/race/race-sample/planung', place: 'trips', target: ['[data-race-box="planung"]', 'main h1'], title: 'Race planning', text: 'The tab «Planung» lists 21 points from registration to training and shows what is done and what comes next.' },
+    { station: 4, ask: true, href: '#/', place: 'week', target: [], title: 'Do I have to tick every workout of my watch?', text: 'With a connected watch the app counts a clear workout by itself and only asks about doubtful ones.' },
+    { station: 4, href: '#/flow', place: 'week', target: ['section[aria-labelledby="tick-h"]', '.flow header.ph'], title: 'Workouts of the watch', text: 'A workout of the watch counts without a tick, with its pulse curve. Connect the watch under Me › Connections; the app counts nothing twice.' },
+    { station: 5, ask: true, href: '#/', place: 'week', target: [], title: 'Do I reach my daily goal?', text: 'A challenge like «Outdoors» counts the days, works out whether you reach the goal by the end of the year, and reminds you at a good time.' },
+    { station: 5, href: '#/flow/challenges', place: 'week', target: ['[data-challenges-page]', 'main h1'], title: 'Challenges|page', text: 'Start a challenge here. The card shows the days, the outlook and the reminder; everything can be changed or stopped.' },
     { href: '#/race/race-sample', place: 'trips', end: true, target: [], title: 'Done. Well done!', text: 'The sample race stays under Trips › Races, marked as a sample. «Delete the sample» there takes it away. You find this tour in Me › Handbook.' },
   ],
   aktiv: [
@@ -69,6 +71,7 @@ export const TOURS = {
     { href: '#/race/race-sample', place: 'trips', target: ['[data-race-box="plan-ways"]', 'main h1'], title: 'Hotel, mixed or tent?', text: 'The three ways side by side with a recommendation. You choose; the plan follows.' },
     { href: '#/race/race-sample', place: 'trips', target: ['[data-race-box="summary"]', 'main h1'], title: 'The gaps', text: 'Where there is no shop for a long time, and which days are Sundays: buy before.' },
     { href: '#/pack', place: 'trips', prep: 'raceSample', target: ['.bag-groups', '.calm-pack', 'main h1'], title: 'The packing list|race', text: 'The race is a trip: its packing list comes from your own gear, as for every tour.' },
+    { href: '#/race/race-sample/ride', place: 'trips', target: ['[data-race-box="ride-bags"]', 'main h1'], title: 'What lies where', text: 'Every bag with its photo, label and weight. Tap a bag: race mode shows what lies where while you ride.' },
     { href: '#/race/race-sample/ride', place: 'trips', target: ['[data-race-box="ride-next"]', 'main h1'], title: 'On the way|race', text: 'Race mode shows only what you need on the bike: next shop, next bed, ride on or sleep.' },
     { href: '#/race/race-sample/after', place: 'trips', target: ['[data-race-box="after-sections"]', 'main h1'], title: 'After the race', text: 'Plan against what happened, per sector, your stops, recovery and the report.' },
     { href: '#/race/race-sample', place: 'trips', end: true, target: ['[data-race-box="tasks"]'], title: 'Now you try', text: 'The tasks on top tick themselves. Reset makes the sample new again, Delete removes it.' },

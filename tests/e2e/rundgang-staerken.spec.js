@@ -1,5 +1,5 @@
-// «Rundgang der Stärken» (Noah 23.11.2026 «1-5a»): in Me › Handbook; four questions, «Show me ›» lights the real part of
-// the sample race, «Skip» goes to the next question, the end card. The sample race is made on the way; German UI, fictional data.
+// «Rundgang der Stärken» (Noah 23.11.2026 «1-5a»): in Me › Handbook; five questions, «Show me ›» lights the real part of
+// the app (the sample race for the race planning), «Skip» goes to the next question, the end card. The sample race is made on the way; German UI, fictional data.
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { TOURS } from '../../src/lib/tour.js';
@@ -12,7 +12,7 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
 });
 
-test('four stations: show me, next, skip, the end card; the sample race stays', async ({ page }) => {
+test('five stations: show me, next, skip, the end card; the sample race stays', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#/me/handbook');
@@ -20,28 +20,31 @@ test('four stations: show me, next, skip, the end card; the sample race stays', 
   const card = page.locator('.tcard');
   // station 1: the question, no lit part yet
   await expect(page.locator('#tour-h')).toHaveText(T(S[0].title));
-  await expect(card).toContainText(T('Station {n} of {of}').replace('{n}', '1').replace('{of}', '4'));
+  await expect(card).toContainText(T('Station {n} of {of}').replace('{n}', '1').replace('{of}', '5'));
   await expect(page.locator('.lit')).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/race\/race-sample/);
-  // «Show me»: the assumptions of the sample race light up
+  // «Show me»: the packing list of the sample race lights up
   await page.locator('[data-station-show]').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[1].title));
   await expect(page.locator('.lit')).toBeVisible();
-  await expect(page.locator('[data-race-box="plan-assume"]')).toBeVisible();
   // «Next ›» goes to the question of station 2; «Skip» jumps over it to station 3
   await page.locator('.tcard .btn.hi').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[2].title));
   await page.locator('[data-station-skip]').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[4].title));
-  // station 3: «Show me» lights the box «What lies where» of race mode, with the three drawn example bags
+  // station 3: «Show me» lights the race planning of the sample race
   await page.locator('[data-station-show]').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[5].title));
-  await expect(page.locator('[data-race-box="ride-bags"]')).toBeVisible();
-  await expect(page.locator('[data-race-bag-shot]')).toHaveCount(3);
+  await expect(page).toHaveURL(/#\/race\/race-sample/);
+  await expect(page.locator('.lit')).toBeVisible();
   await page.locator('.tcard .btn.hi').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[6].title));
-  // «Skip» at station 4: the end card
+  // «Skip» at station 4 goes to station 5; «Show me» lights the page Challenges
   await page.locator('[data-station-skip]').click();
+  await expect(page.locator('#tour-h')).toHaveText(T(S[8].title));
+  await page.locator('[data-station-show]').click();
+  await expect(page.locator('#tour-h')).toHaveText(T(S[9].title));
+  await expect(page.locator('[data-challenges-page]')).toBeVisible();
+  await page.locator('.tcard .btn.hi').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S.at(-1).title));
   await page.getByRole('button', { name: T('Close|tour') }).click();
   await expect(page.locator('.tour')).toHaveCount(0);
@@ -68,8 +71,7 @@ test('the tour line on Starte hier starts the Rundgang der Stärken', async ({ p
   await page.goto('./');
   await page.locator('[data-tourline]').getByRole('button', { name: T('Start ›|tour') }).click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[0].title));
-  await expect(page.locator('.tcard')).toContainText(T('Station {n} of {of}').replace('{n}', '1').replace('{of}', '4'));
-  await expect(page).toHaveURL(/#\/race\/race-sample/);
+  await expect(page.locator('.tcard')).toContainText(T('Station {n} of {of}').replace('{n}', '1').replace('{of}', '5'));
   expect(errors).toEqual([]);
 });
 
@@ -82,6 +84,6 @@ test('the end of Heute has the tour for every app and it starts the Rundgang der
   await expect(end).toContainText(T('Tour of the strengths'));
   await end.click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[0].title));
-  await expect(page.locator('.tcard')).toContainText(T('Station {n} of {of}').replace('{n}', '1').replace('{of}', '4'));
+  await expect(page.locator('.tcard')).toContainText(T('Station {n} of {of}').replace('{n}', '1').replace('{of}', '5'));
   expect(errors).toEqual([]);
 });
