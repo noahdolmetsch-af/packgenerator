@@ -10,9 +10,9 @@
     "halb": 0.308
   },
   "#/trips@390": {
-    "woerter": 92,
-    "leer": 0.082,
-    "halb": 0.143
+    "woerter": 97,
+    "leer": 0.159,
+    "halb": 0.236
   },
   "#/auswerten@390": {
     "woerter": 65,
@@ -90,9 +90,9 @@
     "halb": 0.137
   },
   "#/trips@330": {
-    "woerter": 77,
-    "leer": 0.093,
-    "halb": 0.22
+    "woerter": 79,
+    "leer": 0.126,
+    "halb": 0.291
   },
   "#/auswerten@330": {
     "woerter": 64,

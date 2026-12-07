@@ -169,7 +169,7 @@
       {#if hasTour}<div class="links"><button type="button" class="lk" onclick={tour}>{t('Tour of {place} ({n} steps)', { place: introName, n: stepCount(intro.tour) })}</button></div>{/if}
     {/if}
   </section>
-{:else if hint && only !== 'line' && jumps.length}
+{:else if hint && only !== 'line' && jumps.length > 1}
   <!-- «Alles finden 2» (Noah 22.10.2026 «1a», new proposal «Auf dieser Seite»): the chips that jump to the parts of
        the page stay on the page, always open, as one quiet row; the explanation is behind the «?» at the top -->
   <nav class="onpage" data-onpage={page} aria-label={t('On this page')}>
