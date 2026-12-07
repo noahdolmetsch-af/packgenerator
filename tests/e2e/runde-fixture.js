@@ -9,6 +9,12 @@ const WINDOW = 'dialog[data-section="abfragen"]';
  * answers and «More questions». Opens it when it is folded; nothing happens on a computer or when the card is open already.
  */
 export async function unfoldMoment(page) {
+  // the evening window «Bereit für morgen?» (HomeWindow) opens a moment after Heute and stands in front of the page: put it away with «Später» first
+  const eve = page.locator('dialog[data-window="eve"] [data-window-later]');
+  if (await eve.waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false)) {
+    await eve.click();
+    await expect(page.locator('dialog[data-window="eve"]')).toBeHidden();
+  }
   const fold = page.locator('[data-moment-fold]');
   await fold.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
   if (await fold.isVisible().catch(() => false)) await fold.click();
