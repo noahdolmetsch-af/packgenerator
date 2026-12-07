@@ -140,3 +140,5 @@ Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen
 | – | Der Reiter in Kursblick mit Depot, Wunschliste und Meinen Zahlen | Portfolio-Reiter, Bestand, Meine Werte, Mein Geld | **«Meine Anlagen»** (Noah 06.12.2026 «3a»); die drei Teile heissen **«Depot»**, **«Wunschliste»** und **«Meine Zahlen»**; «Entscheidung» steht am Ende der Seite «Gold» |
 | 112 | Die Karte ganz oben auf Heute mit dem Neusten, was du gemacht hast (jede Sportart), und die Liste von allem, was du gemacht hast (Training › Aktivitäten) | Letztes Training, Letzte Einheit, Zuletzt gemacht | **«Letzte Aktivität»** (Karte) und **«Alle Aktivitäten»** (Liste); Noah 06.12.2026 «letztes Training, letzte Aktivität»; der Knopf zur Seite der Aktivität heisst **«Alle Auswertungen»** |
 
+
+| – | Der Rückblick auf die Challenge «Draussen» am letzten Tag und danach (Tage, Zeit, Serie, Regentage, Bild, Vorschlag fürs nächste Ziel) | Jahresabschluss, Jahresrückblick, Draussen-Bilanz | **«Dein Draussen-Jahr»** (Noah «5.1» 06.12.2026); der Knopf trägt denselben Namen; der Vorschlag heisst «nächstes Ziel» |
