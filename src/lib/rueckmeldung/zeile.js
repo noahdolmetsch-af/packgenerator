@@ -1,0 +1,40 @@
+/**
+ * The line after an activity, from the ONE place (rang.js): the same line whether the tick was made by hand, counted from Strava or counted from the
+ * watch (Noah «1a 2a» 07.12.2026). It offers what `flow/satz.js` knows about the tick (series, first time, pause, how often this week); more parts
+ * (weekly goal, challenge, «Fast geschafft») hand in their candidates here later. Pure; the tables are read by the caller.
+ */
+import { actFacts, satzLines } from '../flow/satz.js';
+import { idOf } from '../flow/fitbittraining.js';
+import { waehle } from './rang.js';
+
+/** The kind of the first line of `satzLines` → the kind of the order. */
+const KIND = { run: 'serie', first: 'erstes', gap: 'pause', freq: 'haeufig', goal: 'wochenziel', short: 'vergleich', long: 'vergleich', together: 'vergleich' };
+
+/** The candidates for one tick: its sentence, from the first line of satz.js. */
+export function kandidaten(f, name, nameOf) {
+  const first = satzLines(f, name, nameOf)[0];
+  return first ? [{ kind: KIND[first.kind] ?? 'haeufig', text: first.text }] : [];
+}
+
+/** The one line for the facts of a tick (flow/satz.js `actFacts`), or null. */
+export const zeileFuer = (f, name, nameOf) => waehle(kandidaten(f, name, nameOf));
+
+/**
+ * The tick (flowLog entry) a row of «Letzte Aktivität» stands for, or null when nothing was counted for it (a Strava ride that only waits as a suggestion,
+ * a workout of the watch that «Zählen?» still asks about). A tick made by hand is its own row; a Strava ride has the entry `fl-strava-<id>`; a workout of the
+ * watch the entry of its day and start (fitbittraining.js idOf).
+ */
+export function entryOfRow(row, log = []) {
+  if (!row) return null;
+  const id = row.fromTick ? row.id : row.fromWatch ? idOf(row.day, { start: row.time }) : `fl-strava-${row.id}`;
+  return log.find((e) => e.id === id) ?? null;
+}
+
+/** The one line for a row of the list of everything done, or null (nothing counted for it, or nothing to say). nameOf(act) is the name in the shown language. */
+export function zeileFuerRow({ row, log = [], acts = [], nameOf = (a) => a?.name ?? '' } = {}) {
+  const entry = entryOfRow(row, log);
+  if (!entry) return null;
+  const act = acts.find((a) => a.id === entry.actId);
+  if (!act) return null;
+  return zeileFuer(actFacts({ act, acts, log, entry }), nameOf(act), nameOf);
+}
