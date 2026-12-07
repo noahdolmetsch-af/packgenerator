@@ -8,7 +8,10 @@
    * «Ganze App neu denken» Schritt 10 (Noah 18.11.2026): seven places and «Ich»; Ausrüstung is the tab «Sets» of Material,
    * Quick Links stands under Heute, Inspiration is a tab of Touren (nav.js SIDE_PLACES, sidePlaceOf).
    */
-  import { menuSide, shownTabs, tabOf, placeHref, sidePlaceOf, subOf, ONE_LEVEL, SIDE_RARE } from '../nav.js';
+  import { menuSide, shownTabs, tabOf, placeHref, sidePlaceOf, subOf, ONE_LEVEL, SIDE_RARE, openTrip } from '../nav.js';
+  import { tourSide } from '../trip/tourside.svelte.js'; // «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026)
+  import { tabHref } from '../tabs.js';
+  import { STEP_BAR } from '../stepbar.js';
   import { anp, placeLabel, tabLabel } from '../anpassen.svelte.js'; // «Anpassen» 2a + 3a: your menu, tabs and names
   import { t, tn } from '../i18n.svelte.js';
   import LogoMark from '../logo/LogoMark.svelte'; // «Jahreszeit» (Idee 30)
@@ -16,7 +19,7 @@
   import MeButton from './MeButton.svelte';
   import PlaceIcon from './PlaceIcon.svelte';
   import { dots as dotsNow } from './punkte.svelte.js'; // «Ruhige Punkte an allen Orten» (Noah 23.11.2026 «4a»)
-  import { Plus, ChevronDown } from '@lucide/svelte';
+  import { Plus, ChevronDown, ChevronLeft } from '@lucide/svelte';
   import { countClick, readHint, writeHint, keysOf } from './keyhint.js'; // Einzelidee 31: one shortcut at a time
 
   let { place = null, hash = '#/', due = 0, inbox = 0, onnew, shownew = true } = $props();
@@ -91,7 +94,19 @@
               {#if p.key === 'bikes' && due}<span class="cnt due num"><span class="sr">, {t('{n} due', { n: due })}</span><span aria-hidden="true">{due}</span></span>{/if}
               {#if d}<span class="cnt due num" data-place-dot={p.key}><span class="sr">, {dotTip(p.key, d)}</span>{#if p.key === 'week'}<span aria-hidden="true">{d.n}</span>{:else}<span class="dotm" aria-hidden="true"></span>{/if}</span>{/if}
             </a>
-            {#if on && (tabs.length > 1 || p.key === 'today') && tabs.length}
+            {#if on && p.key === 'trips' && tourSide.id}
+              <!-- «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026): inside a tour the sidebar shows «‹ Alle Touren», the tour and its steps, not the pages of Touren -->
+              <ul class="tabs tourside" data-side-tour>
+                <li><a class="back" href="#/trips" data-side-tour-back><ChevronLeft size={14} aria-hidden="true" />{t('All trips')}</a></li>
+                <li><a class="cur tourname" href={tabHref('plan', { id: tourSide.id })} onclick={() => openTrip(tourSide.id)} aria-current="true" data-side-tour-name>{tourSide.title}</a>
+                  <ul class="subs" data-side-steps>
+                    {#each tourSide.steps as k (k)}
+                      <li><a class="subnow" class:cur={tourSide.tab === k} href={tabHref(k, { id: tourSide.id })} onclick={() => openTrip(tourSide.id)} aria-current={tourSide.tab === k ? 'page' : undefined} data-side-step={k}>{t(STEP_BAR[k])}</a></li>
+                    {/each}
+                  </ul>
+                </li>
+              </ul>
+            {:else if on && (tabs.length > 1 || p.key === 'today') && tabs.length}
               <!-- «Mehr (n)» (Noah «1-5a» 07.12.2026): the rare tabs of a place stand behind one row; the lit tab is never hidden -->
               {@const rare = SIDE_RARE[p.key] ?? []}
               {@const rareTabs = tabs.filter((x) => rare.includes(x.key))}
@@ -373,6 +388,14 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .tabs a.back {
+    gap: 2px;
+    margin-left: -6px;
+    color: var(--ink-2);
+  }
+  .tabs a.tourname {
+    overflow-wrap: break-word;
   }
   .tabs a.cur {
     margin-left: -1px;
