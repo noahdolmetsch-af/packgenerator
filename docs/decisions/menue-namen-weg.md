@@ -10,3 +10,5 @@
 - **Reihenfolge (Frage 3a):** Telefon und Computer lesen `orderedTabs()`; die Reihenfolge ist schon dieselbe (Computer zeigt fünf Touren-Reiter vorn, das Telefon vier, der Rest in «Mehr»).
 - **Offen bei Noah:** «Eingang» unter dem Reiter «Notizen»: die Seite heisst «Eingang», der Reiter «Notizen»; eine zweite Seite heisst schon «Notizen». Bleibt, bis Noah sagt.
 - **Verworfen:** Die Heute-Karte «Dein Wochenrückblick» wird nicht umbenannt (ein anderes Ding, eine Karte).
+- **Tour in der Seitenleiste (Noah «1-5a» 06.12.2026, Punkt 1 «a»):** In einer Tour zeigt die Seitenleiste am Computer «‹ Alle Touren», die Tour und ihre Schritte; die Leiste unten zählt «Schritt n von 5» (Auswertung als fünfter Schritt). Grund: Auf einer Tourseite standen vier Wegweiser übereinander, und in der Seitenleiste leuchtete nichts.
+- **«Stand» statt «Heute» in Auswerten (Noah «1-5a» 06.12.2026, Punkt 3 «a»):** Reiter, Chip und Titel der ersten Seite heissen «Stand»; der Ort «Heute» bleibt. Grund: «Heute» stand in Auswerten dreimal neben dem Ort «Heute».
