@@ -21,7 +21,7 @@ Weitere Seiten:
 
 **Was von selbst läuft:**
 - Jeden Morgen prüft der **Wächter** den Server und der **Live-Check** die echte App. Nur bei einem Fehler bekommst du eine Mail von GitHub (ein «Issue»).
-- **Dependabot** schlägt jeden Tag Updates der Bibliotheken vor. Sind die Tests grün, kommen sie von selbst online.
+- **Dependabot ist seit 07.12.2026 aus** (Noah «jetzt ausschalten»): Die Bausteine der App ändern sich nicht mehr von selbst; die Lock-Datei (`package-lock.json`) hält die genauen Versionen fest. Wer später baut, startet mit `npm ci`.
 - Vor jeder neuen Version legt die App auf deinem Gerät eine Kopie deiner Daten an (**Ich** › **App-Wartung**).
 
 ---

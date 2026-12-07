@@ -117,7 +117,6 @@ Je Datei eine Aufgabe, Hilfsteile in `api/_lib/`:
 | `live.yml` | morgens und nach Merges | prüft die echte App im Browser: Seiten öffnen, Update, offline, und seit 21.11.2026 der **Live-Rundgang** (`tests/e2e/live/rundgang.spec.js`): Haken setzen, Sportjahr ansehen, Backup sichern, Haken zurücknehmen, Backup einspielen; Rot öffnet ein Issue mit Mail |
 | `nacht.yml` | abends 20:37 UTC (läuft in der Nacht, GitHub startet geplante Läufe hier Stunden später) | Rundgang über alle Seiten (nur Links öffnen) |
 | `volle-pruefung.yml` | abends 21:17 UTC (läuft in der Nacht) | volle Browser-Tests auf dem Computer + Gesamttest; Rot öffnet ein Issue. Seit 21.11.2026 vergleicht der Lauf mit der Nacht davor (`scripts/nacht-vergleich.mjs`): ein Kommentar (Mail) kommt nur, wenn etwas **neu** rot ist. Ausserdem die **Wackel-Liste** (`scripts/wackel-liste.mjs`): Tests, die beim zweiten Versuch grün waren, werden pro Nacht gezählt; an der zweiten Nacht öffnet sich das Issue «Wackel-Tests» (Label `wackel-test`). Seit 24.11.2026 startet der Lauf abends (21:17 UTC) und schreibt jede Nacht die **Morgenmeldung**: ein dauerhaftes Issue «Nacht-Meldung …» (Label `nacht-meldung`, Titel «alles grün» oder «ROT», Text mit den roten Tests; wird überschrieben, kein Kommentar, keine Mail; `scripts/nacht-meldung.mjs`). «Ausprobieren» (85 langsame Tests) läuft als eigener Auftrag in 3 Teilen pro Gerät, damit Teil 1 der 7 Browser-Teile nicht ins Zeitlimit läuft |
-| `dependabot-automerge.yml` | Dependabot-PRs | grün → von selbst zusammenführen (Noah 26.10.2026, ohne Freigabe) |
 
 `scripts/ci-scope.mjs`: ein PR, der nur Doku, News-Dateien oder ganze Specs ändert, führt nur die eigenen Specs aus. Ein PR mit App-Code führt ausser den Specs seiner Seiten immer den «Kern» (`CORE_SPECS`) aus: die Wächter, die die ganze App prüfen (`guard`, `flow`, `tippzahl`, `functions`, `heimat`, `tote-knoepfe`). Ein neuer Wächter dieser Art kommt in diese Liste. «Ausprobieren» tippt in einem PR nur die Zeilen der eigenen News-Dateien; nachts alle. Ändert ein PR einen gemeinsamen Teil (Seitenleiste und Reiter, Seitenkopf, Fenster-System, `app.css`; `SHARED_PARTS`), kommen die Wächter für alle Seiten und Fenster (`SHARED_WAECHTER`) und alle Tests dazu, die im Text oder über eine schmale Hilfsdatei nennen, was der Teil zeichnet (`sharedSpecs`).
 
@@ -175,10 +174,9 @@ Seit 27.10.2026 (Regel 13) ändert **kein PR die Version**. `scripts/news.mjs` z
 | Wann | Was |
 |---|---|
 | Nach jedem Merge | Pages grün? Bei `api/`: Server «packgen» READY? Eine Zeile «Online» |
-| Täglich (von selbst) | Wächter, Live-Check, Nacht-Rundgang, Volle Prüfung, Dependabot |
+| Täglich (von selbst) | Wächter, Live-Check, Nacht-Rundgang, Volle Prüfung (Dependabot ist seit 07.12.2026 aus, `docs/decisions/dependabot-aus.md`) |
 | Bei einem roten Issue von GitHub | Das Issue lesen, Ursache beheben (nie Tests lockern), «zurück» bleibt möglich |
 | Wöchentlich (Sonntags-Brief) | Kurs-Check gegen `docs/vorhaben.md`; [Stand und Plan](stand-und-plan.md) nachführen; offene PRs sichten |
 | Bei 90 % Start-Grösse | Noah entscheidet: Texte hinter `import()` oder Grenze mit Begründung anheben |
-| Nach Dependabot-Updates | nichts, wenn grün; bei rot beheben |
 
 Wo man weiterlesen kann: [Aufbau](aufbau.md) für die Sicht von aussen, `docs/architecture.md` und `docs/daten.md` für den alten Stand der Packlisten-Arbeit (Anfang Oktober), [Prüfregister](verification.md) für den Nachweis älterer Prüfungen.
