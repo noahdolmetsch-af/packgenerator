@@ -4,7 +4,7 @@ export default {
   lead: 'A new button «Menu» next to «PG» opens every place with its pages, as the sidebar does on a computer.',
   points: [
     { text: 'Tap «Menu» in the top bar: all places in your order, the pages of the place you are in, «Weather» and «Me»', go: { href: '#/week', steps: [{ sel: '[data-menu-button]' }] } },
-    { text: 'Under «More»: Favourites, Kursblick, Listen, New municipalities and Help and functions have a fixed place', go: { href: '#/week', steps: [{ sel: '[data-menu-button]' }, { text: 'More' }] } },
+    { text: 'Under «More»: Favourites, Kursblick, Listen, New municipalities and Help and functions have a fixed place', go: { href: '#/week', steps: [{ sel: '[data-menu-button]' }, { sel: '[data-menu-more-list]' }] } },
   ],
   small: [{ box: 'new', text: 'The bar at the bottom stays as it was' }],
   test: [
