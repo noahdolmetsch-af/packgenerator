@@ -200,6 +200,9 @@
 
 <div class="mepage ich-page">
   <VeloHead title={t('Me|place')} {sub} />
+  <!-- «Navigation verbessern» 4 (Noah «1-5a» 07.12.2026): the jump row «On this page» (Data · Settings · The app) stands first under the title,
+       no longer behind «Waiting for you» and Strava, where Settings were below the first screen of a laptop -->
+  <HintCard page="me" />
   <!-- «332 Use Cases» (Noah 26.10.2026 «tastenkürzel (unter ich), was mir gut tut» sichtbar) -->
   <QuickLinks label={t('On this page')} links={[{ key: 'wohl', href: '#/me/wohl', label: t('What is good for me') }, { key: 'keys', onclick: () => window.dispatchEvent(new Event('pg:keys')), label: t('Keyboard shortcuts') }]} />
 
@@ -227,7 +230,6 @@
   <!-- «Heute neu» A 5b: «Strava verbinden» lives here under Ich until connected or «Later» -->
   <StravaConnect wide={wide.matches} />
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip of the day, at the end the fold -->
-  <HintCard page="me" />
   <TipLine page="me" name={t('Me|place')} />
 
   <div class="ich-cols">
