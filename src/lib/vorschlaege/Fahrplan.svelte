@@ -7,13 +7,16 @@
   import { TrainFront, Check } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, num, locale } from '../i18n.svelte.js';
-  import { HEIM_KEY, stopsOf, loadFahrplan, stationsUrl, parseStations } from './fahrplan.js';
+  import { HEIM_KEY, stopsOf, loadFahrplan, stationsUrl, parseStations, nearUrl, parseNear } from './fahrplan.js';
 
   /** tour: the open tour; date: the day to ask for (YYYY-MM-DD); rideH: riding hours; result: bound { home, out, back } minutes of the first connections */
   let { tour, date, rideH = 0, result = $bindable(null) } = $props();
 
   const homeQ = liveQuery(async () => (await db.settings.get(HEIM_KEY))?.value ?? null);
   const home = $derived($homeQ?.name ?? null);
+  // your home place (Ich › Wohnort): only used when you tap «Find the nearest station»
+  const placeQ = liveQuery(async () => (await db.settings.get('homePlace'))?.value ?? null);
+  const place = $derived($placeQ && Number.isFinite(Number($placeQ.lat)) && Number.isFinite(Number($placeQ.lon)) ? $placeQ : null);
   const stops = $derived(stopsOf(tour));
   let state = $state('idle');
   let rec = $state(null);
@@ -63,11 +66,28 @@
       searching = false;
     }, 350);
   }
+  // ---- the nearest stations to your home place (one question with the place, rounded; only on a tap)
+  let near = $state([]);
+  let nearState = $state('idle');
+  async function findNear() {
+    if (!place) return;
+    nearState = 'loading';
+    try {
+      const res = await fetch(nearUrl(place.lat, place.lon));
+      near = res.ok ? parseNear(await res.json()) : [];
+      nearState = near.length ? 'ok' : 'none';
+    } catch {
+      near = [];
+      nearState = 'error';
+    }
+  }
   async function choose(name) {
     await db.settings.put({ key: HEIM_KEY, value: { name } });
     editing = false;
     q = '';
     found = [];
+    near = [];
+    nearState = 'idle';
   }
   const askHome = $derived(!home || editing);
   const dayText = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -81,6 +101,18 @@
     <div class="card pad fp">
       {#if askHome}
         <p class="note">{t('Choose your home station and the app shows the real connections to {name}.', { name: stops.from.name })}</p>
+        {#if place}
+          <button type="button" class="btn hi" onclick={findNear} disabled={nearState === 'loading'} data-vs-home-near>{t('Find the nearest station to my home place')}</button>
+          <p class="note">{t('Tapping sends your home place, rounded to about 100 m, to the public timetable. Nothing else leaves the app.')}</p>
+          {#if nearState === 'loading'}<p class="note" role="status">{t('Searching …')}</p>{/if}
+          {#if nearState === 'none'}<p class="note" data-vs-near-none>{t('No station found near your home place. Type a name below.')}</p>{/if}
+          {#if nearState === 'error'}<p class="note" data-vs-near-error>{t('The timetable did not answer.')}</p>{/if}
+          {#if near.length}
+            <ul class="found" data-vs-near-found>
+              {#each near as n (n.name)}<li><button type="button" class="btn" onclick={() => choose(n.name)} data-vs-near-pick>{n.name}{n.m !== null ? ` · ${t('{m} m away', { m: num(n.m) })}` : ''}</button></li>{/each}
+            </ul>
+          {/if}
+        {/if}
         <label class="lab" for="fp-home">{t('Your home station')}</label>
         <input id="fp-home" class="inp" type="text" autocomplete="off" placeholder={t('e.g. Winterthur')} bind:value={q} oninput={typed} data-vs-home-input />
         {#if searching}<p class="note" role="status">{t('Searching …')}</p>{/if}

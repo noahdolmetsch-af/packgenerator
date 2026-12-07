@@ -4,7 +4,12 @@
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import FIRST200 from '../../src/lib/vorschlaege/data/netz.js';
-import { ready } from './settle.js';
+import MORE from '../../src/lib/vorschlaege/data/netz-mehr.js';
+import { daysOf } from '../../src/lib/vorschlaege/tage.js';
+import { fileURLToPath } from 'node:url';
+import { ready, importAndSettle } from './settle.js';
+
+const FIX = fileURLToPath(new URL('../fixtures/gesamttest/test_data_gtp_daten.json', import.meta.url));
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const TOUR = FIRST200.find((x) => x.km >= 25 && x.km <= 60 && x.line.length > 40 && !x.days && x.et > 0);
@@ -92,4 +97,174 @@ test('Tour page: without internet only the huts of the app, with a way to search
   await expect(ek).toContainText(T('No internet: only the huts of the app are shown.'));
   // either a hut of the list lies at the tour, or it says that no place is known and that food and water are needed
   await expect(ek.locator('[data-vs-ek-stop], [data-vs-ek-none]').first()).toBeVisible();
+});
+
+// Noah 06.12.2026 «1-4»: the short variant as a trip of its own, the stops and the word about food and water in its note
+test('Tour page: plan the short variant as a trip, the note carries the stops', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  await context.route(/overpass/, (r) => {
+    if (!(r.request().postData() ?? '').includes('alpine_hut')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const b = at(0.25);
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [{ type: 'node', id: 12, lat: b[0], lon: b[1], tags: { amenity: 'cafe', name: 'Café Beispiel' } }] }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  await page.locator('[data-vs-ek-plan]').click();
+  const sheet = page.locator('dialog.plansheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('input').first()).toHaveValue(new RegExp('Café Beispiel'));
+  await sheet.getByRole('button', { name: T('Create the trip') }).click();
+  await expect(page).toHaveURL(/#\/pack/);
+  const trip = await page.evaluate(
+    () =>
+      new Promise((res, rej) => {
+        const open = indexedDB.open('pack-generator');
+        open.onerror = rej;
+        open.onsuccess = () => {
+          const all = open.result.transaction('trips').objectStore('trips').getAll();
+          all.onsuccess = () => res(all.result.find((x) => x.fromVariant === 'short') ?? null);
+        };
+      }),
+  );
+  expect(trip).not.toBe(null);
+  expect(trip.fromTour).toBe(TOUR.id);
+  expect(trip.note).toContain(T('Stops on the way: {list}.').replace('{list}', '').trim().slice(0, 12));
+  expect(trip.note).toContain('Café Beispiel');
+  expect(trip.route.km).toBeLessThan(TOUR.km);
+  expect(errors).toEqual([]);
+});
+
+// Noah 06.12.2026 «übernachtungsmöglichkeiten (start/ziel oder bei mehrtägigen touren)»: a tour of several days asks at once and lists the places by stage end
+const STAGES = [...FIRST200, ...MORE];
+const MULTI = daysOf(STAGES).find((x) => x.days >= 2 && x.cuts?.length && x.line.length > 40);
+test('Tour page: where to sleep at the start, at the stage ends and at the end', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  const lineAt = (f) => MULTI.line[Math.round((MULTI.line.length - 1) * f)];
+  await context.route(/overpass/, (r) => {
+    const body = r.request().postData() ?? '';
+    if (!body.includes('camp_site')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const els = [[0, 'hotel', 'Hotel Start'], [MULTI.cuts[0] / MULTI.km, 'guest_house', 'Gasthaus Etappe'], [1, 'camp_site', 'Camping Ziel']].map(([f, k, n], i) => ({ type: 'node', id: 50 + i, lat: lineAt(f)[0], lon: lineAt(f)[1], tags: { tourism: k, name: n, phone: '+41 71 000 00 0' + i } }));
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: els }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${MULTI.id}`);
+  await ready(page);
+  const stay = page.locator('[data-vs-stay]');
+  await expect(stay.locator('h2')).toHaveText(T('Where to sleep'));
+  await expect(stay.locator('[data-vs-stay-place="start"] [data-vs-stay-item]').first()).toContainText('Hotel Start');
+  await expect(stay.locator('[data-vs-stay-place="stage-1"] [data-vs-stay-item]').first()).toContainText('Gasthaus Etappe');
+  await expect(stay.locator('[data-vs-stay-place="end"] [data-vs-stay-item]').first()).toContainText('Camping Ziel');
+  await expect(stay.locator('[data-vs-stay-place="start"] a[href^="https://www.booking.com/"]').first()).toBeVisible();
+  await expect(stay.locator('a[href^="tel:"]').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// Noah 06.12.2026 «1, 2 und 5» (Wo schlafen): the kind chips, «More», the way beside the route, «Search up to 10 km»
+test('Tour page: where to sleep with chips for the kind, more places, the way to the route and a wider search', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  const p0 = MULTI.line[0];
+  const around = [];
+  await context.route(/overpass/, (r) => {
+    const body = decodeURIComponent(r.request().postData() ?? '');
+    if (!body.includes('camp_site')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const wide = body.includes('around:10000');
+    around.push(wide ? 'wide' : 'near');
+    const els = [];
+    for (let i = 0; i < 7; i++) els.push({ type: 'node', id: 100 + i, lat: p0[0] + i * 0.0006, lon: p0[1], tags: { tourism: 'hotel', name: `Hotel Nummer ${i + 1}` } });
+    els.push({ type: 'node', id: 200, lat: p0[0] + 0.0003, lon: p0[1], tags: { tourism: 'camp_site', name: 'Camping Fiktiv', opening_hours: 'Jun-Sep' } });
+    els.push({ type: 'node', id: 201, lat: p0[0] + 0.0004, lon: p0[1] + 0.02, tags: { tourism: 'wilderness_hut', name: 'Biwak Fiktiv', ele: '2400' } });
+    if (wide) els.push({ type: 'node', id: 300, lat: p0[0] + 0.07, lon: p0[1], tags: { tourism: 'camp_site', name: 'Camping Weit' } });
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: els }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${MULTI.id}`);
+  await ready(page);
+  const start = page.locator('[data-vs-stay-place="start"]');
+  await expect(start.locator('[data-vs-stay-item]')).toHaveCount(5);
+  // more: five further, one by one
+  await start.locator('[data-vs-stay-more]').click();
+  await expect(start.locator('[data-vs-stay-item]')).toHaveCount(9);
+  // the chips: camping only
+  await expect(page.locator('[data-vs-stay-kind="camp"]')).toBeVisible();
+  await page.locator('[data-vs-stay-kind="camp"]').click();
+  await expect(start.locator('[data-vs-stay-item]')).toHaveCount(1);
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText('Camping Fiktiv');
+  // the way to the route is told, a place 1.5 km aside says how long the detour is
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText(/direkt an der Strecke|m neben der Strecke/);
+  await page.locator('[data-vs-stay-kind="bivouac"]').click();
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText('Biwak Fiktiv');
+  await expect(start.locator('[data-vs-stay-item]').first()).toContainText(/Umweg/);
+  // a wider search asks again with the larger radius and finds the far camp site
+  await page.locator('[data-vs-stay-kind="camp"]').click();
+  await page.locator('[data-vs-stay-wide]').click();
+  await expect(start.locator('[data-vs-stay-item]', { hasText: 'Camping Weit' })).toBeVisible();
+  expect(around).toEqual(['near', 'wide']);
+  expect(errors).toEqual([]);
+});
+
+// Noah 06.12.2026 «5»: choosing Camping in «Where to sleep» makes «Bivouac + tent» the night of the trip; the trip then knows it
+test('Tour page: Camping chip, plan the tour, the night of the trip is Bivouac + tent', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  const p0 = MULTI.line[0];
+  await context.route(/overpass/, (r) => {
+    if (!(r.request().postData() ?? '').includes('camp_site')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const els = [{ type: 'node', id: 1, lat: p0[0], lon: p0[1], tags: { tourism: 'hotel', name: 'Hotel Start' } }, { type: 'node', id: 2, lat: p0[0] + 0.0004, lon: p0[1], tags: { tourism: 'camp_site', name: 'Camping Start' } }];
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: els }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${MULTI.id}`);
+  await ready(page);
+  await page.locator('[data-vs-stay-kind="camp"]').click();
+  await page.locator('[data-vs-plan]:visible').first().click();
+  const sheet = page.locator('dialog.plansheet');
+  await expect(sheet).toBeVisible();
+  // the form starts with the night that matches the chip
+  await expect(sheet.getByRole('radio', { name: T('Bivouac + tent') })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByRole('button', { name: T('Create the trip') }).click();
+  await expect(page).toHaveURL(/#\/pack/);
+  const trip = await page.evaluate(
+    () =>
+      new Promise((res, rej) => {
+        const open = indexedDB.open('pack-generator');
+        open.onerror = rej;
+        open.onsuccess = () => {
+          const all = open.result.transaction('trips').objectStore('trips').getAll();
+          all.onsuccess = () => res(all.result.find((x) => x.fromTour) ?? null);
+        };
+      }),
+  );
+  expect(trip).not.toBe(null);
+  expect(trip.overnight).toBe('outdoor');
+  expect(trip.tent).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Tour page: a day tour waits for a tap before it looks for a place to sleep', async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  let asked = 0;
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
+  await context.route(/overpass/, (r) => {
+    if ((r.request().postData() ?? '').includes('camp_site')) asked++;
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  await expect(page.locator('[data-vs-stay-go]')).toBeVisible();
+  expect(asked).toBe(0);
+  await page.locator('[data-vs-stay-go]').click();
+  await expect(page.locator('[data-vs-stay-none]').first()).toBeVisible();
+  expect(asked).toBe(1);
 });
