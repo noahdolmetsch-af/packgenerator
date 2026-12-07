@@ -130,3 +130,69 @@ test('Heute: a workout of the watch shows «Letztes Mal» with the workout of th
   await expect(before).toContainText('Ø 112');
   await shot(page, info, 'heute-uhr-letztes-mal');
 });
+
+/** Raw rows into the app's tables (fictional; the curve lives in db.meta like the page of a workout keeps it). */
+const putRows = (page, rows) =>
+  page.evaluate(
+    (rows) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(Object.keys(rows), 'readwrite');
+          for (const [t, list] of Object.entries(rows)) for (const x of list) tx.objectStore(t).put(x);
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    rows,
+  );
+const CURVE = (min) => ({ curve: Array.from({ length: 14 }, (_, i) => [Math.round(((i + 0.5) * min) / 14 * 10) / 10, 110 + (i % 5) * 12 + (i > 8 ? 10 : 0)]), stepS: Math.round((min * 60) / 14), n: 400, avg: 138, max: 172 });
+
+test('Heute: a workout of the watch shows its pulse, the time in the zones and a small curve (Noah 07.12.2026 «1a»)', async ({ page }, info) => {
+  await start(page, false, true);
+  await putRows(page, { meta: [{ key: `watch.curve.${day(0)}|00:30|WEIGHTS`, ...CURVE(52), at: new Date().toISOString() }] });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText('Von deiner Fitbit-Uhr');
+  const puls = card.locator('[data-letzte-uhrpuls]');
+  await expect(puls.locator('[data-zones]')).toBeVisible();
+  await expect(puls).toContainText('Die meiste Zeit in Zone');
+  await expect(puls).not.toContainText('Puls von der Uhr'); // it is the watch's own workout: no extra word
+  await expect(puls.locator('[data-letzte-kurve]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  await shot(page, info, 'heute-uhr-puls');
+});
+
+test('Heute: a Strava ride without a pulse takes the pulse of the watch that recorded the same session, said in one small line (Noah 07.12.2026 «4a»)', async ({ page }, info) => {
+  await start(page);
+  await putRows(page, {
+    activities: [{ id: 'test_zw1', day: day(0), time: '23:00', start: `${day(0)}T22:00:00Z`, name: `${P}Zwift fiction`, type: 'VirtualRide', kind: 'bike', km: 0, hm: 0, movingS: 2400, elapsedS: 2400, hrAvg: null, hist: null, device: '', commute: false, trainer: true }],
+    healthDays: [{ date: day(0), exercises: [{ type: 'SPINNING', name: 'Spinning', start: '23:01', end: '23:41', min: 40, hr: 138 }], src: 'google', at: `${day(0)}T22:50:00Z` }],
+    meta: [{ key: `watch.curve.${day(0)}|23:01|SPINNING`, ...CURVE(40), at: new Date().toISOString() }],
+  });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText(`${P}Zwift fiction`);
+  const puls = card.locator('[data-letzte-uhrpuls]');
+  await expect(puls.locator('[data-zones]')).toBeVisible();
+  await expect(puls).toContainText('Puls von der Uhr');
+  await shot(page, info, 'heute-strava-uhr-puls');
+});
+
+test('Heute: an indoor run that only the watch recorded shows its distance, its pulse zones and its curve (Noah 07.12.2026)', async ({ page }, info) => {
+  await start(page);
+  await putRows(page, {
+    healthDays: [{ date: day(0), exercises: [{ type: 'TREADMILL', name: 'Laufband', start: '02:00', end: '02:11', min: 11, km: 1.88, hr: 150 }], src: 'google', at: `${day(0)}T09:00:00Z` }],
+    meta: [{ key: `watch.curve.${day(0)}|02:00|TREADMILL`, ...CURVE(11), at: new Date().toISOString() }],
+  });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText('Von deiner Fitbit-Uhr');
+  await expect(card).toContainText('1.88 km');
+  await expect(card.locator('[data-letzte-uhrpuls] [data-zones]')).toBeVisible();
+  await expect(card.locator('[data-letzte-uhrpuls] [data-letzte-kurve]')).toBeVisible();
+  await shot(page, info, 'heute-indoor-lauf');
+});

@@ -19,4 +19,5 @@ export default {
   'Tap «All activities» for the list of everything you did, every sport.': 'Tippe auf «Alle Aktivitäten» für die Liste von allem, was du gemacht hast, jede Sportart.',
   'Needs Strava, your Fitbit watch or a ticked sport': 'Braucht Strava, deine Fitbit-Uhr oder eine abgehakte Sportart',
   'Example: you rode 42 km yesterday evening; Today shows 1:42, 42 km, 680 m climbed and the zone with most time.': 'Beispiel: Du bist gestern Abend 42 km gefahren; Heute zeigt 1:42, 42 km, 680 m Aufstieg und die Zone mit der meisten Zeit.',
+  'Heart rate from your watch': 'Puls von der Uhr',
 };

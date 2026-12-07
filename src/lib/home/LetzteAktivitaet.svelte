@@ -13,6 +13,7 @@
   import KindIcon from '../strava/KindIcon.svelte';
   import ZoneBar from '../strava/ZoneBar.svelte';
   import ActionRow from '../ui/ActionRow.svelte';
+  import UhrPuls from './UhrPuls.svelte'; // the pulse of a workout of the watch: zones and curve (Noah 07.12.2026 «1a»)
   import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
   import { nj } from '../nichtjetzt/nichtjetzt.svelte.js';
   import { isAway } from '../nichtjetzt/nichtjetzt.js';
@@ -98,6 +99,7 @@
       {#if secs}
         <div class="zn"><ZoneBar {secs} /><p class="zl">{zoneLine}</p></div>
       {/if}
+      {#if isWatch || (!isTick && !secs)}<UhrPuls {r} />{/if}
       {#if prevLine}<p class="pv" data-letzte-before>{prevLine}</p>{/if}
       <ActionRow>
         <a class="btn hi" {href} data-letzte-main>{mainLabel}</a>

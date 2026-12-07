@@ -107,4 +107,8 @@ describe('letzte: the card for today and yesterday, a line for a week, then noth
     expect(tilesOf(ride('s', '2026-12-06', '08:00')).map((x) => x.k)).toEqual(['time', 'km', 'hm', 'hr']);
     expect(tilesOf({ movingS: 2700, km: 0, hm: null, hrAvg: null }).map((x) => x.k)).toEqual(['time']);
   });
+  it('a workout of the watch shows its way from exKm (Noah 07.12.2026, the indoor run)', () => {
+    expect(tilesOf({ fromWatch: true, movingS: 660, km: undefined, exKm: 1.88, hrAvg: 150 }).map((x) => [x.k, x.v])).toEqual([['time', 660], ['km', 1.88], ['hr', 150]]);
+    expect(tilesOf({ movingS: 660, exKm: 1.88 }).map((x) => x.k)).toEqual(['time']); // only a watch row
+  });
 });
