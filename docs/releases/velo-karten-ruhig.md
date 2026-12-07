@@ -1,6 +1,6 @@
 # Velo-Karten ruhiger
 
-PR (Nummer folgt) · 07.12.2026 · Auftrag: Noah «5a» (Browser-Rundgang Fund 5, Thread «Bereich Velos und Material verbessern»)
+PR 2181 · 07.12.2026 · Auftrag: Noah «5a» (Browser-Rundgang Fund 5, Thread «Bereich Velos und Material verbessern»)
 
 ## Was ist neu
 - Jede Velo-Karte bei Velos hat nur noch **einen** Knopf: «Pflege öffnen». «Details zeigen», «Problem erfassen» und «Werkstattbesuch erfassen» stehen im ⋯-Menü der Karte (das Menü, das es überall in der App gibt).
