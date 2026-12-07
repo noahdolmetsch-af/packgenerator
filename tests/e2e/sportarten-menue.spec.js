@@ -28,6 +28,8 @@ test('Meine Sportarten: the menu ⋯ renames, pauses and moves a sport', async (
   await page.goto('./#/flow/sports');
   const rows = page.locator('[data-my-sports] > li[data-id]');
   await expect(rows.first()).toBeVisible();
+  // the page finishes seed 2 of the sports when it opens (the walk comes last, «Grösse» PR 2128): the list is only complete once it stands there
+  await expect(page.locator('[data-my-sports] > li[data-id="walk"]')).toBeVisible();
   const ids = () => rows.evaluateAll((els) => els.map((e) => e.dataset.id));
   const before = await ids();
   expect(before.length).toBeGreaterThan(2);
@@ -85,6 +87,7 @@ test('Meine Sportarten: sports of trips can be added, renamed and hidden in the 
   await page.goto('./#/flow/sports');
   const rows = page.locator('[data-trip-sports] > li');
   await expect(rows.first()).toBeVisible();
+  await expect(page.locator('[data-my-sports] > li[data-id="walk"]')).toBeVisible(); // the second example set (PR 2128) arrives after the first draw
   const n = await rows.count();
 
   // add an own sport

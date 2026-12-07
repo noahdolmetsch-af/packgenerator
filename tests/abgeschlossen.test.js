@@ -74,6 +74,8 @@ describe('abgeschlossen: one list of everything done', () => {
   });
 });
 
+const w0 = () => ({ id: 'watch|z', day: '2026-12-05', time: '09:00', name: 'Sport', exType: 'OTHER', movingS: 1800, fromWatch: true });
+
 describe('letzte: the card for today and yesterday, a line for a week, then nothing', () => {
   const rows = [ride('s2', '2026-12-06', '08:00'), ride('s1', '2026-12-01', '17:05')];
   it('the newest row of today or before', () => {
@@ -86,7 +88,17 @@ describe('letzte: the card for today and yesterday, a line for a week, then noth
   it('a row of a later day than today is not the last one', () => {
     expect(letzte([ride('f', '2026-12-09', '08:00'), ...rows], '2026-12-06').row.id).toBe('s2');
   });
+  it('the time before of the same sport: a watch workout compares with the workout of the watch of the same type and name', () => {
+    const w = (id, day, time, name = 'Sport', exType = 'WEIGHTS', movingS = 2700) => ({ id, day, time, name, exType, movingS, kind: 'other', fromWatch: true });
+    const list = [w('watch|a', '2026-12-06', '07:00'), w('watch|b', '2026-12-03', '07:00'), w('watch|c', '2026-12-02', '07:00', 'Spinning', 'SPINNING'), w('watch|d', '2026-11-30', '07:00', 'sport')];
+    expect(before(list, list[0]).id).toBe('watch|b');
+    expect(before(list, list[1]).id).toBe('watch|d'); // the same name in another case counts
+    expect(before(list, list[2])).toBeNull(); // no other Spinning
+    expect(before([...rows, ...list], list[0]).id).toBe('watch|b'); // a Strava ride is never the time before of a watch workout
+    expect(before(list, { ...list[0], exType: '' })).toBeNull();
+  });
   it('the time before of the same Strava sport, never a watch workout or a tick', () => {
+    expect(before([w0(), ...rows], rows[0]).id).toBe('s1'); // a watch workout is never the time before of a Strava activity
     expect(before(rows, rows[0]).id).toBe('s1');
     expect(before(rows, rows[1])).toBeNull();
     expect(before(rows, { id: 'x', fromTick: true, day: '2026-12-06' })).toBeNull();

@@ -4,21 +4,23 @@
    * Neuland, when you get there at your own pace, the long stretches without a stop, and a short variant that turns round at a stop.
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
-  import { Utensils, Coffee, House, MapPin, Phone, Check, Clock, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
+  import { Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, reachHours, winterMonth } from './einkehr.js';
+  import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
-  /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; stops: bound, the places of the tour (for the map) */
-  let { tour, pace = null, month, hoursText, startMs = null, stops = $bindable([]) } = $props();
+  /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
+  let { tour, pace = null, month, hoursText, startMs = null, startAt: startOut = $bindable(null), changed: changedOut = $bindable(false), stops = $bindable([]), onplan = null, planned = () => null } = $props();
 
   const SHOW = 6;
   let huts = $state.raw([]);
   let food = $state.raw(null); // { items, fetchedAt, stale?, error? } | null while it loads
   let all = $state(false);
+  let kindPick = $state('all'); // 'all' (to eat: restaurants, cafés, huts, shops) | one of KINDS
+  let onlyOpen = $state(false); // hide the places that are closed when you get there
   let tick = $state(0);
 
   $effect(() => {
@@ -40,6 +42,10 @@
   const startDate = $derived(pick?.date ?? sug.date);
   const startTime = $derived(pick?.time ?? `${String(Math.floor(sug.min / 60)).padStart(2, '0')}:${String(sug.min % 60).padStart(2, '0')}`);
   const startAt = $derived(zurichMs(startDate, Number(startTime.slice(0, 2)) || 9, Number(startTime.slice(3, 5)) || 0));
+  $effect(() => {
+    startOut = startAt;
+    changedOut = pick !== null; // the person chose a day or a time: «Plan the tour» takes it over
+  });
   const dayChips = $derived(Array.from({ length: 7 }, (_, i) => addDays(nowAt.date, i)));
   const dayName = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
   const raw = $derived(mergeStops(food?.items ?? [], huts));
@@ -47,22 +53,28 @@
     const arrive = startAt + reachHours(tour, s.km, pace) * 36e5;
     return { ...s, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
   }));
-  const usable = $derived(list.filter((s) => s.state !== 'closed')); // a stop that is closed when you come is no stop for the gaps and the short variant
-  const nOpen = $derived(list.filter((s) => s.state === 'open').length);
-  const nClosed = $derived(list.filter((s) => s.state === 'closed').length);
+  const eat = $derived(list.filter((s) => BITE.includes(s.kind))); // a fountain is no stop for a bite
+  const usable = $derived(eat.filter((s) => s.state !== 'closed')); // a stop that is closed when you come is no stop for the gaps and the short variant
+  const nOpen = $derived(eat.filter((s) => s.state === 'open').length);
+  const nClosed = $derived(eat.filter((s) => s.state === 'closed').length);
+  const count = $derived(Object.fromEntries(KINDS.map((k) => [k, list.filter((s) => s.kind === k).length])));
+  const chips = $derived(['all', ...KINDS.filter((k) => count[k] > 0 && (KINDS.filter((j) => count[j] > 0).length > 1 || k === 'fountain'))]);
+  const picked = $derived(chips.includes(kindPick) ? kindPick : 'all');
+  const visible = $derived(list.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
   $effect(() => {
     stops = list;
   });
-  const shown = $derived(all ? list : list.slice(0, SHOW));
+  const shown = $derived(all ? visible : visible.slice(0, SHOW));
   const gaps = $derived(gapsOf(usable, tour.km));
   const longest = $derived(gaps[0] ?? null);
-  const variants = $derived(variantsOf(tour, usable, pace));
+  const variants = $derived(variantsOf(tour, usable.filter((s) => SIT.includes(s.kind)), pace));
   const short = $derived(variants.find((v) => v.key === 'short') ?? null);
   const loading = $derived(food === null);
-  const ICON = { hut: House, restaurant: Utensils, cafe: Coffee };
-  const KIND = { hut: 'Mountain hut|poi', restaurant: 'Restaurant', cafe: 'Café|poi' };
+  const ICON = { hut: House, restaurant: Utensils, cafe: Coffee, shop: ShoppingBasket, fountain: Droplet };
+  const KIND = { hut: 'Mountain hut|poi', restaurant: 'Restaurant', cafe: 'Café|poi', shop: 'Shop or bakery|ek', fountain: 'Fountain|ek' };
+  const CHIP = { all: 'To eat|ek', restaurant: 'Restaurants|ek', cafe: 'Cafés|ek', hut: 'Huts|ek', shop: 'Shops and bakeries|ek', fountain: 'Fountains|ek' };
 
-  const stopsOf = (km) => list.filter((s) => s.km <= km).map((s) => ({ lat: s.lat, lon: s.lon, name: s.name, kind: 'food', note: s.open || '' }));
+  const stopsOf = (km) => list.filter((s) => s.km <= km).map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || t(KIND[s.kind]), kind: s.kind === 'fountain' ? 'water' : s.kind === 'shop' ? 'shop' : 'food', note: s.open || '' }));
   const withEle = (line, ele) => line.map((p, i) => [p[0], p[1], ele?.length ? ele[Math.min(ele.length - 1, Math.round((i / Math.max(1, line.length - 1)) * (ele.length - 1)))] : undefined]);
   const saveFull = () => saveGpx(gpxString({ name: tour.title, line: withEle(tour.line, tour.ele), stops: stopsOf(tour.km) }), tour.title);
   const saveShort = () => saveGpx(gpxString({ name: `${tour.title} · ${short.stop.name}`, line: withEle(short.line, short.ele), stops: stopsOf(short.stop.km) }), `${tour.title} ${short.stop.name}`);
@@ -78,25 +90,34 @@
   <div class="ich-h"><div><h2 id="vs-ek">{t('A stop on the way')}</h2><p class="ich-hs">{t('Huts and restaurants along the tour, with the SAC huts of the app. Free: the places come from OpenStreetMap, the hours are only what is entered there.')}</p></div></div>
   <div class="card pad ek">
     {#if list.length}
-      <p class="sum" data-vs-ek-sum><Utensils size={16} aria-hidden="true" /><b>{tn(list.length, '{n} place for a stop', '{n} places for a stop')}</b>{#if nOpen || nClosed}<span data-vs-ek-open-sum>{t('{open} open, {closed} closed when you get there.', { open: nOpen, closed: nClosed })}</span>{/if}{#if longest}<span>{t('Longest stretch without an open stop: {km} km (km {a}–{b}).', { km: num(longest.km), a: num(longest.fromKm), b: num(longest.toKm) })}</span>{/if}</p>
+      <p class="sum" data-vs-ek-sum><Utensils size={16} aria-hidden="true" /><b>{tn(eat.length, '{n} place for a stop', '{n} places for a stop')}</b>{#if nOpen || nClosed}<span data-vs-ek-open-sum>{t('{open} open, {closed} closed when you get there.', { open: nOpen, closed: nClosed })}</span>{/if}{#if longest}<span>{t('Longest stretch without an open stop: {km} km (km {a}–{b}).', { km: num(longest.km), a: num(longest.fromKm), b: num(longest.toKm) })}</span>{/if}</p>
       <div class="when" data-vs-ek-when>
         <span class="wl">{t('Start|ek')}</span>
         {#each dayChips as d (d)}<button type="button" class="chip" aria-pressed={startDate === d} data-vs-ek-day={d} onclick={() => (pick = { date: d, time: startTime })}>{dayName(d)}</button>{/each}
         <label class="wt"><span class="wl">{t('at|ek')}</span><input type="time" value={startTime} data-vs-ek-time onchange={(e) => e.currentTarget.value && (pick = { date: startDate, time: e.currentTarget.value })} /></label>
       </div>
+      {#if chips.length > 1 || nClosed}
+        <div class="kinds" data-vs-ek-kinds>
+          {#if chips.length > 1}
+            <span class="wl">{t('Kind of place')}</span>
+            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{count[k]}</span>{/if}</button>{/each}
+          {/if}
+          {#if nClosed}<button type="button" class="chip" aria-pressed={onlyOpen} data-vs-ek-onlyopen onclick={() => (onlyOpen = !onlyOpen)}>{t('Only open when I get there')}</button>{/if}
+        </div>
+      {/if}
       <ul class="stops" data-vs-ek-list>
         {#each shown as s (s.id)}
           {@const Icon = ICON[s.kind]}
           <li data-vs-ek-stop={s.id}>
             <Icon size={16} aria-hidden="true" />
             <div class="body">
-              <p class="nm"><b>{s.name}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}</p>
+              <p class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}</p>
               <p class="mt num">{meta(s)} · {t('there after about {time}', { time: timeAt(s) })}</p>
-              {#if s.state === 'open'}<p class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</p>{:else if s.state === 'closed'}<p class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</p>{:else}<p class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{s.open ? t('Hours as entered: {h}. The app cannot read them: ask before you go.', { h: s.open }) : s.sac ? t('Hours not known: SAC huts are often staffed only in season. Ask before you go.') : t('Hours not known: ask before you go.')}</p>{/if}
+              {#if s.kind === 'fountain'}<p class="st" data-vs-ek-state="fountain"><Droplet size={14} aria-hidden="true" />{t('Drinking water: look for the sign at the fountain.')}</p>{:else if s.state === 'open'}<p class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</p>{:else if s.state === 'closed'}<p class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</p>{:else}<p class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{s.open ? t('Hours as entered: {h}. The app cannot read them: ask before you go.', { h: s.open }) : s.sac ? t('Hours not known: SAC huts are often staffed only in season. Ask before you go.') : t('Hours not known: ask before you go.')}</p>{/if}
               {#if s.state === 'open' && s.today}<p class="mt">{t('That day: {h}', { h: s.today })} · {t('Hours as entered in OpenStreetMap.')}</p>{/if}
               <p class="lk">
                 {#if s.phone}<a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} aria-hidden="true" />{s.phone}</a>{/if}
-                <a href={mapsUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-ek-check>{t('Hours on Google Maps')}<ExternalLink size={14} aria-hidden="true" /></a>
+                {#if s.kind !== 'fountain'}<a href={mapsUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-ek-check>{t('Hours on Google Maps')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                 {#if s.src === 'osm'}<a href={osmUrl(s.id)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />{t('On the map')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                 {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
               </p>
@@ -104,7 +125,7 @@
           </li>
         {/each}
       </ul>
-      {#if list.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: list.length })}</button>{/if}
+      {#if visible.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: visible.length })}</button>{:else if !visible.length}<p class="note" data-vs-ek-empty><Info size={14} aria-hidden="true" />{onlyOpen ? t('No place is open when you get there. Switch the filter off to see all.') : t('No place of this kind on the tour.')}</p>{/if}
     {:else if !loading}
       <p class="sum" data-vs-ek-none><TriangleAlert size={16} aria-hidden="true" /><b>{food?.error ? errText : t('No place for a stop is known on this tour.')}</b><span>{t('Take food and water with you.')}</span></p>
     {:else}
@@ -123,7 +144,10 @@
             <p class="num">{num(v.km)} km · +{num(v.up)} m · {hoursText(v.hours)}</p>
             <p class="mt">{v.key === 'short' ? t('To «{name}» and back the same way: you are at the start again, no train needed.', { name: v.stop.name }) : tour.kind === 'loop' ? t('The round trip as it is.') : t('The whole way, then home by train or car.')}</p>
             {#if v.stops}<p class="mt">{tn(v.stops, '{n} place for a stop on the way', '{n} places for a stop on the way')}</p>{/if}
-            <button type="button" class="btn sm" onclick={v.key === 'short' ? saveShort : saveFull} data-vs-ek-gpx={v.key}><Download size={16} aria-hidden="true" />{t('Save GPX with the stops')}</button>
+            <div class="acts">
+              {#if v.key === 'short' && onplan}<button type="button" class="btn sm hi" onclick={() => onplan(variantTour(tour, v))} data-vs-ek-plan><CalendarPlus size={16} aria-hidden="true" />{planned(variantTour(tour, v)) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
+              <button type="button" class="btn sm" onclick={v.key === 'short' ? saveShort : saveFull} data-vs-ek-gpx={v.key}><Download size={16} aria-hidden="true" />{t('Save GPX with the stops')}</button>
+            </div>
           </div>
         {/each}
       </div>
@@ -138,6 +162,8 @@
   .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
   .sum :global(svg) { align-self: center; flex: none; }
   .sum span { color: var(--ink-2); font-size: var(--fs-small); }
+  .kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .kinds .n { color: var(--ink-2); font-size: var(--fs-small); }
   .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
   .stops li { display: flex; gap: 10px; align-items: flex-start; }
   .stops li > :global(svg) { flex: none; margin-top: 3px; }
@@ -166,5 +192,5 @@
   .vars { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .var { display: grid; gap: 4px; align-content: start; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
   .var p { margin: 0; }
-  .var .btn { justify-self: start; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

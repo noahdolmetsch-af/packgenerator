@@ -42,6 +42,7 @@ export default {
     'Die meisten Abos verlängern sich einen Monat vor dem Ende. Stell die Erinnerung sechs Wochen vorher und entscheide in Ruhe.',
   'An invitation with a plan works better than «we should meet»: a coffee ride on Saturday is easy to say yes to.':
     'Eine Einladung mit Plan klappt besser als «wir sollten uns sehen»: zu einer Kaffeerunde am Samstag sagt man leicht ja.',
+  'Choose a few search words per topic and leave out what you do not want: five good topics beat twenty that you scroll past.': 'Wähle pro Thema ein paar Suchwörter und lass weg, was du nicht willst: Fünf gute Themen sind besser als zwanzig, an denen du vorbeiscrollst.',
   'Cook a double portion before a long day: one for tonight, one in a box for the bag tomorrow.':
     'Koch vor einem langen Tag die doppelte Menge: eine für heute Abend, eine in der Box für morgen in die Tasche.',
   'Note what broke right when it happens: «left cleat squeaks» is gone from your head by the evening.':

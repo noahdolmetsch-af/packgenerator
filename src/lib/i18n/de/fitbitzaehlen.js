@@ -32,6 +32,11 @@ export default {
   'Once counted on {day}: {n} older workout.': 'Einmalig am {day} nachgezählt: {n} älteres Training.',
   'Once counted on {day}: {n} older workouts.': 'Einmalig am {day} nachgezählt: {n} ältere Trainings.',
   'Take them back': 'Zurücknehmen',
+  // «Von der Uhr gezählt» auf Auswerten › Woche (Noah 06.12.2026, Ausbau 4.1)
+  '{n} workout counted by the watch: {list}': '{n} Training von der Uhr gezählt: {list}',
+  '{n} workouts counted by the watch: {list}': '{n} Trainings von der Uhr gezählt: {list}',
+  '{n} workout of the watch taken back.': '{n} Training der Uhr zurückgenommen.',
+  '{n} workouts of the watch taken back.': '{n} Trainings der Uhr zurückgenommen.',
   'See the workout with its pulse': 'Einheit der Uhr mit Puls ansehen',
   '{n} older workout taken back. It is not asked about again.': '{n} älteres Training zurückgenommen. Danach wird nicht mehr gefragt.',
   '{n} older workouts taken back. They are not asked about again.': '{n} ältere Trainings zurückgenommen. Danach wird nicht mehr gefragt.',

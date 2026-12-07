@@ -307,6 +307,7 @@ const LISTED = {
   'f.journal': ['Open Plan › Diary.', 'Tap «New entry» or answer the question of the day.', 'Settings (top right): lock with a code, tags, download.'],
   'f.impulse': ['Open Free time › Impulses.', 'Tap an area, then «Try it».', 'Your own impulse: «Your own impulse» at the end of the list.'],
   'f.shopping': ['Open Me › Everyday life › Shopping list.', 'Type a point and tap «Add»; tick it in the shop.', 'Groups: «Groups» at the end of the page.'],
+  'f.hoeren': ['Open Me › Listen.', 'Tap «Listen» at an episode to open it in your podcast app.', 'Tap «Other suggestions» for more, or «Topics and shows» to change the topics.'],
   'f.cook': ['Open Plan › Everyday life › Cooking.', 'Tap a recipe.', 'Tap «Add to the shopping list»; all steps are below.'],
   'f.contracts': ['Open Me › Documents › Contracts and subscriptions.', 'Tap «New contract» and enter the end of the term and the notice period.', 'The reminder comes in Calendar › Remember, before the last day to cancel.'],
   'f.people': ['Open Me › Everyday life › Not seen for a while.', 'Tap «Add a person» and choose how often.', 'After you met: «Seen today».'],

@@ -10,7 +10,11 @@
    * On top: every 10 days the card «Time for a look» (AskCard.svelte): a new challenge, a milestone or a crazy idea.
    * The older «do X n times until a day» challenges (src/lib/challenge.js) keep living on Meilensteine.
    */
-  import { Plus, Lightbulb } from '@lucide/svelte';
+  import { Plus, Lightbulb, Sprout } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { db } from '../../lib/db.js';
+  import { OUTDOOR_KEY, outdoorOf } from '../../lib/outdoor.js';
+  import { yearReady } from '../../lib/outdoor-year.js';
   import PageHead from '../../lib/ui/PageHead.svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import OutdoorCard from '../../lib/home/OutdoorCard.svelte';
@@ -20,7 +24,7 @@
   import { zieleQuery, saveOne, stopOne, removeWithUndo } from '../../lib/challenges/zieldb.js';
   import { running, standing, SUGGESTIONS } from '../../lib/tagesziel.js';
   import { localDay } from '../../lib/localday.js';
-  import { t, tn } from '../../lib/i18n.svelte.js';
+  import { t, tn, locale } from '../../lib/i18n.svelte.js';
 
   const today = localDay();
   const q = zieleQuery();
@@ -28,6 +32,20 @@
   const now = $derived(running(list, today));
   const over = $derived(list.filter((c) => !now.includes(c)));
   const ideas = $derived(SUGGESTIONS.filter((s) => !list.some((c) => c.name === t(s.name))));
+
+  // «Dein Draussen-Jahr» stays findable after «Close» (Noah «5.1» 06.12.2026): the look back at the challenge Outdoors that is over
+  const oq = liveQuery(() => db.settings.get(OUTDOOR_KEY));
+  const outdoorOver = $derived.by(() => {
+    const r = outdoorOf($oq?.value);
+    return r?.from && (r.closed || r.stopped) && yearReady(r, today) ? r : null;
+  });
+  const dayText = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  let YearC = $state(null);
+  let yearOpen = $state(false);
+  async function openYear() {
+    YearC ??= (await import('../../lib/home/OutdoorYear.svelte')).default;
+    yearOpen = true;
+  }
 
   let open = $state(false);
   let edit = $state(null);
@@ -76,9 +94,15 @@
     </section>
   {/if}
 
-  {#if over.length}
+  {#if over.length || outdoorOver}
     <section class="blk" aria-labelledby="ch-over">
       <h2 id="ch-over" class="sh">{t('Over')}</h2>
+      {#if outdoorOver}
+        <div class="cc row" data-outdoor-over-row>
+          <span class="nm">{outdoorOver.name === 'Outdoors' ? t('Outdoors') : outdoorOver.name}<small>{dayText(outdoorOver.from)} – {dayText(outdoorOver.until)}</small></span>
+          <button type="button" class="btn sm" onclick={openYear} data-outdoor-year-open><Sprout size={16} aria-hidden="true" />{t('Your outdoor year')}</button>
+        </div>
+      {/if}
       {#each over as c (c.id)}
         <div class="cc row" data-ziel-over={c.id}>
           <span class="nm">{c.name}<small>{reached(c)}</small></span>
@@ -91,6 +115,8 @@
 
   <p class="next"><a href="#/flow/milestones">{t('Back to Milestones')}</a></p>
 </div>
+
+{#if yearOpen && YearC && outdoorOver}<YearC rec={outdoorOver} {today} onclose={() => (yearOpen = false)} />{/if}
 
 <ZielSheet bind:open c={edit} {preset} {today} onsave={saveOne} onstop={stopOne} onremove={removeWithUndo} />
 

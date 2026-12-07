@@ -2,7 +2,7 @@
   /**
    * «Kursblick» Gold real (Bauplan K15, Noah 22.11.2026 «Teuerung (Jahr frei)»): the gold price in the francs of a year the person
    * chooses, with the rise of consumer prices taken out, and what that means for the change since then. The index is one
-   * value a year (api/lake.js ?action=kurse&id=lik); the last days use the last known value, and the screen says so.
+   * value a year, or a month when the Federal Statistical Office answers (api/lake.js ?action=kurse&id=lik); the last days use the last known value, and the screen says so.
    * goldChf: [[day, francs per kg]] as Kursblick has it. Only numbers, no advice.
    */
   import { onMount } from 'svelte';
@@ -12,6 +12,7 @@
   import { realReihe, jahre, standardJahr } from './teuerung.js';
   import { zahl, vorzeichen, tagKurz } from './format.js';
   import { localDay } from '../localday.js';
+  import { quellName } from './quellen.js';
 
   let { goldChf = [] } = $props();
   let index = $state.raw(null); // the answer, null while loading, false when it did not come
@@ -52,7 +53,7 @@
       {#if r.geschaetzt}<p class="muted small" data-real-schaetzung>{t('The price index is known up to {y}; for later days its last value is used, so the last months are an estimate.', { y: r.bisJahr })}</p>{/if}
       <Verlauf points={r.punkte} label={t('Gold in CHF per kg, in francs of {y}', { y: wahl })} dec={0} />
     {/if}
-    <p class="muted small">{t('Source of the index: World Bank, consumer prices of Switzerland, one value a year.')}</p>
+    <p class="muted small" data-real-quelle>{t('Source of the index: {name}, consumer prices of Switzerland, {rhythm}.', { name: quellName(index.source), rhythm: index.source === 'bfs' ? t('one value a month') : t('one value a year') })}</p>
   {/if}
 </section>
 

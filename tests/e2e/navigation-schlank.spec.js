@@ -14,12 +14,20 @@ async function open(page, context, hash) {
   await ready(page);
 }
 
-test('Mein Tag: no path line, the chip is lit and the «i» stands with the chips', async ({ page, context }) => {
+test('Mein Tag: no path line, the chip is lit and the «i» stands with the chips', async ({ page, context }, info) => {
   await open(page, context, '#/day');
-  await expect(page.locator('nav.psubs a[data-sub="day"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('nav.psubs a[data-sub="day"], .side .tabs a[data-sub="day"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-pathline]')).toHaveCount(0);
-  await expect(page.locator('nav.psubs [data-info-open="tab.week"]')).toBeVisible();
-  await expect(page.locator('[data-pathrow]')).toHaveCount(0);
+  // «Eine Ebene» (Noah 06.12.2026 «1a»): on a computer the pages of «Woche» stand nested in the sidebar, there is no chip row; the «i» of the tab then stands
+  // alone in the small line above the title (PR 2166, pictures approved by Noah 07.12.2026, no path in it); the phone keeps the «i» at the end of the chips
+  if (info.project.name === 'phone') {
+    await expect(page.locator('nav.psubs [data-info-open="tab.week"]')).toBeVisible();
+    await expect(page.locator('[data-pathrow]')).toHaveCount(0);
+  } else {
+    await expect(page.locator('nav.psubs')).toHaveCount(0);
+    await expect(page.locator('[data-pathrow] [data-info-open="tab.week"]')).toBeVisible();
+    await expect(page.locator('[data-pathrow] [data-pathline]')).toHaveCount(0);
+  }
 });
 
 // Noah «1-5a» 05.12.2026 (Design-Potenzial, Frage 2 «a», docs/decisions/kopf-eine-ebene.md): this test said the opposite since 25.11.2026
@@ -34,12 +42,13 @@ test('on a computer the sidebar names «Mein Tag» under «Woche»', async ({ pa
   test.skip(info.project.name !== 'desktop', 'the sidebar stands on a computer only');
   await open(page, context, '#/day');
   const side = page.locator('.side .tabs');
-  await expect(side.locator('[data-side-sub]')).toHaveText('Mein Tag');
-  await expect(side.locator('[data-side-sub]')).toHaveAttribute('aria-current', 'page');
+  // «Eine Ebene» (Noah 06.12.2026 «1a»): all pages of the lit tab stand nested under it, «Mein Tag» is the lit one
+  await expect(side.locator('[data-side-sub]')).toHaveText(['Mein Tag', 'Termine']);
+  await expect(side.locator('[data-side-sub][data-sub="day"]')).toHaveAttribute('aria-current', 'page');
   // «Woche» itself is not lit while you are on «Mein Tag»
   await expect(side.locator('a[href="#/week"]')).not.toHaveAttribute('aria-current', 'page');
   await page.goto('./#/week');
   await ready(page);
-  await expect(side.locator('[data-side-sub]')).toHaveCount(0);
-  await expect(side.locator('a[href="#/week"]')).toHaveAttribute('aria-current', 'page');
+  await expect(side.locator('[data-side-sub][aria-current="page"]')).toHaveCount(0);
+  await expect(side.locator('a[href="#/week"]').first()).toHaveAttribute('aria-current', 'page');
 });

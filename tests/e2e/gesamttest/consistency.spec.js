@@ -208,8 +208,10 @@ test('notes, gear and past trips: the same counts everywhere', async ({ page, co
     await earlier.locator('summary').click();
     await expect(earlier).toHaveAttribute('open', '');
   }
-  const inboxRows = await page.locator('main li').filter({ hasText: 'test_data_gtp_ note' }).count();
-  expect(inboxRows, 'Inbox shows every open note').toBeGreaterThanOrEqual(open);
+  // the fold's `open` attribute comes first, the rows follow after its toggle event (`bind:open` + `{#if olderOpen}`): wait for them, never read once
+  await expect
+    .poll(() => page.locator('main li').filter({ hasText: 'test_data_gtp_ note' }).count(), { message: 'Inbox shows every open note' })
+    .toBeGreaterThanOrEqual(open);
   expect(errors).toEqual([]);
 });
 

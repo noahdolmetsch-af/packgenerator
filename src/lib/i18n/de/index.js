@@ -423,6 +423,7 @@ import erkenntnisse from './erkenntnisse.js';
 
 // «Woche planen» WP1–WP4: the place «Woche», the Sunday planning, the holidays, «Diese Woche» on Heute
 import wocheplanen from './wocheplanen.js';
+import einplanen from './einplanen.js';
 import wocheBlaettern from './woche-blaettern.js';
 
 // «Rundgang» and «Einstieg» on top of the places
@@ -475,6 +476,7 @@ import lernenrueckschau from './lernenrueckschau.js'; // Chronik, Was die App ge
 import neuland from './neuland.js';
 import neulandZiel from './neuland-ziel.js';
 import kurs from './kurs.js'; // «Auf Kurs?» (Noah 29.11.2026)
+import draussenJahr from './draussen-jahr.js'; // «Dein Draussen-Jahr» (Noah «5.1» 06.12.2026)
 
 // Paket S «Reise-Spur» (Noah 19.10.2026): Hier bin ich, Aufzeichnen, Tour-Karte, Link für die Familie, Reisebuch
 import reisespur from './reisespur.js';
@@ -978,6 +980,7 @@ const ORDERED = [
   fenster,
   erkenntnisse,
   wocheplanen,
+  einplanen,
   wocheBlaettern,
   rundgang,
   paketg,
@@ -997,6 +1000,7 @@ const ORDERED = [
   neuland,
   neulandZiel,
   kurs,
+  draussenJahr,
   reisespur,
   sportbausteine,
   veloimgriff,

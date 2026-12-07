@@ -17,11 +17,13 @@
   import { touched, addEntries } from '../lib/trips.js';
   import { CLOTHING_OFFSET, WEAR_RULE, wearRule, onionCheck, waitChill } from '../lib/wardrobe.js';
   import { SETTING, cleanChoice } from '../lib/pack/schritte.js';
+  import { rowReasons } from '../lib/reasons.js';
+  import { levelCounts } from '../lib/pack/stufen.js'; // «Pflicht, empfohlen, optional» (Noah 06.12.2026 «1-4a»)
   import { offerOf, leftOutRows, gapRows, likeLast, compareLists, tripForOffer } from '../lib/pack/vorschlag.js';
 
   const dataQ = liveQuery(async () => {
-    const [trips, items, steps, off, rule] = await Promise.all([db.trips.toArray(), db.items.toArray(), db.settings.get(SETTING), db.settings.get(CLOTHING_OFFSET), db.settings.get(WEAR_RULE)]);
-    return { trips, items, order: cleanChoice(steps?.value).order, offset: Number(off?.value) || 0, rule: wearRule(rule?.value) };
+    const [trips, items, steps, off, rule, sets] = await Promise.all([db.trips.toArray(), db.items.toArray(), db.settings.get(SETTING), db.settings.get(CLOTHING_OFFSET), db.settings.get(WEAR_RULE), db.settings.get('sets')]);
+    return { trips, items, order: cleanChoice(steps?.value).order, offset: Number(off?.value) || 0, rule: wearRule(rule?.value), sets: sets?.value ?? [] };
   });
   const d = $derived($dataQ ?? null);
   const currentId = (() => {
@@ -34,6 +36,9 @@
   const trip = $derived(d ? tripForOffer(d.trips, currentId, localDay()) : null);
   const offer = $derived(trip && d ? offerOf(trip, d.items, d.order) : null);
   const byId = $derived(new Map((d?.items ?? []).map((i) => [i.id, i])));
+  // how many rows are a must, advised or optional (stufen.js); a row of your own without a rule has no level and is not counted
+  const levels = $derived(trip && d ? levelCounts(trip, d.items, rowReasons(trip, d.items, d.sets)) : null);
+  const levelLine = $derived(levels ? [['must', levels.must, 'Must|level'], ['advised', levels.advised, 'Advised|level'], ['optional', levels.optional, 'Optional|level']].filter(([, n]) => n > 0).map(([, n, w]) => `${t(w)} ${n}`).join(' · ') : '');
   const left = $derived(trip && d ? leftOutRows(trip, d.items) : []);
   const check = $derived(trip && d ? onionCheck(trip, d.items, d.offset + d.rule.shift + waitChill(trip), d.rule) : null);
   const gaps = $derived(gapRows(check));
@@ -106,6 +111,7 @@
         <div class="top">
           <div>
             <h2 class="num">{tn(offer.n, '{n} piece', '{n} pieces')} · {kg(offer.g)}</h2>
+            {#if levelLine}<p class="note" data-vs-levels>{levelLine}</p>{/if}
             {#if offer.unknown}<p class="note">{tn(offer.unknown, '{n} piece not weighed yet', '{n} pieces not weighed yet')}</p>{/if}
           </div>
           <button type="button" class="btn hi" onclick={() => toList()} data-vs-take>{t('Take over the list')}</button>

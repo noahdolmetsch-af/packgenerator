@@ -172,7 +172,7 @@ export const SHARED_PARTS = [
   {
     name: 'fenster',
     files: [
-      /^src\/lib\/ui\/(?:Form|DeleteSheet|GroupDeleteSheet|MoveSheet|RenameSheet|ShiftSheet|ChallengeSheet|MainBar)\.svelte$/,
+      /^src\/lib\/ui\/(?:Form|DeleteSheet|GroupDeleteSheet|MoveSheet|PlanSheet|RenameSheet|ShiftSheet|ChallengeSheet|MainBar)\.svelte$/,
       /^src\/lib\/ui\/(?:daumen|fe-seiten|touch)\.css$/,
       /^src\/lib\/ui\/(?:backdrop|backclose)\.js$/,
       /^src\/lib\/flow\/\w+Sheet\.svelte$/,

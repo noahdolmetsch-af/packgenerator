@@ -22,6 +22,7 @@
   import { localDay } from '../lib/localday.js';
   import { deleteWithUndo } from '../lib/ui/ask.js';
   import Empty from '../lib/ui/Empty.svelte';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import Help from '../lib/ui/Help.svelte';
   import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
   import MoreActions from '../lib/ui/MoreActions.svelte';
@@ -38,6 +39,11 @@
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
+  import Uebernachten from '../lib/vorschlaege/Uebernachten.svelte';
+  import RoutePois from '../lib/route/RoutePois.svelte';
+  import { einkehrNote, suggestPicks, reachHours, BITE } from '../lib/vorschlaege/einkehr.js';
+  import { openAt, localParts, zurichMs } from '../lib/vorschlaege/oeffnung.js';
+  import { keepForTrip } from '../lib/orte/strecke.js';
   import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
@@ -425,7 +431,11 @@
   const along = $derived(open && spotMap ? spotMap.get(open.id) ?? [] : []);
   // «A stop on the way» (Noah 06.12.2026): the places for a bite, drawn on the map as squares beside the passes and peaks
   let foodStops = $state([]);
-  const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
+  let sleepKind = $state(null); // the chip of «Where to sleep»: room, hut, camp or bivouac; the plan form starts with the night that matches
+  const NIGHT_OF = { room: 'hotel', hut: 'hotel', camp: 'tent', bivouac: 'bivy' };
+  let startChanged = $state(false); // the person changed the day or the time there
+  let startPick = $state(null); // the start moment chosen in «A stop on the way» (for «open on my date» of «Where to sleep»)
+  const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops.filter((s) => s.kind !== 'fountain') : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
   const original = $derived(open ? originalOf(open) : null);
   const originalText = $derived(original ? (original.src === 'osm' ? t('View the route on OpenStreetMap') : original.stage ? t('View the original: SchweizMobil route {route}, stage {stage}', { route: original.route, stage: original.stage }) : t('View the original: SchweizMobil route {route}', { route: original.route })) : '')
   const openShare = $derived(open && shareMap ? shareMap.get(open.id) ?? null : null);
@@ -480,12 +490,35 @@
   function planTour(tour) {
     const old = planned(tour);
     if (old) return switchTrip(old.id, '#/pack');
-    plan = { tour, ...planDefaults(tour, wx, today) };
+    const d = planDefaults(tour, wx, today);
+    // «Where do you want to stop?» (Noah «1a» 07.12.2026): the day and the time chosen under «A stop on the way» are the start of the trip too; the places for a bite are
+    // ticked beforehand by what closes the longest stretches (suggestPicks); the window shows each one open or closed on the day it holds
+    const start = startPick && startChanged ? localParts(startPick).date : d.start;
+    const min = startPick ? localParts(startPick).min : 9 * 60; // the time of day is the one of the page («at») either way
+    const stateAt = (s, date) => {
+      const arrive = zurichMs(date || localParts(Date.now() + 864e5).date, Math.floor(min / 60), min % 60) + reachHours(open ?? tour, s.km, pace) * 36e5;
+      return { arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
+    };
+    const reach = tour.reachKm ?? tour.km;
+    const places = foodStops.filter((s) => BITE.includes(s.kind) && s.km <= reach + 0.05).map(({ id, name, kind, km, off, open: hours }) => ({ id, name, kind, km, off, open: hours }));
+    const must = tour.variant === 'short' ? places.find((s) => s.name === tour.via && Math.abs(s.km - tour.reachKm) < 0.1)?.id ?? null : null;
+    const picks = suggestPicks(places.map((s) => ({ ...s, ...stateAt(s, start) })), reach, 3, { must });
+    plan = { tour, ...d, start, places, picks, stateAt };
   }
-  async function makeTrip({ name, start, days, bike }) {
+  // «Jump to» (Noah 07.12.2026): the cards of the tour page are far apart; a tap scrolls to one (the card is there as soon as its data came)
+  const jump = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  async function makeTrip({ name, start, days, bike, night, picks = null }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
-    const trip = tripFromTour(plan.tour, { name, start, days, bike }, all, items);
+    // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
+    const reach = plan.tour.reachKm ?? plan.tour.km;
+    const picked = picks ? new Set(picks) : null;
+    const extra = einkehrNote(picked ? foodStops.filter((s) => !BITE.includes(s.kind) || picked.has(s.id)) : foodStops, reach, { t, num });
+    const trip = tripFromTour(plan.tour, { name, start, days, bike, extra, night }, all, items);
     await db.trips.put(trip);
+    // the places of the tour page go to the shared place of the trip: the live map, «Rast suchen» and the fuel plan find them without asking again
+    await keepForTrip(trip.id, foodStops, { maxKm: reach, picked });
+    const found = (await db.meta.get(`pois.vs-${plan.tour.id}`))?.value;
+    if (found) await db.meta.put({ key: `pois.${trip.id}`, value: found });
     switchTrip(trip.id, '#/pack');
   }
   async function keepDream(tour) {
@@ -581,7 +614,7 @@
         <button type="button" class="chip" aria-pressed={mapGround.key === g.key} data-vs-ground={g.key} onclick={() => chooseGround(g.key)}>{t(g.name)}</button>
       {/each}
     </div>
-    {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.length ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
+    {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.some((s) => s.kind !== 'fountain') ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
     <p class="src">{open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
 
     <ul class="facts card" data-vs-facts>
@@ -590,6 +623,11 @@
       <li><b class="num">{hoursText(hoursOf(open, pace))}</b><small>{pace.mine ? t('At your pace') : t('Time|tour')}</small></li>
       <li><b class="num">{num(open.single)} %</b><small>{t('Single trail|tour')}</small></li>
     </ul>
+    <LinkRow class="jump" data-vs-jump aria-label={t('Jump to')}>
+      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-einkehr]')} data-vs-jump-ek>{t('Stop on the way|jump')}</button>
+      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-stay]')} data-vs-jump-stay>{t('Where to sleep')}</button>
+      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-fahrplan]')} data-vs-jump-fp>{t('Journey by train')}</button>
+    </LinkRow>
     {@render levels(open)}
 
     {#if warns.length}
@@ -605,6 +643,11 @@
     {/if}
 
     <PasstMir tour={open} rides={$paceQ?.rides ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
+
+    <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
+    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
+
+    <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
 
     <section class="ich-sec" aria-labelledby="vs-prof">
       <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
@@ -634,7 +677,10 @@
       </div>
     </section>
 
-    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:stops={foodStops} />
+
+
+    <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
+    <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
 
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}
@@ -934,7 +980,7 @@
 </div>
 
 {#if plan}
-  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} onsave={makeTrip} onclose={() => (plan = null)} />
+  <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} places={plan.places ?? []} picks0={plan.picks ?? []} stateAt={plan.stateAt ?? null} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}
 
 {#snippet card(tour, grey)}
@@ -1067,6 +1113,7 @@
   .src { margin: 0 0 var(--sp-3); color: var(--ink-3); font-size: var(--fs-small); }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: var(--sp-2); list-style: none; margin: 0 0 var(--sp-3); padding: var(--sp-3); }
   .facts li { display: grid; }
+  .vs :global(.jump) { margin: 0 0 var(--sp-2); }
   .facts b { font-size: var(--fs-body); }
   .facts small { color: var(--ink-3); }
   .warn { display: flex; gap: var(--sp-2); border: 1px solid var(--bad); border-radius: var(--r-card); padding: var(--sp-3); margin: var(--sp-3) 0; color: var(--ink); }

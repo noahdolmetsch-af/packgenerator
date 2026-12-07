@@ -25,6 +25,7 @@
   import RouteCard from './RouteCard.svelte';
   import { placeWords } from '../bikes/bagwords.js';
   import WeightCard from './WeightCard.svelte';
+  import { fillOf } from './auslastung.js'; // «Wie voll?»: the fill of a bag from known litres
   import StagesCard from './StagesCard.svelte';
   import DoorCard from '../haustuer/DoorCard.svelte';
   import TourPrep from '../tourplan/TourPrep.svelte';
@@ -83,6 +84,7 @@
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { tourNext } from '../tourpfad/naechstes.js';
+  import Abschnitte from '../ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { loadTourExtra } from '../tourpfad/kontext.js';
   let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '', reicht = null, place = null } = $props();
   let grouping = $state('bags');
@@ -171,6 +173,11 @@
   const icon = (g) => g.key === 'body' ? UserRound : g.key === 'mounted' ? Bike : g.worn || g.bag?.pack ? Backpack : Briefcase;
   // v0.37.0 (Noah 5a): a quiet litre note, only from known litres (litreWarning never guesses).
   const litresOver = (g) => (grouping === 'bags' ? litreWarning(g, itemsById) : null);
+  // «Wie voll?» (Noah 06.12.2026 «1-4a»): a bag over its limit says so at its heading, closed too; from known litres only, «at least» when some have none
+  const nearFull = (g) => {
+    const f = grouping === 'bags' ? fillOf(g, itemsById) : null;
+    return f?.level === 'tight' ? f : null;
+  };
   const flip = (key) => opened = { ...opened, [key]: !opened[key] };
   // «Next: Food and water»: this step closes, the next one opens and comes into view
   function goNext(from, to) {
@@ -456,6 +463,8 @@
 {/snippet}
 
 <div class="calm-pack trip-page" class:review-mode={review} bind:this={rootEl}>
+  <!-- «Navigation verbessern» 5: the same parts as the jump chips, as a button that appears after scrolling -->
+  {#if !review}<Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />{/if}
   {#if review}
     <TripBand {trip} tab="plan" {kicker} action={null} />
     {#key trip.id}<DecisionReview {trip} {items} onapply={apply} oncancel={() => review = false} onconditions={() => show('conditions')} />{/key}
@@ -593,6 +602,7 @@
           {#each groups as group (group.key)}
             {@const Icon = icon(group)}
             {@const full = litresOver(group)}
+            {@const near = full ? null : nearFull(group)}
             {@const isOpen = !!opened[group.key]}
             {@const g = groupG(group)}
             {@const miss = groupMissing(group)}
@@ -613,6 +623,7 @@
                 </span>
               {/if}
               </div>
+              {#if near}<p class="fill-line"><i class="tp-badge" data-bag-near={group.key}>{near.exact ? t('{pct} % full', { pct: near.pct }) : t('at least {pct} % full', { pct: near.pct })}</i></p>{/if}
               {#if !isOpen && group.entries.length}<p class="preview">{preview(group)}</p>{/if}
               <!-- Packvorschläge nach Wetter und Lieblingsteilen (Noah 24.11.2026 «1-5»): what the weather asks for in this bag and is not packed yet; a tap adds it (Undo), × stops suggesting it -->
               {#if grouping === 'bags' && !fixed && weatherBags[group.key]?.length}
@@ -839,6 +850,7 @@
   .bag-heading { flex-wrap: wrap; row-gap: 0; }
   .bag-heading strong { flex: 1 1 auto; }
   .preview { margin: 0 0 4px 32px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+  .fill-line { margin: 0 0 4px 32px; }
   .addrow { margin: 4px 0 0 32px; }
   .bag-head-row { display: flex; align-items: center; gap: 4px; }
   .bag-head-row .bag-heading { flex: 1 1 auto; width: auto; min-width: 0; }

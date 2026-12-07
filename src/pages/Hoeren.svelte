@@ -1,0 +1,196 @@
+<script>
+  /**
+   * «Hören» (Noah 05.12.2026 «1a und b später 2a 3a»): a small library of podcast episodes for the topics the app covers. Ich › Hören.
+   * - Topics («Regale»: Bikepacking and races, Training, Recovery and sleep, Meditation, Ski touring, Tennis, Cooking, Inspiration outdoors) have search
+   *   words, a language and words to leave out (Noah «1b»); the episodes come from Apple's free podcast directory (no account, no server of ours).
+   *   Shows you choose yourself can be added to a topic.
+   * - The topic that fits today comes first (low recovery value: calm; a trip is near: races; evening: recovery; else outdoors). Only a suggestion (Noah «5b»).
+   * - «Listen» opens the episode in your podcast app. Marks: saved for later, heard, do not show again (all with Undo); they teach the page what to leave out.
+   * - Topics and shows are yours: add, rename, delete (Themen-Fenster), also switch off the line «Listen today» on Heute.
+   * Content first: the page starts with the episodes, help is the closed line at the end. Playing inside the app and saving offline come later (needs a small go-between in api/).
+   */
+  import { untrack } from 'svelte';
+  import { liveQuery } from 'dexie';
+  import { Settings2, WifiOff, RefreshCw } from '@lucide/svelte';
+  import { db } from '../lib/db.js';
+  import { t, tn } from '../lib/i18n.svelte.js';
+  import { localDay } from '../lib/localday.js';
+  import { phone } from '../lib/media.svelte.js';
+import { shownLevel } from '../lib/tag/lage-lokal.js';
+  import { homeTrips } from '../lib/home/heute.js';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
+  import PageHead from '../lib/ui/PageHead.svelte';
+  import Section from '../lib/ui/Section.svelte';
+  import Cols from '../lib/ui/Cols.svelte';
+  import Empty from '../lib/ui/Empty.svelte';
+  import Skeleton from '../lib/ui/Skeleton.svelte';
+  import Btn from '../lib/ui/Btn.svelte';
+    import EpisodeRow from '../lib/hoeren/EpisodeRow.svelte';
+  import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
+  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf } from '../lib/hoeren/hoeren.js';
+  import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
+
+  const today = localDay();
+  const stQ = liveQuery(async () => ({ v: (await db.settings.get(HOEREN_KEY))?.value ?? null }));
+  const tripsQ = liveQuery(() => db.trips.toArray());
+  const loaded = $derived($stQ !== undefined);
+  const st = $derived(stateOf($stQ?.v, t));
+  const trips = $derived(homeTrips($tripsQ ?? []));
+  // what the directory is asked for: changes when a topic gets other words or another show
+  const askKey = $derived(JSON.stringify(st.shelves.map((s) => [s.id, sigOf(s), s.shows.map((x) => x.id)])));
+  let level = $state(null);
+  shownLevel(today).then((l) => (level = l)).catch(() => {});
+
+  let cache = $state.raw(null);
+  let stale = $state(false);
+  let failed = $state(false);
+  let sheet = $state(false);
+  let skip = $state({}); // «Other suggestions»: how many episodes of a topic are skipped
+  let busy = $state({});
+  let trouble = $state({});
+
+  async function load(force = false) {
+    failed = false;
+    try {
+      const r = await episodesFor(st, { force });
+      cache = r.cache;
+      stale = r.stale;
+    } catch {
+      failed = true;
+    }
+  }
+  $effect(() => {
+    if (loaded) untrack(() => load(false));
+  });
+  // a show or search word changed in the window is asked for when the window closes: ask again only then
+  let lastAsk = '';
+  $effect(() => {
+    if (!loaded || sheet) return;
+    if (lastAsk && lastAsk !== askKey) untrack(() => load(false));
+    lastAsk = askKey;
+  });
+
+  const saved = $derived(savedEpisodes(st));
+  const fit = $derived(todayShelf(st, { today, hour: new Date().getHours(), trips, level }));
+  const opts = $derived({ today });
+  const order = $derived(fit ? [fit.shelf, ...st.shelves.filter((s) => s.id !== fit.shelf.id)] : st.shelves);
+
+  const total = (s) => shelfEpisodes(s, cache, st.marks, 999, opts).length;
+  /** «Other suggestions» (Noah 05.12.2026 «andere Vorschläge laden»): the next episodes of this topic; when they are used up, the directory is asked for many more hits; after the last one it starts again. */
+  async function other(s) {
+    const next = (skip[s.id] ?? 0) + 3;
+    trouble = { ...trouble, [s.id]: false };
+    if (next < total(s)) return void (skip = { ...skip, [s.id]: next });
+    if (s.terms.length && !cache?.byShelf?.[s.id]?.deep) {
+      busy = { ...busy, [s.id]: true };
+      try {
+        cache = await loadDeeper(s);
+        stale = false;
+      } catch {
+        trouble = { ...trouble, [s.id]: true };
+        return;
+      } finally {
+        busy = { ...busy, [s.id]: false };
+      }
+    }
+    skip = { ...skip, [s.id]: next < total(s) ? next : 0 };
+  }
+  const snap = (x) => JSON.parse(JSON.stringify(x));
+  async function save(next, text) {
+    const prev = snap(st);
+    await db.settings.put({ key: HOEREN_KEY, value: snap(next) });
+    if (text) offerDone(text, () => db.settings.put({ key: HOEREN_KEY, value: prev }));
+  }
+  const TEXT = { saved: 'Saved for later.', heard: 'Marked as heard.', hidden: 'This episode will not show again.' };
+  function onmark(e, m) {
+    const marks = { ...st.marks };
+    if (m) marks[e.id] = m === 'saved' ? { s: m, at: today, e: keep(e) } : { s: m, at: today };
+    else delete marks[e.id];
+    return save({ ...st, marks }, m ? t(TEXT[m]) : t('Mark removed.'));
+  }
+  const whyText = (f) => (f.why === 'Your trip «{name}» is coming up' ? t(f.why, { name: f.name }) : t(f.why));
+  const count = (s) => (s.terms.length ? s.terms.join(', ') : tn(s.shows.length, '{n} show', '{n} shows'));
+</script>
+
+{#snippet rows(list)}
+  <ul class="card slist" data-hoeren-list>
+    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} />{/each}
+  </ul>
+{/snippet}
+
+<div class="hoeren">
+  <PageHead title={t('Listen|place')} text={t('New episodes for the topics of your app. A tap opens one in your podcast app.')} />
+
+  {#if !loaded || (!cache && !failed)}
+    <Skeleton kind="list" rows={5} />
+  {:else if failed && !cache}
+    <Empty icon={WifiOff} text={t('The episodes could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => load(true) }} />
+  {:else}
+    {#if stale}<p class="quiet" data-hoeren-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the episodes from the last time.')}</p>{/if}
+
+    {#if saved.length}
+      <Section title={t('Saved for later')} sub={tn(saved.length, '{n} episode', '{n} episodes')}>
+        {@render rows(saved)}
+      </Section>
+    {/if}
+
+    <Cols min={440} gap="var(--sp-6)" data-hoeren-shelves>
+      {#each order as s, i (s.id)}
+        {@const list = shelfEpisodes(s, cache, st.marks, 3, { ...opts, skip: skip[s.id] ?? 0 })}
+        {@const why = fit && fit.shelf.id === s.id ? whyText(fit) : ''}
+        <div class="shelf" data-shelf={s.id} data-fit={why ? '' : undefined}>
+          <Section title={s.name} sub={why || count(s)} fold={phone.matches && i >= 2} count={list.length}>
+            {#if list.length}
+              {@render rows(list)}
+              {#if total(s) > 3 || s.terms.length}
+                <div class="other">
+                  <Btn icon={RefreshCw} label={busy[s.id] ? t('Loading …') : t('Other suggestions')} explain={t('Shows other episodes of this topic')} onclick={() => other(s)} disabled={busy[s.id]} data-hoeren-other />
+                  {#if trouble[s.id]}<p class="quiet" role="alert">{t('No more could be loaded. Probably there is no connection.')}</p>{/if}
+                </div>
+              {/if}
+            {:else}
+              <Empty size="klein" text={s.terms.length || s.shows.length ? t('Nothing new here right now.') : t('No search word and no show in this topic yet.')} action={{ label: t('Topics and shows'), onclick: () => (sheet = true) }} />
+            {/if}
+          </Section>
+        </div>
+      {/each}
+    </Cols>
+
+    {#if !st.shelves.length}
+      <Empty icon={Settings2} text={t('No topic yet. Add one and choose the shows you like.')} action={{ label: t('Topics and shows'), onclick: () => (sheet = true) }} />
+    {/if}
+
+    <div class="foot">
+      <Btn icon={Settings2} label={t('Topics and shows')} explain={t('Add, rename or delete topics, change search words, language and your own shows')} onclick={() => (sheet = true)} data-hoeren-manage />
+      <p class="quiet">{t('The episodes come from the free Apple Podcasts directory. Nothing is saved here except your marks.')}</p>
+    </div>
+  {/if}
+</div>
+
+{#if sheet}<ThemenSheet {st} onsave={save} onclose={() => (sheet = false)} />{/if}
+
+<style>
+  .hoeren {
+    display: grid;
+    gap: var(--sp-4);
+  }
+  .quiet {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .shelf {
+    min-width: 0;
+  }
+  .other {
+    display: grid;
+    justify-items: start;
+    gap: var(--sp-2);
+    margin-top: var(--sp-2);
+  }
+  .foot {
+    display: grid;
+    justify-items: start;
+    gap: var(--sp-2);
+  }
+</style>

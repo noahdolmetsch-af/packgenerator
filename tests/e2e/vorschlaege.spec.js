@@ -480,6 +480,56 @@ test('Tour suggestions: technique strip, real timetable with the home station, p
   expect(errors).toEqual([]);
 });
 
+// Noah 06.12.2026 «Ja» (Heimbahnhof): with a home place one tap finds the nearest stations; only now a rounded place is sent
+test('Tour suggestions: the nearest station to the home place, chosen with one tap', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await page.evaluate(
+    () =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onerror = () => bad(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key: 'homePlace', value: { name: 'Beispielort', lat: 47.50567, lon: 8.72412 } });
+          tx.oncomplete = () => ok();
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+  );
+  const asked = [];
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  await context.route(/interpreter/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) }));
+  await context.route(/transport\.opendata\.ch\/v1\/locations/, (r) => {
+    asked.push(decodeURIComponent(r.request().url()));
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ stations: [{ name: 'Beispielbus', icon: 'bus', distance: 90 }, { name: 'Beispielhausen', icon: 'train', distance: 640 }, { name: 'Weiterdorf', icon: 'train', distance: 2100 }] }) });
+  });
+  await context.route(/transport\.opendata\.ch\/v1\/connections/, (r) => {
+    const c = { from: { departure: '2026-12-05T07:07:00+0100' }, to: { arrival: '2026-12-05T08:30:00+0100' }, duration: '00d01:23:00', transfers: 1, products: ['S 5'] };
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ connections: [c] }) });
+  });
+  await page.goto(`./#/trips/vorschlaege/${FIRST}`);
+  await ready(page);
+  // nothing with the place leaves before the tap
+  await expect(page.locator('[data-vs-home-near]')).toBeVisible();
+  expect(asked).toEqual([]);
+  await page.locator('[data-vs-home-near]').click();
+  await expect(page.locator('[data-vs-near-pick]').first()).toContainText('Beispielhausen');
+  await expect(page.locator('[data-vs-near-pick]').first()).toContainText('640');
+  // the place went out rounded to three decimals (about 100 m), once
+  expect(asked.length).toBe(1);
+  expect(asked[0]).toContain('x=47.506');
+  expect(asked[0]).toContain('y=8.724');
+  expect(asked[0]).not.toContain('47.5056');
+  await page.locator('[data-vs-near-pick]').first().click();
+  await expect(page.locator('[data-vs-fp-out]')).toContainText('07:07');
+  await expect(page.locator('[data-vs-near-pick]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 // Noah 30.11.2026 «1a 2b 3a 4a 5a»: filters in a narrow column, «Only hard tours» with one tap to switch it off, reset, the count, «Sort by»
 test('Tour suggestions: the count, only hard tours, reset and sorting', async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());

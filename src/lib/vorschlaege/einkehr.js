@@ -16,9 +16,17 @@ export const FRESH_DAYS = 30;
 export const ROUND_M = 500; // a restaurant counts when it lies this close to the line (a village place a little off the way is still a stop)
 export const HUT_M = 800; // the huts of the list have rounded places (a few hundred metres off)
 export const MAX_ITEMS = 60;
+export const MAX_SHOPS = 40;
+export const MAX_FOUNTAINS = 80;
+export const FOUNTAIN_M = 250; // a fountain is only a stop when it is almost on the way
+export const VERSION = 2; // 2: shops and fountains are in the answer too (an older kept answer is shown but asked again)
 export const GAP_KM = 15; // a stretch without a stop that is worth a word
 
-export const KINDS = ['hut', 'restaurant', 'cafe'];
+// the kinds a person chooses (Noah «2a» 06.12.2026): restaurant, café, hut, shop or bakery, fountain
+export const KINDS = ['restaurant', 'cafe', 'hut', 'shop', 'fountain'];
+export const BITE = ['restaurant', 'cafe', 'hut', 'shop']; // a place to eat something: the gaps and the note count these
+export const SIT = ['restaurant', 'cafe', 'hut']; // a place to sit down: the short variant turns round at one of these
+const SHOP_RE = '^(bakery|supermarket|convenience|deli|butcher|farm|kiosk|general|greengrocer|cheese)$';
 const OSM_KIND = { restaurant: 'restaurant', biergarten: 'restaurant', pub: 'restaurant', cafe: 'cafe' };
 
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
@@ -30,13 +38,17 @@ export function buildFoodQuery(line, { around = ROUND_M, max = MAX_PTS, timeout 
   if (pts.length < 2) return '';
   const coords = pts.map(([lat, lon]) => `${r5(lat)},${r5(lon)}`).join(',');
   const huts = Math.max(around, HUT_M / 2);
-  return `[out:json][timeout:${timeout}];\n(\n  nwr(around:${around},${coords})["amenity"~"^(restaurant|cafe|biergarten|pub)$"]["name"];\n  nwr(around:${huts},${coords})["tourism"="alpine_hut"]["name"];\n);\nout center tags ${MAX_ITEMS * 4};`;
+  const tap = Math.min(around, FOUNTAIN_M);
+  return `[out:json][timeout:${timeout}];\n(\n  nwr(around:${around},${coords})["amenity"~"^(restaurant|cafe|biergarten|pub)$"]["name"];\n  nwr(around:${huts},${coords})["tourism"="alpine_hut"]["name"];\n  nwr(around:${around},${coords})["shop"~"${SHOP_RE}"]["name"];\n  node(around:${tap},${coords})["amenity"="drinking_water"];\n  node(around:${tap},${coords})["amenity"="fountain"]["drinking_water"="yes"];\n  node(around:${tap},${coords})["man_made"="water_tap"]["drinking_water"!="no"];\n);\nout center tags ${(MAX_ITEMS + MAX_SHOPS + MAX_FOUNTAINS) * 3};`;
 }
 
-/** The kind of an OSM element by its tags: 'hut' | 'restaurant' | 'cafe' | null. */
+/** The kind of an OSM element by its tags: 'hut' | 'restaurant' | 'cafe' | 'shop' | 'fountain' | null. */
 export function kindOfTags(tags = {}) {
   if (tags.tourism === 'alpine_hut') return 'hut';
-  return OSM_KIND[tags.amenity] ?? null;
+  if (OSM_KIND[tags.amenity]) return OSM_KIND[tags.amenity];
+  if (new RegExp(SHOP_RE).test(tags.shop ?? '')) return 'shop';
+  if (tags.amenity === 'drinking_water' || (tags.amenity === 'fountain' && tags.drinking_water === 'yes') || (tags.man_made === 'water_tap' && tags.drinking_water !== 'no')) return 'fountain';
+  return null;
 }
 
 /**
@@ -52,20 +64,30 @@ export function parseFood(json, line, totalKm) {
     const lon = Number(el?.lon ?? el?.center?.lon);
     const tags = el?.tags ?? {};
     const kind = kindOfTags(tags);
-    const name = String(tags.name ?? '').trim();
-    if (!kind || !name || !Number.isFinite(lat) || !Number.isFinite(lon) || !['node', 'way', 'relation'].includes(el?.type)) continue;
+    const name = String(tags.name ?? (kind === 'shop' ? tags.brand : '') ?? '').trim();
+    if (!kind || (!name && kind !== 'fountain') || !Number.isFinite(lat) || !Number.isFinite(lon) || !['node', 'way', 'relation'].includes(el?.type)) continue;
     const id = `${el.type}/${el.id}`;
     if (seen.has(id)) continue;
     seen.add(id);
     const { km, off } = projectKm(line, lat, lon, totalKm);
-    if (off > (kind === 'hut' ? HUT_M : ROUND_M + 50)) continue;
+    if (off > (kind === 'hut' ? HUT_M : kind === 'fountain' ? FOUNTAIN_M + 50 : ROUND_M + 50)) continue;
     const alt = Number(tags.ele);
     out.push({ id, src: 'osm', kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(), phone: String(tags.phone ?? tags['contact:phone'] ?? '').trim(), web: String(tags.website ?? tags['contact:website'] ?? '').trim(), alt: Number.isFinite(alt) ? Math.round(alt) : null });
   }
   out.sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
   const kept = [];
-  for (const p of out) if (!kept.some((q) => q.name === p.name && distKm(q, p) < 0.15)) kept.push(p);
-  return kept.slice(0, MAX_ITEMS);
+  for (const p of out) {
+    const twin = p.kind === 'fountain' ? (q) => q.kind === 'fountain' && distKm(q, p) < 0.04 : (q) => q.name === p.name && distKm(q, p) < 0.15;
+    if (!kept.some(twin)) kept.push(p);
+  }
+  // each group has its own limit, so many fountains never push the restaurants out
+  const cap = { shop: MAX_SHOPS, fountain: MAX_FOUNTAINS };
+  const n = {};
+  return kept.filter((p) => {
+    const g = cap[p.kind] ? p.kind : 'sit';
+    n[g] = (n[g] ?? 0) + 1;
+    return n[g] <= (cap[p.kind] ?? MAX_ITEMS);
+  });
 }
 
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9äöüéèà]+/g, '');
@@ -186,7 +208,7 @@ export function variantsOf(tour, stops = [], pace = null) {
 
 // ---- asking and keeping
 export const cacheKey = (tourId) => `${CACHE_PREFIX}${tourId}`;
-const isFresh = (rec, now) => !!rec?.fetchedAt && now - Date.parse(rec.fetchedAt) < FRESH_DAYS * 864e5;
+const isFresh = (rec, now) => !!rec?.fetchedAt && rec.v === VERSION && now - Date.parse(rec.fetchedAt) < FRESH_DAYS * 864e5;
 
 /**
  * The places of OpenStreetMap along a tour: { items, fetchedAt, stale?, error? }. The kept answer when it is fresh (unless force), else a new
@@ -201,7 +223,7 @@ export async function loadFood(db, tour, { fetcher, force = false, now = Date.no
   if (!query) return { items: [], fetchedAt: null };
   try {
     const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(thinLine(tour.line).map(([lat, lon]) => ({ lat, lon }))) });
-    const next = { items: parseFood(json, tour.line, tour.km), fetchedAt: new Date(now).toISOString() };
+    const next = { v: VERSION, items: parseFood(json, tour.line, tour.km), fetchedAt: new Date(now).toISOString() };
     await db.meta.put({ key, value: next });
     return next;
   } catch (err) {
@@ -211,3 +233,60 @@ export async function loadFood(db, tour, { fetcher, force = false, now = Date.no
 
 /** Huts and huts closed in winter: from November to April a restaurant up high and a hut are often shut. */
 export const winterMonth = (month) => month >= 11 || month <= 4;
+
+// ---- the short variant as a tour of its own (Noah 06.12.2026 «1-4»: «Als Tour planen» also for the short variant)
+/**
+ * The short variant as a tour that planTour and tripFromTour can take: the way to the stop and back on the same line. It keeps the id of the tour it comes from
+ * (variant: 'short' tells them apart), is a round trip of one day and says where it turns round (via, reachKm). The long variant is the tour itself.
+ */
+export function variantTour(tour, v) {
+  if (v?.key !== 'short' || !v.stop) return tour;
+  return { ...tour, variant: 'short', via: v.stop.name, reachKm: v.stop.km, title: `${tour.title} · ${v.stop.name}`, km: v.km, up: v.up, down: v.up, lenM: Math.round(v.km * 1000), kind: 'loop', days: 1, cuts: undefined, line: v.line, ele: v.ele };
+}
+
+const before = (a, b) => {
+  const i = a.findIndex((v, k) => v !== b[k]);
+  return i >= 0 && a[i] < b[i];
+};
+/**
+ * «Wo willst du einkehren?» (Noah «1a» 07.12.2026): the stops the planning window ticks beforehand: the ones that close the longest stretches
+ * without a stop, at most `max`, only places for a bite that are not closed when you get there and lie on the way (km 0 to reach).
+ * Greedy: each round takes the place after which the longest stretch is shortest (then the stretches are most even); it stops when no stretch of GAP_KM or more is left (but takes at
+ * least one when there is any). `must`: the id of a place that is taken first (the stop a short variant turns round at). A place to sit down comes before a shop when they are equal. → the ids, by km.
+ */
+export function suggestPicks(stops = [], reach = 0, max = 3, { must = null } = {}) {
+  const pool = stops.filter((s) => BITE.includes(s.kind) && s.state !== 'closed' && Number.isFinite(s.km) && s.km > 0 && s.km <= reach + 0.05);
+  const picked = must && pool.find((s) => s.id === must) ? [pool.find((s) => s.id === must)] : []; // the stop a short variant turns round at is always one
+  const longest = (marks) => marks.slice(1).reduce((m, k, i) => Math.max(m, k - marks[i]), 0);
+  while (picked.length < max && pool.length > picked.length) {
+    const marks = [0, ...picked.map((s) => s.km), reach].sort((a, b) => a - b);
+    if (picked.length && longest(marks) < GAP_KM) break;
+    let best = null;
+    for (const c of pool) {
+      if (picked.includes(c)) continue;
+      const next = [...marks, c.km].sort((a, b) => a - b);
+      const squares = next.slice(1).reduce((sum, k, i) => sum + (k - next[i]) ** 2, 0); // two equal long stretches: the one that splits more wins
+      const rank = [longest(next), Math.round(squares), SIT.includes(c.kind) ? 0 : 1, c.off ?? 0, c.km];
+      if (!best || before(rank, best.rank)) best = { c, rank };
+    }
+    if (!best) break;
+    picked.push(best.c);
+  }
+  return picked.sort((a, b) => a.km - b.km).map((s) => s.id);
+}
+
+/**
+ * The lines for the note of a trip made from a tour (Noah 06.12.2026): the stops on the way and, when a stretch of GAP_NOTE_KM or more has none, the word to take food and water.
+ * stops: the list of the page (km along the tour); reach: how far the trip goes (km; the short variant turns round at the stop); t, num: the translator.
+ */
+export const GAP_NOTE_KM = 25;
+export function einkehrNote(stops = [], reach, { t, num }) {
+  const on = stops.filter((s) => s.km <= reach + 0.05 && (!s.kind || BITE.includes(s.kind))).slice(0, 8); // a fountain is no stop for a bite
+  const lines = [];
+  if (on.length) lines.push(t('Stops on the way: {list}.', { list: on.map((s) => `${s.name} (${t('km {a}', { a: num(s.km) })})`).join(', ') }));
+  const gap = gapsOf(on, reach, GAP_NOTE_KM)[0];
+  if (!on.length) {
+    if (reach >= GAP_NOTE_KM) lines.push(t('No stop known on this tour: take food and water with you.'));
+  } else if (gap) lines.push(t('No stop for {km} km (km {a}–{b}): take food and water with you.', { km: num(gap.km), a: num(gap.fromKm), b: num(gap.toKm) }));
+  return lines.join('\n');
+}

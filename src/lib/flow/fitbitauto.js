@@ -141,6 +141,17 @@ export async function countOlder(db, today, data = null, now = today) {
   return res;
 }
 
+/**
+ * What the watch counted by itself in a span of days: the ticks marked `auto` (autoEntry) whose day lies from..to, newest first, with the count
+ * per sport. Pure. log: flowLog rows. → { n, rows, groups: [{ actId, n }] } (groups: the most first)
+ */
+export function autoCounted(log = [], from = '', to = '') {
+  const rows = log.filter((e) => e.auto === true && e.via === 'fitbit' && e.day >= from && e.day <= to).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+  const count = {};
+  for (const e of rows) count[e.actId] = (count[e.actId] ?? 0) + 1;
+  return { n: rows.length, rows, groups: Object.entries(count).map(([actId, n]) => ({ actId, n })).sort((a, b) => b.n - a.n) };
+}
+
 /** Takes the older workouts back (the ticks go, the ids are handled again as before, so the card asks about them once more). ids: the ticks of OLDER_KEY or of countOlder. */
 export async function undoOlder(db, ids, before = null) {
   await db.transaction('rw', db.flowLog, db.settings, async () => {

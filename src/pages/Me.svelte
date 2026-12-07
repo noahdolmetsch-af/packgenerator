@@ -42,18 +42,20 @@
   import Seg from '../lib/ui/Seg.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
-  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Search as SearchIcon } from '@lucide/svelte';
+  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, Search as SearchIcon } from '@lucide/svelte';
   import { wide } from '../lib/media.svelte.js';
   import QuickLinks from '../lib/ui/QuickLinks.svelte';
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
   import StravaConnect from '../lib/strava/StravaConnect.svelte';
   import { testDataState } from '../lib/testdatadb.js';
+  import { resteState } from '../lib/testdata/reste.js';
   import { PLAY_WISH, DAYS } from '../lib/play.js';
   import { take } from '../lib/nav.js';
   import { movedHint } from '../lib/visitprefill.js';
   import { localDay } from '../lib/localday.js';
   import { INTRO_KEY } from '../lib/home/introkt.js';
   import TestDataSheet from '../lib/testdata/TestDataSheet.svelte';
+  import RestSheet from '../lib/testdata/RestSheet.svelte';
   import PlaySheet from '../lib/testdata/PlaySheet.svelte';
   import MaintenanceCard from '../lib/maintenance/MaintenanceCard.svelte';
   import { listBills, billsSummary } from '../lib/pay/bills.js';
@@ -101,6 +103,8 @@
   });
   const testQ = liveQuery(() => testDataState(db));
   let tidyOpen = $state(false);
+  const resteQ = liveQuery(() => resteState(db));
+  let resteOpen = $state(false);
   // «Ausprobieren» (Noah 27.10.2026 «4a»): the wish may name the day of the example trip (play.js DAYS)
   const playWish = (v) => (DAYS.includes(v) ? v : v ? 'today' : null);
   let playDayWish = $state(playWish(take(PLAY_WISH)));
@@ -196,6 +200,9 @@
 
 <div class="mepage ich-page">
   <VeloHead title={t('Me|place')} {sub} />
+  <!-- «Navigation verbessern» 4 (Noah «1-5a» 07.12.2026): the jump row «On this page» (Data · Settings · The app) stands first under the title,
+       no longer behind «Waiting for you» and Strava, where Settings were below the first screen of a laptop -->
+  <HintCard page="me" />
   <!-- «332 Use Cases» (Noah 26.10.2026 «tastenkürzel (unter ich), was mir gut tut» sichtbar) -->
   <QuickLinks label={t('On this page')} links={[{ key: 'wohl', href: '#/me/wohl', label: t('What is good for me') }, { key: 'keys', onclick: () => window.dispatchEvent(new Event('pg:keys')), label: t('Keyboard shortcuts') }]} />
 
@@ -223,7 +230,6 @@
   <!-- «Heute neu» A 5b: «Strava verbinden» lives here under Ich until connected or «Later» -->
   <StravaConnect wide={wide.matches} />
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip of the day, at the end the fold -->
-  <HintCard page="me" />
   <TipLine page="me" name={t('Me|place')} />
 
   <div class="ich-cols">
@@ -473,11 +479,27 @@
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </button>
           </li>
+          <li>
+            <button type="button" class="ich-row" data-me-row="reste" onclick={() => (resteOpen = true)} aria-haspopup="dialog">
+              <span class="ich-ib"><Trash2 size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Test and example leftovers')}</b><small>{$resteQ?.n ? tn($resteQ.n, '{n} thing left: tours, rides, templates', '{n} things left: tours, rides, templates') : t('Nothing left over')}</small></span>
+              {#if $resteQ?.n}<span class="pill act num" aria-hidden="true">{$resteQ.n}</span>{/if}
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </button>
+          </li>
           <!-- until Woche › Alltag takes them (Sitemap 24.11.2026, step Woche): Kursblick and Offers and requests wait here, nothing falls away -->
           <li>
             <a class="ich-row" href="#/kurse" data-me-row="kurse">
               <span class="ich-ib"><TrendingUp size={20} aria-hidden="true" /></span>
               <span class="ich-m"><b>{t('Kursblick')}</b><small>{t('Gold and the SMI, with the close of the day before')}</small></span>
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <!-- «Hören» (Noah 05.12.2026 «2a»): the podcast library is a place under Ich -->
+            <a class="ich-row" href="#/hoeren" data-me-row="hoeren">
+              <span class="ich-ib"><Headphones size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Listen|place')}</b><small>{t('New podcast episodes for the topics of your app')}</small></span>
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </a>
           </li>
@@ -500,6 +522,7 @@
 
   <PageMore page="me" name={t('Me|place')} />
   {#if tidyOpen}<TestDataSheet onclose={() => (tidyOpen = false)} />{/if}
+  {#if resteOpen}<RestSheet onclose={() => (resteOpen = false)} />{/if}
   {#if playOpen}<PlaySheet running={!!$waitQ?.demo} day={playDayWish ?? 'today'} onclose={() => ((playOpen = false), (playDayWish = null))} />{/if}
   {#if placeOpen}<HomePlaceSheet current={$waitQ?.home || null} onclose={closePlace} />{/if}
 </div>

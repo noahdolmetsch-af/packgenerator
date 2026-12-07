@@ -19,20 +19,20 @@ Reihenfolge der Bauschritte (jeder PR einzeln mit Bildern und «ok»; abgestimmt
 | 0a | Tour-Stand rechnen (ohne Anzeige) | #1136 | online | datei:src/lib/tourpfad/stand.js; datei:tests/tourstand.test.js |
 | 0b | Seite «Meine Datenquellen» | #1143 | online | datei:src/pages/Quellen.svelte; funktion:f.quellen |
 | 1 | Pfad-Baustein (baut auf «Weg zum Ziel» als Linie auf), Tour-Pfad mit 4 Phasen | #1184 | online | datei:src/pages/Tourpfad.svelte; datei:src/lib/ui/Pfad.svelte; funktion:f.tourpfad |
-| 1b | Vier Phasen statt Schrittleiste (die Leiste der Tour zeigt Planen, Vorbereiten, Unterwegs, Danach und Auswertung) | #1205 | gebaut | - |
-| 4a | Datencenter-Einstieg: erster Reiter «Fragen» in Auswerten (die Suche zeigt auch Fragen) | #1226 | gebaut | - |
+| 1b | Vier Phasen statt Schrittleiste (die Leiste der Tour zeigt Planen, Vorbereiten, Unterwegs, Danach und Auswertung) | #1205 | online | datei:src/lib/ui/StepBar.svelte; datei:tests/tourstep.test.js |
+| 4a | Datencenter-Einstieg: erster Reiter «Fragen» in Auswerten (die Suche zeigt auch Fragen) | #1226 | online | datei:src/pages/Fragen.svelte; datei:tests/e2e/fragen.spec.js |
 | 2a | Karte «Meine Tour» auf Heute, ersetzt die Karte «Vorab» (nur bei geplanter Tour) | #1232 | online | datei:src/lib/home/MeineTour.svelte; datei:src/lib/tourpfad/karte.js; datei:tests/meinetour.test.js |
 | 9 | Adress-Tabelle: entfällt als eigener Schritt. Die Seitenleiste (10) ändert keine Adresse; jeder Schritt, der eine Adresse ändert, bringt seine Weiterleitung in `redirectOf` selbst mit, ohne Hinweis (Durchklick DK6) | - | gestrichen | - |
 | 10 | Seitenleiste 11 → 8 Orte: Quick Links, Inspiration und Ausrüstung sind keine eigenen Orte mehr | #1284 | online | datei:src/lib/nav/SideBar.svelte; datei:tests/seitenleiste.test.js |
 | 2b | Heute: Hauptkarte nach Lage und «Mehr für heute»; erst nach den Entscheiden des Threads «Startseite ruhiger» | - | offen | - |
 | 4b | Tourseite mit vier Phasen (Plan, Packen, Unterwegs, Danach), Packliste zuerst; ersetzt die drei Schrittlisten | #1293 | online | datei:tests/e2e/packliste-zuerst.spec.js |
-| 7a | Unterwegs-Modus: Noah schaltet ihn selbst ein (Knopf auf «Meine Tour», kein Autostart) | #1590 | gebaut | - |
-| 7b | Danach, «Das fällt auf» nur nach der Tour, Antwort in Worten | #1594 | gebaut | - |
+| 7a | Unterwegs-Modus: Noah schaltet ihn selbst ein (Knopf auf «Meine Tour», kein Autostart) | #1590 | online | datei:src/lib/tourpfad/unterwegs.js; datei:tests/e2e/meine-tour.spec.js |
+| 7b | Danach, «Das fällt auf» nur nach der Tour, Antwort in Worten | #1594 | online | datei:src/lib/tourpfad/Auffaellt.svelte; datei:tests/e2e/tourpfad.spec.js |
 | 11 | Planen: 11 → 3 Reiter (Woche, Notizen, Alltag) | #1303 | online | datei:tests/e2e/planen-drei-reiter.spec.js |
 | 12a | Auswerten: 18 → 5 Reiter nach Frage geordnet (Überblick, Körper, Fahrten, Wi gaht's?, Eigenes Diagramm); die alten Seiten als Chips | #1305 | online | datei:tests/e2e/auswerten-gruppen.spec.js |
 | 12b | Auswerten: Eigenes Diagramm zuerst, die Auswahl darunter (Seite Analyse) | #1344 | online | datei:tests/e2e/analyse-diagramm.spec.js |
 | 13 | Velos und Material: ein Bereich mit vier Reitern (Velos, Pflege, Material, Sets) und Chips, «Sets» statt Ausrüstung, der Schalter am Handy fällt weg (= V5 des Auftrags «App vereinfachen») | #1488 | online | datei:tests/e2e/velos-material-bereich.spec.js |
-| 6 | Ich (vier Gruppen mit Satz zum Stand, «Wartet auf dich» zuerst) und Suche | #1500 | gebaut | datei:tests/e2e/ich-vier-gruppen.spec.js |
+| 6 | Ich (vier Gruppen mit Satz zum Stand, «Wartet auf dich» zuerst) und Suche | #1500 | online | datei:tests/e2e/ich-vier-gruppen.spec.js |
 | V1 | Woche: «n von m Einheiten erledigt» und die Ziele der Woche auf der Woche-Seite | #1349 | gebaut | - |
 | V3 | Woche: Aktiv › Woche, Training › Woche, Wochenplan und Mein Trainingsplan führen auf die eine Woche, eine Ziel-Zahl «n von m Einheiten» | #1498 | gebaut | datei:tests/e2e/einheiten-woche.spec.js |
 | H1 | Heute und Diese Woche aufräumen: Heute in drei Teilen («Jetzt», «Deine Woche», «Mehr» zugeklappt), Doppeltes einmal, Woche ruhiger | #1513 | gebaut | - |

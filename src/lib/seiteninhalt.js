@@ -59,7 +59,7 @@ export const ON_PAGES = [
   '#/pack/vorschlag', '#/trips/vorschlaege', '#/trips/pfad', '#/trips/weg', '#/debrief/technik', '#/debrief/freude', '#/debrief/paesse',
   '#/debrief/sammlung', '#/debrief/tourenpass', '#/gear/wertliste', '#/flow/challenges', '#/flow/gipfelbuch', '#/me', '#/flow/impulse',
   '#/me/ruhig/versuche', '#/flow/geschafft', '#/flow/trainingsplan', '#/flow/ziele', '#/day', '#/day/todos', '#/me/tennis/flyer', '#/me/tennis/gifts',
-  '#/me/karte', '#/me/handbook', '#/me/news', '#/quick', '#/auswerten/fragen', '#/auswerten/quellen', '#/auswerten/sportjahr', '#/me/trash',
+  '#/hoeren', '#/me/karte', '#/me/handbook', '#/me/news', '#/quick', '#/auswerten/fragen', '#/auswerten/quellen', '#/auswerten/sportjahr', '#/me/trash',
   // Verbesserungs-Logbuch (Noah 22.11.2026 «so lassen, immer zugeklappt»): the line «What you can do here», closed
   '#/me/logbuch',
 ];

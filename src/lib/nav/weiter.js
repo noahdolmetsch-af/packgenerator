@@ -38,6 +38,7 @@ const T = {
   tourenpass: ['#/debrief/tourenpass', 'Tour pass'],
   ruhig: ['#/me/ruhig', 'Calm and personal'],
   news: ['#/me/news', 'What is new'],
+  meditation: ['#/flow/act/meditation', 'Meditation'],
   velos: ['#/bikes', 'Bikes|place'],
   pflege: ['#/bikes?tab=care', 'Care|tab'],
 };
@@ -48,6 +49,7 @@ const NEXT = {
   '#/flow/challenges': ['milestones', 'training'],
   '#/flow/geschafft': ['review', 'training'],
   '#/inspiration': ['dreams', 'travel', 'trips'],
+  '#/hoeren': ['meditation', 'trips'], // Hören (Noah 05.12.2026): calm episodes lead to the meditation, the topics to the trips
   '#/me/inspiration': ['dreams', 'travel', 'trips'],
   // Kursblick has its own tabs (Heute, Gold, Märkte …), so the way on leads out of it: to the small apps it lives in, and to Ich
   '#/kurse': ['apps', 'me'],

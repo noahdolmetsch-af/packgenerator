@@ -7,6 +7,7 @@
 
 import { held } from '../holdreload.js';
 import { freshReload } from '../freshreload.js';
+import { lang, loadDe } from '../i18n.svelte.js';
 
 const done = new Map(); // loader → component, once loaded
 const RELOAD_KEY = 'lazy.reloadedAt';
@@ -22,6 +23,8 @@ export const loadedOf = (load) => done.get(load) ?? null;
 export async function loadPage(load, { reload = () => freshReload(), store = globalThis.sessionStorage, now = Date.now() } = {}) {
   if (done.has(load)) return done.get(load);
   try {
+    // «Grösse» (06.12.2026): the German texts of every other page are there before the page's code runs (it may build texts while it loads)
+    if (lang.v === 'de') await loadDe();
     const m = await load();
     done.set(load, m.default);
     return m.default;

@@ -147,6 +147,8 @@ test('Wusstest du: «Passt zu heute» on a hot day, the switch for knowledge, Ea
   await fits(page, 'Alle Tipps mit Wissen');
   await page.screenshot({ path: `qa/pageinfo-wd-${test.info().project.name}.png` });
   await sheet.getByRole('button', { name: T('Close') }).click();
+  // closing the window steps back in the history; an address typed before that has finished is undone by it (the page stayed on Auswerten)
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
 
   // Earth and Everest are knowledge too: hidden now, back with «Auch Wissen und Witziges»
   const rides = [
@@ -162,6 +164,7 @@ test('Wusstest du: «Passt zu heute» on a hot day, the switch for knowledge, Ea
   await main.locator('[data-tip]').getByRole('button', { name: T('All tips ›') }).click();
   await page.locator('[data-sheet="tips"] [data-know]').getByRole('button', { name: T('Also knowledge and fun') }).click();
   await page.locator('[data-sheet="tips"]').getByRole('button', { name: T('Close') }).click();
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
   await page.goto('./#/pack/past');
   const per = main.getByRole('group', { name: T('Period') });
   if (await per.count()) {

@@ -77,3 +77,16 @@ describe('countOlder', () => {
     expect((await db2.settings.get(HANDLED_KEY)).value.length).toBe(1);
   });
 });
+
+describe('autoCounted', () => {
+  const e = (id, actId, day, extra = {}) => ({ id, actId, day, at: `${day}T18:00:00+02:00`, n: 1, via: 'fitbit', auto: true, ...extra });
+  it('takes only the ticks the watch counted by itself, in the span, grouped by sport with the most first', async () => {
+    const { autoCounted } = await import('../src/lib/flow/fitbitauto.js');
+    const log = [e('a', 'gym', '2026-11-30'), e('b', 'gym', '2026-12-02'), e('c', 'tennis', '2026-12-01'), e('d', 'gym', '2026-11-29'), e('f', 'gym', '2026-12-03', { auto: false }), e('g', 'gym', '2026-12-04', { via: 'strava' }), e('h', 'gym', '2026-12-07')];
+    const r = autoCounted(log, '2026-11-30', '2026-12-06');
+    expect(r.n).toBe(3);
+    expect(r.rows.map((x) => x.id)).toEqual(['b', 'c', 'a']);
+    expect(r.groups).toEqual([{ actId: 'gym', n: 2 }, { actId: 'tennis', n: 1 }]);
+    expect(autoCounted([], '2026-11-30', '2026-12-06').n).toBe(0);
+  });
+});

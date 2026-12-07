@@ -18,6 +18,9 @@ export const ITEM_PLACES = [
   // Favoriten (Noah «1-5a» 06.12.2026): one list; every row has the one menu, the page holds the list
   { name: 'Favourites list (rows with the menu)', file: 'src/lib/quick/FavList.svelte', marker: 'ItemMenu', verbs: ['rename', 'move', 'remove'] },
   { name: 'Favourites (the page)', file: 'src/pages/Quick.svelte', marker: 'FavList', verbs: [] },
+  // Hören (Noah 05.12.2026): every episode row has its own ⋯ (save, heard, do not show again; each can be taken back, with Undo); the page holds the list
+  { name: 'Episode row with its menu (Hören)', file: 'src/lib/hoeren/EpisodeRow.svelte', marker: 'MoreActions', verbs: [] },
+  { name: 'Podcast episodes (the page Hören)', file: 'src/pages/Hoeren.svelte', marker: 'EpisodeRow', verbs: [] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
 ];
 
