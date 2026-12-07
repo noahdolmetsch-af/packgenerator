@@ -11,7 +11,7 @@ test('Trips: the planned list has the main button, Continue opens the list in St
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { hour: 9 });
   await page.goto('./#/trips');
-  const cards = page.locator('section[data-planned] li.pc[data-pack-card]');
+  const cards = page.locator('section[data-planned] article.pc[data-pack-card]');
   // one list: the same trips are not shown a second time as cards on top
   await expect(page.locator('[data-pack-cards]')).toHaveCount(0);
   await expect(cards.first()).toBeVisible();

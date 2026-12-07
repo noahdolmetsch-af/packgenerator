@@ -86,7 +86,7 @@ test('a) the pack draft is said once, at its card in «Geplant»; «Geplant» as
   const planned = page.locator('section[data-planned]');
   expect(await y(planned)).toBeLessThan(await y(page.locator('section[data-finished]')));
   await expect(planned.getByRole('heading', { level: 2, name: T('Planned|group') })).toBeVisible();
-  const card = planned.locator(`li[data-trip="${NEXT.id}"]`);
+  const card = planned.locator(`article[data-trip="${NEXT.id}"]`);
   await expect(card).toContainText(NEXT.title);
   await expect(card).toContainText(T('{done} of {n} packed', { done: NEXT.entries.filter((e) => e.packed).length, n: NEXT.entries.length }));
   // «Touren-Seite klarer» (Noah 25.11.2026 «3a»): the trip has its card on top (PackKarten) with «Continue with …» or «Open», so «Geplant» carries no second «Open packing»
