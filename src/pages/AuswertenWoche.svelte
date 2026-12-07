@@ -17,6 +17,7 @@
   import HakenVerlauf from '../lib/flow/HakenVerlauf.svelte';
   import HakenHinweise from '../lib/flow/HakenHinweise.svelte';
   import HakenZeitraum from '../lib/flow/HakenZeitraum.svelte';
+  import UhrGezaehlt from '../lib/flow/UhrGezaehlt.svelte'; // one quiet line: what the watch counted by itself this week (Noah 06.12.2026, 4.1)
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
   import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
@@ -185,8 +186,8 @@
 
   {#await import('../lib/flow/WochenRueckblick.svelte') then m}
     <m.default week={rvMonday}>
-      <!-- a recording of the watch that is too long to be real asks for an answer: it stays under «This week», above «More on it» -->
-      {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} />{/if}{/snippet}
+      <!-- a recording of the watch that is too long to be real asks for an answer: it stays under «This week», above «More on it»; the quiet line of what the watch counted by itself stands there too -->
+      {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} /><UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />{/if}{/snippet}
       {#snippet after()}
           {#if d}
             <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />

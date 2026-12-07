@@ -268,3 +268,73 @@ test('Tour page: a day tour waits for a tap before it looks for a place to sleep
   await expect(page.locator('[data-vs-stay-none]').first()).toBeVisible();
   expect(asked).toBe(1);
 });
+
+// Noah «1b 2a» 06.12.2026: Läden und Brunnen kommen dazu (Art-Chips), und beim Planen gehen die Orte in die gemeinsame Stelle der Tour
+test('Tour page: shops and fountains as kinds, and the places go to the shared place of the trip', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  await context.route(/overpass/, (r) => {
+    if (!(r.request().postData() ?? '').includes('alpine_hut')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const p = (f) => at(f);
+    return r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ elements: [
+        { type: 'node', id: 21, lat: p(0.5)[0], lon: p(0.5)[1], tags: { amenity: 'restaurant', name: 'Gasthaus Fiktiv', opening_hours: 'Sa,Su 10:00-16:00' } },
+        { type: 'node', id: 22, lat: p(0.25)[0], lon: p(0.25)[1], tags: { amenity: 'cafe', name: 'Café Beispiel' } },
+        { type: 'node', id: 23, lat: p(0.1)[0], lon: p(0.1)[1], tags: { shop: 'bakery', name: 'Bäckerei Fiktiv' } },
+        { type: 'node', id: 24, lat: p(0.15)[0], lon: p(0.15)[1], tags: { amenity: 'drinking_water' } },
+        { type: 'node', id: 25, lat: p(0.6)[0], lon: p(0.6)[1], tags: { amenity: 'drinking_water' } },
+      ] }),
+    });
+  });
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  const ek = page.locator('[data-vs-einkehr]');
+  // «To eat» shows restaurant, café and bakery, no fountain; the count says three places for a stop
+  await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(3);
+  await expect(ek.locator('[data-vs-ek-sum]')).toContainText('3');
+  await expect(ek.locator('[data-vs-ek-kinds] [data-vs-ek-kind]')).toHaveCount(5);
+  await ek.locator('[data-vs-ek-kind="fountain"]').click();
+  await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(2);
+  await expect(ek.locator('[data-vs-ek-state="fountain"]').first()).toBeVisible();
+  await ek.locator('[data-vs-ek-kind="shop"]').click();
+  await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(1);
+  await expect(ek.locator('[data-vs-ek-stop] b')).toHaveText('Bäckerei Fiktiv');
+  await ek.locator('[data-vs-ek-kind="all"]').click();
+  // plan the short variant: the places up to the turning point go to the shared place of the new trip
+  await page.locator('[data-vs-ek-plan]').click();
+  const sheet = page.locator('dialog.plansheet');
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: T('Create the trip') }).click();
+  await expect(page).toHaveURL(/#\/pack/);
+  // the packing list says it in one line, and the line can be hidden with an Undo
+  await expect(page.locator('[data-eat-line]')).toContainText(T('Food for the way'));
+  await expect(page.locator('[data-eat-line]')).toContainText('Café Beispiel');
+  await page.locator('[data-eat-hide]').click();
+  await expect(page.locator('[data-eat-line]')).toHaveCount(0);
+  const kept = await page.evaluate(
+    () =>
+      new Promise((res, rej) => {
+        const open = indexedDB.open('pack-generator');
+        open.onerror = rej;
+        open.onsuccess = () => {
+          const tx = open.result.transaction(['trips', 'meta']);
+          const all = tx.objectStore('trips').getAll();
+          all.onsuccess = () => {
+            const trip = all.result.find((x) => x.fromVariant === 'short');
+            const rec = tx.objectStore('meta').get(`race-poi:${trip?.id}`);
+            rec.onsuccess = () => res(rec.result?.data ?? null);
+          };
+        };
+      }),
+  );
+  expect(kept).not.toBe(null);
+  expect(kept.map((p) => p.name)).toEqual(['Bäckerei Fiktiv', '', 'Café Beispiel']);
+  expect(kept.map((p) => p.kind)).toEqual(['shop', 'water', 'food']);
+  expect(kept.every((p) => p.planned)).toBe(true);
+  expect(errors).toEqual([]);
+});

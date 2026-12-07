@@ -18,6 +18,7 @@ import { SP_KEY, prefsOf as spOf } from '../spielerplus.js';
 import { liteAll } from '../actlite.js';
 import { TEMPLATES_KEY, templatesOf } from '../tag/vorlage.js';
 import { readAll } from '../sharedread.js';
+import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
 
 const shiftBack = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
@@ -25,7 +26,7 @@ const shiftBack = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 864e
 export const BROWSE_DAYS = 400;
 export const BROWSE_WEEKS = Math.floor(BROWSE_DAYS / 7);
 
-const KEYS = [AGENDA_KEY, ITEMS_KEY, TIMES_KEY, AWAY_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, PLANNED_KEY, CAL_KEY, TRAIN_KEY, GOAL_KEY, WEEKPLAN_KEY, FIXED_KEY, FLOW_PLAN_KEY, SP_KEY, TEMPLATES_KEY];
+const KEYS = [AGENDA_KEY, ITEMS_KEY, TIMES_KEY, AWAY_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, PLANNED_KEY, CAL_KEY, TRAIN_KEY, GOAL_KEY, WEEKPLAN_KEY, FIXED_KEY, FLOW_PLAN_KEY, SP_KEY, TEMPLATES_KEY, USUAL_KEY];
 
 /** The raw sources of the week (a liveQuery); today: YYYY-MM-DD for the bike care. */
 export function weekQuery(today) {
@@ -81,6 +82,7 @@ export function weekQuery(today) {
       google: { events: gEvents, tasks: gTasks, prefs: s[AGENDA_KEY] },
       spielerplus: spOf(s[SP_KEY]),
       templates: templatesOf(s[TEMPLATES_KEY]),
+      usual: usualMap(s[USUAL_KEY]),
     };
   });
 }

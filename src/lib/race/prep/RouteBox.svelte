@@ -8,8 +8,9 @@
   import RaceBox from '../RaceBox.svelte';
   import { db } from '../../db.js';
   import { readSectorFiles, sectorCheckpoints, parseWaypoints, ownPois, tripRouteOf, biggestGaps } from '../files.js';
-  import { fetchPois, POI_CACHE, POI_KINDS } from '../outside.js';
-  import { cacheSet, putRace } from '../store.js';
+  import { fetchPois, POI_KINDS } from '../outside.js';
+  import { keepRoute, ALL_KM } from '../../orte/strecke.js';
+  import { putRace } from '../store.js';
   import { countByKind } from '../prep-lib.js';
   import { askDelete, deleteWithUndo } from '../../ui/ask.js';
   import { offerDone } from '../../ui/rename.svelte.js';
@@ -100,7 +101,7 @@
     osmMsg = '';
     try {
       const list = await fetchPois(ctx.pts);
-      await cacheSet(POI_CACHE + ctx.trip.id, list);
+      await keepRoute(ctx.trip.id, list, { replaceKm: ALL_KM }); // places a person planned stay (orte/strecke.js)
       osmMsg = tn(list.length, '{n} place found on OpenStreetMap.', '{n} places found on OpenStreetMap.');
     } catch (err) {
       console.error(err);

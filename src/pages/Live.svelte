@@ -1863,7 +1863,7 @@
                         <KindIcon kind={s.kind} size={18} />
                         <span class="rc-row-main">
                           <b>{s.name || kindName(s.kind)}</b>
-                          <small>{kindName(s.kind)} · {t('{d} km', { d: fmtKm(s.distKm) })} · {s.detourKm > 0 ? t('detour {d} km', { d: fmtKm(s.detourKm) }) : t('on the route')} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· {openLine(s)}{/if}</small>
+                          <small>{kindName(s.kind)} · {t('{d} km', { d: fmtKm(s.distKm) })} · {s.detourKm > 0 ? t('detour {d} km', { d: fmtKm(s.detourKm) }) : t('on the route')} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· {openLine(s)}{/if}{#if s.planned}{' '}· <b data-live-rest-planned>{t('planned|rast')}</b>{/if}</small>
                         </span>
                         <details class="lv-nav">
                           <summary class="btn sm"><Navigation size={16} aria-hidden="true" />{t('Navigate')}</summary>

@@ -301,11 +301,15 @@ const KEYS = new Map();
 const DE_TEXTS = new Set(Object.values(DE));
 // the names of the web services in «Links» (src/lib/tools/weblinks.js) stay as they are in every language
 const SERVICE_NAMES = new Set(WEB_SUGGESTED.map((s) => s.name));
+// a language written in its own language («English» on the language switch in Ich and in the phrase list of
+// the tools) is meant to stay so; only the German word «Englisch» of the podcast filter made it a «key» (PR 2133)
+const OWN_LANGUAGE_NAMES = new Set(['English', 'Français', 'Italiano']);
 for (const [en, de] of Object.entries(DE)) {
   const plain = en.replace(/\|[a-z]+$/, '');
   if (plain === de || /\{\w+\}/.test(plain) || plain.length < 4 || !/[a-z]/.test(plain)) continue;
   if (DE_TEXTS.has(plain)) continue; // also a German word ("Tarp", "Buff", "Multitool")
   if (SERVICE_NAMES.has(plain)) continue; // a service's own name ("Windy"), never translated
+  if (OWN_LANGUAGE_NAMES.has(plain)) continue; // a language in its own language, never translated
   KEYS.set(plain, de);
 }
 // short English words a German screen should not show (beyond the keys); names and numbers aside

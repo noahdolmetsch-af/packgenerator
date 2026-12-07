@@ -2,6 +2,8 @@
 import { test, expect } from './clock.js';
 
 test('Training: the chips stand in one row, «Tick off today» first, no dots under the tabs', async ({ page }, info) => {
+  // «Eine Ebene» (Noah 06.12.2026 «1a»): on a computer the chips are gone, the pages stand nested in the sidebar (placetab, navigation-schlank); the row is a phone matter
+  test.skip(info.project.name !== 'phone', 'the chip row is for the phone');
   await page.goto('./#/flow/training');
   const chips = page.locator('[data-subtabs] a');
   await expect(chips.first()).toBeVisible();
