@@ -41,7 +41,9 @@
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import AllHere from '../lib/ui/AllHere.svelte';
   import LinkRow from '../lib/ui/LinkRow.svelte';
-  import PackKarten from '../lib/pack/PackKarten.svelte'; // Warteliste 4: the tours being prepared, with «Continue with …»
+  import { racesQuery } from '../lib/race/store.js';
+  import { raceTrips } from '../lib/race/race.js';
+  import PlanNext from '../lib/touren/PlanNext.svelte'; // «Eine Liste» (Noah «4a» 07.12.2026): the main button of a planned trip says its next step
   import { komootFindUrl } from '../lib/komoot.js';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
@@ -87,7 +89,7 @@ import { listTrips, hiddenExamples, findDoubles, joinedGroups, extraCount, short
 import DoppelteSheet from '../lib/touren/DoppelteSheet.svelte';
 import AufraeumKarte from '../lib/touren/AufraeumKarte.svelte';
 import ZeilenMenu from '../lib/touren/ZeilenMenu.svelte';
-import { cardIds } from '../lib/pack/packkarten.js';
+import { isPreparing } from '../lib/pack/packkarten.js';
 import { normState, skKey } from '../lib/sk/tiles.js';
   import TestDataSheet from '../lib/testdata/TestDataSheet.svelte';
   import { loadPastActs, zonesOf, zoneValues } from '../lib/review/actdata.js';
@@ -177,7 +179,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const doubles = $derived($tripsQ ? findDoubles($tripsQ, $debriefsQ ?? []) : []);
   const nDoubled = $derived(extraCount(doubles));
   const testRows = $derived(testLooking($tripsQ ?? []));
-  const packCardIds = $derived(cardIds($tripsQ ?? [], today));
+  // «Eine Liste» (Noah «4a» 07.12.2026): a trip that is being prepared has its main button in its row of «Geplant» (it stood as a card
+  // «Packing» on top before), so the row has no second «Open packing»
+  const racesQ = racesQuery();
+  const raceIds = $derived(new Set(raceTrips($tripsQ ?? [], $racesQ ?? {}, today).coming.map((x) => x.id)));
+  const preparing = (r) => r.kind === 'trip' && isPreparing(byId[r.tripId], today);
   const nJoined = $derived(joinedGroups($tripsQ ?? []).reduce((s, g) => s + g.ids.length, 0));
   let openRows = $state(new Set());
   const toggleRow = (id) => {
@@ -573,7 +579,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   <!-- «Ein Filter auf Touren» (Noah 26.11.2026 «Ja», «a»): one field and four buttons behind the title, they filter the list «Meine Touren» -->
   <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): on a phone the list comes first; the filter is one button right above the list it filters -->
   {#if !onRides && !phone.matches}{@render tourBar(false)}{/if}
-  {#if !onRides}<PackKarten />{/if}
   <!-- «332 Use Cases» (Noah 24.10.2026 «2b»): pages for every tour that were only reachable through search -->
   <!-- «Alles hier» (Noah 03.11.2026 «1a»): every Touren function as a tile on top; the row «More for your tours» keeps only komoot (an outside page), its other links are tiles now -->
   {#if !onRides && !railBelow}<NextRaceRow />{/if}
@@ -626,6 +631,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
             {#if tours.band === 'hidden'}<button type="button" class="btn btn-link" onclick={() => saveTours({ band: null })} data-band-show><Backpack size={16} aria-hidden="true" />{t('Show the packing band')}</button>{/if}
             <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026): no fixed bar «New trip» at the bottom on a phone any more; the «+» in the head and this link do it -->
             <button type="button" class="btn btn-link" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
+            <!-- «Eine Liste» (Noah «4a» 07.12.2026): the list now starts the first phone screen, so «Upload ride» shares the row with «New trip» instead of a row of its own -->
+            {#if phone.matches}<span data-trips-quiet><a class="btn btn-link" href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a></span>{/if}
             {#if phone.matches && (hasRidden || recentTpls.length)}<button type="button" class="btn btn-link qopen" aria-expanded={quickOpen} aria-controls="trips-quick" onclick={() => (quickOpen = !quickOpen)} data-quick-open>{t('Start quickly')}<ChevronDown size={16} aria-hidden="true" /></button>{/if}
           </div>
         </div>
@@ -640,17 +647,20 @@ import { normState, skKey } from '../lib/sk/tiles.js';
           </div>
         {/if}
         <!-- «Touren: laufende Tour zuerst»: «Upload ride» is a quiet link here instead of a button on top (komoot stays the quiet link in the head, «Knopf-Formen») -->
-        <p class="quietrow" data-trips-quiet>
-          <a href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a>
-        </p>
+        {#if !phone.matches}
+          <p class="quietrow" data-trips-quiet>
+            <a href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a>
+          </p>
+        {/if}
         {#if plan.length}
-          <ul class="pcards">
+          <!-- the trips are cards, not list rows: «article» (the density guard measures list rows) -->
+          <div class="pcards">
             {#each planShown as r (r.id)}
               {@const ents = byId[r.tripId]?.entries ?? []}
               {@const packed = ents.filter((e) => e.packed).length}
               {@const p = r.kind === 'trip' && ents.length ? Math.round((100 * packed) / ents.length) : r.kind === 'ride' ? pct(r.state) : null}
               {@const rt = r.kind === 'trip' ? byId[r.tripId]?.route : null}
-              <li class="pc" data-trip={r.tripId}>
+              <article class="pc" data-trip={r.tripId} data-pack-card={preparing(r) ? r.tripId : undefined}>
                 <div class="pt">
                   {#if r.kind === 'replan'}<b class="pn">{r.title}</b>{:else}<a class="pn whole" href={r.go.href} onclick={(e) => (e.preventDefault(), go(r))} aria-label="{t(r.go.label)}: {r.title}">{r.title}</a>{/if}
                   <TripState state="plan" extra={extraOf(r)} />
@@ -676,23 +686,25 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                 {:else}
                   <span class="pr"><span class="num">{t(r.state.label, r.state)}</span></span>
                 {/if}
+                <!-- «Eine Liste» (Noah «4a» 07.12.2026): the main button says the next step of the tour; before, the same trip stood on top as a card -->
+                {#if preparing(r)}<PlanNext trip={byId[r.tripId]} race={raceIds.has(r.tripId)} />{/if}
                 <!-- B4: the band above no longer repeats this trip, so its card is the way into Packen -->
-                {#if bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId) && !packCardIds.has(r.tripId)}
+                {#if bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId) && !preparing(r)}
                   <a class="inpm go-pm" href={PACK_HREF} onclick={(e) => (e.preventDefault(), switchTrip(r.tripId, PACK_HREF))} data-in-pack-mode><Backpack size={14} aria-hidden="true" />{t('being packed')} · {t('Open packing')}<ChevronRight size={14} aria-hidden="true" /></a>
                 {/if}
                 <!-- UI-Prüfung T2: the ways of the trip by its phase (Packen, Wetter, Form; after the trip Rückblick, Form) -->
                 {#if r.kind === 'trip' && byId[r.tripId]}
                   <!-- «Touren-Seite klarer» (Noah 25.11.2026 «3a»): a trip with a packing card on top gets no second «Open packing» here -->
-                  {@const hasPm = (bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId)) || packCardIds.has(r.tripId)}
+                  {@const hasPm = (bandRow?.tripId === r.tripId && (!ride || ride.tripId !== r.tripId)) || preparing(r)}
                   <nav class="pways" aria-label="{t('Ways for this trip')}: {r.title}" data-plan-ways>
                     {#each tripWays(byId[r.tripId], today).filter((w) => !(w.key === 'pack' && hasPm)) as w (w.key)}
                       <a class="pway" href={w.href} onclick={w.key === 'pack' ? (e) => (e.preventDefault(), switchTrip(r.tripId, w.href)) : undefined} data-way={w.key}>{t(w.label)}<ChevronRight size={14} aria-hidden="true" /></a>
                     {/each}
                   </nav>
                 {/if}
-              </li>
+              </article>
             {/each}
-          </ul>
+          </div>
           {#if plan.length > PLAN_SHORT}<button type="button" class="btn btn-link more" aria-expanded={planAll} onclick={() => (planAll = !planAll)}>{planAll ? t('Fewer|list') : tn(plan.length, 'All {n} planned trip', 'All {n} planned trips')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
         {:else}
           <p class="noplan" data-no-plan><Calendar size={16} aria-hidden="true" />{t('No trip planned.')} <button type="button" class="btn btn-link" onclick={() => openNew('list')}>{t('New trip')}<ChevronRight size={14} aria-hidden="true" /></button></p>
@@ -1536,7 +1548,41 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   /* Paket D «1b»: on a phone «Schnell starten» sits on the right of the head of «Geplant» (it wraps below on a very narrow phone) */
   @media (max-width: 599px) {
     .sh {
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    /* «Eine Liste» (Noah «4a» 07.12.2026): the count sits beside the heading, and the links fill their row (no half-empty rows on the first screen) */
+    .sh > div:first-child {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 10px;
+    }
+    .ss {
+      margin: 0;
+    }
+    .sha {
+      gap: 0 4px;
+    }
+    .pcards {
+      gap: 8px;
+    }
+    .pc {
+      gap: 4px;
+      padding: 10px 14px;
+    }
+    .plan {
+      margin-bottom: var(--sp-3);
+    }
+    .sha > .btn-link,
+    .sha > span {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .sha > span > .btn-link {
+      display: flex;
+      justify-content: center;
     }
     .qopen {
       flex: none;

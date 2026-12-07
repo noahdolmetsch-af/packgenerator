@@ -30,10 +30,10 @@ test('Touren: the planned trip with a route shows its shape, the one without sho
   await page.goto('./');
   await importAndSettle(page, file);
   await page.goto('./#/trips');
-  const withLine = page.locator('[data-planned] li[data-trip="gtp-mit"]');
+  const withLine = page.locator('[data-planned] article[data-trip="gtp-mit"]');
   await expect(withLine).toBeVisible();
   await expect(withLine.locator('[data-route-shape]')).toHaveCount(1);
   await expect(withLine.locator('[data-route-shape] path')).toHaveAttribute('d', /^M[\d.]+,[\d.]+L/);
-  await expect(page.locator('[data-planned] li[data-trip="gtp-ohne"] [data-route-shape]')).toHaveCount(0);
+  await expect(page.locator('[data-planned] article[data-trip="gtp-ohne"] [data-route-shape]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
