@@ -205,3 +205,40 @@ test('Race planning: keep a state under a name, put it back, rename and delete i
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
+
+test('Race planning: the points Training, Very long days and Night rides show what the real rides say, without a verdict', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page).toHaveURL(/#\/race\/race-sample$/);
+  await page.locator('[data-race-tab="planung"]').click();
+  // without rides the points say nothing about them
+  await expect(page.locator('[data-planung-point="long"]')).toBeVisible();
+  await expect(page.locator('[data-planung-seen]')).toHaveCount(0);
+  // made-up rides written straight into the database: one long ride a week ago, one late evening ride (dark in any season)
+  await page.evaluate(async () => {
+    const db = await new Promise((res) => { const o = indexedDB.open('pack-generator'); o.onsuccess = () => res(o.result); });
+    const put = (store, val) => new Promise((res) => { const p = db.transaction(store, 'readwrite').objectStore(store).put(val); p.onsuccess = () => res(); });
+    const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+    const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await put('rides', { id: 'seen-r1', date: day(ago(7)), km: 142, movingH: 7.5, totalH: 8.5, gainM: 900, source: 'test' });
+    const d = ago(14);
+    const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 22, 0, 0)).toISOString();
+    await put('activities', { id: 'seen-a1', day: day(d), time: '23:00', start, name: 'Abendfahrt Beispiel', type: 'Ride', kind: 'bike', km: 62, hm: 300, movingS: 9000, elapsedS: 10800, trainer: false, commute: false });
+  });
+  await page.reload();
+  await page.locator('[data-race-tab="planung"]').click();
+  await expect(page.locator('[data-planung-point="long"] [data-planung-seen="long"]')).toContainText('142');
+  await expect(page.locator('[data-planung-point="training"] [data-planung-seen="training"]')).toBeVisible();
+  await expect(page.locator('[data-planung-point="nights"] [data-planung-seen="nights"]')).toBeVisible();
+  // it is an observation: the state of the points does not change
+  await expect(page.locator('[data-planung-point="long"]')).toHaveAttribute('data-state', 'open');
+  // the window of the point shows the same line, with its label
+  await page.locator('[data-planung-open="long"]').click();
+  const sheet = page.locator('[data-planung-sheet="long"]');
+  await expect(sheet.locator('[data-planung-seen]')).toContainText(T('From your rides'));
+  await expect(sheet.locator('[data-planung-seen]')).toContainText('142');
+  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over).toBeLessThanOrEqual(1);
+});

@@ -10,10 +10,11 @@
   import { weightByPlace } from '../touren.js';
   import { isConsumable } from '../gear.js';
   import { packSteps } from '../trips.js';
-  import { t, tn, locale, nameOf } from '../i18n.svelte.js';
+  import { t, tn, num, locale, nameOf } from '../i18n.svelte.js';
   import GesamtGewicht from './GesamtGewicht.svelte'; // Gesamtgewicht: only the items, with bags, with bike, with you
   import PasstHier from '../ui/PasstHier.svelte'; // Wegweiser 5: «Fits here» → how sure the weight is
   import { tripFill } from '../einzeln/material.js'; // Einzelidee 24: the content of bottles, gas and boxes apart
+  import { fillByBag } from './auslastung.js'; // «Wie voll?» (Noah 06.12.2026 «1-4a»): the litres of a bag against its size
 
   // v0.106.0 Design-Refresh P5 (T6 «Gewicht nach Taschen»): the same card on Packen, with its own title.
   let { trip, stats, itemsById, title = '', sub = '', onweigh = null } = $props();
@@ -28,8 +29,16 @@
   const bags = $derived(stats?.zones ? Object.fromEntries(packSteps(stats, trip.purpose ?? {}).map((s) => [s.key, s])) : {});
   const name = (key) => (key === 'food' ? t('Food and water') : key === 'body' ? t('On me') : (bags[key]?.title ?? key));
   // UI-Test T7 (G2-08): a place with food or water also says its weight with them, the number of the drawing
+  // the fill of each bag from the litres you typed: «11 of 14 L · 79 %», «at least» when some things have none
+  const fills = $derived(fillByBag(stats, itemsById));
+  const fillText = (key) => {
+    const f = fills[key];
+    if (!f) return '';
+    const base = t('{used} of {cap} L', { used: num(f.need), cap: num(f.cap) });
+    return `${f.exact ? '' : `${t('at least')} `}${base} · ${f.pct} %`;
+  };
   const withFood = (r) => (r.key !== 'food' && w.foodByPlace?.[r.key] ? t('with food and water: {kg}', { kg: `${kgN(r.g + w.foodByPlace[r.key])} kg` }) : '');
-  const rows = $derived(w.rows.filter((r) => r.g > 0 || r.missing).map((r, n) => ({ ...r, c: COLORS[n % COLORS.length], name: name(r.key), sub: [r.key === 'food' || r.key === 'body' ? '' : (bags[r.key]?.sub ?? ''), withFood(r)].filter(Boolean).join(' · ') })));
+  const rows = $derived(w.rows.filter((r) => r.g > 0 || r.missing).map((r, n) => ({ ...r, c: COLORS[n % COLORS.length], name: name(r.key), sub: [r.key === 'food' || r.key === 'body' ? '' : (bags[r.key]?.sub ?? ''), withFood(r)].filter(Boolean).join(' · '), level: fills[r.key]?.level ?? 'ok', fill: r.key === 'food' || r.key === 'body' ? '' : fillText(r.key) })));
 </script>
 
 <section class="wc" aria-labelledby="wc-h">
@@ -40,7 +49,7 @@
     {#if w.total > 0}
       <div class="bar" aria-hidden="true">{#each rows as r (r.key)}{#if r.g}<i style:flex={r.g} style:background={r.c}></i>{/if}{/each}</div>
       <ul class="rows">
-        {#each rows as r (r.key)}<li><span class="dot" style:background={r.c} aria-hidden="true"></span><span class="nm">{r.name}{#if r.sub}<small>{` · ${r.sub}`}</small>{/if}</span><span class="g num">{r.missing && !r.g ? t('not weighed') : `${r.missing ? '~' : ''}${kgN(r.g)} kg`}</span></li>{/each}
+        {#each rows as r (r.key)}<li><span class="dot" style:background={r.c} aria-hidden="true"></span><span class="nm">{r.name}{#if r.sub}<small>{` · ${r.sub}`}</small>{/if}{#if r.fill}<small class="fill" data-weight-fill-text={r.key}>{r.fill}{#if r.level !== 'ok'}<i class="tp-badge" data-weight-fill-level={r.key}>{r.level === 'over' ? t('too full') : t('nearly full')}</i>{/if}</small>{/if}</span><span class="g num">{r.missing && !r.g ? t('not weighed') : `${r.missing ? '~' : ''}${kgN(r.g)} kg`}</span></li>{/each}
       </ul>
     {/if}
     <p class="foot">
@@ -112,6 +121,12 @@
   .nm small {
     color: var(--ink-3);
     font-size: var(--fs-tiny);
+  }
+  .nm small.fill {
+    display: block;
+  }
+  .nm small.fill .tp-badge {
+    margin-left: 6px;
   }
   .g {
     flex: none;

@@ -17,11 +17,11 @@
  * (text and title are English keys for t(); `args` fills the {…} of the text).
  */
 import { filled, setupWeight } from './check-lib.js';
-import { darkRiding, addDay } from './race.js';
+import { darkRiding, addDay, checkpointRows } from './race.js';
 import { biggestGaps } from './files.js';
 import { supplyOf, supplyLimit } from './coming-lib.js';
 import { stepsOf, dueOf, daysTo } from './countdown-lib.js';
-import { WAYS } from './strategy.js';
+import { WAYS, loadedBy } from './strategy.js';
 
 /** The groups in their order (Noah 05.12.2026 «3a»: decide, bike, kit, train and test). */
 export const GROUPS = [
@@ -68,8 +68,21 @@ const cnt = (list, f) => list.filter(f).length;
 
 /**
  * What the race already knows for each point: { state, text, args, due }; no key = nothing known (open, tick by hand).
- * ctx = { trip, stored, bike, items, today } (the race page's own context).
+ * ctx = { trip, stored, bike, items, today } (the race page's own context), plus two things the Planung tab adds:
+ * ctx.wear = wearForTrip(…) rows of the bike (parts that reach the end of their life before or on the race; «Verschleiss»), and
+ * ctx.race + ctx.plan (the checkpoints with their cut-offs against the planned times).
  */
+/** Under this many hours of buffer a cut-off is tight (the same limit the briefing marks). */
+export const CUTOFF_TIGHT_H = 2;
+
+/** The tightest cut-off of the plan: { name, h (buffer, negative = the plan arrives after it) } or null without a cut-off and a plan. */
+export function tightestCutoff(race, plan) {
+  if (!race?.checkpoints?.length || !plan) return null;
+  let min = null;
+  for (const r of checkpointRows(race, plan)) if (r.bufferH != null && (min == null || r.bufferH < min.h)) min = { name: r.name || '', h: Math.round(r.bufferH * 10) / 10 };
+  return min;
+}
+
 export function autoOf(ctx, t = (x) => x) {
   const { trip, stored = {}, bike = null, items = [], today = '' } = ctx;
   const check = stored.check ?? {};
@@ -85,6 +98,12 @@ export function autoOf(ctx, t = (x) => x) {
 
   const own = stored.assume ?? {};
   if (Object.values(own).some((v) => v != null && v !== '')) out.hours = { state: 'done', text: 'Your own numbers are set' };
+  // cut-offs against the plan (Noah 06.12.2026 «1-4a»): the tightest buffer; under CUTOFF_TIGHT_H it is a warning, else it fills an open point
+  const cut = tightestCutoff(ctx.race, ctx.plan);
+  if (cut) {
+    if (cut.h < CUTOFF_TIGHT_H) out.hours = { state: 'warn', text: cut.h < 0 ? 'The plan arrives {h} h after the cut-off at {name}' : 'Tightest cut-off: {name}, {h} h buffer', args: { name: cut.name || '–', h: Math.abs(cut.h) } };
+    else if (!out.hours) out.hours = { state: 'begun', text: 'Cut-offs are fine, tightest buffer {h} h', args: { h: cut.h } };
+  }
 
   if (stored.way) out.sleep = { state: 'done', text: 'Way chosen: {way}', args: { way: t(WAYS.find((x) => x.key === stored.way)?.name ?? stored.way) } };
   else if (filled(check, 'schlaf').done > 0) out.sleep = { state: 'begun', text: 'Variants played through' };
@@ -94,7 +113,13 @@ export function autoOf(ctx, t = (x) => x) {
   else if (sup.state === 'gap') out.food = { state: 'warn', text: 'Gap of {km} km without supply', args: { km: Math.round(sup.km) } };
   else if (sup.state === 'nostops') out.food = { state: 'open', text: 'No stops on the route yet' };
 
-  if (bike) out.bike = { state: 'done', text: 'Your bike: {name}', args: { name: bike.name ?? bike.title ?? '' } };
+  if (bike) {
+    // «Verschleiss» (Noah 06.12.2026 «1-4a»): a part that reaches the end of its life before or on the race turns the point into a hint
+    const wear = Array.isArray(ctx.wear) ? ctx.wear : [];
+    if (wear.length === 1) out.bike = { state: 'warn', text: 'Wear: {name} runs out before or on the race', args: { name: wear[0].name } };
+    else if (wear.length > 1) out.bike = { state: 'warn', text: 'Wear: {n} parts run out before or on the race', args: { n: wear.length } };
+    else out.bike = { state: 'done', text: 'Your bike: {name}', args: { name: bike.name ?? bike.title ?? '' } };
+  }
 
   if (entries.length) {
     out.bags = packed >= entries.length ? { state: 'done', text: '{n} things packed', args: { n: packed } } : { state: 'begun', text: '{a} of {b} things packed', args: { a: packed, b: entries.length } };
@@ -134,16 +159,86 @@ export function autoOf(ctx, t = (x) => x) {
   return out;
 }
 
+/* ---------- 3.1: what your real rides show (observation only, never a judgement) ---------- */
+
+const DAY_MS = 864e5;
+const dayShift = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/** The outdoor bike rides of Strava, the watch and your own entries in one shape: [{ id, day, km, startMs, durS }]. */
+export function ridesSeen(acts = [], rides = []) {
+  const fromActs = (acts ?? [])
+    .filter((a) => (a.kind === 'ride' || a.kind === 'bike') && !a.trainer && a.km > 0 && a.day)
+    .map((a) => {
+      const startMs = typeof a.start === 'string' ? Date.parse(a.start) : NaN;
+      const durS = Number(a.elapsedS ?? a.movingS) || 0;
+      return { id: String(a.id), day: a.day, km: a.km, commute: !!a.commute, startMs: Number.isFinite(startMs) && durS > 0 ? startMs : null, durS };
+    });
+  const own = (rides ?? []).filter((r) => r.km > 0 && r.date).map((r) => ({ id: String(r.id ?? `r-${r.date}`), day: r.date, km: r.km, commute: false, startMs: null, durS: 0 }));
+  return [...fromActs, ...own];
+}
+
+/** The hours of a ride that fall between sunset and the next sunrise (sun(day) → { rise, set } in ms, or null). */
+export function darkHoursOf(ride, sun) {
+  if (!ride.startMs || !(ride.durS > 0) || typeof sun !== 'function') return 0;
+  const end = ride.startMs + ride.durS * 1000;
+  const d0 = new Date(ride.startMs).toISOString().slice(0, 10);
+  let ms = 0;
+  for (const d of [dayShift(d0, -1), d0]) {
+    const a = sun(d);
+    const b = sun(dayShift(d, 1));
+    if (!a || !b) continue;
+    ms += Math.max(0, Math.min(end, b.rise) - Math.max(ride.startMs, a.set));
+  }
+  return ms / 36e5;
+}
+
+/**
+ * What the real rides say about a point, as a quiet line: { [key]: { text, args } }. Observation only: no state, no tick, no verdict.
+ * training: the rides of 40 km and more in the last 8 weeks; long: the longest loaded ride next to the longest planned day;
+ * nights: the rides of the last year that went into the dark (30 min or more; not to work, not on the trainer).
+ */
+export function seenOf(ctx) {
+  const { acts = [], rides = [], trips = [], stored = {}, plan = null, today = '', sun = null } = ctx;
+  const all = ridesSeen(acts, rides);
+  const out = {};
+  if (!all.length) return out;
+
+  if (today) {
+    const from = dayShift(today, -56);
+    const recent = all.filter((r) => r.km >= 40 && r.day >= from && r.day <= today);
+    if (recent.length) {
+      const km = Math.round(recent.reduce((s, r) => s + r.km, 0));
+      out.training = recent.length === 1 ? { text: 'One ride of 40 km or more in the last 8 weeks, {km} km', args: { km } } : { text: '{n} rides of 40 km or more in the last 8 weeks, {km} km in all', args: { n: recent.length, km } };
+    }
+  }
+
+  const isLoaded = loadedBy(trips, stored.loadedIds ?? []);
+  const long = all.filter((r) => r.km >= 40);
+  const loaded = long.filter((r) => isLoaded({ id: r.id, day: r.day }));
+  const planned = Math.round(Math.max(0, ...(plan?.days ?? []).map((d) => Number(d.km) || 0)));
+  const best = (rows) => Math.round(Math.max(...rows.map((r) => r.km)));
+  if (loaded.length) out.long = planned > 0 ? { text: 'Longest loaded ride {km} km, planned {plan} km', args: { km: best(loaded), plan: planned } } : { text: 'Longest loaded ride {km} km', args: { km: best(loaded) } };
+  else if (long.length) out.long = planned > 0 ? { text: 'Longest ride {km} km, planned {plan} km', args: { km: best(long), plan: planned } } : { text: 'Longest ride {km} km', args: { km: best(long) } };
+
+  if (today && typeof sun === 'function') {
+    const from = dayShift(today, -365);
+    const dark = all.filter((r) => !r.commute && r.km >= 20 && r.day >= from && r.day <= today && darkHoursOf(r, sun) >= 0.5);
+    if (dark.length) out.nights = dark.length === 1 ? { text: 'One ride in the dark in the last year' } : { text: '{n} rides in the dark in the last year', args: { n: dark.length } };
+  }
+  return out;
+}
+
 /** The points with their state: your tick beats what the race knows; without both a point is open. */
 export function planungOf(ctx, t = (x) => x) {
   const ticks = ctx.stored?.planung?.ticks ?? {};
   const auto = autoOf(ctx, t);
+  const seen = seenOf(ctx);
   return POINTS.map((p) => {
     const a = auto[p.key] ?? null;
     const ticked = ticks[p.key] === true;
     const state = ticked ? 'done' : (a?.state ?? 'open');
     const r = ctx.stored?.planung?.remind?.[p.key] ?? null;
-    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, remind: r?.day ? r : null };
+    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
   });
 }
 

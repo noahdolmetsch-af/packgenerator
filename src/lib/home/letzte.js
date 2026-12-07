@@ -21,9 +21,19 @@ export function letzte(rows = [], today) {
 const key = (r) => `${r.day} ${r.time ?? ''}`;
 const fin = (v) => (Number.isFinite(v) && v > 0 ? v : null);
 
-/** The time before of the same Strava sport (to look at next to this one), or null. Only Strava rows have a type to compare. */
+const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+
+/**
+ * The time before of the same sport (to look at next to this one), or null. A Strava activity compares with the Strava activity of the same type; a workout
+ * of the watch (Noah «4.3» 06.12.2026) with the workout of the watch of the same type and the same name (Gym stays Gym); a tick has nothing to compare.
+ */
 export function before(rows = [], row) {
-  if (!row || row.fromWatch || row.fromTick || !row.type) return null;
+  if (!row || row.fromTick) return null;
+  if (row.fromWatch) {
+    if (!row.exType) return null;
+    return rows.find((r) => r.fromWatch && same(r.exType, row.exType) && same(r.name, row.name) && r.id !== row.id && key(r) < key(row) && fin(r.movingS)) ?? null;
+  }
+  if (!row.type) return null;
   return rows.find((r) => !r.fromWatch && !r.fromTick && r.type === row.type && r.id !== row.id && key(r) < key(row) && fin(r.movingS)) ?? null;
 }
 
