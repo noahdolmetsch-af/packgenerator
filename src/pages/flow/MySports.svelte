@@ -836,7 +836,8 @@
   }
   .tsl {
     margin: 0;
-    padding: 0 var(--sp-4);
+    /* like .acts: the menu button brings its own space on the right; at 320 px «Bikepacking» needs the 8 px */
+    padding: 0 var(--sp-2) 0 var(--sp-4);
     list-style: none;
   }
   .tsl li {
@@ -852,7 +853,7 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--sp-3);
+    gap: var(--sp-2);
     min-height: var(--row-m);
     color: var(--ink);
     text-decoration: none;
