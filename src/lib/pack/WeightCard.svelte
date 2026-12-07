@@ -12,12 +12,13 @@
   import { packSteps } from '../trips.js';
   import { t, tn, num, locale, nameOf } from '../i18n.svelte.js';
   import GesamtGewicht from './GesamtGewicht.svelte'; // Gesamtgewicht: only the items, with bags, with bike, with you
+  import GewichtsZiel from './GewichtsZiel.svelte'; // «Gewichtsziel» (Noah 06.12.2026 «1.1»): the tour's target, how far over, the heaviest things
   import PasstHier from '../ui/PasstHier.svelte'; // Wegweiser 5: «Fits here» → how sure the weight is
   import { tripFill } from '../einzeln/material.js'; // Einzelidee 24: the content of bottles, gas and boxes apart
   import { fillByBag } from './auslastung.js'; // «Wie voll?» (Noah 06.12.2026 «1-4a»): the litres of a bag against its size
 
   // v0.106.0 Design-Refresh P5 (T6 «Gewicht nach Taschen»): the same card on Packen, with its own title.
-  let { trip, stats, itemsById, title = '', sub = '', onweigh = null } = $props();
+  let { trip, stats, itemsById, title = '', sub = '', onweigh = null, ongoal = null, onlighter = null } = $props();
 
   const COLORS = ['var(--hi)', 'var(--hi-bright)', 'var(--bar)', 'var(--l2)', 'var(--line)', 'var(--l3)', 'var(--l1)'];
   const kgN = (g) => (g / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -58,6 +59,7 @@
       {#if fill.g}<span data-weight-fill>{t('Full: + {kg} kg content (bottles, gas, boxes), not in the total', { kg: kgN(fill.g) })}</span>{/if}
     </p>
     {#if stats}<GesamtGewicht {stats} bike={!Array.isArray(trip?.packs)} {onweigh} />{/if}
+    {#if stats}<GewichtsZiel {trip} {stats} {itemsById} {ongoal} {onlighter} />{/if}
     {#if w.total > 0}<PasstHier place="weight" />{/if}
   </div>
 </section>
