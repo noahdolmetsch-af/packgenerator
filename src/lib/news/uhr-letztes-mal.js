@@ -8,6 +8,7 @@ export default {
   small: [],
   test: [
     'Open Heute: when your newest workout comes from the watch, the card «Last activity» has a line «Last time (…)» with the time and the pulse of the workout of the same kind before.',
+    'Look at the line «Last time»: it names the day of that workout, so you can set the two next to each other.',
   ],
   since: [],
   de: {
@@ -16,5 +17,6 @@ export default {
     'A workout of the watch shows «Last time» with the workout of the same kind before (time and pulse)': 'Ein Training der Uhr zeigt «Letztes Mal» mit dem Training gleicher Art davor (Zeit und Puls)',
     'Heute › Last activity: the line «Last time» under the numbers.': 'Heute › Letzte Aktivität: die Zeile «Letztes Mal» unter den Zahlen.',
     'Open Heute: when your newest workout comes from the watch, the card «Last activity» has a line «Last time (…)» with the time and the pulse of the workout of the same kind before.': 'Öffne Heute: Kommt dein neustes Training von der Uhr, hat die Karte «Letzte Aktivität» eine Zeile «Letztes Mal (…)» mit Zeit und Puls des Trainings gleicher Art davor.',
+    'Look at the line «Last time»: it names the day of that workout, so you can set the two next to each other.': 'Schau dir die Zeile «Letztes Mal» an: Sie nennt den Tag jenes Trainings, so kannst du beide nebeneinander halten.',
   },
 };
