@@ -49,10 +49,11 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 5 · Freigabe und Merge
 
-(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26.)
+(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44.)
 - **Keine Merge-Freigabe, auch nicht für Regel-PRs:** Ein PR geht bei grüner Prüfung und freiem Platz von selbst online; nur «Ändern» von Noah stoppt ihn. Das gilt auch für PRs an `docs/regeln.md`, `CLAUDE.md` und `docs/leitfaden.md`. Nur die Projekt-Anweisung ändert der Koordinator erst nach Noahs Ja.
 - **Kein Steckbrief, kein Warten vor dem Bau** (`docs/decisions/kein-steckbrief.md`).
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
+- **Bilder freigegeben heisst: alles darf online** (Noah 07.12.2026 18:44 «ab sofort darf immer alles online, nachdem ich bilder freigegeben habe», `docs/decisions/bilder-freigabe-alles-online.md`): Hat Noah die Bilder freigegeben, geht der PR ohne weitere Rückfrage online, sobald die Prüfung grün ist. Die Bilder bleiben ohne Antwort weiterhin keine Hürde (siehe oben). Die Daten-Ausnahme unten bleibt, bis Noah sie ausdrücklich aufhebt.
 - **Bild-Regeln:** nur aus der echten gebauten App im App-Design; ein Bildschirm pro Bild, mit Kopf und Leiste; der neue Teil umrahmt; Handy 390, Laptop 1440×800 und Computer 1440×900; Fenster bis unten gescrollt; daneben dasselbe Bild der heutigen Online-Version; vor dem Senden mit impeccable geprüft.
 - **«Was ist neu»-Bilder:** Eine News-Datei mit Zeile an genauer Stelle bringt das Vorher/Nachher-Bild (`npm run news:bilder`) oder sagt mit `ohneBild`, warum keins geht (`docs/decisions/update-bilder-pflicht.md`).
 - **Dauer-Ja für reine Test-Fixes:** Sie gehen bei Grün ohne Karte online. Ein Fix, der auch Code oder Daten ändert, ist kein reiner Test-Fix.
