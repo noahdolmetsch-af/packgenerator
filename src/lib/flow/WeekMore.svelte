@@ -85,7 +85,7 @@
           <span class="d num"><Arrow size={14} aria-hidden="true" />{diffText(b)}</span>
           <ol class="mini" aria-label={t('Per day')}>
             {#each b.days as d (d.day)}
-              <li><span class="n num">{d.v == null ? '·' : b.key === 'sleep' ? hmm(d.v * 60) : b.key === 'steps' ? `${num(d.v >= 10000 ? Math.round(d.v / 1000) : Math.round(d.v / 100) / 10)}k` : num(Math.round(d.v))}</span><i style:height="{d.v ? Math.max(4, (d.v / max) * 28) : 2}px" class:none={d.v == null}></i><span class="w">{wd(d.day)}</span></li>
+              <li><span class="n num">{d.v == null ? '·' : b.key === 'sleep' ? num(Math.round(d.v / 6) / 10) : b.key === 'steps' ? `${num(d.v >= 10000 ? Math.round(d.v / 1000) : Math.round(d.v / 100) / 10)}k` : num(Math.round(d.v))}</span><i style:height="{d.v ? Math.max(4, (d.v / max) * 28) : 2}px" class:none={d.v == null}></i><span class="w">{wd(d.day)}</span></li>
             {/each}
           </ol>
           <span class="s">{t(NOTE[b.how])} · {t('{n} days with a value', { n: b.n })}</span>

@@ -15,10 +15,7 @@ import { settle } from '../settle.js';
 import { mondayOf, addDays, first, minsOf, zahlenWaechter } from './zahlen-lib.js';
 
 /** Bekannte, noch offene Widersprüche: Schlüssel → Grund (und wer ihn behebt). Leer = alles muss stimmen. */
-const TOUR = 'Tourenbuch zählt alle Jahre, Touren und Rückblick die letzten 12 Monate, und keine Seite sagt es (Fund B2, Touren- und Auswerten-Thread); der Reparatur-PR macht den Zeitraum gleich oder nennt ihn im Text und passt diese Prüfung auf «gleicher Zeitraum» an (nicht lockern)';
 const KNOWN = {
-  'touren-warten-tourenbuch': TOUR,
-  'touren-bewertet-tourenbuch': TOUR,
   'hfv-anteil': 'Heute zählt über die letzten 12 Monate und zeigt höchstens 99, Auswerten über alle Tage (Fund B3, Heute- und Auswerten-Thread); Eintrag streichen, sobald beide dasselbe Fenster meinen',
   'schlaf-minuten': 'Heute («Dein Körper») zeigt den Schlaf auf 5 Minuten gerundet, Auswerten auf die Minute (Fund B3, Heute-Thread); Eintrag streichen, sobald beide gleich zeigen',
 };
@@ -193,9 +190,11 @@ test('Zahlen-Waechter: Touren zaehlen wartet-auf-Rueckblick und bewertet ueberal
   info.annotations.push({ type: 'vorher', description: JSON.stringify(before.out) }, { type: 'nachher', description: JSON.stringify(after.out) });
   // von Hand: drei geplante Touren mit vergangenem Datum in den letzten zwölf Monaten warten auf ihren Rückblick: jede Seite mit Zeitraum «12 Monate» zählt +3
   same('touren-warten-alle', 'Touren, die auf den Rückblick warten (drei neue in den letzten 12 Monaten)', { 'von Hand: +3': 3, Touren: d(WAIT), 'Rückblick «Abgeschlossen»': d('Rückblick «Abgeschlossen»'), 'Vergangene Touren «ohne Rückblick»': d('Vergangene Touren «ohne Rückblick»') });
-  // Tourenbuch und Touren sagen beide «wartet auf den Rückblick», das Tourenbuch zählt alle Jahre, Touren die letzten 12 Monate: zwei Zahlen, kein Zeitraum dabei (Fund B2: 8 gegen 9)
-  same('touren-warten-tourenbuch', 'Touren, die auf den Rückblick warten (Touren, 12 Monate, gegen Tourenbuch, alle Jahre)', { 'Touren': after.out[WAIT], 'Tourenbuch «Rückblicke fehlen»': after.out['Tourenbuch «Rückblicke fehlen»'] });
-  same('touren-bewertet-tourenbuch', 'Bewertete Touren (Rückblick, 12 Monate, gegen Tourenbuch, alle Jahre)', { 'Rückblick «Bewertet»': after.out['Rückblick «Bewertet»'], 'Tourenbuch «Bewertet»': after.out['Tourenbuch «Bewertet»'] });
+  // Tourenbuch zaehlt alle Jahre, Touren und Rueckblick die letzten 12 Monate (Noah «1a» 07.12.2026): beide Zeitraeume sind verschieden und die Seite nennt ihren.
+  // Eine Zahl ohne Zeitraum waere der Fund; darum: das Tourenbuch sagt «in allen Jahren», und seine Zahlen sind nie kleiner als die der 12 Monate.
+  expect(after.log, 'Tourenbuch nennt den Zeitraum seiner Zahlen').toMatch(/\d+ Einträge? in allen Jahren/);
+  expect(after.out['Tourenbuch «Rückblicke fehlen»'], 'Tourenbuch (alle Jahre) zaehlt mindestens so viele wartende Touren wie Touren (12 Monate)').toBeGreaterThanOrEqual(after.out[WAIT]);
+  expect(after.out['Tourenbuch «Bewertet»'], 'Tourenbuch (alle Jahre) zaehlt mindestens so viele bewertete Touren wie der Rueckblick (12 Monate)').toBeGreaterThanOrEqual(after.out['Rückblick «Bewertet»']);
   expect(errors).toEqual([]);
 });
 
