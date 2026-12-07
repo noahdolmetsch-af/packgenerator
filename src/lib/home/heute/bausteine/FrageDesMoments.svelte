@@ -3,7 +3,8 @@
   // answered with one tap and saved at once: morning sleep and battery, evening mood and satisfaction (rules in lib/abfragen/kern.js).
   // The window of the round stays («Weitere Fragen»). Everything is a suggestion: «Heute nicht» puts the questions away for today.
   export const slot = 'gruss';
-  export const order = 3;
+  // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026): above «Letzte Aktivität» (order 2), so it is never pushed down by that card
+  export const order = 1;
   export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
 </script>
 
@@ -128,7 +129,9 @@
     }
     saveSnooze(sn);
   }
-  const thin = $derived(phone.matches && !!cur && !changing && !unfolded);
+  // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026, changes «Design-Potenzial» 05.12.2026 «a»): the question stands OPEN as long as nothing of this part is
+  // answered; once one is answered (or put away) the rest is the thin line again, so «Heute abhaken» still fits on the first screen
+  const thin = $derived(phone.matches && !!cur && !changing && !unfolded && done.length > 0);
   const partName = $derived(m?.part === 'evening' ? t('Evening question|moment') : t('Morning question|moment'));
   // Fragen an dich selbst: ein Weg (Noah 01.12.2026 «1-9», Punkt 7): «More questions» is the ONE door to the long round on Heute: a quiet line under the open question and after the last answer. When the strip
   // itself is away («Not today», or its questions are switched off), the same line stands alone during the day (after midnight there is nothing).
