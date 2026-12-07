@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from './ui/KlappZeile.svelte';
   import { tidyData } from './tidy.js';
   import { plainError } from './clear/errors.js'; // Paket Q #127: plain words instead of technical text
   import { isLocked, unlockBackup, lockPassword } from './backupcrypt.js';
@@ -550,7 +551,7 @@
           <label class="btn">{t('Import backup')}<input bind:this={fileEl} type="file" onchange={pickFile} hidden data-backup-file /></label>
         </div>
         <details class="howfold" data-backup-steps>
-        <summary>{t('How it works, computer and phone')}</summary>
+        <KlappZeile>{t('How it works, computer and phone')}</KlappZeile>
         <ol class="ich-help steps">
           <li>{t('On the device with the newest data: tap «Save backup». The file lands in «Downloads».')}</li>
           <li>{t('Send the file to yourself (mail, chat, cloud folder).')}</li>
@@ -779,13 +780,6 @@
 </div>
 
 <style>
-  .howfold summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
-  }
   .light {
     min-height: var(--row);
   }

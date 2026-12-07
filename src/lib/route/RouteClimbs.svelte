@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Tour planen mit GPX» (Noah 20.10.2026 «3a und b»: «beim Planen einer Tour mit einer GPX-File … ein
    * schönes Höhenprofil sehe und alle Anstiege einzeln ansehen kann … gezielt auf paar hundert Meter
@@ -160,7 +161,7 @@
       {/if}
 
       <details class="rcl-ctl">
-        <summary>{t('Minimum and order')}</summary>
+        <KlappZeile>{t('Minimum and order')}</KlappZeile>
         <span class="rcl-lab" id="rcl-min-{trip.id}">{t('Climbs from')}</span>
         <div class="rcl-chips" role="group" aria-labelledby="rcl-min-{trip.id}">
           {#each PLAN_MIN_GAINS as g (g)}
@@ -307,13 +308,6 @@
     gap: 6px;
     color: var(--ink-2);
     font-size: var(--fs-small);
-  }
-  .rcl-ctl summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
-    cursor: pointer;
   }
   .rcl-ctl[open] {
     padding-bottom: 6px;

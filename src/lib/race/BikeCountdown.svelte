@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Velo-Countdown» (Noah 27.10.2026, idea 3 of the ultra analysis): on the page «Rennen detailliert planen»,
    * what to do with the bike 6, 5, 4 … weeks before this race, with its day and a tick. Your own list per
@@ -82,7 +83,7 @@
     </div>
   {/if}
   <details class="bc-more">
-    <summary data-countdown-edit>{t('Change the steps')}</summary>
+    <KlappZeile data-countdown-edit>{t('Change the steps')}</KlappZeile>
     <EditList {rows} onchange={save} label={t('Step')} addLabel={t('Add')} placeholder={t('e.g. Bring the bike to the shop')} name={t('Step')} testid="countdown" blank={{ weeks: 3, done: false }}>
       {#snippet sub(r)}
         <small class="bc-when">{tn(r.weeks, '{n} week before', '{n} weeks before')}</small>
@@ -356,12 +357,5 @@
   .bc-cb:focus-visible {
     outline: var(--focus-ring);
     outline-offset: 2px;
-  }
-  .bc-more summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
   }
 </style>

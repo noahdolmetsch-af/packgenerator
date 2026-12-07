@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import Lead from '../lib/ui/Lead.svelte';
   /**
    * «Packliste aufräumen» (Noah 21.10.2026 «5a»): Bausteine › Packliste aufräumen (#/blocks/aufraeumen).
@@ -136,7 +137,7 @@
       {@render picker('std', plan.std, (id) => (plan.std = add(plan.std, id, 'std')))}
       {#if left.length}
         <details class="fold" data-tidy="left">
-          <summary>{tn(left.length, 'No longer always with you: {n} thing', 'No longer always with you: {n} things')}</summary>
+          <KlappZeile>{tn(left.length, 'No longer always with you: {n} thing', 'No longer always with you: {n} things')}</KlappZeile>
           <p class="small">{t('They stay in Gear and in their other building blocks. Tap one to keep it always with you.')}</p>
           <ul class="hits">
             {#each left as i (i.id)}
@@ -333,13 +334,6 @@
     gap: 8px;
     padding-top: 10px;
     border-top: 1px solid var(--line);
-  }
-  .fold summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink-2);
   }
   .foot {
     display: flex;

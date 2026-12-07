@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * Paket P «Was mir gut tut» (Noah 19.10.2026, plan-wuensche P): Ich › Was mir gut tut (#/me/wohl).
    * What makes your good days, read from the one history, the ride ledger and Fitbit. Observation only:
@@ -430,7 +431,7 @@
               <span class="sm"><b>{routineName(c.item)}</b>
                 {#if c.withScore != null}<small>{c.carries ? t('carries your good days: {a} instead of {b}', { a: f1(c.withScore), b: f1(c.without) }) : t('day score {a} with it, {b} without', { a: f1(c.withScore), b: f1(c.without) })}</small>{/if}
                 {#if c.felt.n}<small data-felt-n={c.felt.n}>{c.felt.little ? t('did you good {yes} of {n} times, a little {little}×', { yes: c.felt.yes, n: c.felt.n, little: c.felt.little }) : t('did you good {yes} of {n} times', { yes: c.felt.yes, n: c.felt.n })}</small>{/if}
-                {#if c.withScore != null}<details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('From your ticks on Heute and your day score: {a} days with it, {b} days without it; «Did it do you good?» you answered {n} times.', { a: c.nWith, b: c.nWithout, n: c.felt.n })}</p></details>{/if}
+                {#if c.withScore != null}<details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('From your ticks on Heute and your day score: {a} days with it, {b} days without it; «Did it do you good?» you answered {n} times.', { a: c.nWith, b: c.nWithout, n: c.felt.n })}</p></details>{/if}
               </span>
             </li>
           {:else}
@@ -447,7 +448,7 @@
               <li class="srow wl-row">
                 <span class="sib ok"><HeartHandshake size={20} aria-hidden="true" /></span>
                 <span class="sm"><b>{t('Days with {fact}: {a} instead of {b}', { fact: fact(h.key), a: f1(h.with), b: f1(h.without) })}</b>
-                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('From {n} days with a day score: {a} days with it, mean {x}; {b} days without it, mean {y}. Sources: {src}.', { n: h.nWith + h.nWithout, a: h.nWith, x: f1(h.with), b: h.nWithout, y: f1(h.without), src: srcOf([h.key]) })}</p></details>
+                  <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('From {n} days with a day score: {a} days with it, mean {x}; {b} days without it, mean {y}. Sources: {src}.', { n: h.nWith + h.nWithout, a: h.nWith, x: f1(h.with), b: h.nWithout, y: f1(h.without), src: srcOf([h.key]) })}</p></details>
                 </span>
               </li>
             {/each}
@@ -463,7 +464,7 @@
               <li class="srow wl-row">
                 <span class="sib plan"><Puzzle size={20} aria-hidden="true" /></span>
                 <span class="sm"><b>{t('{a} + {b}: {x} instead of {y}', { a: fact(c.keys[0]), b: fact(c.keys[1]), x: f1(c.both), y: f1(c.rest) })}</b>
-                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('{a} days with both, mean {x}; {b} days with one or none, mean {y}. Only shown when both together are better than each alone. Sources: {src}.', { a: c.nBoth, x: f1(c.both), b: c.nRest, y: f1(c.rest), src: srcOf(c.keys) })}</p></details>
+                  <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('{a} days with both, mean {x}; {b} days with one or none, mean {y}. Only shown when both together are better than each alone. Sources: {src}.', { a: c.nBoth, x: f1(c.both), b: c.nRest, y: f1(c.rest), src: srcOf(c.keys) })}</p></details>
                 </span>
               </li>
             {/each}
@@ -479,7 +480,7 @@
               <li class="srow wl-row">
                 <span class="sib info"><Gauge size={20} aria-hidden="true" /></span>
                 <span class="sm"><b>{t(z.label)}: {t(z.best.label)}</b><small>{t('mean {x} on {n} days, all days {y}', { x: f1(z.best.mean), n: z.best.n, y: f1(z.overall) })}</small>
-                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{z.all.map((a) => `${t(a.label)}: ${f1(a.mean)} (${tn(a.n, '{n} day', '{n} days')})`).join(' · ')}</p></details>
+                  <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{z.all.map((a) => `${t(a.label)}: ${f1(a.mean)} (${tn(a.n, '{n} day', '{n} days')})`).join(' · ')}</p></details>
                 </span>
               </li>
             {/each}
@@ -495,7 +496,7 @@
             {#each drain as d (d.key)}
               <!-- 21.11.2026: a div, not a p: a <details> inside a <p> makes the browser close the <p> early, the page's own structure then no longer fits and the page crashed («Illegal invocation») for everyone who switched «Show energy drains» on -->
               <div class="wl-line"><BatteryLow size={20} aria-hidden="true" /><span><b>{t('Days with {fact}: {a} instead of {b}', { fact: fact(d.key), a: f1(d.with), b: f1(d.without) })}</b>
-                <details class="wl-how"><summary>{t('How does the app know?')}</summary><span>{t('{a} days with it, {b} without. Sources: {src}.', { a: d.nWith, b: d.nWithout, src: srcOf([d.key]) })}</span></details></span></div>
+                <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><span>{t('{a} days with it, {b} without. Sources: {src}.', { a: d.nWith, b: d.nWithout, src: srcOf([d.key]) })}</span></details></span></div>
             {:else}
               <p class="muted">{t('No clear energy drain in your days. That is fine too.')}</p>
             {/each}
@@ -550,7 +551,7 @@
           <div class="card wl-box" data-wohl-weather>
             {#if wxRes.best}
               <p class="wl-big"><Sun size={20} aria-hidden="true" /><b>{t('Your best days: {group} ({x} instead of {y})', { group: t(WX_LABEL[wxRes.best.key]), x: f1(wxRes.best.mean), y: f1(wxRes.all) })}</b></p>
-              <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{wxRes.groups.map((g) => `${t(g.label)}: ${f1(g.mean)} (${tn(g.n, '{n} day', '{n} days')})`).join(' · ')}. {t('Weather: Open-Meteo for your home place, else your evening answer.')}</p></details>
+              <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{wxRes.groups.map((g) => `${t(g.label)}: ${f1(g.mean)} (${tn(g.n, '{n} day', '{n} days')})`).join(' · ')}. {t('Weather: Open-Meteo for your home place, else your evening answer.')}</p></details>
             {/if}
           </div>
         </Section>
@@ -598,7 +599,7 @@
                 <div class="wl-done" data-exp-done={r.x.id}>
                   <p><b>{expName(r.x)}</b> · <span class="muted">{t('ended')}</span></p>
                   <p>{diffText(r.s)}</p>
-                  <details class="wl-how"><summary>{t('How does the app know?')}</summary><p>{t('{a} days of the experiment with a day score, {b} days before it with the same length. Ticks: {k}. Only an observation: many things change a day.', { a: r.s.during.n, b: r.s.before.n, k: r.s.ticks })}</p></details>
+                  <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('{a} days of the experiment with a day score, {b} days before it with the same length. Ticks: {k}. Only an observation: many things change a day.', { a: r.s.during.n, b: r.s.before.n, k: r.s.ticks })}</p></details>
                   <button type="button" class="btn ic" aria-label={t('Delete «{name}»', { name: expName(r.x) })} onclick={() => expSave((l) => dropExperiment(l, r.x.id), t('«{name}» removed.', { name: expName(r.x) }))}><Trash2 size={16} aria-hidden="true" /></button>
                 </div>
               {/each}
@@ -871,19 +872,7 @@
     overflow-wrap: break-word;
     gap: 2px;
   }
-  .wl-how summary {
-    cursor: pointer;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    min-height: 32px;
-    display: flex;
-    align-items: center;
-  }
-  @media (pointer: coarse) {
-    .wl-how summary {
-      min-height: var(--tap); /* a finger needs the full height on a phone (Noah 05.12.2026) */
-    }
-  }
+  
   .wl-how p,
   .wl-how span {
     margin: 4px 0 0;

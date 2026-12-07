@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Touren c 65 «Unnötig oder schlecht verstaut»: the look back tells «I did not need it» (the chips above) from
    * «I needed it, but it was hard to reach». A fold under the chips: one chip per used item; a tap marks it
@@ -21,7 +22,7 @@
 
 {#if used.length}
   <details class="reach" open={reach.size > 0} data-debrief-reach>
-    <summary><Hand size={16} aria-hidden="true" /><span>{t('Needed, but hard to reach?')}</span>{#if reach.size}<small class="num">{tn(reach.size, '{n} marked', '{n} marked')}</small>{/if}</summary>
+    <KlappZeile><Hand size={16} aria-hidden="true" /><span>{t('Needed, but hard to reach?')}</span>{#if reach.size}<small class="num">{tn(reach.size, '{n} marked', '{n} marked')}</small>{/if}</KlappZeile>
     <p class="tp-small tp-muted">{t('Not the same as «not needed»: tap what you used but had to dig for. Next time the app suggests packing it within reach.')}</p>
     <div class="rchips">
       {#each used as { e, item } (e.itemId)}
@@ -36,19 +37,6 @@
     margin-top: 12px;
     border-top: 1px solid var(--line);
     padding-top: 10px;
-  }
-  .reach summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    min-height: 40px;
-    font-weight: 600;
-  }
-  .reach summary small {
-    margin-left: auto;
-    font-weight: 400;
-    color: var(--ink-2);
   }
   .reach p {
     margin: 4px 0 8px;

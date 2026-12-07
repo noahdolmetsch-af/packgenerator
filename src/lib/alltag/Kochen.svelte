@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Kochen» (Noah 28.10.2026 «1b 2a 3a 4a 5a», thread «Einfache Kochrezepte»): Ich › Alltag › Kochen
    * (#/me/alltag/kochen). The app's own very simple recipes and your own ones from Freie Zeit, by meal.
@@ -269,7 +270,7 @@
     <p class="fz-note">{t('Your own recipes from Free time › My collections show here too.')} <a href={ownHref} data-ko-own-link>{t('Write a recipe')}</a></p>
     {#if hidden.length}
       <details class="fz-box" data-ko-hidden>
-        <summary>{tn(hidden.length, 'Hidden ({n})', 'Hidden ({n})')}</summary>
+        <KlappZeile>{tn(hidden.length, 'Hidden ({n})', 'Hidden ({n})')}</KlappZeile>
         <ul class="fz-list">
           {#each hidden as x (x.id)}
             <li class="fz-row"><span class="fz-row-main"><b>{t(x.title)}</b></span><button type="button" class="btn sm" onclick={() => unhide(x)} data-ko-unhide={x.id}><Eye size={16} aria-hidden="true" />{t('Show again')}</button></li>
@@ -278,7 +279,7 @@
       </details>
     {/if}
     <details class="fz-box" data-ko-groups>
-      <summary>{t('Groups')}<small class="fz-note ko-count">{tn(groups.length, '{n} group', '{n} groups')}</small></summary>
+      <KlappZeile>{t('Groups')}<small class="fz-note ko-count">{tn(groups.length, '{n} group', '{n} groups')}</small></KlappZeile>
       <p class="fz-note">{t('Rename, sort or delete the groups, or add your own. A deleted group never deletes its recipes.')}</p>
       {#if groups.length}
         <ul class="fz-list" use:sortable={{ onmove: (from, to) => save((p) => moveGroup(p, groups[from].id, to)) }}>
@@ -435,12 +436,5 @@
   .ko-count {
     margin-left: 8px;
     font-weight: 400;
-  }
-  details summary {
-    cursor: pointer;
-    font-weight: 600;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
   }
 </style>

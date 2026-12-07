@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   /**
    * v0.86.0 «Meditation einfach» (mockup C, Noah «1-5 a» 11.10.2026): «Mehr» of the meditation page,
    * #/flow/act/meditation/mehr. Everything rare in one place, folded: one 60 px row per topic (symbol,
@@ -259,10 +260,10 @@
    <div class="lay">
     <div class="card folds">
       {#snippet head(title, sum)}
-        <summary>
+        <KlappZeile>
           <span class="rt"><b>{title}</b> <small>{sum}</small></span>
           <span class="tri" aria-hidden="true"></span>
-        </summary>
+        </KlappZeile>
       {/snippet}
 
       <details data-fold="templates">
@@ -541,18 +542,6 @@
   details + details {
     border-top: 1px solid var(--line);
   }
-  summary {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    min-height: var(--row-m);
-    padding: var(--sp-2) 0;
-    cursor: pointer;
-    list-style: none;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
   .tri {
     flex: none;
     width: 0;
@@ -561,9 +550,6 @@
     border-bottom: 5px solid transparent;
     border-left: 7px solid var(--ink-2);
     transition: transform 0.15s;
-  }
-  details[open] > summary .tri {
-    transform: rotate(90deg);
   }
   .rt {
     flex: 1;

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * Paket Y «Wetter-Kern» (#/wetter, #/wetter?trip=<id>; Noah 20.10.2026 «1-5a», «1-8 alle», «1a»): one page
    * for the weather of one place (home, a trip's start, or a place you search), from the one core
@@ -323,7 +324,7 @@
   <LakeCard headingLevel={2} />
   <!-- Wetterseite aufräumen (Noah 23.11.2026): pollen and ozone are closed until you want them -->
   <details class="card wx-fold" data-wx-air-fold>
-    <summary>{t('Ozone and pollen')}</summary>
+    <KlappZeile>{t('Ozone and pollen')}</KlappZeile>
     <AirCard headingLevel={3} bare />
   </details>
   {/if}
@@ -498,14 +499,6 @@
   }
   .wx-fold {
     padding: 0 12px;
-  }
-  .wx-fold > summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-size: var(--fs-sub);
-    font-weight: 600;
   }
   .wx-h {
     margin: 0;

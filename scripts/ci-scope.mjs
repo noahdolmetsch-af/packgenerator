@@ -234,6 +234,12 @@ export function quickStage(files, map = null, all = allSpecFiles(), max = SMALL_
  */
 export const SHARED_PARTS = [
   {
+    // «Zugeklappte Zeilen mit Pfeil» (Noah «Freigeben» 07.12.2026, B-01): the one folded row of the app; a change runs the Klappzeilen-Wächter
+    name: 'klappzeile',
+    files: [/^src\/lib\/ui\/KlappZeile\.svelte$/],
+    probe: /klappzeilen/i,
+  },
+  {
     name: 'nav',
     files: [
       /^src\/lib\/nav\/(?:SideBar|PlaceTabs|PlaceBar|PlaceIcon|MiniBar|TabTitle|SkipLink|MeButton|HelpButton)\.svelte$/,

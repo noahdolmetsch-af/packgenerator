@@ -1,4 +1,5 @@
 <script module>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   // A note that is open when the page is drawn again stays open: App.svelte draws a page again when the changed lists
   // arrive (listsReady) or another trip is chosen. The address «?open=» is cleared at the first drawing, so the new one
   // takes the note from here.
@@ -485,7 +486,7 @@
       {/if}
 
       <details class="ich-sec tplman" data-template-list>
-        <summary><LayoutTemplate size={16} aria-hidden="true" /> {t('Templates')} <small class="n num">{tpls.length}</small></summary>
+        <KlappZeile><LayoutTemplate size={16} aria-hidden="true" /> {t('Templates')} <small class="n num">{tpls.length}</small></KlappZeile>
         <ul class="card ich-list">
           {#each tpls as x (x.key)}
             <li class="tplrow">
@@ -661,14 +662,6 @@
     align-items: center;
     gap: 6px;
     margin: 6px 0 0;
-  }
-  .tplman summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--tap);
-    cursor: pointer;
-    font-weight: 600;
   }
   .tplrow {
     display: flex;

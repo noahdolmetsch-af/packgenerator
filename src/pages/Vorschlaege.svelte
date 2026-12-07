@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Tourenvorschläge» (Noah 05.11.2026 «a b, Mockup ja», «1a 2a 3a»), Touren › Träume › Tourenvorschläge (#/trips/vorschlaege).
    * 100 mountain bike tours from the official network «Mountainbikeland Schweiz» (swisstopo, SchweizMobil), nearest first,
@@ -743,7 +744,7 @@
 
     <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
       <details class="card pad whybox" open>
-        <summary id="vs-why">{t('Why this suggestion?')}</summary>
+        <KlappZeile id="vs-why">{t('Why this suggestion?')}</KlappZeile>
         <ul>
           {#each why as r (r.k)}
             {@const Icon = toneIcon(r)}
@@ -751,7 +752,7 @@
           {/each}
         </ul>
         <details class="lines" data-vs-lines>
-          <summary>{t('Choose the lines')}</summary>
+          <KlappZeile>{t('Choose the lines')}</KlappZeile>
           <div class="vslrow">
             {#each WHY_KEYS as k (k)}
               <label class="lchk"><input type="checkbox" checked={!whyOff.includes(k)} onchange={() => toggleWhy(k)} data-vs-line={k} />{t(WHY_NAME[k])}</label>
@@ -842,7 +843,7 @@
         {/each}
         <span class="hint num" data-vs-goal>{goal.on ? t('Goal for {month}: {done} of {n} tours with over {pct} % new', { month: monthName, done: doneIn(goal, thisMonth), n: goal.n, pct: goal.pct }) : t('The goal of the month is off.')}</span>
         <details class="goalbox" data-vs-goal-edit>
-          <summary>{t('Change goal')}</summary>
+          <KlappZeile>{t('Change goal')}</KlappZeile>
           <div class="grp" role="group" aria-label={t('Tours per month')}>
             <span class="gl">{t('Tours per month')}</span>
             {#each GOAL_NS as n (n)}<button type="button" class="chip" aria-pressed={goal.n === n} data-vs-goal-n={n} onclick={() => saveGoal({ ...goal, n })}>{n}</button>{/each}
@@ -1087,7 +1088,6 @@
   .cacts { display: flex; gap: var(--sp-2); align-items: center; }
   .cacts .grow { flex: 1; justify-content: center; min-height: var(--tap-m); }
   .goalbox { flex-basis: 100%; }
-  .goalbox summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
   .goalbox .grp { margin-bottom: var(--sp-2); }
   .neu { display: grid; gap: var(--sp-2); }
   .neu p { display: flex; gap: 6px; align-items: flex-start; margin: 0; }
@@ -1120,12 +1120,10 @@
   .warn :global(svg) { flex: none; color: var(--bad); margin-top: 2px; }
   .warn p { margin: 2px 0 0; }
   .whybox ul { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: 6px; }
-  .whybox summary { font-weight: 700; cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
   .whybox li { display: flex; gap: 8px; align-items: flex-start; }
   .whybox li :global(svg) { flex: none; margin-top: 3px; color: var(--ok, var(--accent)); }
   .whybox li.bad :global(svg) { color: var(--bad); }
   .lines { margin-top: var(--sp-2); }
-  .lines summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
   .vslrow { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .lchk { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp-3) 0; }

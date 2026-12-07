@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket G «Ozon und Pollen» (Noah 19.10.2026 «3a»): today and tomorrow at the home place, from
    * Open-Meteo's free air-quality service. Says plainly when ozone is high or a chosen pollen is strong;
@@ -94,7 +95,7 @@
   {/if}
   {#if home}
     <details class="ai-set">
-      <summary>{t('Which values count')}</summary>
+      <KlappZeile>{t('Which values count')}</KlappZeile>
       <label class="ai-row"><input type="checkbox" checked={st?.prefs.ozone} onchange={(e) => setOzone(e.currentTarget.checked)} />{t('Ozone')}</label>
       {#each POLLEN as p (p.key)}
         <label class="ai-row"><input type="checkbox" checked={st?.prefs.pollen.includes(p.key)} onchange={(e) => setPollen(p.key, e.currentTarget.checked)} />{nameOf(p.key)}</label>
@@ -124,8 +125,6 @@
   .ai-ok { color: var(--ink-2); }
   .ai-hi { color: var(--warn); }
   .ai-quiet { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
-  .ai-set summary { cursor: pointer; color: var(--ink-2); font-size: var(--fs-small); min-height: var(--tap); display: flex; align-items: center; }
-  .ai-set summary:focus-visible { outline: var(--focus-ring); }
   .ai-row { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); font-size: var(--fs-small); }
   .ai-src { margin: 0; font-size: var(--fs-tiny); color: var(--ink-3); }
   .ai-line {
