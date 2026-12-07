@@ -108,6 +108,7 @@ test('Woche: the window «in die Woche legen» fits phone 320, phone 390 and the
     const sheet = page.locator('[data-plan-sheet]');
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('[data-plan-full]')).toBeVisible();
+    await sheet.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})))); // the window slides in from below: measure when it stands still
     const b = await sheet.boundingBox();
     expect(b.x, `window at ${w}x${h}`).toBeGreaterThanOrEqual(-0.5);
     expect(b.y).toBeGreaterThanOrEqual(-0.5);

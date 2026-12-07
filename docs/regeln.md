@@ -49,11 +49,12 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 5 · Freigabe und Merge
 
-(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44.)
+(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44; Noah «2a» 07.12.2026 23:12.)
 - **Keine Merge-Freigabe, auch nicht für Regel-PRs:** Ein PR geht bei grüner Prüfung und freiem Platz von selbst online; nur «Ändern» von Noah stoppt ihn. Das gilt auch für PRs an `docs/regeln.md`, `CLAUDE.md` und `docs/leitfaden.md`. Nur die Projekt-Anweisung ändert der Koordinator erst nach Noahs Ja.
 - **Kein Steckbrief, kein Warten vor dem Bau** (`docs/decisions/kein-steckbrief.md`).
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
 - **Bilder freigegeben heisst: alles darf online** (Noah 07.12.2026 18:44, `docs/decisions/bilder-freigabe-alles-online.md`): Hat Noah die Bilder freigegeben, geht der PR ohne weitere Rückfrage online, sobald die Prüfung grün ist. Die Daten-Ausnahme unten bleibt.
+- **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`): Schreibt Noah im Thread, dass er die Bilder freigibt, gilt das zugleich als «ok» für diesen PR; er muss nicht noch «ok NNNN» schreiben. Der Bündler setzt das Label `ok` dann selbst.
 - **Bild-Regeln:** nur aus der echten gebauten App im App-Design; ein Bildschirm pro Bild, mit Kopf und Leiste; der neue Teil umrahmt; Handy 390, Laptop 1440×800 und Computer 1440×900; Fenster bis unten gescrollt; daneben dasselbe Bild der heutigen Online-Version; vor dem Senden mit impeccable geprüft.
 - **«Was ist neu»-Bilder:** Eine News-Datei mit Zeile an genauer Stelle bringt das Vorher/Nachher-Bild (`npm run news:bilder`) oder sagt mit `ohneBild`, warum keins geht (`docs/decisions/update-bilder-pflicht.md`).
 - **Dauer-Ja für reine Test-Fixes:** Sie gehen bei Grün ohne Karte online. Ein Fix, der auch Code oder Daten ändert, ist kein reiner Test-Fix.
@@ -71,17 +72,18 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 7 · Tests
 
-(Noah 11.10.2026; Noah «1-8» 26.11.2026; Noah «ja» und «a und b» 24.11.2026 23:38 und 23:40; Noah «a» 03.12.2026 06:53; Noah 05.12.2026 17:34; Noah «1a 2a 3a» 05.12.2026 18:46; Noah «ja» 06.12.2026 (Zahlen); Noah «1a» 07.12.2026 (kleine PRs); Wortlaut je Regel in `docs/decisions/`.)
+(Noah 11.10.2026; Noah «1-8» 26.11.2026; Noah «ja» und «a und b» 24.11.2026 23:38 und 23:40; Noah «a» 03.12.2026 06:53; Noah 05.12.2026 17:34; Noah «1a 2a 3a» 05.12.2026 18:46; Noah «ja» 06.12.2026 (Zahlen); Noah «1a» 07.12.2026 23:12; Wortlaut je Regel in `docs/decisions/`.)
 - **Lokal:** die eigenen Tests und alle Tests, die die geänderte Seite antippen (`node scripts/test-seite.mjs <Seite>`). Der Gesamttest läuft auf GitHub.
 - **Nie lockern:** Kein Test wird übersprungen, abgeschaltet oder gelockert, um Grün zu bekommen.
 - **Volle Prüfung** nur einmal pro schwerem PR (Daten, Backup, Sync, Speicher, `api/`, Build- und Workflow-Dateien, alles Unklare), am Schluss mit Label «voll» (`scripts/ci-scope.mjs`). Gemeinsame Teile (Seitenleiste, Reiter, Seitenkopf, Fenster, globale Stile) ziehen zusätzlich alle Wächter und deren Tests nach; die Auswahl je Datei und die kurze Prüfung bei reinen News-Bildern stehen in `docs/decisions/`.
+- **Kleine PRs nur mit den betroffenen Tests** (Noah «1a» 07.12.2026 23:12, bestätigt 22.11.2026, `docs/decisions/kleine-pruefung-bilder-ok.md`): Ein kleiner PR läuft nur durch die wenigen Tests, die seine Seiten betreffen, plus Wächter und Kern; die volle Prüfung über alles läuft nachts auf `main`. Schwere PRs bleiben davon ausgenommen (siehe «Volle Prüfung»).
 - **Wächter:** «Nie abgeschnitten» (jedes Fenster bei 390, 1440×800, 1440×900, Hauptknopf ganz sichtbar), Dichte am Computer (Stilprüfung und `dichte-waechter.spec.js`, nur schrumpfende Altliste), Zeitabhängiges für Morgen, Mittag, Abend, Nacht, und die Text-Durchsicht nach `docs/namen.md`.
 - **Neue Tests:** erste Zeilen `// Bereich: <Name>` (Namen in `docs/tests.md`), keine festen Wartezeiten, Tests ohne Bewegung (`theme.motion = 'off'`, `docs/decisions/tests-ohne-bewegung.md`).
 - **Neue Zahl nur an der gemeinsamen Stelle:** Eine Zahl, die an mehr als einem Ort steht (Wocheneinheiten und -stunden, Touren mit offenem Rückblick, «n von 100 Tagen», Schlaf), rechnet genau eine Stelle; neue Seiten lesen sie dort und sagen, was sie zählt (`tests/zahlen-stellen.test.js`, `docs/decisions/zahlen-eine-stelle.md`). Der Zahlen-Wächter (Nachtlauf, `tests/e2e/gesamttest/zahlen-waechter*.spec.js`) vergleicht jede Zahl an allen Orten mit erfundenen Daten in Noahs Form; ein noch offener Widerspruch steht mit Grund in `KNOWN`, nie gelockert, und die Liste `tests/zahlen-bekannt-basis.json` wird nur kürzer.
 - **Wackel-Wächter:** Ein Wackler (ohne App-Änderung mal grün, mal rot) wird einmal gemeldet, steht auf `docs/wackelliste.md` und wird noch am selben Tag stabil gemacht (nie lockern, nie feste Wartezeit); sein Fix-PR geht beim Bündler ganz nach vorn.
 - **Nachtlauf:** Jede Nacht laufen alle Tests auf `main`; das Ergebnis steht im Issue «Nacht-Meldung». Der Koordinator meldet um 08:00 in einer Zeile, ob alles grün ist, bei Rot mit «seit N Nächten nicht grün» (`scripts/nacht-meldung.mjs`); was rot ist, kommt auf die Wackelliste.
 - **Nach dem Aktualisieren** laufen am Handy nur die berührten Tests; das gilt seit Noah «1a» 07.12.2026 immer (der Schalter `PRUEFUNG_NACH_UPDATE` auf `aus` schaltet es ab, `docs/decisions/pruefung-nach-update.md`).
-- **Kleine PRs, wenige Tests** (Noah «1a» 07.12.2026): Ein PR, der nicht schwer ist, lässt am Handy höchstens etwa 60 Tests laufen (Kern, eigene Tests, Tests, die die geänderte Datei einbinden, und die nächstliegenden nach Namen und Adressen); die volle Prüfung läuft nachts über alles und bei schweren PRs mit «voll». Kein Test wird gelockert, er läuft nur später (`docs/decisions/pruefung-klein.md`).
+- **Umsetzung der Kurzprüfung** (Noah «1a» 07.12.2026, `docs/decisions/pruefung-klein.md`): Höchstens etwa 60 Handy-Tests für einen PR, der nicht schwer ist: Kern, eigene Tests, Tests, die die geänderte Datei einbinden, und die nächstliegenden nach Namen und Adressen (`scripts/ci-scope.mjs`). Kein Test wird gelockert, der Rest läuft nachts.
 - Befehle, Phone-Test-Mechanik (Label `ok`) und Lessons zu Wackel-Tests: `CLAUDE.md`.
 
 ## Block 8 · Privat und gratis
