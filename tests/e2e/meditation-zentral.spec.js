@@ -78,7 +78,7 @@ test('Aktiv: Meditation in «Meine Sportarten», timer and Rückblick on one pag
   const main = page.locator('main');
   // «Aktiv neu» (Noah 22.10.2026 «1b»): Meditation is a sport with its timer; the tab «Meditation» is gone, «Meine Sportarten» is second
   // V4a (21.11.2026, on purpose): Aktiv is a part of «Woche»; «Meine Sportarten» is a chip under the tab «Training»
-  const sportsChip = page.locator('nav.psubs:visible').getByRole('link', { name: T('My sports|tab'), exact: true });
+  const sportsChip = page.locator('nav.psubs:visible, .side li:has(> [data-side-subs]):visible').getByRole('link', { name: T('My sports|tab'), exact: true });
   await expect(sportsChip).toBeVisible();
   expect(PLACE_TABS.week.find((x) => x.key === 'training').subs.map((s) => s.key)).toContain('sports');
   await put(page, history());
@@ -87,7 +87,7 @@ test('Aktiv: Meditation in «Meine Sportarten», timer and Rückblick on one pag
   await main.locator('[data-sport-row="meditation"]').click();
   await expect(page).toHaveURL(/#\/flow\/act\/meditation$/);
   await expect(main.getByRole('heading', { level: 1, name: 'Meditation' })).toBeVisible();
-  await expect(page.locator('nav.psubs:visible').getByRole('link', { name: T('Meditation'), exact: true })).toHaveAttribute('aria-current', 'page'); // V4b2 (22.11.2026, on purpose): Meditation is a chip of «Alltag»
+  await expect(page.locator('nav.psubs:visible, .side li:has(> [data-side-subs]):visible').getByRole('link', { name: T('Meditation'), exact: true })).toHaveAttribute('aria-current', 'page'); // V4b2 (22.11.2026, on purpose): Meditation is a chip of «Alltag»
   await expect(main.locator('.sub')).toContainText(T('done today'));
 
   // the timer: «Wie letztes Mal · 20 Min»; a duration changes the start
@@ -114,7 +114,7 @@ test('Aktiv: Meditation in «Meine Sportarten», timer and Rückblick on one pag
   await page.goBack();
   await main.locator('[data-to="review"]').click();
   await expect(page).toHaveURL(/#\/flow\/act\/meditation\/rueckblick$/);
-  await expect(page.locator('nav.psubs:visible').getByRole('link', { name: T('Meditation'), exact: true })).toHaveAttribute('aria-current', 'page'); // V4b2 (22.11.2026, on purpose): Meditation is a chip of «Alltag»
+  await expect(page.locator('nav.psubs:visible, .side li:has(> [data-side-subs]):visible').getByRole('link', { name: T('Meditation'), exact: true })).toHaveAttribute('aria-current', 'page'); // V4b2 (22.11.2026, on purpose): Meditation is a chip of «Alltag»
   expect(errors).toEqual([]);
 });
 

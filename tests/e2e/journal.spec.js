@@ -49,7 +49,7 @@ test('Notizen leads to the diary, a tab of Planen; write, read, change, search, 
   const errors = await open(page, context, './#/notes');
   await page.locator('[data-notes-diary]').click();
   // «Tagebuch» under Planen (Noah 20.10.2026): its chip is on (Schritt 11: a chip under the tab «Notizen»), and the tab «Notizen» with it
-  await expect(page.locator('nav.psubs a[data-sub="tagebuch"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('nav.psubs a[data-sub="tagebuch"], .side .tabs a[data-sub="tagebuch"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('nav.ptabs a[href="#/inbox"], .side .tabs a[href="#/inbox"]').filter({ visible: true }).first()).toHaveAttribute('aria-current', /page|true/);
   await expect(page.getByRole('heading', { level: 1, name: T('Diary') })).toBeVisible();
   await expect(page.locator('[data-tb-empty]')).toBeVisible();
