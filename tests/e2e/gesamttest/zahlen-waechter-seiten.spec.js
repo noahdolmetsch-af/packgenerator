@@ -19,8 +19,6 @@ const TOUR = 'Tourenbuch zählt alle Jahre, Touren und Rückblick die letzten 12
 const KNOWN = {
   'touren-warten-tourenbuch': TOUR,
   'touren-bewertet-tourenbuch': TOUR,
-  'hfv-anteil': 'Heute zählt über die letzten 12 Monate und zeigt höchstens 99, Auswerten über alle Tage (Fund B3, Heute- und Auswerten-Thread); Eintrag streichen, sobald beide dasselbe Fenster meinen',
-  'schlaf-minuten': 'Heute («Dein Körper») zeigt den Schlaf auf 5 Minuten gerundet, Auswerten auf die Minute (Fund B3, Heute-Thread); Eintrag streichen, sobald beide gleich zeigen',
 };
 const { same } = zahlenWaechter(KNOWN);
 
@@ -201,7 +199,7 @@ test('Zahlen-Waechter: Touren zaehlen wartet-auf-Rueckblick und bewertet ueberal
 
 /**
  * Die erfundene Körper-Reihe: 431 Tage, älter als ein Jahr (Noahs Fitbit-Daten reichen weiter zurück als zwölf Monate). Die letzten zwölf Monate liegen
- * bei 60 bis 90 ms, die älteren Tage höher (100 bis 130 ms): so zählt «an n von 100 Tagen tiefer» je nach Fenster anders. Heute: HFV 105 ms, Schlaf 7 h 01.
+ * bei 60 bis 90 ms (die letzten 28 Tage 12 ms höher, ihre Mitte ist 87), die älteren Tage höher (100 bis 130 ms): so zählt «an n von 100 Tagen tiefer» je nach Fenster anders. Heute: HFV 105 ms, Schlaf 7 h 01.
  */
 function bodyRows(today) {
   const rows = [];
@@ -209,7 +207,7 @@ function bodyRows(today) {
     const date = addDays(today, -i);
     const base = 60 + ((i * 37) % 31); // 60..90, vorhersehbar, nichts Zufälliges
     rows.push({
-      date, restingHr: 50 + (i % 5), hrvMs: i === 0 ? 105 : i > 365 ? base + 40 : base, steps: 6000 + ((i * 131) % 4000),
+      date, restingHr: 50 + (i % 5), hrvMs: i === 0 ? 105 : i > 365 ? base + 40 : i <= 28 ? base + 12 : base, steps: 6000 + ((i * 131) % 4000),
       sleep: { asleepMin: i === 0 ? 421 : 400 + ((i * 17) % 40), deepMin: 70, remMin: 85, lightMin: 220, awakeMin: 20, start: '23:20', end: '06:50', efficiency: 90 },
       src: 'google', at: `${date}T08:00:00Z`,
     });
@@ -222,7 +220,9 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   const errors = await start(page, context, info);
   const today = day();
   await flowSeeded(page);
-  await put(page, { healthDays: bodyRows(today) });
+  // gestern eine abgehakte Einheit, sonst zeigt die Gestern-Karte nichts (sie nennt "üblich" der HFV neben der von heute)
+  const gestern = addDays(today, -1);
+  await put(page, { healthDays: bodyRows(today), flowLog: [{ id: `${P}gym_gestern`, actId: 'gym', day: gestern, at: `${gestern}T18:00:00+01:00`, min: 45, n: 1 }] });
   await page.goto('./#/');
   await page.reload();
   const read = {};
@@ -232,6 +232,7 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   read.hfvKarte = await textOf(page, '[data-section="body"] [data-body="hrv"]', /\d/);
   read.schlafKarte = await textOf(page, '[data-section="body"] [data-body="sleep"]', /\d/);
   read.hinweis = await textOf(page, '[data-section="body"]', /von 100 Tagen/);
+  read.gestern = await textOf(page, '[data-gk-hrv]', /usual|üblich/);
   await page.goto('./#/auswerten');
   await settle(page);
   read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
@@ -241,6 +242,7 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   const heute = {
     anteil: n(read.hinweis, /höher als an (\d+) von 100 Tagen/),
     ueblich: n(read.hfvKarte, /üblich (\d+)/),
+    ueblichGestern: n(read.gestern, /üblich (\d+)/),
     schlafMin: hm(read.schlafKarte),
   };
   const ausw = {
@@ -250,10 +252,13 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
     vier: n(read.hfv, /Letzte 4 Wochen: (\d+)/),
     schlafMin: hm(read.schlaf.replace(/^Schlaf\s*/, '')),
   };
-  // Von Hand gezählt (erfunden): die letzten 365 Tage liegen unter 105 ms (365 von 365), die 65 älteren Tage zu 40 % darunter;
-  // das Fenster ist die Frage: «an n von 100 Tagen» soll an beiden Orten dasselbe Fenster meinen (Fund B3: 93 gegen 96).
+  // Von Hand gezählt (erfunden): die letzten 365 Tage liegen alle unter 105 ms (365 von 365, nie mehr als 99 gesagt), die 65 älteren Tage zu 40 % darunter;
+  // das Fenster ist die Frage: «an n von 100 Tagen» meint an beiden Orten die letzten 12 Monate (Fund B3: 93 gegen 96; erledigt in der einen Rechenstelle auswerten/normal.js).
+  expect(heute.anteil).toBe(99);
   same('hfv-anteil', 'HFV heute: an wie vielen von 100 Tagen war sie tiefer', { 'Auswerten › Heute «n von 100 Tagen waren tiefer»': ausw.anteil, 'Heute «höher als an n von 100 Tagen»': heute.anteil });
-  same('ueblich-vier-wochen', 'HFV «üblich» heute gegen «Letzte 4 Wochen» in Auswerten', { 'Auswerten «Letzte 4 Wochen»': ausw.vier, 'Heute «üblich»': heute.ueblich });
+  // «üblich» heisst überall die Mitte der letzten 12 Monate (namen.md Nr. 70); von Hand gezählt: 60 + ((i * 37) % 31), die letzten 28 Tage plus 12, für i = 1..365 hat die Mitte 76 (die 4 Wochen allein 87: ein zu kurzes Fenster fiele auf).
+  // «Letzte 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
+  same('ueblich-heute-gestern', 'HFV «üblich» in der Körper-Karte gegen die Gestern-Karte (gleiche Heute-Seite)', { 'von Hand (Mitte der 12 Monate)': 76, 'Körper-Karte «üblich»': heute.ueblich, 'Gestern-Karte «üblich»': heute.ueblichGestern });
   same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
   same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
   expect(errors).toEqual([]);

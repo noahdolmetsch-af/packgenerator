@@ -2,6 +2,7 @@
 // «Gestern» (Noah 29.11.2026): the rules of the daily review card. Fictional days only.
 import { describe, it, expect } from 'vitest';
 import { gestern, numbers, insight, bodyToday, openTodos, tip, feel, perDay, outdoorYesterday } from '../src/lib/home/gestern.js';
+import { usualOf } from '../src/lib/home/body.js';
 
 const addDays = (day, n) => {
   const d = new Date(`${day}T00:00:00Z`);
@@ -56,6 +57,15 @@ describe('gestern', () => {
     expect(b.hrv.usual).toBeGreaterThan(45);
     expect(b.sleep).toMatchObject({ asleepMin: 450, deepMin: 80, start: '23:10' });
     expect(bodyToday({ today: TODAY, health: [] })).toBeNull();
+  });
+
+  it('the usual of the body values is the 12-month middle, the same as on the banner (Fund B3: 28 days gave 67 against 68)', () => {
+    // 40 quiet days of 60 ms, a busy last 4 weeks of 90 ms: the 28-day middle would be 90, the 12-month middle is 60
+    const rows = Array.from({ length: 68 }, (_, i) => ({ date: addDays(TODAY, -(i + 1)), hrvMs: i < 28 ? 90 : 60, restingHr: 50, sleep: { asleepMin: 400 } }));
+    const b = bodyToday({ today: TODAY, health: [...rows, { date: TODAY, hrvMs: 62, restingHr: 50, sleep: { asleepMin: 421 } }] });
+    expect(b.hrv.usual).toBe(usualOf(rows, 'hrv', TODAY));
+    expect(b.hrv.usual).toBe(60);
+    expect(b.sleep.usual).toBe(400);
   });
 
   it('shows the open tasks that were due before today and no others', () => {

@@ -10,6 +10,7 @@
  * The server keeps no health values; they live only in this app (and its backups).
  */
 import { localDay } from './localday.js';
+import { normalOf as usualMedian, NORMAL_DAYS as USUAL_DAYS } from './auswerten/normal.js';
 import { readKey } from './strava/client.svelte.js';
 import { FETCH_LIMIT_MS } from './ui/connstatus.js';
 
@@ -236,13 +237,13 @@ export function latest(rows, k, today) {
  * «Dein Normal» (Noah «1 a» 29.11.2026: one rule at every place): the median of value k over the 12 months (365 days)
  * before «today», the same period as Auswerten › «Dein Normal» (at least 7 values), or null. For sleep the minutes asleep.
  */
-export const NORMAL_DAYS = 365;
+export const NORMAL_DAYS = USUAL_DAYS;
+/** Days with a value that the older callers (banner, tips) need at least; the Auswerten cards want 30 (MIN in auswerten/normal.js). */
+const MIN_USUAL_HERE = 7;
 export function normalOf(rows, k, today, days = NORMAL_DAYS) {
-  const from = addDays(today, -days);
-  const vals = rows.filter((r) => r.date >= from && r.date < today).map((r) => (k === 'sleep' ? r.sleep?.asleepMin : r[k])).filter(Number.isFinite).sort((a, b) => a - b);
-  if (vals.length < 7) return null;
-  const m = vals.length >> 1;
-  return vals.length % 2 ? vals[m] : (vals[m - 1] + vals[m]) / 2;
+  // The calculation is the one of auswerten/normal.js (Noah 07.12.2026, Fund B3: one place for «üblich»); here only the rows are put into its table.
+  const table = new Map((rows ?? []).filter((r) => r?.date).map((r) => [r.date, { v: k === 'sleep' ? r.sleep?.asleepMin : r[k] }]));
+  return usualMedian(table, 'v', today, days, MIN_USUAL_HERE)?.median ?? null;
 }
 
 /** Active zone minutes of the week (Monday to «today»). */
