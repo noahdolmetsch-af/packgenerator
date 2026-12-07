@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { exerciseOf, zoneMinOf, splitsOf, boundsOfZones, daysFrom } from '../api/_lib/googledays.js';
 import { cleanShaped, cleanDay, EXTRA, MORE_SHAPED } from '../src/lib/health.js';
+import { joinPieces } from '../src/lib/flow/dieselbe.js';
 
 const km = (n, s, hr) => ({ startTime: `2026-12-07T10:${String(n * 5).padStart(2, '0')}:00Z`, endTime: `2026-12-07T10:${String(n * 5 + 4).padStart(2, '0')}:00Z`, activeDuration: `${s}s`, metricsSummary: { distanceMillimeters: 1_000_000, averageHeartRateBeatsPerMinute: String(hr) } });
 const WORKOUT = {
@@ -71,5 +72,18 @@ describe('Fitbit: what the app keeps of it', () => {
     const old = { date: '2026-12-01', exercises: [{ type: 'WEIGHTS', name: 'Sport', start: '18:00', end: '18:45', min: 45, hr: 112 }] };
     expect(cleanDay(old).exercises).toEqual(old.exercises);
     expect(cleanDay(old).hrBounds).toBeUndefined();
+  });
+});
+
+describe('Fitbit: a workout in two pieces', () => {
+  it('the zone minutes add up and the splits follow each other', () => {
+    const a = { type: 'RUNNING', name: 'Laufen', start: '10:00', end: '10:30', min: 30, km: 5, zoneMin: { light: 2, mod: 20 }, splits: [{ s: 300 }, { s: 310 }] };
+    const b = { type: 'RUNNING', name: 'Laufen', start: '10:35', end: '11:00', min: 25, km: 4, zoneMin: { mod: 10, vig: 5.5 }, splits: [{ s: 290 }, { s: 295 }] };
+    const [j] = joinPieces([a, b]);
+    expect(j.zoneMin).toEqual({ light: 2, mod: 30, vig: 5.5 });
+    expect(j.splits.map((x) => x.s)).toEqual([300, 310, 290, 295]);
+    const [k] = joinPieces([{ ...a, zoneMin: undefined, splits: undefined }, { ...b, zoneMin: undefined, splits: undefined }]);
+    expect(k.zoneMin).toBeUndefined();
+    expect(k.splits).toBeUndefined();
   });
 });
