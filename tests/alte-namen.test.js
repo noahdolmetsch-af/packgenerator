@@ -1,4 +1,4 @@
-// Bereich: Suche
+// Bereich: Suche und Finden
 // «Menü klarer machen» (Noah «1-5a» 07.12.2026): eine umbenannte Seite findet die Suche weiter unter ihrem alten Namen.
 import { describe, it, expect } from 'vitest';
 import { searchAll } from '../src/lib/search.js';
