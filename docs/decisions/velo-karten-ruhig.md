@@ -4,6 +4,6 @@
 
 1. **Ein Hauptknopf (5a):** Jede Velo-Karte bei Velos hat nur noch «Pflege öffnen» als Knopf. «Details zeigen», «Problem erfassen» und «Werkstattbesuch erfassen» stehen im ⋯-Menü der Karte (das Menü der App, `MoreActions`).
 2. **Die grosse «0»:** Ist in der Pflege nichts fällig, zeigt die Kachel «✓» mit «Pflege: alles in Ordnung» statt einer grossen Null. Ist etwas fällig, bleibt die Zahl wie bisher.
-3. **Von der Koordination mitgegeben, vom Thread entschieden:** «km nicht erfasst», «keine Daten» und «km eintragen …» sagten dasselbe; die Zeile «km nicht erfasst» entfällt, wenn die Pflege schon «km eintragen» sagt.
+3. **«km nicht erfasst»:** bleibt auf der Karte stehen (die Zeile der Kilometer gehört zur Karte); die Doppelung mit der Pflegezeile «km eintragen» wird in diesem Schritt nicht angefasst.
 
 Nichts fällt ersatzlos weg: alle drei Aufgaben bleiben auf der Karte erreichbar, nur einen Tipp weiter.

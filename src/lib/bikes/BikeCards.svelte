@@ -5,7 +5,7 @@
    * Velos aufräumen (Noah 23.11.2026): these cards are the only place where the bikes stand and are chosen (the second row of
    * small cards under them is gone); «Show details» chooses the bike and leads down to its page; «+ Bike» adds one.
    * Velo-Karten ruhiger (Noah «5a» 07.12.2026, Browser-Rundgang Fund 5): ONE main button «Open care» per card; «Show details», «Log a problem» and
-   * «Log a workshop visit» stand in its «⋯» menu (the one menu of the app, ui/MoreActions.svelte); a card says «km not set» only once.
+   * «Log a workshop visit» stand in its «⋯» menu (the one menu of the app, ui/MoreActions.svelte).
    */
   import { tick } from 'svelte';
   import { Plus, Star, ChevronRight, BookOpen, ClipboardCheck, Info, TriangleAlert, Wrench } from '@lucide/svelte';
@@ -93,7 +93,7 @@
         <!-- VS3 (Noah 14.10.2026): the standard bike (first in the order) keeps its star, now on its card -->
         <div class="pic"><VeloDraw look={c.look.look} />{#if c.bike.id === bikes[0]?.id && bikes.length > 1}<Star size={16} class="sv-star" aria-label={t('Standard')} />{/if}</div>
         <b class="nm">{c.bike.name}</b>
-        <small class="km num">{#if c.bike.km != null}<NumLink to={velosHref(c.bike.id)} data-card-km-link><Odometer value={c.bike.km} />{' km'}</NumLink>{:else if !(c.status === 'nodata' && c.care?.kmMissing)}{t('km not set')}{/if}</small>
+        <small class="km num">{#if c.bike.km != null}<NumLink to={velosHref(c.bike.id)} data-card-km-link><Odometer value={c.bike.km} />{' km'}</NumLink>{:else}{t('km not set')}{/if}</small>
         <!-- V1: «nothing due» / «n due» leads to the care list of this bike -->
         <a class="vpill {c.status}" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-status>{c.w.tag}</a>
         {#if c.w.text}<p class="next"><a class="nxl" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-text>{c.w.text}</a></p>{/if}
