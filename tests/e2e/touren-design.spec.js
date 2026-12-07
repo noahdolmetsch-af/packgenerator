@@ -54,7 +54,7 @@ test('Touren: title with the count line, Weitermachen band, tiles, Wetter-Fenste
   await expect(page.locator('[data-pack-card] [data-pack-continue]').first()).toBeVisible();
   // «Geplant» as cards with «Neue Tour»; Bestwerte now in «In Zahlen», the weather in the tile «Gute Tage für eine Tour»
   const planning = page.locator('section[data-planned]').filter({ has: page.locator('#trips-plan') });
-  await expect(planning.locator('li.pc').first()).toBeVisible();
+  await expect(planning.locator('article.pc').first()).toBeVisible();
   await expect(planning.getByRole('button', { name: new RegExp(esc(T('New trip'))) }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: T('Good days for a trip') })).toBeVisible();
   // Paket M (#1002, Noah «5a»): «In Zahlen» starts folded; «Alle aufklappen» shows the blocks
