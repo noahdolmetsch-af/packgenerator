@@ -104,4 +104,13 @@ export default {
   'Put back «{name}»': '«{name}» zurücksetzen',
   'Put back «{name}».': '«{name}» zurückgesetzt.',
   'State «{name}» deleted.': 'Stand «{name}» gelöscht.',
+  // «Aus deinen Fahrten» (Noah 06.12.2026 «3.1»): was die echten Fahrten zeigen, nur beobachtet
+  'One ride of 40 km or more in the last 8 weeks, {km} km': 'Eine Fahrt ab 40 km in den letzten 8 Wochen, {km} km',
+  '{n} rides of 40 km or more in the last 8 weeks, {km} km in all': '{n} Fahrten ab 40 km in den letzten 8 Wochen, {km} km zusammen',
+  'Longest loaded ride {km} km, planned {plan} km': 'Längste beladene Fahrt {km} km, geplant {plan} km',
+  'Longest loaded ride {km} km': 'Längste beladene Fahrt {km} km',
+  'Longest ride {km} km, planned {plan} km': 'Längste Fahrt {km} km, geplant {plan} km',
+  'Longest ride {km} km': 'Längste Fahrt {km} km',
+  'One ride in the dark in the last year': 'Eine Fahrt im Dunkeln im letzten Jahr',
+  '{n} rides in the dark in the last year': '{n} Fahrten im Dunkeln im letzten Jahr',
 };

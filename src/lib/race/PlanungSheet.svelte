@@ -79,6 +79,7 @@
 
   <div class="pls-body">
     {#if point.text}<p class="pls-state" data-planung-state>{t(point.text, point.args ? { ...point.args, ...(point.args.kg != null ? { kg: num(point.args.kg) } : {}) } : undefined)}</p>{/if}
+    {#if point.seen}<p class="pls-seen" data-planung-seen><span>{t('From your rides')}:</span> {t(point.seen.text, point.seen.args ?? undefined)}</p>{/if}
 
     {#if point.list}
       <p class="muted">{t('Only for this race. Everything saves by itself.')}</p>
@@ -196,6 +197,14 @@
   .pls-state {
     font-weight: 600;
     color: var(--ink-2);
+  }
+  .pls-seen {
+    color: var(--ink-2);
+    font-size: var(--fs-label);
+  }
+  .pls-seen span {
+    color: var(--ink-3);
+    font-weight: 600;
   }
   .pls-list {
     display: grid;

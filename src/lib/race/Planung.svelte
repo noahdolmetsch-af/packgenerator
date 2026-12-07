@@ -95,7 +95,7 @@
               {#if p.state === 'done'}<Check size={14} strokeWidth={2.5} aria-hidden="true" />{:else if p.state === 'warn'}<TriangleAlert size={14} aria-hidden="true" />{/if}
             </button>
             <button type="button" class="pl-go" onclick={() => (openKey = p.key)} data-planung-open={p.key}>
-              <span class="pl-tx"><b>{t(p.title)}</b><small>{say(p)}</small></span>
+              <span class="pl-tx"><b>{t(p.title)}</b>{#if p.text || !p.seen}<small>{say(p)}</small>{/if}{#if p.seen}<small class="pl-seen" data-planung-seen={p.key}>{t(p.seen.text, p.seen.args ?? undefined)}</small>{/if}</span>
               {#if p.remind}<span class="pl-due" data-planung-bell><Bell size={14} aria-hidden="true" /> {dayOf(p.remind.day)}</span>{:else if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
               <ChevronRight size={16} aria-hidden="true" />
             </button>
@@ -274,6 +274,9 @@
     color: var(--ink-3);
     font-size: var(--fs-small);
     overflow-wrap: break-word;
+  }
+  .pl-tx .pl-seen {
+    color: var(--ink-2);
   }
   .pl-due {
     display: inline-flex;
