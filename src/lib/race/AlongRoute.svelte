@@ -13,7 +13,8 @@
   import BakeryMornings from './BakeryMornings.svelte';
   import { db } from '../db.js';
   import { cacheSet, cacheQuery } from './store.js';
-  import { POI_CACHE, WX_CACHE, POI_KIND, fetchPois, fetchRouteWx, nextSupply, dryStretches, sleepNear, exitStations, nextTrain, wxAt, lowBetween, wxAdvice, uvAdvice, compass } from './outside.js';
+  import { keepRoute, ALL_KM } from '../orte/strecke.js';
+  import { WX_CACHE, POI_KIND, fetchPois, fetchRouteWx, nextSupply, dryStretches, sleepNear, exitStations, nextTrain, wxAt, lowBetween, wxAdvice, uvAdvice, compass } from './outside.js';
   import { fetchRoads, busyInDark, bottlesFor } from './more.js';
   import { biggestGaps } from './files.js';
   import { samples, nightRows, climbsOf, climbWhen, darkRiding, countriesOf, COUNTRIES, COUNTRY, localOf, hhmm, hm } from './race.js';
@@ -69,7 +70,7 @@
       busy = '';
     }
   }
-  const loadPois = () => run('poi', async () => cacheSet(POI_CACHE + id, await fetchPois(ctx.pts)));
+  const loadPois = () => run('poi', async () => keepRoute(id, await fetchPois(ctx.pts), { replaceKm: ALL_KM }));
   const loadWx = () =>
     run('wx', async () => {
       const points = samples(ctx.pts, 50, 12).map((p) => ({ lat: p.lat, lon: p.lon, km: Math.round(p.km) }));
