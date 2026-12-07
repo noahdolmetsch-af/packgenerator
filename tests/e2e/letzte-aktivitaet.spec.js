@@ -26,7 +26,7 @@ const shot = async (page, info, name, sel = '[data-letzte]') => {
   await page.setViewportSize({ width: 1440, height: 900 });
 };
 
-async function start(page, withTick = false) {
+async function start(page, withTick = false, withWatch = false) {
   await page.addInitScript(() => {
     if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
     if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
@@ -35,18 +35,29 @@ async function start(page, withTick = false) {
   await ready(page);
   await seedActivities(page);
   await page.evaluate(
-    ({ zones, tick }) =>
+    ({ zones, tick, watch }) =>
       new Promise((ok, bad) => {
         const r = indexedDB.open('pack-generator');
         r.onsuccess = () => {
-          const tx = r.result.transaction(['settings', 'flowLog'], 'readwrite');
+          const tx = r.result.transaction(['settings', 'flowLog', 'healthDays'], 'readwrite');
+          for (const w of watch) tx.objectStore('healthDays').put(w);
           tx.objectStore('settings').put({ key: 'strava.zones', value: { hr: zones, at: new Date().toISOString() } });
           if (tick) tx.objectStore('flowLog').put(tick);
           tx.oncomplete = () => (r.result.close(), ok());
           tx.onerror = () => bad(tx.error);
         };
       }),
-    { zones: ZONES, tick: withTick ? { id: 'test_gym_today', actId: 'gym', day: day(0), at: `${day(0)}T06:30:00.000Z`, n: 1, min: 45 } : null },
+    {
+      zones: ZONES,
+      tick: withTick ? { id: 'test_gym_today', actId: 'gym', day: day(0), at: `${day(0)}T06:30:00.000Z`, n: 1, min: 45 } : null,
+      watch: withWatch
+        ? [
+            { date: day(0), exercises: [{ type: 'WEIGHTS', name: 'Sport', start: '00:30', end: '01:22', min: 52, hr: 118 }], src: 'google', at: `${day(0)}T08:00:00Z` },
+            { date: day(-4), exercises: [{ type: 'WEIGHTS', name: 'Sport', start: '18:00', end: '18:45', min: 45, hr: 112 }], src: 'google', at: `${day(-4)}T20:00:00Z` },
+            { date: day(-2), exercises: [{ type: 'SPINNING', name: 'Spinning', start: '18:00', end: '18:40', min: 40, hr: 125 }], src: 'google', at: `${day(-2)}T20:00:00Z` },
+          ]
+        : [],
+    },
   );
   await page.reload();
   await ready(page);
@@ -105,4 +116,17 @@ test('A sport that was only ticked is the last activity too, and the list holds 
   await expect(page.locator('[data-activity="3001"]')).toBeVisible();
   await expect(page.locator('[data-activity="3900"]')).toBeVisible();
   await shot(page, info, 'liste', '[data-section="activities"]');
+});
+
+test('Heute: a workout of the watch shows «Letztes Mal» with the workout of the same kind before', async ({ page }, info) => {
+  await start(page, false, true);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toHaveAttribute('data-letzte-mode', 'card');
+  await expect(card).toContainText('Von deiner Fitbit-Uhr');
+  // the Gym of today next to the Gym of four days ago (0:45, pulse 112); the Spinning in between is no Gym
+  const before = card.locator('[data-letzte-before]');
+  await expect(before).toContainText('Letztes Mal');
+  await expect(before).toContainText('0:45');
+  await expect(before).toContainText('Ø 112');
+  await shot(page, info, 'heute-uhr-letztes-mal');
 });
