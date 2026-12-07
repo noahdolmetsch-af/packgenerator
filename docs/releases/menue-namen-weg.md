@@ -1,6 +1,6 @@
 # Klarere Namen und eine Zeile, die sagt, wozu eine Seite gehört
 
-PR folgt · 07.12.2026 · Auftrag: Noah «1-5a», «1a 2a 3a 4a», «alles in 1 PR» (Thread «Menü klarer machen, Handy und Computer gleich»)
+PR 2198 · 07.12.2026 · Auftrag: Noah «1-5a», «1a 2a 3a 4a», «alles in 1 PR» (Thread «Menü klarer machen, Handy und Computer gleich»)
 
 ## Was ist neu
 - Woche › Übersicht › Diese Woche statt dreimal «Woche»; Auswerten › Wochenblick; Velos und Material › Meine Velos.
