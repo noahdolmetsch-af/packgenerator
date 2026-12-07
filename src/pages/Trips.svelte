@@ -545,7 +545,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     <div>
       {#if onRides}
         <!-- Gesamttest 20.10.2026 B3: the tab «Fahrten» says what it holds and where the trips with a packing list are -->
-        <h1 class="title">{t('Rides from Strava')}</h1>
+        <h1 class="title">{t('Rides|tab')}</h1>
         <p class="cnt" data-rides-intro>{t('Everything you recorded with Strava. Your trips with a packing list are under Overview.')}</p>
         <p class="cnt" data-rides-page>{t('Every ride with all its values: tap one for its laps, splits per km and segment times.')}</p>
       {:else}

@@ -75,7 +75,7 @@ const field = (r, f) => r.locator(`[data-field="${f}"] dd`);
 
 test('a) Touren › Fahrten: every Strava activity, a trip with a packing list is one row with its mark; Übersicht keeps those trips', async ({ page, context }, info) => {
   const { errors } = await start(page, context, info);
-  await expect(page.getByRole('heading', { level: 1, name: T('Rides from Strava') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Rides|tab') })).toBeVisible();
   await expect(page.locator('[data-rides-intro]')).toHaveText(T('Everything you recorded with Strava. Your trips with a packing list are under Overview.'));
   await expect(acts(page).getByRole('heading', { level: 2, name: T('All activities|rides') })).toBeVisible();
   await expect(page.locator('section[data-packmode], [data-packmode-open]')).toHaveCount(0);

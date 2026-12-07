@@ -98,7 +98,7 @@ export default {
     'Gleicher Name und km ±10 %. Linie: Ø Tempo. Puls pro km/h: weniger = weniger Puls für das gleiche Tempo.',
   'The last {n} rides.|hl': 'Die letzten {n} Fahrten.',
   // Wochenrückblick W1–W6 (#/flow/review)
-  'Week in review': 'Wochenrückblick',
+  'Week in review': 'Wochenblick', // Noah «1-5a» 07.12.2026: der Reiter und die Seite heissen «Wochenblick»
   'The week is almost over. Look back at it': 'Die Woche ist bald zu Ende. Schau zurück.',
   'A new week begins. Look back at the last one': 'Eine neue Woche beginnt. Schau auf die letzte zurück.',
   'Your week in five numbers, a strip Monday to Sunday, highlights and one suggestion for next week; observation only.': 'Deine Woche in fünf Zahlen, ein Streifen Montag bis Sonntag, Höhepunkte und ein Vorschlag für die nächste Woche; nur beobachten.',

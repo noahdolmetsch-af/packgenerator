@@ -13,18 +13,19 @@
   import { t } from '../i18n.svelte.js';
   import { helpHere } from '../pageinfo/here.svelte.js';
   import { fitSteps } from '../nav/wege.svelte.js'; // «Wege»: the path starts with the place and tab of the map of the app
-  import { backCrumbsOf } from '../nav/herkunft.svelte.js';
+  import { backOriginOf } from '../nav/herkunft.svelte.js';
   import PfadZeile from '../nav/PfadZeile.svelte'; // the one path line of the app (Test «App aus einem Guss» F1)
 
   // tabName: the name for the browser tab when the big title is only one view of a page («Gold» of Kursblick: «Gold · Kursblick»)
   let { crumbs = [], here = '', title, sub = '', children = null, bike = null, tabName = '', back = null } = $props();
-  // Durchklick-Fund 3: a one-step path names where you came from (zurueck.js)
-  const steps = $derived(back ? [] : crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title, { bars: false, own: !!bike })) : []);
+  // the path shows the fixed place; where you came from stands apart in front of it (zurueck.js, Noah «1a 2a 3a 4a» 07.12.2026)
+  const steps = $derived(back ? [] : crumbs.length ? fitSteps(helpHere.route, crumbs, here || title, { bars: false, own: !!bike }) : []);
+  const origin = $derived(back ? null : backOriginOf(steps));
 </script>
 
 <header class="vhead" class:withpic={!!bike}>
   {#if bike}<HeadPhoto {bike} />{/if}
-  <PfadZeile {steps} {back} here={here || title} cls="crumbs" label={t('Path')} />
+  <PfadZeile {steps} back={back ?? origin} here={here || title} cls="crumbs" label={t('Path')} />
   <h1 class="title" data-page-title data-tab-name={tabName || undefined}>{title}</h1>
   {#if sub}<p class="vsub"><Lead text={sub} /></p>{/if}
   {#if children}<div class="vacts">{@render children()}</div>{/if}

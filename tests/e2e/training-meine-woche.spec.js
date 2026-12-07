@@ -20,6 +20,6 @@ test('Training: «Meine Woche» mit Link zum Wochenplan', async ({ page, context
   // «Eine Wochenansicht» (29.11.2026): the way to the plan is the button «Plan anpassen» in the bar on top
   await page.locator('[data-wm-adjust]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
-  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Adjust the plan'));
+  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Weekly plan'));
   expect(errors).toEqual([]);
 });

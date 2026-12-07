@@ -16,9 +16,10 @@ test('every page of the list ends with «Weiter zu» and its links lead to the p
   expect(PAGES.length).toBeGreaterThan(20);
   for (const hash of PAGES) {
     await page.evaluate((h) => { location.hash = h; }, hash);
-    const line = page.locator('main nav[data-weiter]');
+    // «Menü klarer machen» (Noah «1-5a» 07.12.2026): on a Touren page with a path line the way on stands in that line («Hängt zusammen mit: …»), not at the page end
+    const line = page.locator('main nav[data-weiter], main [data-verbindung]');
     await expect(line, hash).toHaveCount(1, { timeout: 15_000 });
-    await expect(line, hash).toContainText('Weiter zu');
+    await expect(line, hash).toContainText(/Weiter zu|Hängt zusammen mit/);
     const want = weiterOf(hash);
     const hrefs = await line.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     expect(hrefs, hash).toEqual(want.map((w) => w.href));
@@ -33,11 +34,11 @@ test('a tap on «Weiter zu» opens that page, and Back returns', async ({ page, 
   await page.goto('./#/');
   await ready(page);
   await page.evaluate(() => { location.hash = '#/stopps'; });
-  const line = page.locator('main nav[data-weiter]');
-  await expect(line).toHaveCount(1, { timeout: 15_000 });
-  await line.scrollIntoViewIfNeeded();
+  // the line may move from the page end into the path line while the page loads: wait for the link itself, not for the box
+  const link = page.locator('main nav[data-weiter] a, main [data-verbindung] a').filter({ hasText: 'Weg zum Ziel' });
+  await expect(link).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: info.outputPath('weiter-zu.png') });
-  await line.getByRole('link', { name: 'Weg zum Ziel' }).click();
+  await link.click();
   await expect(page).toHaveURL(/#\/trips\/weg$/);
   await page.goBack();
   await expect(page).toHaveURL(/#\/stopps$/);

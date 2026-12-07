@@ -35,7 +35,7 @@ async function open(page, context, hash = './#/flow/wochenplan') {
 test('Wochenplan: empty page, start, the week with times, nothing overflows', async ({ page, context }, info) => {
   const errors = await open(page, context);
   const root = page.locator('[data-wochenplan]');
-  await expect(root.locator('h1')).toHaveText(T('Adjust the plan'));
+  await expect(root.locator('h1')).toHaveText(T('Weekly plan'));
   await expect(root.locator('[data-empty]')).toContainText(T('No weekly plan yet'));
   await shot(page, info, 'wochenplan-leer');
   await root.locator('[data-empty] button', { hasText: T('Start my weekly plan') }).click();
@@ -120,7 +120,7 @@ test('Wochenplan: Aktiv (through My week) and the week planner lead to the page'
   await expect(page).toHaveURL(/#\/flow\/training$/);
   await page.locator('[data-week-bar] [data-wm-adjust]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
-  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Adjust the plan'));
+  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Weekly plan'));
   await page.goto('./#/week');
   await ready(page);
   await page.locator('[data-to-wochenplan]').click();
