@@ -15,6 +15,9 @@ import { dayAnswer } from './flow/form/tagesantwort.js';
 
 export const FIT_DAYS = 42;
 export const FAT_DAYS = 7;
+/** How much of the gap between today's load and the mean the mean moves per day: 1 − e^(−1/days). Used by formSeries and by «Calculate it yourself». */
+export const K_FIT = 1 - Math.exp(-1 / FIT_DAYS);
+export const K_FAT = 1 - Math.exp(-1 / FAT_DAYS);
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -53,8 +56,8 @@ export function dayLoads(acts = [], opts = {}) {
  * Training, Wochenrückblick) gets the same numbers for the same day, whatever span it shows.
  */
 export function formSeries(loads, from, to, warm = 120) {
-  const kFit = 1 - Math.exp(-1 / FIT_DAYS);
-  const kFat = 1 - Math.exp(-1 / FAT_DAYS);
+  const kFit = K_FIT;
+  const kFat = K_FAT;
   let fit = 0;
   let fat = 0;
   const out = [];
