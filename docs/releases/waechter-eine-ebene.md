@@ -1,6 +1,6 @@
 # Wächter nach «Eine Ebene»: navigation-schlank und wege-waechter
 
-PR NNNN · 07.12.2026 · Auftrag: Reparatur des Volllaufs vom 07.12. (Meldung des Wackel-Threads), Folge von «Eine Ebene» (Noah «1a» 06.12.2026) und der Reparatur PR 2166
+PR 2170 · 07.12.2026 · Auftrag: Reparatur des Volllaufs vom 07.12. (Meldung des Wackel-Threads), Folge von «Eine Ebene» (Noah «1a» 06.12.2026) und der Reparatur PR 2166
 
 Nichts Sichtbares geändert, nur zwei Tests angepasst:
 
