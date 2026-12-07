@@ -80,3 +80,21 @@ describe('«Heute entdecken»: the ideas of the day', () => {
     expect(all.indexOf('learned')).toBeLessThan(all.indexOf('new'));
   });
 });
+
+// «Lieblingsfunktionen» (Noah 07.12.2026 «5a»): the favourites come first in «Heute entdecken» while they are not opened
+describe('Lieblingsfunktionen in Heute entdecken', () => {
+  it('a favourite that was never opened comes before the others; once opened it is gone', async () => {
+    const { discoverList, FAVORITE_FEATURES } = await import('../src/lib/home/discover.js');
+    const { FEATURES } = await import('../src/lib/features.js');
+    const { momentOfFeature } = await import('../src/lib/moment.js');
+    const fav = FEATURES.filter((f) => FAVORITE_FEATURES.includes(f.id));
+    expect(fav.map((f) => f.id).sort()).toEqual([...FAVORITE_FEATURES].sort());
+    for (const f of fav) {
+      const moment = momentOfFeature(f.id);
+      const list = discoverList({ moment, today: '2026-12-07' }, 3);
+      expect(list[0].id, f.id).toBe(f.id);
+      const used = new Set([f.id]);
+      expect(discoverList({ moment, today: '2026-12-07', used }, 3).map((x) => x.id)).not.toContain(f.id);
+    }
+  });
+});
