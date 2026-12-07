@@ -106,7 +106,7 @@
           <a class="btn hi sm" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-care>{t('Open care')}</a>
           <MoreActions
             title={c.bike.name}
-            label={t('More for {title}', { title: c.bike.name })}
+            label={t('Card jobs for {title}', { title: c.bike.name })}
             actions={[
               { key: 'details', name: t('Show details'), explain: t('Choose this bike: its page opens below'), icon: Info, run: () => showDetails(c.bike.id) },
               { key: 'problem', name: t('Log a problem'), explain: t('Something is broken or odd: it goes to Bike care as an open job'), icon: TriangleAlert, run: () => (dialog = { kind: 'problem', bikeId: c.bike.id }) },
