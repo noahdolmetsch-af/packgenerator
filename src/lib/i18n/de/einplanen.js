@@ -10,4 +10,5 @@ export default {
   'Your activities from Aktiv': 'Deine Aktivitäten aus Aktiv',
   '{n} days since the last tick, usually every {k} days': 'Seit {n} Tagen nicht abgehakt, sonst alle {k} Tage',
   'Change|catchup': 'Ändern',
+  'Plan this week': 'Diese Woche einplanen',
 };
