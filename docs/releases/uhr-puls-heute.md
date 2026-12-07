@@ -3,7 +3,7 @@
 Auftrag: Noah 07.12.2026 («alle Daten von Fitbit laden und sinnvoll integrieren»; Antworten «1a 2a 3a 4a 5a», dies ist Teil 1a und 4a; Thread «Fitbit-Einheiten mit Puls»).
 
 ## Was ist neu
-- Die Karte «Letzte Aktivität» auf Heute zeigt bei einem Training, das nur die Fitbit-Uhr aufgezeichnet hat (zum Beispiel ein Lauf in der Halle), die Zeit in den Pulszonen als Balken, die Zone mit der längsten Zeit und eine kleine Pulskurve. Neu: `src/lib/home/UhrPuls.svelte`, dieselben Daten wie die Seite der Uhr-Einheit (Kurve vom Server, auf dem Gerät gemerkt); nichts Neues wird gespeichert.
+- Die Karte «Letzte Aktivität» auf Heute zeigt bei einem Training, das nur die Fitbit-Uhr aufgezeichnet hat (zum Beispiel ein Lauf in der Halle), die Zeit in den Pulszonen als Balken, die Zone mit der längsten Zeit und eine lesbare Pulskurve (Puls-Skala links, die fünf Zonen als Farbbänder, Ø als gestrichelte Linie, Minuten unten; ein Tipp, Ziehen oder die Pfeiltasten zeigen den genauen Wert «Minute 5: Puls 122, Zone 2», in Ruhe steht «Ø 138 · Max 172»; Noah 07.12.2026 «grafik muss besser sein. und anklickbar»), dazu die Minuten pro Zone. Neu: `src/lib/home/UhrPuls.svelte`, `src/lib/home/UhrPulsKurve.svelte`, dieselben Daten wie die Seite der Uhr-Einheit (Kurve vom Server, auf dem Gerät gemerkt); nichts Neues wird gespeichert.
 - Die Strecke einer Uhr-Einheit (`exKm`) steht jetzt als Zahl neben Zeit und Ø Puls (`tilesOf` in `src/lib/home/letzte.js`).
 - Hat eine Strava-Aktivität keinen Puls, die Uhr aber dieselbe Einheit mitgeschrieben (Regel «dieselbe Einheit» aus `flow/dieselbe.js`), nimmt die Karte den Puls der Uhr und schreibt klein «Puls von der Uhr» dazu. Strava bleibt die gezeigte Einheit (Noah 27.11.2026 «a»).
 

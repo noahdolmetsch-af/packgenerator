@@ -9,6 +9,7 @@
    */
   import { db } from '../db.js';
   import ZoneBar from '../strava/ZoneBar.svelte';
+  import UhrPulsKurve from './UhrPulsKurve.svelte';
   import { call } from '../health.js';
   import { zones } from '../strava/zones.svelte.js';
   import { HEALTH_FEEL_KEY, saneExercises } from '../flow/healthfeel.js';
@@ -49,28 +50,14 @@
     const all = secs.reduce((s, x) => s + x, 0);
     return all ? t('Most time in zone {z} {name} ({p} %)', { z: mz + 1, name: t(ZONE_NAMES[mz]), p: Math.round((secs[mz] / all) * 100) }) : '';
   });
-  const W = 300;
-  const H = 44;
-  const path = $derived.by(() => {
-    const c = cur.state === 'ok' ? cur.curve : [];
-    if (c.length < 2) return '';
-    const maxT = c.at(-1)[0] || 1;
-    const lo = Math.min(...c.map((p) => p[1])) - 4;
-    const hi = Math.max(...c.map((p) => p[1])) + 4;
-    return c.map((p, i) => `${i ? 'L' : 'M'}${Math.round((p[0] / maxT) * W * 10) / 10},${Math.round((H - ((p[1] - lo) / (hi - lo)) * H) * 10) / 10}`).join(' ');
-  });
-  const mins = $derived(cur.state === 'ok' && cur.curve.length ? Math.round(cur.curve.at(-1)[0]) : 0);
 </script>
 
 {#if cur.state === 'ok' && secs}
   <div class="up" data-letzte-uhrpuls>
     <ZoneBar {secs} />
+    <p class="zm num" data-letzte-zonen>{#each secs as s, i (i)}{#if Math.round(s / 60) > 0}<span><i class="z{i + 1}"></i>Z{i + 1} {t('{n} min', { n: Math.round(s / 60) })}</span>{/if}{/each}</p>
     <p class="zl">{line}{#if fromStrava}{' · '}{t('Heart rate from your watch')}{/if}</p>
-    {#if path}
-      <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label={t('Heart rate over {n} minutes, Ø {a}, max {b}', { n: mins, a: cur.avg ?? '–', b: cur.max ?? '–' })} data-letzte-kurve>
-        <path d={path} />
-      </svg>
-    {/if}
+    <UhrPulsKurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
   </div>
 {/if}
 
@@ -80,22 +67,34 @@
     gap: var(--sp-1);
     min-width: 0;
   }
+  .zm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-tiny);
+  }
+  .zm span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .zm i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .z1 { background: var(--z1); }
+  .z2 { background: var(--z2); }
+  .z3 { background: var(--z3); }
+  .z4 { background: var(--z4); }
+  .z5 { background: var(--z5); }
   .zl {
     margin: 4px 0 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
     line-height: 1.35;
-  }
-  svg {
-    width: 100%;
-    height: 44px;
-    margin-top: 2px;
-  }
-  path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.8;
-    vector-effect: non-scaling-stroke;
-    stroke-linejoin: round;
   }
 </style>

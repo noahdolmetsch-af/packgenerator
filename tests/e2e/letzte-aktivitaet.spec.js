@@ -13,7 +13,7 @@ const shot = async (page, info, name, sel = '[data-letzte]') => {
   // the new part gets its frame, like on every picture for Noah (Block 5)
   await page.evaluate((s) => {
     const el = document.querySelector(s);
-    if (el) el.style.outline = '3px solid #e8590c';
+    if (el) el.style.setProperty('outline', '3px solid #e8590c', 'important');
   }, sel);
   if (info.project.name === 'phone') {
     await page.screenshot({ path: `${SHOTS}/${name}-390.png`, fullPage: false });
@@ -160,6 +160,14 @@ test('Heute: a workout of the watch shows its pulse, the time in the zones and a
   await expect(puls).toContainText('Die meiste Zeit in Zone');
   await expect(puls).not.toContainText('Puls von der Uhr'); // it is the watch's own workout: no extra word
   await expect(puls.locator('[data-letzte-kurve]')).toBeVisible();
+  // the chart has a scale and a readout; a tap on the curve says the exact value (Noah 07.12.2026 «anklickbar … Werte ableiten»)
+  const wert = puls.locator('[data-letzte-wert]');
+  await expect(wert).toContainText('Max 172');
+  await puls.locator('[data-letzte-kurve] .plot').click({ position: { x: 120, y: 30 } });
+  await expect(wert).toContainText('Minute');
+  await expect(wert).toContainText('Puls');
+  await expect(wert).toContainText('Zone');
+  await expect(puls.locator('[data-letzte-zonen]')).toContainText('Min');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await shot(page, info, 'heute-uhr-puls');
 });
@@ -194,5 +202,7 @@ test('Heute: an indoor run that only the watch recorded shows its distance, its 
   await expect(card).toContainText('1.88 km');
   await expect(card.locator('[data-letzte-uhrpuls] [data-zones]')).toBeVisible();
   await expect(card.locator('[data-letzte-uhrpuls] [data-letzte-kurve]')).toBeVisible();
+  await card.locator('[data-letzte-kurve] .plot').click({ position: { x: 150, y: 40 } });
+  await expect(card.locator('[data-letzte-wert]')).toContainText('Minute');
   await shot(page, info, 'heute-indoor-lauf');
 });
