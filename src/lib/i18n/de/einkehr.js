@@ -121,4 +121,5 @@ export default {
   'No stop planned yet; the app knows {n} place on the tour.': 'Noch keine Einkehr geplant; die App kennt {n} Ort auf der Tour.',
   'No stop planned yet; the app knows {n} places on the tour.': 'Noch keine Einkehr geplant; die App kennt {n} Orte auf der Tour.',
   'Change|stops': 'Ändern',
+  'Stop on the way|jump': 'Einkehr',
 };
