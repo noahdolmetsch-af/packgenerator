@@ -8,8 +8,11 @@ export default {
     { text: 'Opening hours are read in one way everywhere: lists of days like «Sa,Su 10:00-16:00» and hours past midnight now count right', go: { href: '#/trips/vorschlaege', where: 'Tour suggestions › a tour › A stop on the way › Open when you get there.' } },
   ],
   test: ['Open Touren › Dreams › Tour suggestions and a tour: under «A stop on the way» the chips «To eat», «Restaurants», «Cafés», «Huts», «Shops and bakeries», «Fountains» appear for the kinds that exist; tap «Fountains» and «Shops and bakeries».', 'Pick an early start time: «Only open when I get there» hides a place that is closed then.', 'Tap «Plan as a trip» on the short variant and create the trip: the packing list shows «Food for the way» with the planned stops (hide it with «Hide», Undo brings it back). Open the live map of that trip and «Find a rest»: the planned stops come first.'],
+  small: [{ box: 'new', text: '«Plan as a trip» asks where you sleep: camping or a bivouac puts the tent and the sleeping bag on the packing list', go: { href: '#/trips/vorschlaege', where: 'Tour suggestions › a tour › Plan as a trip › Where do you sleep?' } }],
   since: [],
   de: {
+    '«Plan as a trip» asks where you sleep: camping or a bivouac puts the tent and the sleeping bag on the packing list': '«Als Tour planen» fragt, wo du schläfst: Camping oder Biwak bringen Zelt und Schlafsack auf die Packliste',
+    'Tour suggestions › a tour › Plan as a trip › Where do you sleep?': 'Tourenvorschläge › eine Tour › Als Tour planen › Wo schläfst du?',
     'Places along the route: shops, fountains and one place for all': 'Orte an der Strecke: Läden, Brunnen und eine gemeinsame Stelle',
     'A suggested tour now also finds shops, bakeries and fountains, and the places you see go with the trip: to the live map, «Find a rest», the fuel plan and the packing list.': 'Ein Tourvorschlag findet jetzt auch Läden, Bäckereien und Brunnen, und die Orte, die du siehst, gehen mit der Tour: in die Live-Karte, «Rast suchen», den Verpflegungsplan und die Packliste.',
     '«A stop on the way» also finds shops, bakeries and fountains; chips choose the kind, and «Only open when I get there» hides what is closed': '«Eine Einkehr unterwegs» findet auch Läden, Bäckereien und Brunnen; Chips wählen die Art, und «Nur offen, wenn ich komme» blendet aus, was dann geschlossen ist',
