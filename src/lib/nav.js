@@ -544,6 +544,12 @@ function tabWithSubs({ key, label, subs, chips = true, home }, pages) {
  * nested under it in the sidebar and no row of chips on top, so there is one list of pages, not two. A phone keeps tab bar and chips.
  */
 export const ONE_LEVEL = new Set(['analysis', 'week', 'bikes', 'trips']);
+/**
+ * «Touren: fünf Seiten und Mehr» (Noah «1-5a» 07.12.2026, Navigation Punkt 2): on a computer the sidebar of these places shows
+ * the everyday tabs and puts the rare ones behind one row «Mehr (n)»; the row opens them in place. The lit tab is never hidden.
+ * Nothing moves on a phone (its own «Mehr» window) and no address changes.
+ */
+export const SIDE_RARE = { trips: ['templates', 'inspiration', 'travel', 'tools'] };
 
 /** The chip of a tab that holds several pages (its `subs`) an address belongs to: { key, … } or null. */
 export function subOf(place, hash = '') {
