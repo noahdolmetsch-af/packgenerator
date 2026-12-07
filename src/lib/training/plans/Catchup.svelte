@@ -3,11 +3,13 @@
    * «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under the line «Etwas dahinter» of the hours goal. It says what would bring the
    * week back: missed sessions that move to a day that still fits, and a few new light sessions for the rest. Only an offer: nothing is
    * written before «Put it in the week plan», one Undo takes it all back. The plan comes from `aufholPlan` (lib/training/aufhol.js).
+   * «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «3b»): every line has «Change»: it opens the window (ui/PlanSheet.svelte) to change day, time and minutes
+   * before anything is written; onedit({ key, title, day, time, mins }) is answered by the page.
    */
   import { t, tn } from '../../i18n.svelte.js';
 
   // plan: { moves: [{ s, pick }], adds: [session], covered, gapLeft }; the labels come from the page so that days read like everywhere else
-  let { plan = { moves: [], adds: [], covered: 0, gapLeft: 0 }, name = (s) => s.name, hours = (m) => `${m} min`, dayLabel = (d) => d, whenLabel = (p) => p.day, onapply, onclose } = $props();
+  let { plan = { moves: [], adds: [], covered: 0, gapLeft: 0 }, name = (s) => s.name, hours = (m) => `${m} min`, dayLabel = (d) => d, whenLabel = (p) => p.day, onapply, onedit, onclose } = $props();
   const n = $derived(plan.moves.length + plan.adds.length);
 </script>
 
@@ -20,12 +22,14 @@
         <li data-catchup-move={m.s.id}>
           <b>{name(m.s)}</b> · {hours(m.pick.mins || m.s.mins)}
           <span class="cw">{t('moves from {from} to {to}', { from: dayLabel(m.s.day), to: whenLabel(m.pick) })}</span>
+          {#if onedit}<button type="button" class="btn btn-link sm ce" data-catchup-edit onclick={() => onedit({ key: `m:${m.s.id}`, title: name(m.s), day: m.pick.day, time: m.pick.time || '', mins: m.pick.mins || m.s.mins || 0 })}>{t('Change|catchup')}</button>{/if}
         </li>
       {/each}
-      {#each plan.adds as a (a.id)}
+      {#each plan.adds as a, i (a.id)}
         <li data-catchup-add={a.id}>
           <b>{t('Light session')}</b> · {hours(a.mins)}
           <span class="cw">{t('new, {when}', { when: whenLabel(a) })}</span>
+          {#if onedit}<button type="button" class="btn btn-link sm ce" data-catchup-edit onclick={() => onedit({ key: `a:${i}`, title: t('Light session'), day: a.day, time: a.time || '', mins: a.mins })}>{t('Change|catchup')}</button>{/if}
         </li>
       {/each}
     </ul>
@@ -46,6 +50,7 @@
   .ch { margin: 0 0 4px; font-size: var(--fs-sub); }
   .cp { margin: 0 0 8px; color: var(--ink-2); font-size: var(--fs-small); }
   .cl { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .ce { padding: 0; min-height: var(--tap); }
   .cw { display: block; color: var(--ink-2); font-size: var(--fs-small); }
   .cb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 </style>

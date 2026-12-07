@@ -16,6 +16,7 @@
   import ZielErreicht from '../../lib/ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
   import { weekKurs } from '../../lib/kurs.js';
   import Catchup from '../../lib/training/plans/Catchup.svelte'; // «Auf Kurs?»: «Aufholplan»
+  import PlanSheet from '../../lib/ui/PlanSheet.svelte'; // «Vorschläge in den Wochenplan übernehmen»: change day and time of a line of the offer
   import { aufholPlan, caughtUpPlan } from '../../lib/training/aufhol.js';
   import ZoneBar from '../../lib/strava/ZoneBar.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
@@ -362,6 +363,24 @@
     const now = new Date();
     return aufholPlan({ gapMins: kursWeek.gap, kind: usualKind, seed: now.getTime().toString(36), missed, plan, today, nowMin: now.getHours() * 60 + now.getMinutes(), goalMins: weekGoal * 60, doneMins: Math.round(nums.secs / 60), busy: busyDays, rest: restOf($planQ), wx: forecastWx, acts });
   });
+  // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «1a 2b 3b»): a line of the offer can be changed (day, time, minutes) in the window before «Put it in the week plan»;
+  // the changes stand for this offer only and are lost when it closes. A move is kept by its session, a new light session by its place in the list (its id changes with every calculation)
+  let catchEdits = $state({});
+  let catchEditing = $state(null); // { key, title, day, time, mins } while the window is open
+  $effect(() => {
+    if (!catchOpen) catchEdits = {};
+  });
+  const catchShown = $derived.by(() => {
+    if (!catchup) return null;
+    const moves = catchup.moves.map((m) => (catchEdits[`m:${m.s.id}`] ? { ...m, pick: { ...m.pick, ...catchEdits[`m:${m.s.id}`] } } : m));
+    const adds = catchup.adds.map((a, i) => (catchEdits[`a:${i}`] ? { ...a, ...catchEdits[`a:${i}`] } : a));
+    const covered = moves.reduce((n, m) => n + (m.pick.mins || m.s.mins || 0), 0) + adds.reduce((n, a) => n + a.mins, 0);
+    return { ...catchup, moves, adds, covered, gapLeft: Math.max(0, Math.round(kursWeek?.gap ?? 0) - covered) };
+  });
+  const catchDays = $derived(Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)).map((d) => ({ day: d, past: d < today })));
+  function saveCatchEdit({ day, time, mins }) {
+    catchEdits = { ...catchEdits, [catchEditing.key]: { day, time: time || undefined, mins: mins || catchEditing.mins } };
+  }
   async function applyCatchup(c) {
     const before = plan;
     await savePlan(caughtUpPlan(plan, c));
@@ -696,7 +715,8 @@
           <ZielErreicht text={t('{a} h this week. The goal was {b} h.', { a: hours(nums.secs / 60), b: hours(weekGoal * 60) })} label={t('Set the next goal')} href={$wpQ != null ? '#/flow/wochenplan' : ''} onnext={$wpQ != null ? null : () => ((detailsOpen = true), openGoal())} data-week-kurs data-ziel-erreicht="week" />
         {:else}
           <KursZeile state={kursWeek.state} text={t('{a} h are still missing until Sunday. The plan still holds {b} h.', { a: hours(kursWeek.missing), b: hours(kursWeek.planLeft) })} small={kursWeek.state === 'behind' ? t('{n} h are not in the plan yet.', { n: hours(kursWeek.gap) }) : ''} label={kursWeek.state === 'behind' && !catchOpen ? t('See the catch-up plan') : ''} onlink={() => (catchOpen = true)} data-week-kurs />
-          {#if catchup}<Catchup plan={catchup} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onclose={() => (catchOpen = false)} />{/if}
+          {#if catchShown}<Catchup plan={catchShown} name={planName} {hours} dayLabel={(d) => fmt(d, { weekday: 'long' })} {whenLabel} onapply={applyCatchup} onedit={(e) => (catchEditing = e)} onclose={() => (catchOpen = false)} />{/if}
+          {#if catchEditing}<PlanSheet title={catchEditing.title} days={catchDays} day={catchEditing.day} time={catchEditing.time} mins={catchEditing.mins} saveLabel={t('Take')} onsave={saveCatchEdit} onclose={() => (catchEditing = null)} />{/if}
         {/if}
       {/if}
     {/snippet}
