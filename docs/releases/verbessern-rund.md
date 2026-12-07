@@ -4,10 +4,10 @@ PR folgt · 07.12.2026 · Auftrag: Noah «ja» zu den Punkten 6 und 7 des Browse
 
 ## Was ist neu
 - Am Handy ist der schwebende Knopf «Verbessern» ein rundes Symbol (44 px) am rechten Rand, am Ruhezustand halb durchsichtig, statt einer 125 px breiten Pille links, die auf allen vier angeschauten Seiten Text verdeckt hat. Der Name bleibt für Vorlese-Hilfen. Am Computer bleibt alles wie es war.
-- Ich: Die lange Zeile «Suchst du Termine, Notizen …?» ist kurz (Notizen, Termine, Tagebuch unter Woche; Fragen und Gewicht unter Auswerten; Material unter Velos) und endet mit «Alles andere: Karte der App». «Backup: noch keins» steht nur noch in «Wartet auf dich», nicht mehr zusätzlich unter «Daten».
+- Ich: Die lange Zeile «Suchst du Termine, Notizen …?» ist kurz (Notizen, Termine, Tagebuch unter Woche; Fragen und Gewicht unter Auswerten; Material unter Velos) und endet mit «Alles andere: Karte der App, Werkzeugkasten». «Backup: noch keins» steht nur noch in «Wartet auf dich», nicht mehr zusätzlich unter «Daten».
 
 ## Was fällt weg oder rutscht tiefer
-- In der Ich-Zeile fehlen die Links auf den Werkzeugkasten, Inspiration, Dokumente und Fotoalbum; sie stehen in der «Karte der App» (ein Tipp) und die Suche findet sie. Sonst nichts.
+- In der Ich-Zeile fehlen die Links auf Inspiration, Dokumente und Fotoalbum; sie stehen in der «Karte der App» (ein Tipp) und die Suche findet sie. Sonst nichts.
 - Die Beschriftung «Verbessern» ist am Handy nicht mehr sichtbar (nur das Symbol), aber für Vorlese-Hilfen da.
 
 ## Selbst entschieden
