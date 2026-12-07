@@ -19,5 +19,4 @@ export default {
   'Daylight until {set}. To get the {n} outdoor minutes still missing, start by {latest}.': 'Tageslicht bis {set}. Für die fehlenden {n} Min draussen fang bis {latest} an.',
   'Daylight until {set}. It gets short for the {n} outdoor minutes still missing.': 'Tageslicht bis {set}. Für die fehlenden {n} Min draussen wird es knapp.',
   'See|note': 'Ansehen',
-  'Only to look at: a small arrow says that a value is lower or higher than usual, never good or bad.': 'Nur zum Anschauen: Ein kleiner Pfeil sagt, dass ein Wert tiefer oder höher als üblich liegt, nie gut oder schlecht.',
 };
