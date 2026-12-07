@@ -115,4 +115,10 @@ export default {
   'Nothing between km {a} and {b} ({km} km): take food and water with you.': 'Zwischen km {a} und {b} ({km} km) gibt es nichts: Nimm Essen und Wasser mit.',
   'No long stretch without a stop.': 'Keine lange Strecke ohne Halt.',
   '«Food for the way» is hidden for this trip.': '«Essen für unterwegs» ist für diese Tour ausgeblendet.',
+  'Where do you want to stop?': 'Wo willst du einkehren?',
+  'What you tick is planned: the live map and «Find a rest» show it first. You can change it later on the packing list.': 'Was du ankreuzt, ist geplant: Die Live-Karte und «Rast suchen» zeigen es zuerst. Du kannst es später in der Packliste ändern.',
+  'Closed when you get there (about {time}).': 'Zu, wenn du kommst (gegen {time}).',
+  'No stop planned yet; the app knows {n} place on the tour.': 'Noch keine Einkehr geplant; die App kennt {n} Ort auf der Tour.',
+  'No stop planned yet; the app knows {n} places on the tour.': 'Noch keine Einkehr geplant; die App kennt {n} Orte auf der Tour.',
+  'Change|stops': 'Ändern',
 };
