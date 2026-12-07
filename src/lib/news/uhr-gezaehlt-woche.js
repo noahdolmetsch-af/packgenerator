@@ -8,6 +8,7 @@ export default {
   small: [],
   test: [
     'Open Auswerten › Woche: when the watch counted workouts by itself this week, a grey line under «This week» names them by sport. Tap «Zurücknehmen» and they go, with Undo for 8 seconds.',
+    'Tap «Take them back» and then «Undo»: the workouts come back and the line is there again.',
   ],
   since: [],
   de: {
@@ -16,5 +17,6 @@ export default {
     'One grey line «Trainings von der Uhr gezählt» with the sports (for example 2× Gym, 1× Tennis) and «Take them back» with Undo': 'Eine graue Zeile «Trainings von der Uhr gezählt» mit den Sportarten (zum Beispiel 2× Gym, 1× Tennis) und «Zurücknehmen» mit Rückgängig',
     'Auswerten › Woche: under «Tick history».': 'Auswerten › Woche: unter «Diese Woche».',
     'Open Auswerten › Woche: when the watch counted workouts by itself this week, a grey line under «Tick history» names them by sport. Tap «Zurücknehmen» and they go, with Undo for 8 seconds.': 'Öffne Auswerten › Woche: Hat die Uhr diese Woche Trainings von selbst gezählt, nennt eine graue Zeile unter «Diese Woche» sie nach Sportart. Tippe auf «Zurücknehmen», dann sind sie weg, mit Rückgängig für 8 Sekunden.',
+    'Tap «Take them back» and then «Undo»: the workouts come back and the line is there again.': 'Tippe auf «Zurücknehmen» und dann auf «Rückgängig»: Die Trainings sind wieder da und die Zeile steht wieder.',
   },
 };
