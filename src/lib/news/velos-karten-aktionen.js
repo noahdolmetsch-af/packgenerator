@@ -2,7 +2,7 @@
 export default {
   title: 'Log care and problems from the bike card',
   lead: 'The cards on Bikes now have the two quick jobs: log a workshop visit and log a problem.',
-  points: [{ text: 'Each bike card on Bikes has «Log a workshop visit» and «Log a problem», for that bike', go: { href: '#/bikes', steps: [{ sel: '[data-card-problem]' }] } }],
+  points: [{ text: 'Each bike card on Bikes has «Log a workshop visit» and «Log a problem», for that bike', go: { href: '#/bikes', steps: [{ sel: '[data-velo-card] .ma button.dots' }] } }],
   small: [],
   test: ['Open Bikes and tap «Log a problem» on a card: the window opens for that bike.', 'Save it: a line says «Saved in Bike care.» with «Open».'],
   since: [],
