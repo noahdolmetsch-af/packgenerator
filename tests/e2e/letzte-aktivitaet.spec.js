@@ -81,6 +81,8 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   await expect(card).toContainText('Die meiste Zeit in Zone 2');
   // the time before: the same ride, the first of the earlier ones
   await expect(card.locator('[data-letzte-before]')).toContainText('Letztes Mal');
+  // nothing was counted for this ride (no tick in the log): the card says no sentence of its own
+  await expect(card.locator('[data-letzte-rueckmeldung]')).toHaveCount(0);
   // it is the first block under the greeting (above «Frage des Moments» and «Heute abhaken»)
   expect(await card.evaluate((el) => el.previousElementSibling?.classList.contains('ghead'))).toBe(true);
   await shot(page, info, 'heute-karte');
@@ -129,6 +131,45 @@ test('Heute: a workout of the watch shows «Letztes Mal» with the workout of th
   await expect(before).toContainText('0:45');
   await expect(before).toContainText('Ø 112');
   await shot(page, info, 'heute-uhr-letztes-mal');
+});
+
+// «Eine ruhige Rückmeldung pro Ereignis» (Noah «1a 2a» 07.12.2026): a ride that Strava counted by itself says the same sentence as a tick by hand
+test('Heute: a Strava ride that counted by itself gets one sentence on the card', async ({ page }, info) => {
+  await start(page);
+  await page.evaluate(
+    ({ ticks }) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['flowLog'], 'readwrite');
+          for (const t of ticks) tx.objectStore('flowLog').put(t);
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    {
+      ticks: [
+        { id: 'test_bike_m3', actId: 'bike', day: day(-3), at: `${day(-3)}T16:00:00.000Z`, n: 1, min: 60 },
+        { id: 'test_bike_m2', actId: 'bike', day: day(-2), at: `${day(-2)}T16:00:00.000Z`, n: 1, min: 60 },
+        { id: 'fl-strava-3001', actId: 'bike', day: day(-1), at: `${day(-1)}T16:05:00.000Z`, n: 1, min: 96, via: 'strava', stravaId: '3001' },
+      ],
+    },
+  );
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  const line = card.locator('[data-letzte-rueckmeldung]');
+  await expect(line).toHaveCount(1);
+  await expect(line).toContainText('3. Tag in Folge');
+  await expect(line).toHaveAttribute('data-kind', 'serie');
+  // the line stands in the card, once, between the numbers and the zones
+  if (SHOTS) {
+    // «Vorher» for the pictures: the same day without the new line (hidden), then the day with it, the new part framed
+    const hide = await page.addStyleTag({ content: '[data-letzte-rueckmeldung]{display:none}' });
+    await shot(page, info, 'heute-vorher', '[data-nothing]');
+    await hide.evaluate((el) => el.remove());
+  }
+  await shot(page, info, 'heute-rueckmeldung', '[data-letzte-rueckmeldung]');
 });
 
 /** Raw rows into the app's tables (fictional; the curve lives in db.meta like the page of a workout keeps it). */
