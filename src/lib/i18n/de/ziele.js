@@ -61,8 +61,8 @@ export default {
   'Today suits: easy.|ziele': 'Heute passt: locker.',
   'Today suits: normal.|ziele': 'Heute passt: normal.',
   'Today suits: a hard one.|ziele': 'Heute passt: fordernd.',
-  '{ok} on track · {need} need something|ziele': '{ok} im Soll · {need} brauchen noch etwas',
-  '{ok} on track|ziele': '{ok} im Soll',
+  '{n} more goal on track|ziele': '{n} weiteres Ziel im Soll',
+  '{n} more on track|ziele': '{n} weitere im Soll',
   // the page and the card
   'Resting counts today. No offers.|ziele': 'Heute zählt Erholen. Keine Vorschläge.',
   'A little gas now|ziele': 'Jetzt etwas Gas',
