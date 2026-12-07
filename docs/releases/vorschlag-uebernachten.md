@@ -13,11 +13,13 @@ PR · 06.12.2026 · Auftrag: Noah «1-4» (Thread «Mehr schwere MTB-Touren», S
 
 - **«Wo schlafen» ausgebaut** (Noah 06.12. «Mehr», «Campingplätze», «1, 2 und 5»): «Mehr (n weitere)» zeigt je fünf weitere Orte; «Bis 10 km suchen» fragt mit grösserem Umkreis nach; Chips «Alle», «Hotels und Zimmer», «Hütten», «Camping», «Biwaks» (nur die Arten, die es gibt) und «Nur offen an meinem Datum» (blendet nur aus, was OpenStreetMap als geschlossen führt; ohne Zeiten bleibt ein Ort); bei jedem Ort steht, wie weit er von der Strecke selbst liegt («25 m neben der Strecke», «1,6 km Umweg, 150 Hm hinauf»).
 
+- **Camping und Biwak bringen Zelt und Schlafsack** (Noah 06.12. «5»): «Als Tour planen» fragt «Wo schläfst du?», vorbelegt mit der Art, die du bei «Wo schlafen» gewählt hast; die Antwort wird zur Nacht der Tour, und die Packliste bekommt Zelt und Schlafsack (rückgängig machbar).
+
 ## Was fällt weg oder rutscht tiefer
 - nichts; «Wetter» rutscht um zwei Karten tiefer.
 
 ## Selbst entschieden
-- Die Packliste selbst bleibt unverändert; «Essen und Wasser» steht in der Notiz der Tour.
+- «Essen und Wasser» steht in der Notiz der Tour. Zelt und Schlafsack kommen über den vorhandenen Kontext-Weg der Packliste, nur wenn du die Nacht wählst.
 - Preise und freie Betten gibt es nicht (Daten, die Geld kosten); die App bucht nichts.
 - Die Abfragen sind gratis (freie Overpass-Server, eine Anfrage pro Tour, 30 Tage gemerkt).
 
@@ -32,3 +34,4 @@ PR · 06.12.2026 · Auftrag: Noah «1-4» (Thread «Mehr schwere MTB-Touren», S
 2. Bei einer Tagestour «Übernachtung suchen» tippen.
 3. Ohne Heimbahnhof, mit gesetztem Wohnort: «Anreise mit dem Zug» › «Nächsten Bahnhof von zuhause suchen» tippen, einen Bahnhof wählen: die Verbindungen erscheinen.
 4. Unter «Eine Einkehr unterwegs» bei «Kurz, mit Einkehr» «Als Tour planen»: die Tour hat die kurze Route, ihre Notiz nennt die Einkehr-Orte.
+5. Bei «Wo schlafen» das Chip «Camping» wählen, dann bei einer Tour «Als Tour planen»: «Wo schläfst du?» steht auf «Biwak + Zelt»; nach «Tour anlegen» stehen Zelt und Schlafsack auf der Packliste.

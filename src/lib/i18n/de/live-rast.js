@@ -7,4 +7,5 @@ export default {
   'on the route': 'direkt an der Strecke',
   'Nothing in the next {n} km. The next place is {name}, {d} km ahead.': 'In den nächsten {n} km ist nichts. Der nächste Ort ist {name}, {d} km voraus.',
   'No place to stop found ahead. Load the stops along the route to see some.': 'Kein Ort zum Anhalten voraus gefunden. Lade die Stopps entlang der Strecke, dann siehst du welche.',
+  'planned|rast': 'geplant',
 };

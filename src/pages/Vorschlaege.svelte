@@ -41,6 +41,7 @@
   import Uebernachten from '../lib/vorschlaege/Uebernachten.svelte';
   import RoutePois from '../lib/route/RoutePois.svelte';
   import { einkehrNote } from '../lib/vorschlaege/einkehr.js';
+  import { keepForTrip } from '../lib/orte/strecke.js';
   import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
@@ -431,7 +432,7 @@
   let sleepKind = $state(null); // the chip of «Where to sleep»: room, hut, camp or bivouac; the plan form starts with the night that matches
   const NIGHT_OF = { room: 'hotel', hut: 'hotel', camp: 'tent', bivouac: 'bivy' };
   let startPick = $state(null); // the start moment chosen in «A stop on the way» (for «open on my date» of «Where to sleep»)
-  const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
+  const mapSpots = $derived([...along.map((x) => ({ ...x, fresh: !reached.has(x.id) })), ...(open ? foodStops.filter((s) => s.kind !== 'fountain') : []).map((s) => ({ id: s.id, name: s.name, kind: 'food', lat: s.lat, lon: s.lon, alt: null, fresh: false }))]);
   const original = $derived(open ? originalOf(open) : null);
   const originalText = $derived(original ? (original.src === 'osm' ? t('View the route on OpenStreetMap') : original.stage ? t('View the original: SchweizMobil route {route}, stage {stage}', { route: original.route, stage: original.stage }) : t('View the original: SchweizMobil route {route}', { route: original.route })) : '')
   const openShare = $derived(open && shareMap ? shareMap.get(open.id) ?? null : null);
@@ -495,6 +496,8 @@
     const extra = einkehrNote(foodStops, reach, { t, num });
     const trip = tripFromTour(plan.tour, { name, start, days, bike, extra, night }, all, items);
     await db.trips.put(trip);
+    // the places of the tour page go to the shared place of the trip: the live map, «Rast suchen» and the fuel plan find them without asking again
+    await keepForTrip(trip.id, foodStops, { maxKm: reach });
     const found = (await db.meta.get(`pois.vs-${plan.tour.id}`))?.value;
     if (found) await db.meta.put({ key: `pois.${trip.id}`, value: found });
     switchTrip(trip.id, '#/pack');
@@ -592,7 +595,7 @@
         <button type="button" class="chip" aria-pressed={mapGround.key === g.key} data-vs-ground={g.key} onclick={() => chooseGround(g.key)}>{t(g.name)}</button>
       {/each}
     </div>
-    {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.length ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
+    {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.some((s) => s.kind !== 'fountain') ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
     <p class="src">{open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
 
     <ul class="facts card" data-vs-facts>

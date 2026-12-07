@@ -1,18 +1,30 @@
 /**
  * «Ist es offen, wenn du kommst?» (Noah 06.12.2026 «richtige Restaurants mit Öffnungszeiten»): reads the `opening_hours` tag of OpenStreetMap
  * (the common part of the format) and says for one moment: open, closed or unknown. Free and offline: no service, only the text of the tag.
+ * This is the ONE reader of the app (Noah «1b» 06.12.2026, `docs/decisions/orte-an-der-strecke.md`): the tour suggestions, «Wo schlafen»,
+ * the race page, «Rast suchen», the fuel plan and the live map all read opening hours through it (`race/outside.js openAt` hands over to `legacyAt`).
  * Supported: «Mo-Su 09:00-18:00», lists of days («Sa,Su»), several time spans («09:00-12:00,14:00-18:00»), months («Jun-Oct»), «24/7», «off»,
- * rules after «;» that replace the earlier ones for their days, «PH off» (public holidays are not known and stay unsaid). Everything else
- * (sunrise, week numbers, single dates, «by appointment») is «unknown»: the app never guesses. Times are Swiss local time. Pure, tested in tests/oeffnung.test.js.
+ * rules after «;» that replace the earlier ones for their days, a comma and a space before a day or month adds a second rule, spans past midnight
+ * («Fr 18:00-02:00» is still open on Saturday 01:00), «PH off» (public holidays are not known and stay unsaid). Everything else
+ * (sunrise, week numbers, single dates, «by appointment») is «unknown»: the app never guesses. Times are Swiss local time, or the time of the
+ * device with `{ local: true }` (live use, a race abroad). Pure, tested in tests/oeffnung.test.js.
  */
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ZONE = 'Europe/Zurich';
+const DAY_MIN = 1440;
 
 /** The Swiss local time of a moment: { day: 0 (Mo) … 6 (Su), month: 0–11, min: minutes since midnight, date: 'YYYY-MM-DD' }. */
 export function localParts(ms) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((p) => [p.type, p.value]));
   return { day: DAYS.findIndex((d) => d === parts.weekday.slice(0, 2)), month: Number(parts.month) - 1, min: Number(parts.hour) * 60 + Number(parts.minute), date: `${parts.year}-${parts.month}-${parts.day}` };
+}
+
+/** The same for the clock of the device (a ride on the spot, a race in another country). */
+export function devicePartsAt(ms) {
+  const d = new Date(ms);
+  const p2 = (n) => String(n).padStart(2, '0');
+  return { day: (d.getDay() + 6) % 7, month: d.getMonth(), min: d.getHours() * 60 + d.getMinutes(), date: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` };
 }
 
 /** The moment of a Swiss local day and time: zurichMs('2026-12-06', 9, 30). */
@@ -31,35 +43,17 @@ const range = (a, b, size) => {
   return out;
 };
 
-/** «Mo-Fr,Su» → Set of 0–6, or null when something else stands there. */
-function daysOfSel(sel) {
-  const out = new Set();
-  for (const part of sel.split(',')) {
-    const m = /^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?$/.exec(part.trim());
-    if (!m) return null;
-    const a = DAYS.indexOf(m[1]);
-    const b = m[2] ? DAYS.indexOf(m[2]) : a;
-    range(a, b, 7).forEach((d) => out.add(d));
-  }
-  return out;
-}
-function monthsOfSel(sel) {
-  const out = new Set();
-  for (const part of sel.split(',')) {
-    const m = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))?$/.exec(part.trim());
-    if (!m) return null;
-    const a = MONTHS.indexOf(m[1]);
-    const b = m[2] ? MONTHS.indexOf(m[2]) : a;
-    range(a, b, 12).forEach((d) => out.add(d));
-  }
-  return out;
-}
+const DAY_RE = '(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?';
+const MON_RE = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:-(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))?';
+const SPAN_RE = '\\d{1,2}:\\d{2}\\s*-\\s*\\d{1,2}:\\d{2}';
+const RULE_RE = new RegExp(`^(?:(${MON_RE}(?:,${MON_RE})*)\\s+)?(?:(${DAY_RE}(?:,${DAY_RE})*)\\s*)?(24/7|off|closed|open|${SPAN_RE}(?:\\s*,\\s*${SPAN_RE})*)?\\s*(.*)$`, 'i');
+
 const hm = (s) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(s);
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
-/** «09:00-12:00,13:00-17:00» → [[540, 720], [780, 1020]], or null. */
-function spans(text) {
+/** «09:00-12:00,13:00-17:00» → [[540, 720], [780, 1020]]; an end at or before the start runs past midnight (end + 1440). */
+function spansOf(text) {
   const out = [];
   for (const part of text.split(',')) {
     const m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(part.trim());
@@ -67,66 +61,136 @@ function spans(text) {
     const a = hm(m[1]);
     let b = hm(m[2]);
     if (a === null || b === null) return null;
-    if (b <= a) b = 24 * 60; // past midnight: only the evening of this day counts
+    if (b <= a) b += DAY_MIN;
     out.push([a, b]);
   }
   return out;
 }
-
-/** One rule: { months: Set|null, days: Set|null, spans: [[a, b]] (empty = closed) } or null when it cannot be read; {skip: true} for public holidays. */
-function parseRule(text) {
-  let rest = text.trim();
-  if (!rest) return { skip: true };
-  if (/^24\/7$/i.test(rest)) return { months: null, days: null, spans: [[0, 1440]] };
-  if (/^PH\b/.test(rest)) return { skip: true };
-  if (/\b(PH|SH|sunrise|sunset|dawn|dusk|week|\d{4}|easter)\b|\[|\+|"/i.test(rest) && !/^(Mo|Tu|We|Th|Fr|Sa|Su|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(rest)) return null;
-  let months = null;
-  let days = null;
-  const mm = /^((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:-(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))?(?:,(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:-(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))?)*)\s*(.*)$/.exec(rest);
-  if (mm) {
-    months = monthsOfSel(mm[1]);
-    if (!months) return null;
-    rest = mm[2];
+const setOf = (sel, names, size, skip = []) => {
+  const out = new Set();
+  for (const part of sel.split(',')) {
+    const m = new RegExp(`^(${names.join('|')})(?:-(${names.join('|')}))?$`, 'i').exec(part.trim());
+    if (!m) return null;
+    if (skip.includes(m[1])) continue;
+    const norm = (v) => names.findIndex((n) => n.toLowerCase() === v.toLowerCase());
+    const a = norm(m[1]);
+    const b = m[2] ? norm(m[2]) : a;
+    range(a, b, size).forEach((d) => out.add(d));
   }
-  const dd = /^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\s*(.*)$/.exec(rest);
-  if (dd) {
-    days = daysOfSel(dd[1]);
-    if (!days) return null;
-    rest = dd[2];
-  }
-  if (/^(off|closed)$/i.test(rest)) return { months, days, spans: [] };
-  if (/^open$/i.test(rest) || rest === '') return rest === '' && !months && !days ? null : { months, days, spans: [[0, 1440]] };
-  const s = spans(rest);
-  return s ? { months, days, spans: s } : null;
-}
+  return out;
+};
 
 /**
- * Is a place open at a moment? → { state: 'open' | 'closed' | 'unknown', spans: today's spans as «09:00-18:00» text or '' }.
- * spec: the `opening_hours` tag. The last rule that fits the day decides (as in OpenStreetMap); public holidays are not known.
+ * One segment (the text between two «;») → [{ months: Set|null, days: Set|null, spans }] (spans empty = closed), or null when it cannot be read.
+ * Rules inside the segment are read one after the other; a comma and a space after a rule starts the next one («Mo-Fr 08:00-12:00, Sa 09:00-11:00»).
+ * A rule that names only public holidays gives no rule (they are not known).
  */
-export function openAt(spec, ms) {
-  const text = String(spec ?? '').trim();
-  if (!text) return { state: 'unknown', today: '' };
-  const at = localParts(ms);
-  let todays = null; // null = no rule fits the day yet
-  let prevRule = null;
+function parseSegment(text) {
+  let rest = text.trim();
+  if (!rest) return [];
+  if (/^24\/7$/i.test(rest)) return [{ months: null, days: null, spans: [[0, DAY_MIN]] }];
+  const out = [];
+  while (rest) {
+    if (/\b(SH|sunrise|sunset|dawn|dusk|week|easter)\b|\[|\+|"|\d{4}/i.test(rest)) return null;
+    const m = RULE_RE.exec(rest);
+    if (!m) return null;
+    const [, mon, day, what, after] = m;
+    if (!mon && !day && !what) return null;
+    let months = null;
+    let days = null;
+    if (mon) {
+      months = setOf(mon, MONTHS, 12);
+      if (!months) return null;
+    }
+    let holidaysOnly = false;
+    if (day) {
+      days = setOf(day, DAYS.concat('PH'), 7, ['PH']);
+      if (!days) return null;
+      if (days.size === 0) holidaysOnly = true; // «PH off»: holidays are not known
+    }
+    let spans;
+    if (!what) spans = [[0, DAY_MIN]]; // «Mo-Fr» without times: open all day
+    else if (/^24\/7$/i.test(what) || /^open$/i.test(what)) spans = [[0, DAY_MIN]];
+    else if (/^(off|closed)$/i.test(what)) spans = [];
+    else {
+      spans = spansOf(what);
+      if (!spans) return null;
+    }
+    if (!what && !day && !mon) return null;
+    if (!holidaysOnly) out.push({ months, days, spans });
+    const next = after.replace(/^,\s*/, '');
+    if (after && next === after) return null; // something we do not know follows
+    rest = next;
+  }
+  return out;
+}
+
+/** The whole text → [segment, …] (each a list of rules) or null when anything cannot be read. */
+function parseSpec(text) {
+  const out = [];
   for (const seg of text.split(';')) {
-    // inside a segment a comma before a weekday or month starts a second rule that adds to the first
-    const subs = seg.split(/,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b)/);
+    const rules = parseSegment(seg);
+    if (rules === null) return null;
+    out.push(rules);
+  }
+  return out;
+}
+
+/** The spans of one day (weekday 0–6, month 0–11) under a parsed text: null when no rule names the day. Ends may pass 1440. */
+function spansOfDay(parsed, day, month) {
+  let todays = null;
+  for (const rules of parsed) {
     let fresh = true;
-    for (const sub of subs) {
-      const rule = parseRule(sub);
-      if (rule === null) return { state: 'unknown', today: '' };
-      if (rule.skip) continue;
-      const fits = (!rule.months || rule.months.has(at.month)) && (!rule.days || rule.days.has(at.day));
+    for (const rule of rules) {
+      const fits = (!rule.months || rule.months.has(month)) && (!rule.days || rule.days.has(day));
       if (!fits) continue;
       todays = fresh ? rule.spans : [...(todays ?? []), ...rule.spans];
       fresh = false;
-      prevRule = rule;
     }
   }
-  void prevRule;
-  if (todays === null) return { state: 'closed', today: '' }; // a rule list that never names this day: closed that day
-  const label = todays.map(([a, b]) => `${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}-${b >= 1440 ? '24:00' : `${String(Math.floor(b / 60)).padStart(2, '0')}:${String(b % 60).padStart(2, '0')}`}`).join(', ');
-  return { state: todays.some(([a, b]) => at.min >= a && at.min < b) ? 'open' : 'closed', today: label };
+  return todays;
+}
+
+const clock = (m) => `${String(Math.floor((m % DAY_MIN) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const label = (spans) => spans.map(([a, b]) => `${clock(a)}-${b >= DAY_MIN ? '24:00' : clock(b)}`).join(', ');
+
+/**
+ * Is a place open at a moment? → { state: 'open' | 'closed' | 'unknown', today: today's spans as «09:00-18:00» text or '',
+ *   closes: 'HH:MM' when open (null for 24 hours), opens: 'HH:MM' of the next opening when closed (null when unknown), inDays: days until then (only when not today) }.
+ * spec: the `opening_hours` tag. The last rule that fits the day decides (as in OpenStreetMap); public holidays are not known.
+ * options.local: take the clock of the device instead of Swiss time.
+ */
+export function openAt(spec, ms, { local = false } = {}) {
+  const text = String(spec ?? '').trim();
+  const none = { state: 'unknown', today: '', closes: null, opens: null };
+  if (!text) return none;
+  const parsed = parseSpec(text);
+  if (!parsed) return none;
+  const partsAt = local ? devicePartsAt : localParts;
+  const at = partsAt(ms);
+  const mine = spansOfDay(parsed, at.day, at.month) ?? [];
+  const before = partsAt(ms - DAY_MIN * 6e4);
+  const yesterday = spansOfDay(parsed, before.day, before.month) ?? [];
+  const spill = yesterday.filter(([, b]) => b > DAY_MIN).map(([, b]) => [0, b - DAY_MIN]);
+  const nowIn = [...spill, ...mine].find(([a, b]) => at.min >= a && at.min < b);
+  const todayText = label(mine);
+  if (nowIn) return { state: 'open', today: todayText, closes: nowIn[0] === 0 && nowIn[1] === DAY_MIN ? null : clock(nowIn[1]), opens: null };
+  const later = [...mine].sort((x, y) => x[0] - y[0]).find(([a]) => a > at.min);
+  if (later) return { state: 'closed', today: todayText, closes: null, opens: clock(later[0]) };
+  for (let k = 1; k <= 7; k++) {
+    const when = partsAt(ms + k * DAY_MIN * 6e4);
+    const spans = spansOfDay(parsed, when.day, when.month);
+    if (spans?.length) return { state: 'closed', today: todayText, closes: null, opens: clock(Math.min(...spans.map(([a]) => a))), inDays: k };
+  }
+  return { state: 'closed', today: todayText, closes: null, opens: null };
+}
+
+/**
+ * The shape the older readers use (`race/outside.js openAt`): → { open: true|false|null, closes, opens, inDays? } at a Date on the clock of the device.
+ * open null = we do not know. This is a thin coat over openAt, so there is only one reader.
+ */
+export function legacyAt(spec, date) {
+  const r = openAt(spec, date.getTime(), { local: true });
+  if (r.state === 'unknown') return { open: null, closes: null, opens: null };
+  return { open: r.state === 'open', closes: r.closes, opens: r.opens, ...(r.inDays ? { inDays: r.inDays } : {}) };
 }

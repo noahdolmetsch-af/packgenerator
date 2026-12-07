@@ -10,6 +10,7 @@
  * Pure parsers are tested in tests/race.test.js; the fetchers take a fetcher for tests.
  */
 import { snap } from './race.js';
+import { legacyAt } from '../vorschlaege/oeffnung.js';
 import { queued, postTimed } from '../route/oneatatime.js';
 
 export const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -206,7 +207,9 @@ export function parseHours(s = '') {
  * null = we do not know (no hours or not understood). opens: the next opening on that day or the next.
  */
 export function openAt(hours, date) {
-  const p = typeof hours === 'string' ? parseHours(hours) : hours;
+  // a text goes to the one reader of the app (vorschlaege/oeffnung.js); a text it cannot read stays «we do not know» (Noah «1b» 06.12.2026)
+  if (typeof hours === 'string') return legacyAt(hours, date);
+  const p = hours;
   if (!p) return { open: null, closes: null, opens: null };
   if (p.always) return { open: true, closes: null, opens: null };
   const wd = (date.getDay() + 6) % 7;
