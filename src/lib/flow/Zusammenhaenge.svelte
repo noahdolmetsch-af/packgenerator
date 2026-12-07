@@ -1,8 +1,7 @@
 <script>
   /**
    * «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): the night after sauna, meditation and the like against the other nights (deep sleep), and the
-   * felt sleep against the watch. From 20 times on a line says what it found with how sure it is; before that it says only how many more times
-   * it needs. «So gerechnet» opens the arithmetic. Observation only: going together is not a cause. The rules are pure and tested
+   * felt sleep against the watch. From 20 times on a line says what it found with how sure it is; before that it says only how far it is (a thin bar, «6 of 20 times»). «So gerechnet» opens the arithmetic. Observation only: going together is not a cause. The rules are pure and tested
    * (lib/flow/zusammenhang.js). Nothing to show (no ritual ticked, no answer of «How did you sleep?»), nothing shown.
    */
   import { liveQuery } from 'dexie';
@@ -12,7 +11,7 @@
   import { localDay } from '../localday.js';
   import { SLEEP_Q } from '../weekreview.js';
   import { zusammenhaenge, MIN_TIMES, T_PROBABLY, T_CLEARLY } from './zusammenhang.js';
-  import { t, tn, num } from '../i18n.svelte.js';
+  import { t, num } from '../i18n.svelte.js';
 
   const q = liveQuery(async () => {
     const [health, log, acts, answers] = await Promise.all([db.healthDays.toArray(), db.flowLog.toArray(), db.flowActs.toArray(), db.abAnswers.where('qid').equals(SLEEP_Q).toArray()]);
@@ -31,7 +30,8 @@
       {#each r.rituals as x (x.actId)}
         <li data-zh-ritual={x.actId} data-zh-kind={x.kind}>
           {#if x.kind === 'wait'}
-            {tn(x.left, 'After {name}: deep sleep. {n} more time to go ({have} so far).', 'After {name}: deep sleep. {n} more times to go ({have} so far).', { name: nameOf(x.actId), have: x.n })}
+            {t('After {name}: deep sleep. {have} of {need} times so far.', { name: nameOf(x.actId), have: x.n, need: MIN_TIMES })}
+            <span class="prog" aria-hidden="true" data-zh-prog><i style:width="{Math.min(100, Math.round((x.n / MIN_TIMES) * 100))}%"></i></span>
           {:else}
             {t('After {name}: deep sleep {a} min against {b} min on the other nights ({n} times).', { name: nameOf(x.actId), a: num(x.mOn), b: num(x.mOff), n: x.on })}
             <small data-zh-sure={x.sure}>{t(SURE[x.sure])}</small>
@@ -43,7 +43,8 @@
           {#if r.feel.kind === 'wait' && r.feel.flat}
             {t('Felt sleep against the watch: your answers hardly differ yet, so there is nothing to compare.')}
           {:else if r.feel.kind === 'wait'}
-            {tn(r.feel.left, 'Felt sleep against the watch: {n} more night with an answer to go ({have} so far).', 'Felt sleep against the watch: {n} more nights with an answer to go ({have} so far).', { have: r.feel.n })}
+            {t('Felt sleep against the watch: {have} of {need} nights with an answer so far.', { have: r.feel.n, need: MIN_TIMES })}
+            <span class="prog" aria-hidden="true" data-zh-prog><i style:width="{Math.min(100, Math.round((r.feel.n / MIN_TIMES) * 100))}%"></i></span>
           {:else}
             {t('On nights you felt rested (above your usual feeling) the watch measured {a} min of sleep, otherwise {b} min.', { a: num(r.feel.mOn), b: num(r.feel.mOff) })}
             <small data-zh-sure={r.feel.sure}>{t(SURE[r.feel.sure])}</small>
@@ -82,6 +83,19 @@
   li {
     font-size: var(--fs-body);
     overflow-wrap: break-word;
+  }
+  .prog {
+    display: block;
+    height: 6px;
+    margin-top: var(--sp-1);
+    border-radius: 3px;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .prog i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
   }
   li small {
     display: block;
