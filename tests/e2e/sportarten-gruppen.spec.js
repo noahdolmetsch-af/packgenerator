@@ -24,6 +24,7 @@ test('Meine Sportarten: a group takes a sport, collapses, renames and deletes wi
   await page.goto('./#/flow/sports');
   const rows = page.locator('[data-my-sports] > li[data-id]');
   await expect(rows.first()).toBeVisible();
+  await expect(page.locator('[data-my-sports] > li[data-id="walk"]')).toBeVisible(); // the second example set (PR 2128) arrives after the first draw
   const total = await rows.count();
 
   // new group through the sport's menu, the sport goes in
@@ -66,6 +67,7 @@ test('Meine Sportarten: search and the filter «Heute offen» narrow the list', 
   await page.goto('./#/flow/sports');
   const rows = page.locator('[data-my-sports] > li[data-id]');
   await expect(rows.first()).toBeVisible();
+  await expect(page.locator('[data-my-sports] > li[data-id="walk"]')).toBeVisible(); // the second example set (PR 2128) arrives after the first draw
   const total = await rows.count();
   const firstName = (await rows.first().locator('a.ar').innerText()).trim().split('\n')[0].slice(0, 4);
 
