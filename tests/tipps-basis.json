@@ -1,0 +1,758 @@
+{
+ "#/": {
+  "computer": 0,
+  "handy": 0
+ },
+ "#/assistent": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/assistent/gemini": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/auswerten": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/auswerten/analyse": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/auswerten/fragen": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/auswerten/quellen": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/auswerten/sportjahr": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/auswerten/verlauf": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/auswerten/woche": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/bikes?tab=care": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/bikes?tab=care&view=faq": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=import": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=photos": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=season": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=sell": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=spick": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=strava": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/bikes?tab=care&view=templates": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=wear": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=care&view=year": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/bikes?tab=compare": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=compare&view=all": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=compare&view=enter": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=rig": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=rig&view=bags": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=rig&view=log": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/bikes?tab=setup": {
+  "computer": null,
+  "handy": null
+ },
+ "#/bikes?tab=shop": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/blocks": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/blocks/aufraeumen": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/blocks/check": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/calendar": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/calendar/pflanzen": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/check/evening": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/day": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/day/todos": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/debrief": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/debrief/:trip": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/debrief/freude": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/debrief/learnings": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/debrief/logbook": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/debrief/pace": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/debrief/paesse": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/debrief/sammlung": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/debrief/technik": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/debrief/tourenpass": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/equipment": {
+  "computer": 3,
+  "handy": 2
+ },
+ "#/flow": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/flow/act/meditation": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/flow/act/meditation/log": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/act/meditation/mehr": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/act/meditation/timer?new=1": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/auswertung?what=answers": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/flow/challenges": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/form": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/geschafft": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/gipfelbuch": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/impulse": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/flow/sport/act%3Agym": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/flow/sport/act%3Atennis": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/sports": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/stats/hr": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/training": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/trainingsplan": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/flow/wochenplan": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/flow/ziele": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/gear": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/gear/wertliste": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/hoeren": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/inbox": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/inbox/vorgaenge": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/inspiration": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/kurse": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/live": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/me/abfragen": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/agenda": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/album": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/alltag": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/apps": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/checks": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/compass": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/connections": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/me/data": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/data?mehr": {
+  "computer": null,
+  "handy": null
+ },
+ "#/me/data?names": {
+  "computer": null,
+  "handy": null
+ },
+ "#/me/docs": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/fitbit": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/frei": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/frei/abend": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/frei/lust": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/frei/nacht": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/frei/naechstes": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/frei/reise": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/frei/sammlungen": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/frei/wesentlich": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/freunde": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/handbook": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/hinweise": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ideen": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/insights": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/me/karte": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/me/ki-projekte": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/links": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/lists": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/logbuch": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/look": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/mail": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/mini": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/mini/abfahrt": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/mini/los": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/news": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/next": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/privacy": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/pros": {
+  "computer": null,
+  "handy": null
+ },
+ "#/me/push": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/regeln": {
+  "computer": null,
+  "handy": null
+ },
+ "#/me/reminders": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/ruhig": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/ruhig/aus": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/bedeutung": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/belege": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/herkunft": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/koennen": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/spaeter": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/teilen": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/versuche": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/weniger": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/ruhig/zahlen": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/selten": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/suche": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/tennis/flyer": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/tennis/gifts": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/tools": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/tools/labels": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/tools/markup": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/me/trash": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/weight": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/me/weiss": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/werte": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/me/wohl": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/mountain": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/neuland": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/notes": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/notes/zusammenhang": {
+  "computer": null,
+  "handy": null
+ },
+ "#/notes?open=:note": {
+  "computer": null,
+  "handy": null
+ },
+ "#/pack": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/pack/past": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/pack/templates": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/pack/vorschlag": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/pack?day": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/pack?new": {
+  "computer": null,
+  "handy": null
+ },
+ "#/pack?print": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/quick": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/race": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/race/:race": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/race/:race/map": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/race/:race/ride": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/race/:race/route": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/racecheck": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/ride": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/ride/abfahrt": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/ski": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/ski/after": {
+  "computer": null,
+  "handy": null
+ },
+ "#/ski/care": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/ski/check": {
+  "computer": null,
+  "handy": null
+ },
+ "#/ski/start": {
+  "computer": null,
+  "handy": null
+ },
+ "#/tagebuch": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/tagebuch/:entry": {
+  "computer": null,
+  "handy": null
+ },
+ "#/timer": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/trips/abenteuer": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/abenteuer/naechstes": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/compare": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/dreams": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/trips/fuel": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/gemeinden": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/pfad": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/trips/rides": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/vorschlaege": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/trips/vorschlaege/ski": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/trips/weg": {
+  "computer": 2,
+  "handy": 2
+ },
+ "#/wardrobe": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/wardrobe/setup": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/wardrobe/tryon": {
+  "computer": 3,
+  "handy": 3
+ },
+ "#/week": {
+  "computer": 1,
+  "handy": 1
+ },
+ "#/wetter": {
+  "computer": 1,
+  "handy": 1
+ }
+}
