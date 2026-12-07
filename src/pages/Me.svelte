@@ -48,12 +48,14 @@
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
   import StravaConnect from '../lib/strava/StravaConnect.svelte';
   import { testDataState } from '../lib/testdatadb.js';
+  import { resteState } from '../lib/testdata/reste.js';
   import { PLAY_WISH, DAYS } from '../lib/play.js';
   import { take } from '../lib/nav.js';
   import { movedHint } from '../lib/visitprefill.js';
   import { localDay } from '../lib/localday.js';
   import { INTRO_KEY } from '../lib/home/introkt.js';
   import TestDataSheet from '../lib/testdata/TestDataSheet.svelte';
+  import RestSheet from '../lib/testdata/RestSheet.svelte';
   import PlaySheet from '../lib/testdata/PlaySheet.svelte';
   import MaintenanceCard from '../lib/maintenance/MaintenanceCard.svelte';
   import { listBills, billsSummary } from '../lib/pay/bills.js';
@@ -101,6 +103,8 @@
   });
   const testQ = liveQuery(() => testDataState(db));
   let tidyOpen = $state(false);
+  const resteQ = liveQuery(() => resteState(db));
+  let resteOpen = $state(false);
   // «Ausprobieren» (Noah 27.10.2026 «4a»): the wish may name the day of the example trip (play.js DAYS)
   const playWish = (v) => (DAYS.includes(v) ? v : v ? 'today' : null);
   let playDayWish = $state(playWish(take(PLAY_WISH)));
@@ -473,6 +477,14 @@
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </button>
           </li>
+          <li>
+            <button type="button" class="ich-row" data-me-row="reste" onclick={() => (resteOpen = true)} aria-haspopup="dialog">
+              <span class="ich-ib"><Trash2 size={20} aria-hidden="true" /></span>
+              <span class="ich-m"><b>{t('Test and example leftovers')}</b><small>{$resteQ?.n ? tn($resteQ.n, '{n} thing left: tours, rides, templates', '{n} things left: tours, rides, templates') : t('Nothing left over')}</small></span>
+              {#if $resteQ?.n}<span class="pill act num" aria-hidden="true">{$resteQ.n}</span>{/if}
+              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
+            </button>
+          </li>
           <!-- until Woche › Alltag takes them (Sitemap 24.11.2026, step Woche): Kursblick and Offers and requests wait here, nothing falls away -->
           <li>
             <a class="ich-row" href="#/kurse" data-me-row="kurse">
@@ -508,6 +520,7 @@
 
   <PageMore page="me" name={t('Me|place')} />
   {#if tidyOpen}<TestDataSheet onclose={() => (tidyOpen = false)} />{/if}
+  {#if resteOpen}<RestSheet onclose={() => (resteOpen = false)} />{/if}
   {#if playOpen}<PlaySheet running={!!$waitQ?.demo} day={playDayWish ?? 'today'} onclose={() => ((playOpen = false), (playDayWish = null))} />{/if}
   {#if placeOpen}<HomePlaceSheet current={$waitQ?.home || null} onclose={closePlace} />{/if}
 </div>

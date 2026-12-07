@@ -291,15 +291,18 @@
   {:else}
     <div class="ctl">
       <Seg options={viewOptions} value={view} onchange={(k) => (view = k)} label={t('View')} chips />
-      <Seg options={seasonOptions} value={seasonPick} onchange={(k) => (seasonPick = k)} label={t('Season')} chips />
-      <button type="button" class="btn sm" onclick={undo} disabled={!history.length} data-wp-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>
     </div>
     <p class="msg" role="status" aria-live="polite" data-wp-msg>{msg}</p>
-    {#if !isNow}<p class="hint">{t('This is the plan for the {season} season, shown with an example week.', { season: summer ? t('summer') : t('winter') })}</p>{/if}
 
     {#snippet hoursCard()}
       <section class="card pc hrs" aria-labelledby="wp-hours" data-wp-hours>
-        <h2 id="wp-hours">{t('Goal per week')}</h2>
+        <!-- Noah «2a» 06.12.2026: winter/summer and «Undo» stand in this card, one row less above the content -->
+        <div class="hh">
+          <h2 id="wp-hours">{t('Goal per week')}</h2>
+          <button type="button" class="btn sm" onclick={undo} disabled={!history.length} data-wp-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>
+        </div>
+        <Seg options={seasonOptions} value={seasonPick} onchange={(k) => (seasonPick = k)} label={t('Season')} chips />
+        {#if !isNow}<p class="hint">{t('This is the plan for the {season} season, shown with an example week.', { season: summer ? t('summer') : t('winter') })}</p>{/if}
         <div class="stepper">
           <button type="button" class="btn sm" onclick={() => hoursStep(-1)} disabled={cfg.hours <= MIN_HOURS} aria-label={t('One hour less')} data-wp-hdec><Minus size={20} aria-hidden="true" /></button>
           <output class="big num" data-wp-hvalue>{t('{n} h|plan', { n: cfg.hours })}</output>
@@ -455,6 +458,17 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-3);
+  }
+  .hh {
+    margin: 0 0 var(--sp-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  .hh h2 {
+    margin: 0;
   }
   .msg {
     margin: 0;
