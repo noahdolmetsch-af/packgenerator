@@ -3,7 +3,7 @@ import { existsSync, readdirSync, mkdtempSync, writeFileSync, mkdirSync } from '
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs, afterUpdate, updateDelta, phoneGreen } from '../scripts/ci-scope.mjs';
+import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SMALL_MAX, MIN_NEAR, DIRECT_MAX, wordsOf, nearest, rankNearest, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs, afterUpdate, updateDelta, phoneGreen } from '../scripts/ci-scope.mjs';
 
 describe('ci-scope: which phone tests a PR needs', () => {
   it('docs and news only: no phone tests', () => {
@@ -63,17 +63,40 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
   it('a shared test helper is app code for the map (it reaches the specs that import it)', () => {
     expect(scope(['tests/e2e/clock.js'], () => ['tests/e2e/a.spec.js']).mode).toBe('specs');
   });
-  it('too many specs (the files together reach more than MAX_SPECS): every spec runs, no label «voll» needed (Noah 30.11.2026)', () => {
-    const many = Array.from({ length: MAX_SPECS + 1 }, (_, i) => `tests/e2e/s${i}.spec.js`);
-    const r = scope(['src/pages/Lend.svelte', 'tests/e2e/own.spec.js'], () => many, () => [...many, ...CORE_SPECS]);
-    expect(r.mode).toBe('specs');
-    expect(r.specs).toEqual([...new Set([...many, ...CORE_SPECS, 'tests/e2e/own.spec.js'])].sort());
-    expect(r.parts).toBe(5);
-  });
-  it('exactly MAX_SPECS specs still run only the mapped ones and the Kern', () => {
-    const few = Array.from({ length: MAX_SPECS }, (_, i) => `tests/e2e/s${i}.spec.js`);
+  it('up to SMALL_MAX specs (the Kern included) run as they are: the map decides, nothing is cut (Noah «1a» 07.12.2026)', () => {
+    const few = Array.from({ length: SMALL_MAX - CORE_SPECS.length }, (_, i) => `tests/e2e/s${i}.spec.js`);
     const r = scope(['src/pages/Lend.svelte'], () => few, () => { throw new Error('not asked'); });
     expect(r.specs).toEqual([...new Set([...few, ...CORE_SPECS])].sort());
+    expect(r.specs.length).toBe(SMALL_MAX);
+  });
+  it('more than SMALL_MAX: no longer every spec; the Kern, the PR\'s own specs, the specs that import the file and the nearest others run, the rest waits for the night run', () => {
+    const many = Array.from({ length: 400 }, (_, i) => `tests/e2e/s${i}.spec.js`);
+    const map = () => many;
+    map.direct = () => ['tests/e2e/s7.spec.js'];
+    const r = scope(['src/pages/Lend.svelte', 'tests/e2e/own.spec.js'], map, () => { throw new Error('everything is not run any more'); }, SMALL_MAX, () => '');
+    expect(r.mode).toBe('specs');
+    for (const f of [...CORE_SPECS, 'tests/e2e/own.spec.js', 'tests/e2e/s7.spec.js']) expect(r.specs, f).toContain(f);
+    expect(r.specs.length).toBeLessThanOrEqual(SMALL_MAX);
+    expect(r.specs.length).toBeGreaterThan(CORE_SPECS.length + 2);
+    expect(r.parts).toBeLessThanOrEqual(3);
+    expect(r.specs).toEqual([...r.specs].sort());
+  });
+  it('a file that very many specs import names no spec in particular: it does not fill the run (the German index, a helper of all specs)', () => {
+    const many = Array.from({ length: 400 }, (_, i) => `tests/e2e/s${i}.spec.js`);
+    const map = () => many;
+    map.direct = () => many.slice(0, DIRECT_MAX + 1);
+    const r = scope(['src/lib/i18n/de/index.js'], map, undefined, SMALL_MAX, () => '');
+    expect(r.specs.length).toBeLessThanOrEqual(CORE_SPECS.length + MIN_NEAR);
+  });
+  it('the Kern and a PR\'s own specs always stay, even when they alone fill the budget', () => {
+    const own = Array.from({ length: 70 }, (_, i) => `tests/e2e/own${i}.spec.js`);
+    const many = Array.from({ length: 300 }, (_, i) => `tests/e2e/s${i}.spec.js`);
+    const r = scope(['src/pages/Lend.svelte', ...own], () => many, undefined, SMALL_MAX, () => '');
+    for (const f of [...CORE_SPECS, ...own]) expect(r.specs).toContain(f);
+  });
+  it('a spec that a PR never runs (gesamttest, night walk, impeccable, probes) is not a neighbour', () => {
+    const r = scope(['src/pages/Lend.svelte'], () => [...Array.from({ length: 100 }, (_, i) => `tests/e2e/s${i}.spec.js`), 'tests/e2e/tmp-durchklick/a.spec.js', 'tests/e2e/impeccable/b.spec.js'], undefined, SMALL_MAX, () => '');
+    expect(r.specs.some((f) => /tmp-durchklick|impeccable/.test(f))).toBe(false);
   });
   it('a start file (the map says null for it) no longer cancels the specs of the PR\'s other files (PR 1904, Noah 30.11.2026)', () => {
     const map = (changed) => (changed[0] === 'src/pages/Home.svelte' ? null : ['tests/e2e/v0490.spec.js', 'tests/e2e/trips-0301.spec.js']);
@@ -91,6 +114,45 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
     expect(partsFor(['a'])).toBe(1);
     expect(partsFor(Array(21).fill('a'))).toBe(2);
     expect(partsFor(Array(250).fill('a'))).toBe(5);
+  });
+});
+
+describe('ci-scope: the nearest specs of a big page (Noah «1a» 07.12.2026)', () => {
+  it('wordsOf: paths and names in words, camel case split, plural cut, short and generic words dropped', () => {
+    expect([...wordsOf('src/lib/med/PlaylistCard.svelte')].sort()).toEqual(['med', 'playlist']);
+    expect([...wordsOf('meditation-challenge-auto.spec.js')].sort()).toEqual(['auto', 'challenge', 'meditation']);
+    expect([...wordsOf('src/pages/flow/Challenges.svelte')].sort()).toEqual(['challenge', 'flow']);
+    expect(wordsOf('src/lib/ui/x.js').size).toBe(0);
+  });
+  const texts = {
+    'tests/e2e/challenges.spec.js': "await page.goto('/#/flow/challenges');",
+    'tests/e2e/alltag.spec.js': "await page.goto('/#/flow/aktiv');",
+    'tests/e2e/ziele.spec.js': "await page.goto('/#/flow/ziele');",
+    'tests/e2e/meditation-challenge.spec.js': "await page.goto('/#/flow/meditation');",
+    'tests/e2e/zeit.spec.js': "await page.goto('/#/flow/aktiv');",
+  };
+  const read = (f) => texts[f] ?? '';
+  const candidates = Object.keys(texts);
+  it('a spec that shares a word with the changed file comes first; a word all of them carry («flow») counts little', () => {
+    const r = rankNearest(candidates, ['src/pages/flow/Challenges.svelte'], read);
+    expect(r.map((c) => c.f).slice(0, 2)).toEqual(['tests/e2e/challenges.spec.js', 'tests/e2e/meditation-challenge.spec.js']);
+    expect(r[0].score).toBeGreaterThanOrEqual(r[1].score);
+    expect(r[1].score).toBeGreaterThan(0);
+    expect(r.at(-1).score).toBe(0);
+  });
+  it('the words of the pages that load a library file help when the file itself names no spec', () => {
+    const r = nearest(candidates, ['src/lib/outdoor.js'], read, ['src/pages/flow/Ziele.svelte'], 1);
+    expect(r[0]).toBe('tests/e2e/ziele.spec.js');
+  });
+  it('only specs with a word in common are taken up to `take`; with none the fill stays at MIN_NEAR, in name order', () => {
+    const many = Array.from({ length: 80 }, (_, i) => `tests/e2e/z${String(i).padStart(2, '0')}.spec.js`);
+    const r = nearest(many, ['src/lib/outdoor.js'], () => '', [], 40);
+    expect(r).toEqual(many.slice(0, MIN_NEAR));
+  });
+  it('is deterministic: the same files give the same specs, whatever the order of the candidates', () => {
+    const a = nearest(candidates, ['src/pages/flow/Challenges.svelte'], read, [], 3);
+    const b = nearest([...candidates].reverse(), ['src/pages/flow/Challenges.svelte'], read, [], 3);
+    expect(a).toEqual(b);
   });
 });
 
@@ -176,6 +238,16 @@ describe('ci-scope: the quick stage of a «Schwer» PR (Noah 24.11.2026 «a»)',
   it('a file every spec reaches (more than MAX_SPECS) adds nothing', () => {
     const many = Array.from({ length: MAX_SPECS + 1 }, (_, i) => `tests/e2e/s${i}.spec.js`);
     expect(quickStage(['src/lib/db.js'], () => many, []).specs).toEqual([...CORE_SPECS].sort());
+  });
+  it('is capped like a small PR: the Kern, its own, the data and the importing specs stay, the nearest others fill up to SMALL_MAX (Noah «1a» 07.12.2026)', () => {
+    const data = Array.from({ length: 20 }, (_, i) => `tests/e2e/backup-${i}.spec.js`);
+    const pages = Array.from({ length: 200 }, (_, i) => `tests/e2e/lend-${i}.spec.js`);
+    const map = () => pages;
+    map.direct = () => [];
+    const r = quickStage(['src/lib/db.js', 'src/pages/Lend.svelte', 'tests/e2e/own.spec.js'], map, [...data, ...pages], SMALL_MAX, () => '');
+    for (const f of [...CORE_SPECS, ...data, 'tests/e2e/own.spec.js']) expect(r.specs).toContain(f);
+    expect(r.specs.length).toBeLessThanOrEqual(CORE_SPECS.length + data.length + 1 + MIN_NEAR);
+    expect(r.specs.length).toBeGreaterThan(CORE_SPECS.length + data.length);
   });
   it('is smaller than everything, and every file of it exists', () => {
     const real = allSpecFiles();
