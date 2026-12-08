@@ -101,7 +101,8 @@ describe('«Starte hier» steht unter dem Gruss, solange die App neu ist', () =>
   const home = read('src/pages/Home.svelte');
   const gruss = read('src/lib/home/heute/Gruss.svelte');
   it('is drawn by the greeting band, not as a block after all the others', () => {
-    expect(gruss).toContain('{@render first?.()}');
+    // right after the block «Letzte Aktivität» (order 2): whoever did something lately sees that first, a new person «Starte hier» under the chips
+    expect(gruss).toContain('<Bausteine slot="gruss" mark={first} markAfter={2} />');
     expect(home).toContain('<Gruss first={showFirst ? startHier : null} />');
     expect(home).not.toMatch(/\{#if showFirst\}<StartHier/);
   });
