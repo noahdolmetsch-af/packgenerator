@@ -4,7 +4,8 @@
    * slope, learned from your recorded rides (src/lib/tempo-steigung.js). The old rule has two numbers; here the
    * flat, the descents and the climbs each get their own speed, and a fair test says whether that guesses your own
    * rides better than the two numbers (it leaves one ride out, learns from the others and guesses it).
-   * Only shown as «better» when the test says so; the rule that guesses the riding time elsewhere does not change.
+   * Step 2 (Noah 07.12.2026 «damit jetzt fortfahren»): the curve's shape plus the level of the day (your bike on its surface, a long
+   * day): the third guess of the test. Only shown as «better» when the test says so; the rule that guesses the riding time elsewhere does not change.
    * Rides saved before have no slope table: «Fahrten ergänzen» reads their files again (on this device, nothing is sent)
    * and puts the table on the rides that are already in «Dein Tempo». saved: the setting 'pace'; trips: the future trips.
    */
@@ -12,7 +13,9 @@
   import { db } from '../db.js';
   import { PACE_KEY, uniqueRides } from '../pace.js';
   import { analyseRide } from '../gpx.js';
-  import { learnCurve, backtest, withGrades, routeHours, SLOPE_MIN, MIN_CLASS_KM } from '../tempo-steigung.js';
+  import { learnCurve, learnModel, backtest, withGrades, routeClasses, routeHours, predictLevelHours, SLOPE_MIN, MIN_CLASS_KM, CELL_N } from '../tempo-steigung.js';
+  import { usualSurface, surfaceName } from '../review/werte.js';
+  import { stageCount } from '../ride.js';
   import { tourPace } from '../pack/tourpace.js';
   import { n1, rideTime } from '../review/fmt.js';
   import { FileUp } from '@lucide/svelte';
@@ -21,8 +24,13 @@
   let { saved = null, werte = null, trips = [], today = '' } = $props();
 
   const rides = $derived(uniqueRides(saved?.rides ?? []));
-  const curve = $derived(learnCurve(saved?.rides ?? []));
-  const test = $derived(curve?.ready ? backtest(saved?.rides ?? []) : null);
+  // the rides with their bike and surface (tempoRides) when they are read, else the rows of «Your pace»
+  const teach = $derived(werte?.rides?.some((r) => r.grades) ? werte.rides : saved?.rides ?? []);
+  const curve = $derived(learnCurve(teach));
+  const model = $derived(curve?.ready ? learnModel(teach) : null);
+  const test = $derived(curve?.ready ? backtest(teach) : null);
+  const bikeName = (id) => werte?.bikes?.find((b) => b.id === id)?.name ?? '';
+  const cells = $derived(Object.entries(model?.cells ?? {}).map(([k, v]) => ({ key: k, name: `${bikeName(k.split('|')[0])} · ${t(surfaceName(k.split('|')[1]) ?? '')}`, n: v.n, level: v.level })));
   const missing = $derived(Math.max(0, SLOPE_MIN - (curve?.n ?? 0)));
   // rides that count for the pace but have no table yet: the ones «Fahrten ergänzen» can fill
   const withoutTable = $derived(rides.filter((r) => r.use !== false && !r.grades).length);
@@ -49,7 +57,10 @@
       .map((x) => {
         const slope = routeHours(curve, x.route.profileFine, x.route.profile, x.route.km);
         const rule = tourPace({ trip: x, paceValue: saved, werte }).minutes;
-        return slope && rule ? { id: x.id, title: x.title ?? '', km: x.route.km, slope: slope.hours, rule: rule / 60 } : null;
+        const rc = routeClasses(x.route.profileFine, x.route.profile);
+        const bike = werte?.bikes?.find((b) => b.id === x.bikeId) ?? null;
+        const level = model && rc ? predictLevelHours(model, rc.byClass, { km: x.route.km / stageCount(x), bikeId: x.bikeId ?? null, surface: bike ? usualSurface(bike, werte?.rides ?? []) : null, totalKm: x.route.km }) : null;
+        return slope && rule ? { id: x.id, title: x.title ?? '', km: x.route.km, slope: slope.hours, level, rule: rule / 60 } : null;
       })
       .filter(Boolean);
   });
@@ -103,18 +114,30 @@
       </ul>
       {#if rows.some((c) => !c.own)}<p class="hint">{t('«lent»: on this slope you rode less than {min} km so far, so its speed comes from the next slope.', { min: MIN_CLASS_KM })}</p>{/if}
       {#if test}
-        <p class="test num" data-test={test.better ? 'better' : 'same'}>
-          {t('The test on your {n} rides (one is left out, the app learns from the others and guesses it): the two numbers of your rule missed by {a} % on average, by slope {b} %.', { n: test.n, a: n1(test.simple), b: n1(test.slope) })}
-          {test.better ? t('So the slope guess fits your rides better.') : t('So here the slope guess is no better. The riding time stays with your rule.')}
+        <p class="test num" data-test={test.levelBetter ? 'level' : test.better ? 'better' : 'same'}>
+          {#if test.level != null}
+            {t('The test on your {n} rides (one is left out, the app learns from the others and guesses it): your rule missed by {a} % on average, the slope curve alone by {b} %, the curve with the level of the day by {c} %.', { n: test.n, a: n1(test.simple), b: n1(test.slope), c: n1(test.level) })}
+          {:else}
+            {t('The test on your {n} rides (one is left out, the app learns from the others and guesses it): the two numbers of your rule missed by {a} % on average, by slope {b} %.', { n: test.n, a: n1(test.simple), b: n1(test.slope) })}
+          {/if}
+          {test.levelBetter ? t('So the curve with the level of the day fits your rides best.') : test.better ? t('So the slope guess fits your rides better.') : t('So here the slope guess is no better. The riding time stays with your rule.')}
         </p>
+        {#if model && (cells.length || model.fatigue)}
+          <ul class="lv">
+            {#each cells as c (c.key)}<li class="num">{t('{name}: {kmh} km/h on the flat, from {n} rides', { name: c.name, kmh: n1(c.level), n: c.n })}</li>{/each}
+            {#if model.fatigue}<li class="num">{t('A day of 80 km or more takes {pct} % longer (from {n} long rides)', { pct: Math.round((model.fatigue.factor - 1) * 100), n: model.fatigue.nLong })}</li>{/if}
+          </ul>
+        {:else if model}
+          <p class="hint">{t('Your level, as on the flat: {kmh} km/h. For a bike on a surface it needs {n} rides of its own.', { kmh: n1(model.level), n: CELL_N })}</p>
+        {/if}
       {:else}
         <p class="test">{t('The test comes with 3 more rides: it needs rides to leave out and rides to learn from.')}</p>
       {/if}
       {#if tries.length}
-        <h3 class="th">{t('Your next trips, guessed both ways')}</h3>
+        <h3 class="th">{t('Your next trips, side by side')}</h3>
         <ul class="tries">
           {#each tries as x (x.id)}
-            <li><span class="cn">{x.title}</span><span class="num">{t('by slope {a} · your rule {b}', { a: rideTime(x.slope), b: rideTime(x.rule) })}</span></li>
+            <li><span class="cn">{x.title}</span><span class="num">{x.level != null ? t('with your day {c} · by slope {a} · your rule {b}', { a: rideTime(x.slope), b: rideTime(x.rule), c: rideTime(x.level) }) : t('by slope {a} · your rule {b}', { a: rideTime(x.slope), b: rideTime(x.rule) })}</span></li>
           {/each}
         </ul>
       {/if}
@@ -198,6 +221,15 @@
   }
   .hint {
     color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .lv {
+    display: grid;
+    gap: 2px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-2);
     font-size: var(--fs-small);
   }
   .th {
