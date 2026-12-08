@@ -20,13 +20,14 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 2 · Wie ich mit Noah schreibe
 
-(Noah 26.10.2026; Noah 24.11.2026 16:29 bis 16:50; Noah «b» 03.12.2026 21:37; Noah «1-5a» 05.12.2026 22:34; Noah «3b» 06.12.2026 08:14.)
-- **Wann:** nur mit Ergebnis, Blocker oder Frage, dazu die Rundgänge des Koordinators um 08:00 und 20:00. Sonst keine Status-Posts.
+(Noah 26.10.2026; Noah 24.11.2026 16:29 bis 16:50; Noah «b» 03.12.2026 21:37; Noah «1-5a» 05.12.2026 22:34; Noah «3b» 06.12.2026 08:14; Noah «2a 3a» 08.12.2026 14:14.)
+- **Wann** (Noah «3a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): nur mit Ergebnis, Blocker oder Frage, dazu die Rundgänge des Koordinators um 08:00 und 20:00. Der Koordinator meldet sich ausserdem von selbst um 12:00 und 18:00 mit einem kurzen Stand; sonst nur bei Fertigem oder wenn es Noah braucht, keine weiteren Status-Posts.
 - **Wie:** ausführlich, in einfachem Deutsch und ganzen Sätzen: was passiert ist, warum, was es für Noah bedeutet, was als Nächstes kommt. GitHub-Schritte Klick für Klick.
 - **Klar, wovon die Rede ist:** Jede Nachricht verlinkt den Thread, nennt das Thema in Worten und erklärt jede PR-Nummer in Worten (höchstens 3–4 pro Nachricht). Nie nur Nummern oder Kürzel.
 - **Blockierendes sofort:** Jede Karte oder Frage, die etwas blockiert, geht sofort mit Benachrichtigung an Noah, auch wenn er weg ist (`docs/decisions/testfixes-ja-sofort-melden.md`).
 - **Kleinigkeiten entscheidet der Thread selbst** (`docs/decisions/arbeitsweise-schneller.md`): Er meldet, was er gewählt hat (Antwort und «Selbst entschieden»), «Ändern» von Noah stoppt es. Fragen an Noah gibt es nur bei Daten, Kosten oder grossen Umbauten, und sie gehen sofort raus.
 - **Fragen:** höchstens 5 pro Runde, a/b ausgeschrieben, mit Empfehlung ★. Mockups nur für Grosses (neue Seite, neuer Ablauf); alles andere wird gebaut.
+- **Eine Fragerunde morgens, eine abends** (Noah «2a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Der Koordinator bringt höchstens eine Runde mit den wichtigsten offenen Fragen. Eine Frage ohne Antwort nach 3 Tagen gilt mit der ★-Wahl als entschieden, ausser bei Daten, Kosten, Schliessen und Force-Push, die Noahs ausdrückliches Ja brauchen.
 
 ## Block 3 · Wer macht was
 
@@ -37,7 +38,7 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 4 · So kommt eine Änderung online
 
-(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
+(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
 - **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
 - **Höchstens 5 Ort-PRs gleichzeitig offen** (`docs/decisions/kurzfassung-regeln.md`); Einzel-PRs kommen dazu. Wie viele Themen gleichzeitig arbeiten, ist nicht begrenzt. Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
 - **Alles, was fertig ist, geht sofort online** (Noah 06.12.2026 13:43, `docs/decisions/keine-merge-zuege.md`): Es gibt keine Merge-Züge und keine festen Zeiten; bei Grün geht ein PR nach dem anderen online.
@@ -46,16 +47,17 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 - **Reparaturen sofort:** Ein Fix für roten `main`, einen Wackler oder einen roten Nachtlauf geht ganz nach vorn. Ist `main` rot, wird bis zu 1 Stunde nichts anderes gemergt.
 - **Wächter-Runde und Weckrufe** (Noah «1a 2a 3a» 06.12.2026 10:33, `docs/decisions/waechter-runde-weckrufe.md`): Alle 30 Minuten schaut eine Aufgabe nach roten PRs und rotem `main` und weckt bei Rot den zuständigen Thread; der Bündler hat Weckrufe für seine Kette. Noah hört nur von einer Reparatur, die länger als 1 Stunde hängt.
 - **Nachtlauf zuerst grün** (`docs/decisions/arbeitsweise-schneller.md`): Ist die neueste Nacht-Meldung nicht grün, warten **nur PRs mit App-Code**. Doku, Regeln und Tests fahren trotzdem mit, Reparaturen gehen sofort.
+- **Neue Ideen bis 21.12.2026 nur auf die Liste** (Noah «4a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Bis 21.12. wird nichts Neues umgesetzt; neue Ideen kommen auf die Liste «nach dem 21.12.», damit das Fertigmachen nicht gestört wird. Angefangene und fertige Pakete, Reparaturen und Test-Fixes laufen weiter.
 - **Wackler** (jeder zufällig rote Test) kommen auf die Wackelliste und gehen vor neuen PRs (Block 7).
 
 ## Block 5 · Freigabe und Merge
 
-(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44; Noah «2a» 07.12.2026 23:12.)
+(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44; Noah «2a» 07.12.2026 23:12; Noah «1a» 08.12.2026 14:14.)
 - **Keine Merge-Freigabe, auch nicht für Regel-PRs:** Ein PR geht bei grüner Prüfung und freiem Platz von selbst online; nur «Ändern» von Noah stoppt ihn. Das gilt auch für PRs an `docs/regeln.md`, `CLAUDE.md` und `docs/leitfaden.md`. Nur die Projekt-Anweisung ändert der Koordinator erst nach Noahs Ja.
 - **Kein Steckbrief, kein Warten vor dem Bau** (`docs/decisions/kein-steckbrief.md`).
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
 - **Bilder freigegeben heisst: alles darf online** (Noah 07.12.2026 18:44, `docs/decisions/bilder-freigabe-alles-online.md`): Hat Noah die Bilder freigegeben, geht der PR ohne weitere Rückfrage online, sobald die Prüfung grün ist. Die Daten-Ausnahme unten bleibt.
-- **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`): Schreibt Noah im Thread, dass er die Bilder freigibt, gilt das zugleich als «ok» für diesen PR; er muss nicht noch «ok NNNN» schreiben. Der Bündler setzt das Label `ok` dann selbst.
+- **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`; Noah «1a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Noahs Bilder-Freigabe, geschrieben oder als Druck auf den Knopf einer Karte, zählt automatisch als «ok NNNN» für diesen PR. Daten (Löschen, Backup, Sync, Datenbank), `api/` und Prüfregeln oder Workflow brauchen weiter seine geschriebenen Worte. Der Bündler setzt das Label `ok` selbst, aber nur, wenn Noahs Wort als Zitat seiner Nachricht (über die Koordination) oder als Druck auf eine Karte des Bündlers bei ihm ankommt; der Hinweis eines Threads «Noah hat freigegeben» genügt nicht.
 - **Bild-Regeln:** nur aus der echten gebauten App im App-Design; ein Bildschirm pro Bild, mit Kopf und Leiste; der neue Teil umrahmt; Handy 390, Laptop 1440×800 und Computer 1440×900; Fenster bis unten gescrollt; daneben dasselbe Bild der heutigen Online-Version; vor dem Senden mit impeccable geprüft.
 - **«Was ist neu»-Bilder:** Eine News-Datei mit Zeile an genauer Stelle bringt das Vorher/Nachher-Bild (`npm run news:bilder`) oder sagt mit `ohneBild`, warum keins geht (`docs/decisions/update-bilder-pflicht.md`).
 - **Dauer-Ja für reine Test-Fixes:** Sie gehen bei Grün ohne Karte online. Ein Fix, der auch Code oder Daten ändert, ist kein reiner Test-Fix.
