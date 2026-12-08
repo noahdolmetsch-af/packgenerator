@@ -163,7 +163,7 @@
   const verdictText = (f) =>
     f.verdict === 'ready' ? t('You already train as much as the plan needs at the start.')
       : f.verdict === 'steady' ? t('It works out if you add a little every week, at most 8 %.')
-        : f.verdict === 'short' ? t('The weeks until the race are too few for {wish} hours in the strongest week: the plan reaches {peak} hours.', { wish: hmm(f.peakWish * 3600), peak: hmm(f.peakHours * 3600) })
+        : f.verdict === 'short' ? t('The weeks until the race are too few for {wish} in the strongest week: the plan reaches {peak}.', { wish: dauerSek(f.peakWish * 3600), peak: dauerSek(f.peakHours * 3600) })
           : t('Too late for a build-up: only the calmer week before and the race week are left.');
   const sideText = (n) => (n.role === 'before' ? t('Calmer before «{name}» ({p})', { name: n.title || t('Race without a name'), p: n.prio }) : n.role === 'after' ? t('Calmer after «{name}» ({p})', { name: n.title || t('Race without a name'), p: n.prio }) : t('Race «{name}» ({p})', { name: n.title || t('Race without a name'), p: n.prio }));
   const pastN = $derived(weeks.filter((w) => w.monday < mondayOf(today)).length);
@@ -320,7 +320,7 @@
             <b class="rn" aria-hidden="true">{t('The weeks follow')}</b>
             <Seg label={t('The weeks follow')} value={formOn ? 'form' : 'template'} onchange={(k) => (formOn = k === 'form')} options={[{ key: 'form', name: t('Your form') }, { key: 'template', name: t('The template') }]} />
             {#if formOn}
-              {#if current > 0}<p class="hint" data-plan-current>{t('You train {h} hours a week at the moment (mean of the last 4 weeks: ticked and recorded).', { h: hmm(current * 3600) })}</p>{/if}
+              {#if current > 0}<p class="hint" data-plan-current>{t('You train {h} a week at the moment (mean of the last 4 weeks: ticked and recorded).', { h: dauerSek(current * 3600) })}</p>{/if}
               {#if gone > 0}<p class="hint">{t('The race is close: the plan starts this week and squeezes into the weeks that are left.')}</p>{/if}
               <p class={shaped.fit.verdict === 'short' || shaped.fit.verdict === 'late' ? 'warn' : 'hint'} data-plan-verdict={shaped.fit.verdict}>{verdictText(shaped.fit)}</p>
             {/if}
