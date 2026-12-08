@@ -8,7 +8,7 @@
  *   - shareBelow: how many of 100 days of your history were lower than a value (shows how unusual a day is).
  * Under MIN days a value says nothing («no guessing»); the callers then show no band.
  */
-import { addDays } from '../health.js';
+import { shiftDays as addDays } from '../daymath.js';
 
 /** The days that make «the usual»: the last 12 months. */
 export const NORMAL_DAYS = 365;
@@ -37,11 +37,11 @@ export function valuesOf(table, key, from, to) {
  * The usual range of one value in the 12 months up to today (today itself not counted):
  * { median, q1, q3, p10, p90, n, from, to } or null under MIN days.
  */
-export function normalOf(table, key, today, days = NORMAL_DAYS) {
+export function normalOf(table, key, today, days = NORMAL_DAYS, min = MIN) {
   const to = addDays(today, -1);
   const from = addDays(today, -days);
   const v = valuesOf(table, key, from, to);
-  if (v.length < MIN) return null;
+  if (v.length < min) return null;
   return { median: at(v, 0.5), q1: at(v, 0.25), q3: at(v, 0.75), p10: at(v, 0.1), p90: at(v, 0.9), n: v.length, from, to };
 }
 
@@ -76,16 +76,22 @@ export function normalYears(table, key) {
   return { all: all.length >= MIN ? rowOf(all) : null, years };
 }
 
-/** How many of 100 days of the history were lower than value (0–100, whole number); null under 100 days (too few to say). */
+/**
+ * How many of 100 days were lower than value (0–99, whole number): the days of the 12 months before `to` (the same period as «the usual», Noah 07.12.2026, Fund B3:
+ * Heute said 94, Auswerten 97 because one counted 12 months and the other all years). Never 100: a sample cannot say «higher than every day».
+ * null under 100 days (too few to say). Without `to` all days count.
+ */
 export function shareBelow(table, key, value, to = null) {
+  const from = to ? addDays(to, -NORMAL_DAYS) : null;
   const v = [];
   for (const [day, row] of table) {
     if (to && day >= to) continue;
+    if (from && day < from) continue;
     const x = fin(row?.[key]);
     if (x != null) v.push(x);
   }
   if (v.length < 100 || !Number.isFinite(value)) return null;
-  return Math.round((v.filter((x) => x < value).length / v.length) * 100);
+  return Math.min(99, Math.round((v.filter((x) => x < value).length / v.length) * 100));
 }
 
 /**

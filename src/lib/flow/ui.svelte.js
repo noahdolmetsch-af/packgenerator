@@ -54,6 +54,8 @@ export async function startUnitDone(st) {
 
 /* ---------- names in the current language ---------- */
 export const actName = (a) => (a ? (lang.v === 'de' && a.nameDe ? a.nameDe : a.name) || t('Activity') : '');
+/** The name for a row of the week (Noah 08.12.2026, «act-mv3pdnk7» stood as a title): an activity that is gone but still has ticks shows «Gelöschte Aktivität», never its raw id. */
+export const actNameOr = (a) => actName(a) || t('Deleted activity');
 export const goalName = (q) => (q ? (lang.v === 'de' && q.labelDe ? q.labelDe : q.label) || '' : '');
 export const qText = (q, f = 'text') => (q ? (lang.v === 'de' && q[`${f}De`] ? q[`${f}De`] : q[f]) || '' : '');
 

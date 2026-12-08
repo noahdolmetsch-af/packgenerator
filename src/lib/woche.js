@@ -357,7 +357,7 @@ export function buildWeek(src) {
     suggestions: suggestions.filter((s) => shown(s.kind) && !sgOff.includes(s.source) && !sgNever.some((n) => n.ref === s.ref)),
     paused,
     review,
-    hints: loadHints(days, sums.mins, review, sums.goalMins),
+    hints: loadHints(days, sums.mins, review, sums.goalMins, src.usualMins ?? null),
   };
 }
 
@@ -424,14 +424,15 @@ export function reviewOf({ monday, sessions = [], acts = [], items = [], book = 
  * Hints on the load (2a), quiet grey lines: [{ key, day? , pct? }]
  *   twoHard  two hard sessions on two days in a row (day: the second)
  *   noRest   sport on all seven days
- *   jump     the training plan has much more time than last week's activities (pct more, from 30 %)
+ *   jump     the week holds much more time than a usual week of yours (usual: its minutes, from 30 % more; «Woche planen einfacher» 07.12.2026: the old rule compared the plan with the few rides of last week and said «1242 %»)
  *   over     more time in the week than the weekly plan of your training (over: minutes, goal; title/day/mins: the longest open session)
  */
-export function loadHints(days, plannedMins, review, goalMins = null) {
+export function loadHints(days, plannedMins, review, goalMins = null, usualMins = null) {
   const out = [];
   for (let i = 1; i < days.length; i++) if (days[i].entries.some(hard) && days[i - 1].entries.some(hard)) out.push({ key: 'twoHard', day: days[i].day });
   if (days.every((d) => d.entries.some((e) => e.kind === 'sport'))) out.push({ key: 'noRest' });
-  if (review?.mins >= 60 && plannedMins > review.mins * 1.3) out.push({ key: 'jump', pct: Math.round((plannedMins / review.mins - 1) * 100) });
+  // the base is the usual week (the median of the last four full weeks, training/wiemeistens.js), never last week's rides alone; without a usual week there is no such hint
+  if (usualMins > 0 && plannedMins > usualMins * 1.3) out.push({ key: 'jump', usual: usualMins });
   // «Diese Woche aufräumen» (Noah 23.11.2026): more time in the week than the weekly plan of your training: how much, and the longest open session that could go
   if (goalMins && plannedMins >= goalMins + OVER_MARGIN) {
     const open = days.flatMap((d) => (d.past ? [] : d.entries.filter((e) => e.sid && !e.done).map((e) => ({ e, day: d.day })))).sort((a, b) => (b.e.mins ?? 0) - (a.e.mins ?? 0))[0];

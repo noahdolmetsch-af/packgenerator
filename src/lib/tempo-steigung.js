@@ -188,15 +188,105 @@ export function backtest(rides = []) {
     const curve = learnCurve(others);
     const rule = learnPace(others);
     if (!curve?.ready || !rule) continue;
-    const slope = predictHours(curve, kmOf(r.grades).byClass, r.km);
+    const byClass = kmOf(r.grades).byClass;
+    const slope = predictHours(curve, byClass, r.km);
     const simple = guessFor(r, rule);
-    rows.push({ id: r.id, name: r.name, date: r.date, real: r.movingH, simple, slope, simpleMiss: Math.abs(simple - r.movingH) / r.movingH, slopeMiss: Math.abs(slope - r.movingH) / r.movingH });
+    const level = predictLevelHours(learnModel(others), byClass, { km: r.km, bikeId: r.bikeId ?? null, surface: r.surface ?? null, totalKm: r.km });
+    const miss = (h) => Math.abs(h - r.movingH) / r.movingH;
+    rows.push({ id: r.id, name: r.name, date: r.date, real: r.movingH, simple, slope, level, simpleMiss: miss(simple), slopeMiss: miss(slope), levelMiss: level == null ? null : miss(level) });
   }
   if (rows.length < 3) return null;
   const mean = (key) => (rows.reduce((t, x) => t + x[key], 0) / rows.length) * 100;
   const simple = mean('simpleMiss');
   const slope = mean('slopeMiss');
-  return { n: rows.length, simple, slope, better: slope <= simple - BETTER_BY, rows };
+  const level = rows.every((x) => x.levelMiss != null) ? mean('levelMiss') : null;
+  return { n: rows.length, simple, slope, level, better: slope <= simple - BETTER_BY, levelBetter: level != null && level <= Math.min(simple, slope) - BETTER_BY, rows };
+}
+
+/* ---------- shape and level (step 2) ---------- */
+
+/** From this many rides on the same bike and surface its own level is used. */
+export const CELL_N = 3;
+/** A day this long counts as a long day (the same as pace-muede.js). */
+export const LONG_KM = 80;
+/** Long days need this many rides, shorter ones this many, before a slowdown is believed. */
+const FATIGUE_LONG = 2;
+const FATIGUE_SHORT = 3;
+/** Under 5 % is noise; over 50 % is not believed. */
+const FATIGUE_MIN = 1.05;
+const FATIGUE_MAX = 1.5;
+
+const median = (xs) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/**
+ * The shape of your curve: each class's speed as a share of the speed on the flat (the «reference»; the class with the most way
+ * when there is too little flat). 1 = as fast as there, 0.5 = half as fast. → { ref, shape: { key: share } } or null.
+ */
+export function shapeOf(curve) {
+  if (!curve) return null;
+  const own = curve.classes.filter((c) => c.own);
+  // the flat if you have enough way there (levels read as «km/h on the flat»), else the class with the most way
+  const ref = own.find((c) => c.key === 'f') ?? [...own].sort((a, b) => b.km - a.km)[0];
+  if (!ref) return null;
+  return { ref: ref.key, shape: Object.fromEntries(curve.classes.map((c) => [c.key, c.kmh / ref.kmh])) };
+}
+
+/** Way of a ride in «reference km»: a km on a slope where you ride half as fast counts double. Σ km_class / shape_class. */
+const equivKm = (byClass, shape) => KEYS.reduce((t, key) => t + (byClass[key] ?? 0) / shape[key], 0);
+
+/**
+ * Shape plus level: what you ride on the flat depends on the day (bike, surface, long or short), not on the slope.
+ * The model learns three things from the rides with a table: the shape (shapeOf), the level (reference km per hour over all rides,
+ * and again for each bike and surface with at least CELL_N rides) and the slowdown of a long day (rides from LONG_KM against shorter ones).
+ * → { shape, ref, level, cells: { 'bike|surface': { n, level } }, fatigue: { factor, nLong, nShort } | null, n } or null.
+ * Rides may carry bikeId and surface (tempoRides, review/werte.js).
+ */
+export function learnModel(rides = []) {
+  const rs = teachers(rides);
+  const curve = learnCurve(rs);
+  const sh = shapeOf(curve);
+  if (!sh || !rs.length) return null;
+  const rows = rs.map((r) => {
+    const km = kmOf(r.grades);
+    return { r, eq: equivKm(km.byClass, sh.shape) * (r.km > km.km ? r.km / km.km : 1), h: r.movingH };
+  });
+  const levelOf = (list) => (list.length ? list.reduce((t, x) => t + x.eq, 0) / list.reduce((t, x) => t + x.h, 0) : null);
+  // a long day first: its slowdown, then the level from the shorter days so that it is not counted twice
+  const long = rows.filter((x) => x.r.km >= LONG_KM);
+  const short = rows.filter((x) => x.r.km < LONG_KM);
+  let fatigue = null;
+  if (long.length >= FATIGUE_LONG && short.length >= FATIGUE_SHORT) {
+    const f = median(short.map((x) => x.eq / x.h)) / median(long.map((x) => x.eq / x.h));
+    if (Number.isFinite(f) && f >= FATIGUE_MIN) fatigue = { factor: Math.min(FATIGUE_MAX, Math.round(f * 100) / 100), nLong: long.length, nShort: short.length };
+  }
+  const base = fatigue ? short : rows;
+  const cells = {};
+  for (const x of base) {
+    if (!x.r.bikeId || !x.r.surface) continue;
+    (cells[`${x.r.bikeId}|${x.r.surface}`] ??= []).push(x);
+  }
+  const cellLevels = Object.fromEntries(Object.entries(cells).filter(([, l]) => l.length >= CELL_N).map(([k, l]) => [k, { n: l.length, level: levelOf(l) }]));
+  return { shape: sh.shape, ref: sh.ref, level: levelOf(base), cells: cellLevels, fatigue, n: rs.length };
+}
+
+/**
+ * The hours of a way with the model: Σ km_class / shape_class, over the level of that day (the bike's own level on its surface when
+ * there is one), times the slowdown of a long day. byClass: { key: km }; day: { km, bikeId?, surface?, totalKm? } (km: the day's length, for «long»).
+ * Pass the length of the whole route as totalKm when byClass leaves out a little.
+ */
+export function predictLevelHours(model, byClass, { km = 0, bikeId = null, surface = null, totalKm = null } = {}) {
+  if (!model || !byClass) return null;
+  const sorted = KEYS.reduce((t, key) => t + (byClass[key] ?? 0), 0);
+  if (!(sorted > 0)) return null;
+  const cell = bikeId && surface ? model.cells[`${bikeId}|${surface}`] : null;
+  const level = cell?.level ?? model.level;
+  let h = (equivKm(byClass, model.shape) / level) * (totalKm && totalKm > sorted ? totalKm / sorted : 1);
+  if (model.fatigue && km >= LONG_KM) h *= model.fatigue.factor;
+  return h;
 }
 
 /**

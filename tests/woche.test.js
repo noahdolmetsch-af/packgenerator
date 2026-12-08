@@ -185,9 +185,13 @@ describe('content (Noah 18.10.2026 «1a 2a 3b 4a 5a»)', () => {
       { id: 'q', day: '2026-10-15', kind: 'bike', mins: 60 },
     ];
     const acts = [{ day: '2026-10-13', kind: 'bike', km: 31.6, movingS: 3600 }, { day: '2026-10-20', kind: 'bike', km: 40, movingS: 5400 }];
-    const w = buildWeek({ ...base, sessions, acts });
+    // «Woche planen einfacher» 07.12.2026: «more than usual» is measured against the usual week (60 min here), not against the few rides of last week
+    const w = buildWeek({ ...base, sessions, acts, usualMins: 60 });
     expect(w.review).toEqual({ planned: 2, done: 1, rides: 1, km: 32, mins: 60, todos: 0 });
     expect(w.hints.map((h) => h.key)).toEqual(['twoHard', 'jump']);
+    expect(w.hints[1]).toEqual({ key: 'jump', usual: 60 });
+    expect(buildWeek({ ...base, sessions, acts }).hints.map((h) => h.key)).toEqual(['twoHard']); // no usual week known: no «much more» hint, never a bogus percentage
+    expect(buildWeek({ ...base, sessions, acts, usualMins: 600 }).hints.map((h) => h.key)).toEqual(['twoHard']);
     expect(w.hints[0].day).toBe('2026-10-21');
     expect(buildWeek({ ...base, monday: '2026-07-06', today: '2026-07-06' }).review).toBeNull();
   });

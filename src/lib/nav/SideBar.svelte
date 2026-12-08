@@ -47,7 +47,7 @@
     const el = placesEl;
     if (!el) return;
     queueMicrotask(() => {
-      const cur = el.querySelector('.tabs [aria-current="page"]') ?? el.querySelector('.pl.on');
+      const cur = el.querySelector('.tabs [aria-current="page"], .tabs [aria-current="step"]') ?? el.querySelector('.pl.on');
       if (cur && typeof cur.scrollIntoView === 'function') cur.scrollIntoView({ block: 'nearest' });
       edges();
     });
@@ -95,13 +95,13 @@
               {#if d}<span class="cnt due num" data-place-dot={p.key}><span class="sr">, {dotTip(p.key, d)}</span>{#if p.key === 'week'}<span aria-hidden="true">{d.n}</span>{:else}<span class="dotm" aria-hidden="true"></span>{/if}</span>{/if}
             </a>
             {#if on && p.key === 'trips' && tourSide.id}
-              <!-- «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026): inside a tour the sidebar shows «‹ Alle Touren», the tour and its steps, not the pages of Touren -->
+              <!-- «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026): inside a tour the sidebar shows «‹ Alle Touren», the tour and its steps, not the pages of Touren; the step you are on is aria-current="step" (a step, not the current place: nav.spec «Today opens the trip it shows» counts only places as «page») -->
               <ul class="tabs tourside" data-side-tour>
                 <li><a class="back" href="#/trips" data-side-tour-back><ChevronLeft size={14} aria-hidden="true" />{t('All trips')}</a></li>
                 <li><a class="cur tourname" href={tabHref('plan', { id: tourSide.id })} onclick={() => openTrip(tourSide.id)} aria-current="true" data-side-tour-name>{tourSide.title}</a>
                   <ul class="subs" data-side-steps>
                     {#each tourSide.steps as k (k)}
-                      <li><a class="subnow" class:cur={tourSide.tab === k} href={tabHref(k, { id: tourSide.id })} onclick={() => openTrip(tourSide.id)} aria-current={tourSide.tab === k ? 'page' : undefined} data-side-step={k}>{t(STEP_BAR[k])}</a></li>
+                      <li><a class="subnow" class:cur={tourSide.tab === k} href={tabHref(k, { id: tourSide.id })} onclick={() => openTrip(tourSide.id)} aria-current={tourSide.tab === k ? 'step' : undefined} data-side-step={k}>{t(STEP_BAR[k])}</a></li>
                     {/each}
                   </ul>
                 </li>

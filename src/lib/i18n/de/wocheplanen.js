@@ -144,7 +144,7 @@ export default {
   'Last week: {list}': 'Letzte Woche: {list}',
   'Two hard days in a row ({day}). An easy day between them helps you recover.': 'Zwei harte Tage hintereinander ({day}). Ein lockerer Tag dazwischen hilft dir, dich zu erholen.',
   'No day without sport this week. One rest day keeps you fresh.': 'Diese Woche kein Tag ohne Sport. Ein Ruhetag hält dich frisch.',
-  '{pct} % more time than last week. Better to raise it slowly, about a tenth a week.': '{pct} % mehr Zeit als letzte Woche. Besser langsam steigern, etwa ein Zehntel pro Woche.',
+  'More than a usual week of yours ({usual}). Better to raise it slowly, about a tenth a week.': 'Mehr als eine übliche Woche bei dir ({usual}). Besser langsam steigern, etwa ein Zehntel pro Woche.',
   'Move|week': 'Verschieben',
   'The weather': 'Das Wetter',
   'Add training': 'Neues Training',
