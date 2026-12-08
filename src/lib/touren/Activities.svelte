@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../dauer.js';
   /**
    * AT1 «Abgeschlossene Touren» (mockup AT1, Noah 14.10.2026 21:19 «1a 2a 3b 4b at1 freigeben»): every Strava
    * activity on Touren › Übersicht, newest first and by month, with the period (12 Monate / year / Alle) and
@@ -113,7 +114,7 @@
   /** 0.163.0 (2b): the grey line of a row on a phone. */
   const lineOf = (r) => shortLine(ACT_LINE.filter((f) => fieldsOf(r).includes(f)).map((f) => FIELD[f](r)), DASH);
   const when = (r) => (r.n > 1 ? `${dates(r.day, r.endDay)} · ${tn(r.n, '{n} activity', '{n} activities')}` : `${dates(r.day)}${r.time ? ` · ${r.time}` : ''}`);
-  const zmin = (m) => (m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h` : t('{n} min', { n: m }));
+  const zmin = (m) => dauer(m);
 </script>
 
 <section class="acts" aria-labelledby="trips-acts" data-activities>

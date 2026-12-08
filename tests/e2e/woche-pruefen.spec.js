@@ -45,8 +45,8 @@ test('ticked sessions count, small habits in time order, one planned number', as
   await page.reload();
   await ready(page);
   // 64 + 79 minutes ticked by hand; the 6 minute ride of the second day is part of the 79 (counted once)
-  await expect(page.locator('[data-ws-done]')).toContainText('2:23');
-  // the look back says «2:23 h» for the shown week too
+  await expect(page.locator('[data-ws-done]')).toContainText('2 h 23');
+  // the look back says «2 h 23» for the shown week too
   await expect(page.locator('[data-section="week-plan"]')).toBeVisible();
   // Tuesday: the 06:45 habit stands above the 10:00 sessions
   const tue = page.locator('[data-day="2026-12-01"] [data-sug-row]');

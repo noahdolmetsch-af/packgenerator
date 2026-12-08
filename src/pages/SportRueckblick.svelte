@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../lib/dauer.js';
   import { readLite } from '../lib/actlite.js';
   /**
    * «Rückblick pro Sportart» (Noah 21.11.2026 «ich möchte alle entwürfe 1-3 umsetzen», S4, Entwurf 2):
@@ -70,7 +71,7 @@
     const h = m / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
   };
-  const hm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`;
+  const hm = (m) => dauer(m);
   const km = (v) => `${num(Math.round(v * 10) / 10)} km`;
   const title = $derived(mode === 'all' ? t('All time') : labelOf(period, today, loc));
   const against = (text) => (rb.prev ? `${t('Year before')}: ${text}` : '');

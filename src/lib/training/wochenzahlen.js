@@ -79,6 +79,16 @@ export function doneWeek(data, monday) {
   return { secs: c.secs, mins: Math.round(c.secs / 60), n: c.n, tickedSecs: tickedSecs + c.hand.secs, tickedN: only.length + c.hand.n, noTime: c.noTime };
 }
 
+/**
+ * «Deine Form» (Noah 07.12.2026, Trainingsplaner): the hours of Erledigt of the `n` full weeks before this one, the oldest first. The plan
+ * (aufbau.js) starts from them. Only read here, at the one place that counts a week; null while the data is not read.
+ */
+export function formHours(data, today, n = 4) {
+  if (!data) return null;
+  const monday = mondayOf(today);
+  return Array.from({ length: n }, (_, k) => doneWeek(data, shiftDay(monday, -7 * (n - k))).secs / 3600);
+}
+
 /** The sessions of the plan that fall into the week (the free days of TrainingPeaks and the team entries have no hours of their own and stay out). */
 export const sessionsOfWeek = (sessions = [], monday) => {
   const end = shiftDay(monday, 6);

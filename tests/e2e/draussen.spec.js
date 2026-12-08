@@ -1,11 +1,18 @@
 // «Draussen» challenge on Heute (Noah 21.11.2026 «1a 2b 3a 4a»): start, Strava minutes and minutes by hand count together,
 // Undo, the days as dots, the light line from 16:00, change and end. Fictional data only (home0460 fixture: the clock stands
 // on Friday 9 October 2026, 17:00 Zürich); the challenge started on 6 October, day 4 of 26. SHOTS=<folder> saves pictures.
+// «Jede Sache nur einmal» (Noah 07.12.2026): on Heute the minutes of today stand in the line of the card «Für heute»; the card there keeps the course and the buttons.
+// The tests that read every line of the card open it where it is whole: Challenges (`#/flow/challenges`).
 import { test, expect } from './clock.js';
 import { openHome, homeFixture, day } from './home0460-fixture.js';
 
 const walk = (id, d, min, extra = {}) => ({ id: `test_out_${id}`, day: d, kind: 'hike', type: 'Walk', name: 'Test walk', movingS: min * 60, km: 3, hm: 0, hist: null, ...extra });
 const rec = (hand = {}) => ({ key: 'outdoor', value: { name: 'Outdoors', goalMin: 90, from: day(-3), until: day(22), hand, stopped: false, closed: false, no: null } });
+/** the card with every line: the page Challenges (on Heute the card is lean, the line of «Für heute» says the minutes) */
+async function wholeCard(page) {
+  await page.goto('./#/flow/challenges');
+  await expect(page.locator('[data-outdoor-card]')).toBeVisible({ timeout: 20000 });
+}
 function fixture(rows = {}) {
   const data = homeFixture();
   data.tables.activities = rows.activities ?? [];
@@ -29,18 +36,21 @@ test('without a challenge one quiet line offers it; Start makes the card, minute
   await page.locator('dialog.oc-sheet').getByRole('button', { name: T('Start'), exact: true }).click();
   const card = page.locator('[data-outdoor-card]');
   await expect(card).toBeVisible();
-  await expect(card).toContainText(T('Day {n} of {total}', { n: 1, total: 84 }));
-  await expect(card.locator('[data-outdoor-now]')).toContainText('0 ');
+  const line = page.locator('[data-fuer-heute] [data-cl-outdoor]');
+  await expect(line).toContainText(T('Day {n} of {total}', { n: 1, total: 84 }));
+  await expect(line).toContainText('0 ');
+  await expect(card.locator('[data-outdoor-now]')).toHaveCount(0); // once: the card on Heute does not say the minutes again
   await card.locator('[data-outdoor-add="30"]').click();
-  await expect(card.locator('[data-outdoor-now]')).toContainText('30 ');
+  await expect(line).toContainText('30 ');
   await page.getByRole('button', { name: /Rückgängig/ }).first().click();
-  await expect(card.locator('[data-outdoor-now]')).toContainText('0 ');
+  await expect(line).toContainText('0 ');
   expect(errors).toEqual([]);
 });
 
 test('Strava minutes and minutes by hand add up, the trainer does not count, own minutes without a sport', async ({ page, context }, info) => {
   const acts = [walk('a', day(-3), 100), walk('b', day(-2), 60), walk('c', day(-1), 20), walk('d', day(0), 40), walk('e', day(0), 50, { type: 'Ride', kind: 'bike', trainer: true })];
   const T = await openHome(page, context, info, { hour: 17, data: fixture({ activities: acts, settings: [rec({ [day(-2)]: [30], [day(0)]: [15] })] }) });
+  await wholeCard(page);
   const card = page.locator('[data-outdoor-card]');
   await expect(card).toContainText(T('Day {n} of {total}', { n: 4, total: 26 }));
   await expect(card.locator('[data-outdoor-now]')).toContainText('55 ');
@@ -78,7 +88,7 @@ test('the challenge can be changed and ended', async ({ page, context }, info) =
   const sheet = page.locator('dialog.oc-sheet');
   await sheet.locator('input.num').fill('60');
   await sheet.getByRole('button', { name: T('Save'), exact: true }).click();
-  await expect(card).toContainText(' 60 ');
+  await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(' 60 ');
   await card.locator('[data-outdoor-change]').click();
   await sheet.getByRole('button', { name: T('End the challenge') }).click();
   await expect(card).toHaveCount(0);
@@ -125,6 +135,7 @@ test('the time of the reminder is set behind the pencil and saved with the chall
 test('Tick off counts the minutes that are missing, a second tap takes them back, Strava stays', async ({ page, context }, info) => {
   const acts = [walk('t', day(0), 30)];
   const T = await openHome(page, context, info, { hour: 17, data: fixture({ activities: acts, settings: [rec({ [day(0)]: [10] })] }) });
+  await wholeCard(page);
   const card = page.locator('[data-outdoor-card]');
   const tick = card.locator('[data-outdoor-tick]');
   await expect(tick).toContainText(T('Tick off|habit'));
@@ -150,6 +161,7 @@ test('Tick off counts the minutes that are missing, a second tap takes them back
 
 test('Tick off is not offered when Strava alone reached the goal', async ({ page, context }, info) => {
   await openHome(page, context, info, { hour: 17, data: fixture({ activities: [walk('u', day(0), 120)], settings: [rec()] }) });
+  await wholeCard(page);
   const card = page.locator('[data-outdoor-card]');
   await expect(card.locator('[data-outdoor-now]')).toContainText('120');
   await expect(card.locator('[data-outdoor-tick]')).toHaveCount(0);
@@ -160,6 +172,7 @@ test('workouts of the watch count too, but not when Strava has the same walk, an
   const health = [{ date: day(0), exercises: [ex('Walk', '07:30', 25), ex('Spinning', '12:00', 30), ex('Walk', '17:00', 99)] }];
   const acts = [walk('w', day(0), 40, { time: '17:05' })];
   const T = await openHome(page, context, info, { hour: 18, data: fixture({ activities: acts, healthDays: health, settings: [rec()] }) });
+  await wholeCard(page);
   const card = page.locator('[data-outdoor-card]');
   await expect(card.locator('[data-outdoor-now]')).toContainText('65 '); // Strava 40 + watch 25; the same walk of 17:00 and the spinning do not count
   await expect(card.locator('[data-outdoor-strava]')).toContainText(T('{n} min from the watch', { n: 25 }));

@@ -74,13 +74,13 @@ test('Termine und Aufgaben: connect, see the next days, tick and add a task, ent
 
   // Planen › Termine (UI-Ziele #6, was Ich › Termine und Aufgaben): not connected, both ticked
   await viaTab(page, 'week', '#/me/agenda');
-  await expect(page.getByRole('heading', { level: 1, name: de('Appointments and tasks') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: de('Appointments|tab') })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: new RegExp(de('Google Calendar')) })).toBeChecked();
   await shot(page, info, 'A1-verbinden');
   await page.getByRole('button', { name: de('Connect with Google') }).click();
 
   // back: the address is clean, the first fetch asked for the span with this device's key
-  await expect(page.getByRole('heading', { name: de('Appointments'), exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: de('Appointments'), exact: true })).toBeVisible();
   expect(page.url()).not.toContain('google=');
   expect(log.find((x) => x.step === 'start').body.services).toEqual(['calendar', 'tasks']);
   // a failed first fetch is not repeated by itself (no loop against the server); «Jetzt holen» tries again

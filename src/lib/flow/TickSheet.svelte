@@ -219,7 +219,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
-    margin: 0 0 var(--sp-2);
+    margin: var(--sp-2) 0 var(--sp-2); /* the circles sat too close under the heading (Noah 05.12.2026) */
   }
   .dots {
     display: flex;

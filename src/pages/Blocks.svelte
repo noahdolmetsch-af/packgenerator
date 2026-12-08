@@ -397,7 +397,7 @@
 {/snippet}
 
 <div class="blocks">
-  <PathHead title={t('Building blocks')} extra={headSub}>
+  <PathHead title={t('Take along|tab')} extra={headSub}>
     <!-- v0.66.0 (Noah 4a): one block after the other, every item keep / out / elsewhere; SN3: a normal button -->
     <!-- Impeccable runde 2 (Bausteine 2): the button says what it checks; how many wait is the chip under the title -->
     <!-- Impeccable 20.10.2026: one way to the check; the button carries how many wait (the chip under the title is gone) -->

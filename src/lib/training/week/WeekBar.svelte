@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../../dauer.js';
   /**
    * «Eine Wochenansicht» (Noah 29.11.2026 «1-5a», 1a and 2a): the one bar on top of Training › Woche. The week arrows with the name and
    * the dates of the week, «Kind: Normal ▾» (one button for the kind of this week: lighter, harder, focus intervals, focus strength,
@@ -18,7 +19,7 @@
   let { title = '', range = '', current = true, mode = {}, hasPlan = false, canChange = true, goal = null, onprev, onnext, ontoday, onmode, onhours } = $props();
 
   const on = $derived(MODES.filter((m) => mode[m.key]));
-  const label = $derived([...(mode.hours ? [t('{n} h|plan', { n: mode.hours })] : []), ...on.map((m) => t(m.name))].join(', ') || t('Normal'));
+  const label = $derived([...(mode.hours ? [t('{n} h|plan', { n: dauer(mode.hours * 60) })] : []), ...on.map((m) => t(m.name))].join(', ') || t('Normal'));
   // «Hours only this week»: the plan spreads the number; without one the stepper starts at the goal of the week
   // quick taps: the number a tap wrote counts until the stored week shows it (so no tap is lost)
   let pend = $state(null);
@@ -71,13 +72,13 @@
       <span class="hl">{t('Hours only this week')}</span>
       <span class="st">
         <button type="button" class="btn sm" onclick={() => step(-1)} disabled={mode.hours != null && mode.hours <= MIN_HOURS} aria-label={t('One hour less')} data-wm-hdec><Minus size={16} aria-hidden="true" /></button>
-        <output class="big num" data-wm-hvalue>{mode.hours != null ? t('{n} h|plan', { n: mode.hours }) : '–'}</output>
+        <output class="big num" data-wm-hvalue>{mode.hours != null ? t('{n} h|plan', { n: dauer(mode.hours * 60) }) : '–'}</output>
         <button type="button" class="btn sm" onclick={() => step(1)} disabled={mode.hours != null && mode.hours >= MAX_HOURS} aria-label={t('One hour more')} data-wm-hinc><Plus size={16} aria-hidden="true" /></button>
       </span>
       {#if mode.hours != null}
         <button type="button" class="btn btn-link sm" onclick={reset} data-wm-hreset>{t('Back to the goal')}</button>
       {/if}
-      <p class="hint" data-wm-hhint>{mode.hours != null ? t('The plan spreads {n} hours over this week. Your goal of every other week stays.', { n: mode.hours }) : goal ? t('Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).', { n: goal, a: MIN_HOURS, b: MAX_HOURS }) : t('Write the hours you have this week and the plan spreads them ({a} to {b} h).', { a: MIN_HOURS, b: MAX_HOURS })}</p>
+      <p class="hint" data-wm-hhint>{mode.hours != null ? t('The plan spreads {n} hours over this week. Your goal of every other week stays.', { n: dauer(mode.hours * 60) }) : goal ? t('Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).', { n: dauer(goal * 60), a: dauer(MIN_HOURS * 60), b: dauer(MAX_HOURS * 60) }) : t('Write the hours you have this week and the plan spreads them ({a} to {b} h).', { a: dauer(MIN_HOURS * 60), b: dauer(MAX_HOURS * 60) })}</p>
     </div>
     <p class="hint">{t('Switch the week to lighter, harder, a focus on intervals or strength, a ski tour or rain. It changes this week only, your goals stay.')}</p>
     <div class="modes" role="group" aria-label={t('Kind of week')}>

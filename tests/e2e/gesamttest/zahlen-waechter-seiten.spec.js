@@ -16,10 +16,7 @@ import { seedAll, ziele } from '../ziele-data.js';
 import { mondayOf, addDays, first, minsOf, zahlenWaechter } from './zahlen-lib.js';
 
 /** Bekannte, noch offene Widersprüche: Schlüssel → Grund (und wer ihn behebt). Leer = alles muss stimmen. */
-const TOUR = 'Tourenbuch zählt alle Jahre, Touren und Rückblick die letzten 12 Monate, und keine Seite sagt es (Fund B2, Touren- und Auswerten-Thread); der Reparatur-PR macht den Zeitraum gleich oder nennt ihn im Text und passt diese Prüfung auf «gleicher Zeitraum» an (nicht lockern)';
 const KNOWN = {
-  'touren-warten-tourenbuch': TOUR,
-  'touren-bewertet-tourenbuch': TOUR,
   'hfv-anteil': 'Heute zählt über die letzten 12 Monate und zeigt höchstens 99, Auswerten über alle Tage (Fund B3, Heute- und Auswerten-Thread); Eintrag streichen, sobald beide dasselbe Fenster meinen',
   'schlaf-minuten': 'Heute («Dein Körper») zeigt den Schlaf auf 5 Minuten gerundet, Auswerten auf die Minute (Fund B3, Heute-Thread); Eintrag streichen, sobald beide gleich zeigen',
 };
@@ -86,7 +83,7 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   read.trainingAlles = await textOf(page, 'main', /Abgehakt \d+ von \d+ Einheiten/);
   await page.goto('./#/flow/wochenplan');
   await settle(page);
-  read.wochenplan = await textOf(page, 'main', /Plan: \d+:\d\d Std von/);
+  read.wochenplan = await textOf(page, 'main', /Plan: \d+ (?:h|min)(?: \d\d)? von/);
   await page.goto('./#/flow/ziele');
   await settle(page);
   read.ziele = await textOf(page, 'main', /Einheiten des Plans abgehakt/);
@@ -95,7 +92,7 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   await expect(page.locator('[data-woche-report] .kpis li b.num').first()).toBeVisible();
   read.auswerten = (await page.locator('[data-woche-report] .kpis li b.num').allTextContents()).join(' | ');
 
-  // ---- die Zahlen aus dem Text lesen (Schreibweisen: «3:00 Std», «7 h 40», «4:40 h»); was nicht da steht, ist NaN und fällt auf
+  // ---- die Zahlen aus dem Text lesen (Schreibweise seit Noahs «2a» 07.12.2026: «7 h 40», «2 h», «34 min»); was nicht da steht, ist NaN und fällt auf
   const m = (txt, re, i = 1) => {
     const r = String(txt).match(re);
     return r ? r[i] : null;
@@ -104,14 +101,14 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   const wocheDone = Number(m(read.woche, /(\d+) von \d+ Einheiten erledigt/) ?? NaN);
   const wocheMins = minsOf(m(read.woche, /erledigt · (\d+ h(?: \d+)?)/));
   const wochePlanMins = minsOf(m(read.woche, /\(Plan: ([^)]+)\)/));
-  const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+:\d\d) Std/));
-  const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+:\d\d) Std/));
-  const trErledigt = minsOf(m(read.trainingAlles, /Erledigt (\d+:\d\d) Std/));
+  const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+ h(?: \d\d)?|\d+ min)/));
+  const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+ h(?: \d\d)?|\d+ min)/));
+  const trErledigt = minsOf(m(read.trainingAlles, /Erledigt (\d+ h(?: \d\d)?|\d+ min)/));
   const trAbgehakt = [Number(m(read.trainingAlles, /Abgehakt (\d+) von \d+ Einheiten/) ?? NaN), Number(m(read.trainingAlles, /Abgehakt \d+ von (\d+) Einheiten/) ?? NaN)];
-  const trFehlt = minsOf(m(read.trainingAlles, /Dir fehlen noch (\d+:\d\d) Std/));
-  const wpPlan = minsOf(m(read.wochenplan, /Plan: (\d+:\d\d) Std von/));
-  const wpZiel = minsOf(m(read.wochenplan, /Plan: \d+:\d\d Std von (\d+) Std/) + ' Std');
-  const zlFehlt = minsOf(m(read.ziele, /Noch (\d+:\d\d) Std bis Sonntag/));
+  const trFehlt = minsOf(m(read.trainingAlles, /Dir fehlen noch (\d+ h(?: \d\d)?|\d+ min)/));
+  const wpPlan = minsOf(m(read.wochenplan, /Plan: (\d+ h(?: \d\d)?|\d+ min) von/));
+  const wpZiel = minsOf(m(read.wochenplan, /Plan: .+? von (\d+ h(?: \d\d)?|\d+ min)/));
+  const zlFehlt = minsOf(m(read.ziele, /Noch (\d+ h(?: \d\d)?|\d+ min) bis Sonntag/));
   const zlAbgehakt = [Number(m(read.ziele, /(\d+) von \d+ Einheiten des Plans abgehakt/) ?? NaN), Number(m(read.ziele, /\d+ von (\d+) Einheiten des Plans abgehakt/) ?? NaN)];
   const [auH, auU] = read.auswerten.split(' | ');
   const auMins = minsOf(auH);
@@ -137,7 +134,7 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   // Geplant (Stunden der Woche im Plan): eine Zahl, die drei Seiten nennen
   same('geplant-wochenplan', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Wochenplan «Plan: … von …»': wpPlan });
   same('geplant-woche', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Woche (#/week) «Plan:»': wochePlanMins });
-  same('ziel-wochenplan', 'Ziel der Woche (Stunden)', { 'Training «Ziel»': trZiel, 'Wochenplan «… von 15 Std»': wpZiel });
+  same('ziel-wochenplan', 'Ziel der Woche (Stunden)', { 'Training «Ziel»': trZiel, 'Wochenplan «… von 15 h»': wpZiel });
   // Einheiten des Plans zum Abhaken: Training «Abgehakt a von b» gegen Ziele «a von b Einheiten des Plans abgehakt»
   same('plan-einheiten-ziele', 'Einheiten des Plans (abgehakt, im Plan)', { 'Training «Abgehakt a von b»': trAbgehakt.join(' von '), 'Ziele «a von b … des Plans»': zlAbgehakt.join(' von ') });
   expect(errors).toEqual([]);
@@ -194,9 +191,11 @@ test('Zahlen-Waechter: Touren zaehlen wartet-auf-Rueckblick und bewertet ueberal
   info.annotations.push({ type: 'vorher', description: JSON.stringify(before.out) }, { type: 'nachher', description: JSON.stringify(after.out) });
   // von Hand: drei geplante Touren mit vergangenem Datum in den letzten zwölf Monaten warten auf ihren Rückblick: jede Seite mit Zeitraum «12 Monate» zählt +3
   same('touren-warten-alle', 'Touren, die auf den Rückblick warten (drei neue in den letzten 12 Monaten)', { 'von Hand: +3': 3, Touren: d(WAIT), 'Rückblick «Abgeschlossen»': d('Rückblick «Abgeschlossen»'), 'Vergangene Touren «ohne Rückblick»': d('Vergangene Touren «ohne Rückblick»') });
-  // Tourenbuch und Touren sagen beide «wartet auf den Rückblick», das Tourenbuch zählt alle Jahre, Touren die letzten 12 Monate: zwei Zahlen, kein Zeitraum dabei (Fund B2: 8 gegen 9)
-  same('touren-warten-tourenbuch', 'Touren, die auf den Rückblick warten (Touren, 12 Monate, gegen Tourenbuch, alle Jahre)', { 'Touren': after.out[WAIT], 'Tourenbuch «Rückblicke fehlen»': after.out['Tourenbuch «Rückblicke fehlen»'] });
-  same('touren-bewertet-tourenbuch', 'Bewertete Touren (Rückblick, 12 Monate, gegen Tourenbuch, alle Jahre)', { 'Rückblick «Bewertet»': after.out['Rückblick «Bewertet»'], 'Tourenbuch «Bewertet»': after.out['Tourenbuch «Bewertet»'] });
+  // Tourenbuch zaehlt alle Jahre, Touren und Rueckblick die letzten 12 Monate (Noah «1a» 07.12.2026): beide Zeitraeume sind verschieden und die Seite nennt ihren.
+  // Eine Zahl ohne Zeitraum waere der Fund; darum: das Tourenbuch sagt «in allen Jahren», und seine Zahlen sind nie kleiner als die der 12 Monate.
+  expect(after.log, 'Tourenbuch nennt den Zeitraum seiner Zahlen').toMatch(/\d+ Einträge? in allen Jahren/);
+  expect(after.out['Tourenbuch «Rückblicke fehlen»'], 'Tourenbuch (alle Jahre) zaehlt mindestens so viele wartende Touren wie Touren (12 Monate)').toBeGreaterThanOrEqual(after.out[WAIT]);
+  expect(after.out['Tourenbuch «Bewertet»'], 'Tourenbuch (alle Jahre) zaehlt mindestens so viele bewertete Touren wie der Rueckblick (12 Monate)').toBeGreaterThanOrEqual(after.out['Rückblick «Bewertet»']);
   expect(errors).toEqual([]);
 });
 

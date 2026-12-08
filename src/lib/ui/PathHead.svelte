@@ -10,16 +10,17 @@
   import { t } from '../i18n.svelte.js';
   import { helpHere } from '../pageinfo/here.svelte.js';
   import { fitSteps } from '../nav/wege.svelte.js'; // «Wege»: the path starts with the place and tab of the map of the app
-  import { backCrumbsOf } from '../nav/herkunft.svelte.js';
+  import { backOriginOf } from '../nav/herkunft.svelte.js';
   import PfadZeile from '../nav/PfadZeile.svelte'; // the one path line of the app (Test «App aus einem Guss» F1)
 
   let { crumbs = [], here = '', title, sub = '', heading = null, extra = null, children = null } = $props();
-  // Durchklick-Fund 3: a one-step path names where you came from (zurueck.js)
-  const steps = $derived(crumbs.length ? backCrumbsOf(fitSteps(helpHere.route, crumbs, here || title)) : []);
+  // the path shows the fixed place; where you came from stands apart in front of it (zurueck.js, Noah «1a 2a 3a 4a» 07.12.2026)
+  const steps = $derived(crumbs.length ? fitSteps(helpHere.route, crumbs, here || title) : []);
+  const origin = $derived(backOriginOf(steps));
 </script>
 
 <header class="phead">
-  <PfadZeile {steps} here={here || title} cls="pcrumbs" label={t('Path')} />
+  <PfadZeile {steps} back={origin} here={here || title} cls="pcrumbs" label={t('Path')} />
   <div class="prow">
     <div class="pleft">
       {#if heading}{@render heading()}{:else}<h1 class="title ptitle" tabindex="-1" data-page-title>{title}</h1>{/if}

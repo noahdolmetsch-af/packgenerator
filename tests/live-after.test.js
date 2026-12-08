@@ -76,7 +76,7 @@ describe('after the ride: the summary', () => {
   });
   it('durations read short', () => {
     expect(durText(35 * 60)).toBe('35 min');
-    expect(durText(125 * 60)).toBe('2:05 h');
+    expect(durText(125 * 60)).toBe('2 h 05');
   });
 });
 

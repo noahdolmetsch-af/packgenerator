@@ -5,7 +5,8 @@
    * and the week next to your usual week (the mean of the four weeks before) and the same week a year ago. Observation only: nothing is
    * rated, no arrows of good or bad. The rules are pure and tested (lib/weekrhythm.js), the numbers come from weekcalc.js.
    */
-  import { shiftDay, hmm } from '../training.js';
+  import { shiftDay } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { dayDots, usualWeek, lastYearWeek, PAUSE_KEY, pausesOf, withPause } from '../weekrhythm.js';
   import { db } from '../db.js';
   import { offerDone } from '../ui/rename.svelte.js';
@@ -28,7 +29,7 @@
   // a week a year ago with one session says nothing to compare with (Noah 05.12.2026, Paket 4): the column says «too little data»
   const yearOk = $derived(!!year && year.n >= 2);
   const rows = $derived([
-    { key: 'hours', label: t('Hours|five'), now: `${hmm(calc.secs)} h`, usual: usual && `${hmm(usual.secs)} h`, year: yearOk ? `${hmm(year.secs)} h` : '–' },
+    { key: 'hours', label: t('Hours|five'), now: `${dauerSek(calc.secs)}`, usual: usual && `${dauerSek(usual.secs)}`, year: yearOk ? `${dauerSek(year.secs)}` : '–' },
     { key: 'km', label: t('km'), now: num(calc.km), usual: usual && num(usual.km), year: yearOk ? num(year.km) : '–' },
     { key: 'hm', label: t('Hm'), now: num(calc.hm), usual: usual && num(usual.hm), year: yearOk ? num(year.hm) : '–' },
     { key: 'n', label: t('Sessions'), now: num(calc.n), usual: usual && num(usual.n), year: yearOk ? num(year.n) : '–' },

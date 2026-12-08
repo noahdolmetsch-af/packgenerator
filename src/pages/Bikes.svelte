@@ -87,7 +87,7 @@
   <!-- Impeccable Runde 2 (Setup 1): Setup has its own head «‹ Velo › {bike} › Setup» too -->
   {#if !(route.sheet && route.bike) && !['care', 'shop', 'compare', 'garmin', 'rig'].includes(route.tab)}
     <header class="head">
-      <h1 class="title">{t('Bikes')}</h1>
+      <h1 class="title">{t('My bikes|tab')}</h1>
       <!-- Gesamttest 20.10.2026 B7: on a phone Ausrüstung shares the slot of Velos; this quiet link replaces the switch Velos | Ausrüstung -->
       <a class="eqlink" href="#/equipment" data-equipment-link>{t('Equipment|place')}<ChevronRight size={16} aria-hidden="true" /></a>
       <!-- N1 «Neue Leiste» (Noah 20.10.2026 «2a»): Material belongs to Velos; on a phone it shares this slot -->
@@ -198,6 +198,9 @@
     /* P-1 (Noah 04.12.2026): room behind «Velos» for the star of the page (it lay on the tabs above), the two links keep to the right */
     .head {
       column-gap: 8px;
+      /* «Meine Velos» is longer than «Velos»: the two links wrap to a second row on a phone; the rows stand close so the page does not get looser (Handy-Dichte) */
+      row-gap: 0;
+      margin-bottom: 8px;
     }
     .eqlink {
       display: inline-flex;

@@ -10,8 +10,14 @@
   import StepBar from './StepBar.svelte';
   import MainBar from './MainBar.svelte';
   import { t } from '../i18n.svelte.js';
+  import { stepCount } from '../tabs.js';
 
   let { trip, tabs, status, current = null, context = '', title, text = '', sub = '', what = '', main, second = null, onpick = () => {}, foot = null, children = null } = $props();
+  // «Schritt n von 5» as on the trip pages: Auswertung counts
+  const stepLineOf = () => {
+    const c = trip ? stepCount(trip, current) : null;
+    return c ? t('Step {n} of {m}', c) : tabs.includes(current) ? t('Step {n} of {m}', { n: tabs.indexOf(current) + 1, m: tabs.length }) : '';
+  };
 </script>
 
 <article class="between" aria-labelledby="between-h">
@@ -20,7 +26,7 @@
   <div class="head" id="between-h"><PageHead done {title} {text} {sub} /></div>
   {@render children?.()}
   {#if what}<p class="what"><span class="wl">{t('What now?')}</span> <span>{what}</span></p>{/if}
-  <MainBar {main} {second} step={tabs.includes(current) ? t('Step {n} of {m}', { n: tabs.indexOf(current) + 1, m: tabs.length }) : ''} />
+  <MainBar {main} {second} step={stepLineOf()} />
   {#if foot}<div class="foot">{@render foot()}</div>{/if}
 </article>
 

@@ -2,11 +2,15 @@
 // wobbles once when the line appears; nothing moves with «Reduce motion». Fictional data (home0460-fixture.js).
 import { test, expect } from './clock.js';
 import { openHome, homeFixture, day } from './home0460-fixture.js';
+import { withWall } from './wall-fixture.js';
+import { READY } from '../../src/lib/home/tiles.js';
 
 async function withDueCare(page, context, info) {
   const d = homeFixture();
   // the service of the whole bike is long overdue (3000 km, 100 h or 365 days)
   d.tables.bikes.forEach((b) => Object.assign(b, { km: 6000, service: { last: { day: day(-500), km: 0, hours: 0 } } }));
+  // «Jede Sache nur einmal» (Noah 07.12.2026): while «Jetzt dran» lists the care of a bike, «Heute fällig» leaves the care chip out; the chip stands for a Heute without «Jetzt dran»
+  withWall(d, READY.filter((x) => x.id !== 'important'));
   const T = await openHome(page, context, info, { data: d });
   const ab = page.locator('[data-section="abfragen"]');
   if (await ab.isVisible().catch(() => false)) await ab.locator('[data-ab-later]').click();

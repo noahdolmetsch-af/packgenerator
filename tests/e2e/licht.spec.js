@@ -63,7 +63,7 @@ test('Live map: the light card says whether the lamp lasts; the lamp is yours to
   await one.locator('[data-live-light-cmin]').press('Tab');
   // the first mode is in use: 25 % an hour = 4 h on a full charge; 20 % in 23 min = 1 h 55 min from empty
   await expect(card.locator('[data-live-lamp-rest]').first()).toContainText(/4/);
-  await expect(card.locator('[data-live-lamp-rest]').first()).toContainText(/1:55/);
+  await expect(card.locator('[data-live-lamp-rest]').first()).toContainText(/1 h 55/);
   const typed = await page.evaluate(() => JSON.parse(localStorage.getItem('pg-live-lights') || '[]'));
   expect(typed).toHaveLength(1);
   expect(typed[0].modes.map((m) => [m.pct, m.min])).toEqual([[25, 60], [5, 60]]);
@@ -118,7 +118,7 @@ test('Live map: the lights name the mode that lasts, warn at dusk, show the char
   await page.clock.setFixedTime(Date.UTC(2027, 5, 12, 19, 45)); // 21:45 in Zurich in June: dusk
   // before the start the ready card tells how long each light needs to charge
   await expect(page.locator('[data-live-ready-lights]')).toContainText(/Front/);
-  await expect(page.locator('[data-live-ready-lights]')).toContainText(/1:55/);
+  await expect(page.locator('[data-live-ready-lights]')).toContainText(/1 h 55/);
   await tap(page.locator('[data-live-start]'), info);
   await expect(page.locator('[data-live-full]')).toBeVisible();
   // the dusk alert names the light that will not last, and goes with a tap
