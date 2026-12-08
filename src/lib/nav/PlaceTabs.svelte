@@ -8,6 +8,8 @@
    * leads here (#/care, #/review …) says so once, in a small note you can close.
    */
   import { PLACES, ALL_PLACES, tabOf, tabStep, shownTabs, phoneTabs, setTabOrder, groupTabs, ONE_LEVEL } from '../nav.js';
+  import { isRootPage } from './wege.js';
+  import { pfadZeigt } from './verbindung.svelte.js';
   import { anp, placeLabel, tabLabel } from '../anpassen.svelte.js'; // «Anpassen» 2a + 3a: hidden tabs and own names
   import { t } from '../i18n.svelte.js';
   import { phone, wide } from '../media.svelte.js';
@@ -52,6 +54,8 @@
   const curSub = $derived(subs.find((x) => x.match(hash || '#/'))?.key ?? null);
   // a page with its own row of parts (Analyse) shows no second row of sister pages above it
   const solo = $derived(!!subs.find((x) => x.key === curSub)?.solo?.(hash || '#/'));
+  // «Menü klarer machen» (Noah «1a 2a 3a 4a» 07.12.2026, Punkt 3): a page below a chip has the path line («Woche › Alltag › Freie Zeit › Abend»); the row of chips then drops, one row says where you are, not two
+  const below = $derived(!isRootPage(hash || '#/') && pfadZeigt.hash === (hash || '#/'));
   // Impeccable «Ganze App» Paket 1 (Noah 24.11.2026 «1-5a»): on a phone the chips stand in one row you can swipe; the chosen chip is always in view.
   $effect(() => {
     void curSub;
@@ -214,7 +218,7 @@
   {/if}
 {/if}
 <!-- v0.137.0 (Durchklick DK6): no note about an old address; the old address still leads here -->
-{#if subs.length > 1 && curTab?.chips !== false && !solo && !(wide.matches && ONE_LEVEL.has(place))}
+{#if subs.length > 1 && curTab?.chips !== false && !solo && !below && !(wide.matches && ONE_LEVEL.has(place))}
   <nav class="psubs noswipe" bind:this={subsEl} aria-label={t('Pages of {place}', { place: curName })} data-subtabs={cur}>
     {#each subs as x (x.key)}
       <a href={hrefOf(x)} aria-current={curSub === x.key ? 'page' : undefined} data-sub={x.key}>{tabLabel(place, x)}{#if x.key === 'inbox' && waiting}<span class="pdot num" aria-label={t('{n} to sort', { n: waiting })}>{waiting}</span>{/if}</a>

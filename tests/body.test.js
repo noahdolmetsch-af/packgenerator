@@ -72,7 +72,8 @@ describe('«Dein Körper heute» as a banner (Noah 23.11.2026)', () => {
   // 30 fictional days before today: sleep 6 h 15 (375 min), HRV 60, resting pulse 50; today a short night and a low HRV
   const days = Array.from({ length: 30 }, (_, i) => ({ date: addDays(T, -(i + 1)), restingHr: 50, hrvMs: 60, sleep: { asleepMin: 375 }, azm: 40 }));
   it('the banner has the HRV first, then the pulse, the zone minutes and sleep (HRV first since 29.11.2026); the sleep score stays in the sheet', () => {
-    expect(BANNER_KEYS).toEqual(['hrv', 'pulse', 'azm', 'sleep', 'steps']);
+    expect(BANNER_KEYS).toEqual(['hrv', 'pulse', 'azm', 'sleep']); // the steps stay in «Details» (Noah 08.12.2026)
+    expect(BODY_KEYS).toContain('steps');
     expect(BODY_KEYS).toContain('score');
     expect(BODY_KEYS).toContain('hrv');
   });

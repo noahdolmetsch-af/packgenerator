@@ -9,6 +9,7 @@
    */
   import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History, Check } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
+  import { usualWeekMins } from '../lib/training/wiemeistens.js'; // «üblich»: the usual week of the last four full weeks, the base of «more than usual»
   import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
   import PageHead from '../lib/ui/PageHead.svelte';
   import Stat from '../lib/ui/Stat.svelte';
@@ -30,12 +31,12 @@
   import { weekClose, moveItems, isSunday } from '../lib/woche/abschluss.js';
   import WeekDreams from '../lib/dreams/WeekDreams.svelte'; // Paket N idea 5: dreams and race deadlines of the week
   import { weekQuery, putWeek, BROWSE_WEEKS } from '../lib/woche/load.js';
-  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, reviewLine, hintText } from '../lib/woche/words.js';
+  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, lastWeekLine, hintText } from '../lib/woche/words.js';
   import { ITEMS_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, SUGG_SOURCES, TRAIN_NOTE, KINDS, KIND_NAMES, buildWeek, loadHints, cleanItem, pruneItems, skipFor, planMonday, dotsOf, takeSuggestion } from '../lib/woche.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { db } from '../lib/db.js';
   import { PLAN_KEY as TRAIN_KEY, mondayOf, shiftDay, isoWeek, prunePlan } from '../lib/training.js';
-  import { actName } from '../lib/flow/ui.svelte.js';
+  import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { phone } from '../lib/media.svelte.js';
   import { PHONE_ROWS } from '../lib/touren/kurz.js';
@@ -68,7 +69,7 @@
   });
   // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «5»): every activity you tick in Aktiv that is due this week by your own rhythm is a suggestion
   const tq = tripDayQuery(today);
-  const nameOfAct = (id) => actName(actOf.get(id)) || id;
+  const nameOfAct = (id) => actNameOr(actOf.get(id));
   const dueList = $derived(src && offset >= 0 ? dueActs({ acts: src.flowActs, log: src.flowLog, tripDayList: $tq ?? [], sessions: src.sessions, usual: src.usual, monday, today, nameOf: nameOfAct }) : []);
   const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, due: dueList, goalHours: src.goalHours ?? null, actName: nameOfAct }) : null);
   // «Planen als verbindende Mitte» 5a: «For 2.–8. Nov.» instead of a bare number range
@@ -208,8 +209,16 @@
   // the sums under the title as one number style (Stat): the number big, the rest of the counted sentence small
   const wkDone = $derived(doneWeek(wdata, monday));
   const wkPlan = $derived(geplantWeek(wdata, monday, today));
-  // the hints on the load («586 % more time than last week», «1 h 07 more than your weekly plan») compare the same planned hours that the line above says (Geplant), not their own sum
-  const hints = $derived(week ? (wkPlan ? loadHints(week.days, wkPlan.mins, week.review, week.sums.goalMins) : week.hints) : []);
+  // the hints on the load («more than a usual week», «1 h 07 more than your weekly plan»; no percentage against last week's few rides, «1242 %») compare the same planned hours that the line above says (Geplant), not their own sum
+  // «Letzte Woche»: the same numbers as the header of the week before (one place), not the few rides alone
+  const lastLine = $derived.by(() => {
+    if (!wdata || !week) return '';
+    const prev = shiftDay(monday, -7);
+    const d = doneWeek(wdata, prev);
+    return d ? lastWeekLine({ done: d.n, units: geplantWeek(wdata, prev, today)?.units ?? 0, mins: d.mins, km: week.review?.km ?? 0, todos: week.review?.todos ?? 0 }) : '';
+  });
+  const usualMins = $derived(wdata ? usualWeekMins(wdata, { monday, today }).mins : null);
+  const hints = $derived(week ? (wkPlan ? loadHints(week.days, wkPlan.mins, week.review, week.sums.goalMins, usualMins) : week.hints) : []);
   const sumParts = $derived.by(() => {
     const u = week?.sums;
     if (!u) return { trips: ['', ''], units: ['', ''], dates: ['', ''], todos: ['', ''], bike: ['', ''] };
@@ -364,9 +373,9 @@
       </details>
     {/if}
       {#if !pastWeek}<FreeSlotCard {monday} onfound={(w) => (win = w)} />{/if}
-    {#if reviewLine(week.review) || hints.length}
+    {#if lastLine || hints.length}
       <div class="notes">
-        {#if reviewLine(week.review)}<p class="why" data-review><History size={16} aria-hidden="true" /><span>{reviewLine(week.review)}</span></p>{/if}
+        {#if lastLine}<p class="why" data-review><History size={16} aria-hidden="true" /><span>{lastLine}</span></p>{/if}
         {#each hints as h (h.key + (h.day ?? ''))}<p class="why" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
       </div>
     {/if}

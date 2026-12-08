@@ -116,6 +116,14 @@ describe('loader', () => {
     const r = await ladeReihe('smi', { fetcher: async () => { throw new Error('offline'); }, store, now: NOW + FRISCH_MS + 1 });
     expect(r).toMatchObject({ via: 'cache', alt: true });
   });
+  it('a server that never answers: after the time the old answer shows, or the call ends with nothing (Ausfall-Test 07.12.2026)', async () => {
+    const hang = () => new Promise(() => {});
+    const store = memory();
+    store.m.set('smi', answer());
+    const r = await ladeReihe('smi', { fetcher: hang, store, now: NOW + FRISCH_MS + 1, serverMs: 30 });
+    expect(r).toMatchObject({ via: 'cache', alt: true });
+    await expect(ladeReihe('gold', { fetcher: hang, store: memory(), now: NOW, serverMs: 30 })).rejects.toThrow();
+  });
   it('throws with neither, and ignores a wrong answer', async () => {
     await expect(ladeReihe('smi', { fetcher: async () => ({ ok: true, json: async () => ({ id: 'gold' }) }), store: memory(), now: NOW })).rejects.toThrow();
   });

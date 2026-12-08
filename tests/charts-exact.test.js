@@ -4,8 +4,8 @@ import { hoursMin } from '../src/lib/charts/exact.js';
 
 describe('hoursMin', () => {
   it('shows hours and minutes', () => {
-    expect(hoursMin(34 * 60 + 24)).toBe('34 h 24 min');
-    expect(hoursMin(125)).toBe('2 h 5 min');
+    expect(hoursMin(34 * 60 + 24)).toBe('34 h 24');
+    expect(hoursMin(125)).toBe('2 h 05');
   });
   it('leaves out what is zero', () => {
     expect(hoursMin(120)).toBe('2 h');

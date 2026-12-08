@@ -14,13 +14,13 @@ export const GUIDE_INTROS = {
     page: true,
     folded: true,
     name: "Plan the week|guide",
-    title: "Four steps, then the week has a plan",
+    title: "One page, and the week has a plan",
     things: [
-      { icon: "calendar", title: "Fixed first|guide", text: "Dates and holidays come first. Everything else fits around them, like bivy spots around the climbs." },
-      { icon: "goal", title: "Training and to-dos|guide", text: "The app suggests days. Take a suggestion, move it to another day or leave it out." },
-      { icon: "wrench", title: "Bike service|guide", text: "Last step: what the bike needs this week. Every step can be skipped." },
+      { icon: "calendar", title: "As usual|guide", text: "The app proposes the week from what you ticked in Aktiv in the last four weeks: the same weekdays, at your usual time. Take it all, or change one." },
+      { icon: "goal", title: "Pull in more|guide", text: "Pull any activity onto a day, or tap it. The window asks for the day and the time." },
+      { icon: "wrench", title: "Still without a day|guide", text: "To-dos and bike service wait at the end, never more than two a day. A tap takes them." },
     ],
-    expect: "About ten minutes. Afterwards the week shows everything, and Today shows what is on today.",
+    expect: "A few minutes. Afterwards the week shows everything, and Today shows what is on today.",
   },
   away: {
     page: true,

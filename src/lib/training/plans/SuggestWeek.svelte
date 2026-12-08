@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../../dauer.js';
   /**
    * «Training verbessern» 2 (Noah 2.11.2026 «2»): «Suggestion for this week» in Aktiv › Training › Woche. It builds a
    * week from the goal, the race, today's readiness and the sports of Aktiv, says why, and takes it over only on a tap
@@ -235,7 +236,7 @@
       {#if !noHabits(habits)}
         <p class="sugw-note" data-sug-habits>{t('Your earlier changes are remembered for the next suggestions.')} <button type="button" class="btn btn-link sm" onclick={() => onhabits?.({ drop: {}, mins: {} })} data-sug-forget>{t('Forget them')}</button></p>
       {/if}
-      <p class="sugw-sum num">{t('{n} h in total', { n: num(Math.round(list.reduce((a, x) => a + x.mins, 0) / 6) / 10) })}</p>
+      <p class="sugw-sum num">{t('{n} h in total', { n: dauer(list.reduce((a, x) => a + x.mins, 0)) })}</p>
       <div class="sugw-row">
         <button type="button" class="btn hi sm" onclick={take} data-suggest-take>{hasWeek ? t('Take over (replaces the planned days)') : t('Take over')}</button>
         {#if VARIANTS > 1}<button type="button" class="btn sm" onclick={() => ((variant = (variant + 1) % VARIANTS), reset())} data-suggest-more>{t('Another suggestion')}</button>{/if}

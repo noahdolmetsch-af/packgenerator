@@ -59,7 +59,7 @@
   <VeloHead
     crumbs={[{ label: t('Week|tab'), href: '#/week' }]}
     here={t('Goals at a glance|ziele')}
-    title={t('Goals at a glance|ziele')}
+    title={t('Goals|tab')}
     sub={t('Where you are on course and where a little gas fits. All of it is an offer, nothing is an order.|ziele')}
   />
 

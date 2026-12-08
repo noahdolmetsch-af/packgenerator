@@ -4,11 +4,11 @@
  * The texts are written out in the t() calls so that tests/de-luecken.test.js finds them.
  */
 import { t, tn, num } from '../i18n.svelte.js';
+import { dauer } from '../dauer.js';
 import { actName } from '../flow/ui.svelte.js';
 import { msName } from '../flow/hobby/words.js';
 import { weekdayLong } from '../flow/auswertung/words.js';
 
-const hm = (mins) => `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`;
 
 /** An amount with its unit: «45 min», «1:30 h», «120 km», «3». */
 export function amount(unit, n) {
@@ -16,7 +16,7 @@ export function amount(unit, n) {
   if (unit === 'km') return `${num(v)} km`;
   if (unit === 'm') return `${num(v)} m`;
   if (unit === 'times') return `${num(v)}×`;
-  if (unit === 'min') return v >= 60 ? t('{n} h|ziele', { n: hm(v) }) : t('{n} min|ziele', { n: v });
+  if (unit === 'min') return v >= 60 ? t('{n} h|ziele', { n: dauer(v) }) : t('{n} min|ziele', { n: v });
   return num(v);
 }
 
@@ -47,7 +47,7 @@ export function titleOf(i, acts = []) {
     case 'plan':
       return t('My training plan');
     case 'bikeKm':
-      return t('Bike km');
+      return t('{name} · goal of the week|ziele', { name: t('Bike km') }); // the year goal below is «Bike km» too: the frame tells them apart (B5)
     case 'year.km':
       return t('Bike km');
     case 'year.hm':
@@ -153,9 +153,12 @@ export function levelText(level) {
   return '';
 }
 
-/** «15 on track · 4 need something»: the closed line of a section. */
-export function calmText({ ok, need }) {
-  return need > 0 ? t('{ok} on track · {need} need something|ziele', { ok, need }) : t('{ok} on track|ziele', { ok });
+/**
+ * «8 more on track»: the closed line of a section. It says how many goals of the headline sit behind it, so the headline («22 of 32») adds up with
+ * what is on the page (Gesamtklicktest B5, 07.12.2026). The goals that need something stand above it and are not counted again.
+ */
+export function calmText({ ok }) {
+  return tn(ok, '{n} more goal on track|ziele', '{n} more on track|ziele');
 }
 
 export const stateWord = (s) => (s === 'done' ? t('Done') : s === 'behind' ? t('A little behind') : s === 'ok' ? t('On course') : '');

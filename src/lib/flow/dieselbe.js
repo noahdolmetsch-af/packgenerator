@@ -130,6 +130,17 @@ export function joinPieces(exercises = []) {
         if (v !== undefined) joined[k] = Math.round(v * 10) / 10;
       }
       if (hr !== undefined) joined.hr = hr;
+      // «Alle Fitbit-Daten» 07.12.2026: the time in the watch's zones adds up, the splits and laps follow each other (never only the first piece)
+      if (last.zoneMin || e.zoneMin) {
+        const zm = {};
+        for (const z of ['light', 'mod', 'vig', 'peak']) if (Number.isFinite(last.zoneMin?.[z]) || Number.isFinite(e.zoneMin?.[z])) zm[z] = Math.round(((last.zoneMin?.[z] || 0) + (e.zoneMin?.[z] || 0)) * 10) / 10;
+        joined.zoneMin = zm;
+      }
+      for (const k of ['splits', 'laps']) {
+        const both = [...(last[k] ?? []), ...(e[k] ?? [])].slice(0, 60);
+        if (both.length >= 2) joined[k] = both;
+        else delete joined[k];
+      }
       out[out.length - 1] = joined;
     } else out.push({ ...e });
   }

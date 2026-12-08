@@ -14,6 +14,7 @@
   import Empty from '../../lib/ui/Empty.svelte';
   import HrCurve from '../../lib/training/act/HrCurve.svelte';
   import ZoneRows from '../../lib/training/act/ZoneRows.svelte';
+  import WatchParts from '../../lib/training/act/WatchParts.svelte';
   import { db } from '../../lib/db.js';
   import { call } from '../../lib/health.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
@@ -119,6 +120,8 @@
             {/if}
           </div>
         </Sec>
+
+        <WatchParts {w} bounds={row?.hrBounds ?? null} />
 
         {#if cur.state === 'ok'}
           <HrCurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} />

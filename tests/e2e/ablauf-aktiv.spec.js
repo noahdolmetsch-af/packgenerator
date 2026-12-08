@@ -44,6 +44,9 @@ test('Trainingsplan: weeks from today, «Ausprobieren» with Undo; a planned ses
   await page.locator('[data-plan="multi"] a').click();
   await page.getByRole('button', { name: T('Back from the race day'), exact: true }).click();
   await page.locator('[data-plan-date]').fill(day(42));
+  // 07.12.2026 «Der Plan kennt deine Form»: 42 days are fewer weeks than the 12 of the plan, so by default the plan squeezes into the weeks left;
+  // this test is about the template, where the weeks already past fall away
+  await page.locator('[data-plan-form]').getByRole('button', { name: T('The template'), exact: true }).click();
   await expect(page.locator('[data-weeks-past]')).toBeVisible();
   const shown = await page.locator('[data-section="plan-weeks"] li').count();
   expect(shown).toBeGreaterThan(0);

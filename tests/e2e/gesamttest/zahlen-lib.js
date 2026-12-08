@@ -36,6 +36,8 @@ export const minsOf = (s) => {
   const t = String(s ?? '');
   const m = t.match(/(\d+):(\d{2})/) ?? t.match(/(\d+)\s*h\s*(\d{1,2})\b/);
   if (m) return Number(m[1]) * 60 + Number(m[2]);
+  const mi = t.match(/^\s*(\d+)\s*min\b/);
+  if (mi) return Number(mi[1]);
   const h = t.match(/(\d+(?:[.,]\d+)?)\s*(?:h|Std)/);
   return h ? Math.round(Number(h[1].replace(',', '.')) * 60) : NaN;
 };

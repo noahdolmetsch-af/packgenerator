@@ -5,6 +5,8 @@ import { test, expect } from './clock.js';
 import { openHome, homeFixture, day } from './home0460-fixture.js';
 import { BAR_PLACES } from '../../src/lib/nav.js';
 import { KINDS } from '../../src/lib/woche/kinds.js';
+import { flowSeeded } from './wall-fixture.js';
+import { put } from './aktiv-fixture.js';
 
 /** «Still to plan» is folded at first (Noah 2.11.2026): open it, it stays open. */
 const openSg = async (page) => {
@@ -158,35 +160,48 @@ test('Heute: the week card shows the dots of the plan, today by the plan and the
   await expect(page).toHaveURL(/#\/week$/);
 });
 
-test('Woche planen: four steps, last week as proposals, the bike before the trip, done', async ({ page, context }, info) => {
+test('Woche planen: one mask, as usual from your ticks, change a proposal, to-dos and bike without a day, done', async ({ page, context }, info) => {
+  // «Woche planen einfacher» (Noah «1-6a» 07.12.2026): Yoga ticked on four Saturdays in a row at 08:00 (90 minutes) is proposed for the coming Saturday, at 08:00
   const T = await openHome(page, context, info, { data: weekFixture() });
+  await flowSeeded(page);
+  await put(page, { flowLog: [-6, -13, -20, -27].map((n) => ({ id: `test_data_gtp_yoga${n}`, actId: 'yoga', day: day(n), at: `${day(n)}T09:30:00+02:00`, min: 90, n: 1 })) });
   await page.goto('./#/week/plan');
+  await page.reload();
   await expect(page.locator('h1')).toHaveText(T('Plan the week'));
-  // 1 what is fixed: the dentist and the trip of the fixture
-  await expect(page.locator('[data-step="1"]')).toContainText('test_data_gtp_ Zahnarzt');
-  await page.locator('[data-next]').click();
-  // 2 training: today's session is planned; last week's run comes as a proposal («like last week»)
-  const st = page.locator('[data-step="2"]');
-  await expect(st.locator('[data-session="test_data_gtp_s1"]')).toBeVisible();
-  const prop = st.locator('[data-proposal]');
+  // one mask: the days, the one line of the week and the dates are all there at once, no steps
+  await expect(page.locator('[data-plan-days] [data-plan-day]')).toHaveCount(7);
+  await expect(page.locator('[data-week-line]')).toBeVisible();
+  await expect(page.locator('[data-plan-day]').filter({ hasText: 'test_data_gtp_ Zahnarzt' })).toHaveCount(1);
+  await expect(page.locator('[data-plan-start]')).toHaveAttribute('data-plan-start', 'usual');
+  // the proposal: Yoga on the coming Saturday at the usual time, with the minutes you usually take
+  const prop = page.locator('[data-proposal]');
   await expect(prop).toHaveCount(1);
-  await prop.getByRole('button', { name: T('Take {name}', { name: 'test_data_gtp_ Lauf' }) }).click();
-  await expect(st.locator('[data-proposal]')).toHaveCount(0);
-  await expect(st.locator('[data-session]')).toHaveCount(3);
-  // «Planen als verbindende Mitte» 1a: a session is added right here, in the flow
-  await st.locator('[data-add-training]').click();
-  await st.locator('[data-plan-training] input[type="text"]').fill('test_data_gtp_ Neue Einheit');
-  await st.locator('[data-plan-training] button[type="submit"]').click();
-  await expect(st.locator('[data-session]')).toHaveCount(4);
-  await expect(st).toContainText('test_data_gtp_ Neue Einheit');
-  await page.locator('[data-next]').click();
-  // 3 to-dos: the one without a day is taken
-  const todo = page.locator('[data-step="3"] [data-sugg="todo:test_data_gtp_t2"]');
+  await expect(page.locator(`[data-plan-day="${day(1)}"] [data-proposal]`)).toContainText('08:00');
+  await expect(prop).toContainText(T('in {n} of 4 weeks', { n: 4 }));
+  // «Leer» shows no proposal, «Wie meistens» brings it back
+  await page.locator('[data-plan-start-btn="empty"]').click();
+  await expect(prop).toHaveCount(0);
+  await page.locator('[data-plan-start-btn="usual"]').click();
+  await expect(prop).toHaveCount(1);
+  // a proposal is changed in the window (day stays, time 07:15) and written into the training plan
+  await prop.locator('button.tx').click();
+  const sheet = page.locator('[data-plan-sheet]');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('#pl-time').fill('07:15');
+  await sheet.locator('[data-plan-save]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(prop).toHaveCount(0);
+  await expect(page.locator(`[data-plan-day="${day(1)}"] [data-session]`)).toContainText('07:15');
+  // «Planen als verbindende Mitte» 1a: a session is added right on its day
+  await page.locator(`[data-add-training="${day(2)}"]`).click();
+  await page.locator('[data-plan-training] input[type="text"]').fill('test_data_gtp_ Neue Einheit');
+  await page.locator('[data-plan-training] button[type="submit"]').click();
+  await expect(page.locator(`[data-plan-day="${day(2)}"]`)).toContainText('test_data_gtp_ Neue Einheit');
+  // «Noch ohne Tag»: the to-do without a day is taken, the bike service too
+  const todo = page.locator('[data-plan-open] [data-sugg="todo:test_data_gtp_t2"]');
   await todo.getByRole('button', { name: T('Take {name}', { name: 'test_data_gtp_ Fotos sichern' }) }).click();
   await expect(todo).toHaveCount(0);
-  await page.locator('[data-next]').click();
-  // 4 bike: the chain of the fixture's Scale is due
-  const bike = page.locator('[data-step="4"] [data-sugg^="bike:bike-test:"]').first();
+  const bike = page.locator('[data-plan-open] [data-sugg^="bike:bike-test:"]').first();
   await expect(bike).toBeVisible();
   await bike.getByRole('button', { name: /übernehmen|^Take/ }).click();
   await page.locator('[data-finish]').click();
@@ -194,6 +209,46 @@ test('Woche planen: four steps, last week as proposals, the bike before the trip
   await page.locator('[data-plan-done] a').click();
   await expect(page.locator('[data-kind="bike"]')).not.toHaveCount(0);
   await expect(page.locator('[data-plan-week]')).toHaveText(T('Plan the week again'));
+});
+
+test('Woche planen: any activity is pulled onto a day, or tapped, and the window asks day and time', async ({ page, context }, info) => {
+  // «Meine Aktivitäten» (Noah «6a» 07.12.2026): Yoga is in the list; pulled onto Sunday it opens the window with Sunday chosen; Undo takes it back
+  const T = await openHome(page, context, info, { data: weekFixture() });
+  await flowSeeded(page);
+  await put(page, { flowLog: [-6, -13].map((n) => ({ id: `test_data_gtp_yoga${n}`, actId: 'yoga', day: day(n), at: `${day(n)}T19:00:00+02:00`, min: 45, n: 1 })) });
+  await page.goto('./#/week/plan');
+  await page.reload();
+  const chip = page.locator('[data-palette-act="yoga"]');
+  await chip.scrollIntoViewIfNeeded();
+  await expect(chip).toBeVisible();
+  // tapped: the window opens with the first day to come
+  await chip.click();
+  const sheet = page.locator('[data-plan-sheet]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-plan-day].on')).toHaveAttribute('data-plan-day', day(0));
+  await sheet.getByRole('button', { name: T('Close') }).click();
+  await expect(sheet).toHaveCount(0);
+  // pulled onto Sunday (on the computer the activities stand beside the days; on a phone the days are far below the list, so the way there is the tap)
+  if (info.project.name === 'desktop') {
+    const target = page.locator(`[data-plan-day="${day(2)}"]`);
+    await target.scrollIntoViewIfNeeded();
+    const from = await chip.boundingBox();
+    const to = await target.boundingBox();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 12, { steps: 3 });
+    await page.mouse.move(to.x + to.width / 2, to.y + 20, { steps: 8 });
+    await page.mouse.up();
+  } else {
+    await chip.click();
+    await sheet.locator(`[data-plan-day="${day(2)}"]`).click();
+  }
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-plan-day].on')).toHaveAttribute('data-plan-day', day(2));
+  await expect(sheet.locator('#pl-time')).toHaveValue('18:15'); // your usual start of Yoga: ticked at 19:00 after 45 minutes
+  await sheet.locator('[data-plan-save]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator(`[data-plan-day="${day(2)}"] [data-session]`).filter({ hasText: 'Yoga' })).toContainText('18:15');
 });
 
 test('Ferien: entered once, the training plan pauses and the packing list comes the day before', async ({ page, context }, info) => {

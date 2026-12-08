@@ -4,7 +4,7 @@ export default {
   'Goal: about {n} a month': 'Ziel: ca. {n} pro Monat',
   'The period before: {h} h in {n} units.': 'Der Zeitraum davor: {h} h in {n} Einheiten.',
   'So far this week {h} h, last week at the same point {l} h.': 'Diese Woche bisher {h} h, letzte Woche zur gleichen Zeit {l} h.',
-  'Whole last week (the week before: {h} h)': 'Ganze Vorwoche (die Woche davor: {h} h)',
+  'Whole last week (the week before: {h} h)': 'Ganze Vorwoche (die Woche davor: {h})',
   'no value yet': 'noch kein Wert',
   'A year ago: too little data to compare (the week of {date}).': 'Vor einem Jahr: zu wenig Daten zum Vergleichen (die Woche vom {date}).',
   'On {n} of {m} day you answered at least one question. Several answers on a day all count below.': 'An {n} von {m} Tag hast du mindestens eine Frage beantwortet. Mehrere Antworten an einem Tag zählen unten alle.',

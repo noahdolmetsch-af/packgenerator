@@ -141,7 +141,7 @@
   {:else}<FlowCard {today} round={!onWall.has('daycard')} rings={!onWall.has('balance')} />{/if}
 {:else if x.id === 'daycard'}<TagesKarte {today} {now} {fc} {items} {trips} {bikes} {tasks} {visits} rides={$ridesQ ?? []} idea={suggestion ? { text: t('Ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name }) } : null} onquick={startQuick} onplan={() => (countUse('trip'), openNew('list'))} onother={suggestion ? nextBike : null} onkm={() => (countUse('km'), openNew('km'))} {debrief} care={careRows} careN={due.points} tomorrowTrip={tomorrowTrip} />
 {:else if x.id === 'du'}<DuTile {today} />
-{:else if x.id === 'body'}<div class="bodyw"><BodyTile {today} />{#if ready && !editing}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={due.points} sp={spDue} />{/if}</div>
+{:else if x.id === 'body'}<div class="bodyw"><BodyTile {today} />{#if ready && !editing}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={h.careInJetzt ? 0 : due.points} sp={spDue} />{/if}</div>
 {:else if x.id === 'haken'}<HakenBlock {today} />
 {:else if x.id === 'acts'}<ActsTile {today} top={shownWall.some((w) => w.id === 'meditation' && w.size === 'long')} haken={onWall.has('haken')} cfg={S[HABITS_KEY] ?? null} />
 {:else if x.id === 'aktiv'}<AktivTile {today} rides={$ridesQ ?? []} size={x.size} hm={`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`} />
@@ -165,7 +165,7 @@
 {:else if x.id === 'weighin'}<WeighTile {today} isnew={newTile('weighin')} onsaved={h.markWeighed} onstop={() => h.dropTile('weighin')} />
 {:else if x.id === 'vitals'}<VitalsTile {today} isnew={newTile('vitals')} />
 {:else if x.id === 'heutecheck'}<HeuteCheckTile {today} isnew={newTile('heutecheck')} />
-{:else if x.id === 'moment'}<MomentTile {today} hour={now.getHours()} weekday={now.getDay()} {trips} debriefDone={(tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done')} careDue={due.points} inbox={notes.length} isnew={newTile('moment')} />
+{:else if x.id === 'moment'}<MomentTile {today} hour={now.getHours()} weekday={now.getDay()} {trips} debriefDone={(tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done')} careDue={h.careInJetzt ? 0 : due.points} inbox={notes.length} isnew={newTile('moment')} />
 {:else if x.id === 'spruch'}<SpruchTile {today} {now} forecast={fc} trip={bildTrip} packed={bildTrip ? packedOf(bildTrip, itemsById, nameOf) : null} place={place?.lat != null ? { lat: Number(place.lat), lon: Number(place.lon) } : null} isnew={newTile('spruch')} />
 {:else if x.id === 'discover'}<DiscoverTile isnew={newTile('discover')} />
 {:else if x.id === 'wochentraum'}<WochenTraumTile pick={wochen} isnew={newTile('wochentraum')} />

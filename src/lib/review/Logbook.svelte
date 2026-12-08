@@ -129,7 +129,7 @@
      Jahr and Reiseart as chips, the count and the list in one card; right the best values from all trips
      (the same as on Touren) and «Mehr».
      SN2: the line under the title, the year as a toggle beside the search, the state chips, a pill per row. -->
-{#if data}<p class="page-sub lbsub num">{[tn(entries.length, '{n} entry', '{n} entries'), missing ? tn(missing, '{n} debrief missing', '{n} debriefs missing') : ''].filter(Boolean).join(' · ')}</p>{/if}
+{#if data}<p class="page-sub lbsub num">{[`${tn(entries.length, '{n} entry', '{n} entries')} ${t('in all years')}`, missing ? tn(missing, '{n} debrief missing', '{n} debriefs missing') : ''].filter(Boolean).join(' · ')}</p>{/if}
 <div class="rv-lay lb">
   <section id="logbook" class="logbook rv-col" aria-labelledby="log-h">
     <h2 id="log-h" class="sr">{t('Tour book')}</h2>

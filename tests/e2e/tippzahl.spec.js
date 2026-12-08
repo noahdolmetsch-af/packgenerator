@@ -6,6 +6,11 @@ import { HOME } from '../../src/lib/know/heimat.js';
 import { MAX_TAPS, FINDERS, TAP_GAPS, TAP_GAPS_BY_DATA } from '../../src/lib/know/tipps.js';
 import { start } from './gesamttest/lib.js';
 import { settle } from './settle.js';
+import { readFileSync } from 'node:fs';
+
+// «Keine Seite mehr Tipps als heute» (Noah «1-5a» 07.12.2026, docs/decisions/menue-blatt-handy.md): tests/tipps-basis.json holds the taps of every page on 07.12.2026.
+// A page that needed 0, 1 or 2 taps may not need more now (a page that gets nearer: write its new number into the file, never a bigger one).
+const BASIS = JSON.parse(readFileSync(new URL('../tipps-basis.json', import.meta.url), 'utf8'));
 
 test.use({ cardsOpen: false });
 test.setTimeout(900_000);
@@ -22,7 +27,7 @@ function reaches(href, target) {
 }
 
 test('every function is at most 3 taps from Heute', async ({ page, context }, info) => {
-  test.skip(info.project.name !== 'phone', 'counted on the phone, where the bar has the least room');
+  test.skip(info.project.name !== 'phone' && !process.env.TIPPS_DESKTOP, 'counted on the phone, where the bar has the least room (TIPPS_DESKTOP=1 counts the computer too)');
   await start(page, context, info);
   const dist = { '#/': 0 };
   const via = {};
@@ -77,6 +82,9 @@ test('every function is at most 3 taps from Heute', async ({ page, context }, in
   console.log(`Tipps: ${pages.length} pages, ${far.length} further than ${MAX_TAPS} taps, ${done.size} pages opened`);
   if (process.env.TIPPS_LIST) console.log(JSON.stringify(far.sort()));
   if (process.env.TIPPS_VIA) for (const h of Object.keys(dist).filter((x) => reaches(x, process.env.TIPPS_VIA))) console.log(`VIA ${h} = ${dist[h]} from ${via[h]} (${dist[via[h]]})`);
+  const side = info.project.name === 'phone' ? 'handy' : 'computer';
+  const longer = Object.entries(BASIS).filter(([pg, b]) => Number.isFinite(b[side]) && b[side] <= 2 && !(taps(pg) <= b[side])).map(([pg, b]) => `${pg}: ${b[side]} → ${taps(pg)}`);
+  expect(longer, `A page needs more taps from Heute than on 07.12.2026 (tests/tipps-basis.json): give it its link back`).toEqual([]);
   const fns = (p) => Object.keys(HOME).filter((id) => HOME[id] === p).join(', ');
   expect(far.filter((p) => !TAP_GAPS.includes(p)).map((p) => `${p} (${fns(p)})`), `Further than ${MAX_TAPS} taps from Heute: give it a link on its area page (or add it to «Alles hier»)`).toEqual([]);
   expect(TAP_GAPS.filter((p) => !far.includes(p) && !TAP_GAPS_BY_DATA.includes(p)), 'Near enough now: take it off TAP_GAPS in src/lib/know/tipps.js').toEqual([]);
