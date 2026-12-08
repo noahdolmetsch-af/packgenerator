@@ -153,9 +153,11 @@ test('Heute: the week card shows the dots of the plan, today by the plan and the
   const card = page.locator('[data-section="week"]');
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('[data-today-plan]')).toContainText(T('Today by the plan'));
-  await expect(card.locator('[data-today-plan] [data-entry]')).toHaveCount(4);
+  // «Tour nur einmal» (Noah «3a» 08.12.2026): the trips of today and tomorrow stand in «My tour»; here only their number, with a link
+  await expect(card.locator('[data-today-plan] [data-entry]')).toHaveCount(3);
   await expect(card.locator(`li[data-day="${day(0)}"] [data-plan-dots] i`)).toHaveCount(4); // sport, date, to-do, trip
-  await expect(card.locator('[data-tomorrow]')).toContainText('test_data_gtp_ Herbstrunde');
+  await expect(card.locator('[data-week-tours]')).toContainText(/1 Tour heute · 1 Tour morgen/);
+  await expect(card.locator('[data-tomorrow]')).toHaveCount(0);
   await card.locator('[data-to-week]').click();
   await expect(page).toHaveURL(/#\/week$/);
 });
