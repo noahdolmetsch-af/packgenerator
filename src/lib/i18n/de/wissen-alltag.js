@@ -40,8 +40,8 @@ export default {
     'Lieber zusammenführen als löschen: die zweite Kopie hat oft das eine Detail, das der ersten fehlt.',
   'A clear name like «Repair rear wheel» finds the matter in a year; «Re: Your order» does not.':
     'Ein klarer Name wie «Reparatur Hinterrad» findet den Vorgang in einem Jahr wieder; «AW: Ihre Bestellung» nicht.',
-  'Choose a few photos that make you smile for Today; twenty at once is a wall, three are a greeting.':
-    'Wähl für Heute ein paar Fotos, die dich zum Lächeln bringen; zwanzig auf einmal sind eine Wand, drei ein Gruss.',
+  'Keep a few photos that make you smile; the album holds them for the days you need them.':
+    'Behalte ein paar Fotos, die dich zum Lächeln bringen; das Album hält sie für die Tage bereit, an denen du sie brauchst.',
   'Ask a concrete question: «Is the gravel on the second pass rideable?» gets better answers than «Any tips?».':
     'Stell eine konkrete Frage: «Ist der Schotter am zweiten Pass fahrbar?» bringt bessere Antworten als «Tipps?».',
   'Note what you lend the moment you hand it over; memory loses the tent pump first.':

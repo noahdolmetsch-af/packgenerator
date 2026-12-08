@@ -233,7 +233,7 @@ describe('life phases', () => {
   });
 });
 
-import { widgetValues, albumOf, greetPhoto, albumCfgOf } from '../src/lib/wohl.js';
+import { widgetValues, albumOf } from '../src/lib/wohl.js';
 
 describe('the data widget', () => {
   it('km of today and the week, the weather, sleep and HRV with your normal', () => {
@@ -266,13 +266,9 @@ describe('the data widget', () => {
 });
 
 describe('the photo album', () => {
-  it('only album photos, one per visit; the greeting can be switched off', () => {
+  it('only album photos, oldest first', () => {
     const photos = [{ id: 'a', album: true, data: 'x', addedAt: '2' }, { id: 'b', bikeId: 'v', data: 'y' }, { id: 'c', album: true, data: 'z', addedAt: '1' }];
     expect(albumOf(photos).map((p) => p.id)).toEqual(['c', 'a']);
-    expect(greetPhoto(albumOf(photos), 0.9).id).toBe('a');
-    expect(greetPhoto([], 0.5)).toBe(null);
-    expect(albumCfgOf(null).greet).toBe(true);
-    expect(albumCfgOf({ greet: false }).greet).toBe(false);
   });
 });
 
