@@ -55,7 +55,7 @@
 {#if cur.state === 'ok' && secs}
   <div class="up" data-letzte-uhrpuls>
     <ZoneBar {secs} />
-    <p class="zm num" data-letzte-zonen>{#each secs as s, i (i)}{#if Math.round(s / 60) > 0}<span><i class="z{i + 1}"></i>Z{i + 1} {t('{n} min', { n: Math.round(s / 60) })}</span>{/if}{/each}</p>
+    <p class="zm num" data-letzte-zonen aria-label={t('Minutes per zone')}>{#each secs as s, i (i)}{#if Math.round(s / 60) > 0}<span><i class="z{i + 1}"></i>Z{i + 1} {Math.round(s / 60)}</span>{/if}{/each}<span class="un">{t('min|short')}</span></p>
     <p class="zl">{line}{#if fromStrava}{' · '}{t('Heart rate from your watch')}{/if}</p>
     <UhrPulsKurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
   </div>
@@ -69,8 +69,8 @@
   }
   .zm {
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px 12px;
+    flex-wrap: nowrap;
+    gap: 2px 10px;
     margin: 4px 0 0;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
@@ -80,6 +80,9 @@
     align-items: center;
     gap: 5px;
     white-space: nowrap;
+  }
+  .zm .un {
+    margin-left: -4px;
   }
   .zm i {
     width: 9px;
