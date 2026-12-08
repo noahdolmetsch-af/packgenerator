@@ -17,6 +17,7 @@
 <TagesSatz
   today={h.today}
   hour={h.now.getHours()}
+  trips={h.trips}
   dry={h.fc ? dayDry(h.fc, h.today, h.now.getHours()) : null}
   dryNext={h.fc ? dayDry(h.fc, addDays(h.today, 1)) : null}
 />
