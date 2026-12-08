@@ -58,4 +58,11 @@ export default {
   'A pattern needs about {n} days.': 'Ein Muster braucht etwa {n} Tage.',
   'Only kept in your history so far.': 'Bisher nur in deinem Verlauf gespeichert.',
   'Change the questions': 'Fragen ändern',
+  // Touren: Und danach?
+  'And afterwards?': 'Und danach?',
+  'your answers on the day after the trip · only to look at': 'deine Antworten am Tag nach der Tour · nur zum Anschauen',
+  'usually {n}': 'sonst meist {n}',
+  'Your answers around the trip': 'Deine Antworten rund um die Tour',
+  'Your answer on the day after the trip, next to the middle of your answers in the 60 days before it. Only what goes together, never a cause.': 'Deine Antwort am Tag nach der Tour, neben der Mitte deiner Antworten in den 60 Tagen davor. Nur was zusammen vorkommt, nie eine Ursache.',
+  'Counts in {places}': 'Zählt in {places}',
 };

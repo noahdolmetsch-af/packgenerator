@@ -21,6 +21,7 @@
   import { addDays } from '../../../flow.js';
   import { t, tn, num } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
+  import { placesOf, PLACES } from '../../../antworten/nutzung.js'; // Noah «3a» 08.12.2026: after the answers, one sentence says where they count
   import { phone } from '../../../media.svelte.js';
 
   const h = heute();
@@ -44,6 +45,7 @@
   const done = $derived(m ? m.items.filter((x) => x.done && x.q.id !== changing) : []);
   const yesterday = (qid) => lastAnswer((data?.answers ?? []).filter((a) => a.day === addDays(today, -1)), qid)?.value ?? null;
   const valueText = (x) => (Number.isInteger(x.value) ? String(x.value) : num(x.value));
+  const where = $derived([...new Set(done.flatMap((x) => placesOf(x.q)))].slice(0, 2).map((k) => t(PLACES[k].name)).join(' · '));
   const lineOf = (x) => (x.usual ? t('{name} {v} · your usual {u}', { name: t(SHORT[x.q.id]), v: valueText(x), u: num(x.usual.mean) }) : t('{name} {v}', { name: t(SHORT[x.q.id]), v: valueText(x) }));
 
   // «Sofort sehen, was die Antwort bringt» (Teil C): after an answer one quiet line says which link of «Zusammenhänge» your answers
@@ -182,7 +184,7 @@
       </div>
     {/if}
     {#if !cur}
-      <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
+      <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}{#if where} <a class="wo" href="#/me/weiss" data-moment-wohin>{t('Counts in {places}', { places: where })}</a>{/if}</p>
     {/if}
     {#if !thin && (!cur || changing)}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </section>
@@ -320,5 +322,11 @@
     margin: 0;
     color: var(--ink);
     font: 600 var(--fs-sub) / 1.35 var(--font-body);
+  }
+  .thx .wo {
+    display: block;
+    color: var(--ink-2);
+    font-weight: 400;
+    font-size: var(--fs-small);
   }
 </style>

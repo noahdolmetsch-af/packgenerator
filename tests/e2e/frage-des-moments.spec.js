@@ -60,6 +60,10 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   // 3. thanks and the way to the round
   await expect(strip).toHaveAttribute('data-moment-state', 'done');
   await expect(strip.locator('[data-moment-thanks]')).toBeVisible();
+  // 3b. «Antworten überall nutzen»: the thanks line says where the answers count and opens «Was die App über dich weiss»
+  await expect(strip.locator('[data-moment-wohin]')).toContainText('Zählt in');
+  await expect(strip.locator('[data-moment-wohin]')).toHaveAttribute('href', '#/me/weiss');
+  await shot(page, info, 'frage-moment-danke');
   await expect(strip.locator('[data-moment-more]')).toBeVisible();
   await expect(strip.locator('[data-quick-scale]')).toHaveCount(0);
   await shot(page, info, 'frage-moment-fertig');
