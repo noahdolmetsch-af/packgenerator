@@ -33,7 +33,8 @@ describe('Heute in Bausteine: jeder Baustein dockt sich an', () => {
   });
   it('jeder Platz wird auf Heute gezeichnet', () => {
     const frame = read('src/pages/Home.svelte') + read(`${DIR}/Gruss.svelte`);
-    for (const slot of SLOTS) expect(frame, slot).toContain(`<Bausteine slot="${slot}" />`);
+    // a place may carry one more property («gruss» draws «Starte hier» after «Letzte Aktivität» with `mark`), but it is always drawn
+    for (const slot of SLOTS) expect(frame, slot).toMatch(new RegExp(`<Bausteine slot="${slot}"( [\\w=\\{\\}]+)* />`));
   });
   it('eine neue Kachel dockt mit einer id an', () => {
     const dir = `${DIR}/kacheln`;
