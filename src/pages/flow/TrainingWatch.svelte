@@ -21,7 +21,7 @@
   import { STRAVA_HASH } from '../../lib/strava/client.svelte.js';
   import { FITBIT_HASH } from '../../lib/health/client.svelte.js';
   import { HEALTH_FEEL_KEY } from '../../lib/flow/healthfeel.js';
-  import { parseId, workoutOf, loadCurve, curveZones, sameOnStrava, stravaOfDay, watchTitle } from '../../lib/flow/uhrkurve.js';
+  import { parseId, workoutOf, loadCurve, curveZones, sameOnStrava, stravaOfDay, watchTitle, similarBefore } from '../../lib/flow/uhrkurve.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { actHref } from '../../lib/strava/acthref.js';
   import { rideTimeS } from '../../lib/review/fmt.js';
@@ -44,6 +44,8 @@
   });
   const onStrava = $derived(p && w ? sameOnStrava(p.date, w, stravaActs) : null);
 
+  let hl = $state(null); // the zone (1–5) whose stretches the chart colours (a tap on a zone row)
+
   // the pulse curve: kept on the device, else asked from the server once
   let cur = $state({ state: 'wait' });
   let asked = '';
@@ -58,6 +60,23 @@
     fetchCurve();
   });
 
+  // «Letztes Mal» (Noah 08.12.2026 «4b»): the last similar workout of the watch (same kind, about the same length) as a grey line in the chart; its curve is
+  // kept on the device like this one (asked from the server once, at the first look)
+  let compare = $state(null);
+  let comparedFor = '';
+  $effect(() => {
+    if (!w || !p || cur.state !== 'ok' || comparedFor === id) return;
+    comparedFor = id;
+    compare = null;
+    (async () => {
+      const [rows, feel] = await Promise.all([db.healthDays.toArray(), db.settings.get(HEALTH_FEEL_KEY)]);
+      const prev = similarBefore(rows, p.date, w, feel?.value ?? null);
+      if (!prev) return;
+      const got = await loadCurve(db, prev.date, prev.e, { call });
+      if (got.state === 'ok') compare = { curve: got.curve, endMin: got.endMin, label: t('Last time {day}', { day: new Date(`${prev.date}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'short' }) }) };
+    })().catch(() => (compare = null));
+  });
+
   const secs = $derived(cur.state === 'ok' ? curveZones(cur, zones.bounds) : null);
   const avg = $derived(cur.state === 'ok' ? cur.avg : (w?.hr ?? null));
   const longDay = $derived(p ? new Date(`${p.date}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }) : '');
@@ -65,7 +84,7 @@
   const myActsQ = liveQuery(() => db.flowActs.toArray());
   const named = $derived(w ? watchTitle(w, $myActsQ ?? [], actName, t('Workout')) : { title: '', sub: '' });
   const title = $derived(named.title);
-  const source = $derived(zones.source === 'own' ? t('your own zones') : zones.source === 'strava' ? t('your zones from Strava') : t('standard zones (maximum heart rate {n})', { n: 190 }));
+  const source = $derived(zones.source === 'own' ? t('your own zones') : zones.source === 'strava' ? t('zones of the app (taken from Strava)') : t('standard zones (maximum heart rate {n})', { n: 190 }));
   const errText = $derived(
     cur.state !== 'error'
       ? ''
@@ -112,7 +131,7 @@
         <Sec id="zones-h" title={t('Time in heart rate zones')} sub={source} more={{ label: t('change zones'), href: '#/flow/training?zones=1' }}>
           <div class="card zones" data-section="zone-time">
             {#if secs}
-              <ZoneRows {secs} bounds={zones.bounds} />
+              <ZoneRows {secs} bounds={zones.bounds} active={hl} onpick={(z) => (hl = z)} />
             {:else if cur.state === 'wait'}
               <p class="hint" role="status">{t('Fetching the heart rate …')}</p>
             {:else}
@@ -124,7 +143,7 @@
         <WatchParts {w} bounds={row?.hrBounds ?? null} />
 
         {#if cur.state === 'ok'}
-          <HrCurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
+          <HrCurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} endMin={cur.endMin} {hl} {compare} />
         {:else if cur.state !== 'wait'}
           <Sec id="curve-h" title={t('Heart rate over time')}>
             <div class="card nocurve" data-section="curve-missing">
@@ -141,7 +160,6 @@
         {/if}
       </div>
     </div>
-    <p class="kd">{t('Only looking: the watch recorded this workout, nothing here is rated or changed.')}</p>
   {/if}
 </div>
 
@@ -208,15 +226,9 @@
     color: var(--ink);
     text-decoration: none;
   }
-  .hint,
-  .kd {
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
   .hint {
     margin: 0 0 10px;
-  }
-  .kd {
-    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
 </style>

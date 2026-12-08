@@ -53,6 +53,23 @@ describe('Fitbit: the pulse curve of one workout on the server', () => {
     expect(log.mock.calls.flat().join(' ')).toContain('google hr-curve: 600 samples');
     log.mockRestore();
   });
+  it('«tail»: asks Google for the minutes after the end too and answers with the recovery; average, highest value and count stay the workout\'s own', async () => {
+    const run = Array.from({ length: 660 }, (_, i) => point(i * 5, 150)); // 55 minutes, 150
+    const after = Array.from({ length: 36 }, (_, i) => point(55 * 60 + i * 5, 150 - i)); // 3 minutes after, falling to 115
+    const w = world({ pages: [{ dataPoints: [...run, ...after] }] });
+    const body = await (await get(w, `${START}&tail=180`)).json();
+    expect(w.asked[0].q.filter).toBe('heart_rate.sample_time.physical_time >= "2026-12-01T17:05:00.000Z" AND heart_rate.sample_time.physical_time < "2026-12-01T18:03:00.000Z"');
+    expect(body).toMatchObject({ ok: true, tailS: 180, endMin: 55, avg: 150, max: 150, n: 660 });
+    expect(body.curve.at(-1)[0]).toBeGreaterThan(55);
+    expect(body.curve.at(-1)[1]).toBeLessThan(120);
+    // without «tail» nothing changes; a silly «tail» is cut to 5 minutes
+    const plain = await (await get(world({ pages: [{ dataPoints: [...run, ...after] }] }), START)).json();
+    expect(plain.tailS).toBeUndefined();
+    expect(plain.curve.at(-1)[0]).toBeLessThan(55);
+    const big = world({ pages: [{ dataPoints: run }] });
+    await get(big, `${START}&tail=99999`);
+    expect(big.asked[0].q.filter).toContain('< "2026-12-01T18:05:00.000Z"');
+  });
   it('follows the next page', async () => {
     const w = world({ pages: [{ dataPoints: [point(0, 100)], nextPageToken: 'p2' }, { dataPoints: [point(10, 110)] }] });
     const body = await (await get(w, START)).json();

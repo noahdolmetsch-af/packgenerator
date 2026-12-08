@@ -10,12 +10,15 @@ import { joinPieces, coveredBy } from './dieselbe.js';
 import { exKey, saneExercises } from './healthfeel.js';
 import { zurichAt, typeOf, actFor } from './fitbittraining.js';
 import { zoneSecs } from '../training.js';
+import { untilEnd } from './pulsdiagramm.js';
 import { normAct } from '../flow.js';
 
 /** db.meta: one row per workout, key = PREFIX + exKey. */
 export const CURVE_PREFIX = 'watch.curve.';
 /** The newest curves kept on the device; older ones go (one curve is about 2 KB). */
 export const KEEP_CURVES = 60;
+/** Seconds of pulse asked for after the end of a workout: the pulse drop («Erholung», Noah 08.12.2026). */
+export const RECOVERY_S = 180;
 /** A curve with fewer points than this is no curve (a few samples at the start only). */
 export const MIN_POINTS = 4;
 
@@ -81,6 +84,9 @@ export function cleanCurve(v) {
     avg: num(v.avg) ?? Math.round(bpm.reduce((a, b) => a + b, 0) / bpm.length),
     max: num(v.max) ?? Math.max(...bpm),
     n: Number.isFinite(v.n) ? v.n : curve.length,
+    // «Erholung am Ende» (08.12.2026): seconds of pulse after the end that were asked for, and the minute the workout ended (the points after it are the recovery)
+    tailS: Number.isFinite(v.tailS) && v.tailS >= 0 ? Math.round(v.tailS) : null,
+    endMin: Number.isFinite(v.endMin) && v.endMin > 0 ? v.endMin : null,
   };
 }
 
@@ -90,9 +96,11 @@ export function cleanCurve(v) {
  */
 export function curveZones(c, bounds) {
   if (!c?.curve?.length) return null;
-  const step = c.stepS ?? (c.curve.length > 1 ? Math.max(1, ((c.curve.at(-1)[0] - c.curve[0][0]) * 60) / (c.curve.length - 1)) : 30);
+  const pts = untilEnd(c.curve, c.endMin); // the minutes after the end are no zone time
+  if (!pts.length) return null;
+  const step = c.stepS ?? (pts.length > 1 ? Math.max(1, ((pts.at(-1)[0] - pts[0][0]) * 60) / (pts.length - 1)) : 30);
   const hist = {};
-  for (const [, bpm] of c.curve) hist[bpm] = (hist[bpm] ?? 0) + step;
+  for (const [, bpm] of pts) hist[bpm] = (hist[bpm] ?? 0) + step;
   return zoneSecs(hist, bounds);
 }
 
@@ -110,17 +118,19 @@ export const sameOnStrava = (date, e, acts = []) => coveredBy(date, e, acts);
 export async function loadCurve(db, date, e, { call, now = new Date(), force = false } = {}) {
   const key = CURVE_PREFIX + watchId(date, e);
   const kept = force ? null : cleanCurve(await db.meta.get(key).catch(() => null));
-  if (kept) return { state: 'ok', ...kept, kept: true };
+  // a curve kept before 08.12.2026 has no minutes after the end (tailS null): it is asked once more, and stays as it is when that fails
+  if (kept && kept.tailS != null) return { state: 'ok', ...kept, kept: true };
   const w = windowOf(date, e);
-  if (!w) return { state: 'none' };
+  if (!w) return kept ? { state: 'ok', ...kept, kept: true } : { state: 'none' };
   let res;
   try {
-    res = await call('hr-curve', { params: { start: w.start, end: w.end } });
+    res = await call('hr-curve', { params: { start: w.start, end: w.end, tail: RECOVERY_S } });
   } catch (err) {
-    return { state: 'error', code: String(err?.code ?? err?.message ?? 'error') };
+    return kept ? { state: 'ok', ...kept, kept: true } : { state: 'error', code: String(err?.code ?? err?.message ?? 'error') };
   }
   const got = cleanCurve(res);
-  if (!got) return { state: 'none' };
+  if (!got) return kept ? { state: 'ok', ...kept, kept: true } : { state: 'none' };
+  got.tailS ??= 0; // an older server does not know «tail»: the answer is kept anyway, nobody asks again
   await keepCurve(db, key, got, now).catch(() => {});
   return { state: 'ok', ...got, kept: false };
 }
@@ -148,4 +158,24 @@ export function watchTitle(ex, acts = [], nameOf = (a) => a.name, fallback = '')
   const own = String((id && nameOf(live.find((a) => a.id === id))) || '').trim();
   if (!own) return { title: word || fallback, sub: '' };
   return { title: own, sub: word && plain(word) !== plain(own) ? word : '' };
+}
+
+/**
+ * The last similar workout before this one («Letztes Mal», Noah 08.12.2026 «4b»): the same kind (type) and of about the same length (from half to
+ * double), the newest before the day and start of this one. rows: the day rows { date, exercises }; value: the setting training.healthfeel.
+ * → { date, e } or null.
+ */
+export function similarBefore(rows, date, w, value = null) {
+  if (!w?.type || !(w.min > 0)) return null;
+  let best = null;
+  for (const row of rows ?? []) {
+    if (!row?.date || row.date > date || !Array.isArray(row.exercises)) continue;
+    for (const e of joinPieces(saneExercises(row.date, row.exercises, value))) {
+      if (String(e.type ?? '') !== String(w.type) || !(e.min >= w.min * 0.5 && e.min <= w.min * 2)) continue;
+      const before = row.date < date || String(e.start ?? '') < String(w.start ?? '');
+      if (!before) continue;
+      if (!best || row.date > best.date || (row.date === best.date && String(e.start ?? '') > String(best.e.start ?? ''))) best = { date: row.date, e };
+    }
+  }
+  return best;
 }

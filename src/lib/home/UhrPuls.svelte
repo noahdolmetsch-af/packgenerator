@@ -15,6 +15,7 @@
   import { HEALTH_FEEL_KEY, saneExercises } from '../flow/healthfeel.js';
   import { joinPieces, sameSession } from '../flow/dieselbe.js';
   import { parseId, workoutOf, loadCurve, curveZones } from '../flow/uhrkurve.js';
+  import { untilEnd } from '../flow/pulsdiagramm.js';
   import { mainZone, ZONE_NAMES } from '../training.js';
   import { t } from '../i18n.svelte.js';
 
@@ -57,7 +58,7 @@
     <ZoneBar {secs} />
     <p class="zm num" data-letzte-zonen aria-label={t('Minutes per zone')}>{#each secs as s, i (i)}{#if Math.round(s / 60) > 0}<span><i class="z{i + 1}"></i>Z{i + 1} {Math.round(s / 60)}</span>{/if}{/each}<span class="un">{t('min|short')}</span></p>
     <p class="zl">{line}{#if fromStrava}{' · '}{t('Heart rate from your watch')}{/if}</p>
-    <UhrPulsKurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
+    <UhrPulsKurve curve={untilEnd(cur.curve, cur.endMin)} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
   </div>
 {/if}
 

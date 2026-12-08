@@ -1,14 +1,22 @@
 <script>
   /**
-   * The pulse curve on the card «Letzte Aktivität» (Noah 07.12.2026: «grafik muss besser sein. und anklickbar … man kann daraus keine werte ableiten»):
-   * a readable chart with the pulse scale on the left (low, middle, high), the five zones as soft bands in their colours, the average as a dashed line
-   * with its number, the minutes below, and a readout above that says the exact value: at rest «Ø 138 · Max 172», after a tap, a drag along the curve or the
+   * The pulse curve on the card «Letzte Aktivität» and on the page of a workout (Noah 07.12.2026: «grafik muss besser sein. und anklickbar … man kann daraus
+   * keine werte ableiten»): a readable chart with the pulse scale on the left (low, middle, high), the five zones as soft bands in their colours, the average
+   * as a dashed line, the minutes below, and a readout above that says the exact value: at rest «Ø 138 · Max 172», after a tap, a drag along the curve or the
    * arrow keys «Minute 23: pulse 142, zone 3 Tempo». Observation only, nothing is saved. curve: [[minute, bpm], …]; bounds: the four zone bounds; avg, max: numbers.
+   * Noah 08.12.2026 («1a», «Höchstpuls markiert soll zwingend kommen», «2a», «3a», «4b»):
+   *   - the highest point is marked (a dot; with its number and minute when `tall`);
+   *   - `tall` makes the chart bigger (the page of a workout);
+   *   - `endMin`: the minute the workout ended; the points after it are the recovery: a grey stretch and the line «Recovery: at the end 162, after 1 min 142 (−20) …»;
+   *   - `hl` (zone 1–5): the stretches in that zone are coloured (a tap on a zone row);
+   *   - `compare` ({ curve, label }): the last similar workout as a grey line, its value stands in the readout.
+   * Pure parts: flow/pulsdiagramm.js.
    */
   import { zoneOf, ZONE_NAMES } from '../training.js';
+  import { untilEnd, peakOf, recoveryOf, zoneRuns, valueAt } from '../flow/pulsdiagramm.js';
   import { t } from '../i18n.svelte.js';
 
-  let { curve = [], bounds = [], avg = null, max = null } = $props();
+  let { curve = [], bounds = [], avg = null, max = null, tall = false, endMin = null, hl = null, compare = null } = $props();
 
   const W = 300;
   const H = 100;
@@ -16,24 +24,34 @@
     const pts = curve ?? [];
     if (pts.length < 2) return null;
     const maxT = pts.at(-1)[0] || 1;
-    const lo = Math.floor((Math.min(...pts.map((p) => p[1])) - 4) / 10) * 10;
-    const hi = Math.ceil((Math.max(...pts.map((p) => p[1])) + 4) / 10) * 10;
+    const cmp = compare?.curve?.length > 1 ? untilEnd(compare.curve, compare.endMin ?? null).filter((p) => p[0] <= maxT) : [];
+    const all = [...pts, ...cmp].map((p) => p[1]);
+    const lo = Math.floor((Math.min(...all) - 4) / 10) * 10;
+    const hi = Math.ceil((Math.max(...all) + 4) / 10) * 10 + (tall ? 10 : 0); // room above the highest point for its name
     const fy = (b) => (b - lo) / (hi - lo); // 0 (low) … 1 (high)
     const x = (m) => Math.round((m / maxT) * W * 10) / 10;
     const y = (b) => Math.round((H - fy(b) * H) * 10) / 10;
-    const edges = [lo, ...bounds.filter((b) => b > lo && b < hi), hi];
+    const line = (list) => list.map((p, i) => `${i ? 'L' : 'M'}${x(p[0])},${y(p[1])}`).join(' ');
     const bands = [];
     for (let i = 0; i < 5; i++) {
       const from = i === 0 ? lo : Math.max(lo, bounds[i - 1] ?? hi);
       const to = i === 4 ? hi : Math.min(hi, bounds[i] ?? hi);
       if (to > from) bands.push({ z: i + 1, y: y(to), h: Math.round((y(from) - y(to)) * 10) / 10 });
     }
-    return { pts, maxT, lo, hi, fy, d: pts.map((p, i) => `${i ? 'L' : 'M'}${x(p[0])},${y(p[1])}`).join(' '), bands, edges, mid: Math.round((lo + hi) / 2) };
+    const runs = hl ? zoneRuns(pts, bounds, hl, endMin).map((r) => (r.length > 1 ? line(r) : `M${x(r[0][0])},${y(r[0][1])}l0.1,0`)) : [];
+    return { pts, maxT, lo, hi, fy, x, d: line(pts), cmpD: cmp.length > 1 ? line(cmp) : '', bands, runs, mid: Math.round((lo + hi) / 2) };
   });
+
+  const top = $derived(c ? peakOf(c.pts, endMin) : null);
+  const topPct = $derived(top && c ? 100 - c.fy(top[1]) * 100 : 0);
+  const rec = $derived(c ? recoveryOf(c.pts, endMin) : null);
+  const endX = $derived(c && rec ? c.x(endMin) : null);
 
   let sel = $state(null); // index of the chosen point
   const pick = $derived(c && sel != null ? c.pts[sel] : null);
   const zone = $derived(pick ? zoneOf(pick[1], bounds) : null);
+  const afterEnd = $derived(pick && endMin > 0 && pick[0] > endMin);
+  const before = $derived(pick && compare?.curve ? valueAt(untilEnd(compare.curve, compare.endMin ?? null), pick[0], 1) : null);
   const mins = $derived(c ? Math.round(c.maxT) : 0);
 
   const at = (e, el) => {
@@ -66,10 +84,17 @@
 </script>
 
 {#if c}
-  <div class="pk" data-letzte-kurve>
+  <div class="pk" class:tall data-letzte-kurve>
     <p class="ro num" aria-live="polite" data-letzte-wert>
       {#if pick}
-        <b>{t('Minute {m}: pulse {b}, zone {z} {name}', { m: Math.round(pick[0]), b: pick[1], z: zone + 1, name: t(ZONE_NAMES[zone]) })}</b>
+        <b>
+          {#if afterEnd}
+            {t('After the end, minute {m}: pulse {b}', { m: Math.round(pick[0]), b: pick[1] })}
+          {:else}
+            {t('Minute {m}: pulse {b}, zone {z} {name}', { m: Math.round(pick[0]), b: pick[1], z: zone + 1, name: t(ZONE_NAMES[zone]) })}
+          {/if}
+        </b>
+        {#if before != null && !afterEnd}<span data-letzte-vorher>{' · '}{t('Last time {b}', { b: before })}</span>{/if}
       {:else}
         {t('Ø {a} · Max {b} · Tap the curve', { a: avg ?? '–', b: max ?? '–' })}
       {/if}
@@ -87,16 +112,33 @@
         onkeydown={key}
       >
         <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">
-          {#each c.bands as b (b.z)}<rect x="0" y={b.y} width={W} height={b.h} class="b{b.z}" />{/each}
+          {#each c.bands as b (b.z)}<rect x="0" y={b.y} width={W} height={b.h} class="b{b.z}" class:on={hl === b.z} class:dim={hl && hl !== b.z} />{/each}
+          {#if endX != null}<rect x={endX} y="0" width={W - endX} height={H} class="after" /><line x1={endX} x2={endX} y1="0" y2={H} class="endl" />{/if}
           {#if avg && avg > c.lo && avg < c.hi}<line x1="0" x2={W} y1={H - c.fy(avg) * H} y2={H - c.fy(avg) * H} class="avg" />{/if}
+          {#if c.cmpD}<path d={c.cmpD} class="cmp" data-letzte-vergleich />{/if}
           <path d={c.d} class="ln" />
+          {#each c.runs as d, i (i)}<path {d} class="run z{hl}" />{/each}
         </svg>
+        {#if top}
+          <i class="mx" data-letzte-hoechst style:left="{(top[0] / c.maxT) * 100}%" style:top="{100 - c.fy(top[1]) * 100}%"></i>
+          {#if tall}
+            <span class="mxl num" data-letzte-hoechst-text style:left="{Math.min(66, Math.max(1, (top[0] / c.maxT) * 100 - 14))}%" style:top="{Math.max(0, topPct - 14)}%">{t('Max {b} · minute {m}', { b: max ?? top[1], m: Math.round(top[0]) })}</span>
+          {/if}
+        {/if}
         {#if pick}
           <i class="cur" style:left="{(pick[0] / c.maxT) * 100}%" style:top="{100 - c.fy(pick[1]) * 100}%"></i>
         {/if}
       </div>
     </div>
+    {#if rec}
+      <p class="rec num" data-erholung>
+        <b>{t('Recovery|pulse')}</b>
+        <span>{t('At the end {b}', { b: rec.e })}</span>
+        {#each rec.rows as r (r.k)}<span>{t('After {k} min {b} ({d})', { k: r.k, b: r.b, d: `${r.d > 0 ? '+' : '−'}${Math.abs(r.d)}` })}</span>{/each}
+      </p>
+    {/if}
     <p class="xax num" aria-hidden="true"><span>0</span><span>{t('{n} min', { n: Math.round(mins / 2) })}</span><span>{t('{n} min', { n: mins })}</span></p>
+    {#if c.cmpD}<p class="leg" data-letzte-legende><i class="legsw"></i>{compare.label || t('Last time')}</p>{/if}
   </div>
 {/if}
 
@@ -140,6 +182,9 @@
     touch-action: pan-y;
     cursor: crosshair;
   }
+  .tall .plot {
+    height: 170px;
+  }
   .plot:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -152,16 +197,38 @@
   rect {
     opacity: 0.16;
   }
+  rect.on {
+    opacity: 0.42;
+  }
+  rect.dim {
+    opacity: 0.07;
+  }
   .b1 { fill: var(--z1); }
   .b2 { fill: var(--z2); }
   .b3 { fill: var(--z3); }
   .b4 { fill: var(--z4); }
   .b5 { fill: var(--z5); }
+  rect.after {
+    fill: var(--ink);
+    opacity: 0.07;
+  }
+  .endl {
+    stroke: var(--ink-2);
+    vector-effect: non-scaling-stroke;
+  }
   .avg {
     stroke: var(--ink-2);
     stroke-dasharray: 4 4;
     vector-effect: non-scaling-stroke;
     opacity: 0.7;
+  }
+  .cmp {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+    opacity: 0.55;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
   }
   .ln {
     fill: none;
@@ -169,6 +236,40 @@
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
     stroke-linejoin: round;
+  }
+  .run {
+    fill: none;
+    stroke-width: 4;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .run.z1 { stroke: var(--z1); }
+  .run.z2 { stroke: var(--z2); }
+  .run.z3 { stroke: var(--z3); }
+  .run.z4 { stroke: var(--z4); }
+  .run.z5 { stroke: var(--z5); }
+  .mx {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--z5);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--z5);
+    pointer-events: none;
+  }
+  .mxl {
+    position: absolute;
+    padding: 1px 5px;
+    border-radius: var(--r-1);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--fs-tiny);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
   }
   .cur {
     position: absolute;
@@ -181,11 +282,36 @@
     box-shadow: 0 0 0 1px var(--ink);
     pointer-events: none;
   }
+  .rec {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 6px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .rec b {
+    color: var(--ink);
+  }
   .xax {
     display: flex;
     justify-content: space-between;
     margin: 0 0 0 34px;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
+  }
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 0 34px;
+    color: var(--ink-2);
+    font-size: var(--fs-tiny);
+  }
+  .legsw {
+    display: inline-block;
+    width: 18px;
+    border-top: 2px solid var(--ink-2);
+    opacity: 0.55;
   }
 </style>

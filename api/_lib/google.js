@@ -490,16 +490,19 @@ export function makeHandler({ env = () => googleEnv(), doFetch = (...a) => fetch
           const token = await healthToken(cfg, store, who);
           const startIso = new Date(a).toISOString();
           const endIso = new Date(b).toISOString();
+          // «Erholung am Ende» (Noah 08.12.2026): `tail` = seconds of pulse AFTER the end (0 to 300) for the pulse drop; the filter reaches that far
+          const tailS = Math.min(300, Math.max(0, Math.round(Number(url.searchParams.get('tail'))) || 0));
+          const askIso = new Date(b + tailS * 1000).toISOString();
           const points = [];
           let pageToken = '';
           for (let i = 0; i < 3; i++) {
-            const q = new URLSearchParams({ filter: curveFilter(startIso, endIso), pageSize: '10000', dataSourceFamily: 'users/me/dataSourceFamilies/google-wearables', ...(pageToken ? { pageToken } : {}) });
+            const q = new URLSearchParams({ filter: curveFilter(startIso, askIso), pageSize: '10000', dataSourceFamily: 'users/me/dataSourceFamilies/google-wearables', ...(pageToken ? { pageToken } : {}) });
             const body = await healthCall(token, `dataTypes/heart-rate/dataPoints?${q}`);
             points.push(...(body.dataPoints ?? []));
             pageToken = body.nextPageToken ?? '';
             if (!pageToken) break;
           }
-          const got = curveOf(points, startIso, endIso);
+          const got = curveOf(points, startIso, endIso, undefined, tailS);
           console.log(`google hr-curve: ${points.length} samples, ${got ? got.curve.length : 0} points`);
           return json(request, 200, { ok: true, ...(got ?? { curve: [], n: 0, avg: null, max: null }) });
         }

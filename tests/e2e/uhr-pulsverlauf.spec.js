@@ -16,7 +16,7 @@ const rows = () => ({
   activities: [],
 });
 
-async function open(page, context, { server = 'ok' } = {}) {
+async function open(page, context, { server = 'ok', reply = null, data = rows } = {}) {
   const asked = [];
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
@@ -24,9 +24,9 @@ async function open(page, context, { server = 'ok' } = {}) {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     const url = new URL(req.url());
-    asked.push({ step: url.searchParams.get('step'), start: url.searchParams.get('start'), end: url.searchParams.get('end'), auth: req.headers().authorization ?? null });
+    asked.push({ step: url.searchParams.get('step'), start: url.searchParams.get('start'), end: url.searchParams.get('end'), tail: url.searchParams.get('tail'), auth: req.headers().authorization ?? null });
     if (server === 'down') return route.abort();
-    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, curve, stepS: 84, avg: 121, max: 150, n: 660 }) });
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(reply ?? { ok: true, curve, stepS: 84, avg: 121, max: 150, n: 660 }) });
   });
   await context.addInitScript((key) => {
     localStorage.setItem('lang', 'de');
@@ -37,7 +37,7 @@ async function open(page, context, { server = 'ok' } = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#/flow');
   await ready(page);
-  await put(page, rows());
+  await put(page, data());
   await page.goto('./#/flow/training?view=list');
   await page.reload();
   await ready(page);
@@ -170,4 +170,48 @@ test('Fitbit workout: a workout of the old shape shows no empty parts', async ({
   await expect(page.locator('[data-section="values"]')).toBeVisible();
   await expect(page.locator('[data-section="watch-zones"]')).toHaveCount(0);
   await expect(page.locator('[data-watch-table]')).toHaveCount(0);
+});
+
+test('Fitbit workout: the pulse chart can be tapped, marks the highest value, shows the recovery, colours a zone and draws the last similar workout (Noah 08.12.2026)', async ({ page, context }) => {
+  const run = { type: 'RUN', name: 'Lauf', start: '18:05', end: '18:17', min: 12, km: 2.1, hr: 146, kcal: 150, azm: 21 };
+  const before = { ...run, start: '18:00', end: '18:13', min: 13 };
+  const cv = [];
+  for (let i = 0; i <= 30; i++) {
+    const m = i * 0.5;
+    cv.push([m, m <= 12 ? 100 + Math.round(66 * (1 - Math.exp(-m / 3))) + (Math.round(m * 2) === 20 ? 6 : 0) : 166 - Math.round(52 * (1 - Math.exp(-(m - 12) / 1.6)))]);
+  }
+  const reply = { ok: true, curve: cv, stepS: 30, avg: 146, max: 172, n: 400, tailS: 180, endMin: 12 };
+  const data = () => ({ healthDays: [{ date: addDays(TODAY, -10), exercises: [before], restingHr: 52 }, { date: DAY, exercises: [run], restingHr: 52, steps: 7000 }], activities: [] });
+  const { asked, errors } = await open(page, context, { reply, data });
+  const rowEl = page.locator('[data-from-watch][data-activity]').filter({ hasText: 'Lauf' }).first();
+  await rowEl.click();
+  const chart = page.locator('[data-section="curve"]');
+  await expect(chart.locator('path.ln')).toBeVisible();
+  expect(asked[0]).toMatchObject({ step: 'hr-curve', tail: '180' });
+  // the highest value is marked and named; the recovery line has the drop
+  await expect(chart.locator('[data-letzte-hoechst]')).toBeVisible();
+  await expect(chart.locator('[data-letzte-hoechst-text]')).toContainText(/Max 1\d\d · Minute 10/);
+  await expect(chart.locator('[data-erholung]')).toContainText('Erholung');
+  await expect(chart.locator('[data-erholung]')).toContainText('Nach 1 Min');
+  await expect(chart.locator('[data-erholung]')).toContainText('Nach 2 Min');
+  // a tap shows the value of that minute, a tap after the end says so
+  const plot = chart.locator('.plot');
+  await plot.scrollIntoViewIfNeeded();
+  const box = await plot.boundingBox();
+  await plot.click({ position: { x: box.width * 0.4, y: box.height / 2 } });
+  await expect(chart.locator('[data-letzte-wert]')).toContainText(/Minute \d+: Puls \d+, Zone \d/);
+  await plot.click({ position: { x: box.width * 0.97, y: box.height / 2 } });
+  await expect(chart.locator('[data-letzte-wert]')).toContainText('Nach dem Ende');
+  // the last similar workout is a grey line with its legend and its value in the readout
+  await expect(chart.locator('[data-letzte-legende]')).toContainText('Letztes Mal');
+  await plot.click({ position: { x: box.width * 0.4, y: box.height / 2 } });
+  await expect(chart.locator('[data-letzte-vorher]')).toContainText('Letztes Mal');
+  // a tap on a zone row colours its stretches; a second tap clears them
+  await expect(chart.locator('path.run')).toHaveCount(0);
+  await page.locator('[data-section="zone-time"] [data-zone="4"] [data-zone-pick]').click();
+  await expect(chart.locator('path.run').first()).toBeVisible();
+  await page.locator('[data-section="zone-time"] [data-zone="4"] [data-zone-pick]').click();
+  await expect(chart.locator('path.run')).toHaveCount(0);
+  await expect(page.getByText('Nur zum Ansehen')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
