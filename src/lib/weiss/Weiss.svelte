@@ -12,6 +12,9 @@
   import { hintQuery } from '../abdb.js';
   import { localDay } from '../localday.js';
   import { dayTable } from '../messwerte.js';
+  import { tableQuery } from '../messwerte-data.js';
+  import { rideDays, fahrtenLines } from '../antworten/fahrten.js';
+  import WohinAntworten from '../antworten/WohinAntworten.svelte';
   import { seriesOf, insights, leversOf, lastDays, WINDOW_DAYS } from '../erkenntnisse.js';
   import { readMut, readPasst } from '../tag/lage-lokal.js';
   import { t, tn, num } from '../i18n.svelte.js';
@@ -29,7 +32,9 @@
   const table = $derived($healthQ ? dayTable({ health: $healthQ }) : null);
   const series = $derived($hint ? seriesOf({ rows: $hint.rows, health: $hint.health, log: $hint.log, days: lastDays(today, WINDOW_DAYS + 1), weather: $hint.weather, events: $hint.events, outdoor: $hint.outdoor }) : {});
   const levers = $derived($hint ? leversOf(insights(series, today)) : []);
-  const lines = $derived([...usualLines(table, today, t, num), ...leverLines(levers, t, (x) => num(x)), ...fuerHeuteLines(readMut(), readPasst(), today, t)]);
+  const tq = tableQuery(); // the rides with their answer «light / good / hard» (Noah «2a» 08.12.2026)
+  const rides = $derived($tq ? fahrtenLines(rideDays($tq, today), t, (x) => num(x)) : []);
+  const lines = $derived([...usualLines(table, today, t, num), ...leverLines(levers, t, (x) => num(x)), ...fuerHeuteLines(readMut(), readPasst(), today, t), ...rides]);
   const wrong = $derived(lines.filter((l) => answers[l.id]?.a === 'no'));
   const listed = $derived(lines.filter((l) => answers[l.id]?.a !== 'no'));
   const groups = $derived(GROUPS.map((g) => ({ ...g, lines: listed.filter((l) => l.group === g.key) })).filter((g) => g.lines.length));
@@ -76,6 +81,8 @@
       </section>
     {/if}
   {/if}
+  <!-- «Wohin deine Antworten fliessen» (Noah «4a» 08.12.2026): after the lines, never above them -->
+  <WohinAntworten />
 </div>
 
 <style>
