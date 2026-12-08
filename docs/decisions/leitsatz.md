@@ -1,7 +1,14 @@
-# Leitsatz der App
+# Leitsatz: «Schluss mit vergessenen Regenjacken und leeren Akkus …»
 
-08.12.2026 · Auftrag: Noah «1a 2a und alle 1-4» (Thread «Ersten Einstieg in die App verbessern», Leitsatz aus dem Projekt-Chat)
+08.12.2026 · Quelle: Noah 08.12.2026 21:06 («dieser satz sollte an möglichst vielen orten verankert werden») und «1a 2a und alle 1-4» (21:06); der Koordinator hat den Satz um «Und alles bleibt bei dir.» ergänzt (Thread «Regeln und Anweisungen auf neuen Stand bringen» trägt ihn ein).
 
-- **Wortlaut:** «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
-- **In der App:** Willkommensfenster beim ersten Start, gekürzt (ohne den Lernsatz, weil das Fenster nicht überladen sein soll); voller Text als ruhiger Absatz am Ende von Ich (Content first: nie über dem Inhalt).
-- **Grund:** Die zwei Stellen sind die ruhigsten: wer neu ist, liest ihn einmal, und wer ihn wiederfinden will, findet ihn bei «Ich».
+## Was gilt
+
+Der Leitsatz steht mit Datum und Quelle zuoberst in `README.md`, `docs/regeln.md`, `docs/projekt-beschrieb.md`, `docs/stand-und-plan.md`, `docs/leitfaden.md` und `CLAUDE.md`; in `CLAUDE.md` mit dem Satz «Jede Idee wird daran geprüft». Die Projekt-Anweisung hat der Koordinator selbst angepasst. Den Platz in der App (Willkommen beim ersten Start, Ich › Über die App) übernimmt ein anderer Thread.
+
+## Selbst entschieden
+
+- Er steht in `docs/regeln.md` als eigener Absatz direkt unter dem Titel, ausserhalb der neun Blöcke, damit die Blockzählung bleibt.
+- Der ältere Leitsatz vom 13.10.2026 («Eine App, die mich im Alltag unterstützt.», `docs/geschichte.md`) bleibt als Verlauf stehen; im `docs/leitfaden.md` gelten beide.
+- «Jede Idee wird daran geprüft» ersetzt die Prüfung nach Klarheit, Auffindbarkeit und Leitfaden nicht, sondern kommt dazu.
+- Der Leitsatz enthält nichts Persönliches, nur Noahs Satz; er darf ins öffentliche Repo.

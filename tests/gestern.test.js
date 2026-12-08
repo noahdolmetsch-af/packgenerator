@@ -33,12 +33,21 @@ describe('gestern', () => {
   });
 
   it('gives the usual only with enough days', () => {
-    const few = numbers({ yday: Y, units: [unit(Y, 50), unit(addDays(Y, -1), 40)], activities: [], health: [], bounds: null });
-    expect(few[0]).toMatchObject({ value: 50, usual: null });
-    const { units, health } = history();
-    const many = numbers({ yday: Y, units: [...units, unit(Y, 50)], activities: [], health, bounds: null });
+    // the first number is the sleep of last night (Noah 08.12.2026 «A»: it replaced the active minutes); its usual is the 12-month middle of bodyToday
+    const few = numbers({ yday: Y, units: [unit(Y, 50)], activities: [], health: [{ date: TODAY, sleep: { asleepMin: 299 } }], bounds: null, body: bodyToday({ today: TODAY, health: [{ date: TODAY, sleep: { asleepMin: 299 } }] }) });
+    expect(few[0]).toMatchObject({ key: 'sleep', value: 299, usual: null });
+    const { health } = history();
+    const all = [...health, { date: TODAY, azm: 30, sleep: { asleepMin: 299 } }];
+    const many = numbers({ yday: Y, units: [], activities: [], health: all, bounds: null, body: bodyToday({ today: TODAY, health: all }) });
+    expect(many[0]).toMatchObject({ key: 'sleep', value: 299 });
     expect(many[0].usual).toBeGreaterThan(0);
     expect(many[2].usual).toBeGreaterThan(0);
+  });
+
+  it('has no sleep number without a night, and no active minutes in the numbers any more', () => {
+    const none = numbers({ yday: Y, units: [unit(Y, 50)], activities: [], health: [], bounds: null, body: null });
+    expect(none.map((n) => n.key)).toEqual(['sleep', 'zone2', 'azm']);
+    expect(none[0].value).toBeNull();
   });
 
   it('says how the nights after stronger days differ, only with enough nights and a clear difference', () => {

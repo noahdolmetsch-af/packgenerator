@@ -1,5 +1,10 @@
 # Regeln: so arbeiten wir
 
+**Leitsatz** (Noah 08.12.2026 21:06, «1a 2a und alle 1-4»; `docs/decisions/leitsatz.md`):
+
+> «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
+
+
 Das ist die **eine Quelle für die Arbeitsweise**, in neun Blöcken, kurz gehalten (Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26: Kurzfassung, jede Regel höchstens drei Sätze).
 Jeder Block nennt sein Datum und seine Quelle. Es steht keine Versionsnummer und keine «Stand:»-Zeile hier (Regel «Versionsnummer beim Merge» in `CLAUDE.md`).
 

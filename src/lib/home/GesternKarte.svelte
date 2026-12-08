@@ -20,7 +20,7 @@
   import { MOOD_Q, dayValues } from '../weekreview.js';
   import { OUTDOOR_KEY } from '../outdoor.js';
   import { PLAN_KEY, planOf, shiftDay, zonesOf, ownOf, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY } from '../training.js';
-  import { dauerSek } from '../dauer.js';
+  import { dauer, dauerSek } from '../dauer.js';
   import { MERKEN_KEY, updateTodo } from '../merkendb.js';
   import { GB_KEY } from '../gipfelbuch.js';
     import { decodePolyline } from '../spur/polyline.js';
@@ -97,19 +97,19 @@
     });
   });
 
-  const NAME = { active: 'Active minutes|gk', zone2: 'Time in zone 2', azm: 'Active zone minutes|metric' };
+  const NAME = { sleep: 'Sleep last night|gk', zone2: 'Time in zone 2', azm: 'Active zone minutes|metric' };
   const min = (n) => t('{n} min|gk', { n: num(n) });
   const std = (n) => t('{h} h|gk', { h: dauerSek(n * 60) });
   const dur = (n) => (n >= 90 ? std(n) : min(n));
   const dayName = $derived(
     model ? new Date(`${model.day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '',
   );
-  const numberText = (n) => (n.value == null ? '–' : n.key === 'active' && n.value >= 90 ? std(n.value) : min(n.value));
-  const usualText = (n) => (n.usual ? t('usual: {v}', { v: n.key === 'active' && n.usual >= 90 ? std(n.usual) : min(n.usual) }) : '');
+  // the sleep of last night (Noah 08.12.2026 «A», instead of the active minutes) is written like every duration: «4 h 59» (dauer.js)
+  const numberText = (n) => (n.value == null ? '–' : n.key === 'sleep' ? dauer(n.value) : min(n.value));
+  const usualText = (n) => (n.usual ? t('usual: {v}', { v: n.key === 'sleep' ? dauer(n.usual) : min(n.usual) }) : '');
   // only the numbers that have a value (Noah 05.12.2026 «3a», impeccable-Test of Heute): a tile with a dash is left out; with no value at all one line says so
   const shown = $derived(model ? model.numbers.filter((n) => n.value != null) : []);
   const titleText = $derived(shown.length === 3 ? t('Your yesterday in three numbers') : shown.length === 2 ? t('Your yesterday in two numbers') : shown.length === 1 ? t('Your yesterday in one number') : t('Your yesterday'));
-  const caMin = $derived(model?.numbers?.[0]?.ca ?? 0);
 
   const groupRows = $derived(
     model
@@ -151,8 +151,8 @@
       const d = Math.abs(i.diff);
       const more = i.high ? t('more movement than usual') : t('less movement than usual');
       return i.diff > 0
-        ? t('After days with {what} you sleep {d} min longer on average. This night: {h} h.', { what: more, d: num(d), h: dauerSek(i.nowMin * 60) })
-        : t('After days with {what} you sleep {d} min shorter on average. This night: {h} h.', { what: more, d: num(d), h: dauerSek(i.nowMin * 60) });
+        ? t('After days with {what} you sleep {d} min longer on average.', { what: more, d: num(d) })
+        : t('After days with {what} you sleep {d} min shorter on average.', { what: more, d: num(d) });
     }
     return i.level === 'strong'
       ? t('Yesterday was a stronger day than usual: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) })
@@ -217,10 +217,9 @@
           <li data-gk-num={n.key}><b>{numberText(n)}</b><small>{t(NAME[n.key])}</small>{#if usualText(n)}<i>{usualText(n)}</i>{/if}</li>
         {/each}
       </ul>
-    {:else}
+    {:else if !groupRows.length}
       <p class="ln" data-gk-nothing>{t('Yesterday: nothing measured')}</p>
     {/if}
-    {#if caMin > 0}<p class="ln soft" data-gk-ca>{t('Of it {m} are estimated, because no duration was entered.', { m: dur(caMin) })} <a href="#/flow/sports">{t('Add the duration')}</a></p>{/if}
     {#if insightText}<p class="ln hi" data-gk-insight>{insightText} <span class="soft">{t('An observation, not a cause.')}</span></p>{/if}
 
     {#if groupRows.length}
@@ -249,8 +248,9 @@
       <div class="bridge" data-gk-today>
         <p class="when2">{t('Yesterday → today')}</p>
         {#if model.today?.hrv}<p class="ln" data-gk-hrv>{t('HRV today {v} ms', { v: num(model.today.hrv.value) })}{#if model.today.hrv.usual}{' · '}{t('usual {v}', { v: num(model.today.hrv.usual) })}{/if}{#if model.today?.rhr}{' · '}{t('resting pulse {v}', { v: num(model.today.rhr.value) })}{/if}</p>{/if}
-        {#if model.today?.sleep}
-          <p class="ln" data-gk-sleep>{t('Night after: {h} h', { h: dauerSek(model.today.sleep.asleepMin * 60) })}{#if model.today.sleep.deepMin}{' · '}{t('deep sleep {m} min', { m: num(model.today.sleep.deepMin) })}{/if}{#if model.today.sleep.start}{' · '}{t('asleep at {t}', { t: model.today.sleep.start })}{/if}</p>
+        <!-- «Jede Sache nur einmal» (Noah 08.12.2026): the length of the night stands in the tile above; here only what the tile does not say -->
+        {#if model.today?.sleep && (model.today.sleep.deepMin || model.today.sleep.start)}
+          <p class="ln" data-gk-sleep>{t('Night after:')} {#if model.today.sleep.deepMin}{t('deep sleep {m} min', { m: num(model.today.sleep.deepMin) })}{/if}{#if model.today.sleep.deepMin && model.today.sleep.start}{' · '}{/if}{#if model.today.sleep.start}{t('asleep at {t}', { t: model.today.sleep.start })}{/if}</p>
         {/if}
         {#if model.feel}
           <p class="ln" data-gk-feel>{t('Your feeling yesterday: {v} of 5.', { v: num(model.feel.value) })}{#if model.feel.fits === 'fits'}{' '}{t('It fits the body values.')}{:else if model.feel.fits === 'differs'}{' '}{t('It differs from the body values.')}{/if}</p>

@@ -112,35 +112,44 @@ async function firstAct(page, ring) {
 }
 const tickYday = (actId, min) => ({ id: `fl-test-${actId}-${min ?? 'x'}`, actId, day: YDAY, at: `${YDAY}T18:00:00.000Z`, n: 1, ...(min ? { min } : {}) });
 
-test('Dein Gestern shows only the numbers with a value and says so when there is none', async ({ page, context }, info) => {
+const NIGHT = { date: '2026-10-09', sleep: { asleepMin: 299, deepMin: 45, start: '02:46' } }; // the night after yesterday: 4 h 59
+
+test('Dein Gestern shows only the numbers with a value, the sleep of last night first, and says its length once', async ({ page, context }, info) => {
   await open(page, context, info);
   const act = await firstAct(page, 'move');
   expect(act).toBeTruthy();
-  // one value (active minutes), nothing else measured
+  // one value (the sleep of last night, Noah 08.12.2026 «A»: it stands where the active minutes stood), nothing else measured
+  await put(page, 'healthDays', [NIGHT]);
   await put(page, 'flowLog', [tickYday(act, 40)]);
   await page.reload();
   const card = page.locator('[data-section="yesterday-card"]');
   await expect(card).toBeVisible({ timeout: 15000 });
   await expect(card.locator('[data-gk-num]')).toHaveCount(1);
-  await expect(card.locator('[data-gk-num="active"]')).toBeVisible();
+  await expect(card.locator('[data-gk-num="sleep"]')).toContainText('4 h 59');
+  await expect(card.locator('[data-gk-num="sleep"]')).toContainText(T('Sleep last night|gk'));
+  await expect(card.locator('[data-gk-num="active"]')).toHaveCount(0);
   await expect(card.getByRole('heading', { name: T('Your yesterday in one number') })).toBeVisible();
   await expect(card).not.toContainText(T('no value'));
-  // two values: active minutes and active zone minutes
+  // the length of the night stands once: the line below says only what the tile does not
+  expect(((await card.innerText()).match(/4 h 59/g) ?? []).length).toBe(1);
+  await expect(card.locator('[data-gk-sleep]')).toContainText(T('deep sleep {m} min').replace('{m}', '45'));
+  // two values: the sleep and the active zone minutes
   await put(page, 'healthDays', [{ date: YDAY, azm: 25 }]);
   await page.reload();
   await expect(card.locator('[data-gk-num]')).toHaveCount(2, { timeout: 15000 });
   await expect(card.getByRole('heading', { name: T('Your yesterday in two numbers') })).toBeVisible();
 });
 
-test('Dein Gestern without any value is one line, not empty tiles', async ({ page, context }, info) => {
+test('Dein Gestern without any value is the heading and what was done, not empty tiles', async ({ page, context }, info) => {
   await open(page, context, info);
   const act = await firstAct(page, 'rest');
-  await put(page, 'flowLog', [tickYday(act, 30)]); // rest (sauna, stretching) is no sport: it does not count in the active minutes, so nothing is measured
+  await put(page, 'flowLog', [tickYday(act, 30)]); // rest (sauna, stretching) is a thing done, but no number is measured
   await page.reload();
   const card = page.locator('[data-section="yesterday-card"]');
   await expect(card).toBeVisible({ timeout: 15000 });
   await expect(card.locator('[data-gk-nums]')).toHaveCount(0);
-  await expect(card.locator('[data-gk-nothing]')).toHaveText(T('Yesterday: nothing measured'));
+  await expect(card.locator('[data-gk-group="rest"]')).toBeVisible();
+  await expect(card.locator('[data-gk-nothing]')).toHaveCount(0); // the line «nothing measured» would contradict the row of what was done
   await expect(card.getByRole('heading', { name: T('Your yesterday') })).toBeVisible();
 });
 
@@ -149,7 +158,7 @@ test('Dein Gestern at 320 px keeps every word inside its tile', async ({ page, c
   await open(page, context, info);
   const act = await firstAct(page, 'move');
   await put(page, 'flowLog', [tickYday(act, 40)]);
-  await put(page, 'healthDays', [{ date: YDAY, azm: 25 }]);
+  await put(page, 'healthDays', [{ date: YDAY, azm: 25 }, NIGHT]);
   await page.reload();
   const card = page.locator('[data-section="yesterday-card"]');
   await expect(card.locator('[data-gk-num]')).toHaveCount(2, { timeout: 15000 });
