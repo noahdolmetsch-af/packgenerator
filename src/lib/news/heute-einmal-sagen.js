@@ -7,7 +7,7 @@ export default {
     { text: 'Bike care: the care points stand in «Up now»; «Due today» and the hint of «My tour» no longer repeat them', go: null },
     { text: 'The next km milestone stands in its own tile, not again in the balance', go: null },
   ],
-  small: [{ text: 'Where the place is not on Today (or on the Challenges page) everything says it as before', go: null }],
+  small: [{ box: 'nicer', text: 'Where the place is not on Today (or on the Challenges page) everything says it as before', go: null }],
   test: [
     'Open Today with a running challenge «Outdoors»: the minutes of today stand once, in the line «x of y min today» under «For today».',
     'With a bike whose chain is due: the care point stands in «Up now» only.',
