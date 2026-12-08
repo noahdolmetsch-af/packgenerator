@@ -111,6 +111,8 @@ test('Zahlen-Wächter: eine bekannte Woche zählt auf Heute, in Woche und im Spo
 
   await page.goto('./#/auswerten/sportjahr');
   await settle(page);
+  // the totals come after «Loading…» (the page reads the rows first): wait until its numbers are there, never read an empty page (Wackler am Handy unter Last, 08.12.2026)
+  await expect(page.locator('[data-sj-totals] .kpis li b.num').first()).toBeVisible();
   const sj = await kpi(page.locator('[data-sj-totals]'));
   same('sportjahr-stunden', 'Zeit in Bewegung dieser Woche', { 'Auswerten › Woche': wo.hours, 'Auswerten › Sportjahr': sj.hours });
   same('sportjahr-einheiten', 'Einheiten dieser Woche', { 'Auswerten › Woche': wo.units, 'Auswerten › Sportjahr': sj.units });
