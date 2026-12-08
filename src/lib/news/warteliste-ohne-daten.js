@@ -4,7 +4,7 @@ export default {
   lead: 'The search finds more and sits on Me, Trips and Analysis; the packing list goes step by step; a new page suggests your list.',
   points: [
     { text: 'Search: rides, places, learnings, bike care, training and tasks are found, and Me, Trips and Analysis have a search field of their own behind the title', go: { href: '#/me', steps: [{ sel: '[data-suche-hier="me"]' }] } },
-    { text: 'Packing: the list can go step by step with «Next», Trips shows the next tours as cards, and «Suggestion in a minute» opens «Your suggestion»', go: { href: '#/trips', steps: [{ sel: '[data-pack-cards]' }] } },
+    { text: 'Packing: the list can go step by step with «Next», Trips shows the next tours as cards, and «Suggestion in a minute» opens «Your suggestion»', go: { href: '#/trips', steps: [{ sel: '[data-pack-cards]' }], where: 'Trips › the next tour › Continue with …: packing step by step.' } },
   ],
   small: [
     { box: 'new', text: 'The row «Belongs to …» is a closed line behind the title; «Back» names where you came from', go: { href: '#/trips', steps: [{ sel: '[data-card-line="gd:trips"]' }], where: 'Trips, the closed line behind the title.' } },
@@ -22,6 +22,7 @@ export default {
     'The search finds more and sits on Me, Trips and Analysis; the packing list goes step by step; a new page suggests your list.': 'Die Suche findet mehr und steht auf Ich, Touren und Auswerten; die Packliste geht Schritt für Schritt; eine neue Seite schlägt deine Liste vor.',
     'Search: rides, places, learnings, bike care, training and tasks are found, and Me, Trips and Analysis have a search field of their own behind the title': 'Suche: Fahrten, Orte, Erkenntnisse, Velopflege, Training und Aufgaben werden gefunden, und Ich, Touren und Auswerten haben hinter dem Titel ein eigenes Suchfeld',
     'Packing: the list can go step by step with «Next», Trips shows the next tours as cards, and «Suggestion in a minute» opens «Your suggestion»': 'Packen: die Liste geht Schritt für Schritt mit «Weiter», Touren zeigt die nächsten Touren als Karten, und «Vorschlag in einer Minute» öffnet «Dein Vorschlag»',
+    'Trips › the next tour › Continue with …: packing step by step.': 'Touren › die nächste Tour › Weiter mit …: Packen Schritt für Schritt.',
     'The row «Belongs to …» is a closed line behind the title; «Back» names where you came from': 'Die Zeile «Gehört zu …» ist eine geschlossene Zeile hinter dem Titel; «Zurück» nennt die Herkunft',
     'Trips, the closed line behind the title.': 'Touren, die geschlossene Zeile hinter dem Titel.',
     'What is new shows the day with the weekday and the time, and a picture you can open': 'Was ist neu zeigt den Tag mit Wochentag und Uhrzeit und ein Bild zum Öffnen',

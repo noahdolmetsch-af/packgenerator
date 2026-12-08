@@ -63,6 +63,48 @@ export const INTERESTS = [
   { key: 'active', name: 'Active and everyday', sub: 'twelve activities like walk, yoga, sauna' },
 ];
 export const ALL_INTERESTS = INTERESTS.map((x) => x.key);
+
+/**
+ * «Wofür kommst du?» (Noah «1a-5a» 07.12.2026, Idee 4): the three lines of the welcome window are the three picks.
+ * Trips → both trip examples; Tick off → the starter activities; Bike and gear alone → a bike with a day ride.
+ * At least one pick stays on; none at all means all.
+ */
+export const PICKS = ['tours', 'tick', 'care'];
+export function interestsOfPicks(picks = {}) {
+  const on = PICKS.filter((k) => picks[k]);
+  if (!on.length) return [...ALL_INTERESTS];
+  const out = [];
+  if (picks.tours) out.push('nights', 'days');
+  else if (picks.care) out.push('days');
+  if (picks.tick) out.push('active');
+  return out;
+}
+/** Does what was picked include planning trips or looking after bike and gear? (else «Starte hier» leads to ticking off) */
+export const wantsTours = (interests) => interestsOf(interests).some((k) => k === 'nights' || k === 'days');
+
+/**
+ * «Später» (Noah «3a» 07.12.2026, Idee 3): the welcome window rests for three days on this device instead of coming
+ * back at every start. Days are calendar days (localDay), never milliseconds.
+ */
+export const LATER_KEY = 'firstStart.later';
+export const LATER_DAYS = 3;
+/** The day «Later» was tapped on this device (localStorage, one device only: it is a question about this screen), or null. */
+export function laterGet() {
+  try {
+    return localStorage.getItem(LATER_KEY);
+  } catch {
+    return null;
+  }
+}
+export function laterSet(day) {
+  try {
+    localStorage.setItem(LATER_KEY, day);
+  } catch {
+    /* private window: the window comes back at the next start, as before */
+  }
+}
+export const isSnoozed = (today, stored) => !!stored && /^\d{4}-\d{2}-\d{2}$/.test(stored) && today < addDays(stored, LATER_DAYS);
+
 /** The interests made safe: known keys only; none at all → all. */
 export const interestsOf = (list) => {
   const k = (Array.isArray(list) ? list : []).filter((x) => ALL_INTERESTS.includes(x));
@@ -231,7 +273,9 @@ async function unusedSeedActs(db, ids = null) {
 export async function chooseStart(db, choice, today, interests = ALL_INTERESTS) {
   const at = new Date().toISOString();
   if (choice === 'examples') return addExamples(db, today, { at, first: true, interests });
-  const value = { choice: 'empty', at, ids: {} };
+  // the picks of «Wofür kommst du?» stay with an empty start too (only when not all: «Starte hier» leads by them)
+  const want = interestsOf(interests);
+  const value = { choice: 'empty', at, ids: {}, ...(want.length < ALL_INTERESTS.length ? { interests: want } : {}) };
   await db.settings.put({ key: FIRST_KEY, value });
   const acts = await unusedSeedActs(db);
   if (acts.length) await db.flowActs.bulkDelete(acts.map((a) => a.id));
@@ -279,6 +323,16 @@ export async function addExamples(db, today, { at = new Date().toISOString(), fi
     if (acts.length) await db.flowActs.bulkDelete(acts.map((a) => a.id));
   }
   return value;
+}
+
+/**
+ * «Erst ansehen? Mit Beispielen füllen» (Noah «3a» 07.12.2026): the examples later, from «Starte hier». Before any
+ * answer it is the same as the first start; after an empty start the examples are added like in «Adjust the examples».
+ */
+export async function fillExamples(db, today, interests = ALL_INTERESTS) {
+  const had = (await db.settings.get(FIRST_KEY))?.value;
+  if (!had) return chooseStart(db, 'examples', today, interests);
+  return addExamples(db, today, { interests });
 }
 
 /** Which of the interests are in the data right now (from examplesLeft): nights, days, active. */

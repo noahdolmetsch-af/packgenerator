@@ -2,7 +2,7 @@
   // «Heute entdecken» (Noah 23.11.2026 «2b»): one idea with its «Warum», right under the chips; it was the card «Entdecken» under «Mehr»
   export const slot = 'gruss';
   export const order = 60;
-  export const show = (h) => h.ready && !h.editing;
+  export const show = (h) => h.ready && !h.editing && !h.firstQuiet; // while «Starte hier» stands, the idea waits (Noah «1a» 07.12.2026)
 </script>
 
 <script>

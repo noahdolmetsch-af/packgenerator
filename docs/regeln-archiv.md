@@ -622,3 +622,10 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah «b» 08.12.2026; `docs/decisions/kette-selbst-anstossen.md`. Die Zeile bleibt als Regel, nur der Zusatz zum Aktualisieren fällt weg; hier ihr Wortlaut davor:)
 
 - **Nie zwei PRs im selben Augenblick mergen:** Jeder PR wird zuerst auf das neueste `main` gebracht, geprüft, dann gemergt.
+
+## Ersetzt am 08.12.2026 14:14: «1a 2a 3a 4a» (Block 5, 2 und 4)
+
+(Noah «1a 2a 3a 4a» 08.12.2026 14:14, Antwort auf die Vorschläge des Koordinators; `docs/decisions/noah-1a-4a-08-12.md`. Ersetzt sind die erste und die zweite Zeile; die Zeilen zu «Fragen» und zu neuen Ideen sind neu. Hier der Wortlaut davor:)
+
+- **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`): Schreibt Noah im Thread, dass er die Bilder freigibt, gilt das zugleich als «ok» für diesen PR; er muss nicht noch «ok NNNN» schreiben. Der Bündler setzt das Label `ok` dann selbst.
+- **Wann:** nur mit Ergebnis, Blocker oder Frage, dazu die Rundgänge des Koordinators um 08:00 und 20:00. Sonst keine Status-Posts.
