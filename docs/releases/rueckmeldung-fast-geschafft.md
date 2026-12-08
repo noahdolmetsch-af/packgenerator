@@ -3,8 +3,8 @@
 PR (Nummer steht im PR) · 08.12.2026 · Auftrag: Noah «3a» (Thread «App reagiert auf jeden Haken»)
 
 ## Was ist neu
-- Hat eine Aktivität von heute ein Ziel nah herangebracht (Stunden der Woche, Wochenziel einer Sportart, eigene Challenge: ab 80 %, Jahresziel ab 95 %), sagt die Karte «Letzte Aktivität» auf Heute: «Fast geschafft: Stunden der Woche, noch 15 min.» mit dem Link «Alle Ziele».
-- Hat sie das Wochenziel gerade erreicht, steht dort «Damit hast du die … der Woche erreicht.» mit «Nächstes Ziel setzen».
+- Hat eine Aktivität von heute ein Ziel nah herangebracht (Stunden der Woche, Wochenziel einer Sportart, eigene Challenge: ab 80 %, Jahresziel ab 95 %), sagt die Karte «Letzte Aktivität» auf Heute: «Fast geschafft: Wochenstunden, noch 15 Min.» mit dem Link «Alle Ziele».
+- Hat sie das Wochenziel gerade erreicht, steht dort «Damit hast du die … h der Woche erreicht.» mit «Nächstes Ziel setzen».
 - Es bleibt bei einer Zeile: Die zentrale Rangfolge (`src/lib/rueckmeldung/rang.js`) wählt Wochenziel, Serie, «Fast geschafft» oder die übrigen Sätze.
 - Die Ziele werden nur noch einmal gelesen und von Karte, Seite und «Letzte Aktivität» geteilt (schneller, weniger Last).
 
@@ -27,4 +27,4 @@ PR (Nummer steht im PR) · 08.12.2026 · Auftrag: Noah «3a» (Thread «App reag
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Heute öffnen: Steht bei «Letzte Aktivität» eine Aktivität von heute und fehlt dir nur noch wenig bis zum Wochenziel (oder einem anderen Ziel), steht eine Zeile «Fast geschafft: …, noch …».
 2. Tippe «Alle Ziele»: «Ziele im Blick» öffnet sich.
-3. Hat die Aktivität das Wochenziel erreicht, steht «Damit hast du die … der Woche erreicht» mit «Nächstes Ziel setzen».
+3. Hat die Aktivität das Wochenziel erreicht, steht «Damit hast du die … h der Woche erreicht» mit «Nächstes Ziel setzen».
