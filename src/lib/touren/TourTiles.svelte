@@ -73,7 +73,8 @@
   {#if d.filtered && filtered}<p class="fl" data-filtered><SlidersHorizontal size={14} aria-hidden="true" />{t('filtered: {what}', { what: filtered })}</p>{/if}
 {/snippet}
 
-{#if top && !tiles.length && !hidden.length}{:else}
+<!-- «Eine Liste» (Noah «4a» 07.12.2026): on top, «Open debriefs» shows only while a trip waits for its debrief; the empty card said «Nothing open» and took the place of the trips -->
+{#if top && (!open.length || (!tiles.length && !hidden.length))}{:else}
 <section class="more" class:top aria-labelledby={top ? 'tile-o2' : 'more-h'} data-tour-tiles={top ? 'top' : ''}>
   {#if !top}
   <h2 id="more-h">{t('More|tiles')}</h2>

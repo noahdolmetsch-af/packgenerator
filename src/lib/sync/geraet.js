@@ -103,7 +103,7 @@ export const GERAET_DATEIEN = {
   'lib/notes/richtext.js': 'ansicht',
   'lib/pack/CalmPack.svelte': 'laufend',
   'lib/pack/PackDay.svelte': 'ansicht',
-  'lib/pack/PackKarten.svelte': 'laufend',
+  'lib/touren/PlanNext.svelte': 'laufend',
   'lib/pack/PackMore.svelte': 'ansicht',
   'lib/pay/invoices.js': 'privat',
   'lib/pay/licence.js': 'privat',
