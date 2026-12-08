@@ -20,8 +20,11 @@
  *   outdoor suggestion; it only reads what is stored, it never fetches.
  */
 import { lakeNow, isLakeAnswer } from '../../api/_lib/lake.js';
+import { postTimed } from './route/oneatatime.js';
 
 export const LAKE_URL = 'https://packgen-three.vercel.app/api/lake?step=now';
+/** The own server gets this long (ms) to answer before the sources are asked directly. */
+export const SERVER_MS = 8000;
 export const LAKE_CACHE_KEY = 'lake.last';
 export const LAKE_SET_KEY = 'lake';
 export const REFRESH_MS = 30 * 60 * 1000;
@@ -68,9 +71,11 @@ export async function saveLakeSet(db, patch) {
 /* ---------- fetching ---------- */
 
 /** The server first, then the sources directly. → { data, via: 'server'|'direct' }; throws when both fail. */
-export async function fetchLake({ fetcher = (...a) => fetch(...a), now = new Date() } = {}) {
+export async function fetchLake({ fetcher = (...a) => fetch(...a), now = new Date(), serverMs = SERVER_MS } = {}) {
   try {
-    const res = await fetcher(LAKE_URL, { headers: { Accept: 'application/json' } });
+    // Ausfall-Test 07.12.2026: a server that never answers kept «Wassertemperatur wird geladen …» on the page for good;
+    // after serverMs the request ends and the sources are asked directly
+    const res = await postTimed(fetcher, LAKE_URL, { headers: { Accept: 'application/json' } }, serverMs);
     if (res.ok) {
       const data = await res.json();
       if (isLakeAnswer(data)) return { data, via: 'server' };

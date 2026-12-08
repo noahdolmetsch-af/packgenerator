@@ -5,12 +5,13 @@
    */
   import { t } from '../i18n.svelte.js';
   import { weiterOf } from './weiter.js';
+  import { verbunden } from './verbindung.svelte.js';
 
   let { hash = '' } = $props();
   const steps = $derived(weiterOf(hash));
 </script>
 
-{#if steps.length}
+{#if steps.length && verbunden.hash !== hash}
   <nav class="weiter" aria-label={t('Continue to')} data-weiter>
     <span class="weiter-t">{t('Continue to')}</span>
     <ul>

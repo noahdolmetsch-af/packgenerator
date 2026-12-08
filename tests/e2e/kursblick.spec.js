@@ -949,7 +949,10 @@ test('Kursblick Depot: eine Liste einlesen (Datei), ohne Preis gilt der Schlussk
   await ls.locator('input[type="date"]').fill('2026-06-30');
   await ls.locator('[data-liste-save]').click();
   await expect(page.locator('[data-eintrag]')).toHaveCount(3);
-  await page.getByRole('button', { name: T('Undo') }).last().click();
+  // The entries show 3 as soon as the list is kept in memory; the note comes only after the database write. Until it stands,
+  // the note of the FIRST list is still the newest one and also says «Undo»: take the note of this list by its text.
+  const note = page.locator('.rtoast').filter({ hasText: T('Read in: {n} entries.', { n: 1 }) });
+  await note.getByRole('button', { name: T('Undo') }).click();
   await expect(page.locator('[data-eintrag]')).toHaveCount(2);
   expect(errors).toEqual([]);
 });

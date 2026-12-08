@@ -2,15 +2,15 @@
 // Beobachtung, neue Kacheln (Körper, Zonen, Velos, Wetter, Termine), Notiz und Wochenziel, zwei neue Beobachtungsarten.
 export default {
   // the five numbers and the strip
-  'For {n} session the time is «ca.» (about {h} h).': 'Bei {n} Einheit ist die Zeit «ca.» (etwa {h} Std.).',
-  'For {n} sessions the time is «ca.» (about {h} h).': 'Bei {n} Einheiten ist die Zeit «ca.» (etwa {h} Std.).',
+  'For {n} session the time is «ca.» (about {h} h).': 'Bei {n} Einheit ist die Zeit «ca.» (etwa {h}).',
+  'For {n} sessions the time is «ca.» (about {h} h).': 'Bei {n} Einheiten ist die Zeit «ca.» (etwa {h}).',
   'Running, hiking and the like: {km} km in {n} session.': 'Laufen, Wandern und Ähnliches: {km} km in {n} Einheit.',
   'Running, hiking and the like: {km} km in {n} sessions.': 'Laufen, Wandern und Ähnliches: {km} km in {n} Einheiten.',
   '{n} ride waits in «Zum Prüfen» and is counted.': '{n} Fahrt wartet in «Zum Prüfen» und zählt mit.',
   '{n} rides wait in «Zum Prüfen» and are counted.': '{n} Fahrten warten in «Zum Prüfen» und zählen mit.',
   'Count them?': 'Zählen?',
-  'of it «ca.» {h} h': 'davon ca. {h} Std.',
-  'This week is still running. Your usual week has about {h} h.': 'Diese Woche läuft noch. Deine übliche Woche hat etwa {h} Std.',
+  'of it «ca.» {h} h': 'davon ca. {h}',
+  'This week is still running. Your usual week has about {h} h.': 'Diese Woche läuft noch. Deine übliche Woche hat etwa {h}.',
   // observations (cards)
   'Every week counted for its first {n} days, like this week so far.': 'Jede Woche nur für ihre ersten {n} Tage gezählt, wie diese Woche bis jetzt.',
   'All numbers behind it': 'Alle Zahlen dahinter',

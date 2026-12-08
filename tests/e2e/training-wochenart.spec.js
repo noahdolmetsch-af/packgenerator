@@ -31,7 +31,7 @@ test('Training: without a weekly plan the bar offers the way to the plan and the
 test('Training: «Härter» and «Leichter» switch the week, never both, and the plan page shows the same hours', async ({ page, context }) => {
   const errors = await open(page, context, './#/flow/wochenplan');
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await page.goto('./#/flow/training');
   await ready(page);
   const row = page.locator('[data-week-modes]');
@@ -67,7 +67,7 @@ test('Training: «Härter» and «Leichter» switch the week, never both, and th
 test('Training: «Stunden nur diese Woche» replaces lighter and harder for this week, the goal of the other weeks stays', async ({ page, context }) => {
   const errors = await open(page, context, './#/flow/wochenplan');
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await page.goto('./#/flow/training');
   await ready(page);
   await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15');
@@ -75,19 +75,19 @@ test('Training: «Stunden nur diese Woche» replaces lighter and harder for this
   const sheet = page.locator('[data-kind-sheet]');
   await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('–');
   for (let n = 0; n < 7; n++) await sheet.locator('[data-wm-hdec]').click(); // from the goal (15) down to 8
-  await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('8 Std');
+  await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('8 h');
   await expect(sheet.locator('[data-wm-mode="light"]')).toBeDisabled();
   await expect(sheet.locator('[data-wm-mode="hard"]')).toBeDisabled();
   await sheet.getByRole('button', { name: T('Done|sheet') }).click();
   await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 8');
-  await expect(page.locator('[data-wm-open]')).toContainText('8 Std');
+  await expect(page.locator('[data-wm-open]')).toContainText('8 h');
   // kept after a reload, and on the plan page the hint says it is for this week only
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 8');
   await page.goto('./#/flow/wochenplan');
   await ready(page);
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std'); // the goal of the plan stays
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h'); // the goal of the plan stays
   await expect(page.locator('[data-wp-hint]')).toContainText('8');
   // «Zurück zum Ziel» ends it
   await page.goto('./#/flow/training');

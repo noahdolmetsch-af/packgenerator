@@ -149,8 +149,8 @@ describe('the database', () => {
     await db.notes.put({ id: `${P}n1`, at, text: 'Kette quietscht', status: 'open' });
     const things = await dayThings('2026-10-20', (s) => s, db);
     const by = Object.fromEntries(things.map((x) => [x.group, x.text]));
-    expect(by.Activities).toBe('Abendrunde · 42.3 km · 1 h 35 min · 610 hm · heart rate 131');
-    expect(by.Body).toBe('Sleep 7 h 25 min · resting pulse 52 · 9000 steps');
+    expect(by.Activities).toBe('Abendrunde · 42.3 km · 1 h 35 · 610 hm · heart rate 131');
+    expect(by.Body).toBe('Sleep 7 h 25 · resting pulse 52 · 9000 steps');
     expect(by.Tours).toBe('On tour: Herbstrunde');
     expect(by.Notes).toBe('Kette quietscht');
     expect(by.Calendar).toBe('09:30 Zahnarzt');

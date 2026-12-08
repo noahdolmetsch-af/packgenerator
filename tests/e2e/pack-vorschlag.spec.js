@@ -44,7 +44,7 @@ test('New trip: the button Suggestion in a minute makes the trip and opens the s
   page.on('pageerror', (e) => errors.push(e.message));
   await openHome(page, context, info, { hour: 9 });
   await page.goto('./#/trips');
-  await page.locator('[data-pack-new]').click();
+  await page.locator('[data-plan-new]').first().click();
   const btn = page.locator('[data-suggest-start]');
   await expect(btn).toBeVisible();
   await btn.click();

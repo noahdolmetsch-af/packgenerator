@@ -30,7 +30,7 @@ test('Wochenplan: weeks with TrainingPeaks get an own hours goal, suggested, cha
   await ready(page);
   const root = page.locator('[data-wochenplan]');
   await root.locator('[data-empty] button').first().click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   // without TrainingPeaks in the week there is no own goal to set
   await expect(root.locator('[data-wp-tpgoal]')).toHaveCount(0);
   await seed(page, [['settings', { key: 'training.plan', value: { sessions: [tp('tp-a', '2026-12-03', 120, 'Test Ausdauer'), tp('tp-b', '2026-12-05', 180, 'Test Langer Tag')] } }]]);
@@ -38,21 +38,21 @@ test('Wochenplan: weeks with TrainingPeaks get an own hours goal, suggested, cha
   await ready(page);
   const g = root.locator('[data-wp-tpgoal]');
   await expect(g).toBeVisible();
-  await expect(g.locator('[data-wp-tpvalue]')).toHaveText('15 Std');
+  await expect(g.locator('[data-wp-tpvalue]')).toHaveText('15 h');
   await expect(g.locator('[data-wp-tpsame]')).toHaveCount(0);
   // one tap sets the suggestion: five hours more than the goal above
   await root.locator('[data-wp-tpsuggest]').click();
-  await expect(g.locator('[data-wp-tpvalue]')).toHaveText('20 Std');
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std'); // the goal above stays
+  await expect(g.locator('[data-wp-tpvalue]')).toHaveText('20 h');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h'); // the goal above stays
   await g.locator('[data-wp-tpdec]').click();
-  await expect(g.locator('[data-wp-tpvalue]')).toHaveText('19 Std');
+  await expect(g.locator('[data-wp-tpvalue]')).toHaveText('19 h');
   // it is kept after a reload
   await page.reload();
   await ready(page);
-  await expect(root.locator('[data-wp-tpgoal] [data-wp-tpvalue]')).toHaveText('19 Std');
+  await expect(root.locator('[data-wp-tpgoal] [data-wp-tpvalue]')).toHaveText('19 h');
   // «Wie das Ziel oben» takes it back
   await root.locator('[data-wp-tpsame]').click();
-  await expect(root.locator('[data-wp-tpvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-tpvalue]')).toHaveText('15 h');
   await expect(root.locator('[data-wp-tpsame]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

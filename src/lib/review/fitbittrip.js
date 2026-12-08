@@ -8,6 +8,7 @@
  * rows: healthDays { date, restingHr, sleep: { asleepMin } }. Pure, tested in tests/fitbittrip.test.js.
  */
 import { addDays, normalOf } from '../health.js';
+import { dauer } from '../dauer.js';
 
 const pick = (r) => (r && (Number.isFinite(r.restingHr) || Number.isFinite(r.sleep?.asleepMin)) ? { date: r.date, restingHr: Number.isFinite(r.restingHr) ? r.restingHr : null, sleepMin: Number.isFinite(r.sleep?.asleepMin) ? r.sleep.asleepMin : null } : null);
 
@@ -24,4 +25,4 @@ export function fitbitTrip(rows = [], start, end, days = 2) {
 }
 
 /** Minutes as «7 h 05 min». */
-export const sleepText = (min) => (Number.isFinite(min) ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')} min` : null);
+export const sleepText = (min) => (Number.isFinite(min) ? dauer(min) : null);

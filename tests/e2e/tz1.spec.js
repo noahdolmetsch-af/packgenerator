@@ -81,12 +81,12 @@ test('Touren: the three states on cards and rows, chips with numbers, a pill on 
   const planned = page.locator('section[data-planned]');
   const more = planned.getByRole('button', { name: new RegExp(esc(T('All {n} planned trips', { n: 'X' })).replace('X', '\\d+')) });
   if (await more.count()) await more.click();
-  const cards = planned.locator('li.pc');
+  const cards = planned.locator('article.pc');
   const nCards = await cards.count();
   expect(nCards).toBeGreaterThan(0);
-  await expect(planned.locator('li.pc .tst[data-state="plan"]')).toHaveCount(nCards);
-  await expect(planned.locator('li.pc .tst svg')).toHaveCount(nCards);
-  await expect(planned.locator('li.pc[data-trip="test_data_gtp_trip27"] .tst')).toHaveText(`${T('Planned|state')} · ${T('Tomorrow')}`);
+  await expect(planned.locator('article.pc .tst[data-state="plan"]')).toHaveCount(nCards);
+  await expect(planned.locator('article.pc .tst svg')).toHaveCount(nCards);
+  await expect(planned.locator('article.pc[data-trip="test_data_gtp_trip27"] .tst')).toHaveText(`${T('Planned|state')} · ${T('Tomorrow')}`);
 
   // «Abgeschlossene Touren» over all years: the chips «Alle» and one per state of the list with its number
   const done = page.locator('section[data-finished]');

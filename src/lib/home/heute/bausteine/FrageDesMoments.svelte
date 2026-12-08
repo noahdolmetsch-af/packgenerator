@@ -3,7 +3,8 @@
   // answered with one tap and saved at once: morning sleep and battery, evening mood and satisfaction (rules in lib/abfragen/kern.js).
   // The window of the round stays («Weitere Fragen»). Everything is a suggestion: «Heute nicht» puts the questions away for today.
   export const slot = 'gruss';
-  export const order = 3;
+  // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026): above «Letzte Aktivität» (order 2), so it is never pushed down by that card
+  export const order = 1;
   export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
 </script>
 
@@ -128,7 +129,9 @@
     }
     saveSnooze(sn);
   }
-  const thin = $derived(phone.matches && !!cur && !changing && !unfolded);
+  // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026, changes «Design-Potenzial» 05.12.2026 «a»): the question stands OPEN as long as nothing of this part is
+  // answered; once one is answered (or put away) the rest is the thin line again, so «Heute abhaken» still fits on the first screen
+  const thin = $derived(phone.matches && !!cur && !changing && !unfolded && done.length > 0);
   const partName = $derived(m?.part === 'evening' ? t('Evening question|moment') : t('Morning question|moment'));
   // Fragen an dich selbst: ein Weg (Noah 01.12.2026 «1-9», Punkt 7): «More questions» is the ONE door to the long round on Heute: a quiet line under the open question and after the last answer. When the strip
   // itself is away («Not today», or its questions are switched off), the same line stands alone during the day (after midnight there is nothing).
@@ -145,6 +148,8 @@
     {:else if cur}
       <div class="top">
         <small class="part">{partName}</small>
+        <!-- «Weitere Fragen» stands in this row, not alone in a row of its own: at 330 px a link alone left the right half of its row empty (Handy-Dichte-Wächter) -->
+        {#if !changing}<button type="button" class="more in-top" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
         {#if !changing}<button type="button" class="not" onclick={notToday} data-moment-not>{t('Not today|moment')}</button>{/if}
       </div>
       <b class="q" id="fm-q">{askText(cur.q, today, data.cfg)}</b>
@@ -179,7 +184,7 @@
     {#if !cur}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
     {/if}
-    {#if !thin}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+    {#if !thin && (!cur || changing)}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </section>
 {:else if door}
   <p class="door" data-moment-door><button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button></p>
@@ -248,6 +253,10 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+  }
+  .more.in-top {
+    margin: 0;
+    align-self: auto;
   }
   .more {
     align-self: flex-start;

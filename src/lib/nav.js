@@ -407,7 +407,8 @@ export function isRidesHash(h = '') {
 const WEEK_PAGES = {
   // UI-Ziele #6 (Noah 20.10.2026 «freigabe», 4a): «Ich» keeps data, settings and help; what you plan moved here.
   // Woche planen and Ferien are one tap from the week (its buttons), so «Woche» covers all of #/week.
-  week: { label: 'Week|tab', href: '#/week', match: (h) => /^#\/week(\/|\?|$)/.test(h) },
+  // «Menü klarer» (Noah «1-5a» 07.12.2026): Woche › Übersicht › Diese Woche, no more three «Woche» in a row
+  week: { label: 'This week|tab', href: '#/week', match: (h) => /^#\/week(\/|\?|$)/.test(h) },
   // «Mein Tag» (Noah 23.11.2026): the day of the week as a timeline; its own chip next to Woche
   day: { label: 'My day|tab', href: '#/day', match: (h) => /^#\/day(\/|\?|$)/.test(h) },
   // «Alltag sichtbar» (Noah 24.10.2026 «1a 2b 3a 4 nein 5b»): Merken with birthdays and plants
@@ -458,9 +459,9 @@ const ANALYSIS_PAGES = {
   // «Fragen» (Plan 4a, Noah 08.11.2026 «D b»): the first tab; it stands before «Overview», whose address also starts with #/auswerten
   fragen: { label: 'Questions|tab', href: '#/auswerten/fragen', match: (h) => /^#\/auswerten\/fragen(\/|\?|$)/.test(h) || FROM_FRAGEN.test(h) },
   // «Auswerten neu» (Noah 24.11.2026 «1b 2a 3b 4a 5a»): «Heute» is the new start at #/auswerten; the old overview moved, unchanged, to #/auswerten/uebersicht
-  heute: { label: 'Today|tab', href: '#/auswerten', match: (h) => /^#\/auswerten(\?|$)/.test(h) },
+  heute: { label: 'Status|tab', href: '#/auswerten', match: (h) => /^#\/auswerten(\?|$)/.test(h) },
   // «Auswerten neu» Teil 2: «Woche» (what you did and how you recovered, per week, month or year) is the first chip of the tab «Woche»
-  woche: { label: 'Week|tab', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) },
+  woche: { label: 'Week in review', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) },
   // «Auswerten neu» Teil 3: «Verlauf» (your values over time, your normal over the years, what your data shows) is the first chip of the tab «Verlauf»
   verlauf: { label: 'Course|tab', href: '#/auswerten/verlauf', match: (h) => /^#\/auswerten\/verlauf(\/|\?|$)/.test(h) },
   start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf)/.test(h) },
@@ -484,7 +485,7 @@ const ANALYSIS_PAGES = {
   insights: { label: 'Insights|tab', href: '#/me/insights', match: (h) => h.startsWith('#/me/insights') },
   weight: { label: 'Weight|tab', href: '#/me/weight', match: (h) => h.startsWith('#/me/weight') },
   // «Meilensteine als Belohnung» (Noah 22.10.2026): the overview of all milestones and the trophies are for looking
-  milestones: { label: 'Milestones', href: '#/flow/milestones', match: (h) => /^#\/flow\/(milestones|trophies)(\/|\?|$)/.test(h) },
+  milestones: { label: 'Reached|tab', href: '#/flow/milestones', match: (h) => /^#\/flow\/(milestones|trophies)(\/|\?|$)/.test(h) },
   // «Sitemap» (Noah 24.11.2026, K4): the challenges with a daily goal stand next to the milestones they count for; the address is unchanged
   challenges: { label: 'Challenges|page', href: '#/flow/challenges', match: (h) => /^#\/flow\/challenges(\/|\?|$)/.test(h) },
   // «Aktiv und Auswerten» 3a (Noah 03.11.2026): Heatmap, Neuland, Gelernt and Jahr are for looking back, so they stand
@@ -510,7 +511,7 @@ const BIKE_PAGES = {
   rig: { label: 'My setup|tab', href: '#/bikes?tab=rig', match: (h) => h.startsWith('#/bikes') && /[?&]tab=rig/.test(h) },
   all: { label: 'All|gear', href: '#/gear', match: (h) => (h.startsWith('#/gear') && !/[?&]view=wish\b/.test(h) && !/^#\/gear\/(supplies|lend)/.test(h)) || h.startsWith('#/favorites') },
   clothes: { label: 'Clothes|tab', href: '#/wardrobe', match: (h) => h.startsWith('#/wardrobe') },
-  blocks: { label: 'Building blocks', href: '#/blocks', match: (h) => h.startsWith('#/blocks') },
+  blocks: { label: 'Take along|tab', href: '#/blocks', match: (h) => h.startsWith('#/blocks') },
   // v0.78.0 «Fünf Orte» 2 (Noah O2.5a): «Einkauf» shows today's list (the wishlist)
   wish: { label: 'Shopping|tab', href: '#/gear?view=wish', match: (h) => h.startsWith('#/gear') && /[?&]view=wish\b/.test(h) },
   // «Alles finden 2» (Noah 22.10.2026 «5a»): Vorrat and Ausgeliehen were only in the search
@@ -544,6 +545,12 @@ function tabWithSubs({ key, label, subs, chips = true, home }, pages) {
  * nested under it in the sidebar and no row of chips on top, so there is one list of pages, not two. A phone keeps tab bar and chips.
  */
 export const ONE_LEVEL = new Set(['analysis', 'week', 'bikes', 'trips']);
+/**
+ * «Touren: fünf Seiten und Mehr» (Noah «1-5a» 07.12.2026, Navigation Punkt 2): on a computer the sidebar of these places shows
+ * the everyday tabs and puts the rare ones behind one row «Mehr (n)»; the row opens them in place. The lit tab is never hidden.
+ * Nothing moves on a phone (its own «Mehr» window) and no address changes.
+ */
+export const SIDE_RARE = { trips: ['templates', 'inspiration', 'travel', 'tools'] };
 
 /** The chip of a tab that holds several pages (its `subs`) an address belongs to: { key, … } or null. */
 export function subOf(place, hash = '') {
@@ -559,7 +566,7 @@ export const PLACE_TABS = {
   // «Ganze App neu denken» Schritt 11 (Noah 18.11.2026): Planen has three tabs, Woche, Notizen and Alltag. Every page of the old
   // eleven is still there at its address: it is a chip under its tab (`subs`, PlaceTabs.svelte), no longer a tab of its own.
   week: [
-    { key: 'week', label: 'Week|tab', subs: ['week', 'day', 'agenda'] },
+    { key: 'week', label: 'Overview|tab', subs: ['week', 'day', 'agenda'] },
     // Rahmen-Chips (Noah 24.11.2026 «1-5a»): «Tick off today» is the first chip, the tab still opens on «Training»
     { key: 'training', label: 'Training|tab', subs: ['flowhome', 'training', 'ziele', 'wochenplan', 'sports', 'rest'], home: 'training' },
     // «Vereinfachen» 3 (Noah 01.12.2026 «1-9»): the Inbox is the one door for writing something down, so it is the first chip and where the tab opens; Mail is a line in the Inbox, no chip (its address stays)
@@ -589,7 +596,7 @@ export const PLACE_TABS = {
   // still there at its address: it is a chip under its tab (`subs`). The first four lines of BIKE_PAGES are the old tabs of Velos.
   bikes: [
     // Velos aufräumen (Noah 23.11.2026): no chips under «Velos» (Übersicht, Teile, Mein Setup were a second row of navigation); Teile and Mein Setup are rows of the page
-    { key: 'bikes', label: 'Bikes|place', subs: ['overview', 'fit', 'rig'], chips: false },
+    { key: 'bikes', label: 'My bikes|tab', subs: ['overview', 'fit', 'rig'], chips: false },
     { key: 'care', label: 'Care|tab', subs: ['care', 'shop'] },
     { key: 'gear', label: 'Gear|place', subs: ['all', 'clothes', 'wish', 'supplies', 'lend', 'sets'] },
     // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a»): «Was besitze ich?» is Material, «Was nehme ich mit?» is Mitnehmen (the key stays `sets`)
@@ -597,9 +604,9 @@ export const PLACE_TABS = {
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
-    { key: 'start', label: 'Today|tab', subs: ['heute', 'fragen', 'start'] },
+    { key: 'start', label: 'Status|tab', subs: ['heute', 'fragen', 'start'] },
     // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is the fourth tab; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
-    { key: 'rides', label: 'Week|tab', subs: ['woche', 'rides', 'ticks', 'learned'] },
+    { key: 'rides', label: 'Week in review', subs: ['woche', 'rides', 'ticks', 'learned'] },
     { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'weiss', 'ideen', 'analyse'] },
     { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),

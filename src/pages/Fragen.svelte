@@ -16,7 +16,7 @@
 
 <div class="fr" data-page="fragen" data-fragen>
   <header class="ph">
-    <h1 class="title">{t('Ask your data')}</h1>
+    <h1 class="title">{t('Questions|tab')}</h1>
     <p class="sub">{t('Six questions, one sentence each as the answer.')}</p>
   </header>
 

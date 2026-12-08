@@ -8,6 +8,7 @@ import { PAGE_ROWS, ACTIONS } from './nav/menu.js';
 import { MORE_KIND, moreGroups } from './suche/mehr.js';
 import { FEATURE, PULSE_CURVE, asksPulseCurve, featureHref } from './features.js';
 import { mapPages, wegText } from './nav/seiten.js';
+import { altWords } from './nav/altenamen.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
 /** The added words of a diary entry (eingabe/inputs.js inputWords, kept short here so search.js stays light). */
@@ -92,7 +93,7 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
       .map((e) => ({ ...weakIf(!hit(e.name)), id: e.id, title: e.name, sub: [e.date ?? e.dateText ?? '', e.source === 'excel' ? t('from Excel') : ''].filter(Boolean).join(' · '), href: '#/debrief/logbook' })),
     // the tables that load only once something is typed (suche/mehr.js); without them: nothing
     ...(more ? moreGroups(hit, more) : {}),
-    page: PAGES.filter((p) => hit(p.words, p.title, t(p.title))).map((p) => ({
+    page: PAGES.filter((p) => hit(p.words, p.title, t(p.title), altWords(p.href))).map((p) => ({
       id: p.id,
       title: t(p.title),
       // v0.32.0: each page says what it holds (was: the favourites count for every page).
@@ -109,7 +110,7 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
   const have = new Set(groups.page.map((r) => r.href));
   for (const m of mapPages()) {
     if (have.has(m.href)) continue;
-    if (!hit(m.label.replace(/\|[a-z]+$/, ''), t(m.label), m.tabKey ?? '')) continue;
+    if (!hit(m.label.replace(/\|[a-z]+$/, ''), t(m.label), m.tabKey ?? '', altWords(m.href))) continue;
     groups.page.push({ id: m.id, title: t(m.label), sub: [t(m.place), m.tab ? t(m.tab) : ''].filter((x, i, a) => x && a.indexOf(x) === i && x !== t(m.label)).join(' › '), href: m.href, action: null });
   }
   return Object.entries(groups)

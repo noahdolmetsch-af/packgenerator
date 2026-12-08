@@ -9,6 +9,7 @@
  */
 import { shiftDay, mondayOf, cleanSession, zoneRange, zoneFeel, feelOf } from '../training.js';
 import { powerRange } from './act/power.js';
+import { easeWeeks } from './nebenrennen.js';
 
 export const TPL_KEY = 'training.tpl'; // the plan in use: { id, mode: 'race'|'start', date, hours, first }
 export const OWN_KEY = 'training.tplOwn'; // own plans: [{ id, name, base, weeks, lo, hi, order }]
@@ -176,17 +177,21 @@ export function firstMonday(plan, mode, date) {
 /**
  * The weeks of a plan from its first Monday with the chosen hours per week. In race mode no session lies
  * on or after the race day. → [{ i, monday, kind, mins, sessions: [{ day, kind, name, mins, zone, long }] }]
+ * side (optional): the B and C races inside the plan (nebenrennen.js `sideOf`); the weeks around them are eased, without it nothing changes.
+ * shape (optional): the weeks of aufbau.js (`aufbau().weeks`, from the form and the race); without it the weeks rise as `weekFactor` says.
  * Session names are English sources (t() when written into the week plan).
  */
-export function buildPlan(plan, { first, hours, race = null }) {
-  if (!plan || !first) return [];
+export function buildPlan(plan, { first, hours, race = null, side = [], shape = null }) {
+  if (!plan || (!first && !shape?.length)) return [];
   const h = Math.min(30, Math.max(1, Number(hours) || midHours(plan)));
+  // shape (optional, aufbau.js): the hours of every week from the form and the race instead of the fixed rise; the weeks are as many as it holds
+  const n = shape ? shape.length : plan.weeks;
   const out = [];
-  for (let i = 0; i < plan.weeks; i++) {
-    const monday = shiftDay(first, 7 * i);
-    const { f, kind } = weekFactor(i, plan.weeks);
-    const week = h * 60 * f;
-    const b2bOn = i >= plan.weeks - 6 && kind !== 'taper' && kind !== 'race';
+  for (let i = 0; i < n; i++) {
+    const monday = shape ? shape[i].monday : shiftDay(first, 7 * i);
+    const { f, kind } = shape ? { f: 1, kind: shape[i].kind === 'peak' ? 'build' : shape[i].kind } : weekFactor(i, n);
+    const week = shape ? shape[i].hours * 60 : h * 60 * f;
+    const b2bOn = i >= n - 6 && kind !== 'taper' && kind !== 'race';
     const sessions = [];
     for (const d of plan.days) {
       const day = shiftDay(monday, d.dow);
@@ -196,7 +201,7 @@ export function buildPlan(plan, { first, hours, race = null }) {
     }
     out.push({ i, monday, kind, mins: sessions.reduce((s, x) => s + x.mins, 0), sessions });
   }
-  return out;
+  return easeWeeks(out, side, { minMins: plan.minMins ?? 30 });
 }
 
 /** The longest session of a week in minutes (for the overview). */

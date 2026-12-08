@@ -4,6 +4,8 @@ export default {
   'Outdoors on {n} of {m} days': 'Draussen an {n} von {m} Tagen',
   'Meditation on {n} day': 'Meditation an {n} Tag',
   'Meditation on {n} days': 'Meditation an {n} Tagen',
+  'Rest on {n} day': 'Erholung an {n} Tag',
+  'Rest on {n} days': 'Erholung an {n} Tagen',
   // «Das beste Fenster heute»: eine ruhige Zeile unter «Draussen» (Wetter der Stunden)
   'Dry until {h}:00 today.': 'Heute trocken bis {h} Uhr.',
   'Dry for the rest of the day.': 'Den Rest des Tages trocken.',

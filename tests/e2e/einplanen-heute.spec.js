@@ -94,6 +94,7 @@ test('Heute: the line with the button stays on one tidy row, the window fits and
   await btn.click();
   const sheet = page.locator('[data-plan-sheet]');
   await expect(sheet).toBeVisible();
+  await sheet.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})))); // the window slides in from below: measure when it stands still
   const b = await sheet.boundingBox();
   expect(b.x).toBeGreaterThanOrEqual(-0.5);
   expect(b.y).toBeGreaterThanOrEqual(-0.5);

@@ -32,7 +32,7 @@ test('Wochenplan: old suggestions still in the week are taken out in one tap, Un
   await ready(page);
   const root = page.locator('[data-wochenplan]');
   await root.locator('[data-empty] button').first().click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await expect(root.locator('[data-wp-oldsug]')).toHaveCount(0);
   await seed(page, [['settings', { key: 'training.plan', value: { sessions: [
     ses('s1', '2026-12-03', { src: 'sug' }), ses('s2', '2026-12-04', { src: 'sug' }), ses('s0', '2026-12-01', { src: 'sug' }),

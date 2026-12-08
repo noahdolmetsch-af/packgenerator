@@ -72,15 +72,23 @@ describe('«Dein Körper heute» as a banner (Noah 23.11.2026)', () => {
   // 30 fictional days before today: sleep 6 h 15 (375 min), HRV 60, resting pulse 50; today a short night and a low HRV
   const days = Array.from({ length: 30 }, (_, i) => ({ date: addDays(T, -(i + 1)), restingHr: 50, hrvMs: 60, sleep: { asleepMin: 375 }, azm: 40 }));
   it('the banner has the HRV first, then the pulse, the zone minutes and sleep (HRV first since 29.11.2026); the sleep score stays in the sheet', () => {
-    expect(BANNER_KEYS).toEqual(['hrv', 'pulse', 'azm', 'sleep', 'steps']);
+    expect(BANNER_KEYS).toEqual(['hrv', 'pulse', 'azm', 'sleep']); // the steps stay in «Details» (Noah 08.12.2026)
+    expect(BODY_KEYS).toContain('steps');
     expect(BODY_KEYS).toContain('score');
     expect(BODY_KEYS).toContain('hrv');
   });
-  it('the usual value is the median of the 30 days before; without 7 values there is none', () => {
-    expect(usualOf(days, 'sleep', T)).toBe(6.3);
+  it('the usual value is the median of the 12 months before, to the minute (the one calculation of auswerten/normal.js); without 7 values there is none', () => {
+    expect(usualOf(days, 'sleep', T)).toBe(6.25);
     expect(usualOf(days, 'hrv', T)).toBe(60);
     expect(usualOf(days.slice(0, 5), 'hrv', T)).toBeNull();
     expect(usualOf(days, 'pulse', T)).toBeNull();
+  });
+  it('bodyToday takes the usual from the 12 months it is given, not from the few days it shows (Fund B3: 34 days said 85, the 12 months 76)', () => {
+    const year = Array.from({ length: 365 }, (_, i) => ({ date: addDays(T, -(i + 1)), hrvMs: i < 28 ? 87 : 70, sleep: { asleepMin: 400 } }));
+    const week = year.slice(0, 7);
+    const by = Object.fromEntries(bodyToday([...week, { date: T, hrvMs: 90 }], T, null, year).rows.map((r) => [r.key, r]));
+    expect(by.hrv.usual).toBe(70);
+    expect(Object.fromEntries(bodyToday([...week, { date: T, hrvMs: 90 }], T).rows.map((r) => [r.key, r])).hrv.usual).toBe(87); // without the year: the few days it has
   });
   it('a value far from the usual (15 % or more) gets a quiet mark, never a verdict', () => {
     expect(offOf(3.9, 6.3)).toBe(-1);
@@ -93,7 +101,7 @@ describe('«Dein Körper heute» as a banner (Noah 23.11.2026)', () => {
   it('bodyToday carries the usual value, the mark and when the day was fetched', () => {
     const rows = [...days, { date: T, restingHr: 54, hrvMs: 36, sleep: { asleepMin: 235 }, azm: 12, at: `${T}T05:12:00.000Z` }];
     const by = Object.fromEntries(bodyToday(rows, T).rows.map((r) => [r.key, r]));
-    expect(by.sleep).toMatchObject({ now: 3.9, usual: 6.3, off: -1 });
+    expect(by.sleep).toMatchObject({ now: 3.917, usual: 6.25, off: -1 }); // 3 h 55 and 6 h 15 to the minute (Fund B3: no 5-minute rounding)
     expect(by.hrv).toMatchObject({ now: 36, usual: 60, off: -1 });
     expect(by.azm).toMatchObject({ now: 12, before: 40 });
     expect(by.pulse.fetched).toMatchObject({ day: 'today' });

@@ -11,7 +11,8 @@
  *
  * Health data (sleep, mood, heart rate) is observation only: the sentences say what was, never what is good.
  */
-import { shiftDay, mondayOf, isoWeek, zoneSecs, doneBy, hmm } from './training.js';
+import { shiftDay, mondayOf, isoWeek, zoneSecs, doneBy } from './training.js';
+import { dauerSek } from './dauer.js';
 import { flowStates } from './flow.js';
 import { weekGoals } from './flowweek.js';
 import { loadsOf } from './training/week/weeks.js';
@@ -117,7 +118,7 @@ export const hasAnything = (data, monday) =>
 export function diffText(diff, { seconds = false, fmt = (x) => String(x) } = {}) {
   if (!diff) return '±0';
   const sign = diff > 0 ? '+' : '−';
-  return `${sign}${seconds ? hmm(Math.abs(diff)) : fmt(Math.abs(diff))}`;
+  return `${sign}${seconds ? dauerSek(Math.abs(diff)) : fmt(Math.abs(diff))}`;
 }
 
 /* ---------------------------------------------------------------- W2 the strip */

@@ -29,7 +29,7 @@ export default {
   'What does me good?': 'Was tut mir gut?',
   'What your data shows about your nights.': 'Was deine Daten über deine Nächte zeigen.',
   'The old overview': 'Die alte Übersicht',
-  'Today|tab': 'Heute',
+  'Status|tab': 'Stand',
   // function entry
   'Analysis: Today': 'Auswerten: Heute',
   'The start of Analysis: the answer for today with its reason, your resting pulse, HRV and sleep against your own usual range of the last 12 months (the last 4 weeks as the second number), and your four questions. «Note it for today» puts the suggestion into Merken, «I see it differently» opens the morning check. Only to look at: where a value stands, never why.': 'Der Start von Auswerten: die Antwort für heute mit ihrem Grund, dein Ruhepuls, deine HFV und dein Schlaf gemessen an deinem eigenen Üblichen der letzten 12 Monate (die letzten 4 Wochen als zweite Zahl) und deine vier Fragen. «Für heute vormerken» legt den Vorschlag in Merken, «Ich sehe das anders» öffnet den Morgen-Check. Nur zum Ansehen: wo ein Wert steht, nie warum.',
