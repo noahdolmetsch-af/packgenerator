@@ -1,6 +1,6 @@
 # Dein Tempo nach Steigung, Teil 2: das Niveau des Tages
 
-PR (noch nicht geöffnet) · 07.12.2026 · Auftrag: Noah «damit jetzt fortfahren» (Thread «Lernen: Tempo nach Steigung aus GPX»), baut auf dem Paket «Tempo nach Steigung» auf (`docs/releases/tempo-steigung.md`)
+PR · 07.12.2026 · Auftrag: Noah «damit jetzt fortfahren» (Thread «Lernen: Tempo nach Steigung aus GPX»), baut auf dem Paket «Tempo nach Steigung» auf (`docs/releases/tempo-steigung.md`)
 
 ## Was ist neu
 - Die Probe in «Tempo nach Steigung» zeigt eine **dritte Schätzung**: die Kurve mit dem **Niveau des Tages**. Die Form der Kurve (wie viel langsamer du bei mehr Steigung wirst, als Anteil des Tempos im Flachen) bleibt für alle Fahrten gleich; das Niveau (km/h im Flachen) hängt vom Tag ab: von deinem **Velo auf seinem Untergrund** (ab 3 Fahrten dort, `CELL_N`) und von **langen Tagen** (ab 80 km, nur wenn deine langen Fahrten mindestens 5 % langsamer waren, höchstens 50 %).
