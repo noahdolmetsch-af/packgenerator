@@ -102,7 +102,8 @@
       align-self: stretch;
     }
     /* «Letzte Aktivität» (Noah 06.12.2026): the newest thing done stands first, in the full width, right under the greeting */
-    .greet.solo > :global([data-letzte]) {
+    .greet.solo > :global([data-letzte]),
+    .greet.solo > :global([data-abschnitte-host]) {
       order: 0;
     }
     .greet.solo > :global(.fm) {

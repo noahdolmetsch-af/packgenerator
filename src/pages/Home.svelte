@@ -144,7 +144,6 @@
   import { asksRide } from '../lib/trip/fixed.js';
   import { answerRide } from '../lib/trip/reopen.svelte.js';
   import Wall from '../lib/home/Wall.svelte';
-  import Abschnitte from '../lib/ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import PullRefresh from '../lib/home/PullRefresh.svelte'; // «Ziehen zum Aktualisieren mit Velorad» (Paket D, Idee 10)
   import TileCatalog from '../lib/home/TileCatalog.svelte';
   import IntroKT from '../lib/home/IntroKT.svelte';
@@ -189,18 +188,6 @@
   const learnQ = liveQuery(() => db.learnings.toArray());
   // AU1 «Ausrüstung» 4a (Noah 15.10.2026): the care due of the main equipment is a row of «Important today»
   const mainLogQ = liveQuery(async () => ((await db.items.filter((i) => !!i.main).count()) ? readAll(db, 'flowLog') : []));
-  // The parts of the page the «Sections» button lists (it skips the ones that are not on the page today).
-  const SECTIONS_HOME = [
-    { key: 'la', label: t('Last activity'), sel: '#la-h' },
-    { key: 'hk', label: t('Tick off today'), sel: '#hk-h' },
-    { key: 'ir', label: t('Discover today'), sel: '#ir-h' },
-    { key: 'gk', label: t('Yesterday'), sel: '#gk-h' },
-    { key: 'zk', label: t('Goals'), sel: '#zk-h' },
-    { key: 'wk', label: t('This week'), sel: '#wk-h' },
-    { key: 'bd', label: t('Your body today'), sel: '#bd-h' },
-    { key: 'mt', label: t('My tour'), sel: '#mt-h' },
-    { key: 'bl', label: t('Your balance'), sel: '#bl-h' },
-  ];
   const NEWS_OFF_KEY = 'homeNewsOff'; // P6 H1: «New» on top taken away for this version
   const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
   const setQ = liveQuery(async () => {
@@ -1249,8 +1236,7 @@
 
 <div class="home">
   <PullRefresh />
-  <!-- «Navigation verbessern» 5 (Noah «1-5a» 07.12.2026): after a screen and a half of scrolling a small button «Sections» opens the parts of this long page -->
-  <Abschnitte sections={SECTIONS_HOME} />
+  <!-- «Abschnitte» (Noah «d» 08.12.2026): the calm line «Sections ▾» is a block of its own right under the greeting (bausteine/AbschnitteZeile.svelte) -->
   <!-- «Paket G» (Noah 03.11.2026 «a»): the drawn landscape with the next trip and its countdown, on top; a switch in Ich › Darstellung › Bedienung takes it away -->
   {#if ops.heutebild && !editing && bild && !bildInCard}<HeuteBild trip={bildTrip} line={bild} mood={moodOf(now.getHours(), wx?.dry === false)} weather="" href={stepHere(bildTrip).href} onopen={() => openTrip(bildTrip.id)} />{/if}
   <!-- «Heute neu» A (Noah «5b»): «New in …», the tip of the week and «Connect Strava» live under Ich only -->
