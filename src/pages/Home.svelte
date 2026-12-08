@@ -626,7 +626,7 @@
     import('../lib/tourpfad/kontext.js').then((m) => m.loadTourExtra($state.snapshot(tr), day)).then((x) => live && (tourExtra = x)).catch(() => {}); // offline and the part not loaded yet: the card simply stays without the extras
     return () => (live = false);
   });
-  const meineCard = $derived(bildTrip ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep }) : null);
+  const meineCard = $derived(bildTrip ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep, ohne: careInJetzt ? ['velo'] : [] }) : null);
   // «Tour nur einmal» (Noah 17.11.2026 «1-5a»): while «My tour» is on Today, the sentence, the chip and «Your moment» do not say the same about the same tour
   // the picture sits in the card «My tour» while that card names the tour (Noah 17.11.2026 «1-5a», step 3)
   const bildInCard = $derived(!!ops.heutebild && !editing && !!bild && on('meinetour') && !!meineCard);
@@ -862,6 +862,11 @@
   let medOpen = $state(false);
   // Noah 30.11.2026 «2a»: the meditation stands once on Heute, in «Für heute» (variant C, docs/decisions/fuer-heute.md); its card, its tile and its row leave the rest
   const medInFuer = $derived(!editing && ready && !emptyDevice && !!medSt);
+  // «Jede Sache nur einmal» (Noah 07.12.2026, Gesamtklicktest mit echtem Backup, docs/decisions/heute-einmal-sagen.md): where a fact has its one place on Heute, the other
+  // tiles leave it out while that place is on Heute. The minutes of the challenge «Draussen» stand in the line of the card «Für heute» (it shows under the same condition as
+  // FuerHeute.svelte); the care points of the bikes stand in «Jetzt dran» (only a row of a bike that is due counts).
+  const draussenInZeile = $derived(!editing && ready && !emptyDevice);
+  const careInJetzt = $derived(!editing && ready && !emptyDevice && onWall.has('important') && careRows.some((r) => String(r.key).startsWith('care:') && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
   // the ready activities (meditation …) are written on the first start, as the tile «Im Flow» did before
   $effect(() => {
     if ($medQ) seedIfNeeded($medQ);
@@ -1204,6 +1209,8 @@
     get tripMerged() { return tripMerged; },
     get moreTours() { return moreTours; },
     get medInFuer() { return medInFuer; },
+    get draussenInZeile() { return draussenInZeile; },
+    get careInJetzt() { return careInJetzt; },
     get appWait() { return appWait; },
     get tripsDone() { return tripsDone; },
     get used() { return used; },
@@ -1254,7 +1261,7 @@
   {#if ready && emptyDevice}
     {#if emptyTiles.length}<Wall tiles={emptyTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(timeWall.map((x) => kept.find((y) => y.id === x.id) ?? x))} onadd={() => (catalogOpen = true)} />{/if}
     <!-- what is due today never hides (rule 11), also with a calendar and nothing else: without the body tile it stands here -->
-    {#if !emptyTiles.some((x) => x.id === 'body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={due.points} sp={spDue} />{/if}
+    {#if !emptyTiles.some((x) => x.id === 'body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={careInJetzt ? 0 : due.points} sp={spDue} />{/if}
     <p class="muted emptywall" data-empty-wall>{t('Everything else (body, up now, weather) shows up as soon as you have data.')} <button type="button" class="linkq" onclick={() => (wallAnyway = true)}>{t('Show everything now')}</button></p>
   {:else if ready}<Wall tiles={wallTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(keepTop(kept))} onadd={() => (catalogOpen = true)} />
   {:else}<Skeleton kind="home" rows={2} />{/if}

@@ -264,7 +264,8 @@
         {:else}<button type="button" class="lnk" onclick={shiftOpen} data-gk-move><MoveRight size={14} aria-hidden="true" />{t('Move to today|gk')}</button>{/if}
       </p>
     {/if}
-    <p class="ln tip" data-gk-tip><Lightbulb size={16} aria-hidden="true" /><span>{tipText} <a href="#for-today" onclick={goToday} data-gk-for-today>{t('Tip for today|gk')}</a></span></p>
+    <!-- «Jede Sache nur einmal» (Noah 07.12.2026): the tip «moved, but not outdoors» says what the line «Draussen gestern … Heute nachholen?» above it already says -->
+    {#if !(model.tip === 'outside' && outdoorText)}<p class="ln tip" data-gk-tip><Lightbulb size={16} aria-hidden="true" /><span>{tipText} <a href="#for-today" onclick={goToday} data-gk-for-today>{t('Tip for today|gk')}</a></span></p>{/if}
 
     <div class="acts">
       <a class="btn hi" href="#/auswerten/woche" data-gk-go>{t('Open yesterday')}<ChevronRight size={16} aria-hidden="true" /></a>
