@@ -21,5 +21,7 @@ export default {
   'Example: you rode 42 km yesterday evening; Today shows 1:42, 42 km, 680 m climbed and the zone with most time.': 'Beispiel: Du bist gestern Abend 42 km gefahren; Heute zeigt 1:42, 42 km, 680 m Aufstieg und die Zone mit der meisten Zeit.',
   'Heart rate from your watch': 'Puls von der Uhr',
   'Minute {m}: pulse {b}, zone {z} {name}': 'Minute {m}: Puls {b}, Zone {z} {name}',
-  'Ø {a} · Max {b} · Tap the curve for exact values': 'Ø {a} · Max {b} · Tippe auf die Kurve für genaue Werte',
+  'Ø {a} · Max {b} · Tap the curve': 'Ø {a} · Max {b} · Tippe auf die Kurve',
+  'Minutes per zone': 'Minuten pro Zone',
+  'min|short': 'Min',
 };
