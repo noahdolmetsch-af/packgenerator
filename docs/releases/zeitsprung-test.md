@@ -1,6 +1,6 @@
 # Zeitsprung-Test bis Juli 2027: zwei Fehler, die ab Januar 2027 sichtbar würden, sind behoben
 
-PR folgt · 08.12.2026 · Auftrag: Noah «Ja, testen» auf der Karte «Zeitsprung-Test machen?» (Thread «Zeitsprung-Test bis Juli 2027», Test 3 im Plan «App bis 21.12. fertig und wartungsfrei»)
+PR 2222 · 08.12.2026 · Auftrag: Noah «Ja, testen» auf der Karte «Zeitsprung-Test machen?» (Thread «Zeitsprung-Test bis Juli 2027», Test 3 im Plan «App bis 21.12. fertig und wartungsfrei»)
 
 ## Was ist neu
 - `src/lib/flow.js` (`monthStart`): Die Rechnung «ein Monat zurück» gab über den Jahreswechsel hinweg einen unmöglichen Monat zurück («2027--9-01»), weil `%` bei negativen Zahlen negativ bleibt. Folge: Auf Training › Meine Sportarten und Ziele stand ab dem 1. Januar 2027 bis Ende März bei der Saison «Winter seit Invalid Date» (jede Sportart mit Winter-Saison, zum Beispiel Eishockey). Jetzt steht dort «Winter seit 1. Nov.» bzw. das echte Startdatum der Saison. Dazu ein Test in `tests/flow.test.js` (2. Januar, 14. Februar, 15. und 31. März).
