@@ -309,6 +309,7 @@ import hoehenprofil from './hoehenprofil.js';
 
 // GPX-Weg (Noah 15.10.2026 «1-5 a»): the way after the first GPX upload
 import gpxweg from './gpxweg.js';
+import tempoSteigung from './tempo-steigung.js';
 
 // Planungs-Notizen im Tour-Entwurf (IS 246–249)
 import plannotes from './plannotes.js';
@@ -906,6 +907,7 @@ const ORDERED = [
   aktivitaeten,
   hoehenprofil,
   gpxweg,
+  tempoSteigung,
   plannotes,
   handykurz,
   bugfixes01322,
