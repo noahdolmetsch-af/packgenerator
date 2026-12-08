@@ -84,6 +84,12 @@ describe('the hints are ONE line', () => {
     expect(c.hint.text).toBe('Bike: 2 care points due');
     expect(c.hint.prep).toBe(null);
   });
+  it('a row named in `ohne` is never the hint: Heute says the care of the bike once, in «Jetzt dran» (Noah 07.12.2026)', () => {
+    const c = meineTour(trip({ startDate: day(2) }), { ...ctx, careDue: 2 }, { ohne: ['velo'] });
+    expect(c.hint).toBe(null);
+    // the row itself stays in the path: only the hint of the card leaves it out
+    expect(meineTour(trip({ startDate: day(2) }), { ...ctx, careDue: 2 }).hint.text).toBe('Bike: 2 care points due');
+  });
 });
 
 describe('the tile on the wall', () => {

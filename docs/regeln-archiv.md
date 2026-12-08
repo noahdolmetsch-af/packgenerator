@@ -604,3 +604,21 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 
 - **Drei feste Merge-Züge pro Tag:** mittags/nachmittags, abends, nachts (Uhrzeiten legt der Koordinator mit dem Bündler fest). Ein Zug prüft die grünen PRs der Orte gemeinsam und mergt sie bei Grün nacheinander; was nicht grün ist, fährt im nächsten mit.
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro Zug** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
+
+
+## Ergänzt am 07.12.2026 18:44: «Bilder freigegeben heisst: alles darf online» (Block 5)
+
+(Noah 07.12.2026 18:44: «ab sofort darf immer alles online, nachdem ich bilder freigegeben habe»; `docs/decisions/bilder-freigabe-alles-online.md`. Die Zeile «Bilder vor jedem PR … ohne Freigabe» bleibt als Regel bestehen und wird nur ergänzt; hier ihr Wortlaut vor der Ergänzung:)
+
+- **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
+- **Nach dem Aktualisieren, nur mit Schalter** (ersetzt 07.12.2026 durch Noah «1a»): «Laufen am Handy nur die berührten Tests, aber erst wenn der Schalter `PRUEFUNG_NACH_UPDATE` auf `an` steht, also erst bei grünem Nachtlauf.» Jetzt immer an, der Schalter `aus` schaltet es ab.
+
+## Ergänzt am 07.12.2026 23:12: Bilder-Freigabe gilt zugleich als «ok», kleine PRs nur betroffene Tests (Block 5 und 7)
+
+(Noah «1a 2a» 07.12.2026 23:12; `docs/decisions/kleine-pruefung-bilder-ok.md`. Beide Zeilen sind neu; keine frühere Regel wurde ersetzt. Vorher galt, dass Noahs «ok NNNN» getrennt von der Bilder-Freigabe kam, siehe «Ergänzt am 07.12.2026 18:44» oben.)
+
+## Ersetzt am 08.12.2026: «Nie zwei PRs im selben Augenblick mergen» ohne Neu-Aktualisieren vor jedem Merge (Block 4)
+
+(Noah «b» 08.12.2026; `docs/decisions/kette-selbst-anstossen.md`. Die Zeile bleibt als Regel, nur der Zusatz zum Aktualisieren fällt weg; hier ihr Wortlaut davor:)
+
+- **Nie zwei PRs im selben Augenblick mergen:** Jeder PR wird zuerst auf das neueste `main` gebracht, geprüft, dann gemergt.

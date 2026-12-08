@@ -62,7 +62,7 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
   const last = main.locator('.lastride');
   await expect(last).toContainText('42');
   await expect(last).toContainText('780');
-  await expect(last).toContainText('2:58');
+  await expect(last).toContainText('2 h 58');
   await expect(last).toContainText('trocken');
   await expect(last).toContainText('9–14°');
   // the German words come from the app source (0.136.0 writes «Min», not «min»)
@@ -185,7 +185,7 @@ test("d) a trip's saved Rückblick tells what the trip was", async ({ page, cont
   // v0.109.0 Design-Refresh P6: the card says «Fertig. Gute Tour!»; the trip's name is the line under it
   await expect(ride.getByRole('heading', { level: 2, name: 'Fertig. Gute Tour!' })).toBeVisible();
   await expect(ride.locator('.kick')).toContainText('Herbsttour Hochland');
-  for (const v of ['148', '2’210', '11:05', '13.4', '4–15°', 'Regen Tag 2', 'Gravel Grau']) await expect(ride).toContainText(v);
+  for (const v of ['148', '2’210', '11 h 05', '13.4', '4–15°', 'Regen Tag 2', 'Gravel Grau']) await expect(ride).toContainText(v);
   // SN2x: the days of a multi-day trip are a table under «Strecke»; the other groups fold open
   for (const v of ['Tag 1', 'Tag 2']) await expect(main.locator('[data-day-table]')).toContainText(v);
   // Impeccable Runde 2: «Weiter» is open from the start

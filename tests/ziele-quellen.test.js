@@ -2,7 +2,7 @@
 // Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
 import { QUELLEN, itemsOf } from '../src/lib/ziele/quellen.js';
-import { HORIZONS, STATES, headline, gasOffers, sections } from '../src/lib/ziele/modell.js';
+import { HORIZONS, STATES, headline, segments, calmCounts, gasOffers, sections } from '../src/lib/ziele/modell.js';
 import { startOutdoor } from '../src/lib/outdoor.js';
 import { newZiel } from '../src/lib/tagesziel.js';
 import { flowStates, normAct, addDays } from '../src/lib/flow.js';
@@ -102,11 +102,23 @@ describe('the items', () => {
   });
   it('every activity counts, the quiet ones fold', () => {
     const acts = items.filter((i) => i.source === 'activities');
-    expect(acts.length).toBe(3);
+    expect(acts.length).toBe(2); // Yoga has a goal of the week of its own and speaks there (one sport, one verdict)
     expect(acts.every((i) => i.count && i.fold)).toBe(true);
     expect(by('act:bike')).toMatchObject({ state: 'ok', need: false });
-    expect(by('act:yoga')).toMatchObject({ state: 'behind', need: true });
     expect(by('act:med')).toMatchObject({ state: 'ok', need: true }); // daily, open today
+  });
+  it('one sport, one verdict: a sport with a goal of the week is listed once, as that goal (Gesamtklicktest B5, 07.12.2026)', () => {
+    expect(by('act:yoga')).toBeUndefined();
+    expect(by('weekgoal:a')).toMatchObject({ state: 'behind' });
+    // without the goal of the week the sport speaks for itself again
+    const without = itemsOf({ ...full, weekGoals: full.weekGoals.slice(0, 1) });
+    expect(without.find((i) => i.id === 'act:yoga')).toMatchObject({ state: 'behind', need: true });
+    // a goal of the week whose sport is gone does not hide anything
+    const gone = itemsOf({ ...full, weekGoals: [{ ...full.weekGoals[1], missing: true }] });
+    expect(gone.find((i) => i.id === 'act:yoga')).toBeDefined();
+    // a Monday: the sport said «a little behind» (nothing in 7 days) while its goal of the week said «on course» (no day gone): only the week goal is shown
+    const monday = itemsOf({ ...full, today: '2026-12-07', weekGoals: [{ goal: { id: 'a', kind: 'act', actId: 'yoga', of: 2 }, have: 0, of: 2, met: false, left: 7, missing: false }] });
+    expect(monday.filter((i) => i.id === 'act:yoga' || i.id === 'weekgoal:a').map((i) => `${i.id}=${i.state}`)).toEqual(['weekgoal:a=ok']);
   });
   it('the way to a goal is behind with a late step, a race without steps has no verdict', () => {
     expect(by('weg:g1')).toMatchObject({ state: 'behind', horizon: 'until', have: 0, of: 2 });
@@ -121,6 +133,16 @@ describe('the items', () => {
 
 describe('the whole picture', () => {
   const items = itemsOf(full);
+  it('adds up: every goal of the headline stands once on the page, in the list or in the closed line', () => {
+    const h = headline(items);
+    const secs = sections(items);
+    const listed = secs.flatMap((s) => [...s.shown, ...s.calm]);
+    expect(new Set(listed.map((i) => i.id)).size).toBe(listed.length);
+    expect(listed.filter((i) => i.count).length).toBe(h.m);
+    expect(segments(items).length).toBe(h.m);
+    // the closed line counts only what is behind it
+    for (const s of secs) expect(calmCounts(s).ok).toBe(s.calm.length);
+  });
   it('has a headline over the goals with a time frame only', () => {
     const h = headline(items);
     expect(h.m).toBe(items.filter((i) => i.count).length);

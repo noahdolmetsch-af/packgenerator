@@ -309,6 +309,7 @@ import hoehenprofil from './hoehenprofil.js';
 
 // GPX-Weg (Noah 15.10.2026 «1-5 a»): the way after the first GPX upload
 import gpxweg from './gpxweg.js';
+import tempoSteigung from './tempo-steigung.js';
 
 // Planungs-Notizen im Tour-Entwurf (IS 246–249)
 import plannotes from './plannotes.js';
@@ -424,6 +425,7 @@ import erkenntnisse from './erkenntnisse.js';
 // «Woche planen» WP1–WP4: the place «Woche», the Sunday planning, the holidays, «Diese Woche» on Heute
 import wocheplanen from './wocheplanen.js';
 import einplanen from './einplanen.js';
+import wochemaske from './wochemaske.js';
 import wocheBlaettern from './woche-blaettern.js';
 
 // «Rundgang» and «Einstieg» on top of the places
@@ -906,6 +908,7 @@ const ORDERED = [
   aktivitaeten,
   hoehenprofil,
   gpxweg,
+  tempoSteigung,
   plannotes,
   handykurz,
   bugfixes01322,
@@ -981,6 +984,7 @@ const ORDERED = [
   erkenntnisse,
   wocheplanen,
   einplanen,
+  wochemaske,
   wocheBlaettern,
   rundgang,
   paketg,

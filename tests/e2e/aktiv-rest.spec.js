@@ -79,7 +79,7 @@ test('«Nächstes Ziel» on top of Meine Sportarten opens the sport', async ({ p
 test('Meilensteine: on a phone the long parts wait folded, on a computer they stay open', async ({ page, context }) => {
   const errors = await open(page, context);
   await page.goto('./#/flow/milestones');
-  await expect(page.locator('main h1')).toHaveText(T('Milestones'));
+  await expect(page.locator('main h1')).toHaveText(T('Reached|tab'));
   const phone = page.viewportSize().width < 720;
   const areas = page.locator('main [data-ms-fold="areas"]');
   if (phone) {
@@ -102,7 +102,7 @@ test('Meilensteine: on a phone the long parts wait folded, on a computer they st
 test('Meilensteine: the numbers fold is built when opened (also from the address), the cards fold on a phone', async ({ page, context }) => {
   const errors = await open(page, context);
   await page.goto('./#/flow/milestones');
-  await expect(page.locator('main h1')).toHaveText(T('Milestones'));
+  await expect(page.locator('main h1')).toHaveText(T('Reached|tab'));
   const tune = page.locator('main details.tune');
   await expect(tune).toBeVisible();
   // Noah 23.11.2026 «1-5a» (5a): «Stufen ändern» is no longer in the filter row; the fold at the end is the way (and the address ?tune=1)

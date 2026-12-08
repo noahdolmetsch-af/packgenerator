@@ -11,8 +11,29 @@
    */
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
+  import { helpHere } from '../pageinfo/here.svelte.js';
+  import { verbindungOf } from './verbindung.js';
+  import { verbunden, pfadZeigt } from './verbindung.svelte.js';
 
   let { steps = [], here = '', cls = '', label = '', back = null, ...rest } = $props();
+  // «Wo bin ich, wie hängt es zusammen?» (Noah «1-5a» 07.12.2026): on a Touren page the right half of the line says what it goes with
+  const route = $derived(helpHere.route || (typeof location !== 'undefined' ? location.hash : ''));
+  const related = $derived(steps.length || back ? verbindungOf(route) : []);
+  const drawn = $derived(steps.length > 0 || !!back);
+  $effect(() => {
+    if (!drawn) return;
+    pfadZeigt.hash = route;
+    return () => {
+      if (pfadZeigt.hash === route) pfadZeigt.hash = '';
+    };
+  });
+  $effect(() => {
+    if (!related.length) return;
+    verbunden.hash = route;
+    return () => {
+      if (verbunden.hash === route) verbunden.hash = '';
+    };
+  });
 </script>
 
 {#if steps.length || back}
@@ -22,6 +43,7 @@
       <a class:first={n === 0 && !back} href={c.href} title={c.label}>{#if n === 0 && !back}<ChevronLeft size={14} aria-hidden="true" />{/if}<span>{c.label}</span></a>{#if here || n < steps.length - 1}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}
     {/each}
     {#if here}<span class="here" aria-current="page" title={here}>{here}</span>{/if}
+    {#if related.length}<span class="rel" data-verbindung><span class="rel-t">{t('Goes with|path')}</span>{#each related as r, n (r.href)}{n ? ', ' : ' '}<a href={r.href}>{t(r.label)}</a>{/each}</span>{/if}
   </nav>
 {/if}
 
@@ -61,6 +83,22 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* the right half: what the page goes with; on a narrow screen it wraps under the path, still inside the one line */
+  .pz:has(.rel) {
+    flex-wrap: wrap;
+  }
+  .rel {
+    flex: 0 1 auto;
+    margin-left: 8px;
+    min-width: 0;
+    color: var(--ink-3);
+  }
+  .rel a {
+    display: inline;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .back {
     color: var(--ink);

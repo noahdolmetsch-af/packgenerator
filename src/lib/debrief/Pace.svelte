@@ -41,6 +41,7 @@
   import PaceGrid from './PaceGrid.svelte';
   import PlannedRidden from './PlannedRidden.svelte';
   import PaceMonths from './PaceMonths.svelte';
+  import TempoSteigung from './TempoSteigung.svelte';
   import HeartZones from './HeartZones.svelte';
   import { Trash2 } from '@lucide/svelte';
   import MoreActions from '../ui/MoreActions.svelte';
@@ -226,6 +227,11 @@
         <div class="rv-box pad"><p class="none">{rides.length ? t('From 2 rides small charts show your speed over time.') : t('No rides with a time yet. A GPX file brings km, climbing and time.')}</p></div>
       {/if}
     </section>
+
+    <!-- 07.12.2026 «Tempo nach Steigung»: your speed per kind of slope, with the fair test against the two numbers -->
+    {#if rides.length}
+      <TempoSteigung {saved} werte={W} trips={W?.review.trips ?? []} today={localDay()} />
+    {/if}
   </div>
 
   <!-- 3. where the rides come from, and the rides it learns from -->

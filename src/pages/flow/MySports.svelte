@@ -725,6 +725,11 @@
     font: inherit;
     outline: none;
   }
+  /* B-02 (better-interface 07.12.2026): the field has no ring of its own, so the frame shows on the whole pill, like in Auswerten. */
+  .srch:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
   .chip {
     display: inline-flex;
     align-items: center;

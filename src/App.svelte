@@ -31,7 +31,7 @@
   import { watchVeloImGriff } from './lib/veloimgriff.svelte.js';
   import { watchInspect } from './lib/inspect/live.svelte.js';
   import { wide, phone } from './lib/media.svelte.js';
-  import { Plus } from '@lucide/svelte';
+  import { Plus, Menu } from '@lucide/svelte';
   import { startPushSync } from './lib/push/client.js';
   import { linkFrom } from './lib/notebook.js';
   import { INSPO_WISH } from './lib/inspiration.js';
@@ -45,6 +45,7 @@
   import MeButton from './lib/nav/MeButton.svelte';
   import SkipLink from './lib/nav/SkipLink.svelte';
   import HelpButton from './lib/nav/HelpButton.svelte';
+  import MenuSheet from './lib/nav/MenuSheet.svelte'; // «Menü klarer machen» (Noah «1-5a» 07.12.2026): the list of the sidebar on a phone
   import { helpHere } from './lib/pageinfo/here.svelte.js';
   import MehrInAuswerten from './lib/nav/MehrInAuswerten.svelte'; // «Mehr in Auswerten» at the end of an evaluation outside Auswerten (Noah «a» 01.12.2026)
   import WeiterZu from './lib/nav/WeiterZu.svelte'; // «Weiter zu …» at the end of a page with no way on (Noah 23.11.2026 «ja»)
@@ -282,6 +283,7 @@
   });
   // v0.19.6 (answers 3a, 4a): "New" opens every way to create something; the start page opens it too.
   let newMode = $state(null);
+  let menuOpen = $state(false); // the «Menu» window of the phone (MenuSheet)
   $effect(() => {
     const open = (e) => (newMode = e.detail ?? 'all');
     // v0.25.1 (Noah 3a): "Note on a bike" on Today sends { text, bikeId }.
@@ -569,6 +571,7 @@
 {:else}
   <header class="top">
     {#if mini}<a class="brand" href={mini.tabs[0].href}><span class="mark" aria-hidden="true">PG</span><span class="long show">{t(mini.name)}</span></a>{:else}<a class="brand" href="#/" aria-label={t('Pack Generator, start page')}><span class="mark" aria-hidden="true"><LogoMark /></span><span class="long">Pack Generator</span></a>{/if}
+    {#if !mini && !guest}<button type="button" class="menubtn" aria-label={t('Menu')} aria-haspopup="dialog" onclick={() => (menuOpen = true)} data-menu-button><Menu size={24} strokeWidth={2} aria-hidden="true" /></button>{/if}
     <div class="tools">
       <!-- «Ein Eingang» (Noah 24.11.2026 «1-3a»): the assistant has no button of its own any more; the one search opens it («Open the assistant» under a question) -->
       {#if !mini}<HelpButton />{/if}<!-- «Alles finden 2» (Noah 22.10.2026 «3a»): the help of this page -->
@@ -577,6 +580,7 @@
       <MeButton inbox={$inboxQ ?? 0} current={place === 'me'} />
     </div>
   </header>
+  {#if menuOpen}<MenuSheet {place} {hash} due={$dueQ ?? 0} inbox={$inboxQ ?? 0} onclose={() => (menuOpen = false)} />{/if}
 {/if}
 <div class="col">
 {#if wide.matches && !mini}
@@ -1073,6 +1077,28 @@
     color: var(--brand-ink);
     font: 700 var(--fs-small) / 1 var(--font-brand);
     letter-spacing: 0.02em;
+  }
+  /* «Menü klarer machen» (Noah «1-5a» 07.12.2026): the button «Menu» next to «PG» opens the same list as the sidebar of a computer */
+  .menubtn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menubtn:hover {
+    background: var(--paper-2, var(--ground));
+  }
+  /* the app at 130 % on a phone is only 300 px wide: «PG», «Menu», «?», search, «New» and «Me» need 276 px; the button gives 8 px back (tests/e2e/live.spec.js, zoom 130 %) */
+  @container (max-width: 275px) {
+    .menubtn {
+      width: 36px;
+    }
   }
   /* v0.98.0 R2: «Neu» in the top bar, round, between the search and «Ich» */
   .plus {

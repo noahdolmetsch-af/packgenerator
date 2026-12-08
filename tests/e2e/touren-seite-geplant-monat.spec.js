@@ -86,7 +86,7 @@ test('a) the pack draft is said once, at its card in «Geplant»; «Geplant» as
   const planned = page.locator('section[data-planned]');
   expect(await y(planned)).toBeLessThan(await y(page.locator('section[data-finished]')));
   await expect(planned.getByRole('heading', { level: 2, name: T('Planned|group') })).toBeVisible();
-  const card = planned.locator(`li[data-trip="${NEXT.id}"]`);
+  const card = planned.locator(`article[data-trip="${NEXT.id}"]`);
   await expect(card).toContainText(NEXT.title);
   await expect(card).toContainText(T('{done} of {n} packed', { done: NEXT.entries.filter((e) => e.packed).length, n: NEXT.entries.length }));
   // «Touren-Seite klarer» (Noah 25.11.2026 «3a»): the trip has its card on top (PackKarten) with «Continue with …» or «Open», so «Geplant» carries no second «Open packing»
@@ -96,10 +96,11 @@ test('a) the pack draft is said once, at its card in «Geplant»; «Geplant» as
   await shot(page, info, 'SN4g-touren-liste-entwurf');
   await noSideways(page);
   // the card on top opens Packen (the list of that trip)
-  const top = page.locator(`[data-pack-card="${NEXT.id}"]`);
+  const top = page.locator(`section[data-planned] [data-pack-card="${NEXT.id}"]`);
   await expect(top).toBeVisible();
-  await top.getByRole('button', { name: T('Open|trip') }).click();
-  await expect(page).toHaveURL(/#\/pack$/);
+  // the title of the row opens the trip where it stands (Packen before the ride, the ride page on the day)
+  await top.locator('a.pn').click();
+  await expect(page).toHaveURL(/#\/(pack|ride)$/);
   expect(await page.evaluate(() => localStorage.getItem('pack.currentTrip'))).toBe(NEXT.id);
   expect(errors).toEqual([]);
 });
@@ -319,8 +320,12 @@ test('e) the tiles: «Offene Rückblicke» and «Karte» follow a filter, «Gute
   await dlg.locator('[data-fs="FL2"] [data-value="bike-road"]').click();
   await dlg.locator('[data-apply]').click();
   await expect(tiles.locator('[data-active-filters] [data-chip="bike:bike-road"]')).toBeVisible();
-  await expect(o2.locator('[data-open]')).toHaveCount(0);
-  await expect(o2.locator('[data-filtered]')).toHaveText(T('filtered: {what}', { what: T('Bike: {name}', { name: ROAD.name }) }));
+  // «Eine Liste» (Noah «4a» 07.12.2026): on a computer the tile «Offene Rückblicke» on top is there only while a trip of the filter waits for its
+  // debrief; on a phone it stays in the folded end of the page and says so
+  if (info.project.name === 'phone') {
+    await expect(o2.locator('[data-open]')).toHaveCount(0);
+    await expect(o2.locator('[data-filtered]')).toHaveText(T('filtered: {what}', { what: T('Bike: {name}', { name: ROAD.name }) }));
+  } else await expect(o2).toHaveCount(0);
   await expect(o5.locator('[data-filtered]')).toBeVisible();
   await expect.poll(() => o5.locator('svg line').count()).toBeLessThan(routes);
   await expect(o1.locator('[data-filtered]')).toHaveCount(0);

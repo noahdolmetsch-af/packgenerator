@@ -15,7 +15,7 @@ describe('Wochenplan: the words', () => {
   it('every text of the tables has German', () => {
     const all = [...Object.values(UNIT_NAME), ...Object.values(UNIT_HINT), ...Object.values(LOAD_WORD), ...Object.values(NOTE_TEXT), ...Object.values(WARN_TEXT)];
     for (const text of all) expect(DE[text], text).toBeTruthy();
-    expect(DE['{h} h|plan']).toBe('{h} Std');
+    expect(DE['{h} h|plan']).toBe('{h}');
   });
 
   it('every note and warning the planner gives in all weeks of a season has a text', () => {
@@ -50,10 +50,10 @@ describe('Wochenplan: the words', () => {
   });
 
   it('writes minutes and hours, and the share of the goal', () => {
-    expect(lengthOf(45)).toEqual({ text: '{h} h|plan', vars: { h: '0:45' } }); // one way to write hours: H:MM (Noah «2a» 04.12.2026)
-    expect(lengthOf(120)).toEqual({ text: '{h} h|plan', vars: { h: '2:00' } });
-    expect(lengthOf(150).vars.h).toBe('2:30');
-    expect(hmOf(80)).toBe('1:20');
+    expect(lengthOf(45)).toEqual({ text: '{h} h|plan', vars: { h: '45 min' } }); // one way to write durations: «7 h 05», «34 min» (Noah «2a» 07.12.2026)
+    expect(lengthOf(120)).toEqual({ text: '{h} h|plan', vars: { h: '2 h' } });
+    expect(lengthOf(150).vars.h).toBe('2 h 30');
+    expect(hmOf(80)).toBe('1 h 20');
     expect(hoursOf(750)).toBe(12.5);
     expect(reachedPct(450, 15)).toBe(50);
     expect(reachedPct(5000, 15)).toBe(100);

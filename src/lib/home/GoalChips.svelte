@@ -8,6 +8,7 @@
   import { liveQuery } from 'dexie';
   import { Bike, Map as MapIcon, Wrench, CalendarDays, NotebookPen, Hourglass, CircleCheck, TreePine } from '@lucide/svelte';
   import { OUTDOOR_KEY, outdoorOf, standing } from '../outdoor.js';
+  import { heute } from './heute/kontext.js';
   import { outdoorActs } from '../outdoorquelle.js';
   import { localDay } from '../localday.js';
   import { countdown } from './heute.js';
@@ -40,7 +41,10 @@
     return st ? { name: rec.name === 'Outdoors' ? '' : rec.name, total: st.today.total, goal: st.today.goal, done: st.today.done } : null;
   });
   const od = $derived($oq ?? null);
-  const shown = $derived(list.filter((g) => g.on && (!g.trip || (cd && !hideTrip)) && (!g.outdoor || od) && !(g.key === 'tick' && hideTick)));
+  // «Jede Sache nur einmal» (Noah 07.12.2026): the minutes of today stand in the line of the card «Für heute» (+30 min there too); the chip comes back when that line is not on Heute
+  const hh = heute();
+  const odLine = $derived(!!hh?.draussenInZeile);
+  const shown = $derived(list.filter((g) => g.on && (!g.trip || (cd && !hideTrip)) && (!g.outdoor || (od && !odLine)) && !(g.key === 'tick' && hideTick)));
   const save = (l) => db.settings.put({ key: GOALS_KEY, value: goalsRecord(l) });
   const run = (g) => (g.key === 'ride' ? onride() : g.key === 'trip' ? ontrip() : null);
 </script>

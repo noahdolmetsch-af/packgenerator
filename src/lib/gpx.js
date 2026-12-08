@@ -21,6 +21,7 @@
  */
 import { distKm, climb, thin, profileOf, CLIMB_MH } from './route.js';
 import { learnPace, startKey } from './pace.js';
+import { gradeTable } from './tempo-steigung.js';
 import { stageCount, dayIndex, dayGain, planHours, onTripDay } from './ride.js';
 import { t } from './i18n.svelte.js';
 
@@ -266,6 +267,8 @@ export function analysePoints(points, name, file = '') {
     profile: profileOf(moving),
     // 19.10.2026 «3a»: heart rate, cadence, power and temperature from the file itself (null without)
     sensors: rideSensors(pts, still),
+    // 07.12.2026 «Tempo nach Steigung»: km and seconds per slope class (null without heights), for the speed curve
+    grades: gradeTable(pts, still),
     start: { lat: round5(pts[0].lat), lon: round5(pts[0].lon) },
     end: { lat: round5(pts.at(-1).lat), lon: round5(pts.at(-1).lon) },
   };
@@ -464,7 +467,7 @@ export function learningFrom(sugg, learnings = [], source = '', rideId = null, n
  */
 export function addToPace(setting, ride, now = new Date().toISOString()) {
   const rides = [...(setting?.rides ?? [])];
-  if (!rides.some((r) => startKey(r.id) === startKey(ride.id))) rides.push({ id: ride.id, name: ride.name, date: ride.date, km: ride.km, gainM: ride.gainM, movingH: ride.movingH, totalH: ride.totalH, use: true, from: 'upload', ...(ride.sensors ? { sensors: { hrAvg: ride.sensors.hrAvg, hrMax: ride.sensors.hrMax, wAvg: ride.sensors.wAvg, wMax: ride.sensors.wMax, hist: ride.sensors.hist } } : {}) });
+  if (!rides.some((r) => startKey(r.id) === startKey(ride.id))) rides.push({ id: ride.id, name: ride.name, date: ride.date, km: ride.km, gainM: ride.gainM, movingH: ride.movingH, totalH: ride.totalH, use: true, from: 'upload', ...(ride.sensors ? { sensors: { hrAvg: ride.sensors.hrAvg, hrMax: ride.sensors.hrMax, wAvg: ride.sensors.wAvg, wMax: ride.sensors.wMax, hist: ride.sensors.hist } } : {}), ...(ride.grades ? { grades: ride.grades } : {}) });
   const learned = learnPace(rides);
   return { ...(learned ?? { kmh: null, climbMh: null }), rides, ...(setting?.standard ? { standard: true } : {}), updatedAt: now };
 }

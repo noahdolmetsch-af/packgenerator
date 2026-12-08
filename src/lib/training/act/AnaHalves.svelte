@@ -6,7 +6,8 @@
    */
   import AnaCard from '../AnaCard.svelte';
   import { halvesOf } from './analysen.js';
-  import { hmm } from '../../training.js';
+  import {  } from '../../training.js';
+  import { dauerSek } from '../../dauer.js';
   import { t, num, locale } from '../../i18n.svelte.js';
 
   let { act = null } = $props();
@@ -29,7 +30,7 @@
       <thead>
         <tr>
           <td></td>
-          {#each h.rows as r, i (i)}<th scope="col">{t(i === 0 ? '1st half · {t}' : '2nd half · {t}', { t: hmm(r.s) })}</th>{/each}
+          {#each h.rows as r, i (i)}<th scope="col">{t(i === 0 ? '1st half · {t}' : '2nd half · {t}', { t: dauerSek(r.s) })}</th>{/each}
         </tr>
       </thead>
       <tbody>

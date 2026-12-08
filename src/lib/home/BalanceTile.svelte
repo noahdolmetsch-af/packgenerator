@@ -27,6 +27,7 @@
   import { CHALLENGES_KEY, suggestKey } from '../challenge.js';
   import { nextMilestone } from './bausteine.js';
   import { challengeNow, bodyNow } from './heuteneu.js';
+  import { heute } from './heute/kontext.js';
   import { phone } from '../media.svelte.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
@@ -88,7 +89,9 @@
   });
   const ch = $derived($chQ ? challengeNow($chQ.list, $chQ.suggests, today) : null);
   const untilWord = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
-  const ms = $derived(nextMilestone({ bikes, tripsDone }));
+  // «Jede Sache nur einmal» (Noah 07.12.2026): the tile «Next milestone» says the same bike and the same km; while it is on Heute, this piece stays away
+  const hh = heute();
+  const ms = $derived(hh?.onWall?.has('nextms') ? null : nextMilestone({ bikes, tripsDone }));
   const abq = $derived(abQuery(today));
   const body = $derived(bodyNow($abq?.answers ?? [], today, data?.health ?? []));
   const tip = $derived(b?.least ? CAT[b.least] : null);

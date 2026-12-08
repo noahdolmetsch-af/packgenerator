@@ -4,7 +4,7 @@ export default {
   'Another suggestion': 'Anderer Vorschlag',
   'Take over': 'Übernehmen',
   'Take over (replaces the planned days)': 'Übernehmen (ersetzt die geplanten Tage)',
-  '{n} h in total': '{n} Std. insgesamt',
+  '{n} h in total': '{n} insgesamt',
   'No day is left in this week. Look at next week.': 'In dieser Woche ist kein Tag mehr übrig. Schau die nächste Woche an.',
   'Suggestion for the week taken over.': 'Vorschlag für die Woche übernommen.',
   'About {n} h this week, from your goal.': 'Etwa {n} Std. diese Woche, aus deinem Ziel.',

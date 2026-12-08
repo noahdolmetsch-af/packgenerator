@@ -71,7 +71,7 @@ test('no hours bar without a goal; with a goal from the weekly plan the bar and 
   await page.reload();
   await ready(page);
   const pg = page.locator('[data-geschafft]');
-  await expect(pg.locator('[data-geschafft-hours]')).toHaveText(/1:30 h/);
+  await expect(pg.locator('[data-geschafft-hours]')).toHaveText(/1 h 30/);
   await expect(pg.locator('[data-geschafft-week] .prog')).toHaveCount(0);
   await put(page, { settings: [{ key: 'training.goal', value: { hours: 6 } }] });
   await page.reload();
@@ -129,7 +129,7 @@ test('a planned session of the day (TrainingPeaks) stands next to what was done,
   const pg = page.locator('[data-geschafft]');
   await expect(pg.locator('[data-geschafft-plan]')).toHaveText(`${T('Planned {planned} min, done {did} min').replace('{planned}', '60').replace('{did}', '62')} · ${T('Zone {z}').replace('{z}', '2')} · ${T('from TrainingPeaks')}`);
   await expect(pg.locator('[data-geschafft-zone]')).toHaveText(T('Planned zone {plan}, most of the time in zone {ride}').replace('{plan}', '2').replace('{ride}', '3')); // plan zone next to the pulse zone of the ride
-  await expect(pg.locator('[data-geschafft-weekplan]')).toContainText(T('Planned {planned} h, done {done} h').split('{done}')[0].replace('{planned}', '1:30')); // 60 + 30 min of this week, not next week's
+  await expect(pg.locator('[data-geschafft-weekplan]')).toContainText(T('Planned {planned} h, done {done} h').split('{done}')[0].replace('{planned}', '1 h 30')); // 60 + 30 min of this week, not next week's
   await expect(pg.locator('[data-geschafft-quiet]')).toContainText(T('There is no earlier one to compare with yet.')); // nothing is rated, the other lines stay as they were
   await expect(pg.locator('[data-geschafft-plan]')).not.toContainText(/zu kurz|zu lang|Ziel/); // only both numbers
   await shot(page, info, 'geschafft-plan');

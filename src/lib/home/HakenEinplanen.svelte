@@ -13,7 +13,7 @@
   import { dueActs, fitWeek } from '../training/einplanen.js';
   import { loadWeekData, geplantWeek } from '../training/wochenzahlen.js';
   import { tripDayQuery } from '../flow/tripdaylist.js';
-  import { actName } from '../flow/ui.svelte.js';
+  import { actNameOr } from '../flow/ui.svelte.js';
   import { PLAN_KEY as TRAIN_KEY, mondayOf, shiftDay, prunePlan } from '../training.js';
   import { db } from '../db.js';
   import { liveQuery } from 'dexie';
@@ -30,7 +30,7 @@
   /* svelte-ignore state_referenced_locally */
   const tq = tripDayQuery(today);
   const monday = $derived(mondayOf(today));
-  const nameOfAct = (id) => actName((src?.flowActs ?? []).find((a) => a.id === id)) || id;
+  const nameOfAct = (id) => actNameOr((src?.flowActs ?? []).find((a) => a.id === id));
   const dueList = $derived(src ? dueActs({ acts: src.flowActs, log: src.flowLog, tripDayList: $tq ?? [], sessions: src.sessions, usual: src.usual, monday, today, nameOf: nameOfAct }) : []);
   const week = $derived(src ? buildWeek({ ...src, forecast: null, monday, today, due: dueList, goalHours: src.goalHours ?? null, actName: nameOfAct }) : null);
   const sugg = $derived(week?.suggestions.find((s) => s.ref === `haken:${actId}`) ?? null);

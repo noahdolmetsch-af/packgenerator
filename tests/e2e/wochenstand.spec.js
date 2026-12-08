@@ -15,7 +15,11 @@ const walk = (id, day, min) => ({ id: `test_ws_${id}`, day, kind: 'hike', type: 
 const ride = (day) => ({ id: 'test_ws_ride', day, kind: 'bike', name: 'Test ride', movingS: 7200, km: 50, hm: 300, hist: null });
 const rows = {
   activities: [walk('a', '2026-11-09', 100), walk('b', '2026-11-10', 60), walk('c', '2026-11-12', 95), ride('2026-11-13')],
-  flowLog: ['2026-11-09', '2026-11-11', '2026-11-14'].map((d) => ({ id: `test_ws_m${d}`, actId: 'meditation', day: d, at: `${d}T07:05:00+01:00`, n: 1, min: 15 })),
+  flowLog: [
+    ...['2026-11-09', '2026-11-11', '2026-11-14'].map((d) => ({ id: `test_ws_m${d}`, actId: 'meditation', day: d, at: `${d}T07:05:00+01:00`, n: 1, min: 15 })),
+    // two sauna days (one of them twice) and one of the next week: «Erholung an 2 Tagen» (Noah «1-5a» 07.12.2026)
+    ...['2026-11-10', '2026-11-10', '2026-11-14', '2026-11-16'].map((d, i) => ({ id: `test_ws_s${i}`, actId: 'sauna', day: d, at: `${d}T19:00:00+01:00`, n: 1, min: 20 })),
+  ],
   settings: [{ key: 'outdoor', value: { name: 'Outdoors', goalMin: 90, from: '2026-11-05', until: '2026-12-31', hand: { '2026-11-10': [30] }, stopped: false, closed: false, no: null } }],
 };
 
@@ -39,6 +43,7 @@ test('the week card names Outdoors days and meditation days of the finished week
   const line = card.locator('[data-wk-stand]');
   await expect(line.locator('[data-wk-stand-out]')).toHaveText(T('Outdoors on {n} of {m} days', { n: 3, m: 7 }));
   await expect(line.locator('[data-wk-stand-med]')).toHaveText(T('Meditation on {n} days', { n: 3 }));
+  await expect(line.locator('[data-wk-stand-rest]')).toHaveText(T('Rest on {n} days', { n: 2 }));
   if (process.env.SHOTS) {
     await page.waitForTimeout(1200);
     await card.scrollIntoViewIfNeeded();
