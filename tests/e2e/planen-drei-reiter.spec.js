@@ -34,8 +34,14 @@ test('Planen: three tabs, the other pages as chips, every address still opens it
   // every old page opens at its old address and lights its tab and its chip
   for (const [hash, tab, sub] of [['#/me/agenda', '#/week', 'agenda'], ['#/calendar', '#/inbox', 'remember'], ['#/tagebuch', '#/inbox', 'tagebuch'], ['#/me/mail', '#/inbox', 'inbox'], ['#/me/frei', '#/me/alltag', 'frei'], ['#/me/compass', '#/me/alltag', 'compass'], ['#/me/links', '#/me/alltag', 'links']]) {
     await page.goto(`./${hash}`);
-    if (hash === '#/me/mail') await expect(tabs.locator('a[aria-current]:not([data-side-sub])').first(), hash).toContainText(/Notes|Notizen/); // Mail is a line in the Inbox now: the tab «Notizen» and the chip «Eingang» stay lit
-    else await expect(tabs.locator(`a[href="${tab}"]:not([data-side-sub])`), hash).toHaveAttribute('aria-current', /page|true/);
+    if (hash === '#/me/mail') {
+      // Mail is a line in the Inbox now, a page BELOW the chip «Eingang»: the tab «Notizen» stays lit, and the page says where it lies with the path line
+      // above its title (the row of chips gives way to it since «Menü klarer», decisions/menue-namen-weg.md; it drops a moment after the page has come)
+      await expect(tabs.locator('a[aria-current]:not([data-side-sub])').first(), hash).toContainText(/Notes|Notizen/);
+      await expect(page.locator('main nav[data-pfadzeile] a[href="#/inbox"]'), hash).toBeVisible();
+      continue;
+    }
+    await expect(tabs.locator(`a[href="${tab}"]:not([data-side-sub])`), hash).toHaveAttribute('aria-current', /page|true/);
     await expect(chips.locator(`a[data-sub="${sub}"]`), hash).toHaveAttribute('aria-current', 'page');
   }
   void T;
