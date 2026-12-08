@@ -56,6 +56,10 @@ test('Ziele: without a goal the page says why it is empty and offers the next st
 
 test('Heute: the card shows the sentence and leads to the page, and it stays away without goals', async ({ page, context }) => {
   await open(page, context, '#/');
+  // an app in use: «Starte hier» of a brand-new app keeps the goal card away (Noah «1a» 07.12.2026), so this one answered the welcome window with «Tick off every day» only
+  await seed(page, 'settings', [{ key: 'firstStart', value: { choice: 'empty', at: '2026-12-07T08:00:00.000Z', ids: {}, interests: ['active'] } }]);
+  await page.reload();
+  await ready(page);
   await expect(page.locator('[data-ziele-karte]')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('[data-ziele-karte] [data-ziele-satz]')).toContainText(/Zielen? sind auf Kurs/);
   await page.locator('[data-ziele-alle]').click();

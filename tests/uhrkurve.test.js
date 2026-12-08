@@ -4,7 +4,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
 import { createDb } from '../src/lib/db.js';
 import { curveOf, curveFilter } from '../api/_lib/googledays.js';
-import { parseId, workoutOf, windowOf, cleanCurve, curveZones, loadCurve, hrefOfActId, watchHref, KEEP_CURVES, CURVE_PREFIX } from '../src/lib/flow/uhrkurve.js';
+import { parseId, workoutOf, windowOf, cleanCurve, curveZones, loadCurve, similarBefore, hrefOfActId, watchHref, KEEP_CURVES, CURVE_PREFIX } from '../src/lib/flow/uhrkurve.js';
 
 const DAY = '2026-12-01';
 const gym = { type: 'WEIGHTS', name: 'Gym', start: '18:05', end: '19:00', min: 55, hr: 112, kcal: 310 };
@@ -77,12 +77,41 @@ describe('the curve on the device', () => {
     const call = vi.fn(async () => ({ ok: true, curve, avg: 120, max: 144, n: 900, stepS: 30 }));
     const a = await loadCurve(db, DAY, gym, { call });
     expect(a).toMatchObject({ state: 'ok', kept: false, avg: 120 });
-    expect(call).toHaveBeenCalledWith('hr-curve', { params: { start: '2026-12-01T17:05:00.000Z', end: '2026-12-01T18:00:00.000Z' } });
+    expect(call).toHaveBeenCalledWith('hr-curve', { params: { start: '2026-12-01T17:05:00.000Z', end: '2026-12-01T18:00:00.000Z', tail: 180 } });
     const b = await loadCurve(db, DAY, gym, { call });
     expect(b).toMatchObject({ state: 'ok', kept: true });
     expect(call).toHaveBeenCalledTimes(1);
     await loadCurve(db, DAY, gym, { call, force: true });
     expect(call).toHaveBeenCalledTimes(2);
+  });
+  it('a curve kept before the recovery came is asked once more; when that fails it stays as it is (Noah 08.12.2026)', async () => {
+    const db = createDb(`curve-${Math.random()}`);
+    await db.meta.put({ key: CURVE_PREFIX + `${DAY}|18:05|WEIGHTS`, curve, avg: 120, max: 144, n: 900, stepS: 30, at: '2026-12-01T20:00:00.000Z' });
+    const down = vi.fn(async () => Promise.reject(Object.assign(new Error('network'), { code: 'network' })));
+    expect(await loadCurve(db, DAY, gym, { call: down })).toMatchObject({ state: 'ok', kept: true, avg: 120 });
+    expect(down).toHaveBeenCalledTimes(1);
+    const call = vi.fn(async () => ({ ok: true, curve, avg: 121, max: 150, n: 900, stepS: 30, tailS: 180, endMin: 55 }));
+    expect(await loadCurve(db, DAY, gym, { call })).toMatchObject({ state: 'ok', kept: false, avg: 121, endMin: 55, tailS: 180 });
+    expect(await loadCurve(db, DAY, gym, { call })).toMatchObject({ kept: true, endMin: 55 });
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+  it('the minutes after the end are no zone time', () => {
+    const c = cleanCurve({ curve: [[0, 100], [1, 100], [2, 150], [3, 150], [4, 175], [5, 120], [6, 110]], stepS: 60, tailS: 180, endMin: 4 });
+    expect(curveZones(c, [114, 133, 152, 171])).toEqual([120, 0, 120, 0, 60]);
+  });
+  it('the last similar workout: same kind, from half to double the length, the newest before this one', () => {
+    const e = (start, type, min) => ({ type, name: type, start, end: null, min, hr: 130 });
+    const rows = [
+      { date: '2026-11-20', exercises: [e('18:00', 'RUN', 30)] },
+      { date: '2026-11-27', exercises: [e('18:00', 'RUN', 10), e('19:00', 'BIKING', 30)] }, // too short; other kind
+      { date: '2026-12-01', exercises: [e('07:00', 'RUN', 28), e('18:05', 'RUN', 31)] },
+      { date: '2026-12-03', exercises: [e('18:00', 'RUN', 30)] }, // after
+    ];
+    const w = e('18:05', 'RUN', 32);
+    expect(similarBefore(rows, '2026-12-02', w)).toMatchObject({ date: '2026-12-01', e: { start: '18:05' } });
+    expect(similarBefore(rows, '2026-12-01', e('18:05', 'RUN', 32))).toMatchObject({ date: '2026-12-01', e: { start: '07:00' } });
+    expect(similarBefore(rows, '2026-12-02', e('18:05', 'SWIM', 30))).toBeNull();
+    expect(similarBefore([], '2026-12-02', w)).toBeNull();
   });
   it('no samples: «none», nothing kept; a failure: «error» with the code, never a throw', async () => {
     const db = createDb(`curve-${Math.random()}`);

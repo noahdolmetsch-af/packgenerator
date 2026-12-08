@@ -36,6 +36,21 @@ test('The debrief fills in colder from what came, shows it, and a tapped answer 
   await wx.getByRole('button', { name: 'Wie geplant' }).click();
   await expect(wx.getByRole('button', { name: 'Wie geplant' })).toHaveAttribute('aria-pressed', 'true');
   await expect(line).not.toContainText('Vorgeschlagen');
+  // the answer is written a moment after the tap; a reload before that cuts the write off and the suggestion comes back
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((res) => {
+            const r = indexedDB.open('pack-generator');
+            r.onsuccess = () => {
+              const q = r.result.transaction('debriefs').objectStore('debriefs').getAll();
+              q.onsuccess = () => (r.result.close(), res(q.result.some((x) => x.weather === 'planned' && x.weatherTouched === true)));
+            };
+          }),
+      ),
+    )
+    .toBe(true);
   await page.reload();
   await page.locator('details.how-fold > summary').click();
   await expect(page.getByRole('group', { name: 'Wetter' }).getByRole('button', { name: 'Wie geplant' })).toHaveAttribute('aria-pressed', 'true');

@@ -13,5 +13,8 @@ export default {
   'See a sample ›': 'Muster ansehen ›',
   'Backup from before': 'Backup von früher',
   'Import ›': 'Importieren ›',
+  'Tick off your first activity': 'Erste Aktivität abhaken',
+  'Look first?': 'Erst ansehen?',
+  'Fill with examples ›': 'Mit Beispielen füllen ›',
   'Everything else (body, up now, weather) shows up as soon as you have data.': 'Alles andere (Körper, Jetzt dran, Wetter) erscheint, sobald du Daten hast.',
 };

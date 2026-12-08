@@ -73,7 +73,7 @@ test('Ablauf Nach der Tour: finish a day ride, no km yet says so, On the way of 
   expect(errors).toEqual([]);
 });
 
-test('Ablauf Erster Start: the first bike, then the bike page leads on to step 2', async ({ page, context }) => {
+test('Ablauf Erster Start: the first bike, then the bike page leads straight on to step 2 (the new item)', async ({ page, context }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page, context);
@@ -90,12 +90,12 @@ test('Ablauf Erster Start: the first bike, then the bike page leads on to step 2
   await bike.getByRole('button', { name: T('Add|bike') }).click();
   await expect(bike).toBeHidden();
 
-  // H31: step 1 is done, the card leads on to step 2 on Today
+  // H31: step 1 is done, the card leads on to step 2; since Noah «5a» 07.12.2026 straight to the gear (not back to Today)
   const next = page.locator('[data-first-next]');
   await expect(next).toBeVisible();
   await expect(next).toContainText(T('Step 1 done: your bike is here.'));
-  await next.getByRole('link', { name: T('Continue to step 2') }).click();
-  await expect(page).toHaveURL(/#\/$/);
-  await expect(first).toBeVisible();
+  await next.getByRole('button', { name: T('Continue to step 2') }).click();
+  await expect(page).toHaveURL(/#\/gear/);
+  await expect(page.getByRole('dialog').last()).toBeVisible();
   expect(errors).toEqual([]);
 });

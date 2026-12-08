@@ -11,5 +11,8 @@ export default {
   'Step 1 done: your bike is here.': 'Schritt 1 erledigt: Dein Velo ist da.',
   'Next: your gear, then the first trip.': 'Als Nächstes: dein Material, dann die erste Tour.',
   'Continue to step 2': 'Weiter zu Schritt 2',
+  'Step 2 done: your gear is in.': 'Schritt 2 erledigt: dein Material ist da.',
+  'Next: your first trip.': 'Als Nächstes: deine erste Tour.',
+  'Continue to step 3': 'Weiter zu Schritt 3',
   '{w} in all, {b} of it in {n} bags': '{w} gesamt, davon {b} in {n} Taschen',
 };

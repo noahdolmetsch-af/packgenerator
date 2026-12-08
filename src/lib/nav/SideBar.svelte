@@ -121,8 +121,9 @@
                   <!-- «Eine Ebene» (Noah 06.12.2026): in Auswerten all pages of the lit tab stand nested here, the chips on top are gone on a computer -->
                   {@const nested = ONE_LEVEL.has(p.key) && tab === x.key && x.chips !== false && x.subs?.length > 1}
                   {#if nested}
-                    <!-- the first page has the tab's own address and name: the tab row stands for it, so no second «Woche» under «Woche» -->
-                    {@const dupe = (s) => s.href === x.href && tabLabel(p.key, s).trim() === tabLabel(p.key, x).trim()}
+                    <!-- the first page has the tab's own address: the tab row stands for it, so no second «Woche» under «Woche» (also since «Menü klarer»,
+                         Noah «1-5a» 07.12.2026, named «Diese Woche» in the chip: the row says «Woche», the list under it holds the other pages) -->
+                    {@const dupe = (s) => s.href === x.href}
                     {@const onFirst = !sub || dupe(sub)}
                     <li><a href={x.href} class:parent={!onFirst} class:cur={onFirst} aria-current={onFirst ? 'page' : 'true'} data-sub={x.subs.find(dupe)?.key}>{tabLabel(p.key, x)}</a>
                       <ul class="subs" data-side-subs={x.key}>

@@ -65,12 +65,17 @@ test('with examples: a made-up trip shows, «Beispiele entfernen» takes it away
   expect(errors).toEqual([]);
 });
 
-test('start empty: no examples, the window never comes back; «Später» asks again', async ({ page, context }) => {
+test('start empty: no examples, the window never comes back; «Später» rests for three days', async ({ page, context }) => {
   const errors = await open(page, context);
   await expect(win(page)).toBeVisible();
   await win(page).locator('[data-choice="later"]').click();
   await expect(win(page)).toBeHidden();
   await backDone(page);
+  // Noah «3a» 07.12.2026: «Später» no longer asks at every start; three calendar days later it asks again (tests/e2e/erster-einstieg.spec.js)
+  await page.reload();
+  await expect(page.locator('html[data-ready="1"]')).toBeAttached();
+  await expect(win(page)).toHaveCount(0);
+  await page.evaluate(() => localStorage.removeItem('firstStart.later'));
   await page.reload();
   await expect(win(page)).toBeVisible();
   await win(page).locator('[data-choice="empty"]').click();

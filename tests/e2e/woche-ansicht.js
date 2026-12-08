@@ -20,7 +20,17 @@ export async function openMenu(page, id) {
   await expect(sheet).toBeVisible();
   return sheet;
 }
-export const closeMenu = (page) => page.locator('[data-unit-menu] .vd-foot .btn').click();
+/**
+ * Closes a window of this page with its main button and waits until it is really gone: out of the DOM and with its step out of the history
+ * (backclose.js steps back a moment after). A next address or a reload before that is undone by the step (the page stood on Training again,
+ * the reload was aborted), and a count of the window read right after would still see the closing one.
+ */
+async function closeWindow(page, sheet) {
+  await page.locator(`${sheet} .vd-foot .btn`).click();
+  await expect(page.locator(sheet)).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
+}
+export const closeMenu = (page) => closeWindow(page, '[data-unit-menu]');
 
 /** «Details» of the card «Diese Woche»: opens once. */
 export async function openDetails(page) {
@@ -33,7 +43,7 @@ export async function toggleKind(page, key) {
   if (!(await page.locator('[data-kind-sheet]').count())) await page.locator('[data-wm-open]').click();
   await page.locator(`[data-kind-sheet] [data-wm-mode="${key}"]`).click();
 }
-export const closeKind = (page) => page.locator('[data-kind-sheet] .vd-foot .btn').click();
+export const closeKind = (page) => closeWindow(page, '[data-kind-sheet]');
 
 /** The seven days of the week list and the day (0 = Monday) of a week that starts on `monday` (ISO). */
 export const dayRows = (page) => page.locator('[data-section="week-plan"] li[data-day]');

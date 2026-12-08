@@ -83,6 +83,8 @@
   import { stepOf, lastEvening, notBegun } from '../lib/phase.js';
   import { quickDebrief, templateOffer, templateName, nextTrip, learningsFor } from '../lib/debrief.js';
   import StartHier from '../lib/home/StartHier.svelte';
+  import { FIRST_KEY, fillExamples, interestsOf, wantsTours } from '../lib/firststart.js'; // «Starte hier»: what was picked in the welcome window, and «Fill with examples»
+  import { sayExamples } from '../lib/firststart/meldung.js';
   import { health } from '../lib/health/client.svelte.js'; // connected Fitbit: the body tile also stands on an empty device (its line says why there is no value)
   import { openNew, openNote, openTrip, openPrep, addItem, wantBike, take, dayRide, openData } from '../lib/nav.js';
   import { todayFocus, openDebrief, endedOn } from '../lib/today.js';
@@ -200,7 +202,7 @@
     { key: 'bl', label: t('Your balance'), sel: '#bl-h' },
   ];
   const NEWS_OFF_KEY = 'homeNewsOff'; // P6 H1: «New» on top taken away for this version
-  const SKEYS = [DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
+  const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
   const setQ = liveQuery(async () => {
     const rows = await db.settings.bulkGet(SKEYS);
     return Object.fromEntries(SKEYS.map((k, i) => [k, rows[i]?.value ?? null]));
@@ -518,6 +520,11 @@
   // (body, Aktiv, week, balance) comes as soon as there is a first bike, item or trip. «Show everything» keeps it on.
   // A wall you arranged yourself (stored in WALL_KEY) counts as «show everything»: your own tiles never hide.
   let wallAnyway = $state(false);
+  /** «Erst ansehen? Mit Beispielen füllen» (Noah «3a» 07.12.2026): the examples from «Starte hier» */
+  async function fillFirst() {
+    const value = await fillExamples(db, today, interestsOf(S[FIRST_KEY]?.interests));
+    sayExamples(value);
+  }
   const emptyDevice = $derived(showFirst && !steps.bike && !steps.gear && !steps.trip && !wallAnyway && !editing && !S[WALL_KEY]);
   // Rule 11: «Dein Körper heute» stays on top and what is due today never hides, also on an empty device
   // «VO2max auf Heute» (28.10.2026): it shows only with a value, so it stays like the body
@@ -1199,6 +1206,9 @@
     runFn,
     get seriesParty() { return seriesParty; },
     get showFirst() { return showFirst; },
+    // «Starte hier» stands under the greeting and the idea row and goal card wait (Noah «1a» 07.12.2026): only for someone who came for trips and gear;
+    // whoever picked only «Tick off every day» in the welcome window keeps them (their «Starte hier» never ends with a first trip)
+    get firstQuiet() { return showFirst && wantsTours(S[FIRST_KEY]?.interests); },
     get shown() { return shown; },
     get shownWall() { return shownWall; },
     stepHere,
@@ -1233,6 +1243,9 @@
 <!-- v0.94.0 «Kachel-Wand»: what each tile shows (lib/home/tiles.js) is the component Kacheln (lib/home/heute); the trip card and «Up now» are still drawn here -->
 <!-- «Kachel-Wand»: what each tile shows is the component Kacheln (lib/home/heute); the trip card and «Up now» are components of their own too -->
 {#snippet tileS(x)}<Kacheln {x} />{/snippet}
+<!-- «Starte hier» (Noah 23.11.2026 «1-5a», V2): a new user: one main button, the three steps as a line, the tour, the sample race and a backup as quiet lines.
+     Noah «1a» 07.12.2026: it stands in the greeting band, directly under the chips, while the app is new (the idea and the goal cards wait: ZieleKarte, IdeenZeileBlock) -->
+{#snippet startHier()}<StartHier {steps} focus={S[FIRST_KEY]?.interests ?? null} canFill={S[FIRST_KEY]?.choice !== 'examples'} onbike={wantBike} onitem={() => addItem()} ontrip={() => openNew('list')} ondata={openData} ontour={startStaerken} onfill={fillFirst} />{/snippet}
 
 <div class="home">
   <PullRefresh />
@@ -1242,11 +1255,9 @@
   {#if ops.heutebild && !editing && bild && !bildInCard}<HeuteBild trip={bildTrip} line={bild} mood={moodOf(now.getHours(), wx?.dry === false)} weather="" href={stepHere(bildTrip).href} onopen={() => openTrip(bildTrip.id)} />{/if}
   <!-- «Heute neu» A (Noah «5b»): «New in …», the tip of the week and «Connect Strava» live under Ich only -->
   <!-- HG1 2a: the greeting always first on Today, the evening before a trip too; the Vorabend line follows -->
-  <Gruss />
+  <Gruss first={showFirst ? startHier : null} />
   <!-- the rows under the greeting (photo, «Weitermachen», due today, bag, week review, new today, Gemeinden, adventure) are blocks of their own: lib/home/heute/bausteine, place «unter-gruss» -->
   <Bausteine slot="unter-gruss" />
-  <!-- «Starte hier» (Noah 23.11.2026 «1-5a», V2): a new user: one main button, the three steps as a line, the tour, the sample race and a backup as quiet lines -->
-  {#if showFirst}<StartHier {steps} onbike={wantBike} onitem={() => addItem()} ontrip={() => openNew('list')} ondata={openData} ontour={startStaerken} />{/if}
 
   {#if editing}<AnpassenLeiste />{/if}
   <Bausteine slot="vor-abfrage" />

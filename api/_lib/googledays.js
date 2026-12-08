@@ -296,32 +296,42 @@ export const curveFilter = (fromIso, toIso) => `heart_rate.sample_time.physical_
  * workout has at most `max` points. Nothing is invented: a stretch without a sample gets no point. A sample outside 30–240 is dropped as a
  * wrong reading. → { curve, n (samples used), avg, max } or null without a sample.
  */
-export function curveOf(points = [], startIso, endIso, max = CURVE_POINTS) {
+export function curveOf(points = [], startIso, endIso, max = CURVE_POINTS, tailS = 0) {
   const t0 = Date.parse(startIso);
   const t1 = Date.parse(endIso);
   if (!Number.isFinite(t0) || !Number.isFinite(t1) || t1 <= t0) return null;
+  // «Erholung am Ende» (Noah 08.12.2026): with tailS the samples of the minutes AFTER the end come too (at most 5 minutes), as their own points;
+  // the average, the highest value and the count are the workout's own.
+  const tail = Math.min(300, Math.max(0, Math.round(Number(tailS)) || 0)) * 1000;
   const samples = [];
+  const after = [];
   for (const p of points ?? []) {
     const h = p?.heartRate ?? p?.heart_rate;
     const at = Date.parse(h?.sampleTime?.physicalTime ?? '');
     const bpm = num(h?.beatsPerMinute);
-    if (!Number.isFinite(at) || at < t0 || at >= t1 || bpm === null || bpm < 30 || bpm > 240) continue;
-    samples.push([at, bpm]);
+    if (!Number.isFinite(at) || at < t0 || at >= t1 + tail || bpm === null || bpm < 30 || bpm > 240) continue;
+    (at < t1 ? samples : after).push([at, bpm]);
   }
   if (!samples.length) return null;
   samples.sort((a, b) => a[0] - b[0]);
   const step = Math.max(10_000, Math.ceil((t1 - t0) / Math.max(2, max) / 1000) * 1000);
-  const buckets = new Map();
-  for (const [at, bpm] of samples) {
-    const k = Math.floor((at - t0) / step);
-    const b = buckets.get(k) ?? { sum: 0, n: 0 };
-    b.sum += bpm;
-    b.n += 1;
-    buckets.set(k, b);
-  }
-  const curve = [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([k, b]) => [Math.round(((k * step + step / 2) / 60_000) * 10) / 10, Math.round(b.sum / b.n)]);
+  const bucket = (list, from) => {
+    const buckets = new Map();
+    for (const [at, bpm] of list) {
+      const k = Math.floor((at - from) / step);
+      const b = buckets.get(k) ?? { sum: 0, n: 0 };
+      b.sum += bpm;
+      b.n += 1;
+      buckets.set(k, b);
+    }
+    return [...buckets.entries()].sort((a, b) => a[0] - b[0]);
+  };
+  const minute = (ms) => Math.round((ms / 60_000) * 10) / 10;
+  const curve = bucket(samples, t0).map(([k, b]) => [minute(k * step + step / 2), Math.round(b.sum / b.n)]);
+  const endMin = minute(t1 - t0);
+  if (tail) for (const [k, b] of bucket(after, t1)) curve.push([minute(t1 - t0 + k * step + step / 2), Math.round(b.sum / b.n)]);
   const all = samples.map((x) => x[1]);
-  return { curve, stepS: step / 1000, n: samples.length, avg: Math.round(all.reduce((a, b) => a + b, 0) / all.length), max: Math.max(...all) };
+  return { curve, stepS: step / 1000, n: samples.length, avg: Math.round(all.reduce((a, b) => a + b, 0) / all.length), max: Math.max(...all), ...(tail ? { tailS: tail / 1000, endMin } : {}) };
 }
 
 /** The list filters for the daily summaries and the nights that ended in from..to. */
