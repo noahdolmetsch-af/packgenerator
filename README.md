@@ -1,5 +1,10 @@
 # Pack Generator
 
+**Leitsatz** (Noah 08.12.2026 21:06, «1a 2a und alle 1-4»; `docs/decisions/leitsatz.md`):
+
+> «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
+
+
 Personal tour-preparation app: gear inventory, explicit material decisions, a calm packing list and post-trip debriefs. Installable web app (PWA) for desktop and Android, works offline.
 
 - App: https://noahdolmetsch-af.github.io/packgenerator/

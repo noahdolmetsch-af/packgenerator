@@ -1,5 +1,11 @@
 # Leitfaden: aktuelle Vision (Noah, 23.11.2026)
 
+**Leitsatz** (Noah 08.12.2026 21:06, «1a 2a und alle 1-4»; `docs/decisions/leitsatz.md`):
+
+> «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
+
+Der Leitsatz steht über dem Grundsatz von 23.11.2026 und ersetzt ihn nicht; beide gelten.
+
 Soll helfen, unser Vorhaben darauf abzustimmen.
 
 Dieser Leitfaden ergänzt die zwei Ziele Klarheit und Auffindbarkeit. Er ersetzt keine Regel in `CLAUDE.md`.
