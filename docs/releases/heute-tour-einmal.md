@@ -1,6 +1,6 @@
 # Eine laufende Tour steht nur einmal auf Heute
 
-PR #<Nummer> · 08.12.2026 · Auftrag: Noah «3a» (impeccable-Test Heute; Thread «Heute «Diese Woche» gleich zählen»)
+PR #2229 · 08.12.2026 · Auftrag: Noah «3a» (impeccable-Test Heute; Thread «Heute «Diese Woche» gleich zählen»)
 
 ## Was ist neu
 - Eine laufende oder anstehende Tour stand bis zu viermal auf Heute (Meine Tour, Jetzt dran, «Heute laut Plan», «Morgen:»). Jetzt nennt nur «Meine Tour» sie. «Diese Woche» zeigt eine Zeile «1 Tour heute · 1 Tour morgen ›» mit Link zu Touren; «Jetzt dran» sagt bei einer zweiten Tour am selben Tag «Noch 1 Tour heute.» mit dem Link «Touren öffnen».
