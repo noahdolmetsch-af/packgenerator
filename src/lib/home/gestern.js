@@ -69,8 +69,12 @@ const usualOf = (by, yday) => {
   return xs.length >= MIN_DAYS ? round(median(xs)) : null;
 };
 
-/** The three numbers: active minutes (all ticked sessions), time in zone 2 (pulse, from the activities) and active zone minutes (Fitbit). */
-export function numbers({ yday, units, activities, health, bounds }) {
+/**
+ * The three numbers: the sleep of last night (instead of the active minutes, Noah 08.12.2026 «A»: the active zone minutes say the movement, the sleep is the other side of it;
+ * the active minutes stay in Auswerten), time in zone 2 (pulse, from the activities) and active zone minutes (Fitbit). `body` is bodyToday(): its sleep carries the usual of the
+ * 12 months, the one calculation of auswerten/normal.js, the same as the line «HFV heute … üblich» uses.
+ */
+export function numbers({ yday, units, activities, health, bounds, body = null }) {
   const unitsBy = perDay(units);
   const healthBy = new Map(health.filter((h) => h?.date).map((h) => [h.date, h]));
   const zone2 = (d) => {
@@ -78,11 +82,10 @@ export function numbers({ yday, units, activities, health, bounds }) {
     const z = zonesWeek(activities, d, d, bounds);
     return z ? Math.round(z.secs[1] / 60) : null;
   };
-  const here = unitsBy.get(yday);
   const azm = fin(healthBy.get(yday)?.azm);
   const z2 = zone2(yday);
   return [
-    { key: 'active', value: here?.min > 0 ? here.min : null, ca: here?.ca || 0, usual: usualOf((d) => unitsBy.get(d)?.min, yday) },
+    { key: 'sleep', value: body?.sleep?.asleepMin > 0 ? body.sleep.asleepMin : null, usual: body?.sleep?.usual ?? null },
     // why there is no value: no pulse zones set up, or no recording with a pulse that day (Noah 30.11.2026 «4a»)
     { key: 'zone2', value: z2, usual: usualOf(zone2, yday), why: z2 == null ? (bounds ? 'pulse' : 'zones') : null },
     { key: 'azm', value: azm, usual: usualOf((d) => fin(healthBy.get(d)?.azm), yday) },
@@ -259,7 +262,7 @@ export function gestern({ today, units = [], activities = [], health = [], bound
   const body = bodyToday({ today, health });
   const out = outdoorYesterday({ yday, today, outdoor, activities, health, units, nameOf });
   const g = groups({ yday, units, nameOf });
-  const nums = numbers({ yday, units, activities, health, bounds });
+  const nums = numbers({ yday, units, activities, health, bounds, body });
   const any = nums.some((n) => n.value != null) || g.sport.n + g.rest.n > 0 || !!out;
   return {
     day: yday,
