@@ -118,7 +118,7 @@ test('SN3 Bausteine: grouped sections of rows, «Prüfen» and «Neuer Baustein�
   const errors = await load(page, context, TPL);
   await page.goto('./#/blocks');
   await openGroups(page);
-  await expect(page.getByRole('heading', { level: 1, name: T('Building blocks') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Take along|tab') })).toBeVisible();
   // v0.154.0 «Bausteine mehr»: the groups of the Gesamtliste
   for (const name of [T('Overnight|group'), T('On every ride'), T('Depending on the situation'), T('Bathing|group'), T('To add')]) await expect(page.getByRole('region', { name })).toBeVisible();
   expect(await page.locator('details.edit > summary.srow').count()).toBeGreaterThanOrEqual(5);

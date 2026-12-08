@@ -19,7 +19,8 @@
   import { actName } from '../flow/ui.svelte.js';
   import { MOOD_Q, dayValues } from '../weekreview.js';
   import { OUTDOOR_KEY } from '../outdoor.js';
-  import { PLAN_KEY, planOf, shiftDay, hmm, zonesOf, ownOf, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY } from '../training.js';
+  import { PLAN_KEY, planOf, shiftDay, zonesOf, ownOf, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { MERKEN_KEY, updateTodo } from '../merkendb.js';
   import { GB_KEY } from '../gipfelbuch.js';
     import { decodePolyline } from '../spur/polyline.js';
@@ -98,7 +99,7 @@
 
   const NAME = { active: 'Active minutes|gk', zone2: 'Time in zone 2', azm: 'Active zone minutes|metric' };
   const min = (n) => t('{n} min|gk', { n: num(n) });
-  const std = (n) => t('{h} h|gk', { h: hmm(n * 60) });
+  const std = (n) => t('{h} h|gk', { h: dauerSek(n * 60) });
   const dur = (n) => (n >= 90 ? std(n) : min(n));
   const dayName = $derived(
     model ? new Date(`${model.day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '',
@@ -150,8 +151,8 @@
       const d = Math.abs(i.diff);
       const more = i.high ? t('more movement than usual') : t('less movement than usual');
       return i.diff > 0
-        ? t('After days with {what} you sleep {d} min longer on average. This night: {h} h.', { what: more, d: num(d), h: hmm(i.nowMin * 60) })
-        : t('After days with {what} you sleep {d} min shorter on average. This night: {h} h.', { what: more, d: num(d), h: hmm(i.nowMin * 60) });
+        ? t('After days with {what} you sleep {d} min longer on average. This night: {h} h.', { what: more, d: num(d), h: dauerSek(i.nowMin * 60) })
+        : t('After days with {what} you sleep {d} min shorter on average. This night: {h} h.', { what: more, d: num(d), h: dauerSek(i.nowMin * 60) });
     }
     return i.level === 'strong'
       ? t('Yesterday was a stronger day than usual: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) })
@@ -173,7 +174,7 @@
     const p = model?.plan;
     if (!p) return '';
     const kind = p.kind === 'hard' ? t('hard|plan') : p.kind === 'medium' ? t('medium|plan') : t('easy|plan');
-    const base = t('Planned {a} h {kind}, done {b} h.', { a: hmm(p.plannedMin * 60), kind, b: hmm(p.doneMin * 60) });
+    const base = t('Planned {a} h {kind}, done {b} h.', { a: dauerSek(p.plannedMin * 60), kind, b: dauerSek(p.doneMin * 60) });
     return p.hardMin > 0 ? `${base} ${t('Of it {m} min hard.', { m: num(p.hardMin) })}` : base;
   });
 
@@ -249,7 +250,7 @@
         <p class="when2">{t('Yesterday → today')}</p>
         {#if model.today?.hrv}<p class="ln" data-gk-hrv>{t('HRV today {v} ms', { v: num(model.today.hrv.value) })}{#if model.today.hrv.usual}{' · '}{t('usual {v}', { v: num(model.today.hrv.usual) })}{/if}{#if model.today?.rhr}{' · '}{t('resting pulse {v}', { v: num(model.today.rhr.value) })}{/if}</p>{/if}
         {#if model.today?.sleep}
-          <p class="ln" data-gk-sleep>{t('Night after: {h} h', { h: hmm(model.today.sleep.asleepMin * 60) })}{#if model.today.sleep.deepMin}{' · '}{t('deep sleep {m} min', { m: num(model.today.sleep.deepMin) })}{/if}{#if model.today.sleep.start}{' · '}{t('asleep at {t}', { t: model.today.sleep.start })}{/if}</p>
+          <p class="ln" data-gk-sleep>{t('Night after: {h} h', { h: dauerSek(model.today.sleep.asleepMin * 60) })}{#if model.today.sleep.deepMin}{' · '}{t('deep sleep {m} min', { m: num(model.today.sleep.deepMin) })}{/if}{#if model.today.sleep.start}{' · '}{t('asleep at {t}', { t: model.today.sleep.start })}{/if}</p>
         {/if}
         {#if model.feel}
           <p class="ln" data-gk-feel>{t('Your feeling yesterday: {v} of 5.', { v: num(model.feel.value) })}{#if model.feel.fits === 'fits'}{' '}{t('It fits the body values.')}{:else if model.feel.fits === 'differs'}{' '}{t('It differs from the body values.')}{/if}</p>

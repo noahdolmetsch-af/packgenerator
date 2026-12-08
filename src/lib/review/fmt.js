@@ -5,6 +5,7 @@ import { t, tn, num, locale } from '../i18n.svelte.js';
 import { hm } from '../gpx.js';
 import { formatWeight } from '../gear.js';
 import { dhms } from '../touren/strava/fmt.js';
+import { dauer } from '../dauer.js';
 
 export const DASH = '–';
 const known = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -17,11 +18,11 @@ export const n1 = (v) => (known(v) ? Number(v).toLocaleString(locale(), { minimu
 export const hours = (v) => (known(v) && v > 0 ? hm(v) : DASH);
 /**
  * The riding time of a ride or trip, one format everywhere (Noah 21.10.2026 «fahrtzeit wird aktuell in m geliefert.
- * dringend korrigieren auf geeignetes format (auch bei mehrtägigen touren)»): under a day «2:58 h» (with the unit,
- * so it never reads as minutes), from 24 hours on dd:hh:mm:ss as the elapsed time and the pauses («01:02:15:00»).
+ * dringend korrigieren auf geeignetes format (auch bei mehrtägigen touren)»): under a day «2 h 58» (with the unit,
+ * so it never reads as minutes; Noah «2a» 07.12.2026: «7 h 05» / «34 min», src/lib/dauer.js), from 24 hours on dd:hh:mm:ss as the elapsed time and the pauses («01:02:15:00»).
  * h: hours. rideTimeS takes seconds.
  */
-export const rideTime = (h) => (!known(h) || h <= 0 ? DASH : h >= 24 ? dhms(h * 3600) : `${hm(h)} h`);
+export const rideTime = (h) => (!known(h) || h <= 0 ? DASH : h >= 24 ? dhms(h * 3600) : dauer(h * 60));
 export const rideTimeS = (s) => (known(s) && s > 0 ? rideTime(s / 3600) : DASH);
 /** The elapsed or total time: dd:hh:mm:ss (Noah 21.10.2026). h: hours; elapsedS takes seconds. */
 export const elapsed = (h) => (known(h) && h > 0 ? dhms(h * 3600) : DASH);

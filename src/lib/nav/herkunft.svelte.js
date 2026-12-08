@@ -21,6 +21,15 @@ const placeOfKey = (key) => ALL_PLACES.find((x) => x.key === key);
 export const backCrumbsOf = (crumbs) =>
   backCrumbs(crumbs, weg.prev, weg.now, (key) => (placeOfKey(key) ? placeLabel(placeOfKey(key)) : null), (key) => placeOfKey(key)?.href ?? null);
 
+/**
+ * «Menü klarer machen» (Noah «1a 2a 3a 4a» 07.12.2026, Punkt 2): the path line always shows the fixed place («Touren › Weg zum Ziel»); where you came from
+ * is a separate «‹ Zurück zu Heute» in front of it. { label, href } when the page of a one-step path was opened from another place, else null.
+ */
+export function backOriginOf(steps) {
+  const out = backCrumbsOf(steps);
+  return out !== steps && out?.[0]?.href ? { label: out[0].label, href: out[0].href } : null;
+}
+
 /** Called on every address change (App.svelte). */
 export function noteHashMove(from, to) {
   weg.prev = prevMove(weg.prev, from, to);

@@ -43,7 +43,7 @@ test('TR5/TR5b: power, load, power curve and the analyses on one activity', asyn
 
   // TR5: every value from Strava; the power values are no longer here with a power meter
   const values = page.locator('[data-section="values"]');
-  await expect(values.locator('[data-val="moving"]')).toContainText('1:36');
+  await expect(values.locator('[data-val="moving"]')).toContainText('1 h 36');
   await expect(values.locator('[data-val="moving"]')).toContainText('Dauer in Bewegung');
   await expect(values.locator('[data-val="elapsed"] b')).toHaveText('1:42:00'); // under a day: h:mm:ss, no leading days (Fund 9)
   await expect(values.locator('[data-val="elapsed"]')).toContainText('Zeit verstrichen');
@@ -81,7 +81,7 @@ test('TR5/TR5b: power, load, power curve and the analyses on one activity', asyn
   await expect(load.locator('[data-load="effort"]')).toContainText('Relative Effort (Strava, aus dem Puls)');
   const pl = powerLoad({ wNorm: 211, movingS: 5760 }, FTP);
   await expect(load.locator('[data-load="power"]')).toContainText(String(pl.load));
-  await expect(load.locator('[data-load="power"]')).toContainText(`TSS aus Leistung (IF ${pl.intensity.toFixed(2)} · 1:36 h)`);
+  await expect(load.locator('[data-load="power"]')).toContainText(`TSS aus Leistung (IF ${pl.intensity.toFixed(2)} · 1 h 36)`);
   const curve = page.locator('[data-section="power-curve"]');
   await expect(curve.locator('[data-plot]')).toHaveAttribute('aria-label', 'Leistungskurve: 5 s 584 W, 1 Min 402 W, 5 Min 296 W, 20 Min 248 W, 60 Min 214 W');
   await expect(curve.locator('[data-line="best"]')).toHaveCount(1);

@@ -63,7 +63,7 @@ describe('W1 five numbers', () => {
     expect(weekFive({ ...data, flowActs: [] }, MON, TODAY).map((f) => f.key)).toEqual(['hours', 'km', 'hm', 'n']);
   });
   it('a change as people read it, neutral', () => {
-    expect(diffText(4800, { seconds: true })).toBe('+1:20');
+    expect(diffText(4800, { seconds: true })).toBe('+1 h 20');
     expect(diffText(-12, { fmt: (x) => `${x}` })).toBe('−12');
     expect(diffText(0)).toBe('±0');
   });

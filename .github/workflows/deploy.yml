@@ -28,8 +28,11 @@
 # Noah 05.12.2026 17:34 «lass uns das machen» (thread «App doppelt so schnell machen»): when a green PR is brought up to the
 # latest main with a real push, «e2e (phone)» runs again only the specs that load a file main changed since (scripts/ci-scope.mjs,
 # afterUpdate): the scope step gets the old and the new head of the push and asks GitHub whether «e2e (phone)» was green on the old one
-# (checks: read). It is OFF until the repository variable PRUEFUNG_NACH_UPDATE is set to «an» (Noah 05.12.2026 «2a»: only when the night run
-# is green again; the Wackel-Tests thread names the day). Not a pure update, not green before, a Schwer PR, or something heavy from main: the selection as before.
+# (checks: read). Not a pure update, not green before, a Schwer PR, or something heavy from main: the selection as before.
+# Noah «1a» 07.12.2026 (thread «App doppelt so schnell machen», card «Kurze Prüfung für kleine PRs»): this is ON by default now; the condition «only when the
+# night run is green again» (Noah «2a» 05.12.2026) is lifted. The repository variable PRUEFUNG_NACH_UPDATE set to «aus» switches it off again.
+# Also Noah «1a» 07.12.2026: a PR that is not Schwer runs at most about 60 phone specs (scripts/ci-scope.mjs, SMALL_MAX): the Kern, its own specs,
+# the specs that import the changed files and the nearest others; the night run (volle-pruefung.yml) still runs every spec on main.
 # Noah 06.12.2026 «a und b» (thread «App doppelt so schnell machen», 17 Läufe in der Warteschlange): (a) a push to a PR replaces its old check
 # ALSO for the phone parts that the label «ok» or «voll» had started (they sat in a group of their own and ran on for the old head):
 # every phone part has its own group per PR and shard (job concurrency below), the newer one cancels the older one; main and the night
@@ -115,7 +118,7 @@ jobs:
       - id: scope
         run: |
           git fetch --no-tags origin ${{ github.base_ref }}
-          node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} ${{ github.event.action == 'synchronize' && vars.PRUEFUNG_NACH_UPDATE == 'an' && format('--before={0} --after={1}', github.event.before, github.event.after) || '' }} | tee -a "$GITHUB_OUTPUT"
+          node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} ${{ github.event.action == 'synchronize' && vars.PRUEFUNG_NACH_UPDATE != 'aus' && format('--before={0} --after={1}', github.event.before, github.event.after) || '' }} | tee -a "$GITHUB_OUTPUT"
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # the parts that start: all five for «all», as many as the specs need for «specs»; one (never started) for «none»

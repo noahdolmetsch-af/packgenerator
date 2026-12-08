@@ -25,7 +25,7 @@ test('Meditation aus der App hakt «Meditation» in der Woche ab, ein weggenomme
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
 
   // before: the habit of Tuesday is open
   await page.goto('./#/flow/training');

@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../lib/dauer.js';
   /**
    * «Tour» (Noah 19.10.2026 21:05 «1a 2 beides 3b 4 beides 5a»): the page of one finished tour, #/tour/<key>,
    * the same for a Strava activity, several activities joined into one tour and a trip of the Packmodus
@@ -154,7 +155,7 @@
   const easyPct = $derived(parts ? parts[0].pct + parts[1].pct : null);
   // in «Alles auf einer Seite» the key figures stand large in the Übersicht; Werte shows the rest
   const onTop = (f) => opts.mode === 'all' && opts.kpis.includes(f);
-  const zmin = (m) => (m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h` : t('{n} min', { n: m }));
+  const zmin = (m) => dauer(m);
   const kindName = $derived(row ? t(KIND_NAMES[row.kind] ?? 'Other|kind') : '');
   const sub = $derived(row ? [dates(row.day, row.endDay ?? row.day), kindName, row.bikeId && bikeName[row.bikeId] ? bikeName[row.bikeId] : '', row.n > 1 ? tn(row.n, '{n} activity', '{n} activities') : ''].filter(Boolean).join(' · ') : '');
 

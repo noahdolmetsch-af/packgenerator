@@ -88,7 +88,7 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
 
   // the hours are the Aktiv minutes (45 + 20 min), not 0:00; the change names the same days
   const five = main.locator('[data-wr="five"]');
-  await expect(five.locator('[data-five="hours"]')).toContainText('1:05');
+  await expect(five.locator('[data-five="hours"]')).toContainText('1 h 05');
   await expect(five.locator('[data-five="n"]')).toContainText('2');
   await expect(five).toContainText(T('Change against the same days of the week before.'));
 
@@ -151,7 +151,7 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   await expect(mine.locator('[data-mine="meditation"]')).toContainText('25 min');
   await expect(mine.locator('[data-mine="tours"]')).toContainText('Seenrunde');
   const phases = main.locator('[data-wr="phases"]');
-  await expect(phases.locator('[data-phase="deep"]')).toContainText('1:10');
+  await expect(phases.locator('[data-phase="deep"]')).toContainText('1 h 10');
   await expect(phases.locator('[data-phase="rem"]')).toBeVisible();
   await mine.locator('[data-tile-detail="weight"]').click();
   await expect(page.locator('[data-wd-week]')).toHaveCount(8);
@@ -161,7 +161,7 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   // older weeks: the five numbers of the 8 weeks before, a week opens, the course of the hours
   const older = main.locator('[data-wr="older"]');
   await expect(older.locator('[data-older]')).toHaveCount(8);
-  await expect(older.locator('[data-older="2026-10-19"]')).toContainText('3:45');
+  await expect(older.locator('[data-older="2026-10-19"]')).toContainText('3 h 45');
   await older.locator('[data-older="2026-10-19"] [data-older-open]').click();
   await expect(page).toHaveURL(/#\/auswerten\/woche\?w=2026-10-19$/);
   await page.goBack();

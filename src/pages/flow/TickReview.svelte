@@ -54,7 +54,7 @@
 <div class="ta">
   <header class="ph">
     <Crumb path={[{ href: '#/auswerten', label: t('Analysis|place') }]} here={t('Answers evaluated|tab')} />
-    <PageHead title={t('Your answers evaluated')} sub={t('your answers to the check questions · only to look at, nothing is rated')} />
+    <PageHead title={t('Answers evaluated|tab')} sub={t('your answers to the check questions · only to look at, nothing is rated')} />
   </header>
 
   {#if hist === undefined}

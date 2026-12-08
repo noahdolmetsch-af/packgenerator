@@ -15,8 +15,8 @@ const MONDAY = '2026-11-16T08:00:00+01:00';
 const act = (id, day, movingS, km, hm) => ({ id: `test_wk_${id}`, day, kind: 'bike', name: 'Test ride', movingS, km, hm, hist: null });
 const rows = {
   activities: [
-    act('a', '2026-11-09', 7200, 60, 400), act('b', '2026-11-11', 5400, 45, 300), act('c', '2026-11-13', 7200, 37, 200), // this week: 5:30 h, 142 km
-    act('d', '2026-11-02', 3600, 80, 500), act('e', '2026-11-04', 3600, 62, 300), // the week before: 2:00 h, 142 km
+    act('a', '2026-11-09', 7200, 60, 400), act('b', '2026-11-11', 5400, 45, 300), act('c', '2026-11-13', 7200, 37, 200), // this week: 5 h 30, 142 km
+    act('d', '2026-11-02', 3600, 80, 500), act('e', '2026-11-04', 3600, 62, 300), // the week before: 2 h, 142 km
   ],
 };
 const settings = [{ key: 'week.items', value: [
@@ -44,7 +44,7 @@ test('on Sunday evening Heute shows the week in three numbers and what slides to
   await expect(card).toContainText(T('Your week in three numbers'));
   await expect(card.locator('[data-wk-num]')).toHaveCount(3);
   await expect(card.locator('[data-wk-num="km"]')).toContainText('142');
-  await expect(card.locator('[data-wk-num="hours"]')).toContainText('5:30');
+  await expect(card.locator('[data-wk-num="hours"]')).toContainText('5 h 30');
   await expect(card.locator('[data-wk-open]')).toContainText('2');
   // «New in the app» (Noah 21.11.2026 «4a»): the changes of 9.–15. November, with the way to «What is new»
   const changes = WHATS_NEW.filter((e) => e.date >= '2026-11-09' && e.date <= '2026-11-15').length;
