@@ -208,6 +208,27 @@
       bottom: 16px;
     }
   }
+  /* Browser-Rundgang 07.12.2026 (Punkt 6, Noah «ja»): on a phone the pill (about 125 px wide) lay over the text of every page, so it is a
+     round icon button at the right edge, 44 px, half see-through at rest. The name stays for screen readers (aria-label). */
+  @media (max-width: 719px) {
+    .imp-btn {
+      left: auto;
+      right: max(8px, env(safe-area-inset-right));
+      width: var(--tap-sq, 44px);
+      min-width: 44px;
+      justify-content: center;
+      padding: 0;
+      opacity: 0.8;
+    }
+    .imp-btn span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
   .imp-bar {
     position: fixed;
     z-index: 60;
