@@ -71,7 +71,7 @@ test('a trip page: light head with «‹ Touren», numbered steps, the next step
     await expect(side.locator('[data-side-tour-back]')).toHaveText(T('All trips'));
     await expect(side.locator('[data-side-tour-name]')).toHaveText(trip.title);
     await expect(side.locator('[data-side-step]')).toHaveCount(5);
-    await expect(side.locator('[data-side-step="plan"]')).toHaveAttribute('aria-current', 'page');
+    await expect(side.locator('[data-side-step="plan"]')).toHaveAttribute('aria-current', 'step');
     await expect(side.locator('[data-side-step="analysis"]')).toHaveText(T(BAR.analysis));
     await expect(bar.getByRole('link', { name: T('Back to Trips') })).toBeVisible();
     // the main button is the last thing on the right

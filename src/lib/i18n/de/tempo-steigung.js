@@ -18,7 +18,7 @@ export default {
   'So the slope guess fits your rides better.': 'Die Schätzung nach Steigung passt also besser zu deinen Fahrten.',
   'So here the slope guess is no better. The riding time stays with your rule.': 'Hier ist die Schätzung nach Steigung also nicht besser. Die Fahrzeit bleibt bei deiner Regel.',
   'The test comes with 3 more rides: it needs rides to leave out and rides to learn from.': 'Die Probe kommt mit 3 weiteren Fahrten: Sie braucht Fahrten zum Weglassen und Fahrten zum Lernen.',
-  'Your next trips, guessed both ways': 'Deine nächsten Touren, auf beide Arten geschätzt',
+  'Your next trips, side by side': 'Deine nächsten Touren im Vergleich',
   'by slope {a} · your rule {b}': 'nach Steigung {a} · deine Regel {b}',
   'The curve needs {n} more ride with its slopes: {have} of {min} so far.': 'Die Kurve braucht noch {n} Fahrt mit ihren Steigungen: bisher {have} von {min}.',
   'The curve needs {n} more rides with their slopes: {have} of {min} so far.': 'Die Kurve braucht noch {n} Fahrten mit ihren Steigungen: bisher {have} von {min}.',
@@ -32,4 +32,11 @@ export default {
   '{n} files match no ride in «Your pace» (upload them with «Upload ride»).': '{n} Dateien passen zu keiner Fahrt in «Dein Tempo» (lade sie mit «Fahrt hochladen» hoch).',
   '{n} file could not be read.': '{n} Datei konnte nicht gelesen werden.',
   '{n} files could not be read.': '{n} Dateien konnten nicht gelesen werden.',
+  'The test on your {n} rides (one is left out, the app learns from the others and guesses it): your rule missed by {a} % on average, the slope curve alone by {b} %, the curve with the level of the day by {c} %.':
+    'Die Probe an deinen {n} Fahrten (je eine bleibt draussen, die App lernt aus den anderen und schätzt sie): Deine Regel lag im Mittel {a} % daneben, die Steigungskurve allein {b} %, die Kurve mit dem Niveau des Tages {c} %.',
+  'So the curve with the level of the day fits your rides best.': 'Die Kurve mit dem Niveau des Tages passt also am besten zu deinen Fahrten.',
+  '{name}: {kmh} km/h on the flat, from {n} rides': '{name}: {kmh} km/h im Flachen, aus {n} Fahrten',
+  'A day of 80 km or more takes {pct} % longer (from {n} long rides)': 'Ein Tag ab 80 km dauert {pct} % länger (aus {n} langen Fahrten)',
+  'Your level, as on the flat: {kmh} km/h. For a bike on a surface it needs {n} rides of its own.': 'Dein Niveau, wie im Flachen: {kmh} km/h. Für ein Velo auf einem Untergrund braucht es {n} eigene Fahrten.',
+  'with your day {c} · by slope {a} · your rule {b}': 'mit deinem Tag {c} · nach Steigung {a} · deine Regel {b}',
 };

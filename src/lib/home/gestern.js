@@ -10,6 +10,7 @@
  * top of Z1–Z4, or null), mood (Map day → 1..5), todos (merken list), outdoor (outdoorOf record), plan (the planned sport entries of
  * yesterday from woche.js: { mins, zone, done }), book (gipfelbuch record), nameOf(unit) → the name to show.
  */
+import { normalOf } from '../health.js';
 import { addDays, daysBetween } from '../flow.js';
 import { zonesWeek } from '../weekmore.js';
 import { dayOf as outdoorDay, outdoorOf, withWatch, isOutdoorSport, goalFor } from '../outdoor.js';
@@ -116,19 +117,13 @@ export function bodyToday({ today, health }) {
   const by = new Map(health.filter((h) => h?.date).map((h) => [h.date, h]));
   const row = by.get(today);
   if (!row) return null;
-  const usual = (get) => {
-    const xs = [];
-    for (let d = addDays(today, -WINDOW); d < today; d = addDays(d, 1)) {
-      const v = fin(get(by.get(d) ?? {}));
-      if (v > 0) xs.push(v);
-    }
-    return xs.length >= MIN_DAYS ? round(median(xs)) : null;
-  };
+  // the usual of the body values is the 12-month middle, the one calculation of health.js › normalOf (auswerten/normal.js); Fund B3: it was 28 days here and 12 months on the banner
+  const usual = (key) => { const m = normalOf(health, key, today); return m != null && m > 0 ? round(m) : null; };
   const sl = row.sleep && fin(row.sleep.asleepMin) > 0 ? row.sleep : null;
   const out = {
-    hrv: fin(row.hrvMs) > 0 ? { value: round(row.hrvMs), usual: usual((h) => h.hrvMs) } : null,
-    rhr: fin(row.restingHr) > 0 ? { value: round(row.restingHr), usual: usual((h) => h.restingHr) } : null,
-    sleep: sl ? { asleepMin: round(sl.asleepMin), deepMin: fin(sl.deepMin) > 0 ? round(sl.deepMin) : null, start: typeof sl.start === 'string' ? sl.start : null, usual: usual((h) => h.sleep?.asleepMin) } : null,
+    hrv: fin(row.hrvMs) > 0 ? { value: round(row.hrvMs), usual: usual('hrvMs') } : null,
+    rhr: fin(row.restingHr) > 0 ? { value: round(row.restingHr), usual: usual('restingHr') } : null,
+    sleep: sl ? { asleepMin: round(sl.asleepMin), deepMin: fin(sl.deepMin) > 0 ? round(sl.deepMin) : null, start: typeof sl.start === 'string' ? sl.start : null, usual: usual('sleep') } : null,
   };
   return out.hrv || out.rhr || out.sleep ? out : null;
 }

@@ -616,3 +616,9 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 ## Ergänzt am 07.12.2026 23:12: Bilder-Freigabe gilt zugleich als «ok», kleine PRs nur betroffene Tests (Block 5 und 7)
 
 (Noah «1a 2a» 07.12.2026 23:12; `docs/decisions/kleine-pruefung-bilder-ok.md`. Beide Zeilen sind neu; keine frühere Regel wurde ersetzt. Vorher galt, dass Noahs «ok NNNN» getrennt von der Bilder-Freigabe kam, siehe «Ergänzt am 07.12.2026 18:44» oben.)
+
+## Ersetzt am 08.12.2026: «Nie zwei PRs im selben Augenblick mergen» ohne Neu-Aktualisieren vor jedem Merge (Block 4)
+
+(Noah «b» 08.12.2026; `docs/decisions/kette-selbst-anstossen.md`. Die Zeile bleibt als Regel, nur der Zusatz zum Aktualisieren fällt weg; hier ihr Wortlaut davor:)
+
+- **Nie zwei PRs im selben Augenblick mergen:** Jeder PR wird zuerst auf das neueste `main` gebracht, geprüft, dann gemergt.

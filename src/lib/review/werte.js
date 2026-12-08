@@ -165,7 +165,7 @@ export function tempoRides({ acts = [], entries = [], paceRides = [], trips = []
     if (out.some((x) => x.from === 'act' && x.date === r.date && Math.abs(x.km - r.km) <= Math.max(2, r.km * 0.1))) continue;
     const e = entries.find((x) => sameRide(x, r)) ?? null;
     const trip = trips.find((t) => t.bikeId && t.startDate && t.startDate <= r.date && r.date <= tripEnd(t));
-    out.push({ id: `pace:${r.id}`, from: 'pace', date: r.date, name: r.name ?? '', km: r.km, gainM: r.gainM ?? null, movingH: r.movingH, bikeId: bikeOfEntry(e) ?? r.bikeId ?? trip?.bikeId ?? null, type: e?.type ?? '', surface: e?.surface ?? r.surface ?? null, entryId: e?.id ?? null, paceId: r.id, hrAvg: e?.hrAvg ?? r.sensors?.hrAvg ?? null, hrMax: e?.hrMax ?? r.sensors?.hrMax ?? null, hist: r.sensors?.hist ?? null, wAvg: r.sensors?.wAvg ?? null, wMax: r.sensors?.wMax ?? null, wDevice: r.sensors?.wAvg != null ? true : null, w20: null, use: r.use !== false });
+    out.push({ id: `pace:${r.id}`, from: 'pace', date: r.date, name: r.name ?? '', km: r.km, gainM: r.gainM ?? null, movingH: r.movingH, bikeId: bikeOfEntry(e) ?? r.bikeId ?? trip?.bikeId ?? null, type: e?.type ?? '', surface: e?.surface ?? r.surface ?? null, entryId: e?.id ?? null, paceId: r.id, hrAvg: e?.hrAvg ?? r.sensors?.hrAvg ?? null, hrMax: e?.hrMax ?? r.sensors?.hrMax ?? null, hist: r.sensors?.hist ?? null, wAvg: r.sensors?.wAvg ?? null, wMax: r.sensors?.wMax ?? null, wDevice: r.sensors?.wAvg != null ? true : null, w20: null, use: r.use !== false, ...(r.grades ? { grades: r.grades } : {}) });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }

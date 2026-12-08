@@ -3,7 +3,7 @@
 PR #<Nummer> · 07.12.2026 · Auftrag: Noah «danach 1 und 2» (Thread «Training rückwärts vom Rennen planen»)
 
 ## Was ist neu
-- **Trainingspläne (Velo-Rennpläne):** Unter den Stunden steht, sobald es etwas ändert, «Die Wochen richten sich nach: Deiner Form | Der Vorlage». «Deiner Form» rechnet vom Mittel deiner letzten vier ganzen Wochen (abgehakt und aufgezeichnet) los, steigert höchstens 8 % pro Woche und nimmt jede Woche das Kleinere von «was der Plan will» und «was du kannst». Ein Satz sagt, ob es aufgeht («Du trainierst schon so viel …», «Es geht auf, wenn du jede Woche etwas mehr machst …», «Die Wochen bis zum Rennen reichen nicht für … Std …», «Zu spät für einen Aufbau …»).
+- **Trainingspläne (Velo-Rennpläne):** Unter den Stunden steht, sobald es etwas ändert, «Die Wochen richten sich nach: Deiner Form | Der Vorlage». «Deiner Form» rechnet vom Mittel deiner letzten vier ganzen Wochen (abgehakt und aufgezeichnet) los, steigert höchstens 8 % pro Woche und nimmt jede Woche das Kleinere von «was der Plan will» und «was du kannst». Ein Satz sagt, ob es aufgeht («Du trainierst schon so viel …», «Es geht auf, wenn du jede Woche etwas mehr machst …», «Die Wochen bis zum Rennen reichen nicht für …», «Zu spät für einen Aufbau …»).
 - **Wenig Zeit:** Sind es weniger Wochen bis zum Renntag, als der Plan hat, fallen die ersten Wochen nicht mehr einfach weg: der Plan beginnt diese Woche, passt in die verbleibenden Wochen und sagt, welche Spitze er erreicht.
 - Die Dauer des Taperings hängt von der Länge des Rennplans ab (1, 2 oder 3 Wochen).
 

@@ -1,25 +1,35 @@
 <script>
   /**
-   * «Woche planen» WP2 (Noah 15.10.2026 «2a»): #/week/plan, about 10 minutes on Sunday. Four steps:
-   * 1 what is fixed (dates, holidays) · 2 training (the training plan, «like last week» when empty,
-   * sessions on holidays left out) · 3 to-dos · 4 bike service. The app suggests, each suggestion is
-   * taken, moved to another day or left out; every step can be skipped. From Saturday on it plans the
-   * next week (planMonday). Sessions are written into the training plan (Aktiv › Training), the rest
-   * into the week's own list; nothing is kept twice.
+   * «Woche planen einfacher» (Noah «1-6a» 07.12.2026, `docs/decisions/woche-planen-einfach.md`): #/week/plan is ONE mask instead of four steps.
+   * Under the title: how to start (Wie meistens · Wie letzte Woche · Leer), the one line of the week (planned against a usual week, a bar, no percentage),
+   * then the seven days with what is fixed, what is planned and what the app proposes (your ticks of the last four weeks: weekday, usual time, usual minutes),
+   * «Alles übernehmen» at the end; to-dos and bike service without a day wait in «Noch ohne Tag» (at most two a day, a tap takes them).
+   * Sessions are written into the training plan (Aktiv › Training), the rest into the week's own list; nothing is kept twice, no second calculation:
+   * the proposals are `training/wiemeistens.js`, the minutes are the shared week numbers (`training/wochenzahlen.js`), the logic is `woche/planmaske.js`.
+   * From Saturday on it plans the next week (planMonday). Earlier (WP2, 15.10.2026) it had four steps.
    */
   import { Check, X, ArrowRight, Plus, Palmtree, Info } from '@lucide/svelte';
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import PageHead from '../lib/ui/PageHead.svelte';
+  import PlanSheet from '../lib/ui/PlanSheet.svelte';
   import Entry from '../lib/woche/Entry.svelte';
+  import WeekLine from '../lib/woche/WeekLine.svelte';
   import { weekQuery, putWeek } from '../lib/woche/load.js';
-  import { titleOf, subOf, dayName, shortDate, hours, hintText, reviewLine } from '../lib/woche/words.js';
+  import { titleOf, subOf, dayName, shortDate, hours, hintText, lastWeekLine } from '../lib/woche/words.js';
   import { ITEMS_KEY, NO_KEY, PLANNED_KEY, buildWeek, cleanItem, pruneItems, skipFor, planMonday, daysOf, awayOn, takeSuggestion } from '../lib/woche.js';
+  import { START, proposalOf, sessionOfProposal, spreadDays, leaveOut, planValue } from '../lib/woche/planmaske.js';
+  import { usualWeek, usualWeekMins, paletteOf } from '../lib/training/wiemeistens.js';
+  import { timedrag } from '../lib/ui/timedrag.js'; // «Termine ziehen»: the same block as the other week places; its day target is `data-day`
+  import { fitWeek, sessionOf } from '../lib/training/einplanen.js';
+  import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js';
+  import { tripDayQuery } from '../lib/flow/tripdaylist.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { prefsOf as agendaPrefs, weekItems } from '../lib/agenda.js';
   import { db } from '../lib/db.js';
-  import { deleteWithUndo } from '../lib/ui/ask.js';
-  import { PLAN_KEY as TRAIN_KEY, KIND_NAMES as TRAIN_KINDS, shiftDay, copyWeek, cleanSession, prunePlan } from '../lib/training.js';
-  import { actName } from '../lib/flow/ui.svelte.js';
+  import { liveQuery } from 'dexie';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
+  import { PLAN_KEY as TRAIN_KEY, KIND_NAMES as TRAIN_KINDS, shiftDay, copyWeek, cleanSession } from '../lib/training.js';
+  import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn } from '../lib/i18n.svelte.js';
 
@@ -35,34 +45,35 @@
   const q = weekQuery(today);
   const src = $derived($q);
   const actOf = $derived(new Map((src?.flowActs ?? []).map((a) => [a.id, a])));
+  const nameOfAct = (id) => actNameOr(actOf.get(id));
+  const wdq = liveQuery(() => loadWeekData(db, today));
+  const wdata = $derived($wdq ?? null);
+  const tq = tripDayQuery(today);
   let forecast = $state(null);
   $effect(() => {
     homeForecast(db)
       .then((f) => (forecast = f))
       .catch(() => (forecast = null));
   });
-  const week = $derived(src ? buildWeek({ ...src, forecast, hide: [], monday, today, goalHours: src.goalHours ?? null, actName: (id) => actName(actOf.get(id)) || id }) : null);
+  const usual = $derived(wdata ? usualWeekMins(wdata, { monday, today }) : { mins: null });
+  const week = $derived(src ? buildWeek({ ...src, forecast, hide: [], monday, today, goalHours: src.goalHours ?? null, usualMins: usual.mins, actName: nameOfAct }) : null);
+  const wkPlan = $derived(geplantWeek(wdata, monday, today));
+  const lastLine = $derived.by(() => {
+    if (!wdata || !week) return '';
+    const prev = shiftDay(monday, -7);
+    const d = doneWeek(wdata, prev);
+    return d ? lastWeekLine({ done: d.n, units: geplantWeek(wdata, prev, today)?.units ?? 0, mins: d.mins, km: week.review?.km ?? 0, todos: week.review?.todos ?? 0 }) : '';
+  });
+  const plannedMins = $derived(wkPlan?.mins ?? week?.sums.mins ?? 0);
 
-  const STEPS = [
-    { n: 1, name: 'What is fixed' },
-    { n: 2, name: 'Training|step' },
-    { n: 3, name: 'To-dos' },
-    { n: 4, name: 'Bike|step' },
-  ];
-  let step = $state(1);
   let finished = $state(false);
-  const go = (n) => {
-    step = n;
-    window.scrollTo(0, 0);
-  };
   async function finish() {
     await putWeek(PLANNED_KEY, monday);
     finished = true;
     window.scrollTo(0, 0);
   }
 
-  /* step 1: dates and holidays of the week */
-  const fixedDays = $derived(week ? week.days.map((d) => ({ ...d, entries: d.entries.filter((e) => e.kind === 'date' || e.kind === 'away') })).filter((d) => d.entries.length) : []);
+  /* what is fixed: dates and holidays; a new date */
   let form = $state(null);
   async function addDate(ev) {
     ev.preventDefault();
@@ -72,31 +83,93 @@
     form = null;
   }
 
-  /* step 2: training. Planned sessions of the week, and last week's as proposals (those not planned yet) */
+  /* training: the planned sessions of the week and the proposals of the chosen start */
   const inWeek = (s) => s.day >= monday && s.day < shiftDay(monday, 7);
-  const sessions = $derived((src?.sessions ?? []).filter(inWeek).sort((a, b) => a.day.localeCompare(b.day)));
-  let gone = $state([]); // proposals left out (ids)
-  const proposals = $derived(copyWeek(src?.sessions ?? [], monday).filter((s) => !gone.includes(keyOf(s)) && !sessions.some((x) => x.day === s.day && x.kind === s.kind)));
+  const sessions = $derived((src?.sessions ?? []).filter(inWeek).sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '99').localeCompare(b.time ?? '99')));
   const pausedOn = (day) => awayOn(src?.away ?? [], day)?.pause;
-  const plannedMins = $derived(sessions.filter((s) => !pausedOn(s.day)).reduce((n, s) => n + s.mins, 0));
-  const nextDay = (day) => week7[(week7.indexOf(day) + 1) % 7];
-  const saveTrain = (list) => putWeek(TRAIN_KEY, { sessions: prunePlan(list, today) });
-  const keyOf = (s) => `${s.day}|${s.kind}|${s.mins}`;
-  const takeProp = (s) => saveTrain([...(src?.sessions ?? []), cleanSession({ ...s, id: '' })]);
-  const takeAll = () => saveTrain([...(src?.sessions ?? []), ...proposals.filter((s) => !pausedOn(s.day)).map((s) => cleanSession({ ...s, id: '' }))]);
-  const moveSession = (s) => saveTrain((src?.sessions ?? []).map((x) => (x.id === s.id ? { ...x, day: nextDay(x.day) } : x)));
-  // «Leave out» takes a session out of the plan: «Rückgängig» and «Zuletzt gelöscht» (Noah 23.11.2026 «1a»)
-  const removeSession = (s) => {
-    const before = src?.sessions ?? [];
-    return deleteWithUndo({
-      run: () => saveTrain(before.filter((x) => x.id !== s.id)),
-      undo: () => saveTrain(before),
-      text: t('«{name}» left out of the training plan.', { name: sessName(s) }),
-      name: sessName(s),
-      item: { store: TRAIN_KEY, path: 'sessions', row: s, kind: 'week' },
-    });
+  const saveTrain = (list) => putWeek(TRAIN_KEY, planValue(list, today));
+  const sessName = (s) => s.name || (s.sport ? nameOfAct(s.sport) : '') || t(TRAIN_KINDS[s.kind] ?? 'Other|kind');
+  let gone = $state([]); // proposals left out (keys)
+  let pick = $state(null); // the start chosen by hand; else the first one that has something
+  const usualP = $derived(
+    src && wdata
+      ? usualWeek({ acts: src.flowActs, log: src.flowLog, tripDayList: $tq ?? [], usual: src.usual, sessions: src.sessions, free: week7.filter(pausedOn), monday, today, nameOf: nameOfAct, usualMins: usual.mins })
+          .filter((p) => p.day >= today)
+          .map((p) => proposalOf('usual', p))
+      : [],
+  );
+  const lastP = $derived(
+    copyWeek(src?.sessions ?? [], monday)
+      .filter((s) => s.day >= today && !sessions.some((x) => x.day === s.day && x.kind === s.kind))
+      .map((s) => proposalOf('last', s)),
+  );
+  const start = $derived(pick ?? (usualP.length ? 'usual' : lastP.length ? 'last' : 'empty'));
+  const proposals = $derived((start === 'usual' ? usualP : start === 'last' ? lastP : []).filter((p) => !gone.includes(p.key)));
+  const startName = { usual: 'As usual|plan', last: 'Like last week', empty: 'Empty' };
+  const choose = (s) => {
+    pick = s;
+    gone = [];
   };
-  // «Planen als verbindende Mitte» (Noah 1.11.2026 «1a»): add a session right here, in the flow; it lands in the same training plan as Aktiv › Training
+  const fit = (day, mins) => {
+    if (!mins || !week) return null;
+    const open = week.days.flatMap((d) => (d.past ? [] : d.entries.filter((e) => e.sid && !e.done).map((e) => ({ id: e.sid, title: titleOf(e), day: d.day, mins: e.mins ?? 0 }))));
+    const r = fitWeek({ plannedMins, goalMins: week.sums.goalMins, addMins: mins, open });
+    return r.full ? r : null;
+  };
+  const sheetDays = week7.map((d) => ({ day: d, past: d < today }));
+
+  /* «Meine Aktivitäten» (Noah «6a» 07.12.2026): every sport of Aktiv can be pulled onto a day (or tapped); the window asks day, time and minutes */
+  const palette = $derived(src ? paletteOf({ acts: src.flowActs, log: src.flowLog, tripDayList: $tq ?? [], usual: src.usual, today, nameOf: nameOfAct }) : []);
+  let palAll = $state(false);
+  const PAL_FIRST = 8;
+  const palShown = $derived(palAll ? palette : palette.slice(0, PAL_FIRST));
+  let lift = $state(null); // { id, dx, dy } the chip that is pulled
+  let overDay = $state(null); // the day under it
+  const firstDay = week7.find((d) => d >= today) ?? monday;
+  const openAct = (a, day = firstDay) => (sheet = { a, day: day < today ? firstDay : day });
+
+  /* the window: change a proposal or a planned session (day, time, minutes), or put an activity of «Meine Aktivitäten» on a day */
+  let sheet = $state(null); // { p } a proposal · { s } a planned session · { a, day } an activity
+  async function sheetSave({ day, time, mins }) {
+    const before = src?.sessions ?? [];
+    if (sheet.a) {
+      const one = sessionOf({ actId: sheet.a.actId, name: sheet.a.name, mins: mins || sheet.a.mins, day, time });
+      if (!one) return;
+      await saveTrain([...before, one]);
+      offerDone(t('«{name}» planned for {day}.', { name: sheet.a.name, day: time ? `${dayName(day)} ${time}` : dayName(day) }), () => saveTrain(before));
+    } else if (sheet.p) {
+      const one = sessionOfProposal(sheet.p, { day, time, mins });
+      if (!one) return;
+      const key = sheet.p.key;
+      await saveTrain([...before, one]);
+      gone = [...gone, key];
+      offerDone(t('«{name}» planned for {day}.', { name: sheet.p.name || sessName(one), day: time ? `${dayName(day)} ${time}` : dayName(day) }), () => saveTrain(before));
+    } else {
+      const id = sheet.s.id;
+      await saveTrain(before.map((x) => (x.id === id ? cleanSession({ ...x, day, mins, time: time || undefined }) : x)));
+    }
+  }
+  const takeOne = async (p) => {
+    const one = sessionOfProposal(p);
+    if (!one) return;
+    const before = src?.sessions ?? [];
+    await saveTrain([...before, one]);
+    gone = [...gone, p.key];
+  };
+  async function takeAll() {
+    const before = src?.sessions ?? [];
+    const add = proposals.filter((p) => !pausedOn(p.day)).map((p) => sessionOfProposal(p)).filter(Boolean);
+    if (add.length) {
+      await saveTrain([...before, ...add]);
+      gone = [...gone, ...proposals.map((p) => p.key)];
+      offerDone(tn(add.length, '{n} session planned.', '{n} sessions planned.'), () => saveTrain(before));
+    }
+    await finish();
+  }
+  const removeSession = (s) =>
+    leaveOut({ before: src?.sessions ?? [], s, name: sessName(s), text: t('«{name}» left out of the training plan.', { name: sessName(s) }), save: saveTrain });
+
+  /* a session of your own by hand, on a day */
   let tform = $state(null);
   async function addSession(ev) {
     ev.preventDefault();
@@ -105,20 +178,25 @@
     await saveTrain([...(src?.sessions ?? []), s]);
     tform = null;
   }
-  const sessName = (s) => s.name || t(TRAIN_KINDS[s.kind] ?? 'Other|kind');
 
-  /* steps 3 and 4: to-dos and bike service from the suggestions */
-  let moved = $state({}); // ref → another day
-  const dayFor = (s) => moved[s.ref] ?? s.day ?? week7.find((d) => d >= today) ?? monday;
-  const sugg = (kind) => (week?.suggestions ?? []).filter((s) => s.kind === kind);
+  /* to-dos and bike service without a day */
+  let moved = $state({}); // ref → a day chosen by hand
+  const open = $derived((week?.suggestions ?? []).filter((s) => s.kind === 'todo' || s.kind === 'bike'));
+  const load = $derived(Object.fromEntries((week?.days ?? []).map((d) => [d.day, d.entries.filter((e) => (e.kind === 'todo' || e.kind === 'bike') && !e.done).length])));
+  const dayOf = $derived(spreadDays(open, { week7, today, load, moved }));
+  const nextDay = (day) => week7[(week7.indexOf(day) + 1) % 7];
   async function take(s) {
-    const ch = takeSuggestion(s, { items: src?.rawItems ?? [], sessions: src?.sessions ?? [] }, dayFor(s), titleOf(s));
+    const ch = takeSuggestion(s, { items: src?.rawItems ?? [], sessions: src?.sessions ?? [] }, dayOf[s.ref], titleOf(s));
     if (ch.items) await putWeek(ITEMS_KEY, pruneItems(ch.items, today));
     if (ch.sessions) await saveTrain(ch.sessions);
   }
-  const other = (s) => (moved = { ...moved, [s.ref]: nextDay(dayFor(s)) });
+  const other = (s) => (moved = { ...moved, [s.ref]: nextDay(dayOf[s.ref]) });
   const skip = (s) => putWeek(NO_KEY, skipFor(src?.no ?? [], s.ref, monday));
-  const plannedOf = (kind) => (week ? week.days.flatMap((d) => d.entries.filter((e) => e.kind === kind && e.own).map((e) => ({ ...e, day: d.day }))) : []);
+  const weather = $derived((week?.suggestions ?? []).filter((s) => s.kind === 'sport' && s.act === 'move'));
+  async function takeWeather(s) {
+    const ch = takeSuggestion(s, { items: src?.rawItems ?? [], sessions: src?.sessions ?? [] }, s.day, titleOf(s));
+    if (ch.sessions) await saveTrain(ch.sessions);
+  }
   let todo = $state('');
   async function addTodo(ev) {
     ev.preventDefault();
@@ -127,10 +205,12 @@
     await putWeek(ITEMS_KEY, [...(src?.rawItems ?? []), it]);
     todo = '';
   }
+  const fixedOf = (d) => d.entries.filter((e) => e.kind === 'date' || e.kind === 'away' || e.kind === 'todo' || e.kind === 'bike' || (e.kind === 'sport' && !e.sid));
+  const timeOf = (p) => (p.time ? `${p.time} · ` : '');
 </script>
 
 <div class="wpl">
-  <PageHead title={t('Plan the week')} text={t('Week of {from}–{to} · about 10 minutes · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
+  <PageHead title={t('Plan the week')} text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
   <AreaIntro place="planweek" />
 
   {#if finished}
@@ -140,131 +220,173 @@
       <a class="btn hi" href="#/week">{t('To the week')}</a>
     </section>
   {:else if week}
-    <ol class="steps" aria-label={t('Steps')}>
-      {#each STEPS as s (s.n)}
-        <li><button type="button" class:ok={s.n < step} aria-current={s.n === step ? 'step' : undefined} onclick={() => go(s.n)}>{#if s.n < step}<Check size={14} aria-hidden="true" />{/if}{s.n} {t(s.name)}</button></li>
+    <div class="seg" role="group" aria-label={t('Start the week')} data-plan-start={start}>
+      {#each START as s (s)}
+        <button type="button" class:on={start === s} aria-pressed={start === s} data-plan-start-btn={s} onclick={() => choose(s)}>{t(startName[s])}</button>
       {/each}
-    </ol>
+    </div>
+    <p class="why sm" data-plan-start-why>
+      {#if start === 'usual'}{usualP.length ? t('From your ticks in Aktiv of the last four weeks: the weekdays you usually train, at your usual time.') : t('Not enough ticks in Aktiv yet to say what is usual.')}
+      {:else if start === 'last'}{t('Last week’s plan, moved into this week.')}
+      {:else}{t('A free week: you put in what you like.')}{/if}
+    </p>
 
-    <section class="card wc st" data-step={step} aria-labelledby="wpl-h">
-      {#if step === 1}
-        <h2 id="wpl-h">{t('What is fixed')}</h2>
-        <p class="why">{t('Dates and holidays first, so the rest finds its place.')}</p>
-        {#each fixedDays as d (d.day)}
-          <div class="row"><span class="d">{dayName(d.day)}</span><div class="ens">{#each d.entries as e (e.id)}<Entry {e} />{/each}</div></div>
-        {:else}
-          <p class="none">{t('No dates and no holidays this week yet.')}</p>
-        {/each}
-        {#if form}
-          <form class="fx" onsubmit={addDate} data-plan-date>
-            <label>{t('Date|week')}<input type="text" bind:value={form.title} required maxlength="80" placeholder={t('e.g. Dentist')} /></label>
-            <label>{t('Day')}<select bind:value={form.day}>{#each week7 as d (d)}<option value={d}>{dayName(d, true)}</option>{/each}</select></label>
-            <label>{t('Time')}<input type="time" bind:value={form.time} /></label>
-            <div class="fb"><button type="submit" class="btn">{t('Save')}</button><button type="button" class="btn" onclick={() => (form = null)}>{t('Cancel')}</button></div>
-          </form>
-        {:else}
-          <div class="fb">
-            <button type="button" class="btn" onclick={() => (form = { title: '', day: week7.find((d) => d >= today) ?? monday, time: '' })}><Plus size={16} aria-hidden="true" />{t('Date|week')}</button>
-            <a class="btn" href="#/week/away"><Palmtree size={16} aria-hidden="true" />{t('Enter holidays')}</a>
-          </div>
-        {/if}
-        <p class="why sm" data-gcal-line={calOn ? 'on' : 'off'}>{#if !calOn}{t('Dates from Google Calendar come here by themselves once it is connected.')} <a href="#/me/agenda">{t('Connect Google ›')}</a>{:else if calCount}{tn(calCount, 'From your Google Calendar: {n} date this week.', 'From your Google Calendar: {n} dates this week.')}{:else}{t('From your Google Calendar: no dates this week.')}{/if}</p>
-        <p class="why sm" data-sp-line={spOn ? 'on' : 'off'}>{#if !spOn}{t('Team dates from Spielerplus come here too.')} <a href="#/me/connections">{t('Add team link ›')}</a>{:else if spCount}{tn(spCount, 'From Spielerplus: {n} team date this week.', 'From Spielerplus: {n} team dates this week.')}{:else}{t('From Spielerplus: no team dates this week.')}{/if}</p>
-      {:else if step === 2}
-        <h2 id="wpl-h">{t('Spread the training')}</h2>
-        <p class="why">
-          {#if src.goalHours}{t('Training plan: {goal} a week · planned {have}', { goal: hours(Math.round(src.goalHours * 60)), have: hours(plannedMins) })}{:else}{t('Planned this week: {have}', { have: hours(plannedMins) })}{/if}
-        </p>
-        <ul class="rows">
-          {#each sessions as s (s.id)}
-            {@const off = pausedOn(s.day)}
-            <li data-session={s.id}>
-              <span class="d">{dayName(s.day)}</span>
-              <span class="tx k-sport"><b>{sessName(s)}</b><small>{hours(s.mins)}{#if off}{' · '}{t('falls on holidays')}{/if}</small></span>
-              <span class="acts">
-                {#if !off}<button type="button" class="ib" aria-label={t('Move {name} to the next day', { name: sessName(s) })} onclick={() => moveSession(s)}><ArrowRight size={20} aria-hidden="true" /></button>{/if}
+    <WeekLine planned={plannedMins} usual={usual.mins} goal={week.sums.goalMins} />
+
+    <div class="body">
+
+    <section class="days" aria-label={t('The days')} data-plan-days>
+      {#each week.days as d (d.day)}
+        {@const off = pausedOn(d.day)}
+        <div class="day card" class:past={d.past} class:today={d.today} class:over={overDay === d.day} data-day={d.day} data-plan-day={d.day}>
+          <h2 class="dn"><span>{dayName(d.day)}</span>{#if d.today}<i class="pill">{t('Today')}</i>{/if}</h2>
+          <div class="ens">
+            {#each fixedOf(d) as e (e.id)}<Entry {e} />{/each}
+            {#each sessions.filter((s) => s.day === d.day) as s (s.id)}
+              <div class="ses" data-session={s.id}>
+                <button type="button" class="tx k-sport" onclick={() => (sheet = { s })} aria-label={t('Change {name}', { name: sessName(s) })}><b>{sessName(s)}</b><small>{timeOf(s)}{hours(s.mins)}{#if off}{' · '}{t('falls on holidays')}{/if}</small></button>
                 <button type="button" class="ib" aria-label={t('Leave out {name}', { name: sessName(s) })} onclick={() => removeSession(s)}><X size={20} aria-hidden="true" /></button>
-              </span>
-            </li>
-          {/each}
-          {#each proposals as s (keyOf(s))}
-            {@const off = pausedOn(s.day)}
-            <li class="prop" data-proposal={keyOf(s)}>
-              <span class="d">{dayName(s.day)}</span>
-              <span class="tx k-sport"><b>{sessName(s)}</b><small>{hours(s.mins)} · {off ? t('falls on holidays') : t('like last week')}</small></span>
-              <span class="acts">
-                <button type="button" class="ib" aria-label={t('Leave out {name}', { name: sessName(s) })} onclick={() => (gone = [...gone, keyOf(s)])}><X size={20} aria-hidden="true" /></button>
-                {#if !off}<button type="button" class="ib ok" aria-label={t('Take {name}', { name: sessName(s) })} onclick={() => takeProp(s)}><Check size={20} aria-hidden="true" /></button>{/if}
-              </span>
-            </li>
-          {/each}
-        </ul>
-        {#if sugg('sport').some((s) => s.act === 'move')}
-          <h3 class="sub">{t('The weather')}</h3>
-          <ul class="rows">{#each sugg('sport').filter((s) => s.act === 'move') as s (s.ref)}{@render suggRow(s)}{/each}</ul>
-        {/if}
-        {#each week.hints as h (h.key + (h.day ?? ''))}<p class="why hint" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
-        {#if reviewLine(week.review)}<p class="why sm" data-review>{reviewLine(week.review)}</p>{/if}
-        <!-- Klick-Rundgang 22.10.2026: «none last week» meant the plan; rides and ticks of last week are not «none» -->
-        {#if !sessions.length && !proposals.length}<p class="none" data-train-none>{week.review?.rides ? t('No sessions planned yet. Last week you trained without a plan (see above); add one below.') : t('No sessions planned and none last week. Add one below.')}</p>{/if}
-        <div class="fb">
-          {#if proposals.length}<button type="button" class="btn" onclick={takeAll} data-take-all>{t('Take all')}</button>{/if}
-          {#if !tform}<button type="button" class="btn" onclick={() => (tform = { kind: 'bike', day: week7.find((d) => d >= today) ?? monday, mins: 60, name: '' })} data-add-training><Plus size={16} aria-hidden="true" />{t('Add training')}</button>{/if}
-          <a class="btn" href="#/flow/training">{t('Open the training plan')}</a>
+              </div>
+            {/each}
+            {#each proposals.filter((p) => p.day === d.day) as p (p.key)}
+              <div class="ses prop" data-proposal={p.key}>
+                <button type="button" class="tx k-sport" onclick={() => (sheet = { p })} aria-label={t('Change {name}', { name: p.name || sessName(sessionOfProposal(p) ?? {}) })}>
+                  <b>{p.name || sessName(sessionOfProposal(p) ?? {})}</b>
+                  <small>{timeOf(p)}{hours(p.mins)}{#if off}{' · '}{t('falls on holidays')}{:else if p.src === 'usual'}{' · '}{tn(p.weeks, 'in {n} of 4 weeks', 'in {n} of 4 weeks')}{:else}{' · '}{t('like last week')}{/if}</small>
+                </button>
+                <span class="acts">
+                  <button type="button" class="ib" aria-label={t('Leave out {name}', { name: p.name })} onclick={() => (gone = [...gone, p.key])}><X size={20} aria-hidden="true" /></button>
+                  {#if !off}<button type="button" class="ib ok" aria-label={t('Take {name}', { name: p.name })} onclick={() => takeOne(p)}><Check size={20} aria-hidden="true" /></button>{/if}
+                </span>
+              </div>
+            {/each}
+            {#if tform?.day === d.day}
+              <form class="fx" onsubmit={addSession} data-plan-training>
+                <label>{t('Kind|training')}<select bind:value={tform.kind}>{#each Object.entries(TRAIN_KINDS) as [k, n] (k)}<option value={k}>{t(n)}</option>{/each}</select></label>
+                <label>{t('Minutes|training')}<input type="number" min="5" max="1440" step="5" bind:value={tform.mins} required /></label>
+                <label>{t('Name (optional)')}<input type="text" bind:value={tform.name} maxlength="60" placeholder={t('e.g. Easy ride')} /></label>
+                <div class="fb"><button type="submit" class="btn">{t('Save')}</button><button type="button" class="btn" onclick={() => (tform = null)}>{t('Cancel')}</button></div>
+                <p class="why sm">{t('It also shows in Aktiv › Training.')}</p>
+              </form>
+            {:else if !d.past}
+              <button type="button" class="more" onclick={() => (tform = { kind: 'bike', day: d.day, mins: 60, name: '' })} data-add-training={d.day}><Plus size={16} aria-hidden="true" />{t('Add training')}</button>
+            {/if}
+          </div>
         </div>
-        {#if tform}
-          <form class="fx" onsubmit={addSession} data-plan-training>
-            <label>{t('Kind|training')}<select bind:value={tform.kind}>{#each Object.entries(TRAIN_KINDS) as [k, n] (k)}<option value={k}>{t(n)}</option>{/each}</select></label>
-            <label>{t('Day')}<select bind:value={tform.day}>{#each week7 as d (d)}<option value={d}>{dayName(d, true)}</option>{/each}</select></label>
-            <label>{t('Minutes|training')}<input type="number" min="5" max="1440" step="5" bind:value={tform.mins} required /></label>
-            <label>{t('Name (optional)')}<input type="text" bind:value={tform.name} maxlength="60" placeholder={t('e.g. Easy ride')} /></label>
-            <div class="fb"><button type="submit" class="btn">{t('Save')}</button><button type="button" class="btn" onclick={() => (tform = null)}>{t('Cancel')}</button></div>
-            <p class="why sm">{t('It also shows in Aktiv › Training.')}</p>
-          </form>
-        {/if}
-      {:else if step === 3}
-        <h2 id="wpl-h">{t('Spread the to-dos')}</h2>
-        <p class="why">{t('To-dos without a day get a day with room.')}</p>
+      {/each}
+    </section>
+    <aside class="pal card" aria-label={t('My activities')} data-plan-palette>
+      <h2>{t('My activities')}</h2>
+      <p class="why sm">{t('Pull one onto a day, or tap it. Your most frequent come first.')}</p>
+      <ul class="pcs">
+        {#each palShown as a (a.actId)}
+          <li>
+            <button
+              type="button"
+              class="pc"
+              class:td-lift={lift?.id === a.actId}
+              style:transform={lift?.id === a.actId ? `translate(${lift.dx}px, ${lift.dy}px)` : undefined}
+              data-palette-act={a.actId}
+              use:timedrag={{ day: '', whole: true, onpreview: (g) => ((lift = g ? { id: a.actId, dx: g.dx, dy: g.dy } : null), (overDay = g?.over ?? null)), oncommit: (g) => g.over && openAct(a, g.over) }}
+              onclick={() => openAct(a)}
+            >
+              <b>{a.name}</b><small>{hours(a.mins)}</small>
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if palette.length > PAL_FIRST}<button type="button" class="more" onclick={() => (palAll = !palAll)} data-palette-all>{palAll ? t('Fewer') : t('All {n}', { n: palette.length })}</button>{/if}
+    </aside>
+    </div>
+
+    {#if weather.length}
+      <section class="card wc" data-plan-weather>
+        <h2>{t('The weather')}</h2>
         <ul class="rows">
-          {#each sugg('todo') as s (s.ref)}{@render suggRow(s)}{/each}
-          {#each plannedOf('todo') as e (e.id)}<li><span class="d">{dayName(e.day)}</span><span class="tx k-todo"><b>{e.title}</b><small>{t('planned')}</small></span></li>{/each}
+          {#each weather as s (s.ref)}
+            <li data-sugg={s.ref}>
+              <span class="d">{dayName(s.day)}</span>
+              <span class="tx k-sport"><b>{titleOf(s)}</b>{#if subOf(s)}<small>{subOf(s)}</small>{/if}</span>
+              <span class="acts">
+                <button type="button" class="ib" aria-label={t('Leave out {name}', { name: titleOf(s) })} onclick={() => skip(s)}><X size={20} aria-hidden="true" /></button>
+                <button type="button" class="ib ok" aria-label={t('Take {name}', { name: titleOf(s) })} onclick={() => takeWeather(s)}><Check size={20} aria-hidden="true" /></button>
+              </span>
+            </li>
+          {/each}
         </ul>
-        {#if !sugg('todo').length && !plannedOf('todo').length}<p class="none">{t('No to-dos yet.')}</p>{/if}
-        <form class="fx one" onsubmit={addTodo} data-plan-todo>
-          <label>{t('New to-do')}<input type="text" bind:value={todo} maxlength="80" placeholder={t('e.g. Order a tube')} /></label>
-          <button type="submit" class="btn"><Plus size={16} aria-hidden="true" />{t('Add')}</button>
+      </section>
+    {/if}
+
+    <section class="card wc" data-plan-open>
+      <h2>{t('Still without a day')}</h2>
+      <p class="why">{t('To-dos and bike service. The app proposes a day with room, never more than two a day; a tap takes it.')}</p>
+      <ul class="rows">
+        {#each open as s (s.ref)}
+          <li data-sugg={s.ref}>
+            <span class="d">{dayName(dayOf[s.ref])}</span>
+            <span class="tx k-{s.kind}"><b>{titleOf(s)}</b>{#if subOf(s)}<small>{subOf(s)}</small>{/if}</span>
+            <span class="acts">
+              <button type="button" class="ib" aria-label={t('Leave out {name}', { name: titleOf(s) })} onclick={() => skip(s)}><X size={20} aria-hidden="true" /></button>
+              <button type="button" class="ib" aria-label={t('Move {name} to the next day', { name: titleOf(s) })} onclick={() => other(s)}><ArrowRight size={20} aria-hidden="true" /></button>
+              <button type="button" class="ib ok" aria-label={t('Take {name}', { name: titleOf(s) })} onclick={() => take(s)}><Check size={20} aria-hidden="true" /></button>
+            </span>
+          </li>
+        {/each}
+      </ul>
+      {#if !open.length}<p class="none">{src?.bikeCount === 0 ? t('No to-dos without a day, and no bikes yet.') : t('No to-dos and no bike service without a day.')}</p>{/if}
+      <form class="fx one" onsubmit={addTodo} data-plan-todo>
+        <label>{t('New to-do')}<input type="text" bind:value={todo} maxlength="80" placeholder={t('e.g. Order a tube')} /></label>
+        <button type="submit" class="btn"><Plus size={16} aria-hidden="true" />{t('Add')}</button>
+      </form>
+    </section>
+
+    <section class="card wc" data-plan-fixed>
+      <h2>{t('Dates and holidays')}</h2>
+      {#if form}
+        <form class="fx" onsubmit={addDate} data-plan-date>
+          <label>{t('Date|week')}<input type="text" bind:value={form.title} required maxlength="80" placeholder={t('e.g. Dentist')} /></label>
+          <label>{t('Day')}<select bind:value={form.day}>{#each week7 as d (d)}<option value={d}>{dayName(d, true)}</option>{/each}</select></label>
+          <label>{t('Time')}<input type="time" bind:value={form.time} /></label>
+          <div class="fb"><button type="submit" class="btn">{t('Save')}</button><button type="button" class="btn" onclick={() => (form = null)}>{t('Cancel')}</button></div>
         </form>
       {:else}
-        <h2 id="wpl-h">{t('Bike service')}</h2>
-        <p class="why">{t('What Velos › Care shows as due. Before holidays with a bike it comes first.')}</p>
-        <ul class="rows">
-          {#each sugg('bike') as s (s.ref)}{@render suggRow(s)}{/each}
-          {#each plannedOf('bike') as e (e.id)}<li><span class="d">{dayName(e.day)}</span><span class="tx k-bike"><b>{e.title}</b><small>{t('planned')}</small></span></li>{/each}
-        </ul>
-        {#if !sugg('bike').length && !plannedOf('bike').length}<p class="none">{src?.bikeCount === 0 ? t('No bikes yet, so there is no service data either.') : t('Nothing due at the bike.')}</p>{/if}
+        <div class="fb">
+          <button type="button" class="btn" onclick={() => (form = { title: '', day: week7.find((d) => d >= today) ?? monday, time: '' })}><Plus size={16} aria-hidden="true" />{t('Date|week')}</button>
+          <a class="btn" href="#/week/away"><Palmtree size={16} aria-hidden="true" />{t('Enter holidays')}</a>
+        </div>
       {/if}
-
-      <div class="nav">
-        {#if step > 1}<button type="button" class="btn" onclick={() => go(step - 1)}>{t('Back')}</button>{/if}
-        {#if step < 4}<button type="button" class="btn hi" onclick={() => go(step + 1)} data-next>{t('Next|week')}</button>
-        {:else}<button type="button" class="btn hi" onclick={finish} data-finish>{t('Finish|week')}</button>{/if}
-      </div>
-      <p class="why sm">{t('✓ take · → another day · ✕ leave out. Every step can be skipped.')}</p>
+      <p class="why sm"><a href="#/flow/training">{t('Open the training plan')} ›</a></p>
+      <p class="why sm" data-gcal-line={calOn ? 'on' : 'off'}>{#if !calOn}{t('Dates from Google Calendar come here by themselves once it is connected.')} <a href="#/me/agenda">{t('Connect Google ›')}</a>{:else if calCount}{tn(calCount, 'From your Google Calendar: {n} date this week.', 'From your Google Calendar: {n} dates this week.')}{:else}{t('From your Google Calendar: no dates this week.')}{/if}</p>
+      <p class="why sm" data-sp-line={spOn ? 'on' : 'off'}>{#if !spOn}{t('Team dates from Spielerplus come here too.')} <a href="#/me/connections">{t('Add team link ›')}</a>{:else if spCount}{tn(spCount, 'From Spielerplus: {n} team date this week.', 'From Spielerplus: {n} team dates this week.')}{:else}{t('From Spielerplus: no team dates this week.')}{/if}</p>
     </section>
+
+    {#each week.hints as h (h.key + (h.day ?? ''))}<p class="why hint" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
+    {#if lastLine}<p class="why sm" data-review>{lastLine}</p>{/if}
+
+    <div class="nav">
+      {#if proposals.length}<button type="button" class="btn hi" onclick={takeAll} data-take-all>{t('Take all')}</button>{/if}
+      <button type="button" class={proposals.length ? 'btn' : 'btn hi'} onclick={finish} data-finish>{t('Finish|week')}</button>
+    </div>
   {/if}
 </div>
 
-{#snippet suggRow(s)}
-  <li data-sugg={s.ref}>
-    <span class="d">{dayName(dayFor(s))}</span>
-    <span class="tx k-{s.kind}"><b>{titleOf(s)}</b>{#if subOf(s)}<small>{subOf(s)}</small>{/if}</span>
-    <span class="acts">
-      <button type="button" class="ib" aria-label={t('Leave out {name}', { name: titleOf(s) })} onclick={() => skip(s)}><X size={20} aria-hidden="true" /></button>
-      <button type="button" class="ib" aria-label={t('Move {name} to the next day', { name: titleOf(s) })} onclick={() => other(s)}><ArrowRight size={20} aria-hidden="true" /></button>
-      <button type="button" class="ib ok" aria-label={t('Take {name}', { name: titleOf(s) })} onclick={() => take(s)}><Check size={20} aria-hidden="true" /></button>
-    </span>
-  </li>
-{/snippet}
+{#if sheet}
+  {@const p = sheet.p}
+  {@const s = sheet.s}
+  {@const a = sheet.a}
+  <PlanSheet
+    title={a ? a.name : p ? p.name || sessName(sessionOfProposal(p) ?? {}) : sessName(s)}
+    days={sheetDays}
+    day={a ? sheet.day : p ? p.day : s.day}
+    time={a ? a.time : p ? p.time : (s.time ?? '')}
+    mins={a ? a.mins : p ? p.mins : s.mins}
+    why={p?.src === 'usual' ? tn(p.weeks, 'You did this on this weekday in {n} of the last 4 weeks.', 'You did this on this weekday in {n} of the last 4 weeks.') : ''}
+    saveLabel={p || a ? t('Plan it') : t('Save')}
+    fit={p || a ? fit : () => null}
+    onsave={sheetSave}
+    onclose={() => (sheet = null)}
+  />
+{/if}
 
 <style>
   .sub {
@@ -283,37 +405,149 @@
   .wpl {
     max-width: 760px;
   }
-  .steps {
+  .seg {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 0 0 16px;
-    padding: 0;
-    list-style: none;
+    margin: 0 0 6px;
   }
-  .steps button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .seg button {
     min-height: var(--tap);
     padding: 0 14px;
     border: 0;
-    border-radius: 99px;
+    border-radius: var(--r-pill);
     background: var(--paper-2);
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.2 var(--font-body);
     cursor: pointer;
   }
-  .steps button.ok {
-    background: var(--hi-soft);
-    color: var(--ink);
-  }
-  .steps button[aria-current='step'] {
+  .seg button.on {
     background: var(--ink);
     color: var(--paper);
   }
+  .body {
+    display: block;
+  }
+  .pal {
+    margin: 0 0 12px;
+    padding: 12px 16px;
+  }
+  .pal h2 {
+    margin: 0 0 2px;
+    font-size: var(--fs-card);
+    font-weight: 600;
+  }
+  .pcs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pc {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: var(--tap);
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    cursor: grab;
+    touch-action: manipulation;
+  }
+  .pal .why.sm {
+    margin: 2px 0 10px;
+  }
+  .pc small {
+    color: var(--ink-2);
+  }
+  .day.over {
+    outline: 2px solid var(--hi);
+  }
+  /* on a computer the activities stand beside the days and stay in view while you pull */
+  @media (min-width: 900px) {
+    .wpl {
+      max-width: 1040px;
+    }
+    .body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 12px;
+      align-items: start;
+    }
+    .pal {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 12px;
+      margin: 0;
+    }
+    .days {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .day {
+    padding: 12px 16px;
+  }
+  .day.past {
+    opacity: 0.6;
+  }
+  .day.today {
+    border-color: var(--hi);
+  }
+  .dn {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: var(--fs-card);
+    font-weight: 600;
+  }
+  .ses {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ses .tx {
+    flex: 1;
+    text-align: left;
+    border: 0;
+    border-left: 3px solid var(--k);
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .ses.prop .tx {
+    border-left-style: dashed;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+  }
   .wc {
     padding: 18px 20px;
+    margin: 0 0 12px;
   }
   h2 {
     display: flex;
@@ -329,6 +563,11 @@
   .why.sm {
     margin: 12px 0 0;
     font-size: var(--fs-small);
+  }
+  .wc .why.sm a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
   .none {
     color: var(--ink-2);
@@ -463,6 +702,9 @@
     }
     .d {
       width: 100%;
+    }
+    .rows li .tx {
+      flex: 1 1 150px;
     }
     .fx {
       grid-template-columns: 1fr;

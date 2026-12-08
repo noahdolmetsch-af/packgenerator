@@ -48,8 +48,16 @@ jobs:
         run: |
           if [ "$EVENT" = schedule ]; then
             since=$(date -u -d '10 hours ago' +%Y-%m-%dT%H:%M:%SZ)
-            n=$(gh run list --workflow volle-pruefung.yml --limit 50 --created ">=$since" --json databaseId,conclusion \
-              --jq "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion != \"cancelled\")] | length")
+            # 08.12.2026: a start that the guard itself turned away (all jobs skipped) did not run the night and must not lock out the next start
+            # (07.12.: a manual run at 09:35 locked out the starts at 16:21 and 20:16 one after the other, so no night run took place).
+            # Only a run that started the job «e2e-part» (or still runs) counts.
+            n=0
+            for row in $(gh run list --workflow volle-pruefung.yml --limit 50 --created ">=$since" --json databaseId,conclusion,status \
+              --jq ".[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion != \"cancelled\") | \"\(.databaseId):\(.status)\""); do
+              id=${row%%:*}; st=${row##*:}
+              ran=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "e2e-part" or (.name | startswith("e2e-part ("))) | select(.conclusion != "skipped")] | length')
+              if [ "$ran" != "0" ] || [ "$st" != "completed" ]; then n=$((n+1)); fi
+            done
             if [ "$n" != "0" ]; then echo "Another run started in the last 10 hours: this scheduled start is not needed."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
             echo "No run in the last 10 hours: this scheduled start runs the night run."
           fi

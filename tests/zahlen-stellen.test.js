@@ -53,6 +53,8 @@ export const FAMILIEN = [
     home: 'src/lib/auswerten/normal.js',
     exports: ['normalOf', 'shareBelow'],
     low: [{ import: /from '[^']*\/normal\.js'/ }],
+    // health.js: sein normalOf ruft die gemeinsame Stelle nur auf (Fund B3, 07.12.2026), es rechnet nicht selber
+    also: ['src/lib/health.js'],
     allowed: [
       'src/lib/auswerten/heute.js',
       'src/lib/auswerten/hfv.js',

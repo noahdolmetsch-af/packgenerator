@@ -57,7 +57,7 @@
             db.flowLog.where('day').aboveOrEqual(from).toArray(),
             db.abAnswers.where('qid').equals(MOOD_Q).toArray(),
             db.flowChecks.where('day').aboveOrEqual(from).toArray(),
-            db.healthDays.where('date').aboveOrEqual(from).toArray(),
+            db.healthDays.where('date').aboveOrEqual(shiftDay(today, -365)).toArray(), // 12 months: the usual of the body values (Fund B3)
             db.settings.where('key').anyOf(keys).toArray(),
           ]);
           const set = Object.fromEntries(sets.map((s) => [s.key, s.value]));

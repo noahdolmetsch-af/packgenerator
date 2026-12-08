@@ -165,10 +165,10 @@ export default {
   'The weeks follow': 'Die Wochen richten sich nach',
   'Your form': 'Deiner Form',
   'The template': 'Der Vorlage',
-  'You train {h} hours a week at the moment (mean of the last 4 weeks: ticked and recorded).': 'Du trainierst zurzeit {h} Std pro Woche (Mittel der letzten 4 Wochen: abgehakt und aufgezeichnet).',
+  'You train {h} a week at the moment (mean of the last 4 weeks: ticked and recorded).': 'Du trainierst zurzeit {h} pro Woche (Mittel der letzten 4 Wochen: abgehakt und aufgezeichnet).',
   'The race is close: the plan starts this week and squeezes into the weeks that are left.': 'Das Rennen ist nah: der Plan beginnt diese Woche und passt in die Wochen, die noch bleiben.',
   'You already train as much as the plan needs at the start.': 'Du trainierst schon so viel, wie der Plan am Anfang braucht.',
   'It works out if you add a little every week, at most 8 %.': 'Es geht auf, wenn du jede Woche etwas mehr machst, höchstens 8 %.',
-  'The weeks until the race are too few for {wish} hours in the strongest week: the plan reaches {peak} hours.': 'Die Wochen bis zum Rennen reichen nicht für {wish} Std in der stärksten Woche: der Plan erreicht {peak} Std.',
+  'The weeks until the race are too few for {wish} in the strongest week: the plan reaches {peak}.': 'Die Wochen bis zum Rennen reichen nicht für {wish} in der stärksten Woche: der Plan erreicht {peak}.',
   'Too late for a build-up: only the calmer week before and the race week are left.': 'Zu spät für einen Aufbau: es bleiben nur die ruhigere Woche davor und die Rennwoche.',
 };

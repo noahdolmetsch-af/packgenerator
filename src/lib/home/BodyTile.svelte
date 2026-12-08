@@ -33,7 +33,12 @@
   let { today } = $props();
 
   const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
-  const body = $derived(bodyToday($hq ?? [], today, new Date().getHours()));
+  // «üblich» is the middle of the 12 months, the one calculation of auswerten/normal.js (Fund B3: this tile only held 34 days and said 85 where Auswerten and Gestern said 76);
+  // only the three numbers it needs are kept of the older days, and no «üblich» stands before the year is read (no wrong number that changes)
+  const uq = $derived(
+    liveQuery(async () => (db.healthDays ? (await db.healthDays.where('date').aboveOrEqual(addDays(today, -365)).toArray()).map((r) => ({ date: r.date, hrvMs: r.hrvMs, sleep: r.sleep ? { asleepMin: r.sleep.asleepMin } : undefined })) : [])),
+  );
+  const body = $derived(bodyToday($hq ?? [], today, new Date().getHours(), $uq ?? []));
   // outdoors (Noah 23.11.2026 «1-4a»): today's minutes of the challenge «outdoors», only while one runs
   const odq = $derived(
     liveQuery(async () => {
@@ -79,7 +84,7 @@
     }
     if (h.kind === 'hfv') {
       const w = hfvWording(h);
-      if (w === 'share') return t('Your HRV is {v} ms today, higher than on {share} of 100 days of yours. A good day for something demanding.', { v: h.v, share: Math.min(99, h.share) });
+      if (w === 'share') return t('Your HRV is {v} ms today, higher than on {share} of 100 days of yours. A good day for something demanding.', { v: h.v, share: h.share });
       if (w === 'usual') return t('Your HRV is {v} ms today, above your usual {usual}. A good day for something demanding.', { v: h.v, usual: h.usual });
       return t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: h.v, min: h.min });
     }
