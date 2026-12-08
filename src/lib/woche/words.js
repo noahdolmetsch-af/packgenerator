@@ -17,9 +17,11 @@ export const titleOf = (e) =>
   (e.sessionKind ? t(TRAIN_KINDS[e.sessionKind] ?? 'Other|kind') : e.kind === 'away' ? t('Holidays|away') : '');
 
 /** The small line under an entry. */
-export function subOf(e) {
+export function subOf(e, { quiet = false } = {}) {
   const s = e.sub;
   if (!s) return e.done ? t('done|week') : '';
+  // «Woche»: the words «done in Aktiv» stand once under the days (Noah «3a» 07.12.2026), so an entry keeps only its minutes
+  if (s.aktiv && quiet) return s.mins ? dur(s.mins) : '';
   if (s.aktiv) return s.mins ? `${dur(s.mins)} · ${t('done in Aktiv')}` : t('done in Aktiv');
   // «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «5»): an activity of Aktiv that is due by your own rhythm
   if (s.due) return [t('{n} days since the last tick, usually every {k} days', { n: s.due.since, k: s.due.every }), s.mins ? dur(s.mins) : ''].filter(Boolean).join(' · ');
