@@ -151,4 +151,14 @@ export default {
   'For: {race}': 'Für: {race}',
   'The race now starts on {date}.': 'Das Rennen beginnt jetzt am {date}.',
   'Move the plan along': 'Plan mitschieben',
+  // «Mehrere Rennen» (Noah 07.12.2026): B- und C-Rennen im Plan
+  'Other races before your race day': 'Weitere Rennen vor deinem Renntag',
+  'Not counted': 'Nicht beachten',
+  'C race': 'C-Rennen',
+  'B race': 'B-Rennen',
+  'B race: a calmer week before and after. C race: only the race week a little lighter. The session on the race day is left out.': 'B-Rennen: eine ruhigere Woche davor und danach. C-Rennen: nur die Rennwoche etwas leichter. Die Einheit am Renntag fällt weg.',
+  'In the last two weeks before your race day the plan stays as it is: the taper of your race comes first.': 'In den letzten zwei Wochen vor deinem Renntag bleibt der Plan, wie er ist: die ruhigen Wochen vor deinem Rennen gehen vor.',
+  'Calmer before «{name}» ({p})': 'Ruhiger vor «{name}» ({p})',
+  'Calmer after «{name}» ({p})': 'Ruhiger nach «{name}» ({p})',
+  'Race «{name}» ({p})': 'Rennen «{name}» ({p})',
 };
