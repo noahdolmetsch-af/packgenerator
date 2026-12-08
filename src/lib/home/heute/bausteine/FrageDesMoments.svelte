@@ -148,6 +148,8 @@
     {:else if cur}
       <div class="top">
         <small class="part">{partName}</small>
+        <!-- «Weitere Fragen» stands in this row, not alone in a row of its own: at 330 px a link alone left the right half of its row empty (Handy-Dichte-Wächter) -->
+        {#if !changing}<button type="button" class="more in-top" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
         {#if !changing}<button type="button" class="not" onclick={notToday} data-moment-not>{t('Not today|moment')}</button>{/if}
       </div>
       <b class="q" id="fm-q">{askText(cur.q, today, data.cfg)}</b>
@@ -182,7 +184,7 @@
     {#if !cur}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
     {/if}
-    {#if !thin}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+    {#if !thin && (!cur || changing)}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </section>
 {:else if door}
   <p class="door" data-moment-door><button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button></p>
@@ -251,6 +253,10 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+  }
+  .more.in-top {
+    margin: 0;
+    align-self: auto;
   }
   .more {
     align-self: flex-start;
