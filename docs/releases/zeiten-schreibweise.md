@@ -1,6 +1,6 @@
 # Zeiten überall gleich, Tourenbuch nennt seinen Zeitraum, Schlafstunden passen in die Spalten
 
-PR NNNN · 07.12.2026 · Auftrag: Noah «1a 2a» (07.12.2026 22:35) auf die Funde B2 und C6 des Gesamtklicktests, dazu «wo können wir das sonst auch noch tun» und «alles in einen PR»
+PR 2204 · 07.12.2026 · Auftrag: Noah «1a 2a» (07.12.2026 22:35) auf die Funde B2 und C6 des Gesamtklicktests, dazu «wo können wir das sonst auch noch tun» und «alles in einen PR»
 
 ### Was ist neu
 - **Eine Schreibweise für Zeiten:** «7 h 05», «2 h», unter einer Stunde nur Minuten («34 min»). Eine Stelle, `src/lib/dauer.js` (`dauer`, `dauerSek`, `dauerZeilen`). Umgestellt sind die Zeiten, die die App aus Aktivitäten, Schlaf und Plan rechnet: Auswerten (Woche, Wochenrückblick, Verlauf, Sportjahr, Rückblick der Touren), Heute (Wochenkarte, Gestern, Körper), Training › Woche, Wochenplan, Meine Woche, Ziele, «Geschafft», Tourenbuch/Touren-Fahrtzeit (`rideTime`), die genauen Werte der Diagramme (`hoursMin`), Schlaf und Tagebuch.
