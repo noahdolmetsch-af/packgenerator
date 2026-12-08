@@ -35,7 +35,8 @@
   import { UNIT_NAME } from '../../lib/training/wochenplan-text.js';
   import ZielErreicht from '../../lib/ui/ZielErreicht.svelte'; // «Auf Kurs?» (Noah 29.11.2026 «5a»): «Ziel erreicht»
   import { weekReached } from '../../lib/kurs.js';
-  import { entryToShow, sourceKey, nthThisWeek, weekNumbers, hhmm, hoursGoal, openGoals, compareLast, nextUnit, plannedFor, plannedWeek, zoneVsPlan } from '../../lib/flow/geschafft.js';
+  import { dauer } from '../../lib/dauer.js';
+  import { entryToShow, sourceKey, nthThisWeek, weekNumbers, hoursGoal, openGoals, compareLast, nextUnit, plannedFor, plannedWeek, zoneVsPlan } from '../../lib/flow/geschafft.js';
   import { actFacts, satzLines } from '../../lib/flow/satz.js';
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
@@ -249,7 +250,7 @@
 
       <div class="col">
         <section class="card gs wk" data-geschafft-week aria-labelledby="gs-week">
-          <div class="row"><b id="gs-week">{t('This week|done')}</b><span class="big num" data-geschafft-hours>{hhmm(week.mins)} h</span></div>
+          <div class="row"><b id="gs-week">{t('This week|done')}</b><span class="big num" data-geschafft-hours>{dauer(week.mins)}</span></div>
           {#if goalH}
             <div class="prog" role="img" aria-label={t('{n} percent of the weekly goal', { n: pct })}><i style="width:{pct}%"></i></div>
             <small>{t('of {h} h weekly goal', { h: num(goalH) })}</small>
@@ -262,7 +263,7 @@
             {/each}
           </div>
           <small>{tn(week.daysDone, '{n} day with training this week', '{n} days with training this week')}</small>
-          {#if weekPlan}<small data-geschafft-weekplan>{t('Planned {planned} h, done {done} h', { planned: hhmm(weekPlan.planned), done: hhmm(weekPlan.done) })}</small>{/if}
+          {#if weekPlan}<small data-geschafft-weekplan>{t('Planned {planned} h, done {done} h', { planned: dauer(weekPlan.planned), done: dauer(weekPlan.done) })}</small>{/if}
         </section>
         {#if reached}<ZielErreicht text={t('With this you reached the {h} h of the week.', { h: num(goalH) })} label={t('Set the next goal')} href="#/flow/training" data-geschafft-ziel />{/if}
 

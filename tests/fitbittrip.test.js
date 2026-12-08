@@ -17,7 +17,7 @@ describe('Fitbit around a trip', () => {
     expect(fitbitTrip([day('2026-10-22', 54)], '2026-10-20', '2026-10-20').after).toEqual([{ date: '2026-10-22', restingHr: 54, sleepMin: null }]);
   });
   it('sleep as hours and minutes', () => {
-    expect(sleepText(425)).toBe('7 h 05 min');
+    expect(sleepText(425)).toBe('7 h 05');
     expect(sleepText(null)).toBeNull();
   });
 });

@@ -12,7 +12,7 @@ export default {
   'Add an entry for this day': 'Neuer Eintrag für diesen Tag',
   'Your usual range': 'Deine übliche Spanne',
   'Goal a month: {n} km': 'Ziel pro Monat: {n} km',
-  'Goal a week: {n} h': 'Ziel pro Woche: {n} Std.',
+  'Goal a week: {n} h': 'Ziel pro Woche: {n}',
   'Weekly goal ÷ 7: {n} min': 'Wochenziel ÷ 7: {n} Min.',
   'Your usual range at rest': 'Deine übliche Spanne in Ruhe',
   'Resting pulse: {s}': 'Puls in Ruhe: {s}',

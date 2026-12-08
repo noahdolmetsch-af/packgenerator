@@ -110,39 +110,45 @@ export function routesOf(text) {
 const NOT_IN_PR = /^tests\/e2e\/(?:gesamttest|nachtrundgang|live)\//;
 const isSpec = (f) => /^tests\/e2e\/(?:[\w-]+\/)*[\w.-]+\.spec\.js$/.test(f) && !NOT_IN_PR.test(f);
 
-/**
- * The specs that a set of changed app files touches, or null when all must run.
- * `graph` from buildGraph(); changed: repository paths.
- */
-export function specsFor(changed, graph, core = coreOf(graph)) {
-  const { files, edges } = graph;
-  const { files: pageFiles, keys } = pagesOf(graph);
-  const pageOfFile = new Map(Object.entries(pageFiles).map(([name, f]) => [f, name]));
-  // importers, backwards; App.svelte → its pages is the page loader itself, not a dependency
+/** Importers, backwards; App.svelte → its pages is the page loader itself, not a dependency. */
+function backEdges(graph, pageOfFile) {
   const back = new Map();
-  for (const [from, list] of edges) {
+  for (const [from, list] of graph.edges) {
     for (const e of list) {
       if (from === 'src/App.svelte' && pageOfFile.has(e.to)) continue;
       if (!back.has(e.to)) back.set(e.to, []);
       back.get(e.to).push(from);
     }
   }
+  return back;
+}
+
+/**
+ * The specs that a set of changed app files touches, or null when all must run.
+ * `graph` from buildGraph(); changed: repository paths.
+ */
+export function specsFor(changed, graph, core = coreOf(graph), directOnly = false) {
+  const { files, edges } = graph;
+  const { files: pageFiles, keys } = pagesOf(graph);
+  const pageOfFile = new Map(Object.entries(pageFiles).map(([name, f]) => [f, name]));
+  const back = backEdges(graph, pageOfFile);
   const reach = new Set();
   const stack = [];
   for (const f of changed) {
-    if (!files.includes(f)) return null; // new or deleted file, or not code: be safe
-    if (core.has(f)) return null;
+    if (!files.includes(f)) return directOnly ? [] : null; // new or deleted file, or not code: be safe
+    if (core.has(f) && !directOnly) return null;
     stack.push(f);
   }
   while (stack.length) {
     const f = stack.pop();
     if (reach.has(f)) continue;
-    if (core.has(f)) return null; // a start file loads it: any page can show it
+    if (core.has(f) && !directOnly) return null; // a start file loads it: any page can show it
     reach.add(f);
     for (const from of back.get(f) ?? []) stack.push(from);
   }
   const pageNames = [...reach].map((f) => pageOfFile.get(f)).filter(Boolean);
   const specsHit = new Set([...reach].filter(isSpec));
+  if (directOnly) return [...specsHit].sort(); // only the specs (and helpers) that import the changed files, no page addresses
   // every end of the walk must be a page or a spec, else it is a file we do not understand
   for (const f of reach) {
     const up = back.get(f) ?? [];
@@ -160,4 +166,32 @@ export function specsFor(changed, graph, core = coreOf(graph)) {
     for (const k of wanted) if (r.has(k)) { specsHit.add(f); break; }
   }
   return [...specsHit].sort();
+}
+
+/**
+ * The specs that import the changed files themselves, straight or through a helper of tests/e2e (the walk back from the file, the page
+ * addresses left out). A start file or a new file adds nothing here. The nearest tests of a PR; ci-scope.mjs runs them first when a PR
+ * reaches too many specs (Noah «1a» 07.12.2026).
+ */
+export function directSpecs(changed, graph, core = coreOf(graph)) {
+  return specsFor(changed, graph, core, true);
+}
+
+/**
+ * The page files (src/pages/…, also the sub-pages) that load the changed files, straight or through other files. The names of these pages
+ * tell ci-scope.mjs what a changed library file is about («PlaylistCard» → the page «Meditation»).
+ */
+export function pagesReaching(changed, graph) {
+  const { files: pageFiles } = pagesOf(graph);
+  const pageOfFile = new Map(Object.entries(pageFiles).map(([name, f]) => [f, name]));
+  const back = backEdges(graph, pageOfFile);
+  const seen = new Set();
+  const stack = changed.filter((f) => graph.files.includes(f));
+  while (stack.length) {
+    const f = stack.pop();
+    if (seen.has(f)) continue;
+    seen.add(f);
+    for (const from of back.get(f) ?? []) stack.push(from);
+  }
+  return [...seen].filter((f) => /^src\/pages\//.test(f)).sort();
 }

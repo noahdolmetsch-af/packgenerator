@@ -43,7 +43,7 @@ async function onePage(page, title) {
 test('V1: the bike page: bike chips, care and equipment, import, More as rows', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
   await page.goto(`./#/bikes?bike=${SPARK}`);
-  await onePage(page, T('Bikes'));
+  await onePage(page, T('My bikes|tab'));
   await expect(page.locator(`[data-velo-card="${SPARK}"]`)).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('heading', { name: T('Care and equipment') })).toBeVisible();
   await expect(page.locator('a.vk-go')).toHaveText(T('Import rides'));

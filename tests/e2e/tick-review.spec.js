@@ -97,7 +97,7 @@ test('Auswerten › Antworten ausgewertet: the same cards for a check question w
   await page.reload();
   await ready(page);
   await expect(page).toHaveURL(/#\/flow\/auswertung\?what=answers&q=erholung\.akku$/);
-  await expect(page.getByRole('heading', { level: 1, name: T('Your answers evaluated') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Answers evaluated|tab') })).toBeVisible();
   const vals = page.locator('[data-section="values"]');
   for (const k of ['n', 'days', 'mean', 'min', 'max', 'last']) await expect(vals.locator(`[data-val="${k}"]`)).toBeVisible();
   const sec = page.locator('[data-section="analyses"]');

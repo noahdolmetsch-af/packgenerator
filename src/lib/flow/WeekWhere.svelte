@@ -6,7 +6,8 @@
    */
   import { X } from '@lucide/svelte';
   import { backClose } from '../ui/backclose.js';
-  import { hmm } from '../training.js';
+  import {  } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
   let { calc, onclose } = $props();
@@ -20,7 +21,7 @@
   const SOURCE = { fit: 'File|source', csv: 'Strava list', strava: 'Strava', wait: 'waits in «Zum Prüfen»', file: 'File|source' };
   const sessions = $derived(calc?.items?.sessions ?? []);
   const rides = $derived(calc?.items?.rides ?? []);
-  const timeOf = (s) => (s.min ? `${s.minQuelle === 'ca.' ? t('ca.') + ' ' : ''}${hmm(s.min * 60)} h` : '–');
+  const timeOf = (s) => (s.min ? `${s.minQuelle === 'ca.' ? t('ca.') + ' ' : ''}${dauerSek(s.min * 60)}` : '–');
 </script>
 
 <dialog bind:this={dialog} use:backClose class="where" aria-labelledby="ww-h" onclose={() => onclose?.()} data-wr-where>

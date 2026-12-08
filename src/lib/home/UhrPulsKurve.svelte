@@ -71,7 +71,7 @@
       {#if pick}
         <b>{t('Minute {m}: pulse {b}, zone {z} {name}', { m: Math.round(pick[0]), b: pick[1], z: zone + 1, name: t(ZONE_NAMES[zone]) })}</b>
       {:else}
-        {t('Ø {a} · Max {b} · Tap the curve for exact values', { a: avg ?? '–', b: max ?? '–' })}
+        {t('Ø {a} · Max {b} · Tap the curve', { a: avg ?? '–', b: max ?? '–' })}
       {/if}
     </p>
     <div class="row">

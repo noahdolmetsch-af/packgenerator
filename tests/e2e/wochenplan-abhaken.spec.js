@@ -52,7 +52,7 @@ async function seed(page, rows) {
 
 const start = async (page) => {
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
 };
 const counts = async (page) => ({
   total: await countMain(page),

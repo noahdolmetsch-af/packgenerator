@@ -67,9 +67,9 @@ test('Im Fokus: the ticked sports stand next to the Strava sports, in the cards 
   await expect(cards.nth(1)).toHaveAttribute('data-focus-card', 'tick:tennis');
   await expect(cards.nth(2)).toHaveAttribute('data-focus-card', 'tick:hockey');
   await expect(cards.nth(1)).toContainText('2 Sitzungen');
-  await expect(cards.nth(1)).toContainText(`${T('about {time}', { time: '2 h 15 min' })}`);
-  await expect(cards.nth(2)).toContainText('1 h 30 min');
-  await expect(cards.nth(2)).not.toContainText(T('about {time}', { time: '1 h 30 min' }));
+  await expect(cards.nth(1)).toContainText(`${T('about {time}', { time: '2 h 15' })}`);
+  await expect(cards.nth(2)).toContainText('1 h 30');
+  await expect(cards.nth(2)).not.toContainText(T('about {time}', { time: '1 h 30' }));
   // a card opens the «Rückblick pro Sportart» of that sport
   await expect(cards.nth(1)).toHaveAttribute('href', '#/auswerten/sportjahr/tennis');
 

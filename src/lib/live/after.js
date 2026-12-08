@@ -15,6 +15,7 @@ import { lineKm } from '../race/race.js';
 import { thin } from '../route.js';
 import { lapsOf } from './laps.js';
 import { zurichDay } from '../spur/spur.js';
+import { dauer } from '../dauer.js';
 
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -282,5 +283,5 @@ export function daySum(tracks = [], day) {
 /** A duration from seconds: «35 min» under an hour, else «2:05 h» (the same in German). */
 export const durText = (s) => {
   const m = Math.round((Number(s) || 0) / 60);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`;
+  return dauer(m);
 };

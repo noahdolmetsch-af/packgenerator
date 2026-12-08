@@ -11,7 +11,7 @@
 </script>
 
 <div class="ich-page wspage">
-  <VeloHead crumbs={[{ label: t('Analysis|place'), href: '#/auswerten' }, { label: t('Course|tab'), href: '#/auswerten/verlauf' }]} here={t('What the app knows')} title={t('What the app knows about you')} sub={t('What your data says, in short lines. Say «Fits» or «Does not fit»; your answers stay on this device.')} />
+  <VeloHead crumbs={[{ label: t('Analysis|place'), href: '#/auswerten' }, { label: t('Course|tab'), href: '#/auswerten/verlauf' }]} here={t('What the app knows')} title={t('What the app knows|tab')} sub={t('What your data says, in short lines. Say «Fits» or «Does not fit»; your answers stay on this device.')} />
   <Weiss />
   <PasstHier place="weiss" />
 </div>

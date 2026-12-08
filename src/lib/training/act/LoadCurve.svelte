@@ -7,7 +7,8 @@
   import Sec from '../../flow/kit/Sec.svelte';
   import LineChart from '../../charts/LineChart.svelte';
   import ChartSheet from '../../charts/ChartSheet.svelte';
-  import { ftpEstimate, powerLoad, hmm } from '../../training.js';
+  import { ftpEstimate, powerLoad } from '../../training.js';
+  import { dauerSek } from '../../dauer.js';
   import { fixed, hasMeter, bestCurve, CURVE_SPANS } from './power.js';
   import { t, locale } from '../../i18n.svelte.js';
 
@@ -47,7 +48,7 @@
   <Sec id="load-h" title={t('Load|card')} sub={t('two views, just to look at')}>
     <div class="card ld vals num" data-section="load">
       {#if effort != null}<span data-load="effort"><b>{effort}</b><small>{t('Relative Effort (Strava, from the heart rate)')}</small></span>{/if}
-      {#if load}<span data-load="power"><b>{load.load}</b><small>{t('TSS from power (IF {f} · {h} h)', { f: fixed(load.intensity, 2, locale()), h: hmm(act.movingS) })}</small></span>{/if}
+      {#if load}<span data-load="power"><b>{load.load}</b><small>{t('TSS from power (IF {f} · {h} h)', { f: fixed(load.intensity, 2, locale()), h: dauerSek(act.movingS) })}</small></span>{/if}
     </div>
   </Sec>
 {/if}
