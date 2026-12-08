@@ -29,7 +29,7 @@ async function shot(page, info, name) {
 }
 const start = async (page) => {
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await flowSeeded(page);
   // «Eine Wochenansicht» (29.11.2026): the week with its ticks stands in Training › Woche, the plan page only sets the plan
   await page.goto('./#/flow/training');

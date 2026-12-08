@@ -12,7 +12,7 @@ export default {
   'Municipalities|ziele': 'Gemeinden',
   '{name} · goal of the week|ziele': '{name} · Wochenziel',
   // the quiet lines
-  '{n} h|ziele': '{n} Std',
+  '{n} h|ziele': '{n}',
   '{n} min|ziele': '{n} Min',
   'Reached today · day {dayNo} of {total}|ziele': 'Heute geschafft · Tag {dayNo} von {total}',
   '{left} to go today · day {dayNo} of {total}|ziele': 'Heute noch {left} · Tag {dayNo} von {total}',
@@ -83,7 +83,7 @@ export default {
   'Open Woche › Training › Goals (or tap «All goals» on the card on Heute).': 'Öffne Woche › Training › Ziele (oder tippe auf der Karte auf Heute auf «Alle Ziele»).',
   'Read the sentence on top and the offers «A little gas now»; tap an offer to go to the goal, a row for its history.': 'Lies den Satz oben und die Angebote «Jetzt etwas Gas»; tippe auf ein Angebot, um zum Ziel zu gehen, oder auf eine Zeile für ihren Verlauf.',
   'Open the closed line («15 on track») to see the quiet activities, too.': 'Öffne die geschlossene Zeile («15 im Soll»), um auch die ruhigen Aktivitäten zu sehen.',
-  'Example: «4 of 6 goals are on course.» and the offer «The plan holds 2:53 too little. One easy session helps.».': 'Beispiel: «4 von 6 Zielen sind auf Kurs.» und das Angebot «Dem Plan fehlen 2:53 Std. Eine lockere Einheit hilft.».',
+  'Example: «4 of 6 goals are on course.» and the offer «The plan holds 2:53 too little. One easy session helps.».': 'Beispiel: «4 von 6 Zielen sind auf Kurs.» und das Angebot «Dem Plan fehlen 2 h 53. Eine lockere Einheit hilft.».',
   'Open Woche › Training › Goals, or tap «All goals» on Heute.': 'Öffne Woche › Training › Ziele oder tippe auf Heute auf «Alle Ziele».',
   'Read the sentence and the offers «A little gas now».': 'Lies den Satz und die Angebote «Jetzt etwas Gas».',
   'Tap a row for its history; «To the goal» leads on. Nothing here changes a goal.': 'Tippe auf eine Zeile für ihren Verlauf; «Zum Ziel» führt weiter. Hier ändert sich kein Ziel.',

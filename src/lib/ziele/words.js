@@ -4,11 +4,11 @@
  * The texts are written out in the t() calls so that tests/de-luecken.test.js finds them.
  */
 import { t, tn, num } from '../i18n.svelte.js';
+import { dauer } from '../dauer.js';
 import { actName } from '../flow/ui.svelte.js';
 import { msName } from '../flow/hobby/words.js';
 import { weekdayLong } from '../flow/auswertung/words.js';
 
-const hm = (mins) => `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`;
 
 /** An amount with its unit: «45 min», «1:30 h», «120 km», «3». */
 export function amount(unit, n) {
@@ -16,7 +16,7 @@ export function amount(unit, n) {
   if (unit === 'km') return `${num(v)} km`;
   if (unit === 'm') return `${num(v)} m`;
   if (unit === 'times') return `${num(v)}×`;
-  if (unit === 'min') return v >= 60 ? t('{n} h|ziele', { n: hm(v) }) : t('{n} min|ziele', { n: v });
+  if (unit === 'min') return v >= 60 ? t('{n} h|ziele', { n: dauer(v) }) : t('{n} min|ziele', { n: v });
   return num(v);
 }
 

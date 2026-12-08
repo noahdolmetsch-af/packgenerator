@@ -33,6 +33,7 @@
   import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../../lib/spielerplus.js';
   import { WEEKPLAN_KEY, GOAL_TYPES, FIXABLE, MAX_COUNT, MIN_HOURS, MAX_HOURS, TYPES, planOf, isSummer, defaultsFor, setHours, stepCount, slotsOf, modeCfg, focusOf, followsHours, planWeek, plannedMins } from '../../lib/training/wochenplan.js';
   import { WEEKLOG_KEY, logOf, weekLog, setPins, clearPin, weekPins, backToStandard, setMode } from '../../lib/training/wochenlog.js';
+  import { dauer } from '../../lib/dauer.js';
   import { UNIT_NAME, UNIT_HINT, NOTE_TEXT, WARN_TEXT, lengthOf, hmOf, reachedPct, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
   import { localDay } from '../../lib/localday.js';
@@ -127,16 +128,16 @@
   const tpGoal = $derived(cfg.tpHours ?? cfg.hours);
   const tpStep = (delta) => {
     const h = Math.min(MAX_HOURS, Math.max(MIN_HOURS, tpGoal + delta));
-    return commit({ ...cfg, tpHours: h }, t('Goal for weeks with TrainingPeaks: {n} h.', { n: h }));
+    return commit({ ...cfg, tpHours: h }, t('Goal for weeks with TrainingPeaks: {n} h.', { n: dauer(h * 60) }));
   };
   // Noah 24.11.2026 «2b»: the own goal starts with a suggestion of five hours more than the goal above (15 → 20); one tap sets it, the stepper changes it
   const tpSuggest = $derived(Math.min(MAX_HOURS, cfg.hours + 5));
-  const tpSet = () => commit({ ...cfg, tpHours: tpSuggest }, t('Goal for weeks with TrainingPeaks: {n} h.', { n: tpSuggest }));
+  const tpSet = () => commit({ ...cfg, tpHours: tpSuggest }, t('Goal for weeks with TrainingPeaks: {n} h.', { n: dauer(tpSuggest * 60) }));
   const tpSame = () => {
     const { tpHours: _gone, ...rest } = cfg;
     return commit(rest, t('Weeks with TrainingPeaks use the same goal again.'));
   };
-  const suggestAgain = () => commit(setHours(cfg, cfg.hours, summer), t('Units suggested again from {n} hours.', { n: cfg.hours }));
+  const suggestAgain = () => commit(setHours(cfg, cfg.hours, summer), t('Units suggested again from {n} hours.', { n: dauer(cfg.hours * 60) }));
   const step = (type, delta) => {
     const next = stepCount(cfg, type, delta, summer);
     return commit(next, t('{what}: {n} per week.', { what: nameOf(type), n: next.counts[type] }));
@@ -202,7 +203,7 @@
     const bits = [];
     if (UNIT_HINT[type]) bits.push(t(UNIT_HINT[type]));
     else bits.push(t('{len} each', { len: lengthText(TYPES[type].mins) }));
-    if (type === 'bikeOut' && summer && cfg.bikeHours) bits.push(t('{h} h together', { h: num(cfg.bikeHours) }));
+    if (type === 'bikeOut' && summer && cfg.bikeHours) bits.push(t('{h} h together', { h: dauer(cfg.bikeHours * 60) }));
     // Noah 23.11.2026 «4a»: how many of the goal this week really holds (TrainingPeaks, team dates and the hours goal can take some away)
     const standing = cfg.counts[type] || 0;
     const fromTeam = type === 'hockey' && isNow && sessions.some((s) => s.team === 'on');
@@ -258,18 +259,18 @@
   const deepLines = $derived(week.notes.filter((n) => deepKeys.includes(n.key)).map(noteText).filter(Boolean));
   const hoursLine = $derived(
     modeShown.hours
-      ? t('Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: cfgW.hours, m: cfg.hours })
+      ? t('Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: dauer(cfgW.hours * 60), m: dauer(cfg.hours * 60) })
       : modeShown.hard
-      ? t('A harder week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: cfgW.hours, m: cfg.hours })
+      ? t('A harder week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: dauer(cfgW.hours * 60), m: dauer(cfg.hours * 60) })
       : modeShown.light
-      ? t('A lighter week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: cfgW.hours, m: cfg.hours })
+      ? t('A lighter week: {n} h instead of {m} h. Plus and minus change your normal plan.', { n: dauer(cfgW.hours * 60), m: dauer(cfg.hours * 60) })
       : cfg.hours >= 21
       ? t('Above about 20 hours it only fits with overload, so only what still fits is suggested.')
       : week.tp.length && !byHand
-        ? t('Without TrainingPeaks these units fit {n} hours. Change a unit with plus or minus if you want it more exact.', { n: cfg.hours })
+        ? t('Without TrainingPeaks these units fit {n} hours. Change a unit with plus or minus if you want it more exact.', { n: dauer(cfg.hours * 60) })
         : byHand
         ? t('You changed units by hand. The plan now has {h} hours.', { h: hoursText(mins) })
-        : t('These units fit {n} hours. Change a unit with plus or minus if you want it more exact.', { n: cfg.hours }),
+        : t('These units fit {n} hours. Change a unit with plus or minus if you want it more exact.', { n: dauer(cfg.hours * 60) }),
   );
   const rows = (d) => week.units.filter((u) => u.d === d);
   const quiet = (u) => u.type === 'med' || u.type === 'stretch';
@@ -305,11 +306,11 @@
         {#if !isNow}<p class="hint">{t('This is the plan for the {season} season, shown with an example week.', { season: summer ? t('summer') : t('winter') })}</p>{/if}
         <div class="stepper">
           <button type="button" class="btn sm" onclick={() => hoursStep(-1)} disabled={cfg.hours <= MIN_HOURS} aria-label={t('One hour less')} data-wp-hdec><Minus size={20} aria-hidden="true" /></button>
-          <output class="big num" data-wp-hvalue>{t('{n} h|plan', { n: cfg.hours })}</output>
+          <output class="big num" data-wp-hvalue>{t('{n} h|plan', { n: dauer(cfg.hours * 60) })}</output>
           <button type="button" class="btn sm" onclick={() => hoursStep(1)} disabled={cfg.hours >= MAX_HOURS} aria-label={t('One hour more')} data-wp-hinc><Plus size={20} aria-hidden="true" /></button>
         </div>
         <p class="sub">{t('with meditation and stretching, without the rest block')}</p>
-        <p class="plan num"><b data-wp-plan>{t('Plan: {a} h of {b} h', { a: hoursText(allMins), b: goalNow })}</b></p>
+        <p class="plan num"><b data-wp-plan>{t('Plan: {a} h of {b} h', { a: hoursText(allMins), b: dauer(goalNow * 60) })}</b></p>
         <span class="bar" role="img" aria-label={t('{n} percent of the goal', { n: pct })}><i style="width:{pct}%"></i></span>
         {#if parts.length}
           <ul class="parts" data-wp-parts>
@@ -320,7 +321,7 @@
           <p class="gone" data-wp-tp={g.key} data-wp-gone><span>{g.lead}</span> {#each g.items as it (it)}<span class="tag">{it}</span>{/each}</p>
         {/each}
         {#each overLines as line (line)}<p class="hint" data-wp-over>{line}</p>{/each}
-        {#if overLines.length && outsideWeeks && !cfg.tpHours}<button type="button" class="btn sm" onclick={tpSet} data-wp-tpsuggest>{t('Suggest {n} h for these weeks', { n: tpSuggest })}</button>{/if}
+        {#if overLines.length && outsideWeeks && !cfg.tpHours}<button type="button" class="btn sm" onclick={tpSet} data-wp-tpsuggest>{t('Suggest {n} h for these weeks', { n: dauer(tpSuggest * 60) })}</button>{/if}
         {#if oldSug.length}
           <p class="hint" data-wp-oldsug>{tn(oldSug.length, '1 old suggestion from «Suggest the week» is still in your week.', '{n} old suggestions from «Suggest the week» are still in your week.')} <button type="button" class="btn sm" onclick={dropOldSuggestions} data-wp-oldsug-go>{t('Take them out')}</button></p>
         {/if}
@@ -329,10 +330,10 @@
             <p class="sub">{t('Goal in weeks with TrainingPeaks')}</p>
             <div class="stepper">
               <button type="button" class="btn sm" onclick={() => tpStep(-1)} disabled={tpGoal <= MIN_HOURS} aria-label={t('One hour less')} data-wp-tpdec><Minus size={20} aria-hidden="true" /></button>
-              <output class="big num" data-wp-tpvalue>{t('{n} h|plan', { n: tpGoal })}</output>
+              <output class="big num" data-wp-tpvalue>{t('{n} h|plan', { n: dauer(tpGoal * 60) })}</output>
               <button type="button" class="btn sm" onclick={() => tpStep(1)} disabled={tpGoal >= MAX_HOURS} aria-label={t('One hour more')} data-wp-tpinc><Plus size={20} aria-hidden="true" /></button>
             </div>
-            {#if cfg.tpHours}<button type="button" class="btn sm" onclick={tpSame} data-wp-tpsame>{t('Same as the goal above')}</button>{:else}<p class="sub">{t('Same as the goal above, until you change it.')}</p>{#if !overLines.length}<button type="button" class="btn sm" onclick={tpSet} data-wp-tpsuggest>{t('Suggest {n} h for these weeks', { n: tpSuggest })}</button>{/if}{/if}
+            {#if cfg.tpHours}<button type="button" class="btn sm" onclick={tpSame} data-wp-tpsame>{t('Same as the goal above')}</button>{:else}<p class="sub">{t('Same as the goal above, until you change it.')}</p>{#if !overLines.length}<button type="button" class="btn sm" onclick={tpSet} data-wp-tpsuggest>{t('Suggest {n} h for these weeks', { n: dauer(tpSuggest * 60) })}</button>{/if}{/if}
           </div>
         {/if}
         <details class="more" data-wp-more>
@@ -420,7 +421,7 @@
         {/if}
 
         {#if nothing}
-          <Empty icon={CalendarRange} title={t('No units chosen')} text={t('With no unit the week stays empty. Let the app suggest units from your hours, or add one with plus.')} action={{ label: t('Suggest from {n} hours', { n: cfg.hours }), onclick: suggestAgain }} />
+          <Empty icon={CalendarRange} title={t('No units chosen')} text={t('With no unit the week stays empty. Let the app suggest units from your hours, or add one with plus.')} action={{ label: t('Suggest from {n} hours', { n: dauer(cfg.hours * 60) }), onclick: suggestAgain }} />
         {/if}
       </div>
     </div>

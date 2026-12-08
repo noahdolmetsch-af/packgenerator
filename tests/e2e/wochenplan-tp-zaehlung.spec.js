@@ -43,7 +43,7 @@ test('TrainingPeaks counts: the line in Mein Trainingsplan, units in the week, a
   await ready(page);
   const root = page.locator('[data-wochenplan]');
   await root.locator('[data-empty] button').first().click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   // the card counts from what the page has loaded: wait for the number before reading it (a cold start shows it a moment later)
   await toTraining(page); // «Eine Wochenansicht» (29.11.2026): the count stands on the card of Training › Woche
   const prog = page.locator('[data-ws-ticked]');

@@ -108,14 +108,14 @@ test('the hours goal of the week says what is missing until Sunday and what the 
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await page.locator('[data-wochenplan] [data-empty] button').first().click(); // a weekly plan of 15 h
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await put(page, [ride(1, '2026-11-30', 100), ride(2, '2026-12-01', 75)]);
   await page.goto('./#/flow/training');
   await page.reload();
   await ready(page);
   const kz = page.locator('[data-week-kurs]');
   await expect(kz).toBeVisible({ timeout: 20000 });
-  await expect(kz).toContainText(/Dir fehlen noch \d+:\d\d Std\. bis Sonntag\. Im Plan stehen noch \d+:\d\d Std\./);
+  await expect(kz).toContainText(/Dir fehlen noch (\d+ h( \d\d)?|\d+ min) bis Sonntag\. Im Plan stehen noch (\d+ h( \d\d)?|\d+ min)\./);
   expect(['ok', 'behind']).toContain(await kz.getAttribute('data-kurs'));
   await shot(page, info, 'AK2-woche');
   expect(errors).toEqual([]);

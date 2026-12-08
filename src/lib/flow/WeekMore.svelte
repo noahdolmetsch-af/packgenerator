@@ -11,7 +11,8 @@
   import { PREFS_KEY } from '../strava/client.svelte.js';
   import { zones } from '../strava/zones.svelte.js';
   import { loadDayData } from '../daydata.js';
-  import { shiftDay, hmm } from '../training.js';
+  import { shiftDay } from '../training.js';
+  import { dauerSek, dauerZeilen } from '../dauer.js'; // «7 h» über «36» in der schmalen Spalte (Noah «2a» 07.12.2026)
   import { dayTable } from '../messwerte.js';
   import { normalOf, placeIn } from '../auswerten/normal.js';
   import { MIN_DAYS } from '../auswerten/woche.js';
@@ -63,7 +64,7 @@
   ];
   const NAME = { restingHr: 'Resting heart rate', hrvMs: 'HRV', sleep: 'Sleep', steps: 'Steps', azm: 'Active zone minutes' };
   const NOTE = { mean: 'Mean per day', sum: 'Sum of the week' };
-  const val = (b, v) => (v == null ? '–' : b.unit === 'min' && b.key === 'sleep' ? `${hmm(v * 60)} h` : b.unit === 'steps' ? num(Math.round(v)) : b.unit === 'bpm' ? `${num(Math.round(v))} bpm` : b.unit === 'ms' ? `${num(Math.round(v))} ms` : `${num(Math.round(v))} min`);
+  const val = (b, v) => (v == null ? '–' : b.unit === 'min' && b.key === 'sleep' ? `${dauerSek(v * 60)}` : b.unit === 'steps' ? num(Math.round(v)) : b.unit === 'bpm' ? `${num(Math.round(v))} bpm` : b.unit === 'ms' ? `${num(Math.round(v))} ms` : `${num(Math.round(v))} min`);
   const diffText = (b) => (b.diff == null ? t('no week before') : b.diff === 0 ? '±0' : `${b.diff > 0 ? '+' : '−'}${val({ ...b }, Math.abs(b.diff)).replace('–', '0')}`);
   const wd = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
   const ZN = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
@@ -85,7 +86,7 @@
           <span class="d num"><Arrow size={14} aria-hidden="true" />{diffText(b)}</span>
           <ol class="mini" aria-label={t('Per day')}>
             {#each b.days as d (d.day)}
-              <li><span class="n num">{d.v == null ? '·' : b.key === 'sleep' ? num(Math.round(d.v / 6) / 10) : b.key === 'steps' ? `${num(d.v >= 10000 ? Math.round(d.v / 1000) : Math.round(d.v / 100) / 10)}k` : num(Math.round(d.v))}</span><i style:height="{d.v ? Math.max(4, (d.v / max) * 28) : 2}px" class:none={d.v == null}></i><span class="w">{wd(d.day)}</span></li>
+              <li>{#if b.key === 'sleep' && d.v != null}<span class="n num two" data-sleep-day>{#each dauerZeilen(d.v) as z, zi (zi)}<span>{z}</span>{/each}</span>{:else}<span class="n num">{d.v == null ? '·' : b.key === 'steps' ? `${num(d.v >= 10000 ? Math.round(d.v / 1000) : Math.round(d.v / 100) / 10)}k` : num(Math.round(d.v))}</span>{/if}<i style:height="{d.v ? Math.max(4, (d.v / max) * 28) : 2}px" class:none={d.v == null}></i><span class="w">{wd(d.day)}</span></li>
             {/each}
           </ol>
           <span class="s">{t(NOTE[b.how])} · {t('{n} days with a value', { n: b.n })}</span>
@@ -147,7 +148,7 @@
     <ul class="zl">
       {#each PH as p (p.k)}
         {#if phases[p.k] != null}
-          <li data-phase={p.k}><span class="l bn">{t(p.l)}</span><b class="num">{hmm(phases[p.k] * 60)} h</b></li>
+          <li data-phase={p.k}><span class="l bn">{t(p.l)}</span><b class="num">{dauerSek(phases[p.k] * 60)}</b></li>
         {/if}
       {/each}
     </ul>
@@ -165,7 +166,7 @@
         <h2 id="wr-zones">{t('Time in heart rate zones')}</h2>
         <ul class="zl">
           {#each zn.secs as s, i (i)}
-            <li data-zone={i + 1}><span class="l">{ZN[i]}</span><span class="bt"><i style:width="{pct(s)}%"></i></span><b class="num">{hmm(s)} h · {pct(s)} %</b></li>
+            <li data-zone={i + 1}><span class="l">{ZN[i]}</span><span class="bt"><i style:width="{pct(s)}%"></i></span><b class="num">{dauerSek(s)} · {pct(s)} %</b></li>
           {/each}
         </ul>
         <p class="cap">{t('From the activities of the week that have a heart rate. Your zones: Aktiv › Training.')}</p>
@@ -286,6 +287,13 @@
     letter-spacing: -0.02em;
     color: var(--ink-2);
     white-space: nowrap;
+  }
+  .mini .n.two {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+    letter-spacing: 0;
   }
   .mini .w {
     font-size: var(--fs-small);

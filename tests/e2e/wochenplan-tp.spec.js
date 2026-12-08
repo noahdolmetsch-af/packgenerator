@@ -48,7 +48,7 @@ test('Wochenplan: TrainingPeaks replaces bike units, says so, counts the hours, 
   await ready(page);
   const root = page.locator('[data-wochenplan]');
   await root.locator('[data-empty] button').first().click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   // without TrainingPeaks: one ride outdoors, one indoors, no TrainingPeaks line
   await toTraining(page);
   await expect(page.locator('[data-sug-row][data-unit^="bikeOut"]')).toHaveCount(1);
@@ -72,7 +72,7 @@ test('Wochenplan: TrainingPeaks replaces bike units, says so, counts the hours, 
   const lines = root.locator('[data-wp-tp]');
   await expect(lines.first()).toContainText('TrainingPeaks');
   await expect(root.locator('[data-wp-tp]', { hasText: 'Ersetzt durch TrainingPeaks' }).first()).toBeVisible();
-  await expect(root.locator('[data-wp-plan]')).toContainText('Std von 15 Std');
+  await expect(root.locator('[data-wp-plan]')).toContainText('von 15 h');
   await shot(page, info, 'wochenplan-tp-nachher');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   // in the week (Training › Woche): the bike units are replaced by TrainingPeaks, the other sports stay

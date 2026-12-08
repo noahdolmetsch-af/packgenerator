@@ -12,7 +12,7 @@ export default {
   'A year ago: the week of {date}.': 'Vor einem Jahr: die Woche vom {date}.',
   'Only a comparison, nothing is rated.': 'Nur ein Vergleich, nichts wird bewertet.',
   'Not enough weeks before for a usual week yet. It appears after two weeks with something.': 'Für eine übliche Woche fehlen noch Wochen davor. Sie erscheint nach zwei Wochen, in denen etwas war.',
-  'Your usual week: {h} h, {km} km, {n} sessions.': 'Deine übliche Woche: {h} Std., {km} km, {n} Einheiten.',
+  'Your usual week: {h} h, {km} km, {n} sessions.': 'Deine übliche Woche: {h}, {km} km, {n} Einheiten.',
   '{n} session has no duration, counted with its usual one.': '{n} Einheit hat keine Dauer und zählt mit der üblichen.',
   '{n} sessions have no duration, counted with their usual one.': '{n} Einheiten haben keine Dauer und zählen mit der üblichen.',
   'Add the duration': 'Dauer nachtragen',

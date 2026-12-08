@@ -30,7 +30,7 @@ async function open(page, context) {
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   return errors;
 }
 

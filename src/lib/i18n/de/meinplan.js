@@ -17,7 +17,7 @@ export default {
   'Week {n}|mp': 'Woche {n}',
   'Calendar week': 'Kalenderwoche',
   'Calendar week {n}': 'Kalenderwoche {n}',
-  'of {h} h planned': 'von {h} Std geplant',
+  'of {h} h planned': 'von {h} geplant',
   'Nothing planned': 'Nichts geplant',
   '{a} of {b}|mp': '{a} von {b}',
   'Plan units ticked off': 'Einheiten im Plan abgehakt',
@@ -47,5 +47,5 @@ export default {
   'Open Active; under «This week» tap «My training plan».': 'Öffne «Heute abhaken» und tippe unter «Diese Woche» auf «Mein Trainingsplan».',
   'Read the week in hours and units, and the bars against the plan line.': 'Lies die Woche in Stunden und Einheiten, und die Balken gegen die Plan-Linie.',
   'Tap a bar for that week, or a unit to change it in the weekly plan.': 'Tippe auf einen Balken für diese Woche, oder auf eine Einheit, um sie im Wochenplan zu ändern.',
-  'Example: 5:54 h of 9:00 h planned, 4 of 7 units done, 93 % of the plan hours so far.': 'Beispiel: 5:54 Std von 9:00 Std geplant, 4 von 7 Einheiten gemacht, 93 % der Plan-Stunden bisher.',
+  'Example: 5:54 h of 9:00 h planned, 4 of 7 units done, 93 % of the plan hours so far.': 'Beispiel: 5 h 54 von 9 h geplant, 4 von 7 Einheiten gemacht, 93 % der Plan-Stunden bisher.',
 };
