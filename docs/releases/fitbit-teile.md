@@ -4,7 +4,7 @@ Auftrag: Noah 07.12.2026 («alle Daten von Fitbit laden und sinnvoll integrieren
 
 ## Was ist neu
 - Die Seite eines Trainings der Uhr (`#/flow/training/w/…`) zeigt, was die Uhr selbst gezählt hat: die **Minuten in den vier Zonen der Uhr** (Leicht, Mittel, Intensiv, Spitze, mit den Schlägen dieses Tages, wenn sie da sind), die **Zwischenzeiten** (pro Kilometer, Zeit, km/h, Ø Puls, die ersten zehn, «Alle zeigen») und die **Runden**. Ein Teil, den die Uhr nicht gesendet hat, fehlt einfach. Neu: `src/lib/training/act/WatchParts.svelte`.
-- Der Server (`api/_lib/googledays.js`) liest dafür pro Training `zoneMin`, `splits`, `laps` und pro Tag `hrBounds` (persönliche Pulszonen, `daily-heart-rate-zones`). Die App nimmt sie in `healthDays` auf (`src/lib/health.js`, geprüft: falsche Werte fallen weg); gleiche Einheit in Stücken (`joinPieces`) addiert die Zonenminuten und hängt Zwischenzeiten und Runden aneinander. Einmal werden die letzten 90 Tage neu geholt (`FILL_V` 5).
+- Der Server (`api/_lib/googledays.js`) liest dafür pro Training `zoneMin` und die Zwischenzeiten und Runden und pro Tag `hrBounds` (persönliche Pulszonen, `daily-heart-rate-zones`). Die App nimmt sie in `healthDays` auf (`src/lib/health.js`, geprüft: falsche Werte fallen weg); gleiche Einheit in Stücken (`joinPieces`) addiert die Zonenminuten und hängt Zwischenzeiten und Runden aneinander. Einmal werden die letzten 90 Tage neu geholt (`FILL_V` 5).
 - Körper-Band auf Heute: **Aktivzonenminuten statt Schritte** (heute, «gestern n» darunter); die Schritte stehen weiter unter «Details». Der Satz «Nur zum Anschauen: Ein kleiner Pfeil sagt …» unter dem Band ist weg. Das Tagesfeld `azm` ist unverändert.
 
 ## Was fällt weg oder rutscht tiefer
