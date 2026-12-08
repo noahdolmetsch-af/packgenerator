@@ -6,6 +6,7 @@
    * on a computer the right side). Whoever is further down taps «Heute» (or the page's own place) in the bottom bar and finds it at the top again.
    * It opens a window with the parts of the page; a tap goes to one, «Back to top» goes up.
    * sections: [{ key, label, sel }] (labels already translated; `sel` a CSS selector, a part that is not on the page is left out);
+   * inline: the line stands inside a row of the page (Velos: right in the head, in the row of «Material ›») instead of a row of its own, so the page stays as dense as it was.
    * onpick(section): optional, a page that has its own way to jump (the tour page) runs it instead of the plain scroll.
    */
   import { tick } from 'svelte';
@@ -13,7 +14,7 @@
   import { backClose } from './backclose.js';
   import { t } from '../i18n.svelte.js';
 
-  let { sections = [], onpick = null } = $props();
+  let { sections = [], onpick = null, inline = false } = $props();
 
   let open = $state(false);
   let here = $state([]);
@@ -54,7 +55,7 @@
 </script>
 
 {#if sections.length > 1}
-  <div class="ab-host" data-abschnitte-host>
+  <div class="ab-host" class:inline data-abschnitte-host>
     <button type="button" class="ab-btn" onclick={openList} aria-haspopup="dialog" data-abschnitte>{t('Sections|jump')}<ChevronDown size={16} aria-hidden="true" /></button>
   </div>
 {/if}
@@ -95,6 +96,13 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
+  }
+  /* a row of its own spans the page like a quiet closed line («Sections» left, the arrow right), so it is no half-empty row (Handy-Dichte) */
+  .ab-host:not(.inline) .ab-btn {
+    flex: 1;
+    justify-content: space-between;
+    padding: 0 4px;
+    text-decoration: none;
   }
   .ab-btn:focus-visible {
     outline: var(--focus-ring);
@@ -169,6 +177,9 @@
   .up button {
     justify-content: flex-start;
     color: var(--ink-2);
+  }
+  .ab-host.inline {
+    margin: 0 0 0 auto;
   }
   @media print {
     .ab-host {
