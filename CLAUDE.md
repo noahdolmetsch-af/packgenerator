@@ -1,5 +1,11 @@
 # Pack Generator: instructions for Claude
 
+**Leitsatz** (Noah 08.12.2026 21:06, «1a 2a und alle 1-4»; `docs/decisions/leitsatz.md`):
+
+> «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
+
+Jede Idee wird daran geprüft.
+
 Personal tour-preparation PWA for Noah: plan, pack, ride, debrief, bike care. It is built with Svelte 5, Vite and Dexie (IndexedDB) and works offline. It is live on GitHub Pages; each PR also gets a Vercel preview.
 
 Noah writes German and is not a developer. Write replies to him in simple German, and explain GitHub steps click by click. Since 24.11.2026 (Noah «aktuell immer eher zu knapp», Block 2 in `docs/regeln.md`) replies are fuller, not terse: say what happened, why, what it means for him and what comes next, in whole sentences. Every message links its thread, names the topic in words and explains every PR number in words, never numbers or abbreviations alone (Block 2). The app's source language is English, and the German texts go through `t()`.

@@ -8,6 +8,7 @@
    * (`#/flow/training/a/<id>`: every evaluation, power, laps, climbs, ghost, similar rides …, built once there and not copied here), next to «Alle Aktivitäten».
    * For the days after, until a week, one quiet line; later nothing. «Nicht jetzt» puts it away. Rules: home/letzte.js. Observation only: nothing is graded.
    */
+  import { onMount } from 'svelte';
   import { liveQuery } from 'dexie';
   import { ChevronRight } from '@lucide/svelte';
   import KindIcon from '../strava/KindIcon.svelte';
@@ -29,6 +30,8 @@
   import { shiftDay, zoneSecs, mainZone, ZONE_NAMES, typeKey } from '../training.js';
   import { stravaName } from '../stravanames.js';
   import { zeileFuerRow } from '../rueckmeldung/zeile.js';
+  import { zieleQuery } from '../ziele/daten.svelte.js';
+  import { itemsOf } from '../ziele/quellen.js';
   import { letzte, before, tilesOf } from './letzte.js';
   import { t, num } from '../i18n.svelte.js';
 
@@ -45,6 +48,15 @@
   // «Eine ruhige Rückmeldung pro Ereignis» (Noah «1a 2a» 07.12.2026): for the card only, the ticks are read to say the one line of the central place
   // (rueckmeldung/): the same for a tick by hand, a Strava ride and a workout of the watch that counted by itself
   const logQ = $derived(card ? liveQuery(() => db.flowLog.toArray()) : null);
+  // «Fast geschafft» / «Ziel erreicht» (Noah «3a» 07.12.2026): the goals of «Ziele im Blick», read once for all (ziele/daten.svelte.js), only for an activity of
+  // today and a moment after the first paint (Tempo rule)
+  let ready = $state(false);
+  onMount(() => {
+    const id = setTimeout(() => (ready = true), 1200);
+    return () => clearTimeout(id);
+  });
+  const zQ = $derived(ready && card && r?.day === today ? zieleQuery(today) : null);
+  const items = $derived($zQ ? itemsOf($zQ) : []);
 
   const isWatch = $derived(r?.fromWatch === true);
   const isTick = $derived(r?.fromTick === true);
@@ -79,7 +91,7 @@
     prev ? t('Last time ({when}): {what}', { when: dayWhen(prev.day, '', today), what: [rideTimeS(prev.movingS), prev.km ? `${num(prev.km)} km` : '', prev.hrAvg ? `Ø ${prev.hrAvg}` : ''].filter(Boolean).join(' · ') }) : '',
   );
 
-  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName }) : null);
+  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName, items, today }) : null);
 
   const href = $derived(r ? hrefOfRow(r) : '#/flow/training?view=list');
   const mainLabel = $derived(isTick ? t('See it|la') : isWatch ? t('Heart rate and zones') : t('All evaluations'));
@@ -102,7 +114,7 @@
           {#each tiles as x (x.k)}<li data-val={x.k}><b>{valueOf(x)}</b><small>{t(LABEL[x.k])}</small></li>{/each}
         </ul>
       {/if}
-      {#if rm}<p class="rm" data-letzte-rueckmeldung data-kind={rm.kind}>{rm.text}</p>{/if}
+      {#if rm}<p class="rm" data-letzte-rueckmeldung data-kind={rm.kind}>{rm.text}{#if rm.href}{' '}<a class="rml" href={rm.href} data-letzte-rueckmeldung-link>{rm.label}</a>{/if}</p>{/if}
       {#if secs}
         <div class="zn"><ZoneBar {secs} /><p class="zl">{zoneLine}</p></div>
       {/if}
@@ -202,6 +214,10 @@
   .rm {
     margin: 0;
     color: var(--ink);
+  }
+  .rml {
+    color: var(--ink-2);
+    white-space: nowrap;
   }
   .pv {
     margin: 0;

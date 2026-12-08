@@ -247,3 +247,35 @@ test('Heute: an indoor run that only the watch recorded shows its distance, its 
   await expect(card.locator('[data-letzte-wert]')).toContainText('Minute');
   await shot(page, info, 'heute-indoor-lauf');
 });
+
+// «Fast geschafft» (Noah «3a» 07.12.2026): the hours goal of the week is nearly reached with today's activity: the card says so, from the goals of «Ziele im Blick»
+test('Heute: the card says «Fast geschafft» when today brought the goal of the week near', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
+    if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.goto('./');
+  await ready(page);
+  await page.evaluate(
+    ({ today }) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['settings', 'flowLog'], 'readwrite');
+          // 75 minutes of goal, 60 minutes ticked today: 80 % of the goal of the week
+          tx.objectStore('settings').put({ key: 'training.goal', value: { name: 'Test', hours: 1.25 } });
+          tx.objectStore('flowLog').put({ id: 'test_bike_today', actId: 'bike', day: today, at: `${today}T06:30:00.000Z`, n: 1, min: 60 });
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    { today: day(0) },
+  );
+  await page.reload();
+  await ready(page);
+  const line = page.locator('[data-letzte-rueckmeldung]');
+  await expect(line).toHaveAttribute('data-kind', 'fast');
+  await expect(line).toContainText('Fast geschafft');
+  await expect(line.locator('[data-letzte-rueckmeldung-link]')).toHaveAttribute('href', /#\/flow\//);
+  await shot(page, info, 'heute-fast-geschafft', '[data-letzte-rueckmeldung]');
+});

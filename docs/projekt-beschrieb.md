@@ -1,5 +1,10 @@
 # Projekt-Beschrieb: Pack Generator in einer Seite
 
+**Leitsatz** (Noah 08.12.2026 21:06, «1a 2a und alle 1-4»; `docs/decisions/leitsatz.md`):
+
+> «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
+
+
 Für jeden, der das Projekt neu kennenlernt (Noah, eine neue Claude-Sitzung, ein Mensch von aussen). Gedacht zum Lesen in fünf Minuten. Wer es genauer braucht, folgt den Links in «Wo steht was». Hier stehen **keine Versionsnummern, keine Zahlen zum Stand und keine privaten Daten**; den Stand zeigt [Stand und Plan](stand-und-plan.md).
 
 ## 1. Was ist das?

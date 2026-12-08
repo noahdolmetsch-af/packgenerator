@@ -6,6 +6,7 @@
 import { actFacts, satzLines } from '../flow/satz.js';
 import { idOf } from '../flow/fitbittraining.js';
 import { waehle } from './rang.js';
+import { kandidatenAusZielen } from './ziele.js';
 
 /** The kind of the first line of `satzLines` → the kind of the order. */
 const KIND = { run: 'serie', first: 'erstes', gap: 'pause', freq: 'haeufig', goal: 'wochenziel', short: 'vergleich', long: 'vergleich', together: 'vergleich' };
@@ -30,11 +31,16 @@ export function entryOfRow(row, log = []) {
   return log.find((e) => e.id === id) ?? null;
 }
 
-/** The one line for a row of the list of everything done, or null (nothing counted for it, or nothing to say). nameOf(act) is the name in the shown language. */
-export function zeileFuerRow({ row, log = [], acts = [], nameOf = (a) => a?.name ?? '' } = {}) {
+/**
+ * The one line for a row of the list of everything done, or null (nothing to say). nameOf(act) is the name in the shown language.
+ * items + today (optional): the goals of «Ziele im Blick» (ziele/quellen.js `itemsOf`); then «Ziel erreicht» and «Fast geschafft» compete with the sentence
+ * of the tick, and the strongest wins (rang.js). → { kind, text, href?, label? }
+ */
+export function zeileFuerRow({ row, log = [], acts = [], nameOf = (a) => a?.name ?? '', items = [], today = '' } = {}) {
+  const list = [];
   const entry = entryOfRow(row, log);
-  if (!entry) return null;
-  const act = acts.find((a) => a.id === entry.actId);
-  if (!act) return null;
-  return zeileFuer(actFacts({ act, acts, log, entry }), nameOf(act), nameOf);
+  const act = entry ? acts.find((a) => a.id === entry.actId) : null;
+  if (entry && act) list.push(...kandidaten(actFacts({ act, acts, log, entry }), nameOf(act), nameOf));
+  if (items.length) list.push(...kandidatenAusZielen({ row, items, today, acts }));
+  return waehle(list);
 }
