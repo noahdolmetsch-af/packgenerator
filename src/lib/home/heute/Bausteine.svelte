@@ -9,11 +9,16 @@
 
 <script>
   import { heute } from './kontext.js';
-  let { slot } = $props();
+  // `mark` (optional): a snippet drawn right after the last block whose order is `markAfter` or smaller («Starte hier» under «Letzte Aktivität»,
+  // Noah «1a» 07.12.2026: someone who has done something sees that first; a new person sees «Starte hier» right under the chips)
+  let { slot, mark = null, markAfter = 0 } = $props();
   const h = heute();
   const list = $derived(blocksOf(slot));
+  const lastBefore = $derived(list.filter((b) => b.order <= markAfter).at(-1) ?? null);
 </script>
 
+{#if mark && !lastBefore}{@render mark()}{/if}
 {#each list as b (b.path)}
   {#if !b.show || b.show(h)}<b.Comp />{/if}
+  {#if mark && b === lastBefore}{@render mark()}{/if}
 {/each}
