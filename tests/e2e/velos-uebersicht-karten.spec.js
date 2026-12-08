@@ -23,7 +23,9 @@ test('Bikes: «Log a problem» on a card opens the window for that bike', async 
   await importAndSettle(page, fixture);
   await page.goto('./#/bikes');
   const card = page.locator('[data-velo-card]').first();
-  await card.locator('[data-card-problem]').click();
+  // Noah «5a» 07.12.2026: one main button per card, the rest in its «⋯» menu
+  await card.locator('.ma button.dots').click();
+  await page.locator('[data-menu="problem"]').click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
@@ -51,7 +53,8 @@ test('Bikes: a visit saved from a card names what it changed', async ({ page, co
   await page.goto('./');
   await importAndSettle(page, fixture);
   await page.goto('./#/bikes');
-  await page.locator('[data-velo-card]').first().locator('[data-card-visit]').click();
+  await page.locator('[data-velo-card]').first().locator('.ma button.dots').click();
+  await page.locator('[data-menu="visit"]').click();
   const dlg = page.getByRole('dialog');
   await dlg.locator('.vd-chip', { hasText: 'Chain replaced' }).click();
   await dlg.getByPlaceholder('Name of the shop').fill('test_data_gtp_ Werkstatt');
