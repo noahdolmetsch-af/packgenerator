@@ -88,7 +88,7 @@
     display: block;
     height: 6px;
     margin-top: var(--sp-1);
-    border-radius: 3px;
+    border-radius: var(--r-1);
     background: var(--paper-2);
     overflow: hidden;
   }
