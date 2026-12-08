@@ -198,6 +198,9 @@
     /* P-1 (Noah 04.12.2026): room behind «Velos» for the star of the page (it lay on the tabs above), the two links keep to the right */
     .head {
       column-gap: 8px;
+      /* «Meine Velos» is longer than «Velos»: the two links wrap to a second row on a phone; the rows stand close so the page does not get looser (Handy-Dichte) */
+      row-gap: 0;
+      margin-bottom: 8px;
     }
     .eqlink {
       display: inline-flex;

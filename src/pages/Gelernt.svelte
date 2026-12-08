@@ -96,7 +96,7 @@
 
 <div class="rv-page gelernt">
   <div class="noprint">
-    <PageHead title={t('Learned|review')} text={t('A month card and a letter for the year show what your trips taught the app.')} />
+    <PageHead title={t('What the app learned')} text={t('A month card and a letter for the year show what your trips taught the app.')} />
     <Seg options={[{ key: 'month', name: t('Month|gelernt') }, { key: 'year', name: t('Year|gelernt') }]} value={mode} label={t('Month or year')} onchange={(k) => ((mode = k), address())} />
   </div>
 

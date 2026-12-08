@@ -19,7 +19,6 @@ export const ALTE_NAMEN = [
   { href: '#/auswerten/fragen', alt: ['Frag deine Daten'], neu: 'Fragen' },
   { href: '#/trips/rides', alt: ['Fahrten aus Strava'], neu: 'Fahrten' },
   { href: '#/flow/auswertung', alt: ['Deine Antworten ausgewertet'], neu: 'Antworten ausgewertet' },
-  { href: '#/gelernt', alt: ['Was die App gelernt hat'], neu: 'Erkenntnisse' },
   { href: '#/me/weiss', alt: ['Was die App über dich weiss'], neu: 'Was die App weiss' },
 ];
 
