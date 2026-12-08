@@ -47,7 +47,8 @@ export function gearChanges(known, rides) {
 /* ---------- v0.116.0 «Strava-Verbindung»: one fetch → ledger entries, questions, a summary ---------- */
 
 /** Settings (decisions 1a and 2a, Noah 12.10.2026): how to fetch, what to do with a ride without a bike. */
-export const FETCH_MODES = ['auto', 'button'];
+// 'ended' (Noah «1a» 08.12.2026, Ausfall-Test): Strava stops (June 2027); the app fetches nothing and says nothing, the fetched rides stay
+export const FETCH_MODES = ['auto', 'button', 'ended'];
 export const NO_BIKE_MODES = ['check', 'auto'];
 /** Automatic fetch at most every 15 minutes (decision 1a). */
 export const AUTO_EVERY_MS = 15 * 60 * 1000;

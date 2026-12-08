@@ -202,9 +202,14 @@ let running = null;
 export function fetchNow(opts = {}) {
   if (running) return running;
   if (!readKey()) return Promise.resolve(null);
-  running = fetchOnce(opts).finally(() => (running = null));
+  // «Strava has ended» (Noah «1a» 08.12.2026): no button, no pull on Today and no automatic fetch asks Strava any more.
+  // The setting is read from the database, not from the live copy, which may not have arrived yet right at the start.
+  running = endedOn(opts.db ?? appDb)
+    .then((ended) => (ended ? null : fetchOnce(opts)))
+    .finally(() => (running = null));
   return running;
 }
+const endedOn = async (db) => prefsOf((await db.settings.get(PREFS_KEY))?.value).fetch === 'ended';
 async function fetchOnce({ db = appDb, c = call, now = new Date() } = {}) {
   strava.busy = true;
   strava.error = '';

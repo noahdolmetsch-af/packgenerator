@@ -139,6 +139,22 @@ describe('fetching and the device key', () => {
     delete globalThis.localStorage;
   });
 
+  it('«Strava has ended»: no fetch of any kind asks the server, the setting survives', async () => {
+    globalThis.localStorage = store();
+    localStorage.setItem(KEY_LS, 'k1');
+    expect(prefsOf({ fetch: 'ended' }).fetch).toBe('ended');
+    await db.settings.put({ key: PREFS_KEY, value: { fetch: 'ended' } });
+    expect(await autoFetch({ db, now: new Date('2026-10-12T06:00:00Z') })).toBe(null);
+    let calls = 0;
+    // right at the start the live copy of the setting has not arrived yet: the database decides
+    expect(strava.prefs.fetch).not.toBe('ended');
+    expect(await fetchNow({ db, c: async () => (calls++, {}) })).toBe(null); // the button and the pull on Today
+    expect(calls).toBe(0);
+    expect(strava.busy).toBe(false);
+    strava.prefs = prefsOf(null);
+    delete globalThis.localStorage;
+  });
+
   it('call sends the key and turns a server error into its code', async () => {
     const seen = [];
     const doFetch = async (url, init) => {
