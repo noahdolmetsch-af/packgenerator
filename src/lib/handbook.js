@@ -321,7 +321,7 @@ const LISTED = {
   },
   'f.weekplan': {
     on: null,
-    steps: ['Open Woche: Monday to Sunday with sport, dates, to-dos, holidays and bike service.', 'On Sunday tap «Plan the week»: four steps, the app suggests, you take or leave out.', 'Enter holidays once under Woche › Holidays; the training plan pauses if you want.'],
+    steps: ['Open Woche: Monday to Sunday with sport, dates, to-dos, holidays and bike service.', 'On Sunday tap «Plan the week»: one page, the app proposes your usual week, you take, change or leave out.', 'Enter holidays once under Woche › Holidays; the training plan pauses if you want.'],
     example: 'Example: Friday to Sunday Jura weekend → the long ride falls away, «Measure the chain» is suggested for Wednesday.',
   },
   'f.analyses': {
