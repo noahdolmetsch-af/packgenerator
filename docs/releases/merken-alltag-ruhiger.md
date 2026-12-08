@@ -1,6 +1,6 @@
 # Merken und Alltag ruhiger
 
-PR #<Nummer> · 08.12.2026 · Auftrag: Noah «1a 2a» (impeccable-Test Woche, Funde 1 und 2), Thread «Merken und Kleinkram aufräumen»
+PR #2224 · 08.12.2026 · Auftrag: Noah «1a 2a» (impeccable-Test Woche, Funde 1 und 2), Thread «Merken und Kleinkram aufräumen»
 
 ## Was ist neu
 - **Planen › Merken** (`src/pages/Merken.svelte`): der gestrichelte Knopf «Neues To-do» entfällt; das Eingabefeld (mit «Hinzufügen», Heute/Morgen/Wochenende, «Mehr …») ist der eine Weg. Suche und die Chips «Geburtstag» und «Pflanze» stehen unter der Liste. Der Platzhalter «Neues To-do …» wird am Handy nicht mehr abgeschnitten; das Beispiel mit dem Tag in den Wörtern steht in der Anleitung des Ortes (`src/lib/guides.js`).
