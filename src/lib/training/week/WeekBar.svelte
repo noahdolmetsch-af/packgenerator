@@ -6,6 +6,8 @@
    * ski tour, rain; it replaces the old chip row and «Suggest the week»: with a weekly plan the week always stands suggested) and
    * «Adjust the plan» (the weekly plan: goal, units, standard week, winter and summer).
    *
+   * part: 'all' (arrows and the row), 'nav' (only the arrows with the name of the week) or 'row' (only «Kind» and «Adjust the plan», with their window): on a phone Training › Woche puts the arrows into the head of the card and the row under Planned and Done (Noah «3a» 08.12.2026).
+   *
    * title: «This week» / «Next week» / «Week 47»; range: «23.–29. Nov.»; current: it is this week; mode: { light: true, … };
    * hasPlan: a weekly plan is saved (the kinds need it); canChange: this week or later; onprev(), onnext(), ontoday(), onmode(key).
    */
@@ -16,7 +18,7 @@
   import { MODES } from './modes.js';
   import '../../bikes/velo-dlg.css';
 
-  let { title = '', range = '', current = true, mode = {}, hasPlan = false, canChange = true, goal = null, onprev, onnext, ontoday, onmode, onhours } = $props();
+  let { title = '', range = '', current = true, mode = {}, hasPlan = false, canChange = true, goal = null, part = 'all', onprev, onnext, ontoday, onmode, onhours } = $props();
 
   const on = $derived(MODES.filter((m) => mode[m.key]));
   const label = $derived([...(mode.hours ? [t('{n} h|plan', { n: dauer(mode.hours * 60) })] : []), ...on.map((m) => t(m.name))].join(', ') || t('Normal'));
@@ -44,22 +46,30 @@
 </script>
 
 <div class="wb" data-week-bar>
+  {#if part !== 'row'}
   <div class="nav">
     <button type="button" class="ib" aria-label={t('Week before')} onclick={onprev}><ChevronLeft size={20} aria-hidden="true" /></button>
-    <span class="rg"><b>{title}</b> <span class="num" data-week-range>{range}</span></span>
+    {#if part === 'nav'}
+      <h2 id="ws-h" class="rg hh"><b>{title}</b> <span class="num" data-week-range>{range}</span></h2>
+    {:else}
+      <span class="rg"><b>{title}</b> <span class="num" data-week-range>{range}</span></span>
+    {/if}
     <button type="button" class="ib" aria-label={t('Week after')} onclick={onnext}><ChevronRight size={20} aria-hidden="true" /></button>
     {#if !current}<button type="button" class="btn btn-link sm" onclick={ontoday}>{t('This week|plan')}</button>{/if}
   </div>
+  {/if}
+  {#if part !== 'nav'}
   <div class="row" data-week-modes>
     {#if canChange}
       {#if hasPlan}
         <button type="button" class="btn sm kind" aria-haspopup="dialog" onclick={() => (shown = true)} data-wm-open>{t('Kind: {name}', { name: label })}<ChevronDown size={16} aria-hidden="true" /></button>
       {:else}
-        <a class="btn sm kind" href="#/flow/wochenplan" data-wm-plan>{t('Set up a weekly plan')} ›</a>
+        <a class="btn sm kind plan" href="#/flow/wochenplan" data-wm-plan>{t('Set up a weekly plan')} ›</a>
       {/if}
     {/if}
     <a class="btn hi sm adj" href="#/flow/wochenplan" data-wm-adjust><SlidersHorizontal size={16} aria-hidden="true" />{t('Adjust the plan')}</a>
   </div>
+  {/if}
 </div>
 
 {#if shown}
@@ -112,10 +122,36 @@
   .nav .ib {
     flex: none;
   }
+  .hh {
+    margin: 0;
+    font-size: var(--fs-sub);
+  }
   .row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-2);
+  }
+  /* on a phone the two buttons share one row in the card (Noah «3a» 08.12.2026) */
+  @media (max-width: 899px) {
+    .row {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .row .kind,
+    .row .adj {
+      flex: 0 1 auto;
+      min-width: 0;
+      padding-inline: 12px;
+      white-space: nowrap;
+    }
+    /* without a plan the first button is a quiet link, so both fit in one row */
+    .row .kind.plan {
+      padding-inline: 4px;
+      border-color: transparent;
+      background: transparent;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
   }
   .kind,
   .adj {
