@@ -915,7 +915,7 @@ const LISTED = {
   // Paket P8 «Fotoalbum»
   'f.photoalbum': {
     on: null,
-    steps: ['Open Me › Photo album.', 'Tap «Add photos» and choose several.', 'Tap a photo: give it a place, or switch «Show on Today» off.'],
+    steps: ['Open Me › Photo album.', 'Tap «Add photos» and choose several.', 'Tap a photo: give it a place, a caption and a date.'],
     example: 'Example: three photos of a rest → place «above the lake», under «By place» together.',
   },
   // Paket P5 «Eingang»
