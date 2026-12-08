@@ -98,7 +98,8 @@ test('band: name, km, weight, bags, care due; the bikes as tabs; edit and add', 
   const cards = page.locator('[data-velo-card]');
   await expect(cards).toHaveCount(3);
   await expect(page.locator(`[data-velo-card="${SPARK}"]`)).toHaveAttribute('aria-current', 'true');
-  await page.locator(`[data-velo-card="${GRAVEL}"] [data-card-details]`).click();
+  await page.locator(`[data-velo-card="${GRAVEL}"] .ma button.dots`).click();
+  await page.locator('[data-menu="details"]').click();
   await expect(page).toHaveURL(new RegExp(`bike=${GRAVEL}`));
   await expect(band.getByRole('heading', { name: `${P} Gravel Grinder` })).toBeVisible();
   await expect(band).toContainText('8’000 km');

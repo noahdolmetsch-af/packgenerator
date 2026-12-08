@@ -50,7 +50,8 @@ test('I1: Ich in four groups; Data and backup opens its own page', async ({ page
   for (const name of ['Connections', 'Help and functions']) await expect(main.getByRole('link', { name: new RegExp(T(name)) }).first()).toBeVisible();
   // «Ich schlank» (Noah 04.11.2026 «a»): documents, album, friends and mini tools moved to Planen; the line says so
   for (const row of ['album', 'freunde', 'minitools']) await expect(main.locator(`[data-row="${row}"]`)).toHaveCount(0);
-  await expect(main.locator('[data-me-moved]')).toContainText(T('Documents, photo album, friends and mini tools are in «All here» on'));
+  await expect(main.locator('[data-me-moved]')).toContainText(T('Everything else:')); // shorter line since 07.12.2026: the rest is in the map of the app
+  await expect(main.locator('[data-me-moved] a[href="#/me/karte"]')).toBeVisible();
   // UI-Ziele #6 (Noah 20.10.2026 «freigabe», 4a): Inbox and notes went to Planen; one quiet line says where
   await expect(main.locator('[data-me-moved] a[href="#/week"]').first()).toBeVisible();
   await expect(main.getByRole('link', { name: new RegExp(`^${T('Notes')}`) })).toHaveCount(0);

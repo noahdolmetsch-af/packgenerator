@@ -14,7 +14,8 @@ test('Velos: the bikes stand once, Show details chooses one', async ({ page, con
   await expect(page.locator('section.setup-band').getByRole('tab')).toHaveCount(0);
   const second = cards.nth(1);
   const name = await second.locator('.nm').textContent();
-  await second.locator('[data-card-details]').click();
+  await second.locator('.ma button.dots').click();
+  await page.locator('[data-menu="details"]').click();
   await expect(page.locator('[data-velo-card][aria-current="true"] .nm')).toHaveText(name);
   await expect(page.locator('section.setup-band h2.name')).toContainText(name);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

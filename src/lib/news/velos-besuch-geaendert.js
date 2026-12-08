@@ -2,7 +2,7 @@
 export default {
   title: 'What a workshop visit changed',
   lead: 'After you save a workshop visit from a bike card, a line says which counters it reset.',
-  points: [{ text: 'After saving a visit from a bike card, a line «Changed:» names what was reset, e.g. «Chain: starts again at 0 km»', go: { href: '#/bikes', steps: [{ sel: '[data-card-visit]' }] } }],
+  points: [{ text: 'After saving a visit from a bike card, a line «Changed:» names what was reset, e.g. «Chain: starts again at 0 km»', go: { href: '#/bikes', steps: [{ sel: '[data-velo-card] .ma button.dots' }] } }],
   small: [],
   test: ['On Bikes tap «Log a workshop visit» on a card, tick «Chain replaced», name the shop and save.', 'Under the cards a line says «Changed: Chain: starts again at 0 km».'],
   since: [],

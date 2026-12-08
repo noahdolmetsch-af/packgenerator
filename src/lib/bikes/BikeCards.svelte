@@ -4,9 +4,11 @@
    * so you see at once which bike needs attention. Same words as Care (bikeCareWords). Buttons: open its care, show its details.
    * Velos aufräumen (Noah 23.11.2026): these cards are the only place where the bikes stand and are chosen (the second row of
    * small cards under them is gone); «Show details» chooses the bike and leads down to its page; «+ Bike» adds one.
+   * Velo-Karten ruhiger (Noah «5a» 07.12.2026, Browser-Rundgang Fund 5): ONE main button «Open care» per card; «Show details», «Log a problem» and
+   * «Log a workshop visit» stand in its «⋯» menu (the one menu of the app, ui/MoreActions.svelte).
    */
   import { tick } from 'svelte';
-  import { Plus, Star, ChevronRight, BookOpen, ClipboardCheck } from '@lucide/svelte';
+  import { Plus, Star, ChevronRight, BookOpen, ClipboardCheck, Info, TriangleAlert, Wrench } from '@lucide/svelte';
   import './standardvelo.css';
   import { wantBike } from '../nav.js';
   import { liveQuery } from 'dexie';
@@ -26,6 +28,8 @@
   import { phone } from '../media.svelte.js';
   import Odometer from '../ui/Odometer.svelte';
   import NumLink from '../ui/NumLink.svelte'; // «Zahl mit Weg» (UI-Prüfung 07.11.2026, V1)
+  import ActionRow from '../ui/ActionRow.svelte';
+  import MoreActions from '../ui/MoreActions.svelte';
   import { velosHref } from '../analyse/jump.js';
   import { t, tn, num, dateOf } from '../i18n.svelte.js';
   let { bikeId = null, onbike } = $props();
@@ -98,12 +102,18 @@
         {:else if c.look.look === 'dusty' || c.look.look === 'web'}
           <p class="next look" data-velo-look={c.look.look}>{t('No care recorded for {n} days: the bike gets dusty.', { n: c.look.days })}</p>
         {/if}
-        <div class="acts">
-          <a class="btn sm" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })}>{t('Open care')}</a>
-          <button type="button" class="btn sm" onclick={() => (dialog = { kind: 'visit', bikeId: c.bike.id })} data-card-visit>{t('Log a workshop visit')}</button>
-          <button type="button" class="btn sm" onclick={() => (dialog = { kind: 'problem', bikeId: c.bike.id })} data-card-problem>{t('Log a problem')}</button>
-          <button type="button" class="btn sm" onclick={() => showDetails(c.bike.id)} data-card-details>{t('Show details')}</button>
-        </div>
+        <ActionRow class="acts">
+          <a class="btn hi sm" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-care>{t('Open care')}</a>
+          <MoreActions
+            title={c.bike.name}
+            label={t('Card jobs for {title}', { title: c.bike.name })}
+            actions={[
+              { key: 'details', name: t('Show details'), explain: t('Choose this bike: its page opens below'), icon: Info, run: () => showDetails(c.bike.id) },
+              { key: 'problem', name: t('Log a problem'), explain: t('Something is broken or odd: it goes to Bike care as an open job'), icon: TriangleAlert, run: () => (dialog = { kind: 'problem', bikeId: c.bike.id }) },
+              { key: 'visit', name: t('Log a workshop visit'), explain: t('What the workshop did, with the parts and the cost'), icon: Wrench, run: () => (dialog = { kind: 'visit', bikeId: c.bike.id }) },
+            ]}
+          />
+        </ActionRow>
       </article>
     {/each}
     <button type="button" class="vcard addcard" onclick={() => wantBike()} data-card-add><Plus size={20} aria-hidden="true" /><span>{t('Add bike')}</span></button>
@@ -202,23 +212,6 @@
       align-content: center;
       gap: 8px;
       min-height: var(--tap);
-    }
-    .vcard .acts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .vcard .acts > :global(.btn:first-child) {
-      order: 1;
-    }
-    .vcard .acts > :global([data-card-details]) {
-      order: 2;
-    }
-    .vcard .acts > :global([data-card-problem]) {
-      order: 3;
-    }
-    .vcard .acts > :global([data-card-visit]) {
-      order: 4;
     }
     .duo {
       display: grid;
@@ -468,10 +461,5 @@
     margin: 0 0 var(--sp-3);
     font-size: var(--fs-small);
     color: var(--ink-2);
-  }
-  .acts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
   }
 </style>
