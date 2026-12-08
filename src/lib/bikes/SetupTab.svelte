@@ -61,7 +61,8 @@
   import SkToast from '../sk/SkToast.svelte';
   import { Archive, Pencil, EyeOff, ShieldCheck, Gauge } from '@lucide/svelte';
   import { wearRows, wearSummary } from '../wear.js';
-  import { take } from '../nav.js';
+  import { take, addItem } from '../nav.js';
+  import FirstNext from '../home/FirstNext.svelte';
   import { strava } from '../strava/client.svelte.js';
   import { signFor } from '../daumen.js'; // FE13: a sign next to the colour
   import '../ui/fe-seiten.css';
@@ -761,10 +762,7 @@
 {/if}
 
 {#if firstNext && !bikeDialog}
-  <div class="firstnext card" role="status" data-first-next>
-    <span><b>{t('Step 1 done: your bike is here.')}</b><small>{t('Next: your gear, then the first trip.')}</small></span>
-    <a class="btn hi sm" href="#/" onclick={() => (firstNext = false)}>{t('Continue to step 2')}</a>
-  </div>
+  <FirstNext title={t('Step 1 done: your bike is here.')} sub={t('Next: your gear, then the first trip.')} label={t('Continue to step 2')} onclose={() => (firstNext = false)} onrun={() => addItem()} />
 {/if}
 {#if newBike && !bikeDialog}
   <NewStandardSheet bike={newBike} standard={newStd.standard} {bikes} onclose={() => (newStd = null)} />
@@ -810,9 +808,6 @@
 
 <style>
   /* Klick-Rundgang H31 */
-  .firstnext { position: sticky; bottom: calc(var(--tabbar-h, 64px) + 12px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 12px 0; }
-  .firstnext span { display: flex; flex-direction: column; }
-  .firstnext small { color: var(--ink-2); }
   .setup {
     min-width: 0;
   }

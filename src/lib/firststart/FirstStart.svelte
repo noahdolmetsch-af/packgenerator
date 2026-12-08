@@ -3,7 +3,7 @@
    * «Erster Start» (Noah 14.10.2026 decision 5 «passt», 20.10.2026 «2a sofort und wir machen b auch»): a new, empty
    * app asks once. Noah 23.11.2026 «1-5a» (V1): one window, no second and third step. The main button puts the
    * examples in (all interests on), «Start empty» and «I already use the app on another device» are quiet, and
-   * «Later» closes it (it then asks again on the next start; × / Escape / back do the same). The choice of the
+   * «Later» closes it (× / Escape / back do the same); it then rests for three days on this device (Noah «3a» 07.12.2026). The choice of the
    * interests moved to Me › Data and backup › «Adjust the examples»; the short tour is offered on Heute (Neu hier)
    * and in the handbook, not here. Mounted by main.js after the start-up tidy-up, so it only ever sees a finished
    * database. The language can be switched right here (the examples are written in it).
@@ -17,32 +17,51 @@
   import { tidyData } from '../tidy.js';
   import { backClose } from '../ui/backclose.js';
   import { offerDone } from '../ui/rename.svelte.js';
-  import { isFresh, chooseStart } from '../firststart.js';
+  import { isFresh, chooseStart, interestsOfPicks, isSnoozed, laterGet, laterSet } from '../firststart.js';
+  import { sayExamples } from './meldung.js';
   import '../bikes/velo-dlg.css';
 
   let show = $state(false);
   let dialog = $state();
   let busy = $state(false);
+  // «Wofür kommst du?» (Noah «4a» 07.12.2026): the three lines are picks, all on at first; at least one stays on
+  let picks = $state({ tours: true, tick: true, care: true });
+  const flip = (k) => {
+    const next = { ...picks, [k]: !picks[k] };
+    if (Object.values(next).some(Boolean)) picks = next;
+  };
 
   onMount(async () => {
-    show = await isFresh(db);
+    // «Später» rests for three days (Noah «3a» 07.12.2026)
+    show = (await isFresh(db)) && !isSnoozed(localDay(), laterGet());
   });
+  let answered = false;
+  // closed without an answer («Later», ×, Escape, back): it rests for three days
+  function closed() {
+    show = false;
+    if (answered) return;
+    laterSet(localDay());
+  }
   $effect(() => {
     if (show && dialog && !dialog.open) dialog.showModal();
   });
 
   async function choose(choice) {
     busy = true;
+    answered = true;
+    let done = null;
     try {
       await settling(async () => {
-        await chooseStart(db, choice, localDay());
+        done = await chooseStart(db, choice, localDay(), interestsOfPicks(picks));
         if (choice === 'examples') await tidyData(db);
       });
       dialog?.close();
       busy = false;
-      offerDone(choice === 'examples' ? t('The examples are in: two trips, a bike and some gear. Me › Data and backup › «Remove the examples» takes them away again.') : t('Empty start: everything you add is your own.'), null, 8000);
+      if (choice === 'examples') sayExamples(done);
+      else offerDone(t('Empty start: everything you add is your own.'), null, 8000);
     } catch (err) {
       console.error(err);
+      answered = false;
       busy = false;
       offerDone(t("That didn't work. Nothing was changed. Try again."));
     }
@@ -56,7 +75,7 @@
 </script>
 
 {#if show}
-  <dialog class="sheet vdlg firststart" bind:this={dialog} use:backClose onclose={() => (show = false)} aria-labelledby="fs-h" data-testid="first-start">
+  <dialog class="sheet vdlg firststart" bind:this={dialog} use:backClose onclose={closed} aria-labelledby="fs-h" data-testid="first-start">
     <div class="vd-head">
       <div class="vd-t">
         <h2 id="fs-h">{t('Welcome to the Pack Generator')}</h2>
@@ -67,16 +86,16 @@
       </div>
     </div>
     <p class="lead">{t('Plan and pack your bike trips, tick off your training and keep bikes and gear in order. Your data stays on this device.')}</p>
-    <div class="can">
-      <b>{t('Here you can')}</b>
+    <div class="can" role="group" aria-labelledby="fs-pick">
+      <b id="fs-pick">{t('What brings you here? Tap what fits:')}</b>
       <ul>
-        <li><Bike size={16} aria-hidden="true" />{t('Plan and pack trips')}</li>
-        <li><Check size={16} aria-hidden="true" />{t('Tick off every day')}</li>
-        <li><Wrench size={16} aria-hidden="true" />{t('Look after bike and gear')}</li>
+        <li><button type="button" class="pick" aria-pressed={picks.tours} onclick={() => flip('tours')} data-pick="tours"><span class="box" aria-hidden="true">{#if picks.tours}<Check size={14} />{/if}</span><Bike size={16} aria-hidden="true" />{t('Plan and pack trips')}</button></li>
+        <li><button type="button" class="pick" aria-pressed={picks.tick} onclick={() => flip('tick')} data-pick="tick"><span class="box" aria-hidden="true">{#if picks.tick}<Check size={14} />{/if}</span><Check size={16} aria-hidden="true" />{t('Tick off every day')}</button></li>
+        <li><button type="button" class="pick" aria-pressed={picks.care} onclick={() => flip('care')} data-pick="care"><span class="box" aria-hidden="true">{#if picks.care}<Check size={14} />{/if}</span><Wrench size={16} aria-hidden="true" />{t('Look after bike and gear')}</button></li>
       </ul>
     </div>
     <button type="button" class="btn hi big" disabled={busy} onclick={() => choose('examples')} data-choice="examples">{t('Go, start with examples')}</button>
-    <p class="hint">{t('Two made-up trips, a bike and gear. You can change or delete all of it.')}</p>
+    <p class="hint">{t('Made-up examples for what you picked. You can change or delete all of it.')}</p>
     <button type="button" class="btn big" disabled={busy} onclick={() => choose('empty')} data-choice="empty">{t('Start empty|first')}</button>
     <div class="fs-foot">
       <button type="button" class="lnk" disabled={busy} onclick={connect} data-choice="connect">{t('I already use the app on another device')}</button>
@@ -104,10 +123,33 @@
     display: grid;
     gap: 6px;
   }
-  .can li {
+  .pick {
     display: flex;
     gap: 8px;
     align-items: center;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .box {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--hi);
+    border-radius: var(--r-2);
+  }
+  .pick[aria-pressed='true'] .box {
+    background: var(--hi);
+    color: var(--hi-ink);
   }
   .big {
     width: 100%;

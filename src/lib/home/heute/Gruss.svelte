@@ -13,6 +13,8 @@
   import { openNew } from '../../nav.js';
   import { t, tn } from '../../i18n.svelte.js';
 
+  // «Starte hier» (Noah «1a» 07.12.2026): while the app is new, its card stands right under the greeting and the chips (a snippet of Home.svelte)
+  let { first = null } = $props();
   const h = heute();
   let placeOpen = $state(false);
 </script>
@@ -42,6 +44,7 @@
     </div>
   </div>
   <!-- the rows under the greeting are blocks of their own (./bausteine, place «gruss»): Favoriten, Heute abhaken, «Was ist neu», the sentence, the day's sentence, the idea -->
+  {@render first?.()}
   <Bausteine slot="gruss" />
 </section>
 
