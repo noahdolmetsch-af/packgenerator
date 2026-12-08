@@ -25,6 +25,9 @@
   import { sessionStates } from '../../lib/training/inhalt/inhalt-woche.js';
   import { TPL_KEY, MORE_KEY, cleanMore, OWN_KEY, HIDE_KEY, allPlans, planById, ownOf, cleanOwn, midHours, firstMonday, buildPlan, longestOf, applyPlan, removePlan, weeksGone, zoneWays, moveSuggestions, raceChoices, raceMoved, RACES_KEY, WEEKS_MIN, WEEKS_MAX } from '../../lib/training/plans.js';
   import { PRIO_KEY, cleanPrio, sideCandidates, sideOf } from '../../lib/training/nebenrennen.js'; // «Mehrere Rennen»: B and C races inside the plan
+  import { currentLevel } from '../../lib/training/aufbau.js'; // «Deine Form»: the plan starts where you are and squeezes in when time is short
+  import { planShape } from '../../lib/training/aufbauplan.js';
+  import { loadWeekData, formHours } from '../../lib/training/wochenzahlen.js';
   import { askDelete, deleteWithUndo, once } from '../../lib/ui/ask.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
@@ -45,6 +48,7 @@
   const racesQ = setting(RACES_KEY); // Paket U «Rennen», read only
   const prioQ = setting(PRIO_KEY); // which of the other races is a B or a C race (Noah 07.12.2026)
   const tripsQ = liveQuery(() => db.trips.toArray());
+  const weekQ = liveQuery(() => loadWeekData(db, today)); // the shared week calculation: what you really did in the last weeks
   const actsQ = liveQuery(() => readLite(db, (T) => T.toArray()));
 
   const own = $derived(ownOf($ownQ));
@@ -136,13 +140,19 @@
     date = mine?.date ?? (mode === 'race' ? raceDay : nextMonday);
     tripId = mine ? (mine.tripId ?? '') : mode === 'race' && pick && raceDay === pick.day ? pick.id : '';
     hrs = mine?.hours ?? midHours(plan);
+    formOn = mine ? mine.form !== false : true;
   });
   const first = $derived(plan ? firstMonday(plan, mode, date) : null);
+  // «Der Plan kennt deine Form» (Noah 07.12.2026): from what you train now and the weeks that are left, not a fixed rise (aufbau.js)
+  const current = $derived($weekQ ? currentLevel(formHours($weekQ, today)) : 0);
+  let formOn = $state(true);
+  const shaped = $derived(plan && mode === 'race' && !ev && first && date > today ? planShape({ plan, hrs, today, first, race: date, current }) : { fit: null, on: false });
+  const shape = $derived(shaped.on && formOn ? shaped.fit.weeks : null);
   // the other races inside the weeks of this plan: marked B or C they ease the weeks around them (nebenrennen.js)
   const marks = $derived(cleanPrio($prioQ));
   const sideFor = (f, raceDay, trip) => (f ? sideCandidates({ first: f, raceDay, tripId: trip, races, prio: marks }) : []);
   const cands = $derived(mode === 'race' && !ev ? sideFor(first, date, tripId) : []);
-  const weeks = $derived(plan && first ? buildPlan(plan, { first, hours: hrs, race: mode === 'race' ? date : null, side: sideOf(cands) }) : []);
+  const weeks = $derived(plan && first ? buildPlan(plan, { first, hours: hrs, race: mode === 'race' ? date : null, side: sideOf(cands), shape }) : []);
   const setPrio = once(async (rid, k) => {
     const cur = cleanPrio((await db.settings.get(PRIO_KEY))?.value); // read the stored row, so two quick taps cannot overwrite each other
     if (k) cur[rid] = k;
@@ -150,18 +160,23 @@
     if (Object.keys(cur).length) await db.settings.put({ key: PRIO_KEY, value: cur });
     else await db.settings.delete(PRIO_KEY);
   });
+  const verdictText = (f) =>
+    f.verdict === 'ready' ? t('You already train as much as the plan needs at the start.')
+      : f.verdict === 'steady' ? t('It works out if you add a little every week, at most 8 %.')
+        : f.verdict === 'short' ? t('The weeks until the race are too few for {wish} hours in the strongest week: the plan reaches {peak} hours.', { wish: hmm(f.peakWish * 3600), peak: hmm(f.peakHours * 3600) })
+          : t('Too late for a build-up: only the calmer week before and the race week are left.');
   const sideText = (n) => (n.role === 'before' ? t('Calmer before «{name}» ({p})', { name: n.title || t('Race without a name'), p: n.prio }) : n.role === 'after' ? t('Calmer after «{name}» ({p})', { name: n.title || t('Race without a name'), p: n.prio }) : t('Race «{name}» ({p})', { name: n.title || t('Race without a name'), p: n.prio }));
   const pastN = $derived(weeks.filter((w) => w.monday < mondayOf(today)).length);
   const gone = $derived(first ? Math.min(plan?.weeks ?? 0, weeksGone(first, today)) : 0);
   const sample = $derived(weeks.find((w) => w.kind === 'build' && w.sessions.some((s) => s.long && s.name === 'Second long day')) ?? weeks.find((w) => w.kind === 'build') ?? weeks[0] ?? null);
   const dateErr = $derived(!date ? '' : mode === 'race' && date <= today ? (ev ? t('The date lies in the past.') : t('The race day lies in the past.')) : '');
-  const ready = $derived(!!first && !dateErr && gone < (plan?.weeks ?? 0));
+  const ready = $derived(!!first && !dateErr && (shape ? shape.length > 0 : gone < (plan?.weeks ?? 0)));
 
   const tryIt = once(async () => {
     if (!ready) return;
     // Klick-Rundgang A02: «Ausprobieren» can be taken back (the week plan, the plan in use and the others as they were)
     const [oldPlan, oldTpl, oldMore] = await Promise.all([db.settings.get(PLAN_KEY), db.settings.get(TPL_KEY), db.settings.get(MORE_KEY)]);
-    const entry = { id: plan.id, mode, date, hours: hrs, first, ...(mode === 'race' && tripId && !ev ? { tripId } : {}) };
+    const entry = { id: plan.id, mode, date, hours: hrs, first, ...(shaped.on ? { form: formOn } : {}), ...(mode === 'race' && tripId && !ev ? { tripId } : {}) };
     // read from the stored rows, not from the shown ones, so a tap right after opening cannot overwrite the other plan
     const main = oldTpl?.value && typeof oldTpl.value === 'object' ? oldTpl.value : null;
     const others = cleanMore(oldMore?.value, main?.id);
@@ -187,7 +202,8 @@
   const follow = once(async () => {
     if (!activePlan || !movedTo) return;
     const f = firstMonday(activePlan, 'race', movedTo);
-    await savePlan(applyPlan(sessions, buildPlan(activePlan, { first: f, hours: active.hours, race: movedTo, side: sideOf(sideFor(f, movedTo, active.tripId ?? '')) }), activePlan.id, today, t, true));
+    const sh = active.form === false ? { on: false } : planShape({ plan: activePlan, hrs: active.hours, today, first: f, race: movedTo, current });
+    await savePlan(applyPlan(sessions, buildPlan(activePlan, { first: f, hours: active.hours, race: movedTo, side: sideOf(sideFor(f, movedTo, active.tripId ?? '')), shape: sh.on ? sh.fit.weeks : null }), activePlan.id, today, t, true));
     await db.settings.put({ key: TPL_KEY, value: { ...active, date: movedTo, first: f } });
     offerDone(t('Plan moved to the new race day.'));
   });
@@ -299,7 +315,18 @@
         {#if dateErr}<p class="warn" role="alert">{dateErr}</p>{/if}
         <label class="lab">{t('Hours per week: {h}', { h: num(hrs) })}<input type="range" min={Math.max(1, plan.lo - 2)} max={plan.hi + 2} step="0.5" bind:value={hrs} data-plan-hours /></label>
         <p class="hint">{t('Suggested: {a} to {b} hours. The weeks rise from 80 % to 110 % of it, every fourth week is easier.', { a: num(plan.lo), b: num(plan.hi) })}</p>
-        {#if gone > 0 && ready}<p class="warn" data-plan-gone>{ev ? tn(gone, 'The date is close: the first week falls away, the plan starts with this week.', 'The date is close: the first {n} weeks fall away, the plan starts with this week.') : t('The race is close: the first {n} weeks fall away, the plan starts with this week.', { n: gone })}</p>{/if}
+        {#if shaped.on}
+          <div class="form" data-section="plan-form" data-plan-form>
+            <b class="rn" aria-hidden="true">{t('The weeks follow')}</b>
+            <Seg label={t('The weeks follow')} value={formOn ? 'form' : 'template'} onchange={(k) => (formOn = k === 'form')} options={[{ key: 'form', name: t('Your form') }, { key: 'template', name: t('The template') }]} />
+            {#if formOn}
+              {#if current > 0}<p class="hint" data-plan-current>{t('You train {h} hours a week at the moment (mean of the last 4 weeks: ticked and recorded).', { h: hmm(current * 3600) })}</p>{/if}
+              {#if gone > 0}<p class="hint">{t('The race is close: the plan starts this week and squeezes into the weeks that are left.')}</p>{/if}
+              <p class={shaped.fit.verdict === 'short' || shaped.fit.verdict === 'late' ? 'warn' : 'hint'} data-plan-verdict={shaped.fit.verdict}>{verdictText(shaped.fit)}</p>
+            {/if}
+          </div>
+        {/if}
+        {#if gone > 0 && ready && !shape}<p class="warn" data-plan-gone>{ev ? tn(gone, 'The date is close: the first week falls away, the plan starts with this week.', 'The date is close: the first {n} weeks fall away, the plan starts with this week.') : t('The race is close: the first {n} weeks fall away, the plan starts with this week.', { n: gone })}</p>{/if}
         {#if !date}<p class="hint">{mode === 'race' ? (ev ? t('Choose the date. Tip: a goal with a day under Training fills it in.') : t('Choose the race day. Tip: a goal with a day under Training fills it in.')) : t('Choose a day.')}</p>{/if}
         <div class="row">
           <button type="button" class="btn hi" disabled={!ready} onclick={tryIt} data-plan-try><Play size={16} aria-hidden="true" />{active?.id === plan.id || more.some((m) => m.id === plan.id) ? t('Write in again') : t('Try it')}</button>
@@ -472,6 +499,8 @@
   .wd small.sd { color: var(--ink); }
   .side { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
   .sh { margin: 0; font-size: var(--fs-label); }
+  .form { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .form .hint, .form .warn { margin: 0; }
   .rn { margin-top: var(--sp-2); font-size: var(--fs-label); font-weight: 600; overflow-wrap: break-word; }
   .wlg { color: var(--ink-2); font-size: var(--fs-small); }
   .tw li { display: grid; grid-template-columns: 48px 1fr; gap: var(--sp-2); padding: 8px 0; border-bottom: 1px solid var(--line); }
