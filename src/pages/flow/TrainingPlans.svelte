@@ -461,12 +461,13 @@
 </div>
 
 <style>
-  .tp { display: grid; gap: var(--sp-4); }
+  .tp { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
   .row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); }
   .row.end { justify-content: flex-end; }
   .hint { margin: var(--sp-2) 0 0; color: var(--ink-2); font-size: var(--fs-small); }
   .warn { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius); background: var(--warn-soft); color: var(--ink); font-size: var(--fs-small); }
-  .lab { display: grid; gap: 4px; margin-top: var(--sp-3); font-size: var(--fs-label); }
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: var(--sp-3); font-size: var(--fs-label); }
+  .lab .sel { max-width: 100%; min-width: 0; } /* a long race name no longer pushes the page wider than a 320 px screen (Gesamttest 08.12.2026) */
   .lab input[type='range'] { width: 100%; }
   .own { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .own label { display: grid; gap: 4px; font-size: var(--fs-label); }
