@@ -134,7 +134,7 @@ test('Fitbit workout: a ride without a distance is called «Indoor-Velo», one w
   await expect(rowsW.filter({ hasText: 'Velo' }).filter({ hasNotText: 'Indoor-Velo' }).first()).toContainText('Radfahren');
 });
 
-test('Fitbit workout: the page shows the minutes in the watch zones, the splits and the laps the watch counted (Noah 07.12.2026 «2a» «3a»)', async ({ page, context }) => {
+test('Fitbit workout: the page shows the splits and the laps the watch counted, and one zone table (Noah 07.12.2026 «2a» «3a»)', async ({ page, context }) => {
   await open(page, context);
   const splits = Array.from({ length: 12 }, (_, i) => ({ s: 300 + i * 4, m: 1000, hr: 140 + i }));
   await put(page, {
@@ -152,10 +152,10 @@ test('Fitbit workout: the page shows the minutes in the watch zones, the splits 
   await ready(page);
   await page.locator('[data-from-watch][data-activity]').first().click();
   await expect(page).toHaveURL(/#\/flow\/training\/w\//);
-  const zm = page.locator('[data-section="watch-zones"]');
-  await expect(zm.locator('[data-watchzone]')).toHaveCount(4);
-  await expect(zm.locator('[data-watchzone="mod"]')).toContainText('31 Min');
-  await expect(zm.locator('[data-watchzone="mod"]')).toContainText('119–144');
+  // the four zones of the watch are gone: ONE table of the zones of the app, with minutes and percent (Noah 08.12.2026 «A»)
+  await expect(page.locator('[data-section="watch-zones"]')).toHaveCount(0);
+  await expect(page.locator('[data-section="zone-time"] li[data-zone]')).toHaveCount(5);
+  await expect(page.locator('[data-section="zone-time"] [data-zone-parts]')).toContainText('Locker (Z1–Z2)');
   const sp = page.locator('[data-watch-table="splits"]');
   await expect(sp.locator('tbody tr')).toHaveCount(10); // the first ten, the rest on a tap
   await page.locator('[data-watch-all="splits"]').click();
@@ -202,10 +202,16 @@ test('Fitbit workout: the pulse chart can be tapped, marks the highest value, sh
   await expect(chart.locator('[data-letzte-wert]')).toContainText(/Minute \d+: Puls \d+, Zone \d/);
   await plot.click({ position: { x: box.width * 0.97, y: box.height / 2 } });
   await expect(chart.locator('[data-letzte-wert]')).toContainText('Nach dem Ende');
-  // the last similar workout is a grey line with its legend and its value in the readout
+  // the grey line of the last similar workout is off at first (Noah 08.12.2026 «a»), a button shows it
+  await expect(chart.locator('[data-puls-quelle]')).toContainText('Puls: Fitbit');
+  await expect(chart.locator('[data-letzte-legende]')).toHaveCount(0);
+  await expect(chart.locator('[data-letzte-vorher]')).toHaveCount(0);
+  await chart.locator('[data-vergleich]').click();
   await expect(chart.locator('[data-letzte-legende]')).toContainText('Letztes Mal');
   await plot.click({ position: { x: box.width * 0.4, y: box.height / 2 } });
   await expect(chart.locator('[data-letzte-vorher]')).toContainText('Letztes Mal');
+  await chart.locator('[data-vergleich]').click();
+  await expect(chart.locator('[data-letzte-legende]')).toHaveCount(0);
   // a tap on a zone row colours its stretches; a second tap clears them
   await expect(chart.locator('path.run')).toHaveCount(0);
   await page.locator('[data-section="zone-time"] [data-zone="4"] [data-zone-pick]').click();

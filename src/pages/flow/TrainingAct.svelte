@@ -35,6 +35,11 @@
   import GhostStrip from '../../lib/training/act/GhostStrip.svelte';
   import AnaSheet from '../../lib/training/AnaSheet.svelte';
   import { hmsOrDays } from '../../lib/touren/strava/fmt.js';
+  import { call } from '../../lib/health.js';
+  import { loadCurve, curveZones } from '../../lib/flow/uhrkurve.js';
+  import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch } from '../../lib/flow/pulsquelle.js';
+  import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
+  import { sourceText, fellText } from '../../lib/flow/pulsquelletext.js';
 
   let { id = '' } = $props();
   const today = localDay();
@@ -44,13 +49,43 @@
   const allQ = liveQuery(() => db.activities.toArray());
   const act = $derived($actQ);
   const secs = $derived(act ? zoneSecs(act.hist, zones.bounds) : null);
+
+  // «Eine Pulsquelle pro Training» (Noah 08.12.2026): the pulse of this activity comes from ONE source, never mixed. Strava's own pulse when it makes sense;
+  // without one, or with an unusable one (holes, a flat line, values far above the zones), the watch of the same session, when its pulse makes sense.
+  const ceiling = $derived(ceilingOf(zones.bounds));
+  const waiting = $derived(!!act && act.hrAvg != null && !hasDetail(act)); // the pulse of an older activity is still on its way
+  const own = $derived.by(() => {
+    if (!act) return null;
+    if (act.curve?.length > 1) return checkCurve(act.curve, { ceiling });
+    if (act.hist && Object.keys(act.hist).length) return checkHist(act.hist, { ceiling });
+    return null;
+  });
+  let alt = $state(null); // { cur, chk } of the watch workout of the same session
+  let altFor = '';
+  $effect(() => {
+    if (!act || waiting || own?.ok || altFor === act.id) return;
+    altFor = act.id;
+    (async () => {
+      const w = pairedWatch(act, await db.healthDays.get(act.day));
+      if (!w) return;
+      const cur = await loadCurve(db, act.day, w, { call });
+      if (cur.state === 'ok') alt = { cur, chk: checkCurve(cur.curve, { ceiling, endMin: cur.endMin }) };
+    })().catch(() => {});
+  });
+  const choice = $derived(chooseSource(waiting ? { ok: true } : own, alt?.chk ?? null));
+  const useWatch = $derived(choice.source === 'watch' && !!alt);
+  const shownSecs = $derived(useWatch ? curveZones(alt.cur, zones.bounds) : secs);
+  const zahl = $derived(pulsZahlen(shownSecs, shownMax));
+  const shownCurve = $derived(useWatch ? alt.cur.curve : (act?.curve ?? []));
+  const shownAvg = $derived(useWatch ? alt.cur.avg : (act?.hrAvg ?? null));
+  const shownMax = $derived(useWatch ? alt.cur.max : (act?.hrMax ?? null));
+  const srcLine = $derived(useWatch ? sourceText('watch', act, choice.fell) : own && !waiting ? sourceText('strava', act) : '');
   const same = $derived(act ? sameRoute($allQ ?? [], act) : { list: [], fastest: null });
   // the values card: speed from Strava or from distance and time; the power values go to «Leistung» with a power meter
   const spdAvg = $derived(act ? (act.spdAvg ?? speed(act)) : null);
   const meter = $derived(hasMeter(act));
   const gearName = $derived(act ? (strava.prefs.gear.find((g) => g.id === act.gearId)?.name ?? '') : '');
   const longDay = $derived(act ? new Date(`${act.day}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }) : '');
-  const source = $derived(zones.source === 'own' ? t('your own zones') : zones.source === 'strava' ? t('your zones from Strava') : t('standard zones (maximum heart rate {n})', { n: 190 }));
 
   // an older activity: its heart rate comes when it is opened (once per visit)
   let asked = $state('');
@@ -84,10 +119,10 @@
         <div class="card vals num" data-section="values">
           {#if act.movingS}<span data-val="moving"><b>{rideTimeS(act.movingS)}</b><small>{t('Moving time|act')}</small></span>{/if}
           {#if act.elapsedS}<span data-val="elapsed"><b>{hmsOrDays(act.elapsedS)}</b><small>{t('Elapsed time|act')}</small></span>{/if}
-          {#if act.km}<span data-val="km"><b>{num(act.km)} km</b><small>{t('Distance')}</small></span>{/if}
+          {#if act.km}<span data-val="km"><b>{num(act.km)} km</b><small>{t('Distance')}</small></span>{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
           {#if act.hm != null}<span data-val="hm"><b>{num(act.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
           {#if spdAvg != null}<span data-val="speed"><b>{num(spdAvg)}{act.spdMax ? ` / ${num(act.spdMax)}` : ''}</b><small>{act.spdMax ? t('Ø / max km/h') : t('Ø km/h')}</small></span>{/if}
-          {#if act.hrAvg != null}<span data-val="hr"><b>{act.hrAvg}{act.hrMax != null ? ` / ${act.hrMax}` : ''}</b><small>{act.hrMax != null ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
+          {#if shownAvg != null}<span data-val="hr"><b>{shownAvg}{shownMax != null ? ` / ${shownMax}` : ''}</b><small>{shownMax != null ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
           {#if act.cad}<span data-val="cad"><b>{act.cad}</b><small>{t('Ø cadence')}</small></span>{/if}
           {#if act.kcal}<span data-val="kcal"><b>{num(act.kcal)}</b><small>kcal</small></span>{/if}
           {#if act.tempAvg != null}<span data-val="temp"><b>{num(act.tempAvg)} °C</b><small>{t('Temperature (bike computer)')}</small></span>{/if}
@@ -106,10 +141,10 @@
 
         <PowerBlock {act} all={$allQ ?? []} {today} />
 
-        <Sec id="zones-h" title={t('Time in heart rate zones')} sub={source} more={{ label: t('change zones'), href: '#/flow/training?zones=1' }}>
+        <Sec id="zones-h" title={t('Time in heart rate zones')} sub={t('Your zones')} more={{ label: t('change zones'), href: '#/flow/training?zones=1' }}>
           <div class="card zones" data-section="zone-time">
-            {#if secs}
-              <ZoneRows {secs} bounds={zones.bounds} active={hl} onpick={(z) => (hl = z)} />
+            {#if shownSecs}
+              <ZoneRows secs={shownSecs} bounds={zones.bounds} active={hl} onpick={(z) => (hl = z)} />
             {:else if act.hrAvg == null}
               <p class="hint">{t('This activity has no heart rate.')}</p>
             {:else if fetchErr}
@@ -124,7 +159,7 @@
           </div>
         </Sec>
 
-        <HrCurve curve={act.curve ?? []} bounds={zones.bounds} avg={act.hrAvg} max={act.hrMax} {hl} />
+        <HrCurve curve={shownCurve} bounds={zones.bounds} avg={shownAvg} max={shownMax} endMin={useWatch ? alt.cur.endMin : null} {hl} source={srcLine} />
       </div>
 
       <div class="col">
