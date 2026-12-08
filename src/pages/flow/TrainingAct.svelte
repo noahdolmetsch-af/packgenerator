@@ -38,6 +38,7 @@
 
   let { id = '' } = $props();
   const today = localDay();
+  let hl = $state(null); // the zone (1–5) whose stretches the chart colours (a tap on a zone row)
 
   const actQ = $derived(liveQuery(async () => (await db.activities.get(id)) ?? null));
   const allQ = liveQuery(() => db.activities.toArray());
@@ -108,7 +109,7 @@
         <Sec id="zones-h" title={t('Time in heart rate zones')} sub={source} more={{ label: t('change zones'), href: '#/flow/training?zones=1' }}>
           <div class="card zones" data-section="zone-time">
             {#if secs}
-              <ZoneRows {secs} bounds={zones.bounds} />
+              <ZoneRows {secs} bounds={zones.bounds} active={hl} onpick={(z) => (hl = z)} />
             {:else if act.hrAvg == null}
               <p class="hint">{t('This activity has no heart rate.')}</p>
             {:else if fetchErr}
@@ -123,7 +124,7 @@
           </div>
         </Sec>
 
-        <HrCurve curve={act.curve ?? []} bounds={zones.bounds} avg={act.hrAvg} max={act.hrMax} />
+        <HrCurve curve={act.curve ?? []} bounds={zones.bounds} avg={act.hrAvg} max={act.hrMax} {hl} />
       </div>
 
       <div class="col">

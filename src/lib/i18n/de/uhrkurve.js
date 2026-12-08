@@ -9,5 +9,4 @@ export default {
   'No connection just now. The heart rate over time comes when you are online.': 'Gerade keine Verbindung. Der Puls über die Zeit kommt, sobald du online bist.',
   'Fitbit is not connected (any more). Connect it again under Ich › Fitbit.': 'Fitbit ist nicht (mehr) verbunden. Verbinde es unter Ich › Fitbit neu.',
   'The heart rate over time could not be fetched just now.': 'Der Puls über die Zeit konnte gerade nicht geholt werden.',
-  'Only looking: the watch recorded this workout, nothing here is rated or changed.': 'Nur zum Ansehen: Die Uhr hat diese Einheit aufgezeichnet, hier wird nichts bewertet oder geändert.',
 };
