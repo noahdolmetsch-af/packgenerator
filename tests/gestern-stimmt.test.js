@@ -19,12 +19,12 @@ describe('only sport counts', () => {
     expect(by.get(Y)).toEqual({ min: 55, ca: 0, n: 2 });
   });
 
-  it('gives the same minutes in the three numbers and in what was done', () => {
+  it('gives the minutes of the sport in what was done (the numbers no longer carry the active minutes, Noah 08.12.2026 «A»)', () => {
     const units = [unit(30), unit(25, { sport: 'run' }), unit(60, { sport: 'bike', minQuelle: 'ca.' }), rest(30), rest(60, { sport: 'cold', minQuelle: 'ca.' })];
     const g = gestern({ today: TODAY, units, nameOf: (u) => u.sport });
-    expect(g.numbers[0]).toMatchObject({ key: 'active', value: 115, ca: 60 });
-    expect(g.groups.sport.min).toBe(115);
-    expect(g.groups.rest.min).toBe(90); // its own row, not in the active minutes
+    expect(g.numbers.map((n) => n.key)).toEqual(['sleep', 'zone2', 'azm']);
+    expect(g.groups.sport).toMatchObject({ min: 115, ca: 60 });
+    expect(g.groups.rest.min).toBe(90); // its own row, not in the minutes of the sport
   });
 
   it('counts the same hours in movement for the milestones', () => {
