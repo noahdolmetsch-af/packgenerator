@@ -52,7 +52,6 @@ export default {
   'Where your answers go': 'Wohin deine Antworten fliessen',
   'In the last {d} days you gave {n} answer. This is where they are used.': 'In den letzten {d} Tagen hast du {n} Antwort gegeben. Hier wird sie gebraucht.',
   'In the last {d} days you gave {n} answers. This is where they are used.': 'In den letzten {d} Tagen hast du {n} Antworten gegeben. Hier werden sie gebraucht.',
-  'You have not answered in the last {d} days. This is where your answers will be used.': 'In den letzten {d} Tagen hast du nicht geantwortet. Hier werden deine Antworten gebraucht.',
   'Used|antw': 'Wird gebraucht',
   'Needs more days': 'Braucht mehr Tage',
   'Not used anywhere yet': 'Noch nirgends gebraucht',

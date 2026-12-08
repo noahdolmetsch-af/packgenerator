@@ -27,10 +27,10 @@
   const meta = (x) => [tn(x.days, '{n} day', '{n} days'), ...x.places.map((k) => t(PLACES[k].name))].join(' · ');
 </script>
 
-{#if list.length}
+{#if list.length && total > 0}
   <section class="card pad wohin" aria-labelledby="wohin-h" data-weiss-wohin>
     <h2 id="wohin-h" class="wh">{t('Where your answers go')}</h2>
-    <p class="intro" data-wohin-intro>{total > 0 ? tn(total, 'In the last {d} days you gave {n} answer. This is where they are used.', 'In the last {d} days you gave {n} answers. This is where they are used.', { d: USE_DAYS }) : t('You have not answered in the last {d} days. This is where your answers will be used.', { d: USE_DAYS })}</p>
+    <p class="intro" data-wohin-intro>{tn(total, 'In the last {d} days you gave {n} answer. This is where they are used.', 'In the last {d} days you gave {n} answers. This is where they are used.', { d: USE_DAYS })}</p>
     {#each groups as g, i (g.key)}
       <details class="grp" open={i === 0} data-wohin-group={g.key}>
         <summary><span>{g.title}</span><b class="num">{num(g.items.length)}</b></summary>
