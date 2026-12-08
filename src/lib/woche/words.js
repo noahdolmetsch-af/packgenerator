@@ -61,11 +61,26 @@ export function reviewLine(r) {
   return parts.length ? t('Last week: {list}', { list: parts.join(' · ') }) : '';
 }
 
+/**
+ * «Letzte Woche: 12 of 19 sessions · 7 h 26» (Noah 08.12.2026 screenshots: the line said «1 von 8 Einheiten · 16 km · 28 Min» although the header of the week before said 12 of 19 · 7 h 26):
+ * the sessions and the hours are the shared numbers of the week before (training/wochenzahlen.js doneWeek and geplantWeek, the same as that week's own header), the kilometres and to-dos from its rides.
+ * l: { done, units, mins, km, todos }.
+ */
+export function lastWeekLine(l) {
+  if (!l) return '';
+  const parts = [];
+  if (l.units) parts.push(t('{done} of {planned} sessions', { done: l.done, planned: l.units }));
+  if (l.mins) parts.push(dur(l.mins));
+  if (l.km) parts.push(`${l.km} km`);
+  if (l.todos) parts.push(l.todos === 1 ? t('1 to-do done') : t('{n} to-dos done', { n: l.todos }));
+  return parts.length ? t('Last week: {list}', { list: parts.join(' · ') }) : '';
+}
+
 /** A hint on the load (2a) in words. */
 export function hintText(h) {
   if (h.key === 'twoHard') return t('Two hard days in a row ({day}). An easy day between them helps you recover.', { day: dayName(h.day) });
   if (h.key === 'noRest') return t('No day without sport this week. One rest day keeps you fresh.');
-  if (h.key === 'jump') return t('{pct} % more time than last week. Better to raise it slowly, about a tenth a week.', { pct: h.pct });
+  if (h.key === 'jump') return t('More than a usual week of yours ({usual}). Better to raise it slowly, about a tenth a week.', { usual: hours(h.usual) });
   return '';
 }
 

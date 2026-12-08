@@ -19,7 +19,7 @@
   import { putSetting } from '../../lib/flowdb.js';
   import { icsCalendar } from '../../lib/flowmed.js';
   import { homeForecast } from '../../lib/home-weather.js';
-  import { actName } from '../../lib/flow/ui.svelte.js';
+  import { actName, actNameOr } from '../../lib/flow/ui.svelte.js';
   import { localDay } from '../../lib/localday.js';
   import { phone } from '../../lib/media.svelte.js';
   import { t, locale } from '../../lib/i18n.svelte.js';
@@ -64,7 +64,7 @@
   const days = weekOf(today);
   const fmt = (d, o) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
   const range = `${fmt(days[0], { day: 'numeric' })}–${fmt(days[6], { day: 'numeric', month: 'long' })}`;
-  const name = (id) => actName(actOf.get(id)) || id;
+  const name = (id) => actNameOr(actOf.get(id));
   const WHY = { daily: 'daily', dry: 'dry', rain: 'rain, indoors', recovery: 'recovery is missing', goal: 'for your goal' };
   const doneText = (x) => `${name(x.actId)}${x.min ? ` ${x.min}′` : x.n > 1 ? ` ${x.n}` : ''}`;
   const WD = [1, 2, 3, 4, 5, 6, 7].map((wd) => ({ wd, long: fmt(days[wd - 1], { weekday: 'long' }), short: fmt(days[wd - 1], { weekday: 'short' }) }));
