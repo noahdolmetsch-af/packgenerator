@@ -44,7 +44,10 @@
   const now = today.slice(0, 7);
   const tiles = $derived([
     { value: num(s.km), unit: 'km', label: t('in {month}', { month: monthName(now) }), href: bikesHash({ tab: 'care', view: 'km' }) },
-    { value: num(s.due), label: s.due === 0 ? t('nothing due in care') : tn(s.due, 'job due in care', 'jobs due in care'), href: bikesHash({ tab: 'care' }), tone: s.due ? 'warn' : 'good' },
+    // «Alles in Ordnung ✓» (Noah «5a» 07.12.2026): a big «0» read like a mark; with nothing due the tile says it in words
+    s.due === 0
+      ? { value: '✓', label: t('care: all in order'), href: bikesHash({ tab: 'care' }), tone: 'good' }
+      : { value: num(s.due), label: tn(s.due, 'job due in care', 'jobs due in care'), href: bikesHash({ tab: 'care' }), tone: 'warn' },
     s.lastDays == null
       ? { value: '–', label: t('no ride yet'), href: RIDES_HREF }
       : s.lastDays === 0

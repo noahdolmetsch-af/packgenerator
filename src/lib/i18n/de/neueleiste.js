@@ -27,4 +27,8 @@ export default {
   'Show {n} more visits': 'Noch {n} Besuche zeigen',  // «Tagebuch» under Planen (Noah 20.10.2026)
   'Diary|tab': 'Tagebuch',
   'Looking for appointments, notes, the diary or the Inbox? They are under': 'Suchst du Termine, Notizen, das Tagebuch oder den Eingang? Sie stehen unter',
+  // Browser-Rundgang 07.12.2026 (Punkt 7): the line on Ich is shorter; the rest is in the map of the app
+  'Looking for notes, appointments or the diary? They are under': 'Suchst du Notizen, Termine oder das Tagebuch? Sie stehen unter',
+  '; your questions and weight under': '; Wi gaht\'s? und Gewicht unter',
+  'Everything else:': 'Alles andere:',
 };
