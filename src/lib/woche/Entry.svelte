@@ -12,10 +12,10 @@
   // «Termine ziehen» (Noah 24.11.2026): an own entry can be pulled onto another day (mouse: pull it; finger: press and hold, then pull),
   // or moved with «Move …». day: the day it stands on; ondrop(entry, day) moves it; onover(day | null) tells the page which day lights up;
   // onmove(entry) opens the «Move …» window.
-  let { e, day = '', ondone = null, onremove = null, ondrop = null, onover = null, onmove = null } = $props();
+  let { e, day = '', quiet = false, ondone = null, onremove = null, ondrop = null, onover = null, onmove = null } = $props();
   let lift = $state(null);
   const tick = $derived(e.own && (e.kind === 'todo' || e.kind === 'bike') && ondone);
-  const sub = $derived(subOf(e));
+  const sub = $derived(subOf(e, { quiet }));
 </script>
 
 <div

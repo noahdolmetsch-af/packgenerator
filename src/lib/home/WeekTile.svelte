@@ -9,7 +9,7 @@
   import { Activity, Bike, Mountain, Timer } from '@lucide/svelte';
   import TileHead from './TileHead.svelte';
   import { flowQuery } from '../flow/data.svelte.js';
-  import { actName } from '../flow/ui.svelte.js';
+  import { actName, actNameOr } from '../flow/ui.svelte.js';
   import { weekDays, activeCount, weekTotals } from './bausteine.js';
   import { stravaOthers, watchOthers } from '../flow/tickfokus.js';
   import { watchQ } from '../flow/uhrquelle.js';
@@ -63,7 +63,7 @@
   // «Woche planen» WP4: the plan of this week (and Monday of the next one for «tomorrow» on a Sunday)
   const wq = $derived(weekQuery(today));
   const ws = $derived($wq);
-  const plan = $derived(ws ? buildWeek({ ...ws, monday: mondayOf(today), today, actName: (id) => actName(acts[id]) || id }) : null);
+  const plan = $derived(ws ? buildWeek({ ...ws, monday: mondayOf(today), today, actName: (id) => actNameOr(acts[id]) }) : null);
   const planOf = (day) => plan?.days.find((d) => d.day === day) ?? null;
   // Noah 04.11.2026 «2a»: «Today by the plan» shows what is still open; what you did stands in «Active today» and in the
   // day lines above, so it does not stand a third time here

@@ -2,7 +2,7 @@
 // «Tempo nach Steigung» (Noah 07.12.2026 «1a»): a ride is cut into pieces, every piece gets its slope and its time,
 // the km and seconds per slope class are learned, a route is guessed piece by piece. Fictional rides only.
 import { describe, it, expect } from 'vitest';
-import { gradeTable, kmOf, routeClasses, learnCurve, predictHours, routeHours, backtest, withGrades, classOf, KEYS, SLOPE_MIN } from '../src/lib/tempo-steigung.js';
+import { gradeTable, kmOf, routeClasses, learnCurve, predictHours, routeHours, backtest, withGrades, classOf, KEYS, SLOPE_MIN, shapeOf, learnModel, predictLevelHours, CELL_N, LONG_KM } from '../src/lib/tempo-steigung.js';
 import { addToPace } from '../src/lib/gpx.js';
 
 const DEG_PER_KM = 1 / (111.32 * Math.cos((46.5 * Math.PI) / 180));
@@ -215,5 +215,68 @@ describe('the table travels with the ride', () => {
     const b = withGrades(old, { id: 'ride-2026-07-01T06:00-20', grades: r.grades });
     expect(b.found).toBe(false);
     expect(b.setting).toBe(old);
+  });
+});
+
+describe('shape and level (step 2)', () => {
+  /** The same shape of slopes, ridden at a different level: mult scales every speed (a heavy bike, a gravel day). */
+  const lvl = (id, sections, mult, ctx = {}) => ({ ...row(id, sections.map((x) => ({ ...x, kmh: x.kmh * mult }))), ...ctx });
+  const road = (id, m) => lvl(id, mixes[id % mixes.length], m, { bikeId: 'road', surface: 'road' });
+  const grav = (id, m) => lvl(id, mixes[id % mixes.length], m, { bikeId: 'grav', surface: 'gravel' });
+  const rides = [...[1, 2, 3, 4].map((i) => road(i, 1.2)), ...[5, 6, 7, 8].map((i) => grav(i, 0.8))];
+
+  it('shape: each class as a share of the speed on the flat', () => {
+    const s = shapeOf(learnCurve(rides));
+    expect(s.ref).toBe('f');
+    expect(s.shape.f).toBe(1);
+    expect(s.shape.u1).toBeLessThan(0.7); // 12 of 24 km/h
+    expect(s.shape.d1).toBeGreaterThan(1.3); // 36 of 24
+  });
+  it('a bike on a surface gets its own level when it has CELL_N rides, the others the level of all', () => {
+    const m = learnModel(rides);
+    expect(Object.keys(m.cells).sort()).toEqual(['grav|gravel', 'road|road']);
+    expect(m.cells['road|road'].n).toBe(4);
+    expect(m.cells['road|road'].level).toBeGreaterThan(m.cells['grav|gravel'].level * 1.4);
+    expect(m.level).toBeGreaterThan(m.cells['grav|gravel'].level);
+    expect(m.level).toBeLessThan(m.cells['road|road'].level);
+    expect(CELL_N).toBe(3);
+  });
+  it('guesses a new day with the level of its bike and surface', () => {
+    const m = learnModel(rides);
+    const route = routeClasses(null, [[0, 500], [30, 500], [40, 900], [50, 500]]);
+    const fast = predictLevelHours(m, route.byClass, { km: 50, bikeId: 'road', surface: 'road', totalKm: 50 });
+    const slow = predictLevelHours(m, route.byClass, { km: 50, bikeId: 'grav', surface: 'gravel', totalKm: 50 });
+    const unknown = predictLevelHours(m, route.byClass, { km: 50, totalKm: 50 });
+    expect(slow / fast).toBeGreaterThan(1.4);
+    expect(unknown).toBeGreaterThan(fast);
+    expect(unknown).toBeLessThan(slow);
+  });
+  it('the fair test: with bikes of different levels the level beats the curve alone and the rule', () => {
+    const b = backtest(rides);
+    expect(b.level).not.toBe(null);
+    expect(b.level).toBeLessThan(b.slope);
+    expect(b.level).toBeLessThan(b.simple);
+    expect(b.levelBetter).toBe(true);
+  });
+  it('without bike and surface the level is the one of all rides, and no better than the curve', () => {
+    const plain = rides.map(({ bikeId, surface, ...r }) => r);
+    const b = backtest(plain);
+    expect(Math.abs(b.level - b.slope)).toBeLessThan(6);
+    expect(b.levelBetter).toBe(false);
+  });
+  it('a long day takes longer when long days of yours were slower', () => {
+    const shortRides = [1, 2, 3, 4].map((i) => lvl(i, mixes[1], 1.0)); // 45 km
+    const longRides = [5, 6].map((i) => lvl(i, [{ km: 40, pct: 0, kmh: 24 * 0.8 }, { km: 30, pct: 4, kmh: 12 * 0.8 }, { km: 30, pct: -4, kmh: 36 * 0.8 }], 1.0)); // 100 km at 80 %
+    const m = learnModel([...shortRides, ...longRides]);
+    expect(m.fatigue.factor).toBeGreaterThan(1.15);
+    expect(m.fatigue.factor).toBeLessThan(1.35);
+    const by = { f: 30, u1: 10, d1: 10 };
+    const a = predictLevelHours(m, by, { km: 50 });
+    const b = predictLevelHours(m, by, { km: LONG_KM + 5 });
+    expect(b / a).toBeCloseTo(m.fatigue.factor, 5);
+  });
+  it('knows nothing without a model', () => {
+    expect(predictLevelHours(null, { f: 5 })).toBe(null);
+    expect(learnModel([])).toBe(null);
   });
 });

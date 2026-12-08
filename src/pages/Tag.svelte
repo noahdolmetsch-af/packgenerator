@@ -26,7 +26,7 @@
   import { liveQuery } from 'dexie';
   import SoSiehts from '../lib/firststart/SoSiehts.svelte';
   import { PLAN_KEY as TRAIN_KEY, mondayOf, shiftDay, prunePlan } from '../lib/training.js';
-  import { actName } from '../lib/flow/ui.svelte.js';
+  import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn } from '../lib/i18n.svelte.js';
   import { layoutDay, hourRows, isOver, fmtMin, nowMin, weekOf } from '../lib/tag/timeline.js';
@@ -79,7 +79,7 @@
       .catch(() => (forecast = null));
   });
   const actOf = $derived(new Map((src?.flowActs ?? []).map((a) => [a.id, a])));
-  const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, goalHours: src.goalHours ?? null, actName: (id) => actName(actOf.get(id)) || id }) : null);
+  const week = $derived(src ? buildWeek({ ...src, forecast, monday, today, goalHours: src.goalHours ?? null, actName: (id) => actNameOr(actOf.get(id)) }) : null);
   const d = $derived(week?.days.find((x) => x.day === day) ?? null);
   // a suggestion of the app that only looks like a session of your imported plan is folded into one closed line (Noah 24.11.2026)
   const split = $derived(foldSimilar(d?.entries ?? []));
