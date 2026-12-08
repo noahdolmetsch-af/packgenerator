@@ -13,10 +13,10 @@ export const BODY_KEYS = ['pulse', 'sleep', 'score', 'azm', 'hrv', 'steps'];
 /**
  * «Dein Körper heute» as a banner (Noah 23.11.2026 «1-4a»): the values in its order. The sleep score is not in the banner,
  * it stays in the «Details» sheet. Since 29.11.2026 (Noah «3a») the HFV is the first field, big, with the line of the last 14 days
- * (hfv.js). Steps stand next to yesterday up to the same hour; outdoors and today's level
+ * (hfv.js). The active zone minutes of Fitbit stand with yesterday's value under them (Noah 08.12.2026: instead of the steps, which stay in «Details»); outdoors and today's level
  * (Form und Erholung) are two more fields the tile adds from their own data.
  */
-export const BANNER_KEYS = ['hrv', 'pulse', 'azm', 'sleep', 'steps'];
+export const BANNER_KEYS = ['hrv', 'pulse', 'azm', 'sleep'];
 /** A value is marked «lower/higher than usual» from this share away from the usual (sleep, HRV). Only a quiet arrow, never good or bad. */
 export const OFF_SHARE = 0.15;
 

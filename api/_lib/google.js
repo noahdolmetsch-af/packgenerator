@@ -611,6 +611,7 @@ export function makeHandler({ env = () => googleEnv(), doFetch = (...a) => fetch
           const fat = await opt(() => rollUp(token, 'body-fat', from, to, { all: true }));
           const levels = await opt(() => rollUp(token, 'activity-level', from, to));
           const zones = await opt(() => rollUp(token, 'time-in-heart-rate-zone', from, to));
+          const zoneBounds = await opt(() => listAll(token, 'daily-heart-rate-zones', from, to));
           const exercise = await opt(async () => {
             // the workouts that started in from..to; without a filter Google's newest ones, sorted here
             const got = await listAll(token, 'exercise', from, to).catch((err) => {
@@ -626,7 +627,7 @@ export function makeHandler({ env = () => googleEnv(), doFetch = (...a) => fetch
           });
           const stepHours = await opt(() => inChunks((a, b) => hourRollUp(token, 'steps', a, b), MAX_DAYS));
           const hrHours = await opt(() => inChunks((a, b) => hourRollUp(token, 'heart-rate', a, b), 14));
-          const days = daysFrom({ steps, azm, sleep, rhr, hrv, kcal, kcalActive, hr, spo2, breath, skin, vo2, dist, floors, alt, kg, fat, levels, zones, exercise, stepHours, hrHours }, from, to);
+          const days = daysFrom({ steps, azm, sleep, rhr, hrv, kcal, kcalActive, hr, spo2, breath, skin, vo2, dist, floors, alt, kg, fat, levels, zones, zoneBounds, exercise, stepHours, hrHours }, from, to);
           // one line for the Vercel log: how many days and which values did not come (no values, no names)
           console.log(`google days: ${n} asked, ${days.length} with values${missing.length ? `, missing ${missing.join(' ')}` : ''}`);
           return json(request, 200, { ok: true, from, to, days, missing });

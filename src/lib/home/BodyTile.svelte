@@ -221,7 +221,6 @@
     </p>
   {/if}
   <FitbitStand again={!showHint} />
-  <p class="note">{t('Only to look at: a small arrow says that a value is lower or higher than usual, never good or bad.')}</p>
 </section>
 <BodySheet bind:open={sheet} {today} />
 
@@ -321,7 +320,6 @@
   }
   .vals dt,
   .yd,
-  .note,
   .empty {
     color: var(--ink-3);
     font-size: var(--fs-small);
@@ -457,8 +455,5 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-  }
-  .note {
-    margin-top: auto;
   }
 </style>

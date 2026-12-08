@@ -193,7 +193,93 @@ export function exerciseOf(e) {
   if (azm !== null) out.azm = azm;
   if (steps !== null) out.steps = steps;
   if (up !== null && up > 0) out.hm = Math.round(up / 1000);
+  // «Alle Fitbit-Daten» 07.12.2026 «2a»: the time in the watch's zones and the splits or laps of this workout
+  const zm = zoneMinOf(m.heartRateZoneDurations);
+  if (zm) out.zoneMin = zm;
+  const sp = splitsOf(e.splits);
+  if (sp) out.splits = sp;
+  const laps = splitsOf(e.splitSummaries);
+  if (laps) out.laps = laps;
   return out;
+}
+
+/** Seconds from a duration «1800s» (or a number), else null (unlike minutesOf: not rounded to minutes). */
+const secOf = (v) => {
+  const n = typeof v === 'string' ? Number(v.replace(/s$/, '')) : Number(v);
+  return v === undefined || v === null || v === '' || !Number.isFinite(n) || n < 0 ? null : n;
+};
+const ZONE_WORD = [
+  [/light|fat|low/i, 'light'],
+  [/moder|cardio|fair/i, 'mod'],
+  [/vigor|hard/i, 'vig'],
+  [/peak|max/i, 'peak'],
+];
+const zoneKeyOf = (name) => ZONE_WORD.find(([re]) => re.test(String(name ?? '')))?.[1] ?? null;
+
+/**
+ * «Alle Fitbit-Daten» (Noah 07.12.2026 «2a»): the minutes the watch counted in each of ITS four pulse zones during one workout
+ * { light, mod, vig, peak } (minutes, one decimal), or null. Read tolerantly: Google may send an object {lightTime: «600s», …}
+ * or a list [{ heartRateZone | heartRateZoneType, duration }]; a zone without a number stays out (nothing is invented).
+ */
+export function zoneMinOf(z) {
+  const out = {};
+  const put = (name, dur) => {
+    const k = zoneKeyOf(name);
+    const sec = secOf(dur);
+    if (k && sec !== null) out[k] = Math.round((sec / 60) * 10) / 10;
+  };
+  if (Array.isArray(z)) for (const x of z) put(x?.heartRateZone ?? x?.heartRateZoneType ?? x?.zone, x?.duration ?? x?.time);
+  else if (z && typeof z === 'object') {
+    const inner = Array.isArray(z.timeInHeartRateZones) ? z.timeInHeartRateZones : null;
+    if (inner) return zoneMinOf(inner);
+    for (const [k, v] of Object.entries(z)) put(k, v);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** At most this many splits or laps per workout go to the phone (a very long ride has one split per km). */
+export const SPLITS_MAX = 60;
+
+/**
+ * The splits (per km) or laps of one workout as short rows [{ s: seconds, m: metres, hr?: pulse }], in time order; null when fewer than two
+ * (one split says nothing the workout does not). A split without a duration stays out.
+ */
+export function splitsOf(list, max = SPLITS_MAX) {
+  const rows = [];
+  for (const x of Array.isArray(list) ? list : []) {
+    const m = x?.metricsSummary ?? {};
+    let s = secOf(x?.activeDuration);
+    if (s === null) {
+      const a = Date.parse(x?.startTime ?? '');
+      const b = Date.parse(x?.endTime ?? '');
+      if (Number.isFinite(a) && Number.isFinite(b) && b > a) s = (b - a) / 1000;
+    }
+    if (s === null || s <= 0) continue;
+    const row = { s: Math.round(s) };
+    const mm = num(m.distanceMillimeters);
+    if (mm !== null && mm > 0) row.m = Math.round(mm / 1000);
+    const hr = num(m.averageHeartRateBeatsPerMinute);
+    if (hr !== null && hr > 0) row.hr = Math.round(hr);
+    rows.push({ at: Date.parse(x?.startTime ?? '') || 0, row });
+  }
+  if (rows.length < 2) return null;
+  return rows.sort((a, b) => a.at - b.at).slice(0, max).map((r) => r.row);
+}
+
+/**
+ * «Persönliche Pulszonen» (Noah 07.12.2026 «3a»): the day's zones of the watch (Karvonen, from your resting pulse) from the
+ * data point `daily-heart-rate-zones`: { light: [min, max], mod: […], vig: […], peak: […] } in beats per minute, or null.
+ */
+export function boundsOfZones(p) {
+  const d = p?.dailyHeartRateZones ?? p?.daily_heart_rate_zones ?? p;
+  const out = {};
+  for (const x of d?.heartRateZones ?? []) {
+    const k = zoneKeyOf(x?.heartRateZoneType ?? x?.heartRateZone);
+    const lo = num(x?.minBeatsPerMinute);
+    const hi = num(x?.maxBeatsPerMinute);
+    if (k && lo !== null && hi !== null && lo > 0 && hi >= lo && hi < 260) out[k] = [Math.round(lo), Math.round(hi)];
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** The longest window of one workout's pulse curve the server answers (a very long recording is cut, never refused by Google). */
@@ -284,7 +370,7 @@ export function dailyOf(p) {
 
 /**
  * Builds the day rows from Google's answers.
- * @param {{ steps?: any[], azm?: any[], sleep?: any[], rhr?: any[], hrv?: any[], kcal?: any[], kcalActive?: any[], hr?: any[], spo2?: any[], breath?: any[], skin?: any[], vo2?: any[], dist?: any[], floors?: any[], alt?: any[], kg?: any[], fat?: any[], levels?: any[], zones?: any[], exercise?: any[], stepHours?: any[], hrHours?: any[] }} src
+ * @param {{ steps?: any[], azm?: any[], sleep?: any[], rhr?: any[], hrv?: any[], kcal?: any[], kcalActive?: any[], hr?: any[], spo2?: any[], breath?: any[], skin?: any[], vo2?: any[], dist?: any[], floors?: any[], alt?: any[], kg?: any[], fat?: any[], levels?: any[], zones?: any[], zoneBounds?: any[], exercise?: any[], stepHours?: any[], hrHours?: any[] }} src
  *   steps/azm: rollupDataPoints; sleep/rhr/hrv: dataPoints of the list call
  * @param {string} from first day (inclusive)
  * @param {string} to last day (inclusive)
@@ -397,6 +483,14 @@ export function daysFrom(src, from, to) {
     r.vo2max = Math.round(v * 10) / 10;
     if (typeof d.cardioFitnessLevel === 'string' && d.cardioFitnessLevel) r.vo2level = d.cardioFitnessLevel.slice(0, 30);
     if (d.estimated) r.vo2est = true;
+  }
+  // «Persönliche Pulszonen» 07.12.2026 «3a»: the zones of the watch for each day
+  for (const p of src.zoneBounds ?? []) {
+    const d = p?.dailyHeartRateZones ?? p?.daily_heart_rate_zones;
+    const date = isoOf(d?.date);
+    const b = boundsOfZones(p);
+    const r = date && b ? row(date) : null;
+    if (r) r.hrBounds = b;
   }
   // the Fitbit workouts of the day, at most 20, by start
   for (const p of src.exercise ?? []) {

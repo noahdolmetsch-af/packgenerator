@@ -28,11 +28,34 @@ export const MORE_NUM = ['vo2max', 'distKm', 'floors', 'climbM', 'fitKg', 'bodyF
  * …and values with a shape: minutes per activity level { sed, light, mod, very } and per pulse zone
  * { light, mod, vig, peak }, the Fitbit workouts [{ type, name, start, end, min, kcal?, km?, hr?, azm? }],
  * per hour the steps and the mean pulse (24 places, null = no value), the VO₂max level (text) and «estimated».
+ * «Alle Fitbit-Daten» (Noah 07.12.2026 «2a» «3a»): a workout may also carry zoneMin { light, mod, vig, peak } (minutes in the watch's zones),
+ * splits and laps [{ s: seconds, m?: metres, hr?: pulse }]; a day may carry hrBounds { light: [min, max], … } (the watch's own pulse zones).
  */
-export const MORE_SHAPED = ['levels', 'hrZones', 'exercises', 'stepH', 'hrH', 'vo2level', 'vo2est'];
+export const MORE_SHAPED = ['levels', 'hrZones', 'hrBounds', 'exercises', 'stepH', 'hrH', 'vo2level', 'vo2est'];
+/** One workout kept as it came; the newer parts (zoneMin, splits, laps) are checked and dropped when they do not fit. */
+function cleanExercise(e) {
+  const { zoneMin, splits, laps, ...rest } = e;
+  const out = { ...rest };
+  const zm = zoneMin && typeof zoneMin === 'object' && !Array.isArray(zoneMin) ? Object.fromEntries(Object.entries(zoneMin).filter(([k, x]) => ['light', 'mod', 'vig', 'peak'].includes(k) && Number.isFinite(x) && x >= 0)) : null;
+  if (zm && Object.keys(zm).length) out.zoneMin = zm;
+  for (const [k, list] of [['splits', splits], ['laps', laps]]) {
+    const rows = Array.isArray(list) ? list.filter((r) => r && Number.isFinite(r.s) && r.s > 0).slice(0, 60).map((r) => ({ s: r.s, ...(Number.isFinite(r.m) ? { m: r.m } : {}), ...(Number.isFinite(r.hr) ? { hr: r.hr } : {}) })) : [];
+    if (rows.length >= 2) out[k] = rows;
+  }
+  return out;
+}
 const finOrNull = (v) => (v === null || Number.isFinite(v) ? v : undefined);
 /** One shaped value checked, or undefined when it does not fit. */
 export function cleanShaped(k, v) {
+  if (k === 'hrBounds') {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const out = {};
+    for (const z of ['light', 'mod', 'vig', 'peak']) {
+      const b = v[z];
+      if (Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] > 0 && b[1] >= b[0]) out[z] = [b[0], b[1]];
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
   if (k === 'levels' || k === 'hrZones') {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
     const out = Object.fromEntries(Object.entries(v).filter(([, x]) => Number.isFinite(x)));
@@ -45,7 +68,7 @@ export function cleanShaped(k, v) {
   }
   if (k === 'exercises') {
     if (!Array.isArray(v)) return undefined;
-    const out = v.filter((e) => e && typeof e === 'object' && Number.isFinite(e.min)).slice(0, 20).map((e) => ({ ...e }));
+    const out = v.filter((e) => e && typeof e === 'object' && Number.isFinite(e.min)).slice(0, 20).map(cleanExercise);
     return out.length ? out : undefined;
   }
   if (k === 'vo2level') return typeof v === 'string' && v ? v.slice(0, 30) : undefined;
@@ -65,7 +88,8 @@ export const FIRST_DAYS = 90;
  */
 // 3 (22.10.2026): the nights since 12 Oct had no civil day; once again the last 30 days, so sleep fills in.
 // 4 (27.10.2026 «Alle Werte»): VO₂max, distance, floors, workouts, hours …: once the whole 90 days again.
-export const FILL_V = 4;
+// 5 (07.12.2026 «Alle Fitbit-Daten»): splits, laps and the time in the watch's zones per workout, and the watch's own pulse zones per day: once the whole 90 days again.
+export const FILL_V = 5;
 export const FILL_DAYS = 90;
 const minDay = (a, b) => (a < b ? a : b);
 export const AGAIN_DAYS = 3;
