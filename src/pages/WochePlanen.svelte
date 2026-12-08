@@ -239,7 +239,7 @@
       {#each week.days as d (d.day)}
         {@const off = pausedOn(d.day)}
         <div class="day card" class:past={d.past} class:today={d.today} class:over={overDay === d.day} data-day={d.day} data-plan-day={d.day}>
-          <h2 class="dn"><span>{dayName(d.day)}</span><small>{shortDate(d.day)}</small>{#if d.today}<i class="pill">{t('Today')}</i>{/if}</h2>
+          <h2 class="dn"><span>{dayName(d.day)}</span>{#if d.today}<i class="pill">{t('Today')}</i>{/if}</h2>
           <div class="ens">
             {#each fixedOf(d) as e (e.id)}<Entry {e} />{/each}
             {#each sessions.filter((s) => s.day === d.day) as s (s.id)}
@@ -434,7 +434,8 @@
   }
   .pal h2 {
     margin: 0 0 2px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-card);
+    font-weight: 600;
   }
   .pcs {
     display: flex;
@@ -510,11 +511,8 @@
     align-items: baseline;
     gap: 8px;
     margin: 0 0 6px;
-    font-size: var(--fs-body);
-  }
-  .dn small {
-    color: var(--ink-2);
-    font-weight: 400;
+    font-size: var(--fs-card);
+    font-weight: 600;
   }
   .ses {
     display: flex;
@@ -565,6 +563,11 @@
   .why.sm {
     margin: 12px 0 0;
     font-size: var(--fs-small);
+  }
+  .wc .why.sm a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
   .none {
     color: var(--ink-2);
@@ -699,6 +702,9 @@
     }
     .d {
       width: 100%;
+    }
+    .rows li .tx {
+      flex: 1 1 150px;
     }
     .fx {
       grid-template-columns: 1fr;
