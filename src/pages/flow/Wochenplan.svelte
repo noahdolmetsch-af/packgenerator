@@ -278,7 +278,7 @@
 <div class="wp" data-wochenplan>
   <header class="ph">
     <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training') }]} here={t('Adjust the plan')} />
-    <PageHead title={t('Adjust the plan')} text={t('Set your hours per week. The app suggests units and places them in the week. Everything can be changed.')} />
+    <PageHead title={t('Weekly plan')} text={t('Set your hours per week. The app suggests units and places them in the week. Everything can be changed.')} />
   </header>
 
   {#if !loaded}

@@ -9,7 +9,7 @@ import { FEATURE } from '../features.js';
 
 /** A page of Auswerten itself: the English key of its tab (nav.js), its address. */
 const NAV = {
-  today: { title: 'Today|tab', href: '#/auswerten' },
+  today: { title: 'Status|tab', href: '#/auswerten' },
   week: { title: 'Week|tab', href: '#/auswerten/woche' },
   course: { title: 'Course|tab', href: '#/auswerten/verlauf' },
   reached: { title: 'Reached|tab', href: '#/flow/milestones' },

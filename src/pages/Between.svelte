@@ -19,7 +19,7 @@
   import { tripStats, zoneName, RAIN } from '../lib/trips.js';
   import { hasBike, domainOf } from '../lib/domains.js';
   import { kindText } from '../lib/sports.js';
-  import { tabsOf, stepsOf, tabStatus, tripDates } from '../lib/tabs.js';
+  import { tabsOf, stepsOf, stepCount, tabStatus, tripDates } from '../lib/tabs.js';
   import { tripEnd, quickDebrief } from '../lib/debrief.js';
   import { tripNotes } from '../lib/notes.js';
   import { localDay } from '../lib/localday.js';
@@ -65,6 +65,10 @@
   // Impeccable Heute 3: after «Tour beendet» the step bar shows Packen and Unterwegs as done
   const status = $derived(trip ? tabStatus(trip, { open: 0, debrief, today, km: debrief?.km ?? trip.route?.km ?? null, ended: kind !== 'packed' }) : {});
   const current = $derived(kind === 'packed' ? (tabs.includes('ride') ? 'ride' : 'pack') : 'debrief');
+  const stepLine = $derived.by(() => {
+    const c = trip ? stepCount(trip, current) : null;
+    return c ? t('Step {n} of {m}', c) : '';
+  });
   const pick = () => openTrip(trip.id);
   const kg = (g) => (g / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const weekday = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long' });
@@ -227,7 +231,7 @@
       <!-- Idee A2: the offer to move the evening reminder to your usual time -->
       {#if until != null && until >= 0}<EveOffer />{/if}
     </section>
-    <MainBar main={packedMain} second={{ label: t('Back to Trips'), href: '#/trips' }} step={tabs.includes(current) ? t('Step {n} of {m}', { n: tabs.indexOf(current) + 1, m: tabs.length }) : ''} />
+    <MainBar main={packedMain} second={{ label: t('Back to Trips'), href: '#/trips' }} step={stepLine} />
   </article>
 {:else if kind === 'ended'}
   <!-- v0.109.0 Design-Refresh P6 (T14 «Tour zu Ende», approved 12.10.2026): like «Gepackt» (T11): the steps on
@@ -264,7 +268,7 @@
         {/if}
       </ul>
     </section>
-    <MainBar main={endedMain} second={endedSecond} step={tabs.includes(current) ? t('Step {n} of {m}', { n: tabs.indexOf(current) + 1, m: tabs.length }) : ''} hint={t('Trip ended')} />
+    <MainBar main={endedMain} second={endedSecond} step={stepLine} hint={t('Trip ended')} />
     <div class="foot">
       {#if !day}<span>{t('With «Later», Today reminds you tomorrow.')}</span>{:else if !quickDone}<a class="tp-link" href="#/">{t('Later')}</a>{/if}
       {#if canReopen(trip, today) && !quickDone}<button type="button" class="tp-link" onclick={() => reopenTrip($state.snapshot(trip))}>{t('Still on the way? Reopen the trip')}</button>
