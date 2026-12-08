@@ -23,6 +23,12 @@ export const tabsOf = (trip) => (trip && !hasBike(trip) ? ['plan', 'pack', 'debr
  * counts the four work steps (tabsOf).
  */
 export const stepsOf = (trip) => [...tabsOf(trip), 'analysis'];
+/** «Schritt 2 von 5»: the place of a step among all the steps of the tour (Auswertung counts), or null for a page outside them. */
+export const stepCount = (trip, key) => {
+  const s = stepsOf(trip);
+  const i = s.indexOf(key);
+  return i < 0 ? null : { n: i + 1, m: s.length };
+};
 
 /** The address of a tab. */
 export function tabHref(key, trip) {

@@ -13,7 +13,7 @@ const shot = async (page, info, name, sel = '[data-letzte]') => {
   // the new part gets its frame, like on every picture for Noah (Block 5)
   await page.evaluate((s) => {
     const el = document.querySelector(s);
-    if (el) el.style.outline = '3px solid #e8590c';
+    if (el) el.style.setProperty('outline', '3px solid #e8590c', 'important');
   }, sel);
   if (info.project.name === 'phone') {
     await page.screenshot({ path: `${SHOTS}/${name}-390.png`, fullPage: false });
@@ -73,7 +73,7 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   await expect(card).toContainText(`${P}Abendrunde Hügel`);
   await expect(card).toContainText('Gestern 17:05');
   const vals = card.locator('[data-letzte-values]');
-  await expect(vals).toContainText('1:36');
+  await expect(vals).toContainText('1 h 36');
   await expect(vals).toContainText('42.3 km');
   await expect(vals).toContainText('680');
   await expect(vals).toContainText('138');
@@ -81,6 +81,8 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   await expect(card).toContainText('Die meiste Zeit in Zone 2');
   // the time before: the same ride, the first of the earlier ones
   await expect(card.locator('[data-letzte-before]')).toContainText('Letztes Mal');
+  // nothing was counted for this ride (no tick in the log): the card says no sentence of its own
+  await expect(card.locator('[data-letzte-rueckmeldung]')).toHaveCount(0);
   // it is the first block under the greeting (above «Frage des Moments» and «Heute abhaken»)
   expect(await card.evaluate((el) => el.previousElementSibling?.classList.contains('ghead'))).toBe(true);
   await shot(page, info, 'heute-karte');
@@ -102,7 +104,7 @@ test('A sport that was only ticked is the last activity too, and the list holds 
   const card = page.locator('[data-letzte]');
   await expect(card).toContainText('Gym');
   await expect(card).toContainText('Abgehakt');
-  await expect(card.locator('[data-letzte-values]')).toContainText('0:45');
+  await expect(card.locator('[data-letzte-values]')).toContainText('45 min');
   await expect(card.locator('[data-zones]')).toHaveCount(0);
   await shot(page, info, 'heute-abgehakt');
   await card.locator('[data-letzte-main]').click();
@@ -126,7 +128,122 @@ test('Heute: a workout of the watch shows «Letztes Mal» with the workout of th
   // the Gym of today next to the Gym of four days ago (0:45, pulse 112); the Spinning in between is no Gym
   const before = card.locator('[data-letzte-before]');
   await expect(before).toContainText('Letztes Mal');
-  await expect(before).toContainText('0:45');
+  await expect(before).toContainText('45 min');
   await expect(before).toContainText('Ø 112');
   await shot(page, info, 'heute-uhr-letztes-mal');
+});
+
+// «Eine ruhige Rückmeldung pro Ereignis» (Noah «1a 2a» 07.12.2026): a ride that Strava counted by itself says the same sentence as a tick by hand
+test('Heute: a Strava ride that counted by itself gets one sentence on the card', async ({ page }, info) => {
+  await start(page);
+  await page.evaluate(
+    ({ ticks }) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['flowLog'], 'readwrite');
+          for (const t of ticks) tx.objectStore('flowLog').put(t);
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    {
+      ticks: [
+        { id: 'test_bike_m3', actId: 'bike', day: day(-3), at: `${day(-3)}T16:00:00.000Z`, n: 1, min: 60 },
+        { id: 'test_bike_m2', actId: 'bike', day: day(-2), at: `${day(-2)}T16:00:00.000Z`, n: 1, min: 60 },
+        { id: 'fl-strava-3001', actId: 'bike', day: day(-1), at: `${day(-1)}T16:05:00.000Z`, n: 1, min: 96, via: 'strava', stravaId: '3001' },
+      ],
+    },
+  );
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  const line = card.locator('[data-letzte-rueckmeldung]');
+  await expect(line).toHaveCount(1);
+  await expect(line).toContainText('3. Tag in Folge');
+  await expect(line).toHaveAttribute('data-kind', 'serie');
+  // the line stands in the card, once, between the numbers and the zones
+  if (SHOTS) {
+    // «Vorher» for the pictures: the same day without the new line (hidden), then the day with it, the new part framed
+    const hide = await page.addStyleTag({ content: '[data-letzte-rueckmeldung]{display:none}' });
+    await shot(page, info, 'heute-vorher', '[data-nothing]');
+    await hide.evaluate((el) => el.remove());
+  }
+  await shot(page, info, 'heute-rueckmeldung', '[data-letzte-rueckmeldung]');
+});
+
+/** Raw rows into the app's tables (fictional; the curve lives in db.meta like the page of a workout keeps it). */
+const putRows = (page, rows) =>
+  page.evaluate(
+    (rows) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(Object.keys(rows), 'readwrite');
+          for (const [t, list] of Object.entries(rows)) for (const x of list) tx.objectStore(t).put(x);
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    rows,
+  );
+const CURVE = (min) => ({ curve: Array.from({ length: 14 }, (_, i) => [Math.round(((i + 0.5) * min) / 14 * 10) / 10, 110 + (i % 5) * 12 + (i > 8 ? 10 : 0)]), stepS: Math.round((min * 60) / 14), n: 400, avg: 138, max: 172 });
+
+test('Heute: a workout of the watch shows its pulse, the time in the zones and a small curve (Noah 07.12.2026 «1a»)', async ({ page }, info) => {
+  await start(page, false, true);
+  await putRows(page, { meta: [{ key: `watch.curve.${day(0)}|00:30|WEIGHTS`, ...CURVE(52), at: new Date().toISOString() }] });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText('Von deiner Fitbit-Uhr');
+  const puls = card.locator('[data-letzte-uhrpuls]');
+  await expect(puls.locator('[data-zones]')).toBeVisible();
+  await expect(puls).toContainText('Die meiste Zeit in Zone');
+  await expect(puls).not.toContainText('Puls von der Uhr'); // it is the watch's own workout: no extra word
+  await expect(puls.locator('[data-letzte-kurve]')).toBeVisible();
+  // the chart has a scale and a readout; a tap on the curve says the exact value (Noah 07.12.2026 «anklickbar … Werte ableiten»)
+  const wert = puls.locator('[data-letzte-wert]');
+  await expect(wert).toContainText('Max 172');
+  await puls.locator('[data-letzte-kurve] .plot').click({ position: { x: 120, y: 30 } });
+  await expect(wert).toContainText('Minute');
+  await expect(wert).toContainText('Puls');
+  await expect(wert).toContainText('Zone');
+  await expect(puls.locator('[data-letzte-zonen]')).toContainText('Min');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  await shot(page, info, 'heute-uhr-puls');
+});
+
+test('Heute: a Strava ride without a pulse takes the pulse of the watch that recorded the same session, said in one small line (Noah 07.12.2026 «4a»)', async ({ page }, info) => {
+  await start(page);
+  await putRows(page, {
+    activities: [{ id: 'test_zw1', day: day(0), time: '23:00', start: `${day(0)}T22:00:00Z`, name: `${P}Zwift fiction`, type: 'VirtualRide', kind: 'bike', km: 0, hm: 0, movingS: 2400, elapsedS: 2400, hrAvg: null, hist: null, device: '', commute: false, trainer: true }],
+    healthDays: [{ date: day(0), exercises: [{ type: 'SPINNING', name: 'Spinning', start: '23:01', end: '23:41', min: 40, hr: 138 }], src: 'google', at: `${day(0)}T22:50:00Z` }],
+    meta: [{ key: `watch.curve.${day(0)}|23:01|SPINNING`, ...CURVE(40), at: new Date().toISOString() }],
+  });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText(`${P}Zwift fiction`);
+  const puls = card.locator('[data-letzte-uhrpuls]');
+  await expect(puls.locator('[data-zones]')).toBeVisible();
+  await expect(puls).toContainText('Puls von der Uhr');
+  await shot(page, info, 'heute-strava-uhr-puls');
+});
+
+test('Heute: an indoor run that only the watch recorded shows its distance, its pulse zones and its curve (Noah 07.12.2026)', async ({ page }, info) => {
+  await start(page);
+  await putRows(page, {
+    healthDays: [{ date: day(0), exercises: [{ type: 'TREADMILL', name: 'Laufband', start: '02:00', end: '02:11', min: 11, km: 1.88, hr: 150 }], src: 'google', at: `${day(0)}T09:00:00Z` }],
+    meta: [{ key: `watch.curve.${day(0)}|02:00|TREADMILL`, ...CURVE(11), at: new Date().toISOString() }],
+  });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText('Von deiner Fitbit-Uhr');
+  await expect(card).toContainText('1.88 km');
+  await expect(card.locator('[data-letzte-uhrpuls] [data-zones]')).toBeVisible();
+  await expect(card.locator('[data-letzte-uhrpuls] [data-letzte-kurve]')).toBeVisible();
+  await card.locator('[data-letzte-kurve] .plot').click({ position: { x: 150, y: 40 } });
+  await expect(card.locator('[data-letzte-wert]')).toContainText('Minute');
+  await shot(page, info, 'heute-indoor-lauf');
 });

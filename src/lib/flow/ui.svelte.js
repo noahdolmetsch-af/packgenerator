@@ -18,7 +18,8 @@ import { saveSession, putSetting } from '../flowdb.js';
 import { offerActivity, offerActivityById } from '../remind/ask.svelte.js';
 import { starsAfterTick } from './starcheck.js';
 import { almostOf } from './almost.js';
-import { actFacts, satzShort } from './satz.js';
+import { actFacts } from './satz.js';
+import { zeileFuer } from '../rueckmeldung/zeile.js';
 import { UNITACTS_KEY, actForUnit, setUnitTick } from './unitdone.js';
 
 // sessionOpen: hobby pages 2, the running session in full (B7)
@@ -53,6 +54,8 @@ export async function startUnitDone(st) {
 
 /* ---------- names in the current language ---------- */
 export const actName = (a) => (a ? (lang.v === 'de' && a.nameDe ? a.nameDe : a.name) || t('Activity') : '');
+/** The name for a row of the week (Noah 08.12.2026, «act-mv3pdnk7» stood as a title): an activity that is gone but still has ticks shows «Gelöschte Aktivität», never its raw id. */
+export const actNameOr = (a) => actName(a) || t('Deleted activity');
 export const goalName = (q) => (q ? (lang.v === 'de' && q.labelDe ? q.labelDe : q.label) || '' : '');
 export const qText = (q, f = 'text') => (q ? (lang.v === 'de' && q[`${f}De`] ? q[`${f}De`] : q[f]) || '' : '');
 
@@ -175,7 +178,7 @@ export async function tickWith(a, opts) {
   let satz = '';
   if (opts.via !== 'commute') {
     try {
-      satz = satzShort(actFacts({ act: a, acts: [], log: await db.flowLog.toArray(), entry: e }), actName(a));
+      satz = zeileFuer(actFacts({ act: a, acts: [], log: await db.flowLog.toArray(), entry: e }), actName(a))?.text ?? '';
     } catch {
       satz = ''; // a line is a bonus: the tick itself is saved
     }

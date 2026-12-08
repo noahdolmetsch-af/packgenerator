@@ -59,14 +59,14 @@ test('Elevation profile: debrief, saved debrief, ride, Touren tile, past trips',
   await go(page, '#/trips');
   // SN4g: «Geplant» is a short list of cards (data-planned); open all of them
   // (wait for the cards first: the page fills the list after the first paint, and a count taken before it is 0)
-  await page.locator('[data-planned] li.pc').first().waitFor();
+  await page.locator('[data-planned] article.pc').first().waitFor();
   const more = page.locator('[data-planned] button.more');
   if (await more.count()) await more.click();
-  const tile = page.locator(`[data-planned] li.pc[data-trip="${planned.id}"]`);
+  const tile = page.locator(`[data-planned] article.pc[data-trip="${planned.id}"]`);
   await expect(tile.locator('.mprof svg.prof.small')).toHaveCount(1);
   await expect(tile.locator('.mprof .ms')).toContainText('km');
   const bare = data.trips.find((x) => x.startDate > fixture().summary.today && !x.route?.profile);
-  if (bare) await expect(page.locator(`[data-planned] li.pc[data-trip="${bare.id}"] .mprof`)).toHaveCount(0);
+  if (bare) await expect(page.locator(`[data-planned] article.pc[data-trip="${bare.id}"] .mprof`)).toHaveCount(0);
   await noSideScroll(page);
 
   // HP5: Vergangene Touren: a small profile under each trip with a GPX ride

@@ -41,7 +41,9 @@ export function before(rows = [], row) {
 export function tilesOf(row) {
   const out = [];
   if (fin(row.movingS)) out.push({ k: 'time', v: row.movingS });
-  if (fin(row.km)) out.push({ k: 'km', v: row.km });
+  // a workout of the watch carries its way as exKm (Noah 07.12.2026: the indoor run showed no distance)
+  const km = fin(row.km) ? row.km : row.fromWatch && fin(row.exKm) ? row.exKm : null;
+  if (km != null) out.push({ k: 'km', v: km });
   if (row.hm != null && Number.isFinite(row.hm) && row.hm > 0) out.push({ k: 'hm', v: row.hm });
   if (fin(row.hrAvg)) out.push({ k: 'hr', v: row.hrAvg });
   return out.slice(0, 4);

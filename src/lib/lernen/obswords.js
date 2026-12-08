@@ -3,6 +3,7 @@
  * the detail page of one observation. Observation only: what was, never what is good.
  */
 import { t, num, locale } from '../i18n.svelte.js';
+import { dauer } from '../dauer.js';
 
 const REF_MON = '2026-10-12';
 export const wd = (i, weekday = 'short') => {
@@ -10,7 +11,7 @@ export const wd = (i, weekday = 'short') => {
   d.setUTCDate(d.getUTCDate() + i);
   return d.toLocaleDateString(locale(), { timeZone: 'UTC', weekday });
 };
-export const hm = (min) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, '0')} h`;
+export const hm = (min) => dauer(min);
 const PART = { morning: 'Most of your rides start in the morning: {p} % of {n}.', midday: 'Most of your rides start around midday: {p} % of {n}.', afternoon: 'Most of your rides start in the afternoon: {p} % of {n}.', evening: 'Most of your rides start in the evening: {p} % of {n}.' };
 export function sentence(o) {
   const v = o.vars ?? {};

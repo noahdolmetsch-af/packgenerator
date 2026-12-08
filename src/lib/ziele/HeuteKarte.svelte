@@ -11,9 +11,13 @@
   import { itemsOf } from './quellen.js';
   import { headline } from './modell.js';
   import { shownLevel } from '../tag/lage-lokal.js';
+  import { heute } from '../home/heute/kontext.js';
   import { t } from '../i18n.svelte.js';
 
   let { today } = $props();
+  const hh = heute();
+  // «Jede Sache nur einmal» (Noah 07.12.2026): «Draussen fehlen heute noch …» is the line of the card «Für heute» (+30 min there); here the offer would say it a second time
+  const gasOhne = $derived(hh?.draussenInZeile ? ['outdoor'] : []);
   let ready = $state(false);
   let level = $state(null);
   onMount(() => {
@@ -36,7 +40,7 @@
 
 {#if has}
   <section class="zc" aria-label={t('Goals at a glance|ziele')} data-ziele-karte>
-    <ZieleKopf {items} {level} acts={bundle.acts} compact />
+    <ZieleKopf {items} {level} acts={bundle.acts} compact {gasOhne} />
     <a class="all" href="#/flow/ziele" data-ziele-alle>{t('All goals|ziele')}<ChevronRight size={16} aria-hidden="true" /></a>
   </section>
 {/if}

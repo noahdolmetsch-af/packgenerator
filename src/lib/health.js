@@ -10,6 +10,7 @@
  * The server keeps no health values; they live only in this app (and its backups).
  */
 import { localDay } from './localday.js';
+import { normalOf as usualMedian, NORMAL_DAYS as USUAL_DAYS } from './auswerten/normal.js';
 import { readKey } from './strava/client.svelte.js';
 import { FETCH_LIMIT_MS } from './ui/connstatus.js';
 
@@ -27,11 +28,34 @@ export const MORE_NUM = ['vo2max', 'distKm', 'floors', 'climbM', 'fitKg', 'bodyF
  * …and values with a shape: minutes per activity level { sed, light, mod, very } and per pulse zone
  * { light, mod, vig, peak }, the Fitbit workouts [{ type, name, start, end, min, kcal?, km?, hr?, azm? }],
  * per hour the steps and the mean pulse (24 places, null = no value), the VO₂max level (text) and «estimated».
+ * «Alle Fitbit-Daten» (Noah 07.12.2026 «2a» «3a»): a workout may also carry zoneMin { light, mod, vig, peak } (minutes in the watch's zones),
+ * splits and laps [{ s: seconds, m?: metres, hr?: pulse }]; a day may carry hrBounds { light: [min, max], … } (the watch's own pulse zones).
  */
-export const MORE_SHAPED = ['levels', 'hrZones', 'exercises', 'stepH', 'hrH', 'vo2level', 'vo2est'];
+export const MORE_SHAPED = ['levels', 'hrZones', 'hrBounds', 'exercises', 'stepH', 'hrH', 'vo2level', 'vo2est'];
+/** One workout kept as it came; the newer parts (zoneMin, splits, laps) are checked and dropped when they do not fit. */
+function cleanExercise(e) {
+  const { zoneMin, splits, laps, ...rest } = e;
+  const out = { ...rest };
+  const zm = zoneMin && typeof zoneMin === 'object' && !Array.isArray(zoneMin) ? Object.fromEntries(Object.entries(zoneMin).filter(([k, x]) => ['light', 'mod', 'vig', 'peak'].includes(k) && Number.isFinite(x) && x >= 0)) : null;
+  if (zm && Object.keys(zm).length) out.zoneMin = zm;
+  for (const [k, list] of [['splits', splits], ['laps', laps]]) {
+    const rows = Array.isArray(list) ? list.filter((r) => r && Number.isFinite(r.s) && r.s > 0).slice(0, 60).map((r) => ({ s: r.s, ...(Number.isFinite(r.m) ? { m: r.m } : {}), ...(Number.isFinite(r.hr) ? { hr: r.hr } : {}) })) : [];
+    if (rows.length >= 2) out[k] = rows;
+  }
+  return out;
+}
 const finOrNull = (v) => (v === null || Number.isFinite(v) ? v : undefined);
 /** One shaped value checked, or undefined when it does not fit. */
 export function cleanShaped(k, v) {
+  if (k === 'hrBounds') {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const out = {};
+    for (const z of ['light', 'mod', 'vig', 'peak']) {
+      const b = v[z];
+      if (Array.isArray(b) && b.length === 2 && b.every(Number.isFinite) && b[0] > 0 && b[1] >= b[0]) out[z] = [b[0], b[1]];
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
   if (k === 'levels' || k === 'hrZones') {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
     const out = Object.fromEntries(Object.entries(v).filter(([, x]) => Number.isFinite(x)));
@@ -44,7 +68,7 @@ export function cleanShaped(k, v) {
   }
   if (k === 'exercises') {
     if (!Array.isArray(v)) return undefined;
-    const out = v.filter((e) => e && typeof e === 'object' && Number.isFinite(e.min)).slice(0, 20).map((e) => ({ ...e }));
+    const out = v.filter((e) => e && typeof e === 'object' && Number.isFinite(e.min)).slice(0, 20).map(cleanExercise);
     return out.length ? out : undefined;
   }
   if (k === 'vo2level') return typeof v === 'string' && v ? v.slice(0, 30) : undefined;
@@ -64,7 +88,8 @@ export const FIRST_DAYS = 90;
  */
 // 3 (22.10.2026): the nights since 12 Oct had no civil day; once again the last 30 days, so sleep fills in.
 // 4 (27.10.2026 «Alle Werte»): VO₂max, distance, floors, workouts, hours …: once the whole 90 days again.
-export const FILL_V = 4;
+// 5 (07.12.2026 «Alle Fitbit-Daten»): splits, laps and the time in the watch's zones per workout, and the watch's own pulse zones per day: once the whole 90 days again.
+export const FILL_V = 5;
 export const FILL_DAYS = 90;
 const minDay = (a, b) => (a < b ? a : b);
 export const AGAIN_DAYS = 3;
@@ -236,13 +261,13 @@ export function latest(rows, k, today) {
  * «Dein Normal» (Noah «1 a» 29.11.2026: one rule at every place): the median of value k over the 12 months (365 days)
  * before «today», the same period as Auswerten › «Dein Normal» (at least 7 values), or null. For sleep the minutes asleep.
  */
-export const NORMAL_DAYS = 365;
+export const NORMAL_DAYS = USUAL_DAYS;
+/** Days with a value that the older callers (banner, tips) need at least; the Auswerten cards want 30 (MIN in auswerten/normal.js). */
+const MIN_USUAL_HERE = 7;
 export function normalOf(rows, k, today, days = NORMAL_DAYS) {
-  const from = addDays(today, -days);
-  const vals = rows.filter((r) => r.date >= from && r.date < today).map((r) => (k === 'sleep' ? r.sleep?.asleepMin : r[k])).filter(Number.isFinite).sort((a, b) => a - b);
-  if (vals.length < 7) return null;
-  const m = vals.length >> 1;
-  return vals.length % 2 ? vals[m] : (vals[m - 1] + vals[m]) / 2;
+  // The calculation is the one of auswerten/normal.js (Noah 07.12.2026, Fund B3: one place for «üblich»); here only the rows are put into its table.
+  const table = new Map((rows ?? []).filter((r) => r?.date).map((r) => [r.date, { v: k === 'sleep' ? r.sleep?.asleepMin : r[k] }]));
+  return usualMedian(table, 'v', today, days, MIN_USUAL_HERE)?.median ?? null;
 }
 
 /** Active zone minutes of the week (Monday to «today»). */

@@ -17,7 +17,8 @@
   import { weekCourse, COURSE, COURSE_WEEKS } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
   import { normAct } from '../flow.js';
-  import { isoWeek, hmm } from '../training.js';
+  import { isoWeek } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { weekSources } from '../weeksources.js';
   import { localDay } from '../localday.js';
   import { t, num } from '../i18n.svelte.js';
@@ -73,7 +74,7 @@
   };
   const fmt = (v, unit) => {
     if (v == null) return '–';
-    if (unit === 'min' && key === 'sleep') return `${hmm(v * 60)} h`;
+    if (unit === 'min' && key === 'sleep') return `${dauerSek(v * 60)}`;
     if (unit === 'bpm') return `${num(Math.round(v))} bpm`;
     if (unit === 'ms') return `${num(Math.round(v))} ms`;
     if (unit === 'steps') return num(Math.round(v));

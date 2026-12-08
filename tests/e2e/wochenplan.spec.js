@@ -35,11 +35,11 @@ async function open(page, context, hash = './#/flow/wochenplan') {
 test('Wochenplan: empty page, start, the week with times, nothing overflows', async ({ page, context }, info) => {
   const errors = await open(page, context);
   const root = page.locator('[data-wochenplan]');
-  await expect(root.locator('h1')).toHaveText(T('Adjust the plan'));
+  await expect(root.locator('h1')).toHaveText(T('Weekly plan'));
   await expect(root.locator('[data-empty]')).toContainText(T('No weekly plan yet'));
   await shot(page, info, 'wochenplan-leer');
   await root.locator('[data-empty] button', { hasText: T('Start my weekly plan') }).click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await expect(root.locator('[data-wp-msg]')).toContainText(T('Your weekly plan is saved. Change the hours or a unit any time.'));
   await expect(root.locator('[data-wp-count="tennis"]')).toHaveText('3');
   await shot(page, info, 'wochenplan');
@@ -57,24 +57,24 @@ test('Wochenplan: hours and units change the week, are saved and can be taken ba
   const errors = await open(page, context);
   const root = page.locator('[data-wochenplan]');
   await root.locator('[data-empty] button').first().click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   // many hours: above about 20 the plan says it only fits with overload (screenshot only)
   if (SHOTS) {
     for (let n = 16; n <= 22; n++) {
       await root.locator('[data-wp-hinc]').click();
-      await expect(root.locator('[data-wp-hvalue]')).toHaveText(`${n} Std`);
+      await expect(root.locator('[data-wp-hvalue]')).toHaveText(`${n} h`);
     }
     await shot(page, info, 'wochenplan-22');
     await root.locator('[data-wp-reset]').click();
-    await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+    await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   }
   // one hour more: the units are suggested anew
   await root.locator('[data-wp-hinc]').click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('16 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('16 h');
   await expect(root.locator('[data-wp-msg]')).toContainText(T('Units suggested for {n} hours.').replace('{n}', '16'));
   // undo: back to 15
   await root.locator('[data-wp-undo]').click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await expect(root.locator('[data-wp-msg]')).toHaveText(T('Taken back.'));
   // one tennis unit less: two stay, the plan says it was changed by hand
   await root.locator('[data-wp-dec="tennis"]').click();
@@ -108,7 +108,7 @@ test('Wochenplan: the units can all go to zero and the page says what to do', as
   }
   await expect(root.locator('[data-empty]')).toContainText(T('No units chosen'));
   await shot(page, info, 'wochenplan-keine');
-  await root.locator('[data-empty] button', { hasText: T('Suggest from {n} hours').replace('{n}', '15') }).click();
+  await root.locator('[data-empty] button', { hasText: T('Suggest from {n} hours').replace('{n}', '15 h') }).click();
   await toTraining(page);
   await expect(dayRows(page)).toHaveCount(7);
   expect(errors).toEqual([]);
@@ -120,7 +120,7 @@ test('Wochenplan: Aktiv (through My week) and the week planner lead to the page'
   await expect(page).toHaveURL(/#\/flow\/training$/);
   await page.locator('[data-week-bar] [data-wm-adjust]').click();
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
-  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Adjust the plan'));
+  await expect(page.locator('[data-wochenplan] h1')).toHaveText(T('Weekly plan'));
   await page.goto('./#/week');
   await ready(page);
   await page.locator('[data-to-wochenplan]').click();

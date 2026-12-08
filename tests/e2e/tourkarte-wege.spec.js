@@ -32,7 +32,7 @@ test('Touren: a planned card has Packen, Wetter and Form; the Wetter way opens t
   await start(page, context);
   await page.goto('./#/trips');
   await openShort(page);
-  const card = page.locator('section[data-planned] li.pc[data-trip="test_data_gtp_trip27"]');
+  const card = page.locator('section[data-planned] article.pc[data-trip="test_data_gtp_trip27"]');
   const ways = card.locator('[data-plan-ways]');
   await expect(ways).toBeVisible();
   await expect(ways.getByRole('link', { name: T('Form|tripway') })).toHaveAttribute('href', '#/flow/form');

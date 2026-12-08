@@ -18,6 +18,7 @@
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import FormVerlauf from '../../lib/flow/form/FormVerlauf.svelte';
   import FormLandschaft from '../../lib/flow/form/FormLandschaft.svelte';
+  import FormNachrechnen from '../../lib/flow/form/FormNachrechnen.svelte';
   import FormWasWaere from '../../lib/flow/form/FormWasWaere.svelte';
   import FormTeile from '../../lib/flow/form/FormTeile.svelte';
   import FormTour from '../../lib/flow/form/FormTour.svelte';
@@ -35,6 +36,7 @@
   import { suggest, watchSuggest } from '../../lib/clear/suggest.svelte.js'; // Einzelidee 36: «Performance tips» can be off
   watchSuggest();
 
+  let howOpen = $state(false);
   const today = localDay();
   const q = formQuery(today);
   const f = $derived($q);
@@ -135,13 +137,14 @@
       <MarkerCard />
     </Sec>
 
-    <details class="card how">
+    <details class="card how" data-form-how ontoggle={(e) => (howOpen = e.currentTarget.open)}>
       <summary><Info size={16} aria-hidden="true" /><span>{t('How the app counts')}</span><ChevronDown class="cv" size={16} aria-hidden="true" /></summary>
       <p>{t('Load: every activity counts, every sport. With a power meter from the power against your FTP, else from Strava’s relative effort, else from pulse and time.')}</p>
       <p>{t('Fitness is the mean load of about {a} days, fatigue of about {b} days. Form = fitness − fatigue: below 0 you are tired, above 0 fresh.', { a: FIT_DAYS, b: FAT_DAYS })}</p>
       <p>{t('Readiness starts at 60. Form, resting pulse, HRV and sleep against your normal, and how you felt in the morning check, add or take away points. 75 and more suits a hard ride, under 35 a rest day.')}</p>
       <p>{t('The answer at the top starts from that number. When two or more of sleep, HRV, resting pulse and the morning check are clearly low, it moves towards rest even if your form is good, and says which values count.')}</p>
       <p>{t('Fitness rising by more than {n} a week is a lot: a calm hint, no rule.', { n: RAMP_MAX })}</p>
+      {#if howOpen}<FormNachrechnen {f} {today} />{/if}
     </details>
     <AlleAuswertungen />
   {/if}

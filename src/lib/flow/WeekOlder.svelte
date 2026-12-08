@@ -4,7 +4,8 @@
    * A row opens that week; the course over 8 weeks (hours) is one tap away. Observation only. Rules: lib/weekreview.js.
    */
   import { olderWeeks, weekHref } from '../weekreview.js';
-  import { isoWeek, hmm } from '../training.js';
+  import { isoWeek } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
   let { data, monday, today } = $props();
@@ -36,7 +37,7 @@
             {#if r.empty}
               <td class="r" colspan="5">{t('nothing recorded')}</td>
             {:else}
-              <td class="r num">{hmm(r.secs)}</td>
+              <td class="r num">{dauerSek(r.secs)}</td>
               <td class="r num">{num(r.km)}</td>
               <td class="r num">{num(r.hm)}</td>
               <td class="r num">{num(r.n)}</td>

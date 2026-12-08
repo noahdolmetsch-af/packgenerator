@@ -31,8 +31,9 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { data: homeFixture(), hour: 9 });
-  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
-  const strip = page.locator('[data-moment]');
+  // phone: nothing answered yet, so the question stands open at once, above «Letzte Aktivität» (Noah «1» 07.12.2026)
+  await expect(page.locator('[data-moment-fold]')).toHaveCount(0);
+  const strip = page.locator('section[data-moment]');
   await expect(strip).toBeVisible();
   await expect(strip).toHaveAttribute('data-moment', 'morning');
   await expect(strip).toContainText(T('Morning question|moment'));
@@ -45,7 +46,8 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   const done = strip.locator('[data-moment-done] li');
   await expect(done).toHaveCount(1);
   await expect(done.first()).toContainText(`${T('Sleep|short')} 8`);
-  // 2. battery follows
+  // 2. battery follows (phone: once one is answered the next question is the thin line again, «Frage am Handy nicht übersehen» 07.12.2026)
+  await unfoldMoment(page);
   await expect(strip.locator('[data-quick-scale]')).toHaveCount(1);
   await strip.locator('[data-step="6"]').click();
   await expect.poll(async () => (await read(page, 'abAnswers')).map((r) => r.id)).toContain(`ab-kern-erholung.akku-${D0}`);
@@ -74,7 +76,6 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
 
 test('Not today puts the questions away and the strip is gone', async ({ page, context }, info) => {
   await openHome(page, context, info, { data: homeFixture(), hour: 9 });
-  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toBeVisible();
   await strip.locator('[data-moment-not]').click();
@@ -92,7 +93,6 @@ test('evening: mood first, saved with one tap', async ({ page, context }, info) 
     await page.keyboard.press('Escape');
     await expect(prep).toBeHidden();
   }
-  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toHaveAttribute('data-moment', 'evening');
   await expect(strip).toContainText('Frage am Abend');
@@ -114,13 +114,13 @@ test('evening: after three evenings the strip offers a reminder, No thanks puts 
     await page.keyboard.press('Escape');
     await expect(prep).toBeHidden();
   }
-  await unfoldMoment(page); // phone: the thin line first (Design-Potenzial 05.12.2026)
   const strip = page.locator('[data-moment]');
   await expect(strip).toHaveAttribute('data-moment', 'evening');
   // the offer comes only when the evening questions are answered
   await expect(page.locator('[data-moment-remind]')).toHaveCount(0);
   await strip.getByRole('group').getByRole('button').nth(3).click(); // mood: «Gut»
   await expect(strip.locator('[data-moment-done] li')).toHaveCount(1);
+  await unfoldMoment(page); // phone: after the first answer the next question is the thin line
   await strip.getByRole('group').getByRole('button').nth(3).click(); // satisfaction
   await expect(strip.locator('[data-moment-thanks]')).toBeVisible();
   const offer = page.locator('[data-moment-remind]');

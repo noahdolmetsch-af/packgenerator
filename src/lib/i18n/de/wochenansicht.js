@@ -14,8 +14,8 @@ export default {
   'To your week in Training': 'Zu deiner Woche im Training',
   'Hours only this week': 'Stunden nur diese Woche',
   'Back to the goal': 'Zurück zum Ziel',
-  'The plan spreads {n} hours over this week. Your goal of every other week stays.': 'Der Plan verteilt {n} Stunden auf diese Woche. Dein Ziel für jede andere Woche bleibt.',
-  'Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Dein Ziel sind {n} Std. Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b} Std.).',
-  'Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b} Std.).',
-  'Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.': 'Nur diese Woche: {n} Std. statt {m} Std. Plus und Minus ändern deinen normalen Plan.',
+  'The plan spreads {n} hours over this week. Your goal of every other week stays.': 'Der Plan verteilt {n} auf diese Woche. Dein Ziel für jede andere Woche bleibt.',
+  'Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Dein Ziel sind {n}. Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b}).',
+  'Write the hours you have this week and the plan spreads them ({a} to {b} h).': 'Wähle die Stunden, die du diese Woche hast, und der Plan verteilt sie ({a} bis {b}).',
+  'Only this week: {n} h instead of {m} h. Plus and minus change your normal plan.': 'Nur diese Woche: {n} statt {m}. Plus und Minus ändern deinen normalen Plan.',
 };

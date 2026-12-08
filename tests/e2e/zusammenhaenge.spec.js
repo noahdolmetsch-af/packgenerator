@@ -80,7 +80,7 @@ test('Zusammenhänge: speaks from 20 times on with how sure it is, counts before
   // 6 meditation days: only the count
   const med = card.locator('[data-zh-ritual="meditation"]');
   await expect(med).toHaveAttribute('data-zh-kind', 'wait');
-  await expect(med).toContainText('Noch 14 Mal (6 bisher)');
+  await expect(med).toContainText('Tiefschlaf. 6 von 20 Malen.');
   // the felt sleep against the watch (26 answers)
   const feel = card.locator('[data-zh-feel]');
   await expect(feel).toHaveAttribute('data-zh-kind', 'done');

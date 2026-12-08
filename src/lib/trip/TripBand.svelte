@@ -33,7 +33,8 @@
   import { openTrip } from '../nav.js';
   import { phone } from '../media.svelte.js';
   import { localDay } from '../localday.js';
-  import { tabsOf, stepsOf, tabStatus, tripDates, tabHref } from '../tabs.js';
+  import { tabsOf, stepsOf, stepCount, tabStatus, tripDates, tabHref } from '../tabs.js';
+  import { showTourSide } from './tourside.svelte.js'; // «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026)
   import FavStar from '../quick/FavStar.svelte'; // «Favoriten» (Noah 29.11.2026 «b»): the star of this step
   import InProgress from './InProgress.svelte';
   import FactSheet from './FactSheet.svelte';
@@ -127,7 +128,12 @@
   let factOpen = $state(null);
   const allBikes = $derived($bikesQ ?? []);
   // G7: «Schritt 2 von 4» in the bar at the bottom
-  const stepLine = $derived(tabs.includes(tab) ? t('Step {n} of {m}', { n: tabs.indexOf(tab) + 1, m: tabs.length }) : '');
+  // «Schritt 1 von 5» (Noah «1-5a» 07.12.2026): Auswertung counts as the fifth step
+  const stepLine = $derived.by(() => {
+    const c = stepCount(trip, tab);
+    return c ? t('Step {n} of {m}', c) : '';
+  });
+  $effect(() => showTourSide(trip, tab, stepsOf(trip)));
   // v0.144.0 RE «Regen überall gleich»: «trocken» only while the rain chance stays under the one rain limit
   const pctNow = $derived(rainChance(trip));
   const rainWord = $derived((trip.wx?.rain ?? 'none') === 'none' && wetPct(pctNow) ? t('{n} % rain', { n: Math.round(pctNow) }) : t(RAIN[trip.wx?.rain ?? 'none']));

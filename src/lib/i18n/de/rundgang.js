@@ -267,7 +267,7 @@ export default {
   "Holidays|intro": "Ferien",
   "Enter them once: the app suggests pausing the plan and servicing the bike before.": "Einmal eintragen: Die App schlägt vor, den Plan zu pausieren und das Velo vorher zu warten.",
   "After the first Sunday you see the whole week at a glance, and Today shows what the plan says for today.": "Nach dem ersten Sonntag siehst du die ganze Woche auf einen Blick, und Heute zeigt, was der Plan für heute vorsieht.",
-  "Ten minutes on Sunday evening are enough: plan the whole week in four steps.": "Zehn Minuten am Sonntagabend reichen: Plane die ganze Woche in vier Schritten.",
+  "A few minutes on Sunday evening are enough: the app proposes your usual week, you change what you like.": "Ein paar Minuten am Sonntagabend reichen: Die App schlägt deine übliche Woche vor, du änderst, was du willst.",
   "Too full? Hide a kind with its chip, for example the to-dos, and see only your sport.": "Zu voll? Blende eine Art mit ihrem Chip aus, zum Beispiel die To-dos, und sieh nur deinen Sport.",
   "Enter your holidays early: the bike service is suggested before you leave.": "Trag deine Ferien früh ein: Der Velo-Service wird dir vor der Abreise vorgeschlagen.",
   "In Switzerland only 1 August is a public holiday by federal law. The cantons set the other holidays.": "In der Schweiz ist nur der 1. August per Bundesrecht ein Feiertag. Die anderen Feiertage legen die Kantone fest.",

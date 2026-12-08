@@ -21,10 +21,16 @@
 //   the part the update touches (afterUpdate, updateDelta below). Only when the PR's own change is the same as before the update
 //   (same patch id), «e2e (phone)» was green on the old head, the PR is not «Schwer» and main brought nothing heavy or not
 //   understood. Everything else runs as before. A PR that is first opened or pushed with its own change runs as before.
+// - Noah «1a» 07.12.2026 (thread «App doppelt so schnell machen», coordinator question «Kurze Prüfung für kleine PRs»): a PR that is not
+//   «Schwer» never runs more than about SMALL_MAX phone specs. Before, a page that shares its address with 200+ specs («Flow», «Ich», the
+//   tours) sent 226 specs (5 parts, 25 minutes) and over 250 even every spec (990). Now such a PR runs the Kern, its own specs, the specs that
+//   import the changed files, and the nearest others (`nearest` below: names and addresses that share words with the changed files); the rest
+//   runs in the night run over everything. Nothing is loosened: a test only runs later. The after-an-update rule is on by default now.
 // The «Kern» (CORE_SPECS) runs with every scoped PR, so a broken start or trip loop never slips through.
 // The night run (volle-pruefung.yml) runs everything: a mistake the quick check misses shows there the next morning.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { routesOf } from './ci-map.mjs';
 
 const SPEC = /^tests\/e2e\/(?:[\w-]+\/)*[\w.-]+\.spec\.js$/;
 const SAFE = [
@@ -77,8 +83,65 @@ export const CORE_SPECS = [
   'tests/e2e/alltagsweg-challenge.spec.js',
   'tests/e2e/alltagsweg-selbst-aendern.spec.js',
 ];
-/** More mapped specs than this: just run everything (it shards the same, and the map is not a gain). */
+/** The quick stage of a «Schwer» PR adds no pages when they reach more specs than this (the label «voll» runs everything). */
 export const MAX_SPECS = 250;
+/**
+ * A PR that is not «Schwer» runs at most about this many phone specs (about 3 parts of 20): the Kern, its own specs, the specs that import
+ * what it changed, and the nearest others. Noah «1a» 07.12.2026: before, up to 250 specs (5 parts) and above that all 990.
+ */
+export const SMALL_MAX = 60;
+/** A changed file that more specs than this import names no spec in particular (the German index, a helper of all specs). */
+export const DIRECT_MAX = 25;
+/** The words of the pages that load a changed file count only when there are at most this many such pages (a hub names none). */
+export const MAX_PAGE_WORDS = 6;
+/** At least this many neighbours join the Kern, the PR's own and the importing specs, whatever they already are. */
+export const MIN_NEAR = 12;
+
+/** Words of a path or name: «src/lib/med/PlaylistCard.svelte» → med, playlist, card; plural s cut, short and generic words dropped. */
+const GENERIC = new Set(['src', 'lib', 'pages', 'page', 'svelte', 'js', 'mjs', 'spec', 'index', 'tests', 'test', 'e2e', 'the', 'und', 'ui', 'card', 'sheet', 'row', 'zeile', 'list', 'liste', 'view', 'main']);
+export function wordsOf(text) {
+  const out = new Set();
+  for (const w of String(text).replace(/\.(?:svelte|spec\.js|js|mjs)$/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-zäöü]+/)) {
+    const t = w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+    if (t.length >= 3 && !GENERIC.has(t)) out.add(t);
+  }
+  return out;
+}
+
+/**
+ * The specs among `candidates` that lie nearest to the changed app files, best first. A spec scores for every word that its name or the
+ * addresses it opens share with the changed files' paths; a word that nearly all candidates carry («flow») counts little, a rare one
+ * («challenges») much (weight = ln(candidates / candidates with the word)). No word in common: score 0, kept in name order.
+ */
+export function rankNearest(candidates, changed, read = (f) => readFileSync(f, 'utf8'), pages = []) {
+  // the changed files' own words weigh more than those of the pages that load them (a library file is about its page less than a page is)
+  const want = new Map();
+  for (const f of pages.slice(0, MAX_PAGE_WORDS)) for (const w of wordsOf(f)) want.set(w, 1);
+  for (const f of changed) for (const w of wordsOf(f)) want.set(w, 2);
+  const carry = candidates.map((f) => {
+    let text = '';
+    try { text = read(f); } catch { /* a spec that is gone has no addresses */ }
+    const mine = wordsOf(f.slice(f.lastIndexOf('/') + 1));
+    for (const seg of routesOf(text)) for (const w of wordsOf(seg)) mine.add(w);
+    return { f, mine };
+  });
+  const df = new Map();
+  for (const c of carry) for (const w of c.mine) df.set(w, (df.get(w) ?? 0) + 1);
+  const n = candidates.length || 1;
+  const scored = carry.map((c) => {
+    let score = 0;
+    for (const w of c.mine) if (want.has(w)) score += want.get(w) * Math.log(n / df.get(w));
+    return { f: c.f, score };
+  });
+  return scored.sort((a, b) => b.score - a.score || a.f.localeCompare(b.f));
+}
+
+/** The nearest specs, at most `take`: those that share a word with the changed files first; a spec with no word in common only fills up to MIN_NEAR. */
+export function nearest(candidates, changed, read, pages, take = MIN_NEAR) {
+  const ranked = rankNearest(candidates, changed, read, pages);
+  const near = ranked.filter((c) => c.score > 0).slice(0, take);
+  return [...near, ...ranked.filter((c) => c.score <= 0).slice(0, Math.max(0, MIN_NEAR - near.length))].map((c) => c.f);
+}
 
 /**
  * The specs the changed app files touch, asked one file at a time: a file the map does not know (a start file, a new
@@ -94,7 +157,7 @@ export function mappedPerFile(code, map) {
 export const SPECS_PER_PART = 20;
 
 /** `map(changedAppFiles)` → the specs they touch, or null (= unknown). Without it app code is not decided yet ('all'). */
-export function scope(files, map = null, everySpec = allSpecFiles, max = MAX_SPECS) {
+export function scope(files, map = null, everySpec = allSpecFiles, max = SMALL_MAX, read = undefined) {
   const list = files.map((f) => f.trim()).filter(Boolean);
   if (!list.length) return { mode: 'all', specs: [], parts: 5 };
   // data, backup, sync, storage, api, build: the full check on every PR (Noah 22.11.2026 «a»); docs, news, German texts
@@ -108,20 +171,24 @@ export function scope(files, map = null, everySpec = allSpecFiles, max = MAX_SPE
   if (rest.some((f) => !APP_CODE.some((re) => re.test(f)) && !VIEW.some((re) => re.test(f)))) return { mode: 'all', specs: [], parts: 5 };
   if (!map) return { mode: 'all', specs: [], parts: 5 }; // the caller builds the map and asks again
   // a start file or a file that ends nowhere adds nothing of its own (the Kern covers it); the other files of the PR still count
-  const mapped = code.length ? mappedPerFile(code, map) : [];
-  // nearly every spec is touched: just run them all (the specs, not «Schwer»: no label «voll» is asked for)
-  if (mapped.length > max) {
-    const every = [...new Set([...everySpec(), ...specs])].sort();
-    return { mode: 'specs', specs: every, parts: partsFor(every) };
-  }
+  const mapped = code.length ? mappedPerFile(code, map).filter((f) => !NOT_IN_PR.test(f)) : []; // what a PR never runs is not a neighbour
   const all = [...new Set([...CORE_SPECS, ...specs, ...mapped])].sort();
-  return { mode: 'specs', specs: all, parts: partsFor(all) };
+  if (all.length <= max) return { mode: 'specs', specs: all, parts: partsFor(all) };
+  // too many (Noah «1a» 07.12.2026): the Kern, the PR's own specs and the specs that import what it changed always run, then the nearest
+  // others up to `max` (at least MIN_NEAR); the night run covers the rest
+  // a file nearly every spec imports (the German index, a helper of all specs) names no particular spec: it counts only when it is narrow
+  const direct = map.direct ? code.flatMap((f) => { const d = map.direct([f]) ?? []; return d.length <= DIRECT_MAX ? d : []; }) : [];
+  const must = new Set([...CORE_SPECS, ...specs, ...direct]);
+  const others = mapped.filter((f) => !must.has(f));
+  const take = Math.max(MIN_NEAR, max - must.size);
+  const chosen = [...new Set([...must, ...nearest(others, code, read, map.pages ? map.pages(code) : [], take)])].sort();
+  return { mode: 'specs', specs: chosen, parts: partsFor(chosen) };
 }
 
 /** Specs about data, backup, sync, the trash and import/export (by file name): the quick stage of a «Schwer» PR runs them. */
 export const DATA_SPEC_NAME = /backup|sync|abgleich|import|export|storage|migrat|dexie|persist|snapshot|papierkorb|restore|daten|offline|(?:^|[-.])wartung|speicher|trash|geloescht/i;
 /** Folders of tests/e2e that never run in a PR (playwright.config.js testIgnore). */
-const NOT_IN_PR = /(?:^|\/)(?:gesamttest|nachtrundgang|live|tmp-durchklick)(?:\/|$)/;
+const NOT_IN_PR = /(?:^|\/)(?:gesamttest|nachtrundgang|live|tmp-durchklick|impeccable)(?:\/|$)/;
 
 /** Every spec file of a PR run, as a path from the repository root (reads tests/e2e). */
 export function allSpecFiles(dir = 'tests/e2e', read = (d) => readdirSync(d, { withFileTypes: true })) {
@@ -139,7 +206,7 @@ export function allSpecFiles(dir = 'tests/e2e', read = (d) => readdirSync(d, { w
  * The quick stage of a «Schwer» PR: the Kern, the PR's own specs, the specs of the pages it changed (when the map knows
  * them) and the data specs by name. `map(changedAppFiles)` as in `scope`; `all` = the list of spec files to pick from.
  */
-export function quickStage(files, map = null, all = allSpecFiles()) {
+export function quickStage(files, map = null, all = allSpecFiles(), max = SMALL_MAX, read = undefined) {
   const list = files.map((f) => f.trim()).filter(Boolean);
   const own = list.filter((f) => SPEC.test(f));
   const code = list.filter((f) => APP_CODE.some((re) => re.test(f)) && !SPEC.test(f));
@@ -147,7 +214,13 @@ export function quickStage(files, map = null, all = allSpecFiles()) {
   if (mapped.length > MAX_SPECS) mapped = []; // the quick stage stays quick; the label «voll» runs everything
   const data = all.filter((f) => DATA_SPEC_NAME.test(f.slice(f.lastIndexOf('/') + 1)));
   const specs = [...new Set([...CORE_SPECS, ...own, ...mapped, ...data])].sort();
-  return { mode: 'specs', specs, parts: partsFor(specs) };
+  if (specs.length <= max) return { mode: 'specs', specs, parts: partsFor(specs) };
+  // Noah «1a» 07.12.2026: the quick stage of a «Schwer» PR is capped as well, the label «voll» runs everything at the end
+  const direct = map?.direct ? code.flatMap((f) => { const d = map.direct([f]) ?? []; return d.length <= DIRECT_MAX ? d : []; }) : [];
+  const must = new Set([...CORE_SPECS, ...own, ...data, ...direct]);
+  const others = mapped.filter((f) => !must.has(f));
+  const chosen = [...new Set([...must, ...nearest(others, code, read, map?.pages ? map.pages(code) : [], Math.max(MIN_NEAR, max - must.size))])].sort();
+  return { mode: 'specs', specs: chosen, parts: partsFor(chosen) };
 }
 
 /**
@@ -309,9 +382,11 @@ if (process.argv[1] && process.argv[1].endsWith('ci-scope.mjs')) {
   let graph = null;
   const map = async () => {
     if (!graph) {
-      const { buildGraph, specsFor } = await import('./ci-map.mjs');
+      const { buildGraph, specsFor, directSpecs, pagesReaching } = await import('./ci-map.mjs');
       const g = buildGraph('.');
       graph = (changed) => specsFor(changed, g);
+      graph.direct = (changed) => directSpecs(changed, g); // the specs that import the changed files (the nearest ones)
+      graph.pages = (changed) => pagesReaching(changed, g); // the pages that load them (their names tell what the file is about)
     }
     return graph;
   };

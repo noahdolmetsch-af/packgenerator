@@ -30,7 +30,7 @@ const shot = async (page, name) => {
   }
 };
 
-/** A finished day trip yesterday with a 50 km route and 600 m of climbing (the plan: 4:08 h at 16 km/h). */
+/** A finished day trip yesterday with a 50 km route and 600 m of climbing (the plan: 4 h 08 at 16 km/h). */
 function fixture(path, title) {
   const data = structuredClone(base);
   const entries = data.tables.items.slice(3, 6).map((i) => ({ itemId: i.id, slot: 'seat', qty: 1, packed: true }));

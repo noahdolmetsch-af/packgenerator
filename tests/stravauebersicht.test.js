@@ -75,10 +75,10 @@ describe('the tiles of a tour ridden with Strava only («2 leere Kacheln»)', ()
 // Noah 21.10.2026 «fahrtzeit wird aktuell in m geliefert. dringend korrigieren auf geeignetes format (auch bei
 // mehrtägigen touren)»: one format for the riding time everywhere
 describe('the riding time never reads as minutes', () => {
-  it('one day with the unit h, several days as dd:hh:mm:ss', () => {
-    expect(rideTime(2.97)).toBe('2:58 h');
-    expect(rideTimeS(1179)).toBe('0:20 h');
-    expect(rideTimeS(6 * 3600 + 45 * 60)).toBe('6:45 h');
+  it('one day as «6 h 45» or «20 min», several days as dd:hh:mm:ss', () => {
+    expect(rideTime(2.97)).toBe('2 h 58');
+    expect(rideTimeS(1179)).toBe('20 min');
+    expect(rideTimeS(6 * 3600 + 45 * 60)).toBe('6 h 45');
     // a tour of four days: 31 h 20 min in the saddle
     expect(rideTime(31 + 20 / 60)).toBe('01:07:20:00');
     expect(rideTimeS(3 * 86400 + 4 * 3600 + 5 * 60 + 6)).toBe('03:04:05:06');

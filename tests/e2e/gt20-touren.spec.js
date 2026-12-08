@@ -30,10 +30,10 @@ test('a) Rides is its own tab, under Auswerten since N1; Touren keeps the trips'
   await expect(page).toHaveURL(/#\/flow/);
   // «Aktiv neu» (Noah 22.10.2026): Auswerten shares Aktiv's place; the switch (phone) or its row (computer) leads there
   await toAnalysis(page);
-  await tapTab(page, T('Week|tab')); // «Auswerten neu» (Noah 24.11.2026): «Fahrten» is a chip under the tab «Woche»
+  await tapTab(page, T('Week in review')); // «Auswerten neu» (Noah 24.11.2026): «Fahrten» is a chip under the tab «Woche»
   await tapTab(page, T('Rides|tab'));
   await expect(page).toHaveURL(/#\/trips\/rides$/);
-  await expect(page.getByRole('heading', { level: 1, name: T('Rides from Strava') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Rides|tab') })).toBeVisible();
   await expect(page.locator(`a[href="#/trips/rides"][aria-current="page"]`).filter({ visible: true }).first()).toBeVisible();
   // on a phone the slot of Aktiv is lit, on a computer the own row of Auswerten
   await expect(page.locator('nav.bottom a[data-place="analysis"][aria-current="page"], .side li[data-place="analysis"].on').filter({ visible: true }).first()).toBeVisible();

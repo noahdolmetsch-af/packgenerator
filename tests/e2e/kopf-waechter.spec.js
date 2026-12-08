@@ -62,7 +62,7 @@ const messen = (page) =>
     const navs = [...main.querySelectorAll('nav.pcrumbs, nav.crumbs, nav.crumb, nav.pathline, nav[data-pfadzeile]')].filter(vis);
     const paths = navs.map((n) => ({
       back: !!n.querySelector('[data-crumb-back]'),
-      steps: [...n.querySelectorAll('a, [aria-current]')].filter((a) => vis(a) && !a.hasAttribute('data-crumb-back')).map((a) => txt(a)),
+      steps: [...n.querySelectorAll('a, [aria-current]')].filter((a) => vis(a) && !a.hasAttribute('data-crumb-back') && !a.closest('[data-verbindung]')).map((a) => txt(a)),
     }));
     const h1 = [...main.querySelectorAll('h1')].find(vis);
     const side = document.querySelector('aside.side');

@@ -33,7 +33,19 @@ describe('the week stand', () => {
     expect(weekStand({ log, medIds: ['meditation'], monday, sunday }).med).toEqual({ days: 2 });
     expect(weekStand({ log: [], medIds: ['meditation'], monday, sunday }).med).toBe(null);
   });
+  it('counts the days with a rest tick (sauna and the like), once per day, and nothing else', () => {
+    const log = [
+      { actId: 'sauna', day: '2026-11-10', min: 20 },
+      { actId: 'sauna', day: '2026-11-10', min: 15 },
+      { actId: 'sauna', day: '2026-11-14', min: 20 },
+      { actId: 'sauna', day: '2026-11-16', min: 20 }, // next week
+      { actId: 'meditation', day: '2026-11-11', min: 10 }, // not a rest activity
+    ];
+    expect(weekStand({ log, restIds: ['sauna'], monday, sunday }).rest).toEqual({ days: 2 });
+    expect(weekStand({ log: [], restIds: ['sauna'], monday, sunday }).rest).toBe(null);
+    expect(weekStand({ log, monday, sunday }).rest).toBe(null);
+  });
   it('gives nothing without a week', () => {
-    expect(weekStand({})).toEqual({ outdoor: null, med: null });
+    expect(weekStand({})).toEqual({ outdoor: null, med: null, rest: null });
   });
 });

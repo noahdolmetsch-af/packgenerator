@@ -85,7 +85,7 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await expect(card).toContainText('Letzte Aktivität');
   await expect(card).toContainText(`${P}Abendrunde`);
   await expect(card).toContainText(`Gestern 17:05 · ${P}Gravel Blau`);
-  await expect(card.locator('[data-letzte-values]')).toContainText('1:42');
+  await expect(card.locator('[data-letzte-values]')).toContainText('1 h 42');
   await expect(card.locator('[data-letzte-values]')).toContainText('42.3');
   await expect(card.locator('[data-letzte-values]')).toContainText('680');
   await expect(card.locator('[data-letzte-values]')).toContainText('138');
@@ -116,7 +116,7 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await card.locator('[data-letzte-main]').click();
   await expect(page.getByRole('heading', { level: 1, name: `${P}Abendrunde` })).toBeVisible();
   const values = page.locator('[data-section="values"]');
-  await expect(values.locator('[data-val="moving"]')).toContainText('1:42');
+  await expect(values.locator('[data-val="moving"]')).toContainText('1 h 42');
   await expect(values.locator('[data-val="moving"]')).toContainText('Dauer in Bewegung');
   await expect(values.locator('[data-val="elapsed"]')).toContainText('1:48');
   await expect(values).toContainText('890');
@@ -196,7 +196,7 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   await goal.locator('[data-goal-hours]').fill('8');
   await goal.getByRole('button', { name: 'Speichern' }).click();
   await expect(goal).toContainText(`Ziel: ${P}Jura im Juni`);
-  await expect(goal).toContainText('8:00 Std. pro Woche · 80 % in Z1–Z2');
+  await expect(goal).toContainText('8 h pro Woche · 80 % in Z1–Z2');
 
   // plan a session today: dashed, with duration and zone
   const plan = page.locator('[data-section="week-plan"]');
@@ -207,17 +207,17 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   await form.locator('[data-session-zone]').selectOption('4');
   await form.getByRole('button', { name: 'Speichern' }).click();
   const chip = plan.locator('[data-planned]').filter({ hasText: `${P}Intervalle` });
-  await expect(chip).toContainText('1:15');
+  await expect(chip).toContainText('1 h 15');
   await expect(chip).toContainText('Z4');
-  await expect(page.locator('[data-ws-planned]')).toContainText(/1:\d\d Std\s*Ziel 8:00 Std/); // the card «Diese Woche» (29.11.2026)
+  await expect(page.locator('[data-ws-planned]')).toContainText(/1 h \d\d\s*Ziel 8 h/); // the card «Diese Woche» (29.11.2026)
   await shot(page, info, 'TR4');
 
   // the look back: six weeks, this week with the goal
   const back = page.locator('[data-section="look-back"]');
   await expect(back.locator('[data-chart="lookback"] [data-plot]')).toHaveAttribute('data-n', '6');
-  await expect(back.locator('[data-this-week]')).toContainText('von 8:00 Std.');
+  await expect(back.locator('[data-this-week]')).toContainText('von 8 h');
   // «Diagramme überall verbessern»: the hour goal you typed is a dashed line in the six weeks
-  await expect(back.locator('[data-chart="lookback"] [data-goal-text]')).toHaveText('Ziel pro Woche: 8:00 Std.');
+  await expect(back.locator('[data-chart="lookback"] [data-goal-text]')).toHaveText('Ziel pro Woche: 8 h');
   await expect(back).toContainText('mit Fitbit');
 
   // next week: «Wie letzte Woche» takes the plan over, a tap changes or removes a session
@@ -251,7 +251,7 @@ test('Training › Woche: plan a sport of Aktiv, add a new one, tick it', async 
   await form.locator('[data-session-mins]').fill('45');
   await form.getByRole('button', { name: 'Speichern' }).click();
   const chip = plan.locator('[data-planned]').filter({ hasText: `${P}Rudern` });
-  await expect(chip).toContainText('0:45');
+  await expect(chip).toContainText('45 min');
   await expect(chip).not.toHaveClass(/ok/);
   // several sports on one day (Noah 3.11.2026): a second session on the same day
   await plan.locator(`[data-add="${day(0)}"]`).click();
@@ -479,9 +479,9 @@ test('Training › Heute passt: a tired day offers a lighter session, Undo, Keep
   await expect(card).toContainText('Beispielrunde');
   await card.locator('[data-today-lighter]').click();
   await expect(card).toHaveCount(0);
-  await expect(page.locator('[data-section="week-plan"]')).toContainText('0:45');
+  await expect(page.locator('[data-section="week-plan"]')).toContainText('45 min');
   await page.getByRole('button', { name: 'Rückgängig' }).click();
-  await expect(page.locator('[data-section="week-plan"]')).toContainText('1:30');
+  await expect(page.locator('[data-section="week-plan"]')).toContainText('1 h 30');
   await expect(card).toBeVisible();
   await card.locator('[data-today-keep]').click();
   await expect(card).toHaveCount(0);

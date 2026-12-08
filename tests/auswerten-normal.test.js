@@ -143,3 +143,30 @@ describe('form: recovery against the 12-month normal', () => {
     expect(rhr.normal28).toBe(50);
   });
 });
+
+// Fund B3 (Gesamtklicktest 07.12.2026): Heute sagte «höher als an 94 von 100 Tagen», Auswerten «97», «üblich» 68 gegen 67. Eine Rechenstelle: gleiche 12 Monate, nie 100.
+describe('normal: one place for the share and the usual (Fund B3)', () => {
+  const TODAY2 = '2026-12-01';
+  // 431 days back from the day before TODAY2: the last 365 are 60–90 ms, the 66 older ones 100–130 ms
+  const rowsOf = () => {
+    const m = new Map();
+    for (let i = 1; i <= 431; i++) m.set(addDays(TODAY2, -i), { hrv: i > 365 ? 100 + (i % 31) : 60 + ((i * 37) % 31) });
+    return m;
+  };
+  it('the share counts only the 12 months before the day, not the older years', () => {
+    const t = rowsOf();
+    expect(shareBelow(t, 'hrv', 95, TODAY2)).toBe(99); // all 365 days of the 12 months are lower; the older ones do not dilute it
+    const last12 = new Map([...t].filter(([d]) => d >= addDays(TODAY2, -365)));
+    expect(shareBelow(t, 'hrv', 75, TODAY2)).toBe(shareBelow(last12, 'hrv', 75, TODAY2));
+  });
+  it('the share is never 100 («higher than every day» cannot be known)', () => {
+    expect(shareBelow(rowsOf(), 'hrv', 500, TODAY2)).toBe(99);
+  });
+  it('the usual of health.js and of Auswerten is the same number', async () => {
+    const { normalOf: healthNormal } = await import('../src/lib/health.js');
+    const t = rowsOf();
+    const rows = [...t].map(([date, r]) => ({ date, hrvMs: r.hrv, sleep: { asleepMin: 400 + (r.hrv % 40) } }));
+    expect(healthNormal(rows, 'hrvMs', TODAY2)).toBe(normalOf(new Map(rows.map((r) => [r.date, { v: r.hrvMs }])), 'v', TODAY2).median);
+    expect(healthNormal(rows.slice(0, 5), 'hrvMs', TODAY2)).toBeNull();
+  });
+});

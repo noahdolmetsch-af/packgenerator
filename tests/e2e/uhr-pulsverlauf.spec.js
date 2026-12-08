@@ -133,3 +133,41 @@ test('Fitbit workout: a ride without a distance is called «Indoor-Velo», one w
   await expect(indoor.first()).toContainText('Radfahren');
   await expect(rowsW.filter({ hasText: 'Velo' }).filter({ hasNotText: 'Indoor-Velo' }).first()).toContainText('Radfahren');
 });
+
+test('Fitbit workout: the page shows the minutes in the watch zones, the splits and the laps the watch counted (Noah 07.12.2026 «2a» «3a»)', async ({ page, context }) => {
+  await open(page, context);
+  const splits = Array.from({ length: 12 }, (_, i) => ({ s: 300 + i * 4, m: 1000, hr: 140 + i }));
+  await put(page, {
+    healthDays: [
+      {
+        date: DAY,
+        exercises: [{ ...gym, zoneMin: { light: 4, mod: 31, vig: 18, peak: 2.5 }, splits, laps: [{ s: 1500, m: 5000, hr: 150 }, { s: 1800, m: 6000, hr: 155 }] }],
+        hrBounds: { light: [98, 118], mod: [119, 144], vig: [145, 170], peak: [171, 190] },
+        restingHr: 52,
+        steps: 7000,
+      },
+    ],
+  });
+  await page.reload();
+  await ready(page);
+  await page.locator('[data-from-watch][data-activity]').first().click();
+  await expect(page).toHaveURL(/#\/flow\/training\/w\//);
+  const zm = page.locator('[data-section="watch-zones"]');
+  await expect(zm.locator('[data-watchzone]')).toHaveCount(4);
+  await expect(zm.locator('[data-watchzone="mod"]')).toContainText('31 Min');
+  await expect(zm.locator('[data-watchzone="mod"]')).toContainText('119–144');
+  const sp = page.locator('[data-watch-table="splits"]');
+  await expect(sp.locator('tbody tr')).toHaveCount(10); // the first ten, the rest on a tap
+  await page.locator('[data-watch-all="splits"]').click();
+  await expect(sp.locator('tbody tr')).toHaveCount(12);
+  await expect(page.locator('[data-watch-table="laps"] tbody tr')).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+test('Fitbit workout: a workout of the old shape shows no empty parts', async ({ page, context }) => {
+  await open(page, context);
+  await page.locator('[data-from-watch][data-activity]').first().click();
+  await expect(page.locator('[data-section="values"]')).toBeVisible();
+  await expect(page.locator('[data-section="watch-zones"]')).toHaveCount(0);
+  await expect(page.locator('[data-watch-table]')).toHaveCount(0);
+});

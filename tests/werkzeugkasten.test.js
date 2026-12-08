@@ -290,6 +290,17 @@ describe('trip costs and currencies', async () => {
     const broken = await loadRates(db, { doFetch: async () => ({ ok: false }), today: '2026-10-21' });
     expect(broken.rates.EUR).toBe(1.07);
   });
+  it('a rate service that never answers ends after its time; the next address or the kept rates answer (Ausfall-Test 07.12.2026)', async () => {
+    const rows = new Map();
+    const db = { meta: { get: async (k) => rows.get(k), put: async (r) => void rows.set(r.key, r) } };
+    const asked = [];
+    const doFetch = (url) => (asked.push(url), asked.length === 1 ? new Promise(() => {}) : Promise.resolve({ ok: true, json: async () => ({ date: '2026-10-19', rates: { EUR: 1.07 } }) }));
+    const a = await loadRates(db, { doFetch, today: '2026-10-19', rateMs: 30 });
+    expect(a.rates.EUR).toBe(1.07);
+    expect(asked).toHaveLength(2);
+    const none = await loadRates({ meta: { get: async () => undefined, put: async () => {} } }, { doFetch: () => new Promise(() => {}), today: '2026-10-20', rateMs: 30 });
+    expect(none).toBeNull();
+  });
   it('splits evenly, also for some only, and keeps the Rappen exact', () => {
     const items = [
       { id: '1', what: 'Hotel', chf: 90, paidBy: ME, for: [] },

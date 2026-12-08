@@ -80,7 +80,7 @@ test('Mein Trainingsplan: goal, the week in numbers, bars against the plan line,
   await expect(pg.locator('[data-mp-goal]')).toContainText('Fictional alps crossing');
   await expect(pg.locator('[data-mp-sources]')).toContainText(T('Weekly plan'));
   await expect(pg.locator('[data-mp-kw]')).toContainText('41');
-  await expect(pg.locator('[data-mp-hours]')).toContainText(/\d+:\d\d Std/);
+  await expect(pg.locator('[data-mp-hours]')).toContainText(/\d+ h( \d\d)?|\d+ min/);
   await expect(pg.locator('[data-mp-units]')).toContainText(/\d+ von \d+/);
   await expect(pg.locator('[data-chart="meinplan"] [data-plot]')).toHaveAttribute('data-n', '8');
   const rowsN = await pg.locator('[data-mp-week] [data-mp-row]').count();
@@ -96,7 +96,7 @@ test('Mein Trainingsplan: a tap on a bar opens that week unit by unit', async ({
   const errors = await open(page, context, './#/flow/trainingsplan');
   await pg(page).locator('[data-chart="meinplan"] [data-plot]').click({ position: { x: 5, y: 60 } });
   await expect(page.locator('[data-chart-sheet]')).toBeVisible();
-  await expect(page.locator('[data-chart-sheet] [data-mp-sheet-sum]')).toContainText(/\d+:\d\d/);
+  await expect(page.locator('[data-chart-sheet] [data-mp-sheet-sum]')).toContainText(/\d+ h|\d+ min/);
   await expect(page.locator('[data-chart-sheet] [data-mp-row]').first()).toBeVisible();
   await shot(page, info, 'meinplan-woche');
   expect(errors).toEqual([]);

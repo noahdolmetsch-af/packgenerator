@@ -321,7 +321,7 @@ const LISTED = {
   },
   'f.weekplan': {
     on: null,
-    steps: ['Open Woche: Monday to Sunday with sport, dates, to-dos, holidays and bike service.', 'On Sunday tap «Plan the week»: four steps, the app suggests, you take or leave out.', 'Enter holidays once under Woche › Holidays; the training plan pauses if you want.'],
+    steps: ['Open Woche: Monday to Sunday with sport, dates, to-dos, holidays and bike service.', 'On Sunday tap «Plan the week»: one page, the app proposes your usual week, you take, change or leave out.', 'Enter holidays once under Woche › Holidays; the training plan pauses if you want.'],
     example: 'Example: Friday to Sunday Jura weekend → the long ride falls away, «Measure the chain» is suggested for Wednesday.',
   },
   'f.analyses': {
@@ -1883,8 +1883,8 @@ const LISTED = {
   },
   'f.tour': {
     on: null,
-    steps: ['On an empty Today tap «Start ›» next to «New here?» in «Start here», or open Me › Handbook › Tour.', 'At a question tap «Show me ›» to see it in the sample race, or «Skip».', 'Ended early? Next time «Go on at step n» starts where you stopped.'],
-    example: 'Example: «Where do I have to shop?» lights up the gaps of the sample race: the Sunday without a shop.',
+    steps: ['On an empty Today tap «Start ›» next to «New here?» in «Start here», or open Me › Handbook › Tour.', 'At a question tap «Show me ›» to see it in the app, or «Skip».', 'Ended early? Next time «Go on at step n» starts where you stopped.'],
+    example: 'Example: «Do I have to tick every workout of my watch?» shows that a clear workout counts by itself.',
   },
   'f.firststart': {
     on: 'Only on a new, empty app: it asks once when it opens for the first time.',

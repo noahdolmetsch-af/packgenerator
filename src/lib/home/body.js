@@ -13,10 +13,10 @@ export const BODY_KEYS = ['pulse', 'sleep', 'score', 'azm', 'hrv', 'steps'];
 /**
  * «Dein Körper heute» as a banner (Noah 23.11.2026 «1-4a»): the values in its order. The sleep score is not in the banner,
  * it stays in the «Details» sheet. Since 29.11.2026 (Noah «3a») the HFV is the first field, big, with the line of the last 14 days
- * (hfv.js). Steps stand next to yesterday up to the same hour; outdoors and today's level
+ * (hfv.js). The active zone minutes of Fitbit stand with yesterday's value under them (Noah 08.12.2026: instead of the steps, which stay in «Details»); outdoors and today's level
  * (Form und Erholung) are two more fields the tile adds from their own data.
  */
-export const BANNER_KEYS = ['hrv', 'pulse', 'azm', 'sleep', 'steps'];
+export const BANNER_KEYS = ['hrv', 'pulse', 'azm', 'sleep'];
 /** A value is marked «lower/higher than usual» from this share away from the usual (sleep, HRV). Only a quiet arrow, never good or bad. */
 export const OFF_SHARE = 0.15;
 
@@ -26,7 +26,7 @@ const num = (x) => (Number.isFinite(Number(x)) && x !== null && x !== '' ? Numbe
 export function valueOf(row, key) {
   if (!row) return null;
   if (key === 'pulse') return num(row.restingHr);
-  if (key === 'sleep') return num(row.sleep?.asleepMin) > 0 ? Math.round((row.sleep.asleepMin / 60) * 10) / 10 : null;
+  if (key === 'sleep') return num(row.sleep?.asleepMin) > 0 ? Math.round((row.sleep.asleepMin / 60) * 1000) / 1000 : null; // to the minute (Fund B3: 5-minute rounding showed 7 h 00 for 7 h 01)
   if (key === 'score') return num(row.sleep?.score) ?? num(row.sleep?.efficiency);
   if (key === 'azm') return num(row.azm);
   if (key === 'hrv') return num(row.hrvMs) > 0 ? Math.round(num(row.hrvMs)) : null;
@@ -46,12 +46,12 @@ export function stepsByNow(row, hour) {
   return Math.round(part.reduce((s, x) => s + (Number.isFinite(x) ? x : 0), 0));
 }
 
-/** Your usual value (median of the 30 days before today, at least 7 values) in the unit of valueOf(), or null. Only sleep and HRV have one in the banner. */
+/** Your usual value (the median of the 12 months before today, the one calculation of auswerten/normal.js, at least 7 values) in the unit of valueOf(), or null. Only sleep and HRV have one in the banner. */
 export function usualOf(health = [], key, today) {
   if (key !== 'sleep' && key !== 'hrv') return null;
   const m = normalOf(health ?? [], key === 'sleep' ? 'sleep' : 'hrvMs', today);
   if (m == null) return null;
-  return key === 'sleep' ? Math.round((m / 60) * 10) / 10 : Math.round(m);
+  return key === 'sleep' ? Math.round((m / 60) * 1000) / 1000 : Math.round(m);
 }
 
 /** Lower (−1), higher (1) or about the usual (0) — null without a usual value. */
@@ -81,7 +81,7 @@ export function dirOf(now, before) {
  * The values of today and yesterday. health: rows of healthDays; today: the local day.
  * → { rows: [{ key, now, before, dir, kind }], any } — kind 'score' or 'efficiency' for the sleep score
  */
-export function bodyToday(health = [], today, hour = null) {
+export function bodyToday(health = [], today, hour = null, usualHealth = health) {
   const by = new Map((health ?? []).filter((r) => r?.date).map((r) => [r.date, r]));
   const a = by.get(today) ?? null;
   const b = by.get(addDays(today, -1)) ?? null;
@@ -90,7 +90,7 @@ export function bodyToday(health = [], today, hour = null) {
     const before = valueOf(b, key);
     const row = { key, now, before, dir: dirOf(now, before), last: now == null ? lastOf(by, key, today) : null };
     // the banner (Noah 23.11.2026): the usual value, a quiet mark when far from it, and when Fitbit delivered the day
-    row.usual = usualOf(health, key, today);
+    row.usual = usualOf(usualHealth, key, today);
     // steps: next to yesterday up to the same hour (when the watch gave the hours), else only yesterday's whole day
     if (key === 'steps') row.byNow = hour != null && now != null ? stepsByNow(b, hour) : null;
     row.off = offOf(row.last ? row.last.value : now, row.usual ?? row.byNow ?? null);

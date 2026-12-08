@@ -10,6 +10,7 @@ import { HOME_PLACE } from '../know.js';
 import { localDay } from '../localday.js';
 import { JOURNAL_KEY, KIND, newEntry, retag } from './journal.js';
 import { readLite } from '../actlite.js';
+import { dauer } from '../dauer.js';
 
 const plain = (x) => JSON.parse(JSON.stringify(x ?? null));
 
@@ -58,8 +59,7 @@ export const restoreRows = (rows, db = appDb) => db.frei.bulkPut(rows ?? []);
 
 /* ---------- «From the app»: what happened on a day ---------- */
 const hm = (s) => {
-  const m = Math.round((s ?? 0) / 60);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`;
+  return dauer((s ?? 0) / 60);
 };
 const r1 = (n) => Math.round(n * 10) / 10;
 

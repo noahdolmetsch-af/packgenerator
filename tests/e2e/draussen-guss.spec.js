@@ -1,5 +1,5 @@
 // Bereich: Training, Woche und Challenge
-// «Challenge Draussen aus einem Guss» (Noah 03.12.2026 «1-5a») on Heute: the chip under the greeting, «Tag x von y» in the line, a quiet moment
+// «Challenge Draussen aus einem Guss» (Noah 03.12.2026 «1-5a») on Heute: «Tag x von y» in the line (the chip under the greeting stays away since 07.12.2026, the line says it), a quiet moment
 // (7 days in a row), «Heute nur 30 Min» on a day of weak recovery, and the phone reminder offered when the challenge starts.
 // The clock stands on Friday 9 October 2026, 17:00 Zürich. Fictional data only (test_data_). SHOTS=<folder> saves pictures.
 import { test, expect } from './clock.js';
@@ -51,17 +51,17 @@ const shot = async (page, info, name, selectors, scrollTo) => {
   await page.screenshot({ path: `${process.env.SHOTS}/${name}-${info.project.name === 'phone' ? 390 : 1440}.png` });
 };
 
-test('chip under the greeting and Day x of y with the days in a row in the line', async ({ page, context }, info) => {
+test('Day x of y with the days in a row stands in the line; the chip under the greeting stays away while the line is on Heute', async ({ page, context }, info) => {
   const errors = await open(page, context, info, { rec: challenge(-12, 20) });
-  const chip = page.locator('[data-goal-outdoor]');
-  await expect(chip).toBeVisible();
-  await expect(chip).toContainText('20/90');
+  // «Jede Sache nur einmal» (Noah 07.12.2026): the minutes of today stand in the line of the card «Für heute», not a second time as a chip
+  await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
+  await expect(page.locator('[data-goal-outdoor]')).toHaveCount(0);
   await expect(page.locator('[data-fuer-heute] [data-cl-day]')).toHaveText(`${T('Day {n} of {total}', { n: 13, total: 40 })} · ${T('{n} days in a row', { n: 12 })}`);
   await expect(page.locator('[data-cl-moment]')).toHaveCount(0);
   await expect(page.locator('[data-cl-light]')).toHaveCount(0);
-  await shot(page, info, 'chip-und-zeile', ['[data-goal-outdoor]', '[data-cl-outdoor]'], '[data-goals]');
+  await shot(page, info, 'zeile', ['[data-cl-outdoor]'], '[data-cl-outdoor]');
   await press(page.locator('[data-fuer-heute] [data-cl-add="30"]'), info);
-  await expect(chip).toContainText('50/90'); // the chip reads the same minutes
+  await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 50, goal: 90 }));
   expect(errors).toEqual([]);
 });
 
@@ -79,12 +79,12 @@ test('without a challenge no chip; the start offers the phone reminder', async (
   expect(errors).toEqual([]);
 });
 
-test('a quiet moment on the day 7 days in a row are reached; the chip shows the day done', async ({ page, context }, info) => {
+test('a quiet moment on the day 7 days in a row are reached; the line shows the day done', async ({ page, context }, info) => {
   const errors = await open(page, context, info, { rec: challenge(-6, 95) });
   const moment = page.locator('[data-fuer-heute] [data-cl-moment]');
   await expect(moment).toHaveText(T('Reached today: {n} days in a row.', { n: 7 }));
-  await expect(page.locator('[data-goal-outdoor]')).toHaveClass(/ok/);
-  await shot(page, info, 'meilenstein', ['[data-cl-moment]', '[data-goal-outdoor]'], '[data-goals]');
+  await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('Done today: {min} of {goal} min', { min: 95, goal: 90 }));
+  await shot(page, info, 'meilenstein', ['[data-cl-moment]'], '[data-cl-moment]');
   expect(errors).toEqual([]);
 });
 
@@ -95,7 +95,6 @@ test('weak recovery offers Today only 30 min; the day counts at that goal, Undo 
   await shot(page, info, 'heute-reicht-weniger', ['[data-cl-light]'], '[data-cl-light]');
   await press(ask.locator('[data-cl-light-on]'), info);
   await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 30 }));
-  await expect(page.locator('[data-goal-outdoor]')).toContainText('20/30');
   await press(page.locator('.ftoast').getByRole('button', { name: T('Undo') }), info);
   await expect(page.locator('[data-fuer-heute] [data-cl-outdoor]')).toContainText(T('{min} of {goal} min today', { min: 20, goal: 90 }));
   await press(page.locator('[data-fuer-heute] [data-cl-light-on]'), info);
