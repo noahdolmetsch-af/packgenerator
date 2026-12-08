@@ -131,9 +131,9 @@ test('b) the values: 1a TSS only with a power meter, 2a zones in min and %, 3b o
   const ftp = ftpEstimate(all, D0);
   if (info.project.name === 'phone') {
     // 0.163.0 «Handy kurz» (answer 2b): on a phone the values are one grey line, the rest after a tap
-    await expect(pmRide.locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 2:30 h · ${T('Elapsed|col')} 00:02:45:00 · ${T('Ø speed')} 25.0 km/h · ${T('Ø HR')} 138 ${T('bpm')} · ${T('Max. HR')} 172 ${T('bpm')} · ${T('TSS')} ${powerLoad(all[0], ftp).load} · ${T('Ø power')} 182 W`);
+    await expect(pmRide.locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 2 h 30 · ${T('Elapsed|col')} 00:02:45:00 · ${T('Ø speed')} 25.0 km/h · ${T('Ø HR')} 138 ${T('bpm')} · ${T('Max. HR')} 172 ${T('bpm')} · ${T('TSS')} ${powerLoad(all[0], ftp).load} · ${T('Ø power')} 182 W`);
     await expect(row(page, `a:${A}6`).locator('[data-act-line]')).toContainText(`${T('Ø power')} 150 W`);
-    await expect(row(page, `a:${A}5`).locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 1:00 h · ${T('Elapsed|col')} 00:01:00:00 · ${T('Ø HR')} 92 ${T('bpm')} · ${T('Max. HR')} 120 ${T('bpm')}`);
+    await expect(row(page, `a:${A}5`).locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 1 h · ${T('Elapsed|col')} 00:01:00:00 · ${T('Ø HR')} 92 ${T('bpm')} · ${T('Max. HR')} 120 ${T('bpm')}`);
     await expect(page.locator('[data-act-values], [data-act-zones]')).toHaveCount(0);
     await noSideways(page);
     expect(errors).toEqual([]);
@@ -151,7 +151,7 @@ test('b) the values: 1a TSS only with a power meter, 2a zones in min and %, 3b o
   // 2a: the zones as a bar and Z1–Z5 with minutes and percent; without the detail a quiet line
   const z = pmRide.locator('[data-act-zones]');
   await expect(z.locator('.azv li')).toHaveCount(5);
-  await expect(z.locator('.azv li').nth(1)).toContainText('1:00 h');
+  await expect(z.locator('.azv li').nth(1)).toContainText('1 h');
   await expect(z.locator('.azv li').nth(1)).toContainText('40 %');
   await expect(row(page, `a:${A}2`).locator('[data-act-zones]')).toContainText(T('Comes when the activity is opened once.'));
   // 3b: a ride shows all eleven values, a run its own (no power), a hike and yoga fewer

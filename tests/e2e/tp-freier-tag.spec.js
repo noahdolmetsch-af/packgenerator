@@ -43,7 +43,7 @@ test('Wochenplan: a Recovery Day from TrainingPeaks stays free, the plan says so
   await ready(page);
   const root = page.locator('[data-wochenplan]');
   await root.locator('[data-empty] button').first().click();
-  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(root.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await expect(root.locator('[data-wp-tp]')).toHaveCount(0);
   // «Eine Wochenansicht» (29.11.2026): the days stand in Training › Woche
   await page.goto('./#/flow/training');

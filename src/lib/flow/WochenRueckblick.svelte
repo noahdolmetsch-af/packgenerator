@@ -18,7 +18,8 @@
   import { normAct, tripDays } from '../flow.js';
   import { homeTrips } from '../home/heute.js';
   import { rideTimeS } from '../review/fmt.js';
-  import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, hmm, typeKey } from '../training.js';
+  import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, typeKey } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
   import { localDay } from '../localday.js';
@@ -82,8 +83,8 @@
 
   /* W1 */
   const FIVE = { hours: 'Hours|five', km: 'km', hm: 'Hm', n: 'Sessions', goals: 'Goals reached' };
-  const valueOf = (f) => (f.key === 'hours' ? hmm(f.value) : f.key === 'goals' ? t('{n} of {m}', { n: f.value, m: f.of }) : num(f.value));
-  const unitOf = (f) => (f.key === 'hours' ? 'h' : f.key === 'km' ? 'km' : f.key === 'hm' ? 'm' : '');
+  const valueOf = (f) => (f.key === 'hours' ? dauerSek(f.value) : f.key === 'goals' ? t('{n} of {m}', { n: f.value, m: f.of }) : num(f.value));
+  const unitOf = (f) => (f.key === 'hours' ? '' : f.key === 'km' ? 'km' : f.key === 'hm' ? 'm' : '');
   const changeOf = (f) => `${diffText(f.diff, { seconds: f.key === 'hours', fmt: num })}${unitOf(f) && f.diff ? ` ${unitOf(f)}` : ''}`;
 
   /* W2 */
@@ -98,9 +99,9 @@
     if (n.key === 'sleep-low') return t('Sleep was a little below your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'sleep-high') return t('Sleep was a little above your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'streak') return t('{n} days in a row with training, without a day off.', { n: v.n });
-    if (n.key === 'hours-more') return t('{a} h moving, more than your usual {b} h.', { a: hmm(v.a), b: hmm(v.b) });
-    if (n.key === 'hours-less') return t('{a} h moving, less than your usual {b} h.', { a: hmm(v.a), b: hmm(v.b) });
-    if (n.key === 'hours-none') return t('No activity from Strava this week; usually about {b} h.', { b: hmm(v.b) });
+    if (n.key === 'hours-more') return t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-less') return t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-none') return t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
     if (n.key === 'base-more') return t('{n} % in Z1–Z2, more than your mean of {m} %.', v);
     if (n.key === 'base-less') return t('{n} % in Z1–Z2, less than your mean of {m} %.', v);
     return '';
@@ -112,12 +113,12 @@
   /* W4 */
   const actName = (a) => stravaName(a.name) || t(typeKey(a.type));
   const BEST = { km: 'Longest distance', hm: 'Most climbing', time: 'Longest time', w20: 'Best 20 minutes' };
-  const bestValue = (b) => (b.key === 'km' ? `${num(b.value)} km` : b.key === 'hm' ? `${num(b.value)} m` : b.key === 'time' ? `${hmm(b.value)} h` : `${num(b.value)} W`);
-  const bestWas = (b) => (b.key === 'km' ? `${num(b.was)} km` : b.key === 'hm' ? `${num(b.was)} m` : b.key === 'time' ? `${hmm(b.was)} h` : `${num(b.was)} W`);
+  const bestValue = (b) => (b.key === 'km' ? `${num(b.value)} km` : b.key === 'hm' ? `${num(b.value)} m` : b.key === 'time' ? `${dauerSek(b.value)}` : `${num(b.value)} W`);
+  const bestWas = (b) => (b.key === 'km' ? `${num(b.was)} km` : b.key === 'hm' ? `${num(b.was)} m` : b.key === 'time' ? `${dauerSek(b.was)}` : `${num(b.was)} W`);
 
   /* W5 */
   const aheadText = $derived(
-    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? t('This week is still running. Your usual week has about {h} h.', { h: hmm(ahead.usualSecs) }) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: hmm(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: hmm(ahead.secs) }),
+    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) }) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
   );
 </script>
 
@@ -143,13 +144,13 @@
             <span class="fl">{t(FIVE[f.key])}</span>
             <b class="fv num">{valueOf(f)}{#if unitOf(f)}{' '}<small>{unitOf(f)}</small>{/if}</b>
             <span class="fd num"><Arrow size={14} aria-hidden="true" />{changeOf(f)}</span>
-            {#if f.key === 'hours' && f.ca}<span class="fa num" data-five-ca>{t('of it «ca.» {h} h', { h: hmm(f.ca) })}</span>{/if}
+            {#if f.key === 'hours' && f.ca}<span class="fa num" data-five-ca>{t('of it «ca.» {h} h', { h: dauerSek(f.ca) })}</span>{/if}
           </li>
         {/each}
       </ul>
-      <p class="cap">{t('Change against the same days of the week before.')}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: hmm(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
+      <p class="cap">{t('Change against the same days of the week before.')}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
       {#if sums.watch.n}
-        <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: hmm(sums.watch.min * 60) })}</p>
+        <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(sums.watch.min * 60) })}</p>
       {/if}
     </section>
 
@@ -239,7 +240,7 @@
           <section class="card wcard" data-wr="ahead" aria-labelledby="wr-ahead">
             <h2 id="wr-ahead">{t('Looking ahead')}</h2>
             <p class="say">{aheadText}</p>
-            <p class="cap"><Timer size={14} aria-hidden="true" />{ahead.plan.n ? tn(ahead.plan.n, 'Week {kw}: {n} session planned already ({h} h).', 'Week {kw}: {n} sessions planned already ({h} h).', { kw: ahead.kw, h: hmm(ahead.plan.mins * 60) }) : t('Week {kw}: nothing planned yet.', { kw: ahead.kw })}</p>
+            <p class="cap"><Timer size={14} aria-hidden="true" />{ahead.plan.n ? tn(ahead.plan.n, 'Week {kw}: {n} session planned already ({h} h).', 'Week {kw}: {n} sessions planned already ({h} h).', { kw: ahead.kw, h: dauerSek(ahead.plan.mins * 60) }) : t('Week {kw}: nothing planned yet.', { kw: ahead.kw })}</p>
             <a class="more" href="#/flow/training" data-to-plan>{t('To the training plan')}<ChevronRight size={16} aria-hidden="true" /></a>
             <p class="cap">{t('Only a suggestion: you decide.')}</p>
           </section>

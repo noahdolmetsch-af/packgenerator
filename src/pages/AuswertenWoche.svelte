@@ -45,7 +45,8 @@
   import { PART_NAMES } from '../lib/flow/form/words.js';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
-  import { hmm } from '../lib/training.js';
+  import {  } from '../lib/training.js';
+  import { dauerSek } from '../lib/dauer.js';
   import { zusIds } from '../lib/flow/doppelt-ticks.js';
   import { trenneTicks } from '../lib/flow/trennen.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
@@ -103,7 +104,7 @@
     const h = m / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
   };
-  const hm = (m) => hmm(m * 60); // hours and minutes in one notation (2:36), as in the Wochenrückblick (Noah 05.12.2026, Paket 4)
+  const hm = (m) => dauerSek(m * 60); // hours and minutes in one notation (2:36), as in the Wochenrückblick (Noah 05.12.2026, Paket 4)
   const dayTxt = (day, o) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const nameOf = (r) => {
     const act = r.actId ? d?.acts.find((a) => a.id === r.actId) : null;
@@ -216,7 +217,7 @@
               <h2 id="wo-h" class="lead">{title ? `${title}: ` : ''}{t('{h} h in {n} units on {d} days', { h: hm(tot.mins), n: num(tot.n), d: num(tot.days) })}</h2>
               {#if beforeLine}<p class="det" data-woche-before>{beforeLine}</p>{/if}
               <ul class="kpis">
-                <li><b class="num" data-woche-hours>{hm(tot.mins)} h</b><small>{t('Time in motion')}</small></li>
+                <li><b class="num" data-woche-hours>{hm(tot.mins)}</b><small>{t('Time in motion')}</small></li>
                 <li><b class="num">{num(tot.n)}</b><small>{t('Units')}</small></li>
                 <li><b class="num">{num(tot.days)}</b><small>{t('Days with training')}</small></li>
                 <li><b class="num">{num(tot.sports)}</b><small>{t('Sports')}</small></li>

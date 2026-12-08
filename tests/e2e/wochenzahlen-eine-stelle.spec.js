@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import { ready } from './settle.js';
 import { flowSeeded } from './wall-fixture.js';
 
-const hm = (txt) => /(\d+:\d\d)/.exec(txt)?.[1] ?? null;
+const hm = (txt) => /(\d+ h(?: \d\d)?|\d+ min)/.exec(txt)?.[1] ?? null; // «7 h 05», «2 h», «34 min» (Noah «2a» 07.12.2026)
 
 test('Training, Wochenplan und Meine Woche: dieselben Stunden geplant und erledigt', async ({ page, context }) => {
   const errors = [];
@@ -16,7 +16,7 @@ test('Training, Wochenplan und Meine Woche: dieselben Stunden geplant und erledi
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await flowSeeded(page);
 
   // tick tennis with 90 minutes: it is done
@@ -31,16 +31,16 @@ test('Training, Wochenplan und Meine Woche: dieselben Stunden geplant und erledi
   // Training: planned and done, each with a line that says what it counts
   await page.goto('./#/flow/training');
   await ready(page);
-  await expect(page.locator('[data-ws-done] b')).toContainText('1:30 Std'); // the numbers come a moment after the page
+  await expect(page.locator('[data-ws-done] b')).toContainText('1 h 30'); // the numbers come a moment after the page
   await expect(page.locator('[data-ws-planned-note]')).toBeVisible();
   const planned = hm(await page.locator('[data-ws-planned] b').innerText());
   const doneH = hm(await page.locator('[data-ws-done] b').innerText());
   expect(planned).not.toBeNull();
-  expect(doneH).toBe('1:30');
+  expect(doneH).toBe('1 h 30');
   await expect(page.locator('[data-ws-planned-note]')).toContainText('TrainingPeaks');
   await expect(page.locator('[data-ws-done-note]')).toContainText('Haken, Uhr oder Strava');
 
-  // Wochenplan: «Plan: a Std von b Std» is the same planned hours
+  // Wochenplan: «Plan: a von b» is the same planned hours
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   expect(hm(await page.locator('[data-wp-plan]').innerText())).toBe(planned);

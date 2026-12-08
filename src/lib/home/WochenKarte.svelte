@@ -17,7 +17,8 @@
   import { isMedAct } from '../flow/hobby/medstart.js';
   import { OUTDOOR_KEY, outdoorOf, withWatch } from '../outdoor.js';
   import { weekStand } from './wochenstand.js';
-  import { PLAN_KEY, planOf, hmm, shiftDay } from '../training.js';
+  import { PLAN_KEY, planOf, shiftDay } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { homeTrips } from './heute.js';
   import { dayOfStamp as dayOf } from './windows.js';
   import { CARD_KEY, cardShown, cardAway, cardDone, cardNumbers, cardOpen, cardNews } from './wochenkarte.js';
@@ -79,10 +80,10 @@
   const show = $derived(!!week && !!data && (any || open.n > 0));
 
   const NAME = { hours: 'Hours|five', km: 'Bike', n: 'Sessions' };
-  const valueOf = (f) => (f.key === 'hours' ? `${hmm(f.value)} h` : f.key === 'km' ? `${num(f.value)} km` : num(f.value));
+  const valueOf = (f) => (f.key === 'hours' ? `${dauerSek(f.value)}` : f.key === 'km' ? `${num(f.value)} km` : num(f.value));
   const changeOf = (f) => {
     if (!f.diff) return t('same as the week before');
-    return t('{diff} against the week before', { diff: `${diffText(f.diff, { seconds: f.key === 'hours', fmt: num })}${f.key === 'hours' ? ' h' : f.key === 'km' ? ' km' : ''}` });
+    return t('{diff} against the week before', { diff: `${diffText(f.diff, { seconds: f.key === 'hours', fmt: num })}${f.key === 'km' ? ' km' : ''}` });
   };
 
   const put = (value) => db.settings.put({ key: CARD_KEY, value: JSON.parse(JSON.stringify(value)) });
@@ -97,7 +98,7 @@
     {#if any}
       <ul class="nums">
         {#each nums as f (f.key)}
-          <li data-wk-num={f.key}><b>{valueOf(f)}</b><small>{t(NAME[f.key])}</small><i>{changeOf(f)}</i>{#if f.key === 'hours' && hoursRow?.ca}<i data-wk-ca>{t('of it «ca.» {h} h', { h: hmm(hoursRow.ca) })}</i>{/if}</li>
+          <li data-wk-num={f.key}><b>{valueOf(f)}</b><small>{t(NAME[f.key])}</small><i>{changeOf(f)}</i>{#if f.key === 'hours' && hoursRow?.ca}<i data-wk-ca>{t('of it «ca.» {h} h', { h: dauerSek(hoursRow.ca) })}</i>{/if}</li>
         {/each}
       </ul>
       {#if dots}
@@ -119,7 +120,7 @@
         <p class="ln" data-wk-hfv>{hw.diff > 0 ? t('HRV this week: {v} ms on average, {d} above your usual.', { v: num(hw.v), d: num(hw.diff) }) : hw.diff < 0 ? t('HRV this week: {v} ms on average, {d} below your usual.', { v: num(hw.v), d: num(-hw.diff) }) : t('HRV this week: {v} ms on average, about your usual.', { v: num(hw.v) })}</p>
       {/if}
       {#if usual}
-        <p class="ln" data-wk-usual>{t('Your usual week: {h} h, {km} km, {n} sessions.', { h: hmm(usual.secs), km: num(usual.km), n: num(Math.round(usual.n)) })}</p>
+        <p class="ln" data-wk-usual>{t('Your usual week: {h} h, {km} km, {n} sessions.', { h: dauerSek(usual.secs), km: num(usual.km), n: num(Math.round(usual.n)) })}</p>
       {/if}
       {#if calc?.nCa}
         <p class="ln" data-wk-nodur>{tn(calc.nCa, '{n} session has no duration, counted with its usual one.', '{n} sessions have no duration, counted with their usual one.')} <a href="#/flow/sports">{t('Add the duration')}</a></p>
@@ -131,7 +132,7 @@
         <p class="ln" data-wk-waiting>{tn(kmRow.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}</p>
       {/if}
       {#if kmRow?.watch?.n}
-        <p class="ln" data-wk-watch>{tn(kmRow.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: hmm(kmRow.watch.min * 60) })}</p>
+        <p class="ln" data-wk-watch>{tn(kmRow.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(kmRow.watch.min * 60) })}</p>
       {/if}
     {/if}
     {#if any && calc}<p class="ln"><button type="button" class="where" onclick={() => (whereOpen = true)} data-wk-where-open>{t('Where from?')}</button></p>{/if}

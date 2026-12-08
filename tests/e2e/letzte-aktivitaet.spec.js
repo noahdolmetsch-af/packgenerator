@@ -73,7 +73,7 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   await expect(card).toContainText(`${P}Abendrunde Hügel`);
   await expect(card).toContainText('Gestern 17:05');
   const vals = card.locator('[data-letzte-values]');
-  await expect(vals).toContainText('1:36');
+  await expect(vals).toContainText('1 h 36');
   await expect(vals).toContainText('42.3 km');
   await expect(vals).toContainText('680');
   await expect(vals).toContainText('138');
@@ -104,7 +104,7 @@ test('A sport that was only ticked is the last activity too, and the list holds 
   const card = page.locator('[data-letzte]');
   await expect(card).toContainText('Gym');
   await expect(card).toContainText('Abgehakt');
-  await expect(card.locator('[data-letzte-values]')).toContainText('0:45');
+  await expect(card.locator('[data-letzte-values]')).toContainText('45 min');
   await expect(card.locator('[data-zones]')).toHaveCount(0);
   await shot(page, info, 'heute-abgehakt');
   await card.locator('[data-letzte-main]').click();
@@ -128,7 +128,7 @@ test('Heute: a workout of the watch shows «Letztes Mal» with the workout of th
   // the Gym of today next to the Gym of four days ago (0:45, pulse 112); the Spinning in between is no Gym
   const before = card.locator('[data-letzte-before]');
   await expect(before).toContainText('Letztes Mal');
-  await expect(before).toContainText('0:45');
+  await expect(before).toContainText('45 min');
   await expect(before).toContainText('Ø 112');
   await shot(page, info, 'heute-uhr-letztes-mal');
 });

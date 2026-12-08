@@ -16,6 +16,7 @@
   import { timedrag } from '../ui/timedrag.js';
   import { GOAL_TYPES, FIXABLE, setSlot, moveSlot, removeSlot, slotsOf, plannedMins } from './wochenplan.js';
   import { TIME_PARTS, hmOf } from './wochenplan-text.js';
+  import { dauer } from '../dauer.js';
 
   let { cfg, week, summer = false, dayName, nameOf, onchange } = $props();
 
@@ -109,7 +110,7 @@
   <p class="sub">{wide ? t('Your normal week. Tap a place to change it or pull it to another day.') : t('Your normal week. Tap a place to change it, or press and hold it and pull it onto another day.')}</p>
 
   <div class="goals" data-sw-goals>
-    <p class="gl" data-sw-hours><b>{t('Plan: {a} h of {b} h', { a: hoursText(mins), b: cfg.hours })}</b>{#if holds}<span class="okw">{t('The week holds your goals.')}</span>{/if}</p>
+    <p class="gl" data-sw-hours><b>{t('Plan: {a} h of {b} h', { a: hoursText(mins), b: dauer(cfg.hours * 60) })}</b>{#if holds}<span class="okw">{t('The week holds your goals.')}</span>{/if}</p>
     {#if missing.length}
       <ul class="gchips" data-sw-missing>
         {#each missing as g (g.type)}<li class="gc more" data-sw-goal={g.type}>{nameOf(g.type)} <b class="num">{g.have} / {g.want}</b></li>{/each}

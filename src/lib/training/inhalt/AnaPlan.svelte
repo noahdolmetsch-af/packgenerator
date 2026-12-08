@@ -9,7 +9,8 @@
   import AnaCard from '../AnaCard.svelte';
   import { db } from '../../db.js';
   import { zones } from '../../strava/zones.svelte.js';
-  import { PLAN_KEY, planOf, hmm, KIND_NAMES } from '../../training.js';
+  import { PLAN_KEY, planOf, KIND_NAMES } from '../../training.js';
+  import { dauerSek } from '../../dauer.js';
   import { t, locale } from '../../i18n.svelte.js';
   import { planWeeks, PLAN_WEEKS } from './inhalt-woche.js';
   import { shiftDay, mondayOf } from '../../training.js';
@@ -39,7 +40,7 @@
   function done(r) {
     if (r.state === 'missed') return t('not done|plan');
     if (r.state === 'open') return r.s.day === today ? t('still open today') : t('still open');
-    const time = hmm(r.act.movingS);
+    const time = dauerSek(r.act.movingS);
     if (r.state === 'kept') return r.zone ? `${time} Z${r.zone} ✓` : `${time} ✓`;
     const harder = r.diff > 0;
     if (r.state === 'near') return harder ? t('{time} Z{z}, a little harder', { time, z: r.zone }) : t('{time} Z{z}, a little easier', { time, z: r.zone });

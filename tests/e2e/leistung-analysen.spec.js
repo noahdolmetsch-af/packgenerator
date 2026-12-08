@@ -157,7 +157,7 @@ test('Analysen auf der Aktivität: Anstiege, Abschnitte, Verlauf, Puls mal Leist
   // TR7b: the two halves and one calm sentence
   const hv = card('halves');
   await expect(hv.getByRole('heading', { name: 'Erste gegen zweite Hälfte' })).toBeVisible();
-  await expect(hv.getByRole('columnheader')).toHaveText(['1. Hälfte · 0:48', '2. Hälfte · 0:48']);
+  await expect(hv.getByRole('columnheader')).toHaveText(['1. Hälfte · 48 min', '2. Hälfte · 48 min']);
   await expect(hv.getByRole('rowheader')).toHaveText(['Ø Leistung', 'Ø Puls', 'Watt pro Schlag']);
   await expect(hv.locator('[data-halves-sentence]')).toHaveText('In der zweiten Hälfte 4 % mehr Puls bei fast gleicher Leistung.');
   await expect(hv).toContainText('Nur Beobachtung. Gerechnet ohne Pausen.');

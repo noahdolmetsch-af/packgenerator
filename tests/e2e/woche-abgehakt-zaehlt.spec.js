@@ -49,7 +49,7 @@ test('Haken mit Dauer zählt, eine Aufzeichnung derselben Sportart ersetzt ihn, 
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await page.locator('[data-wochenplan] [data-empty] button').first().click();
-  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 Std');
+  await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await flowSeeded(page);
   await page.goto('./#/flow/training');
   await ready(page);
@@ -65,9 +65,9 @@ test('Haken mit Dauer zählt, eine Aufzeichnung derselben Sportart ersetzt ihn, 
   await expect(page).toHaveURL(/#\/flow\/geschafft\?e=/);
   await page.goto('./#/flow/training');
   await ready(page);
-  await expect(done(page)).toContainText('1:30 Std');
+  await expect(done(page)).toContainText('1 h 30');
   await expect(page.locator('[data-ws-done-note]')).toHaveText(T('{n} unit with a tick, watch or Strava').replace('{n}', '1')); // the number says what it counts
-  await expect(page.locator('[data-ws-hand]')).toHaveText(T('of which {n} h only ticked off').replace('{n}', '1:30'));
+  await expect(page.locator('[data-ws-hand]')).toHaveText(T('of which {n} h only ticked off').replace('{n}', '1 h 30'));
   if (SHOTS) {
     await page.screenshot({ path: `${SHOTS}/abgehakt-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
@@ -76,25 +76,25 @@ test('Haken mit Dauer zählt, eine Aufzeichnung derselben Sportart ersetzt ihn, 
   await put(page, 'activities', rec('t-yoga', '2026-11-10', 'Yoga'));
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-ws-hand]')).toContainText('1:30 Std');
+  await expect(page.locator('[data-ws-hand]')).toContainText('1 h 30');
 
   // a recording of the same sport on ANOTHER day does not either
   await put(page, 'activities', rec('t-tennis-other', '2026-11-12', 'Tennis'));
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-ws-hand]')).toContainText('1:30 Std');
+  await expect(page.locator('[data-ws-hand]')).toContainText('1 h 30');
 
   // the recording of the same sport comes later: it joins the tick (one unit, never twice), the minutes the person gave stay: 1 h yoga + 1 h tennis + 1:30 = 3:30, no note
   await put(page, 'activities', rec('t-tennis', '2026-11-10', 'Tennis'));
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-ws-hand]')).toHaveCount(0);
-  await expect(done(page)).toContainText('3:30 Std');
+  await expect(done(page)).toContainText('3 h 30');
 
   // and if the recording goes away again, the tick counts again
   await remove(page, 'activities', 't-tennis');
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-ws-hand]')).toContainText('1:30 Std');
+  await expect(page.locator('[data-ws-hand]')).toContainText('1 h 30');
   expect(errors).toEqual([]);
 });

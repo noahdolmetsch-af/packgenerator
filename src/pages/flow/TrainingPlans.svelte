@@ -20,7 +20,8 @@
   import Seg from '../../lib/ui/Seg.svelte';
   import { db } from '../../lib/db.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
-  import { PLAN_KEY, GOAL_KEY, planValue, planOf, goalOf, prunePlan, cleanSession, ftpEstimate, mondayOf, shiftDay, hmm, ZONE_NAMES } from '../../lib/training.js';
+  import { PLAN_KEY, GOAL_KEY, planValue, planOf, goalOf, prunePlan, cleanSession, ftpEstimate, mondayOf, shiftDay, ZONE_NAMES } from '../../lib/training.js';
+  import { dauerSek } from '../../lib/dauer.js';
   import { sessionStates } from '../../lib/training/inhalt/inhalt-woche.js';
   import { TPL_KEY, MORE_KEY, cleanMore, OWN_KEY, HIDE_KEY, allPlans, planById, ownOf, cleanOwn, midHours, firstMonday, buildPlan, longestOf, applyPlan, removePlan, weeksGone, zoneWays, moveSuggestions, raceChoices, raceMoved, RACES_KEY, WEEKS_MIN, WEEKS_MAX } from '../../lib/training/plans.js';
   import { PRIO_KEY, cleanPrio, sideCandidates, sideOf } from '../../lib/training/nebenrennen.js'; // «Mehrere Rennen»: B and C races inside the plan
@@ -71,7 +72,7 @@
 
   const nameOf = (p) => (p.own ? p.name : t(p.name)); // own names are the user's text, never through t()
   const fmt = (d, o = { day: 'numeric', month: 'short' }) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
-  const hours = (mins) => hmm(mins * 60);
+  const hours = (mins) => dauerSek(mins * 60);
   const nextMonday = shiftDay(mondayOf(today), 7);
   const KIND_WORD = { build: 'Build|week', easy: 'Easier week', taper: 'Easier before the race', race: 'Race week' };
 

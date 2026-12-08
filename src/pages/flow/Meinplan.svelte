@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../../lib/dauer.js';
   import { readLite } from '../../lib/actlite.js';
   /**
    * «Mein Trainingsplan» (Noah 21.11.2026 «ich möchte alle entwürfe 1-3 umsetzen», S6, draft m3):
@@ -45,15 +46,12 @@
 
   /* numbers and days in words */
   const loc = $derived(locale());
-  const hm = (mins) => {
-    const r = Math.round(mins);
-    return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
-  };
+  const hm = (mins) => dauer(mins);
   const hrs = (mins) => {
     const h = mins / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
   }; // the short label above a bar
-  const stdOf = (mins) => t('{n} h|plan', { n: hm(mins) }); // «1:20 Std», the one way to write hours (Noah «2a» 04.12.2026)
+  const stdOf = (mins) => t('{n} h|plan', { n: dauer(mins) }); // «1:20 Std», the one way to write hours (Noah «2a» 04.12.2026)
   const dayTxt = (day, o) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const nameOf = (r) => (r.src === 'session' ? r.name || t(KIND_NAMES[r.kind] ?? 'Other|kind') : t(UNIT_NAME[r.type] ?? r.type));
   const srcOf = (r) => (r.tp ? t('TrainingPeaks') : r.src === 'session' ? t('My week|plan') : t('Weekly plan'));
@@ -130,7 +128,7 @@
       <p class="hs" data-mp-explain>{t('Done: every unit with a tick, watch or Strava, once each. Planned: plan, TrainingPeaks and dates.')}</p>
       <ul class="kpis" data-mp-kpis>
         <li><b class="num" data-mp-kw>{t('Week {n}|mp', { n: m.kw })}</b><small>{t('Calendar week')}</small></li>
-        <li><b class="num" data-mp-hours>{stdOf(m.week.doneMins)}</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: hm(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
+        <li><b class="num" data-mp-hours>{stdOf(m.week.doneMins)}</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: dauer(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
         <li><b class="num" data-mp-units>{t('{a} of {b}|mp', { a: m.week.doneUnits, b: m.week.units })}</b><small>{t('Plan units ticked off')}</small></li>
         <li><b class="num" data-mp-pct>{m.soFar == null ? '–' : `${m.soFar} %`}</b><small>{t('of the plan hours so far')}</small></li>
       </ul>
