@@ -224,11 +224,18 @@ function yearItems(d) {
   return out;
 }
 
-/** The activities of «Meine Sportarten»: every one counts, the list shows only those that need something (Noah «3b»). */
+/**
+ * The activities of «Meine Sportarten»: every one counts, the list shows only those that need something (Noah «3b»).
+ * One goal, one verdict (Gesamtklicktest B5, 07.12.2026): an activity that has an own goal of the calendar week (Aktiv › Wochenziele) is listed
+ * only once, as that goal of the week. The rolling goal of the sport («1× in 7 days», a little behind while nothing happened in the window)
+ * and the goal of the week (a little behind only after its pace) said the opposite about the same sport on a Monday; the week goal is the one
+ * the person set for the week, so it speaks. The rolling goal still lives on its sport.
+ */
 function activityItems(d) {
   const out = [];
+  const ofWeek = new Set((d.weekGoals ?? []).filter((w) => !w.missing && w.goal?.kind === 'act').map((w) => w.goal.actId));
   for (const s of d.states ?? []) {
-    if (s.resting || !s.goals?.length) continue;
+    if (s.resting || !s.goals?.length || ofWeek.has(s.act.id)) continue;
     const ofN = s.stand.of;
     const done = s.met;
     const dailyOpen = s.daily && s.open;

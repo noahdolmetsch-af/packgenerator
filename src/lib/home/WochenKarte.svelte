@@ -70,7 +70,7 @@
   const dots = $derived(calc && week ? dayDots(calc, week.monday, today) : null);
   const usual = $derived(data && week ? usualWeek(data, week.monday, shiftDay(week.monday, 6)) : null);
   // «Wochenstand» (Noah 24.11.2026 «1-3»): one quiet line, Outdoors and meditation of the finished week, only to look at
-  const stand = $derived(data && week ? weekStand({ rec: data.outdoor, acts: withWatch(data.acts, data.health), log: data.log, medIds: data.flowActs.filter(isMedAct).map((a) => a.id), monday: week.monday, sunday: week.sunday }) : null);
+  const stand = $derived(data && week ? weekStand({ rec: data.outdoor, acts: withWatch(data.acts, data.health), log: data.log, medIds: data.flowActs.filter(isMedAct).map((a) => a.id), restIds: data.flowActs.filter((a) => a.ring === 'rest').map((a) => a.id), monday: week.monday, sunday: week.sunday }) : null);
   const hw = $derived(data && week ? weekHfv(hfvTable(data.hfvRows), week.monday, shiftDay(week.monday, 6)) : null);
   let whereOpen = $state(false);
   const open = $derived(src && week?.isSunday ? cardOpen(weekClose(buildWeek({ ...src, forecast: null, monday: week.monday, today }).days, week.monday, today)) : { n: 0, titles: [] });
@@ -106,11 +106,13 @@
           <span>{tn(dots.of, 'Active on {n} of {m} day.', 'Active on {n} of {m} days.', { n: dots.active, m: dots.of })}</span>
         </p>
       {/if}
-      {#if stand?.outdoor || stand?.med}
+      {#if stand?.outdoor || stand?.med || stand?.rest}
         <p class="ln" data-wk-stand>
           {#if stand.outdoor}<span data-wk-stand-out>{tn(stand.outdoor.of, 'Outdoors on {n} of {m} day', 'Outdoors on {n} of {m} days', { n: stand.outdoor.days, m: stand.outdoor.of })}</span>{/if}
           {#if stand.outdoor && stand.med}{' · '}{/if}
           {#if stand.med}<span data-wk-stand-med>{tn(stand.med.days, 'Meditation on {n} day', 'Meditation on {n} days')}</span>{/if}
+          {#if (stand.outdoor || stand.med) && stand.rest}{' · '}{/if}
+          {#if stand.rest}<span data-wk-stand-rest>{tn(stand.rest.days, 'Rest on {n} day', 'Rest on {n} days')}</span>{/if}
         </p>
       {/if}
       {#if hw}

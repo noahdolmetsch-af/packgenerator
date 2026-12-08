@@ -6,6 +6,7 @@
  * Pure parts tested in tests/werkzeugkasten.test.js.
  */
 import { localDay } from '../localday.js';
+import { postTimed } from '../route/oneatatime.js';
 
 export const RATES_KEY = 'tools.rates'; // db.meta: a cache of this device, not in the backup
 export const RATE_URLS = ['https://api.frankfurter.dev/v1/latest?base=CHF', 'https://api.frankfurter.app/latest?from=CHF'];
@@ -43,12 +44,14 @@ export const round2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 export const fresh = (saved, today = localDay()) => !!saved?.rates && saved.day === today;
 
 /** The rates of today: the kept ones, or fetched (once a day). → { day, date, rates, at } or the old ones / null. */
-export async function loadRates(db, { doFetch = (...a) => fetch(...a), online = globalThis.navigator?.onLine !== false, today = localDay() } = {}) {
+/** Each address gets this long (ms) to answer (Ausfall-Test 07.12.2026: a rate service that never answered kept «Lade Kurse …» on the page for good). */
+export const RATE_MS = 8000;
+export async function loadRates(db, { doFetch = (...a) => fetch(...a), online = globalThis.navigator?.onLine !== false, today = localDay(), rateMs = RATE_MS } = {}) {
   const saved = (await db.meta.get(RATES_KEY).catch(() => null))?.value ?? null;
   if (fresh(saved, today) || !online) return saved;
   for (const url of RATE_URLS) {
     try {
-      const res = await doFetch(url, { cache: 'no-store' });
+      const res = await postTimed(doFetch, url, { cache: 'no-store' }, rateMs);
       if (!res.ok) continue;
       const j = await res.json();
       if (!j?.rates || typeof j.rates !== 'object') continue;

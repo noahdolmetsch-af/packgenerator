@@ -12,6 +12,7 @@ import { start, table, day } from './lib.js';
 import { flowSeeded, putWall } from '../wall-fixture.js';
 import { put } from '../aktiv-fixture.js';
 import { settle } from '../settle.js';
+import { seedAll, ziele } from '../ziele-data.js';
 import { mondayOf, addDays, first, minsOf, zahlenWaechter } from './zahlen-lib.js';
 
 /** Bekannte, noch offene Widersprüche: Schlüssel → Grund (und wer ihn behebt). Leer = alles muss stimmen. */
@@ -256,5 +257,43 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   same('ueblich-vier-wochen', 'HFV «üblich» heute gegen «Letzte 4 Wochen» in Auswerten', { 'Auswerten «Letzte 4 Wochen»': ausw.vier, 'Heute «üblich»': heute.ueblich });
   same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
   same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
+  expect(errors).toEqual([]);
+});
+
+test('Zahlen-Waechter: Ziele im Blick zaehlt jedes Ziel einmal, und Kopfzahl, Streifen und Zeilen gehen auf', async ({ page, context }, info) => {
+  // Noah-Daten, Fund B5 (07.12.2026): «22 von 32 Zielen» bei 14 sichtbaren gruenen Zeilen, und dieselbe Sportart zweimal mit gegensaetzlichem Urteil
+  // (die Sportart selbst «Etwas dahinter», ihr Wochenziel «Auf Kurs»). Die erfundenen Daten haben Yoga als Sportart mit eigenem Ziel UND als Wochenziel.
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  await seedAll(page, ziele());
+  await page.goto('./#/flow/ziele');
+  await settle(page);
+  const seite = page.locator('[data-ziele-seite]');
+  await expect(seite.locator('[data-ziele-satz]')).toBeVisible({ timeout: 30_000 });
+  const kopf = (txt) => {
+    const m = txt.match(/(\d+) von (\d+) Zielen/) ?? txt.match(/Alle (\d+) Ziele/);
+    return m ? { n: Number(m[1]), m: Number(m[2] ?? m[1]) } : { n: NaN, m: NaN };
+  };
+  const read = {};
+  read.satz = await textOf(page, '[data-ziele-seite] [data-ziele-satz]', /Ziel/);
+  read.streifen = await page.locator('[data-ziele-segmente] i').count();
+  // alle Zeilen der Zeitraeume Heute, Woche, Termin, Jahr (auch die in der zugeklappten Zeile) mit ihrem Urteil
+  const zeilen = await page.evaluate(() =>
+    ['today', 'week', 'until', 'year'].flatMap((h) => [...document.querySelectorAll(`[data-ziele-abschnitt="${h}"] [data-ziel]`)].map((e) => ({ id: e.dataset.ziel, state: e.dataset.state }))),
+  );
+  const gezaehlt = zeilen.filter((z) => ['ok', 'behind', 'done'].includes(z.state));
+  const k = kopf(read.satz);
+  same('ziele-kopf-streifen', 'Ziele im Blick: Zahl im Satz, Streifen und Zeilen', { 'Zeilen (alle Zeitraeume, auch zugeklappte)': gezaehlt.length, 'Satz «… von m Zielen»': k.m, 'Streifen': read.streifen });
+  same('ziele-kopf-auf-kurs', 'Ziele im Blick: wie viele auf Kurs', { 'Zeilen ohne «Etwas dahinter»': gezaehlt.filter((z) => z.state !== 'behind').length, 'Satz «n von …»': k.n });
+  // eine Sportart mit eigenem Wochenziel steht nur einmal da (Yoga von Hand gezaehlt: das Wochenziel; die Sportart faellt weg)
+  const yoga = zeilen.filter((z) => z.id.endsWith(':yoga')).map((z) => z.id);
+  same('ziele-eine-sportart', 'Ziele im Blick: Yoga steht einmal da', { 'Zeilen mit «yoga» (von Hand: 1)': 1, 'gefunden': yoga.length });
+  const doppelt = zeilen.map((z) => z.id.replace(/^weekgoal:/, '')).filter((id, i, all) => all.indexOf(id) !== i);
+  same('ziele-keine-doppelten', 'Ziele im Blick: kein Ziel zweimal', { 'doppelte Kennungen': 0, 'gefunden': doppelt.length });
+  // dieselbe Zahl auf Heute
+  await page.goto('./#/');
+  const karte = await textOf(page, '[data-ziele-karte] [data-ziele-satz]', /Ziel/);
+  const h = kopf(karte);
+  same('ziele-heute-seite', 'Ziele im Blick: Satz auf der Seite und auf Heute', { 'Seite': `${k.n}/${k.m}`, 'Karte auf Heute': `${h.n}/${h.m}` });
   expect(errors).toEqual([]);
 });

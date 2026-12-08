@@ -342,6 +342,13 @@ describe('the app: cache, fallback, settings', () => {
     expect(r.data.forecast.map((d) => d.day)).toEqual(['2026-10-20', '2026-10-21']);
     expect(r.data.forecastKept).toBe(true);
   });
+  it('a server that never answers: after the time the sources are asked directly (Ausfall-Test 07.12.2026)', async () => {
+    const net = fakeNet();
+    const fetcher = (u) => (u === LAKE_URL ? new Promise(() => {}) : net(u));
+    const r = await fetchLake({ fetcher, now: NOW, serverMs: 30 });
+    expect(r.via).toBe('direct');
+    expect(r.data.now.water).toBe(17);
+  });
   it('a wrong server answer counts as no answer', async () => {
     const r = await fetchLake({ fetcher: async (u) => (u === LAKE_URL ? ok({ hello: 1 }) : fakeNet()(u)), now: NOW });
     expect(r.via).toBe('direct');
