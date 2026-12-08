@@ -35,6 +35,8 @@ export const MIN_DIFF = 0.8;
 
 /** The day score: «Wie zufrieden mit dem Tag» (1–10), else the mean of mood and grins. */
 export const SCORE_QIDS = ['erreicht.zufrieden', 'spass.stimmung', 'spass.grinser'];
+/** The questions that «Was mir gut tut» reads (the list of antworten/nutzung.js: «Where your answers are used»; tests/antworten.test.js checks it against this file). */
+export const WOHL_QIDS = [...SCORE_QIDS, 'natur.draussen', 'freunde.zeit', 'freunde.verbunden', 'achtsamkeit.moment', 'erholung.schlaf', 'spass.gelacht', 'erreicht.ziel', 'koerper.essen', 'koerper.bildschirm', 'erholung.kaffee', 'freunde.allein', 'ziele.umplanen'];
 
 /**
  * The facts of a day. label: English key for t(); src: where it comes from (for #259).
