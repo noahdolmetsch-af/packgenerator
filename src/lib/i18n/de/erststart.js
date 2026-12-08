@@ -10,7 +10,8 @@ export default {
   'Gravel bike (example)': 'Gravelbike (Beispiel)',
   'Jura loop (example)': 'Jura-Runde (Beispiel)',
   // das Fenster (ein Fenster, Noah 23.11.2026 «1-5a»)
-  'Plan and pack your bike trips, tick off your training and keep bikes and gear in order. Your data stays on this device.': 'Plant und packt deine Velotouren, hakt dein Training ab und hält Velos und Material in Ordnung. Deine Daten bleiben auf diesem Gerät.',
+  'No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride and when your chain wants oil. Everything stays with you.': 'Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst und wann deine Kette Öl will. Alles bleibt bei dir.',
+  'No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride, what you need and when your chain wants oil. And with every ride, every night and every answer it gets to know you better, until it notices what does you good before you notice it yourself. And everything stays with you.': 'Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.',
   'Here you can': 'Hier kannst du',
   'What brings you here? Tap what fits:': 'Wofür kommst du? Tippe, was passt:',
   'Made-up examples for what you picked. You can change or delete all of it.': 'Erfundene Beispiele zu dem, was du gewählt hast. Du kannst alles ändern oder löschen.',
