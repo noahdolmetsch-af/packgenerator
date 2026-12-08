@@ -221,3 +221,23 @@ test('Fitbit workout: the pulse chart can be tapped, marks the highest value, sh
   await expect(page.getByText('Nur zum Ansehen')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('Fitbit workout: quiet facts under the numbers, the night before and the cardio fitness (Noah 08.12.2026 «Daten 3a 4a»)', async ({ page, context }) => {
+  const data = () => ({
+    healthDays: [
+      { date: addDays(TODAY, -30), exercises: [], vo2max: 41 },
+      { date: DAY, exercises: [gym], restingHr: 52, hrvMs: 48.4, sleep: { asleepMin: 400 }, vo2max: 42.4, steps: 7000 },
+    ],
+    activities: [],
+  });
+  await open(page, context, { data });
+  await page.locator('[data-from-watch][data-activity]').first().click();
+  const f = page.locator('[data-section="facts"]');
+  await expect(f.locator('[data-fakt="vorher"]')).toContainText('Schlaf 6 h 40');
+  await expect(f.locator('[data-fakt="vorher"]')).toContainText('HRV 48');
+  await expect(f.locator('[data-fakt="vorher"]')).toContainText('Ruhepuls 52');
+  await expect(f.locator('[data-fakt="fitness"]')).toContainText('Kardio-Fitness');
+  await expect(f.locator('[data-fakt="fitness"]')).toContainText('42.4');
+  await expect(f.locator('[data-fakt="fitness"]')).toContainText('vor 4 Wochen 41');
+  await expect(f.locator('[data-fakt="anstieg"]')).toHaveCount(0);
+});

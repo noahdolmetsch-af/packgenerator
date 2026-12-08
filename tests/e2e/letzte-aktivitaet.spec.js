@@ -305,3 +305,11 @@ test('Heute: the card says «Fast geschafft» when today brought the goal of the
   await expect(line.locator('[data-letzte-rueckmeldung-link]')).toHaveAttribute('href', /#\/flow\//);
   await shot(page, info, 'heute-fast-geschafft', '[data-letzte-rueckmeldung]');
 });
+
+test('Activity page: a long ride shows the rise of the pulse towards the end in one quiet line (Noah 08.12.2026 «Daten 1a»)', async ({ page }) => {
+  await start(page);
+  await page.goto('./#/flow/training/a/3001');
+  await ready(page);
+  // 3001 has two equally hard halves of 48 minutes: Ø 134 then Ø 140
+  await expect(page.locator('[data-fakt="anstieg"]')).toContainText('Der Puls stieg gegen Ende um 4 % (Ø 134 → 140)');
+});
