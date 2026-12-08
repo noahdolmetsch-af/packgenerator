@@ -9,10 +9,11 @@
   import { headlineText, levelText, gasText, titleOf } from './words.js';
   import { t } from '../i18n.svelte.js';
 
-  let { items = [], level = null, acts = [], compact = false } = $props();
+  // gasOhne: ids of goals that never become an offer here (Heute leaves out «Draussen» while the line of «Für heute» says it, Noah 07.12.2026)
+  let { items = [], level = null, acts = [], compact = false, gasOhne = [] } = $props();
   const h = $derived(headline(items));
   const segs = $derived(segments(items));
-  const gas = $derived(gasOffers(items, { level }));
+  const gas = $derived(gasOffers(gasOhne.length ? items.filter((i) => !gasOhne.includes(i.id)) : items, { level }));
   const sentence = $derived(compact ? '' : levelText(level));
 </script>
 

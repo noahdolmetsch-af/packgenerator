@@ -3,6 +3,7 @@
  * never texts; this file says what each code is called. The tables hold the English texts, the page passes them
  * through t(); the German is in src/lib/i18n/de/wochenplan.js. Pure; tested in tests/wochenplan-seite.test.js.
  */
+import { dauer } from '../dauer.js';
 
 /** The name of a unit (goal types and the units the planner adds on its own). */
 export const UNIT_NAME = {
@@ -117,10 +118,7 @@ export function timeChoices(current) {
 }
 
 /** Minutes as H:MM, e.g. 1:20 or 0:10 (Noah «2a» 04.12.2026: one way to write hours on Training › Woche; «Std» stands after it in the text). */
-export const hmOf = (mins) => {
-  const m = Math.max(0, Math.round(Number(mins) || 0));
-  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-};
+export const hmOf = (mins) => dauer(mins); // Noah «2a» 07.12.2026: «7 h 05» / «34 min», one writing for all durations (src/lib/dauer.js)
 
 /** A length as the page writes it: always H:MM with «Std» (the text '{h} h|plan'), never «45 min» or «1.7 h». */
 export function lengthOf(mins) {

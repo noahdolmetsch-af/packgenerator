@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../dauer.js';
   /**
    * «Ziele im Blick», Stufe 2 (Noah 05.12.2026 «2c»): the window behind a tapped goal (ChartSheet, like every chart of the app). The line of the goal, the history
    * (the year month by month against the plan, the weeks against the goal of the week, or the days of a challenge), «going on like this» and, only when the pace
@@ -16,7 +17,7 @@
   const H = $derived(item.history ?? null);
   const monthName = (i) => new Date(Date.UTC(2026, i, 15)).toLocaleDateString(locale(), { month: 'short', timeZone: 'UTC' });
   const monthLong = (i) => new Date(Date.UTC(2026, i, 15)).toLocaleDateString(locale(), { month: 'long', timeZone: 'UTC' });
-  const hours = (v) => t('{n} h|ziele', { n: num(v) });
+  const hours = (v) => t('{n} h|ziele', { n: dauer(v * 60) });
   const fmt = (v) => (v == null ? '–' : amount(item.unit, v));
 
   // the year: twelve months, what you did, the straight line of the plan, and the pace carried on

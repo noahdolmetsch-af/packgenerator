@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { buildGraph, coreOf, specsFor, routesOf, pagesOf } from '../scripts/ci-map.mjs';
+import { buildGraph, coreOf, specsFor, routesOf, pagesOf, directSpecs, pagesReaching } from '../scripts/ci-map.mjs';
 
 // A tiny fictional app: main (core) → App → eager helper; pages Gear and Pack are loaded later.
 const FILES = {
@@ -110,3 +110,24 @@ describe('ci-map: the real app', () => {
     expect(without.length).toBeLessThan(15);
   });
 });
+
+describe('ci-map: the nearest specs of a changed file (Noah «1a» 07.12.2026)', () => {
+  it('directSpecs: only the specs that import the file themselves, not the specs of the page addresses', () => {
+    expect(directSpecs(['src/lib/gear/sizes.js'], graph, core)).toEqual(['tests/e2e/direct.spec.js']);
+    // the page spec gear.spec.js opens #/gear, but does not import the file: it is a neighbour, not a direct spec
+    expect(specsFor(['src/lib/gear/sizes.js'], graph, core)).toContain('tests/e2e/gear.spec.js');
+    expect(directSpecs(['src/lib/gear/sizes.js'], graph, core)).not.toContain('tests/e2e/gear.spec.js');
+  });
+  it('directSpecs: a start file, a new file and a file without a spec add nothing, and never fail', () => {
+    expect(directSpecs(['src/lib/shared.js'], graph, core)).toEqual([]);
+    expect(directSpecs(['src/lib/new.js'], graph, core)).toEqual([]);
+    expect(directSpecs(['src/lib/lonely.js'], graph, core)).toEqual([]);
+  });
+  it('pagesReaching: the pages that load a file, straight or through other files', () => {
+    expect(pagesReaching(['src/lib/gear/Row.svelte'], graph)).toEqual(['src/pages/Gear.svelte']);
+    expect(pagesReaching(['src/lib/gear/sizes.js'], graph)).toEqual(['src/pages/Gear.svelte', 'src/pages/Pack.svelte']);
+    expect(pagesReaching(['src/lib/lonely.js'], graph)).toEqual([]);
+    expect(pagesReaching(['src/lib/new.js'], graph)).toEqual([]);
+  });
+});
+

@@ -7,12 +7,13 @@
   import { t } from '../i18n.svelte.js';
   import { helpHere } from '../pageinfo/here.svelte.js';
   import { fitSteps } from '../nav/wege.svelte.js'; // «Wege»: the path starts with the place and tab of the map of the app
-  import { backCrumbsOf } from '../nav/herkunft.svelte.js';
+  import { backOriginOf } from '../nav/herkunft.svelte.js';
   import PfadZeile from '../nav/PfadZeile.svelte'; // the one path line of the app (Test «App aus einem Guss» F1)
 
   let { crumbs = [], here = '' } = $props();
-  // Durchklick-Fund 3: a one-step path names where you came from (zurueck.js)
-  const steps = $derived(backCrumbsOf(fitSteps(helpHere.route, crumbs, here)));
+  // the path shows the fixed place; where you came from stands apart in front of it (zurueck.js, Noah «1a 2a 3a 4a» 07.12.2026)
+  const steps = $derived(fitSteps(helpHere.route, crumbs, here));
+  const origin = $derived(backOriginOf(steps));
 </script>
 
-<PfadZeile {steps} {here} cls="crumbs back" label={t('Path')} />
+<PfadZeile {steps} back={origin} {here} cls="crumbs back" label={t('Path')} />

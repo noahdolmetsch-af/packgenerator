@@ -69,7 +69,7 @@ test('Rückblick: the year of one sport against the year before, where it comes 
   const units = Number((await pg.locator('[data-sr-units]').innerText()).replace(/\D/g, ''));
   expect(units).toBeGreaterThan(30);
   await expect(pg.locator('[data-sr-totals]')).toContainText(T('Year before'));
-  await expect(pg.locator('[data-sr-avg]')).toContainText(/\d:\d\d h/);
+  await expect(pg.locator('[data-sr-avg]')).toContainText(/\d+ h( \d\d)?|\d+ min/);
   await expect(pg.locator('[data-sr-km]')).toContainText('km');
   await expect(pg.locator('[data-chart="sportrueckblick"] [data-plot]')).toHaveAttribute('data-n', '12');
   await expect(pg.locator('[data-sr-from]')).toContainText(T('Strava'));

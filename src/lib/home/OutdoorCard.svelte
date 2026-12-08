@@ -30,6 +30,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
+  import { heute } from './heute/kontext.js';
   import OutdoorOffer from '../remindlearn/OutdoorOffer.svelte'; // Lern-Paket Stufe 3: the reminder learns when you go out
 
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute */
@@ -61,6 +62,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   const offer = $derived(!!d && !live && offerOpen(rec, today));
   const name = $derived(!live ? '' : live.name === 'Outdoors' ? t('Outdoors') : live.name);
   const over = $derived(st?.phase === 'over');
+  // «Jede Sache nur einmal» (Noah 07.12.2026): on Heute the minutes of today, the day «n of N» and the days in a row stand in the line of the card «Für heute» (with +30 min);
+  // this card then keeps the course (dots, days reached, the verdict) and the ways to add minutes. Other pages that show this card keep every line.
+  const hh = heute();
+  const lean = $derived(!!hh?.draussenInZeile && st?.phase === 'running');
   const late = $derived(st?.phase === 'running' && !st.today.done && new Date().getHours() >= 16);
   const light = $derived(st?.phase === 'running' && d.place ? lightLine(d.place, today, st.today.left) : null);
   const totalMin = $derived(live && over ? allMin(live, d.acts, today) : 0);
@@ -197,16 +202,18 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     <span class="mt">
       <span id="oc-h" class="hd">
         {name}
-        {#if st.phase === 'running'}<span class="no">· {t('Day {n} of {total}', { n: st.dayNo, total: st.total })}</span>
+        {#if st.phase === 'running'}{#if !lean}<span class="no">· {t('Day {n} of {total}', { n: st.dayNo, total: st.total })}</span>{/if}
         {:else if st.phase === 'soon'}<span class="no">· {t('starts on {day}', { day: new Date(`${live.from}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) })}</span>
         {:else}<span class="no">· {t('over')}</span>{/if}
       </span>
       {#if st.phase === 'running'}
-        <span class="now" data-outdoor-now>
-          {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: st.today.goal })}
-          {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
-        </span>
-        {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
+        {#if !lean}
+          <span class="now" data-outdoor-now>
+            {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: st.today.goal })}
+            {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
+          </span>
+          {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
+        {/if}
         {#if st.today.light}<small data-outdoor-light>{t('Today {n} min are enough.', { n: st.today.goal })} <button type="button" class="btn btn-link sm" onclick={fullGoal} data-outdoor-light-off>{t('Full goal again')}</button></small>{/if}
       {:else if over}
         <span class="now" data-outdoor-over>{t('{n} of {total} days reached', { n: st.doneN, total: st.total })} · {hmText(totalMin)}</span>
@@ -215,7 +222,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     <button type="button" class="pen" aria-label={t('Change the challenge')} title={t('Change the challenge')} onclick={openSheet} data-outdoor-change><Pencil size={16} aria-hidden="true" /></button>
 
     {#if st.phase === 'running'}
-      <span class="bar" role="img" aria-label={t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}><i style:width="{Math.min(100, Math.round((st.today.total / st.today.goal) * 100))}%"></i></span>
+      {#if !lean}<span class="bar" role="img" aria-label={t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}><i style:width="{Math.min(100, Math.round((st.today.total / st.today.goal) * 100))}%"></i></span>{/if}
       {#if canTick}
         <button type="button" class="btn tick" class:hi={!ticked} aria-pressed={ticked} onclick={tick} data-outdoor-tick><Check size={16} aria-hidden="true" />{ticked ? t('Ticked · take back') : t('Tick off|habit')}</button>
       {/if}
@@ -235,9 +242,9 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
       {#each st.days as g (g.day)}<i class={g.state} title={g.state === 'todo' ? dayWord(g.day) : `${dayWord(g.day)} · ${t('{n} min', { n: g.min ?? 0 })}`}></i>{/each}
     </span>
     <small class="sum">
-      {tn(st.doneN, '{n} day reached', '{n} days reached')} · {t('{n} missed', { n: st.missed })}{#if st.streak > 1}{' · '}{tn(st.streak, '{n} day in a row', '{n} days in a row')}{/if} · {t('until {day}', { day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
+      {tn(st.doneN, '{n} day reached', '{n} days reached')} · {t('{n} missed', { n: st.missed })}{#if st.streak > 1 && !lean}{' · '}{tn(st.streak, '{n} day in a row', '{n} days in a row')}{/if} · {t('until {day}', { day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
     </small>
-    {#if kurs}<KursZeile state={kurs.state} text={kursText} small={kursSmall} data-outdoor-kurs />{/if}
+    {#if kurs}<KursZeile state={kurs.state} text={lean ? '' : kursText} small={kursSmall} data-outdoor-kurs />{/if}
     {#if ended}
       <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name: live.name }) : t('The time of «{name}» is over. What you reached stays.', { name: live.name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
     {/if}

@@ -129,7 +129,7 @@ test('b) Logbuch: all trips newest first, filter by year and area, a tap opens t
   await expect(rows.first()).toContainText('Abendrunde Hügel');
   await expect(rows.first()).toContainText('42 km');
   await expect(rows.first()).toContainText('780 Hm');
-  await expect(rows.first()).toContainText('2:58 h');
+  await expect(rows.first()).toContainText('2 h 58');
   await expect(rows.first()).toContainText('trocken');
   await expect(rows.first()).toContainText('9–14°');
   const herbst = rows.filter({ hasText: 'Herbsttour Hochland' });

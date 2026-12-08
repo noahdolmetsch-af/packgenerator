@@ -1,7 +1,7 @@
 // Bereich: Touren
 // Design-Refresh P1 «Zurück, Schritte, Weiter-Leiste» (G7, Noah 11.10.2026 23:10 «Runde 1 alles ★
 // und G1–G12 freigegeben»; 12.10.2026 «10 Pakete»): a trip page is light: «‹ Touren» above the name, the
-// four steps with a number, and the next step in a bar at the bottom («Schritt 1 von 4 · Zurück zu Touren ·
+// four steps with a number, and the next step in a bar at the bottom («Schritt 1 von 5 · Zurück zu Touren ·
 // Weiter zu …»). On a phone the bar sits above the five places.
 import { test, expect } from '@playwright/test';
 import { STEP_BAR as BAR } from '../../src/lib/stepbar.js'; // Schrittleiste (Noah 26.10.2026 «1b», changed on purpose): the bar's short names
@@ -65,7 +65,14 @@ test('a trip page: light head with «‹ Touren», numbered steps, the next step
     // at the very bottom of the window, next to the sidebar
     expect(Math.abs(box.y + box.height - vh)).toBeLessThan(2);
     expect(box.x).toBeGreaterThanOrEqual(250);
-    await expect(bar.locator('.step')).toHaveText(T('Step {n} of {m}', { n: 1, m: 4 }));
+    await expect(bar.locator('.step')).toHaveText(T('Step {n} of {m}', { n: 1, m: 5 }));
+    // «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026): the sidebar shows the way back, the tour and its five steps
+    const side = page.locator('.side [data-side-tour]');
+    await expect(side.locator('[data-side-tour-back]')).toHaveText(T('All trips'));
+    await expect(side.locator('[data-side-tour-name]')).toHaveText(trip.title);
+    await expect(side.locator('[data-side-step]')).toHaveCount(5);
+    await expect(side.locator('[data-side-step="plan"]')).toHaveAttribute('aria-current', 'page');
+    await expect(side.locator('[data-side-step="analysis"]')).toHaveText(T(BAR.analysis));
     await expect(bar.getByRole('link', { name: T('Back to Trips') })).toBeVisible();
     // the main button is the last thing on the right
     const main = await bar.locator('.btn.hi').boundingBox();

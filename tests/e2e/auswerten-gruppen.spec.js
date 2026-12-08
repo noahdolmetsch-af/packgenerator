@@ -36,7 +36,7 @@ test('AG-1 Auswerten has four tabs (Heute, Woche, Verlauf, Erreicht), the other 
   await expect(chips.locator('a[data-sub]')).toHaveText([/./, /./, /./, /Erkenntnisse/]);
   await page.goto('./#/flow/milestones');
   await expect(chips.locator('a[data-sub]')).toHaveCount(6); // Erreicht: Meilensteine, Challenges, Gipfelbuch, Neuland, Jahr, Heatmap
-  await expect(chips.locator('a[data-sub]')).toHaveText([/Meilensteine/, /Challenges/, /Gipfel/, /Neuland/, /Jahr/, /Heatmap/]);
+  await expect(chips.locator('a[data-sub]')).toHaveText([/Erreicht/, /Challenges/, /Gipfel/, /Neuland/, /Jahr/, /Heatmap/]);
   await page.goto('./#/auswerten/verlauf');
   await expect(chips.locator('a[data-sub]')).toHaveCount(10); // Verlauf: Verlauf, Form, Körperwerte, Erkenntnisse, Gewicht, Was mir gut tut, Wi gaht's, Was die App über dich weiss (Datenfluss Schritt 3, PR 2067), Ideen, Eigenes Diagramm
   await expect(chips.locator('a[data-sub="weiss"]')).toHaveCount(1);

@@ -67,7 +67,7 @@ async function fits(page, where) {
   expect(sw, `${where}: no sideways scroll`).toBeLessThanOrEqual(w);
 }
 
-test('Aktivität: the link, six tiles, rename, the editor, a suggestion, an idea', async ({ page, context }) => {
+test('Aktivität: the link, six tiles, rename, the editor, a suggestion, an idea', async ({ page, context }, info) => {
   const errors = await open(page, context, '#/flow');
   const main = page.locator('main');
   // «Aktiv neu» (Noah 22.10.2026 «4a»): «Aktivität» is a page of «Meine Sportarten» (its button «Vorschläge und Ideen»)
@@ -106,7 +106,9 @@ test('Aktivität: the link, six tiles, rename, the editor, a suggestion, an idea
   // a tile without its own page opens the editor (H29a), and its back link leads here again
   await main.locator('[data-tile="yoga"]').click(); // Design-Refresh P8: the tile itself is the link
   await expect(page).toHaveURL(/#\/flow\/edit\/yoga\?from=activity$/);
-  await expect(tabs.getByRole('link', { name: T('My sports|tab'), exact: true })).toHaveAttribute('aria-current', 'page');
+  // «Menü klarer machen» (Noah «1a 2a 3a 4a» 07.12.2026, Punkt 3): a page below a chip has the path line; the row of chips drops on a phone (the sidebar of a computer keeps its lit entry)
+  if (info.project.name === 'phone') await expect(page.locator('nav.psubs')).toHaveCount(0);
+  else await expect(tabs.getByRole('link', { name: T('My sports|tab'), exact: true })).toHaveAttribute('aria-current', 'page');
   await main.locator('a[href="#/flow/activity"]:not(.ptabs a)').filter({ visible: true }).first().click(); // the editor's own back link (Design-Refresh P8: the crumb; «Abbrechen» leads there too)
   await expect(page).toHaveURL(/#\/flow\/activity$/);
 
@@ -172,7 +174,7 @@ test('Meilensteine: a fictional history counts, stars stay, filter, own numbers,
   await expect.poll(() => count(page, 'flowStars')).toBeGreaterThan(2);
 
   // A2, filtered to Meditation (Noah 3a: «Meditation» everywhere, «Kissenzeit» before): Täglich 12 days in a row, next star 3 at 14 (86 %) is «soon»
-  await expect(main.getByRole('heading', { level: 1, name: T('Milestones') })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: T('Reached|tab') })).toBeVisible();
   await expect(main.locator('.chips a[aria-current="page"]')).toHaveText(T('All'));
   await main.locator('.chips').getByRole('link', { name: 'Meditation' }).click();
   await expect(page).toHaveURL(/act=meditation/);

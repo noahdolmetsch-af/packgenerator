@@ -55,6 +55,9 @@ test('a sample plan goes into the week plan and out again', async ({ page, conte
   const race = day(70);
   await page.getByRole('button', { name: DE['Back from the race day'], exact: true }).click();
   await page.locator('[data-plan-date]').fill(race);
+  // 07.12.2026 «Der Plan kennt deine Form»: 70 days are fewer weeks than the 12 of the plan, so the plan squeezes into the weeks left
+  // (tests/e2e/trainingsplaene-form.spec.js); this test is about the template, where the weeks already past fall away
+  await page.locator('[data-plan-form]').getByRole('button', { name: DE['The template'], exact: true }).click();
   // Klick-Rundgang A03 (changed on purpose): weeks already past are only counted; the list starts this week
   const pastLine = page.locator('[data-weeks-past]');
   const past = (await pastLine.count()) ? Number((await pastLine.textContent()).match(/\d+/)[0]) : 0;

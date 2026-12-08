@@ -56,7 +56,7 @@ const messen = (page, max) =>
       zeilen: main.querySelectorAll('[data-seiteninhalt-line]').length,
       karten: main.querySelectorAll('section[data-intro]').length,
       absaetze,
-      weiter: main.querySelectorAll('[data-weiter]').length,
+      weiter: main.querySelectorAll('[data-weiter], [data-verbindung]').length,
       links,
       buttons,
     };

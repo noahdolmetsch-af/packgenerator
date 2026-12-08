@@ -9,7 +9,8 @@
   import BarChart from '../charts/BarChart.svelte';
   import { hoursMin } from '../charts/exact.js';
   import { weekTotals, placeOf } from './hakenzahlen.js';
-  import { hmm } from '../training.js';
+  import {  } from '../training.js';
+  import { dauerSek } from '../dauer.js';
   import { hakenSpan } from './haken-zeitraum.svelte.js';
   import { addDays } from '../flow.js';
   import { dnum } from './words.js';
@@ -28,7 +29,7 @@
     const h = m / 60;
     return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
   };
-  const hm = (m) => hmm(m * 60); // hours and minutes in one notation (2:36), as in the Wochenrückblick (Noah 05.12.2026, Paket 4)
+  const hm = (m) => dauerSek(m * 60); // hours and minutes in one notation (2:36), as in the Wochenrückblick (Noah 05.12.2026, Paket 4)
   const few = $derived(weeks.length <= 14);
   const monthOf = (key) => Number(addDays(key, 3).slice(5, 7)); // a week belongs to the month of its Thursday
 
@@ -86,9 +87,9 @@
     <p class="det" data-wp-none>{t('No movement in these weeks yet. Tick a sport on Active or connect Strava, and this chart fills itself.')} <a href="#/flow">{t('To Active')}</a></p>
   {:else}
     <ul class="kpis" data-wp-kpis>
-      <li><b class="num" data-wp-cur>{hm(res.cur)} h</b><small>{t('This week so far ({a})', { a: upto })}</small></li>
-      <li><b class="num">{hm(res.prevSame)} h</b><small>{t('Last week at the same point')}</small></li>
-      <li><b class="num" data-wp-prev>{hm(res.prev)} h</b><small>{res.prev2 > 0 ? t('Whole last week (the week before: {h} h)', { h: hm(res.prev2) }) : t('Whole last week')}</small></li>
+      <li><b class="num" data-wp-cur>{hm(res.cur)}</b><small>{t('This week so far ({a})', { a: upto })}</small></li>
+      <li><b class="num">{hm(res.prevSame)}</b><small>{t('Last week at the same point')}</small></li>
+      <li><b class="num" data-wp-prev>{hm(res.prev)}</b><small>{res.prev2 > 0 ? t('Whole last week (the week before: {h} h)', { h: hm(res.prev2) }) : t('Whole last week')}</small></li>
     </ul>
     <BarChart id="wochenpensum" {initial} {cols} {readout} {table} unit="h" steps={null} goal={res.mean != null ? { v: res.mean / 60 } : null} label={t('Hours of movement per week: {list}', { list: aria })} hint={t('Point at a bar for its numbers.')} />
     {#if hasEstimate || res.mean != null}
@@ -97,7 +98,7 @@
           <li><i style:background={MEASURED}></i>{t('measured')}</li>
           <li><i style:background={ESTIMATED}></i>{t('estimated with the usual duration («ca.»)')}</li>
         {/if}
-        {#if res.mean != null}<li data-wp-mean><i class="dash"></i>{t('mean of 12 weeks')}: {hm(res.mean)} h</li>{/if}
+        {#if res.mean != null}<li data-wp-mean><i class="dash"></i>{t('mean of 12 weeks')}: {hm(res.mean)}</li>{/if}
       </ul>
     {/if}
     <p class="lead" data-wp-sentence><b>{lead}</b> {running}</p>

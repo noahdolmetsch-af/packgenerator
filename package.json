@@ -14,7 +14,7 @@
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "read-excel-file": "^9.3.20",
     "svelte": "^5.60.2",
     "vite": "^8.4.1",
@@ -36,7 +36,7 @@
     "html-to-image": "^1.11.13",
     "leaflet": "1.9.4",
     "lottie-web": "5.13.0",
-    "maplibre-gl": "6.20.0",
+    "maplibre-gl": "6.21.0",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "qrcode-generator": "^2.0.4",

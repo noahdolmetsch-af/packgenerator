@@ -3,8 +3,6 @@
   "bekannt": [
     "hfv-anteil",
     "meilenstein-stunden",
-    "schlaf-minuten",
-    "touren-bewertet-tourenbuch",
-    "touren-warten-tourenbuch"
+    "schlaf-minuten"
   ]
 }

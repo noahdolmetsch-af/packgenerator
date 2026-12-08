@@ -28,6 +28,7 @@
   import BodySheet from './BodySheet.svelte';
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
+  import { heute } from './heute/kontext.js';
 
   let { today } = $props();
 
@@ -43,6 +44,9 @@
     }),
   );
   const od = $derived($odq ?? null);
+  // «Jede Sache nur einmal» (Noah 07.12.2026): the minutes of today stand in the line of the card «Für heute»; the field comes back when that line is not on Heute (the hint about the daylight still reads `od`)
+  const hh = heute();
+  const odField = $derived(!!od && !hh?.draussenInZeile);
   // the one quiet hint line (Noah 23.11.2026 «1-4a», point 3): pulse, then week load, then daylight; «Not today» hides one for the day
   const setq = liveQuery(() => db.settings.bulkGet([MARKER_KEY, SETTINGS_KEY, HOME_PLACE, NO_KEY, HFV_KEY]));
   let minute = $state(Date.now());
@@ -150,7 +154,7 @@
     </div>
   {/snippet}
   {#snippet extras()}
-    {#if od}
+    {#if odField}
       <div data-body="outdoor" class="fld">
         <dt>{t('Outdoors')}</dt>
         <dd class="v"><a class="va" href="#/flow" data-body-go="outdoor"><b class="num">{od.total}</b></a><small>min</small></dd>
@@ -216,7 +220,6 @@
     </p>
   {/if}
   <FitbitStand again={!showHint} />
-  <p class="note">{t('Only to look at: a small arrow says that a value is lower or higher than usual, never good or bad.')}</p>
 </section>
 <BodySheet bind:open={sheet} {today} />
 
@@ -316,7 +319,6 @@
   }
   .vals dt,
   .yd,
-  .note,
   .empty {
     color: var(--ink-3);
     font-size: var(--fs-small);
@@ -452,8 +454,5 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-  }
-  .note {
-    margin-top: auto;
   }
 </style>
