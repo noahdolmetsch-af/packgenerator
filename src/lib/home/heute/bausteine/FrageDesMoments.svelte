@@ -1,4 +1,8 @@
 <script module>
+  import { order as hakenOrder } from './AbhakenOben.svelte';
+  import { momentPart } from '../../../abfragen/kern.js';
+  import { stampOf } from '../../../abfragen.js';
+  import { phone } from '../../../media.svelte.js';
   // «Frage des Moments» (Noah 30.11.2026 «1-5a», Thread «Wie geht's-Fragen täglich sichtbar machen»): ONE question at a time, straight on Heute,
   // answered with one tap and saved at once: morning sleep and battery, evening mood and satisfaction (rules in lib/abfragen/kern.js).
   // The window of the round stays («Weitere Fragen»). Everything is a suggestion: «Heute nicht» puts the questions away for today.
@@ -6,6 +10,9 @@
   // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026): above «Letzte Aktivität» (order 2), so it is never pushed down by that card
   export const order = 1;
   export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
+  // «Frage am Abend unter Heute abhaken» (Noah «4a» 08.12.2026, impeccable-Test Heute): in the evening on a phone «Heute abhaken» stands first (the
+  // question was pushing it from 450 to 757 px); the question follows right under it. The morning question and the computer stay as they were.
+  export const orderOf = (h) => (phone.matches && momentPart(stampOf(h.now)) === 'evening' ? hakenOrder + 0.5 : order);
 </script>
 
 <script>
@@ -14,14 +21,14 @@
   import { db } from '../../../db.js';
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
   import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
-  import { answerRow, stampOf, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
-  import { momentOf, momentPart, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
+  import { answerRow, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
+  import { momentOf, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
   import { askText } from '../../../abfragen/words.js';
   import { REMIND_KEY, PUSH_RECORD, offerOf, declined } from '../../../abfragen/erinnerung.js';
   import { addDays } from '../../../flow.js';
   import { t, tn, num } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
-  import { phone } from '../../../media.svelte.js';
+  import { placesOf, PLACES } from '../../../antworten/nutzung.js'; // Noah «3a» 08.12.2026: after the answers, one sentence says where they count
 
   const h = heute();
   const today = $derived(h.today);
@@ -44,6 +51,7 @@
   const done = $derived(m ? m.items.filter((x) => x.done && x.q.id !== changing) : []);
   const yesterday = (qid) => lastAnswer((data?.answers ?? []).filter((a) => a.day === addDays(today, -1)), qid)?.value ?? null;
   const valueText = (x) => (Number.isInteger(x.value) ? String(x.value) : num(x.value));
+  const where = $derived([...new Set(done.flatMap((x) => placesOf(x.q)))].slice(0, 2).map((k) => t(PLACES[k].name)).join(' · '));
   const lineOf = (x) => (x.usual ? t('{name} {v} · your usual {u}', { name: t(SHORT[x.q.id]), v: valueText(x), u: num(x.usual.mean) }) : t('{name} {v}', { name: t(SHORT[x.q.id]), v: valueText(x) }));
 
   // «Sofort sehen, was die Antwort bringt» (Teil C): after an answer one quiet line says which link of «Zusammenhänge» your answers
@@ -182,7 +190,7 @@
       </div>
     {/if}
     {#if !cur}
-      <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}</p>
+      <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}{#if where}{' '}<a class="wo" href="#/me/weiss" data-moment-wohin>{t('Counts in {places}', { places: where })}</a>{/if}</p>
     {/if}
     {#if !thin && (!cur || changing)}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </section>
@@ -320,5 +328,11 @@
     margin: 0;
     color: var(--ink);
     font: 600 var(--fs-sub) / 1.35 var(--font-body);
+  }
+  .thx .wo {
+    display: block;
+    color: var(--ink-2);
+    font-weight: 400;
+    font-size: var(--fs-small);
   }
 </style>

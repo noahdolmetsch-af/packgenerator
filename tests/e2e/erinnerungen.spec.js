@@ -103,7 +103,7 @@ test('ER1 2a: «Nein danke» does not ask again for that activity', async ({ pag
 test('PL2/PL3: add a to-do in Merken, tick it off, take it back', async ({ page, context }) => {
   const errors = await open(page, context, '#/calendar');
   const main = page.locator('main');
-  await main.getByRole('button', { name: T('Add a to-do') }).click();
+  await main.locator('[data-quick-more]').click();
   const dlg = page.locator('dialog.todo');
   await expect(dlg).toBeVisible();
   await dlg.getByRole('button', { name: T('Save') }).click();

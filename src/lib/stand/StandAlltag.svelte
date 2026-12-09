@@ -31,7 +31,7 @@
   const dayLong = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' });
   const dayShort = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'numeric' });
   const tiles = $derived.by(() => {
-    if (!s) return [];
+    if (!s || !s.any) return [];
     const first = s.running
       ? { value: num(s.streak), unit: tn(s.streak, 'day|stand', 'days|stand'), label: t('in a row outdoors'), href: '#/flow/challenges', tone: s.streak ? 'good' : '' }
       : { value: '–', label: t('no outdoor challenge running'), href: '#/flow/challenges' };
@@ -62,6 +62,7 @@
       <MonthBars {cols} mark={today} first={t('Day')} unit="min" steps={MINUTE_STEPS} id="stand-alltag" label={t('Minutes outdoors per day, the last 14 days')} height={90} />
     </StandZahlen>
   {:else}
-    <StandZahlen area="alltag" name={t('Everyday life')} {tiles} foot={t('No outdoor challenge is running. You can start «Outdoors» on Today or under Challenges.')} />
+    <!-- the first number already says «no outdoor challenge running» and leads to the challenges: no second sentence -->
+    <StandZahlen area="alltag" name={t('Everyday life')} {tiles} />
   {/if}
 {/if}

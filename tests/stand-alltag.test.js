@@ -56,7 +56,14 @@ describe('Stand in Zahlen: Alltag', () => {
 
   it('is calm without data: zeros and no chart days', () => {
     const s = alltagStand({ today: TODAY });
-    expect(s).toEqual({ running: false, streak: 0, doneToday: false, days: [], shop: 0, deadline: null });
+    expect(s).toEqual({ running: false, streak: 0, doneToday: false, days: [], shop: 0, deadline: null, any: false });
+  });
+
+  it('says there is something to show only when one of the three numbers has a value', () => {
+    expect(alltagStand({ shop: { items: [{ done: true }] }, today: TODAY }).any).toBe(false);
+    expect(alltagStand({ shop: { items: [{ done: false }] }, today: TODAY }).any).toBe(true);
+    expect(alltagStand({ contracts: [{ id: 'a', name: 'x', end: '2026-12-31', renew: 0, notice: 1 }], today: TODAY }).any).toBe(true);
+    expect(alltagStand({ rec: rec(), activities: [walk('2026-11-24', 100)], today: TODAY }).any).toBe(true);
   });
 
   it('keeps the three numbers together', () => {

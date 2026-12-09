@@ -31,6 +31,7 @@
   import { health } from '../health/client.svelte.js';
   import { liteAll } from '../actlite.js';
   import { readAll } from '../sharedread.js';
+  import { heute } from './heute/kontext.js';
 
   let { today, rides = [], isnew = false } = $props();
   const q = $derived(flowQuery(today));
@@ -67,10 +68,24 @@
   const planOf = (day) => plan?.days.find((d) => d.day === day) ?? null;
   // Noah 04.11.2026 «2a»: «Today by the plan» shows what is still open; what you did stands in «Active today» and in the
   // day lines above, so it does not stand a third time here
+  // «Tour nur einmal» (Noah «3a» 08.12.2026, impeccable Heute): while the card «My tour» names the tour, it does not stand here again, as «Heute laut Plan» and as «Morgen:»;
+  // only how many tours there are, with a link (the other places of Heute that named it say the same)
+  const hh = heute(); // read once while the card is made (a context); the card also stands alone in tests
+  const tourOnce = $derived(!!hh?.tourOnce);
+  const isTour = (e) => String(e.id).startsWith('trip:');
+  const toursOf = (list) => new Set(list.filter(isTour).map((e) => e.id.split(':')[1])).size;
   const todayAll = $derived(planOf(today)?.entries ?? []);
-  const todayPlan = $derived(todayAll.filter((e) => !e.done));
+  const todayOpen = $derived(todayAll.filter((e) => !e.done));
+  const todayPlan = $derived(tourOnce ? todayOpen.filter((e) => !isTour(e)) : todayOpen);
   const tomorrow = $derived(shiftDay(today, 1));
-  const tomorrowPlan = $derived(planOf(tomorrow)?.entries ?? []);
+  const tomorrowAll = $derived(planOf(tomorrow)?.entries ?? []);
+  const tomorrowPlan = $derived(tourOnce ? tomorrowAll.filter((e) => !isTour(e)) : tomorrowAll);
+  const todayTours = $derived(tourOnce ? toursOf(todayOpen) : 0);
+  const toursLine = $derived(
+    tourOnce
+      ? [todayTours ? tn(todayTours, '{n} tour today', '{n} tours today') : '', toursOf(tomorrowAll) ? tn(toursOf(tomorrowAll), '{n} tour tomorrow', '{n} tours tomorrow') : ''].filter(Boolean).join(' · ')
+      : '',
+  );
   const hasPlan = $derived(!!plan?.days.some((d) => d.entries.length));
   // Noah 19.10.2026 «1a»: the active zone minutes of this week from Fitbit (healthDays) in the same line
   const azmQ = $derived(liveQuery(() => db.healthDays.where('date').aboveOrEqual(addDays(today, -7)).toArray()));
@@ -86,7 +101,7 @@
   <TileHead icon={Activity} id="wk-h" title={t('This week')} {isnew} info="tile.week" />
   <!-- UI-Test T4: «0 Tage aktiv» beside measured Fitbit minutes read like a contradiction: an empty week
        says nothing is entered yet, and what Fitbit measured -->
-  <p class="sub" data-week-sub>{n ? tn(n, '{n} day active', '{n} days active') : t('Nothing entered yet')}{#if !n && azm.any}{' · '}{t('Fitbit measured {n} active zone min', { n: num(azm.sum) })}{/if}</p>
+  <p class="sub" data-week-sub>{n ? tn(n, '{n} day in motion', '{n} days in motion') : t('Nothing entered yet')}{#if !n && azm.any}{' · '}{t('Fitbit measured {n} active zone min', { n: num(azm.sum) })}{/if}</p>
   <ol class="days">
     {#each days as d (d.day)}
       <li class:now={d.day === today} class:future={d.future} data-day={d.day}>
@@ -111,7 +126,8 @@
       {#if todayPlan.length}
         <div class="ens">{#each todayPlan.slice(0, 4) as e (e.id)}<Entry {e} />{/each}</div>
         {#if todayPlan.length > 4}<small>{t('and {n} more', { n: todayPlan.length - 4 })}</small>{/if}
-      {:else}<small>{todayAll.length ? t('Everything in today\'s plan is done.') : t('Nothing planned today.')}</small>{/if}
+      {:else if !todayTours}<small>{todayAll.length ? t('Everything in today\'s plan is done.') : t('Nothing planned today.')}</small>{/if}
+      {#if toursLine}<a class="tours" href="#/trips" data-week-tours>{toursLine}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
     </div>
     {#if tomorrowPlan.length}<p class="tmr" data-tomorrow>{t('Tomorrow: {list}', { list: tomorrowPlan.slice(0, 3).map((e) => `${titleOf(e)}${e.time ? ` ${e.time}` : ''}`).join(' · ') })}</p>{/if}
   {/if}
@@ -190,6 +206,17 @@
     color: var(--ink);
     font-weight: 500;
     font-size: var(--fs-small);
+  }
+  .tours {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 2px;
+    min-height: var(--tap);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .vals {
     display: flex;

@@ -81,7 +81,6 @@
 </script>
 
 <div class="bikes">
-  <Abschnitte sections={SECTIONS_BIKES} />
   <!-- Design-Refresh P7: «Velos» heads the bike page only; every sub-page (folder, care, import, workshop,
        equipment, compare) has its own path back and title (VeloHead). -->
   <!-- Impeccable Runde 2 (Setup 1): Setup has its own head «‹ Velo › {bike} › Setup» too -->
@@ -92,6 +91,8 @@
       <a class="eqlink" href="#/equipment" data-equipment-link>{t('Equipment|place')}<ChevronRight size={16} aria-hidden="true" /></a>
       <!-- N1 «Neue Leiste» (Noah 20.10.2026 «2a»): Material belongs to Velos; on a phone it shares this slot -->
       <a class="eqlink" href="#/gear" data-gear-link>{t('Gear|place')}<ChevronRight size={16} aria-hidden="true" /></a>
+      <!-- «Abschnitte» (Noah «d» 08.12.2026): a calm line in the head, right of «Material ›»; it scrolls away with the page and takes no row of its own (Handy-Dichte) -->
+      <Abschnitte sections={SECTIONS_BIKES} inline />
     </header>
   {/if}
   {#if route.sheet && route.bike}

@@ -55,6 +55,7 @@
   import { saveAnswers, deleteAnswer } from '../abdb.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import UndoToast from './UndoToast.svelte';
+  import UndDanach from '../antworten/UndDanach.svelte'; // Noah «1a» 08.12.2026: «Und danach?» from the answers
   // SN2x: the whole Rückblick
   import Group from './Group.svelte';
   import TourMap from './TourMap.svelte';
@@ -659,6 +660,7 @@
               </div>
             {/if}
           </section>
+          {#if day == null}<UndDanach start={trip.startDate} end={tripEnd(trip) ?? trip.startDate} today={localDay()} />{/if}
           <!-- Noah 21.10.2026: the Fitbit values around the trip (sleep and resting heart rate the night before, the recovery after) -->
           {#if fit}
             <div class="fitbit has" data-fitbit-trip>

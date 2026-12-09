@@ -90,7 +90,7 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await expect(card.locator('[data-letzte-values]')).toContainText('680');
   await expect(card.locator('[data-letzte-values]')).toContainText('138');
   await expect(card.locator('[data-zones]')).toHaveAttribute('aria-label', /Z1 10 Min, Z2 30 Min, Z3 15 Min, Z4 5 Min, Z5 1 Min/);
-  await expect(card).toContainText('Die meiste Zeit in Zone 2 Grundlage');
+  await expect(card).toContainText(/Z2 \d+ Min \(\d+ %\)/);
   await expect(card.locator('[data-letzte-list]')).toHaveAttribute('href', '#/flow/training?view=list');
   // the tile «Strava» (under «Mehr») no longer draws the activity a second time: it keeps the fetch and the way to the Strava page
   const tile = page.locator('[data-section="strava"]');
@@ -133,7 +133,8 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await expect(zt.locator('li[data-zone="2"]')).toContainText('Grundlage');
   await expect(zt.locator('li[data-zone="2"]')).toContainText('115–134 Schläge');
   await expect(zt.locator('li[data-zone="2"]')).toContainText('30 Min');
-  await expect(zt).toContainText('Grundlage (Z1–Z2) 66 % · intensiv (Z4–Z5) 10 %');
+  await expect(zt.locator('li[data-zone="2"]')).toContainText('49 %');
+  await expect(zt).toContainText('Locker (Z1–Z2) 65 % · Tempo (Z3) 25 % · Hart (Z4–Z5) 10 %');
   await expect(page.locator('[data-section="curve"] svg')).toBeVisible();
   const same = page.locator('[data-section="same-route"]');
   await expect(same.locator('li')).toHaveCount(2);

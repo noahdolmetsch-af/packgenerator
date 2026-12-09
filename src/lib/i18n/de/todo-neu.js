@@ -1,7 +1,7 @@
 // To-dos und Notizen verbessern (Noah 05.11.2026 «F1–F3, N1–N3 alle»): Eingabe-Zeile, Datum in Alltagssprache,
 // Wischen und Sortieren, Schritte, «Gehört zu», eine Suche für To-dos und Notizen.
 export default {
-  'New to-do … e.g. «oil the chain tomorrow 6 pm»': 'Neues To-do … z. B. «Kette ölen morgen 18 Uhr»',
+  'New to-do …': 'Neues To-do …',
   'More …': 'Mehr …',
   'Found in the words, tap to leave out:': 'In den Worten gefunden, tippen zum Weglassen:',
   'Search to-dos and notes': 'To-dos und Notizen suchen',

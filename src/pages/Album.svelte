@@ -9,7 +9,6 @@
   import { Plus, Images, MapPin, CalendarDays } from '@lucide/svelte';
   import { db } from '../lib/db.js';
   import { KINDS, allPhotos, countKinds, ofKind, byMonth, byPlace, placesOf, newAlbumPhoto, albumPatch, sizeOf } from '../lib/album/fotos.js';
-  import { ALBUM_KEY, albumCfgOf } from '../lib/wohl.js';
   import { shrinkImage } from '../lib/photo.js';
   import { localDay } from '../lib/localday.js';
   import { askDelete, deleteWithUndo, saveFailed } from '../lib/ui/ask.js';
@@ -21,11 +20,10 @@
   import '../lib/ich/ich.css';
 
   const q = liveQuery(async () => {
-    const [photos, notes, trips, bikes, cfg] = await Promise.all([db.photos.toArray(), db.notes.toArray(), db.trips.toArray(), db.bikes.toArray(), db.settings.get(ALBUM_KEY)]);
-    return { list: allPhotos({ photos, notes, trips, bikes }), cfg: albumCfgOf(cfg?.value) };
+    const [photos, notes, trips, bikes] = await Promise.all([db.photos.toArray(), db.notes.toArray(), db.trips.toArray(), db.bikes.toArray()]);
+    return { list: allPhotos({ photos, notes, trips, bikes }) };
   });
   const list = $derived($q?.list ?? []);
-  const cfg = $derived($q?.cfg ?? { greet: true });
   const counts = $derived(countKinds(list));
 
   let kind = $state('all');
@@ -85,7 +83,6 @@
     const n = flat[openIdx + d];
     if (n) openId = n.id;
   };
-  const setGreet = (on) => db.settings.put({ key: ALBUM_KEY, value: { greet: on } }).catch(saveFailed);
 </script>
 
 <div class="ich-page fa" data-page="album">
@@ -124,7 +121,6 @@
               <button type="button" class="fa-tile" onclick={() => (openId = p.id)} aria-label={t('Open the photo {name}', { name: p.caption || p.place || p.day })} data-album-photo={p.kind}>
                 <img src={p.src} alt="" loading="lazy" />
                 <span class="fa-tag">{t(TAG[p.kind])}</span>
-                {#if p.kind === 'album' && !p.greet}<span class="fa-off">{t('not on Today')}</span>{/if}
                 <span class="fa-cap">{p.caption || p.place || ''}</span>
               </button>
             </li>
@@ -134,11 +130,7 @@
     {/each}
   {/if}
 
-  <section class="card fa-home" aria-labelledby="fa-home-h" data-album-home>
-    <h2 id="fa-home-h">{t('On Today')}</h2>
-    <label class="fa-sw"><input type="checkbox" checked={cfg.greet} onchange={(e) => setGreet(e.currentTarget.checked)} data-album-greet /><span><b>{t('A photo on Today')}</b><small>{t('One of your album photos, another one each time; switch single photos off in the photo window.')}</small></span></label>
-    <p class="fa-fine">{tn(counts.all, '{n} photo', '{n} photos')} · {mb(sizeOf(list))} MB · {t('only on this device, in the backup')}</p>
-  </section>
+<p class="fa-fine" data-album-home>{tn(counts.all, '{n} photo', '{n} photos')} · {mb(sizeOf(list))} MB · {t('only on this device, in the backup')}</p>
 </div>
 
 {#if open}
@@ -246,8 +238,7 @@
     object-fit: cover;
     display: block;
   }
-  .fa-tag,
-  .fa-off {
+  .fa-tag {
     position: absolute;
     top: 6px;
     padding: 2px 8px;
@@ -258,9 +249,6 @@
   }
   .fa-tag {
     left: 6px;
-  }
-  .fa-off {
-    right: 6px;
   }
   .fa-cap {
     position: absolute;
@@ -279,34 +267,7 @@
   .fa-cap:empty {
     display: none;
   }
-  .fa-home {
-    display: grid;
-    gap: 10px;
-    padding: 14px 16px;
-    margin-top: 8px;
-  }
-  .fa-home h2 {
-    margin: 0;
-    font-size: var(--fs-section); font-weight: 700;
-  }
-  .fa-sw {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    min-height: var(--tap);
-  }
-  .fa-sw input {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    margin-top: 2px;
-  }
-  .fa-sw span {
-    display: grid;
-    gap: 2px;
-  }
-  .fa-sw small {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
+  .fa-fine {
+    margin-top: 12px;
   }
 </style>

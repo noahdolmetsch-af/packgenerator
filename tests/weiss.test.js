@@ -74,7 +74,7 @@ describe('fuerHeuteLines: Hat gepasst', () => {
 
 describe('order and groups', () => {
   it('the groups come in the order of the page and every line id is unique', () => {
-    expect(GROUPS.map((g) => g.key)).toEqual(['usual', 'levers', 'fuerheute']);
+    expect(GROUPS.map((g) => g.key)).toEqual(['usual', 'levers', 'fuerheute', 'fahrten']);
     const all = allLines({ usual: usualLines(table(), TODAY, t), fuerheute: fuerHeuteLines('careful', [], TODAY, t) });
     expect(new Set(all.map((l) => l.id)).size).toBe(all.length);
     expect(all.at(-1).group).toBe('fuerheute');

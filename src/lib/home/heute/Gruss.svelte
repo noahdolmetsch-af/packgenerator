@@ -13,7 +13,8 @@
   import { openNew } from '../../nav.js';
   import { t, tn } from '../../i18n.svelte.js';
 
-  // «Starte hier» (Noah «1a» 07.12.2026): while the app is new, its card stands right under the greeting and the chips (a snippet of Home.svelte)
+  // «Starte hier» (Noah «1a» 07.12.2026): while the app is new, its card stands right under the greeting and the chips (a snippet of Home.svelte);
+  // whoever has done something lately sees «Letzte Aktivität» first (block order 2), «Starte hier» follows it
   let { first = null } = $props();
   const h = heute();
   let placeOpen = $state(false);
@@ -44,8 +45,7 @@
     </div>
   </div>
   <!-- the rows under the greeting are blocks of their own (./bausteine, place «gruss»): Favoriten, Heute abhaken, «Was ist neu», the sentence, the day's sentence, the idea -->
-  {@render first?.()}
-  <Bausteine slot="gruss" />
+  <Bausteine slot="gruss" mark={first} markAfter={2} />
 </section>
 
 <style>
@@ -102,7 +102,8 @@
       align-self: stretch;
     }
     /* «Letzte Aktivität» (Noah 06.12.2026): the newest thing done stands first, in the full width, right under the greeting */
-    .greet.solo > :global([data-letzte]) {
+    .greet.solo > :global([data-letzte]),
+    .greet.solo > :global([data-abschnitte-host]) {
       order: 0;
     }
     .greet.solo > :global(.fm) {

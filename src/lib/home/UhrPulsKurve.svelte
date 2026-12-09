@@ -39,7 +39,13 @@
       if (to > from) bands.push({ z: i + 1, y: y(to), h: Math.round((y(from) - y(to)) * 10) / 10 });
     }
     const runs = hl ? zoneRuns(pts, bounds, hl, endMin).map((r) => (r.length > 1 ? line(r) : `M${x(r[0][0])},${y(r[0][1])}l0.1,0`)) : [];
-    return { pts, maxT, lo, hi, fy, x, d: line(pts), cmpD: cmp.length > 1 ? line(cmp) : '', bands, runs, mid: Math.round((lo + hi) / 2) };
+    // the scale names where the zones change (Noah 08.12.2026 «wo liegen die Übergänge zwischen den Zonen bei welchem Puls»): the bounds inside the chart,
+    // plus the lowest and the highest value when they are not too close to one
+    const ty = (b) => Math.round((100 - fy(b) * 100) * 10) / 10;
+    const ticks = [];
+    for (const b of bounds) if (b > lo && b < hi) ticks.push({ v: b, top: ty(b), bound: true });
+    for (const v of [lo, hi]) if (!ticks.some((k) => Math.abs(k.top - ty(v)) < 14)) ticks.push({ v, top: ty(v), bound: false });
+    return { pts, maxT, lo, hi, fy, x, d: line(pts), cmpD: cmp.length > 1 ? line(cmp) : '', bands, runs, ticks };
   });
 
   const top = $derived(c ? peakOf(c.pts, endMin) : null);
@@ -100,7 +106,7 @@
       {/if}
     </p>
     <div class="row">
-      <div class="yax num" aria-hidden="true"><span>{c.hi}</span><span>{c.mid}</span><span>{c.lo}</span></div>
+      <div class="yax num" aria-hidden="true" data-pulsskala>{#each c.ticks as k (k.v)}<span class:bound={k.bound} class:lowest={k.v === c.lo} class:highest={k.v === c.hi} style:top="{k.top}%">{k.v}</span>{/each}</div>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
       <div
         class="plot"
@@ -166,13 +172,26 @@
     align-items: stretch;
   }
   .yax {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    position: relative;
     text-align: right;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
     line-height: 1;
+  }
+  .yax span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+  }
+  .yax span.lowest {
+    transform: translateY(-100%);
+  }
+  .yax span.highest {
+    transform: none;
+  }
+  .yax span.bound {
+    color: var(--ink);
+    font-weight: 600;
   }
   .plot {
     position: relative;

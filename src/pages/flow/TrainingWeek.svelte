@@ -692,7 +692,6 @@
 <div class="wk">
   <!-- «Eine Wochenansicht» (Noah 29.11.2026 «1-5a»): the week bar (arrows, «Kind: Normal ▾», «Adjust the plan») and ONE card «This week»; the rest of the
        old chip rows and the goal card moved into them (nothing is lost: the goal and the race stand in the card, the plan in «Adjust the plan») -->
-  <WeekBar title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
   <WeekStatus
     bind:open={detailsOpen}
     title={weekTitle}
@@ -701,7 +700,7 @@
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: dauerSek(nums.secs) }) : ''}
-    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} unit with a tick, watch or Strava', '{n} units with a tick, watch or Strava') : ''}
+    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
     handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
     {star}
@@ -709,6 +708,13 @@
     streak={inARow}
     race={nextRace ? { href: raceHref(nextRace.id), text: t('Your race: {name} · {when}', { name: nextRace.title, when: daysBetween(today, nextRace.startDate) === 0 ? t('today') : tn(daysBetween(today, nextRace.startDate), 'in {n} day', 'in {n} days') }) } : null}
   >
+    <!-- Noah «3a» 08.12.2026 (Test Woche): on a phone the week arrows stand in the head of the card and «Kind» / «Adjust the plan» under Planned and Done, not as two rows before the content -->
+    {#snippet head()}
+    <WeekBar part="nav" title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
+    {/snippet}
+    {#snippet actions()}
+    <WeekBar part="row" title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
+    {/snippet}
     <!-- «Auf Kurs?» (Noah 29.11.2026): stays visible in the card, not behind «Details» -->
     {#snippet kurs()}
     {#if kursWeek && !goalForm}
