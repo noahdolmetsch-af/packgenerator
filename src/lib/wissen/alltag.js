@@ -19,7 +19,7 @@ export default {
   'f.plantpass': 'Most plants die from too much water, not too little. Feel the soil a finger deep before you water.',
   'f.doubleinbox': 'Merge rather than delete: the second copy often has the one detail the first one lacks.',
   'f.mailcase': 'A clear name like «Repair rear wheel» finds the matter in a year; «Re: Your order» does not.',
-  'f.photoalbum': 'Choose a few photos that make you smile for Today; twenty at once is a wall, three are a greeting.',
+  'f.photoalbum': 'Keep a few photos that make you smile; the album holds them for the days you need them.',
   'f.friendask': 'Ask a concrete question: «Is the gravel on the second pass rideable?» gets better answers than «Any tips?».',
   'f.friendshelf': 'Note what you lend the moment you hand it over; memory loses the tent pump first.',
   'f.friendtemplate': 'Share the layout, not your list: names and amounts travel, your private entries stay home.',

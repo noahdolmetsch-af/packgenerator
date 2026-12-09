@@ -12,7 +12,7 @@ import { ready } from './settle.js';
 const T = (en) => DE[en] ?? en;
 const press = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.click());
 const SHOTS = process.env.SHOTS || '';
-const LINES = ['wo:mehr', 'wo:verlauf', 'wo:hinweise', 'wo:zeitraum'];
+const LINES = ['wo:mehr', 'wo:verlauf', 'wo:hinweise', 'wo:gefuehl', 'wo:zeitraum'];
 
 async function open(page, context, hash = './#/auswerten/woche') {
   const errors = [];

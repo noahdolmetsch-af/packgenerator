@@ -15,6 +15,7 @@ export const GROUPS = [
   { key: 'usual', name: 'Your usual' },
   { key: 'levers', name: 'What goes with your better days' },
   { key: 'fuerheute', name: 'What «For today» has learned' },
+  { key: 'fahrten', name: 'What your rides show' },
 ];
 
 const NAME = { hrv: 'HRV', rhr: 'resting pulse', sleep: 'sleep' };
@@ -82,6 +83,6 @@ export function fuerHeuteLines(mut, passt, today, t) {
 }
 
 /** All lines in the order of GROUPS; a group without lines is not in the result. */
-export function allLines({ usual = [], levers = [], fuerheute = [] } = {}) {
-  return [...usual, ...levers, ...fuerheute];
+export function allLines({ usual = [], levers = [], fuerheute = [], fahrten = [] } = {}) {
+  return [...usual, ...levers, ...fuerheute, ...fahrten];
 }
