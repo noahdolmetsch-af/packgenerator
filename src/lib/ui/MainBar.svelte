@@ -213,6 +213,11 @@
     .band :global(.btn.hi) {
       min-width: 0;
     }
+    /* Gipfelbuch Vorschläge 08.12.2026: the round-cornered «Verbessern» pill lies in the corner of the window (right 16 px, about 130 px wide)
+       and covered the main button; with the pill on, the button sits left of it. */
+    :global(html[data-improve-fab]) .mainbar {
+      padding-right: 168px;
+    }
   }
   @media (max-height: 500px) and (max-width: 719px) {
     .mainbar {

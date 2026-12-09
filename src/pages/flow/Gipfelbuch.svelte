@@ -46,9 +46,12 @@
   const views = $derived([{ key: 'list', name: t('List|view') }, { key: 'map', name: t('Map') }, { key: 'colls', name: t('Collections') }]);
   const setView = (k) => (k === 'map' ? (location.hash = '#/flow/gipfelbuch/karte') : (view = k));
 
-  const groups = $derived(yearGroups(book, sport));
-  const core = $derived(coreOf(book, year, sport));
   const counts = $derived(sportCounts(book));
+  // The filter only counts while its chip exists: a link from a sport page without places («?sport=ski») must not leave an
+  // invisible filter that turns the tiles to «0 places» while the chips say «All · 13» (Noah 08.12.2026).
+  const shown = $derived(sport && counts.some((c) => c.key === sport) ? sport : null);
+  const groups = $derived(yearGroups(book, shown));
+  const core = $derived(coreOf(book, year, shown));
   // the places of the catalogue (own chunk) are found on the rides once it has loaded
   let catalog = $state([]);
   $effect(() => {
@@ -154,8 +157,8 @@
   {#if data}
     {#if counts.length > 1 && view === 'list'}
       <nav class="chips" aria-label={t('Filter by sport')}>
-        <button type="button" class="chip" aria-pressed={!sport} onclick={() => (sport = null)}>{t('All')} · {rows.length}</button>
-        {#each counts as s (s.key)}<button type="button" class="chip" aria-pressed={sport === s.key} onclick={() => (sport = sport === s.key ? null : s.key)} data-gb-chip={s.key}>{t(s.name)} · {s.n}</button>{/each}
+        <button type="button" class="chip" aria-pressed={!shown} onclick={() => (sport = null)}>{t('All')} · {rows.length}</button>
+        {#each counts as s (s.key)}<button type="button" class="chip" aria-pressed={shown === s.key} onclick={() => (sport = shown === s.key ? null : s.key)} data-gb-chip={s.key}>{t(s.name)} · {s.n}</button>{/each}
       </nav>
     {/if}
 
@@ -245,7 +248,7 @@
           </aside>
         {/if}
       </div>
-      {#if next && (!sport || isVelo(sport))}
+      {#if next && (!shown || isVelo(shown))}
         <a class="line" href="#/flow/trophies?area=gipfelbuch" data-gb-next><i class="dot" aria-hidden="true"></i><span>{t('Next star: {n} passes by bike', { n: next.target })} · <span class="num">{t('{have} of {total}', { have: next.have, total: next.target })}</span></span><em>{t('Stars')} <ChevronRight size={16} aria-hidden="true" /></em></a>
       {/if}
     {/if}
