@@ -96,7 +96,7 @@ export default {
   'Photograph page by page or choose photos; check the corners, then «Save as PDF».': 'Fotografiere Seite für Seite oder wähle Fotos; prüfe die Ecken, dann «Als PDF speichern».',
   'Tap «Connect with Google» and allow the values.': 'Tippe «Mit Google verbinden» und erlaube die Werte.',
   // Wochenrückblick (W1–W6)
-  'Open Aktiv › Week and tap «Week in review», or Training › Look back.': 'Öffne Woche › Training › Heute abhaken und tippe «Wochenrückblick», oder Training › Rückblick.',
+  'Open Aktiv › Week and tap «Week in review», or Training › Look back.': 'Öffne Woche › Training › Heute abhaken und tippe «Wochenblick», oder Training › Rückblick.',
   'Read the five numbers, the strip Monday to Sunday and the highlights; ‹ › shows other weeks.': 'Lies die fünf Zahlen, den Streifen Montag bis Sonntag und die Höhepunkte; ‹ › zeigt andere Wochen.',
   'Switch on «On the phone» and allow notifications.': 'Schalte «Aufs Handy» ein und erlaube Benachrichtigungen.',
   'Open Trips › Dreams and write the name of a dream tour.': 'Öffne Touren › Träume und schreib den Namen einer Traumtour.',
