@@ -239,6 +239,9 @@ test('Wochenrückblick: recovery after one minute shows this week and the four w
   if (process.env.SHOTS) {
     await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
     await card.screenshot({ path: `${process.env.SHOTS}/erholung-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  expect(errors).toEqual([]);
+});
 
 test('Wochenrückblick: the zone card sums the week up in three parts that add up to 100 and marks zone 2 (Noah 08.12.2026)', async ({ page, context }, info) => {
   const errors = await open(page, context);
