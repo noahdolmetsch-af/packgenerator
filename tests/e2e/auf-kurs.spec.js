@@ -206,7 +206,7 @@ test('Ziel erreicht: the hours goal of the week and a challenge that is through 
   const ziel = page.locator('[data-outdoor-card] [data-outdoor-ziel]');
   await expect(ziel).toBeVisible({ timeout: 20000 });
   await expect(ziel).toContainText('Ziel erreicht');
-  await expect(ziel).toContainText('Jeder Tag von «Outdoors» hat gezählt');
+  await expect(ziel).toContainText('Jeder Tag von «Draussen» hat gezählt'); // the stored name «Outdoors» is the app's own name: it shows in the language of the app (OutdoorCard, since the Zeitsprung repair)
   await expect(ziel).not.toContainText('verpasst');
   await shot(page, info, 'AK7-ziel-erreicht-draussen');
   await expect(ziel.getByRole('button', { name: 'Nächstes Ziel wählen' })).toBeVisible();
