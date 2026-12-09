@@ -184,7 +184,7 @@
       </div>
     {/if}
     {#if !cur}
-      <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}{#if where} <a class="wo" href="#/me/weiss" data-moment-wohin>{t('Counts in {places}', { places: where })}</a>{/if}</p>
+      <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}{#if where}{' '}<a class="wo" href="#/me/weiss" data-moment-wohin>{t('Counts in {places}', { places: where })}</a>{/if}</p>
     {/if}
     {#if !thin && (!cur || changing)}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </section>
