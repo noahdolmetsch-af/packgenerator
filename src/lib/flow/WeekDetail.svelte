@@ -17,7 +17,7 @@
   import { weekCourse, COURSE, COURSE_WEEKS } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
   import { normAct } from '../flow.js';
-  import { isoWeek } from '../training.js';
+  import { isoWeek, planOf, PLAN_KEY } from '../training.js';
   import { dauerSek } from '../dauer.js';
   import { weekSources } from '../weeksources.js';
   import { localDay } from '../localday.js';
@@ -30,9 +30,10 @@
   const key = $derived(Object.hasOwn(COURSE, params.get('k') ?? '') ? params.get('k') : null);
 
   const q = liveQuery(async () => {
-    const [acts, health, log, flowActs, answers, checks, day, wt] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.flowLog.toArray(), db.flowActs.toArray(), db.abAnswers.where('qid').anyOf([SLEEP_Q, MOOD_Q]).toArray(), db.flowChecks.toArray(), loadDayData(db), db.settings.get(WEIGHT_KEY)]);
+    const [acts, health, log, flowActs, answers, checks, day, wt, plan] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.flowLog.toArray(), db.flowActs.toArray(), db.abAnswers.where('qid').anyOf([SLEEP_Q, MOOD_Q]).toArray(), db.flowChecks.toArray(), loadDayData(db), db.settings.get(WEIGHT_KEY), db.settings.get(PLAN_KEY)]);
     const more = await weekSources(db, today); // the shared week calculation (weekcalc.js)
-    return { ...more, acts, health, log, flowActs: flowActs.map(normAct), answers, checks, weather: day.weather, weightEntries: entriesOf(wt?.value) };
+    // `sessions`: the ticked sessions of the training plan count in the hours like on Training › Woche (training/wochenzahlen.js doneWeek)
+    return { ...more, acts, health, log, flowActs: flowActs.map(normAct), answers, checks, weather: day.weather, weightEntries: entriesOf(wt?.value), sessions: planOf(plan?.value) };
   });
   const course = $derived($q && key ? weekCourse(key, $q, monday, today, zones.bounds) : null);
 
@@ -64,7 +65,7 @@
     bikes: 'Km of the rides on the bike (Strava).',
     tmax: 'Mean of the daily highs at your home place; days without a value are left out.',
     rain: 'Sum of the rain at your home place; days without a value are left out.',
-    hours: 'Strava moving time plus the minutes you noted in Aktiv.',
+    hours: 'Your ticks with their minutes (a tick without minutes counts with the usual duration of its sport), Strava moving time, the workouts of the watch and the ticked sessions of your training plan, each session once. Without daily habits, the ride to work and trip days.',
     sleepFelt: 'Mean of your own sleep rating 1–10 on the days you answered.',
     streak: 'The longest run of days with training that ends in the week.',
     weight: 'The last weight of the days: your own entry, else the watch (Fitbit).',
@@ -89,7 +90,8 @@
     return num(v);
   };
   const max = $derived(Math.max(1, ...(course?.points ?? []).map((p) => p.value ?? 0)));
-  const head = $derived(course?.now == null ? t('No value for this week.') : course.usual == null ? t('This week {a}; there are no weeks before to compare with.', { a: fmt(course.now, course.unit) }) : t('This week {a}; the {n} weeks before had {b} on average.', { a: fmt(course.now, course.unit), n: COURSE_WEEKS - 1, b: fmt(course.usual, course.unit) }));
+  const head = $derived(course?.now == null ? t('No value for this week.') : course.usual == null ? t('This week {a}; there are no weeks before to compare with.', { a: fmt(course.now, course.unit) }) : course.part ? t('This week so far {a}; the {n} weeks before had {b} on average up to the same weekday.', { a: fmt(course.now, course.unit), n: COURSE_WEEKS - 1, b: fmt(course.usual, course.unit) }) : t('This week {a}; the {n} weeks before had {b} on average.', { a: fmt(course.now, course.unit), n: COURSE_WEEKS - 1, b: fmt(course.usual, course.unit) }));
+  const so = (p) => (p.hi && course?.part ? ` ${t('so far')}` : '');
   const wr = $derived(t('Wk {n}', { n: isoWeek(monday) }));
 </script>
 
@@ -109,13 +111,13 @@
   {:else}
     <section class="card wdc" data-wd={key}>
       <p class="say" data-wd-head>{head}</p>
-      <p class="cap">{wr} · {t('Every week counted for the same days as the shown week.')}</p>
-      <ul class="bars" role="img" aria-label={course.points.map((p) => `${t('Wk {n}', { n: p.kw })}: ${fmt(p.value, course.unit)}`).join(', ')}>
+      <p class="cap" data-wd-cap>{course.part ? t('{w} up to today, the weeks before as whole weeks (Monday to Sunday).', { w: wr }) : t('{w} · whole weeks, Monday to Sunday.', { w: wr })}</p>
+      <ul class="bars" role="img" aria-label={course.points.map((p) => `${t('Wk {n}', { n: p.kw })}: ${fmt(p.value, course.unit)}${so(p)}`).join(', ')}>
         {#each course.points as p (p.monday)}
           <li class:hi={p.hi} data-wd-week={p.monday}>
             <span class="bl">{t('Wk {n}', { n: p.kw })}</span>
             <span class="bt"><i style:width="{((p.value ?? 0) / max) * 100}%"></i></span>
-            <b class="num">{fmt(p.value, course.unit)}</b>
+            <b class="num">{fmt(p.value, course.unit)}{#if so(p)}<small class="so">{so(p)}</small>{/if}</b>
           </li>
         {/each}
       </ul>
@@ -127,7 +129,7 @@
         <thead><tr><th scope="col">{t('What')}</th><th scope="col">{t('Value')}</th></tr></thead>
         <tbody>
           {#each course.points as p (p.monday)}
-            <tr><th scope="row"><a href="#/auswerten/woche?w={p.monday}">{t('Wk {n}', { n: p.kw })}</a></th><td class="num">{fmt(p.value, course.unit)}</td></tr>
+            <tr><th scope="row"><a href="#/auswerten/woche?w={p.monday}">{t('Wk {n}', { n: p.kw })}</a></th><td class="num">{fmt(p.value, course.unit)}{so(p)}</td></tr>
           {/each}
         </tbody>
       </table>
@@ -211,6 +213,10 @@
   }
   .bars li.hi .bt i {
     background: var(--hi);
+  }
+  .so {
+    color: var(--ink-3);
+    font-weight: 500;
   }
   .tbl {
     width: 100%;
