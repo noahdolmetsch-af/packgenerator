@@ -1,6 +1,6 @@
 # Beobachtung unter Wochenblick
 
-PR #<Nummer> · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 3a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
+PR #2250 · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 3a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
 
 ## Was ist neu
 - Die Seiten «Beobachtung» (`#/flow/review/obs`) und «Verlauf und alle Zahlen» (`#/flow/review/tile`) gehören zu Auswerten › Wochenblick: der Ort «Auswerten» und der Chip «Wochenblick» leuchten, der Pfad heisst «Auswerten › Wochenblick › Beobachtung». Vorher stand «Woche › Beobachtung», «Woche» leuchtete und der Link zurück sprang nach Auswerten.
