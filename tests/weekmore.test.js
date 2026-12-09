@@ -36,6 +36,13 @@ describe('zones, bikes, weather', () => {
     expect(z.total).toBe(900);
     expect(zonesWeek([act('a', MON, { hist: null })], MON, SUN, DEFAULT_BOUNDS)).toBeNull();
   });
+  it('the week carries the numbers of the one place: percents add up to 100, the three parts and zone 2 (Noah 08.12.2026)', () => {
+    const z = zonesWeek([act('a', MON, { hrMax: 171 }), act('b', shiftDay(MON, 1), { hrMax: 158 })], MON, SUN, DEFAULT_BOUNDS).z;
+    expect(z.pct.reduce((s, x) => s + x, 0)).toBe(100);
+    expect(z.parts.locker + z.parts.tempo + z.parts.hart).toBe(100);
+    expect(z.max).toBe(171);
+    expect(z.z2.min).toBe(z.min[1]);
+  });
   it('km and rides per bike, biggest first; unknown gear is «without a bike»', () => {
     const rows = bikesWeek([act('a', MON), act('b', shiftDay(MON, 1), { km: 12.34 }), act('c', shiftDay(MON, 2), { gearId: null, km: 5 }), act('d', shiftDay(MON, 3), { kind: 'run', km: 9 })], MON, SUN, [{ id: 'b1', name: 'Gravel' }]);
     expect(rows).toEqual([{ id: 'b1', name: 'Gravel', km: 42.3, n: 2 }, { id: '', name: '', km: 5, n: 1 }]);
