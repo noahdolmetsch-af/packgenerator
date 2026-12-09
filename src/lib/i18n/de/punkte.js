@@ -5,7 +5,7 @@ export default {
   'Tours: {n} tour to pack soon': 'Touren: {n} Tour mit offener Packliste',
   'Tours: {n} tours to pack soon': 'Touren: {n} Touren mit offener Packliste',
   'Dot on Plan: ticks still open today': 'Punkt bei Plan: Haken heute noch offen',
-  'A small number on «Plan» in the menu while ticks are still open today. The same number as in «Tick off today».': 'Eine kleine Zahl bei «Plan» im Menü, solange heute noch Haken offen sind. Dieselbe Zahl wie in «Heute abhaken».',
+  'A small dot on «Plan» in the menu while ticks are still open today.': 'Ein kleiner Punkt bei «Plan» im Menü, solange heute noch Haken offen sind.',
   'Dot on Tours: packing list not full': 'Punkt bei Touren: Packliste nicht voll',
   'A small dot on «Tours» in the menu when a tour starts within 3 days and something is not packed yet.': 'Ein kleiner Punkt bei «Touren» im Menü, wenn eine Tour in den nächsten 3 Tagen startet und noch nicht alles gepackt ist.',
 };

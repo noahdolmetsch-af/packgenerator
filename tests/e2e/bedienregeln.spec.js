@@ -35,7 +35,9 @@ test('Ich shows the Inbox number; Darstellung has the full path', async ({ page,
   await page.goto('./#/');
   const me = page.getByRole('link', { name: T('Me, Inbox: {n} to sort', { n: 4 }) }).filter({ visible: true }).first();
   await expect(me).toBeVisible();
-  await expect(me.locator('[data-inbox-count]')).toHaveText('4');
+  // Noah 09.12.2026 «Jetzt weg (zahlen)»: the count lives in the label only, no number badge on the button
+  await expect(me.locator('[data-inbox-count]')).toHaveCount(0);
+  await expect(me).not.toContainText(/\d/);
   await page.goto('./#/me/look');
   await page.reload(); // after a step from Heute the first crumb names Heute («Zurück»); opened directly it names the place
   const path = page.locator('main').getByRole('navigation', { name: T('Path') });
