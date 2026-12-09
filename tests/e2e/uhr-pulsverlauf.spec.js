@@ -252,6 +252,11 @@ test('Fitbit workout: an outdoor ride only the watch knows says once, calmly, to
   await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|07:05|OUTDOOR_BIKE`)}`);
   await ready(page);
   await expect(page.locator('[data-edge-hint]')).toHaveText('Mit Brustgurt? Starte das nächste Mal den Edge.');
+  if (process.env.SHOTS) {
+    await page.locator('[data-edge-hint]').evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await page.locator('[data-edge-hint]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOTS}/brustgurt-${test.info().project.name === 'phone' ? 390 : 1440}.png` });
+  }
   // the gym workout gets none
   await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|18:05|WEIGHTS`)}`);
   await ready(page);
