@@ -11,6 +11,7 @@ export default {
     'Tap «Tick history»: Auswerten › Woche opens, the card «Tick history» is open and the page stands on it, with today ticked.',
   ],
   since: [],
+  ohneBild: 'The link sits in the message after a tick, which shows only for a few seconds after a tap; the picture tool opens pages without ticking. Test AN-3 (tests/e2e/abhaken-naechstes.spec.js) takes the screenshots.',
   de: {
     'From a tick straight to your tick history': 'Vom Haken direkt zum Haken-Verlauf',
     'After a tick the message has a second link «Tick history»: it opens Auswerten › Woche right at the card.': 'Nach dem Abhaken hat die Meldung einen zweiten Link «Haken-Verlauf»: er öffnet Auswerten › Woche direkt bei der Karte.',
