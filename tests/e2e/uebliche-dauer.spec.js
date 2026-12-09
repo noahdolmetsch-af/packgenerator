@@ -86,3 +86,43 @@ test('Noah\'s standard values: ice hockey 2 h, sauna 12 min, gym 1 h, tennis 1 h
   await expect(page.locator('[aria-labelledby="ed-usual"] [aria-pressed="true"]')).toHaveText(T('Standard {n} min').replace('{n}', '120'));
   expect(errors).toEqual([]);
 });
+
+test('the fold proposes the usual duration from the minutes you typed yourself and «Use» takes it, with Undo (Noah 09.12.2026)', async ({ page, context }, info) => {
+  const errors = await open(page, context, './#/flow/sports');
+  // five gym ticks with typed minutes (the middle is 40), one more from Strava that must not count; written the way the app does, then the page is read again
+  await page.evaluate(
+    (rows) =>
+      new Promise((res, rej) => {
+        const r = indexedDB.open('pack-generator');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const db = r.result;
+          const tx = db.transaction('flowLog', 'readwrite');
+          for (const row of rows) tx.objectStore('flowLog').put(row);
+          tx.oncomplete = () => (db.close(), res(true));
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+    [[1, 40], [2, 35], [3, 45], [4, 40], [5, 38]]
+      .map(([d, min]) => ({ id: `test_gymtick_${d}`, actId: 'gym', day: `2026-10-0${d}`, at: `2026-10-0${d}T18:00:00+02:00`, min }))
+      .concat([{ id: 'test_gymstrava', actId: 'gym', day: '2026-10-06', at: '2026-10-06T18:00:00+02:00', min: 5, via: 'strava' }]),
+  );
+  await page.reload();
+  await ready(page);
+  const fold = page.locator('[data-usual-list]');
+  await expect(fold.locator('summary')).toContainText('1 Vorschlag');
+  await fold.locator('summary').click();
+  const row = fold.locator('[data-usual="gym"]');
+  await expect(row.locator('[data-usual-suggest]')).toContainText('40 Min');
+  await expect(row.locator('[data-usual-min]')).toHaveAttribute('data-usual-min', '60');
+  await expect(fold.locator('[data-usual-suggest]')).toHaveCount(1);
+  if (SHOTS) {
+    await row.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await shot(page, info, 'dauer-vorschlag');
+    await row.evaluate((e) => e.style.removeProperty('outline'));
+  }
+  await press(row.locator('[data-usual-use]'), info);
+  await expect(row.locator('[data-usual-min]')).toHaveAttribute('data-usual-min', '40');
+  await expect(row.locator('[data-usual-suggest]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
