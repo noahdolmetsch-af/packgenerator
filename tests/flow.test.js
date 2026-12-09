@@ -43,6 +43,13 @@ describe('seasons (fixed months per sport)', () => {
     expect(halfEnds(A.hockey, T)).toBe('2027-03-31');
     expect(restsUntil(A.hockey, '2026-06-15')).toBe('2026-10-01');
   });
+  it('the winter half also starts on a real day in January to March (back over New Year)', () => {
+    for (const day of ['2027-01-02', '2027-02-14', '2027-03-15', '2027-03-31']) {
+      expect(halfSince(A.hockey, day)).toBe('2026-10-01');
+      expect(halfEnds(A.hockey, day)).toBe('2027-03-31');
+    }
+    expect(halfSince(A.hockey, '2026-12-08')).toBe('2026-10-01');
+  });
   it('a month tap moves it between summer and winter', () => {
     expect(toggleMonth([4, 5, 6], 5)).toEqual([4, 6]);
     expect(toggleMonth([4, 6], 5)).toEqual([4, 5, 6]);

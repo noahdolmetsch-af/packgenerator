@@ -95,7 +95,8 @@ export function activeGoals(act, day) {
 const monthStart = (day, k) => {
   const y = Number(day.slice(0, 4));
   const m = monthOf(day) - 1 + k;
-  return `${y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}-01`;
+  // «% 12» of a negative month stays negative in JavaScript: going back over New Year gave «2027--9-01» («Winter seit Invalid Date» from January on)
+  return `${y + Math.floor(m / 12)}-${String(((m % 12) + 12) % 12 + 1).padStart(2, '0')}-01`;
 };
 /** The day the activity counts again (first day of the next month with goals), null if never. */
 export function restsUntil(act, day) {
