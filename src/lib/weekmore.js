@@ -13,6 +13,7 @@
 import { shiftDay, zoneSecs, isoWeek } from './training.js';
 import { weekSums, weekEnd, dayValues, baseShare, trainStreak, SLEEP_Q } from './weekreview.js';
 import { isoWeek as weekKey } from './kmbook.js';
+import { pulsZahlen, sumSecs } from './flow/pulszahlen.js';
 
 export const NOTES_KEY = 'weeknotes';
 /** Weeks kept in the record of notes. */
@@ -146,16 +147,23 @@ export function sleepPhasesWeek(health = [], monday, upto) {
   return { deep: m('deepMin'), rem: m('remMin'), light: m('lightMin'), awake: m('awakeMin'), n: nights.length };
 }
 
-/** Seconds per heart rate zone Z1–Z5 over the activities of the days → { secs: [5], total } or null without heart rate data. */
+/**
+ * Seconds per heart rate zone Z1–Z5 over the activities of the days → { secs: [5], total, z } or null without heart rate data.
+ * `z` is the result of flow/pulszahlen.js (minutes and percent per zone, Z2, the three parts «Locker · Tempo · Hart», the highest pulse of the span).
+ */
 export function zonesWeek(acts = [], monday, upto, bounds) {
-  const secs = [0, 0, 0, 0, 0];
+  const list = [];
+  let max = null;
   for (const a of acts) {
     if (!a.day || a.day < monday || a.day > upto) continue;
     const z = zoneSecs(a.hist, bounds);
-    if (z) z.forEach((s, i) => (secs[i] += s));
+    if (!z) continue;
+    list.push(z);
+    if (Number.isFinite(a.hrMax) && a.hrMax > (max ?? 0)) max = a.hrMax;
   }
-  const total = secs.reduce((s, x) => s + x, 0);
-  return total ? { secs, total } : null;
+  const secs = sumSecs(list);
+  const total = secs ? secs.reduce((s, x) => s + x, 0) : 0;
+  return total ? { secs, total, z: pulsZahlen(secs, max) } : null;
 }
 
 /** Km and rides per bike → [{ id, name, km, n }] by km, biggest first; the Strava gear id names the bike (`gear`: [{ id, name }]). */

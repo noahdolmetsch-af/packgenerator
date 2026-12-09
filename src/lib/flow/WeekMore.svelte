@@ -16,6 +16,7 @@
   import { dayTable } from '../messwerte.js';
   import { normalOf, placeIn } from '../auswerten/normal.js';
   import { MIN_DAYS } from '../auswerten/woche.js';
+  import { partsLine, compactLine } from './pulszahlentext.js';
   import { bodyTiles, azmNormal, zonesWeek, bikesWeek, outdoorWeek, weightWeek, meditationWeek, tripsWeek, sleepPhasesWeek } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
   import { PAUSE_KEY, pausesOf } from '../weekrhythm.js';
@@ -68,7 +69,8 @@
   const diffText = (b) => (b.diff == null ? t('no week before') : b.diff === 0 ? '±0' : `${b.diff > 0 ? '+' : '−'}${val({ ...b }, Math.abs(b.diff)).replace('–', '0')}`);
   const wd = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
   const ZN = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
-  const pct = (s) => (zn ? Math.round((s / zn.total) * 100) : 0);
+  // the percents come from the one place (flow/pulszahlen.js) and always add up to 100; Z2 «Grundlage» is the one that counts most
+  const pct = (i) => zn?.z?.pct[i] ?? 0;
   const bike = (b) => b.name || t('Without a bike');
 </script>
 
@@ -166,9 +168,10 @@
         <h2 id="wr-zones">{t('Time in heart rate zones')}</h2>
         <ul class="zl">
           {#each zn.secs as s, i (i)}
-            <li data-zone={i + 1}><span class="l">{ZN[i]}</span><span class="bt"><i style:width="{pct(s)}%"></i></span><b class="num">{dauerSek(s)} · {pct(s)} %</b></li>
+            <li data-zone={i + 1} class:key={i === 1}><span class="l">{ZN[i]}</span><span class="bt"><i style:width="{pct(i)}%"></i></span><b class="num">{dauerSek(s)} · {pct(i)} %</b></li>
           {/each}
         </ul>
+        <p class="cap parts" data-zone-parts>{partsLine(zn.z, t)}<br />{compactLine(zn.z, t)}</p>
         <p class="cap">{t('From the activities of the week that have a heart rate. Your zones: Aktiv › Training.')}</p>
         <a class="tp-link more" href="#/flow/review/tile?k=zones&w={monday}" data-tile-detail="zones">{t('Course and all numbers')}</a>
       </section>
@@ -336,6 +339,12 @@
   }
   .zl li:has(.bn) {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .zl li.key .l {
+    font-weight: 700;
+  }
+  .parts {
+    color: var(--ink);
   }
   .bt {
     display: block;
