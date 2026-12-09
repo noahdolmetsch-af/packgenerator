@@ -13,7 +13,7 @@ export default {
   'Only the goal goes. Your ticks and rides stay.': 'Nur das Ziel geht. Deine Haken und Fahrten bleiben.',
   '«{name}» deleted.': '«{name}» gelöscht.',
   'All week goals reached.': 'Alle Wochenziele erreicht.',
-  'See the week in review': 'Wochenrückblick ansehen',
+  'See the week in review': 'Wochenblick ansehen',
   'Today is the last day of the week.': 'Heute ist der letzte Tag der Woche.',
   '{n} days left in this week.': 'Noch {n} Tage in dieser Woche.',
   'What': 'Was',
