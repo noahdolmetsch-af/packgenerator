@@ -1,6 +1,6 @@
 # Suche: das genaue Wort zuerst
 
-PR #<Nummer> · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 1a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
+PR #2252 · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 1a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
 
 ## Was ist neu
 - Unter den Seiten steht zuerst die, die so heisst wie das Suchwort, dann eine, die früher so hiess (`altenamen.js`, zum Beispiel «Plan anpassen» → Wochenplan), dann Namen, die mit dem Wort beginnen, dann Namen, die es enthalten, zuletzt Seiten, die es nur erwähnen (`searchAll` in `src/lib/search.js`). Vorher kam «Heute abhaken» vor «Training», und das Ergebnis hing von der Reihenfolge der Liste ab.
