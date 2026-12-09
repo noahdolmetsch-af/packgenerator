@@ -100,7 +100,7 @@ test('This week on Heute counts a Strava run without a tick as a day', async ({ 
   await putWall(page); // the wall with «Diese Woche» (and reloads)
   const week = page.locator('[data-section="week"]');
   await expect(week).toBeVisible();
-  await expect(week.locator('[data-week-sub]')).toContainText('1 Tag aktiv');
+  await expect(week.locator('[data-week-sub]')).toContainText('1 Tag in Bewegung');
   await expect(week.locator('[data-week-list]')).toContainText(T('Run|kind'));
   if (process.env.SHOTS) await week.screenshot({ path: `${process.env.SHOTS}/diese-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
 });
@@ -120,7 +120,7 @@ test('This week on Heute counts a workout of the watch as a day, like the plan c
   await putWall(page);
   const week = page.locator('[data-section="week"]');
   await expect(week).toBeVisible();
-  await expect(week.locator('[data-week-sub]')).toContainText('1 Tag aktiv');
+  await expect(week.locator('[data-week-sub]')).toContainText('1 Tag in Bewegung');
   await expect(week.locator('[data-week-sub]')).not.toContainText(T('Nothing entered yet'));
   await expect(week.locator('[data-week-list]')).toContainText('Tennis');
   await expect(week.locator('[data-week-list]')).not.toContainText('Gehen');

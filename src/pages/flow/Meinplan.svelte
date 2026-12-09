@@ -125,7 +125,7 @@
         <a class="btn btn-link sm" href="#/flow/wochenplan" data-mp-change>{t('Change the plan')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="btn btn-link sm" href="#/flow/training" data-mp-goal-edit>{m.goal ? t('Change the goal') : t('Set a goal')}<ChevronRight size={16} aria-hidden="true" /></a>
       </div>
-      <p class="hs" data-mp-explain>{t('Done: every unit with a tick, watch or Strava, once each. Planned: plan, TrainingPeaks and dates.')}</p>
+      <p class="hs" data-mp-explain>{t('Done: every movement unit with a tick, watch or Strava, once each, without everyday and meditation. Planned: plan, TrainingPeaks and dates.')}</p>
       <ul class="kpis" data-mp-kpis>
         <li><b class="num" data-mp-kw>{t('Week {n}|mp', { n: m.kw })}</b><small>{t('Calendar week')}</small></li>
         <li><b class="num" data-mp-hours>{stdOf(m.week.doneMins)}</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: dauer(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
