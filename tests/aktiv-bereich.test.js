@@ -27,6 +27,13 @@ describe('the places', () => {
     expect(placeOf('flow', '#/flow')).toBe('week');
     expect(placeOf('flow', '#/flow/form')).toBe('analysis');
   });
+  it('Beobachtung and Wochen-Detail sit under Auswerten › Wochenblick (Noah «3a» 09.12.2026)', () => {
+    for (const hash of ['#/flow/review/obs?kind=sleep&w=2026-10-26', '#/flow/review/tile?k=hours&w=2026-10-26']) {
+      expect(placeOf(pageOf(hash), hash), hash).toBe('analysis');
+      const sub = PLACE_TABS.analysis.flatMap((x) => x.subs).find((x) => x.match(hash));
+      expect(sub?.key, hash).toBe('woche');
+    }
+  });
 });
 
 describe('Meine Sportarten', () => {
