@@ -8,3 +8,13 @@ import { weiterOf } from './weiter.js';
 import { placeKeyOf } from './wege.js';
 
 export const verbindungOf = (hash = '') => (placeKeyOf(hash) === 'trips' ? weiterOf(hash) : []);
+
+/**
+ * «Nichts doppelt» (Test «Gesamt-Navigation» 09.12.2026): a link that already stands in the path of the same line is not named again in
+ * «Hängt zusammen mit: …» (on «Verpflegung» the path says «‹ Touren ›» and the right half ended with «Touren» once more). Pure.
+ * list: [{ href, label }], steps: the steps of the path line [{ href }]; the order of the list stays.
+ */
+export const ohneWeg = (list = [], steps = []) => {
+  const have = new Set((steps ?? []).map((s) => s?.href).filter(Boolean));
+  return list.filter((r) => !have.has(r.href));
+};
