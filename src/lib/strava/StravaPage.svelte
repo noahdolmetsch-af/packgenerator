@@ -248,15 +248,19 @@
         <div class="card conn">
           <span class="on" aria-hidden="true"></span>
           <span class="m">
-            <b>{t('Connected')} · {prefs.lastSync ? t('last fetched {when}', { when: timeOf(prefs.lastSync) }) : t('not fetched yet')}</b>
+            <b>{prefs.fetch === 'ended' ? t('Strava has ended') : t('Connected')} · {prefs.lastSync ? t('last fetched {when}', { when: timeOf(prefs.lastSync) }) : t('not fetched yet')}</b>
             <small class="num">{prefs.athlete ? `${t('as «{name}»', { name: prefs.athlete })} · ` : ''}{tn(withId, '{n} ride', '{n} rides')}</small>
           </span>
-          <button type="button" class="btn hi" disabled={strava.busy} onclick={now}><RefreshCw size={16} aria-hidden="true" />{strava.busy ? t('Fetching …') : t('Fetch now')}</button>
-          <ConnStatus name="Strava" busy={strava.busy} since={strava.since} done={strava.got} unit="rides" />
-          {#if fetched}
-            <p class="got" role="status">{fetched.n ? tn(fetched.n, '{n} new ride fetched', '{n} new rides fetched') : t('No new rides')}{#if fetched.km}{' · '}+{num(Math.round(fetched.km))} km{/if}{#if fetched.check}{' · '}{tn(fetched.check, '{n} to check', '{n} to check')}{/if}</p>
+          {#if prefs.fetch === 'ended'}
+            <p class="got" role="status" data-strava-ended>{t('Nothing is fetched from Strava any more. Your fetched rides stay. To start again, choose «Automatically when opening» below.')}</p>
+          {:else}
+            <button type="button" class="btn hi" disabled={strava.busy} onclick={now}><RefreshCw size={16} aria-hidden="true" />{strava.busy ? t('Fetching …') : t('Fetch now')}</button>
+            <ConnStatus name="Strava" busy={strava.busy} since={strava.since} done={strava.got} unit="rides" />
+            {#if fetched}
+              <p class="got" role="status">{fetched.n ? tn(fetched.n, '{n} new ride fetched', '{n} new rides fetched') : t('No new rides')}{#if fetched.km}{' · '}+{num(Math.round(fetched.km))} km{/if}{#if fetched.check}{' · '}{tn(fetched.check, '{n} to check', '{n} to check')}{/if}</p>
+            {/if}
+            {@render err()}
           {/if}
-          {@render err()}
         </div>
         {#if auto}
           <p class="got auto" role="status"><span>{autoText(auto)}</span><button type="button" class="ulnk" onclick={undoAuto}>{t('Undo')}</button></p>
@@ -270,6 +274,7 @@
           <div class="card vlist" role="radiogroup" aria-labelledby="s3f-h">
             <label class="opt"><input type="radio" name="sfetch" checked={prefs.fetch === 'auto'} onchange={() => setPref({ fetch: 'auto' })} /><span class="m"><b>{t('Automatically when opening')} <span class="rec">{t('recommended')}</span></b><small>{t('at most every 15 minutes · «Fetch now» always works')}</small></span></label>
             <label class="opt"><input type="radio" name="sfetch" checked={prefs.fetch === 'button'} onchange={() => setPref({ fetch: 'button' })} /><span class="m"><b>{t('Only with the button')}</b><small>{t('only when you tap «Fetch now»')}</small></span></label>
+            <label class="opt"><input type="radio" name="sfetch" checked={prefs.fetch === 'ended'} onchange={() => setPref({ fetch: 'ended' })} /><span class="m"><b>{t('Strava has ended')}</b><small>{t('fetch nothing any more, no message · the fetched rides stay')}</small></span></label>
           </div>
         </section>
 
