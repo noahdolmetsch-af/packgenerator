@@ -39,7 +39,7 @@
     PHASES_KEY, phasesOf, suggestedPhases, addPhase, renamePhase, dropPhase, phaseRows,
   } from '../lib/wohl.js';
   import { dailyValues } from '../lib/abauswertung.js';
-  import { albumOf, ALBUM_KEY, albumCfgOf, jarNotes, jarPick, lowToday, weatherDays, morningTip, fetchPastWeather, PAST_WX_KEY } from '../lib/wohl.js';
+  import { albumOf, jarNotes, jarPick, lowToday, weatherDays, morningTip, fetchPastWeather, PAST_WX_KEY } from '../lib/wohl.js';
   import { HOME_PLACE } from '../lib/know.js';
   import PhotoPick from '../lib/ui/PhotoPick.svelte';
   import GoodDaysList from '../lib/wohl/GoodDaysList.svelte';
@@ -297,13 +297,9 @@
     offerDone(t('«{name}» removed.', { name: p.name }), () => save(PHASES_KEY, before ?? {}));
   }
 
-  // #79 Fotoalbum: your photos greet you on Heute (photos table, album: true)
-  const albumQ = liveQuery(async () => {
-    const [photos, cfg] = await Promise.all([db.photos.toArray(), db.settings.get(ALBUM_KEY)]);
-    return { album: albumOf(photos), cfg: albumCfgOf(cfg?.value) };
-  });
-  const album = $derived($albumQ?.album ?? []);
-  const albumCfg = $derived($albumQ?.cfg ?? { greet: true });
+  // #79 Fotoalbum: your own photos (photos table, album: true); since 08.12.2026 no photo greets on Heute any more
+  const albumQ = liveQuery(async () => albumOf(await db.photos.toArray()));
+  const album = $derived($albumQ ?? []);
   let busy = $state(false);
   let photoErr = $state('');
   async function addPhoto(file) {
@@ -688,7 +684,7 @@
           </Section>
 
           <!-- #79 Fotoalbum -->
-          <Section title={t('Photo album')} sub={t('Your own photo greets you on Today, another one each time')}>
+          <Section title={t('Photo album')} sub={t('Your own photos, kept on this device')}>
             <div class="card wl-box" data-wohl-album id="album">
               {#if album.length}
                 <ul class="wl-album">
@@ -703,11 +699,10 @@
                   {/each}
                 </ul>
               {:else}
-                <p class="muted">{t('No photo yet. Add one and it greets you at the top of Today.')}</p>
+                <p class="muted">{t('No photo yet. Add one and it shows here.')}</p>
               {/if}
               <PhotoPick onfile={addPhoto} {busy} has={album.length > 0} camera="Take photo" again="Another photo" />
               {#if photoErr}<p class="err" role="alert">{photoErr}</p>{/if}
-              <label class="wl-switch"><input type="checkbox" checked={albumCfg.greet} onchange={(e) => save(ALBUM_KEY, { greet: e.currentTarget.checked })} /><span>{t('Show a photo on Today')}</span></label>
               <p class="muted small">{t('The photos stay on this device and in your backup.')}</p>
               <!-- P8: all photos of the app, by month and place -->
               <a class="btn btn-link" href="#/me/album" data-wohl-album-all>{t('All photos in the photo album')} ›</a>

@@ -3,7 +3,7 @@ export default {
   // Ich, Funktionen
   'All photos by month and place': 'Alle Fotos nach Monat und Ort',
   'All photos in the photo album': 'Alle Fotos im Fotoalbum',
-  'All photos of the app by month or by place: your album photos, bike photos and the photos of notes on trips. Add several at once, give them a place, choose which greet you on Today.': 'Alle Fotos der App nach Monat oder nach Ort: deine Albumfotos, Velofotos und die Fotos von Notizen auf Touren. Mehrere auf einmal hinzufügen, einen Ort geben, wählen, welche dich auf Heute begrüssen.',
+  'All photos of the app by month or by place: your album photos, bike photos and the photos of notes on trips. Add several at once and give them a place.': 'Alle Fotos der App nach Monat oder nach Ort: deine Albumfotos, Velofotos und die Fotos von Notizen auf Touren. Mehrere auf einmal hinzufügen und ihnen einen Ort geben.',
   // Seite
   'All photos of the app · {n} photo': 'Alle Fotos der App · {n} Foto',
   'All photos of the app · {n} photos': 'Alle Fotos der App · {n} Fotos',
@@ -23,16 +23,11 @@ export default {
   'No photos here': 'Hier keine Fotos',
   'Add your own photos: a view, a rest, a good day. Photos of bikes and notes on trips come by themselves.': 'Füg eigene Fotos hinzu: eine Aussicht, eine Pause, ein schöner Tag. Fotos von Velos und von Notizen auf Touren kommen von selbst.',
   'Without a place': 'Ohne Ort',
-  'not on Today': 'nicht auf Heute',
-  'On Today': 'Auf Heute',
-  'A photo on Today': 'Ein Foto auf Heute',
-  'One of your album photos, another one each time; switch single photos off in the photo window.': 'Eines deiner Albumfotos, jedes Mal ein anderes; einzelne Fotos schaltest du im Foto-Fenster aus.',
   'only on this device, in the backup': 'nur auf diesem Gerät, im Backup dabei',
   // Foto-Fenster
   'Place|photo': 'Ort',
   'e.g. rest by the lake': 'z.B. Pause am See',
   'e.g. above the lake': 'z.B. über dem See',
-  'Show on Today': 'Auf Heute zeigen',
   'Setup photo of the bike «{name}»': 'Setup-Foto vom Velo «{name}»',
   'Wear photo of the bike «{name}»': 'Verschleiss-Foto vom Velo «{name}»',
   'Photo before packing, bike «{name}»': 'Foto vor dem Packen, Velo «{name}»',

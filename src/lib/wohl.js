@@ -35,6 +35,8 @@ export const MIN_DIFF = 0.8;
 
 /** The day score: «Wie zufrieden mit dem Tag» (1–10), else the mean of mood and grins. */
 export const SCORE_QIDS = ['erreicht.zufrieden', 'spass.stimmung', 'spass.grinser'];
+/** The questions that «Was mir gut tut» reads (the list of antworten/nutzung.js: «Where your answers are used»; tests/antworten.test.js checks it against this file). */
+export const WOHL_QIDS = [...SCORE_QIDS, 'natur.draussen', 'freunde.zeit', 'freunde.verbunden', 'achtsamkeit.moment', 'erholung.schlaf', 'spass.gelacht', 'erreicht.ziel', 'koerper.essen', 'koerper.bildschirm', 'erholung.kaffee', 'freunde.allein', 'ziele.umplanen'];
 
 /**
  * The facts of a day. label: English key for t(); src: where it comes from (for #259).
@@ -665,18 +667,9 @@ export function widgetValues({ km = [], rides: counted = null, health = [], fore
   };
 }
 
-/* ---------- #79 Fotoalbum (Noah 19.10.2026 «3a»): your own photo greets you on Heute ---------- */
+/* ---------- #79 Fotoalbum (Noah 19.10.2026 «3a»): your own photos. Since 08.12.2026 («keine Fotos» auf Heute) no photo greets on Heute; the old fields `greet` stay in the data untouched ---------- */
 /** The album photos live in the photos table (in every backup) with album: true and no bike. */
 export const albumOf = (photos = []) => photos.filter((p) => p?.album && p.data).sort((a, b) => String(a.addedAt ?? '').localeCompare(String(b.addedAt ?? '')));
-/** The photo of this visit: a different one each time the app opens (r: a number 0–1, fixed per visit). */
-export function greetPhoto(album = [], r = 0) {
-  // Paket P8 «Fotoalbum»: a photo switched off («Auf Heute zeigen» off) never greets
-  const list = album.filter((p) => p?.greet !== false);
-  return list.length ? list[Math.min(list.length - 1, Math.floor(r * list.length))] : null;
-}
-/** settings: { greet: true } — the photo on Heute can be switched off. */
-export const ALBUM_KEY = 'album';
-export const albumCfgOf = (v) => ({ greet: !(v && typeof v === 'object' && v.greet === false) });
 
 /* ---------- Ideen 19.10.2026 (Noah «1a 2a 3a»): Glas der guten Momente, Wetter und gute Tage, Rezept am Morgen ---------- */
 /**
