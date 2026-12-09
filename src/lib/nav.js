@@ -461,7 +461,7 @@ const ANALYSIS_PAGES = {
   // «Auswerten neu» (Noah 24.11.2026 «1b 2a 3b 4a 5a»): «Heute» is the new start at #/auswerten; the old overview moved, unchanged, to #/auswerten/uebersicht
   heute: { label: 'Status|tab', href: '#/auswerten', match: (h) => /^#\/auswerten(\?|$)/.test(h) },
   // «Auswerten neu» Teil 2: «Woche» (what you did and how you recovered, per week, month or year) is the first chip of the tab «Woche»
-  woche: { label: 'Week in review', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) },
+  woche: { label: 'Week in review', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) || /^#\/flow\/review\/(obs|tile)(\?|$)/.test(h) }, // Beobachtung and Wochen-Detail light the same chip (Noah «3a» 09.12.2026)
   // «Auswerten neu» Teil 3: «Verlauf» (your values over time, your normal over the years, what your data shows) is the first chip of the tab «Verlauf»
   verlauf: { label: 'Course|tab', href: '#/auswerten/verlauf', match: (h) => /^#\/auswerten\/verlauf(\/|\?|$)/.test(h) },
   start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf)/.test(h) },
@@ -613,7 +613,7 @@ export const PLACE_TABS = {
 };
 
 /** «Aktiv neu»: the addresses of #/flow that belong to Auswerten. */
-const LOOK_FLOW = /^#\/flow\/(form|stats|auswertung|milestones|trophies|challenges|ideen|gipfelbuch)(\/|\?|$)/;
+const LOOK_FLOW = /^#\/flow\/(form|stats|auswertung|milestones|trophies|challenges|ideen|gipfelbuch|review)(\/|\?|$)/; // «review»: Beobachtung and Wochen-Detail sit under Auswerten › Wochenblick (Noah «3a» 09.12.2026)
 
 
 /**
