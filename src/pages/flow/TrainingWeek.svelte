@@ -700,7 +700,7 @@
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: dauerSek(nums.secs) }) : ''}
-    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} unit with a tick, watch or Strava', '{n} units with a tick, watch or Strava') : ''}
+    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
     handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
     {star}

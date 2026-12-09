@@ -101,7 +101,7 @@
   <TileHead icon={Activity} id="wk-h" title={t('This week')} {isnew} info="tile.week" />
   <!-- UI-Test T4: «0 Tage aktiv» beside measured Fitbit minutes read like a contradiction: an empty week
        says nothing is entered yet, and what Fitbit measured -->
-  <p class="sub" data-week-sub>{n ? tn(n, '{n} day active', '{n} days active') : t('Nothing entered yet')}{#if !n && azm.any}{' · '}{t('Fitbit measured {n} active zone min', { n: num(azm.sum) })}{/if}</p>
+  <p class="sub" data-week-sub>{n ? tn(n, '{n} day in motion', '{n} days in motion') : t('Nothing entered yet')}{#if !n && azm.any}{' · '}{t('Fitbit measured {n} active zone min', { n: num(azm.sum) })}{/if}</p>
   <ol class="days">
     {#each days as d (d.day)}
       <li class:now={d.day === today} class:future={d.future} data-day={d.day}>
