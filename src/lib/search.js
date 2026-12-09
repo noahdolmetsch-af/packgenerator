@@ -136,7 +136,8 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
   }
   // «Das genaue Wort zuerst» (Noah «1a» 09.12.2026, Navigations-Test): among the pages the one that is NAMED like the search stands first, then the one
   // that had this name before, then names that start with it, then names that contain it; pages that only mention the word come last. Stable: the old order stays within a step.
-  const stepOf = (r) => pageStep(r, q);
+  // only exact, old-name and starts-with hits move up; the rest keeps its order (the pulse curve leads for «Puls», not a page that merely contains it)
+  const stepOf = (r) => Math.min(pageStep(r, q), 3);
   groups.page = groups.page.map((r, i) => ({ r, i, s: stepOf(r) })).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.r);
   return Object.entries(groups)
     .filter(([, rows]) => rows.length)
