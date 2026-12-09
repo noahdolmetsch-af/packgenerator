@@ -11,7 +11,12 @@ test('Heute: the pins tile shows the suggestions, a tap goes there, the pencil a
   const tile = page.locator('[data-pins-tile]');
   await tile.scrollIntoViewIfNeeded();
   // «1-5a» 27.11.2026: the first 6 show as cards, the rest sits behind «All n ›»; the 8 small tiles are gone from the wall
-  await expect(tile.locator('[data-pin]')).toHaveCount(Math.min(6, STARTER.length));
+  // «Eine laufende Tour steht nur einmal» (Noah «3a» 08.12.2026, PR 2229): the line on Heute leaves out what the greeting above already offers as a button
+  // («Heute fahren» = f.quickstart, «Was ziehe ich an?» = f.wear); the window of changing (below) still shows all six
+  const GREETING = ['f.quickstart', 'f.wear'];
+  await expect(page.locator('[data-wear-open]')).toBeVisible();
+  await expect(tile.locator('[data-pin]')).toHaveCount(STARTER.slice(0, 6).filter((id) => !GREETING.includes(id)).length);
+  for (const id of GREETING) await expect(tile.locator(`[data-pin="${id}"]`)).toHaveCount(0);
   await expect(tile.locator('[data-pins-all]')).toContainText(String(STARTER.length));
   await expect(page.locator('.wall [data-tile^="fn:"]')).toHaveCount(0);
 
