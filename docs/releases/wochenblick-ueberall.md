@@ -1,6 +1,6 @@
 # Wochenblick überall
 
-PR #<Nummer> · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 4a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
+PR #2251 · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 4a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
 
 ## Was ist neu
 - «Wochenrückblick» heisst in allen deutschen Texten «Wochenblick»: die Heute-Karte («Wochenblick · Sonntag/Montag»), das Fenster «Dein Wochenblick», die Prüfschritte der Hilfe und des Handbuchs, das Vorlagenfeld (acht Texte in `src/lib/i18n/de/`).
