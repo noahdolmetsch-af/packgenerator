@@ -8,7 +8,7 @@ import { PAGE_ROWS, ACTIONS } from './nav/menu.js';
 import { MORE_KIND, moreGroups } from './suche/mehr.js';
 import { FEATURE, PULSE_CURVE, asksPulseCurve, featureHref } from './features.js';
 import { mapPages, wegText } from './nav/seiten.js';
-import { altWords } from './nav/altenamen.js';
+import { altWords, altList } from './nav/altenamen.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
 /** The added words of a diary entry (eingabe/inputs.js inputWords, kept short here so search.js stays light). */
@@ -42,6 +42,27 @@ export const KIND = {
 const PAGES = PAGE_ROWS;
 /** «Auswerten › Fahrten»: the place and the tab from nav.js («Ein Ort pro Seite»); a row without an address keeps its hand-written place. */
 const wayText = (href, group) => wegText(href, t, t(group));
+/** How well a page row fits the search: 0 named exactly like it, 1 had this name before, 2 starts with it, 3 contains every word, 4 only mentioned. */
+export function pageStep(r, q) {
+  const words = norm(q).trim().split(/\s+/).filter(Boolean);
+  const whole = fold(words.join(' '));
+  const name = fold(r.title);
+  if (name === whole) return 0;
+  if (r.href && altList(r.href).some((a) => fold(a) === whole)) return 1;
+  if (name.startsWith(whole)) return 2;
+  if (words.every((w) => name.includes(fold(w)))) return 3;
+  return 4;
+}
+
+/**
+ * «Name vor Aktion» (Noah «1a» 09.12.2026): the page that is named exactly like the search, or was before, stands in front of the actions
+ * («Plan anpassen» opens the weekly plan, not «Help me plan»). groups: the result of searchAll; null when no page fits that well.
+ */
+export function exactPage(groups, q) {
+  const rows = groups.filter((g) => g.kind === 'page').flatMap((g) => g.rows);
+  return rows.find((r) => r.href && pageStep(r, q) <= 1) ?? null;
+}
+
 /**
  * Results grouped by kind, best first: [{ kind, name, rows: [{ id, title, sub, href, tripId? }] }].
  * Empty groups are left out; fewer than 2 letters find nothing.
@@ -113,6 +134,11 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
     if (!hit(m.label.replace(/\|[a-z]+$/, ''), t(m.label), m.tabKey ?? '', altWords(m.href))) continue;
     groups.page.push({ id: m.id, title: t(m.label), sub: [t(m.place), m.tab ? t(m.tab) : ''].filter((x, i, a) => x && a.indexOf(x) === i && x !== t(m.label)).join(' › '), href: m.href, action: null });
   }
+  // «Das genaue Wort zuerst» (Noah «1a» 09.12.2026, Navigations-Test): among the pages the one that is NAMED like the search stands first, then the one
+  // that had this name before, then names that start with it, then names that contain it; pages that only mention the word come last. Stable: the old order stays within a step.
+  // only exact, old-name and starts-with hits move up; the rest keeps its order (the pulse curve leads for «Puls», not a page that merely contains it)
+  const stepOf = (r) => Math.min(pageStep(r, q), 3);
+  groups.page = groups.page.map((r, i) => ({ r, i, s: stepOf(r) })).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.r);
   return Object.entries(groups)
     .filter(([, rows]) => rows.length)
     .map(([kind, rows]) => [kind, strongFirst(rows)])
