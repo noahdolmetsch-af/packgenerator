@@ -1,6 +1,6 @@
 # Menü-Symbol markiert die Seite
 
-PR #<Nummer> · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 2a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
+PR #2249 · 09.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Navigations-Test, Verbesserung 2a; Thread «Täglichen impeccable-Test um 4:40 einrichten»)
 
 ## Was ist neu
 - Am Handy hat das Menü-Symbol neben «PG» einen Ring, solange die offene Seite nur über das Menü-Blatt erreichbar ist: Wetter, Favoriten, Kursblick, Hören, Hilfe und Funktionen (`menuHere` in `src/lib/nav/menumore.js`, gezeichnet in `src/App.svelte`).
