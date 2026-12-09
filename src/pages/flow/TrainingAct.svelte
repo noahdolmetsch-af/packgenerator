@@ -22,7 +22,7 @@
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { dayWhen } from '../../lib/strava/when.js';
   import { rideTimeS } from '../../lib/review/fmt.js';
-  import { zoneSecs, speed, pauseSecs, sameRoute, typeKey, hasDetail } from '../../lib/training.js';
+  import { zoneSecs, speed, pauseSecs, sameRoute, typeKey, hasDetail, shiftDay } from '../../lib/training.js';
   import { t, num, locale } from '../../lib/i18n.svelte.js';
   import { stravaName } from '../../lib/stravanames.js';
   import { localDay } from '../../lib/localday.js';
@@ -32,6 +32,9 @@
   import PowerBlock from '../../lib/training/act/PowerBlock.svelte';
   import LoadCurve from '../../lib/training/act/LoadCurve.svelte';
   import ActAnalyses from '../../lib/training/act/ActAnalyses.svelte';
+  import Fakten from '../../lib/training/act/Fakten.svelte';
+  import { pulsAnstieg, vorherOf, kardioFitness } from '../../lib/flow/einheitfakten.js';
+  import { recoveryOf } from '../../lib/flow/pulsdiagramm.js';
   import GhostStrip from '../../lib/training/act/GhostStrip.svelte';
   import AnaSheet from '../../lib/training/AnaSheet.svelte';
   import { hmsOrDays } from '../../lib/touren/strava/fmt.js';
@@ -63,7 +66,7 @@
   let alt = $state(null); // { cur, chk } of the watch workout of the same session
   let altFor = '';
   $effect(() => {
-    if (!act || waiting || own?.ok || altFor === act.id) return;
+    if (!act || waiting || altFor === act.id) return;
     altFor = act.id;
     (async () => {
       const w = pairedWatch(act, await db.healthDays.get(act.day));
@@ -72,6 +75,12 @@
       if (cur.state === 'ok') alt = { cur, chk: checkCurve(cur.curve, { ceiling, endMin: cur.endMin }) };
     })().catch(() => {});
   });
+  // «Fakten der Einheit» (Noah 08.12.2026 «Daten 1a 2a 3a 4a»): the rise of the pulse (own pulse of the ride makes sense), the recovery after the end (only the watch of
+  // the same session kept measuring after the ride), the night before and the cardio fitness
+  const anstieg = $derived(act && !waiting ? pulsAnstieg(act, own?.ok ?? false) : null);
+  const erholung = $derived(alt ? recoveryOf(alt.cur.curve, alt.cur.endMin) : null);
+  const dayQ = $derived(act ? liveQuery(async () => (await db.healthDays.get(act.day)) ?? null) : null);
+  const fitQ = $derived(act ? liveQuery(async () => (await db.healthDays.where('date').between(shiftDay(act.day, -36), act.day, true, true).toArray()) ?? []) : null);
   const choice = $derived(chooseSource(waiting ? { ok: true } : own, alt?.chk ?? null));
   const useWatch = $derived(choice.source === 'watch' && !!alt);
   const shownSecs = $derived(useWatch ? curveZones(alt.cur, zones.bounds) : secs);
@@ -129,6 +138,8 @@
           {#if act.pauses?.n > 0}<span data-val="pauses"><b>{act.pauses.n} · {hmsOrDays(pauseSecs(act) ?? 0)}</b><small>{t('Breaks|act')}</small></span>{/if}
           {#if !meter && act.wAvg != null}<span data-power="avg"><b>{act.wAvg} W</b><small>{t('Ø power (Strava estimate)')}</small></span>{/if}
         </div>
+
+        <Fakten {anstieg} {erholung} vorher={vorherOf($dayQ ?? null)} fitness={kardioFitness($fitQ ?? [], act.day)} />
 
         <!-- «Beat your Ghost» (Noah 04.11.2026 «2a»): the result in one line, a tap goes to the card -->
         <GhostStrip {act} all={$allQ ?? []} />
