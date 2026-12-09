@@ -65,7 +65,7 @@ export default {
   'a strongly changing pace': 'stark wechselndes Tempo',
   // «Leistungsbereiche als Balken»
   'Minutes per power zone from FTP {n} W.': 'Minuten pro Leistungsbereich aus FTP {n} W.',
-  'Base (Z1–Z2) {a} % · over threshold (Z5–Z7) {b} %.': 'Grundlage (Z1–Z2) {a} % · über Schwelle (Z5–Z7) {b} %.',
+  'Base (Z1–Z2) {a} % · over threshold (Z5–Z7) {b} %.': 'Locker (Z1–Z2) {a} % · über Schwelle (Z5–Z7) {b} %.',
   // «Trittfrequenz verteilt»
   'from the cadence sensor': 'aus dem Kadenzsensor',
   'Cadence (rpm) per share of the time: {list}': 'Trittfrequenz (U/min) nach Anteil der Zeit: {list}',
