@@ -25,4 +25,6 @@ export const ALTE_NAMEN = [
 const path = (h) => String(h ?? '').split('?')[0];
 
 /** The old names of the page at an address, as one string of words for the search ('' when it has none). */
+/** The old names of a page as a list (to find the one that equals the search exactly). */
+export const altList = (href) => ALTE_NAMEN.filter((e) => path(e.href) === path(href)).flatMap((e) => e.alt);
 export const altWords = (href) => ALTE_NAMEN.filter((e) => path(e.href) === path(href)).flatMap((e) => e.alt).join(' ');
