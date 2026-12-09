@@ -3,6 +3,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createDb } from '../src/lib/db.js';
+import { stravaStatus } from '../src/lib/maintenance/run.js';
 import { makeEntry } from '../src/lib/kmbook.js';
 import { LAST_KM_IMPORT } from '../src/lib/kmbookdb.js';
 import { WALL_KEY, wallRecord } from '../src/lib/home/tiles.js';
@@ -137,6 +138,37 @@ describe('fetching and the device key', () => {
     await db.meta.put({ key: TRY_KEY, at: '2026-10-12T05:00:00Z' });
     expect(await autoFetch({ db, now })).toBe(null); // only with the button
     delete globalThis.localStorage;
+  });
+
+  it('«Strava has ended»: no fetch of any kind asks the server, the setting survives', async () => {
+    globalThis.localStorage = store();
+    localStorage.setItem(KEY_LS, 'k1');
+    expect(prefsOf({ fetch: 'ended' }).fetch).toBe('ended');
+    await db.settings.put({ key: PREFS_KEY, value: { fetch: 'ended' } });
+    expect(await autoFetch({ db, now: new Date('2026-10-12T06:00:00Z') })).toBe(null);
+    let calls = 0;
+    // right at the start the live copy of the setting has not arrived yet: the database decides
+    expect(strava.prefs.fetch).not.toBe('ended');
+    expect(await fetchNow({ db, c: async () => (calls++, {}) })).toBe(null); // the button and the pull on Today
+    expect(calls).toBe(0);
+    expect(strava.busy).toBe(false);
+    strava.prefs = prefsOf(null);
+    delete globalThis.localStorage;
+  });
+
+  it('«Strava has ended»: the maintenance check does not ask Strava and Today shows no login note', async () => {
+    let asked = 0;
+    const { StravaError } = await import('../src/lib/strava/client.svelte.js');
+    const c = async () => {
+      asked++;
+      throw new StravaError('strava_login_needed');
+    };
+    await db.settings.put({ key: PREFS_KEY, value: { fetch: 'ended' } });
+    expect(await stravaStatus({ c, key: 'k1', db })).toBe('off');
+    expect(asked).toBe(0);
+    await db.settings.put({ key: PREFS_KEY, value: { fetch: 'auto' } });
+    expect(await stravaStatus({ c, key: 'k1', db })).toBe('attention');
+    expect(asked).toBe(1);
   });
 
   it('call sends the key and turns a server error into its code', async () => {
