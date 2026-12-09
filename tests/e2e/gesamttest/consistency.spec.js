@@ -72,10 +72,8 @@ test('due counts: Today, Plan, Bike care and the bar agree', async ({ page, cont
   }
   expect(care, 'Bike care per bike = Today per bike').toEqual(today);
 
-  // the bar: v0.137.0 (DK1) the points due over all bikes, the same number as Bike care
-  const due = Object.values(care).reduce((a, n) => a + n, 0);
-  const bar = page.locator('a[href="#/bikes"] .due').first();
-  if (due) await expect(bar).toContainText(String(due));
+  // the bar: no number badge on «Velos» any more (Noah 09.12.2026 «Jetzt weg (zahlen)»); the open points show on the pages
+  await expect(page.locator('a[href="#/bikes"] .due')).toHaveCount(0);
 
   // Plan, "Before the trip": the bike's count (short day rides show none, on purpose)
   for (const tripId of [summary.tripIds.runningDay, summary.tripIds.event, summary.tripIds.day, summary.tripIds.tent]) {

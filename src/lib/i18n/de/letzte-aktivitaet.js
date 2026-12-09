@@ -55,4 +55,9 @@ export default {
   'Ø {a} · Max {b} · Tap the curve': 'Ø {a} · Max {b} · Tippe auf die Kurve',
   'Minutes per zone': 'Minuten pro Zone',
   'min|short': 'Min',
+  'Recovery after one minute': 'Erholung nach einer Minute',
+  'The 4 weeks before': 'Die 4 Wochen davor',
+  '{n} beats': '{n} Schläge',
+  'How far the pulse fell in the first minute after the end. Only workouts of your watch whose pulse after the end was kept. Nothing is rated.': 'Wie weit der Puls in der ersten Minute nach dem Ende fiel. Nur Trainings deiner Uhr, deren Puls nach dem Ende behalten wurde. Nichts wird bewertet.',
+  'With a chest strap? Start the Edge next time.': 'Mit Brustgurt? Starte das nächste Mal den Edge.',
 };

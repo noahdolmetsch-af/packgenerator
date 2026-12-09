@@ -8,6 +8,7 @@
    */
   import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
+  import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
   import { Target, Plus, Check, Copy, Timer, Heart, Ellipsis, Star } from '@lucide/svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
@@ -684,8 +685,7 @@
   const wTable = $derived({ head: [t('Week'), t('Done|week'), t('Planned')], rows: [...weeks].reverse().map((w) => ({ key: w.m, cells: [weekName(w), t('{n} h|plan', { n: dauerSek(w.secs) }), w.planned ? t('{n} h|plan', { n: hours(w.planned) }) : '–'] })) });
   let wSel = $state(null);
   const baseShare = $derived.by(() => {
-    const z = nums.zones.reduce((s, x) => s + x, 0);
-    return z ? Math.round(((nums.zones[0] + nums.zones[1]) / z) * 100) : null;
+    return pulsZahlen(nums.zones)?.parts.locker ?? null;
   });
 </script>
 

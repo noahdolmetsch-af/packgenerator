@@ -26,7 +26,7 @@ export default {
   // detail page
   Observation: 'Beobachtung',
   'This observation is not there for {week}.': 'Für {week} gibt es diese Beobachtung nicht.',
-  'Back to the week in review': 'Zurück zum Wochenrückblick',
+  'Back to the week in review': 'Zurück zum Wochenblick',
   'The numbers': 'Die Zahlen',
   What: 'Was',
   Days: 'Tage',

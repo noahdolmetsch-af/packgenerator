@@ -16,6 +16,8 @@
   import { dayTable } from '../messwerte.js';
   import { normalOf, placeIn } from '../auswerten/normal.js';
   import { MIN_DAYS } from '../auswerten/woche.js';
+  import { loadRecoveryDrops, recoveryWeek } from './erholung.js';
+  import { partsLine, compactLine } from './pulszahlentext.js';
   import { bodyTiles, azmNormal, zonesWeek, bikesWeek, outdoorWeek, weightWeek, meditationWeek, tripsWeek, sleepPhasesWeek } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
   import { PAUSE_KEY, pausesOf } from '../weekrhythm.js';
@@ -28,13 +30,14 @@
   let { monday, upto, today } = $props();
 
   const q = liveQuery(async () => {
-    const [acts, health, prefs, day, wt, log, trips, paused, azmRef] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY)]);
-    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value) };
+    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, drops] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), loadRecoveryDrops(db)]);
+    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops };
   });
   const body = $derived($q ? bodyTiles($q.health, monday, upto) : []);
   /* Schritt K: the active zone minutes against your own usual week and a year ago; the guideline of the watch only as a line */
   const azn = $derived($q ? azmNormal($q.health, monday, upto, $q.pauses) : null);
   const zn = $derived($q ? zonesWeek($q.acts, monday, upto, zones.bounds) : null);
+  const rec = $derived($q ? recoveryWeek($q.drops, monday, upto) : null);
   const bikes = $derived($q ? bikesWeek($q.acts, monday, upto, $q.gear) : []);
   const out = $derived($q ? outdoorWeek($q.weather, $q.events, monday, upto) : { days: [], hasWeather: false, hasEvents: false });
 
@@ -68,7 +71,8 @@
   const diffText = (b) => (b.diff == null ? t('no week before') : b.diff === 0 ? '±0' : `${b.diff > 0 ? '+' : '−'}${val({ ...b }, Math.abs(b.diff)).replace('–', '0')}`);
   const wd = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short' }).replace('.', '');
   const ZN = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
-  const pct = (s) => (zn ? Math.round((s / zn.total) * 100) : 0);
+  // the percents come from the one place (flow/pulszahlen.js) and always add up to 100; Z2 «Grundlage» is the one that counts most
+  const pct = (i) => zn?.z?.pct[i] ?? 0;
   const bike = (b) => b.name || t('Without a bike');
 </script>
 
@@ -166,9 +170,10 @@
         <h2 id="wr-zones">{t('Time in heart rate zones')}</h2>
         <ul class="zl">
           {#each zn.secs as s, i (i)}
-            <li data-zone={i + 1}><span class="l">{ZN[i]}</span><span class="bt"><i style:width="{pct(s)}%"></i></span><b class="num">{dauerSek(s)} · {pct(s)} %</b></li>
+            <li data-zone={i + 1} class:key={i === 1}><span class="l">{ZN[i]}</span><span class="bt"><i style:width="{pct(i)}%"></i></span><b class="num">{dauerSek(s)} · {pct(i)} %</b></li>
           {/each}
         </ul>
+        <p class="cap parts" data-zone-parts>{partsLine(zn.z, t)}<br />{compactLine(zn.z, t)}</p>
         <p class="cap">{t('From the activities of the week that have a heart rate. Your zones: Aktiv › Training.')}</p>
         <a class="tp-link more" href="#/flow/review/tile?k=zones&w={monday}" data-tile-detail="zones">{t('Course and all numbers')}</a>
       </section>
@@ -186,6 +191,17 @@
       </section>
     {/if}
   </div>
+{/if}
+
+{#if rec}
+  <section class="card wm" data-wr="recovery" aria-labelledby="wr-recovery">
+    <h2 id="wr-recovery">{t('Recovery after one minute')}</h2>
+    <ul class="zl">
+      {#if rec.week}<li data-rec="week"><span class="l rl">{t('This week')}</span><b class="num">{t('{n} beats', { n: num(rec.week.mean) })} · {tn(rec.week.n, '{n} workout', '{n} workouts')}</b></li>{/if}
+      {#if rec.before}<li data-rec="before"><span class="l rl">{t('The 4 weeks before')}</span><b class="num">{t('{n} beats', { n: num(rec.before.mean) })} · {tn(rec.before.n, '{n} workout', '{n} workouts')}</b></li>{/if}
+    </ul>
+    <p class="cap">{t('How far the pulse fell in the first minute after the end. Only workouts of your watch whose pulse after the end was kept. Nothing is rated.')}</p>
+  </section>
 {/if}
 
 {#if out.hasWeather || out.hasEvents}
@@ -334,8 +350,17 @@
     gap: 8px;
     font-size: var(--fs-small);
   }
+  .zl li:has(.rl) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   .zl li:has(.bn) {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .zl li.key .l {
+    font-weight: 700;
+  }
+  .parts {
+    color: var(--ink);
   }
   .bt {
     display: block;

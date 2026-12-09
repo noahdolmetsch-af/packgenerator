@@ -64,8 +64,8 @@
   {#each places as p (p.key)}
     {@const d = dotOf(p.key)}
     <a href={(void anp.v, placeHref(p, slot, hash))} data-place={p.key} aria-current={slot === p.key ? 'page' : undefined}>
-      <span class="pi"><PlaceIcon place={p.key} />{#if p.key === 'bikes' && due}<span class="due num" aria-hidden="true">{due}</span>{/if}{#if d}{#if p.key === 'week'}<span class="due num" aria-hidden="true" data-place-dot="week">{d.n}</span>{:else}<span class="dotm" aria-hidden="true" data-place-dot="trips"></span>{/if}{/if}</span>
-      <span class="pn" class:two={!!p.bar}>{placeLabel(p, true)}</span>{#if p.key === 'bikes' && due}<span class="sr">, {t('{n} due', { n: due })}</span>{/if}{#if d}<span class="sr">, {dotTip(p.key, d)}</span>{/if}
+      <span class="pi"><PlaceIcon place={p.key} />{#if d}<span class="dotm" aria-hidden="true" data-place-dot={p.key === 'week' ? 'week' : 'trips'}></span>{/if}</span>
+      <span class="pn" class:two={!!p.bar}>{placeLabel(p, true)}</span>{#if d}<span class="sr">, {dotTip(p.key, d)}</span>{/if}
     </a>
   {/each}
 </nav>
@@ -154,20 +154,6 @@
     .glide .mark {
       transition: transform 200ms var(--ease-out), width 200ms var(--ease-out), height 200ms var(--ease-out);
     }
-  }
-  .due {
-    position: absolute;
-    top: -4px;
-    left: calc(50% + 6px);
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border-radius: 9px;
-    box-shadow: 0 0 0 2px var(--paper);
-    background: var(--hi);
-    color: var(--hi-ink);
-    font: 700 var(--fs-tiny) / 1.5 var(--font-body);
-    text-align: center;
   }
   /* «Ruhige Punkte» (Noah 23.11.2026 «4a»): Touren gets a small dot, not a number; never red */
   .dotm {

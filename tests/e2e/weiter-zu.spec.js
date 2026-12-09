@@ -2,6 +2,7 @@
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
 import { weiterOf, WEITER_ADDRESSES } from '../../src/lib/nav/weiter.js';
+import { ohneWeg } from '../../src/lib/nav/verbindung.js';
 import DE from '../../src/lib/i18n/de/index.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -20,9 +21,15 @@ test('every page of the list ends with «Weiter zu» and its links lead to the p
     const line = page.locator('main nav[data-weiter], main [data-verbindung]');
     await expect(line, hash).toHaveCount(1, { timeout: 15_000 });
     await expect(line, hash).toContainText(/Weiter zu|Hängt zusammen mit/);
-    const want = weiterOf(hash);
-    const hrefs = await line.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    expect(hrefs, hash).toEqual(want.map((w) => w.href));
+    // «Nichts doppelt» (Test «Gesamt-Navigation» 09.12.2026): a link that already stands in the path of the same line is not named again;
+    // the path and the line are drawn together, so the test reads both again until they agree (a page may still be changing from the one before)
+    const want = [];
+    await expect(async () => {
+      const pathHrefs = await line.evaluate((el) => { const nav = el.closest('nav[data-pfadzeile]'); return nav ? [...nav.querySelectorAll(':scope > a')].map((a) => a.getAttribute('href')) : []; });
+      want.splice(0, want.length, ...ohneWeg(weiterOf(hash), pathHrefs.map((href) => ({ href }))));
+      const hrefs = await line.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      expect(hrefs, hash).toEqual(want.map((w) => w.href));
+    }).toPass({ timeout: 10_000 });
     const names = await line.locator('a').allTextContents();
     expect(names.map((n) => n.trim()), hash).toEqual(want.map((w) => T(w.label)));
   }

@@ -46,8 +46,7 @@
           <a class="ms-pa" class:on href={(void anp.v, placeHref(p, lit, hash))} aria-current={on ? 'page' : undefined} onclick={go}>
             <span class="ms-pi"><PlaceIcon place={p.key} size={20} /></span>
             <span class="ms-pn">{placeLabel(p)}</span>
-            {#if p.key === 'bikes' && due}<span class="ms-cnt num"><span class="sr">, {t('{n} due', { n: due })}</span><span aria-hidden="true">{due}</span></span>{/if}
-            {#if d}<span class="ms-cnt num"><span class="sr">, {dotTip(p.key, d)}</span>{#if p.key === 'week'}<span aria-hidden="true">{d.n}</span>{:else}<span class="ms-dot" aria-hidden="true"></span>{/if}</span>{/if}
+            {#if d}<span class="ms-cnt num"><span class="sr">, {dotTip(p.key, d)}</span><span class="ms-dot" aria-hidden="true"></span></span>{/if}
           </a>
           {#if on && tabs.length > 1}
             <ul class="ms-tabs">
@@ -82,7 +81,6 @@
         <a class="ms-pa" class:on={place === 'me'} href="#/me" aria-current={place === 'me' ? 'page' : undefined} onclick={go}>
           <span class="ms-pi"><UserRound size={20} aria-hidden="true" /></span>
           <span class="ms-pn">{t('Me|place')}<small>{t('Data, Inbox, Help')}</small></span>
-          {#if inbox}<span class="ms-cnt num"><span class="sr">, {t('{n} to sort', { n: inbox })}</span><span aria-hidden="true">{inbox}</span></span>{/if}
         </a>
       </li>
     </ul>

@@ -8,7 +8,7 @@
 // Fictional fixture plus test_data_gtp_ trips; nothing leaves the preview server.
 // V035_SHOTS=<folder> saves screenshots there.
 import { test, expect } from './clock.js';
-import { linkOf } from './newsgo-lib.js';
+import { linkOf, goOf } from './newsgo-lib.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -255,8 +255,14 @@ test('Neu in den letzten Updates on #/features; Today says it once after an upda
   // A point goes to the exact place.
   // v0.80.0: the newest point can have no place (a change behind the scenes): the first point with one.
   // «Ausprobieren» (Noah 27.10.2026 «1a», changed on purpose): a line goes to its own place (newsgo-lib.js linkOf)
-  const firstPlace = WHATS_NEW.flatMap((e) => e.points).find((p) => linkOf(p));
-  await news.locator('.vers').first().locator('a.try').first().click();
+  // A line that only says where it shows up (`go: { where }`, no address) opens no page: it gives a note at the place it is on (newsRun.js goNews).
+  // The test follows the first line of the three newest updates that does go to an address.
+  const opensPage = (p) => {
+    const g = goOf(p);
+    return typeof g === 'string' || !!(g && (g.href || g.feature || g.action));
+  };
+  const firstPlace = WHATS_NEW.slice(0, 3).flatMap((e) => e.points).find((p) => linkOf(p) && opensPage(p));
+  await news.locator('a.try').filter({ hasText: T(firstPlace.text) }).first().click();
   // v0.36.0: the first point of the newest version (was #/pack in 0.35.0).
   // v0.186.1: a point with action 'data' opens «Data and backup» (#/me/data) instead of its href
   const placeHref = firstPlace.action === 'data' ? '#/me/data' : linkOf(firstPlace);

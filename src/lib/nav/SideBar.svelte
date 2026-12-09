@@ -91,8 +91,7 @@
             <a class="pa" href={(void anp.v, placeHref(p, lit, hash))} title={d ? dotTip(p.key, d) : undefined} onclick={(e) => p.letter && clicked(e, p.letter, placeLabel(p))} aria-current={on ? (tab && (tabs.length > 1 || p.key === 'today') ? 'true' : 'page') : undefined}>
               <span class="pi"><PlaceIcon place={p.key} size={20} /></span>
               <span class="pn">{placeLabel(p)}</span>
-              {#if p.key === 'bikes' && due}<span class="cnt due num"><span class="sr">, {t('{n} due', { n: due })}</span><span aria-hidden="true">{due}</span></span>{/if}
-              {#if d}<span class="cnt due num" data-place-dot={p.key}><span class="sr">, {dotTip(p.key, d)}</span>{#if p.key === 'week'}<span aria-hidden="true">{d.n}</span>{:else}<span class="dotm" aria-hidden="true"></span>{/if}</span>{/if}
+              {#if d}<span class="cnt due num" data-place-dot={p.key}><span class="sr">, {dotTip(p.key, d)}</span><span class="dotm" aria-hidden="true"></span></span>{/if}
             </a>
             {#if on && p.key === 'trips' && tourSide.id}
               <!-- «Tour in der Seitenleiste» (Noah «1-5a» 07.12.2026): inside a tour the sidebar shows «‹ Alle Touren», the tour and its steps, not the pages of Touren; the step you are on is aria-current="step" (a step, not the current place: nav.spec «Today opens the trip it shows» counts only places as «page») -->
