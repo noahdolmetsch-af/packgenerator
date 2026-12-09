@@ -60,4 +60,12 @@ export default {
   '{n} beats': '{n} Schläge',
   'How far the pulse fell in the first minute after the end. Only workouts of your watch whose pulse after the end was kept. Nothing is rated.': 'Wie weit der Puls in der ersten Minute nach dem Ende fiel. Nur Trainings deiner Uhr, deren Puls nach dem Ende behalten wurde. Nichts wird bewertet.',
   'With a chest strap? Start the Edge next time.': 'Mit Brustgurt? Starte das nächste Mal den Edge.',
+  'How far the pulse falls in the first minute after the end of a workout. Nothing is rated.': 'Wie weit der Puls in der ersten Minute nach dem Ende eines Trainings fällt. Nichts wird bewertet.',
+  '{n} workout of the last 5 weeks has no pulse after the end yet.': '{n} Training der letzten 5 Wochen hat noch keinen Puls nach dem Ende.',
+  '{n} workouts of the last 5 weeks have no pulse after the end yet.': '{n} Trainings der letzten 5 Wochen haben noch keinen Puls nach dem Ende.',
+  'Load the recovery of the last weeks': 'Erholung der letzten Wochen laden',
+  'Loading … {a} of {b}': 'Lädt … {a} von {b}',
+  'Your watch data could not be reached. Try again later.': 'Die Daten deiner Uhr sind gerade nicht erreichbar. Versuch es später noch einmal.',
+  '{a} of {b} workouts loaded.': '{a} von {b} Trainings geladen.',
+  '{n} more: tap again.': 'Noch {n}: tippe noch einmal.',
 };

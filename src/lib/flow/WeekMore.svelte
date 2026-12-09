@@ -16,12 +16,12 @@
   import { dayTable } from '../messwerte.js';
   import { normalOf, placeIn } from '../auswerten/normal.js';
   import { MIN_DAYS } from '../auswerten/woche.js';
-  import { loadRecoveryDrops, recoveryWeek } from './erholung.js';
+  import { loadRecoveryState, recoveryWeek, pendingWorkouts, loadMissing, LOAD_DAYS, MAX_PER_TAP } from './erholung.js';
   import { partsLine, compactLine } from './pulszahlentext.js';
   import { bodyTiles, azmNormal, zonesWeek, bikesWeek, outdoorWeek, weightWeek, meditationWeek, tripsWeek, sleepPhasesWeek } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
   import { PAUSE_KEY, pausesOf } from '../weekrhythm.js';
-  import { AZM_WEEK_KEY, azmWeekOf } from '../health.js';
+  import { AZM_WEEK_KEY, azmWeekOf, call } from '../health.js';
   import { homeTrips } from '../home/heute.js';
   import { tourHref } from '../touren/tour.js';
   import { bikesHash } from '../bikes.js';
@@ -30,14 +30,26 @@
   let { monday, upto, today } = $props();
 
   const q = liveQuery(async () => {
-    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, drops] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), loadRecoveryDrops(db)]);
-    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops };
+    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, recState] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), loadRecoveryState(db)]);
+    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops: recState.drops, missing: pendingWorkouts(health, recState.feel, recState.rows, shiftDay(today, -LOAD_DAYS), today) };
   });
   const body = $derived($q ? bodyTiles($q.health, monday, upto) : []);
   /* Schritt K: the active zone minutes against your own usual week and a year ago; the guideline of the watch only as a line */
   const azn = $derived($q ? azmNormal($q.health, monday, upto, $q.pauses) : null);
   const zn = $derived($q ? zonesWeek($q.acts, monday, upto, zones.bounds) : null);
   const rec = $derived($q ? recoveryWeek($q.drops, monday, upto) : null);
+  // «load the recovery of the last weeks» (Noah 09.12.2026 «A»): the workouts of the watch whose pulse after the end was never fetched; one tap fetches up to a dozen
+  const missing = $derived($q?.missing ?? []);
+  let loading = $state(null); // { n, of } while it runs
+  let loaded = $state(null); // the answer of the last tap
+  async function loadRecovery() {
+    if (loading) return;
+    loaded = null;
+    loading = { n: 0, of: Math.min(missing.length, MAX_PER_TAP) };
+    const r = await loadMissing(db, missing, { call, onStep: (n, of) => (loading = { n, of }) });
+    loading = null;
+    loaded = r;
+  }
   const bikes = $derived($q ? bikesWeek($q.acts, monday, upto, $q.gear) : []);
   const out = $derived($q ? outdoorWeek($q.weather, $q.events, monday, upto) : { days: [], hasWeather: false, hasEvents: false });
 
@@ -193,14 +205,25 @@
   </div>
 {/if}
 
-{#if rec}
+{#if rec || missing.length}
   <section class="card wm" data-wr="recovery" aria-labelledby="wr-recovery">
     <h2 id="wr-recovery">{t('Recovery after one minute')}</h2>
-    <ul class="zl">
-      {#if rec.week}<li data-rec="week"><span class="l rl">{t('This week')}</span><b class="num">{t('{n} beats', { n: num(rec.week.mean) })} · {tn(rec.week.n, '{n} workout', '{n} workouts')}</b></li>{/if}
-      {#if rec.before}<li data-rec="before"><span class="l rl">{t('The 4 weeks before')}</span><b class="num">{t('{n} beats', { n: num(rec.before.mean) })} · {tn(rec.before.n, '{n} workout', '{n} workouts')}</b></li>{/if}
-    </ul>
-    <p class="cap">{t('How far the pulse fell in the first minute after the end. Only workouts of your watch whose pulse after the end was kept. Nothing is rated.')}</p>
+    {#if rec}
+      <ul class="zl">
+        {#if rec.week}<li data-rec="week"><span class="l rl">{t('This week')}</span><b class="num">{t('{n} beats', { n: num(rec.week.mean) })} · {tn(rec.week.n, '{n} workout', '{n} workouts')}</b></li>{/if}
+        {#if rec.before}<li data-rec="before"><span class="l rl">{t('The 4 weeks before')}</span><b class="num">{t('{n} beats', { n: num(rec.before.mean) })} · {tn(rec.before.n, '{n} workout', '{n} workouts')}</b></li>{/if}
+      </ul>
+      <p class="cap">{t('How far the pulse fell in the first minute after the end. Only workouts of your watch whose pulse after the end was kept. Nothing is rated.')}</p>
+    {:else}
+      <p class="cap">{t('How far the pulse falls in the first minute after the end of a workout. Nothing is rated.')}</p>
+    {/if}
+    {#if missing.length}
+      <p class="cap" data-rec-missing>{tn(missing.length, '{n} workout of the last 5 weeks has no pulse after the end yet.', '{n} workouts of the last 5 weeks have no pulse after the end yet.')}</p>
+      <button type="button" class="tp-link more rec-load" data-rec-load disabled={!!loading} onclick={loadRecovery}>{loading ? t('Loading … {a} of {b}', { a: loading.n, b: loading.of }) : t('Load the recovery of the last weeks')}</button>
+    {/if}
+    {#if loaded}
+      <p class="cap" role="status" data-rec-result>{loaded.failed ? t('Your watch data could not be reached. Try again later.') : t('{a} of {b} workouts loaded.', { a: loaded.got, b: loaded.asked })}{#if !loaded.failed && loaded.left}{' '}{t('{n} more: tap again.', { n: loaded.left })}{/if}</p>
+    {/if}
   </section>
 {/if}
 
@@ -420,6 +443,22 @@
     align-self: flex-start;
     min-height: var(--tap);
     font-size: var(--fs-small);
+  }
+  .rec-load {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .rec-load:disabled {
+    color: var(--ink-2);
+    cursor: default;
+    text-decoration: none;
   }
   .links {
     display: flex;
