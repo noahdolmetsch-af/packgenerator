@@ -3,7 +3,7 @@
 PR #2229 · 08.12.2026 · Auftrag: Noah «3a» (impeccable-Test Heute; Thread «Heute «Diese Woche» gleich zählen»)
 
 ## Was ist neu
-- Eine laufende oder anstehende Tour stand bis zu viermal auf Heute (Meine Tour, Jetzt dran, «Heute laut Plan», «Morgen:»). Jetzt nennt nur «Meine Tour» sie. «Diese Woche» zeigt eine Zeile «1 Tour heute · 1 Tour morgen ›» mit Link zu Touren; «Jetzt dran» sagt bei einer zweiten Tour am selben Tag «Noch 1 Tour heute.» mit dem Link «Touren öffnen».
+- Eine laufende oder anstehende Tour stand bis zu viermal auf Heute (Meine Tour, Jetzt dran, «Heute laut Plan», «Morgen:»). Jetzt nennt nur «Meine Tour» sie. «Diese Woche» zeigt eine Zeile «1 Tour heute · 1 Tour morgen ›» mit Link zu Touren; «Jetzt dran» sagt bei einer zweiten Tour am selben Tag «Noch 1 Tour heute.» mit dem Link zu ihrem Schritt (bei mehreren «Touren öffnen»).
 - «Heute fahren» und «Was ziehe ich an?» standen zweimal (Begrüssung und Favoriten). Die Favoriten auf Heute zeigen sie nicht mehr, solange die Begrüssung sie hat. In der Seite Favoriten und unter «Alle» bleiben sie.
 - Wächter: `tests/e2e/tour-nur-einmal-heute.spec.js`; angepasst: `tests/e2e/woche-planen.spec.js` (Morgen-Zeile).
 
