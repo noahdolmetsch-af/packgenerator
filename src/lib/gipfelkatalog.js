@@ -80,6 +80,17 @@ export function placeFor(book, it, km = 1.5) {
   );
 }
 
+/** The name of the catalogue place nearest to the highest point of a ride (within `km`), or ''. A top without position has none. */
+export function nearName(top, catalog = [], km = 3) {
+  if (top?.lat == null || top?.lon == null) return '';
+  let best = null;
+  for (const c of catalog) {
+    const d = distKm({ lat: top.lat, lon: top.lon }, c);
+    if (d <= km && (!best || d < best.d)) best = { d, name: c.name };
+  }
+  return best?.name ?? '';
+}
+
 /** The state of one collection: { id, name, hint, have, total, rows: [{ it, place }] } with the items you have first. */
 export function collectionOf(def, catalog, book) {
   const items = catalog.filter((c) => c.coll.includes(def.id)).sort((a, b) => b.m - a.m);
