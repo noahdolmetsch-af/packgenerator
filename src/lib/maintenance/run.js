@@ -3,15 +3,18 @@
  * start of the app (main.js). The rules are in check.js.
  */
 import { localDay } from '../localday.js';
-import { call, readKey, StravaError } from '../strava/client.svelte.js';
+import { call, readKey, StravaError, PREFS_KEY, prefsOf } from '../strava/client.svelte.js';
+import { db as appDb } from '../db.js';
 import { LINKS, LINKCHECK_URL } from './links.js';
 import { CHECK_KEY, checkDue, runCheck } from './check.js';
 
 const LOGIN_CODES = ['strava_login_needed', 'not_connected', 'unauthorized'];
 
 /** The Strava connection: 'ok', 'off' (not connected on this device), 'attention' or null (not checked). */
-export async function stravaStatus({ c = call, key = readKey() } = {}) {
+export async function stravaStatus({ c = call, key = readKey(), db = appDb } = {}) {
   if (!key) return 'off';
+  // «Strava has ended» (Noah «1a» 08.12.2026): nothing asks Strava, so no «needs a new login» note on Today either
+  if (prefsOf((await db.settings.get(PREFS_KEY).catch(() => null))?.value).fetch === 'ended') return 'off';
   try {
     const s = await c('status', { key });
     return s?.connected ? 'ok' : 'attention';

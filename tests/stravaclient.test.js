@@ -3,6 +3,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createDb } from '../src/lib/db.js';
+import { stravaStatus } from '../src/lib/maintenance/run.js';
 import { makeEntry } from '../src/lib/kmbook.js';
 import { LAST_KM_IMPORT } from '../src/lib/kmbookdb.js';
 import { WALL_KEY, wallRecord } from '../src/lib/home/tiles.js';
@@ -153,6 +154,21 @@ describe('fetching and the device key', () => {
     expect(strava.busy).toBe(false);
     strava.prefs = prefsOf(null);
     delete globalThis.localStorage;
+  });
+
+  it('«Strava has ended»: the maintenance check does not ask Strava and Today shows no login note', async () => {
+    let asked = 0;
+    const { StravaError } = await import('../src/lib/strava/client.svelte.js');
+    const c = async () => {
+      asked++;
+      throw new StravaError('strava_login_needed');
+    };
+    await db.settings.put({ key: PREFS_KEY, value: { fetch: 'ended' } });
+    expect(await stravaStatus({ c, key: 'k1', db })).toBe('off');
+    expect(asked).toBe(0);
+    await db.settings.put({ key: PREFS_KEY, value: { fetch: 'auto' } });
+    expect(await stravaStatus({ c, key: 'k1', db })).toBe('attention');
+    expect(asked).toBe(1);
   });
 
   it('call sends the key and turns a server error into its code', async () => {
