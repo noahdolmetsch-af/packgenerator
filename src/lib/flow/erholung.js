@@ -37,3 +37,9 @@ export function recoveryWeek(drops, monday, upto) {
   const before = recoverySpan(drops, shiftDay(monday, -28), shiftDay(monday, -1));
   return week || before ? { week, before } : null;
 }
+
+/** The drops from the kept curves of the database (the one read; the pages never name a curve themselves). */
+export async function loadRecoveryDrops(db) {
+  const rows = await db.meta.where('key').startsWith(CURVE_PREFIX).toArray().catch(() => []);
+  return recoveryDrops(rows);
+}

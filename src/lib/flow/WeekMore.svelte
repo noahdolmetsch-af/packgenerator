@@ -16,7 +16,7 @@
   import { dayTable } from '../messwerte.js';
   import { normalOf, placeIn } from '../auswerten/normal.js';
   import { MIN_DAYS } from '../auswerten/woche.js';
-  import { recoveryDrops, recoveryWeek } from './erholung.js';
+  import { loadRecoveryDrops, recoveryWeek } from './erholung.js';
   import { partsLine, compactLine } from './pulszahlentext.js';
   import { bodyTiles, azmNormal, zonesWeek, bikesWeek, outdoorWeek, weightWeek, meditationWeek, tripsWeek, sleepPhasesWeek } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
@@ -30,8 +30,8 @@
   let { monday, upto, today } = $props();
 
   const q = liveQuery(async () => {
-    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, curves] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), db.meta.where('key').startsWith('watch.curve.').toArray().catch(() => [])]);
-    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops: recoveryDrops(curves) };
+    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, drops] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), loadRecoveryDrops(db)]);
+    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops };
   });
   const body = $derived($q ? bodyTiles($q.health, monday, upto) : []);
   /* Schritt K: the active zone minutes against your own usual week and a year ago; the guideline of the watch only as a line */
