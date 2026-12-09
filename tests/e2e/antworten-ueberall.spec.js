@@ -35,7 +35,9 @@ function rows() {
       });
     }
   }
-  return { healthDays, abAnswers, activities };
+  const trips = [{ id: `${P}trip`, name: `${P}Probefahrt`, domain: 'bike', status: 'done', startDate: addDays(TODAY, -12), days: 1 }];
+  const debriefs = [{ tripId: `${P}trip`, status: 'done', note: '', doneAt: `${addDays(TODAY, -11)}T18:00:00.000Z`, updatedAt: `${addDays(TODAY, -11)}T18:00:00.000Z` }];
+  return { healthDays, abAnswers, activities, trips, debriefs };
 }
 
 async function open(page, context, hash) {
@@ -102,5 +104,20 @@ test('Was die App ueber dich weiss: rides after short nights and where the answe
   await expect(wohin.locator('[data-wohin-aendern]')).toHaveAttribute('href', '#/me/abfragen');
   await shot(page, info, 'weiss-fahrten', page.locator('[data-weiss-group="fahrten"]'));
   await shot(page, info, 'weiss-wohin', wohin);
+  expect(errors).toEqual([]);
+});
+
+test('Tour: and afterwards, the day after the trip next to your usual', async ({ page, context }, info) => {
+  const errors = await open(page, context, `/debrief/${encodeURIComponent(`${P}trip`)}`);
+  // the daily check sits in the group «body» of the trip, which starts folded
+  const head = page.locator('section[data-group="body"] button.gb');
+  await head.waitFor();
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+  const card = page.locator('[data-danach]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-danach-row="erholung.akku"]')).toContainText('Akku');
+  await expect(card.locator('[data-danach-row="erholung.akku"]')).toContainText('sonst meist');
+  await expect(card.locator('[data-aus-antworten]')).toContainText('Aus deinen Antworten');
+  await shot(page, info, 'tour-danach', card);
   expect(errors).toEqual([]);
 });
