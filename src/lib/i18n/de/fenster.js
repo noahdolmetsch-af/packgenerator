@@ -5,7 +5,7 @@ export default {
   'Pack tonight, so the morning stays calm.': 'Pack heute Abend, dann bleibt der Morgen ruhig.',
   'No packing list yet.': 'Noch keine Packliste.',
   'Pack now': 'Jetzt packen',
-  'Your week in review': 'Dein Wochenrückblick',
+  'Your week in review': 'Dein Wochenblick',
   'The week is nearly over: what went well, what was missing, and one idea for next week.': 'Die Woche ist fast vorbei: was gut lief, was gefehlt hat, und eine Idee für die nächste Woche.',
   'Open the review': 'Rückblick öffnen',
   '«Later» brings this window back in one hour. «Not today» puts it away until tomorrow.': '«Später» zeigt dieses Fenster in einer Stunde wieder. «Heute nicht» legt es bis morgen weg.',

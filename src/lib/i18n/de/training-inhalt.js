@@ -102,7 +102,7 @@ export default {
   'The week is almost over. Look back at it': 'Die Woche ist bald zu Ende. Schau zurück.',
   'A new week begins. Look back at the last one': 'Eine neue Woche beginnt. Schau auf die letzte zurück.',
   'Your week in five numbers, a strip Monday to Sunday, highlights and one suggestion for next week; observation only.': 'Deine Woche in fünf Zahlen, ein Streifen Montag bis Sonntag, Höhepunkte und ein Vorschlag für die nächste Woche; nur beobachten.',
-  'Open Aktiv › Week and tap «Week in review».': 'Öffne Woche › Training › Heute abhaken und tippe «Wochenrückblick».',
+  'Open Aktiv › Week and tap «Week in review».': 'Öffne Woche › Training › Heute abhaken und tippe «Wochenblick».',
   'Read the five numbers, the strip and the highlights.': 'Lies die fünf Zahlen, den Streifen und die Höhepunkte.',
   'Step to other weeks with ‹ ›.': 'Mit ‹ › gehst du zu anderen Wochen.',
   'Observation only: what was, nothing is rated.': 'Nur beobachten: was war, nichts wird bewertet.',
