@@ -87,6 +87,7 @@ test('Fitbit workout: the same session on Strava is not listed twice and the Str
   await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|07:05|OUTDOOR_BIKE`)}`);
   await ready(page);
   await expect(page.locator('[data-same-strava]')).toBeVisible();
+  await expect(page.locator('[data-edge-hint]')).toHaveCount(0); // a ride the bike computer recorded needs no hint
   await expect(page.locator('[data-same-strava]')).toHaveAttribute('href', /#\/flow\/training\/a\/test_data_uk_ride/);
   await expect.poll(() => asked.length).toBeGreaterThanOrEqual(1); // the pulse is fetched a moment after the page has drawn (red once under load, 06.12.2026)
 });
@@ -240,4 +241,24 @@ test('Fitbit workout: quiet facts under the numbers, the night before and the ca
   await expect(f.locator('[data-fakt="fitness"]')).toContainText('42.4');
   await expect(f.locator('[data-fakt="fitness"]')).toContainText('vor 4 Wochen 41');
   await expect(f.locator('[data-fakt="anstieg"]')).toHaveCount(0);
+});
+
+test('Fitbit workout: an outdoor ride only the watch knows says once, calmly, to start the bike computer with the strap next time (Noah 08.12.2026)', async ({ page, context }) => {
+  await open(page, context);
+  const ride = { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '07:05', end: '08:05', min: 60, hr: 130, km: 24.5 };
+  await put(page, { healthDays: [{ date: DAY, exercises: [gym, ride] }], activities: [] });
+  await page.reload();
+  await ready(page);
+  await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|07:05|OUTDOOR_BIKE`)}`);
+  await ready(page);
+  await expect(page.locator('[data-edge-hint]')).toHaveText('Mit Brustgurt? Starte das nächste Mal den Edge.');
+  if (process.env.SHOTS) {
+    await page.locator('[data-edge-hint]').evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await page.locator('[data-edge-hint]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOTS}/brustgurt-${test.info().project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  // the gym workout gets none
+  await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|18:05|WEIGHTS`)}`);
+  await ready(page);
+  await expect(page.locator('[data-edge-hint]')).toHaveCount(0);
 });
