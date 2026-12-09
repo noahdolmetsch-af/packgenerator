@@ -1,4 +1,8 @@
 <script module>
+  import { order as hakenOrder } from './AbhakenOben.svelte';
+  import { momentPart } from '../../../abfragen/kern.js';
+  import { stampOf } from '../../../abfragen.js';
+  import { phone } from '../../../media.svelte.js';
   // «Frage des Moments» (Noah 30.11.2026 «1-5a», Thread «Wie geht's-Fragen täglich sichtbar machen»): ONE question at a time, straight on Heute,
   // answered with one tap and saved at once: morning sleep and battery, evening mood and satisfaction (rules in lib/abfragen/kern.js).
   // The window of the round stays («Weitere Fragen»). Everything is a suggestion: «Heute nicht» puts the questions away for today.
@@ -6,6 +10,9 @@
   // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026): above «Letzte Aktivität» (order 2), so it is never pushed down by that card
   export const order = 1;
   export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
+  // «Frage am Abend unter Heute abhaken» (Noah «4a» 08.12.2026, impeccable-Test Heute): in the evening on a phone «Heute abhaken» stands first (the
+  // question was pushing it from 450 to 757 px); the question follows right under it. The morning question and the computer stay as they were.
+  export const orderOf = (h) => (phone.matches && momentPart(stampOf(h.now)) === 'evening' ? hakenOrder + 0.5 : order);
 </script>
 
 <script>
@@ -14,15 +21,14 @@
   import { db } from '../../../db.js';
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
   import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
-  import { answerRow, stampOf, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
-  import { momentOf, momentPart, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
+  import { answerRow, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
+  import { momentOf, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
   import { askText } from '../../../abfragen/words.js';
   import { REMIND_KEY, PUSH_RECORD, offerOf, declined } from '../../../abfragen/erinnerung.js';
   import { addDays } from '../../../flow.js';
   import { t, tn, num } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
   import { placesOf, PLACES } from '../../../antworten/nutzung.js'; // Noah «3a» 08.12.2026: after the answers, one sentence says where they count
-  import { phone } from '../../../media.svelte.js';
 
   const h = heute();
   const today = $derived(h.today);

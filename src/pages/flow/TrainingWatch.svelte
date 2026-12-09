@@ -15,6 +15,9 @@
   import HrCurve from '../../lib/training/act/HrCurve.svelte';
   import ZoneRows from '../../lib/training/act/ZoneRows.svelte';
   import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
+  import Fakten from '../../lib/training/act/Fakten.svelte';
+  import { shiftDay } from '../../lib/training.js';
+  import { vorherOf, kardioFitness } from '../../lib/flow/einheitfakten.js';
   import WatchParts from '../../lib/training/act/WatchParts.svelte';
   import { db } from '../../lib/db.js';
   import { call } from '../../lib/health.js';
@@ -38,6 +41,9 @@
   const row = $derived($rowQ?.[0] ?? null);
   const w = $derived(p && row ? workoutOf(id, row, $rowQ?.[1] ?? null) : null);
   const loaded = $derived($rowQ !== undefined);
+  // the cardio fitness: the day's value and the one 3 to 5 weeks before (a few rows of the watch, nothing stored)
+  const fitQ = $derived(p ? liveQuery(async () => (await db.healthDays.where('date').between(shiftDay(p.date, -36), p.date, true, true).toArray()) ?? []) : null);
+  const fitness = $derived(p ? kardioFitness($fitQ ?? [], p.date) : null);
 
   // the same session on Strava (the Strava page is the better one, the watch's curve stays here to compare)
   let stravaActs = $state([]);
@@ -138,6 +144,8 @@
           {#if w.azm}<span data-val="azm"><b>{num(w.azm)}</b><small>{t('Active zone minutes')}</small></span>{/if}
           {#if w.steps}<span data-val="steps"><b>{num(w.steps)}</b><small>{t('Steps')}</small></span>{/if}
         </div>
+
+        <Fakten vorher={vorherOf(row)} fitness={fitness} />
 
         {#if onStrava}
           <a class="card same" href={actHref(onStrava.id)} data-same-strava>
