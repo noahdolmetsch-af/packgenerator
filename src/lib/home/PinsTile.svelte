@@ -26,7 +26,8 @@
   const kind = deviceKind();
   // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): what Heute knows of the next trip and the bikes, for the quiet line of a card (favlive.js)
   // «Favoriten einzeilig» (Noah 29.11.2026 «Einzeilig bauen», impeccable F-13): `compact` (Heute, under «Heute abhaken») is one quiet line of chips; changing opens the full tile
-  let { live = null, compact = false } = $props();
+  // `without`: functions the greeting above already offers as a button (Noah «3a» 08.12.2026: «Heute fahren» and «Was ziehe ich an?» stood twice); only the compact line on Heute
+  let { live = null, compact = false, without = [] } = $props();
   const USED = USAGE_KEYS[kind];
 
   let s = $state(cleanQuick(null));
@@ -102,14 +103,14 @@
   <section class="pr" data-pins-tile data-pins-compact aria-label={t('Favourites|quick')}>
     <div class="pr-scroll">
       <a class="pr-star" href="#/quick" data-pins-quick aria-label={t('Favourites|quick')}><Star size={20} fill="currentColor" aria-hidden="true" /></a>
-      {#each cards as c (c.pin.id)}
+      {#each cards.filter((c) => !without.includes(c.pin.feature)) as c (c.pin.id)}
         {@const I = ICONS[c.icon] ?? Star}
         <button type="button" class="pr-pin" data-pin={c.pin.feature || c.pin.href} title={c.sub ? `${c.label} · ${c.sub}` : c.label} onclick={() => go(c.pin)}>
           <span class="pr-i" style:--tone={TONE[c.icon] ?? 'var(--hi)'} aria-hidden="true"><I size={16} /></span>
           <span class="pr-name">{c.label}</span>{#if c.sub}<span class="pr-sub">{c.sub}</span>{/if}
         </button>
       {/each}
-      {#if !cards.length}<span class="pr-empty" data-pins-empty>{t('No favourites yet. Tap the small star on a card, or «Change favourites».')}</span>{/if}
+      {#if !cards.filter((c) => !without.includes(c.pin.feature)).length}<span class="pr-empty" data-pins-empty>{t('No favourites yet. Tap the small star on a card, or «Change favourites».')}</span>{/if}
       {#each suggested as r (r.href)}
         <span class="pt-chip" data-pins-suggest={r.href}>
           <button type="button" class="pt-chip-go" aria-label={t('Add «{name}» to your favourites', { name: r.title })} onclick={() => pinSuggested(r)}><Star size={14} aria-hidden="true" />{r.title}</button>
