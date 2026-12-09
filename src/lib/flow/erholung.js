@@ -4,7 +4,9 @@
  * that were fetched WITH the time after the end (tailS), and from the one calculation of the recovery (flow/pulsdiagramm.js recoveryOf). Observation only.
  * Pure; no texts.
  */
-import { cleanCurve, CURVE_PREFIX } from './uhrkurve.js';
+import { cleanCurve, CURVE_PREFIX, loadCurve, watchId } from './uhrkurve.js';
+import { joinPieces } from './dieselbe.js';
+import { saneExercises, HEALTH_FEEL_KEY } from './healthfeel.js';
 import { recoveryOf } from './pulsdiagramm.js';
 import { shiftDay } from '../training.js';
 
@@ -38,8 +40,55 @@ export function recoveryWeek(drops, monday, upto) {
   return week || before ? { week, before } : null;
 }
 
-/** The drops from the kept curves of the database (the one read; the pages never name a curve themselves). */
-export async function loadRecoveryDrops(db) {
+/** How far back «load» looks, how many workouts one tap loads (a quiet load on the server), the shortest workout that counts. */
+export const LOAD_DAYS = 35;
+export const MAX_PER_TAP = 12;
+export const MIN_WORKOUT_MIN = 10;
+
+/** Workouts of the watch (healthDays rows) in the span whose kept curve lacks the minutes after the end → [{ date, e }], newest first. */
+export function pendingWorkouts(health = [], feel = null, keptRows = [], from, to) {
+  const have = new Set();
+  for (const r of keptRows) {
+    const c = typeof r?.key === 'string' && r.key.startsWith(CURVE_PREFIX) ? cleanCurve(r.value ?? r) : null;
+    if (c && c.tailS != null) have.add(r.key.slice(CURVE_PREFIX.length));
+  }
+  const out = [];
+  for (const row of health) {
+    if (!row?.date || row.date < from || row.date > to || !Array.isArray(row.exercises)) continue;
+    for (const e of joinPieces(saneExercises(row.date, row.exercises, feel))) {
+      if (!e?.start || !(Number(e.min) >= MIN_WORKOUT_MIN) || have.has(watchId(row.date, e))) continue;
+      out.push({ date: row.date, e });
+    }
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date) || String(b.e.start).localeCompare(String(a.e.start)));
+}
+
+/** The kept rows of the database and the feel setting (the one read; the pages never name a curve themselves) → { drops, rows, feel }. */
+export async function loadRecoveryState(db) {
   const rows = await db.meta.where('key').startsWith(CURVE_PREFIX).toArray().catch(() => []);
-  return recoveryDrops(rows);
+  const feel = (await db.settings.get(HEALTH_FEEL_KEY).catch(() => null))?.value ?? null;
+  return { drops: recoveryDrops(rows), rows, feel };
+}
+
+/**
+ * Loads the pulse curves with the minutes after the end for some workouts, one after the other (newest first, at most `max`), through
+ * flow/uhrkurve.js loadCurve (kept on the device). Stops when the watch data cannot be reached.
+ * → { asked, got, none, failed, left }.
+ */
+export async function loadMissing(db, list, { call, max = MAX_PER_TAP, onStep = () => {} } = {}) {
+  const todo = list.slice(0, max);
+  const r = { asked: 0, got: 0, none: 0, failed: 0, left: Math.max(0, list.length - todo.length) };
+  for (const w of todo) {
+    onStep(r.asked + 1, todo.length);
+    const got = await loadCurve(db, w.date, w.e, { call }).catch(() => ({ state: 'error' }));
+    r.asked += 1;
+    if (got.state === 'ok') r.got += 1;
+    else if (got.state === 'none') r.none += 1;
+    else {
+      r.failed += 1;
+      r.left += todo.length - r.asked; // the rest was not tried
+      break; // not connected or the server is away: do not ask again and again
+    }
+  }
+  return r;
 }
