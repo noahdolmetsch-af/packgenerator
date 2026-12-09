@@ -78,7 +78,7 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   await expect(vals).toContainText('680');
   await expect(vals).toContainText('138');
   await expect(card.locator('[data-zones]')).toBeVisible();
-  await expect(card).toContainText('Die meiste Zeit in Zone 2');
+  await expect(card).toContainText(/Max \d+ · Z2 \d+ Min \(\d+ %\)/);
   // the time before: the same ride, the first of the earlier ones
   await expect(card.locator('[data-letzte-before]')).toContainText('Letztes Mal');
   // nothing was counted for this ride (no tick in the log): the card says no sentence of its own
@@ -198,7 +198,7 @@ test('Heute: a workout of the watch shows its pulse, the time in the zones and a
   await expect(card).toContainText('Von deiner Fitbit-Uhr');
   const puls = card.locator('[data-letzte-uhrpuls]');
   await expect(puls.locator('[data-zones]')).toBeVisible();
-  await expect(puls).toContainText('Die meiste Zeit in Zone');
+  await expect(puls).toContainText(/Max \d+ · Z2 \d+ Min \(\d+ %\)/);
   await expect(puls).not.toContainText('Puls von der Uhr'); // it is the watch's own workout: no extra word
   await expect(puls.locator('[data-letzte-kurve]')).toBeVisible();
   // the chart has a scale and a readout; a tap on the curve says the exact value (Noah 07.12.2026 «anklickbar … Werte ableiten»)
@@ -226,8 +226,34 @@ test('Heute: a Strava ride without a pulse takes the pulse of the watch that rec
   await expect(card).toContainText(`${P}Zwift fiction`);
   const puls = card.locator('[data-letzte-uhrpuls]');
   await expect(puls.locator('[data-zones]')).toBeVisible();
-  await expect(puls).toContainText('Puls von der Uhr');
+  await expect(puls).toContainText('Puls: Fitbit');
   await shot(page, info, 'heute-strava-uhr-puls');
+});
+
+test('Heute: one pulse source per workout, the strap of the bike computer counts, and a Strava pulse with values far too high gives way to the watch (Noah 08.12.2026)', async ({ page }, info) => {
+  await start(page);
+  const hist = (o) => ({ ...o });
+  const ride = (id, d, device, h) => ({ id, day: d, time: '23:00', start: `${d}T22:00:00Z`, name: `${P}Zwift fiction`, type: 'Ride', kind: 'bike', km: 40, hm: 300, movingS: 2400, elapsedS: 2400, hrAvg: 140, hrMax: 172, hist: hist(h), device, commute: false, trainer: false });
+  // a good pulse from a bike computer with a chest strap: «Puls: Brustgurt», nothing from the watch is mixed in
+  await putRows(page, { activities: [ride('test_gurt', day(0), 'Garmin Edge 1040', { 100: 600, 120: 900, 140: 600, 160: 300 })] });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-letzte]');
+  await expect(card).toContainText(`${P}Zwift fiction`);
+  await expect(card).toContainText('Puls: Brustgurt');
+  await expect(card.locator('[data-letzte-uhrpuls]')).toHaveCount(0);
+  // the same ride with values far above the maximum pulse, and the watch recorded it: the watch pulse stands in, with the reason
+  await putRows(page, {
+    activities: [ride('test_gurt', day(0), 'Garmin Edge 1040', { 100: 100, 215: 1500, 230: 800 })],
+    healthDays: [{ date: day(0), exercises: [{ type: 'BIKING', name: 'Radfahren', start: '23:01', end: '23:41', min: 40, hr: 138 }], src: 'google', at: `${day(0)}T22:50:00Z` }],
+    meta: [{ key: `watch.curve.${day(0)}|23:01|BIKING`, ...CURVE(40), at: new Date().toISOString() }],
+  });
+  await page.reload();
+  await ready(page);
+  const puls = page.locator('[data-letzte] [data-letzte-uhrpuls]');
+  await expect(puls).toContainText('Puls: Fitbit');
+  await expect(puls).toContainText('zu hohe Werte');
+  await shot(page, info, 'heute-pulsquelle');
 });
 
 test('Heute: an indoor run that only the watch recorded shows its distance, its pulse zones and its curve (Noah 07.12.2026)', async ({ page }, info) => {

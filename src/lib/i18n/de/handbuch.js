@@ -336,7 +336,7 @@ export default {
   // Paket P8 «Fotoalbum» (0.185.0)
   'Open Me › Photo album.': 'Öffne Ich › Fotoalbum.',
   'Tap «Add photos» and choose several.': 'Tippe auf «Neue Fotos» und wähle mehrere.',
-  'Tap a photo: give it a place, or switch «Show on Today» off.': 'Tippe auf ein Foto: gib ihm einen Ort oder schalte «Auf Heute zeigen» aus.',
+  'Tap a photo: give it a place, a caption and a date.': 'Tippe auf ein Foto: gib ihm einen Ort, eine Beschriftung und ein Datum.',
   // Paket P7 «Projekt-Ablage» (0.184.0)
   'Open Me › Project shelf.': 'Öffne Ich › Projekt-Ablage.',
   'Read «For you now» and «The way».': 'Lies «Für dich jetzt» und «Der Weg».',
