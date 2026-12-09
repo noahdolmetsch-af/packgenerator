@@ -222,6 +222,27 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   expect(errors).toEqual([]);
 });
 
+test('Wochenrückblick: the zone card sums the week up in three parts that add up to 100 and marks zone 2 (Noah 08.12.2026)', async ({ page, context }, info) => {
+  const errors = await open(page, context);
+  const r = rows();
+  r.activities.push(ride('w1', addDays(MON, 0), { km: 38.4, hm: 420, movingS: 4800, hrMax: 171 }), ride('w2', addDays(MON, 2), { km: 55, movingS: 7000, hrMax: 158 }));
+  await put(page, r);
+  await page.goto('./#/auswerten/woche');
+  await page.reload();
+  const card = page.locator('main [data-wr="zones"]');
+  await expect(card.locator('[data-zone]')).toHaveCount(5);
+  await expect(card.locator('[data-zone="2"]')).toHaveClass(/key/);
+  const parts = (await card.locator('[data-zone-parts]').innerText()).match(/(\d+) %/g) ?? [];
+  expect(parts.length).toBeGreaterThanOrEqual(4);
+  expect(parts.slice(0, 3).map((x) => parseInt(x, 10)).reduce((s, x) => s + x, 0)).toBe(100);
+  await expect(card.locator('[data-zone-parts]')).toContainText('Z2');
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await card.screenshot({ path: `${process.env.SHOTS}/zonen-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Wochenrückblick: your answers per area and each question, only from three answers', async ({ page, context }) => {
   const errors = await open(page, context);
   const ans = (qid, day, value) => ({ id: `${P}${qid}-${day}`, qid, area: qid.split('.')[0], day, at: `${day}T07:00`, slot: null, kind: 'scale', value, note: null, unit: null, src: 'hand' });

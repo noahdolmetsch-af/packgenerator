@@ -17,6 +17,7 @@ import { flowStates } from './flow.js';
 import { weekGoals } from './flowweek.js';
 import { loadsOf } from './training/week/weeks.js';
 import { weekCalc, moveLog } from './weekcalc.js';
+import { pulsZahlen, sumSecs } from './flow/pulszahlen.js';
 
 /** The two «Wi gaht's?» questions the strip shows (abfragen.js), and their field in the old daily check. */
 export const SLEEP_Q = 'erholung.schlaf';
@@ -168,16 +169,13 @@ export function weekStrip(data, monday, today) {
 
 /** Share of Z1–Z2 in % of the heart rate time of a span (activities with a histogram), or null. */
 export function baseShare(acts, from, to, bounds) {
-  let all = 0;
-  let base = 0;
+  const list = [];
   for (const a of acts) {
     if (!a.day || a.day < from || a.day >= to) continue;
-    const z = zoneSecs(a.hist, bounds);
-    if (!z) continue;
-    all += z.reduce((s, x) => s + x, 0);
-    base += z[0] + z[1];
+    list.push(zoneSecs(a.hist, bounds));
   }
-  return all ? Math.round((base / all) * 100) : null;
+  // the one place that turns zone seconds into «Locker» (flow/pulszahlen.js); Z1–Z2 is its part «locker»
+  return pulsZahlen(sumSecs(list))?.parts.locker ?? null;
 }
 
 /** The longest run of training days in a row that ends inside the week (it may start before Monday). */
