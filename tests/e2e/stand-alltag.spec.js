@@ -11,9 +11,25 @@ test.beforeEach(async ({ page, context }, info) => {
   await start(page, context, info);
 });
 
+// 08.12.2026 (Noah «2a»): the card shows only when one of the three numbers has a value; the fictional data has none,
+// so a test that needs the card puts one open point on the shopping list first
+async function oneOpenPoint(page) {
+  await view(page, '#/me/alltag/einkauf');
+  await page.locator('[data-shop-new]').fill('Test soap');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-shop-item="Test soap"]')).toBeVisible();
+}
+
+test('Stand in Zahlen Alltag: nothing to say, no card, the helpers start at the top', async ({ page }) => {
+  await view(page, '#/me/alltag');
+  await expect(page.locator('[data-alltag-page="einkauf"]')).toBeVisible();
+  await expect(page.locator('[data-stand="alltag"]')).toHaveCount(0);
+});
+
 test('Stand in Zahlen Alltag: three numbers with ways, the helpers right below', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await oneOpenPoint(page);
   await view(page, '#/me/alltag');
   const card = page.locator('[data-stand="alltag"]');
   await expect(card).toBeVisible();
@@ -28,6 +44,7 @@ test('Stand in Zahlen Alltag: three numbers with ways, the helpers right below',
 });
 
 test('Stand in Zahlen Alltag: Hide with Undo', async ({ page }) => {
+  await oneOpenPoint(page);
   await view(page, '#/me/alltag');
   const card = page.locator('[data-stand="alltag"]');
   await expect(card).toBeVisible();

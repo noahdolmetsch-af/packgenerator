@@ -184,7 +184,7 @@ export const GUIDE_INTROS = {
     name: "Remember|guide",
     title: "Your to-dos first, the rest smaller",
     things: [
-      { icon: "check", title: "Add a to-do|guide", text: "With or without a date. A repeating to-do moves on by itself." },
+      { icon: "check", title: "Add a to-do|guide", text: "Write it in the field, the day can stand in the words: «oil the chain tomorrow 6 pm». A repeating to-do moves on by itself." },
       { icon: "star", title: "Birthdays and plants|guide", text: "Own groups under the to-dos, the next one first." },
       { icon: "calendar", title: "What the app knows|guide", text: "Below, smaller: dates from trips, care and documents. Each source can be switched off." },
     ],

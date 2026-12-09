@@ -240,10 +240,10 @@
   <AreaIntro place="merken" />
 
   <div class="card list">
-    <!-- F1: the quick line; the full window stays behind «Add a to-do» and «More …» -->
+    <!-- F1: the quick line; the full window stays behind «More …» -->
     <form class="qline" onsubmit={quickAdd} data-quick-line>
       <div class="qrow">
-        <input class="inp" bind:value={qtext} maxlength="160" enterkeyhint="done" placeholder={t('New to-do … e.g. «oil the chain tomorrow 6 pm»')} aria-label={t('New to-do')} data-quick-input />
+        <input class="inp" bind:value={qtext} maxlength="160" enterkeyhint="done" placeholder={t('New to-do …')} aria-label={t('New to-do')} data-quick-input />
         <button type="submit" class="btn hi sm" disabled={!qplan.text} data-quick-save>{t('Add')}</button>
       </div>
       <div class="chips qchips" role="group" aria-label={t('When?')}>
@@ -256,20 +256,6 @@
         </p>
       {/if}
     </form>
-    <button type="button" class="add" onclick={() => (sheet = {})}><Plus size={20} aria-hidden="true" />{t('Add a to-do')}</button>
-    {#if d.todos.length || d.notes.length}
-      <!-- F3: one search for to-dos and notes; F2: «Sort» shows arrows and the handle -->
-      <div class="tools tl2">
-        <label class="srch"><Search size={16} aria-hidden="true" /><span class="sr">{t('Search to-dos and notes')}</span>
-          <input type="search" class="inp" bind:value={search} placeholder={t('Search to-dos and notes')} data-merken-search /></label>
-        {#if open}<button type="button" class="chip" aria-pressed={sorting} onclick={() => (sorting = !sorting)} data-merken-sort><ArrowUpDown size={16} aria-hidden="true" />{t('Sort')}</button>{/if}
-      </div>
-    {/if}
-    {#if trello.prefs?.on && trello.prefs?.todos?.sync}<p class="intr">{t('Also in Trello: list «To-dos»')}</p>{/if}
-    <div class="kinds">
-      <button type="button" class="chip" onclick={() => (kindSheet = { kind: 'birthday' })}><Cake size={16} aria-hidden="true" />{t('Birthday')}</button>
-      <button type="button" class="chip" onclick={() => (kindSheet = { kind: 'plant' })}><Sprout size={16} aria-hidden="true" />{t('Plant')}</button>
-    </div>
 
     {#if !open}<p class="empty">{t('Nothing to do. Add a to-do, or let the app remind you after an entry.')}</p>{/if}
     {#each GROUPS as g (g)}
@@ -292,6 +278,22 @@
         {/each}
       </ul>
     {/if}
+
+    <!-- Impeccable 08.12.2026 (Woche-Test, Noah «1a»): one way in for a new to-do (the field above); search and the two
+         chips for a birthday or a plant stand under the list, not between the field and the list -->
+    {#if d.todos.length || d.notes.length}
+      <!-- F3: one search for to-dos and notes; F2: «Sort» shows arrows and the handle -->
+      <div class="tools tl2">
+        <label class="srch"><Search size={16} aria-hidden="true" /><span class="sr">{t('Search to-dos and notes')}</span>
+          <input type="search" class="inp" bind:value={search} placeholder={t('Search to-dos and notes')} data-merken-search /></label>
+        {#if open}<button type="button" class="chip" aria-pressed={sorting} onclick={() => (sorting = !sorting)} data-merken-sort><ArrowUpDown size={16} aria-hidden="true" />{t('Sort')}</button>{/if}
+      </div>
+    {/if}
+    {#if trello.prefs?.on && trello.prefs?.todos?.sync}<p class="intr">{t('Also in Trello: list «To-dos»')}</p>{/if}
+    <div class="kinds">
+      <button type="button" class="chip" onclick={() => (kindSheet = { kind: 'birthday' })}><Cake size={16} aria-hidden="true" />{t('Birthday')}</button>
+      <button type="button" class="chip" onclick={() => (kindSheet = { kind: 'plant' })}><Sprout size={16} aria-hidden="true" />{t('Plant')}</button>
+    </div>
 
     <WaitingGroup todos={d.todos} {today} ontick={tickIt} onopen={(x) => (sheet = { todo: x })} {say} />
     {#if bdays.length}
@@ -460,20 +462,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-  .add {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: var(--tap-m);
-    padding: 0 14px;
-    border: 1.5px dashed var(--line-strong, var(--line));
-    border-radius: 12px;
-    background: none;
-    color: var(--ink-2);
-    font: inherit;
-    cursor: pointer;
   }
   .tools {
     display: flex;

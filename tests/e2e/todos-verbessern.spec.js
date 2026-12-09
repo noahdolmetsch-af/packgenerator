@@ -79,7 +79,7 @@ test('N2/N3: steps in a to-do, belongs to a note, shown on both sides', async ({
   const main = page.locator('main');
   await ready(page);
   await seed(page, 'notes', [NOTE]);
-  await main.getByRole('button', { name: T('Add a to-do') }).click();
+  await main.locator('[data-quick-more]').click();
   const dlg = page.locator('dialog.todo');
   await dlg.getByLabel(T('What?')).fill('Alpen-Tour vorbereiten');
   const step = dlg.locator('[data-step-new]');

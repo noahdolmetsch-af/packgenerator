@@ -21,7 +21,7 @@ test('a double tap on Save keeps one note and one to-do', async ({ page, context
   await page.goto('./#/calendar');
   await page.reload();
   await page.locator('main').waitFor();
-  await page.getByRole('button', { name: T('Add a to-do') }).click();
+  await page.locator('[data-quick-more]').click();
   const dlg = page.getByRole('dialog').last();
   await dlg.getByRole('textbox', { name: T('What?') }).fill('Doppeltipp-Aufgabe');
   await dlg.getByRole('button', { name: T('Save'), exact: true }).dblclick();
