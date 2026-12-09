@@ -91,7 +91,7 @@
   };
   const max = $derived(Math.max(1, ...(course?.points ?? []).map((p) => p.value ?? 0)));
   const head = $derived(course?.now == null ? t('No value for this week.') : course.usual == null ? t('This week {a}; there are no weeks before to compare with.', { a: fmt(course.now, course.unit) }) : course.part ? t('This week so far {a}; the {n} weeks before had {b} on average up to the same weekday.', { a: fmt(course.now, course.unit), n: COURSE_WEEKS - 1, b: fmt(course.usual, course.unit) }) : t('This week {a}; the {n} weeks before had {b} on average.', { a: fmt(course.now, course.unit), n: COURSE_WEEKS - 1, b: fmt(course.usual, course.unit) }));
-  const so = (p) => (p.hi && course?.part ? ` ${t('so far')}` : '');
+  const so = (p) => (p.hi && course?.part && p.value != null ? ` ${t('so far')}` : '');
   const wr = $derived(t('Wk {n}', { n: isoWeek(monday) }));
 </script>
 
