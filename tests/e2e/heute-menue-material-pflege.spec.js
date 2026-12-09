@@ -77,9 +77,9 @@ test('Ich: top right with the Inbox count, settings and the app; the search find
   await page.goto('./#/');
   const me = page.locator('a.me');
   await expect(me).toHaveAttribute('aria-label', 'Ich, Eingang: 2 zum Ablegen. Abgleich ist aus'); // since 21.11.2026 the label also names the sync state (abgleich-punkt.spec.js)
-  // P3b Ü3a (Noah 15.10.2026 «3a»): the number shows on the button, like at «Velos» (it was only a dot)
-  await expect(me.locator('.dot')).toBeVisible();
-  await expect(me.locator('.dot')).toHaveText('2');
+  // Noah 09.12.2026 «Jetzt weg (zahlen)»: no number badge on the button any more, the count is only in the label
+  await expect(me.locator('.dot')).toHaveCount(0);
+  await expect(me).not.toContainText(/\d/);
   // The bar has the 5 places; the profile menu and «More» are gone.
   await expect(page.locator('details.profile-menu')).toHaveCount(0);
   await expect(page.locator('dialog.more')).toHaveCount(0);
