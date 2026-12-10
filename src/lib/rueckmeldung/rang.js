@@ -12,9 +12,11 @@ export const RANG = [
   'wochenziel', // the weekly goal is reached with this one
   'challenge', // a milestone of a challenge (halfway, 7, 14, 21 days in a row)
   'serie', // a series of days in a row, with the record
+  'rekord', // a record of your own numbers (the longest distance, the most climbing) in the last 4 months
   'fast', // «Fast geschafft»: a goal is within reach
   'erstes', // the first time you tick this
   'pause', // a long pause, against your usual distance
+  'satz', // a calm sentence from your own numbers (the 4th day of the month, the 3rd week in a row), Schritt 3
   'haeufig', // how often this week, against your usual
   'vergleich', // the time before of the same sport
 ];
