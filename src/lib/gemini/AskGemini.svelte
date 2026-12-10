@@ -364,7 +364,7 @@
     font: inherit;
     font-size: var(--fs-small);
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .ag-tick {
     display: flex;

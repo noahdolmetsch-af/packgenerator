@@ -3,7 +3,6 @@
  * die Zahlenliste, die nur mit Haken und Vorschau zu Gemini darf. Schlüssel sind die englischen Texte. Schweizer Schreibweise (ss).
  */
 export default {
-  'Night sleep': 'Schlaf pro Nacht',
   'Open connections': 'Verbindungen öffnen',
   '{n} unit': '{n} Einheit',
   '{n} units': '{n} Einheiten',
