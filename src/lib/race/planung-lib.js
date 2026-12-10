@@ -371,6 +371,22 @@ export function lightsOf(ctx) {
   return { lights, burnH, nightH, nights, missingH: nightH != null ? Math.max(0, Math.round((nightH - burnH) * 10) / 10) : 0 };
 }
 
+/**
+ * What the briefing sheet takes from your planning: the lists (bottles, mounts, hygiene), the notes and the lights you
+ * ride with. Hidden points stay out. Read only, the sheet changes nothing.
+ * → { lists: [{ key, title, items: [{ id, text, l, done }] }], notes: [{ key, title, text }], lights: { items, nightH } | null }
+ */
+export function briefOf(ctx) {
+  const stored = ctx.stored ?? {};
+  const hidden = hiddenOf(stored);
+  const shown = POINTS.filter((p) => !hidden[p.key]);
+  const lists = shown.filter((p) => p.list).map((p) => ({ key: p.key, title: p.title, items: listOf(stored, p.key) })).filter((x) => x.items.length);
+  const notes = shown.map((p) => ({ key: p.key, title: p.title, text: String(planOf(stored).notes?.[p.key] ?? '').trim() })).filter((x) => x.text);
+  const lc = lightsOf(ctx);
+  const on = lc.lights.filter((l) => l.on);
+  return { lists, notes, lights: on.length ? { items: on.map((l) => ({ id: l.id, name: l.name, runH: l.runH })), nightH: lc.nightH } : null };
+}
+
 export const lightPatch = (stored, id, on) => {
   const off = new Set(planOf(stored).lightsOff ?? []);
   if (on) off.delete(id);

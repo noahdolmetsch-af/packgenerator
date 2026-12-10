@@ -121,4 +121,8 @@ export default {
   'Show again|planung': 'Wieder zeigen',
   'Your race: {name} · {when} · planning {a} of {b}': 'Dein Rennen: {name} · {when} · Planung {a} von {b}',
   'Planning: {a} of {b} points': 'Planung: {a} von {b} Punkten',
+  'My planning': 'Meine Planung',
+  'Lights|planung': 'Lichter',
+  '{h} h burn time': '{h} Std Leuchtdauer',
+  'The longest stretch in the dark in your plan: {h} h.': 'Das längste Stück im Dunkeln in deinem Plan: {h} Std.',
 };
