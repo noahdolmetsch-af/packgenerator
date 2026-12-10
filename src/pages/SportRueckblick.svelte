@@ -13,6 +13,8 @@
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import PeriodBar from '../lib/flow/PeriodBar.svelte';
+  import SportVerlauf from '../lib/flow/SportVerlauf.svelte';
+  import { zones } from '../lib/strava/zones.svelte.js';
   import BarChart from '../lib/charts/BarChart.svelte';
   import ChartSheet from '../lib/charts/ChartSheet.svelte';
   import { period, enterPage } from '../lib/flow/zeitraum.svelte.js';
@@ -60,6 +62,11 @@
   const rb = $derived(rueckblick(mine, sport, win, prevW));
   const from = $derived(quellen(rb.units));
   const best = $derived(bestwerte(rb.units));
+  // the rides of this sport that Strava holds (the summary rows), for the course of watt per heartbeat
+  const sportRows = $derived.by(() => {
+    const ids = new Set(mine.map((u) => u.stravaId).filter(Boolean).map(String));
+    return d && ids.size ? d.activities.filter((a) => ids.has(String(a.id))) : [];
+  });
 
   const name = $derived.by(() => {
     const act = d?.acts.find((a) => a.id === sport);
@@ -154,6 +161,9 @@
       </ul>
     </section>
   {/if}
+
+  <!-- the course over the last months does not depend on the period above -->
+  {#if d}<SportVerlauf rows={sportRows} z2top={zones.bounds?.[1] ?? null} bounds={zones.bounds ?? null} {today} />{/if}
 </div>
 
 {#if bar}

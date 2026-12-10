@@ -32,6 +32,7 @@
   import { shiftDay, zoneSecs, mainZone, ZONE_NAMES, typeKey } from '../training.js';
   import { stravaName } from '../stravanames.js';
   import { zeileFuerRow } from '../rueckmeldung/zeile.js';
+  import { ops } from '../bedienung.svelte.js'; // the switch «Sentences about your numbers»
   import { zieleQuery } from '../ziele/daten.svelte.js';
   import { itemsOf } from '../ziele/quellen.js';
   import { letzte, before, tilesOf } from './letzte.js';
@@ -102,7 +103,7 @@
     prev ? t('Last time ({when}): {what}', { when: dayWhen(prev.day, '', today), what: [rideTimeS(prev.movingS), prev.km ? `${num(prev.km)} km` : '', prev.hrAvg ? `Ø ${prev.hrAvg}` : ''].filter(Boolean).join(' · ') }) : '',
   );
 
-  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName, items, today }) : null);
+  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName, items, today, rows, saetze: ops.saetze }) : null);
 
   const href = $derived(r ? hrefOfRow(r) : '#/flow/training?view=list');
   const mainLabel = $derived(isTick ? t('See it|la') : isWatch ? t('Heart rate and zones') : t('All evaluations'));

@@ -7,13 +7,14 @@
    * After «Delete» the caller shows «"…" deleted. · Undo» for 4 s (rename.svelte.js offerDone).
    */
   import { tick } from 'svelte';
-  import { X, Trash2, Archive } from '@lucide/svelte';
+  import { X, Trash2, Archive, ArrowRightLeft } from '@lucide/svelte';
   import { backClose } from './backclose.js';
   import { t } from '../i18n.svelte.js';
   import './daumen.css';
 
   // goes / stays: «Geht mit: …» and «Bleibt: …» (a tour, a ride, an activity: what goes with it and what stays)
-  let { title, text = '', lines = [], goes = '', stays = '', label = '', archive = '', del = true, ondone } = $props();
+  // move: a third way that keeps the contents somewhere else («Move the ticks to another sport», Noah «2a» 10.12.2026); answers 'move'
+  let { title, text = '', lines = [], goes = '', stays = '', label = '', archive = '', move = '', del = true, ondone } = $props();
 
   let dialog;
   let archBtn = $state();
@@ -44,6 +45,7 @@
   <div class="foot daumen-foot">
     {#if archive}
       <button type="button" class="btn hi" bind:this={archBtn} onclick={() => pick('archive')}><Archive size={16} aria-hidden="true" />{archive}</button>
+      {#if move}<button type="button" class="btn" onclick={() => pick('move')} data-askdel-move><ArrowRightLeft size={16} aria-hidden="true" />{move}</button>{/if}
       {#if del}<button type="button" class="btn del" onclick={() => pick('delete')}><Trash2 size={16} aria-hidden="true" />{label || t('Delete')}</button>{/if}
     {:else}
       <button type="button" class="btn del" onclick={() => pick('delete')}><Trash2 size={16} aria-hidden="true" />{label || t('Delete')}</button>

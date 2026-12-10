@@ -70,7 +70,13 @@ describe('uhreinheiten: the watch in the evaluations of Auswerten', () => {
   it('a workout that is ticked already, or whose activity is ticked that day, is not counted twice', () => {
     const tick = { id: idOf('2026-11-24', tennis), day: '2026-11-24', actId: 'tennis', via: 'fitbit', n: 1, min: 70 };
     expect(watchUnits({ ...base, log: [tick] })).toEqual([]);
-    expect(watchUnits({ ...base, log: [{ id: 'x1', day: '2026-11-24', actId: 'tennis', n: 1 }] })).toEqual([]);
+    // the activity is ticked that day: the workout comes along only as the same session of the tick (Noah «1a» 10.12.2026), never as a unit of its own
+    const log = [{ id: 'x1', day: '2026-11-24', actId: 'tennis', n: 1 }];
+    const ws = watchUnits({ ...base, log });
+    expect(ws.map((u) => u.zuHaken)).toEqual(['eins']);
+    const s = summe(training(einheiten({ acts: flowActs, log, watch: ws })));
+    expect(s.n).toBe(1);
+    expect(s).toMatchObject({ gemessen: 0, ca: 60 }); // 70 min is not clearly longer than the usual 60 of the tick
   });
   it('«Nicht zählen» stays out, the same session on Strava stays out', () => {
     expect(watchUnits({ ...base, declined: [idOf('2026-11-24', tennis)] })).toEqual([]);

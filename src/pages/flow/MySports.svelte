@@ -493,7 +493,7 @@
         <!-- Noah 20.10.2026 «3a»: activities deleted with «Keep the history», to restore -->
         <GoneActs />
         <!-- «Übliche Dauer» (Noah 21.11.2026 «2b»): the estimate for ticks without a measured time -->
-        <UsualMinList acts={data?.acts ?? []} />
+        <UsualMinList acts={data?.acts ?? []} log={data?.log ?? []} />
         <DauerNachtragen />
         <!-- «Werte überall» WU3: the year goals and the footprint -->
         <YearGoals {today} />
