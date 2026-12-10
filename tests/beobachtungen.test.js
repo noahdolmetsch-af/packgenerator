@@ -1,7 +1,7 @@
 // Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): the pure rules of lib/lernen/beobachtungen.js.
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
-import { weekKey, dueMonday, isReady, obsOf, freeze, setKind, olderWeeks, daysOf, compare, candidates, pickThree, weekView, KINDS, PER_WEEK, MIN_DAYS } from '../src/lib/lernen/beobachtungen.js';
+import { weekKey, dueMonday, isReady, obsOf, freeze, setKind, olderWeeks, daysOf, compare, candidates, pickThree, weekView, repeats, recentOf, weekSig, KINDS, PER_WEEK, MIN_DAYS } from '../src/lib/lernen/beobachtungen.js';
 import { shiftDay, isoWeek } from '../src/lib/training.js';
 
 const P = 'test_data_gtp_';
@@ -199,5 +199,43 @@ describe('body and weather observations (Noah 01.11.2026 «5c»)', () => {
     expect(o?.key).toBe('weather-dry');
     expect(o.vars).toMatchObject({ a: 100, b: 0 });
     expect(candidates({ acts, weather: {} }, MON, SUN).few).toContain('weather');
+  });
+});
+
+describe('calm over the weeks (Noah 09.12.2026)', () => {
+  const obs = (key, vars) => ({ kind: 'after', key, vars });
+  it('the same sentence with nearly the same numbers is a repeat, a new number or weekday is not', () => {
+    const a = obs('after-rhr-more', { a: 51, b: 48, n: 5 });
+    expect(repeats(a, [obs('after-rhr-more', { a: 51, b: 48, n: 5 })])).toBe(true);
+    expect(repeats(a, [obs('after-rhr-more', { a: 52, b: 48, n: 5 })])).toBe(true); // within 10 %
+    expect(repeats(a, [obs('after-rhr-more', { a: 58, b: 48, n: 5 })])).toBe(false);
+    expect(repeats(a, [obs('after-rhr-less', { a: 51, b: 48, n: 5 })])).toBe(false);
+    expect(repeats({ kind: 'time', key: 'time-day', vars: { i: 5, p: 40, n: 30 } }, [{ kind: 'time', key: 'time-day', vars: { i: 2, p: 40, n: 30 } }])).toBe(false);
+    expect(repeats(a, [])).toBe(false);
+  });
+  it('recentOf reads the four weeks before a Monday', () => {
+    const rec = { weeks: { [weekKey(shiftDay(MON, -7))]: [obs('a', {})], [weekKey(shiftDay(MON, -28))]: [obs('b', {})], [weekKey(shiftDay(MON, -35))]: [obs('c', {})], [weekKey(MON)]: [obs('d', {})] } };
+    expect(recentOf(rec, MON).map((o) => o.key)).toEqual(['a', 'b']);
+  });
+  it('pickThree leaves out what the weeks before showed and takes the next best kind', () => {
+    const first = pickThree(sample(), MON, SUN);
+    const again = pickThree(sample(), MON, SUN, { recent: first.list });
+    expect(again.list.some((o) => repeats(o, first.list))).toBe(false);
+    expect(again.list.length).toBeLessThan(4);
+  });
+  it('a week with nothing recorded gives no «0 h, 100 % less»', () => {
+    const empty = { ...sample(), acts: sample().acts.filter((a) => a.day < MON) };
+    expect(candidates(empty, MON, SUN).list.some((o) => o.kind === 'week')).toBe(false);
+  });
+  it('a frozen week is worked out again when its numbers changed (late sync), and not when they stayed', () => {
+    const v = weekView(null, sample(), MON, '2026-10-19');
+    expect(v.store.weeks['2026-W42'][0].sig).toBe(weekSig(sample(), MON));
+    expect(weekView(v.store, sample(), MON, '2026-11-30').state).toBe('frozen');
+    const lateRide = { ...sample(), acts: [...sample().acts, act('late', SUN, { movingS: 7200 })] };
+    expect(weekView(v.store, lateRide, MON, '2026-11-30').state).toBe('new');
+  });
+  it('an old record that says «0 h» for a week with data is worked out again', () => {
+    const old = { on: true, offKinds: [], done: ['2026-W42'], weeks: { '2026-W42': [{ kind: 'week', key: 'week-hours-less', vars: { a: 0, b: 4.3, p: 100 } }] } };
+    expect(weekView(old, sample(), MON, '2026-11-30').state).toBe('new');
   });
 });
