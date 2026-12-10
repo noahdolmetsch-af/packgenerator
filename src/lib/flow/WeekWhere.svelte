@@ -3,12 +3,13 @@
    * «Woher?» (Noah 22.11.2026 «3a»): one tap on a number of the week opens a window with what the number is made of, instead of a fixed
    * footnote: the sessions with their time («ca.» where nothing was measured) and the rides with their km, each with its source. Only
    * reading (weekcalc.js `items`); nothing is changed here. Escape and ✕ close it.
+   * «Nicht gezählt» and «Erholung» (Noah «D2», «D5» 10.12.2026): what is not in the hours, with its reason (weekcalc.js `dropped`), and the minutes
+   * of recovery that are told next to the hours (`rest`).
    */
   import { X } from '@lucide/svelte';
   import { backClose } from '../ui/backclose.js';
-  import {  } from '../training.js';
   import { dauerSek } from '../dauer.js';
-  import { t, num, locale } from '../i18n.svelte.js';
+  import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { calc, onclose } = $props();
   let dialog;
@@ -22,6 +23,17 @@
   const sessions = $derived(calc?.items?.sessions ?? []);
   const rides = $derived(calc?.items?.rides ?? []);
   const timeOf = (s) => (s.min ? `${s.minQuelle === 'ca.' ? t('ca.') + ' ' : ''}${dauerSek(s.min * 60)}` : '–');
+  const dropped = $derived(calc?.dropped ?? []);
+  const rest = $derived(calc?.rest ?? null);
+  const dur = (m) => dauerSek(Math.round(m) * 60);
+  const why = (d) =>
+    d.why === 'walk' ? t('a walk of the watch: everyday, not training')
+    : d.why === 'declined' ? t('you chose «Do not count»')
+    : d.why === 'toolong' ? t('recording too long: correct it under Auswerten › Woche')
+    : d.why === 'unclear' ? t('the watch says {w}, your tick {t}: not clear, the tick counts', { w: dur(d.min), t: dur(d.tick ?? 0) })
+    : d.why === 'trip' ? t('on a trip day: it counts with the trip')
+    : d.why === 'commute' ? t('Ride to work')
+    : t('a tick of a deleted sport: a session without time');
 </script>
 
 <dialog bind:this={dialog} use:backClose class="where" aria-labelledby="ww-h" onclose={() => onclose?.()} data-wr-where>
@@ -29,13 +41,13 @@
     <h2 id="ww-h">{t('Where the numbers come from')}</h2>
     <button type="button" class="x" onclick={() => dialog.close()} aria-label={t('Close')}><X size={20} aria-hidden="true" /></button>
   </header>
-  <p class="cap">{t('Hours: measured time (Strava, timer, typed) plus the usual duration where nothing was measured, marked «ca.». km and Hm: each ride once, also rides that wait in «Zum Prüfen». Only reading: nothing here is changed.')}</p>
+  <p class="cap">{t('Hours: measured time (Strava, the watch, timer, typed) plus the usual duration where nothing was measured, marked «ca.». km and Hm: each ride once, also rides that wait in «Zum Prüfen». Only reading: nothing here is changed.')}</p>
 
   <h3>{t('Sessions and time')}</h3>
   {#if sessions.length}
     <ul data-where="sessions">
       {#each sessions as s (s.id)}
-        <li><span class="d">{day(s.day)}</span><span class="n">{s.name}</span><span class="v num">{timeOf(s)}</span><small>{t(QUELLE[s.quelle] ?? 'ticked')}</small></li>
+        <li><span class="d">{day(s.day)}</span><span class="n">{s.name}</span><span class="v num">{timeOf(s)}</span><small>{t(QUELLE[s.quelle] ?? 'ticked')}{#if s.uhr}{' · '}{t('time of the watch, longer than the tick')}{/if}</small></li>
       {/each}
     </ul>
   {:else}
@@ -52,7 +64,21 @@
   {:else}
     <p class="cap">{t('No ride in this week.')}</p>
   {/if}
-  <p class="cap">{t('The watch is only told: a workout without a tick never counts by itself.')}</p>
+  {#if dropped.length}
+    <details class="nz" data-where="dropped">
+      <summary>{t('Not counted ({n})', { n: dropped.length })}</summary>
+      <ul>
+        {#each dropped as d, i (i)}
+          <li><span class="d">{day(d.day)}</span><span class="n">{d.name || t('Unknown sport')}</span><span class="v num">{d.min ? dur(d.min) : '–'}</span><small>{why(d)}</small></li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+  {#if rest?.min}
+    <h3>{t('Recovery (not in the hours)')}</h3>
+    <p class="cap" data-where="rest">{tn(rest.n, '{h} in {n} entry', '{h} in {n} entries', { h: dur(rest.min) })}{rest.names.length ? `: ${rest.names.join(', ')}` : ''}</p>
+  {/if}
+  <p class="cap">{t('The watch counts when nothing else has the session; when it measured clearly longer than your one tick of the same sport, its time counts.')}</p>
 </dialog>
 
 <style>
@@ -118,6 +144,17 @@
   }
   .n {
     overflow-wrap: break-word;
+  }
+  .nz {
+    margin-top: var(--sp-3);
+  }
+  .nz summary {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: var(--fs-card);
+    cursor: pointer;
   }
   .cap {
     margin: var(--sp-2) 0 0;

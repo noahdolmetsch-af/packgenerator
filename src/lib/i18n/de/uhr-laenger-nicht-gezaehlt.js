@@ -1,0 +1,20 @@
+// «Uhr länger als dein Haken, Nicht gezählt, Erholung» (Noah «1a», «D2», «D5» 10.12.2026, Datenprüfung mit seinem Backup)
+export default {
+  'a walk of the watch: everyday, not training': 'Spaziergang der Uhr: Alltag, kein Training',
+  'you chose «Do not count»': 'du hast «Nicht zählen» gewählt',
+  'recording too long: correct it under Auswerten › Woche': 'Aufzeichnung zu lang: unter Auswerten › Woche korrigieren',
+  'the watch says {w}, your tick {t}: not clear, the tick counts': 'die Uhr sagt {w}, dein Haken {t}: unklar, der Haken zählt',
+  'on a trip day: it counts with the trip': 'an einem Tourentag: zählt bei der Tour',
+  'a tick of a deleted sport: a session without time': 'Haken einer gelöschten Sportart: zählt als Einheit ohne Zeit',
+  'time of the watch, longer than the tick': 'Zeit der Uhr, länger als der Haken',
+  'Not counted ({n})': 'Nicht gezählt ({n})',
+  'Unknown sport': 'Unbekannte Sportart',
+  'Recovery (not in the hours)': 'Erholung (nicht in den Stunden)',
+  '{h} in {n} entry': '{h} in {n} Eintrag',
+  '{h} in {n} entries': '{h} in {n} Einträgen',
+  'The watch counts when nothing else has the session; when it measured clearly longer than your one tick of the same sport, its time counts.': 'Die Uhr zählt, wenn nichts anderes die Einheit hat. Misst sie klar länger als dein einziger Haken derselben Sportart am Tag, zählt ihre Zeit.',
+  'Hours: measured time (Strava, the watch, timer, typed) plus the usual duration where nothing was measured, marked «ca.». km and Hm: each ride once, also rides that wait in «Zum Prüfen». Only reading: nothing here is changed.': 'Stunden: gemessene Zeit (Strava, Uhr, Timer, eingetippt) plus die übliche Dauer, wo nichts gemessen wurde, mit «ca.» markiert. km und Hm: jede Fahrt einmal, auch Fahrten in «Zum Prüfen». Nur lesen: hier wird nichts geändert.',
+  'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).': 'Bei {n} Einheit hat die Uhr klar länger gemessen als dein Haken: ihre Zeit zählt (+{h}).',
+  'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).': 'Bei {n} Einheiten hat die Uhr klar länger gemessen als dein Haken: ihre Zeit zählt (+{h}).',
+  'Plus recovery {h}, not in the hours.': 'Dazu Erholung {h}, nicht in den Stunden.',
+};

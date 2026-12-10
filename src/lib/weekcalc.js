@@ -17,12 +17,21 @@
  *                       (the sessions of the plan); `hand` says how many and how long. Moved here from Training so every page counts them (Noah 06.12.2026 «ja»).
  *
  * Left out as before: daily habits (every goal «each day»), the ride to work and trip days, the TrainingPeaks plan (a wish, no session).
+ *
+ *   Watch longer        a workout of the watch that is clearly longer than the one hand tick of its sport that day gives the tick its minutes
+ *                       (Noah «1a» 10.12.2026, uhreinheiten.js clearlyLonger); `uhr` says how many ticks and how many minutes more.
+ *   Not counted         `dropped` (Noah «D2» 10.12.2026): what is NOT in the hours, with the reason, for «Woher?»: [{ day, name, min, why }], why =
+ *                       'walk' | 'declined' | 'toolong' (the watch, uhreinheiten.js watchSkipped), 'unclear' (a watch workout longer than the tick of
+ *                       its sport, but several workouts or a Strava activity: the tick counts), 'trip' (a tick on a trip day), 'commute' (the ride
+ *                       to work), 'nosport' (a tick of a sport that was deleted: a unit without time).
+ *   Recovery            `rest` (Noah «D5» 10.12.2026): minutes of the ticks of recovery and mind (sauna, stretching, meditation …), never in the hours,
+ *                       told next to them: { min, n, names }.
  */
 import { shiftDay, handSecs, doneBy } from './training.js';
 import { normAct } from './flow.js';
 import { einheiten } from './flow/einheiten.js';
 import { training } from './flow/sportjahr.js';
-import { watchUnits } from './flow/uhreinheiten.js';
+import { watchUnits, watchSkipped, clearlyLonger } from './flow/uhreinheiten.js';
 import { counts, notIgnored, onePerStravaId, waitsInStrava, withStravaRides } from './kmbook.js';
 
 const round1 = (x) => Math.round(x * 10) / 10;
@@ -56,7 +65,8 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const declined = (handled ?? []).map(String).filter((id) => !logIds.has(id));
   const rows = (health ?? []).filter((h) => Array.isArray(h?.exercises) && h.exercises.length);
   const watchU = rows.length ? watchUnits({ rows, activities: acts, acts: flowActs, log, declined, value: feel }).filter((u) => within(u.day)) : [];
-  const units = training(einheiten({ log: ownLog, activities: acts, acts: flowActs, usual, map, watch: watchU })).filter((u) => within(u.day));
+  const allUnits = einheiten({ log: ownLog, activities: acts, acts: flowActs, usual, map, watch: watchU });
+  const units = training(allUnits).filter((u) => within(u.day));
   let measured = 0;
   let ca = 0;
   let nCa = 0;
@@ -99,8 +109,30 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const others = units.filter((u) => u.stravaId && kindOf.get(String(u.stravaId)) && kindOf.get(String(u.stravaId)) !== 'bike');
   const other = { km: round1(kmOf(others, (u) => u.km)), n: others.length };
 
-  // the watch: how many of its workouts are in the numbers
-  const watch = { n: watchU.length, min: watchU.reduce((a, u) => a + (Number(u.min) || 0), 0) };
+  // the watch: how many of its workouts are in the numbers (a workout that goes with a tick is the tick: `uhr` counts those)
+  const ownWatch = watchU.filter((u) => !u.zuHaken);
+  const watch = { n: ownWatch.length, min: ownWatch.reduce((a, u) => a + (Number(u.min) || 0), 0) };
+  const longer = units.filter((u) => u.uhr);
+  const uhr = { n: longer.length, min: longer.reduce((a, u) => a + Math.max(0, (Number(u.min) || 0) - (u.uhrStatt?.minQuelle ? Number(u.uhrStatt.min) || 0 : 0)), 0) };
+
+  // «Nicht gezählt»: what is not in the hours, with the reason
+  const actName = new Map(flowActs.map((a) => [a.id, a.name]));
+  const dropped = [];
+  for (const x of rows.length ? watchSkipped(rows.filter((h) => within(h.date)), acts, feel, declined) : []) dropped.push({ day: x.day, name: x.name || String(x.exType).replace(/_/g, ' '), min: x.min, why: x.why });
+  for (const w of watchU.filter((u) => u.zuHaken && within(u.day))) {
+    const same = units.filter((u) => u.actId === w.actId && u.day === w.day);
+    if (same.some((u) => u.uhr)) continue; // its minutes count
+    const had = same.reduce((a, u) => a + (u.minQuelle ? Number(u.min) || 0 : 0), 0);
+    if (clearlyLonger(w.min, had)) dropped.push({ day: w.day, name: w.name || actName.get(w.actId) || '', min: w.min, why: 'unclear', tick: had });
+  }
+  for (const e of log.filter((x) => within(x.day) && x.via === 'trip' && Number(x.min) > 0)) dropped.push({ day: e.day, name: actName.get(e.actId) ?? '', min: Number(e.min), why: 'trip' });
+  for (const u of allUnits.filter((x) => within(x.day) && x.quelle === 'weg')) dropped.push({ day: u.day, name: u.name || actName.get(u.actId) || '', min: Number(u.min) || 0, why: 'commute' });
+  for (const u of units.filter((x) => x.actId && !actName.has(x.actId) && x.quelle !== 'strava' && x.quelle !== 'fitbit')) dropped.push({ day: u.day, name: '', min: 0, why: 'nosport' });
+  dropped.sort((a, b) => a.day.localeCompare(b.day));
+
+  // recovery and mind: told next to the hours, never in them (daily habits like meditation count here; trip days do not)
+  const restUnits = einheiten({ log: log.filter((e) => e.via !== 'trip' && within(e.day)), activities: acts.filter((a) => within(a.day)), acts: flowActs, usual, map }).filter((u) => (u.ring === 'rest' || u.ring === 'mind') && within(u.day) && Number(u.min) > 0);
+  const rest = { min: restUnits.reduce((a, u) => a + Number(u.min), 0), n: restUnits.length, names: [...new Set(restUnits.map((u) => actName.get(u.actId)).filter(Boolean))] };
 
   const nameOf = new Map(flowActs.map((a) => [a.id, a.name]));
   const items = {
@@ -109,5 +141,5 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   };
   const days = [...new Set([...units.map((u) => u.day), ...list.map((r) => r.date), ...waiting.map((e) => e.date)])].sort();
 
-  return { secs: (measured + ca) * 60, measuredSecs: measured * 60, caSecs: ca * 60, nCa, noTime, n: units.length + handN, hand: { n: handN, secs: handS }, km, hm, waiting: waiting.length, other, watch, days, items };
+  return { secs: (measured + ca) * 60, measuredSecs: measured * 60, caSecs: ca * 60, nCa, noTime, n: units.length + handN, hand: { n: handN, secs: handS }, km, hm, waiting: waiting.length, other, watch, uhr, dropped, rest, days, items };
 }
