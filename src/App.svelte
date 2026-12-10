@@ -45,6 +45,7 @@
   import MeButton from './lib/nav/MeButton.svelte';
   import SkipLink from './lib/nav/SkipLink.svelte';
   import HelpButton from './lib/nav/HelpButton.svelte';
+  import { menuHere } from './lib/nav/menumore.js';
   import MenuSheet from './lib/nav/MenuSheet.svelte'; // «Menü klarer machen» (Noah «1-5a» 07.12.2026): the list of the sidebar on a phone
   import { helpHere } from './lib/pageinfo/here.svelte.js';
   import MehrInAuswerten from './lib/nav/MehrInAuswerten.svelte'; // «Mehr in Auswerten» at the end of an evaluation outside Auswerten (Noah «a» 01.12.2026)
@@ -571,7 +572,7 @@
 {:else}
   <header class="top">
     {#if mini}<a class="brand" href={mini.tabs[0].href}><span class="mark" aria-hidden="true">PG</span><span class="long show">{t(mini.name)}</span></a>{:else}<a class="brand" href="#/" aria-label={t('Pack Generator, start page')}><span class="mark" aria-hidden="true"><LogoMark /></span><span class="long">Pack Generator</span></a>{/if}
-    {#if !mini && !guest}<button type="button" class="menubtn" aria-label={t('Menu')} aria-haspopup="dialog" onclick={() => (menuOpen = true)} data-menu-button><Menu size={24} strokeWidth={2} aria-hidden="true" /></button>{/if}
+    {#if !mini && !guest}<button type="button" class="menubtn" class:here={menuHere(place, hash)} data-menu-here={menuHere(place, hash) ? '' : undefined} aria-label={t('Menu')} aria-haspopup="dialog" onclick={() => (menuOpen = true)} data-menu-button><Menu size={24} strokeWidth={2} aria-hidden="true" /></button>{/if}
     <div class="tools">
       <!-- «Ein Eingang» (Noah 24.11.2026 «1-3a»): the assistant has no button of its own any more; the one search opens it («Open the assistant» under a question) -->
       {#if !mini}<HelpButton />{/if}<!-- «Alles finden 2» (Noah 22.10.2026 «3a»): the help of this page -->
@@ -1091,8 +1092,13 @@
     color: var(--ink);
     cursor: pointer;
   }
-  .menubtn:hover {
+  .menubtn:hover,
+  .menubtn.here {
     background: var(--paper-2, var(--ground));
+  }
+  /* «2a» (Noah 09.12.2026): a page that is reached only through the menu lights the button, like the bar lights a place */
+  .menubtn.here {
+    box-shadow: inset 0 0 0 2px var(--hi);
   }
   /* the app at 130 % on a phone is only 300 px wide: «PG», «Menu», «?», search, «New» and «Me» need 276 px; the button gives 8 px back (tests/e2e/live.spec.js, zoom 130 %) */
   @container (max-width: 275px) {
