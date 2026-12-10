@@ -27,7 +27,7 @@
   import { goalHint } from './goalhint.js';
   import { actGoalText, goalsText, oneGoal } from './words.js';
   import { DEFAULT_MIN, CHOICES, ONLY, usualFor, standardFor, standardOnly, readUsual, saveUsual } from './usualmin.js';
-  import { t, locale, lang } from '../i18n.svelte.js';
+  import { t, tn, locale, lang } from '../i18n.svelte.js';
 
   // back: where «Save» and the back link lead («Aktiv neu»: the sport's page when opened there, else «Meine Sportarten»)
   let { id, acts = [], log = [], today, tripDays = [], back = '', group = '' } = $props();
@@ -214,13 +214,20 @@
   }
   async function remove() {
     const nm = actName(orig);
+    const counts = acts.length > 1 ? await mergeCounts(db, a.id) : null; // «Wohin gehen die Haken?» (Noah «2a» 10.12.2026): only with ticks and another sport
+    const canMove = !!counts?.log;
     const answer = await askDelete({
       title: t('Delete «{name}»?', { name: nm }),
-      text: t('Keep the history: the tile goes, your ticks stay and it can come back under «Deleted». Delete with history: the ticks go too.'),
+      text: t('Keep the history: the tile goes, your ticks stay and it can come back under «Deleted». Delete with history: the ticks go too.') + (canMove ? ' ' + tn(counts.log, 'Move: the {n} tick goes to another sport and counts there.', 'Move: the {n} ticks go to another sport and count there.') : ''),
       archive: t('Keep the history'),
+      move: canMove ? t('Move the ticks') : '',
       label: t('Delete with history'),
     });
     if (!answer) return;
+    if (answer === 'move') {
+      merging = { counts, move: true };
+      return;
+    }
     const id = a.id;
     location.hash = '#/flow/sports';
     await deleteWithUndo({ run: () => removeAct(db, id, { keep: answer === 'archive' }), undo: (saved) => undoAct(db, saved), text: t('«{name}» deleted.', { name: nm }), name: nm });
@@ -353,7 +360,7 @@
 {/if}
 
 {#if merging && orig}
-  <MergeSheet fromName={actName(orig)} targets={acts.filter((x) => x.id !== orig.id).map((x) => ({ id: x.id, name: actName(x) }))} counts={merging.counts} onconfirm={doMerge} onclose={() => (merging = null)} />
+  <MergeSheet fromName={actName(orig)} targets={acts.filter((x) => x.id !== orig.id).map((x) => ({ id: x.id, name: actName(x) }))} counts={merging.counts} move={!!merging.move} onconfirm={doMerge} onclose={() => (merging = null)} />
 {/if}
 
 {#if renaming && a}

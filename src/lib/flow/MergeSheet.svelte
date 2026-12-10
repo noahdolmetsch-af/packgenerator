@@ -6,13 +6,14 @@
    *
    * from: the sport that goes; targets: [{ id, name }] the sports it can go into; into: the one chosen first;
    * counts: { log, sessions, templates, strava } of the sport that goes; onconfirm(intoId).
+   * move: the same window asked as «Where do the ticks go?» (deleting a sport, or one under «Deleted»; Noah «2a» 10.12.2026).
    */
   import { backClose } from '../ui/backclose.js';
   import { t, tn } from '../i18n.svelte.js';
   import { X, Merge } from '@lucide/svelte';
   import '../bikes/velo-dlg.css';
 
-  let { fromName, targets = [], into = '', counts = null, onconfirm, onclose } = $props();
+  let { fromName, targets = [], into = '', counts = null, move = false, onconfirm, onclose } = $props();
 
   let dialog;
   $effect(() => {
@@ -32,13 +33,13 @@
 
 <dialog class="sheet vdlg mrg" bind:this={dialog} use:backClose {onclose} aria-labelledby="mrg-h" data-merge-sheet>
   <div class="vd-head">
-    <div class="vd-t"><h2 id="mrg-h">{t('Merge «{name}» into another sport', { name: fromName })}</h2></div>
+    <div class="vd-t"><h2 id="mrg-h">{move ? t('Where do the ticks of «{name}» go?', { name: fromName }) : t('Merge «{name}» into another sport', { name: fromName })}</h2></div>
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
 
   {#if targets.length}
     <fieldset class="where">
-      <legend class="lbl">{t('Which sport stays?')}</legend>
+      <legend class="lbl">{move ? t('To which sport?') : t('Which sport stays?')}</legend>
       {#each ordered as g (g.id)}
         <label class="opt">
           <input type="radio" name="mrg-to" value={g.id} bind:group={to} data-merge-to={g.id} />
@@ -64,7 +65,7 @@
 
   <div class="vd-foot">
     <button type="button" class="btn" onclick={() => dialog.close()}>{t('Cancel')}</button>
-    <button type="button" class="btn hi" onclick={confirm} disabled={!to} data-merge-go><Merge size={16} aria-hidden="true" />{t('Merge|sports')}</button>
+    <button type="button" class="btn hi" onclick={confirm} disabled={!to} data-merge-go><Merge size={16} aria-hidden="true" />{move ? t('Move|ticks') : t('Merge|sports')}</button>
   </div>
 </dialog>
 
