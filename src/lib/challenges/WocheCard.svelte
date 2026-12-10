@@ -11,7 +11,8 @@
   import { loadWeekData } from '../training/wochenzahlen.js';
   import { weekCalc } from '../weekcalc.js';
   import { zonesOf, ownOf, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY } from '../training.js';
-  import { deleteWithUndo } from '../ui/ask.js';
+  import ItemMenu from '../ui/ItemMenu.svelte';
+  import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { WOCHE_KEY, KINDS, wocheOf, newWoche, stand } from './woche.js';
   import { t } from '../i18n.svelte.js';
   let { today } = $props();
@@ -47,6 +48,17 @@
     const c = newWoche({ kind, goal: goals[kind], today });
     if (c) await write([...all, c]);
   }
+  // Delete (the menu «…»): the challenge goes, your trainings stay; asks first and offers Undo
+  async function remove(c) {
+    if ((await askDelete({ title: t('Delete this challenge?'), text: t('Your trainings stay.') })) !== 'delete') return;
+    const before = wocheOf((await db.settings.get(WOCHE_KEY))?.value);
+    await deleteWithUndo({
+      run: async () => (await write(before.filter((x) => x.id !== c.id)), before),
+      undo: (saved) => write(saved),
+      text: t('Challenge deleted.'),
+      name: t('Challenge|sport'),
+    });
+  }
   async function stop(c) {
     const before = wocheOf((await db.settings.get(WOCHE_KEY))?.value);
     await deleteWithUndo({
@@ -61,10 +73,12 @@
 <section class="blk" aria-labelledby="ch-woche" data-woche>
   <h2 id="ch-woche" class="sh"><CalendarClock size={16} aria-hidden="true" />{t('Week challenges')}</h2>
   {#each rows as { c, s } (c.id)}
-    <div class="cc card" data-woche-card={c.kind}>
+    <div class="cc wcard" data-woche-card={c.kind}>
       <div class="top">
         <b>{t(NAME[c.kind])}</b>
-        <button type="button" class="btn sm" onclick={() => stop(c)}>{t('Stop')}</button>
+        <ItemMenu name={t(NAME[c.kind])} verbs={{ remove: () => remove(c) }}>
+          <button type="button" class="btn sm" onclick={() => stop(c)}>{t('End|challenge')}</button>
+        </ItemMenu>
       </div>
       {#if s}
         <p class="now" data-woche-now>{line(c, s)}</p>
@@ -104,7 +118,7 @@
     background: var(--paper);
     box-shadow: var(--card-shadow);
   }
-  .card {
+  .wcard {
     display: grid;
     gap: 6px;
   }
@@ -153,12 +167,5 @@
   }
   .num .inp {
     width: 5.5em;
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 </style>

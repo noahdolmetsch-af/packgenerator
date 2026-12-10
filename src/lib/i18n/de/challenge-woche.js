@@ -15,4 +15,6 @@ export default {
   'Trainings per week': 'Trainings pro Woche',
   'Minutes per week': 'Minuten pro Woche',
   'Start|week': 'Starten',
+  'End|challenge': 'Beenden',
+  'Your trainings stay.': 'Deine Trainings bleiben.',
 };
