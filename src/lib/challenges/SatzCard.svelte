@@ -11,7 +11,8 @@
   import { normAct } from '../flow.js';
   import { putSetting } from '../flowdb.js';
   import { actName } from '../flow/ui.svelte.js';
-  import { deleteWithUndo } from '../ui/ask.js';
+  import ItemMenu from '../ui/ItemMenu.svelte';
+  import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { CHALLENGES_KEY, challengesOf, newActChallenge, challengesFor, actCount } from '../challenge.js';
   import { parseSatz, findAct } from './satz.js';
   import { t, locale } from '../i18n.svelte.js';
@@ -45,6 +46,23 @@
       .filter((c) => c.actId && !c.stopped && c.until >= today && actCount(c, data.log) < c.times)
       .map((c) => ({ c, act: data.acts.find((a) => a.id === c.actId), n: actCount(c, data.log) })),
   );
+  // Delete (the menu «…»): the challenge goes with its star, the ticks stay; asks first and offers Undo
+  async function remove(c) {
+    if ((await askDelete({ title: t('Delete this challenge?'), text: t('Its star goes with it. Your ticks stay.') })) !== 'delete') return;
+    const before = data.all;
+    const sid = `ch.${c.id}:1`;
+    await deleteWithUndo({
+      run: async () => {
+        const star = await db.flowStars.get(sid);
+        await putSetting(db, CHALLENGES_KEY, before.filter((x) => x.id !== c.id));
+        await db.flowStars.delete(sid);
+        return { before, star };
+      },
+      undo: async (saved) => (await putSetting(db, CHALLENGES_KEY, saved.before), saved.star && (await db.flowStars.put(saved.star))),
+      text: t('Challenge deleted.'),
+      name: t('Challenge|sport'),
+    });
+  }
   async function stop(c) {
     const before = data.all;
     await deleteWithUndo({
@@ -81,7 +99,7 @@
             {#each pickable as a (a.id)}<button type="button" class="btn sm" class:hi={chosen === a.id} aria-pressed={chosen === a.id} onclick={() => (chosen = a.id)}>{actName(a)}</button>{/each}
           </div>
         {/if}
-        <button type="button" class="btn hi" disabled={!act} onclick={create} data-satz-create>{t('Create')}</button>
+        <button type="button" class="btn hi" disabled={!act} onclick={create} data-satz-create>{t('Create|challenge')}</button>
       </div>
     {:else}
       <p class="quiet">{t('Count, sport and time in one line. Nothing starts before you tap «Create».')}</p>
@@ -90,7 +108,9 @@
   {#each running as r (r.c.id)}
     <div class="cc row" data-satz-running={r.c.id}>
       <span class="nm">{t('{n} × {sport}', { n: r.c.times, sport: r.act ? actName(r.act) : r.c.what })}<small>{t('{n} of {total} until {day}', { n: r.n, total: r.c.times, day: day(r.c.until) })}</small></span>
-      <button type="button" class="btn sm" onclick={() => stop(r.c)}>{t('Stop')}</button>
+      <ItemMenu name={t('{n} × {sport}', { n: r.c.times, sport: r.act ? actName(r.act) : r.c.what })} verbs={{ remove: () => remove(r.c) }}>
+        <button type="button" class="btn sm" onclick={() => stop(r.c)}>{t('End|challenge')}</button>
+      </ItemMenu>
     </div>
   {/each}
 </section>
@@ -123,9 +143,6 @@
   .in {
     display: block;
   }
-  .inp {
-    width: 100%;
-  }
   .row {
     display: flex;
     align-items: center;
@@ -150,12 +167,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 </style>
