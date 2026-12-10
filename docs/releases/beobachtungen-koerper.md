@@ -4,7 +4,7 @@ PR (Nummer nach dem Öffnen) · 10.12.2026 · Auftrag: Noah «alle 1-12», «2a 
 
 ## Was ist neu
 - «Schlaf vor Ruhetagen»: wie lange du vor Trainingstagen gegenüber Ruhetagen schläfst.
-- «Zubettgehzeit»: wann du nach Trainingstagen gegenüber Ruhetagen ins Bett gehst.
+- «Schlafenszeit»: wann du nach Trainingstagen gegenüber Ruhetagen ins Bett gehst.
 - Beide konkurrieren wie alle um die drei Plätze der Karte (mit der Wiederholungsregel) und stehen auf der Seite «Alle Beobachtungen» unter «Körper und Erholung».
 
 ## Was fällt weg oder rutscht tiefer
@@ -23,5 +23,5 @@ PR (Nummer nach dem Öffnen) · 10.12.2026 · Auftrag: Noah «alle 1-12», «2a 
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Öffne Auswerten › Wochenblick › eine Woche mit Training › «Alle Beobachtungen».
-2. Unter «Körper und Erholung» stehen, wenn die Daten es hergeben, «Schlaf vor Ruhetagen» und «Zubettgehzeit».
+2. Unter «Körper und Erholung» stehen, wenn die Daten es hergeben, «Schlaf vor Ruhetagen» und «Schlafenszeit».
 3. Tippe auf «Alle Zahlen dahinter»: es erklärt, wie die Zahl gerechnet ist.

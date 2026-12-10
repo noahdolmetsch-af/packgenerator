@@ -31,6 +31,8 @@
   const c = $derived(obs?.chart ?? null);
   const rows = $derived(c ? (c.type === 'two' ? [c.a, c.b] : c.bars) : []);
 
+  /** Kinds that ask for more than the usual minimum of days in each group (see beobachtungen.js). */
+  const MIN_OF = { effect: 5, rest: 6, bed: 6 };
   /** How each kind is worked out, in plain words. */
   const HOW = {
     week: 'The week is counted from Monday up to the same day as today and set against the mean of the four weeks before, counted for the same days. The measure that moved most is shown.',
@@ -108,7 +110,7 @@
     <section class="card odc" data-od-how>
       <h2>{t('How it was worked out')}</h2>
       <p>{t(HOW[obs.kind])}</p>
-      <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_DAYS })}</p>
+      <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_OF[obs.kind] ?? MIN_DAYS })}</p>
       <a class="tp-link" href="#/auswerten/analyse" data-od-analyse>{t('Open all values in Analyse')}</a>
       <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>
