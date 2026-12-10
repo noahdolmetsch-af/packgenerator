@@ -125,4 +125,6 @@ export default {
   'Lights|planung': 'Lichter',
   '{h} h burn time': '{h} Std Leuchtdauer',
   'The longest stretch in the dark in your plan: {h} h.': 'Das längste Stück im Dunkeln in deinem Plan: {h} Std.',
+  'From the race planning': 'Aus der Rennplanung',
+  'Open the race planning ›': 'Rennplanung öffnen ›',
 };
