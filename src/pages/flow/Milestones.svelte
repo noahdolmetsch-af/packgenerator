@@ -28,6 +28,7 @@
   import MsCard from '../../lib/flow/hobby/MsCard.svelte';
   import Sugg from '../../lib/flow/hobby/Sugg.svelte';
   import YearStars from '../../lib/flow/hobby/YearStars.svelte';
+  import ErsteMale from '../../lib/flow/hobby/ErsteMale.svelte';
   import { yearOfStars } from '../../lib/flow/sternjahr.js';
   import DoneShelf from '../../lib/flow/hobby/DoneShelf.svelte';
   import HeroNext from '../../lib/flow/hobby/HeroNext.svelte';
@@ -225,6 +226,7 @@
                 <RecordWall list={recs} {today} />
               </section>
             {/if}
+            {#if filter === 'all' || filter === 'cross'}<ErsteMale firsts={data.firsts} back={data.back} {today} />{/if}
             {#if yearStars.all}<YearStars embedded y={yearStars} {today} />{/if}
           </div>
         </Sec>

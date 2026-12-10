@@ -131,3 +131,48 @@ export function seasonTotals(rows) {
   }
   return [...by.values()].sort((a, b) => a.season.localeCompare(b.season)).map((x) => ({ ...x, km: Math.round(x.km * 10) / 10 }));
 }
+
+/* ---- Normalbereich: was bei dieser Sportart für dich üblich ist ---- */
+export const NORMAL_DAYS = 365;
+export const NORMAL_MIN = 8;
+
+/** The value at the share `q` (0..1) of a sorted list, between the two neighbours. */
+const quantile = (sorted, q) => {
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+};
+
+/**
+ * The usual range of this sport: the middle half (from the quarter to the three quarters) of the activities of the last 12 months, without
+ * the newest one, for the length (`movingS`, to 5 minutes), the average pulse and the average power. A range needs at least 8 activities that
+ * know the value. `last` says where the newest activity stands: 'low', 'high' or 'in' for every value it has. Returns null with too little.
+ * Never a grade: the range says what is usual for you, not what is good.
+ */
+export function normalRange(rows, today) {
+  const from = shiftDay(today, -NORMAL_DAYS);
+  const list = (rows ?? []).filter((a) => a?.day && a.day > from && a.day <= today).sort((a, b) => a.day.localeCompare(b.day));
+  if (list.length < NORMAL_MIN + 1) return null;
+  const newest = list[list.length - 1];
+  const base = list.slice(0, -1);
+  const fields = { dur: ['movingS', 300, 60], hr: ['hrAvg', 1, 1], w: ['wAvg', 1, 1] };
+  const out = { n: base.length, last: { day: newest.day } };
+  let any = false;
+  for (const [key, [src, step, div]] of Object.entries(fields)) {
+    const vals = base.map((a) => fin(a[src])).filter((v) => v > 0).sort((a, b) => a - b);
+    if (vals.length < NORMAL_MIN) continue;
+    const round = (v) => Math.round(v / step) * step;
+    const lo = round(quantile(vals, 0.25));
+    const hi = round(quantile(vals, 0.75));
+    if (hi <= lo) continue;
+    const mine = fin(newest[src]);
+    out[key] = { lo: lo / div, hi: hi / div, n: vals.length };
+    if (mine > 0) out.last[key] = mine / div < lo / div ? 'low' : mine / div > hi / div ? 'high' : 'in';
+    any = true;
+  }
+  if (!any) return null;
+  const mineDur = fin(newest.movingS);
+  if (mineDur > 0) out.last.durMin = Math.round(mineDur / 60);
+  return out;
+}
