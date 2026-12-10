@@ -19,7 +19,7 @@
   $effect(() => {
     if (dialog && !dialog.open) dialog.showModal();
   });
-  let to = $state(into || targets[0]?.id || '');
+  let to = $state(into || (move ? '' : targets[0]?.id) || ''); // moving ticks: no sport is chosen for you unless one has the same name
   const target = $derived(targets.find((x) => x.id === to));
   // the sport suggested comes first, so it is in view without scrolling the list
   const ordered = $derived([...targets.filter((x) => x.id === into), ...targets.filter((x) => x.id !== into)]);
@@ -47,7 +47,7 @@
         </label>
       {/each}
     </fieldset>
-    {#if counts}
+    {#if counts && (target || !move)}
       <p class="hint" data-merge-counts>
         {#if counts.log || counts.sessions || counts.templates}
           {t('{ticks} and everything saved with them go over to «{into}».', { ticks: tn(counts.log, '{n} tick', '{n} ticks'), into: target?.name ?? '' })}
@@ -57,7 +57,11 @@
         {#if counts.strava}{' '}{t('Strava sports that counted for «{name}» count for «{into}» from now on.', { name: fromName, into: target?.name ?? '' })}{/if}
       </p>
     {/if}
-    <p class="hint">{t('«{into}» keeps its name, its goals and its group. «{name}» leaves the lists.', { into: target?.name ?? '', name: fromName })}</p>
+    {#if target}
+      <p class="hint">{t('«{into}» keeps its name, its goals and its group. «{name}» leaves the lists.', { into: target?.name ?? '', name: fromName })}</p>
+    {:else}
+      <p class="hint" data-merge-pick>{t('Choose the sport the ticks go to.')}</p>
+    {/if}
     <p class="hint">{t('You can undo this for a few seconds.')}</p>
   {:else}
     <p class="hint">{t('There is no other sport to merge with.')}</p>
