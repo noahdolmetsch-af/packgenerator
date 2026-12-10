@@ -104,7 +104,7 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
 
   const nameOf = new Map(flowActs.map((a) => [a.id, a.name]));
   const items = {
-    sessions: units.map((u) => ({ day: u.day, id: u.id, name: u.name || nameOf.get(u.actId) || String(u.sport ?? ''), min: u.min ?? null, minQuelle: u.minQuelle ?? null, quelle: u.quelle, ...(u.km ? { km: u.km } : {}), ...(u.stravaId ? { stravaId: String(u.stravaId) } : {}) })),
+    sessions: units.map((u) => ({ day: u.day, id: u.id, name: u.name || nameOf.get(u.actId) || String(u.sport ?? ''), min: u.min ?? null, minQuelle: u.minQuelle ?? null, quelle: u.quelle, at: u.at ?? null, ...(u.km ? { km: u.km } : {}), ...(u.stravaId ? { stravaId: String(u.stravaId) } : {}) })),
     rides: [...list.map((r) => ({ day: r.date, km: Number(r.km) || 0, hm: Number.isFinite(r.gainM) ? r.gainM : 0, source: r.source ?? 'file' })), ...waiting.map((e) => ({ day: e.date, km: Number(e.km) || 0, hm: Number.isFinite(e.hm) ? e.hm : 0, source: 'wait' }))].sort((a, b) => a.day.localeCompare(b.day)),
   };
   const days = [...new Set([...units.map((u) => u.day), ...list.map((r) => r.date), ...waiting.map((e) => e.date)])].sort();
