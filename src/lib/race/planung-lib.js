@@ -252,6 +252,7 @@ export function seenOf(ctx) {
 /** The points with their state: your tick beats what the race knows; without both a point is open. */
 export function planungOf(ctx, t = (x) => x) {
   const ticks = ctx.stored?.planung?.ticks ?? {};
+  const hidden = hiddenOf(ctx.stored);
   const auto = autoOf(ctx, t);
   const seen = seenOf(ctx);
   return POINTS.map((p) => {
@@ -259,17 +260,47 @@ export function planungOf(ctx, t = (x) => x) {
     const ticked = ticks[p.key] === true;
     const state = ticked ? 'done' : (a?.state ?? 'open');
     const r = ctx.stored?.planung?.remind?.[p.key] ?? null;
-    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
+    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, hidden: hidden[p.key] === true, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
   });
 }
 
-/** The count per group and in all: { groups: [{ key, title, done, of }], done, of }. */
+/** The count per group and in all: { groups: [{ key, title, done, of }], done, of }. A hidden point is not counted. */
 export function countOf(points) {
+  const shown = points.filter((p) => !p.hidden);
   const groups = GROUPS.map((g) => {
-    const ps = points.filter((p) => p.group === g.key);
+    const ps = shown.filter((p) => p.group === g.key);
     return { key: g.key, title: g.title, done: cnt(ps, (p) => p.state === 'done'), of: ps.length };
   });
-  return { groups, done: cnt(points, (p) => p.state === 'done'), of: points.length };
+  return { groups, done: cnt(shown, (p) => p.state === 'done'), of: shown.length };
+}
+
+/** The points you hid for this race: { [key]: true }. Nothing is deleted: ticks, lists, notes and reminders stay as they are. */
+export const hiddenOf = (stored) => {
+  const h = stored?.planung?.hidden;
+  return h && typeof h === 'object' && !Array.isArray(h) ? Object.fromEntries(Object.entries(h).filter(([k, v]) => v === true && POINTS.some((p) => p.key === k))) : {};
+};
+
+/** Hide a point or bring it back: the patch for ctx.save. */
+export function hidePatch(stored = {}, key, on) {
+  const hidden = { ...hiddenOf(stored) };
+  if (on) hidden[key] = true;
+  else delete hidden[key];
+  return { planung: { ...(stored.planung ?? {}), hidden } };
+}
+
+/** The count to keep with the race (stored.planung.sum), so the race row can name it without computing the whole planning. null when it says nothing yet. */
+export function sumPatch(stored = {}, points) {
+  const c = countOf(points);
+  const old = stored.planung?.sum;
+  if (!old && c.done === 0) return null;
+  if (old && old.done === c.done && old.of === c.of) return null;
+  return { planung: { ...(stored.planung ?? {}), sum: { done: c.done, of: c.of } } };
+}
+
+/** What the race row may say: { done, of } from stored.planung.sum, or null. */
+export function sumOf(stored) {
+  const s = stored?.planung?.sum;
+  return s && Number.isFinite(s.done) && Number.isFinite(s.of) && s.of > 0 ? { done: s.done, of: s.of } : null;
 }
 
 /** Tick a point off or take the tick back: the patch for ctx.save (the old record stays as it is). */
@@ -388,6 +419,7 @@ export const TAKE = [
   { k: 'notes', label: 'My notes' },
   { k: 'ticks', label: 'My ticks' },
   { k: 'lights', label: 'My choice of lights' },
+  { k: 'hidden', label: 'The points I hide' },
   { k: 'remind', label: 'The reminders (for the days of this race)' },
 ];
 
@@ -399,6 +431,7 @@ export function takeCounts(other = {}) {
     notes: Object.keys(p.notes ?? {}).length,
     ticks: Object.keys(p.ticks ?? {}).length,
     lights: (p.lightsOff ?? []).length,
+    hidden: Object.keys(hiddenOf(other)).length,
     remind: Object.values(p.remind ?? {}).filter((r) => r?.when && r.when !== 'day').length,
   };
 }
@@ -407,7 +440,7 @@ export function takeCounts(other = {}) {
  * The planning of another race laid into this one. Lists: its things are added after yours (a thing that is already there by
  * name stays once) and come along not ticked off; notes only where you wrote none; ticks and the choice of lights are added
  * to yours. Reminders are not copied: `reminds` says which ones to make again for the days of this race.
- * what = { lists, notes, ticks, lights, remind } (true = take it). → { patch (for ctx.save), reminds: [{ key, when }], n (things taken) }
+ * what = { lists, notes, ticks, lights, hidden, remind } (true = take it). → { patch (for ctx.save), reminds: [{ key, when }], n (things taken) }
  */
 export function takeOverPlan(mine, other, what = {}, id = () => `pl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`) {
   const m = planOf(mine);
@@ -452,6 +485,15 @@ export function takeOverPlan(mine, other, what = {}, id = () => `pl-${Date.now()
     }
     next.lightsOff = [...off];
   }
+  if (what.hidden) {
+    const hidden = { ...hiddenOf(mine) };
+    for (const k of Object.keys(hiddenOf(other))) {
+      if (hidden[k]) continue;
+      hidden[k] = true;
+      n++;
+    }
+    next.hidden = hidden;
+  }
   const reminds = what.remind
     ? Object.entries(o.remind ?? {})
         .filter(([k, r]) => r?.when && r.when !== 'day' && !(m.remind ?? {})[k])
@@ -464,12 +506,12 @@ export function takeOverPlan(mine, other, what = {}, id = () => `pl-${Date.now()
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 
-/** What a state keeps: ticks, lists, notes, the choice of lights and the reminders (day and kind, no to-do: that is made again). */
+/** What a state keeps: ticks, lists, notes, the choice of lights, the hidden points and the reminders (day and kind, no to-do: that is made again). */
 export function snapData(stored) {
   const p = planOf(stored);
   const remind = {};
   for (const [k, r] of Object.entries(p.remind ?? {})) if (r?.when) remind[k] = { when: r.when, day: r.when === 'day' ? (r.day ?? '') : '' };
-  return { ticks: clone(p.ticks ?? {}), lists: clone(p.lists ?? {}), notes: clone(p.notes ?? {}), lightsOff: clone(p.lightsOff ?? []), remind };
+  return { ticks: clone(p.ticks ?? {}), lists: clone(p.lists ?? {}), notes: clone(p.notes ?? {}), lightsOff: clone(p.lightsOff ?? []), hidden: hiddenOf(stored), remind };
 }
 
 /** The named states of a race, newest first, made safe. */
@@ -521,5 +563,5 @@ export function restoreSnap(stored, id) {
   const d = clone(snap.data);
   const reminds = Object.entries(d.remind ?? {}).map(([key, r]) => ({ key, when: r.when, day: r.day ?? '' }));
   const drop = Object.values(p.remind ?? {}).map((r) => r?.todoId).filter(Boolean);
-  return { patch: { planung: { ...p, ticks: d.ticks, lists: d.lists, notes: d.notes, lightsOff: d.lightsOff, remind: {} } }, reminds, drop };
+  return { patch: { planung: { ...p, ticks: d.ticks, lists: d.lists, notes: d.notes, lightsOff: d.lightsOff, hidden: d.hidden ?? {}, remind: {} } }, reminds, drop };
 }
