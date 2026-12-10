@@ -23,7 +23,7 @@
       {#each rows as r (r.id)}
         <li data-first={r.id} class:open={!r.it}>
           <span>{t(NAMES[r.id])}</span>
-          {#if r.it}<small>{valueOf(r.it)} · {dayWord(r.it.day, today)}</small>{:else}<small>{t('not yet')}</small>{/if}
+          {#if r.it}<small>{valueOf(r.it)} · {dayWord(r.it.day, today)}</small>{:else}<small>{t('not yet|first')}</small>{/if}
         </li>
       {/each}
     </ul>

@@ -11,8 +11,8 @@ export default {
   'Several sports fit. Which one?': 'Mehrere Sportarten passen. Welche?',
   'I do not know a sport «{name}». Which one?': 'Ich kenne keine Sportart «{name}». Welche?',
   'Which sport?': 'Welche Sportart?',
-  'Create': 'Anlegen',
+  'Create|challenge': 'Anlegen',
   'Count, sport and time in one line. Nothing starts before you tap «Create».': 'Zahl, Sportart und Zeit in einer Zeile. Nichts startet, bevor du «Anlegen» tippst.',
   '{n} of {total} until {day}': '{n} von {total} bis {day}',
-  'Stop': 'Beenden',
+  'End|challenge': 'Beenden',
 };
