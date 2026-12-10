@@ -3,8 +3,8 @@ export default {
   title: 'First times and a look back a year',
   lead: 'Milestones shows the first times of your year and what you did around this date in earlier years.',
   points: [
-    { text: '«First times»: the first ride over 100 km, the first ride with 1,000 m up and the first time 10 minutes in zone 4 this year, with the day; what has not happened yet says «not yet»', go: { href: '#/flow/milestones', steps: [], where: 'Milestones, in the block «Achieved», the part «First times» (it needs rides this year).' } },
-    { text: '«Around this date in earlier years»: the last 7 days a year ago, two years ago and so on, with kilometres, time, active days and the longest ride', go: { href: '#/flow/milestones', steps: [], where: 'Milestones, in the block «Achieved», the part «Around this date in earlier years» (it needs data from earlier years).' } },
+    { text: '«First times»: the first ride over 100 km, the first ride with 1,000 m up and the first time 10 minutes in zone 4 this year, with the day; what has not happened yet says «not yet»', go: { href: '#/flow/milestones', where: 'Milestones, in the block «Achieved», the part «First times» (it needs rides this year).' } },
+    { text: '«Around this date in earlier years»: the last 7 days a year ago, two years ago and so on, with kilometres, time, active days and the longest ride', go: { href: '#/flow/milestones', where: 'Milestones, in the block «Achieved», the part «Around this date in earlier years» (it needs data from earlier years).' } },
   ],
   small: [],
   test: [

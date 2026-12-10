@@ -3,8 +3,8 @@ export default {
   title: 'A challenge in one sentence',
   lead: 'Write «5 × gym in December» and the app builds the counter and the goal.',
   points: [
-    { text: 'On Challenges, one line takes a sentence like «5 × gym in December» and shows what it understood; only «Create» starts it', go: { href: '#/flow/challenges', steps: [], where: 'Challenges, the part «A challenge in one sentence» between «New challenge» and «Ideas».' } },
-    { text: 'The challenge counts every tick of the sport until the last day and gives a star when you reach it; the running ones stand below with «n of m»', go: { href: '#/flow/challenges', steps: [], where: 'Challenges, under the sentence line (it shows once a challenge runs).' } },
+    { text: 'On Challenges, one line takes a sentence like «5 × gym in December» and shows what it understood; only «Create» starts it', go: { href: '#/flow/challenges', where: 'Challenges, the part «A challenge in one sentence» between «New challenge» and «Ideas».' } },
+    { text: 'The challenge counts every tick of the sport until the last day and gives a star when you reach it; the running ones stand below with «n of m»', go: { href: '#/flow/challenges', where: 'Challenges, under the sentence line (it shows once a challenge runs).' } },
   ],
   small: [],
   test: [
