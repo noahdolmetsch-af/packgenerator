@@ -33,6 +33,15 @@ export const OBS_KEY = 'beobachtungen';
 export const KINDS = ['week', 'sleep', 'after', 'time', 'streak', 'mind', 'body', 'weather'];
 /** The words of the kinds (for «Diese Art nicht mehr zeigen» and the switches). */
 export const KIND_NAMES = { week: 'Week against your usual|obs', sleep: 'Sleep after riding|obs', after: 'Days after a long tour|obs', time: 'When you ride|obs', streak: 'Streaks and gaps|obs', mind: 'Mood and meditation|obs', body: 'Body values|obs', weather: 'Weather and moving|obs' };
+/**
+ * The themes of the page «Alle Beobachtungen» (Noah «Eigene Seite» 09.12.2026): every kind sits under one theme.
+ * A new kind goes into one of these lists (tests/beobachtungen.test.js checks that none is left out).
+ */
+export const THEMES = [
+  { key: 'sport', name: 'Sport|obs', kinds: ['week', 'streak', 'time'] },
+  { key: 'body', name: 'Body and recovery|obs', kinds: ['sleep', 'after', 'body'] },
+  { key: 'mind', name: 'Mood and habits|obs', kinds: ['mind', 'weather'] },
+];
 /** Three a week. */
 export const PER_WEEK = 3;
 /** At least this many days in each group before a comparison counts. */
@@ -458,6 +467,24 @@ export function pickThree(data, monday, asOf, opts = {}) {
   const out = [];
   for (const o of list) if (out.length < PER_WEEK && !out.some((x) => x.kind === o.kind)) out.push({ ...o, score: Math.round(o.score * 100) / 100 });
   return { list: out, few };
+}
+
+/** A list of observations grouped by theme (the order of THEMES, the order inside as given); themes without one are left out. */
+export function themed(list = []) {
+  return THEMES.map((th) => ({ ...th, list: list.filter((o) => th.kinds.includes(o.kind)) })).filter((th) => th.list.length);
+}
+
+/**
+ * Everything the data says about a week, for the page «Alle Beobachtungen» and for the detail page of a kind that is not among
+ * the three → { list (every candidate, best first), few, hidden (candidates of kinds you hid), themes }.
+ * Nothing is stored; the card on the week review keeps showing its three.
+ */
+export function allOf(value, data, monday, today) {
+  const c = obsOf(value);
+  const end = shiftDay(monday, 6) < today ? shiftDay(monday, 6) : today;
+  const all = candidates(data, monday, end);
+  const list = all.list.filter((o) => !c.offKinds.includes(o.kind));
+  return { list, few: all.few.filter((k) => !c.offKinds.includes(k)), hidden: c.offKinds, themes: themed(list) };
 }
 
 /**

@@ -113,6 +113,7 @@
         </li>
       {/each}
     </ul>
+    <p class="cap"><a class="tp-link" href="#/flow/review/alle?w={monday}" data-obs-all>{t('All observations')}</a></p>
     {#if view.list.length < 3 && view.few?.length}<p class="cap" data-obs-few>{t('For more, data is still missing: {kinds}.', { kinds: view.few.map((k) => t(KIND_NAMES[k])).join(', ') })}</p>{/if}
   {/if}
 
