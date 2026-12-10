@@ -74,3 +74,60 @@ export function driftSummary(rows, today) {
   if (list.length < MIN_RIDES) return null;
   return { n: list.length, rose: list.filter((x) => x.pct >= 3).length, mean: Math.round(median(list.map((x) => x.pct))) };
 }
+
+/* ---- Laufen: Tempo bei ruhigem Puls, Halbjahr für Halbjahr ---- */
+export const RUN_BAND = [130, 150];
+export const RUN_MIN_S = 600;
+export const MIN_RUNS = 3;
+
+/** Pace of one run in seconds per km if it counts (pulse inside the band, at least 10 min, distance known), else null. */
+export function paceAtBand(a, band = RUN_BAND) {
+  const hr = fin(a?.hrAvg);
+  const km = fin(a?.km);
+  const s = fin(a?.movingS);
+  if (!(hr >= band[0] && hr <= band[1]) || !(km > 0) || !(s >= RUN_MIN_S)) return null;
+  return s / km;
+}
+
+/** Half year by half year: [{ key: '2026-H1', year, half, n, v }] (v = the middle pace in s/km), only with at least 3 runs, the last 6. */
+export function paceHalves(rows, band = RUN_BAND) {
+  const by = new Map();
+  for (const a of rows ?? []) {
+    const p = paceAtBand(a, band);
+    if (p == null || !a.day) continue;
+    const half = Number(a.day.slice(5, 7)) <= 6 ? 1 : 2;
+    const key = `${a.day.slice(0, 4)}-H${half}`;
+    if (!by.has(key)) by.set(key, { key, year: Number(a.day.slice(0, 4)), half, list: [] });
+    by.get(key).list.push(p);
+  }
+  return [...by.values()]
+    .filter((x) => x.list.length >= MIN_RUNS)
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .map((x) => ({ key: x.key, year: x.year, half: x.half, n: x.list.length, v: Math.round(median(x.list)) }))
+    .slice(-6);
+}
+
+/* ---- Skitour: Höhenmeter je Saison ---- */
+const SKI = new Set(['BackcountrySki', 'NordicSki', 'AlpineSki', 'Snowboard']);
+/** The ski season of a day: from July to June, named by its two years, «2025/26». */
+export const seasonOf = (day) => {
+  const y = Number(day.slice(0, 4));
+  const m = Number(day.slice(5, 7));
+  const a = m >= 7 ? y : y - 1;
+  return `${a}/${String(a + 1).slice(2)}`;
+};
+
+/** Season by season: [{ season, n, hm, km }] for tours with height gain, newest last. */
+export function seasonTotals(rows) {
+  const by = new Map();
+  for (const a of rows ?? []) {
+    if (!SKI.has(a?.type) || !a.day || !(fin(a.hm) > 0)) continue;
+    const s = seasonOf(a.day);
+    const cur = by.get(s) ?? { season: s, n: 0, hm: 0, km: 0 };
+    cur.n += 1;
+    cur.hm += Math.round(fin(a.hm));
+    cur.km += fin(a.km) ?? 0;
+    by.set(s, cur);
+  }
+  return [...by.values()].sort((a, b) => a.season.localeCompare(b.season)).map((x) => ({ ...x, km: Math.round(x.km * 10) / 10 }));
+}
