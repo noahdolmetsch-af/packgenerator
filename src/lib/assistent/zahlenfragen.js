@@ -4,7 +4,7 @@
  * kommen aus der gemeinsamen Wochenrechnung (`training/wochenzahlen.js` doneWeek), Schlaf, Ruhepuls und HFV aus der gemeinsamen
  * Tabelle der Körperwerte (`messwerte.js` weekNumbers). Reine Funktionen; `loadZahlen` liest nur.
  */
-import { t, num } from '../i18n.svelte.js';
+import { t, tn, num } from '../i18n.svelte.js';
 import { dauer, dauerSek } from '../dauer.js';
 import { dayTable, weekNumbers, shown } from '../messwerte.js';
 import { loadWeekData, doneWeek } from '../training/wochenzahlen.js';
@@ -15,6 +15,7 @@ export const LIST_WEEKS = 8;
 /** The most characters of the list: the question and the list together stay under the server's 1500. */
 export const LIST_MAX = 900;
 
+const units = (n) => tn(n, '{n} unit', '{n} units');
 const has = (q, words) => words.some((w) => q.includes(w));
 const HOW_MUCH = ['wie viel', 'wieviel', 'wie viele', 'wie lange', 'how much', 'how many', 'how long'];
 const TRAIN = ['training', 'trainier', 'stunden', 'bewegt', 'sport', 'hours', 'exercise', 'trained', 'workout'];
@@ -67,9 +68,9 @@ export function zahlenAnswer(q, z) {
   if (kind === 'hours') {
     if (!n.thisWeek) return null;
     const lines = [];
-    if (n.lastWeek?.secs) lines.push(t('Last week (Mon to Sun): {time} in {n} units.', { time: dauerSek(n.lastWeek.secs), n: num(n.lastWeek.n) }));
+    if (n.lastWeek?.secs) lines.push(t('Last week (Mon to Sun): {time} in {u}.', { time: dauerSek(n.lastWeek.secs), u: units(n.lastWeek.n) }));
     lines.push(t('Counted: what you ticked and what your watch recorded, every unit once (the same number as on Today and in the week review).'));
-    return { kind: 'zahlen', title: t('This week so far (Mon to today): {time} in {n} units.', { time: dauerSek(n.thisWeek.secs), n: num(n.thisWeek.n) }), lines, link };
+    return { kind: 'zahlen', title: t('This week so far (Mon to today): {time} in {u}.', { time: dauerSek(n.thisWeek.secs), u: units(n.thisWeek.n) }), lines, link };
   }
   const row = bodyRow(n, kind);
   const name = { sleep: t('Night sleep'), rhr: t('Resting pulse'), hrv: t('HRV') }[kind];
@@ -88,7 +89,7 @@ export function zahlenListe(z) {
   const lines = [];
   const hours = n.weeks.map((s) => (s == null ? '-' : (s / 3600).toFixed(1)));
   if (n.weeks.some((s) => s) || n.thisWeek?.secs) lines.push(t('Training hours per week (full weeks, oldest first): {list}', { list: hours.join(', ') }));
-  if (n.thisWeek?.secs) lines.push(t('This week so far: {h} h in {n} units', { h: (n.thisWeek.secs / 3600).toFixed(1), n: num(n.thisWeek.n) }));
+  if (n.thisWeek?.secs) lines.push(t('This week so far: {h} h in {u}', { h: (n.thisWeek.secs / 3600).toFixed(1), u: units(n.thisWeek.n) }));
   const f = (key, v) => (key === 'sleep' ? dauer(v) : shown(key, v, num));
   for (const [key, name] of [['sleep', t('Night sleep')], ['rhr', t('Resting pulse')], ['hrv', t('HRV')]]) {
     const r = bodyRow(n, key);

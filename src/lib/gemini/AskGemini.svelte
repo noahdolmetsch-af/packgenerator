@@ -250,7 +250,11 @@
   {#if canRead}
     <label class="ag-tick"><input type="checkbox" checked={dict.read} onchange={(e) => setDict('read', e.currentTarget.checked)} data-gemini-autoread />{t('Read answers aloud at once')}</label>
   {/if}
+  {#if withNumbers || preview || sentNumbers}
+    <p class="ag-priv" data-gemini-privacy>{t('Only your question and the numbers shown above go to Gemini (Google, free). Google may use free questions to improve its products. Nothing else leaves this device.')}</p>
+  {:else}
   <p class="ag-priv" data-gemini-privacy>{t('Only your question{photo} goes to Gemini (Google, free). Google may use free questions to improve its products: send nothing private. Your data stays on this device.', { photo: photo ? ` ${t('and your photo')}` : '' })}</p>
+  {/if}
 </section>
 
 <style>
