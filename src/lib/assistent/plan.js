@@ -29,7 +29,7 @@ export function cleanPlan(a = {}, { today, bikes = [] } = {}) {
   const night = days === 1 ? 'none' : NIGHT_CHOICES.some((c) => c.key === a.night) ? a.night : 'hotel';
   const bike = DOMAIN[area]?.bike ? (bikes.find((b) => b.id === a.bikeId) ?? bikes[0] ?? null) : null;
   const title = String(a.title ?? '').trim().slice(0, 80); // said in the search («Plane mir 3 Tage Jura»)
-  return { startDate: ISO.test(a.startDate ?? '') ? a.startDate : nextSaturday(today), days, area, night, bikeId: bike?.id ?? null, ...(title ? { title } : {}) };
+  return { startDate: ISO.test(a.startDate ?? '') ? a.startDate : nextSaturday(today), days, area, night, bikeId: bike?.id ?? null, ...(title ? { title } : {}), ...(a.rain === 'rain' ? { rain: 'rain' } : {}) }; // rain: said in the search
 }
 
 /** The prefill New trip reads (null when it is missing or broken). */
@@ -65,6 +65,6 @@ export function planRows(plan, { items = [], bikes = [], care = null, learnings 
   }
   const ls = learnings.filter((l) => l && !l.archived && (l.rule || l.action)).slice(-3).map((l) => [l.rule, l.action].filter(Boolean).join(' · '));
   if (ls.length) rows.push({ key: 'learn', title: t('Your learnings'), lines: ls });
-  rows.push({ key: 'weather', title: t('Weather'), lines: [t('The forecast comes in New trip, for the place of the trip.')] });
+  rows.push({ key: 'weather', title: t('Weather'), lines: [plan.rain === 'rain' ? t('You said rain: the list gets the rain pieces. The forecast in New trip can still change it.') : t('The forecast comes in New trip, for the place of the trip.')] });
   return rows;
 }

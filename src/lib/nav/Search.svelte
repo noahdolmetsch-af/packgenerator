@@ -62,8 +62,8 @@
   let appHas = $state(false); // «The app answers» has an answer for q
   const asking = $derived(q.trim().length >= 3 && (looksLikeQuestion(q) || (spoken && isQuestion(q))));
   const all = liveQuery(async () => {
-    const [items, trips, bikes, notes, tpl, events, journal] = await Promise.all([db.items.toArray(), db.trips.toArray(), db.bikes.toArray(), db.notes.toArray(), db.settings.get(TEMPLATES_KEY), db.events.toArray(), db.settings.get(JOURNAL_KEY)]);
-    return { items, trips, bikes, notes, templates: tpl?.value ?? [], events, journal: journal?.value ?? {} };
+    const [items, trips, bikes, notes, tpl, events, journal, acts] = await Promise.all([db.items.toArray(), db.trips.toArray(), db.bikes.toArray(), db.notes.toArray(), db.settings.get(TEMPLATES_KEY), db.events.toArray(), db.settings.get(JOURNAL_KEY), db.flowActs.toArray()]);
+    return { items, trips, bikes, notes, templates: tpl?.value ?? [], events, journal: journal?.value ?? {}, acts };
   });
   // the diary entries load only once something is searched, without photos and sound
   let diaryRows = $state([]);
@@ -210,7 +210,7 @@
   let done = $state(null); // { text, undo } after a bike job saved from here
   let doneTimer;
   const USE = { weigh: 'weigh', dayride: 'dayride', chain: 'care', sealant: 'care', wash: 'care', km: 'km', note: 'note', wear: 'wear', trip: 'trip' };
-  const ctx = () => ({ today: localDay(), bikes: sortBikes($all?.bikes ?? []), trips: $all?.trips ?? [] });
+  const ctx = () => ({ today: localDay(), bikes: sortBikes($all?.bikes ?? []), trips: $all?.trips ?? [], acts: $all?.acts ?? [] });
   /** What the text says to do (a value, a reminder, a note, a plan, several of them), shown under «Do it now». */
   const says = $derived.by(() => {
     if (!$all || q.trim().length < 4) return null;
