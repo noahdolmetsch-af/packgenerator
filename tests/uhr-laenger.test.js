@@ -6,6 +6,7 @@ import { watchUnits, watchSkipped, clearlyLonger, doubtful } from '../src/lib/fl
 import { einheiten, summe } from '../src/lib/flow/einheiten.js';
 import { training } from '../src/lib/flow/sportjahr.js';
 import { weekCalc } from '../src/lib/weekcalc.js';
+import { withStrava } from '../src/lib/analyse/alle.js';
 
 const P = 'test_data_gtp_';
 const MON = '2026-11-16';
@@ -69,5 +70,16 @@ describe('weekCalc tells what is not counted and the recovery', () => {
     const strava = [{ id: `${P}s`, day: MON, time: '12:02', type: 'Walk', kind: 'walk', movingS: 2400, elapsedS: 2400 }];
     expect(watchSkipped(rows, strava).filter((x) => x.why === 'walk')).toEqual([]);
     expect(watchSkipped(rows, []).filter((x) => x.why === 'walk')).toHaveLength(1);
+  });
+});
+
+describe('Alle Auswertungen never count a workout of a ticked sport twice', () => {
+  it('withStrava leaves out the workouts the tick already is', () => {
+    const rows = [{ date: MON, exercises: [spin('18:00', '20:09', 129)] }];
+    const log = [tick('w1', MON, { min: 30 })];
+    const watch = watchUnits({ rows, acts, log });
+    expect(watch).toHaveLength(1);
+    const out = withStrava({ acts, log, activities: [], watch });
+    expect(out.log).toHaveLength(1);
   });
 });
