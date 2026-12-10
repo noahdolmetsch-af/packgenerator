@@ -54,6 +54,6 @@ describe('jahrestage', () => {
 
 describe('German words', () => {
   it('has an entry for every text', () => {
-    for (const k of ['First times {year}', 'First ride over 100 km', 'First ride with 1,000 m up', 'First time 10 minutes in zone 4', 'not yet', 'A year ago', '{n} years ago', '{n} active day', '{n} active days', 'longest ride {km} km']) expect(de[k], k).toBeTruthy();
+    for (const k of ['First times {year}', 'First ride over 100 km', 'First ride with 1,000 m up', 'First time 10 minutes in zone 4', 'not yet|first', 'A year ago', '{n} years ago', '{n} active day', '{n} active days', 'longest ride {km} km']) expect(de[k], k).toBeTruthy();
   });
 });
