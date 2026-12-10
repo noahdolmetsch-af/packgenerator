@@ -79,7 +79,7 @@
     <div class="cc row" data-woche-idea={k}>
       <span class="nm">{#if k === 'early'}<Sunrise size={16} aria-hidden="true" />{:else}<HeartPulse size={16} aria-hidden="true" />{/if}<span><b>{t(NAME[k])}</b><small>{idea(k)}</small></span></span>
       <label class="num"><span class="sr">{k === 'early' ? t('Trainings per week') : t('Minutes per week')}</span><input class="inp" type="number" inputmode="numeric" min={KINDS[k].min} max={KINDS[k].max} step={k === 'early' ? 1 : 10} bind:value={goals[k]} /></label>
-      <button type="button" class="btn sm hi" onclick={() => start(k)} data-woche-start={k}>{t('Start')}</button>
+      <button type="button" class="btn sm hi" onclick={() => start(k)} data-woche-start={k}>{t('Start|week')}</button>
     </div>
   {/each}
 </section>
@@ -137,6 +137,9 @@
     gap: 8px;
     min-width: 0;
     flex: 1 1 200px;
+  }
+  .nm :global(svg) {
+    flex-shrink: 0;
   }
   .nm span {
     display: grid;

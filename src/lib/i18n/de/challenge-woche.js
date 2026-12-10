@@ -14,5 +14,5 @@ export default {
   'Only trainings with a pulse curve add minutes. Hard means zones 4 and 5, at most {max} min a week.': 'Nur Trainings mit Pulskurve geben Minuten. Hart heisst Zone 4 und 5, höchstens {max} Min pro Woche.',
   'Trainings per week': 'Trainings pro Woche',
   'Minutes per week': 'Minuten pro Woche',
-  'Start': 'Starten',
+  'Start|week': 'Starten',
 };
