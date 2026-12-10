@@ -78,6 +78,27 @@
     for (let m = mondayOf(today); m > mon && back < 400; m = addDays(m, -7)) back += 1;
     setPeriod({ mode: 'week', back });
   });
+  /* «Haken-Verlauf nach dem Abhaken» (Noah 09.12.2026 «b»): an address with ?teil=verlauf (the link in the message after a tick) opens
+     the card «Haken-Verlauf» (and «Mehr dazu» around it), waits until it is drawn and jumps there, like the chip «Haken-Verlauf». */
+  $effect(() => {
+    if (rparams.get('teil') !== 'verlauf') return;
+    let stop = false;
+    (async () => {
+      await setCardOpen('wo:mehr', true);
+      await setCardOpen('wo:verlauf', true);
+      const sel = '[data-haken-verlauf]';
+      for (let i = 0; i < 300 && !stop && !document.querySelector(sel); i++) await new Promise((r) => requestAnimationFrame(r));
+      const el = stop ? null : document.querySelector(sel);
+      if (!el) return;
+      el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const h = el.querySelector('h2, h3');
+      if (h) {
+        h.setAttribute('tabindex', '-1');
+        h.focus({ preventScroll: true });
+      }
+    })();
+    return () => (stop = true);
+  });
   const rvMonday = $derived(period.mode === 'week' ? rangeOf(period, today).from : mondayOf(today));
   const q = liveQuery(async () => {
     const [log, activities, acts, usual, ticks, table, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
@@ -119,7 +140,9 @@
   const beforeLine = $derived(
     !totBefore || !(totBefore.mins > 0)
       ? ''
-      : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
+      : before?.part
+        ? t('The period before, up to the same day: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }) // a running period meets the same days (Noah «D1» 10.12.2026)
+        : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
   );
 
   const bucketTitle = (b) => (grain === 'day' ? dayTxt(b.from, { weekday: 'short', day: 'numeric', month: 'short' }) : grain === 'month' ? dayTxt(b.from, { month: 'long', year: 'numeric' }) : b.key);

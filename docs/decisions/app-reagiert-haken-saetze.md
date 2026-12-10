@@ -1,0 +1,10 @@
+# Motivierende Sätze aus deinen eigenen Zahlen (Schritt 3)
+
+09.12.2026 · Auftrag: Noah «4a» (07.12.2026, Thread «App reagiert auf jeden Haken»), Fortsetzung von `docs/decisions/app-reagiert-haken.md`. Noah 09.12. 23:24: «Weglassen, weiter mit Sätzen» (die Pflege-Zeile nach der Velofahrt entfällt, weil Heute «Kette ölen in n km» und die Tour-Seite «Danach fürs Velo» schon sagen).
+
+- **Nur eigene Zahlen:** Die Sätze wiederholen eine Tatsache aus der einen Liste aller Aktivitäten (`flow/abgeschlossen.js`, letzte 120 Tage, dieselbe wie Training › Aktivitäten). Keine Zitate, kein Fremdtext, keine KI, kein Urteil, kein Lob («Beobachtung ohne Urteil»).
+- **Zwei Arten, 24 Vorlagen:** *Rekorde* (weiteste Strecke, meister Aufstieg, längste Zeit der letzten 4 Monate; erst ab 5 früheren Aktivitäten derselben Sportart) und *ruhige Zählungen* (Tag des Monats, Woche in Folge, Wochentag in Folge, Vormonat gegen diesen Monat, runde Zahl von Tagen in 4 Monaten; ab 3). Je Tatsache 3 Formulierungen. Summen von Stunden oder Kilometern fehlen mit Absicht: Handabhakungen ohne Minuten würden sie zu klein machen.
+- **Wechsel ohne Speicher:** Welche Formulierung und welche Tatsache gewinnt, entscheidet ein Anker aus Tag und Aktivität. Dieselbe Aktivität sagt immer denselben Satz, auch nach dem Neuladen (verworfen: Merkdatei, nur für «Neu für dich» in Schritt 4).
+- **Rangfolge (`rang.js`):** … Serie, **Rekord**, «Fast geschafft», erstes Mal, Pause, **Satz**, Häufigkeit, Vergleich. Es steht nie mehr als eine Zeile in der Karte.
+- **Schalter:** «Sätze zu deinen Zahlen» in Ich › Darstellung › Bedienung (`ops.saetze`, nur auf diesem Gerät, an). Aus: die Karte zeigt die übrigen Zeilen wie bisher. Dafür keine neue Datenspeicherung (kein Backup, kein Sync).
+- **Wortlaut:** «4 Monate» steht für das Fenster von 120 Tagen. Eine Sportart ohne sagbares Wort (Strava-Schwimmen ohne eigenen Namen) bekommt Rekorde, aber keine Zählung. Der Satz nach einem Hand-Haken (Meldung, «Geschafft») bleibt wie er ist; die Sätze stehen nur in der Karte «Letzte Aktivität».

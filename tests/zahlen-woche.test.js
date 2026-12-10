@@ -48,7 +48,7 @@ describe('one week, one calculation', () => {
     expect(report.n).toBe(3); // the daily habit and the Sunday of last week are not in it
   });
   it('a running week meets the same days of the week before', () => {
-    expect(prevRange({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-11-23', to: '2026-11-28' });
+    expect(prevRange({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-11-23', to: '2026-11-28', part: true });
     expect(prevRange({ mode: 'week', back: 1 }, TODAY)).toEqual({ from: '2026-11-16', to: '2026-11-22' });
   });
   it('«your usual week» in the outlook is worked out from the same hours', () => {

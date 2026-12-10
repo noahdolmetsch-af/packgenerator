@@ -231,8 +231,10 @@ export function weekNotes(data, monday, today, bounds) {
   const upto = weekEnd(monday, today);
   const secs = weekSums(data, monday, upto).secs;
   const usual = mean(Array.from({ length: USUAL_WEEKS }, (_, i) => weekSums(data, shiftDay(monday, -7 * (i + 1)), shiftDay(upto, -7 * (i + 1))).secs));
-  if (usual > 0 && secs > 0 && Math.abs(secs - usual) >= usual * 0.2) out.push({ key: secs > usual ? 'hours-more' : 'hours-less', kind: secs > usual ? 'good' : 'note', vars: { a: secs, b: Math.round(usual) } });
-  else if (usual > 0 && !secs && monday < mondayOf(today)) out.push({ key: 'hours-none', kind: 'note', vars: { b: Math.round(usual) } });
+  // «üblich» says its window (Noah «5a», «D6» 10.12.2026): n weeks before, each up to the same weekday while the week runs (upto)
+  const win = { n: USUAL_WEEKS, ...(upto < shiftDay(monday, 6) ? { upto } : {}) };
+  if (usual > 0 && secs > 0 && Math.abs(secs - usual) >= usual * 0.2) out.push({ key: secs > usual ? 'hours-more' : 'hours-less', kind: secs > usual ? 'good' : 'note', vars: { a: secs, b: Math.round(usual), ...win } });
+  else if (usual > 0 && !secs && monday < mondayOf(today)) out.push({ key: 'hours-none', kind: 'note', vars: { b: Math.round(usual), ...win } });
   // Z1–Z2
   const share = baseShare(data.acts ?? [], monday, end, bounds);
   const shares = Array.from({ length: USUAL_WEEKS }, (_, i) => shiftDay(monday, -7 * (i + 1))).map((m) => baseShare(data.acts ?? [], m, shiftDay(m, 7), bounds)).filter((x) => x != null);
@@ -300,7 +302,7 @@ export function weekAhead(acts = [], sessions = [], monday, today = null, secsOf
   const usual = mean(series.slice(0, -1));
   let key = 'keep';
   // the week is still running: nothing «lies behind you» yet, say what is usual instead
-  if (today && monday === mondayOf(today)) return { key: 'running', secs: bySecs.at(-1), usualSecs: Math.round(mean(bySecs.slice(0, -1)) ?? 0), plan, next, kw: isoWeek(next) };
+  if (today && monday === mondayOf(today)) return { key: 'running', secs: bySecs.at(-1), usualSecs: Math.round(mean(bySecs.slice(0, -1)) ?? 0), usualWeeks: USUAL_WEEKS - 1, plan, next, kw: isoWeek(next) }; // usualWeeks: the whole weeks the usual week is the mean of (Noah «5a» 10.12.2026)
   if (a > 0 && b > a && c > b) key = 'calmer';
   else if (usual > 0 && c < usual * 0.5) key = 'back';
   return { key, secs: bySecs.at(-1), usualSecs: Math.round(mean(bySecs.slice(0, -1)) ?? 0), plan, next, kw: isoWeek(next) };

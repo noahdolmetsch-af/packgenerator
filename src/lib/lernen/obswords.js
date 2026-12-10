@@ -12,7 +12,7 @@ export const wd = (i, weekday = 'short') => {
   return d.toLocaleDateString(locale(), { timeZone: 'UTC', weekday });
 };
 export const hm = (min) => dauer(min);
-const PART = { morning: 'Most of your rides start in the morning: {p} % of {n}.', midday: 'Most of your rides start around midday: {p} % of {n}.', afternoon: 'Most of your rides start in the afternoon: {p} % of {n}.', evening: 'Most of your rides start in the evening: {p} % of {n}.' };
+const PART = { morning: 'In the last 12 weeks most of your rides started in the morning: {p} % of {n}.', midday: 'In the last 12 weeks most of your rides started around midday: {p} % of {n}.', afternoon: 'In the last 12 weeks most of your rides started in the afternoon: {p} % of {n}.', evening: 'In the last 12 weeks most of your rides started in the evening: {p} % of {n}.' };
 export function sentence(o) {
   const v = o.vars ?? {};
   const a = num(v.a);
@@ -34,7 +34,7 @@ export function sentence(o) {
     case 'after-sleep-less': return t('In the 1–3 days after a long tour you slept {a}, on normal days {b} ({n} long tours).', { a: hm(v.a), b: hm(v.b), n: v.n });
     case 'after-mood-more':
     case 'after-mood-less': return t('In the 1–3 days after a long tour your mood was {a}, on normal days {b} (1–10, {n} long tours).', { a, b, n: v.n });
-    case 'time-day': return t('You ride most on {day}: {p} % of {n} rides.', { day: wd(v.i, 'long'), p: v.p, n: v.n });
+    case 'time-day': return t('In the last 12 weeks you rode most on {day}: {p} % of {n} rides.', { day: wd(v.i, 'long'), p: v.p, n: v.n });
     case 'time-part': return t(PART[v.part] ?? PART.morning, { p: v.p, n: v.n });
     case 'streak-run': return t('{n} active days in a row.', { n: v.n });
     case 'streak-gap': return t('{n} days in a row without activity; usually you are active on {u} days a week.', { n: v.n, u: num(v.u) });
