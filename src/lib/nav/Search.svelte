@@ -223,7 +223,8 @@
     // a single command of the search list shows there already
     return one && one.kind !== 'cmd' ? [one] : null;
   });
-  const listSay = $derived(says?.[0]?.kind === 'list'); // a list sentence is a command: no «answer», no «add as new item» beside it
+  // a list, a whole trip or a tick sentence is a command: no «answer», no «add as new item» beside it (Noah 10.12.2026: the sentence rules)
+  const listSay = $derived(says?.[0]?.kind === 'list' || says?.[0]?.kind === 'ticks' || (says?.[0]?.kind === 'plan' && !!says[0].area));
   // «Klügere Suche»: the order, the folded gear line and the buttons under the field. The choice of a button counts for this search only.
   let gearOpen = $state(false);
   $effect(() => {
