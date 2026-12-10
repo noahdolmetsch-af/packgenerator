@@ -81,7 +81,7 @@ test('with the tick the whole text is shown first and goes out only from «An Ge
 test('without any numbers the tick says so and stays off', async ({ page, context }) => {
   const { asked } = await start(page, context, { seed: false });
   const g = page.locator('[data-gemini]');
-  await g.locator('[data-gemini-numbers]').check();
+  await g.locator('[data-gemini-numbers]').click(); // the page switches it off again, so no check()
   await expect(g.locator('[data-gemini-numbers-none]')).toBeVisible();
   await expect(g.locator('[data-gemini-numbers]')).not.toBeChecked();
   expect(asked).toHaveLength(0);
