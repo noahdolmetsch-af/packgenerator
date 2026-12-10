@@ -218,7 +218,7 @@
     const canMove = !!counts?.log;
     const answer = await askDelete({
       title: t('Delete «{name}»?', { name: nm }),
-      text: t('Keep the history: the tile goes, your ticks stay and it can come back under «Deleted». Delete with history: the ticks go too.') + (canMove ? ' ' + tn(counts.log, 'Move: the {n} tick goes to another sport and counts there.', 'Move: the {n} ticks go to another sport and count there.') : ''),
+      text: t('Keep the history: the tile goes, your ticks stay and it can come back under «Deleted». Delete with history: the ticks go too.') + (canMove ? ' ' + tn(counts.log, 'Move: the one tick goes to another sport and counts there.', 'Move: the {n} ticks go to another sport and count there.') : ''),
       archive: t('Keep the history'),
       move: canMove ? t('Move the ticks') : '',
       label: t('Delete with history'),
