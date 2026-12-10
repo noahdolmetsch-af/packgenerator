@@ -100,9 +100,9 @@
     if (n.key === 'sleep-low') return t('Sleep was a little below your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'sleep-high') return t('Sleep was a little above your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'streak') return t('{n} days in a row with training, without a day off.', { n: v.n });
-    if (n.key === 'hours-more') return t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-less') return t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-none') return t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
+    if (n.key === 'hours-more') return v.n ? (v.upto ? t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-less') return v.n ? (v.upto ? t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-none') return v.n ? t('No activity this week; usually about {b} h (mean of the {n} weeks before).', { b: dauerSek(v.b), n: v.n }) : t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
     if (n.key === 'base-more') return t('{n} % in Z1–Z2, more than your mean of {m} %.', v);
     if (n.key === 'base-less') return t('{n} % in Z1–Z2, less than your mean of {m} %.', v);
     return '';
@@ -119,7 +119,7 @@
 
   /* W5 */
   const aheadText = $derived(
-    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) }) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
+    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? (ahead.usualWeeks ? t('This week is still running. Your usual whole week has about {h} h (mean of the {n} weeks before).', { h: dauerSek(ahead.usualSecs), n: ahead.usualWeeks }) : t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) })) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
   );
 </script>
 
