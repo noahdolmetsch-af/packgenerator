@@ -15,6 +15,7 @@ PR #(folgt) · 10.12.2026 · Auftrag: Noah «1a» und «D1-D6 auch» (Thread «D
 - Grenzen: 15 Minuten und 25 % für «klar länger», dreimal und 120 Minuten für «unklar» (Konstanten `UHR_MEHR_MIN`, `UHR_MEHR_TEIL`, `UHR_ZWEIFEL_TEIL`, `UHR_ZWEIFEL_MIN` in `src/lib/flow/uhreinheiten.js`). Mit Noahs Backup: 2 Wochen bekommen mehr Zeit (+58 und +99 Min), ein Tennis-Fall (252 gegen 60 Min) bleibt als unklar stehen.
 - Die Zahl der Einheiten ändert sich nie: die Uhr ersetzt nur die Minuten des einen Hakens.
 - Gespeichert wird nichts Neues: die Regel rechnet beim Anzeigen, die Haken bleiben unverändert (keine Daten-Änderung).
+- In «Woher?» stehen eingebaute Sportarten jetzt mit ihrem deutschen Namen (vorher «Indoor cycling», «Running»).
 - Selbstprüfung: Die Seite erklärt sich selbst (jede Abweichung hat ihren Grund in Worten), nichts überladen (die Liste ist zugeklappt, die Erholung eine leise Zeile), nichts schlechter.
 
 ## Entscheide (eigene Datei `docs/decisions/uhr-laenger-nicht-gezaehlt.md`)

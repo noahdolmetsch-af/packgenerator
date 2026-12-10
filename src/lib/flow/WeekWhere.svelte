@@ -9,7 +9,7 @@
   import { X } from '@lucide/svelte';
   import { backClose } from '../ui/backclose.js';
   import { dauerSek } from '../dauer.js';
-  import { t, tn, num, locale } from '../i18n.svelte.js';
+  import { t, tn, num, locale, lang } from '../i18n.svelte.js';
 
   let { calc, onclose } = $props();
   let dialog;
@@ -47,7 +47,7 @@
   {#if sessions.length}
     <ul data-where="sessions">
       {#each sessions as s (s.id)}
-        <li><span class="d">{day(s.day)}</span><span class="n">{s.name}</span><span class="v num">{timeOf(s)}</span><small>{t(QUELLE[s.quelle] ?? 'ticked')}{#if s.uhr}{' · '}{t('time of the watch, longer than the tick')}{/if}</small></li>
+        <li><span class="d">{day(s.day)}</span><span class="n">{(lang.v === 'de' && s.nameDe) || s.name}</span><span class="v num">{timeOf(s)}</span><small>{t(QUELLE[s.quelle] ?? 'ticked')}{#if s.uhr}{' · '}{t('time of the watch, longer than the tick')}{/if}</small></li>
       {/each}
     </ul>
   {:else}
