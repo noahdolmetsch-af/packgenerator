@@ -7,6 +7,7 @@
    * units: the shared units (training), acts, log, activities, health: from the page; today: the local day.
    */
   import ArtSheet from './ArtSheet.svelte';
+  import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   import { ChevronRight } from '@lucide/svelte';
   import BelegeSheet from './BelegeSheet.svelte';
   import { belegeOf } from './belege.js';
@@ -75,7 +76,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="det" data-tw-none>{t('Nothing to say yet. After a few weeks of ticks this card shows more.')}</p>
+    <Empty size="klein" text={t('Nothing to say yet. After a few weeks of ticks this card shows more.')} />
   {/if}
 </section>
 {#if artOpen}<ArtSheet {acts} onclose={() => (artOpen = false)} />{/if}

@@ -1,5 +1,6 @@
 <script>
   import { readLite } from '../actlite.js';
+  import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   /**
    * «Wochenrückblick» (mockups W1–W6, Noah 15.10.2026 «1-5 a»): Aktiv › Heute › Woche › Wochenrückblick.
    *   #/auswerten/woche        the week shown by default (weekreview.js defaultMonday: on a Monday the week
@@ -132,7 +133,7 @@
 
   {#if data}
     {#if !any}
-      <p class="card quiet" data-wr-empty>{t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')}</p>
+      <Empty size="klein" text={t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')} />
     {/if}
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">

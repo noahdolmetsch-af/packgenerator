@@ -6,6 +6,7 @@
    * flow/hakenhinweise-text.js. acts, log: from the page; today: the local day.
    */
   import { Leaf, Clock, Flame, Link2, CalendarDays } from '@lucide/svelte';
+  import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   import { tripDayQuery } from './tripdaylist.js';
   import { hintsOf, cardHints } from './hakenhinweise.js';
   import { hintText } from './hakenhinweise-text.js';
@@ -36,7 +37,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="det" data-hh-none>{t('Nothing stands out right now. After a few weeks of ticks this shows more.')}</p>
+    <Empty size="klein" text={t('Nothing stands out right now. After a few weeks of ticks this shows more.')} />
   {/if}
 </section>
 
