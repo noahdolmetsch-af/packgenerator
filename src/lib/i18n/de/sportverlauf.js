@@ -24,4 +24,13 @@ export default {
   'The 90 days before:': 'Die 90 Tage davor:',
   'Only a small part of your pulse time is easy. Many keep it at about four fifths.': 'Nur ein kleiner Teil deiner Pulszeit ist locker. Viele halten ihn bei etwa vier Fünfteln.',
   'From the activities of this sport with a heart rate. Your zones: Aktiv › Training.': 'Aus den Aktivitäten dieser Sportart mit Puls. Deine Zonen: Woche › Training.',
+  'What is usual for you': 'Was bei dir üblich ist',
+  'Length|nb': 'Dauer',
+  'Average pulse|nb': 'Mittlerer Puls',
+  'Average power|nb': 'Mittlere Leistung',
+  'The middle half of your {n} activities of this sport in the last 12 months. Not a goal, only what is usual for you.|nb': 'Die mittlere Hälfte deiner {n} Einheiten dieser Sportart der letzten 12 Monate. Kein Ziel, nur was bei dir üblich ist.',
+  'Your last activity took {d}, longer than usual.|nb': 'Deine letzte Einheit dauerte {d}, länger als sonst.',
+  'Your last activity took {d}, shorter than usual.|nb': 'Deine letzte Einheit dauerte {d}, kürzer als sonst.',
+  'Its pulse was higher than usual.|nb': 'Ihr Puls lag höher als sonst.',
+  'Its pulse was lower than usual.|nb': 'Ihr Puls lag tiefer als sonst.',
 };

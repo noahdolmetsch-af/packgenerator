@@ -143,6 +143,7 @@ test('Rückblick: calm rides month by month as watt per heartbeat, with the sent
   await expect(card.locator('[data-sv-mix]')).toContainText('Locker (Z1–Z2) 50 %');
   await expect(card.locator('[data-sv-mix-before]')).toContainText('Locker (Z1–Z2) 50 %');
   await expect(card.locator('[data-sv-mix-note]')).toContainText('vier Fünfteln');
+  await expect(card.locator('[data-sv-normal]')).toContainText('Mittlere Leistung');
   if (SHOTS) {
     await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
     await shot(page, info, 'verlauf-rad'); // the whole page, cut out by the orange frame (no sticky header over the card)
@@ -205,5 +206,41 @@ test('Rückblick: ski tours show their height gain per season (Noah 09.12.2026)'
   await expect(card.locator('[data-sv-seasons] li')).toHaveCount(2);
   await expect(card.locator('[data-sv-seasons] li').first()).toContainText('2025/26');
   await expect(card.locator('[data-sv-seasons] li').first()).toContainText(/3.500 Hm/);
+  expect(errors).toEqual([]);
+});
+
+test('Rückblick: what is usual for a sport (middle half of 12 months) and where the newest activity stands (Noah 09.12.2026)', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./#/auswerten/sportjahr/run');
+  await ready(page);
+  await flowSeeded(page);
+  const activities = [];
+  const flowLog = [];
+  // 12 earlier runs of 40..95 minutes (pulse 110..132) and a newest one of 3 hours with a higher pulse
+  for (let i = 0; i < 13; i++) {
+    const day = addDays('2026-06-01', i * 7);
+    const last = i === 12;
+    const min = last ? 180 : 40 + i * 5;
+    const id = `fx-nb${i}`;
+    activities.push({ id, day, time: '07:00', start: `${day}T05:00:00.000Z`, name: 'Fictional run', type: 'Run', kind: 'run', km: min / 6, hm: 40, movingS: min * 60, hrAvg: last ? 140 : 110 + i * 2 });
+    flowLog.push({ id: `fl-strava-${id}`, actId: 'run', day, at: `${day}T05:00:00.000Z`, n: 1, min, via: 'strava', stravaId: id });
+  }
+  await put(page, { activities, flowLog });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-sport-verlauf]');
+  const normal = card.locator('[data-sv-normal]');
+  await expect(normal).toContainText('55 min – 1 h 20');
+  await expect(normal).toContainText('116 – 127');
+  await expect(card.locator('[data-sv-normal-note]')).toContainText('dauerte 3 h, länger als sonst');
+  await expect(card.locator('[data-sv-normal-note]')).toContainText('höher als sonst');
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await shot(page, info, 'normalbereich');
+  }
   expect(errors).toEqual([]);
 });
