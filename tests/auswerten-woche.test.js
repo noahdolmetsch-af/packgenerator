@@ -13,9 +13,15 @@ const table = (n, f, key = 'hrv') => {
 describe('woche: the period against the one before and the recovery of the period', () => {
   it('pages one step back for a week and a month, nothing for all', () => {
     // the week is Monday to Sunday (Noah 05.12.2026 «1a»); Tuesday 20.10. meets Monday and Tuesday of the week before
-    expect(prevRange({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-10-12', to: '2026-10-13' });
+    expect(prevRange({ mode: 'week', back: 0 }, TODAY)).toEqual({ from: '2026-10-12', to: '2026-10-13', part: true });
     expect(prevRange({ mode: 'week', back: 1 }, TODAY)).toEqual({ from: '2026-10-05', to: '2026-10-11' });
-    expect(prevRange({ mode: 'month', back: 0 }, TODAY)).toEqual({ from: '2026-09-01', to: '2026-09-30' });
+    expect(prevRange({ mode: 'month', back: 0 }, TODAY)).toEqual({ from: '2026-09-01', to: '2026-09-20', part: true }); // a running month meets the same days (Noah «D1» 10.12.2026)
+    expect(prevRange({ mode: 'month', back: 1 }, TODAY)).toEqual({ from: '2026-08-01', to: '2026-08-31' });
+    expect(prevRange({ mode: 'month', back: 0 }, '2026-03-30')).toEqual({ from: '2026-02-01', to: '2026-02-28', part: true });
+    expect(prevRange({ mode: 'month', back: 0 }, '2026-03-31')).toEqual({ from: '2026-02-01', to: '2026-02-28' }); // the last day: the month is whole
+    expect(prevRange({ mode: 'year', back: 0 }, '2026-12-10')).toEqual({ from: '2025-01-01', to: '2025-12-10', part: true });
+    expect(prevRange({ mode: 'year', back: 0 }, '2028-02-29')).toEqual({ from: '2027-01-01', to: '2027-02-28', part: true });
+    expect(prevRange({ mode: 'year', back: 1 }, '2026-12-10')).toEqual({ from: '2024-01-01', to: '2024-12-31' });
     expect(prevRange({ mode: 'all', back: 0 }, TODAY)).toBeNull();
   });
   it('says the change in percent, null without a base', () => {
