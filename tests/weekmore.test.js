@@ -102,6 +102,21 @@ describe('the course over eight weeks (Noah 02.11.2026 «1a 3a»)', () => {
     expect(tmax.now).toBe(12);
     expect(weekCourse('rain', data(), MON, SUN, DEFAULT_BOUNDS).now).toBe(2);
   });
+  it('earlier weeks count in full, the running week up to today; only the average compares the same days (Datenprüfung 09.12.2026)', () => {
+    const wed = shiftDay(MON, 2);
+    const d = { ...data(), acts: [act('m', shiftDay(MON, -7)), act('s', shiftDay(MON, -1), { movingS: 7200 }), act('n', MON)] };
+    const c = weekCourse('hours', d, MON, wed, DEFAULT_BOUNDS);
+    const last = c.points.at(-2);
+    expect(last.value).toBe(3); // Monday 1 h + Sunday 2 h: the whole week, not only Monday to Wednesday
+    expect(last.same).toBe(1); // up to the same weekday as today
+    expect(c.points.at(-1)).toMatchObject({ value: 1, same: 1, hi: true });
+    expect(c.part).toBe(true);
+    expect(c.upto).toBe(wed);
+    expect(c.usual).toBe(1); // the average of the weeks before, same days: never a running week against whole weeks
+    const past = weekCourse('hours', d, shiftDay(MON, -7), wed, DEFAULT_BOUNDS);
+    expect(past.part).toBe(false);
+    expect(past.points.at(-1)).toMatchObject({ value: 3, same: 3 });
+  });
   it('an unknown key is nothing; every key has a unit', () => {
     expect(weekCourse('kaputt', data(), MON, SUN, DEFAULT_BOUNDS)).toBeNull();
     for (const k of Object.keys(COURSE)) expect(weekCourse(k, data(), MON, SUN, DEFAULT_BOUNDS).points).toHaveLength(8);
