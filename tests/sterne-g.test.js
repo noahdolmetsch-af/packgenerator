@@ -189,7 +189,7 @@ describe('only on Aktiv, Meilensteine and the Vitrine, never on Heute', () => {
   const list = allMilestones(ctx);
   it('the data milestones are in the list with group «data» and a data area', () => {
     const data = list.filter((r) => r.m.group === 'data');
-    expect(data.map((r) => r.id).sort()).toEqual([`d.bikeKm.${Y}`, 'd.checkStreak', 'd.steps10k']);
+    expect(data.map((r) => r.id).sort()).toEqual([`d.bikeKm.${Y}`, 'd.checkStreak', 'd.kmTotal', 'd.steps10k']); // «Kilometer-Stein» (Noah 09.12.2026) comes with the km
     for (const r of data) expect(DATA_AREAS).toContain(r.m.area);
   });
   it('forHeute drops them, the showcase groups them by their area', () => {
@@ -219,7 +219,7 @@ describe('German words', () => {
       careOnTime: [T],
     };
     const all = dataMilestones(ctxOf(extra));
-    expect(all).toHaveLength(7);
+    expect(all).toHaveLength(8); // the seven of package G and «Kilometer-Stein» (Noah 09.12.2026)
     for (const m of all) {
       expect(DE[m.name], m.name).toBeTruthy();
       expect(DE[m.what], m.what).toBeTruthy();
