@@ -1,0 +1,161 @@
+<script>
+  /**
+   * «Eigene Challenge in einem Satz» (Noah «17» 09.12.2026): one line like «5 × Gym im Dezember»; the app shows what it understood (count, sport, period)
+   * and only a tap on «Create» starts it (Alles ist ein Vorschlag). The challenge is the counter challenge of that sport (challenge.js newActChallenge,
+   * counted from the ticks of the sport, a star when reached), so it also shows on the page of the sport. Below: the counter challenges that run now.
+   * Rules: challenges/satz.js. No account, no AI, nothing leaves the device.
+   */
+  import { liveQuery } from 'dexie';
+  import { Sparkles } from '@lucide/svelte';
+  import { db } from '../db.js';
+  import { normAct } from '../flow.js';
+  import { putSetting } from '../flowdb.js';
+  import { actName } from '../flow/ui.svelte.js';
+  import { deleteWithUndo } from '../ui/ask.js';
+  import { CHALLENGES_KEY, challengesOf, newActChallenge, challengesFor, actCount } from '../challenge.js';
+  import { parseSatz, findAct } from './satz.js';
+  import { t, locale } from '../i18n.svelte.js';
+  let { today } = $props();
+
+  const q = liveQuery(async () => ({
+    acts: (await db.flowActs.toArray()).map(normAct),
+    log: await db.flowLog.toArray(),
+    all: challengesOf((await db.settings.get(CHALLENGES_KEY))?.value),
+  }));
+  const data = $derived($q ?? { acts: [], log: [], all: [] });
+  let text = $state('');
+  let chosen = $state('');
+  const day = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+  const got = $derived(text.trim() ? parseSatz(text, today) : null);
+  const match = $derived(got ? findAct(got.what, data.acts, actName) : {});
+  const act = $derived(match.act ?? data.acts.find((a) => a.id === chosen) ?? null);
+  const pickable = $derived(match.options ?? data.acts.filter((a) => !a.paused));
+
+  async function create() {
+    if (!got || !act) return;
+    const c = { ...newActChallenge({ act, times: got.times, until: got.until, today }), from: got.from };
+    await putSetting(db, CHALLENGES_KEY, [...data.all, c]);
+    text = '';
+    chosen = '';
+  }
+  // the counter challenges that run now (not stopped, not over, not reached)
+  const running = $derived(
+    data.all
+      .filter((c) => c.actId && !c.stopped && c.until >= today && actCount(c, data.log) < c.times)
+      .map((c) => ({ c, act: data.acts.find((a) => a.id === c.actId), n: actCount(c, data.log) })),
+  );
+  async function stop(c) {
+    const before = data.all;
+    await deleteWithUndo({
+      run: async () => (await putSetting(db, CHALLENGES_KEY, before.map((x) => (x.id === c.id ? { ...x, stopped: true } : x))), before),
+      undo: (saved) => putSetting(db, CHALLENGES_KEY, saved),
+      text: t('Challenge stopped.'),
+      name: t('Challenge|sport'),
+    });
+  }
+</script>
+
+<section class="blk" aria-labelledby="ch-satz" data-satz>
+  <h2 id="ch-satz" class="sh"><Sparkles size={16} aria-hidden="true" />{t('A challenge in one sentence')}</h2>
+  <div class="cc box">
+    <label class="in">
+      <span class="sr">{t('Your sentence')}</span>
+      <input class="inp" type="text" bind:value={text} placeholder={t('For example 5 × gym in December')} autocomplete="off" data-satz-input />
+    </label>
+    {#if text.trim() && !got}
+      <p class="quiet" data-satz-none>{t('I need a number, for example «5 ×», then the sport and when.')}</p>
+    {:else if got}
+      <div class="pv" data-satz-preview>
+        {#if act}
+          <p class="mean">
+            <b>{t('{n} × {sport}', { n: got.times, sport: actName(act) })}</b>
+            {#if got.from === today}{t('until {day}', { day: day(got.until) })}{:else}{t('from {from} until {day}', { from: day(got.from), day: day(got.until) })}{/if}
+          </p>
+          {#if got.assumed}<p class="quiet">{t('No time named: until the end of the month.')}</p>{/if}
+        {:else}
+          <p class="quiet">{pickable.length > 1 && match.options ? t('Several sports fit. Which one?') : got.what ? t('I do not know a sport «{name}». Which one?', { name: got.what }) : t('Which sport?')}</p>
+        {/if}
+        {#if !match.act && pickable.length}
+          <div class="opts">
+            {#each pickable as a (a.id)}<button type="button" class="btn sm" class:hi={chosen === a.id} aria-pressed={chosen === a.id} onclick={() => (chosen = a.id)}>{actName(a)}</button>{/each}
+          </div>
+        {/if}
+        <button type="button" class="btn hi" disabled={!act} onclick={create} data-satz-create>{t('Create')}</button>
+      </div>
+    {:else}
+      <p class="quiet">{t('Count, sport and time in one line. Nothing starts before you tap «Create».')}</p>
+    {/if}
+  </div>
+  {#each running as r (r.c.id)}
+    <div class="cc row" data-satz-running={r.c.id}>
+      <span class="nm">{t('{n} × {sport}', { n: r.c.times, sport: r.act ? actName(r.act) : r.c.what })}<small>{t('{n} of {total} until {day}', { n: r.n, total: r.c.times, day: day(r.c.until) })}</small></span>
+      <button type="button" class="btn sm" onclick={() => stop(r.c)}>{t('Stop')}</button>
+    </div>
+  {/each}
+</section>
+
+<style>
+  .blk {
+    display: grid;
+    gap: 10px;
+  }
+  .sh {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--fs-body);
+    color: var(--ink-2);
+  }
+  .cc {
+    padding: 12px 16px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    box-shadow: var(--card-shadow);
+  }
+  .box,
+  .pv {
+    display: grid;
+    gap: 8px;
+  }
+  .in {
+    display: block;
+  }
+  .inp {
+    width: 100%;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .nm {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .nm small,
+  .quiet {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .mean {
+    margin: 0;
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

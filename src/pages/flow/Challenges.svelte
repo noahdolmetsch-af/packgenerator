@@ -21,6 +21,7 @@
   import AskCard from '../../lib/challenges/AskCard.svelte';
   import ZielCard from '../../lib/challenges/ZielCard.svelte';
   import ZielSheet from '../../lib/challenges/ZielSheet.svelte';
+  import SatzCard from '../../lib/challenges/SatzCard.svelte';
   import { zieleQuery, saveOne, stopOne, removeWithUndo } from '../../lib/challenges/zieldb.js';
   import { running, standing, SUGGESTIONS } from '../../lib/tagesziel.js';
   import { localDay } from '../../lib/localday.js';
@@ -80,6 +81,8 @@
       <button type="button" class="btn hi" onclick={() => start()} data-ziel-new><Plus size={16} aria-hidden="true" />{t('New challenge')}</button>
     </div>
   </section>
+
+  <SatzCard {today} />
 
   {#if ideas.length}
     <section class="blk" aria-labelledby="ch-ideas">
