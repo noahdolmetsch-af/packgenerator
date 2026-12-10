@@ -4,7 +4,9 @@
    * to Gemini by text, voice (the microphone of the browser) or photo; the answer can be read aloud (a button on every
    * answer, and the switch «read at once»). «Mach es für mich» turns a sentence into a to-do, list, note or value: the page
    * shows «Ich würde das tun» first and writes only after the tap, with one Undo (suche/act.js).
-   * Only the question and the photo go out (client.js), never your data. Without internet or when the free limit is used
+   * Only the question and the photo go out (client.js), never your data. One exception (Noah 10.12.2026 «mit gemini», «b»): with the tick
+   * «Send my numbers with it» (off every time) a short list of numbers the app made goes along (assistent/zahlenfragen.js), and the page
+   * shows the whole text first; it is sent only from the button «Send to Gemini». Without internet or when the free limit is used
    * up, the page says so and «Weiter fragen bei …» is there.
    */
   import { tick } from 'svelte';
@@ -21,6 +23,7 @@
   import { askGemini } from './client.js';
   import { shrink } from './photo.js';
   import { toActions } from './befehl.js';
+  import { loadZahlen, zahlenListe, geminiText } from '../assistent/zahlenfragen.js';
 
   const ASK_EG = ['What do I wear at 5 °C in light rain?', 'How do I stop my chain from squeaking?'];
   const DO_EG = ['Remind me on Friday to pump the tyres', 'Create a list for the weekend: sunscreen, snacks, lights'];
@@ -39,6 +42,11 @@
   let reading = $state(false);
   let fileEl = $state(null);
   let rootEl = $state(null);
+  let withNumbers = $state(false); // the tick «Send my numbers with it»: off at the start and again after every question
+  let numbers = $state(null); // the lines of the list, read when the tick is set
+  let numbersNone = $state(false);
+  let preview = $state(null); // { text, fits } what would go to Gemini, shown before it is sent
+  let sentNumbers = $state(false); // the shown answer was asked with the list
 
   const ERR = {
     offline: 'No internet. Gemini needs it. Ask the app, or write the question down for later.',
@@ -55,6 +63,19 @@
     answer = '';
     plan = null;
     planNone = false;
+    preview = null;
+    sentNumbers = false;
+  }
+  async function pickNumbers(on) {
+    withNumbers = on;
+    numbersNone = false;
+    preview = null;
+    if (!on) return;
+    numbers = zahlenListe(await loadZahlen(db, today));
+    if (!numbers.length) {
+      withNumbers = false;
+      numbersNone = true;
+    }
   }
   function stopRead() {
     if (reading) stopReading();
@@ -70,11 +91,23 @@
     e?.preventDefault();
     const text = q.trim();
     if (!text || busy) return;
+    if (withNumbers) {
+      // nothing goes out yet: the page shows the whole text, and only «Send to Gemini» sends it
+      reset();
+      preview = geminiText(text, numbers);
+      return;
+    }
+    await send(text, false);
+  }
+
+  async function send(text, withList) {
     reset();
     busy = true;
-    askedText = text;
+    askedText = q.trim();
     const r = await askGemini({ mode: 'ask', text, image: photo, lang: lang.v, today });
     busy = false;
+    withNumbers = false; // the tick is for this one question only
+    sentNumbers = withList;
     if (!r.ok) {
       detail = r.detail ?? '';
       return (reason = r.reason);
@@ -148,7 +181,24 @@
     <p class="ag-photo" data-gemini-thumb><img src={photo.preview} alt={t('Your photo')} /><button type="button" class="btn sm" onclick={() => (photo = null)} aria-label={t('Remove the photo')}><X size={14} aria-hidden="true" />{t('Remove')}</button></p>
   {/if}
 
-  {#if !answer && !plan && !reason && !planNone && !busy}
+  <label class="ag-tick" data-gemini-numbers-tick><input type="checkbox" checked={withNumbers} onchange={(e) => pickNumbers(e.currentTarget.checked)} data-gemini-numbers />{t('Send my numbers with it (you see everything first)')}</label>
+  {#if numbersNone}<p class="ag-hint" role="status" data-gemini-numbers-none>{t('There are no numbers to send yet. Tick training, or connect your Fitbit.')}</p>{/if}
+
+  {#if preview}
+    <div class="ag-res" data-gemini-preview>
+      <p class="ag-from"><Sparkles size={14} aria-hidden="true" />{t('This goes to Google, exactly this:')}</p>
+      <pre class="ag-pre" data-gemini-preview-text>{preview.text}</pre>
+      {#if photo}<p class="ag-hint">{t('And your photo.')}</p>{/if}
+      <p class="ag-hint">{t('Google may use free questions to improve its products, and people may read them. Only send this if that is fine for you.')}</p>
+      {#if !preview.fits}<p class="ag-hint" role="alert" data-gemini-preview-long>{t('This is too long for Gemini. Make the question shorter.')}</p>{/if}
+      <p class="ag-tools">
+        <button type="button" class="btn hi sm" disabled={busy || !preview.fits} onclick={() => send(preview.text, true)} data-gemini-send><Check size={14} aria-hidden="true" />{t('Send to Gemini')}</button>
+        <button type="button" class="btn sm" onclick={() => (preview = null)} data-gemini-nosend>{t('Do not send')}</button>
+      </p>
+    </div>
+  {/if}
+
+  {#if !answer && !plan && !reason && !planNone && !busy && !preview}
     <div class="ag-eg" data-gemini-empty>
       <p class="ag-hint">{t('Ask something simple, with your voice, text or a photo. Gemini answers; you can have the answer read aloud.')}</p>
       <div class="ag-chips">
@@ -171,7 +221,7 @@
 
   {#if answer}
     <div class="ag-res" aria-live="polite" data-gemini-answer>
-      <p class="ag-from"><Sparkles size={14} aria-hidden="true" />{t('Gemini answers (from Google, not from your data)')}</p>
+      <p class="ag-from"><Sparkles size={14} aria-hidden="true" />{sentNumbers ? t('Gemini answers (from Google, with the numbers you sent)') : t('Gemini answers (from Google, not from your data)')}</p>
       <p class="ag-a">{answer}</p>
       <p class="ag-tools">
         {#if canRead}<button type="button" class="btn sm" aria-pressed={reading} onclick={read} data-gemini-read>{#if reading}<VolumeX size={14} aria-hidden="true" />{t('Stop reading')}{:else}<Volume2 size={14} aria-hidden="true" />{t('Read aloud')}{/if}</button>{/if}
@@ -301,6 +351,16 @@
     margin: 6px 0;
     font-size: var(--fs-small);
     color: var(--ink-3);
+  }
+  .ag-pre {
+    margin: 0 0 6px;
+    padding: 8px 10px;
+    border-radius: var(--r-ctl);
+    background: var(--paper);
+    font: inherit;
+    font-size: var(--fs-small);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .ag-tick {
     display: flex;
