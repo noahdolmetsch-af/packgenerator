@@ -14,4 +14,9 @@ export default {
   'Shorter: {name}': 'Kürzer: {name}',
   'Longer: {name}': 'Länger: {name}',
   '«{name}»: usual duration back to the standard.': '«{name}»: Übliche Dauer wieder auf Standard.',
+  'For ticks without a measured time, shown as «ca.» · {n} proposal': 'Für Haken ohne gemessene Zeit, als «ca.» angezeigt · {n} Vorschlag',
+  'For ticks without a measured time, shown as «ca.» · {n} proposals': 'Für Haken ohne gemessene Zeit, als «ca.» angezeigt · {n} Vorschläge',
+  '«{name}»: usual duration is now {n} min.': '«{name}»: Übliche Dauer ist jetzt {n} Min.',
+  'You usually enter {n} min ({k} entries).': 'Du trägst meist {n} Min ein ({k} Einträge).',
+  'Use {n} min': '{n} Min übernehmen',
 };
