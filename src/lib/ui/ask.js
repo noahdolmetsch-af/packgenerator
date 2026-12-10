@@ -24,7 +24,7 @@ let open = null; // the question shown now: a second tap on «Delete» does not 
  * goes / stays: «Goes along: …» / «Stays: …» in one line each (a tour, a ride); label: the red button (default «Delete»); archive: the label of the safer choice, or '';
  * del: false when only «Archive» is offered (an item used on trips, swiped away).
  */
-export function askDelete({ title, text = '', lines = [], goes = '', stays = '', label = '', archive = '', del = true } = {}) {
+export function askDelete({ title, text = '', lines = [], goes = '', stays = '', label = '', archive = '', move = '', del = true } = {}) {
   if (typeof document === 'undefined') return Promise.resolve(null);
   if (open) return Promise.resolve(null);
   open = new Promise((resolve) => {
@@ -42,6 +42,7 @@ export function askDelete({ title, text = '', lines = [], goes = '', stays = '',
         stays,
         label,
         archive,
+        move,
         del,
         ondone: (answer) => {
           open = null;

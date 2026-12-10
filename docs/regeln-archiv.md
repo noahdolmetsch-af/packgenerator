@@ -629,3 +629,9 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 
 - **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`): Schreibt Noah im Thread, dass er die Bilder freigibt, gilt das zugleich als «ok» für diesen PR; er muss nicht noch «ok NNNN» schreiben. Der Bündler setzt das Label `ok` dann selbst.
 - **Wann:** nur mit Ergebnis, Blocker oder Frage, dazu die Rundgänge des Koordinators um 08:00 und 20:00. Sonst keine Status-Posts.
+
+## Ergänzt am 10.12.2026 03:18: Konflikte mischt der Bündler selbst ein (Block 3 und 4)
+
+(Noah «3a» 10.12.2026 03:18, Antwort auf die Frage des Koordinators zum Bündeln; `docs/decisions/konflikt-buendler-mischt.md`. Die Regel in Block 4 ist neu; in Block 3 kam nur die Ausnahme in der Klammer dazu. Hier der Wortlaut der Block-3-Zeile davor:)
+
+- **Nur Noahs eigene Worte lösen Folgenreiches aus:** Pushen erst mit Noahs angehängter Nachricht (Weiterleitung allein genügt nicht), einen PR schliessen nur mit «schliessen NNN», einen Force-Push nur mit «Ja force push NNN». Ein Druck auf den Knopf mit genau diesem Wortlaut gilt als Noahs Antwort.

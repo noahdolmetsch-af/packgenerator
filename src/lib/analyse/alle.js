@@ -5,7 +5,10 @@
  * on top as one entry each, under the activity the Strava table maps them to, or under a sport of their own («strava:run»).
  * Only reading: nothing is saved. Pure.
  *
- * data: { log (flowLog), activities (db.activities), acts (flowActs, normalised), usual, map } → { acts, log }
+ * The workouts of the watch that nothing else counts (uhreinheiten.js watchUnits: not ticked, not on Strava, not «Nicht zählen») come on top the same way
+ * (Noah 09.12.2026, Thread «Alle Auswertungen mit allen Daten sicherstellen»): the week calculation counted them, Analyse and Zusammenhänge did not.
+ *
+ * data: { log (flowLog), activities (db.activities), acts (flowActs, normalised), usual, map, watch (watchUnits, optional) } → { acts, log }
  */
 import { stravaOthers } from '../flow/tickfokus.js';
 import { normAct } from '../flow.js';
@@ -16,8 +19,9 @@ export const looseId = (kind) => `strava:${kind}`;
 
 export function withStrava(data = {}) {
   const { log = [], acts = [] } = data;
+  const watch = (data.watch ?? []).filter((u) => !u.zuHaken); // a workout of a sport ticked that day is that tick, never one more (uhreinheiten.js zuHaken, Noah «1a» 10.12.2026)
   const others = stravaOthers(data);
-  if (!others.length) return { acts, log };
+  if (!others.length && !watch.length) return { acts, log };
   const known = new Set(acts.map((a) => a.id));
   const extraLog = [];
   const extraActs = new Map();
@@ -25,6 +29,13 @@ export function withStrava(data = {}) {
     const id = o.actId && known.has(o.actId) ? o.actId : looseId(o.kind);
     if (!known.has(id) && !extraActs.has(id)) extraActs.set(id, normAct({ id, name: sportName(o.kind), ring: 'move', order: 1000 + extraActs.size }));
     extraLog.push({ id: `strava-only-${o.day}-${i}`, actId: id, day: o.day, via: 'strava-only' });
+  });
+  // the watch's own workouts: under the activity of their type, or under a sport of their own (`watch:<name>`)
+  watch.forEach((u, i) => {
+    const id = u.actId && known.has(u.actId) ? u.actId : u.sport;
+    if (!id) return;
+    if (!known.has(id) && !extraActs.has(id)) extraActs.set(id, normAct({ id, name: u.name || u.stravaType || sportName('other'), ring: 'move', order: 1000 + extraActs.size }));
+    extraLog.push({ id: `watch-only-${u.day}-${i}`, actId: id, day: u.day, via: 'watch-only' });
   });
   return { acts: [...acts, ...extraActs.values()], log: [...log, ...extraLog] };
 }
