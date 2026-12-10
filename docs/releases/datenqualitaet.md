@@ -1,6 +1,6 @@
 # Datenqualität auf einen Blick
 
-PR #(folgt) · 10.12.2026 · Auftrag: Noah «D3» (Teil von «zudem D1-D6 auch», Thread «Daten in der ganzen App mit echtem Backup prüfen»)
+PR #2267 · 10.12.2026 · Auftrag: Noah «D3» (Teil von «zudem D1-D6 auch», Thread «Daten in der ganzen App mit echtem Backup prüfen»)
 
 ## Was ist neu
 - Ich › Daten und Backup hat die geschlossene Zeile «Datenqualität». Sie sagt «Alles sauber» oder wie viele Sachen die Zahlen noch nicht gut zählen können.
