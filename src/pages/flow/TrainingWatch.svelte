@@ -25,6 +25,7 @@
   import { STRAVA_HASH } from '../../lib/strava/client.svelte.js';
   import { FITBIT_HASH } from '../../lib/health/client.svelte.js';
   import { HEALTH_FEEL_KEY } from '../../lib/flow/healthfeel.js';
+  import { typeOf } from '../../lib/flow/fitbittraining.js';
   import { parseId, workoutOf, loadCurve, curveZones, sameOnStrava, stravaOfDay, watchTitle, similarBefore } from '../../lib/flow/uhrkurve.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { actHref } from '../../lib/strava/acthref.js';
@@ -47,11 +48,17 @@
 
   // the same session on Strava (the Strava page is the better one, the watch's curve stays here to compare)
   let stravaActs = $state([]);
+  let stravaKnown = $state(false);
   $effect(() => {
     if (!p) return;
-    stravaOfDay(db, p.date).then((l) => (stravaActs = l), () => (stravaActs = []));
+    stravaKnown = false;
+    stravaOfDay(db, p.date).then((l) => ((stravaActs = l), (stravaKnown = true)), () => ((stravaActs = []), (stravaKnown = true)));
   });
   const onStrava = $derived(p && w ? sameOnStrava(p.date, w, stravaActs) : null);
+
+  // «Mit Brustgurt?» (Noah 08.12.2026, step E): a ride outdoors that only the watch knows (no Strava ride, so the bike computer was not started and no strap pulse exists);
+  // one calm line, nothing else: the next ride can have the strap
+  const edgeHint = $derived(!!w && stravaKnown && !onStrava && typeOf({ name: w.name, type: w.type, km: w.km })?.key === 'bike');
 
   let hl = $state(null); // the zone (1–5) whose stretches the chart colours (a tap on a zone row)
 
@@ -146,6 +153,7 @@
         </div>
 
         <Fakten vorher={vorherOf(row)} fitness={fitness} />
+        {#if edgeHint}<p class="hint" data-edge-hint>{t('With a chest strap? Start the Edge next time.')}</p>{/if}
 
         {#if onStrava}
           <a class="card same" href={actHref(onStrava.id)} data-same-strava>

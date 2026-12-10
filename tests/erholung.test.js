@@ -29,3 +29,39 @@ describe('recovery after one minute per week (Noah 08.12.2026)', () => {
     expect(recoveryWeek(d, '2026-10-05', '2026-10-11')).toBeNull();
   });
 });
+
+describe('load the recovery of the last weeks (Noah 09.12.2026 «A»)', () => {
+  const ex = (start, min = 45, type = 'OUTDOOR_BIKE') => ({ type, name: 'Radfahren', start, end: '09:00', min, hr: 130 });
+  it('pending: workouts of the span without a kept curve with the time after the end, newest first; short ones and other days do not count', async () => {
+    const { pendingWorkouts } = await import('../src/lib/flow/erholung.js');
+    const health = [
+      { date: '2026-12-02', exercises: [ex('07:05'), ex('18:00', 5)] },
+      { date: '2026-12-05', exercises: [ex('07:05')] },
+      { date: '2026-10-01', exercises: [ex('07:05')] },
+    ];
+    const kept = [row('2026-12-05', 126)];
+    kept[0].key = 'watch.curve.2026-12-05|07:05|OUTDOOR_BIKE';
+    const list = pendingWorkouts(health, null, kept, '2026-11-05', '2026-12-09');
+    expect(list.map((x) => `${x.date}|${x.e.start}`)).toEqual(['2026-12-02|07:05']);
+    // a kept curve from before the time after the end was kept (no tailS) is pending again
+    const old = [{ key: 'watch.curve.2026-12-05|07:05|OUTDOOR_BIKE', value: { curve: curve(12, 126), stepS: 30 } }];
+    expect(pendingWorkouts(health, null, old, '2026-11-05', '2026-12-09')).toHaveLength(2);
+  });
+  it('loadMissing fetches in order, at most max, stops at the first error and says what is left', async () => {
+    const { loadMissing } = await import('../src/lib/flow/erholung.js');
+    const asked = [];
+    const db = { meta: { get: async () => undefined, put: async () => {}, toArray: async () => [], delete: async () => {} } };
+    const call = async (step, { params }) => {
+      asked.push(params.start);
+      return { ok: true, curve: curve(12, 126), stepS: 30, avg: 140, max: 160, n: 31, tailS: 180, endMin: 12 };
+    };
+    const list = Array.from({ length: 5 }, (_, i) => ({ date: `2026-12-0${i + 1}`, e: { type: 'RUN', start: '08:05', end: '08:50', min: 45 } }));
+    const r = await loadMissing(db, list, { call, max: 3 });
+    expect(r).toEqual({ asked: 3, got: 3, none: 0, failed: 0, left: 2 });
+    expect(asked).toHaveLength(3);
+    const bad = await loadMissing(db, list, { call: async () => { throw Object.assign(new Error('x'), { code: 'not_connected' }); }, max: 4 });
+    expect(bad.failed).toBe(1);
+    expect(bad.asked).toBe(1);
+    expect(bad.left).toBe(4);
+  });
+});

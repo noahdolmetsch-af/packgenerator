@@ -1,7 +1,7 @@
 /** «Wochenrückblick» as a card on Heute (Noah 10.11.2026 «1b»), Sunday 17:00 to Monday 12:00. */
 export default {
-  'Weekly review · Sunday': 'Wochenrückblick · Sonntag',
-  'Weekly review · Monday': 'Wochenrückblick · Montag',
+  'Weekly review · Sunday': 'Wochenblick · Sonntag',
+  'Weekly review · Monday': 'Wochenblick · Montag',
   'Your week in three numbers': 'Deine Woche in drei Zahlen',
   '{diff} against the week before': '{diff} zur Vorwoche',
   'same as the week before': 'wie in der Vorwoche',

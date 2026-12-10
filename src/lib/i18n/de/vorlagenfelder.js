@@ -69,7 +69,7 @@ export default {
   technique: 'Technik',
   recovery: 'Erholung',
   Effort: 'Anstrengung',
-  'Week review': 'Wochenrückblick',
+  'Week review': 'Wochenblick',
   'What went well': 'Was gut lief',
   'What did not': 'Was nicht',
   'Focus next week': 'Fokus nächste Woche',

@@ -11,6 +11,7 @@ import { exKey, saneExercises } from './healthfeel.js';
 import { zurichAt, typeOf, actFor } from './fitbittraining.js';
 import { zoneSecs } from '../training.js';
 import { untilEnd } from './pulsdiagramm.js';
+import { keepRecovery } from './erholungspeicher.js';
 import { normAct } from '../flow.js';
 
 /** db.meta: one row per workout, key = PREFIX + exKey. */
@@ -132,6 +133,7 @@ export async function loadCurve(db, date, e, { call, now = new Date(), force = f
   if (!got) return kept ? { state: 'ok', ...kept, kept: true } : { state: 'none' };
   got.tailS ??= 0; // an older server does not know «tail»: the answer is kept anyway, nobody asks again
   await keepCurve(db, key, got, now).catch(() => {});
+  await keepRecovery(db, watchId(date, e), got, now).catch(() => {}); // the one number of «Erholung nach einer Minute» stays for good, also when the curve is dropped
   return { state: 'ok', ...got, kept: false };
 }
 

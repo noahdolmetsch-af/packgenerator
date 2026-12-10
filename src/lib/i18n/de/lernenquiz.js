@@ -133,11 +133,11 @@ export default {
   /* ---------- features.js, howto.js, handbook.js (snippets for the coordinator) ---------- */
   'Three questions about your gear and route the evening before a trip, with a streak; add your own questions.': 'Drei Fragen zu Material und Route am Vorabend einer Tour, mit Serie; eigene Fragen dazu.',
   'Three observations a week': '3 Beobachtungen pro Woche',
-  'Every Sunday three observations from your data in the week review, e.g. sleep after riding or the days after a long tour, each with a small chart.': 'Jeden Sonntag drei Beobachtungen aus deinen Daten im Wochenrückblick, z. B. Schlaf nach dem Velofahren oder die Tage nach einer langen Tour, je mit kleinem Diagramm.',
+  'Every Sunday three observations from your data in the week review, e.g. sleep after riding or the days after a long tour, each with a small chart.': 'Jeden Sonntag drei Beobachtungen aus deinen Daten im Wochenblick, z. B. Schlaf nach dem Velofahren oder die Tage nach einer langen Tour, je mit kleinem Diagramm.',
   'Open the quiz from «Packed» the evening before, or search «Quiz».': 'Öffne das Quiz am Vorabend auf «Gepackt» oder suche «Quiz».',
   'Tap an answer, then «Next».': 'Tippe eine Antwort, dann «Weiter».',
   'Add your own questions under «Your questions».': 'Eigene Fragen unter «Eigene Fragen» hinzufügen.',
-  'Open Aktiv › Week › Week in review.': 'Öffne Woche › Training › Heute abhaken › Wochenrückblick.',
+  'Open Aktiv › Week › Week in review.': 'Öffne Woche › Training › Heute abhaken › Wochenblick.',
   'On Sunday the 3 observations are at the top.': 'Am Sonntag stehen die 3 Beobachtungen zuoberst.',
   '«Do not show this kind any more» hides one kind.': '«Diese Art nicht mehr zeigen» blendet eine Art aus.',
   'The evening before a trip, tap «Quiz the evening before» on «Packed».': 'Am Vorabend einer Tour auf «Gepackt» «Quiz zum Vorabend» antippen.',
