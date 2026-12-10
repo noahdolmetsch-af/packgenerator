@@ -2,7 +2,7 @@
 // zones and heart rate per beat (api/strava.js), and the fetch keeping every activity. Fictional only.
 import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
-import { DETAIL_V, ftpEstimate, powerBounds, powerZoneSecs, powerLoad, wkg, activitiesForTrip, isoWeek, mondayOf, weekOf, cleanSession, planOf, goalOf, weeksTo, doneBy, copyWeek, prunePlan, weekNumbers, kindOf, actRecord, zonesOf, zoneSecs, mainZone, shares, hmm, speed, sameRoute, kindCounts, monthsOf, needDetail, boundsOfStrava, validBounds, DEFAULT_BOUNDS, zoneRange, typeKey } from '../src/lib/training.js';
+import { DETAIL_V, ftpEstimate, powerBounds, powerZoneSecs, powerLoad, wkg, activitiesForTrip, isoWeek, mondayOf, weekOf, cleanSession, planOf, goalOf, weeksTo, doneBy, copyWeek, prunePlan, weekNumbers, kindOf, actRecord, zonesOf, zoneSecs, mainZone, hmm, speed, sameRoute, kindCounts, monthsOf, needDetail, boundsOfStrava, validBounds, DEFAULT_BOUNDS, zoneRange, typeKey } from '../src/lib/training.js';
 import { trimZones, trimStreams, best20, trimActivity, trimPower, pausesOf, trimEfforts } from '../api/strava.js';
 import { createDb } from '../src/lib/db.js';
 import { keepActivities, fetchTraining, loadDetail } from '../src/lib/strava/client.svelte.js';
@@ -40,7 +40,6 @@ describe('the zones', () => {
     expect(zoneSecs(hist, [125, 145, 160, 175])).toEqual([2400, 900, 300, 60, 0]);
     expect(zoneSecs(null, DEFAULT_BOUNDS)).toBe(null);
     expect(mainZone([600, 1800, 900, 300, 60])).toBe(1);
-    expect(shares([600, 1800, 900, 300, 60])).toEqual({ base: 66, intense: 10 });
   });
 });
 

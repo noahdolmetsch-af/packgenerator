@@ -3,7 +3,7 @@
  * function gets its day. It is used by the card «Für heute» on Heute (today, or tomorrow in the evening), by the card «Gestern»
  * (its tip) and, later, by Abenteuer «Diese Woche passt» (one call per day of the week).
  *
- *   tageslage({ day, hour, level, mut, passt, azm, hfv, dry, dryNext, ruf, plan, planNext })
+ *   tageslage({ day, hour, level, mut, passt, azm, hfv, dry, dryNext, ruf, plan, planNext, tourNext })
  *     → { day, phase, base, level, shift: { mut, learned }, card, plan, clash }
  *
  * level: 'rest' | 'easy' | 'normal' | 'hard' (readiness().level) or null without values.
@@ -71,14 +71,16 @@ export const openPlan = (sessions = [], day) => {
 const STEADY = { kind: 'steady', text: 'Nothing stands out today: go as planned.', href: '#/week', title: 'Go as planned', body: 'Nothing stands out today.', mainLabel: 'Show the week', mainHref: '#/week' };
 
 /** Tomorrow (from 18:00): the plan of tomorrow, else the weather of tomorrow. Only what is known: the body of tomorrow is not. */
-function morgen({ plan, dryNext }) {
+function morgen({ plan, dryNext, tour }) {
+  // a tour day beats the weather and the open day (Noah «2a» 08.12.2026): the tour is what tomorrow is about
+  if (tour) return { kind: 'next-tour', title: 'Tomorrow: {name}', body: tour.n === 1 ? 'The tour starts tomorrow.' : 'Day {n} of {m} of your tour.', vars: { name: tour.title || 'Tour', n: tour.n, m: tour.m }, mainLabel: 'Open the tour', mainHref: `#/trips/pfad?t=${encodeURIComponent(tour.id)}`, text: 'Tomorrow is a tour day.', href: `#/trips/pfad?t=${encodeURIComponent(tour.id)}` };
   if (plan) return { kind: 'next-plan', title: 'Tomorrow: {name}', body: plan.hard ? 'A hard session is planned. Sleep well tonight.' : 'A calm session is planned.', vars: { name: plan.name || `${plan.mins} min` }, mainLabel: 'Show the week', mainHref: '#/week', text: 'Tomorrow is planned.', href: '#/week' };
   if (dryNext === true) return { kind: 'next-dry', title: 'Tomorrow looks dry', body: 'A good day to ride or walk. Nothing is planned yet.', mainLabel: 'Tour suggestions', mainHref: '#/trips/vorschlaege', text: 'Tomorrow looks dry.', href: '#/trips/vorschlaege' };
   if (dryNext === false) return { kind: 'next-wet', title: 'Tomorrow it rains', body: 'Plan something inside, or tomorrow is your day.', mainLabel: 'Show the week', mainHref: '#/week', text: 'Tomorrow it rains.', href: '#/week' };
   return { kind: 'next-open', title: 'Tomorrow is open', body: 'Nothing is planned yet.', mainLabel: 'Show the week', mainHref: '#/week', text: 'Tomorrow is open.', href: '#/week' };
 }
 
-export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt = [], azm = null, hfv = false, dry = null, dryNext = null, ruf = null, plan = [], planNext = [] } = {}) {
+export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt = [], azm = null, hfv = false, dry = null, dryNext = null, ruf = null, plan = [], planNext = [], tourNext = null } = {}) {
   const phase = phaseOf(hour);
   const stepMut = mutOf(mut) === 'careful' ? -1 : mutOf(mut) === 'bold' ? 1 : 0;
   const stepLearned = learnedShift(passt, day);
@@ -86,7 +88,7 @@ export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt 
   const mine = openPlan(plan, day);
   const base = { day, phase, base: level, level: shifted, shift: { mut: stepMut, learned: stepLearned }, plan: mine, clash: false };
   if (phase === 'gone') return { ...base, card: null };
-  if (phase === 'tomorrow') return { ...base, card: morgen({ plan: openPlan(planNext, shiftDays(day, 1)), dryNext }) };
+  if (phase === 'tomorrow') return { ...base, card: morgen({ plan: openPlan(planNext, shiftDays(day, 1)), dryNext, tour: tourNext }) };
   // 4a: on a wet or tired day there is always something concrete; a day with no value or nothing special is «go as planned»
   const card = tagesSatz({ level: shifted, azm, hfv, dry, ruf }) ?? (dry === false ? WET : STEADY);
   return { ...base, card, clash: !!mine?.hard && (shifted === 'rest' || shifted === 'easy') };

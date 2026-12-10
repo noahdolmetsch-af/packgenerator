@@ -1,7 +1,7 @@
-// Paket P8 «Fotoalbum»: all photos of the app by month and place (src/lib/album/fotos.js), and the album photo that greets on Heute.
+// Paket P8 «Fotoalbum»: all photos of the app by month and place (src/lib/album/fotos.js), (no album photo greets on Heute any more, Noah 08.12.2026).
 import { describe, it, expect } from 'vitest';
 import { KINDS, allPhotos, countKinds, ofKind, byMonth, byPlace, placesOf, newAlbumPhoto, albumPatch, sizeOf } from '../src/lib/album/fotos.js';
-import { greetPhoto, albumOf } from '../src/lib/wohl.js';
+import { albumOf } from '../src/lib/wohl.js';
 import de from '../src/lib/i18n/de/index.js';
 
 const D = 'data:image/jpeg;base64,AAAA';
@@ -49,11 +49,10 @@ describe('Fotoalbum', () => {
     expect(albumPatch({ day: 'kaputt' })).toEqual({});
     expect(sizeOf([{ src: 'x'.repeat(400) }])).toBe(300);
   });
-  it('a photo switched off never greets on Heute', () => {
+  it('the album keeps its photos (no photo greets on Heute any more, Noah 08.12.2026); the old field greet stays in the data', () => {
     const album = albumOf(photos);
     expect(album.map((p) => p.id)).toEqual(['a2', 'a1']);
-    for (const r of [0, 0.5, 0.99]) expect(greetPhoto(album, r).id).toBe('a1');
-    expect(greetPhoto([{ id: 'z', greet: false }], 0.3)).toBe(null);
+    expect(album.find((p) => p.id === 'a2').greet).toBe(false);
   });
   it('has German for the chips', () => {
     for (const k of KINDS) expect(de[k.name], k.name).toBeTruthy();

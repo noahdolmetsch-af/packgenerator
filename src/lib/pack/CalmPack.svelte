@@ -463,8 +463,6 @@
 {/snippet}
 
 <div class="calm-pack trip-page" class:review-mode={review} bind:this={rootEl}>
-  <!-- «Navigation verbessern» 5: the same parts as the jump chips, as a button that appears after scrolling -->
-  {#if !review}<Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />{/if}
   {#if review}
     <TripBand {trip} tab="plan" {kicker} action={null} />
     {#key trip.id}<DecisionReview {trip} {items} onapply={apply} oncancel={() => review = false} onconditions={() => show('conditions')} />{/key}
@@ -473,6 +471,8 @@
     <!-- Paket H (Noah 19.10.2026 «1a aber bitte in zukunft lösen»): on a phone held sideways the core line and its
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
+    <!-- «Abschnitte» (Noah «d» 08.12.2026): the same parts as the jump chips, a calm line right under the head; it scrolls away with the page -->
+    <Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />
     {@render notice?.()}
     <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card feeds the «?» of the page; its row of jump chips «On this page» is gone (the row «All n» replaces it) -->
     <HintCard page="pack" only="line" />

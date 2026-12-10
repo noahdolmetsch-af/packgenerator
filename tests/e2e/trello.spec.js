@@ -71,7 +71,7 @@ test('Trello: connect, sync both ways, due card on Heute, a list also in Trello'
   expect(applied.some((o) => o.op === 'list-new' && o.name === 'To-dos')).toBe(true);
 
   // a new to-do goes to Trello with «Jetzt abgleichen»
-  await page.getByRole('button', { name: de('Add a to-do') }).click();
+  await page.locator('[data-quick-more]').click();
   await page.getByLabel(de('What?')).fill('Pneu flicken');
   await page.getByRole('button', { name: de('Save'), exact: true }).click();
   await box.getByRole('button', { name: de('Sync now') }).click();

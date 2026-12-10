@@ -14,6 +14,7 @@
   import { nj, putAway as njAway } from '../nichtjetzt/nichtjetzt.svelte.js';
   import { isAway } from '../nichtjetzt/nichtjetzt.js';
   import { tageslage, phaseOf } from '../tag/tageslage.js';
+  import { tourOfDay } from '../tag/tour-morgen.js';
   import { readMut, writeMut, readPasst, addPasst, addOk, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
   import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
   import { toast } from '../flow/ui.svelte.js';
@@ -21,7 +22,7 @@
   import { t, num } from '../i18n.svelte.js';
 
   // dry / dryNext: the forecast of today / tomorrow is dry (true), wet (false) or unknown (null); hour: the hour of the day
-  let { today, dry = null, dryNext = null, hour = 12, show = true } = $props();
+  let { today, dry = null, dryNext = null, hour = 12, show = true, trips = [] } = $props();
   const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
   const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
   let loaded = $state(false);
@@ -89,7 +90,7 @@
     };
   });
   const azm = $derived(base ? loadHint({ health: $hq ?? [], today }) : null);
-  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions }) : null);
+  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions, tourNext: phase0 === 'tomorrow' ? tourOfDay(trips, addDays(today, 1)) : null }) : null);
   const line = $derived(lage && !isAway(nj.rec, 'fuerHeute', today) ? lage.card : null);
   const tomorrow = $derived(lage?.phase === 'tomorrow');
 

@@ -2,7 +2,7 @@
 // Fictional days only (test_data_ts_); the clock stands on Friday 9 October 2026; German UI.
 import { test, expect } from './clock.js';
 import { TODAY, addDays } from './aktiv-fixture.js';
-import { openHome, homeFixture } from './home0460-fixture.js';
+import { openHome, homeFixture, day } from './home0460-fixture.js';
 import { settle } from './settle.js';
 
 const P = 'test_data_ts_';
@@ -186,6 +186,27 @@ test('Tagessatz: the evening card looks to tomorrow', async ({ page, context }, 
   await expect(line).toBeVisible({ timeout: 20_000 });
   await expect(line).toHaveAttribute('data-phase', 'tomorrow');
   await expect(line).toContainText('Für morgen');
+  expect(errors).toEqual([]);
+});
+
+test('Tagessatz: the evening card counts a tour day tomorrow instead of saying tomorrow is open', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const data = homeFixture();
+  Object.assign(data.tables, rows(false));
+  // the tour runs for four days and tomorrow is its third day
+  data.tables.trips[0] = { ...data.tables.trips[0], startDate: day(-1), days: 4, title: 'test_data_gtp_ Alpentour' }; // the fixture mark: a name with another «test_data_» would be a test trip and Heute leaves it out
+  await openHome(page, context, info, { data, hour: 19 });
+  await settle(page);
+  const close = page.locator('dialog[open]').getByRole('button', { name: /Schliessen|Close/ });
+  if (await close.count()) await close.first().click();
+  const line = page.locator('[data-say-day]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  await expect(line).toHaveAttribute('data-kind', 'next-tour');
+  await expect(line).toContainText('Morgen: test_data_gtp_ Alpentour');
+  await expect(line).toContainText('Tag 3 von 4 deiner Tour.');
+  await expect(line.locator('[data-fh-go]')).toHaveText('Tour öffnen');
+  await expect(line).not.toContainText('Morgen ist offen');
   expect(errors).toEqual([]);
 });
 

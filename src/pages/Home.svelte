@@ -144,7 +144,6 @@
   import { asksRide } from '../lib/trip/fixed.js';
   import { answerRide } from '../lib/trip/reopen.svelte.js';
   import Wall from '../lib/home/Wall.svelte';
-  import Abschnitte from '../lib/ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import PullRefresh from '../lib/home/PullRefresh.svelte'; // «Ziehen zum Aktualisieren mit Velorad» (Paket D, Idee 10)
   import TileCatalog from '../lib/home/TileCatalog.svelte';
   import IntroKT from '../lib/home/IntroKT.svelte';
@@ -189,18 +188,6 @@
   const learnQ = liveQuery(() => db.learnings.toArray());
   // AU1 «Ausrüstung» 4a (Noah 15.10.2026): the care due of the main equipment is a row of «Important today»
   const mainLogQ = liveQuery(async () => ((await db.items.filter((i) => !!i.main).count()) ? readAll(db, 'flowLog') : []));
-  // The parts of the page the «Sections» button lists (it skips the ones that are not on the page today).
-  const SECTIONS_HOME = [
-    { key: 'la', label: t('Last activity'), sel: '#la-h' },
-    { key: 'hk', label: t('Tick off today'), sel: '#hk-h' },
-    { key: 'ir', label: t('Discover today'), sel: '#ir-h' },
-    { key: 'gk', label: t('Yesterday'), sel: '#gk-h' },
-    { key: 'zk', label: t('Goals'), sel: '#zk-h' },
-    { key: 'wk', label: t('This week'), sel: '#wk-h' },
-    { key: 'bd', label: t('Your body today'), sel: '#bd-h' },
-    { key: 'mt', label: t('My tour'), sel: '#mt-h' },
-    { key: 'bl', label: t('Your balance'), sel: '#bl-h' },
-  ];
   const NEWS_OFF_KEY = 'homeNewsOff'; // P6 H1: «New» on top taken away for this version
   const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
   const setQ = liveQuery(async () => {
@@ -756,7 +743,9 @@
     if (prep) rows.push({ key: 'prep', tone: prep.overdue ? 'bad' : 'warn', text: eventPrepLine(prep), act: { label: t('Tick off in the trip'), href: '#/pack', prep: next.id } });
     rows.push(...careRows.filter((r) => r.tone !== 'bad'));
     for (const d of dueCare(equipmentRows(items, { trips: allTrips, log: $mainLogQ ?? [], today })).slice(0, 2)) rows.push({ key: `main:${d.row.item.id}:${d.care.id}`, tone: 'warn', text: t('{name}: {care}', { name: nameOf(d.row.item), care: t(d.care.name) }), act: { label: t('View|care'), href: `#/equipment?item=${encodeURIComponent(d.row.item.id)}` } });
-    for (const x of alsoToday) rows.push({ key: `also:${x.id}`, tone: 'info', text: `${t('Also today: {title}', { title: x.title })}${x.bike ? ` · ${x.bike}` : ''}`, act: { label: t('Open the trip'), href: stepHere(x).href, trip: x.id } });
+    // «Tour nur einmal» (Noah «3a» 08.12.2026): while «My tour» names the tour, a second tour of today is only a number with a link here (one tour: the link to its step, more: the trips)
+    if (tourOnce && alsoToday.length) rows.push({ key: 'also', tone: 'info', text: tn(alsoToday.length, '{n} more tour today.', '{n} more tours today.'), act: alsoToday.length === 1 ? { label: t('Open the trip'), href: stepHere(alsoToday[0]).href, trip: alsoToday[0].id } : { label: t('Open the trips'), href: '#/trips' } });
+    else for (const x of alsoToday) rows.push({ key: `also:${x.id}`, tone: 'info', text: `${t('Also today: {title}', { title: x.title })}${x.bike ? ` · ${x.bike}` : ''}`, act: { label: t('Open the trip'), href: stepHere(x).href, trip: x.id } });
     if (focus?.kind === 'debrief' && next) rows.push({ key: 'next', tone: 'info', text: t('Next trip: {title}', { title: next.title }), act: { label: t('Open the trip'), href: stepHere(next).href, trip: next.id } });
     // Trello (Noah 19.10.2026 «5a»): due cards of the Trello lists, one line (more than one: how many)
     if (S[TRELLO_KEY]?.on) {
@@ -1249,8 +1238,7 @@
 
 <div class="home">
   <PullRefresh />
-  <!-- «Navigation verbessern» 5 (Noah «1-5a» 07.12.2026): after a screen and a half of scrolling a small button «Sections» opens the parts of this long page -->
-  <Abschnitte sections={SECTIONS_HOME} />
+  <!-- «Abschnitte» (Noah «d» 08.12.2026): the calm line «Sections ▾» is a block of its own right under the greeting (bausteine/AbschnitteZeile.svelte) -->
   <!-- «Paket G» (Noah 03.11.2026 «a»): the drawn landscape with the next trip and its countdown, on top; a switch in Ich › Darstellung › Bedienung takes it away -->
   {#if ops.heutebild && !editing && bild && !bildInCard}<HeuteBild trip={bildTrip} line={bild} mood={moodOf(now.getHours(), wx?.dry === false)} weather="" href={stepHere(bildTrip).href} onopen={() => openTrip(bildTrip.id)} />{/if}
   <!-- «Heute neu» A (Noah «5b»): «New in …», the tip of the week and «Connect Strava» live under Ich only -->

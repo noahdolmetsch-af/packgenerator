@@ -36,6 +36,13 @@ describe('zones, bikes, weather', () => {
     expect(z.total).toBe(900);
     expect(zonesWeek([act('a', MON, { hist: null })], MON, SUN, DEFAULT_BOUNDS)).toBeNull();
   });
+  it('the week carries the numbers of the one place: percents add up to 100, the three parts and zone 2 (Noah 08.12.2026)', () => {
+    const z = zonesWeek([act('a', MON, { hrMax: 171 }), act('b', shiftDay(MON, 1), { hrMax: 158 })], MON, SUN, DEFAULT_BOUNDS).z;
+    expect(z.pct.reduce((s, x) => s + x, 0)).toBe(100);
+    expect(z.parts.locker + z.parts.tempo + z.parts.hart).toBe(100);
+    expect(z.max).toBe(171);
+    expect(z.z2.min).toBe(z.min[1]);
+  });
   it('km and rides per bike, biggest first; unknown gear is «without a bike»', () => {
     const rows = bikesWeek([act('a', MON), act('b', shiftDay(MON, 1), { km: 12.34 }), act('c', shiftDay(MON, 2), { gearId: null, km: 5 }), act('d', shiftDay(MON, 3), { kind: 'run', km: 9 })], MON, SUN, [{ id: 'b1', name: 'Gravel' }]);
     expect(rows).toEqual([{ id: 'b1', name: 'Gravel', km: 42.3, n: 2 }, { id: '', name: '', km: 5, n: 1 }]);
@@ -94,6 +101,21 @@ describe('the course over eight weeks (Noah 02.11.2026 «1a 3a»)', () => {
     const tmax = weekCourse('tmax', data(), MON, SUN, DEFAULT_BOUNDS);
     expect(tmax.now).toBe(12);
     expect(weekCourse('rain', data(), MON, SUN, DEFAULT_BOUNDS).now).toBe(2);
+  });
+  it('earlier weeks count in full, the running week up to today; only the average compares the same days (Datenprüfung 09.12.2026)', () => {
+    const wed = shiftDay(MON, 2);
+    const d = { ...data(), acts: [act('m', shiftDay(MON, -7)), act('s', shiftDay(MON, -1), { movingS: 7200 }), act('n', MON)] };
+    const c = weekCourse('hours', d, MON, wed, DEFAULT_BOUNDS);
+    const last = c.points.at(-2);
+    expect(last.value).toBe(3); // Monday 1 h + Sunday 2 h: the whole week, not only Monday to Wednesday
+    expect(last.same).toBe(1); // up to the same weekday as today
+    expect(c.points.at(-1)).toMatchObject({ value: 1, same: 1, hi: true });
+    expect(c.part).toBe(true);
+    expect(c.upto).toBe(wed);
+    expect(c.usual).toBe(1); // the average of the weeks before, same days: never a running week against whole weeks
+    const past = weekCourse('hours', d, shiftDay(MON, -7), wed, DEFAULT_BOUNDS);
+    expect(past.part).toBe(false);
+    expect(past.points.at(-1)).toMatchObject({ value: 3, same: 3 });
   });
   it('an unknown key is nothing; every key has a unit', () => {
     expect(weekCourse('kaputt', data(), MON, SUN, DEFAULT_BOUNDS)).toBeNull();

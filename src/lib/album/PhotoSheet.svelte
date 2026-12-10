@@ -1,7 +1,7 @@
 <script>
   /**
    * Paket P8 «Fotoalbum», mockup «Foto» (right panel): one photo big, «1 von 5». An album photo: caption, place (with
-   * your earlier places as suggestions), date, «Auf Heute zeigen», delete (asked first, with Undo). A bike or trip photo
+   * your earlier places as suggestions), date, delete (asked first, with Undo). A bike or trip photo
    * comes by itself: it says where it lives and opens it there (changed and deleted there).
    */
   import { untrack } from 'svelte';
@@ -11,7 +11,7 @@
 
   let { photo, pos = 1, total = 1, places = [], onsave, ondelete, onstep, onclose } = $props();
 
-  let f = $state(untrack(() => ({ caption: photo.caption, place: photo.place, day: photo.day, greet: photo.greet })));
+  let f = $state(untrack(() => ({ caption: photo.caption, place: photo.place, day: photo.day })));
   let dialog;
   $effect(() => {
     if (!dialog.open) dialog.showModal();
@@ -43,7 +43,6 @@
       <label class="fa-ps-lab">{t('Place|photo')}<input class="inp" maxlength="60" list="fa-places" bind:value={f.place} placeholder={t('e.g. above the lake')} data-photo-place /></label>
       <datalist id="fa-places">{#each places as p (p)}<option value={p}></option>{/each}</datalist>
       <label class="fa-ps-lab">{t('Date')}<input class="inp" type="date" bind:value={f.day} data-photo-day /></label>
-      <label class="fa-ps-sw"><input type="checkbox" bind:checked={f.greet} data-photo-greet /><span>{t('Show on Today')}</span></label>
       <p class="fa-ps-fine">{t('Only on this device and in the backup.')}</p>
       <div class="fa-ps-foot">
         <button type="button" class="btn" onclick={() => ondelete?.()} data-photo-delete><Trash2 size={16} aria-hidden="true" />{t('Delete')}</button>
@@ -140,17 +139,6 @@
     min-height: var(--tap);
     min-width: 0;
     font-weight: 400;
-  }
-  .fa-ps-sw {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: var(--tap);
-    margin-top: 10px;
-  }
-  .fa-ps-sw input {
-    width: 22px;
-    height: 22px;
   }
   .fa-ps-from,
   .fa-ps-cap {

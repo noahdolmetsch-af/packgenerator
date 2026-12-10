@@ -26,6 +26,8 @@
   import TagesVorschlag from '../../lib/flow/form/TagesVorschlag.svelte';
   import FormAuffaellt from '../../lib/flow/form/FormAuffaellt.svelte';
   import MarkerCard from '../../lib/flow/MarkerCard.svelte';
+  import FormGefuehl from '../../lib/antworten/FormGefuehl.svelte';
+  import FormZeichen from '../../lib/antworten/FormZeichen.svelte';
   import { formQuery } from '../../lib/form-data.js';
   import { RAMP_MAX, FIT_DAYS, FAT_DAYS, shownForm } from '../../lib/form.js';
   import { levelWord, answerLine, answerWhy, tourText } from '../../lib/flow/form/words.js';
@@ -77,10 +79,16 @@
       <FormAuffaellt {f} {today} />
     </Sec>
 
+    <!-- «Gefühlt und gemessen» (Noah «1a 2a» 08.12.2026, Antworten überall nutzen): your answer about the night next to the watch; only after an answer -->
+    <Sec id="gefuehl-h" title={t('Felt and measured')} sub={t('your answer about the night next to the sleep of the watch')}>
+      <FormGefuehl {f} {today} />
+    </Sec>
+
     {#if r}
       <Sec id="parts-h" title={t('What counts today')} sub={t('against your normal of the last 12 months · + helps, − holds back')}>
         <!-- «Diagramme zum Antippen» K3 (Noah 27.10.2026 «1-5 a»): 7 days per row, a tap opens its days -->
         <FormTeile {f} {rows} {today} />
+        <FormZeichen {r} />
         {#if f.alarm && suggest.on.performance}<p class="note" data-form-alarm>{t('Resting pulse up and HRV down two days in a row: an easy day may help.')}</p>{/if}
         {#if f.rampHigh && suggest.on.performance}<p class="note" data-form-ramp>{t('Your fitness rose by {n} in 7 days. More than {m} a week often leads to overload.', { n: num(r.ramp), m: RAMP_MAX })}</p>{/if}
       </Sec>

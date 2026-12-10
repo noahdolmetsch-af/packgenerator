@@ -522,6 +522,9 @@
     </div>
   </div>
 
+  <!-- Leitsatz (Noah «1a 2a» 08.12.2026): the guiding sentence of the app, one quiet paragraph at the end of the page (Content first: never above the content) -->
+  <p class="leit" data-leitsatz>{t('No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride, what you need and when your chain wants oil. And with every ride, every night and every answer it gets to know you better, until it notices what does you good before you notice it yourself. And everything stays with you.')}</p>
+
   <PageMore page="me" name={t('Me|place')} />
   {#if tidyOpen}<TestDataSheet onclose={() => (tidyOpen = false)} />{/if}
   {#if resteOpen}<RestSheet onclose={() => (resteOpen = false)} />{/if}
@@ -530,6 +533,12 @@
 </div>
 
 <style>
+  .leit {
+    max-width: var(--w-text);
+    margin: var(--sp-4) 4px var(--sp-4);
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
   .moved {
     display: flex;
     gap: 8px;

@@ -129,3 +129,12 @@ describe('finding places on a ride', () => {
     expect(g[3].more).toEqual([]); // another match: its own row
   });
 });
+
+describe('the name of a top without a name (Noah 08.12.2026 «gipfelbuch jetzt»)', () => {
+  it('is the nearest place of the catalogue within 3 km, else nothing', () => {
+    const c = cat();
+    expect(K.nearName({ lat: 46.501, lon: 8.401 }, c)).toBe('Testpass');
+    expect(K.nearName({ lat: 46.9, lon: 8.9 }, c)).toBe('');
+    expect(K.nearName({ lat: null, lon: null }, c)).toBe('');
+  });
+});

@@ -4,6 +4,7 @@
    * done, how many units are ticked, the week star, the race (once) and what TrainingPeaks or the team dates add. Everything else
    * (your training goal with its form, a goal that ended, the way to the weekly plan, the past weeks) is behind «Details», closed.
    *
+   * head: when given, it takes the place of the title in the top row (the week arrows with the name of the week); actions: a row under Planned and Done (kind of week, adjust the plan).
    * title: «This week»; planned: «18 h»; plannedNote: what the planned hours hold; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; doneNote: what the done hours count («8 units with a tick, watch or Strava»); handNote: «of which 1:20 h only ticked off» or '' (Noah 05.12.2026 «3a»); ticked: { a, b, quietA, quietB } or null;
    * star: every unit ticked; streak: weeks in a row with a star; lines: more sentences (strings); race: { href, text } or null;
    * kurs: the quiet «On course?» line of the hours goal (always visible); children: the content of «Details»; open (bindable): whether «Details» is open.
@@ -11,19 +12,20 @@
   import { ChevronRight, Star } from '@lucide/svelte';
   import { t, tn } from '../../i18n.svelte.js';
 
-  let { title = '', planned = '', plannedNote = '', goal = '', pct = 0, done = '', doneNote = '', handNote = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, open = $bindable(false), children } = $props();
+  let { title = '', planned = '', plannedNote = '', goal = '', pct = 0, done = '', doneNote = '', handNote = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, head, actions, open = $bindable(false), children } = $props();
 </script>
 
-<section class="card ws" aria-labelledby="ws-h" data-section="week-status">
+<section class="card ws" aria-label={title} data-section="week-status">
   <div class="top">
-    <h2 id="ws-h" class="wh">{title}</h2>
-    <button type="button" class="btn btn-link sm dt" aria-expanded={open} onclick={() => (open = !open)} data-ws-details>{t('Details|body')} {open ? '▴' : '▾'}</button>
+    {#if head}{@render head()}{:else}<h2 id="ws-h" class="wh">{title}</h2>{/if}
+    {#if !head}<button type="button" class="btn btn-link sm dt" aria-expanded={open} onclick={() => (open = !open)} data-ws-details>{t('Details|body')} {open ? '▴' : '▾'}</button>{/if}
   </div>
   <div class="nums">
     <div><span class="k">{t('Planned')}</span><span class="v num" data-ws-planned><b>{planned}</b>{#if goal}<span class="gl">{t('Goal {n}', { n: goal })}</span>{/if}{#if plannedNote}<span class="gl" data-ws-planned-note>{plannedNote}</span>{/if}</span></div>
     {#if goal}<span class="bar" role="img" aria-label={t('{n} percent of the goal', { n: pct })}><i style="width:{pct}%"></i></span>{/if}
     {#if done}<div><span class="k">{t('Done|week')}</span><span class="v num" data-ws-done><b>{done}</b>{#if doneNote}<span class="gl" data-ws-done-note>{doneNote}</span>{/if}{#if handNote}<span class="gl" data-ws-hand>{handNote}</span>{/if}</span></div>{/if}
   </div>
+  {@render actions?.()}
   {#if ticked}
     <p class="tk num" data-ws-ticked>{t('Ticked off {a} of {b} units', { a: ticked.a, b: ticked.b })}</p>
     {#if quiet}<p class="hint" data-wp-quiet>{t('Meditation and stretching: {a} of {b}.', { a: quiet.a, b: quiet.b })}</p>{/if}
@@ -33,6 +35,7 @@
   {#each lines as line (line)}<p class="hint" data-ws-line>{line}</p>{/each}
   {#if race}<a class="race" href={race.href} data-next-race>{race.text}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
   {@render kurs?.()}
+  {#if head}<button type="button" class="btn btn-link sm dt end" aria-expanded={open} onclick={() => (open = !open)} data-ws-details>{t('Details|body')} {open ? '▴' : '▾'}</button>{/if}
   {#if open}<div class="more" data-ws-more>{@render children?.()}</div>{/if}
 </section>
 
@@ -54,6 +57,9 @@
   }
   .dt {
     text-decoration: underline;
+  }
+  .dt.end {
+    align-self: flex-start;
   }
   .nums {
     display: grid;

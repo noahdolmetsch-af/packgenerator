@@ -31,11 +31,15 @@
   import { dayWhen } from '../../lib/strava/when.js';
   import { rideTimeS } from '../../lib/review/fmt.js';
   import PasstHier from '../../lib/ui/PasstHier.svelte'; // Zwift und Indoor (Noah 19.11.2026): older rides, the plan from TrainingPeaks
-  import { isIndoorBike, ftpGuess, byNewest, zoneSecs, kindCounts, monthsOf, typeKey, KIND_NAMES, ZONE_NAMES, zoneRange, validBounds } from '../../lib/training.js';
+  import { isIndoorBike, ftpGuess, byNewest, kindCounts, monthsOf, typeKey, KIND_NAMES, ZONE_NAMES, zoneRange, validBounds } from '../../lib/training.js';
   import { abgeschlossenQ } from '../../lib/flow/abgeschlossen-lesen.js'; // «Letzte Aktivität» (Noah 06.12.2026): Strava, the watch and the ticked sports in one list
   import { hrefOfRow } from '../../lib/flow/abgeschlossen.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { watchTitle } from '../../lib/flow/uhrkurve.js';
+  import { call } from '../../lib/health.js';
+  import { ownPulse, watchPulse } from '../../lib/flow/listpuls.js';
+  import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
+  import { compactLine } from '../../lib/flow/pulszahlentext.js';
   import { t, num, locale } from '../../lib/i18n.svelte.js';
   import { stravaName } from '../../lib/stravanames.js';
 
@@ -60,6 +64,29 @@
   const watchName = (a) => watchTitle({ name: a.name, type: a.exType, km: a.exKm }, $myActsQ ?? [], actName, t('Workout'));
   const titleOf = (a) => (isWatch(a) ? watchName(a).title : isTick(a) ? actName($myActsQ?.find((m) => m.id === a.actId)) || t('Activity') : stravaName(a.name) || t(typeKey(a.type)));
   const rowHref = hrefOfRow;
+  // the pulse of every shown row from ONE source (flow/listpuls.js): Strava's when it makes sense, else the watch; the watch's curve is the kept one, the
+  // newest few missing ones are asked from the server once
+  let extra = $state({});
+  const ASK_MAX = 12;
+  const own = (a) => ownPulse(a, zones.bounds);
+  const pulse = (a) => own(a) ?? extra[a.id] ?? null;
+  let tried = new Set();
+  let asked = 0;
+  $effect(() => {
+    if (view !== 'list' || !zones.loaded) return;
+    const todo = list.slice(0, shown).filter((a) => !a.fromTick && !own(a) && !tried.has(a.id));
+    if (!todo.length) return;
+    for (const a of todo) tried.add(a.id);
+    (async () => {
+      for (const a of todo) {
+        const ask = asked < ASK_MAX && (a.fromWatch || a.hrAvg == null);
+        if (ask) asked++;
+        const got = await watchPulse(db, a, zones.bounds, { call, ask }).catch(() => null);
+        if (got) extra = { ...extra, [a.id]: got };
+      }
+    })();
+  });
+  const zline = (a) => compactLine(pulsZahlen(pulse(a)?.secs ?? null, pulse(a)?.max ?? a.hrMax ?? null), t);
   let kind = $state('all');
   let month = $state('');
   let shown = $state(PAGE);
@@ -165,9 +192,9 @@
               <span class="r num" data-label={t('Time|duration')}>{rideTimeS(a.movingS)}</span>
               <span class="r num" data-label="km">{a.km ? num(a.km) : '–'}</span>
               <span class="r num" data-label={t('Hm|short')}>{a.hm != null ? num(a.hm) : '–'}</span>
-              <span class="r num hr" data-label={t('Ø heart rate')}>{a.hrAvg ?? '–'}</span>
-              <span class="pv num">{[rideTimeS(a.movingS), a.km ? `${num(a.km)} km` : '', a.hm != null ? `${num(a.hm)} ${t('Hm|short')}` : '', a.hrAvg != null ? `Ø ${a.hrAvg}` : ''].filter(Boolean).join(' · ')}</span>
-              <span class="zb">{#if !isWatch(a) && !isTick(a)}<ZoneBar secs={zoneSecs(a.hist, zones.bounds)} />{/if}</span>
+              <span class="r num hr" data-label={t('Ø heart rate')}>{a.hrAvg ?? pulse(a)?.avg ?? '–'}</span>
+              <span class="pv num">{[rideTimeS(a.movingS), a.km ? `${num(a.km)} km` : '', a.hm != null ? `${num(a.hm)} ${t('Hm|short')}` : '', (a.hrAvg ?? pulse(a)?.avg) != null ? `Ø ${a.hrAvg ?? pulse(a).avg}` : ''].filter(Boolean).join(' · ')}</span>
+              <span class="zb">{#if !isTick(a)}<ZoneBar secs={pulse(a)?.secs ?? null} />{#if zline(a)}<small class="zc num" data-zone-line>{zline(a)}</small>{/if}{/if}</span>
               <span class="go" aria-hidden="true"><ChevronRight size={20} /></span>
             </a>
           </li>
@@ -361,6 +388,13 @@
     .go {
       grid-area: go;
     }
+  }
+  .zc {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-2);
+    font-size: var(--fs-tiny);
+    white-space: nowrap;
   }
   .zs {
     padding: 14px 20px;

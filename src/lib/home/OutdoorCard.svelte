@@ -246,7 +246,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     </small>
     {#if kurs}<KursZeile state={kurs.state} text={lean ? '' : kursText} small={kursSmall} data-outdoor-kurs />{/if}
     {#if ended}
-      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name: live.name }) : t('The time of «{name}» is over. What you reached stays.', { name: live.name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
+      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name }) : t('The time of «{name}» is over. What you reached stays.', { name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
     {/if}
     {#if st.phase === 'running' || st.phase === 'soon'}
       <span class="rem" data-outdoor-remind>

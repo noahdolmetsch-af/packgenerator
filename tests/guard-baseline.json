@@ -1594,9 +1594,6 @@
     "src/lib/wohl/GoodDayLine.svelte": {
       "radius": 1
     },
-    "src/lib/wohl/PhotoGreeting.svelte": {
-      "radius": 1
-    },
     "src/lib/yoga/YogaCard.svelte": {
       "radius": 2
     },

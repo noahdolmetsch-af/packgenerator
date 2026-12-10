@@ -47,7 +47,7 @@ export function lastDays(rec, activities, today, n = 14) {
   return out;
 }
 
-/** → { running, streak, doneToday, days, shop, deadline, any } */
+/** → { running, streak, doneToday, days, shop, deadline, any } (any: at least one of the three numbers has something to say) */
 export function alltagStand({ rec = null, activities = [], shop = null, contracts = [], today } = {}) {
   const st = runningOf(rec, activities, today);
   return {
@@ -57,5 +57,7 @@ export function alltagStand({ rec = null, activities = [], shop = null, contract
     days: st ? lastDays(rec, activities, today) : [],
     shop: shopOpen(shop),
     deadline: nextDeadlineDays(contracts, today),
+    // Impeccable 08.12.2026 (Woche-Test, Noah «2a»): three empty numbers say nothing, the card stays away until one of them has a value
+    any: !!st || shopOpen(shop) > 0 || nextDeadlineDays(contracts, today) != null,
   };
 }

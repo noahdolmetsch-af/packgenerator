@@ -12,13 +12,13 @@
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import { helpHere } from '../pageinfo/here.svelte.js';
-  import { verbindungOf } from './verbindung.js';
+  import { verbindungOf, ohneWeg } from './verbindung.js';
   import { verbunden, pfadZeigt } from './verbindung.svelte.js';
 
   let { steps = [], here = '', cls = '', label = '', back = null, ...rest } = $props();
   // «Wo bin ich, wie hängt es zusammen?» (Noah «1-5a» 07.12.2026): on a Touren page the right half of the line says what it goes with
   const route = $derived(helpHere.route || (typeof location !== 'undefined' ? location.hash : ''));
-  const related = $derived(steps.length || back ? verbindungOf(route) : []);
+  const related = $derived(steps.length || back ? ohneWeg(verbindungOf(route), [...steps, ...(back ? [back] : [])]) : []);
   const drawn = $derived(steps.length > 0 || !!back);
   $effect(() => {
     if (!drawn) return;

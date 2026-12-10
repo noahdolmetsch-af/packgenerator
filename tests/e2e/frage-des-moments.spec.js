@@ -38,6 +38,9 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   await expect(strip).toHaveAttribute('data-moment', 'morning');
   await expect(strip).toContainText(T('Morning question|moment'));
   await expect(strip.locator('[data-quick-scale]')).toHaveCount(1); // one question at a time
+  // «Frage am Abend unter Heute abhaken» (Noah «4a» 08.12.2026): the MORNING question stays above «Heute abhaken»
+  const hakenTop = (await page.locator('[data-haken-top]').boundingBox())?.y;
+  expect((await strip.boundingBox()).y).toBeLessThan(hakenTop);
   await shot(page, info, 'frage-moment-morgen');
 
   // 1. sleep: one tap on a step
@@ -60,6 +63,10 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
   // 3. thanks and the way to the round
   await expect(strip).toHaveAttribute('data-moment-state', 'done');
   await expect(strip.locator('[data-moment-thanks]')).toBeVisible();
+  // 3b. «Antworten überall nutzen»: the thanks line says where the answers count and opens «Was die App über dich weiss»
+  await expect(strip.locator('[data-moment-wohin]')).toContainText('Zählt in');
+  await expect(strip.locator('[data-moment-wohin]')).toHaveAttribute('href', '#/me/weiss');
+  await shot(page, info, 'frage-moment-danke');
   await expect(strip.locator('[data-moment-more]')).toBeVisible();
   await expect(strip.locator('[data-quick-scale]')).toHaveCount(0);
   await shot(page, info, 'frage-moment-fertig');
@@ -96,6 +103,18 @@ test('evening: mood first, saved with one tap', async ({ page, context }, info) 
   const strip = page.locator('[data-moment]');
   await expect(strip).toHaveAttribute('data-moment', 'evening');
   await expect(strip).toContainText('Frage am Abend');
+  // «Frage am Abend unter Heute abhaken» (Noah «4a» 08.12.2026): on a phone «Heute abhaken» comes first and the question follows right under it,
+  // so «Heute abhaken» is on the first screen; at the computer the question stays beside «Für heute», above «Heute abhaken»
+  const haken = page.locator('[data-haken-top]');
+  await expect(haken).toBeVisible();
+  const hy = (await haken.boundingBox()).y;
+  const qy = (await strip.boundingBox()).y;
+  if (info.project.name === 'phone') {
+    expect(qy).toBeGreaterThan(hy);
+    expect(hy).toBeLessThan(page.viewportSize().height * 0.6);
+  } else {
+    expect(qy).toBeLessThan(hy);
+  }
   await shot(page, info, 'frage-moment-abend');
   await strip.locator('[data-step="8"]').click();
   await expect.poll(async () => (await read(page, 'abAnswers')).map((r) => r.id)).toContain(`ab-kern-spass.stimmung-${D0}`);

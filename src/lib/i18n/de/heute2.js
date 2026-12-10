@@ -12,8 +12,8 @@ export default {
   'What would you like to add?': 'Was möchtest du anlegen?',
   'Note|group': 'Notiz',
   // the new tiles
-  '{n} day active': '{n} Tag aktiv',
-  '{n} days active': '{n} Tage aktiv',
+  '{n} day in motion': '{n} Tag in Bewegung',
+  '{n} days in motion': '{n} Tage in Bewegung',
   'Bike {km} km': 'Velo {km} km',
   'Bike|ride': 'Velo',
   'Bike in {month}': 'Velo im {month}',

@@ -26,7 +26,7 @@ export default {
   // detail page
   Observation: 'Beobachtung',
   'This observation is not there for {week}.': 'Für {week} gibt es diese Beobachtung nicht.',
-  'Back to the week in review': 'Zurück zum Wochenrückblick',
+  'Back to the week in review': 'Zurück zum Wochenblick',
   'The numbers': 'Die Zahlen',
   What: 'Was',
   Days: 'Tage',
@@ -76,7 +76,7 @@ export default {
   'Only for you: nothing is sent. You can change or remove both at any time.': 'Nur für dich: es wird nichts gesendet. Du kannst beides jederzeit ändern oder entfernen.',
   // Funktionsliste, Handbuch und Kurzanleitung
   'Your week in five numbers, body values, heart rate zones, km per bike, weather and appointments, a strip Monday to Sunday, highlights, your own note and goal, and one suggestion for next week; observation only.': 'Deine Woche in fünf Zahlen, Körperwerte, Pulszonen, km pro Velo, Wetter und Termine, ein Streifen von Montag bis Sonntag, Höhepunkte, deine eigene Notiz und dein Ziel und ein Vorschlag für die nächste Woche; nur beobachten.',
-  'Every Sunday three observations from your data in the week review, e.g. sleep after riding, the days after a long tour, body values or the weather, each with a small chart and all numbers behind it.': 'Jeden Sonntag drei Beobachtungen aus deinen Daten im Wochenrückblick, z. B. Schlaf nach dem Fahren, die Tage nach einer langen Tour, Körperwerte oder das Wetter, je mit einem kleinen Diagramm und allen Zahlen dahinter.',
+  'Every Sunday three observations from your data in the week review, e.g. sleep after riding, the days after a long tour, body values or the weather, each with a small chart and all numbers behind it.': 'Jeden Sonntag drei Beobachtungen aus deinen Daten im Wochenblick, z. B. Schlaf nach dem Fahren, die Tage nach einer langen Tour, Körperwerte oder das Wetter, je mit einem kleinen Diagramm und allen Zahlen dahinter.',
   '«All numbers behind it» opens the numbers and how they were worked out.': '«Alle Zahlen dahinter» öffnet die Zahlen und zeigt, wie gerechnet wurde.',
   'Read the five numbers, the body values, the strip and the highlights.': 'Lies die fünf Zahlen, die Körperwerte, den Streifen und die Höhepunkte.',
   'Write your note and a goal for next week; step to other weeks with ‹ ›.': 'Schreibe deine Notiz und ein Ziel für die nächste Woche; mit ‹ › wechselst du die Woche.',

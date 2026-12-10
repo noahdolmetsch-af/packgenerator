@@ -11,7 +11,7 @@ export const CARDS_KEY = 'karten.offen';
 /** The cards that start as one line on a phone: 'gd:<page>' is «Belongs to …» of a page, 'ah:<area>' is «All here» of an area. */
 export const START_FOLDED = ['gd:pack', 'gd:trips', 'gd:bikes', 'gd:gear', 'gd:me', 'gd:debrief', 'gd:neuland', 'gd:wetter', 'ah:trips', 'ah:gear', 'ah:bikes', 'ah:plan', 'ah:aktiv', 'au:alle',
   // Auswerten › Woche (Fund F-14 des täglichen Laufs, 01.12.2026): ab der zweiten Karte eine Zeile, sonst ist die Seite 12'700 px lang
-  'wo:verlauf', 'wo:hinweise', 'wo:zeitraum', 'wo:mehr'];
+  'wo:verlauf', 'wo:hinweise', 'wo:gefuehl', 'wo:zeitraum', 'wo:mehr'];
 
 /** The stored choices, anything but true/false left out. */
 export const openMapOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'boolean')) : {});

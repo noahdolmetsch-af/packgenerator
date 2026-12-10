@@ -20,7 +20,7 @@
   import ListSheet from '../../lib/flow/ListSheet.svelte';
   import { db } from '../../lib/db.js';
   import { GB_KEY, bookOf, suggestions, addPlace, addVisit, editPlace, removePlace, dismiss, yearGroups, coreOf, sportCounts, sportOf, isVelo, gbStars, starsOfPlace, nextPassStar, placeRows, PLACE_WORD, GB_SPORTS } from '../../lib/gipfelbuch.js';
-  import { loadCatalog, catalogSuggestions, mergeSuggestions, groupFound, hitRef, collectionOf, ownCollection, COLLECTIONS, LISTS_KEY, listsOf, saveList, removeList, setHidden } from '../../lib/gipfelkatalog.js';
+  import { loadCatalog, catalogSuggestions, mergeSuggestions, groupFound, hitRef, nearName, collectionOf, ownCollection, COLLECTIONS, LISTS_KEY, listsOf, saveList, removeList, setHidden } from '../../lib/gipfelkatalog.js';
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
@@ -43,12 +43,21 @@
   // «Liste · Karte · Sammlungen» like «Mein Tag» (Noah 24.11.2026 «1-5a»): the list is the page, the collections are their own view, the map its own page
   let view = $state('list');
   let foundOpen = $state(false);
+  // «Weitere 10 zeigen» and «Alle unter … m weglegen» (Noah 08.12.2026 «gipfelbuch jetzt»): the list of suggestions opens in steps of 10
+  const FOUND_FIRST = 3;
+  const FOUND_STEP = 10;
+  const LIMITS = [500, 1000, 1500];
+  let foundShown = $state(FOUND_FIRST);
+  let limit = $state(1000);
   const views = $derived([{ key: 'list', name: t('List|view') }, { key: 'map', name: t('Map') }, { key: 'colls', name: t('Collections') }]);
   const setView = (k) => (k === 'map' ? (location.hash = '#/flow/gipfelbuch/karte') : (view = k));
 
-  const groups = $derived(yearGroups(book, sport));
-  const core = $derived(coreOf(book, year, sport));
   const counts = $derived(sportCounts(book));
+  // The filter only counts while its chip exists: a link from a sport page without places («?sport=ski») must not leave an
+  // invisible filter that turns the tiles to «0 places» while the chips say «All · 13» (Noah 08.12.2026).
+  const shown = $derived(sport && counts.some((c) => c.key === sport) ? sport : null);
+  const groups = $derived(yearGroups(book, shown));
+  const core = $derived(coreOf(book, year, shown));
   // the places of the catalogue (own chunk) are found on the rides once it has loaded
   let catalog = $state([]);
   $effect(() => {
@@ -58,6 +67,7 @@
   const generic = $derived(data ? suggestions(book, { acts: data.acts, rides: data.rides }) : []);
   const found = $derived(data && catalog.length ? catalogSuggestions(book, catalog, { acts: data.acts, rides: data.rides }) : []);
   const sugg = $derived(groupFound(mergeSuggestions(generic, found)));
+  const lowOnes = $derived(sugg.filter((s) => !s.match && s.ele != null && s.ele < limit));
   const colls = $derived([...COLLECTIONS.filter((c) => !lists.hidden.includes(c.id)).map((c) => collectionOf(c, catalog, book)).filter((c) => c.total), ...lists.own.map((l) => ownCollection(l, book))]);
   const hiddenColls = $derived(COLLECTIONS.filter((c) => lists.hidden.includes(c.id)));
   let listSheet = $state(null); // { list: the own list to change | null }
@@ -105,6 +115,13 @@
   // a row stands for all rides over the same place (`more`): one tap handles them all
   const ridesOf = (s) => [s, ...(s.more ?? [])];
   const visitAgain = (s) => save(ridesOf(s).reduce((b, r) => addVisit(b, s.match, { day: r.day, ref: r.ref, hm: r.hm }), book), t('Visit added to {name}', { name: placeOf(s.match)?.name ?? '' }));
+  const putAwayLow = () => {
+    const items = lowOnes;
+    if (!items.length) return;
+    return save(items.reduce((b, s) => ridesOf(s).reduce((bb, r) => dismiss(bb, s.cat ? hitRef(r.ref, s.cat) : r.ref), b), book), tn(items.length, '{n} suggestion under {m} m put away', '{n} suggestions under {m} m put away', { m: num(limit) }));
+  };
+  // a top without a name: the nearest place of the catalogue, else the climb of the ride, else «Highest point of the ride»
+  const hintOf = (s) => (s.cat ? '' : nearName(s, catalog) || s.name || '');
   const noPeak = (s) => save(ridesOf(s).reduce((b, r) => dismiss(b, s.cat ? hitRef(r.ref, s.cat) : r.ref), book), t('Suggestion put away'));
   // a place of the catalogue found on a ride has its name, height and position: one tap puts it in the book
   const withRides = (nb, more = []) => more.reduce((b, r) => addVisit(b, b.places.at(-1).id, { day: r.day, ref: r.ref, hm: r.hm }), nb);
@@ -154,8 +171,8 @@
   {#if data}
     {#if counts.length > 1 && view === 'list'}
       <nav class="chips" aria-label={t('Filter by sport')}>
-        <button type="button" class="chip" aria-pressed={!sport} onclick={() => (sport = null)}>{t('All')} · {rows.length}</button>
-        {#each counts as s (s.key)}<button type="button" class="chip" aria-pressed={sport === s.key} onclick={() => (sport = sport === s.key ? null : s.key)} data-gb-chip={s.key}>{t(s.name)} · {s.n}</button>{/each}
+        <button type="button" class="chip" aria-pressed={!shown} onclick={() => (sport = null)}>{t('All')} · {rows.length}</button>
+        {#each counts as s (s.key)}<button type="button" class="chip" aria-pressed={shown === s.key} onclick={() => (sport = shown === s.key ? null : s.key)} data-gb-chip={s.key}>{t(s.name)} · {s.n}</button>{/each}
       </nav>
     {/if}
 
@@ -170,10 +187,10 @@
         <h2 id="gb-found-h">{t('Found in your rides')}</h2>
         <p class="sub">{t('Passes and summits on your rides and tours, and the highest point of a ride. Confirm one with a tap, or put it away.')}</p>
         <ul>
-          {#each sugg.slice(0, 3) as s (`${s.ref}|${s.cat ?? ""}`)}
+          {#each sugg.slice(0, foundShown) as s (`${s.ref}|${s.cat ?? ""}`)}
             <li data-gb-sugg={s.ref}>
               <span class="ic" aria-hidden="true"><Mountain size={20} /></span>
-              <span class="t"><b class="num">{s.cat ? `${s.name} · ${m(s.ele)}` : `${m(s.ele)} · ${t(sportOf(s.sport).name)}`}</b><small>{[s.title ? `«${s.title}»` : '', dayWord(s.day), s.more?.length ? tn(s.more.length, 'and {n} more ride', 'and {n} more rides') : '', s.cat && s.level === 'maybe' ? t('near the route, please check') : ''].filter(Boolean).join(' · ')}</small></span>
+              <span class="t"><b class="num">{s.cat ? `${s.name} · ${m(s.ele)}` : `${t('Highest point of the ride')} · ${m(s.ele)}`}</b><small>{[s.cat ? '' : t(sportOf(s.sport).name), hintOf(s) ? t('near {name}', { name: hintOf(s) }) : '', s.title ? `«${s.title}»` : '', dayWord(s.day), s.more?.length ? tn(s.more.length, 'and {n} more ride', 'and {n} more rides') : '', s.cat && s.level === 'maybe' ? t('near the route, please check') : ''].filter(Boolean).join(' · ')}</small></span>
               <span class="acts">
                 {#if s.match}<button type="button" class="btn sm hi" onclick={() => visitAgain(s)} data-gb-again>{t('Again at {name}', { name: placeOf(s.match)?.name ?? '' })}</button>
                 {:else if s.cat}<button type="button" class="btn sm hi" onclick={() => addFound(s)} data-gb-add>{t('Into the summit book')}</button><button type="button" class="btn sm" onclick={() => (sheet = { mode: 'confirm', sugg: s })} data-gb-confirm>{t('Change')}</button>
@@ -183,7 +200,17 @@
             </li>
           {/each}
         </ul>
-        {#if sugg.length > 3}<p class="sub">{tn(sugg.length - 3, '{n} more after these', '{n} more after these')}</p>{/if}
+        {#if sugg.length > foundShown}
+          <p class="more" data-gb-more><button type="button" class="btn sm" onclick={() => (foundShown += FOUND_STEP)} data-gb-more-btn>{tn(Math.min(FOUND_STEP, sugg.length - foundShown), 'Show the next {n}|gb', 'Show the next {n}|gb')}</button><span class="sub">{tn(sugg.length - foundShown, '{n} more after these', '{n} more after these')}</span></p>
+        {/if}
+        {#if sugg.length >= 6}
+          <div class="low" data-gb-low>
+            <nav class="chips" aria-label={t('Height limit')}>
+              {#each LIMITS as l (l)}<button type="button" class="chip" aria-pressed={limit === l} onclick={() => (limit = l)} data-gb-limit={l}>{t('under {m} m', { m: num(l) })}</button>{/each}
+            </nav>
+            <button type="button" class="btn sm" onclick={putAwayLow} disabled={!lowOnes.length} data-gb-low-btn>{t('Put away all under {m} m ({n})', { m: num(limit), n: lowOnes.length })}</button>
+          </div>
+        {/if}
       </section>
       {/if}
     {/if}
@@ -245,7 +272,7 @@
           </aside>
         {/if}
       </div>
-      {#if next && (!sport || isVelo(sport))}
+      {#if next && (!shown || isVelo(shown))}
         <a class="line" href="#/flow/trophies?area=gipfelbuch" data-gb-next><i class="dot" aria-hidden="true"></i><span>{t('Next star: {n} passes by bike', { n: next.target })} · <span class="num">{t('{have} of {total}', { have: next.have, total: next.target })}</span></span><em>{t('Stars')} <ChevronRight size={16} aria-hidden="true" /></em></a>
       {/if}
     {/if}
@@ -479,6 +506,14 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--paper);
+  }
+  .more,
+  .low {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0 0;
   }
   .found,
   .det {

@@ -57,7 +57,6 @@ export default {
   'max power': 'max Leistung',
   'best 20 min': 'beste 20 Min',
   'change zones': 'Zonen ändern',
-  'Base (Z1–Z2) {a} % · intense (Z4–Z5) {b} %': 'Grundlage (Z1–Z2) {a} % · intensiv (Z4–Z5) {b} %',
   'This activity has no heart rate.': 'Diese Aktivität hat keinen Puls.',
   'Fetching the heart rate …': 'Puls wird geholt …',
   'Connect Strava on this device to fetch the heart rate.': 'Verbinde Strava auf diesem Gerät, um den Puls zu holen.',

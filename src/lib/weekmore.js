@@ -13,6 +13,7 @@
 import { shiftDay, zoneSecs, isoWeek } from './training.js';
 import { weekSums, weekEnd, dayValues, baseShare, trainStreak, SLEEP_Q } from './weekreview.js';
 import { isoWeek as weekKey } from './kmbook.js';
+import { pulsZahlen, sumSecs } from './flow/pulszahlen.js';
 
 export const NOTES_KEY = 'weeknotes';
 /** Weeks kept in the record of notes. */
@@ -146,16 +147,23 @@ export function sleepPhasesWeek(health = [], monday, upto) {
   return { deep: m('deepMin'), rem: m('remMin'), light: m('lightMin'), awake: m('awakeMin'), n: nights.length };
 }
 
-/** Seconds per heart rate zone Z1–Z5 over the activities of the days → { secs: [5], total } or null without heart rate data. */
+/**
+ * Seconds per heart rate zone Z1–Z5 over the activities of the days → { secs: [5], total, z } or null without heart rate data.
+ * `z` is the result of flow/pulszahlen.js (minutes and percent per zone, Z2, the three parts «Locker · Tempo · Hart», the highest pulse of the span).
+ */
 export function zonesWeek(acts = [], monday, upto, bounds) {
-  const secs = [0, 0, 0, 0, 0];
+  const list = [];
+  let max = null;
   for (const a of acts) {
     if (!a.day || a.day < monday || a.day > upto) continue;
     const z = zoneSecs(a.hist, bounds);
-    if (z) z.forEach((s, i) => (secs[i] += s));
+    if (!z) continue;
+    list.push(z);
+    if (Number.isFinite(a.hrMax) && a.hrMax > (max ?? 0)) max = a.hrMax;
   }
-  const total = secs.reduce((s, x) => s + x, 0);
-  return total ? { secs, total } : null;
+  const secs = sumSecs(list);
+  const total = secs ? secs.reduce((s, x) => s + x, 0) : 0;
+  return total ? { secs, total, z: pulsZahlen(secs, max) } : null;
 }
 
 /** Km and rides per bike → [{ id, name, km, n }] by km, biggest first; the Strava gear id names the bike (`gear`: [{ id, name }]). */
@@ -235,47 +243,62 @@ export const COURSE = {
 };
 
 /**
- * One value over the last COURSE_WEEKS weeks, each counted for the same days as the shown week (the running
- * week meets the same days of the weeks before). data: { acts, health, log, flowActs, answers, checks, weather }.
- * → { key, unit, points: [{ monday, kw, value | null, hi }], usual (mean of the weeks before, or null), now } or null for an unknown key.
+ * One value over the last COURSE_WEEKS weeks. The bars count every earlier week in full (Monday to Sunday) and the running week up to
+ * today (Datenprüfung mit Noahs Backup 09.12.2026: «KW 48 1.7 h» war nur Montag bis Mittwoch und sah aus wie die ganze Woche; so schon in
+ * docs/releases/wochenrueckblick-aeltere-wochen.md «Ältere Wochen zählen ganz»). Only the comparison `usual` meets the same days: the mean
+ * of the weeks before, each up to the same weekday as the shown week, so a running week is never measured against whole weeks.
+ * data: { acts, health, log, flowActs, answers, checks, weather, sessions? }.
+ * → { key, unit, points: [{ monday, kw, value | null, same | null, hi }], usual (mean of `same` of the weeks before, or null), now, upto (last day
+ *   of the shown week that counts), part (true while the shown week is still running) } or null for an unknown key.
  */
 export function weekCourse(key, data, monday, today, bounds) {
   if (!COURSE[key]) return null;
   const upto = weekEnd(monday, today);
   const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
-  const points = Array.from({ length: COURSE_WEEKS }, (_, i) => {
-    const m = shiftDay(monday, -7 * (COURSE_WEEKS - 1 - i));
-    const to = shiftDay(upto, -7 * (COURSE_WEEKS - 1 - i));
+  const valueOf = (m, to) => {
     const dayList = days(m, to);
-    let value = null;
-    if (['restingHr', 'hrvMs', 'sleep', 'steps', 'azm'].includes(key)) value = bodyTiles(data.health ?? [], m, to).find((t) => t.key === key)?.value ?? null;
-    else if (key === 'zones') value = baseShare(data.acts ?? [], m, shiftDay(to, 1), bounds);
-    else if (key === 'bikes') {
+    if (['restingHr', 'hrvMs', 'sleep', 'steps', 'azm'].includes(key)) return bodyTiles(data.health ?? [], m, to).find((t) => t.key === key)?.value ?? null;
+    if (key === 'zones') return baseShare(data.acts ?? [], m, shiftDay(to, 1), bounds);
+    if (key === 'bikes') {
       const km = (data.acts ?? []).filter((a) => a.kind === 'bike' && a.day >= m && a.day <= to).reduce((s, a) => s + (Number(a.km) || 0), 0);
-      value = km > 0 ? r1(km) : null;
-    } else if (key === 'tmax') {
+      return km > 0 ? r1(km) : null;
+    }
+    if (key === 'tmax') {
       const v = dayList.map((d) => data.weather?.[d]?.tmax).filter(Number.isFinite);
-      value = v.length ? r1(mean(v)) : null;
-    } else if (key === 'rain') {
+      return v.length ? r1(mean(v)) : null;
+    }
+    if (key === 'rain') {
       const v = dayList.map((d) => data.weather?.[d]?.rainMm).filter(Number.isFinite);
-      value = v.length ? r1(v.reduce((s, x) => s + x, 0)) : null;
-    } else if (key === 'hours') {
+      return v.length ? r1(v.reduce((s, x) => s + x, 0)) : null;
+    }
+    if (key === 'hours') {
       const secs = weekSums(data, m, to).secs;
-      value = secs > 0 ? r1(secs / 3600) : null;
-    } else if (key === 'sleepFelt') {
+      return secs > 0 ? r1(secs / 3600) : null;
+    }
+    if (key === 'sleepFelt') {
       const sv = dayValues(data, SLEEP_Q);
       const v = dayList.map((d) => sv.get(d)).filter(Number.isFinite);
-      value = v.length ? r1(mean(v)) : null;
-    } else if (key === 'weight') value = weightWeek(data.weightEntries ?? [], data.health ?? [], m, to)?.kg ?? null;
-    else if (key === 'meditation') value = meditationWeek(data.log ?? [], m, to)?.min ?? null;
-    else if (key === 'deep' || key === 'rem') value = sleepPhasesWeek(data.health ?? [], m, to)?.[key] ?? null;
-    else if (key === 'streak') {
-      const n = trainStreak(data, m, to);
-      value = n > 0 ? n : null;
+      return v.length ? r1(mean(v)) : null;
     }
-    return { monday: m, kw: isoWeek(m), value, hi: m === monday };
+    if (key === 'weight') return weightWeek(data.weightEntries ?? [], data.health ?? [], m, to)?.kg ?? null;
+    if (key === 'meditation') return meditationWeek(data.log ?? [], m, to)?.min ?? null;
+    if (key === 'deep' || key === 'rem') return sleepPhasesWeek(data.health ?? [], m, to)?.[key] ?? null;
+    if (key === 'streak') {
+      const n = trainStreak(data, m, to);
+      return n > 0 ? n : null;
+    }
+    return null;
+  };
+  const part = upto < shiftDay(monday, 6);
+  const points = Array.from({ length: COURSE_WEEKS }, (_, i) => {
+    const back = COURSE_WEEKS - 1 - i;
+    const m = shiftDay(monday, -7 * back);
+    const hi = back === 0;
+    const value = valueOf(m, hi ? upto : shiftDay(m, 6)); // the bar: an earlier week in full, the shown week up to today
+    const same = hi || !part ? value : valueOf(m, shiftDay(upto, -7 * back)); // the comparison: the same days as the shown week
+    return { monday: m, kw: isoWeek(m), value, same, hi };
   });
-  const before = points.slice(0, -1).map((p) => p.value).filter((v) => v != null);
+  const before = points.slice(0, -1).map((p) => p.same).filter((v) => v != null);
   const usual = before.length ? r1(mean(before)) : null;
-  return { key, unit: COURSE[key], points, usual, now: points.at(-1).value };
+  return { key, unit: COURSE[key], points, usual, now: points.at(-1).value, upto, part };
 }

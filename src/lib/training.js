@@ -179,13 +179,6 @@ export function zoneSecs(hist, bounds) {
 /** The zone with the most time (0–4), or null. */
 export const mainZone = (secs) => (secs ? secs.indexOf(Math.max(...secs)) : null);
 
-/** Shares in percent: base (Z1–Z2) and intense (Z4–Z5). */
-export function shares(secs) {
-  const all = secs?.reduce((s, x) => s + x, 0) ?? 0;
-  if (!all) return null;
-  return { base: Math.round(((secs[0] + secs[1]) / all) * 100), intense: Math.round(((secs[3] + secs[4]) / all) * 100) };
-}
-
 /** The beats of one zone as words: { from, to } (to null for Z5, from null for Z1). */
 export const zoneRange = (i, bounds) => ({ from: i === 0 ? null : bounds[i - 1], to: i === 4 ? null : bounds[i] - 1 });
 

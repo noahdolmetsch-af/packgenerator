@@ -87,6 +87,7 @@ test('Fitbit workout: the same session on Strava is not listed twice and the Str
   await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|07:05|OUTDOOR_BIKE`)}`);
   await ready(page);
   await expect(page.locator('[data-same-strava]')).toBeVisible();
+  await expect(page.locator('[data-edge-hint]')).toHaveCount(0); // a ride the bike computer recorded needs no hint
   await expect(page.locator('[data-same-strava]')).toHaveAttribute('href', /#\/flow\/training\/a\/test_data_uk_ride/);
   await expect.poll(() => asked.length).toBeGreaterThanOrEqual(1); // the pulse is fetched a moment after the page has drawn (red once under load, 06.12.2026)
 });
@@ -134,7 +135,7 @@ test('Fitbit workout: a ride without a distance is called «Indoor-Velo», one w
   await expect(rowsW.filter({ hasText: 'Velo' }).filter({ hasNotText: 'Indoor-Velo' }).first()).toContainText('Radfahren');
 });
 
-test('Fitbit workout: the page shows the minutes in the watch zones, the splits and the laps the watch counted (Noah 07.12.2026 «2a» «3a»)', async ({ page, context }) => {
+test('Fitbit workout: the page shows the splits and the laps the watch counted, and one zone table (Noah 07.12.2026 «2a» «3a»)', async ({ page, context }) => {
   await open(page, context);
   const splits = Array.from({ length: 12 }, (_, i) => ({ s: 300 + i * 4, m: 1000, hr: 140 + i }));
   await put(page, {
@@ -152,10 +153,10 @@ test('Fitbit workout: the page shows the minutes in the watch zones, the splits 
   await ready(page);
   await page.locator('[data-from-watch][data-activity]').first().click();
   await expect(page).toHaveURL(/#\/flow\/training\/w\//);
-  const zm = page.locator('[data-section="watch-zones"]');
-  await expect(zm.locator('[data-watchzone]')).toHaveCount(4);
-  await expect(zm.locator('[data-watchzone="mod"]')).toContainText('31 Min');
-  await expect(zm.locator('[data-watchzone="mod"]')).toContainText('119–144');
+  // the four zones of the watch are gone: ONE table of the zones of the app, with minutes and percent (Noah 08.12.2026 «A»)
+  await expect(page.locator('[data-section="watch-zones"]')).toHaveCount(0);
+  await expect(page.locator('[data-section="zone-time"] li[data-zone]')).toHaveCount(5);
+  await expect(page.locator('[data-section="zone-time"] [data-zone-parts]')).toContainText('Locker (Z1–Z2)');
   const sp = page.locator('[data-watch-table="splits"]');
   await expect(sp.locator('tbody tr')).toHaveCount(10); // the first ten, the rest on a tap
   await page.locator('[data-watch-all="splits"]').click();
@@ -202,10 +203,16 @@ test('Fitbit workout: the pulse chart can be tapped, marks the highest value, sh
   await expect(chart.locator('[data-letzte-wert]')).toContainText(/Minute \d+: Puls \d+, Zone \d/);
   await plot.click({ position: { x: box.width * 0.97, y: box.height / 2 } });
   await expect(chart.locator('[data-letzte-wert]')).toContainText('Nach dem Ende');
-  // the last similar workout is a grey line with its legend and its value in the readout
+  // the grey line of the last similar workout is off at first (Noah 08.12.2026 «a»), a button shows it
+  await expect(chart.locator('[data-puls-quelle]')).toContainText('Puls: Fitbit');
+  await expect(chart.locator('[data-letzte-legende]')).toHaveCount(0);
+  await expect(chart.locator('[data-letzte-vorher]')).toHaveCount(0);
+  await chart.locator('[data-vergleich]').click();
   await expect(chart.locator('[data-letzte-legende]')).toContainText('Letztes Mal');
   await plot.click({ position: { x: box.width * 0.4, y: box.height / 2 } });
   await expect(chart.locator('[data-letzte-vorher]')).toContainText('Letztes Mal');
+  await chart.locator('[data-vergleich]').click();
+  await expect(chart.locator('[data-letzte-legende]')).toHaveCount(0);
   // a tap on a zone row colours its stretches; a second tap clears them
   await expect(chart.locator('path.run')).toHaveCount(0);
   await page.locator('[data-section="zone-time"] [data-zone="4"] [data-zone-pick]').click();
@@ -214,4 +221,44 @@ test('Fitbit workout: the pulse chart can be tapped, marks the highest value, sh
   await expect(chart.locator('path.run')).toHaveCount(0);
   await expect(page.getByText('Nur zum Ansehen')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('Fitbit workout: quiet facts under the numbers, the night before and the cardio fitness (Noah 08.12.2026 «Daten 3a 4a»)', async ({ page, context }) => {
+  const data = () => ({
+    healthDays: [
+      { date: addDays(TODAY, -30), exercises: [], vo2max: 41 },
+      { date: DAY, exercises: [gym], restingHr: 52, hrvMs: 48.4, sleep: { asleepMin: 400 }, vo2max: 42.4, steps: 7000 },
+    ],
+    activities: [],
+  });
+  await open(page, context, { data });
+  await page.locator('[data-from-watch][data-activity]').first().click();
+  const f = page.locator('[data-section="facts"]');
+  await expect(f.locator('[data-fakt="vorher"]')).toContainText('Schlaf 6 h 40');
+  await expect(f.locator('[data-fakt="vorher"]')).toContainText('HRV 48');
+  await expect(f.locator('[data-fakt="vorher"]')).toContainText('Ruhepuls 52');
+  await expect(f.locator('[data-fakt="fitness"]')).toContainText('Kardio-Fitness');
+  await expect(f.locator('[data-fakt="fitness"]')).toContainText('42.4');
+  await expect(f.locator('[data-fakt="fitness"]')).toContainText('vor 4 Wochen 41');
+  await expect(f.locator('[data-fakt="anstieg"]')).toHaveCount(0);
+});
+
+test('Fitbit workout: an outdoor ride only the watch knows says once, calmly, to start the bike computer with the strap next time (Noah 08.12.2026)', async ({ page, context }) => {
+  await open(page, context);
+  const ride = { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '07:05', end: '08:05', min: 60, hr: 130, km: 24.5 };
+  await put(page, { healthDays: [{ date: DAY, exercises: [gym, ride] }], activities: [] });
+  await page.reload();
+  await ready(page);
+  await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|07:05|OUTDOOR_BIKE`)}`);
+  await ready(page);
+  await expect(page.locator('[data-edge-hint]')).toHaveText('Mit Brustgurt? Starte das nächste Mal den Edge.');
+  if (process.env.SHOTS) {
+    await page.locator('[data-edge-hint]').evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await page.locator('[data-edge-hint]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOTS}/brustgurt-${test.info().project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  // the gym workout gets none
+  await page.goto(`./#/flow/training/w/${encodeURIComponent(`${DAY}|18:05|WEIGHTS`)}`);
+  await ready(page);
+  await expect(page.locator('[data-edge-hint]')).toHaveCount(0);
 });

@@ -8,6 +8,7 @@
    */
   import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
+  import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
   import { Target, Plus, Check, Copy, Timer, Heart, Ellipsis, Star } from '@lucide/svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
@@ -684,15 +685,13 @@
   const wTable = $derived({ head: [t('Week'), t('Done|week'), t('Planned')], rows: [...weeks].reverse().map((w) => ({ key: w.m, cells: [weekName(w), t('{n} h|plan', { n: dauerSek(w.secs) }), w.planned ? t('{n} h|plan', { n: hours(w.planned) }) : '–'] })) });
   let wSel = $state(null);
   const baseShare = $derived.by(() => {
-    const z = nums.zones.reduce((s, x) => s + x, 0);
-    return z ? Math.round(((nums.zones[0] + nums.zones[1]) / z) * 100) : null;
+    return pulsZahlen(nums.zones)?.parts.locker ?? null;
   });
 </script>
 
 <div class="wk">
   <!-- «Eine Wochenansicht» (Noah 29.11.2026 «1-5a»): the week bar (arrows, «Kind: Normal ▾», «Adjust the plan») and ONE card «This week»; the rest of the
        old chip rows and the goal card moved into them (nothing is lost: the goal and the race stand in the card, the plan in «Adjust the plan») -->
-  <WeekBar title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
   <WeekStatus
     bind:open={detailsOpen}
     title={weekTitle}
@@ -701,7 +700,7 @@
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: dauerSek(nums.secs) }) : ''}
-    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} unit with a tick, watch or Strava', '{n} units with a tick, watch or Strava') : ''}
+    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
     handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
     {star}
@@ -709,6 +708,13 @@
     streak={inARow}
     race={nextRace ? { href: raceHref(nextRace.id), text: t('Your race: {name} · {when}', { name: nextRace.title, when: daysBetween(today, nextRace.startDate) === 0 ? t('today') : tn(daysBetween(today, nextRace.startDate), 'in {n} day', 'in {n} days') }) } : null}
   >
+    <!-- Noah «3a» 08.12.2026 (Test Woche): on a phone the week arrows stand in the head of the card and «Kind» / «Adjust the plan» under Planned and Done, not as two rows before the content -->
+    {#snippet head()}
+    <WeekBar part="nav" title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
+    {/snippet}
+    {#snippet actions()}
+    <WeekBar part="row" title={weekTitle} {range} current={live} mode={weekMode} hasPlan={$wpQ != null} canChange={monday >= realMonday} goal={goalHours} onhours={setWeekHours} onprev={() => ((monday = shiftDay(monday, -7)), (form = null))} onnext={() => ((monday = shiftDay(monday, 7)), (form = null))} ontoday={() => ((monday = realMonday), (form = null))} onmode={toggleWeekMode} />
+    {/snippet}
     <!-- «Auf Kurs?» (Noah 29.11.2026): stays visible in the card, not behind «Details» -->
     {#snippet kurs()}
     {#if kursWeek && !goalForm}

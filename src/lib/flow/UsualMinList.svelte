@@ -11,18 +11,24 @@
   import { actName } from './ui.svelte.js';
   import ActIcon from './ActIcon.svelte';
   import { USUAL_KEY, DEFAULT_MIN, MAX_MIN, usualMap, usualFor, saveUsual, restoreUsual } from './usualmin.js';
+  import { usualSuggestions } from './usualvorschlag.js';
   import { offerDone } from '../ui/rename.svelte.js';
-  import { t } from '../i18n.svelte.js';
+  import { t, tn } from '../i18n.svelte.js';
 
-  let { acts = [] } = $props();
+  let { acts = [], log = [] } = $props();
   const q = liveQuery(() => db.settings.get(USUAL_KEY));
   const map = $derived(usualMap($q?.value));
   const list = $derived([...acts].filter((a) => !a.paused).sort((a, b) => a.order - b.order));
+  const sugg = $derived(new Map(usualSuggestions(log, list, map).map((x) => [x.actId, x])));
   const STEP = 15;
   const set = (a, min) => saveUsual(db, a.id, min);
   async function assume(a, u) {
     const before = await saveUsual(db, a.id, u.std);
     offerDone(t('«{name}»: minutes assumed again.', { name: actName(a) }), () => restoreUsual(db, before));
+  }
+  async function use(a, x) {
+    const before = await saveUsual(db, a.id, x.min);
+    offerDone(t('«{name}»: usual duration is now {n} min.', { name: actName(a), n: x.min }), () => restoreUsual(db, before));
   }
   async function reset(a) {
     const before = await saveUsual(db, a.id, 0);
@@ -32,7 +38,7 @@
 
 {#if list.length}
   <details class="card fold usual" data-usual-list>
-    <summary><span>{t('Usual duration')}</span><small>{t('For ticks without a measured time, shown as «ca.»')}</small></summary>
+    <summary><span>{t('Usual duration')}</span><small>{sugg.size ? tn(sugg.size, 'For ticks without a measured time, shown as «ca.» · {n} proposal', 'For ticks without a measured time, shown as «ca.» · {n} proposals') : t('For ticks without a measured time, shown as «ca.»')}</small></summary>
     <p class="hint">{t('Where Strava, the timer or you gave no minutes, the evaluation counts the usual duration of the sport and marks it «ca.». Without a setting it counts {n} min. A measured time always counts first. Sports set to «Tick only» (cold water starts that way; in the sport itself) count the tick as a tick and assume no minutes.', { n: DEFAULT_MIN })}</p>
     <ul class="ul">
       {#each list as a (a.id)}
@@ -51,6 +57,10 @@
           </span>
           {/if}
           {#if u.own}<button type="button" class="btn btn-link" onclick={() => reset(a)}>{t('Standard')}</button>{/if}
+          {#if sugg.get(a.id)}
+            {@const x = sugg.get(a.id)}
+            <p class="sg" data-usual-suggest={a.id}>{t('You usually enter {n} min ({k} entries).', { n: x.min, k: x.n })} <button type="button" class="btn btn-link" onclick={() => use(a, x)} data-usual-use>{t('Use {n} min', { n: x.min })}</button></p>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -81,6 +91,12 @@
     flex: 1 1 8rem;
     min-width: 0;
     overflow-wrap: break-word;
+  }
+  .sg {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .st {
     display: inline-flex;

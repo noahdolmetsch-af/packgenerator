@@ -17,9 +17,14 @@
   import { parseId, workoutOf, loadCurve, curveZones } from '../flow/uhrkurve.js';
   import { untilEnd } from '../flow/pulsdiagramm.js';
   import { mainZone, ZONE_NAMES } from '../training.js';
+  import { checkCurve, ceilingOf } from '../flow/pulsquelle.js';
+  import { sourceText } from '../flow/pulsquelletext.js';
+  import { pulsZahlen } from '../flow/pulszahlen.js';
+  import { compactLine } from '../flow/pulszahlentext.js';
   import { t } from '../i18n.svelte.js';
 
-  let { r } = $props();
+  // fell: why the pulse of Strava was left (false: it has none); used: bound, true when this component shows the pulse INSTEAD of Strava's («Eine Pulsquelle pro Training», Noah 08.12.2026)
+  let { r, fell = false, used = $bindable(false) } = $props();
   let cur = $state({ state: 'wait' });
   let asked = '';
   const fromStrava = $derived(!r?.fromWatch);
@@ -44,20 +49,28 @@
     })().catch(() => (cur = { state: 'none' }));
   });
 
-  const secs = $derived(cur.state === 'ok' ? curveZones(cur, zones.bounds) : null);
+  const chk = $derived(cur.state === 'ok' ? checkCurve(cur.curve, { ceiling: ceilingOf(zones.bounds), endMin: cur.endMin }) : null);
+  // for a Strava activity only a pulse that makes sense stands in; a workout of the watch has no other source and always shows its own
+  const usable = $derived(cur.state === 'ok' && (!fromStrava || !!chk?.ok));
+  $effect(() => {
+    used = fromStrava && usable;
+  });
+  const secs = $derived(usable ? curveZones(cur, zones.bounds) : null);
   const mz = $derived(mainZone(secs));
   const line = $derived.by(() => {
     if (!secs || mz == null) return '';
-    const all = secs.reduce((s, x) => s + x, 0);
-    return all ? t('Most time in zone {z} {name} ({p} %)', { z: mz + 1, name: t(ZONE_NAMES[mz]), p: Math.round((secs[mz] / all) * 100) }) : '';
+    const z = pulsZahlen(secs, cur.max ?? null);
+    if (!z) return '';
+    const most = mz === 1 ? '' : t('Most time in zone {z} {name} ({p} %)', { z: mz + 1, name: t(ZONE_NAMES[mz]), p: z.pct[mz] });
+    return [compactLine(z, t), most].filter(Boolean).join(' · ');
   });
 </script>
 
-{#if cur.state === 'ok' && secs}
+{#if usable && secs}
   <div class="up" data-letzte-uhrpuls>
     <ZoneBar {secs} />
     <p class="zm num" data-letzte-zonen aria-label={t('Minutes per zone')}>{#each secs as s, i (i)}{#if Math.round(s / 60) > 0}<span><i class="z{i + 1}"></i>Z{i + 1} {Math.round(s / 60)}</span>{/if}{/each}<span class="un">{t('min|short')}</span></p>
-    <p class="zl">{line}{#if fromStrava}{' · '}{t('Heart rate from your watch')}{/if}</p>
+    <p class="zl">{line}{' · '}{sourceText('watch', r, fromStrava ? fell : false)}</p>
     <UhrPulsKurve curve={untilEnd(cur.curve, cur.endMin)} bounds={zones.bounds} avg={cur.avg} max={cur.max} />
   </div>
 {/if}

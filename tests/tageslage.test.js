@@ -52,6 +52,21 @@ describe('tageslage: the shared calculation of a day', () => {
     expect(tageslage({ day, hour: 19 }).card.kind).toBe('next-open');
     expect(tageslage({ day, hour: 23, level: 'hard' }).card).toBe(null);
   });
+  it('evening: a tour day tomorrow beats weather, the open day and the plan (Noah 08.12.2026 «2a»)', () => {
+    const tour = { id: 'tr1', title: 'Alpentour', n: 3, m: 4 };
+    const plan = [{ id: 'a', day: '2026-10-10', mins: 90, zone: 4, name: 'Intervals' }];
+    for (const extra of [{}, { dryNext: true }, { dryNext: false }, { plan, planNext: plan }]) {
+      const c = tageslage({ day, hour: 19, tourNext: tour, ...extra }).card;
+      expect(c.kind).toBe('next-tour');
+      expect(c.vars).toEqual({ name: 'Alpentour', n: 3, m: 4 });
+      expect(c.body).toBe('Day {n} of {m} of your tour.');
+      expect(c.mainHref).toBe('#/trips/pfad?t=tr1');
+    }
+    expect(tageslage({ day, hour: 19, tourNext: { ...tour, n: 1 } }).card.body).toBe('The tour starts tomorrow.');
+    // by day the tour does not touch the card, at night nothing shows
+    expect(tageslage({ day, hour: 9, level: 'normal', tourNext: tour }).card.kind).not.toBe('next-tour');
+    expect(tageslage({ day, hour: 23, tourNext: tour }).card).toBe(null);
+  });
   it('plan of today: named, and a hard session on a calm day is a clash; the card never changes the plan', () => {
     const plan = [
       { id: 'x', day, mins: 60, zone: 4, name: 'Hills', done: false },

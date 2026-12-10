@@ -10,7 +10,7 @@ test('a to-do with one very long word does not push Merken, Heute or Woche sidew
   const errors = await start(page, context, info);
   await page.goto('./#/calendar');
   await page.reload();
-  await page.getByRole('button', { name: T('Add a to-do') }).click();
+  await page.locator('[data-quick-more]').click();
   const dlg = page.getByRole('dialog').last();
   await dlg.getByRole('textbox', { name: T('What?') }).fill(LONG);
   await dlg.getByRole('button', { name: T('Today'), exact: true }).click();

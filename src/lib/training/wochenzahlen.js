@@ -18,6 +18,8 @@ import { QUIET, WEEKLOG_KEY, logOf, weekLog, weekPins } from './wochenlog.js';
 import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf } from './wochenplan.js';
 import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
 import { weekCalc } from '../weekcalc.js';
+import { watchInput } from '../flow/uhrquelle.js';
+import { watchUnits } from '../flow/uhreinheiten.js';
 import { weekSources } from '../weeksources.js';
 import { readLite } from '../actlite.js';
 import { normAct } from '../flow.js';
@@ -37,6 +39,16 @@ export async function loadWeekData(db, today) {
   ]);
   // `planner`: what the weekly plan needs to say what a week holds (weekPlanOf); `sessions`: the sessions of the plan, any source
   return { ...more, acts, flowActs: flowActs.map(normAct), log, sessions: planOf(plan?.value), planner: { weekplan: weekplan?.value ?? null, weeklog: weeklog?.value ?? null, plan: plan?.value ?? null, sp: sp?.value ?? null } };
+}
+
+/**
+ * The workouts of the watch that nothing else counts, as units, for the analyses that count ticks (Analyse, Zusammenhänge: analyse/alle.js withStrava).
+ * The one rule of the week calculation (uhreinheiten.js watchUnits) at the one place; they pass what they have read already.
+ * → units ({ day, actId | null, sport, name?, stravaType?, … }).
+ */
+export async function loadWatchUnits({ activities = [], acts = [], log = [] } = {}) {
+  const { health, declined, value } = await watchInput();
+  return watchUnits({ rows: health, activities, acts, log, declined, value });
 }
 
 /**

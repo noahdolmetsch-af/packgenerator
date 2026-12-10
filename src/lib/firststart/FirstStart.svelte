@@ -85,7 +85,8 @@
         <button type="button" aria-pressed={lang.v === 'en'} onclick={() => setLang('en')} data-lang="en" lang="en">EN</button>
       </div>
     </div>
-    <p class="lead">{t('Plan and pack your bike trips, tick off your training and keep bikes and gear in order. Your data stays on this device.')}</p>
+    <!-- Leitsatz (Noah «1a 2a» 08.12.2026): the guiding sentence of the app, shortened here; the full text stands at the end of Ich -->
+    <p class="lead" data-leitsatz>{t('No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride and when your chain wants oil. Everything stays with you.')}</p>
     <div class="can" role="group" aria-labelledby="fs-pick">
       <b id="fs-pick">{t('What brings you here? Tap what fits:')}</b>
       <ul>

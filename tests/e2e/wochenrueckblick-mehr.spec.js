@@ -222,6 +222,109 @@ test('Wochenrückblick: Aktiv minutes count, observations live on Sunday, the nu
   expect(errors).toEqual([]);
 });
 
+test('Wochenrückblick: recovery after one minute shows this week and the four weeks before from the kept pulse curves (Noah 08.12.2026)', async ({ page, context }, info) => {
+  const errors = await open(page, context);
+  const curve = (dropTo) => Array.from({ length: 31 }, (_, i) => [i * 0.5, i * 0.5 <= 12 ? 150 : Math.round(150 - (150 - dropTo) * Math.min(1, (i * 0.5 - 12) / 1))]);
+  const kept = (day, dropTo) => ({ key: `watch.curve.${day}|08:05|RUN`, value: { curve: curve(dropTo), stepS: 30, avg: 140, max: 160, n: 31, tailS: 180, endMin: 12 } });
+  const r = rows();
+  r.meta.push(kept(addDays(MON, 1), 126), kept(addDays(MON, 3), 130), kept(addDays(MON, -9), 134), kept(addDays(MON, -16), 136));
+  await put(page, r);
+  await page.goto('./#/auswerten/woche');
+  await page.reload();
+  const card = page.locator('main [data-wr="recovery"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-rec="week"]')).toContainText('22 Schläge');
+  await expect(card.locator('[data-rec="week"]')).toContainText('2 Trainings');
+  await expect(card.locator('[data-rec="before"]')).toContainText('15 Schläge');
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await card.screenshot({ path: `${process.env.SHOTS}/erholung-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Wochenrückblick: the card fetches the recovery of workouts whose pulse after the end was never fetched by itself (Noah 09.12.2026)', async ({ page, context }, info) => {
+  await context.addInitScript(() => localStorage.setItem('pg.strava.key', 'test_data_rec_key'));
+  const errors = await open(page, context);
+  const asked = [];
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+  await context.route(/packgen-three\.vercel\.app\/api\/google/, async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    asked.push(new URL(route.request().url()).searchParams.get('tail'));
+    const curve = Array.from({ length: 31 }, (_, i) => [i * 0.5, i * 0.5 <= 12 ? 150 : Math.round(150 - 24 * Math.min(1, (i * 0.5 - 12) / 1))]);
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, curve, stepS: 30, avg: 140, max: 160, n: 31, tailS: 180, endMin: 12 }) });
+  });
+  const r = rows();
+  const ride = { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '07:05', end: '08:05', min: 60, hr: 130, km: 20 };
+  for (const i of [1, 3]) r.healthDays.push({ date: addDays(MON, i), exercises: [ride], restingHr: 55, hrvMs: 62, steps: 7000 });
+  await put(page, r);
+  await page.goto('./#/auswerten/woche');
+  await page.reload();
+  const card = page.locator('main [data-wr="recovery"]');
+  // no tap: the card fetches the two missing curves by itself
+  await expect(card.locator('[data-rec="week"]')).toContainText('24 Schläge');
+  await expect(card.locator('[data-rec="week"]')).toContainText('2 Trainings');
+  await expect(card.locator('[data-rec-missing]')).toHaveCount(0);
+  expect(asked).toEqual(['180', '180']);
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await card.scrollIntoViewIfNeeded();
+    await card.screenshot({ path: `${process.env.SHOTS}/erholung-automatisch-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  // the result stays after a reload without asking the server again
+  await page.reload();
+  await expect(card.locator('[data-rec="week"]')).toContainText('2 Trainings');
+  expect(asked).toEqual(['180', '180']);
+  expect(errors).toEqual([]);
+});
+
+test('Wochenrückblick: when the watch data cannot be reached the card says so and the button tries again (Noah 09.12.2026)', async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem('pg.strava.key', 'test_data_rec_key'));
+  await open(page, context);
+  let down = true;
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+  await context.route(/packgen-three\.vercel\.app\/api\/google/, async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (down) return route.fulfill({ status: 500, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: false }) });
+    const curve = Array.from({ length: 31 }, (_, i) => [i * 0.5, i * 0.5 <= 12 ? 150 : Math.round(150 - 24 * Math.min(1, (i * 0.5 - 12) / 1))]);
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, curve, stepS: 30, avg: 140, max: 160, n: 31, tailS: 180, endMin: 12 }) });
+  });
+  const r = rows();
+  const ride = { type: 'OUTDOOR_BIKE', name: 'Radfahren', start: '07:05', end: '08:05', min: 60, hr: 130, km: 20 };
+  for (const i of [1, 3]) r.healthDays.push({ date: addDays(MON, i), exercises: [ride], restingHr: 55, hrvMs: 62, steps: 7000 });
+  await put(page, r);
+  await page.goto('./#/auswerten/woche');
+  await page.reload();
+  const card = page.locator('main [data-wr="recovery"]');
+  await expect(card.locator('[data-rec-result]')).toContainText('nicht erreichbar');
+  await expect(card.locator('[data-rec-missing]')).toContainText('2 Trainings');
+  down = false;
+  await card.locator('[data-rec-load]').click();
+  await expect(card.locator('[data-rec="week"]')).toContainText('24 Schläge');
+  await expect(card.locator('[data-rec-missing]')).toHaveCount(0);
+});
+
+test('Wochenrückblick: the zone card sums the week up in three parts that add up to 100 and marks zone 2 (Noah 08.12.2026)', async ({ page, context }, info) => {
+  const errors = await open(page, context);
+  const r = rows();
+  r.activities.push(ride('w1', addDays(MON, 0), { km: 38.4, hm: 420, movingS: 4800, hrMax: 171 }), ride('w2', addDays(MON, 2), { km: 55, movingS: 7000, hrMax: 158 }));
+  await put(page, r);
+  await page.goto('./#/auswerten/woche');
+  await page.reload();
+  const card = page.locator('main [data-wr="zones"]');
+  await expect(card.locator('[data-zone]')).toHaveCount(5);
+  await expect(card.locator('[data-zone="2"]')).toHaveClass(/key/);
+  const parts = (await card.locator('[data-zone-parts]').innerText()).match(/(\d+) %/g) ?? [];
+  expect(parts.length).toBeGreaterThanOrEqual(4);
+  expect(parts.slice(0, 3).map((x) => parseInt(x, 10)).reduce((s, x) => s + x, 0)).toBe(100);
+  await expect(card.locator('[data-zone-parts]')).toContainText('Z2');
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await card.screenshot({ path: `${process.env.SHOTS}/zonen-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Wochenrückblick: your answers per area and each question, only from three answers', async ({ page, context }) => {
   const errors = await open(page, context);
   const ans = (qid, day, value) => ({ id: `${P}${qid}-${day}`, qid, area: qid.split('.')[0], day, at: `${day}T07:00`, slot: null, kind: 'scale', value, note: null, unit: null, src: 'hand' });

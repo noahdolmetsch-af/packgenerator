@@ -1,10 +1,12 @@
 <script>
   /**
-   * «Navigation verbessern» 5 (Noah «1-5a» 07.12.2026, docs/decisions/ich-chips-oben.md): on a long page (Heute, Velos, a tour) a small
-   * button «Sections ▾» appears as soon as you have scrolled a screen and a half. It opens a window with the parts of the page; a tap
-   * goes to one, «Back to top» goes up. Nothing stands on top of the page when you arrive, so no new line above the content (Content first).
-   * The button is fixed under the top bar, right (out of the page's flow, so it never pushes the page and never meets the bottom bars).
+   * «Navigation verbessern» 5 (Noah «1-5a» 07.12.2026, docs/decisions/ich-chips-oben.md), changed by Noah «d» 08.12.2026 (impeccable-Test Heute,
+   * docs/decisions/abschnitte-zeile.md): on a long page (Heute, Velos, a tour) «Sections ▾» is a calm line right under the page's head. It no longer
+   * floats: it scrolls away with the content, so it never covers anything (on a phone it hid «Nicht jetzt», «Backup fällig» and «Weiter mit Losfahren»,
+   * on a computer the right side). Whoever is further down taps «Heute» (or the page's own place) in the bottom bar and finds it at the top again.
+   * It opens a window with the parts of the page; a tap goes to one, «Back to top» goes up.
    * sections: [{ key, label, sel }] (labels already translated; `sel` a CSS selector, a part that is not on the page is left out);
+   * inline: the line stands inside a row of the page (Velos: right in the head, in the row of «Material ›») instead of a row of its own, so the page stays as dense as it was.
    * onpick(section): optional, a page that has its own way to jump (the tour page) runs it instead of the plain scroll.
    */
   import { tick } from 'svelte';
@@ -12,32 +14,15 @@
   import { backClose } from './backclose.js';
   import { t } from '../i18n.svelte.js';
 
-  let { sections = [], onpick = null } = $props();
+  let { sections = [], onpick = null, inline = false } = $props();
 
-  /** The button appears after this many screens of scrolling. */
-  const AFTER = 1.5;
-  let show = $state(false);
   let open = $state(false);
   let here = $state([]);
   let dialog = $state();
-  let top = $state(60);
 
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const look = () => (here = sections.filter((s) => !s.sel || document.querySelector(s.sel)));
 
-  $effect(() => {
-    const on = () => {
-      show = window.scrollY > AFTER * window.innerHeight;
-      if (show) top = (document.querySelector('header.top')?.getBoundingClientRect().bottom ?? 52) + 8;
-    };
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    return () => {
-      window.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
-    };
-  });
   $effect(() => {
     if (open && dialog && !dialog.open) dialog.showModal();
   });
@@ -69,8 +54,8 @@
   }
 </script>
 
-{#if show && sections.length > 1}
-  <div class="ab-host" style:--ab-top="{top}px" data-abschnitte-host>
+{#if sections.length > 1}
+  <div class="ab-host" class:inline data-abschnitte-host>
     <button type="button" class="ab-btn" onclick={openList} aria-haspopup="dialog" data-abschnitte>{t('Sections|jump')}<ChevronDown size={16} aria-hidden="true" /></button>
   </div>
 {/if}
@@ -93,31 +78,31 @@
 {/if}
 
 <style>
-  /* fixed under the top bar, out of the flow of the page (it takes no room and moves nothing) */
+  /* a calm line in the flow of the page, right under its head; it scrolls away with the content */
   .ab-host {
-    position: fixed;
-    top: var(--ab-top, 60px);
-    right: max(12px, env(safe-area-inset-right));
-    z-index: 4;
-  }
-  @media (min-width: 900px) {
-    .ab-host {
-      right: 24px;
-    }
+    display: flex;
+    margin: 0 0 var(--sp-2, 8px);
   }
   .ab-btn {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: var(--tap-m);
-    padding: 0 14px;
+    min-height: var(--tap);
+    padding: 0 2px;
     border: 0;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--paper);
-    font: 600 var(--fs-small) var(--font-body);
-    box-shadow: var(--shadow-2);
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 var(--fs-small) var(--font-body);
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
+  }
+  /* a row of its own spans the page like a quiet closed line («Sections» left, the arrow right), so it is no half-empty row (Handy-Dichte) */
+  .ab-host:not(.inline) .ab-btn {
+    flex: 1;
+    justify-content: space-between;
+    padding: 0 4px;
+    text-decoration: none;
   }
   .ab-btn:focus-visible {
     outline: var(--focus-ring);
@@ -192,6 +177,9 @@
   .up button {
     justify-content: flex-start;
     color: var(--ink-2);
+  }
+  .ab-host.inline {
+    margin: 0 0 0 auto;
   }
   @media print {
     .ab-host {

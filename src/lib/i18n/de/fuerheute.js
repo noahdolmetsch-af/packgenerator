@@ -36,6 +36,8 @@ export default {
   'Tomorrow it rains': 'Morgen regnet es',
   'Plan something inside, or tomorrow is your day.': 'Plane etwas drinnen, oder morgen ist dein Tag.',
   'Tomorrow is open': 'Morgen ist offen',
+  'The tour starts tomorrow.': 'Die Tour beginnt morgen.',
+  'Day {n} of {m} of your tour.': 'Tag {n} von {m} deiner Tour.',
   'Nothing is planned yet.': 'Noch ist nichts geplant.',
   'Moved to tomorrow.': 'Auf morgen verschoben.',
   'In your week: {name}, {min} min.': 'In deiner Woche: {name}, {min} Min.',

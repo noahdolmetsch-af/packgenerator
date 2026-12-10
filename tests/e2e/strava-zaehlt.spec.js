@@ -66,7 +66,7 @@ test('Strava rides count in This week and Bike this month, a file ride once', as
   // SZ1 Today: «This week» counts the 3 days with Strava rides
   await page.goto('./');
   const week = page.locator('[data-section="week"]');
-  await expect(week.locator('.sub')).toContainText(T('{n} days active', { n: 3 }));
+  await expect(week.locator('.sub')).toContainText(T('{n} days in motion', { n: 3 }));
   await shot(page, info, 'SZ1-heute-woche', '[data-section="week"]');
 
   // SZ2 Aktiv: «Deine Woche in Zahlen» (Aktiv neu 20.10.2026 «2a», changed on purpose: replaces «Velo diesen

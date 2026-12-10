@@ -436,7 +436,7 @@ const OWN_LISTED = [
   // P6 «Heute ergänzen» (Noah 21.10.2026 «2b»): the weight once a week on Heute
   { id: 'f.weighin', group: 'data', title: 'Weight this week?', text: 'When no weight was typed for a week, Heute asks once: type it, «Not today» or «Stop asking». The same weight as under Me › Weight.', href: '#/', words: 'gewicht einmal pro woche gewicht wiegen woche wöchentlich kg heute fragen waage' },
   // Paket P8 «Fotoalbum» (Noah 21.10.2026)
-  { id: 'f.photoalbum', group: 'data', title: 'Photo album', text: 'All photos of the app by month or by place: your album photos, bike photos and the photos of notes on trips. Add several at once, give them a place, choose which greet you on Today.', href: '#/me/album', words: 'fotoalbum fotos bilder album monat ort velo tour heute begrüssung' },
+  { id: 'f.photoalbum', group: 'data', title: 'Photo album', text: 'All photos of the app by month or by place: your album photos, bike photos and the photos of notes on trips. Add several at once and give them a place.', href: '#/me/album', words: 'fotoalbum fotos bilder album monat ort velo tour' },
   // Paket P5 «Eingang» (Noah 21.10.2026)
   { id: 'f.sortround', group: 'data', title: 'Sorting round', text: 'In the Inbox: the open notes one after the other, each with the suggestion and why. File, keep, delete or skip; at the end you see what happened.', href: '#/inbox', words: 'ablegen runde eingang notizen eine nach der anderen vorschlag behalten löschen überspringen' },
   // Paket P4 «Aktiv» (Noah 21.10.2026)

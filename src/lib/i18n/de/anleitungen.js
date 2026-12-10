@@ -169,7 +169,7 @@ export default {
   "Black and white is the start. For a receipt with colour stamps choose gray or colour.": "Schwarzweiss ist der Start. Für einen Beleg mit Farbstempel wähl Grau oder Farbe.",
   "On the phone you can share photos from the gallery straight into the app.": "Auf dem Handy kannst du Fotos aus der Galerie direkt in die App teilen.",
   "Add a to-do|guide": "To-do hinzufügen",
-  "With or without a date. A repeating to-do moves on by itself.": "Mit oder ohne Datum. Ein wiederkehrendes To-do rückt von selbst weiter.",
+  "Write it in the field, the day can stand in the words: «oil the chain tomorrow 6 pm». A repeating to-do moves on by itself.": "Schreib es ins Feld, den Tag kannst du in die Wörter packen: «Kette ölen morgen 18 Uhr». Ein wiederkehrendes To-do rückt von selbst weiter.",
   "Birthdays and plants|guide": "Geburtstage und Pflanzen",
   "Own groups under the to-dos, the next one first.": "Eigene Gruppen unter den To-dos, das Nächste zuerst.",
   "What the app knows|guide": "Was die App weiss",

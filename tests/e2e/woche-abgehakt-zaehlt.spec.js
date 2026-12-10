@@ -66,7 +66,7 @@ test('Haken mit Dauer zählt, eine Aufzeichnung derselben Sportart ersetzt ihn, 
   await page.goto('./#/flow/training');
   await ready(page);
   await expect(done(page)).toContainText('1 h 30');
-  await expect(page.locator('[data-ws-done-note]')).toHaveText(T('{n} unit with a tick, watch or Strava').replace('{n}', '1')); // the number says what it counts
+  await expect(page.locator('[data-ws-done-note]')).toHaveText(T('{n} movement unit with a tick, watch or Strava, without everyday and meditation').replace('{n}', '1')); // the number says what it counts
   await expect(page.locator('[data-ws-hand]')).toHaveText(T('of which {n} h only ticked off').replace('{n}', '1 h 30'));
   if (SHOTS) {
     await page.screenshot({ path: `${SHOTS}/abgehakt-${info.project.name === 'phone' ? 390 : 1440}.png` });

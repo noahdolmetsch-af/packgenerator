@@ -8,7 +8,7 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { TEMPLATES_KEY } from '../templates.js';
-  import { commandActions, COMMAND_HREF } from '../search.js';
+  import { commandActions, COMMAND_HREF, exactPage } from '../search.js';
   import { ops } from '../bedienung.svelte.js';
   import { openTrip, addItem, openNew, openNote, quickRide, openData, openWear } from '../nav.js';
   import { sortBikes } from '../bikes.js';
@@ -234,6 +234,8 @@
   let learn = $state(readLearn()); // what you opened for which word (this device only)
   const learned = $derived(suche.learn && prefersGear(learn, q));
   const gearCtx = $derived(gearContext(here));
+  // «Name vor Aktion» (Noah «1a» 09.12.2026): the page named like the search (or that was) stands before the actions and Enter opens it
+  const exact = $derived(q.trim().length >= 2 && (cmds.length || says) ? exactPage(groups, q) : null);
   const view = $derived(arrange(groups, { filter, context: gearCtx, learned, q, other: feats.length + cmds.length + help.length + (says ? 1 : 0) + (appHas ? 1 : 0) }));
   const split = $derived(splitOwn(view.groups));
   // the line says why the gear stands first, only when the memory is the reason
@@ -397,6 +399,17 @@
     done = null;
     queueMicrotask(() => btn?.focus());
   }
+  /**
+   * Enter opens the row that stands FIRST on the screen (Noah «1a» 09.12.2026, Navigations-Test: «Tourenbuch» + Enter opened another page than the first row):
+   * your own things, then the pages, then the functions, then the rest; the gear stays in front only where it leads (view.groups[0]).
+   */
+  function enterRow() {
+    if (view.groups[0]?.kind === 'gear') return go(view.groups[0].rows[0]);
+    const first = split.own[0]?.rows[0] ?? split.pages[0]?.rows[0];
+    if (first) return go(first);
+    if (feats.length && (inAll || filter === 'pages')) return goFeat(feats[0]);
+    go((split.rest[0] ?? view.groups[0]).rows[0]);
+  }
   const key = (e) => {
     if (e.key === 'Escape') {
       q = '';
@@ -404,9 +417,10 @@
       // v0.44.1 (AP21): on a phone the field closes, so the focus goes back to the magnifier (not to the page top).
       if (open) (open = false), queueMicrotask(() => btn?.focus());
     }
-    if (e.key === 'Enter' && says) doSays();
+    if (e.key === 'Enter' && exact) go({ ...exact, kind: 'page' });
+    else if (e.key === 'Enter' && says) doSays();
     else if (e.key === 'Enter' && cmds.length) run(cmds[0]);
-    else if (e.key === 'Enter' && rowCount) go(view.groups[0].rows[0]);
+    else if (e.key === 'Enter' && rowCount) enterRow();
   };
 </script>
 
@@ -539,14 +553,20 @@
       </div>
       {#if learnedShown}<p class="learnnote" data-search-learned>{t('Gear first, because you opened gear for this word before.')} <button type="button" class="btn btn-link" onclick={forgetLearned}>{t('Forget')}</button></p>{/if}
       {#if inAll && suche.app && !listSay}<AskAnswer {q} autoread={spoken && suche.read === 'auto'} onresult={(has) => (appHas = has)} onlink={() => { q = ''; open = false; }} />{/if}
+      {#if inAll && exact}
+        <p class="gh">{t('Pages')}</p>
+        <ul class="cmds" data-search-exact>
+          <li><button type="button" data-search-exact-page onclick={() => go({ ...exact, kind: 'page' })}><span class="m"><b>{#each parts(exact.title, words) as p}{#if p.m}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</b>{#if exact.sub}<small>{exact.sub}</small>{/if}</span><span class="go" aria-hidden="true">↵</span></button></li>
+        </ul>
+      {/if}
       {#if inAll && (cmds.length || says)}
         <p class="gh">{t('Do it now')}</p>
         <ul class="cmds">
           {#if says}
-            <li><button type="button" data-cmd="says" onclick={() => doSays()}><span class="m"><b>{saysTitle}</b><small>{says[0].kind === 'plan' ? t('opens «Help me plan» with it filled in') : says[0].kind === 'weather' ? t('opens the weather page') : t('saves it at once; Undo takes it back')}</small></span><span class="go" aria-hidden="true">↵</span></button></li>
+            <li><button type="button" data-cmd="says" onclick={() => doSays()}><span class="m"><b>{saysTitle}</b><small>{says[0].kind === 'plan' ? t('opens «Help me plan» with it filled in') : says[0].kind === 'weather' ? t('opens the weather page') : t('saves it at once; Undo takes it back')}</small></span>{#if !exact}<span class="go" aria-hidden="true">↵</span>{/if}</button></li>
           {/if}
           {#each cmds as c (c.id)}
-            <li><button type="button" data-cmd={c.kind} onclick={() => run(c)}><span class="m"><b>{c.title}</b>{#if c.sub}<small>{c.sub}</small>{/if}</span><span class="go" aria-hidden="true">↵</span></button></li>
+            <li><button type="button" data-cmd={c.kind} onclick={() => run(c)}><span class="m"><b>{c.title}</b>{#if c.sub}<small>{c.sub}</small>{/if}</span>{#if !exact}<span class="go" aria-hidden="true">↵</span>{/if}</button></li>
           {/each}
         </ul>
       {/if}
@@ -580,7 +600,8 @@
         {@render group(g)}
       {/each}
       {#each split.pages as g (g.kind)}
-        {@render group(g)}
+        {@const rest = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
+        {#if rest.rows.length || rest.more}{@render group(rest)}{/if}
       {/each}
       {#if feats.length && (inAll || filter === 'pages')}
         <p class="gh">{t('Functions')}</p>
