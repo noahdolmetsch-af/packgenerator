@@ -147,3 +147,62 @@ test('Rückblick: calm rides month by month as watt per heartbeat, with the sent
   }
   expect(errors).toEqual([]);
 });
+
+test('Rückblick: runs at a calm pulse half year by half year and the height gain of ski tours per season (Noah 09.12.2026)', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./#/auswerten/sportjahr/run');
+  await ready(page);
+  await flowSeeded(page);
+  const activities = [];
+  const flowLog = [];
+  const days = ['2025-02-03', '2025-03-03', '2025-04-03', '2025-08-03', '2025-09-03', '2025-10-03', '2026-02-03', '2026-03-03', '2026-04-03'];
+  days.forEach((day, i) => {
+    const id = `fx-lauf${i}`;
+    const sec = day < '2026-01-01' ? 3000 : 2880; // a little faster in 2026 at the same pulse
+    activities.push({ id, day, time: '07:00', start: `${day}T05:00:00.000Z`, name: 'Fictional run', type: 'Run', kind: 'run', km: 8, hm: 40, movingS: sec, hrAvg: 140 });
+    flowLog.push({ id: `fl-strava-${id}`, actId: 'run', day, at: `${day}T05:00:00.000Z`, n: 1, min: sec / 60, via: 'strava', stravaId: id });
+  });
+  await put(page, { activities, flowLog });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-sport-verlauf]');
+  await expect(card.locator('[data-sv-pace] li')).toHaveCount(3);
+  await expect(card.locator('[data-sv-pace-sentence]')).toContainText('schneller als im Halbjahr davor');
+  await expect(card.locator('[data-sv-pace]')).toContainText('6:00 min/km');
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await card.scrollIntoViewIfNeeded();
+    await card.screenshot({ path: `${process.env.SHOTS}/verlauf-lauf-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Rückblick: ski tours show their height gain per season (Noah 09.12.2026)', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./#/auswerten/sportjahr/skitour');
+  await ready(page);
+  await flowSeeded(page);
+  const activities = [];
+  const flowLog = [];
+  [['2025-01-10', 900], ['2025-02-10', 1100], ['2025-12-20', 1200], ['2026-02-02', 1000], ['2026-03-02', 1300]].forEach(([day, hm], i) => {
+    const id = `fx-ski${i}`;
+    activities.push({ id, day, time: '08:00', start: `${day}T06:00:00.000Z`, name: 'Fictional tour', type: 'BackcountrySki', kind: 'ski', km: 10, hm, movingS: 14400 });
+    flowLog.push({ id: `fl-strava-${id}`, actId: 'skitour', day, at: `${day}T06:00:00.000Z`, n: 1, min: 240, via: 'strava', stravaId: id });
+  });
+  await put(page, { activities, flowLog });
+  await page.reload();
+  await ready(page);
+  const card = page.locator('[data-sport-verlauf]');
+  await expect(card.locator('[data-sv-seasons] li')).toHaveCount(2);
+  await expect(card.locator('[data-sv-seasons] li').first()).toContainText('2025/26');
+  await expect(card.locator('[data-sv-seasons] li').first()).toContainText(/3.500 Hm/);
+  expect(errors).toEqual([]);
+});
