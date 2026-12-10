@@ -17,6 +17,7 @@ export function sentence(o) {
   const v = o.vars ?? {};
   const a = num(v.a);
   const b = num(v.b);
+  const sport = v.std ? t(v.sport) : v.sport; // a sport you named stays as you wrote it
   switch (o.key) {
     case 'week-hours-more': return t('This week {a} h on the move, {p} % more than your usual {b} h.', { a, b, p: v.p });
     case 'week-hours-less': return t('This week {a} h on the move, {p} % less than your usual {b} h.', { a, b, p: v.p });
@@ -48,10 +49,20 @@ export function sentence(o) {
     case 'body-steps-less': return t('You took {a} steps a day this week, usually {b} (the same days of the four weeks before).', { a: num(Math.round(v.a)), b: num(Math.round(v.b)) });
     case 'weather-dry':
     case 'weather-wet': return t('On dry days you were active on {a} % of the days, on rainy days on {b} % (12 weeks).', { a, b });
+    case 'often-since': return t('This week {n} times {sport}, as often as not for {since} weeks.', { n: num(v.n), sport, since: num(v.since) });
+    case 'often-never': return t('This week {n} times {sport}, as often as never before in your data.', { n: num(v.n), sport });
+    case 'record-long': return t('Your longest ride for {since} weeks: {a} km.', { a, since: num(v.since) });
+    case 'record-long-never': return t('Your longest ride so far: {a} km.', { a });
+    case 'record-climb': return t('The most climbing in one ride for {since} weeks: {a} m.', { a, since: num(v.since) });
+    case 'record-climb-never': return t('The most climbing in one ride so far: {a} m.', { a });
+    case 'effect-sleep-more': return t('On the morning after a day with «{sport}» you had slept {d} min longer: {a} against {b} on other mornings.', { sport, d: num(Math.round(v.diff)), a: hm(v.a), b: hm(v.b) });
+    case 'effect-sleep-less': return t('On the morning after a day with «{sport}» you had slept {d} min less: {a} against {b} on other mornings.', { sport, d: num(Math.round(v.diff)), a: hm(v.a), b: hm(v.b) });
+    case 'effect-hrv-more':
+    case 'effect-hrv-less': return t('On the morning after a day with «{sport}» your HRV was {a} ms, on other mornings {b} ms.', { sport, a: num(Math.round(v.a)), b: num(Math.round(v.b)) });
     default: return '';
   }
 }
-export const label = (l) => (l?.day != null ? wd(l.day) : l?.kw != null ? t('Wk {n}', { n: l.kw }) : l?.en ? t(l.en, l.vars) : '');
+export const label = (l) => (l?.day != null ? wd(l.day) : l?.kw != null ? t('Wk {n}', { n: l.kw }) : l?.en ? t(l.en, l.vars?.std ? { ...l.vars, sport: t(l.vars.sport) } : l.vars) : '');
 export function value(v, unit) {
   if (v == null) return '–';
   if (unit === 'min') return hm(v);
