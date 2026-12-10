@@ -49,6 +49,7 @@
   // idea 1: your own limit from how you feel (offered after 20 days with both values); idea 2: the days after a long ride
   const learned = $derived(table && hl.on ? learnLimit(table, $q?.felt, today, hl.limit) : null);
   const recovery = $derived(table && hl.on ? recoveryAfterRides(table, today) : null);
+  const rhrBack = $derived(table && hl.on ? recoveryAfterRides(table, today, 'rhr') : null);
   let adopted = $state(null);
   async function adopt(limit) {
     await db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...cleanHfv($q?.hfv), min: limit, top: false }) });
@@ -152,7 +153,7 @@
       {/if}
     {/each}
 
-    {#if topList.length || learned || recovery}
+    {#if topList.length || learned || recovery || rhrBack}
       <section class="card blk" aria-labelledby="vl-hfv" data-verlauf-hfv>
         <h2 id="vl-hfv" class="h2">{t('Your highest HRV days')}</h2>
         {#if topList.length}
@@ -185,9 +186,14 @@
             <button type="button" class="btn sm" onclick={() => adopt(learned.limit)} data-hfv-adopt>{t('Use {n} ms as my limit', { n: learned.limit })}</button>
           {/if}
         {/if}
-        {#if recovery}
+        {#if recovery || rhrBack}
           <h3 class="h3">{t('After a long ride')}</h3>
+        {/if}
+        {#if recovery}
           <p class="det" data-hfv-recovery>{recovery.days > 4 ? t('After a ride of 3 hours or more your HRV needed more than 4 days to be back at your usual ({u}); {n} rides looked at.', { u: recovery.usual, n: recovery.n }) : recovery.days === 1 ? t('After a ride of 3 hours or more your HRV was back at your usual ({u}) the next morning (the middle of {n} rides).', { u: recovery.usual, n: recovery.n }) : t('After a ride of 3 hours or more your HRV needed {d} days to be back at your usual ({u}) (the middle of {n} rides).', { d: recovery.days, u: recovery.usual, n: recovery.n })}</p>
+        {/if}
+        {#if rhrBack}
+          <p class="det" data-rhr-recovery>{rhrBack.days > 4 ? t('After a ride of 3 hours or more your resting pulse needed more than 4 days to be back at your usual ({u}); {n} rides looked at.|rhr', { u: rhrBack.usual, n: rhrBack.n }) : rhrBack.days === 1 ? t('After a ride of 3 hours or more your resting pulse was back at your usual ({u}) the next morning (the middle of {n} rides).|rhr', { u: rhrBack.usual, n: rhrBack.n }) : t('After a ride of 3 hours or more your resting pulse needed {d} days to be back at your usual ({u}) (the middle of {n} rides).|rhr', { d: rhrBack.days, u: rhrBack.usual, n: rhrBack.n })}</p>
         {/if}
         <p class="det"><a href="#/flow/form">{t('Change the hint ›')}</a></p>
       </section>
