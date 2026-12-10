@@ -11,6 +11,7 @@
 import { TICKS_KEY } from '../stravaticks.js';
 import { USUAL_KEY, usualMap } from './usualmin.js';
 import { BLOCKS_KEY, blocksMap } from './bloecke.js';
+import { GONE_KEY } from '../flowdb.js';
 
 const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 
@@ -92,4 +93,48 @@ export async function undoMerge(db, saved) {
     if (saved.templates?.length) await db.flowTemplates.bulkPut(saved.templates);
     for (const [key, value] of Object.entries(saved.before ?? {})) await putOrDelete(db, key, value);
   });
+}
+
+/**
+ * «Wohin gehen die Haken?» (Noah «2a» 10.12.2026, Datenprüfung mit seinem Backup): a sport under «Deleted, history kept»
+ * (setting flow.goneActs) still has ticks that count as sessions without time. Moving them gives them to a sport that
+ * exists: the ticks, details, templates and Strava sports go over exactly like a merge, and the deleted sport leaves the
+ * list «Deleted». → what undoMergeGone needs, or null. One transaction: either everything moves or nothing.
+ */
+export async function mergeGone(db, goneId, intoId, goneKey = GONE_KEY) {
+  if (!goneId || !intoId || goneId === intoId) return null;
+  return db.transaction('rw', db.flowActs, db.flowLog, db.flowSessions, db.flowTemplates, db.settings, async () => {
+    const gone = (await db.settings.get(goneKey))?.value ?? [];
+    const act = gone.find((x) => x.id === goneId);
+    if (!act || !(await db.flowActs.get(intoId)) || (await db.flowActs.get(goneId))) return null;
+    const { goneAt: _, ...rest } = act;
+    await db.flowActs.put(copy(rest)); // back for a moment, so the merge moves everything the one way it knows
+    const saved = await mergeActs(db, goneId, intoId);
+    await db.settings.put({ key: goneKey, value: copy(gone.filter((x) => x.id !== goneId)) });
+    return saved ? { ...saved, gone: copy(gone) } : null;
+  });
+}
+
+/** «Undo» after mergeGone: the ticks belong to the deleted sport again and it is back under «Deleted». */
+export async function undoMergeGone(db, saved, goneKey = GONE_KEY) {
+  if (!saved?.act) return;
+  await db.transaction('rw', db.flowActs, db.flowLog, db.flowSessions, db.flowTemplates, db.settings, async () => {
+    await undoMerge(db, saved);
+    await db.flowActs.delete(saved.fromId);
+    await db.settings.put({ key: goneKey, value: copy(saved.gone ?? []) });
+  });
+}
+
+/** How many ticks each deleted sport still has: { [id]: n }. */
+export async function goneTicks(db, ids = []) {
+  const out = {};
+  for (const id of ids) out[id] = await db.flowLog.where('actId').equals(id).count();
+  return out;
+}
+
+/** The sport a deleted one most likely belongs to: the same name (letters only, any case), else none. Pure. */
+export function sameNameTarget(gone, acts = []) {
+  const key = (a) => String(a?.nameDe || a?.name || '').toLowerCase().replace(/[^a-zäöüß]/g, '');
+  const k = key(gone);
+  return (k && acts.find((a) => a.id !== gone?.id && key(a) === k)?.id) || '';
 }
