@@ -56,6 +56,16 @@ export function rideKmByDay(book = [], acts = [], ignore = [], wait = null) {
 }
 
 /**
+ * «Höhenmeter-Jahr» (Noah «20» 09.12.2026): the metres climbed per day by bike, from the Strava rides (the ledger knows km only). A ride on an ignored
+ * Strava bike never counts; each Strava ride once (an activity has one id). Indoor rides count as they do for the km (Noah 30.11.2026 «1b»).
+ */
+export function rideHmByDay(acts = [], ignore = []) {
+  const out = new Map();
+  for (const a of notIgnored(acts ?? [], ignore)) if (a?.kind === 'bike') add(out, a.day, a.hm);
+  return out;
+}
+
+/**
  * The minutes of movement per day of a list of units (flow/einheiten.js, the numbers of Auswerten). Sport only, like everywhere (Noah 30.11.2026 «1a»):
  * rest and mind (sauna, cold water, meditation) and the ride to work are not hours in movement.
  */
@@ -144,6 +154,7 @@ export function msExtra({ book = [], acts = [], ignore = [], health = [], checks
   const rideWait = new Map();
   return {
     rideKm: rideKmByDay(book, acts, ignore, rideWait),
+    rideHm: rideHmByDay(acts, ignore),
     rideWait,
     unitMin: units ? unitMinByDay(units) : null,
     ...healthMaps(health),

@@ -64,4 +64,7 @@ export default {
   'High HRV in the morning': 'Hohe HFV am Morgen',
   'When your HRV of the night is high (the limit of the HRV hint): one message in the morning, even when the app is closed. The server asks Fitbit and does not keep the value. Needs Fitbit connected.':
     'Ist deine HFV der Nacht hoch (die Grenze des HFV-Hinweises): eine Mitteilung am Morgen, auch wenn die App zu ist. Der Server fragt Fitbit ab und speichert den Wert nicht. Fitbit muss verbunden sein.',
+  'After a ride of 3 hours or more your resting pulse needed more than 4 days to be back at your usual ({u}); {n} rides looked at.|rhr': 'Nach einer Fahrt von 3 Stunden oder mehr brauchte dein Ruhepuls mehr als 4 Tage, bis er wieder bei deinem Üblichen ({u}) oder darunter war; {n} Fahrten angeschaut.',
+  'After a ride of 3 hours or more your resting pulse was back at your usual ({u}) the next morning (the middle of {n} rides).|rhr': 'Nach einer Fahrt von 3 Stunden oder mehr war dein Ruhepuls am nächsten Morgen wieder bei deinem Üblichen ({u}) oder darunter (die Mitte von {n} Fahrten).',
+  'After a ride of 3 hours or more your resting pulse needed {d} days to be back at your usual ({u}) (the middle of {n} rides).|rhr': 'Nach einer Fahrt von 3 Stunden oder mehr brauchte dein Ruhepuls {d} Tage, bis er wieder bei deinem Üblichen ({u}) oder darunter war (die Mitte von {n} Fahrten).',
 };
