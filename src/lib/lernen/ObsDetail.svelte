@@ -43,6 +43,8 @@
     often: 'For every sport the days of this week (up to the same day as today) are counted and set against every earlier week. It shows the sport that has not been done on so many days for the longest time (at least five weeks, at least two days).',
     record: 'The longest ride and the ride with the most climbing of this week are set against every earlier ride (outdoors, no trainer). The one that has been the biggest for the longest time is shown (at least eight weeks).',
     effect: 'For every sport you did, sleep and HRV on the morning after (the night counts to the day you wake up) are set against all other mornings of the last twelve weeks. Riding has its own kind. The clearest difference is shown.',
+    rest: 'Sleep (Fitbit minutes) on the days you woke up to a day with activity is set against the days without, over the last twelve weeks.',
+    bed: 'The time you went to bed on evenings after a day with activity is set against evenings after a rest day, over the last twelve weeks (Fitbit sleep start).',
     weather: 'Days with at least 1 mm of rain are set against dry days: on how many of them were you active? Twelve weeks, weather of your home place.',
   };
   const wr = $derived(`${t('Wk {n}', { n: isoWeek(monday) })}`);
