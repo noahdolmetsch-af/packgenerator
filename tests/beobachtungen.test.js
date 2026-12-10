@@ -1,7 +1,7 @@
 // Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): the pure rules of lib/lernen/beobachtungen.js.
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
-import { weekKey, dueMonday, isReady, obsOf, freeze, setKind, olderWeeks, daysOf, compare, candidates, pickThree, weekView, repeats, recentOf, weekSig, KINDS, PER_WEEK, MIN_DAYS } from '../src/lib/lernen/beobachtungen.js';
+import { weekKey, dueMonday, isReady, obsOf, freeze, setKind, olderWeeks, daysOf, compare, candidates, pickThree, weekView, repeats, recentOf, weekSig, THEMES, themed, allOf, KINDS, PER_WEEK, MIN_DAYS } from '../src/lib/lernen/beobachtungen.js';
 import { shiftDay, isoWeek } from '../src/lib/training.js';
 
 const P = 'test_data_gtp_';
@@ -199,6 +199,26 @@ describe('body and weather observations (Noah 01.11.2026 «5c»)', () => {
     expect(o?.key).toBe('weather-dry');
     expect(o.vars).toMatchObject({ a: 100, b: 0 });
     expect(candidates({ acts, weather: {} }, MON, SUN).few).toContain('weather');
+  });
+});
+
+describe('«Alle Beobachtungen»: every kind under one theme', () => {
+  it('no kind is left out and none stands twice', () => {
+    const kinds = THEMES.flatMap((t) => t.kinds);
+    expect([...kinds].sort()).toEqual([...KINDS].sort());
+  });
+  it('themed keeps the order of the themes and leaves empty themes out', () => {
+    const list = [{ kind: 'weather', key: 'weather-dry' }, { kind: 'week', key: 'week-km-more' }, { kind: 'sleep', key: 'sleep-min-more' }];
+    expect(themed(list).map((t) => [t.key, t.list.map((o) => o.kind)])).toEqual([['sport', ['week']], ['body', ['sleep']], ['mind', ['weather']]]);
+    expect(themed([])).toEqual([]);
+  });
+  it('allOf gives every candidate (more than the three), leaves hidden kinds out and works out nothing for the store', () => {
+    const all = allOf(null, sample(), MON, SUN);
+    expect(all.list.length).toBeGreaterThanOrEqual(PER_WEEK);
+    expect(all.themes.flatMap((t) => t.list).length).toBe(all.list.length);
+    const hid = allOf({ offKinds: ['sleep'] }, sample(), MON, SUN);
+    expect(hid.list.some((o) => o.kind === 'sleep')).toBe(false);
+    expect(hid.hidden).toEqual(['sleep']);
   });
 });
 

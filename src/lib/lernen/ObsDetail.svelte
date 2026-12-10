@@ -1,5 +1,4 @@
 <script>
-  import { readLite } from '../actlite.js';
   /**
    * «Alle Zahlen dahinter» (Noah 01.11.2026 «2a»): the detail page of ONE observation of a week
    * (#/flow/review/obs?kind=<kind>&w=<Monday>): the sentence, the chart larger with every value written out,
@@ -9,15 +8,13 @@
    */
   import { liveQuery } from 'dexie';
   import { ChevronLeft } from '@lucide/svelte';
-  import { db } from '../db.js';
   import PageHead from '../ui/PageHead.svelte';
   import Crumb from '../flow/kit/Crumb.svelte';
-  import { SLEEP_Q, MOOD_Q, weekParam } from '../weekreview.js';
-  import { normAct } from '../flow.js';
-  import { loadDayData } from '../daydata.js';
+  import { weekParam } from '../weekreview.js';
   import { isoWeek } from '../training.js';
   import { localDay } from '../localday.js';
-  import { OBS_KEY, KINDS, KIND_NAMES, WINDOW_DAYS, MIN_DAYS, weekView } from './beobachtungen.js';
+  import { KINDS, KIND_NAMES, WINDOW_DAYS, MIN_DAYS, weekView, allOf } from './beobachtungen.js';
+  import { readObsData } from './obsdata.js';
   import { sentence, label, value, chartText } from './obswords.js';
   import { t, num } from '../i18n.svelte.js';
   import '../trip/trip.css';
@@ -27,23 +24,10 @@
   const monday = $derived(weekParam(params.get('w'), today));
   const kind = $derived(KINDS.includes(params.get('kind')) ? params.get('kind') : null);
 
-  const q = liveQuery(async () => {
-    const [acts, rides, trips, health, answers, checks, log, flowActs, rec] = await Promise.all([
-      readLite(db, (T) => T.toArray()),
-      db.rides.toArray(),
-      db.trips.toArray(),
-      db.healthDays.toArray(),
-      db.abAnswers.where('qid').anyOf([SLEEP_Q, MOOD_Q]).toArray(),
-      db.flowChecks.toArray(),
-      db.flowLog.toArray(),
-      db.flowActs.toArray(),
-      db.settings.get(OBS_KEY),
-    ]);
-    const { weather } = await loadDayData(db);
-    return { data: { acts, rides, trips, health, answers, checks, log, flowActs: flowActs.map(normAct), weather }, value: rec?.value ?? null };
-  });
+  const q = liveQuery(() => readObsData(today));
   const view = $derived($q ? weekView($q.value, $q.data, monday, today) : null);
-  const obs = $derived(view?.list.find((o) => o.kind === kind) ?? null);
+  // one of the three of the week, else any other observation the data has for it (the page «Alle Beobachtungen» links here)
+  const obs = $derived(view?.list.find((o) => o.kind === kind) ?? ($q ? allOf($q.value, $q.data, monday, today).list.find((o) => o.kind === kind) : null) ?? null);
   const c = $derived(obs?.chart ?? null);
   const rows = $derived(c ? (c.type === 'two' ? [c.a, c.b] : c.bars) : []);
 
