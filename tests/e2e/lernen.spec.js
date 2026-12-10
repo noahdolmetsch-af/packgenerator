@@ -96,6 +96,21 @@ function bodyRows() {
   return { activities, healthDays };
 }
 
+/** Patterns for «Alle Beobachtungen»: a quiet week a year ago, three sports this week against two before, a day with two sports, hard Saturdays with a free Sunday. */
+function musterRows() {
+  const { activities, healthDays } = weekRows();
+  const mk = (id, name) => ({ id: `${P}${id}`, name, nameDe: name, icon: 'heart', ring: 'move', perTap: 1, minMin: 0, paused: false, order: 90, goals: [], season: null, counts: [] });
+  const tennis = mk('tennis', 'Tennis');
+  const gym = mk('gym', 'Gym');
+  const squash = mk('squash', 'Squash');
+  const tick = (a, day) => ({ id: `${P}l-${a.id}-${day}`, actId: a.id, day, at: `${day}T18:00:00.000Z`, n: 1, min: 60 });
+  const flowLog = [];
+  for (let w = 1; w <= 11; w++) flowLog.push(tick(tennis, addDays(MON, -7 * w + 2))); // Wednesdays: no ride on those days
+  flowLog.push(tick(tennis, MON), tick(gym, addDays(MON, 2)), tick(squash, addDays(MON, 4)));
+  activities.push(act('y1', addDays(MON, -364 + 1), { km: 20, movingS: 3000 }), act('y2', addDays(MON, -364 + 3), { km: 20, movingS: 3000 }));
+  return { activities, healthDays, flowActs: [tennis, gym, squash], flowLog };
+}
+
 async function open(page, context, at) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
@@ -271,6 +286,23 @@ test('Alle Beobachtungen: body (sleep before training days, bedtime after them)'
   await shot(page, info, 'alle-beobachtungen-koerper');
   await main.locator('[data-oa-detail="bed"]').click();
   await expect(main.locator('[data-od="bed"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Alle Beobachtungen: patterns (a year ago, variety, two sports, hard days)', async ({ page, context }, info) => {
+  const errors = await open(page, context, `${TODAY}T09:00:00+02:00`);
+  await put(page, musterRows());
+  await page.goto('./#/flow/review/alle?w=2026-10-12');
+  await page.reload();
+  const main = page.locator('main');
+  await expect(main.locator('[data-oa="lastyear"]')).toContainText(T('This week {a} km, {p} % more than in the same week a year ago ({b} km).', { a: 200, b: 40, p: 400 }));
+  await expect(main.locator('[data-oa="balance"]')).toBeVisible();
+  await expect(main.locator('[data-oa="double"]')).toBeVisible();
+  await expect(main.locator('[data-oa="rhythm"]')).toBeVisible();
+  await fits(page, 'Alle Beobachtungen Muster');
+  await shot(page, info, 'alle-beobachtungen-muster');
+  await main.locator('[data-oa-detail="lastyear"]').click();
+  await expect(main.locator('[data-od="lastyear"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
