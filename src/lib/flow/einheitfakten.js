@@ -10,17 +10,21 @@ export const DRIFT_MIN_PCT = 3; // a rise below this says nothing
 export const DRIFT_POWER_SAME = 0.08; // with power: the two halves must be about equally hard, else the rise is the effort, not the drift
 
 /**
- * The rise of the heart rate from the first to the second half: { from, to, pct } or null. act: { halves: [{ s, hr, w }, { s, hr, w }] }; usable: the pulse of
+ * The rise of the heart rate from the first to the second half: { from, to, pct } or null (also a small rise, which pulsAnstieg leaves out; null only when the ride cannot say). act: { halves: [{ s, hr, w }, { s, hr, w }] }; usable: the pulse of
  * the ride makes sense (flow/pulsquelle.js), else null. A half of an interval session (power far apart) is no drift.
  */
-export function pulsAnstieg(act, usable = true) {
+export function anstiegPct(act, usable = true) {
   const h = act?.halves;
   if (!usable || !Array.isArray(h) || h.length !== 2 || !h.every((x) => x && fin(x.hr) > 0)) return null;
   const secs = h.reduce((s, x) => s + (fin(x.s) ?? 0), 0);
   if (secs < DRIFT_MIN_S) return null;
   if (h.every((x) => fin(x.w) > 0) && Math.abs(h[1].w / h[0].w - 1) > DRIFT_POWER_SAME) return null;
-  const pct = Math.round((h[1].hr / h[0].hr - 1) * 100);
-  return pct >= DRIFT_MIN_PCT ? { from: Math.round(h[0].hr), to: Math.round(h[1].hr), pct } : null;
+  return { from: Math.round(h[0].hr), to: Math.round(h[1].hr), pct: Math.round((h[1].hr / h[0].hr - 1) * 100) };
+}
+
+export function pulsAnstieg(act, usable = true) {
+  const a = anstiegPct(act, usable);
+  return a && a.pct >= DRIFT_MIN_PCT ? a : null;
 }
 
 /** The night before, from the day row of the watch: { sleepMin, hrv, rhr } with the values that exist, or null. */
