@@ -478,6 +478,8 @@ import lernenrueckschau from './lernenrueckschau.js'; // Chronik, Was die App ge
 import neuland from './neuland.js';
 import neulandZiel from './neuland-ziel.js';
 import kurs from './kurs.js'; // «Auf Kurs?» (Noah 29.11.2026)
+import challengeWoche from './challenge-woche.js'; // «Wochen-Challenges» (Noah «13» «15» 09.12.2026)
+import challengeSatz from './challenge-satz.js'; // «Eine Challenge in einem Satz» (Noah «17» 09.12.2026)
 import ersteMale from './erste-male.js'; // «Erste Male», «Vor einem Jahr» (Noah «19» «21» 09.12.2026)
 import draussenJahr from './draussen-jahr.js'; // «Dein Draussen-Jahr» (Noah «5.1» 06.12.2026)
 
@@ -1007,6 +1009,8 @@ const ORDERED = [
   kurs,
   draussenJahr,
   ersteMale,
+  challengeSatz,
+  challengeWoche,
   reisespur,
   sportbausteine,
   veloimgriff,

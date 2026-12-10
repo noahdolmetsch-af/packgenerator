@@ -540,6 +540,7 @@
     if (planPrefill.bikeId && bikes.some((b) => b.id === planPrefill.bikeId)) draft.bikeId = planPrefill.bikeId;
     if (DOMAIN[planPrefill.area]) area = planPrefill.area;
     if (draft.days > 1 && planPrefill.night) pickNight(planPrefill.night);
+    if (planPrefill.rain === 'rain') pickWx({ rain: 'rain' }); // said in the search («… Regen angesagt»): it stays, the forecast leaves it alone
     if (typeof planPrefill.title === 'string' && planPrefill.title.trim()) (draft.title = planPrefill.title.trim().slice(0, 80)), (autoName = false); // said in the search
   }
   const moreDays = $derived(moreWanted || days >= 3);

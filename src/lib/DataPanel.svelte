@@ -21,6 +21,7 @@
   import NamesDe from './clear/NamesDe.svelte';
   import TempoMesser from './tempo/TempoMesser.svelte';
   import StorageMap from './StorageMap.svelte';
+  import DatenQualitaet from './daten/DatenQualitaet.svelte'; // «Datenqualität» (Noah «D3» 10.12.2026)
   import SyncPanel from './sync/SyncPanel.svelte';
   import { SYNC_WISH } from './sync/nudge.js';
   import { take } from './nav.js';
@@ -754,6 +755,7 @@
   </div>
 
   <div class="ich-side">
+    <DatenQualitaet />
     <section class="ich-sec" aria-labelledby="yd-h">
       <div class="ich-h"><div class="dhead"><h2 id="yd-h">{t('Your data')}</h2><Help label={t('Your data')}><p>{t('Everything is stored in this browser on this device. Use a backup file to move it to your other device.')}</p></Help></div></div>
       {#if $counts}
