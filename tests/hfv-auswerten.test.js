@@ -163,3 +163,31 @@ describe('the sentence of the week', () => {
     expect(weekHfv(new Map([[MON, { hrv: 70 }], [addDays(MON, 1), { hrv: 70 }], [addDays(MON, 2), { hrv: 70 }]]), MON, SUN)).toBeNull();
   });
 });
+
+describe('resting pulse after a long ride (Noah 09.12.2026, Idee 12)', () => {
+  const ride = (h) => ({ acts: [{ kind: 'bike', movingS: h * 3600 }] });
+  /** A year of resting pulse 50 to 52 (usual 51); on every 20th day a long ride, after which it is 60 for `high` days. */
+  function table(high) {
+    const t = new Map();
+    for (let i = 0; i < 400; i++) t.set(addDays(T, -i), { rhr: 50 + (i % 3) });
+    for (let i = 10; i < 380; i += 20) {
+      t.get(addDays(T, -i)).acts = ride(4).acts;
+      for (let k = 1; k <= high; k++) t.get(addDays(T, -i + k)).rhr = 60;
+    }
+    return t;
+  }
+  it('counts the days until the resting pulse is at or under the usual one', () => {
+    expect(recoveryAfterRides(table(0), T, 'rhr')).toMatchObject({ days: 1, usual: 51 });
+    expect(recoveryAfterRides(table(1), T, 'rhr')).toMatchObject({ days: 2 });
+    expect(recoveryAfterRides(table(2), T, 'rhr')).toMatchObject({ days: 3 });
+    const r = recoveryAfterRides(table(LOOK_AFTER), T, 'rhr');
+    expect(r.days).toBe(LOOK_AFTER + 1);
+    expect(r.later).toBe(r.n);
+  });
+  it('keeps the HRV answer as it was and says nothing without a resting pulse', () => {
+    const t = table(1);
+    expect(recoveryAfterRides(t, T)).toBeNull(); // no hrv in this table
+    const none = new Map([...t].map(([d, row]) => [d, { acts: row.acts }]));
+    expect(recoveryAfterRides(none, T, 'rhr')).toBeNull();
+  });
+});

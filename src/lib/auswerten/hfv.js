@@ -153,17 +153,18 @@ export const MIN_RIDES = 4;
  * How many days your HFV needs after a long ride (at least LONG_H hours that day) to be at or over your usual again (the middle of the
  * 12 months): { n (rides), days (the middle one, LOOK_AFTER + 1 counts «later»), later (rides not back within LOOK_AFTER days), usual }
  * or null under MIN_RIDES rides with values afterwards. The last LOOK_AFTER days are not looked at (the days after are not there yet).
+ * `key` 'rhr' asks the same for the resting pulse (Noah 09.12.2026 «alle 1-12», Idee 12): back is at or UNDER the usual, since a lower pulse is calmer.
  */
-export function recoveryAfterRides(table, today) {
-  const n = normalOf(table, 'hrv', today);
+export function recoveryAfterRides(table, today, key = 'hrv') {
+  const n = normalOf(table, key, today);
   if (!n) return null;
   const back = [];
   for (let i = LOOK_AFTER + 1; i <= LOOK_DAYS; i++) {
     const day = addDays(today, -i);
     if (rideHours(table.get(day)) < LONG_H) continue;
-    const vals = Array.from({ length: LOOK_AFTER }, (_, k) => fin(table.get(addDays(day, k + 1))?.hrv));
+    const vals = Array.from({ length: LOOK_AFTER }, (_, k) => fin(table.get(addDays(day, k + 1))?.[key]));
     if (!vals.some((v) => v != null)) continue;
-    const k = vals.findIndex((v) => v != null && v >= n.median);
+    const k = vals.findIndex((v) => v != null && (key === 'rhr' ? v <= n.median : v >= n.median));
     back.push(k < 0 ? LOOK_AFTER + 1 : k + 1);
   }
   if (back.length < MIN_RIDES) return null;
