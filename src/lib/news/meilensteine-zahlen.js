@@ -3,9 +3,9 @@ export default {
   title: 'Three new stones: kilometres, climbing, hours',
   lead: 'Milestones counts all your rides and hours since the first entry, and the metres you climb this year, with the day at your pace.',
   points: [
-    { text: '«Bike km in total»: a star every 5 000 km over all your rides, with «at your pace of the last 12 months: about …» for the next one', go: { href: '#/flow/milestones', steps: [], where: 'Milestones, the card «Bike km in total» (it needs rides).' } },
-    { text: '«Climbing»: the metres you climbed this year, with the Everest (8 849 m) as stages: 1, 2, 3, 5, 8, 10 and 12 times', go: { href: '#/flow/milestones', steps: [], where: 'Milestones, the card «Climbing» (it needs rides with a climb).' } },
-    { text: '«Hours in total»: a star for every 500 hours of movement since your first entry', go: { href: '#/flow/milestones', steps: [], where: 'Milestones, the card «Hours in total».' } },
+    { text: '«Bike km in total»: a star every 5 000 km over all your rides, with «at your pace of the last 12 months: about …» for the next one', go: { href: '#/flow/milestones', where: 'Milestones, the card «Bike km in total» (it needs rides).' } },
+    { text: '«Climbing»: the metres you climbed this year, with the Everest (8 849 m) as stages: 1, 2, 3, 5, 8, 10 and 12 times', go: { href: '#/flow/milestones', where: 'Milestones, the card «Climbing» (it needs rides with a climb).' } },
+    { text: '«Hours in total»: a star for every 500 hours of movement since your first entry', go: { href: '#/flow/milestones', where: 'Milestones, the card «Hours in total».' } },
   ],
   small: [{ box: 'new', text: 'Stars you have already earned get the day you really reached them' }],
   test: [

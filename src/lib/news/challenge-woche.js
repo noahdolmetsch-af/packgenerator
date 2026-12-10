@@ -3,8 +3,8 @@ export default {
   title: 'Two week challenges: early riser and zone 2',
   lead: 'Challenges has two goals per week that count from your watch and Strava.',
   points: [
-    { text: '«Early riser»: five trainings before 8 in one week (the number is yours to change)', go: { href: '#/flow/challenges', steps: [], where: 'Challenges, the part «Week challenges», the line «Early riser» with «Start».' } },
-    { text: '«Zone 2 week»: minutes easy in zone 2 in one week; the week only counts while the hard minutes in zones 4 and 5 stay small, and the card says why when it does not', go: { href: '#/flow/challenges', steps: [], where: 'Challenges, the part «Week challenges», the line «Zone 2 week» with «Start».' } },
+    { text: '«Early riser»: five trainings before 8 in one week (the number is yours to change)', go: { href: '#/flow/challenges', where: 'Challenges, the part «Week challenges», the line «Early riser» with «Start».' } },
+    { text: '«Zone 2 week»: minutes easy in zone 2 in one week; the week only counts while the hard minutes in zones 4 and 5 stay small, and the card says why when it does not', go: { href: '#/flow/challenges', where: 'Challenges, the part «Week challenges», the line «Zone 2 week» with «Start».' } },
   ],
   small: [],
   test: [
