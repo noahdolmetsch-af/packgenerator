@@ -6,6 +6,7 @@
    * rated, no arrows of good or bad. The rules are pure and tested (lib/weekrhythm.js), the numbers come from weekcalc.js.
    */
   import { shiftDay } from '../training.js';
+  import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   import { dauerSek } from '../dauer.js';
   import { dayDots, usualWeek, lastYearWeek, PAUSE_KEY, pausesOf, withPause } from '../weekrhythm.js';
   import { db } from '../db.js';
@@ -79,7 +80,7 @@
       {t('Only a comparison, nothing is rated.')}
     </p>
   {:else}
-    <p class="cap" data-rhythm-none>{t('Not enough weeks before for a usual week yet. It appears after two weeks with something.')}</p>
+    <Empty size="klein" text={t('Not enough weeks before for a usual week yet. It appears after two weeks with something.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
   {/if}
 </section>
 
