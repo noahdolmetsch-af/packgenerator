@@ -22,6 +22,10 @@
  * a week are worked out on its Sunday (from the morning, for the running week) or on the first visit after
  * it, and then stay as they are. An observation stores its sentence as a key with numbers (any language).
  * Health values are observation only: what was, never what is good.
+ *
+ * Calm over the weeks (Noah 09.12.2026): the same sentence with nearly the same numbers does not come again within
+ * REPEAT_WEEKS weeks (`repeats`), the next best kind steps in; a stored week carries a signature of its numbers
+ * (`weekSig`) and is worked out again when a late sync or a later tick changes them (a week frozen with «0 h»).
  */
 import { shiftDay, mondayOf, isoWeek } from '../training.js';
 import { dayValues, weekSums, SLEEP_Q, MOOD_Q, USUAL_WEEKS } from '../weekreview.js';
@@ -33,6 +37,15 @@ export const OBS_KEY = 'beobachtungen';
 export const KINDS = ['week', 'sleep', 'after', 'time', 'streak', 'mind', 'body', 'weather'];
 /** The words of the kinds (for «Diese Art nicht mehr zeigen» and the switches). */
 export const KIND_NAMES = { week: 'Week against your usual|obs', sleep: 'Sleep after riding|obs', after: 'Days after a long tour|obs', time: 'When you ride|obs', streak: 'Streaks and gaps|obs', mind: 'Mood and meditation|obs', body: 'Body values|obs', weather: 'Weather and moving|obs' };
+/**
+ * The themes of the page «Alle Beobachtungen» (Noah «Eigene Seite» 09.12.2026): every kind sits under one theme.
+ * A new kind goes into one of these lists (tests/beobachtungen.test.js checks that none is left out).
+ */
+export const THEMES = [
+  { key: 'sport', name: 'Sport|obs', kinds: ['week', 'streak', 'time'] },
+  { key: 'body', name: 'Body and recovery|obs', kinds: ['sleep', 'after', 'body'] },
+  { key: 'mind', name: 'Mood and habits|obs', kinds: ['mind', 'weather'] },
+];
 /** Three a week. */
 export const PER_WEEK = 3;
 /** At least this many days in each group before a comparison counts. */
@@ -44,6 +57,9 @@ export const LONG_S = 4 * 3600;
 export const LONG_KM = 80;
 /** Days after a long effort that count as «after». */
 export const AFTER_DAYS = 3;
+/** The same sentence with nearly the same numbers (within REPEAT_REL) does not come again for this many weeks. */
+export const REPEAT_WEEKS = 4;
+export const REPEAT_REL = 0.1;
 /** Weeks kept in the record. */
 export const KEEP_WEEKS = 52;
 /** A week stored before its last day was over (older versions froze on Sunday morning) is worked out again for this many days. */
@@ -198,6 +214,7 @@ function weekObs(data, days, monday, asOf) {
   const withData = before.filter((w) => w.days > 0).length;
   if (withData < 3) return { kind: 'week', few: true };
   const now = sums(monday);
+  if (!now.days) return null; // a week with nothing recorded says nothing (it may only be a late sync): no «0 h, 100 % less»
   const best = [];
   for (const k of ['hours', 'km', 'days']) {
     const usual = mean(before.map((w) => w[k]));
@@ -452,12 +469,61 @@ export function candidates(data, monday, asOf, { offKinds = [] } = {}) {
   return { list: all.filter((o) => !o.few && o.score > 0).sort((a, b) => b.score - a.score), few: all.filter((o) => o.few).map((o) => o.kind) };
 }
 
-/** The three of a week: the top scores, each kind once. */
+/**
+ * Is this observation the same as one shown lately? The same key and every number within REPEAT_REL
+ * (a different weekday, part of the day or run length is a new sentence).
+ */
+export function repeats(o, recent = []) {
+  return recent.some((r) => {
+    if (!r || r.key !== o.key) return false;
+    const a = o.vars ?? {};
+    const b = r.vars ?? {};
+    return Object.keys(a).every((k) => {
+      if (typeof a[k] !== 'number' || typeof b[k] !== 'number') return a[k] === b[k] || typeof a[k] === 'string' || a[k] == null;
+      const m = Math.max(Math.abs(a[k]), Math.abs(b[k]));
+      return m === 0 || Math.abs(a[k] - b[k]) <= REPEAT_REL * m;
+    });
+  });
+}
+
+/** What the REPEAT_WEEKS weeks before a Monday showed (the stored lists, hidden kinds included). */
+export function recentOf(value, monday) {
+  const c = obsOf(value);
+  return Array.from({ length: REPEAT_WEEKS }, (_, i) => c.weeks[weekKey(shiftDay(monday, -7 * (i + 1)))] ?? []).flat();
+}
+
+/** The numbers of a week as a short signature: ten-minute steps, whole km, active days. A late sync or a later tick changes it. */
+export function weekSig(data, monday) {
+  const s = weekSums(data, monday);
+  const days = daysOf(data);
+  const n = span(monday, shiftDay(monday, 6)).filter((d) => days.active.has(d)).length;
+  return `${Math.round((s.secs || 0) / 600)}-${Math.round(s.km || 0)}-${n}`;
+}
+
+/** The three of a week: the top scores, each kind once, nothing shown again that the weeks before showed (`recent`). */
 export function pickThree(data, monday, asOf, opts = {}) {
   const { list, few } = candidates(data, monday, asOf, opts);
   const out = [];
-  for (const o of list) if (out.length < PER_WEEK && !out.some((x) => x.kind === o.kind)) out.push({ ...o, score: Math.round(o.score * 100) / 100 });
+  for (const o of list) if (out.length < PER_WEEK && !out.some((x) => x.kind === o.kind) && !repeats(o, opts.recent)) out.push({ ...o, score: Math.round(o.score * 100) / 100 });
   return { list: out, few };
+}
+
+/** A list of observations grouped by theme (the order of THEMES, the order inside as given); themes without one are left out. */
+export function themed(list = []) {
+  return THEMES.map((th) => ({ ...th, list: list.filter((o) => th.kinds.includes(o.kind)) })).filter((th) => th.list.length);
+}
+
+/**
+ * Everything the data says about a week, for the page «Alle Beobachtungen» and for the detail page of a kind that is not among
+ * the three → { list (every candidate, best first), few, hidden (candidates of kinds you hid), themes }.
+ * Nothing is stored; the card on the week review keeps showing its three.
+ */
+export function allOf(value, data, monday, today) {
+  const c = obsOf(value);
+  const end = shiftDay(monday, 6) < today ? shiftDay(monday, 6) : today;
+  const all = candidates(data, monday, end);
+  const list = all.list.filter((o) => !c.offKinds.includes(o.kind));
+  return { list, few: all.few.filter((k) => !c.offKinds.includes(k)), hidden: c.offKinds, themes: themed(list) };
 }
 
 /**
@@ -477,9 +543,13 @@ export function weekView(value, data, monday, today) {
   const over = today > sunday; // frozen only when the last day is over, so a ride synced later still counts
   const stored = c.weeks[weekKey(monday)];
   const redo = stored && !c.done.includes(weekKey(monday)) && sunday >= shiftDay(today, -REDO_DAYS); // a week frozen too early by an older version
-  if (stored && over && !redo) return { state: 'frozen', list: stored.filter((o) => !c.offKinds.includes(o.kind)), few: [] };
-  const { list, few } = pickThree(data, monday, over ? sunday : today, { offKinds: c.offKinds });
+  const sig = weekSig(data, monday);
+  // a week frozen with incomplete data (a late sync, a later tick) is worked out again when its numbers have changed;
+  // an old record without a signature only when it says «0 h» for a week that has data now
+  const changed = stored?.length && over && (stored[0].sig ? stored[0].sig !== sig : stored.some((o) => o.key?.startsWith('week-') && o.vars?.a === 0) && !sig.startsWith('0-0-0'));
+  if (stored && over && !redo && !changed) return { state: 'frozen', list: stored.filter((o) => !c.offKinds.includes(o.kind)), few: [] };
+  const { list, few } = pickThree(data, monday, over ? sunday : today, { offKinds: c.offKinds, recent: recentOf(c, monday) });
   if (!list.length) return { state: 'thin', list, few };
   // on Sunday itself the three are shown from today's data and not stored yet
-  return over ? { state: 'new', list, few, store: freeze(c, monday, list) } : { state: 'live', list, few };
+  return over ? { state: 'new', list, few, store: freeze(c, monday, list.map((o) => ({ ...o, sig }))) } : { state: 'live', list, few };
 }

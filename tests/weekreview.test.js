@@ -117,7 +117,7 @@ describe('W3 the sentences', () => {
     acts.push(act('now1', MON, { movingS: 7200, hist }), act('now2', '2026-10-16', { movingS: 7200, hist }));
     expect(baseShare(acts, MON, shiftDay(MON, 7), DEFAULT_BOUNDS)).toBe(86);
     const keys = weekNotes({ acts, flowActs: [] }, MON, TODAY, DEFAULT_BOUNDS);
-    expect(keys.find((n) => n.key === 'hours-more').vars).toEqual({ a: 14400, b: 3600 });
+    expect(keys.find((n) => n.key === 'hours-more').vars).toEqual({ a: 14400, b: 3600, n: 4 }); // the window of «üblich» (Noah «5a» 10.12.2026)
     expect(keys.find((n) => n.key === 'base-less').vars).toEqual({ n: 86, m: 100 });
   });
   it('never more than three, nothing without data', () => {
@@ -194,5 +194,21 @@ describe('older weeks (Noah 02.11.2026 «3a»)', () => {
     expect(rows[1]).toMatchObject({ monday: '2026-10-12', empty: true });
     expect(rows[2]).toMatchObject({ monday: '2026-10-05', n: 1, empty: false });
     expect(rows[7].monday).toBe('2026-08-31');
+  });
+});
+
+describe('«üblich» names its window (Noah «5a», «D6» 10.12.2026)', () => {
+  it('a running week compares each week before up to the same weekday and says so', () => {
+    const mon = '2026-10-12';
+    const acts = [];
+    for (let w = 1; w <= 4; w++) acts.push(act(`r${w}`, shiftDay(mon, -7 * w), { movingS: 3600 }));
+    acts.push(act('rnow', mon, { movingS: 9000 }));
+    const notes = weekNotes({ acts, flowActs: [] }, mon, '2026-10-14', DEFAULT_BOUNDS);
+    expect(notes.find((n) => n.key === 'hours-more').vars).toEqual({ a: 9000, b: 3600, n: 4, upto: '2026-10-14' });
+  });
+  it('the usual whole week of a running week says how many weeks it is the mean of', () => {
+    const mon = '2026-10-12';
+    const acts = [1, 2, 3].map((w) => act(`u${w}`, shiftDay(mon, -7 * w), { movingS: 7200 }));
+    expect(weekAhead(acts, [], mon, '2026-10-14')).toMatchObject({ key: 'running', usualSecs: 7200, usualWeeks: 3 });
   });
 });

@@ -188,6 +188,32 @@ test('Quiz am Vorabend: the card on «Gepackt», three questions, the streak, ow
   expect(errors).toEqual([]);
 });
 
+test('Alle Beobachtungen: one page by theme, every sentence opens its numbers', async ({ page, context }, info) => {
+  const errors = await open(page, context, `${TODAY}T09:00:00+02:00`);
+  await put(page, weekRows());
+  await page.goto('./#/auswerten/woche');
+  await page.reload();
+  const main = page.locator('main');
+  await main.locator('[data-period-prev]').click();
+  const obs = main.locator('[data-wr="obs"]');
+  await expect(obs.locator('[data-obs]')).toHaveCount(3);
+  await obs.locator('[data-obs-all]').click();
+  await expect(page).toHaveURL(/#\/flow\/review\/alle\?w=2026-10-12$/);
+  await expect(main.getByRole('heading', { level: 1, name: T('All observations') })).toBeVisible();
+  const rows = main.locator('[data-oa]');
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThanOrEqual(3);
+  expect(await main.locator('[data-oa-theme]').count()).toBeGreaterThanOrEqual(1);
+  await fits(page, 'Alle Beobachtungen');
+  await shot(page, info, 'alle-beobachtungen');
+  // every sentence opens its numbers, also one that is not among the three of the card
+  const kind = await rows.last().getAttribute('data-oa');
+  await rows.last().locator('[data-oa-detail]').click();
+  await expect(page).toHaveURL(new RegExp(`#/flow/review/obs\\?kind=${kind}&w=2026-10-12$`));
+  await expect(main.locator(`[data-od="${kind}"]`)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('3 Beobachtungen: three cards with charts on the week review, frozen, hide a kind, switch off', async ({ page, context }, info) => {
   const errors = await open(page, context, `${TODAY}T09:00:00+02:00`);
   await put(page, weekRows());

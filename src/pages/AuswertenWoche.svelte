@@ -140,7 +140,9 @@
   const beforeLine = $derived(
     !totBefore || !(totBefore.mins > 0)
       ? ''
-      : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
+      : before?.part
+        ? t('The period before, up to the same day: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }) // a running period meets the same days (Noah «D1» 10.12.2026)
+        : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
   );
 
   const bucketTitle = (b) => (grain === 'day' ? dayTxt(b.from, { weekday: 'short', day: 'numeric', month: 'short' }) : grain === 'month' ? dayTxt(b.from, { month: 'long', year: 'numeric' }) : b.key);

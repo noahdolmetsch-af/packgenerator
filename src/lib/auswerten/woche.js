@@ -14,17 +14,36 @@ const mean = (s) => (s.length ? s.reduce((a, x) => a + x, 0) / s.length : null);
 /** Fewer days with a value than this: no middle for the period (a single night says little). */
 export const MIN_DAYS = 3;
 
-/** The period one step before the shown one ({ from, to }), null for «All» and an own range. */
+/**
+ * The period one step before the shown one ({ from, to, part? }), null for «All» and an own range. A running week, month or year meets
+ * the same days of the one before (`part: true`), never the whole one (week: Noah 05.12.2026 «1a»; month and year: Noah «D1» 10.12.2026,
+ * Datenprüfung mit seinem Backup: «December so far» stood against the whole of November and looked like −70 %).
+ */
 export function prevRange(period, today) {
   if (!STEPPED.includes(period.mode)) return null;
-  // a running week meets the same days of the week before, not a whole week (Noah 05.12.2026 «1a»)
+  const now = rangeOf(period, today);
+  const whole = rangeOf({ ...period, back: (period.back ?? 0) + 1 }, today);
   if (period.mode === 'week') {
-    const now = rangeOf(period, today);
-    return { from: addDays(now.from, -7), to: addDays(now.to, -7) };
+    const full = addDays(now.from, 6);
+    return { from: addDays(now.from, -7), to: addDays(now.to, -7), ...(now.to < full ? { part: true } : {}) };
   }
-  const r = rangeOf({ ...period, back: (period.back ?? 0) + 1 }, today);
-  return { from: r.from, to: r.to };
+  const end = period.mode === 'month' ? addDays(monthAfter(now.from), -1) : `${now.from.slice(0, 4)}-12-31`;
+  if (now.to >= end) return { from: whole.from, to: whole.to };
+  // the same day of the period before, never past its end (the 31st of a 30-day month, the 29th of February)
+  const same = period.mode === 'month' ? `${whole.from.slice(0, 8)}${now.to.slice(8)}` : `${whole.from.slice(0, 4)}${now.to.slice(4)}`;
+  let to = same;
+  while (!validDay(to)) to = `${to.slice(0, 8)}${String(Number(to.slice(8)) - 1).padStart(2, '0')}`; // the 31st of a 30-day month: its 30th
+  if (to > whole.to) to = whole.to;
+  return { from: whole.from, to, part: true };
 }
+const monthAfter = (first) => {
+  const [y, m] = first.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+};
+const validDay = (d) => {
+  const x = new Date(`${d}T12:00:00Z`);
+  return !Number.isNaN(x.getTime()) && x.toISOString().slice(0, 10) === d;
+};
 
 /** The change of a number against the one before in whole percent (+/−), null without a base. */
 export function changePct(now, before) {

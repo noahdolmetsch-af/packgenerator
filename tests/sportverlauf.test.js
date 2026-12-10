@@ -49,3 +49,38 @@ describe('Pulsanstieg bei langen Fahrten über Monate', () => {
     expect(driftSummary(rows.slice(0, 2), '2026-12-01')).toBeNull();
   });
 });
+
+import { paceAtBand, paceHalves, seasonOf, seasonTotals } from '../src/lib/flow/sportverlauf.js';
+
+describe('Laufen: Tempo bei ruhigem Puls', () => {
+  const run = (day, hr, km, movingS) => ({ day, hrAvg: hr, km, movingS, type: 'Run' });
+  it('zählt nur Läufe mit Puls im Band, Strecke und mindestens 10 Minuten', () => {
+    expect(paceAtBand(run('2026-05-01', 140, 8, 2880))).toBe(360);
+    expect(paceAtBand(run('2026-05-01', 160, 8, 2880))).toBeNull();
+    expect(paceAtBand(run('2026-05-01', 140, 8, 300))).toBeNull();
+    expect(paceAtBand(run('2026-05-01', 140, 0, 2880))).toBeNull();
+    expect(paceAtBand(run('2026-05-01', null, 8, 2880))).toBeNull();
+  });
+  it('Halbjahr für Halbjahr, erst ab 3 Läufen', () => {
+    const rows = [run('2026-01-05', 140, 8, 2880), run('2026-02-05', 140, 8, 2800), run('2026-03-05', 145, 8, 2960), run('2026-08-05', 140, 8, 2880), run('2026-09-05', 140, 8, 2880)];
+    expect(paceHalves(rows)).toEqual([{ key: '2026-H1', year: 2026, half: 1, n: 3, v: 360 }]);
+  });
+});
+
+describe('Skitour: Höhenmeter je Saison', () => {
+  it('die Saison läuft von Juli bis Juni', () => {
+    expect(seasonOf('2026-01-10')).toBe('2025/26');
+    expect(seasonOf('2025-12-10')).toBe('2025/26');
+    expect(seasonOf('2026-07-01')).toBe('2026/27');
+  });
+  it('summiert Touren mit Höhenmetern je Saison, nichts anderes', () => {
+    const rows = [
+      { day: '2025-12-10', type: 'BackcountrySki', hm: 800, km: 9.5 },
+      { day: '2026-01-10', type: 'BackcountrySki', hm: 1000, km: 12 },
+      { day: '2026-01-11', type: 'Ride', hm: 500, km: 30 },
+      { day: '2026-02-01', type: 'BackcountrySki', hm: 0, km: 5 },
+      { day: '2024-03-01', type: 'NordicSki', hm: 300, km: 10 },
+    ];
+    expect(seasonTotals(rows)).toEqual([{ season: '2023/24', n: 1, hm: 300, km: 10 }, { season: '2025/26', n: 2, hm: 1800, km: 21.5 }]);
+  });
+});

@@ -18,6 +18,7 @@
    *   #/flow/wochenplan  «Wochenplan» (Noah 09.11.2026): hours per week → units with times, +/− per unit (pages/flow/Wochenplan.svelte, lazy)
    *   #/flow/rest        «Erholung» (mockup AK2): the recovery ring, a pause hint, ticks (pages/flow/Rest.svelte)
    *   #/flow/week        v0.130.0 «Woche» (mockup AK1): the week with fixed dates and suggestions (pages/flow/Week.svelte)
+   *   #/flow/review/alle «Alle Beobachtungen» of a week by theme (?w=)
    *   #/flow/review/obs  «Alle Zahlen dahinter» of one observation (?kind=&w=)
    *   #/flow/review/tile «Verlauf und alle Zahlen» of one tile or sentence (?k=&w=)
    *   #/flow/review      «Wochenrückblick» (W1–W6, Noah 15.10.2026 «1-5 a»), ?w=<Monday> (lib/flow/WochenRueckblick.svelte, at the end of Auswerten › Woche since 29.11.2026)
@@ -196,6 +197,9 @@
   <Gipfelbuch {params} />
 {:else if route[0] === 'week'}
   <Week {params} />
+{:else if route[0] === 'review' && route[1] === 'alle'}
+  <!-- «Alle Beobachtungen» (Noah 09.12.2026): every observation of a week by theme; loaded only when opened -->
+  {#await import('../lib/lernen/ObsAlle.svelte') then m}{#key sub}<m.default {params} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 {:else if route[0] === 'review' && route[1] === 'obs'}
   <!-- «Alle Zahlen dahinter» (Noah 01.11.2026 «2a»): one observation of a week; loaded only when opened -->
   {#await import('../lib/lernen/ObsDetail.svelte') then m}{#key sub}<m.default {params} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
