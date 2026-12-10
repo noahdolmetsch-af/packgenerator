@@ -17,6 +17,7 @@ import { BP_KEY, WATER_KEY, bpEntries, waterEntries, medByDay } from '../koerper
 import { zones } from '../strava/zones.svelte.js';
 import { normAct } from '../flow.js';
 import { withStrava } from './alle.js';
+import { loadWatchUnits } from '../training/wochenzahlen.js';
 import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
 import { TICKS_KEY, prefsOf } from '../stravaticks.js';
 import { localDay } from '../localday.js';
@@ -40,7 +41,7 @@ export function analyseData({ from = () => localDay() } = {}) {
     const [acts, log, activities, usual, ticks] = await Promise.all([db.flowActs.toArray(), db.flowLog.toArray(), db.activities ? readLite(db, (T) => T.toArray()) : [], db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY)]);
     const own = acts.map(normAct).sort((a, b) => a.order - b.order);
     // the same sessions as «This week» on Heute: Strava sports without a tick count too (lib/analyse/alle.js)
-    return withStrava({ acts: own, log, activities, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map });
+    return withStrava({ acts: own, log, activities, usual: usualMap(usual?.value), map: prefsOf(ticks?.value).map, watch: await loadWatchUnits({ activities, acts: own, log }) });
   });
   const checks = live(() => (db.flowChecks ? db.flowChecks.toArray() : []));
   const ab = live(() => db.settings.get(AB_KEY));

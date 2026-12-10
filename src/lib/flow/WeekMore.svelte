@@ -16,7 +16,7 @@
   import { dayTable } from '../messwerte.js';
   import { normalOf, placeIn } from '../auswerten/normal.js';
   import { MIN_DAYS } from '../auswerten/woche.js';
-  import { loadRecoveryState, recoveryWeek, pendingWorkouts, loadMissing, LOAD_DAYS, MAX_PER_TAP } from './erholung.js';
+  import { loadRecoveryState, recoveryWeek, pendingWorkouts, loadMissing, LOAD_DAYS, MAX_PER_RUN } from './erholung.js';
   import { partsLine, compactLine } from './pulszahlentext.js';
   import { bodyTiles, azmNormal, zonesWeek, bikesWeek, outdoorWeek, weightWeek, meditationWeek, tripsWeek, sleepPhasesWeek } from '../weekmore.js';
   import { WEIGHT_KEY, entriesOf } from '../weight.js';
@@ -38,18 +38,25 @@
   const azn = $derived($q ? azmNormal($q.health, monday, upto, $q.pauses) : null);
   const zn = $derived($q ? zonesWeek($q.acts, monday, upto, zones.bounds) : null);
   const rec = $derived($q ? recoveryWeek($q.drops, monday, upto) : null);
-  // «load the recovery of the last weeks» (Noah 09.12.2026 «A»): the workouts of the watch whose pulse after the end was never fetched; one tap fetches up to a dozen
+  // «load the recovery of the last weeks» (Noah 09.12.2026 «A»; «Ja, automatisch im Hintergrund» 09.12.2026): the workouts of the watch whose pulse after the end
+  // was never fetched are fetched one after the other when the page opens (once per visit; the tap stays for a second try after a failure)
   const missing = $derived($q?.missing ?? []);
   let loading = $state(null); // { n, of } while it runs
   let loaded = $state(null); // the answer of the last tap
   async function loadRecovery() {
     if (loading) return;
     loaded = null;
-    loading = { n: 0, of: Math.min(missing.length, MAX_PER_TAP) };
+    loading = { n: 0, of: Math.min(missing.length, MAX_PER_RUN) };
     const r = await loadMissing(db, missing, { call, onStep: (n, of) => (loading = { n, of }) });
     loading = null;
     loaded = r;
   }
+  let autoTried = false;
+  $effect(() => {
+    if (autoTried || !$q || loading || !missing.length) return;
+    autoTried = true;
+    loadRecovery();
+  });
   const bikes = $derived($q ? bikesWeek($q.acts, monday, upto, $q.gear) : []);
   const out = $derived($q ? outdoorWeek($q.weather, $q.events, monday, upto) : { days: [], hasWeather: false, hasEvents: false });
 
