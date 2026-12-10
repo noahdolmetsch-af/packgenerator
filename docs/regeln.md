@@ -36,17 +36,18 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 3 · Wer macht was
 
-(Noah 23.11.2026 20:54; Noah 24.11.2026; Noah «a» 26.11.2026 00:24.)
+(Noah 23.11.2026 20:54; Noah 24.11.2026; Noah «a» 26.11.2026 00:24; Noah «3a» 10.12.2026 03:18.)
 - **Besitzer pro Ort:** Neue Arbeit geht an den Thread, der den Ort besitzt (Liste im Projekt-Gedächtnis). Keine neuen Threads ohne Grund, nichts doppelt.
-- **Nur Noahs eigene Worte lösen Folgenreiches aus:** Pushen erst mit Noahs angehängter Nachricht (Weiterleitung allein genügt nicht), einen PR schliessen nur mit «schliessen NNN», einen Force-Push nur mit «Ja force push NNN». Ein Druck auf den Knopf mit genau diesem Wortlaut gilt als Noahs Antwort.
+- **Nur Noahs eigene Worte lösen Folgenreiches aus:** Pushen erst mit Noahs angehängter Nachricht (Weiterleitung allein genügt nicht; Ausnahme: der Konflikt-Merge des Bündlers, Block 4), einen PR schliessen nur mit «schliessen NNN», einen Force-Push nur mit «Ja force push NNN». Ein Druck auf den Knopf mit genau diesem Wortlaut gilt als Noahs Antwort.
 - **Bündler und Koordinator:** Der Bündler («Mein Überblick») führt die Reihenfolge, mergt bei Grün einen PR nach dem anderen und setzt das Label `ok`; der Koordinator hat keinen GitHub-Zugriff und führt die Warteliste.
 
 ## Block 4 · So kommt eine Änderung online
 
-(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
+(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; Noah «3a» 10.12.2026 03:18; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
 - **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
 - **Höchstens 5 Ort-PRs gleichzeitig offen** (`docs/decisions/kurzfassung-regeln.md`); Einzel-PRs kommen dazu. Wie viele Themen gleichzeitig arbeiten, ist nicht begrenzt. Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
 - **Alles, was fertig ist, geht sofort online** (Noah 06.12.2026 13:43, `docs/decisions/keine-merge-zuege.md`): Es gibt keine Merge-Züge und keine festen Zeiten; bei Grün geht ein PR nach dem anderen online.
+- **Konflikte mischt der Bündler selbst ein** (Noah «3a» 10.12.2026 03:18, `docs/decisions/konflikt-buendler-mischt.md`): Hat ein PR einen Konflikt mit `main`, mischt der Bündler `main` selbst in den PR-Branch (Merge, nie Rebase oder Force-Push), statt auf den Thread zu warten, dem der PR gehört. Er sagt dem Thread danach in einem Satz, was er gemischt hat; ist der Konflikt nicht eindeutig lösbar, geht er an diesen Thread zurück.
 - **Nie zwei PRs im selben Augenblick mergen** (Noah «b» 08.12.2026, `docs/decisions/kette-selbst-anstossen.md`): Ein PR wird nicht vor jedem Merge neu auf `main` aktualisiert; ein Konflikt oder eine Änderung, die `main` verschoben hat, wird erst dann nachgezogen.
 - **Die Kette stösst sich selbst an** (Noah «b» 08.12.2026, `docs/decisions/kette-selbst-anstossen.md`): Bleibt nach einem Merge der Build-Lauf auf `main` aus, startet die Kette ihn nach 10 Minuten selbst. Der Wächter meldet auch, wenn eine Stunde lang nichts gemergt wurde, obwohl grüne PRs mit `ok` bereitliegen.
 - **Reparaturen sofort:** Ein Fix für roten `main`, einen Wackler oder einen roten Nachtlauf geht ganz nach vorn. Ist `main` rot, wird bis zu 1 Stunde nichts anderes gemergt.
