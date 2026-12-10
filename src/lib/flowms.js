@@ -12,6 +12,7 @@
  * Days are calendar days (YYYY-MM-DD, Europe/Zurich on the device), weeks start on Monday.
  */
 import { weekdayOf } from './daymath.js';
+import { paceForecast } from './flow/msprognose.js';
 import { addDays, normAct, actState } from './flow.js';
 import { localDay } from './localday.js';
 
@@ -63,6 +64,7 @@ export function msContext({ acts = [], log = [], sessions = [], today, tripDays 
 /**
  * The other sources the data milestones read (flow/msdata.js builds them from the database; every
  * field optional, a missing one drops its milestones):
+ *   rideHm  Map day → metres climbed by bike (Strava rides, msdata.js rideHmByDay)
  *   rideKm  Map day → km ridden (the counted rides of the ledger, rides inside a bike's start value, rides that wait in «Zum Prüfen» and
  *           Strava rides without a ledger entry: the list of «Diese Woche»); rideWait the part of it that waits in «Zum Prüfen»
  *   unitMin Map day → minutes of movement of the shared units (Strava, ticks and the watch, flow/einheiten.js: the numbers of Auswerten)
@@ -92,6 +94,7 @@ function extraOf(x, today) {
   };
   const out = {
     rideKm: map(x.rideKm),
+    rideHm: map(x.rideHm),
     rideWait: map(x.rideWait),
     unitMin: map(x.unitMin),
     steps: map(x.steps),
@@ -121,6 +124,12 @@ function cumMax(ctx, m) {
   let n = 0;
   return ctx.days.map((d) => (n = Math.max(n, m.get(d) ?? 0)));
 }
+/** The stars of the km stone (every 5 000 km, up to 40 000) and the climb of the year (1, 2, 3, 5, 8, 10 and 12 times the Everest, 8 849 m). */
+export const KM_STEPS = [10000, 15000, 20000, 25000, 30000, 35000, 40000];
+export const EVEREST_M = 8849;
+export const CLIMB_STEPS = [1, 2, 3, 5, 8, 10, 12].map((n) => n * EVEREST_M);
+/** The hours stone (every 500 hours, up to 3 500). */
+export const HOUR_STEPS = [500, 1000, 1500, 2000, 2500, 3000, 3500];
 /**
  * The data milestones (group 'data'): only on Aktiv, Meilensteine and the Vitrine, never on Heute
  * (Noah 19.10.2026; forHeute). Fitbit ones are observations: neutral words, suggested and optional.
@@ -134,6 +143,10 @@ export function dataMilestones(ctx) {
   const out = [];
   const waitKm = x.rideWait ? Math.round([...x.rideWait].filter(([day]) => day >= from).reduce((a, [, v]) => a + v, 0)) : 0;
   if (x.rideKm) out.push(d({ id: `d.bikeKm.${year}`, key: 'd.bikeKm', area: 'bike', name: 'Bike km {year}', vars: { year }, what: 'km by bike this year', unit: 'km', counts: waitKm > 0 ? 'every ride; {n} km of it wait in «Zum Prüfen»' : 'every ride', countsVars: { n: waitKm }, steps: [500, 1000, 2500, 5000, 7500, 10000], series: (c) => cumMap(c, c.extra.rideKm, from) }));
+  // «Kilometer-Stein» (Noah «18» 09.12.2026): all km by bike since the first ride in the app, a star every 5 000 km, with the day «at your pace»
+  if (x.rideKm) out.push(d({ id: 'd.kmTotal', area: 'bike', name: 'Bike km in total', what: 'km by bike since the first ride in the app', unit: 'km', counts: 'every ride', steps: KM_STEPS, pace: (c) => c.extra.rideKm, series: (c) => cumMap(c, c.extra.rideKm) }));
+  // «Höhenmeter-Jahr» (Noah «20» 09.12.2026): the metres climbed this year, the Everest (8 849 m) as stages
+  if (x.rideHm) out.push(d({ id: `d.climb.${year}`, key: 'd.climb', area: 'bike', name: 'Climbing {year}', vars: { year }, what: 'metres climbed by bike this year', unit: 'm', counts: 'the climb of every ride; one Everest is 8 849 m', steps: CLIMB_STEPS, series: (c) => cumMap(c, c.extra.rideHm, from).map(Math.round) }));
   if (x.steps) out.push(d({ id: 'd.steps10k', area: 'fitbit', name: 'Step days', what: 'days with 10 000 steps or more', sugg: true, opt: true, steps: [10, 50, 100, 250, 500, 1000], series: (c) => cumDays(c, (_, day) => (c.extra.steps.get(day) ?? 0) >= 10000) }));
   if (x.azm) out.push(d({ id: `d.azm.${year}`, key: 'd.azm', area: 'fitbit', name: 'Active zone minutes {year}', vars: { year }, what: 'active zone minutes this year', unit: 'min', sugg: true, opt: true, steps: [1000, 2500, 5000, 7500, 10000], series: (c) => cumMap(c, c.extra.azm, from) }));
   if (x.sleepMin) out.push(d({ id: 'd.sleep7', area: 'fitbit', name: 'Nights of 7 hours', what: 'nights with 7 h of sleep or more', sugg: true, opt: true, steps: [10, 50, 100, 200, 365], series: (c) => cumDays(c, (_, day) => (c.extra.sleepMin.get(day) ?? 0) >= 420) }));
@@ -235,7 +248,7 @@ export function crossMilestones(ctx) {
   const year = ctx.today.slice(0, 4);
   const has = (ring) => (list) => list.some((e) => ringOf(ctx, e) === ring);
   const rings = new Set(ctx.acts.map((a) => a.ring));
-  return [
+  const out = [
     ms({ id: 'x.activeDay', name: 'Active day', what: 'days with movement', steps: [7, 30, 100, 200, 365], series: (c) => cumDays(c, has('move')) }),
     ms({ id: 'x.allround', name: 'All-rounder', what: 'sports in one week', steps: [3, 4, 5, 6], series: (c) => weekly(c, (l) => new Set(l.filter((e) => ringOf(c, e) === 'move').map((e) => e.actId)).size) }),
     ms({ id: 'x.wholeWeek', name: 'Whole week', what: 'weeks with all goals', steps: [1, 4, 12, 26], series: (c) => wholeWeeks(c) }),
@@ -246,6 +259,9 @@ export function crossMilestones(ctx) {
     ms({ id: 'x.newTried', name: 'Tried something new', what: 'new activity', sugg: true, steps: [1, 3, 5, 10], series: (c) => newTried(c) }),
     ms({ id: `x.hours.${year}`, key: 'x.hours', name: 'Hours moving {year}', vars: { year }, what: 'all sports', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: [50, 100, 200, 250, 400], series: (c) => (c.extra?.unitMin ? cumMap(c, c.extra.unitMin, `${year}-01-01`).map((m) => Math.round(m / 6) / 10) : cumSum(c, (e) => ringOf(c, e) === 'move', (e) => (Number(e.min) || 0) / 60, `${year}-01-01`) )}),
   ];
+  // «Stunden-Stein» (Noah «22» 09.12.2026): all hours of movement since the first entry, a star every 500 hours, with the day «at your pace»
+  if (ctx.extra?.unitMin) out.push(ms({ id: 'x.hoursTotal', name: 'Hours in total', what: 'all sports since the first entry', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: HOUR_STEPS, pace: (c) => c.extra.unitMin, paceScale: 1 / 60, series: (c) => cumMap(c, c.extra.unitMin).map((m) => Math.round(m / 6) / 10) }));
+  return out;
 }
 function newTried(ctx) {
   const seen = new Set();
@@ -364,7 +380,7 @@ export const isOff = (m, tune = {}) => !!tune?.[m.key]?.off;
 
 /**
  * One milestone today: { m, id, steps, value, best, reached: [{ star, day }], next (1-based) | null,
- * target, progress 0…1, soon, done (all stars: «Path») }. stored: Map id → day of flowStars.
+ * target, progress 0…1, forecast ({ day, perWeek } | null), soon, done (all stars: «Path») }. stored: Map id → day of flowStars.
  */
 export function evaluate(m, ctx, stored = new Map(), tune = {}) {
   const series = m.series(ctx);
@@ -384,7 +400,9 @@ export function evaluate(m, ctx, stored = new Map(), tune = {}) {
   const next = nextI < 0 ? null : nextI + 1;
   const target = next ? steps[nextI] : steps.at(-1);
   const progress = next ? Math.min(1, Math.max(0, value / target)) : 1;
-  return { m, id: m.id, steps, value, best, reached, next, target, progress, soon: !!next && progress >= SOON && progress < 1, done: !next };
+  // «Bei deinem Tempo am …» (Noah «18» 09.12.2026): only a milestone that names its day map (`pace`) has it, and only for the next star
+  const forecast = next && m.pace ? paceForecast(m.pace(ctx), ctx.today, target - value, m.paceScale ?? 1) : null;
+  return { m, id: m.id, steps, value, best, reached, next, target, progress, forecast, soon: !!next && progress >= SOON && progress < 1, done: !next };
 }
 
 /** All milestones (cross + per activity), evaluated. Paused activities keep their stars but drop out. */

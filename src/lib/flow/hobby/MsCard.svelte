@@ -9,7 +9,7 @@
   import { Star } from '@lucide/svelte';
   import Sugg from './Sugg.svelte';
   import { msName, starLine, val, countsLine, runningWeek } from './words.js';
-  import { t, num } from '../../i18n.svelte.js';
+  import { t, num, locale } from '../../i18n.svelte.js';
 
   let { r, kind = 'plain', sub = '' } = $props();
   const left = $derived(Math.max(0, Math.round((r.target - r.value) * 10) / 10));
@@ -28,6 +28,7 @@
   <div class="bar" role="progressbar" aria-label={msName(r.m)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(r.progress * 100)}><i style:width="{Math.round(r.progress * 100)}%"></i></div>
   <p class="w">{#if sub}{sub}{#if r.next && kind === 'soon'}{' · '}{t('{n} to go', { n: val(left, unit) })}{/if}{:else if kind === 'soon'}{t('{n} to go', { n: val(left, unit) })} · {t('from 80 % «soon»')}{:else}{t(r.m.what)}{/if}</p>
   {#if r.m.counts}<p class="w" data-counts>{countsLine(r.m)}</p>{/if}
+  {#if r.forecast}<p class="w" data-prognose>{t('At your pace of the last 12 months: about {day}', { day: new Date(`${r.forecast.day}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}</p>{/if}
   {#if !sub}<p class="steps num">{r.steps.map((s) => num(s)).join(' · ')}</p>{/if}
 </article>
 
