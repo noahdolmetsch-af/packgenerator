@@ -9,6 +9,7 @@
    * 29.11.2026 (Noah «3a»): the Wochenrückblick (lib/flow/WochenRueckblick.svelte) closes the page, with its own week switch.
    * The hours are the same as in the Sports year (flow/einheiten.js, flow/sportjahr.js). Only looking, nothing is judged or saved.
    */
+  import { onDestroy } from 'svelte';
   import { liveQuery } from 'dexie';
   import { Dumbbell, ChevronRight } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
@@ -20,7 +21,7 @@
   import UhrGezaehlt from '../lib/flow/UhrGezaehlt.svelte'; // one quiet line: what the watch counted by itself this week (Noah 06.12.2026, 4.1)
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
-  import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
+  import CardFold, { openCardsForVisit } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
   import QuickLinks from '../lib/ui/QuickLinks.svelte'; // the jump bar under the title (Noah 30.11.2026 «5b»)
   import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
   import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
@@ -80,12 +81,18 @@
   });
   /* «Haken-Verlauf nach dem Abhaken» (Noah 09.12.2026 «b»): an address with ?teil=verlauf (the link in the message after a tick) opens
      the card «Haken-Verlauf» (and «Mehr dazu» around it), waits until it is drawn and jumps there, like the chip «Haken-Verlauf». */
+  let restoreVerlauf = null;
+  onDestroy(() => restoreVerlauf?.());
   $effect(() => {
     if (rparams.get('teil') !== 'verlauf') return;
     let stop = false;
     (async () => {
-      await setCardOpen('wo:mehr', true);
-      await setCardOpen('wo:verlauf', true);
+      // only for this visit (Fund F-16, 10.12.2026): the cards fold again when the person leaves the page, nothing is remembered
+      if (!restoreVerlauf) {
+        const back = await openCardsForVisit(['wo:mehr', 'wo:verlauf']);
+        restoreVerlauf = back;
+        if (stop) return;
+      }
       const sel = '[data-haken-verlauf]';
       for (let i = 0; i < 300 && !stop && !document.querySelector(sel); i++) await new Promise((r) => requestAnimationFrame(r));
       const el = stop ? null : document.querySelector(sel);
