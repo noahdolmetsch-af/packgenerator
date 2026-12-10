@@ -8,7 +8,8 @@
   import { zonesWeek } from '../weekmore.js';
   import { partsLine } from './pulszahlentext.js';
   import '../training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened
-  import { efficiencyMonths, efficiencyChange, driftSummary, paceHalves, seasonTotals, RUN_BAND } from './sportverlauf.js';
+  import { efficiencyMonths, efficiencyChange, driftSummary, paceHalves, seasonTotals, normalRange, RUN_BAND } from './sportverlauf.js';
+  import { dauer } from '../dauer.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { rows = [], z2top = null, bounds = null, today } = $props();
@@ -25,6 +26,18 @@
   const mixNow = $derived(bounds ? zonesWeek(rows, shift(today, -89), today, bounds) : null);
   const mixBefore = $derived(bounds ? zonesWeek(rows, shift(today, -179), shift(today, -90), bounds) : null);
   const mixNote = $derived(mixNow && mixNow.z.parts.locker < 60 ? t('Only a small part of your pulse time is easy. Many keep it at about four fifths.') : '');
+  // the usual range of this sport (the middle half of the last 12 months) and where the newest activity stands
+  const normal = $derived(normalRange(rows, today));
+  const normalNote = $derived.by(() => {
+    const l = normal?.last;
+    if (!l) return '';
+    const parts = [];
+    if (l.dur === 'high') parts.push(t('Your last activity took {d}, longer than usual.|nb', { d: dauer(l.durMin) }));
+    else if (l.dur === 'low') parts.push(t('Your last activity took {d}, shorter than usual.|nb', { d: dauer(l.durMin) }));
+    if (l.hr === 'high') parts.push(t('Its pulse was higher than usual.|nb'));
+    else if (l.hr === 'low') parts.push(t('Its pulse was lower than usual.|nb'));
+    return parts.join(' ');
+  });
   const halves = $derived(paceHalves(rows));
   const seasons = $derived(seasonTotals(rows));
   const paceTxt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
@@ -58,9 +71,19 @@
   );
 </script>
 
-{#if months.length >= 2 || drift || halves.length || seasons.length || mixNow}
+{#if normal || months.length >= 2 || drift || halves.length || seasons.length || mixNow}
   <section class="card sv" aria-labelledby="sv-h" data-sport-verlauf>
     <h2 id="sv-h">{t('How your body answers')}</h2>
+    {#if normal}
+      <h3 class="h3">{t('What is usual for you')}</h3>
+      <ul class="rows" data-sv-normal>
+        {#if normal.dur}<li><span>{t('Length|nb')}</span><b class="num">{dauer(normal.dur.lo)} – {dauer(normal.dur.hi)}</b></li>{/if}
+        {#if normal.hr}<li><span>{t('Average pulse|nb')}</span><b class="num">{num(normal.hr.lo)} – {num(normal.hr.hi)}</b></li>{/if}
+        {#if normal.w}<li><span>{t('Average power|nb')}</span><b class="num">{num(normal.w.lo)} – {num(normal.w.hi)} W</b></li>{/if}
+      </ul>
+      <p class="cap">{t('The middle half of your {n} activities of this sport in the last 12 months. Not a goal, only what is usual for you.|nb', { n: num(normal.n) })}</p>
+      {#if normalNote}<p class="lead" data-sv-normal-note><b>{normalNote}</b></p>{/if}
+    {/if}
     {#if months.length >= 2}
       <p class="cap">{t('Watt per heartbeat on calm rides (average pulse up to the end of zone 2, at least 30 minutes): the higher, the more power for the same pulse.')}</p>
       <LineChart id="sport-verlauf" {cols} {series} {readout} {table} maxTop={0} height={150} label={t('Watt per heartbeat per month: {list}', { list: aria })} hint={t('Point at a month for its numbers.')} />
