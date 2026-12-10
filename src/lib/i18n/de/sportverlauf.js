@@ -2,7 +2,6 @@
 export default {
   'How your body answers': 'Wie dein Körper antwortet',
   'Watt per heartbeat on calm rides (average pulse up to the end of zone 2, at least 30 minutes): the higher, the more power for the same pulse.': 'Watt pro Herzschlag bei ruhigen Fahrten (mittlerer Puls bis zum Ende von Zone 2, mindestens 30 Minuten): je höher, desto mehr Leistung bei gleichem Puls.',
-  'Watt per heartbeat': 'Watt pro Herzschlag',
   'Calm rides': 'Ruhige Fahrten',
   'Month|sv': 'Monat',
   'Watt per heartbeat per month: {list}': 'Watt pro Herzschlag je Monat: {list}',
