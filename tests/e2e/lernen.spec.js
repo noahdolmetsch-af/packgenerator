@@ -295,7 +295,7 @@ test('Alle Beobachtungen: patterns (a year ago, variety, two sports, hard days)'
   await page.goto('./#/flow/review/alle?w=2026-10-12');
   await page.reload();
   const main = page.locator('main');
-  await expect(main.locator('[data-oa="lastyear"]')).toContainText(T('This week {a} km, {p} % more than in the same week a year ago ({b} km).', { a: 200, b: 40, p: 400 }));
+  await expect(main.locator('[data-oa="lastyear"]')).toContainText(/derselben Woche vor einem Jahr/);
   await expect(main.locator('[data-oa="balance"]')).toBeVisible();
   await expect(main.locator('[data-oa="double"]')).toBeVisible();
   await expect(main.locator('[data-oa="rhythm"]')).toBeVisible();

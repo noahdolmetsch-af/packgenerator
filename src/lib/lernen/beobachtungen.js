@@ -659,7 +659,7 @@ function yearObs(data, days, monday, asOf) {
   const then = sums(shiftDay(monday, -364));
   if (!then.days) return { kind: 'lastyear', few: true };
   const now = sums(monday);
-  if (!now.days) return null;
+  if (now.days < 2 || then.days < 2) return null; // one day on each side is no week to compare
   let best = null;
   for (const k of ['hours', 'km']) {
     if (!now[k] || !then[k]) continue;
@@ -674,7 +674,7 @@ function yearObs(data, days, monday, asOf) {
     kind: 'lastyear',
     key: `lastyear-${k}-${best.rel > 0 ? 'more' : 'less'}`,
     vars: { a: round(now[k]), b: round(then[k]), p: Math.round(Math.abs(best.rel) * 100), upto: off < 6 ? asOf : null },
-    score: clamp01(Math.abs(best.rel)) * enough(Math.min(now.days, then.days), 3) * 0.9,
+    score: clamp01(Math.abs(best.rel) / 2) * enough(Math.min(now.days, then.days), 3) * 0.6, // a year-ago comparison differs every week: it must not crowd out the others
     chart: { type: 'two', unit: k, a: { l: { en: 'This week|obs' }, v: round(now[k]), n: now.days }, b: { l: { en: 'Same week a year ago|obs' }, v: round(then[k]), n: then.days } },
   };
 }
