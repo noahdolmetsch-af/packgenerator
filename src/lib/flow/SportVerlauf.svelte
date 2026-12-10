@@ -5,15 +5,26 @@
    * The rules are in flow/sportverlauf.js; the rows are the summary rows of Strava (no raw curves).
    */
   import LineChart from '../charts/LineChart.svelte';
+  import { zonesWeek } from '../weekmore.js';
+  import { partsLine } from './pulszahlentext.js';
   import '../training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened
   import { efficiencyMonths, efficiencyChange, driftSummary, paceHalves, seasonTotals, RUN_BAND } from './sportverlauf.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
-  let { rows = [], z2top = null, today } = $props();
+  let { rows = [], z2top = null, bounds = null, today } = $props();
 
   const months = $derived(efficiencyMonths(rows, z2top));
   const change = $derived(efficiencyChange(rows, z2top, today));
   const drift = $derived(driftSummary(rows, today));
+  // the mix of the zones: the last 90 days and the 90 days before, the same rule as the week (weekmore.js zonesWeek, flow/pulszahlen.js)
+  const shift = (day, n) => {
+    const d = new Date(`${day}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const mixNow = $derived(bounds ? zonesWeek(rows, shift(today, -89), today, bounds) : null);
+  const mixBefore = $derived(bounds ? zonesWeek(rows, shift(today, -179), shift(today, -90), bounds) : null);
+  const mixNote = $derived(mixNow && mixNow.z.parts.locker < 60 ? t('Only a small part of your pulse time is easy. Many keep it at about four fifths.') : '');
   const halves = $derived(paceHalves(rows));
   const seasons = $derived(seasonTotals(rows));
   const paceTxt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
@@ -47,7 +58,7 @@
   );
 </script>
 
-{#if months.length >= 2 || drift || halves.length || seasons.length}
+{#if months.length >= 2 || drift || halves.length || seasons.length || mixNow}
   <section class="card sv" aria-labelledby="sv-h" data-sport-verlauf>
     <h2 id="sv-h">{t('How your body answers')}</h2>
     {#if months.length >= 2}
@@ -59,6 +70,13 @@
       <p class="cap" data-sv-drift>
         {t('Long rides of the last half year: on {a} of {b} the pulse rose by 3 % or more towards the end; the middle rise was {n} %.', { a: num(drift.rose), b: num(drift.n), n: num(drift.mean) })}
       </p>
+    {/if}
+    {#if mixNow}
+      <h3 class="h3">{t('Zones of the last 90 days')}</h3>
+      <p class="lead" data-sv-mix><b>{partsLine(mixNow.z, t)}</b></p>
+      {#if mixBefore}<p class="cap" data-sv-mix-before>{t('The 90 days before:')} {partsLine(mixBefore.z, t)}</p>{/if}
+      <p class="cap">{t('From the activities of this sport with a heart rate. Your zones: Aktiv › Training.')}</p>
+      {#if mixNote}<p class="cap" data-sv-mix-note>{mixNote}</p>{/if}
     {/if}
     {#if halves.length}
       <h3 class="h3">{t('Pace at a calm pulse')}</h3>

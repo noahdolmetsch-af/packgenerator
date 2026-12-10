@@ -129,7 +129,7 @@ test('Rückblick: calm rides month by month as watt per heartbeat, with the sent
     if (day > '2026-10-02') break;
     const id = `fx-r${i}`;
     const w = 130 + Math.floor(i / 6) * 4; // a little more power for the same pulse as the months go by
-    activities.push({ id, day, time: '07:00', start: `${day}T05:00:00.000Z`, name: 'Fictional ride', type: 'Ride', kind: 'ride', km: 40, hm: 300, movingS: 4800, hrAvg: 110, wAvg: w, halves: [{ s: 2400, hr: 106, w }, { s: 2400, hr: 114, w }] });
+    activities.push({ id, day, time: '07:00', start: `${day}T05:00:00.000Z`, name: 'Fictional ride', type: 'Ride', kind: 'ride', km: 40, hm: 300, movingS: 4800, hrAvg: 110, wAvg: w, hist: { 100: 2400, 138: 1800, 175: 600 }, halves: [{ s: 2400, hr: 106, w }, { s: 2400, hr: 114, w }] });
     flowLog.push({ id: `fl-strava-${id}`, actId: 'bike', day, at: `${day}T05:00:00.000Z`, n: 1, min: 80, via: 'strava', stravaId: id });
   }
   await put(page, { activities, flowLog });
@@ -140,10 +140,12 @@ test('Rückblick: calm rides month by month as watt per heartbeat, with the sent
   await expect(card.locator('[data-sv-sentence]')).toContainText('höher als in den 90 Tagen davor');
   await expect(card.locator('[data-sv-drift]')).toContainText('Lange Fahrten des letzten halben Jahres');
   await expect(card.locator('[data-sv-drift]')).toContainText('der mittlere Anstieg war 8 %');
+  await expect(card.locator('[data-sv-mix]')).toContainText('Locker (Z1–Z2) 50 %');
+  await expect(card.locator('[data-sv-mix-before]')).toContainText('Locker (Z1–Z2) 50 %');
+  await expect(card.locator('[data-sv-mix-note]')).toContainText('vier Fünfteln');
   if (SHOTS) {
     await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
-    await card.scrollIntoViewIfNeeded();
-    await card.screenshot({ path: `${SHOTS}/verlauf-rad-${info.project.name === 'phone' ? 390 : 1440}.png` });
+    await shot(page, info, 'verlauf-rad'); // the whole page, cut out by the orange frame (no sticky header over the card)
   }
   expect(errors).toEqual([]);
 });
@@ -175,8 +177,7 @@ test('Rückblick: runs at a calm pulse half year by half year and the height gai
   await expect(card.locator('[data-sv-pace]')).toContainText('6:00 min/km');
   if (process.env.SHOTS) {
     await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
-    await card.scrollIntoViewIfNeeded();
-    await card.screenshot({ path: `${process.env.SHOTS}/verlauf-lauf-${info.project.name === 'phone' ? 390 : 1440}.png` });
+    await shot(page, info, 'verlauf-lauf'); // the whole page, cut out by the orange frame (no sticky header over the card)
   }
   expect(errors).toEqual([]);
 });

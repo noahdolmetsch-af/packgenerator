@@ -1,9 +1,9 @@
-# Lauftempo bei ruhigem Puls, Skitouren je Saison
+# Lauftempo, Skitouren je Saison, Zonen-Mix
 
 Auftrag: Noah 09.12.2026 («alle 1-12», Analysen 2 und 6). Thread «Alle Auswertungen mit allen Daten sicherstellen».
 
 ## Was ist neu
-- Rückblick pro Sportart, Karte «Wie dein Körper antwortet»: bei Läufen das Tempo bei ruhigem Puls (130 bis 150) Halbjahr für Halbjahr mit einem Satz gegen das Halbjahr davor; bei Skitouren die Höhenmeter und die Zahl der Touren je Saison (`src/lib/flow/sportverlauf.js`, `SportVerlauf.svelte`).
+- Rückblick pro Sportart, Karte «Wie dein Körper antwortet»: bei Läufen das Tempo bei ruhigem Puls (130 bis 150) Halbjahr für Halbjahr mit einem Satz gegen das Halbjahr davor; bei Skitouren die Höhenmeter und die Zahl der Touren je Saison; bei jeder Sportart mit Puls der Zonen-Mix der letzten 90 Tage gegen die 90 davor (`src/lib/flow/sportverlauf.js`, `SportVerlauf.svelte`).
 
 ## Was fällt weg oder rutscht tiefer
 - Nichts.

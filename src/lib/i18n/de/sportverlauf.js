@@ -20,4 +20,8 @@ export default {
   'Season {s}': 'Saison {s}',
   '{n} run|sv': '{n} Lauf',
   '{n} runs|sv': '{n} Läufe',
+  'Zones of the last 90 days': 'Zonen der letzten 90 Tage',
+  'The 90 days before:': 'Die 90 Tage davor:',
+  'Only a small part of your pulse time is easy. Many keep it at about four fifths.': 'Nur ein kleiner Teil deiner Pulszeit ist locker. Viele halten ihn bei etwa vier Fünfteln.',
+  'From the activities of this sport with a heart rate. Your zones: Aktiv › Training.': 'Aus den Aktivitäten dieser Sportart mit Puls. Deine Zonen: Woche › Training.',
 };
