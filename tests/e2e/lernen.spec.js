@@ -68,6 +68,24 @@ function weekRows() {
   return { activities, healthDays };
 }
 
+/** Sports for «Alle Beobachtungen»: tennis once a week and three days this week, the gym with longer sleep the morning after, one very long ride. */
+function sportRows() {
+  const { activities, healthDays } = weekRows();
+  const tennis = { id: `${P}tennis`, name: 'Tennis', nameDe: 'Tennis', icon: 'heart', ring: 'move', perTap: 1, minMin: 0, paused: false, order: 90, goals: [], season: null, counts: [] };
+  const gym = { id: `${P}gym`, name: 'Gym', nameDe: 'Gym', icon: 'heart', ring: 'move', perTap: 1, minMin: 0, paused: false, order: 91, goals: [], season: null, counts: [] };
+  const tick = (a, day) => ({ id: `${P}l-${a.id}-${day}`, actId: a.id, day, at: `${day}T18:00:00.000Z`, n: 1, min: 60 });
+  const flowLog = [];
+  for (let w = 1; w <= 11; w++) flowLog.push(tick(tennis, addDays(MON, -7 * w + 2)));
+  for (const i of [0, 2, 4]) flowLog.push(tick(tennis, addDays(MON, i)));
+  const gymDays = Array.from({ length: 10 }, (_, i) => addDays(MON, -7 * i - 4));
+  for (const d of gymDays) flowLog.push(tick(gym, d));
+  const sleepy = new Set(gymDays.map((d) => addDays(d, 1)));
+  for (const h of healthDays) if (sleepy.has(h.date)) h.sleep.asleepMin = 520;
+  activities.push(act('first', addDays(MON, -100), { km: 30, hm: 100 })); // a record needs twelve weeks of rides behind it
+  activities.push(act('big', addDays(MON, 1), { km: 150, hm: 1800, movingS: 6 * 3600 }));
+  return { activities, healthDays, flowActs: [tennis, gym], flowLog };
+}
+
 async function open(page, context, at) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
@@ -211,6 +229,23 @@ test('Alle Beobachtungen: one page by theme, every sentence opens its numbers', 
   await rows.last().locator('[data-oa-detail]').click();
   await expect(page).toHaveURL(new RegExp(`#/flow/review/obs\\?kind=${kind}&w=2026-10-12$`));
   await expect(main.locator(`[data-od="${kind}"]`)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Alle Beobachtungen: sports (how often, records, the morning after a sport)', async ({ page, context }, info) => {
+  const errors = await open(page, context, `${TODAY}T09:00:00+02:00`);
+  await put(page, sportRows());
+  await page.goto('./#/flow/review/alle?w=2026-10-12');
+  await page.reload();
+  const main = page.locator('main');
+  await expect(main.locator('[data-oa="often"]')).toContainText('Tennis');
+  await expect(main.locator('[data-oa="often"]')).toContainText(T('This week {n} times {sport}, as often as never before in your data.', { n: 3, sport: 'Tennis' }));
+  await expect(main.locator('[data-oa="record"]')).toContainText('150');
+  await expect(main.locator('[data-oa="effect"]')).toContainText('Gym');
+  await fits(page, 'Alle Beobachtungen Sport');
+  await shot(page, info, 'alle-beobachtungen-sport');
+  await main.locator('[data-oa-detail="effect"]').click();
+  await expect(main.locator('[data-od="effect"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
