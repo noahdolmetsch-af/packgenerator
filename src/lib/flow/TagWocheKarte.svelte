@@ -76,7 +76,7 @@
       {/each}
     </ul>
   {:else}
-    <Empty size="klein" text={t('Nothing to say yet. After a few weeks of ticks this card shows more.')} />
+    <Empty size="klein" text={t('Nothing to say yet. After a few weeks of ticks this card shows more.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
   {/if}
 </section>
 {#if artOpen}<ArtSheet {acts} onclose={() => (artOpen = false)} />{/if}

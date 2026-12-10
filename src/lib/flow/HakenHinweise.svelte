@@ -37,7 +37,7 @@
       {/each}
     </ul>
   {:else}
-    <Empty size="klein" text={t('Nothing stands out right now. After a few weeks of ticks this shows more.')} />
+    <Empty size="klein" text={t('Nothing stands out right now. After a few weeks of ticks this shows more.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
   {/if}
 </section>
 

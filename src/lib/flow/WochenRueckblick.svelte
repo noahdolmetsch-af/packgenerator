@@ -133,7 +133,7 @@
 
   {#if data}
     {#if !any}
-      <Empty size="klein" text={t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')} />
+      <Empty size="klein" text={t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
     {/if}
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">

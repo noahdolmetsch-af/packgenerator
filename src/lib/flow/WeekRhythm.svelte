@@ -80,7 +80,7 @@
       {t('Only a comparison, nothing is rated.')}
     </p>
   {:else}
-    <Empty size="klein" text={t('Not enough weeks before for a usual week yet. It appears after two weeks with something.')} />
+    <Empty size="klein" text={t('Not enough weeks before for a usual week yet. It appears after two weeks with something.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
   {/if}
 </section>
 
