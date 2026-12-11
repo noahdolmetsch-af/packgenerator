@@ -15,6 +15,9 @@
  *   mind    mood on days with meditation against days without
  *   body    resting heart rate, HRV or steps of the week against the same days of the four weeks before (Fitbit)
  *   weather days you were active when it was dry against rainy days (the weather kept on this device)
+ *   often   a sport on more days this week than for many weeks («3 times tennis, as often as not since August»), every sport incl. ski tours
+ *   record  the longest ride or the most climbing in one ride for many weeks
+ *   effect  sleep or HRV on the morning after a sport (gym, tennis, sauna, cold water …) against other mornings
  * A candidate needs enough data (MIN_DAYS per group, at least two long efforts, …); without it the kind is
  * listed as «noch zu wenig Daten», never guessed. score = effect (0–1) × enough data (0–1).
  *
@@ -34,16 +37,16 @@ import { isoWeek as isoWeekKey } from '../kmbook.js';
 import { isTestTrip, isArchived } from '../testname.js';
 
 export const OBS_KEY = 'beobachtungen';
-export const KINDS = ['week', 'sleep', 'after', 'time', 'streak', 'mind', 'body', 'weather'];
+export const KINDS = ['week', 'sleep', 'after', 'time', 'streak', 'mind', 'body', 'weather', 'often', 'record', 'effect'];
 /** The words of the kinds (for «Diese Art nicht mehr zeigen» and the switches). */
-export const KIND_NAMES = { week: 'Week against your usual|obs', sleep: 'Sleep after riding|obs', after: 'Days after a long tour|obs', time: 'When you ride|obs', streak: 'Streaks and gaps|obs', mind: 'Mood and meditation|obs', body: 'Body values|obs', weather: 'Weather and moving|obs' };
+export const KIND_NAMES = { week: 'Week against your usual|obs', sleep: 'Sleep after riding|obs', after: 'Days after a long tour|obs', time: 'When you ride|obs', streak: 'Streaks and gaps|obs', mind: 'Mood and meditation|obs', body: 'Body values|obs', weather: 'Weather and moving|obs', often: 'How often a sport|obs', record: 'Records|obs', effect: 'The morning after a sport|obs' };
 /**
  * The themes of the page «Alle Beobachtungen» (Noah «Eigene Seite» 09.12.2026): every kind sits under one theme.
  * A new kind goes into one of these lists (tests/beobachtungen.test.js checks that none is left out).
  */
 export const THEMES = [
-  { key: 'sport', name: 'Sport|obs', kinds: ['week', 'streak', 'time'] },
-  { key: 'body', name: 'Body and recovery|obs', kinds: ['sleep', 'after', 'body'] },
+  { key: 'sport', name: 'Sport|obs', kinds: ['week', 'often', 'record', 'streak', 'time'] },
+  { key: 'body', name: 'Body and recovery|obs', kinds: ['sleep', 'after', 'effect', 'body'] },
   { key: 'mind', name: 'Mood and habits|obs', kinds: ['mind', 'weather'] },
 ];
 /** Three a week. */
@@ -74,6 +77,10 @@ const sd = (xs) => {
 };
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const dow0 = (day) => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7; // 0 Monday … 6 Sunday
+/** The Strava types that stand for a sport of its own (the same key as a sport ticked by hand: bike, spin, run, ski). */
+const STRAVA_SPORT = { Ride: 'bike', MountainBikeRide: 'bike', GravelRide: 'bike', EMountainBikeRide: 'bike', EBikeRide: 'bike', VirtualRide: 'spin', Run: 'run', TrailRun: 'run', VirtualRun: 'run', BackcountrySki: 'ski', NordicSki: 'ski', AlpineSki: 'ski', Swim: 'swim' };
+/** The words of a sport that no list of yours names (only Strava knows it), in English; `std` in the sentence's vars says to translate it. */
+const STD_SPORT = { bike: 'Cycling', spin: 'Indoor cycling', run: 'Running', ski: 'Ski touring', swim: 'Swimming' };
 const usableTrip = (x) => x?.startDate && !x.skipped && !x.idea && !isArchived(x) && !isTestTrip(x);
 
 /* ---------------------------------------------------------------- weeks and the record */
@@ -169,13 +176,36 @@ export function daysOf(data = {}) {
     if (Number.isFinite(h.sleep?.asleepMin) && h.sleep.asleepMin > 0) sleepMin.set(h.date, h.sleep.asleepMin);
     if (Number.isFinite(h.restingHr) && h.restingHr > 0) rhr.set(h.date, h.restingHr);
   }
+  // every sport by the days it was done (a day counts once, however many sources know it: no double count)
+  const sports = new Map();
+  const sportName = new Map();
+  const sportRing = new Map(); // 'move' or 'rest' (sauna, cold water, friends …)
+  const addSport = (key, day, name, ring = 'move') => {
+    if (!key || !day) return;
+    if (!sports.has(key)) sports.set(key, new Set());
+    sports.get(key).add(day);
+    if (name && !sportName.has(key)) sportName.set(key, name);
+    if (!sportRing.has(key) || ring === 'move') sportRing.set(key, ring);
+  };
+  const actById = new Map((data.flowActs ?? []).map((a) => [a.id, a]));
+  const tickKey = (id) => (/\bski/i.test(String(actById.get(id)?.name ?? '')) ? 'ski' : id);
+  for (const e of data.log ?? []) {
+    const a = actById.get(e?.actId);
+    if (!e?.day || !a || a.perTap > 1) continue; // counted amounts (push-ups) are no sport day
+    if (a.ring === 'mind') continue; // meditation has its own kind
+    addSport(tickKey(a.id), e.day, a.nameDe || a.name, a.ring === 'move' ? 'move' : 'rest');
+  }
+  for (const a of acts) addSport(STRAVA_SPORT[a.type] ?? null, a.day, null);
+  const bikeActs = acts.filter((a) => a.kind === 'bike' && !a.trainer && a.type !== 'VirtualRide').map((a) => ({ day: a.day, km: Number(a.km) || 0, hm: Number(a.hm) || 0 }));
+  const hrv = new Map();
+  for (const h of data.health ?? []) if (h?.date && Number.isFinite(h.hrvMs) && h.hrvMs > 0) hrv.set(h.date, h.hrvMs);
   const vals = { answers: data.answers ?? [], checks: data.checks ?? [] };
   const times = acts.filter((a) => a.kind === 'bike' && /^\d{2}:\d{2}/.test(a.time ?? '')).map((a) => ({ day: a.day, hour: Number(a.time.slice(0, 2)) }));
   for (const r of rides) if (r.startAt) {
     const h = new Date(r.startAt);
     if (!Number.isNaN(h.getTime())) times.push({ day: String(r.date).slice(0, 10), hour: h.getHours() });
   }
-  return { active, ride, long, minutes, mind, health: data.health ?? [], weather: data.weather ?? {}, sleepMin, sleepFelt: dayValues(vals, SLEEP_Q), rhr, mood: dayValues(vals, MOOD_Q), times };
+  return { active, ride, long, minutes, sports, sportName, sportRing, bikeActs, hrv, mind, health: data.health ?? [], weather: data.weather ?? {}, sleepMin, sleepFelt: dayValues(vals, SLEEP_Q), rhr, mood: dayValues(vals, MOOD_Q), times };
 }
 
 /** The days from `from` to `to` (both included). */
@@ -457,6 +487,113 @@ function weatherObs(days, from, to) {
   };
 }
 
+/** The name of a sport for a sentence → { sport, std } (your own name as you wrote it; `std`: an English word to translate). */
+function sportOf(days, key) {
+  const n = days.sportName.get(key);
+  return n ? { sport: n, std: 0 } : { sport: STD_SPORT[key] ?? key, std: 1 };
+}
+const weekStart = (monday, i) => shiftDay(monday, -7 * i);
+const countIn = (set, from, to) => span(from, to).filter((d) => set.has(d)).length;
+
+/** often: a sport on more days this week than for many weeks (the same days of the week when the week is not over). */
+function oftenObs(days, monday, asOf) {
+  if (!days.sports.size) return { kind: 'often', few: true };
+  const first = [...days.active].sort()[0];
+  if (!first || first > shiftDay(monday, -7 * 8)) return { kind: 'often', few: true }; // under eight weeks of data: no «as often as not since …»
+  const off = Math.max(0, Math.min(6, Math.round((Date.parse(`${asOf}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5)));
+  let best = null;
+  for (const [key, set] of days.sports) {
+    if (days.sportRing.get(key) !== 'move') continue; // sauna, cold water, friends … are no sport of «how often»
+    const n = countIn(set, monday, shiftDay(monday, off));
+    if (n < 2) continue;
+    let since = null; // weeks back to the last week with at least as many days (null: none in all your data)
+    for (let w = 1; weekStart(monday, w) >= first; w++) {
+      if (countIn(set, weekStart(monday, w), shiftDay(weekStart(monday, w), off)) >= n) {
+        since = w;
+        break;
+      }
+    }
+    if (since != null && since < 5) continue;
+    const score = clamp01((since ?? 26) / 12) * clamp01(n / 3);
+    if (!best || score > best.score) best = { key, set, n, since, score };
+  }
+  if (!best) return null;
+  const weeks = Array.from({ length: 8 }, (_, i) => weekStart(monday, 7 - i));
+  const sp = sportOf(days, best.key);
+  return {
+    kind: 'often',
+    key: best.since == null ? 'often-never' : 'often-since',
+    vars: { n: best.n, ...sp, since: best.since, upto: off < 6 ? asOf : null },
+    score: best.score,
+    chart: { type: 'bars', unit: 'n', upto: off < 6 ? off + 1 : null, bars: weeks.map((m) => ({ l: { kw: isoWeek(m) }, v: countIn(best.set, m, shiftDay(m, off)), hi: m === monday })) },
+  };
+}
+
+/** record: the longest ride or the most climbing of one ride for many weeks (this week's best against every ride before it). */
+function recordObs(days, monday, asOf) {
+  const rides = days.bikeActs;
+  if (!rides.length) return { kind: 'record', few: true };
+  const first = rides.map((r) => r.day).sort()[0];
+  if (first > shiftDay(monday, -7 * 12)) return { kind: 'record', few: true };
+  const end = asOf < shiftDay(monday, 6) ? asOf : shiftDay(monday, 6);
+  const now = rides.filter((r) => r.day >= monday && r.day <= end);
+  if (!now.length) return null;
+  let best = null;
+  for (const [m, unit, min] of [['km', 'km', 30], ['hm', 'm', 400]]) {
+    const top = Math.max(...now.map((r) => r[m]));
+    if (top < min) continue;
+    const before = rides.filter((r) => r.day < monday && r[m] >= top).map((r) => r.day).sort().at(-1);
+    const since = before ? Math.floor((Date.parse(`${monday}T12:00:00Z`) - Date.parse(`${before}T12:00:00Z`)) / (7 * 864e5)) : null;
+    if (since != null && since < 8) continue;
+    const score = clamp01((since ?? 52) / 26) * 0.95;
+    if (!best || score > best.score) best = { m, unit, top, since, score };
+  }
+  if (!best) return null;
+  const weeks = Array.from({ length: 8 }, (_, i) => weekStart(monday, 7 - i));
+  const per = (w) => Math.max(0, ...rides.filter((r) => r.day >= w && r.day <= shiftDay(w, 6)).map((r) => r[best.m]));
+  return {
+    kind: 'record',
+    key: `${best.m === 'km' ? 'record-long' : 'record-climb'}${best.since == null ? '-never' : ''}`,
+    vars: { a: Math.round(best.top), since: best.since },
+    score: best.score,
+    chart: { type: 'bars', unit: best.unit, bars: weeks.map((m) => ({ l: { kw: isoWeek(m) }, v: Math.round(per(m)), hi: m === monday })) },
+  };
+}
+
+/** effect: sleep (minutes) or HRV on the morning after a sport, against the other mornings (twelve weeks); the clearest one. Riding has its own kind. */
+function effectObs(days, from, to) {
+  let any = false;
+  let best = null;
+  for (const [key, set] of days.sports) {
+    if (key === 'bike' || key === 'spin') continue;
+    for (const [m, map, unit, minDiff] of [['sleep', days.sleepMin, 'min', 20], ['hrv', days.hrv, 'ms', 5]]) {
+      const yes = [];
+      const no = [];
+      for (const d of span(from, shiftDay(to, -1))) {
+        const v = map.get(shiftDay(d, 1)); // the night counts to the day you wake up
+        if (!Number.isFinite(v)) continue;
+        (set.has(d) ? yes : no).push(v);
+      }
+      if (yes.length >= 3) any = true;
+      const c = compare(yes, no, 5);
+      if (!c.ok || Math.abs(c.diff) < minDiff || Math.abs(c.d) < 0.4) continue;
+      const score = clamp01(Math.abs(c.d)) * enough(Math.min(c.na, c.nb), 12);
+      if (!best || score > best.score) best = { key, m, unit, c, score };
+    }
+  }
+  if (!any) return { kind: 'effect', few: true };
+  if (!best) return null;
+  const sp = sportOf(days, best.key);
+  const c = best.c;
+  return {
+    kind: 'effect',
+    key: `effect-${best.m}-${c.diff > 0 ? 'more' : 'less'}`,
+    vars: { ...sp, a: c.a, b: c.b, diff: Math.abs(c.diff), na: c.na, nb: c.nb },
+    score: best.score,
+    chart: { type: 'two', unit: best.unit, a: { l: { en: 'After «{sport}»|obs', vars: { sport: sp.sport, std: sp.std } }, v: c.a, n: c.na }, b: { l: { en: 'Other mornings|obs' }, v: c.b, n: c.nb } },
+  };
+}
+
 /**
  * Every candidate of a week (Monday), with the data up to asOf (its Sunday, or today when earlier):
  * → { list: [obs, sorted by score], few: [kind …] (not enough data yet) }. offKinds are left out.
@@ -465,7 +602,7 @@ export function candidates(data, monday, asOf, { offKinds = [] } = {}) {
   const end = asOf < shiftDay(monday, 6) ? asOf : shiftDay(monday, 6);
   const from = shiftDay(end, -(WINDOW_DAYS - 1));
   const days = daysOf(data);
-  const all = [weekObs(data, days, monday, end), sleepObs(days, from, end), afterObs(days, from, end), timeObs(days, from, end), streakObs(days, monday, end), mindObs(days, from, end), bodyObs(days, monday, end), weatherObs(days, from, end)].filter(Boolean).filter((o) => !offKinds.includes(o.kind));
+  const all = [weekObs(data, days, monday, end), sleepObs(days, from, end), afterObs(days, from, end), timeObs(days, from, end), streakObs(days, monday, end), mindObs(days, from, end), bodyObs(days, monday, end), weatherObs(days, from, end), oftenObs(days, monday, end), recordObs(days, monday, end), effectObs(days, from, end)].filter(Boolean).filter((o) => !offKinds.includes(o.kind));
   return { list: all.filter((o) => !o.few && o.score > 0).sort((a, b) => b.score - a.score), few: all.filter((o) => o.few).map((o) => o.kind) };
 }
 

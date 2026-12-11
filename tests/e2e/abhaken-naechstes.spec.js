@@ -60,3 +60,17 @@ test('AN-3 the link «Haken-Verlauf» opens Auswerten Woche at the open card wit
   await expect(card).toBeInViewport();
   await page.screenshot({ path: info.outputPath('an-verlauf.png') });
 });
+
+test('AN-4 the link opens the tick history only for this visit, the cards fold again after leaving', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'phone', 'the cards are folded lines only on the phone');
+  await context.addInitScript(() => { globalThis.__pgCardsOpen = false; });
+  await open(page, context);
+  await press(page.locator('[data-section="flow"] [data-act="pushups"]'), info);
+  await press(page.locator('.ftoast [data-next-to="#/auswerten/woche?teil=verlauf"]'), info);
+  await expect(page.locator('[data-haken-verlauf]')).toBeVisible();
+  await page.goto('./#/');
+  await expect(page.locator('[data-section="flow"] [data-act="pushups"]')).toBeVisible();
+  await page.goto('./#/auswerten/woche');
+  await expect(page.locator('[data-card-line="wo:mehr"]')).toBeVisible();
+  await expect(page.locator('[data-haken-verlauf]')).toHaveCount(0);
+});
