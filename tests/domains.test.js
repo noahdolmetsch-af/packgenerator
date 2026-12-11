@@ -116,6 +116,7 @@ describe('areas (package 5)', () => {
 
   it('the search finds the favourites page', () => {
     const r = searchAll('favourite', { items });
-    expect(r.at(-1)).toMatchObject({ kind: 'page', rows: [{ href: '#/favorites', sub: '1 item' }] });
+    // 11.12.2026 (Noah «jetzt», Navigationstest N-1): the menu's own «Favourites» page (#/quick) is a hit too, and stands first by its name
+    expect(r.at(-1)).toMatchObject({ kind: 'page', rows: [{ href: '#/quick' }, { href: '#/favorites', sub: '1 item' }] });
   });
 });
