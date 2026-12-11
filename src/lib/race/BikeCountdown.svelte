@@ -9,6 +9,13 @@
    * the steps as cards and the step «nothing changes any more» as a dark band in the list.
    */
   import { Bike, Lock } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { db } from '../db.js';
+  import { activeBikes } from '../bikeretire.js';
+  import { sortBikes, bikesHash } from '../bikes.js';
+  import { offerVisitUndo } from './shopvisit.js';
+  import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
+  import { SHOP_STEP } from './countdown-lib.js';
   import EditList from './EditList.svelte';
   import { stepsOf, dueOf, stateOf, summary, daysTo } from './countdown-lib.js';
   import { localDay } from '../localday.js';
@@ -20,7 +27,22 @@
   const rows = $derived(stepsOf(ctx.stored, t));
   const sum = $derived(summary(rows, race, today));
   const save = (list) => ctx.save({ countdown: list.map((r) => ({ id: r.id, text: r.text, weeks: Math.max(0, Math.round(Number(r.weeks) || 0)), done: r.done === true })) });
-  const tick = (id, done) => save(rows.map((r) => (r.id === id ? { ...r, done } : r)));
+  const tick = (id, done) => {
+    save(rows.map((r) => (r.id === id ? { ...r, done } : r)));
+    if (id === SHOP_STEP) offerShop = done; // «Service» ticked: offer the workshop visit (nothing is written until it is saved in the window)
+  };
+  /* «Service» als Werkstattbesuch (Noah 10.12.2026 «1-7 alle umsetzen», «App reagiert auf jeden Haken»): the tick of the step «Bike service in the shop»
+     offers the workshop visit of Velos › Werkstatt; the person types the shop, km and cost in the known window, so no entry appears by itself. */
+  let offerShop = $state(false);
+  let visitOpen = $state(false);
+  const bikesQ = liveQuery(() => db.bikes.toArray());
+  const bikes = $derived(sortBikes(activeBikes($bikesQ ?? [])));
+  function visitSaved({ bikeId, id }) {
+    visitOpen = false;
+    offerShop = false;
+    offerVisitUndo(t('Workshop visit saved.'), id);
+    location.hash = bikesHash({ tab: 'shop', bike: bikeId });
+  }
   const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
   const dayShort = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   const STATE = { late: 'overdue', now: 'this week', later: '', done: 'done|ticked', open: '' };
@@ -82,6 +104,13 @@
       {/each}
     </div>
   {/if}
+  {#if offerShop && bikes.length}
+    <div class="bc-offer" data-countdown-shop-offer>
+      <span>{t('Service done? Put the workshop visit into the bike, so its km and care know it.')}</span>
+      <button type="button" class="btn" onclick={() => (visitOpen = true)} data-countdown-shop-visit>{t('Enter the workshop visit')}</button>
+      <button type="button" class="btn btn-link" onclick={() => (offerShop = false)} data-countdown-shop-skip>{t('Not now')}</button>
+    </div>
+  {/if}
   <details class="bc-more">
     <KlappZeile data-countdown-edit>{t('Change the steps')}</KlappZeile>
     <EditList {rows} onchange={save} label={t('Step')} addLabel={t('Add')} placeholder={t('e.g. Bring the bike to the shop')} name={t('Step')} testid="countdown" blank={{ weeks: 3, done: false }}>
@@ -94,8 +123,26 @@
     </EditList>
   </details>
 </section>
+{#if visitOpen}
+  <BikeQuickDialog kind="visit" {bikes} bikeId={ctx.bike?.id ?? null} onsaved={visitSaved} onclose={() => (visitOpen = false)} />
+{/if}
 
 <style>
+  .bc-offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    font-size: var(--fs-small);
+  }
+  .bc-offer span {
+    flex: 1 1 14em;
+  }
   .bc-head {
     display: grid;
     gap: 10px;
