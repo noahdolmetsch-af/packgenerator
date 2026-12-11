@@ -282,3 +282,34 @@ test('Race planning: a point can be hidden for this race, comes back under Hidde
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
+
+test('Race planning: the briefing sheet carries the lists and notes of the planning, and leaves hidden points out', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page).toHaveURL(/#\/race\/race-sample$/);
+  await page.locator('[data-race-tab="planung"]').click();
+  await page.locator('[data-planung-open="bottles"]').click();
+  const sheet = page.locator('[data-planung-sheet="bottles"]');
+  const add = sheet.locator('[data-planung-add]');
+  await add.locator('input[type="text"]').fill('Trinkflasche Beispiel');
+  await add.locator('input[type="number"]').fill('0.75');
+  await add.getByRole('button').click();
+  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  // the sheet names the bottle with its litres
+  await page.goto('./#/race/brief/race-sample');
+  const mine = page.locator('[data-brief-planung]');
+  await expect(mine).toBeVisible();
+  await expect(mine).toContainText('Trinkflasche Beispiel');
+  await expect(mine).toContainText(T('{l} l', { l: '0.75' }));
+  // hide the point «Bottles»: the sheet no longer names it
+  await page.goto('./#/race/race-sample/planung');
+  const row = page.locator('[data-planung-point="bottles"]');
+  await row.locator('[data-item-menu] button[aria-haspopup="menu"]').click();
+  await page.locator('[role="menuitem"][data-menu="hide"]').click();
+  await page.goto('./#/race/brief/race-sample');
+  await expect(page.locator('[data-page="race-brief"]')).toBeVisible();
+  await expect(page.getByText('Trinkflasche Beispiel')).toHaveCount(0);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over).toBeLessThanOrEqual(1);
+});
