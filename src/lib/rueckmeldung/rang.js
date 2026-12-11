@@ -13,6 +13,7 @@ export const RANG = [
   'challenge', // a milestone of a challenge (halfway, 7, 14, 21 days in a row)
   'serie', // a series of days in a row, with the record
   'rekord', // a record of your own numbers (the longest distance, the most climbing) in the last 4 months
+  'neu', // «Neu für dich»: an evaluation has enough data for the first time, said once (Schritt 4)
   'fast', // «Fast geschafft»: a goal is within reach
   'erstes', // the first time you tick this
   'pause', // a long pause, against your usual distance
