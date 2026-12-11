@@ -16,8 +16,9 @@ import { dayAnswer } from './flow/form/tagesantwort.js';
 export const FIT_DAYS = 42;
 export const FAT_DAYS = 7;
 /** How much of the gap between today's load and the mean the mean moves per day: 1 − e^(−1/days). Used by formSeries and by «Calculate it yourself». */
-export const K_FIT = 1 - Math.exp(-1 / FIT_DAYS);
-export const K_FAT = 1 - Math.exp(-1 / FAT_DAYS);
+export const kOf = (days) => 1 - Math.exp(-1 / days);
+export const K_FIT = kOf(FIT_DAYS);
+export const K_FAT = kOf(FAT_DAYS);
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -54,10 +55,12 @@ export function dayLoads(acts = [], opts = {}) {
  * `warm` days before «from», so the first days already carry the weeks before.
  * UI-Test 26.10.2026 T3 (G3-01): they start at the first load when that is earlier, so every page (Form,
  * Training, Wochenrückblick) gets the same numbers for the same day, whatever span it shows.
+ * days: optional { fit, fat } time spans to try (default 42 and 7).
  */
-export function formSeries(loads, from, to, warm = 120) {
-  const kFit = K_FIT;
-  const kFat = K_FAT;
+export function formSeries(loads, from, to, warm = 120, days = null) {
+  // `days` ({ fit, fat }) is only for «Calculate it yourself › Try other time spans»; the app itself always counts 42 and 7 days
+  const kFit = days?.fit > 0 ? kOf(days.fit) : K_FIT;
+  const kFat = days?.fat > 0 ? kOf(days.fat) : K_FAT;
   let fit = 0;
   let fat = 0;
   const out = [];
