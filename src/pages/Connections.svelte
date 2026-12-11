@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import { readLite } from '../lib/actlite.js';
   /**
    * Package G «Daten kommen von selbst», #155 «Seite Verbindungen unter Ich» (#/me/connections): every
@@ -199,7 +200,7 @@
           </div>
           {#if sports.length && d.ticks.mode !== 'off'}
             <details class="card ich-body fold" data-section="strava-map">
-              <summary>{t('Which Strava sport counts for which activity')}</summary>
+              <KlappZeile>{t('Which Strava sport counts for which activity')}</KlappZeile>
               <p class="ich-help">{t('A suggestion from the names. Change it here; «none» counts nothing.')}</p>
               <ul class="map">
                 {#each sports as s (s.key)}
@@ -344,13 +345,6 @@
   .conn {
     display: grid;
     gap: var(--s3, 12px);
-  }
-  .fold summary {
-    cursor: pointer;
-    font-weight: 600;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
   }
   .map {
     list-style: none;

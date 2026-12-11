@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Touren c 66 «Eine Datei, mehrere Erlebnisse» (Noah 26.10.2026 «1a 2a», mockup C66): under the preview of an
    * uploaded ride, «Aufnahme aufteilen». The app suggests cuts at long pauses and slow stretches; a tap on the
@@ -75,7 +76,7 @@
 
 {#if pts.length > 2}
   <details class="split" bind:open data-split>
-    <summary><Scissors size={20} aria-hidden="true" /><span><b>{t('Split the recording')}</b><small>{sugg.length ? tn(sugg.length, '{n} suggestion, e.g. at a long pause', '{n} suggestions, e.g. at long pauses') : t('Into stages or own activities')}</small></span></summary>
+    <KlappZeile><Scissors size={20} aria-hidden="true" /><span><b>{t('Split the recording')}</b><small>{sugg.length ? tn(sugg.length, '{n} suggestion, e.g. at a long pause', '{n} suggestions, e.g. at long pauses') : t('Into stages or own activities')}</small></span></KlappZeile>
     <p class="tp-small tp-muted">{t('One file, several experiences: cut it at long pauses into stages of the trip or own activities. Tap the profile to cut anywhere.')}</p>
     <button type="button" class="prof" onclick={tapProfile} aria-label={t('Profile: tap to cut here')} data-split-profile>
       <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">{#if line}<path d="{line} L{W} {H} L0 {H}z" class="fill" /><path d={line} class="ln" />{/if}</svg>
@@ -115,9 +116,6 @@
 
 <style>
   .split { border-top: 1px solid var(--line); padding: 10px 14px; }
-  .split summary { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: var(--tap); }
-  .split summary span { display: grid; }
-  .split summary small { color: var(--ink-2); font-size: var(--fs-small); }
   .prof { position: relative; display: block; width: 100%; height: 120px; padding: 0; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); overflow: hidden; cursor: crosshair; }
   .prof svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .fill { fill: var(--hi-soft); }

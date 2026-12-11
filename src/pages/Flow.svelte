@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * v0.51.0 «Im Flow – kleiner Start» (mockups ImFlow-Phone / -Desktop, approved 9.10.2026).
    * «Aktiv neu» (Noah 22.10.2026, spec «Aktiv-Bereich: Beschreibung»): Aktiv is the place to do things, with
@@ -297,7 +298,7 @@
               <!-- WS6 (Noah 3a): what counts for «Erholung», with «zuletzt am» -->
               {#if rest.length}
                 <details class="restf" data-rest>
-                  <summary><span>{t('What counts for recovery')}</span><small class="num">{t('last 7 days')}</small></summary>
+                  <KlappZeile><span>{t('What counts for recovery')}</span><small class="num">{t('last 7 days')}</small></KlappZeile>
                   <ul>
                     {#each rest as r (r.act.id)}
                       <li><span>{actName(r.act)}</span><small class="num">{lastLine(r)}</small></li>
@@ -308,7 +309,7 @@
               {/if}
               <!-- «Was zählt wofür?» (spec «Ringe»): what each ring counts -->
               <details class="restf" data-ring-help>
-                <summary><span>{t('What counts for what?')}</span></summary>
+                <KlappZeile><span>{t('What counts for what?')}</span></KlappZeile>
                 <p class="rhelp">{t('Each ring shows the last 7 days against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.')}</p>
                 <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
               </details>
@@ -405,15 +406,6 @@
   .restf {
     margin-top: var(--sp-3);
     border-top: 1px solid var(--line);
-  }
-  .restf summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: var(--tap);
-    cursor: pointer;
-    font-weight: 500;
   }
   .restf small {
     color: var(--ink-3);

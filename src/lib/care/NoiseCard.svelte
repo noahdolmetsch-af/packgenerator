@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Noah 26.10.2026 «8a» «Geräusch-Notiz»: on the page «Verschleiss», note a noise («creaks when pedalling»)
    * with the day and the bike's km. Matching tips from the bike FAQ show below it; once a part was changed or
@@ -91,7 +92,7 @@
               <p><button type="button" class="lnk" onclick={() => store((b) => solveNoise(b, n.id, today), t('Good: marked as gone.'))} data-noise-gone><Check size={14} aria-hidden="true" />{t('It is gone')}</button></p>
             {/if}
             {#each tipsOf(n) as f (f.key)}
-              <details class="tip" data-noise-tip={f.key}><summary>{t(f.q)}</summary><p>{t(f.a)}</p></details>
+              <details class="tip" data-noise-tip={f.key}><KlappZeile>{t(f.q)}</KlappZeile><p>{t(f.a)}</p></details>
             {/each}
           {/if}
         </li>
@@ -104,7 +105,7 @@
   </form>
   {#if msg}<p class="err" role="alert">{msg}</p>{/if}
   {#if gone.length}
-    <details class="tip"><summary>{t('Gone ({n})', { n: gone.length })}</summary>
+    <details class="tip"><KlappZeile>{t('Gone ({n})', { n: gone.length })}</KlappZeile>
       <ul class="list">
         {#each gone as n (n.id)}
           <li data-noise-done={n.id}><span class="grow">{n.text} <small class="quiet">{t('gone on {date}', { date: dateOf(n.done) })}</small></span><button type="button" class="ib" aria-label={t('Back to open: {name}', { name: n.text })} onclick={() => store((b) => reopenNoise(b, n.id))}><RotateCcw size={16} aria-hidden="true" /></button><button type="button" class="ib" aria-label={t('Delete {name}', { name: n.text })} onclick={() => remove(n)}><Trash2 size={16} aria-hidden="true" /></button></li>
@@ -117,13 +118,6 @@
 <style>
   .nz {
     display: block;
-  }
-  .tip summary {
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--accent);
   }
   .tip p {
     margin: 0 0 8px;

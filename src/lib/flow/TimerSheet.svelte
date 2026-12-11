@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   /**
    * v0.51.0 «Im Flow»: the countdown as a sheet from below (Noah 7: a countdown to the target time,
@@ -123,7 +124,7 @@
         <button type="button" class="btn hi big" onclick={start} disabled={!pick}><Timer size={20} aria-hidden="true" />{t('Start')}</button>
       </div>
       <details class="bowl">
-        <summary>{t('Singing bowl')} <span class="quiet">{bowlLine}</span></summary>
+        <KlappZeile>{t('Singing bowl')} <span class="quiet">{bowlLine}</span></KlappZeile>
         <label class="sw-row">
           <span class="ico"><Bell size={20} aria-hidden="true" /></span>
           <span class="tx"><b>{t('Singing bowl at the start and the end')}</b><small>{t('a soft bowl, generated in the app')}</small></span>
@@ -278,16 +279,6 @@
   .bowl {
     margin-top: 14px;
     border-top: 1px solid var(--line);
-  }
-  .bowl summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    min-height: var(--tap-m);
-    padding-top: 12px;
-    font-weight: 500;
-    cursor: pointer;
   }
   .quiet {
     color: var(--ink-3);

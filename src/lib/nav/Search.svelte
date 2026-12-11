@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { uiZoom } from '../uizoom.js'; // «Grösse»: the header box in the page's own pixels
   import { UNDO_MS } from '../ui/undo.js';
   /**
@@ -512,7 +513,7 @@
       {#each wishes as w (w)}<button type="button" class="rchip" onclick={() => fill(w)} data-wish={w}>{w}</button>{/each}
     </div>
     <details class="cmdfold" data-search-cmds>
-      <summary>{t('Show commands')}</summary>
+      <KlappZeile>{t('Show commands')}</KlappZeile>
       <p class="gh">{t('Try a command')}</p>
       <ul class="cmds">
         {#each tries as x (x.say)}
@@ -1017,14 +1018,6 @@
   }
   .say {
     font-family: var(--font-mono, ui-monospace, monospace);
-  }
-  .cmdfold > summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    cursor: pointer;
   }
   .notright {
     margin: 8px 0 0;

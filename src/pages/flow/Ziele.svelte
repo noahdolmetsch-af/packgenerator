@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   /**
    * «Ziele im Blick» (Noah 05.12.2026, Thread «Motivierendes Ziel-Dashboard»; «1c 2c 3b 4a 5a 6a 7c 8b»): #/flow/ziele, the tab «Ziele» of Woche. One look over
    * every goal of the app: the sentence («4 von 6 Zielen sind auf Kurs»), the bar, at most three offers «Jetzt etwas Gas», then the goals in order of their time
@@ -85,7 +86,7 @@
         {/if}
         {#if s.calm.length}
           <details class="calm" data-ziele-ruhig={s.horizon}>
-            <summary>{calmText(calmCounts(s))}</summary>
+            <KlappZeile>{calmText(calmCounts(s))}</KlappZeile>
             <Cols min={300} tag="ul" gap="var(--sp-3)" rowGap="var(--sp-3)">
               {#each s.calm as i (i.id)}<li><ZielZeile item={i} acts={bundle.acts} onopen={(x) => (openId = x.id)} /></li>{/each}
             </Cols>
@@ -103,7 +104,7 @@
           {#each patterns as m (m.id)}
             <li data-muster={m.kind}>
               <p>{musterText(m, bundle.acts)}</p>
-              <details><summary>{t('Where does the number come from?|ziele')}</summary><p class="hint">{musterQuelle(m, bundle.acts)}</p></details>
+              <details><KlappZeile>{t('Where does the number come from?|ziele')}</KlappZeile><p class="hint">{musterQuelle(m, bundle.acts)}</p></details>
             </li>
           {/each}
         </ul>
@@ -140,16 +141,6 @@
     padding: 0;
     list-style: none;
   }
-  .calm summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink-2);
-    cursor: pointer;
-  }
-  .calm[open] summary {
-    margin-bottom: var(--sp-3);
-  }
   .end {
     margin: 0;
   }
@@ -167,13 +158,5 @@
   }
   .mu p {
     margin: 0;
-  }
-  .mu summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    cursor: pointer;
   }
 </style>

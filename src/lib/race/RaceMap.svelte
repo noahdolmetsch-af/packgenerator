@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import OfflineBox from '../map/OfflineBox.svelte';
   /**
    * Paket U2 «Karte» (#/race/<id>/map, Noah 19.10.2026 «eine Karte, wo die Strecke abgebildet ist, mit
@@ -299,7 +300,7 @@
     <!-- Paket X: the route with the stops shown, the beds and your points as one GPX for Garmin and Wahoo -->
     <GpxStops {route} points={[...(shown.stops ? pois.filter((p) => !kindsOff.includes(p.kind)) : []), ...(shown.beds ? beds.map((b) => ({ ...b, kind: 'sleep', name: b.name || t('Night {n}', { n: b.n }) })) : []), ...(shown.own ? ownOnMap(own, t).map((p) => ({ ...p, kind: 'own' })) : [])]} name={ctx.trip?.title ?? ''} chips={false} />
     <details class="rm-find" data-map-places>
-      <summary>{t('Find places')}</summary>
+      <KlappZeile>{t('Find places')}</KlappZeile>
       <PoiPanel bind:this={poiPanel} canTap ontapmode={(v) => (poiTapping = v)} center={cursor ? { lat: cursor.lat, lon: cursor.lon } : null} bounds={mapBounds} line={route?.line ?? null} profile={route?.profile ?? null} tripId={ctx.trip?.id ?? null} onpoints={(l) => (poiPoints = l ?? [])} />
     </details>
     {#if kinds.length && shown.stops}
@@ -419,13 +420,6 @@
 {/if}
 
 <style>
-  .rm-find > summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
-    cursor: pointer;
-  }
   .rm {
     display: flex;
     flex-direction: column;

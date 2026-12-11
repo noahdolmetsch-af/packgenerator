@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Touren c 68 «Rückblick als Sprachnachricht» (Noah 26.10.2026 «3a 4b, a zuschaltbar», mockup C68): in the debrief
    * form a fold «Rückblick sprechen». Tell up to a minute (the dictation writes it; typing works too), then
@@ -101,7 +102,7 @@
 
 <section class="rv-sec" aria-labelledby="vd-h" data-voice-debrief>
   <details class="vd" open={!!points}>
-    <summary class="rv-h"><div><h2 id="vd-h"><Mic size={20} aria-hidden="true" /> {t('Speak your look back')}</h2><p class="rv-sub">{t('Up to a minute; the app makes key points you confirm')}</p></div></summary>
+    <KlappZeile class="rv-h"><div><h2 id="vd-h"><Mic size={20} aria-hidden="true" /> {t('Speak your look back')}</h2><p class="rv-sub">{t('Up to a minute; the app makes key points you confirm')}</p></div></KlappZeile>
     <div class="rv-box pad">
       {#if !points}
         <textarea class="inp" rows="4" bind:value={text} maxlength={MAX_TEXT} placeholder={t('e.g. The rain jacket was too warm, the stove was never used, I missed a second rear light …')} aria-label={t('What you tell about the trip')} data-voice-text></textarea>
@@ -146,8 +147,6 @@
 </section>
 
 <style>
-  .vd summary { cursor: pointer; list-style: none; }
-  .vd summary::-webkit-details-marker { display: none; }
   .vd h2 { display: flex; align-items: center; gap: 6px; }
   textarea { width: 100%; }
   .row { margin: 6px 0; }
