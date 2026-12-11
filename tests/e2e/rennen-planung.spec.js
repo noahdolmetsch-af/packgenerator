@@ -215,12 +215,13 @@ test('Race planning: the points Training, Very long days and Night rides show wh
   // without rides the points say nothing about them
   await expect(page.locator('[data-planung-point="long"]')).toBeVisible();
   await expect(page.locator('[data-planung-seen]')).toHaveCount(0);
-  // made-up rides written straight into the database: one long ride a week ago, one late evening ride (dark in any season)
+  // made-up rides written straight into the database: one long ride a week ago, one late evening ride (dark in any season) and a home place (the dark is judged there)
   await page.evaluate(async () => {
     const db = await new Promise((res) => { const o = indexedDB.open('pack-generator'); o.onsuccess = () => res(o.result); });
     const put = (store, val) => new Promise((res) => { const p = db.transaction(store, 'readwrite').objectStore(store).put(val); p.onsuccess = () => res(); });
     const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
     const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await put('settings', { key: 'homePlace', value: { name: 'Zuhause Beispiel', lat: 47.37, lon: 8.54 } });
     await put('rides', { id: 'seen-r1', date: day(ago(7)), km: 142, movingH: 7.5, totalH: 8.5, gainM: 900, source: 'test' });
     const d = ago(14);
     const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 22, 0, 0)).toISOString();
