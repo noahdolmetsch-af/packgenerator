@@ -17,6 +17,8 @@
  *   weather days you were active when it was dry against rainy days (the weather kept on this device)
  *   often   a sport on more days this week than for many weeks («3 times tennis, as often as not since August»), every sport incl. ski tours
  *   record  the longest ride or the most climbing in one ride for many weeks
+ *   rest    sleep in the nights before training days against the nights before rest days (twelve weeks)
+ *   bed     the time you go to bed after training days against after rest days
  *   effect  sleep or HRV on the morning after a sport (gym, tennis, sauna, cold water …) against other mornings
  * A candidate needs enough data (MIN_DAYS per group, at least two long efforts, …); without it the kind is
  * listed as «noch zu wenig Daten», never guessed. score = effect (0–1) × enough data (0–1).
@@ -37,16 +39,16 @@ import { isoWeek as isoWeekKey } from '../kmbook.js';
 import { isTestTrip, isArchived } from '../testname.js';
 
 export const OBS_KEY = 'beobachtungen';
-export const KINDS = ['week', 'sleep', 'after', 'time', 'streak', 'mind', 'body', 'weather', 'often', 'record', 'effect'];
+export const KINDS = ['week', 'sleep', 'after', 'time', 'streak', 'mind', 'body', 'weather', 'often', 'record', 'effect', 'rest', 'bed'];
 /** The words of the kinds (for «Diese Art nicht mehr zeigen» and the switches). */
-export const KIND_NAMES = { week: 'Week against your usual|obs', sleep: 'Sleep after riding|obs', after: 'Days after a long tour|obs', time: 'When you ride|obs', streak: 'Streaks and gaps|obs', mind: 'Mood and meditation|obs', body: 'Body values|obs', weather: 'Weather and moving|obs', often: 'How often a sport|obs', record: 'Records|obs', effect: 'The morning after a sport|obs' };
+export const KIND_NAMES = { week: 'Week against your usual|obs', sleep: 'Sleep after riding|obs', after: 'Days after a long tour|obs', time: 'When you ride|obs', streak: 'Streaks and gaps|obs', mind: 'Mood and meditation|obs', body: 'Body values|obs', weather: 'Weather and moving|obs', often: 'How often a sport|obs', record: 'Records|obs', effect: 'The morning after a sport|obs', rest: 'Sleep before rest days|obs', bed: 'Bedtime|obs' };
 /**
  * The themes of the page «Alle Beobachtungen» (Noah «Eigene Seite» 09.12.2026): every kind sits under one theme.
  * A new kind goes into one of these lists (tests/beobachtungen.test.js checks that none is left out).
  */
 export const THEMES = [
   { key: 'sport', name: 'Sport|obs', kinds: ['week', 'often', 'record', 'streak', 'time'] },
-  { key: 'body', name: 'Body and recovery|obs', kinds: ['sleep', 'after', 'effect', 'body'] },
+  { key: 'body', name: 'Body and recovery|obs', kinds: ['sleep', 'after', 'effect', 'rest', 'bed', 'body'] },
   { key: 'mind', name: 'Mood and habits|obs', kinds: ['mind', 'weather'] },
 ];
 /** Three a week. */
@@ -170,10 +172,16 @@ export function daysOf(data = {}) {
   for (const e of data.log ?? []) if (e?.day && ring.get(e.actId) === 'move') active.add(e.day);
   const mind = new Set((data.log ?? []).filter((e) => e?.day && ring.get(e.actId) === 'mind').map((e) => e.day));
   const sleepMin = new Map();
+  const bedMin = new Map(); // the day you woke up → minutes after 18:00 you went to bed (the evening before)
   const rhr = new Map();
   for (const h of data.health ?? []) {
     if (!h?.date) continue;
     if (Number.isFinite(h.sleep?.asleepMin) && h.sleep.asleepMin > 0) sleepMin.set(h.date, h.sleep.asleepMin);
+    const bed = /^(\d{1,2}):(\d{2})$/.exec(h.sleep?.start ?? '');
+    if (bed && Number.isFinite(h.sleep?.asleepMin) && h.sleep.asleepMin > 0) {
+      const m = Number(bed[1]) * 60 + Number(bed[2]);
+      bedMin.set(h.date, (m < 12 * 60 ? m + 24 * 60 : m) - 18 * 60);
+    }
     if (Number.isFinite(h.restingHr) && h.restingHr > 0) rhr.set(h.date, h.restingHr);
   }
   // every sport by the days it was done (a day counts once, however many sources know it: no double count)
@@ -205,7 +213,7 @@ export function daysOf(data = {}) {
     const h = new Date(r.startAt);
     if (!Number.isNaN(h.getTime())) times.push({ day: String(r.date).slice(0, 10), hour: h.getHours() });
   }
-  return { active, ride, long, minutes, sports, sportName, sportRing, bikeActs, hrv, mind, health: data.health ?? [], weather: data.weather ?? {}, sleepMin, sleepFelt: dayValues(vals, SLEEP_Q), rhr, mood: dayValues(vals, MOOD_Q), times };
+  return { active, ride, long, minutes, sports, sportName, sportRing, bedMin, bikeActs, hrv, mind, health: data.health ?? [], weather: data.weather ?? {}, sleepMin, sleepFelt: dayValues(vals, SLEEP_Q), rhr, mood: dayValues(vals, MOOD_Q), times };
 }
 
 /** The days from `from` to `to` (both included). */
@@ -594,6 +602,49 @@ function effectObs(days, from, to) {
   };
 }
 
+/** rest: sleep in the nights before training days against the nights before rest days (the night counts to the day you wake up). */
+function restObs(days, from, to) {
+  const yes = [];
+  const no = [];
+  for (const d of span(from, to)) {
+    const v = days.sleepMin.get(d);
+    if (!Number.isFinite(v)) continue;
+    (days.active.has(d) ? yes : no).push(v);
+  }
+  const c = compare(yes, no, 6);
+  if (!c.ok) return { kind: 'rest', few: true };
+  if (Math.abs(c.diff) < 20 || Math.abs(c.d) < 0.4) return null;
+  return {
+    kind: 'rest',
+    key: `rest-${c.diff > 0 ? 'more' : 'less'}`,
+    vars: { a: c.a, b: c.b, diff: Math.abs(c.diff), na: c.na, nb: c.nb },
+    score: clamp01(Math.abs(c.d)) * enough(Math.min(c.na, c.nb), 12),
+    chart: { type: 'two', unit: 'min', a: { l: { en: 'Before training days|obs' }, v: c.a, n: c.na }, b: { l: { en: 'Before rest days|obs' }, v: c.b, n: c.nb } },
+  };
+}
+
+/** bed: the time you go to bed after a training day against after a rest day. */
+function bedObs(days, from, to) {
+  const yes = [];
+  const no = [];
+  for (const d of span(from, shiftDay(to, -1))) {
+    const v = days.bedMin.get(shiftDay(d, 1)); // the night that starts on day d
+    if (!Number.isFinite(v)) continue;
+    (days.active.has(d) ? yes : no).push(v);
+  }
+  const c = compare(yes, no, 6);
+  if (!c.ok) return { kind: 'bed', few: true };
+  if (Math.abs(c.diff) < 20 || Math.abs(c.d) < 0.4) return null;
+  const clock = (m) => (Math.round(m) + 18 * 60) % (24 * 60);
+  return {
+    kind: 'bed',
+    key: `bed-${c.diff < 0 ? 'earlier' : 'later'}`,
+    vars: { a: clock(c.a), b: clock(c.b), diff: Math.abs(c.diff), na: c.na, nb: c.nb },
+    score: clamp01(Math.abs(c.d)) * enough(Math.min(c.na, c.nb), 12),
+    chart: { type: 'two', unit: 'clock', a: { l: { en: 'After training days|obs' }, v: clock(c.a), n: c.na }, b: { l: { en: 'After rest days|obs' }, v: clock(c.b), n: c.nb } },
+  };
+}
+
 /**
  * Every candidate of a week (Monday), with the data up to asOf (its Sunday, or today when earlier):
  * → { list: [obs, sorted by score], few: [kind …] (not enough data yet) }. offKinds are left out.
@@ -602,7 +653,7 @@ export function candidates(data, monday, asOf, { offKinds = [] } = {}) {
   const end = asOf < shiftDay(monday, 6) ? asOf : shiftDay(monday, 6);
   const from = shiftDay(end, -(WINDOW_DAYS - 1));
   const days = daysOf(data);
-  const all = [weekObs(data, days, monday, end), sleepObs(days, from, end), afterObs(days, from, end), timeObs(days, from, end), streakObs(days, monday, end), mindObs(days, from, end), bodyObs(days, monday, end), weatherObs(days, from, end), oftenObs(days, monday, end), recordObs(days, monday, end), effectObs(days, from, end)].filter(Boolean).filter((o) => !offKinds.includes(o.kind));
+  const all = [weekObs(data, days, monday, end), sleepObs(days, from, end), afterObs(days, from, end), timeObs(days, from, end), streakObs(days, monday, end), mindObs(days, from, end), bodyObs(days, monday, end), weatherObs(days, from, end), oftenObs(days, monday, end), recordObs(days, monday, end), effectObs(days, from, end), restObs(days, from, end), bedObs(days, from, end)].filter(Boolean).filter((o) => !offKinds.includes(o.kind));
   return { list: all.filter((o) => !o.few && o.score > 0).sort((a, b) => b.score - a.score), few: all.filter((o) => o.few).map((o) => o.kind) };
 }
 

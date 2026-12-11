@@ -86,6 +86,16 @@ function sportRows() {
   return { activities, healthDays, flowActs: [tennis, gym], flowLog };
 }
 
+/** Body for «Alle Beobachtungen»: longer sleep when the day itself is a training day, and later to bed after a training day. */
+function bodyRows() {
+  const { activities, healthDays } = weekRows();
+  const trained = new Set(activities.map((a) => a.day));
+  for (const h of healthDays) {
+    h.sleep = { asleepMin: trained.has(h.date) ? 495 + (h.date.endsWith('5') ? 5 : 0) : 430 + (h.date.endsWith('3') ? 6 : 0), start: trained.has(addDays(h.date, -1)) ? '23:50' : '22:35' };
+  }
+  return { activities, healthDays };
+}
+
 async function open(page, context, at) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
@@ -246,6 +256,21 @@ test('Alle Beobachtungen: sports (how often, records, the morning after a sport)
   await shot(page, info, 'alle-beobachtungen-sport');
   await main.locator('[data-oa-detail="effect"]').click();
   await expect(main.locator('[data-od="effect"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Alle Beobachtungen: body (sleep before training days, bedtime after them)', async ({ page, context }, info) => {
+  const errors = await open(page, context, `${TODAY}T09:00:00+02:00`);
+  await put(page, bodyRows());
+  await page.goto('./#/flow/review/alle?w=2026-10-12');
+  await page.reload();
+  const main = page.locator('main');
+  await expect(main.locator('[data-oa="rest"]')).toBeVisible();
+  await expect(main.locator('[data-oa="bed"]')).toContainText('23:50');
+  await fits(page, 'Alle Beobachtungen Körper');
+  await shot(page, info, 'alle-beobachtungen-koerper');
+  await main.locator('[data-oa-detail="bed"]').click();
+  await expect(main.locator('[data-od="bed"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
