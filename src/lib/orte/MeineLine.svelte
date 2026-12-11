@@ -25,7 +25,7 @@
   {#if mine}
     <span class="mine" data-mine-line={place.id}>
       {#if mine.thumb === 'up'}<ThumbsUp size={14} aria-hidden="true" />{t('You liked it here.|mine')}{:else if mine.thumb === 'down'}<ThumbsDown size={14} aria-hidden="true" />{t('You would not stop here again.|mine')}{/if}
-      {#if mine.note} <i>«{mine.note}»</i>{/if}
+      {#if mine.note}{' '}<i>«{mine.note}»</i>{/if}
     </span>
   {/if}
 {:else}
@@ -45,7 +45,7 @@
   span.mine { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: flex-start; }
   span.mine :global(svg) { flex: none; margin-top: 2px; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
   .chip.up[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
   .chip.down[aria-pressed='true'] { background: var(--paper); color: var(--warn); border-color: var(--warn); }
   .note { min-height: var(--tap); padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
