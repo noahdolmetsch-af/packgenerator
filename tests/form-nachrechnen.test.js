@@ -1,7 +1,7 @@
 // Bereich: Auswerten und Analyse
 // «Selber nachrechnen» (Noah 07.12.2026): the steps shown add up to the numbers of «Form und Erholung».
 import { describe, it, expect } from 'vitest';
-import { explainDay, pickDays, defaultDay, step } from '../src/lib/flow/form/nachrechnen.js';
+import { explainDay, pickDays, defaultDay, step, trySpans, cleanSpan, DEFAULT_SPANS, SPAN_MIN, SPAN_MAX } from '../src/lib/flow/form/nachrechnen.js';
 import { dayLoads, formSeries, K_FIT, K_FAT } from '../src/lib/form.js';
 
 const OPTS = { ftp: 235, rest: 55, max: 179 };
@@ -62,5 +62,42 @@ describe('days to pick', () => {
     expect(days.at(-1)).toBe('2026-11-24');
     expect(defaultDay(ACTS, OPTS, days)).toBe('2026-12-06');
     expect(defaultDay([], OPTS, days)).toBe('2026-12-07');
+  });
+});
+
+describe('time spans to try', () => {
+  const loads = dayLoads(ACTS, OPTS);
+
+  it('formSeries without spans, or with 42 and 7, is the series of the app', () => {
+    const a = formSeries(loads, '2026-11-20', '2026-12-07');
+    expect(formSeries(loads, '2026-11-20', '2026-12-07', 120, null)).toEqual(a);
+    expect(formSeries(loads, '2026-11-20', '2026-12-07', 120, { fit: 42, fat: 7 })).toEqual(a);
+  });
+
+  it('the default spans give two equal columns, seven days ending on the chosen day', () => {
+    const rows = trySpans(ACTS, OPTS, '2026-12-07', DEFAULT_SPANS);
+    expect(rows).toHaveLength(7);
+    expect(rows[0].day).toBe('2026-12-01');
+    expect(rows.at(-1).day).toBe('2026-12-07');
+    for (const r of rows) expect(r.own).toBe(r.standard);
+  });
+
+  it('a short fatigue span reacts faster both ways: higher the day after a hard day, lower after a week of rest', () => {
+    const one = new Map([['2026-12-01', 100]]);
+    const std = formSeries(one, '2026-12-02', '2026-12-08');
+    const short = formSeries(one, '2026-12-02', '2026-12-08', 120, { fit: 42, fat: 3 });
+    expect(short[0].fat).toBeGreaterThan(std[0].fat); // 2 December, the day after
+    expect(short.at(-1).fat).toBeLessThan(std.at(-1).fat); // 8 December, a week later
+    expect(short.at(-1).fit).toBe(std.at(-1).fit); // the fitness span did not change
+  });
+
+  it('cleanSpan: whole days between the limits, anything else falls back to the default', () => {
+    expect(cleanSpan('28', 42)).toBe(28);
+    expect(cleanSpan(1, 42)).toBe(SPAN_MIN);
+    expect(cleanSpan(999, 42)).toBe(SPAN_MAX);
+    expect(cleanSpan('', 42)).toBe(42);
+    expect(cleanSpan('abc', 7)).toBe(7);
+    expect(cleanSpan(null, 7)).toBe(7);
+    expect(cleanSpan(10.6, 7)).toBe(11);
   });
 });

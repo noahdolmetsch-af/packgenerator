@@ -7,6 +7,7 @@
   import { dayLoads } from '../../form.js';
   import { addDays } from '../../health.js';
   import { pickDays, defaultDay, explainDay } from './nachrechnen.js';
+  import FormZeitspannen from './FormZeitspannen.svelte';
   import { t, num, locale } from '../../i18n.svelte.js';
 
   let { f, today } = $props();
@@ -71,6 +72,7 @@
         <span class="w" data-nr-shown>{t('The page shows it in whole numbers: form {form} = fitness {fit} − fatigue {fat}. Below 0 you are more tired than fit, above 0 fresh.|nr', { form: signed(x.shown.form), fit: num(x.shown.fit), fat: num(x.shown.fat) })}</span>
       </li>
     </ol>
+    <FormZeitspannen {acts} opts={f.opts} {day} />
   {:else}
     <p class="w" data-nr-empty>{t('This comes with your first activities from Strava: it needs your load to start from.|nr')}</p>
   {/if}
