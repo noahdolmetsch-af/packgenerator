@@ -7,6 +7,8 @@ PR folgt · 07.12.2026 · Auftrag: better-interface-Fund B-01 (Probelauf 07.12.2
 - **Überall eingesetzt, wo der Pfeil fehlte:** 111 Zeilen in 78 Dateien, zum Beispiel «Kommt später, wenn es passt» (Baustein `ErscheintWenn`, auf Packen, Touren, Training, Velos), «Passt hier», «Filter» (Woche), «Warum? Wie gerechnet» (Auswerten › Fragen), «Was zählt wofür?» (Aktiv), «So funktionieren Meilensteine», die Fragen unter Velos › Pflege, «Ozon und Pollen». Gemessen am Handy ohne Daten: 97 Zeilen ohne Pfeil auf 23 Adressen, danach 0.
 - **Neuer Wächter** `tests/e2e/klappzeilen-waechter.spec.js`: öffnet jede Adresse der App-Karte auf Handy und Computer und wird rot, wenn eine zugeklappte Zeile weder Pfeil noch Symbol noch Marke des Browsers hat. Die Liste `KLAPP_OFFEN` ist leer und darf nur kürzer werden.
 
+- **Eine Zeile in «Was ist neu» repariert** (Werkstattbesuch im Velo-Countdown, `service-werkstattbesuch.js`): sie versprach ein Leuchten auf der Liste der Rennen, das Element steht aber erst auf der Seite eines Rennens. Weil dieser PR viele Dateien berührt, prüft die Ausprobier-Prüfung die 200 neuesten Zeilen und fand die Lücke. Wie bei PR 2292 sagt die Zeile jetzt mit `where:`, wo man sie findet; kein Test gelockert.
+
 ## Was fällt weg oder rutscht tiefer
 - Die einzelnen Schrift-Eigenheiten dieser Zeilen (fett, klein, grau je nach Seite) fallen weg: alle sind jetzt gleich (mittel, Schrift der Umgebung). Die Zählzahlen («· 4») stehen hinter dem Text.
 - Tote Stil-Regeln für `summary` in den umgebauten Dateien sind entfernt.
