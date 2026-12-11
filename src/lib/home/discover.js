@@ -43,6 +43,21 @@ export function pickDiscover({ moment, today, used = new Set(), notForMe = {}, r
 }
 
 /**
+ * «Noch nie probiert» (Noah 05.12.2026 «1-5a, 4b»): the functions you never opened, from the WHOLE app. The ones that fit your moment come
+ * first (the favourites in front of both groups), each group in the day's rotation, so a day picks the same one all day. Not used,
+ * not «Not for me», not put off today. The tile shows the first and «Andere» the next, nothing is remembered. Pure.
+ */
+export function unusedList({ moment, today, used = new Set(), notForMe = {}, rec = discoverOf(null) } = {}) {
+  if (rec.off) return [];
+  const open = FEATURES.filter((f) => !used.has(f.id) && !notForMe[f.id] && !(rec.later[f.id] && rec.later[f.id] >= today));
+  const seed = hash(`${today}|${moment}`);
+  const rot = (list) => (list.length ? list.map((_, i) => list[(seed % list.length + i) % list.length]) : []);
+  const fav = open.filter((f) => FAVORITE_FEATURES.includes(f.id));
+  const rest = open.filter((f) => !FAVORITE_FEATURES.includes(f.id));
+  return [...rot(fav), ...rot(rest.filter((f) => momentOfFeature(f.id) === moment)), ...rot(rest.filter((f) => momentOfFeature(f.id) !== moment))];
+}
+
+/**
  * «Heute entdecken» (Noah 23.11.2026 «1a 2b 3a 4a 5a»): up to n functions for the moment, the day's pick first, then the
  * next ones in the same order. Same rules as pickDiscover (never used, not «Not for me», not put off today).
  */

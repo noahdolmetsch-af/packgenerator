@@ -320,3 +320,32 @@ describe('sports: how often, records, the morning after (Noah «3a» 09.12.2026)
     expect(candidates({ ...base(), log: [] }, MON, SUN).few).toContain('often');
   });
 });
+
+describe('body: sleep before rest days, bedtime after training days (Noah «2a» 09.12.2026)', () => {
+  const nights = (f) => {
+    const health = [];
+    for (let d = shiftDay(SUN, -90); d <= SUN; d = shiftDay(d, 1)) health.push({ date: d, restingHr: 52, steps: 8000, sleep: f(d) });
+    return health;
+  };
+  const actDays = new Set(sample().acts.map((a) => a.day));
+  const trained = (d) => actDays.has(d); // d = the day you wake up; the night before it belongs to d−1
+  const after = (d) => actDays.has(shiftDay(d, -1)); // the night after a training day
+  it('rest: after training days you sleep 55 minutes longer → «rest-more»; a small difference says nothing', () => {
+    const data = { ...sample(), health: nights((d) => ({ asleepMin: trained(d) ? 475 + (d.endsWith('5') ? 4 : 0) : 420 + (d.endsWith('3') ? 6 : 0) })) };
+    const o = candidates(data, MON, SUN).list.find((x) => x.kind === 'rest');
+    expect(o?.key).toBe('rest-more');
+    expect(o?.vars.diff).toBeGreaterThanOrEqual(45);
+    expect(o?.chart).toMatchObject({ type: 'two', unit: 'min' });
+    const flat = { ...sample(), health: nights((d) => ({ asleepMin: 450 + (d.endsWith('3') ? 6 : 0) })) };
+    expect(candidates(flat, MON, SUN).list.some((x) => x.kind === 'rest')).toBe(false);
+  });
+  it('bed: later to bed after training days → «bed-later» with clock times; no start time → too little data', () => {
+    const data = { ...sample(), health: nights((d) => ({ asleepMin: 450, start: after(d) ? '23:40' : '22:20' })) };
+    const o = candidates(data, MON, SUN).list.find((x) => x.kind === 'bed');
+    expect(o?.key).toBe('bed-later');
+    expect(o?.vars.a).toBeGreaterThan(o?.vars.b);
+    expect(o?.chart.unit).toBe('clock');
+    const none = candidates({ ...sample(), health: nights(() => ({ asleepMin: 450 })) }, MON, SUN);
+    expect(none.few).toContain('bed');
+  });
+});
