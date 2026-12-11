@@ -1,6 +1,6 @@
 # Reparatur: zwei «Was ist neu»-Zeilen leuchten nicht mehr ins Leere
 
-PR #(folgt) · 11.12.2026 · Auftrag: Koordinator (Haupt-Prüfung rot)
+PR #2292 · 11.12.2026 · Auftrag: Koordinator (Haupt-Prüfung rot)
 
 ## Was ist neu
 - Die Zeile «Alle Beobachtungen» und die Zeile «Gelöscht, Verlauf behalten» in «Was ist neu» wiesen auf eine Stelle, die erst mit Daten sichtbar wird (ein Link am Ende einer langen Karte, eine Liste nur bei gelöschten Sportarten mit Haken). Das Ausprobier-Prüfstück fand dort nichts zum Aufleuchten und wurde rot. Beide Zeilen sagen jetzt in einem Satz, wo man sie findet («Neu hier»-Hinweis), statt ein Leuchten zu versprechen.
