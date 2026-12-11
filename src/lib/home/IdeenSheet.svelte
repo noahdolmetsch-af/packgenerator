@@ -55,7 +55,7 @@
   <p class="map" data-ideas-map>{t('Never opened: {n} of {total}.', { n: Math.max(0, total - tried), total })} <a href="#/me/karte" onclick={() => dialog.close()}>{t('See the map of the app')}</a></p>
   <label class="ids-sw">
     <input type="checkbox" role="switch" checked={!off} onchange={(e) => onoff(!e.currentTarget.checked)} data-ideas-switch />
-    <span>{t('Show «Discover today» under the chips')}</span>
+    <span>{t('Show «Never tried» under the chips')}</span>
   </label>
 
   <div class="vd-foot">
