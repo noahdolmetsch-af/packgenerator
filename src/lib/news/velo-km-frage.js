@@ -4,7 +4,7 @@ export default {
   lead: 'After you tick a ride by hand, a free question asks which bike and how far. The km go into the ride ledger.',
   points: [
     { text: 'On the page «Done», a ride ticked by hand asks (freely) for the bike and the kilometers; the km count for that bike', go: { href: '#/flow/geschafft', steps: [{ sel: '[data-geschafft]' }] } },
-    { text: '«Take back» removes the km again, also when you take the whole tick back' },
+    { text: '«Take back» removes the km again, also when you take the whole tick back', go: { href: '#/flow/geschafft', where: 'On the page «Done», under «How was it?», the row «Take back».' } },
   ],
   small: [],
   test: [
@@ -15,6 +15,7 @@ export default {
   since: [],
   ohneBild: 'The row sits on the page after a tick; see the pictures of the pull request (390 and 1440 wide).',
   de: {
+    'On the page «Done», under «How was it?», the row «Take back».': 'Auf der Seite «Geschafft», unter «Wie war es?», die Zeile «Zurücknehmen».',
     'Which bike, how many km?': 'Welches Velo, wie viele Kilometer?',
     'After you tick a ride by hand, a free question asks which bike and how far. The km go into the ride ledger.': 'Nach dem Abhaken einer Fahrt von Hand fragt die App freiwillig, welches Velo und wie weit. Die Kilometer kommen ins Fahrten-Buch.',
     'On the page «Done», a ride ticked by hand asks (freely) for the bike and the kilometers; the km count for that bike': 'Auf der Seite «Geschafft» fragt eine von Hand abgehakte Fahrt (freiwillig) nach Velo und Kilometern; die Kilometer zählen für dieses Velo',
