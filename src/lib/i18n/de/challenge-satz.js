@@ -2,6 +2,7 @@
 export default {
   'A challenge in one sentence': 'Eine Challenge in einem Satz',
   'Your sentence': 'Dein Satz',
+  'Nothing is running. Start one, for example stretching for 10 minutes, 8000 steps or 8 glasses of water.': 'Nichts läuft. Starte eine, zum Beispiel jeden Tag 10 Minuten Dehnen, 8000 Schritte oder 8 Gläser Wasser.',
   'For example 5 × gym in December': 'Zum Beispiel 5 × Gym im Dezember',
   'I need a number, for example «5 ×», then the sport and when.': 'Ich brauche eine Zahl, zum Beispiel «5 ×», dann die Sportart und wann.',
   '{n} × {sport}': '{n} × {sport}',
