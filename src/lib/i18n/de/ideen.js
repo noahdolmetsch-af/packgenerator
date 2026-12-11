@@ -1,6 +1,8 @@
 /** «Heute entdecken» (Noah 23.11.2026 «1a 2b 3a 4a 5a»): die Zeile unter den Chips auf Heute und das Fenster «Mehr Ideen» (IdeenZeile.svelte, IdeenSheet.svelte). */
 export default {
-  'Discover today': 'Heute entdecken',
+  'Never tried|ideas': 'Noch nie probiert',
+  'Another one|ideas': 'Andere',
+  'You never opened it.': 'Du hast es noch nie geöffnet.',
   'More ideas': 'Mehr Ideen',
   'Your next star: {left} to go': 'Dein nächster Stern: noch {left}',
   'Almost there: {value} of {target}.': 'Fast geschafft: {value} von {target}.',
@@ -21,15 +23,14 @@ export default {
   'No more ideas for today. Tomorrow there are new ones.': 'Für heute gibt es keine Ideen mehr. Morgen kommen neue.',
   'Never opened: {n} of {total}.': 'Noch nie geöffnet: {n} von {total}.',
   'See the map of the app': 'Karte der App ansehen',
-  'Show «Discover today» under the chips': 'Zeile «Heute entdecken» unter den Chips zeigen',
-  'One idea a day stands in a row under the chips: «Discover today».': 'Eine Idee pro Tag steht als Zeile unter den Chips: «Heute entdecken».',
+  'Show «Never tried» under the chips': 'Kachel «Noch nie probiert» unter den Chips zeigen',
+  'One idea a day stands in a row under the chips: «Never tried».': 'Eine Idee pro Tag steht als Kachel unter den Chips: «Noch nie probiert».',
   // Katalog, «So geht's» und Handbuch (src/lib/featreg/heute-entdecken.js)
-  'One idea a day in a row under the chips on Today, always with its «Why»: a star that is almost there, the debrief of the tour you just came back from, the tour suggestions, what the app learned from your debriefs, what is new, or a function you never opened. «More ideas» shows three; «Later» and «Not for me» come with Undo, and a switch takes the row away.': 'Eine Idee pro Tag in einer Zeile unter den Chips auf Heute, immer mit ihrem «Warum»: ein Stern, der fast da ist, der Rückblick der Tour, von der du gerade zurück bist, die Tourenvorschläge, was die App aus deinen Rückblicken gelernt hat, was neu ist oder eine Funktion, die du noch nie geöffnet hast. «Mehr Ideen» zeigt drei; «Später» und «Nicht für mich» gehen mit Rückgängig, und ein Schalter nimmt die Zeile weg.',
-  'Open Today and look under the chips: the row «Discover today».': 'Öffne Heute und schau unter die Chips: die Zeile «Heute entdecken».',
-  'Tap «Look at it» to go there, or «More ideas» for three.': 'Tippe auf «Ansehen», um hinzugehen, oder auf «Mehr Ideen» für drei.',
-  'Tap «Look at it» to go there, or «More ideas» for three ideas.': 'Tippe auf «Ansehen», um hinzugehen, oder auf «Mehr Ideen» für drei Ideen.',
+  'One function a day that you never opened, as a tile under the chips on Today, always with its «Why». «Another one» shows the next one at once. «More ideas» holds the rest: a star that is almost there, the debrief of the tour you just came back from, what the app learned from your debriefs and what is new. «Later» and «Not for me» come with Undo, and a switch takes the tile away.': 'Eine Funktion pro Tag, die du noch nie geöffnet hast, als Kachel unter den Chips auf Heute, immer mit ihrem «Warum». «Andere» zeigt gleich die nächste. «Mehr Ideen» hält den Rest: ein Stern, der fast da ist, der Rückblick der Tour, von der du gerade zurück bist, was die App aus deinen Rückblicken gelernt hat und was neu ist. «Später» und «Nicht für mich» gehen mit Rückgängig, und ein Schalter nimmt die Kachel weg.',
+  'Open Today and look under the chips: the tile «Never tried».': 'Öffne Heute und schau unter die Chips: die Kachel «Noch nie probiert».',
+  'Tap «Look at it» to go there, «Another one» for the next, or «More ideas».': 'Tippe auf «Ansehen», um hinzugehen, auf «Andere» für die nächste oder auf «Mehr Ideen».',
   'Tap × (back tomorrow) or «Not for me» (never again); both come with Undo.': 'Tippe auf × (morgen wieder) oder «Nicht für mich» (nie wieder); beides geht mit Rückgängig.',
   'Example: «Tour suggestions · You keep 3 dreams but never opened the tour suggestions.»': 'Beispiel: «Tourenvorschläge · Du sammelst 3 Träume, hast die Tourenvorschläge aber noch nie geöffnet.»',
-  'Tap «Later» or «Not for me» if it is not for you; a switch takes the row away.': 'Tippe auf «Später» oder «Nicht für mich»; ein Schalter nimmt die Zeile weg.',
-  'Open Today: under the chips the row «Discover today» says one idea and why.': 'Öffne Heute: unter den Chips nennt «Heute entdecken» eine Idee und warum.',
+  'Tap «Later» or «Not for me» if it is not for you; a switch takes the tile away.': 'Tippe auf «Später» oder «Nicht für mich»; ein Schalter nimmt die Kachel weg.',
+  'Open Today: under the chips the tile «Never tried» says one function you never opened, and why.': 'Öffne Heute: unter den Chips nennt «Noch nie probiert» eine Funktion, die du noch nie geöffnet hast, und warum.',
 };
