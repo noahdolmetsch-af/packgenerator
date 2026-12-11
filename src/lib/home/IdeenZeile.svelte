@@ -11,7 +11,7 @@
   import { Sparkles } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn } from '../i18n.svelte.js';
-  import { momentOf } from '../moment.js';
+  import { momentOf, momentOfFeature } from '../moment.js';
   import { FEATURES } from '../features.js';
   import { DREAMS_KEY, storeOf } from '../dreams.js';
   import { featureData, usedOf } from '../know/featureData.js';
@@ -24,7 +24,7 @@
   import { msName, val } from '../flow/hobby/words.js';
   import { nextStars, readNextStars } from './nextstars.js';
   import { DISCOVER_KEY, discoverOf, putOff, bringBack } from './discover.js';
-  import { IDEAS_KEY, TOUR_FEATURE, TOUR_HREF, LEARNED_HREF, ideasRecOf, ideasOf, learnedOf, setNot, unsetNot, setLast } from './ideen.js';
+  import { IDEAS_KEY, TOUR_FEATURE, TOUR_HREF, LEARNED_HREF, ideasRecOf, ideasOf, tileList, learnedOf, setNot, unsetNot, setLast } from './ideen.js';
   import { tabHref } from '../tabs.js';
   import { momentName } from './momentcard.js';
   import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
@@ -70,7 +70,10 @@
   const back = $derived(now.key === 'zurueck' && now.trip ? { id: now.trip.id, tripTitle: now.trip.title ?? '', href: tabHref('debrief', now.trip) } : null);
   const learned = $derived(d ? learnedOf(d.learnings, today) : null);
   const ideas = $derived(d ? ideasOf({ moment: now.key, today, used, notForMe, rec, ir, star, dreams, news, back, learned }) : []);
-  const idea = $derived(ideas[0] ?? null);
+  // the tile shows only what you never opened; «Andere» steps to the next one and forgets it on a reload (Noah 05.12.2026 «1-5a, 4b»)
+  const tile = $derived(tileList(ideas, ir, today));
+  let skip = $state(0);
+  const idea = $derived(tile.length ? tile[skip % tile.length] : null);
   const total = FEATURES.length;
   const tried = $derived(used.size);
 
@@ -116,13 +119,15 @@
     if (x.kind === 'new') {
       return { title: x.title ? t(x.title) : t('New in the app'), text: x.text ? t(x.text) : '', why: t('New in {v}.', { v: shortVersion(x.version) }), href: NEWS_HREF, label: t('Look at it') };
     }
-    return { title: t(x.feature.title), text: t(x.feature.text), why: t('Fits {moment} and you never opened it.', { moment: t(momentName(now.key)) }), feature: x.feature, label: t('Try it') };
+    const fits = momentOfFeature(x.feature.id) === now.key;
+    return { title: t(x.feature.title), text: t(x.feature.text), why: fits ? t('Fits {moment} and you never opened it.', { moment: t(momentName(now.key)) }) : t('You never opened it.'), feature: x.feature, label: t('Try it') };
   }
   const w = $derived(idea ? words(idea) : null);
 
-  // the day's first idea is remembered, so tomorrow another one comes first
+  // the day's first idea is remembered, so tomorrow another one comes first (the first of the tile, not the one «Andere» stepped to)
   $effect(() => {
-    if (idea && ir.last?.id !== idea.id && ir.last?.day !== today) db.settings.put({ key: IDEAS_KEY, value: setLast(ir, today, idea.id) });
+    const first = tile[0];
+    if (first && ir.last?.id !== first.id && ir.last?.day !== today) db.settings.put({ key: IDEAS_KEY, value: setLast(ir, today, first.id) });
   });
 
   const view = (x) => (x.kind === 'content' ? goFeature(tourF) : x.kind === 'feature' ? goFeature(x.feature) : (location.hash = words(x).href));
@@ -158,12 +163,13 @@
 {#if idea && w && !isAway(nj.rec, 'entdecken', today)}
   <section class="ir" aria-labelledby="ir-h" data-ideas-row data-idea={idea.id}>
     <div class="m">
-      <h2 id="ir-h" class="k"><Sparkles size={14} aria-hidden="true" />{t('Discover today')}</h2>
+      <h2 id="ir-h" class="k"><Sparkles size={14} aria-hidden="true" />{t('Never tried|ideas')}</h2>
       <p class="x"><b>{w.title}</b></p>
       {#if w.text}<p class="tx">{w.text}</p>{/if}
       <p class="why" data-idea-why>{w.why}</p>
       <p class="acts">
         <button type="button" class="btn sm hi" onclick={() => view(idea)} data-idea-go>{w.label}</button>
+        {#if tile.length > 1}<button type="button" class="btn btn-link" onclick={() => skip++} data-idea-other>{t('Another one|ideas')}</button>{/if}
         <button type="button" class="btn btn-link" onclick={openMore} data-ideas-more>{t('More ideas')}</button>
         <NichtJetzt id="entdecken" {today} />
       </p>
