@@ -3,7 +3,7 @@ export default {
   title: 'All observations of a week',
   lead: 'A new page shows everything your data says about a week, by theme.',
   points: [
-    { text: 'At the end of «Observations of the week» tap «All observations»: sport, body and recovery, mood and habits, each with its numbers', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-obs-all]' }] } },
+    { text: 'At the end of «Observations of the week» tap «All observations»: sport, body and recovery, mood and habits, each with its numbers', go: { href: '#/auswerten/woche', where: 'Auswerten › Week, at the end of the card «Observations of the week», the link «All observations».' } },
   ],
   small: [{ box: 'new', text: '«All numbers behind it» also opens an observation that is not among the three' }],
   test: [
@@ -14,6 +14,7 @@ export default {
   ohneBild: 'The link sits at the end of a long card whose place depends on the data of the week; the pictures of the pull request show the card and the page.',
   de: {
     'The link sits at the end of a long card whose place depends on the data of the week; the pictures of the pull request show the card and the page.': 'Der Link steht am Ende einer langen Karte, deren Platz von den Daten der Woche abhängt; die Bilder des Pull Requests zeigen Karte und Seite.',
+    'Auswerten › Week, at the end of the card «Observations of the week», the link «All observations».': 'Auswerten › Woche, am Ende der Karte «Beobachtungen der Woche» der Link «Alle Beobachtungen».',
     'All observations of a week': 'Alle Beobachtungen einer Woche',
     'A new page shows everything your data says about a week, by theme.': 'Eine neue Seite zeigt alles, was deine Daten über eine Woche sagen, nach Thema.',
     'At the end of «Observations of the week» tap «All observations»: sport, body and recovery, mood and habits, each with its numbers': 'Tippe am Ende von «Beobachtungen der Woche» auf «Alle Beobachtungen»: Sport, Körper und Erholung, Stimmung und Gewohnheiten, jede mit ihren Zahlen',
