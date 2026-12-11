@@ -55,11 +55,12 @@
   import { answerLine } from '../lib/flow/form/words.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
   import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays } from '../lib/vorschlaege/wetter.js';
+  import { SAVE_KEY, savedOf, toggleSaved, savedTours, byWindow, windowOf } from '../lib/vorschlaege/merkliste.js';
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -228,6 +229,7 @@
   const paceQ = liveQuery(async () => (await db.settings.get(PACE_KEY))?.value ?? null);
   const homeQ = liveQuery(async () => (await db.settings.get(HOME_PLACE))?.value ?? null);
   const hideQ = liveQuery(async () => (await db.settings.get(HIDE_KEY))?.value ?? null);
+  const saveQ = liveQuery(async () => (await db.settings.get(SAVE_KEY))?.value ?? null); // «Merkliste»: the tours kept with the star
   const dreamsQ = liveQuery(() => db.settings.get(DREAMS_KEY));
   const ridesQ = liveQuery(async () => {
     const [activities, rides, tracks] = await Promise.all([db.activities ? db.activities.toArray() : [], db.rides.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : []]);
@@ -300,6 +302,10 @@
   const pace = $derived(paceOf($paceQ));
   const home = $derived($homeQ?.lat != null ? $homeQ : null);
   const hidden = $derived(Array.isArray($hideQ?.hidden) ? $hideQ.hidden : []);
+  const saved = $derived(savedOf($saveQ));
+  const isSaved = (tour) => saved.includes(tour.id);
+  const toggleSave = (tour) => db.settings.put({ key: SAVE_KEY, value: { saved: toggleSaved(saved, tour.id) } });
+  let onlySaved = $state(false); // «Kept»: the list of the saved tours, best weather window first; starts switched off and is not kept
   const grid = $derived($ridesQ ? gridOf(heatLines({ ...$ridesQ, today }).filter((l) => l.kind === 'bike').map((l) => l.pts)) : null);
 
   async function setHidden(list) {
@@ -318,7 +324,7 @@
     });
 
   // ---- the lists
-  const shownRaw = $derived(tours ? filterTours(tours, { regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, hidden, pace, ok: okFn }) : []);
+  const shownRaw = $derived(tours ? (onlySaved ? byWindow(savedTours(tours, saved, hidden), wx, today) : filterTours(tours, { regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, hidden, pace, ok: okFn })) : []);
   const byWeather = $derived(flt.wday && wx ? sortByWeather(shownRaw, wx, flt.wday, today) : shownRaw);
   const byNeu = $derived(flt.neu === 'sort' && shareMap ? neuSort(byWeather, (x) => shareMap.get(x.id) ?? null) : byWeather);
   const shown = $derived(sortKey === 'default' ? byNeu : sortTours(byNeu, sortKey, { home, mode: flt.mode, pace, win, level, shareOf: (x) => shareMap?.get(x.id) ?? null }));
@@ -549,6 +555,7 @@
   $effect(() => {
     JSON.stringify($state.snapshot(flt));
     onlyToday;
+    onlySaved;
     more = 0;
   });
   const limit = $derived(PAGE * (more + 1));
@@ -582,6 +589,7 @@
     if (flt.maxAway !== null) parts.push(t('Up to {km} km from home', { km: flt.maxAway }));
     if (flt.maxTravel !== null) parts.push(t('Up to {h} h', { h: flt.maxTravel / 60 }));
     if (flt.maxHours !== null) parts.push(t('Up to {h} h', { h: flt.maxHours }));
+    if (onlySaved) parts.push(t('Kept list|vs'));
     if (onlyToday) parts.push(t('Doable today'));
     if (flt.wday) parts.push(t(WX_DAY[flt.wday]));
     if (flt.neu) parts.push(t(NEU_NAME[flt.neu]));
@@ -771,6 +779,7 @@
 
     <div class="acts">
       {#if !phone.matches}<button type="button" class="btn hi" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={16} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
+      <button type="button" class="btn" aria-pressed={isSaved(open)} data-vs-save onclick={() => toggleSave(open)}><Star size={16} aria-hidden="true" />{isSaved(open) ? t('Kept|vs') : t('Keep on the list')}</button>
       <button type="button" class="btn" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
       {#if original}<a class="btn" href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original><ExternalLink size={16} aria-hidden="true" />{t('View original')}</a>{/if}
@@ -896,6 +905,8 @@
     {#snippet results()}
     {#if !tours}
       <p class="hint" role="status">{t('Loading the tours…')}</p>
+    {:else if onlySaved && !shown.length}
+      <Empty icon={Star} text={t('Nothing kept yet. Tap «Keep on the list» on a tour and it waits here with its best weather window.')} action={{ label: t('Show all tours'), onclick: () => (onlySaved = false) }} />
     {:else if !shown.length}
       <Empty icon={Mountain} text={hidden.length && !filterTours(tours, { hidden: [], regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, pace, ok: okFn }).length ? t('Nothing left: you hid all of them.') : t('No tour fits these filters.')} action={{ label: t('Reset filters'), onclick: resetFilters }} />
     {:else}
@@ -903,6 +914,7 @@
       <div class="seg" role="group" aria-label={t('View|tour')}>
         <button type="button" class="chip" aria-pressed={view === 'list'} data-vs-view="list" onclick={() => setView('list')}>{t('List|tour')}</button>
         <button type="button" class="chip" aria-pressed={view === 'map'} data-vs-view="map" onclick={() => setView('map')}>{t('Map|tour')}</button>
+        <button type="button" class="chip" aria-pressed={onlySaved} data-vs-saved-chip onclick={() => (onlySaved = !onlySaved)}><Star size={16} aria-hidden="true" />{t('Kept list|vs')}{saved.length ? ` (${saved.length})` : ''}</button>
         <span class="hint num" data-vs-count>{t('{n} tours', { n: shown.length })}</span>
         <label class="sortl"><span>{t('Sort by')}</span>
           <select class="vs-sortsel" data-vs-sort value={sortKey} onchange={(e) => setSort(e.currentTarget.value)}>
@@ -910,6 +922,7 @@
           </select>
         </label>
       </div>
+      {#if onlySaved}<p class="hint" data-vs-saved-hint><Star size={14} aria-hidden="true" />{t('Your kept tours, the best weather window first. The filters do not apply here.')}</p>{/if}
       {#if view === 'map'}
         {#await import('../lib/vorschlaege/Karte.svelte') then m}<m.default tours={shown} grey={split.notNow.map((x) => x.id)} regions={flt.regions} onregion={(k) => toggle('regions', k)} region={regionName} {pace} light={lightMap} lightText={lightTexts} lightDay={t(WX_DAY[flt.wday ?? 'today'])} />{:catch}{/await}
       {:else}
@@ -1011,13 +1024,14 @@
         {#if w3.some((x) => x[1])}
           <span class="why wxl" data-vs-wx><CloudRain size={14} aria-hidden="true" /><span class="wxs">{#each w3.filter((x) => x[1]) as [c, v] (c)}<span class="wxp" data-wx-level={v.level}>{t(WX_DAY[c])} {wxWord(v)}</span>{/each}</span></span>
           {@const best = bestDay(tour, wx, today)}
-          {#if best && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
+          {#if best && !onlySaved && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
           {@const tr = w3[0][1]?.trail}
           {#if tr}<span class="why" class:bad={tr.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(tr)}</span>{/if}
           {@const sn = w3[0][1]?.snow}
           {#if sn}<span class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(sn)}</span>{/if}
         {/if}
       {/if}
+      {#if onlySaved && wx}{@const win10 = windowOf(tour, wx, today)}<span class="why" class:bad={!win10} data-vs-saved-window><CalendarPlus size={14} aria-hidden="true" />{win10 ? t('Best window: {day} ({word})', { day: win10.date === today ? t('Today|tour') : dateText(win10.date), word: wxWord(win10) }) : t('No good day in the next ten days.')}</span>{:else if !onlySaved && isSaved(tour)}<span class="why" data-vs-saved-mark><Star size={14} aria-hidden="true" />{t('Kept|vs')}</span>{/if}
       {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t('Doable today')}{:else}<TriangleAlert size={14} aria-hidden="true" />{t('Not doable today')}{/if}</span>{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}
@@ -1025,7 +1039,7 @@
     </a>
     <div class="cacts">
       <button type="button" class="btn hi grow" onclick={() => planTour(tour)} data-vs-plan-card><CalendarPlus size={16} aria-hidden="true" />{planned(tour) ? t('Open the trip') : t('Plan as a trip')}</button>
-      <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[isDream(tour) ? { name: t('In your dreams|vs'), icon: Check, run: () => (location.hash = '#/trips/dreams') } : { name: t('Keep as a dream'), icon: Sparkles, run: () => keepDream(tour) }, { name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
+      <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[{ name: isSaved(tour) ? t('Take off the list') : t('Keep on the list'), icon: Star, run: () => toggleSave(tour) }, isDream(tour) ? { name: t('In your dreams|vs'), icon: Check, run: () => (location.hash = '#/trips/dreams') } : { name: t('Keep as a dream'), icon: Sparkles, run: () => keepDream(tour) }, { name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
     </div>
   </li>
 {/snippet}
