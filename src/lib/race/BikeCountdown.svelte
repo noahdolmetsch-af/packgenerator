@@ -12,8 +12,7 @@
   import { db } from '../db.js';
   import { activeBikes } from '../bikeretire.js';
   import { sortBikes, bikesHash } from '../bikes.js';
-  import { offerDone } from '../ui/rename.svelte.js';
-  import { removeVisit } from '../visitdb.js';
+  import { offerVisitUndo } from './shopvisit.js';
   import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
   import { SHOP_STEP } from './countdown-lib.js';
   import EditList from './EditList.svelte';
@@ -40,7 +39,7 @@
   function visitSaved({ bikeId, id }) {
     visitOpen = false;
     offerShop = false;
-    offerDone(t('Workshop visit saved.'), id ? () => removeVisit(id) : null);
+    offerVisitUndo(t('Workshop visit saved.'), id);
     location.hash = bikesHash({ tab: 'shop', bike: bikeId });
   }
   const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
