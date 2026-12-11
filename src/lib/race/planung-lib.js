@@ -22,6 +22,7 @@ import { biggestGaps } from './files.js';
 import { supplyOf, supplyLimit } from './coming-lib.js';
 import { stepsOf, dueOf, daysTo } from './countdown-lib.js';
 import { WAYS, loadedBy } from './strategy.js';
+import { decodePolyline } from '../spur/polyline.js';
 
 /** The groups in their order (Noah 05.12.2026 «3a»: decide, bike, kit, train and test). */
 export const GROUPS = [
@@ -164,28 +165,41 @@ export function autoOf(ctx, t = (x) => x) {
 const DAY_MS = 864e5;
 const dayShift = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 
-/** The outdoor bike rides of Strava, the watch and your own entries in one shape: [{ id, day, km, startMs, durS }]. */
+/** The outdoor bike rides of Strava, the watch and your own entries in one shape: [{ id, day, km, commute, startMs, durS, line }]. */
 export function ridesSeen(acts = [], rides = []) {
   const fromActs = (acts ?? [])
     .filter((a) => (a.kind === 'ride' || a.kind === 'bike') && !a.trainer && a.km > 0 && a.day)
     .map((a) => {
       const startMs = typeof a.start === 'string' ? Date.parse(a.start) : NaN;
       const durS = Number(a.elapsedS ?? a.movingS) || 0;
-      return { id: String(a.id), day: a.day, km: a.km, commute: !!a.commute, startMs: Number.isFinite(startMs) && durS > 0 ? startMs : null, durS };
+      return { id: String(a.id), day: a.day, km: a.km, commute: !!a.commute, startMs: Number.isFinite(startMs) && durS > 0 ? startMs : null, durS, line: typeof a.line === 'string' ? a.line : null };
     });
-  const own = (rides ?? []).filter((r) => r.km > 0 && r.date).map((r) => ({ id: String(r.id ?? `r-${r.date}`), day: r.date, km: r.km, commute: false, startMs: null, durS: 0 }));
+  const own = (rides ?? [])
+    .filter((r) => r.km > 0 && r.date)
+    .map((r) => {
+      const startMs = typeof r.startAt === 'string' ? Date.parse(r.startAt) : NaN;
+      const durS = (Number(r.totalH ?? r.movingH) || 0) * 3600;
+      return { id: String(r.id ?? `r-${r.date}`), day: r.date, km: r.km, commute: false, startMs: Number.isFinite(startMs) && durS > 0 ? startMs : null, durS, line: typeof r.line === 'string' ? r.line : null };
+    });
   return [...fromActs, ...own];
 }
 
-/** The hours of a ride that fall between sunset and the next sunrise (sun(day) → { rise, set } in ms, or null). */
-export function darkHoursOf(ride, sun) {
-  if (!ride.startMs || !(ride.durS > 0) || typeof sun !== 'function') return 0;
+/** Where a ride began: the first point of its line, else your home place ({ lat, lon }), else null (then its darkness is not judged). */
+export function placeOf(ride, home = null) {
+  const p = ride?.line ? decodePolyline(ride.line)[0] : null;
+  if (p && Number.isFinite(p[0]) && Number.isFinite(p[1])) return { lat: p[0], lon: p[1] };
+  return home && Number.isFinite(Number(home.lat)) && Number.isFinite(Number(home.lon)) ? { lat: Number(home.lat), lon: Number(home.lon) } : null;
+}
+
+/** The hours of a ride that fall between sunset and the next sunrise at `place` (sunAt(lat, lon, day) → { rise, set } in ms, or null). */
+export function darkHoursOf(ride, sunAt, place) {
+  if (!ride.startMs || !(ride.durS > 0) || typeof sunAt !== 'function' || !place) return 0;
   const end = ride.startMs + ride.durS * 1000;
   const d0 = new Date(ride.startMs).toISOString().slice(0, 10);
   let ms = 0;
   for (const d of [dayShift(d0, -1), d0]) {
-    const a = sun(d);
-    const b = sun(dayShift(d, 1));
+    const a = sunAt(place.lat, place.lon, d);
+    const b = sunAt(place.lat, place.lon, dayShift(d, 1));
     if (!a || !b) continue;
     ms += Math.max(0, Math.min(end, b.rise) - Math.max(ride.startMs, a.set));
   }
@@ -195,10 +209,11 @@ export function darkHoursOf(ride, sun) {
 /**
  * What the real rides say about a point, as a quiet line: { [key]: { text, args } }. Observation only: no state, no tick, no verdict.
  * training: the rides of 40 km and more in the last 8 weeks; long: the longest loaded ride next to the longest planned day;
- * nights: the rides of the last year that went into the dark (30 min or more; not to work, not on the trainer).
+ * nights: the rides of the last year that went into the dark (30 min or more; not to work, not on the trainer), with the longest
+ * stretch in the dark. The dark is judged where the ride began (its line, else your home place), never at the start of the race.
  */
 export function seenOf(ctx) {
-  const { acts = [], rides = [], trips = [], stored = {}, plan = null, today = '', sun = null } = ctx;
+  const { acts = [], rides = [], trips = [], stored = {}, plan = null, today = '', sunAt = null, home = null } = ctx;
   const all = ridesSeen(acts, rides);
   const out = {};
   if (!all.length) return out;
@@ -220,10 +235,16 @@ export function seenOf(ctx) {
   if (loaded.length) out.long = planned > 0 ? { text: 'Longest loaded ride {km} km, planned {plan} km', args: { km: best(loaded), plan: planned } } : { text: 'Longest loaded ride {km} km', args: { km: best(loaded) } };
   else if (long.length) out.long = planned > 0 ? { text: 'Longest ride {km} km, planned {plan} km', args: { km: best(long), plan: planned } } : { text: 'Longest ride {km} km', args: { km: best(long) } };
 
-  if (today && typeof sun === 'function') {
+  if (today && typeof sunAt === 'function') {
     const from = dayShift(today, -365);
-    const dark = all.filter((r) => !r.commute && r.km >= 20 && r.day >= from && r.day <= today && darkHoursOf(r, sun) >= 0.5);
-    if (dark.length) out.nights = dark.length === 1 ? { text: 'One ride in the dark in the last year' } : { text: '{n} rides in the dark in the last year', args: { n: dark.length } };
+    const hours = all
+      .filter((r) => !r.commute && r.km >= 20 && r.day >= from && r.day <= today)
+      .map((r) => darkHoursOf(r, sunAt, placeOf(r, home)))
+      .filter((h) => h >= 0.5);
+    if (hours.length) {
+      const h = Math.round(Math.max(...hours) * 10) / 10;
+      out.nights = hours.length === 1 ? { text: 'One ride in the dark in the last year, {h} h in the dark', args: { h } } : { text: '{n} rides in the dark in the last year, the longest {h} h in the dark', args: { n: hours.length, h } };
+    }
   }
   return out;
 }
