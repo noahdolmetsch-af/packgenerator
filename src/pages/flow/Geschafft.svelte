@@ -22,6 +22,9 @@
   import { putEntry, changeEntry } from '../../lib/flowdb.js';
   import { MIN_CHIPS, FEELS, canSetMinutes, withMinutes, setMinutes, withFeel } from '../../lib/flow/feel.js';
   import MinInput from '../../lib/flow/MinInput.svelte';
+  import VeloKm from '../../lib/flow/VeloKm.svelte'; // «Welches Velo, wie viele Kilometer?» (Noah 10.12.2026 «1-7 alle umsetzen»)
+  import { canAskKm } from '../../lib/flow/velokm.js';
+  import { removeTickKm, restoreTickKm } from '../../lib/flow/velokmdb.js';
   import { FEEL_KEY } from '../../lib/flow/feelword.js';
   import { BLOCKS_KEY, blocksMap, blockFor, standardBlock, blockChips, saveBlockSize, rememberBlocks, restoreBlocks } from '../../lib/flow/bloecke.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
@@ -139,12 +142,17 @@
     const e = entry;
     if (!e) return;
     const name = actName(act);
-    if (!(await undoTick(e.id))) return;
+    const kmGone = e.kmId ? await removeTickKm(db, e.id) : []; // the km typed for this tick go with it
+    if (!(await undoTick(e.id))) {
+      if (kmGone.length) await restoreTickKm(db, e.id, kmGone);
+      return;
+    }
     // «Plan zuerst» (T4): a tick that came from a unit of the weekly plan also takes the tick in the plan back, and puts it back with «Undo»
     const unit = isUnitEntry(e) ? { monday: weekOfEntry(e), id: e.unit } : null;
     if (unit) await setUnitTick(db, { ...unit, on: false, today });
     toast(t('{name} · taken back', { name }), async () => {
       await putEntry(db, e);
+      if (kmGone.length) await restoreTickKm(db, e.id, kmGone);
       if (unit) await setUnitTick(db, { ...unit, on: true, today: e.day });
     });
     location.hash = '#/flow';
@@ -218,6 +226,7 @@
           <button type="button" class="chip" class:on={entry.feel === f} aria-pressed={entry.feel === f} data-feel={f} onclick={() => chooseFeel(f)}>{t(FEEL_TEXT[f])}</button>
         {/each}
       </div>
+      {#if canAskKm(entry, act) || entry.kmId}<VeloKm {entry} />{/if}
       <small>{t('Both are optional. Tap a chosen one again to take it back. Your own length goes in the field.')}</small>
     </section>
 
