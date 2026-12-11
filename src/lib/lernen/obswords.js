@@ -12,6 +12,8 @@ export const wd = (i, weekday = 'short') => {
   return d.toLocaleDateString(locale(), { timeZone: 'UTC', weekday });
 };
 export const hm = (min) => dauer(min);
+/** minutes after midnight → 23:40 */
+export const clock = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`;
 const PART = { morning: 'In the last 12 weeks most of your rides started in the morning: {p} % of {n}.', midday: 'In the last 12 weeks most of your rides started around midday: {p} % of {n}.', afternoon: 'In the last 12 weeks most of your rides started in the afternoon: {p} % of {n}.', evening: 'In the last 12 weeks most of your rides started in the evening: {p} % of {n}.' };
 export function sentence(o) {
   const v = o.vars ?? {};
@@ -59,6 +61,10 @@ export function sentence(o) {
     case 'effect-sleep-less': return t('On the morning after a day with «{sport}» you had slept {d} min less: {a} against {b} on other mornings.', { sport, d: num(Math.round(v.diff)), a: hm(v.a), b: hm(v.b) });
     case 'effect-hrv-more':
     case 'effect-hrv-less': return t('On the morning after a day with «{sport}» your HRV was {a} ms, on other mornings {b} ms.', { sport, a: num(Math.round(v.a)), b: num(Math.round(v.b)) });
+    case 'rest-more': return t('In the nights before training days you slept {d} min longer than before rest days: {a} against {b}.', { d: num(Math.round(v.diff)), a: hm(v.a), b: hm(v.b) });
+    case 'rest-less': return t('In the nights before training days you slept {d} min less than before rest days: {a} against {b}.', { d: num(Math.round(v.diff)), a: hm(v.a), b: hm(v.b) });
+    case 'bed-earlier': return t('After training days you went to bed {d} min earlier than after rest days: {a} against {b}.', { d: num(Math.round(v.diff)), a: clock(v.a), b: clock(v.b) });
+    case 'bed-later': return t('After training days you went to bed {d} min later than after rest days: {a} against {b}.', { d: num(Math.round(v.diff)), a: clock(v.a), b: clock(v.b) });
     default: return '';
   }
 }
@@ -66,6 +72,7 @@ export const label = (l) => (l?.day != null ? wd(l.day) : l?.kw != null ? t('Wk 
 export function value(v, unit) {
   if (v == null) return '–';
   if (unit === 'min') return hm(v);
+  if (unit === 'clock') return clock(v);
   if (unit === 'hours') return `${num(v)} h`;
   if (unit === 'km') return `${num(v)} km`;
   if (unit === 'bpm') return `${num(Math.round(v))}`;
