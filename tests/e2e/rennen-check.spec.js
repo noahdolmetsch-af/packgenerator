@@ -271,6 +271,32 @@ test('Bike countdown: steps weeks before the race, tick and own steps', async ({
   await box.screenshot({ path: info.outputPath('velo-countdown.png') });
 });
 
+test('Bike countdown: the tick of the service step offers the workshop visit and writes nothing by itself', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page).toHaveURL(/#\/race\/race-sample$/);
+  await page.goto('./#/racecheck/race-sample');
+  const box = page.locator('[data-race-countdown]');
+  await expect(box.locator('[data-countdown-shop-offer]')).toHaveCount(0);
+  await box.locator('[data-countdown-done="cd-shop"]').check();
+  const offer = box.locator('[data-countdown-shop-offer]');
+  await expect(offer).toContainText(T('Service done? Put the workshop visit into the bike, so its km and care know it.'));
+  const visits = () => page.evaluate(async () => (await new Promise((res) => { const r = indexedDB.open('pack-generator'); r.onsuccess = () => { const q = r.result.transaction('visits').objectStore('visits').count(); q.onsuccess = () => res(q.result); }; })));
+  const before = await visits();
+  await offer.locator('[data-countdown-shop-visit]').click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await offer.evaluate((el) => el.style.setProperty('outline', '3px solid #e8590c', 'important')); // the new part gets its frame
+  await offer.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('service-angebot.png') });
+  expect(await visits()).toBe(before); // nothing is written until the window is saved
+  await offer.locator('[data-countdown-shop-skip]').click();
+  await expect(offer).toHaveCount(0);
+  await expect(box.locator('[data-countdown-done="cd-shop"]')).toBeChecked(); // skipping the offer keeps the tick
+});
+
 test('Tools for this bike: suggestions from the bike, tick, own spare, suggestions again', async ({ page, context }, info) => {
   const T = await openHome(page, context, info);
   await page.goto('./#/race');
