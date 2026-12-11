@@ -59,6 +59,7 @@
   import { mainStep, betweenHref, isDayTrip } from '../lib/phase.js';
   import TemplateOffer from '../lib/debrief/TemplateOffer.svelte';
   import DebriefPlanNotes from '../lib/debrief/DebriefPlanNotes.svelte';
+  import EinkehrRating from '../lib/debrief/EinkehrRating.svelte'; // «Meine Einkehr-Orte»: a thumb and a line for the stops you planned
   import JoyPick from '../lib/tourenc/JoyPick.svelte';
   import SkillPick from '../lib/tourenc/SkillPick.svelte';
   import FeelScale from '../lib/tourenc/FeelScale.svelte'; // Touren c 70
@@ -645,6 +646,7 @@
           <VoiceDebrief {trip} {d} {items} {persist} />
           <!-- Planungs-Notizen (IS 246–249): «Hat es geholfen?» -->
           <DebriefPlanNotes {trip} />
+          <EinkehrRating {trip} />
           {#if freeNotes.length}
             <section class="rv-sec ridenotes" aria-labelledby="notes-h">
               <div class="rv-h"><div><h2 id="notes-h">{t('Notes on the way')}</h2><p class="rv-sub">{tn(freeNotes.length, '{n} · waiting here', '{n} · waiting here')}</p></div></div>
