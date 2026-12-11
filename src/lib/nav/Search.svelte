@@ -421,7 +421,8 @@
     if (e.key === 'Enter' && exact) go({ ...exact, kind: 'page' });
     else if (e.key === 'Enter' && says) doSays();
     else if (e.key === 'Enter' && cmds.length) run(cmds[0]);
-    else if (e.key === 'Enter' && rowCount) enterRow();
+    // «Enter öffnet auch eine einzelne Funktion» (Noah «jetzt» 11.12.2026, Navigationstest N-2): when the only hit is a function, the rows are empty but Enter still opens it
+    else if (e.key === 'Enter' && (rowCount || (feats.length && (inAll || filter === 'pages')))) enterRow();
   };
 </script>
 

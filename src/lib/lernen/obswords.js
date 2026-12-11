@@ -43,6 +43,18 @@ export function sentence(o) {
     case 'streak-gap': return t('{n} days in a row without activity; usually you are active on {u} days a week.', { n: v.n, u: num(v.u) });
     case 'mind-more':
     case 'mind-less': return t('On days with meditation your mood was {a}, without {b} (1–10).', { a, b });
+    case 'lastyear-hours-more': return t('This week {a} h on the move, {p} % more than in the same week a year ago ({b} h).', { a, b, p: v.p });
+    case 'lastyear-hours-less': return t('This week {a} h on the move, {p} % less than in the same week a year ago ({b} h).', { a, b, p: v.p });
+    case 'lastyear-km-more': return t('This week {a} km, {p} % more than in the same week a year ago ({b} km).', { a, b, p: v.p });
+    case 'lastyear-km-less': return t('This week {a} km, {p} % less than in the same week a year ago ({b} km).', { a, b, p: v.p });
+    case 'balance-fewer': return t('Sports this week: {a}, fewer than in the four weeks before ({b} on average).', { a, b });
+    case 'balance-more': return t('Sports this week: {a}, more than in the four weeks before ({b} on average).', { a, b });
+    case 'double-since': return t('This week two sports on one day, the first time for {n} weeks.', { n: v.since });
+    case 'double-never': return t('This week two sports on one day: that has not happened in your data before.');
+    case 'rhythm-pair': return t('This week two hard days in a row. In the last 12 weeks a day off followed {p} % of your {n} hard days.', { p: v.p, n: v.n });
+    case 'rhythm-rest': return t('After a hard day a day off followed {p} % of the time in the last 12 weeks ({n} hard days).', { p: v.p, n: v.n });
+    case 'friends-more':
+    case 'friends-less': return t('On days with friends your mood was {a}, on other days {b} (1–10).', { a, b });
     case 'body-rhr-more':
     case 'body-rhr-less': return t('Your resting heart rate this week was {a} bpm, usually {b} (the same days of the four weeks before).', { a, b });
     case 'body-hrv-more':

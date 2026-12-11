@@ -408,6 +408,11 @@
   const startRows = $derived((starts?.days ?? []).map((d) => ({ ...d, warns: warningsOf(hoursBetween(tcore, d.start, d.end)), best: starts.best?.date === d.date })));
   const wear = $derived(starts?.best ? packHints(hoursBetween(tcore, starts.best.start, starts.best.end)) : []);
   const dayName = (d) => (d === today ? t('Today|tour') : dateText(d));
+  // «Schnee-Check» (Noah 07.12.2026, Idee 2.3): the snow of the last two days and of the day against the highest point of the tour
+  const snowText = (sn) =>
+    sn.state === 'falls'
+      ? t('Snow falls up high: about {cm} cm, from about {from} m. Your highest point is {max} m.', { cm: num(sn.cm), from: num(sn.from), max: num(sn.max) })
+      : t('About {cm} cm of fresh snow in the last two days: from about {from} m it can still lie. Your highest point is {max} m.', { cm: num(sn.cm), from: num(sn.from), max: num(sn.max) });
   const trailText = (tr) => (tr.state === 'slippery' ? t('After {mm} mm of rain in two days: roots and stones are slippery.', { mm: num(tr.mm) }) : t('After {mm} mm of rain in two days: this tour stays easy to ride.', { mm: num(tr.mm) }));
   function weatherOf(tour) {
     if (!wx || !tour) return null;
@@ -703,6 +708,7 @@
             </ul>
           {/if}
           {#if wear.length}<p class="why" data-vs-wx-wear><Shirt size={14} aria-hidden="true" />{t('What to wear on {day}: {list}', { day: dayName(starts.best.date), list: wear.map((w) => t(PACK_TEXT[w.key])).join(', ') })} <a href="#/wardrobe">{t('Wardrobe|open')}<ChevronRight size={14} aria-hidden="true" /></a></p>{/if}
+          {#if wk[0]?.snow}<p class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(wk[0].snow)}</p>{/if}
           {#if wk[0]?.trail}<p class="why" class:bad={wk[0].trail.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(wk[0].trail)}</p>{/if}
         </div>
       </section>
@@ -1008,6 +1014,8 @@
           {#if best && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
           {@const tr = w3[0][1]?.trail}
           {#if tr}<span class="why" class:bad={tr.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(tr)}</span>{/if}
+          {@const sn = w3[0][1]?.snow}
+          {#if sn}<span class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(sn)}</span>{/if}
         {/if}
       {/if}
       {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t('Doable today')}{:else}<TriangleAlert size={14} aria-hidden="true" />{t('Not doable today')}{/if}</span>{/if}

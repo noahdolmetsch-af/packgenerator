@@ -28,6 +28,7 @@ export const PAGE_GROUPS = [
       { id: 'ski', title: 'Ski tours', href: '#/ski', icon: 'route', words: 'ski tours skitouren skitour ski touring skitouren rucksack-check backpack check start-check lvs lawine avalanche bulletin umkehrzeit turnaround saison-pflege season care felle skins wachsen wax gipfel peak höhenmeter' },
       // Verpflegung (Noah 19.10.2026 «1a»): food and water per section between shops
       { id: 'fuel', title: 'Food and water|fuel', href: '#/trips/fuel', icon: 'route', words: 'food and water verpflegung verpflegungsplan verpflegungsstrategie essen trinken wasser kohlenhydrate carbs carbohydrates gel riegel bar flaschen bottles supermarkt laden shop nachschub resupply fueling fuelling ultra rennen' },
+      { id: 'gemeinden', title: 'New municipalities', href: '#/trips/gemeinden', icon: 'route', words: 'new municipalities neue gemeinden gemeinde municipality ort orte besucht visited karte map' },
       { id: 'compare', title: 'Trips side by side', href: '#/trips/compare', icon: 'route', words: 'touren nebeneinander vergleichen compare two trips zwei touren überschneiden overlap gleichzeitig material geteilt doppelt offene aufgaben' },
       // «Reise-Links» (Noah 19.10.2026 «1b 2b 3a 4a 5b»): stay, flights, getting there, abroad
       { id: 'travel', title: 'Travel links', href: '#/travel', icon: 'link', words: 'travel links reise-links reiselinks booking booking.com airbnb hostelworld hotel unterkunft übernachten flight flug flightradar flightradar24 google flights flugnummer auto car google maps rome2rio anreise ausland abroad eda reisehinweise wikivoyage warmshowers hütte hut sac tracking' },
@@ -91,7 +92,14 @@ export const PAGE_GROUPS = [
       { id: 'look', title: 'Appearance', href: '#/me/look', icon: 'palette', words: 'appearance darstellung font schrift schriftart colours farben farbwelt salbei sage size grösse gross klein dark dunkel light hell theme stil style' },
       // «Mehr selbst einstellen» (IS 254–258): Ich › Eigene Werte.
       { id: 'werte', title: 'Own values', href: '#/me/werte', icon: 'sliders', words: 'own values eigene werte einstellungen settings packen packtage pack days backup erinnerung reminder km check velo-check kette wachsen chain wax dichtmilch sealant gabel fork werkstatt workshop kalt cold standard vorschläge suggestions tipps tips' },
-      { id: 'features', title: 'What the app can do', href: '#/features', icon: 'sparkles', words: 'what the app can do was die app kann features funktionen tips tipps updates neuerungen' },
+      // «Suche findet Menü-Seiten» (Noah «jetzt» 11.12.2026, Navigationstest N-1): the pages that only the menu sheet or Ich lead to are page hits under their names
+      { id: 'features', title: 'Help and functions', href: '#/features', icon: 'sparkles', words: 'help and functions hilfe und funktionen what the app can do was die app kann features funktionen tips tipps updates neuerungen' },
+      { id: 'today', title: 'Today|place', href: '#/', icon: 'file', words: 'today heute startseite start home' },
+      { id: 'mybikes', title: 'My bikes|tab', href: '#/bikes', icon: 'route', words: 'my bikes meine velos velos velo bikes and gear velos und material rad räder' },
+      { id: 'handbook', title: 'Handbook', href: '#/me/handbook', icon: 'book', words: 'handbook handbuch anleitung schritte steps rundgang tour' },
+      { id: 'kurse', title: 'Kursblick', href: '#/kurse', icon: 'chart', words: 'kursblick kurse kurs aktien börse stocks prices preise' },
+      { id: 'quick', title: 'Favourites', href: '#/quick', icon: 'star', words: 'favourites favorites favoriten schnellzugriff quick' },
+      { id: 'privacy', title: 'Privacy and terms', href: '#/me/privacy', icon: 'file', words: 'privacy and terms datenschutz und nutzung nutzungsbedingungen agb kosten' },
       // v0.76.0: «Ich» itself, with the language (v0.97.0: the look has its own page).
       // Wohnort (Noah 30.11.2026 «5a»): the search finds the home place under its one word and opens its window on Ich.
       { id: 'homeplace', title: 'Home place', href: '#/me?wohnort', icon: 'user', words: 'home place wohnort heimort heimat zuhause wohnadresse' },
