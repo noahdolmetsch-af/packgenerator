@@ -27,4 +27,17 @@ export default {
   'For every sport the days of this week (up to the same day as today) are counted and set against every earlier week. It shows the sport that has not been done on so many days for the longest time (at least five weeks, at least two days).': 'Für jede Sportart werden die Tage dieser Woche (bis zum gleichen Tag wie heute) gezählt und mit jeder früheren Woche verglichen. Gezeigt wird die Sportart, die am längsten nicht an so vielen Tagen gemacht wurde (mindestens fünf Wochen, mindestens zwei Tage).',
   'The longest ride and the ride with the most climbing of this week are set against every earlier ride (outdoors, no trainer). The one that has been the biggest for the longest time is shown (at least eight weeks).': 'Die längste Fahrt und die Fahrt mit den meisten Höhenmetern dieser Woche werden mit jeder früheren Fahrt verglichen (draussen, keine Rolle). Gezeigt wird, was am längsten nicht so gross war (mindestens acht Wochen).',
   'For every sport you did, sleep and HRV on the morning after (the night counts to the day you wake up) are set against all other mornings of the last twelve weeks. Riding has its own kind. The clearest difference is shown.': 'Für jede Sportart, die du gemacht hast, werden Schlaf und HFV am Morgen danach (die Nacht zählt zum Tag, an dem du aufwachst) mit allen anderen Morgen der letzten zwölf Wochen verglichen. Das Velofahren hat seine eigene Art. Gezeigt wird der klarste Unterschied.',
+  // Körper (Noah «3a» 09.12.2026)
+  'Sleep before rest days|obs': 'Schlaf vor Ruhetagen',
+  'Bedtime|obs': 'Schlafenszeit',
+  'Before training days|obs': 'Vor Trainingstagen',
+  'Before rest days|obs': 'Vor Ruhetagen',
+  'After training days|obs': 'Nach Trainingstagen',
+  'After rest days|obs': 'Nach Ruhetagen',
+  'In the nights before training days you slept {d} min longer than before rest days: {a} against {b}.': 'In den Nächten vor Trainingstagen hast du {d} min länger geschlafen als vor Ruhetagen: {a} gegen {b}.',
+  'In the nights before training days you slept {d} min less than before rest days: {a} against {b}.': 'In den Nächten vor Trainingstagen hast du {d} min kürzer geschlafen als vor Ruhetagen: {a} gegen {b}.',
+  'After training days you went to bed {d} min earlier than after rest days: {a} against {b}.': 'Nach Trainingstagen bist du {d} min früher ins Bett gegangen als nach Ruhetagen: {a} gegen {b}.',
+  'After training days you went to bed {d} min later than after rest days: {a} against {b}.': 'Nach Trainingstagen bist du {d} min später ins Bett gegangen als nach Ruhetagen: {a} gegen {b}.',
+  'Sleep (Fitbit minutes) on the days you woke up to a day with activity is set against the days without, over the last twelve weeks.': 'Der Schlaf (Fitbit-Minuten) an Tagen, an denen du zu einem Tag mit Aktivität aufwachst, wird mit den Tagen ohne verglichen, über die letzten zwölf Wochen.',
+  'The time you went to bed on evenings after a day with activity is set against evenings after a rest day, over the last twelve weeks (Fitbit sleep start).': 'Die Zeit, zu der du abends nach einem Tag mit Aktivität ins Bett gegangen bist, wird mit Abenden nach einem Ruhetag verglichen, über die letzten zwölf Wochen (Beginn des Fitbit-Schlafs).',
 };

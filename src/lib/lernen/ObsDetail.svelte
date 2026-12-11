@@ -31,6 +31,8 @@
   const c = $derived(obs?.chart ?? null);
   const rows = $derived(c ? (c.type === 'two' ? [c.a, c.b] : c.bars) : []);
 
+  /** Kinds that ask for more than the usual minimum of days in each group (see beobachtungen.js). */
+  const MIN_OF = { effect: 5, rest: 6, bed: 6 };
   /** How each kind is worked out, in plain words. */
   const HOW = {
     week: 'The week is counted from Monday up to the same day as today and set against the mean of the four weeks before, counted for the same days. The measure that moved most is shown.',
@@ -43,6 +45,8 @@
     often: 'For every sport the days of this week (up to the same day as today) are counted and set against every earlier week. It shows the sport that has not been done on so many days for the longest time (at least five weeks, at least two days).',
     record: 'The longest ride and the ride with the most climbing of this week are set against every earlier ride (outdoors, no trainer). The one that has been the biggest for the longest time is shown (at least eight weeks).',
     effect: 'For every sport you did, sleep and HRV on the morning after (the night counts to the day you wake up) are set against all other mornings of the last twelve weeks. Riding has its own kind. The clearest difference is shown.',
+    rest: 'Sleep (Fitbit minutes) on the days you woke up to a day with activity is set against the days without, over the last twelve weeks.',
+    bed: 'The time you went to bed on evenings after a day with activity is set against evenings after a rest day, over the last twelve weeks (Fitbit sleep start).',
     weather: 'Days with at least 1 mm of rain are set against dry days: on how many of them were you active? Twelve weeks, weather of your home place.',
   };
   const wr = $derived(`${t('Wk {n}', { n: isoWeek(monday) })}`);
@@ -106,7 +110,7 @@
     <section class="card odc" data-od-how>
       <h2>{t('How it was worked out')}</h2>
       <p>{t(HOW[obs.kind])}</p>
-      <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_DAYS })}</p>
+      <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_OF[obs.kind] ?? MIN_DAYS })}</p>
       <a class="tp-link" href="#/auswerten/analyse" data-od-analyse>{t('Open all values in Analyse')}</a>
       <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>

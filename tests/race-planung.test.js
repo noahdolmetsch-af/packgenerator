@@ -222,10 +222,11 @@ describe('the race planning', () => {
 
 describe('what the real rides show (idea 3.1: observation only)', () => {
   // a fixed sun: light from 05:00 to 17:00 UTC, dark from 17:00 to 05:00 the next day
-  const sun = (day) => ({ rise: Date.parse(`${day}T05:00:00Z`), set: Date.parse(`${day}T17:00:00Z`) });
+  const sunAt = (lat, lon, day) => ({ rise: Date.parse(`${day}T05:00:00Z`) + (lon > 100 ? 6 * 36e5 : 0), set: Date.parse(`${day}T17:00:00Z`) + (lon > 100 ? 6 * 36e5 : 0) });
+  const home = { lat: 47, lon: 8 };
   const act = (id, day, km, over = {}) => ({ id, day, km, kind: 'bike', trainer: false, commute: false, start: `${day}T08:00:00Z`, movingS: km * 150, elapsedS: km * 170, ...over });
   const plan = { start: Date.parse('2027-06-12T06:00:00Z'), end: Date.parse('2027-06-14T20:00:00Z'), blocks: [], days: [{ day: '2027-06-12', km: 120 }, { day: '2027-06-13', km: 190 }, { day: '2027-06-14', km: 160 }] };
-  const base = { today: '2027-05-01', plan, sun, trips: [], stored: {} };
+  const base = { today: '2027-05-01', plan, sunAt, home, trips: [], stored: {} };
 
   it('shows nothing without rides', () => {
     expect(seenOf({ ...base, acts: [], rides: [] })).toEqual({});
@@ -251,20 +252,38 @@ describe('what the real rides show (idea 3.1: observation only)', () => {
     expect(seenOf({ ...base, plan: null, acts }).long).toEqual({ text: 'Longest ride {km} km', args: { km: 160 } });
   });
 
-  it('counts the rides that went into the dark, not the trainer and not the way to work', () => {
+  it('counts the rides that went into the dark, not the trainer and not the way to work, with the longest stretch', () => {
     const acts = [
-      act('a', '2027-04-10', 60, { start: '2027-04-10T14:00:00Z', elapsedS: 5 * 3600 }), // 17:00 to 19:00 dark
-      act('b', '2027-04-12', 60, { start: '2027-04-12T03:00:00Z', elapsedS: 4 * 3600 }), // 03:00 to 05:00 dark, the night before
+      act('a', '2027-04-10', 60, { start: '2027-04-10T14:00:00Z', elapsedS: 5 * 3600 }), // 17:00 to 19:00 dark: 2 h
+      act('b', '2027-04-12', 60, { start: '2027-04-12T03:00:00Z', elapsedS: 4 * 3600 }), // 03:00 to 05:00 dark: 2 h
       act('c', '2027-04-14', 60, { start: '2027-04-14T08:00:00Z', elapsedS: 5 * 3600 }), // daylight
       act('d', '2027-04-16', 60, { start: '2027-04-16T15:00:00Z', elapsedS: 3 * 3600, trainer: true }),
       act('e', '2027-04-18', 60, { start: '2027-04-18T15:00:00Z', elapsedS: 3 * 3600, commute: true }),
       act('f', '2027-04-20', 60, { start: '2027-04-20T14:00:00Z', elapsedS: 3.2 * 3600 }), // 17:00 to 17:12: under 30 min
+      act('g', '2027-04-22', 60, { start: '2027-04-22T15:00:00Z', elapsedS: 6 * 3600 }), // 17:00 to 21:00 dark: 4 h
     ];
-    expect(seenOf({ ...base, acts }).nights).toEqual({ text: '{n} rides in the dark in the last year', args: { n: 2 } });
-    expect(seenOf({ ...base, acts: [acts[0]] }).nights.text).toBe('One ride in the dark in the last year');
-    // without the sun nothing is said about the dark; recorded rides without a time never count
-    expect(seenOf({ ...base, sun: null, acts }).nights).toBeUndefined();
+    expect(seenOf({ ...base, acts }).nights).toEqual({ text: '{n} rides in the dark in the last year, the longest {h} h in the dark', args: { n: 3, h: 4 } });
+    expect(seenOf({ ...base, acts: [acts[0]] }).nights).toEqual({ text: 'One ride in the dark in the last year, {h} h in the dark', args: { h: 2 } });
+    // without the sun nothing is said about the dark; rides without a time or a place never count
+    expect(seenOf({ ...base, sunAt: null, acts }).nights).toBeUndefined();
+    expect(seenOf({ ...base, home: null, acts }).nights).toBeUndefined();
     expect(seenOf({ ...base, acts: [], rides: [{ id: 'r', date: '2027-04-10', km: 90 }] }).nights).toBeUndefined();
+  });
+
+  it('judges the dark where the ride began, not at the start of the race', () => {
+    // the line of a ride: one point far in the east (lon 120), where this fixed sun sets six hours later
+    const east = '_p~iF~ps|U'; // encoded (38.5, -120.2): only the first point counts, its longitude decides below
+    const far = { id: 'x', day: '2027-04-10', km: 60, kind: 'bike', trainer: false, commute: false, start: '2027-04-10T14:00:00Z', movingS: 5 * 3600, elapsedS: 5 * 3600, line: east };
+    const seenAt = (lon) => seenOf({ ...base, acts: [far], sunAt: (la, lo, day) => sunAt(la, lon, day) }).nights;
+    expect(seenAt(8)?.args.h).toBe(2); // sunset 17:00 UTC: the last 2 h are dark
+    expect(seenAt(120)).toBeUndefined(); // sunset 23:00 UTC: the ride is over before
+    // a ride with a line and no home place still counts (the line gives the place)
+    expect(seenOf({ ...base, home: null, acts: [far] }).nights?.args.h).toBe(2);
+  });
+
+  it('uses the start time of recorded rides too', () => {
+    const rides = [{ id: 'r1', date: '2027-04-10', startAt: '2027-04-10T14:00:00.000Z', km: 80, totalH: 5, movingH: 4.5 }];
+    expect(seenOf({ ...base, acts: [], rides }).nights?.args.h).toBe(2);
   });
 
   it('adds recorded rides to the longest ride and puts the lines on the points; the state stays as it was', () => {

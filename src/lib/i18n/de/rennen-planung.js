@@ -111,6 +111,6 @@ export default {
   'Longest loaded ride {km} km': 'Längste beladene Fahrt {km} km',
   'Longest ride {km} km, planned {plan} km': 'Längste Fahrt {km} km, geplant {plan} km',
   'Longest ride {km} km': 'Längste Fahrt {km} km',
-  'One ride in the dark in the last year': 'Eine Fahrt im Dunkeln im letzten Jahr',
-  '{n} rides in the dark in the last year': '{n} Fahrten im Dunkeln im letzten Jahr',
+  'One ride in the dark in the last year, {h} h in the dark': 'Eine Fahrt im Dunkeln im letzten Jahr, {h} Std im Dunkeln',
+  '{n} rides in the dark in the last year, the longest {h} h in the dark': '{n} Fahrten im Dunkeln im letzten Jahr, die längste {h} Std im Dunkeln',
 };
