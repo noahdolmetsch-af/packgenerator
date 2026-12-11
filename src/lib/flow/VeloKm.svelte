@@ -8,6 +8,7 @@
   import { db } from '../db.js';
   import { t, num } from '../i18n.svelte.js';
   import { offerDone } from '../ui/rename.svelte.js';
+  import VeloKmBikes from './VeloKmBikes.svelte';
   import { parseKm, firstBike, MAX_KM } from './velokm.js';
   import { bookTickKm, removeTickKm, restoreTickKm, LAST_BIKE_KEY } from './velokmdb.js';
 
@@ -45,11 +46,7 @@
       <button type="button" class="set" onclick={takeBack} data-geschafft-km-undo>{t('Take back|km')}</button>
     {:else}
       <span class="cl" id="vk-l">{t('Which bike, how many km? (optional)')}</span>
-      <div class="bk" role="group" aria-labelledby="vk-l">
-        {#each bikes as b (b.id)}
-          <button type="button" class="chip" class:on={chosen === b.id} aria-pressed={chosen === b.id} data-km-bike={b.id} onclick={() => (pick = chosen === b.id ? null : b.id)}>{b.name}</button>
-        {/each}
-      </div>
+      <VeloKmBikes {bikes} {chosen} labelledby="vk-l" onpick={(id) => (pick = chosen === id ? null : id)} />
       <div class="own">
         <label for="vk-km">{t('Kilometers')}</label>
         <input id="vk-km" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder={t('e.g. 32')} bind:value={draft} oninput={() => (bad = false)} aria-invalid={bad} onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), save())} data-km-input />
@@ -64,15 +61,12 @@
 <style>
   .vk { display: flex; flex-direction: column; gap: 8px; }
   .cl { flex: none; color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; }
-  .bk { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
-  .chip.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
   .own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   label { flex: none; min-width: 5.5em; color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; }
-  input { width: 6em; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); }
+  input { width: 6em; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); }
   input[aria-invalid='true'] { border-color: var(--bad); }
   .u { color: var(--ink-2); font-size: var(--fs-small); }
-  .set { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
+  .set { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
   .set:disabled { opacity: 0.5; cursor: default; }
   .done { color: var(--ink); font-size: var(--fs-small); }
   small { flex-basis: 100%; min-height: 1em; color: var(--ink-2); font-size: var(--fs-small); }
