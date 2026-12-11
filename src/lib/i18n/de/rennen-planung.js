@@ -113,4 +113,12 @@ export default {
   'Longest ride {km} km': 'Längste Fahrt {km} km',
   'One ride in the dark in the last year, {h} h in the dark': 'Eine Fahrt im Dunkeln im letzten Jahr, {h} Std im Dunkeln',
   '{n} rides in the dark in the last year, the longest {h} h in the dark': '{n} Fahrten im Dunkeln im letzten Jahr, die längste {h} Std im Dunkeln',
+  // «Ausblenden» und «Sichtbarkeit» (Noah «1a 2a 3» 10.12.2026)
+  'The points I hide': 'Die Punkte, die ich ausblende',
+  '«{title}» is hidden for this race.': '«{title}» ist für dieses Rennen ausgeblendet.',
+  'Away from the list and the count, it comes back under «Hidden»': 'Weg aus Liste und Zählung, unter «Ausgeblendet» holst du ihn zurück',
+  'Hidden ({n})': 'Ausgeblendet ({n})',
+  'Show again|planung': 'Wieder zeigen',
+  'Your race: {name} · {when} · planning {a} of {b}': 'Dein Rennen: {name} · {when} · Planung {a} von {b}',
+  'Planning: {a} of {b} points': 'Planung: {a} von {b} Punkten',
 };

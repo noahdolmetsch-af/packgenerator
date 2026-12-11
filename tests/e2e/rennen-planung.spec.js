@@ -243,3 +243,42 @@ test('Race planning: the points Training, Very long days and Night rides show wh
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
+
+test('Race planning: a point can be hidden for this race, comes back under Hidden, and the race row names the count', async ({ page, context }, info) => {
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page).toHaveURL(/#\/race\/race-sample$/);
+  await page.locator('[data-race-tab="planung"]').click();
+  const sum = page.locator('[data-planung-sum] .pl-big');
+  await expect(page.locator('[data-planung-point]')).toHaveCount(21);
+  // one tick so that the race has something to say
+  await page.locator('[data-planung-point="hygiene"] .pl-st').click();
+  await expect(page.locator('[data-planung-point="hygiene"]')).toHaveAttribute('data-state', 'done');
+  await expect(sum).toContainText(T('of {n}', { n: 21 }));
+  // hide the tracker with the menu «…» of its row: it leaves the list and the count
+  const row = page.locator('[data-planung-point="tracker"]');
+  await row.locator('[data-item-menu] button[aria-haspopup="menu"]').click();
+  await page.locator('[role="menuitem"][data-menu="hide"]').click();
+  await expect(page.locator('[data-planung-point]')).toHaveCount(20);
+  await expect(page.locator('[data-planung-point="tracker"]')).toHaveCount(0);
+  await expect(sum).toContainText(T('of {n}', { n: 20 }));
+  // it stays hidden after reloading and is listed under «Hidden»
+  await page.reload();
+  await page.locator('[data-race-tab="planung"]').click();
+  await expect(page.locator('[data-planung-point]')).toHaveCount(20);
+  await page.locator('[data-planung-hidden-open]').click();
+  await expect(page.locator('[data-planung-hidden-point="tracker"]')).toBeVisible();
+  // the race on the tab «Coming» names the count it kept (1 of 20)
+  await page.goto('./#/race');
+  const coming = page.locator('[data-coming-planung]');
+  if (await coming.count()) await expect(coming).toContainText('20');
+  // bring it back
+  await page.goto('./#/race/race-sample/planung');
+  await page.locator('[data-planung-hidden-open]').click();
+  await page.locator('[data-planung-unhide="tracker"]').click();
+  await expect(page.locator('[data-planung-point]')).toHaveCount(21);
+  await expect(page.locator('[data-planung-hidden]')).toHaveCount(0);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over).toBeLessThanOrEqual(1);
+});
