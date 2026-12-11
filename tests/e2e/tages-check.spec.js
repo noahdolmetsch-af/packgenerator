@@ -207,26 +207,26 @@ test('WG evening (was «the evening review»): «Abend-Runde» with the satisfac
   await page.reload();
   await ready(page);
 
-  const mc = page.locator('[data-section="morningcheck"]');
-  await expect(mc).toHaveAttribute('data-part', 'evening');
-  await expect(mc.getByRole('heading', { name: T('Evening round') })).toBeVisible();
-  await expect(mc).toHaveAttribute('data-done', 'false');
-  await expect(mc).toContainText(T('Start|check'));
-  // v0.155.0 (D3, changed on purpose): the round once on Heute, in the day card's evening; it opens «Wi gaht's?»
+  // «Abend-Runde in der Tageskarte» (Noah «1-5a» 11.12.2026, changed on purpose): the evening part of the card asks the questions itself
+  const mc = page.locator('[data-daycard] [data-evening-round]');
+  await expect(mc.getByRole('link', { name: T('Evening round') })).toBeVisible();
+  await expect(mc).toHaveAttribute('data-evening-state', 'open');
+  await expect(mc.locator('[data-evening-step]')).toContainText('Frage');
+  // v0.155.0 (D3, changed on purpose): the round once on Heute, in the day card's evening
   await expect(page.locator('[data-check-entry]')).toHaveCount(0);
-  // Noah 18.10.2026 «1 a und b» (changed on purpose): it opens the evening page again
-  await expect(page.locator('[data-daycard] [data-section="morningcheck"]')).toHaveAttribute('href', '#/check/evening');
+  // Noah 18.10.2026 «1 a und b» (changed on purpose): its title opens the evening page again
+  await expect(mc.locator('[data-evening-page]')).toHaveAttribute('href', '#/check/evening');
+  const handled = async () => Number(await mc.getByRole('progressbar').getAttribute('aria-valuenow'));
+  const before = await handled();
 
-  // the evening round on Heute: the satisfaction at 20:30
+  // the long round on Heute: the satisfaction at 20:30
   const card = await openRound(page);
   const sat = await toQuestion(card, 'erreicht.zufrieden');
   await expect(sat).toContainText('20:30');
   await sat.locator('[data-step="8"]').click(); // UI-Ziele #12: «gut»
   await saveRound(card);
-  await expect(mc).toHaveAttribute('data-done', 'true');
-  await expect(mc.locator('[data-sat]')).toContainText(T('Satisfaction {n} of 10', { n: 8 }));
-  await expect(mc).toContainText(T('Goal: {goal}', { goal: 'Fiktive Runde' }));
-  await expect(mc.locator('[data-val="sleep"] b')).toHaveText('6');
+  // what the window saved counts in the card, too
+  await expect.poll(handled).toBeGreaterThan(before);
   expect(await noScroll(page)).toBe(true);
   expect(errors).toEqual([]);
 });
