@@ -36,7 +36,7 @@ async function open(page, context, activities, shot = null) {
 }
 
 test('Wochenblick: sentence and bands under the numbers with enough history', async ({ page, context }) => {
-  await open(page, context, [...history(14), ride('now', addDays(TODAY, -1), 40, 7200)], process.env.WB_SHOT ? 'voll' : null);
+  await open(page, context, [...history(14), ride('now', addDays(TODAY, -1), 55, 9000), ride('now2', addDays(TODAY, -3), 45, 6300)], process.env.WB_SHOT ? 'voll' : null);
   await expect(page.locator('[data-wr-satz]')).toBeVisible();
   await expect(page.locator('[data-wr-satz]')).toContainText(/Woche/);
   const bands = page.locator('[data-wr="five"] [data-normal-band]');
