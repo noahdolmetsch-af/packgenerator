@@ -12,9 +12,9 @@ import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesFor
 import { stopsOf, connectionsUrl, stationsUrl, nearUrl, parseNear, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
 import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
-import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, snowCheck, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
+import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, snowCheck, technical, addDays, weekdayOf, dateOfChoice, datesOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
-import { freeToday, formFit, freeFit, bikeFit, doableToday, EASY_MAX_H } from '../src/lib/vorschlaege/passt.js';
+import { freeToday, freeOn, formFit, freeFit, bikeFit, doableToday, EASY_MAX_H } from '../src/lib/vorschlaege/passt.js';
 import { REGIONS, LEVELS, COND_STD, ARTS, artsOf, levelsOf, condOf, matchCond, matchTech, sortNear, nearKm, hoursOf, splitHours, snowOf, filterTours, splitNow, gridOf, densify, newShare, awayKm, whyOf, warnsOf, gpxOf } from '../src/lib/vorschlaege/regeln.js';
 
 const by = (id) => TOURS.find((t) => t.id === id);
@@ -500,6 +500,25 @@ describe('Tourenvorschläge: passt zu dir', () => {
     const items = [{ kind: 'date', day: '2026-11-23', time: '08:00', mins: 120, title: 'Termin' }];
     const w = freeToday(core, [], items, now);
     expect(w.start).toBe(at(10, 0));
+  });
+  it('freie Zeit eines spaeteren Tages: ab 7 Uhr bis Sonnenuntergang, mit eigenem Termin kuerzer', () => {
+    const at2 = (h, m = 0) => at(h, m) + 864e5;
+    const core2 = { offset: OFF, days: [{ date: '2026-11-23', set: at(16, 30), rise: at(7, 45) }, { date: '2026-11-24', set: at2(16, 28), rise: at2(7, 47) }] };
+    const w = freeOn(core2, [], [], '2026-11-24', now);
+    expect(w.start).toBe(at2(7, 0));
+    expect(w.end).toBe(at2(16, 28));
+    expect(w.until).toBe('sunset');
+    const items = [{ kind: 'date', day: '2026-11-24', time: '13:00', mins: 60, title: 'Termin' }];
+    const w2 = freeOn(core2, [], items, '2026-11-24', now);
+    expect(w2.end).toBe(at2(13, 0));
+    expect(w2.until).toBe('date');
+    expect(freeOn(null, [], [], '2026-11-24', now)).toBeNull();
+  });
+  it('Tage eines Chips: Wochenende ist Samstag und Sonntag, ein Sonntag allein, sonst ein Tag', () => {
+    expect(datesOfChoice('weekend', '2026-11-24')).toEqual(['2026-11-28', '2026-11-29']);
+    expect(datesOfChoice('weekend', '2026-11-29')).toEqual(['2026-11-29']);
+    expect(datesOfChoice('tomorrow', '2026-11-24')).toEqual(['2026-11-25']);
+    expect(datesOfChoice('nope', '2026-11-24')).toEqual([]);
   });
   it('Form: Ruhe warnt immer, leicht warnt bei langen Touren, normal und bereit passen', () => {
     const long = by('sm-332');

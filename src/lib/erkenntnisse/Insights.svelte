@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Erkenntnisse» (Noah 19.10.2026 «4b» + «zusätzlich eine eigene Seite»): what goes together in your data,
    * one sentence each (erkenntnisse.js). In the Auswertung (compact: the three strongest and a link) and on
@@ -214,7 +215,7 @@
         <p class="first" data-soon-first>{t('A first trend, not sure yet:')} <b>{sentence(soon.first)}</b> <small class="num">({tn(soon.first.n, '{n} day', '{n} days')})</small> <Sicherheit level="few" /></p>
       {/if}
       <details class="wd" data-waiting-all>
-        <summary>{t('Everything that is still collecting days')}</summary>
+        <KlappZeile>{t('Everything that is still collecting days')}</KlappZeile>
         <ul class="wl">
           {#each waiting as x (x.id)}<li data-waiting={x.id}><span>{nameOf(x.x)} → {nameOf(x.y)}{#if x.lag}{' '}· {t('the day after')}{/if}</span><small class="num">{t('{n} of {m} days', { n: x.n, m: MIN_DAYS })}</small></li>{/each}
         </ul>
@@ -247,7 +248,7 @@
   {/if}
   {#if !compact}
     <details class="wd how" data-insights-how>
-      <summary>{t('How it is counted')}</summary>
+      <KlappZeile>{t('How it is counted')}</KlappZeile>
       <p class="ich-hs">{t('The app looks at the last {n} days and at the days that have both values. From {m} days it says whether the two go up and down together (rank correlation); it shows a sentence only when they do so clearly enough.', { n: WINDOW_DAYS, m: MIN_DAYS })}</p>
       <p class="ich-hs">{t('Sure: it goes together clearly and the sentence rests on at least {n} days. Tendency: it goes together, but less clearly or on fewer days. Too little data: first days only, nothing to say yet.', { n: SURE_DAYS })}</p>
     </details>
@@ -410,12 +411,6 @@
   }
   .first {
     color: var(--ink-2);
-  }
-  .wd summary {
-    cursor: pointer;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-    padding: 4px 0;
   }
   .wait {
     display: flex;

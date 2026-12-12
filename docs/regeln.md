@@ -43,7 +43,7 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 4 · So kommt eine Änderung online
 
-(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; Noah «3a» 10.12.2026 03:18; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
+(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; Noah «3a» 10.12.2026 03:18; Noah 12.12.2026 19:50 und 19:53; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
 - **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
 - **Höchstens 5 Ort-PRs gleichzeitig offen** (`docs/decisions/kurzfassung-regeln.md`); Einzel-PRs kommen dazu. Wie viele Themen gleichzeitig arbeiten, ist nicht begrenzt. Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
 - **Alles, was fertig ist, geht sofort online** (Noah 06.12.2026 13:43, `docs/decisions/keine-merge-zuege.md`): Es gibt keine Merge-Züge und keine festen Zeiten; bei Grün geht ein PR nach dem anderen online.
@@ -53,7 +53,7 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 - **Reparaturen sofort:** Ein Fix für roten `main`, einen Wackler oder einen roten Nachtlauf geht ganz nach vorn. Ist `main` rot, wird bis zu 1 Stunde nichts anderes gemergt.
 - **Wächter-Runde und Weckrufe** (Noah «1a 2a 3a» 06.12.2026 10:33, `docs/decisions/waechter-runde-weckrufe.md`): Alle 30 Minuten schaut eine Aufgabe nach roten PRs und rotem `main` und weckt bei Rot den zuständigen Thread; der Bündler hat Weckrufe für seine Kette. Noah hört nur von einer Reparatur, die länger als 1 Stunde hängt.
 - **Nachtlauf zuerst grün** (`docs/decisions/arbeitsweise-schneller.md`): Ist die neueste Nacht-Meldung nicht grün, warten **nur PRs mit App-Code**. Doku, Regeln und Tests fahren trotzdem mit, Reparaturen gehen sofort.
-- **Neue Ideen bis 21.12.2026 nur auf die Liste** (Noah «4a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Bis 21.12. wird nichts Neues umgesetzt; neue Ideen kommen auf die Liste «nach dem 21.12.», damit das Fertigmachen nicht gestört wird. Angefangene und fertige Pakete, Reparaturen und Test-Fixes laufen weiter.
+- **Funktionsstopp aufgehoben** (Noah 12.12.2026 19:50 und 19:53, `docs/decisions/funktionsstopp-aufgehoben.md`): Die Testphase ist abgeschlossen, der Funktionsstopp ist aufgehoben, und alles Geplante wird wieder gebaut, auch die Ideen der Liste «nach dem 21.12.». Der Plan «am 21.12. fertig und wartungsfrei» bleibt nach Angabe des Koordinators bestehen.
 - **Wackler** (jeder zufällig rote Test) kommen auf die Wackelliste und gehen vor neuen PRs (Block 7).
 
 ## Block 5 · Freigabe und Merge
