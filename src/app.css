@@ -1331,6 +1331,12 @@ main[data-s2-place='active'] {
     width: 100%;
     margin-left: 0;
   }
+  /* the same selector as the 128 px rule above, otherwise that rule wins and two buttons plus «…» are wider than a 320 px card:
+     the row then ran out past the left edge and «Ersetzen» was cut (impeccable 12.12.2026) */
+  .rowacts > .btn:not(.dots):not(.btn-link) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
   .rowacts > .btn:not(.dots) {
     flex: 1 1 0;
     min-width: 0;

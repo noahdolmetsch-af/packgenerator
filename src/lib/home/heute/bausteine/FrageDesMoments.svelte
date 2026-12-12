@@ -9,7 +9,10 @@
   export const slot = 'gruss';
   // «Frage am Handy nicht übersehen» (Noah «1» 07.12.2026): above «Letzte Aktivität» (order 2), so it is never pushed down by that card
   export const order = 1;
-  export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
+  // «Abend-Fragen in der Tageskarte» (Noah «4a» 11.12.2026): when the day card stands on Heute, the evening round is asked there (lib/home/AbendRunde.svelte);
+  // the strip stays away in the evening so nothing is asked twice. In the morning and while the day card is hidden (night) it stays as it was.
+  const dayCardShown = (h) => !!h.shownWall?.some((w) => w.id === 'daycard');
+  export const show = (h) => h.ready && !h.editing && !h.emptyDevice && !(momentPart(stampOf(h.now)) === 'evening' && dayCardShown(h));
   // «Frage am Abend unter Heute abhaken» (Noah «4a» 08.12.2026, impeccable-Test Heute): in the evening on a phone «Heute abhaken» stands first (the
   // question was pushing it from 450 to 757 px); the question follows right under it. The morning question and the computer stay as they were.
   export const orderOf = (h) => (phone.matches && momentPart(stampOf(h.now)) === 'evening' ? hakenOrder + 0.5 : order);

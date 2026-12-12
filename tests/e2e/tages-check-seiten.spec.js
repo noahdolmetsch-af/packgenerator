@@ -212,8 +212,9 @@ test('T2 evening review page: filled in from the ride and the meditation, the da
   await page.reload();
   await ready(page);
 
-  const entry = page.locator('[data-daycard] [data-section="morningcheck"]');
-  await expect(entry).toHaveAttribute('data-part', 'evening');
+  // «Abend-Runde in der Tageskarte» (Noah «1-5a» 11.12.2026, changed on purpose): the evening part of the card asks the questions itself; its title opens the page
+  const entry = page.locator('[data-daycard] [data-evening-round] [data-evening-page]');
+  await expect(entry).toBeVisible();
   await entry.click();
   await expect(page).toHaveURL(/#\/check\/evening$/);
   await expect(page.getByRole('heading', { level: 1, name: T('How was your day?') })).toBeVisible();
@@ -248,7 +249,8 @@ test('T2 evening review page: filled in from the ride and the meditation, the da
   await expect.poll(async () => (await abRows(page)).map((r) => r.qid)).toEqual(expect.arrayContaining(['achtsamkeit.moment', 'erreicht.zufrieden', 'erreicht.ziel', 'natur.draussen', 'spass.coolstes']));
   expect((await abRows(page)).find((r) => r.qid === 'natur.draussen')).toMatchObject({ value: 'm90', day: DAY });
   expect(await row(page)).toMatchObject({ mood: 7, story: 'Ein fiktiver Abend am See.' });
-  await expect(page.locator('[data-section="morningcheck"] [data-sat]')).toContainText(T('Satisfaction {n} of 10', { n: 8 }));
+  // «Abend-Runde in der Tageskarte» (changed on purpose, 11.12.2026): the card counts what the page saved (no more «Satisfaction 8 of 10» row)
+  await expect.poll(async () => Number(await page.locator('[data-daycard] [data-evening-round]').getByRole('progressbar').getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(3);
   expect(errors).toEqual([]);
 });
 
@@ -360,7 +362,7 @@ test('mask: the morning check is a window that opens when asked; the X only clos
   await page.clock.fastForward('01:01:00');
   await expect(mask).toHaveCount(0);
   await page.clock.fastForward('11:00:00');
-  await expect(page.locator('[data-daycard] [data-section="morningcheck"]')).toHaveAttribute('data-part', 'evening');
+  await expect(page.locator('[data-daycard] [data-evening-round]')).toBeVisible(); // «Abend-Runde in der Tageskarte» (changed on purpose, 11.12.2026)
   await openRound(page);
   await expect(mask).toHaveJSProperty('open', true);
   await expect(mask).toHaveAttribute('data-round', 'evening');
