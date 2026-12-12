@@ -9,7 +9,7 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { TEMPLATES_KEY } from '../templates.js';
-  import { commandActions, COMMAND_HREF, exactPage } from '../search.js';
+  import { commandActions, COMMAND_HREF, exactPage, exactPageNow, exactFeature, fold } from '../search.js';
   import { ops } from '../bedienung.svelte.js';
   import { openTrip, addItem, openNew, openNote, quickRide, openData, openWear } from '../nav.js';
   import { sortBikes } from '../bikes.js';
@@ -97,7 +97,7 @@
   // v0.46.0 (Noah 14a): "What do you want to do?": actions by keyword above the results.
   const cmds = $derived($all ? commandActions(q, { bikes: sortBikes($all.bikes), more: ops.search }) : []);
   // v0.96.0 «F1 Alles finden» (mockup B): the functions of the app are found too («garantie»).
-  const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? findFeatures(q, t).filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
+  const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? findFeatures(q, t).filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
   // Paket Q Zusatz 2 (Noah «1-3 alle a»): a whole question («Wo stelle ich das Backup-Passwort ein?») that no
   // function fits word for word finds the functions that answer it, with their first step (instead of «Functions»).
   const help = $derived(isQuestion(q) ? helpAnswers(q, t) : []);
@@ -237,7 +237,11 @@
   const learned = $derived(suche.learn && prefersGear(learn, q));
   const gearCtx = $derived(gearContext(here));
   // «Name vor Aktion» (Noah «1a» 09.12.2026): the page named like the search (or that was) stands before the actions and Enter opens it
-  const exact = $derived(q.trim().length >= 2 && (cmds.length || says) ? exactPage(groups, q) : null);
+  // «Der genaue Name gewinnt» (Navigationstest 12.12.2026, N-6/N-7): also without an action, the page named like the search (and the function named like it) stands first and Enter opens it,
+  // in front of your own things that only mention the word («Material», «Stand», «Zuletzt gelöscht»). Not when the gear leads, and only in the view «All».
+  const exact = $derived(q.trim().length >= 2 ? (cmds.length || says ? exactPage(groups, q) : filter === 'all' && view.groups[0]?.kind !== 'gear' ? exactPageNow(groups, q) : null) : null);
+  const featsRest = $derived(exactFeat && inAll ? feats.filter((f) => f !== exactFeat) : feats);
+  const exactFeat = $derived(!exact && !cmds.length && !says && filter === 'all' && view.groups[0]?.kind !== 'gear' ? exactFeature(feats, q) : null);
   const view = $derived(arrange(groups, { filter, context: gearCtx, learned, q, other: feats.length + cmds.length + help.length + (says ? 1 : 0) + (appHas ? 1 : 0) }));
   const split = $derived(splitOwn(view.groups));
   // the line says why the gear stands first, only when the memory is the reason
@@ -420,6 +424,7 @@
       if (open) (open = false), queueMicrotask(() => btn?.focus());
     }
     if (e.key === 'Enter' && exact) go({ ...exact, kind: 'page' });
+    else if (e.key === 'Enter' && exactFeat) goFeat(exactFeat);
     else if (e.key === 'Enter' && says) doSays();
     else if (e.key === 'Enter' && cmds.length) run(cmds[0]);
     // «Enter öffnet auch eine einzelne Funktion» (Noah «jetzt» 11.12.2026, Navigationstest N-2): when the only hit is a function, the rows are empty but Enter still opens it
@@ -562,6 +567,12 @@
           <li><button type="button" data-search-exact-page onclick={() => go({ ...exact, kind: 'page' })}><span class="m"><b>{#each parts(exact.title, words) as p}{#if p.m}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</b>{#if exact.sub}<small>{exact.sub}</small>{/if}</span><span class="go" aria-hidden="true">↵</span></button></li>
         </ul>
       {/if}
+      {#if inAll && exactFeat}
+        <p class="gh">{t('Functions')}</p>
+        <ul class="cmds" data-search-exact-feat>
+          <li><button type="button" data-feat={exactFeat.featureId} onclick={() => goFeat(exactFeat)}><span class="m"><b>{#each parts(exactFeat.title, words) as p}{#if p.m}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</b>{#if exactFeat.sub}<small>{exactFeat.sub}</small>{/if}</span><span class="go" aria-hidden="true">↵</span></button></li>
+        </ul>
+      {/if}
       {#if inAll && (cmds.length || says)}
         <p class="gh">{t('Do it now')}</p>
         <ul class="cmds">
@@ -606,16 +617,17 @@
         {@const rest = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
         {#if rest.rows.length || rest.more}{@render group(rest)}{/if}
       {/each}
-      {#if feats.length && (inAll || filter === 'pages')}
+      {#if featsRest.length && (inAll || filter === 'pages')}
         <p class="gh">{t('Functions')}</p>
         <ul>
-          {#each feats as f (f.id)}
+          {#each featsRest as f (f.id)}
             <li><button type="button" data-feat={f.featureId} onclick={() => goFeat(f)}><span class="m"><b>{f.title}</b><small>{f.sub}</small></span></button></li>
           {/each}
         </ul>
       {/if}
       {#each split.rest as g (g.kind)}
-        {@render group(g)}
+        {@const left = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
+        {#if left.rows.length || left.more}{@render group(left)}{/if}
       {/each}
       {#if view.gear}
         <button type="button" class="gearfold" data-search-gear-fold onclick={() => (gearOpen = true)}><b>{t('Gear')}: {tn(view.gear.n, '{n} item', '{n} items')} ›</b><small>{view.gear.names.join(', ')}{view.gear.n > view.gear.names.length ? ' …' : ''}</small></button>
