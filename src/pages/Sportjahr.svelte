@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import { readLite } from '../lib/actlite.js';
   /**
    * «Sportjahr» (Noah 21.11.2026 «1 a dann b», Thread «Sportjahr», S3): #/auswerten/sportjahr. Everything you did,
@@ -316,7 +317,7 @@
     <Rituale rows={rit} names={ritNames} mode="period" prev={ritPrev} />
     {#if alle && (alle.move.shown.length || alle.move.quiet.length || alle.rest.quiet.length || alle.loose.length)}
       <details class="card sj-alle" data-alle-fold>
-        <summary>{t('Everything you created')}</summary>
+        <KlappZeile>{t('Everything you created')}</KlappZeile>
         <AlleWoche week={alle} names={ritNames} period bare />
       </details>
     {/if}
@@ -342,12 +343,6 @@
 <style>
   .sj-alle {
     padding: var(--sp-3) var(--sp-4);
-  }
-  .sj-alle summary {
-    cursor: pointer;
-    min-height: 32px;
-    font-size: var(--fs-body);
-    color: var(--ink-2);
   }
   .sj-alle :global(.al) {
     margin-top: var(--sp-3);

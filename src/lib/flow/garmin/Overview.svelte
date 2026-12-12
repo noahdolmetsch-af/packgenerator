@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../ui/KlappZeile.svelte';
   import { readLite } from '../../actlite.js';
   /**
    * Garmin-Übersicht (Noah 20.10.2026 «genau so kann es aussehen … baue sie 1:1 nach», light like the app):
@@ -178,7 +179,7 @@
   {#if !asWeek && !week.kinds.length && !tickList.length && week.rhr == null && week.kcal == null}<p class="l7none" data-l7-none>{t('Nothing recorded in this period.')}</p>{/if}
   {#if alle && (alle.move.shown.length || alle.move.quiet.length || alle.rest.shown.length || alle.rest.quiet.length || alle.loose.length)}
     <details class="card alle" data-alle-fold>
-      <summary>{t('Everything you created')}</summary>
+      <KlappZeile>{t('Everything you created')}</KlappZeile>
       <AlleWoche week={alle} names={alleNames} period bare />
     </details>
   {/if}
@@ -205,12 +206,6 @@
   .alle {
     margin-top: var(--sp-3);
     padding: var(--sp-3) var(--sp-4);
-  }
-  .alle summary {
-    cursor: pointer;
-    min-height: 32px;
-    font-size: var(--fs-body);
-    color: var(--ink-2);
   }
   .alle :global(.al) {
     margin-top: var(--sp-3);
