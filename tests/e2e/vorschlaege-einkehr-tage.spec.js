@@ -1,0 +1,42 @@
+// Bereich: Touren
+// «Einkehr je Tag» (Noah 12.12.2026 «3a»): on a tour of several days the places for a stop stand under their day and the hours count from the start of that day.
+// Overpass is faked (invented places on the line of a real two-day suggestion); nothing leaves the preview server.
+import { test, expect } from './clock.js';
+import FIRST200 from '../../src/lib/vorschlaege/data/netz.js';
+import MORE from '../../src/lib/vorschlaege/data/netz-mehr.js';
+import { daysOf } from '../../src/lib/vorschlaege/tage.js';
+import { ready } from './settle.js';
+
+const TOUR = daysOf([...FIRST200, ...MORE]).find((x) => x.days === 2 && x.line.length > 40 && x.cuts?.length === 1);
+const atKm = (km) => TOUR.line[Math.round((TOUR.line.length - 1) * (km / TOUR.km))];
+
+test('Tour suggestions: a tour of two days has its stops under day 1 and day 2, the hours count from the day start', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
+  const cut = TOUR.cuts[0];
+  await context.route(/overpass/, (r) => {
+    if (!(r.request().postData() ?? '').includes('alpine_hut')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    const [a, b] = [atKm(cut * 0.5), atKm(cut + 2)];
+    return r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ elements: [
+        { type: 'node', id: 21, lat: a[0], lon: a[1], tags: { amenity: 'restaurant', name: 'Gasthaus Tag Eins' } },
+        { type: 'node', id: 22, lat: b[0], lon: b[1], tags: { amenity: 'cafe', name: 'Café Tag Zwei' } },
+      ] }),
+    });
+  });
+  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await ready(page);
+  const ek = page.locator('[data-vs-einkehr]');
+  await expect(ek.locator('[data-vs-ek-dayh]')).toHaveCount(2);
+  await expect(ek.locator('[data-vs-ek-dayh="1"]')).toContainText('Tag 1');
+  await expect(ek.locator('[data-vs-ek-dayh="2"]')).toContainText('Tag 2');
+  const second = ek.locator('[data-vs-ek-stop]', { hasText: 'Café Tag Zwei' });
+  // two kilometres after the night: a few minutes from the start of day 2, not the hours of the whole way
+  await expect(second).toContainText(/nach etwa \d+ Min/);
+  await expect(ek.locator('[data-vs-ek-multinote]')).toBeVisible();
+  await expect(ek.locator('[data-vs-ek-variants]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

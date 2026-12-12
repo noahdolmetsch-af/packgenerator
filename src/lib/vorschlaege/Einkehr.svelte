@@ -12,7 +12,7 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, hutsNear, mergeStops, gapsOf, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
+  import { loadFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
@@ -55,9 +55,13 @@
   const dayChips = $derived(Array.from({ length: 7 }, (_, i) => addDays(nowAt.date, i)));
   const dayName = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
   const raw = $derived(mergeStops(food?.items ?? [], huts));
+  // a tour of several days: every day starts again at the same time, so a stop of day 2 is reached the day after, after the riding hours of that day
+  const ranges = $derived(dayRanges(tour));
+  const multi = $derived(ranges.length > 1);
   const list = $derived(raw.map((s) => {
-    const arrive = startAt + reachHours(tour, s.km, pace) * 36e5;
-    return { ...s, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
+    const day = multi ? dayOfKm(tour, s.km) : 1;
+    const arrive = multi ? startAt + (day - 1) * 864e5 + reachInDay(tour, s.km, pace) * 36e5 : startAt + reachHours(tour, s.km, pace) * 36e5;
+    return { ...s, day, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
   }));
   const eat = $derived(list.filter((s) => BITE.includes(s.kind))); // a fountain is no stop for a bite
   const usable = $derived(eat.filter((s) => s.state !== 'closed')); // a stop that is closed when you come is no stop for the gaps and the short variant
@@ -72,7 +76,9 @@
     stops = list;
   });
   const shown = $derived(all ? visible : visible.slice(0, SHOW));
-  const gaps = $derived(gapsOf(usable, tour.km));
+  // several days: the stops stand under their day (the first SHOW of every day until «Show all»)
+  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); return { ...r, count: own.length, items: all ? own : own.slice(0, SHOW) }; }) : []);
+  const gaps = $derived(multi ? gapsByDay(tour, usable) : gapsOf(usable, tour.km));
   const longest = $derived(gaps[0] ?? null);
   const variants = $derived(variantsOf(tour, usable.filter((s) => SIT.includes(s.kind)), pace));
   const short = $derived(variants.find((v) => v.key === 'short') ?? null);
@@ -88,10 +94,30 @@
   const timeText = (h) => (h < 1 ? t('{min} min', { min: Math.max(5, Math.round((h * 60) / 5) * 5) }) : hoursText(h)); // under an hour: «35 min», not «0 h 35»
   const clock = (ms) => new Date(ms).toLocaleTimeString(locale(), { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });
   const mapsUrl = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.lat},${s.lon}`)}`;
-  const timeAt = (s) => timeText(reachHours(tour, s.km, pace));
+  const timeAt = (s) => timeText(multi ? reachInDay(tour, s.km, pace) : reachHours(tour, s.km, pace));
   const meta = (s) => [t('km {a}', { a: num(s.km) }), s.off >= 50 ? t('{m} m beside the tour', { m: num(Math.round(s.off / 10) * 10) }) : t('right on the tour'), s.alt ? `${num(s.alt)} m` : ''].filter(Boolean).join(' · ');
   const errText = $derived(food?.error === 'busy' ? t('The free map servers are busy right now.') : food?.error === 'net' ? t('No internet: only the huts of the app are shown.') : t('The places could not be loaded.'));
 </script>
+
+  {#snippet stopRow(s)}
+    {@const Icon = ICON[s.kind]}
+    <li data-vs-ek-stop={s.id}>
+      <Icon size={16} aria-hidden="true" />
+      <div class="body">
+        <p class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}</p>
+        <p class="mt num">{meta(s)} · {t('there after about {time}', { time: timeAt(s) })}</p>
+        {#if s.kind === 'fountain'}<p class="st" data-vs-ek-state="fountain"><Droplet size={14} aria-hidden="true" />{t('Drinking water: look for the sign at the fountain.')}</p>{:else if s.state === 'open'}<p class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</p>{:else if s.state === 'closed'}<p class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</p>{:else}<p class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{s.open ? t('Hours as entered: {h}. The app cannot read them: ask before you go.', { h: s.open }) : s.sac ? t('Hours not known: SAC huts are often staffed only in season. Ask before you go.') : t('Hours not known: ask before you go.')}</p>{/if}
+        {#if s.state === 'open' && s.today}<p class="mt">{t('That day: {h}', { h: s.today })} · {t('Hours as entered in OpenStreetMap.')}</p>{/if}
+        <p class="lk">
+          {#if s.phone}<a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} aria-hidden="true" />{s.phone}</a>{/if}
+          {#if s.kind !== 'fountain'}<a href={mapsUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-ek-check>{t('Hours on Google Maps')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
+          {#if s.src === 'osm'}<a href={osmUrl(s.id)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />{t('On the map')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
+          {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
+        </p>
+        {#if s.kind !== 'fountain'}<MeineLine place={{ id: s.id, name: s.name, kind: s.kind }} />{/if}
+      </div>
+    </li>
+  {/snippet}
 
 <section class="ich-sec" aria-labelledby="vs-ek" data-vs-einkehr>
   <div class="ich-h"><div><h2 id="vs-ek">{t('A stop on the way')}</h2><p class="ich-hs">{t('Huts and restaurants along the tour, with the SAC huts of the app. Free: the places come from OpenStreetMap, the hours are only what is entered there.')}</p></div></div>
@@ -112,28 +138,28 @@
           {#if nClosed}<button type="button" class="chip" aria-pressed={onlyOpen} data-vs-ek-onlyopen onclick={() => (onlyOpen = !onlyOpen)}>{t('Only open when I get there')}</button>{/if}
         </div>
       {/if}
-      <ul class="stops" data-vs-ek-list>
-        {#each shown as s (s.id)}
-          {@const Icon = ICON[s.kind]}
-          <li data-vs-ek-stop={s.id}>
-            <Icon size={16} aria-hidden="true" />
-            <div class="body">
-              <p class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}</p>
-              <p class="mt num">{meta(s)} · {t('there after about {time}', { time: timeAt(s) })}</p>
-              {#if s.kind === 'fountain'}<p class="st" data-vs-ek-state="fountain"><Droplet size={14} aria-hidden="true" />{t('Drinking water: look for the sign at the fountain.')}</p>{:else if s.state === 'open'}<p class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</p>{:else if s.state === 'closed'}<p class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</p>{:else}<p class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{s.open ? t('Hours as entered: {h}. The app cannot read them: ask before you go.', { h: s.open }) : s.sac ? t('Hours not known: SAC huts are often staffed only in season. Ask before you go.') : t('Hours not known: ask before you go.')}</p>{/if}
-              {#if s.state === 'open' && s.today}<p class="mt">{t('That day: {h}', { h: s.today })} · {t('Hours as entered in OpenStreetMap.')}</p>{/if}
-              <p class="lk">
-                {#if s.phone}<a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} aria-hidden="true" />{s.phone}</a>{/if}
-                {#if s.kind !== 'fountain'}<a href={mapsUrl(s)} target="_blank" rel="noopener noreferrer" data-vs-ek-check>{t('Hours on Google Maps')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
-                {#if s.src === 'osm'}<a href={osmUrl(s.id)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />{t('On the map')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
-                {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
-              </p>
-              {#if s.kind !== 'fountain'}<MeineLine place={{ id: s.id, name: s.name, kind: s.kind }} />{/if}
-            </div>
-          </li>
+      {#if multi}
+        {#each groups as g (g.day)}
+          <h3 class="dh" data-vs-ek-dayh={g.day}>{t('Day {n} · km {a}–{b}|ek', { n: g.day, a: num(g.from), b: num(g.to) })}</h3>
+          {#if g.items.length}
+            <ul class="stops" data-vs-ek-list>
+              {#each g.items as s (s.id)}
+                {@render stopRow(s)}
+              {/each}
+            </ul>
+          {:else}
+            <p class="mt" data-vs-ek-dayempty>{t('No place for a stop is known on this day.')}</p>
+          {/if}
         {/each}
-      </ul>
-      {#if visible.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: visible.length })}</button>{:else if !visible.length}<p class="note" data-vs-ek-empty><Info size={14} aria-hidden="true" />{onlyOpen ? t('No place is open when you get there. Switch the filter off to see all.') : t('No place of this kind on the tour.')}</p>{/if}
+        <p class="note" data-vs-ek-multinote><Info size={14} aria-hidden="true" />{t('On a tour of several days every day starts at the same time as the first.')}</p>
+      {:else}
+        <ul class="stops" data-vs-ek-list>
+          {#each shown as s (s.id)}
+            {@render stopRow(s)}
+          {/each}
+        </ul>
+      {/if}
+      {#if multi ? groups.some((g) => g.count > SHOW) : visible.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: visible.length })}</button>{:else if !visible.length}<p class="note" data-vs-ek-empty><Info size={14} aria-hidden="true" />{onlyOpen ? t('No place is open when you get there. Switch the filter off to see all.') : t('No place of this kind on the tour.')}</p>{/if}
     {:else if !loading}
       <p class="sum" data-vs-ek-none><TriangleAlert size={16} aria-hidden="true" /><b>{food?.error ? errText : t('No place for a stop is known on this tour.')}</b><span>{t('Take food and water with you.')}</span></p>
     {:else}
@@ -143,7 +169,7 @@
     {#if food?.error}<button type="button" class="btn sm" onclick={() => (tick += 1)} data-vs-ek-retry><RotateCw size={16} aria-hidden="true" />{t('Search again')}</button>{/if}
     {#if winterMonth(month) && list.length}<p class="note" data-vs-ek-winter><Info size={14} aria-hidden="true" />{t('From November to April many huts and mountain restaurants are closed. Call before you go.')}</p>{/if}
 
-    {#if variants.length > 1}
+    {#if variants.length > 1 && !multi}
       <h3 class="vh">{t('Two ways to ride it')}</h3>
       <div class="vars" data-vs-ek-variants>
         {#each variants as v (v.key)}
@@ -196,6 +222,7 @@
   .st.ok { color: var(--ok); font-weight: 600; }
   .st.bad { color: var(--warn); font-weight: 600; }
   .more, .ek > .btn { justify-self: start; }
+  .dh { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
   .vh { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
   .vars { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .var { display: grid; gap: 4px; align-content: start; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }

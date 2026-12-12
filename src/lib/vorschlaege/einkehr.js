@@ -125,15 +125,37 @@ export function mergeStops(osm = [], huts = []) {
   return [...out, ...rest].sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
 }
 
-/** Stretches without a stop, including the way from the start and to the end: [{ fromKm, toKm, km }] of at least minKm, longest first. */
-export function gapsOf(stops = [], totalKm = 0, minKm = GAP_KM) {
-  const marks = [0, ...stops.map((s) => s.km).filter((k) => k > 0 && k < totalKm), totalKm].sort((a, b) => a - b);
+/** Stretches without a stop, including the way from the start and to the end: [{ fromKm, toKm, km }] of at least minKm, longest first. fromKm: where the stretch of the day begins (0 for the whole tour). */
+export function gapsOf(stops = [], totalKm = 0, minKm = GAP_KM, fromKm = 0) {
+  const marks = [fromKm, ...stops.map((s) => s.km).filter((k) => k > fromKm && k < totalKm), totalKm].sort((a, b) => a - b);
   const out = [];
   for (let i = 1; i < marks.length; i++) {
     const km = r1(marks[i] - marks[i - 1]);
     if (km >= minKm) out.push({ fromKm: r1(marks[i - 1]), toKm: r1(marks[i]), km });
   }
   return out.sort((a, b) => b.km - a.km);
+}
+
+// ---- a tour of several days (Noah «1-5a» 12.12.2026, Idee 3): the stages end at `tour.cuts` (km), where you sleep; every day starts again
+/** The riding days of a tour: [{ day, from, to }] (km); [] for a day tour (no cuts). */
+export function dayRanges(tour) {
+  const cuts = Array.isArray(tour?.cuts) ? tour.cuts.filter((c) => c > 0 && c < tour.km).sort((a, b) => a - b) : [];
+  if (!cuts.length) return [];
+  const marks = [0, ...cuts, tour.km];
+  return marks.slice(1).map((to, i) => ({ day: i + 1, from: marks[i], to }));
+}
+/** The day (1-based) a place at km belongs to; a place exactly where a stage ends belongs to the day that ends there. */
+export const dayOfKm = (tour, km) => 1 + dayRanges(tour).filter((r) => r.to < km).length;
+/** Hours of riding from the start of the day to km (the day of km). */
+export function reachInDay(tour, km, pace = null) {
+  const r = dayRanges(tour).find((x) => x.day === dayOfKm(tour, km));
+  return Math.max(0, reachHours(tour, km, pace) - (r && r.from > 0 ? reachHours(tour, r.from, pace) : 0));
+}
+/** The stretches without a stop of every day: [{ day, fromKm, toKm, km }], longest first. */
+export function gapsByDay(tour, stops = [], minKm = GAP_KM) {
+  return dayRanges(tour)
+    .flatMap((r) => gapsOf(stops.filter((s) => s.km > r.from && s.km <= r.to), r.to, minKm, r.from).map((g) => ({ ...g, day: r.day })))
+    .sort((a, b) => b.km - a.km);
 }
 
 // ---- the profile of a tour: the heights are spread evenly over its length (steil.js kmsOf)

@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, HUT_M } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, HUT_M } from '../src/lib/vorschlaege/einkehr.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
 // a straight tour north from (47, 8): 0.01° of latitude is about 1.11 km, 40 points over about 44 km
@@ -260,5 +260,38 @@ describe('suggestPicks: the stops ticked beforehand', () => {
   });
   it('prefers a place to sit down to a shop at the same distance', () => {
     expect(suggestPicks([st('shop', 20, 'shop'), st('inn', 20, 'restaurant')], 40, 1)).toEqual(['inn']);
+  });
+});
+
+describe('eine Tour ueber mehrere Tage: Einkehr je Tag', () => {
+  // the straight tour of 44 km with the night at km 20 (two days)
+  const two = { ...tour, days: 2, cuts: [20] };
+  it('die Tage: Etappen bis zu den Schnitten, eine Tagestour hat keine', () => {
+    expect(dayRanges(two)).toEqual([{ day: 1, from: 0, to: 20 }, { day: 2, from: 20, to: 44 }]);
+    expect(dayRanges(tour)).toEqual([]);
+    expect(dayRanges({ ...tour, cuts: [0, 44, 60] })).toEqual([]);
+  });
+  it('ein Ort gehoert zu seinem Tag, am Schnitt noch zum Abend des ersten', () => {
+    expect(dayOfKm(two, 5)).toBe(1);
+    expect(dayOfKm(two, 20)).toBe(1);
+    expect(dayOfKm(two, 20.1)).toBe(2);
+    expect(dayOfKm(tour, 30)).toBe(1);
+  });
+  it('die Fahrzeit zaehlt ab dem Start des Tages', () => {
+    const whole = reachHours(two, 30);
+    const day = reachInDay(two, 30);
+    expect(day).toBeLessThan(whole);
+    expect(day).toBeCloseTo(reachHours(two, 30) - reachHours(two, 20), 5);
+    expect(reachInDay(two, 5)).toBeCloseTo(reachHours(two, 5), 5);
+    expect(reachInDay(tour, 30)).toBeCloseTo(reachHours(tour, 30), 5);
+  });
+  it('Luecken je Tag: die Strecke ueber die Nacht zaehlt nicht', () => {
+    // one stop at km 10 and none on day 2: day 1 has 10 + 10 km, day 2 has 24 km without a stop; without a cut the stretch would be 34 km
+    const stops = [{ km: 10 }];
+    expect(gapsOf(stops, 44)[0].km).toBe(34);
+    const g = gapsByDay(two, stops, 5);
+    expect(g[0]).toEqual({ fromKm: 20, toKm: 44, km: 24, day: 2 });
+    expect(g.map((x) => x.km)).toEqual([24, 10, 10]);
+    expect(gapsOf([{ km: 25 }], 44, 5, 20).map((x) => x.km)).toEqual([19, 5]);
   });
 });
