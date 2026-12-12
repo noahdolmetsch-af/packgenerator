@@ -41,6 +41,12 @@
     const r = outdoorOf($oq?.value);
     return r?.from && (r.closed || r.stopped) && yearReady(r, today) ? r : null;
   });
+  // nothing runs (no own challenge, no Draussen): «Running now» stays away and the card «New challenge» says so in its first line (Fund F-17)
+  const outdoorLive = $derived.by(() => {
+    const r = outdoorOf($oq?.value);
+    return !!(r?.from && !r.closed && !r.stopped);
+  });
+  const nothing = $derived(!now.length && !outdoorLive);
   const dayText = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
   let YearC = $state(null);
   let yearOpen = $state(false);
@@ -68,22 +74,27 @@
 
   <AskCard {today} onchallenge={() => start()} />
 
-  <section class="blk" aria-labelledby="ch-now">
-    <h2 id="ch-now" class="sh">{t('Running now')}</h2>
-    <OutdoorCard {today} />
-    {#each now as c (c.id)}<ZielCard {c} {today} onput={saveOne} onedit={() => start(c)} />{/each}
-    {#if !now.length}<p class="quiet" data-challenges-empty>{t('No own challenge is running. Start one below, for example 10 minutes of stretching every day.')}</p>{/if}
-  </section>
+  {#if !nothing}
+    <section class="blk" aria-labelledby="ch-now">
+      <h2 id="ch-now" class="sh">{t('Running now')}</h2>
+      <OutdoorCard {today} noOffer />
+      {#each now as c (c.id)}<ZielCard {c} {today} onput={saveOne} onedit={() => start(c)} />{/each}
+    </section>
+  {/if}
 
-  <section class="blk" aria-labelledby="ch-new">
-    <h2 id="ch-new" class="sh">{t('New challenge')}</h2>
-    <div class="cc newc">
-      <p>{t('For example stretching for 10 minutes, 8000 steps or 8 glasses of water.')}</p>
-      <button type="button" class="btn hi" onclick={() => start()} data-ziel-new><Plus size={16} aria-hidden="true" />{t('New challenge')}</button>
-    </div>
-  </section>
-
-  <SatzCard {today} />
+  <!-- ONE card with the ways to start (Noah «jetzt» 11.12.2026, Fund F-17): the window, one sentence, and the quiet offer of Draussen -->
+  <SatzCard {today} title={t('New challenge')}>
+    {#snippet before()}
+      <div class="newc" data-ziel-new-row>
+        {#if nothing}<p data-challenges-empty>{t('Nothing is running. Start one, for example stretching for 10 minutes, 8000 steps or 8 glasses of water.')}</p>
+        {:else}<p>{t('For example stretching for 10 minutes, 8000 steps or 8 glasses of water.')}</p>{/if}
+        <button type="button" class="btn hi" onclick={() => start()} data-ziel-new><Plus size={16} aria-hidden="true" />{t('New challenge')}</button>
+      </div>
+    {/snippet}
+    {#snippet after()}
+      <div class="way"><OutdoorCard {today} offerOnly /></div>
+    {/snippet}
+  </SatzCard>
 
   <WocheCard {today} />
 
@@ -151,11 +162,20 @@
     background: var(--paper);
     box-shadow: var(--card-shadow);
   }
+  .way:not(:has(section)) {
+    display: none;
+  }
+  .way {
+    padding-top: 10px;
+    border-top: 1px solid var(--card-line);
+  }
   .newc {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--card-line);
   }
   .newc p {
     flex: 1 1 16rem;

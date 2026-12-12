@@ -6,7 +6,6 @@
    * Rules: challenges/satz.js. No account, no AI, nothing leaves the device.
    */
   import { liveQuery } from 'dexie';
-  import { Sparkles } from '@lucide/svelte';
   import { db } from '../db.js';
   import { normAct } from '../flow.js';
   import { putSetting } from '../flowdb.js';
@@ -16,7 +15,9 @@
   import { CHALLENGES_KEY, challengesOf, newActChallenge, challengesFor, actCount } from '../challenge.js';
   import { parseSatz, findAct } from './satz.js';
   import { t, locale } from '../i18n.svelte.js';
-  let { today } = $props();
+  // `title` + `before` + `after`: the page Challenges puts the three ways to start (window, sentence, Draussen) into ONE card under one heading
+  // (Noah «jetzt» 11.12.2026, Fund F-17); without them the card stands alone with its own heading.
+  let { today, title = null, before = null, after = null } = $props();
 
   const q = liveQuery(async () => ({
     acts: (await db.flowActs.toArray()).map(normAct),
@@ -75,10 +76,11 @@
 </script>
 
 <section class="blk" aria-labelledby="ch-satz" data-satz>
-  <h2 id="ch-satz" class="sh"><Sparkles size={16} aria-hidden="true" />{t('A challenge in one sentence')}</h2>
+  <h2 id="ch-satz" class="sh">{title ?? t('A challenge in one sentence')}</h2>
   <div class="cc box">
+    {#if before}{@render before()}{/if}
     <label class="in">
-      <span class="sr">{t('Your sentence')}</span>
+      <span class={before ? 'lbl' : 'sr'}>{before ? t('A challenge in one sentence') : t('Your sentence')}</span>
       <input class="inp" type="text" bind:value={text} placeholder={t('For example 5 × gym in December')} autocomplete="off" data-satz-input />
     </label>
     {#if text.trim() && !got}
@@ -104,6 +106,7 @@
     {:else}
       <p class="quiet">{t('Count, sport and time in one line. Nothing starts before you tap «Create».')}</p>
     {/if}
+    {#if after}{@render after()}{/if}
   </div>
   {#each running as r (r.c.id)}
     <div class="cc row" data-satz-running={r.c.id}>
