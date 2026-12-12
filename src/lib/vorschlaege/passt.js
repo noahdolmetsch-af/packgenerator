@@ -28,13 +28,13 @@ export const EASY_MAX_UP = 1200;
 export const NORMAL_MAX_H = 7;
 
 /**
- * The free window today: { start, end, hours, until: 'sunset' | 'date' | 'late' } or null without weather data (no place).
+ * The free window of a day (today or a later one; Noah 12.12.2026 «4a»): { start, end, hours, until: 'sunset' | 'date' | 'late' } or null without weather data (no place).
  * core: the weather core (offset, days with sunset); events: the Google calendar rows; items: your own dates (week.items).
+ * Today starts at the earliest «now» plus getting ready; a later day starts at EARLIEST_H.
  */
-export function freeToday(core, events = [], items = [], now = Date.now()) {
+export function freeOn(core, events = [], items = [], date, now = Date.now()) {
   if (!core) return null;
   const off = core.offset ?? 0;
-  const date = localDate(now, off);
   const sun = core.days?.find((d) => d.date === date) ?? null;
   let start = Math.max(now + READY_MIN * 6e4, atLocal(date, EARLIEST_H, off));
   let end = sun?.set ?? atLocal(date, LATEST_H, off);
@@ -54,6 +54,9 @@ export function freeToday(core, events = [], items = [], now = Date.now()) {
   }
   return { start, end, hours: Math.max(0, (end - start) / 36e5), until };
 }
+
+/** The free window today. */
+export const freeToday = (core, events = [], items = [], now = Date.now()) => (core ? freeOn(core, events, items, localDate(now, core.offset ?? 0), now) : null);
 
 /** How the form of today meets a tour: { tone: 'ok' | 'warn', key: 'rest' | 'easy' | 'long' | 'fit' } or null without a form answer. */
 export function formFit(t, level, pace = null) {
