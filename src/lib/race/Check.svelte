@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Rennen-Check» (Ziel 6, Noah 27.10.2026 «1b 2b»): the paper check of a race on the page «Rennen
    * detailliert planen» (#/racecheck/<tripId>). The sheets as small tabs; every field saves by itself into the race
@@ -256,7 +257,7 @@
 
     {#key cur.id}
       <details class="ck-after" open={isPast || afterCount(check, cur.id) > 0} data-check-after>
-        <summary><ClipboardCheck size={20} aria-hidden="true" />{t('After the race|sheet')}{#if afterCount(check, cur.id)}<small class="ck-n">{afterCount(check, cur.id)}</small>{/if}</summary>
+        <KlappZeile><ClipboardCheck size={20} aria-hidden="true" />{t('After the race|sheet')}{#if afterCount(check, cur.id)}<small class="ck-n">{afterCount(check, cur.id)}</small>{/if}</KlappZeile>
         <p class="rc-note">{t('Answer after the race. Your answers show on top of this sheet in your next races.')}</p>
         {#each AFTER as q (q.k)}{@render area(`${cur.id}.after.${q.k}`, t(q.label))}{/each}
       </details>
@@ -464,14 +465,6 @@
     padding: 4px 14px 12px;
     border-radius: var(--radius-card);
     background: var(--accent-soft);
-  }
-  .ck-after summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
   }
   .ck-prog {
     display: grid;

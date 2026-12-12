@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Bilder bei jeder Neuheit» PR 3 (Noah 23.11.2026 «1b 2a 3a 4b 5a»): the window of the card «N Neuheiten seit …»: the news since
    * `from` grouped by place (neuseitOrte.js), a group opens to one picture (with the slider before/after) and the line, each with
@@ -92,7 +93,7 @@
   {:else}
     {#each groups as g, i (g.key)}
       <details class="grp" data-group={g.key} open={i === 0}>
-        <summary><b>{t(g.label)}</b><span class="cnt">{g.items.length}</span></summary>
+        <KlappZeile><b>{t(g.label)}</b><span class="cnt">{g.items.length}</span></KlappZeile>
         <ul>
           {#each g.items as it (it.id + '/' + it.line + it.version)}
             {@const Icon = ICON[iconOf(it.p)] ?? Sparkles}
@@ -155,15 +156,6 @@
     box-shadow: var(--card-shadow);
     background: var(--paper);
     overflow: hidden;
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: var(--tap-m);
-    padding: 0 14px;
-    cursor: pointer;
   }
   .cnt {
     min-width: 28px;

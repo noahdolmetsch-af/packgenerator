@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Neuland» (wish #1007 «Kantonskarte und Bingo» + #1006 «Was war neu?», Noah 19.10.2026): what you
    * reached for the first time. #/neuland (Touren › Rückblick › Neuland), #/neuland?c=<collection>.
@@ -379,7 +380,7 @@
             </div>
             {#if cur.hidden.length}
               <details class="nl-hidden">
-                <summary>{tn(cur.hidden.length, '{n} hidden entry', '{n} hidden entries')}</summary>
+                <KlappZeile>{tn(cur.hidden.length, '{n} hidden entry', '{n} hidden entries')}</KlappZeile>
                 <ul class="rows">
                   {#each cur.hidden as it (it.id)}
                     <li class="row">
@@ -744,13 +745,6 @@
   .nl-hidden {
     padding: 0 4px;
     font-size: var(--fs-small);
-  }
-  .nl-hidden summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink-2);
   }
   .nl-note {
     display: flex;

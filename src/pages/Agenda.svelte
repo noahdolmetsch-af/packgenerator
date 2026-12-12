@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * Google Kalender und Aufgaben (package GA «Google Teil 2», Noah 15.10.2026 12:16 «3 beides», 12:17
    * «vorerst ohne mockup», 21:11 «3b»: the calendar comes with «Woche planen»): Ich › Termine und
@@ -472,7 +473,7 @@
               </ul>
             {/snippet}
             {#if g.key === 'done'}
-              <details class="donebox"><summary>{t(GROUP_NAMES.done)} · {g.rows.length}</summary>{@render rows()}</details>
+              <details class="donebox"><KlappZeile>{t(GROUP_NAMES.done)} · {g.rows.length}</KlappZeile>{@render rows()}</details>
             {:else}
               <h3 class="gh" class:late={g.key === 'late'}>{t(GROUP_NAMES[g.key])} · {g.rows.length}</h3>
               {@render rows()}
@@ -905,15 +906,6 @@
   }
   .donebox {
     margin: 14px 0 0;
-  }
-  .donebox summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-size: var(--fs-small);
-    font-weight: 600;
-    color: var(--ink-3);
-    cursor: pointer;
   }
   .dot {
     flex: none;

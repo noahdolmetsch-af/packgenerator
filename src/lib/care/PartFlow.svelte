@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * v0.48.0 (Noah 11a, board «Ersetzen und Warten»): replacing and servicing a part are guided.
    * Replace: measure → decide (with follow-up questions) → the new part (model, price, km, who) →
@@ -189,7 +190,7 @@
       {/each}
     </div>
     <details class="more">
-      <summary>{t('Date today, note')}</summary>
+      <KlappZeile>{t('Date today, note')}</KlappZeile>
       <div class="two">
         <label class="fld"><span class="lbl">{t('Date')}</span><DateInput bind:value={date} /></label>
         <label class="fld"><span class="lbl">{t('Note')}</span><input class="inp" bind:value={note} placeholder={t('optional')} /></label>
@@ -457,13 +458,6 @@
   }
   .more {
     margin: 0 0 10px;
-  }
-  .more summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    color: var(--ink-2);
-    cursor: pointer;
   }
   .nexts {
     margin: 0;

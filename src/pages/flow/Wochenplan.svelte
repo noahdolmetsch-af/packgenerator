@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   import { readLite } from '../../lib/actlite.js';
   /**
    * «Wochenplan» (Noah 09.11.2026, Thread «Prüfen: Trainingsplan Woche packbar», Auftrag «bau los»), part 2: the page.
@@ -337,7 +338,7 @@
           </div>
         {/if}
         <details class="more" data-wp-more>
-          <summary>{t('More about this')}</summary>
+          <KlappZeile>{t('More about this')}</KlappZeile>
           <p class="hint" data-wp-hint>{hoursLine}</p>
           {#each deepLines as line (line)}<p class="hint">{line}</p>{/each}
         </details>
@@ -415,7 +416,7 @@
         {/if}
         {#if notes.length}
           <details class="card pc fold" data-wp-notes>
-            <summary>{t('What the plan changed on its own ({n})', { n: notes.length })}</summary>
+            <KlappZeile>{t('What the plan changed on its own ({n})', { n: notes.length })}</KlappZeile>
             <ul>{#each notes as n (n)}<li>{n}</li>{/each}</ul>
           </details>
         {/if}
@@ -559,14 +560,6 @@
     margin-top: var(--sp-2);
     font-size: var(--fs-small);
   }
-  .more summary {
-    cursor: pointer;
-    color: var(--ink-2);
-    min-height: 32px;
-    display: flex;
-    align-items: center;
-    text-decoration: underline;
-  }
   .tpg {
     margin-top: var(--sp-3);
     display: flex;
@@ -638,12 +631,6 @@
   }
   .good {
     margin: 0;
-  }
-  .fold summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
   }
   .day {
     display: grid;
@@ -878,14 +865,6 @@
   }
   .pw:first-of-type {
     border-top: 0;
-  }
-  .pw summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-3);
   }
   .pw ul {
     margin: 0 0 var(--sp-2);

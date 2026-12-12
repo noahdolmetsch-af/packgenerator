@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket Y «Meine Webcams» (Noah 20.10.2026 «unbedingt»): add any webcam (name + address), rename, order
    * with arrows and drag, mark one as home cam (small on Heute), delete with the app's question and Undo.
@@ -93,7 +94,7 @@
 <p class="rc-note">{t('Add any webcam with its address. A picture address (ending in .jpg or .png) shows the live picture here; other pages open with a tap. Your list stays on this device only.')}</p>
 {#if stale.length}
   <details class="wc-stale" data-webcam-stale>
-    <summary>{t('Not opened for a long time ({n})', { n: stale.length })}</summary>
+    <KlappZeile>{t('Not opened for a long time ({n})', { n: stale.length })}</KlappZeile>
     <p class="rc-note">{t('These webcams were not opened for {n} days. Keep them, or delete what you no longer need.', { n: STALE_DAYS })}</p>
     <ul class="wc-list">
       {#each stale as c (c.id)}
@@ -167,12 +168,6 @@
 {/if}
 
 <style>
-  .wc-stale summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    cursor: pointer;
-  }
   .wc-list {
     list-style: none;
     margin: 0;

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Zielzeit nonstop» (Noah 27.10.2026, idea 2): when are you at the finish if you ride through? On the page
    * «Rennen detailliert planen» › a race. km, metres up and start come from the race (route, start day) and
@@ -72,7 +73,7 @@
   {/if}
 
   <details class="ns-more">
-    <summary data-nonstop-edit><SlidersHorizontal size={16} aria-hidden="true" /> {t('Change the numbers')}</summary>
+    <KlappZeile data-nonstop-edit><SlidersHorizontal size={16} aria-hidden="true" /> {t('Change the numbers')}</KlappZeile>
     <div class="ns-fields">
       <label class="rc-lab">{t('Start')}<input class="inp" type="datetime-local" value={vals.start} onchange={(e) => put('start', e.currentTarget.value)} data-nonstop-field="start" /></label>
       {#each FIELDS as f (f.k)}
@@ -165,14 +166,6 @@
   }
   .ns-sum {
     color: var(--ink-2);
-  }
-  .ns-more summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
   }
   .ns-fields {
     display: grid;

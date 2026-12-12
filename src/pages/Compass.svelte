@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import Lead from '../lib/ui/Lead.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «4b», «5 a und nutzer kann b ausschalten und ausblenden»):
@@ -106,7 +107,7 @@
       {#each openGoals as g (g.id)}<GoalCard goal={g} onchange={putGoal} onremove={removeGoal} />{/each}
     </div>
     {#if doneGoals.length}
-      <details class="reached"><summary>{tn(doneGoals.length, '{n} goal finished', '{n} goals finished')}</summary><div class="goals">{#each doneGoals as g (g.id)}<GoalCard goal={g} onchange={putGoal} onremove={removeGoal} />{/each}</div></details>
+      <details class="reached"><KlappZeile>{tn(doneGoals.length, '{n} goal finished', '{n} goals finished')}</KlappZeile><div class="goals">{#each doneGoals as g (g.id)}<GoalCard goal={g} onchange={putGoal} onremove={removeGoal} />{/each}</div></details>
     {/if}
   </section>
 
@@ -216,12 +217,6 @@
   }
   .reached {
     margin-top: var(--sp-3);
-  }
-  .reached summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
   }
   .erow {
     display: flex;

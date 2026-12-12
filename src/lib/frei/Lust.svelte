@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket T «Freie Zeit» › Worauf hab ich Lust? (ideas 01, 02, 10 of Noah's file). Choose a mood, your
    * energy, what you feel like afterwards and the time you have: three ideas that fit. «Worked» tells
@@ -237,7 +238,7 @@
       <p class="fz-empty">{t('No technique left. Add your own.')}</p>
     {/if}
     <details class="fzl-more">
-      <summary>{tn(techs.length, '{n} technique in the rotation', '{n} techniques in the rotation')}</summary>
+      <KlappZeile>{tn(techs.length, '{n} technique in the rotation', '{n} techniques in the rotation')}</KlappZeile>
       <ul class="fz-list">
         {#each techs as x (x.id)}<li class="fz-row"><button type="button" class="fz-row-main" onclick={() => openTech(x)}><b>{tName(x)}</b><small>{tSport(x)}</small></button></li>{/each}
       </ul>
@@ -280,13 +281,5 @@
   }
   .fzl-min {
     max-width: 140px;
-  }
-  .fzl-more summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
   }
 </style>

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Nacht-Stopp-Ablauf» (Noah 28.10.2026 «1a»): on the page «Rennen detailliert planen», what you do at
    * every night stop, ticked off one by one. «Next stop» clears the ticks (with Undo) and counts the stop.
@@ -51,7 +52,7 @@
     <button type="button" class="btn sm" onclick={again} disabled={!done} data-stops-next><RotateCcw size={16} aria-hidden="true" />{t('Next stop: ticks off')}</button>
   {/if}
   <details class="st-more">
-    <summary data-stops-edit>{t('Change the steps')}</summary>
+    <KlappZeile data-stops-edit>{t('Change the steps')}</KlappZeile>
     <EditList {rows} onchange={(list) => save(list)} label={t('Step')} addLabel={t('Add')} placeholder={t('e.g. Brush your teeth')} name={t('Step')} testid="stops" blank={{ done: false }} />
   </details>
 </section>
@@ -129,12 +130,5 @@
   .st-done .st-text {
     color: var(--ink-2);
     text-decoration: line-through;
-  }
-  .st-more summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
   }
 </style>

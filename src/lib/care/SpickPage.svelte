@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Velo im Griff» #327 (Noah 19.10.2026): «Werkstatt-Spick» (#/bikes?tab=care&view=spick), a cheat
    * sheet that works offline (it is in the app, no internet needed):
@@ -129,7 +130,7 @@
     <p class="quiet">{t('Short steps for the road. Open the breakdown you have.')}</p>
     {#each BREAKDOWNS as b (b.key)}
       <details class="fold" data-breakdown={b.key}>
-        <summary>{t(b.name)}</summary>
+        <KlappZeile>{t(b.name)}</KlappZeile>
         <ol>
           {#each b.steps as s, n (n)}<li>{t(s)}</li>{/each}
         </ol>
@@ -272,13 +273,6 @@
   }
   .fold {
     border-top: 1px solid var(--line);
-  }
-  .fold summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap-m);
-    cursor: pointer;
-    font-weight: 500;
   }
   .fold ol {
     margin: 0 0 12px;

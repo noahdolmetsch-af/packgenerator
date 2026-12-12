@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * What a trip needs before it starts (Bike care). v0.21.0 (Noah 2b): the tasks from the Excel
    * preparation list stay on every trip but fold into one row "Preparation: n open (m overdue)";
@@ -77,10 +78,10 @@
   <label class="ev"><input type="checkbox" checked={isEvent(trip)} onchange={(e) => onevent?.(e.currentTarget.checked)} /> {t('Event (race or organised ride): show the event preparation')}</label>
   {#if rows.length || rules.length}
     <details class="prep" class:late={sum.overdue || sum.needed} bind:open={prepOpen}>
-      <summary>
+      <KlappZeile>
         <span class="pt">{eventPrepLine(prep)}</span>
         <small>{t('{done} of {total} done · from the Excel list', { done: sum.done, total: sum.total })}{sum.needed ? ` · ${t('{n} work needed', { n: sum.needed })}` : ''}</small>
-      </summary>
+      </KlappZeile>
       {#if prepOpen}
         {#each rules as r (r.task.id)}
           <p class="rule"><span class="lbl">{r.from <= today ? t('Rule now') : t('Rule from {date}', { date: dueLabel(r.from) })}</span>{r.task.task}</p>
@@ -223,21 +224,8 @@
   .prep.late {
     border-left: 5px solid var(--hi);
   }
-  .prep > summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    min-height: var(--tap);
-    padding: 10px 12px;
-    box-sizing: border-box;
-    cursor: pointer;
-  }
   .pt {
     font-weight: 700;
-  }
-  .prep[open] > summary {
-    border-bottom: 1px solid var(--line);
   }
   .prep > :not(summary) {
     margin-left: 12px;
