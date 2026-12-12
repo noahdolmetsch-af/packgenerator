@@ -81,6 +81,8 @@
   import ForgotPause from '../lib/tourenc/ForgotPause.svelte'; // Touren c 61
   import { forgotStep, whyOf } from '../lib/tourenc/pausewhy.js'; // Touren c 60/61
   import TurnHint from '../lib/live/TurnHint.svelte';
+  import SparAnzeige from '../lib/live/SparAnzeige.svelte'; // «Spar-Anzeige» (Noah «2a» 09.12.2026)
+  import { pulseZone } from '../lib/live/pulszone.js'; // «Pulszone als Punkt» (Noah «1b» 09.12.2026)
   import NightLight from '../lib/live/NightLight.svelte'; // «Licht in der Nacht» (Paket D, Idee 20)
   import { nightStrength, nightLightOn, beamDeg } from '../lib/live/nightlight.js';
   import { turnsOf, nextTurn, turnSay, turnListText } from '../lib/live/turns.js';
@@ -192,7 +194,7 @@
   const climbs = $derived(profile.length > 1 ? climbsOf(profile, 100) : []);
 
   /* ---------- options (settings 'live') ---------- */
-  const OPTS = { voice: false, offRoute: false, battery: false, eatHm: false, storm: false, autoPause: false, autoKmh: 4, hrMax: 0, powerMax: 0, dim: false, autoData: false, turns: true, turnVoice: true, nightLight: true };
+  const OPTS = { voice: false, offRoute: false, battery: false, eatHm: false, storm: false, autoPause: false, autoKmh: 4, hrMax: 0, powerMax: 0, dim: false, autoData: false, sparen: false, turns: true, turnVoice: true, nightLight: true };
   const cfg = $derived({ ...OPTS, ...($cfgQ?.value ?? {}) });
   const setOpt = (k, v) => db.settings.put({ key: 'live', value: { ...cfg, [k]: v } });
 
@@ -1161,6 +1163,8 @@
     nextWp: dash,
     upToTop: climb && km != null ? vv(gainBetween(profile, km, climb.toKm)) : dash,
   });
+  // «Pulszone als Punkt» (Noah «1b» 09.12.2026): the zone of the fresh pulse from the max heart rate of «Your zones»; nothing without it
+  const hrZone = $derived(pulseZone(fresh('hr', now), dpSet.maxHr));
   const tileLabel = (k) => (goalOn && k === 'left' ? t('km to the goal') : goalOn && k === 'arrive' ? t('Arrival at the goal') : t(TILE[k].label));
   $effect(() => {
     if (!rec.on || cfg.battery || !tiles.includes('total')) return;
@@ -1323,7 +1327,9 @@
   // «Save the screen»: darker after 2 min without a touch; a touch or a warning brightens it
   let touchedAt = $state(Date.now());
   const warning = $derived(offWarn || !!storm || !!limitMsg || rec.paused || standing);
-  const dimmed = $derived(cfg.dim && full && !warning && now - touchedAt > 120_000);
+  // «Spar-Anzeige» (Noah «2a» 09.12.2026): after the same 2 minutes the screen turns black with only the next turn, the pulse and the speed; it wins over «Save the screen»
+  const sparOn = $derived(cfg.sparen && full && !warning && now - touchedAt > 120_000);
+  const dimmed = $derived(cfg.dim && !sparOn && full && !warning && now - touchedAt > 120_000);
   // «Licht in der Nacht» (Paket D, Idee 20): after sunset the edge of the map darkens and a cone of light lies ahead
   const nightS = $derived(nightStrength(light, now));
   const nightOn = $derived(nightLightOn({ strength: nightS, enabled: cfg.nightLight, battery: cfg.battery }));
@@ -1451,13 +1457,14 @@
   <!-- the full view while riding -->
   <div class="lvf" class:lvf-hidden={!full} class:lvf-onpage={dpIndex > 0} class:lvf-all={desk && snap !== 'peek'} style:--lvf-box-h="{bandH}px" role="region" aria-label={t('Live map')} onpointerdowncapture={() => (touchedAt = Date.now())} data-live-full>
     {#if dimmed}<div class="lvf-dim" aria-hidden="true" data-live-dim></div>{/if}
+    {#if sparOn}<SparAnzeige turn={turnNext && (detourKm != null || turnNext.distM <= 1000) ? turnNext : null} distM={turnNext?.distM ?? null} hr={fresh('hr', now)} zone={hrZone} speed={vals.speed?.value && vals.speed.value !== '–' ? String(vals.speed.value) : ''} left={hasRoute && vals.left?.value && vals.left.value !== '–' ? String(vals.left.value) : ''} />{/if}
     <!-- the numbers: a band on the phone, a small box over the map on the computer -->
     <div class="lvf-band" bind:clientHeight={bandH} data-live-panel>
       <ul class="lvf-tiles n{tiles.length}">
         {#each tiles as k (k)}
           <li data-live-tile={k} data-live-km={k === 'done' ? '' : undefined} data-live-left={k === 'left' ? '' : undefined}>
             <b>{vals[k].value}{#if (vals[k].unit ?? TILE[k].unit) && vals[k].value !== '–'}<small>{vals[k].unit ?? TILE[k].unit}</small>{/if}</b>
-            <span>{tileLabel(k)}</span>
+            <span>{#if k === 'hr' && hrZone}<i class="lvf-zone" style:background="var(--z{hrZone})" role="img" aria-label={t('Zone {z}', { z: hrZone })} data-live-zone={hrZone}></i>{/if}{tileLabel(k)}</span>
           </li>
         {/each}
       </ul>
@@ -2082,6 +2089,9 @@
         <label class="lv-opt"><input type="checkbox" checked={cfg.dim} onchange={(e) => setOpt('dim', e.currentTarget.checked)} data-live-opt="dim" /><span><b>{t('Save the screen')}</b><small>{t('After 2 minutes without a touch the map gets darker (less battery on most phones). A touch or a warning makes it bright again.')}</small></span></label>
       </li>
       <li class="rc-row">
+        <label class="lv-opt"><input type="checkbox" checked={cfg.sparen} onchange={(e) => setOpt('sparen', e.currentTarget.checked)} data-live-opt="sparen" /><span><b>{t('Quiet screen')}</b><small>{t('After 2 minutes without a touch the screen turns black and shows only the next turn, your pulse and your speed. The ride and the voice go on; a touch or a warning brings the map back. Saves the most on an AMOLED screen.')}</small></span></label>
+      </li>
+      <li class="rc-row">
         <label class="lv-opt"><input type="checkbox" checked={cfg.nightLight} onchange={(e) => setOpt('nightLight', e.currentTarget.checked)} data-live-opt="nightLight" /><span><b>{t('Night light')}</b><small>{t('After sunset the edge of the map gets darker and a warm cone of light lies ahead of you, like from a front lamp. Not with the battery saver.')}</small></span></label>
       </li>
       <li class="rc-row">
@@ -2376,6 +2386,14 @@
     z-index: 2;
     box-shadow: 0 1px 4px var(--shadow);
     transition: bottom 0.15s var(--ease-out);
+  }
+  .lvf-zone {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-radius: 50%;
+    vertical-align: baseline;
   }
   .lvf-dim {
     position: absolute;
