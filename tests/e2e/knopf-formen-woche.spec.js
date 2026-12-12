@@ -1,7 +1,7 @@
 // Bereich: Aussehen und Bedienung
 // Täglicher Test 12.12.2026 (Fund F-07): Die Wochenpfeile auf «Woche» und der Knopf «Ändern» in «Alles hier» waren ungestaltete Standard-Knöpfe (eckig, grau). Jetzt haben sie die Form der App: rund, mit dünnem Rand, 44 px auf dem Handy.
 // Erfundener Stand (tests/fixtures/gesamttest, test_data_gtp_), nichts verlässt den Vorschau-Server.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
 
 const shape = (loc) =>
