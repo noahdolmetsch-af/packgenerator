@@ -1003,6 +1003,11 @@ const LISTED = {
     steps: ['Open a race and tap «Climbs».', 'Tap a climb: its gradient per 100 m, the numbers and when you are there.'],
     example: 'Example: the steepest 100 m at 12 % come right after a water fountain.',
   },
+  'f.routenbook': {
+    on: null,
+    steps: ['Open a race, load the route under «Prepare» and the places under «Route book».', 'Type the kilometre in «Where am I?»: the next food, water and beds with distance and detour.', 'In a tired moment look at «Too tired? Comfort hotels» and call.'],
+    example: 'Example: at km 500 «Too tired?» shows a hotel with four stars 3 km ahead and its phone number.',
+  },
   'f.mapoffline': {
     on: null,
     steps: ['Open a race › «Map» › «Map offline».', 'Choose the map and the width, check the size and tap «Keep for offline».'],
