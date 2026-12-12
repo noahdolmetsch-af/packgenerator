@@ -9,6 +9,7 @@
   import { liveQuery } from 'dexie';
   import { FileText, Lightbulb, Image as ImageIcon, Check } from '@lucide/svelte';
   import RaceBox from './RaceBox.svelte';
+  import Ridden from './Ridden.svelte';
   import EditList from './EditList.svelte';
   import { db } from '../db.js';
   import { checkpointRows, stopAnalysis, recovery, sameRace, raceOf, schedule, nightRows, sleepTotal, addDay, hm } from './race.js';
@@ -79,6 +80,8 @@
 </script>
 
 <div class="rc-grid">
+  <Ridden {ctx} days={days.length} />
+
   <RaceBox id="after-sections" title={t('Section analysis')} what="Per section from one checkpoint to the next: the planned hours against the real ones; where you lost and where you won time." why="Shows which part of the race cost the time, so the next plan gets better there." from="Your checkpoints with the times you noted in race mode, and your plan. The sectors of your route files are the sections.">
     {#if sections.some((s) => s.actualH != null)}
       <div class="rc-scroll">
