@@ -64,7 +64,7 @@ for (const busy of [false, true]) {
     expect(before).toBeGreaterThan(0);
     await openF(page);
     const chip = page.locator('[data-vs-doable-day="weekend"]');
-    await expect(chip).toContainText('Am Wochenende machbar');
+    await expect(chip).toContainText('Wochenende machbar');
     await chip.click();
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
     if (busy) {

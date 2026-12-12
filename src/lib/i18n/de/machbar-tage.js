@@ -2,8 +2,8 @@
 export default {
   'Doable tomorrow': 'Morgen machbar',
   'Not doable tomorrow': 'Morgen nicht machbar',
-  'Doable at the weekend': 'Am Wochenende machbar',
-  'Not doable at the weekend': 'Am Wochenende nicht machbar',
+  'Doable at the weekend': 'Wochenende machbar',
+  'Not doable at the weekend': 'Wochenende nicht machbar',
   'On {day}: free from {from} to {to} ({h}).': 'Am {day}: frei von {from} bis {to} ({h}).',
   'On {day}: no free time.': 'Am {day}: keine freie Zeit.',
 };
