@@ -1,7 +1,7 @@
 // Bereich: Rennen
 // «Rennen gefahren» (Noah 12.12.2026 «ja», Thread «App reagiert auf jeden Haken»): the first box of «After the race» keeps the tick in the
 // stored race, says one calm sentence and offers the look back. Fictional data only. SHOTS=<folder> saves pictures (Handy 390 / Computer 1440).
-import { test, expect } from '@playwright/test';
+import { test, expect } from './clock.js';
 import { openHome, D0 } from './home0460-fixture.js';
 
 const SHOTS = process.env.SHOTS || '';
