@@ -247,6 +247,7 @@
   }
   .grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* 320 px: the cards stay as wide as the page, never as wide as their widest row */
     gap: 14px;
   }
   @media (min-width: 900px) {
