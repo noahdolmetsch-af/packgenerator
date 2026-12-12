@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   // «Daten und Backup aufräumen» (Noah 01.11.2026 «1a»): the Google sign-in is hidden, the code and the QR couple the
   // devices. A device that is already signed in still shows its account and «Sign out». The code stays for later.
   // A hidden way back: localStorage pg.showGoogle = '1' shows it again (the tests of the Google code use it).
@@ -381,7 +382,7 @@
     {#if lost.length}
       <!-- Noah 24.10.2026: changes on both devices settle by themselves; the replaced versions wait here quietly -->
       <details class="lost" data-sync-history>
-        <summary>{t('Settled by itself')} ({lost.length})</summary>
+        <KlappZeile>{t('Settled by itself')} ({lost.length})</KlappZeile>
         <p class="small">{t('When both devices changed the same entry, the newer change counts. The other version stays here for 30 days, in case you want it back.')}</p>
         <ul class="lostlist">
           {#each lost.slice(0, 50) as l (l.key)}
@@ -469,7 +470,7 @@
   {#if message}<p class="msg" role="status">{message}</p>{/if}
   <!-- Noah 23.11.2026: «ich dachte, dass alles immer 1:1 gespiegelt wird»: what goes to the other device and what stays (sync/geraet.js) -->
   <details class="lost" data-sync-map>
-    <summary>{t('What is synced?')}</summary>
+    <KlappZeile>{t('What is synced?')}</KlappZeile>
     <p class="small"><b>{t('Goes to the other device:')}</b> {t('everything you enter or change, such as trips, packing lists, gear, bikes, training, notes, your weekly plan and lists like «What does me good».')}</p>
     <p class="small"><b>{t('Stays on this device:')}</b> {t('how a page looks (language, colour, sort order, filters, what was open last), what this device has already shown or what you dismissed («Not today», tips), things that are running (timer, tour, live ride), keys and accounts (payment, Strava key, push), the Improvement log and the private calendar links.')}</p>
     <p class="small">{t('Both devices change the same list at once: nothing is lost. The entries and ticks of both stay. When both changed the same single entry, the newer change counts and the other version waits for 30 days under «Settled by itself».')}</p>
@@ -528,14 +529,6 @@
   }
   .lost {
     margin: 0 0 12px;
-  }
-  .lost summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-size: var(--fs-small);
-    font-weight: 600;
   }
   .lostlist {
     margin: 0;

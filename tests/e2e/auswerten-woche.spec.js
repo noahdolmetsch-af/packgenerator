@@ -46,7 +46,8 @@ test('Woche: the sentence, the bars, the recovery and the longest units', async 
   const rep = page.locator('[data-woche-report]');
   await expect(rep).toBeVisible();
   await expect(rep.locator('[data-woche-hours]')).toContainText('h');
-  await expect(rep.locator('[data-woche-before]')).toContainText(T('The period before: {h} h in {n} units.').split('{h}')[0]);
+  // the clock stands on a Wednesday: the running week meets the same days of the week before and says so (Noah «D1» 10.12.2026)
+  await expect(rep.locator('[data-woche-before]')).toContainText(T('The period before, up to the same day: {h} h in {n} units.').split('{h}')[0]);
   await expect(page.locator('[data-woche-chart]')).toBeVisible();
   // one block, one calculation (Noah 05.12.2026 «1a»): in the mode Week the body values stand once, in «Body this week» with the usual range; the report card is for a month, a year
   await expect(page.locator('[data-woche-recovery]')).toHaveCount(0);

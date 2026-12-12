@@ -10,7 +10,7 @@ test('Heute entdecken: one idea with its reason on the first screen, Later with 
   const T = await openHome(page, context, info, { hour: 9 });
   const row = page.locator('[data-ideas-row]');
   await expect(row).toBeVisible({ timeout: 15000 });
-  await expect(row).toContainText(T('Discover today'));
+  await expect(row).toContainText(T('Never tried|ideas'));
   await expect(row.locator('[data-idea-why]')).not.toBeEmpty();
   // the card «Discover» is not under «More» any more
   await expect(page.locator('[data-section="discover"]')).toHaveCount(0);
@@ -24,6 +24,12 @@ test('Heute entdecken: one idea with its reason on the first screen, Later with 
     await page.screenshot({ path: `${process.env.SHOTS}/heute-entdecken-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
   const first = await row.getAttribute('data-idea');
+  // «Noch nie probiert» (Noah 05.12.2026 «1-5a, 4b»): only a function you never opened stands on the tile; «Andere» shows the next one at once and forgets it on a reload
+  expect(first).toMatch(/^f\./);
+  await row.locator('[data-idea-other]').click();
+  await expect(row).not.toHaveAttribute('data-idea', first);
+  await page.reload();
+  await expect(page.locator('[data-ideas-row]')).toHaveAttribute('data-idea', first, { timeout: 15000 });
   // «Nicht jetzt» (Noah 01.12.2026): the whole row goes away, Undo brings it back
   await row.locator('[data-nj="entdecken"]').click();
   await row.locator('[data-nj-today]').click();
@@ -42,9 +48,9 @@ test('Heute entdecken: one idea with its reason on the first screen, Later with 
   expect(errors).toEqual([]);
 });
 
-// «Heute entdecken» 3a/4a (Noah 23.11.2026 «3a 4a 5a»): back from a tour whose debrief is open, the row asks for the debrief;
-// what the app learned from your debriefs is one of the ideas in «More ideas». German, phone and computer, fictional data.
-test('Heute entdecken: the debrief of the tour you came back from, and what the app learned', async ({ page, context }, info) => {
+// «Heute entdecken» 3a/4a (Noah 23.11.2026 «3a 4a 5a»), changed on purpose (Noah 05.12.2026 «1-5a, 4b»): the debrief of the tour you came back from and
+// what the app learned from your debriefs are ideas in «More ideas»; the tile «Noch nie probiert» shows only a function you never opened. German, phone and computer, fictional data.
+test('Noch nie probiert: the debrief and what the app learned are in More ideas, not on the tile', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const d = homeFixture();
@@ -55,12 +61,14 @@ test('Heute entdecken: the debrief of the tour you came back from, and what the 
   const T = await openHome(page, context, info, { data: d, hour: 13 });
   const row = page.locator('[data-ideas-row]');
   await expect(row).toBeVisible({ timeout: 15000 });
-  await expect(row).toContainText(T('Debrief of your last tour'));
-  await expect(row).toContainText('test_data_gtp_ Napf');
-  await expect(row.locator('[data-idea-why]')).toContainText(T('You are back from this tour. A short debrief teaches the app what to pack next time.'));
+  await expect(row).not.toContainText(T('Debrief of your last tour'));
+  await expect(row).not.toContainText(T('New learned from your debriefs'));
   await page.locator('[data-ideas-more]').click();
   const sheet = page.locator('[data-ideas-sheet]');
   await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText(T('Debrief of your last tour'));
+  await expect(sheet).toContainText('test_data_gtp_ Napf');
+  await expect(sheet).toContainText(T('You are back from this tour. A short debrief teaches the app what to pack next time.'));
   await expect(sheet).toContainText(T('New learned from your debriefs'));
   await expect(sheet).toContainText('test_data_gtp_ Regenjacke nach oben packen');
   expect(errors).toEqual([]);

@@ -13,7 +13,7 @@ export const LEVELS = ['today', 'week', 'never'];
 export const NJ_CARDS = {
   fuerHeute: 'For today',
   gestern: 'Yesterday',
-  entdecken: 'Discover today',
+  entdecken: 'Never tried|ideas',
   letzte: 'Last activity', // «Letzte Aktivität» (Noah 06.12.2026): the card with the newest activity at the top of Heute
   // «Körper-Zeile» (Noah 30.11.2026): one card for each place of the line, so it can be put away on Woche and stay on a tour
   koerperWeek: 'Body line on Week',

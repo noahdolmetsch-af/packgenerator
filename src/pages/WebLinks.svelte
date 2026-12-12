@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * Seite «Werkzeuge und Links» (Noah 19.10.2026 11:28 «1b 2a 3a»): Ich › Werkzeuge und Links (#/me/links),
    * links to other apps and pages in groups. Suggestions can be switched off (they come back under
@@ -185,7 +186,7 @@
 
   {#if hidden.length}
     <details class="wl-off">
-      <summary>{t('Switched-off suggestions ({n})', { n: hidden.length })}</summary>
+      <KlappZeile>{t('Switched-off suggestions ({n})', { n: hidden.length })}</KlappZeile>
       <ul class="tool-list">
         {#each hidden as s (s.id)}
           <li data-off={s.id}><span class="wl-m"><b>{s.name}</b><small>{t(s.sub)}</small></span><button type="button" class="btn sm" onclick={() => show(s)}><Eye size={16} aria-hidden="true" />{t('Show again')}</button></li>
@@ -287,12 +288,5 @@
   }
   .wl-off {
     margin: var(--sp-4) 0;
-  }
-  .wl-off summary {
-    cursor: pointer;
-    font-weight: 600;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
   }
 </style>

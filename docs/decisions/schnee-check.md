@@ -1,0 +1,5 @@
+# Schnee-Check bei den Tourenvorschlägen
+
+- 07.12.2026 (Noah «1.1 1.2 2.1 2.2 2.3 …», Idee 2.3), bestätigt 10.12.2026 («1-7 alle umsetzen», Abschlussprüfung A3): Die Tourenvorschläge sagen, ob auf dem höchsten Punkt einer Tour Schnee fällt oder noch liegt.
+- Selbst entschieden: Keine neue Anfrage und keine neuen Daten auf dem Gerät. Die bestehende Wetter-Anfrage für alle Startorte bekommt eine Tageszahl dazu (`snowfall_sum`, Neuschnee); die Antwort liegt wie bisher drei Stunden im Zwischenspeicher. Die Rechnung steht in `snowCheck` (`src/lib/vorschlaege/wetter.js`): Schnee der zwei Tage davor und des Tages plus Regen, der oben (Temperatur bis zum höchsten Punkt gerechnet) als Schnee fällt; «ab etwa x m» ist die Höhe, über der der Tag höchstens 2 Grad hat. Zeile nur, wenn der höchste Punkt darüber liegt; sonst bleibt es still. Sie ersetzt die Monatsregel («Schnee ist möglich in diesem Monat») nicht: die gilt weiter für die Gruppe «Nicht für heute».
+- Ein Hinweis, nie eine Warnung vor Gefahr: die App urteilt nicht über Lawinen oder Wetterlage (wie bei den Skitouren).

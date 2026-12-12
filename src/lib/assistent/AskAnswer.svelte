@@ -18,6 +18,7 @@
   import { localDay } from '../localday.js';
   import { t, lang } from '../i18n.svelte.js';
   import { answerFor } from './answers.js';
+  import { asksZahlen, loadZahlen } from './zahlenfragen.js';
   import { wearRows } from '../wear.js';
   import { zones } from '../strava/zones.svelte.js';
   import { readAloud, stopReading, speechLang, voiceApi } from '../speak.js';
@@ -32,7 +33,12 @@
     const wear = live.map((b) => ({ bikeId: b.id, bikeName: b.name, rows: wearRows(withVisits(b, visits), { entries: book, today }) }));
     return { today, book, trips, items, care, learnings, wear, acts, visits, bikeList: live.map((b) => ({ id: b.id, name: b.name })), bikeCount: live.length };
   });
-  const answer = $derived($src && q.trim().length >= 3 ? answerFor(q, { ...$src, bounds: zones.bounds }) : null);
+  // «Frag deine Daten» (Noah «4a» 10.12.2026): the numbers of the week are read once, only when the question is about them
+  let zahlen = $state(null);
+  $effect(() => {
+    if (!zahlen && asksZahlen(q)) loadZahlen(db, today).then((z) => (zahlen = z)).catch(() => {});
+  });
+  const answer = $derived($src && q.trim().length >= 3 ? answerFor(q, { ...$src, bounds: zones.bounds, zahlen }) : null);
   const spoken = $derived(answer ? [answer.title, ...answer.lines].filter(Boolean).join('. ') : '');
   const canRead = !!voiceApi();
   // «Suche mit Sprache» (21.10.2026): the search knows whether the app had an answer (then Gemini waits for a tap)

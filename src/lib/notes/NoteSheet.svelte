@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js'; // «Rückmeldungen» 19.10.2026: the app's own question, then 8 s «Undo»
   import LinkedTodos from '../merken/LinkedTodos.svelte'; // N3: the to-dos that belong to this note
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
@@ -424,7 +425,7 @@
     {#if draft.id}<LinkedTodos kind="note" ref={draft.id} />{/if}
 
     <details class="turn">
-      <summary><b>{t('Turn the note into …')}</b><small>{t('a trip idea, a wish or a bike problem · the note links to it')}</small></summary>
+      <KlappZeile><b>{t('Turn the note into …')}</b><small>{t('a trip idea, a wish or a bike problem · the note links to it')}</small></KlappZeile>
       <div class="tiles">
         {#each MAKES as m (m.key)}{@const I = m.icon}<button type="button" class="tile" data-make={m.key} onclick={() => ((make = m.key), (msg = ''), (errors = {}))}><I size={18} aria-hidden="true" />{t(m.name)}</button>{/each}
       </div>
@@ -764,23 +765,6 @@
   .turn {
     margin: 12px 0 0;
     border-top: 1px solid var(--line);
-  }
-  .turn summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    min-height: var(--tap);
-    padding: 10px 0;
-    box-sizing: border-box;
-    cursor: pointer;
-  }
-  .turn summary b {
-    font-weight: 600;
-  }
-  .turn summary small {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
   }
   .tiles {
     display: grid;

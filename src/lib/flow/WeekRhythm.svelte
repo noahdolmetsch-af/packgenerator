@@ -6,6 +6,7 @@
    * rated, no arrows of good or bad. The rules are pure and tested (lib/weekrhythm.js), the numbers come from weekcalc.js.
    */
   import { shiftDay } from '../training.js';
+  import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   import { dauerSek } from '../dauer.js';
   import { dayDots, usualWeek, lastYearWeek, PAUSE_KEY, pausesOf, withPause } from '../weekrhythm.js';
   import { db } from '../db.js';
@@ -75,11 +76,11 @@
       </tbody>
     </table>
     <p class="cap">
-      {#if usual}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something.', 'Your usual week: the mean of the {n} weeks before that had something.')}{' '}{/if}{#if yearOk}{t('A year ago: the week of {date}.', { date: lastYear })}{:else if year}<span data-rhythm-year-few>{t('A year ago: too little data to compare (the week of {date}).', { date: lastYear })}</span>{/if}
+      {#if usual}{#if upto < shiftDay(monday, 6)}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something, up to {day}.', 'Your usual week: the mean of the {n} weeks before that had something, each up to {day}.', { day: new Date(`${upto}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long' }) })}{:else}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something.', 'Your usual week: the mean of the {n} weeks before that had something.')}{/if}{' '}{/if}{#if yearOk}{t('A year ago: the week of {date}.', { date: lastYear })}{:else if year}<span data-rhythm-year-few>{t('A year ago: too little data to compare (the week of {date}).', { date: lastYear })}</span>{/if}
       {t('Only a comparison, nothing is rated.')}
     </p>
   {:else}
-    <p class="cap" data-rhythm-none>{t('Not enough weeks before for a usual week yet. It appears after two weeks with something.')}</p>
+    <Empty size="klein" text={t('Not enough weeks before for a usual week yet. It appears after two weeks with something.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
   {/if}
 </section>
 

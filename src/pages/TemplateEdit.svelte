@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import { askDelete, deleteWithUndo } from '../lib/ui/ask.js'; // «Rückmeldungen» 19.10.2026: the app's own question, then 4 s «Undo»
   import Crumbs from '../lib/ui/Crumbs.svelte'; // P3b I2a: the full path back
   /**
@@ -334,7 +335,7 @@
                     <span class="sm">
                       <b>{h.kind === 'out' ? t('Take {name} out of the template?', { name: h.name }) : t('Put {name} into the template?', { name: h.name })}</b>
                       <details class="src">
-                        <summary>{h.kind === 'out' ? t('{count} of {of} trips not used', { count: h.count, of: h.of }) : t('Missing on {count} of {of} trips', { count: h.count, of: h.of })}</summary>
+                        <KlappZeile>{h.kind === 'out' ? t('{count} of {of} trips not used', { count: h.count, of: h.of }) : t('Missing on {count} of {of} trips', { count: h.count, of: h.of })}</KlappZeile>
                         <span class="srcl">{h.kind === 'out' ? t('Not needed on:') : t('Missing on:')}</span>
                         <ul class="trips">
                           {#each h.trips as tr (tr.id)}<li><span class="tt">{tr.title}</span> <small>{[day(tr.startDate), tr.ctx].filter(Boolean).join(' · ')}</small></li>{/each}
@@ -356,7 +357,7 @@
             {/if}
             {#if tpl.hintLog?.length}
               <details class="hist">
-                <summary>{t('History')} ({tpl.hintLog.length})</summary>
+                <KlappZeile>{t('History')} ({tpl.hintLog.length})</KlappZeile>
                 <ul>
                   {#each [...tpl.hintLog].reverse() as x, n (n)}
                     <li><b>{x.decision === 'applied' ? t('Applied') : t('Not now')}</b>: {x.kind === 'out' ? t('Take out: {name}', { name: x.name ?? x.itemId }) : t('Put in: {name}', { name: x.name ?? x.itemId })} <small>{day(x.at)}{#if x.trips?.length}{' · '}{t('from {trips}', { trips: logTrips(x) })}{/if}</small></li>
@@ -368,7 +369,7 @@
         </Section>
 
         <details class="used">
-          <summary><History size={16} aria-hidden="true" /><span>{t('Used|template')}: {use.n ? `${tn(use.n, '{n} trip', '{n} trips')}, ${t('last {name}', { name: lastTrip?.title ?? '' })}` : t('not used yet')}</span>{#if lastState}<TripState state={lastState} />{/if}</summary>
+          <KlappZeile><History size={16} aria-hidden="true" /><span>{t('Used|template')}: {use.n ? `${tn(use.n, '{n} trip', '{n} trips')}, ${t('last {name}', { name: lastTrip?.title ?? '' })}` : t('not used yet')}</span>{#if lastState}<TripState state={lastState} />{/if}</KlappZeile>
           {#if use.trips.length}
             <ul class="trips">{#each use.trips as tr (tr.id)}<li><span class="tt">{tr.title}</span> <small class="num">{day(tr.startDate)}</small></li>{/each}</ul>
           {/if}
@@ -724,15 +725,6 @@
   .hl {
     padding: 0;
   }
-  .src summary,
-  .hist summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-    cursor: pointer;
-  }
   .srcl {
     display: block;
     color: var(--ink-3);
@@ -755,17 +747,5 @@
     margin: 0 2px;
     color: var(--ink-3);
     font-size: var(--fs-small);
-  }
-  .used summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 8px;
-    min-height: var(--tap);
-    cursor: pointer;
-  }
-  .used summary span {
-    min-width: 0;
-    overflow-wrap: break-word;
   }
 </style>

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * Paket U3 «Live-Karte» (#/live, #/live/<tripId>; Noah 19.10.2026 «während eines Rennens eine Seite mit
    * einer Karte, meiner live location und vielleicht sogar Distanzen zu nächsten POI … auf allen
@@ -1379,7 +1380,7 @@
     {#if !rec.on && hasRoute}<ReadyCard line={route?.line ?? []} name={routeName} tripId={tid || null} reserve={trip ? reserveOf(trip) : null} voice={cfg.voice} onvoice={(v) => setOpt('voice', v)} points={pois} {lights} />{/if}
     {#if !rec.on}
       <details class="lv-tip" data-live-flight-tip>
-        <summary>{t('Save battery: ride in flight mode')}</summary>
+        <KlappZeile>{t('Save battery: ride in flight mode')}</KlappZeile>
         <p class="rc-note">{t('Store the map along your route first (offline strips, on the race map or in the «⋯» menu of the live map). Then switch on flight mode and switch GPS and Bluetooth on again: the ride is recorded, the sensors and all numbers work. Without internet there is no weather, thunderstorm alert, public transport, family link or place search.')}</p>
       </details>
     {/if}
@@ -2218,14 +2219,6 @@
     gap: 10px;
     min-height: var(--tap);
     width: 100%;
-  }
-  .lv-tip summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
   }
   .lv-opt-col {
     flex: 1 1 auto;

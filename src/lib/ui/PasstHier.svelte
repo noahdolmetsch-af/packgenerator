@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from './KlappZeile.svelte';
   /**
    * «Wegweiser statt Katalog» PR 2: the row «Fits here» at the end of a section (src/lib/passthier.js). Only a suggestion:
    * a function marked «Not for me» (Me › Calmer) stays out.
@@ -19,7 +20,7 @@
 {#if items.length && fold}
   <!-- Diese Woche aufräumen (23.11.2026): on request of a page the row is one closed line -->
   <details class="phf" data-passt-fold={place}>
-    <summary>{t('Fits here · {n}', { n: items.length })}</summary>
+    <KlappZeile>{t('Fits here · {n}', { n: items.length })}</KlappZeile>
     <nav class="ph" aria-labelledby={hid} data-passt-hier={place}>
       <h3 id={hid} class="vh">{t('Fits here')}</h3>
       <ul>
@@ -46,15 +47,6 @@
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--paper);
-  }
-  .phf > summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0 14px;
-    color: var(--ink-2);
-    font: 500 var(--fs-small) var(--font-body);
-    cursor: pointer;
   }
   /* the heading is for readers of the screen; the closed line above says it to the eye */
   .vh {

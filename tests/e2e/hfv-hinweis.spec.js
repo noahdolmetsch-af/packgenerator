@@ -96,6 +96,24 @@ test('HF4: Auswerten › Verlauf names your highest days with what came before, 
   await expect(page.locator('[data-verlauf-chart="hrv"]')).toContainText('Hinweis ab');
 });
 
+test('HF4b: Auswerten › Verlauf says how many days the resting pulse needs after a ride of 3 hours (Noah 09.12.2026 «alle 1-12», Idee 12)', async ({ page, context }, info) => {
+  // every 20th day from day 10 a 4-hour ride; the resting pulse is 60 on the two days after it, else 50 to 52 (usual: 51)
+  const rides = [];
+  for (let r = 10; r < 380; r += 20) rides.push(r);
+  const health = year(66, true).map((d, i) => ({ ...d, restingHr: rides.some((r) => i === r - 1 || i === r - 2) ? 60 : 50 + (i % 3) }));
+  const activities = rides.map((r) => {
+    const day = addDays(TODAY, -r);
+    return { id: `fx-rhr${r}`, day, time: '07:00', start: `${day}T05:00:00.000Z`, name: 'Fictional ride', type: 'Ride', kind: 'bike', km: 90, hm: 500, movingS: 4 * 3600 };
+  });
+  await open(page, context, 66, [], { healthDays: health, activities }, true);
+  await page.goto('./#/auswerten/verlauf');
+  await ready(page);
+  const card = page.locator('[data-verlauf-hfv]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-rhr-recovery]')).toContainText('brauchte dein Ruhepuls 3 Tage');
+  if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/ruhepuls-tage-${info.project.name === 'phone' ? 390 : 1440}.png` });
+});
+
 test('HF5: Auswerten offers a limit from your own feeling and takes it over with one button', async ({ page, context }) => {
   const flowChecks = Array.from({ length: 300 }, (_, i) => ({ day: addDays(TODAY, -(i + 1)), energy: (i + 1) % 10 === 0 ? 9 : 6, at: `${addDays(TODAY, -(i + 1))}T07:00:00Z` }));
   await open(page, context, 66, [], { flowChecks }, true);

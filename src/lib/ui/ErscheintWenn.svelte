@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from './KlappZeile.svelte';
   /**
    * «Wegweiser statt Katalog» PR 23: at the end of a page, a quiet fold with the functions of this page that show only in
    * the right situation (src/lib/erscheint.js). A function whose part is on screen is left out; «Show it in the example»
@@ -51,7 +52,7 @@
 
 {#if items.length}
   <details class="ew" data-erscheint-wenn-fold>
-    <summary>{t('Shows up later, when it fits · {n}', { n: items.length })}</summary>
+    <KlappZeile>{t('Shows up later, when it fits · {n}', { n: items.length })}</KlappZeile>
     <p class="ewl">{t('These parts of the app show up by themselves as soon as the situation fits.')}</p>
     <ul>
       {#each items as e (e.id)}
@@ -72,13 +73,6 @@
   }
   .ewl {
     margin: 0 0 var(--sp-2);
-  }
-  summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-weight: 600;
   }
   ul {
     margin: 0;

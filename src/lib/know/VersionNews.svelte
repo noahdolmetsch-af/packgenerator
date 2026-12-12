@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * v0.118.0 «Was ist neu 2» (mockups W1–W2, Noah 13.10.2026 «w1-w3 freigeben», answers 1a 2a 4a): one
    * version as people read it: the version badge and the day, its own title, one sentence, the main
@@ -52,7 +53,7 @@
   {#each pics.slice(0, 1) as b (b.line)}<NewsBild id={e.id} line={b.line} vorher={b.vorher} text={b.text} />{/each}
   {#if pics.length > 1}
     <details class="vn-more">
-      <summary>{t('More pictures ({n})', { n: pics.length - 1 })}</summary>
+      <KlappZeile>{t('More pictures ({n})', { n: pics.length - 1 })}</KlappZeile>
       {#each pics.slice(1) as b (b.line)}<NewsBild id={e.id} line={b.line} vorher={b.vorher} text={b.text} />{/each}
     </details>
   {/if}
@@ -186,14 +187,6 @@
   }
   .vn-more {
     margin: 0 0 8px;
-  }
-  .vn-more summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    cursor: pointer;
   }
   .vn-t {
     margin: 6px 0 4px;

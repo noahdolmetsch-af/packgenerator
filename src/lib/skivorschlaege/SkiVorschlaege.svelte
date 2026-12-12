@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Skitouren-Vorschläge» (Noah 01.12.2026 «1a 2a 3a 4a 5a», Steckbrief steckbrief-skitouren-vorschlaege.md): the ski side of Touren › Träume ›
    * Tourenvorschläge. The suggestion of the day, groups of ideas, and one page for a route (#/trips/vorschlaege/sk-<id>).
@@ -397,13 +398,13 @@
     {/each}
 
     <details class="card pad kartebox" data-sv-map ontoggle={(e) => (mapOpen = e.currentTarget.open)}>
-      <summary><b>{t('Map of the suggestions')}</b> · <span class="n">{t('{n} suggestions', { n: pins.length })}</span></summary>
+      <KlappZeile><b>{t('Map of the suggestions')}</b> · <span class="n">{t('{n} suggestions', { n: pins.length })}</span></KlappZeile>
       {#if mapOpen}<SkiKarte {pins} {home} />{/if}
       <p class="hint"><Info size={14} aria-hidden="true" />{t('Tap a pin: the name, the way to the route and its line on the map.')}</p>
     </details>
 
     <details class="card pad filters" data-sv-filters>
-      <summary><b>{t('Filter|vs')}</b> · <span data-sv-filters-text>{filterLine}</span> <span class="n">{t('{n} routes', { n: found })}</span></summary>
+      <KlappZeile><b>{t('Filter|vs')}</b> · <span data-sv-filters-text>{filterLine}</span> <span class="n">{t('{n} routes', { n: found })}</span></KlappZeile>
       <div class="fg" role="group" aria-label={t('Region|tour')}>
         <span class="gl">{t('Region|tour')}</span>
         {#each cantons as k (k)}<button type="button" class="chip" aria-pressed={flt.regions.includes(k)} data-sv-region={k} onclick={() => toggleRegion(k)}>{k}</button>{/each}
@@ -467,9 +468,7 @@
   .tx small { color: var(--ink-3); overflow-wrap: break-word; }
   .way { display: flex; gap: 4px; align-items: center; }
   .tagn { justify-self: start; background: var(--ok-soft); color: var(--ok); font-size: var(--fs-tiny); font-weight: 700; padding: 1px 8px; border-radius: var(--r-pill); }
-  .kartebox summary { cursor: pointer; min-height: var(--tap); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
   .kartebox { margin-bottom: var(--sp-3); }
-  .filters summary { cursor: pointer; min-height: var(--tap); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
   .filters .n { color: var(--ink-3); margin-left: auto; }
   .fg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: var(--sp-3); }
   .gl { font-weight: 700; min-width: 6.5em; color: var(--ink-2); }

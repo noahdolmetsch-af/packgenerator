@@ -12,7 +12,7 @@ import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesFor
 import { stopsOf, connectionsUrl, stationsUrl, nearUrl, parseNear, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
 import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
-import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
+import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, snowCheck, technical, addDays, weekdayOf, dateOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
 import { freeToday, formFit, freeFit, bikeFit, doableToday, EASY_MAX_H } from '../src/lib/vorschlaege/passt.js';
 import { REGIONS, LEVELS, COND_STD, ARTS, artsOf, levelsOf, condOf, matchCond, matchTech, sortNear, nearKm, hoursOf, splitHours, snowOf, filterTours, splitNow, gridOf, densify, newShare, awayKm, whyOf, warnsOf, gpxOf } from '../src/lib/vorschlaege/regeln.js';
@@ -575,7 +575,7 @@ describe('Tourenvorschläge: Wetter', () => {
     const one = { elevation: 450, daily: { time: ['2026-11-24'], weather_code: [3], temperature_2m_max: [10], temperature_2m_min: [2], precipitation_sum: [1.2], precipitation_probability_max: [30], wind_gusts_10m_max: [25] } };
     const r = parseWetter([one, one], ['1:1', '2:2']);
     expect(Object.keys(r)).toEqual(['1:1', '2:2']);
-    expect(r['1:1'].days[0]).toEqual({ date: '2026-11-24', code: 3, tmax: 10, tmin: 2, rain: 1.2, chance: 30, gust: 25 });
+    expect(r['1:1'].days[0]).toEqual({ date: '2026-11-24', code: 3, tmax: 10, tmin: 2, rain: 1.2, chance: 30, gust: 25, snow: null });
     expect(Object.keys(parseWetter(one, ['9:9']))).toEqual(['9:9']);
     expect(parseWetter(null, ['1:1'])).toEqual({});
   });
@@ -605,6 +605,35 @@ describe('Tourenvorschläge: Wetter', () => {
     expect(wetTrail({ single: 60 }, days, 2)).toEqual({ mm: 7, state: 'slippery' });
     expect(wetTrail({ single: 0, tech: 'easy' }, days, 2)).toEqual({ mm: 7, state: 'fine' });
     expect(wetTrail({ single: 60 }, [day({ rain: 1 }), day({ rain: 1 }), day()], 2)).toBe(null);
+  });
+  it('Schnee-Check: Neuschnee der Tage davor und des Tages gegen den höchsten Punkt, kein Schnee = keine Zeile', () => {
+    const high = { id: 'h', line: [[46.9, 8.6]], max: 2100 };
+    const d = (o) => day({ tmax: 4, rain: 0, snow: 0, ...o });
+    // zwei Tage davor 3 + 2 cm, der Tag selbst trocken und auf 2100 m ca. -4 Grad: liegt
+    const lies = snowCheck(high, [d({ snow: 3 }), d({ snow: 2 }), d()], 2, 800);
+    expect(lies).toMatchObject({ state: 'lies', cm: 5, max: 2100 });
+    expect(lies.from).toBe(1100);
+    // der Tag selbst bringt Schnee: fällt
+    expect(snowCheck(high, [d(), d(), d({ snow: 4 })], 2, 800)).toMatchObject({ state: 'falls', cm: 4 });
+    // Regen, der oben als Schnee fällt (kalt genug auf dem höchsten Punkt)
+    expect(snowCheck(high, [d(), d(), d({ rain: 6 })], 2, 800)).toMatchObject({ state: 'falls', cm: 6 });
+    // warm: die Schneegrenze liegt über dem höchsten Punkt, nichts zu sagen
+    expect(snowCheck(high, [d({ snow: 3 }), d({ snow: 2 }), d({ tmax: 20 })], 2, 800)).toBe(null);
+    // kein Schnee in den Tagen davor und heute
+    expect(snowCheck(high, [d(), d(), d()], 2, 800)).toBe(null);
+    // eine kleine Menge davor (unter 2 cm) zählt nicht
+    expect(snowCheck(high, [d({ snow: 1 }), d({ snow: 0.5 }), d()], 2, 800)).toBe(null);
+    // ohne Höhe der Zelle, ohne höchsten Punkt, ohne Tag: nichts
+    expect(snowCheck(high, [d({ snow: 5 })], 0, null)).toBe(null);
+    expect(snowCheck({ id: 'x' }, [d({ snow: 5 })], 0, 800)).toBe(null);
+    expect(snowCheck(high, [], 0, 800)).toBe(null);
+    // ältere gespeicherte Antworten ohne Schnee-Feld bleiben ohne Zeile
+    expect(snowCheck(high, [day(), day(), day({ tmax: 4 })], 2, 800)).toBe(null);
+  });
+  it('Schnee-Check: die Antwort von Open-Meteo trägt den Schnee des Tages, die Adresse fragt ihn mit', () => {
+    expect(wetterUrl([cellOf(tour)])).toContain('snowfall_sum');
+    const out = parseWetter({ elevation: 500, daily: { time: ['2026-11-24'], weather_code: [3], temperature_2m_max: [4], temperature_2m_min: [1], precipitation_sum: [1], precipitation_probability_max: [30], wind_gusts_10m_max: [20], snowfall_sum: [2.5] } }, [cellOf(tour)]);
+    expect(out[cellOf(tour)].days[0].snow).toBe(2.5);
   });
   it('Tage rechnen ohne Uhr', () => {
     expect(addDays('2026-11-30', 1)).toBe('2026-12-01');

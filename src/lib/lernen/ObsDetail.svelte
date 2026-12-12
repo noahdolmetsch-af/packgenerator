@@ -1,5 +1,4 @@
 <script>
-  import { readLite } from '../actlite.js';
   /**
    * «Alle Zahlen dahinter» (Noah 01.11.2026 «2a»): the detail page of ONE observation of a week
    * (#/flow/review/obs?kind=<kind>&w=<Monday>): the sentence, the chart larger with every value written out,
@@ -9,15 +8,13 @@
    */
   import { liveQuery } from 'dexie';
   import { ChevronLeft } from '@lucide/svelte';
-  import { db } from '../db.js';
   import PageHead from '../ui/PageHead.svelte';
   import Crumb from '../flow/kit/Crumb.svelte';
-  import { SLEEP_Q, MOOD_Q, weekParam } from '../weekreview.js';
-  import { normAct } from '../flow.js';
-  import { loadDayData } from '../daydata.js';
+  import { weekParam } from '../weekreview.js';
   import { isoWeek } from '../training.js';
   import { localDay } from '../localday.js';
-  import { OBS_KEY, KINDS, KIND_NAMES, WINDOW_DAYS, MIN_DAYS, weekView } from './beobachtungen.js';
+  import { KINDS, KIND_NAMES, WINDOW_DAYS, MIN_DAYS, weekView, allOf } from './beobachtungen.js';
+  import { readObsData } from './obsdata.js';
   import { sentence, label, value, chartText } from './obswords.js';
   import { t, num } from '../i18n.svelte.js';
   import '../trip/trip.css';
@@ -27,26 +24,15 @@
   const monday = $derived(weekParam(params.get('w'), today));
   const kind = $derived(KINDS.includes(params.get('kind')) ? params.get('kind') : null);
 
-  const q = liveQuery(async () => {
-    const [acts, rides, trips, health, answers, checks, log, flowActs, rec] = await Promise.all([
-      readLite(db, (T) => T.toArray()),
-      db.rides.toArray(),
-      db.trips.toArray(),
-      db.healthDays.toArray(),
-      db.abAnswers.where('qid').anyOf([SLEEP_Q, MOOD_Q]).toArray(),
-      db.flowChecks.toArray(),
-      db.flowLog.toArray(),
-      db.flowActs.toArray(),
-      db.settings.get(OBS_KEY),
-    ]);
-    const { weather } = await loadDayData(db);
-    return { data: { acts, rides, trips, health, answers, checks, log, flowActs: flowActs.map(normAct), weather }, value: rec?.value ?? null };
-  });
+  const q = liveQuery(() => readObsData(today));
   const view = $derived($q ? weekView($q.value, $q.data, monday, today) : null);
-  const obs = $derived(view?.list.find((o) => o.kind === kind) ?? null);
+  // one of the three of the week, else any other observation the data has for it (the page «Alle Beobachtungen» links here)
+  const obs = $derived(view?.list.find((o) => o.kind === kind) ?? ($q ? allOf($q.value, $q.data, monday, today).list.find((o) => o.kind === kind) : null) ?? null);
   const c = $derived(obs?.chart ?? null);
   const rows = $derived(c ? (c.type === 'two' ? [c.a, c.b] : c.bars) : []);
 
+  /** Kinds that ask for more than the usual minimum of days in each group (see beobachtungen.js). */
+  const MIN_OF = { effect: 5, rest: 6, bed: 6, friends: 5, lastyear: 0, balance: 0, double: 0, rhythm: 0 };
   /** How each kind is worked out, in plain words. */
   const HOW = {
     week: 'The week is counted from Monday up to the same day as today and set against the mean of the four weeks before, counted for the same days. The measure that moved most is shown.',
@@ -56,6 +42,16 @@
     streak: 'Days in a row with activity this week, or days in a row without one while you are usually active.',
     mind: 'Mood on days with meditation, set against days without, over the last twelve weeks.',
     body: 'Resting heart rate, HRV and steps of this week are set against the same days of the four weeks before; the value that moved most is shown (Fitbit).',
+    often: 'For every sport the days of this week (up to the same day as today) are counted and set against every earlier week. It shows the sport that has not been done on so many days for the longest time (at least five weeks, at least two days).',
+    record: 'The longest ride and the ride with the most climbing of this week are set against every earlier ride (outdoors, no trainer). The one that has been the biggest for the longest time is shown (at least eight weeks).',
+    effect: 'For every sport you did, sleep and HRV on the morning after (the night counts to the day you wake up) are set against all other mornings of the last twelve weeks. Riding has its own kind. The clearest difference is shown.',
+    lastyear: 'The hours or kilometres of this week are set against the same week a year ago (the same weekdays, 364 days back). The bigger difference is shown, from 30 % on.',
+    balance: 'The different sports of this week (every sport you ticked or recorded, without sauna, cold water or friends) are counted and set against the mean of the four weeks before.',
+    double: 'Days with two different sports are looked for in all your data. A sentence comes only when this week has one and the last one was at least six weeks ago.',
+    rhythm: 'A hard day is a long effort or two hours of moving time. The last twelve weeks show how often a day off, or another hard day, followed.',
+    friends: 'Mood on the days you ticked «Friends», set against all other days with a mood answer, over the last twelve weeks.',
+    rest: 'Sleep (Fitbit minutes) on the days you woke up to a day with activity is set against the days without, over the last twelve weeks.',
+    bed: 'The time you went to bed on evenings after a day with activity is set against evenings after a rest day, over the last twelve weeks (Fitbit sleep start).',
     weather: 'Days with at least 1 mm of rain are set against dry days: on how many of them were you active? Twelve weeks, weather of your home place.',
   };
   const wr = $derived(`${t('Wk {n}', { n: isoWeek(monday) })}`);
@@ -119,7 +115,9 @@
     <section class="card odc" data-od-how>
       <h2>{t('How it was worked out')}</h2>
       <p>{t(HOW[obs.kind])}</p>
-      <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_DAYS })}</p>
+      {#if (MIN_OF[obs.kind] ?? MIN_DAYS) > 0}
+      <p class="cap">{t('Looked back {n} days; a comparison needs at least {m} days in each group, otherwise no sentence is shown.', { n: WINDOW_DAYS, m: MIN_OF[obs.kind] ?? MIN_DAYS })}</p>
+      {/if}
       <a class="tp-link" href="#/auswerten/analyse" data-od-analyse>{t('Open all values in Analyse')}</a>
       <a class="tp-link" href="#/auswerten/woche?w={monday}"><ChevronLeft size={16} aria-hidden="true" />{t('Back to the week in review')}</a>
     </section>

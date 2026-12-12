@@ -60,7 +60,9 @@ export function pageStep(r, q) {
  */
 export function exactPage(groups, q) {
   const rows = groups.filter((g) => g.kind === 'page').flatMap((g) => g.rows);
-  return rows.find((r) => r.href && pageStep(r, q) <= 1) ?? null;
+  // the present name (step 0) beats an old name (step 1), whatever the order of the rows
+  const fit = rows.filter((r) => r.href && pageStep(r, q) <= 1);
+  return fit.find((r) => pageStep(r, q) === 0) ?? fit[0] ?? null;
 }
 
 /**

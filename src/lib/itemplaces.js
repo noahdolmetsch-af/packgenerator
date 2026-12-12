@@ -10,6 +10,8 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // Race planning (Noah «2a» 10.12.2026): every point of the planning can be hidden for this race; nothing is deleted, «Hidden» brings it back
+  { name: 'Points of the race planning', file: 'src/lib/race/Planung.svelte', marker: 'ItemMenu', verbs: ['hide'] },
   // Heute › «Swim or sauna today?» (Heute): the words of the tile; the same tile in Aktiv and Meditation comes with the next places
   { name: 'Words of the suggestion tile on Heute', file: 'src/lib/home/TodaySuggest.svelte', marker: 'wordVerbs', verbs: ['rename', 'replace', 'remove'] },
   // the own words of the tiles of Aktiv and Meditation: the page holds the tile, ui/OwnWords.svelte holds the verbs

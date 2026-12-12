@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../ui/KlappZeile.svelte';
   /**
    * «Meilensteine als Belohnung» (Noah 22.10.2026 «5a»): the box «So funktionieren Meilensteine» in three
    * steps (tick, count, star), foldable. Open at first on the milestones page, folded on a sport page; the
@@ -27,7 +28,7 @@
 </script>
 
 <details class="ms-how" bind:open ontoggle={keep} data-ms-how>
-  <summary>{t('How milestones work')}</summary>
+  <KlappZeile>{t('How milestones work')}</KlappZeile>
   <ol>
     <li><b>{t('1. Tick')}</b><span>{sport ? t('You tick «{sport}» on Heute or in Aktiv.', { sport }) : t('You tick a sport on Heute or in Aktiv.')}</span></li>
     <li><b>{t('2. Count')}</b><span>{t('Every tick counts 1 in the counters of that sport, also a second one on the same day.')}</span></li>
@@ -42,14 +43,6 @@
     border-radius: 10px;
     background: var(--paper-2);
     font-size: var(--fs-small);
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: var(--fs-body);
   }
   ol {
     margin: 10px 0 6px;

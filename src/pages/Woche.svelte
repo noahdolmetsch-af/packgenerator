@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import PasstHier from '../lib/ui/PasstHier.svelte'; // Wegweiser 8: «Fits here»
   /**
    * «Woche planen» WP1 (mockup, Noah 15.10.2026 21:11 «1a 2a 3b 4a 5a»): #/week, the place «Woche».
@@ -298,7 +299,7 @@
       <WeekNav {offset} {title} range={rangeLong} limit={BROWSE_WEEKS} onchange={(n) => (offset = n)} />
       <!-- Impeccable P5: the filter chips fold away, so the days come right under the title -->
       <details class="wfold" data-week-filters open={fltOpen ?? src.hide.length > 0}>
-        <summary onclick={(e) => { e.preventDefault(); fltOpen = !(fltOpen ?? src.hide.length > 0); }}>{src.hide.length ? tn(src.hide.length, 'Filter · {n} hidden', 'Filter · {n} hidden|pl') : t('Filter|week')}</summary>
+        <KlappZeile onclick={(e) => { e.preventDefault(); fltOpen = !(fltOpen ?? src.hide.length > 0); }}>{src.hide.length ? tn(src.hide.length, 'Filter · {n} hidden', 'Filter · {n} hidden|pl') : t('Filter|week')}</KlappZeile>
         <div class="chips" role="group" aria-label={t('Show in the week')}>
           {#each KINDS as k (k)}
             <button type="button" class="chip k-{k}" aria-pressed={!hidden(k)} data-filter={k} onclick={() => toggleKind(k)}><span class="dot" aria-hidden="true"></span>{t(KIND_NAMES[k])}</button>
@@ -359,7 +360,7 @@
     {#if openOld.length && !wrapShown}
       <!-- Diese Woche aufräumen (23.11.2026): the old items are one closed row «Close the week · 4 old items» -->
       <details class="wclose" data-week-close>
-        <summary><b>{t('Close the week')}</b><small>{tn(openOld.length, '{n} old item', '{n} old items')}</small></summary>
+        <KlappZeile><b>{t('Close the week')}</b><small>{tn(openOld.length, '{n} old item', '{n} old items')}</small></KlappZeile>
         <p class="why">{t('Still open from earlier days ({n}). You decide on each one.', { n: openOld.length })}</p>
         {#each openOld as x (x.id)}
           <div class="wc-row" data-close-row>
@@ -393,7 +394,7 @@
           <div id="wk-sg-body">
           <p class="why">{t('The app suggests, you decide. Take puts it on the day shown.')}</p>
           <details class="srcs" data-sg-sources open={srcOpen ?? src.sgOff.length > 0}>
-            <summary onclick={(e) => { e.preventDefault(); srcOpen = !(srcOpen ?? src.sgOff.length > 0); }}>{src.sgOff.length ? tn(src.sgOff.length, 'Sources · {n} off', 'Sources · {n} off|pl') : t('Where do the suggestions come from?')}</summary>
+            <KlappZeile onclick={(e) => { e.preventDefault(); srcOpen = !(srcOpen ?? src.sgOff.length > 0); }}>{src.sgOff.length ? tn(src.sgOff.length, 'Sources · {n} off', 'Sources · {n} off|pl') : t('Where do the suggestions come from?')}</KlappZeile>
             <ul class="srclist">
               {#each SUGG_SOURCES as k (k)}
                 <li><label><input type="checkbox" checked={!src.sgOff.includes(k)} data-sg-source={k} onchange={() => toggleSource(k)} /><span>{t(SOURCE_NAMES[k])}<small>{tn(week.sources[k], '{n} suggestion', '{n} suggestions')}</small></span></label></li>
@@ -401,7 +402,7 @@
             </ul>
             <p class="why">{t('Switch off what you do not want to see. Your own to-dos and Google stay as they are.')}</p>
             <details class="srcs" data-sg-ideas open={ideasOpen}>
-              <summary onclick={(e) => { e.preventDefault(); ideasOpen = !ideasOpen; }}>{t('Change season ideas')}</summary>
+              <KlappZeile onclick={(e) => { e.preventDefault(); ideasOpen = !ideasOpen; }}>{t('Change season ideas')}</KlappZeile>
               <SeasonIdeas cfg={seasonSettings} onsave={saveSeasons} />
             </details>
           </details>
@@ -425,7 +426,7 @@
           </ul>
           {#if src.sgNever.length}
             <details class="srcs" data-sg-never-list open={neverOpen}>
-              <summary onclick={(e) => { e.preventDefault(); neverOpen = !neverOpen; }}>{tn(src.sgNever.length, 'Put away · {n}', 'Put away · {n}|pl')}</summary>
+              <KlappZeile onclick={(e) => { e.preventDefault(); neverOpen = !neverOpen; }}>{tn(src.sgNever.length, 'Put away · {n}', 'Put away · {n}|pl')}</KlappZeile>
               <ul class="srclist">
                 {#each src.sgNever as n (n.ref)}
                   <li class="nv"><span>{n.title || n.ref}</span><button type="button" class="btn sm" data-sg-again={n.ref} onclick={() => showAgain(n)}>{t('Show again')}</button></li>
@@ -538,17 +539,6 @@
     align-items: center;
     gap: 10px 16px;
     margin: 0 0 12px;
-  }
-  .wfold > summary {
-    cursor: pointer;
-    color: var(--muted);
-    font-size: var(--fs-small);
-    min-height: var(--tap);
-    display: inline-flex;
-    align-items: center;
-  }
-  .wfold[open] > summary {
-    margin-bottom: 6px;
   }
   /* closed, the chips are not there at all: the fold sits in a row at the width of its word «Filter», and the hidden chips would stand out of the screen at 320 px (Nachtlauf 05.12.2026) */
   .wfold:not([open]) > .chips {
@@ -776,14 +766,6 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .srcs > summary {
-    cursor: pointer;
-    color: var(--muted);
-    font-size: var(--fs-small);
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-  }
   .sg .srclist li {
     border-top: 0;
     padding: 2px 0;
@@ -989,7 +971,6 @@
     cursor: pointer;
   }
   .wclose{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-  .wclose>summary{display:flex;align-items:baseline;gap:10px;min-height:var(--tap);cursor:pointer;list-style:none}.wclose>summary::-webkit-details-marker{display:none}.wclose>summary small{color:var(--muted)}.wclose[open]>summary{margin-bottom:4px}
   .wc-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}
   .wc-t{display:flex;flex-direction:column;font-weight:600}.wc-t small{font-weight:400;color:var(--muted)}
   .wc-b{display:flex;gap:6px;flex-wrap:wrap}

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Mein Tag» (Noah 23.11.2026 «ja», «freigabe»; plan: docs/releases/mein-tag-lesen.md): one day as a timeline.
    * Step 1 only reads. The day is made from the entries of `buildWeek` (src/lib/woche.js), the same ones Woche,
@@ -370,7 +371,7 @@
   <!-- the evening review: what is still open, one line, closed (Noah 25.11.2026) -->
   {#if open.length}
     <details class="evening" data-evening>
-      <summary>{tn(open.length, '{n} thing is still open|evening', '{n} things are still open|evening')}</summary>
+      <KlappZeile>{tn(open.length, '{n} thing is still open|evening', '{n} things are still open|evening')}</KlappZeile>
       <ul>
         {#each open as r (r.e.id)}
           <li>
@@ -396,7 +397,7 @@
   <!-- a suggestion of the app that only looks like a session of your imported plan: one closed line, nothing is deleted (Noah 24.11.2026) -->
   {#if split.folded.length}
     <details class="similar" data-similar>
-      <summary>{tn(split.folded.length, '{n} suggestion looks like your plan|similar', '{n} suggestions look like your plan|similar')}</summary>
+      <KlappZeile>{tn(split.folded.length, '{n} suggestion looks like your plan|similar', '{n} suggestions look like your plan|similar')}</KlappZeile>
       <ul>
         {#each split.folded as f (f.e.id)}
           <li><a href={href(f.e)} data-entry={f.e.id}><b>{titleOf(f.e)}</b><small>{subOf(f.e) || t(KIND_NAMES[f.e.kind] ?? 'Other|kind')} · {t('like «{name}»', { name: titleOf(f.like) })}</small></a></li>
@@ -452,7 +453,7 @@
   {#if !lay.blocks.length && !lay.untimed.length && !lay.allDay.length}
     <Empty title={t('Nothing planned on this day')} text={t('Plan sessions, dates and to-dos in Woche. They appear here with their time.')} action={{ label: t('Open Woche'), href: '#/week' }}>{#if $anyTick === 0}<SoSiehts area="week" />{/if}</Empty>
     <details class="tlfold" data-tl-fold>
-      <summary>{t('Show the timeline')}</summary>
+      <KlappZeile>{t('Show the timeline')}</KlappZeile>
       {@render timeline()}
     </details>
   {:else}
@@ -651,12 +652,6 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .similar summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
   .similar ul {
     list-style: none;
     margin: 0;
@@ -683,13 +678,6 @@
     border-radius: var(--r-3);
     background: var(--paper);
     font-size: var(--fs-small);
-  }
-  .evening summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-weight: 600;
   }
   .evening ul {
     list-style: none;
@@ -960,13 +948,6 @@
   .blk.small b,
   .blk.small small {
     display: inline;
-  }
-  .tlfold summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink-2);
   }
   .foot {
     margin: 0;

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Ziel: alle Gemeinden» (Noah 27.11.2026 «1a»): the goal of Neuland in one card at the top of the page: how many of the municipalities you
    * have been to, the share, what is new this year, and per canton what is still open (the most open first, the rest folded). It reads
@@ -60,7 +61,7 @@
       </ul>
       {#if rest.length}
         <details class="gz-more">
-          <summary>{t('All cantons')}</summary>
+          <KlappZeile>{t('All cantons')}</KlappZeile>
           <ul class="gz-kt">
             {#each rest as c (c.kt)}
               <li data-gz-kt={c.kt}><span>{c.name}</span><span class="gz-b"><i style:width="{bar(c)}%"></i></span><small>{t('{n} of {total}', { n: c.been, total: c.all })}</small></li>
@@ -95,7 +96,6 @@
   .gz-b { height: 8px; border-radius: var(--r-pill); background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; }
   .gz-b i { display: block; height: 100%; background: var(--accent); opacity: 0.7; }
   .gz-kt small { color: var(--ink-3); white-space: nowrap; }
-  .gz-more summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
   .gz-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap); color: var(--ink-2); }
   .gz-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   @media (max-width: 700px) { .gz-kt li { grid-template-columns: 5.5em 1fr auto; } }

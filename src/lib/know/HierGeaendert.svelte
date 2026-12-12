@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Das hat sich hier geändert» (Noah «1a 2a 3a 4a 5a» 30.11.2026, question 5a): one closed line in the «?» window of a page with the
    * newest updates that touch this page, each leading to its place in Me › What is new. Nothing stands there when no update touches the
@@ -18,7 +19,7 @@
 
 {#if rows.length}
   <details class="hg" data-here-changed>
-    <summary>{t('What changed here')}<span class="num">{rows.length}</span></summary>
+    <KlappZeile>{t('What changed here')}<span class="num">{rows.length}</span></KlappZeile>
     <ul>
       {#each rows as e (e.version)}
         <li>
@@ -36,16 +37,6 @@
   .hg {
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
-  }
-  .hg summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: var(--tap);
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--ink);
   }
   .hg .num {
     color: var(--ink-3);

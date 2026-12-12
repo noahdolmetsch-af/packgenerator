@@ -82,7 +82,9 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   // the time before: the same ride, the first of the earlier ones
   await expect(card.locator('[data-letzte-before]')).toContainText('Letztes Mal');
   // nothing was counted for this ride (no tick in the log): the card says no sentence of its own
-  await expect(card.locator('[data-letzte-rueckmeldung]')).toHaveCount(0);
+  // (Schritt 3: a record of the ride's own numbers may stand there, but no sentence about a tick: nothing was ticked)
+  const own = card.locator('[data-letzte-rueckmeldung]');
+  if (await own.count()) expect(['rekord', 'satz', 'neu']).toContain(await own.getAttribute('data-kind'));
   // it is the first block under the greeting (above «Frage des Moments» and «Heute abhaken»)
   expect(await card.evaluate((el) => el.previousElementSibling?.classList.contains('ghead'))).toBe(true);
   await shot(page, info, 'heute-karte');
@@ -312,4 +314,85 @@ test('Activity page: a long ride shows the rise of the pulse towards the end in 
   await ready(page);
   // 3001 has two equally hard halves of 48 minutes: Ø 134 then Ø 140
   await expect(page.locator('[data-fakt="anstieg"]')).toContainText('Der Puls stieg gegen Ende um 4 % (Ø 134 → 140)');
+});
+
+test('Heute: the card says a calm sentence about the own numbers, and the switch in Bedienung turns it off', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
+    if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.goto('./');
+  await ready(page);
+  // six earlier rides of 25 to 35 km, today a ride of 71.4 km: the longest distance of the window
+  const rides = [-3, -9, -16, -23, -30, -40].map((n, i) => ({ id: `s${i}`, day: day(n), time: '17:00', start: `${day(n)}T16:00:00Z`, name: 'Feierabendrunde', type: 'Ride', kind: 'bike', km: 25 + i * 2, hm: 300, movingS: 5400, elapsedS: 5600, commute: false, trainer: false }));
+  rides.push({ id: 's-today', day: day(0), time: '07:30', start: `${day(0)}T06:30:00Z`, name: 'Grosse Runde', type: 'Ride', kind: 'bike', km: 71.4, hm: 300, movingS: 5400, elapsedS: 5600, commute: false, trainer: false });
+  await page.evaluate(
+    (recs) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['activities'], 'readwrite');
+          for (const x of recs) tx.objectStore('activities').put(x);
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    rides,
+  );
+  await page.reload();
+  await ready(page);
+  const line = page.locator('[data-letzte-rueckmeldung]');
+  await expect(line).toHaveAttribute('data-kind', 'rekord');
+  await expect(line).toContainText(/71[.,]4/);
+  await shot(page, info, 'heute-satz', '[data-letzte-rueckmeldung]');
+  // the switch is device-only (localStorage): off, no sentence
+  await page.evaluate(() => localStorage.setItem('ops.saetze', '0'));
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-letzte]').first()).toBeVisible();
+  await expect(line).toHaveCount(0);
+});
+
+test('Heute: «Neu für dich» says once that the usual range of the sport is known, stays for this activity and is gone for the next', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
+    if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.goto('./');
+  await ready(page);
+  const rec = (id, n, time, km) => ({ id, day: day(n), time, start: `${day(n)}T${time}:00Z`, name: 'Feierabendrunde', type: 'Ride', kind: 'bike', km, hm: 300, movingS: 5400 + (n % 5) * 60, hrAvg: 128 + (n % 7), elapsedS: 5600, commute: false, trainer: false });
+  const put = (recs) =>
+    page.evaluate(
+      (list) =>
+        new Promise((ok, bad) => {
+          const r = indexedDB.open('pack-generator');
+          r.onsuccess = () => {
+            const tx = r.result.transaction(['activities'], 'readwrite');
+            for (const x of list) tx.objectStore('activities').put(x);
+            tx.oncomplete = () => (r.result.close(), ok());
+            tx.onerror = () => bad(tx.error);
+          };
+        }),
+      recs,
+    );
+  // eight earlier rides (25 to 40 km), today a ride that is no record: nine activities in the last 12 months
+  const earlier = [-3, -9, -16, -23, -30, -40, -50, -60].map((n, i) => rec(`nb${i}`, n, '17:00', 25 + ((i * 5) % 16)));
+  await put([...earlier, rec('nb-today', 0, '07:30', 30)]);
+  await page.reload();
+  await ready(page);
+  const line = page.locator('[data-letzte-rueckmeldung]');
+  await expect(line).toHaveAttribute('data-kind', 'neu');
+  await expect(line).toContainText('Beim Velo weiss die App jetzt, was bei dir üblich ist');
+  await expect(line.locator('[data-letzte-rueckmeldung-link]')).toHaveAttribute('href', '#/auswerten/sportjahr/bike');
+  await shot(page, info, 'heute-neu-fuer-dich', '[data-letzte-rueckmeldung]');
+  // it stays for this activity after a reload (the device remembers it)
+  await page.reload();
+  await ready(page);
+  await expect(line).toHaveAttribute('data-kind', 'neu');
+  // the next activity does not say it again
+  await put([rec('nb-next', 0, '09:00', 31)]);
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-letzte]').first()).toBeVisible();
+  await expect(page.locator('[data-letzte-rueckmeldung][data-kind="neu"]')).toHaveCount(0);
 });

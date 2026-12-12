@@ -19,6 +19,7 @@ import { normAct } from '../flow.js';
 import { actFor, sportKey, SPORTS } from '../stravaticks.js';
 import { usualFor } from './usualmin.js';
 import { fasseZusammen } from './doppelt-ticks.js';
+import { clearlyLonger, doubtful } from './uhreinheiten.js';
 
 const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
 const mins = (s) => (num(s) ? Math.max(1, Math.round(Number(s) / 60)) : null);
@@ -128,8 +129,26 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     units.push(u);
   }
 
-  // 3. the workouts of the watch that nothing else counts (uhreinheiten.js watchUnits; only the evaluations of Auswerten pass them)
-  for (const w of watch) units.push(w);
+  // 3. the workouts of the watch that nothing else counts (uhreinheiten.js watchUnits; only the evaluations of Auswerten pass them).
+  // A workout of a sport that is ticked that day (`zuHaken`) is the same session: when it is the only one and the tick is a hand tick without
+  // Strava, its minutes replace the tick's when they are clearly longer (Noah «1a» 10.12.2026, `clearlyLonger`); the tick keeps its source and
+  // gets `uhr` (the minutes it had before stand in `uhrStatt`). Otherwise the tick counts as it is and the workout adds nothing.
+  for (const w of watch) {
+    if (!w.zuHaken) {
+      units.push(w);
+      continue;
+    }
+    if (w.zuHaken !== 'eins') continue;
+    const ticks = units.filter((u) => u.actId === w.actId && u.day === w.day && ['hand', 'timer', 'plan'].includes(u.quelle) && !u.stravaId);
+    if (ticks.length !== 1) continue;
+    const tk = ticks[0];
+    const had = tk.minQuelle ? Number(tk.min) || 0 : 0;
+    if (!clearlyLonger(w.min, had) || doubtful(w.min, had)) continue;
+    tk.uhrStatt = { min: tk.min, minQuelle: tk.minQuelle };
+    tk.min = w.min;
+    tk.minQuelle = 'gemessen';
+    tk.uhr = true;
+  }
   return units.sort((x, y) => x.day.localeCompare(y.day) || x.at.localeCompare(y.at) || x.id.localeCompare(y.id));
 }
 

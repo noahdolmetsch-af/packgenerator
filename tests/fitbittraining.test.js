@@ -135,3 +135,34 @@ describe('actFor: the same sport twice, the used one wins', () => {
     expect(m.get('k9')).toEqual({ min: 55, name: 'Sport' });
   });
 });
+
+describe('«Muster lernen» for a workout the watch cannot name (Noah 07.12.2026, 4.2)', () => {
+  const past = (d, actId, over = {}) => ({ id: `fl-fbl-${d}-1800`, actId, day: d, at: zurichAt(d, '18:00'), n: 1, min: 55, via: 'fitbit', fbType: 'Sport', ...over });
+  // 2026-10-05 is a Monday; the Mondays before: 28.09., 21.09., 14.09.
+  const MONDAYS = ['2026-09-14', '2026-09-21', '2026-09-28'];
+  const health = [day('2026-10-05', ex('Sport', '18:10', 50))];
+  it('without a pattern the generic workout is suggested for Gym', () => {
+    expect(run({ health })[0]).toMatchObject({ actId: 'gym' });
+    expect(run({ health })[0].muster).toBeUndefined();
+  });
+  it('counted for tennis on the same weekday and hour at least twice, it is suggested for tennis with «n of m»', () => {
+    const log = MONDAYS.map((d) => past(d, 'tennis'));
+    const r = run({ health, log });
+    expect(r[0]).toMatchObject({ actId: 'tennis', muster: { n: 3, of: 3 } });
+  });
+  it('one earlier match is not a pattern; mixed choices without a clear winner give none; another weekday or hour does not match', () => {
+    expect(run({ health, log: [past(MONDAYS[0], 'tennis')] })[0].actId).toBe('gym');
+    expect(run({ health, log: [past(MONDAYS[0], 'tennis'), past(MONDAYS[1], 'gym'), past(MONDAYS[2], 'run')] })[0].actId).toBe('gym');
+    expect(run({ health, log: [past('2026-09-15', 'tennis'), past('2026-09-22', 'tennis')] })[0].actId).toBe('gym'); // Tuesdays
+    expect(run({ health, log: MONDAYS.map((d) => past(d, 'tennis', { at: zurichAt(d, '09:00') })) })[0].actId).toBe('gym');
+    expect(run({ health, log: MONDAYS.map((d) => past(d, 'tennis', { min: 120 })) })[0].actId).toBe('gym');
+  });
+  it('only workouts of the watch with a generic type teach; a paused or missing sport is never suggested; a known type is never changed', () => {
+    const log = MONDAYS.map((d) => past(d, 'tennis'));
+    expect(run({ health, log: log.map((e) => ({ ...e, via: 'manual' })) })[0].actId).toBe('gym');
+    expect(run({ health, log: log.map((e) => ({ ...e, fbType: 'Tennis' })) })[0].actId).toBe('gym');
+    expect(run({ health, log, acts: ACTS.map((a) => (a.id === 'tennis' ? { ...a, paused: true } : a)) })[0].actId).toBe('gym');
+    expect(run({ health, log, acts: ACTS.filter((a) => a.id !== 'tennis') })[0].actId).toBe('gym');
+    expect(run({ health: [day('2026-10-05', ex('Tennis', '18:10', 50))], log: MONDAYS.map((d) => past(d, 'hockey')) })[0].actId).toBe('tennis');
+  });
+});

@@ -88,6 +88,7 @@ const NEXT = {
   '#/debrief/paesse': ['sammlung', 'tourenpass', 'trips'],
   '#/debrief/sammlung': ['paesse', 'tourenpass', 'trips'],
   '#/flow/review/obs': ['review', 'training'],
+  '#/flow/review/alle': ['review', 'training'],
   '#/kurse/bestand': ['kurse', 'apps'],
   '#/me/news': ['handbook', 'logbuch'],
   '#/me/phone': ['push', 'me'],

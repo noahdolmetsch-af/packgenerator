@@ -10,6 +10,7 @@ import { knownType, defaultAct, typeLabel, VIA, FITBIT_TYPES } from '../fitbitex
 import { normAct, newEntry, addDays } from '../flow.js';
 import { coveredBy, joinPieces } from './dieselbe.js';
 import { nameKey } from './similar.js';
+import { learnedAct } from './uhrmuster.js';
 
 export const HANDLED_KEY = 'fitbit.ticked';
 /** The rules «Always count like this» / stopped types (flow/fitbitauto.js), and the first day the watch counts by itself (Noah 30.11.2026 «1a 2a»). */
@@ -105,7 +106,9 @@ export function suggestions({ health = [], acts = [], log = [], activities = [],
   const done = new Set(handled.map(String));
   const logIds = new Set(log.map((e) => e.id));
   const own = new Set(log.filter((e) => e.via !== 'trip').map((e) => `${e.actId}|${e.day}`));
+  const validActs = new Set(live.filter((a) => !a.paused).map((a) => a.id));
   const fb = log.filter((e) => e.via === VIA).map((e) => Date.parse(e.at)).filter(Number.isFinite);
+  const genericLabels = new Set([...GENERIC].map((g) => typeLabel(g).text.replace(/\|[a-z]+$/, '').toLowerCase()));
   const out = [];
   for (const row of health) {
     const day = row?.date;
@@ -114,7 +117,13 @@ export function suggestions({ health = [], acts = [], log = [], activities = [],
       if (!(Number(ex?.min) >= MIN_MIN) || !ex.start) continue;
       const k = typeOf(ex);
       if (!k || EXCLUDED.has(k.key)) continue;
-      const actId = actFor(k.key, live, log);
+      let actId = actFor(k.key, live, log);
+      // «Muster lernen» (Noah 07.12.2026, 4.2): a workout the watch cannot name goes to the sport the person usually counts it for at this weekday and hour
+      let muster = null;
+      if (GENERIC.has(k.key)) {
+        const m = learnedAct({ day, start: ex.start, min: ex.min }, log, { labels: genericLabels, viaKey: VIA, valid: validActs });
+        if (m) (actId = m.actId), (muster = { n: m.n, of: m.of });
+      }
       if (!actId || paused.has(actId)) continue;
       const id = idOf(day, ex);
       if (done.has(id) || logIds.has(id)) continue;
@@ -123,7 +132,7 @@ export function suggestions({ health = [], acts = [], log = [], activities = [],
       if (fb.some((t) => Math.abs(t - at) <= 2 * 60000)) continue;
       // the same session as a Strava activity (Garmin via Strava wins): one rule for all cards, dieselbe.js
       if (coveredBy(day, ex, activities)) continue;
-      out.push({ id, day, start: ex.start, min: Math.round(ex.min), name: ex.name || typeLabel(k.key).text, ...(ex.type ? { type: ex.type } : {}), key: k.key, label: typeLabel(k.key).text, actId, ...(Number.isFinite(ex.hr) ? { hr: ex.hr } : {}), ...(ex.end ? { end: ex.end } : {}), ...(Number.isFinite(ex.kcal) ? { kcal: ex.kcal } : {}), ...(Number.isFinite(ex.steps) ? { steps: ex.steps } : {}), ...(Number.isFinite(ex.km) ? { km: ex.km } : {}) });
+      out.push({ id, day, start: ex.start, min: Math.round(ex.min), name: ex.name || typeLabel(k.key).text, ...(ex.type ? { type: ex.type } : {}), key: k.key, label: typeLabel(k.key).text, actId, ...(Number.isFinite(ex.hr) ? { hr: ex.hr } : {}), ...(ex.end ? { end: ex.end } : {}), ...(Number.isFinite(ex.kcal) ? { kcal: ex.kcal } : {}), ...(Number.isFinite(ex.steps) ? { steps: ex.steps } : {}), ...(Number.isFinite(ex.km) ? { km: ex.km } : {}), ...(muster ? { muster } : {}) });
     }
   }
   return out.sort((a, b) => b.day.localeCompare(a.day) || b.start.localeCompare(a.start));

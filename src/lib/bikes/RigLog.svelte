@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Velos › Setup › Setup-Logbuch (UC3-3, Noah 14.10.2026 «2 ja und weiter ausbauen»): what you changed
    * on the bike, newest first, each change with before and after, why, the km since, the weight it
@@ -102,7 +103,7 @@
         {#if e.saved}
           {@const diff = savedDiff(bike, e.saved.fit)}
           <details class="saved" data-riglog-saved={e.id}>
-            <summary>{tn(savedCount(e.saved.fit), '{n} measure kept from before', '{n} measures kept from before')}{e.saved.photos?.length ? ` · ${tn(e.saved.photos.length, '{n} photo', '{n} photos')}` : ''}</summary>
+            <KlappZeile>{tn(savedCount(e.saved.fit), '{n} measure kept from before', '{n} measures kept from before')}{e.saved.photos?.length ? ` · ${tn(e.saved.photos.length, '{n} photo', '{n} photos')}` : ''}</KlappZeile>
             {#if e.saved.photos?.length}
               <div class="spics">{#each e.saved.photos as src, n (n)}<button type="button" onclick={() => (pics = { list: e.saved.photos, start: n })} aria-label={t('Open photo {n}', { n: n + 1 })}><img {src} alt="" loading="lazy" /></button>{/each}</div>
             {/if}
@@ -172,14 +173,6 @@
 {/if}
 
 <style>
-  .saved summary {
-    cursor: pointer;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    color: var(--accent);
-    font-size: var(--fs-small);
-  }
   .sdiff {
     list-style: none;
     margin: 4px 0 8px;

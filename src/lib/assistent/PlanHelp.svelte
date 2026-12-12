@@ -26,7 +26,7 @@
   let { prefill = {} } = $props();
   const kinds = planKinds();
   // svelte-ignore state_referenced_locally
-  let a = $state({ startDate: prefill.startDate ?? nextSaturday(today), days: prefill.days ?? 1, area: kinds[0]?.key, night: 'hotel', bikeId: '', title: prefill.title ?? '' });
+  let a = $state({ startDate: prefill.startDate ?? nextSaturday(today), days: prefill.days ?? 1, area: kinds.some((k) => k.key === prefill.area) ? prefill.area : kinds[0]?.key, night: 'hotel', bikeId: '', title: prefill.title ?? '', rain: prefill.rain === 'rain' ? 'rain' : 'none' });
   let shown = $state(false);
   const plan = $derived(cleanPlan(a, { today, bikes: $src?.bikes ?? [] }));
   const withBike = $derived(!!DOMAIN[plan.area]?.bike);
@@ -52,7 +52,7 @@
 <section class="card ph-card" aria-labelledby="ph-h">
   <h2 id="ph-h" class="ph-h">{t('Help me plan')}</h2>
   <p class="ph-sub">{t('Four short questions, then a plan. Everything is a suggestion you can change.')}</p>
-  {#if prefill.title || prefill.days}<p class="ph-sub" data-plan-from-search>{prefill.title ? t('From the search: «{name}». Check the answers below.', { name: prefill.title }) : t('From the search. Check the answers below.')}</p>{/if}
+  {#if prefill.title || prefill.days || prefill.area}<p class="ph-sub" data-plan-from-search>{prefill.title ? t('From the search: «{name}». Check the answers below.', { name: prefill.title }) : t('From the search. Check the answers below.')}</p>{/if}
   <ol class="ph-q">
     <li>
       <span class="ph-n">{t('When and how long?')}</span>

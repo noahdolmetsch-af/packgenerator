@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   /**
    * «Analyse» M6 (Noah 27.10.2026 «alle Mockups 1:1»): the page of one value, #/auswerten/analyse/<key>.
    * For every value of the Analyse list (Fitbit, Strava, body, «Wi gaht's?», every Aktiv activity): day,
@@ -459,7 +460,7 @@
       {#if key === 'cardioLoad' && !hours}
         <section class="card calc" aria-labelledby="wv-calc">
           <details data-calc>
-            <summary id="wv-calc">{t('How is it calculated?|analyse')}</summary>
+            <KlappZeile id="wv-calc">{t('How is it calculated?|analyse')}</KlappZeile>
             <p class="hint">{t('Your watch measures how many minutes your pulse spent in each zone. A minute counts more the higher the zone:|analyse')}</p>
             <ul class="zw">
               {#each Object.entries(LOAD_WEIGHTS) as [z, f] (z)}<li><span>{t(ZONE_NAMES[z])}</span><b class="num">×{f}</b></li>{/each}
@@ -961,13 +962,6 @@
   .trip {
     margin: 6px 0 0;
     color: var(--ink-2);
-  }
-  .calc summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
-    cursor: pointer;
   }
   .zw {
     display: flex;

@@ -33,7 +33,8 @@ import { HEALTH_FEEL_KEY } from './healthfeel.js';
 import { HANDLED_KEY } from './fitbittraining.js';
 import { WEEKLOG_KEY } from '../training/wochenlog.js';
 import { WEEKPLAN_KEY } from '../training/wochenplan.js';
-import { PLAN_KEY, plannerSessions as planSessionsOf } from '../training.js';
+import { PLAN_KEY, plannerSessions as planSessionsOf, zonesOf, ownOf, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY } from '../training.js';
+import { firstTimes, jahrestage } from './erstemale.js';
 import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
 import { BAGS_KEY, PACK_KEY, bagsOf, packsOf, packedDays } from '../flowbag.js';
 import { FIXED_KEY } from '../flowweek.js';
@@ -118,7 +119,7 @@ export function hobbyQuery(today) {
       db.flowSessions.toArray(),
       db.flowStars.toArray(),
       readAll(db, 'trips'),
-      db.settings.where('key').anyOf([TUNE_KEY, REWARD_KEY, HIDDEN_KEY, SEED2_KEY, 'flowSeeded', 'strava', CHALLENGES_KEY, WEEKLOG_KEY, WEEKPLAN_KEY, PLAN_KEY, SP_KEY, USUAL_KEY, TICKS_KEY, HEALTH_FEEL_KEY, HANDLED_KEY]).toArray(),
+      db.settings.where('key').anyOf([TUNE_KEY, REWARD_KEY, HIDDEN_KEY, SEED2_KEY, 'flowSeeded', 'strava', CHALLENGES_KEY, WEEKLOG_KEY, WEEKPLAN_KEY, PLAN_KEY, SP_KEY, USUAL_KEY, TICKS_KEY, HEALTH_FEEL_KEY, HANDLED_KEY, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY]).toArray(),
       db.items.where('ownership').equals('wishlist').toArray(),
       db.rides.toArray(),
       db.settings.get(HOME_PLACE),
@@ -156,6 +157,8 @@ export function hobbyQuery(today) {
       weather: wx ? { max: wx.max, rain: wx.rain } : null,
       seeded: !!set.flowSeeded || acts.length > 0,
       seeded2: !!set[SEED2_KEY],
+      firsts: firstTimes({ acts: stravaActs, bounds: zonesOf(set[ZONES_KEY], ownOf(set[OWN_ZONES_KEY], set[LEGACY_ZONES_KEY])).bounds, today }), // «Erste Male» (Noah «19»): Meilensteine only
+      back: jahrestage({ extra, acts: stravaActs, today }), // «Vor einem Jahr» (Noah «21»): Meilensteine only
       extra, // package G: msContext({ extra }) on Aktiv, Meilensteine and the Vitrine (never on Heute)
       plan: set[WEEKPLAN_KEY] ?? null, // «Dein nächster Stern»: the weekly plan and its ticks, only read (Meilensteine)
       weeklog: set[WEEKLOG_KEY] ?? null,

@@ -15,6 +15,27 @@
     }).catch(() => {});
     return chain;
   }
+
+  /** Open cards for this visit only (an address that names a part): returns a function that puts the cards back as they were
+   *  (a card that had no choice of its own gets none again). Nothing stays open after the person leaves the page. */
+  export async function openCardsForVisit(ids) {
+    const before = {};
+    await chain;
+    const cur = openMapOf((await db.settings.get(CARDS_KEY))?.value);
+    for (const id of ids) before[id] = Object.prototype.hasOwnProperty.call(cur, id) ? cur[id] : undefined;
+    for (const id of ids) await setCardOpen(id, true);
+    return () => {
+      chain = chain.then(async () => {
+        const now = openMapOf((await db.settings.get(CARDS_KEY))?.value);
+        for (const id of ids) {
+          if (before[id] === undefined) delete now[id];
+          else now[id] = before[id];
+        }
+        await putSetting(db, CARDS_KEY, now);
+      }).catch(() => {});
+      return chain;
+    };
+  }
 </script>
 
 <script>

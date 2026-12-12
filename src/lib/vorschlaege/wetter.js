@@ -15,7 +15,7 @@ export const FORECAST_DAYS = 16;
 export const BEST_DAYS = 10;
 export const KEY = 'wx-tours';
 export const MAX_AGE_H = 3;
-export const DAILY = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'precipitation_probability_max', 'wind_gusts_10m_max'];
+export const DAILY = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'precipitation_probability_max', 'wind_gusts_10m_max', 'snowfall_sum'];
 
 /** Limits of the traffic light: rain in mm and chance in %, gusts in km/h, temperature up high in °C. */
 export const LIMITS = { rainFair: 2, rainBad: 8, chanceFair: 50, gustFair: 45, gustBad: 70, coldFair: 3, coldBad: -3, hot: 32, wetTrail: 5 };
@@ -59,7 +59,7 @@ export function parseWetter(json, cells = []) {
     const num = (a, j) => (fin(a?.[j]) ? a[j] : null);
     out[k] = {
       elevation: fin(p.elevation) ? p.elevation : null,
-      days: d.time.map((date, j) => ({ date, code: num(d.weather_code, j), tmax: num(d.temperature_2m_max, j), tmin: num(d.temperature_2m_min, j), rain: num(d.precipitation_sum, j), chance: num(d.precipitation_probability_max, j), gust: num(d.wind_gusts_10m_max, j) })),
+      days: d.time.map((date, j) => ({ date, code: num(d.weather_code, j), tmax: num(d.temperature_2m_max, j), tmin: num(d.temperature_2m_min, j), rain: num(d.precipitation_sum, j), chance: num(d.precipitation_probability_max, j), gust: num(d.wind_gusts_10m_max, j), snow: num(d.snowfall_sum, j) })),
     };
   });
   return out;
@@ -108,6 +108,41 @@ export function wetTrail(tour, days = [], i) {
   return { mm, state: technical(tour) ? 'slippery' : 'fine' };
 }
 
+/** At or below this temperature (°C) at a height snow falls and lies there; about 0 °C is the rule, a little above keeps wet snow in. */
+export const SNOW_C = 2;
+/** Fresh snow (cm, at the height of the tour) from which it counts as «lies»; a day's own snow from which it counts as «falls». */
+export const SNOW_LIES_CM = 2;
+export const SNOW_FALLS_CM = 0.5;
+
+/**
+ * «Schnee-Check» (Noah 07.12.2026, Idee 2.3 «Schneefallgrenze der letzten Tage gegen den höchsten Punkt»): is there snow at the highest point
+ * of the tour on day i? Uses the snow the model forecast for the cell (the last two days and the day itself) plus the rain that falls as snow
+ * up high (the temperature counted up to the highest point, like the traffic light). Open-Meteo has no snow depth per tour, so it is a hint:
+ * `from` is the height above which the day stays at or below SNOW_C (rounded to 100 m).
+ * → { state: 'falls' | 'lies', cm (fresh snow up high, rounded to 1 cm), from (m), max (m, the highest point) } or null (no snow up there, or no data).
+ */
+export function snowCheck(tour, days = [], i, elevation = null) {
+  const day = days[i];
+  if (!day || !fin(tour?.max) || !fin(elevation) || !fin(day.tmax)) return null;
+  const up = Math.max(0, tour.max - elevation);
+  const topOf = (d) => (fin(d?.tmax) ? d.tmax - LAPSE * up : null);
+  const snowUp = (d) => {
+    if (!d) return 0;
+    const top = topOf(d);
+    const model = fin(d.snow) ? d.snow : 0;
+    const rainAsSnow = top !== null && top <= SNOW_C - 1 && fin(d.rain) ? d.rain : 0;
+    return Math.max(model, rainAsSnow);
+  };
+  const own = snowUp(day);
+  const before = snowUp(days[i - 1]) + snowUp(days[i - 2]);
+  const from = Math.max(0, Math.round((elevation + (day.tmax - SNOW_C) / LAPSE) / 100) * 100);
+  if (from > tour.max) return null;
+  const cm = Math.round(own + before);
+  if (own >= SNOW_FALLS_CM) return { state: 'falls', cm: Math.max(1, cm), from, max: Math.round(tour.max) };
+  if (before >= SNOW_LIES_CM) return { state: 'lies', cm, from, max: Math.round(tour.max) };
+  return null;
+}
+
 /** The index of a date in the days, or -1. */
 export const indexOfDate = (days = [], date) => days.findIndex((d) => d.date === date);
 
@@ -148,7 +183,7 @@ export function verdictFor(tour, wx, choice, today) {
   for (const date of dates) {
     const i = indexOfDate(cell.days, date);
     const v = i < 0 ? null : dayVerdict(cell.days[i], tour, cell.elevation);
-    if (v && (!best || RANK[v.level] < RANK[best.level])) best = { date, ...v, trail: wetTrail(tour, cell.days, i) };
+    if (v && (!best || RANK[v.level] < RANK[best.level])) best = { date, ...v, trail: wetTrail(tour, cell.days, i), snow: snowCheck(tour, cell.days, i, cell.elevation) };
   }
   return best;
 }
@@ -179,7 +214,7 @@ export function weekOf(tour, wx, today, n = 7) {
     const i = indexOfDate(cell.days, date);
     const day = cell.days[i];
     const v = day ? dayVerdict(day, tour, cell.elevation) : null;
-    if (v) out.push({ date, ...v, tmax: day.tmax, tmin: day.tmin, rain: day.rain, gust: day.gust, trail: wetTrail(tour, cell.days, i) });
+    if (v) out.push({ date, ...v, tmax: day.tmax, tmin: day.tmin, rain: day.rain, gust: day.gust, trail: wetTrail(tour, cell.days, i), snow: snowCheck(tour, cell.days, i, cell.elevation) });
   }
   return out;
 }

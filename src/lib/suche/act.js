@@ -4,7 +4,7 @@
  * back one Undo for everything. Ideas 1 (say → entry), 7 (several in one sentence), 8 (remind).
  */
 import { db } from '../db.js';
-import { t, tn, num } from '../i18n.svelte.js';
+import { t, tn, num, lang } from '../i18n.svelte.js';
 import { commandActions } from '../search.js';
 import { recordCare, undoCare } from '../home/care-tap.js';
 import { newNote, guessBike, rideContext } from '../notes.js';
@@ -17,20 +17,32 @@ import { addList, changeList, uid } from '../listsdb.js';
 import { addPoint } from '../ownlists.js';
 import { dayLabel } from '../merken/when.js';
 import { valueOf, remindOf, planOf, weatherOf, listOf } from './say.js';
+import { tourOf, detailsOf } from './satztour.js';
+import { ticksOf } from './satztick.js';
+import { tick, removeEntry } from '../flowdb.js';
+import { starsAfterTick } from '../flow/starcheck.js';
 import { WRITES } from './logic.js';
 
 /** One part of a sentence → an action, or null. writes: it changes data (and can run together with others). */
-export function actionOf(text, { today, bikes = [] } = {}) {
+/** The person's activities as the sentence rules read them: { id, names } (the name and its German name; paused ones stay out). */
+const nameIn = (a) => (a ? (lang.v === 'de' && a.nameDe ? a.nameDe : a.name) || '' : '');
+export const actNames = (acts = []) => acts.filter((a) => a?.id && !a.paused).map((a) => ({ id: a.id, names: [a.name, a.nameDe].filter(Boolean) }));
+
+export function actionOf(text, { today, bikes = [], acts = [] } = {}) {
   const l = listOf(text);
   if (l) return { ...l, writes: true };
+  const tk = ticksOf(text, actNames(acts), today); // «30 Min Gym, danach Sauna» (Noah 10.12.2026)
+  if (tk) return { ...tk, rows: tk.rows.map((r) => ({ ...r, name: nameIn(acts.find((x) => x.id === r.actId)) })), writes: true };
   const v = valueOf(text);
   if (v) return { ...v, writes: true };
   const r = remindOf(text, today);
   if (r) return { ...r, writes: true };
   const p = planOf(text, today);
-  if (p) return { ...p, writes: false };
+  if (p) return { ...p, ...detailsOf(text), writes: false };
   const w = weatherOf(text);
   if (w) return { ...w, writes: false };
+  const tour = tourOf(text, today); // «3 Tage Bikepacking im Engadin, Regen» (Noah 10.12.2026)
+  if (tour) return { ...tour, writes: false };
   const cmds = commandActions(text, { bikes });
   if (cmds.length === 1 && WRITES.includes(cmds[0].cmd.kind) && (cmds[0].cmd.kind !== 'note' || String(cmds[0].cmd.text ?? '').trim())) return { kind: 'cmd', cmd: cmds[0].cmd, title: cmds[0].title, writes: true };
   return null;
@@ -45,6 +57,11 @@ export function actionLabel(a, today) {
   if (a.kind === 'remind') return t('Reminder {day}: {text}', { day: dayLabel(a.due, today), text: a.text });
   if (a.kind === 'list') return tn(a.points.length, 'List «{name}» with {n} point', 'List «{name}» with {n} points', { name: a.name || t('New list') });
   if (a.kind === 'weather') return a.place ? t('Weather in {place}', { place: a.place }) : t('Weather|page');
+  if (a.kind === 'ticks') {
+    const names = a.rows.map((r) => (r.min ? t('{name} {n} min', { name: r.name, n: num(r.min) }) : r.name)).join(' · ');
+    const lead = a.day === today ? t('Tick today: {list}', { list: names }) : t('Tick yesterday: {list}', { list: names });
+    return a.unknown?.length ? t('{lead} (not understood: {x})', { lead, x: a.unknown.join(', ') }) : lead;
+  }
   if (a.kind === 'plan') return a.title ? t('Plan «{name}»', { name: a.title }) : t('Help me plan');
   if (a.cmd?.kind === 'note') return t('Note saved in the Inbox: «{text}»', { text: String(a.cmd.text).trim() });
   return a.title ?? '';
@@ -59,7 +76,7 @@ export function actionsOf(text, parts, opts) {
 
 const plain = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
 
-async function writeOne(a, { today, bikes = [], trips = [], made = [] }) {
+async function writeOne(a, { today, bikes = [], trips = [], acts = [], made = [] }) {
   if (a.kind === 'value') {
     const q = QUESTION[a.qid];
     const before = await Promise.all([db.settings.get(BODY_KEY), db.settings.get(ENTRIES_KEY), db.flowChecks.get(today)]).then((x) => x.map(plain));
@@ -84,6 +101,25 @@ async function writeOne(a, { today, bikes = [], trips = [], made = [] }) {
   if (a.kind === 'remind') {
     const r = await addTodo(db, { text: a.text, ...(a.due ? { due: a.due, remind: { at: '08:00' } } : {}), src: 'search' });
     return r?.undo ?? null;
+  }
+  if (a.kind === 'ticks') {
+    const made = [];
+    const won = [];
+    for (const r of a.rows) {
+      const act = acts.find((x) => x.id === r.actId);
+      if (!act) continue;
+      made.push(await tick(db, act, { day: a.day, ...(r.min ? { min: r.min } : {}) }));
+      try {
+        won.push(...(await starsAfterTick(db, act, today)).fresh); // a star is a bonus: the tick itself is saved
+      } catch {
+        /* no star check this time */
+      }
+    }
+    if (!made.length) return null;
+    return async () => {
+      for (const e of made) await removeEntry(db, e.id);
+      if (won.length) await db.flowStars.bulkDelete(won.map((s) => s.id));
+    };
   }
   if (a.kind === 'cmd' && a.cmd.kind === 'note') {
     const id = `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;

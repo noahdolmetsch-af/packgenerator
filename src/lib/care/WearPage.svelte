@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import BikeChips from '../bikes/BikeChips.svelte';
   import { activeBikes } from '../bikeretire.js';
   /**
@@ -169,7 +170,7 @@
     <ChainPlan {bike} />
 
     <details class="wcard how" data-wear-how>
-      <summary>{t('How it works')}</summary>
+      <KlappZeile>{t('How it works')}</KlappZeile>
       <ul>
         <li>{t('The total km of the bike always stay, like the odometer of a car.')}</li>
         <li>{t('A workshop visit sets the counters back: a replaced part starts again at 0 km, a serviced part at 0 km since the service. «Service of the whole bike» sets the bike counter to 0.')}</li>
@@ -189,7 +190,7 @@
       {#if perWeek}<p class="quiet num">{t('Your pace: about {km} km a week (last {n} weeks).', { km: num(perWeek), n: WEEKS })}</p>{/if}
       {#if periods.length > 1}
         <details class="fold">
-          <summary>{tn(periods.length, '{n} service period', '{n} service periods')}</summary>
+          <KlappZeile>{tn(periods.length, '{n} service period', '{n} service periods')}</KlappZeile>
           <ul class="periods">
             {#each periods as p (p.from)}
               <li data-wear-period={p.from}>
@@ -244,7 +245,7 @@
             <p class="quiet src">{r.life.km ? t('Lasts about {km} km', { km: num(r.life.km) }) : ''}{r.life.km ? ` · ${srcText(r.life)}` : ''}{#if r.cost}{' · '}{t('CHF {chf} per 1000 km', { chf: num(r.cost.chf) })}{/if}</p>
             {#if r.past.length}
               <details class="fold">
-                <summary>{tn(r.past.length, '{n} part before', '{n} parts before')}</summary>
+                <KlappZeile>{tn(r.past.length, '{n} part before', '{n} parts before')}</KlappZeile>
                 <ul class="past">{#each r.past as p (p.from)}<li class="num">{dateOf(p.from)} → {dateOf(p.to)}: {t('{km} km', { km: num(p.km) })}{#if p.model}{' · '}{p.model}{/if}</li>{/each}</ul>
               </details>
             {/if}
@@ -317,13 +318,6 @@
     border-radius: 12px;
     background: var(--paper);
     min-width: 0;
-  }
-  .how summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-weight: 500;
   }
   .how ul {
     margin: 0;
@@ -432,13 +426,6 @@
   }
   .due .bar span {
     background: var(--bad);
-  }
-  .fold summary {
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-size: var(--fs-small);
   }
   .periods li {
     display: flex;

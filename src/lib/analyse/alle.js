@@ -18,7 +18,8 @@ import { sportName } from '../flow/garmin/words.js';
 export const looseId = (kind) => `strava:${kind}`;
 
 export function withStrava(data = {}) {
-  const { log = [], acts = [], watch = [] } = data;
+  const { log = [], acts = [] } = data;
+  const watch = (data.watch ?? []).filter((u) => !u.zuHaken); // a workout of a sport ticked that day is that tick, never one more (uhreinheiten.js zuHaken, Noah «1a» 10.12.2026)
   const others = stravaOthers(data);
   if (!others.length && !watch.length) return { acts, log };
   const known = new Set(acts.map((a) => a.id));

@@ -72,3 +72,36 @@ test('Nachrechnen: closed until the line opens; six steps; the numbers match the
   }
   expect(errors).toEqual([]);
 });
+
+test('Zeitspannen: other days change the own column only; back to 42 and 7 gives the same numbers again', async ({ page, context }, info) => {
+  const errors = await open(page, context);
+  await page.locator('[data-form-how] > summary').click();
+  const box = page.locator('[data-nr-spans]');
+  await expect(box).toBeVisible();
+  const size = info.project.name === 'phone' ? 390 : 1440;
+  // at the start: 42 and 7 days, both columns equal, no reset button
+  await expect(box.locator('[data-nr-span-table] tbody tr')).toHaveCount(7);
+  await expect(box.locator('[data-nr-span-line]')).toContainText('beide Spalten gleich');
+  await expect(box.locator('[data-nr-reset]')).toHaveCount(0);
+  const before = await box.locator('[data-nr-span-table] tbody tr').first().locator('td').allInnerTexts();
+  expect(before[1]).toBe(before[2]);
+
+  await box.locator('[data-nr-fat]').fill('3');
+  await box.locator('[data-nr-fit]').fill('28');
+  await expect(box.locator('[data-nr-span-line]')).toContainText('Mit 28 Tagen Fitness und 3 Tagen Müdigkeit');
+  await expect(box.locator('[data-nr-reset]')).toBeVisible();
+  const rows = box.locator('[data-nr-span-table] tbody tr');
+  const own = await rows.evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent.trim())));
+  expect(own.some((r) => r[1] !== r[2])).toBe(true); // the two columns differ somewhere
+  if (SHOTS) {
+    await box.evaluate((el) => (el.style.outline = '3px solid #7a4cc2'));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${SHOTS}/zeitspannen-${size}.png`, fullPage: true });
+  }
+
+  await box.locator('[data-nr-reset]').click();
+  await expect(box.locator('[data-nr-fit]')).toHaveValue('42');
+  await expect(box.locator('[data-nr-fat]')).toHaveValue('7');
+  await expect(box.locator('[data-nr-span-line]')).toContainText('beide Spalten gleich');
+  expect(errors).toEqual([]);
+});

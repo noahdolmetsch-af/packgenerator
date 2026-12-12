@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «1a 2b 3a und b»): Touren › Träume (#/trips/dreams).
    * - #32 your dream tours as a list (order with arrows and drag); one tap «Plan the tour» makes a trip draft.
@@ -315,7 +316,7 @@
   {#if view === 'list'}
     <!-- N17 «Erfüllte Träume»: the dreams you rode, once the debrief is done; a closed row at the bottom of the list (Noah 03.11.2026 «5a»); a tap opens the debrief -->
     <details class="dr-done" data-dreams-done ontoggle={(e) => (doneOpen = e.currentTarget.open)}>
-      <summary><Check size={16} aria-hidden="true" />{t('Fulfilled dreams')}<small class="num dr-cnt">{fulfilled.length}</small></summary>
+      <KlappZeile><Check size={16} aria-hidden="true" />{t('Fulfilled dreams')}<small class="num dr-cnt">{fulfilled.length}</small></KlappZeile>
       {#if doneOpen}
       <p class="ich-hs" id="dr-done">{t('Dreams you rode. They count once the debrief is done.')}</p>
       {#if !fulfilled.length}
@@ -377,7 +378,7 @@
 
   <section class="ich-sec" aria-labelledby="dr-kinds" data-kinds>
     <details class="kfold" ontoggle={(e) => (kindsOpen = e.currentTarget.open)}>
-    <summary><span><b id="dr-kinds">{t('Kinds of tour')}</b> <small class="n num">{kinds.length}</small><small class="ich-hs">{t('Each kind suggests its months. Rename, delete or add your own.')}</small></span></summary>
+    <KlappZeile><span><b id="dr-kinds">{t('Kinds of tour')}</b> <small class="n num">{kinds.length}</small><small class="ich-hs">{t('Each kind suggests its months. Rename, delete or add your own.')}</small></span></KlappZeile>
     {#if kindsOpen}
     <div class="card ich-body kinds">
       {#each kinds as k (k.key)}
@@ -437,7 +438,6 @@
   .dr-more { margin: var(--sp-3) 0; }
   .dr-cnt { margin-left: var(--sp-2); }
   .dr-done { margin-top: var(--sp-3); }
-  .dr-done > summary { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; padding: var(--sp-3) 0; }
   .dr-chips { display: block; margin-top: 2px; }
   .dr-chip { display: inline-block; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; border-radius: 99px; padding: 1px var(--sp-2); background: var(--accent-soft); color: var(--accent-ink); }
   .dr-sug { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
@@ -533,15 +533,6 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
-  }
-  .kfold summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    cursor: pointer;
-  }
-  .kfold summary span {
-    display: grid;
   }
   .got {
     display: flex;

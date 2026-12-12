@@ -47,6 +47,7 @@
   import TripBand from '../trip/TripBand.svelte';
   import PowerLine from './PowerLine.svelte';
   import FoodLine from './FoodLine.svelte';
+  import PlanungLine from './PlanungLine.svelte';
   import TourAmpel from '../trip/TourAmpel.svelte';
   import BesterTag from './BesterTag.svelte';
   import Sum from '../ui/Sum.svelte';
@@ -715,6 +716,8 @@
       {#if power}<PowerLine {trip} {items} />{/if}
       {#if bikeTrip}<FoodLine {trip} {items} />{/if}
     {/if}
+    <!-- Rennplanung (Noah 10.12.2026 «3»): the lists of the race planning, also when the card above has nothing to say -->
+    {#if bikeTrip}<PlanungLine {trip} />{/if}
     <!-- v0.47.0 (Noah 8 a+b): the focal point of a bike trip: the drawing with the bag weights, or the setup photo -->
     <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess for a bike tour -->
     {#if bikeTrip}<ExpectPick {trip} {fixed} />{/if}

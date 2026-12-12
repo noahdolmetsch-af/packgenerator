@@ -9,7 +9,7 @@
  * discover.js). One idea in the row, three in the window «More ideas». Everything is a suggestion: «Later» (back
  * tomorrow), «Not for me» (never again, with Undo) and a switch that takes the row away.
  */
-import { discoverList, discoverOf } from './discover.js';
+import { unusedList, discoverOf } from './discover.js';
 
 export const IDEAS_KEY = 'home.ideas';
 /** The content page that fits your data: the id of its function (featreg/tourenvorschlaege.js) and where it is. */
@@ -64,9 +64,22 @@ export function ideasOf({ moment, today, used = new Set(), notForMe = {}, rec = 
   if (moment !== 'unterwegs' && !used.has(TOUR_FEATURE) && !notForMe[TOUR_FEATURE]) out.push({ id: TOUR_FEATURE, kind: 'content', dreams });
   if (learned) out.push({ ...learned, id: `learned:${learned.id}`, kind: 'learned' });
   if (news) out.push({ ...news, id: `new:${news.version}`, kind: 'new' });
-  for (const f of discoverList({ moment, today, used, notForMe, rec }, SHOWN + 1)) if (f.id !== TOUR_FEATURE) out.push({ id: f.id, kind: 'feature', feature: f });
+  // the functions you never opened, from the whole app (the ones that fit your moment first, discover.js unusedList)
+  for (const f of unusedList({ moment, today, used, notForMe, rec })) if (f.id !== TOUR_FEATURE) out.push({ id: f.id, kind: 'feature', feature: f });
   const open = out.filter((x) => free(x.id));
   // the same idea two days in a row: the other ones come first
   if (ir.last && ir.last.day < today && open.length > 1 && open[0].id === ir.last.id) open.push(open.shift());
   return open;
+}
+
+/**
+ * «Noch nie probiert» (Noah 05.12.2026 «1-5a, 4b»): what the tile on Heute shows. Only the functions you never opened (the tour suggestions and
+ * the others); the star, the debrief, what the app learned and what is new live in «More ideas» only. «Never the same twice in a row»: the one that was
+ * first yesterday moves to the end. The tile shows the first, «Andere» the next ones (the row remembers nothing of that).
+ */
+export const TILE_KINDS = ['content', 'feature'];
+export function tileList(ideas = [], ir = ideasRecOf(null), today) {
+  const list = ideas.filter((x) => TILE_KINDS.includes(x.kind));
+  if (ir.last && ir.last.day < today && list.length > 1 && list[0].id === ir.last.id) list.push(list.shift());
+  return list;
 }

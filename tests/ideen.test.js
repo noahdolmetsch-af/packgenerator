@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { ideasOf, ideasRecOf, setNot, unsetNot, setLast, learnedOf, daysBetween, TOUR_FEATURE, ALMOST, LEARNED_DAYS } from '../src/lib/home/ideen.js';
-import { discoverList, discoverOf, putOff } from '../src/lib/home/discover.js';
+import { ideasOf, ideasRecOf, setNot, unsetNot, setLast, learnedOf, daysBetween, tileList, TOUR_FEATURE, ALMOST, LEARNED_DAYS } from '../src/lib/home/ideen.js';
+import { discoverList, discoverOf, putOff, unusedList, FAVORITE_FEATURES } from '../src/lib/home/discover.js';
+import { momentOfFeature } from '../src/lib/moment.js';
 import { FEATURES } from '../src/lib/features.js';
 
 const today = '2026-11-23';
@@ -96,5 +97,48 @@ describe('Lieblingsfunktionen in Heute entdecken', () => {
       const used = new Set([f.id]);
       expect(discoverList({ moment, today: '2026-12-07', used }, 3).map((x) => x.id)).not.toContain(f.id);
     }
+  });
+});
+
+// «Noch nie probiert» (Noah 05.12.2026 «1-5a, 4b»): the tile on Heute shows only functions you never opened, from the whole app, the moment first
+describe('Noch nie probiert: the tile', () => {
+  const used = (ids) => new Set(ids);
+  it('takes the functions from the whole app, the favourites first, then the ones that fit the moment, then the rest', () => {
+    const l = unusedList({ moment: 'packen', today });
+    const ids = l.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(l.length).toBeGreaterThan(discoverList({ moment: 'packen', today }, 99).length); // more than the moment alone
+    const nfav = l.filter((f) => FAVORITE_FEATURES.includes(f.id)).length;
+    const rest = l.slice(nfav);
+    const fits = rest.map((f) => momentOfFeature(f.id) === 'packen');
+    expect(l.slice(0, nfav).every((f) => FAVORITE_FEATURES.includes(f.id))).toBe(true);
+    // after the favourites: every function of the moment before any other
+    expect(fits.indexOf(false)).toBeGreaterThanOrEqual(fits.lastIndexOf(true) + 1 - 0);
+    expect(fits.slice(0, fits.lastIndexOf(true) + 1).every(Boolean)).toBe(true);
+  });
+  it('is the same all day, leaves out opened, «Not for me» and put-off-today, and is empty when switched off', () => {
+    expect(unusedList({ moment: 'lust', today }).map((f) => f.id)).toEqual(unusedList({ moment: 'lust', today }).map((f) => f.id));
+    const first = unusedList({ moment: 'lust', today })[0].id;
+    expect(unusedList({ moment: 'lust', today, used: used([first]) }).some((f) => f.id === first)).toBe(false);
+    expect(unusedList({ moment: 'lust', today, notForMe: { [first]: { why: '', at: today } } }).some((f) => f.id === first)).toBe(false);
+    expect(unusedList({ moment: 'lust', today, rec: putOff(discoverOf(null), first, today) }).some((f) => f.id === first)).toBe(false);
+    expect(unusedList({ moment: 'lust', today, rec: { off: true, later: {} } })).toEqual([]);
+  });
+  it('the tile list holds only functions; star, debrief, learned and news stay in «More ideas»', () => {
+    const ideas = ideasOf({ moment: 'zurueck', today, star, back: { id: 'tr1', tripTitle: 'J', href: '#' }, learned: { id: 'b', rule: 'r', n: 1 }, news: { version: '1.0.0', title: '', text: '' }, dreams: 1 });
+    expect(ideas.slice(0, 5).map((x) => x.kind)).toEqual(['star', 'back', 'content', 'learned', 'new']);
+    const tile = tileList(ideas, ideasRecOf(null), today);
+    expect(tile.length).toBeGreaterThan(1);
+    expect(tile.every((x) => x.kind === 'content' || x.kind === 'feature')).toBe(true);
+    expect(tile[0].kind).toBe('content');
+  });
+  it('never the same one first two days in a row; «Andere» needs a second one', () => {
+    const ideas = ideasOf({ moment: 'lust', today });
+    const tile = tileList(ideas, ideasRecOf(null), today);
+    const next = tileList(ideas, setLast(ideasRecOf(null), '2026-11-22', tile[0].id), today);
+    expect(next[0].id).not.toBe(tile[0].id);
+    expect(next.at(-1).id).toBe(tile[0].id);
+    expect(tileList(ideas, setLast(ideasRecOf(null), today, tile[0].id), today)[0].id).toBe(tile[0].id);
+    expect(tileList([], ideasRecOf(null), today)).toEqual([]);
   });
 });

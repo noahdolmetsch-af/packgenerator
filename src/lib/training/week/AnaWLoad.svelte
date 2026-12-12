@@ -14,7 +14,7 @@
   import { t, num, locale } from '../../i18n.svelte.js';
   import { stravaName } from '../../stravanames.js';
   import { shiftDay, mondayOf } from '../../training.js';
-  import { weekLoads, loadsOf, WEEKS } from './weeks.js';
+  import { weekLoads, loadsOf, loadJumps, WEEKS } from './weeks.js';
   import { watchQ } from '../../flow/uhrquelle.js';
   import { withWatch } from '../../flow/uhreinheiten.js';
   import { hrefOfActId, watchTitle } from '../../flow/uhrkurve.js';
@@ -32,6 +32,10 @@
   const loads = $derived(loadsOf(acts));
   const weeks = $derived(today ? weekLoads(all, today, WEEKS, loads) : []);
   const max = $derived(Math.max(0, ...weeks.map((x) => x.load)));
+  // weeks clearly above the 4 weeks before: a small mark on the bar, a line under the chart and a row when pointing at the week
+  const jumps = $derived(loadJumps(weeks));
+  const jumpOf = $derived(new Map(jumps.map((j) => [j.monday, j])));
+  const lastJump = $derived(jumps.length ? jumps[jumps.length - 1] : null);
   const empty = $derived(weeks.filter((x) => !x.current && x.n === 0).map((x) => x.kw));
   // weeks with activities but without any load value: no bar, and not «without activity»
   const noBar = $derived(weeks.filter((x) => !x.current && x.n > 0 && x.load === 0).map((x) => x.kw));
@@ -40,8 +44,8 @@
   const wkText = (x) => `${t('Wk {n}', { n: x.kw })} · ${dm(x.monday)}`;
   const now = 'color-mix(in srgb, var(--ch-w) 45%, transparent)';
 
-  const cols = $derived(weeks.map((x, i) => ({ key: x.monday, x: i % 3 === 0 ? t('Wk {n}', { n: x.kw }) : '', top: x.load > 0 ? num(x.load) : '', parts: [{ v: x.load, color: x.current ? now : 'var(--ch-w)' }] })));
-  const readout = (i) => ({ title: wkText(weeks[i]), items: [{ label: t('Load'), value: num(weeks[i].load), color: 'var(--ch-w)' }, { label: t('Activities'), value: num(weeks[i].n) }, ...(weeks[i].nl ? [{ label: t('Without load value'), value: num(weeks[i].nl) }] : [])] });
+  const cols = $derived(weeks.map((x, i) => ({ key: x.monday, x: i % 3 === 0 ? t('Wk {n}', { n: x.kw }) : '', top: x.load > 0 ? (jumpOf.has(x.monday) ? `${num(x.load)} ▲` : num(x.load)) : '', parts: [{ v: x.load, color: x.current ? now : 'var(--ch-w)' }] })));
+  const readout = (i) => ({ title: wkText(weeks[i]), items: [{ label: t('Load'), value: num(weeks[i].load), color: 'var(--ch-w)' }, { label: t('Activities'), value: num(weeks[i].n) }, ...(jumpOf.has(weeks[i].monday) ? [{ label: t('Against the 4 weeks before|wl'), value: `+${num(jumpOf.get(weeks[i].monday).pct)} %` }] : []), ...(weeks[i].nl ? [{ label: t('Without load value'), value: num(weeks[i].nl) }] : [])] });
   const table = $derived({ head: [t('Week'), t('Load'), t('Activities')], rows: [...weeks].reverse().map((x) => ({ key: x.monday, cells: [wkText(x), num(x.load), num(x.n)] })) });
   const label = $derived(weeks.map((x) => `${t('Wk {n}', { n: x.kw })}: ${x.load}`).join(', '));
 
@@ -58,6 +62,7 @@
       {#if empty.length}{t('Wk {list} without activity.', { list: empty.join(', ') })}{/if}
       {#if noBar.length}<span data-wload-nobar>{t('Wk {list}: activities, but no load value.', { list: noBar.join(', ') })}</span>{/if}
     </p>
+    {#if lastJump}<p class="cap" data-wload-jump>▲ {t('Wk {kw} lay {n} % above the mean of the 4 weeks before ({a} against {b}). Only an observation.|wl', { kw: lastJump.kw, n: num(lastJump.pct), a: num(lastJump.load), b: num(lastJump.prev) })}</p>{/if}
     {#if someNoLoad}<p class="cap" data-wload-noload>{t('Activities without power and without Relative Effort (for example a workout only your watch recorded) count in the number of activities, but add no load. Plain walks of the watch are no training and do not count.')}</p>{/if}
   </AnaCard>
 {/if}

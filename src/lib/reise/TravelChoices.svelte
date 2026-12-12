@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket B, UC-032-I1 + I2 (996 Ideen): on Touren › Reise-Links, «Options to compare». Beds, trains or flights
    * you are weighing up, each with its link, price, the booking conditions you checked and «free cancellation
@@ -89,7 +90,7 @@
   <button type="button" class="btn" onclick={() => (edit = blank())} data-choice-new><Plus size={16} aria-hidden="true" />{t('Add an option')}</button>
   {#if dropped.length}
     <details class="tc-dropped">
-      <summary>{t('Dropped ({n})', { n: dropped.length })}</summary>
+      <KlappZeile>{t('Dropped ({n})', { n: dropped.length })}</KlappZeile>
       <ul class="tc-list">
         {#each dropped as c (c.id)}
           <li class="tc-row" data-choice-dropped={c.name}>
@@ -179,12 +180,5 @@
   }
   .tc-two > * {
     flex: 1 1 140px;
-  }
-  .tc-dropped summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink-2);
   }
 </style>

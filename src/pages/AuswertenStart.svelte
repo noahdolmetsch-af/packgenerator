@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Aktiv neu» (Noah 22.10.2026, spec «Aktiv-Bereich: Beschreibung», «Aktiv ist zum Machen, Auswerten zum
    * Anschauen»): the start of the place «Auswerten» (#/auswerten). What was below «Heute abhaken» on the old
@@ -89,7 +90,7 @@
           {/if}
           {#if FIXED.some((f) => avg[f.key].mean != null)}<p class="avg num" data-check-avg>{week ? t('⌀ 7 days') : `⌀ ${title}`}: {FIXED.map((f) => `${t(f.short)} ${n1(avg[f.key].mean)}`).join(' · ')}</p>{/if}
           <details class="whyf" data-check-why-fold>
-            <summary>{t('Why questions? Where do I see the answers?')}</summary>
+            <KlappZeile>{t('Why questions? Where do I see the answers?')}</KlappZeile>
             <ul class="why" data-check-why>
               <li><b>{t('Why|check')}</b> {t('a few seconds a day show you over weeks what does you good.')}</li>
               <li><b>{t('Your data|check')}</b> {t('stays on your devices; nobody else sees it.')}</li>
@@ -187,15 +188,6 @@
   .whyf {
     margin-top: var(--sp-3);
     border-top: 1px solid var(--line);
-  }
-  .whyf summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    cursor: pointer;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    font-weight: 500;
   }
   .why {
     display: grid;

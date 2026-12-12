@@ -8,12 +8,15 @@
 const addDay = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
 
+/** The step «Bike service in the shop»: its tick offers the workshop visit (BikeCountdown.svelte). */
+export const SHOP_STEP = 'cd-shop';
+
 /** The suggestions: a few steps from the paper check (sheet 1 B and F) and the learnings of long races. */
 export const STEPS = [
   { id: 'cd-parts', weeks: 8, text: 'New parts on now (tyres, chain, bags, mounts), so you ride them in' },
   { id: 'cd-freeze', weeks: 6, text: 'Nothing changes from now: bike, bags, luggage, lights and mounts stay as they are' },
   { id: 'cd-night', weeks: 4, text: 'Lights, power bank and bike computer: test them for a whole night' },
-  { id: 'cd-shop', weeks: 3, text: 'Bike service in the shop (no new parts, no new position)' },
+  { id: SHOP_STEP, weeks: 3, text: 'Bike service in the shop (no new parts, no new position)' },
   { id: 'cd-test', weeks: 2, text: 'Ride it in with everything mounted: all bags, lights, bike computer' },
   { id: 'cd-pads', weeks: 2, text: 'Top up the sealant, look at the brake pads' },
   { id: 'cd-track', weeks: 1, text: 'Track on the bike computer, clean and oil the chain' },

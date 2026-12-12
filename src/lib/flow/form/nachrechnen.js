@@ -5,7 +5,7 @@
  * steps in between. tests/form-nachrechnen.test.js checks that the steps add up to the same numbers.
  */
 import { addDays } from '../../health.js';
-import { loadOf, dayLoads, formSeries, shownForm, K_FIT, K_FAT } from '../../form.js';
+import { loadOf, dayLoads, formSeries, shownForm, K_FIT, K_FAT, FIT_DAYS, FAT_DAYS } from '../../form.js';
 import { powerLoad } from '../../training.js';
 
 export const CHOOSE_BACK = 14; // the last 14 days can be picked
@@ -62,3 +62,25 @@ export function explainDay(acts = [], opts = {}, day) {
 
 /** The same step as the page shows it: mean + (load − mean) × k, rounded to 0.1. */
 export const step = (mean, load, k) => r1(mean + (load - mean) * k);
+
+// «Time spans to try» (Lernprojekt, option b): the same calculation with other numbers of days, only to look at.
+export const SPAN_MIN = 3;
+export const SPAN_MAX = 120;
+export const DEFAULT_SPANS = { fit: FIT_DAYS, fat: FAT_DAYS };
+/** A time span in whole days between SPAN_MIN and SPAN_MAX; anything else (empty, text) falls back to `dflt`. */
+export const cleanSpan = (v, dflt) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && v !== '' && v != null ? Math.min(SPAN_MAX, Math.max(SPAN_MIN, n)) : dflt;
+};
+
+/**
+ * The last `n` days up to `day`: [{ day, load, standard, own }] with the form of the app (42 and 7 days) next to the form with
+ * `spans` ({ fit, fat }). Both come from formSeries, so with the default spans the two columns are equal.
+ */
+export function trySpans(acts = [], opts = {}, day, spans = DEFAULT_SPANS, n = 7) {
+  const loads = dayLoads(acts, opts);
+  const from = addDays(day, -(n - 1));
+  const std = formSeries(loads, from, day);
+  const own = formSeries(loads, from, day, 120, spans);
+  return std.map((r, i) => ({ day: r.day, load: r.load, standard: r.form, own: own[i].form }));
+}

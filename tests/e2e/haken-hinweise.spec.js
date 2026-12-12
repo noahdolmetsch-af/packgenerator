@@ -84,6 +84,6 @@ test('Auswerten Woche: without hints the card says so', async ({ page, context }
   await ready(page);
   const card = page.locator('[data-haken-hinweise]');
   await expect(card).toBeVisible();
-  await expect(card.locator('[data-hh-none]')).toBeVisible();
+  await expect(card.locator('[data-empty]')).toBeVisible();
   await expect(card.locator('li')).toHaveCount(0);
 });

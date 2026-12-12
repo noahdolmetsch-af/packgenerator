@@ -40,4 +40,5 @@ export default {
   'See the workout with its pulse': 'Einheit der Uhr mit Puls ansehen',
   '{n} older workout taken back. It is not asked about again.': '{n} älteres Training zurückgenommen. Danach wird nicht mehr gefragt.',
   '{n} older workouts taken back. They are not asked about again.': '{n} ältere Trainings zurückgenommen. Danach wird nicht mehr gefragt.',
+  'As usual at this time: {n} of {m} times for «{name}».': 'Wie meistens um diese Zeit: {n} von {m} Mal für «{name}».',
 };

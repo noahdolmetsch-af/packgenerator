@@ -15,6 +15,7 @@ import { t, tn, num, nameOf } from '../i18n.svelte.js';
 import { tripEnd, tripState } from '../tripstate.js';
 import { BAG } from '../gear.js';
 import { trainAnswer } from './trainfragen.js';
+import { zahlenAnswer } from './zahlenfragen.js';
 import { asksNights, asksShop, nightsAnswer, shopAnswer } from './luecken.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
@@ -94,6 +95,12 @@ export function answerFor(question, data = {}) {
   if (data.acts) {
     const tr = trainAnswer(q, data);
     if (tr) return tr;
+  }
+
+  // «Frag deine Daten» 10.12.2026 (Noah «4a»): fixed questions about the week's hours, sleep, resting pulse and HRV, from the shared numbers
+  if (data.zahlen) {
+    const z = zahlenAnswer(q, data.zahlen);
+    if (z) return z;
   }
 
   // Klick-Rundgang 22.10.2026 H25: «Wann muss ich die Kette wechseln?» from the own wear data (wear.js)

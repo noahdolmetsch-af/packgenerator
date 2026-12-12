@@ -2,7 +2,7 @@
 export default {
   'Goal: every {n} weeks': 'Ziel: alle {n} Wochen',
   'Goal: about {n} a month': 'Ziel: ca. {n} pro Monat',
-  'The period before: {h} h in {n} units.': 'Der Zeitraum davor: {h} h in {n} Einheiten.',
+  'The period before: {h} h in {n} units.': 'Der Zeitraum davor: {h} in {n} Einheiten.',
   'So far this week {h} h, last week at the same point {l} h.': 'Diese Woche bisher {h} h, letzte Woche zur gleichen Zeit {l} h.',
   'Whole last week (the week before: {h} h)': 'Ganze Vorwoche (die Woche davor: {h})',
   'no value yet': 'noch kein Wert',

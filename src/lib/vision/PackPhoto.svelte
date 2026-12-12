@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket L2 «Packliste per Foto» (Noah 19.10.2026 «1 a und b möglich mit umschalten des modus 2a 5a und b»):
    * lay the gear out, take one photo, and the app
@@ -336,7 +337,7 @@
 
   {#if known.length}
     <details class="pp-known">
-      <summary><Brain size={16} aria-hidden="true" /> {tn(known.length, '{n} thing remembered on this device', '{n} things remembered on this device')}</summary>
+      <KlappZeile><Brain size={16} aria-hidden="true" /> {tn(known.length, '{n} thing remembered on this device', '{n} things remembered on this device')}</KlappZeile>
       <ul class="tool-list">
         {#each known as k (k.id)}
           <li><span class="pp-name">{k.itemId ? items.find((x) => x.id === k.itemId)?.name ?? k.name : k.name}</span><button type="button" class="pp-link" onclick={() => forgetOne(k.id)}>{t('Forget')}</button></li>
@@ -426,14 +427,6 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
-  }
-  .pp-known summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--tap);
-    cursor: pointer;
-    color: var(--ink-2);
   }
   input[type='checkbox'] {
     width: 22px;

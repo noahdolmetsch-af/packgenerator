@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   /**
    * Hobby pages, package 1: Meilensteine (mockup A2, Noah 10.10.2026, H16a, H17a).
    *   #/flow/milestones            all milestones in one place: over all activities, the next star of
@@ -28,6 +29,7 @@
   import MsCard from '../../lib/flow/hobby/MsCard.svelte';
   import Sugg from '../../lib/flow/hobby/Sugg.svelte';
   import YearStars from '../../lib/flow/hobby/YearStars.svelte';
+  import ErsteMale from '../../lib/flow/hobby/ErsteMale.svelte';
   import { yearOfStars } from '../../lib/flow/sternjahr.js';
   import DoneShelf from '../../lib/flow/hobby/DoneShelf.svelte';
   import HeroNext from '../../lib/flow/hobby/HeroNext.svelte';
@@ -187,7 +189,7 @@
               {#if fold && cards.length}
                 <!-- Noah 27.10.2026 «2a»: on a phone only the next star per sport stays open (above); all cards wait folded -->
                 <details class="card fold" data-ms-fold="all" ontoggle={opened('all')}>
-                  <summary data-ms-all>{t('Show all {n}', { n: cards.length })}</summary>
+                  <KlappZeile data-ms-all>{t('Show all {n}', { n: cards.length })}</KlappZeile>
                   {#if seen.all}<div class="grid">{#each cards as r (r.id)}<MsCard {r} sub={r.m.area ? '' : label(r)} />{/each}</div>{/if}
                 </details>
               {:else}
@@ -204,7 +206,7 @@
 
         {#if filter === 'all' && fold}
           <details class="card fold" data-ms-fold="areas" ontoggle={opened('areas')}>
-            <summary>{t('Series, trips and bikes')}</summary>
+            <KlappZeile>{t('Series, trips and bikes')}</KlappZeile>
             {#if seen.areas}<MsHome />{/if}
           </details>
         {:else if filter === 'all'}<MsHome />{/if}
@@ -225,6 +227,7 @@
                 <RecordWall list={recs} {today} />
               </section>
             {/if}
+            {#if filter === 'all' || filter === 'cross'}<ErsteMale firsts={data.firsts} back={data.back} {today} />{/if}
             {#if yearStars.all}<YearStars embedded y={yearStars} {today} />{/if}
           </div>
         </Sec>
@@ -236,7 +239,7 @@
     <MsHow start={false} />
 
     <details class="card tune" open={tuneOpen} ontoggle={opened('tune')}>
-      <summary>{t('Change numbers and stages')}</summary>
+      <KlappZeile>{t('Change numbers and stages')}</KlappZeile>
       {#if seen.tune}
         <ol class="stages">{#each STAGES as s, i (s)}<li>{i + 1} · {t(s)}</li>{/each}</ol>
         <p class="hint">{t('Every milestone has up to 7 stars with these names.')}</p>
@@ -375,13 +378,6 @@
     min-width: 0;
     padding: 0 var(--sp-4);
   }
-  .fold > summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
-    cursor: pointer;
-  }
   .fold[open] {
     padding-bottom: var(--sp-4);
   }
@@ -408,13 +404,6 @@
     margin: 0;
     color: var(--ink-3);
     font-size: var(--fs-small);
-  }
-  .tune summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
-    cursor: pointer;
   }
   .tl {
     margin: 10px 0 0;

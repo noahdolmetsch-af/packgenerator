@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   /**
    * «Meine Sportarten» (Noah 22.10.2026, spec «Aktiv-Bereich: Beschreibung», Runde 2 «4a»): «Ziele», «Aktivität»
    * and «Sportarten» are one list. Every sport with its symbol, its goal («3× in 7 Tagen»), the dots of the last
@@ -441,7 +442,7 @@
           {#if filtering && !secs.length}<p class="note"><Lightbulb size={16} aria-hidden="true" /><span>{t('No sport found. Clear the search or the filter.')}</span></p>{/if}
           {#if off.length}
             <details class="card fold off" data-paused-block>
-              <summary><span>{t('Paused and resting')}</span><small>{off.length}</small></summary>
+              <KlappZeile><span>{t('Paused and resting')}</span><small>{off.length}</small></KlappZeile>
               <ul class="acts offl">
                 {#each off as a, i (a.id)}
                   {@render actRow(a, i, false, off)}
@@ -455,7 +456,7 @@
         {#if seasonal.length}
           <!-- was Aktiv › Mehr › Saison (spec: «Meine Sportarten (Sommer- und Wintersport)») -->
           <details class="card fold" data-season>
-            <summary><span>{t('Season')}</span><small>{season ? (season.half === 'summer' ? t('Summer since {date}', { date: dayShort(season.since) }) : t('Winter since {date}', { date: dayShort(season.since) })) : ''}</small></summary>
+            <KlappZeile><span>{t('Season')}</span><small>{season ? (season.half === 'summer' ? t('Summer since {date}', { date: dayShort(season.since) }) : t('Winter since {date}', { date: dayShort(season.since) })) : ''}</small></KlappZeile>
             <ul class="rl">
               {#each seasonal as s (s.act.id)}
                 {@const half = halfOf(s.act, today)}
@@ -503,7 +504,7 @@
     {#if sdata && rows.length}
       <!-- Tempo (Noah 05.11.2026 «a»): the squares are built only when the fold is opened (every sport × 14 days = hundreds of nodes) -->
       <details class="card fold hob sp" data-mosaic ontoggle={(e) => (mosaicSeen ||= e.currentTarget.open)}>
-        <summary><span>{t('All sports at a glance')}</span><small>{t('one square per day')}</small></summary>
+        <KlappZeile><span>{t('All sports at a glance')}</span><small>{t('one square per day')}</small></KlappZeile>
         {#if mosaicSeen}<SportsMosaic list={sports} {rows} {cfg} {today} />{/if}
       </details>
     {/if}
@@ -799,22 +800,6 @@
   }
   .fold {
     padding: var(--sp-3) var(--sp-4);
-  }
-  .fold summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px var(--sp-3);
-    min-height: var(--tap);
-    align-content: center;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .fold summary small {
-    color: var(--ink-3);
-    font-weight: 400;
-    font-size: var(--fs-small);
   }
   .rl {
     margin: var(--sp-2) 0 0;

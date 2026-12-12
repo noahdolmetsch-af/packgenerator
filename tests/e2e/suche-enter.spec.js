@@ -43,3 +43,45 @@ test('«Plan anpassen» (an old name): the weekly plan stands before the action 
   await field.press('Enter');
   await expect(page).toHaveURL(/#\/flow\/wochenplan/);
 });
+
+// «Suche findet Menü-Seiten» (Noah «jetzt» 11.12.2026, Navigationstest N-1 bis N-3)
+async function openAt(page, context, hash, word) {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto(`./${hash}`);
+  await ready(page);
+  const glass = page.getByRole('button', { name: T('Search everything') });
+  if (await glass.first().isVisible()) await glass.first().click();
+  const field = page.locator('input[type=search]:visible').first();
+  await field.fill(word);
+  return field;
+}
+
+for (const [word, url] of [
+  ['Handbuch', /#\/me\/handbook/],
+  ['Kursblick', /#\/kurse/],
+  ['Hilfe und Funktionen', /#\/features/],
+  ['Neue Gemeinden', /#\/trips\/gemeinden/],
+  ['Meine Velos', /#\/bikes/],
+  ['Datenschutz und Nutzung', /#\/me\/privacy/],
+]) {
+  test(`«${word}» is a page hit and Enter opens it`, async ({ page, context }) => {
+    const field = await openAt(page, context, '#/me/look', word);
+    await expect(page.locator('li button:visible').first()).toContainText(word);
+    await field.press('Enter');
+    await expect(page).toHaveURL(url);
+  });
+}
+
+test('«Heute» + Enter opens the start page, not Auswerten › Stand (its old name)', async ({ page, context }) => {
+  const field = await openAt(page, context, '#/me/look', 'Heute');
+  await field.press('Enter');
+  await expect(page).toHaveURL(/#\/$/);
+});
+
+test('Enter opens a function when it is the only hit («Rennatlas»)', async ({ page, context }) => {
+  const field = await openAt(page, context, '#/me/look', 'Rennatlas');
+  await expect(page.locator('[data-feat]:visible').first()).toBeVisible();
+  await field.press('Enter');
+  await expect(page).not.toHaveURL(/#\/me\/look/);
+});

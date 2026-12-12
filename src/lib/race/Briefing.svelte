@@ -16,6 +16,8 @@
   import { sectionAnalysis } from './more.js';
   import { gainBetween, tripDays, sundays, sleptMin, rideTimes } from './ride-lib.js';
   import { raceHref } from './parts.js';
+  import { briefOf } from './planung-lib.js';
+  import { sunTimes } from '../blockplan.js';
   import { t, num, dateOf, locale } from '../i18n.svelte.js';
 
   let { ctx } = $props();
@@ -48,6 +50,10 @@
   const food = $derived(foodStats(race.food, { start: plan?.start, now: plan ? Math.min(Date.now(), plan.end + 24 * 36e5) : Date.now(), blocks: plan?.blocks ?? [] }));
   const log = $derived(Array.isArray(ctx.stored.sleepLog) ? ctx.stored.sleepLog : []);
   const contacts = $derived(contactSummary(race.contacts));
+  // what you planned for this race: lists, notes, lights (read from the Planning part, nothing is kept twice)
+  const startPt = $derived(ctx.pts?.[0] ?? null);
+  const mine = $derived(briefOf({ ...ctx, sun: (day) => (startPt ? sunTimes(day, Number(startPt.lat), Number(startPt.lon)) : null) }));
+  const hasMine = $derived(mine.lists.length > 0 || mine.notes.length > 0 || mine.lights != null);
   const ridesQ = liveQuery(() => db.rides.where('tripId').equals(id).toArray());
   const daysKey = $derived(days.join(','));
   const actsQ = $derived.by(() => {
@@ -154,6 +160,25 @@
           {#each race.dropBags as d (d.id)}<li class="rc-row"><span class="rc-row-main"><b>{d.where || d.text || ''}{d.km ? ` · km ${num(Math.round(d.km))}` : ''}</b>{#if d.what}<small>{d.what}</small>{/if}</span></li>{/each}
           {#each depots as p (p.id ?? p.km)}<li class="rc-row"><span class="rc-row-main"><b>{p.name || t('Depot')} · km {num(Math.round(p.km))}</b></span></li>{/each}
         </ul>
+      </section>
+    {/if}
+    {#if hasMine}
+      <section class="bf-sec" data-brief-planung>
+        <h2 class="rc-h2">{t('My planning')}</h2>
+        {#each mine.lists as l (l.key)}
+          <p class="rc-note"><b>{t(l.title)}</b></p>
+          <ul class="rc-list">
+            {#each l.items as r (r.id)}<li class="rc-row"><span class="rc-row-main"><b>{r.done ? '☑' : '☐'} {r.text}</b>{#if r.l}<small>{t('{l} l', { l: num(r.l) })}</small>{/if}</span></li>{/each}
+          </ul>
+        {/each}
+        {#if mine.lights}
+          <p class="rc-note"><b>{t('Lights|planung')}</b></p>
+          <ul class="rc-list">
+            {#each mine.lights.items as li (li.id)}<li class="rc-row"><span class="rc-row-main"><b>{li.name}</b><small>{t('{h} h burn time', { h: num(li.runH) })}</small></span></li>{/each}
+          </ul>
+          {#if mine.lights.nightH != null}<p class="rc-text">{t('The longest stretch in the dark in your plan: {h} h.', { h: num(mine.lights.nightH) })}</p>{/if}
+        {/if}
+        {#each mine.notes as n (n.key)}<p class="rc-text"><b>{t(n.title)}:</b> {n.text}</p>{/each}
       </section>
     {/if}
     {#if gaps.length}

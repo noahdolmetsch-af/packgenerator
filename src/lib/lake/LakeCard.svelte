@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket G #9 «Seetemperatur Zürichsee als Verlauf» (Noah 19.10.2026, built without mockups): one
    * compact card. On top the measured water temperature of Lake Zurich (Stadt Zürich, Mythenquai) and
@@ -178,7 +179,7 @@
   {/if}
 
   <details class="lk-set">
-    <summary>{t('Cold-water scale')}</summary>
+    <KlappZeile>{t('Cold-water scale')}</KlappZeile>
     <label class="lk-row">
       <span>{t('Pleasant from')}</span>
       <input type="number" inputmode="decimal" min={WARM_MIN} max={WARM_MAX} step="0.5" value={set.warm} onchange={(e) => setLimit('warm', e)} aria-describedby="{hid}-ex" data-limit="warm" />
@@ -236,8 +237,6 @@
   .lk-days b { color: var(--ink); }
   .lk-quiet { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .lk-quiet.small { font-size: var(--fs-tiny); color: var(--ink-3); }
-  .lk-set summary { cursor: pointer; color: var(--ink-2); font-size: var(--fs-small); min-height: var(--tap); display: flex; align-items: center; }
-  .lk-set summary:focus-visible { outline: var(--focus-ring); }
   .lk-row { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); margin-bottom: var(--sp-2); }
   .lk-row input { width: 5.5em; min-height: var(--tap); padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--input); color: var(--ink); font: inherit; }
   .lk-check input { width: 22px; height: 22px; min-height: 0; }

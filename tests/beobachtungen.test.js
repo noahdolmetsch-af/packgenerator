@@ -1,7 +1,7 @@
 // Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): the pure rules of lib/lernen/beobachtungen.js.
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
-import { weekKey, dueMonday, isReady, obsOf, freeze, setKind, olderWeeks, daysOf, compare, candidates, pickThree, weekView, KINDS, PER_WEEK, MIN_DAYS } from '../src/lib/lernen/beobachtungen.js';
+import { weekKey, dueMonday, isReady, obsOf, freeze, setKind, olderWeeks, daysOf, compare, candidates, pickThree, weekView, repeats, recentOf, weekSig, THEMES, themed, allOf, KINDS, PER_WEEK, MIN_DAYS } from '../src/lib/lernen/beobachtungen.js';
 import { shiftDay, isoWeek } from '../src/lib/training.js';
 
 const P = 'test_data_gtp_';
@@ -201,3 +201,219 @@ describe('body and weather observations (Noah 01.11.2026 «5c»)', () => {
     expect(candidates({ acts, weather: {} }, MON, SUN).few).toContain('weather');
   });
 });
+
+describe('«Alle Beobachtungen»: every kind under one theme', () => {
+  it('no kind is left out and none stands twice', () => {
+    const kinds = THEMES.flatMap((t) => t.kinds);
+    expect([...kinds].sort()).toEqual([...KINDS].sort());
+  });
+  it('themed keeps the order of the themes and leaves empty themes out', () => {
+    const list = [{ kind: 'weather', key: 'weather-dry' }, { kind: 'week', key: 'week-km-more' }, { kind: 'sleep', key: 'sleep-min-more' }];
+    expect(themed(list).map((t) => [t.key, t.list.map((o) => o.kind)])).toEqual([['sport', ['week']], ['body', ['sleep']], ['mind', ['weather']]]);
+    expect(themed([])).toEqual([]);
+  });
+  it('allOf gives every candidate (more than the three), leaves hidden kinds out and works out nothing for the store', () => {
+    const all = allOf(null, sample(), MON, SUN);
+    expect(all.list.length).toBeGreaterThanOrEqual(PER_WEEK);
+    expect(all.themes.flatMap((t) => t.list).length).toBe(all.list.length);
+    const hid = allOf({ offKinds: ['sleep'] }, sample(), MON, SUN);
+    expect(hid.list.some((o) => o.kind === 'sleep')).toBe(false);
+    expect(hid.hidden).toEqual(['sleep']);
+  });
+});
+
+describe('calm over the weeks (Noah 09.12.2026)', () => {
+  const obs = (key, vars) => ({ kind: 'after', key, vars });
+  it('the same sentence with nearly the same numbers is a repeat, a new number or weekday is not', () => {
+    const a = obs('after-rhr-more', { a: 51, b: 48, n: 5 });
+    expect(repeats(a, [obs('after-rhr-more', { a: 51, b: 48, n: 5 })])).toBe(true);
+    expect(repeats(a, [obs('after-rhr-more', { a: 52, b: 48, n: 5 })])).toBe(true); // within 10 %
+    expect(repeats(a, [obs('after-rhr-more', { a: 58, b: 48, n: 5 })])).toBe(false);
+    expect(repeats(a, [obs('after-rhr-less', { a: 51, b: 48, n: 5 })])).toBe(false);
+    expect(repeats({ kind: 'time', key: 'time-day', vars: { i: 5, p: 40, n: 30 } }, [{ kind: 'time', key: 'time-day', vars: { i: 2, p: 40, n: 30 } }])).toBe(false);
+    expect(repeats(a, [])).toBe(false);
+  });
+  it('recentOf reads the four weeks before a Monday', () => {
+    const rec = { weeks: { [weekKey(shiftDay(MON, -7))]: [obs('a', {})], [weekKey(shiftDay(MON, -28))]: [obs('b', {})], [weekKey(shiftDay(MON, -35))]: [obs('c', {})], [weekKey(MON)]: [obs('d', {})] } };
+    expect(recentOf(rec, MON).map((o) => o.key)).toEqual(['a', 'b']);
+  });
+  it('pickThree leaves out what the weeks before showed and takes the next best kind', () => {
+    const first = pickThree(sample(), MON, SUN);
+    const again = pickThree(sample(), MON, SUN, { recent: first.list });
+    expect(again.list.some((o) => repeats(o, first.list))).toBe(false);
+    expect(again.list.length).toBeLessThan(4);
+  });
+  it('a week with nothing recorded gives no «0 h, 100 % less»', () => {
+    const empty = { ...sample(), acts: sample().acts.filter((a) => a.day < MON) };
+    expect(candidates(empty, MON, SUN).list.some((o) => o.kind === 'week')).toBe(false);
+  });
+  it('a frozen week is worked out again when its numbers changed (late sync), and not when they stayed', () => {
+    const v = weekView(null, sample(), MON, '2026-10-19');
+    expect(v.store.weeks['2026-W42'][0].sig).toBe(weekSig(sample(), MON));
+    expect(weekView(v.store, sample(), MON, '2026-11-30').state).toBe('frozen');
+    const lateRide = { ...sample(), acts: [...sample().acts, act('late', SUN, { movingS: 7200 })] };
+    expect(weekView(v.store, lateRide, MON, '2026-11-30').state).toBe('new');
+  });
+  it('an old record that says «0 h» for a week with data is worked out again', () => {
+    const old = { on: true, offKinds: [], done: ['2026-W42'], weeks: { '2026-W42': [{ kind: 'week', key: 'week-hours-less', vars: { a: 0, b: 4.3, p: 100 } }] } };
+    expect(weekView(old, sample(), MON, '2026-11-30').state).toBe('new');
+  });
+});
+
+describe('sports: how often, records, the morning after (Noah «3a» 09.12.2026)', () => {
+  const tennis = { id: `${P}tennis`, name: 'Tennis', ring: 'move', perTap: 1 };
+  const gym = { id: `${P}gym`, name: 'Gym', ring: 'move', perTap: 1 };
+  const tick = (act, day) => ({ id: `${P}l-${act.id}-${day}`, actId: act.id, day });
+  // without the rides of sample(): cycling would be the sport that is done most
+  const base = () => ({ ...sample(), acts: [] });
+  const withRides = () => sample();
+  it('often: 3 days of a sport this week, never so many before → «as often as never before»', () => {
+    const log = [];
+    for (let w = 1; w <= 11; w++) log.push(tick(tennis, shiftDay(MON, -7 * w + 2)));
+    for (const i of [0, 2, 4]) log.push(tick(tennis, shiftDay(MON, i)));
+    const o = candidates({ ...base(), flowActs: [tennis], log }, MON, SUN).list.find((x) => x.kind === 'often');
+    expect(o?.key).toBe('often-never');
+    expect(o?.vars).toMatchObject({ n: 3, sport: 'Tennis', std: 0 });
+    expect(o?.chart.bars).toHaveLength(8);
+  });
+  it('often: the last week with so many days was six weeks ago → «since 6 weeks»; fewer than 2 days is no observation', () => {
+    const log = [0, 2, 4].map((i) => tick(tennis, shiftDay(MON, i))).concat([0, 2, 4].map((i) => tick(tennis, shiftDay(MON, -42 + i))), [tick(tennis, shiftDay(MON, -70))]);
+    const o = candidates({ ...base(), flowActs: [tennis], log }, MON, SUN).list.find((x) => x.kind === 'often');
+    expect(o?.key).toBe('often-since');
+    expect(o?.vars.since).toBe(6);
+    const one = candidates({ ...base(), flowActs: [tennis], log: [tick(tennis, shiftDay(MON, 1))] }, MON, SUN).list.find((x) => x.kind === 'often');
+    expect(one).toBeUndefined();
+  });
+  it('often: a sport known only to Strava gets the standard name (to translate), a ski tour act merges with Strava ski days', () => {
+    const ski = { id: `${P}ski`, name: 'Skitour', ring: 'move', perTap: 1 };
+    const acts = [act('sk-old', shiftDay(MON, -70), { type: 'BackcountrySki', kind: 'other', km: 12, movingS: 9000 }), ...[0, 1, 2].map((i) => act(`sk${i}`, shiftDay(MON, i), { type: 'BackcountrySki', kind: 'other', km: 12, movingS: 9000 }))];
+    const o = candidates({ ...base(), acts, flowActs: [ski], log: [tick(ski, shiftDay(MON, 1))] }, MON, SUN).list.find((x) => x.kind === 'often');
+    expect(o?.vars).toMatchObject({ n: 3, sport: 'Skitour', std: 0 }); // the day of the tick and a Strava day are one day
+    const std = candidates({ ...base(), acts }, MON, SUN).list.find((x) => x.kind === 'often');
+    expect(std?.vars).toMatchObject({ sport: 'Ski touring', std: 1 });
+  });
+  it('record: the longest ride for many weeks, or ever', () => {
+    const big = act('big', shiftDay(MON, 1), { km: 150, hm: 900, movingS: 6 * 3600 });
+    const acts = [...withRides().acts, act('first', shiftDay(MON, -100), { km: 30, hm: 100 }), big];
+    const never = candidates({ ...withRides(), acts }, MON, SUN).list.find((x) => x.kind === 'record');
+    expect(never?.key).toBe('record-long-never');
+    const older = act('old', shiftDay(MON, -70), { km: 160, hm: 1000 });
+    const since = candidates({ ...withRides(), acts: [...acts, older] }, MON, SUN).list.find((x) => x.kind === 'record');
+    expect(since?.key).toBe('record-long');
+    expect(since?.vars.since).toBe(10);
+    expect(since?.vars.a).toBe(150);
+    // a ride that is not the biggest for eight weeks says nothing
+    const near = act('near', shiftDay(MON, -14), { km: 160, hm: 2000 });
+    expect(candidates({ ...withRides(), acts: [...acts, near] }, MON, SUN).list.some((x) => x.kind === 'record' && x.key.startsWith('record-long'))).toBe(false);
+  });
+  it('effect: sleep on the morning after the gym against other mornings; riding is left to its own kind', () => {
+    const days = Array.from({ length: 12 }, (_, i) => shiftDay(MON, -6 * i - 3));
+    const log = days.map((d) => tick(gym, d));
+    const health = [];
+    for (let d = shiftDay(SUN, -90); d <= SUN; d = shiftDay(d, 1)) health.push({ date: d, sleep: { asleepMin: days.includes(shiftDay(d, -1)) ? 510 + (d.endsWith('4') ? 4 : 0) : 420 + (d.endsWith('3') ? 8 : 0) }, restingHr: 52, steps: 8000 });
+    const o = candidates({ ...base(), flowActs: [gym], log, health }, MON, SUN).list.find((x) => x.kind === 'effect');
+    expect(o?.key).toBe('effect-sleep-more');
+    expect(o?.vars).toMatchObject({ sport: 'Gym', std: 0 });
+    expect(o?.vars.diff).toBeGreaterThanOrEqual(60);
+    expect(o?.chart.type).toBe('two');
+    // no sport ticked: «too little data», never guessed
+    expect(candidates({ ...base(), log: [] }, MON, SUN).few).toContain('often');
+  });
+});
+
+describe('body: sleep before rest days, bedtime after training days (Noah «2a» 09.12.2026)', () => {
+  const nights = (f) => {
+    const health = [];
+    for (let d = shiftDay(SUN, -90); d <= SUN; d = shiftDay(d, 1)) health.push({ date: d, restingHr: 52, steps: 8000, sleep: f(d) });
+    return health;
+  };
+  const actDays = new Set(sample().acts.map((a) => a.day));
+  const trained = (d) => actDays.has(d); // d = the day you wake up; the night before it belongs to d−1
+  const after = (d) => actDays.has(shiftDay(d, -1)); // the night after a training day
+  it('rest: after training days you sleep 55 minutes longer → «rest-more»; a small difference says nothing', () => {
+    const data = { ...sample(), health: nights((d) => ({ asleepMin: trained(d) ? 475 + (d.endsWith('5') ? 4 : 0) : 420 + (d.endsWith('3') ? 6 : 0) })) };
+    const o = candidates(data, MON, SUN).list.find((x) => x.kind === 'rest');
+    expect(o?.key).toBe('rest-more');
+    expect(o?.vars.diff).toBeGreaterThanOrEqual(45);
+    expect(o?.chart).toMatchObject({ type: 'two', unit: 'min' });
+    const flat = { ...sample(), health: nights((d) => ({ asleepMin: 450 + (d.endsWith('3') ? 6 : 0) })) };
+    expect(candidates(flat, MON, SUN).list.some((x) => x.kind === 'rest')).toBe(false);
+  });
+  it('bed: later to bed after training days → «bed-later» with clock times; no start time → too little data', () => {
+    const data = { ...sample(), health: nights((d) => ({ asleepMin: 450, start: after(d) ? '23:40' : '22:20' })) };
+    const o = candidates(data, MON, SUN).list.find((x) => x.kind === 'bed');
+    expect(o?.key).toBe('bed-later');
+    expect(o?.vars.a).toBeGreaterThan(o?.vars.b);
+    expect(o?.chart.unit).toBe('clock');
+    const none = candidates({ ...sample(), health: nights(() => ({ asleepMin: 450 })) }, MON, SUN);
+    expect(none.few).toContain('bed');
+  });
+});
+
+describe('patterns: the same week a year ago, variety, two sports, hard days, friends (Noah «3a» 09.12.2026)', () => {
+  const act1 = (id, name, ring = 'move') => ({ id: `${P}${id}`, name, ring, perTap: 1 });
+  const tennis = act1('tn', 'Tennis');
+  const gym = act1('gy', 'Gym');
+  const squash = act1('sq', 'Squash');
+  const tick = (a, day) => ({ id: `${P}l-${a.id}-${day}`, actId: a.id, day });
+  const base = () => ({ ...sample(), acts: [] });
+  const weeksBack = (n) => Array.from({ length: n }, (_, i) => shiftDay(MON, -7 * (i + 1)));
+  it('lastyear: the same days a year ago were much quieter → km «more» than a year ago', () => {
+    const old = [act('y1', shiftDay(MON, -364 + 1), { km: 20, movingS: 3000 }), act('y2', shiftDay(MON, -364 + 3), { km: 20, movingS: 3000 })];
+    const o = candidates({ ...sample(), acts: [...sample().acts, ...old] }, MON, SUN).list.find((x) => x.kind === 'lastyear');
+    expect(o?.key).toBe('lastyear-km-more');
+    expect(o?.vars.p).toBeGreaterThanOrEqual(100);
+    expect(o?.chart.type).toBe('two');
+    // nothing a year ago: «too little data», never guessed
+    expect(candidates(sample(), MON, SUN).few).toContain('lastyear');
+  });
+  it('balance: three sports this week against one every week before → «more»; the other way round → «fewer»', () => {
+    const wk = (sports) => sports.map((a, i) => tick(a, shiftDay(MON, i)));
+    const one = weeksBack(11).map((m) => tick(tennis, shiftDay(m, 1)));
+    const more = candidates({ ...base(), flowActs: [tennis, gym, squash], log: [...one, ...wk([tennis, gym, squash])] }, MON, SUN).list.find((x) => x.kind === 'balance');
+    expect(more?.key).toBe('balance-more');
+    expect(more?.vars).toMatchObject({ a: 3, b: 1 });
+    const three = weeksBack(11).flatMap((m) => [tennis, gym, squash].map((a, i) => tick(a, shiftDay(m, i + 1))));
+    const fewer = candidates({ ...base(), flowActs: [tennis, gym, squash], log: [...three, ...wk([tennis])] }, MON, SUN).list.find((x) => x.kind === 'balance');
+    expect(fewer?.key).toBe('balance-fewer');
+    expect(fewer?.vars).toMatchObject({ a: 1, b: 3 });
+  });
+  it('double: two sports on one day, never before → «never»; eight weeks ago the last one → «since 8 weeks»', () => {
+    const single = weeksBack(11).map((m) => tick(tennis, shiftDay(m, 1)));
+    const now = [tick(tennis, shiftDay(MON, 2)), tick(gym, shiftDay(MON, 2))];
+    const never = candidates({ ...base(), flowActs: [tennis, gym], log: [...single, ...now] }, MON, SUN).list.find((x) => x.kind === 'double');
+    expect(never?.key).toBe('double-never');
+    const d8 = shiftDay(MON, -56 + 3);
+    const since = candidates({ ...base(), flowActs: [tennis, gym], log: [...single, ...now, tick(tennis, d8), tick(gym, d8)] }, MON, SUN).list.find((x) => x.kind === 'double');
+    expect(since?.key).toBe('double-since');
+    expect(since?.vars.since).toBe(8);
+    // a double only last week: not new, no sentence
+    const d1 = shiftDay(MON, -7 + 3);
+    expect(candidates({ ...base(), flowActs: [tennis, gym], log: [...single, ...now, tick(tennis, d1), tick(gym, d1)] }, MON, SUN).list.some((x) => x.kind === 'double')).toBe(false);
+  });
+  it('rhythm: a day off after every hard day, then two hard days in a row → «pair»; without a pair → «rest»', () => {
+    const hard = (id, day) => act(id, day, { movingS: 8000, km: 30 });
+    const sats = weeksBack(10).map((m, i) => hard(`h${i}`, shiftDay(m, 5)));
+    const pair = candidates({ ...base(), acts: [...sats, hard('p1', MON), hard('p2', shiftDay(MON, 1))] }, MON, SUN).list.find((x) => x.kind === 'rhythm');
+    expect(pair?.key).toBe('rhythm-pair');
+    expect(pair?.vars).toMatchObject({ p: 100, n: 10 });
+    const rest = candidates({ ...base(), acts: sats }, MON, SUN).list.find((x) => x.kind === 'rhythm');
+    expect(rest?.key).toBe('rhythm-rest');
+    // too few hard days: too little data
+    expect(candidates(base(), MON, SUN).few).toContain('rhythm');
+  });
+  it('friends: better mood on days with friends; without the sport «Friends» → too little data', () => {
+    const friends = act1('fr', 'Freunde', 'rest');
+    const data = base();
+    data.flowActs = [friends];
+    for (let i = 0; i < 20; i++) {
+      const d = shiftDay(SUN, -i);
+      const f = i % 2 === 0;
+      if (f) data.log.push(tick(friends, d));
+      data.answers.push({ id: `${P}fa${i}`, qid: 'spass.stimmung', day: d, value: f ? 8 + (i % 4 === 0 ? 1 : 0) : 6 });
+    }
+    expect(candidates(data, MON, SUN).list.find((x) => x.kind === 'friends')).toMatchObject({ key: 'friends-more' });
+    expect(candidates(base(), MON, SUN).few).toContain('friends');
+  });
+});
+

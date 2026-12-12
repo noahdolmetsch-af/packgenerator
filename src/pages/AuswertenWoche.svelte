@@ -9,6 +9,7 @@
    * 29.11.2026 (Noah «3a»): the Wochenrückblick (lib/flow/WochenRueckblick.svelte) closes the page, with its own week switch.
    * The hours are the same as in the Sports year (flow/einheiten.js, flow/sportjahr.js). Only looking, nothing is judged or saved.
    */
+  import { onDestroy } from 'svelte';
   import { liveQuery } from 'dexie';
   import { Dumbbell, ChevronRight } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
@@ -20,7 +21,7 @@
   import UhrGezaehlt from '../lib/flow/UhrGezaehlt.svelte'; // one quiet line: what the watch counted by itself this week (Noah 06.12.2026, 4.1)
   import TagesTotal from '../lib/flow/TagesTotal.svelte';
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
-  import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
+  import CardFold, { openCardsForVisit } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
   import QuickLinks from '../lib/ui/QuickLinks.svelte'; // the jump bar under the title (Noah 30.11.2026 «5b»)
   import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
   import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
@@ -78,6 +79,33 @@
     for (let m = mondayOf(today); m > mon && back < 400; m = addDays(m, -7)) back += 1;
     setPeriod({ mode: 'week', back });
   });
+  /* «Haken-Verlauf nach dem Abhaken» (Noah 09.12.2026 «b»): an address with ?teil=verlauf (the link in the message after a tick) opens
+     the card «Haken-Verlauf» (and «Mehr dazu» around it), waits until it is drawn and jumps there, like the chip «Haken-Verlauf». */
+  let restoreVerlauf = null;
+  onDestroy(() => restoreVerlauf?.());
+  $effect(() => {
+    if (rparams.get('teil') !== 'verlauf') return;
+    let stop = false;
+    (async () => {
+      // only for this visit (Fund F-16, 10.12.2026): the cards fold again when the person leaves the page, nothing is remembered
+      if (!restoreVerlauf) {
+        const back = await openCardsForVisit(['wo:mehr', 'wo:verlauf']);
+        restoreVerlauf = back;
+        if (stop) return;
+      }
+      const sel = '[data-haken-verlauf]';
+      for (let i = 0; i < 300 && !stop && !document.querySelector(sel); i++) await new Promise((r) => requestAnimationFrame(r));
+      const el = stop ? null : document.querySelector(sel);
+      if (!el) return;
+      el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const h = el.querySelector('h2, h3');
+      if (h) {
+        h.setAttribute('tabindex', '-1');
+        h.focus({ preventScroll: true });
+      }
+    })();
+    return () => (stop = true);
+  });
   const rvMonday = $derived(period.mode === 'week' ? rangeOf(period, today).from : mondayOf(today));
   const q = liveQuery(async () => {
     const [log, activities, acts, usual, ticks, table, { health, declined, value: feel }] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), watchInput()]);
@@ -119,7 +147,9 @@
   const beforeLine = $derived(
     !totBefore || !(totBefore.mins > 0)
       ? ''
-      : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
+      : before?.part
+        ? t('The period before, up to the same day: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }) // a running period meets the same days (Noah «D1» 10.12.2026)
+        : t('The period before: {h} h in {n} units.', { h: hm(totBefore.mins), n: num(totBefore.n) }),
   );
 
   const bucketTitle = (b) => (grain === 'day' ? dayTxt(b.from, { weekday: 'short', day: 'numeric', month: 'short' }) : grain === 'month' ? dayTxt(b.from, { month: 'long', year: 'numeric' }) : b.key);

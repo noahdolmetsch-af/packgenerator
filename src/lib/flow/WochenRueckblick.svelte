@@ -1,5 +1,6 @@
 <script>
   import { readLite } from '../actlite.js';
+  import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   /**
    * «Wochenrückblick» (mockups W1–W6, Noah 15.10.2026 «1-5 a»): Aktiv › Heute › Woche › Wochenrückblick.
    *   #/auswerten/woche        the week shown by default (weekreview.js defaultMonday: on a Monday the week
@@ -99,9 +100,9 @@
     if (n.key === 'sleep-low') return t('Sleep was a little below your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'sleep-high') return t('Sleep was a little above your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'streak') return t('{n} days in a row with training, without a day off.', { n: v.n });
-    if (n.key === 'hours-more') return t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-less') return t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-none') return t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
+    if (n.key === 'hours-more') return v.n ? (v.upto ? t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-less') return v.n ? (v.upto ? t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-none') return v.n ? t('No activity this week; usually about {b} h (mean of the {n} weeks before).', { b: dauerSek(v.b), n: v.n }) : t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
     if (n.key === 'base-more') return t('{n} % in Z1–Z2, more than your mean of {m} %.', v);
     if (n.key === 'base-less') return t('{n} % in Z1–Z2, less than your mean of {m} %.', v);
     return '';
@@ -118,7 +119,7 @@
 
   /* W5 */
   const aheadText = $derived(
-    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) }) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
+    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? (ahead.usualWeeks ? t('This week is still running. Your usual whole week has about {h} h (mean of the {n} weeks before).', { h: dauerSek(ahead.usualSecs), n: ahead.usualWeeks }) : t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) })) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
   );
 </script>
 
@@ -132,7 +133,7 @@
 
   {#if data}
     {#if !any}
-      <p class="card quiet" data-wr-empty>{t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')}</p>
+      <Empty size="klein" text={t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
     {/if}
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
@@ -148,7 +149,7 @@
           </li>
         {/each}
       </ul>
-      <p class="cap">{t('Change against the same days of the week before.')}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
+      <p class="cap">{t('Change against the same days of the week before.')}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{#if sums.uhr?.n}{' '}{tn(sums.uhr.n, 'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).', 'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).', { h: dauerSek(sums.uhr.min * 60) })}{/if}{#if sums.rest?.min}{' '}{t('Plus recovery {h}, not in the hours.', { h: dauerSek(sums.rest.min * 60) })}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
       {#if sums.watch.n}
         <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(sums.watch.min * 60) })}</p>
       {/if}

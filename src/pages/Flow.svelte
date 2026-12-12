@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * v0.51.0 «Im Flow – kleiner Start» (mockups ImFlow-Phone / -Desktop, approved 9.10.2026).
    * «Aktiv neu» (Noah 22.10.2026, spec «Aktiv-Bereich: Beschreibung»): Aktiv is the place to do things, with
@@ -18,6 +19,7 @@
    *   #/flow/wochenplan  «Wochenplan» (Noah 09.11.2026): hours per week → units with times, +/− per unit (pages/flow/Wochenplan.svelte, lazy)
    *   #/flow/rest        «Erholung» (mockup AK2): the recovery ring, a pause hint, ticks (pages/flow/Rest.svelte)
    *   #/flow/week        v0.130.0 «Woche» (mockup AK1): the week with fixed dates and suggestions (pages/flow/Week.svelte)
+   *   #/flow/review/alle «Alle Beobachtungen» of a week by theme (?w=)
    *   #/flow/review/obs  «Alle Zahlen dahinter» of one observation (?kind=&w=)
    *   #/flow/review/tile «Verlauf und alle Zahlen» of one tile or sentence (?k=&w=)
    *   #/flow/review      «Wochenrückblick» (W1–W6, Noah 15.10.2026 «1-5 a»), ?w=<Monday> (lib/flow/WochenRueckblick.svelte, at the end of Auswerten › Woche since 29.11.2026)
@@ -196,6 +198,9 @@
   <Gipfelbuch {params} />
 {:else if route[0] === 'week'}
   <Week {params} />
+{:else if route[0] === 'review' && route[1] === 'alle'}
+  <!-- «Alle Beobachtungen» (Noah 09.12.2026): every observation of a week by theme; loaded only when opened -->
+  {#await import('../lib/lernen/ObsAlle.svelte') then m}{#key sub}<m.default {params} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 {:else if route[0] === 'review' && route[1] === 'obs'}
   <!-- «Alle Zahlen dahinter» (Noah 01.11.2026 «2a»): one observation of a week; loaded only when opened -->
   {#await import('../lib/lernen/ObsDetail.svelte') then m}{#key sub}<m.default {params} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
@@ -293,7 +298,7 @@
               <!-- WS6 (Noah 3a): what counts for «Erholung», with «zuletzt am» -->
               {#if rest.length}
                 <details class="restf" data-rest>
-                  <summary><span>{t('What counts for recovery')}</span><small class="num">{t('last 7 days')}</small></summary>
+                  <KlappZeile><span>{t('What counts for recovery')}</span><small class="num">{t('last 7 days')}</small></KlappZeile>
                   <ul>
                     {#each rest as r (r.act.id)}
                       <li><span>{actName(r.act)}</span><small class="num">{lastLine(r)}</small></li>
@@ -304,7 +309,7 @@
               {/if}
               <!-- «Was zählt wofür?» (spec «Ringe»): what each ring counts -->
               <details class="restf" data-ring-help>
-                <summary><span>{t('What counts for what?')}</span></summary>
+                <KlappZeile><span>{t('What counts for what?')}</span></KlappZeile>
                 <p class="rhelp">{t('Each ring shows the last 7 days against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.')}</p>
                 <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
               </details>
@@ -401,15 +406,6 @@
   .restf {
     margin-top: var(--sp-3);
     border-top: 1px solid var(--line);
-  }
-  .restf summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: var(--tap);
-    cursor: pointer;
-    font-weight: 500;
   }
   .restf small {
     color: var(--ink-3);

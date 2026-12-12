@@ -59,6 +59,9 @@ export const actNameOr = (a) => actName(a) || t('Deleted activity');
 export const goalName = (q) => (q ? (lang.v === 'de' && q.labelDe ? q.labelDe : q.label) || '' : '');
 export const qText = (q, f = 'text') => (q ? (lang.v === 'de' && q[`${f}De`] ? q[`${f}De`] : q[f]) || '' : '');
 
+/** The address of the tick history: Auswerten › Woche opens the card «Haken-Verlauf» and jumps there (`teil=verlauf`). */
+export const VERLAUF_HREF = '#/auswerten/woche?teil=verlauf';
+
 /* ---------- the toast with «Rückgängig» (8 s) ---------- */
 let toastTimer = null;
 // link { href, text }: a message with a link (rule A, Noah 14.10.2026 «a a»: nothing jumps by itself);
@@ -184,7 +187,8 @@ export async function tickWith(a, opts) {
     }
   }
   // «Geschafft» (Noah 19.11.2026 «1-5a», T1): the page after a tick holds what the two links «Dein Verlauf» and «Meilensteine» held; nothing jumps by itself
-  toast(what, undo, null, near ? { m: near.r.m, k: near.k, left: near.left } : null, [{ href: `#/flow/geschafft?e=${encodeURIComponent(e.id)}`, text: t('What you did|next') }], satz);
+  // «Haken-Verlauf nach dem Abhaken» (Noah 09.12.2026 «b»): a second, optional link to the tick history (Auswerten › Woche opens its card and jumps there)
+  toast(what, undo, null, near ? { m: near.r.m, k: near.k, left: near.left } : null, [{ href: `#/flow/geschafft?e=${encodeURIComponent(e.id)}`, text: t('What you did|next') }, { href: VERLAUF_HREF, text: t('Tick history') }], satz);
   if (won.length) ui.star = { entryId: e.id, actId: a.id, act: actName(a), icon: a.icon, stars: won.map((s) => ({ id: s.id, msId: s.msId, star: s.star, m: s.r?.m ?? null, value: s.r?.value ?? null, target: s.r?.steps?.[s.star - 1] ?? null, next: s.r?.next ?? null, nextTarget: s.r?.next ? (s.r.steps?.[s.r.next - 1] ?? null) : null, left: s.r?.next && s.r.steps?.[s.r.next - 1] != null ? Math.max(0, Math.round((s.r.steps[s.r.next - 1] - s.r.value) * 10) / 10) : null })) };
   // ER1 (Noah 14.10.2026 «er1-er3 freigabe»): once per activity «Soll ich dich in Zukunft erinnern?»
   if (opts.via !== 'commute') offerActivity(a, actName(a));

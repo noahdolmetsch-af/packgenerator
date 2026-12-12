@@ -78,6 +78,8 @@ export function parseFilters(q) {
     else rest.push(w);
   }
   const filtered = Object.keys(weight).length || Object.keys(temp).length;
+  // «Meine Velos» (Noah «jetzt» 11.12.2026, Navigationstest N-1): «meine» + one kind word and nothing else is the name of a page, not a filter
+  if (!filtered && words.length === 2 && /^(meine|my)$/.test(fold(words[0])) && KIND_WORDS[fold(words[1])]) return { rest: words.join(' '), kinds: new Set(), weight, temp };
   // a kind word alone is a normal search («touren» finds the page «Touren»)
   if (!rest.length && !filtered) return { rest: words.join(' '), kinds: new Set(), weight, temp };
   return { rest: rest.join(' '), kinds, weight, temp };

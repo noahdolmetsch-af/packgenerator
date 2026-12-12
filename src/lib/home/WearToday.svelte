@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * v0.45.0 "Kleiderschrank 2" (Noah, decision 9): "What do I wear today?" on Today, for a day ride
    * at the home place. The coldest riding hour of the home forecast (felt, with the learned offset),
@@ -317,7 +318,7 @@
         {/if}
         {#if note}<p class="wnote2" role="status">{note.text}{#if note.undo}<button type="button" class="btn sm" onclick={runNote}>{t('Undo')}</button>{/if}</p>{/if}
         <details class="why" data-wear-why>
-          <summary>{t('Why so?')}</summary>
+          <KlappZeile>{t('Why so?')}</KlappZeile>
           <ol>
             <li>{o.outfit.from === 'hour' ? t('The coldest hour of your ride: {c} °C.', { c: o.outfit.real }) : t('The lowest temperature of the day: {c} °C.', { c: o.outfit.real })}{#if o.outfit.c !== o.outfit.real}{' '}{rule.shift ? t('For you it counts as {c} °C (your debriefs and your rule).', { c: o.outfit.c }) : t('From your debriefs it counts as {c} °C.', { c: o.outfit.c })}{/if}</li>
             <li>{t('Base layer and legs always. Mid layer below {mid} °C, outer layer below {outer} °C or with rain, hands below {hands} °C, head below {head} °C, feet below {feet} °C.', rule.limits)}</li>
@@ -337,7 +338,7 @@
               <button type="button" class="btn sm" aria-pressed={rule.prefer === 'warm'} onclick={() => setPrefer('warm')} data-wear-prefer="warm">{t('warmer piece')}</button>
             </div>
             <details class="limits" open={limitsMoved} data-wear-limits>
-              <summary>{t('More exact: from when each layer comes')}</summary>
+              <KlappZeile>{t('More exact: from when each layer comes')}</KlappZeile>
               {#each LIMIT_ROWS as k (k)}
                 <div class="lim" data-wear-limit={k}>
                   <span class="lk">{t('{row} below', { row: rowName(k) })} <b class="num">{rule.limits[k]} °C</b></span>
@@ -507,14 +508,6 @@
     font-size: var(--fs-small);
     color: var(--ink-2);
   }
-  .why summary {
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink);
-    font-weight: 600;
-  }
   .why ol {
     margin: 4px 0 0;
     padding-left: 20px;
@@ -544,10 +537,6 @@
     margin-top: 10px;
     padding-top: 8px;
     border-top: 1px solid var(--line);
-  }
-  .limits summary {
-    cursor: pointer;
-    margin: 6px 0;
   }
   .lim {
     display: grid;

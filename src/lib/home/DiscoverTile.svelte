@@ -19,10 +19,10 @@
 
 <section class="di surf" aria-labelledby="di-h" data-section="discover">
   <TileHead icon={Compass} id="di-h" title={t('Discover|tile')} {isnew} />
-  <p class="note">{t('One idea a day stands in a row under the chips: «Discover today».')}</p>
+  <p class="note">{t('One idea a day stands in a row under the chips: «Never tried».')}</p>
   <label class="di-sw">
     <input type="checkbox" role="switch" checked={!rec.off} onchange={(e) => set(!e.currentTarget.checked)} data-discover-switch />
-    <span>{t('Show «Discover today» under the chips')}</span>
+    <span>{t('Show «Never tried» under the chips')}</span>
   </label>
 </section>
 

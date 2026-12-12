@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * AB1 + AB5 «Deine Abfragen» (Noah 14.10.2026 00:06:40 «freigabe»), Ich › Deine Abfragen (#/me/abfragen):
    * what the app asks you and how often. 50 playful questions in 10 areas, 31 on at the start; each row
@@ -358,7 +359,7 @@
       <button type="button" class="ab-add" onclick={() => addIn(OWN_AREA)} data-own-add><Plus size={18} aria-hidden="true" /><span><b>{t('Create your own question')}</b><small>{t('Name, area, answer kind and interval')}</small></span></button>
       {#if gone.length}
         <details class="card gonef" data-ab-gone>
-          <summary>{t('Deleted questions ({n})', { n: gone.length })}</summary>
+          <KlappZeile>{t('Deleted questions ({n})', { n: gone.length })}</KlappZeile>
           <ul class="er">
             {#each gone as q (q.id)}
               <li><span class="nm">{qText(q)}<small>{nameOf(q.area)}</small></span><button type="button" class="btn sm" onclick={() => bringBack(q)} data-q-restore={q.id}><RotateCcw size={16} aria-hidden="true" />{t('Bring back')}</button></li>
@@ -422,7 +423,7 @@
         {/if}
         {#if goneRs.length}
           <details class="gonef" data-rules-gone>
-            <summary>{t('Deleted rules ({n})', { n: goneRs.length })}</summary>
+            <KlappZeile>{t('Deleted rules ({n})', { n: goneRs.length })}</KlappZeile>
             <ul class="er">
               {#each goneRs as r (r.id)}
                 <li><span class="nm">{ruleName(dcfg, r.id) ?? t(r.title)}</span><button type="button" class="btn sm" onclick={() => bringRuleBack(r)} data-rule-restore={r.id}><RotateCcw size={16} aria-hidden="true" />{t('Bring back')}</button></li>
@@ -674,13 +675,6 @@
   .gonef {
     margin-top: 10px;
     padding: 4px 16px;
-  }
-  .gonef summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--ink-2);
   }
   .quiet {
     color: var(--ink-3);

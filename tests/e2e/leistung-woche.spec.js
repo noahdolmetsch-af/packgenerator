@@ -7,6 +7,7 @@
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
 import { seedActivities, zurichToday, planSessions, activities, day } from './leistung-data.js';
+import { D0, TODAY, addDays, put } from './aktiv-fixture.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { ANALYSES } from '../../src/lib/training/analyses.js';
 
@@ -189,5 +190,37 @@ test('Training › Woche: plan kept, endurance check and FTP say quietly why not
   // the link opens the tab «Woche», where the plan is
   await card('plan').getByRole('link').click();
   await expect(page.locator('[data-section="week-plan"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Training › Woche: a week clearly above the 4 weeks before gets a mark, a line and a row when pointing (Noah 09.12.2026)', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => {
+    localStorage.setItem('lang', 'de');
+    localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.clock.install({ time: new Date(D0) });
+  await page.goto('./');
+  await ready(page);
+  // five full weeks before this one: 100, 100, 100, 100, then 200 (the mean of the 4 weeks before the last is 100: +100 %)
+  const acts = [5, 4, 3, 2, 1].map((k) => {
+    const d = addDays(TODAY, -7 * k);
+    return { id: `fx-wl${k}`, day: d, time: '07:00', start: `${d}T05:00:00.000Z`, name: 'Fictional ride', type: 'Ride', kind: 'bike', km: 40, hm: 300, movingS: 3600, hrAvg: 130, effort: k === 1 ? 200 : 100 };
+  });
+  await put(page, { activities: acts });
+  await page.goto('./#/flow/training?view=ana');
+  await page.reload();
+  await ready(page);
+  const sec = page.locator('[data-section="week-analyses"]');
+  if (await sec.locator('[data-more-analyses]').count()) await sec.locator('[data-more-analyses]').click();
+  const card = sec.locator('[data-ana="wload"]');
+  await expect(card.locator('[data-wload-jump]')).toContainText('lag 100 % über dem Mittel der 4 Wochen davor (200 gegen 100)');
+  await expect(card.locator('[data-plot]')).toContainText('200 ▲');
+  if (process.env.SHOTS) {
+    await card.evaluate((e) => e.style.setProperty('outline', '3px solid #e8590c', 'important'));
+    await shot(page, info, 'wochenlast-sprung');
+  }
   expect(errors).toEqual([]);
 });

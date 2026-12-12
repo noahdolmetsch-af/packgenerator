@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import ZeilenMenu from '../lib/touren/ZeilenMenu.svelte';
   /**
    * v0.41.0 "GPX → Learning" (Noah 1-5). #/debrief/ride: upload a recorded ride (GPX or TCX), see
@@ -738,7 +739,7 @@
           {/if}
           <!-- GPX-Weg R3: where the files come from (was in the trip's look back) -->
           <details class="rv-box pad howto" class:slimhow={idleRides} data-where-from>
-            <summary>{t('Where do I get the file?')}</summary>
+            <KlappZeile>{t('Where do I get the file?')}</KlappZeile>
             <p><b>Strava:</b> {t('on a ride → ••• → Export GPX (one ride), or Settings → My Account → Download your data → activities.csv (all rides).')}</p>
             <p><b>Garmin Connect:</b> {t('on a ride → ⚙ → Export Original (a ZIP: open it, then choose the .fit file), Export to GPX or TCX, or Activities → Export CSV (the list).')}</p>
             <p>{t('One ride (GPX, TCX or FIT): pauses, planned vs real, your pace. A FIT file also brings what only the unit knows (normalized power, training effect, laps, gear changes, battery). The list (CSV): only date and km, for the km of your trips and bikes.')}</p>
@@ -969,11 +970,6 @@
     background: none;
     box-shadow: none;
   }
-  .up .howto.slimhow summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
   .drop .rv-t {
     font-weight: 600;
   }
@@ -1173,15 +1169,6 @@
     margin: 12px 0 0;
     font-size: var(--fs-small);
     color: var(--ink-2);
-  }
-  .howto summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
   .howto p {
     margin: 6px 0;

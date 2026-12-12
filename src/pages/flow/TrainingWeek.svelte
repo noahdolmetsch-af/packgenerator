@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   /**
    * «Training» TR4 (Noah 13.10.2026 «1-5a» 4a, «tr1-4 ok»): Aktiv › Training › Woche. An optional goal
    * (hours per week, share in Z1–Z2, a day), the week to plan (sessions with duration and zone per
@@ -769,7 +770,7 @@
         <h3 id="wp-past" class="gh">{t('Past weeks')}</h3>
         {#each past as w (w.monday)}
           <details class="pw" data-past-week={w.monday}>
-            <summary><span>{rangeText(w.monday)}</span><b class="num">{#if w.star}<Star size={14} aria-hidden="true" />{' '}{/if}{t('{a} of {b} units', { a: w.ticked, b: w.total })}</b></summary>
+            <KlappZeile><span>{rangeText(w.monday)}</span><b class="num">{#if w.star}<Star size={14} aria-hidden="true" />{' '}{/if}{t('{a} of {b} units', { a: w.ticked, b: w.total })}</b></KlappZeile>
             <ul>
               {#each w.units.filter((x) => !QUIET.includes(x.type)) as x (x.id)}
                 <li class:miss={!w.done[x.id]}><span aria-hidden="true">{w.released.includes(x.id) ? '–' : w.done[x.id] ? '✓' : '○'}</span> {fmt(shiftDay(w.monday, x.d), { weekday: 'short' })} {x.t} · {t(UNIT_NAME[x.type] ?? 'Session')}<span class="vh">, {w.released.includes(x.id) ? t('let go') : w.done[x.id] ? t('done') : t('not ticked')}</span></li>
@@ -1336,14 +1337,6 @@
   .pastw,
   .goal {
     margin: 0;
-  }
-  .pw summary {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--sp-2);
-    min-height: var(--tap);
-    align-items: center;
-    cursor: pointer;
   }
   .pw ul {
     list-style: none;

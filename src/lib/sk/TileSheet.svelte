@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * SK «Kacheln anpassen» (SK6 c, SK8): the tiles of one page. Shown tiles move up and down (the moved
    * one is pinned there) and switch off; «Ausgeblendet» with «Wieder zeigen»; «Dazunehmen» the page's
@@ -130,7 +131,7 @@
     {#if mode === 'add'}
       {@render addSec()}
       <details class="sk-fold">
-        <summary>{t('Shown: order and hide {n} tiles', { n: arr.shown.length })}{#if Object.keys(cur?.pins ?? {}).length}<small>{t('{n} pinned', { n: Object.keys(cur.pins).length })}</small>{/if}</summary>
+        <KlappZeile>{t('Shown: order and hide {n} tiles', { n: arr.shown.length })}{#if Object.keys(cur?.pins ?? {}).length}<small>{t('{n} pinned', { n: Object.keys(cur.pins).length })}</small>{/if}</KlappZeile>
         {@render shownSec()}
       </details>
     {:else}
@@ -361,19 +362,6 @@
   .sk-fold {
     margin-top: 12px;
     border-top: 1px solid var(--line);
-  }
-  .sk-fold summary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap-m);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .sk-fold summary small {
-    margin-left: auto;
-    color: var(--ink-3);
-    font-weight: 400;
   }
   .sk-foot {
     display: flex;

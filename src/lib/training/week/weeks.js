@@ -52,6 +52,27 @@ export function weekLoads(acts, today, n = WEEKS, loads = loadsOf(acts)) {
   });
 }
 
+/** A week counts as a jump when its load is at least this many times the mean of the 4 weeks before, and at least JUMP_MIN above it. */
+export const JUMP_FACTOR = 1.3;
+export const JUMP_MIN = 50;
+/**
+ * «Wochenlast-Sprung» (Noah 09.12.2026 «Analysen 1 2 3 7»): the full weeks whose load is clearly above the mean of the 4 weeks before.
+ * weeks: the result of weekLoads (oldest first); the running week never counts. The 4 weeks before need at least 3 with activities.
+ * → [{ monday, kw, load, prev (the mean, rounded), pct }] oldest first. An observation, never a grade.
+ */
+export function loadJumps(weeks) {
+  const out = [];
+  for (let i = 4; i < (weeks ?? []).length; i++) {
+    const w = weeks[i];
+    if (w.current || !(w.load > 0)) continue;
+    const before = weeks.slice(i - 4, i);
+    if (before.filter((x) => x.n > 0).length < 3) continue;
+    const mean = before.reduce((a, x) => a + x.load, 0) / 4;
+    if (mean > 0 && w.load >= mean * JUMP_FACTOR && w.load - mean >= JUMP_MIN) out.push({ monday: w.monday, kw: w.kw, load: w.load, prev: Math.round(mean), pct: Math.round((w.load / mean - 1) * 100) });
+  }
+  return out;
+}
+
 /** The best mean power of a span from one activity's curve [[span s, W]]; null without. */
 const curveAt = (a, span) => {
   const p = Array.isArray(a?.pCurve) ? a.pCurve.find((x) => Array.isArray(x) && x[0] === span) : null;

@@ -172,6 +172,8 @@ export function planHref(p) {
   if (p.days) q.set('days', String(p.days));
   if (p.title) q.set('title', p.title);
   if (p.start) q.set('start', p.start);
+  if (p.area) q.set('area', p.area); // «3 Tage Bikepacking …» (satztour.js)
+  if (p.rain === 'rain') q.set('rain', 'rain');
   const s = q.toString();
   return `#/assistent/plan${s ? `?${s}` : ''}`;
 }
@@ -186,6 +188,8 @@ export function planFromHash(hash = '') {
   if (days >= 1 && days <= 30) out.days = Math.round(days);
   if (q.get('title')) out.title = q.get('title').slice(0, 80);
   if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('start') ?? '')) out.startDate = q.get('start');
+  if (/^[a-z]{2,20}$/.test(q.get('area') ?? '')) out.area = q.get('area');
+  if (q.get('rain') === 'rain') out.rain = 'rain';
   return out;
 }
 

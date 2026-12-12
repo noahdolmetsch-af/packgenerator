@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Packen lernt Mengen» (Noah 05.12.2026 «5a»): under the chips of the debrief, one row per food or drink packed twice
    * or more: «How many did you use?». Optional; a row without an answer says nothing. The answer is saved in
@@ -26,7 +27,7 @@
 
 {#if list.length}
   <details class="mf" open={answered > 0} data-debrief-menge>
-    <summary><span>{t('How much did you use?')}</span>{#if answered}<small class="num">{tn(answered, '{n} answered', '{n} answered')}</small>{/if}</summary>
+    <KlappZeile><span>{t('How much did you use?')}</span>{#if answered}<small class="num">{tn(answered, '{n} answered', '{n} answered')}</small>{/if}</KlappZeile>
     <p class="tp-small tp-muted">{t('Only for food and drink. Next time the app suggests how much to pack; you decide.')}</p>
     <ul class="mf-list">
       {#each list as { e, item } (e.itemId)}
@@ -48,19 +49,6 @@
     margin-top: 12px;
     border-top: 1px solid var(--line);
     padding-top: 10px;
-  }
-  .mf summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    min-height: var(--tap);
-    font-weight: 600;
-  }
-  .mf summary small {
-    margin-left: auto;
-    font-weight: 400;
-    color: var(--ink-2);
   }
   .mf p {
     margin: 4px 0 8px;

@@ -33,8 +33,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   import { heute } from './heute/kontext.js';
   import OutdoorOffer from '../remindlearn/OutdoorOffer.svelte'; // Lern-Paket Stufe 3: the reminder learns when you go out
 
-  /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute */
-  let { today, offerLine = true } = $props();
+  /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute.
+   *  `noOffer` (Challenges «Läuft jetzt»): no offer line while nothing runs.
+   *  `offerOnly` (Challenges, Noah «jetzt» 11.12.2026): only the quiet offer line, flat, inside the card «Neue Challenge»; a running challenge shows in «Läuft jetzt». */
+  let { today, offerLine = true, offerOnly = false, noOffer = false } = $props();
 
   const q = $derived(
     liveQuery(async () => {
@@ -59,6 +61,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     if (x.hand > 0) p.push(t('{n} min from you', { n: x.hand }));
     return t('of that {parts}', { parts: p.join(', ') });
   });
+  const sheetId = offerOnly ? 'oc-sh-offer' : 'oc-sh'; // two cards on the page Challenges, two windows: one id each
   const offer = $derived(!!d && !live && offerOpen(rec, today));
   const name = $derived(!live ? '' : live.name === 'Outdoors' ? t('Outdoors') : live.name);
   const over = $derived(st?.phase === 'over');
@@ -196,7 +199,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   };
 </script>
 
-{#if live && st}
+{#if live && st && !offerOnly}
   <section class="oc" class:late class:done={st.today.done} aria-labelledby="oc-h" data-outdoor-card>
     <span class="mi" aria-hidden="true"><TreePine size={20} /></span>
     <span class="mt">
@@ -267,8 +270,8 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
       </span>
     {/if}
   </section>
-{:else if offer && offerLine}
-  <section class="none" data-outdoor-offer>
+{:else if offer && offerLine && !noOffer}
+  <section class="none" class:flat={offerOnly} data-outdoor-offer>
     <p>{t('Start a challenge with a daily goal? For example 60 minutes outdoors every day, counted by Strava, your watch and by you.')}</p>
     <span class="adds">
       <button type="button" class="btn hi sm" onclick={openSheet} data-outdoor-start><TreePine size={16} aria-hidden="true" />{t('Start')}</button>
@@ -279,9 +282,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
 
 {#if yearOpen && YearC && live}<YearC rec={live} {today} onclose={() => (yearOpen = false)} onnext={openNext} />{/if}
 
-<dialog use:keepTyped={'outdoor'} class="sheet oc-sheet" bind:this={dialog} use:backClose onclose={() => (open = false)} aria-labelledby="oc-sh">
+{#if !offerOnly || open}
+<dialog use:keepTyped={'outdoor'} class="sheet oc-sheet" bind:this={dialog} use:backClose onclose={() => (open = false)} aria-labelledby={sheetId}>
   <form onsubmit={submit}>
-    <h2 id="oc-sh" class="title">{live ? t('Your challenge') : t('Start a challenge')}</h2>
+    <h2 id={sheetId} class="title">{live ? t('Your challenge') : t('Start a challenge')}</h2>
     <p class="muted">{t('Every day with enough minutes outdoors counts. Voluntary, changeable any time.')}</p>
     <label><span class="lbl">{t('Name')}</span><input class="inp" type="text" maxlength="40" placeholder={t('Outdoors')} bind:value={nm} /></label>
     <label><span class="lbl">{t('Minutes per day|challenge')}</span><input class="inp num" type="text" inputmode="numeric" bind:value={goal} /></label>
@@ -300,6 +304,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     </div>
   </form>
 </dialog>
+{/if}
 
 <style>
   .oc {
@@ -455,6 +460,11 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     border-radius: var(--radius-card);
     color: var(--ink-2);
     background: var(--paper);
+  }
+  .none.flat {
+    padding: 0;
+    border: 0;
+    background: none;
   }
   .none p {
     flex: 1 1 16rem;

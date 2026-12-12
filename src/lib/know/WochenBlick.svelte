@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Die Woche in drei Sätzen» (Noah «1a» 30.11.2026): in Ich › What is new, between the newest update and the list of all versions: the
    * running week in at most three sentences, and under «Earlier weeks» the last three weeks, closed (Content first: one section, no card).
@@ -23,7 +24,7 @@
     </div>
     {#if earlier.length}
       <details class="wb-more">
-        <summary>{t('Earlier weeks')}<span class="num">{earlier.length}</span></summary>
+        <KlappZeile>{t('Earlier weeks')}<span class="num">{earlier.length}</span></KlappZeile>
         {#each earlier as w (w.monday)}
           <div class="wb-w" data-week={w.monday}>
             {#each say(w) as s (s)}<p>{s}</p>{/each}
@@ -48,16 +49,6 @@
   }
   .wb-more {
     border-top: 1px solid var(--line);
-  }
-  .wb-more summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: var(--tap);
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--ink);
   }
   .wb-more .num {
     color: var(--ink-3);

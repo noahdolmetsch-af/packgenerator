@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { readLite } from '../actlite.js';
   /**
    * «Dauer nachtragen» (Noah 21.11.2026, Sportjahr S12): one fold in «Meine Aktivitäten», next to «Übliche Dauer». It lists the ticks that
@@ -55,7 +56,7 @@
 
 {#if rows.length}
   <details class="card fold nachtrag" data-nachtragen>
-    <summary><span>{t('Add the duration')}</span><small>{tn(rows.length, '{n} entry without a measured time', '{n} entries without a measured time')}</small></summary>
+    <KlappZeile><span>{t('Add the duration')}</span><small>{tn(rows.length, '{n} entry without a measured time', '{n} entries without a measured time')}</small></KlappZeile>
     <p class="hint">{t('These entries have no minutes. Ticks count with the usual duration and are marked «ca.»; days of a tour without a time count nothing until you say. Tap the real length and it counts as measured. Where the watch knows a workout of that day, its length is offered, never taken by itself.')}</p>
     <ul class="ul">
       {#each shown as r (r.id)}
@@ -89,11 +90,6 @@
 {/if}
 
 <style>
-  .nachtrag summary small {
-    display: block;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
   .ul {
     display: grid;
     gap: 10px;

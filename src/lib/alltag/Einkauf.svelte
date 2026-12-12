@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket V «Alltag» › Einkaufsliste (#/me/alltag/einkauf, liste.json 1113, Noah «3a oder b»): the everyday
    * shopping list. It is the own list «Shopping list» of Kalender › Merken, the same one the recipes of
@@ -255,7 +256,7 @@
   </section>
 
   <details class="fz-box" data-shop-groups>
-    <summary class="fz-h2">{t('Groups')} <small class="fz-note">{groups.length ? tn(groups.length, '{n} group', '{n} groups') : t('none yet')}</small></summary>
+    <KlappZeile>{t('Groups')} <small class="fz-note">{groups.length ? tn(groups.length, '{n} group', '{n} groups') : t('none yet')}</small></KlappZeile>
     <p class="fz-note">{t('Groups sort the list like the shop: rename, sort or delete them. A deleted group never deletes its points.')}</p>
     {#if groups.length}
       <ul class="fz-list" use:sortable={{ onmove: (from, to) => write((l) => moveShopGroup(l, groups[from].id, to)) }}>
@@ -368,9 +369,5 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-  }
-  summary.fz-h2 {
-    cursor: pointer;
-    min-height: var(--tap);
   }
 </style>

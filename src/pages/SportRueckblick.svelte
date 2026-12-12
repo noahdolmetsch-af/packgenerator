@@ -163,7 +163,7 @@
   {/if}
 
   <!-- the course over the last months does not depend on the period above -->
-  {#if d}<SportVerlauf rows={sportRows} z2top={zones.bounds?.[1] ?? null} {today} />{/if}
+  {#if d}<SportVerlauf rows={sportRows} z2top={zones.bounds?.[1] ?? null} bounds={zones.bounds ?? null} {today} />{/if}
 </div>
 
 {#if bar}

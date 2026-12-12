@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Quick Links» (Noah 28.10.2026 «1a 2a 3a 4a 5a»): your shortcuts to the functions of the app, its own
    * place in the bar (#/quick). Step 1: 20 suggestions to start, «Edit» to rename, note, regroup, order (arrows and drag)
@@ -126,7 +127,7 @@
       {:else}
         {#each FEATURE_GROUPS as fg (fg.key)}
           {@const fs = FEATURES.filter((f) => f.group === fg.key)}
-          <details class="ql-fold"><summary>{t(fg.label)} <span class="ql-n">{fs.length}</span></summary>
+          <details class="ql-fold"><KlappZeile>{t(fg.label)} <span class="ql-n">{fs.length}</span></KlappZeile>
             <ul class="tool-list ql-fns">{#each fs as f (f.id)}{@render row(f)}{/each}</ul>
           </details>
         {/each}
@@ -206,14 +207,6 @@
   .ql-fold {
     border-top: 1px solid var(--line);
     padding: 6px 0;
-  }
-  .ql-fold summary {
-    cursor: pointer;
-    font-weight: 600;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
   .ql-n {
     color: var(--ink-3);

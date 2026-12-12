@@ -8,7 +8,8 @@
    */
   import { Flag, Star, Lock, Wrench, LockOpen, DoorOpen, Bell, TriangleAlert, Check, ChevronRight } from '@lucide/svelte';
   import { heroOf, daysToStart, clashGroups, eventsOf, bandOf, nextOf, filterItems, countsOf, FILTERS } from './coming-lib.js';
-  import { saveRace } from './store.js';
+  import { saveRace, racesQuery } from './store.js';
+  import { sumOf } from './planung-lib.js';
   import { prepareRace } from './coming-make.js';
   import { byMonth } from './atlas.js';
   import { statusText, tileOf, shortDay, longDay, daysLabel } from './atlas-text.js';
@@ -24,6 +25,9 @@
 
   const groups = $derived(clashGroups(items));
   const hero = $derived(heroOf(items, today));
+  // «Sichtbarkeit» (Noah «3» 10.12.2026): the state of the race planning, as the planning tab kept it
+  const racesQ = racesQuery();
+  const planSum = $derived(hero?.kind === 'app' ? sumOf($racesQ?.[hero.key]) : null);
   const events = $derived(eventsOf(items, today));
   const counts = $derived(countsOf(items, groups));
   let how = $state('all');
@@ -141,6 +145,7 @@
           <span class="cm-eye">{t('Next race|race')}</span>
           <h2 id="cm-hero-h">{hero.name}</h2>
           <p>{[longDay(hero.date), ...meta(hero)].join(' · ')}</p>
+          {#if planSum}<a class="cm-plan" href={raceHref(hero.key, 'planung')} data-coming-planung>{t('Planning: {a} of {b} points', { a: planSum.done, b: planSum.of })} <ChevronRight size={14} aria-hidden="true" /></a>{/if}
         </div>
         <div class="cm-count" data-coming-count>
           {#if heroDays > 0}<b class="num">{heroDays}</b><small>{tn(heroDays, 'day to the start', 'days to the start')}</small>
@@ -411,6 +416,15 @@
     right: -10px;
     top: 36px;
     color: var(--ink-2);
+  }
+  .cm-plan {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--accent);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    text-decoration: none;
   }
   .cm-nextstep {
     color: var(--warn);

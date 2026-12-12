@@ -8,6 +8,7 @@
    */
   import { t, num, locale } from '../i18n.svelte.js';
   import { Check, TriangleAlert } from '@lucide/svelte';
+  import MeineLine from '../orte/MeineLine.svelte';
 
   let { places = [], picked = $bindable([]), onchange = undefined } = $props();
 
@@ -36,6 +37,7 @@
           {:else if s.hours}
             <span class="st" data-ea-hours>{s.hours}</span>
           {/if}
+          <MeineLine place={{ id: s.id, name: s.name, kind: s.kind }} readonly />
         </span>
       </label>
     </li>

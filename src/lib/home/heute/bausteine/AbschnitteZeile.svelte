@@ -15,7 +15,7 @@
   const SECTIONS_HOME = [
     { key: 'la', label: t('Last activity'), sel: '#la-h' },
     { key: 'hk', label: t('Tick off today'), sel: '#hk-h' },
-    { key: 'ir', label: t('Discover today'), sel: '#ir-h' },
+    { key: 'ir', label: t('Never tried|ideas'), sel: '#ir-h' },
     { key: 'gk', label: t('Yesterday'), sel: '#gk-h' },
     { key: 'zk', label: t('Goals'), sel: '#zk-h' },
     { key: 'wk', label: t('This week'), sel: '#wk-h' },

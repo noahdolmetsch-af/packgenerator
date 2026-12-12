@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * One question of «Fragen» as the page and the assistant show it: the answer in one sentence, its limit, the calm line «Stand»,
    * «Why? How it was counted» and «More about this». `slim`: a question that still needs data is one slim row («Needs 5 more days
@@ -36,7 +37,7 @@
     <p class="lim">{limit(q.key, a)}</p>
     {#if stand}<p class="stand" data-frage-stand>{stand}</p>{/if}
     <details class="why">
-      <summary>{t('Why? How it was counted')}</summary>
+      <KlappZeile>{t('Why? How it was counted')}</KlappZeile>
       <p>{HOW[q.key]()}</p>
     </details>
     {#if m}<a class="more" href={m.href} data-frage-mehr>{t('More about this')}: {m.label} ›</a>{/if}
@@ -118,15 +119,6 @@
     flex-direction: column;
     gap: var(--sp-2);
     padding: 0 var(--sp-4) var(--sp-2);
-  }
-  .why summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    cursor: pointer;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    font-weight: 500;
   }
   .why p {
     margin: 0 0 var(--sp-2);

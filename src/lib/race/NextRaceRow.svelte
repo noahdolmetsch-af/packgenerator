@@ -8,6 +8,7 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { racesQuery } from './store.js';
+  import { sumOf } from './planung-lib.js';
   import { raceTrips, daysBetween } from './race.js';
   import { raceHref } from './parts.js';
   import { localDay } from '../localday.js';
@@ -19,13 +20,15 @@
   const racesQ = racesQuery();
   const today = localDay();
   const next = $derived(raceTrips($tripsQ ?? [], $racesQ ?? {}, today).coming.find((r) => r.startDate && r.startDate >= today) ?? null);
+  // «Sichtbarkeit» (Noah «3» 10.12.2026): the state of the race planning, as the planning tab kept it (planung-lib.js sumOf)
+  const sum = $derived(next ? sumOf($racesQ?.[next.id]) : null);
 </script>
 
 {#if next && !cardIds($tripsQ ?? [], today).has(next.id)}
   {@const d = daysBetween(today, next.startDate)}
   <a class="race-top" href={raceHref(next.id)} data-next-race-top>
     <Flag size={20} aria-hidden="true" />
-    <span>{t('Your race: {name} · {when}', { name: next.title, when: d === 0 ? t('today') : tn(d, 'in {n} day', 'in {n} days') })}</span>
+    <span>{sum ? t('Your race: {name} · {when} · planning {a} of {b}', { name: next.title, when: d === 0 ? t('today') : tn(d, 'in {n} day', 'in {n} days'), a: sum.done, b: sum.of }) : t('Your race: {name} · {when}', { name: next.title, when: d === 0 ? t('today') : tn(d, 'in {n} day', 'in {n} days') })}</span>
     <ChevronRight size={16} aria-hidden="true" />
   </a>
 {/if}
