@@ -5,7 +5,9 @@
    * the race already knows (planung-lib.js); a point you ticked off by hand counts as done. Gets `ctx` from RaceDetail.
    */
   import { Check, ChevronRight, TriangleAlert, Bell } from '@lucide/svelte';
-  import { planungOf, countOf, tickPatch, remindsToMove, remindPatch, snapsOf, GROUPS } from './planung-lib.js';
+  import { planungOf, countOf, tickPatch, hidePatch, sumPatch, remindsToMove, remindPatch, snapsOf, GROUPS } from './planung-lib.js';
+  import ItemMenu from '../ui/ItemMenu.svelte'; // «Jedes Ding hat ein ⋯»: every point can be hidden for this race
+  import { offerDone } from '../ui/rename.svelte.js';
   import PlanungSheet from './PlanungSheet.svelte';
   import PlanungUebernehmen from './PlanungUebernehmen.svelte';
   import PlanungStaende from './PlanungStaende.svelte';
@@ -46,13 +48,30 @@
   });
   const snapN = $derived(snapsOf(ctx.stored).length);
   const count = $derived(countOf(points));
-  const next = $derived(points.find((p) => p.state !== 'done') ?? null);
+  const next = $derived(points.find((p) => !p.hidden && p.state !== 'done') ?? null);
+  const hiddenPoints = $derived(points.filter((p) => p.hidden));
+  let showHidden = $state(false);
   const toStart = $derived(ctx.trip.startDate ? Math.round((Date.parse(`${ctx.trip.startDate}T12:00:00Z`) - Date.parse(`${ctx.today}T12:00:00Z`)) / 864e5) : null);
   const seenArgs = (a) => (a ? { ...a, ...(a.h != null ? { h: num(a.h) } : {}) } : undefined);
   const say = (p) => (p.text ? t(p.text, p.args ? { ...p.args, ...(p.args.kg != null ? { kg: num(p.args.kg) } : {}), ...(p.args.h != null ? { h: num(p.args.h) } : {}) } : undefined) : t('Nothing yet'));
   const dayOf = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   // every save builds its change from the record as it is in the store at that moment (two quick taps must both count)
   const tick = (p) => ctx.save((cur) => ({ ...cur, ...tickPatch(cur, p.key, !p.ticked) }));
+  // «Ausblenden» (Noah «2a» 10.12.2026): a point that does not fit this race goes away from the list and from the count; nothing is deleted, «Hidden» brings it back
+  const setHidden = (key, on) => ctx.save((cur) => ({ ...cur, ...hidePatch(cur, key, on) }));
+  async function hide(p) {
+    const key = p.key;
+    await setHidden(key, true);
+    offerDone(t('«{title}» is hidden for this race.', { title: t(p.title) }), () => setHidden(key, false));
+  }
+  // the count is kept with the race, so the race row in Touren can name it (planung-lib.js sumPatch); it refreshes whenever this tab is open
+  $effect(() => {
+    if (!sumPatch(ctx.stored, points)) return;
+    ctx.save((cur) => {
+      const patch = sumPatch(cur, points);
+      return patch ? { ...cur, ...patch } : cur;
+    });
+  });
 </script>
 
 <div class="pl" data-race-part="planung" data-planung>
@@ -75,13 +94,14 @@
 
   {#each GROUPS as g (g.key)}
     {@const c = count.groups.find((x) => x.key === g.key)}
+    {#if c.of > 0}
     <section class="pl-sec" aria-labelledby="pl-{g.key}" data-planung-group={g.key}>
       <div class="pl-sech">
         <h2 id="pl-{g.key}">{t(g.title)}</h2>
         <span class="pl-sub">{t('{a} of {b}', { a: c.done, b: c.of })}</span>
       </div>
       <ul class="pl-card">
-        {#each points.filter((p) => p.group === g.key) as p (p.key)}
+        {#each points.filter((p) => p.group === g.key && !p.hidden) as p (p.key)}
           <li class="pl-row" data-planung-point={p.key} data-state={p.state}>
             <button
               type="button"
@@ -96,16 +116,34 @@
             >
               {#if p.state === 'done'}<Check size={14} strokeWidth={2.5} aria-hidden="true" />{:else if p.state === 'warn'}<TriangleAlert size={14} aria-hidden="true" />{/if}
             </button>
+            <ItemMenu name={t(p.title)} verbs={{ hide: { run: () => hide(p), explain: 'Away from the list and the count, it comes back under «Hidden»' } }}>
             <button type="button" class="pl-go" onclick={() => (openKey = p.key)} data-planung-open={p.key}>
               <span class="pl-tx"><b>{t(p.title)}</b>{#if p.text || !p.seen}<small>{say(p)}</small>{/if}{#if p.seen}<small class="pl-seen" data-planung-seen={p.key}>{t(p.seen.text, seenArgs(p.seen.args))}</small>{/if}</span>
               {#if p.remind}<span class="pl-due" data-planung-bell><Bell size={14} aria-hidden="true" /> {dayOf(p.remind.day)}</span>{:else if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
               <ChevronRight size={16} aria-hidden="true" />
             </button>
+            </ItemMenu>
           </li>
         {/each}
       </ul>
     </section>
+    {/if}
   {/each}
+  {#if hiddenPoints.length}
+    <section class="pl-hid" data-planung-hidden>
+      <button type="button" class="pl-take" aria-expanded={showHidden} onclick={() => (showHidden = !showHidden)} data-planung-hidden-open>{t('Hidden ({n})', { n: hiddenPoints.length })}</button>
+      {#if showHidden}
+        <ul class="pl-card">
+          {#each hiddenPoints as p (p.key)}
+            <li class="pl-hrow" data-planung-hidden-point={p.key}>
+              <span>{t(p.title)}</span>
+              <button type="button" class="pl-take" onclick={() => setHidden(p.key, false)} data-planung-unhide={p.key}>{t('Show again|planung')}</button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  {/if}
   <p class="pl-foot">{t('A point ticks itself when the race knows the answer. Everything else you tick off yourself.')}</p>
 </div>
 {#if openPoint}<PlanungSheet ctx={pctx} point={openPoint} onclose={() => (openKey = '')} />{/if}
@@ -211,11 +249,38 @@
   }
   .pl-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     border-top: 1px solid var(--line);
     min-width: 0;
+  }
+  /* the menu wraps the row's button; its «…» becomes the third cell of the row */
+  .pl-row :global(.im) {
+    display: contents;
+  }
+  .pl-hid {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .pl-hid .pl-card {
+    justify-self: stretch;
+  }
+  .pl-hrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--row);
+    border-top: 1px solid var(--line);
+  }
+  .pl-hrow:first-child {
+    border-top: 0;
+  }
+  .pl-hrow span {
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .pl-row:first-child {
     border-top: 0;

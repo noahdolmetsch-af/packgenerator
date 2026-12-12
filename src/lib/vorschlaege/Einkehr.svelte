@@ -5,7 +5,10 @@
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
   import { Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
   import { db } from '../db.js';
+  import MeineLine from '../orte/MeineLine.svelte';
+  import { MINE_KEY, meineOf } from '../orte/meine.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
@@ -22,6 +25,9 @@
   let kindPick = $state('all'); // 'all' (to eat: restaurants, cafés, huts, shops) | one of KINDS
   let onlyOpen = $state(false); // hide the places that are closed when you get there
   let tick = $state(0);
+  // «Meine Einkehr-Orte» (Noah «2.2»): the places you gave a thumb or a note, wherever they come up again
+  const mineQ = liveQuery(async () => (await db.settings.get(MINE_KEY))?.value ?? null);
+  const rated = $derived(meineOf($mineQ));
 
   $effect(() => {
     const cur = tour;
@@ -58,9 +64,10 @@
   const nOpen = $derived(eat.filter((s) => s.state === 'open').length);
   const nClosed = $derived(eat.filter((s) => s.state === 'closed').length);
   const count = $derived(Object.fromEntries(KINDS.map((k) => [k, list.filter((s) => s.kind === k).length])));
-  const chips = $derived(['all', ...KINDS.filter((k) => count[k] > 0 && (KINDS.filter((j) => count[j] > 0).length > 1 || k === 'fountain'))]);
+  const nMine = $derived(eat.filter((s) => rated[String(s.id)]).length);
+  const chips = $derived(['all', ...KINDS.filter((k) => count[k] > 0 && (KINDS.filter((j) => count[j] > 0).length > 1 || k === 'fountain')), ...(nMine ? ['mine'] : [])]);
   const picked = $derived(chips.includes(kindPick) ? kindPick : 'all');
-  const visible = $derived(list.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
+  const visible = $derived(list.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : picked === 'mine' ? BITE.includes(s.kind) && rated[String(s.id)] : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
   $effect(() => {
     stops = list;
   });
@@ -72,7 +79,7 @@
   const loading = $derived(food === null);
   const ICON = { hut: House, restaurant: Utensils, cafe: Coffee, shop: ShoppingBasket, fountain: Droplet };
   const KIND = { hut: 'Mountain hut|poi', restaurant: 'Restaurant', cafe: 'Café|poi', shop: 'Shop or bakery|ek', fountain: 'Fountain|ek' };
-  const CHIP = { all: 'To eat|ek', restaurant: 'Restaurants|ek', cafe: 'Cafés|ek', hut: 'Huts|ek', shop: 'Shops and bakeries|ek', fountain: 'Fountains|ek' };
+  const CHIP = { all: 'To eat|ek', restaurant: 'Restaurants|ek', cafe: 'Cafés|ek', hut: 'Huts|ek', shop: 'Shops and bakeries|ek', fountain: 'Fountains|ek', mine: 'Your places|ek' };
 
   const stopsOf = (km) => list.filter((s) => s.km <= km).map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || t(KIND[s.kind]), kind: s.kind === 'fountain' ? 'water' : s.kind === 'shop' ? 'shop' : 'food', note: s.open || '' }));
   const withEle = (line, ele) => line.map((p, i) => [p[0], p[1], ele?.length ? ele[Math.min(ele.length - 1, Math.round((i / Math.max(1, line.length - 1)) * (ele.length - 1)))] : undefined]);
@@ -100,7 +107,7 @@
         <div class="kinds" data-vs-ek-kinds>
           {#if chips.length > 1}
             <span class="wl">{t('Kind of place')}</span>
-            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{count[k]}</span>{/if}</button>{/each}
+            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{k === 'mine' ? nMine : count[k]}</span>{/if}</button>{/each}
           {/if}
           {#if nClosed}<button type="button" class="chip" aria-pressed={onlyOpen} data-vs-ek-onlyopen onclick={() => (onlyOpen = !onlyOpen)}>{t('Only open when I get there')}</button>{/if}
         </div>
@@ -121,6 +128,7 @@
                 {#if s.src === 'osm'}<a href={osmUrl(s.id)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />{t('On the map')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                 {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
               </p>
+              {#if s.kind !== 'fountain'}<MeineLine place={{ id: s.id, name: s.name, kind: s.kind }} />{/if}
             </div>
           </li>
         {/each}

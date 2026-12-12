@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Mein Tag» step 3 (Noah 23.11.2026 «dreimal ja»): the to-dos as a tab of Mein Tag. One list of everything still open:
    * the own to-dos of Merken (settings «merken», src/lib/merkendb.js) and the to-dos you put on a day in Mein Tag
@@ -121,7 +122,7 @@
 
 {#if fromNotes.length}
   <details class="notes" data-todo-notes>
-    <summary>{t('Open points in your notes')} <small class="n">{fromNotes.length}</small></summary>
+    <KlappZeile>{t('Open points in your notes')} <small class="n">{fromNotes.length}</small></KlappZeile>
     <p class="hint">{t('Nothing becomes a to-do by itself. Tap «Make a to-do» for the ones you want.')}</p>
     <ul>
       {#each fromNotes as it (it.key)}
@@ -238,16 +239,6 @@
   }
   .notes {
     margin: 4px 0 0;
-  }
-  .notes summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    font-size: var(--fs-small);
-    font-weight: 600;
-    color: var(--ink-2);
   }
   .notes .hint {
     margin: 0 0 6px;

@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket U2 «Karte» › Höhenprofil, fein und zoombar (Noah 19.10.2026 «detailierteres profil … es muss
    * zoombar sein … analog zu komoot routenplaner»).
@@ -327,7 +328,7 @@
       {/if}
     </p>
     <details class="ps-help">
-      <summary>{t('Colours and how to zoom')}</summary>
+      <KlappZeile>{t('Colours and how to zoom')}</KlappZeile>
       <p class="ps-key">
         {#each STEEPNESS as c (c.key)}<span class="ps-ki"><span class="ps-k ps-{c.key}"></span>{t(c.name)}</span>{/each}
         {#if nights.length}<span class="ps-ki"><span class="ps-k ps-k-night"></span>{t('in the dark (your plan)')}</span>{/if}
@@ -619,14 +620,6 @@
   .ps-steep {
     color: var(--bad);
     font-weight: 600;
-  }
-  .ps-help summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    cursor: pointer;
   }
   .ps-key {
     display: flex;

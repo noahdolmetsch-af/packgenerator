@@ -1,7 +1,7 @@
 // Bereich: Rennen
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
-import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
 
@@ -166,8 +166,8 @@ describe('the race planning', () => {
   it('takes the planning of another race over: lists after yours, notes where you wrote none, nothing ticked off', () => {
     const other = { planung: { ticks: { tracker: true, hygiene: true }, lists: { bottles: [{ id: 'o1', text: 'Flasche', l: 0.75, done: true }, { id: 'o2', text: 'Trinkblase', l: 2, done: true }], hygiene: [{ id: 'o3', text: 'Zahnbürste', l: null, done: true }] }, notes: { lights: 'Stirnlampe', bike: 'Kette neu' }, lightsOff: ['l3'], remind: { lights: { when: '3d', day: '2026-06-09', todoId: 't9' }, bike: { when: 'day', day: '2026-05-01', todoId: 't8' } } } };
     const mine = { planung: { lists: { bottles: [{ id: 'm1', text: 'flasche', l: 1, done: false }] }, notes: { bike: 'Meine Notiz' }, ticks: { hygiene: true } } };
-    expect(takeCounts(other)).toEqual({ lists: 3, notes: 2, ticks: 2, lights: 1, remind: 1 });
-    expect(takeCounts({})).toEqual({ lists: 0, notes: 0, ticks: 0, lights: 0, remind: 0 });
+    expect(takeCounts(other)).toEqual({ lists: 3, notes: 2, ticks: 2, lights: 1, hidden: 0, remind: 1 });
+    expect(takeCounts({})).toEqual({ lists: 0, notes: 0, ticks: 0, lights: 0, hidden: 0, remind: 0 });
     let k = 0;
     const r = takeOverPlan(mine, other, { lists: true, notes: true, ticks: true, lights: true, remind: true }, () => `n${++k}`);
     const pl = r.patch.planung;
@@ -293,5 +293,103 @@ describe('what the real rides show (idea 3.1: observation only)', () => {
     expect(long.seen).toEqual({ text: 'Longest ride {km} km, planned {plan} km', args: { km: 150, plan: 190 } });
     expect(long.state).toBe('open');
     expect(pts.find((p) => p.key === 'bike').seen).toBeNull();
+  });
+});
+
+describe('hiding points of the planning (Noah 10.12.2026 «2a»)', () => {
+  it('a hidden point is not counted, and nothing of it is lost', () => {
+    const stored = { planung: { ticks: { hygiene: true }, notes: { tracker: 'Spot mitnehmen' } } };
+    const all = planungOf(ctx({ stored }));
+    expect(countOf(all)).toMatchObject({ done: 1, of: 21 });
+    const hidden = { ...stored, ...hidePatch(stored, 'hygiene', true), ...{} };
+    const pts = planungOf(ctx({ stored: { ...stored, planung: hidePatch(stored, 'tracker', true).planung } }));
+    expect(pts.find((p) => p.key === 'tracker').hidden).toBe(true);
+    expect(countOf(pts)).toMatchObject({ done: 1, of: 20 });
+    // the ticked point hidden: the done count goes down with it, its tick stays in the record
+    const h2 = hidePatch(stored, 'hygiene', true);
+    expect(countOf(planungOf(ctx({ stored: { ...stored, ...h2 } })))).toMatchObject({ done: 0, of: 20 });
+    expect(h2.planung.ticks.hygiene).toBe(true);
+    expect(hidden.planung.hidden).toEqual({ hygiene: true });
+    // bring it back
+    const back = hidePatch({ ...stored, ...h2 }, 'hygiene', false);
+    expect(hiddenOf({ ...stored, ...back })).toEqual({});
+    expect(countOf(planungOf(ctx({ stored: { ...stored, ...back } })))).toMatchObject({ done: 1, of: 21 });
+  });
+
+  it('knows only real points and ignores junk', () => {
+    expect(hiddenOf({ planung: { hidden: { tracker: true, nonsense: true, route: false } } })).toEqual({ tracker: true });
+    expect(hiddenOf({ planung: { hidden: ['tracker'] } })).toEqual({});
+    expect(hiddenOf({})).toEqual({});
+  });
+
+  it('a group with every point hidden counts 0 of 0', () => {
+    const keys = POINTS.filter((p) => p.group === 'train').map((p) => p.key);
+    let stored = {};
+    for (const k of keys) stored = { ...stored, ...hidePatch(stored, k, true) };
+    const c = countOf(planungOf(ctx({ stored })));
+    expect(c.groups.find((g) => g.key === 'train')).toMatchObject({ done: 0, of: 0 });
+    expect(c.of).toBe(21 - keys.length);
+  });
+
+  it('is kept in a state and taken over from another race', () => {
+    const stored = { planung: { hidden: { tracker: true, nights: true } } };
+    expect(snapData(stored).hidden).toEqual({ tracker: true, nights: true });
+    const withSnap = { ...stored, ...addSnap(stored, 'Tagesrennen', 's1', '2027-05-01T10:00:00Z', 'x') };
+    const changed = { ...withSnap, ...hidePatch(withSnap, 'tracker', false) };
+    expect(hiddenOf(changed)).toEqual({ nights: true });
+    expect(hiddenOf({ ...changed, ...restoreSnap(changed, 's1').patch })).toEqual({ tracker: true, nights: true });
+    // take over: added to yours
+    expect(takeCounts({ planung: { hidden: { tracker: true } } }).hidden).toBe(1);
+    const res = takeOverPlan({ planung: { hidden: { nights: true } } }, { planung: { hidden: { tracker: true } } }, { hidden: true });
+    expect(res.patch.planung.hidden).toEqual({ nights: true, tracker: true });
+  });
+
+  it('keeps a count with the race for the race row, and says nothing before there is something to say', () => {
+    const pts = planungOf(ctx({ stored: { planung: { ticks: { hygiene: true } } } }));
+    expect(sumPatch({}, planungOf(ctx()))).toBeNull(); // nothing done, nothing kept yet
+    const patch = sumPatch({ planung: { ticks: { hygiene: true } } }, pts);
+    expect(patch.planung.sum).toEqual({ done: 1, of: 21 });
+    expect(sumPatch({ planung: { ticks: { hygiene: true }, sum: { done: 1, of: 21 } } }, pts)).toBeNull(); // unchanged: no write
+    expect(sumOf({ planung: { sum: { done: 12, of: 21 } } })).toEqual({ done: 12, of: 21 });
+    expect(sumOf({ planung: { sum: { done: 'x' } } })).toBeNull();
+    expect(sumOf({})).toBeNull();
+    // after hiding a point the kept count follows
+    const hid = planungOf(ctx({ stored: { planung: { ticks: { hygiene: true }, hidden: { tracker: true }, sum: { done: 1, of: 21 } } } }));
+    expect(sumPatch({ planung: { sum: { done: 1, of: 21 } } }, hid).planung.sum).toEqual({ done: 1, of: 20 });
+  });
+});
+
+describe('what the briefing sheet takes from the planning', () => {
+  const H = 36e5;
+  const t0 = Date.parse('2027-06-12T12:00:00Z');
+  const plan = { start: t0, end: t0 + 40 * H, blocks: [] };
+  const sun = (d) => ({ set: Date.parse(`${d}T19:00:00Z`), rise: Date.parse(`${d}T05:00:00Z`) });
+  const items = [{ id: 'l1', name: 'Front', runH: 6, chargeH: 4 }];
+  const stored = {
+    planung: {
+      lists: { bottles: [{ id: 'a', text: 'Bottle big', l: 0.75, done: true }, { id: 'b', text: 'Bottle small', l: null, done: false }], mounts: [{ id: 'c', text: 'Cage left', l: null, done: false }], hygiene: [] },
+      notes: { tracker: 'Take the Spot', hygiene: 'Wet wipes', bad: 'x' },
+    },
+  };
+
+  it('lists, notes and lights, in the order of the planning', () => {
+    const b = briefOf(ctx({ stored, items, plan, sun, trip: { ...trip, entries: [{ itemId: 'l1' }] } }));
+    expect(b.lists.map((l) => l.key)).toEqual(['bottles', 'mounts']);
+    expect(b.lists[0].items.map((r) => [r.text, r.l, r.done])).toEqual([['Bottle big', 0.75, true], ['Bottle small', null, false]]);
+    expect(b.notes.map((n) => n.key)).toEqual(['hygiene', 'tracker']);
+    expect(b.lights.items.map((l) => l.name)).toEqual(['Front']);
+    expect(b.lights.nightH).toBeGreaterThan(0);
+  });
+
+  it('a hidden point stays off the sheet, a light you switched off too', () => {
+    const hid = { planung: { ...stored.planung, hidden: { mounts: true, tracker: true }, lightsOff: ['l1'] } };
+    const b = briefOf(ctx({ stored: hid, items, plan, sun, trip: { ...trip, entries: [{ itemId: 'l1' }] } }));
+    expect(b.lists.map((l) => l.key)).toEqual(['bottles']);
+    expect(b.notes.map((n) => n.key)).toEqual(['hygiene']);
+    expect(b.lights).toBeNull();
+  });
+
+  it('an empty planning gives an empty sheet part', () => {
+    expect(briefOf(ctx({}))).toEqual({ lists: [], notes: [], lights: null });
   });
 });

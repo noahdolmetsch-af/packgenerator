@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Übliche Dauer» (Noah 21.11.2026 «2b»): in «Meine Aktivitäten» one fold with every activity and how long
    * one session usually takes (steps of 15 min, «Standard» = 60 min). Where a tick has no measured time the
@@ -38,7 +39,7 @@
 
 {#if list.length}
   <details class="card fold usual" data-usual-list>
-    <summary><span>{t('Usual duration')}</span><small>{sugg.size ? tn(sugg.size, 'For ticks without a measured time, shown as «ca.» · {n} proposal', 'For ticks without a measured time, shown as «ca.» · {n} proposals') : t('For ticks without a measured time, shown as «ca.»')}</small></summary>
+    <KlappZeile><span>{t('Usual duration')}</span><small>{sugg.size ? tn(sugg.size, 'For ticks without a measured time, shown as «ca.» · {n} proposal', 'For ticks without a measured time, shown as «ca.» · {n} proposals') : t('For ticks without a measured time, shown as «ca.»')}</small></KlappZeile>
     <p class="hint">{t('Where Strava, the timer or you gave no minutes, the evaluation counts the usual duration of the sport and marks it «ca.». Without a setting it counts {n} min. A measured time always counts first. Sports set to «Tick only» (cold water starts that way; in the sport itself) count the tick as a tick and assume no minutes.', { n: DEFAULT_MIN })}</p>
     <ul class="ul">
       {#each list as a (a.id)}
@@ -68,11 +69,6 @@
 {/if}
 
 <style>
-  .usual summary small {
-    display: block;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
   .ul {
     display: grid;
     gap: 6px;

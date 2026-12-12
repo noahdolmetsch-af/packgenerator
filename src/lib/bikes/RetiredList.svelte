@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Velos ausmustern» (Noah 1.11.2026 «1-5 a»): the retired bikes at the bottom of the bike page, folded.
    * Each row: name, why and when, «Bring back» and «Edit» (the edit window also holds «Delete»).
@@ -13,7 +14,7 @@
 
 {#if bikes.length}
   <details class="retired" data-retired-list>
-    <summary><Archive size={20} aria-hidden="true" /><span>{tn(bikes.length, '{n} retired bike', '{n} retired bikes')}</span></summary>
+    <KlappZeile><Archive size={20} aria-hidden="true" /><span>{tn(bikes.length, '{n} retired bike', '{n} retired bikes')}</span></KlappZeile>
     <p class="note">{t('Their trips, km and services stay and still count in your reviews. They are not offered when you choose a bike.')}</p>
     <ul>
       {#each bikes as b (b.id)}
@@ -33,15 +34,6 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--paper);
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap-m);
-    padding: 0 14px;
-    cursor: pointer;
-    font-weight: 600;
   }
   .note {
     margin: 0;

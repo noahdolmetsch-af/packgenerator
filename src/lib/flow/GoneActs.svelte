@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Noah 20.10.2026 «3a»: the activities deleted with «Keep the history» (setting flow.goneActs, flowdb
    * removeAct). Each one can come back with all its ticks («Restore») or go for good with its history
@@ -52,7 +53,7 @@
 
 {#if gone.length}
   <details class="card gone" data-gone-acts>
-    <summary><b>{t('Deleted, history kept')}</b><small class="num">{gone.length}</small></summary>
+    <KlappZeile><b>{t('Deleted, history kept')}</b><small class="num">{gone.length}</small></KlappZeile>
     <ul>
       {#each gone as a (a.id)}
         <li data-gone={a.id}>
@@ -76,17 +77,6 @@
 <style>
   .gone {
     padding: 0 16px;
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: var(--tap-m);
-    cursor: pointer;
-  }
-  summary small {
-    color: var(--ink-3);
   }
   ul {
     list-style: none;

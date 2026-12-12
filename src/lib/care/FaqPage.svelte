@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Velo-FAQ» (Noah 19.10.2026): Bikes › Care › «Bike FAQ» (#/bikes?tab=care&view=faq).
    * The question of the day on top (another one with a tap), a search over questions and answers, the
@@ -111,7 +112,7 @@
       <h2 id={`fq-${tp.key}`}>{t(tp.name)}</h2>
       {#each tp.list as f (f.key)}
         <details class="fold" data-faq={f.key}>
-          <summary>{t(f.q)}</summary>
+          <KlappZeile>{t(f.q)}</KlappZeile>
           <div class="ans">
             <p>{t(f.a)}</p>
             <p class="wink"><Smile size={16} aria-hidden="true" /><span>{t(f.wink)}</span></p>
@@ -133,7 +134,7 @@
           <li data-sort-id={r.id} data-faq-own={r.id}>
             <SortGrip name={r.q} onstep={(dir) => move(i, i + dir)} />
             <details class="fold grow">
-              <summary>{r.q}</summary>
+              <KlappZeile>{r.q}</KlappZeile>
               <div class="ans"><p>{r.a || t('No answer yet.')}</p></div>
             </details>
             <SortArrows name={r.q} {i} n={ownFound.length} onstep={(dir) => move(i, i + dir)} />
@@ -222,14 +223,6 @@
   .fold {
     border-top: 1px solid var(--line);
     min-width: 0;
-  }
-  .fold summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap-m);
-    cursor: pointer;
-    font-weight: 500;
-    overflow-wrap: break-word;
   }
   .ans {
     padding: 0 0 12px;

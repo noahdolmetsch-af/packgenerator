@@ -3,7 +3,7 @@ export default {
   title: 'Service done: enter the workshop visit',
   lead: 'Tick «Bike service in the shop» in the bike countdown and the app offers to enter the workshop visit.',
   points: [
-    { text: 'After you tick «Bike service in the shop» the countdown offers «Enter the workshop visit»; nothing is written until you save it', go: { href: '#/racecheck', steps: [{ sel: '[data-race-countdown]' }] } },
+    { text: 'After you tick «Bike service in the shop» the countdown offers «Enter the workshop visit»; nothing is written until you save it', go: { href: '#/racecheck', where: 'Plan races in detail › a race: the bike countdown, under the list of steps.' } },
   ],
   small: [],
   test: [
@@ -14,6 +14,7 @@ export default {
   since: [],
   ohneBild: 'The offer shows only after a tick on the race page; see the pictures of the pull request (390 and 1440 wide).',
   de: {
+    'Plan races in detail › a race: the bike countdown, under the list of steps.': 'Rennen detailliert planen › ein Rennen: der Velo-Countdown, unter der Liste der Schritte.',
     'Service done: enter the workshop visit': 'Service gemacht: Werkstattbesuch eintragen',
     'Tick «Bike service in the shop» in the bike countdown and the app offers to enter the workshop visit.': 'Hake im Velo-Countdown «Service in der Werkstatt» ab, dann bietet die App an, den Werkstattbesuch einzutragen.',
     'After you tick «Bike service in the shop» the countdown offers «Enter the workshop visit»; nothing is written until you save it': 'Nach dem Haken bei «Service in der Werkstatt» bietet der Countdown «Werkstattbesuch eintragen» an; es wird nichts geschrieben, bis du es speicherst',

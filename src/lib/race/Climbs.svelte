@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * Paket U2 «Anstiege» (#/race/<id>/climbs; Noah 19.10.2026 «eine eigene Seite, wo jeder der 30 Anstiege
    * einzeln detailliert mit seiner Neigung angeschaut und analysiert werden kann», «2a»). Two boxes:
@@ -191,7 +192,7 @@
         </div>
       </div>
       <details class="cl-how">
-        <summary>{t('How to read this')}</summary>
+        <KlappZeile>{t('How to read this')}</KlappZeile>
         <p>{t('Difficulty: metres up × metres up ÷ (length in metres × 10), plus 1 point for every 1000 m the top lies above 1000 m. It is built like the FIETS index of a Dutch cycling magazine.')}</p>
         <p>{t('Under 2 easy, 2–4 moderate, 4–7 hard, 7–11 very hard, from 11 extreme.')}</p>
         <p>{t('A climb: at least the minimum up, and never more than 40 m down on the way.')}</p>
@@ -365,13 +366,6 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
     line-height: var(--lh);
-  }
-  .cl-how summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
-    cursor: pointer;
   }
   .cl-how p {
     margin: 0 0 4px;

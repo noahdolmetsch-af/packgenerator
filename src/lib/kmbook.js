@@ -130,6 +130,8 @@ export function makeEntry(fields, now = new Date()) {
     inclusive: !!fields.inclusive,
     span: fields.span ?? null,
     tripId: fields.tripId ?? null,
+    // «App reagiert auf jeden Haken» (Noah 10.12.2026 «1-7 alle umsetzen»): the tick of Heute this ride was typed for (Geschafft › «Welches Velo, wie viele km?»)
+    ...(fields.tickId ? { tickId: fields.tickId } : {}),
     at: fields.at ?? now.toISOString(),
   };
 }

@@ -33,6 +33,7 @@
   import { stravaName } from '../stravanames.js';
   import { zeileFuerRow } from '../rueckmeldung/zeile.js';
   import { ops } from '../bedienung.svelte.js'; // the switch «Sentences about your numbers»
+  import { loadSeen, markSeen } from '../rueckmeldung/neudb.js'; // «Neu für dich»: what this device announced already
   import { zieleQuery } from '../ziele/daten.svelte.js';
   import { itemsOf } from '../ziele/quellen.js';
   import { letzte, before, tilesOf } from './letzte.js';
@@ -103,7 +104,12 @@
     prev ? t('Last time ({when}): {what}', { when: dayWhen(prev.day, '', today), what: [rideTimeS(prev.movingS), prev.km ? `${num(prev.km)} km` : '', prev.hrAvg ? `Ø ${prev.hrAvg}` : ''].filter(Boolean).join(' · ') }) : '',
   );
 
-  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName, items, today, rows, saetze: ops.saetze }) : null);
+  const seenQ = liveQuery(() => loadSeen(db));
+  const rm = $derived(card && r && $logQ ? zeileFuerRow({ row: r, log: $logQ, acts: $actsQ ?? [], nameOf: actName, items, today, rows, saetze: ops.saetze, seen: $seenQ }) : null);
+  // «Neu für dich» (Noah «5a»): the first time the line is shown, this device remembers it (meta, not in the backup); it stays for this activity and is gone for the next
+  $effect(() => {
+    if (rm?.kind === 'neu' && rm.neuId && $seenQ && $seenQ[rm.neuId] == null) markSeen(db, rm.neuId, rm.rowId);
+  });
 
   const href = $derived(r ? hrefOfRow(r) : '#/flow/training?view=list');
   const mainLabel = $derived(isTick ? t('See it|la') : isWatch ? t('Heart rate and zones') : t('All evaluations'));

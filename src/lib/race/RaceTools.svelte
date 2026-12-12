@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Werkzeug passend zum Velo» (Noah 27.10.2026, idea 7 of the ultra analysis): on the page «Rennen
    * detailliert planen», the tools and spares for this race, made from the race's bike (tools-lib.js) and
@@ -52,7 +53,7 @@
     </ul>
   {/if}
   <details class="tl-more">
-    <summary data-tools-edit>{t('Change the list')}</summary>
+    <KlappZeile data-tools-edit>{t('Change the list')}</KlappZeile>
     <EditList {rows} onchange={save} label={t('Tool or spare')} addLabel={t('Add')} placeholder={t('e.g. Spoke key')} name={t('Tool or spare')} testid="tools" blank={{ why: '', done: false }} />
     <button type="button" class="btn sm" onclick={again} data-tools-again><RotateCcw size={16} aria-hidden="true" />{t('Suggestions for the bike again')}</button>
   </details>
@@ -129,12 +130,5 @@
   .tl-more {
     display: grid;
     gap: 8px;
-  }
-  .tl-more summary {
-    cursor: pointer;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    font-weight: 600;
   }
 </style>

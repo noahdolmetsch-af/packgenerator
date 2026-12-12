@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { uiZoom } from '../uizoom.js'; // «Grösse»: the header box in the page's own pixels
   import { UNDO_MS } from '../ui/undo.js';
   /**
@@ -421,7 +422,8 @@
     if (e.key === 'Enter' && exact) go({ ...exact, kind: 'page' });
     else if (e.key === 'Enter' && says) doSays();
     else if (e.key === 'Enter' && cmds.length) run(cmds[0]);
-    else if (e.key === 'Enter' && rowCount) enterRow();
+    // «Enter öffnet auch eine einzelne Funktion» (Noah «jetzt» 11.12.2026, Navigationstest N-2): when the only hit is a function, the rows are empty but Enter still opens it
+    else if (e.key === 'Enter' && (rowCount || (feats.length && (inAll || filter === 'pages')))) enterRow();
   };
 </script>
 
@@ -511,7 +513,7 @@
       {#each wishes as w (w)}<button type="button" class="rchip" onclick={() => fill(w)} data-wish={w}>{w}</button>{/each}
     </div>
     <details class="cmdfold" data-search-cmds>
-      <summary>{t('Show commands')}</summary>
+      <KlappZeile>{t('Show commands')}</KlappZeile>
       <p class="gh">{t('Try a command')}</p>
       <ul class="cmds">
         {#each tries as x (x.say)}
@@ -1016,14 +1018,6 @@
   }
   .say {
     font-family: var(--font-mono, ui-monospace, monospace);
-  }
-  .cmdfold > summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    cursor: pointer;
   }
   .notright {
     margin: 8px 0 0;
