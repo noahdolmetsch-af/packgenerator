@@ -48,13 +48,13 @@
 <div class="wb" data-week-bar>
   {#if part !== 'row'}
   <div class="nav">
-    <button type="button" class="ib" aria-label={t('Week before')} onclick={onprev}><ChevronLeft size={20} aria-hidden="true" /></button>
+    <button type="button" class="btn dots" aria-label={t('Week before')} onclick={onprev}><ChevronLeft size={20} aria-hidden="true" /></button>
     {#if part === 'nav'}
       <h2 id="ws-h" class="rg hh"><b>{title}</b> <span class="num" data-week-range>{range}</span></h2>
     {:else}
       <span class="rg"><b>{title}</b> <span class="num" data-week-range>{range}</span></span>
     {/if}
-    <button type="button" class="ib" aria-label={t('Week after')} onclick={onnext}><ChevronRight size={20} aria-hidden="true" /></button>
+    <button type="button" class="btn dots" aria-label={t('Week after')} onclick={onnext}><ChevronRight size={20} aria-hidden="true" /></button>
     {#if !current}<button type="button" class="btn btn-link sm" onclick={ontoday}>{t('This week|plan')}</button>{/if}
   </div>
   {/if}
@@ -118,9 +118,6 @@
   .rg {
     flex: 0 1 auto;
     min-width: 0;
-  }
-  .nav .ib {
-    flex: none;
   }
   .hh {
     margin: 0;
