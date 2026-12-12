@@ -1,0 +1,4 @@
+# «Machbar» für morgen und das Wochenende
+
+- 12.12.2026 (Noah «1-5a» auf die fünf Ausbau-Ideen, Idee 4 «Machbar auch für Samstag»): Der Filter «Machbar» gilt für heute, morgen oder das Wochenende.
+- Selbst entschieden: Ein anderer Tag als heute hat als freie Zeit 7 Uhr bis Sonnenuntergang (`freeOn` in `src/lib/vorschlaege/passt.js`), gekürzt um Termine aus dem Kalender und aus Mein Tag; die Form des Tages (Ruhe, leicht, normal) gibt es nur für heute und zählt für andere Tage nicht. Das Wochenende heisst Samstag und Sonntag (an einem Sonntag nur der Sonntag, `datesOfChoice` in `src/lib/vorschlaege/wetter.js`); es reicht, wenn einer der Tage passt. Die drei Knöpfe schliessen sich aus. Ohne Wohnort (kein Wetter, keine freie Zeit) bleiben alle Touren, wie bei «Heute machbar». Kein neuer Datenstrom, nichts wird gespeichert; der Knopf startet immer aus.
