@@ -11,7 +11,7 @@ Auftrag: Noah «3 4 jetzt» (12.12.2026, Fund F-07 des täglichen Tests; Thread 
 
 ## Selbst entschieden
 - Die Pfeile nehmen die bestehende Form `btn dots` (runder Icon-Knopf), keine neue Form.
-- **F-06 «Pin-Knöpfe mehrfach» habe ich nur gemessen, nicht geändert:** Alle 244 Pins der 215 Seiten sind gleich gross (26 px, Tippfläche 44 px). 202 Seiten haben genau einen Pin, nur 13 haben zwei (ein Pin für die Seite und einer für eine Funktion der Seite, so gewollt: «Quick Links»). Wo der Pin steht, richtet sich nach freiem Platz, damit er keinen Text überdeckt. Ich sehe keinen Fehler; ein anderer Ort für die Pins wäre ein Umbau der Seitenköpfe.
+- **F-06 «Pin-Knöpfe mehrfach» habe ich nur gemessen, nicht geändert:** Alle Pins sind gleich gross (26 px, Tippfläche 44 px). Von 215 Seiten haben die meisten einen Pin, 13 haben zwei (ein Pin für die Seite und einer für eine Funktion der Seite, so gewollt: «Quick Links»). Wo der Pin steht, richtet sich nach freiem Platz, damit er keinen Text überdeckt. Ich sehe keinen Fehler; ein anderer Ort für die Pins wäre ein Umbau der Seitenköpfe.
 - Selbsterklärend, nicht überladen, nicht schlechter: nichts Neues auf der Seite, nur die Form von drei Knöpfen.
 
 ## Entscheide (eigene Datei `docs/decisions/knopf-formen-woche.md`)
