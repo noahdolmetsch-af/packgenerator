@@ -23,6 +23,7 @@
   import WochenPensum from '../lib/flow/WochenPensum.svelte';
   import CardFold, { openCardsForVisit } from '../lib/ui/CardFold.svelte'; // every card after the first is one line until it is opened (Fund F-14, 01.12.2026)
   import QuickLinks from '../lib/ui/QuickLinks.svelte'; // the jump bar under the title (Noah 30.11.2026 «5b»)
+  import WocheLeer from '../lib/flow/WocheLeer.svelte'; // «Ein leerer Zustand statt fünf» (Noah «1b 2a 3b» 12.12.2026): one calm card while nothing at all is recorded
   import UhrLang from '../lib/flow/UhrLang.svelte'; // a recording of the watch that is too long to be real (Noah 30.11.2026 «1a»)
   import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
   import BarChart from '../lib/charts/BarChart.svelte';
@@ -115,6 +116,8 @@
   const d = $derived($q);
   const units = $derived(d ? training(einheiten({ log: moveLog(d.log, d.acts), activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
 
+  /* nothing ticked and nothing recorded at all: ONE calm card instead of the same hint under five cards (your day, what stands out, day total, week volume, report) */
+  const leerGanz = $derived(!!d && units.length === 0 && !d.activities.length);
   const mode = $derived(period.mode);
   const win = $derived(windowOf(rangeOf(period, today), units, today));
   const inWin = $derived(units.filter((u) => u.day >= win.from && u.day <= win.to));
@@ -203,12 +206,14 @@
   <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
   <QuickLinks sticky label={t('On this page')} links={[
     { key: 'week', jump: '[data-wochenrueckblick]', label: t('This week') },
-    { key: 'day', jump: '[data-tagwoche]', card: 'wo:mehr', label: t('Your day and your week') },
+    ...(leerGanz ? [] : [{ key: 'day', jump: '[data-tagwoche]', card: 'wo:mehr', label: t('Your day and your week') }]),
     { key: 'ticks', jump: '[data-haken-verlauf]', card: ['wo:mehr', 'wo:verlauf'], label: t('Tick history') },
-    { key: 'stands', jump: '[data-haken-hinweise]', card: ['wo:mehr', 'wo:hinweise'], label: t('What stands out') },
-    { key: 'daytotal', jump: '[data-tagestotal]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Day total') },
-    { key: 'weekvolume', jump: '[data-wochenpensum]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Week volume') },
-    { key: 'report', jump: '[data-woche-report]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Report|jump') },
+    ...(leerGanz ? [] : [
+      { key: 'stands', jump: '[data-haken-hinweise]', card: ['wo:mehr', 'wo:hinweise'], label: t('What stands out') },
+      { key: 'daytotal', jump: '[data-tagestotal]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Day total') },
+      { key: 'weekvolume', jump: '[data-wochenpensum]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Week volume') },
+      { key: 'report', jump: '[data-woche-report]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Report|jump') },
+    ]),
   ]} />
 
   <!-- ONE period switch under the title (Noah 05.12.2026 «3a»); «This week» with the five numbers stands first, everything else sits behind «More on it» -->
@@ -222,20 +227,23 @@
       {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} /><UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />{/if}{/snippet}
       {#snippet after()}
           {#if d}
-            <TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />
+            {#if leerGanz}<WocheLeer />{:else}<TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />{/if}
             <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} keep>
               <HakenZeitraum />
               <HakenVerlauf acts={d.acts} log={d.log} {today} />
             </CardFold>
-            <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
-              <HakenHinweise acts={d.acts} log={d.log} {today} />
-            </CardFold>
+            {#if !leerGanz}
+              <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
+                <HakenHinweise acts={d.acts} log={d.log} {today} />
+              </CardFold>
+            {/if}
             <CardFold id="wo:gefuehl" label={t('How you felt')} hint={t('Battery, mood and satisfaction from your answers')} keep>
               <WocheGefuehl {win} before={before} {today} />
             </CardFold>
             <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
           {/if}
 
+          {#if !leerGanz}
           <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} keep>
             {#if d}
               <TagesTotal {units} {today} />
@@ -300,6 +308,7 @@
             {/if}
           {/if}
           </CardFold>
+          {/if}
       {/snippet}
     </m.default>
   {:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
