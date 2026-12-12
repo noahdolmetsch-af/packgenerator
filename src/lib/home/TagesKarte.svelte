@@ -16,6 +16,7 @@
    */
   import { Sunrise, Sun, Sunset, Moon, Zap, Backpack, Bike, Gauge, Wrench, ChartColumn, CloudSun, Target, Check, ChevronRight, Shirt } from '@lucide/svelte';
   import RoundTile from './RoundTile.svelte';
+  import AbendRunde from './AbendRunde.svelte';
   import WearToday from './WearToday.svelte';
   import AktivTile from './AktivTile.svelte';
   import { flowQuery } from '../flow/data.svelte.js';
@@ -167,8 +168,8 @@
       </div>
     </div>
   {:else if part === 'evening'}
-    <div class="grid g4">
-      <div class="c round" data-cell="round"><RoundTile {today} size="w" /></div>
+    <div class="grid g4 ge">
+      <div class="c round" data-cell="round"><AbendRunde {today} /></div>
       <div class="c" data-cell="debrief">
         <div class="ch"><ChartColumn size={16} aria-hidden="true" />{t('Debrief')}</div>
         {#if debrief}
@@ -280,6 +281,13 @@
   }
   .grid.g4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* «Abend-Runde in der Tageskarte» (Noah «1-5a» 11.12.2026): the evening round needs room for its five answers, so its cell is two wide */
+  .grid.g4.ge {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .grid.ge > .c.round {
+    grid-column: span 2;
   }
   .c {
     display: flex;
@@ -473,6 +481,7 @@
   }
   @media (max-width: 1100px) {
     .grid.g4,
+    .grid.g4.ge,
     .rd {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -497,8 +506,12 @@
     .grid.g4 {
       grid-template-columns: minmax(0, 1fr);
     }
-    .c.s2 {
+    .c.s2,
+    .grid.ge > .c.round {
       grid-column: auto;
+    }
+    .grid.g4.ge {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
