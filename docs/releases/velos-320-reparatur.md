@@ -22,3 +22,7 @@ Auftrag: Noah «jetzt» (12.12.2026, Funde des täglichen Tests vom 12.12.; Thre
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Handy oder Browserfenster auf 320 px schmal: Velos › Pflege öffnen, bei «Jetzt fällig» sind «Ersetzen», «Erledigt» und «…» ganz sichtbar.
 2. Velos › Material › «Werte erfassen» öffnen: Die Seite lässt sich nicht nach links und rechts schieben.
+
+## Nachtrag: Wortbruch-Wächter
+
+Die Seitenlayout-Prüfung (`guard.spec.js`, Gruppe 3) meldete nach der ersten Fassung zwei abgebrochene Wörter («Rahmengrösse», «Sattelüberhöhung») bei 320 px, weil die Karte jetzt so breit bleibt wie die Seite. Darum sind die Eingabefelder bei sehr schmalen Handys (bis 340 px) etwas schmaler und die Karte etwas enger gepolstert, damit die Beschriftung ihr längstes Wort ganz zeigt. Die Prüfung blieb unverändert.

@@ -337,14 +337,37 @@
     font-size: var(--fs-small);
   }
   @media (max-width: 380px) {
+    .row {
+      gap: 8px;
+    }
     .box {
-      width: 88px;
+      width: 76px;
+      padding: 0 8px;
     }
     .box.txt {
-      width: 128px;
+      width: 108px;
     }
     .u {
-      width: 34px;
+      width: 30px;
+    }
+  }
+  /* 320 px: the label column must still hold the longest word («Sattelüberhöhung») without breaking it */
+  @media (max-width: 340px) {
+    .grp {
+      padding: 14px 12px 6px;
+    }
+    .box {
+      width: 68px;
+      padding: 0 6px;
+    }
+    .box.txt {
+      width: 96px;
+    }
+    .u {
+      width: 26px;
+    }
+    .in {
+      gap: 4px;
     }
   }
   .add {
