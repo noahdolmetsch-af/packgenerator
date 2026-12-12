@@ -26,6 +26,7 @@
   import LinkRow from '../lib/ui/LinkRow.svelte';
   import Help from '../lib/ui/Help.svelte';
   import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
+  import { tasteOf, tasteMatch } from '../lib/vorschlaege/geschmack.js';
   import MoreActions from '../lib/ui/MoreActions.svelte';
   import ShowMore from '../lib/ui/ShowMore.svelte';
   import MainBar from '../lib/ui/MainBar.svelte';
@@ -246,6 +247,15 @@
   const evQ = liveQuery(() => db.gEvents.where('day').aboveOrEqual(today).limit(300).toArray().catch(() => []));
   const bikesQ = liveQuery(() => db.bikes.toArray().catch(() => []));
   const tripsQ = liveQuery(() => db.trips.toArray().catch(() => []));
+  const debriefsQ = liveQuery(() => db.debriefs.toArray().catch(() => []));
+  // «Your taste» (Noah 12.12.2026 «1a»): what pleased you in the debrief of earlier tours; null while too few tours say it
+  const taste = $derived(tours ? tasteOf({ debriefs: $debriefsQ ?? [], trips: $tripsQ ?? [], tours }) : null);
+  const tasteText = (m) => {
+    const km = taste?.km ? t('{from} to {to} km', { from: num(taste.km.from), to: num(taste.km.to) }) : '';
+    if (m.km && m.trail) return t('Because single trail and {km} pleased you', { km });
+    if (m.trail) return t('Because single trail pleased you');
+    return t('Because tours of {km} pleased you', { km });
+  };
   let core = $state(null);
   let coreKey = '';
   $effect(() => {
@@ -337,7 +347,7 @@
   const shownRaw = $derived(tours ? (onlySaved ? byWindow(savedTours(tours, saved, hidden), wx, today) : filterTours(tours, { regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, hidden, pace, ok: okFn })) : []);
   const byWeather = $derived(flt.wday && wx ? sortByWeather(shownRaw, wx, flt.wday, today) : shownRaw);
   const byNeu = $derived(flt.neu === 'sort' && shareMap ? neuSort(byWeather, (x) => shareMap.get(x.id) ?? null) : byWeather);
-  const shown = $derived(sortKey === 'default' ? byNeu : sortTours(byNeu, sortKey, { home, mode: flt.mode, pace, win, level, shareOf: (x) => shareMap?.get(x.id) ?? null }));
+  const shown = $derived(sortKey === 'default' ? byNeu : sortTours(byNeu, sortKey, { taste, home, mode: flt.mode, pace, win, level, shareOf: (x) => shareMap?.get(x.id) ?? null }));
   const split = $derived(splitNow(shown, month));
   // the ring around each dot of the map: the traffic light of the chosen day (today when none is chosen)
   const lightVerdicts = $derived(wx && tours ? Object.fromEntries(shown.map((x) => [x.id, verdictFor(x, wx, flt.wday ?? 'today', today)]).filter((e) => e[1])) : {});
@@ -945,7 +955,7 @@
         <span class="hint num" data-vs-count>{t('{n} tours', { n: shown.length })}</span>
         <label class="sortl"><span>{t('Sort by')}</span>
           <select class="vs-sortsel" data-vs-sort value={sortKey} onchange={(e) => setSort(e.currentTarget.value)}>
-            {#each SORTS as k (k)}<option value={k} selected={sortKey === k}>{t(SORT_NAME[k])}</option>{/each}
+            {#each SORTS.filter((k) => k !== 'taste' || taste || sortKey === 'taste') as k (k)}<option value={k} selected={sortKey === k}>{t(SORT_NAME[k])}</option>{/each}
           </select>
         </label>
       </div>
@@ -1060,6 +1070,7 @@
       {/if}
       {#if onlySaved && wx}{@const win10 = windowOf(tour, wx, today)}<span class="why" class:bad={!win10} data-vs-saved-window><CalendarPlus size={14} aria-hidden="true" />{win10 ? t('Best window: {day} ({word})', { day: win10.date === today ? t('Today|tour') : dateText(win10.date), word: wxWord(win10) }) : t('No good day in the next ten days.')}</span>{:else if !onlySaved && isSaved(tour)}<span class="why" data-vs-saved-mark><Star size={14} aria-hidden="true" />{t('Kept|vs')}</span>{/if}
       {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][1])}{/if}</span>{/if}
+      {#if taste}{@const tm = tasteMatch(tour, taste)}{#if tm.score}<span class="why" data-vs-taste><Sparkles size={14} aria-hidden="true" />{tasteText(tm)}</span>{/if}{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}
       {#if newCanton}<span class="why" data-vs-card-canton><MapPin size={14} aria-hidden="true" />{t('A new canton for you: {name}.', { name: regionName(tour.region) })}</span>{/if}
