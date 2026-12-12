@@ -14,7 +14,7 @@ export default {
   "Dictation runs until you tap stop. A question in a note gets the app's answer from your data.": 'Das Diktat läuft, bis du Stopp tippst. Auf eine Frage in einer Notiz antwortet die App aus deinen Daten.',
   'Speech model': 'Sprachmodell',
   'Browser (Google)': 'Browser (Google)',
-  'Fast, no download. Needs internet; the sound goes to Google.': 'Schnell, ohne Download. Braucht Internet; der Ton geht an Google.',
+  'Fast, no download. Needs internet; the sound goes to Google.': 'Schnell, ohne Herunterladen. Braucht Internet; der Ton geht an Google.',
   'On this device (Whisper)': 'Im Gerät (Whisper)',
   'Private and offline. The first time it loads about 80 MB; slower on a phone. The text comes after you stop.': 'Privat und offline. Lädt beim ersten Mal etwa 80 MB; auf dem Handy langsamer. Der Text kommt nach dem Stopp.',
   'This browser has no speech recognition of its own: choose «On this device».': 'Dieser Browser hat keine eigene Spracherkennung: Wähle «Im Gerät».',
