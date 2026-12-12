@@ -12,7 +12,7 @@
  *   why [{ id, text }], countries [code] | null, stomach [{ id, food, h, verdict, day }], goalEvery (km),
  *   goalsDone [key], badWeather [{ id, when, then }], food [iso], contacts [{ id, at, stage, parts, setup }],
  *   postCheck [{ id, text }] | null, postDone [id], bagC (comfort limit °C), lampH (hours of light),
- *   dryKm (km without water that is too long), currentKm, mode (race mode on).
+ *   dryKm (km without water that is too long), currentKm, mode (race mode on), ridden ('YYYY-MM-DD' the day «Race ridden» was ticked | null, ridden.js).
  * Pure functions, tested in tests/race.test.js. Labels are English keys for t().
  */
 import { distKm } from '../route.js';
