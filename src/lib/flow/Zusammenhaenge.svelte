@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): the night after sauna, meditation and the like against the other nights (deep sleep), and the
    * felt sleep against the watch. From 20 times on a line says what it found with how sure it is; before that it says only how far it is (a thin bar, «6 of 20 times»). «So gerechnet» opens the arithmetic. Observation only: going together is not a cause. The rules are pure and tested
@@ -53,7 +54,7 @@
       {/if}
     </ul>
     <details class="how" data-zh-how>
-      <summary>{t('How it is counted')}</summary>
+      <KlappZeile>{t('How it is counted')}</KlappZeile>
       <p>{t('The night after the ritual against all other nights of the last twelve months (only nights the watch measured). How sure comes from the size of the difference against how much the nights vary: from {a} «probably», from {b} «quite sure». A line speaks from {n} times on; before that it only counts.', { a: num(T_PROBABLY), b: num(T_CLEARLY), n: MIN_TIMES })}</p>
     </details>
     <p class="cap">{t('Going together is not a cause. Only a look back, nothing is rated.')}</p>
@@ -101,11 +102,6 @@
     display: block;
     color: var(--ink-3);
     font-size: var(--fs-small);
-  }
-  .how summary {
-    cursor: pointer;
-    font-size: var(--fs-small);
-    color: var(--ink-2);
   }
   .how p,
   .cap {

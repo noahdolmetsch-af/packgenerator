@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Assistent» (Noah 15.10.2026 «1 beides 2a und b 3 a und b», thread «Claude in der App»): #/assistent.
    * Two parts: «Frag die App» (a question, the app answers from your data) and «Hilf mir planen»
@@ -173,7 +174,7 @@
     </section>
     <!-- Noah 15.10.2026 «ich möchte diese info im front end ersichtlich machen»: the three ways it answers -->
     <details class="card as-card as-how" data-as="how">
-      <summary>{t('How the assistant answers')}</summary>
+      <KlappZeile>{t('How the assistant answers')}</KlappZeile>
       <dl>
         <dt>{t('1 · The app itself')} <span class="as-tag">{t('free, always there')}</span></dt>
         <dd>{t('It knows set questions and works out the answer from your data: km of a period, what is due on your bikes, what is still to pack, your next and last trip, the weight of an item, your learnings. Each answer has a link to the right place. Nothing leaves your device.')}</dd>
@@ -323,12 +324,6 @@
   }
   .as-how {
     margin-top: var(--sp-3);
-  }
-  .as-how summary {
-    cursor: pointer;
-    font-weight: 600;
-    /* Klick-Rundgang 2: a 44 px tap height */
-    padding-block: 10px;
   }
   .as-how dl {
     margin: var(--sp-2) 0 0;
