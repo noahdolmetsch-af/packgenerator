@@ -2,7 +2,7 @@
 // Klappzeilen-Wächter (Thread «Guss», better-interface-Fund B-01 vom 07.12.2026, Noah «Freigeben»): ein Roboter öffnet jede Adresse der App-Karte
 // (docs/app-stand.md) mit den erfundenen Daten, auf Handy und Computer, und prüft, dass jede zugeklappte Zeile (`details > summary`) ein sichtbares
 // Zeichen hat, dass dahinter etwas liegt: den Pfeil der Zeile `KlappZeile` (src/lib/ui/KlappZeile.svelte, wie «Gut zu wissen» auf Heute), einen eigenen
-// Pfeil im Inhalt (ein Symbol) oder die Pfeil-Marke des Browsers. Knöpfe in Form einer Zeile (`.btn`) und reine Symbole mit Namen zählen nicht.
+// Pfeil im Inhalt (ein Symbol). Die kleine Pfeil-Marke des Browsers zählt seit dem Navigationstest vom 12.12.2026 nicht mehr (sie steht links, ist klein und sieht anders aus als alle anderen). Knöpfe in Form einer Zeile (`.btn`) und reine Symbole mit Namen zählen nicht.
 // Die Liste unten hält, was heute noch offen ist, mit Grund. Sie wird nur kürzer: eine NEUE Zeile ohne Pfeil macht den Test sofort rot, eine behobene
 // meldet sich nur als Hinweis. Wer eine Seite behebt, streicht ihre Zeile.
 import { test, expect } from './clock.js';
@@ -28,11 +28,9 @@ const messen = (page) =>
       if (!vis(s)) continue;
       if (s.classList.contains('btn') || s.hasAttribute('aria-label')) continue; // ein Knopf in Zeilenform oder ein Symbol mit Namen
       alle++;
-      const cs = getComputedStyle(s);
-      const marke = cs.display === 'list-item' && cs.listStyleType !== 'none';
       const symbol = !!s.querySelector('svg');
       const fuer = has(getComputedStyle(s, '::before').content) || has(getComputedStyle(s, '::after').content);
-      if (!marke && !symbol && !fuer) out.push((s.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 50));
+      if (!symbol && !fuer) out.push((s.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 50));
     }
     return { alle, ohne: out };
   });

@@ -27,4 +27,6 @@ const path = (h) => String(h ?? '').split('?')[0];
 /** The old names of the page at an address, as one string of words for the search ('' when it has none). */
 /** The old names of a page as a list (to find the one that equals the search exactly). */
 export const altList = (href) => ALTE_NAMEN.filter((e) => path(e.href) === path(href)).flatMap((e) => e.alt);
+/** The present name(s) of a renamed page: typing it names the page exactly (N-6: «Stand» is the first page of Auswerten, whose row is called «Auswerten»). */
+export const neuList = (href) => ALTE_NAMEN.filter((e) => path(e.href) === path(href)).map((e) => e.neu);
 export const altWords = (href) => ALTE_NAMEN.filter((e) => path(e.href) === path(href)).flatMap((e) => e.alt).join(' ');

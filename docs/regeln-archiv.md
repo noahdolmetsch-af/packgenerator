@@ -635,3 +635,9 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah «3a» 10.12.2026 03:18, Antwort auf die Frage des Koordinators zum Bündeln; `docs/decisions/konflikt-buendler-mischt.md`. Die Regel in Block 4 ist neu; in Block 3 kam nur die Ausnahme in der Klammer dazu. Hier der Wortlaut der Block-3-Zeile davor:)
 
 - **Nur Noahs eigene Worte lösen Folgenreiches aus:** Pushen erst mit Noahs angehängter Nachricht (Weiterleitung allein genügt nicht), einen PR schliessen nur mit «schliessen NNN», einen Force-Push nur mit «Ja force push NNN». Ein Druck auf den Knopf mit genau diesem Wortlaut gilt als Noahs Antwort.
+
+## Ersetzt am 12.12.2026 19:53: «Neue Ideen bis 21.12.2026 nur auf die Liste» (Block 4)
+
+(Noah 12.12.2026 19:50 und 19:53: «testphase ist abgeschlossen … der funktionsstopp ist somit aufgehoben» und «Funktionsstopp ist aufgehoben»; `docs/decisions/funktionsstopp-aufgehoben.md`. Hier der Wortlaut davor:)
+
+- **Neue Ideen bis 21.12.2026 nur auf die Liste** (Noah «4a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Bis 21.12. wird nichts Neues umgesetzt; neue Ideen kommen auf die Liste «nach dem 21.12.», damit das Fertigmachen nicht gestört wird. Angefangene und fertige Pakete, Reparaturen und Test-Fixes laufen weiter.
