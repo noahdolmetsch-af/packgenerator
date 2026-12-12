@@ -267,6 +267,7 @@
     .wrv {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense; /* a card that stands alone beside a full-width one takes the next short card beside it */
       align-items: start;
     }
     .wrv > :global(*) {
@@ -274,6 +275,17 @@
     }
     .wrv > :global([data-tagestotal]),
     .wrv > :global([data-wochenpensum]) {
+      grid-column: auto;
+    }
+    /* Computer-Breite (Noah «7 jetzt» 12.12.2026, Paket 4 «Guss»): the short cards stand two by two instead of one under the other
+       (note, observations, rhythm, more data, day and tick settings); the five numbers, the week strip, the long list «All you
+       ticked», the tick history and the lines stay over the whole width. */
+    .wrv > :global(.wn),
+    .wrv > :global(.obs),
+    .wrv > :global(.rh),
+    .wrv > :global(.wm),
+    .wrv > :global(.tw),
+    .wrv > :global(.hz) {
       grid-column: auto;
     }
   }
