@@ -7,10 +7,17 @@ import { PLACE_TABS, ALL_PLACES, pageOf, placeOf } from '../nav.js';
 
 export function mapPages() {
   const out = [];
-  const seen = new Set();
+  const byHref = new Map();
+  // a tab or chip that leads to the SAME address as an earlier row is no row of its own, but its name is another name of that page (`also`):
+  // «Stand» is the first tab of Auswerten, its row is «Auswerten» (Navigationstest 12.12.2026, N-6)
   const add = (row) => {
-    if (!row.href || seen.has(row.href)) return;
-    seen.add(row.href);
+    if (!row.href) return;
+    const old = byHref.get(row.href);
+    if (old) {
+      if (row.label && row.label !== old.label) (old.also ??= []).includes(row.label) || old.also.push(row.label);
+      return;
+    }
+    byHref.set(row.href, row);
     out.push(row);
   };
   for (const p of ALL_PLACES) {

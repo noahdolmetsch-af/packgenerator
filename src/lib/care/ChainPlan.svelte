@@ -1,4 +1,5 @@
 <script>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * «Kette vorausschauend» (Noah 25.10.2026): the chain's next steps on the page «Wear», before it is too
    * late. Up to three steps (replace, before the trip, soon, measure, lube) each with its own button, and
@@ -84,7 +85,7 @@
       <p class="quiet" data-chain-open>{t('{n} rides wait in «To check». Their km count for the chain only after «Fits».', { n: num(waiting) })} <a class="lnk" href="#/bikes?tab=care&view=strava-check">{t('To check')}<ChevronRight size={14} aria-hidden="true" /></a></p>
     {/if}
     <details class="fold" data-chain-history>
-      <summary>{t('History and forecast')}</summary>
+      <KlappZeile>{t('History and forecast')}</KlappZeile>
       {#if fc?.values.length}
         <ul class="vals">
           {#each [...fc.values].reverse() as v, i (`${v.date}-${i}`)}

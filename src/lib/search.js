@@ -8,7 +8,7 @@ import { PAGE_ROWS, ACTIONS } from './nav/menu.js';
 import { MORE_KIND, moreGroups } from './suche/mehr.js';
 import { FEATURE, PULSE_CURVE, asksPulseCurve, featureHref } from './features.js';
 import { mapPages, wegText } from './nav/seiten.js';
-import { altWords, altList } from './nav/altenamen.js';
+import { altWords, altList, neuList } from './nav/altenamen.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
 /** The added words of a diary entry (eingabe/inputs.js inputWords, kept short here so search.js stays light). */
@@ -48,6 +48,8 @@ export function pageStep(r, q) {
   const whole = fold(words.join(' '));
   const name = fold(r.title);
   if (name === whole) return 0;
+  // the present name of a renamed page counts as its name too («Stand» for the row «Auswerten», «Diese Woche» for «Woche»)
+  if (r.href && neuList(r.href).some((n) => fold(n) === whole)) return 0;
   if (r.href && altList(r.href).some((a) => fold(a) === whole)) return 1;
   if (name.startsWith(whole)) return 2;
   if (words.every((w) => name.includes(fold(w)))) return 3;
@@ -66,12 +68,32 @@ export function exactPage(groups, q) {
 }
 
 /**
+ * «Der genaue Name gewinnt» (Navigationstest 12.12.2026, N-6): without an action in the way, only a page whose present name is the search (step 0)
+ * stands in front of your own things, so «Material» opens the page and not a note that mentions it.
+ */
+export function exactPageNow(groups, q) {
+  // the pages first, then the functions under «Ich» (kind setting: «Zuletzt gelöscht», «Verbindungen», «Dokumente»), N-7
+  const rows = ['page', 'setting'].flatMap((k) => groups.filter((g) => g.kind === k).flatMap((g) => g.rows));
+  return rows.find((r) => r.href && pageStep(r, q) === 0) ?? null;
+}
+
+/**
+ * N-7: the function that is named exactly like the search («Zuletzt gelöscht») is the first function and Enter opens it, not another one that only shares a word.
+ * feats: the rows of findFeatures ({ title, … }); the exact one is returned or null.
+ */
+export const exactFeature = (feats, q) => {
+  const whole = fold(norm(q).trim().split(/\s+/).join(' '));
+  return feats.find((f) => fold(f.title) === whole) ?? null;
+};
+
+/**
  * Results grouped by kind, best first: [{ kind, name, rows: [{ id, title, sub, href, tripId? }] }].
  * Empty groups are left out; fewer than 2 letters find nothing.
  */
 export function searchAll(q, { items = [], trips = [], templates = [], bikes = [], notes = [], events = [], diary = [], more = null, full = null } = {}) {
   const words = norm(q).trim().split(/\s+/).filter(Boolean);
   if (!words.length || norm(q).trim().length < 2) return [];
+  const whole = fold(words.join(' '));
   const hit = (...fields) => {
     const hay = fields.map(norm).join(' ');
     return words.every((w) => hay.includes(w));
@@ -133,8 +155,13 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
   const have = new Set(groups.page.map((r) => r.href));
   for (const m of mapPages()) {
     if (have.has(m.href)) continue;
-    if (!hit(m.label.replace(/\|[a-z]+$/, ''), t(m.label), m.tabKey ?? '', altWords(m.href))) continue;
-    groups.page.push({ id: m.id, title: t(m.label), sub: [t(m.place), m.tab ? t(m.tab) : ''].filter((x, i, a) => x && a.indexOf(x) === i && x !== t(m.label)).join(' › '), href: m.href, action: null });
+    const also = (m.also ?? []).map((l) => t(l));
+    if (!hit(m.label.replace(/\|[a-z]+$/, ''), t(m.label), m.tabKey ?? '', altWords(m.href), also.join(' '))) continue;
+    // another name of the same page, typed exactly («Stand» for the row «Auswerten»): the row shows that name, with the place under it (N-6)
+    const taken = groups.page.some((r) => fold(r.title) === whole); // a page of that very name already stands there («Heute» is the start page)
+    const named = taken ? null : also.find((a) => fold(a) === whole) ?? null;
+    const title = named && fold(t(m.label)) !== whole ? named : t(m.label);
+    groups.page.push({ id: m.id, title, sub: [t(m.place), m.tab ? t(m.tab) : ''].filter((x, i, a) => x && a.indexOf(x) === i && x !== title).join(' › '), href: m.href, action: null });
   }
   // «Das genaue Wort zuerst» (Noah «1a» 09.12.2026, Navigations-Test): among the pages the one that is NAMED like the search stands first, then the one
   // that had this name before, then names that start with it, then names that contain it; pages that only mention the word come last. Stable: the old order stays within a step.
