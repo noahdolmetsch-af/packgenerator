@@ -1,7 +1,7 @@
 // Bereich: Velos und Pflege
 // Handy 320 px (täglicher Test 12.12.2026): «Werte erfassen» schiebt nicht seitlich, und die Knöpfe in «Jetzt fällig» (Pflege) liegen ganz auf dem Bildschirm.
 // Erfundener Stand (tests/fixtures/gesamttest, test_data_gtp_), nichts verlässt den Vorschau-Server.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './clock.js';
 import { start, sideways, cutOff } from './gesamttest/lib.js';
 
 test.describe('Velos bei 320 px', () => {
