@@ -1,3 +1,4 @@
+// Bereich: Auswerten und Analyse
 // «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026): the pure rules of lib/weekband.js.
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';

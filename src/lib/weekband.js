@@ -1,8 +1,8 @@
 /**
  * «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026, Skizzen A und B, Paket 4 «Guss», Thread «App aus einem Guss umsetzen»):
  * where this week stands in YOUR usual range, and one sentence that says it. Only reading, nothing is saved, nothing is rated.
- * Pure: no database, no clock. The numbers come from the one calculation of weekcalc.js, the band shape from auswerten/normal.js (the same
- * bands as «Dein Normal»: middle half q1–q3, nearly all weeks p10–p90, the middle).
+ * Pure: no database, no clock. The numbers come from the one calculation of weekcalc.js, the band shape of auswerten/normal.js (the same
+ * bands as «Dein Normal»: middle half q1–q3, nearly all weeks p10–p90, the middle; here per week, so the rule is written out and not imported).
  *
  *   weekBands      the usual range of hours, km, Hm and sessions: the weeks before (up to BAND_WEEKS), the same days when the week still runs,
  *                  weeks marked as a break and weeks with nothing left out; fewer than BAND_MIN weeks → null (no guessing)
@@ -11,7 +11,6 @@
 import { shiftDay } from './training.js';
 import { weekCalc } from './weekcalc.js';
 import { pausesOf } from './weekrhythm.js';
-import { placeIn } from './auswerten/normal.js';
 
 /** How many weeks before count for «usual» (half a year), and how many of them must hold something before a band is shown. */
 export const BAND_WEEKS = 26;
@@ -43,8 +42,8 @@ export function weekBands(data, monday, upto = shiftDay(monday, 6)) {
   return { hours: rowOf(weeks.map((w) => w.secs)), km: rowOf(weeks.map((w) => w.km)), hm: rowOf(weeks.map((w) => w.hm)), n: rowOf(weeks.map((w) => w.n)), weeks: weeks.length };
 }
 
-/** 'below' | 'usual' | 'above' | null for one number of the five against its band (placeIn of normal.js). */
-export const placeOf = (band, value) => placeIn(band, value);
+/** 'below' (under q1) | 'usual' | 'above' (over q3) | null for one number of the five against its band: the rule of `placeIn` in auswerten/normal.js. */
+export const placeOf = (band, value) => (!band || !Number.isFinite(value) ? null : value < band.q1 ? 'below' : value > band.q3 ? 'above' : 'usual');
 
 /**
  * The sentence over the five numbers.

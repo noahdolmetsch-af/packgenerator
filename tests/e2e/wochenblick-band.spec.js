@@ -1,4 +1,4 @@
-// Bereich: Auswerten
+// Bereich: Auswerten und Analyse
 // «Üblich-Band», «Diese Woche in einem Satz» und «Ein leerer Zustand statt fünf» (Noah «1b 2a 3b» 12.12.2026, Skizzen A, B, C):
 // Auswerten › Woche, German, phone + desktop, fictional rides, the clock on Friday 9 October 2026.
 import { test, expect } from '@playwright/test';
