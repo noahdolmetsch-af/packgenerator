@@ -23,6 +23,6 @@ export default {
   'Plan the next trip': 'Nächste Tour planen',
 
   // Fahrten 1: the page is «Fahrten», uploading is the button
-  'Rides|page': 'Fahrten',
+  'Rides|page': 'Fahrt hochladen',
   'Recorded rides with pauses, planned against real and learnings. Everything stays on this device.': 'Aufgezeichnete Fahrten mit Pausen, Plan gegen echt und Erkenntnisse. Alles bleibt auf diesem Gerät.',
 };
