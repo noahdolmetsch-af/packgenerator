@@ -118,6 +118,8 @@
   });
   const small = () => (ui.sessionOpen = false);
   // «Beenden» before the time is up asks once (Noah «1a» 13.12.2026: a session ended after 6 of 20 minutes); «Ohne Ende» and a finished one do not
+  // the question opens below the clock: bring it into view so no button is cut off (rule «Nie abgeschnitten»)
+  const reveal = (node) => void node.scrollIntoView?.({ block: 'nearest' });
   let confirmEnd = $state(false);
   $effect(() => {
     if (!tm || done) confirmEnd = false;
@@ -220,7 +222,7 @@
             <button type="button" class="btn hi big" onclick={close} data-close-session>{t('Close')}</button>
           </div>
         {:else if confirmEnd}
-          <section class="surf endask" aria-labelledby="endask-h" data-end-ask>
+          <section class="surf endask" aria-labelledby="endask-h" data-end-ask use:reveal>
             <h3 id="endask-h" class="zlabel">{t('End before the time?')}</h3>
             <p>{el >= 60 ? t('Only {a} of {b} min so far. Ending saves what ran.', { a: clock(el), b: Math.round(tm.targetSec / 60) }) : t('Under a minute: ending would not save it. Only {a} of {b} min so far.', { a: clock(el), b: Math.round(tm.targetSec / 60) })}</p>
             <div class="acts">

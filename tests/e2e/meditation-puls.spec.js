@@ -68,10 +68,13 @@ test('one session: four numbers, the whole course to point at, the lowest point 
   await expect(card.locator('[data-puls-tiefster]')).toBeVisible();
   await expect(card.locator('path.ln')).toBeVisible();
   const plot = card.locator('.plot');
+  await plot.scrollIntoViewIfNeeded();
   const box = await plot.boundingBox();
-  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
+  const touch = test.info().project.name === 'phone'; // a phone has no mouse: a tap picks the point
+  const at = (f) => (touch ? plot.tap({ position: { x: box.width * f, y: box.height / 2 } }) : page.mouse.move(box.x + box.width * f, box.y + box.height / 2));
+  await at(0.5);
   await expect(card.locator('[data-letzte-wert]')).toContainText('Puls');
-  await page.mouse.move(box.x + box.width * 0.05, box.y + box.height / 2);
+  await at(0.05);
   await expect(card.locator('[data-letzte-wert]')).toContainText('Min vor dem Start');
   expect(asked).toHaveLength(0); // the pulse of this session was kept: nobody is asked
   expect(errors).toEqual([]);
@@ -113,7 +116,7 @@ test('patterns: every session with its lowest pulse, the sessions without pulse 
 });
 
 test('the log: the lowest pulse stands behind each session, the order can follow it, the menu of a row deletes with Undo', async ({ page, context }) => {
-  const { errors } = await open(page, context, '#/flow/act/meditation/log', { withPulse: [0, 1, 2] });
+  const { errors } = await open(page, context, '#/flow/act/meditation/log?view=list', { withPulse: [0, 1, 2] });
   const rows = page.locator('[data-session]');
   await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText('Tiefster Puls 54');
@@ -133,7 +136,7 @@ test('the end screen: «Diese Sitzung löschen» removes the session at once, wi
   const { errors } = await open(page, context, `#/flow/act/meditation/done/${SESS[0].id}`);
   await page.locator('[data-delete-session]').click();
   await expect(page.getByText('Sitzung gelöscht')).toBeVisible();
-  await page.goto('./#/flow/act/meditation/log');
+  await page.goto('./#/flow/act/meditation/log?view=list');
   await expect(page.locator('[data-session]')).toHaveCount(4);
   expect(errors).toEqual([]);
 });

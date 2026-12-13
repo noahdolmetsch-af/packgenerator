@@ -107,7 +107,7 @@ test('Beenden before the time can also be «Nicht speichern»: nothing is saved,
   await expect(page.locator('dialog.sess[open]')).toHaveCount(0);
   await expect(page.getByText(T('Session not saved'))).toBeVisible();
   await expect(page).not.toHaveURL(/\/done\//);
-  await page.goto('./#/flow/act/meditation/log');
+  await page.goto('./#/flow/act/meditation/log?view=list');
   await expect(page.locator('[data-session]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
