@@ -62,6 +62,7 @@ test('Tour page: link to the original, does it fit me, a stop on the way with a 
   await expect(ek.locator('[data-vs-ek-stop]').nth(0).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'unknown');
   await expect(ek.locator('[data-vs-ek-check]')).toHaveCount(2);
   // a start so early that the Gasthaus is still closed: it says so, and the summary counts it
+  await ek.locator('[data-vs-ek-when] > summary').click(); // the start is one line: the days and the time come on a tap
   await ek.locator('[data-vs-ek-time]').fill('05:00');
   await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'closed');
   await expect(ek.locator('[data-vs-ek-open-sum]')).toContainText(T('{open} open, {closed} closed when you get there.').replace('{open}', '0').replace('{closed}', '1'));
