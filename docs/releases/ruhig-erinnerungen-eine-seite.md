@@ -13,7 +13,7 @@
 ## Selbst entschieden
 - Die Seite öffnet mit **einer** offenen Zeile («Weniger App …», wie in der Skizze des Navigationstests), alle anderen geschlossen; die Teile selbst bleiben unverändert (ihre Karten mit `?open=` öffnen wie bisher).
 - Erinnerungen: keine neue Seite und keine Zusammenführung von Code, nur eine Reiterzeile über vier bestehende Seiten (Adressen und Daten bleiben, Vorschlag 6 berührt deshalb keine Daten). «Termine» liegt weiter unter Woche (Google Kalender und Aufgaben) und ist von hier einen Tipp entfernt.
-- «Weiter zu» für diese Seiten (`weiter.js`) wird nicht angefasst, solange der Navigationstest-Thread seinen PR offen hat (Vorgabe des Koordinators).
+- «Weiter zu» (`src/lib/nav/weiter.js`, nach dem Merge von Vorschlag 1 angepasst): die zehn Ruhig-Adressen teilen sich eine Zeile (→ Erinnerungen aufs Handy), und die vier Erinnerungs-Seiten verweisen nicht mehr aufeinander, weil der neue Reiter das übernimmt. Der Sackgassen-Wächter bleibt grün.
 - Prüfregel «selbsterklärend, nie überladen, nie schlechter»: Ruhig und persönlich zeigt zehn Zeilen mit Name und Satz, nichts Neues steht darüber; vier Seiten gewinnen eine Zeile, die sagt, wo man ist und was nebenan liegt.
 
 ## Entscheide (eigene Datei `docs/decisions/<name>.md`)
