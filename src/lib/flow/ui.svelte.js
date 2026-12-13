@@ -459,6 +459,18 @@ export async function endSession(atMs = null) {
   else toast(t('Under a minute: not saved'));
   return min;
 }
+/**
+ * «Nicht speichern» (Noah 13.12.2026 «1-4a»): ends the session without saving anything (it was not a real one). Only for a session that is not saved yet;
+ * a saved one is deleted from its page, the log or the end screen, with Undo.
+ */
+export function discardSession() {
+  const tm = clockState.tm;
+  if (!tm || tm.saved) return false;
+  stopClock();
+  ui.timerOpen = false;
+  toast(t('Session not saved'));
+  return true;
+}
 /** The address of a session's evaluation after the gong (B3). */
 export const doneHref = (actId, id) => `#/flow/act/${encodeURIComponent(actId)}/done/${encodeURIComponent(id)}`;
 function openDone(actId, id) {

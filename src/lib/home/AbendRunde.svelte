@@ -1,5 +1,5 @@
 <script module>
-  import { roundQuestions, fromChecks, dayOf } from '../abfragen.js';
+  import { roundQuestions, fromChecks, dayOf, configOf } from '../abfragen.js';
   import { coreFirst, SHORT } from '../abfragen/kern.js';
 
   /**
@@ -11,7 +11,9 @@
   export function eveningItems({ cfg = null, today, answers = [], checks = [], snooze = {} } = {}) {
     if (!today) return [];
     const rows = [...answers, ...fromChecks(checks)];
-    return coreFirst(roundQuestions(cfg, 'evening', today), 'evening')
+    // your own order of the evening page (Noah 13.12.2026 «2a») wins; without one the core questions come first
+    const list = roundQuestions(cfg, 'evening', today);
+    return (configOf(cfg).roundOrder.evening?.length ? list : coreFirst(list, 'evening'))
       .map((d) => d.q)
       .filter((q) => q && !q.hello)
       .map((q) => {

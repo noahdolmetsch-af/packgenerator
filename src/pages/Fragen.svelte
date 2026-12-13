@@ -7,6 +7,7 @@
    * it was counted, «Mehr dazu» opens the page of the numbers. Only to look at: never a rating, never advice on health.
    * The data and the words are shared with the assistant (FragenDaten, FrageKarte, saetze.js).
    */
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import { ChevronRight, MessageCircle, Plug } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import FragenDaten from '../lib/fragen/FragenDaten.svelte';
@@ -16,7 +17,7 @@
 
 <div class="fr" data-page="fragen" data-fragen>
   <header class="ph">
-    <h1 class="title">{t('Questions|tab')}</h1>
+    <h1 class="title"><AreaTile place="analysis" />{t('Questions|tab')}</h1>
     <p class="sub">{t('Six questions, one sentence each as the answer.')}</p>
   </header>
 

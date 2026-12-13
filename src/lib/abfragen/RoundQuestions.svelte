@@ -8,16 +8,23 @@
    * Noah 23.11.2026 «Beides»: in the morning the random question (a random one of the switched-off sample questions, the window's
    * too) always stands in the list, and a closed line «More questions» offers every other question for one answer, switched on or not.
    */
-  import { connQuery, abQuery, ensureConfig, saveAnswers, saveSnooze, saveDataCfg } from '../abdb.js';
-  import { roundQuestions, moreQuestions, allQuestions, configOf, answerRow, fromChecks, skipToday, stampOf, settingOf, dayOf, lastAnswer } from '../abfragen.js';
+  import { connQuery, abQuery, ensureConfig, saveAnswers, saveSnooze, saveDataCfg, saveConfig } from '../abdb.js';
+  import { roundQuestions, moreQuestions, allQuestions, configOf, answerRow, fromChecks, skipToday, stampOf, settingOf, dayOf, lastAnswer, setOn, deleteQuestion, moveRound, areasOf, OWN_AREA } from '../abfragen.js';
+  import { applySheet, addToPage } from './bearbeiten.js';
   import { pageRandom, neverAgain } from '../datenfragen.js';
   import { db } from '../db.js';
   import { t, tn } from '../i18n.svelte.js';
   import AnswerInput from './AnswerInput.svelte';
   import KlappZeile from '../ui/KlappZeile.svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte';
+  import SortArrows from '../ui/SortArrows.svelte';
+  import OwnSheet from './OwnSheet.svelte';
+  import { askDelete, deleteWithUndo } from '../ui/ask.js';
+  import { offerDone } from '../ui/rename.svelte.js';
+  import { Pencil, Check, Plus } from '@lucide/svelte';
   import { sourcesOf, groupsFor } from './verbindungen.js';
   import { actLabel as actName } from './words.js';
-  import { askText, areaName, everyShort } from './words.js';
+  import { askText, areaName, everyShort, qText } from './words.js';
   import './ab.css';
 
   // prefill: { qid: raw answer } found by itself (a ride, a meditation), filled in where nothing is answered today, saved like a tap
@@ -140,6 +147,38 @@
   // yesterday's answer marked quietly
   const yday = $derived(((d) => (d.setUTCDate(d.getUTCDate() - 1), d.toISOString().slice(0, 10)))(new Date(`${today}T12:00:00Z`)));
   const yesterdayOf = (qid) => lastAnswer([...(data ? fromChecks(data.checks) : []), ...(data?.answers ?? [])].filter((a) => a.day === yday), qid)?.value ?? null;
+
+  // Noah 13.12.2026 «2a» (Morgenfragen besser machen): «Bearbeiten» on the page itself: order with the arrows, ⋯ (change, hide, delete),
+  // an own question, and questions of the bank («More questions») put on the page. Everything is the same list as «Deine Fragen».
+  let editing = $state(false);
+  let ownFor = $state(undefined); // undefined: closed; null: a new one; a question: change it
+  const cfgNow = () => configOf(data?.cfg);
+  const orderIds = $derived(shown.filter((d) => !d.random).map((d) => d.q.id));
+  const stepRound = (from, to) => saveConfig(moveRound(cfgNow(), part, orderIds, from, to));
+  const roundHm = $derived(configOf(data?.cfg).rounds[part === 'evening' ? 'evening' : 'morning']);
+  async function hideQ(q) {
+    const before = cfgNow();
+    await saveConfig(setOn(before, q.id, false, stampOf()));
+    offerDone(t('«{q}» is hidden. «More questions» brings it back.', { q: qText(q) }), () => saveConfig(before));
+  }
+  async function removeQ(q) {
+    const name = qText(q);
+    const answer = await askDelete({ title: t('Delete «{q}»?', { q: name }), text: q.own ? t('Your own question goes. Its answers stay in the history.') : t('The question no longer asks. Its answers stay in the history. «Deleted questions» brings it back.') });
+    if (answer !== 'delete') return;
+    await deleteWithUndo({
+      name,
+      text: t('«{q}» deleted.', { q: name }),
+      run: async () => {
+        const before = cfgNow();
+        await saveConfig(deleteQuestion(before, q.id));
+        return before;
+      },
+      undo: (before) => saveConfig(before),
+    });
+  }
+  const sheetAreas = $derived([...areasOf(configOf(data?.cfg)).map((a) => ({ key: a.key, name: areaName(a.key, data?.cfg) })), { key: OWN_AREA, name: areaName(OWN_AREA, data?.cfg) }]);
+  const saveSheet = (x) => saveConfig(applySheet(cfgNow(), x, x.id ? allQuestions(cfgNow()).find((y) => y.id === x.id) : null));
+  const bankAdd = (d) => saveConfig(addToPage(cfgNow(), d.q, roundHm));
 </script>
 
 {#if data?.stored}
@@ -148,8 +187,15 @@
       {@const qid = `rq-${part}-${i}`}
       <div class="dq" data-q={d.q.id}>
         <div class="dqh">
-          <b id={qid}>{askText(d.q, today, data?.cfg)}</b>
+          {#if d.random}
+            <b id={qid}>{askText(d.q, today, data?.cfg)}</b>
+          {:else}
+            <ItemMenu name={qText(d.q)} button={editing} verbs={{ rename: () => (ownFor = d.q), hide: { run: () => hideQ(d.q), explain: 'Off this page, «More questions» brings it back' }, remove: () => removeQ(d.q) }}>
+              <b id={qid}>{askText(d.q, today, data?.cfg)}</b>
+            </ItemMenu>
+          {/if}
           <span class="meta">
+            {#if editing && !d.random}<SortArrows name={qText(d.q)} i={orderIds.indexOf(d.q.id)} n={orderIds.length} onstep={(dir) => stepRound(orderIds.indexOf(d.q.id), orderIds.indexOf(d.q.id) + dir)} />{/if}
             {#if d.q.own}{everyShort(settingOf(data.cfg, d.q).every)}{:else}{areaName(d.q.area, data.cfg)}{/if}
             {#if d.random}· <span data-random>{t('a random question')}</span><button type="button" class="skip" onclick={() => never(d)} data-never>{t('Never again|question')}</button>{/if}
             <button type="button" class="skip" onclick={() => skip(d)} aria-label={t('Skip «{q}»', { q: askText(d.q, today, data?.cfg) })} data-ab-skip>{t('Skip|question')}</button>
@@ -179,6 +225,7 @@
                       <span class="meta">{#if d.q.own}{everyShort(settingOf(data.cfg, d.q).every)}{/if}{#if !d.on}<span>{d.q.own ? '· ' : ''}{t('switched off|question')}</span>{/if}</span>
                     </div>
                     <AnswerInput links={linksOf(d.q.id)} hint={hintOf(d.q.id)} q={d.q} bind:value={draft[d.q.id]} bind:note={notes[d.q.id]} id="{qid}-in" label={askText(d.q, today, data?.cfg)} quick last={yesterdayOf(d.q.id)} />
+                    {#if editing && !d.on}<button type="button" class="lk" onclick={() => bankAdd(d)} data-bank-add={d.q.id}><Plus size={16} aria-hidden="true" />{t('Ask this every day on this page')}</button>{/if}
                   </div>
                 {/each}
               {/if}
@@ -187,8 +234,29 @@
         {/if}
       </div>
     {/if}
-    <a class="lk" href="#/me/abfragen" data-ab-adjust>{t('Adjust your questions')}</a>
+    {#if editing}
+      <p class="hint" data-rq-edit-hint>{t('Move a question with the arrows. The ⋯ changes, hides or deletes it. Under «More questions» you can take more questions onto this page.')}</p>
+      <button type="button" class="lk" onclick={() => (ownFor = null)} data-rq-own><Plus size={16} aria-hidden="true" />{t('Create your own question')}</button>
+    {/if}
+    <div class="rq-foot">
+      <button type="button" class="lk" aria-pressed={editing} onclick={() => (editing = !editing)} data-rq-edit>{#if editing}<Check size={16} aria-hidden="true" />{t('Done|edit')}{:else}<Pencil size={16} aria-hidden="true" />{t('Edit|questions')}{/if}</button>
+      <a class="lk" href="#/me/abfragen" data-ab-adjust>{t('Adjust your questions')}</a>
+    </div>
   </div>
+  {#if ownFor !== undefined}
+    <OwnSheet
+      question={ownFor}
+      area={ownFor ? ownFor.area : OWN_AREA}
+      every={ownFor ? settingOf(data.cfg, ownFor).every : { kind: 'daily', time: roundHm }}
+      areas={sheetAreas}
+      onsave={saveSheet}
+      ondelete={(id) => {
+        const q = allQuestions(data.cfg).find((y) => y.id === id);
+        if (q) removeQ(q);
+      }}
+      onclose={() => (ownFor = undefined)}
+    />
+  {/if}
 {/if}
 
 <style>
@@ -260,6 +328,12 @@
     gap: 12px;
     min-width: 0;
   }
+  .rq-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+  }
   .marea {
     min-width: 0;
     border-top: 1px solid var(--line);
@@ -272,7 +346,12 @@
     color: var(--ink-3);
     font-weight: 400;
   }
+  .dqh > :global(.im) {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
   .lk {
+    gap: 6px;
     align-self: flex-start;
     display: inline-flex;
     align-items: center;

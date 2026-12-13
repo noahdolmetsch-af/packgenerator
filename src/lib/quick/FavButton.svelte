@@ -96,6 +96,12 @@
       display: none;
     }
   }
+  /* the same when the app is bigger («Grösse», zoom 130 %): the top bar is narrow, the screen is not (tests/e2e/live.spec.js, zoom 130 %) */
+  @container (max-width: 330px) {
+    .fvb {
+      display: none;
+    }
+  }
   .fv-list {
     display: grid;
     margin: 0;

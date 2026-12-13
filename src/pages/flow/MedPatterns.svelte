@@ -13,6 +13,7 @@
   import Empty from '../../lib/ui/Empty.svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
+  import MedPulsAuswertung from '../../lib/flow/hobby/MedPulsAuswertung.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
@@ -90,6 +91,10 @@
           </div>
         </Sec>
 
+        <Sec id="pulse-h" title={t('Pulse and meditation')} sub={t('from your Fitbit watch · only observation')}>
+          <MedPulsAuswertung sessions={data.sessions.filter((s) => s.actId === actId)} days={new Set(rows.map((r) => r.day))} {today} {base} />
+        </Sec>
+
         <Sec id="hr-h" title={t('When it goes deepest')} sub={t('sessions per time of day, last {n} weeks', { n: WEEKS })}>
           <div class="card pad">
             <BarChart id="hours" cols={hCols} readout={hRead} table={hTable} unit={t('Sessions')} steps={[1, 2, 5, 10, 20, 50, 100]} label={t('Sessions per hour of the day')} onopen={(i) => (hSel = i)} hint={t('Point at an hour for its sessions, tap it for the hour.')} />
@@ -116,7 +121,7 @@
               {/each}
             </ul>
           {:else}
-            <Empty icon={Lightbulb} text={t('Nothing noted yet. After a session, «How was it?» asks what helped.')} />
+            <Empty icon={Lightbulb} text={t('Nothing noted yet. After a session, «How was it?» asks what helped.')} action={{ label: t('Start a session|patterns'), href: '#/flow/act/meditation' }} />
           {/if}
         </Sec>
         <p class="note"><Lightbulb size={16} aria-hidden="true" /><span>{t('Only observation, no rating. The calendar and every session are in the log.')}</span></p>

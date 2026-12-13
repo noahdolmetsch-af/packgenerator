@@ -201,7 +201,7 @@
 </script>
 
 <div class="mepage ich-page">
-  <VeloHead title={t('Me|place')} {sub} />
+  <VeloHead title={t('Me|place')} {sub} place="me" />
   <!-- «Navigation verbessern» 4 (Noah «1-5a» 07.12.2026): the jump row «On this page» (Data · Settings · The app) stands first under the title,
        no longer behind «Waiting for you» and Strava, where Settings were below the first screen of a laptop -->
   <HintCard page="me" />

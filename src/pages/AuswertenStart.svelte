@@ -1,4 +1,5 @@
 <script>
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import KlappZeile from '../lib/ui/KlappZeile.svelte';
   /**
    * «Aktiv neu» (Noah 22.10.2026, spec «Aktiv-Bereich: Beschreibung», «Aktiv ist zum Machen, Auswerten zum
@@ -59,7 +60,7 @@
 
 <div class="aus" data-page="auswerten">
   <header class="ph">
-    <h1 class="title" data-page-title>{t('Overview|tab')}</h1>
+    <h1 class="title" data-page-title><AreaTile place="analysis" />{t('Overview|tab')}</h1>
     <p class="sub">{t('Form, body values, rides and what you ticked.')}</p>
     <!-- «Sportjahr» (Noah 21.11.2026 «1 a dann b»): one quiet line, not a tab (the tabs of Auswerten may not grow).
          «Knapper Seitenkopf» (Noah 23.11.2026 «3a»): one sentence; the way to «Heute abhaken» stands in the same line -->
