@@ -173,3 +173,38 @@ export function hoursOf(p) {
 
 /** The place as the star list keeps it. */
 export const starPlace = (p) => ({ id: p.id, name: p.name || p.sub, kind: p.kind, sub: p.sub, lat: p.lat, lon: p.lon, phone: p.phone });
+
+/** Places that count for a gap: «shop» = a shop or bakery to stock up, «any» = any food or water. At most 1 km beside the route; at a time of day the ones that are surely closed do not count. */
+const SHOP = /Laden|markt|Bäckerei|Konditorei|Metzgerei|Einkaufszentrum|Warenhaus|Tankstelle\/Shop|Käse|Milch|Gemüse|Feinkost/;
+const supplyAt = (book, which, slot) => book.pois.filter((p) => p.off <= 1000 && (which === 'shop' ? p.kind === 'food' && SHOP.test(p.sub) : p.kind === 'food' || p.kind === 'water') && (slot === 'egal' || statusOf(p, slot) !== 'no'));
+
+/**
+ * The stretches without supply, longest first: { from, to, dist, up, a, b, closed }. `a` and `b` are the places at both ends (null at the
+ * start and the end of the route), `up` the metres climbed, `closed` how many places inside would be shut at that time of day.
+ */
+export function gapsOf(book, which = 'shop', slot = 'egal', limit = 5) {
+  const list = supplyAt(book, which, slot).sort((x, y) => x.km - y.km);
+  const shut = slot === 'egal' ? [] : book.pois.filter((p) => p.off <= 1000 && (which === 'shop' ? p.kind === 'food' && SHOP.test(p.sub) : p.kind === 'food' || p.kind === 'water') && statusOf(p, slot) === 'no');
+  const pts = [{ km: book.k0, p: null }, ...list.map((p) => ({ km: p.km, p })), { km: book.k1, p: null }];
+  const out = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const from = pts[i].km;
+    const to = pts[i + 1].km;
+    const dist = to - from;
+    if (dist <= 0) continue;
+    out.push({ from, to, dist, up: Math.max(0, gainAt(book, to) - gainAt(book, from)), a: pts[i].p, b: pts[i + 1].p, closed: shut.filter((p) => p.km > from && p.km < to).length });
+  }
+  return out.sort((x, y) => y.dist - x.dist).slice(0, limit);
+}
+
+/** The next long stretch that begins within `ahead` km from here (the warning on the way), or null. */
+export function nextGap(book, km, slot = 'egal', ahead = 40) {
+  const pick = (which, min) =>
+    gapsOf(book, which, slot, 1000)
+      .filter((g) => g.dist >= min && g.from >= km - 0.05 && g.from - km <= ahead && g.a)
+      .sort((x, y) => x.from - y.from)[0];
+  const any = pick('any', 25);
+  if (any) return { ...any, which: 'any' };
+  const shop = pick('shop', 40);
+  return shop ? { ...shop, which: 'shop' } : null;
+}

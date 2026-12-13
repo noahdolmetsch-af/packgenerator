@@ -36,9 +36,9 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
   await expect(km).toHaveValue('110');
   await page.locator('[data-bk-step="-1"]').click();
   await expect(km).toHaveValue('109');
-  // arriving in the middle of the night keeps the places out that are surely closed
+  // arriving early on a weekday keeps the places out that are surely closed
   const before = await page.locator('[data-bk-sec="food"] [data-bk-stop]').evaluateAll((l) => l.map((e) => e.getAttribute('data-bk-km')).join(','));
-  await page.locator('[data-bk-slot]').selectOption('nt');
+  await page.locator('[data-bk-slot]').selectOption('wf');
   await expect(page.locator('[data-bk-sec="food"] [data-bk-stop]').first()).toBeVisible();
   const after = await page.locator('[data-bk-sec="food"] [data-bk-stop]').evaluateAll((l) => l.map((e) => e.getAttribute('data-bk-km')).join(','));
   expect(after).not.toBe(before);
@@ -61,6 +61,15 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
   }
+  // gaps: the tables, longer at night when places are shut
+  await page.locator('[data-bk-tab="gaps"]').click();
+  await expect(page.locator('[data-bk-gap-sec="shop"] [data-bk-gap]')).toHaveCount(5);
+  await expect(page.locator('[data-bk-gap-sec="any"] [data-bk-gap]')).toHaveCount(5);
+  const first = async () => Number((await page.locator('[data-bk-gap-sec="shop"] [data-bk-gap] .bk-gd').first().innerText()).match(/\d+/)[0]);
+  const day = await first();
+  await page.locator('[data-bk-gap-slot]').selectOption('nt');
+  await expect.poll(first).toBeGreaterThan(day);
+  await expect(page.locator('[data-bk-gap-sec="shop"] [data-bk-gap]').first()).toContainText(T('Start|buch'));
   // info: the data line, remove with undo
   await page.locator('[data-bk-tab="info"]').click();
   await expect(page.locator('[data-bk-data]')).toContainText(String(inventedBook().pois.length));

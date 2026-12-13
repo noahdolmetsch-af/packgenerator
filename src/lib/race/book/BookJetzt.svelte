@@ -9,7 +9,7 @@
   import { Minus, Plus } from '@lucide/svelte';
   import BookRow from './BookRow.svelte';
   import { starsQuery } from '../../orte/starstore.js';
-  import { eleAt, nextClimb, ahead, warnOf, refillAt, stationsNear, comfortAhead } from '../../routenbuch/book.js';
+  import { eleAt, nextClimb, ahead, warnOf, refillAt, stationsNear, comfortAhead, nextGap } from '../../routenbuch/book.js';
   import { t, num } from '../../i18n.svelte.js';
 
   let { ctx, book } = $props();
@@ -41,6 +41,7 @@
   const stations = $derived(stationsNear(book, km, 2));
   const comfort = $derived(comfortAhead(book, km, 5, wide));
   const refill = $derived(refillAt(book, km));
+  const gap = $derived(nextGap(book, km, slot));
   const warn = (list, limit) => warnOf(list, km, limit, book.k1);
   const fw = $derived(warn(food, 10));
   const ww = $derived(warn(water, 10));
@@ -73,6 +74,10 @@
   </label>
   <label class="bk-check"><input type="checkbox" bind:checked={wide} data-bk-wide /> {t('also show places further off the route (detour up to 2.5 km food, 1.5 km water, 4 km hotels)|buch')}</label>
 </section>
+
+{#if gap}
+  <p class="bk-warn" role="status" data-bk-gapwarn>{gap.which === 'any' ? t('In {d} km a gap of {len} km begins without food and water (to km {to}, about {m} m up). Take supplies.|buch', { d: fmt(gap.from - km), len: fmt(gap.dist), to: fmt(gap.to), m: num(Math.round(gap.up / 50) * 50) }) : t('In {d} km a gap of {len} km begins without a shop or bakery (to km {to}, about {m} m up). Stock up before.|buch', { d: fmt(gap.from - km), len: fmt(gap.dist), to: fmt(gap.to), m: num(Math.round(gap.up / 50) * 50) })}</p>
+{/if}
 
 <section class="bk-card bk-food" aria-labelledby="bk-h-food" data-bk-sec="food">
   <h2 id="bk-h-food">{t('Food and shopping: next 5|buch')}{#if slot !== 'egal'} <small class="bk-hint">({t('only places that are not surely closed then|buch')})</small>{/if}</h2>

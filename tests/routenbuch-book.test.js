@@ -2,7 +2,7 @@
 // «Routenbuch» as a book (Noah 13.12.2026): the check of the file and the calculation of the next stops from a kilometre.
 import { describe, it, expect } from 'vitest';
 import { inventedBook } from './e2e/routenbuch-buch-fixture.js';
-import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt } from '../src/lib/routenbuch/book.js';
+import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap } from '../src/lib/routenbuch/book.js';
 
 const book = bookOf(inventedBook());
 
@@ -107,5 +107,33 @@ describe('comfort and warnings', () => {
     expect(warnOf([], 10, 10, 300)).toEqual({ none: true, end: 300 });
     expect(warnOf([{ lead: { km: 40 } }], 10, 10, 300)).toEqual({ far: 30 });
     expect(warnOf([{ lead: { km: 12 } }], 10, 10, 300)).toBeNull();
+  });
+});
+
+describe('gaps', () => {
+  it('lists the longest stretches without a shop, longest first, with the climb', () => {
+    const g = gapsOf(book, 'shop', 'egal', 5);
+    expect(g.length).toBeGreaterThan(0);
+    expect(g.map((x) => x.dist)).toEqual([...g.map((x) => x.dist)].sort((a, b) => b - a));
+    expect(g[0].to).toBeGreaterThan(g[0].from);
+    expect(g[0].up).toBeGreaterThanOrEqual(0);
+  });
+  it('lets a stretch without any food or water be shorter than one without a shop', () => {
+    expect(gapsOf(book, 'any', 'egal', 1)[0].dist).toBeLessThanOrEqual(gapsOf(book, 'shop', 'egal', 1)[0].dist);
+  });
+  it('makes the gaps longer when the places are shut at the time of arrival', () => {
+    expect(gapsOf(book, 'any', 'nt', 1)[0].dist).toBeGreaterThanOrEqual(gapsOf(book, 'any', 'egal', 1)[0].dist);
+    expect(gapsOf(book, 'shop', 'nt', 1)[0].dist).toBeGreaterThan(gapsOf(book, 'shop', 'egal', 1)[0].dist);
+    expect(gapsOf(book, 'shop', 'nt', 1)[0].closed).toBeGreaterThan(0);
+  });
+  it('warns of a long stretch that begins soon and says nothing when none does', () => {
+    const raw = inventedBook();
+    raw.pois = raw.pois.filter((p) => p.kind === 'food' && p.sub === 'Bäckerei').slice(0, 1).map((p) => ({ ...p, km: 10 })).concat(raw.pois.filter((p) => p.kind === 'food' && p.sub === 'Bäckerei').slice(1, 2).map((p) => ({ ...p, km: 100 })));
+    const b = bookOf(raw);
+    const w = nextGap(b, 0, 'egal');
+    expect(w).toMatchObject({ from: 10, to: 100, which: 'any' });
+    expect(w.dist).toBe(90);
+    expect(nextGap(b, 0, 'egal', 5)).toBeNull();
+    expect(nextGap(b, 150, 'egal')).toBeNull();
   });
 });

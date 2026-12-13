@@ -79,8 +79,8 @@
   .bk-dist { display: grid; flex: none; min-width: 4.6rem; font-variant-numeric: tabular-nums; }
   .bk-dist small { color: var(--ink-3); font-size: var(--fs-small); }
   .bk-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
-  .bk-name { overflow-wrap: anywhere; }
-  .bk-sub { color: var(--ink-3); font-size: var(--fs-small); overflow-wrap: anywhere; }
+  .bk-name { overflow-wrap: break-word; }
+  .bk-sub { color: var(--ink-3); font-size: var(--fs-small); overflow-wrap: break-word; }
   .bk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
   .bk-tag { padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: var(--r-pill); color: var(--ink-3); font-size: var(--fs-small); }
   .bk-tag.ok { border-color: var(--ok); color: var(--ok); }

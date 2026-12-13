@@ -6,6 +6,7 @@
    */
   import Crumb from '../../flow/kit/Crumb.svelte';
   import BookJetzt from './BookJetzt.svelte';
+  import BookGaps from './BookGaps.svelte';
   import BookInfo from './BookInfo.svelte';
   import { raceHref } from '../parts.js';
   import { t } from '../../i18n.svelte.js';
@@ -17,6 +18,7 @@
   let tab = $state('now');
   const TABS = $derived([
     ['now', t('Where am I?|buch')],
+    ['gaps', t('Gaps|buch')],
     ['info', t('Info|buch')],
   ]);
 </script>
@@ -30,5 +32,5 @@
       <button type="button" class="rc-tab" aria-current={tab === k ? 'page' : undefined} onclick={() => (tab = k)} data-bk-tab={k}>{name}</button>
     {/each}
   </nav>
-  {#if tab === 'now'}<BookJetzt {ctx} {book} />{:else}<BookInfo {id} {stored} />{/if}
+  {#if tab === 'now'}<BookJetzt {ctx} {book} />{:else if tab === 'gaps'}<BookGaps {book} />{:else}<BookInfo {id} {stored} />{/if}
 </div>
