@@ -5,7 +5,7 @@
 > «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
 
 
-Schnappschuss vom **6. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
+Schnappschuss vom **13. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
 
 **Wie aktuell ist diese Datei?** Sie ist ein Schnappschuss und wird beim Sonntags-Brief nachgeführt (siehe unten, «So bleibt sie aktuell»). Die echte, immer frische Liste der offenen Änderungen steht auf GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Wo hier etwas anders steht als dort, gilt GitHub. Eine Versionsnummer steht hier absichtlich nicht (Regel 13): die aktuelle zeigt die App unter Ich › Was ist neu.
 
@@ -13,42 +13,33 @@ Schnappschuss vom **6. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Sch
 
 ---
 
-## 1. Offene Änderungen (PRs) am 06.12.2026
+## 1. Offene Änderungen (PRs) am 13.12.2026
 
-Stand: 06.12., Sonntag abends (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem 29.11. sind **235 Änderungen online** gegangen. Die beiden PRs vom 29.11. (#1871, #1708) sind erledigt. Einzelheiten je PR stehen in `docs/releases/`.
+Stand: 13.12., Sonntag abends (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem letzten Brief (6.12., 18 Uhr) sind **220 Änderungen online** gegangen (darunter 5 Updates von Bibliotheken). Was davon wo in der App zu sehen ist, steht unten in Abschnitt 2.0c. Einzelheiten je PR stehen in `docs/releases/`.
 
-**Am 6.12. online gegangen:**
+**Zum Zeitpunkt des Briefs offen (8 PRs):** «Woche planen: Mein Mix» (Velo höchstens, Kraft mindestens, #2357); «Jede Seite endet mit einem Weg weiter» (Zeile «Weiter zu» und ein Wächter gegen Sackgassen, #2354); Kursblick mit dem neuen Reiter «Ideen» (Branchen, Merken, Beispielkonto, #2345); Wochenblick mit mehr Spuren und Farben pro Sportart (#2343); Stern an den Orten der Einkehr auf der Tourseite (#2341); kompakterer Kopf der Tour-Seite (#2318); die Prüfregel, dass die Handy-Wächter bei jedem PR mit Sichtbarem mitlaufen (#2356); «Dependabot und Auto-Merge aus» (#2187, bleibt bewusst offen bis zum Beginn von «wartungsfrei» am 21.12.). Sechs davon tragen schon die Labels «ok» und «voll»; bis auf #2187 gehen sie bei Grün von selbst online.
 
-| PR | Was |
-|---|---|
-| #2096 | Ziele im Blick: Karte auf Heute, Seite «Ziele», Fenster pro Ziel, Muster, Aktivzonen-Jahr von Fitbit nachladen |
-| #2097 | Nachthalt-Routine: zwei schnelle Haken zählen beide |
-| #2098, #2107 | Nacht-Meldung: Zeile «Seit N Nächten nicht grün»; ein übersprungener Lauf zählt nie als grün |
-| #2099 | Tempo: kleiner und agiler (geteilte Lesungen, Sicherung im Hintergrund, schlanke Seiten) |
-| #2100 | Jedes Ding hat ein ⋯: Wörter der Karten Baden/Sauna, Aktiv und Meditation änderbar |
-| #2101 | Was mir gut tut: geordnet, kürzer, ehrlicher |
-| #2102, #2104 | Regeln: Vision «selbsterklärende App» als Prüfregel; Kurzfassung der Regeln |
-| #2106 | Auswerten › Analyse: eine Reihe statt zwei |
-| #2103 | Die App lernt selbst: «Stimmt nicht» wirkt überall, «Hat gepasst», Velo-Gewohnheit, Erinnerungszeit, Mengen |
-| #2105 | Pflege nach der Fahrt: ruhige Zeile auf der Tour-Seite (nass, schmutzig, lang) |
-| #2108 | Zurück landet an derselben Stelle (Links, Orte, aufgeklappte Teile) |
-| #2110 | Ältere eindeutige Uhr-Trainings zählen einmal von selbst, mit Meldung und «Zurücknehmen» |
-| #2111, #2118, #2120 | Platz: Heute am Computer, Touren am Handy, Velos am Computer, Ich › Aufs Handy |
-| #2112 | Favoriten verlässlich: neuer Favorit zuoberst, eine gemeinsame Liste |
-| #2113 | Challenge «Draussen»: 60 Minuten als Voreinstellung |
-| #2123 | Eine Wochenrechnung: Training, Wochenplan, Meine Woche und Ziele nennen dieselbe Woche |
+**Nachtlauf:** Der **Nacht-Rundgang** ist seit dem 8.12. jede Nacht grün (zuletzt 13.12., 08:51 UTC); der lange rote Streifen mit dem Test «Langes Wort» ist damit vorbei. Die **Volle Prüfung** war in der Nacht auf den 13.12. rot: sechs Tests der Prüfung «Was ist neu» (Teile 26 bis 28, Handy und Computer, im Block «Ausprobieren») schlugen an; die Meldung dazu steht auf GitHub offen (Fehler #2330) und wird repariert. Die Nacht davor und mehrere Läufe am 12.12. waren grün. Auf der Wackelliste stehen 39 Tests, die in zwei Nächten gewackelt haben (`docs/wackelliste.md`).
 
-**Was gerade in der Prüfung ist,** ändert sich im Minutentakt und steht nur auf GitHub (Pull requests); hier steht es absichtlich nicht.
-
-**Nachtlauf:** Der Lauf von Hand vom 6.12. um 05:24 UTC war rot; die Reste hat #2095 (Rennplanung-Zeilen, Zahlen-Wächter) behoben. Die «Volle Prüfung» war danach dreimal grün (6.12. 02:19, 13:57 und 15:59 UTC). Offen bleibt der **Nacht-Rundgang**: er ist seit dem 30.11. jede Nacht rot, weil im Test «Langes Wort» (Computer, 1440 px) eine Seite mit einem sehr langen Wort breiter als der Bildschirm wird. Die Wackelliste wird aufgeräumt, sobald drei echte Nächte in Folge grün waren.
-
-**Arbeitsweise:** Die geltenden Regeln stehen in `docs/regeln.md` (am 6.12. gekürzt, #2104). Seit dem 6.12. nachmittags gehen fertige, grüne PRs sofort online, es gibt keine festen Merge-Züge mehr (Noah).
+**Arbeitsweise:** Die geltenden Regeln stehen in `docs/regeln.md`. Neu seit dem 6.12.: Bilder freigegeben heisst, der PR darf online (#2176, #2216); kleine PRs lassen nur die betroffenen Tests laufen, der Rest läuft nachts (#2195, #2196); der Bündler mischt `main` bei Konflikten selbst ein (#2262); der Funktionsstopp ist aufgehoben, alles Geplante wird wieder gebaut (Noah 12.12., #2306); «höchstens zwei Tipps» bis zu jeder Funktion und «Als Nächstes» am Seitenende als Pflicht (#2351); Bündeln pro Ort, und die Handy-Wächter laufen bei jedem sichtbaren PR (Noah 13.12., #2353). «Wartungsfrei» beginnt wie geplant am 21.12.
 
 ---
 
 ## 2. Alles, was geplant ist (nach Thema)
 
 Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wartet), **beschlossen** (du hast ja gesagt, noch nicht gebaut), **Idee** (gesammelt, nicht entschieden). Quelle der Beschlüsse sind deine Antworten («1a 2b …») in den Threads; die Ordner `notes/…` im Projektordner enthalten die Einzelheiten.
+
+### 2.0c Seit dem 6.12. dazugekommen (online, 220 Änderungen)
+
+- **Heute:** ruhige Rückmeldung zu jedem Haken in der Zeile «Letzte Aktivität» (#2178, #2221, #2263), dort auch der Puls der Uhr mit Zonen und antippbarer Kurve (#2189, #2212), «Heute sagt jede Sache nur einmal» (#2205), «Abschnitte» als Zeile unter dem Gruss (#2227), keine Fotos mehr auf Heute (#2232), der Streifen «Das brauchst du heute» mit Regenjacke, Kette und Laden (#2349), Meditation als Kachel in «Heute abhaken» (#2350), eine Abend-Runde in der Tageskarte (#2299) und eine Karte «Täglich» für Morgen- und Abend-Erinnerungen (#2324).
+- **Wochenblick und Woche** (Auswerten › Wochenblick): ein Satz über die Woche, ein «Üblich»-Band unter den Zahlen (#2308), Ziele im Ring und die Woche in Spuren (#2317), Detailgrad «Ruhig · Mehr · Alles» (#2321), ein einheitliches «Üblich» als Mitte der letzten 26 Wochen (#2333), am Computer zwei Karten nebeneinander (#2305); frühere Wochen zählen ganz (#2254). Die Seite «Woche planen» ist eine Seite mit «Wie meistens» aus deinen Haken (#2209); Vorschläge lassen sich in den Wochenplan übernehmen (Teile 1 bis 4: #2152, #2160, #2163, #2173); TrainingPeaks-Einheiten erscheinen nur als Angebot, jede Woche zum Wählen (#2334, #2340).
+- **Auswerten und Beobachtungen:** alle Beobachtungen auf einer eigenen Seite nach Thema (#2257, #2274, #2280, #2284), Rückblick pro Sportart (#2258, #2264, #2269), Meilensteine mit Velo-km, Höhenmetern, «Erste Male» und «Vor einem Jahr» (#2260, #2268), «Datenqualität» unter Ich › Daten und Backup (#2267), «Uhr länger als der Haken zählt» mit «Nicht gezählt» und Grund (#2259), «Selber nachrechnen» bei Form und Erholung (#2194), eine Pulsquelle pro Training und eine Zonen-Tabelle (#2231), Erholung nach einer Minute (#2244, #2255), «Frag deine Daten» mit festen Fragen (#2271).
+- **Touren, Einkehr, Rennen:** Tourenvorschläge deutlich reicher (Schnee-Check #2285, Merkliste mit bestem Wetterfenster #2296, «Machbar» auch für morgen #2310, Einkehr je Tag #2311, rutschige Kilometer nach Regen #2315, «Nimm Licht mit» #2320, der Rückblick lehrt die Vorschläge #2326); Einkehr beim Planen wählen (#2169), ruhige Zeilen (#2319) und eigene Einkehr-Orte mit Daumen und Notiz (#2298); der Reiter «Fahrten» ordnet Chronik und Hochladen neu (#2313); Rennen: Routenbuch als Buchseite (#2312, #2352), Rennplanung mit Briefing-Blatt und Packliste (#2295, #2297), Rennen-Rückblick «Was hat gefehlt?» und «Was war zu viel?» (#2307, #2314); Sterne an Orten und Wegpunkte für den Edge (#2325); Live-Karte mit Spar-Anzeige, Pulszone und Strecke an den Edge (#2309, #2337).
+- **Menü, Symbole, Favoriten, Suche:** Menü klarer mit «Hängt zusammen mit» (#2198, #2242), Touren mit fünf Seiten in der Seitenleiste (#2175), Bereichs-Symbole vor dem Titel, in Velo- und Tourkarten, in «Alle Auswertungen» und in der Woche (#2328, #2331, #2336, #2339), Favoriten besser sichtbar mit Gruppe «Orte» (#2327, #2338), Suche findet den genauen Namen zuerst und die Seiten des Menüs (#2252, #2293, #2300), Sätze füllen «Neue Tour» aus und machen Haken (#2270), zugeklappte Zeilen haben überall einen Pfeil (#2281).
+- **Velos und Material:** ruhigere Velo-Karten mit einem Hauptknopf (#2181), Zustand von Kette, Reifen und Bremsen auf der Velo-Karte (#2331), «Welches Velo, wie viele Kilometer?» nach dem Haken (#2288), Werkstattbesuch im Velo-Countdown (#2289), Gewichtsziel pro Tour (#2182).
+- **Challenges, Meditation, Kursblick:** Challenges in einem Satz, Frühaufsteher, Zone-2-Woche und eine Karte für die Wege zum Start (#2272, #2276, #2294), Meditation mit mehr Uhren, Puls vor, während und nach der Sitzung (#2323, #2329), Kursblick mit zweiten Quellen (#2149).
+- **Anfang und Zahlen:** «Erster Einstieg» mit «Starte hier» und «Wofür kommst du» (#2215), der Leitsatz im Willkommen und am Ende von Ich (#2225), jede Wochenzahl sagt, was sie zählt (#2237), HFV, Schlaf und «üblich» überall gleich (#2199), Zeiten überall als «7 h 05» (#2204), Fragen auf der Morgen- und Abendseite aufgeräumt und bearbeitbar (#2322, #2332), Strava ist beendet und als dritte Wahl unter «Fahrten holen» (#2219).
+- **Technik:** Prüfung für kleine PRs schlanker (#2195, #2196, #2213), Nachtlauf-Reparaturen (#2164, #2166, #2168, #2170, #2171, #2192, #2193, #2214, #2240), Ausfall-Test mit Zeitgrenzen (#2202), Zeitsprung-Test (#2222), Handy-Wächter für 320 Pixel (#2203, #2217, #2301, #2346).
 
 ### 2.0b Seit dem 29.11. dazugekommen (online, 235 Änderungen)
 
@@ -201,9 +192,9 @@ Foto-KI für Material, Live-Sync über Drive, fremde Einbettungen (nur Links), P
 
 ## 3. Was auf dich wartet (höchstens die wichtigsten)
 
-1. **Nichts zum Freigeben:** die PRs in der Prüfung haben dein «ok» und gehen bei Grün von selbst online. «Ändern» im Thread stoppt einen PR.
-2. **Offene Fragen an dich:** Velos «Pflege nach der Fahrt» (5 Fragen; eine erste ruhige Zeile ist mit #2105 online); Analyse: Chips und Reiter zu einer Ebene (#2106 hat die Reihe schon vereinfacht) Der Wochenplan-Thread hatte am 4.12. drei Fragen (Meditations-Haken, Schreibweise der Stunden, Länge von Training › Woche); im Thread prüfen, ob sie noch offen sind.
-3. **Auf der echten Seite prüfen:** die 43 Links unter Inspiration › «Vorschläge der App» antippen (kaputte melden); «Ziele im Blick» ist online: der Knopf «Jahr von Fitbit laden» (nur mit deiner echten Fitbit-Verbindung prüfbar).
+1. **Nichts zum Freigeben:** die PRs in der Prüfung haben dein «ok» oder gehen bei Grün von selbst online. «Ändern» im Thread stoppt einen PR.
+2. **Offene Fragen an dich:** das Gesamtbild «Faden» (Thread «App-Bereiche zu einem Ganzen verbinden», fünf a/b-Fragen vom 12.12.; ohne Antwort gilt nach drei Tagen die ★-Empfehlung, also ab dem 15.12.). Ältere Fragen (zum Beispiel Velos «Pflege nach der Fahrt») stehen in den Threads; hier steht nur, was neu offen ist.
+3. **Auf der echten Seite prüfen:** die Sterne an Orten und die Wegpunkte am Garmin Edge ausprobieren (am Gerät noch nicht getestet); die 43 Links unter Inspiration › «Vorschläge der App» antippen (kaputte melden); der Knopf «Jahr von Fitbit laden» (nur mit deiner echten Fitbit-Verbindung prüfbar).
 4. **Kurs-Check** im Wochenbrief: eine a/b-Frage.
 
 Alles Weitere: [Noah-Wissen](noah-wissen.md).

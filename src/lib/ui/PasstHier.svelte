@@ -9,20 +9,23 @@
   import { db } from '../db.js';
   import { goFeature } from '../know/featureRun.js';
   import { NOT_KEY, notForMeOf } from '../ruhig/weniger.js';
-  import { passtHier } from '../passthier.js';
+  import { passtHier, TOOL_PLACES } from '../passthier.js';
 
-  let { place = '', fold = false } = $props();
+  // only: show just these functions of the place (the trip page shows time zones and phrases only for a trip abroad)
+  let { place = '', fold = false, only = null } = $props();
   const notQ = liveQuery(async () => notForMeOf((await db.settings.get(NOT_KEY))?.value));
-  const items = $derived($notQ ? passtHier(place, $notQ) : []);
+  const items = $derived($notQ ? passtHier(place, $notQ).filter((f) => !only || only.includes(f.id)) : []);
+  // «Werkzeuge hier»: a row of tools says so (Noah «2b» 13.12.2026, Vorschlag 8)
+  const label = $derived(TOOL_PLACES.has(place) ? t('Tools here') : t('Fits here'));
   const hid = $derived(`ph-${place}`);
 </script>
 
 {#if items.length && fold}
   <!-- Diese Woche aufräumen (23.11.2026): on request of a page the row is one closed line -->
   <details class="phf" data-passt-fold={place}>
-    <KlappZeile>{t('Fits here · {n}', { n: items.length })}</KlappZeile>
+    <KlappZeile>{TOOL_PLACES.has(place) ? t('Tools here · {n}', { n: items.length }) : t('Fits here · {n}', { n: items.length })}</KlappZeile>
     <nav class="ph" aria-labelledby={hid} data-passt-hier={place}>
-      <h3 id={hid} class="vh">{t('Fits here')}</h3>
+      <h3 id={hid} class="vh">{label}</h3>
       <ul>
         {#each items as f (f.id)}
           <li><button type="button" class="chip" onclick={() => goFeature(f, {})} data-passt-item={f.id}>{t(f.title)}</button></li>
@@ -32,7 +35,7 @@
   </details>
 {:else if items.length}
   <nav class="ph" aria-labelledby={hid} data-passt-hier={place}>
-    <h3 id={hid}>{t('Fits here')}</h3>
+    <h3 id={hid}>{label}</h3>
     <ul>
       {#each items as f (f.id)}
         <li><button type="button" class="chip" onclick={() => goFeature(f, {})} data-passt-item={f.id}>{t(f.title)}</button></li>

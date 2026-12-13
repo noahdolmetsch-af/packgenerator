@@ -37,6 +37,8 @@
   import { RASTER_GROUNDS } from '../lib/map/sources.js';
   import { mapGround, chooseGround } from '../lib/map/groundpref.svelte.js';
   import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte';
+  import { starsQuery } from '../lib/orte/starstore.js';
+  import { starsOf } from '../lib/orte/sterne.js';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Technik from '../lib/vorschlaege/Technik.svelte';
@@ -532,6 +534,13 @@
   });
   // «Als Tour planen» (Noah 29.11.2026 «4a»): the tour becomes a trip with its route; the form suggests the best weather day; the packing list opens
   let plan = $state.raw(null);
+  // the starred places (shared list, Noah «Stern 1-5» 13.12.2026) are ticked beforehand in the window
+  const starsQ = starsQuery();
+  // kept by an effect, so the page is subscribed from the start (a store read only inside planTour would come too late, a derived one that nobody reads is never subscribed)
+  let starMap = $state.raw({});
+  $effect(() => {
+    starMap = starsOf($starsQ);
+  });
   const planned = (tour) => plannedOf($tripsQ ?? [], tour, today);
   function planTour(tour) {
     const old = planned(tour);
@@ -546,9 +555,10 @@
       return { arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
     };
     const reach = tour.reachKm ?? tour.km;
-    const places = foodStops.filter((s) => BITE.includes(s.kind) && s.km <= reach + 0.05).map(({ id, name, kind, km, off, open: hours }) => ({ id, name, kind, km, off, open: hours }));
+    const places = foodStops.filter((s) => BITE.includes(s.kind) && s.km <= reach + 0.05).map(({ id, name, kind, km, off, open: hours }) => ({ id, name, kind, km, off, open: hours, star: Boolean(starMap[String(id)]) }));
     const must = tour.variant === 'short' ? places.find((s) => s.name === tour.via && Math.abs(s.km - tour.reachKm) < 0.1)?.id ?? null : null;
-    const picks = suggestPicks(places.map((s) => ({ ...s, ...stateAt(s, start) })), reach, 3, { must });
+    const stars = starMap;
+    const picks = suggestPicks(places.map((s) => ({ ...s, ...stateAt(s, start) })), reach, 3, { must, musts: places.filter((s) => stars[String(s.id)]).map((s) => s.id) });
     plan = { tour, ...d, start, places, picks, stateAt };
   }
   // «Jump to» (Noah 07.12.2026): the cards of the tour page are far apart; a tap scrolls to one (the card is there as soon as its data came)

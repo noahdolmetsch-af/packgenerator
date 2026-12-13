@@ -203,14 +203,16 @@ export const reachHours = (tour, km, pace = null) => hoursOf({ km, up: climbTo(t
  * → [{ key: 'short' | 'long', km, up, hours, stop?, line?, ele?, stops }]. Only a tour of 12 km or more can have the short one.
  */
 export const SHORT_MAX = 0.85;
-export function variantsOf(tour, stops = [], pace = null) {
+export function variantsOf(tour, stops = [], pace = null, { starIds = [] } = {}) {
   if (!tour?.km) return [];
   const long = { key: 'long', km: tour.km, up: tour.up ?? 0, hours: hoursOf(tour, pace), stops: stops.length };
   if (tour.km < 12) return [long];
   const there = (s) => r1(s.km * 2 + (s.off ?? 0) / 500); // there and back, with the way beside the line
   const fit = stops.filter((s) => s.km >= tour.km * 0.15 && there(s) <= tour.km * SHORT_MAX);
   if (!fit.length) return [long];
-  const stop = fit.reduce((a, b) => (b.km > a.km ? b : a));
+  // the person's stars first: the short variant turns round at the farthest starred stop that fits, else at the farthest one (Noah «Stern 1-5» 13.12.2026)
+  const starred = fit.filter((s) => starIds.includes(String(s.id)));
+  const stop = (starred.length ? starred : fit).reduce((a, b) => (b.km > a.km ? b : a));
   const c = climbTo(tour, stop.km);
   const km = there(stop);
   const up = c.up + c.down;
@@ -307,9 +309,11 @@ const before = (a, b) => {
  * Greedy: each round takes the place after which the longest stretch is shortest (then the stretches are most even); it stops when no stretch of GAP_KM or more is left (but takes at
  * least one when there is any). `must`: the id of a place that is taken first (the stop a short variant turns round at). A place to sit down comes before a shop when they are equal. → the ids, by km.
  */
-export function suggestPicks(stops = [], reach = 0, max = 3, { must = null } = {}) {
+export function suggestPicks(stops = [], reach = 0, max = 3, { must = null, musts = [] } = {}) {
   const pool = stops.filter((s) => BITE.includes(s.kind) && s.state !== 'closed' && Number.isFinite(s.km) && s.km > 0 && s.km <= reach + 0.05);
   const picked = must && pool.find((s) => s.id === must) ? [pool.find((s) => s.id === must)] : []; // the stop a short variant turns round at is always one
+  // the starred places (open when you get there, within reach) are ticked beforehand: the person said «I want to stop there» (Noah «Stern 1-5» 13.12.2026)
+  for (const s of pool) if (musts.includes(String(s.id)) && !picked.includes(s)) picked.push(s);
   const longest = (marks) => marks.slice(1).reduce((m, k, i) => Math.max(m, k - marks[i]), 0);
   while (picked.length < max && pool.length > picked.length) {
     const marks = [0, ...picked.map((s) => s.km), reach].sort((a, b) => a - b);
@@ -343,3 +347,16 @@ export function einkehrNote(stops = [], reach, { t, num }) {
   } else if (gap) lines.push(t('No stop for {km} km (km {a}–{b}): take food and water with you.', { km: num(gap.km), a: num(gap.fromKm), b: num(gap.toKm) }));
   return lines.join('\n');
 }
+
+
+// ---- the star on a place of the tour (Noah «Stern 1-5» 13.12.2026; the keeping is orte/sterne.js) ----
+
+const STAR_KIND = { restaurant: 'food', cafe: 'food', hut: 'food', shop: 'shop', fountain: 'water' };
+/** A place of the tour as the shared star keeps it: { id, name, kind, sub, lat, lon, phone } (a SAC hut is a place to eat, its sub says so). */
+export const starPlace = (s) => ({ id: String(s.id), name: s.name || '', kind: STAR_KIND[s.kind] ?? 'food', sub: s.kind === 'hut' ? 'alpine_hut' : s.kind === 'cafe' ? 'cafe' : '', lat: s.lat, lon: s.lon, phone: s.phone || '' });
+
+/** The starred places among the places of the page, by km. */
+export const starredStops = (stops = [], isStar = () => false) => stops.filter((s) => isStar(s)).sort((a, b) => a.km - b.km);
+
+/** The starred places that are closed when you get there (the warning line): [{ name, km }]. A place with unknown hours is not a warning. */
+export const closedStars = (stops = [], isStar = () => false) => starredStops(stops, isStar).filter((s) => s.state === 'closed');

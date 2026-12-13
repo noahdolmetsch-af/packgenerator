@@ -807,7 +807,8 @@
   {:else if page === 'fragen'}
     <LazyPage load={PAGES.Fragen} />
   {:else if page === 'sportrueckblick'}
-    <LazyPage load={PAGES.SportRueckblick} />
+    <!-- K-1 (Navigationstest 13.12.2026): a step from one sport straight to the next (back/forward, search) opens the new sport, not the old one -->
+    {#key hash.split('?')[0]}<LazyPage load={PAGES.SportRueckblick} />{/key}
   {:else if page === 'sportjahr'}
     <LazyPage load={PAGES.Sportjahr} />
   {:else if page === 'quellen'}
@@ -860,7 +861,7 @@
     <!-- Ich › Kleine Apps (mockup HB2) -->
     <LazyPage load={PAGES.MiniApps} />
   {:else if page === 'tools'}
-    <!-- Paket L «Werkzeugkasten»: Ich › Werkzeugkasten and its tools (#/me/tools/<key>) -->
+    <!-- Paket L «Werkzeugkasten»: Touren › Werkzeugkasten and its tools (#/me/tools/<key>) -->
     {#key toolKeyOf(hash)}<LazyPage load={PAGES.Tools} tool={toolKeyOf(hash)} />{/key}
   {:else if page === 'weblinks'}
     <!-- Paket L «Werkzeuge und Links» (Noah 19.10.2026 «1b»): links to other apps and pages -->
