@@ -357,7 +357,9 @@ describe('«Meine KI-Projekte»', () => {
   it('the page has its route, its row in Ich and in the menu, and loads later', () => {
     expect(src('src/lib/nav.js')).toContain("'#/me/ki-projekte')) return 'aiprojects'");
     expect(src('src/App.svelte')).toContain("AiProjects: () => import('./pages/AiProjects.svelte')");
-    expect(src('src/pages/Me.svelte')).toContain('href="#/me/ki-projekte"');
+    // «Weitere Orte» (Noah «2b» 13.12.2026): the row comes from the one list of the menu and of Ich
+    expect(src('src/lib/nav/menumore.js')).toContain("href: '#/me/ki-projekte'");
+    expect(src('src/pages/Me.svelte')).toContain('ICH_ORTE');
     const page = src('src/pages/AiProjects.svelte');
     for (const s of ['askDelete', 'deleteWithUndo', 'SortGrip', 'SortArrows', 'use:sortable']) expect(page, s).toContain(s);
   });
