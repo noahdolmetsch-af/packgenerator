@@ -3,7 +3,7 @@
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
 
-test('Auswerten: jeder Einstieg von «Alle Auswertungen» hat ein Symbol', async ({ page, context }) => {
+test('Auswerten: jeder Einstieg von Alle Auswertungen hat ein Symbol', async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => {
     localStorage.setItem('lang', 'de');
