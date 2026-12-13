@@ -15,12 +15,13 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 1 · Massstab
 
-(Noah 23.11.2026 Leitfaden; Noah «1-5a» 24.11.2026 16:50; Noah 06.12.2026 07:55, als Prüfregel bestätigt 08:02; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26.)
+(Noah 23.11.2026 Leitfaden; Noah «1-5a» 24.11.2026 16:50; Noah 06.12.2026 07:55, als Prüfregel bestätigt 08:02; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a» 13.12.2026 14:41.)
 - **Ziel:** Die App unterstützt Noah im Alltag. Jede Änderung dient **Klarheit** (man sieht sofort, wo man ist und was man tun kann), **Auffindbarkeit** (Wichtiges oben, Häufiges vorne, die Suche findet Verstecktes) und dem Leitfaden `docs/leitfaden.md`. Passt etwas nirgends, fragt der Thread Noah.
 - **Prüfregel vor jedem PR mit sichtbarer Änderung** (`docs/decisions/selbsterklaerende-app.md`): (1) Erklärt sich die Seite selbst? (2) Ist nichts überladen? (3) Ist nichts schlechter geworden? Besteht der PR eine Frage nicht, wird zuerst die Änderung angepasst. Das Ergebnis steht in einer Zeile im PR unter «Selbst entschieden»; es ist eine Prüfung des Threads, kein Merge-Stopp.
 - **Inhalt zuerst:** Hilfe steht nie vor dem Inhalt, nur als geschlossene Zeile und am Seitenende.
 - **Alles ist ein Vorschlag**, selbst änderbar und mit Rückgängig. Nichts fällt ersatzlos weg; alte Daten und Adressen bleiben gültig. Die Lösch-Regel steht in `CLAUDE.md`.
 - **Verhalten, das überall gilt** (nie abgeschnittene Fenster, Dichte am Computer, Update-Fenster, nie spürbar neu laden, «Zurück» an dieselbe Stelle): steht als Produktbeschluss in `docs/app-stand.md`, Abschnitt «Verhalten, das überall gilt». Die Wächter-Tests dazu stehen in Block 7.
+- **Höchstens zwei Tipps bis zu jeder Funktion** (Noah «1a» 13.12.2026 14:41, `docs/decisions/navigation-zwei-tipps.md`): Gezählt ab dem Ort, an dem man ist; der Tipp auf die Leiste oder auf «Ich» zählt nicht mit.
 - **Einfaches Deutsch**, ein Wort pro Sache (`docs/namen.md`), Erklärtexte dort, wo man sich verlieren könnte.
 
 ## Block 2 · Wie ich mit Noah schreibe
@@ -43,8 +44,9 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 4 · So kommt eine Änderung online
 
-(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; Noah «3a» 10.12.2026 03:18; Noah 12.12.2026 19:50 und 19:53; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
+(Noah «1-5a» 05.12.2026 22:34; Noah «1a 2a 3b 4b» 06.12.2026 08:14; Noah «1a 2a 3a 4a 5b 6a» 06.12.2026 08:26; Noah «1a 2a 3a» 06.12.2026 10:33; Noah 06.12.2026 13:43 «keine Slots mehr»; Noah «b» 08.12.2026; Noah «4a» 08.12.2026 14:14; Noah «3a» 10.12.2026 03:18; Noah 12.12.2026 19:50 und 19:53; Noah «Bündeln 1a» 13.12.2026 15:00 und «1a» 15:01; frühere Grenzen und Listen: `docs/regeln-archiv.md`.)
 - **Fünf Orte, ein PR pro Ort** (`docs/decisions/ein-paket-pro-ort.md`): **Heute, Auswerten, Touren und Velos, Training, Rest** (alles andere). Jeder Ort hat ein Paket und damit einen PR; neue Anliegen kommen ins Paket ihres Ortes, über Orte hinweg wird nichts gebündelt. Datenänderungen (Dexie, Backup, Sync, `api/`), Reparaturen und Test-Fixes bleiben einzeln.
+- **Neue Pakete: von Anfang an ein PR pro Ort** (Noah «Bündeln 1a» 13.12.2026 15:00 und «1a» 15:01, `docs/decisions/buendeln-waechter-handy.md`): Die Regel gilt ab jetzt für neue Pakete; schon offene PRs bleiben einzeln. Daten-, Server- und Reparatur-PRs bleiben einzeln.
 - **Höchstens 5 Ort-PRs gleichzeitig offen** (`docs/decisions/kurzfassung-regeln.md`); Einzel-PRs kommen dazu. Wie viele Themen gleichzeitig arbeiten, ist nicht begrenzt. Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
 - **Alles, was fertig ist, geht sofort online** (Noah 06.12.2026 13:43, `docs/decisions/keine-merge-zuege.md`): Es gibt keine Merge-Züge und keine festen Zeiten; bei Grün geht ein PR nach dem anderen online.
 - **Konflikte mischt der Bündler selbst ein** (Noah «3a» 10.12.2026 03:18, `docs/decisions/konflikt-buendler-mischt.md`): Hat ein PR einen Konflikt mit `main`, mischt der Bündler `main` selbst in den PR-Branch (Merge, nie Rebase oder Force-Push), statt auf den Thread zu warten, dem der PR gehört. Er sagt dem Thread danach in einem Satz, was er gemischt hat; ist der Konflikt nicht eindeutig lösbar, geht er an diesen Thread zurück.
@@ -81,12 +83,14 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 7 · Tests
 
-(Noah 11.10.2026; Noah «1-8» 26.11.2026; Noah «ja» und «a und b» 24.11.2026 23:38 und 23:40; Noah «a» 03.12.2026 06:53; Noah 05.12.2026 17:34; Noah «1a 2a 3a» 05.12.2026 18:46; Noah «ja» 06.12.2026 (Zahlen); Noah «1a» 07.12.2026 23:12; Wortlaut je Regel in `docs/decisions/`.)
+(Noah 11.10.2026; Noah «1-8» 26.11.2026; Noah «ja» und «a und b» 24.11.2026 23:38 und 23:40; Noah «a» 03.12.2026 06:53; Noah 05.12.2026 17:34; Noah «1a 2a 3a» 05.12.2026 18:46; Noah «ja» 06.12.2026 (Zahlen); Noah «1a» 07.12.2026 23:12; Noah «5a» 13.12.2026 14:41; Noah «Wächter 1a» 13.12.2026 15:00; Wortlaut je Regel in `docs/decisions/`.)
 - **Lokal:** die eigenen Tests und alle Tests, die die geänderte Seite antippen (`node scripts/test-seite.mjs <Seite>`). Der Gesamttest läuft auf GitHub.
 - **Nie lockern:** Kein Test wird übersprungen, abgeschaltet oder gelockert, um Grün zu bekommen.
 - **Volle Prüfung** nur einmal pro schwerem PR (Daten, Backup, Sync, Speicher, `api/`, Build- und Workflow-Dateien, alles Unklare), am Schluss mit Label «voll» (`scripts/ci-scope.mjs`). Gemeinsame Teile (Seitenleiste, Reiter, Seitenkopf, Fenster, globale Stile) ziehen zusätzlich alle Wächter und deren Tests nach; die Auswahl je Datei und die kurze Prüfung bei reinen News-Bildern stehen in `docs/decisions/`.
 - **Kleine PRs nur mit den betroffenen Tests** (Noah «1a» 07.12.2026 23:12, bestätigt 22.11.2026, `docs/decisions/kleine-pruefung-bilder-ok.md`): Ein kleiner PR läuft nur durch die wenigen Tests, die seine Seiten betreffen, plus Wächter und Kern; die volle Prüfung über alles läuft nachts auf `main`. Schwere PRs bleiben davon ausgenommen (siehe «Volle Prüfung»).
+- **Handy-Wächter bei jedem PR mit Sichtbarem** (Noah «Wächter 1a» 13.12.2026 15:00, `docs/decisions/buendeln-waechter-handy.md`): Die Handy-Breite (live und look), die Handy-Dichte und die Bausteine-Wächter laufen bei jedem PR mit Sichtbarem mit, etwa 5 Minuten mehr, weil sie sonst `main` rot machen. Das gilt auch für kleine PRs (Ausnahme zu «nur die betroffenen Tests»); die Änderung am Workflow bespricht der Bündler mit dem Test-Thread.
 - **Wächter:** «Nie abgeschnitten» (jedes Fenster bei 390, 1440×800, 1440×900, Hauptknopf ganz sichtbar), Dichte am Computer (Stilprüfung und `dichte-waechter.spec.js`, nur schrumpfende Altliste), Zeitabhängiges für Morgen, Mittag, Abend, Nacht, und die Text-Durchsicht nach `docs/namen.md`.
+- **«Als Nächstes» als Pflicht** (Noah «5a» 13.12.2026 14:41, `docs/decisions/navigation-zwei-tipps.md`): Ein Wächter-Test macht jede neue Seite ohne «Als Nächstes» rot. Den Test baut der Navigationstest-Thread; bis er steht, prüft der Thread es selbst.
 - **Neue Tests:** erste Zeilen `// Bereich: <Name>` (Namen in `docs/tests.md`), keine festen Wartezeiten, Tests ohne Bewegung (`theme.motion = 'off'`, `docs/decisions/tests-ohne-bewegung.md`).
 - **Neue Zahl nur an der gemeinsamen Stelle:** Eine Zahl, die an mehr als einem Ort steht (Wocheneinheiten und -stunden, Touren mit offenem Rückblick, «n von 100 Tagen», Schlaf), rechnet genau eine Stelle; neue Seiten lesen sie dort und sagen, was sie zählt (`tests/zahlen-stellen.test.js`, `docs/decisions/zahlen-eine-stelle.md`). Der Zahlen-Wächter (Nachtlauf, `tests/e2e/gesamttest/zahlen-waechter*.spec.js`) vergleicht jede Zahl an allen Orten mit erfundenen Daten in Noahs Form; ein noch offener Widerspruch steht mit Grund in `KNOWN`, nie gelockert, und die Liste `tests/zahlen-bekannt-basis.json` wird nur kürzer.
 - **Wackel-Wächter:** Ein Wackler (ohne App-Änderung mal grün, mal rot) wird einmal gemeldet, steht auf `docs/wackelliste.md` und wird noch am selben Tag stabil gemacht (nie lockern, nie feste Wartezeit); sein Fix-PR geht beim Bündler ganz nach vorn.

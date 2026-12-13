@@ -745,6 +745,7 @@ import rennenKommende from './rennen-kommende.js';
 import rennenAnreise from './rennen-anreise.js';
 import rennenGefehlt from './rennen-gefehlt.js';
 import rennenRoutenbuch from './rennen-routenbuch.js';
+import rennenBuch from './rennen-buch.js';
 import orteSterne from './orte-sterne.js';
 import rennenZuviel from './rennen-zuviel.js';
 // «332 sichtbar» 2a (Noah 27.10.2026): when a function appears, in the catalogue; spread last
@@ -1179,6 +1180,7 @@ const ORDERED = [
   rennenAnreise,
   rennenGefehlt,
   rennenRoutenbuch,
+  rennenBuch,
   orteSterne,
   rennenZuviel,
   wannsichtbar,

@@ -26,8 +26,11 @@
    */
   import { untrack, tick } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { CloudRain, Route, Play, Square, Crosshair, MapPin, Navigation, Mountain, Clock, Settings, BatteryMedium, CloudLightning, TriangleAlert, RefreshCw, Utensils, ChevronDown, Moon, Flag, LifeBuoy, Ellipsis, Tent, ChevronLeft, ChevronRight, Minimize2, Maximize2, SlidersHorizontal, Check, X, Layers, Camera, WifiOff, ClipboardList, Send, Droplet, Lightbulb, Snowflake, Wind, Sun } from '@lucide/svelte';
+  import { CloudRain, Route, Play, Square, Crosshair, MapPin, Navigation, Mountain, Clock, Settings, BatteryMedium, CloudLightning, TriangleAlert, RefreshCw, Utensils, ChevronDown, Moon, Flag, LifeBuoy, Ellipsis, Tent, ChevronLeft, ChevronRight, Minimize2, Maximize2, SlidersHorizontal, Check, X, Layers, Camera, WifiOff, ClipboardList, Send, Droplet, Lightbulb, Snowflake, Wind, Sun, Star } from '@lucide/svelte';
   import KindIcon from '../lib/map/KindIcon.svelte';
+  import StarButton from '../lib/orte/StarButton.svelte';
+  import { starsQuery } from '../lib/orte/starstore.js';
+  import { withStars, mapKind, placeOf } from '../lib/live/sterne-live.js';
   import { DURING_RIDE } from '../lib/live/during.js';
   import { FEATURES } from '../lib/features.js';
   const FEATURE_TITLE = Object.fromEntries(FEATURES.map((f) => [f.id, f.title]));
@@ -179,7 +182,10 @@
   const routeName = $derived(trip?.title ?? liveRoute?.name ?? '');
   const osm = $derived($osmQ?.data ?? []);
   const around = $derived($aroundQ?.data?.list ?? []);
-  const pois = $derived((hasRoute ? mergePois(Array.isArray(stored?.pois) ? stored.pois : [], osm) : around).filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))));
+  // the stars a person set on places (orte/sterne.js, kept once): the live map only reads them (Noah «1a 2a 3a 4b 5a» 13.12.2026)
+  const starQ = starsQuery();
+  const starVal = $derived($starQ ?? null);
+  const pois = $derived(withStars((hasRoute ? mergePois(Array.isArray(stored?.pois) ? stored.pois : [], osm) : around).filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))), starVal));
   const own = $derived($ownQ ?? []);
   const as = $derived(isRace ? assumptionsOf(stored, paceFromRides($actsQ ?? [], $ridesQ ?? [], loadedBy($tripsQ ?? [], stored.loadedIds ?? []))) : null);
   const plan = $derived.by(() => {
@@ -433,7 +439,7 @@
   const water = $derived(hasRoute && km != null ? nextWater({ pois, km, now, pace, profile, haveMl: waterHave, rateMlH: waterRateNow }) : null);
   const waterLoaded = $derived(pois.some((p) => p.kind === 'water' || p.kind === 'shop' || p.kind === 'fuel'));
   const ml = (v) => (v >= 1000 ? `${num(Math.round(v / 100) / 10)} l` : `${num(Math.round(v / 10) * 10)} ml`);
-  const stops = $derived(me ? stopsAhead({ pois: alongMode ? pois : around, pts: alongMode ? pts : [], here: me, km, kinds: KINDS, n: 5, now, pace, profile }) : []);
+  const stops = $derived(me ? stopsAhead({ pois: alongMode ? pois : withStars(around, starVal), pts: alongMode ? pts : [], here: me, km, kinds: KINDS, n: 5, now, pace, profile }) : []);
   const climb = $derived(km != null ? nextClimb(climbs, km) : null);
   // Abbiege-Hinweise (turns.js): the turns of the route, once; the next one while you are on the route
   const turns = $derived(hasRoute ? turnsOf(pts) : []);
@@ -467,6 +473,7 @@
   const when = (ms) => (Number.isFinite(ms) ? (dayOfMs(ms) === dayOfMs(now) ? hhmm(ms) : `${new Date(ms).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'Europe/Zurich' })} ${hhmm(ms)}`) : '');
   const fmtKm = (k) => (k == null ? '–' : k >= 100 ? num(Math.round(k)) : num(Math.round(k * 10) / 10));
   // a kind of the place search (sauna, shower …) has its own name; a point without a kind is «a point on the map», never «Other stop» (Noah 27.10.2026)
+  const STAR_NAME = { must: 'Must|stern', tired: 'When I am too tired|stern', maybe: 'Maybe|stern' };
   const kindName = (k) => t(POI_KIND[k]?.name ?? PLACE_KIND[k]?.name ?? 'Point on the map');
   const openLine = (s) => {
     // water, beds and stations have no shop hours: say nothing rather than «unknown»
@@ -482,7 +489,7 @@
   const wayMem = $derived(cleanMemory($wayMemQ?.value));
   let camPicked = $state(null);
   const mapPoints = $derived([
-    ...(shown.stops ? pois.map((p) => ({ id: p.id, lat: Number(p.lat), lon: Number(p.lon), kind: p.kind, name: p.name || kindName(p.kind), km: p.km })) : []),
+    ...(shown.stops ? pois.map((p) => ({ id: p.id, lat: Number(p.lat), lon: Number(p.lon), kind: mapKind(p), name: p.name || kindName(p.kind), km: p.km })) : []),
     ...(shown.own ? ownOnMap(own, t) : []),
     // Wege-Gedächtnis: a sign at the middle of each stretch you marked as good
     ...(shown.own ? goodSigns(wayMem.ways, (w) => `${t('Good stretch')}: ${wayName(w, { km: (a, b) => t('km {a}–{b}', { a, b }) })}`) : []),
@@ -1688,7 +1695,7 @@
               {@const s = stops[0]}
               <p class="lvf-next" data-live-next>
                 <KindIcon kind={s.kind} size={20} />
-                <span><b>{s.name || kindName(s.kind)}</b><small>{t('{d} km', { d: fmtKm(s.distKm) })} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· <span class:lv-closed={s.open?.open === false}>{openLine(s)}</span>{/if}</small></span>
+                <span><b>{s.name || kindName(s.kind)}{#if s.star}{' '}<span class="lv-star lv-star-i" data-live-star-tier={s.star} role="img" aria-label={t(STAR_NAME[s.star])}><Star size={14} fill="currentColor" aria-hidden="true" /></span>{/if}</b><small>{t('{d} km', { d: fmtKm(s.distKm) })} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· <span class:lv-closed={s.open?.open === false}>{openLine(s)}</span>{/if}</small></span>
               </p>
             {:else if me}
               <p class="lvf-next lvf-muted">{busy ? t('Loading…') : hasRoute ? t('No stops ahead on the route yet.') : t('No stops around you found yet.')}</p>
@@ -1871,8 +1878,9 @@
                         <KindIcon kind={s.kind} size={18} />
                         <span class="rc-row-main">
                           <b>{s.name || kindName(s.kind)}</b>
-                          <small>{kindName(s.kind)} · {t('{d} km', { d: fmtKm(s.distKm) })} · {s.detourKm > 0 ? t('detour {d} km', { d: fmtKm(s.detourKm) }) : t('on the route')} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· {openLine(s)}{/if}{#if s.planned}{' '}· <b data-live-rest-planned>{t('planned|rast')}</b>{/if}</small>
+                          <small>{kindName(s.kind)} · {t('{d} km', { d: fmtKm(s.distKm) })} · {s.detourKm > 0 ? t('detour {d} km', { d: fmtKm(s.detourKm) }) : t('on the route')} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· {openLine(s)}{/if}{#if s.planned}{' '}· <b data-live-rest-planned>{t('planned|rast')}</b>{/if}{#if s.star}{' '}· <b class="lv-star" data-live-star-tier={s.star}>{t(STAR_NAME[s.star])}</b>{/if}</small>
                         </span>
+                        <StarButton place={placeOf(s)} value={starVal} />
                         <details class="lv-nav">
                           <summary class="btn sm"><Navigation size={16} aria-hidden="true" />{t('Navigate')}</summary>
                           <div class="lv-nav-menu">
@@ -1903,8 +1911,9 @@
                       <KindIcon kind={s.kind} size={18} />
                       <span class="rc-row-main">
                         <b>{s.name || kindName(s.kind)}</b>
-                        <small>{kindName(s.kind)} · <span data-live-dist>{t('{d} km', { d: fmtKm(s.distKm) })}</span>{s.along ? '' : ` ${t('as the crow flies')}`} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· <span class:lv-closed={s.open?.open === false}>{openLine(s)}</span>{/if}</small>
+                        <small>{kindName(s.kind)} · <span data-live-dist>{t('{d} km', { d: fmtKm(s.distKm) })}</span>{s.along ? '' : ` ${t('as the crow flies')}`} · {t('there about {at}', { at: when(s.eta) })}{#if openLine(s)}{' '}· <span class:lv-closed={s.open?.open === false}>{openLine(s)}</span>{/if}{#if s.star}{' '}· <b class="lv-star" data-live-star-tier={s.star}>{t(STAR_NAME[s.star])}</b>{/if}</small>
                       </span>
+                      <StarButton place={placeOf(s)} value={starVal} />
                       <details class="lv-nav">
                         <summary class="btn sm"><Navigation size={16} aria-hidden="true" />{t('Navigate')}</summary>
                         <div class="lv-nav-menu">
@@ -2189,6 +2198,20 @@
   }
   .lv-srow {
     align-items: center;
+  }
+  /* the stars a person set on a place (orte/sterne.js); the colour is the one of the star on the map (maplib KIND_TOKEN) */
+  .lv-star {
+    color: var(--ink-2);
+  }
+  .lv-star[data-live-star-tier='must'] {
+    color: var(--bad);
+  }
+  .lv-star[data-live-star-tier='tired'] {
+    color: var(--l4);
+  }
+  .lv-star-i {
+    display: inline-flex;
+    vertical-align: -2px;
   }
   .lv-nav {
     position: relative;
