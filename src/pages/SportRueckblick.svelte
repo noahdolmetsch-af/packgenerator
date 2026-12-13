@@ -11,6 +11,8 @@
   import { liveQuery } from 'dexie';
   import { Dumbbell } from '@lucide/svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import SportReiter from '../lib/flow/SportReiter.svelte';
+  import { isMedAct } from '../lib/flow/hobby/medstart.js';
   import Empty from '../lib/ui/Empty.svelte';
   import PeriodBar from '../lib/flow/PeriodBar.svelte';
   import SportVerlauf from '../lib/flow/SportVerlauf.svelte';
@@ -54,6 +56,8 @@
   const d = $derived($q);
   const units = $derived(d ? training(einheiten({ log: moveLog(d.log, d.acts), activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
   const mine = $derived(units.filter((u) => u.sport === sport));
+  // «Eine Seite pro Sportart» (Vorschlag 2): an activity of your own gets the row Erfassen · Verlauf · Jahr · Rückblick
+  const act = $derived(d?.acts.find((a) => a.id === sport) ?? null);
 
   const mode = $derived(period.mode);
   // «Everything» starts at the first unit of this sport, not of all sports
@@ -109,6 +113,7 @@
 
 <div class="rb" data-rueckblick={sport}>
   <VeloHead crumbs={[{ label: t('Analysis|place'), href: '#/auswerten' }, { label: t('Sports year'), href: '#/auswerten/sportjahr' }]} here={name} title={name} sub={t('Your year in this sport. Only to look at, nothing is graded.')} />
+  {#if act}<SportReiter actId={sport} here="jahr" name={name} med={isMedAct(act)} />{/if}
 
   <section class="card rb-sec" aria-label={t('Period')}>
     <PeriodBar {today} hint={false} />
