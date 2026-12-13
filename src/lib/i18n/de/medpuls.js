@@ -66,4 +66,6 @@ export default {
   'Longest first|sort': 'Längste zuerst',
   'Lowest pulse first|sort': 'Tiefster Puls zuerst',
   'Delete this session': 'Diese Sitzung löschen',
+  'Do not save': 'Nicht speichern',
+  'Session not saved': 'Sitzung nicht gespeichert',
 };

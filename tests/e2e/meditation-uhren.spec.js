@@ -3,6 +3,7 @@
 // 1. «Mehr Uhren» opens a choice of 8 more clocks (three hourglasses, snail, candle, bathtub, plant, breath); each one shows its picture.
 // 2. «Zeit ausblenden» works on every clock, also while the session runs: no time, no «nächster Klang», the small clock says «läuft gerade».
 // 3. «Beenden» before the time asks once («Weitermachen» goes on); the end screen says «n von 20 Minuten.» with the exact time.
+// 4. «Nicht speichern» in that question ends the session without saving it (Noah «1-4a» 13.12.2026).
 // No sideways scroll, no page errors. Fictional data only.
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -93,5 +94,20 @@ test('Beenden before the time asks once; the end screen says «n von 20 Minuten.
   await expect(page.locator('main h1')).toContainText(T('{n} of {b} minutes.', { n: 6, b: 20 }));
   await expect(page.locator('main .facts')).toContainText(new RegExp(`5:\\d\\d ${T('{t} min ran', { t: '' }).trim()}`));
   await fits(page, 'end screen');
+  expect(errors).toEqual([]);
+});
+
+test('Beenden before the time can also be «Nicht speichern»: nothing is saved, no end screen', async ({ page, context }) => {
+  const errors = await start(page, context);
+  const sess = page.locator('dialog.sess[open]');
+  await page.clock.fastForward(3 * 60 * 1000);
+  await sess.locator('[data-end-session]').click();
+  await expect(sess.locator('[data-end-discard]')).toBeVisible();
+  await sess.locator('[data-end-discard]').click();
+  await expect(page.locator('dialog.sess[open]')).toHaveCount(0);
+  await expect(page.getByText(T('Session not saved'))).toBeVisible();
+  await expect(page).not.toHaveURL(/\/done\//);
+  await page.goto('./#/flow/act/meditation/log');
+  await expect(page.locator('[data-session]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

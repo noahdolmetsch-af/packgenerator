@@ -24,7 +24,7 @@
   import Dial from './Dial.svelte';
   import ClockFace from './ClockFace.svelte';
   import ActIcon from '../ActIcon.svelte';
-  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide } from '../ui.svelte.js';
+  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide, discardSession } from '../ui.svelte.js';
   import { elapsedSec, remainingSec, isDone, clock, leadLeft } from '../../flowtimer.js';
   import { soundAt, SOUNDS, canVibrate } from '../../flowsounds.js';
   import { bowlWords, CLOCK_KEY, CLOCK_VIEWS, MORE_CLOCK_VIEWS, CLOCK_NAMES, clockPrefOf } from '../../flowmed.js';
@@ -226,6 +226,7 @@
             <div class="acts">
               <button type="button" class="btn hi" onclick={() => (confirmEnd = false)} data-end-keep>{t('Keep going')}</button>
               <button type="button" class="btn" onclick={end} data-end-confirm>{t('End now')}</button>
+              {#if el >= 60}<button type="button" class="btn" onclick={discardSession} data-end-discard>{t('Do not save')}</button>{/if}
             </div>
           </section>
         {:else}
@@ -371,7 +372,15 @@
     text-align: center;
   }
   .endask .acts {
+    flex-wrap: wrap;
     margin-top: 12px;
+  }
+  .endask .acts .btn {
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+  .endask .acts .btn.hi {
+    flex-basis: 100%;
   }
   .hide {
     display: flex;

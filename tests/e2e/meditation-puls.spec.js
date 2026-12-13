@@ -121,7 +121,7 @@ test('the log: the lowest pulse stands behind each session, the order can follow
   await expect(rows.first()).toContainText('Tiefster Puls 54');
   await expect(rows.last()).not.toContainText('Tiefster Puls');
   // the menu of the first row: «Löschen» is gone at once, «Rückgängig» brings it back
-  await page.getByRole('button', { name: /Mehr für/ }).first().click();
+  await page.getByRole('button', { name: /Mehr zu/ }).first().click();
   await page.getByRole('menuitem', { name: /Löschen/ }).click();
   await expect(rows).toHaveCount(4);
   await page.getByRole('button', { name: 'Rückgängig' }).click();

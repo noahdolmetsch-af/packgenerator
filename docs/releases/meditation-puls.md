@@ -7,6 +7,8 @@ Auftrag: Noah 13.12.2026 «fitbit puls nutzen, um intelligente analysen vor, wä
 - **Muster** (`MedPulsAuswertung.svelte`): jede Sitzung mit tiefstem Puls und Durchschnitt davor (Diagramm, Tipp öffnet die Sitzung, «Als Tabelle»), Übersicht, Knopf «Puls der Uhr laden», «Wann sinkt der Puls am meisten?» (Dauer, Tageszeit) und der Ruhepuls an Tagen mit und ohne Meditation.
 - Daten: derselbe Serveraufruf wie beim Training der Uhr (`hr-curve`, Fenster 10 Min vor dem Start bis 3 Min nach dem Ende); kein neues Recht bei Google, kein neues Datenfeld im Backup. Auf dem Gerät in `db.meta` (`med.puls.<id>`), nie im Backup oder Abgleich.
 
+- **Sitzungen löschen und ordnen** (Noah «1-4a»): beim vorzeitigen «Beenden» gibt es «Nicht speichern» (nichts wird gespeichert); der Abschluss-Bildschirm hat «Diese Sitzung löschen» (sofort weg, mit «Rückgängig»); jede Zeile des Protokolls hat das «⋯»-Menü (Ändern, Löschen); die Zeilen nennen den tiefsten Puls und die Liste lässt sich nach Neueste, Längste oder Tiefster Puls ordnen. «5b»: kein Aufräum-Vorschlag.
+
 ## Was fällt weg oder rutscht tiefer
 - Nichts.
 
