@@ -1,6 +1,6 @@
 <script>
   /**
-   * Einzelidee 27 «Letzte Ergebnisse» (996 Ideen, Noah 25.10.2026): on Ich › Werkzeugkasten the files the
+   * Einzelidee 27 «Letzte Ergebnisse» (996 Ideen, Noah 25.10.2026): on Touren › Werkzeugkasten the files the
    * tools saved or shared last (results.js), on this device only. Each one: save or share again, put it
    * into «Links and files», or delete it (asks first, then Undo).
    */
