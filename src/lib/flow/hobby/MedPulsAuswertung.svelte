@@ -156,7 +156,7 @@
   }
   .h {
     margin: 0 0 4px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-h3);
     font-weight: 600;
   }
   .bins {
