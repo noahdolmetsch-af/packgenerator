@@ -5,18 +5,16 @@
    * detour, opening times and phone. «I arrive» keeps the places out that are surely closed at that time of day; «more places beside the route»
    * adds the ones filled in where nothing is near. The same look and the same calculation as the first book.
    */
-  import { untrack } from 'svelte';
   import { Minus, Plus } from '@lucide/svelte';
   import BookRow from './BookRow.svelte';
   import { starsQuery } from '../../orte/starstore.js';
   import { eleAt, nextClimb, ahead, warnOf, refillAt, stationsNear, comfortAhead, nextGap } from '../../routenbuch/book.js';
   import { t, num } from '../../i18n.svelte.js';
 
-  let { ctx, book } = $props();
+  let { book, km = $bindable(0) } = $props();
   const starQ = starsQuery();
   const stars = $derived($starQ ?? null);
   const fmt = (x) => num(Math.round(x * 10) / 10);
-  let km = $state(Math.max(untrack(() => book.k0), Math.min(untrack(() => book.k1), Math.round(Number(untrack(() => ctx.race?.currentKm)) || 0))));
   let slot = $state('egal');
   let wide = $state(true);
   const setKm = (v) => (km = Math.max(book.k0, Math.min(book.k1, Math.round((Number(v) || 0) * 10) / 10)));
