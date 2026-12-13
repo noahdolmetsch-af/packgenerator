@@ -54,7 +54,7 @@
   // v0.47.1 (Noah a): edit (Plan only) turns date, duration, weather and bike into chips that change the value in place.
   // «Unterwegs · Tag 2 von 3» (Noah 24.11.2026 «1-5a»): stateWord names the state of a trip under way instead of «Geplant».
   // SN1: stateMore adds to the pill's extra («unterwegs, Tag 2 von 3»); stepText replaces «Schritt 3 von 4» in the bar.
-  let { trip, tab, kicker = '', compact = false, hint = '', action, aside = null, weighHint = true, edit = null, extra = null, stateMore = '', stateWord = '', stepText = '', note = false, quietPlan = false, ontemplate = null, below = null } = $props();
+  let { trip, tab, kicker = '', compact = false, hint = '', action, aside = null, weighHint = true, edit = null, extra = null, stateMore = '', stateWord = '', stepText = '', note = false, quietPlan = false, ontemplate = null, below = null, metaExtra = null } = $props();
   // Impeccable 18.10.2026 (Planen 1): `below` is a snippet drawn right under the step bar (the core line of Plan)
 
   const itemsQ = liveQuery(() => db.items.toArray());
@@ -176,6 +176,7 @@
       {#if stats && stats.count}<span class="num"><ShoppingBag size={16} aria-hidden="true" /><b>{weight ? kg(weight) : '–'}</b>{#if stats.packMissing && weighHint}<i class="badge">{t('{n} not weighed', { n: stats.packMissing })}</i>{/if}</span>{/if}
       {#if wx}<span><CloudSun size={16} aria-hidden="true" />{wx}</span>{/if}
       {/if}
+      {@render metaExtra?.()}
       <!-- SN1d (Noah 13.10.2026): «In komoot öffnen», quiet, when the route came with a komoot link -->
       {#if trip.route?.komoot}<span class="kmw"><KomootSign {trip} /></span>{/if}
       <span class="saved" class:on={saved} role="status">{#if shown}<Check size={14} aria-hidden="true" />{t('Saved')}{/if}</span>

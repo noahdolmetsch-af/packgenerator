@@ -109,6 +109,8 @@
   const noRide = $derived(d?.kind === 't' && !d.acts.length && !(d.rides ?? []).length);
   // #10: the warm countdown chip on the drawn head and one sentence with a number
   const cd = $derived(d?.kind === 't' ? countdownOf(d.trip, today) : null);
+  // «Tour-Seite kompakter» (Noah «2a» 12.12.2026): on a trip's page that is not planned any more the countdown sits in the head line («Zurück seit 82 Tagen»), not in a row of its own
+  const cdInHead = $derived(!!cd && !!steps && d?.state !== 'plan');
   // UI-Test 26.10.2026 T1: a trip still planned (ahead or under way) has nothing to evaluate yet; one line says
   // so and its button leads to the step the trip is in now («Weiter zu Packen»)
   const STEP_GO = { plan: 'Continue to Plan', pack: 'Continue to Pack', ride: 'Continue to On the way', debrief: 'Continue to Debrief' };
@@ -403,6 +405,7 @@
       <!-- «Eine Tour, eine Seite» (UI-Ziele #5): the same head and step tabs on every step of the trip; here «Auswertung» -->
       <div class="tband" data-tour-steps>
         <TripBand trip={d.trip} tab="analysis" note="line" action={againBar}>
+          {#snippet metaExtra()}{#if cdInHead}<span class="cdm" data-tour-countdown>{t(cd.key, cd.vars)}</span>{/if}{/snippet}
           {#snippet extra()}{@render headExtra()}<span class="tmore"><MoreActions title={name} label={t('More for {what}', { what: name })} {actions} /></span>{/snippet}
         </TripBand>
       </div>
@@ -416,7 +419,7 @@
     {/if}
     <!-- Noah 20.10.2026 «1a 2a»: a drawn landscape with the route, and one personal sentence when there is one;
          0.174 (#10): on a trip a warm chip first: «In 5 Tagen», «Tag 2 von 3», «Zurück seit 2 Tagen» -->
-    <TourLandscape points={prof} photo={coverPhoto(photos, cover)?.data ?? null} warm={cd ? t(cd.key, cd.vars) : ''} chips={[dates(row.day, row.endDay ?? row.day), wxS ? deg(wxS.tmin, wxS.tmax) : ''].filter(Boolean)} />
+    <TourLandscape points={prof} photo={coverPhoto(photos, cover)?.data ?? null} warm={cd && !cdInHead ? t(cd.key, cd.vars) : ''} chips={coverPhoto(photos, cover) || d.kind !== 't' ? [dates(row.day, row.endDay ?? row.day), wxS ? deg(wxS.tmin, wxS.tmax) : ''].filter(Boolean) : []} />
     {#if say}<p class="say" data-tour-say>{say}</p>{/if}
     {#if planned}
       <div class="card pad planned" data-tour-planned>
@@ -741,6 +744,10 @@
     align-items: center;
     gap: 6px 10px;
     margin: 6px 0 0;
+  }
+  .tour :global(.cdm) {
+    font-weight: 600;
+    color: var(--ink);
   }
   .chg {
     display: inline-flex;
