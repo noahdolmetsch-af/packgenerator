@@ -3,7 +3,7 @@ export default {
   title: 'The sentence card no longer pushes the buttons down',
   lead: 'On «Done» the card «What this tick says» comes a moment later. Its place is now as tall as the card, so the buttons below stay where they are.',
   points: [
-    { text: 'On «Done» the buttons for the duration stay under your finger while the card «What this tick says» arrives', go: { href: '#/geschafft', where: 'Today › tick a sport › the page «Done», the buttons for the duration.' } },
+    { text: 'On «Done» the buttons for the duration stay under your finger while the card «What this tick says» arrives', go: { href: '#/flow', where: 'Today › tick a sport › the page «Done», the buttons for the duration.' } },
   ],
   small: [],
   test: [
