@@ -24,7 +24,7 @@
   import Dial from './Dial.svelte';
   import ClockFace from './ClockFace.svelte';
   import ActIcon from '../ActIcon.svelte';
-  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide } from '../ui.svelte.js';
+  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide, discardSession } from '../ui.svelte.js';
   import { elapsedSec, remainingSec, isDone, clock, leadLeft } from '../../flowtimer.js';
   import { soundAt, SOUNDS, canVibrate } from '../../flowsounds.js';
   import { bowlWords, CLOCK_KEY, CLOCK_VIEWS, MORE_CLOCK_VIEWS, CLOCK_NAMES, clockPrefOf } from '../../flowmed.js';
@@ -118,6 +118,8 @@
   });
   const small = () => (ui.sessionOpen = false);
   // «Beenden» before the time is up asks once (Noah «1a» 13.12.2026: a session ended after 6 of 20 minutes); «Ohne Ende» and a finished one do not
+  // the question opens below the clock: bring it into view so no button is cut off (rule «Nie abgeschnitten»)
+  const reveal = (node) => void node.scrollIntoView?.({ block: 'nearest' });
   let confirmEnd = $state(false);
   $effect(() => {
     if (!tm || done) confirmEnd = false;
@@ -220,12 +222,13 @@
             <button type="button" class="btn hi big" onclick={close} data-close-session>{t('Close')}</button>
           </div>
         {:else if confirmEnd}
-          <section class="surf endask" aria-labelledby="endask-h" data-end-ask>
+          <section class="surf endask" aria-labelledby="endask-h" data-end-ask use:reveal>
             <h3 id="endask-h" class="zlabel">{t('End before the time?')}</h3>
             <p>{el >= 60 ? t('Only {a} of {b} min so far. Ending saves what ran.', { a: clock(el), b: Math.round(tm.targetSec / 60) }) : t('Under a minute: ending would not save it. Only {a} of {b} min so far.', { a: clock(el), b: Math.round(tm.targetSec / 60) })}</p>
             <div class="acts">
               <button type="button" class="btn hi" onclick={() => (confirmEnd = false)} data-end-keep>{t('Keep going')}</button>
               <button type="button" class="btn" onclick={end} data-end-confirm>{t('End now')}</button>
+              {#if el >= 60}<button type="button" class="btn" onclick={discardSession} data-end-discard>{t('Do not save')}</button>{/if}
             </div>
           </section>
         {:else}
@@ -371,7 +374,15 @@
     text-align: center;
   }
   .endask .acts {
+    flex-wrap: wrap;
     margin-top: 12px;
+  }
+  .endask .acts .btn {
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+  .endask .acts .btn.hi {
+    flex-basis: 100%;
   }
   .hide {
     display: flex;
