@@ -116,6 +116,7 @@ test.describe('Meditation: Playlist', () => {
     await expect(page.locator('[data-end-session]')).toBeVisible();
     await page.clock.fastForward(65_000);
     await page.locator('[data-end-session]').click();
+    await page.locator('[data-end-confirm]').click(); // before the time «Beenden» asks once
     await expect.poll(async () => (await sessions(page)).map((s) => s.art)).toContain('guided');
     expect(errors).toEqual([]);
   });

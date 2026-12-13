@@ -10,7 +10,7 @@
   import { placeLabel, tabLabel } from '../anpassen.svelte.js';
   import { timer } from '../timer/run.svelte.js';
   import { position, modeOf } from '../timer.js';
-  import { clockState, actName } from '../flow/ui.svelte.js';
+  import { clockState, clockHide, actName } from '../flow/ui.svelte.js';
   import { flowQuery } from '../flow/data.svelte.js';
   import { shownSec, isDone, isPaused, clock } from '../flowtimer.js';
   import { localDay } from '../localday.js';
@@ -64,7 +64,7 @@
     }
     if (tm && !isDone(tm, clockState.now)) {
       const a = flowData?.acts.find((x) => x.id === tm.actId);
-      return { time: clock(shownSec(tm, clockState.now)), name: a ? actName(a) : t('Stopwatch'), paused: isPaused(tm) };
+      return { time: tm.session && clockHide.v ? '' : clock(shownSec(tm, clockState.now)), name: a ? actName(a) : t('Stopwatch'), paused: isPaused(tm) };
     }
     if (rec?.on) return { time: runClock(ridingMs(rec.startAt, rec.breaks, now) / 1000), name: t('Ride|page'), paused: !!rec.paused };
     return null;
