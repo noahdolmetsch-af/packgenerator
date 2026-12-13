@@ -298,6 +298,17 @@
     history.replaceState(null, '', '#/pack');
     hash = '#/pack';
   });
+  // «Der Abend davor» (Noah «1a 2a 3a» 13.12.2026): #/pack?abend=<trip> (the evening message) opens this tour with «Bereit zur Abfahrt?» open;
+  // the address goes back to #/pack. The group «Before and the evening before» opens too: «Ready for tomorrow?» there has the night's sleep (the sleep never goes through the server).
+  let abendOpen = $state(false);
+  $effect(() => {
+    const m = /^#\/pack\?abend=([^&]+)/.exec(hash);
+    if (!m) return;
+    choose(decodeURIComponent(m[1]));
+    abendOpen = true;
+    history.replaceState(null, '', '#/pack');
+    hash = '#/pack';
+  });
   const charge = $derived(trip ? chargeList(trip, items) : []);
   const charged = $derived(trip ? chargeCount(trip, charge) : { done: 0, total: 0 });
   const daySteps = $derived(stats ? packSteps(stats, trip.purpose ?? {}) : []);
@@ -1202,7 +1213,7 @@
   {#if packTab}
     <PackDay top={fixed ? null : blocksCard} onread={!fixed && trip.entries.some((e) => !e.packed) ? () => (reading = true) : null} {trip} {fixed} bike={bikeTrip} pressure={pressureText(targetPressure(bike), num)} wxGap={bikeTrip && !fixed ? wxGap : null} wxd={bikeTrip && !fixed ? wxd : null} onwx={() => { useForecast(); review = true; }} steps={daySteps} {itemsById} {badges} {ready} onmove={moveTo} spare={spareSteps} ontoggle={toggleIn} onready={toggleReady} onpack={packIn} onreadyall={tickAllReady} onnext={finishPacking} onend={endTrip} main={mainStep(trip, today, 'pack', phaseOpts)} onundo={undoLast} {canUndo} lessons={learningsFor(trip, $learnQ ?? [], 2)} {reminders} oncharge={charge.length ? () => (chargeOpen = true) : null} {stats} charge={charge.length ? { ...charged, names: charge.map((r) => r.name) } : null} />
   {:else}
-  <CalmPack jumpBefore={beforeOpen} {trip} {stats} {carry} {bike} {bikeTrip} domainLabel={t(domainName(domain))} {items} {itemsById} {trips} {candidates} {targets} {templates} hasPhoto={!!shot} photo={shot?.src ?? null} {openLayers} {weatherBags} {canUndo} {changeNote} ctxChanged={!!ctxDiff} {ctxRows} {reasons} {notice} edit={locked ? null : factEdit} {fixed} {readyCount} {readyTotal} {over} {phaseOpts} made={!!(dayMade && dayMade.id === trip.id)} swapMemory={$swapQ?.value ?? {}} onroute={changeContext} onstages={(fn) => change(fn)} onlist={(fn) => change(fn)} prep={before} onprep={before ? openBefore : null} lessons={learningsFor(trip, $learnQ ?? [], 3)} {reminders} power={charge.length > 0 && !over} place={skyPlace} {ampel} onampel={ampelAct} {onionLine} bind:q bind:zoneKey bind:review
+  <CalmPack jumpBefore={beforeOpen || abendOpen} {trip} {stats} {carry} {bike} {bikeTrip} domainLabel={t(domainName(domain))} {items} {itemsById} {trips} {candidates} {targets} {templates} hasPhoto={!!shot} photo={shot?.src ?? null} {openLayers} {weatherBags} {canUndo} {changeNote} ctxChanged={!!ctxDiff} {ctxRows} {reasons} {notice} edit={locked ? null : factEdit} {fixed} {readyCount} {readyTotal} {over} {phaseOpts} made={!!(dayMade && dayMade.id === trip.id)} swapMemory={$swapQ?.value ?? {}} onroute={changeContext} onstages={(fn) => change(fn)} onlist={(fn) => change(fn)} prep={before} onprep={before ? openBefore : null} lessons={learningsFor(trip, $learnQ ?? [], 3)} {reminders} power={charge.length > 0 && !over} place={skyPlace} {ampel} onampel={ampelAct} ampelOpen={abendOpen} {onionLine} bind:q bind:zoneKey bind:review
     actions={{
       // v0.25.0 (M3): an amount set by hand stays when the trip's context changes (qtyManual).
       // v0.26.1 (Noah 18b): a packed item stays packed when its amount changes (setQty).

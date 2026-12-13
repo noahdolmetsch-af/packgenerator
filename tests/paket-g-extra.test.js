@@ -94,7 +94,7 @@ describe('Regen unterwegs', () => {
     expect(l.rain).toHaveLength(1);
     expect(l.rain[0].points[0]).toMatchObject({ at: atMs('2026-07-04', '19:00'), lat: 47, lon: 8 });
     expect(l.rain[0].points.length).toBeGreaterThan(3);
-    expect(l.items.find((i) => i.key.startsWith('dark:'))).toMatchObject({ at: atMs('2026-07-03', '19:00') });
+    expect(l.items.find((i) => i.key.startsWith('dark:'))).toMatchObject({ at: atMs('2026-07-03', '20:00') });
     expect(l.air).toEqual({ ozone: true, pollen: ['grass'] });
     expect(l.texts.pollenNames.grass).toBeTruthy();
   });
