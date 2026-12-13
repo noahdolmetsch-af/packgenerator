@@ -35,6 +35,20 @@ export const DAILY = [
     url: '#/',
     doneKey: 'momentDone',
   },
+  // Noah 13.12.2026 «early morning sitting 15 mins - ERLEDIGT?» (Thread Meditation): at 6:45 with the morning question as ONE message,
+  // not on a day that has a meditation session already
+  {
+    id: 'meditation',
+    kind: 'meditation',
+    rec: 'meditationRemind',
+    std: '06:45',
+    label: 'Meditation|daily',
+    hint: 'Every morning at the time you set: a quiet reminder to sit. Not on a day you already meditated.',
+    title: 'Meditation|reminder',
+    body: 'early morning sitting 15 mins - ERLEDIGT?',
+    url: '#/flow/act/meditation',
+    doneKey: 'meditationDone',
+  },
 ];
 export const DAILY_KINDS = new Set(DAILY.map((e) => e.kind));
 
