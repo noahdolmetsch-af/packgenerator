@@ -4,16 +4,19 @@
    * Neuland, when you get there at your own pace, the long stretches without a stop, and a short variant that turns round at a stop.
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
-  import { Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw, Route, ThumbsUp, ThumbsDown } from '@lucide/svelte';
+  import { Star, Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw, Route, ThumbsUp, ThumbsDown } from '@lucide/svelte';
   import KlappZeile from '../ui/KlappZeile.svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import MeineLine from '../orte/MeineLine.svelte';
   import { MINE_KEY, meineOf } from '../orte/meine.js';
+  import StarButton from '../orte/StarButton.svelte';
+  import { starsQuery } from '../orte/starstore.js';
+  import { starsOf, TIER_MARK } from '../orte/sterne.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
+  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
@@ -33,6 +36,10 @@
   // «Meine Einkehr-Orte» (Noah «2.2»): the places you gave a thumb or a note, wherever they come up again
   const mineQ = liveQuery(async () => (await db.settings.get(MINE_KEY))?.value ?? null);
   const rated = $derived(meineOf($mineQ));
+  // «Stern am Ort» (Noah «Stern 1-5» 13.12.2026): the star of the shared list (orte/sterne.js); the places that are starred are ticked beforehand in the plan window and in the GPX
+  const starsQ = starsQuery();
+  const starMap = $derived(starsOf($starsQ));
+  const isStar = (s) => Boolean(starMap[String(s.id)]);
 
   $effect(() => {
     const cur = tour;
@@ -80,9 +87,12 @@
   const nClosed = $derived(eat.filter((s) => s.state === 'closed').length);
   const count = $derived(Object.fromEntries(KINDS.map((k) => [k, list.filter((s) => s.kind === k).length])));
   const nMine = $derived(eat.filter((s) => rated[String(s.id)]).length);
-  const chips = $derived(['all', ...KINDS.filter((k) => count[k] > 0 && (KINDS.filter((j) => count[j] > 0).length > 1 || k === 'fountain')), ...(nMine ? ['mine'] : [])]);
+  const nStar = $derived(list.filter(isStar).length);
+  const starIds = $derived(Object.keys(starMap));
+  const starWarn = $derived(closedStars(list, isStar));
+  const chips = $derived(['all', ...KINDS.filter((k) => count[k] > 0 && (KINDS.filter((j) => count[j] > 0).length > 1 || k === 'fountain')), ...(nMine ? ['mine'] : []), ...(nStar ? ['star'] : [])]);
   const picked = $derived(chips.includes(kindPick) ? kindPick : 'all');
-  const visible = $derived(list.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : picked === 'mine' ? BITE.includes(s.kind) && rated[String(s.id)] : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
+  const visible = $derived(list.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : picked === 'mine' ? BITE.includes(s.kind) && rated[String(s.id)] : picked === 'star' ? isStar(s) : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
   $effect(() => {
     stops = list;
   });
@@ -99,14 +109,14 @@
   };
   const gaps = $derived(multi ? gapsByDay(tour, usable) : gapsOf(usable, tour.km));
   const longest = $derived(gaps[0] ?? null);
-  const variants = $derived(variantsOf(tour, usable.filter((s) => SIT.includes(s.kind)), pace));
+  const variants = $derived(variantsOf(tour, usable.filter((s) => SIT.includes(s.kind)), pace, { starIds }));
   const short = $derived(variants.find((v) => v.key === 'short') ?? null);
   const loading = $derived(food === null);
   const ICON = { hut: House, restaurant: Utensils, cafe: Coffee, shop: ShoppingBasket, fountain: Droplet };
   const KIND = { hut: 'Mountain hut|poi', restaurant: 'Restaurant', cafe: 'Café|poi', shop: 'Shop or bakery|ek', fountain: 'Fountain|ek' };
-  const CHIP = { all: 'To eat|ek', restaurant: 'Restaurants|ek', cafe: 'Cafés|ek', hut: 'Huts|ek', shop: 'Shops and bakeries|ek', fountain: 'Fountains|ek', mine: 'Your places|ek' };
+  const CHIP = { all: 'To eat|ek', restaurant: 'Restaurants|ek', cafe: 'Cafés|ek', hut: 'Huts|ek', shop: 'Shops and bakeries|ek', fountain: 'Fountains|ek', mine: 'Your places|ek', star: 'With a star|ek' };
 
-  const stopsOf = (km) => list.filter((s) => s.km <= km).map((s) => ({ lat: s.lat, lon: s.lon, name: s.name || t(KIND[s.kind]), kind: s.kind === 'fountain' ? 'water' : s.kind === 'shop' ? 'shop' : 'food', note: s.open || '' }));
+  const stopsOf = (km) => list.filter((s) => s.km <= km).map((s) => ({ lat: s.lat, lon: s.lon, name: `${isStar(s) ? `${TIER_MARK[starMap[String(s.id)].tier] ?? '!'} ` : ''}${s.name || t(KIND[s.kind])}`, kind: s.kind === 'fountain' ? 'water' : s.kind === 'shop' ? 'shop' : 'food', note: s.open || '' }));
   const withEle = (line, ele) => line.map((p, i) => [p[0], p[1], ele?.length ? ele[Math.min(ele.length - 1, Math.round((i / Math.max(1, line.length - 1)) * (ele.length - 1)))] : undefined]);
   const saveFull = () => saveGpx(gpxString({ name: tour.title, line: withEle(tour.line, tour.ele), stops: stopsOf(tour.km) }), tour.title);
   const saveShort = () => saveGpx(gpxString({ name: `${tour.title} · ${short.stop.name}`, line: withEle(short.line, short.ele), stops: stopsOf(short.stop.km) }), `${tour.title} ${short.stop.name}`);
@@ -124,7 +134,7 @@
     {@const Icon = ICON[s.kind]}
     {@const mine = rated[String(s.id)]}
     {@const parts = metaParts(s)}
-    <li data-vs-ek-stop={s.id}>
+    <li data-vs-ek-stop={s.id} class="srow">
       <!-- Noah 13.12.2026 «Lange Seiten einklappen»: a place is one quiet row (name, kind, km, hours state); links, hours of the day and the thumb come on a tap -->
       <details class="sd">
         <KlappZeile class="sdz">
@@ -149,6 +159,7 @@
           {#if s.kind !== 'fountain'}<MeineLine place={{ id: s.id, name: s.name, kind: s.kind }} />{/if}
         </div>
       </details>
+      <StarButton place={starPlace(s)} value={$starsQ} />
     </li>
   {/snippet}
 
@@ -193,11 +204,12 @@
         <div class="kinds" data-vs-ek-kinds>
           {#if chips.length > 1}
             <span class="wl">{t('Kind of place')}</span>
-            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{k === 'mine' ? nMine : count[k]}</span>{/if}</button>{/each}
+            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{k === 'mine' ? nMine : k === 'star' ? nStar : count[k]}</span>{/if}</button>{/each}
           {/if}
           {#if nClosed}<button type="button" class="chip" aria-pressed={onlyOpen} data-vs-ek-onlyopen onclick={() => (onlyOpen = !onlyOpen)}>{t('Only open when I get there')}</button>{/if}
         </div>
       {/if}
+      {#if starWarn.length}<p class="note warn" data-vs-ek-star-warn><Star size={14} aria-hidden="true" />{t('Your star is closed when you get there: {names}. Ask before you go or change the start.|ek', { names: starWarn.map((x) => x.name || t(KIND[x.kind])).join(', ') })}</p>{/if}
       {#if multi}
         {#each groups as g (g.day)}
           <details class="day" open={g.day === 1} data-vs-ek-day-fold={g.day}>
@@ -267,6 +279,9 @@
   .kinds .n { color: var(--ink-2); font-size: var(--fs-small); }
   .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .stops li { border-top: 1px solid var(--line); }
+  .stops li.srow { display: flex; align-items: flex-start; gap: 2px; }
+  .stops li.srow > :global(details) { flex: 1; min-width: 0; }
+  .stops li.srow > :global(.ost) { margin-top: 2px; }
   .stops li:first-child { border-top: 0; }
   .body { min-width: 0; display: grid; gap: 2px; }
   .nm { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; overflow-wrap: break-word; }
