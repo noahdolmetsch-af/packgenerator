@@ -79,6 +79,7 @@ test('Tour suggestions: more places per day and further places beside the tour',
   await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(6);
   // the places beside the tour come only on a tap, apart from the places on the way
   await expect(ek.locator('[data-vs-ek-far]')).toHaveCount(0);
+  await ek.locator('[data-vs-ek-day-fold="2"] > summary').click(); // day 2 starts closed
   await ek.locator('[data-vs-ek-far-btn="2"]').click();
   const far = ek.locator('[data-vs-ek-far="2"]');
   await expect(far).toContainText('Dorfbeiz abseits');

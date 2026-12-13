@@ -38,6 +38,7 @@ test('Tour page: a thumb and a note for a place for a stop, shown again, only yo
   await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(2);
   const gasthaus = ek.locator('[data-vs-ek-stop]', { hasText: 'Gasthaus Fiktiv' });
   await expect(gasthaus.locator('[data-mine-note]')).toHaveCount(0);
+  await gasthaus.locator('summary').click(); // a place is one quiet row: the thumb comes on a tap
   await gasthaus.locator('[data-mine-up]').click();
   await expect(gasthaus.locator('[data-mine-up]')).toHaveAttribute('aria-pressed', 'true');
   const note = gasthaus.locator('[data-mine-note]');
@@ -57,6 +58,8 @@ test('Tour page: a thumb and a note for a place for a stop, shown again, only yo
   await expect(again.locator('[data-mine-up]')).toHaveAttribute('aria-pressed', 'true');
   await expect(again.locator('[data-mine-note]')).toHaveValue('Rösti top, nur bar');
   // the same thumb again takes it back, the note stays; with the note cleared too the place is no longer «yours»
+  // the page keeps a row open over a reload (like every fold of the app): open it only when it is closed
+  if (!(await again.locator('details').evaluate((d) => d.open))) await again.locator('summary').click();
   await again.locator('[data-mine-up]').click();
   await expect(again.locator('[data-mine-up]')).toHaveAttribute('aria-pressed', 'false');
   await again.locator('[data-mine-note]').fill('');
