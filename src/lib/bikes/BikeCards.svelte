@@ -24,6 +24,8 @@
   import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
   import BikeOrderSheet from './BikeOrderSheet.svelte';
   import VeloDraw from './VeloDraw.svelte';
+  import VeloZustand from './VeloZustand.svelte'; // Zustand von Kette, Reifen, Bremsen (Noah «1-5a» 13.12.2026, Idee 3)
+  import { artOf, zustandOf } from './veloart.js';
   import { careLook } from './pflegezustand.js';
   import { phone } from '../media.svelte.js';
   import Odometer from '../ui/Odometer.svelte';
@@ -72,7 +74,7 @@
       const w = bikeCareWords(care);
       // Paket C idea 22: the drawing shows the care (gleams, dusty, cobweb); the line says why, only when there is something to say
       const look = careLook(withVisits(b, visits), tasks, today);
-      return { bike: b, w, status: care?.status ?? 'nodata', care, look };
+      return { bike: b, w, status: care?.status ?? 'nodata', care, look, art: artOf(b), z: zustandOf(care) };
     }),
   );
   // Sitemap K1 (Noah 24.11.2026): «Ride ledger» and «Start inspection» stand right under the cards, for the chosen bike
@@ -91,11 +93,13 @@
     {#each cards as c (c.bike.id)}
       <article class="vcard" class:sel={c.bike.id === bikeId} aria-current={c.bike.id === bikeId ? 'true' : undefined} data-velo-card={c.bike.id}>
         <!-- VS3 (Noah 14.10.2026): the standard bike (first in the order) keeps its star, now on its card -->
-        <div class="pic"><VeloDraw look={c.look.look} />{#if c.bike.id === bikes[0]?.id && bikes.length > 1}<Star size={16} class="sv-star" aria-label={t('Standard')} />{/if}</div>
+        <div class="pic"><VeloDraw look={c.look.look} art={c.art} />{#if c.bike.id === bikes[0]?.id && bikes.length > 1}<Star size={16} class="sv-star" aria-label={t('Standard')} />{/if}</div>
         <b class="nm">{c.bike.name}</b>
         <small class="km num">{#if c.bike.km != null}<NumLink to={velosHref(c.bike.id)} data-card-km-link><Odometer value={c.bike.km} />{' km'}</NumLink>{:else}{t('km not set')}{/if}</small>
         <!-- V1: «nothing due» / «n due» leads to the care list of this bike -->
-        <a class="vpill {c.status}" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-status>{c.w.tag}</a>
+        <!-- Idee 3 (Noah «1-5a» 13.12.2026): with data, three chips (chain, tyres, brakes) take the place of the pill; the line below still says what is due -->
+        {#if c.z}<VeloZustand z={c.z} href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} />
+        {:else}<a class="vpill {c.status}" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-status>{c.w.tag}</a>{/if}
         {#if c.w.text}<p class="next"><a class="nxl" href={bikesHash({ tab: 'care', bike: c.bike.id, open: true })} data-card-text>{c.w.text}</a></p>{/if}
         {#if c.look.look === 'clean'}
           <p class="next look" data-velo-look="clean">{t('Cared for lately: the bike gleams.')}</p>
