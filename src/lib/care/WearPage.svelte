@@ -26,6 +26,7 @@
   import { offerDone } from '../ui/rename.svelte.js';
   import { changeList, restoreLists, loadLists } from '../frei/shoplist.js'; // «Verschleiss → Einkaufsliste» (UI-Prüfung 07.11.2026, V1)
   import VeloHead from '../bikes/VeloHead.svelte';
+  import VeloReiter from '../bikes/VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»: Pflege · Verschleiss · Setup · Werkstatt · Mappe
   import QuickLinks from '../ui/QuickLinks.svelte';
   import ChainRotation from './ChainRotation.svelte';
   import WearCosts from './WearCosts.svelte'; // idea C1 (02.11.2026)
@@ -153,6 +154,7 @@
     title={t('Wear|page')}
     sub={t('km per part, what the parts before lasted, and when the next change is due')}
   />
+  <VeloReiter view="wear" bikeId={bike?.id ?? null} />
   {#if !bike}
     <p class="quiet">{t('No bike yet. Add a bike under Bikes first.')}</p>
   {:else}
