@@ -44,7 +44,9 @@
   const withStatus = (code, status) => (status ? `${errorText(code)} (${t('answer {n}', { n: status })})` : errorText(code));
 
   const resultLine = (r) => {
-    const parts = [rec.pick ? tn(r.found, '{n} workout offered', '{n} workouts offered') : tn(r.found, '{n} planned session', '{n} planned sessions')];
+    const offered = r.offered ?? r.offers?.length ?? 0; // «jede Woche auswählen»: what waits for your choice (the rest is in the plan already or past)
+    const parts = [rec.pick ? tn(offered, '{n} workout to choose from', '{n} workouts to choose from') : tn(r.found, '{n} planned session', '{n} planned sessions')];
+    if (rec.pick && r.found > offered) parts.push(tn(r.found - offered, '{n} already in the plan or past', '{n} already in the plan or past'));
     if (r.skipped) parts.push(tn(r.skipped, '{n} entry without a duration left out', '{n} entries without a duration left out'));
     if (r.rest) parts.push(tn(r.rest, '{n} free day kept free', '{n} free days kept free'));
     return parts.join(' · ');
