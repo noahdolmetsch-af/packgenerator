@@ -13,6 +13,7 @@
   import Empty from '../../lib/ui/Empty.svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
+  import MedPulsAuswertung from '../../lib/flow/hobby/MedPulsAuswertung.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
@@ -88,6 +89,10 @@
             {@render card('week', t('Most minutes'), rec.week ? t('{n} min', { n: rec.week.min }) : '–', rec.week ? t('Week {n}', { n: isoWeek(rec.week.monday) }) : '', null)}
             {@render card('deepest', t('Deepest session'), rec.deepest ? t('Depth {n}', { n: rec.deepest.depth }) : '–', rec.deepest ? dayShort(rec.deepest.day) : t('with a depth in the note'), rec.deepest ? sHref(rec.deepest) : null)}
           </div>
+        </Sec>
+
+        <Sec id="pulse-h" title={t('Pulse and meditation')} sub={t('from your Fitbit watch · only observation')}>
+          <MedPulsAuswertung sessions={data.sessions.filter((s) => s.actId === actId)} days={new Set(rows.map((r) => r.day))} {today} {base} />
         </Sec>
 
         <Sec id="hr-h" title={t('When it goes deepest')} sub={t('sessions per time of day, last {n} weeks', { n: WEEKS })}>

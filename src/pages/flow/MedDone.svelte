@@ -19,7 +19,7 @@
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { msContext, actMilestones, evaluate, isOff, newStars } from '../../lib/flowms.js';
   import { artsOf, sortTemplates, streaks, compareSession, starsOfSession, nextUp, icsEvent, noteOf, toggleIn, medMoodsOffered, HELPED, choiceList, HELPED_KEY, NEXT_KEY } from '../../lib/flowmed.js';
-  import { saveNote, saveStars, putSetting } from '../../lib/flowdb.js';
+  import { saveNote, saveStars, putSetting, deleteSession, restoreSession } from '../../lib/flowdb.js';
   import { actName, toast } from '../../lib/flow/ui.svelte.js';
   import { tplName, artName, msName, timeShort, moodLabel, helpedLabel } from '../../lib/flow/hobby/words.js';
   import { dayShort } from '../../lib/flow/words.js';
@@ -94,6 +94,15 @@
       toast(t('Note saved'));
     }
     location.hash = after;
+  }
+
+  // «Diese Sitzung löschen» (Noah 13.12.2026 «1-4a»): noticed only here that it was not a real one: gone at once, with Undo (the same as on the page of the session)
+  async function remove() {
+    const e = $state.snapshot(entry);
+    const x = sess ? $state.snapshot(sess) : null;
+    await deleteSession(db, id);
+    location.hash = after;
+    toast(t('Session deleted'), () => restoreSession(db, e, x));
   }
 
   /* the facts */
@@ -242,6 +251,7 @@
       </section>
 
       <button type="button" class="btn hi fertig" onclick={finish} data-save-note>{t('Done')}</button>
+      <button type="button" class="lnk del" onclick={remove} data-delete-session>{t('Delete this session')}</button>
     </div>
   {/if}
 </div>
@@ -528,6 +538,10 @@
   }
   .lnk.q {
     color: var(--ink-3);
+  }
+  .lnk.del {
+    align-self: center;
+    color: var(--bad);
   }
   .fertig {
     width: 100%;

@@ -15,6 +15,16 @@ export function peakOf(curve, endMin = null) {
   return best;
 }
 
+/** The lowest point between two minutes of the curve (the stretch of the session itself): [minute, bpm] or null. The first one when several are equal. */
+export function lowOf(curve, fromMin = 0, toMin = null) {
+  let best = null;
+  for (const p of Array.isArray(curve) ? curve : []) {
+    if (p[0] < fromMin || (toMin > 0 && p[0] > toMin)) continue;
+    if (!best || p[1] < best[1]) best = p;
+  }
+  return best;
+}
+
 const near = (curve, m) => curve.reduce((b, p) => (Math.abs(p[0] - m) < Math.abs(b[0] - m) ? p : b));
 
 /**
