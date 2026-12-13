@@ -8,6 +8,7 @@ Auftrag: Noah «jetzt in die App» und Karte «Ja, aber ohne Biwak» (12.12.2026
 - **Zu müde? Komfort-Hotels:** die nächsten 4 Hotels der Stufen Luxus-Verdacht und Komfort (Sterne, Spa-Hinweis, Webseite, Telefon); fehlen welche in 40 km, füllen einfachere Betten auf.
 - **Versorgung auf einen Blick:** Anteil der Strecke, auf dem der nächste Stopp in 10 km liegt (Essen, Wasser, Betten), Komfort-Hotels (3 in 50 km) und die längsten Strecken ohne Essen, Wasser und Komfort-Hotel.
 - Orte laden geht wie in «Strecke» (ein Tipp, dieselbe Liste). `poisFrom` behält jetzt bei Hotels die Sterne (`stars`) und einen Spa-Hinweis (`spa`) aus OpenStreetMap; die Orte dazu einmal neu laden.
+- Ein eigener Ort (aus der POI-Datei des Veranstalters) behält Sterne und Spa-Hinweis des gleichen Hotels aus OpenStreetMap (`mergePois` in `more.js`).
 
 ## Was fällt weg oder rutscht tiefer
 - Nichts.
