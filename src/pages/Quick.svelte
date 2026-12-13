@@ -18,6 +18,7 @@
   import FavList from '../lib/quick/FavList.svelte';
   import FavTop from '../lib/quick/FavTop.svelte';
   import FavOrte from '../lib/quick/FavOrte.svelte';
+  import FavTeile from '../lib/quick/FavTeile.svelte';
   import { starsQuery } from '../lib/orte/starstore.js';
   import { topPins } from '../lib/quick/sicht.js';
   import { readFavLive } from '../lib/quick/livectx.js';
@@ -147,7 +148,7 @@
 
   {#if !editing}<FavTop top={top.top} byUse={top.byUse} {live} {go} />{/if}
   <FavList {s} change={change} {go} {editing} {live} />
-  {#if !editing}<FavOrte value={stars} />{/if}
+  {#if !editing}<FavTeile /><FavOrte value={stars} />{/if}
 
   <!-- «Favoriten verlässlich» (Noah «4a» 06.12.2026): at most ONE quiet suggestion, under the list: a page you open often, else a pin not opened for 30 days -->
   {#if suggest}
@@ -191,7 +192,7 @@
 
 <style>
   /* «Dichte» (Noah 01.12.2026 «3a»): one list of favourites, as wide as running text */
-  .ql-page > :not(:global(.fl)):not(:global(.fo)) {
+  .ql-page > :not(:global(.fl)):not(:global(.fo)):not(:global(.ft)) {
     max-width: var(--w-text);
   }
   .ql-h2 {
