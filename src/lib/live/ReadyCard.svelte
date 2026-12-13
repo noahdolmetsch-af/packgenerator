@@ -8,6 +8,7 @@
   import { Check, ChevronDown, Circle } from '@lucide/svelte';
   import OfflineBox from '../map/OfflineBox.svelte';
   import OsmandHandoff from './OsmandHandoff.svelte';
+  import EdgeHandoff from './EdgeHandoff.svelte';
   import { STRIPS_KEY, presentIds } from '../map/offline.js';
   import { readiness } from './ready.js';
   import { db } from '../db.js';
@@ -65,6 +66,7 @@
       </li>
     {/if}
     <OsmandHandoff route={{ line, name }} {points} {name} />
+    <EdgeHandoff route={{ line, name }} {points} {name} />
   </ul>
   {#if r.ready}<p class="rc-note" data-live-ready-say>{t('All set. Have a good ride.')}</p>{/if}
   {#if keeping && !r.mapOk}

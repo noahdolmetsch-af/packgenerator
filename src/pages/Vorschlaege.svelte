@@ -50,12 +50,12 @@
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
   import { anreiseOf, dayHours, HALF_DAY_H } from '../lib/vorschlaege/anreise.js';
-  import { freeToday, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
+  import { freeToday, freeOn, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, toggleSaved, savedTours, byWindow, windowOf } from '../lib/vorschlaege/merkliste.js';
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
@@ -159,7 +159,10 @@
     const list = flt[key];
     flt[key] = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
   };
-  const resetFilters = () => (flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null });
+  const resetFilters = () => {
+    flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null };
+    doableDay = null;
+  };
 
   // «Sortieren» (Noah 30.11.2026 «5a»): another order for list and map, kept on this device
   const SORT_KEY = 'vorschlaege.sort';
@@ -263,6 +266,7 @@
     [
       level ? answerLine(level) : null,
       win ? (win.hours > 0 ? t('Free from {from} to {to} ({h}).', { from: hm(win.start), to: hm(win.end), h: hoursText(win.hours) }) : t('No free time left today.')) : null,
+      ...(doableDay && doableDay !== 'today' ? doableWins.filter((d) => d.win).map((d) => (d.win.hours > 0 ? t('On {day}: free from {from} to {to} ({h}).', { day: dateText(d.date), from: hm(d.win.start), to: hm(d.win.end), h: hoursText(d.win.hours) }) : t('On {day}: no free time.', { day: dateText(d.date) }))) : []),
       bikeNow ? (bikeNow.key === 'mtb' ? t('You have a mountain bike.') : t('You have no mountain bike yet: the tours are made for one.')) : null,
     ].filter(Boolean),
   );
@@ -296,8 +300,12 @@
   const thisMonth = monthOf(today);
   const saveGoal = (g) => db.settings.put({ key: GOAL_KEY, value: JSON.parse(JSON.stringify(g)) });
   const monthName = new Date(`${today}T12:00:00`).toLocaleDateString(locale(), { month: 'long' });
-  let onlyToday = $state(false); // «Doable today»: starts switched off and is not kept
-  const todayOkFn = $derived(onlyToday ? (x) => doableToday(x, { level, win, pace, home, mode: flt.mode }) : null);
+  // «Doable» (Noah 12.12.2026 «4a»): today, tomorrow or the weekend. A later day uses the free time of that day (calendar, Mein Tag, sunset); the form is only known for today.
+  let doableDay = $state(null); // null | 'today' | 'tomorrow' | 'weekend'; starts switched off and is not kept
+  const DOABLE = { today: ['Doable today', 'Not doable today'], tomorrow: ['Doable tomorrow', 'Not doable tomorrow'], weekend: ['Doable at the weekend', 'Not doable at the weekend'] };
+  const doableWins = $derived(doableDay ? datesOfChoice(doableDay, today).map((d) => ({ date: d, win: core ? freeOn(core, calOn ? ($evQ ?? []) : [], ownItems, d) : null, level: d === today ? level : null })) : []);
+  const doableFn = (x) => doableWins.some((d) => doableToday(x, { level: d.level, win: d.win, pace, home, mode: flt.mode }));
+  const todayOkFn = $derived(doableDay ? doableFn : null);
   const wxFn = $derived(flt.wday && wx ? (x) => (!todayOkFn || todayOkFn(x)) && verdictFor(x, wx, flt.wday, today)?.level !== 'bad' : todayOkFn);
   const okFn = $derived(neuFn ? (x) => (!wxFn || wxFn(x)) && neuFn(x) : wxFn);
   const pace = $derived(paceOf($paceQ));
@@ -555,7 +563,7 @@
   let more = $state(0); // pages added by «Show more»; every change of the filters starts again with the first
   $effect(() => {
     JSON.stringify($state.snapshot(flt));
-    onlyToday;
+    doableDay;
     onlySaved;
     more = 0;
   });
@@ -580,7 +588,7 @@
     if (!phone.matches && fopen) closeFilters();
   });
   const filtersChanged = $derived(
-    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || onlyToday,
+    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || doableDay !== null,
   );
   const filterLine = $derived.by(() => {
     const parts = [flt.regions.length ? flt.regions.map((k) => k.toUpperCase()).join(', ') : t('All cantons|vs')];
@@ -591,7 +599,7 @@
     if (flt.maxTravel !== null) parts.push(t('Up to {h} h', { h: flt.maxTravel / 60 }));
     if (flt.maxHours !== null) parts.push(t('Up to {h} h', { h: flt.maxHours }));
     if (onlySaved) parts.push(t('Kept list|vs'));
-    if (onlyToday) parts.push(t('Doable today'));
+    if (doableDay) parts.push(t(DOABLE[doableDay][0]));
     if (flt.wday) parts.push(t(WX_DAY[flt.wday]));
     if (flt.neu) parts.push(t(NEU_NAME[flt.neu]));
     return parts.join(' · ');
@@ -836,7 +844,9 @@
       </div>
       <div class="grp" role="group" aria-label={t('For you|tour')} data-vs-you>
         <span class="gl">{t('For you|tour')}</span>
-        <button type="button" class="chip" aria-pressed={onlyToday} data-vs-today onclick={() => (onlyToday = !onlyToday)}><User size={16} aria-hidden="true" />{t('Doable today')}</button>
+        {#each ['today', 'tomorrow', 'weekend'] as d (d)}
+          <button type="button" class="chip" aria-pressed={doableDay === d} data-vs-today={d === 'today' ? '' : undefined} data-vs-doable-day={d} onclick={() => (doableDay = doableDay === d ? null : d)}><User size={16} aria-hidden="true" />{t(DOABLE[d][0])}</button>
+        {/each}
         {#if youLine.length}
           <span class="hint" data-vs-you-line>{youLine.join(' ')}</span>
         {:else}
@@ -1008,7 +1018,7 @@
   {@const fresh = freshOf(tour)}
   {@const newCanton = nl ? cantonNew(tour, nl) : false}
   {@const trip = anreiseOf(tour, home, flt.mode)}
-  {@const todayOk = level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
+  {@const todayOk = doableDay ? doableFn(tour) : level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
   <li class="tc card" class:grey data-vs-tour={tour.id}>
     <a class="tl" href={`#/trips/vorschlaege/${tour.id}`}>
       <span class="th"><b>{tour.title}</b><small>{kindLine(tour)}</small></span>
@@ -1033,7 +1043,7 @@
         {/if}
       {/if}
       {#if onlySaved && wx}{@const win10 = windowOf(tour, wx, today)}<span class="why" class:bad={!win10} data-vs-saved-window><CalendarPlus size={14} aria-hidden="true" />{win10 ? t('Best window: {day} ({word})', { day: win10.date === today ? t('Today|tour') : dateText(win10.date), word: wxWord(win10) }) : t('No good day in the next ten days.')}</span>{:else if !onlySaved && isSaved(tour)}<span class="why" data-vs-saved-mark><Star size={14} aria-hidden="true" />{t('Kept|vs')}</span>{/if}
-      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t('Doable today')}{:else}<TriangleAlert size={14} aria-hidden="true" />{t('Not doable today')}{/if}</span>{/if}
+      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][1])}{/if}</span>{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}
       {#if newCanton}<span class="why" data-vs-card-canton><MapPin size={14} aria-hidden="true" />{t('A new canton for you: {name}.', { name: regionName(tour.region) })}</span>{/if}

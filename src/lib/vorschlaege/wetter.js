@@ -167,6 +167,12 @@ export function dateOfChoice(choice, today) {
   }
   return null;
 }
+/** The days a chip stands for: one date, or Saturday and Sunday for 'weekend' (a Sunday that is the first day counts alone). */
+export function datesOfChoice(choice, today) {
+  const first = dateOfChoice(choice, today);
+  if (!first) return [];
+  return choice === 'weekend' && weekdayOf(first) === 6 ? [first, addDays(first, 1)] : [first];
+}
 export const CHOICES = ['today', 'tomorrow', 'dayafter', 'weekend'];
 
 /**
@@ -178,7 +184,7 @@ export function verdictFor(tour, wx, choice, today) {
   if (!cell) return null;
   const first = dateOfChoice(choice, today);
   if (!first) return null;
-  const dates = choice === 'weekend' ? (weekdayOf(first) === 6 ? [first, addDays(first, 1)] : [first]) : [first];
+  const dates = datesOfChoice(choice, today);
   let best = null;
   for (const date of dates) {
     const i = indexOfDate(cell.days, date);
