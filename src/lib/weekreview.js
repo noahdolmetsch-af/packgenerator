@@ -78,6 +78,16 @@ export function weekGoalsMet({ flowActs = [], log = [], tripDays = [] }, monday,
 }
 
 /**
+ * The goals of the week one by one (for the ring «Wochenziele», Noah «D» 13.12.2026): [{ id, act, n, of, met, daily }], the same goals and the same
+ * stand as `weekGoalsMet` counts. [] without goals.
+ */
+export function weekGoalRows({ flowActs = [], log = [], tripDays = [] }, monday, today) {
+  if (!flowActs.length) return [];
+  const end = weekEnd(monday, today);
+  return weekGoals(flowStates(flowActs, log, end, tripDays)).map((g) => ({ id: g.act.id, act: g.act, n: g.n, of: g.of, met: !!g.met, daily: !!g.daily }));
+}
+
+/**
  * W1: five numbers and their change against the week before.
  * → [{ key: 'hours' | 'km' | 'hm' | 'n' | 'goals', value, prev, diff }] (goals: value = met, of; hours also
  * measured, ca (secs) and nCa; km also waiting (rides in «Zum Prüfen»), other = { km, n } of the sports that are no ride,
