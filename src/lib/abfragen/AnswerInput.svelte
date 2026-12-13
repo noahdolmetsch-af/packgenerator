@@ -8,6 +8,7 @@
   import { t } from '../i18n.svelte.js';
   import { optText, unitText } from './words.js';
   import { withLink } from './verbindungen.js';
+  import { scaleEnds } from './skala.js';
 
   // UI-Ziele #12 (Noah 20.10.2026 «freigabe»): `quick` draws a scale as 5 steps with words (stored as 2, 4 … 10 of the
   // 1–10 scale), `last` (yesterday's value) is marked quietly, `onanswer` runs after a pick (the check moves on)
@@ -27,6 +28,8 @@
     if (value != null) onanswer?.();
   }
   const form = $derived(q.form);
+  // Noah 13.12.2026 «1a»: «A oder B» questions show 1–5 with their two ends instead of «Schlecht … Sehr gut»
+  const ends = $derived(quick && q.form.kind === 'scale' ? scaleEnds(q.id, label) : null);
   const EMOJI = { laugh: 'laughing', cool: 'cool', crazy: 'crazy', sleepy: 'sleepy', upsideDown: 'upside down', starstruck: 'star-struck' };
 
   const pick = (v) => (value = value === v ? null : v);
@@ -41,11 +44,12 @@
 {#if hint}<p class="ab-hint" data-ab-hint>{hint}</p>{/if}
 {#if form.kind === 'scale' && quick}
   <div class="ab-five" role="group" aria-label={label} data-quick-scale>
-    {#each STEPS as st (st.v)}
-      <button type="button" aria-pressed={value === st.v} class:yd={lastStep === st.v} onclick={() => pickStep(st.v)} data-step={st.v}>
-        <span>{t(st.w)}</span>{#if lastStep === st.v}<small>{t('yesterday|step')}</small>{/if}
+    {#each STEPS as st, i (st.v)}
+      <button type="button" aria-pressed={value === st.v} class:yd={lastStep === st.v} class:nr={!!ends} aria-label={ends && (i === 0 || i === 4) ? `${i + 1}: ${i === 0 ? ends.low : ends.high}` : undefined} onclick={() => pickStep(st.v)} data-step={st.v}>
+        <span class:num={!!ends}>{ends ? i + 1 : t(st.w)}</span>{#if lastStep === st.v}<small>{t('yesterday|step')}</small>{/if}
       </button>
     {/each}
+    {#if ends}<div class="ab-ends" data-scale-ends aria-hidden="true"><span>{ends.low}</span><span>{ends.high}</span></div>{/if}
   </div>
 {:else if form.kind === 'scale' && form.style === 'battery'}
   <div class="ab-bat" role="group" aria-label={label}>
@@ -183,6 +187,22 @@
   }
   .ab-five button[aria-pressed='true'] small {
     color: inherit;
+  }
+  .ab-ends {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+    gap: 12px;
+    margin-top: 2px;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .ab-ends span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .ab-ends span:last-child {
+    text-align: end;
   }
   .ab-note {
     display: block;

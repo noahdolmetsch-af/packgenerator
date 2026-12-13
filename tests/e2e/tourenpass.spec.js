@@ -94,7 +94,7 @@ test('Idee 18: «No stamp» leaves the trip out of the offer, the page lists it 
 
 test('Idee 18: the way in from the Rückblick, and an empty pass says why and offers a first stamp', async ({ page, context }, info) => {
   await open(page, context, info, { trips: false });
-  await page.goto('./#/debrief');
+  await page.goto('./#/debrief/mehr'); // «Touren neu ordnen» (Noah «3» 12.12.2026): under «Mehr» of the tab Fahrten
   const row = page.locator('[data-m-row="tourenpass"]');
   await row.scrollIntoViewIfNeeded();
   await row.click();

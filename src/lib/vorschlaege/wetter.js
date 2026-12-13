@@ -108,6 +108,14 @@ export function wetTrail(tour, days = [], i) {
   return { mm, state: technical(tour) ? 'slippery' : 'fine' };
 }
 
+/** The kilometres of single trail of a tour (the share of «single» of the ground strip times the length), rounded; 0 where unknown. Wet roots and stones are slippery. */
+export function slipperyKm(tour) {
+  const km = Number(tour?.km);
+  const share = Number(tour?.single);
+  if (!Number.isFinite(km) || !Number.isFinite(share) || share <= 0) return 0;
+  return Math.round((km * Math.min(share, 100)) / 100);
+}
+
 /** At or below this temperature (°C) at a height snow falls and lies there; about 0 °C is the rule, a little above keeps wet snow in. */
 export const SNOW_C = 2;
 /** Fresh snow (cm, at the height of the tour) from which it counts as «lies»; a day's own snow from which it counts as «falls». */

@@ -55,7 +55,7 @@
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, toggleSaved, savedTours, byWindow, windowOf } from '../lib/vorschlaege/merkliste.js';
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
@@ -428,7 +428,14 @@
     sn.state === 'falls'
       ? t('Snow falls up high: about {cm} cm, from about {from} m. Your highest point is {max} m.', { cm: num(sn.cm), from: num(sn.from), max: num(sn.max) })
       : t('About {cm} cm of fresh snow in the last two days: from about {from} m it can still lie. Your highest point is {max} m.', { cm: num(sn.cm), from: num(sn.from), max: num(sn.max) });
-  const trailText = (tr) => (tr.state === 'slippery' ? t('After {mm} mm of rain in two days: roots and stones are slippery.', { mm: num(tr.mm) }) : t('After {mm} mm of rain in two days: this tour stays easy to ride.', { mm: num(tr.mm) }));
+  // «Matsch genau» (Noah 12.12.2026 «2a»): after rain the line says how many kilometres of single trail are slippery, not only «slippery»
+  const trailText = (tr, tour) => {
+    const km = slipperyKm(tour);
+    const mm = num(tr.mm);
+    if (tr.state === 'slippery' && km >= 1) return km >= Number(tour.km) - 1 ? t('After {mm} mm of rain in two days: nearly the whole tour is single trail, roots and stones are slippery.', { mm }) : t('After {mm} mm of rain in two days: about {km} km of single trail are slippery, the rest rides well.', { mm, km: num(km) });
+    if (tr.state === 'slippery') return t('After {mm} mm of rain in two days: roots and stones are slippery.', { mm });
+    return km >= 2 ? t('After {mm} mm of rain in two days: easy to ride, only about {km} km of single trail are slippery.', { mm, km: num(km) }) : t('After {mm} mm of rain in two days: this tour stays easy to ride.', { mm });
+  };
   function weatherOf(tour) {
     if (!wx || !tour) return null;
     const v = verdictFor(tour, wx, 'today', today);
@@ -726,7 +733,7 @@
           {/if}
           {#if wear.length}<p class="why" data-vs-wx-wear><Shirt size={14} aria-hidden="true" />{t('What to wear on {day}: {list}', { day: dayName(starts.best.date), list: wear.map((w) => t(PACK_TEXT[w.key])).join(', ') })} <a href="#/wardrobe">{t('Wardrobe|open')}<ChevronRight size={14} aria-hidden="true" /></a></p>{/if}
           {#if wk[0]?.snow}<p class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(wk[0].snow)}</p>{/if}
-          {#if wk[0]?.trail}<p class="why" class:bad={wk[0].trail.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(wk[0].trail)}</p>{/if}
+          {#if wk[0]?.trail}<p class="why" class:bad={wk[0].trail.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(wk[0].trail, open)}</p>{/if}
         </div>
       </section>
     {/if}
@@ -1037,7 +1044,7 @@
           {@const best = bestDay(tour, wx, today)}
           {#if best && !onlySaved && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
           {@const tr = w3[0][1]?.trail}
-          {#if tr}<span class="why" class:bad={tr.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(tr)}</span>{/if}
+          {#if tr}<span class="why" class:bad={tr.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(tr, tour)}</span>{/if}
           {@const sn = w3[0][1]?.snow}
           {#if sn}<span class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(sn)}</span>{/if}
         {/if}

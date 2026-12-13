@@ -198,7 +198,7 @@
      SN4: the card «Dein 2026» on top (★ 4a), the state chips with «Art» in one row, a column Zustand with the
      pill, «Bewerten» right in the row of a trip whose debrief is missing; on a phone cards instead of a table. -->
 <div class="past rv-page">
-  <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Look back|page')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t('Past trips')}</span></nav>
+  <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Rides|trips')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t('Past trips')}</span></nav>
   <header class="head">
     <div>
       <h1 class="title">{t('Past trips')}</h1>

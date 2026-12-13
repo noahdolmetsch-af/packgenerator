@@ -87,7 +87,7 @@
 
 <div class="rv-page chronik">
   <!-- Impeccable 20.10.2026 P1: a sub-page of Rückblick, so it has the path back -->
-  <PathHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Look back|page'), href: '#/debrief' }]} title={t('Chronicle')} sub={t('Everything on one time line: trips, rides, bike care, meditation and notes, one page per month.')} />
+  <PathHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Rides|trips'), href: '#/debrief' }]} title={t('Chronicle')} sub={t('Everything on one time line: trips, rides, bike care, meditation and notes, one page per month.')} />
   <AreaIntro place="chronik" />
 
   {#if data}

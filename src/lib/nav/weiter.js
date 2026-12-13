@@ -19,7 +19,7 @@ const T = {
   quiz: ['#/quiz', 'Quiz the evening before'],
   checks: ['#/me/checks', 'Checks per trip type'],
   album: ['#/me/album', 'Photo album'],
-  rides: ['#/trips/rides', 'Rides|tab'],
+  rides: ['#/trips/rides', 'Weekly rides|tab'],
   training: ['#/flow/training', 'Training|tab'],
   milestones: ['#/flow/milestones', 'Milestones'],
   review: ['#/auswerten/woche', 'Week in review'],
