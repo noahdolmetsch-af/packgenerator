@@ -133,7 +133,8 @@ test('the sport page and the heart rate page', async ({ page, context }) => {
   await st.locator('[data-ranges] [data-key="y1"]').click();
   await expect(st.locator('[data-plot]')).toHaveAttribute('data-n', '12');
   await st.locator('[data-tab="time"]').click();
-  await expect(st.locator('[data-total]')).toHaveText(/\d+:\d{2}:\d{2}/);
+  // a sum of time like every time of the app: «12 h 05» or «34 min», never a stopwatch «12:05:00»
+  await expect(st.locator('[data-total]')).toHaveText(/^(\d+(’\d{3})* h( \d{2})?|\d+ min)$/);
   await st.locator('[data-ranges] [data-key="d7"]').click();
   const span = await st.locator('[data-span]').textContent();
   await st.locator('[data-back]').click();

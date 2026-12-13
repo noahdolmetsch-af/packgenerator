@@ -9,6 +9,7 @@ import { normalOf, NORMAL_KEYS } from '../auswerten/normal.js';
 import { leverLine } from '../erkenntnisse/words.js';
 import { leverId } from '../erkenntnisse.js';
 import { learnedShift, fitRate } from '../tag/tageslage.js';
+import { dauer } from '../dauer.js';
 
 /** The groups in the order of the page; `name` is an English key for t(). */
 export const GROUPS = [
@@ -19,8 +20,7 @@ export const GROUPS = [
 ];
 
 const NAME = { hrv: 'HRV', rhr: 'resting pulse', sleep: 'sleep' };
-const UNIT = { hrv: ' ms', rhr: ' bpm', sleep: ' h' };
-const shownValue = (key, v) => (key === 'sleep' ? Math.round((v / 60) * 10) / 10 : Math.round(v));
+const UNIT = { hrv: ' ms', rhr: ' bpm' };
 
 /** Your usual range of HRV, resting pulse and sleep over the last 12 months (the middle half of your days; auswerten/normal.js). */
 export function usualLines(table, today, t, num = (n) => String(n)) {
@@ -29,7 +29,8 @@ export function usualLines(table, today, t, num = (n) => String(n)) {
   for (const key of NORMAL_KEYS) {
     const n = normalOf(table, key, today);
     if (!n) continue;
-    const f = (v) => `${num(shownValue(key, v))}${UNIT[key]}`;
+    // sleep is minutes and is written like every time of the app («6 h 05», dauer.js), never «6.1 h»
+    const f = (v) => (key === 'sleep' ? dauer(v) : `${num(Math.round(v))}${UNIT[key]}`);
     out.push({
       id: `usual.${key}`,
       group: 'usual',

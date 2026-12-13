@@ -275,7 +275,7 @@
                 <li><b class="num">{num(tot.days)}</b><small>{t('Days with training')}</small></li>
                 <li><b class="num">{num(tot.sports)}</b><small>{t('Sports')}</small></li>
               </ul>
-              {#if tot.nCa > 0}<p class="det">{tn(tot.nCa, 'For {n} unit the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', { h: hm(tot.ca) })}</p>{/if}
+              {#if tot.nCa > 0}<p class="det">{tn(tot.nCa, 'For {n} unit the time is estimated (about {h}, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h}, «ca.») with the usual duration of the sport.', { h: hm(tot.ca) })}</p>{/if}
             </section>
 
             <section class="card blk" aria-labelledby="wo-chart-h" data-woche-chart>
