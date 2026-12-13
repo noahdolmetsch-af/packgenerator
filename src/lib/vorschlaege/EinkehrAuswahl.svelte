@@ -3,11 +3,12 @@
    * «Wo willst du einkehren?» (Noah «1a» 07.12.2026): the places for a bite of a tour as a list to tick, in the window «Plan the tour» and, afterwards,
    * under the line «Food for the way» on the packing list. What is ticked is «planned» (orte/strecke.js); the rest of what the app found stays known.
    * places: [{ id, name, kind, km, off?, state?: 'open' | 'closed' | 'unknown', arrive?: ms, today?: text, hours?: text }] by km;
+   * star: true on a place the person starred (shared list, Noah «Stern 1-5» 13.12.2026): a small filled star stands by its name;
    * picked: the ticked ids (bound); onchange(ids) after every tap (the packing list saves at once).
    * The state is only shown when the page knows the time you get there (state is set); on the packing list the hours text of the place stands instead.
    */
   import { t, num, locale } from '../i18n.svelte.js';
-  import { Check, TriangleAlert } from '@lucide/svelte';
+  import { Check, Star, TriangleAlert } from '@lucide/svelte';
   import MeineLine from '../orte/MeineLine.svelte';
 
   let { places = [], picked = $bindable([]), onchange = undefined } = $props();
@@ -27,7 +28,7 @@
       <label class="row" class:closed={s.state === 'closed'}>
         <input type="checkbox" checked={isOn(s.id)} onchange={() => flip(s.id)} data-ea-place={s.id} />
         <span class="tx">
-          <span class="nm"><b>{s.name || t(KIND[s.kind] ?? 'Restaurant')}</b> <span class="mt">{t(KIND[s.kind] ?? 'Restaurant')} · {t('km {a}', { a: num(s.km) })}</span></span>
+          <span class="nm"><b>{s.name || t(KIND[s.kind] ?? 'Restaurant')}</b>{#if s.star}{' '}<span class="stern" data-ea-star role="img" aria-label={t('Your star|ek')}><Star size={14} fill="currentColor" aria-hidden="true" /></span>{/if} <span class="mt">{t(KIND[s.kind] ?? 'Restaurant')} · {t('km {a}', { a: num(s.km) })}</span></span>
           {#if s.state === 'open'}
             <span class="st ok" data-ea-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</span>
           {:else if s.state === 'closed'}
@@ -96,4 +97,5 @@
     color: var(--warn);
     font-weight: 600;
   }
+  .stern { color: var(--accent); vertical-align: -1px; }
 </style>

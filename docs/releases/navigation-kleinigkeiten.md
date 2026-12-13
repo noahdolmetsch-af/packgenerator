@@ -24,5 +24,5 @@ PR #<Nummer> · 13.12.2026 · Auftrag: Noah «danach K1-K5» (13.12.2026 14:41) 
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Touren › Werkzeugkasten öffnen: das Werkzeug mit Norden heisst «Himmelsrichtung».
-2. Kursblick öffnen: der erste der vier Reiter heisst «Tageskurse».
+2. Kursblick öffnen: der erste Reiter heisst «Tageskurse».
 3. Im Handbuch ein Werkzeug öffnen (zum Beispiel Rechner): der erste Schritt sagt «Öffne Touren › Werkzeugkasten › …».

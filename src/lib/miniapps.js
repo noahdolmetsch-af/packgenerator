@@ -67,6 +67,7 @@ export const MINI_APPS = [
       { key: 'today', label: 'Today|kurs', href: '#/kurse', match: (h) => /^#\/kurse\/?$/.test(path(h)) || path(h).startsWith('#/kurse/titel') || path(h).startsWith('#/kurse/maerkte') },
       { key: 'gold', label: 'Gold', href: '#/kurse/gold', match: (h) => path(h).startsWith('#/kurse/gold') || path(h).startsWith('#/kurse/entscheidung') },
       { key: 'investments', label: 'My investments|kurs', href: '#/kurse/anlagen', match: (h) => /^#\/kurse\/(anlagen|portfolio|wunschliste|bestand)/.test(path(h)) },
+      { key: 'ideas', label: 'Ideas|kurs', href: '#/kurse/ideen', match: (h) => path(h).startsWith('#/kurse/ideen') },
       { key: 'sources', label: 'Sources|kurs', href: '#/kurse/quellen', match: (h) => path(h).startsWith('#/kurse/quellen') },
     ],
   },
