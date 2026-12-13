@@ -12,7 +12,7 @@ test('Bikes: one card per bike with a status and a link to its care', async ({ p
   await page.goto('./#/bikes');
   const cards = page.locator('[data-velo-card]');
   await expect(cards.first()).toBeVisible();
-  await expect(cards.first().locator('.vpill')).not.toBeEmpty();
+  await expect(cards.first().locator('[data-card-status]')).not.toBeEmpty(); // the pill, or the chips for chain, tyres and brakes (Idee 3 vom 13.12.2026)
   await cards.first().locator('a.btn').click();
   await expect(page).toHaveURL(/tab=care/);
 });
