@@ -19,21 +19,32 @@ async function blank(page, context) {
 }
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test('Ich leads to the overview; every sub-page opens without errors and fits the screen', async ({ page, context }) => {
+test('Ich leads to ONE page: every part is a row that opens in place; every old address opens that page with its row open and fits the screen', async ({ page, context }) => {
   const errors = await blank(page, context);
   await page.goto('./#/me');
   await page.locator('main').waitFor();
   await page.locator('a[data-row="ruhig"]').click();
   await expect(page).toHaveURL(/#\/me\/ruhig$/);
   const hub = page.locator('[data-ruhig-hub]');
-  await expect(hub.locator('a[data-sub]')).toHaveCount(SUBS.length);
+  await expect(hub.locator('summary[data-sub]')).toHaveCount(SUBS.length);
+  await expect(page.getByRole('heading', { level: 1, name: T('Calm and personal') })).toBeVisible();
+  await expect(hub.locator('[data-ruhig-row="weniger"]')).toHaveJSProperty('open', true); // the four simple switches are in sight
   for (const s of SUBS) {
+    // the old address: the same page, the row of the part open, its cards in sight
     await page.goto(`./#/me/ruhig/${s.key}`);
-    await expect(page.locator(`[data-ruhig="${s.key}"]`)).toBeVisible();
-    await expect(page.locator('main .rh-card').first()).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: T(s.title) })).toBeVisible();
+    const row = page.locator(`[data-ruhig-row="${s.key}"]`);
+    await expect(row).toHaveJSProperty('open', true);
+    await expect(row.locator('.rh-card').first(), s.key).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: T('Calm and personal') })).toBeVisible();
     expect(await noSideScroll(page), s.key).toBeLessThanOrEqual(0);
   }
+  // a tap on a closed row opens its part in place (the address stays)
+  await page.goto('./#/me/ruhig');
+  const row = page.locator('[data-ruhig-row="versuche"]');
+  await expect(row).toHaveJSProperty('open', false);
+  await row.locator('summary').click();
+  await expect(row.locator('.rh-card').first()).toBeVisible();
+  await expect(page).toHaveURL(/#\/me\/ruhig$/);
   expect(errors).toEqual([]);
 });
 
