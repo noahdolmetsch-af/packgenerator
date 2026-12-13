@@ -1008,6 +1008,11 @@ const LISTED = {
     steps: ['Open a race, load the route under «Prepare» and the places under «Route book».', 'Type the kilometre in «Where am I?»: the next food, water and beds with distance and detour.', 'In a tired moment look at «Too tired? Comfort hotels» and call.'],
     example: 'Example: at km 500 «Too tired?» shows a hotel with four stars 3 km ahead and its phone number.',
   },
+  'f.placestar': {
+    on: null,
+    steps: ['Open a race and the tab «Route book». Tap the star at a place.', 'Choose the kind of star (must, when I am too tired, maybe) and write a note if you like.', 'Under «To the bike computer» look at the list and save the waypoints; copy the file to the Edge.'],
+    example: 'Example: a hotel at km 500 as «When I am too tired» with the note «kitchen until 9 pm» shows on the Edge as «Z Hotel …».',
+  },
   'f.mapoffline': {
     on: null,
     steps: ['Open a race › «Map» › «Map offline».', 'Choose the map and the width, check the size and tap «Keep for offline».'],
