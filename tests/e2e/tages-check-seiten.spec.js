@@ -171,31 +171,35 @@ test('T1b morning page: the random question, and «More questions» answers any 
   await expect(day.locator('[data-never]')).toBeVisible();
   const dayId = await day.getAttribute('data-q');
 
-  // «More questions»: closed first; opened it offers the others (not the ones the page asks), switched off or not
+  // «More questions»: closed first; opened it offers the ones that fit the morning, folded by area (Noah 13.12.2026 «1a»), switched off or not
   const more = page.locator('[data-more-questions="morning"]');
   await expect(more.locator('[data-more-q]')).toHaveCount(0);
   await shot(page, 'T1b-morgen-zu');
   await more.locator('[data-more-toggle]').click();
   await expect(more.locator('[data-more-toggle]')).toHaveAttribute('aria-expanded', 'true');
-  await expect(more.locator('[data-more-q]')).toHaveCount(8);
+  await expect(more.locator('[data-more-q]')).toHaveCount(0); // the areas are folded
+  const areaSport = more.locator('[data-more-area="sport"]');
+  await areaSport.locator('summary').click();
+  await expect(areaSport.locator('[data-more-q]').first()).toBeVisible();
   await expect(more.locator(`[data-q="${dayId}"]`)).toHaveCount(0);
   await expect(more.locator('[data-q="erholung.schlaf"]')).toHaveCount(0);
-  const sofa = more.locator('[data-q="erholung.sofa"]');
-  await expect(sofa).toBeVisible();
-  await expect(sofa).toContainText(T('switched off|question'));
-  await sofa.locator('button').nth(1).click();
-  await expect.poll(async () => (await abRows(page)).map((r) => r.qid)).toContain('erholung.sofa');
+  await expect(more.locator('[data-q="spass.stimmung"]')).toHaveCount(0); // a question of the evening is not offered in the morning
+  await expect(more.locator('[data-q="erholung.sofa"]')).toHaveCount(0); // merged into «Lust auf Training»
+  const lust = more.locator('[data-q="sport.trainingslust"]');
+  await expect(lust).toBeVisible();
+  await expect(lust).toContainText(T('switched off|question'));
+  await lust.locator('[data-step="6"]').click();
+  await expect.poll(async () => (await abRows(page)).map((r) => r.qid)).toContain('sport.trainingslust');
 
   // the answer is kept: after a reload the question is still answered; the question stays switched off
   await page.reload();
   await ready(page);
   await page.locator('[data-more-toggle]').click();
-  await expect(page.locator('[data-more-questions] [data-q="erholung.sofa"] [aria-pressed="true"]')).toHaveCount(1);
-  await expect(page.locator('[data-round-questions="morning"] > [data-q="erholung.sofa"]')).toHaveCount(0);
-
-  // 8 at a time
-  await page.locator('[data-more-next]').click();
-  await expect(page.locator('[data-more-q]')).toHaveCount(16);
+  await page.locator('[data-more-area="sport"] summary').click();
+  await expect(page.locator('[data-more-questions] [data-q="sport.trainingslust"] [aria-pressed="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-round-questions="morning"] > [data-q="sport.trainingslust"]')).toHaveCount(0);
+  // the two ends of the scale stand under the five steps
+  await expect(page.locator('[data-q="sport.trainingslust"] [data-scale-ends]')).toContainText('Sofakartoffel');
   await shot(page, 'T1b-weitere-offen');
 
   // «Never again»: the random question is gone, and no other comes today
