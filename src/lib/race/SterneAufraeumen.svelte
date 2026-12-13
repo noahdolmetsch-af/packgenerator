@@ -46,7 +46,7 @@
         <li class="rc-row sa-row" data-after-star={s.id}>
           <div class="rc-row-main">
             <b>{s.name || t(KIND[s.kind] ?? 'Other stop')}</b>
-            <small>{t(KIND[s.kind] ?? 'Other stop')}{#if mine[s.id]?.thumb === 'up'} · {t('You liked it here.|mine')}{:else if mine[s.id]?.thumb === 'down'} · {t('You would not stop here again.|mine')}{/if}</small>
+            <small>{t(KIND[s.kind] ?? 'Other stop')}{#if mine[s.id]?.thumb === 'up'}{' · '}{t('You liked it here.|mine')}{:else if mine[s.id]?.thumb === 'down'}{' · '}{t('You would not stop here again.|mine')}{/if}</small>
           </div>
           <div class="sa-acts">
             <button type="button" class="btn sm" onclick={() => good(s)} data-after-good><ThumbsUp size={16} aria-hidden="true" /> {t('Good, keep|stern')}</button>
