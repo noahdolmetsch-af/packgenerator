@@ -56,7 +56,8 @@ export const ySymbol = (id) => (String(id).startsWith('y:') && YSYMBOL.test(Stri
 /** The id of an asset this function knows (gold, smi, usdchf or «y:SYMBOL»), or ''. */
 export const okAsset = (id) => (Object.hasOwn(KURS_ASSETS, String(id)) ? String(id) : ySymbol(id) ? String(id) : '');
 
-const r4 = (v) => Math.round(v * 1e4) / 1e4;
+// 4 decimals from 1 up (unchanged); below 1 six significant digits, so a rate like KRW→CHF (0.00069) keeps its precision
+const r4 = (v) => (v >= 1 ? Math.round(v * 1e4) / 1e4 : Number(v.toPrecision(6)));
 const dayOk = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 /** The calendar day (YYYY-MM-DD) of a moment in Europe/Zurich. */
