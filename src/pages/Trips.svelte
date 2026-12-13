@@ -68,6 +68,10 @@
   import { tripWays } from '../lib/touren/wege.js'; // UI-Prüfung T2: the ways on a planned trip's card
   import { overviewCounts, weatherWindow, packBand, tileRows, rideBand, PACK_HREF } from '../lib/touren.js';
   import { homeForecast } from '../lib/home-weather.js';
+  import { toWx, forecastForTrip } from '../lib/weather.js';
+  import TourSymbol from '../lib/touren/TourSymbol.svelte';
+  import BereitRing from '../lib/touren/BereitRing.svelte';
+  import { tourArt, bereit } from '../lib/touren/tourart.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { switchTrip, openNew, openTrip, newTrip, RIDES_HREF } from '../lib/nav.js';
   import KomootSign from '../lib/komoot/KomootSign.svelte'; // SN1d (answer 3b)
@@ -240,7 +244,12 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     const y = iso.slice(0, 4) !== thisYear ? { year: 'numeric' } : {};
     return new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', ...y });
   };
-  const planLine = (r) => [day(r.date), tn(tripDays(r.tripId), '{n} day', '{n} days'), r.bike].filter(Boolean).join(' · ');
+  // «Tour-Karte mit Symbol» (Noah «1-5a» 13.12.2026): the weather of the saved forecast joins the plan line (no new line), only when the trip has one
+  const wxText = (id) => {
+    const w = byId[id]?.forecast ? toWx(forecastForTrip(byId[id])) : null;
+    return w ? `${w.min}–${w.max}°` : '';
+  };
+  const planLine = (r) => [day(r.date), tn(tripDays(r.tripId), '{n} day', '{n} days'), r.bike, wxText(r.tripId)].filter(Boolean).join(' · ');
 
   /* ---- SN4g: the finished trips (the same rows as Vergangene Touren, review/rueckblick.js) ---- */
   const dataQ = liveQuery(() => loadReview(db));
@@ -663,6 +672,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
               {@const rt = r.kind === 'trip' ? byId[r.tripId]?.route : null}
               <article class="pc" data-trip={r.tripId} data-pack-card={preparing(r) ? r.tripId : undefined}>
                 <div class="pt">
+                  <TourSymbol art={r.kind === 'ride' ? 'ride' : tourArt(byId[r.tripId], tripDays(r.tripId))} />
                   {#if r.kind === 'replan'}<b class="pn">{r.title}</b>{:else}<a class="pn whole" href={r.go.href} onclick={(e) => (e.preventDefault(), go(r))} aria-label="{t(r.go.label)}: {r.title}">{r.title}</a>{/if}
                   <TripState state="plan" extra={extraOf(r)} />
                 </div>
@@ -681,7 +691,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   <button type="button" class="btn k rp" onclick={() => planAgain(byId[r.tripId])} aria-label="{t(r.go.label)}: {r.title}"><span class="kl">{t(r.go.label)}</span></button>
                 {:else if r.kind === 'trip' && ents.length}
                   <!-- the same count as the band: the things ticked as packed -->
-                  <span class="pr"><span class="bar" aria-hidden="true"><i style:width="{p}%"></i></span><span class="num">{packed ? tn(ents.length, '{done} of {n} packed', '{done} of {n} packed', { done: packed }) : t('not packed yet')}</span></span>
+                  <span class="pr"><BereitRing share={bereit(ents)} /><span class="num">{packed ? tn(ents.length, '{done} of {n} packed', '{done} of {n} packed', { done: packed }) : t('not packed yet')}</span></span>
                 {:else if p != null}
                   <span class="pr"><span class="bar" aria-hidden="true"><i style:width="{p}%"></i></span><span class="num">{tn(r.state.total, '{done} of {n} packed', '{done} of {n} packed', { done: r.state.done ?? 0 })}</span></span>
                 {:else}

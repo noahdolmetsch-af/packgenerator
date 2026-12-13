@@ -132,6 +132,7 @@ test('Gong am Start: a fixed session with it off has only the gong at the end', 
   await expect(sess.locator('[data-clock-view="glass"]')).toHaveAttribute('aria-pressed', 'true'); // the clock of the form
   expect((await timerOf(page)).bowls).toEqual([1200]);
   await sess.locator('[data-end-session]').click();
+  await sess.locator('[data-end-confirm]').click(); // a fixed session asks once; one without end does not
   await page.goto('./#/flow/act/meditation/timer?new=1');
   await ready(page);
   await main.locator('[data-dur="20"]').click();

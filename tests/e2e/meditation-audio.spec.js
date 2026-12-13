@@ -119,6 +119,7 @@ test.describe('Meditation: Eigene Audios', () => {
     await expect(now).toHaveAttribute('data-paused', 'no');
     await page.clock.fastForward(65_000);
     await page.locator('[data-end-session]').click();
+    await page.locator('[data-end-confirm]').click(); // before the time «Beenden» asks once
     await page.clock.runFor(2500);
     await expect(now).toHaveCount(0);
     await expect.poll(async () => (await sessions(page)).map((s) => s.art)).toContain('guided');

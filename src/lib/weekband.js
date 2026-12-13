@@ -9,14 +9,12 @@
  *   weekSentence   { key, vars } for the sentence over the five numbers (the text is the caller's: it goes through t())
  */
 import { shiftDay } from './training.js';
-import { weekCalc } from './weekcalc.js';
-import { pausesOf } from './weekrhythm.js';
+import { usualWeeks, USUAL } from './weekrhythm.js';
 
 /** How many weeks before count for «usual» (half a year), and how many of them must hold something before a band is shown. */
-export const BAND_WEEKS = 26;
+export const BAND_WEEKS = USUAL; // the same weeks as «your usual week» (weekrhythm.js): the middle of them is the usual value, the middle half the band
 export const BAND_MIN = 8;
 
-const nothing = (w) => !w.n && !w.km && !w.hm;
 /** The value p (0..1) of a sorted list (nearest rank, a real week of yours), as normal.js. */
 const at = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))];
 const rowOf = (xs) => {
@@ -29,15 +27,7 @@ const rowOf = (xs) => {
  * A running week meets the same days of the weeks before (`upto`), like usualWeek in weekrhythm.js.
  */
 export function weekBands(data, monday, upto = shiftDay(monday, 6)) {
-  const days = Math.round((Date.parse(`${upto}T12:00:00Z`) - Date.parse(`${monday}T12:00:00Z`)) / 864e5);
-  const paused = new Set(pausesOf(data?.pauses));
-  const weeks = [];
-  for (let i = 1; i <= BAND_WEEKS; i++) {
-    const m = shiftDay(monday, -7 * i);
-    if (paused.has(m)) continue;
-    const w = weekCalc(data, m, shiftDay(m, days));
-    if (!nothing(w)) weeks.push(w);
-  }
+  const weeks = usualWeeks(data, monday, upto);
   if (weeks.length < BAND_MIN) return null;
   return { hours: rowOf(weeks.map((w) => w.secs)), km: rowOf(weeks.map((w) => w.km)), hm: rowOf(weeks.map((w) => w.hm)), n: rowOf(weeks.map((w) => w.n)), weeks: weeks.length };
 }

@@ -6,24 +6,28 @@
  *   travel  = shortest journey first (the longer of there and back, public transport or car as chosen)
  *   neu     = most new ground first (the share of new line, only with your own rides)
  *   length  = shortest tour first (km)
+ *   taste   = «Your taste»: the tours with the most traits that pleased you in the debrief first (geschmack.js; only offered once the app has learned one)
  */
 import { hoursOf } from './regeln.js';
 import { anreiseOf, dayHours } from './anreise.js';
 import { doableToday } from './passt.js';
 import { neuSort } from './neuland.js';
+import { tasteSort } from './geschmack.js';
 
-export const SORTS = ['default', 'fit', 'travel', 'neu', 'length'];
+export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'taste'];
 export const SORT_NAME = {
   default: 'As suggested',
   fit: 'Fits you today',
   travel: 'Shortest journey',
   neu: 'Most new ground',
   length: 'Shortest tour',
+  taste: 'Your taste',
 };
 
 /** The tours in the order of `key` ({ home, mode, pace, win, level, shareOf } as the page knows them). Never changes the list it gets. */
 export function sortTours(tours = [], key = 'default', ctx = {}) {
   const list = [...tours];
+  if (key === 'taste') return tasteSort(list, ctx.taste ?? null);
   if (key === 'neu') return neuSort(list, ctx.shareOf ?? (() => null));
   const by = (score) => list.map((x, i) => [x, score(x), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((e) => e[0]);
   if (key === 'length') return by((x) => x.km ?? 0);

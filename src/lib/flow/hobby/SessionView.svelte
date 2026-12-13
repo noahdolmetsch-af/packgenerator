@@ -20,13 +20,14 @@
    * motion.
    * acts: for the activity's symbol.
    */
-  import { Pause, Play, Square, Volume1, Volume2, Smartphone, Lock, BellRing, ChevronRight, ChevronDown, Check } from '@lucide/svelte';
+  import { Pause, Play, Square, Volume1, Volume2, Smartphone, Lock, BellRing, ChevronRight, ChevronDown, Check, Eye, EyeOff } from '@lucide/svelte';
   import Dial from './Dial.svelte';
+  import ClockFace from './ClockFace.svelte';
   import ActIcon from '../ActIcon.svelte';
-  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick } from '../ui.svelte.js';
+  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide, discardSession } from '../ui.svelte.js';
   import { elapsedSec, remainingSec, isDone, clock, leadLeft } from '../../flowtimer.js';
   import { soundAt, SOUNDS, canVibrate } from '../../flowsounds.js';
-  import { bowlWords, CLOCK_KEY, CLOCK_VIEWS, clockPrefOf } from '../../flowmed.js';
+  import { bowlWords, CLOCK_KEY, CLOCK_VIEWS, MORE_CLOCK_VIEWS, CLOCK_NAMES, clockPrefOf } from '../../flowmed.js';
   import { db } from '../../db.js';
   import { putSetting } from '../../flowdb.js';
   import { t, locale } from '../../i18n.svelte.js';
@@ -76,31 +77,37 @@
   }
 
   /* v0.93.0: the four clocks, remembered */
-  const VIEW_NAMES = { ring: 'Ring|clock', glass: 'Hourglass', moon: 'Moon|clock', digits: 'Number|clock' };
   let pref = $state(clockPrefOf(null));
+  let moreOpen = $state(false); // «More clocks»: the choice of the other hourglasses and the funny clocks
   $effect(() => {
     db.settings
       .get(CLOCK_KEY)
-      .then((r) => (pref = clockPrefOf(r?.value)))
+      .then((r) => ((pref = clockPrefOf(r?.value)), (clockHide.v = pref.hideTime)))
       .catch(() => {});
   });
   $effect(() => {
-    if (clockPick.v) pref = clockPrefOf(clockPick.v); // the clock of the template just started
+    if (clockPick.v) {
+      const p = clockPrefOf(clockPick.v); // the clock of the template just started (never read `pref` here: this effect writes it)
+      pref = p;
+      clockHide.v = p.hideTime;
+    }
   });
   function setPref(patch) {
     pref = clockPrefOf({ ...pref, ...patch });
+    clockHide.v = pref.hideTime;
     putSetting(db, CLOCK_KEY, pref);
   }
+  const isMore = $derived(MORE_CLOCK_VIEWS.includes(pref.view));
+  const CHOOSE_AT = 0.4; // the picture of a clock in the choice: a bit more than a third has run
   const frac = $derived(isOpen ? (step ? (el % step) / step : 0) : tm && tm.targetSec > 0 ? Math.min(1, Math.max(0, el / tm.targetSec)) : 0);
   // without a gong there is no lap to show: only the number
   const view = $derived(isOpen && !step ? 'digits' : pref.view);
   const flowing = $derived(!!tm && !tm.pausedAt && !done);
-  // the hourglass (viewBox 0 0 124 200): the top sand sinks to the neck, the bottom grows from the floor
-  const topY = $derived(14 + frac * 84);
-  const botY = $derived(186 - frac * 70);
   // the moon (viewBox 0 0 200 200, radius 92): the water rises from below
   const waterY = $derived(192 - frac * 184);
-  const timeShown = $derived(view !== 'glass' || !pref.hideTime);
+  // «Zeit ausblenden» (Noah «3a» 13.12.2026): one switch for every clock, also «next gong in …», any time, also while the session runs
+  const timeShown = $derived(!pref.hideTime);
+  const faceOf = $derived(view === 'ring' || view === 'moon' || view === 'digits' ? null : view);
   // the app was away for long: «Still running?»
   const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
@@ -110,7 +117,16 @@
     if (!open && dlg?.open) dlg.close();
   });
   const small = () => (ui.sessionOpen = false);
+  // «Beenden» before the time is up asks once (Noah «1a» 13.12.2026: a session ended after 6 of 20 minutes); «Ohne Ende» and a finished one do not
+  // the question opens below the clock: bring it into view so no button is cut off (rule «Nie abgeschnitten»)
+  const reveal = (node) => void node.scrollIntoView?.({ block: 'nearest' });
+  let confirmEnd = $state(false);
+  $effect(() => {
+    if (!tm || done) confirmEnd = false;
+  });
   async function end() {
+    if (!isOpen && !done && !tm?.saved && !confirmEnd) return void (confirmEnd = true);
+    confirmEnd = false;
     await endSession();
   }
   const endAtSeen = () => endSession(clockState.forgot?.seenAt ?? null);
@@ -144,8 +160,19 @@
 
       {#if !(isOpen && !step)}
       <div class="views" role="group" aria-label={t('Clock')}>
-        {#each CLOCK_VIEWS as v (v)}<button type="button" class="vb" class:on={pref.view === v} aria-pressed={pref.view === v} onclick={() => setPref({ view: v })} data-clock-view={v}>{t(VIEW_NAMES[v])}</button>{/each}
+        {#each CLOCK_VIEWS as v (v)}<button type="button" class="vb" class:on={pref.view === v} aria-pressed={pref.view === v} onclick={() => setPref({ view: v })} data-clock-view={v}>{t(CLOCK_NAMES[v])}</button>{/each}
+        <button type="button" class="vb" class:on={isMore} aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)} data-more-clocks>{isMore ? t(CLOCK_NAMES[pref.view]) : t('More clocks')}{#if moreOpen}<ChevronDown size={14} aria-hidden="true" />{:else}<ChevronRight size={14} aria-hidden="true" />{/if}</button>
       </div>
+      {#if moreOpen}
+        <div class="more" role="group" aria-label={t('More clocks')} data-more-list>
+          {#each MORE_CLOCK_VIEWS as v (v)}
+            <button type="button" class="mc" class:on={pref.view === v} aria-pressed={pref.view === v} onclick={() => (setPref({ view: v }), (moreOpen = false))} data-clock-view={v}>
+              <ClockFace view={v} frac={CHOOSE_AT} uid="pick-{v}" mini />
+              <span>{t(CLOCK_NAMES[v])}</span>
+            </button>
+          {/each}
+        </div>
+      {/if}
       {/if}
 
       <section class="clock" data-clock={view}>
@@ -158,29 +185,15 @@
             {#if withK}<span class="k">{t('Get ready')}</span>{/if}
             <b class="time num" role="timer" aria-live="off" data-lead={lead}>{lead}</b>
           {:else}
-            {#if withK}<span class="k">{tm.pausedAt ? t('paused') : isOpen ? t('running for') : t('left|time')}</span>{/if}
+            {#if withK}<span class="k" data-time-hidden={timeShown ? null : ''}>{tm.pausedAt ? t('paused') : !timeShown ? t('Time hidden') : isOpen ? t('running for') : t('left|time')}</span>{/if}
             <b class="time num" role="timer" aria-live="off" data-left={Math.ceil(isOpen ? el : left)} hidden={!timeShown}>{clock(isOpen ? el : left)}</b>
-            {#if nextMark != null}<span class="next num" title={`${soundName(soundAt(tm, nextSec))}${modeLine ? ` · ${modeLine}` : ''}`}>{t('next gong in {t}', { t: clock(nextSec - el) })}</span>{/if}
+            {#if nextMark != null && timeShown}<span class="next num" title={`${soundName(soundAt(tm, nextSec))}${modeLine ? ` · ${modeLine}` : ''}`}>{t('next gong in {t}', { t: clock(nextSec - el) })}</span>{/if}
           {/if}
         {/snippet}
-        {#if view === 'glass'}
-          <div class="glass">
-            <svg viewBox="0 0 124 200" role="img" aria-label={t('Hourglass: {n} % of the time has run', { n: Math.round(frac * 100) })}>
-              <defs>
-                <clipPath id="sess-glass"><path d="M16 12 C16 60 56 84 58 100 C56 116 16 140 16 188 L108 188 C108 140 68 116 66 100 C68 84 108 60 108 12 Z" /></clipPath>
-              </defs>
-              <path class="gin" d="M16 12 C16 60 56 84 58 100 C56 116 16 140 16 188 L108 188 C108 140 68 116 66 100 C68 84 108 60 108 12 Z" />
-              <g clip-path="url(#sess-glass)">
-                {#if frac < 1}<rect class="sand" x="0" y={topY} width="124" height={Math.max(0, 100 - topY)} />{/if}
-                {#if frac > 0}<path class="sand" d="M0 200 L0 {botY + 10} Q62 {botY - 14} 124 {botY + 10} L124 200 Z" />{/if}
-              </g>
-              {#if flowing}<line class="stream" x1="62" y1="98" x2="62" y2={botY} />{/if}
-              <path class="gout" d="M16 12 C16 60 56 84 58 100 C56 116 16 140 16 188 L108 188 C108 140 68 116 66 100 C68 84 108 60 108 12 Z" />
-              <rect class="cap" x="6" y="2" width="112" height="10" rx="5" />
-              <rect class="cap" x="6" y="188" width="112" height="10" rx="5" />
-            </svg>
+        {#if faceOf}
+          <div class="glass" data-face-box={faceOf}>
+            <ClockFace view={faceOf} {frac} {flowing} uid="sess" />
             <div class="gmid">{@render mid(false)}</div>
-            {#if !done}<button type="button" class="lk" aria-pressed={!pref.hideTime} onclick={() => setPref({ hideTime: !pref.hideTime })} data-hide-time>{pref.hideTime ? t('Show the time') : t('Hide the time')}</button>{/if}
           </div>
         {:else if view === 'moon'}
           <div class="moon">
@@ -201,10 +214,23 @@
             {@render mid()}
           </Dial>
         {/if}
+        {#if !done && lead <= 0}
+          <button type="button" class="lk hide" aria-pressed={!timeShown} onclick={() => setPref({ hideTime: !pref.hideTime })} data-hide-time>{#if timeShown}<EyeOff size={16} aria-hidden="true" />{t('Hide the time')}{:else}<Eye size={16} aria-hidden="true" />{t('Show the time')}{/if}</button>
+        {/if}
         {#if done}
           <div class="acts">
             <button type="button" class="btn hi big" onclick={close} data-close-session>{t('Close')}</button>
           </div>
+        {:else if confirmEnd}
+          <section class="surf endask" aria-labelledby="endask-h" data-end-ask use:reveal>
+            <h3 id="endask-h" class="zlabel">{t('End before the time?')}</h3>
+            <p>{el >= 60 ? t('Only {a} of {b} min so far. Ending saves what ran.', { a: clock(el), b: Math.round(tm.targetSec / 60) }) : t('Under a minute: ending would not save it. Only {a} of {b} min so far.', { a: clock(el), b: Math.round(tm.targetSec / 60) })}</p>
+            <div class="acts">
+              <button type="button" class="btn hi" onclick={() => (confirmEnd = false)} data-end-keep>{t('Keep going')}</button>
+              <button type="button" class="btn" onclick={end} data-end-confirm>{t('End now')}</button>
+              {#if el >= 60}<button type="button" class="btn" onclick={discardSession} data-end-discard>{t('Do not save')}</button>{/if}
+            </div>
+          </section>
         {:else}
           <div class="acts three">
             <button type="button" class="rb" aria-pressed={quiet} onclick={() => sessionVolume(quiet ? 0.8 : 0.3)}><span class="rc">{#if quiet}<Volume2 size={24} aria-hidden="true" />{:else}<Volume1 size={24} aria-hidden="true" />{/if}</span>{quiet ? t('louder|sound') : t('quieter|sound')}</button>
@@ -307,16 +333,21 @@
     display: flex;
     width: fit-content;
     max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 4px;
     margin: 0 auto 8px;
     padding: 4px;
-    border-radius: 999px;
+    border-radius: var(--r-4);
     background: var(--paper);
     box-shadow: 0 1px 2px var(--shadow);
   }
   .vb {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     min-height: var(--tap);
-    padding: 0 14px;
+    padding: 0 11px;
     border: 0;
     border-radius: 999px;
     background: none;
@@ -336,45 +367,54 @@
     gap: 4px;
     text-align: center;
   }
-  .glass svg {
-    display: block;
-    width: auto;
-    height: min(42dvh, 300px);
-    margin: 12px 0 8px;
+  .endask {
+    max-width: 440px;
+    margin: 16px auto 0;
+    padding: 14px 18px;
+    text-align: center;
   }
-  .wide .glass svg {
-    height: min(38dvh, 420px); /* 1440×800: «Pause» and «Beenden» stay fully inside (they were cut off at 52dvh) */
+  .endask .acts {
+    flex-wrap: wrap;
+    margin-top: 12px;
   }
-  .gin {
-    fill: var(--paper);
+  .endask .acts .btn {
+    flex: 1 1 40%;
+    justify-content: center;
   }
-  .gout {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 3;
+  .endask .acts .btn.hi {
+    flex-basis: 100%;
   }
-  .sand {
-    fill: var(--l2);
+  .hide {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 4px auto 0;
   }
-  .stream {
-    stroke: var(--l2);
-    stroke-width: 3;
-    stroke-dasharray: 4 3;
-    animation: sand-run 0.6s linear infinite;
+  .more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 8px;
+    max-width: 440px;
+    margin: 0 auto 12px;
   }
-  @keyframes sand-run {
-    to {
-      stroke-dashoffset: -7;
-    }
+  .mc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--tap-m);
+    padding: 8px 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink-2);
+    font: 600 var(--fs-small)/1.2 var(--font-body);
+    cursor: pointer;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .stream {
-      animation: none;
-      stroke-dasharray: none;
-    }
-  }
-  .cap {
-    fill: var(--ink);
+  .mc.on {
+    border-color: var(--accent);
+    background: var(--paper-2);
+    color: var(--ink);
   }
   .gmid {
     display: flex;

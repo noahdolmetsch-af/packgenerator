@@ -12,12 +12,16 @@
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { db } from '../lib/db.js';
-  import { FEATURES, FEATURE, FEATURE_GROUPS } from '../lib/features.js';
-  import { goFeature, runOf } from '../lib/know/featureRun.js';
+  import { FEATURES, FEATURE_GROUPS } from '../lib/features.js';
   import { MARK_KEYS } from '../lib/quick/pinmarks.js';
-  import { glowFeature } from '../lib/quick/findcard.js';
-  import { USAGE_KEYS, cleanUsage, suggestions, stalePins, usePin, pathOf, pinsAt } from '../lib/quick/usage.js';
+  import { USAGE_KEYS, cleanUsage, suggestions, stalePins, pathOf, pinsAt } from '../lib/quick/usage.js';
   import FavList from '../lib/quick/FavList.svelte';
+  import FavTop from '../lib/quick/FavTop.svelte';
+  import FavOrte from '../lib/quick/FavOrte.svelte';
+  import { starsQuery } from '../lib/orte/starstore.js';
+  import { topPins } from '../lib/quick/sicht.js';
+  import { readFavLive } from '../lib/quick/livectx.js';
+  import { openPin } from '../lib/quick/open.js';
   import { wegText } from '../lib/nav/seiten.js';
   import { readQuick, saveQuick, shareQuick } from '../lib/quick/store.js';
   import { localDay } from '../lib/localday.js';
@@ -32,13 +36,13 @@
   const today = localDay();
 
   let s = $state(cleanQuick(null));
-  let bikeId = $state(null);
   let editing = $state(false);
   let adding = $state(false);
   let addTo = $state('');
   let q = $state('');
   let marksOn = $state(true); // step 2: the small pin on every card in the app
   let u = $state(cleanUsage(null)); // step 4: what this device opened lately
+  let live = $state(null); // «Favoriten besser sichtbar» (Noah «4a» 13.12.2026): the live line of a favourite tour, packing page or bike
 
   $effect(() => {
     shareQuick(); // once: the lists of the phone and the computer of earlier versions become the one list
@@ -52,7 +56,13 @@
     });
     return () => sub.unsubscribe();
   });
-  db.bikes.toCollection().first().then((b) => (bikeId = b?.id ?? null)).catch(() => {});
+  $effect(() => {
+    const sub = liveQuery(() => readFavLive(today)).subscribe({ next: (v) => (live = v), error: () => {} });
+    return () => sub.unsubscribe();
+  });
+  const top = $derived(topPins(s, u, today));
+  const starQ = starsQuery(); // «Orte» (Noah 13.12.2026): the places with a star of the route book, read only
+  const stars = $derived($starQ ?? null);
 
   // step 4 (Noah «6a 7a», «20»): recently opened, one quiet suggestion under the list (Noah «4a» 06.12.2026: at most one, never two cards on top)
   const recent = $derived(u.recent.slice(0, 5));
@@ -75,14 +85,7 @@
   }
 
   // step 3 (Noah «5a»): go to the spot and light it up; a view opens with its filter (Noah «18a»)
-  function go(p) {
-    saveUsage(usePin(u, p.id, today));
-    if (!p.feature) return void (location.hash = p.href);
-    const f = FEATURE[p.feature];
-    if (!f) return;
-    goFeature(f, { bikeId });
-    if (!runOf(f)) glowFeature(f.id); // an action (a window, a trip) has no card to light up
-  }
+  const go = (p) => openPin(p);
   const pin = (f) => change(addPin(s, f.id, addTo), t('«{name}» pinned.', { name: t(f.title) }));
   const unpin = (p) => change(removePin(s, p.id), t('«{name}» unpinned.', { name: pinLabel(p, t) }));
   function setMarks(v) {
@@ -142,7 +145,9 @@
     </div>
   {/if}
 
-  <FavList {s} change={change} {go} {editing} />
+  {#if !editing}<FavTop top={top.top} byUse={top.byUse} {live} {go} />{/if}
+  <FavList {s} change={change} {go} {editing} {live} />
+  {#if !editing}<FavOrte value={stars} />{/if}
 
   <!-- «Favoriten verlässlich» (Noah «4a» 06.12.2026): at most ONE quiet suggestion, under the list: a page you open often, else a pin not opened for 30 days -->
   {#if suggest}
@@ -186,7 +191,7 @@
 
 <style>
   /* «Dichte» (Noah 01.12.2026 «3a»): one list of favourites, as wide as running text */
-  .ql-page > :not(:global(.fl)) {
+  .ql-page > :not(:global(.fl)):not(:global(.fo)) {
     max-width: var(--w-text);
   }
   .ql-h2 {

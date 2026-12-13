@@ -7,6 +7,7 @@
    */
   import { ChevronLeft, Play, Copy, Pencil, Star, Check } from '@lucide/svelte';
   import Dial from '../../lib/flow/hobby/Dial.svelte';
+  import MedPuls from '../../lib/flow/hobby/MedPuls.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { artsOf, sortTemplates, bowlWords, noteOf, hasNote, starsOfSession, sessionPlan, tplOf, newTplId, compareSession } from '../../lib/flowmed.js';
@@ -118,6 +119,8 @@
             </dl>
           </div>
         </section>
+
+        {#if sess}<MedPuls {sess} />{/if}
 
         <section class="note" aria-labelledby="sn-h">
           <h2 id="sn-h" class="nk">{t('Note')}</h2>

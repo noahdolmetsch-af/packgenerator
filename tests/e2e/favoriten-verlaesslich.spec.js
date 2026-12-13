@@ -77,6 +77,7 @@ test('Favoriten: one list for phone and computer, a new favourite first, groups 
   expect(await getSetting(page, 'quickLinks.phone')).toEqual(phone);
 
   // 2a: the groups are chips, only those that hold favourites; a chip filters, «All» shows everything again
+  await page.locator('[data-fav-groups-toggle]').click(); // the chips are the areas now (Noah «3a» 13.12.2026), the groups stand behind «Groups»
   await expect(page.locator('[data-fav-chip]')).toHaveCount(2);
   await page.locator('[data-fav-chip="gc"]').click();
   await expect(page.locator('[data-quick-pin]')).toHaveCount(1);

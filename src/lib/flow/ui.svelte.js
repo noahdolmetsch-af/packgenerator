@@ -27,6 +27,8 @@ import { UNITACTS_KEY, actForUnit, setUnitTick } from './unitdone.js';
 // star: «Meilensteine als Belohnung» (Noah 22.10.2026 «4a»): the new star of the last tick, shown in its own small window
 /** The clock a session was started with (the template's): the running view takes it at once, before the setting is written. */
 export const clockPick = $state({ v: null });
+/** «Zeit ausblenden» is on (the choice of the clock, `flow.medClock`): the session view and the small floating clock read it, so every time can be hidden */
+export const clockHide = $state({ v: false });
 export const ui = $state({ tick: null, tickDay: null, timerOpen: false, toast: null, sessionOpen: false, star: null, unit: null });
 /** «Plan zuerst» (T4): the short sheet after «Done» on a unit of the weekly plan (lib/flow/UnitDoneSheet.svelte). st: { id, type, mins, monday, units, hours, today, done? } */
 export const openUnitDone = (st) => (ui.unit = st);
@@ -456,6 +458,18 @@ export async function endSession(atMs = null) {
   if (min && id) openDone(tm.actId, id);
   else toast(t('Under a minute: not saved'));
   return min;
+}
+/**
+ * «Nicht speichern» (Noah 13.12.2026 «1-4a»): ends the session without saving anything (it was not a real one). Only for a session that is not saved yet;
+ * a saved one is deleted from its page, the log or the end screen, with Undo.
+ */
+export function discardSession() {
+  const tm = clockState.tm;
+  if (!tm || tm.saved) return false;
+  stopClock();
+  ui.timerOpen = false;
+  toast(t('Session not saved'));
+  return true;
 }
 /** The address of a session's evaluation after the gong (B3). */
 export const doneHref = (actId, id) => `#/flow/act/${encodeURIComponent(actId)}/done/${encodeURIComponent(id)}`;

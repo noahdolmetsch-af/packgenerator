@@ -208,6 +208,49 @@ test('T1b morning page: the random question, and «More questions» answers any 
   expect(errors).toEqual([]);
 });
 
+// Noah 13.12.2026 «2a» (Morgenfragen besser machen): «Bearbeiten» on the morning page: order, hide, an own question, one from the bank
+test('T1c morning page: edit the questions on the page itself', async ({ page, context }) => {
+  const errors = await open(page, context, '07:52');
+  await put(page, rows());
+  await page.reload();
+  await ready(page);
+  await page.goto('./#/check/morning');
+  await ready(page);
+  const rq = page.locator('[data-round-questions="morning"]');
+  const ids = () => rq.locator(':scope > [data-q]:not(:has([data-random]))').evaluateAll((els) => els.map((e) => e.getAttribute('data-q')));
+  await expect(rq.locator(':scope > [data-q]').nth(3)).toBeVisible();
+  const before = await ids();
+  expect(before.length).toBeGreaterThan(3);
+  // outside the edit mode there are no arrows
+  await expect(rq.locator('.sort-arrows')).toHaveCount(0);
+  await rq.locator('[data-rq-edit]').click();
+  // the first question one place down: it is second now, and stays so after a reload
+  await rq.locator(`[data-q="${before[0]}"] .sort-ar`).nth(1).click();
+  await expect.poll(ids).toEqual([before[1], before[0], ...before.slice(2)]);
+  await page.reload();
+  await ready(page);
+  await expect.poll(ids).toEqual([before[1], before[0], ...before.slice(2)]);
+  // hide one with its menu: it leaves the page (the edit mode is off after a reload)
+  await rq.locator('[data-rq-edit]').click();
+  await shot(page, 'T1c-bearbeiten');
+  const hideId = before[2];
+  await rq.locator(`[data-q="${hideId}"] [data-item-menu] button[aria-haspopup="menu"]`).click();
+  await page.locator('[role="menuitem"][data-menu="hide"]').click();
+  await expect(rq.locator(`:scope > [data-q="${hideId}"]`)).toHaveCount(0);
+  // an own question, asked on this page
+  await rq.locator('[data-rq-own]').click();
+  const sheet = page.getByRole('dialog');
+  await sheet.locator('input[type="text"]').first().fill('Fiktive Eigene Frage am Morgen');
+  await sheet.locator('[data-own-save]').click();
+  await expect(rq.getByText('Fiktive Eigene Frage am Morgen')).toBeVisible();
+  // a question of the bank is put on the page («Ask this every day on this page»)
+  await rq.locator('[data-more-toggle]').click();
+  await rq.locator('[data-more-area="sport"] summary').click();
+  await rq.locator('[data-bank-add="sport.trainingslust"]').click();
+  await expect(rq.locator(':scope > [data-q="sport.trainingslust"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('T2 evening review page: filled in from the ride and the meditation, the day in numbers', async ({ page, context }) => {
   const errors = await open(page, context, '21:00');
   // the mindful-moment question is off at the start since 30.11.2026 (Frage des Moments, PR 1939: one of the rotating evening questions): switch it on here, this test is about its auto-fill

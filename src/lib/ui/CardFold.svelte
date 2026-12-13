@@ -52,7 +52,8 @@
 
   // always: the card starts as one line on every screen («Alles hier» at the end of a page, Hilfen neu 1b), not only on a phone
   // hint: a quiet second line under the name; keep: the line also shows on a phone held sideways (a page whose cards are all folded needs it)
-  let { id, label = '', hint = '', count = 0, always = false, keep = false, children } = $props();
+  // keepMounted: the card stays in the page while it is folded (hidden, not removed), for a card whose parts the page needs even when it is closed (a timetable or a place to sleep that «Plan the tour» reads)
+  let { id, label = '', hint = '', count = 0, always = false, keep = false, keepMounted = false, children } = $props();
   const mapQ = liveQuery(async () => openMapOf((await db.settings.get(CARDS_KEY))?.value));
   const first = $derived(START_FOLDED.includes(id));
   // the browser tests set __pgCardsOpen (tests/e2e/clock.js) so that a spec that does not look at the cards finds them open as before
@@ -68,11 +69,14 @@
     <button type="button" class="cf-line" class:keep onclick={() => setOpen(true)} data-card-line={id}>
       <span class="cf-name"><span class="cf-lab">{label}{#if count}{" "}<span class="num">{count}</span>{/if}</span>{#if hint}<small class="cf-hint">{hint}</small>{/if}</span><span class="cf-open">{t('Open the card')}</span><ChevronDown size={16} aria-hidden="true" />
     </button>
-  {:else}
+  {/if}
+  {#if keepMounted}
+    <div hidden={folded}>{@render children()}</div>
+  {:else if !folded}
     {@render children()}
-    {#if first && asLine}
-      <button type="button" class="cf-fold" onclick={() => setOpen(false)} data-card-fold={id}><ChevronUp size={16} aria-hidden="true" />{t('Fold the card')}</button>
-    {/if}
+  {/if}
+  {#if !folded && first && asLine}
+    <button type="button" class="cf-fold" onclick={() => setOpen(false)} data-card-fold={id}><ChevronUp size={16} aria-hidden="true" />{t('Fold the card')}</button>
   {/if}
 {/if}
 

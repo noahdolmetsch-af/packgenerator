@@ -83,3 +83,80 @@ test('Spuren-Karte: without Fitbit or mood days the card is not drawn and the we
   await expect(page.locator('[data-wr="strip"]')).toBeVisible();
   await expect(page.locator('[data-wr-spuren]')).toHaveCount(0);
 });
+
+// «Detailgrad» und «Tagesblatt» (Noah «1a 2a» 13.12.2026, Paket 1)
+const level = (page, name) => page.locator('[data-wr-detail]').getByRole('button', { name, exact: true });
+// the other specs open every card and look at the whole page (they start at «Alles»); here the page starts calm like on a first visit, and a choice made later stays across a reload
+const calm = (context) => context.addInitScript(() => { if (!localStorage.getItem('pg.weekDetail')) localStorage.setItem('pg.weekDetail', 'ruhig'); });
+
+test('Detailgrad: calm at first, «Mehr» adds the days and the week before, the choice stays', async ({ page, context }) => {
+  await calm(context);
+  await open(page, context, full());
+  await expect(level(page, 'Ruhig')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-five-days]')).toHaveCount(0);
+  await expect(page.locator('[data-five-before]')).toHaveCount(0);
+  await level(page, 'Mehr').click();
+  await expect(level(page, 'Mehr')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-five-days]')).toHaveCount(4); // hours, km, Hm, sessions (no per-day bars for the goals)
+  await expect(page.locator('[data-five-before]')).toHaveCount(5);
+  await expect(page.locator('[data-five-before]').first()).toContainText('Vorwoche, gleiche Tage');
+  await expect(page.locator('[data-wr-tage]')).toHaveCount(0);
+  await page.reload();
+  await ready(page);
+  await expect(level(page, 'Mehr')).toHaveAttribute('aria-pressed', 'true');
+  const w = page.viewportSize().width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+});
+
+test('Detailgrad «Alles»: a row per day with the numbers, a tap opens the Tagesblatt of that day', async ({ page, context }) => {
+  await calm(context);
+  await open(page, context, full(), process.env.WB_SHOT ? 'alles' : null);
+  await level(page, 'Alles').click();
+  const tage = page.locator('[data-wr-tage]');
+  await expect(tage).toBeVisible();
+  await expect(tage.locator('tbody tr')).toHaveCount(7);
+  await expect(tage.locator(`[data-tag="${MON}"]`)).toContainText('2 h 10');
+  await tage.locator(`[data-tag-open="${MON}"]`).click();
+  const sheet = page.locator(`[data-tagesblatt="${MON}"]`);
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-tb="move"]')).toContainText('2 h 10');
+  await expect(sheet.locator('[data-tb="after"]')).toContainText('5 h 30');
+  await expect(sheet.locator('[data-tb="mood"]')).toContainText('6');
+  await expect(sheet.locator('[data-tb="ticked"]')).toContainText('Gym');
+  // the arrows go to the next day; the first day has no day before inside the week
+  await expect(sheet.locator('[data-tb-prev]')).toBeDisabled();
+  await sheet.locator('[data-tb-next]').click();
+  await expect(page.locator(`[data-tagesblatt="${addDays(MON, 1)}"]`)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-tagesblatt]')).toHaveCount(0);
+});
+
+test('Tagesblatt: a tap on a day of the tracks opens it, also on a day without anything and on a day to come', async ({ page, context }) => {
+  await open(page, context, full(), process.env.WB_SHOT ? 'blatt' : null);
+  const card = page.locator('[data-wr-spuren]');
+  await card.locator(`[data-spur-day="${addDays(MON, 1)}"]`).click();
+  await expect(page.locator(`[data-tagesblatt="${addDays(MON, 1)}"]`)).toBeVisible();
+  if (process.env.WB_SHOT) await page.screenshot({ path: `/tmp/shots/de/blatt-open-${page.viewportSize().width}.png` });
+  await page.keyboard.press('Escape');
+  await card.locator(`[data-spur-day="${addDays(MON, 6)}"]`).click();
+  await expect(page.locator('[data-tb-empty]')).toContainText('noch nicht gewesen');
+  const w = page.viewportSize().width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+});
+
+test('Detailgrad «Ruhig»: only the essentials of the week; «Mehr» and «Alles» bring the rest back (nothing falls away)', async ({ page, context }) => {
+  await calm(context);
+  await open(page, context, full());
+  const has = (sel) => page.locator(sel);
+  // the essentials: five numbers, goals in the ring, the week in tracks, highlights and the look ahead
+  await expect(has('[data-wr="five"]')).toBeVisible();
+  await expect(has('[data-wring]')).toBeVisible();
+  await expect(has('[data-wr-spuren]')).toBeVisible();
+  for (const sel of ['[data-wr="strip"]', '[data-tagwoche]', '[data-wochenpensum]', '[data-tagestotal]', '[data-woche-report]', '[data-wr-tage]']) await expect(has(sel)).toHaveCount(0);
+  await level(page, 'Mehr').click();
+  await expect(has('[data-wr="strip"]')).toBeVisible();
+  await expect(has('[data-tagwoche]')).toBeVisible();
+  for (const sel of ['[data-wochenpensum]', '[data-woche-report]', '[data-wr-tage]']) await expect(has(sel)).toHaveCount(0);
+  await level(page, 'Alles').click();
+  for (const sel of ['[data-wochenpensum]', '[data-tagestotal]', '[data-woche-report]', '[data-wr-tage]', '[data-wr="strip"]']) await expect(has(sel)).toBeVisible();
+});
