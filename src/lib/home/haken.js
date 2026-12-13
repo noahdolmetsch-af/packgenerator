@@ -7,27 +7,28 @@
  *
  *   hakenPick(states) → { shown, done, total, open }
  *
- * states: flowStates(...) of the day. shown: the states to tick (without the meditation, it stands in «Für heute»). done / total: how many
+ * states: flowStates(...) of the day. shown: the states to tick (the meditation too since 13.12.2026, see below). done / total: how many
  * of the ticks of the day (without the resting ones, the meditation counted) are done. open: the ones still open (a daily goal not reached, not resting): the same number the menu shows
  * at «Plan» (src/lib/nav/punkte.js, openTicks), so both always agree.
  */
 /**
- * Meditation stands in «Für heute» and nowhere else on Heute (Noah 30.11.2026 «2a», Gesamttest: «Meditation viermal»): the block does not
- * show it as a tile. The same rule as `isMedAct` (flow/hobby/medstart.js), kept here so this file stays pure.
+ * Meditation stood in «Für heute» and nowhere else on Heute (Noah 30.11.2026 «2a», Gesamttest: «Meditation viermal»). Since 13.12.2026
+ * (Noah «Meditation auch bei heute abhaken») it is also a tile of the block «Heute abhaken»; a tap opens its start sheet (`onmed`), as on Aktiv.
+ * It stays out of the OPEN count (`open`, the menu «Plan»), so that number does not change. The same rule as `isMedAct`
+ * (flow/hobby/medstart.js), kept here so this file stays pure.
  */
 export const inFuerHeute = (s) => !!s?.act && (s.act.page === 'meditation' || s.act.id === 'meditation');
 
 export function hakenPick(states = []) {
-  const shown = states.filter((s) => !s.resting && !inFuerHeute(s));
-  // «x of y» counts the meditation too (Noah 04.12.2026 «2a», impeccable-Gesamttest point 11): the page «Heute abhaken» shows it as a tile
-  // and counts it, so Heute must say the same number; only its tile stays in «Für heute» (not in `shown`, not in `open`)
-  const counted = states.filter((s) => !s.resting);
-  return { shown, done: counted.filter((s) => s.todayDone).length, total: counted.length, open: shown.filter((s) => s.open).length };
+  const shown = states.filter((s) => !s.resting);
+  // «x of y» counts the meditation too (Noah 04.12.2026 «2a», impeccable-Gesamttest point 11) and its tile is in the block again (Noah 13.12.2026);
+  // the open count still leaves it out (like the menu «Plan», src/lib/nav/punkte.js)
+  return { shown, done: shown.filter((s) => s.todayDone).length, total: shown.length, open: shown.filter((s) => s.open && !inFuerHeute(s)).length };
 }
 
 /** The activities «Aktiv heute» must not show again: all that the block on top shows, and the meditation that «Für heute» shows. */
 export function hakenIds(states = []) {
-  return new Set([...hakenPick(states).shown, ...states.filter((s) => !s.resting && inFuerHeute(s))].map((s) => s.act.id));
+  return new Set(hakenPick(states).shown.map((s) => s.act.id));
 }
 
 /**
