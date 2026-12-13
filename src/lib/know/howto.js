@@ -292,6 +292,7 @@ const LISTED = {
   'f.groupmap': ['Open the live map › «Group ride» and tap «Invite the group».', 'Send the link by WhatsApp or SMS.', 'Friends tap «Share my location»; everyone sees the others on the map.',],
   'f.stopsnear': ['Tap «Stops nearby» on Today, on a tour page or in the live map.', 'Choose «Around me» or «Along the route».', 'Switch the kinds you want on or off, then navigate there.'],
   'f.sleeptonight': ['Open a race › «Along the route» and tap «Load places from OpenStreetMap».', 'Open «Race mode» › «Where do I sleep tonight?».', 'Switch the kinds you want on or off.'],
+  'f.routenbook': ['Open Trips › Races and a race.', 'Tap «Route book» and load the places once.', 'Type the kilometre: food, water, beds and comfort hotels ahead.'],
   'f.callhotels': ['Open a race › «Race mode».', 'Look at «Hotels for tonight» from 12:00.', 'Tap the phone, or copy the sentence.'],
   'f.powernap': ['Open a race › «Race mode».', 'Tap «20 min» under «Power nap».', 'Tap «I am awake» when it rings.'],
   'f.sleeplists': ['Open a race › «Along the route».', 'Under «Places to sleep from lists» choose a file or paste a link.', 'Look for them under «From a list» in race mode.'],

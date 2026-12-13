@@ -10,6 +10,7 @@ export const PARTS = [
   { key: 'strategy', title: 'Strategy', sub: 'Hotel, mixed or tent side by side; every assumption yours' },
   { key: 'prepare', title: 'Prepare', sub: 'Route, stops, countdown, training, rules, kit and paperwork' },
   { key: 'route', title: 'Along the route', sub: 'Food, water, beds, trains, weather, light and climbs' },
+  { key: 'routenbuch', title: 'Route book', sub: 'Every km of the route: next food, water, bed and comfort hotel' },
   { key: 'ride', title: 'Race mode', sub: 'Only what you need on the bike: next stop, food, sleep or ride' },
   { key: 'after', title: 'After the race', sub: 'Sections, stops, recovery, bike check, years and the report' },
 ];

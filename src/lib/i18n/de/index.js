@@ -744,6 +744,7 @@ import rennenKommende from './rennen-kommende.js';
 // «Anreise-Check» (Noah 02.12.2026 «1b dann c und a»); spread last
 import rennenAnreise from './rennen-anreise.js';
 import rennenGefehlt from './rennen-gefehlt.js';
+import rennenRoutenbuch from './rennen-routenbuch.js';
 import rennenZuviel from './rennen-zuviel.js';
 // «332 sichtbar» 2a (Noah 27.10.2026): when a function appears, in the catalogue; spread last
 import wannsichtbar from './wannsichtbar.js';
@@ -1176,6 +1177,7 @@ const ORDERED = [
   rennenKommende,
   rennenAnreise,
   rennenGefehlt,
+  rennenRoutenbuch,
   rennenZuviel,
   wannsichtbar,
   bildbearbeiten,
