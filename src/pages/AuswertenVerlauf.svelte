@@ -6,6 +6,7 @@
    * your watch shows about bedtime and about a long ride (two patterns found by plain rules, each group needs at least 15 nights).
    * Observation only: never a cause, never a comparison with other people.
    */
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import { liveQuery } from 'dexie';
   import LineChart from '../lib/charts/LineChart.svelte';
   import Seg from '../lib/ui/Seg.svelte';
@@ -130,7 +131,7 @@
 
 <div class="vl" data-page="auswerten-verlauf">
   <header class="ph">
-    <h1 class="title" data-page-title>{t('Course|tab')}</h1>
+    <h1 class="title" data-page-title><AreaTile place="analysis" />{t('Course|tab')}</h1>
     <p class="sub">{t('How your values moved, against your own usual. Only to look at, nothing is graded.')}</p>
   </header>
 

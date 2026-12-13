@@ -1,0 +1,32 @@
+/**
+ * The book data of a race (Noah 13.12.2026 «3a»): loaded once from a file, kept on this device in the same place as the other
+ * places of a race (the table «meta», like `race-poi:<id>`): not in the backup, not synced, a second load replaces it.
+ * Nothing is kept in the code: the file comes from Noah's own folder.
+ */
+import { liveQuery } from 'dexie';
+import { db } from '../db.js';
+import { bookOf } from './book.js';
+
+export const BOOK_KEY = 'routenbuch-daten:';
+
+/** Live: { at, data: book } of this race, or null. */
+export const bookQuery = (id) => liveQuery(async () => (await db.meta.get(BOOK_KEY + id)) ?? null);
+
+export async function saveBook(id, book) {
+  await db.meta.put({ key: BOOK_KEY + id, at: new Date().toISOString(), data: book });
+}
+export const removeBook = (id) => db.meta.delete(BOOK_KEY + id);
+
+/** Reads the text of a chosen file: { book } kept on this device, or { error: 'json' | 'shape' }. */
+export async function importBookText(id, text) {
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { error: 'json' };
+  }
+  const book = bookOf(raw);
+  if (!book) return { error: 'shape' };
+  await saveBook(id, book);
+  return { book };
+}
