@@ -51,6 +51,25 @@ test('Sackgassen-Waechter: am Ende jeder Seite steht ein naechster Schritt', asy
     await page.reload();
     await page.locator('main').waitFor({ timeout: 20_000 });
     await page.waitForFunction(() => { const m = document.querySelector('main'); return !!m && m.innerText.trim().length > 0 && !m.querySelector('[aria-busy="true"]'); }, null, { timeout: 20_000 }).catch(() => {});
+    // the end of a page is only known when its data has come: a page that is short while it loads and long afterwards would pass on its back link at the top
+    // (Wackler 13.12.: #/ski/start, #/ski/check). So wait for the state «the layout stands still» (the height of the main part stays the same for ten frames), never a fixed time.
+    await page.waitForFunction(
+      () =>
+        new Promise((done) => {
+          let last = -1;
+          let same = 0;
+          const frame = () => {
+            const h = document.querySelector('main')?.scrollHeight ?? 0;
+            same = h === last ? same + 1 : 0;
+            last = h;
+            if (same >= 10) done(true);
+            else requestAnimationFrame(frame);
+          };
+          frame();
+        }),
+      null,
+      { timeout: 20_000 },
+    ).catch(() => {});
     let m = await messen(page);
     // the links of a page come with its data: look again a few times before saying «dead end» (state, never a fixed wait)
     for (let i = 0; i < 4 && !m.schritt; i++) {

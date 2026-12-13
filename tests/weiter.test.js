@@ -35,6 +35,9 @@ describe('weiterOf', () => {
     expect(weiterOf('#/bikes?tab=shop&bike=x&visit=y').map((s) => s.href)).toEqual(['#/bikes?tab=care', '#/bikes']);
     expect(weiterOf('#/gear?view=wish').length).toBe(2);
     expect(weiterOf('#/flow/sport/act%3Atennis').map((s) => s.href)).toEqual(['#/auswerten/sportjahr', '#/flow/training']);
+    // Sackgassen-Wächter 13.12.2026: the two long ski pages end with a way on
+    expect(weiterOf('#/ski/check').map((s) => s.href)).toEqual(['#/trips']);
+    expect(weiterOf('#/ski/start').map((s) => s.href)).toEqual(['#/ski', '#/trips']);
     // the hubs themselves keep no line (they have their own ways)
     for (const hub of ['#/flow/sports', '#/me/tools', '#/me/ruhig', '#/me/frei', '#/auswerten/sportjahr', '#/gear', '#/blocks', '#/timer', '#/bikes', '#/bikes?tab=care']) expect(weiterOf(hub), hub).toEqual([]);
   });

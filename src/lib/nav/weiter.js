@@ -71,6 +71,8 @@ const T = {
   pay: ['#/me/pay', 'Payments'],
   vorschlaege: ['#/trips/vorschlaege', 'Tour suggestions'],
   quick: ['#/quick', 'Quick Links|place'],
+  ski: ['#/ski', 'Ski tours'],
+  skistart: ['#/ski/start', 'Start check'],
 };
 
 /**
@@ -138,6 +140,9 @@ const NEXT = {
   '#/me/links': ['quick', 'apps'],
   '#/mountain/scales': ['trips'], // a Touren page: a second name would stand above the title as «Hängt zusammen mit» (Kopf-Wächter HOEHE); Touren is in the path, so the line stays at the end
   '#/ride/abfahrt': ['live', 'trips'],
+  // Sackgassen-Wächter 13.12.2026: both pages are long once their data is there and ended with the back link at the top only
+  '#/ski/check': ['trips'], // a Touren page: a second name would stand above the title as «Hängt zusammen mit» (Kopf-Wächter HOEHE); Touren is in the path, so the line stays at the end
+  '#/ski/start': ['ski', 'trips'],
   '#/tagebuch': ['notes', 'album'],
   '#/wardrobe': ['gear', 'blocks'],
   '#/debrief/play-trip': ['trips', 'dreams'],
