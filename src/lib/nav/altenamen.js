@@ -17,7 +17,8 @@ export const ALTE_NAMEN = [
   { href: '#/me/compass', alt: ['Mein Kompass'], neu: 'Kompass' },
   { href: '#/trips/abenteuer/naechstes', alt: ['Nächstes Abenteuer'], neu: 'Als Nächstes' },
   { href: '#/auswerten/fragen', alt: ['Frag deine Daten'], neu: 'Fragen' },
-  { href: '#/trips/rides', alt: ['Fahrten aus Strava'], neu: 'Fahrten' },
+  { href: '#/trips/rides', alt: ['Fahrten aus Strava', 'Fahrten'], neu: 'Wochenfahrten' }, // «Touren neu ordnen» (Noah «3» 12.12.2026): the tab «Fahrten» in Touren took the name
+  { href: '#/debrief', alt: ['Rückblick'], neu: 'Fahrten' },
   { href: '#/flow/auswertung', alt: ['Deine Antworten ausgewertet'], neu: 'Antworten ausgewertet' },
   { href: '#/me/weiss', alt: ['Was die App über dich weiss'], neu: 'Was die App weiss' },
 ];

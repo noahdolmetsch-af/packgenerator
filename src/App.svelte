@@ -193,7 +193,7 @@
   });
   // The trip pages have their own main button at the bottom (rule U1): the round + sits above it there.
   // v0.94.0 «Kachel-Wand»: Today has no row of 8 buttons any more, so the round + no longer steps aside there.
-  const calm = $derived(page === 'pack' || page === 'ride' || page === 'between' || (page === 'debrief' && !!param && !['learnings', 'pace', 'compare', 'logbook'].includes(param)));
+  const calm = $derived(page === 'pack' || page === 'ride' || page === 'between' || (page === 'debrief' && !!param && !['learnings', 'pace', 'compare', 'logbook', 'mehr'].includes(param)));
   // v0.76.0: the keyboard shortcuts (nav/keys.js), «?» shows them (also from Ich).
   let keysOpen = $state(false);
   $effect(() => {

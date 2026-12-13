@@ -42,6 +42,7 @@
   import { TEMPLATES_KEY, saveTemplates } from '../lib/templates.js';
   import { choices, toDebrief, tripEnd, newDebrief, debriefCounts, suggestions, applyDebrief, unusedTimes, kmUpdate, similarItems, templateOffer, templateName } from '../lib/debrief.js';
   import Pace from '../lib/debrief/Pace.svelte';
+  import FahrtenMehr from '../lib/review/FahrtenMehr.svelte';
   import Kurz from '../lib/debrief/Kurz.svelte'; // Touren 3b «Rückblick in 30 Sekunden»
   import { joyChange } from '../lib/freude.js';
   import Hub from '../lib/review/Hub.svelte';
@@ -107,8 +108,8 @@
 
   // v0.25.1 (Noah 3a): 'compare' scrolls to "Your trips compared".
   // v0.49.0 R1: pace, learnings and logbook are pages one level below the Rückblick; compare is its section.
-  const SPOTS = ['learnings', 'pace', 'compare', 'logbook', 'paesse', 'tourenpass', 'freude', 'technik', 'sammlung'];
-  const SUBS = ['pace', 'learnings', 'logbook', 'paesse', 'tourenpass', 'freude', 'technik', 'sammlung'];
+  const SPOTS = ['learnings', 'pace', 'compare', 'logbook', 'paesse', 'tourenpass', 'freude', 'technik', 'sammlung', 'mehr'];
+  const SUBS = ['pace', 'learnings', 'logbook', 'paesse', 'tourenpass', 'freude', 'technik', 'sammlung', 'mehr'];
   const tripId = $derived(param && !SPOTS.includes(param) ? decodeURIComponent(param) : null);
   const trip = $derived(tripId ? trips.find((t) => t.id === tripId) : null);
   const open = $derived(toDebrief(trips, debriefs));
@@ -737,11 +738,14 @@
   <!-- v0.49.0 R1 (Noah 4a): Dein Tempo, Logbuch and Gelernt are one level below the Rückblick, each
        its own page; v0.61.0 R2 rebuilt all three. -->
   <!-- v0.109.0 Design-Refresh P6 (T18–T20): the quiet path «‹ Touren › Rückblick › Gelernt» and the title -->
-  {@const here = param === 'pace' ? t('Your pace') : param === 'logbook' ? t('Tour book') : param === 'paesse' ? t('Passes') : param === 'tourenpass' ? t('Tour pass') : param === 'freude' ? t('What made it good?') : param === 'technik' ? t('Riding technique diary') : param === 'sammlung' ? t('Collection wall') : t('Learned|review')}
+  {@const here = param === 'mehr' ? t('More|trips') : param === 'pace' ? t('Your pace') : param === 'logbook' ? t('Tour book') : param === 'paesse' ? t('Passes') : param === 'tourenpass' ? t('Tour pass') : param === 'freude' ? t('What made it good?') : param === 'technik' ? t('Riding technique diary') : param === 'sammlung' ? t('Collection wall') : t('Learned|review')}
   <div class="over rv-page">
-    <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Look back|page')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{here}</span></nav>
+    <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Rides|trips')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{here}</span></nav>
     <h1 class="title">{here}</h1>
-    {#if param === 'pace'}
+    {#if param === 'mehr'}
+      <!-- «Touren neu ordnen» (Noah «3» 12.12.2026): the rare pages of Fahrten -->
+      <FahrtenMehr />
+    {:else if param === 'pace'}
       <Pace />
     {:else if param === 'logbook'}
       <!-- v0.61.0 R2 (Noah ★a): a diary of all trips, newest first; filter by year and area. -->
@@ -769,7 +773,7 @@
 {:else}
   <!-- v0.49.0 R1 (Noah 4a): one page «Rückblick»: the last ride, the 12 months, trips compared. -->
   <Hub {spot} />
-  <PageMore page="debrief" name={t('Look back|page')} />
+  <PageMore page="debrief" name={t('Rides|trips')} />
   <PageTiles page="debrief" extrasHint />
 {/if}
 

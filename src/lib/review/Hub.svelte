@@ -282,10 +282,10 @@
      SN2: the head with the state pills, the trip whose debrief is missing on top, then left the period
      (tiles, bars, «Alle Kennzahlen») and trips compared; right your pace, Gelernt and «Mehr». -->
 <div class="hub rv-page">
-  <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t('Look back|page')}</span></nav>
+  <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t('Rides|trips')}</span></nav>
   <header class="head">
     <div class="ht">
-      <h1 class="title">{t('Look back|page')}</h1>
+      <h1 class="title">{t('Rides|trips')}</h1>
       {#if stats && (waiting || counts.rated)}
         <p class="pills">{#if waiting}<TripState state="done" extra={num(waiting)} />{/if}{#if counts.rated}<TripState state="rated" extra={num(counts.rated)} />{/if}</p>
       {/if}
@@ -306,7 +306,7 @@
     <Skeleton rows={3} />
   {:else if !facts.length}
     <Empty icon={Upload} title={t('Nothing to look back on yet.')} text={t('A trip shows up here the day after it ends, an uploaded ride at once.')} action={{ label: t('Upload ride'), href: '#/debrief/ride' }} />
-    <TipLine page="debrief" name={t('Look back|page')} />
+    <TipLine page="debrief" name={t('Rides|trips')} />
   {:else}
     <!-- «Alles finden 2» (new proposal): the pages of «Mehr» further down, as one row right under the title -->
     <QuickLinks label={t('More in Look back')} links={[{ key: 'sammlung', href: '#/debrief/sammlung', label: t('Collection wall') }, { key: 'heatmap', href: '#/heatmap', label: t('Heatmap') }, { key: 'neuland', href: '#/neuland', label: t('New ground') }, { key: 'chronik', href: '#/chronik', label: t('Chronicle') }, { key: 'jahr', href: '#/jahr', label: t('Your year as pictures') }, { key: 'quiz', href: '#/quiz', label: t('Quiz|short') }, { key: 'gelernt', href: '#/gelernt', label: t('Learned|review') }]} />
@@ -342,7 +342,7 @@
       </section>
     {/if}
     <!-- Gesamttest 20.10.2026 Design 2: the tip of the day under the first part of the page, not above it -->
-    <TipLine page="debrief" name={t('Look back|page')} />
+    <TipLine page="debrief" name={t('Rides|trips')} />
     <div class="rv-lay">
       <div class="rv-col">
         <!-- 1. the period: four tiles, the bars, the long table folded (SN2, ★ 2a) -->
@@ -431,22 +431,10 @@
         {/if}
         <!-- Paket M #1027: «Früher um diese Zeit», the Chronik-Karte as a section -->
         <ChronikKarte trips={data.trips} debriefs={data.debriefs} rides={data.rides} {today} frame="section" />
-        <section class="rv-sec" aria-labelledby="hmore-h">
-          <div class="rv-h"><div><h2 id="hmore-h">{t('More')}</h2></div></div>
-          {#if storyReady(today)}<p class="rv-note" data-story-ready><Sparkles size={16} aria-hidden="true" /><a href="#/jahr">{t('Your year as pictures is ready')}</a></p>{/if}
+        <!-- «Touren neu ordnen» (Noah «3» 12.12.2026): the two lists stay here until they are one list (the rare pages moved to «Mehr» of the tab) -->
+        <section class="rv-sec" aria-labelledby="hall-h">
+          <div class="rv-h"><div><h2 id="hall-h">{t('All trips and rides')}</h2></div></div>
           <ul class="rv-box">
-            <!-- Paket M «Aus Touren lernen»: Neuland, Chronik, Was die App gelernt hat, Jahr als Bildgeschichte, Quiz -->
-            <li><a class="rv-row" href="#/neuland" data-m-row="neuland"><span class="rv-ic" aria-hidden="true"><Compass size={18} /></span><span class="rv-m"><span class="rv-t">{t('New ground')}</span><span class="rv-s">{t('Cantons, passes, huts and more you reached for the first time')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/heatmap" data-m-row="heatmap"><span class="rv-ic" aria-hidden="true"><Flame size={18} /></span><span class="rv-m"><span class="rv-t">{t('Heatmap')}</span><span class="rv-s">{t('All your rides on one map, stronger where you ride often')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/chronik" data-m-row="chronik"><span class="rv-ic" aria-hidden="true"><History size={18} /></span><span class="rv-m"><span class="rv-t">{t('Chronicle')}</span><span class="rv-s">{t('Everything on one time line, month by month')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/gelernt" data-m-row="gelernt"><span class="rv-ic" aria-hidden="true"><GraduationCap size={18} /></span><span class="rv-m"><span class="rv-t">{t('What the app learned')}</span><span class="rv-s">{t('Month card and year letter')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/jahr" data-m-row="jahr"><span class="rv-ic" aria-hidden="true"><Images size={18} /></span><span class="rv-m"><span class="rv-t">{t('Your year as pictures')}</span><span class="rv-s">{t('Your trips of a year as a picture story')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/quiz" data-m-row="quiz"><span class="rv-ic" aria-hidden="true"><CircleHelp size={18} /></span><span class="rv-m"><span class="rv-t">{t('Quiz the evening before')}</span><span class="rv-s">{t('3 questions on gear and route, your own ones too')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/sammlung" data-m-row="sammlung"><span class="rv-ic" aria-hidden="true"><LayoutGrid size={18} /></span><span class="rv-m"><span class="rv-t">{t('Collection wall')}</span><span class="rv-s">{t('Stamps, passes, summits and new ground on one page')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/paesse" data-m-row="paesse"><span class="rv-ic" aria-hidden="true"><Mountain size={20} /></span><span class="rv-m"><span class="rv-t">{t('Passes')}</span><span class="rv-s">{t('Passes you rode over as yellow signs')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/freude" data-m-row="freude"><span class="rv-ic" aria-hidden="true"><Smile size={18} /></span><span class="rv-m"><span class="rv-t">{t('What made it good?')}</span><span class="rv-s">{t('Fun, nature, flow and company of your tours')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/technik" data-m-row="technik"><span class="rv-ic" aria-hidden="true"><Bike size={20} /></span><span class="rv-m"><span class="rv-t">{t('Riding technique diary')}</span><span class="rv-s">{t('What you practised and want to practise')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/tourenpass" data-m-row="tourenpass"><span class="rv-ic" aria-hidden="true"><Stamp size={18} /></span><span class="rv-m"><span class="rv-t">{t('Tour pass')}</span><span class="rv-s">{t('A stamp for every trip you looked back on')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/debrief/logbook" aria-label={t('Tour book')}><span class="rv-ic" aria-hidden="true"><BookOpen size={20} /></span><span class="rv-m"><span class="rv-t">{t('Tour book')}</span><span class="rv-s">{log.length ? logbookLine(log.filter((x) => x.kind !== 'event').length, log.filter((x) => x.kind === 'event').length) : t('No entries yet.')}</span></span><span class="rv-v">{num(log.length)}</span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/pack/past"><span class="rv-ic" aria-hidden="true"><Archive size={20} /></span><span class="rv-m"><span class="rv-t">{t('Past trips')}</span><span class="rv-s">{t('Table, filter, year')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
             <li><a class="rv-row" href="#/debrief/ride"><span class="rv-ic" aria-hidden="true"><Upload size={20} /></span><span class="rv-m"><span class="rv-t">{t('Upload ride')}</span><span class="rv-s">{t('Strava, Garmin or GPX')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>

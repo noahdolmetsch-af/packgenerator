@@ -9,7 +9,7 @@ const RIDES_HREF = '#/trips/rides';
 /** What uses the data of each connection. */
 export const DEPENDS = {
   strava: [
-    { label: 'Rides|tab', href: RIDES_HREF },
+    { label: 'Weekly rides|tab', href: RIDES_HREF },
     { label: 'Training|tab', href: '#/flow/training' },
     { label: 'Form|tab', href: '#/flow/form' },
     { label: 'Sports year', href: '#/auswerten/sportjahr' },

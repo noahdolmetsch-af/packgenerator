@@ -53,7 +53,7 @@ const T = {
   goals: { id: 'goals', label: 'Activities|tile', icon: 'target', href: '#/flow/goals' },
   x4g: { id: 'x4g', label: 'GotCourts', icon: 'calendarcheck', url: GOTCOURTS_URL, link: 'x4g' },
   ms: { id: 'ms', label: 'Milestones', icon: 'star', href: '#/flow/milestones' },
-  lookback: { id: 'lookback', label: 'Look back|page', icon: 'chart', href: '#/debrief' },
+  lookback: { id: 'lookback', label: 'Rides|trips', icon: 'chart', href: '#/debrief' },
   daycheck: { id: 'daycheck', label: 'Your questions', icon: 'check', spot: 'chk-h' }, // WG: the daily check is «Wi gaht's?» now
   // 0.136.0 (Noah 15.10.2026 «1 weiter auf andere geeignete seite integrieren»): the places of the old «Weiter» row
   rest: { id: 'rest', label: 'Recovery|page', icon: 'moon', href: '#/flow/rest' },
@@ -79,7 +79,7 @@ export const SK_PAGES = {
   flow: [T.med, T.x4s, T.goals, T.kmbook, T.x4g, T.ms, T.lookback, T.daycheck, ex(T.rest), ex(T.week), ex(T.trophies), ex(T.hepa)],
 };
 /** The page names in the sheet's subtitle. */
-export const SK_PAGE_NAME = { past: 'Past trips', debrief: 'Look back|page', bikes: 'Bikes', gear: 'Gear|place', flow: 'Analysis|place', trips: 'Trips|place' };
+export const SK_PAGE_NAME = { past: 'Past trips', debrief: 'Rides|trips', bikes: 'Bikes', gear: 'Gear|place', flow: 'Analysis|place', trips: 'Trips|place' };
 
 // SN4i: the content tiles of Touren › Übersicht live in tiles.js (no imports: the browser tests read them)
 export { SK_BIG } from './tiles.js';

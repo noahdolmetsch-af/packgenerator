@@ -408,7 +408,7 @@
       </div>
     {:else}
     <!-- Gesamttest 20.10.2026 B3: a Strava tour sits under Touren › Fahrten, a trip with a packing list under Touren -->
-    <PathHead crumbs={d.kind === 't' ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Rides|tab'), href: RIDES_HREF }]} here={name} title={name} {sub}>
+    <PathHead crumbs={d.kind === 't' ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Weekly rides|tab'), href: RIDES_HREF }]} here={name} title={name} {sub}>
       {#snippet extra()}{@render headExtra()}{/snippet}
       <FavStar href={tourHref(key)} title={name} />
       <MoreActions title={name} label={t('More for {what}', { what: name })} {actions} />

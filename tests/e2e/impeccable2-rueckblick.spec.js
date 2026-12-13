@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 /** The rows of «Mehr» in the Rückblick hub, read from the app. */
-const M_ROWS = new Set([...readFileSync(new URL('../../src/lib/review/Hub.svelte', import.meta.url), 'utf8').matchAll(/data-m-row="([\w-]+)"/g)].map((m) => m[1])).size;
+const M_ROWS = new Set([...readFileSync(new URL('../../src/lib/review/FahrtenMehr.svelte', import.meta.url), 'utf8').matchAll(/data-m-row="([\w-]+)"/g)].map((m) => m[1])).size;
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { importAndSettle } from './settle.js';
@@ -105,9 +105,13 @@ test('Rückblick: «Rückblick schreiben», «Kurz: Alles gut» with Undo, every
   // «Mehr» keeps Logbuch, Vergangene Touren and Fahrten; Paket M adds its five rows above them
   // (Neuland, Chronik, Was die App gelernt hat, Jahr als Bildgeschichte, Quiz); 0.170.0 adds Heatmap.
   // The count comes from the app's own Hub, so a new row does not need a test change.
+  // «Touren neu ordnen» (Noah «3» 12.12.2026): «Mehr» is its own page of the tab «Fahrten» now (Chronik and Hochladen are views of the tab)
+  const lists = page.getByRole('region', { name: T('All trips and rides') });
+  await expect(lists.locator('a')).toHaveCount(3); // Tourenbuch, Vergangene Touren and Fahrt hochladen, until they are one list
+  await page.goto('./#/debrief/mehr');
   const more = page.getByRole('region', { name: T('More') });
   await expect(more.locator('a[data-m-row]')).toHaveCount(M_ROWS);
-  await expect(more.locator('a:not([data-m-row])')).toHaveCount(3);
+  await expect(more.locator('a:not([data-m-row])')).toHaveCount(0);
   expect(await wide(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

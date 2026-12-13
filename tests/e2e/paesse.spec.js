@@ -36,7 +36,7 @@ test('Idee 24: the Furka is suggested, collected as a yellow sign, changed, remo
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page, context, info);
   // the way in: the row on the Rückblick
-  await page.goto('./#/debrief');
+  await page.goto('./#/debrief/mehr'); // «Touren neu ordnen» (Noah «3» 12.12.2026): the rare pages are under «Mehr» of the tab Fahrten
   const row = page.locator('[data-m-row="paesse"]');
   await row.scrollIntoViewIfNeeded();
   await row.click();
