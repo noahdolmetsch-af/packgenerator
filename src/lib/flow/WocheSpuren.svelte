@@ -7,7 +7,7 @@
   import { dauerSek } from '../dauer.js';
 
   /** tracks: weekTracks() → { days, has, show, note }; today: the day shown with a ring */
-  let { tracks, today } = $props();
+  let { tracks, today, onday = null } = $props();
   const day = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
   const max = (k, floor) => Math.max(floor, ...tracks.days.map((d) => d[k] ?? 0));
   const moveMax = $derived(max('move', 60));
@@ -43,8 +43,12 @@
 
 <section class="card wcard spur" data-wr="spuren" data-wr-spuren aria-labelledby="wr-spuren">
   <h2 id="wr-spuren">{t('The week in tracks')}</h2>
-  <ul class="cols head" aria-hidden="true">
-    {#each tracks.days as d (d.day)}<li class:now={d.day === today} class:fut={d.future}>{day(d.day, { weekday: 'short' }).replace('.', '')}</li>{/each}
+  <ul class="cols head">
+    {#each tracks.days as d (d.day)}
+      <li class:now={d.day === today} class:fut={d.future}>
+        {#if onday}<button type="button" onclick={() => onday(d.day)} data-spur-day={d.day} aria-label={t('Open {day}', { day: day(d.day, { weekday: 'long' }) })}>{day(d.day, { weekday: 'short' }).replace('.', '')}</button>{:else}{day(d.day, { weekday: 'short' }).replace('.', '')}{/if}
+      </li>
+    {/each}
   </ul>
   {#each rows as r (r.key)}
     <div class="trk" data-spur={r.key}>
@@ -85,6 +89,17 @@
     padding: 0;
     list-style: none;
     text-align: center;
+  }
+  .head button {
+    inline-size: 100%;
+    min-block-size: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .head li {
     color: var(--ink-2);
