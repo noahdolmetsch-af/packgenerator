@@ -1,4 +1,4 @@
-// Paket L «Werkzeugkasten» (Noah 19.10.2026): Ich › Werkzeugkasten with its tools, all with fictional data.
+// Paket L «Werkzeugkasten» (Noah 19.10.2026): Touren › Werkzeugkasten with its tools, all with fictional data.
 // Calculator, units, currencies (the rate server is answered by the test), time zones (add, rename, delete
 // with Undo), trip costs (a person, an expense, who owes whom), PDF (two made-up photos become one PDF),
 // photos (smaller), and the links also under Ich › Dokumente.

@@ -226,7 +226,10 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const ride = $derived(rideBand(plan, $tripsQ ?? [], today));
   const PLAN_SHORT = 3;
   let planAll = $state(false);
-  const planShown = $derived(planAll ? plan : plan.slice(0, PLAN_SHORT));
+  // «Laufende Tour nur im Banner» (Noah «3a» 12.12.2026): a trip that is on the way stands in the band on top and not a second time in «Geplant»
+  const rideOnTop = $derived(!!ride && !onRides && !!view && !view.empty && tours.band !== 'hidden');
+  const planList = $derived(rideOnTop ? plan.filter((r) => r.tripId !== ride.tripId) : plan);
+  const planShown = $derived(planAll ? planList : planList.slice(0, PLAN_SHORT));
   // Gesamttest 20.10.2026 B4: a pack draft whose trip stands in «Geplant» is not said twice; its card leads into Packen
   const draftInPlan = $derived(!!bandRow && planShown.some((r) => r.tripId === bandRow.tripId));
   const topBand = $derived(ride ?? (draftInPlan ? null : band));
@@ -635,14 +638,14 @@ import { normState, skKey } from '../lib/sk/tiles.js';
         <div class="sh">
           <div>
             <h2 id="trips-plan">{t('Planned|group')}</h2>
-            {#if plan.length}<p class="ss">{tn(plan.length, '{n} trip', '{n} trips')} · {t('the next first')}</p>{/if}
+            {#if planList.length}<p class="ss">{tn(planList.length, '{n} trip', '{n} trips')} · {t('the next first')}</p>{/if}
           </div>
           <div class="sha">
             {#if tours.band === 'hidden'}<button type="button" class="btn btn-link" onclick={() => saveTours({ band: null })} data-band-show><Backpack size={16} aria-hidden="true" />{t('Show the packing band')}</button>{/if}
             <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026): no fixed bar «New trip» at the bottom on a phone any more; the «+» in the head and this link do it -->
-            <button type="button" class="btn btn-link" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
-            <!-- «Eine Liste» (Noah «4a» 07.12.2026): the list now starts the first phone screen, so «Upload ride» shares the row with «New trip» instead of a row of its own -->
-            {#if phone.matches}<span data-trips-quiet><a class="btn btn-link" href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a></span>{/if}
+            <button type="button" class="btn" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
+            <!-- «Laufende Tour nur im Banner» (Noah «3a» 12.12.2026): «New trip» and «Upload ride» are two buttons with a symbol in the head of «Geplant», on every screen -->
+            <span data-trips-quiet><a class="btn" href="#/debrief/ride" data-upload-ride><Upload size={16} aria-hidden="true" />{t('Upload ride')}</a></span>
             {#if phone.matches && (hasRidden || recentTpls.length)}<button type="button" class="btn btn-link qopen" aria-expanded={quickOpen} aria-controls="trips-quick" onclick={() => (quickOpen = !quickOpen)} data-quick-open>{t('Start quickly')}<ChevronDown size={16} aria-hidden="true" /></button>{/if}
           </div>
         </div>
@@ -656,13 +659,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
             <a class="qa" href="#/pack/templates">{t('All templates')}<ChevronRight size={16} aria-hidden="true" /></a>
           </div>
         {/if}
-        <!-- «Touren: laufende Tour zuerst»: «Upload ride» is a quiet link here instead of a button on top (komoot stays the quiet link in the head, «Knopf-Formen») -->
-        {#if !phone.matches}
-          <p class="quietrow" data-trips-quiet>
-            <a href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a>
-          </p>
-        {/if}
-        {#if plan.length}
+        {#if planList.length}
           <!-- the trips are cards, not list rows: «article» (the density guard measures list rows) -->
           <div class="pcards">
             {#each planShown as r (r.id)}
@@ -716,7 +713,9 @@ import { normState, skKey } from '../lib/sk/tiles.js';
               </article>
             {/each}
           </div>
-          {#if plan.length > PLAN_SHORT}<button type="button" class="btn btn-link more" aria-expanded={planAll} onclick={() => (planAll = !planAll)}>{planAll ? t('Fewer|list') : tn(plan.length, 'All {n} planned trip', 'All {n} planned trips')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+          {#if planList.length > PLAN_SHORT}<button type="button" class="btn btn-link more" aria-expanded={planAll} onclick={() => (planAll = !planAll)}>{planAll ? t('Fewer|list') : tn(planList.length, 'All {n} planned trip', 'All {n} planned trips')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+        {:else if rideOnTop}
+          <p class="noplan" data-no-plan><Calendar size={16} aria-hidden="true" />{t('No other trip planned.')}</p>
         {:else}
           <p class="noplan" data-no-plan><Calendar size={16} aria-hidden="true" />{t('No trip planned.')} <button type="button" class="btn btn-link" onclick={() => openNew('list')}>{t('New trip')}<ChevronRight size={14} aria-hidden="true" /></button></p>
         {/if}
@@ -862,27 +861,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     justify-content: space-between;
     gap: 8px 16px;
     margin: 0 0 var(--sp-4);
-  }
-  .quietrow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    margin: 0 0 8px;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .quietrow a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0 4px;
-    border: 0;
-    background: none;
-    color: var(--hi);
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
   }
   /* Gesamttest 04.12.2026 Punkt 7: on a phone the quiet links are one tight row (Races, Find a route, Tour from komoot), the list starts higher */
   @media (max-width: 700px) {
@@ -1586,17 +1564,29 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     .plan {
       margin-bottom: var(--sp-3);
     }
+    .sha > .btn,
     .sha > .btn-link,
     .sha > span {
       flex: 1 1 auto;
       justify-content: center;
     }
-    .sha > span > .btn-link {
+    /* the two buttons share one row, also with the big letters (330 px): a tight frame instead of two stacked rows */
+    .sha > .btn,
+    .sha > span {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .sha > .btn,
+    .sha > span > .btn {
+      padding-inline: 10px;
+      gap: 6px;
+    }
+    .sha > span > .btn {
       display: flex;
       justify-content: center;
     }
-    .qopen {
-      flex: none;
+    .sha > .qopen {
+      flex: 1 0 100%; /* «Schnell starten» gets its own row under the two buttons */
       min-height: var(--tap);
     }
     .qopen[aria-expanded='true'] :global(svg) {

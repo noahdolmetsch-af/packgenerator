@@ -70,7 +70,7 @@
         </li>
       {/each}
       <li class="ms-more" data-menu-more-list>
-        <p class="ms-mh" id="ms-more">{t('More')}</p>
+        <p class="ms-mh" id="ms-more">{t('Other places|list')}</p>
         <ul aria-labelledby="ms-more">
           {#each MENU_MORE as m (m.key)}
             <li><a class="ms-ta" class:cur={hash === m.href || hash.startsWith(`${m.href}?`) || hash.startsWith(`${m.href}/`)} href={m.href} data-menu-more={m.key} onclick={go}>{t(m.label)}</a></li>
