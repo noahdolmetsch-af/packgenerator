@@ -12,7 +12,7 @@ import { sourceUrl, routeOfTour, planDefaults, tripFromTour, plannedOf, bikesFor
 import { stopsOf, connectionsUrl, stationsUrl, nearUrl, parseNear, minutesOf, parseConnections, parseStations, backTime, loadFahrplan, FAHRPLAN_KEY, FAHRPLAN_FRESH_MS } from '../src/lib/vorschlaege/fahrplan.js';
 import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortKm } from '../src/lib/vorschlaege/osmtour.js';
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
-import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, snowCheck, technical, addDays, weekdayOf, dateOfChoice, datesOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
+import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, slipperyKm, snowCheck, technical, addDays, weekdayOf, dateOfChoice, datesOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
 import { freeToday, freeOn, formFit, freeFit, bikeFit, doableToday, EASY_MAX_H } from '../src/lib/vorschlaege/passt.js';
 import { REGIONS, LEVELS, COND_STD, ARTS, artsOf, levelsOf, condOf, matchCond, matchTech, sortNear, nearKm, hoursOf, splitHours, snowOf, filterTours, splitNow, gridOf, densify, newShare, awayKm, whyOf, warnsOf, gpxOf } from '../src/lib/vorschlaege/regeln.js';
@@ -614,6 +614,15 @@ describe('Tourenvorschläge: Wetter', () => {
     expect(dayVerdict(null, tour, 500)).toBe(null);
     expect(dayVerdict(day({ rain: null, gust: null, code: null }), tour, 500)).toBe(null);
   });
+  it('rutschige Kilometer: Anteil Singletrail mal Laenge, gerundet, 0 ohne Angabe', () => {
+    expect(slipperyKm({ km: 40, single: 35 })).toBe(14);
+    expect(slipperyKm({ km: 40, single: 0 })).toBe(0);
+    expect(slipperyKm({ km: 40 })).toBe(0);
+    expect(slipperyKm({ single: 50 })).toBe(0);
+    expect(slipperyKm({ km: 10, single: 140 })).toBe(10);
+    expect(slipperyKm(null)).toBe(0);
+  });
+
   it('nasse Wege: Regen der zwei Tage davor, rutschig nur bei Trail oder Technik', () => {
     const days = [day({ date: '2026-11-22', rain: 4 }), day({ date: '2026-11-23', rain: 3 }), day()];
     expect(rainBefore(days, 2)).toBe(7);
