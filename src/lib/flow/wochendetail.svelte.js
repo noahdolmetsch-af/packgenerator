@@ -43,3 +43,42 @@ export function setDetail(level) {
     /* not saved: the choice still counts until the page is left */
   }
 }
+
+/**
+ * «Spuren wählen» (Noah «2a» 13.12.2026, Skizze «mehr Spuren»): which tracks the card «Die Woche in Spuren» draws, and whether the week before is drawn as a dashed line.
+ * Remembered on this device (localStorage `pg.weekTracks`, `{ on, prev }`); without a choice the four calm tracks, no week before.
+ */
+export const SPUR_KEYS = ['move', 'sleep', 'rhr', 'mood', 'hrv', 'steps', 'azm', 'zones'];
+export const SPUR_CALM = ['move', 'sleep', 'rhr', 'mood'];
+const SPUR_STORE = 'pg.weekTracks';
+
+function loadSpur() {
+  try {
+    const v = JSON.parse(localStorage.getItem(SPUR_STORE) ?? 'null');
+    if (v && Array.isArray(v.on)) return { on: SPUR_KEYS.filter((k) => v.on.includes(k)), prev: v.prev === true };
+  } catch {
+    /* no storage or not readable: the calm start */
+  }
+  return { on: [...SPUR_CALM], prev: false };
+}
+
+export const spur = $state(loadSpur());
+
+function saveSpur() {
+  try {
+    localStorage.setItem(SPUR_STORE, JSON.stringify({ on: [...spur.on], prev: spur.prev }));
+  } catch {
+    /* not saved: the choice still counts until the page is left */
+  }
+}
+
+export function toggleSpur(key) {
+  if (!SPUR_KEYS.includes(key)) return;
+  spur.on = SPUR_KEYS.filter((k) => (k === key ? !spur.on.includes(k) : spur.on.includes(k)));
+  saveSpur();
+}
+
+export function setSpurPrev(on) {
+  spur.prev = !!on;
+  saveSpur();
+}
