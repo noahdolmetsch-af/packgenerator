@@ -10,12 +10,13 @@
    */
   import { ChevronLeft, ChevronRight, Clock, Bell, Flower2 } from '@lucide/svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
+  import SportReiter from '../../lib/flow/SportReiter.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { activeGoals } from '../../lib/flow.js';
   import { streaks, artsOf, sortTemplates } from '../../lib/flowmed.js';
-  import { lastStart, artOfData } from '../../lib/flow/hobby/medstart.js';
+  import { lastStart, artOfData, isMedAct } from '../../lib/flow/hobby/medstart.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { reviewRows, filterReview, periodOf, periodStats, weekBars, monthBars, periodDays, weekGoalMin, helps, RANGES } from '../../lib/medreview.js';
   import { tplName, artName, monthWord, timeShort } from '../../lib/flow/hobby/words.js';
@@ -97,6 +98,7 @@
 <div class="rv">
   <Crumb path={[{ href: base, label: act ? actName(act) : t('Meditation') }]} here={t('Look back|page')} />
   <h1 class="h1" tabindex="-1" data-page-title>{t('Look back|page')}</h1>
+  {#if act}<SportReiter {actId} here="rueckblick" name={actName(act)} med={isMedAct(act)} />{/if}
   <p class="sub">{t('All sessions at a glance')}</p>
 
   <div class="bar">

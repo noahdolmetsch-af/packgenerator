@@ -807,7 +807,8 @@
   {:else if page === 'fragen'}
     <LazyPage load={PAGES.Fragen} />
   {:else if page === 'sportrueckblick'}
-    <LazyPage load={PAGES.SportRueckblick} />
+    <!-- K-1 (Navigationstest 13.12.2026): a step from one sport straight to the next (back/forward, search) opens the new sport, not the old one -->
+    {#key hash.split('?')[0]}<LazyPage load={PAGES.SportRueckblick} />{/key}
   {:else if page === 'sportjahr'}
     <LazyPage load={PAGES.Sportjahr} />
   {:else if page === 'quellen'}
