@@ -136,7 +136,7 @@ const NEXT = {
   '#/heatmap': ['sportjahr', 'trips'],
   '#/me/freunde': ['group', 'me'],
   '#/me/links': ['quick', 'apps'],
-  '#/mountain/scales': ['trips', 'dreams'],
+  '#/mountain/scales': ['trips'], // a Touren page: a second name would stand above the title as «Hängt zusammen mit» (Kopf-Wächter HOEHE); Touren is in the path, so the line stays at the end
   '#/ride/abfahrt': ['live', 'trips'],
   '#/tagebuch': ['notes', 'album'],
   '#/wardrobe': ['gear', 'blocks'],
