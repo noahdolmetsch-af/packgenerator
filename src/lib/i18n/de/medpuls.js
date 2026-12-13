@@ -68,4 +68,5 @@ export default {
   'Delete this session': 'Diese Sitzung löschen',
   'Do not save': 'Nicht speichern',
   'Session not saved': 'Sitzung nicht gespeichert',
+  'Start a session|patterns': 'Sitzung starten',
 };
