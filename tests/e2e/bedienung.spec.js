@@ -16,7 +16,10 @@ const T = (en, vars) => {
 
 async function open(page, context, time = '10:00', hash = '#/') {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
-  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => {
+    localStorage.setItem('lang', 'de');
+    globalThis.__pgCardsOpen = true; // the groups of switches start as one line on a phone (13.12.2026); this spec looks at the switches themselves
+  });
   await page.clock.install({ time: new Date(`2026-10-15T${time}:00+02:00`) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
