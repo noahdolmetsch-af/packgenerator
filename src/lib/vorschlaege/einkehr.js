@@ -14,6 +14,7 @@ import { hoursOf } from './regeln.js';
 export const CACHE_PREFIX = 'einkehr.';
 export const FRESH_DAYS = 30;
 export const ROUND_M = 500; // a restaurant counts when it lies this close to the line (a village place a little off the way is still a stop)
+export const FAR_M = 1000; // «Further places»: a place for a bite up to this far beside the line, asked only when a person taps the button
 export const HUT_M = 800; // the huts of the list have rounded places (a few hundred metres off)
 export const MAX_ITEMS = 60;
 export const MAX_SHOPS = 40;
@@ -55,7 +56,7 @@ export function kindOfTags(tags = {}) {
  * The Overpass answer → [{ id, kind, name, lat, lon, km, off, open, phone, web, alt }] sorted by km. km: along the tour, off: metres beside it.
  * Deduped: the same element, or the same name within 150 m (a place drawn as a point and as a building).
  */
-export function parseFood(json, line, totalKm) {
+export function parseFood(json, line, totalKm, { reach = ROUND_M } = {}) {
   const els = Array.isArray(json?.elements) ? json.elements : [];
   const seen = new Set();
   const out = [];
@@ -70,7 +71,7 @@ export function parseFood(json, line, totalKm) {
     if (seen.has(id)) continue;
     seen.add(id);
     const { km, off } = projectKm(line, lat, lon, totalKm);
-    if (off > (kind === 'hut' ? HUT_M : kind === 'fountain' ? FOUNTAIN_M + 50 : ROUND_M + 50)) continue;
+    if (off > (kind === 'hut' ? HUT_M : kind === 'fountain' ? FOUNTAIN_M + 50 : reach + 50)) continue;
     const alt = Number(tags.ele);
     out.push({ id, src: 'osm', kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(), phone: String(tags.phone ?? tags['contact:phone'] ?? '').trim(), web: String(tags.website ?? tags['contact:website'] ?? '').trim(), alt: Number.isFinite(alt) ? Math.round(alt) : null });
   }
@@ -246,6 +247,36 @@ export async function loadFood(db, tour, { fetcher, force = false, now = Date.no
   try {
     const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(thinLine(tour.line).map(([lat, lon]) => ({ lat, lon }))) });
     const next = { v: VERSION, items: parseFood(json, tour.line, tour.km), fetchedAt: new Date(now).toISOString() };
+    await db.meta.put({ key, value: next });
+    return next;
+  } catch (err) {
+    return kept ? { ...kept, stale: true, error: err?.why ?? 'failed' } : { items: null, fetchedAt: null, error: err?.why ?? 'failed' };
+  }
+}
+
+// ---- «Further places» (Noah 13.12.2026): places for a bite beside the way, up to FAR_M, kept apart from the places on the way
+export const farKey = (tourId) => `${CACHE_PREFIX}far.${tourId}`;
+/** The ride to a place beside the way and back, in minutes (12 km/h with the stop), at least 5. */
+export const detourMin = (offM) => Math.max(5, Math.round((Number(offM) || 0) / 100));
+/** The places of the far answer that are not on the way yet: no fountain, no hut, not beside the way within the usual reach, not already in `known`. */
+export function farOnly(items = [], known = []) {
+  const ids = new Set(known.map((s) => s.id));
+  return items.filter((s) => BITE.includes(s.kind) && s.kind !== 'hut' && s.off > ROUND_M + 50 && !ids.has(s.id) && !known.some((k) => k.name && k.name === s.name && distKm(k, s) < 0.15));
+}
+/**
+ * The places up to FAR_M beside the tour: { items, fetchedAt, stale?, error? }. Asked on a tap, kept like the places of the way (30 days).
+ * Nothing is asked without a line; on an error the kept answer (stale) or { items: null, error }.
+ */
+export async function loadFar(db, tour, { fetcher, force = false, now = Date.now(), urls } = {}) {
+  const key = farKey(tour.id);
+  const rec = (await db.meta.get(key))?.value;
+  const kept = rec && Array.isArray(rec.items) ? rec : null;
+  if (kept && !force && isFresh(kept, now)) return kept;
+  const query = buildFoodQuery(tour.line, { around: FAR_M });
+  if (!query) return { items: [], fetchedAt: null };
+  try {
+    const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(thinLine(tour.line).map(([lat, lon]) => ({ lat, lon }))) });
+    const next = { v: VERSION, items: parseFood(json, tour.line, tour.km, { reach: FAR_M }), fetchedAt: new Date(now).toISOString() };
     await db.meta.put({ key, value: next });
     return next;
   } catch (err) {

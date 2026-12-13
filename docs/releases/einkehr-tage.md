@@ -8,6 +8,8 @@ PR · 12.12.2026 · Auftrag: Noah «1-5a» (Ausbau der Tourenvorschläge, Idee 3
 - Das längste Stück ohne Halt wird je Tag gerechnet, nicht über die Nacht. Der Block «Zwei Arten, sie zu fahren» (kurz mit Umkehr) fehlt bei Mehrtagestouren, weil «hin und zurück zum Start» dort nichts bedeutet; das GPX mit den Orten bleibt.
 - «Wo schlafen» zeigte schon die Schlafplätze am Ende jeder Etappe; das ist unverändert.
 
+- Neu (Noah 13.12.2026 «A und B zusammen in 2311»): Hat ein Tag mehr als sechs Orte, hat er einen eigenen Knopf «Noch n von Tag d zeigen» (vorher gab es nur einen Knopf für alle Tage). Unter jedem Tag, und auch bei Tagestouren, gibt es «Weitere Orte neben der Tour (bis 1 km)». Der Knopf fragt erst auf Tipp die Kartendaten (eine Anfrage für die ganze Tour, 30 Tage gemerkt); die Orte stehen getrennt «Weiter weg von der Tour» mit dem Umweg in Minuten («Umweg etwa 7 Min. hin und zurück») und zählen nicht für die Lücken und das GPX.
+
 ## Was fällt weg oder rutscht tiefer
 - Bei Mehrtagestouren fällt der Block mit der kurzen Variante weg (er galt nur für Tagestouren sinnvoll).
 

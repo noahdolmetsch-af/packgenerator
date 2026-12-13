@@ -4,7 +4,7 @@
    * Neuland, when you get there at your own pace, the long stretches without a stop, and a short variant that turns round at a stop.
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
-  import { Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw } from '@lucide/svelte';
+  import { Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw, Route } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import MeineLine from '../orte/MeineLine.svelte';
@@ -12,7 +12,7 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
+  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
@@ -22,6 +22,10 @@
   let huts = $state.raw([]);
   let food = $state.raw(null); // { items, fetchedAt, stale?, error? } | null while it loads
   let all = $state(false);
+  let openDays = $state([]); // several days: the days that show all their places
+  let far = $state.raw(null); // «Further places»: { items, fetchedAt, error? } once asked, null before
+  let farBusy = $state(false);
+  let farDays = $state([]); // the days whose further places are shown
   let kindPick = $state('all'); // 'all' (to eat: restaurants, cafés, huts, shops) | one of KINDS
   let onlyOpen = $state(false); // hide the places that are closed when you get there
   let tick = $state(0);
@@ -35,6 +39,9 @@
     let gone = false;
     huts = [];
     food = null;
+    far = null;
+    farDays = [];
+    openDays = [];
     import('../neuland/data/huts.js').then((m) => !gone && (huts = hutsNear(cur.line, m.default, cur.km))).catch(() => {});
     loadFood(db, cur, { force }).then((r) => !gone && (food = r)).catch(() => !gone && (food = { items: null, error: 'failed' }));
     return () => (gone = true);
@@ -58,11 +65,14 @@
   // a tour of several days: every day starts again at the same time, so a stop of day 2 is reached the day after, after the riding hours of that day
   const ranges = $derived(dayRanges(tour));
   const multi = $derived(ranges.length > 1);
-  const list = $derived(raw.map((s) => {
+  const withTimes = (s) => {
     const day = multi ? dayOfKm(tour, s.km) : 1;
     const arrive = multi ? startAt + (day - 1) * 864e5 + reachInDay(tour, s.km, pace) * 36e5 : startAt + reachHours(tour, s.km, pace) * 36e5;
     return { ...s, day, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
-  }));
+  };
+  const list = $derived(raw.map(withTimes));
+  // «Further places»: beside the way (up to FAR_M), shown apart, never part of the gaps and the GPX
+  const farList = $derived(far?.items ? farOnly(far.items, raw).map(withTimes) : []);
   const eat = $derived(list.filter((s) => BITE.includes(s.kind))); // a fountain is no stop for a bite
   const usable = $derived(eat.filter((s) => s.state !== 'closed')); // a stop that is closed when you come is no stop for the gaps and the short variant
   const nOpen = $derived(eat.filter((s) => s.state === 'open').length);
@@ -77,7 +87,15 @@
   });
   const shown = $derived(all ? visible : visible.slice(0, SHOW));
   // several days: the stops stand under their day (the first SHOW of every day until «Show all»)
-  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); return { ...r, count: own.length, items: all ? own : own.slice(0, SHOW) }; }) : []);
+  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); const open = openDays.includes(r.day); return { ...r, count: own.length, open, items: open ? own : own.slice(0, SHOW), farItems: farList.filter((s) => s.day === r.day && (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')) }; }) : []);
+  const farVisible = $derived(farList.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
+  const toggleDay = (d) => (openDays = openDays.includes(d) ? openDays.filter((x) => x !== d) : [...openDays, d]);
+  const askFar = (day, force = false) => {
+    if (!farDays.includes(day)) farDays = [...farDays, day];
+    if (far && !force) return;
+    farBusy = true;
+    loadFar(db, tour, { force }).then((r) => (far = r)).catch(() => (far = { items: null, error: 'failed' })).finally(() => (farBusy = false));
+  };
   const gaps = $derived(multi ? gapsByDay(tour, usable) : gapsOf(usable, tour.km));
   const longest = $derived(gaps[0] ?? null);
   const variants = $derived(variantsOf(tour, usable.filter((s) => SIT.includes(s.kind)), pace));
@@ -95,7 +113,8 @@
   const clock = (ms) => new Date(ms).toLocaleTimeString(locale(), { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });
   const mapsUrl = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.lat},${s.lon}`)}`;
   const timeAt = (s) => timeText(multi ? reachInDay(tour, s.km, pace) : reachHours(tour, s.km, pace));
-  const meta = (s) => [t('km {a}', { a: num(s.km) }), s.off >= 50 ? t('{m} m beside the tour', { m: num(Math.round(s.off / 10) * 10) }) : t('right on the tour'), s.alt ? `${num(s.alt)} m` : ''].filter(Boolean).join(' · ');
+  const detour = (s) => (s.off >= 400 ? t('Detour about {min} min there and back', { min: detourMin(s.off) }) : '');
+  const meta = (s) => [t('km {a}', { a: num(s.km) }), s.off >= 50 ? t('{m} m beside the tour', { m: num(Math.round(s.off / 10) * 10) }) : t('right on the tour'), detour(s), s.alt ? `${num(s.alt)} m` : ''].filter(Boolean).join(' · ');
   const errText = $derived(food?.error === 'busy' ? t('The free map servers are busy right now.') : food?.error === 'net' ? t('No internet: only the huts of the app are shown.') : t('The places could not be loaded.'));
 </script>
 
@@ -117,6 +136,30 @@
         {#if s.kind !== 'fountain'}<MeineLine place={{ id: s.id, name: s.name, kind: s.kind }} />{/if}
       </div>
     </li>
+  {/snippet}
+
+  {#snippet farBlock(day, items)}
+    {#if farDays.includes(day)}
+      <div class="far" data-vs-ek-far={day}>
+        <h4 class="fh"><Route size={16} aria-hidden="true" />{t('Further away from the tour')}</h4>
+        {#if !far}
+          <p class="note" data-vs-ek-far-loading><Info size={14} aria-hidden="true" />{t('Looking for places beside the tour …')}</p>
+        {:else if far.items === null}
+          <p class="note warn" data-vs-ek-far-err><TriangleAlert size={14} aria-hidden="true" />{errText}</p>
+          <button type="button" class="btn sm" onclick={() => askFar(day, true)} data-vs-ek-far-retry><RotateCw size={16} aria-hidden="true" />{t('Search again')}</button>
+        {:else if items.length}
+          <ul class="stops" data-vs-ek-far-list>
+            {#each items as s (s.id)}
+              {@render stopRow(s)}
+            {/each}
+          </ul>
+        {:else}
+          <p class="note" data-vs-ek-far-none><Info size={14} aria-hidden="true" />{t('No further place for a bite lies beside the tour (up to {km} km).', { km: num(FAR_M / 1000) })}</p>
+        {/if}
+      </div>
+    {:else}
+      <button type="button" class="btn sm" onclick={() => askFar(day)} data-vs-ek-far-btn={day} disabled={farBusy}><Route size={16} aria-hidden="true" />{t('Further places beside the tour (up to {km} km)', { km: num(FAR_M / 1000) })}</button>
+    {/if}
   {/snippet}
 
 <section class="ich-sec" aria-labelledby="vs-ek" data-vs-einkehr>
@@ -150,6 +193,8 @@
           {:else}
             <p class="mt" data-vs-ek-dayempty>{t('No place for a stop is known on this day.')}</p>
           {/if}
+          {#if g.count > SHOW}<button type="button" class="btn sm more" onclick={() => toggleDay(g.day)} data-vs-ek-daymore={g.day}>{g.open ? t('Show fewer') : t('Show {n} more of day {d}', { n: g.count - SHOW, d: g.day })}</button>{/if}
+          {@render farBlock(g.day, g.farItems)}
         {/each}
         <p class="note" data-vs-ek-multinote><Info size={14} aria-hidden="true" />{t('On a tour of several days every day starts at the same time as the first.')}</p>
       {:else}
@@ -159,9 +204,12 @@
           {/each}
         </ul>
       {/if}
-      {#if multi ? groups.some((g) => g.count > SHOW) : visible.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: visible.length })}</button>{:else if !visible.length}<p class="note" data-vs-ek-empty><Info size={14} aria-hidden="true" />{onlyOpen ? t('No place is open when you get there. Switch the filter off to see all.') : t('No place of this kind on the tour.')}</p>{/if}
+      {#if !multi && visible.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: visible.length })}</button>{/if}
+      {#if !multi && !visible.length}<p class="note" data-vs-ek-empty><Info size={14} aria-hidden="true" />{onlyOpen ? t('No place is open when you get there. Switch the filter off to see all.') : t('No place of this kind on the tour.')}</p>{/if}
+      {#if !multi}{@render farBlock(1, farVisible)}{/if}
     {:else if !loading}
       <p class="sum" data-vs-ek-none><TriangleAlert size={16} aria-hidden="true" /><b>{food?.error ? errText : t('No place for a stop is known on this tour.')}</b><span>{t('Take food and water with you.')}</span></p>
+      {@render farBlock(1, farVisible)}
     {:else}
       <p class="note" data-vs-ek-loading><Info size={14} aria-hidden="true" />{t('Looking for places along the tour …')}</p>
     {/if}
@@ -222,6 +270,8 @@
   .st.ok { color: var(--ok); font-weight: 600; }
   .st.bad { color: var(--warn); font-weight: 600; }
   .more, .ek > .btn { justify-self: start; }
+  .far { display: grid; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+  .fh { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-body); }
   .dh { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
   .vh { margin: var(--sp-2) 0 0; font-size: var(--fs-sub); }
   .vars { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
