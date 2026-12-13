@@ -45,6 +45,7 @@ export function bookOf(raw) {
     if (str(p.hours)) q.hours = str(p.hours);
     if (str(p.extra)) q.extra = str(p.extra);
     if (str(p.webs)) q.webs = str(p.webs);
+    if (str(p.call)) q.call = str(p.call);
     if (p.w) q.w = 1;
     if (p.spa) q.spa = 1;
     if (num(p.st)) q.st = num(p.st);
@@ -224,4 +225,29 @@ export function climbsOf(book, by = 'km') {
   else if (by === 'steep') rows.sort((a, b) => b.max - a.max);
   else rows.sort((a, b) => a.k0 - b.k0);
   return rows;
+}
+
+/** The most important calls (places that carry a reason to call), by kilometre. */
+export const callsOf = (book) => book.pois.filter((p) => p.call).sort((a, b) => a.km - b.km);
+
+/**
+ * The key stops to call (Noah 13.12.2026 «Anrufliste»): food stops with 15 km or more without food before or after, beds from your own list,
+ * huts and campsites or with few other beds within 25 km, and the top hotels. `why` = { k, n }: 'after' / 'before' (km without food), 'own', 'few', 'sub' (the kind) or 'top' (the number).
+ */
+export function keyStops(book) {
+  const F = stopsOf(book, 'food', 'egal', true);
+  const S = stopsOf(book, 'sleep', 'egal', true, (p) => p.sub !== 'Unterstand', 'ns');
+  const rows = [];
+  F.forEach((c, i) => {
+    const pv = i ? c.km - F[i - 1].km : 0;
+    const nx = i < F.length - 1 ? F[i + 1].km - c.km : 0;
+    if (pv >= 15 || nx >= 15) rows.push({ km: c.km, p: c.lead, more: c.m.slice(1), why: nx >= 15 ? { k: 'after', n: nx } : { k: 'before', n: pv } });
+  });
+  const few = (c) => S.filter((x) => Math.abs(x.km - c.km) <= 25).length <= 2;
+  for (const c of S) {
+    if (c.lead.src !== 'osm' || /Berg|Hütte|Camping/.test(c.lead.sub) || few(c)) rows.push({ km: c.km, p: c.lead, more: c.m.slice(1), why: c.lead.src !== 'osm' ? { k: 'own' } : few(c) ? { k: 'few' } : { k: 'sub' } });
+  }
+  for (const p of book.pois) if (p.top) rows.push({ km: p.km, p, more: [], why: { k: 'top', n: p.top } });
+  rows.sort((a, b) => a.km - b.km);
+  return rows.map((r) => ({ ...r, id: `${r.p.name || r.p.sub}|${Math.round(r.km)}` }));
 }
