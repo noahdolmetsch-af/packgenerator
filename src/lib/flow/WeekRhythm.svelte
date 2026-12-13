@@ -2,7 +2,7 @@
   /**
    * «Rhythmus und Vergleich» (Noah 22.11.2026 «1a 2a 3a 4a 5a», Schritt C und H): under the five numbers of the week review. The seven days as
    * dots (a dot for each day with a session or a ride; today and the days to come grey), one sentence («an 4 von 7 Tagen in Bewegung»),
-   * and the week next to your usual week (the mean of the four weeks before) and the same week a year ago. Observation only: nothing is
+   * and the week next to your usual week (the middle of the weeks before, up to half a year) and the same week a year ago. Observation only: nothing is
    * rated, no arrows of good or bad. The rules are pure and tested (lib/weekrhythm.js), the numbers come from weekcalc.js.
    */
   import { shiftDay } from '../training.js';
@@ -76,7 +76,7 @@
       </tbody>
     </table>
     <p class="cap">
-      {#if usual}{#if upto < shiftDay(monday, 6)}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something, up to {day}.', 'Your usual week: the mean of the {n} weeks before that had something, each up to {day}.', { day: new Date(`${upto}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long' }) })}{:else}{tn(usual.weeks, 'Your usual week: the mean of the {n} week before that had something.', 'Your usual week: the mean of the {n} weeks before that had something.')}{/if}{' '}{/if}{#if yearOk}{t('A year ago: the week of {date}.', { date: lastYear })}{:else if year}<span data-rhythm-year-few>{t('A year ago: too little data to compare (the week of {date}).', { date: lastYear })}</span>{/if}
+      {#if usual}{#if upto < shiftDay(monday, 6)}{tn(usual.weeks, 'Your usual week: the middle of the {n} week before that had something, up to {day}.', 'Your usual week: the middle of the {n} weeks before that had something, each up to {day}.', { day: new Date(`${upto}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long' }) })}{:else}{tn(usual.weeks, 'Your usual week: the middle of the {n} week before that had something.', 'Your usual week: the middle of the {n} weeks before that had something.')}{/if}{' '}{/if}{#if yearOk}{t('A year ago: the week of {date}.', { date: lastYear })}{:else if year}<span data-rhythm-year-few>{t('A year ago: too little data to compare (the week of {date}).', { date: lastYear })}</span>{/if}
       {t('Only a comparison, nothing is rated.')}
     </p>
   {:else}

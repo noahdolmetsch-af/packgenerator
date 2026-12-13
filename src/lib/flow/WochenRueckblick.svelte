@@ -23,6 +23,7 @@
   import { dauerSek } from '../dauer.js';
   import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
+import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «3a» 13.12.2026)
   import { localDay } from '../localday.js';
   import WeekForm from '../flow/form/WeekForm.svelte';
   import WeekMore from '../flow/WeekMore.svelte';
@@ -87,7 +88,7 @@
   const strip = $derived(data ? weekStrip(data, monday, today) : []);
   const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
-  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs) : null);
+  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs, usualWeek(data, monday)) : null);
   /* «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026): where the week stands in your own usual range; no band under 8 weeks of history */
   const bands = $derived(data ? weekBands(data, monday, weekEnd(monday, today)) : null);
   const sentence = $derived(data && any ? weekSentence(five, notes, bands) : null);
@@ -143,9 +144,9 @@
     if (n.key === 'sleep-low') return t('Sleep was a little below your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'sleep-high') return t('Sleep was a little above your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'streak') return t('{n} days in a row with training, without a day off.', { n: v.n });
-    if (n.key === 'hours-more') return v.n ? (v.upto ? t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-less') return v.n ? (v.upto ? t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-none') return v.n ? t('No activity this week; usually about {b} h (mean of the {n} weeks before).', { b: dauerSek(v.b), n: v.n }) : t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
+    if (n.key === 'hours-more') return v.n ? (v.upto ? t('{a} h moving, more than your usual {b} h (middle of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, more than your usual {b} h (middle of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-less') return v.n ? (v.upto ? t('{a} h moving, less than your usual {b} h (middle of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, less than your usual {b} h (middle of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-none') return v.n ? t('No activity this week; usually about {b} h (middle of the {n} weeks before).', { b: dauerSek(v.b), n: v.n }) : t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
     if (n.key === 'base-more') return t('{n} % in Z1–Z2, more than your mean of {m} %.', v);
     if (n.key === 'base-less') return t('{n} % in Z1–Z2, less than your mean of {m} %.', v);
     return '';
@@ -162,7 +163,7 @@
 
   /* W5 */
   const aheadText = $derived(
-    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? (ahead.usualWeeks ? t('This week is still running. Your usual whole week has about {h} h (mean of the {n} weeks before).', { h: dauerSek(ahead.usualSecs), n: ahead.usualWeeks }) : t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) })) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
+    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? (ahead.usualWeeks ? t('This week is still running. Your usual whole week has about {h} h (middle of the {n} weeks before).', { h: dauerSek(ahead.usualSecs), n: ahead.usualWeeks }) : t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) })) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
   );
 </script>
 
