@@ -45,6 +45,7 @@
   import MeButton from './lib/nav/MeButton.svelte';
   import SkipLink from './lib/nav/SkipLink.svelte';
   import HelpButton from './lib/nav/HelpButton.svelte';
+  import FavButton from './lib/quick/FavButton.svelte'; // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026): the star next to the search on a phone
   import { menuHere } from './lib/nav/menumore.js';
   import MenuSheet from './lib/nav/MenuSheet.svelte'; // «Menü klarer machen» (Noah «1-5a» 07.12.2026): the list of the sidebar on a phone
   import { helpHere } from './lib/pageinfo/here.svelte.js';
@@ -576,6 +577,7 @@
     <div class="tools">
       <!-- «Ein Eingang» (Noah 24.11.2026 «1-3a»): the assistant has no button of its own any more; the one search opens it («Open the assistant» under a question) -->
       {#if !mini}<HelpButton />{/if}<!-- «Alles finden 2» (Noah 22.10.2026 «3a»): the help of this page -->
+      {#if !mini && !guest}<FavButton />{/if}
       <Search compact />
       {#if !guest}<button type="button" class="plus" aria-label={t('New')} aria-haspopup="dialog" aria-keyshortcuts="n" onclick={() => (newMode = 'all')}><Plus size={24} strokeWidth={2.5} aria-hidden="true" /></button>{/if}
       <MeButton inbox={$inboxQ ?? 0} current={place === 'me'} />

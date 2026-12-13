@@ -23,11 +23,13 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
   await expect(page.locator('[data-quick]')).toHaveAttribute('data-quick', phone ? 'phone' : 'computer');
   if (!phone) {
     await expect(page.locator('.side li.pl > a.pa[aria-current]')).toHaveText(T('Today|place'));
-    await expect(page.locator('.side li.pl .tabs a[aria-current="page"]')).toHaveText(T('Quick Links|place'));
+    // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026): Favoriten is the block under the places, not a line under Heute any more
+    await expect(page.locator('.side [data-side-favs] .fs-h[aria-current="page"]')).toContainText(T('Quick Links|place'));
   }
 
   // the suggestions in one list; the five groups are filter chips (Noah «2a» 06.12.2026), «All» first
   await expect(page.locator('[data-quick-pin]')).toHaveCount(PINS.length);
+  await page.locator('[data-fav-groups-toggle]').click(); // the chips are the areas now (Noah «3a» 13.12.2026), the groups stand behind «Groups»
   await expect(page.locator('[data-fav-chip]')).toHaveCount(STARTER.length);
   await expect(page.locator('[data-fav-chip="s1"]')).toContainText(T(STARTER[0].std));
   await page.locator('[data-fav-chip="s1"]').click();
