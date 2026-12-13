@@ -1,0 +1,175 @@
+/**
+ * «Routenbuch» as a book (Noah 13.12.2026 «1a danach b 2a 3a»): the finished book data of a race (height line, climbs and
+ * every place by kilometre, with opening hours and comfort level) is loaded once from a file and kept on this device
+ * (`bookstore.js`). This file is the pure part: it checks the file, and from a kilometre it works out the next food, water,
+ * beds, workshops, comfort hotels and stations. The calculation is the one of the first book (HTML), ported without change
+ * so the app shows what the book showed. Tested in tests/routenbuch-book.test.js.
+ */
+
+export const KINDS = ['food', 'water', 'sleep', 'bike', 'other', 'depot'];
+export const SLOTS = ['egal', 'wf', 'wm', 'wa', 'sp', 'nt', 'sa', 'so', 'sf'];
+/** How near places are put into one stop (km): one stop is one place to go to. */
+const GAP = { food: 1.5, sleep: 2.0, water: 0.3, bike: 1.5 };
+/** Weight of the kind of shop or restaurant for the ranking inside a stop. */
+const TW = { Supermarkt: 3, Laden: 3, Dorfladen: 3, Bäckerei: 3, Konditorei: 2.5, Restaurant: 2, Café: 2, 'Berggasthaus/Alpwirtschaft': 2.5, Tankstelle: 2, 'Tankstelle/Shop': 2.5, Kiosk: 1.8, Imbiss: 1.8, Hofladen: 1.5, Metzgerei: 2, 'Beiz/Pub': 1.5, Einkaufszentrum: 3, Warenhaus: 3, 'Milch/Käse': 1.2, Käse: 1.2, Schoggi: 1, Süsses: 1, 'Gemüse/Obst': 1.5, Feinkost: 1.5 };
+const STR = { ok: 1, part: 0.6, '?': 0.4, x: 0.5, no: -1 };
+const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : null);
+const str = (x) => (typeof x === 'string' ? x : '');
+
+/** Checks the loaded file and makes it a book, or null when it is not one. Unknown fields are dropped. */
+export function bookOf(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const ele = Array.isArray(raw.ele) ? raw.ele.map(Number) : [];
+  const cum = Array.isArray(raw.cum) ? raw.cum.map(Number) : [];
+  const step = num(raw.step);
+  const k0 = num(raw.k0);
+  const k1 = num(raw.k1);
+  if (ele.length < 2 || ele.length !== cum.length || !step || step <= 0 || k0 === null || k1 === null || k1 <= k0) return null;
+  if (ele.some((x) => !Number.isFinite(x)) || cum.some((x) => !Number.isFinite(x)) || !Array.isArray(raw.pois)) return null;
+  const pois = [];
+  raw.pois.forEach((p, i) => {
+    if (!p || !KINDS.includes(p.kind) || num(p.km) === null || num(p.lat) === null || num(p.lon) === null) return;
+    const q = {
+      id: `rb${num(p.n) ?? i}`,
+      kind: p.kind,
+      sub: str(p.sub),
+      name: str(p.name),
+      lat: num(p.lat),
+      lon: num(p.lon),
+      km: num(p.km),
+      off: Math.max(0, num(p.off) ?? 0),
+      phone: str(p.phone),
+      conf: str(p.conf) || 'ok',
+      src: str(p.src) || 'osm',
+    };
+    if (str(p.hours)) q.hours = str(p.hours);
+    if (str(p.extra)) q.extra = str(p.extra);
+    if (str(p.webs)) q.webs = str(p.webs);
+    if (p.w) q.w = 1;
+    if (p.spa) q.spa = 1;
+    if (num(p.st)) q.st = num(p.st);
+    if (num(p.lx)) q.lx = num(p.lx);
+    if (num(p.top)) q.top = num(p.top);
+    if (p.oh && typeof p.oh === 'object') {
+      q.oh = {};
+      for (const k of ['wf', 'wm', 'wa', 'sa', 'so', 'sf', 'nt', 'sp', 'h24']) q.oh[k] = num(p.oh[k]) ?? 0;
+    }
+    pois.push(q);
+  });
+  if (!pois.length) return null;
+  const climbs = (Array.isArray(raw.climbs) ? raw.climbs : []).filter((c) => c && num(c.k0) !== null && num(c.k1) !== null).map((c) => ({ k0: num(c.k0), k1: num(c.k1), gain: num(c.gain) ?? 0, e0: num(c.e0) ?? 0, e1: num(c.e1) ?? 0, avg: num(c.avg) ?? 0, max: num(c.max) ?? 0, name: str(c.name) }));
+  const meta = raw.meta && typeof raw.meta === 'object' ? { title: str(raw.meta.title), sectors: Array.isArray(raw.meta.sectors) ? raw.meta.sectors.filter((s) => num(s?.n) !== null && num(s?.a) !== null && num(s?.b) !== null) : [] } : { title: '', sectors: [] };
+  return { k0, k1, g0: num(raw.g0) ?? k0, step, ele, cum, climbs, pois, meta };
+}
+
+const at = (arr, book, km) => {
+  const i = (km - book.g0) / book.step;
+  const a = Math.max(0, Math.min(arr.length - 1, Math.floor(i)));
+  const b = Math.min(arr.length - 1, a + 1);
+  return arr[a] + (arr[b] - arr[a]) * (i - a);
+};
+export const eleAt = (book, km) => at(book.ele, book, km);
+/** Metres climbed from the start up to a kilometre; the difference of two kilometres is the climb between them. */
+export const gainAt = (book, km) => at(book.cum, book, km);
+
+/** Is the place open at that time? 'ok' open, 'part' open on some days, 'no' closed, '?' not known, 'x' no time asked. */
+export function statusOf(p, slot) {
+  if (slot === 'egal') return 'x';
+  if (p.kind === 'water') return 'ok';
+  const o = p.oh;
+  if (!o) return '?';
+  if (slot === 'nt' || slot === 'sp') return o[slot] ? 'ok' : 'no';
+  if (slot === 'wf' || slot === 'wm' || slot === 'wa') return o[slot] >= 4 ? 'ok' : o[slot] >= 1 ? 'part' : 'no';
+  return o[slot] ? 'ok' : 'no';
+}
+export function scoreOf(p, slot) {
+  let s = (TW[p.sub] || 1) + (STR[statusOf(p, slot)] || 0) * 3 - p.off / 1000;
+  if (p.hours) s += 0.3;
+  if (p.conf === 'low') s -= 1;
+  if (p.conf === 'mid') s -= 0.3;
+  return s;
+}
+
+const memo = new WeakMap();
+/** The stops of one kind (places near each other are one stop, the best one leads), by kilometre. */
+export function stopsOf(book, kind, slot, wide, filter, key = '') {
+  let m = memo.get(book);
+  if (!m) memo.set(book, (m = new Map()));
+  const k = `${kind}|${slot}|${wide ? 'W' : ''}|${key}`;
+  if (m.has(k)) return m.get(k);
+  const list = book.pois.filter((p) => p.kind === kind && (wide || !p.w) && (!filter || filter(p))).sort((a, b) => a.km - b.km);
+  const out = [];
+  let cur = null;
+  for (const p of list) {
+    if (cur && p.km - cur.last <= GAP[kind]) {
+      cur.m.push(p);
+      cur.last = p.km;
+    } else {
+      cur = { m: [p], last: p.km };
+      out.push(cur);
+    }
+  }
+  for (const c of out) {
+    c.m.sort((a, b) => scoreOf(b, slot) - scoreOf(a, slot));
+    c.lead = c.m[0];
+    c.km = Math.min(...c.m.map((x) => x.km));
+    const sts = c.m.map((x) => statusOf(x, slot));
+    c.st = sts.includes('ok') ? 'ok' : sts.includes('part') ? 'part' : sts.includes('?') || sts.includes('x') ? (slot === 'egal' ? 'x' : '?') : 'no';
+  }
+  m.set(k, out);
+  return out;
+}
+
+/** The next `n` stops of a kind from a kilometre on; at a given time of day the ones that are surely closed stay out. */
+export function ahead(book, kind, km, n, slot, wide, shelter = false) {
+  const C = kind === 'sleep' ? (shelter ? stopsOf(book, 'sleep', slot, wide, (p) => p.sub === 'Unterstand', 'sh') : stopsOf(book, 'sleep', slot, wide, (p) => p.sub !== 'Unterstand', 'ns')) : stopsOf(book, kind, slot, wide);
+  const res = [];
+  for (const c of C) {
+    if (c.km < km - 0.05) continue;
+    if (slot !== 'egal' && c.st === 'no') continue;
+    res.push(c);
+    if (res.length >= n) break;
+  }
+  return res;
+}
+
+/** The first climb that ends after the kilometre, or null. */
+export const nextClimb = (book, km) => book.climbs.find((c) => c.k1 > km) ?? null;
+
+const lux = (book, wide) => book.pois.filter((p) => p.lx >= 2 && (wide || !p.w)).sort((a, b) => a.km - b.km);
+/** The next comfort hotels; when fewer than 3 lie within 40 km, simpler ones fill up to 3 (marked «lx 1»). */
+export function comfortAhead(book, km, n, wide) {
+  const a = lux(book, wide).filter((p) => p.km >= km - 0.05).slice(0, n);
+  const near = a.filter((p) => p.km <= km + 40).length;
+  if (near >= 3) return a;
+  const fill = book.pois.filter((p) => p.lx === 1 && (wide || !p.w) && p.km >= km - 0.05 && p.km <= km + 40).sort((x, y) => x.km - y.km).slice(0, 3 - near);
+  return a.concat(fill).sort((x, y) => x.km - y.km);
+}
+
+/** The two railway stations nearest to the kilometre (the way out), by kilometre. */
+export const stationsNear = (book, km, n = 2) => book.pois.filter((p) => p.sub === 'Bahnhof (Ausstieg)').sort((a, b) => Math.abs(a.km - km) - Math.abs(b.km - km)).slice(0, n).sort((a, b) => a.km - b.km);
+
+/** The next shop or restaurant where a bottle can be filled when no fountain is near: the first food stop with such a place. */
+export const refillAt = (book, km) => stopsOf(book, 'food', 'egal', true).find((c) => c.km >= km && c.m.some((m) => /Laden|markt|Tankstelle|Bäckerei|Kiosk|Hofladen|Restaurant|Café/.test(m.sub))) ?? null;
+
+/** What to warn about for a list of stops: nothing, «none until the end» or «the first is far away». */
+export function warnOf(list, km, limit, end) {
+  if (!list.length) return { none: true, end };
+  const d = list[0].lead.km - km;
+  return d > limit ? { far: d } : null;
+}
+
+/** The opening times of a place as small facts; the view turns them into words. */
+export function hoursOf(p) {
+  if (p.kind === 'water') return { water: p.conf === 'ok' ? 'sure' : p.sub === 'Brunnen' || p.sub === 'Quelle' || p.sub === 'Wasserstelle' ? 'unsure' : '' };
+  if (p.oh?.h24) return { h24: true };
+  if (p.oh) {
+    const f = (c) => (c >= 4 ? '●' : c >= 1 ? '◐' : '○');
+    return { week: { wf: f(p.oh.wf), wm: f(p.oh.wm), wa: f(p.oh.wa), sa: p.oh.sa ? '●' : '○', so: p.oh.so ? '●' : '○', sp: !!p.oh.sp, nt: !!p.oh.nt } };
+  }
+  if (p.hours) return { text: p.hours.slice(0, 60) };
+  return { unknown: true };
+}
+
+/** The place as the star list keeps it. */
+export const starPlace = (p) => ({ id: p.id, name: p.name || p.sub, kind: p.kind, sub: p.sub, lat: p.lat, lon: p.lon, phone: p.phone });

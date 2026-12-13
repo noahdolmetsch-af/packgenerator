@@ -1,0 +1,73 @@
+// Bereich: Rennen
+// «Routenbuch» as a book (Noah 13.12.2026 «1a danach b 2a 3a»): choose the book file once, the book opens as a page of its own;
+// the kilometre box, the time of arrival, the switch for far places, a star at a stop, info with removal and undo. Invented data; German UI.
+import { test, expect } from './clock.js';
+import { openHome } from './home0460-fixture.js';
+import { settle } from './settle.js';
+import { inventedBook } from './routenbuch-buch-fixture.js';
+
+test('Book: load the file, find the next stops from a kilometre, star one, remove the data', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const T = await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page.locator('[data-race-sample]')).toBeVisible();
+  await settle(page);
+  await page.goto('./#/race/race-sample/routenbuch');
+  // without data the offer stands at the end of the old tab; a wrong file says so
+  await expect(page.locator('[data-bk-offer]')).toBeVisible();
+  await page.locator('[data-bk-file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await expect(page.locator('[data-bk-msg]')).toBeVisible();
+  await expect(page.locator('[data-bk-page]')).toHaveCount(0);
+  // the right file: the book opens as a page of its own
+  await page.locator('[data-bk-file]').setInputFiles({ name: 'buch.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(inventedBook())) });
+  await expect(page.locator('[data-bk-page]')).toBeVisible();
+  await expect(page.locator('[data-race-tab]')).toHaveCount(0);
+  const km = page.locator('[data-bk-km-input]');
+  await km.fill('100');
+  await km.blur();
+  const food = page.locator('[data-bk-sec="food"] [data-bk-stop]');
+  await expect(food).toHaveCount(5);
+  expect(Number(await food.first().getAttribute('data-bk-km'))).toBeGreaterThanOrEqual(99.9);
+  await expect(page.locator('[data-bk-where]')).toContainText('m');
+  // the buttons move the kilometre
+  await page.locator('[data-bk-step="10"]').click();
+  await expect(km).toHaveValue('110');
+  await page.locator('[data-bk-step="-1"]').click();
+  await expect(km).toHaveValue('109');
+  // arriving in the middle of the night keeps the places out that are surely closed
+  const before = await page.locator('[data-bk-sec="food"] [data-bk-stop]').evaluateAll((l) => l.map((e) => e.getAttribute('data-bk-km')).join(','));
+  await page.locator('[data-bk-slot]').selectOption('nt');
+  await expect(page.locator('[data-bk-sec="food"] [data-bk-stop]').first()).toBeVisible();
+  const after = await page.locator('[data-bk-sec="food"] [data-bk-stop]').evaluateAll((l) => l.map((e) => e.getAttribute('data-bk-km')).join(','));
+  expect(after).not.toBe(before);
+  await page.locator('[data-bk-slot]').selectOption('egal');
+  // the far places come with the switch
+  await km.fill('45');
+  await km.blur();
+  await expect(page.locator('[data-bk-sec="food"]')).toContainText('Kiosk Weit');
+  await page.locator('[data-bk-wide]').uncheck();
+  await expect(page.locator('[data-bk-sec="food"]')).not.toContainText('Kiosk Weit');
+  // comfort hotels and the way out
+  await expect(page.locator('[data-bk-sec="comfort"] [data-bk-stop]').first()).toBeVisible();
+  await expect(page.locator('[data-bk-sec="out"] [data-bk-stop]')).toHaveCount(2);
+  // a star at a bed
+  const bed = page.locator('[data-bk-sec="sleep"] [data-bk-stop]').first();
+  await bed.locator('[data-star]').click();
+  await expect(bed.locator('[data-star]')).toHaveAttribute('aria-pressed', 'true');
+  // on the phone nothing runs over the right edge
+  if (info.project.name === 'phone') {
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over).toBeLessThanOrEqual(1);
+  }
+  // info: the data line, remove with undo
+  await page.locator('[data-bk-tab="info"]').click();
+  await expect(page.locator('[data-bk-data]')).toContainText(String(inventedBook().pois.length));
+  await page.locator('[data-bk-remove]').click();
+  await expect(page.locator('[data-bk-page]')).toHaveCount(0);
+  await expect(page.locator('[data-bk-offer]')).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect(page.locator('[data-bk-page]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
