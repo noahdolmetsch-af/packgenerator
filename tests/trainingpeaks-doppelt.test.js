@@ -36,7 +36,7 @@ describe('a workout keeps its id although TrainingPeaks changes the UID', () => 
     expect(new Set(f.map((s) => s.id)).size).toBe(2);
   });
   it('the fetch again and again leaves one session per workout', async () => {
-    const db = memDb({ [TP_KEY]: { url: LINK } });
+    const db = memDb({ [TP_KEY]: { url: LINK, pick: false } });
     const doFetch = serve(feedWith);
     for (let i = 0; i < 4; i++) await refresh(db, { doFetch, today: TODAY, force: true });
     const s = db.peek(PLAN_KEY).sessions;
@@ -44,13 +44,13 @@ describe('a workout keeps its id although TrainingPeaks changes the UID', () => 
     expect(db.peek(PLAN_KEY).rest).toEqual(['2026-11-30']);
   });
   it('two fetches at once (opening the app and coming back) write one set', async () => {
-    const db = memDb({ [TP_KEY]: { url: LINK } });
+    const db = memDb({ [TP_KEY]: { url: LINK, pick: false } });
     const doFetch = serve(feedWith);
     await Promise.all([refresh(db, { doFetch, today: TODAY, force: true }), refresh(db, { doFetch, today: TODAY, force: true })]);
     expect(db.peek(PLAN_KEY).sessions).toHaveLength(2);
   });
   it('even without the lock: two sets with other UIDs never double', async () => {
-    const db = memDb({ [TP_KEY]: { url: LINK } });
+    const db = memDb({ [TP_KEY]: { url: LINK, pick: false } });
     const a = sessionsFrom(feedWith('a'), TODAY);
     const b = sessionsFrom(feedWith('b'), TODAY);
     const first = mergeFeed([], a, {});
