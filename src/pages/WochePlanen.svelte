@@ -283,7 +283,7 @@
 </script>
 
 <div class="wpl">
-  <PageHead title={t('Plan the week')} text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
+  <PageHead title={t('Plan the week')} place="week" text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
   <AreaIntro place="planweek" />
 
   {#if finished}

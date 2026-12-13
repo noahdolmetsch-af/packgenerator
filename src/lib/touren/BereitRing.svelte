@@ -11,7 +11,7 @@
 </script>
 
 <span class="br" data-bereit-ring data-full={full ? 'yes' : 'no'} aria-hidden="true">
-  <svg viewBox="0 0 28 28" width="22" height="22" focusable="false">
+  <svg viewBox="0 0 28 28" width="20" height="20" focusable="false">
     <circle class="t" cx="14" cy="14" r={R} />
     <circle class="v" cx="14" cy="14" r={R} stroke-dasharray="{(C * Math.min(1, share)).toFixed(2)} {C.toFixed(2)}" transform="rotate(-90 14 14)" />
   </svg>
@@ -23,8 +23,8 @@
     position: relative;
     flex: none;
     display: inline-flex;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
   circle {
     fill: none;
@@ -37,8 +37,10 @@
     stroke: var(--st-plan);
     stroke-linecap: round;
   }
+  [data-full='yes'] .t,
   [data-full='yes'] .v {
     stroke: var(--accent);
+    fill: var(--accent);
   }
   .ok {
     position: absolute;
@@ -46,6 +48,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--accent);
+    color: var(--paper);
   }
 </style>

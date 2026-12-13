@@ -1,4 +1,5 @@
 <script>
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import { readLite } from '../lib/actlite.js';
   /**
    * «Auswerten neu» Teil 2 (Noah 24.11.2026 «1b 2a 3b 4a 5a», Entwurf B «Wochenbericht»): the tab «Woche» of Auswerten (#/auswerten/woche).
@@ -205,7 +206,7 @@
 
 <div class="wo" data-page="auswerten-woche">
   <header class="ph">
-    <h1 class="title" data-page-title>{t('Week in review')}</h1>
+    <h1 class="title" data-page-title><AreaTile place="analysis" />{t('Week in review')}</h1>
     <p class="sub">{t('What you did and how you recovered. Only to look at, nothing is graded.')}</p>
   </header>
 

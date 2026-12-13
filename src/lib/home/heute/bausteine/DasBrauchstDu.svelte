@@ -1,0 +1,85 @@
+<script module>
+  import { brauchstDu } from '../../brauchst.js';
+  // «Das brauchst du heute» (Noah «1-5a» 13.12.2026, Idee 6): up to three chips under «Heute abhaken» and «Für heute», only when something applies
+  export const slot = 'gruss';
+  export const order = 6;
+  export const show = (h) => h.ready && !h.editing && !h.night && brauchstDu({ wx: h.wx, upRows: h.upRows }).length > 0;
+</script>
+
+<script>
+  import { CloudRain, Droplet, Wrench, BatteryCharging } from '@lucide/svelte';
+  import { bikesHash } from '../../../bikes.js';
+  import { t } from '../../../i18n.svelte.js';
+  import { heute } from '../kontext.js';
+  const h = heute();
+  const chips = $derived(brauchstDu({ wx: h.wx, upRows: h.upRows }));
+  const ICON = { rain: CloudRain, chain: Droplet, care: Wrench, charge: BatteryCharging };
+  const hrefOf = (c) => (c.kind === 'rain' ? null : c.kind === 'charge' ? c.href : bikesHash({ tab: 'care', bike: c.bikeId, open: true }));
+</script>
+
+<section class="brauchst" aria-label={t('What you need today')} data-brauchst>
+  <span class="lead">{t('What you need today')}</span>
+  <ul>
+    {#each chips as c (c.key)}
+      {@const Icon = ICON[c.kind]}
+      {@const href = hrefOf(c)}
+      <li>
+        {#if href}
+          <a class="chip" {href} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="tx">{c.raw ? c.text : t(c.text)}</span></a>
+        {:else}
+          <button type="button" class="chip" onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="tx">{c.raw ? c.text : t(c.text)}</span></button>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+</section>
+
+<style>
+  .brauchst {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    margin: 4px 0 0;
+  }
+  .lead {
+    flex: none;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--sp-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: var(--tap);
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 var(--fs-small) / 1.2 var(--font-body);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip :global(svg) {
+    flex: none;
+    color: var(--warn);
+  }
+  .tx {
+    max-width: 22ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
