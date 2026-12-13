@@ -18,10 +18,21 @@ function load() {
   }
 }
 
-export const detail = $state({ level: load() });
+export const detail = $state({ level: load(), floor: 'ruhig' });
+
+/** The level the page shows: the person's choice, or higher while an address asks for a part of the page («Haken-Verlauf» after a tick). */
+export const levelNow = () => (RANK[detail.floor] > RANK[detail.level] ? detail.floor : detail.level);
 
 /** Is the page at this level of detail or higher? («Ruhig» shows only the essentials; the rest stays one switch away.) */
-export const atLeast = (min) => RANK[detail.level] >= RANK[min];
+export const atLeast = (min) => RANK[levelNow()] >= RANK[min];
+
+/** For this visit only: show at least this level (an address names a card that «Ruhig» hides). Returns the function that puts it back; nothing is remembered. */
+export function raiseForVisit(min) {
+  if (RANK[min] > RANK[detail.floor]) detail.floor = min;
+  return () => {
+    detail.floor = 'ruhig';
+  };
+}
 
 export function setDetail(level) {
   if (!LEVELS.includes(level)) return;

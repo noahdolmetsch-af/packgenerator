@@ -48,7 +48,7 @@
   import { PART_NAMES } from '../lib/flow/form/words.js';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
-  import { atLeast } from '../lib/flow/wochendetail.svelte.js'; // «Detailgrad» Ruhig · Mehr · Alles of the Wochenblick (Noah «1a 2a» 13.12.2026)
+  import { atLeast, raiseForVisit } from '../lib/flow/wochendetail.svelte.js'; // «Detailgrad» Ruhig · Mehr · Alles of the Wochenblick (Noah «1a 2a» 13.12.2026)
   import {  } from '../lib/training.js';
   import { dauerSek } from '../lib/dauer.js';
   import { zusIds } from '../lib/flow/doppelt-ticks.js';
@@ -84,12 +84,14 @@
   /* «Haken-Verlauf nach dem Abhaken» (Noah 09.12.2026 «b»): an address with ?teil=verlauf (the link in the message after a tick) opens
      the card «Haken-Verlauf» (and «Mehr dazu» around it), waits until it is drawn and jumps there, like the chip «Haken-Verlauf». */
   let restoreVerlauf = null;
-  onDestroy(() => restoreVerlauf?.());
+  let restoreLevel = null;
+  onDestroy(() => { restoreVerlauf?.(); restoreLevel?.(); });
   $effect(() => {
     if (rparams.get('teil') !== 'verlauf') return;
     let stop = false;
     (async () => {
       // only for this visit (Fund F-16, 10.12.2026): the cards fold again when the person leaves the page, nothing is remembered
+      restoreLevel ??= raiseForVisit('mehr'); // «Ruhig» does not hold the tick history: this visit shows «More»
       if (!restoreVerlauf) {
         const back = await openCardsForVisit(['wo:mehr', 'wo:verlauf']);
         restoreVerlauf = back;

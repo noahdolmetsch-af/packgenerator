@@ -35,7 +35,7 @@
   import TagesBlatt from '../flow/TagesBlatt.svelte'; // «Tagesblatt» (Noah «2a» 13.12.2026)
   import WocheTage from '../flow/WocheTage.svelte'; // «Tag für Tag» (Detailgrad «Alles»)
   import Seg from '../ui/Seg.svelte';
-  import { detail, setDetail, atLeast } from '../flow/wochendetail.svelte.js'; // «Detailgrad» Ruhig · Mehr · Alles (Noah «1a» 13.12.2026)
+  import { levelNow, setDetail, atLeast } from '../flow/wochendetail.svelte.js'; // «Detailgrad» Ruhig · Mehr · Alles (Noah «1a» 13.12.2026)
   import { alleWeek } from '../flow/alle-woche.js';
   import { actName as flowActName } from '../flow/ui.svelte.js';
   import WeekAnswers from '../flow/WeekAnswers.svelte';
@@ -114,7 +114,7 @@
   const tracks = $derived(data ? weekTracks({ calc: sums, health: data.health, strip, monday, today }) : null);
   /* «Detailgrad» (Noah «1a» 13.12.2026): Ruhig = as before, Mehr = numbers by day and the week before in the five numbers, Alles = also «Tag für Tag» */
   const LEVEL_NAMES = $derived([{ key: 'ruhig', name: t('Calm|detail') }, { key: 'mehr', name: t('More|detail') }, { key: 'alles', name: t('Everything|detail') }]);
-  const more = $derived(detail.level !== 'ruhig');
+  const more = $derived(levelNow() !== 'ruhig');
   const weekDays = $derived(Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)));
   const dayRows = $derived(data ? weekDays.map((d) => dayFacts({ calc: sums, health: data.health, strip, log: data.log, names: ritNames, day: d, today })) : []);
   const DAY_OF = { hours: (r) => r.min ?? 0, km: (r) => r.km ?? 0, hm: (r) => r.hm ?? 0, n: (r) => r.sessions.length };
@@ -170,7 +170,7 @@
   <header class="ph">
     <h2 id="wr-title" class="wr-h">{running ? t('This week') : t('Week {n}', { n: isoWeek(monday) })}</h2>
     <p class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</p>
-    <div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={detail.level} onchange={setDetail} label={t('Level of detail')} small /></div>
+    <div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>
   </header>
 
   {#if running}<GoalCheck link />{/if}
@@ -203,7 +203,7 @@
         {/each}
       </ul>
       <p class="cap">{t('Change against the same days of the week before.')}{#if bands}{' '}{t('The band under a number is your usual range (middle half of {n} earlier weeks, the same days while the week runs); the dot is this week.', { n: bands.weeks })}{/if}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{#if sums.uhr?.n}{' '}{tn(sums.uhr.n, 'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).', 'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).', { h: dauerSek(sums.uhr.min * 60) })}{/if}{#if sums.rest?.min}{' '}{t('Plus recovery {h}, not in the hours.', { h: dauerSek(sums.rest.min * 60) })}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
-      {#if detail.level === 'alles'}<WocheTage rows={dayRows} {today} onday={(d) => (blatt = d)} />{/if}
+      {#if levelNow() === 'alles'}<WocheTage rows={dayRows} {today} onday={(d) => (blatt = d)} />{/if}
       {#if sums.watch.n}
         <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(sums.watch.min * 60) })}</p>
       {/if}
