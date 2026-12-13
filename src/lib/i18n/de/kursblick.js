@@ -4,7 +4,7 @@ export default {
   'Gold and the SMI, with the close of the day before': 'Gold und der SMI, mit dem Schlusskurs vom Vortag',
   'Gold': 'Gold',
   'SMI': 'SMI',
-  'Today|kurs': 'Heute',
+  'Today|kurs': 'Tageskurse',
   'Sources|kurs': 'Quellen',
   'My investments|kurs': 'Meine Anlagen',
   'Part|kurs': 'Teil',

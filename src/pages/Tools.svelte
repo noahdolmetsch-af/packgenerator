@@ -1,6 +1,6 @@
 <script>
   /**
-   * Paket L «Werkzeugkasten» (Noah 19.10.2026 «1 eigene neue Seite»): Ich › Werkzeugkasten (#/me/tools)
+   * Paket L «Werkzeugkasten» (Noah 19.10.2026 «1 eigene neue Seite»): Touren › Werkzeugkasten (#/me/tools)
    * lists the small helpers; each opens on #/me/tools/<key>. Everything runs on the device.
    * On top «Passt gerade» (big idea 1): up to 3 tools that fit the trip now; only here, not on Heute
    * (rule 13). The list can be searched and put in the own order (arrows and drag, rule 12).

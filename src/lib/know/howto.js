@@ -155,7 +155,7 @@ const LISTED = {
   'f.power': ['Open Gear › Power and choose the trip.', 'Check the nights with a socket and the riding hours.', 'The app says which power bank and charger to take.'],
   'f.lend': ['Open Gear › Lent out.', 'Tap «New lending list», type the name and tick the things.', 'Send it as a link or PDF; on the return day the app reminds you.'],
   'f.docs': ['Open Me › Documents.', 'Tap «Add PDF» and choose a PDF or a photo.', 'Set «valid until» and «In the packing list».'],
-  'f.tools': ['Open Me › Toolbox.', 'Choose a tool.', 'It works offline.'],
+  'f.tools': ['Open Trips › Toolbox.', 'Choose a tool.', 'It works offline.'],
   'f.pdftools': ['Open Toolbox › PDF.', 'Choose PDFs or photos and put them in order.', '«Merge into one PDF» or «Make smaller».'],
   'f.markup': ['Open Toolbox › Edit a picture.', 'Choose screenshots; turn, cut, draw or write on each page.', '«One PDF» or «Single pictures», then save or share.'],
   'f.phototools': ['Open Toolbox › Photos.', 'Choose a photo, cut it and choose the size.', '«Make photo», then save or share.'],
