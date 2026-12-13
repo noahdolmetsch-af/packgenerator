@@ -54,14 +54,15 @@
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
-  import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
+  import { lightDay } from '../lib/wetter/licht.js';
+  import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
   import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, toggleSaved, savedTours, byWindow, windowOf } from '../lib/vorschlaege/merkliste.js';
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -421,6 +422,13 @@
   const rideH = $derived(open ? Math.max(1, Math.min(10, Math.round(hoursOf(open, pace)))) : 4);
   const starts = $derived(tcore && open ? bestWindows(tcore, { durH: rideH, days: 3 }) : null);
   const startRows = $derived((starts?.days ?? []).map((d) => ({ ...d, warns: warningsOf(hoursBetween(tcore, d.start, d.end)), best: starts.best?.date === d.date })));
+  // «Licht und Dämmerung» (Noah 12.12.2026 «5a»): the best day ends after sunset: say when, so the light comes along
+  const dusk = $derived.by(() => {
+    const b = starts?.best;
+    if (!b || !darkAfter(tcore, b.end)) return null;
+    const set = lightDay(tcore, b.date)?.set;
+    return set ? { date: b.date, back: b.end, set } : null;
+  });
   const wear = $derived(starts?.best ? packHints(hoursBetween(tcore, starts.best.start, starts.best.end)) : []);
   const dayName = (d) => (d === today ? t('Today|tour') : dateText(d));
   // «Schnee-Check» (Noah 07.12.2026, Idee 2.3): the snow of the last two days and of the day against the highest point of the tour
@@ -732,6 +740,7 @@
             </ul>
           {/if}
           {#if wear.length}<p class="why" data-vs-wx-wear><Shirt size={14} aria-hidden="true" />{t('What to wear on {day}: {list}', { day: dayName(starts.best.date), list: wear.map((w) => t(PACK_TEXT[w.key])).join(', ') })} <a href="#/wardrobe">{t('Wardrobe|open')}<ChevronRight size={14} aria-hidden="true" /></a></p>{/if}
+          {#if dusk}<p class="why" data-vs-wx-dusk><Sunset size={14} aria-hidden="true" />{t('Back about {to} ({day}), the sun sets at {set}: take a light.', { to: hm(dusk.back), day: dayName(dusk.date), set: hm(dusk.set) })}</p>{/if}
           {#if wk[0]?.snow}<p class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(wk[0].snow)}</p>{/if}
           {#if wk[0]?.trail}<p class="why" class:bad={wk[0].trail.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(wk[0].trail, open)}</p>{/if}
         </div>

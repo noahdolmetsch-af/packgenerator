@@ -107,6 +107,10 @@
 
   /* the facts */
   const min = $derived(Math.round(Number(entry?.min) || 0));
+  // ended before the time: «6 von 20 Minuten.» and the exact time «5:35» (Noah «2a» 13.12.2026); a finished or open session says what it said
+  const target = $derived(Math.round(Number(sess?.target) || 0));
+  const early = $derived(!!sess && !sess.open && target > 0 && Number(sess.sec) > 0 && Number(sess.sec) < target * 60 - 30);
+  const exact = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
   // «Morgen 20» · Atemzüge zählen · 07:00 bis 07:20
   const facts = $derived.by(() => {
     if (!entry) return '';
@@ -117,6 +121,7 @@
     const at = Date.parse(sess?.at ?? entry.at ?? '');
     const end = Date.parse(sess?.endAt ?? '');
     if (!Number.isNaN(at)) parts.push(Number.isNaN(end) ? timeShort(at) : t('{from} to {to}', { from: timeShort(at), to: timeShort(end) }));
+    if (early) parts.push(t('{t} min ran', { t: exact(Number(sess.sec)) }));
     return parts.join(' · ');
   });
 
@@ -178,7 +183,7 @@
     </section>
   {:else if data && entry}
     <header class="hero">
-      <h1 class="big num" tabindex="-1" data-page-title>{min ? tn(min, '{n} minute.', '{n} minutes.') : t('Ticked off, without minutes.')}</h1>
+      <h1 class="big num" tabindex="-1" data-page-title>{min ? (early ? t('{n} of {b} minutes.', { n: min, b: target }) : tn(min, '{n} minute.', '{n} minutes.')) : t('Ticked off, without minutes.')}</h1>
       <p class="facts">{facts}</p>
       {#if quietLine}<p class="won" data-won><Star size={14} aria-hidden="true" />{quietLine}</p>{/if}
     </header>

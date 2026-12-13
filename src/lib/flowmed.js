@@ -173,9 +173,28 @@ export function tplSuggestion({ kind = '', minutes = 20, bowl = null, open = fal
 /** The clock of a running session: Ring · Sanduhr · Mond · Zahl; remembered in db.settings. */
 export const CLOCK_KEY = 'flow.medClock';
 export const CLOCK_VIEWS = ['ring', 'glass', 'moon', 'digits'];
+/** «Mehr Uhren» (Noah «4a» 13.12.2026): three more hourglasses, four funny clocks and the breathing clock; they sit behind «More clocks» */
+export const MORE_CLOCK_VIEWS = ['glass-slim', 'glass-round', 'glass-wood', 'snail', 'candle', 'bath', 'plant', 'breath'];
+export const ALL_CLOCK_VIEWS = [...CLOCK_VIEWS, ...MORE_CLOCK_VIEWS];
+/** the English key of every clock's name (German in i18n/de/meditation-uhren.js) */
+export const CLOCK_NAMES = {
+  ring: 'Ring|clock',
+  glass: 'Hourglass',
+  moon: 'Moon|clock',
+  digits: 'Number|clock',
+  'glass-slim': 'Slim hourglass',
+  'glass-round': 'Round hourglass',
+  'glass-wood': 'Wooden hourglass',
+  snail: 'Snail',
+  candle: 'Candle',
+  bath: 'Bathtub',
+  plant: 'Plant',
+  breath: 'Breath',
+};
+/** `hideTime` hides every time on every clock, also «next gong in …» (Noah «3a» 13.12.2026), and can change while a session runs */
 export function clockPrefOf(v) {
   const o = v && typeof v === 'object' ? v : {};
-  return { view: CLOCK_VIEWS.includes(o.view) ? o.view : 'ring', hideTime: o.hideTime === true };
+  return { view: ALL_CLOCK_VIEWS.includes(o.view) ? o.view : 'ring', hideTime: o.hideTime === true };
 }
 
 /* ---------- the last session, the log ---------- */
@@ -351,6 +370,7 @@ export function sessionRecords(tm, elapsed, now, day) {
     at,
     endAt: new Date(now).toISOString(),
     min,
+    sec: Math.round(elapsed), // the exact time that ran («5:35» on the end screen, Noah «2a» 13.12.2026)
     target: tm.open ? null : Math.round(tm.targetSec / 60),
     ...(tm.open ? { open: true } : {}),
     art: tm.session.art ?? null,
