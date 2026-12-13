@@ -121,7 +121,7 @@
               {/each}
             </ul>
           {:else}
-            <Empty icon={Lightbulb} text={t('Nothing noted yet. After a session, «How was it?» asks what helped.')} />
+            <Empty icon={Lightbulb} text={t('Nothing noted yet. After a session, «How was it?» asks what helped.')} action={{ label: t('Start a session|patterns'), href: '#/flow/act/meditation' }} />
           {/if}
         </Sec>
         <p class="note"><Lightbulb size={16} aria-hidden="true" /><span>{t('Only observation, no rating. The calendar and every session are in the log.')}</span></p>

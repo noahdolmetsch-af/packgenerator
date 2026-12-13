@@ -6,15 +6,16 @@
    * (the quiet celebration: tick, title, one sentence). children: something small under the head.
    */
   import Celebrate from './Celebrate.svelte';
+  import AreaTile from './AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import { t } from '../i18n.svelte.js';
 
-  let { title, context = '', text = '', sub = '', what = '', done = false, children = null } = $props();
+  let { title, context = '', text = '', sub = '', what = '', done = false, place = '', children = null } = $props();
 </script>
 
 <header class="pagehead" class:done>
   {#if context}<p class="ctx">{context}</p>{/if}
   {#if done}<Celebrate size="big" {title} {text} />
-  {:else}<h1 tabindex="-1" data-page-title>{title}</h1>{#if text}<p class="text"><Lead {text} /></p>{/if}{/if}
+  {:else}<h1 tabindex="-1" data-page-title>{#if place}<AreaTile {place} />{/if}{title}</h1>{#if text}<p class="text"><Lead {text} /></p>{/if}{/if}
   {#if sub}<p class="sub num">{sub}</p>{/if}
   {@render children?.()}
   {#if what}<p class="what"><span class="wl">{t('What now?')}</span> <span>{what}</span></p>{/if}
