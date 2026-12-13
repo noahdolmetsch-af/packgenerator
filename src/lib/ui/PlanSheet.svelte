@@ -6,6 +6,8 @@
    * title: the name of the suggestion; days: the days that can be chosen [{ day, past? }]; day: the proposed day; time: '' (you choose it);
    * mins: its length (can be changed); fit(day, mins) → null or { over, yield: [{ title, day, mins }] } (lib/training/einplanen.js fitWeek);
    * why: a short reason line (optional); noMins: true hides the length (a to-do without one); saveLabel: the main button (default «Plan it»); onsave({ day, time, mins }); onclose.
+   * «Trainingswoche jede Woche leicht anpassen» (Noah «1-5a» 13.12.2026): optional `swaps` [{ id, name }] + onswap(item) = «Replace with another sport»,
+   * `leaveReasons` [[key, label]] + onleave(key) = «Leave out this week, because …». Both close the window after they ran.
    */
   import { tick } from 'svelte';
   import { X } from '@lucide/svelte';
@@ -14,7 +16,7 @@
   import { t } from '../i18n.svelte.js';
   import './daumen.css';
 
-  let { title = '', days = [], day = '', time = '', mins = 0, why = '', noMins = false, saveLabel = '', fit = () => null, onsave, onclose } = $props();
+  let { title = '', days = [], day = '', time = '', mins = 0, why = '', noMins = false, saveLabel = '', fit = () => null, swaps = [], onswap, leaveReasons = [], onleave, onsave, onclose } = $props();
 
   /* svelte-ignore state_referenced_locally */
   let f = $state({ day, time, mins: mins || '' });
@@ -28,6 +30,15 @@
 
   const space = $derived(fit(f.day, Math.round(Number(f.mins)) || 0));
   const hm = hours;
+
+  async function swap(x) {
+    await onswap?.(x);
+    dialog.close();
+  }
+  async function leave(key) {
+    await onleave?.(key);
+    dialog.close();
+  }
 
   async function save(e) {
     e?.preventDefault();
@@ -81,6 +92,22 @@
       </div>
     {/if}
     {#if error}<p class="err" role="alert">{error}</p>{/if}
+    {#if swaps.length}
+      <div class="fld" role="group" aria-labelledby="pl-swap" data-plan-swaps>
+        <span class="flbl" id="pl-swap">{t('Replace with another sport')}</span>
+        <div class="opts">
+          {#each swaps as x (x.id)}<button type="button" class="chip" data-plan-swap={x.id} onclick={() => swap(x)}>{x.name}</button>{/each}
+        </div>
+      </div>
+    {/if}
+    {#if onleave}
+      <div class="fld" role="group" aria-labelledby="pl-leave" data-plan-leave>
+        <span class="flbl" id="pl-leave">{t('Leave out this week, because …')}</span>
+        <div class="opts">
+          {#each leaveReasons as [key, label] (key)}<button type="button" class="chip" data-plan-leave-reason={key} onclick={() => leave(key)}>{t(label)}</button>{/each}
+        </div>
+      </div>
+    {/if}
     <div class="foot daumen-foot">
       <button type="submit" class="btn hi" data-plan-save>{saveLabel || t('Plan it')}</button>
     </div>
@@ -148,6 +175,14 @@
     font: inherit;
     font-size: var(--fs-small);
     cursor: pointer;
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .opts .chip {
+    padding: 4px 12px;
   }
   .chip.prop {
     border-style: dashed;
