@@ -17,6 +17,8 @@
   import { USAGE_KEYS, cleanUsage, suggestions, stalePins, pathOf, pinsAt } from '../lib/quick/usage.js';
   import FavList from '../lib/quick/FavList.svelte';
   import FavTop from '../lib/quick/FavTop.svelte';
+  import FavOrte from '../lib/quick/FavOrte.svelte';
+  import { starsQuery } from '../lib/orte/starstore.js';
   import { topPins } from '../lib/quick/sicht.js';
   import { readFavLive } from '../lib/quick/livectx.js';
   import { openPin } from '../lib/quick/open.js';
@@ -59,6 +61,8 @@
     return () => sub.unsubscribe();
   });
   const top = $derived(topPins(s, u, today));
+  const starQ = starsQuery(); // «Orte» (Noah 13.12.2026): the places with a star of the route book, read only
+  const stars = $derived($starQ ?? null);
 
   // step 4 (Noah «6a 7a», «20»): recently opened, one quiet suggestion under the list (Noah «4a» 06.12.2026: at most one, never two cards on top)
   const recent = $derived(u.recent.slice(0, 5));
@@ -143,6 +147,7 @@
 
   {#if !editing}<FavTop top={top.top} byUse={top.byUse} {live} {go} />{/if}
   <FavList {s} change={change} {go} {editing} {live} />
+  {#if !editing}<FavOrte value={stars} />{/if}
 
   <!-- «Favoriten verlässlich» (Noah «4a» 06.12.2026): at most ONE quiet suggestion, under the list: a page you open often, else a pin not opened for 30 days -->
   {#if suggest}
@@ -186,7 +191,7 @@
 
 <style>
   /* «Dichte» (Noah 01.12.2026 «3a»): one list of favourites, as wide as running text */
-  .ql-page > :not(:global(.fl)) {
+  .ql-page > :not(:global(.fl)):not(:global(.fo)) {
     max-width: var(--w-text);
   }
   .ql-h2 {

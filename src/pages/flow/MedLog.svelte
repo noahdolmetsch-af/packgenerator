@@ -14,7 +14,13 @@
    * view=cal and view=chart (old links) open the overview; a filter or view=list opens the list.
    */
   import { ChevronLeft, ChevronRight, X, SlidersHorizontal, ArrowUp, ArrowDown, Activity as Pulse } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
   import Empty from '../../lib/ui/Empty.svelte';
+  import ItemMenu from '../../lib/ui/ItemMenu.svelte';
+  import { deleteWithUndo } from '../../lib/ui/ask.js';
+  import { db } from '../../lib/db.js';
+  import { deleteSession, restoreSession } from '../../lib/flowdb.js';
+  import { readRows } from '../../lib/flow/medpuls.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import Rows from '../../lib/flow/kit/Rows.svelte';
@@ -85,7 +91,12 @@
   // a phone shows fewer rows first, so the streaks below are not far away
   const STEP = phone.matches ? 12 : 30;
   let limit = $state(STEP);
-  const list = $derived(shown.slice(0, limit));
+  // «Puls und Meditation» (Noah 13.12.2026 «1-4a»): the lowest pulse of each session stands behind it, and the list can be put in order by length or lowest pulse
+  const pulsQ = liveQuery(() => readRows(db));
+  const pulsBy = $derived(new Map(($pulsQ ?? []).filter((r) => r.low != null).map((r) => [r.id, r])));
+  let sort = $state('new');
+  const ordered = $derived(sort === 'long' ? [...shown].sort((a, b) => (b.min || 0) - (a.min || 0)) : sort === 'low' ? [...shown].sort((a, b) => (pulsBy.get(a.id)?.low ?? 999) - (pulsBy.get(b.id)?.low ?? 999)) : shown);
+  const list = $derived(ordered.slice(0, limit));
   const total = $derived(rows.filter((r) => r.day <= today).length);
   const artIds = $derived([...new Set([...rows.map((r) => r.art).filter(Boolean), ...arts.favs])]);
   const modeLine = (r) => {
@@ -94,8 +105,22 @@
     const w = bowlWords(r.bowl);
     return t(w.key, w.vars);
   };
-  const rowSub = (r) => [modeLine(r), r.note ? `«${r.note.length > 60 ? `${r.note.slice(0, 58)}…` : r.note}»` : r.moods.length ? `«${moodLabel(r.moods[0])}»` : '', r.tplId && tplOfId(r.tplId) ? t('Template «{name}»', { name: tplName(tplOfId(r.tplId)) }) : ''].filter(Boolean).join(' · ');
+  const pulsText = (r) => (pulsBy.has(r.id) ? t('Lowest pulse {n}', { n: pulsBy.get(r.id).low }) : '');
+  const rowSub = (r) => [pulsText(r), modeLine(r), r.note ? `«${r.note.length > 60 ? `${r.note.slice(0, 58)}…` : r.note}»` : r.moods.length ? `«${moodLabel(r.moods[0])}»` : '', r.tplId && tplOfId(r.tplId) ? t('Template «{name}»', { name: tplName(tplOfId(r.tplId)) }) : ''].filter(Boolean).join(' · ');
   const sHref = (r) => `${base}/s/${encodeURIComponent(r.id)}`;
+  // the menu of a row (Noah 13.12.2026 «3a»): change opens the note, delete is gone at once with Undo
+  const rowName = (r) => `${dayShort(r.day)}${r.min ? ` · ${t('{n} min', { n: r.min })}` : ''}`;
+  const removeRow = (r) =>
+    deleteWithUndo({
+      name: rowName(r),
+      text: t('Session deleted'),
+      run: async () => {
+        const saved = { e: $state.snapshot(data?.log.find((x) => x.id === r.id) ?? null), s: $state.snapshot(data?.sessions.find((x) => x.id === r.id) ?? null) };
+        await deleteSession(db, r.id);
+        return saved;
+      },
+      undo: (saved) => restoreSession(db, saved.e, saved.s),
+    });
   const listTitle = $derived(f.note ? t('Sessions with a note') : f.longest ? t('The longest sessions') : t('Sessions|log'));
 
   /* A14 Übersicht: the month in numbers and as a story, the last 7 days, 13 weeks, minutes per week */
@@ -209,13 +234,15 @@
     {#snippet sessRows(list)}
       <ul class="rows">
         {#each list as r (r.id)}
-          <li>
+          <li class="rl">
+            <ItemMenu name={rowName(r)} verbs={{ rename: () => (location.hash = `${base}/done/${encodeURIComponent(r.id)}?edit=1`), remove: () => removeRow(r) }}>
             <a class="row" href={sHref(r)} data-session={r.id}>
               <span class="rd num">{r.at ? whenShort(r.at).replace(' · ', '\n') : dayShort(r.day)}</span>
               <span class="rt"><b>{artLabel(r.art)}</b>{#if rowSub(r)}<small>{rowSub(r)}</small>{/if}</span>
               <b class="rm num">{r.min ? t('{n} min', { n: r.min }) : t('ticked')}</b>
               <ChevronRight size={20} aria-hidden="true" />
             </a>
+            </ItemMenu>
           </li>
         {/each}
       </ul>
@@ -223,7 +250,14 @@
 
     {#if tab === 'list'}
       <section class="card pad" aria-labelledby="ls-h">
-        <div class="sh-row"><h2 id="ls-h" class="sh">{listTitle}</h2><span class="cnt num">{t('{n} of {m}', { n: shown.length, m: total })}</span></div>
+        <div class="sh-row"><h2 id="ls-h" class="sh">{listTitle}</h2><span class="cnt num">{t('{n} of {m}', { n: shown.length, m: total })}</span>
+          <label class="so"><span class="sr">{t('Order|pulse sort')}</span>
+            <select bind:value={sort} data-sort>
+              <option value="new">{t('Newest first|sort')}</option>
+              <option value="long">{t('Longest first|sort')}</option>
+              {#if pulsBy.size}<option value="low">{t('Lowest pulse first|sort')}</option>{/if}
+            </select>
+          </label></div>
         {#if list.length}
           {@render sessRows(list)}
           <p class="hint">{t('Every row opens the session.')}{#if shown.length > limit}{' · '}<button type="button" class="lnk" onclick={() => (limit += STEP)}>{t('load older')}</button>{/if}</p>
@@ -759,6 +793,24 @@
   }
   .rows li {
     border-top: 1px solid var(--line);
+  }
+  .rl :global(.im) {
+    display: flex;
+    width: 100%;
+  }
+  .rl :global(.im .row) {
+    flex: 1;
+    min-width: 0;
+  }
+  .so select {
+    min-height: var(--tap);
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-ctl);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-small);
   }
   .rows li:first-child {
     border-top: 0;
