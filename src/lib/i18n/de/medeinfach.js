@@ -3,6 +3,8 @@ export default {
   // A: the start sheet of «Heute abhaken»
   'Tap Meditation: start or tick off.': 'Meditation antippen: starten oder abhaken.',
   'still open today': 'heute noch offen',
+  'running now': 'läuft gerade',
+  'running since {time}': 'läuft seit {time}',
   'Now {n} min': 'Jetzt {n} Min',
   'other|duration': 'andere',
   Minutes: 'Minuten',
