@@ -252,6 +252,28 @@ export const MERGED_INTO = {
   'sport.fit': 'erholung.koerper',
   'ziele.freude': 'ziele.ziel',
   'koerper.wochenschlaf': 'erholung.schlaf',
+  // Noah 13.12.2026 «3a» (Morgenfragen besser machen): 20 more that asked the same as another; off at the start (they were off anyway),
+  // hidden in the lists unless switched on, restorable under «Zusammengelegt»; their old answers stay in the history
+  'visionen.traum': 'erholung.traum',
+  'erholung.lider': 'erholung.akku',
+  'erholung.sofa': 'sport.trainingslust',
+  'sport.hoehenmeter': 'sport.trainingslust',
+  'ziele.schritt': 'ziele.ziel',
+  'ziele.kette': 'ziele.ziel',
+  'ziele.tempo': 'ziele.plan',
+  'ziele.verzicht': 'ziele.liegen',
+  'erreicht.gestern': 'erreicht.zufrieden',
+  'erholung.stunden': 'erholung.schlaf',
+  'achtsamkeit.kopf': 'achtsamkeit.tabs',
+  'achtsamkeit.kopfwetter': 'achtsamkeit.tabs',
+  'freunde.zeit': 'freunde.verbunden',
+  'freunde.alleingut': 'freunde.allein',
+  'natur.zug': 'natur.luft',
+  'natur.himmel': 'natur.sonne',
+  'natur.boden': 'natur.wo',
+  'natur.geraschelt': 'natur.tiere',
+  'visionen.wohin': 'visionen.tour',
+  'visionen.pass': 'visionen.tour',
 };
 
 /** The units an answer can have (AB2 quick choice kg, min, h, km; cups and bpm from the list). */
@@ -734,11 +756,13 @@ export function moreQuestions(cfg, part, today, skip = []) {
   allQuestions(c).forEach((x, i) => {
     if (x.rule || here.has(x.id)) return;
     const s = settingOf(c, x);
+    if (MERGED_INTO[x.id] && !s.on) return; // Noah 13.12.2026 «3a»: a merged question is not offered again (it is under «Zusammengelegt»)
     const hm = timesOf(roundEvery(s.every, c.rounds))[0] ?? (part === 'evening' ? c.rounds.evening : c.rounds.morning);
     const slot = `${today}T${hm}`;
     out.push({ q: x, slot, on: s.on, fits: (partOf({ slot }, c.rounds) === 'evening') === (part === 'evening') && s.every.kind !== 'off', i });
   });
-  return out.sort((a, b) => b.fits - a.fits || a.i - b.i).map(({ q, slot, on, fits }) => ({ q, slot, on, fits }));
+  // Noah 13.12.2026 «1a»: the morning page offers what fits the morning, the evening page what fits the evening
+  return out.filter((d) => d.fits).sort((a, b) => a.i - b.i).map(({ q, slot, on, fits }) => ({ q, slot, on, fits }));
 }
 
 /**
