@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, HUT_M } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey } from '../src/lib/vorschlaege/einkehr.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
 // a straight tour north from (47, 8): 0.01° of latitude is about 1.11 km, 40 points over about 44 km
@@ -260,5 +260,87 @@ describe('suggestPicks: the stops ticked beforehand', () => {
   });
   it('prefers a place to sit down to a shop at the same distance', () => {
     expect(suggestPicks([st('shop', 20, 'shop'), st('inn', 20, 'restaurant')], 40, 1)).toEqual(['inn']);
+  });
+});
+
+describe('eine Tour ueber mehrere Tage: Einkehr je Tag', () => {
+  // the straight tour of 44 km with the night at km 20 (two days)
+  const two = { ...tour, days: 2, cuts: [20] };
+  it('die Tage: Etappen bis zu den Schnitten, eine Tagestour hat keine', () => {
+    expect(dayRanges(two)).toEqual([{ day: 1, from: 0, to: 20 }, { day: 2, from: 20, to: 44 }]);
+    expect(dayRanges(tour)).toEqual([]);
+    expect(dayRanges({ ...tour, cuts: [0, 44, 60] })).toEqual([]);
+  });
+  it('ein Ort gehoert zu seinem Tag, am Schnitt noch zum Abend des ersten', () => {
+    expect(dayOfKm(two, 5)).toBe(1);
+    expect(dayOfKm(two, 20)).toBe(1);
+    expect(dayOfKm(two, 20.1)).toBe(2);
+    expect(dayOfKm(tour, 30)).toBe(1);
+  });
+  it('die Fahrzeit zaehlt ab dem Start des Tages', () => {
+    const whole = reachHours(two, 30);
+    const day = reachInDay(two, 30);
+    expect(day).toBeLessThan(whole);
+    expect(day).toBeCloseTo(reachHours(two, 30) - reachHours(two, 20), 5);
+    expect(reachInDay(two, 5)).toBeCloseTo(reachHours(two, 5), 5);
+    expect(reachInDay(tour, 30)).toBeCloseTo(reachHours(tour, 30), 5);
+  });
+  it('Luecken je Tag: die Strecke ueber die Nacht zaehlt nicht', () => {
+    // one stop at km 10 and none on day 2: day 1 has 10 + 10 km, day 2 has 24 km without a stop; without a cut the stretch would be 34 km
+    const stops = [{ km: 10 }];
+    expect(gapsOf(stops, 44)[0].km).toBe(34);
+    const g = gapsByDay(two, stops, 5);
+    expect(g[0]).toEqual({ fromKm: 20, toKm: 44, km: 24, day: 2 });
+    expect(g.map((x) => x.km)).toEqual([24, 10, 10]);
+    expect(gapsOf([{ km: 25 }], 44, 5, 20).map((x) => x.km)).toEqual([19, 5]);
+  });
+});
+
+describe('further places beside the tour', () => {
+  // 0.009 degrees of longitude at 47 degrees is about 680 m; 0.012 is about 910 m
+  const near = el(1, 10, { amenity: 'restaurant', name: 'An der Strecke' });
+  const off7 = el(2, 20, { amenity: 'cafe', name: 'Dorfbeiz abseits' }, 0.01);
+  const off9 = el(3, 30, { shop: 'bakery', name: 'Bäckerei abseits' }, 0.012);
+  const tooFar = el(4, 35, { amenity: 'restaurant', name: 'Zu weit' }, 0.03);
+  const tap = el(5, 25, { amenity: 'drinking_water' }, 0.01);
+  const json = { elements: [near, off7, off9, tooFar, tap] };
+
+  it('asks with the far radius and keeps up to FAR_M', () => {
+    expect(buildFoodQuery(line, { around: FAR_M })).toContain(`around:${FAR_M}`);
+    const usual = parseFood(json, line, 44).map((p) => p.name);
+    expect(usual).toEqual(['An der Strecke']);
+    const far = parseFood(json, line, 44, { reach: FAR_M }).map((p) => p.name);
+    expect(far).toEqual(expect.arrayContaining(['An der Strecke', 'Dorfbeiz abseits', 'Bäckerei abseits']));
+    expect(far).not.toContain('Zu weit');
+  });
+  it('shows only what is not on the way yet, no fountains and no huts', () => {
+    const all = parseFood(json, line, 44, { reach: FAR_M });
+    const known = parseFood(json, line, 44);
+    const only = farOnly(all, known);
+    expect(only.map((p) => p.name)).toEqual(['Dorfbeiz abseits', 'Bäckerei abseits']);
+    expect(only.every((p) => p.off > ROUND_M)).toBe(true);
+  });
+  it('says the detour in whole minutes, at least five', () => {
+    expect(detourMin(700)).toBe(7);
+    expect(detourMin(1000)).toBe(10);
+    expect(detourMin(100)).toBe(5);
+  });
+  it('asks on a tap, keeps the answer apart from the places of the way', async () => {
+    const store = new Map();
+    const db = { meta: { get: async (k) => (store.has(k) ? { key: k, value: store.get(k) } : undefined), put: async (r) => void store.set(r.key, r.value) } };
+    let calls = 0;
+    const f = async () => (calls++, { ok: true, json: async () => json });
+    const NOW = Date.parse('2026-12-13T12:00:00Z');
+    const a = await loadFar(db, tour, { fetcher: f, now: NOW });
+    expect(a.items.length).toBe(3);
+    expect(store.has(farKey('t1'))).toBe(true);
+    expect(store.has(cacheKey('t1'))).toBe(false);
+    await loadFar(db, tour, { fetcher: f, now: NOW + 864e5 });
+    expect(calls).toBe(1);
+    const down = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+    expect((await loadFar(db, tour, { fetcher: down, now: NOW + 60 * 864e5 })).stale).toBe(true);
+    expect((await loadFar(db, { ...tour, id: 'x' }, { fetcher: down, now: NOW })).items).toBe(null);
   });
 });
