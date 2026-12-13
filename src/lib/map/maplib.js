@@ -52,6 +52,10 @@ export const KIND_TOKEN = {
   own: '--accent',
   friend: '--l3', // Gruppen-Live-Karte: the members of a group ride
   other: '--ink-3',
+  // the stars of a person (orte/sterne.js): must, when I am too tired, maybe
+  'star-must': '--bad',
+  'star-tired': '--l4',
+  'star-maybe': '--ink-2',
   // the kinds of the POI search (map/poisearch.js)
   repair: '--ok',
   camp: '--l4',
@@ -126,7 +130,7 @@ export function kindColourExpr(colours) {
 /* ---------- which points at which zoom ---------- */
 
 /** Always shown: the depot, start and finish, the beds of your plan, your own points and the group's members. */
-export const ALWAYS = ['depot', 'startfinish', 'bed', 'own', 'friend'];
+export const ALWAYS = ['depot', 'startfinish', 'bed', 'own', 'friend', 'star-must', 'star-tired', 'star-maybe'];
 /** Shown from zoom 10: what you eat and drink. */
 export const SUPPLY = ['shop', 'food', 'water', 'fuel'];
 /** The zoom from which a kind is drawn (the rest from 12, so a whole race stays readable). */
