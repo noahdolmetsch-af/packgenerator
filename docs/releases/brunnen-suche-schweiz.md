@@ -1,6 +1,6 @@
 # Die Brunnen-Suche an der Strecke geht wieder
 
-PR #<Nummer> · 13.12.2026 · Auftrag: Noah (Handy-Bild der Tourseite, 13.12. 19:10; Thread «Brunnen-Suche an der Strecke reparieren»)
+PR #2362 · 13.12.2026 · Auftrag: Noah (Handy-Bild der Tourseite, 13.12. 19:10; Thread «Brunnen-Suche an der Strecke reparieren»)
 
 ## Was ist neu
 - «Brunnen und Werkstätten suchen» (Karte «Brunnen und Velo-Werkstätten an der Strecke») fragt bei einer Strecke in der Schweiz zuerst den Schweizer Kartendienst (`overpass.osm.ch`), dann die drei Dienste der ganzen Welt. Vorher kam nur die Reihe der Welt-Dienste dran; sie sind oft ausgelastet, daher die Meldung «Der Kartendienst hat gerade nicht geantwortet».
