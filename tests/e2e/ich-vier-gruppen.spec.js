@@ -12,7 +12,7 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
 });
 
-test('Ich: five groups, a sentence on the state, Tennis under More', async ({ page }) => {
+test('Ich: five groups, a sentence on the state, Tennis under Weitere Orte', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#/me');
@@ -22,11 +22,11 @@ test('Ich: five groups, a sentence on the state, Tennis under More', async ({ pa
   await expect(main.getByRole('heading', { level: 2, name: T('Reminders'), exact: true })).toBeVisible();
   await expect(main.getByRole('heading', { level: 2, name: T('Settings'), exact: true })).toBeVisible();
   await expect(main.getByRole('heading', { level: 2, name: T('Help|me'), exact: true })).toBeVisible();
-  await expect(main.getByRole('heading', { level: 2, name: T('More'), exact: true })).toBeVisible();
+  // «Weitere Orte» (Noah «2b» 13.12.2026): the places without a tab stand open, no longer in the fold «Mehr»
+  await expect(main.getByRole('heading', { level: 2, name: T('Other places|list'), exact: true })).toBeVisible();
   // Tennis is no group of its own
   await expect(main.getByRole('heading', { level: 2, name: T('Tennis'), exact: true })).toHaveCount(0);
-  await page.locator('details.ich-sec.fold > summary', { hasText: /Mehr|More/ }).click();
-  await expect(main.locator('details.ich-sec.fold a[data-me-row="tennis"]')).toBeVisible();
+  await expect(main.locator('[data-me-places] a[data-me-row="tennis"]')).toBeVisible();
   // a sentence on how it stands, under each of the three open groups
   for (const key of ['data', 'settings', 'help']) await expect(main.locator(`[data-stand="${key}"]`)).not.toBeEmpty();
   await expect(main.locator('[data-stand="settings"]')).toContainText('Deutsch');

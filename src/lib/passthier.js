@@ -27,7 +27,12 @@ export const PASST_HIER = {
   // Rennen › Places to sleep from lists: which places you know yourself and which are only imported; rate your own
   sleeplists: ['f.sleeporigin', 'f.sleepspots'],
   // Velos › Setup › Setup log: the tools you need when you change something on the bike
-  rig: ['f.gears', 'f.level'],
+  rig: ['f.gears', 'f.level', 'f.sitpos'],
+  // «Werkzeuge hier» (Noah «2b» 13.12.2026, Navigationstest Vorschlag 8): the tools of the Toolbox on the page where the need arises
+  // Touren › Packen (the trip page): costs always, time zone, phrases and currency only for a trip abroad (toolsOfTrip)
+  tourtools: ['f.tripcosts', 'f.zones', 'f.phrases', 'f.money'],
+  // Velos › Material (end of the page): box labels, bar code and the packing list by photo
+  materialtools: ['f.labels', 'f.barcode', 'f.packphoto'],
   // Rückblick einer Tour (saved): looking back further than the packing list
   debrief: ['f.knowhow', 'f.gooddecisions', 'f.meaning', 'f.skillmap'],
   // Eingang: the picture and file tools where photos and files land
@@ -53,6 +58,18 @@ export const PASST_HIER = {
   // Aktiv › Meine Sportarten: the tennis page, a ride with two roles, rewards without buying (PR 7)
   sports: ['f.tennistop', 'f.tworoles', 'f.freerewards', 'f.ziele'],
 };
+
+/**
+ * «Werkzeuge hier»: the places whose row holds only tools of the Toolbox. The row is headed «Tools here» instead of «Fits here»
+ * (docs/decisions/werkzeuge-im-zusammenhang.md). The Toolbox stays the one home (Touren › Werkzeugkasten); this is a second way in.
+ */
+export const TOOL_PLACES = new Set(['rig', 'tourtools', 'materialtools', 'inbox']);
+
+/** The tools of a trip page: costs for every trip, time zones, phrases and currency for a trip outside Switzerland (country other than CH). */
+export function toolsOfTrip(trip) {
+  const abroad = String(trip?.country || 'CH').toUpperCase() !== 'CH';
+  return abroad ? PASST_HIER.tourtools : ['f.tripcosts'];
+}
 
 /** The functions of a place that exist and are not marked «Not for me». */
 export function passtHier(place, notForMe = {}) {

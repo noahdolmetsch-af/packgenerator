@@ -101,7 +101,7 @@ test('Ich › Kleine Apps: each small app with icon, steps and «Öffnen» to it
   await page.goto('./#/me');
   await ready(page);
   // Ich aufräumen (Noah 24.11.2026): the small apps wait under the closed «More»
-  await page.locator('details.ich-sec.fold > summary', { hasText: /Mehr|More/ }).click();
+  // «Weitere Orte» (Noah «2b» 13.12.2026): the row stands open under Ich, no fold to open first
   await page.locator('a.ich-row[href="#/me/apps"]').click();
   for (const app of MINI_APPS) {
     const card = page.locator(`.ma-app[data-app="${app.key}"]`);
