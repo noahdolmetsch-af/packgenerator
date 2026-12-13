@@ -55,4 +55,4 @@ Nicht im Repo (privat): das **Projekt-Gedächtnis** (aktueller Stand, Besitzer p
 
 ## 7. Wie bleibt dieser Beschrieb aktuell?
 
-Noah, 06.12.2026 «1a 2b 3a 4a 5a»: Der **Sonntagsbrief** führt jede Woche nach: (1) [Stand und Plan](stand-und-plan.md), (2) die Wochenseite des gekürzten Chatverlaufs im privaten Projektordner, (3) eine Kopie des Gedächtnisses im Projektordner, (4) prüft diese Seite («stimmt das noch?»). Am Monatsende kommt ein kurzes Monatsbuch dazu. Der Abend-Rundgang vergleicht weiterhin Projekt-Anweisung, Gedächtnis und Repo ([Regeln](regeln.md) Block 9).
+Noah, 06.12.2026 «1a 2b 3a 4a 5a»: Der **Sonntagsbrief** führt jede Woche nach: (1) [Stand und Plan](stand-und-plan.md), (2) die Wochenseite des gekürzten Chatverlaufs im privaten Projektordner, (3) eine Kopie des Gedächtnisses im Projektordner, (4) prüft diese Seite («stimmt das noch?»). Seit dem 13.12. kommt im Brief ausserdem «Deine Woche in Worten» aus Noahs Backup dazu (nur im privaten Artifact, nie hier). Am Monatsende kommt ein kurzes Monatsbuch dazu. Der Abend-Rundgang vergleicht weiterhin Projekt-Anweisung, Gedächtnis und Repo ([Regeln](regeln.md) Block 9).

@@ -2,7 +2,7 @@
 // «Spuren-Karte» und «Wochenring» (Noah «D und E» 13.12.2026): the pure rules of lib/weektracks.js and weekGoalRows of lib/weekreview.js.
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
-import { weekTracks } from '../src/lib/weektracks.js';
+import { weekTracks, trackUsual } from '../src/lib/weektracks.js';
 import { weekGoalRows, weekGoalsMet, weekStrip } from '../src/lib/weekreview.js';
 import { shiftDay } from '../src/lib/training.js';
 
@@ -70,5 +70,51 @@ describe('dayFacts: everything of one day', () => {
   it('does not tell the night after today (it has not happened yet)', () => {
     const f = dayFacts({ calc: { items: { sessions: [], rides: [] } }, health: [night(shiftDay(THU, 1), 400, 50)], strip: stripOf(), log: [], day: THU, today: THU });
     expect(f.sleepAfter).toBeNull();
+  });
+});
+
+describe('weekTracks: more tracks (Paket 2a)', () => {
+  it('splits the minutes of a day per sport, biggest first, and takes HRV, steps and active zone minutes of the day itself', () => {
+    const sp = (day, min, actId, name) => ({ day, min, actId, name, id: `test_data_gtp_${day}_${actId}` });
+    const health = [{ date: MON, restingHr: 52, hrvMs: 48.4, steps: 8123, azm: 37, sleep: { asleepMin: 400 } }, night(shiftDay(MON, 1), 420, 53)];
+    const t = weekTracks({ calc: calcOf([sp(MON, 30, 'yoga', 'Yoga'), sp(MON, 90, 'bike', 'Velo'), sp(MON, 10, 'yoga', 'Yoga')]), health, strip: stripOf(), monday: MON, today: THU });
+    expect(t.days[0].kinds).toEqual([{ id: 'bike', name: 'Velo', min: 90 }, { id: 'yoga', name: 'Yoga', min: 40 }]);
+    expect(t.days[0]).toMatchObject({ move: 130, hrv: 48, steps: 8123, azm: 37 });
+    expect(t.days[1]).toMatchObject({ hrv: null, steps: null, azm: null, kinds: [] });
+    expect(t.has).toMatchObject({ hrv: 1, steps: 1, azm: 1, zones: 0 });
+  });
+  it('takes the pulse zones of a past day only when it holds seconds, and nothing from the future', () => {
+    const zoneDays = { [MON]: [600, 1200, 0, 0, 0], [shiftDay(MON, 1)]: [0, 0, 0, 0, 0], [shiftDay(MON, 5)]: [60, 0, 0, 0, 0] };
+    const t = weekTracks({ calc: calcOf([sess(MON, 30)]), health: [], strip: stripOf(), monday: MON, today: THU, zoneDays });
+    expect(t.days[0].zones).toEqual([600, 1200, 0, 0, 0]);
+    expect(t.days[1].zones).toBeNull();
+    expect(t.days[5].zones).toBeNull();
+    expect(t.has.zones).toBe(1);
+  });
+});
+
+describe('trackUsual: your usual behind the bars', () => {
+  // a week before: Monday and Thursday move, the rest days are 0
+  const week = (m) => ({ items: { sessions: [{ day: '2026-11-02', min: m }, { day: '2026-11-05', min: 30 }] } });
+  const weeks = (n, m = 60) => Array.from({ length: n }, (_, i) => week(m + i));
+  it('needs eight weeks, otherwise it says nothing', () => {
+    expect(trackUsual({ weeks: weeks(7), health: [], monday: MON })).toBeNull();
+    expect(trackUsual({ weeks: weeks(8), health: [], monday: MON })).not.toBeNull();
+  });
+  it('is the middle half of the same weekday, a rest day stays without a band', () => {
+    const u = trackUsual({ weeks: weeks(8), health: [], monday: MON });
+    expect(u.move[0].lo).toBeGreaterThanOrEqual(60);
+    expect(u.move[0].hi).toBeLessThanOrEqual(67);
+    expect(u.move[3]).toEqual({ lo: 30, hi: 30 }); // Thursday
+    expect(u.move[1]).toBeNull(); // Tuesday: always rest
+    expect(u.weeks).toBe(8);
+  });
+  it('takes the middle half of the nights of the half year before the week, from 14 nights on', () => {
+    const nights = (n) => Array.from({ length: n }, (_, i) => night(shiftDay('2026-11-01', -i), 400 + i * 2, 52));
+    expect(trackUsual({ weeks: weeks(8), health: nights(13), monday: MON }).sleep).toBeNull();
+    const s = trackUsual({ weeks: weeks(8), health: nights(20), monday: MON }).sleep;
+    expect(s.lo).toBeLessThan(s.hi);
+    expect(s.lo).toBeGreaterThanOrEqual(400);
+    expect(s.hi).toBeLessThanOrEqual(438);
   });
 });

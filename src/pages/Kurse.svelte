@@ -26,6 +26,7 @@
   import GoldTabelle from '../lib/kurse/GoldTabelle.svelte';
   import Entscheidung from '../lib/kurse/Entscheidung.svelte';
   import Portfolio from '../lib/kurse/Portfolio.svelte';
+  import Ideen from '../lib/kurse/Ideen.svelte';
   import { db } from '../lib/db.js';
   import { t } from '../lib/i18n.svelte.js';
   import { miniAppOf } from '../lib/miniapps.js';
@@ -36,12 +37,12 @@
   import '../lib/ich/ich.css';
 
   let { sub = '', arg = '' } = $props();
-  // Noah 06.12.2026 «3a»: four tabs (Start, Gold, My investments, Sources). The old addresses stay valid and show the same content:
+  // Noah 06.12.2026 «3a»: four tabs (Start, Gold, My investments, Sources); since 13.12.2026 «1a» a fifth, Ideas (#/kurse/ideen). The old addresses stay valid and show the same content:
   // #/kurse/entscheidung is the end of the Gold page, #/kurse/portfolio, /wunschliste and /bestand are the three parts of «My investments».
-  const VIEW_NAME = { heute: 'Today|kurs', titel: 'Today|kurs', gold: 'Gold', maerkte: 'Markets|kurs', anlagen: 'My investments|kurs', quellen: 'Sources|kurs' };
+  const VIEW_NAME = { heute: 'Today|kurs', titel: 'Today|kurs', gold: 'Gold', maerkte: 'Markets|kurs', anlagen: 'My investments|kurs', ideen: 'Ideas for firms|kurs', quellen: 'Sources|kurs' };
   const TEILE = { depot: 'Portfolio|kurs', wunschliste: 'Wish list|kurs', zahlen: 'My numbers|kurs' };
   const ALT = { portfolio: 'depot', wunschliste: 'wunschliste', bestand: 'zahlen' };
-  const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' || sub === 'entscheidung' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'maerkte' ? 'maerkte' : sub === 'anlagen' || Object.hasOwn(ALT, sub) ? 'anlagen' : 'heute');
+  const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' || sub === 'entscheidung' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'ideen' ? 'ideen' : sub === 'maerkte' ? 'maerkte' : sub === 'anlagen' || Object.hasOwn(ALT, sub) ? 'anlagen' : 'heute');
   const teil = $derived(Object.hasOwn(ALT, sub) ? ALT[sub] : Object.hasOwn(TEILE, arg) ? arg : 'depot');
   // the tab that is lit: a title and the markets belong to Start
   const tab = $derived(view === 'titel' || view === 'maerkte' ? 'heute' : view);
@@ -123,11 +124,13 @@
 
   {#if !inMini}
     <div class="kseg">
-      <Seg label={t('View')} value={tab} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'anlagen', name: t('My investments|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
+      <Seg label={t('View')} value={tab} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'anlagen', name: t('My investments|kurs') }, { key: 'ideen', name: t('Ideas|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
     </div>
   {/if}
 
-  {#if view === 'maerkte'}
+  {#if view === 'ideen'}
+    <Ideen {reihen} />
+  {:else if view === 'maerkte'}
     <Maerkte {zeitraum} onzeitraum={(p) => (zeitraum = p)} />
   {:else if view === 'anlagen'}
     <div class="kseg">
