@@ -1,6 +1,6 @@
 // «Touren: laufende Tour zuerst» (impeccable F2, Noah «1-5a» 24.11.2026): on the overview the band of the running (or packing) trip
-// stands right under the title, then the pack cards, then «Planned»; «Upload ride» is a quiet link under
-// «Planned» («Tour from komoot» stays the quiet link in the head); the band «New: every trip has a sport» waits at the page end. German UI, phone 390 and desktop 1440, fictional data
+// stands right under the title, then the pack cards, then «Planned»; «Upload ride» is a button with a symbol in the head of
+// «Planned», next to «New trip» (Noah «3a» 12.12.2026; «Tour from komoot» stays the quiet link in the head); the band «New: every trip has a sport» waits at the page end. German UI, phone 390 and desktop 1440, fictional data
 // (sn4plus-fixture.js, with no planned trip, so the band «Packing» shows).
 import { test, expect } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { openShort } from './kurz-open.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 
-test('Trips: the band comes first, then Planned; Upload ride is a quiet link under Planned', async ({ page, context }, info) => {
+test('Trips: the band comes first, then Planned; Upload ride is a button in the head of Planned', async ({ page, context }, info) => {
   const d = sn4plusData();
   d.tables.trips = d.tables.trips.filter((x) => x.status !== 'planned'); // nothing open: the band «Packing» shows
   mkdirSync(info.project.outputDir, { recursive: true });
@@ -42,7 +42,9 @@ test('Trips: the band comes first, then Planned; Upload ride is a quiet link und
   const quiet = await y('[data-trips-quiet]');
   expect(h1).toBeLessThan(band);
   expect(band).toBeLessThan(planned);
-  expect(planned).toBeLessThan(quiet);
+  // «Upload ride» sits in the head of «Planned» (same block, never above it)
+  expect(quiet).toBeGreaterThanOrEqual(planned);
+  await expect(page.locator('[data-planned] [data-trips-quiet]')).toHaveCount(1);
   // the band stands high: under the title block, behind no button, card or hint
   if (info.project.name === 'phone') expect(band - h1).toBeLessThan(480);
   // the link exists (upload leads to the ride page), and the head has no button for it any more
