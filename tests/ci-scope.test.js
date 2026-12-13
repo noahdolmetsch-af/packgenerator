@@ -3,7 +3,7 @@ import { existsSync, readdirSync, mkdtempSync, writeFileSync, mkdirSync } from '
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SMALL_MAX, MIN_NEAR, DIRECT_MAX, wordsOf, nearest, rankNearest, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs, afterUpdate, updateDelta, phoneGreen } from '../scripts/ci-scope.mjs';
+import { scope, mappedPerFile, newsScope, NEWEST_LINES, partsFor, quickStage, allSpecFiles, DATA_SPEC_NAME, CORE_SPECS, MAX_SPECS, SMALL_MAX, MIN_NEAR, DIRECT_MAX, wordsOf, nearest, rankNearest, SHARED_PARTS, SHARED_WAECHTER, HELPER_MAX, sharedSpecs, HANDY_WAECHTER, handySpecs, extraSpecs, afterUpdate, updateDelta, phoneGreen } from '../scripts/ci-scope.mjs';
 
 describe('ci-scope: which phone tests a PR needs', () => {
   it('docs and news only: no phone tests', () => {
@@ -426,5 +426,43 @@ describe('ci-scope: phoneGreen reads the check «e2e (phone)» of a commit', () 
     const red = { ...ok, conclusion: 'failure', started_at: '2026-12-05T09:00:00Z' };
     expect(await phoneGreen('x', { ...o, fetchJson: runs([red, ok]) })).toBe(true);
     expect(await phoneGreen('x', { ...o, fetchJson: runs([ok, { ...red, started_at: '2026-12-05T11:00:00Z' }]) })).toBe(false);
+  });
+});
+
+describe('ci-scope: the Handy-Wächter run with every PR that changes something visible (Noah «Wächter 1a» 13.12.2026)', () => {
+  it('the four guards exist and are specs a PR run can pick', () => {
+    expect(HANDY_WAECHTER.length).toBe(4);
+    for (const f of HANDY_WAECHTER) {
+      expect(existsSync(new URL(`../${f}`, import.meta.url)), f).toBe(true);
+      expect(allSpecFiles(), f).toContain(f);
+    }
+    for (const f of ['live', 'look', 'handy-dichte-waechter', 'bausteine-waechter']) expect(HANDY_WAECHTER).toContain(`tests/e2e/${f}.spec.js`);
+  });
+  it('a page, a part, a style or a German text brings all four, also a small PR', () => {
+    for (const f of ['src/pages/Lend.svelte', 'src/lib/ui/Chip.svelte', 'src/app.css', 'src/lib/home/rows.js', 'src/lib/i18n/de/pack.js']) {
+      expect([...handySpecs([f]).specs].sort(), f).toEqual([...HANDY_WAECHTER].sort());
+    }
+  });
+  it('docs, news lines, pictures of the news and tests show nothing: no Handy-Wächter', () => {
+    for (const f of ['docs/releases/x.md', 'src/lib/news/x.js', 'public/news/x/a.webp', 'tests/zahlen-stellen.test.js', 'tests/e2e/packen.spec.js', 'src/lib/i18n/de/index.js', 'CLAUDE.md']) {
+      expect(handySpecs([f]).specs, f).toEqual([]);
+    }
+  });
+  it('only the guards a PR run can pick are named (a deleted file is not run)', () => {
+    expect(handySpecs(['src/pages/Lend.svelte'], ['tests/e2e/look.spec.js', 'tests/e2e/other.spec.js']).specs).toEqual(['tests/e2e/look.spec.js']);
+  });
+  it('they come on top of the shared parts, once', () => {
+    const r = extraSpecs(['src/lib/nav/SideBar.svelte', 'src/pages/Lend.svelte']);
+    for (const f of [...HANDY_WAECHTER, ...SHARED_WAECHTER]) expect(r.specs, f).toContain(f);
+    expect(new Set(r.specs).size).toBe(r.specs.length);
+    expect(r.parts).toContain('nav');
+  });
+  it('after an update they stay only when main brought something visible', () => {
+    const pr = { mode: 'specs', specs: [...new Set([...CORE_SPECS, ...HANDY_WAECHTER, 'tests/e2e/lend.spec.js'])].sort(), parts: 2 };
+    const map = () => ['tests/e2e/lend.spec.js'];
+    const visible = afterUpdate(pr, ['src/pages/Lend.svelte'], map, extraSpecs);
+    for (const f of HANDY_WAECHTER) expect(visible.specs, f).toContain(f);
+    const quiet = afterUpdate(pr, ['docs/x.md', 'src/lib/news/x.js'], map, extraSpecs);
+    expect(quiet.mode).toBe('none');
   });
 });
