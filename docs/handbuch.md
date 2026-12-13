@@ -1008,7 +1008,7 @@ Punkte auf der Karte tippen, die Länge sehen und die Linie als GPX speichern.
 
 **Aufschalten:** Die Karte braucht Internet; die Linie bleibt auf dem Gerät.
 
-1. Öffne Ich › Werkzeugkasten › Strecke messen.
+1. Öffne Touren › Werkzeugkasten › Strecke messen.
 2. Tippe der Strasse entlang, Punkt für Punkt; oben steht die Länge.
 3. Tippe «Als GPX speichern», um sie in einer Tour oder auf dem Garmin zu nutzen.
 
@@ -1020,7 +1020,7 @@ Ein Produkt scannen: ein bekannter Code öffnet seinen Gegenstand, ein neuer wir
 
 **Aufschalten:** Der Kamera-Scan braucht Chrome auf dem Handy; die Zahl eintippen geht überall.
 
-1. Öffne Ich › Werkzeugkasten › Strichcode → Material.
+1. Öffne Touren › Werkzeugkasten › Strichcode → Material.
 2. Tippe «Strichcode scannen» oder gib die Zahl ein.
 3. Ein bekannter Code öffnet seinen Gegenstand; bei einem neuen: Namen eingeben, «Ins Material aufnehmen».
 
@@ -1920,7 +1920,7 @@ Was ein Betrag in Franken kostet; die Kurse kommen 1× am Tag von selbst und geh
 
 **Aufschalten:** Die Kurse brauchen 1× am Tag Internet; offline gelten die letzten.
 
-1. Öffne Ich › Werkzeugkasten › Währungen.
+1. Öffne Touren › Werkzeugkasten › Währungen.
 2. Gib den Betrag ein und wähle seine Währung.
 3. Sieh ihn in Franken und den anderen wichtigen Währungen.
 
@@ -1932,7 +1932,7 @@ Die Kamera als Lupe für Kleingedrucktes und ihr Licht als Taschenlampe.
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Lupe und Taschenlampe.
+1. Öffne Touren › Werkzeugkasten › Lupe und Taschenlampe.
 2. Tippe «Lupe und Taschenlampe» und erlaube die Kamera.
 3. Zoome, tippe «Bild anhalten» oder schalte das Licht ein.
 
@@ -1980,7 +1980,7 @@ Die Uhrzeit an anderen Orten
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Zeitzonen.
+1. Öffne Touren › Werkzeugkasten › Zeitzonen.
 2. Füge einen Ort oder eine Zone hinzu.
 3. Sieh die Uhrzeit dort und den Unterschied zu hier.
 
@@ -1992,7 +1992,7 @@ Norden und deine Richtung, vom Handy
 
 **Aufschalten:** Braucht den Bewegungssensor des Handys; ein Computer hat keinen Kompass.
 
-1. Öffne Ich › Werkzeugkasten › Kompass.
+1. Öffne Touren › Werkzeugkasten › Kompass.
 2. Erlaube einmal den Bewegungssensor.
 3. Halte das Handy flach und lies deine Richtung.
 
@@ -2004,7 +2004,7 @@ Wichtige Sätze, offline
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Sätze im Ausland.
+1. Öffne Touren › Werkzeugkasten › Sätze im Ausland.
 2. Wähle die Sprache.
 3. Zeig der Person den Satz.
 
@@ -2291,7 +2291,7 @@ Wer auf einer Tour was bezahlt hat, alles in Franken, wer wem schuldet, und «Pe
 
 **Aufschalten:** Für «Per TWINT anfordern» trägst du einmal deine TWINT-Nummer unter Ich › Bezahlen › Rechnungen ein.
 
-1. Öffne Ich › Werkzeugkasten › Tour-Kosten und wähle die Tour.
+1. Öffne Touren › Werkzeugkasten › Tour-Kosten und wähle die Tour.
 2. Füge hinzu, wer dabei war, dann jede Ausgabe mit wer sie bezahlt hat; ein Beleg-Foto füllt Betrag und Datum aus.
 3. Unter «Wer schuldet wem» tippst du «Per TWINT anfordern».
 
@@ -3121,7 +3121,7 @@ Kettenblätter und Kassette: Meter pro Kurbelumdrehung und Tempo bei deiner Trit
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Übersetzungs-Rechner.
+1. Öffne Touren › Werkzeugkasten › Übersetzungs-Rechner.
 2. Gib Kettenblätter und Kassette ein, wähle das Rad.
 3. Lies km/h, Meter pro Umdrehung oder die Übersetzung in der Tabelle.
 
@@ -3133,7 +3133,7 @@ Das Handy als Wasserwaage: wie schief, in Grad und Prozent.
 
 **Aufschalten:** Ein Computer hat keinen Lagesensor; nimm das Handy.
 
-1. Öffne Ich › Werkzeugkasten › Wasserwaage.
+1. Öffne Touren › Werkzeugkasten › Wasserwaage.
 2. Leg das Handy flach auf die Fläche oder stell es auf die Kante.
 3. Lies die Grad und die Steigung in Prozent.
 
@@ -4396,7 +4396,7 @@ Rechner, Einheiten, Währungen, Karten, PDF, Fotos und mehr; «Passt gerade» ze
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten oder die Kachel Werkzeugkasten auf Heute.
+1. Öffne Touren › Werkzeugkasten oder die Kachel Werkzeugkasten auf Heute.
 2. Wähle ein Werkzeug; «Passt gerade» zeigt die für deine nächste Tour.
 3. Alles geht ohne Internet; «Letzte Ergebnisse» holt zurück, was ein Werkzeug gemacht hat.
 
@@ -4408,7 +4408,7 @@ PDFs und Fotos zu einem PDF zusammenfügen, ein PDF verkleinern, speichern oder 
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › PDF und wähle PDFs oder Fotos.
+1. Öffne Touren › Werkzeugkasten › PDF und wähle PDFs oder Fotos.
 2. Bring sie mit den Pfeilen oder durch Ziehen in die Reihenfolge.
 3. Tippe «Zu einem PDF zusammenfügen» oder «Verkleinern», dann «Speichern oder teilen».
 
@@ -4420,7 +4420,7 @@ Ein Foto verkleinern, auf eine Form zuschneiden, den Hintergrund entfernen.
 
 **Aufschalten:** «Freistellen» lädt einmal ein Modell (etwa 45 MB); danach geht es offline.
 
-1. Öffne Ich › Werkzeugkasten › Fotos und wähle ein Foto.
+1. Öffne Touren › Werkzeugkasten › Fotos und wähle ein Foto.
 2. Zieh den Rahmen zum Zuschneiden, wähle die Grösse; «Freistellen» entfernt den Hintergrund.
 3. Tippe «Foto machen», dann «Speichern oder teilen».
 
@@ -4432,7 +4432,7 @@ Screenshots oder Fotos wählen, drehen und zuschneiden, bemalen, markieren und b
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Mach den Screenshot wie immer am Handy und öffne dann Ich › Werkzeugkasten › Bild bearbeiten.
+1. Mach den Screenshot wie immer am Handy und öffne dann Touren › Werkzeugkasten › Bild bearbeiten.
 2. Tippe «Bilder auswählen»; pro Seite drehen, zuschneiden oder zeichnen (Stift, Markierstift, Text, Pfeil).
 3. Wähle «Ein PDF» oder «Einzelne Bilder», dann «Speichern oder teilen».
 
@@ -4444,7 +4444,7 @@ Wichtige Links und kleine Dateien an einem Ort, auch unter Dokumente.
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Dokumente oder Ich › Werkzeugkasten › Links und Dateien.
+1. Öffne Ich › Dokumente oder Touren › Werkzeugkasten › Links und Dateien.
 2. Tippe «Link dazunehmen» oder «Datei hinzufügen» (bis 5 MB).
 3. Verschiebe, benenne um oder lösche einen Eintrag mit seinen Knöpfen.
 
@@ -4468,7 +4468,7 @@ Schritte wie «Fotos verkleinern → ein PDF → verkleinern → teilen» speich
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Werkzeug-Ketten.
+1. Öffne Touren › Werkzeugkasten › Werkzeug-Ketten.
 2. Nimm eine fertige Kette oder tippe «Neue Kette» und füge Schritte hinzu.
 3. Tippe «Starten» und wähle die Dateien; die Schritte laufen nacheinander.
 
@@ -4480,7 +4480,7 @@ HEIC-, WebP- oder PNG-Bilder in JPG oder PNG umwandeln, auf dem Gerät; die neue
 
 **Aufschalten:** HEIC braucht einmal Internet; danach geht es offline.
 
-1. Öffne Ich › Werkzeugkasten › Bildformat umwandeln.
+1. Öffne Touren › Werkzeugkasten › Bildformat umwandeln.
 2. Wähle JPG oder PNG, dann die Bilder.
 3. Tippe bei jedem «Speichern» oder «Alle speichern».
 
@@ -4492,7 +4492,7 @@ Ein Video für Nachrichten und Mail verkleinern, auf dem Gerät.
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Video verkleinern.
+1. Öffne Touren › Werkzeugkasten › Video verkleinern.
 2. Wähle die Grösse, dann das Video.
 3. Lass die Seite offen, bis es fertig ist, dann «Speichern oder teilen».
 
@@ -4504,7 +4504,7 @@ Ein Text, Link oder WLAN als QR-Code zum Zeigen oder als Bild speichern.
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › QR-Code erstellen.
+1. Öffne Touren › Werkzeugkasten › QR-Code erstellen.
 2. Tippe einen Text oder Link ein, oder WLAN-Name und Passwort.
 3. Zeig den Code oder tippe «Als Bild speichern».
 
@@ -5252,7 +5252,7 @@ Plus, minus, mal, geteilt, Prozent
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Rechner.
+1. Öffne Touren › Werkzeugkasten › Rechner.
 2. Tippe die Zahlen ein oder nimm die Tasten.
 3. Tippe auf eine der letzten zehn Zeilen, um sie wieder zu nutzen.
 
@@ -5264,7 +5264,7 @@ km, kg, °C, Reifendruck; auch offline
 
 **Aufschalten:** Immer da, nichts zu tun.
 
-1. Öffne Ich › Werkzeugkasten › Masse umrechnen.
+1. Öffne Touren › Werkzeugkasten › Masse umrechnen.
 2. Wähle die Art, zum Beispiel Druck.
 3. Tippe den Wert ein und wähle die zwei Einheiten.
 
