@@ -41,10 +41,105 @@ const T = {
   meditation: ['#/flow/act/meditation', 'Meditation'],
   velos: ['#/bikes', 'Bikes|place'],
   pflege: ['#/bikes?tab=care', 'Care|tab'],
+  // Navigationstest 13.12.2026 (Noah «1a 2b 3a 4a 5a»): the ways on for the pages that had none (tests/e2e/sackgassen-waechter.spec.js)
+  tools: ['#/me/tools', 'Toolbox'],
+  setup: ['#/bikes?tab=rig', 'My setup|tab'],
+  gear: ['#/gear', 'Gear|place'],
+  blocks: ['#/blocks', 'Take along|tab'],
+  wardrobe: ['#/wardrobe', 'Clothes|tab'],
+  kochen: ['#/me/alltag/kochen', 'Cooking'],
+  einkauf: ['#/me/alltag/einkauf', 'Shopping list'],
+  alltag: ['#/me/alltag', 'Everyday|tab'],
+  frei: ['#/me/frei', 'Free time|tab'],
+  impulse: ['#/flow/impulse', 'Impulses'],
+  wochenplan: ['#/flow/wochenplan', 'Weekly plan'],
+  woche: ['#/week', 'This week|tab'],
+  abhaken: ['#/flow', 'Tick off today'],
+  sportjahr: ['#/auswerten/sportjahr', 'Sports year'],
+  verlauf: ['#/auswerten/verlauf', 'Course|tab'],
+  fragen: ['#/auswerten/fragen', 'Questions|tab'],
+  wohl: ['#/me/wohl', 'Good for me|tab'],
+  ideen: ['#/me/ideen', 'Ideas'],
+  inbox: ['#/inbox', 'Inbox|tab'],
+  notes: ['#/notes', 'Notes|tab'],
+  agenda: ['#/me/agenda', 'Appointments|tab'],
+  timer: ['#/timer', 'Timer'],
+  docs: ['#/me/docs', 'Documents'],
+  data: ['#/me/data', 'Data and backup'],
+  lists: ['#/me/lists', 'Lists and types'],
+  tennis: ['#/me/tennis', 'Tennis'],
+  pay: ['#/me/pay', 'Payments'],
+  vorschlaege: ['#/trips/vorschlaege', 'Tour suggestions'],
+  quick: ['#/quick', 'Quick Links|place'],
 };
+
+/**
+ * Navigationstest 13.12.2026: whole families of pages without a way on (a tool, a recipe, a training plan, a page of Ruhig und
+ * persönlich …) share their way on: the first prefix that fits gives it, after NEXT. The family's own page is never matched
+ * (a prefix ends with «/» or the page has a query), so a hub keeps its own list.
+ */
+const PREFIX = [
+  ['#/me/tools/gears', ['setup', 'tools']],
+  ['#/me/tools/sitpos', ['setup', 'tools']],
+  ['#/me/tools/level', ['setup', 'tools']],
+  ['#/me/tools/labels', ['gear', 'tools']],
+  ['#/me/tools/barcode', ['gear', 'tools']],
+  ['#/me/tools/packphoto', ['blocks', 'tools']],
+  ['#/me/tools/', ['tools', 'trips']],
+  ['#/me/alltag/kochen/', ['kochen', 'einkauf']],
+  ['#/me/alltag/abos', ['alltag', 'reminders']],
+  ['#/me/alltag/menschen', ['alltag', 'reminders']],
+  ['#/me/frei/sammlung/', ['frei', 'album']],
+  ['#/me/frei/', ['frei', 'impulse']],
+  ['#/me/ruhig/', ['ruhig', 'me']],
+  ['#/flow/plans/', ['wochenplan', 'training']],
+  ['#/flow/sport/', ['sportjahr', 'training']],
+  ['#/flow/bags', ['training', 'abhaken']],
+  ['#/flow/ideen', ['ideen', 'training']],
+  ['#/auswerten/sportjahr/', ['sportjahr', 'verlauf']],
+  ['#/me/weight', ['verlauf', 'fragen']],
+  ['#/me/wohl', ['fragen', 'verlauf']],
+  ['#/gelernt', ['verlauf', 'fragen']],
+  ['#/jahr', ['sportjahr', 'trips']],
+  ['#/gear/', ['gear', 'blocks']],
+  ['#/gear?view=wish', ['gear', 'blocks']],
+  ['#/favorites', ['gear', 'blocks', 'quick']],
+  ['#/wardrobe/', ['wardrobe', 'gear']],
+  ['#/blocks/', ['blocks', 'trips']],
+  ['#/me/agenda', ['woche', 'inbox']],
+  ['#/week/away', ['woche', 'wochenplan']],
+  ['#/inbox/vorgaenge', ['inbox', 'notes']],
+  ['#/notes/zusammenhang', ['notes', 'inbox']],
+  ['#/routine', ['abhaken', 'woche']],
+  ['#/me/trash', ['data', 'me']],
+  ['#/me/docs/', ['docs', 'me']],
+  ['#/timer/', ['timer', 'meditation']],
+  ['#/me/offers/', ['tennis', 'pay']],
+  ['#/me/tennis/', ['tennis', 'pay']],
+  ['#/me/pay/', ['pay', 'tennis']],
+  ['#/me/shop/', ['pay', 'me']],
+  ['#/kurse/titel', ['kurse', 'me']],
+  ['#/trips/vorschlaege/', ['vorschlaege', 'trips']],
+  ['#/bikes?tab=shop', ['pflege', 'velos']],
+  ['#/bikes?tab=garmin', ['velos', 'pflege']],
+  ['#/bikes?tab=rig', ['velos', 'blocks']],
+  ['#/bikes?tab=compare', ['velos', 'pflege']],
+  ['#/me/lists?domains', ['lists', 'me']],
+];
 
 /** page address → the keys of T that come next (order: the most usual first). */
 const NEXT = {
+  // Navigationstest 13.12.2026 (Sackgassen-Wächter): pages that ended without a next step
+  '#/assistent/gemini': ['notes', 'inbox'],
+  '#/auswerten/analyse': ['verlauf', 'fragen'],
+  '#/flow/week': ['wochenplan', 'woche'],
+  '#/heatmap': ['sportjahr', 'trips'],
+  '#/me/freunde': ['group', 'me'],
+  '#/me/links': ['quick', 'apps'],
+  '#/mountain/scales': ['trips'], // a Touren page: a second name would stand above the title as «Hängt zusammen mit» (Kopf-Wächter HOEHE); Touren is in the path, so the line stays at the end
+  '#/ride/abfahrt': ['live', 'trips'],
+  '#/tagebuch': ['notes', 'album'],
+  '#/wardrobe': ['gear', 'blocks'],
   '#/debrief/play-trip': ['trips', 'dreams'],
   '#/flow/challenges': ['milestones', 'training'],
   '#/flow/geschafft': ['review', 'training'],
@@ -62,6 +157,7 @@ const NEXT = {
   '#/kurse/anlagen/depot': ['apps', 'me'],
   '#/kurse/anlagen/wunschliste': ['apps', 'me'],
   '#/kurse/anlagen/zahlen': ['kurse', 'apps'],
+  '#/kurse/ideen': ['apps', 'me'],
   '#/kurse/quellen': ['apps', 'me'],
   '#/live': ['group', 'rides', 'trips'],
   '#/me/album': ['trips', 'rides'],
@@ -107,9 +203,15 @@ export function weiterOf(hash = '') {
   const sp = new URLSearchParams(query);
   const tv = ['tab', 'view'].filter((k) => sp.get(k)).map((k) => `${k}=${sp.get(k)}`).join('&');
   const key = tv && NEXT[`${p}?${tv}`] ? `${p}?${tv}` : p;
-  return (NEXT[key] ?? []).map((k) => ({ href: T[k][0], label: T[k][1] })).filter((x) => x.href !== key).slice(0, 3);
+  const q = query ? `${p}?${query}` : p;
+  // the page itself never stands in its own list (#/bikes?tab=shop may name #/bikes)
+  const self = tv ? `${p}?${tv}` : p;
+  const fam = NEXT[key] ? null : PREFIX.find(([pre]) => (pre.includes('?') ? q.startsWith(pre) : p.startsWith(pre) && (pre.endsWith('/') ? p.length > pre.length : p === pre || p.startsWith(pre + '/'))));
+  return (NEXT[key] ?? fam?.[1] ?? []).map((k) => ({ href: T[k][0], label: T[k][1] })).filter((x) => x.href !== self).slice(0, 3);
 }
 
 /** For the guard test. */
 export const WEITER_ADDRESSES = [...new Set([...Object.keys(NEXT), ...Object.values(T).map((x) => x[0])])];
+/** The families of PREFIX, for the guard test: every key of T they name exists. */
+export const WEITER_FAMILIES = PREFIX.map(([pre, keys]) => ({ pre, keys, ok: keys.every((k) => T[k]) }));
 export const WEITER_LABELS = [...new Set(Object.values(T).map((x) => x[1]))];

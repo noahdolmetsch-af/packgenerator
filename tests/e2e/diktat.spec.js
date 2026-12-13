@@ -14,7 +14,10 @@ const T = (en, vars) => {
 
 async function open(page, context, hash = '#/') {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
-  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => {
+    localStorage.setItem('lang', 'de');
+    globalThis.__pgCardsOpen = true; // Ich › Darstellung: the groups start as one line on a phone (13.12.2026); this spec looks at the settings themselves
+  });
   // a fictional speech recognition: each start «hears» the next piece, then ends (as Chrome does after a pause)
   await context.addInitScript(() => {
     const pieces = ['Kette quietscht Punkt', 'was ist am Velo fällig'];

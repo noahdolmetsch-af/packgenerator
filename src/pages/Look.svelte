@@ -20,7 +20,8 @@
   import { LOGOS } from '../lib/logo/logo.js';
   import { ChevronRight, Check, Minus, Plus } from '@lucide/svelte';
   import NameSection from '../lib/home/NameSection.svelte'; // HG1c «Dein Name», the first section
-  import { OPS, START_PLACES } from '../lib/bedienung.js';
+  import { OPS, OPS_GROUPS, START_PLACES } from '../lib/bedienung.js';
+  import CardFold from '../lib/ui/CardFold.svelte';
   import { ops, setOp, setStart } from '../lib/bedienung.svelte.js';
   import { SUGGEST_AREAS } from '../lib/clear/suggest.js';
   // Noah 27.10.2026 «2b»: the kinds (to buy, performance, free time, tools) switch only on Ich › Ruhig › Ausgeblendet und aus
@@ -147,33 +148,46 @@
           <p class="oplbl"><b id="look-motion">{t('Motion')}</b><small>{t('Full: everything glides, big moments with confetti. Calm: small movements only. Off: nothing moves.')}</small></p>
           <Seg labelledby="look-motion" value={theme.motion} options={MOTIONS.map((m) => ({ key: m.key, name: t(m.name) }))} onchange={setMotion} />
         </div>
-        <ul class="ops">
-          {#each OPS as o (o.key)}
-            <li>
-              <label class="op">
-                <span class="nm"><span>{t(o.name)}</span><small>{t(o.text)}</small></span>
-                <input type="checkbox" role="switch" class="opsw" data-op={o.key} checked={ops[o.key]} onchange={(e) => setOp(o.key, e.currentTarget.checked)} />
-              </label>
-            </li>
-          {/each}
-        </ul>
-        {#if ops.speak}<DictSettings />{/if}
-        <LocalAiSettings />
+        <!-- Noah «4a» 13.12.2026: three groups; on a phone each is one line with «n of m on» -->
+        {#each OPS_GROUPS as g (g.key)}
+          {@const items = OPS.filter((o) => g.keys.includes(o.key))}
+          <CardFold id={g.card} label={t(g.name)} hint={t('{on} of {n} on|ops', { on: items.filter((o) => ops[o.key]).length, n: items.length })} keep keepMounted>
+            <div class="opgroup" data-op-group={g.key}>
+              <h3 class="gh">{t(g.name)}</h3>
+              <ul class="ops">
+                {#each items as o (o.key)}
+                  <li>
+                    <label class="op">
+                      <span class="nm"><span>{t(o.name)}</span><small>{t(o.text)}</small></span>
+                      <input type="checkbox" role="switch" class="opsw" data-op={o.key} checked={ops[o.key]} onchange={(e) => setOp(o.key, e.currentTarget.checked)} />
+                    </label>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          </CardFold>
+        {/each}
+        {#if ops.speak}
+          <CardFold id="lk:diktat" label={t('Dictation and questions')} hint={t('Speech to text and answers in notes|ops')} keep keepMounted><DictSettings /></CardFold>
+        {/if}
+        <CardFold id="lk:ki" label={t('AI on this device')} hint={t('Models that run without internet|ops')} keep keepMounted><LocalAiSettings /></CardFold>
       </section>
       <!-- Paket Q #361: every area where the app suggests by itself can be switched off (all on at the start) -->
       <section aria-labelledby="look-sugg" data-suggest-areas>
         <h2 id="look-sugg">{t('Suggestions')}</h2>
         <p class="note">{t('What the app suggests by itself; switch off what you do not want. Saved with your data.')}</p>
-        <ul class="ops">
-          {#each AREAS as a (a.key)}
-            <li>
-              <label class="op">
-                <span class="nm"><span>{t(a.label)}</span><small>{t(a.text)}</small></span>
-                <input type="checkbox" role="switch" class="opsw" data-suggest={a.key} checked={suggest.on[a.key]} onchange={(e) => setArea(a.key, e.currentTarget.checked)} />
-              </label>
-            </li>
-          {/each}
-        </ul>
+        <CardFold id="lk:vorschlaege" label={t('Switch the suggestions on or off')} hint={t('{on} of {n} on|ops', { on: AREAS.filter((a) => suggest.on[a.key]).length, n: AREAS.length })} keep keepMounted>
+          <ul class="ops">
+            {#each AREAS as a (a.key)}
+              <li>
+                <label class="op">
+                  <span class="nm"><span>{t(a.label)}</span><small>{t(a.text)}</small></span>
+                  <input type="checkbox" role="switch" class="opsw" data-suggest={a.key} checked={suggest.on[a.key]} onchange={(e) => setArea(a.key, e.currentTarget.checked)} />
+                </label>
+              </li>
+            {/each}
+          </ul>
+        </CardFold>
         <p class="note" data-suggest-kinds-link>{t('Suggestions by kind (to buy, performance, free time, tools):')} <a href="#/me/ruhig/aus">{t('Me › Calm and personal › Hidden and switched off')}</a></p>
       </section>
       <!-- «Anpassen» (Noah 20.10.2026 «1a 2a 5a»): the menu and every page you changed -->
@@ -205,6 +219,8 @@
 </div>
 
 <style>
+  .gh { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-sub); }
+  .opgroup:first-child .gh { margin-top: 0; }
   .look {
     max-width: 1080px;
   }
