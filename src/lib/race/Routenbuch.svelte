@@ -11,6 +11,10 @@
   import { fetchPois, POI_KIND } from './outside.js';
   import { keepRoute, ALL_KM } from '../orte/strecke.js';
   import { openLabel } from './route-lib.js';
+  import RoutenbuchEdge from './RoutenbuchEdge.svelte';
+  import StarButton from '../orte/StarButton.svelte';
+  import StarEdit from '../orte/StarEdit.svelte';
+  import { starsQuery } from '../orte/starstore.js';
   import { raceHref } from './parts.js';
   import { stopsOf, stopsAhead, detourKm, comfortAhead, supplyOf, spaHint } from './routenbuch-lib.js';
   import { t, locale, num } from '../i18n.svelte.js';
@@ -19,6 +23,8 @@
   // the page is built anew for every race (RaceDetail keys the part), so the id stays the same here
   const id = untrack(() => ctx.trip.id);
 
+  const starQ = starsQuery();
+  const stars = $derived($starQ ?? null);
   const total = $derived(Number(ctx.route?.km) || 0);
   const pois = $derived(ctx.pois ?? []);
   const plan = $derived(ctx.plan);
@@ -62,7 +68,7 @@
 {#if !total}
   <section class="rc-box rc-soft" data-race-noroute>
     <h2 class="rc-h2">{t('Load the route first')}</h2>
-    <p class="rc-text">{t('The route book is made from the route: load the GPX file under «Prepare».')}</p>
+    <p class="rc-text">{t('The route book is made from the route: load the GPX file under «Prepare». Then mark places with «Star at places» and send them to the bike computer.')}</p>
     <a class="btn hi" href={raceHref(id, 'prepare')}>{t('To «Prepare»')}</a>
   </section>
 {:else}
@@ -72,7 +78,7 @@
         <p class="rc-text" data-rb-state>{t('{n} places along {km} km.', { n: num(pois.length), km: Math.round(total) })} {ctx.osmAt ? t('Places from {at}', { at: age(ctx.osmAt) }) : ''}</p>
         {#if !hasStars}<p class="rc-note">{t('For stars and spa of the hotels, load the places once more.')}</p>{/if}
       {:else}
-        <p class="rc-empty">{t('No places loaded yet. Load them once, then the book works without internet.')}</p>
+        <p class="rc-empty">{t('No places loaded yet. Load them once, then the book works without internet, and you can mark places with «Star at places».')}</p>
       {/if}
       <div class="rc-acts">
         <button type="button" class="btn" onclick={load} disabled={busy} data-rb-load><MapPin size={20} aria-hidden="true" /> {busy ? t('Loading…') : pois.length ? t('Load places again') : t('Load places from OpenStreetMap')}</button>
@@ -107,8 +113,10 @@
                     <b>{nameOf(s.lead)}</b>
                     <small>{subName(s.lead)} · {detour(s.lead)}{s.m.length > 1 ? ` · ${t('+{n} more here', { n: s.m.length - 1 })}` : ''}</small>
                     {#if h && h.key !== 'Hours unknown'}<small class:rc-ok={h.tone === 'ok'} class:rc-warn={h.tone === 'warn'}>{t(h.key, h.vars)}</small>{/if}
+                    <StarEdit place={s.lead} value={stars} />
                   </div>
                   {#if g.key === 'sleep' && call(s.lead)}<a class="rc-icon" href="tel:{call(s.lead)}" aria-label={t('Call {name}', { name: nameOf(s.lead) })}><Phone size={20} aria-hidden="true" /></a>{/if}
+                  <StarButton place={s.lead} value={stars} />
                 </li>
               {/each}
             </ul>
@@ -129,15 +137,19 @@
                   <small>
                     {p.tier === 3 ? t('Luxury suspected') : p.tier === 2 ? t('Comfort') : t('Simpler, only a bed')}{#if p.stars}{' '}· {'★'.repeat(p.stars)}{/if}{#if spaHint(p)}{' '}· {t('Spa or wellness (name or tag)')}{/if} · {detour(p)}
                   </small>
+                  <StarEdit place={p} value={stars} />
                 </div>
                 {#if call(p)}<a class="rc-icon" href="tel:{call(p)}" aria-label={t('Call {name}', { name: nameOf(p) })}><Phone size={20} aria-hidden="true" /></a>{/if}
                 {#if p.web}<a class="btn sm" href={/^https?:/.test(p.web) ? p.web : `https://${p.web}`} target="_blank" rel="noopener noreferrer">{t('Website')}</a>{/if}
+                <StarButton place={p} value={stars} />
               </li>
             {/each}
           </ul>
         {/if}
         <p class="rc-note">{t('The rating is a hint from OpenStreetMap, not a verdict. Whether a room is free, a call tells you.')}</p>
       </RaceBox>
+
+      <RoutenbuchEdge {ctx} value={stars} {food} {water} {total} />
 
       {#if supply}
         <RaceBox id="rb-supply" title={t('Supply at a glance')} what="Shows for how much of the route the next stop is within 10 km." why="You see where you need supplies." from="The same places.">

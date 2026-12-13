@@ -36,7 +36,7 @@ import { askDay, ASK_AT } from '../challengeask.js';
 import { tageszieleOf, withAuto, remindDays as zielDays } from '../tagesziel.js';
 import { wakeRows, wakeDays } from '../race/atlas-wecker.js';
 import { keyOf as raceKeyOf } from '../race/atlas.js';
-import { remindDays as momentDays } from '../abfragen/erinnerung.js';
+import { dailyItems } from './taeglich.js';
 
 export const PUSH_KEY = 'push';
 export const AHEAD_DAYS = 14;
@@ -96,6 +96,8 @@ export const KINDS = [
   // «Draussen» PR 2 (Noah 21.11.2026 «2b»): every day at the time of the challenge (16:00) while it runs
   { key: 'outdoor', label: 'Outdoors challenge', hint: 'Every day at 16:00 (or the time you set) while your challenge runs, until the day is reached.' },
   // «Wi gaht's»-Frage (Noah 30.11.2026 «1-5a», Datenanalyse Teil D): one message a day at your time, off until switched on
+  // «Täglich» (Noah 13.12.2026 «4a»): the morning message at 6:45, off until switched on; the switches of «Täglich» sit in their own card on the page
+  { key: 'qmorning', label: 'Morning questions', hint: 'Every morning at the time you set (6:45 at the start): one tap, how did you sleep? Not on a day you already answered.' },
   { key: 'moment', label: 'Evening question', hint: 'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.' },
   // «Challenges» PR 4 (Noah 22.11.2026 «c»): the question every 10 days, off until switched on
   { key: 'challengeask', label: 'Challenge question', hint: 'Every 10 days at 18:00: do you want a new challenge, a milestone or a crazy idea? Opens the page Challenges.' },
@@ -126,7 +128,7 @@ export const PUSH_GROUPS = [
   { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
-  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'moment', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv'] },
+  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'moment', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv'] },
 ];
 /** Paket H (#90): the shopping and charging reminder comes this many days before the trip. */
 export const SHOP_BEFORE = 2;
@@ -438,11 +440,9 @@ export function buildList(data) {
         add({ key: `outdoor:${day}`, at, title: t('Outdoors'), body: remindBody({ left, day, at: new Date(at), fc: data.outdoorFc ?? null, place: data.settings?.homePlace ?? null }), url: '#/' });
       }
   }
-  // «Wi gaht's»-Frage (Teil D): one message a day at the set time (today left out when it has passed or an evening question is answered)
-  if (on('moment')) {
-    const { at, days } = momentDays({ rec: data.settings?.momentRemind, today, nowHm: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, answeredToday: !!data.momentDone, ahead: AHEAD_DAYS });
-    for (const day of days) add({ key: `moment:${day}`, at: atMs(day, at), title: t("How are you?|reminder"), body: t('One tap: how was your day?'), url: '#/' });
-  }
+  // «Täglich» (Noah 13.12.2026 «4a»; before: the evening question alone): the messages every day at your time, from the one place
+  // push/taeglich.js; at the same time several become one message
+  for (const x of dailyItems({ on, data, today, nowHm: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, ahead: AHEAD_DAYS, tr: t })) add({ key: x.key, at: atMs(x.day, x.hm), title: x.title, body: x.body, url: x.url });
   // «Challenges»: the reminder of each own challenge that has a time (a day that reaches the goal sends none)
   if (on('ziele'))
     for (const c of withAuto(tageszieleOf(data.settings?.tagesziele), data.medToday))
