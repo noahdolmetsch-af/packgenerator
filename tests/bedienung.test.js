@@ -6,7 +6,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { quietNow, QUIET_FROM, QUIET_TO } from '../src/lib/quiet.js';
 import { speechApi, speechLang, heard, appendSpoken } from '../src/lib/speak.js';
-import { OPS, opOf, buzzNow, START_PLACES, DEFAULT_START, startOf, lastOf, startHash, AWAY_MS } from '../src/lib/bedienung.js';
+import { OPS, OPS_GROUPS, opOf, buzzNow, START_PLACES, DEFAULT_START, startOf, lastOf, startHash, AWAY_MS } from '../src/lib/bedienung.js';
 import { commandActions, COMMAND_HREF } from '../src/lib/search.js';
 import { lang } from '../src/lib/i18n.svelte.js';
 import DE from '../src/lib/i18n/de/index.js';
@@ -188,5 +188,17 @@ describe('1b: a restored tab after a pause', () => {
     expect(startHash({ hash: '#/inbox', search: '?text=Hallo', nav: 'navigate', seen: long, now })).toBe(null);
     expect(startHash({ start: 'pack', hash: '#/pack', nav: 'navigate', seen: long, now })).toBe(null);
     expect(startHash({ start: 'last', last: '#/bikes', hash: '#/gear', nav: 'navigate', seen: long, now })).toBe('#/bikes');
+  });
+});
+
+describe('the switches in three groups (Noah «4a» 13.12.2026)', () => {
+  it('every switch stands in exactly one group, no group names a switch that does not exist, every group has a German name', () => {
+    const all = OPS_GROUPS.flatMap((g) => g.keys);
+    expect([...all].sort()).toEqual(OPS.map((o) => o.key).sort());
+    expect(new Set(all).size).toBe(all.length);
+    for (const g of OPS_GROUPS) {
+      expect(g.card).toMatch(/^lk:/);
+      expect(DE[g.name]).toBeTruthy();
+    }
   });
 });
