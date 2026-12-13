@@ -398,7 +398,7 @@
   }
   .word {
     fill: var(--ink);
-    font: 600 16px var(--font-body);
+    font: 600 var(--fs-body) var(--font-body);
     opacity: 0;
   }
   .word.in.on {

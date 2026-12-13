@@ -335,7 +335,7 @@
     gap: 4px;
     margin: 0 auto 8px;
     padding: 4px;
-    border-radius: 26px;
+    border-radius: var(--r-4);
     background: var(--paper);
     box-shadow: 0 1px 2px var(--shadow);
   }
@@ -383,7 +383,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: 8px;
-    max-width: 480px;
+    max-width: 440px;
     margin: 0 auto 12px;
   }
   .mc {
