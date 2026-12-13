@@ -21,7 +21,7 @@
     gap: 2px;
     max-width: 100%;
     padding: 3px;
-    border-radius: 12px;
+    border-radius: var(--r-3);
     background: var(--paper-2);
     box-sizing: border-box;
   }
@@ -33,7 +33,7 @@
     align-items: center;
     justify-content: center;
     padding: 4px 6px;
-    border-radius: 9px;
+    border-radius: var(--r-ctl);
     color: var(--ink-2);
     font: 500 var(--fs-small)/1.2 var(--font-body);
     text-align: center;
