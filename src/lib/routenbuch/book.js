@@ -247,7 +247,12 @@ export function keyStops(book) {
   for (const c of S) {
     if (c.lead.src !== 'osm' || /Berg|Hütte|Camping/.test(c.lead.sub) || few(c)) rows.push({ km: c.km, p: c.lead, more: c.m.slice(1), why: c.lead.src !== 'osm' ? { k: 'own' } : few(c) ? { k: 'few' } : { k: 'sub' } });
   }
-  for (const p of book.pois) if (p.top) rows.push({ km: p.km, p, more: [], why: { k: 'top', n: p.top } });
+  for (const p of book.pois) {
+    if (!p.top) continue;
+    const same = rows.find((r) => r.p.id === p.id); // a top hotel that is also a key bed counts once, with the top reason
+    if (same) same.why = { k: 'top', n: p.top };
+    else rows.push({ km: p.km, p, more: [], why: { k: 'top', n: p.top } });
+  }
   rows.sort((a, b) => a.km - b.km);
   return rows.map((r) => ({ ...r, id: `${r.p.name || r.p.sub}|${Math.round(r.km)}` }));
 }

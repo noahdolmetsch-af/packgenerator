@@ -25,7 +25,7 @@ export function inventedBook() {
   add({ kind: 'food', sub: 'Kiosk', name: 'Kiosk Weit', km: 50, off: 1800, w: 1, hours: 'Mo–Fr 8–12' });
   for (let km = 5; km < 290; km += 17) add({ kind: 'water', sub: km % 2 ? 'Brunnen' : 'Quelle', name: '', km, off: Math.round(km * 3) % 200, conf: km % 3 ? 'ok' : 'mid' });
   for (let km = 20; km < 290; km += 38) {
-    add({ kind: 'sleep', sub: 'Hotel', name: `Hotel Seeblick ${km}`, km, off: 300, phone: '+41 55 000 11 11', lx: km % 2 ? 3 : 2, st: 4, spa: km % 2 ? 1 : 0, top: km % 2 ? 1 + Math.round(km / 38) : 0, webs: 'hotel.example', call: km === 20 || km === 134 ? `Nachtziel Tag ${km === 20 ? 1 : 2}: Zimmer, späte Ankunft` : '' });
+    add({ kind: 'sleep', sub: 'Hotel', name: `Hotel Seeblick ${km}`, km, off: 300, phone: '+41 55 000 11 11', lx: km % 2 ? 3 : 2, st: 4, spa: km % 2 ? 1 : 0, top: km === 58 ? 1 : km === 134 ? 2 : km % 2 ? 1 + Math.round(km / 38) : 0, webs: 'hotel.example', call: km === 20 || km === 134 ? `Nachtziel Tag ${km === 20 ? 1 : 2}: Zimmer, späte Ankunft` : '' });
     add({ kind: 'sleep', sub: 'Pension', name: `Pension Edelweiss ${km}`, km: km + 0.5, off: 500, lx: 1, hours: 'ab 16 Uhr' });
   }
   add({ kind: 'sleep', sub: 'Unterstand', name: 'Hütte Nord', km: 60, off: 900 });
