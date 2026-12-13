@@ -431,7 +431,7 @@ export default {
   'Warnings (weather, ice, light, rain on the way, eating) still come on their own and on time.':
     'Warnungen (Wetter, Glätte, Licht, Regen unterwegs, Essen) kommen weiter einzeln und pünktlich.',
   // «Bild bearbeiten» (Noah 28.10.2026)
-  'Take the screenshot on your phone as always, then open Me › Toolbox › Edit a picture.': 'Mach den Screenshot wie immer am Handy und öffne dann Ich › Werkzeugkasten › Bild bearbeiten.',
+  'Take the screenshot on your phone as always, then open Trips › Toolbox › Edit a picture.': 'Mach den Screenshot wie immer am Handy und öffne dann Touren › Werkzeugkasten › Bild bearbeiten.',
   // «Quick Links» (Noah 28.10.2026)
   'Open Quick Links in the bar (on a computer: in the sidebar).': 'Öffne Favoriten in der Leiste (am Computer: in der Seitenleiste).',
   'Open Quick Links in the bar.': 'Öffne Favoriten in der Leiste.',

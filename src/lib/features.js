@@ -626,7 +626,7 @@ const OWN_LISTED = [
   { id: 'f.calc', group: 'data', title: 'Calculator', text: 'Plus, minus, times, divided, percent', href: '#/me/tools/calc', words: 'rechner taschenrechner rechnen prozent plus minus' },
   { id: 'f.units', group: 'data', title: 'Convert units', text: 'km, kg, °C, tyre pressure; works offline', href: '#/me/tools/units', words: 'einheiten umrechnen masse meilen pfund fahrenheit psi bar reifendruck' },
   { id: 'f.zones', group: 'onway', title: 'Time zones', text: 'The time in other places', href: '#/me/tools/zones', words: 'zeitzonen uhrzeit zeit ausland reise flug' },
-  { id: 'f.compasstool', group: 'onway', title: 'Compass', text: 'North and your direction, from the phone', href: '#/me/tools/compass', words: 'kompass norden richtung himmelsrichtung orientierung' },
+  { id: 'f.compasstool', group: 'onway', title: 'Direction|tool', text: 'North and your direction, from the phone', href: '#/me/tools/compass', words: 'kompass norden richtung himmelsrichtung orientierung' },
   { id: 'f.phrases', group: 'onway', title: 'Phrases abroad', text: 'Important sentences, offline', href: '#/me/tools/phrases', words: 'sätze ausland sprache übersetzen französisch italienisch englisch' },
   { id: 'f.lightpush', group: 'onway', title: 'Light alarm', text: 'The evening before, when the ride goes on after sunset: pack the light and the reflective vest.', href: '#/me/push', words: 'licht wecker erinnerung dunkel sonnenuntergang reflexweste lampe' },
   { id: 'f.wearpush', group: 'bike', title: 'Parts worn', text: 'When a part reaches its km, e.g. the chain. At 08:00.', href: '#/me/push', words: 'teile abgenutzt verschleiss erinnerung kette reifen beläge km' },

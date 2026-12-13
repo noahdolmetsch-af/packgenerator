@@ -861,7 +861,7 @@
     <!-- Ich › Kleine Apps (mockup HB2) -->
     <LazyPage load={PAGES.MiniApps} />
   {:else if page === 'tools'}
-    <!-- Paket L «Werkzeugkasten»: Ich › Werkzeugkasten and its tools (#/me/tools/<key>) -->
+    <!-- Paket L «Werkzeugkasten»: Touren › Werkzeugkasten and its tools (#/me/tools/<key>) -->
     {#key toolKeyOf(hash)}<LazyPage load={PAGES.Tools} tool={toolKeyOf(hash)} />{/key}
   {:else if page === 'weblinks'}
     <!-- Paket L «Werkzeuge und Links» (Noah 19.10.2026 «1b»): links to other apps and pages -->

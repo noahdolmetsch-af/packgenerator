@@ -1,5 +1,6 @@
 <script>
   import KlappZeile from '../lib/ui/KlappZeile.svelte';
+  import AnEinemOrt from '../lib/ideen/AnEinemOrt.svelte';
   import Lead from '../lib/ui/Lead.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «4b», «5 a und nutzer kann b ausschalten und ausblenden»):
@@ -142,6 +143,8 @@
         <button type="submit" class="btn" aria-label={t('Add')}><Plus size={16} aria-hidden="true" /></button>
       </form>
       {#if emptyIn === b.key}<p class="rc-note" role="status" data-compass-empty>{t('Write something first, then tap «+».')}</p>{/if}
+      <!-- Vorschlag 3 (Noah «2b» 13.12.2026): the box shows its own entries; this line counts the dreams and ideas of every place -->
+      {#if b.key === 'dreams' || b.key === 'ideas'}<AnEinemOrt word={b.key} />{/if}
     </section>
   {/each}
 
