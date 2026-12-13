@@ -1,0 +1,20 @@
+// «Wochenring» und «Spuren-Karte» im Wochenblick (Noah «D und E» 13.12.2026, Skizzen D und E)
+export default {
+  'Goals as a ring': 'Ziele im Ring',
+  '{n} of {m} goals reached': '{n} von {m} Zielen erreicht',
+  'reached|ring': 'erreicht',
+  'started|ring': 'begonnen',
+  'still open|ring': 'noch offen',
+  'A full segment is a goal reached, a pale one is started, an empty one is still open. Tap a row to see its segment. Only a look back, nothing is rated.': 'Ein volles Stück ist ein erreichtes Ziel, ein blasses ist begonnen, ein leeres noch offen. Tippe auf eine Zeile, um ihr Stück zu sehen. Nur ein Rückblick, nichts wird bewertet.',
+  'Show all {n}|ring': 'Alle {n} zeigen',
+  'Show fewer|ring': 'Weniger zeigen',
+  'The week in tracks': 'Die Woche in Spuren',
+  'nothing recorded|spur': 'nichts erfasst',
+  'Moving|spur': 'Bewegen',
+  'Sleep, the night after|spur': 'Schlaf in der Nacht danach',
+  'Resting pulse|spur': 'Ruhepuls',
+  'Mood|spur': 'Stimmung',
+  'The night after {day} ({move}, your longest day) was {sleep}, shorter than the {rest} of your other nights this week.': 'Die Nacht nach dem {day} ({move}, dein längster Tag) dauerte {sleep}, kürzer als die {rest} deiner anderen Nächte in dieser Woche.',
+  'The night after {day} ({move}, your longest day) was {sleep}, longer than the {rest} of your other nights this week.': 'Die Nacht nach dem {day} ({move}, dein längster Tag) dauerte {sleep}, länger als die {rest} deiner anderen Nächte in dieser Woche.',
+  'One column per day. Bars: minutes of moving, minutes of sleep in the night after that day, your mood answer (1–10). The dot is the resting pulse. Only what was recorded; nothing is rated.': 'Eine Spalte pro Tag. Balken: Minuten Bewegung, Minuten Schlaf in der Nacht nach dem Tag, deine Stimmungsantwort (1–10). Der Punkt ist der Ruhepuls. Nur, was erfasst wurde; nichts wird bewertet.',
+};
