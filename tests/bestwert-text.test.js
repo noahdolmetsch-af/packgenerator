@@ -45,8 +45,10 @@ describe('the hint on Heute', () => {
     expect(bodyHints({ health: [], today: T, best, hfv }).map((h) => h.kind)).toEqual(['best', 'hfv']);
     expect(bodyHints({ health: [], today: T, best, no: { best: T } })).toEqual([]);
   });
-  it('a best HFV says the best only, not the high HFV a second time', () => {
+  it('a best HFV leaves the high-HFV line standing; it fills in only where that line does not exist', () => {
     const b = { ...best, key: 'hrv', value: 130 };
-    expect(bodyHints({ health: [], today: T, best: b, hfv }).map((h) => h.kind)).toEqual(['best']);
+    expect(bodyHints({ health: [], today: T, best: b, hfv }).map((h) => h.kind)).toEqual(['hfv']);
+    expect(bodyHints({ health: [], today: T, best: b }).map((h) => h.kind)).toEqual(['best']);
+    expect(bodyHints({ health: [], today: T, best: b, hfv, no: { hfv: T } })).toEqual([]);
   });
 });

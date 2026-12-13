@@ -4,7 +4,7 @@ PR folgt · 13.12.2026 · Auftrag: Noah 13.12.2026 20:10 «Mein Ruhepuls von 45 
 
 ## Was ist neu
 - **Bestwert erkennen** (`src/lib/auswerten/bestwert.js`, eine Stelle): Ein Ruhepuls ist ein Bestwert, wenn seit mindestens 60 Tagen kein gleich tiefer oder tieferer Wert da war (bei der HFV: gleich hoher oder höherer); Stufen 60, 90, 180, 365 Tage und Rekord. Es braucht mindestens 60 Tage Verlauf davor.
-- **Idee A, Satz mit «Davor»:** «Dein Ruhepuls von 45 heute ist der tiefste seit 65 Tagen. Davor: 7 h 44 Schlaf, ein Ruhetag davor.» oben in Form und Erholung › «Was auffällt» (`FormBestwerte.svelte`) und als erste Hinweiszeile im Körperband auf Heute (`bodyhints.js`, Art `best`; steht ein HFV-Bestwert, entfällt «hohe HFV»).
+- **Idee A, Satz mit «Davor»:** «Dein Ruhepuls von 45 heute ist der tiefste seit 65 Tagen. Davor: 7 h 44 Schlaf, ein Ruhetag davor.» oben in Form und Erholung › «Was auffällt» (`FormBestwerte.svelte`) und als erste Hinweiszeile im Körperband auf Heute (`bodyhints.js`, Art `best`; ein HFV-Bestwert ersetzt die Zeile «hohe HFV» nicht, er steht nur, wo diese Zeile nicht steht).
 - **Idee B, Wochenschnitt:** Ohne Tageswert steht der Satz zum 7-Tage-Schnitt (ab 5 Werten), nur in der App.
 - **Idee C, «Meine Bestwerte»:** eingeklappte Liste am Ende von «Was auffällt».
 - **Idee D, Bestwerte von Fahrten:** längste Fahrt, meiste Höhenmeter, beste 20-Minuten-Leistung (aus der Leistungskurve der Fahrten).
@@ -12,7 +12,7 @@ PR folgt · 13.12.2026 · Auftrag: Noah 13.12.2026 20:10 «Mein Ruhepuls von 45 
 - **Mitteilung aufs Handy** (`api/push.js`, `api/_lib/push.js`, `api/_lib/googlehrv.js`, `src/lib/push/schedule.js`): die eine Morgen-Abfrage liest neu auch den Ruhepuls bei Fitbit; höchstens eine Mitteilung pro Tag. Neue Schalter «Neue Bestwerte» und «Bestwerte der Woche» (Gruppe «Alltag», an, sobald die Erinnerungen an sind).
 
 ## Was fällt weg oder rutscht tiefer
-- Nichts fällt weg. Die Hinweiszeile «hohe HFV» auf Heute entfällt nur an einem Tag, an dem die HFV ein Bestwert ist (der Bestwert-Satz sagt es stärker). In «Was auffällt» rutschen die Zeilen unter den neuen Satz.
+- Nichts fällt weg. Die Zeile «hohe HFV» auf Heute bleibt, auch an einem Tag, an dem die HFV ein Bestwert ist; der Bestwert-Satz steht dann in Form und Erholung und in der Mitteilung.
 
 ## Selbst entschieden
 - Selbsterklärend-Prüfung: ein Satz in der Sprache der Seite, nichts über dem Inhalt (Satz steht in der Karte «Was auffällt», die Liste ist eingeklappt), nichts überladen (Heute: eine Zeile, die anderen hinter «+ n weitere»), nichts schlechter (ohne Bestwert ändert sich keine Seite).

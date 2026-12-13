@@ -106,11 +106,14 @@ export function bodyHints({ health, today, marked, settings, rec, activities, pl
     const h = pulseHint({ health, today, marked, settings });
     if (h) out.push(h);
   }
-  // «Neue Bestwerte» (Noah 13.12.2026): a best of today's resting pulse or HFV is rarer than a high HFV, so it comes first of the good news;
-  // a high HFV that is a best says it once (the best, not both)
-  const bestOn = best && !gone('best');
-  if (bestOn) out.push(best);
-  if (hfv && !gone('hfv') && !(bestOn && best.key === 'hrv')) out.push(hfv);
+  // «Neue Bestwerte» (Noah 13.12.2026): a best of today's resting pulse is rarer than a high HFV, so it comes first of the good news.
+  // A best HFV is a high HFV: when the line «Deine HFV ist heute …» stands, it says it (the best sentence is in Form und Erholung and
+  // in the message); the best sentence fills in only where that line does not stand (switched off, sent away, under the limit)
+  const hfvOn = !!hfv && !gone('hfv');
+  const bestOn = best && !gone('best') && (best.key !== 'hrv' || !hfv);
+  if (bestOn && best.key !== 'hrv') out.push(best);
+  if (hfvOn) out.push(hfv);
+  if (bestOn && best.key === 'hrv') out.push(best);
   if (!gone('load')) {
     const h = loadHint({ health, today });
     if (h) out.push(h);
