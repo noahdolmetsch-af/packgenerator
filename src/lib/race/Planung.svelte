@@ -9,7 +9,7 @@
   import ItemMenu from '../ui/ItemMenu.svelte'; // «Jedes Ding hat ein ⋯»: every point can be hidden for this race
   import { offerDone } from '../ui/rename.svelte.js';
   import PlanungSheet from './PlanungSheet.svelte';
-  import { lackedPast, lackedByPoint, lackedTexts } from './lacked-lib.js';
+  import { lackedPast, excessPast, lackedByPoint, lackedTexts } from './lacked-lib.js';
   import PlanungUebernehmen from './PlanungUebernehmen.svelte';
   import PlanungStaende from './PlanungStaende.svelte';
   import { liveQuery } from 'dexie';
@@ -33,6 +33,12 @@
   const lackedBy = $derived(lackedByPoint(lackedPast(pctx)));
   const lackedSay = (key) => {
     const tx = lackedTexts(lackedBy[key] ?? []);
+    return tx.slice(0, 2).join(', ') + (tx.length > 2 ? ' …' : '');
+  };
+  // «What was too much?» (Noah 13.12.2026 «a»): the same, for what you carried but did not need
+  const excessBy = $derived(lackedByPoint(excessPast(pctx)));
+  const excessSay = (key) => {
+    const tx = lackedTexts(excessBy[key] ?? []);
     return tx.slice(0, 2).join(', ') + (tx.length > 2 ? ' …' : '');
   };
   let openKey = $state('');
@@ -125,7 +131,7 @@
             </button>
             <ItemMenu name={t(p.title)} verbs={{ hide: { run: () => hide(p), explain: 'Away from the list and the count, it comes back under «Hidden»' } }}>
             <button type="button" class="pl-go" onclick={() => (openKey = p.key)} data-planung-open={p.key}>
-              <span class="pl-tx"><b>{t(p.title)}</b>{#if p.text || !p.seen}<small>{say(p)}</small>{/if}{#if p.seen}<small class="pl-seen" data-planung-seen={p.key}>{t(p.seen.text, seenArgs(p.seen.args))}</small>{/if}{#if lackedBy[p.key]}<small class="pl-lack" data-planung-lacked={p.key}>{t('Missing last time: {what}', { what: lackedSay(p.key) })}</small>{/if}</span>
+              <span class="pl-tx"><b>{t(p.title)}</b>{#if p.text || !p.seen}<small>{say(p)}</small>{/if}{#if p.seen}<small class="pl-seen" data-planung-seen={p.key}>{t(p.seen.text, seenArgs(p.seen.args))}</small>{/if}{#if lackedBy[p.key]}<small class="pl-lack" data-planung-lacked={p.key}>{t('Missing last time: {what}', { what: lackedSay(p.key) })}</small>{/if}{#if excessBy[p.key]}<small class="pl-lack" data-planung-excess={p.key}>{t('Too much last time: {what}', { what: excessSay(p.key) })}</small>{/if}</span>
               {#if p.remind}<span class="pl-due" data-planung-bell><Bell size={14} aria-hidden="true" /> {dayOf(p.remind.day)}</span>{:else if p.due && p.state !== 'done'}<span class="pl-due" class:late={p.due.days < 0}>{p.due.days < 0 ? t('overdue') : tn(p.due.days, 'in {n} day', 'in {n} days')}</span>{/if}
               <ChevronRight size={16} aria-hidden="true" />
             </button>

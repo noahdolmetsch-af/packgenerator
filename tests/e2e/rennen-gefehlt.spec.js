@@ -36,6 +36,16 @@ test('Rennen: was gefehlt hat, steht beim naechsten Rennen in Planung und auf de
   await box.locator('[data-race-add="lacked"]').press('Enter');
   await expect(box.locator('[data-race-list="lacked"] li')).toHaveCount(2);
 
+  // «what was too much?» in its own card, saved in its own list
+  const more = page.locator('[data-race-excess]');
+  await expect(more).toBeVisible();
+  await more.locator('[data-race-excess-point]').selectOption('lights');
+  await more.locator('[data-race-add="excess"]').fill('test_data_gtp_ Zweitlampe');
+  await more.locator('[data-race-add="excess"]').press('Enter');
+  await expect(more.locator('[data-race-list="excess"] li')).toHaveCount(1);
+  await expect(more.locator('[data-race-list="excess"] li')).toContainText('Zweitlampe');
+  await expect(box.locator('[data-race-list="lacked"] li')).toHaveCount(2);
+
   // the next race: the planning names it at the point «Lights», the window lists it with the race
   await page.goto(`./#/race/${NEXT}/planung`);
   const note = page.locator('[data-planung-lacked="lights"]');
@@ -45,7 +55,9 @@ test('Rennen: was gefehlt hat, steht beim naechsten Rennen in Planung und auf de
   const sheet = page.locator('[data-planung-sheet="lights"] [data-planung-lacked]');
   await expect(sheet).toContainText('Ersatzlicht');
   await expect(sheet).toContainText('Vorjahr');
+  await expect(page.locator('[data-planung-sheet="lights"] [data-planung-excess]')).toContainText('Zweitlampe');
   await page.keyboard.press('Escape');
+  await expect(page.locator('[data-planung-excess="lights"]')).toContainText('Zweitlampe');
 
   // the packing list of the next race: one line, each thing once
   await page.goto('./#/pack');
@@ -53,10 +65,13 @@ test('Rennen: was gefehlt hat, steht beim naechsten Rennen in Planung und auf de
   await expect(line).toBeVisible();
   await expect(line).toContainText('Ersatzlicht');
   await expect(line).toContainText('Kettenoel');
+  await expect(page.locator('[data-excess-line]')).toContainText('Zweitlampe');
+  await expect(page.locator('[data-excess-line]')).not.toContainText('Ersatzlicht');
 
   // the old race itself does not show its own notes as «last time»
   await page.goto(`./#/race/${OLD}/planung`);
   await expect(page.locator('[data-planung-lacked]')).toHaveCount(0);
+  await expect(page.locator('[data-planung-excess]')).toHaveCount(0);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
