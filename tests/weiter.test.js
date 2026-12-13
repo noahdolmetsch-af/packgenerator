@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { weiterOf, WEITER_ADDRESSES, WEITER_LABELS } from '../src/lib/nav/weiter.js';
+import { weiterOf, WEITER_ADDRESSES, WEITER_LABELS, WEITER_FAMILIES } from '../src/lib/nav/weiter.js';
 import { isUnknown } from '../src/lib/nav.js';
 import DE from '../src/lib/i18n/de/index.js';
 
@@ -24,6 +24,19 @@ describe('weiterOf', () => {
   });
   it('every address is a page of the app (no «page not found»)', () => {
     for (const a of WEITER_ADDRESSES) expect(isUnknown(a), a).toBe(false);
+  });
+  it('every family of pages names ways that exist, and a family never matches its own hub page', () => {
+    for (const f of WEITER_FAMILIES) expect(f.ok, f.pre).toBe(true);
+    // Navigationstest 13.12.2026: the pages that had no way on get one
+    expect(weiterOf('#/me/tools/calc').map((s) => s.href)).toEqual(['#/me/tools', '#/trips']);
+    expect(weiterOf('#/me/tools/gears').map((s) => s.href)[0]).toBe('#/bikes?tab=rig');
+    expect(weiterOf('#/me/ruhig/zahlen').map((s) => s.href)).toEqual(['#/me/ruhig', '#/me']);
+    expect(weiterOf('#/flow/plans/ultra').map((s) => s.href)).toEqual(['#/flow/wochenplan', '#/flow/training']);
+    expect(weiterOf('#/bikes?tab=shop&bike=x&visit=y').map((s) => s.href)).toEqual(['#/bikes?tab=care', '#/bikes']);
+    expect(weiterOf('#/gear?view=wish').length).toBe(2);
+    expect(weiterOf('#/flow/sport/act%3Atennis').map((s) => s.href)).toEqual(['#/auswerten/sportjahr', '#/flow/training']);
+    // the hubs themselves keep no line (they have their own ways)
+    for (const hub of ['#/flow/sports', '#/me/tools', '#/me/ruhig', '#/me/frei', '#/auswerten/sportjahr', '#/gear', '#/blocks', '#/timer', '#/bikes', '#/bikes?tab=care']) expect(weiterOf(hub), hub).toEqual([]);
   });
   it('every name has a German text', () => {
     for (const l of WEITER_LABELS) expect(DE[l], l).toBeTruthy();
