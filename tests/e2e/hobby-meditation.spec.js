@@ -230,6 +230,7 @@ test('Meditation einfach: start sheet → calm clock → gong → a sentence and
   const again = page.locator('dialog.sess[open]');
   await expect(again.locator('[role="timer"]')).toHaveAttribute('data-left', '60');
   await again.locator('[data-end-session]').click();
+  await again.locator('[data-end-confirm]').click(); // before the time «Beenden» asks once (Noah «1a» 13.12.2026)
   await expect(page.locator('.ftoast')).toContainText(T('Under a minute: not saved'));
   expect(await count(page, 'flowSessions')).toBe(1);
   expect(errors).toEqual([]);
@@ -314,11 +315,13 @@ test('Meditation einfach: the short page, a new template, a session from «Mehr 
   await page.clock.runFor(10_000);
   await expect(sess.locator('[role="timer"]')).toHaveAttribute('data-left', '1040');
 
-  // «Beenden» saves what ran (2:40 → 3 min), without asking; E opens; «Fertig» with nothing entered only closes
+  // «Beenden» asks once before the time is up (Noah «1a» 13.12.2026), then saves what ran (2:40 → 3 min); E opens; «Fertig» with nothing entered only closes
   await sess.locator('[data-end-session]').click();
+  await expect(sess.locator('[data-end-ask]')).toContainText(/2:\d\d/);
+  await sess.locator('[data-end-confirm]').click();
   await expect(page.locator('dialog.sess[open]')).toHaveCount(0);
   await expect(page).toHaveURL(/#\/flow\/act\/meditation\/done\//);
-  await expect(main.getByRole('heading', { level: 1, name: T('{n} minutes.', { n: 3 }) })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: T('{n} of {b} minutes.', { n: 3, b: 20 }) })).toBeVisible(); // ended early: «3 von 20 Minuten.» (Noah «2a» 13.12.2026)
   await expect.poll(() => count(page, 'flowSessions')).toBe(1);
   await main.locator('[data-save-note]').click();
   await expect(page).toHaveURL(/#\/flow\/act\/meditation$/);
@@ -507,7 +510,7 @@ test('Meditation Wünsche: four clocks, «Sanduhr» stays after a reload, its ti
   await sess.locator('[data-hide-time]').click();
   await expect(timer).toBeHidden();
   await expect(sess.locator('[data-hide-time]')).toHaveText(T('Show the time'));
-  await expect(sess.locator('.next')).toBeVisible();
+  await expect(sess.locator('.next')).toHaveCount(0); // every time is hidden, «nächster Klang» too (Noah «3a» 13.12.2026; before only the time)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
   // a reload: the session keeps running; the clock opens as Sanduhr with the time hidden.
@@ -530,6 +533,7 @@ test('Meditation Wünsche: four clocks, «Sanduhr» stays after a reload, its ti
   await sess.locator('[data-clock-view="ring"]').click();
   await expect(sess.locator('.dial')).toBeVisible();
   await sess.locator('[data-end-session]').click();
+  await sess.locator('[data-end-confirm]').click();
   await expect(page).toHaveURL(/#\/flow\/act\/meditation\/done\//);
   expect(errors).toEqual([]);
 });
