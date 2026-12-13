@@ -29,7 +29,8 @@
   import { liveQuery } from 'dexie';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { PLAN_KEY as TRAIN_KEY, KIND_NAMES as TRAIN_KINDS, shiftDay, copyWeek, cleanSession, planOf } from '../lib/training.js';
-  import { TP_KEY, prefsOf as tpPrefs, takeOffers } from '../lib/trainingpeaks.js';
+  import { TP_KEY, prefsOf as tpPrefs, takeOffers, declineOffers } from '../lib/trainingpeaks.js';
+  import { addLetGo, LETGO_KEY } from '../lib/training/verpasst.js';
   import { proposeWeek, loadOf } from '../lib/training/tpauswahl.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
@@ -150,6 +151,30 @@
   };
   /** The ticked offers into the plan. → { taken, undo } */
   const takeTicked = () => takeOffers(db, tpOn.map((r) => ({ id: r.o.id, day: r.day, mins: r.mins, time: r.time })), { today });
+  /* the window of an offered workout: leave it out this week (with the reason, it teaches the app) or replace it by a sport of «My activities» */
+  const LEAVE = [['sick', 'Sick'], ['busy', 'No time'], ['nolust', 'Not in the mood'], ['other', 'Did something else']];
+  async function leaveOffer(r, reason) {
+    const rec = (await db.settings.get(TP_KEY))?.value ?? null;
+    const kept = (await db.settings.get(LETGO_KEY))?.value ?? null;
+    await declineOffers(db, [r.o.id]);
+    await db.settings.put({ key: LETGO_KEY, value: addLetGo(kept, { day: r.day, reason, kind: r.o.kind, mins: r.mins }) });
+    offerDone(t('«{name}» left out this week.', { name: r.o.name }), async () => {
+      if (rec) await db.settings.put({ key: TP_KEY, value: rec });
+      await db.settings.put({ key: LETGO_KEY, value: kept ?? { items: [] } });
+    });
+  }
+  async function swapOffer(r, a) {
+    const rec = (await db.settings.get(TP_KEY))?.value ?? null;
+    const before = src?.sessions ?? [];
+    const one = sessionOf({ actId: a.actId, name: a.name, mins: a.mins || r.mins, day: r.day, time: r.time || undefined });
+    if (!one) return;
+    await saveTrain([...before, one]);
+    await declineOffers(db, [r.o.id]);
+    offerDone(t('«{name}» replaced by «{other}».', { name: r.o.name, other: a.name }), async () => {
+      await saveTrain(before);
+      if (rec) await db.settings.put({ key: TP_KEY, value: rec });
+    });
+  }
   async function takeTpNow() {
     const r = await takeTicked();
     if (r.taken) offerDone(tn(r.taken, '{n} workout from TrainingPeaks planned.', '{n} workouts from TrainingPeaks planned.'), r.undo);
@@ -258,7 +283,7 @@
 </script>
 
 <div class="wpl">
-  <PageHead title={t('Plan the week')} text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
+  <PageHead title={t('Plan the week')} place="week" text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
   <AreaIntro place="planweek" />
 
   {#if finished}
@@ -452,6 +477,10 @@
     why={o ? t('TrainingPeaks says {day}, {hours}.', { day: dayName(o.o.day), hours: hours(o.o.mins) }) : p?.src === 'usual' ? tn(p.weeks, 'You did this on this weekday in {n} of the last 4 weeks.', 'You did this on this weekday in {n} of the last 4 weeks.') : ''}
     saveLabel={o ? t('Use this') : p || a ? t('Plan it') : t('Save')}
     fit={o || p || a ? fit : () => null}
+    swaps={o ? palette.slice(0, 8).map((x) => ({ id: x.actId, name: x.name, a: x })) : []}
+    onswap={o ? (x) => swapOffer(o, x.a) : undefined}
+    leaveReasons={o ? LEAVE : []}
+    onleave={o ? (reason) => leaveOffer(o, reason) : undefined}
     onsave={sheetSave}
     onclose={() => (sheet = null)}
   />

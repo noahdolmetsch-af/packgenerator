@@ -82,3 +82,67 @@ test('Woche planen: TrainingPeaks offers, the ticked go into the plan, the rest 
   await expect(page.locator('[data-plan-tp] [data-tp-offer]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+const seedOffers = async (page) => {
+  await put(page, {
+    settings: [
+      {
+        key: 'trainingpeaks',
+        value: {
+          url: 'https://www.trainingpeaks.com/ical/TESTaaaa11bbbb.ics',
+          pick: true,
+          offered: true,
+          offers: [offer('tp2-e2e1', 0, 'test_data_gtp_ Steady State', 60), offer('tp2-e2e2', 1, 'test_data_gtp_ VO2max', 60), offer('tp2-e2e3', 2, 'test_data_gtp_ Recovery spin', 45)],
+        },
+      },
+    ],
+  });
+  await page.reload();
+};
+
+test('Woche planen: an offered workout is left out this week with a reason, Undo brings it back', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info, { data: fixture() });
+  await page.goto('./#/week/plan');
+  await expect(page.locator('[data-plan-days]')).toBeVisible();
+  await seedOffers(page);
+  const block = page.locator('[data-plan-tp]');
+  await expect(block.locator('[data-tp-offer]')).toHaveCount(3);
+  await block.locator('[data-tp-offer="tp2-e2e2"] button.tx').click();
+  const sheet = page.locator('[data-plan-sheet]');
+  await sheet.locator('[data-plan-leave-reason="nolust"]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(block.locator('[data-tp-offer]')).toHaveCount(2);
+  await expect(block.locator('[data-tp-offer="tp2-e2e2"]')).toHaveCount(0);
+  // the offer does not come back after a reload (left out for good), the reason is kept for the app
+  await page.reload();
+  await expect(page.locator('[data-plan-tp] [data-tp-offer]')).toHaveCount(2);
+  const kept = await page.evaluate(async () => {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('pack-generator'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const row = await new Promise((res) => { const q = db.transaction('settings').objectStore('settings').get('training.letgo'); q.onsuccess = () => res(q.result); });
+    db.close();
+    return row?.value?.items?.map((x) => x.reason) ?? [];
+  });
+  expect(kept).toEqual(['nolust']);
+  expect(errors).toEqual([]);
+});
+
+test('Woche planen: an offered workout is replaced by a sport of My activities', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info, { data: fixture() });
+  await page.goto('./#/week/plan');
+  await expect(page.locator('[data-plan-days]')).toBeVisible();
+  await seedOffers(page);
+  const block = page.locator('[data-plan-tp]');
+  await expect(block.locator('[data-tp-offer]')).toHaveCount(3);
+  const before = await page.locator('[data-session]').count();
+  await block.locator('[data-tp-offer="tp2-e2e3"] button.tx').click();
+  const sheet = page.locator('[data-plan-sheet]');
+  await sheet.locator('[data-plan-swap]').first().click();
+  await expect(sheet).toHaveCount(0);
+  await expect(block.locator('[data-tp-offer="tp2-e2e3"]')).toHaveCount(0);
+  await expect(page.locator('[data-session]')).toHaveCount(before + 1);
+  expect(errors).toEqual([]);
+});

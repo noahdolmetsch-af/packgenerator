@@ -50,7 +50,7 @@ test('TrainingPeaks: link in, workouts in My week with TP, link hidden, remove w
 
   await card.locator('[data-tp-link]').fill(LINK.replace('https://', 'webcal://'));
   await card.getByRole('button', { name: 'Testen und hinzufügen' }).click();
-  await expect(card.getByRole('status')).toContainText('2 Einheiten angeboten');
+  await expect(card.getByRole('status')).toContainText('2 Einheiten zur Auswahl');
   await expect(card.getByRole('status')).toContainText('1 Eintrag ohne Dauer weggelassen');
   expect(asked).toEqual({ url: LINK });
   // offered only: nothing is in the plan until the week is chosen
@@ -110,7 +110,7 @@ test('TrainingPeaks: the server is refused (403) and says so; the calendar file 
   await card.locator('[data-tp-file]').scrollIntoViewIfNeeded();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tp-403-${info.project.name}.png`, fullPage: false });
   await card.locator('[data-tp-file-input]').setInputFiles({ name: 'plan.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics()) });
-  await expect(card.getByRole('status')).toContainText('2 Einheiten angeboten');
+  await expect(card.getByRole('status')).toContainText('2 Einheiten zur Auswahl');
   await expect(page.locator('body')).not.toContainText('TESTaaaa11');
   await card.locator('[data-tp-file-input]').setInputFiles({ name: 'notes.ics', mimeType: 'text/calendar', buffer: Buffer.from('not a calendar') });
   await expect(card.getByRole('status')).toContainText('Diese Datei ist kein Kalender');

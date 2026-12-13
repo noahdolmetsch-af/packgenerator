@@ -57,7 +57,7 @@ export const maskLink = (url) => (cleanLink(url) ? 'https://www.trainingpeaks.co
 
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-/** The record in settings → { url, on, pick, offered, offers, declined, fetchedAt, error, found, skipped, rest, seen } ; url '' when there is no valid link. */
+/** The record in settings → { url, on, pick, offered, offers, declined, taken, fetchedAt, error, found, skipped, rest, seen } ; url '' when there is no valid link. */
 export function prefsOf(v) {
   const o = v && typeof v === 'object' ? v : {};
   const seen = {};
@@ -68,7 +68,10 @@ export function prefsOf(v) {
   const offers = (Array.isArray(o.offers) ? o.offers : []).map(cleanSession).filter((x) => x && x.src === TP_SRC).slice(0, MAX_OFFERS);
   const declined = {};
   if (o.declined && typeof o.declined === 'object') for (const [k, day] of Object.entries(o.declined).slice(0, MAX_SEEN)) if (/^tp2?-[\w]{1,12}$/.test(k) && isDay(day)) declined[k] = day;
-  return { url: cleanLink(o.url), on: o.on !== false, pick: o.pick !== false, offered: o.offered === true, offers, declined, fetchedAt: typeof o.fetchedAt === 'string' ? o.fetchedAt : null, error: typeof o.error === 'string' ? o.error : '', found: n(o.found), skipped: n(o.skipped), rest: n(o.rest), seen };
+  // `taken`: workouts the person chose in «Woche planen» (id → day); they stay in the plan when the feed is read again
+  const taken = {};
+  if (o.taken && typeof o.taken === 'object') for (const [k, day] of Object.entries(o.taken).slice(0, MAX_SEEN)) if (/^tp2?-[\w]{1,12}$/.test(k) && isDay(day)) taken[k] = day;
+  return { url: cleanLink(o.url), on: o.on !== false, pick: o.pick !== false, offered: o.offered === true, offers, declined, taken, fetchedAt: typeof o.fetchedAt === 'string' ? o.fetchedAt : null, error: typeof o.error === 'string' ? o.error : '', found: n(o.found), skipped: n(o.skipped), rest: n(o.rest), seen };
 }
 
 /* ----- one entry of the feed → one planned session ----- */
@@ -222,7 +225,7 @@ export function foldCopies(plan, feed, seen = {}) {
  * The plan with the feed written in. → { plan, seen, added, changed, removed, merged }.
  * plan: the sessions now; feed: sessionsFrom(); seen: { id: sig } of the last fetch (prefs.seen).
  */
-export function mergeFeed(plan, feed, seen = {}, { offer = false, migrate = false, today = '', declined = {} } = {}) {
+export function mergeFeed(plan, feed, seen = {}, { offer = false, migrate = false, today = '', declined = {}, taken = {} } = {}) {
   const folded = foldCopies(plan, feed, seen);
   plan = folded.plan;
   seen = folded.seen;
@@ -243,7 +246,7 @@ export function mergeFeed(plan, feed, seen = {}, { offer = false, migrate = fals
     }
     const f = fed.get(s.id);
     if (userOwn(s)) out.push(s);
-    else if (migrate && today && s.day >= today) removed++; // the first time in «auswählen»: what the feed wrote and nobody touched is offered again
+    else if (migrate && today && s.day >= today && !taken[s.id]) removed++; // in «auswählen» at every read: what the feed wrote, nobody touched and nobody chose is offered again (also when another device brought it back)
     else if (!f) removed++;
     else {
       if (sig(f) !== sig(s)) changed++;
@@ -320,10 +323,11 @@ async function refreshNow(db, { doFetch, now = Date.now(), force = false, today,
 /** The feed written into the plan and the record (the old sessions stay as they are changed by hand). */
 async function applyFeed(db, feed, { cur, link, now, today }) {
   const plan = (await db.settings.get(PLAN_KEY))?.value?.sessions ?? [];
-  const m = mergeFeed(plan.map(cleanSession).filter(Boolean), feed, cur.seen, { offer: cur.pick, migrate: cur.pick && !cur.offered, today, declined: cur.declined });
+  const m = mergeFeed(plan.map(cleanSession).filter(Boolean), feed, cur.seen, { offer: cur.pick, migrate: cur.pick, today, declined: cur.declined, taken: cur.taken });
   await db.settings.put({ key: PLAN_KEY, value: { sessions: prunePlan(m.plan, today), ...(feed.rest?.length ? { rest: feed.rest } : {}) } });
   const declined = Object.fromEntries(Object.entries(cur.declined).filter(([, day]) => day >= addDays(today, -BACK_DAYS)));
-  await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...cur, url: link, on: cur.on, offered: cur.pick ? true : cur.offered, offers: cur.pick ? m.offers.slice(0, MAX_OFFERS) : [], declined, fetchedAt: new Date(now).toISOString(), error: '', found: feed.sessions.length, skipped: feed.skipped, rest: feed.rest?.length ?? 0, seen: m.seen })) });
+  const taken = Object.fromEntries(Object.entries(cur.taken).filter(([, day]) => day >= addDays(today, -BACK_DAYS)));
+  await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...cur, url: link, on: cur.on, offered: cur.pick ? true : cur.offered, offers: cur.pick ? m.offers.slice(0, MAX_OFFERS) : [], declined, taken, fetchedAt: new Date(now).toISOString(), error: '', found: feed.sessions.length, skipped: feed.skipped, rest: feed.rest?.length ?? 0, seen: m.seen })) });
   return { ok: true, added: m.added, changed: m.changed, removed: m.removed, merged: m.merged, skipped: feed.skipped, found: feed.sessions.length, rest: feed.rest?.length ?? 0, offered: m.offers.length };
 }
 
@@ -363,7 +367,9 @@ export async function takeOffers(db, picks, { today = localDay() } = {}) {
   if (!add.length) return { taken: 0, undo: async () => {} };
   const taken = new Set(add.map((x) => x.id));
   await db.settings.put({ key: PLAN_KEY, value: { ...(cur ?? {}), sessions: prunePlan([...sessions, ...add], today) } });
-  await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...rec, offers: rec.offers.filter((o) => !taken.has(o.id)) })) });
+  const chosen = { ...rec.taken };
+  for (const x of add) chosen[x.id] = x.day;
+  await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...rec, taken: chosen, offers: rec.offers.filter((o) => !taken.has(o.id)) })) });
   // Undo (the page offers it): the plan and the record exactly as they were
   const undo = async () => {
     await db.settings.put({ key: PLAN_KEY, value: cur ?? { sessions: [] } });
