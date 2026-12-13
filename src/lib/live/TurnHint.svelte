@@ -9,23 +9,12 @@
    * then/thenM (the turn after it and its metres after this one: a small «then …» line, only within 1 km).
    * Navigation zum Ziel 2 (Noah 27.10.2026 «1a»): a big dark card, the arrow in its own box.
    */
-  import { ArrowUpLeft, ArrowUpRight, ArrowDownLeft, ArrowDownRight, CornerUpLeft, CornerUpRight, Undo2, Spline, RotateCw } from '@lucide/svelte';
+  import { TURN_ICON as ICON } from './turnicons.js';
   import { turnText, NOW_M } from './turns.js';
   import { t, num } from '../i18n.svelte.js';
 
   let { turn = null, distM = null, then = null, thenM = null } = $props();
 
-  const ICON = {
-    'slight-left': ArrowUpLeft,
-    'slight-right': ArrowUpRight,
-    left: CornerUpLeft,
-    right: CornerUpRight,
-    'sharp-left': ArrowDownLeft,
-    'sharp-right': ArrowDownRight,
-    'u-turn': Undo2,
-    bends: Spline,
-    roundabout: RotateCw,
-  };
   const Icon = $derived(turn ? ICON[turn.dir] : null);
   const m = $derived(Number.isFinite(distM) ? distM : turn?.distM);
   const said = $derived(turn && Number.isFinite(m) ? turnText(turn, m) : null);

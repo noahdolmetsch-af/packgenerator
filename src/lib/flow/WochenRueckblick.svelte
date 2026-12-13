@@ -36,6 +36,8 @@
   import WeekOlder from '../flow/WeekOlder.svelte';
   import WeekNote from '../flow/WeekNote.svelte';
   import CardFold from '../ui/CardFold.svelte';
+  import NormalBand from '../auswerten/NormalBand.svelte'; // «Üblich-Band»: the same band as «Dein Normal», here for the five numbers (Noah «1b 2a 3b» 12.12.2026)
+  import { weekBands, weekSentence, placeOf } from '../weekband.js';
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
@@ -79,6 +81,27 @@
   const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
   const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs) : null);
+  /* «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026): where the week stands in your own usual range; no band under 8 weeks of history */
+  const bands = $derived(data ? weekBands(data, monday, weekEnd(monday, today)) : null);
+  const sentence = $derived(data && any ? weekSentence(five, notes, bands) : null);
+  const BAND_OF = { hours: 'hours', km: 'km', hm: 'hm', n: 'n' };
+  const PLACE = { below: 'Lower than usual for you', usual: 'Usual for you', above: 'Higher than usual for you' };
+  const bandText = (f) => {
+    const b = bands?.[BAND_OF[f.key]];
+    if (!b) return '';
+    const fm = (v) => (f.key === 'hours' ? dauerSek(v) : num(v));
+    return `${t(valueName(f))}: ${valueOf(f)}${unitOf(f) ? ` ${unitOf(f)}` : ''}, ${t(PLACE[placeOf(b, f.value)])} (${t('Usual: {lo} to {hi}', { lo: fm(b.q1), hi: fm(b.q3) })})`;
+  };
+  const valueName = (f) => FIVE[f.key];
+  function sentenceText(s) {
+    const v = s.vars;
+    const head =
+      s.key === 'busy' ? tn(v.n, 'A fuller week than usual for you: {n} session, {km} km.', 'A fuller week than usual for you: {n} sessions, {km} km.', { km: num(v.km) })
+      : s.key === 'calm' ? tn(v.n, 'A calmer week than usual for you: {n} session, {km} km.', 'A calmer week than usual for you: {n} sessions, {km} km.', { km: num(v.km) })
+      : s.key === 'usual' ? tn(v.n, 'A usual week for you: {n} session, {km} km.', 'A usual week for you: {n} sessions, {km} km.', { km: num(v.km) })
+      : tn(v.n, 'This week: {n} session, {km} km.', 'This week: {n} sessions, {km} km.', { km: num(v.km) });
+    return v.sleep === 'low' ? `${head} ${t('Sleep was a little below your own mean.')}` : v.sleep === 'high' ? `${head} ${t('Sleep was a little above your own mean.')}` : head;
+  }
   const hasSleep = $derived(strip.some((d) => d.sleep != null));
   const hasMood = $derived(strip.some((d) => d.mood != null));
 
@@ -138,6 +161,7 @@
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
+      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{/if}
       <ul class="five">
         {#each five as f (f.key)}
           {@const Arrow = f.diff > 0 ? ArrowUp : f.diff < 0 ? ArrowDown : Minus}
@@ -146,10 +170,11 @@
             <b class="fv num">{valueOf(f)}{#if unitOf(f)}{' '}<small>{unitOf(f)}</small>{/if}</b>
             <span class="fd num"><Arrow size={14} aria-hidden="true" />{changeOf(f)}</span>
             {#if f.key === 'hours' && f.ca}<span class="fa num" data-five-ca>{t('of it «ca.» {h} h', { h: dauerSek(f.ca) })}</span>{/if}
+            {#if bands?.[BAND_OF[f.key]]}<NormalBand normal={bands[BAND_OF[f.key]]} value={f.value} label={bandText(f)} />{/if}
           </li>
         {/each}
       </ul>
-      <p class="cap">{t('Change against the same days of the week before.')}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{#if sums.uhr?.n}{' '}{tn(sums.uhr.n, 'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).', 'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).', { h: dauerSek(sums.uhr.min * 60) })}{/if}{#if sums.rest?.min}{' '}{t('Plus recovery {h}, not in the hours.', { h: dauerSek(sums.rest.min * 60) })}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
+      <p class="cap">{t('Change against the same days of the week before.')}{#if bands}{' '}{t('The band under a number is your usual range (middle half of {n} earlier weeks, the same days while the week runs); the dot is this week.', { n: bands.weeks })}{/if}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{#if sums.uhr?.n}{' '}{tn(sums.uhr.n, 'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).', 'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).', { h: dauerSek(sums.uhr.min * 60) })}{/if}{#if sums.rest?.min}{' '}{t('Plus recovery {h}, not in the hours.', { h: dauerSek(sums.rest.min * 60) })}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
       {#if sums.watch.n}
         <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(sums.watch.min * 60) })}</p>
       {/if}
@@ -365,6 +390,11 @@
     padding: var(--sp-3);
     border-radius: var(--radius);
     background: var(--paper-2);
+  }
+  .satz {
+    margin: 0;
+    font: 600 var(--fs-body) / 1.4 var(--font-body);
+    color: var(--ink);
   }
   .fl {
     color: var(--ink-3);
