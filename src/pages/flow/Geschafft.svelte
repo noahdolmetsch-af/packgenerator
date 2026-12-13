@@ -41,6 +41,7 @@
   import { dauer } from '../../lib/dauer.js';
   import { entryToShow, sourceKey, nthThisWeek, weekNumbers, hoursGoal, openGoals, compareLast, nextUnit, plannedFor, plannedWeek, zoneVsPlan } from '../../lib/flow/geschafft.js';
   import { actFacts, satzLines } from '../../lib/flow/satz.js';
+  import { reserveH, rememberH } from '../../lib/flow/satzhoehe.js';
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
@@ -108,6 +109,12 @@
   // «Der Satz nach dem Haken» (Noah 27.11.2026 «1b 2a»): two lines on top, the strongest first (rules: lib/flow/satz.js)
   const ownGoal = $derived(entry ? goals.list.find((g) => g.act.id === entry.actId) : null);
   const satz = $derived(more && entry && act ? satzLines(actFacts({ act, acts, log: more.allLog, entry, goal: ownGoal ? { n: ownGoal.n, of: ownGoal.of, met: ownGoal.met } : null }), actName(act), actName) : []);
+
+  // the card arrives a moment later: its place is kept at the height it usually has (satzhoehe.js), and the real height is remembered for the next tick
+  let satzBoxH = $state(0);
+  $effect(() => {
+    if (satzBoxH) rememberH(window.innerWidth, satzBoxH);
+  });
 
   const FEEL_TEXT = FEEL_KEY;
   // «Haken zuerst»: both are optional and can be taken back by tapping the chosen chip again
@@ -179,7 +186,7 @@
     </section>
 
     {#if satz.length}
-      <section class="card gs satz" data-geschafft-satz aria-label={t('What this tick says')}>
+      <section class="card gs satz" data-geschafft-satz aria-label={t('What this tick says')} bind:offsetHeight={satzBoxH}>
         {#each satz as l, i (l.kind)}
           <p class:big={i === 0} data-satz-kind={l.kind}>{l.text}</p>
         {/each}
@@ -187,7 +194,7 @@
       </section>
     {:else if !more && entry}
       <!-- the card comes a moment later (it reads all ticks): keep its place, so the chips below do not jump under a finger -->
-      <section class="card gs satz sk" aria-hidden="true" data-geschafft-satz-wait></section>
+      <section class="card gs satz sk" aria-hidden="true" style:min-height="{reserveH(window.innerWidth)}px" data-geschafft-satz-wait></section>
     {/if}
 
     <section class="card gs how" data-geschafft-how aria-label={t('Optional: how long and how was it')}>
@@ -370,9 +377,6 @@
     font-size: var(--fs-body);
     font-weight: 600;
     line-height: 1.4;
-  }
-  .satz.sk {
-    min-height: 112px;
   }
   .satz small {
     color: var(--ink-3);
