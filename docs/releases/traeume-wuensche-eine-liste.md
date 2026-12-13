@@ -1,6 +1,6 @@
 # Träume, Wünsche und Ideen in einer Liste
 
-PR folgt · 13.12.2026 · Auftrag: Noah «1a 2b 3a 4a 5a danach K1-K5» (Thread «App vereinfachen: kompletter Navigationstest»), Vorschlag 3 von 10, nach «3a» nur Anzeige
+PR 2364 · 13.12.2026 · Auftrag: Noah «1a 2b 3a 4a 5a danach K1-K5» (Thread «App vereinfachen: kompletter Navigationstest»), Vorschlag 3 von 10, nach «3a» nur Anzeige
 
 ## Was ist neu
 - **Ein Filter auf der einen Liste:** Ich › Träume, Wunschliste, Ideen (`#/me/ideen`) hat oben «Alle · Träume · Wunschliste · Ideen», je mit Zahl. Die Wahl steht in der Adresse (`?zeige=dreams|wishes|ideas`), Zurück und Neuladen behalten sie.
