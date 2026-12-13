@@ -3,15 +3,14 @@
  * «Form und Erholung». Pure functions; tests/form-zeitraum.test.js.
  */
 import { addDays } from '../../health.js';
+import { spannen } from '../../auswerten/spanne.js';
 
-/** The spans the chart can show: key, days, and the short name on its switch. */
-export const SPANS = [
-  { key: 'w4', days: 28, name: '4 wk|span' },
-  { key: 'w12', days: 84, name: '12 wk|span' },
-  { key: 'm6', days: 182, name: '6 mo|span' },
-  { key: 'y1', days: 365, name: '1 yr|span' },
-];
-export const SPAN_DEFAULT = 'w12';
+/**
+ * The spans the chart can show: key, days, and the name on its switch. Since Noah «5a» 13.12.2026 the fixed switch «Verlauf» of
+ * Auswerten (auswerten/spanne.js): 4 Wochen · 3 Monate · 1 Jahr · 2 Jahre (before 4 Wo · 12 Wo · 6 Mon · 1 J).
+ */
+export const SPANS = spannen();
+export const SPAN_DEFAULT = 'm3';
 
 /**
  * Your normal resting pulse: the middle half (25th to 75th percentile) of the 12 months (365 days) before today

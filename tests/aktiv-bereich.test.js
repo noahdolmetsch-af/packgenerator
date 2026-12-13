@@ -18,8 +18,8 @@ describe('the places', () => {
     expect(PLACE_TABS.week.map((x) => x.key)).toEqual(['week', 'training', 'notes', 'alltag']);
     expect(PLACE_TABS.week.find((x) => x.key === 'training').subs.map((x) => x.key)).toEqual(['flowhome', 'training', 'ziele', 'wochenplan', 'sports', 'rest']);
     // Schritt 12: tabs by question, every old page is a chip under one of them (since «Auswerten neu» three: Heute, Woche, Verlauf)
-    expect(PLACE_TABS.analysis.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'reached']); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf; «Vereinfachen» 2 (Noah 01.12.2026): Erreicht
-    expect(PLACE_TABS.analysis.flatMap((x) => x.subs.map((s) => s.key))).toEqual(expect.arrayContaining(['fragen', 'start', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'ideen', 'insights', 'weight', 'milestones']));
+    expect(PLACE_TABS.analysis.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'good', 'reached']); // «Auswerten neu» (Noah 24.11.2026 «2a»): Heute, Woche, Verlauf; «Vereinfachen» 2 (Noah 01.12.2026): Erreicht; «Gut tut» (Noah «2a» 13.12.2026)
+    expect(PLACE_TABS.analysis.flatMap((x) => x.subs.map((s) => s.key))).toEqual(expect.arrayContaining(['fragen', 'quellen', 'sportjahr', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'ideen', 'insights', 'weight', 'milestones']));
   });
   it('the start of Auswerten is its own page', () => {
     expect(pageOf('#/auswerten')).toBe('auswerten');
@@ -107,22 +107,26 @@ describe('«Nächstes Ziel» and shorter milestones (Noah 27.10.2026 «2a 3a»)'
   });
 });
 
-// «Ganze App neu denken» Schritt 12 (Noah 18.11.2026): Auswerten has five tabs, sorted by the question you ask (before: three groups in «Alle n»)
+// «Ganze App neu denken» Schritt 12 (Noah 18.11.2026): Auswerten has tabs sorted by the question you ask (before: three groups in «Alle n»)
+// «Bereich Auswerten verbessern» (Noah «1-5a» 13.12.2026): five tabs, the fourth is «Gut tut»; the Sports year and the data sources got a chip,
+// «Erkenntnisse» moved to «Erreicht», the Overview left the chips and stays reachable from Stand
 describe('Auswerten in five tabs by question', () => {
   const all = PLACE_TABS.analysis;
-  it('four tabs: Heute, Woche, Verlauf, Erreicht (before: overview, body, rides, how you are, own diagram)', () => {
-    expect(all.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'reached']);
+  it('five tabs: Stand, Wochenblick, Verlauf, Gut tut, Erreicht (before: overview, body, rides, how you are, own diagram)', () => {
+    expect(all.map((x) => x.key)).toEqual(['start', 'rides', 'verlauf', 'good', 'reached']);
     const subs = Object.fromEntries(all.map((x) => [x.key, x.subs.map((s) => s.key)]));
-    expect(subs.start).toEqual(['heute', 'fragen', 'start']); // «Auswerten neu» (Noah 24.11.2026): «Heute» is the new first chip
-    expect(subs.verlauf).toEqual(expect.arrayContaining(['verlauf', 'form', 'body', 'weight', 'insights']));
-    expect(subs.rides).toEqual(['woche', 'rides', 'ticks', 'learned']);
-    expect(subs.reached).toEqual(['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap']); // «Vereinfachen» 2 (Noah 01.12.2026)
-    expect(subs.verlauf).toEqual(expect.arrayContaining(['history', 'wohl', 'ideen', 'analyse']));
+    expect(subs.start).toEqual(['heute', 'fragen', 'quellen']); // «Auswerten neu» (Noah 24.11.2026): «Heute» is the first chip; «3a» 13.12.2026: data sources instead of the Overview
+    expect(subs.rides).toEqual(['woche', 'sportjahr', 'rides']);
+    expect(subs.verlauf).toEqual(['verlauf', 'form', 'body', 'weight', 'analyse']); // «2a» 13.12.2026: five chips instead of ten
+    expect(subs.good).toEqual(['wohl', 'insights', 'weiss', 'ideen', 'history', 'ticks']);
+    expect(subs.reached).toEqual(['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned']); // «Vereinfachen» 2 (Noah 01.12.2026)
   });
   it('no page of the old eighteen tabs is lost or stands twice', () => {
     const shown = all.flatMap((x) => x.subs.map((s) => s.key));
     expect(new Set(shown).size).toBe(shown.length);
-    expect([...shown].sort()).toEqual(['analyse', 'fragen', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'weiss', 'ideen', 'insights', 'weight', 'milestones', 'heatmap', 'neuland', 'gipfel', 'learned', 'year', 'start', 'challenges', 'heute', 'woche', 'verlauf'].sort());
+    expect([...shown].sort()).toEqual(['analyse', 'fragen', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'weiss', 'ideen', 'insights', 'weight', 'milestones', 'heatmap', 'neuland', 'gipfel', 'learned', 'year', 'quellen', 'sportjahr', 'challenges', 'heute', 'woche', 'verlauf'].sort());
+    // the Overview has no chip any more, but its address still belongs to the tab Stand (it is lit there)
+    expect(all[0].match('#/auswerten/uebersicht')).toBe(true);
   });
 });
 
@@ -131,22 +135,28 @@ describe('Auswerten: Heute is the start, the old overview moved', () => {
   it('the addresses tell the two pages apart, the tab stays the first one', () => {
     expect(subOf('analysis', '#/auswerten')?.key).toBe('heute');
     expect(subOf('analysis', '#/auswerten?x=1')?.key).toBe('heute');
-    expect(subOf('analysis', '#/auswerten/uebersicht')?.key).toBe('start');
+    expect(subOf('analysis', '#/auswerten/uebersicht')).toBe(null); // no chip of its own since «3a» 13.12.2026, the tab Stand is still lit
+    expect(subOf('analysis', '#/auswerten/quellen')?.key).toBe('quellen');
+    expect(subOf('analysis', '#/auswerten/sportjahr/velo')?.key).toBe('sportjahr');
+    expect(PLACE_TABS.analysis.find((x) => x.match('#/auswerten/sportjahr'))?.key).toBe('rides');
     expect(subOf('analysis', '#/auswerten/fragen')?.key).toBe('fragen');
     // «Auswerten neu» Teil 2: «Woche» is the first chip of the tab that was «Rides»; the Heute tab does not claim its address
     expect(subOf('analysis', '#/auswerten/woche')?.key).toBe('woche');
     expect(PLACE_TABS.analysis.find((x) => x.match('#/auswerten/woche'))?.key).toBe('rides');
     // «Auswerten neu» Teil 3: «Verlauf» is the first chip of the third tab, which also holds the pages of the old tabs Body, How you are and Own diagram
     expect(subOf('analysis', '#/auswerten/verlauf')?.key).toBe('verlauf');
-    for (const [h, k] of [['#/flow/form', 'form'], ['#/me/wohl', 'wohl'], ['#/auswerten/analyse', 'analyse'], ['#/me/weight', 'weight']]) {
+    for (const [h, k] of [['#/flow/form', 'form'], ['#/auswerten/analyse', 'analyse'], ['#/me/weight', 'weight']]) {
       expect(subOf('analysis', h)?.key, h).toBe(k);
       expect(PLACE_TABS.analysis.find((x) => x.match(h))?.key, h).toBe('verlauf');
     }
+    // «Gut tut» (Noah «2a» 13.12.2026)
+    expect(subOf('analysis', '#/me/wohl')?.key).toBe('wohl');
+    expect(PLACE_TABS.analysis.find((x) => x.match('#/me/wohl'))?.key).toBe('good');
     expect(PLACE_TABS.analysis.find((x) => x.key === 'rides').href).toBe('#/auswerten/woche');
     const tab = PLACE_TABS.analysis[0];
     expect(tab.href).toBe('#/auswerten');
     expect(tab.match('#/auswerten') && tab.match('#/auswerten/uebersicht')).toBe(true);
-    expect(PLACE_TABS.analysis.flatMap((x) => x.subs).find((x) => x.key === 'start').href).toBe('#/auswerten/uebersicht');
+    expect(PLACE_TABS.analysis.flatMap((x) => x.subs).find((x) => x.key === 'start')).toBe(undefined);
   });
 });
 

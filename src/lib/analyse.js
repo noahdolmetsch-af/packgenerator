@@ -5,10 +5,12 @@
  * (Körperwerte, a sport, or «Haken ausgewertet» for an activity; «2a»: no second page for the same).
  * Only to look at: no grades. Pure rules (no database, no clock): days are 'YYYY-MM-DD'.
  */
+import { spannen, WITH_WEEK } from './auswerten/spanne.js';
 
 /** The periods of the page in days; 365 is the year. */
-export const PERIODS = [7, 30, 90, 365];
-export const DEFAULT_PERIOD = 30;
+// the fixed switch «Verlauf» of Auswerten with «7 Tage» in front (Noah «5a» 13.12.2026, auswerten/spanne.js); before 7 · 30 · 90 Tage · Jahr
+export const PERIODS = spannen(WITH_WEEK).map((s) => s.days);
+export const DEFAULT_PERIOD = 28;
 
 /** The sources a user can switch on and off, in the order of the chips. */
 export const SOURCES = ['aktiv', 'fitbit', 'strava', 'body', 'check'];

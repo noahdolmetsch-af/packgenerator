@@ -24,10 +24,6 @@ export default {
   // K1 «Verlauf» on «Form und Erholung»
   'Over time|form': 'Verlauf',
   'Span|chart': 'Zeitraum',
-  '4 wk|span': '4 Wo',
-  '12 wk|span': '12 Wo',
-  '6 mo|span': '6 Mon',
-  '1 yr|span': '1 J',
   'Show|layer': 'Zeigen',
   'Form and recovery per day, {n} days': 'Form und Erholung pro Tag, {n} Tage',
   'highest {n}': 'höchste {n}',
