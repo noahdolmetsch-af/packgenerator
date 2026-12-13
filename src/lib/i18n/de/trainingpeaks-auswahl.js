@@ -20,6 +20,7 @@ export default {
   'Choose the workouts every week': 'Jede Woche die Einheiten auswählen',
   'TrainingPeaks only offers its workouts. In «Plan the week» you tick which of them go into your week; the app ticks what fits. Nothing is taken without your tap.': 'TrainingPeaks bietet seine Einheiten nur an. In «Woche planen» kreuzt du an, welche in deine Woche kommen; die App kreuzt vor, was passt. Ohne dein Tippen wird nichts übernommen.',
   'Every workout of TrainingPeaks goes into your plan as soon as it is fetched.': 'Jede Einheit von TrainingPeaks kommt in deinen Plan, sobald sie geholt wird.',
-  '{n} workout offered': '{n} Einheit angeboten',
-  '{n} workouts offered': '{n} Einheiten angeboten',
+  '{n} workout to choose from': '{n} Einheit zur Auswahl',
+  '{n} workouts to choose from': '{n} Einheiten zur Auswahl',
+  '{n} already in the plan or past': '{n} schon im Plan oder vorbei',
 };

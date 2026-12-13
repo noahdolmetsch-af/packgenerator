@@ -17,22 +17,23 @@ describe('hakenPick', () => {
     expect(p.done).toBe(1);
     expect(p.total).toBe(10);
   });
-  it('leaves the resting ones and the meditation out (it stands in «Für heute», Noah 30.11.2026 «2a»)', () => {
+  it('leaves the resting ones out and shows the meditation as a tile again (Noah 13.12.2026; before it stood only in «Für heute», 30.11.2026 «2a»)', () => {
     const states = [st('a'), st('rest', { resting: true }), st('meditation'), st('b'), st('x', { act: { id: 'x', page: 'meditation' } })];
     const p = hakenPick(states);
-    expect(p.shown.map((s) => s.act.id)).toEqual(['a', 'b']);
+    expect(p.shown.map((s) => s.act.id)).toEqual(['a', 'meditation', 'b', 'x']);
     expect(inFuerHeute(states[2])).toBe(true);
     expect(inFuerHeute(states[0])).toBe(false);
   });
-  it('counts the meditation in «x of y», like the page «Heute abhaken» (Noah 04.12.2026 «2a»), but does not show its tile', () => {
+  it('counts the meditation in «x of y», like the page «Heute abhaken» (Noah 04.12.2026 «2a»), and shows its tile (13.12.2026)', () => {
     const states = [st('a', { todayDone: true }), st('rest', { resting: true }), st('meditation', { todayDone: true }), st('b'), st('x', { act: { id: 'x', page: 'meditation' } })];
     const p = hakenPick(states);
-    expect(p.shown.map((s) => s.act.id)).toEqual(['a', 'b']);
+    expect(p.shown.map((s) => s.act.id)).toEqual(['a', 'meditation', 'b', 'x']);
     expect(p.done).toBe(2);
     expect(p.total).toBe(4);
+    expect(p.total).toBe(p.shown.length);
     expect(hakenPick([st('a'), st('meditation', { todayDone: true })])).toMatchObject({ done: 1, total: 2 });
   });
-  it('the menu counts the open ticks without the meditation, like the block', () => {
+  it('the menu counts the open ticks without the meditation, like the block (its tile does not change the open number)', () => {
     const states = [st('a', { open: true }), st('meditation', { open: true }), st('b', { open: true })];
     expect(openTicks(states)).toBe(2);
     expect(openTicks(states)).toBe(hakenPick(states).open);
@@ -48,7 +49,7 @@ describe('hakenPick', () => {
     const states = [st('a'), st('b'), st('c', { resting: true })];
     expect([...hakenIds(states)]).toEqual(['a', 'b']);
   });
-  it('hakenIds also hold the meditation, so «Active today» does not show it either', () => {
+  it('hakenIds hold the meditation too (its tile is in the block), so «Active today» does not show it either', () => {
     expect([...hakenIds([st('a'), st('meditation')])].sort()).toEqual(['a', 'meditation']);
   });
 });
@@ -82,8 +83,8 @@ describe('every tick stands once on Heute (Noah 05.12.2026 «1a»)', () => {
     { act: { id: 'med', name: 'Meditation', page: 'meditation' }, todayDone: false, open: true },
     { act: { id: 'cold', name: ' Kaltwasser ' }, resting: true, todayDone: false },
   ];
-  it('names what the block shows, in lower case, without the meditation and the resting ones', () => {
-    expect([...hakenNames(states, nameOf)]).toEqual(['gym']);
+  it('names what the block shows, in lower case, with the meditation and without the resting ones', () => {
+    expect([...hakenNames(states, nameOf)]).toEqual(['gym', 'meditation']);
   });
   it('finds a name of another list in that set, regardless of case and spaces', () => {
     const names = hakenNames(states, nameOf);

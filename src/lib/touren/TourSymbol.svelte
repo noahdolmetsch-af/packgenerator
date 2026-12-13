@@ -9,7 +9,7 @@
   const Icon = $derived(ICON[art] ?? Bike);
 </script>
 
-<span class="ts" data-tour-symbol={art} aria-hidden="true"><Icon size={16} strokeWidth={2} /></span>
+<span class="ts" data-tour-symbol={art} aria-hidden="true"><Icon size={14} strokeWidth={2} /></span>
 
 <style>
   .ts {
@@ -17,9 +17,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: var(--r-2);
+    width: 22px;
+    height: 22px;
+    border-radius: var(--r-1);
     background: color-mix(in srgb, var(--pc-trips, var(--pc)) 14%, transparent);
     color: var(--pc-trips, var(--pc));
   }

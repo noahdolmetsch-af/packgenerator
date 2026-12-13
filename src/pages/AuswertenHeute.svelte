@@ -6,6 +6,7 @@
    * then the four questions that lead to the pages below. The old start stands unchanged at #/auswerten/uebersicht.
    * Observation only: it says where a value stands, never why.
    */
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import { ChevronRight, TriangleAlert, Mountain } from '@lucide/svelte';
   import { db } from '../lib/db.js';
   import { formQuery } from '../lib/form-data.js';
@@ -52,7 +53,7 @@
 
 <div class="heute" data-page="auswerten-heute">
   <header class="ph">
-    <h1 class="title" data-page-title>{t('Status|tab')}</h1>
+    <h1 class="title" data-page-title><AreaTile place="analysis" />{t('Status|tab')}</h1>
     <p class="sub">{t('What your watch says today, against your own usual.')}</p>
   </header>
 

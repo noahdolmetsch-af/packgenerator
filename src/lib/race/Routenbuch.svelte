@@ -12,6 +12,7 @@
   import { keepRoute, ALL_KM } from '../orte/strecke.js';
   import { openLabel } from './route-lib.js';
   import RoutenbuchEdge from './RoutenbuchEdge.svelte';
+  import BookImport from './book/BookImport.svelte';
   import StarButton from '../orte/StarButton.svelte';
   import StarEdit from '../orte/StarEdit.svelte';
   import { starsQuery } from '../orte/starstore.js';
@@ -65,12 +66,21 @@
   }
 </script>
 
+{#snippet bookFile()}
+  <section class="rc-box rc-soft" data-bk-offer>
+    <h2 class="rc-h2">{t('The finished book|buch')}</h2>
+    <p class="rc-text">{t('Have a finished route book as a file? Choose it once. The book then opens as a page of its own, with the distance, climb and opening hours of every place. It stays on this device.|buch')}</p>
+    <BookImport {id} />
+  </section>
+{/snippet}
+
 {#if !total}
   <section class="rc-box rc-soft" data-race-noroute>
     <h2 class="rc-h2">{t('Load the route first')}</h2>
     <p class="rc-text">{t('The route book is made from the route: load the GPX file under «Prepare». Then mark places with «Star at places» and send them to the bike computer.')}</p>
     <a class="btn hi" href={raceHref(id, 'prepare')}>{t('To «Prepare»')}</a>
   </section>
+  {@render bookFile()}
 {:else}
   <div class="rc-grid rb-grid">
     <RaceBox id="rb-status" title={t('Route book')} what="Makes a book by kilometre from the route of this race." why="At every kilometre you see what comes next: food, water, a bed and a comfort hotel." from="The places of «Along the route» (OpenStreetMap); they stay on this device.">
@@ -166,6 +176,7 @@
       {/if}
     {/if}
   </div>
+  {@render bookFile()}
 {/if}
 
 <style>

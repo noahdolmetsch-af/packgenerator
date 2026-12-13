@@ -3,7 +3,7 @@
 // Everything is made up: a week like Noah's in shape (tennis, hockey, a bike-only feed), no real data.
 import { describe, it, expect } from 'vitest';
 import { proposeWeek, loadOf, HARD_MAX } from '../src/lib/training/tpauswahl.js';
-import { mergeFeed, prefsOf, takeOffers, declineOffers, TP_KEY } from '../src/lib/trainingpeaks.js';
+import { mergeFeed, prefsOf, takeOffers, declineOffers, importIcs, TP_KEY } from '../src/lib/trainingpeaks.js';
 import { PLAN_KEY } from '../src/lib/training.js';
 
 const MON = '2026-12-14';
@@ -153,5 +153,43 @@ describe('taking and leaving out offers', () => {
     expect(r.left).toBe(1);
     expect(db.peek(TP_KEY).declined).toEqual({ 'tp2-b': day(2) });
     expect(db.peek(TP_KEY).offers.map((o) => o.id)).not.toContain('tp2-b');
+  });
+});
+
+describe('a read of the feed never brings the old way back', () => {
+  const ymd = (d) => d.replace(/-/g, '');
+  const ev = (i, n, name) => ['BEGIN:VEVENT', `UID:u${i}@t`, `SUMMARY:${name}`, `DTSTART;VALUE=DATE:${ymd(day(n))}`, 'DESCRIPTION:Planned duration: 1:30', 'END:VEVENT'];
+  const ICS = ['BEGIN:VCALENDAR', 'VERSION:2.0', ...[ev(1, 1, 'Bike K3'), ev(2, 2, 'Bike Endurance'), ev(3, 3, 'Bike Recovery')].flat(), 'END:VCALENDAR'].join('\r\n');
+  const NOW = Date.parse('2026-12-13T11:00:00Z');
+  const read = (db) => importIcs(db, ICS, { today: '2026-12-13', now: NOW });
+  const ids = (db) => (db.peek(PLAN_KEY)?.sessions ?? []).map((x) => x.id);
+
+  it('what came back into the plan untouched (another device) is offered again at the next read', async () => {
+    const db = memDb({ [TP_KEY]: { url: 'https://www.trainingpeaks.com/ical/TESTaaaa11bbbb.ics', pick: true } });
+    await read(db);
+    expect(ids(db)).toEqual([]);
+    const offers = prefsOf(db.peek(TP_KEY)).offers;
+    expect(offers).toHaveLength(3);
+    // the other device writes them into the plan again, as the old way did
+    await db.settings.put({ key: PLAN_KEY, value: { sessions: offers.map((o) => ({ ...o })) } });
+    await read(db);
+    expect(ids(db)).toEqual([]);
+    expect(prefsOf(db.peek(TP_KEY)).offers).toHaveLength(3);
+  });
+  it('what was chosen stays in the plan, also unchanged', async () => {
+    const db = memDb({ [TP_KEY]: { url: 'https://www.trainingpeaks.com/ical/TESTaaaa11bbbb.ics', pick: true } });
+    await read(db);
+    const first = prefsOf(db.peek(TP_KEY)).offers[0];
+    await takeOffers(db, [{ id: first.id }], { today: '2026-12-13' });
+    expect(prefsOf(db.peek(TP_KEY)).taken[first.id]).toBe(first.day);
+    await read(db);
+    expect(ids(db)).toEqual([first.id]);
+    expect(prefsOf(db.peek(TP_KEY)).offers.map((o) => o.id)).not.toContain(first.id);
+    expect(prefsOf(db.peek(TP_KEY)).offers).toHaveLength(2);
+  });
+  it('the old way (pick off) still writes everything into the plan', async () => {
+    const db = memDb({ [TP_KEY]: { url: 'https://www.trainingpeaks.com/ical/TESTaaaa11bbbb.ics', pick: false } });
+    await read(db);
+    expect(ids(db)).toHaveLength(3);
   });
 });
