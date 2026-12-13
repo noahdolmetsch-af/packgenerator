@@ -26,6 +26,8 @@ export const ITEM_PLACES = [
   { name: 'Episode row with its menu (Hören)', file: 'src/lib/hoeren/EpisodeRow.svelte', marker: 'MoreActions', verbs: [] },
   { name: 'Podcast episodes (the page Hören)', file: 'src/pages/Hoeren.svelte', marker: 'EpisodeRow', verbs: [] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
+  // Wi gaht's (Noah «2a» 13.12.2026): «Bearbeiten» on the page of a round; every question has the menu, the arrows sort them
+  { name: 'Questions on the page of a round (Wi gaht\'s)', file: 'src/lib/abfragen/RoundQuestions.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide', 'remove'] },
 ];
 
 /** A file that draws a list and deletes things (the things a person made): it needs the menu. */

@@ -41,7 +41,7 @@ describe('the feed: a free day is no session', () => {
     expect(f.sessions.length).toBe(1);
   });
   it('the plan record keeps the days, the record counts them, the same feed gives the same record', async () => {
-    const db = memDb();
+    const db = memDb({ [TP_KEY]: { pick: false } });
     const r = await importIcs(db, FEED, { now: Date.parse('2026-12-07T10:00:00Z'), today: TODAY });
     expect(r.rest).toBe(2);
     expect(db.peek(PLAN_KEY).rest).toEqual([day(1), day(4)]);

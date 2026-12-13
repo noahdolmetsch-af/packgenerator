@@ -17,6 +17,7 @@ import { flowStates } from './flow.js';
 import { weekGoals } from './flowweek.js';
 import { loadsOf } from './training/week/weeks.js';
 import { weekCalc, moveLog } from './weekcalc.js';
+import { usualWeek } from './weekrhythm.js'; // the one «usual» (Noah «3a» 13.12.2026)
 import { pulsZahlen, sumSecs } from './flow/pulszahlen.js';
 
 /** The two «Wi gaht's?» questions the strip shows (abfragen.js), and their field in the old daily check. */
@@ -240,9 +241,10 @@ export function weekNotes(data, monday, today, bounds) {
   // hours against the usual
   const upto = weekEnd(monday, today);
   const secs = weekSums(data, monday, upto).secs;
-  const usual = mean(Array.from({ length: USUAL_WEEKS }, (_, i) => weekSums(data, shiftDay(monday, -7 * (i + 1)), shiftDay(upto, -7 * (i + 1))).secs));
+  const usualRow = usualWeek(data, monday, upto); // the middle of the weeks before, the same value as everywhere on the page (weekrhythm.js)
+  const usual = usualRow?.secs ?? 0;
   // «üblich» says its window (Noah «5a», «D6» 10.12.2026): n weeks before, each up to the same weekday while the week runs (upto)
-  const win = { n: USUAL_WEEKS, ...(upto < shiftDay(monday, 6) ? { upto } : {}) };
+  const win = { n: usualRow?.weeks ?? 0, ...(upto < shiftDay(monday, 6) ? { upto } : {}) };
   if (usual > 0 && secs > 0 && Math.abs(secs - usual) >= usual * 0.2) out.push({ key: secs > usual ? 'hours-more' : 'hours-less', kind: secs > usual ? 'good' : 'note', vars: { a: secs, b: Math.round(usual), ...win } });
   else if (usual > 0 && !secs && monday < mondayOf(today)) out.push({ key: 'hours-none', kind: 'note', vars: { b: Math.round(usual), ...win } });
   // Z1–Z2
@@ -296,7 +298,7 @@ export function weekHighs(acts = [], monday) {
  *   running  the shown week is not over: only what is usual, no «quiet week»
  * plan: the sessions already planned for the week after. → { key, hours, plan: { n, mins } } or null without any activity.
  */
-export function weekAhead(acts = [], sessions = [], monday, today = null, secsOfWeek = null) {
+export function weekAhead(acts = [], sessions = [], monday, today = null, secsOfWeek = null, usualRow = null) {
   const ms = Array.from({ length: USUAL_WEEKS }, (_, i) => shiftDay(monday, (i - USUAL_WEEKS + 1) * 7));
   const loads = loadsOf(acts);
   const sum = (m, f) => acts.filter((a) => inWeek(a.day, m)).reduce((s, a) => s + f(a), 0);
@@ -309,11 +311,14 @@ export function weekAhead(acts = [], sessions = [], monday, today = null, secsOf
   const planned = sessions.filter((s) => inWeek(s.day, next));
   const plan = { n: planned.length, mins: planned.reduce((s, x) => s + x.mins, 0) };
   const [, a, b, c] = series;
-  const usual = mean(series.slice(0, -1));
+  // usualRow: the one usual week of the page (weekrhythm.js usualWeek, the middle of up to half a year); without it the mean of the weeks shown here
+  const usualSecs = usualRow ? usualRow.secs : Math.round(mean(bySecs.slice(0, -1)) ?? 0);
+  const usualWeeks = usualRow ? usualRow.weeks : USUAL_WEEKS - 1;
+  const usual = series === bySecs && usualRow ? usualRow.secs : mean(series.slice(0, -1));
   let key = 'keep';
   // the week is still running: nothing «lies behind you» yet, say what is usual instead
-  if (today && monday === mondayOf(today)) return { key: 'running', secs: bySecs.at(-1), usualSecs: Math.round(mean(bySecs.slice(0, -1)) ?? 0), usualWeeks: USUAL_WEEKS - 1, plan, next, kw: isoWeek(next) }; // usualWeeks: the whole weeks the usual week is the mean of (Noah «5a» 10.12.2026)
+  if (today && monday === mondayOf(today)) return { key: 'running', secs: bySecs.at(-1), usualSecs, usualWeeks, plan, next, kw: isoWeek(next) }; // usualWeeks: the whole weeks the usual week is the mean of (Noah «5a» 10.12.2026)
   if (a > 0 && b > a && c > b) key = 'calmer';
   else if (usual > 0 && c < usual * 0.5) key = 'back';
-  return { key, secs: bySecs.at(-1), usualSecs: Math.round(mean(bySecs.slice(0, -1)) ?? 0), plan, next, kw: isoWeek(next) };
+  return { key, secs: bySecs.at(-1), usualSecs, plan, next, kw: isoWeek(next) };
 }
