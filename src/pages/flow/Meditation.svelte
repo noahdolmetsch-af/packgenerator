@@ -13,6 +13,7 @@
    * the start sheet of «Heute abhaken» (lib/flow/hobby/medstart.js).
    */
   import HintCard from '../../lib/pageinfo/HintCard.svelte';
+  import SportReiter from '../../lib/flow/SportReiter.svelte';
   import PageMore from '../../lib/pageinfo/PageMore.svelte';
   import TipLine from '../../lib/pageinfo/TipLine.svelte';
   import { ChevronRight, Play, Plus, Star, Ellipsis, Bell, Flower2, Clock } from '@lucide/svelte';
@@ -28,7 +29,7 @@
   import { daysGrid, streaks, recentSessions, noteOf, MED_DURATIONS, CLOCK_KEY, clockPrefOf, bowlWords } from '../../lib/flowmed.js';
   import { saveStars } from '../../lib/flowdb.js';
   import { clockState, actName } from '../../lib/flow/ui.svelte.js';
-  import { beginMed, tplStart, medTemplates, lastStart, artOfData, startLine } from '../../lib/flow/hobby/medstart.js';
+  import { isMedAct, beginMed, tplStart, medTemplates, lastStart, artOfData, startLine } from '../../lib/flow/hobby/medstart.js';
   import { actGoalText, dayShort, wd } from '../../lib/flow/words.js';
   import { tplName, artName, msName, val, timeShort } from '../../lib/flow/hobby/words.js';
   import { prefsOf, PREFS_KEY } from '../../lib/timer.js';
@@ -147,6 +148,7 @@
         {t('Goal|flow')} {actGoalText(act, today)}{#if str.now}{' · '}{tn(str.now, 'streak {n} day', 'streak {n} days')}{/if}{' · '}{running ? t('running now') : doneToday ? t('done today') : t('still open today')}{#if st?.resting}{' · '}{t('resting')}{/if}
       </p>
     </header>
+    <SportReiter {actId} here="erfassen" name={actName(act)} med={isMedAct(act)} />
 
     <!-- IF2 (Noah 14.10.2026, approved 04:32) on the central meditation page: the tip of the day, at the end the fold -->
     <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->
