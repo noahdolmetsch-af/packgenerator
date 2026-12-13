@@ -290,7 +290,7 @@
 </script>
 
 <div class="wkp">
-  <PageHead {title} text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
+  <PageHead {title} place="week" text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
   <!-- Diese Woche aufräumen (23.11.2026): one help line «Was du hier tun kannst»; «So geht's» does not stand a second time under it -->
   <AreaIntro place="weekplan" quiet />
 

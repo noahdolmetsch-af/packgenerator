@@ -1,5 +1,6 @@
 <script>
   import Lead from '../ui/Lead.svelte';
+  import AreaTile from '../ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   /**
    * Design-Refresh P7 «Velo» (V5–V14, Noah 12.10.2026): the head of a bike sub-page as in the mockups:
    * a quiet path back («‹ Velo › Pflege › Gravel Blau»), the page title, one quiet line, and the
@@ -17,7 +18,7 @@
   import PfadZeile from '../nav/PfadZeile.svelte'; // the one path line of the app (Test «App aus einem Guss» F1)
 
   // tabName: the name for the browser tab when the big title is only one view of a page («Gold» of Kursblick: «Gold · Kursblick»)
-  let { crumbs = [], here = '', title, sub = '', children = null, bike = null, tabName = '', back = null } = $props();
+  let { crumbs = [], here = '', title, sub = '', children = null, bike = null, tabName = '', back = null, place = '' } = $props();
   // the path shows the fixed place; where you came from stands apart in front of it (zurueck.js, Noah «1a 2a 3a 4a» 07.12.2026)
   const steps = $derived(back ? [] : crumbs.length ? fitSteps(helpHere.route, crumbs, here || title, { bars: false, own: !!bike }) : []);
   const origin = $derived(back ? null : backOriginOf(steps));
@@ -26,7 +27,7 @@
 <header class="vhead" class:withpic={!!bike}>
   {#if bike}<HeadPhoto {bike} />{/if}
   <PfadZeile {steps} back={back ?? origin} here={here || title} cls="crumbs" label={t('Path')} />
-  <h1 class="title" data-page-title data-tab-name={tabName || undefined}>{title}</h1>
+  <h1 class="title" data-page-title data-tab-name={tabName || undefined}>{#if place}<AreaTile {place} />{/if}{title}</h1>
   {#if sub}<p class="vsub"><Lead text={sub} /></p>{/if}
   {#if children}<div class="vacts">{@render children()}</div>{/if}
 </header>
