@@ -19,6 +19,7 @@ export const ITEM_PLACES = [
   { name: 'Own words of the suggestion in Meditation', file: 'src/pages/flow/MedMore.svelte', marker: 'OwnWords', verbs: [] },
   // Favoriten (Noah «1-5a» 06.12.2026): one list; every row has the one menu, the page holds the list
   { name: 'Favourites list (rows with the menu)', file: 'src/lib/quick/FavList.svelte', marker: 'ItemMenu', verbs: ['rename', 'move', 'remove'] },
+  { name: 'Favourites: starred places (read only)', file: 'src/lib/quick/FavOrte.svelte', marker: 'ItemMenu', verbs: ['remove'] },
   { name: 'Favourites (the page)', file: 'src/pages/Quick.svelte', marker: 'FavList', verbs: [] },
   // Meditation › Sitzungen (Noah «1-4a» 13.12.2026): every row of the log has the menu (Change opens the note, Delete is gone at once with Undo)
   { name: 'Sessions in the log of the meditation', file: 'src/pages/flow/MedLog.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
