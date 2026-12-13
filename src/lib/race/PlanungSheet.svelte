@@ -10,7 +10,7 @@
   import { db } from '../db.js';
   import { addTodo, removeTodo } from '../merkendb.js';
   import { listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindPatch, remindDay, REMINDS } from './planung-lib.js';
-  import { lackedPast, lackedByPoint } from './lacked-lib.js';
+  import { lackedPast, excessPast, lackedByPoint } from './lacked-lib.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
@@ -27,6 +27,7 @@
   const rows = $derived(point.list ? listOf(stored, key) : []);
   // what you wrote down as missing at this point after your earlier races (Noah 12.12.2026 «7»)
   const lacked = $derived(lackedByPoint(lackedPast(ctx))[key] ?? []);
+  const excess = $derived(lackedByPoint(excessPast(ctx))[key] ?? []);
   const bottles = $derived(key === 'bottles' ? bottlesOf(stored, ctx.route?.km ? Math.round(ctx.route.km) : 0, ctx.pois ?? []) : null);
   const lc = $derived(key === 'lights' ? lightsOf(ctx) : null);
   const note = $derived(stored.planung?.notes?.[key] ?? '');
@@ -87,6 +88,12 @@
       <div class="pls-seen" data-planung-lacked>
         <span>{t('Missing in earlier races')}:</span>
         <ul class="pls-lack">{#each lacked as r (r.tripId + r.id)}<li>{r.text} <small>{r.title}</small></li>{/each}</ul>
+      </div>
+    {/if}
+    {#if excess.length}
+      <div class="pls-seen" data-planung-excess>
+        <span>{t('Too much in earlier races')}:</span>
+        <ul class="pls-lack">{#each excess as r (r.tripId + r.id)}<li>{r.text} <small>{r.title}</small></li>{/each}</ul>
       </div>
     {/if}
 

@@ -124,6 +124,9 @@ function extraOf(tags) {
   if (tags.fireplace === 'yes') o.fire = true;
   if (tags.website || tags['contact:website']) o.web = String(tags.website || tags['contact:website']).slice(0, 200);
   if (tags.email || tags['contact:email']) o.mail = String(tags.email || tags['contact:email']).slice(0, 120);
+  const stars = parseInt(String(tags.stars ?? ''), 10);
+  if (stars >= 1 && stars <= 5) o.stars = stars;
+  if (tags.spa === 'yes' || tags.sauna === 'yes' || tags.swimming_pool === 'yes' || tags.wellness === 'yes') o.spa = true;
   if (tags['addr:country']) o.country = String(tags['addr:country']).slice(0, 2).toUpperCase();
   return o;
 }

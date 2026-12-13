@@ -51,6 +51,7 @@
     strategy: () => import('./Strategie.svelte'),
     prepare: () => import('./Prepare.svelte'),
     route: () => import('./AlongRoute.svelte'),
+    routenbuch: () => import('./Routenbuch.svelte'),
     ride: () => import('./RaceMode.svelte'),
     after: () => import('./After.svelte'),
     brief: () => import('./Briefing.svelte'),

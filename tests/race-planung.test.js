@@ -1,7 +1,7 @@
 // Bereich: Rennen
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
-import { lackedOf, lackedPast, lackedByPoint, lackedTexts } from '../src/lib/race/lacked-lib.js';
+import { lackedOf, lackedPast, lackedByPoint, lackedTexts, excessOf, excessPast } from '../src/lib/race/lacked-lib.js';
 import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
@@ -423,5 +423,13 @@ describe('what was missing in earlier races (Noah 12.12.2026 «7»)', () => {
     const rows = lackedPast({ trip: trips[2], trips, races, today: '2026-12-12' });
     expect(Object.keys(lackedByPoint(rows))).toEqual(['bottles', '', 'lights']);
     expect(lackedTexts([{ text: 'Spare light' }, { text: 'spare light' }, { text: 'Lube' }])).toEqual(['spare light', 'Lube']);
+  });
+  it('reads «too much» from its own field and never mixes it with «missing»', () => {
+    const r2 = { 'r-old': { lacked: [{ id: 'a', point: 'lights', text: 'Spare light' }], excess: [{ id: 'x', point: 'bottles', text: 'Second jacket' }] }, 'r-last': {}, 'r-next': {} };
+    expect(excessOf(r2['r-old'])).toEqual([{ id: 'x', point: 'bottles', text: 'Second jacket' }]);
+    expect(excessOf({ lacked: [{ id: 'a', text: 'x' }] })).toEqual([]);
+    expect(excessOf({ excess: 'x' })).toEqual([]);
+    expect(excessPast({ trip: trips[2], trips, races: r2, today: '2026-12-12' }).map((r) => [r.title, r.point, r.text])).toEqual([['Race 2025', 'bottles', 'Second jacket']]);
+    expect(lackedPast({ trip: trips[2], trips, races: r2, today: '2026-12-12' }).map((r) => r.text)).toEqual(['Spare light']);
   });
 });

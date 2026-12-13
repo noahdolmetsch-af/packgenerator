@@ -4,15 +4,18 @@
    * with the point of the race planning it belongs to. The next race shows it again at that point of the planning and on
    * its packing list (lacked-lib.js). The entries live in the race (stored.lacked). The free questions per sheet in the
    * Race check stay as they are; this list is the one the planning and the packing list read.
+   * `kind="excess"` is the same card for «What was too much?» (Noah 13.12.2026 «a»): what you carried but did not need,
+   * kept in stored.excess and shown again the same way.
    */
-  import { Lightbulb, ChevronRight } from '@lucide/svelte';
+  import { Lightbulb, Backpack, ChevronRight } from '@lucide/svelte';
   import EditList from './EditList.svelte';
   import { GROUPS, POINTS } from './planung-lib.js';
   import { lackedOf } from './lacked-lib.js';
   import { t } from '../i18n.svelte.js';
 
-  let { ctx } = $props();
-  const rows = $derived(lackedOf(ctx.stored));
+  let { ctx, kind = 'lacked' } = $props();
+  const more = $derived(kind === 'excess');
+  const rows = $derived(lackedOf(ctx.stored, kind));
   let point = $state('');
   const titleOf = (k) => POINTS.find((p) => p.key === k)?.title ?? '';
 </script>
@@ -26,21 +29,23 @@
   {/each}
 {/snippet}
 
-<section class="rc-box lk" aria-labelledby="lk-h" data-race-lacked>
-  <h2 id="lk-h" class="rc-h2"><Lightbulb size={20} aria-hidden="true" /> {t('What was missing?')}</h2>
-  <p class="rc-note">{t('Write down what you missed in this race. The next race shows it again in the planning and on the packing list.')}</p>
+<section class="rc-box lk" aria-labelledby="lk-{kind}-h" {...{ [`data-race-${kind}`]: '' }}>
+  <h2 id="lk-{kind}-h" class="rc-h2">
+    {#if more}<Backpack size={20} aria-hidden="true" /> {t('What was too much?')}{:else}<Lightbulb size={20} aria-hidden="true" /> {t('What was missing?')}{/if}
+  </h2>
+  <p class="rc-note">{more ? t('Write down what you carried but did not need. The next race shows it again in the planning and on the packing list.') : t('Write down what you missed in this race. The next race shows it again in the planning and on the packing list.')}</p>
   <label class="rc-lab">{t('It belongs to')}
-    <select class="inp" bind:value={point} data-race-lacked-point>{@render options()}</select>
+    <select class="inp" bind:value={point} {...{ [`data-race-${kind}-point`]: '' }}>{@render options()}</select>
   </label>
-  <EditList {rows} onchange={(list) => ctx.save({ lacked: list })} label={t('What was missing?')} addLabel={t('Add')} placeholder={t('e.g. a spare light')} name={t('What was missing?')} testid="lacked" blank={{ point }}>
+  <EditList {rows} onchange={(list) => ctx.save({ [kind]: list })} label={more ? t('What was too much?') : t('What was missing?')} addLabel={t('Add')} placeholder={more ? t('e.g. a second rain jacket') : t('e.g. a spare light')} name={more ? t('What was too much?') : t('What was missing?')} testid={kind} blank={{ point }}>
     {#snippet sub(r)}<small>{r.point ? t(titleOf(r.point)) : t('Something else')}</small>{/snippet}
     {#snippet fields(e)}
       <label class="rc-lab">{t('It belongs to')}
-        <select class="inp" bind:value={e.point} data-race-lacked-edit-point>{@render options()}</select>
+        <select class="inp" bind:value={e.point} {...{ [`data-race-${kind}-edit-point`]: '' }}>{@render options()}</select>
       </label>
     {/snippet}
   </EditList>
-  <a class="lk-more" href="#/racecheck/{encodeURIComponent(ctx.trip.id)}">{t('More questions after the race: Race check')}<ChevronRight size={16} aria-hidden="true" /></a>
+  {#if !more}<a class="lk-more" href="#/racecheck/{encodeURIComponent(ctx.trip.id)}">{t('More questions after the race: Race check')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
 </section>
 
 <style>

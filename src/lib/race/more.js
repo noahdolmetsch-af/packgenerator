@@ -20,7 +20,7 @@ export function mergePois(own = [], osm = []) {
     const o = osm.find((x) => same(p, x) && near(p, x));
     if (!o) return p;
     used.add(o.id ?? o);
-    return { ...p, hours: p.hours || o.hours || '', phone: p.phone || o.phone || '' };
+    return { ...p, hours: p.hours || o.hours || '', phone: p.phone || o.phone || '', ...(o.stars && !p.stars ? { stars: o.stars } : {}), ...(o.spa && !p.spa ? { spa: o.spa } : {}) };
   });
   const rest = osm.filter((o) => !used.has(o.id ?? o) && !own.some((p) => same(p, o) && near(p, o)));
   return [...mine, ...rest].sort((a, b) => a.km - b.km);
