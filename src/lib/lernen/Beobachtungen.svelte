@@ -49,16 +49,22 @@
   const save = (value) => db.settings.put({ key: OBS_KEY, value: $state.snapshot(value) });
 
   /* the chart: bars (up to 7) or two groups */
-  const W = 280;
+  /* The drawing is as wide as its card (measured), so the text keeps its real size (at least 12 px) in a narrow card too (Noah «5a» 13.12.2026);
+     before, a fixed 280 units were scaled down and the labels shrank below 9 px. */
   const H = 96;
-  function bars(c) {
+  let widths = $state({});
+  const widthOf = (k) => Math.max(120, widths[k] || 280);
+  function bars(c, W) {
     const list = c.bars;
     const max = Math.max(1, ...list.map((x) => x.v ?? 0));
-    const gap = 8;
+    const gap = 6;
     const bw = (W - gap * (list.length - 1)) / list.length;
     return list.map((x, i) => {
       const h = x.v ? Math.max(3, ((x.v ?? 0) / max) * (H - 34)) : 0;
-      return { ...x, x: i * (bw + gap), w: bw, h, y: H - 18 - h, text: label(x.l) };
+      const text = value(x.v, c.unit);
+      const half = (String(text).length * 7) / 2; // keep the value inside the drawing
+      const cx = Math.min(Math.max(i * (bw + gap) + bw / 2, half), W - half);
+      return { ...x, x: i * (bw + gap), w: bw, h, y: H - 18 - h, text: label(x.l), cx, vtext: text, showVal: x.hi || bw >= 34 };
     });
   }
   const anyKinds = $derived(cfg.offKinds.length);
@@ -88,10 +94,11 @@
           <span class="kind">{t(KIND_NAMES[o.kind])}</span>
           <p class="say">{sentence(o)}</p>
           {#if c?.type === 'bars'}
-            <svg class="ch" viewBox="0 0 {W} {H}" role="img" aria-label={chartText(c)}>
-              {#each bars(c) as b, i (i)}
+            {@const W = widthOf(o.kind)}
+            <svg class="ch" viewBox="0 0 {W} {H}" role="img" aria-label={chartText(c)} bind:clientWidth={widths[o.kind]}>
+              {#each bars(c, W) as b, i (i)}
                 <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="3" class:hi={b.hi} />
-                {#if b.v != null && c.unit !== 'minutes'}<text x={b.x + b.w / 2} y={b.y - 4} text-anchor="middle" class="val">{value(b.v, c.unit)}</text>{/if}
+                {#if b.v != null && c.unit !== 'minutes' && b.showVal}<text x={b.cx} y={b.y - 4} text-anchor="middle" class="val">{b.vtext}</text>{/if}
                 <text x={b.x + b.w / 2} y={H - 4} text-anchor="middle" class="lab">{b.text}</text>
               {/each}
             </svg>
@@ -207,7 +214,7 @@
     fill: var(--hi);
   }
   .ch text {
-    font: 500 var(--fs-small) / 1 var(--font-body);
+    font: 500 var(--fs-tiny) / 1 var(--font-body);
   }
   .ch .lab {
     fill: var(--ink-3);

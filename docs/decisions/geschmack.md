@@ -1,0 +1,4 @@
+# Der Rückblick lehrt die Vorschläge
+
+- 12.12.2026 (Noah «1-5a» auf die fünf Ausbau-Ideen, Idee 1): Was dir im Rückblick gefiel, ordnet und beschriftet die Tourenvorschläge.
+- Selbst entschieden: «Gefallen» heisst das Mittel der beantworteten Freude-Skalen ist 4 oder mehr (`pleasure` in `src/lib/vorschlaege/geschmack.js`). Gelernt wird erst ab drei solchen Touren (`MIN_LIKED`), damit ein Zufall nichts lehrt. Zwei Merkmale: die Länge (Mitte der Längen, auf 5 km gerundet, mindestens 10 km breit) und Singletrail (Median des Singletrail-Anteils der gefallenen Touren mindestens 40 %, die Schwelle der App für «Trail»). Die Länge kommt aus der Fahrt, dem Rückblick oder der Tour; Singletrail nur aus Touren, die aus den Vorschlägen geplant wurden (`fromTour`). Es gibt nur die Sicht «was gefiel», keine Warnung vor dem, was nicht gefiel. Nichts wird gespeichert oder gesendet; die Reihenfolge «Dein Geschmack» ist nie voreingestellt.

@@ -17,6 +17,7 @@ test('Auswerten Woche: the jump bar leads to the cards and the legend names the 
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => localStorage.setItem('pg.weekDetail', 'alles')); // the page starts calm now (Detailgrad, 13.12.2026); this spec looks at the whole page
   await page.clock.install({ time: new Date(D0) });
   await page.goto('./#/flow');
   await ready(page);
