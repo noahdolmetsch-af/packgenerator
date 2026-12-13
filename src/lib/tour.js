@@ -55,7 +55,7 @@ export const TOURS = {
     { href: '#/trips', place: 'trips', target: ['section.band', '.trips header.ph'], title: 'Your trips', text: 'Planned trips on top, then the completed and rated ones. Tap a trip to plan or pack it.' },
     { href: '#/trips', place: 'trips', target: ['.trips header.ph a', '.trips header.ph'], title: 'Upload a ride', text: 'A ride from Strava or a GPX file goes here. The km count on the bike you rode.' },
     { href: '#/pack/templates', place: 'trips', target: ['main h1'], title: 'Templates', text: 'A good trip becomes a template. The next weekend then starts with the right list.' },
-    { href: '#/debrief', place: 'trips', target: ['main h1'], title: 'Look back|page', text: 'After the trip: what was too much, what was missing. The next list gets better by itself.' },
+    { href: '#/debrief', place: 'trips', target: ['main h1'], title: 'Rides|trips', text: 'After the trip: what was too much, what was missing. The next list gets better by itself.' },
   ],
   material: [
     { href: '#/gear', place: 'bikes', target: ['section.vhead', '.gear header'], title: 'Your gear', text: 'Number of items and the known weight. Items without weight are counted, so you can weigh them later.' },

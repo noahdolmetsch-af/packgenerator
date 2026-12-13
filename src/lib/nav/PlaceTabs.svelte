@@ -306,6 +306,10 @@
     .psubs::-webkit-scrollbar {
       display: none;
     }
+    /* «Fahrten» (Noah «3» 12.12.2026): the pages of this tab all start with a path line whose tap area already leaves air, so the title stays within 200 px of the top (Kopf-Wächter) */
+    .psubs[data-subtabs='lookback'] {
+      margin-bottom: 0;
+    }
     .psubs a {
       flex: 0 0 auto;
       white-space: nowrap;

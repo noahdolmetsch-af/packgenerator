@@ -471,7 +471,7 @@ const ANALYSIS_PAGES = {
   form: { label: 'Form|tab', href: '#/flow/form', match: (h) => /^#\/flow\/form(\/|\?|$)/.test(h) },
   body: { label: 'Body values', href: '#/flow/stats/hr', match: (h) => /^#\/flow\/stats(\/|\?|$)/.test(h) },
   // Gesamttest 20.10.2026 B3: the Strava activities, tab «Fahrten»; same address
-  rides: { label: 'Rides|tab', href: RIDES_HREF, match: (h) => isRidesHash(h) },
+  rides: { label: 'Weekly rides|tab', href: RIDES_HREF, match: (h) => isRidesHash(h) },
   // S5: «Haken ausgewertet» moved into the Sports year; what stays here are the answers of the check questions with a number
   ticks: { label: 'Answers evaluated|tab', href: '#/flow/auswertung?what=answers', match: (h) => /^#\/flow\/auswertung(\/|\?|$)/.test(h) },
   // UI-Ziele #6: the answers of «Wi gaht's?» with the history, what does you good and the weight
@@ -533,6 +533,17 @@ const ADVENTURE_PAGES = {
   dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/trips/vorschlaege') || h.startsWith('#/trips/gemeinden') },
 };
 
+// «Touren neu ordnen» (Noah «3» 12.12.2026, «2a 3a 4a»; `docs/decisions/touren-fahrten.md`): the tab «Rückblick» is «Fahrten» with the views Fahrten (the
+// list and the debriefs), Chronik and Hochladen, and «Mehr» for the rare pages (Tempo, Pässe, Sammel-Wand, Tourenpass, Fahrtechnik …). Every address stays.
+const MORE_FAHRTEN = ['pace', 'paesse', 'sammlung', 'tourenpass', 'technik', 'freude', 'learnings', 'mehr'];
+const isMoreFahrten = (h) => new RegExp(`^#/debrief/(${MORE_FAHRTEN.join('|')})(/|\\?|$)`).test(h);
+const FAHRTEN_PAGES = {
+  fahrten: { label: 'Rides|trips', href: '#/debrief', match: (h) => (h.startsWith('#/debrief') && !h.startsWith('#/debrief/ride') && !isMoreFahrten(h)) || h.startsWith('#/pack/past') },
+  chronik: { label: 'Chronicle', href: '#/chronik', match: (h) => h.startsWith('#/chronik') },
+  hochladen: { label: 'Upload ride', href: '#/debrief/ride', match: (h) => h.startsWith('#/debrief/ride') },
+  mehr: { label: 'More|trips', href: '#/debrief/mehr', match: (h) => isMoreFahrten(h) },
+};
+
 /** A tab that holds several pages: its address is the first page's, it matches every page's address, and `subs` are the pages as chips. */
 function tabWithSubs({ key, label, subs, chips = true, home }, pages) {
   const list = subs.map((k) => ({ key: k, ...pages[k] }));
@@ -581,13 +592,14 @@ export const PLACE_TABS = {
     tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'dreams'] }, ADVENTURE_PAGES),
     // «Sitemap» Touren (Noah 24.11.2026 «K1-K9»): Rennen is the third tab (a place of its own since Paket U, it had only a link on the overview); Vorlagen goes to «Mehr»
     { key: 'races', label: 'Races', href: '#/race', match: (h) => h === '#/race' || h.startsWith('#/race/') || h.startsWith('#/race?') || h === '#/racecheck' || h.startsWith('#/racecheck/') || h.startsWith('#/racecheck?') },
-    { key: 'lookback', label: 'Look back|page', href: '#/debrief', match: (h) => h.startsWith('#/debrief') || h.startsWith('#/pack/past') },
+    // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs side by side on a phone as on a computer, Skitouren before Fahrten
+    { key: 'ski', label: 'Ski tours', href: '#/ski', match: (h) => h === '#/ski' || h.startsWith('#/ski/') || h.startsWith('#/ski?') || h === '#/mountain' || h.startsWith('#/mountain/') },
+    tabWithSubs({ key: 'lookback', label: 'Rides|trips', subs: ['fahrten', 'chronik', 'hochladen', 'mehr'] }, FAHRTEN_PAGES),
     // «Ganze App neu denken» Schritt 10 (Z3, Noah 18.11.2026): Inspiration is no place of its own, it is a tab of Touren after «Rückblick»
     // (the first four tabs stay as they were: one more tap to the Rückblick pages breaks tests/e2e/tippzahl.spec.js)
     { key: 'templates', label: 'Templates', href: '#/pack/templates', match: (h) => h.startsWith('#/pack/templates') },
     { key: 'inspiration', label: 'Inspiration', href: '#/inspiration', match: (h) => h.startsWith('#/inspiration') },
     // v0.97.0 «Skitouren» (Noah 11.10.2026, 1: Touren › Skitouren): next tour, backpack check, start check, care
-    { key: 'ski', label: 'Ski tours', href: '#/ski', match: (h) => h === '#/ski' || h.startsWith('#/ski/') || h.startsWith('#/ski?') || h === '#/mountain' || h.startsWith('#/mountain/') },
     // «Alles finden 2» (Noah 22.10.2026 «4a 5a»): the travel links had no button, the toolbox left Ich
     { key: 'travel', label: 'Travel links', href: '#/travel', match: (h) => h.startsWith('#/travel') },
     { key: 'tools', label: 'Toolbox', href: '#/me/tools', match: (h) => h.startsWith('#/me/tools') },
@@ -728,6 +740,9 @@ const ORDER_KEY = 'nav.order';
 export const PHONE_TABS = 4;
 /** Places whose tabs all stand side by side on a phone, up to this many (Noah 21.11.2026 «alle fünf sichtbar»: Auswerten has five). */
 const PHONE_ALL = { analysis: 5 };
+/** «Touren neu ordnen» (Noah «4a» 12.12.2026): places that show more than four tabs side by side on a phone, the rest waits in «Mehr». */
+const PHONE_SHOWN = { trips: 5 };
+const phoneCount = (place) => PHONE_SHOWN[place] ?? PHONE_TABS;
 
 /** The tabs of a place in the order you chose (arrows and drag in «Mehr»); new tabs come after, in their own order. */
 export function orderedTabs(place) {
@@ -777,8 +792,9 @@ export function phoneTabs(place, hash = '') {
   const all = shownTabs(place, hash);
   if (all.length <= (PHONE_ALL[place] ?? PHONE_TABS)) return { shown: all, more: [] };
   const cur = tabOf(place, hash);
-  let shown = all.slice(0, PHONE_TABS);
-  if (cur && !shown.some((x) => x.key === cur)) shown = [...all.slice(0, PHONE_TABS - 1), all.find((x) => x.key === cur)];
+  const n = phoneCount(place);
+  let shown = all.slice(0, n);
+  if (cur && !shown.some((x) => x.key === cur)) shown = [...all.slice(0, n - 1), all.find((x) => x.key === cur)];
   return { shown, more: all.filter((x) => !shown.includes(x)) };
 }
 

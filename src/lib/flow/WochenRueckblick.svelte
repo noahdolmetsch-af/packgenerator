@@ -21,7 +21,7 @@
   import { rideTimeS } from '../review/fmt.js';
   import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, typeKey } from '../training.js';
   import { dauerSek } from '../dauer.js';
-  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
+  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
   import { localDay } from '../localday.js';
   import WeekForm from '../flow/form/WeekForm.svelte';
@@ -29,6 +29,9 @@
   import WeekRhythm from '../flow/WeekRhythm.svelte';
   import Zusammenhaenge from '../flow/Zusammenhaenge.svelte';
   import AlleWoche from '../flow/AlleWoche.svelte';
+  import WochenRing from '../flow/WochenRing.svelte'; // «Wochenring» (Noah «D und E» 13.12.2026, Skizze D)
+  import WocheSpuren from '../flow/WocheSpuren.svelte'; // «Spuren-Karte» (Skizze E)
+  import { weekTracks } from '../weektracks.js';
   import { alleWeek } from '../flow/alle-woche.js';
   import { actName as flowActName } from '../flow/ui.svelte.js';
   import WeekAnswers from '../flow/WeekAnswers.svelte';
@@ -102,6 +105,9 @@
       : tn(v.n, 'This week: {n} session, {km} km.', 'This week: {n} sessions, {km} km.', { km: num(v.km) });
     return v.sleep === 'low' ? `${head} ${t('Sleep was a little below your own mean.')}` : v.sleep === 'high' ? `${head} ${t('Sleep was a little above your own mean.')}` : head;
   }
+  /* «Wochenring» und «Spuren-Karte» (Noah «D und E» 13.12.2026): the goals as one ring, the week in tracks; both only from what the week calculation already has */
+  const goalRows = $derived(data ? weekGoalRows(data, monday, today) : []);
+  const tracks = $derived(data ? weekTracks({ calc: sums, health: data.health, strip, monday, today }) : null);
   const hasSleep = $derived(strip.some((d) => d.sleep != null));
   const hasMood = $derived(strip.some((d) => d.mood != null));
 
@@ -205,6 +211,8 @@
       <!-- «Form und Erholung» (Noah 20.10.2026): fitness and form at the end of the week -->
       <WeekForm end={running ? today : sunday} />
 
+      {#if goalRows.length >= 2}<WochenRing rows={goalRows} nameOf={(r) => flowActName(r.act)} />{/if}
+
       {#if alle}<AlleWoche week={alle} names={ritNames} />{/if}
 
       <!-- «Mehr Daten» (Noah 01.11.2026 «3c»): body, zones, bikes, weather and appointments of the week -->
@@ -212,6 +220,8 @@
 
       <!-- «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): only said from 20 times on, before that it only counts -->
       <Zusammenhaenge />
+
+      {#if tracks?.show}<WocheSpuren {tracks} {today} />{/if}
 
       <section class="card wcard" data-wr="strip" aria-labelledby="wr-strip">
         <h2 id="wr-strip">{t('Week strip')}</h2>
@@ -310,7 +320,8 @@
     .wrv > :global(.rh),
     .wrv > :global(.wm),
     .wrv > :global(.tw),
-    .wrv > :global(.hz) {
+    .wrv > :global(.hz),
+    .wrv > :global(.wring) {
       grid-column: auto;
     }
   }

@@ -48,7 +48,7 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
   const errors = await start(page, context, info);
   await page.goto('./#/debrief');
   const main = page.locator('main');
-  await expect(main.getByRole('heading', { level: 1, name: 'Rückblick' })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: 'Fahrten' })).toBeVisible();
   // 1. SN2 «Seiten neu»: the trip whose debrief is missing on top, «Bewerten» the page's one main button
   const hero = main.locator('[data-open-debrief]');
   await expect(hero.getByText('Abendrunde Hügel', { exact: true })).toBeVisible();
@@ -99,7 +99,7 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
     await main.locator('.below').getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(url);
     await expect(main.locator('h1')).toBeVisible();
-    await main.locator('.crumb').getByRole('link', { name: 'Rückblick' }).click();
+    await main.locator('.crumb').getByRole('link', { name: 'Fahrten' }).click();
     await expect(page).toHaveURL(/#\/debrief$/);
   }
   await main.getByRole('link', { name: 'Fahrt hochladen' }).first().click();

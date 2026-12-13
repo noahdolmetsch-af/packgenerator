@@ -175,7 +175,7 @@ export const INTROS = {
   },
   debrief: {
     page: true,
-    name: 'Look back|page',
+    name: 'Rides|trips',
     title: 'What the last trips taught you',
     things: [
       { icon: 'back', title: 'Rate a trip', text: 'What was too much, what was missing, how it felt. Two minutes are enough.' },
