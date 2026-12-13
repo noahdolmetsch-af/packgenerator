@@ -26,25 +26,33 @@ test('Ich leads to ONE page: every part is a row that opens in place; every old 
   await page.locator('a[data-row="ruhig"]').click();
   await expect(page).toHaveURL(/#\/me\/ruhig$/);
   const hub = page.locator('[data-ruhig-hub]');
-  await expect(hub.locator('summary[data-sub]')).toHaveCount(SUBS.length);
+  await expect(hub.locator('a[data-sub][href^="#/me/ruhig"]')).toHaveCount(SUBS.length);
   await expect(page.getByRole('heading', { level: 1, name: T('Calm and personal') })).toBeVisible();
-  await expect(hub.locator('[data-ruhig-row="weniger"]')).toHaveJSProperty('open', true); // the four simple switches are in sight
+  await expect(hub.locator('[data-ruhig-row="weniger"]')).toHaveAttribute('data-open', 'true'); // the four simple switches are in sight
   for (const s of SUBS) {
     // the old address: the same page, the row of the part open, its cards in sight
     await page.goto(`./#/me/ruhig/${s.key}`);
     const row = page.locator(`[data-ruhig-row="${s.key}"]`);
-    await expect(row).toHaveJSProperty('open', true);
+    await expect(row).toHaveAttribute('data-open', 'true');
     await expect(row.locator('.rh-card').first(), s.key).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: T('Calm and personal') })).toBeVisible();
     expect(await noSideScroll(page), s.key).toBeLessThanOrEqual(0);
   }
-  // a tap on a closed row opens its part in place (the address stays)
+  // a tap on a closed row opens its part in place: the row is a link, the address names the open row (one at a time), the page stays
   await page.goto('./#/me/ruhig');
   const row = page.locator('[data-ruhig-row="versuche"]');
-  await expect(row).toHaveJSProperty('open', false);
-  await row.locator('summary').click();
+  await expect(row).toHaveAttribute('data-open', 'false');
+  await page.evaluate(() => (window.__samePage = true));
+  await row.locator('a[data-sub]').click();
+  await expect(page).toHaveURL(/#\/me\/ruhig\/versuche$/);
+  await expect(row).toHaveAttribute('data-open', 'true');
   await expect(row.locator('.rh-card').first()).toBeVisible();
-  await expect(page).toHaveURL(/#\/me\/ruhig$/);
+  await expect(page.locator('[data-ruhig-row="weniger"]')).toHaveAttribute('data-open', 'false');
+  expect(await page.evaluate(() => window.__samePage), 'the page is not drawn again').toBe(true);
+  // a tap on the open row closes it
+  await row.locator('a[data-sub]').click();
+  await expect(page).toHaveURL(/#\/me\/ruhig\?zu=1$/);
+  await expect(page.locator('[data-ruhig-row][data-open="true"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

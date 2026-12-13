@@ -95,8 +95,8 @@ test('36: the kinds of suggestions switch on «Ausgeblendet und aus»; Darstellu
 test('33: a kind switched off shows under «Everything hidden» and comes back with «Show again»', async ({ page }) => {
   await page.goto('./#/me/ruhig/aus');
   // since 13.12.2026 (Navigationstest, Vorschlag 5) the old address opens the one page «Ruhig und persönlich» with the row «Hidden and switched off» open
-  await expect(page.locator('[data-ruhig-row="aus"] summary')).toContainText(T('Hidden and switched off'));
-  await expect(page.locator('[data-ruhig-row="aus"]')).toHaveJSProperty('open', true);
+  await expect(page.locator('[data-ruhig-row="aus"] a[data-sub]')).toContainText(T('Hidden and switched off'));
+  await expect(page.locator('[data-ruhig-row="aus"]')).toHaveAttribute('data-open', 'true');
   const all = page.locator('[data-aus="all"]');
   await expect(page.getByText(T('Nothing hidden right now'))).toBeVisible();
   await page.locator('[data-aus="kinds"] [data-suggest-kind="buy"]').uncheck();

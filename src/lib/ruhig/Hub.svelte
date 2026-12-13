@@ -2,15 +2,16 @@
   /**
    * Paket C «Ruhig und persönlich» (Noah 24.10.2026, 996 Ideen «5a»), seit dem Navigationstest 13.12.2026 (Vorschlag 5,
    * Noah «2b» 13.12.2026 14:41, `docs/decisions/ruhig-erinnerungen-eine-seite.md`) EINE Seite: zehn Klappzeilen statt zehn Unterseiten.
-   * Eine Zeile öffnet ihren Teil an Ort und Stelle (Inhalt wird erst beim Öffnen geladen). Die alten Adressen
-   * #/me/ruhig/<key>?open=<teil> bleiben gültig: sie öffnen diese Seite mit der passenden Zeile offen (und scrollen hin).
-   * Ohne Zeile in der Adresse steht «Weniger App für den Moment» offen, die vier einfachen Schalter sind dort gleich zu sehen.
+   * Eine Zeile öffnet ihren Teil an Ort und Stelle (Inhalt wird erst beim Öffnen geladen). Jede Zeile ist ein echter Link auf ihre
+   * Adresse #/me/ruhig/<key> (Zurück-Taste, Adresse kopieren und die Tipp-Zählung der App sehen sie); die Adresse bestimmt, welche Zeile
+   * offen ist (immer nur eine). Alte Adressen #/me/ruhig/<key>?open=<teil> öffnen die Seite mit der passenden Zeile offen (und scrollen hin).
+   * Ohne Zeile in der Adresse steht «Weniger App für den Moment» offen, die vier einfachen Schalter sind dort gleich zu sehen;
+   * ein Tipp auf die offene Zeile schliesst sie (#/me/ruhig?zu=1; der Link selbst nennt immer die eigene Adresse).
    */
   import { tick } from 'svelte';
-  import { Leaf, FlaskConical, Search, Mail, Heart, Award, Share2, Ruler, MessageCircle, EyeOff } from '@lucide/svelte';
-  import KlappZeile from '../ui/KlappZeile.svelte';
-  import { t } from '../i18n.svelte.js';
-  import { SUBS, subKeyOf } from './subs.js';
+  import { ChevronRight, Leaf, FlaskConical, Search, Mail, Heart, Award, Share2, Ruler, MessageCircle, EyeOff } from '@lucide/svelte';
+    import { t } from '../i18n.svelte.js';
+  import { SUBS, subKeyOf, subHash, RUHIG_HASH } from './subs.js';
 
   let { hash = '' } = $props();
   const ICON = { leaf: Leaf, flask: FlaskConical, search: Search, mail: Mail, heart: Heart, award: Award, share: Share2, ruler: Ruler, message: MessageCircle, eyeoff: EyeOff };
@@ -26,31 +27,41 @@
     belege: () => import('./Belege.svelte'),
     aus: () => import('./Aus.svelte'), // Einzelideen 33 und 36
   };
-  const named = subKeyOf(hash);
-  const first = named || 'weniger';
-  let opened = $state({ [first]: true });
+  const named = $derived(subKeyOf(hash));
+  const current = $derived(named || (/[?&]zu=1(&|$)/.test(hash) ? '' : 'weniger'));
+  // the link always names its own address (copy it, open it in a tab); a tap on the OPEN row closes it instead
+  function close(e, open) {
+    if (!open || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault();
+    location.hash = `${RUHIG_HASH}?zu=1`;
+  }
   let box = $state(null);
-  // an old address names its row: the page scrolls to it once it stands
+  // a row named in the address: the page scrolls to it once it stands (also when a tap on another row opens it)
   $effect(() => {
-    if (!named || !box) return;
-    tick().then(() => box?.querySelector(`[data-ruhig-row="${named}"]`)?.scrollIntoView({ block: 'start' }));
+    const key = named;
+    if (!key || !box) return;
+    tick().then(() => box?.querySelector(`[data-ruhig-row="${key}"]`)?.scrollIntoView({ block: 'start' }));
   });
 </script>
 
 <div class="card rh-hub" data-ruhig-hub bind:this={box}>
   {#each SUBS as s (s.key)}
     {@const Icon = ICON[s.icon]}
-    <details class="rh-row" data-ruhig-row={s.key} open={!!opened[s.key]} ontoggle={(e) => (opened[s.key] = e.currentTarget.open)}>
-      <KlappZeile data-sub={s.key}>
-        <span class="rh-ic"><Icon size={18} aria-hidden="true" /></span>
-        <span class="rh-t"><b>{t(s.title)}</b><small>{t(s.sub)}</small></span>
-      </KlappZeile>
-      {#if opened[s.key]}
+    {@const open = current === s.key}
+    <section class="rh-row" data-ruhig-row={s.key} data-open={open}>
+      <a class="lrow klapp rh-head" href={subHash(s.key)} aria-expanded={open} data-sub={s.key} onclick={(e) => close(e, open)}>
+        <span class="m t">
+          <span class="rh-ic"><Icon size={18} aria-hidden="true" /></span>
+          <span class="rh-t"><b>{t(s.title)}</b><small>{t(s.sub)}</small></span>
+        </span>
+        <ChevronRight class="chev" size={16} aria-hidden="true" />
+      </a>
+      {#if open}
         <div class="rh-in" data-ruhig-part={s.key}>
           {#await LOAD[s.key]() then m}<m.default {hash} />{/await}
         </div>
       {/if}
-    </details>
+    </section>
   {/each}
 </div>
 
@@ -61,14 +72,17 @@
   .rh-row + .rh-row {
     border-top: 1px solid var(--line);
   }
-  .rh-row > :global(summary) {
+  .rh-row > .rh-head {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 8px 0;
     min-height: var(--row);
   }
-  .rh-row > :global(summary .m) {
+  .rh-row > .rh-head[aria-expanded='true'] :global(.chev) {
+    transform: rotate(90deg);
+  }
+  .rh-row > .rh-head :global(.m) {
     display: flex;
     align-items: center;
     gap: 12px;

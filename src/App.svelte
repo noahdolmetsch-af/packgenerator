@@ -746,7 +746,8 @@
     <LazyPage load={PAGES.Alltag} {hash} />
   {:else if page === 'ruhig'}
     <!-- Paket C «Ruhig und persönlich» (996 Ideen): Ich › Ruhig und persönlich (#/me/ruhig/…) -->
-    {#key hash.split('?')[0]}<LazyPage load={PAGES.Ruhig} {hash} />{/key}
+    <!-- no key: a tap on a row only changes the address; the page stays and opens the row in place -->
+    <LazyPage load={PAGES.Ruhig} {hash} />
   {:else if page === 'routine'}
     <!-- Routine «Das tut mir gut» (mockup D2): compose the list, a page of Heute -->
     <LazyPage load={PAGES.Routine} />

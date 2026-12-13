@@ -11,6 +11,7 @@
 - Die Kopfzeile jedes Teils («Ich › Ruhig und persönlich › Teil») entfällt, weil der Teil jetzt in der Seite steht. Sonst nichts.
 
 ## Selbst entschieden
+- Die Zeilen von Ruhig und die Reiter der Erinnerungen sind **echte Links** (nicht Knöpfe): jede Zeile führt auf ihre alte Adresse `#/me/ruhig/<teil>`, die Adresse sagt, welche Zeile offen ist (immer eine; ein Tipp auf die offene Zeile schliesst sie über `#/me/ruhig?zu=1`). So zählen die Tipp-Zählung der App, die Zurück-Taste und «Adresse kopieren» wie vorher; der Test «jede Funktion höchstens 3 Tipps von Heute» blieb sonst rot. Neu dafür: `src/lib/ui/ReiterLinks.svelte` (Reiterzeile aus Links, gleiches Aussehen wie die kleine Umschaltzeile).
 - Die Seite öffnet mit **einer** offenen Zeile («Weniger App …», wie in der Skizze des Navigationstests), alle anderen geschlossen; die Teile selbst bleiben unverändert (ihre Karten mit `?open=` öffnen wie bisher).
 - Erinnerungen: keine neue Seite und keine Zusammenführung von Code, nur eine Reiterzeile über vier bestehende Seiten (Adressen und Daten bleiben, Vorschlag 6 berührt deshalb keine Daten). «Termine» liegt weiter unter Woche (Google Kalender und Aufgaben) und ist von hier einen Tipp entfernt.
 - «Weiter zu» (`src/lib/nav/weiter.js`, nach dem Merge von Vorschlag 1 angepasst): die zehn Ruhig-Adressen teilen sich eine Zeile (→ Erinnerungen aufs Handy), und die vier Erinnerungs-Seiten verweisen nicht mehr aufeinander, weil der neue Reiter das übernimmt. Der Sackgassen-Wächter bleibt grün.

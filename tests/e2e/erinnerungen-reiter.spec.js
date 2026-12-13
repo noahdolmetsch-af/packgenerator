@@ -25,15 +25,16 @@ test('every page about reminders shows the strip with its own tab lit; a tap ope
     const strip = page.locator('[data-erinnerungen-reiter]');
     await expect(strip, p.key).toHaveCount(1);
     await expect(strip).toHaveAttribute('data-erinnerungen-reiter', p.key);
-    await expect(strip.locator('button')).toHaveCount(4);
-    await expect(strip.locator('button[aria-pressed="true"]')).toHaveText(p.name);
+    // the tabs are real links (address, middle click, the app's tap count)
+    await expect(strip.locator('a[href^="#/me/"]')).toHaveCount(4);
+    await expect(strip.locator('a[aria-current="page"]')).toHaveText(p.name);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p.key).toBeLessThanOrEqual(0);
     await page.screenshot({ path: info.outputPath(`erinnerungen-reiter-${p.key}.png`) });
   }
   // a walk through the four by tapping
   await page.goto('./#/me/reminders');
   for (const p of PAGES.slice(1)) {
-    await page.locator('[data-erinnerungen-reiter] button', { hasText: p.name }).click();
+    await page.locator('[data-erinnerungen-reiter] a', { hasText: p.name }).click();
     await expect(page).toHaveURL(new RegExp(`${p.hash.replace('/', '\\/')}$`));
     await expect(page.locator('[data-erinnerungen-reiter]')).toHaveAttribute('data-erinnerungen-reiter', p.key);
   }
