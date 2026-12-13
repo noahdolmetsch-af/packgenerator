@@ -61,6 +61,13 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
   }
+  // climbs: the list, sorted by metres; a tap sends the kilometre box to the foot of the climb
+  await page.locator('[data-bk-tab="climbs"]').click();
+  await expect(page.locator('[data-bk-climb]')).toHaveCount(3);
+  await page.locator('[data-bk-climb-sort]').selectOption('gain');
+  await expect(page.locator('[data-bk-climb]').first()).toContainText('Beispiel-Joch');
+  await page.locator('[data-bk-climb] [data-bk-climb-go]').first().click();
+  await expect(page.locator('[data-bk-km-input]')).toHaveValue('200');
   // gaps: the tables, longer at night when places are shut
   await page.locator('[data-bk-tab="gaps"]').click();
   await expect(page.locator('[data-bk-gap-sec="shop"] [data-bk-gap]')).toHaveCount(5);
