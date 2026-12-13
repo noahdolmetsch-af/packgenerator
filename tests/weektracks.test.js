@@ -50,3 +50,25 @@ describe('weekGoalRows: the goals one by one', () => {
     expect(weekStrip({ answers: [], checks: [], acts: [], log: [], flowActs: [], tripDays: [] }, MON, THU).length).toBe(7);
   });
 });
+
+import { dayFacts } from '../src/lib/weektracks.js';
+
+describe('dayFacts: everything of one day', () => {
+  const health = [night(shiftDay(MON, 1), 330, 56), night(shiftDay(MON, 2), 440, 53)];
+  const calc = { items: { sessions: [sess(shiftDay(MON, 1), 60), sess(shiftDay(MON, 1), 35)], rides: [{ day: shiftDay(MON, 1), km: 46, hm: 281.4 }, { day: shiftDay(MON, 2), km: 10, hm: 20 }] } };
+  const log = [{ day: shiftDay(MON, 1), actId: 'med' }, { day: shiftDay(MON, 1), actId: 'med' }, { day: shiftDay(MON, 1), actId: 'x' }, { day: MON, actId: 'y' }];
+  it('sums minutes, km and Hm of the day, takes the night before and after and lists the ticks once', () => {
+    const f = dayFacts({ calc, health, strip: stripOf({ 1: 3 }), log, names: new Map([['med', 'Meditation']]), day: shiftDay(MON, 1), today: THU });
+    expect(f).toMatchObject({ min: 95, km: 46, hm: 281, sleepBefore: 330, sleepAfter: 440, rhr: 56, mood: 3, future: false });
+    expect(f.ticked).toEqual(['Meditation', 'x']);
+    expect(f.sessions).toHaveLength(2);
+  });
+  it('says nothing for a day that has not happened (no night, no pulse)', () => {
+    const f = dayFacts({ calc: { items: { sessions: [], rides: [] } }, health, strip: stripOf(), log: [], day: shiftDay(MON, 5), today: THU });
+    expect(f).toMatchObject({ future: true, min: null, km: null, sleepBefore: null, sleepAfter: null, rhr: null, mood: null });
+  });
+  it('does not tell the night after today (it has not happened yet)', () => {
+    const f = dayFacts({ calc: { items: { sessions: [], rides: [] } }, health: [night(shiftDay(THU, 1), 400, 50)], strip: stripOf(), log: [], day: THU, today: THU });
+    expect(f.sleepAfter).toBeNull();
+  });
+});

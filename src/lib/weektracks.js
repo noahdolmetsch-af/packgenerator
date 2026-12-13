@@ -52,3 +52,35 @@ export function weekTracks({ calc, health = [], strip = [], monday, today }) {
   }
   return { days, has, show, note };
 }
+
+/**
+ * «Tagesblatt» und «Tag für Tag» (Noah «1a 2a» 13.12.2026): everything of ONE day of the week, only reading the same places as the week:
+ * the sessions and rides of weekCalc (`calc.items`), the Fitbit days, the week strip (mood) and the ticks of the day (`log`).
+ *   night before = the sleep of the Fitbit day itself (the date of a sleep is the morning it ended), night after = the next Fitbit day
+ */
+export function dayFacts({ calc, health = [], strip = [], log = [], names = new Map(), day, today }) {
+  const by = new Map((health ?? []).filter((h) => h?.date).map((h) => [h.date, h]));
+  const sleepAt = (d) => {
+    const m = by.get(d)?.sleep?.asleepMin;
+    return Number.isFinite(m) && m > 0 && d <= today ? Math.round(m) : null;
+  };
+  const rhr = by.get(day)?.restingHr;
+  const sessions = (calc?.items?.sessions ?? []).filter((s) => s.day === day);
+  const rides = (calc?.items?.rides ?? []).filter((r) => r.day === day);
+  const ticked = [...new Set((log ?? []).filter((e) => e?.day === day).map((e) => names.get(e.actId) ?? e.actId))];
+  const min = sessions.reduce((a, s) => a + (Number(s.min) || 0), 0);
+  return {
+    day,
+    future: day > today,
+    sessions,
+    rides,
+    min: sessions.length ? Math.round(min) : null,
+    km: rides.length ? rides.reduce((a, r) => a + (Number(r.km) || 0), 0) : null,
+    hm: rides.length ? Math.round(rides.reduce((a, r) => a + (Number(r.hm) || 0), 0)) : null,
+    sleepBefore: day > today ? null : sleepAt(day),
+    sleepAfter: sleepAt(shiftDay(day, 1)),
+    rhr: day <= today && Number.isFinite(rhr) && rhr > 0 ? Math.round(rhr) : null,
+    mood: strip.find((d) => d.day === day)?.mood ?? null,
+    ticked,
+  };
+}

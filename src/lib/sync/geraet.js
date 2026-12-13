@@ -64,6 +64,7 @@ export const GERAET_DATEIEN = {
   'lib/flow/ui.svelte.js': 'laufend',
   'lib/flow/haken-zeitraum.svelte.js': 'ansicht',
   'lib/flow/zeitraum.svelte.js': 'ansicht',
+  'lib/flow/wochendetail.svelte.js': 'ansicht', // Detailgrad des Wochenblicks (Ruhig · Mehr · Alles), eine Ansichtswahl wie der Zeitraum
   'lib/frei/Nacht.svelte': 'ansicht',
   'lib/frei/Naechstes.svelte': 'ansicht',
   'lib/gear/AssignDialog.svelte': 'ansicht',

@@ -18,16 +18,16 @@
   import { supported, permission, syncNow, off, testNow, cronUrl } from '../lib/push/client.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import EveOffer from '../lib/remindlearn/EveOffer.svelte';
-  import { REMIND_KEY, remindOf, STD_AT } from '../lib/abfragen/erinnerung.js';
-  import { setMomentAt } from '../lib/momentpush.js';
+  import { remindOf, withAt } from '../lib/abfragen/erinnerung.js';
+  import { DAILY, DAILY_KINDS } from '../lib/push/taeglich.js';
   import { BellRing, Send, Info, Copy, Check } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const pushQ = liveQuery(() => db.settings.get(PUSH_KEY));
   const p = $derived(pushOf($pushQ?.value));
-  // Teil D «Frage am Abend»: the time of the daily message
-  const momentQ = liveQuery(() => db.settings.get(REMIND_KEY));
-  const momentAt = $derived(remindOf($momentQ?.value).at || STD_AT);
+  // «Täglich» (Noah 13.12.2026 «4a»): the daily messages and their times, from the one list push/taeglich.js
+  const dailyQ = liveQuery(() => db.settings.bulkGet(DAILY.map((e) => e.rec)));
+  const dailyAt = (e) => remindOf(($dailyQ ?? [])[DAILY.indexOf(e)]?.value).at || e.std;
   const tripsQ = liveQuery(() => db.trips.toArray());
   const watchTrips = $derived(watchable($tripsQ ?? [], localDay()));
   const can = supported();
@@ -73,8 +73,17 @@
     }
   }
   async function setKind(key, on) {
-    if (key === 'moment' && on) await db.settings.put({ key: REMIND_KEY, value: { ...remindOf($momentQ?.value), at: momentAt } });
     await save({ ...p, kinds: { ...p.kinds, [key]: on } });
+    if (p.on) await sync();
+  }
+  // a daily message: switching on keeps its time (6:45 or 20:30 at the start); a new time is kept and sent
+  async function setDaily(e, on) {
+    if (on) await db.settings.put({ key: e.rec, value: withAt(($dailyQ ?? [])[DAILY.indexOf(e)]?.value, dailyAt(e), e.std) });
+    await setKind(e.kind, on);
+  }
+  async function setDailyAt(e, at) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) return;
+    await db.settings.put({ key: e.rec, value: withAt(($dailyQ ?? [])[DAILY.indexOf(e)]?.value, at, e.std) });
     if (p.on) await sync();
   }
   async function setMorning(on) {
@@ -147,16 +156,37 @@
     </div>
   </section>
 
+  <section class="ps-sec" class:ps-wait={!p.on} aria-labelledby="ps-daily-h" data-push-daily>
+    <h2 id="ps-daily-h">{t('Daily|reminders')}</h2>
+    <div class="card ps-card">
+      <ul class="ps-list">
+        {#each DAILY as e (e.id)}
+          <li class="ps-row" data-push-kind={e.kind}>
+            <span class="ps-m"><b id="ps-{e.kind}">{t(e.label)}</b><small>{t(e.hint)}</small></span>
+            <input class="ps-sw" type="checkbox" role="switch" aria-labelledby="ps-{e.kind}" checked={p.kinds[e.kind]} disabled={busy} onchange={(ev) => setDaily(e, ev.currentTarget.checked)} />
+          </li>
+          {#if p.kinds[e.kind]}
+            <li class="ps-row ps-sub ps-time" data-push-daily-time={e.id}>
+              <label class="ps-m" for="ps-at-{e.id}"><b>{t('Time of the message')}</b></label>
+              <input id="ps-at-{e.id}" class="inp ps-at" type="time" value={dailyAt(e)} disabled={busy} onchange={(ev) => setDailyAt(e, ev.currentTarget.value)} />
+            </li>
+          {/if}
+        {/each}
+      </ul>
+    </div>
+  </section>
+
   <section class="ps-sec" class:ps-wait={!p.on} aria-labelledby="ps-kinds-h">
     <h2 id="ps-kinds-h">{t('Which reminders')}</h2>
     {#if !p.on}<p class="ps-waitnote">{t('First switch on «On the phone». Until then your choices are only saved; nothing is sent.')}</p>{/if}
     <div class="card ps-card ps-groups">
       {#each PUSH_GROUPS as g (g.key)}
-        {@const n = g.keys.filter((k) => p.kinds[k]).length}
+        {@const keys = g.keys.filter((k) => !DAILY_KINDS.has(k))}
+        {@const n = keys.filter((k) => p.kinds[k]).length}
         <details class="ps-grp" data-push-group={g.key}>
-          <summary><span class="ps-gl">{t(g.label)}</span><span class="ps-gs">{n ? t('{n} of {m} on', { n, m: g.keys.length }) : t('All off')}</span></summary>
+          <summary><span class="ps-gl">{t(g.label)}</span><span class="ps-gs">{n ? t('{n} of {m} on', { n, m: keys.length }) : t('All off')}</span></summary>
           <ul class="ps-list">
-          {#each KINDS.filter((x) => g.keys.includes(x.key)) as k (k.key)}
+          {#each KINDS.filter((x) => keys.includes(x.key)) as k (k.key)}
             <li class="ps-row" data-push-kind={k.key}>
               <span class="ps-m"><b id="ps-{k.key}">{t(k.label)}</b><small>{t(k.hint)}</small></span>
               <input class="ps-sw" type="checkbox" role="switch" aria-labelledby="ps-{k.key}" checked={p.kinds[k.key]} disabled={busy} onchange={(e) => setKind(k.key, e.currentTarget.checked)} />
@@ -165,12 +195,6 @@
               <!-- Idee A2: the name and what it does stay in sight; the offer itself comes after 3 evenings -->
               <li class="ps-row ps-sub" data-remind-time>
                 <span class="ps-m"><b>{t('Reminder at your time')}</b><small>{t('After 3 evenings the app suggests moving the reminder to when you usually do the check.')}</small></span>
-              </li>
-            {/if}
-            {#if k.key === 'moment' && p.kinds.moment}
-              <li class="ps-row ps-sub ps-time" data-push-moment-time>
-                <label class="ps-m" for="ps-moment-at"><b>{t('Time of the message')}</b></label>
-                <input id="ps-moment-at" class="inp ps-at" type="time" value={momentAt} disabled={busy} onchange={(e) => /^([01]\d|2[0-3]):[0-5]\d$/.test(e.currentTarget.value) && setMomentAt(e.currentTarget.value)} />
               </li>
             {/if}
             {#if k.key === 'wxwatch' && p.kinds.wxwatch}

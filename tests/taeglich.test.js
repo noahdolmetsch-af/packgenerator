@@ -1,0 +1,44 @@
+// Bereich: Wi gaht's und Fragen
+// «Täglich» (Noah 13.12.2026 «4a»): the daily messages from the one place push/taeglich.js; the same time becomes one message.
+import { describe, it, expect } from 'vitest';
+import { DAILY, DAILY_KINDS, dailyItems } from '../src/lib/push/taeglich.js';
+import { KINDS, PUSH_GROUPS } from '../src/lib/push/schedule.js';
+import { CORE } from '../src/lib/abfragen/kern.js';
+import { MORNING_IDS } from '../src/lib/abfragen/erinnerung.js';
+
+const tr = (s) => s.replace(/\|[a-z]+$/, '');
+const on = (...kinds) => (k) => kinds.includes(k);
+const base = { today: '2026-12-14', nowHm: '05:00', ahead: 2, tr };
+
+describe('Täglich', () => {
+  it('every entry has a switch in KINDS and the morning ids are the core questions', () => {
+    for (const e of DAILY) expect(KINDS.some((k) => k.key === e.kind)).toBe(true);
+    expect([...MORNING_IDS].sort()).toEqual([...CORE.morning].sort());
+    for (const k of DAILY_KINDS) expect(PUSH_GROUPS.some((g) => g.keys.includes(k))).toBe(true);
+  });
+  it('the morning comes at 6:45 until you set a time, the evening at 20:30', () => {
+    const items = dailyItems({ ...base, on: on('qmorning', 'moment'), data: { settings: {} } });
+    expect(items.filter((x) => x.key.startsWith('qmorning:')).map((x) => x.hm)).toEqual(['06:45', '06:45', '06:45']);
+    expect(items.filter((x) => x.key.startsWith('moment:')).map((x) => x.hm)).toEqual(['20:30', '20:30', '20:30']);
+  });
+  it('a switched off kind gives nothing, a day answered gives no message today, a passed time none today', () => {
+    expect(dailyItems({ ...base, on: on(), data: { settings: {} } })).toEqual([]);
+    const done = dailyItems({ ...base, on: on('qmorning'), data: { settings: {}, qmorningDone: true } });
+    expect(done.map((x) => x.day)).toEqual(['2026-12-15', '2026-12-16']);
+    const late = dailyItems({ ...base, nowHm: '07:00', on: on('qmorning'), data: { settings: {} } });
+    expect(late.map((x) => x.day)).toEqual(['2026-12-15', '2026-12-16']);
+  });
+  it('your own time is used', () => {
+    const items = dailyItems({ ...base, on: on('qmorning'), data: { settings: { qmorningRemind: { at: '07:10' } } } });
+    expect(items[0].hm).toBe('07:10');
+  });
+  it('two entries at the same time become one message', () => {
+    const entries = [...DAILY, { id: 'med', kind: 'med', rec: 'medRemind', std: '06:45', title: 'Meditation|reminder', body: 'Early sitting?', url: '#/flow', doneKey: 'medDone' }];
+    const items = dailyItems({ ...base, entries, on: on('qmorning', 'med'), data: { settings: {} } });
+    expect(items).toHaveLength(3);
+    expect(items[0].key).toBe('taeglich:2026-12-14:06:45');
+    expect(items[0].body).toBe('One tap: how did you sleep? · Early sitting?');
+    const apart = dailyItems({ ...base, entries, on: on('qmorning', 'med'), data: { settings: { medRemind: { at: '06:30' } } } });
+    expect(apart).toHaveLength(6);
+  });
+});
