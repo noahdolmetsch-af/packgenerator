@@ -68,7 +68,7 @@
         <li>
           <a class="sk-row" href="#/me/tools/compass" data-row="compass">
             <span class="sk-ri" aria-hidden="true"><Compass size={20} /></span>
-            <span class="sk-rt"><b>{t('Compass')}</b><small>{t('In the toolbox, works without the internet')}</small></span>
+            <span class="sk-rt"><b>{t('Direction|tool')}</b><small>{t('In the toolbox, works without the internet')}</small></span>
             <ChevronRight size={20} aria-hidden="true" />
           </a>
         </li>

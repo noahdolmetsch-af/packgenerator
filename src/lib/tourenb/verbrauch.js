@@ -6,7 +6,7 @@
  *   trip.usedBooked = { at, stock: { [itemId]: before }, costIds: [id], opts }   once «Buchen» ran (for Undo)
  * «Buchen» (each part can be switched off): the stock at home goes down by what was used (items with a counted
  * stock only), so supplies.js puts what runs low on the shopping list; the bought things become expenses of the
- * tour (Ich › Werkzeugkasten › Tourkosten); the next packing list shows «Letztes Mal: 5 von 8» as a hint.
+ * tour (Touren › Werkzeugkasten › Tourkosten); the next packing list shows «Letztes Mal: 5 von 8» as a hint.
  * Pure functions, tested in tests/touren-b.test.js.
  */
 import { isConsumable } from '../gear.js';
