@@ -44,7 +44,7 @@
   const withStatus = (code, status) => (status ? `${errorText(code)} (${t('answer {n}', { n: status })})` : errorText(code));
 
   const resultLine = (r) => {
-    const parts = [tn(r.found, '{n} planned session', '{n} planned sessions')];
+    const parts = [rec.pick ? tn(r.found, '{n} workout offered', '{n} workouts offered') : tn(r.found, '{n} planned session', '{n} planned sessions')];
     if (r.skipped) parts.push(tn(r.skipped, '{n} entry without a duration left out', '{n} entries without a duration left out'));
     if (r.rest) parts.push(tn(r.rest, '{n} free day kept free', '{n} free days kept free'));
     return parts.join(' · ');
@@ -126,6 +126,20 @@
 
   const setOn = (on) => db.settings.get(TP_KEY).then((r) => db.settings.put({ key: TP_KEY, value: { ...prefsOf(r?.value), on } })).catch(saveFailed);
 
+  /** «Jede Woche auswählen» (Noah 13.12.2026): on = TrainingPeaks only offers, you choose in «Woche planen»; off = everything goes into the plan as before. */
+  async function setPick(pick) {
+    busy = 'pick';
+    try {
+      const cur = prefsOf((await db.settings.get(TP_KEY))?.value);
+      await db.settings.put({ key: TP_KEY, value: { ...cur, pick, offered: false, offers: [], ...(pick ? {} : { seen: {}, declined: {} }) } });
+      await refresh(db, { today, force: true });
+    } catch (err) {
+      saveFailed(err);
+    } finally {
+      busy = '';
+    }
+  }
+
   async function remove() {
     const a = await askDelete({ title: t('Remove the TrainingPeaks link?'), text: t('The link is removed from this device. Planned sessions from TrainingPeaks that are still open and lie ahead are taken out of the plan; ticked and past ones stay. TrainingPeaks itself stays as it is. You can undo this.'), label: t('Remove') });
     if (a !== 'delete') return;
@@ -151,7 +165,7 @@
 <section class="ich-sec tpcard" aria-labelledby="cn-tp-h" data-section="trainingpeaks">
   <div class="ich-h"><div><h2 id="cn-tp-h">{t('TrainingPeaks plan')}</h2><p class="ich-hs">{t('your planned workouts in the week plan, read only')}</p></div></div>
   <div class="card ich-body">
-    <p class="ich-help">{t('Needs TrainingPeaks Premium. Paste the calendar link of TrainingPeaks here: the workouts planned there then show as planned sessions in your week plan. Done is still ticked by Strava or by hand. Nothing goes back to TrainingPeaks.')}</p>
+    <p class="ich-help">{t('Needs TrainingPeaks Premium. Paste the calendar link of TrainingPeaks here: the workouts planned there are offered to you every week; you choose which go into your plan. Done is still ticked by Strava or by hand. Nothing goes back to TrainingPeaks.')}</p>
 
     {#if rec.url}
       <div class="cal" data-tp-card>
@@ -160,6 +174,8 @@
           <strong class="nm">{t('TrainingPeaks')}</strong>
           <label class="swt"><input type="checkbox" role="switch" checked={rec.on} onchange={(e) => setOn(e.currentTarget.checked)} />{rec.on ? t('on|conn') : t('off|conn')}</label>
         </div>
+        <label class="swt" data-tp-pick><input type="checkbox" role="switch" checked={rec.pick} disabled={busy === 'pick'} onchange={(e) => setPick(e.currentTarget.checked)} />{t('Choose the workouts every week')}</label>
+        <p class="ich-help" data-tp-pick-help>{rec.pick ? t('TrainingPeaks only offers its workouts. In «Plan the week» you tick which of them go into your week; the app ticks what fits. Nothing is taken without your tap.') : t('Every workout of TrainingPeaks goes into your plan as soon as it is fetched.')}</p>
         <code class="masked" aria-label={t('The link is hidden. It stays on this device.')}>{maskLink(rec.url)}</code>
         <p class="state" class:bad={!!rec.error} role={rec.error ? 'alert' : undefined}>{stateLine(rec)}</p>
         <p class="ich-help">{t('TrainingPeaks passes changes on with a delay of up to a day, and shows about 5 days back and 14 days ahead. A session you change, tick or take out here stays as you have it.')}</p>

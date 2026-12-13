@@ -4,15 +4,15 @@
  * only (nothing is rated). Pure: no database, no clock. The numbers come from the one calculation of weekcalc.js.
  *
  *   dayDots        the seven days of the week, a dot for each day with a session or a ride; today and the days to come are grey
- *   usualWeek      the mean of the four weeks before (the same days when the week is still running), weeks without anything or marked as a break left out
+ *   usualWeek      THE usual week (Noah «3a» 13.12.2026): the middle (median) of the weeks before, up to half a year (the same days when the week is still running), weeks without anything or marked as a break left out; the band of weekband.js is its middle half
  *   lastYearWeek   the same week one year before (52 weeks back, same weekday), only when it holds anything
  *   answerLines    «Wi gaht's?» of the week: one line per area from 3 answers, every scale question on its own, and on how many days
  */
 import { shiftDay } from './training.js';
 import { weekCalc } from './weekcalc.js';
 
-/** The weeks before that make the «usual week» (Noah 22.11.2026 «4»: mean of the 4 weeks before, as weekreview.js USUAL_WEEKS). */
-export const USUAL = 4;
+/** The weeks before that make the «usual week» (Noah «3a» 13.12.2026, one «usual» everywhere: up to half a year, as the band under the five numbers; before: the mean of the 4 weeks before). */
+export const USUAL = 26;
 /** An area or a question needs this many answers in the week before it is evaluated (Noah 22.11.2026: «nur ab 3 Antworten»). */
 export const MIN_ANSWERS = 3;
 
@@ -24,6 +24,11 @@ export const pausesOf = (value) => (Array.isArray(value) ? [...new Set(value.fil
 /** The list with a Monday marked (on) or taken back (off). Never changes the input. */
 export const withPause = (list, monday, on) => pausesOf(on ? [...pausesOf(list), monday] : pausesOf(list).filter((d) => d !== monday));
 
+/** The middle value of a list (nearest rank, a real week of yours): the rule of the band in weekband.js and of normal.js. */
+const middle = (xs) => {
+  const v = [...xs].sort((a, b) => a - b);
+  return v[Math.min(v.length - 1, Math.max(0, Math.round(0.5 * (v.length - 1))))];
+};
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const round1 = (x) => Math.round(x * 10) / 10;
 const nothing = (w) => !w.n && !w.km && !w.hm;
@@ -43,24 +48,35 @@ export function dayDots(calc, monday, today) {
 }
 
 /**
- * The usual week: the mean of the four weeks before (the same days, Monday to `upto`, when the week is still running).
- * Weeks marked as a break (data.pauses, Schritt I) and weeks with nothing at all are left out; fewer than two weeks left → null (no «usual» yet).
+ * The weeks before that count for «usual»: up to USUAL weeks back (the same days, Monday to `upto`, when the week is still running); weeks marked as a break
+ * (data.pauses, Schritt I) and weeks with nothing at all are left out. → the weekCalc rows, newest first.
+ */
+export function usualWeeks(data, monday, upto = shiftDay(monday, 6)) {
+  const off = (m) => shiftDay(upto, -(Date.parse(`${monday}T12:00:00Z`) - Date.parse(`${m}T12:00:00Z`)) / 864e5);
+  const paused = new Set(pausesOf(data?.pauses));
+  const weeks = [];
+  for (let i = 1; i <= USUAL; i++) {
+    const m = shiftDay(monday, -7 * i);
+    if (paused.has(m)) continue;
+    const w = weekCalc(data, m, off(m));
+    if (!nothing(w)) weeks.push(w);
+  }
+  return weeks;
+}
+
+/**
+ * The usual week: the middle of the weeks before (usualWeeks), so one long holiday week or one rest week does not pull it. Fewer than two weeks → null (no «usual» yet).
  * → { secs, km, hm, n, days, weeks } or null
  */
 export function usualWeek(data, monday, upto = shiftDay(monday, 6)) {
-  const off = (m) => shiftDay(upto, -(Date.parse(`${monday}T12:00:00Z`) - Date.parse(`${m}T12:00:00Z`)) / 864e5);
-  const paused = new Set(pausesOf(data?.pauses));
-  const weeks = Array.from({ length: USUAL }, (_, i) => shiftDay(monday, -7 * (i + 1)))
-    .filter((m) => !paused.has(m))
-    .map((m) => weekCalc(data, m, off(m)))
-    .filter((w) => !nothing(w));
+  const weeks = usualWeeks(data, monday, upto);
   if (weeks.length < 2) return null;
   return {
-    secs: Math.round(mean(weeks.map((w) => w.secs))),
-    km: round1(mean(weeks.map((w) => w.km))),
-    hm: Math.round(mean(weeks.map((w) => w.hm))),
-    n: round1(mean(weeks.map((w) => w.n))),
-    days: round1(mean(weeks.map((w) => w.days.length))),
+    secs: Math.round(middle(weeks.map((w) => w.secs))),
+    km: round1(middle(weeks.map((w) => w.km))),
+    hm: Math.round(middle(weeks.map((w) => w.hm))),
+    n: round1(middle(weeks.map((w) => w.n))),
+    days: round1(middle(weeks.map((w) => w.days.length))),
     weeks: weeks.length,
   };
 }

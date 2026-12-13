@@ -36,6 +36,7 @@
   import SportWahl from '../lib/skivorschlaege/SportWahl.svelte';
   import { RASTER_GROUNDS } from '../lib/map/sources.js';
   import { mapGround, chooseGround } from '../lib/map/groundpref.svelte.js';
+  import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Technik from '../lib/vorschlaege/Technik.svelte';
@@ -551,7 +552,13 @@
     plan = { tour, ...d, start, places, picks, stateAt };
   }
   // «Jump to» (Noah 07.12.2026): the cards of the tour page are far apart; a tap scrolls to one (the card is there as soon as its data came)
-  const jump = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // a part that is folded on a phone opens first (and stays open: the choice is kept like for every card), then the page scrolls to it
+  const CARD_OF = { '[data-vs-stay]': 'vs:schlafen', '[data-vs-fahrplan]': 'vs:anreise' };
+  async function jump(sel) {
+    if (CARD_OF[sel]) await setCardOpen(CARD_OF[sel], true);
+    for (let i = 0; i < 20 && !document.querySelector(sel)?.getClientRects().length; i++) await new Promise((done) => setTimeout(done, 25));
+    document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   async function makeTrip({ name, start, days, bike, night, picks = null }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
     // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
@@ -694,35 +701,39 @@
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
 
-    <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
+    <CardFold id="vs:schlafen" label={t('Where to sleep')} hint={t('At the start, at the end and where the stages end')} keep keepMounted>
+      <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
+    </CardFold>
 
-    <section class="ich-sec" aria-labelledby="vs-prof">
-      <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
-      <div class="card pad prof">
-          <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
-          <Untergrund cls={open.cls} />
-          <Technik tour={open} />
+    <CardFold id="vs:hoehe" label={t('Height and ground')} hint={t('{km} km · +{up} m · highest point {max} m|vs', { km: num(open.km), up: num(open.up), max: num(Math.round(open.max)) })} keep keepMounted>
+      <section class="ich-sec" aria-labelledby="vs-prof">
+        <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
+        <div class="card pad prof">
+            <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
+            <Untergrund cls={open.cls} />
+            <Technik tour={open} />
+          </div>
+        <div class="steep" data-vs-steep>
+          <h3>{t('The steepest pieces')}</h3>
+          {#if steep.length}
+            <p class="ich-hs">{t('From {pct} % over about 250 m. Tap one: it is lit on the map and the profile zooms in.', { pct: STEEP_PCT })}</p>
+            <ul>
+              {#each steep as p, i (p.fromKm)}
+                <li>
+                  <button type="button" class="sp" class:on={picked === i} aria-pressed={picked === i} onclick={() => pickSteep(i)} data-vs-steep-item>
+                    <b class="num">{t('km {a}–{b}', { a: num(p.fromKm), b: num(p.toKm) })}</b>
+                    <span class="num">{t('on average {pct} %, up to {max} %', { pct: num(p.avg), max: num(p.max) })}</span>
+                    <span class="num">{t('+{m} m in {l} m', { m: num(p.up), l: num(p.lenM) })}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="ich-hs" data-vs-steep-none>{t('No piece is steeper than {pct} %. You can ride it all.', { pct: STEEP_PCT })}</p>
+          {/if}
         </div>
-      <div class="steep" data-vs-steep>
-        <h3>{t('The steepest pieces')}</h3>
-        {#if steep.length}
-          <p class="ich-hs">{t('From {pct} % over about 250 m. Tap one: it is lit on the map and the profile zooms in.', { pct: STEEP_PCT })}</p>
-          <ul>
-            {#each steep as p, i (p.fromKm)}
-              <li>
-                <button type="button" class="sp" class:on={picked === i} aria-pressed={picked === i} onclick={() => pickSteep(i)} data-vs-steep-item>
-                  <b class="num">{t('km {a}–{b}', { a: num(p.fromKm), b: num(p.toKm) })}</b>
-                  <span class="num">{t('on average {pct} %, up to {max} %', { pct: num(p.avg), max: num(p.max) })}</span>
-                  <span class="num">{t('+{m} m in {l} m', { m: num(p.up), l: num(p.lenM) })}</span>
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="ich-hs" data-vs-steep-none>{t('No piece is steeper than {pct} %. You can ride it all.', { pct: STEEP_PCT })}</p>
-        {/if}
-      </div>
-    </section>
+      </section>
+    </CardFold>
 
 
 
@@ -757,38 +768,42 @@
       </section>
     {/if}
 
-    <Fahrplan tour={open} date={planDefaults(open, wx, today).start} rideH={hoursOf(open, pace)} bind:result={timetable} />
+    <CardFold id="vs:anreise" label={t('Journey by train')} hint={t('Real connections from the timetable')} keep keepMounted>
+      <Fahrplan tour={open} date={planDefaults(open, wx, today).start} rideH={hoursOf(open, pace)} bind:result={timetable} />
+    </CardFold>
 
-    <section class="ich-sec" aria-labelledby="vs-neu" data-vs-neu-sec>
-      <div class="ich-h"><div><h2 id="vs-neu">{t('New ground on this tour')}</h2><p class="ich-hs">{t('What you have not ridden or reached yet. Your rides and Neuland are only read.')}</p></div></div>
-      <div class="card pad neu">
-        {#if openShare !== null}<p data-vs-neu-share><MapPin size={14} aria-hidden="true" />{t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) })}</p>{:else}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')}</p>{/if}
-        {#if openCanton !== null}<p data-vs-neu-canton={openCanton ? 'new' : 'known'}><MapPin size={14} aria-hidden="true" />{openCanton ? t('A new canton for you: {name}.', { name: regionName(open.region) }) : t('You have ridden in {name} before.', { name: regionName(open.region) })}</p>{/if}
-        <h3 class="neuh">{t('Passes and peaks on the way')}</h3>
-        {#if along.length}
-          <ul class="spots" data-vs-spots>
-            {#each along as sp (sp.id)}
-              <li data-vs-spot={sp.id} data-fresh={reached.has(sp.id) ? 'no' : 'yes'}>
-                <Mountain size={14} aria-hidden="true" />
-                <span><b>{sp.name}</b>{sp.alt ? ` ${num(sp.alt)} m` : ''} <small>({t(KIND_NAME[sp.kind])}, {t('km {a}', { a: num(sp.km) })})</small></span>
-                <span class="sp-state" class:fresh={!reached.has(sp.id)}>{reached.has(sp.id) ? t('Already reached') : t('New for you')}</span>
-              </li>
-            {/each}
-          </ul>
-          <p class="ich-hs">{t('Neuland counts a pass or a peak by itself once you have been there.')} <a href="#/neuland">{t('New ground')}</a> · <a href="#/flow/gipfelbuch">{t('Summit book')}</a></p>
-        {:else if nl}
-          <p class="ich-hs" data-vs-spots-none>{t('No pass and no peak of Neuland lies on this tour.')}</p>
-        {:else}
-          <p class="ich-hs">{t('Loading…')}</p>
-        {/if}
-        {#if goal.on}
-          <div class="tick">
-            <button type="button" class="btn" aria-pressed={ticked} data-vs-goal-tick onclick={() => saveGoal(tickTour(goal, thisMonth, open.id, !ticked))}><Check size={16} aria-hidden="true" />{ticked ? t('Ticked for the goal') : t('Tick for the goal')}</button>
-            <span class="hint num" data-vs-goal-line>{t('Goal for {month}: {done} of {n} tours with over {pct} % new', { month: monthName, done: doneIn(goal, thisMonth), n: goal.n, pct: goal.pct })}</span>
-          </div>
-        {/if}
-      </div>
-    </section>
+    <CardFold id="vs:neuland" label={t('New ground on this tour')} hint={openShare !== null ? t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) }) : t('What you have not ridden or reached yet.|vs')} keep keepMounted>
+      <section class="ich-sec" aria-labelledby="vs-neu" data-vs-neu-sec>
+        <div class="ich-h"><div><h2 id="vs-neu">{t('New ground on this tour')}</h2><p class="ich-hs">{t('What you have not ridden or reached yet. Your rides and Neuland are only read.')}</p></div></div>
+        <div class="card pad neu">
+          {#if openShare !== null}<p data-vs-neu-share><MapPin size={14} aria-hidden="true" />{t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) })}</p>{:else}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')}</p>{/if}
+          {#if openCanton !== null}<p data-vs-neu-canton={openCanton ? 'new' : 'known'}><MapPin size={14} aria-hidden="true" />{openCanton ? t('A new canton for you: {name}.', { name: regionName(open.region) }) : t('You have ridden in {name} before.', { name: regionName(open.region) })}</p>{/if}
+          <h3 class="neuh">{t('Passes and peaks on the way')}</h3>
+          {#if along.length}
+            <ul class="spots" data-vs-spots>
+              {#each along as sp (sp.id)}
+                <li data-vs-spot={sp.id} data-fresh={reached.has(sp.id) ? 'no' : 'yes'}>
+                  <Mountain size={14} aria-hidden="true" />
+                  <span><b>{sp.name}</b>{sp.alt ? ` ${num(sp.alt)} m` : ''} <small>({t(KIND_NAME[sp.kind])}, {t('km {a}', { a: num(sp.km) })})</small></span>
+                  <span class="sp-state" class:fresh={!reached.has(sp.id)}>{reached.has(sp.id) ? t('Already reached') : t('New for you')}</span>
+                </li>
+              {/each}
+            </ul>
+            <p class="ich-hs">{t('Neuland counts a pass or a peak by itself once you have been there.')} <a href="#/neuland">{t('New ground')}</a> · <a href="#/flow/gipfelbuch">{t('Summit book')}</a></p>
+          {:else if nl}
+            <p class="ich-hs" data-vs-spots-none>{t('No pass and no peak of Neuland lies on this tour.')}</p>
+          {:else}
+            <p class="ich-hs">{t('Loading…')}</p>
+          {/if}
+          {#if goal.on}
+            <div class="tick">
+              <button type="button" class="btn" aria-pressed={ticked} data-vs-goal-tick onclick={() => saveGoal(tickTour(goal, thisMonth, open.id, !ticked))}><Check size={16} aria-hidden="true" />{ticked ? t('Ticked for the goal') : t('Tick for the goal')}</button>
+              <span class="hint num" data-vs-goal-line>{t('Goal for {month}: {done} of {n} tours with over {pct} % new', { month: monthName, done: doneIn(goal, thisMonth), n: goal.n, pct: goal.pct })}</span>
+            </div>
+          {/if}
+        </div>
+      </section>
+    </CardFold>
 
     <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
       <details class="card pad whybox" open>
