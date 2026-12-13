@@ -293,6 +293,7 @@ const LISTED = {
   'f.stopsnear': ['Tap «Stops nearby» on Today, on a tour page or in the live map.', 'Choose «Around me» or «Along the route».', 'Switch the kinds you want on or off, then navigate there.'],
   'f.sleeptonight': ['Open a race › «Along the route» and tap «Load places from OpenStreetMap».', 'Open «Race mode» › «Where do I sleep tonight?».', 'Switch the kinds you want on or off.'],
   'f.routenbook': ['Open Trips › Races and a race.', 'Tap «Route book» and load the places once.', 'Type the kilometre: food, water, beds and comfort hotels ahead.'],
+  'f.placestar': ['Open a race and the tab «Route book».', 'Tap the star at a place and choose the kind of star.', 'Save the waypoints under «To the bike computer» and copy the file to the Edge.'],
   'f.callhotels': ['Open a race › «Race mode».', 'Look at «Hotels for tonight» from 12:00.', 'Tap the phone, or copy the sentence.'],
   'f.powernap': ['Open a race › «Race mode».', 'Tap «20 min» under «Power nap».', 'Tap «I am awake» when it rings.'],
   'f.sleeplists': ['Open a race › «Along the route».', 'Under «Places to sleep from lists» choose a file or paste a link.', 'Look for them under «From a list» in race mode.'],
