@@ -12,10 +12,16 @@
   import { osmUrl } from '../route/pois.js';
   import { anchorsOf, loadStays, hutStays, mergeStays, staysAt, bookUrl, routeOf, nightMs, groupOf, GROUPS, AROUND_M, WIDE_M, PER_PLACE, STEP } from './unterkunft.js';
   import { openAt, localParts } from './oeffnung.js';
+  import StarButton from '../orte/StarButton.svelte';
+  import { starsQuery } from '../orte/starstore.js';
 
   /** tour: the open tour (days > 1: asks at once); startAt: the moment of the start the page works with (for «open on my date»), or null */
   let { tour, startAt = null, kind = $bindable(null) } = $props();
 
+  // «Stern am Ort» (Noah «Stern 1-5» 13.12.2026): a place to sleep gets the shared star like a place to eat (orte/sterne.js; beds are the kind «sleep»)
+  const starsQ = starsQuery();
+  const SUB = { camp: 'camp_site', hut: 'alpine_hut' };
+  const starPlace = (s) => ({ id: String(s.id), name: s.name || '', kind: 'sleep', sub: SUB[s.kind] ?? '', lat: s.lat, lon: s.lon, phone: s.phone || '' });
   let huts = $state.raw([]);
   let rec = $state.raw(null); // { items, fetchedAt, stale?, error? } | null
   let want = $state(false); // a day tour: after the tap
@@ -107,6 +113,7 @@
                         {#if s.web && /^https?:\/\//i.test(s.web)}<a href={s.web} target="_blank" rel="noopener noreferrer">{t('Website')}<ExternalLink size={14} aria-hidden="true" /></a>{/if}
                       </p>
                     </div>
+                    <StarButton place={starPlace(s)} value={$starsQ} />
                   </li>
                 {/each}
               </ul>
@@ -131,7 +138,7 @@
   .stays { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
   .stays li { display: flex; gap: 10px; align-items: flex-start; }
   .stays li > :global(svg) { flex: none; margin-top: 3px; }
-  .body { min-width: 0; display: grid; gap: 2px; }
+  .body { min-width: 0; flex: 1; display: grid; gap: 2px; }
   .nm { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; overflow-wrap: break-word; }
   .tag { font-size: var(--fs-small); color: var(--hi); border: 1px solid var(--hi); border-radius: 999px; padding: 0 8px; }
   .tag.soft { color: var(--ink-2); border-color: var(--line); }
