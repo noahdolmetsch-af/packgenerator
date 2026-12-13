@@ -719,7 +719,7 @@
     {/if}
     <!-- Rennplanung (Noah 10.12.2026 «3»): the lists of the race planning, also when the card above has nothing to say -->
     {#if bikeTrip}<PlanungLine {trip} />{/if}
-    {#if bikeTrip}<LackedLine {trip} />{/if}
+    {#if bikeTrip}<LackedLine {trip} /><LackedLine {trip} kind="excess" />{/if}
     <!-- v0.47.0 (Noah 8 a+b): the focal point of a bike trip: the drawing with the bag weights, or the setup photo -->
     <!-- Persönliches Lernen Idee 1 (Noah 04.11.2026 «1a»): the guess for a bike tour -->
     {#if bikeTrip}<ExpectPick {trip} {fixed} />{/if}
