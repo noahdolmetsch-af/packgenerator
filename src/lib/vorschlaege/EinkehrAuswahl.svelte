@@ -28,7 +28,7 @@
       <label class="row" class:closed={s.state === 'closed'}>
         <input type="checkbox" checked={isOn(s.id)} onchange={() => flip(s.id)} data-ea-place={s.id} />
         <span class="tx">
-          <span class="nm"><b>{s.name || t(KIND[s.kind] ?? 'Restaurant')}</b>{#if s.star}{' '}<span class="stern" data-ea-star role="img" aria-label={t('Your star|ek')}><Star size={13} fill="currentColor" aria-hidden="true" /></span>{/if} <span class="mt">{t(KIND[s.kind] ?? 'Restaurant')} · {t('km {a}', { a: num(s.km) })}</span></span>
+          <span class="nm"><b>{s.name || t(KIND[s.kind] ?? 'Restaurant')}</b>{#if s.star}{' '}<span class="stern" data-ea-star role="img" aria-label={t('Your star|ek')}><Star size={14} fill="currentColor" aria-hidden="true" /></span>{/if} <span class="mt">{t(KIND[s.kind] ?? 'Restaurant')} · {t('km {a}', { a: num(s.km) })}</span></span>
           {#if s.state === 'open'}
             <span class="st ok" data-ea-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</span>
           {:else if s.state === 'closed'}
