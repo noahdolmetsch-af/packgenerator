@@ -1,6 +1,6 @@
 # Jede Aktivität ist eine Seite mit Reitern
 
-PR folgt · 13.12.2026 · Auftrag: Noah «1a 2b 3a 4a 5a danach K1-K5» (Thread «App vereinfachen: kompletter Navigationstest»), Vorschlag 2 von 10, dazu Kleinigkeit K-1
+PR 2361 · 13.12.2026 · Auftrag: Noah «1a 2b 3a 4a 5a danach K1-K5» (Thread «App vereinfachen: kompletter Navigationstest»), Vorschlag 2 von 10, dazu Kleinigkeit K-1
 
 ## Was ist neu
 - **Eine Reiterzeile pro Aktivität:** die Seiten einer Aktivität (Erfassen mit Timer `#/flow/act/<id>`, Verlauf mit den Bausteinen `#/flow/sport/act:<id>`, Jahr `#/auswerten/sportjahr/<id>`, Rückblick `#/flow/act/<id>/rueckblick`) tragen oben dieselbe Zeile «Erfassen · Verlauf · Jahr · Rückblick», die offene ist gefüllt. Baustein `src/lib/flow/SportReiter.svelte`, Regeln in `src/lib/flow/sportreiter.js`. Meditation hat keine Bausteinseite und bekommt drei Reiter.
