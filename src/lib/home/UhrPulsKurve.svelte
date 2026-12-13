@@ -10,13 +10,17 @@
    *   - `endMin`: the minute the workout ended; the points after it are the recovery: a grey stretch and the line «Recovery: at the end 162, after 1 min 142 (−20) …»;
    *   - `hl` (zone 1–5): the stretches in that zone are coloured (a tap on a zone row);
    *   - `compare` ({ curve, label }): the last similar workout as a grey line, its value stands in the readout.
+   * «Puls und Meditation» (Noah 13.12.2026 «gesamter verlauf als diagramm, mit mouseover … anzeige von tiefstem puls»), all optional, the other charts stay as they are:
+   *   - `quiet`: no zone bands, no zone words, no highest point; the readout says «Minute 4: pulse 61» and the lowest point is marked instead;
+   *   - `startMin`: the minute the session began (the curve starts earlier): a grey stretch before it, a line at the start, the readout counts from there
+   *     («3 min before the start», «Minute 5»), the axis names «Start»; `endMin` is the end of the session, as above.
    * Pure parts: flow/pulsdiagramm.js.
    */
   import { zoneOf, ZONE_NAMES } from '../training.js';
-  import { untilEnd, peakOf, recoveryOf, zoneRuns, valueAt } from '../flow/pulsdiagramm.js';
+  import { untilEnd, peakOf, lowOf, recoveryOf, zoneRuns, valueAt } from '../flow/pulsdiagramm.js';
   import { t } from '../i18n.svelte.js';
 
-  let { curve = [], bounds = [], avg = null, max = null, tall = false, endMin = null, hl = null, compare = null } = $props();
+  let { curve = [], bounds = [], avg = null, max = null, tall = false, endMin = null, hl = null, compare = null, quiet = false, startMin = null } = $props();
 
   const W = 300;
   const H = 100;
@@ -33,7 +37,7 @@
     const y = (b) => Math.round((H - fy(b) * H) * 10) / 10;
     const line = (list) => list.map((p, i) => `${i ? 'L' : 'M'}${x(p[0])},${y(p[1])}`).join(' ');
     const bands = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 5 && !quiet; i++) {
       const from = i === 0 ? lo : Math.max(lo, bounds[i - 1] ?? hi);
       const to = i === 4 ? hi : Math.min(hi, bounds[i] ?? hi);
       if (to > from) bands.push({ z: i + 1, y: y(to), h: Math.round((y(from) - y(to)) * 10) / 10 });
@@ -43,20 +47,25 @@
     // plus the lowest and the highest value when they are not too close to one
     const ty = (b) => Math.round((100 - fy(b) * 100) * 10) / 10;
     const ticks = [];
-    for (const b of bounds) if (b > lo && b < hi) ticks.push({ v: b, top: ty(b), bound: true });
+    for (const b of quiet ? [] : bounds) if (b > lo && b < hi) ticks.push({ v: b, top: ty(b), bound: true });
     for (const v of [lo, hi]) if (!ticks.some((k) => Math.abs(k.top - ty(v)) < 14)) ticks.push({ v, top: ty(v), bound: false });
     return { pts, maxT, lo, hi, fy, x, d: line(pts), cmpD: cmp.length > 1 ? line(cmp) : '', bands, runs, ticks };
   });
 
-  const top = $derived(c ? peakOf(c.pts, endMin) : null);
+  const top = $derived(c && !quiet ? peakOf(c.pts, endMin) : null);
+  const low = $derived(c && quiet ? lowOf(c.pts, startMin ?? 0, endMin) : null);
+  const lowPct = $derived(low && c ? 100 - c.fy(low[1]) * 100 : 0);
+  const startX = $derived(c && startMin > 0 ? c.x(startMin) : null);
+  const from0 = $derived(startMin > 0 ? startMin : 0); // the minute the session counts from
   const topPct = $derived(top && c ? 100 - c.fy(top[1]) * 100 : 0);
   const rec = $derived(c ? recoveryOf(c.pts, endMin) : null);
   const endX = $derived(c && rec ? c.x(endMin) : null);
 
   let sel = $state(null); // index of the chosen point
   const pick = $derived(c && sel != null ? c.pts[sel] : null);
-  const zone = $derived(pick ? zoneOf(pick[1], bounds) : null);
+  const zone = $derived(pick && !quiet ? zoneOf(pick[1], bounds) : null);
   const afterEnd = $derived(pick && endMin > 0 && pick[0] > endMin);
+  const beforeStart = $derived(pick && startMin > 0 && pick[0] < startMin);
   const before = $derived(pick && compare?.curve ? valueAt(untilEnd(compare.curve, compare.endMin ?? null), pick[0], 1) : null);
   const mins = $derived(c ? Math.round(c.maxT) : 0);
 
@@ -94,13 +103,21 @@
     <p class="ro num" aria-live="polite" data-letzte-wert>
       {#if pick}
         <b>
-          {#if afterEnd}
+          {#if quiet && beforeStart}
+            {t('{m} min before the start: pulse {b}', { m: Math.max(1, Math.round(startMin - pick[0])), b: pick[1] })}
+          {:else if quiet && afterEnd}
+            {t('{m} min after the end: pulse {b}', { m: Math.max(1, Math.round(pick[0] - endMin)), b: pick[1] })}
+          {:else if quiet}
+            {t('Minute {m}: pulse {b}', { m: Math.round(pick[0] - from0), b: pick[1] })}
+          {:else if afterEnd}
             {t('After the end, minute {m}: pulse {b}', { m: Math.round(pick[0]), b: pick[1] })}
           {:else}
             {t('Minute {m}: pulse {b}, zone {z} {name}', { m: Math.round(pick[0]), b: pick[1], z: zone + 1, name: t(ZONE_NAMES[zone]) })}
           {/if}
         </b>
         {#if before != null && !afterEnd}<span data-letzte-vorher>{' · '}{t('Last time {b}', { b: before })}</span>{/if}
+      {:else if quiet}
+        {t('Ø {a} · Lowest {b} · Tap the curve', { a: avg ?? '–', b: low?.[1] ?? '–' })}
       {:else}
         {t('Ø {a} · Max {b} · Tap the curve', { a: avg ?? '–', b: max ?? '–' })}
       {/if}
@@ -119,6 +136,7 @@
       >
         <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">
           {#each c.bands as b (b.z)}<rect x="0" y={b.y} width={W} height={b.h} class="b{b.z}" class:on={hl === b.z} class:dim={hl && hl !== b.z} />{/each}
+          {#if startX != null}<rect x="0" y="0" width={startX} height={H} class="after" /><line x1={startX} x2={startX} y1="0" y2={H} class="endl" />{/if}
           {#if endX != null}<rect x={endX} y="0" width={W - endX} height={H} class="after" /><line x1={endX} x2={endX} y1="0" y2={H} class="endl" />{/if}
           {#if avg && avg > c.lo && avg < c.hi}<line x1="0" x2={W} y1={H - c.fy(avg) * H} y2={H - c.fy(avg) * H} class="avg" />{/if}
           {#if c.cmpD}<path d={c.cmpD} class="cmp" data-letzte-vergleich />{/if}
@@ -131,19 +149,33 @@
             <span class="mxl num" data-letzte-hoechst-text style:left="{Math.min(66, Math.max(1, (top[0] / c.maxT) * 100 - 14))}%" style:top="{Math.max(0, topPct - 14)}%">{t('Max {b} · minute {m}', { b: max ?? top[1], m: Math.round(top[0]) })}</span>
           {/if}
         {/if}
+        {#if low}
+          <i class="mn" data-puls-tiefster style:left="{(low[0] / c.maxT) * 100}%" style:top="{lowPct}%"></i>
+          {#if tall}
+            <span class="mxl num" data-puls-tiefster-text style:left="{Math.min(60, Math.max(1, (low[0] / c.maxT) * 100 - 14))}%" style:top="2%">{t('Lowest {b} · minute {m}', { b: low[1], m: Math.round(low[0] - from0) })}</span>
+          {/if}
+        {/if}
         {#if pick}
           <i class="cur" style:left="{(pick[0] / c.maxT) * 100}%" style:top="{100 - c.fy(pick[1]) * 100}%"></i>
         {/if}
       </div>
     </div>
-    {#if rec}
+    {#if rec && !quiet}
       <p class="rec num" data-erholung>
         <b>{t('Recovery|pulse')}</b>
         <span>{t('At the end {b}', { b: rec.e })}</span>
         {#each rec.rows as r (r.k)}<span>{t('After {k} min {b} ({d})', { k: r.k, b: r.b, d: `${r.d > 0 ? '+' : '−'}${Math.abs(r.d)}` })}</span>{/each}
       </p>
     {/if}
-    <p class="xax num" aria-hidden="true"><span>0</span><span>{t('{n} min', { n: Math.round(mins / 2) })}</span><span>{t('{n} min', { n: mins })}</span></p>
+    {#if quiet && startX != null}
+      <p class="xax q num" aria-hidden="true">
+        <span style:left="0">{t('{n} min', { n: -Math.round(startMin) })}</span>
+        <span style:left="{(startMin / c.maxT) * 100}%">{t('Start|pulse')}</span>
+        {#if endMin > 0}<span style:left="{(endMin / c.maxT) * 100}%">{t('{n} min', { n: Math.round(endMin - startMin) })}</span>{/if}
+      </p>
+    {:else}
+      <p class="xax num" aria-hidden="true"><span>0</span><span>{t('{n} min', { n: Math.round(mins / 2) })}</span><span>{t('{n} min', { n: mins })}</span></p>
+    {/if}
     {#if c.cmpD}<p class="leg" data-letzte-legende><i class="legsw"></i>{compare.label || t('Last time')}</p>{/if}
   </div>
 {/if}
@@ -290,6 +322,17 @@
     white-space: nowrap;
     pointer-events: none;
   }
+  .mn {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--accent);
+    pointer-events: none;
+  }
   .cur {
     position: absolute;
     width: 12px;
@@ -318,6 +361,19 @@
     margin: 0 0 0 34px;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
+  }
+  .xax.q {
+    display: block;
+    position: relative;
+    height: 1.3em;
+  }
+  .xax.q span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .xax.q span:first-child {
+    transform: none;
   }
   .leg {
     display: flex;
