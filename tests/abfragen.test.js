@@ -8,7 +8,7 @@ import {
   AREAS, QUESTIONS, QUESTION, ON_AT_START, MERGED_INTO, AB_KEY, configOf, settingOf, setOn, setEvery, putOwn, dropOwn, newOwn, counts,
   everyOf, lastSlot, nextSlot, pendingSlot, dueList, snoozeAll, skipToday, quietToday, isQuiet, dayEnd, eveningEve, QUIET_KEY, QUIET_ROUND, LATER_KEY, laterStamp, valueOf, numberOf, answerRow, fromChecks, mergeHistory,
   lastAnswer, filterHistory, byDay, dowOf, timeOf, CHECK_MAP, MIRROR,
-  ROUNDS, roundsOf, setRounds, roundTime, roundEvery, partOf, isEveningRound, perDay, BUSY_DAY, roundQuestions, moreQuestions, notMorningAtNight,
+  ROUNDS, roundsOf, setRounds, roundTime, roundEvery, partOf, isEveningRound, perDay, BUSY_DAY, roundQuestions, moreQuestions, notMorningAtNight, moveRound,
 } from '../src/lib/abfragen.js';
 import { redirectOf, pageOf, CHECK_PAGES } from '../src/lib/nav.js';
 import { ownNormal, withWithout, feltMeasured, areaWeek, observation, sourceCounts, weekOf, dailyValues, MIN_GROUP } from '../src/lib/abauswertung.js';
@@ -579,6 +579,31 @@ describe('moreQuestions', () => {
     const off = setOn(null, 'erholung.akku', false, `${day}T06:00`);
     expect(moreQuestions(off, 'morning', day).map((d) => d.q.id)).toContain('erholung.akku');
     expect(moreQuestions(null, 'morning', day, ['sport.trainingslust']).map((d) => d.q.id)).not.toContain('sport.trainingslust');
+  });
+});
+
+// Noah 13.12.2026 «2a» (Morgenfragen besser machen): the order of a round's page is set on the page itself
+describe('moveRound', () => {
+  const day = '2026-12-14';
+  it('puts the moved question in its new place and keeps it', () => {
+    const ids = roundQuestions(null, 'morning', day).map((d) => d.q.id);
+    expect(ids.length).toBeGreaterThan(3);
+    const next = moveRound(null, 'morning', ids, 0, 2);
+    const after = roundQuestions(next, 'morning', day).map((d) => d.q.id);
+    expect(after.slice(0, 3)).toEqual([ids[1], ids[2], ids[0]]);
+    expect(after.slice(3)).toEqual(ids.slice(3));
+    expect(configOf(next).roundOrder.morning).toEqual(after);
+  });
+  it('a question that is not in your order yet comes after the others; the evening is not touched', () => {
+    const ids = roundQuestions(null, 'morning', day).map((d) => d.q.id);
+    const next = moveRound(null, 'morning', ids, 1, 0);
+    const on = setOn(next, 'sport.trainingslust', true, `${day}T06:00`);
+    const after = roundQuestions(on, 'morning', day).map((d) => d.q.id);
+    expect(after.slice(0, ids.length)).toEqual(configOf(next).roundOrder.morning);
+    expect(roundQuestions(next, 'evening', day).map((d) => d.q.id)).toEqual(roundQuestions(null, 'evening', day).map((d) => d.q.id));
+  });
+  it('does nothing for a place that does not exist', () => {
+    expect(moveRound(null, 'morning', ['a', 'b'], 0, 5).roundOrder).toEqual({});
   });
 });
 
