@@ -84,11 +84,16 @@ test('Haken-Analysen: the switch drives every card, the days stop at 90, and the
   expect(errors).toEqual([]);
 });
 
-test('Haken-Analysen: without any movement both cards say so and point to Aktiv', async ({ page, context }) => {
+// «Ein leerer Zustand statt fünf» (Noah «1b 2a 3b» 12.12.2026): without any movement ONE calm card says so and points to Aktiv; it stands in the place of the
+// two hints under «Tagestotal» and «Wochenpensum» (and the other empty hints), so neither card draws an empty plot or a second hint.
+test('Haken-Analysen: without any movement one card says so and points to Aktiv', async ({ page, context }) => {
   const errors = await open(page, context, null);
-  await expect(page.locator('[data-tt-none]')).toBeVisible();
-  await expect(page.locator('[data-wp-none]')).toBeVisible();
+  await expect(page.locator('[data-woche-leer]')).toBeVisible();
+  await expect(page.locator('[data-woche-leer-go]')).toHaveAttribute('href', '#/flow');
+  await expect(page.locator('[data-tt-none]')).toHaveCount(0);
+  await expect(page.locator('[data-wp-none]')).toHaveCount(0);
   await expect(page.locator('[data-tagestotal] [data-plot]')).toHaveCount(0);
+  await expect(page.locator('[data-wochenpensum] [data-plot]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

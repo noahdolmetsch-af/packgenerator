@@ -26,6 +26,7 @@
   import LinkRow from '../lib/ui/LinkRow.svelte';
   import Help from '../lib/ui/Help.svelte';
   import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
+  import { tasteOf, tasteMatch } from '../lib/vorschlaege/geschmack.js';
   import MoreActions from '../lib/ui/MoreActions.svelte';
   import ShowMore from '../lib/ui/ShowMore.svelte';
   import MainBar from '../lib/ui/MainBar.svelte';
@@ -35,6 +36,7 @@
   import SportWahl from '../lib/skivorschlaege/SportWahl.svelte';
   import { RASTER_GROUNDS } from '../lib/map/sources.js';
   import { mapGround, chooseGround } from '../lib/map/groundpref.svelte.js';
+  import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Technik from '../lib/vorschlaege/Technik.svelte';
@@ -50,18 +52,19 @@
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
   import { anreiseOf, dayHours, HALF_DAY_H } from '../lib/vorschlaege/anreise.js';
-  import { freeToday, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
+  import { freeToday, freeOn, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
-  import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays } from '../lib/vorschlaege/wetter.js';
+  import { lightDay } from '../lib/wetter/licht.js';
+  import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
+  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, toggleSaved, savedTours, byWindow, windowOf } from '../lib/vorschlaege/merkliste.js';
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -159,7 +162,10 @@
     const list = flt[key];
     flt[key] = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
   };
-  const resetFilters = () => (flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null });
+  const resetFilters = () => {
+    flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null };
+    doableDay = null;
+  };
 
   // «Sortieren» (Noah 30.11.2026 «5a»): another order for list and map, kept on this device
   const SORT_KEY = 'vorschlaege.sort';
@@ -242,6 +248,15 @@
   const evQ = liveQuery(() => db.gEvents.where('day').aboveOrEqual(today).limit(300).toArray().catch(() => []));
   const bikesQ = liveQuery(() => db.bikes.toArray().catch(() => []));
   const tripsQ = liveQuery(() => db.trips.toArray().catch(() => []));
+  const debriefsQ = liveQuery(() => db.debriefs.toArray().catch(() => []));
+  // «Your taste» (Noah 12.12.2026 «1a»): what pleased you in the debrief of earlier tours; null while too few tours say it
+  const taste = $derived(tours ? tasteOf({ debriefs: $debriefsQ ?? [], trips: $tripsQ ?? [], tours }) : null);
+  const tasteText = (m) => {
+    const km = taste?.km ? t('{from} to {to} km', { from: num(taste.km.from), to: num(taste.km.to) }) : '';
+    if (m.km && m.trail) return t('Because single trail and {km} pleased you', { km });
+    if (m.trail) return t('Because single trail pleased you');
+    return t('Because tours of {km} pleased you', { km });
+  };
   let core = $state(null);
   let coreKey = '';
   $effect(() => {
@@ -263,6 +278,7 @@
     [
       level ? answerLine(level) : null,
       win ? (win.hours > 0 ? t('Free from {from} to {to} ({h}).', { from: hm(win.start), to: hm(win.end), h: hoursText(win.hours) }) : t('No free time left today.')) : null,
+      ...(doableDay && doableDay !== 'today' ? doableWins.filter((d) => d.win).map((d) => (d.win.hours > 0 ? t('On {day}: free from {from} to {to} ({h}).', { day: dateText(d.date), from: hm(d.win.start), to: hm(d.win.end), h: hoursText(d.win.hours) }) : t('On {day}: no free time.', { day: dateText(d.date) }))) : []),
       bikeNow ? (bikeNow.key === 'mtb' ? t('You have a mountain bike.') : t('You have no mountain bike yet: the tours are made for one.')) : null,
     ].filter(Boolean),
   );
@@ -296,8 +312,12 @@
   const thisMonth = monthOf(today);
   const saveGoal = (g) => db.settings.put({ key: GOAL_KEY, value: JSON.parse(JSON.stringify(g)) });
   const monthName = new Date(`${today}T12:00:00`).toLocaleDateString(locale(), { month: 'long' });
-  let onlyToday = $state(false); // «Doable today»: starts switched off and is not kept
-  const todayOkFn = $derived(onlyToday ? (x) => doableToday(x, { level, win, pace, home, mode: flt.mode }) : null);
+  // «Doable» (Noah 12.12.2026 «4a»): today, tomorrow or the weekend. A later day uses the free time of that day (calendar, Mein Tag, sunset); the form is only known for today.
+  let doableDay = $state(null); // null | 'today' | 'tomorrow' | 'weekend'; starts switched off and is not kept
+  const DOABLE = { today: ['Doable today', 'Not doable today'], tomorrow: ['Doable tomorrow', 'Not doable tomorrow'], weekend: ['Doable at the weekend', 'Not doable at the weekend'] };
+  const doableWins = $derived(doableDay ? datesOfChoice(doableDay, today).map((d) => ({ date: d, win: core ? freeOn(core, calOn ? ($evQ ?? []) : [], ownItems, d) : null, level: d === today ? level : null })) : []);
+  const doableFn = (x) => doableWins.some((d) => doableToday(x, { level: d.level, win: d.win, pace, home, mode: flt.mode }));
+  const todayOkFn = $derived(doableDay ? doableFn : null);
   const wxFn = $derived(flt.wday && wx ? (x) => (!todayOkFn || todayOkFn(x)) && verdictFor(x, wx, flt.wday, today)?.level !== 'bad' : todayOkFn);
   const okFn = $derived(neuFn ? (x) => (!wxFn || wxFn(x)) && neuFn(x) : wxFn);
   const pace = $derived(paceOf($paceQ));
@@ -328,7 +348,7 @@
   const shownRaw = $derived(tours ? (onlySaved ? byWindow(savedTours(tours, saved, hidden), wx, today) : filterTours(tours, { regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, hidden, pace, ok: okFn })) : []);
   const byWeather = $derived(flt.wday && wx ? sortByWeather(shownRaw, wx, flt.wday, today) : shownRaw);
   const byNeu = $derived(flt.neu === 'sort' && shareMap ? neuSort(byWeather, (x) => shareMap.get(x.id) ?? null) : byWeather);
-  const shown = $derived(sortKey === 'default' ? byNeu : sortTours(byNeu, sortKey, { home, mode: flt.mode, pace, win, level, shareOf: (x) => shareMap?.get(x.id) ?? null }));
+  const shown = $derived(sortKey === 'default' ? byNeu : sortTours(byNeu, sortKey, { taste, home, mode: flt.mode, pace, win, level, shareOf: (x) => shareMap?.get(x.id) ?? null }));
   const split = $derived(splitNow(shown, month));
   // the ring around each dot of the map: the traffic light of the chosen day (today when none is chosen)
   const lightVerdicts = $derived(wx && tours ? Object.fromEntries(shown.map((x) => [x.id, verdictFor(x, wx, flt.wday ?? 'today', today)]).filter((e) => e[1])) : {});
@@ -413,6 +433,13 @@
   const rideH = $derived(open ? Math.max(1, Math.min(10, Math.round(hoursOf(open, pace)))) : 4);
   const starts = $derived(tcore && open ? bestWindows(tcore, { durH: rideH, days: 3 }) : null);
   const startRows = $derived((starts?.days ?? []).map((d) => ({ ...d, warns: warningsOf(hoursBetween(tcore, d.start, d.end)), best: starts.best?.date === d.date })));
+  // «Licht und Dämmerung» (Noah 12.12.2026 «5a»): the best day ends after sunset: say when, so the light comes along
+  const dusk = $derived.by(() => {
+    const b = starts?.best;
+    if (!b || !darkAfter(tcore, b.end)) return null;
+    const set = lightDay(tcore, b.date)?.set;
+    return set ? { date: b.date, back: b.end, set } : null;
+  });
   const wear = $derived(starts?.best ? packHints(hoursBetween(tcore, starts.best.start, starts.best.end)) : []);
   const dayName = (d) => (d === today ? t('Today|tour') : dateText(d));
   // «Schnee-Check» (Noah 07.12.2026, Idee 2.3): the snow of the last two days and of the day against the highest point of the tour
@@ -420,7 +447,14 @@
     sn.state === 'falls'
       ? t('Snow falls up high: about {cm} cm, from about {from} m. Your highest point is {max} m.', { cm: num(sn.cm), from: num(sn.from), max: num(sn.max) })
       : t('About {cm} cm of fresh snow in the last two days: from about {from} m it can still lie. Your highest point is {max} m.', { cm: num(sn.cm), from: num(sn.from), max: num(sn.max) });
-  const trailText = (tr) => (tr.state === 'slippery' ? t('After {mm} mm of rain in two days: roots and stones are slippery.', { mm: num(tr.mm) }) : t('After {mm} mm of rain in two days: this tour stays easy to ride.', { mm: num(tr.mm) }));
+  // «Matsch genau» (Noah 12.12.2026 «2a»): after rain the line says how many kilometres of single trail are slippery, not only «slippery»
+  const trailText = (tr, tour) => {
+    const km = slipperyKm(tour);
+    const mm = num(tr.mm);
+    if (tr.state === 'slippery' && km >= 1) return km >= Number(tour.km) - 1 ? t('After {mm} mm of rain in two days: nearly the whole tour is single trail, roots and stones are slippery.', { mm }) : t('After {mm} mm of rain in two days: about {km} km of single trail are slippery, the rest rides well.', { mm, km: num(km) });
+    if (tr.state === 'slippery') return t('After {mm} mm of rain in two days: roots and stones are slippery.', { mm });
+    return km >= 2 ? t('After {mm} mm of rain in two days: easy to ride, only about {km} km of single trail are slippery.', { mm, km: num(km) }) : t('After {mm} mm of rain in two days: this tour stays easy to ride.', { mm });
+  };
   function weatherOf(tour) {
     if (!wx || !tour) return null;
     const v = verdictFor(tour, wx, 'today', today);
@@ -518,7 +552,13 @@
     plan = { tour, ...d, start, places, picks, stateAt };
   }
   // «Jump to» (Noah 07.12.2026): the cards of the tour page are far apart; a tap scrolls to one (the card is there as soon as its data came)
-  const jump = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // a part that is folded on a phone opens first (and stays open: the choice is kept like for every card), then the page scrolls to it
+  const CARD_OF = { '[data-vs-stay]': 'vs:schlafen', '[data-vs-fahrplan]': 'vs:anreise' };
+  async function jump(sel) {
+    if (CARD_OF[sel]) await setCardOpen(CARD_OF[sel], true);
+    for (let i = 0; i < 20 && !document.querySelector(sel)?.getClientRects().length; i++) await new Promise((done) => setTimeout(done, 25));
+    document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   async function makeTrip({ name, start, days, bike, night, picks = null }) {
     const [all, items] = await Promise.all([db.trips.toArray(), db.items.toArray()]);
     // the stops on the way and the word about food and water go into the note of the trip (Noah 06.12.2026 «1-4»); the fountains found on this page stay with it
@@ -555,7 +595,7 @@
   let more = $state(0); // pages added by «Show more»; every change of the filters starts again with the first
   $effect(() => {
     JSON.stringify($state.snapshot(flt));
-    onlyToday;
+    doableDay;
     onlySaved;
     more = 0;
   });
@@ -580,7 +620,7 @@
     if (!phone.matches && fopen) closeFilters();
   });
   const filtersChanged = $derived(
-    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || onlyToday,
+    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || doableDay !== null,
   );
   const filterLine = $derived.by(() => {
     const parts = [flt.regions.length ? flt.regions.map((k) => k.toUpperCase()).join(', ') : t('All cantons|vs')];
@@ -591,7 +631,7 @@
     if (flt.maxTravel !== null) parts.push(t('Up to {h} h', { h: flt.maxTravel / 60 }));
     if (flt.maxHours !== null) parts.push(t('Up to {h} h', { h: flt.maxHours }));
     if (onlySaved) parts.push(t('Kept list|vs'));
-    if (onlyToday) parts.push(t('Doable today'));
+    if (doableDay) parts.push(t(DOABLE[doableDay][0]));
     if (flt.wday) parts.push(t(WX_DAY[flt.wday]));
     if (flt.neu) parts.push(t(NEU_NAME[flt.neu]));
     return parts.join(' · ');
@@ -661,35 +701,39 @@
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
 
-    <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
+    <CardFold id="vs:schlafen" label={t('Where to sleep')} hint={t('At the start, at the end and where the stages end')} keep keepMounted>
+      <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
+    </CardFold>
 
-    <section class="ich-sec" aria-labelledby="vs-prof">
-      <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
-      <div class="card pad prof">
-          <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
-          <Untergrund cls={open.cls} />
-          <Technik tour={open} />
+    <CardFold id="vs:hoehe" label={t('Height and ground')} hint={t('{km} km · +{up} m · highest point {max} m|vs', { km: num(open.km), up: num(open.up), max: num(Math.round(open.max)) })} keep keepMounted>
+      <section class="ich-sec" aria-labelledby="vs-prof">
+        <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
+        <div class="card pad prof">
+            <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
+            <Untergrund cls={open.cls} />
+            <Technik tour={open} />
+          </div>
+        <div class="steep" data-vs-steep>
+          <h3>{t('The steepest pieces')}</h3>
+          {#if steep.length}
+            <p class="ich-hs">{t('From {pct} % over about 250 m. Tap one: it is lit on the map and the profile zooms in.', { pct: STEEP_PCT })}</p>
+            <ul>
+              {#each steep as p, i (p.fromKm)}
+                <li>
+                  <button type="button" class="sp" class:on={picked === i} aria-pressed={picked === i} onclick={() => pickSteep(i)} data-vs-steep-item>
+                    <b class="num">{t('km {a}–{b}', { a: num(p.fromKm), b: num(p.toKm) })}</b>
+                    <span class="num">{t('on average {pct} %, up to {max} %', { pct: num(p.avg), max: num(p.max) })}</span>
+                    <span class="num">{t('+{m} m in {l} m', { m: num(p.up), l: num(p.lenM) })}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="ich-hs" data-vs-steep-none>{t('No piece is steeper than {pct} %. You can ride it all.', { pct: STEEP_PCT })}</p>
+          {/if}
         </div>
-      <div class="steep" data-vs-steep>
-        <h3>{t('The steepest pieces')}</h3>
-        {#if steep.length}
-          <p class="ich-hs">{t('From {pct} % over about 250 m. Tap one: it is lit on the map and the profile zooms in.', { pct: STEEP_PCT })}</p>
-          <ul>
-            {#each steep as p, i (p.fromKm)}
-              <li>
-                <button type="button" class="sp" class:on={picked === i} aria-pressed={picked === i} onclick={() => pickSteep(i)} data-vs-steep-item>
-                  <b class="num">{t('km {a}–{b}', { a: num(p.fromKm), b: num(p.toKm) })}</b>
-                  <span class="num">{t('on average {pct} %, up to {max} %', { pct: num(p.avg), max: num(p.max) })}</span>
-                  <span class="num">{t('+{m} m in {l} m', { m: num(p.up), l: num(p.lenM) })}</span>
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="ich-hs" data-vs-steep-none>{t('No piece is steeper than {pct} %. You can ride it all.', { pct: STEEP_PCT })}</p>
-        {/if}
-      </div>
-    </section>
+      </section>
+    </CardFold>
 
 
 
@@ -717,44 +761,49 @@
             </ul>
           {/if}
           {#if wear.length}<p class="why" data-vs-wx-wear><Shirt size={14} aria-hidden="true" />{t('What to wear on {day}: {list}', { day: dayName(starts.best.date), list: wear.map((w) => t(PACK_TEXT[w.key])).join(', ') })} <a href="#/wardrobe">{t('Wardrobe|open')}<ChevronRight size={14} aria-hidden="true" /></a></p>{/if}
+          {#if dusk}<p class="why" data-vs-wx-dusk><Sunset size={14} aria-hidden="true" />{t('Back about {to} ({day}), the sun sets at {set}: take a light.', { to: hm(dusk.back), day: dayName(dusk.date), set: hm(dusk.set) })}</p>{/if}
           {#if wk[0]?.snow}<p class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(wk[0].snow)}</p>{/if}
-          {#if wk[0]?.trail}<p class="why" class:bad={wk[0].trail.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(wk[0].trail)}</p>{/if}
+          {#if wk[0]?.trail}<p class="why" class:bad={wk[0].trail.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(wk[0].trail, open)}</p>{/if}
         </div>
       </section>
     {/if}
 
-    <Fahrplan tour={open} date={planDefaults(open, wx, today).start} rideH={hoursOf(open, pace)} bind:result={timetable} />
+    <CardFold id="vs:anreise" label={t('Journey by train')} hint={t('Real connections from the timetable')} keep keepMounted>
+      <Fahrplan tour={open} date={planDefaults(open, wx, today).start} rideH={hoursOf(open, pace)} bind:result={timetable} />
+    </CardFold>
 
-    <section class="ich-sec" aria-labelledby="vs-neu" data-vs-neu-sec>
-      <div class="ich-h"><div><h2 id="vs-neu">{t('New ground on this tour')}</h2><p class="ich-hs">{t('What you have not ridden or reached yet. Your rides and Neuland are only read.')}</p></div></div>
-      <div class="card pad neu">
-        {#if openShare !== null}<p data-vs-neu-share><MapPin size={14} aria-hidden="true" />{t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) })}</p>{:else}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')}</p>{/if}
-        {#if openCanton !== null}<p data-vs-neu-canton={openCanton ? 'new' : 'known'}><MapPin size={14} aria-hidden="true" />{openCanton ? t('A new canton for you: {name}.', { name: regionName(open.region) }) : t('You have ridden in {name} before.', { name: regionName(open.region) })}</p>{/if}
-        <h3 class="neuh">{t('Passes and peaks on the way')}</h3>
-        {#if along.length}
-          <ul class="spots" data-vs-spots>
-            {#each along as sp (sp.id)}
-              <li data-vs-spot={sp.id} data-fresh={reached.has(sp.id) ? 'no' : 'yes'}>
-                <Mountain size={14} aria-hidden="true" />
-                <span><b>{sp.name}</b>{sp.alt ? ` ${num(sp.alt)} m` : ''} <small>({t(KIND_NAME[sp.kind])}, {t('km {a}', { a: num(sp.km) })})</small></span>
-                <span class="sp-state" class:fresh={!reached.has(sp.id)}>{reached.has(sp.id) ? t('Already reached') : t('New for you')}</span>
-              </li>
-            {/each}
-          </ul>
-          <p class="ich-hs">{t('Neuland counts a pass or a peak by itself once you have been there.')} <a href="#/neuland">{t('New ground')}</a> · <a href="#/flow/gipfelbuch">{t('Summit book')}</a></p>
-        {:else if nl}
-          <p class="ich-hs" data-vs-spots-none>{t('No pass and no peak of Neuland lies on this tour.')}</p>
-        {:else}
-          <p class="ich-hs">{t('Loading…')}</p>
-        {/if}
-        {#if goal.on}
-          <div class="tick">
-            <button type="button" class="btn" aria-pressed={ticked} data-vs-goal-tick onclick={() => saveGoal(tickTour(goal, thisMonth, open.id, !ticked))}><Check size={16} aria-hidden="true" />{ticked ? t('Ticked for the goal') : t('Tick for the goal')}</button>
-            <span class="hint num" data-vs-goal-line>{t('Goal for {month}: {done} of {n} tours with over {pct} % new', { month: monthName, done: doneIn(goal, thisMonth), n: goal.n, pct: goal.pct })}</span>
-          </div>
-        {/if}
-      </div>
-    </section>
+    <CardFold id="vs:neuland" label={t('New ground on this tour')} hint={openShare !== null ? t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) }) : t('What you have not ridden or reached yet.|vs')} keep keepMounted>
+      <section class="ich-sec" aria-labelledby="vs-neu" data-vs-neu-sec>
+        <div class="ich-h"><div><h2 id="vs-neu">{t('New ground on this tour')}</h2><p class="ich-hs">{t('What you have not ridden or reached yet. Your rides and Neuland are only read.')}</p></div></div>
+        <div class="card pad neu">
+          {#if openShare !== null}<p data-vs-neu-share><MapPin size={14} aria-hidden="true" />{t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) })}</p>{:else}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')}</p>{/if}
+          {#if openCanton !== null}<p data-vs-neu-canton={openCanton ? 'new' : 'known'}><MapPin size={14} aria-hidden="true" />{openCanton ? t('A new canton for you: {name}.', { name: regionName(open.region) }) : t('You have ridden in {name} before.', { name: regionName(open.region) })}</p>{/if}
+          <h3 class="neuh">{t('Passes and peaks on the way')}</h3>
+          {#if along.length}
+            <ul class="spots" data-vs-spots>
+              {#each along as sp (sp.id)}
+                <li data-vs-spot={sp.id} data-fresh={reached.has(sp.id) ? 'no' : 'yes'}>
+                  <Mountain size={14} aria-hidden="true" />
+                  <span><b>{sp.name}</b>{sp.alt ? ` ${num(sp.alt)} m` : ''} <small>({t(KIND_NAME[sp.kind])}, {t('km {a}', { a: num(sp.km) })})</small></span>
+                  <span class="sp-state" class:fresh={!reached.has(sp.id)}>{reached.has(sp.id) ? t('Already reached') : t('New for you')}</span>
+                </li>
+              {/each}
+            </ul>
+            <p class="ich-hs">{t('Neuland counts a pass or a peak by itself once you have been there.')} <a href="#/neuland">{t('New ground')}</a> · <a href="#/flow/gipfelbuch">{t('Summit book')}</a></p>
+          {:else if nl}
+            <p class="ich-hs" data-vs-spots-none>{t('No pass and no peak of Neuland lies on this tour.')}</p>
+          {:else}
+            <p class="ich-hs">{t('Loading…')}</p>
+          {/if}
+          {#if goal.on}
+            <div class="tick">
+              <button type="button" class="btn" aria-pressed={ticked} data-vs-goal-tick onclick={() => saveGoal(tickTour(goal, thisMonth, open.id, !ticked))}><Check size={16} aria-hidden="true" />{ticked ? t('Ticked for the goal') : t('Tick for the goal')}</button>
+              <span class="hint num" data-vs-goal-line>{t('Goal for {month}: {done} of {n} tours with over {pct} % new', { month: monthName, done: doneIn(goal, thisMonth), n: goal.n, pct: goal.pct })}</span>
+            </div>
+          {/if}
+        </div>
+      </section>
+    </CardFold>
 
     <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
       <details class="card pad whybox" open>
@@ -836,7 +885,9 @@
       </div>
       <div class="grp" role="group" aria-label={t('For you|tour')} data-vs-you>
         <span class="gl">{t('For you|tour')}</span>
-        <button type="button" class="chip" aria-pressed={onlyToday} data-vs-today onclick={() => (onlyToday = !onlyToday)}><User size={16} aria-hidden="true" />{t('Doable today')}</button>
+        {#each ['today', 'tomorrow', 'weekend'] as d (d)}
+          <button type="button" class="chip" aria-pressed={doableDay === d} data-vs-today={d === 'today' ? '' : undefined} data-vs-doable-day={d} onclick={() => (doableDay = doableDay === d ? null : d)}><User size={16} aria-hidden="true" />{t(DOABLE[d][0])}</button>
+        {/each}
         {#if youLine.length}
           <span class="hint" data-vs-you-line>{youLine.join(' ')}</span>
         {:else}
@@ -919,7 +970,7 @@
         <span class="hint num" data-vs-count>{t('{n} tours', { n: shown.length })}</span>
         <label class="sortl"><span>{t('Sort by')}</span>
           <select class="vs-sortsel" data-vs-sort value={sortKey} onchange={(e) => setSort(e.currentTarget.value)}>
-            {#each SORTS as k (k)}<option value={k} selected={sortKey === k}>{t(SORT_NAME[k])}</option>{/each}
+            {#each SORTS.filter((k) => k !== 'taste' || taste || sortKey === 'taste') as k (k)}<option value={k} selected={sortKey === k}>{t(SORT_NAME[k])}</option>{/each}
           </select>
         </label>
       </div>
@@ -1008,7 +1059,7 @@
   {@const fresh = freshOf(tour)}
   {@const newCanton = nl ? cantonNew(tour, nl) : false}
   {@const trip = anreiseOf(tour, home, flt.mode)}
-  {@const todayOk = level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
+  {@const todayOk = doableDay ? doableFn(tour) : level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
   <li class="tc card" class:grey data-vs-tour={tour.id}>
     <a class="tl" href={`#/trips/vorschlaege/${tour.id}`}>
       <span class="th"><b>{tour.title}</b><small>{kindLine(tour)}</small></span>
@@ -1027,13 +1078,14 @@
           {@const best = bestDay(tour, wx, today)}
           {#if best && !onlySaved && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
           {@const tr = w3[0][1]?.trail}
-          {#if tr}<span class="why" class:bad={tr.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(tr)}</span>{/if}
+          {#if tr}<span class="why" class:bad={tr.state === 'slippery'} data-vs-wx-trail><Droplets size={14} aria-hidden="true" />{trailText(tr, tour)}</span>{/if}
           {@const sn = w3[0][1]?.snow}
           {#if sn}<span class="why bad" data-vs-wx-snow><Snowflake size={14} aria-hidden="true" />{snowText(sn)}</span>{/if}
         {/if}
       {/if}
       {#if onlySaved && wx}{@const win10 = windowOf(tour, wx, today)}<span class="why" class:bad={!win10} data-vs-saved-window><CalendarPlus size={14} aria-hidden="true" />{win10 ? t('Best window: {day} ({word})', { day: win10.date === today ? t('Today|tour') : dateText(win10.date), word: wxWord(win10) }) : t('No good day in the next ten days.')}</span>{:else if !onlySaved && isSaved(tour)}<span class="why" data-vs-saved-mark><Star size={14} aria-hidden="true" />{t('Kept|vs')}</span>{/if}
-      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t('Doable today')}{:else}<TriangleAlert size={14} aria-hidden="true" />{t('Not doable today')}{/if}</span>{/if}
+      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][1])}{/if}</span>{/if}
+      {#if taste}{@const tm = tasteMatch(tour, taste)}{#if tm.score}<span class="why" data-vs-taste><Sparkles size={14} aria-hidden="true" />{tasteText(tm)}</span>{/if}{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}
       {#if newCanton}<span class="why" data-vs-card-canton><MapPin size={14} aria-hidden="true" />{t('A new canton for you: {name}.', { name: regionName(tour.region) })}</span>{/if}

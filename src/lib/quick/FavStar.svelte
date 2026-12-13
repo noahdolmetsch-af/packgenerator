@@ -28,7 +28,7 @@
       offerDone(t('«{name}» is no favourite any more.', { name: title }), () => save(before));
     } else {
       await save(addView(before, href, title, '', localDay()));
-      offerDone(t('«{name}» is a favourite now. You find it on Heute and in the search.', { name: title }), () => save(before));
+      offerDone(t('«{name}» is a favourite now. You find it on Heute and in the search.', { name: title }), () => save(before), undefined, { label: t('View|fav'), run: () => (location.hash = '#/quick') });
     }
   }
 </script>

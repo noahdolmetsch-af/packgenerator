@@ -10,6 +10,7 @@
   import { db } from '../db.js';
   import { addTodo, removeTodo } from '../merkendb.js';
   import { listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindPatch, remindDay, REMINDS } from './planung-lib.js';
+  import { lackedPast, excessPast, lackedByPoint } from './lacked-lib.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
@@ -24,6 +25,9 @@
   const key = $derived(point.key);
   const stored = $derived(ctx.stored);
   const rows = $derived(point.list ? listOf(stored, key) : []);
+  // what you wrote down as missing at this point after your earlier races (Noah 12.12.2026 «7»)
+  const lacked = $derived(lackedByPoint(lackedPast(ctx))[key] ?? []);
+  const excess = $derived(lackedByPoint(excessPast(ctx))[key] ?? []);
   const bottles = $derived(key === 'bottles' ? bottlesOf(stored, ctx.route?.km ? Math.round(ctx.route.km) : 0, ctx.pois ?? []) : null);
   const lc = $derived(key === 'lights' ? lightsOf(ctx) : null);
   const note = $derived(stored.planung?.notes?.[key] ?? '');
@@ -80,6 +84,18 @@
   <div class="pls-body">
     {#if point.text}<p class="pls-state" data-planung-state>{t(point.text, point.args ? { ...point.args, ...(point.args.kg != null ? { kg: num(point.args.kg) } : {}) } : undefined)}</p>{/if}
     {#if point.seen}<p class="pls-seen" data-planung-seen><span>{t('From your rides')}:</span> {t(point.seen.text, point.seen.args ? { ...point.seen.args, ...(point.seen.args.h != null ? { h: num(point.seen.args.h) } : {}) } : undefined)}</p>{/if}
+    {#if lacked.length}
+      <div class="pls-seen" data-planung-lacked>
+        <span>{t('Missing in earlier races')}:</span>
+        <ul class="pls-lack">{#each lacked as r (r.tripId + r.id)}<li>{r.text} <small>{r.title}</small></li>{/each}</ul>
+      </div>
+    {/if}
+    {#if excess.length}
+      <div class="pls-seen" data-planung-excess>
+        <span>{t('Too much in earlier races')}:</span>
+        <ul class="pls-lack">{#each excess as r (r.tripId + r.id)}<li>{r.text} <small>{r.title}</small></li>{/each}</ul>
+      </div>
+    {/if}
 
     {#if point.list}
       <p class="muted">{t('Only for this race. Everything saves by itself.')}</p>
@@ -201,6 +217,13 @@
   .pls-seen {
     color: var(--ink-2);
     font-size: var(--fs-label);
+  }
+  .pls-lack {
+    margin: 2px 0 0;
+    padding-left: 18px;
+  }
+  .pls-lack small {
+    color: var(--ink-3);
   }
   .pls-seen span {
     color: var(--ink-3);

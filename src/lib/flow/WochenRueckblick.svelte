@@ -21,14 +21,22 @@
   import { rideTimeS } from '../review/fmt.js';
   import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, typeKey } from '../training.js';
   import { dauerSek } from '../dauer.js';
-  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
+  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
+import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «3a» 13.12.2026)
   import { localDay } from '../localday.js';
   import WeekForm from '../flow/form/WeekForm.svelte';
   import WeekMore from '../flow/WeekMore.svelte';
   import WeekRhythm from '../flow/WeekRhythm.svelte';
   import Zusammenhaenge from '../flow/Zusammenhaenge.svelte';
   import AlleWoche from '../flow/AlleWoche.svelte';
+  import WochenRing from '../flow/WochenRing.svelte'; // «Wochenring» (Noah «D und E» 13.12.2026, Skizze D)
+  import WocheSpuren from '../flow/WocheSpuren.svelte'; // «Spuren-Karte» (Skizze E)
+  import { weekTracks, dayFacts } from '../weektracks.js';
+  import TagesBlatt from '../flow/TagesBlatt.svelte'; // «Tagesblatt» (Noah «2a» 13.12.2026)
+  import WocheTage from '../flow/WocheTage.svelte'; // «Tag für Tag» (Detailgrad «Alles»)
+  import Seg from '../ui/Seg.svelte';
+  import { levelNow, setDetail, atLeast } from '../flow/wochendetail.svelte.js'; // «Detailgrad» Ruhig · Mehr · Alles (Noah «1a» 13.12.2026)
   import { alleWeek } from '../flow/alle-woche.js';
   import { actName as flowActName } from '../flow/ui.svelte.js';
   import WeekAnswers from '../flow/WeekAnswers.svelte';
@@ -36,6 +44,8 @@
   import WeekOlder from '../flow/WeekOlder.svelte';
   import WeekNote from '../flow/WeekNote.svelte';
   import CardFold from '../ui/CardFold.svelte';
+  import NormalBand from '../auswerten/NormalBand.svelte'; // «Üblich-Band»: the same band as «Dein Normal», here for the five numbers (Noah «1b 2a 3b» 12.12.2026)
+  import { weekBands, weekSentence, placeOf } from '../weekband.js';
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
@@ -78,7 +88,41 @@
   const strip = $derived(data ? weekStrip(data, monday, today) : []);
   const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
-  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs) : null);
+  const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs, usualWeek(data, monday)) : null);
+  /* «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026): where the week stands in your own usual range; no band under 8 weeks of history */
+  const bands = $derived(data ? weekBands(data, monday, weekEnd(monday, today)) : null);
+  const sentence = $derived(data && any ? weekSentence(five, notes, bands) : null);
+  const BAND_OF = { hours: 'hours', km: 'km', hm: 'hm', n: 'n' };
+  const PLACE = { below: 'Lower than usual for you', usual: 'Usual for you', above: 'Higher than usual for you' };
+  const bandText = (f) => {
+    const b = bands?.[BAND_OF[f.key]];
+    if (!b) return '';
+    const fm = (v) => (f.key === 'hours' ? dauerSek(v) : num(v));
+    return `${t(valueName(f))}: ${valueOf(f)}${unitOf(f) ? ` ${unitOf(f)}` : ''}, ${t(PLACE[placeOf(b, f.value)])} (${t('Usual: {lo} to {hi}', { lo: fm(b.q1), hi: fm(b.q3) })})`;
+  };
+  const valueName = (f) => FIVE[f.key];
+  function sentenceText(s) {
+    const v = s.vars;
+    const head =
+      s.key === 'busy' ? tn(v.n, 'A fuller week than usual for you: {n} session, {km} km.', 'A fuller week than usual for you: {n} sessions, {km} km.', { km: num(v.km) })
+      : s.key === 'calm' ? tn(v.n, 'A calmer week than usual for you: {n} session, {km} km.', 'A calmer week than usual for you: {n} sessions, {km} km.', { km: num(v.km) })
+      : s.key === 'usual' ? tn(v.n, 'A usual week for you: {n} session, {km} km.', 'A usual week for you: {n} sessions, {km} km.', { km: num(v.km) })
+      : tn(v.n, 'This week: {n} session, {km} km.', 'This week: {n} sessions, {km} km.', { km: num(v.km) });
+    return v.sleep === 'low' ? `${head} ${t('Sleep was a little below your own mean.')}` : v.sleep === 'high' ? `${head} ${t('Sleep was a little above your own mean.')}` : head;
+  }
+  /* «Wochenring» und «Spuren-Karte» (Noah «D und E» 13.12.2026): the goals as one ring, the week in tracks; both only from what the week calculation already has */
+  const goalRows = $derived(data ? weekGoalRows(data, monday, today) : []);
+  const tracks = $derived(data ? weekTracks({ calc: sums, health: data.health, strip, monday, today }) : null);
+  /* «Detailgrad» (Noah «1a» 13.12.2026): Ruhig = as before, Mehr = numbers by day and the week before in the five numbers, Alles = also «Tag für Tag» */
+  const LEVEL_NAMES = $derived([{ key: 'ruhig', name: t('Calm|detail') }, { key: 'mehr', name: t('More|detail') }, { key: 'alles', name: t('Everything|detail') }]);
+  const more = $derived(levelNow() !== 'ruhig');
+  const weekDays = $derived(Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)));
+  const dayRows = $derived(data ? weekDays.map((d) => dayFacts({ calc: sums, health: data.health, strip, log: data.log, names: ritNames, day: d, today })) : []);
+  const DAY_OF = { hours: (r) => r.min ?? 0, km: (r) => r.km ?? 0, hm: (r) => r.hm ?? 0, n: (r) => r.sessions.length };
+  const dayBars = (f) => (DAY_OF[f.key] ? dayRows.map(DAY_OF[f.key]) : null);
+  const barsLabel = (f, vals) => weekDays.map((d, i) => `${fmt(d, { weekday: 'short' }).replace('.', '')} ${f.key === 'hours' ? dauerSek(vals[i] * 60) : num(Math.round(vals[i] * 10) / 10)}`).join(', ');
+  const before = (f) => (f.key === 'hours' ? dauerSek(f.value - f.diff) : f.key === 'goals' ? t('{n} of {m}', { n: f.value - f.diff, m: f.of }) : num(f.value - f.diff));
+  let blatt = $state(null); // the day whose sheet is open
   const hasSleep = $derived(strip.some((d) => d.sleep != null));
   const hasMood = $derived(strip.some((d) => d.mood != null));
 
@@ -100,9 +144,9 @@
     if (n.key === 'sleep-low') return t('Sleep was a little below your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'sleep-high') return t('Sleep was a little above your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'streak') return t('{n} days in a row with training, without a day off.', { n: v.n });
-    if (n.key === 'hours-more') return v.n ? (v.upto ? t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, more than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-less') return v.n ? (v.upto ? t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, less than your usual {b} h (mean of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
-    if (n.key === 'hours-none') return v.n ? t('No activity this week; usually about {b} h (mean of the {n} weeks before).', { b: dauerSek(v.b), n: v.n }) : t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
+    if (n.key === 'hours-more') return v.n ? (v.upto ? t('{a} h moving, more than your usual {b} h (middle of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, more than your usual {b} h (middle of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, more than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-less') return v.n ? (v.upto ? t('{a} h moving, less than your usual {b} h (middle of the {n} weeks before, each up to {day}).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n, day: fmt(v.upto, { weekday: 'long' }) }) : t('{a} h moving, less than your usual {b} h (middle of the {n} weeks before).', { a: dauerSek(v.a), b: dauerSek(v.b), n: v.n })) : t('{a} h moving, less than your usual {b} h.', { a: dauerSek(v.a), b: dauerSek(v.b) });
+    if (n.key === 'hours-none') return v.n ? t('No activity this week; usually about {b} h (middle of the {n} weeks before).', { b: dauerSek(v.b), n: v.n }) : t('No activity from Strava this week; usually about {b} h.', { b: dauerSek(v.b) });
     if (n.key === 'base-more') return t('{n} % in Z1–Z2, more than your mean of {m} %.', v);
     if (n.key === 'base-less') return t('{n} % in Z1–Z2, less than your mean of {m} %.', v);
     return '';
@@ -119,7 +163,7 @@
 
   /* W5 */
   const aheadText = $derived(
-    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? (ahead.usualWeeks ? t('This week is still running. Your usual whole week has about {h} h (mean of the {n} weeks before).', { h: dauerSek(ahead.usualSecs), n: ahead.usualWeeks }) : t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) })) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
+    !ahead ? '' : ahead.key === 'calmer' ? t('The load rose three weeks in a row. Next week could be a calmer one.') : ahead.key === 'running' ? (ahead.usualWeeks ? t('This week is still running. Your usual whole week has about {h} h (middle of the {n} weeks before).', { h: dauerSek(ahead.usualSecs), n: ahead.usualWeeks }) : t('This week is still running. Your usual week has about {h} h.', { h: dauerSek(ahead.usualSecs) })) : ahead.key === 'back' ? t('A quieter week lies behind you. Next week can bring your usual rhythm again, about {h} h.', { h: dauerSek(ahead.usualSecs) }) : t('Keep your rhythm: about {h} h, like this week.', { h: dauerSek(ahead.secs) }),
   );
 </script>
 
@@ -127,6 +171,7 @@
   <header class="ph">
     <h2 id="wr-title" class="wr-h">{running ? t('This week') : t('Week {n}', { n: isoWeek(monday) })}</h2>
     <p class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</p>
+    <div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>
   </header>
 
   {#if running}<GoalCheck link />{/if}
@@ -138,6 +183,7 @@
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
+      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{/if}
       <ul class="five">
         {#each five as f (f.key)}
           {@const Arrow = f.diff > 0 ? ArrowUp : f.diff < 0 ? ArrowDown : Minus}
@@ -146,10 +192,19 @@
             <b class="fv num">{valueOf(f)}{#if unitOf(f)}{' '}<small>{unitOf(f)}</small>{/if}</b>
             <span class="fd num"><Arrow size={14} aria-hidden="true" />{changeOf(f)}</span>
             {#if f.key === 'hours' && f.ca}<span class="fa num" data-five-ca>{t('of it «ca.» {h} h', { h: dauerSek(f.ca) })}</span>{/if}
+            {#if more}
+              {@const bars = dayBars(f)}
+              {#if bars}
+                <span class="mini" role="img" aria-label={barsLabel(f, bars)} data-five-days={f.key}>{#each bars as v, i (i)}<i class:zero={!v} class:now={weekDays[i] === today} style="height:{Math.max(4, Math.round((v / Math.max(...bars, 1)) * 100))}%"></i>{/each}</span>
+              {/if}
+              <span class="fb num" data-five-before>{t('Week before, same days: {v}', { v: before(f) })}</span>
+            {/if}
+            {#if bands?.[BAND_OF[f.key]]}<NormalBand normal={bands[BAND_OF[f.key]]} value={f.value} label={bandText(f)} />{/if}
           </li>
         {/each}
       </ul>
-      <p class="cap">{t('Change against the same days of the week before.')}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{#if sums.uhr?.n}{' '}{tn(sums.uhr.n, 'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).', 'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).', { h: dauerSek(sums.uhr.min * 60) })}{/if}{#if sums.rest?.min}{' '}{t('Plus recovery {h}, not in the hours.', { h: dauerSek(sums.rest.min * 60) })}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
+      <p class="cap">{t('Change against the same days of the week before.')}{#if bands}{' '}{t('The band under a number is your usual range (middle half of {n} earlier weeks, the same days while the week runs); the dot is this week.', { n: bands.weeks })}{/if}{#if sums.nCa}{' '}{tn(sums.nCa, 'For {n} session the time is «ca.» (about {h} h).', 'For {n} sessions the time is «ca.» (about {h} h).', { h: dauerSek(sums.caSecs) })}{/if}{#if sums.other.n}{' '}{tn(sums.other.n, 'Running, hiking and the like: {km} km in {n} session.', 'Running, hiking and the like: {km} km in {n} sessions.', { km: num(sums.other.km) })}{/if}{#if sums.waiting}{' '}{tn(sums.waiting, '{n} ride waits in «Zum Prüfen» and is counted.', '{n} rides wait in «Zum Prüfen» and are counted.')}{/if}{#if sums.uhr?.n}{' '}{tn(sums.uhr.n, 'For {n} session the watch measured clearly longer than your tick: its time counts (+{h}).', 'For {n} sessions the watch measured clearly longer than your tick: its time counts (+{h}).', { h: dauerSek(sums.uhr.min * 60) })}{/if}{#if sums.rest?.min}{' '}{t('Plus recovery {h}, not in the hours.', { h: dauerSek(sums.rest.min * 60) })}{/if}{' '}<button type="button" class="where" onclick={() => (whereOpen = true)} data-wr-where-open>{t('Where from?')}</button></p>
+      {#if levelNow() === 'alles'}<WocheTage rows={dayRows} {today} onday={(d) => (blatt = d)} />{/if}
       {#if sums.watch.n}
         <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(sums.watch.min * 60) })}</p>
       {/if}
@@ -175,19 +230,24 @@
       <!-- Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): from Sunday on, then frozen (lernen/beobachtungen.js) -->
       {#await import('../lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
 
-      <WeekRhythm {data} calc={sums} {monday} {today} />
+      {#if atLeast('mehr')}<WeekRhythm {data} calc={sums} {monday} {today} />{/if}
 
       <!-- «Form und Erholung» (Noah 20.10.2026): fitness and form at the end of the week -->
       <WeekForm end={running ? today : sunday} />
 
-      {#if alle}<AlleWoche week={alle} names={ritNames} />{/if}
+      {#if goalRows.length >= 2}<WochenRing rows={goalRows} nameOf={(r) => flowActName(r.act)} />{/if}
+
+      {#if alle && atLeast('alles')}<AlleWoche week={alle} names={ritNames} />{/if}
 
       <!-- «Mehr Daten» (Noah 01.11.2026 «3c»): body, zones, bikes, weather and appointments of the week -->
-      <WeekMore {monday} upto={running ? today : sunday} {today} />
+      {#if atLeast('mehr')}<WeekMore {monday} upto={running ? today : sunday} {today} />{/if}
 
       <!-- «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): only said from 20 times on, before that it only counts -->
-      <Zusammenhaenge />
+      {#if atLeast('alles')}<Zusammenhaenge />{/if}
 
+      {#if tracks?.show}<WocheSpuren {tracks} {today} onday={(d) => (blatt = d)} />{/if}
+
+      {#if atLeast('mehr')}
       <section class="card wcard" data-wr="strip" aria-labelledby="wr-strip">
         <h2 id="wr-strip">{t('Week strip')}</h2>
         <ol class="strip">
@@ -210,10 +270,13 @@
           {#if hasMood}<span><Smile size={14} aria-hidden="true" />{hasSleep ? t('second line: mood 1–10') : t('line: mood 1–10')}</span>{/if}
         </p>
       </section>
+      {/if}
 
-      <WeekAnswers {monday} upto={weekEnd(monday, today)} />
+      {#if atLeast('mehr')}
+        <WeekAnswers {monday} upto={weekEnd(monday, today)} />
 
-      <WeekOlder {data} {monday} {today} />
+        <WeekOlder {data} {monday} {today} />
+      {/if}
 
 
       <div class="two">
@@ -250,6 +313,7 @@
       {@render after?.()}
     </CardFold>
   {/if}
+  {#if blatt}<TagesBlatt facts={dayFacts({ calc: sums, health: data.health, strip, log: data.log, names: ritNames, day: blatt, today })} first={monday} last={sunday} onday={(d) => (blatt = d)} onclose={() => (blatt = null)} />{/if}
   {#if whereOpen}<WeekWhere calc={sums} onclose={() => (whereOpen = false)} />{/if}
 </section>
 
@@ -261,32 +325,29 @@
     gap: var(--sp-4);
     min-width: 0;
   }
-  /* A computer from 1200 px (Platz besser nutzen): the day total sits beside the week volume (the tick grid stays full width, it gets too thin beside another card); the page
-     keeps its order, a lone card stays on the left. Everything else spans the whole row. */
+  /* A computer from 1200 px (Platz besser nutzen): the short cards stand in two columns that fill up evenly (CSS columns, so a short card never leaves a hole under it
+     like the old grid did; Noah «5a» 13.12.2026). The page keeps its order: first down the left column, then down the right one. The wide ones (the five numbers, the week
+     strip, the long list «All you ticked», the tick history, the lines, the headings) span the whole width and cut the page into stretches that are filled evenly. */
   @media (min-width: 1200px) and (min-height: 501px) {
     .wrv {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-flow: dense; /* a card that stands alone beside a full-width one takes the next short card beside it */
-      align-items: start;
+      display: block;
+      column-count: 2;
+      column-gap: var(--sp-4);
     }
     .wrv > :global(*) {
-      grid-column: 1 / -1;
+      column-span: all;
+      margin-bottom: var(--sp-4);
     }
-    .wrv > :global([data-tagestotal]),
-    .wrv > :global([data-wochenpensum]) {
-      grid-column: auto;
-    }
-    /* Computer-Breite (Noah «7 jetzt» 12.12.2026, Paket 4 «Guss»): the short cards stand two by two instead of one under the other
-       (note, observations, rhythm, more data, day and tick settings); the five numbers, the week strip, the long list «All you
-       ticked», the tick history and the lines stay over the whole width. */
     .wrv > :global(.wn),
     .wrv > :global(.obs),
     .wrv > :global(.rh),
     .wrv > :global(.wm),
     .wrv > :global(.tw),
-    .wrv > :global(.hz) {
-      grid-column: auto;
+    .wrv > :global(.hz),
+    .wrv > :global([data-tagestotal]),
+    .wrv > :global([data-wochenpensum]) {
+      column-span: none;
+      break-inside: avoid;
     }
   }
   .wr-h {
@@ -303,6 +364,33 @@
     min-width: 0;
     color: var(--ink-2);
     font: 500 var(--fs-small) / 1.3 var(--font-body);
+  }
+  .dg {
+    margin-top: var(--sp-2);
+    max-width: 22rem;
+  }
+  .mini {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    block-size: 2.4rem;
+    margin-top: var(--sp-2);
+  }
+  .mini i {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    border-radius: var(--r-1) var(--r-1) 0 0;
+    background: color-mix(in srgb, var(--accent) 45%, var(--accent-soft));
+  }
+  .mini i.now {
+    background: var(--accent);
+  }
+  .mini i.zero {
+    background: var(--line);
+  }
+  .fb {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .quiet {
     margin: 0;
@@ -365,6 +453,11 @@
     padding: var(--sp-3);
     border-radius: var(--radius);
     background: var(--paper-2);
+  }
+  .satz {
+    margin: 0;
+    font: 600 var(--fs-body) / 1.4 var(--font-body);
+    color: var(--ink);
   }
   .fl {
     color: var(--ink-3);
@@ -431,14 +524,15 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
+  /* calm tints of the one app colour (Noah «5a» 13.12.2026): training the strongest, recovery and meditation softer */
   .k-train {
-    background: var(--hi);
+    background: var(--accent);
   }
   .k-rest {
-    background: var(--l3);
+    background: color-mix(in srgb, var(--accent) 45%, var(--paper-2));
   }
   .k-mind {
-    background: var(--l4);
+    background: color-mix(in srgb, var(--accent) 22%, var(--paper-2));
   }
   .k-none {
     background: var(--paper-2);

@@ -17,7 +17,7 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
-  import { artsOf, tplOf, newTplId, lastSession, MED_DURATIONS, freeMinutes, soundsOf, bowlOfSounds, marksText, tplSuggestion, LEADS, CLOCK_KEY, CLOCK_VIEWS, clockPrefOf } from '../../lib/flowmed.js';
+  import { artsOf, tplOf, newTplId, lastSession, MED_DURATIONS, freeMinutes, soundsOf, bowlOfSounds, marksText, tplSuggestion, LEADS, CLOCK_KEY, ALL_CLOCK_VIEWS, CLOCK_NAMES, clockPrefOf } from '../../lib/flowmed.js';
   import { planMarks, setMarkSound, marksOf, parseMarks, GRID } from '../../lib/flowbowl.js';
   import { msContext, actMilestones, evaluate, isOff, newStars, recentStars } from '../../lib/flowms.js';
   import { SOUNDS, soundOk, playSound, vibrate, DEFAULT_SOUND, DEFAULT_END_SOUND } from '../../lib/flowsounds.js';
@@ -85,7 +85,6 @@
   let lead = $state(0);
   let clockView = $state('ring');
   let hideTime = $state(false);
-  const VIEW_NAMES = { ring: 'Ring|clock', glass: 'Hourglass', moon: 'Moon|clock', digits: 'Number|clock' };
   $effect(() => {
     if (ready || !data || !data.medSeeded) return;
     const id = params.get('tpl');
@@ -357,14 +356,12 @@
           </div>
           <p class="lbl fl" id="uhr">{t('Clock')}</p>
           <div class="chips" role="group" aria-labelledby="uhr">
-            {#each CLOCK_VIEWS as v (v)}<button type="button" class="chip" class:on={clockView === v} aria-pressed={clockView === v} onclick={() => ((clockView = v), changed())} data-clock-pick={v}>{t(VIEW_NAMES[v])}</button>{/each}
+            {#each ALL_CLOCK_VIEWS as v (v)}<button type="button" class="chip" class:on={clockView === v} aria-pressed={clockView === v} onclick={() => ((clockView = v), changed())} data-clock-pick={v}>{t(CLOCK_NAMES[v])}</button>{/each}
           </div>
-          {#if clockView === 'glass'}
-            <div class="chips" role="group" aria-label={t('Time')}>
-              <button type="button" class="chip" class:on={!hideTime} aria-pressed={!hideTime} onclick={() => ((hideTime = false), changed())} data-hide-time="show">{t('Show the time')}</button>
-              <button type="button" class="chip" class:on={hideTime} aria-pressed={hideTime} onclick={() => ((hideTime = true), changed())} data-hide-time="hide">{t('Hide the time')}</button>
-            </div>
-          {/if}
+          <div class="chips" role="group" aria-label={t('Time')}>
+            <button type="button" class="chip" class:on={!hideTime} aria-pressed={!hideTime} onclick={() => ((hideTime = false), changed())} data-hide-time="show">{t('Show the time')}</button>
+            <button type="button" class="chip" class:on={hideTime} aria-pressed={hideTime} onclick={() => ((hideTime = true), changed())} data-hide-time="hide">{t('Hide the time')}</button>
+          </div>
           <p class="lbl fl" id="vorl">{t('Lead-in')}</p>
           <div class="chips" role="group" aria-labelledby="vorl">
             {#each LEADS as l (l)}<button type="button" class="chip num" class:on={lead === l} aria-pressed={lead === l} onclick={() => ((lead = l), changed())} data-lead={l}>{l ? t('{n} s', { n: l }) : t('off')}</button>{/each}

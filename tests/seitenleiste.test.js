@@ -25,9 +25,9 @@ describe('the sidebar of the new order', () => {
     expect(tabOf('trips', '#/inspiration')).toBe('inspiration');
     expect(PLACE_TABS.week.map((x) => x.key)).not.toContain('inspiration');
     const keys = PLACE_TABS.trips.map((x) => x.key);
-    expect(keys.slice(0, 4)).toEqual(['overview', 'dreams', 'races', 'lookback']);
-    expect(keys.indexOf('templates')).toBe(4);
-    expect(keys.indexOf('inspiration')).toBe(5);
+    expect(keys.slice(0, 5)).toEqual(['overview', 'dreams', 'races', 'ski', 'lookback']); // «Touren neu ordnen» (Noah «4a» 12.12.2026)
+    expect(keys.indexOf('templates')).toBe(5);
+    expect(keys.indexOf('inspiration')).toBe(6);
   });
   it('V4a: the bottom bar of a phone has the five places Heute, Woche, Touren, Velos und Material, Auswerten', () => {
     expect(BAR_PLACES.map((p) => p.key)).toEqual(['today', 'week', 'trips', 'bikes', 'analysis']);

@@ -24,8 +24,8 @@ describe('the pages under each place', () => {
     expect(tabOf('trips', '#/pack/templates')).toBe('templates');
     // «Sitemap» Touren (Noah 24.11.2026): Rennen is the third tab, Vorlagen moves behind «Mehr» on the phone
     for (const h of ['#/race', '#/race/r1', '#/race?x=1', '#/racecheck', '#/racecheck/r1']) expect(tabOf('trips', h), h).toBe('races');
-    expect(PLACE_TABS.trips.map((x) => x.key).slice(0, 4)).toEqual(['overview', 'dreams', 'races', 'lookback']);
-    expect(PLACE_TABS.trips.findIndex((x) => x.key === 'templates')).toBeGreaterThanOrEqual(4);
+    expect(PLACE_TABS.trips.map((x) => x.key).slice(0, 5)).toEqual(['overview', 'dreams', 'races', 'ski', 'lookback']); // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs, Skitouren before Fahrten
+    expect(PLACE_TABS.trips.findIndex((x) => x.key === 'templates')).toBeGreaterThanOrEqual(5);
     expect(tabOf('trips', '#/debrief/learnings')).toBe('lookback');
     expect(tabOf('trips', '#/pack/past')).toBe('lookback');
     expect(tabOf('trips', '#/heatmap')).toBe(null); // «Aktiv und Auswerten» 3a: Heatmap, Neuland, Gelernt and Jahr are Auswerten now

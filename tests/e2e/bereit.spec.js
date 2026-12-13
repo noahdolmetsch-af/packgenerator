@@ -35,6 +35,15 @@ test('Live page: before the start the card «Ready for the ride?» checks the ma
   await expect(os).toBeVisible();
   await tap(os.locator('[data-live-osmand-go]'), info);
   await expect(os.locator('[data-live-osmand-say]')).toContainText(/OsmAnd/);
+  // «Send to the Edge» (Noah «3a» 09.12.2026): one tap makes the FIT course (a file on this device), a line says how it gets onto the Edge
+  const edge = card.locator('[data-live-edge]');
+  await expect(edge).toBeVisible();
+  const download = page.waitForEvent('download', { timeout: 10_000 }).catch(() => null);
+  await tap(edge.locator('[data-live-edge-go]'), info);
+  await expect(edge.locator('[data-live-edge-say]')).toContainText(/Edge|Garmin/);
+  await expect(edge.locator('[data-live-edge-say]')).toContainText(/\d/); // the number of turns in the course
+  const file = await download;
+  if (file) expect(file.suggestedFilename()).toMatch(/\.fit$/);
   // nothing is forced: the ride can start
   await expect(page.locator('[data-live-start]')).toBeVisible();
 });

@@ -73,14 +73,14 @@ test('TrainingPeaks: three copies of a workout become one on the next fetch, the
   ];
   await seed(page, [
     ['settings', { key: 'training.plan', value: { sessions: copies } }],
-    ['settings', { key: 'trainingpeaks', value: { url: LINK, on: false, fetchedAt: '2026-11-20T08:00:00.000Z', found: 3 } }],
+    ['settings', { key: 'trainingpeaks', value: { url: LINK, on: false, pick: false, fetchedAt: '2026-11-20T08:00:00.000Z', found: 3 } }],
   ]);
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-planned]')).toHaveCount(8);
   await shot('tp-doppelt-vorher');
 
-  await seed(page, [['settings', { key: 'trainingpeaks', value: { url: LINK, on: true, fetchedAt: '2026-11-20T08:00:00.000Z', found: 3 } }]]);
+  await seed(page, [['settings', { key: 'trainingpeaks', value: { url: LINK, on: true, pick: false, fetchedAt: '2026-11-20T08:00:00.000Z', found: 3 } }]]);
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-planned]')).toHaveCount(3);

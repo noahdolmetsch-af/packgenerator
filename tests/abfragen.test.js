@@ -8,7 +8,7 @@ import {
   AREAS, QUESTIONS, QUESTION, ON_AT_START, MERGED_INTO, AB_KEY, configOf, settingOf, setOn, setEvery, putOwn, dropOwn, newOwn, counts,
   everyOf, lastSlot, nextSlot, pendingSlot, dueList, snoozeAll, skipToday, quietToday, isQuiet, dayEnd, eveningEve, QUIET_KEY, QUIET_ROUND, LATER_KEY, laterStamp, valueOf, numberOf, answerRow, fromChecks, mergeHistory,
   lastAnswer, filterHistory, byDay, dowOf, timeOf, CHECK_MAP, MIRROR,
-  ROUNDS, roundsOf, setRounds, roundTime, roundEvery, partOf, isEveningRound, perDay, BUSY_DAY, roundQuestions, moreQuestions, notMorningAtNight,
+  ROUNDS, roundsOf, setRounds, roundTime, roundEvery, partOf, isEveningRound, perDay, BUSY_DAY, roundQuestions, moreQuestions, notMorningAtNight, moveRound,
 } from '../src/lib/abfragen.js';
 import { redirectOf, pageOf, CHECK_PAGES } from '../src/lib/nav.js';
 import { ownNormal, withWithout, feltMeasured, areaWeek, observation, sourceCounts, weekOf, dailyValues, MIN_GROUP } from '../src/lib/abauswertung.js';
@@ -56,11 +56,13 @@ describe('the 50 questions', () => {
     expect(AREAS.map((a) => n.per[a.key].on)).toEqual([4, 2, 1, 1, 0, 1, 3, 2, 3, 2]);
     expect(settingOf(null, QUESTION['erholung.sofa']).on).toBe(false); // AB5: Sofa oder Sattel is off
     // Noah 04.11.2026 «3a»: one question per topic: the merged ones are off at the start, the one they merge into is on
-    expect(Object.keys(MERGED_INTO)).toHaveLength(6);
+    expect(Object.keys(MERGED_INTO)).toHaveLength(26); // 6 since 04.11.2026, 20 more since 13.12.2026 (Noah «3a»)
     for (const [gone, into] of Object.entries(MERGED_INTO)) {
       expect(QUESTION[gone]).toBeTruthy();
       expect(settingOf(null, QUESTION[gone]).on).toBe(false);
-      expect(settingOf(null, QUESTION[into]).on).toBe(true);
+      expect(QUESTION[into]).toBeTruthy();
+      expect(MERGED_INTO[into]).toBeUndefined(); // no chain: the target is not merged itself
+      if (!['visionen.traum','erholung.lider','erholung.sofa','sport.hoehenmeter','ziele.schritt','ziele.kette','ziele.tempo','ziele.verzicht','erreicht.gestern','erholung.stunden','achtsamkeit.kopf','achtsamkeit.kopfwetter','freunde.zeit','freunde.alleingut','natur.zug','natur.himmel','natur.boden','natur.geraschelt','visionen.wohin','visionen.pass'].includes(gone)) expect(settingOf(null, QUESTION[into]).on).toBe(true); // the first six: the one they merge into is on
       expect(settingOf({ q: { [gone]: { on: true } } }, QUESTION[gone]).on).toBe(true); // switched on again by hand
     }
     expect(settingOf(null, QUESTION['erholung.akku']).every).toEqual({ kind: 'times', times: ['08:00', '13:00', '20:00'] });
@@ -548,32 +550,60 @@ describe('roundQuestions', () => {
 // Noah 23.11.2026 «Beides»: «Weitere Fragen» under the questions of a round
 describe('moreQuestions', () => {
   const day = '2026-11-23';
-  it('offers every question the page does not ask itself, none twice', () => {
+  it('offers the questions of this part the page does not ask itself, none twice, none that was merged away', () => {
     const asked = roundQuestions(null, 'morning', day).map((d) => d.q.id);
     const more = moreQuestions(null, 'morning', day);
     const ids = more.map((d) => d.q.id);
     for (const id of asked) expect(ids).not.toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toContain('erholung.sofa'); // asks in the morning, is off at the start
-    expect(ids).toContain('spass.stimmung'); // is on, but asks at 13:00 (the evening round)
-    expect(asked.length + ids.length).toBe(QUESTIONS.length);
+    expect(ids).toContain('sport.trainingslust'); // asks in the morning, is off at the start
+    expect(ids).not.toContain('erholung.sofa'); // merged into «Lust auf Training» (Noah 13.12.2026 «3a»)
+    expect(ids).not.toContain('spass.stimmung'); // is on, but asks at 13:00 (the evening round): not a morning question
+    for (const id of Object.keys(MERGED_INTO)) expect(ids).not.toContain(id);
+    expect(more.every((d) => d.fits)).toBe(true);
   });
-  it('the ones of this round come first, with their on or off state', () => {
+  it('only the ones of this part, with their on or off state (Noah 13.12.2026 «1a»)', () => {
     const more = moreQuestions(null, 'morning', day);
-    const firstOther = more.findIndex((d) => !d.fits);
-    expect(firstOther).toBeGreaterThan(0);
-    expect(more.slice(0, firstOther).every((d) => d.fits)).toBe(true);
-    expect(more.slice(firstOther).some((d) => d.fits)).toBe(false);
-    expect(more.find((d) => d.q.id === 'erholung.sofa')).toMatchObject({ on: false, fits: true, slot: `${day}T07:00` });
-    expect(more.find((d) => d.q.id === 'spass.stimmung')).toMatchObject({ on: true, fits: false });
+    expect(more.find((d) => d.q.id === 'sport.trainingslust')).toMatchObject({ on: false, fits: true, slot: `${day}T07:00` });
+    expect(more.find((d) => d.q.id === 'spass.stimmung')).toBeUndefined();
     const evening = moreQuestions(null, 'evening', day);
-    expect(evening[0].fits).toBe(true);
-    expect(evening.find((d) => d.q.id === 'erholung.schlaf')).toMatchObject({ on: true, fits: false });
+    expect(evening.every((d) => d.fits)).toBe(true);
+    expect(evening.find((d) => d.q.id === 'erholung.schlaf')).toBeUndefined();
+    expect(more.length).toBeLessThan(20);
+  });
+  it('a merged question that you switched on again is offered like any other', () => {
+    const on = setOn(null, 'erholung.sofa', true, `${day}T06:00`);
+    expect(moreQuestions(on, 'morning', day).map((d) => d.q.id).concat(roundQuestions(on, 'morning', day).map((d) => d.q.id))).toContain('erholung.sofa');
   });
   it('a question switched off by you is offered, one shown elsewhere on the page is left out', () => {
     const off = setOn(null, 'erholung.akku', false, `${day}T06:00`);
     expect(moreQuestions(off, 'morning', day).map((d) => d.q.id)).toContain('erholung.akku');
-    expect(moreQuestions(null, 'morning', day, ['erholung.sofa']).map((d) => d.q.id)).not.toContain('erholung.sofa');
+    expect(moreQuestions(null, 'morning', day, ['sport.trainingslust']).map((d) => d.q.id)).not.toContain('sport.trainingslust');
+  });
+});
+
+// Noah 13.12.2026 «2a» (Morgenfragen besser machen): the order of a round's page is set on the page itself
+describe('moveRound', () => {
+  const day = '2026-12-14';
+  it('puts the moved question in its new place and keeps it', () => {
+    const ids = roundQuestions(null, 'morning', day).map((d) => d.q.id);
+    expect(ids.length).toBeGreaterThan(3);
+    const next = moveRound(null, 'morning', ids, 0, 2);
+    const after = roundQuestions(next, 'morning', day).map((d) => d.q.id);
+    expect(after.slice(0, 3)).toEqual([ids[1], ids[2], ids[0]]);
+    expect(after.slice(3)).toEqual(ids.slice(3));
+    expect(configOf(next).roundOrder.morning).toEqual(after);
+  });
+  it('a question that is not in your order yet comes after the others; the evening is not touched', () => {
+    const ids = roundQuestions(null, 'morning', day).map((d) => d.q.id);
+    const next = moveRound(null, 'morning', ids, 1, 0);
+    const on = setOn(next, 'sport.trainingslust', true, `${day}T06:00`);
+    const after = roundQuestions(on, 'morning', day).map((d) => d.q.id);
+    expect(after.slice(0, ids.length)).toEqual(configOf(next).roundOrder.morning);
+    expect(roundQuestions(next, 'evening', day).map((d) => d.q.id)).toEqual(roundQuestions(null, 'evening', day).map((d) => d.q.id));
+  });
+  it('does nothing for a place that does not exist', () => {
+    expect(moveRound(null, 'morning', ['a', 'b'], 0, 5).roundOrder).toEqual({});
   });
 });
 

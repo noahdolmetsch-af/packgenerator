@@ -108,6 +108,14 @@ export function wetTrail(tour, days = [], i) {
   return { mm, state: technical(tour) ? 'slippery' : 'fine' };
 }
 
+/** The kilometres of single trail of a tour (the share of «single» of the ground strip times the length), rounded; 0 where unknown. Wet roots and stones are slippery. */
+export function slipperyKm(tour) {
+  const km = Number(tour?.km);
+  const share = Number(tour?.single);
+  if (!Number.isFinite(km) || !Number.isFinite(share) || share <= 0) return 0;
+  return Math.round((km * Math.min(share, 100)) / 100);
+}
+
 /** At or below this temperature (°C) at a height snow falls and lies there; about 0 °C is the rule, a little above keeps wet snow in. */
 export const SNOW_C = 2;
 /** Fresh snow (cm, at the height of the tour) from which it counts as «lies»; a day's own snow from which it counts as «falls». */
@@ -167,6 +175,12 @@ export function dateOfChoice(choice, today) {
   }
   return null;
 }
+/** The days a chip stands for: one date, or Saturday and Sunday for 'weekend' (a Sunday that is the first day counts alone). */
+export function datesOfChoice(choice, today) {
+  const first = dateOfChoice(choice, today);
+  if (!first) return [];
+  return choice === 'weekend' && weekdayOf(first) === 6 ? [first, addDays(first, 1)] : [first];
+}
 export const CHOICES = ['today', 'tomorrow', 'dayafter', 'weekend'];
 
 /**
@@ -178,7 +192,7 @@ export function verdictFor(tour, wx, choice, today) {
   if (!cell) return null;
   const first = dateOfChoice(choice, today);
   if (!first) return null;
-  const dates = choice === 'weekend' ? (weekdayOf(first) === 6 ? [first, addDays(first, 1)] : [first]) : [first];
+  const dates = datesOfChoice(choice, today);
   let best = null;
   for (const date of dates) {
     const i = indexOfDate(cell.days, date);

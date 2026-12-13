@@ -175,7 +175,7 @@ test('the switches sit in four closed folds with a count; a tap opens one', asyn
   await expect(birthdays).toBeHidden();
   await openGroup(page, 'day');
   await birthdays.check();
-  await expect(page.locator('[data-push-group="day"] summary .ps-gs')).toHaveText(T('{n} of {m} on', { n: 1, m: 10 }));
+  await expect(page.locator('[data-push-group="day"] summary .ps-gs')).toHaveText(T('{n} of {m} on', { n: 1, m: 9 }));
   await expect(page.locator('[data-push-group="weather"] summary .ps-gs')).toHaveText(T('All off'));
 });
 
@@ -201,16 +201,35 @@ test('Evening question: the switch shows a time row (20:30 at the start) and the
   await page.goto('./#/me/push');
   await settle(page);
   const box = page.locator('[data-push-page]');
-  await openGroup(page, 'day');
-  await expect(box.locator('[data-push-moment-time]')).toHaveCount(0);
-  await box.getByRole('switch', { name: T('Evening question') }).check();
+  // «Täglich» (Noah 13.12.2026 «4a»): the evening question is a row of the card «Täglich»
+  const daily = box.locator('[data-push-daily]');
+  await expect(daily.locator('[data-push-daily-time]')).toHaveCount(0);
+  await daily.locator('[data-push-kind="moment"]').getByRole('switch').check();
   await expect.poll(() => stored(page, 'push')).toMatchObject({ kinds: { moment: true } });
-  const time = box.locator('#ps-moment-at');
+  const time = box.locator('#ps-at-evening');
   await expect(time).toHaveValue('20:30');
   await time.fill('19:45');
   await expect.poll(() => stored(page, 'momentRemind')).toMatchObject({ at: '19:45' });
   await page.reload();
   await settle(page);
-  await openGroup(page, 'day');
-  await expect(page.locator('#ps-moment-at')).toHaveValue('19:45');
+  await expect(page.locator('#ps-at-evening')).toHaveValue('19:45');
+});
+
+test('Daily morning: off at the start, switched on it shows 6:45 and the chosen time is kept', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
+  await open(page, context);
+  await page.goto('./#/me/push');
+  await settle(page);
+  const daily = page.locator('[data-push-page] [data-push-daily]');
+  await expect(daily.locator('[data-push-kind="qmorning"] [role="switch"]')).not.toBeChecked();
+  await daily.locator('[data-push-kind="qmorning"]').getByRole('switch').check();
+  await expect.poll(() => stored(page, 'push')).toMatchObject({ kinds: { qmorning: true } });
+  const time = page.locator('#ps-at-morning');
+  await expect(time).toHaveValue('06:45');
+  if (process.env.SHOTS) await daily.screenshot({ path: `${process.env.SHOTS}/taeglich-${page.viewportSize().width <= 500 ? 390 : 1440}.png` });
+  await time.fill('07:15');
+  await expect.poll(() => stored(page, 'qmorningRemind')).toMatchObject({ at: '07:15' });
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('#ps-at-morning')).toHaveValue('07:15');
 });

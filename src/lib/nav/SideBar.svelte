@@ -18,6 +18,7 @@
   import Search from './Search.svelte';
   import MeButton from './MeButton.svelte';
   import PlaceIcon from './PlaceIcon.svelte';
+  import FavSide from '../quick/FavSide.svelte'; // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026)
   import { dots as dotsNow } from './punkte.svelte.js'; // «Ruhige Punkte an allen Orten» (Noah 23.11.2026 «4a»)
   import { Plus, ChevronDown, ChevronLeft } from '@lucide/svelte';
   import { countClick, readHint, writeHint, keysOf } from './keyhint.js'; // Einzelidee 31: one shortcut at a time
@@ -37,10 +38,16 @@
   // place of the page scrolls into view, so «Material» is never hidden behind the open «Velos»
   let placesEl = $state(null);
   let more = $state({ up: false, down: false });
+  // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026): the favourites under the places take the room that is left; a row goes while the places would have to scroll,
+  // a row comes back when more than a row of room is free (a row is about 32 px, 38 px of room is needed: no flicker)
+  let favRows = $state(4);
   const edges = () => {
     const el = placesEl;
     if (!el) return;
     more = { up: el.scrollTop > 2, down: el.scrollTop + el.clientHeight < el.scrollHeight - 2 };
+    const slack = el.clientHeight - el.scrollHeight;
+    if (slack < -2 && favRows > 0) favRows -= 1;
+    else if (slack >= 38 && favRows < 6) favRows += 1;
   };
   $effect(() => {
     void place, hash;
@@ -105,7 +112,7 @@
                   </ul>
                 </li>
               </ul>
-            {:else if on && (tabs.length > 1 || p.key === 'today') && tabs.length}
+            {:else if on && p.key !== 'today' && tabs.length > 1 && tabs.length}
               <!-- «Mehr (n)» (Noah «1-5a» 07.12.2026): the rare tabs of a place stand behind one row; the lit tab is never hidden -->
               {@const rare = SIDE_RARE[p.key] ?? []}
               {@const rareTabs = tabs.filter((x) => rare.includes(x.key))}
@@ -151,6 +158,7 @@
         <ChevronDown size={16} aria-hidden="true" /><span>{t('Show more places')}</span>
       </button>
     {/if}
+    <FavSide current={place === 'quick'} rows={favRows} />
     {#if hint}
       <div class="khint" role="status" data-key-hint={hint.key}>
         <p>{t('Faster with the keyboard:')} {#each keysOf(hint.key) as k, i (i)}{#if i}{' '}{t('then|keys')}{' '}{/if}<kbd>{k}</kbd>{/each} {t('opens {name}.', { name: hint.name })} {t('«?» shows all shortcuts.')}</p>

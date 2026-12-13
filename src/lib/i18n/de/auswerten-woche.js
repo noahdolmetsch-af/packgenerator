@@ -1,7 +1,7 @@
 // «Auswerten neu» Teil 2 (Noah 24.11.2026 «1b 2a 3b 4a 5a», Entwurf B «Wochenbericht»): the tab «Woche»
 export default {
   'What you did and how you recovered. Only to look at, nothing is graded.': 'Was du gemacht hast und wie du dich erholt hast. Nur zum Ansehen, nichts wird bewertet.',
-  '{h} h in {n} units on {d} days': '{h} h in {n} Einheiten an {d} Tagen',
+  '{h} h in {n} units on {d} days': '{h} in {n} Einheiten an {d} Tagen',
   'The period before: {h} h in {n} units ({p}).': 'Der Zeitraum davor: {h} h in {n} Einheiten ({p}).',
   'How you recovered': 'Wie du dich erholt hast',
   'The longest units': 'Die längsten Einheiten',

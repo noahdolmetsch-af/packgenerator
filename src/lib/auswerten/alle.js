@@ -13,7 +13,7 @@ const NAV = {
   week: { title: 'Week|tab', href: '#/auswerten/woche' },
   course: { title: 'Course|tab', href: '#/auswerten/verlauf' },
   reached: { title: 'Reached|tab', href: '#/flow/milestones' },
-  lookback: { title: 'Look back|page', href: '#/debrief' },
+  lookback: { title: 'Rides|trips', href: '#/debrief' },
   bodytoday: { title: 'Body today', href: '#/auswerten' },
 };
 

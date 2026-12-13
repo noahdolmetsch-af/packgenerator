@@ -2,6 +2,7 @@
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
 import { dayDots, usualWeek, lastYearWeek, answerLines, USUAL, MIN_ANSWERS } from '../src/lib/weekrhythm.js';
+import { weekBands } from '../src/lib/weekband.js';
 import { weekCalc } from '../src/lib/weekcalc.js';
 import { shiftDay } from '../src/lib/training.js';
 
@@ -24,11 +25,20 @@ describe('dayDots: a dot for each day with something', () => {
   });
 });
 
-describe('usualWeek: the mean of the weeks before', () => {
+describe('usualWeek: the middle of the weeks before (Noah «3a» 13.12.2026: one usual, up to half a year)', () => {
   const acts = [];
-  for (let w = 1; w <= USUAL; w++) acts.push(act(`a${w}`, shiftDay(MON, -7 * w + 1)), act(`b${w}`, shiftDay(MON, -7 * w + 4), { km: 20, movingS: 1800 }));
-  it('the mean of the four weeks, same rule as the week itself', () => {
+  for (let w = 1; w <= 4; w++) acts.push(act(`a${w}`, shiftDay(MON, -7 * w + 1)), act(`b${w}`, shiftDay(MON, -7 * w + 4), { km: 20, movingS: 1800 }));
+  it('four weeks alike: the usual week is that week, same rule as the week itself', () => {
     expect(usualWeek({ acts }, MON)).toMatchObject({ secs: 5400, km: 60, n: 2, days: 2, weeks: 4 });
+  });
+  it('half a year counts, not four weeks: older weeks stay out, and the band under the five numbers has the same middle', () => {
+    const long = [];
+    for (let w = 1; w <= USUAL + 6; w++) long.push(act(`l${w}`, shiftDay(MON, -7 * w + 1), { km: 10 + w, movingS: 3600 }));
+    const u = usualWeek({ acts: long }, MON);
+    expect(USUAL).toBe(26);
+    expect(u.weeks).toBe(26);
+    expect(u.km).toBe(10 + 14); // the middle of 11..36 by nearest rank
+    expect(weekBands({ acts: long }, MON).km.median).toBe(u.km);
   });
   it('weeks without anything are left out, fewer than two weeks give no usual week', () => {
     const some = acts.filter((a) => a.day >= shiftDay(MON, -14));
@@ -84,7 +94,7 @@ describe('answerLines: «Wi gaht\'s?» of the week', () => {
 describe('Pausenwochen (Noah 22.11.2026, Schritt I): a week marked as a break stays out of the usual week', async () => {
   const { pausesOf, withPause, PAUSE_KEY } = await import('../src/lib/weekrhythm.js');
   const acts = [];
-  for (let w = 1; w <= USUAL; w++) acts.push(act(`a${w}`, shiftDay(MON, -7 * w + 1), { km: w === 1 ? 300 : 40, movingS: w === 1 ? 36000 : 3600 }));
+  for (let w = 1; w <= 4; w++) acts.push(act(`a${w}`, shiftDay(MON, -7 * w + 1), { km: w === 1 ? 300 : 40, movingS: w === 1 ? 36000 : 3600 }));
   it('the setting is cleaned: real days only, no double, oldest first; with and without a mark', () => {
     expect(PAUSE_KEY).toBe('week.pauses');
     expect(pausesOf(['2026-10-05', 'x', '2026-09-28', '2026-10-05', 3])).toEqual(['2026-09-28', '2026-10-05']);
@@ -97,7 +107,7 @@ describe('Pausenwochen (Noah 22.11.2026, Schritt I): a week marked as a break st
   });
   it('a marked week does not count, the others do', () => {
     const lone = shiftDay(MON, -7); // the week with the 300 km
-    expect(usualWeek({ acts }, MON).km).toBe(105);
+    expect(usualWeek({ acts }, MON)).toMatchObject({ km: 40, weeks: 4 }); // the middle: the one long week does not pull it up (the mean was 105)
     expect(usualWeek({ acts, pauses: [lone] }, MON)).toMatchObject({ km: 40, weeks: 3 });
   });
   it('all but one week marked: no usual week (fewer than two)', () => {

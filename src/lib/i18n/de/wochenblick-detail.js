@@ -1,0 +1,21 @@
+// «Detailgrad», «Tagesblatt» und «Tag für Tag» im Wochenblick (Noah «1a 2a» 13.12.2026)
+export default {
+  'Calm|detail': 'Ruhig',
+  'More|detail': 'Mehr',
+  'Everything|detail': 'Alles',
+  'Level of detail': 'Detailgrad',
+  'Week before, same days: {v}': 'Vorwoche, gleiche Tage: {v}',
+  'Open {day}': '{day} öffnen',
+  'Everything of this day on one sheet. Only reading, nothing is rated.': 'Alles von diesem Tag auf einem Blatt. Nur ansehen, nichts wird bewertet.',
+  'This day has not happened yet.': 'Dieser Tag ist noch nicht gewesen.',
+  'Nothing was recorded on this day.': 'An diesem Tag wurde nichts erfasst.',
+  'Ride|tage': 'Fahrt',
+  'Night before|tage': 'Nacht davor',
+  'Night after|tage': 'Nacht danach',
+  'Ticked off|tage': 'Abgehakt',
+  'Other days|tage': 'Andere Tage',
+  'Day by day|tage': 'Tag für Tag',
+  'Day|tage': 'Tag',
+  'Sleep|tage': 'Schlaf',
+  'Sleep is the night after the day. A tap on a day opens everything of that day.': 'Schlaf ist die Nacht nach dem Tag. Ein Tipp auf einen Tag öffnet alles von diesem Tag.',
+};

@@ -1,6 +1,7 @@
 // Bereich: Rennen
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
+import { lackedOf, lackedPast, lackedByPoint, lackedTexts, excessOf, excessPast } from '../src/lib/race/lacked-lib.js';
 import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
@@ -391,5 +392,44 @@ describe('what the briefing sheet takes from the planning', () => {
 
   it('an empty planning gives an empty sheet part', () => {
     expect(briefOf(ctx({}))).toEqual({ lists: [], notes: [], lights: null });
+  });
+});
+
+describe('what was missing in earlier races (Noah 12.12.2026 «7»)', () => {
+  const trips = [
+    { id: 'r-old', title: 'Race 2025', startDate: '2025-06-14', days: 3, kind: 'race' },
+    { id: 'r-last', title: 'Race 2026', startDate: '2026-06-13', days: 3, kind: 'race' },
+    { id: 'r-next', title: 'Race 2027', startDate: '2027-06-12', days: 3, kind: 'race' },
+  ];
+  const races = {
+    'r-old': { lacked: [{ id: 'a', point: 'lights', text: 'Spare light' }] },
+    'r-last': { lacked: [{ id: 'b', point: 'bottles', text: ' Third bottle ' }, { id: 'c', point: 'nonsense', text: 'Chain lube' }, { id: 'd', point: 'lights', text: '   ' }, { text: 'no id' }] },
+    'r-next': {},
+  };
+  it('reads only the safe entries of a race', () => {
+    expect(lackedOf(races['r-last'])).toEqual([{ id: 'b', point: 'bottles', text: 'Third bottle' }, { id: 'c', point: '', text: 'Chain lube' }]);
+    expect(lackedOf({})).toEqual([]);
+    expect(lackedOf({ lacked: 'x' })).toEqual([]);
+  });
+  it('collects the earlier races, the newest first, and leaves the race itself out', () => {
+    const rows = lackedPast({ trip: trips[2], trips, races, today: '2026-12-12' });
+    expect(rows.map((r) => [r.title, r.point, r.text])).toEqual([['Race 2026', 'bottles', 'Third bottle'], ['Race 2026', '', 'Chain lube'], ['Race 2025', 'lights', 'Spare light']]);
+    // the race of last year does not see itself
+    expect(lackedPast({ trip: trips[1], trips, races, today: '2026-12-12' }).map((r) => r.tripId)).toEqual(['r-old']);
+    // a race that has not happened yet gives nothing
+    expect(lackedPast({ trip: trips[2], trips, races, today: '2026-01-01' }).map((r) => r.tripId)).toEqual(['r-old']);
+  });
+  it('groups by point and names each text once', () => {
+    const rows = lackedPast({ trip: trips[2], trips, races, today: '2026-12-12' });
+    expect(Object.keys(lackedByPoint(rows))).toEqual(['bottles', '', 'lights']);
+    expect(lackedTexts([{ text: 'Spare light' }, { text: 'spare light' }, { text: 'Lube' }])).toEqual(['spare light', 'Lube']);
+  });
+  it('reads «too much» from its own field and never mixes it with «missing»', () => {
+    const r2 = { 'r-old': { lacked: [{ id: 'a', point: 'lights', text: 'Spare light' }], excess: [{ id: 'x', point: 'bottles', text: 'Second jacket' }] }, 'r-last': {}, 'r-next': {} };
+    expect(excessOf(r2['r-old'])).toEqual([{ id: 'x', point: 'bottles', text: 'Second jacket' }]);
+    expect(excessOf({ lacked: [{ id: 'a', text: 'x' }] })).toEqual([]);
+    expect(excessOf({ excess: 'x' })).toEqual([]);
+    expect(excessPast({ trip: trips[2], trips, races: r2, today: '2026-12-12' }).map((r) => [r.title, r.point, r.text])).toEqual([['Race 2025', 'bottles', 'Second jacket']]);
+    expect(lackedPast({ trip: trips[2], trips, races: r2, today: '2026-12-12' }).map((r) => r.text)).toEqual(['Spare light']);
   });
 });

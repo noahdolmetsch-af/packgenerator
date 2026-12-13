@@ -19,7 +19,7 @@
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { msContext, actMilestones, evaluate, isOff, newStars } from '../../lib/flowms.js';
   import { artsOf, sortTemplates, streaks, compareSession, starsOfSession, nextUp, icsEvent, noteOf, toggleIn, medMoodsOffered, HELPED, choiceList, HELPED_KEY, NEXT_KEY } from '../../lib/flowmed.js';
-  import { saveNote, saveStars, putSetting } from '../../lib/flowdb.js';
+  import { saveNote, saveStars, putSetting, deleteSession, restoreSession } from '../../lib/flowdb.js';
   import { actName, toast } from '../../lib/flow/ui.svelte.js';
   import { tplName, artName, msName, timeShort, moodLabel, helpedLabel } from '../../lib/flow/hobby/words.js';
   import { dayShort } from '../../lib/flow/words.js';
@@ -96,8 +96,21 @@
     location.hash = after;
   }
 
+  // «Diese Sitzung löschen» (Noah 13.12.2026 «1-4a»): noticed only here that it was not a real one: gone at once, with Undo (the same as on the page of the session)
+  async function remove() {
+    const e = $state.snapshot(entry);
+    const x = sess ? $state.snapshot(sess) : null;
+    await deleteSession(db, id);
+    location.hash = after;
+    toast(t('Session deleted'), () => restoreSession(db, e, x));
+  }
+
   /* the facts */
   const min = $derived(Math.round(Number(entry?.min) || 0));
+  // ended before the time: «6 von 20 Minuten.» and the exact time «5:35» (Noah «2a» 13.12.2026); a finished or open session says what it said
+  const target = $derived(Math.round(Number(sess?.target) || 0));
+  const early = $derived(!!sess && !sess.open && target > 0 && Number(sess.sec) > 0 && Number(sess.sec) < target * 60 - 30);
+  const exact = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
   // «Morgen 20» · Atemzüge zählen · 07:00 bis 07:20
   const facts = $derived.by(() => {
     if (!entry) return '';
@@ -108,6 +121,7 @@
     const at = Date.parse(sess?.at ?? entry.at ?? '');
     const end = Date.parse(sess?.endAt ?? '');
     if (!Number.isNaN(at)) parts.push(Number.isNaN(end) ? timeShort(at) : t('{from} to {to}', { from: timeShort(at), to: timeShort(end) }));
+    if (early) parts.push(t('{t} min ran', { t: exact(Number(sess.sec)) }));
     return parts.join(' · ');
   });
 
@@ -169,7 +183,7 @@
     </section>
   {:else if data && entry}
     <header class="hero">
-      <h1 class="big num" tabindex="-1" data-page-title>{min ? tn(min, '{n} minute.', '{n} minutes.') : t('Ticked off, without minutes.')}</h1>
+      <h1 class="big num" tabindex="-1" data-page-title>{min ? (early ? t('{n} of {b} minutes.', { n: min, b: target }) : tn(min, '{n} minute.', '{n} minutes.')) : t('Ticked off, without minutes.')}</h1>
       <p class="facts">{facts}</p>
       {#if quietLine}<p class="won" data-won><Star size={14} aria-hidden="true" />{quietLine}</p>{/if}
     </header>
@@ -242,6 +256,7 @@
       </section>
 
       <button type="button" class="btn hi fertig" onclick={finish} data-save-note>{t('Done')}</button>
+      <button type="button" class="lnk del" onclick={remove} data-delete-session>{t('Delete this session')}</button>
     </div>
   {/if}
 </div>
@@ -528,6 +543,10 @@
   }
   .lnk.q {
     color: var(--ink-3);
+  }
+  .lnk.del {
+    align-self: center;
+    color: var(--bad);
   }
   .fertig {
     width: 100%;

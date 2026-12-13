@@ -247,6 +247,8 @@ const LISTED_HOME = {
   'f.ovnear': '#/live',
   'f.sleeptonight': '#/race/:race/ride',
   'f.callhotels': '#/race/:race/ride',
+  'f.routenbook': '#/race/:race/routenbuch',
+  'f.placestar': '#/race/:race/routenbuch',
   'f.powernap': '#/race/:race/ride',
   'f.here': '#/ride',
   'f.record': '#/ride',

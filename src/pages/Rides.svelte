@@ -554,7 +554,7 @@
      delete. -->
 <div class="rides rv-page">
   {#if rideId}
-    <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Look back|page')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief/ride">{t('Rides|page')}</a>{#if ride}<ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{day(ride.date)}</span>{/if}</nav>
+    <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Rides|trips')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief/ride">{t('Rides|page')}</a>{#if ride}<ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{day(ride.date)}</span>{/if}</nav>
     {#if !$ridesQ}
       <Skeleton rows={3} />
     {:else if !ride}
@@ -713,7 +713,7 @@
       </div>
     {/if}
   {:else}
-    <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Look back|page')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t('Rides|page')}</span></nav>
+    <nav class="crumb" aria-label={t('Path')}><a href="#/trips"><ChevronLeft size={14} aria-hidden="true" />{t('Trips|place')}</a><ChevronRight size={14} aria-hidden="true" /><a href="#/debrief">{t('Rides|trips')}</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t('Rides|page')}</span></nav>
     <!-- Impeccable Runde 2 (Fahrten 1): the page is the list of rides; uploading is the button in the card -->
     <h1 class="title">{t('Rides|page')}</h1>
     <p class="page-sub">{idleRides ? t('Your rides as files, compared with the plan. Read on this device.') : t('A recorded ride as GPX, TCX or FIT: pauses, planned vs real, learnings. A CSV list from Strava or Garmin: the km of your trips. Read on this device.')}</p>

@@ -47,7 +47,7 @@
     <div class="ah-head">
       <h2 id="ah-h-{area}">{t('All here')}</h2>
       <span class="ah-n">{tn(tiles.shown.length, '{n} function', '{n} functions')}</span>
-      <button type="button" class="text-button ah-edit" aria-expanded={editing} onclick={() => (editing = !editing)} data-all-here-edit><SlidersHorizontal size={16} aria-hidden="true" />{editing ? t('Done') : t('Change')}</button>
+      <button type="button" class="btn sm ah-edit" aria-expanded={editing} onclick={() => (editing = !editing)} data-all-here-edit><SlidersHorizontal size={16} aria-hidden="true" />{editing ? t('Done') : t('Change')}</button>
     </div>
     {#if editing}
       <p class="ah-hint">{t('Move with the arrows or the handle. Hidden tiles stay in the app and come back with «Show».')}</p>
@@ -69,7 +69,7 @@
           {/each}
         </ul>
       {/if}
-      {#if cur}<button type="button" class="text-button ah-reset" onclick={() => save(null)}><RotateCcw size={16} aria-hidden="true" />{t('As at the start')}</button>{/if}
+      {#if cur}<button type="button" class="btn btn-link sm ah-reset" onclick={() => save(null)}><RotateCcw size={16} aria-hidden="true" />{t('As at the start')}</button>{/if}
     {:else if tiles.shown.length}
       <ul class="ah-grid">
         {#each tiles.shown as x (x.id)}
