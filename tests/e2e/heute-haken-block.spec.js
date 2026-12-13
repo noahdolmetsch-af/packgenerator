@@ -45,11 +45,12 @@ test('Heute: the haken block is the first tile and ticks with one tap', async ({
   expect(await tiles.count()).toBeGreaterThan(0);
   // «Abhaken auf einen Blick» (Noah 27.11.2026 «1a», changed on purpose): ALL activities of today are in the block, not only 4 or 8
   await expect(tiles.first()).toBeVisible();
-  // the header counts the meditation too (Noah 04.12.2026 «2a»): its tile stands in «Für heute», so the block shows one field less than it counts;
-  // the page «Heute abhaken» (checked at the end) shows and counts all of them
-  await expect.poll(async () => Number((((await block.locator('.sd').first().textContent()) ?? '').match(/von (\d+)/) ?? [])[1]) - (await tiles.count())).toBe(1);
+  // the header counts the meditation too (Noah 04.12.2026 «2a») and since 13.12.2026 its tile is in the block, so the block shows as many fields
+  // as it counts; the page «Heute abhaken» (checked at the end) shows and counts all of them
+  await expect.poll(async () => Number((((await block.locator('.sd').first().textContent()) ?? '').match(/von (\d+)/) ?? [])[1]) - (await tiles.count())).toBe(0);
+  await expect(block.locator('[data-act="meditation"]')).toHaveCount(1);
   await expect(block.locator('[data-more]')).toHaveCount(0); // a dense field has no «•••», the long press opens the sheet
-  await expect(block.locator('.hd .sd, .th .sd')).toContainText(`0 von ${(await tiles.count()) + 1}`);
+  await expect(block.locator('.hd .sd, .th .sd')).toContainText(`0 von ${await tiles.count()}`);
   // the tap on the meditation opens its start sheet instead of ticking (MedStartSheet), so the check takes the first other field
   const firstId = await block.locator('[data-act]:not([data-act="meditation"])').first().getAttribute('data-act');
   const tile = block.locator(`[data-act="${firstId}"]`);
