@@ -4,12 +4,8 @@
    * Three words, one overview: every place a dream, a wish or an idea lives in, each row with its origin and a way there.
    * Nothing is stored or moved here (the data stay where they are); the page only reads. Pure part: lib/ideen/uebersicht.js.
    */
-  import { liveQuery } from 'dexie';
-  import { db } from '../lib/db.js';
-  import { DREAMS_KEY } from '../lib/dreams.js';
-  import { COMPASS_KEY } from '../lib/compass.js';
-  import { LISTS_KEY } from '../lib/ownlists.js';
-  import { overview, SHOWN } from '../lib/ideen/uebersicht.js';
+  import { watchIdeen } from '../lib/ideen/data.js';
+  import { SHOWN, IDEEN_HASH, ideenHref, wordOf } from '../lib/ideen/uebersicht.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import { t } from '../lib/i18n.svelte.js';
@@ -17,19 +13,15 @@
   import '../lib/ich/ich.css';
 
   let data = $state(null);
+  $effect(() => watchIdeen((v) => (data = v)));
+  // Vorschlag 3 (Noah «2b» 13.12.2026): one list with a filter; ?zeige=dreams|wishes|ideas comes from «… an einem Ort» on the other places
+  let zeige = $state(wordOf(typeof location !== 'undefined' ? location.hash : ''));
   $effect(() => {
-    const sub = liveQuery(async () => {
-      const [dr, co, li, items, longings] = await Promise.all([
-        db.settings.get(DREAMS_KEY),
-        db.settings.get(COMPASS_KEY),
-        db.settings.get(LISTS_KEY),
-        db.items.toArray(),
-        db.frei.where('kind').equals('longing').toArray(),
-      ]);
-      return overview({ dreams: dr?.value, compass: co?.value, lists: li?.value, longings, items });
-    }).subscribe({ next: (v) => (data = v), error: () => (data = overview()) });
-    return () => sub.unsubscribe();
+    const on = () => (zeige = wordOf(location.hash));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
   });
+  const total = $derived(data ? data.dreams.n + data.wishes.n + data.ideas.n : 0);
 
   /** The three words in the order of the page; each word: its title, what it is for, how to add. */
   const WORDS = [
@@ -43,7 +35,11 @@
 <div class="ich-page wuensche" data-page="wuensche">
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} title={t('Dreams, wishlist, ideas')} sub={t('Everything you wish for and think of, in three words')} />
   {#if data}
-    {#each WORDS as w (w.key)}
+    <nav class="wu-filter" aria-label={t('Show|wuensche')} data-wuensche-filter={zeige || 'all'}>
+      <a href={IDEEN_HASH} aria-current={!zeige ? 'page' : undefined} data-zeige="">{t('All|wuensche')} <span class="num">{total}</span></a>
+      {#each WORDS as w (w.key)}<a href={ideenHref(w.key)} aria-current={zeige === w.key ? 'page' : undefined} data-zeige={w.key}>{t(w.title)} <span class="num">{data[w.key].n}</span></a>{/each}
+    </nav>
+    {#each WORDS.filter((x) => !zeige || x.key === zeige) as w (w.key)}
       {@const d = data[w.key]}
       {@const rows = all[w.key] ? d.rows : d.rows.slice(0, SHOWN)}
       <section class="ich-sec" data-wuensche={w.key} aria-labelledby={`wu-${w.key}`}>
@@ -70,6 +66,30 @@
 </div>
 
 <style>
+  .wuensche .wu-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-3);
+  }
+  .wuensche .wu-filter a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: var(--tap);
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  /* «gewählt ist gefüllt» (Noah 23.11.2026 «2a») */
+  .wuensche .wu-filter a[aria-current='page'] {
+    border-color: var(--hi);
+    background: var(--hi);
+    color: var(--hi-ink);
+    font-weight: 700;
+  }
   .wuensche .wu-more {
     margin: var(--sp-2) 0 0;
   }
