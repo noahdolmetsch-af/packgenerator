@@ -68,7 +68,7 @@
 {#if !total}
   <section class="rc-box rc-soft" data-race-noroute>
     <h2 class="rc-h2">{t('Load the route first')}</h2>
-    <p class="rc-text">{t('The route book is made from the route: load the GPX file under «Prepare».')}</p>
+    <p class="rc-text">{t('The route book is made from the route: load the GPX file under «Prepare». Then mark places with «Star at places» and send them to the bike computer.')}</p>
     <a class="btn hi" href={raceHref(id, 'prepare')}>{t('To «Prepare»')}</a>
   </section>
 {:else}

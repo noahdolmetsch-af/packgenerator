@@ -2,7 +2,7 @@
 export default {
   'Route book': 'Routenbuch',
   'Every km of the route: next food, water, bed and comfort hotel': 'Jeder Kilometer der Strecke: nächstes Essen, Wasser, Bett und Komfort-Hotel',
-  'The route book is made from the route: load the GPX file under «Prepare».': 'Das Routenbuch wird aus der Strecke gemacht: lade die GPX-Datei unter «Vorbereiten».',
+  'The route book is made from the route: load the GPX file under «Prepare». Then mark places with «Star at places» and send them to the bike computer.': 'Das Routenbuch wird aus der Strecke gemacht: lade die GPX-Datei unter «Vorbereiten». Danach markierst du Orte mit «Stern am Ort» und schickst sie auf den Edge.',
   'Makes a book by kilometre from the route of this race.': 'Macht aus der Strecke dieses Rennens ein Buch nach Kilometern.',
   'At every kilometre you see what comes next: food, water, a bed and a comfort hotel.': 'Auf jedem Kilometer siehst du, was als Nächstes kommt: Essen, Wasser, ein Bett und ein Komfort-Hotel.',
   'The places of «Along the route» (OpenStreetMap); they stay on this device.': 'Die Orte von «Strecke» (OpenStreetMap); sie bleiben auf diesem Gerät.',
