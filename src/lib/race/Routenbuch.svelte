@@ -78,7 +78,7 @@
         <p class="rc-text" data-rb-state>{t('{n} places along {km} km.', { n: num(pois.length), km: Math.round(total) })} {ctx.osmAt ? t('Places from {at}', { at: age(ctx.osmAt) }) : ''}</p>
         {#if !hasStars}<p class="rc-note">{t('For stars and spa of the hotels, load the places once more.')}</p>{/if}
       {:else}
-        <p class="rc-empty">{t('No places loaded yet. Load them once, then the book works without internet.')}</p>
+        <p class="rc-empty">{t('No places loaded yet. Load them once, then the book works without internet, and you can mark places with «Star at places».')}</p>
       {/if}
       <div class="rc-acts">
         <button type="button" class="btn" onclick={load} disabled={busy} data-rb-load><MapPin size={20} aria-hidden="true" /> {busy ? t('Loading…') : pois.length ? t('Load places again') : t('Load places from OpenStreetMap')}</button>

@@ -8,7 +8,7 @@ export default {
   'The places of «Along the route» (OpenStreetMap); they stay on this device.': 'Die Orte von «Strecke» (OpenStreetMap); sie bleiben auf diesem Gerät.',
   '{n} places along {km} km.': '{n} Orte auf {km} km.',
   'For stars and spa of the hotels, load the places once more.': 'Für Sterne und Spa der Hotels lade die Orte noch einmal.',
-  'No places loaded yet. Load them once, then the book works without internet.': 'Noch keine Orte geladen. Lade sie einmal, dann funktioniert das Buch ohne Internet.',
+  'No places loaded yet. Load them once, then the book works without internet, and you can mark places with «Star at places».': 'Noch keine Orte geladen. Lade sie einmal, dann funktioniert das Buch ohne Internet, und du kannst Orte mit «Stern am Ort» markieren.',
   'Load places again': 'Orte neu laden',
   'Where am I?': 'Wo bin ich?',
   'Type the kilometre and see the next food, water and beds with distance and detour.': 'Gib den Kilometer ein und sieh das nächste Essen, Wasser und die nächsten Betten mit Entfernung und Umweg.',
