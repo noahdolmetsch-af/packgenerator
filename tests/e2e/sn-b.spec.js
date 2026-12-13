@@ -41,7 +41,7 @@ test('Rückblick: state pills, the missing debrief on top with Undo, the figures
   page.on('pageerror', (e) => errors.push(e.message));
   await start(page, context);
   await page.goto('./#/debrief');
-  await expect(page.getByRole('heading', { level: 1, name: T('Look back|page') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Rides|trips') })).toBeVisible();
 
   // the head: the period's states as pills, «12 Monate · n Touren gefahren», n = the tile «Touren»
   const pills = page.locator('.hub .head .pills [data-state]');

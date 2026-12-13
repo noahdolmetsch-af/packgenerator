@@ -20,7 +20,7 @@ export const PAGE_GROUPS = [
       { id: 'templates', title: 'Templates', href: '#/pack/templates', icon: 'file', words: 'templates template vorlagen vorlage kits kit packing lists packlisten packliste' },
       // v0.49.0 R1 (Noah 4a): one page «Rückblick» (the last ride, the 12 months, trips compared);
       // «Letzte 12 Monate» and «Touren vergleichen» are parts of it, their words find it.
-      { id: 'debriefs', title: 'Look back|page', href: '#/debrief', icon: 'chart', words: 'look back rückblick rückblicke debriefs debrief last 12 months letzte 12 monate review jahr year jahresrückblick statistik statistics numbers zahlen compare vergleichen vergleich trend' },
+      { id: 'debriefs', title: 'Rides|trips', href: '#/debrief', icon: 'chart', words: 'rides fahrten fahrt look back rückblick rückblicke debriefs debrief last 12 months letzte 12 monate review jahr year jahresrückblick statistik statistics numbers zahlen compare vergleichen vergleich trend' },
       { id: 'past', title: 'Past trips', href: '#/pack/past', icon: 'calendar', words: 'past trips vergangene touren finished vorbei archiv table tabelle' },
       { id: 'learnings', title: 'Learnings', href: '#/debrief/learnings', icon: 'book', words: 'learnings learning lernen gelernt erkenntnisse what the app learned was die app gelernt hat' },
       { id: 'pace', title: 'Your pace', href: '#/debrief/pace', icon: 'gauge', words: 'pace tempo speed geschwindigkeit gpx riding time fahrzeit' },

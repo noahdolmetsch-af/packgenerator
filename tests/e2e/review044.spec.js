@@ -115,7 +115,7 @@ test('Today: the row of the last 12 months opens the review', async ({ page, con
   await view.click();
   // v0.49.0 R1: the 12 months are a part of the one Rückblick page
   await expect(page).toHaveURL(/#\/debrief$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Rückblick' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Fahrten' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Letzte 12 Monate' })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -160,7 +160,7 @@ test('the search and the sidebar lead to the look back page', async ({ page, con
   if (info.project.name === 'desktop') {
     // v0.98.0 R2 (G4/G5): the sidebar shows the pages of the chosen place only
     await page.locator('.side li[data-place="trips"] > a.pa').click();
-    await page.locator('.side li[data-place="trips"] .tabs').getByRole('link', { name: 'Rückblick' }).click();
+    await page.locator('.side li[data-place="trips"] .tabs').getByRole('link', { name: 'Fahrten' }).click();
     await expect(page).toHaveURL(/#\/debrief$/);
     await page.goto('./#/');
   }
