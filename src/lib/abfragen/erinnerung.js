@@ -16,6 +16,8 @@ export const REMIND_KEY = 'momentRemind';
 export const PUSH_RECORD = 'push';
 /** The evening core questions (the same as CORE.evening in kern.js, which tests/abfragen-erinnerung.test.js checks; kept here so the phone messages do not load the question engine). */
 export const EVENING_IDS = ['spass.stimmung', 'erreicht.zufrieden'];
+/** The morning core questions (the same as CORE.morning in kern.js, checked by tests/abfragen-erinnerung.test.js): one answer of them and the morning message stays away. */
+export const MORNING_IDS = ['erholung.schlaf', 'erholung.akku'];
 export const MIN_EVENINGS = 3;
 export const AGAIN_DAYS = 30;
 /** The message never comes before this time (minutes), and the offer proposes at most this late. */
@@ -37,7 +39,7 @@ export function remindOf(value) {
   return { at: HM.test(value?.at ?? '') ? value.at : '', no: isDay(value?.no) ? value.no : '' };
 }
 /** The record after a time was chosen (switching on, or moving it). */
-export const withAt = (value, at) => ({ ...remindOf(value), at: HM.test(at) ? at : STD_AT });
+export const withAt = (value, at, std = STD_AT) => ({ ...remindOf(value), at: HM.test(at) ? at : std });
 /** The record after «No, thanks». */
 export const declined = (value, today) => ({ ...remindOf(value), no: today });
 
@@ -81,8 +83,8 @@ export function offerOf({ answers = [], rec = null, today, on = false } = {}) {
  * rec: the record (its `at`, else STD_AT); answeredToday: an evening question is answered today; nowHm: 'HH:MM' now.
  * → ['YYYY-MM-DD', …] (the caller builds the moment from the day and `at`).
  */
-export function remindDays({ rec = null, today, nowHm = '00:00', answeredToday = false, ahead = 14 } = {}) {
-  const at = remindOf(rec).at || STD_AT;
+export function remindDays({ rec = null, today, nowHm = '00:00', answeredToday = false, ahead = 14, std = STD_AT } = {}) {
+  const at = remindOf(rec).at || std;
   const days = [];
   for (let i = 0; i <= ahead; i++) {
     const day = addDays(today, i);
