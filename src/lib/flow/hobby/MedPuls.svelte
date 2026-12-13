@@ -52,7 +52,7 @@
       <dl class="facts num" data-med-puls-zahlen>
         {#if row.pre != null}<div><dt>{t('Before the start')}</dt><dd><b>{row.pre}</b></dd></div>{/if}
         <div data-med-puls-tiefster><dt>{t('Lowest')}</dt><dd><b>{row.low}</b><small>{t('after {n} min', { n: Math.round(row.lowAt) })}</small></dd></div>
-        {#if row.end != null}<div><dt>{t('At the end')}</dt><dd><b>{row.end}</b></dd></div>{/if}
+        {#if row.end != null}<div><dt>{t('At the end|pulse')}</dt><dd><b>{row.end}</b></dd></div>{/if}
         {#if row.post != null}<div><dt>{t('After the end')}</dt><dd><b>{row.post}</b></dd></div>{/if}
       </dl>
       {#if drop != null && drop > 0}
@@ -63,10 +63,10 @@
       {#if cur.curve}
         <UhrPulsKurve curve={cur.curve.curve} avg={row.mean} endMin={cur.curve.endMin} startMin={LEAD_MIN} quiet tall />
       {/if}
-      {#if row.post == null}<p class="hint" data-med-puls-spaeter>{t('The time after the end is still missing: the watch hands it over at the next sync.')} <button type="button" class="lnk" onclick={() => fetchPuls(true)}>{t('Check again')}</button></p>{/if}
+      {#if row.post == null}<p class="hint" data-med-puls-spaeter>{t('The time after the end is still missing: the watch hands it over at the next sync.')} <button type="button" class="lnk" onclick={() => fetchPuls(true)}>{t('Check again|pulse')}</button></p>{/if}
     {:else if cur.state === 'none'}
       <p class="hint" data-med-puls-none>{t('The watch has not handed over the pulse of this time yet. It comes after the next sync with the phone.')}</p>
-      <button type="button" class="btn" onclick={() => fetchPuls(true)} data-med-puls-again><RefreshCw size={16} aria-hidden="true" />{t('Check again')}</button>
+      <button type="button" class="btn" onclick={() => fetchPuls(true)} data-med-puls-again><RefreshCw size={16} aria-hidden="true" />{t('Check again|pulse')}</button>
     {:else}
       <p class="hint" role="status" data-med-puls-fehler>{errText}</p>
       <p class="acts">

@@ -251,7 +251,7 @@
     {#if tab === 'list'}
       <section class="card pad" aria-labelledby="ls-h">
         <div class="sh-row"><h2 id="ls-h" class="sh">{listTitle}</h2><span class="cnt num">{t('{n} of {m}', { n: shown.length, m: total })}</span>
-          <label class="so"><span class="sr">{t('Order|sort')}</span>
+          <label class="so"><span class="sr">{t('Order|pulse sort')}</span>
             <select bind:value={sort} data-sort>
               <option value="new">{t('Newest first|sort')}</option>
               <option value="long">{t('Longest first|sort')}</option>
