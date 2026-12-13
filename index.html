@@ -42,6 +42,35 @@
       <div class="b-tabs"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div id="app"></div>
+    <!-- «Nie im Ladebild stecken» (Noah 13.12.2026: back from another app during a running meditation, the grey frame stayed until he reloaded by hand).
+         If #boot is still here 10 s after the page is in sight, load once more; if that does not help either, load fresh (like «Neu laden»); then stop. -->
+    <script>
+      (function () {
+        var KEY = 'pg.bootWatch', timer = 0;
+        function wait() { return Number(window.__PG_BOOT_WATCH_MS__ || 10000); }
+        function within(p, ms) { return Promise.race([Promise.resolve(p).catch(function () {}), new Promise(function (ok) { setTimeout(ok, ms); })]); }
+        function go() {
+          if (!document.getElementById('boot') || document.visibilityState === 'hidden') return;
+          var st = { t: 0, n: 0 }, now = Date.now();
+          try { st = JSON.parse(sessionStorage.getItem(KEY)) || st; } catch (e) {}
+          if (now - st.t > 180000) st.n = 0;
+          if (st.n >= 2) return;
+          try { sessionStorage.setItem(KEY, JSON.stringify({ t: now, n: st.n + 1 })); } catch (e) {}
+          if (st.n === 0 || navigator.onLine === false) return location.reload();
+          var sw = navigator.serviceWorker, regs = sw && sw.getRegistrations ? sw.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : 0;
+          var cs = window.caches ? caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return /^workbox-precache/.test(n); }).map(function (n) { return caches.delete(n); })); }) : 0;
+          Promise.all([within(regs, 3000), within(cs, 3000)]).then(function () {
+            location.replace(location.origin + location.pathname + '?fresh=' + now + location.hash);
+          });
+        }
+        function arm() {
+          clearTimeout(timer);
+          if (document.visibilityState !== 'hidden') timer = setTimeout(go, wait());
+        }
+        document.addEventListener('visibilitychange', arm);
+        arm();
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
