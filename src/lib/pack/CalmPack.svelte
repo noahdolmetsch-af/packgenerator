@@ -17,6 +17,7 @@
   import { Bike, Backpack, Clock3, CloudSun, UserRound, Briefcase, ChevronRight, ChevronDown, Plus, Minus, MoreHorizontal, Mountain, Layers, Weight, ArrowRight, Undo2, GripVertical, Wrench, Package, Tag } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import PasstHier from '../ui/PasstHier.svelte';
+  import { toolsOfTrip } from '../passthier.js';
   import DecisionReview from './DecisionReview.svelte';
   import WornCard from './WornCard.svelte';
   import SwapSheet from './SwapSheet.svelte';
@@ -455,6 +456,8 @@
   {@render shop?.()}
   <!-- Freie Zeit 3b (Noah 22.11.2026): a night outdoors → «Fits here» points to «First night» (the group, not the top of the page: Content first) -->
   {#if trip.overnight === 'outdoor'}<PasstHier place="night" />{/if}
+  <!-- «Werkzeuge hier» (Noah «2b» 13.12.2026, Vorschlag 8): trip costs, and for a trip abroad time zones, phrases and currency -->
+  <PasstHier place="tourtools" only={toolsOfTrip(trip)} />
 {/snippet}
 {#snippet gOthers()}<PackExtras {trip} {trips} {itemsById} only={['two']} />{/snippet}
 {#snippet gEasier()}{@render starters?.()}{/snippet}
