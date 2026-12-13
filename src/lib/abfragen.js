@@ -546,6 +546,8 @@ export function configOf(value) {
     ownAreas: (Array.isArray(v.ownAreas) ? v.ownAreas : []).filter((a) => a && typeof a.key === 'string' && typeof a.name === 'string' && a.name.trim()).map((a) => ({ key: a.key, name: a.name.trim() })),
     areasGone: strs(v.areasGone),
     areaOrder: strs(v.areaOrder),
+    // Noah 13.12.2026 «2a»: the order of the questions on the page of a round, set on the page itself ({ morning: [ids], evening: [ids] })
+    roundOrder: Object.fromEntries(Object.entries(obj(v.roundOrder)).map(([k, y]) => [k, strs(y)])),
   };
 }
 
@@ -739,7 +741,20 @@ export function roundQuestions(cfg, part, today) {
       break;
     }
   });
-  return out.sort((a, b) => a.slot.localeCompare(b.slot) || a.i - b.i).map(({ q, slot }) => ({ q, slot }));
+  // your own order of the page (Noah 13.12.2026 «2a»): the questions in it first, in that order; the others after them as before
+  const mine = c.roundOrder[part] ?? [];
+  const rank = (id) => { const k = mine.indexOf(id); return k < 0 ? mine.length : k; };
+  return out.sort((a, b) => (mine.length ? rank(a.q.id) - rank(b.q.id) : 0) || a.slot.localeCompare(b.slot) || a.i - b.i).map(({ q, slot }) => ({ q, slot }));
+}
+
+/** Move one question of a round's page to another place: `ids` is the order shown now, from/to are places in it. */
+export function moveRound(cfg, part, ids, from, to) {
+  const c = configOf(cfg);
+  if (from < 0 || from >= ids.length || to < 0 || to >= ids.length || from === to) return c;
+  const next = [...ids];
+  const [x] = next.splice(from, 1);
+  next.splice(to, 0, x);
+  return { ...c, roundOrder: { ...c.roundOrder, [part]: next } };
 }
 
 /**
