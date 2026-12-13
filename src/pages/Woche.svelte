@@ -8,6 +8,7 @@
    * the button «Plan the week» and a small form to add a date or a to-do. On a phone the days fold to
    * one line each (Noah «2a»), today open. Rules: lib/woche.js; data: lib/woche/load.js.
    */
+  import { KIND_ICON, MAX_GLYPHS } from '../lib/woche/kindicons.js'; // «Woche mit Symbolen» (Noah «1-5a» 13.12.2026)
   import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History, Check } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { usualWeekMins } from '../lib/training/wiemeistens.js'; // «üblich»: the usual week of the last four full weeks, the base of «more than usual»
@@ -333,8 +334,9 @@
                 <b>{dayName(d.day)}</b>
                 {#if d.wx}{@render wxMark(d.wx)}{/if}
                 {#if win?.date === d.day}{@render winMark(win)}{/if}
-                <span class="dots" aria-hidden="true">{#each dotsOf(d) as k (k)}<i class="k-{k}"></i>{/each}</span>
-                <span class="cnt">{d.holiday ? holidayName(d.holiday) : d.today ? t('today') : tn(d.entries.length, '{n} entry', '{n} entries')}</span>
+                <span class="dots" aria-hidden="true">{#each dotsOf(d).slice(0, MAX_GLYPHS) as k (k)}{@const KIcon = KIND_ICON[k]}<i class="k-{k}" data-kind-glyph={k}>{#if KIcon}<KIcon size={14} strokeWidth={2} />{/if}</i>{/each}</span>
+                <!-- «Woche mit Symbolen» (Noah «1-5a» 13.12.2026): a day with entries shows its symbols and the number; the words stay for screen readers; an empty day keeps «0 entries» -->
+                <span class="cnt">{#if d.holiday}{holidayName(d.holiday)}{:else if d.today}{t('today')}{:else if d.entries.length}<span class="n num" aria-hidden="true">{d.entries.length}</span><span class="sr">{tn(d.entries.length, '{n} entry', '{n} entries')}</span>{:else}{tn(0, '{n} entry', '{n} entries')}{/if}</span>
                 <ChevronRight size={20} aria-hidden="true" />
               </summary>
               <div class="ens">
@@ -588,12 +590,15 @@
   }
   .dot,
   .dots i {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--k);
+    width: 22px;
+    height: 22px;
+    border-radius: var(--r-2);
+    background: color-mix(in srgb, var(--k) 16%, transparent);
+    color: var(--k);
   }
   .sum {
     display: flex;
@@ -931,7 +936,7 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .dr[open] summary :global(svg) {
+  .dr[open] summary > :global(svg) {
     transform: rotate(90deg);
   }
   .ens {
