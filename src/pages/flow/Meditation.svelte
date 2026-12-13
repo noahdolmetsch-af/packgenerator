@@ -92,6 +92,14 @@
   const mainLine = $derived.by(() => {
     if (!main) return '';
     const parts = [];
+    // a running session is not «last time»: the line says so (Noah 13.12.2026: «gestern 08:53» under «Laufende Sitzung öffnen»)
+    if (running) {
+      const tm = clockState.tm;
+      if (tm.session?.name) parts.push(`«${tm.session.name}»`);
+      if (tm.session?.artLabel) parts.push(tm.session.artLabel);
+      parts.push(t('running since {time}', { time: timeShort(tm.startedAt) }));
+      return parts.join(' · ');
+    }
     if (main.name) parts.push(`«${main.name}»`);
     if (kindName(main.art)) parts.push(kindName(main.art));
     if (ls?.last.at) parts.push(`${ago(ls.last.day ?? today)} ${timeShort(Date.parse(ls.last.at))}`);
@@ -136,7 +144,7 @@
     <header class="head" class:intro={actId === 'meditation'}>
       <h1 class="h1" tabindex="-1" data-page-title>{actName(act)}</h1>
       <p class="sub">
-        {t('Goal|flow')} {actGoalText(act, today)}{#if str.now}{' · '}{tn(str.now, 'streak {n} day', 'streak {n} days')}{/if}{' · '}{doneToday ? t('done today') : t('still open today')}{#if st?.resting}{' · '}{t('resting')}{/if}
+        {t('Goal|flow')} {actGoalText(act, today)}{#if str.now}{' · '}{tn(str.now, 'streak {n} day', 'streak {n} days')}{/if}{' · '}{running ? t('running now') : doneToday ? t('done today') : t('still open today')}{#if st?.resting}{' · '}{t('resting')}{/if}
       </p>
     </header>
 
