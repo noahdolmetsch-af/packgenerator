@@ -55,9 +55,9 @@
       {#each shownRows as r (r.id)}
         <li>
           <button type="button" class="row" class:on={pick === r.id} aria-pressed={pick === r.id} onclick={() => (pick = pick === r.id ? null : r.id)} data-ring-row={r.id}>
-            <i class="sw {r.met ? 'met' : r.n > 0 ? 'part' : 'open'}" aria-hidden="true"></i>
+            <i class="swatch {r.met ? 'met' : r.n > 0 ? 'part' : 'open'}" aria-hidden="true"></i>
             <span class="nm">{nameOf(r)}</span>
-            <span class="v num">{t('{n} of {m}', { n: num(r.n), m: num(r.of) })}<span class="sr"> · {statusOf(r)}</span></span>
+            <span class="v num">{t('{n} of {m}', { n: num(r.n), m: num(r.of) })}<span class="rsr"> · {statusOf(r)}</span></span>
           </button>
         </li>
       {/each}
@@ -102,17 +102,17 @@
     transition: stroke-width 0.15s var(--ease-out);
   }
   .seg.met,
-  .sw.met {
+  .swatch.met {
     stroke: var(--accent);
     background: var(--accent);
   }
   .seg.part,
-  .sw.part {
+  .swatch.part {
     stroke: color-mix(in srgb, var(--accent) 40%, var(--accent-soft));
     background: color-mix(in srgb, var(--accent) 40%, var(--accent-soft));
   }
   .seg.open,
-  .sw.open {
+  .swatch.open {
     stroke: var(--line);
     background: transparent;
   }
@@ -137,7 +137,7 @@
   .mid small {
     color: var(--ink-2);
     font-size: var(--fs-tiny);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .leg {
     flex: 1 1 0;
@@ -168,27 +168,27 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .sw {
+  .swatch {
     flex: 0 0 auto;
     inline-size: 0.8rem;
     block-size: 0.8rem;
     border-radius: 50%;
     border: 2px solid var(--accent);
   }
-  .sw.open {
+  .swatch.open {
     border-color: var(--line-strong);
   }
   .nm {
     flex: 1 1 auto;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .v {
     flex: 0 0 auto;
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .sr {
+  .rsr {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

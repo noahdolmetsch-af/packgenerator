@@ -109,7 +109,7 @@
     position: relative;
     display: block;
     block-size: 2.75rem;
-    border-radius: 6px;
+    border-radius: var(--r-1);
     background: color-mix(in srgb, var(--line) 35%, transparent);
     overflow: hidden;
   }
@@ -153,7 +153,7 @@
     display: block;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .fut {
     opacity: 0.55;
