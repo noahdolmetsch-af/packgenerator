@@ -80,7 +80,7 @@
 {/if}
 
 <section class="bk-card bk-food" aria-labelledby="bk-h-food" data-bk-sec="food">
-  <h2 id="bk-h-food">{t('Food and shopping: next 5|buch')}{#if slot !== 'egal'} <small class="bk-hint">({t('only places that are not surely closed then|buch')})</small>{/if}</h2>
+  <h2 id="bk-h-food">{t('Food and shopping: next 5|buch')}{#if slot !== 'egal'}{' '}<small class="bk-hint">({t('only places that are not surely closed then|buch')})</small>{/if}</h2>
   {@render warning(fw, t('food stop|buch'))}
   <ul class="bk-list">{#each food as c (c.lead.id)}<BookRow {book} p={c.lead} more={c.m.slice(1)} {km} {slot} status={slot === 'egal' ? '' : c.st} {stars} />{/each}</ul>
 </section>

@@ -29,8 +29,8 @@ export function inventedBook() {
     add({ kind: 'sleep', sub: 'Pension', name: `Pension Edelweiss ${km}`, km: km + 0.5, off: 500, lx: 1, hours: 'ab 16 Uhr' });
   }
   add({ kind: 'sleep', sub: 'Unterstand', name: 'Hütte Nord', km: 60, off: 900 });
-  add({ kind: 'sleep', sub: 'Bahnhof (Ausstieg)', name: 'Bahnhof Talstation', km: 95, off: 800 });
-  add({ kind: 'sleep', sub: 'Bahnhof (Ausstieg)', name: 'Bahnhof Mitte', km: 180, off: 500 });
+  add({ kind: 'other', sub: 'Bahnhof (Ausstieg)', name: 'Bahnhof Talstation', km: 95, off: 800 });
+  add({ kind: 'other', sub: 'Bahnhof (Ausstieg)', name: 'Bahnhof Mitte', km: 180, off: 500 });
   add({ kind: 'bike', sub: 'Velowerkstatt', name: 'Velo Muster', km: 40, off: 400, oh: { wf: 0, wm: 5, wa: 5, sa: 1, so: 0, sf: 0, nt: 0, sp: 0, h24: 0 } });
   add({ kind: 'bike', sub: 'Pumpe', name: '', km: 120, off: 100 });
   const climbs = [

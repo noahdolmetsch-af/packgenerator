@@ -55,7 +55,7 @@
     </span>
     <small class="bk-links">
       <a href={maps(p)} target="_blank" rel="noopener noreferrer">{t('Map|buch')}</a>
-      {#if variant === 'comfort'} · <a href={booking} target="_blank" rel="noopener noreferrer">Booking</a>{#if web} · <a href={web} target="_blank" rel="noopener noreferrer">{t('Website|buch')}</a>{/if}{/if}
+      {#if variant === 'comfort'}{' · '}<a href={booking} target="_blank" rel="noopener noreferrer">Booking</a>{#if web}{' · '}<a href={web} target="_blank" rel="noopener noreferrer">{t('Website|buch')}</a>{/if}{/if}
     </small>
     {#if more.length}
       <details class="bk-more">
@@ -74,19 +74,24 @@
 </li>
 
 <style>
-  .bk-row { display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); min-width: 0; }
+  .bk-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto; grid-template-areas: 'dist main side'; align-items: start; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); min-width: 0; }
   .bk-row:first-child { border-top: 0; }
-  .bk-dist { display: grid; flex: none; min-width: 4.6rem; font-variant-numeric: tabular-nums; }
+  .bk-dist { grid-area: dist; display: grid; font-variant-numeric: tabular-nums; }
   .bk-dist small { color: var(--ink-3); font-size: var(--fs-small); }
-  .bk-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
+  .bk-main { grid-area: main; display: grid; gap: 2px; min-width: 0; }
   .bk-name { overflow-wrap: break-word; }
   .bk-sub { color: var(--ink-3); font-size: var(--fs-small); overflow-wrap: break-word; }
   .bk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-  .bk-tag { padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: var(--r-pill); color: var(--ink-3); font-size: var(--fs-small); }
+  .bk-tag { padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: var(--r-pill); color: var(--ink-3); font-size: var(--fs-small); white-space: nowrap; }
   .bk-tag.ok { border-color: var(--ok); color: var(--ok); }
   .bk-tag.q { border-style: dashed; }
   .bk-links { font-size: var(--fs-small); }
   .bk-more summary { color: var(--ink-3); font-size: var(--fs-small); cursor: pointer; }
-  .bk-side { display: flex; flex: none; align-items: center; gap: 2px; }
+  .bk-side { grid-area: side; display: flex; align-items: center; gap: 2px; }
   .bk-call { display: inline-grid; place-items: center; width: var(--tap-sq); height: var(--tap-sq); color: var(--ink-2); }
+  /* on a phone the distance is one small line above the name, so the name and the tags get the whole width */
+  @media (max-width: 600px) {
+    .bk-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'dist side' 'main main'; row-gap: 2px; }
+    .bk-dist { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+  }
 </style>
