@@ -208,3 +208,20 @@ export function nextGap(book, km, slot = 'egal', ahead = 40) {
   const shop = pick('shop', 40);
   return shop ? { ...shop, which: 'shop' } : null;
 }
+
+/**
+ * The climbs of the book, with what helps before and after: the last food stop before the foot (at most 0.3 km behind it, so a stop at the
+ * foot counts) and the first one after the top. `by` is 'km' (route order), 'gain' (most metres first) or 'steep' (steepest kilometre first).
+ */
+export function climbsOf(book, by = 'km') {
+  const food = stopsOf(book, 'food', 'egal', true);
+  const rows = book.climbs.map((c, i) => {
+    const before = [...food].reverse().find((s) => s.km <= c.k0 + 0.3) ?? null;
+    const after = food.find((s) => s.km >= c.k1 - 0.3) ?? null;
+    return { ...c, i, len: c.k1 - c.k0, before, after };
+  });
+  if (by === 'gain') rows.sort((a, b) => b.gain - a.gain);
+  else if (by === 'steep') rows.sort((a, b) => b.max - a.max);
+  else rows.sort((a, b) => a.k0 - b.k0);
+  return rows;
+}
