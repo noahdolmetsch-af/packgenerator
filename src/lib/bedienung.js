@@ -44,6 +44,16 @@ export const OPS = [
 ];
 export const OPS_KEY = 'ops.';
 
+/**
+ * The switches in three groups (Noah «4a» 13.12.2026, thread «Lange Seiten einklappen»): 19 switches in a row were 4'900 px on a phone. On a phone every group is one line
+ * with «n of m on»; every switch of OPS stands in exactly one group (tests/bedienung.test.js).
+ */
+export const OPS_GROUPS = [
+  { key: 'input', card: 'lk:eingabe', name: 'Typing and help', keys: ['speak', 'keys', 'buzz', 'search', 'explore', 'improve'] },
+  { key: 'show', card: 'lk:anzeige', name: 'What the pages show', keys: ['path', 'dotplan', 'dottrips', 'standzahlen', 'heutebild', 'areacolor', 'contrast'] },
+  { key: 'calm', card: 'lk:ruhe', name: 'Quiet and little extras', keys: ['quiet', 'nussgipfel', 'murmeltier', 'mundart', 'saetze', 'kuhglocke'] },
+];
+
 /** The stored value ('1' | '0' | null) or the default of that switch. */
 export function opOf(key, stored, nav = typeof navigator !== 'undefined' ? navigator : null) {
   if (stored === '1') return true;
