@@ -56,7 +56,8 @@
   function lineText(l) {
     if (l.key === 'trips') {
       const km = num(l.km);
-      if (!l.n) return { text: tn(l.rides, '{n} ride, {km} km', '{n} rides, {km} km', { km }) };
+      // only trips and rides added in the app count here (db.rides), so the line says so; Strava and the watch are in the Wochenblick
+      if (!l.n) return { text: l.km ? tn(l.rides, '{n} ride of your own, {km} km', '{n} rides of your own, {km} km', { km }) : tn(l.rides, '{n} ride of your own', '{n} rides of your own'), sub: t('Strava and the watch count in the Wochenblick.') };
       return { text: tn(l.n, '{n} trip done, {km} km', '{n} trips done, {km} km', { km }), sub: l.rides ? tn(l.rides, 'plus {n} ride of your own', 'plus {n} rides of your own') : '' };
     }
     if (l.key === 'learnings') return { text: tn(l.n, '{n} new learning', '{n} new learnings'), sub: l.first ? `«${l.first}»` : '' };

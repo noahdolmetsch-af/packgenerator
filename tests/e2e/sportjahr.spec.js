@@ -170,7 +170,7 @@ test('Sportjahr: Everything puts the years side by side and the sports of summer
   const pg = page.locator('[data-sportjahr]');
   await press(pg.locator('[data-period-bar] [data-key="all"]'), info);
   await expect(pg.locator('[data-sj-years] [data-sj-year]')).toHaveCount(2);
-  await expect(pg.locator('[data-sj-year="2026"]')).toContainText(T('best week {w} h · best month {m} h').split('{w}')[0].trim());
+  await expect(pg.locator('[data-sj-year="2026"]')).toContainText(T('best week {w} · best month {m}').split('{w}')[0].trim());
   await expect(pg.locator('[data-sj-year="2026"]')).toContainText(/\d+ h/);
   await expect(pg.locator('[data-sj-season-of="summer"] li').first()).toContainText(/\d+ h/);
   await expect(pg.locator('[data-sj-season-of="winter"]')).toBeVisible();
