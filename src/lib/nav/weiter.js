@@ -62,6 +62,7 @@ const NEXT = {
   '#/kurse/anlagen/depot': ['apps', 'me'],
   '#/kurse/anlagen/wunschliste': ['apps', 'me'],
   '#/kurse/anlagen/zahlen': ['kurse', 'apps'],
+  '#/kurse/ideen': ['apps', 'me'],
   '#/kurse/quellen': ['apps', 'me'],
   '#/live': ['group', 'rides', 'trips'],
   '#/me/album': ['trips', 'rides'],
