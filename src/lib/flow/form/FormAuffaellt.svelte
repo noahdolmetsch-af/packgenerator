@@ -11,6 +11,7 @@
   import { db } from '../../db.js';
   import { Info, ChevronDown } from '@lucide/svelte';
   import Sicherheit from './Sicherheit.svelte';
+  import FormBestwerte from './FormBestwerte.svelte';
   import MarkerSheet from '../MarkerSheet.svelte';
   import { HFV_KEY, HFV_DEFAULTS, HFV_MIN_LIMIT, HFV_MAX_LIMIT, cleanHfv } from '../../home/hfv.js';
   import { RECOVERY_KEY, cleanRecovery } from '../../home/recovery.js';
@@ -86,6 +87,7 @@
 </script>
 
 <div class="card af" data-auffaellt data-auffaellt-state={state}>
+  <FormBestwerte table={f?.table} {today} />
   {#if state === 'up'}
     <Sicherheit level="trend" />
     {#each hits as h (h.key)}
@@ -112,6 +114,7 @@
     <p class="wait" data-auffaellt-text>{t('No resting pulse of the last days. It comes with Fitbit.')}</p>
   {/if}
 
+  <FormBestwerte table={f?.table} {today} part="list" />
   <details class="how" data-auffaellt-how>
     <summary><Info size={16} aria-hidden="true" /><span>{t('How it is counted')}</span><ChevronDown class="cv" size={16} aria-hidden="true" /></summary>
     <p>{t('Your normal is the middle of your resting pulse values of the last 12 months before the last 3 days, the same period as in Auswerten. The card speaks when the mean of the last 3 days is at least {d} beats above it. It only says what it sees, never why.', { d: set.delta })}</p>

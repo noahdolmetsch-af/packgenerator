@@ -1,7 +1,7 @@
 // Bereich: Auswerten und Analyse
 // «Neue Bestwerte» (Noah 13.12.2026): the resting pulse that is the lowest, the HFV that is the highest «since a long time». Fictional data.
 import { describe, it, expect } from 'vitest';
-import { bestOf, bestsToday, bestLimits, tierOf, BEST_DAYS } from '../src/lib/auswerten/bestwert.js';
+import { bestOf, bestsToday, bestLimits, tierOf, beforeOf, trendBests, allTimeBests, longestSleep, rideBests, BEST_DAYS } from '../src/lib/auswerten/bestwert.js';
 import { shiftDays } from '../src/lib/daymath.js';
 
 const T = '2026-12-13';
@@ -93,5 +93,59 @@ describe('bestLimits and tierOf (the numbers for the phone message)', () => {
     // 45 equals the value of 66 days ago («as good»): the best since 66 days, so the tier of 60 days, not the longer ones
     expect(tierOf('rhr', 45, lim)).toBe(60);
     expect(bestOf(t, 'rhr', next).since).toBe(66);
+  });
+});
+
+describe('what came before (A)', () => {
+  it('the night of the day and the moving time of the day before; a rest day under 10 minutes', () => {
+    const t = table(10, { 0: { sleep: 460 }, 1: { time: 5400 }, 2: { time: 120 } });
+    expect(beforeOf(t, T)).toEqual({ sleepMin: 460, prevMove: 90, rest: false });
+    expect(beforeOf(t, shiftDays(T, -1))).toMatchObject({ prevMove: 2, rest: true });
+    expect(beforeOf(table(1), T)).toEqual({ sleepMin: null, prevMove: null, rest: false });
+  });
+});
+
+describe('the trend (B): the mean of 7 days', () => {
+  it('a week that is lower than any week for 60 days is a best of the trend', () => {
+    // 100 days rhr 50, the last 7 days 46: the mean of the last 7 days is 46, lower than any week before
+    const over = {};
+    for (let i = 0; i < 7; i++) over[i] = { rhr: 46 };
+    const r = trendBests(table(100, over), T);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ key: 'rhr7', value: 46 });
+    expect(r[0].record).toBe(true); // lower than any week in all the days there are
+  });
+  it('the trend is the mean of the week, not the single morning', () => {
+    const r = trendBests(table(100, { 0: { rhr: 40 } }), T).filter((b) => b.key === 'rhr7');
+    expect(r[0].value).toBeCloseTo(48.571, 2);
+    // a week with an equal mean 30 days ago is no best
+    const over = { 0: { rhr: 40 } };
+    for (let i = 30; i < 36; i++) over[i] = { rhr: i === 30 ? 40 : 50 };
+    expect(trendBests(table(100, over), T).filter((b) => b.key === 'rhr7')).toHaveLength(0);
+  });
+  it('needs 5 values of the 7', () => {
+    const t = table(100);
+    for (let i = 0; i < 3; i++) t.get(shiftDays(T, -i)).rhr = undefined;
+    expect(trendBests(t, T).filter((b) => b.key === 'rhr7')).toHaveLength(0);
+  });
+});
+
+describe('the list «Meine Bestwerte» (C and D)', () => {
+  it('best day of each value, the newer day when equal; the longest night', () => {
+    const t = table(50, { 10: { rhr: 43, hrv: 150, sleep: 500 }, 3: { rhr: 43, sleep: 480 } });
+    const b = allTimeBests(t);
+    expect(b.rhr).toEqual({ day: shiftDays(T, -3), value: 43 });
+    expect(b.hrv).toEqual({ day: shiftDays(T, -10), value: 150 });
+    expect(longestSleep(t)).toEqual({ day: shiftDays(T, -10), value: 500 });
+    expect(allTimeBests(t, shiftDays(T, -2)).rhr).toEqual({ day: T, value: 50 });
+  });
+  it('the rides: longest, most climbing, highest 20-minute power (pCurve)', () => {
+    const t = new Map([
+      ['2026-05-01', { acts: [{ kind: 'bike', movingS: 7200, hm: 800, wDevice: true, pCurve: [[300, 250], [1200, 190]] }] }],
+      ['2026-06-01', { acts: [{ kind: 'bike', movingS: 3000, hm: 1500, wDevice: true, pCurve: [[1200, 235]] }, { kind: 'run', movingS: 9000, hm: 900 }] }],
+      ['2026-07-01', { acts: [{ kind: 'bike', movingS: 10800, hm: 400, wDevice: true, pCurve: [[1200, 205]] }, { kind: 'bike', movingS: 9000, hm: 100, wDevice: false, pCurve: [[1200, 300]] }, { kind: 'bike', movingS: 1200, wDevice: true, pCurve: [[1200, null]] }, { hidden: true, kind: 'bike', movingS: 99999 }] }],
+    ]);
+    expect(rideBests(t)).toEqual({ time: { day: '2026-07-01', value: 10800 }, hm: { day: '2026-06-01', value: 1500 }, w20: { day: '2026-06-01', value: 235 } });
+    expect(rideBests(new Map())).toEqual({});
   });
 });
