@@ -14,6 +14,7 @@
   import { db } from '../db.js';
   import { t, tn } from '../i18n.svelte.js';
   import AnswerInput from './AnswerInput.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { sourcesOf, groupsFor } from './verbindungen.js';
   import { actLabel as actName } from './words.js';
   import { askText, areaName, everyShort } from './words.js';
@@ -44,12 +45,12 @@
   const list = $derived(
     data?.stored ? [...roundQuestions(data.cfg, part, today), ...(pick ? [{ q: pick, slot: `${today}T${configOf(data.cfg).rounds.morning}`, random: true }] : [])].filter((d) => !hide.includes(d.q.id)) : [],
   );
-  // «More questions»: closed at first; eight at a time
-  const STEP = 8;
+  // «More questions»: closed at first; Noah 13.12.2026 «1a»: only what fits this part of the day, folded by area, one area open at a time
   let moreOpen = $state(false);
-  let moreN = $state(STEP);
+  let areaOpen = $state({});
   const more = $derived(data?.stored ? moreQuestions(data.cfg, part, today, pick ? [pick.id] : []) : []);
-  const moreShown = $derived(moreOpen ? more.slice(0, moreN) : []);
+  const moreAreas = $derived([...new Set(more.map((d) => d.q.area))].map((key) => ({ key, items: more.filter((d) => d.q.area === key) })));
+  const moreShown = $derived(moreOpen ? moreAreas.filter((a) => areaOpen[a.key]).flatMap((a) => a.items) : []);
   const skippedKey = `${today}T23:59`;
   const isSkipped = (qid) => data?.snooze?.[qid] === skippedKey;
   const shown = $derived(list.filter((d) => !isSkipped(d.q.id)));
@@ -166,19 +167,23 @@
         <button type="button" class="lk" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)} data-more-toggle>{t('More questions')}<span class="num cnt">{more.length}</span></button>
         {#if moreOpen}
           <small class="hint">{t('Answer any of them once. This does not switch the question on.')}</small>
-          {#each moreShown as d, i (d.q.id)}
-            {@const qid = `rq-${part}-m${i}`}
-            <div class="dq" data-q={d.q.id} data-more-q>
-              <div class="dqh">
-                <b id={qid}>{askText(d.q, today, data?.cfg)}</b>
-                <span class="meta">{#if d.q.own}{everyShort(settingOf(data.cfg, d.q).every)}{:else}{areaName(d.q.area, data.cfg)}{/if}{#if !d.on}<span>· {t('switched off|question')}</span>{/if}</span>
-              </div>
-              <AnswerInput links={linksOf(d.q.id)} hint={hintOf(d.q.id)} q={d.q} bind:value={draft[d.q.id]} bind:note={notes[d.q.id]} id="{qid}-in" label={askText(d.q, today, data?.cfg)} quick last={yesterdayOf(d.q.id)} />
-            </div>
+          {#each moreAreas as a (a.key)}
+            <details class="marea" open={!!areaOpen[a.key]} ontoggle={(e) => (areaOpen[a.key] = e.currentTarget.open)} data-more-area={a.key}>
+              <KlappZeile>{areaName(a.key, data.cfg)}<span class="num cnt">{a.items.length}</span></KlappZeile>
+              {#if areaOpen[a.key]}
+                {#each a.items as d, i (d.q.id)}
+                  {@const qid = `rq-${part}-${a.key}-${i}`}
+                  <div class="dq" data-q={d.q.id} data-more-q>
+                    <div class="dqh">
+                      <b id={qid}>{askText(d.q, today, data?.cfg)}</b>
+                      <span class="meta">{#if d.q.own}{everyShort(settingOf(data.cfg, d.q).every)}{/if}{#if !d.on}<span>{d.q.own ? '· ' : ''}{t('switched off|question')}</span>{/if}</span>
+                    </div>
+                    <AnswerInput links={linksOf(d.q.id)} hint={hintOf(d.q.id)} q={d.q} bind:value={draft[d.q.id]} bind:note={notes[d.q.id]} id="{qid}-in" label={askText(d.q, today, data?.cfg)} quick last={yesterdayOf(d.q.id)} />
+                  </div>
+                {/each}
+              {/if}
+            </details>
           {/each}
-          {#if more.length > moreN}
-            <button type="button" class="lk" onclick={() => (moreN += STEP)} data-more-next>{tn(more.length - moreN, 'Show {n} more question', 'Show {n} more questions')}</button>
-          {/if}
         {/if}
       </div>
     {/if}
@@ -254,6 +259,13 @@
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+  }
+  .marea {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+  }
+  .marea > :global(.dq) {
+    margin-top: 4px;
   }
   .cnt {
     margin-left: 6px;
