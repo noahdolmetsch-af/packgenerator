@@ -25,7 +25,10 @@
   import { tableQuery } from '../../lib/messwerte-data.js';
   import { liveQuery } from 'dexie';
   import { db } from '../../lib/db.js';
-  import { stats, hrStats, bodyStats, stackBars, windowOf, STAT_KEYS, KIND_ORDER, BODY, groupOf, isOwnBody, ownBodyKeys, bodyGroupsWith, ownBodyDays } from '../../lib/uebersicht.js';
+  // the fixed switch «Verlauf» of Auswerten with «7 Tage» in front (Noah «5a» 13.12.2026, auswerten/spanne.js)
+  import { WITH_WEEK } from '../../lib/auswerten/spanne.js';
+  import SpanneSchalter from '../../lib/auswerten/SpanneSchalter.svelte';
+  import { stats, hrStats, bodyStats, stackBars, windowOf, MONTHS, STAT_KEYS, KIND_ORDER, BODY, groupOf, isOwnBody, ownBodyKeys, bodyGroupsWith, ownBodyDays } from '../../lib/uebersicht.js';
   import { AB_KEY, configOf } from '../../lib/abfragen.js';
   import { bodyExtras } from '../../lib/form-data.js';
   import { kgOn } from '../../lib/weight.js';
@@ -73,7 +76,6 @@
   let range = $state('d7');
   let back = $state(0);
   let key = $state('km');
-  const RANGE_NAMES = { d7: '7 d.|range', w4: '4 wk.|range', y1: '1 y|range' };
   const TAB = { km: 'Distance', time: 'Time|stat', hm: 'Climbing', kcal: 'Calories' };
   const TOTAL = { km: 'Total distance', time: 'Total time', hm: 'Total climbing', kcal: 'Total calories' };
   const B = $derived(BX[bkey] ?? BODY.hr);
@@ -213,7 +215,7 @@
   // «Diagramme zum Antippen» (Noah 27.10.2026 «1-5 a»): every chart of this page is a BarChart or a LineChart of
   // src/lib/charts (axis with round steps, exact values when pointing, a tap opens the day, «Als Tabelle»).
   // M describes the chart that shows; the sheet behind a tap shows the same numbers and, for a sport, its activities.
-  const monthly = $derived(range === 'y1' || (bkey === 'year' && !kind));
+  const monthly = $derived(!!MONTHS[range] || (bkey === 'year' && !kind));
   const xsOf = (rows) => rows.map((r, i) => ({ key: r.key, x: i === 0 || i === rows.length - 1 || i === Math.floor((rows.length - 1) / 2) ? label(r.key) : '' }));
   const when = (k) => (monthly ? `${monthShort(k)} ${k.slice(0, 4)}` : `${day(k)}, ${date(k)}`);
   const one = (v) => num(Math.round(v * 10) / 10);
@@ -306,7 +308,7 @@
       cols: pts.map((p, i) => ({ key: p.key, x: xsOf(pts)[i].x, top: p.v ? one(p.v / div) : '', parts: [{ v: (p.v ?? 0) / div, color: 'var(--hi)' }] })),
       table, label: bname(bkey),
       // «Diagramme überall verbessern» (Noah 23.11.2026 «ja»): the weekly goal of the active zone minutes as a dashed line, one seventh of it per day (not over the monthly sums)
-      goal: bkey === 'azm' && range !== 'y1' ? (() => { const n = Math.round(azmWeekOf($azmGoalQ?.value) / 7); return { v: n, text: t('Weekly goal ÷ 7: {n} min', { n: num(n) }) }; })() : null,
+      goal: bkey === 'azm' && !MONTHS[range] ? (() => { const n = Math.round(azmWeekOf($azmGoalQ?.value) / 7); return { v: n, text: t('Weekly goal ÷ 7: {n} min', { n: num(n) }) }; })() : null,
     };
   });
   let open = $state(null);
@@ -347,12 +349,12 @@
     </div>
   {/if}
   {#if kind || bkey !== 'year'}
-    <div data-ranges><Seg options={Object.keys(RANGE_NAMES).map((r) => ({ key: r, name: t(RANGE_NAMES[r]) }))} value={range} onchange={setRange} label={t('Range')} /></div>
+    <div data-ranges><SpanneSchalter keys={WITH_WEEK} full value={range} onchange={setRange} label={t('Range')} /></div>
   {/if}
   {#if span}
     <div class="per">
       <button type="button" class="nav" aria-label={t('Earlier')} data-back onclick={() => back++}><ChevronLeft size={20} aria-hidden="true" /></button>
-      <b class="num" data-span>{bkey === 'year' && !kind ? `${year}` : range === 'y1' ? `${monthShort(span.from)} ${span.from.slice(0, 4)}–${monthShort(span.to)} ${span.to.slice(0, 4)}` : rangeText(span.from, span.to)}</b>
+      <b class="num" data-span>{bkey === 'year' && !kind ? `${year}` : MONTHS[range] ? `${monthShort(span.from)} ${span.from.slice(0, 4)}–${monthShort(span.to)} ${span.to.slice(0, 4)}` : rangeText(span.from, span.to)}</b>
       <button type="button" class="nav" aria-label={t('Later')} disabled={back === 0} onclick={() => (back = Math.max(0, back - 1))}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>
   {/if}
@@ -479,7 +481,7 @@
           {#each tBands as b (b.band)}<li data-band={b.band}><b class="num">{b.hr ?? '–'}{b.hr ? ' bpm' : ''}</b><small>{t(BAND_NAMES[b.band])} · {t('{n} rides', { n: b.n })}</small></li>{/each}
         </ul>
       {:else}
-        <p class="q">{t('No ride with a temperature in this range. Choose «1 y» or ride with a device that measures it.')}</p>
+        <p class="q">{t('No ride with a temperature in this range. Choose «1 year» or ride with a device that measures it.')}</p>
       {/if}
     </section>
     <p class="q">{t(SRC_TEXT.temp)}</p>

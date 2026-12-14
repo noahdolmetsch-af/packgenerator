@@ -6,7 +6,7 @@ describe('hereKind', () => {
   it('knows the two pages and nothing else (Touren has its own bar since 26.11.2026)', () => {
     expect(hereKind('#/me')).toBe('me');
     expect(hereKind('#/trips?tab=x')).toBe(null);
-    expect(hereKind('#/auswerten/')).toBe('auswerten');
+    expect(hereKind('#/auswerten/')).toBe(null); // Stand starts with «Bereit», no field (Noah «1a» 13.12.2026)
     expect(hereKind('#/me/data')).toBe(null);
     expect(hereKind('#/')).toBe(null);
   });

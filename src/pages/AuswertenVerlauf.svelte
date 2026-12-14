@@ -9,7 +9,6 @@
   import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import { liveQuery } from 'dexie';
   import LineChart from '../lib/charts/LineChart.svelte';
-  import Seg from '../lib/ui/Seg.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import { Activity } from '@lucide/svelte';
   import YearBands from '../lib/auswerten/YearBands.svelte';
@@ -28,6 +27,8 @@
   import { HFV_KEY, cleanHfv } from '../lib/home/hfv.js';
   import { checkOf } from '../lib/flowcheck.js';
   import { SPANS, SPAN_DEFAULT, seriesOf, axisValue } from '../lib/auswerten/verlauf.js';
+  import { fromOld } from '../lib/auswerten/spanne.js';
+  import SpanneSchalter from '../lib/auswerten/SpanneSchalter.svelte';
   import { localDay } from '../lib/localday.js';
   import { t, num, locale } from '../lib/i18n.svelte.js';
   import '../lib/ich/ich.css';
@@ -67,8 +68,9 @@
 
   let spanKey = $state(SPAN_DEFAULT);
   try {
+    // an old choice (12 Wo., 6 Mon.) becomes the nearest span of the fixed switch (Noah «5a» 13.12.2026)
     const saved = localStorage.getItem('auswerten.verlauf.span');
-    if (SPANS.some((s) => s.key === saved)) spanKey = saved;
+    if (saved) spanKey = fromOld(saved, SPANS.map((s) => s.key), SPAN_DEFAULT);
   } catch {
     /* no storage: the default */
   }
@@ -81,7 +83,6 @@
       /* ignore */
     }
   }
-  const options = $derived(SPANS.map((s) => ({ key: s.key, name: t(s.name) })));
 
   const UNIT = { hrv: 'ms', rhr: 'bpm', sleep: '' };
   const val = (key, v) => (v == null ? '–' : `${shown(key, v, num)}${UNIT[key] ? ` ${UNIT[key]}` : ''}`);
@@ -141,7 +142,7 @@
     <Empty icon={Activity} title={t('No values from your watch yet')} text={t('HRV, resting pulse and sleep come with Fitbit. After 30 days with a value, your usual range appears here.')} action={{ label: t('Connect your data'), href: '#/auswerten/quellen' }} />
   {:else}
     <section class="card blk" aria-label={t('Period')}>
-      <Seg full small label={t('Period')} value={spanKey} onchange={pickSpan} {options} />
+      <SpanneSchalter full value={spanKey} onchange={pickSpan} />
     </section>
 
     {#each charts as c (c.key)}
@@ -212,7 +213,7 @@
     </section>
 
     <!-- Noah «4 a» 29.11.2026: «Garmin gegen Fitbit» and «Nach harten Tagen» moved here from the end of Auswerten › Woche -->
-    <UhrenErholung />
+    <UhrenErholung span={span.days} spanName={t(span.name)} />
 
     {#if bedRows.length || rideRows.length}
       <section class="card blk" aria-labelledby="vl-good" data-verlauf-good>

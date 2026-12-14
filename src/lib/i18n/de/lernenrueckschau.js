@@ -40,8 +40,6 @@ export default {
   // #/gelernt
   'What the app learned': 'Was die App gelernt hat',
   'A month card and a letter for the year show what your trips taught the app.': 'Eine Monatskarte und ein Jahresbrief zeigen, was die App aus deinen Touren gelernt hat.',
-  'Month|gelernt': 'Monat',
-  'Year|gelernt': 'Jahr',
   'Month or year': 'Monat oder Jahr',
   'Older year': 'Älteres Jahr',
   'Newer year': 'Neueres Jahr',

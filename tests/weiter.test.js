@@ -30,7 +30,9 @@ describe('weiterOf', () => {
     // Navigationstest 13.12.2026: the pages that had no way on get one
     expect(weiterOf('#/me/tools/calc').map((s) => s.href)).toEqual(['#/me/tools', '#/trips']);
     expect(weiterOf('#/me/tools/gears').map((s) => s.href)[0]).toBe('#/bikes?tab=rig');
-    expect(weiterOf('#/me/ruhig/zahlen').map((s) => s.href)).toEqual(['#/me/ruhig', '#/me']);
+    // Navigationstest 13.12.2026, Vorschlag 5: the old addresses of Ruhig und persönlich open the ONE page (rows), so they keep no line of their own, the same way on as the page itself
+    expect(weiterOf('#/me/ruhig/zahlen').map((s) => s.href)).toEqual(['#/me/push', '#/me']);
+    expect(weiterOf('#/me/ruhig').map((s) => s.href)).toEqual(['#/me/push', '#/me']);
     expect(weiterOf('#/flow/plans/ultra').map((s) => s.href)).toEqual(['#/flow/wochenplan', '#/flow/training']);
     expect(weiterOf('#/bikes?tab=shop&bike=x&visit=y').map((s) => s.href)).toEqual(['#/bikes?tab=care', '#/bikes']);
     expect(weiterOf('#/gear?view=wish').length).toBe(2);
@@ -41,7 +43,7 @@ describe('weiterOf', () => {
     // Meine Aktivitäten is long once its data is there and ended with no next step (the Wächter found it on main, 13.12.): it now ends with a way on
     expect(weiterOf('#/flow/sports').map((s) => s.href)).toEqual(['#/auswerten/sportjahr', '#/flow/training']);
     // the hubs themselves keep no line (they have their own ways)
-    for (const hub of ['#/me/tools', '#/me/ruhig', '#/me/frei', '#/auswerten/sportjahr', '#/gear', '#/blocks', '#/timer', '#/bikes', '#/bikes?tab=care']) expect(weiterOf(hub), hub).toEqual([]);
+    for (const hub of ['#/me/tools', '#/me/frei', '#/auswerten/sportjahr', '#/gear', '#/blocks', '#/timer', '#/bikes', '#/bikes?tab=care']) expect(weiterOf(hub), hub).toEqual([]);
   });
   it('every name has a German text', () => {
     for (const l of WEITER_LABELS) expect(DE[l], l).toBeTruthy();

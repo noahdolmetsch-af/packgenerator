@@ -1,9 +1,10 @@
 <script>
   /**
    * «Auswerten neu» Teil 1 (Noah 24.11.2026 «1b 2a 3b 4a 5a», «eigenes normal», «über die Jahre verteilt»): the start of Auswerten.
-   * Content first: the answer for today (the same as on the page «Form»: tagesantwort.js) with its reason, then the three
-   * body values of today against YOUR OWN usual range of the last 12 months (the last 4 weeks as the second number),
-   * then the four questions that lead to the pages below. The old start stands unchanged at #/auswerten/uebersicht.
+   * Content first: the answer for today (the same as on the page «Form»: tagesantwort.js) with its reason, then «Deine Fragen»:
+   * the six answers of the page «Fragen» (Noah «1a» 13.12.2026, thread «Bereich Auswerten verbessern»), then the three
+   * body values of today against YOUR OWN usual range of the last 12 months (the last 4 weeks as the second number).
+   * «Alle Auswertungen» and the way to the Overview stand at the end; no search field on this page (1a).
    * Observation only: it says where a value stands, never why.
    */
   import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
@@ -14,7 +15,8 @@
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { levelWord, answerLine, answerWhy, tourText, PART_NAMES } from '../lib/flow/form/words.js';
   import { valueCards } from '../lib/auswerten/heute.js';
-  import { QUESTIONS } from '../lib/auswerten/fragen.js';
+  import FragenDaten from '../lib/fragen/FragenDaten.svelte';
+  import FrageKarte from '../lib/fragen/FrageKarte.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
   import AlleBereiche from '../lib/auswerten/AlleBereiche.svelte';
   import { shown } from '../lib/messwerte.js';
@@ -57,9 +59,6 @@
     <p class="sub">{t('What your watch says today, against your own usual.')}</p>
   </header>
 
-  <!-- «Alle Auswertungen» (Noah «a» 01.12.2026): one closed line, the six areas open from it -->
-  <AlleBereiche />
-
   <!-- The answer for today -->
   {#if f}
     <section class="card ans" data-heute-answer data-level={ans?.level ?? 'none'} aria-labelledby="h-ans">
@@ -88,6 +87,21 @@
         <div class="acts"><a class="btn hi" href="#/auswerten/quellen">{t('Connect your data')}</a></div>
       {/if}
     </section>
+
+    <!-- «Deine Fragen» (Noah «1a» 13.12.2026): the six answers right under the answer of the day; the questions that still need data as slim rows -->
+    <FragenDaten>
+      {#snippet children({ ready, answers, nothing, okQs, fewQs, stand })}
+        {#if ready && !nothing}
+          <section class="fq" aria-labelledby="h-fq" data-heute-fragen>
+            <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
+            <ul class="fql">
+              {#each okQs as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
+              {#each fewQs as qq (qq.key)}<li><FrageKarte slim q={qq} a={answers[qq.key]} /></li>{/each}
+            </ul>
+          </section>
+        {/if}
+      {/snippet}
+    </FragenDaten>
 
     <!-- Your normal: the body values of today against the last 12 months -->
     <section class="card nrm" aria-labelledby="h-nrm" data-heute-normal>
@@ -123,20 +137,15 @@
     </section>
   {/if}
 
-  <!-- The four questions that lead to the pages below -->
-  <section class="qs" aria-labelledby="h-qs" data-heute-questions>
-    <h2 id="h-qs" class="h2">{t('Your four questions')}</h2>
-    <ul class="grid">
-      {#each QUESTIONS as qu (qu.key)}
-        <li><a class="card q" href={qu.href} data-question={qu.key}><b>{t(qu.title)}</b><span>{t(qu.text)}</span><ChevronRight size={20} aria-hidden="true" /></a></li>
-      {/each}
-    </ul>
-    <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('The old overview')} ›</a><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
-  </section>
+  <!-- the way to the Overview (it left the chips, Noah «3a» 13.12.2026) and to ticking off -->
+  <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('Overview|tab')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
+
 
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
   <PageTiles page="flow" />
+  <!-- «Alle Auswertungen» (Noah «a» 01.12.2026): one closed line, the six areas open from it; at the end since «1a» 13.12.2026 -->
+  <AlleBereiche />
 </div>
 
 <style>
@@ -153,8 +162,7 @@
     font: 400 var(--fs-body) / 1.45 var(--font-body);
   }
   .ans,
-  .nrm,
-  .q {
+  .nrm {
     padding: var(--sp-4);
   }
   .lv {
@@ -254,7 +262,8 @@
   .det span {
     display: block;
   }
-  .grid {
+  /* «Deine Fragen»: the cards of the page «Fragen», one under the other (two columns from 900 px) */
+  .fql {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
@@ -262,33 +271,10 @@
     padding: 0;
     list-style: none;
   }
-  @media (min-width: 640px) {
-    .grid {
+  @media (min-width: 900px) {
+    .fql {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-  .q {
-    position: relative;
-    display: grid;
-    gap: 2px;
-    min-height: 64px;
-    padding-right: 40px;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .q span {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .q :global(svg) {
-    position: absolute;
-    right: var(--sp-3);
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-3);
-  }
-  .q:hover {
-    background: var(--paper-2);
   }
   .old {
     display: flex;
