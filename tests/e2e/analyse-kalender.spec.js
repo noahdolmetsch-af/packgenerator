@@ -25,7 +25,8 @@ test('Analyse: calendar fields are even and tappable, count axes are whole numbe
   await page.reload();
   await ready(page);
 
-  for (const range of ['30 Tage', '90 Tage']) {
+  // «Auswerten nach deinen Fragen» 5a (Noah 13.12.2026): one period switch with the same words everywhere (4 weeks, 3 months instead of 30 and 90 days)
+  for (const range of [T('4 weeks|spanne'), T('3 months|spanne')]) {
     await page.getByRole('button', { name: range }).or(page.getByRole('radio', { name: range })).first().click();
     const cal = page.locator('.cal');
     await expect(cal).toBeVisible();
@@ -48,7 +49,7 @@ test('Analyse: calendar fields are even and tappable, count axes are whole numbe
     await expect(page.locator('.scale')).toContainText(T('more|overview'));
     // the page itself never scrolls sideways
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    if (process.env.ANALYSE_SHOTS) await page.locator('.hm').first().screenshot({ path: `qa/analyse/kalender-${range.slice(0, 2)}-${info.project.name}.png` });
+    if (process.env.ANALYSE_SHOTS) await page.locator('.hm').first().screenshot({ path: `qa/analyse/kalender-${range.replace(/\s.*/, '')}-${info.project.name}.png` });
   }
 
   // a count axis: whole numbers only
