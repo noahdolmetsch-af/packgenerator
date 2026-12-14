@@ -23,6 +23,17 @@ import { put, addDays } from './aktiv-fixture.js';
 import { flowSeeded, putWall, wallRow } from './wall-fixture.js';
 import { saveRound, openRound, toQuestion, toLastStep } from './runde-fixture.js';
 
+// the settings of the questions sit behind one line «Einstellungen der Fragen» on the phone (Noah «3a» 14.12.2026); a person taps it first, the choice stays
+async function openSettings(page) {
+  await expect(page.locator('[data-ab-where]')).toBeVisible();
+  // the stored choice of the lines loads a moment after the page; tap again until the settings show
+  await expect(async () => {
+    const line = page.locator('[data-card-line="ab:einstellungen"]');
+    if (await line.count()) await line.click();
+    await expect(page.locator('[data-rounds]')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 const T = (en, vars) => {
   const s = DE[en] ?? en.replace(/\|[a-z]+$/, '');
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : s;
@@ -303,6 +314,7 @@ test('«Feste Runden» (was «Deine 15 Fragen»): a switch and the two times on 
   await put(page, { settings: [abConfig()] });
   await page.goto('./#/me/abfragen');
   await ready(page);
+  await openSettings(page);
   const sec = page.locator('[data-rounds]');
   await expect(sec.getByRole('heading', { name: T('Fixed rounds') })).toBeVisible();
   await expect(sec).toContainText(T('a suggestion, can be switched off'));

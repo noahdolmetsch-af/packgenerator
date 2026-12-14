@@ -33,11 +33,14 @@ async function open(page, context, opts, hash = '#/auswerten/uebersicht') {
   await ready(page);
 }
 
-test('AU-1 the answer of the day stands under the title, the period is one line above the overview', async ({ page, context }) => {
+test('AU-1 the answer of the day stands under the title as one line to Stand, the period is one line above the overview', async ({ page, context }) => {
   await open(page, context);
   const title = page.locator('h1.title');
+  // «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): one quiet line that leads to Stand, the card stands only there
   const card = page.locator('[data-section="form"]');
   await expect(card).toBeVisible();
+  await expect(card).toHaveAttribute('href', '#/auswerten');
+  await expect(card).toHaveAttribute('data-bereit-zeile', '');
   const line = page.locator('[data-period-line]');
   await expect(line).toBeVisible();
   const ty = (await title.boundingBox()).y;
@@ -91,6 +94,7 @@ test('AU-4 the page Form carries the same line; «Performance tips» off hides i
   await put(page, { settings: [{ key: 'suggestOff', value: ['performance'] }] });
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-form-now]')).toBeVisible();
+  // «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): Form shows the answer as one line that leads to Stand
+  await expect(page.locator('[data-bereit-zeile]')).toBeVisible();
   await expect(page.locator('[data-day-suggest]')).toHaveCount(0);
 });
