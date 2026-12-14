@@ -641,3 +641,9 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah 12.12.2026 19:50 und 19:53: «testphase ist abgeschlossen … der funktionsstopp ist somit aufgehoben» und «Funktionsstopp ist aufgehoben»; `docs/decisions/funktionsstopp-aufgehoben.md`. Hier der Wortlaut davor:)
 
 - **Neue Ideen bis 21.12.2026 nur auf die Liste** (Noah «4a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Bis 21.12. wird nichts Neues umgesetzt; neue Ideen kommen auf die Liste «nach dem 21.12.», damit das Fertigmachen nicht gestört wird. Angefangene und fertige Pakete, Reparaturen und Test-Fixes laufen weiter.
+
+## Ersetzt am 14.12.2026 19:44: «Fertige Pakete wartet man lokal ab» (Block 4)
+
+(Noah 14.12.2026 19:44: «alles immer online. nichts wird mehr geparkt»; `docs/decisions/nichts-geparkt.md`. Der Satz ist aus der Zeile «Höchstens 5 Ort-PRs gleichzeitig offen» gestrichen; hier sein Wortlaut:)
+
+- Fertige Pakete wartet man lokal weiterbauend ab, bis der Bündler «Platz» meldet.
