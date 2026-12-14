@@ -169,6 +169,11 @@ const readLog = (page) =>
       }),
   );
 
+// The card under the head («Der Satz nach dem Haken») loads a moment later and is taller than its placeholder: it moves the chips and the field
+// down by its height. A tap that is aimed before and lands after that hits something else (Wackler 13.12., PR 2354: «Set» did nothing, the head
+// stayed on 45 min). So wait for the state, not for time: the placeholder is gone, the layout stands.
+const cardLoaded = (page) => expect(page.locator('[data-geschafft-satz-wait]')).toHaveCount(0);
+
 test('T2: a tap on a tile ticks and opens the page; duration and feeling are optional chips and can be taken back', async ({ page, context }, info) => {
   const errors = await open(page, context);
   await put(page, aktivRows());
@@ -178,6 +183,7 @@ test('T2: a tap on a tile ticks and opens the page; duration and feeling are opt
   await expect(page).toHaveURL(/#\/flow\/geschafft\?e=/);
   const how = page.locator('[data-geschafft-how]');
   await expect(how).toBeVisible();
+  await cardLoaded(page);
   await expect(how.locator('[data-min]')).toHaveCount(4);
   await expect(how.locator('[data-feel]')).toHaveText([T('light|feel'), T('good|feel'), T('hard|feel')]);
   await expect(how.locator('[aria-pressed="true"]')).toHaveCount(0); // nothing is chosen for you
@@ -212,6 +218,7 @@ test('own length: a field next to the duration chips takes whole minutes; the va
   const how = page.locator('[data-geschafft-how]');
   const field = how.locator('[data-own-min-input]');
   await expect(field).toBeVisible();
+  await cardLoaded(page);
   await expect(how.locator('[data-own-min] label')).toHaveText(T('Own length'));
   await press(how.locator('[data-min="45"]'), info);
   await expect(field).toHaveValue(''); // a chip value is not copied into the field
@@ -243,6 +250,8 @@ test('T2: a Strava tick offers the feeling but no duration; the ride to work off
   await ready(page);
   const how = page.locator('[data-geschafft-how]');
   await expect(how.locator('[data-min]')).toHaveCount(0);
+  await expect(how.locator('[data-feel="hard"]')).toBeVisible();
+  await cardLoaded(page);
   await press(how.locator('[data-feel="hard"]'), info);
   await expect(how.locator('[data-feel="hard"]')).toHaveAttribute('aria-pressed', 'true');
   expect((await readLog(page)).find((e) => e.id === 'fl-strava-x')).toMatchObject({ min: 46, feel: 'hard', via: 'strava' });

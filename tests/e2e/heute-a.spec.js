@@ -97,6 +97,11 @@ test.describe('HA Heute neu A', () => {
       await first.click();
       await expect(first).toHaveAttribute('aria-pressed', 'true');
     }
+    // the note after a tick stands at the bottom, over «Alle Bereiche»; its time stands still while the pointer is on it (on purpose), and the pointer of
+    // the click on the tile can be right there (a tile at the lower edge) or on its way to the link: then it never goes away (Wackler 13.12., PR 2356, 90 s).
+    // So take the pointer off first, then wait for the state «the note is gone» (8 s by itself), then tap the link.
+    await page.mouse.move(1, 1);
+    await expect(page.locator('.ftoast')).toHaveCount(0, { timeout: 20_000 });
     await page.locator('[data-all-areas]').click();
     await expect(page).toHaveURL(/#\/me\/karte/);
     await page.goto('./#/me/news');
