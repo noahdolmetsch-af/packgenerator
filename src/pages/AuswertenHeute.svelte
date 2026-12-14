@@ -14,7 +14,7 @@
   import { RAMP_MAX } from '../lib/form.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { levelWord, answerLine, answerWhy, tourText, PART_NAMES } from '../lib/flow/form/words.js';
-  import { valueCards } from '../lib/auswerten/heute.js';
+  import { valueCards, WORD } from '../lib/auswerten/heute.js'; // WORD: «Üblich in zwei Wörtern» (Noah «a» 14.12.2026)
   import FragenDaten from '../lib/fragen/FragenDaten.svelte';
   import FrageKarte from '../lib/fragen/FrageKarte.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
@@ -22,6 +22,8 @@
   import { shown } from '../lib/messwerte.js';
   import { addTodo } from '../lib/merkendb.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
+  import ActionRow from '../lib/ui/ActionRow.svelte';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte';
@@ -56,7 +58,8 @@
 <div class="heute" data-page="auswerten-heute">
   <header class="ph">
     <h1 class="title" data-page-title><AreaTile place="analysis" />{t('Status|tab')}</h1>
-    <p class="sub">{t('What your watch says today, against your own usual.')}</p>
+    <!-- «Kopf kompakter» (Noah «2 kopf kompakter» 14.12.2026): no sentence under the title, the answer of the day follows at once
+         (the sentence lives in the «?» window of the page) -->
   </header>
 
   <!-- The answer for today -->
@@ -75,16 +78,20 @@
             {#if f.tour}<li data-form-tour><Mountain size={16} aria-hidden="true" /><span>{tourText(f.tour)}</span></li>{/if}
           </ul>
         {/if}
-        <div class="acts">
+        <!-- «Kopf kompakter» (Noah 14.12.2026): the main button fills its row, the two quiet ways share one row (Aktionsreihe, Linkreihe) -->
+        <ActionRow class="acts">
           <button class="btn hi" type="button" onclick={note} disabled={noted} data-heute-note>{t('Note it for today')}</button>
-          <a class="btn" href="#/check/morning" data-heute-differ>{t('I see it differently')}</a>
-          <a class="more" href="#/flow/form" data-heute-why-link>{t('Why does the app say this?')} <ChevronRight size={16} aria-hidden="true" /></a>
-        </div>
+        </ActionRow>
+        <LinkRow class="links">
+          <a class="btn btn-link" href="#/check/morning" data-heute-differ>{t('I see it differently')}</a>
+          <a class="btn btn-link" href="#/flow/form" data-heute-why-link>{t('Why does the app say this?')} <ChevronRight size={16} aria-hidden="true" /></a>
+        </LinkRow>
         <p class="obs">{t('A suggestion, not a duty. Observation, not a cause.')}</p>
       {:else}
-        <h2 id="h-ans" class="lv">{t('Readiness')}</h2>
-        <p class="line">{t('Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.')}</p>
-        <div class="acts"><a class="btn hi" href="#/auswerten/quellen">{t('Connect your data')}</a></div>
+        <!-- «Kopf kompakter» (Noah 14.12.2026): without data the card is one sentence and one button that fills its row (the heading stays for screen readers) -->
+        <h2 id="h-ans" class="sr">{t('Readiness')}</h2>
+        <p class="line" data-heute-leer><b>{t('Readiness')}:</b> {t('Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.')}</p>
+        <ActionRow class="acts"><a class="btn hi" href="#/auswerten/quellen">{t('Connect your data')}</a></ActionRow>
       {/if}
     </section>
 
@@ -120,7 +127,8 @@
                 <NormalBand normal={c.normal} value={c.last?.value ?? null} label={label(c)} />
                 <p class="det">
                   {#if c.place}<b data-place={c.place}>{t(PLACE[c.place])}</b>{/if}
-                  <span>{t('Usual: {lo} to {hi}', { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })}{#if c.normal28}{' · '}{t('Last 4 weeks: {n}', { n: shown(c.key, c.normal28.median, num) })}{/if}</span>
+                  <span>{t(WORD.range, { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })}</span>
+                  {#if c.normal28}<span data-mean28>{t(WORD.mean28, { n: shown(c.key, c.normal28.mean, num) })}</span>{/if}
                   {#if c.share != null}<span>{t('{n} of 100 days were lower', { n: num(c.share) })}</span>{/if}
                 </p>
               {:else}
@@ -155,11 +163,6 @@
     gap: var(--sp-4);
     max-width: 100%; /* the place is as wide as the others (Noah 04.12.2026 «1a»: 1120 px from main.wide) */
     min-width: 0;
-  }
-  .ph .sub {
-    margin: var(--sp-1) 0 0;
-    color: var(--ink-3);
-    font: 400 var(--fs-body) / 1.45 var(--font-body);
   }
   .ans,
   .nrm {
@@ -202,15 +205,14 @@
     gap: var(--sp-2);
     align-items: flex-start;
   }
-  .acts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-2) var(--sp-3);
+  .ans :global(.acts) {
     margin-top: var(--sp-3);
   }
-  .acts .btn {
+  .ans :global(.acts .btn) {
     min-height: var(--tap);
+  }
+  .ans :global(.links) {
+    margin-top: var(--sp-2);
   }
   .more {
     display: inline-flex;

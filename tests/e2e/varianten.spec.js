@@ -8,6 +8,17 @@ import { flowSeeded, putWall } from './wall-fixture.js';
 import { QUESTION } from '../../src/lib/abfragen.js';
 import { askVariant } from '../../src/lib/abfragen/varianten.js';
 
+// the settings of the questions sit behind one line «Einstellungen der Fragen» on the phone (Noah «3a» 14.12.2026); a person taps it first, the choice stays
+async function openSettings(page) {
+  await expect(page.locator('[data-ab-where]')).toBeVisible();
+  // the stored choice of the lines loads a moment after the page; tap again until the settings show
+  await expect(async () => {
+    const line = page.locator('[data-card-line="ab:einstellungen"]');
+    if (await line.count()) await line.click();
+    await expect(page.locator('[data-rounds]')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 const Q = QUESTION['erholung.schlaf'];
 // a day on which the sleep question asks in other words than its main text
@@ -42,6 +53,7 @@ test('Varianten: the morning page asks in the wording of the day; the switch bri
   // the switch on Ich › Deine Fragen
   await page.goto('./#/me/abfragen');
   await ready(page);
+  await openSettings(page);
   const sw = page.locator('[data-words] [data-main-only]');
   await expect(page.locator('[data-words]')).toContainText(T('Always the main question'));
   await sw.check();

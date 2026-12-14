@@ -64,12 +64,18 @@ test('Auswerten: readiness on top, then the Garmin overview', async ({ page, con
   const errors = await open(page, context);
   // «Aktiv neu» (Noah 22.10.2026): the form card and the overview are on the start of Auswerten
   await go(page, '#/auswerten/uebersicht');
+  // «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): the overview shows the readiness as one line, the card with the answer and the tour stands on Stand
   const card = page.locator('[data-section="form"]');
   await expect(card).toBeVisible();
-  await expect(card.locator('[data-form-score]')).toHaveText(/^\d{1,3}$/);
-  await expect(card.locator('[data-form-line]')).not.toBeEmpty();
-  await expect(card.locator('[data-form-tour]')).toContainText(`${P}Testtour`);
-  // on top: the card comes before the overview
+  await expect(card.locator('[data-bereit-score]')).toHaveText(/^\d{1,3}\/100$/);
+  await expect(card).toHaveAttribute('href', '#/auswerten');
+  await go(page, '#/auswerten');
+  const stand = page.locator('[data-heute-answer]');
+  await expect(stand.locator('[data-form-score]')).toHaveText(/^\d{1,3}\/100$/);
+  await expect(stand.locator('[data-form-line]')).not.toBeEmpty();
+  await expect(stand.locator('[data-form-tour]')).toContainText(`${P}Testtour`);
+  await go(page, '#/auswerten/uebersicht');
+  // on top: the line comes before the overview
   const cardY = (await card.boundingBox()).y;
   expect(cardY).toBeLessThan((await page.locator('[data-today-act]').boundingBox()).y);
 
@@ -161,7 +167,7 @@ test('the page «Form»: what counts, 12 weeks, tour readiness', async ({ page, 
   const errors = await open(page, context);
   await go(page, '#/flow/form');
   await expect(page.locator('[data-page-title]')).toHaveText(T('Form and recovery'));
-  await expect(page.locator('[data-form-now] [data-form-score]')).toContainText('/100');
+  await expect(page.locator('[data-bereit-zeile] [data-bereit-score]')).toContainText('/100'); // one line to Stand (Noah «1 ja» 14.12.2026)
   const parts = page.locator('[data-form-parts]');
   for (const k of ['rhr', 'hrv', 'sleep', 'feltSleep', 'energy', 'form']) await expect(parts.locator(`[data-part="${k}"]`)).toBeVisible();
   await expect(parts.locator('[data-part="energy"]')).toContainText('9');

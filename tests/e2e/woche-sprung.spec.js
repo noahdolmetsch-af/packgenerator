@@ -27,6 +27,10 @@ test('Auswerten Woche: the jump bar leads to the cards and the legend names the 
   await page.reload();
   await ready(page);
 
+  // jump chips, period and level of detail sit behind one line «Diese Woche · …» (Noah «steuerteilen einklappen» 14.12.2026); a person taps it first
+  const steuer = page.locator('[data-card-line="wo:steuer"]');
+  await expect(steuer).toContainText(T('This week'));
+  await press(steuer, info);
   const bar = page.locator('[data-quick-links]');
   await expect(bar).toBeVisible();
   await expect(bar.locator('[data-quick="day"]')).toHaveText(T('Your day and your week'));
