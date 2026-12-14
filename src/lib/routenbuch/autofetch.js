@@ -36,10 +36,17 @@ export async function fetchSection(pts, a, b, { fetcher = fetch, first = 0 } = {
 }
 
 /** Which sections of this book are already loaded (none for a book that is not made by the app, or made with other sections). */
-export function doneOf(book, secs) {
+export function doneOf(book, secs, km = null) {
   const au = book?.meta?.auto;
-  return au && au.total === secs.length && au.len === SECTION_KM ? new Set(au.done) : new Set();
+  return au && au.total === secs.length && au.len === SECTION_KM && (km == null || Math.abs(au.km - km) < 0.15) ? new Set(au.done) : new Set();
 }
+
+/** Has the route of the race changed since the book was made from it? (a book of the app only) */
+export const routeChanged = (book, route, pts = []) => {
+  const au = book?.meta?.auto;
+  const km = Number(route?.km) || 0;
+  return !!au && !!au.km && km > 0 && (Math.abs(au.km - km) > 0.15 || (au.n > 0 && pts.length > 0 && au.n !== pts.length));
+};
 
 /**
  * Makes the book of a race and loads the places. `onStep(done, total)` after every section; `stop()` true ends it after the running
@@ -48,9 +55,10 @@ export function doneOf(book, secs) {
 export async function buildBook({ id, route, pts, title = '', fetcher = fetch, onStep = () => {}, stop = () => false, refresh = false } = {}) {
   const secs = sectionsOf(route?.km, SECTION_KM);
   const old = await readBook(id);
-  const done = refresh || (old && !old.data.meta.auto) ? new Set() : doneOf(old?.data, secs);
+  const kmOf = Math.round((Number(route?.km) || 0) * 10) / 10;
+  const done = refresh || (old && !old.data.meta.auto) ? new Set() : doneOf(old?.data, secs, kmOf);
   const make = async () => {
-    const auto = { len: SECTION_KM, total: secs.length, done: [...done].sort((x, y) => x - y), at: new Date().toISOString() };
+    const auto = { len: SECTION_KM, total: secs.length, done: [...done].sort((x, y) => x - y), at: new Date().toISOString(), km: kmOf, n: pts.length };
     const book = autoBook({ route, pts, places: await readRoute(id), title, auto });
     if (book) await saveBook(id, book);
     return book;

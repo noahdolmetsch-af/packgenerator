@@ -8,7 +8,7 @@ import { lineKm } from '../src/lib/race/race.js';
 import { bookOf, ahead } from '../src/lib/routenbuch/book.js';
 import { planOf, lightAt, paramsOf } from '../src/lib/routenbuch/plan.js';
 import { heightLine, climbsOfRoute, slotsOf, poiOfPlace, autoRaw, autoBook, sectionsOf } from '../src/lib/routenbuch/auto.js';
-import { buildBook, doneOf, SECTION_KM } from '../src/lib/routenbuch/autofetch.js';
+import { buildBook, doneOf, routeChanged, SECTION_KM } from '../src/lib/routenbuch/autofetch.js';
 import { readBook } from '../src/lib/routenbuch/bookstore.js';
 import { readRoute } from '../src/lib/orte/strecke.js';
 
@@ -105,7 +105,8 @@ describe('the book', () => {
   });
   it('keeps how far the places are loaded', () => {
     const book = autoBook({ route, pts, auto: { len: 40, total: 5, done: [0, 1], at: '2026-12-14T10:00:00Z' } });
-    expect(book.meta.auto).toEqual({ len: 40, total: 5, done: [0, 1], at: '2026-12-14T10:00:00Z' });
+    expect(book.meta.auto).toEqual({ len: 40, total: 5, done: [0, 1], at: '2026-12-14T10:00:00Z', km: 0, n: 0 });
+    expect(autoBook({ route, pts, auto: { len: 40, total: 5, done: [], at: '', km: 988.8, n: 500 } }).meta.auto).toMatchObject({ km: 988.8, n: 500 });
   });
   it('is null for a route without length', () => {
     expect(autoBook({ route: {}, pts: [] })).toBeNull();
@@ -171,5 +172,21 @@ describe('loading the places', () => {
   });
   it('does not continue a book that was loaded from a file, it makes its own', () => {
     expect(doneOf({ meta: { title: '', sectors: [] } }, sectionsOf(100, 40)).size).toBe(0);
+  });
+});
+
+describe('a changed route', () => {
+  const made = (km, n) => ({ meta: { auto: { len: SECTION_KM, total: sectionsOf(km, SECTION_KM).length, done: [0, 1], at: '', km, n } } });
+  it('is noticed from the length and the number of points, for a book of the app only', () => {
+    expect(routeChanged(made(500, 200), { km: 500 }, new Array(200))).toBe(false);
+    expect(routeChanged(made(500, 200), { km: 503.4 }, new Array(200))).toBe(true);
+    expect(routeChanged(made(500, 200), { km: 500 }, new Array(240))).toBe(true);
+    expect(routeChanged({ meta: { title: '', sectors: [] } }, { km: 500 }, [])).toBe(false);
+    expect(routeChanged(null, { km: 500 }, [])).toBe(false);
+  });
+  it('does not count the loaded parts of a route that has another length', () => {
+    const secs = sectionsOf(500, SECTION_KM);
+    expect(doneOf(made(500, 200), secs, 500).size).toBe(2);
+    expect(doneOf(made(500, 200), secs, 507).size).toBe(0);
   });
 });
