@@ -15,7 +15,6 @@
   const nm = (s) => `${s.name}${s.more ? ` (+${s.more})` : ''}`;
   const plus = (list, withName) => list.map((s) => `+${fmt(s.d)}${withName ? ` ${nm(s)}` : ''}`).join(' · ');
   const hours = (p) => {
-    if (p.kind === 'water') return '–';
     const h = hoursOf(p);
     return h.h24 ? t('24 h|buch') : p.hours ? p.hours.slice(0, 80) : t('hours unknown|buch');
   };
@@ -53,8 +52,8 @@
       <li class="bk-dr" data-bk-drow>
         <b class="bk-dk">km {fmt(r.km)}</b>
         <div class="bk-dm">
-          <b>{r.p.name || '–'}</b> <small class="bk-sub">{KIND[r.kind]} · {r.p.sub} · {t('{m} m off the route|buch', { m: num(r.p.off) })}</small>
-          <small class="bk-sub">{hours(r.p)}</small>
+          <b>{r.p.name || r.p.sub}</b> <small class="bk-sub">{KIND[r.kind]} · {r.p.sub} · {t('{m} m off the route|buch', { m: num(r.p.off) })}</small>
+          {#if r.kind !== 'water'}<small class="bk-sub">{hours(r.p)}</small>{/if}
           {#if r.more.length}<small class="bk-sub">{t('More here:|buch')} {r.more.map((m) => m.name || m.sub).join(', ')}</small>{/if}
         </div>
       </li>
@@ -69,7 +68,7 @@
   .bk-note { margin: 0 0 var(--sp-2); color: var(--ink-3); font-size: var(--fs-small); }
   .bk-field { display: grid; gap: 4px; margin-bottom: var(--sp-2); font-size: var(--fs-body); }
   .bk-field select { min-height: var(--tap); padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--card); color: var(--ink); font: inherit; max-width: 100%; }
-  .bk-bl, .bk-dl { margin: 0; padding: 0; list-style: none; }
+  .bk-bl, .bk-dl { margin: 0; padding: 0 var(--sp-1); list-style: none; }
   .bk-sec { margin: var(--sp-2) 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-2); background: var(--accent-soft); font-weight: 700; }
   .bk-br { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); }
   .bk-km { display: grid; justify-items: start; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
