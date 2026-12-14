@@ -91,7 +91,8 @@ test('Past trips: one table with the debrief state and the km; Debrief links to 
   await shot(page, info, 'vergangen');
 
   await page.goto('./#/debrief');
-  await expect(page.locator('a[href="#/pack/past"]').first()).toBeVisible();
+  // «Rückblicke · Tourenbuch · Tabelle»: the table is one view of the switch, no link at the foot any more
+  await expect(page.locator('[data-list-switch]').getByRole('button', { name: T('Table|view') })).toBeVisible();
   await noSideways(page);
   expect(errors).toEqual([]);
 });
