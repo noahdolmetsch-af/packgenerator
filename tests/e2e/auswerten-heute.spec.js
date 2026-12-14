@@ -39,7 +39,7 @@ test('Heute: the answer, your questions and your normal', async ({ page, context
   await expect(page.locator('[data-heute-answer] [data-form-line]')).not.toBeEmpty();
   // your normal: three values, each with its band, the usual range, the last four weeks
   const hrv = page.locator('[data-heute-normal] [data-value="hrv"]');
-  await expect(hrv).toContainText(T('Last 4 weeks: {n}').replace('{n}', ''));
+  await expect(hrv).toContainText(T('Mean of the last 4 weeks: {n}').replace('{n}', ''));
   await expect(hrv.locator('[data-normal-band]')).toBeVisible();
   await expect(hrv.locator('[data-place="below"]')).toHaveText(T('Lower than usual for you'));
   await expect(page.locator('[data-heute-normal] [data-value]')).toHaveCount(3);

@@ -1,11 +1,11 @@
 // «Auswerten neu» Teil 3 (Noah 24.11.2026 «1b 2a 3b 4a 5a», «über die jahre verteilt», Entwurf C «Cockpit»): the tab «Verlauf»
 export default {
   'Course|tab': 'Verlauf',
-  'How your values moved, against your own usual. Only to look at, nothing is graded.': 'Wie sich deine Werte bewegt haben, gemessen an deinem eigenen Üblichen. Nur zum Ansehen, nichts wird bewertet.',
+  'How your values moved, against your own usual. Only to look at, nothing is graded.': 'Wie sich deine Werte bewegt haben, gemessen an deiner eigenen üblichen Spanne. Nur zum Ansehen, nichts wird bewertet.',
   'Day|verlauf': 'Tag',
   'No values from your watch yet': 'Noch keine Werte von deiner Uhr',
-  'HRV, resting pulse and sleep come with Fitbit. After 30 days with a value, your usual range appears here.': 'HFV, Ruhepuls und Schlaf kommen mit Fitbit. Nach 30 Tagen mit einem Wert erscheint hier dein Übliches.',
-  'The soft band is your usual range of the last 12 months: {lo} to {hi}.': 'Das weiche Band ist dein Übliches der letzten 12 Monate: {lo} bis {hi}.',
+  'HRV, resting pulse and sleep come with Fitbit. After 30 days with a value, your usual range appears here.': 'HFV, Ruhepuls und Schlaf kommen mit Fitbit. Nach 30 Tagen mit einem Wert erscheint hier deine übliche Spanne.',
+  'The soft band is your usual range of the last 12 months: {lo} to {hi}.': 'Das weiche Band ist deine übliche Spanne der letzten 12 Monate: {lo} bis {hi}.',
   '{name} over {n} days': '{name} über {n} Tage',
   'Point at a day for its value.': 'Zeig auf einen Tag für seinen Wert.',
   'Per year: the light band holds nearly all your days, the dark band the middle half, the tick the middle. A different year is only a different year.': 'Pro Jahr: das helle Band hält fast alle deine Tage, das dunkle die mittlere Hälfte, der Strich die Mitte. Ein anderes Jahr ist nur ein anderes Jahr.',
@@ -26,7 +26,7 @@ export default {
   'The bars start near the lowest group, so small differences look bigger than they are. Read the numbers.': 'Die Balken beginnen nahe der tiefsten Gruppe, kleine Unterschiede sehen darum grösser aus, als sie sind. Lies die Zahlen.',
   // function entry
   'Analysis: Course': 'Auswerten: Verlauf',
-  'The tab «Course» of Analysis: HRV, resting pulse and sleep over 4 weeks to 2 years with your own usual range of the last 12 months behind them, your normal year by year, and two patterns of your nights (the hour you went to bed, the night after a long ride). Every group needs at least 15 nights. Observation, not a cause.': 'Der Reiter «Verlauf» von Auswerten: HFV, Ruhepuls und Schlaf über 4 Wochen bis 2 Jahre mit deinem eigenen Üblichen der letzten 12 Monate dahinter, dein Normal Jahr für Jahr und zwei Muster deiner Nächte (die Stunde, zu der du ins Bett gingst, die Nacht nach einer langen Fahrt). Jede Gruppe braucht mindestens 15 Nächte. Beobachtung, keine Ursache.',
+  'The tab «Course» of Analysis: HRV, resting pulse and sleep over 4 weeks to 2 years with your own usual range of the last 12 months behind them, your normal year by year, and two patterns of your nights (the hour you went to bed, the night after a long ride). Every group needs at least 15 nights. Observation, not a cause.': 'Der Reiter «Verlauf» von Auswerten: HFV, Ruhepuls und Schlaf über 4 Wochen bis 2 Jahre mit deiner eigenen üblichen Spanne der letzten 12 Monate dahinter, dein Normal Jahr für Jahr und zwei Muster deiner Nächte (die Stunde, zu der du ins Bett gingst, die Nacht nach einer langen Fahrt). Jede Gruppe braucht mindestens 15 Nächte. Beobachtung, keine Ursache.',
   'Open Analysis and tap the tab «Course».': 'Öffne Auswerten und tippe auf den Reiter «Verlauf».',
   'Pick 4 weeks, 3 months, 1 year or 2 years and point at a day for its value.': 'Wähle 4 Wochen, 3 Monate, 1 Jahr oder 2 Jahre und zeig auf einen Tag für seinen Wert.',
   'Scroll to «Your normal over the years» and see how it moved.': 'Scrolle zu «Dein Normal über die Jahre» und sieh, wie es sich bewegt hat.',
@@ -34,7 +34,7 @@ export default {
   'Numbers of a group with few nights are not a result. The page greys them out under 15 nights.': 'Zahlen einer Gruppe mit wenigen Nächten sind kein Ergebnis. Die Seite graut sie unter 15 Nächten aus.',
   'Analysis ends with Course': 'Auswerten endet mit Verlauf',
   'The tab «Course» of Analysis shows your values over time, your normal over the years and what your data shows about your nights.': 'Der Reiter «Verlauf» in Auswerten zeigt deine Werte über die Zeit, dein Normal über die Jahre und was deine Daten über deine Nächte zeigen.',
-  'HRV, resting pulse and sleep with your own usual range behind the line, from 4 weeks to 2 years': 'HFV, Ruhepuls und Schlaf mit deinem eigenen Üblichen hinter der Linie, von 4 Wochen bis 2 Jahre',
+  'HRV, resting pulse and sleep with your own usual range behind the line, from 4 weeks to 2 years': 'HFV, Ruhepuls und Schlaf mit deiner eigenen üblichen Spanne hinter der Linie, von 4 Wochen bis 2 Jahre',
   'Your normal year by year, and two patterns of your nights (bedtime, a long ride), each only with 15 nights or more': 'Dein Normal Jahr für Jahr und zwei Muster deiner Nächte (Bettzeit, eine lange Fahrt), jedes nur ab 15 Nächten',
   'Analysis › Course: the three lines.': 'Auswerten › Verlauf: die drei Linien.',
   'Analysis › Course: «Your normal over the years».': 'Auswerten › Verlauf: «Dein Normal über die Jahre».',

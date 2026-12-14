@@ -19,9 +19,9 @@ export default {
   'Weather and moving|obs': 'Wetter und Bewegung',
   'Dry days|obs': 'Trockene Tage',
   'Rainy days|obs': 'Regentage',
-  'Your resting heart rate this week was {a} bpm, usually {b} (the same days of the four weeks before).': 'Dein Ruhepuls lag diese Woche bei {a} bpm, üblich {b} (gleiche Tage der vier Wochen davor).',
-  'Your HRV this week was {a} ms, usually {b} (the same days of the four weeks before).': 'Deine HFV lag diese Woche bei {a} ms, üblich {b} (gleiche Tage der vier Wochen davor).',
-  'You took {a} steps a day this week, usually {b} (the same days of the four weeks before).': 'Du hast diese Woche {a} Schritte pro Tag gemacht, üblich {b} (gleiche Tage der vier Wochen davor).',
+  'Your resting heart rate this week was {a} bpm, usually {b} (the same days of the four weeks before).': 'Dein Ruhepuls lag diese Woche bei {a} bpm, im Schnitt der letzten 4 Wochen {b} (gleiche Tage).',
+  'Your HRV this week was {a} ms, usually {b} (the same days of the four weeks before).': 'Deine HFV lag diese Woche bei {a} ms, im Schnitt der letzten 4 Wochen {b} (gleiche Tage).',
+  'You took {a} steps a day this week, usually {b} (the same days of the four weeks before).': 'Du hast diese Woche {a} Schritte pro Tag gemacht, im Schnitt der letzten 4 Wochen {b} (gleiche Tage).',
   'On dry days you were active on {a} % of the days, on rainy days on {b} % (12 weeks).': 'An trockenen Tagen warst du an {a} % der Tage aktiv, an Regentagen an {b} % (12 Wochen).',
   // detail page
   Observation: 'Beobachtung',

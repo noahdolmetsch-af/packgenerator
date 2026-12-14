@@ -23,15 +23,14 @@
   import FormTeile from '../../lib/flow/form/FormTeile.svelte';
   import FormTour from '../../lib/flow/form/FormTour.svelte';
   import FormVergleich from '../../lib/flow/form/FormVergleich.svelte';
-  import TagesVorschlag from '../../lib/flow/form/TagesVorschlag.svelte';
+  import BereitZeile from '../../lib/flow/form/BereitZeile.svelte';
   import FormAuffaellt from '../../lib/flow/form/FormAuffaellt.svelte';
   import MarkerCard from '../../lib/flow/MarkerCard.svelte';
   import FormGefuehl from '../../lib/antworten/FormGefuehl.svelte';
   import FormZeichen from '../../lib/antworten/FormZeichen.svelte';
   import { formQuery } from '../../lib/form-data.js';
   import { RAMP_MAX, FIT_DAYS, FAT_DAYS, shownForm } from '../../lib/form.js';
-  import { levelWord, answerLine, answerWhy, tourText } from '../../lib/flow/form/words.js';
-  import { dayAnswer } from '../../lib/flow/form/tagesantwort.js';
+  import { tourText } from '../../lib/flow/form/words.js';
   import { localDay } from '../../lib/localday.js';
   import { t, num } from '../../lib/i18n.svelte.js';
   import { strava, STRAVA_HASH } from '../../lib/strava/client.svelte.js';
@@ -46,7 +45,6 @@
   const s = $derived(f?.series ?? []);
   // UI-Test T3 (G3-01): today's numbers rounded so that form = fitness − Müdigkeit on screen (form.js shownForm)
   const shown = $derived(shownForm(s.at(-1)));
-  const ans = $derived(dayAnswer(r));
   const rows = $derived(r ? [...r.parts, ...(r.formPts != null ? [{ key: 'form', v: r.form, delta: r.form, points: r.formPts }] : [])] : []);
 
 </script>
@@ -59,20 +57,9 @@
   </header>
 
   {#if f}
-    <section class="card now" data-form-now aria-label={t('Readiness')}>
-      {#if r}
-        <span class="sc num" data-form-score>{num(r.score)}<small>/100</small></span>
-        <span class="tx" data-form-answer={ans.level}>
-          <b>{levelWord(ans.level)}</b>
-          <span data-form-answer-line>{answerLine(ans.level)}</span>
-          {#each answerWhy(ans) as line (line)}<small class="why" data-form-why>{line}</small>{/each}
-        </span>
-      {:else}
-        <span class="tx"><b>{t('Readiness')}</b><span>{t('Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.')}</span></span>
-      {/if}
-    </section>
-    <!-- Tagesvorschlag + next step (Noah 24.11.2026 «1-5a»): what fits to the answer -->
-    {#if r}<TagesVorschlag level={ans.level} />{/if}
+    <!-- «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): the answer of the day stands as a card only on Auswerten › Stand;
+         this page explains it («Was heute zählt» below) and shows one quiet line that leads there -->
+    <BereitZeile {today} />
 
     <!-- «Was auffällt» (Noah 21.11.2026, K3; 23.11.2026: all values, right under the answer) -->
     <Sec id="auffaellt-h" title={t('What stands out')} sub={t('resting pulse, HRV and sleep of the last days against your normal')}>
@@ -175,29 +162,6 @@
   .sub {
     margin: 0;
     color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .now {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 18px;
-  }
-  .sc {
-    font: 700 var(--fs-display) / 1 var(--font-body);
-  }
-  .sc small {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-    font-weight: 400;
-  }
-  .tx {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-  }
-  .why {
-    color: var(--ink-3);
     font-size: var(--fs-small);
   }
   .note,

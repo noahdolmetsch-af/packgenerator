@@ -1909,7 +1909,7 @@ const LISTED = {
   'f.push': {
     on: 'Needs Chrome on the phone. Once: «Copy the address for cron-job.org» on this page and paste it in cron-job.org.',
     steps: ['Open Me › Reminders on the phone.', 'Switch on «On the phone» and allow notifications.', 'Switch on the reminders you want; what you tick off on another device no longer comes.'],
-    example: 'Example: the evening before a trip at 19:00 «Tomorrow: Alpenrunde. The evening-before check is waiting.»',
+    example: 'Example: the evening before, 20:00 «Tomorrow 85 km: Alpenrunde. Rain from 14:00, so the rain jacket comes along.»',
   },
   'f.shortcuts': {
     on: 'Computer with a keyboard.',

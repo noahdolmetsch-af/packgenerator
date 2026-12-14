@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildWeek, cleanItem, itemsOf, cleanAway, awayOf, applyAway, planMonday, skipFor, calEntries, dotsOf, freeDay, KINDS, takeSuggestion, googleWeek } from '../src/lib/woche.js';
 import { easter, holidaysOf, holidayOn, lastSunday, seasonOf } from '../src/lib/woche/kalender.js';
+import { lastWeekLine } from '../src/lib/woche/words.js';
 import { PLACES, BAR_PLACES, pageOf, placeOf, PLACE_TABS, tabOf } from '../src/lib/nav.js';
 
 const MON = '2026-10-19';
@@ -308,5 +309,18 @@ describe('weekTitle («Woche beliebig blättern»)', () => {
     expect(weekTitle(-1, '2026-10-26')).toBe('Last week');
     expect(weekTitle(-2, '2026-10-19')).toBe('Week 43');
     expect(weekTitle(10, '2027-01-11')).toBe('Week 2');
+  });
+});
+
+describe('the line «Last week» says «x of y planned sessions», never more done than planned', () => {
+  it('9 done and 1 planned (Zahlen-Abgleich 13.12.2026, «9 von 1 Einheiten»): 1 of 1 planned, 8 more', () => {
+    expect(lastWeekLine({ done: 9, units: 1, mins: 0, km: 0, todos: 0 })).toBe('Last week: 1 of 1 planned sessions + 8 more');
+  });
+  it('fewer done than planned: the plain share, nothing behind it', () => {
+    expect(lastWeekLine({ done: 5, units: 11, mins: 446, km: 0, todos: 0 })).toBe('Last week: 5 of 11 planned sessions · 7 h 26');
+  });
+  it('no plan known: only what was done, no «of 0»', () => {
+    expect(lastWeekLine({ done: 3, units: 0, mins: 0, km: 20, todos: 0 })).toBe('Last week: 3 sessions done · 20 km');
+    expect(lastWeekLine({ done: 1, units: 0, mins: 0, km: 0, todos: 0 })).toBe('Last week: One session done');
   });
 });

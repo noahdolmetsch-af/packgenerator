@@ -1,7 +1,8 @@
 /** «Woche planen»: the words of an entry or a suggestion (the same in the week, the planning and on Heute). */
-import { t, locale } from '../i18n.svelte.js';
+import { t, tn, locale } from '../i18n.svelte.js';
 import { KIND_NAMES as TRAIN_KINDS, isoWeek } from '../training.js';
 import { awayName } from '../woche/away.js';
+import { planShare } from '../training/wochenzahlen.js';
 import { HOLIDAY_NAMES, SEASON_TITLES } from './kalender.js';
 
 const TOUR_TITLES = { pack: 'Packing list: {trip}', wx: 'Check the weather: {trip}', bike: 'Bike check: {trip}' };
@@ -71,7 +72,9 @@ export function reviewLine(r) {
 export function lastWeekLine(l) {
   if (!l) return '';
   const parts = [];
-  if (l.units) parts.push(t('{done} of {planned} sessions', { done: l.done, planned: l.units }));
+  const u = planShare(l.done, l.units);
+  if (u.of) parts.push(`${t('{done} of {planned} planned sessions', { done: u.done, planned: u.of })}${u.extra ? ` ${t('+ {n} more', { n: u.extra })}` : ''}`);
+  else if (u.extra) parts.push(tn(u.extra, 'One session done', '{n} sessions done'));
   if (l.mins) parts.push(dur(l.mins));
   if (l.km) parts.push(`${l.km} km`);
   if (l.todos) parts.push(l.todos === 1 ? t('1 to-do done') : t('{n} to-dos done', { n: l.todos }));

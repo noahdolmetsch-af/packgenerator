@@ -94,6 +94,8 @@ export function typeLabel(key, name = '') {
 }
 
 const actWords = (a) => `${a?.name ?? ''} ${a?.nameDe ?? ''} ${a?.id ?? ''}`;
+/** The own activity for a run indoors: «Rennen indoor», «Laufen indoor», «Laufband», «Treadmill». */
+const INDOOR_RUN_ACT = /laufband|treadmill|(lauf|renn|run)\w*\W+(indoor|innen|drinnen)|(indoor|innen|drinnen)\W+(lauf|renn|run)/i;
 /**
  * The suggested app activity for a type: by id (seeded activities), then by the name of the user's
  * own; mindfulness goes to «meditation» or the first activity of the ring «Achtsam». null = skip.
@@ -103,6 +105,11 @@ export function defaultAct(key, acts = []) {
   if (key.startsWith('mind:')) return (list.find((a) => a.id === 'meditation') ?? list.find((a) => a.ring === 'mind'))?.id ?? null;
   const k = BY_KEY.get(key);
   if (!k) return null;
+  // a run on the treadmill goes to the person's own indoor run («Rennen indoor», «Laufband»), not to «Laufen» outdoors (Noah 14.12.2026: «Automatisch erkennen von indoor rennen funktioniert nicht»); without such an activity it stays «Laufen»
+  if (key === 'treadmill') {
+    const inside = list.find((a) => !a.paused && INDOOR_RUN_ACT.test(actWords(a)));
+    if (inside) return inside.id;
+  }
   for (const id of k.acts) if (list.some((a) => a.id === id)) return id;
   return (k.words && list.find((a) => k.words.test(actWords(a)))?.id) ?? null;
 }
