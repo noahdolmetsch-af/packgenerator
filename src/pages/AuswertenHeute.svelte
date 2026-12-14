@@ -149,6 +149,8 @@
   <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('Overview|tab')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
 
 
+  <!-- «Was du hier tun kannst» stands here at the end, not under the title (Noah «2a» 14.12.2026): the answer of the day follows the title at once -->
+  <div data-hilfe-ende></div>
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
   <PageTiles page="flow" />
