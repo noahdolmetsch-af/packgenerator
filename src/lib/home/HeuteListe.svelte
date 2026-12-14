@@ -6,15 +6,20 @@
    * The window keeps head and foot, only the middle scrolls (Never cut off); it works the same on a phone and a computer.
    *
    * shown / hidden: [{ id, label, pitch }] in order; custom: is there an own order stored; onmove(id, dir), onedge(id, 'top'|'bottom'), onhide(id), onshow(id),
-   * onreset(), onadd() (the catalog of tiles), onmore() (the old customising with sizes, chips and habits), onclose().
+   * onreset(), onsize(id, size) (a tile part carries sizes[] and size), onadd() (the catalog of tiles), onclose(); the part «More settings» holds what the old customise mode held: the name for the greeting
+   * (userName, onname(name)), the areas of Heute while nobody ordered (areasCfg, areaTiles), the habits on top (showHabits, onhabits()), the rows of «Up now» (onrows()) and the chips under the greeting (GoalsEdit).
    */
   import { tick } from 'svelte';
-  import { X, ChevronUp, ChevronDown, EyeOff, Eye, Plus, SlidersHorizontal, RotateCcw } from '@lucide/svelte';
+  import { X, ChevronUp, ChevronDown, EyeOff, Eye, Plus, ListChecks, Repeat, RotateCcw } from '@lucide/svelte';
+  import GoalsEdit from './GoalsEdit.svelte';
+  import AreasEdit from './AreasEdit.svelte';
+  import { SIZE_NAME } from './tiles.js';
   import { backClose } from '../ui/backclose.js';
   import { t } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { shown = [], hidden = [], custom = false, onmove, onedge, onhide, onshow, onreset, onadd, onmore, onclose } = $props();
+  let { shown = [], hidden = [], custom = false, onmove, onedge, onhide, onshow, onreset, onsize, onadd, userName = '', onname, areasCfg = null, areaTiles = null, showHabits = false, onhabits, onrows, onclose } = $props();
+  let nameIn = $state(userName);
   let dialog;
   let open = $state(null); // the part whose «To the very top / bottom» show
   const rows = {};
@@ -45,7 +50,7 @@
 
   <ol class="list" aria-label={t('Parts of Heute')} data-hl-list>
     {#each shown as p, i (p.id)}
-      <li class="row" class:open={open === p.id} data-hl-row={p.id} bind:this={rows[p.id]}>
+      <li class="row" class:open={open === p.id} data-hl-row={p.id} data-hl-sized={p.sizes ? "" : undefined} bind:this={rows[p.id]}>
         <button type="button" class="name" aria-expanded={open === p.id} onclick={() => (open = open === p.id ? null : p.id)}>
           <b>{t(p.label)}</b>
           {#if p.pitch}<small>{t(p.pitch)}</small>{/if}
@@ -59,6 +64,11 @@
           <div class="edges">
             <button type="button" class="btn sm" disabled={i === 0} onclick={() => edge(p.id, 'top')} data-hl-top>{t('To the very top')}</button>
             <button type="button" class="btn sm" disabled={i === shown.length - 1} onclick={() => edge(p.id, 'bottom')} data-hl-bottom>{t('To the very bottom')}</button>
+            {#if p.sizes}
+              <span class="sizes" role="group" aria-label={t('Size of {name}', { name: t(p.label) })}>
+                {#each p.sizes as sz (sz)}<button type="button" class="btn sm" aria-pressed={p.size === sz} onclick={() => onsize?.(p.id, sz)} data-hl-size={sz}>{t(SIZE_NAME[sz])}</button>{/each}
+              </span>
+            {/if}
           </div>
         {/if}
       </li>
@@ -77,10 +87,19 @@
     </ul>
   {/if}
 
+  <h3 class="gh">{t('More settings')}</h3>
   <div class="more">
     <button type="button" class="btn sm" onclick={onadd} data-hl-add><Plus size={16} aria-hidden="true" />{t('Add a tile')}</button>
-    <button type="button" class="btn sm" onclick={onmore} data-hl-more><SlidersHorizontal size={16} aria-hidden="true" />{t('More settings: sizes, chips, habits')}</button>
+    {#if showHabits}<button type="button" class="btn sm" onclick={onhabits} data-hl-habits><Repeat size={16} aria-hidden="true" />{t('Choose habits on top')}</button>{/if}
+    <button type="button" class="btn sm" onclick={onrows} data-hl-rows><ListChecks size={16} aria-hidden="true" />{t('Choose rows of «Up now»')}</button>
   </div>
+  <form class="nm" onsubmit={(e) => (e.preventDefault(), onname?.(nameIn.trim()))} data-hl-name>
+    <label><span class="lbl">{t('Your name for the greeting')}</span><input class="inp" type="text" bind:value={nameIn} autocomplete="given-name" maxlength="40" /></label>
+    <button type="submit" class="btn sm">{t('Save name')}</button>
+  </form>
+  <GoalsEdit />
+  <!-- the areas (headings) of Heute exist only while nobody has ordered Heute: groups can always be renamed and deleted (CLAUDE.md «Groups everywhere») -->
+  {#if areaTiles}<div class="ar"><AreasEdit cfg={areasCfg} tiles={areaTiles} /></div>{/if}
 
   <div class="vd-foot foot">
     <button type="button" class="btn" disabled={!custom} onclick={onreset} data-hl-reset><RotateCcw size={16} aria-hidden="true" />{t('Order as at the start')}</button>
@@ -167,6 +186,16 @@
     gap: 6px;
     padding: 0 2px 6px;
   }
+  .sizes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sizes .btn[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
   .row.open {
     background: var(--hi-soft);
     border-radius: var(--radius);
@@ -185,6 +214,19 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 16px 0 0;
+  }
+  .ar {
+    margin-top: 14px;
+  }
+  .nm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+    margin: 14px 0;
+  }
+  .nm label {
+    flex: 1 1 200px;
   }
   .more .btn,
   .foot .btn {

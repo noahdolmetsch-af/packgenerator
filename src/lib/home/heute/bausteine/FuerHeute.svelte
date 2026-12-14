@@ -3,7 +3,7 @@
   // (it also holds the line «Draussen / Meditation»). It replaces the sentence of the old block TagesSatzZeile (order 50).
   export const slot = 'gruss';
   export const order = 5;
-  export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
+  export const show = (h) => h.ready && !h.emptyDevice;
 </script>
 
 <script>

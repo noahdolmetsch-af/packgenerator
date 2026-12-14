@@ -4,7 +4,7 @@
   // brings it back. Order 0: before «Frage des Moments» (1) and «Letzte Aktivität» (2).
   export const slot = 'gruss';
   export const order = 0;
-  export const show = (h) => h.ready && !h.editing && !h.emptyDevice;
+  export const show = (h) => h.ready && !h.emptyDevice;
 </script>
 
 <script>

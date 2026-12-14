@@ -55,7 +55,7 @@ A new tile of the wall: `kacheln/<Name>.svelte` with `export const id = 'name'` 
 | `TourKarte.svelte` | the trip card (countdown, boxes, packed bar, steps, the main button) |
 | `JetztKarte.svelte` | «Up now» with «Good to know», «Choose rows» (the rows themselves are made in `Home.svelte`, `allImportant`) |
 | `Kacheln.svelte` | what each tile of the wall shows |
-| `AnpassenLeiste.svelte`, `Ende.svelte` | the bar while customising; the end of Heute (name, switches, stops, all areas, online line) |
+| `Ende.svelte` | the end of Heute (stops, all areas, «Arrange Today», online line); the old customise mode with its bar is gone, its parts live in the window `../HeuteListe.svelte` |
 | `Bausteine.svelte` | draws the blocks of one place; `tests/heute-bausteine.test.js` guards the form |
 
 Rule: no visible change by moving. Before and after a split, the same states of Heute (morning, noon, evening, night, English, no trip, trip

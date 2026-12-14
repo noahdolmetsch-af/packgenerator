@@ -1,14 +1,14 @@
 // Bereich: Heute
 // «Kachel-Wand» (Noah 11.10.2026, Trello nLi5yNmS «1-5 a», mockups #startseite-kacheln A–D):
 // Today is a wall of small tiles in four sizes, 8 columns on a computer and 4 on a phone, starting with
-// the ready wall; «Customise the start page» (a long press on a phone) moves, resizes and removes tiles,
+// the ready wall; «Arrange Today» (a long press on a phone) moves, resizes and hides tiles,
 // «Reset» brings the ready wall back; «+» adds any tile from the catalog; one series over everything
 // with milestones; «Data and backup» lives under Me. The tiles come from the app source (tiles.js).
 // Fictional data only (test_data_gtp_), the clock on Friday 9 October 2026 (Europe/Zurich), Open-Meteo
 // mocked; SHOTS=<folder> saves screenshots.
 import { test, expect } from './clock.js';
 import { D0, openHome, atHour, homeFixture } from './home0460-fixture.js';
-import { HN4, withWall } from './wall-fixture.js';
+import { withWall } from './wall-fixture.js';
 import { openFolds } from './settle.js';
 import { READY, TILE, TILES, VALUE_TILES, isNew, tripUp } from '../../src/lib/home/tiles.js';
 import { inAreas } from '../../src/lib/home/sections.js';
@@ -30,17 +30,19 @@ async function shot(page, info, name) {
 // «Heute abhaken» stands under the chips, outside the wall, while not customising (Noah 23.11.2026 «1a», changed on purpose): it counts as the first tile
 // «Favoriten» (Noah 27.11.2026 «1-5a»): the tile with the cards stands first, above the habits and outside the wall as well
 const ids = (page) => page.locator('[data-pins-top], [data-haken-top], .wall [data-tile]').evaluateAll((els) => els.map((e) => (e.hasAttribute('data-pins-top') ? 'pins' : (e.dataset.tile ?? 'haken'))));
-const wallStored = (page) =>
+const stored = (page, key) =>
   page.evaluate(
-    () =>
+    (key) =>
       new Promise((ok) => {
         const r = indexedDB.open('pack-generator');
         r.onsuccess = () => {
-          const q = r.result.transaction('settings').objectStore('settings').get('homeWall');
+          const q = r.result.transaction('settings').objectStore('settings').get(key);
           q.onsuccess = () => (r.result.close(), ok(q.result?.value ?? null));
         };
       }),
+    key,
   );
+const wallStored = (page) => stored(page, 'homeWall');
 
 test('the ready wall: every tile in its place and size, 8 columns on a computer, 4 on a phone, plus at the end', async ({ page, context }, info) => {
   const errors = [];
@@ -74,71 +76,81 @@ test('the ready wall: every tile in its place and size, 8 columns on a computer,
   expect(errors).toEqual([]);
 });
 
-test('customise: take away, resize, move, kept after a reload; Reset brings the ready wall back', async ({ page, context }, info) => {
+// «Heute frei anordnen» (Noah 14.12.2026 «1-5a»): the window «Arrange Today» (end of Heute, or a long press on a tile) replaced the old customise mode
+const openArrange = async (page) => {
+  const b = page.locator('[data-heute-ordnen]');
+  await b.scrollIntoViewIfNeeded();
+  await b.click();
+  const dlg = page.locator('dialog[data-heute-liste]');
+  await expect(dlg).toBeVisible();
+  return dlg;
+};
+const orderStored = (page) => stored(page, 'homeOrder');
+
+test('arrange: take away, resize, move, kept after a reload; «Order as at the start» brings the hidden tile back', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // «Heute neu» A (0.165.0): a device with the longer HN4 wall (12 months, New in the app); Reset brings the new ready wall
+  // «Heute neu» A (0.165.0): a device with the longer HN4 wall (12 months, New in the app)
   const T = await openHome(page, context, info, { data: withWall(homeFixture()) });
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  await expect(page.getByRole('region', { name: T('Customise the start page') })).toBeVisible();
-  // the tiles' own buttons rest meanwhile
-  await expect(page.locator('.wall [data-tile="fn:weigh"] .body')).toHaveAttribute('inert', '');
+  const dlg = await openArrange(page);
 
-  // × takes the 12 months away
-  await page.getByRole('button', { name: T('Take {name} off the start page', { name: T('Last 12 months') }) }).click();
-  await expect(page.locator('.wall [data-tile="year"]')).toHaveCount(0);
-  // a tap on «New in the app»: small, then one place earlier
-  await page.getByRole('button', { name: T('{name}: move or change the size', { name: T('New in the app') }) }).click();
-  const tools = page.locator('[data-tools="news"]');
-  await tools.getByRole('button', { name: T('Small|tile') }).click();
-  await expect(page.locator('.wall [data-tile="news"]')).toHaveAttribute('data-size', 's');
-  const before = (await ids(page)).indexOf('news');
-  await tools.getByRole('button', { name: T('One place earlier') }).click();
-  await expect.poll(async () => (await ids(page)).indexOf('news')).toBe(before - 1);
+  // the tiles that are parts now (the 12 months and «New in the app» stand under «More» and wait hidden after the first change)
+  const tiles = await dlg.locator('[data-hl-list] > li[data-hl-row^="t:"]').evaluateAll((els) => els.map((e) => ({ id: e.dataset.hlRow.slice(2), sized: e.hasAttribute('data-hl-sized') })));
+  const sized = tiles.find((x) => x.sized && !['haken', 'pins'].includes(x.id)).id;
+  const gone = tiles.find((x) => x.id !== sized && !['haken', 'pins'].includes(x.id)).id;
+  // the eye takes a tile away
+  await expect(page.locator(`.wall [data-tile="${gone}"]`)).toHaveCount(1);
+  await dlg.locator(`[data-hl-row="t:${gone}"] [data-hl-hide]`).click();
+  await expect(page.locator(`.wall [data-tile="${gone}"]`)).toHaveCount(0);
+  // a tap on a tile with sizes: another size, then one place earlier
+  const row = dlg.locator(`[data-hl-row="t:${sized}"]`);
+  await row.locator('.name').click();
+  const buttons = row.locator('[data-hl-size]');
+  const other = await buttons.evaluateAll((els) => els.find((e) => e.getAttribute('aria-pressed') !== 'true').dataset.hlSize);
+  await row.locator(`[data-hl-size="${other}"]`).click();
+  await expect(page.locator(`.wall [data-tile="${sized}"]`)).toHaveAttribute('data-size', other);
+  const place = () => dlg.locator('[data-hl-list] > li[data-hl-row]').evaluateAll((els, id) => els.findIndex((e) => e.dataset.hlRow === id), `t:${sized}`);
+  const before = await place();
+  expect(before).toBeGreaterThan(0);
+  await row.locator('[data-hl-up]').click();
+  await expect.poll(place).toBe(before - 1);
   await shot(page, info, 'B-Anpassen');
-  await page.getByRole('button', { name: T('Done|customise') }).click();
-  await expect(page.getByRole('region', { name: T('Customise the start page') })).toHaveCount(0);
+  await dlg.getByRole('button', { name: T('Done') }).click();
 
   // stored (it goes into every backup) and kept after a reload
-  const stored = await wallStored(page);
-  expect(stored.tiles.find((x) => x.id === 'news').size).toBe('s');
-  expect(stored.tiles.some((x) => x.id === 'year')).toBe(false);
+  const wall = await wallStored(page);
+  expect(wall.tiles.find((x) => x.id === sized).size).toBe(other);
+  expect((await orderStored(page)).hidden).toContain(`t:${gone}`);
   await page.reload();
-  await expect(page.locator('.wall [data-tile="news"]')).toHaveAttribute('data-size', 's');
-  await expect(page.locator('.wall [data-tile="year"]')).toHaveCount(0);
+  await expect(page.locator(`.wall [data-tile="${sized}"]`)).toHaveAttribute('data-size', other);
+  await expect(page.locator(`.wall [data-tile="${gone}"]`)).toHaveCount(0);
 
-  // Reset: the ready wall again
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  await page.getByRole('button', { name: T('Reset') }).click();
-  // while customising the stored order shows (the trip card moves up again after «Done», 4b)
-  await expect.poll(() => ids(page)).toEqual(READY.map((x) => x.id));
-  await page.getByRole('button', { name: T('Done|customise') }).click();
-  await expect.poll(() => ids(page)).toEqual(SHOWN.map((x) => x.id));
+  // «Order as at the start»: the ready order again (the sizes stay)
+  const again = await openArrange(page);
+  await again.getByRole('button', { name: T('Order as at the start') }).click();
+  await expect.poll(() => orderStored(page)).toBe(null);
+  await again.getByRole('button', { name: T('Done') }).click();
+  await expect(page.locator(`.wall [data-tile="${gone}"]`)).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
-test('drag a tile by its handle onto another place', async ({ page, context }, info) => {
-  test.skip(info.project.name === 'phone', 'the handle is dragged with the mouse here; the phone uses the same pointer events');
+test('move a tile up in the window onto another place', async ({ page, context }, info) => {
   // «Heute neu» A (0.165.0): series and milestones left the ready wall; a device with the HN4 wall
   const T = await openHome(page, context, info, { data: withWall(homeFixture()) });
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  // v0.155.0: meditation stands first now (HN4); «Milestones», two places after the series, is dragged up instead
-  const grip = page.getByRole('button', { name: T('Drag {name}', { name: T(TILE.milestones.label) }), exact: true });
-  // v0.101.0: «Customise» sits at the top now; bring the two tiles into the screen before dragging
-  await page.locator('.wall [data-tile="series"]').scrollIntoViewIfNeeded();
-  await grip.scrollIntoViewIfNeeded();
-  const target = await page.locator('.wall [data-tile="series"]').boundingBox();
-  const g = await grip.boundingBox();
-  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
-  await page.mouse.up();
-  // while customising the wall shows the stored order (the trip card moves up only outside of it, 4b)
-  await expect.poll(async () => (await ids(page)).indexOf('milestones')).toBeLessThan(HN4().findIndex((x) => x.id === 'series') + 1);
-  await expect.poll(async () => (await wallStored(page))?.tiles.findIndex((x) => x.id === 'milestones')).toBe((await ids(page)).indexOf('milestones'));
+  const dlg = await openArrange(page);
+  // a visible tile is moved up as far as it goes (two places at most)
+  const first = await dlg.locator('[data-hl-list] > li[data-hl-row^="t:"]').evaluateAll((els) => els.map((e) => e.dataset.hlRow.slice(2)).filter((x) => !['haken', 'pins'].includes(x)));
+  const id = first[2];
+  const up = dlg.locator(`[data-hl-row="t:${id}"] [data-hl-up]`);
+  const start = (await ids(page)).indexOf(id);
+  await up.click();
+  await up.click();
+  await expect.poll(async () => (await ids(page)).indexOf(id)).toBeLessThan(start);
+  await expect.poll(async () => (await orderStored(page))?.order.indexOf(`t:${id}`)).toBeGreaterThanOrEqual(0);
+  expect(T).toBeTruthy();
 });
 
-test('a long press on a tile opens customising on a phone', async ({ page, context }, info) => {
+test('a long press on a tile opens «Arrange Today» on a phone', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone', 'a long press is a finger thing');
   const T = await openHome(page, context, info);
   // «Favoriten» stands on top outside the wall now (Noah 27.11.2026 «1-5a»): the long press is tried on the first heading of the wall
@@ -148,7 +160,8 @@ test('a long press on a tile opens customising on a phone', async ({ page, conte
   await tile.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: b.x + 10, clientY: b.y + 10, isPrimary: true, button: 0 });
   await page.waitForTimeout(800);
   await tile.dispatchEvent('pointerup', { pointerType: 'touch', clientX: b.x + 10, clientY: b.y + 10, isPrimary: true, button: 0 });
-  await expect(page.getByRole('region', { name: T('Customise the start page') })).toBeVisible();
+  await expect(page.locator('dialog[data-heute-liste]')).toBeVisible();
+  expect(T).toBeTruthy();
   expect(new URL(page.url()).hash).toMatch(/^(#\/?)?$/); // the long press did not open the note
 });
 
@@ -194,10 +207,10 @@ test('one series over everything with the next milestone, a rest week, all miles
   await expect(tile).toHaveAttribute('data-series', '3');
   await expect(tile).toContainText(T('Next: {n} weeks (still {k})', { n: 4, k: 1 }));
   // large: the rest week button; a rest week keeps the series
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  await page.getByRole('button', { name: T('{name}: move or change the size', { name: T('Series and milestones') }) }).click();
-  await page.locator('[data-tools="series"]').getByRole('button', { name: T('Large|tile') }).click();
-  await page.getByRole('button', { name: T('Done|customise') }).click();
+  const dlg = await openArrange(page);
+  await dlg.locator('[data-hl-row="t:series"] .name').click();
+  await dlg.locator('[data-hl-row="t:series"] [data-hl-size="l"]').click();
+  await dlg.getByRole('button', { name: T('Done') }).click();
   await tile.getByRole('button', { name: T('This week: rest week') }).click();
   await expect(tile.getByRole('button', { name: T('Rest week ✓') })).toHaveAttribute('aria-pressed', 'true');
   await expect(tile).toHaveAttribute('data-series', '3');

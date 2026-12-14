@@ -3,7 +3,7 @@
   // stands, and only when something urgent waits (no backup, changes not sent); it leads to Ich. Never counted as «things up today».
   export const slot = 'gruss';
   export const order = 45;
-  export const show = (h) => h.ready && !h.editing && !!h.appWait;
+  export const show = (h) => h.ready && !!h.appWait;
 </script>
 
 <script>
