@@ -1,6 +1,6 @@
 # Heute frei anordnen
 
-PR folgt · 14.12.2026 · Auftrag: Noah «1-5a» (Thread «Heute frei anordnen und aufräumen»)
+Paket 1 von 3 · 14.12.2026 · Auftrag: Noah «1-5a» (Thread «Heute frei anordnen und aufräumen»)
 
 ## Was ist neu
 - Am Ende von Heute steht der Knopf **«Heute anpassen»**. Das Fenster zeigt alles, was unter dem Gruss steht (Blöcke und Kacheln zusammen), in der Reihenfolge von Heute. Jede Zeile hat ▲ ▼, ein Auge zum Ausblenden und beim Antippen «Ganz nach oben» und «Ganz nach unten».
