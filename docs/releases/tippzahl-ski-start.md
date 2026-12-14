@@ -12,3 +12,7 @@ PR 2389 · 14.12.2026 · Auftrag: Reparatur mit Vorrang (Koordinator 14.12. 16:3
 ## Selbst entschieden
 - Die Alternative «`#/ski/start` wieder in `TAP_GAPS` oder in `TAP_GAPS_BY_DATA`» ist verworfen: die Liste darf nur kürzer werden (`tests/tippzahl.test.js`).
 - Selbsterklärend-Prüfung: gleiche Zeile, gleicher Text, nichts überladen, nichts schlechter.
+
+## Dazu: Test «Kursblick Ideen» wartet auf den Zustand (zweiter Teil derselben Reparatur)
+- `tests/e2e/kursblick.spec.js`: Die Zeile «Das Beispielkonto zeigt NVDA» prüfte den Text der Depot-Karte. Dort steht «NVDA» nur im Satz «Gerade kein Preis für NVDA, URA», solange der Kurs fehlt; mit Kurs steht die Position in der Karte «Positionen». Der Test war deshalb je nach Tempo grün oder rot (CI, PR 2388: beide Versuche rot; lokal wechselnd). Jetzt prüft er die Positionszeile `[data-position="NVDA"]` in `[data-positionen]`: gleich streng, unabhängig davon, wann der Kurs kommt. Lokal 5 von 5 grün (zwei Läufe mit 1 und 3 Wiederholungen).
+- `docs/wackelliste.md`: neue Zeile für kursblick («stabil») und für `rundgang-staerken.spec.js:15` («beobachten»: in CI einmal rot, Wiederholung grün, lokal nicht nachzustellen).
