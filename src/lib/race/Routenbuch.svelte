@@ -13,6 +13,7 @@
   import { openLabel } from './route-lib.js';
   import RoutenbuchEdge from './RoutenbuchEdge.svelte';
   import BookImport from './book/BookImport.svelte';
+  import BookBuild from './book/BookBuild.svelte';
   import StarButton from '../orte/StarButton.svelte';
   import StarEdit from '../orte/StarEdit.svelte';
   import { starsQuery } from '../orte/starstore.js';
@@ -67,8 +68,15 @@
 </script>
 
 {#snippet bookFile()}
+  {#if total}
+    <section class="rc-box rc-soft" data-bk-make-box>
+      <h2 class="rc-h2">{t('Make the route book|buch')}</h2>
+      <p class="rc-text">{t('One tap makes the book of this race from its route: height, climbs and time plan at once, then the places along the way from OpenStreetMap, part by part. It stays on this device and works without internet afterwards.|buch')}</p>
+      <BookBuild {ctx} />
+    </section>
+  {/if}
   <section class="rc-box rc-soft" data-bk-offer>
-    <h2 class="rc-h2">{t('The finished book|buch')}</h2>
+    <h2 class="rc-h2">{total ? t('Or a finished book file|buch') : t('The finished book|buch')}</h2>
     <p class="rc-text">{t('Have a finished route book as a file? Choose it once. The book then opens as a page of its own, with the distance, climb and opening hours of every place. It stays on this device.|buch')}</p>
     <BookImport {id} />
   </section>
