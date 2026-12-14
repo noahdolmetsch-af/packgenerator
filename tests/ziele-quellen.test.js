@@ -80,6 +80,11 @@ describe('the items', () => {
     expect(by('weekhours')).toMatchObject({ state: 'behind', have: 382, of: 900 });
     expect(by('weekhours').gas.vars.gap).toBe(173);
   });
+  it('the units line of the plan carries the shared «x of y planned sessions» of the week (Noah «a» 14.12.2026), not its own count', () => {
+    const share = { done: 5, of: 11, extra: 4 };
+    const item = itemsOf({ ...full, plan: { ...full.plan, week: { ...full.plan.week, share } } }).find((i) => i.id === 'plan');
+    expect(item.line.vars.share).toEqual(share);
+  });
   it('the plan of the week is a little behind below 85 % of what it held until today', () => {
     expect(by('plan').state).toBe('behind'); // 300 of 500
     expect(itemsOf({ ...full, plan: { ...full.plan, week: { ...full.plan.week, doneMins: 460 } } }).find((i) => i.id === 'plan').state).toBe('ok');

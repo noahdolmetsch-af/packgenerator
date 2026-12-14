@@ -3,6 +3,7 @@ import { t, tn, locale } from '../i18n.svelte.js';
 import { KIND_NAMES as TRAIN_KINDS, isoWeek } from '../training.js';
 import { awayName } from '../woche/away.js';
 import { planShare } from '../training/wochenzahlen.js';
+import { statParts } from '../ui/stat.js';
 import { HOLIDAY_NAMES, SEASON_TITLES } from './kalender.js';
 
 const TOUR_TITLES = { pack: 'Packing list: {trip}', wx: 'Check the weather: {trip}', bike: 'Bike check: {trip}' };
@@ -62,6 +63,13 @@ export function reviewLine(r) {
   if (r.rides) parts.push(r.mins ? `${r.km} km · ${dur(r.mins)}` : `${r.km} km`);
   if (r.todos) parts.push(r.todos === 1 ? t('1 to-do done') : t('{n} to-dos done', { n: r.todos }));
   return parts.length ? t('Last week: {list}', { list: parts.join(' · ') }) : '';
+}
+
+/** The share as a big number and its words, for a stat tile: «5» + «of 11 planned sessions done + 4 more»; without a plan «4» + «sessions done». */
+export function shareStat(s) {
+  if (!s) return ['', ''];
+  if (s.of) return statParts(`${s.done} ${t('of {n} planned sessions done|week', { n: s.of })}${s.extra ? ` ${t('+ {n} more', { n: s.extra })}` : ''}`);
+  return statParts(tn(s.extra, '{n} session done|week', '{n} sessions done|week'));
 }
 
 /** «5 of 11 planned sessions + 4 more» (Noah «a» 14.12.2026): the share of the plan that is done, said the same way on every page (training/wochenzahlen.js `planShare`). */

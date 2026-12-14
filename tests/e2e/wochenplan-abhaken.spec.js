@@ -58,7 +58,7 @@ const counts = async (page) => ({
   total: await countMain(page),
   quiet: (await unitRows(page).count()) - (await mainRows(page).count()),
 });
-const ticked = (a, b) => fill('Ticked off {a} of {b} units', { a, b });
+const ticked = (a, b) => fill('{done} of {planned} planned sessions', { done: a, planned: b }); // «x von y geplanten Einheiten» (Noah «a» 14.12.2026)
 
 test('Wochenplan: tick a unit, progress follows, the tick stays after a reload and by the stable unit', async ({ page, context }, info) => {
   const errors = await open(page, context);

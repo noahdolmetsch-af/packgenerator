@@ -33,7 +33,7 @@
   import { weekClose, closeWithShare, moveItems, isSunday } from '../lib/woche/abschluss.js';
   import WeekDreams from '../lib/dreams/WeekDreams.svelte'; // Paket N idea 5: dreams and race deadlines of the week
   import { weekQuery, putWeek, BROWSE_WEEKS } from '../lib/woche/load.js';
-  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, lastWeekLine, hintText } from '../lib/woche/words.js';
+  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, lastWeekLine, hintText, shareStat } from '../lib/woche/words.js';
   import { ITEMS_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, SUGG_SOURCES, TRAIN_NOTE, KINDS, KIND_NAMES, buildWeek, loadHints, cleanItem, pruneItems, skipFor, planMonday, dotsOf, takeSuggestion } from '../lib/woche.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { db } from '../lib/db.js';
@@ -229,7 +229,7 @@
       trips: statParts(tn(u.trips, '{n} trip|week', '{n} trips|week')),
       // the done units are the shared Erledigt of the week; the ones still open are the sessions and dates of the week that are not done yet
       // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the done units against the planned ones (one place, wochenzahlen.js), what was done beyond the plan stands behind it
-      units: wkShare ? (wkShare.of ? statParts(`${wkShare.done} ${t('of {n} planned sessions done|week', { n: wkShare.of })}${wkShare.extra ? ` ${t('+ {n} more', { n: wkShare.extra })}` : ''}`) : statParts(tn(wkShare.extra, '{n} session done|week', '{n} sessions done|week'))) : ['', ''],
+      units: shareStat(wkShare),
       dates: statParts(tn(u.dates, '{n} date', '{n} dates')),
       todos: statParts(tn(u.todos, '{n} to-do', '{n} to-dos')),
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),

@@ -77,13 +77,13 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   read.woche = await textOf(page, '[data-week-units]', /Einheiten? erledigt/);
   await page.goto('./#/flow/training');
   await settle(page);
-  read.trainingAlles = await textOf(page, 'main', /Abgehakt \d+ von \d+ Einheiten/);
+  read.trainingAlles = await textOf(page, 'main', /\d+ von \d+ geplanten Einheiten/);
   await page.goto('./#/flow/wochenplan');
   await settle(page);
   read.wochenplan = await textOf(page, 'main', /Plan: \d+ (?:h|min)(?: \d\d)? von/);
   await page.goto('./#/flow/ziele');
   await settle(page);
-  read.ziele = await textOf(page, 'main', /Einheiten des Plans abgehakt/);
+  read.ziele = await textOf(page, 'main', /\d+ von \d+ geplanten Einheiten/);
   await page.goto('./#/auswerten/woche');
   await settle(page);
   await expect(page.locator('[data-woche-report] .kpis li b.num').first()).toBeVisible();
@@ -108,12 +108,12 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+ h(?: \d\d)?|\d+ min)/));
   const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+ h(?: \d\d)?|\d+ min)/));
   const trErledigt = minsOf(m(read.trainingAlles, /Erledigt (\d+ h(?: \d\d)?|\d+ min)/));
-  const trAbgehakt = [Number(m(read.trainingAlles, /Abgehakt (\d+) von \d+ Einheiten/) ?? NaN), Number(m(read.trainingAlles, /Abgehakt \d+ von (\d+) Einheiten/) ?? NaN)];
+  const trAbgehakt = [Number(m(read.trainingAlles, /(\d+) von \d+ geplanten Einheiten/) ?? NaN), Number(m(read.trainingAlles, /\d+ von (\d+) geplanten Einheiten/) ?? NaN)];
   const trFehlt = minsOf(m(read.trainingAlles, /Dir fehlen noch (\d+ h(?: \d\d)?|\d+ min)/));
   const wpPlan = minsOf(m(read.wochenplan, /Plan: (\d+ h(?: \d\d)?|\d+ min) von/));
   const wpZiel = minsOf(m(read.wochenplan, /Plan: .+? von (\d+ h(?: \d\d)?|\d+ min)/));
   const zlFehlt = minsOf(m(read.ziele, /Noch (\d+ h(?: \d\d)?|\d+ min) bis Sonntag/));
-  const zlAbgehakt = [Number(m(read.ziele, /(\d+) von \d+ Einheiten des Plans abgehakt/) ?? NaN), Number(m(read.ziele, /\d+ von (\d+) Einheiten des Plans abgehakt/) ?? NaN)];
+  const zlAbgehakt = [Number(m(read.ziele, /(\d+) von \d+ geplanten Einheiten/) ?? NaN), Number(m(read.ziele, /\d+ von (\d+) geplanten Einheiten/) ?? NaN)];
   const [auH, auU] = read.auswerten.split(' | ');
   const auMins = minsOf(auH);
   const auUnits = Number(auU);
@@ -139,8 +139,8 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   same('geplant-wochenplan', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Wochenplan «Plan: … von …»': wpPlan });
   same('geplant-woche', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Woche (#/week) «Plan:»': wochePlanMins });
   same('ziel-wochenplan', 'Ziel der Woche (Stunden)', { 'Training «Ziel»': trZiel, 'Wochenplan «… von 15 h»': wpZiel });
-  // Einheiten des Plans zum Abhaken: Training «Abgehakt a von b» gegen Ziele «a von b Einheiten des Plans abgehakt»
-  same('plan-einheiten-ziele', 'Einheiten des Plans (abgehakt, im Plan)', { 'Training «Abgehakt a von b»': trAbgehakt.join(' von '), 'Ziele «a von b … des Plans»': zlAbgehakt.join(' von ') });
+  // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): Training und Ziele sagen dasselbe wie Woche und Kopf
+  same('plan-einheiten-ziele', 'Einheiten des Plans (abgehakt, im Plan)', { 'Training «a von b geplanten Einheiten»': trAbgehakt.join(' von '), 'Ziele «a von b geplanten Einheiten»': zlAbgehakt.join(' von ') });
   expect(errors).toEqual([]);
 });
 
