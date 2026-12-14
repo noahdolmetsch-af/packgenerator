@@ -16,6 +16,7 @@
   import { localDay } from '../lib/localday.js';
   import { dayShort } from '../lib/flow/words.js';
   import { supported, permission, syncNow, off, testNow, cronUrl } from '../lib/push/client.js';
+  import ErinnerungenReiter from '../lib/ich/ErinnerungenReiter.svelte'; // «Erinnerungen an einem Ort»: In der App · Aufs Handy · Hinweise · Termine
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import EveOffer from '../lib/remindlearn/EveOffer.svelte';
   import { remindOf, withAt } from '../lib/abfragen/erinnerung.js';
@@ -133,6 +134,7 @@
 
 <div class="ich-page pushpage" data-push-page>
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} title={t('Reminders on the phone')} sub={t('The app sends you reminders on the phone, also when it is closed. Nothing comes until you switch on «On the phone»; then you choose what should come.')} />
+  <ErinnerungenReiter view="phone" />
 
   <section class="card ps-card" aria-label={t('Reminders on the phone')}>
     <div class="ps-row ps-main">

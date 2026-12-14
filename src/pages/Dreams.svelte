@@ -1,5 +1,6 @@
 <script>
   import KlappZeile from '../lib/ui/KlappZeile.svelte';
+  import AnEinemOrt from '../lib/ideen/AnEinemOrt.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «1a 2b 3a und b»): Touren › Träume (#/trips/dreams).
    * - #32 your dream tours as a list (order with arrows and drag); one tap «Plan the tour» makes a trip draft.
@@ -15,7 +16,7 @@
   import Help from '../lib/ui/Help.svelte';
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import { db } from '../lib/db.js';
-  import { DREAMS_KEY, MONTHS, linkKind, storeOf, newDream, dreamList, moveDream, monthsOf, seasonText, yearBand, nextWindow, suggestStart, kindName, addKind, renameKind, deleteKind, plannableRaces, raceDays, raceEvent, deadlines, daysUntil, WEEK_HIDE_KEY } from '../lib/dreams.js';
+  import { DREAMS_KEY, MONTHS, linkKind, storeOf, newDream, dreamList, moveDream, monthsOf, seasonText, yearBand, nextWindow, suggestStart, kindName, addKind, renameKind, deleteKind, plannableRaces, raceDays, raceEvent, deadlines, daysUntil, WEEK_HIDE_KEY, sameWords } from '../lib/dreams.js';
   import { RIG_KEY } from '../lib/inspiration.js';
   import { newTrip, toggleSet } from '../lib/trips.js';
   import { sortBikes } from '../lib/bikes.js';
@@ -126,6 +127,8 @@
     await save({ dreams: cur.dreams.filter((x) => x.id !== id) });
   };
   async function ideaDream({ title: name, months }) {
+    // the same idea a second time makes no second dream (it sat twice before); the dream that is there is named instead
+    if (store.dreams.some((x) => sameWords(x.title, name))) { done = t('«{name}» is already one of your dreams.', { name }); return; }
     const d = { ...newDream({ title: name }, { id: `dream-${Date.now().toString(36)}`, kinds }), months: [...months] };
     await save({ dreams: [d, ...store.dreams] });
     done = t('«{name}» added as a dream. Tap it to change the months.', { name: d.title });
@@ -400,6 +403,8 @@
     <label class="ck wk"><input type="checkbox" checked={!weekHidden} disabled={!$weekHideQ} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
   </section>
 
+  <!-- Vorschlag 3 (Noah «2b» 13.12.2026): the dreams of the compass and the travel wishes count too, in the one list -->
+  <AnEinemOrt word="dreams" />
   <!-- the sentence about the page and «So geht's» stand at the page end (Content first) -->
   <p class="dr-intro">{t('Tours you dream of. The app tells you when they fit.')}</p>
   <AreaIntro place="dreams" />

@@ -48,7 +48,7 @@ test('own page: the sentence about sleep and battery, the resting pulse note, wh
   await expect(page.getByRole('heading', { level: 1, name: T('Insights') })).toBeVisible();
   const sec = page.locator('[data-section="insights"]');
   const ins = sec.locator('[data-insight="sleep-battery"]');
-  await expect(ins).toContainText(T('On days with {x}, {y} was {hi} on average, otherwise {lo}.', { x: T('more than {v} h of sleep', { v: '7' }), y: T('your battery|insight'), hi: '8', lo: '5' }));
+  await expect(ins).toContainText(T('On days with {x}, {y} was {hi} on average, otherwise {lo}.', { x: T('more than {v} of sleep', { v: '7 h' }), y: T('your battery|insight'), hi: '8', lo: '5' }));
   await expect(ins.locator('[data-sure="sure"]')).toContainText(T('Sure'));
   await expect(sec.locator('[data-insights-how]')).toBeVisible();
   await expect(sec.locator('[data-rhr-high]')).toContainText('62, 62, 62');
@@ -151,7 +151,7 @@ test('levers, a picture with and without, soon visible, a try with an end, the r
   // the try is there in «Experiment mit Ende», with its question
   await first.locator('[data-try-running] a').click();
   await expect(page).toHaveURL(/#\/me\/ruhig\/versuche/);
-  await expect(page.locator('body')).toContainText(T('What changes with «{x}»: {y}?', { x: T('more than {v} h of sleep', { v: '7' }), y: T('Battery|lever') }));
+  await expect(page.locator('body')).toContainText(T('What changes with «{x}»: {y}?', { x: T('more than {v} of sleep', { v: '7 h' }), y: T('Battery|lever') }));
   await page.goBack();
   await expect(page.locator('[data-levers]')).toBeVisible();
   // the list is tappable too, the long list of pairs without days is behind a fold, with a headline

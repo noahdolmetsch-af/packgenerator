@@ -45,8 +45,10 @@ describe('push switches', () => {
     expect(p.on).toBe(false);
     expect(Object.values(p.kinds).every((v) => v === false)).toBe(true);
     // the one exception (Noah 05.11.2026 «3a»): once push is on, the morning fog line is on unless switched off
-    expect(Object.entries(pushOf({ on: true, kinds: {} }).kinds).filter(([, v]) => v).map(([k]) => k)).toEqual(['fog']);
-    expect(anyOn(pushOf({ on: true, kinds: { fog: false } }))).toBe(false);
+    // and since Noah 13.12.2026 («Neue Bestwerte», from the start) the two kinds of the personal bests
+    expect(Object.entries(pushOf({ on: true, kinds: {} }).kinds).filter(([, v]) => v).map(([k]) => k)).toEqual(['fog', 'best', 'bestweek']);
+    expect(anyOn(pushOf({ on: true, kinds: { fog: false } }))).toBe(true);
+    expect(anyOn(pushOf({ on: true, kinds: { fog: false, best: false, bestweek: false } }))).toBe(false);
     expect(anyOn(pushOf({ on: true, kinds: { eve: true } }))).toBe(true);
     expect(buildList(base({ settings: { push: { on: false, kinds: allOn.kinds } }, trips: [trip('a', '2026-10-23')] })).items).toEqual([]);
   });
@@ -64,10 +66,10 @@ describe('push switches', () => {
 });
 
 describe('the evening before and the tour-day weather (3a, Eigene Werte 3a 4b)', () => {
-  it('the evening before at 19:00, or at the own time; only planned trips in the next 14 days', () => {
+  it('the evening before at 20:00, or at the own time; only planned trips in the next 14 days', () => {
     const trips = [trip('a', '2026-10-23'), trip('b', '2026-11-20'), trip('c', '2026-10-22', { status: 'done' }), trip('d', '2026-10-24', { skipped: true })];
     const l = buildList(base({ trips }));
-    expect(l.items.filter((i) => i.key.startsWith('eve:'))).toEqual([expect.objectContaining({ key: 'eve:a:2026-10-23', at: atMs('2026-10-22', '19:00'), url: '#/trip/a/packed' })]);
+    expect(l.items.filter((i) => i.key.startsWith('eve:'))).toEqual([expect.objectContaining({ key: 'eve:a:2026-10-23', at: atMs('2026-10-22', '20:00'), url: '#/pack?abend=a' })]);
     const own = buildList(base({ trips, settings: { push: allOn, ownValues: { eveRemindAt: 20 * 60 + 30 } } }));
     expect(own.items.find((i) => i.key.startsWith('eve:')).at).toBe(atMs('2026-10-22', '20:30'));
   });

@@ -24,6 +24,7 @@ import { weekSources } from '../weeksources.js';
 import { readLite } from '../actlite.js';
 import { normAct } from '../flow.js';
 import { shiftDay, planOf, plannerSessions, mondayOf, PLAN_KEY } from '../training.js';
+import { groupOfUnit, groupOfSession, sumGroups } from './mix.js';
 
 /** What the shared week calculation reads: the activities, the Aktiv list and ticks, the rides, usual durations and Fitbit days. Read once, the weeks only pick from it. */
 export async function loadWeekData(db, today) {
@@ -74,6 +75,19 @@ export function geplantWeek(data, monday, today) {
   return planWeekNumbers({ units: wp?.wk.units ?? [], released: wp?.log.released ?? [], sessions: data.sessions, team: wp?.wk.team ?? [], monday });
 }
 
+/**
+ * «x von y geplanten Einheiten» (Noah «a» 14.12.2026, Zahlen-Abgleich vom 13.12.): how much of the plan is done, said the same way on every page.
+ * `done` is Erledigt (`doneWeek().n`, everything of the week: ticks, watch, Strava), `planned` the units of Geplant (`planWeekNumbers().units`).
+ * → { done, of, extra }: `of` the planned units, `done` how many of them are done (never more than `of`), `extra` the units done beyond the plan
+ *   («+ 4 weitere», e.g. recordings of the watch without a plan). Without a plan (`of` 0) all done units are `extra`.
+ */
+export function planShare(done, planned) {
+  const n = Math.max(0, Math.round(Number(done) || 0));
+  const of = Math.max(0, Math.round(Number(planned) || 0));
+  const inPlan = Math.min(n, of);
+  return { done: inPlan, of, extra: n - inPlan };
+}
+
 /** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */
 const ONLY_TICK = ['plan', 'hand'];
 
@@ -111,8 +125,8 @@ export const sessionsOfWeek = (sessions = [], monday) => {
  * Geplant and Einheiten im Plan of one week.
  *   units: the units of the weekly plan (planWeek `wk.units`; empty without a weekly plan); released: the ids let go this week;
  *   sessions: the sessions of the plan (planOf, any source); team: the team dates of the week (planWeek `wk.team`, [{ mins }]).
- * → { mins, units, quietUnits, own, sessions, team } — mins: planned minutes; units: Einheiten im Plan; quietUnits: meditation and stretching units (own line);
- *   own / sessions / team: the minutes by their kind, for the line «davon …».
+ * → { mins, units, quietUnits, own, sessions, team, groups } — mins: planned minutes; units: Einheiten im Plan; quietUnits: meditation and stretching units (own line);
+ *   own / sessions / team: the minutes by their kind, for the line «davon …»; groups: the same minutes by kind of sport (training/mix.js, «Mein Mix»).
  */
 export function planWeekNumbers({ units = [], released = [], sessions = [], team = [], monday }) {
   const gone = new Set(released);
@@ -124,5 +138,6 @@ export function planWeekNumbers({ units = [], released = [], sessions = [], team
   const sessMins = sum(sess, (s) => s.mins);
   const teamMins = sum(team ?? [], (x) => x.mins);
   const quiet = live.filter((u) => QUIET.includes(u.type));
-  return { mins: own + sessMins + teamMins, units: live.length - quiet.length + sess.length, quietUnits: quiet.length, own, sessions: sessMins, team: teamMins };
+  const groups = sumGroups([...hours.map((u) => ({ group: groupOfUnit(u.type), mins: u.mins })), ...sess.map((s) => ({ group: groupOfSession(s), mins: s.mins })), ...(team ?? []).map((x) => ({ group: 'game', mins: x.mins }))]);
+  return { mins: own + sessMins + teamMins, units: live.length - quiet.length + sess.length, quietUnits: quiet.length, own, sessions: sessMins, team: teamMins, groups };
 }

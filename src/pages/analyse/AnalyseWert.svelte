@@ -441,7 +441,7 @@
           <div class="ch"><h2 id="wv-sig">{t('What stands out|signals')}</h2><small>{t('observation, no diagnosis|signals')}</small></div>
           {#if sig.band}
             <p class="sigband" data-sig-band>{t('Your range: {lo} to {hi}|signals', { lo: v(item, sig.band[0]), hi: `${v(item, sig.band[1])}${unitText(item) ? ` ${unitText(item)}` : ''}` })}</p>
-            <p class="hint">{t('The middle 80 % of your last 12 months.|signals')}</p>
+            <p class="hint">{t('The middle half of your last 12 months, like on Stand.|signals')}</p>
             {#if sig.runs.length}
               <ul class="runs">
                 {#each sig.runs as r (r.from)}
@@ -452,7 +452,7 @@
               <p class="hint" data-sig-none>{t('Nothing stands out: no 3 days in a row outside your range.|signals')}</p>
             {/if}
           {:else}
-            <p class="hint" data-sig-none>{t('Your range appears after 14 days with a value.|signals')}</p>
+            <p class="hint" data-sig-none>{t('Your range appears after 30 days with a value.|signals')}</p>
           {/if}
         </section>
       {/if}

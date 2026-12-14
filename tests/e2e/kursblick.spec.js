@@ -1234,11 +1234,11 @@ test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Inde
   expect(errors).toEqual([]);
 });
 
-test('Kursblick Meine Anlagen: vier Reiter, die alten Adressen zeigen dasselbe, Teile als zweite Auswahl', async ({ page, context }, info) => {
+test('Kursblick Meine Anlagen: Reiter, die alten Adressen zeigen dasselbe, Teile als zweite Auswahl', async ({ page, context }, info) => {
   const errors = await start(page, context);
   await page.goto('./#/kurse');
   const reiter = page.getByRole('group', { name: T('View') }).getByRole('button');
-  await expect(reiter).toHaveText([T('Today|kurs'), T('Gold'), T('My investments|kurs'), T('Sources|kurs')]);
+  await expect(reiter).toHaveText([T('Today|kurs'), T('Gold'), T('My investments|kurs'), T('Ideas|kurs'), T('Sources|kurs')]);
   await page.goto('./#/kurse/anlagen');
   await frame(page, '.kseg');
   await shot(page, info, 'kursblick-meine-anlagen');
@@ -1298,5 +1298,64 @@ test('Kursblick Wochenrückblick: die Woche in Zahlen für SMI, Welt-ETF, Gold, 
     await page.setViewportSize({ width: w, height: size.height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true); // the width follows the window a moment later
   }
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Ideen: Branchen mit Schnitt, eine Firma merken (Rückgängig), ins Beispielkonto nehmen (auch in Dollar), Ideen aus den Kursen', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1400 : 2600 });
+  await page.goto('./#/kurse');
+  const reiter = page.getByRole('group', { name: T('View') });
+  await reiter.getByRole('button', { name: T('Ideas|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse\/ideen$/);
+  const karte = page.locator('[data-ideen-branchen]');
+  await expect(karte.locator('[data-firma="NVDA"]')).toBeVisible();
+  await expect(karte.locator('[data-firma="2330.TW"]')).toBeVisible();
+  await expect(karte.locator('[data-branche-schnitt]')).toContainText(T('AI and chips'));
+  await expect(karte.locator('[data-branche-schnitt]')).toContainText('%');
+  await frame(page, '[data-ideen-branchen]', '[data-ideen-ideen]');
+  await shot(page, info, 'kursblick-ideen');
+
+  // follow: the firm goes into the Märkte list in a group named like the branch; Undo takes it out again
+  await karte.locator('[data-firma="NVDA"] [data-merken]').click();
+  await expect(karte.locator('[data-firma="NVDA"] [data-gemerkt]')).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).last().click();
+  await expect(karte.locator('[data-firma="NVDA"] [data-merken]')).toBeVisible();
+  await karte.locator('[data-firma="NVDA"] [data-merken]').click();
+  await page.goto('./#/kurse/maerkte');
+  await expect(page.locator('[data-titel="NVDA"]')).toBeVisible();
+  await expect(page.locator('[data-maerkte]')).toContainText(T('AI and chips'));
+
+  // the example portfolio: a practice purchase at the last close (made when there is none)
+  await page.goto('./#/kurse/ideen');
+  await karte.locator('[data-firma="NVDA"] [data-beispiel]').click();
+  const kauf = page.locator('[data-kauf-sheet]');
+  await expect(kauf.locator('[data-kauf-kurs]')).toBeVisible();
+  await kauf.locator('[data-kauf-betrag]').fill('0');
+  await kauf.locator('[data-kauf-save]').click();
+  await expect(kauf.locator('[data-kauf-fehler]')).toBeVisible();
+  await kauf.locator('[data-kauf-betrag]').fill('1000');
+  await expect(kauf.locator('[data-kauf-stueck]')).toBeVisible();
+  await frame(page, '[data-kauf-sheet]');
+  await shot(page, info, 'kursblick-ideen-fenster');
+  await kauf.locator('[data-kauf-save]').click();
+  await expect(kauf).toHaveCount(0);
+  // a firm in dollars: the close is turned into francs with the rate of the day
+  await karte.getByRole('button', { name: T('Energy and uranium'), exact: true }).click();
+  await karte.locator('[data-firma="URA"] [data-beispiel]').click();
+  await expect(page.locator('[data-kauf-kurs]')).toContainText('USD');
+  await page.locator('[data-kauf-betrag]').fill('500');
+  await page.locator('[data-kauf-save]').click();
+  await expect(page.locator('[data-kauf-sheet]')).toHaveCount(0);
+  // both purchases are in the example portfolio (the one of the wish list)
+  await page.goto('./#/kurse/wunschliste');
+  await expect(page.locator('[data-depot]')).toContainText(T('Example portfolio'));
+  // the position row (not the depot card: its text only names NVDA while the price is still missing, so the old check depended on how fast the price came)
+  await expect(page.locator('[data-positionen] [data-position="NVDA"]')).toBeVisible();
+  await expect(page.locator('[data-depot]')).toContainText(/98.500/); // 100 000 start capital minus 1000 and 500 francs
+  await expect(page.locator('[data-positionen] [data-position]')).toHaveCount(2);
+  // the old address of the markets and every other tab are untouched; the tab is lit on its page
+  await page.goto('./#/kurse/ideen');
+  await expect(reiter.getByRole('button', { name: T('Ideas|kurs'), exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });

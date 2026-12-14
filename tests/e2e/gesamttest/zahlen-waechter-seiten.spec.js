@@ -137,6 +137,33 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   expect(errors).toEqual([]);
 });
 
+/**
+ * «Letzte Woche: 9 von 1 Einheiten» (Zahlen-Abgleich 13.12.2026, Noah «a» 14.12.2026): die Zeile sagt «x von y geplanten Einheiten» und nennt, was darüber
+ * hinaus gemacht wurde, dahinter («+ n weitere»). Nie mehr erledigt als geplant. Von Hand gezählt: vier Aufzeichnungen der Uhr in der Woche davor (Mo bis Do),
+ * dazu eine TrainingPeaks-Einheit vom Samstag ohne Aufzeichnung = geplant 1, erledigt 4 → «1 von 1 geplanten Einheiten + 3 weitere».
+ */
+test('Zahlen-Waechter: Letzte Woche sagt x von y geplanten Einheiten, nie mehr erledigt als geplant', async ({ page, context }, info) => {
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  const today = day();
+  const prev = addDays(mondayOf(today), -7);
+  await flowSeeded(page);
+  const runs = [0, 1, 2, 3].map((i) => strava(`lw_${i}`, addDays(prev, i), 'run', 'Run', 8, 2700));
+  await put(page, { activities: runs, settings: [{ key: 'training.plan', value: { sessions: [tp('zw-tp-lw', addDays(prev, 5), 90, `${P}Ausdauer`)] } }] });
+  await putWall(page);
+  await page.goto('./#/week');
+  await settle(page);
+  const line = await textOf(page, '[data-review]', /Letzte Woche:/);
+  const m = line.match(/(\d+) von (\d+) geplanten Einheiten(?: \+ (\d+) weitere)?/);
+  const got = { erledigtImPlan: Number(m?.[1] ?? NaN), geplant: Number(m?.[2] ?? NaN), weitere: Number(m?.[3] ?? 0) };
+  info.annotations.push({ type: 'gelesen', description: JSON.stringify({ line, ...got }) });
+  same('letzte-woche-im-plan', 'Letzte Woche: erledigte Einheiten des Plans', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.erledigtImPlan });
+  same('letzte-woche-geplant', 'Letzte Woche: geplante Einheiten', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.geplant });
+  same('letzte-woche-weitere', 'Letzte Woche: Einheiten ohne Plan («+ n weitere»)', { 'von Hand gezählt': 3, 'Woche «Letzte Woche»': got.weitere });
+  expect(got.erledigtImPlan, 'nie mehr erledigt als geplant').toBeLessThanOrEqual(got.geplant);
+  expect(errors).toEqual([]);
+});
+
 /** Tourenzahlen von jeder Seite, die sie nennt (nach Zeitraum «Alle», sonst zählt jede Seite andere Touren). */
 async function readTours(page) {
   const out = {};
@@ -236,6 +263,10 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   await settle(page);
   read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
   read.schlaf = await textOf(page, '[data-value="sleep"]', /\d/);
+  read.ruhe = await textOf(page, '[data-value="rhr"]', /Üblich: \d+ bis \d+/);
+  await page.goto('./#/auswerten/fragen');
+  await settle(page);
+  read.frage = await textOf(page, '[data-frage="koerper"] [data-frage-antwort]', /\(\d+ bis \d+/);
   const n = (txt, re) => Number(txt.match(re)?.[1] ?? NaN);
   const hm = (txt) => minsOf(txt.match(/(\d+) h (\d+)/)?.[0]);
   const heute = {
@@ -259,6 +290,9 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   // «Letzte 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
   same('ueblich-heute-gestern', 'HFV «üblich» in der Körper-Karte gegen die Gestern-Karte (gleiche Heute-Seite)', { 'von Hand (Mitte der 12 Monate)': 76, 'Körper-Karte «üblich»': heute.ueblich, 'Gestern-Karte «üblich»': heute.ueblichGestern });
   same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
+  // «üblich» beim Ruhepuls (Noah «4a» 13.12.2026): «Deine Fragen» nennt dieselbe mittlere Hälfte der 12 Monate wie «Stand». Von Hand: 50 + (i % 5) für i = 1..365 → 51 bis 53.
+  const band = (txt, re) => (txt.match(re) ?? []).slice(1, 3).map(Number).join('–');
+  same('ueblich-fragen-ruhepuls', 'Ruhepuls «üblich»: Bereich auf Stand und in «Deine Fragen»', { 'von Hand (mittlere Hälfte der 12 Monate)': '51–53', 'Auswerten › Stand «Üblich: a bis b»': band(read.ruhe, /Üblich: (\d+) bis (\d+)/), 'Auswerten › Fragen «(a bis b …)»': band(read.frage, /\((\d+) bis (\d+)/) });
   same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
   expect(errors).toEqual([]);
 });

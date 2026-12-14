@@ -30,3 +30,25 @@ export async function importBookText(id, text) {
   await saveBook(id, book);
   return { book };
 }
+
+/** The ticks of «Calls» (which places you have called): kept on this device next to the book data, not in the backup, not synced. */
+export const TICK_KEY = 'routenbuch-haken:';
+export const tickQuery = (id) => liveQuery(async () => (await db.meta.get(TICK_KEY + id)) ?? null);
+export async function setTick(id, row, on) {
+  const cur = (await db.meta.get(TICK_KEY + id))?.data ?? {};
+  const next = { ...cur };
+  if (on) next[row] = true;
+  else delete next[row];
+  await db.meta.put({ key: TICK_KEY + id, at: new Date().toISOString(), data: next });
+}
+
+/** The settings of the time plan (start, pace, breaks, sleep window): kept on this device next to the book data, not in the backup, not synced. */
+export const PLAN_KEY = 'routenbuch-plan:';
+export const planQuery = (id) => liveQuery(async () => (await db.meta.get(PLAN_KEY + id)) ?? null);
+/** Sets some fields of the plan settings: read fresh from the device inside one transaction, so two quick changes both stay. */
+export const setPlan = (id, patch) =>
+  db.transaction('rw', db.meta, async () => {
+    const cur = (await db.meta.get(PLAN_KEY + id))?.data ?? {};
+    await db.meta.put({ key: PLAN_KEY + id, at: new Date().toISOString(), data: { ...cur, ...patch } });
+  });
+export const resetPlan = (id) => db.meta.delete(PLAN_KEY + id);

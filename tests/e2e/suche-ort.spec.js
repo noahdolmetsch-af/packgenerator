@@ -47,13 +47,9 @@ test('Touren: field and four buttons filter the list itself; Auswerten has its f
   await expect(page.locator('[data-filter-n]')).toHaveText('1');
   await expect(page.locator('[data-suche-sum], .sh-list')).toHaveCount(0);
   await shot(page, info, 'suche-ort-touren');
+  // Auswerten › Stand starts with «Bereit» and has no field of its own (Noah «1a» 13.12.2026); the search at the top finds its values
   await page.goto('./#/auswerten');
-  const field = page.locator('[data-suche-hier="auswerten"] input');
-  await expect(field).toHaveAttribute('placeholder', T('Find a value or question'));
-  // a screen reader gets the name of the field, not only the grey placeholder (Gesamttest Runde 2, C1)
-  await expect(page.getByRole('searchbox', { name: T('Find a value or question') })).toHaveCount(1);
-  await field.fill('ruhepuls');
-  await expect(page.locator('[data-suche-ueberall]')).toBeVisible();
-  await shot(page, info, 'suche-ort-auswerten');
+  await expect(page.locator('[data-page="auswerten-heute"]')).toBeVisible();
+  await expect(page.locator('[data-suche-hier]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

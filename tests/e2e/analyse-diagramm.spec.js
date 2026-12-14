@@ -270,21 +270,21 @@ test('Überblick (M2): the numbers of the period, every day a field, ranking, ti
   await go(page, '#/auswerten/analyse');
   await tab(page, 'ueberblick');
   await openFilter(page);
-  await page.getByRole('button', { name: T('{n} days|analyse').replace('{n}', '90'), exact: true }).click();
+  await page.getByRole('button', { name: T('3 months|spanne'), exact: true }).click(); // the fixed switch «Verlauf» (Noah «5a» 13.12.2026): 91 days
   const ov = page.locator('[data-overview]');
   for (const k of ['ticks', 'km:bike', 'sleep', 'azm', 'rhr', 'run']) await expect(ov.locator(`[data-ov-box="${k}"]`), k).toBeVisible();
-  await expect(ov.locator('[data-ov-box="ticks"]')).toContainText(T('ticks in {n} days|overview').replace('{n}', '90'));
+  await expect(ov.locator('[data-ov-box="ticks"]')).toContainText(T('ticks in {n} days|overview').replace('{n}', '91'));
   // Noah 07.11.2026 «2a»: active zone minutes are the mean per day (the fictional days have 20 to 70), not the total of 90 days;
   // the bike box says that it is the total of the period
   const azmBox = ov.locator('[data-ov-box="azm"]');
-  await expect(azmBox).toContainText(T('active zone minutes a day, mean of {n} days|overview').replace('{n}', '90'));
+  await expect(azmBox).toContainText(T('active zone minutes a day, mean of {n} days|overview').replace('{n}', '91'));
   const perDay = Number((await azmBox.locator('b').innerText()).replace(/[^\d]/g, ''));
   expect(perDay).toBeGreaterThanOrEqual(20);
   expect(perDay).toBeLessThanOrEqual(70);
-  await expect(ov.locator('[data-ov-box="km:bike"]')).toContainText(T('Bike, Strava, in {n} days|overview').replace('{n}', '90'));
+  await expect(ov.locator('[data-ov-box="km:bike"]')).toContainText(T('Bike, Strava, in {n} days|overview').replace('{n}', '91'));
   const heat = page.locator('[data-heat]');
-  // whole weeks (Monday first): every day of the 90 and the days before them up to a Monday
-  expect(await heat.locator('button.cell').count()).toBeGreaterThanOrEqual(90);
+  // whole weeks (Monday first): every day of the 91 and the days before them up to a Monday
+  expect(await heat.locator('button.cell').count()).toBeGreaterThanOrEqual(91);
   expect(await heat.locator('button.cell').count()).toBeLessThanOrEqual(96);
   await expect(heat.locator('button.cell.l4').first()).toBeVisible();
   // the ranking stands in groups (Move, Mindful, Recovery); meditation is one of its lines

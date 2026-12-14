@@ -14,6 +14,7 @@ import { ringScore } from './overview.js';
   import { db } from '../db.js';
   import { sortBikes, bikesHash } from '../bikes.js';
   import VeloHead from '../bikes/VeloHead.svelte';
+  import VeloReiter from '../bikes/VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import '../bikes/velo-dlg.css';
   import { X, Check as CheckIcon, Bike as BikeIcon } from '@lucide/svelte';
   import { wantBike } from '../nav.js';
@@ -447,6 +448,7 @@ import { ringScore } from './overview.js';
       bike={openC.bike}
       sub={[t('Bike care'), typeof openC.bike.km === 'number' ? `${num(openC.bike.km)} km` : '', t('as of today')].filter(Boolean).join(' · ')}
     />
+    <VeloReiter view="care" bikeId={openC.bike.id} />
   {:else}
     <VeloHead
       title={t('Care|tab')}

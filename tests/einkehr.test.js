@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey } from '../src/lib/vorschlaege/einkehr.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
 // a straight tour north from (47, 8): 0.01° of latitude is about 1.11 km, 40 points over about 44 km
@@ -342,5 +342,29 @@ describe('further places beside the tour', () => {
     };
     expect((await loadFar(db, tour, { fetcher: down, now: NOW + 60 * 864e5 })).stale).toBe(true);
     expect((await loadFar(db, { ...tour, id: 'x' }, { fetcher: down, now: NOW })).items).toBe(null);
+  });
+});
+
+describe('the star on a place (Noah «Stern 1-5» 13.12.2026)', () => {
+  const st = (id, km, kind = 'restaurant', extra = {}) => ({ id, km, kind, off: 0, ...extra });
+  it('a starred place is ticked beforehand, also when it closes no long stretch; a closed or far one is not', () => {
+    const stops = [st('a', 5), st('b', 20), st('c', 22), st('d', 35), st('e', 36, 'restaurant', { state: 'closed' }), st('f', 70)];
+    const ids = suggestPicks(stops, 60, 3, { musts: ['c', 'e', 'f'] });
+    expect(ids).toContain('c');
+    expect(ids).not.toContain('e'); // closed when you get there
+    expect(ids).not.toContain('f'); // beyond the reach
+  });
+  it('the short variant turns round at the farthest STARRED stop that fits, not at the farthest one', () => {
+    const stops = [{ id: 'a', name: 'Dorfcafé', km: 8, off: 0, lat: at(8), lon: 8 }, { id: 'b', name: 'Alpenblick', km: 12, off: 0, lat: at(12), lon: 8 }];
+    expect(variantsOf(tour, stops, null)[0].stop.name).toBe('Alpenblick');
+    expect(variantsOf(tour, stops, null, { starIds: ['a'] })[0].stop.name).toBe('Dorfcafé');
+    expect(variantsOf(tour, stops, null, { starIds: ['zzz'] })[0].stop.name).toBe('Alpenblick'); // a star that does not fit changes nothing
+  });
+  it('a place of the tour becomes a place of the star with the kind of the shared list; the closed stars are named', () => {
+    expect(starPlace({ id: 'n1', name: 'Hütte', kind: 'hut', lat: 1, lon: 2, phone: '+41 1' })).toEqual({ id: 'n1', name: 'Hütte', kind: 'food', sub: 'alpine_hut', lat: 1, lon: 2, phone: '+41 1' });
+    expect(starPlace({ id: 5, name: 'Quelle', kind: 'fountain', lat: 1, lon: 2 })).toMatchObject({ id: '5', kind: 'water' });
+    const stops = [st('a', 9, 'cafe', { state: 'closed' }), st('b', 3, 'cafe', { state: 'closed' }), st('c', 4, 'cafe', { state: 'open' })];
+    expect(closedStars(stops, (s) => s.id !== 'c').map((s) => s.id)).toEqual(['b', 'a']);
+    expect(starredStops(stops, (s) => s.id === 'c').map((s) => s.id)).toEqual(['c']);
   });
 });

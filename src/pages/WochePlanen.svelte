@@ -14,6 +14,8 @@
   import PlanSheet from '../lib/ui/PlanSheet.svelte';
   import Entry from '../lib/woche/Entry.svelte';
   import WeekLine from '../lib/woche/WeekLine.svelte';
+  import MeinMix from '../lib/woche/MeinMix.svelte';
+  import MeineZiele from '../lib/woche/MeineZiele.svelte';
   import { weekQuery, putWeek } from '../lib/woche/load.js';
   import { titleOf, subOf, dayName, shortDate, hours, hintText, lastWeekLine } from '../lib/woche/words.js';
   import { ITEMS_KEY, NO_KEY, PLANNED_KEY, buildWeek, cleanItem, pruneItems, skipFor, planMonday, daysOf, awayOn, takeSuggestion } from '../lib/woche.js';
@@ -29,9 +31,13 @@
   import { liveQuery } from 'dexie';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { PLAN_KEY as TRAIN_KEY, KIND_NAMES as TRAIN_KINDS, shiftDay, copyWeek, cleanSession, planOf } from '../lib/training.js';
-  import { TP_KEY, prefsOf as tpPrefs, takeOffers, declineOffers } from '../lib/trainingpeaks.js';
+  import { TP_KEY, readChoice, putChoice, takeOffers, declineOffers } from '../lib/trainingpeaks.js';
   import { addLetGo, LETGO_KEY } from '../lib/training/verpasst.js';
   import { proposeWeek, loadOf } from '../lib/training/tpauswahl.js';
+  import { MIX_KEY, mixOf, sumGroups, groupOfSession } from '../lib/training/mix.js';
+  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer } from '../lib/training/wochenplan.js';
+  import { WEEKLOG_KEY, logOf, weekLog, setMode } from '../lib/training/wochenlog.js';
+  import { goalRows, stepForWeek, stepAlways } from '../lib/training/ziele-woche.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn } from '../lib/i18n.svelte.js';
@@ -123,15 +129,39 @@
 
   /* «Von TrainingPeaks» (Noah 13.12.2026 «1-5a»): the feed only OFFERS workouts; each week you choose. The app ticks what fits the week (training/tpauswahl.js: hard days,
      hours, bike share), you tick or change, one tap takes the ticked ones into the plan. */
-  const tpq = liveQuery(() => db.settings.get(TP_KEY).then((r) => tpPrefs(r?.value)));
+  const tpq = liveQuery(() => readChoice(db)); // what is offered: the same on every device (training: trainingpeaks.js TP_CHOICE_KEY)
+  /* «Mein Mix» (Noah 13.12.2026 «1-5a»): the limits are the person's own (training/mix.js); the proposal below respects the bike limit */
+  /* «Meine Ziele diese Woche» (Noah 13.12.2026 «1-5a», Frage 4a): + and − count for this week only (mode.counts in the week log), «Immer so» writes the standard goal */
+  const zSummer = isSummer(monday);
+  const zCfg = $derived(wdata?.planner?.weekplan != null ? (zSummer ? weekplanOf(wdata.planner.weekplan).summer : weekplanOf(wdata.planner.weekplan).winter) : null);
+  const zMode = $derived(weekLog(logOf(wdata?.planner?.weeklog ?? null), monday).mode);
+  const zRows = $derived(zCfg ? goalRows(zCfg, zMode) : []);
+  async function stepGoal(type, dir, always) {
+    const stored = (await db.settings.get(WEEKPLAN_KEY))?.value ?? null;
+    if (stored == null) return;
+    const plan = weekplanOf(stored);
+    const cfg = zSummer ? plan.summer : plan.winter;
+    const log = logOf((await db.settings.get(WEEKLOG_KEY))?.value ?? null);
+    const mode = weekLog(log, monday).mode;
+    if (always) {
+      const r = stepAlways(cfg, mode, type, dir, zSummer);
+      await db.settings.put({ key: WEEKPLAN_KEY, value: { ...plan, [zSummer ? 'summer' : 'winter']: r.cfg } });
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(log, monday, r.mode, today) });
+    } else {
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(log, monday, stepForWeek(cfg, mode, type, dir), today) });
+    }
+  }
+  const mixq = liveQuery(() => db.settings.get(MIX_KEY).then((r) => r?.value ?? null));
+  const mix = $derived(mixOf($mixq ?? null));
+  const saveMix = (next) => (next ? db.settings.put({ key: MIX_KEY, value: next }) : db.settings.delete(MIX_KEY));
   const tpRec = $derived($tpq ?? null);
-  const offers = $derived((tpRec?.pick ? tpRec.offers : []).filter((o) => inWeek(o) && o.day >= today));
+  const offers = $derived((tpRec?.offers ?? []).filter((o) => inWeek(o) && o.day >= today));
   const ownUnits = $derived([
     ...sessions.map((x) => ({ d: week7.indexOf(x.day), load: loadOf(x), mins: x.mins, bike: x.kind === 'bike' })),
     ...(week?.days ?? []).flatMap((d) => d.entries.filter((e) => e.kind === 'sport' && !e.sid && e.mins).map((e) => ({ d: week7.indexOf(d.day), load: loadOf({ name: titleOf(e) }), mins: e.mins }))),
   ]);
   const tpProposal = $derived(
-    offers.length && week ? proposeWeek({ offers, own: ownUnits, goalMins: week.sums.goalMins, monday, today, freeDays: week7.map((d, i) => (pausedOn(d) ? i : -1)).filter((i) => i >= 0) }) : null,
+    offers.length && week ? proposeWeek({ offers, own: ownUnits, goalMins: week.sums.goalMins, bikeShare: mix.bikeMax / 100, monday, today, freeDays: week7.map((d, i) => (pausedOn(d) ? i : -1)).filter((i) => i >= 0) }) : null,
   );
   let ticks = $state({}); // id → true/false: what you ticked yourself (else the app's proposal)
   let ov = $state({}); // id → { day, time, mins }: what you changed in the window
@@ -144,6 +174,13 @@
     }),
   );
   const tpOn = $derived(tpRows.filter((r) => r.on));
+  /* the week's minutes by kind of sport: the shared week numbers, plus the ticked workouts that are not in the plan yet */
+  const mixSum = $derived(
+    sumGroups([
+      ...(wkPlan?.groups ? Object.entries(wkPlan.groups.mins).map(([group, mins]) => ({ group, mins })) : sessions.map((x) => ({ group: groupOfSession(x), mins: x.mins }))),
+      ...tpOn.map((r) => ({ group: groupOfSession(r.o), mins: r.mins })),
+    ]),
+  );
   const tpWhy = (r) => {
     const w = { moved: 'Moved to another day', shortened: 'Shortened to fit your week', hard: 'Your hard days are full, other sports count too', over: 'Over your hours for the week', bike: 'More bike than you want this week', room: 'No day has room', optional: 'TrainingPeaks calls it optional' };
     const list = (ov[r.o.id] ? [] : r.it.why).map((c) => t(w[c])).filter(Boolean);
@@ -155,16 +192,19 @@
   const LEAVE = [['sick', 'Sick'], ['busy', 'No time'], ['nolust', 'Not in the mood'], ['other', 'Did something else']];
   async function leaveOffer(r, reason) {
     const rec = (await db.settings.get(TP_KEY))?.value ?? null;
+    const choice = await readChoice(db);
     const kept = (await db.settings.get(LETGO_KEY))?.value ?? null;
     await declineOffers(db, [r.o.id]);
     await db.settings.put({ key: LETGO_KEY, value: addLetGo(kept, { day: r.day, reason, kind: r.o.kind, mins: r.mins }) });
     offerDone(t('«{name}» left out this week.', { name: r.o.name }), async () => {
       if (rec) await db.settings.put({ key: TP_KEY, value: rec });
+      await putChoice(db, choice);
       await db.settings.put({ key: LETGO_KEY, value: kept ?? { items: [] } });
     });
   }
   async function swapOffer(r, a) {
     const rec = (await db.settings.get(TP_KEY))?.value ?? null;
+    const choice = await readChoice(db);
     const before = src?.sessions ?? [];
     const one = sessionOf({ actId: a.actId, name: a.name, mins: a.mins || r.mins, day: r.day, time: r.time || undefined });
     if (!one) return;
@@ -173,6 +213,7 @@
     offerDone(t('«{name}» replaced by «{other}».', { name: r.o.name, other: a.name }), async () => {
       await saveTrain(before);
       if (rec) await db.settings.put({ key: TP_KEY, value: rec });
+      await putChoice(db, choice);
     });
   }
   async function takeTpNow() {
@@ -305,6 +346,8 @@
     </p>
 
     <WeekLine planned={plannedMins} usual={usual.mins} goal={week.sums.goalMins} />
+    <MeinMix sum={mixSum} {mix} onset={saveMix} />
+    {#if zRows.length}<MeineZiele rows={zRows} onstep={stepGoal} />{/if}
 
     {#if tpRows.length}
       <section class="card wc tp" aria-label={t('From TrainingPeaks')} data-plan-tp>

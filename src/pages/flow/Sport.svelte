@@ -12,6 +12,8 @@
    */
   import { SlidersHorizontal, ChevronRight, Check, Pencil } from '@lucide/svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
+  import SportReiter from '../../lib/flow/SportReiter.svelte';
+  import { isMedAct } from '../../lib/flow/hobby/medstart.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import ActIcon from '../../lib/flow/ActIcon.svelte';
   import BlockEdit from '../../lib/sportpage/BlockEdit.svelte';
@@ -115,6 +117,7 @@
       <PageHead title={sportName(sport)} text={t('Your blocks for this sport. Everything is a suggestion: switch off, rename or add blocks.')}>
         <p class="shead"><span class="swatch" style="background:{color}"></span><ActIcon icon={sport.icon} ring={sport.ring} />{#if isAct}<button type="button" class="btn hi" onclick={tickNow} data-tick-now><Check size={16} aria-hidden="true" />{ticked ? t('Ticked') : t('Tick now')}</button><a class="btn" href="#/flow/edit/{encodeURIComponent(sport.act.id)}?from=sport" data-edit-sport><Pencil size={16} aria-hidden="true" />{t('Edit|acts')}</a>{/if}<button type="button" class="btn" aria-pressed={editing} onclick={() => (editing = !editing)} data-adjust><SlidersHorizontal size={16} aria-hidden="true" />{t('Adjust blocks')}</button></p>
       </PageHead>
+      {#if isAct}<SportReiter actId={sport.act.id} here="verlauf" name={sportName(sport)} med={isMedAct(sport.act)} />{/if}
       <AreaIntro place="sports" />
     {:else if data}
       <PageHead title={t('Sports|page')} text={t('This sport is no longer there. It may be hidden or deleted.')} />

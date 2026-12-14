@@ -48,6 +48,7 @@
   import NachtBlock from '../lib/wetter/NachtBlock.svelte'; // «Nachttemperatur» (Noah 06.11.2026)
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
   import ZurTour from '../lib/wetter/ZurTour.svelte'; // UI-Prüfung T3 «Für deine Tour»
+  import DarausFolgt from '../lib/wetter/DarausFolgt.svelte'; // Navigationstest 13.12.2026, Vorschlag 10: what the weather asks of you, with the way on
   import { upcomingTrip, comingUp } from '../lib/wetter/zurtour.js';
   import { t, num, locale } from '../lib/i18n.svelte.js';
 
@@ -304,6 +305,8 @@
         <a class="btn sm" href="#/me/hinweise">{t('Warnings, avalanches, passes')}</a>
       </div>
     </section>
+
+    <DarausFolgt {core} {now} trip={forTrip} />
 
     <Regen3h {place} {now} onradar={() => pick('radar')} />
 

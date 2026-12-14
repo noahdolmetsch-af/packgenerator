@@ -28,6 +28,7 @@
    * start place too.
    */
   import HintCard from '../lib/pageinfo/HintCard.svelte';
+  import { ICH_ORTE } from '../lib/nav/menumore.js';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import { liveQuery } from 'dexie';
@@ -42,7 +43,7 @@
   import Seg from '../lib/ui/Seg.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
-  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, Search as SearchIcon } from '@lucide/svelte';
+  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, MapPin, Search as SearchIcon } from '@lucide/svelte';
   import { wide } from '../lib/media.svelte.js';
   import QuickLinks from '../lib/ui/QuickLinks.svelte';
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
@@ -140,6 +141,8 @@
   // Impeccable: «Waiting for you»: at most one line per kind, each with the button that does it
   let maintOpen = $state(false);
   let moreOpen = $state(false);
+  // «Weitere Orte»: the icon of each row (the list itself is src/lib/nav/menumore.js)
+  const ORT_ICONS = { star: Star, trend: TrendingUp, headphones: Headphones, map: MapPin, bulb: Lightbulb, clock: CalendarClock, folder: FolderOpen, chat: MessageCircle, grid: LayoutGrid, hourglass: Hourglass, help: CircleHelp };
   const dateShort = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(lang.v === 'de' ? 'de-CH' : 'en-GB', { day: 'numeric', month: 'short' });
   // Heute entdoppeln (Noah 30.11.2026 «3a»): what the app says about its own state (browser space, «keep my data») waits here now,
   // no longer in «Important today» on Heute
@@ -419,53 +422,26 @@
         </ul>
       </section>
 
+      <!-- «Weitere Orte» (Noah «2b» 13.12.2026, kompletter Navigationstest, Vorschlag 7): the places without a tab, open, the same list as in the menu of a phone (src/lib/nav/menumore.js) -->
+      <section class="ich-sec" aria-labelledby="me-places-h" data-me-places>
+        <div class="ich-h"><div><h2 id="me-places-h">{t('Other places|list')}</h2></div></div>
+        <!-- one row of chips, not ten rows: Ich stays short (tests/e2e/ich-aufraeumen.spec.js counts at most 20 rows) and every place is still visible -->
+        <ul class="orte card" data-orte>
+          {#each ICH_ORTE as m (m.key)}
+            {@const Icon = ORT_ICONS[m.icon] ?? Star}
+            <li><a class="ort" href={m.href} data-me-row={m.key} data-row={m.key === 'next' ? 'next' : undefined} title={t(m.sub)}><Icon size={16} aria-hidden="true" />{t(m.label)}</a></li>
+          {/each}
+        </ul>
+      </section>
+
       <!-- «App-Wartung» (Noah 13.10.2026, BF7 BF8): Strava's free limits and the monthly check -->
       <MaintenanceCard fold bind:open={maintOpen} />
 
-      <!-- Impeccable: «More» folded; its head says what is inside -->
-      <details class="ich-sec fold" bind:open={moreOpen}>
-        <summary class="ich-h fsum"><div><h2 id="me-more-h">{t('More')}</h2><p class="ich-hs">{t('Small apps, project shelf, AI projects, try it out')}</p></div><ChevronDown class="fchev" size={20} aria-hidden="true" /></summary>
+      <!-- «Weitere Orte» (Noah «2b» 13.12.2026, Vorschlag 7): «More» was a closed fold with eight places in it; the places stand open in Weitere Orte
+           (above, the same list as in the menu of a phone); what stays folded is trying out and tidying up -->
+      <details class="ich-sec fold" bind:open={moreOpen} data-me-tidy>
+        <summary class="ich-h fsum"><div><h2 id="me-more-h">{t('Try out and tidy up')}</h2><p class="ich-hs">{t('Playground, test data and leftovers')}</p></div><ChevronDown class="fchev" size={20} aria-hidden="true" /></summary>
         <ul class="card ich-list">
-          <li>
-            <a class="ich-row" href="#/me/apps">
-              <span class="ich-ib"><LayoutGrid size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Small apps')}</b><small>{t('Own icon on the phone, same data')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <!-- Paket N #68 (19.10.2026), P7 (0.184.0): Ich › Projekt-Ablage, everything about the app on one page -->
-            <a class="ich-row" href="#/me/next" data-row="next">
-              <span class="ich-ib"><FolderOpen size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Project shelf')}</b><small>{t('Ideas, the way, what waits for you')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <!-- «Vereinfachen» 5: Ich › «Dreams, wishlist, ideas» (the page was reached only by the line of the newest update, so it fell out of 3 taps with the next one) -->
-            <a class="ich-row" href="#/me/ideen" data-me-row="ideen">
-              <span class="ich-ib"><Lightbulb size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Dreams, wishlist, ideas')}</b><small>{t('Everything you wish for and think of, in three words')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <!-- «Vereinfachen» 9 (Noah 01.12.2026): what you did not open for a long time -->
-            <a class="ich-row" href="#/me/selten" data-me-row="selten">
-              <span class="ich-ib"><Hourglass size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Rarely used')}</b><small>{t('What you have not opened for a long time')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <a class="ich-row" href="#/me/ki-projekte" data-me-row="aiprojects">
-              <span class="ich-ib"><MessageCircle size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('My AI projects')}</b><small>{t('Your own links to projects, threads and chats')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <!-- Klick-Rundgang Q05 (Noah 22.10.2026 «3a»): «App verkaufen» is dropped, so Angebote, Velomech und Guide
-               and Bezahlen are no longer listed here; the pages stay reachable by address and search. -->
           <li>
             <button type="button" class="ich-row" data-me-row="play" onclick={() => (playOpen = true)} aria-haspopup="dialog">
               <span class="ich-ib"><FlaskConical size={20} aria-hidden="true" /></span>
@@ -488,30 +464,6 @@
               {#if $resteQ?.n}<span class="pill act num" aria-hidden="true">{$resteQ.n}</span>{/if}
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </button>
-          </li>
-          <!-- until Woche › Alltag takes them (Sitemap 24.11.2026, step Woche): Kursblick and Offers and requests wait here, nothing falls away -->
-          <li>
-            <a class="ich-row" href="#/kurse" data-me-row="kurse">
-              <span class="ich-ib"><TrendingUp size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Kursblick')}</b><small>{t('Gold and the SMI, with the close of the day before')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <!-- «Hören» (Noah 05.12.2026 «2a»): the podcast library is a place under Ich -->
-            <a class="ich-row" href="#/hoeren" data-me-row="hoeren">
-              <span class="ich-ib"><Headphones size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Listen|place')}</b><small>{t('New podcast episodes for the topics of your app')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <!-- Wegweiser (Noah 08.11.2026 «a»): Tennis is one place; V6 (Plan 6): the row sits under Settings, no group of its own -->
-            <a class="ich-row" href="#/me/tennis" data-me-row="tennis">
-              <span class="ich-ib"><CalendarClock size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Offers and requests')}</b><small>{t('Free times, link for parents, requests, customers')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
           </li>
         </ul>
       </details>
@@ -666,5 +618,34 @@
     .lang > :global(.seg) {
       flex-basis: 100%;
     }
+  }
+  /* «Weitere Orte» (Noah «2b» 13.12.2026): the places as chips; the tap area stays var(--tap) */
+  .orte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    list-style: none;
+  }
+  .ort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--tap);
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 var(--fs-small) var(--font-body);
+    text-decoration: none;
+  }
+  .ort:hover {
+    border-color: var(--line-strong);
+  }
+  .ort:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
 </style>

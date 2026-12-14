@@ -7,7 +7,7 @@
  *   { v: 1, weeks: { 'YYYY-MM-DD' (the Monday): { done: { [unitId]: 'YYYY-MM-DD' (the day it was ticked) },
  *                    no: [Strava activity ids that were said «not this unit»],
  *                    pins: { [unitId]: { d, t } } (part 4: the units moved by hand in this week),
- *                    mode: { light?, hard?, ski?, rain?, hit?, kraft?, std? } (part 5: this week is lighter, a ski tour week, a rainy week; hit/kraft: the focus intervals or strength; std: back to the standard week, nothing is taken over from the weeks before),
+ *                    mode: { light?, hard?, ski?, rain?, hit?, kraft?, std?, hours?, counts?: { [goalType]: +n/-n } } (part 5: this week is lighter, a ski tour week, a rainy week; hit/kraft: the focus intervals or strength; std: back to the standard week, nothing is taken over from the weeks before),
  *                    released: [unitId] (part 5: units let go on purpose; they do not count for the week's star),
  *                    snap: { saved, hours, units: [{ id, type, d, t, mins }] } } } }
  * - A tick belongs to the stable id of a unit (`tennis@1`, `bikeOut#2`, never «Tennis 2»), so a change of the plan
@@ -17,7 +17,7 @@
  * - Strava only suggests (Noah «2a»): a matching activity of the same day is offered, a tick is always by hand.
  */
 import { shiftDay, mondayOf, doneBy } from '../training.js';
-import { planOf, isSummer, planWeek, modeCfg, focusOf, MIN_HOURS, MAX_HOURS } from './wochenplan.js';
+import { planOf, isSummer, planWeek, modeCfg, focusOf, MIN_HOURS, MAX_HOURS, GOAL_TYPES, MAX_COUNT } from './wochenplan.js';
 
 export const WEEKLOG_KEY = 'training.weeklog';
 /** How many weeks the log keeps (older ones go on write). */
@@ -74,6 +74,13 @@ export function modeOf(raw) {
     delete out.light;
     delete out.hard;
   }
+  // «Ziele diese Woche» (Noah 13.12.2026 «1-5a», Frage 4a): one more or less of a unit for this one week only; the standard goals stay ({ tennis: -1, gym: 1 })
+  const counts = {};
+  for (const t of GOAL_TYPES) {
+    const d = Math.round(Number(raw?.counts?.[t]));
+    if (Number.isFinite(d) && d !== 0 && Math.abs(d) <= MAX_COUNT[t]) counts[t] = d;
+  }
+  if (Object.keys(counts).length) out.counts = counts;
   if (out.hard && out.light) delete out.light; // a week is lighter or harder, never both
   if (out.hit && out.kraft) delete out.kraft; // the focus is intervals or strength, never both
   return out;

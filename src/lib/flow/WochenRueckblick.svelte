@@ -23,7 +23,7 @@
   import { dauerSek } from '../dauer.js';
   import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
-import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «3a» 13.12.2026)
+import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» week (Noah «3a» 13.12.2026)
   import { localDay } from '../localday.js';
   import WeekForm from '../flow/form/WeekForm.svelte';
   import WeekMore from '../flow/WeekMore.svelte';
@@ -32,7 +32,12 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
   import AlleWoche from '../flow/AlleWoche.svelte';
   import WochenRing from '../flow/WochenRing.svelte'; // «Wochenring» (Noah «D und E» 13.12.2026, Skizze D)
   import WocheSpuren from '../flow/WocheSpuren.svelte'; // «Spuren-Karte» (Skizze E)
-  import { weekTracks, dayFacts } from '../weektracks.js';
+  import { weekTracks, dayFacts, trackUsual } from '../weektracks.js';
+  import { zonesWeek } from '../weekmore.js'; // seconds per pulse zone of a day (the same rule as «Zeit in Pulszonen»)
+  import { allSports, orderedSports, colorOf as sportColor, CFG_KEY } from '../sportsbase.js'; // the colour of a sport, as on its page and in the mosaic
+  import { DOMAINS } from '../domains.js';
+  import { actSport } from './mysports.js';
+  import { sportName } from '../sportpage/words.js';
   import TagesBlatt from '../flow/TagesBlatt.svelte'; // «Tagesblatt» (Noah «2a» 13.12.2026)
   import WocheTage from '../flow/WocheTage.svelte'; // «Tag für Tag» (Detailgrad «Alles»)
   import Seg from '../ui/Seg.svelte';
@@ -53,12 +58,13 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
   // week: the Monday the page's one period switch shows (Auswerten › Woche); without it the week of ?w= or the default
   // between: something that asks for an answer (a snippet), between «This week» and «More on it»
   // after: the rest of the page (a snippet), shown inside «More on it»
-  let { params = new URLSearchParams(), week = null, between = null, after = null } = $props();
+  // detail: the switch Ruhig · Mehr · Alles in the head; Auswerten › Wochenblick puts it in its one control line instead (Noah 14.12.2026)
+  let { params = new URLSearchParams(), week = null, between = null, after = null, detail = true } = $props();
   const today = localDay();
 
   // everything once (a person's data is small); the week only picks from it
   const q = liveQuery(async () => {
-    const [acts, flowActs, log, checks, answers, plan, trips] = await Promise.all([
+    const [acts, flowActs, log, checks, answers, plan, trips, cfg] = await Promise.all([
       readLite(db, (T) => T.toArray()),
       db.flowActs.toArray(),
       db.flowLog.toArray(),
@@ -66,9 +72,10 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
       db.abAnswers.where('qid').anyOf([SLEEP_Q, MOOD_Q]).toArray(),
       db.settings.get(PLAN_KEY),
       db.trips.toArray(),
+      db.settings.get(CFG_KEY),
     ]);
     const src = await weekSources(db, today); // the rides, usual durations and Fitbit days of the shared week calculation (weekcalc.js)
-    return { ...src, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), tripDays: tripDays(homeTrips(trips), today) };
+    return { ...src, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), sportsCfg: cfg?.value ?? {}, tripDays: tripDays(homeTrips(trips), today) };
   });
   const data = $derived($q);
 
@@ -98,7 +105,7 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
     const b = bands?.[BAND_OF[f.key]];
     if (!b) return '';
     const fm = (v) => (f.key === 'hours' ? dauerSek(v) : num(v));
-    return `${t(valueName(f))}: ${valueOf(f)}${unitOf(f) ? ` ${unitOf(f)}` : ''}, ${t(PLACE[placeOf(b, f.value)])} (${t('Usual: {lo} to {hi}', { lo: fm(b.q1), hi: fm(b.q3) })})`;
+    return `${t(valueName(f))}: ${valueOf(f)}${unitOf(f) ? ` ${unitOf(f)}` : ''}, ${t(PLACE[placeOf(b, f.value)])} (${t('Usual range: {lo} to {hi}', { lo: fm(b.q1), hi: fm(b.q3) })})`;
   };
   const valueName = (f) => FIVE[f.key];
   function sentenceText(s) {
@@ -112,7 +119,33 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
   }
   /* «Wochenring» und «Spuren-Karte» (Noah «D und E» 13.12.2026): the goals as one ring, the week in tracks; both only from what the week calculation already has */
   const goalRows = $derived(data ? weekGoalRows(data, monday, today) : []);
-  const tracks = $derived(data ? weekTracks({ calc: sums, health: data.health, strip, monday, today }) : null);
+  /* «Mehr Spuren» (Noah «2a» 13.12.2026): pulse zones per day, the week before as a dashed line, «Dein Üblich» behind the bars, the colour of each sport */
+  const zoneDays = $derived.by(() => {
+    if (!data || !atLeast('mehr')) return {};
+    const out = {};
+    for (const { day: d } of strip) if (d <= today) out[d] = zonesWeek(data.acts, d, d, zones.bounds)?.secs ?? null;
+    return out;
+  });
+  const tracks = $derived(data ? weekTracks({ calc: sums, health: data.health, strip, monday, today, zoneDays }) : null);
+  const PREV_HAS = (x) => ['move', 'sleep', 'rhr', 'hrv', 'steps', 'azm', 'zones'].some((k) => x.has[k] > 0);
+  const prevMonday = $derived(shiftDay(monday, -7));
+  const prevTracks = $derived.by(() => {
+    if (!data || !atLeast('mehr')) return null;
+    const stub = Array.from({ length: 7 }, (_, i) => ({ day: shiftDay(prevMonday, i), mood: null }));
+    const pz = {};
+    for (const d of stub) pz[d.day] = zonesWeek(data.acts, d.day, d.day, zones.bounds)?.secs ?? null;
+    const t0 = weekTracks({ calc: weekSums(data, prevMonday, weekEnd(prevMonday, today)), health: data.health, strip: stub, monday: prevMonday, today, zoneDays: pz });
+    return PREV_HAS(t0) ? t0 : null;
+  });
+  const trackBand = $derived(data && atLeast('mehr') ? trackUsual({ weeks: usualWeeks(data, monday), health: data.health, monday }) : null);
+  // the sports as the sport pages list them; the bike activity stands there as a sport of trips, so it is added as its own (actSport), like its page does
+  const sportList = $derived.by(() => {
+    if (!data) return [];
+    const list = orderedSports(allSports({ domains: DOMAINS, acts: data.flowActs }), data.sportsCfg);
+    return [...list, ...data.flowActs.filter((a) => !list.some((s) => s.id === `act:${a.id}`)).map(actSport)];
+  });
+  const sportNameOf = (id) => sportName(sportList.find((s) => s.id === `act:${id}`)) || null;
+  const sportColourOf = (id) => (sportList.some((s) => s.id === `act:${id}`) ? sportColor(`act:${id}`, sportList, data.sportsCfg) : 'var(--ink-3)');
   /* «Detailgrad» (Noah «1a» 13.12.2026): Ruhig = as before, Mehr = numbers by day and the week before in the five numbers, Alles = also «Tag für Tag» */
   const LEVEL_NAMES = $derived([{ key: 'ruhig', name: t('Calm|detail') }, { key: 'mehr', name: t('More|detail') }, { key: 'alles', name: t('Everything|detail') }]);
   const more = $derived(levelNow() !== 'ruhig');
@@ -171,7 +204,7 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
   <header class="ph">
     <h2 id="wr-title" class="wr-h">{running ? t('This week') : t('Week {n}', { n: isoWeek(monday) })}</h2>
     <p class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</p>
-    <div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>
+    {#if detail}<div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>{/if}
   </header>
 
   {#if running}<GoalCheck link />{/if}
@@ -245,7 +278,7 @@ import { usualWeek } from '../weekrhythm.js'; // the one «usual» week (Noah «
       <!-- «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): only said from 20 times on, before that it only counts -->
       {#if atLeast('alles')}<Zusammenhaenge />{/if}
 
-      {#if tracks?.show}<WocheSpuren {tracks} {today} onday={(d) => (blatt = d)} />{/if}
+      {#if tracks?.show}<WocheSpuren {tracks} {today} onday={(d) => (blatt = d)} more={atLeast('mehr')} usual={trackBand} prev={prevTracks} colorOf={sportColourOf} nameOf={sportNameOf} />{/if}
 
       {#if atLeast('mehr')}
       <section class="card wcard" data-wr="strip" aria-labelledby="wr-strip">

@@ -13,6 +13,12 @@ const T = (en) => DE[en] ?? en;
 const press = (loc, info) => (info.project.name === 'phone' ? loc.tap() : loc.click());
 const SHOTS = process.env.SHOTS || '';
 const LINES = ['wo:mehr', 'wo:verlauf', 'wo:hinweise', 'wo:gefuehl', 'wo:zeitraum'];
+// jump chips, period and level of detail sit behind one line «Diese Woche · Ruhig» (Noah «steuerteilen einklappen» 14.12.2026); a person taps it first
+async function openSteuer(page, info) {
+  const line = page.locator('[data-card-line="wo:steuer"]');
+  await expect(line).toBeVisible();
+  await press(line, info);
+}
 
 async function open(page, context, hash = './#/auswerten/woche', level = 'alles') {
   const errors = [];
@@ -58,6 +64,7 @@ test('Woche: on the phone «This week» stands first and the rest is one line, t
   expect(h).toBeLessThan(3200);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/woche-falten-start-${info.project.name === 'phone' ? 390 : 1440}.png` });
   // «Everything» brings every card back; each is one line until it is opened
+  await openSteuer(page, info);
   await page.locator('[data-wr-detail]').getByRole('button', { name: 'Alles', exact: true }).tap();
   await press(page.locator('[data-card-line="wo:mehr"]'), info);
   await expect(page.locator('[data-tagwoche]')).toBeVisible();
@@ -85,6 +92,7 @@ test('Woche: a line opens its card, a quiet button folds it, the choice stays af
 
 test('Woche: the jump bar opens a folded card and jumps to it', async ({ page, context }, info) => {
   const errors = await open(page, context);
+  await openSteuer(page, info);
   const bar = page.locator('[data-quick-links]');
   await expect(bar.locator('[data-quick="weekvolume"]')).toBeVisible(); // the chip is there although its card is a line
   await press(bar.locator('[data-quick="weekvolume"]'), info);

@@ -1597,37 +1597,37 @@ const LISTED = {
   },
   'f.tools': {
     on: null,
-    steps: ['Open Me › Toolbox, or the Toolbox tile on Today.', 'Choose a tool; «Fits right now» shows the ones for your next trip.', 'Everything works without the internet; «Last results» brings back what a tool made.'],
+    steps: ['Open Trips › Toolbox, or the Toolbox tile on Today.', 'Choose a tool; «Fits right now» shows the ones for your next trip.', 'Everything works without the internet; «Last results» brings back what a tool made.'],
     example: 'Example: 3.2 bar → 46.4 psi for the tyre pump abroad.',
   },
   'f.pdftools': {
     on: null,
-    steps: ['Open Me › Toolbox › PDF and choose PDFs or photos.', 'Put them in order with the arrows or by dragging.', 'Tap «Merge into one PDF» or «Make smaller», then «Save or share».'],
+    steps: ['Open Trips › Toolbox › PDF and choose PDFs or photos.', 'Put them in order with the arrows or by dragging.', 'Tap «Merge into one PDF» or «Make smaller», then «Save or share».'],
     example: 'Example: three receipt photos → one PDF of 3 pages for the insurance.',
   },
   'f.phototools': {
     on: '«Cut out» loads a model once (about 45 MB); after that it works offline.',
-    steps: ['Open Me › Toolbox › Photos and choose a photo.', 'Drag the frame to cut, choose the size; «Cut out» removes the background.', 'Tap «Make photo», then «Save or share».'],
+    steps: ['Open Trips › Toolbox › Photos and choose a photo.', 'Drag the frame to cut, choose the size; «Cut out» removes the background.', 'Tap «Make photo», then «Save or share».'],
     example: 'Example: bike photo 4.2 MB → Medium 1280 px, about 300 KB.',
   },
   'f.markup': {
     on: null,
-    steps: ['Take the screenshot on your phone as always, then open Me › Toolbox › Edit a picture.', 'Tap «Choose pictures»; per page turn, cut or draw (pen, highlighter, text, arrow).', 'Choose «One PDF» or «Single pictures», then «Save or share».'],
+    steps: ['Take the screenshot on your phone as always, then open Trips › Toolbox › Edit a picture.', 'Tap «Choose pictures»; per page turn, cut or draw (pen, highlighter, text, arrow).', 'Choose «One PDF» or «Single pictures», then «Save or share».'],
     example: 'Example: three screenshots of a booking → cut, the price highlighted → one PDF of 3 pages.',
   },
   'f.money': {
     on: 'The rates need the internet once a day; offline the last ones count.',
-    steps: ['Open Me › Toolbox › Currencies.', 'Type the amount and choose its currency.', 'See it in Franken and the other main currencies.'],
+    steps: ['Open Trips › Toolbox › Currencies.', 'Type the amount and choose its currency.', 'See it in Franken and the other main currencies.'],
     example: 'Example: 24.50 EUR → about 23 CHF.',
   },
   'f.tripcosts': {
     on: 'For «Request by TWINT», add your TWINT number once under Me › Pay › Invoices.',
-    steps: ['Open Me › Toolbox › Trip costs and choose the trip.', 'Add who was there, then each expense with who paid it; a receipt photo fills in amount and date.', 'Under «Who owes whom» tap «Request by TWINT».'],
+    steps: ['Open Trips › Toolbox › Trip costs and choose the trip.', 'Add who was there, then each expense with who paid it; a receipt photo fills in amount and date.', 'Under «Who owes whom» tap «Request by TWINT».'],
     example: 'Example: you paid the hotel 180 CHF for three → Anna and Ben each pay you 60 CHF.',
   },
   'f.ablage': {
     on: null,
-    steps: ['Open Me › Documents or Me › Toolbox › Links and files.', 'Tap «Add link» or «Add file» (up to 5 MB).', 'Move, rename or delete an entry with its buttons.'],
+    steps: ['Open Me › Documents or Trips › Toolbox › Links and files.', 'Tap «Add link» or «Add file» (up to 5 MB).', 'Move, rename or delete an entry with its buttons.'],
     example: 'Example: the timetable link and the train ticket as PDF, both in one place.',
   },
   'f.weblinks': {
@@ -1637,47 +1637,47 @@ const LISTED = {
   },
   'f.chains': {
     on: null,
-    steps: ['Open Me › Toolbox › Tool chains.', 'Use a ready chain or tap «New chain» and add steps.', 'Tap «Start» and choose the files; the steps run one after the other.'],
+    steps: ['Open Trips › Toolbox › Tool chains.', 'Use a ready chain or tap «New chain» and add steps.', 'Tap «Start» and choose the files; the steps run one after the other.'],
     example: 'Example: «Receipts as one PDF» turns 4 receipt photos into one small PDF to share.',
   },
   'f.convert': {
     on: 'HEIC needs the internet once; after that it works offline.',
-    steps: ['Open Me › Toolbox › Picture format.', 'Choose JPG or PNG, then the pictures.', 'Tap «Save» on each, or «Save all».'],
+    steps: ['Open Trips › Toolbox › Picture format.', 'Choose JPG or PNG, then the pictures.', 'Tap «Save» on each, or «Save all».'],
     example: 'Example: IMG_0042.HEIC → IMG_0042.jpg for the online form; velo.jpg as JPG → velo-umgewandelt.jpg, the old one stays.',
   },
   'f.video': {
     on: null,
-    steps: ['Open Me › Toolbox › Make video smaller.', 'Choose the size, then the video.', 'Keep the page open until it is done, then «Save or share».'],
+    steps: ['Open Trips › Toolbox › Make video smaller.', 'Choose the size, then the video.', 'Keep the page open until it is done, then «Save or share».'],
     example: 'Example: a 90 MB phone video → about 10 MB with «Small».',
   },
   'f.qr': {
     on: null,
-    steps: ['Open Me › Toolbox › Make a QR code.', 'Type a text or link, or the WLAN name and password.', 'Show the code, or tap «Save as picture».'],
+    steps: ['Open Trips › Toolbox › Make a QR code.', 'Type a text or link, or the WLAN name and password.', 'Show the code, or tap «Save as picture».'],
     example: 'Example: the guest WLAN as a code for friends at home.',
   },
   'f.mapmeasure': {
     on: 'The map needs the internet; the line stays on the device.',
-    steps: ['Open Me › Toolbox › Measure a route.', 'Tap along the road, point by point; the length shows on top.', 'Tap «Save as GPX» to use it in a trip or on the Garmin.'],
+    steps: ['Open Trips › Toolbox › Measure a route.', 'Tap along the road, point by point; the length shows on top.', 'Tap «Save as GPX» to use it in a trip or on the Garmin.'],
     example: 'Example: the way to the lake, 12.4 km, as GPX.',
   },
   'f.gears': {
     on: null,
-    steps: ['Open Me › Toolbox › Gear ratios.', 'Type the chainrings and the cassette, choose the wheel.', 'Read km/h, metres per turn or the ratio in the table.'],
+    steps: ['Open Trips › Toolbox › Gear ratios.', 'Type the chainrings and the cassette, choose the wheel.', 'Read km/h, metres per turn or the ratio in the table.'],
     example: 'Example: 40 × 42 at 90 rpm → about 6 km/h for a steep climb.',
   },
   'f.level': {
     on: 'On a computer there is no motion sensor; use the phone.',
-    steps: ['Open Me › Toolbox › Spirit level.', 'Lay the phone flat on the surface or stand it on its edge.', 'Read the degrees and the slope in percent.'],
+    steps: ['Open Trips › Toolbox › Spirit level.', 'Lay the phone flat on the surface or stand it on its edge.', 'Read the degrees and the slope in percent.'],
     example: 'Example: saddle 2.5° nose down.',
   },
   'f.barcode': {
     on: 'The camera scan needs Chrome on the phone; typing the number works everywhere.',
-    steps: ['Open Me › Toolbox › Bar code → gear.', 'Tap «Scan bar code» or type the number.', 'A known code opens its item; a new one: type a name, «Add to gear».'],
+    steps: ['Open Trips › Toolbox › Bar code → gear.', 'Tap «Scan bar code» or type the number.', 'A known code opens its item; a new one: type a name, «Add to gear».'],
     example: 'Example: scan the tube box → the spare tube opens in Material.',
   },
   'f.light': {
     on: null,
-    steps: ['Open Me › Toolbox › Magnifier and light.', 'Tap «Magnifier and light» and allow the camera.', 'Zoom, «Hold picture», or switch the light on.'],
+    steps: ['Open Trips › Toolbox › Magnifier and light.', 'Tap «Magnifier and light» and allow the camera.', 'Zoom, «Hold picture», or switch the light on.'],
     example: 'Example: read the tyre size 40-622 on a dark sidewall.',
   },
   'f.packphoto': {
@@ -1909,7 +1909,7 @@ const LISTED = {
   'f.push': {
     on: 'Needs Chrome on the phone. Once: «Copy the address for cron-job.org» on this page and paste it in cron-job.org.',
     steps: ['Open Me › Reminders on the phone.', 'Switch on «On the phone» and allow notifications.', 'Switch on the reminders you want; what you tick off on another device no longer comes.'],
-    example: 'Example: the evening before a trip at 19:00 «Tomorrow: Alpenrunde. The evening-before check is waiting.»',
+    example: 'Example: the evening before, 20:00 «Tomorrow 85 km: Alpenrunde. Rain from 14:00, so the rain jacket comes along.»',
   },
   'f.shortcuts': {
     on: 'Computer with a keyboard.',
@@ -2360,27 +2360,27 @@ const LISTED = {
   // Heute als Begleiter PR 2 (Noah 28.10.2026 «ok freigabe»): 5 tools and 3 phone reminders that had no line in the catalogue
   'f.calc': {
     on: null,
-    steps: ['Open Me › Toolbox › Calculator.', 'Type the numbers or tap the keys.', 'Tap one of the last ten lines to use it again.'],
+    steps: ['Open Trips › Toolbox › Calculator.', 'Type the numbers or tap the keys.', 'Tap one of the last ten lines to use it again.'],
     example: 'Example: 68 × 3 ÷ 2 = 102 for the hut, shared by two.',
   },
   'f.units': {
     on: null,
-    steps: ['Open Me › Toolbox › Convert units.', 'Choose the kind, e.g. pressure.', 'Type the value and pick the two units.'],
+    steps: ['Open Trips › Toolbox › Convert units.', 'Choose the kind, e.g. pressure.', 'Type the value and pick the two units.'],
     example: 'Example: 2.1 bar → 30.5 psi for the pump abroad.',
   },
   'f.zones': {
     on: null,
-    steps: ['Open Me › Toolbox › Time zones.', 'Add a place or a zone.', 'See its time and the difference to here.'],
+    steps: ['Open Trips › Toolbox › Time zones.', 'Add a place or a zone.', 'See its time and the difference to here.'],
     example: 'Example: Reykjavik is 1 hour behind, Tokyo 8 hours ahead.',
   },
   'f.compasstool': {
     on: 'Needs the motion sensor of the phone; a computer has no compass.',
-    steps: ['Open Me › Toolbox › Compass.', 'Allow the motion sensor once.', 'Hold the phone flat and read your direction.'],
+    steps: ['Open Trips › Toolbox › Direction.', 'Allow the motion sensor once.', 'Hold the phone flat and read your direction.'],
     example: 'Example: you head south-west, the wind comes from the west.',
   },
   'f.phrases': {
     on: null,
-    steps: ['Open Me › Toolbox › Phrases abroad.', 'Choose the language.', 'Show the sentence to the person.'],
+    steps: ['Open Trips › Toolbox › Phrases abroad.', 'Choose the language.', 'Show the sentence to the person.'],
     example: 'Example: «Est-ce que je peux remplir ma gourde ?»',
   },
   'f.lightpush': {

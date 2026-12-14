@@ -651,6 +651,8 @@ import packenfertig from './packenfertig.js';
 import nachdertour from './nachdertour.js';
 // «Aktiv neu» (Noah 22.10.2026): Aktiv zum Machen, Auswerten zum Anschauen; spread last
 import aktivbereich from './aktivbereich.js';
+import sportreiter from './sportreiter.js';
+import wuenscheFilter from './wuensche-filter.js';
 // «Alltag fertig bauen» (Klick-Rundgang 22.10.2026): repairs of Mein Tag, Meine Woche, Velo pflegen; spread last
 import alltagfertig from './alltagfertig.js';
 // «Alltag sichtbar» (332 Use Cases, Noah 24.10.2026): Heute fällig, Merken tab, bike folder and Gear views one tap away
@@ -1126,6 +1128,8 @@ const ORDERED = [
   allesfinden2,
   neuemenu,
   aktivbereich,
+  sportreiter,
+  wuenscheFilter,
   stopps,
   meilensteinebelohnung,
   nextsterne,

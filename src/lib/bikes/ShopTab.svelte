@@ -18,6 +18,7 @@
   import { t, tn, locale } from '../i18n.svelte.js';
   import { ReceiptText, Wrench, ChevronRight, ClipboardList, ListChecks, Plus, Lightbulb, Image as ImageIcon } from '@lucide/svelte';
   import VeloHead from './VeloHead.svelte';
+  import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import OrderDialog from '../care/OrderDialog.svelte';
   import BikeChips from './BikeChips.svelte';
   // Impeccable Runde 2 (18.10.2026, Werkstatt 1-3): the same «Auftrag für den Velomech» as in Care,
@@ -83,6 +84,7 @@
     bike={pick ? (bikes.find((b) => b.id === pick) ?? null) : null}
     sub={`${tn(visits.length, '{n} visit', '{n} visits')}${yearCost ? ` · ${pick ? t('{year}: {chf} for {bike}', { year, chf: chfText(yearCost), bike: names[pick] }) : t('{year}: {chf}|cost', { year, chf: chfText(yearCost) })}` : ''}`}
   />
+  <VeloReiter view="shop" bikeId={pick ?? null} />
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card, at the end the fold; the Einstieg carries the tip of
     the day (as on Aktiv), the tip line only when the Einstieg is taken away -->
   <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->

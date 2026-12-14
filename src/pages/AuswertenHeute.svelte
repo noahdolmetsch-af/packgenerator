@@ -1,9 +1,10 @@
 <script>
   /**
    * «Auswerten neu» Teil 1 (Noah 24.11.2026 «1b 2a 3b 4a 5a», «eigenes normal», «über die Jahre verteilt»): the start of Auswerten.
-   * Content first: the answer for today (the same as on the page «Form»: tagesantwort.js) with its reason, then the three
-   * body values of today against YOUR OWN usual range of the last 12 months (the last 4 weeks as the second number),
-   * then the four questions that lead to the pages below. The old start stands unchanged at #/auswerten/uebersicht.
+   * Content first: the answer for today (the same as on the page «Form»: tagesantwort.js) with its reason, then «Deine Fragen»:
+   * the six answers of the page «Fragen» (Noah «1a» 13.12.2026, thread «Bereich Auswerten verbessern»), then the three
+   * body values of today against YOUR OWN usual range of the last 12 months (the last 4 weeks as the second number).
+   * «Alle Auswertungen» and the way to the Overview stand at the end; no search field on this page (1a).
    * Observation only: it says where a value stands, never why.
    */
   import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
@@ -13,13 +14,16 @@
   import { RAMP_MAX } from '../lib/form.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { levelWord, answerLine, answerWhy, tourText, PART_NAMES } from '../lib/flow/form/words.js';
-  import { valueCards } from '../lib/auswerten/heute.js';
-  import { QUESTIONS } from '../lib/auswerten/fragen.js';
+  import { valueCards, WORD } from '../lib/auswerten/heute.js'; // WORD: «Üblich in zwei Wörtern» (Noah «a» 14.12.2026)
+  import FragenDaten from '../lib/fragen/FragenDaten.svelte';
+  import FrageKarte from '../lib/fragen/FrageKarte.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
   import AlleBereiche from '../lib/auswerten/AlleBereiche.svelte';
   import { shown } from '../lib/messwerte.js';
   import { addTodo } from '../lib/merkendb.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
+  import ActionRow from '../lib/ui/ActionRow.svelte';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte';
@@ -54,11 +58,9 @@
 <div class="heute" data-page="auswerten-heute">
   <header class="ph">
     <h1 class="title" data-page-title><AreaTile place="analysis" />{t('Status|tab')}</h1>
-    <p class="sub">{t('What your watch says today, against your own usual.')}</p>
+    <!-- «Kopf kompakter» (Noah «2 kopf kompakter» 14.12.2026): no sentence under the title, the answer of the day follows at once
+         (the sentence lives in the «?» window of the page) -->
   </header>
-
-  <!-- «Alle Auswertungen» (Noah «a» 01.12.2026): one closed line, the six areas open from it -->
-  <AlleBereiche />
 
   <!-- The answer for today -->
   {#if f}
@@ -76,18 +78,37 @@
             {#if f.tour}<li data-form-tour><Mountain size={16} aria-hidden="true" /><span>{tourText(f.tour)}</span></li>{/if}
           </ul>
         {/if}
-        <div class="acts">
+        <!-- «Kopf kompakter» (Noah 14.12.2026): the main button fills its row, the two quiet ways share one row (Aktionsreihe, Linkreihe) -->
+        <ActionRow class="acts">
           <button class="btn hi" type="button" onclick={note} disabled={noted} data-heute-note>{t('Note it for today')}</button>
-          <a class="btn" href="#/check/morning" data-heute-differ>{t('I see it differently')}</a>
-          <a class="more" href="#/flow/form" data-heute-why-link>{t('Why does the app say this?')} <ChevronRight size={16} aria-hidden="true" /></a>
-        </div>
+        </ActionRow>
+        <LinkRow class="links">
+          <a class="btn btn-link" href="#/check/morning" data-heute-differ>{t('I see it differently')}</a>
+          <a class="btn btn-link" href="#/flow/form" data-heute-why-link>{t('Why does the app say this?')} <ChevronRight size={16} aria-hidden="true" /></a>
+        </LinkRow>
         <p class="obs">{t('A suggestion, not a duty. Observation, not a cause.')}</p>
       {:else}
-        <h2 id="h-ans" class="lv">{t('Readiness')}</h2>
-        <p class="line">{t('Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.')}</p>
-        <div class="acts"><a class="btn hi" href="#/auswerten/quellen">{t('Connect your data')}</a></div>
+        <!-- «Kopf kompakter» (Noah 14.12.2026): without data the card is one sentence and one button that fills its row (the heading stays for screen readers) -->
+        <h2 id="h-ans" class="sr">{t('Readiness')}</h2>
+        <p class="line" data-heute-leer><b>{t('Readiness')}:</b> {t('Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.')}</p>
+        <ActionRow class="acts"><a class="btn hi" href="#/auswerten/quellen">{t('Connect your data')}</a></ActionRow>
       {/if}
     </section>
+
+    <!-- «Deine Fragen» (Noah «1a» 13.12.2026): the six answers right under the answer of the day; the questions that still need data as slim rows -->
+    <FragenDaten>
+      {#snippet children({ ready, answers, nothing, okQs, fewQs, stand })}
+        {#if ready && !nothing}
+          <section class="fq" aria-labelledby="h-fq" data-heute-fragen>
+            <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
+            <ul class="fql">
+              {#each okQs as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
+              {#each fewQs as qq (qq.key)}<li><FrageKarte slim q={qq} a={answers[qq.key]} /></li>{/each}
+            </ul>
+          </section>
+        {/if}
+      {/snippet}
+    </FragenDaten>
 
     <!-- Your normal: the body values of today against the last 12 months -->
     <section class="card nrm" aria-labelledby="h-nrm" data-heute-normal>
@@ -106,7 +127,8 @@
                 <NormalBand normal={c.normal} value={c.last?.value ?? null} label={label(c)} />
                 <p class="det">
                   {#if c.place}<b data-place={c.place}>{t(PLACE[c.place])}</b>{/if}
-                  <span>{t('Usual: {lo} to {hi}', { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })}{#if c.normal28}{' · '}{t('Last 4 weeks: {n}', { n: shown(c.key, c.normal28.median, num) })}{/if}</span>
+                  <span>{t(WORD.range, { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })}</span>
+                  {#if c.normal28}<span data-mean28>{t(WORD.mean28, { n: shown(c.key, c.normal28.mean, num) })}</span>{/if}
                   {#if c.share != null}<span>{t('{n} of 100 days were lower', { n: num(c.share) })}</span>{/if}
                 </p>
               {:else}
@@ -123,20 +145,15 @@
     </section>
   {/if}
 
-  <!-- The four questions that lead to the pages below -->
-  <section class="qs" aria-labelledby="h-qs" data-heute-questions>
-    <h2 id="h-qs" class="h2">{t('Your four questions')}</h2>
-    <ul class="grid">
-      {#each QUESTIONS as qu (qu.key)}
-        <li><a class="card q" href={qu.href} data-question={qu.key}><b>{t(qu.title)}</b><span>{t(qu.text)}</span><ChevronRight size={20} aria-hidden="true" /></a></li>
-      {/each}
-    </ul>
-    <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('The old overview')} ›</a><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
-  </section>
+  <!-- the way to the Overview (it left the chips, Noah «3a» 13.12.2026) and to ticking off -->
+  <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('Overview|tab')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
+
 
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
   <PageTiles page="flow" />
+  <!-- «Alle Auswertungen» (Noah «a» 01.12.2026): one closed line, the six areas open from it; at the end since «1a» 13.12.2026 -->
+  <AlleBereiche />
 </div>
 
 <style>
@@ -147,14 +164,8 @@
     max-width: 100%; /* the place is as wide as the others (Noah 04.12.2026 «1a»: 1120 px from main.wide) */
     min-width: 0;
   }
-  .ph .sub {
-    margin: var(--sp-1) 0 0;
-    color: var(--ink-3);
-    font: 400 var(--fs-body) / 1.45 var(--font-body);
-  }
   .ans,
-  .nrm,
-  .q {
+  .nrm {
     padding: var(--sp-4);
   }
   .lv {
@@ -194,15 +205,14 @@
     gap: var(--sp-2);
     align-items: flex-start;
   }
-  .acts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-2) var(--sp-3);
+  .ans :global(.acts) {
     margin-top: var(--sp-3);
   }
-  .acts .btn {
+  .ans :global(.acts .btn) {
     min-height: var(--tap);
+  }
+  .ans :global(.links) {
+    margin-top: var(--sp-2);
   }
   .more {
     display: inline-flex;
@@ -254,7 +264,8 @@
   .det span {
     display: block;
   }
-  .grid {
+  /* «Deine Fragen»: the cards of the page «Fragen», one under the other (two columns from 900 px) */
+  .fql {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
@@ -262,33 +273,10 @@
     padding: 0;
     list-style: none;
   }
-  @media (min-width: 640px) {
-    .grid {
+  @media (min-width: 900px) {
+    .fql {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-  .q {
-    position: relative;
-    display: grid;
-    gap: 2px;
-    min-height: 64px;
-    padding-right: 40px;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .q span {
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .q :global(svg) {
-    position: absolute;
-    right: var(--sp-3);
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-3);
-  }
-  .q:hover {
-    background: var(--paper-2);
   }
   .old {
     display: flex;

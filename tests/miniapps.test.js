@@ -45,10 +45,10 @@ describe('small apps', () => {
   });
 });
 
-describe('Kursblick: four tabs (Noah 06.12.2026 «3a»)', () => {
+describe('Kursblick: five tabs (Noah 06.12.2026 «3a», Ideas 13.12.2026 «1a»)', () => {
   const kurs = MINI_APPS.find((a) => a.key === 'kursblick');
-  it('has Start, Gold, My investments and Sources', () => {
-    expect(kurs.tabs.map((tb) => tb.key)).toEqual(['today', 'gold', 'investments', 'sources']);
+  it('has Start, Gold, My investments, Ideas and Sources', () => {
+    expect(kurs.tabs.map((tb) => tb.key)).toEqual(['today', 'gold', 'investments', 'ideas', 'sources']);
   });
   it('lights the tab of every old address', () => {
     const tab = (h) => miniTabOf(kurs, h);
@@ -58,6 +58,7 @@ describe('Kursblick: four tabs (Noah 06.12.2026 «3a»)', () => {
     expect(tab('#/kurse/gold')).toBe('gold');
     expect(tab('#/kurse/entscheidung')).toBe('gold');
     for (const h of ['#/kurse/anlagen', '#/kurse/anlagen/zahlen', '#/kurse/portfolio', '#/kurse/wunschliste', '#/kurse/bestand']) expect(tab(h)).toBe('investments');
+    expect(tab('#/kurse/ideen')).toBe('ideas');
     expect(tab('#/kurse/quellen')).toBe('sources');
   });
 });

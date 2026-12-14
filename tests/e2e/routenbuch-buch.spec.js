@@ -61,6 +61,40 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
   }
+  // time plan: days from the pace, a changed setting stays after a reload, back to the standard
+  await page.locator('[data-bk-tab="plan"]').click();
+  await expect(page.locator('[data-bk-plan-day]')).toHaveCount(1);
+  await expect(page.locator('[data-bk-plan-row]')).toHaveCount(13);
+  await expect(page.locator('[data-bk-plan-row]').first()).toContainText(T('Daylight|buch'));
+  await page.locator('[data-bk-plan-field="vf"]').fill('11');
+  await page.locator('[data-bk-plan-field="hmh"]').fill('200');
+  await page.locator('[data-bk-plan-field="hmh"]').blur();
+  await expect.poll(() => page.locator('[data-bk-plan-day]').count()).toBeGreaterThan(1);
+  await expect(page.locator('[data-bk-plan-reset]')).toBeVisible();
+  await page.reload();
+  await page.locator('[data-bk-tab="plan"]').click();
+  await expect(page.locator('[data-bk-plan-field="vf"]')).toHaveValue('11');
+  await expect(page.locator('[data-bk-plan-field="hmh"]')).toHaveValue('200'); // both quick changes stay
+  expect(await page.locator('[data-bk-plan-day]').count()).toBeGreaterThan(1);
+  await page.locator('[data-bk-plan-reset]').click();
+  await expect(page.locator('[data-bk-plan-day]')).toHaveCount(1);
+  // calls: the marked calls, the slip and a tick that stays
+  await page.locator('[data-bk-tab="calls"]').click();
+  await expect(page.locator('[data-bk-call]')).toHaveCount(2);
+  const tick = page.locator('[data-bk-key] [data-bk-tick]').first();
+  await expect(tick).not.toBeChecked();
+  await tick.check();
+  await expect(tick).toBeChecked();
+  await page.reload();
+  await page.locator('[data-bk-tab="calls"]').click();
+  await expect(page.locator('[data-bk-key] [data-bk-tick]').first()).toBeChecked();
+  // climbs: the list, sorted by metres; a tap sends the kilometre box to the foot of the climb
+  await page.locator('[data-bk-tab="climbs"]').click();
+  await expect(page.locator('[data-bk-climb]')).toHaveCount(3);
+  await page.locator('[data-bk-climb-sort]').selectOption('gain');
+  await expect(page.locator('[data-bk-climb]').first()).toContainText('Beispiel-Joch');
+  await page.locator('[data-bk-climb] [data-bk-climb-go]').first().click();
+  await expect(page.locator('[data-bk-km-input]')).toHaveValue('200');
   // gaps: the tables, longer at night when places are shut
   await page.locator('[data-bk-tab="gaps"]').click();
   await expect(page.locator('[data-bk-gap-sec="shop"] [data-bk-gap]')).toHaveCount(5);
@@ -70,6 +104,16 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
   await page.locator('[data-bk-gap-slot]').selectOption('nt');
   await expect.poll(first).toBeGreaterThan(day);
   await expect(page.locator('[data-bk-gap-sec="shop"] [data-bk-gap]').first()).toContainText(T('Start|buch'));
+  // book: a line every 5 km with sector marks, the directory by kind, a kilometre opens «Where am I?»
+  await page.locator('[data-bk-tab="book"]').click();
+  expect(await page.locator('[data-bk-brow]').count()).toBeGreaterThan(20);
+  await expect(page.locator('[data-bk-sector]').first()).toBeVisible();
+  const all = await page.locator('[data-bk-dir] .bk-note').innerText();
+  await page.locator('[data-bk-dir-kind]').selectOption('water');
+  await expect(page.locator('[data-bk-dir] .bk-note')).not.toHaveText(all);
+  await expect(page.locator('[data-bk-drow]').first()).toBeVisible();
+  await page.locator('[data-bk-brow] .bk-km').nth(4).click();
+  await expect(page.locator('[data-bk-km-input]')).toHaveValue('20');
   // info: the data line, remove with undo
   await page.locator('[data-bk-tab="info"]').click();
   await expect(page.locator('[data-bk-data]')).toContainText(String(inventedBook().pois.length));

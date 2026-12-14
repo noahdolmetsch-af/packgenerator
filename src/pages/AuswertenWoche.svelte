@@ -49,7 +49,8 @@
   import { PART_NAMES } from '../lib/flow/form/words.js';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
-  import { atLeast, raiseForVisit } from '../lib/flow/wochendetail.svelte.js'; // «Detailgrad» Ruhig · Mehr · Alles of the Wochenblick (Noah «1a 2a» 13.12.2026)
+  import { atLeast, raiseForVisit, levelNow, setDetail } from '../lib/flow/wochendetail.svelte.js';
+  import Seg from '../lib/ui/Seg.svelte'; // «Detailgrad» Ruhig · Mehr · Alles of the Wochenblick (Noah «1a 2a» 13.12.2026)
   import {  } from '../lib/training.js';
   import { dauerSek } from '../lib/dauer.js';
   import { zusIds } from '../lib/flow/doppelt-ticks.js';
@@ -123,6 +124,10 @@
   /* nothing ticked and nothing recorded at all: ONE calm card instead of the same hint under five cards (your day, what stands out, day total, week volume, report) */
   const leerGanz = $derived(!!d && units.length === 0 && !d.activities.length);
   const mode = $derived(period.mode);
+  // «Steuerzeilen einklappen» (Noah 14.12.2026): the closed line says what the page shows now («Diese Woche · Ruhig»)
+  const LEVEL_NAMES = $derived([{ key: 'ruhig', name: t('Calm|detail') }, { key: 'mehr', name: t('More|detail') }, { key: 'alles', name: t('Everything|detail') }]);
+  const spanName = $derived(period.mode === 'week' && !period.back ? t('This week') : period.mode === 'all' ? t('Everything|period') : labelOf(period, today, locale()) ?? '');
+  const steuerLabel = $derived(`${spanName} · ${LEVEL_NAMES.find((x) => x.key === levelNow())?.name ?? ''}`);
   /* the report with day total and week volume repeats the five numbers while the period is one week: it shows from «Everything» on; every other period keeps it (it is the main content there) */
   const zeitShown = $derived(mode !== 'week' || atLeast('alles'));
   const mehrShown = $derived(mode !== 'week' || atLeast('mehr')); // in the other periods nothing of «after» is hidden: it is the content there
@@ -210,26 +215,31 @@
     <p class="sub">{t('What you did and how you recovered. Only to look at, nothing is graded.')}</p>
   </header>
 
-  <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
-  <QuickLinks sticky label={t('On this page')} links={[
-    { key: 'week', jump: '[data-wochenrueckblick]', label: t('This week') },
-    ...(leerGanz || !mehrShown ? [] : [{ key: 'day', jump: '[data-tagwoche]', card: 'wo:mehr', label: t('Your day and your week') }]),
-    ...(mehrShown ? [{ key: 'ticks', jump: '[data-haken-verlauf]', card: ['wo:mehr', 'wo:verlauf'], label: t('Tick history') }] : []),
-    ...(leerGanz || !mehrShown ? [] : [{ key: 'stands', jump: '[data-haken-hinweise]', card: ['wo:mehr', 'wo:hinweise'], label: t('What stands out') }]),
-    ...(leerGanz || !zeitShown ? [] : [
-      { key: 'daytotal', jump: '[data-tagestotal]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Day total') },
-      { key: 'weekvolume', jump: '[data-wochenpensum]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Week volume') },
-      { key: 'report', jump: '[data-woche-report]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Report|jump') },
-    ]),
-  ]} />
+  <!-- «Steuerzeilen einklappen» (Noah «4 steuerteilen einklappen» 14.12.2026): the jump chips, the period and the level of detail
+       start as ONE line («Diese Woche · Ruhig»), on every screen; a tap opens all three. The page starts with the week itself. -->
+  <CardFold id="wo:steuer" always label={steuerLabel} hint={t('Period and level of detail')}>
+    <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
+    <QuickLinks sticky label={t('On this page')} links={[
+      { key: 'week', jump: '[data-wochenrueckblick]', label: t('This week') },
+      ...(leerGanz || !mehrShown ? [] : [{ key: 'day', jump: '[data-tagwoche]', card: 'wo:mehr', label: t('Your day and your week') }]),
+      ...(mehrShown ? [{ key: 'ticks', jump: '[data-haken-verlauf]', card: ['wo:mehr', 'wo:verlauf'], label: t('Tick history') }] : []),
+      ...(leerGanz || !mehrShown ? [] : [{ key: 'stands', jump: '[data-haken-hinweise]', card: ['wo:mehr', 'wo:hinweise'], label: t('What stands out') }]),
+      ...(leerGanz || !zeitShown ? [] : [
+        { key: 'daytotal', jump: '[data-tagestotal]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Day total') },
+        { key: 'weekvolume', jump: '[data-wochenpensum]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Week volume') },
+        { key: 'report', jump: '[data-woche-report]', card: ['wo:mehr', 'wo:zeitraum'], label: t('Report|jump') },
+      ]),
+    ]} />
 
-  <!-- ONE period switch under the title (Noah 05.12.2026 «3a»); «This week» with the five numbers stands first, everything else sits behind «More on it» -->
-  <section class="card blk" aria-label={t('Period')} data-woche-period>
-    <PeriodBar {today} hint={false} />
-  </section>
+    <!-- ONE period switch under the title (Noah 05.12.2026 «3a»); «This week» with the five numbers stands first, everything else sits behind «More on it» -->
+    <section class="card blk" aria-label={t('Period')} data-woche-period>
+      <PeriodBar {today} hint={false} />
+    </section>
+    <div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>
+  </CardFold>
 
   {#await import('../lib/flow/WochenRueckblick.svelte') then m}
-    <m.default week={rvMonday}>
+    <m.default week={rvMonday} detail={false}>
       <!-- a recording of the watch that is too long to be real asks for an answer: it stays under «This week», above «More on it»; the quiet line of what the watch counted by itself stands there too -->
       {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} /><UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />{/if}{/snippet}
       {#snippet after()}
@@ -275,7 +285,7 @@
                 <li><b class="num">{num(tot.days)}</b><small>{t('Days with training')}</small></li>
                 <li><b class="num">{num(tot.sports)}</b><small>{t('Sports')}</small></li>
               </ul>
-              {#if tot.nCa > 0}<p class="det">{tn(tot.nCa, 'For {n} unit the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', { h: hm(tot.ca) })}</p>{/if}
+              {#if tot.nCa > 0}<p class="det">{tn(tot.nCa, 'For {n} unit the time is estimated (about {h}, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h}, «ca.») with the usual duration of the sport.', { h: hm(tot.ca) })}</p>{/if}
             </section>
 
             <section class="card blk" aria-labelledby="wo-chart-h" data-woche-chart>
@@ -298,7 +308,7 @@
                       <div class="tp"><b>{t(PART_NAMES[r.key])}</b><span class="v num">{val(r.key, r.mean)}</span></div>
                       {#if r.normal}
                         <NormalBand normal={r.normal} value={r.mean} label="{t(PART_NAMES[r.key])}: {r.place ? t(PLACE[r.place]) : ''}" />
-                        <p class="det"><b data-place={r.place}>{r.place ? t(PLACE[r.place]) : ''}</b> · {t('Usual: {lo} to {hi}', { lo: shown(r.key, r.normal.q1, num), hi: shown(r.key, r.normal.q3, num) })} · {tn(r.n, '{n} day with a value', '{n} days with a value')}</p>
+                        <p class="det"><b data-place={r.place}>{r.place ? t(PLACE[r.place]) : ''}</b> · {t('Usual range: {lo} to {hi}', { lo: shown(r.key, r.normal.q1, num), hi: shown(r.key, r.normal.q3, num) })} · {tn(r.n, '{n} day with a value', '{n} days with a value')}</p>
                       {/if}
                     </li>
                   {/each}
@@ -332,6 +342,10 @@
 </div>
 
 <style>
+  /* the level of detail in the one control line (Noah 14.12.2026), like it stood in the head of the week */
+  .dg {
+    max-width: 22rem;
+  }
   .wo {
     display: flex;
     flex-direction: column;

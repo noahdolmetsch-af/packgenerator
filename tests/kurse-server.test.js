@@ -25,6 +25,11 @@ describe('parsers', () => {
     const w = { chart: { result: [{ meta: { gmtoffset: -18000 }, timestamp: [Date.parse('2026-11-03T01:00:00Z') / 1000], indicators: { quote: [{ close: [5] }] } }] } };
     expect(parseYahoo(w)).toEqual([['2026-11-02', 5]]);
   });
+  it('keeps six significant digits below 1 (an exchange rate like won to francs) and four decimals from 1 up', () => {
+    const b = yahoo(['2026-11-02', '2026-11-03', '2026-11-04']);
+    b.chart.result[0].indicators.quote[0].close = [0.000692345678, 0.0054321987, 40.123456];
+    expect(parseYahoo(b)).toEqual([['2026-11-02', 0.000692346], ['2026-11-03', 0.0054322], ['2026-11-04', 40.1235]]);
+  });
   it('a bar of a market that trades around the clock gets the day it ends on, never a Sunday', () => {
     const at = (iso) => Date.parse(iso) / 1000;
     const g = { chart: { result: [{ meta: { gmtoffset: -18000 }, timestamp: [at('2026-10-29T22:00:00Z'), at('2026-11-01T23:00:00Z'), at('2026-11-02T05:00:00Z'), at('2026-11-22T23:00:00Z')], indicators: { quote: [{ close: [1, 2, 3, 4] }] } }] } };

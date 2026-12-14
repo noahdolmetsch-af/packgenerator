@@ -214,7 +214,10 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
   const query = buildQuery(line);
   if (!query) return { error: true, items: null };
   try {
-    const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), ...(urls ? { urls } : {}) });
+    // Noah 13.12.2026 (picture): «Der Kartendienst hat gerade nicht geantwortet». This card asked only the three
+    // world servers, which are often full; the Swiss one (the other searches ask it first) was never tried.
+    const where = thinLine(line).map(([lat, lon]) => ({ lat, lon }));
+    const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(where) });
     const all = parsePois(json, line, km, { max: Infinity });
     const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });

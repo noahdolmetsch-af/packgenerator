@@ -17,7 +17,7 @@
   import { CHECK_HASH } from '../lib/strava/client.svelte.js';
   import Sec from '../lib/flow/kit/Sec.svelte';
   import Overview from '../lib/flow/garmin/Overview.svelte';
-  import FormCard from '../lib/flow/form/FormCard.svelte';
+  import BereitZeile from '../lib/flow/form/BereitZeile.svelte'; // «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): the card stands on Stand
   import PeriodLine from '../lib/flow/PeriodLine.svelte';
   import { period, enterPage } from '../lib/flow/zeitraum.svelte.js';
   import { rangeOf, labelOf } from '../lib/flow/zeitraum.js';
@@ -46,7 +46,8 @@
   const title = $derived(period.mode === 'all' ? t('All time') : labelOf(period, today, locale()));
   const range = $derived({ from: win.from, to: win.to, week, title });
   const avg = $derived(week ? averages(data?.checks ?? [], today, 7) : averagesBetween(data?.checks ?? [], win.from, win.to));
-  const n1 = (v) => (v == null ? '–' : v.toLocaleString(lang.v === 'de' ? 'de-DE' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+  // one decimal like every number of the app (de-CH: «6.4», never «6,4»)
+  const n1 = (v) => (v == null ? '–' : v.toLocaleString(lang.v === 'de' ? 'de-CH' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 </script>
 
 {#snippet waiting()}
@@ -66,8 +67,9 @@
          «Knapper Seitenkopf» (Noah 23.11.2026 «3a»): one sentence; the way to «Heute abhaken» stands in the same line -->
     <p class="sjl"><a href="#/auswerten/sportjahr" data-sportjahr-link>{t('Sports year')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
   </header>
-  <!-- «Form und Erholung» (Noah 20.10.2026 «2b 3a»): the readiness of today, directly under the title (Noah 24.11.2026 «1-5a»: the answer of the day first) -->
-  <FormCard {today} />
+  <!-- «Form und Erholung» (Noah 20.10.2026 «2b 3a»): the readiness of today, directly under the title (Noah 24.11.2026 «1-5a»: the answer of the day first).
+       «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): the card stands only on Stand; here one quiet line leads there -->
+  <BereitZeile {today} />
   <div class="lay">
     <div class="col">
       <!-- Garmin-Übersicht (Noah 20.10.2026 «1:1 nachbauen»): today, «Im Fokus», «Überblick» and «Letzte 7 Tage» -->

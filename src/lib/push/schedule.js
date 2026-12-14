@@ -18,6 +18,7 @@
  * Times are the device's own clock (the phone is in Zurich); 14 days ahead at most.
  */
 import { t, locale } from '../i18n.svelte.js';
+import { bestLimits } from '../auswerten/bestwert.js';
 import { localDay } from '../localday.js';
 import { ridesIntoDark, sunTimes, offsetFor } from '../blockplan.js';
 import { stage, stageCount, pointAt } from '../ride.js';
@@ -37,6 +38,10 @@ import { tageszieleOf, withAuto, remindDays as zielDays } from '../tagesziel.js'
 import { wakeRows, wakeDays } from '../race/atlas-wecker.js';
 import { keyOf as raceKeyOf } from '../race/atlas.js';
 import { dailyItems } from './taeglich.js';
+import { ABEND_STD, abendUrl, abendFacts, abendBody, savedDay } from './abend.js';
+import { chargeList, isCharged } from '../charge.js';
+import { quickHints } from '../quickcare.js';
+import { rainLimit } from '../rainlimit.svelte.js';
 
 export const PUSH_KEY = 'push';
 export const AHEAD_DAYS = 14;
@@ -57,9 +62,14 @@ export const NIGHT_AT = '19:00';
 export const HFV_DAYS = 3;
 export const HFV_AT = '07:30';
 export const HFV_UNTIL = '11:00';
+/** «Neue Bestwerte» (Noah 13.12.2026): the same morning look also asks the resting pulse; on the Sunday at 19:00 one message about the week. */
+export const BEST_WEEK_AT = '19:00';
+export const BEST_WEEK_UNTIL = '23:00';
+export const BEST_WEEKS = 2;
 export const DAY_AT = '08:00';
 export const BACKUP_AT = '19:00';
-export const EVE_STD = 19 * 60;
+/** «Der Abend davor» (Noah «2a» 13.12.2026): 20:00 at the start; before it was 19:00. «Eigene Werte» still changes it. */
+export const EVE_STD = ABEND_STD;
 export const HOT_STD = 30;
 export const BACKUP_STD = 14;
 /* Wetter-Wecker (Paket G): tours up to 10 days ahead, from tomorrow; first look at 07:00 or 18:00. */
@@ -76,7 +86,7 @@ export const RACE_BEFORE = [3, 1];
 export const KINDS = [
   { key: 'birthday', label: 'Birthdays', hint: 'The day before at 18:00 and on the day at 08:00, as set in Merken.' },
   { key: 'plant', label: 'Water the plants', hint: 'On the day a plant needs water.' },
-  { key: 'eve', label: 'Evening before a trip', hint: 'The evening-before check, at the time of «Eigene Werte».' },
+  { key: 'eve', label: 'The evening before|message', hint: 'One message the evening before a trip, at 8 pm or the time of «Eigene Werte»: the rain, the chain, the devices to charge.' },
   { key: 'weather', label: 'Weather on the tour day', hint: 'At 06:30, only for a storm, heat, ice or a thunderstorm.' },
   { key: 'ice', label: 'Ice in the morning', hint: 'From October to April at 06:30, when roads at home can be icy (around 0 °C with rain or snow). Needs your home place.' },
   { key: 'wxwatch', label: 'Weather alarm', hint: 'Before a planned tour: when a good weather window comes or the weather turns. Twice a day, up to 10 days ahead.' },
@@ -118,6 +128,9 @@ export const KINDS = [
   { key: 'night', label: 'Night temperature in the evening', hint: 'Every evening at 19:00: how low it gets tonight, with a word on frost or a change against last night. Needs your home place.' },
   // «HFV in den Vordergrund» (Noah «2b») sits after it for the same reason; off until switched on, like every kind except the fog line
   { key: 'hfv', label: 'High HRV in the morning', hint: 'When your HRV of the night is high (the limit of the HRV hint): one message in the morning, even when the app is closed. The server asks Fitbit and does not keep the value. Needs Fitbit connected.' },
+  // «Neue Bestwerte» (Noah 13.12.2026): on from the start once push is on, like the fog line
+  { key: 'best', label: 'New personal bests', hint: 'When your resting pulse of the night is the lowest, or your HRV the highest, for over 2 months: one message in the morning, even when the app is closed. The server asks Fitbit and does not keep the value. Needs Fitbit connected.' },
+  { key: 'bestweek', label: 'Bests of the week', hint: 'On Sunday at 19:00: one message with the days of the week that had a new best. Only when there was one.' },
 ];
 
 /**
@@ -128,7 +141,7 @@ export const PUSH_GROUPS = [
   { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
-  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'moment', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv'] },
+  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'moment', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
 ];
 /** Paket H (#90): the shopping and charging reminder comes this many days before the trip. */
 export const SHOP_BEFORE = 2;
@@ -145,6 +158,9 @@ export function pushOf(value) {
   const kinds = Object.fromEntries(KINDS.map((k) => [k.key, value?.kinds?.[k.key] === true]));
   // «Nebelgrenze am Morgen»: once push is on, this one is on unless switched off (Noah «3a»); it also needs a home place
   kinds.fog = value?.on === true && value?.kinds?.fog !== false;
+  // «Neue Bestwerte»: the same, on from the start once push is on (Noah 13.12.2026)
+  kinds.best = value?.on === true && value?.kinds?.best !== false;
+  kinds.bestweek = value?.on === true && value?.kinds?.bestweek !== false;
   // Wetter-Wecker: single tours switched off (trip ids), everything is a suggestion
   const wxOff = (Array.isArray(value?.wxOff) ? value.wxOff : []).filter((x) => typeof x === 'string').slice(0, 200);
   // Idee A1: the morning message is on unless switched off (Noah «3a»)
@@ -217,9 +233,15 @@ export function buildList(data) {
 
   const upcoming = (data.trips ?? []).filter((tr) => tr.status === 'planned' && !tr.skipped && DAY.test(tr.startDate ?? '') && tr.startDate >= today && tr.startDate <= addDays(today, AHEAD_DAYS));
   const tourName = (tr) => tr.title || t('Your trip');
+  // «Der Abend davor» (Noah «1a 2a 3a» 13.12.2026): the tour, the rain, the chain and the devices to charge in ONE message (push/abend.js)
   if (on('eve'))
-    for (const tr of upcoming)
-      add({ key: `eve:${tr.id}:${tr.startDate}`, at: atMs(addDays(tr.startDate, -1), hm(eveAt)), title: t('Evening before'), body: t('Tomorrow: {trip}. The evening-before check is waiting.', { trip: tourName(tr) }), url: `#/trip/${tr.id}/packed` });
+    for (const tr of upcoming) {
+      const bike = (data.bikes ?? []).find((b) => b.id === tr.bikeId);
+      const chain = bike ? quickHints(withVisits(bike, data.visits ?? []), { visits: data.visits ?? [], today }).chain : null;
+      const todo = chargeList(tr, data.gearItems ?? []).filter((r) => !isCharged(tr, r.itemId)).map((r) => r.name);
+      const facts = abendFacts({ trip: tr, day: data.abendForecast?.[tr.id] ?? savedDay(tr, now), limit: rainLimit(), chain, todo });
+      add({ key: `eve:${tr.id}:${tr.startDate}`, at: atMs(addDays(tr.startDate, -1), hm(eveAt)), title: t('The evening before|message'), body: abendBody(facts, tourName(tr), t), url: abendUrl(tr.id) });
+    }
   const placeOf = (tr) => {
     const home = data.settings?.homePlace;
     const pl = tr.route?.start ?? (Number.isFinite(tr.place?.lat) ? tr.place : null) ?? (home && Number.isFinite(home.lat) ? home : null);
@@ -297,14 +319,48 @@ export function buildList(data) {
       }
   }
   const hfv = [];
-  // the limit comes from readData (home/hfv-data.js); without it (the hint on Today is off) the server asks for nothing
-  if (on('hfv') && Number.isFinite(data.hfvLimit))
+  const sum = [];
+  // «Neue Bestwerte»: the numbers a night must beat (bestwert.js) from the days on this device; the words go with them, the value of a night never
+  const bestTable = new Map((data.bestRows ?? []).filter((r) => r?.date).map((r) => [r.date, { rhr: r.rhr, hrv: r.hrv }]));
+  const bestOn = on('best') && bestTable.size > 0;
+  const lim = (key, day) => bestLimits(bestTable, key, day).map(({ days, limit }) => ({ days: Number.isFinite(days) ? days : 0, limit }));
+  const bestLines = bestOn
+    ? {
+        rhr: { 60: t('Resting pulse {v}: not this low for over 2 months.', { v: '{v}' }), 90: t('Resting pulse {v}: not this low for over 3 months.', { v: '{v}' }), 180: t('Resting pulse {v}: not this low for over half a year.', { v: '{v}' }), 365: t('Resting pulse {v}: not this low for over a year.', { v: '{v}' }), 0: t('Resting pulse {v}: the lowest since your records began.', { v: '{v}' }) },
+        hrv: { 60: t('HRV {v} ms: not this high for over 2 months.', { v: '{v}' }), 90: t('HRV {v} ms: not this high for over 3 months.', { v: '{v}' }), 180: t('HRV {v} ms: not this high for over half a year.', { v: '{v}' }), 365: t('HRV {v} ms: not this high for over a year.', { v: '{v}' }), 0: t('HRV {v} ms: the highest since your records began.', { v: '{v}' }) },
+      }
+    : null;
+  // the limit comes from readData (home/hfv-data.js); without it (the hint on Today is off) the server asks for nothing, unless the bests are on
+  const hfvOn = on('hfv') && Number.isFinite(data.hfvLimit);
+  if (hfvOn || bestOn)
     for (let d = 0; d < HFV_DAYS; d++) {
       const day = addDays(today, d);
       const until = atMs(day, HFV_UNTIL);
       if (until <= ms) continue;
-      hfv.push({ key: `hfv:${day}`, at: Math.max(atMs(day, HFV_AT), ms), until, date: day, limit: data.hfvLimit, title: t('High HRV'), body: t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: '{v}', min: '{min}' }), url: '#/' });
+      const best = bestOn ? { title: t('New personal best'), rhr: lim('rhr', day), hrv: lim('hrv', day), lines: bestLines } : null;
+      if (!hfvOn && !(best && (best.rhr.length || best.hrv.length))) continue;
+      hfv.push({
+        key: `hfv:${day}`,
+        at: Math.max(atMs(day, HFV_AT), ms),
+        until,
+        date: day,
+        limit: hfvOn ? data.hfvLimit : null,
+        title: t('High HRV'),
+        body: hfvOn ? t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: '{v}', min: '{min}' }) : '',
+        url: '#/',
+        ...(best && (best.rhr.length || best.hrv.length) ? { best } : {}),
+      });
     }
+  // «Bests of the week»: the next Sundays at 19:00 (the server says it only when it told a best that week)
+  if (bestOn && on('bestweek')) {
+    let sunday = today;
+    while (new Date(`${sunday}T12:00:00Z`).getUTCDay() !== 0) sunday = addDays(sunday, 1);
+    for (let w = 0; w < BEST_WEEKS; w++, sunday = addDays(sunday, 7)) {
+      const until = atMs(sunday, BEST_WEEK_UNTIL);
+      if (until <= ms) continue;
+      sum.push({ key: `bestweek:${sunday}`, at: Math.max(atMs(sunday, BEST_WEEK_AT), ms), until, date: sunday, title: t('Bests of the week'), body: t('This week brought {n} new personal bests ({days}). Well done.', { n: '{n}', days: '{days}' }), url: '#/' });
+    }
+  }
   const watch = [];
   if (on('wxwatch')) {
     const home = data.settings?.homePlace;
@@ -493,5 +549,5 @@ export function buildList(data) {
     better: t('From {day} it looks better.', { day: '{day}' }),
     wdays: [4, 5, 6, 7, 8, 9, 10].map((d) => new Date(Date.UTC(2026, 0, d, 12)).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' })), // Sun … Sat
   };
-  return { items: out, weather, watch, rain, hfv, air: on('air') ? airPrefs(data.settings?.air) : null, texts, hotC };
+  return { items: out, weather, watch, rain, hfv, sum, air: on('air') ? airPrefs(data.settings?.air) : null, texts, hotC };
 }

@@ -56,6 +56,19 @@ test.describe('Ich › Träume, Wunschliste, Ideen', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the same dream twice shows as one row and counts once', async ({ page, context }) => {
+    const errors = await start(page, context);
+    const twice = 'test_data_gtp_ Über dem Nebelmeer: auf einen Hügel fahren';
+    await put(page, 'settings', { key: 'dreams', value: { dreams: [{ id: 'a', title: twice, kind: 'other', days: 2, at: '2026-10-01' }, { id: 'b', title: twice, kind: 'other', days: 2, at: '2026-10-02' }] } });
+    await page.goto('./#/me/ideen');
+    await page.reload();
+    await ready(page);
+    const dreams = page.locator('[data-wuensche="dreams"]');
+    await expect(dreams.locator('[data-wuensche-row]')).toHaveCount(1);
+    await expect(dreams).toContainText(twice);
+    expect(errors).toEqual([]);
+  });
+
   test('empty words say what they are for and offer the next step', async ({ page, context }) => {
     const errors = await start(page, context);
     await page.goto('./#/me/ideen');
@@ -64,6 +77,37 @@ test.describe('Ich › Träume, Wunschliste, Ideen', () => {
     await expect(wishes.locator('[data-wuensche-row]')).toHaveCount(0);
     await expect(wishes.getByRole('link', { name: 'Neuer Wunsch' })).toHaveAttribute('href', /#\/gear/);
     await expect(wishes.locator('[data-wuensche-homes]')).toContainText('Zu finden in');
+    expect(errors).toEqual([]);
+  });
+
+  // Vorschlag 3 (Noah «2b» 13.12.2026): one list with a filter, and every place counts the same as the list
+  test('the filter shows one word, the Kompass counts the dreams of every place', async ({ page, context }) => {
+    const errors = await start(page, context);
+    await put(page, 'settings', { key: 'dreams', value: { dreams: [{ id: 'a', title: 'test_data_gtp_ Gotthard', kind: 'alps', days: 2, at: '2026-10-01' }] } });
+    await put(page, 'settings', { key: 'compass', value: { boxes: [{ key: 'dreams', name: 'Dreams|compass' }, { key: 'ideas', name: 'Ideas|compass' }], entries: [{ id: 'e2', box: 'ideas', text: 'test_data_gtp_ Nachtfahrt' }] } });
+    await put(page, 'items', { id: 'g1', name: 'test_data_gtp_ Lenkertasche', ownership: 'wishlist' });
+    // the Kompass box «Träume» is empty, but one dream lives in Abenteuer: the line says 1 and leads to the filtered list
+    await page.goto('./#/me/compass');
+    await page.reload();
+    await ready(page);
+    const line = page.locator('[data-box="dreams"] [data-an-einem-ort="dreams"]');
+    await expect(line).toContainText('Alle Träume an einem Ort');
+    await expect(line).toContainText('1');
+    await line.click();
+    await expect(page).toHaveURL(/#\/me\/ideen\?zeige=dreams$/);
+    const filter = page.locator('[data-wuensche-filter]');
+    await expect(filter).toHaveAttribute('data-wuensche-filter', 'dreams');
+    await expect(page.locator('[data-wuensche]')).toHaveCount(1);
+    await expect(page.locator('[data-wuensche="dreams"]')).toContainText('test_data_gtp_ Gotthard');
+    // «Alle» shows the three words again, with the same numbers
+    await filter.locator('[data-zeige=""]').click();
+    await expect(page.locator('[data-wuensche]')).toHaveCount(3);
+    await expect(filter.locator('[data-zeige=""]')).toContainText('3');
+    // the wishlist and the dreams page carry the same line
+    await page.goto('./#/gear?view=wish');
+    await expect(page.locator('[data-an-einem-ort="wishes"]')).toContainText('1');
+    await page.goto('./#/trips/dreams');
+    await expect(page.locator('[data-an-einem-ort="dreams"]')).toContainText('1');
     expect(errors).toEqual([]);
   });
 });

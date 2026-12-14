@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { createDb } from '../src/lib/db.js';
 import {
   thinLine, buildQuery, kindOf, projectKm, parsePois, lineHash, fetchOverpass, loadPois, readPois, fitsRoute,
-  countKinds, osmUrl, cacheKey, OVERPASS_URLS, MAX_PTS, MAX_POIS, AROUND_M,
+  countKinds, osmUrl, cacheKey, OVERPASS_URLS, OVERPASS_CH, MAX_PTS, MAX_POIS, AROUND_M,
 } from '../src/lib/route/pois.js';
 import { distKm } from '../src/lib/route.js';
 import de from '../src/lib/i18n/de/routepois.js';
@@ -154,6 +154,23 @@ describe('cache per trip', () => {
     await loadPois(db, moved, { fetcher });
     expect(n).toBe(3);
     expect(lineHash(LINE, 22)).not.toBe(lineHash(LINE, 23));
+    db.close();
+  });
+  it('in Switzerland the Swiss server is asked first, then the world servers (Noah 13.12.2026)', async () => {
+    const db = createDb(`routepois-${Math.random()}`);
+    const urls = [];
+    const r = await loadPois(db, trip(), { fetcher: async (url) => (urls.push(url), fail(429)) });
+    expect(urls).toEqual([OVERPASS_CH, ...OVERPASS_URLS]);
+    expect(r).toEqual({ error: true, items: null });
+    // the Swiss server answers: the others are not asked
+    const seen = [];
+    const done = await loadPois(db, trip({ km: 23 }), { fetcher: async (url) => (seen.push(url), ok(ANSWER)) });
+    expect(seen).toEqual([OVERPASS_CH]);
+    expect(done.items).toHaveLength(6);
+    // abroad (Munich): only the world servers
+    const abroad = [];
+    await loadPois(db, { id: 'test_data_gtp_ausland', route: { line: [[48.13, 11.5], [48.2, 11.6]], km: 10 } }, { fetcher: async (url) => (abroad.push(url), fail(429)) });
+    expect(abroad).toEqual(OVERPASS_URLS);
     db.close();
   });
   it('stores at most MAX_POIS and says it cut', async () => {

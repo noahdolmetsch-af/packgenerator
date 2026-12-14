@@ -25,7 +25,7 @@ export function inventedBook() {
   add({ kind: 'food', sub: 'Kiosk', name: 'Kiosk Weit', km: 50, off: 1800, w: 1, hours: 'Mo–Fr 8–12' });
   for (let km = 5; km < 290; km += 17) add({ kind: 'water', sub: km % 2 ? 'Brunnen' : 'Quelle', name: '', km, off: Math.round(km * 3) % 200, conf: km % 3 ? 'ok' : 'mid' });
   for (let km = 20; km < 290; km += 38) {
-    add({ kind: 'sleep', sub: 'Hotel', name: `Hotel Seeblick ${km}`, km, off: 300, phone: '+41 55 000 11 11', lx: km % 2 ? 3 : 2, st: 4, spa: km % 2 ? 1 : 0, top: km % 2 ? 1 + Math.round(km / 38) : 0, webs: 'hotel.example' });
+    add({ kind: 'sleep', sub: 'Hotel', name: `Hotel Seeblick ${km}`, km, off: 300, phone: '+41 55 000 11 11', lx: km % 2 ? 3 : 2, st: 4, spa: km % 2 ? 1 : 0, top: km === 58 ? 1 : km === 134 ? 2 : km % 2 ? 1 + Math.round(km / 38) : 0, webs: 'hotel.example', call: km === 20 || km === 134 ? `Nachtziel Tag ${km === 20 ? 1 : 2}: Zimmer, späte Ankunft` : '' });
     add({ kind: 'sleep', sub: 'Pension', name: `Pension Edelweiss ${km}`, km: km + 0.5, off: 500, lx: 1, hours: 'ab 16 Uhr' });
   }
   add({ kind: 'sleep', sub: 'Unterstand', name: 'Hütte Nord', km: 60, off: 900 });
@@ -38,5 +38,7 @@ export function inventedBook() {
     { k0: 95, k1: 120, gain: 450, e0: 1000, e1: 1450, avg: 1.8, max: 6.2, name: '' },
     { k0: 200, k1: 230, gain: 700, e0: 900, e1: 1600, avg: 2.3, max: 9.4, name: 'Beispiel-Joch' },
   ];
-  return { k0, k1, g0: 0, step, ele, cum, climbs, pois, meta: { title: 'Muster-Buch', sectors: [{ n: 1, a: 0, b: 150 }, { n: 2, a: 150, b: 300 }] } };
+  // an invented line of the route (every 0.5 km, roughly eastwards at 46.8 N) for the light of the time plan
+  const rt = Array.from({ length: Math.round((k1 - k0) / 0.5) + 1 }, (_, i) => [46.8, 8 + (i * 0.5) / 76]);
+  return { k0, k1, g0: 0, step, ele, cum, climbs, pois, rt, rtStep: 0.5, meta: { title: 'Muster-Buch', sectors: [{ n: 1, a: 0, b: 150 }, { n: 2, a: 150, b: 300 }] } };
 }

@@ -23,6 +23,7 @@
   import { askDelete, deleteWithUndo } from '../lib/ui/ask.js';
   import { offerDone, offerRename } from '../lib/ui/rename.svelte.js';
   import { UNDO_MS } from '../lib/ui/undo.js';
+  import CardFold from '../lib/ui/CardFold.svelte';
   import { ChevronDown, ChevronUp, Plus, Pencil, Hand, Watch, CircleDashed, Smartphone, Info, RotateCcw, Gauge, ChartLine, ChevronRight } from '@lucide/svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import AreaIcon from '../lib/abfragen/AreaIcon.svelte';
@@ -57,7 +58,8 @@
   const areas = $derived(areasOf(cfg));
   const groups = $derived([...areas.map((a) => ({ key: a.key, list: questionsIn(cfg, a.key) })), { key: OWN_AREA, list: questionsIn(cfg, OWN_AREA) }]);
   const nameOf = (key) => areaName(key, cfg);
-  let open = $state({ erholung: true });
+  // «Wi gaht's? kürzer» (Noah 14.12.2026, Frage 3a): every area starts as its line («12 Fragen · 4 an»), on every screen; a tap opens it
+  let open = $state({});
   const allOpen = $derived(areas.every((a) => open[a.key]));
   // 0.171 «Handy-Längenbudget»: the sample questions that are off wait folded in their area («n Musterfragen zeigen»);
   // «Alle aufklappen» shows them too
@@ -449,44 +451,49 @@
     </div>
 
     <div class="ich-side">
-      <!-- WG: «Feste Runden», a suggestion: on by default, can be switched off, both times changeable -->
-      <section class="ich-sec" aria-labelledby="ab-rounds-h" data-rounds>
-        <div class="ich-h"><div><h2 id="ab-rounds-h">{t('Fixed rounds')}</h2><p class="ich-hs">{t('a suggestion, can be switched off')}</p></div></div>
-        <div class="card side">
-          <div class="rsw">
-            <span class="rm"><b>{t('Ask in two rounds')}</b><small>{t('Questions before 11:00 come in the morning round, all others in the evening round.')}</small></span>
-            <label class="ab-sw"><span class="sr">{t('Ask in two rounds')}</span><input type="checkbox" role="switch" checked={cfg.rounds.on} onchange={(e) => save(setRounds(cfg, { on: e.currentTarget.checked }))} /></label>
-          </div>
-          {#if cfg.rounds.on}
-            <div class="rtimes">
-              <label><span>{t('Morning round')}</span><input class="inp num" type="time" value={cfg.rounds.morning} onchange={(e) => setTime('morning', e.currentTarget.value)} data-round="morning" /></label>
-              <label><span>{t('Evening round')}</span><input class="inp num" type="time" value={cfg.rounds.evening} onchange={(e) => setTime('evening', e.currentTarget.value)} data-round="evening" /></label>
+      <!-- «Einstellungen der Fragen» (Noah 14.12.2026, Frage 3a): rounds, words, the buttons of the greeting and where the answers go start as one line on a phone -->
+      <CardFold id="ab:einstellungen" label={t('Settings of the questions')} hint={t('Rounds, words, buttons of the greeting')}>
+        <!-- WG: «Feste Runden», a suggestion: on by default, can be switched off, both times changeable -->
+        <section class="ich-sec" aria-labelledby="ab-rounds-h" data-rounds>
+          <div class="ich-h"><div><h2 id="ab-rounds-h">{t('Fixed rounds')}</h2><p class="ich-hs">{t('a suggestion, can be switched off')}</p></div></div>
+          <div class="card side">
+            <div class="rsw">
+              <span class="rm"><b>{t('Ask in two rounds')}</b><small>{t('Questions before 11:00 come in the morning round, all others in the evening round.')}</small></span>
+              <label class="ab-sw"><span class="sr">{t('Ask in two rounds')}</span><input type="checkbox" role="switch" checked={cfg.rounds.on} onchange={(e) => save(setRounds(cfg, { on: e.currentTarget.checked }))} /></label>
             </div>
-          {/if}
-        </div>
-      </section>
-      <!-- «Wechsel-Varianten»: a question asks in other words from day to day; this switch keeps the main words -->
-      <section class="ich-sec" aria-labelledby="ab-words-h" data-words>
-        <div class="ich-h"><div><h2 id="ab-words-h">{t('Words of the questions')}</h2><p class="ich-hs">{t('a suggestion, can be switched off')}</p></div></div>
-        <div class="card side">
-          <div class="rsw">
-            <span class="rm"><b>{t('Always the main question')}</b><small>{t('Many questions ask in other words from day to day. The meaning and your answers stay the same. Switch on to always see the main question.')}</small></span>
-            <label class="ab-sw"><span class="sr">{t('Always the main question')}</span><input type="checkbox" role="switch" checked={cfg.mainOnly} onchange={(e) => save(setMainOnly(cfg, e.currentTarget.checked))} data-main-only /></label>
+            {#if cfg.rounds.on}
+              <div class="rtimes">
+                <label><span>{t('Morning round')}</span><input class="inp num" type="time" value={cfg.rounds.morning} onchange={(e) => setTime('morning', e.currentTarget.value)} data-round="morning" /></label>
+                <label><span>{t('Evening round')}</span><input class="inp num" type="time" value={cfg.rounds.evening} onchange={(e) => setTime('evening', e.currentTarget.value)} data-round="evening" /></label>
+              </div>
+            {/if}
           </div>
-        </div>
-      </section>
-      <HelloButtonsSection />
-      <section class="ich-sec" aria-labelledby="ab-where-h">
-        <div class="ich-h"><div><h2 id="ab-where-h">{t('Where the answers go')}</h2></div></div>
-        <div class="card side">
-          <p class="p">{t('All answers go into one history under Data, together with the values from Fitbit and Strava.')}</p>
-          <ul class="reads">
-            <li><RotateCcw size={16} aria-hidden="true" /><span>{t('Rückblick of a trip')}</span><small>{t('Mood, sleep, resting pulse')}</small></li>
-            <li><Gauge size={16} aria-hidden="true" /><span>{t('Watts per kg')}</span><small>{t('Weight')}</small></li>
-            <li><ChartLine size={16} aria-hidden="true" /><span>{t('Balance')}</span><small>{t('all answers')}</small></li>
-          </ul>
-          <a class="btn" href="#/me/history">{t('See the history')}<ChevronRight size={16} aria-hidden="true" /></a>
-        </div>
+        </section>
+        <!-- «Wechsel-Varianten»: a question asks in other words from day to day; this switch keeps the main words -->
+        <section class="ich-sec" aria-labelledby="ab-words-h" data-words>
+          <div class="ich-h"><div><h2 id="ab-words-h">{t('Words of the questions')}</h2><p class="ich-hs">{t('a suggestion, can be switched off')}</p></div></div>
+          <div class="card side">
+            <div class="rsw">
+              <span class="rm"><b>{t('Always the main question')}</b><small>{t('Many questions ask in other words from day to day. The meaning and your answers stay the same. Switch on to always see the main question.')}</small></span>
+              <label class="ab-sw"><span class="sr">{t('Always the main question')}</span><input type="checkbox" role="switch" checked={cfg.mainOnly} onchange={(e) => save(setMainOnly(cfg, e.currentTarget.checked))} data-main-only /></label>
+            </div>
+          </div>
+        </section>
+        <HelloButtonsSection />
+        <section class="ich-sec" aria-labelledby="ab-where-h">
+          <div class="ich-h"><div><h2 id="ab-where-h">{t('Where the answers go')}</h2></div></div>
+          <div class="card side">
+            <p class="p">{t('All answers go into one history under Data, together with the values from Fitbit and Strava.')}</p>
+            <ul class="reads">
+              <li><RotateCcw size={16} aria-hidden="true" /><span>{t('Rückblick of a trip')}</span><small>{t('Mood, sleep, resting pulse')}</small></li>
+              <li><Gauge size={16} aria-hidden="true" /><span>{t('Watts per kg')}</span><small>{t('Weight')}</small></li>
+              <li><ChartLine size={16} aria-hidden="true" /><span>{t('Balance')}</span><small>{t('all answers')}</small></li>
+            </ul>
+            <a class="btn" href="#/me/history">{t('See the history')}<ChevronRight size={16} aria-hidden="true" /></a>
+          </div>
+        </section>
+      </CardFold>
+      <section class="ich-sec">
         <p class="hint" data-ab-where><Info size={15} aria-hidden="true" /><span>{t('You answer on {place}, under «{more}». The results are under', { place: t('Today|place'), more: t('More questions|moment') })} <a class="ab-lnk" href="#/auswerten/verlauf">{t('Analysis|place')} › {t('Course|tab')}</a>.</span></p>
         <PasstHier place="abfragen" />
       </section>

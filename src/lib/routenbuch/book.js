@@ -45,6 +45,7 @@ export function bookOf(raw) {
     if (str(p.hours)) q.hours = str(p.hours);
     if (str(p.extra)) q.extra = str(p.extra);
     if (str(p.webs)) q.webs = str(p.webs);
+    if (str(p.call)) q.call = str(p.call);
     if (p.w) q.w = 1;
     if (p.spa) q.spa = 1;
     if (num(p.st)) q.st = num(p.st);
@@ -59,7 +60,10 @@ export function bookOf(raw) {
   if (!pois.length) return null;
   const climbs = (Array.isArray(raw.climbs) ? raw.climbs : []).filter((c) => c && num(c.k0) !== null && num(c.k1) !== null).map((c) => ({ k0: num(c.k0), k1: num(c.k1), gain: num(c.gain) ?? 0, e0: num(c.e0) ?? 0, e1: num(c.e1) ?? 0, avg: num(c.avg) ?? 0, max: num(c.max) ?? 0, name: str(c.name) }));
   const meta = raw.meta && typeof raw.meta === 'object' ? { title: str(raw.meta.title), sectors: Array.isArray(raw.meta.sectors) ? raw.meta.sectors.filter((s) => num(s?.n) !== null && num(s?.a) !== null && num(s?.b) !== null) : [] } : { title: '', sectors: [] };
-  return { k0, k1, g0: num(raw.g0) ?? k0, step, ele, cum, climbs, pois, meta };
+  // the line of the route (lat, lon every `rtStep` km): only for the light of the time plan; a book without it just has no light column
+  const rtStep = num(raw.rtStep);
+  const rt = rtStep && rtStep > 0 && Array.isArray(raw.rt) ? raw.rt.filter((x) => Array.isArray(x) && Number.isFinite(Number(x[0])) && Number.isFinite(Number(x[1]))).map((x) => [Number(x[0]), Number(x[1])]) : [];
+  return { k0, k1, g0: num(raw.g0) ?? k0, step, ele, cum, climbs, pois, meta, ...(rt.length > 1 ? { rt, rtStep } : {}) };
 }
 
 const at = (arr, book, km) => {
@@ -207,4 +211,80 @@ export function nextGap(book, km, slot = 'egal', ahead = 40) {
   if (any) return { ...any, which: 'any' };
   const shop = pick('shop', 40);
   return shop ? { ...shop, which: 'shop' } : null;
+}
+
+/**
+ * The climbs of the book, with what helps before and after: the last food stop before the foot (at most 0.3 km behind it, so a stop at the
+ * foot counts) and the first one after the top. `by` is 'km' (route order), 'gain' (most metres first) or 'steep' (steepest kilometre first).
+ */
+export function climbsOf(book, by = 'km') {
+  const food = stopsOf(book, 'food', 'egal', true);
+  const rows = book.climbs.map((c, i) => {
+    const before = [...food].reverse().find((s) => s.km <= c.k0 + 0.3) ?? null;
+    const after = food.find((s) => s.km >= c.k1 - 0.3) ?? null;
+    return { ...c, i, len: c.k1 - c.k0, before, after };
+  });
+  if (by === 'gain') rows.sort((a, b) => b.gain - a.gain);
+  else if (by === 'steep') rows.sort((a, b) => b.max - a.max);
+  else rows.sort((a, b) => a.k0 - b.k0);
+  return rows;
+}
+
+/** The most important calls (places that carry a reason to call), by kilometre. */
+export const callsOf = (book) => book.pois.filter((p) => p.call).sort((a, b) => a.km - b.km);
+
+/**
+ * The key stops to call (Noah 13.12.2026 «Anrufliste»): food stops with 15 km or more without food before or after, beds from your own list,
+ * huts and campsites or with few other beds within 25 km, and the top hotels. `why` = { k, n }: 'after' / 'before' (km without food), 'own', 'few', 'sub' (the kind) or 'top' (the number).
+ */
+export function keyStops(book) {
+  const F = stopsOf(book, 'food', 'egal', true);
+  const S = stopsOf(book, 'sleep', 'egal', true, (p) => p.sub !== 'Unterstand', 'ns');
+  const rows = [];
+  F.forEach((c, i) => {
+    const pv = i ? c.km - F[i - 1].km : 0;
+    const nx = i < F.length - 1 ? F[i + 1].km - c.km : 0;
+    if (pv >= 15 || nx >= 15) rows.push({ km: c.km, p: c.lead, more: c.m.slice(1), why: nx >= 15 ? { k: 'after', n: nx } : { k: 'before', n: pv } });
+  });
+  const few = (c) => S.filter((x) => Math.abs(x.km - c.km) <= 25).length <= 2;
+  for (const c of S) {
+    if (c.lead.src !== 'osm' || /Berg|Hütte|Camping/.test(c.lead.sub) || few(c)) rows.push({ km: c.km, p: c.lead, more: c.m.slice(1), why: c.lead.src !== 'osm' ? { k: 'own' } : few(c) ? { k: 'few' } : { k: 'sub' } });
+  }
+  for (const p of book.pois) {
+    if (!p.top) continue;
+    const same = rows.find((r) => r.p.id === p.id); // a top hotel that is also a key bed counts once, with the top reason
+    if (same) same.why = { k: 'top', n: p.top };
+    else rows.push({ km: p.km, p, more: [], why: { k: 'top', n: p.top } });
+  }
+  rows.sort((a, b) => a.km - b.km);
+  return rows.map((r) => ({ ...r, id: `${r.p.name || r.p.sub}|${Math.round(r.km)}` }));
+}
+
+/**
+ * «Book» rows (Noah 13.12.2026): every `step` km the position, the height and the next stops in driving direction, as in the first book:
+ * five food stops, three water stops and three beds, each as «+km from there» (food and beds with the name; more places at the same stop in brackets).
+ */
+export function bookRows(book, step = 5) {
+  const out = [];
+  const sectors = book.meta.sectors;
+  const list = (kind, km, n) => ahead(book, kind, km, n, 'egal', true).map((c) => ({ d: c.km - km, name: c.lead.name || c.lead.sub, more: c.m.length - 1 }));
+  for (let km = Math.ceil(book.k0 / step) * step; km <= book.k1; km += step) {
+    const sector = sectors.find((s) => km >= s.a && km < s.b && Math.abs(km - s.a) < step / 2) ?? null;
+    out.push({ km, ele: Math.round(eleAt(book, km)), sector, food: list('food', km, 5), water: list('water', km, 3), sleep: list('sleep', km, 3) });
+  }
+  return out;
+}
+
+/** The list of all stops (the directory): food, water and sleeping stops with their leading place, plus workshops, depots and other places, by kilometre. */
+export function directory(book, kind = 'all') {
+  const rows = [];
+  for (const [k, label] of [['food', 'food'], ['water', 'water'], ['sleep', 'sleep']]) {
+    if (kind !== 'all' && kind !== k) continue;
+    for (const c of stopsOf(book, k, 'egal', true, k === 'sleep' ? (p) => p.sub !== 'Unterstand' : undefined, k === 'sleep' ? 'ns' : '')) rows.push({ km: c.km, kind: label, p: c.lead, more: c.m.slice(1) });
+  }
+  for (const p of book.pois) {
+    const k = p.kind === 'bike' ? 'bike' : p.kind === 'depot' ? 'depot' : p.kind === 'other' ? 'other' : '';
+    if (k && (kind === 'all' || kind === k)) rows.push({ km: p.km, kind: k, p, more: [] });
+  }
+  return rows.sort((a, b) => a.km - b.km);
 }

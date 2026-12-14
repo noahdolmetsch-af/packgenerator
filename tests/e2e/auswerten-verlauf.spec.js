@@ -52,10 +52,10 @@ test('Verlauf: three lines with the usual band, the years, the patterns', async 
 
 test('Verlauf: the span is remembered and the old pages stay chips beside it', async ({ page, context }) => {
   await open(page, context, '#/auswerten/verlauf');
-  await page.getByRole('button', { name: T('2 yr|verlauf') }).click();
+  await page.getByRole('button', { name: T('2 years|spanne') }).click();
   await page.reload();
   await ready(page);
-  await expect(page.getByRole('button', { name: T('2 yr|verlauf') })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: T('2 years|spanne') })).toHaveAttribute('aria-pressed', 'true');
   // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the tab stand nested in the sidebar, on a phone as chips on top
   const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])');
   await expect(chips.locator('a[data-sub="verlauf"]')).toHaveAttribute('aria-current', 'page');

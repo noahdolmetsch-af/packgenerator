@@ -25,6 +25,7 @@
   import { startTour } from '../lib/tour/run.js';
   import { homeTrips } from '../lib/home/heute.js';
   import { localDay } from '../lib/localday.js';
+  import { kurzdatum } from '../lib/kurzdatum.js';
   import { sayHere } from '../lib/pageinfo/here.svelte.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
@@ -164,7 +165,7 @@
           <div class="rc-inline">
             <select class="inp" bind:value={pick} aria-label={t('Trip')} data-race-pick>
               <option value="">{t('Choose a trip')}</option>
-              {#each others as tr (tr.id)}<option value={tr.id}>{tr.title}{tr.startDate ? ` · ${tr.startDate}` : ''}</option>{/each}
+              {#each others as tr (tr.id)}<option value={tr.id}>{tr.title}{tr.startDate ? ` · ${kurzdatum(tr.startDate)}` : ''}</option>{/each}
             </select>
             <button type="button" class="btn" disabled={!pick} onclick={markRace}>{t('Make it a race')}</button>
           </div>

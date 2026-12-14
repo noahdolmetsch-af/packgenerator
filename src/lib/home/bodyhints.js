@@ -1,6 +1,6 @@
 /**
  * «Dein Körper heute»: the one quiet line under the banner (Noah 23.11.2026 «1-4a», point 3). Three observations, only one
- * at a time and only when something stands out; the first that does wins (since 29.11.2026 five kinds in the order of bodyHints below):
+ * at a time and only when something stands out; the first that does wins (since 29.11.2026 six kinds in the order of bodyHints below):
  *   1. pulse: the resting pulse of the last days is above the usual (rule and changeable limit of «Was auffällt», auffaellt.js)
  *   2. load:  the active zone minutes of the last 7 days are far from your usual week (the 4 weeks before)
  *   3. light: the daylight left is getting short for the minutes of the outdoors challenge still missing
@@ -15,7 +15,7 @@ import { valueOf } from './body.js';
 
 /** The setting with the days a hint was sent away: { pulse: 'YYYY-MM-DD', load: …, light: … }. */
 export const NO_KEY = 'body.hint.no';
-export const KINDS = ['recovery', 'pulse', 'hfv', 'load', 'light'];
+export const KINDS = ['recovery', 'pulse', 'best', 'hfv', 'load', 'light'];
 /** The week counts as «far from usual» from this share away from the weeks before. */
 export const LOAD_SHARE = 0.3;
 /** At least so many zone minutes a week in the weeks before, so small numbers do not make a «+300 %». */
@@ -95,10 +95,10 @@ export function lightHint({ rec, activities = [], today, place, now = new Date()
 
 /**
  * The hints of today in their fixed order (Noah 29.11.2026 «4a»): what could hurt comes before what is good: sleep or HFV far under the usual,
- * resting pulse up, a high HFV, zone minutes, daylight. Only those that stand out and were not sent away today. The first one is the line,
+ * resting pulse up, a best (new), a high HFV, zone minutes, daylight. Only those that stand out and were not sent away today. The first one is the line,
  * the others wait behind «+ n more» (Noah «3b»). recovery and hfv are counted by the tile (they need the last 12 months). → [hint]
  */
-export function bodyHints({ health, today, marked, settings, rec, activities, place, now, no = {}, hfv = null, recovery = null }) {
+export function bodyHints({ health, today, marked, settings, rec, activities, place, now, no = {}, hfv = null, recovery = null, best = null }) {
   const gone = (k) => no?.[k] === today;
   const out = [];
   if (recovery && !gone('recovery')) out.push(recovery);
@@ -106,7 +106,14 @@ export function bodyHints({ health, today, marked, settings, rec, activities, pl
     const h = pulseHint({ health, today, marked, settings });
     if (h) out.push(h);
   }
-  if (hfv && !gone('hfv')) out.push(hfv);
+  // «Neue Bestwerte» (Noah 13.12.2026): a best of today's resting pulse is rarer than a high HFV, so it comes first of the good news.
+  // A best HFV is a high HFV: when the line «Deine HFV ist heute …» stands, it says it (the best sentence is in Form und Erholung and
+  // in the message); the best sentence fills in only where that line does not stand (switched off, sent away, under the limit)
+  const hfvOn = !!hfv && !gone('hfv');
+  const bestOn = best && !gone('best') && (best.key !== 'hrv' || !hfv);
+  if (bestOn && best.key !== 'hrv') out.push(best);
+  if (hfvOn) out.push(hfv);
+  if (bestOn && best.key === 'hrv') out.push(best);
   if (!gone('load')) {
     const h = loadHint({ health, today });
     if (h) out.push(h);
