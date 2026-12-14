@@ -87,6 +87,16 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
   await page.locator('[data-bk-gap-slot]').selectOption('nt');
   await expect.poll(first).toBeGreaterThan(day);
   await expect(page.locator('[data-bk-gap-sec="shop"] [data-bk-gap]').first()).toContainText(T('Start|buch'));
+  // book: a line every 5 km with sector marks, the directory by kind, a kilometre opens «Where am I?»
+  await page.locator('[data-bk-tab="book"]').click();
+  expect(await page.locator('[data-bk-brow]').count()).toBeGreaterThan(20);
+  await expect(page.locator('[data-bk-sector]').first()).toBeVisible();
+  const all = await page.locator('[data-bk-dir] .bk-note').innerText();
+  await page.locator('[data-bk-dir-kind]').selectOption('water');
+  await expect(page.locator('[data-bk-dir] .bk-note')).not.toHaveText(all);
+  await expect(page.locator('[data-bk-drow]').first()).toBeVisible();
+  await page.locator('[data-bk-brow] .bk-km').nth(4).click();
+  await expect(page.locator('[data-bk-km-input]')).toHaveValue('20');
   // info: the data line, remove with undo
   await page.locator('[data-bk-tab="info"]').click();
   await expect(page.locator('[data-bk-data]')).toContainText(String(inventedBook().pois.length));

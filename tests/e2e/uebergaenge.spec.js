@@ -88,6 +88,9 @@ const storedTrip = (page, id) =>
 const main = (page) => page.locator('main .mainbar .btn.hi');
 const go = async (page, hash) => {
   await page.goto(`./${hash}`);
+  // an address that only differs in the hash is no new document: wait until the browser holds the new address,
+  // else the reload below can still read the one of the tap before (Wackler U004: «Notiz» instead of «Weiter zu Unterwegs»)
+  await expect(page).toHaveURL((url) => url.hash === hash);
   await page.reload();
   await settle(page); // the start-up tidy-up has finished: it cannot undo the next tap
 };
@@ -232,6 +235,9 @@ test('«Rückblick speichern» → «Rückblick fertig»: the loop closes, the t
   await expect(main(page)).toHaveText(T('Back to Trips'));
   await main(page).click();
   await expect(page).toHaveURL(/#\/trips$/);
+  // the tap is done when Touren stands there with its tabs, not when the address changes: a new address typed meanwhile can be taken back by the step that is still running (Wackler 13.12., PR 2356, the page stood on Touren)
+  await expect(page.locator('main nav').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
   await go(page, '#/pack');
   await expect(main(page)).toHaveText(T('Back to Trips'));
 });

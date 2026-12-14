@@ -16,6 +16,12 @@ test.beforeEach(async ({ context }) => {
 
 const scrollY = (page) => page.evaluate(() => Math.round(window.scrollY));
 const height = (page) => page.evaluate(() => document.documentElement.scrollHeight);
+/**
+ * The page keeps its place one frame after a scroll (scrollmem.js, `keep` runs in a requestAnimationFrame). A test that leaves
+ * the page in the same frame as it scrolled lets the sub page clamp the position first, and Back then lands at 765 instead of 900.
+ * A person cannot do that; the test waits two frames (the page's own step) before it leaves.
+ */
+const placeKept = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 /** The text of the block in the middle of the screen: names the place that is in view. */
 const inView = (page) =>
   page.evaluate(() => {
@@ -51,6 +57,7 @@ test('Heute baut sich in Schritten auf: Zurück zeigt dieselbe Stelle, nicht ein
   const h0 = await height(page);
   const here = await inView(page);
   // a step forward: a link on Heute opens another page at the top
+  await placeKept(page);
   await page.evaluate(() => {
     location.hash = '#/week';
   });
@@ -73,6 +80,7 @@ test('eine Seite, die ihre Adresse mit replaceState umschreibt, behält ihre Ste
   await expect.poll(() => scrollY(page)).toBeGreaterThan(1000);
   const before = await scrollY(page);
   await page.evaluate(() => history.replaceState(null, '', location.href)); // what Pack, Bikes, Mail … do
+  await placeKept(page);
   await page.evaluate(() => {
     location.hash = '#/week';
   });
@@ -92,6 +100,7 @@ test('die App vom Symbol (Adresse ohne #) merkt sich die Stelle von Heute: Zurü
   await page.evaluate(() => window.scrollTo(0, 1500));
   await expect.poll(() => scrollY(page)).toBeGreaterThan(1400);
   const y0 = await scrollY(page);
+  await placeKept(page);
   await page.evaluate(() => {
     location.hash = '#/week';
   });
@@ -113,6 +122,7 @@ test('der Link «Zurueck» der Pfadzeile oeffnet die Seite an der Stelle, an der
   await expect.poll(() => scrollY(page)).toBeGreaterThan(800);
   const y0 = await scrollY(page);
   // a step forward: a page below Ich (a new entry, opens at the top)
+  await placeKept(page);
   await page.evaluate(() => {
     location.hash = '#/me/news';
   });
@@ -170,6 +180,7 @@ test('eine tief geoeffnete Seite (Eingang legt Heute darunter) behaelt ihre Stel
   await page.evaluate(() => window.scrollTo(0, 900));
   await expect.poll(() => scrollY(page)).toBeGreaterThan(800);
   const y0 = await scrollY(page);
+  await placeKept(page);
   await page.evaluate(() => {
     location.hash = '#/me/news';
   });

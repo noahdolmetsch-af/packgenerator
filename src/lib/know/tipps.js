@@ -24,7 +24,6 @@ export const TAP_GAPS = [
   '#/pack?new',
   '#/ski/after',
   '#/ski/check',
-  '#/ski/start',
   '#/tagebuch/:entry',
 ];
 
