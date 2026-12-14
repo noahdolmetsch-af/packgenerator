@@ -8,5 +8,5 @@ export default {
   'Set a new goal': 'Neues Ziel setzen',
   'or leave it out.': 'oder lass es weg.',
   'Your goal: {h} h per week.': 'Dein Ziel: {h} h pro Woche.',
-  'In this period you had {h} h per week.': 'In diesem Zeitraum waren es {h} h pro Woche.',
+  'In this period you had {h} per week.': 'In diesem Zeitraum waren es {h} pro Woche.',
 };
