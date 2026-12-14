@@ -1,6 +1,6 @@
 # Feinschliff nach der Testrunde
 
-PR #TODO · 14.12.2026 · Auftrag: Noah «kleinere Fehler direkt beheben» (Thread «App bis Mittwoch durchtesten und polieren»)
+PR #2391 · 14.12.2026 · Auftrag: Noah «kleinere Fehler direkt beheben» (Thread «App bis Mittwoch durchtesten und polieren»)
 
 Gefunden in einer eigenen Testrunde mit erfundenen Daten: 221 Adressen, Handy 390, Handy quer, Tablet, Laptop 1440×800, hell und dunkel, mit Testdaten und mit leerer App, dazu Handy mit Schrift 130 %.
 Gemessen wurden Konsolenfehler, abgeschnittene Knöpfe, seitliches Schieben, Platzhaltertexte («undefined», «NaN»), Kontrast, Beschriftungen, doppelte Kennungen, tote Links und alle sichtbaren Texte (Zeit, Datum, Zahlen).
