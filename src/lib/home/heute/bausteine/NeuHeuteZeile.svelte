@@ -2,7 +2,7 @@
   // Träume und Neuland N11 «Neu heute»: one line after a ride, no tile
   export const slot = 'unter-gruss';
   export const order = 60;
-  export const show = (h) => h.loaded && !h.editing;
+  export const show = (h) => h.loaded;
 </script>
 
 <script>

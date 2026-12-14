@@ -1,8 +1,8 @@
 <script>
   /**
    * «Heute entdecken» (Noah 23.11.2026 «1a 2b 3a 4a 5a»): the card «Entdecken» left «Mehr» and is a row under the chips on
-   * Heute now (IdeenZeile.svelte). This tile stays in the wall only so an older wall keeps working: it shows while you
-   * customise Heute (never otherwise, Home.svelte) and holds the switch that shows or takes away the row.
+   * Heute now (IdeenZeile.svelte). This tile stays in the wall only so an older wall keeps working: Heute never draws it (Home.svelte,
+   * `quiet`); the row is switched off with the eye in the window «Arrange Today» («Never tried»).
    */
   import { liveQuery } from 'dexie';
   import { Compass } from '@lucide/svelte';

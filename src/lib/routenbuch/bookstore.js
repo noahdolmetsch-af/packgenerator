@@ -52,3 +52,6 @@ export const setPlan = (id, patch) =>
     await db.meta.put({ key: PLAN_KEY + id, at: new Date().toISOString(), data: { ...cur, ...patch } });
   });
 export const resetPlan = (id) => db.meta.delete(PLAN_KEY + id);
+
+/** The book data of this race once (not live): { at, data: book } or null. */
+export const readBook = async (id) => (await db.meta.get(BOOK_KEY + id)) ?? null;

@@ -94,7 +94,7 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
   await expect(cmp.locator('table.st tbody tr')).toHaveCount(5);
   await expect(cmp).toContainText('Tagestour');
   // 4. one level below
-  for (const [name, url, line] of [['Dein Tempo', /#\/debrief\/pace$/, 'rv-pace'], ['Alle Erkenntnisse', /#\/debrief\/learnings$/, 'rv-learned'], ['Tourenbuch', /#\/debrief\/logbook$/, null]]) {
+  for (const [name, url, line] of [['Dein Tempo', /#\/debrief\/pace$/, 'rv-pace'], ['Alle Erkenntnisse', /#\/debrief\/learnings$/, 'rv-learned']]) {
     if (phone && line) await main.locator(`[data-group="${line}"] .ls-gh`).click();
     await main.locator('.below').getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(url);
@@ -102,7 +102,13 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
     await main.locator('.crumb').getByRole('link', { name: 'Fahrten' }).click();
     await expect(page).toHaveURL(/#\/debrief$/);
   }
-  await main.getByRole('link', { name: 'Fahrt hochladen' }).first().click();
+  // «Touren neu ordnen» (Noah «A» 14.12.2026): the tour book is a view of Fahrten, reached with the switch on top (no row below any more)
+  await main.locator('[data-list-switch]').getByRole('button', { name: 'Tourenbuch', exact: true }).click();
+  await expect(page).toHaveURL(/#\/debrief\/logbook$/);
+  await expect(main.locator('h1')).toBeVisible();
+  await main.locator('[data-list-switch]').getByRole('button', { name: 'Rückblicke', exact: true }).click();
+  await expect(page).toHaveURL(/#\/debrief$/);
+  await page.getByRole('link', { name: 'Fahrt hochladen' }).first().click(); // the view «Hochladen» of the tab (side bar on a computer, chips on a phone)
   await expect(page).toHaveURL(/#\/debrief\/ride$/);
   await page.goto('./#/debrief');
   await noSideways(page);

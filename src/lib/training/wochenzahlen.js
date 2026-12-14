@@ -92,6 +92,12 @@ export function planShare(done, planned) {
   return { done: inPlan, of, extra: n - inPlan };
 }
 
+/** «x von y geplanten Einheiten» of the week starting `monday`, from the loaded data: Erledigt (`doneWeek`) against Geplant (`geplantWeek`, Einheiten im Plan). null while the data is not read. */
+export function weekShareOf(data, monday, today) {
+  if (!data) return null;
+  return planShare(doneWeek(data, monday)?.n ?? 0, geplantWeek(data, monday, today)?.units ?? 0);
+}
+
 /** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */
 const ONLY_TICK = ['plan', 'hand'];
 
