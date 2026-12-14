@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { inventedBook } from './e2e/routenbuch-buch-fixture.js';
 import { bookOf } from '../src/lib/routenbuch/book.js';
-import { DEFAULTS, paramsOf, startMs, localOf, planOf, etaAt, slotAt, lightAt, planRows, sleepNear, sunAlt, totalHours } from '../src/lib/routenbuch/plan.js';
+import { DEFAULTS, paramsOf, paramsFromRace, planFromRace, startMs, localOf, planOf, etaAt, slotAt, lightAt, planRows, sleepNear, sunAlt, totalHours } from '../src/lib/routenbuch/plan.js';
 
 const book = bookOf(inventedBook());
 
@@ -88,5 +88,63 @@ describe('sun', () => {
     const noon = Date.UTC(2027, 5, 12, 10, 0);
     expect(sunAlt(noon, 46.8, 8)).toBeGreaterThan(50);
     expect(sunAlt(noon + 12 * 3600000, 46.8, 8)).toBeLessThan(-6);
+  });
+});
+
+describe('plan of the race (one source: the Strategie)', () => {
+  const H = 3600000;
+  const start = Date.UTC(2027, 5, 12, 4, 0); // Sat 12.6.2027 06:00 Swiss time
+  const L = book.k1;
+  // a plan like the one of the race page: n stages that end at a bed, 12 hours of riding each, a day apart
+  const racePlanOf = (len, n) => {
+    const st = Array.from({ length: n }, (_, i) => ({ fromKm: (i * len) / n, toKm: ((i + 1) * len) / n, leave: start + i * 24 * H, arrive: start + i * 24 * H + 12 * H }));
+    const etaOf = (k) => {
+      const d = st.find((x) => k <= x.toKm) ?? st.at(-1);
+      const f = Math.min(1, Math.max(0, (k - d.fromKm) / (d.toKm - d.fromKm)));
+      return d.leave + (d.arrive - d.leave) * f;
+    };
+    return { start, stages: st, etaOf, days: [] };
+  };
+  it('lays the stages of the race over the book: the days are the stages, time never goes back', () => {
+    const p = planFromRace(book, racePlanOf(L, 3), L);
+    expect(p.fromRace).toBe(true);
+    expect(p.days.length).toBe(3);
+    expect(p.days.map((d) => d.n)).toEqual([1, 2, 3]);
+    expect(p.days.at(-1).last).toBe(true);
+    expect(p.days.at(-1).k1).toBe(book.k1);
+    for (let i = 1; i < p.days.length; i++) expect(p.days[i].k0).toBeCloseTo(p.days[i - 1].k1, 6);
+    expect(p.eta[0]).toBeCloseTo(start + (book.g0 * 12 * H) / (L / 3), -3);
+    for (let i = 1; i < p.eta.length; i++) expect(p.eta[i]).toBeGreaterThanOrEqual(p.eta[i - 1]);
+    expect(p.t0).toBe(start);
+    expect(totalHours(p)).toBeGreaterThan(48);
+  });
+  it('a change of the race plan shows in the book: the same stages one day later move every time by a day', () => {
+    const a = planFromRace(book, racePlanOf(L, 3), L);
+    const later = racePlanOf(L, 3);
+    const shifted = { ...later, start: start + 24 * H, etaOf: (k) => later.etaOf(k) + 24 * H, stages: later.stages.map((d) => ({ ...d, leave: d.leave + 24 * H, arrive: d.arrive + 24 * H })) };
+    const b = planFromRace(book, shifted, L);
+    expect(etaAt(b, book, 100) - etaAt(a, book, 100)).toBeCloseTo(24 * H, -3);
+    expect(b.days.length).toBe(a.days.length);
+  });
+  it('scales a book of another version of the route (a few percent off), reads a very different length as it is', () => {
+    const near = planFromRace(book, racePlanOf(L * 1.05, 3), L * 1.05);
+    expect(near.scale).toBeCloseTo(1.05, 6);
+    expect(near.eta.at(-1)).toBeCloseTo(start + 48 * H + 12 * H, -3); // the finish of the race is the end of the book
+    const far = planFromRace(book, racePlanOf(L * 5, 3), L * 5);
+    expect(far.scale).toBe(1);
+    expect(far.ratio).toBeCloseTo(5, 6);
+    expect(far.days.length).toBe(1); // only the first stage lies inside the book
+  });
+  it('has light and slots like the own calculation, and is null without a plan', () => {
+    const p = planFromRace(book, racePlanOf(L, 3), L);
+    expect(['day', 'dusk', 'night']).toContain(lightAt(p, book, 100));
+    expect(typeof slotAt(p, book, 100)).toBe('string');
+    expect(planFromRace(book, null, L)).toBe(null);
+    expect(planFromRace(book, { start, stages: [], etaOf: () => start, days: [] }, L)).toBe(null);
+  });
+  it('takes the own values for a race without a route from the assumptions of the Strategie', () => {
+    const as = { climbMh: { value: 650 }, flatKmh: { value: 25 }, pausePct: { value: 25 }, fatiguePct: { value: 10 }, stopBy: { value: '23:00' }, startAt: { value: '06:30' } };
+    expect(paramsFromRace({ start: '2027-06-12T06:00' }, as)).toEqual({ start: '2027-06-12T06:00', hmh: 650, vf: 25, pause: 25, fat: 10, s0: '23:00', s1: '06:30' });
+    expect(paramsFromRace({}, {})).toEqual(DEFAULTS);
   });
 });
