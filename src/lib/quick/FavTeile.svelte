@@ -36,8 +36,8 @@
 </script>
 
 {#if g.total}
-  <section class="ft" aria-labelledby="ft-h" data-fav-teile>
-    <div class="ft-h"><h2 id="ft-h">{t('Favourite pieces|fav')} <span>{g.total}</span></h2><p>{t('Things with a star from your gear. When you pack, they come first.')}</p></div>
+  <section class="ft" aria-labelledby="ft-teile-h" data-fav-teile>
+    <div class="ft-h"><h2 id="ft-teile-h">{t('Favourite pieces|fav')} <span>{g.total}</span></h2><p>{t('Things with a star from your gear. When you pack, they come first.')}</p></div>
     <ul class="card ich-list ft-list">
       {#each g.rows as r (r.item.id)}
         {@const Icon = catIcon(r.item.category)}

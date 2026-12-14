@@ -15,6 +15,7 @@
   import { hm, localOf, msOf, newId, sameRace, seriesKey, countdown } from './race.js';
   import { raceHref } from './parts.js';
   import { t, tn, isDe, num } from '../i18n.svelte.js';
+  import { kurzdatum } from '../kurzdatum.js';
   import { stravaName } from '../stravanames.js';
 
   let { ctx } = $props();
@@ -250,7 +251,7 @@
     {#if others.length}
       <ul class="rc-list">
         {#each others as o (o.id)}
-          <li><a class="rc-row" href={raceHref(o.id)}><span class="rc-row-main"><b>{o.title}</b><small>{o.startDate} · {tn(Number(o.days) || 1, '{n} day', '{n} days')}</small></span></a></li>
+          <li><a class="rc-row" href={raceHref(o.id)}><span class="rc-row-main"><b>{o.title}</b><small>{kurzdatum(o.startDate) || o.startDate} · {tn(Number(o.days) || 1, '{n} day', '{n} days')}</small></span></a></li>
         {/each}
       </ul>
     {/if}
