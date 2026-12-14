@@ -1350,7 +1350,8 @@ test('Kursblick Ideen: Branchen mit Schnitt, eine Firma merken (Rückgängig), i
   // both purchases are in the example portfolio (the one of the wish list)
   await page.goto('./#/kurse/wunschliste');
   await expect(page.locator('[data-depot]')).toContainText(T('Example portfolio'));
-  await expect(page.locator('[data-depot]')).toContainText('NVDA');
+  // the position row (not the depot card: its text only names NVDA while the price is still missing, so the old check depended on how fast the price came)
+  await expect(page.locator('[data-positionen] [data-position="NVDA"]')).toBeVisible();
   await expect(page.locator('[data-depot]')).toContainText(/98.500/); // 100 000 start capital minus 1000 and 500 francs
   await expect(page.locator('[data-positionen] [data-position]')).toHaveCount(2);
   // the old address of the markets and every other tab are untouched; the tab is lit on its page
