@@ -16,7 +16,7 @@ afterEach(() => useOwn(null));
 
 describe('own values', () => {
   it('the standards are the numbers that were fixed in the code', () => {
-    expect(OWN_DEFAULTS).toEqual({ packDays: PACK_DAYS, coldC: WARM_LIMIT, checkKm: CHECK_KM, waxKm: PART.chain.everyKm, sealantDays: PART.tyres.everyDays, forkDays: PART.fork.everyDays, workshopDays: REMIND_DAYS, backupDays: BACKUP_DAYS, hotC: 30, eveRemindAt: 19 * 60 });
+    expect(OWN_DEFAULTS).toEqual({ packDays: PACK_DAYS, coldC: WARM_LIMIT, checkKm: CHECK_KM, waxKm: PART.chain.everyKm, sealantDays: PART.tyres.everyDays, forkDays: PART.fork.everyDays, workshopDays: REMIND_DAYS, backupDays: BACKUP_DAYS, hotC: 30, eveRemindAt: 20 * 60 });
     expect(own.v).toEqual(OWN_DEFAULTS);
   });
   it('clamps typed values to sane ranges', () => {
@@ -34,9 +34,9 @@ describe('own values', () => {
     expect(clampOwn('waxKm', '')).toBeNull();
     expect(clampOwn('nope', 3)).toBeNull();
   });
-  it('hot from 30 °C (20–40) and the evening-before reminder at 19:00 in 15-minute steps (Noah «3a 4b»)', () => {
+  it('hot from 30 °C (20–40) and the evening-before reminder at 20:00 in 15-minute steps (Noah «3a 4b»)', () => {
     expect(hotLimit(null)).toBe(30);
-    expect(eveRemindAt(null)).toBe('19:00');
+    expect(eveRemindAt(null)).toBe('20:00');
     expect(clampOwn('hotC', 15)).toBe(20);
     expect(clampOwn('hotC', 45)).toBe(40);
     expect(clampOwn('eveRemindAt', '20:30')).toBe(20 * 60 + 30);

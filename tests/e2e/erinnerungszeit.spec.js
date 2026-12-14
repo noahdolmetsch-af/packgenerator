@@ -39,7 +39,7 @@ test('the offer moves the evening reminder to the usual time, with Undo', async 
   await expect.poll(() => stored(page, 'ownValues')).toMatchObject({ eveRemindAt: 1275 });
   await expect(box).toContainText(T('The evening reminder now comes at {time}.').replace('{time}', '21:15'));
   await box.getByRole('button', { name: T('Undo') }).click();
-  await expect.poll(async () => (await stored(page, 'ownValues'))?.eveRemindAt ?? 1140).toBe(1140);
+  await expect.poll(async () => (await stored(page, 'ownValues'))?.eveRemindAt ?? 1200).toBe(1200);
 });
 
 test('«No, thanks» hides the offer and it stays away', async ({ page, context }) => {
