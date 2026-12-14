@@ -181,11 +181,11 @@ async function readTours(page) {
   const review = await main('./#/review', /Abgeschlossen\s*·?\s*\d+[\s\S]*Bewertet\s*·?\s*\d+/);
   out['Rückblick «Abgeschlossen»'] = num(review, /Abgeschlossen\s*·?\s*(\d+)/);
   out['Rückblick «Bewertet»'] = num(review, /Bewertet\s*·?\s*(\d+)/);
-  const past = await main('./#/pack/past', /\d+ in 12 Monaten/);
+  const past = await main('./#/pack/past', /in 12 Monaten/);
   out['Vergangene Touren «ohne Rückblick»'] = num(past, /(\d+) ohne Rückblick/);
   const log = await main('./#/debrief/logbook', /\d+ Einträge?/);
   out['Tourenbuch «Bewertet»'] = num(log, /Bewertet\s*·?\s*(\d+)/);
-  out['Tourenbuch «Rückblicke fehlen»'] = num(log, /(\d+) Rückblicke? fehl/);
+  out['Tourenbuch «Rückblicke fehlen»'] = num(log, /(\d+) ohne Rückblick/);
   return { out, trips, review, past, log };
 }
 
