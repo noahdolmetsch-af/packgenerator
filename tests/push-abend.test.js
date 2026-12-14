@@ -21,7 +21,7 @@ const eve = (l) => l.items.find((i) => i.key.startsWith('eve:'));
 describe('the evening before: the words', () => {
   it('says the tour, the rain from its hour, the chain and the devices in one message', () => {
     const e = eve(list({ abendForecast: { t1: { date: '2026-10-21', hourly: { p: wetFrom(14) } } } }));
-    expect(e.title).toBe('The evening before|message');
+    expect(e.title).toBe('The evening before');
     expect(e.body).toBe('Tomorrow 85 km: Einsiedeln. Rain from 14:00, so the rain jacket comes along. The chain wants oil: 310 km since the last time. Still to charge: Edge, Licht.');
     expect(e.url).toBe('#/pack?abend=t1');
     expect(e.at).toBe(atMs('2026-10-20', '20:00'));
