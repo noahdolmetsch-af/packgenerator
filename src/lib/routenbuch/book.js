@@ -17,7 +17,7 @@ const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : null);
 const str = (x) => (typeof x === 'string' ? x : '');
 
 /** Checks the loaded file and makes it a book, or null when it is not one. Unknown fields are dropped. */
-export function bookOf(raw) {
+export function bookOf(raw, { empty = false } = {}) {
   if (!raw || typeof raw !== 'object') return null;
   const ele = Array.isArray(raw.ele) ? raw.ele.map(Number) : [];
   const cum = Array.isArray(raw.cum) ? raw.cum.map(Number) : [];
@@ -57,9 +57,12 @@ export function bookOf(raw) {
     }
     pois.push(q);
   });
-  if (!pois.length) return null;
+  if (!pois.length && !empty) return null;
   const climbs = (Array.isArray(raw.climbs) ? raw.climbs : []).filter((c) => c && num(c.k0) !== null && num(c.k1) !== null).map((c) => ({ k0: num(c.k0), k1: num(c.k1), gain: num(c.gain) ?? 0, e0: num(c.e0) ?? 0, e1: num(c.e1) ?? 0, avg: num(c.avg) ?? 0, max: num(c.max) ?? 0, name: str(c.name) }));
   const meta = raw.meta && typeof raw.meta === 'object' ? { title: str(raw.meta.title), sectors: Array.isArray(raw.meta.sectors) ? raw.meta.sectors.filter((s) => num(s?.n) !== null && num(s?.a) !== null && num(s?.b) !== null) : [] } : { title: '', sectors: [] };
+  // a book the app made itself says how far its places are loaded: { len, total, done: [section numbers], at }
+  const au = raw.meta?.auto;
+  if (au && typeof au === 'object' && num(au.total) > 0) meta.auto = { len: num(au.len) ?? 40, total: num(au.total), done: (Array.isArray(au.done) ? au.done : []).map(Number).filter(Number.isInteger), at: str(au.at) };
   // the line of the route (lat, lon every `rtStep` km): only for the light of the time plan; a book without it just has no light column
   const rtStep = num(raw.rtStep);
   const rt = rtStep && rtStep > 0 && Array.isArray(raw.rt) ? raw.rt.filter((x) => Array.isArray(x) && Number.isFinite(Number(x[0])) && Number.isFinite(Number(x[1]))).map((x) => [Number(x[0]), Number(x[1])]) : [];
