@@ -3,7 +3,7 @@
   // It stands right under «Dein Körper heute» (rule 11: the body check stays on top); here only when that tile is off.
   export const slot = 'unter-gruss';
   export const order = 30;
-  export const show = (h) => h.ready && !h.editing && !h.on('body');
+  export const show = (h) => h.ready && !h.on('body');
 </script>
 
 <script>

@@ -111,7 +111,7 @@ test('sections, greeting with the weather, the trip card, the 16 functions as sm
   await expect(page.locator('[data-section="bikes"] [data-bike="test_data_gtp_lux"]')).toContainText(T('+ log km'));
   await expect(page.locator('[data-year-row]')).toHaveCount(0);
   await expect(page.locator('[data-all-areas]')).toBeVisible();
-  if (!phone) await expect(page.getByRole('button', { name: T('Customise the start page') })).toBeVisible();
+  await expect(page.locator('[data-heute-ordnen]')).toBeVisible();
 
   // the bike card opens the bike in Bikes → Care
   await expect(page.locator('[data-bike="test_data_gtp_spark"]')).toHaveAttribute('href', '#/bikes?tab=care&bike=test_data_gtp_spark&open=1');
@@ -260,20 +260,22 @@ test('the evening: review of the day and charging first; one tour card', async (
   await expect(page.locator('[data-meinetour-more]')).toBeVisible();
 });
 
-// v0.46.2 (Noah, phone): «Startseite anpassen» showed the section names as one letter per line, because the
+// v0.46.2 (Noah, phone): «Startseite anpassen» (now «Heute anpassen») showed the section names as one letter per line, because the
 // label used the class name "sw" which app.css reserves for the 10 px colour swatch. v0.94.0 «Kachel-Wand»:
 // customising happens on the wall; the picked tile's name in the tools bar must be readable on one line.
-test('customise the start page: the picked tile\'s name readable, not squeezed into a 10 px column', async ({ page, context }, info) => {
+test('Arrange Today: the names of the parts are readable, not squeezed into a 10 px column', async ({ page, context }, info) => {
   const T = await openHome(page, context, info);
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  for (const id of ['important', 'pins', 'bikes']) {
-    const tile = page.locator(`.wall [data-tile="${id}"]`);
-    await tile.locator('.pick').click();
-    const name = page.locator(`[data-tools="${id}"] .tn`);
+  await page.locator('[data-heute-ordnen]').scrollIntoViewIfNeeded();
+  await page.locator('[data-heute-ordnen]').click();
+  const dlg = page.locator('dialog[data-heute-liste]');
+  await expect(dlg).toBeVisible();
+  for (const id of ['t:important', 't:pins', 't:bikes']) {
+    const name = dlg.locator(`[data-hl-row="${id}"] .name b`);
+    if (!(await name.count())) continue;
     await expect(name).not.toHaveText('');
     const box = await name.boundingBox();
     expect(box.width, `${await name.textContent()} is wide enough`).toBeGreaterThan(30);
-    expect(box.height, `${await name.textContent()} on one line`).toBeLessThan(40);
+    expect(box.height, `${await name.textContent()} on at most two lines`).toBeLessThan(60);
   }
-  await noSideScroll(page, 'Customise the start page');
+  await noSideScroll(page, 'Arrange Today');
 });

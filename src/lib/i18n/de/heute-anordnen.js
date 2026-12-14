@@ -9,7 +9,8 @@ export default {
   'To the very top': 'Ganz nach oben',
   'To the very bottom': 'Ganz nach unten',
   'Show|part': 'Zeigen',
-  'More settings: sizes, chips, habits': 'Weitere Einstellungen: Grössen, Chips, Gewohnheiten',
+  'More settings': 'Weitere Einstellungen',
+  'Size of {name}': 'Grösse von {name}',
   'Order as at the start': 'Reihenfolge wie am Anfang',
   'Heute is back in its own order.': 'Heute steht wieder in der Reihenfolge der App.',
   // the parts (blocks of the code) with their one line

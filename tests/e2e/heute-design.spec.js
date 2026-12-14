@@ -19,9 +19,9 @@ test('Heute in the new look: header, trip card, light tiles, new tiles, New by a
   // the greeting alone in the heading, the weather in the line under it
   await expect(page.locator('#hello-h [data-weather]')).toHaveCount(0);
   await expect(page.locator('.greet .dl [data-weather]')).toBeVisible();
-  // «Customise the start page»: since «Neuer Schwung» (Noah 26.10.2026 «3a») in the quiet line at the very bottom,
+  // «Arrange Today» (was «Customise the start page»): since «Neuer Schwung» (Noah 26.10.2026 «3a») in the quiet line at the very bottom,
   // on a computer too, next to «All areas» and under the trip card and the wall
-  const adapt = page.getByRole('button', { name: T('Customise the start page') });
+  const adapt = page.getByRole('button', { name: T('Arrange Today') });
   await expect(adapt).toHaveCount(1);
   await expect(adapt).toBeVisible();
   const [a, h] = [await adapt.boundingBox(), await page.locator('#hello-h').boundingBox()];

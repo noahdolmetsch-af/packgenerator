@@ -98,4 +98,32 @@ test.describe('Heute anpassen', () => {
     await expect(page.locator('[data-haken-top]').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('the old customise mode is gone; its parts are in «More settings» of the window: name, rows, chips, sizes', async ({ page, context }, info) => {
+    const errors = await start(page, context, info);
+    await page.goto('./#/');
+    await page.locator('main').waitFor();
+    // only one button at the end of Heute, and no bar or handles
+    await expect(page.locator('[data-heute-ordnen]')).toHaveCount(1);
+    await expect(page.locator('[data-goals-edit]')).toHaveCount(0);
+    const dlg = await open(page);
+    // the name for the greeting
+    await dlg.locator('[data-hl-name] input').fill('Test Name');
+    await dlg.locator('[data-hl-name]').getByRole('button').click();
+    await expect.poll(async () => (await table(page, 'settings')).find((x) => x.key === 'userName')?.value).toBe('Test Name');
+    // the chips under the greeting, as a list
+    await expect(dlg.locator('[data-goals-edit] [data-goal-row]').first()).toBeVisible();
+    // the rows of «Up now» open their own window
+    await dlg.locator('[data-hl-rows]').click();
+    await expect(page.locator('[data-rows-done]')).toBeVisible();
+    await page.locator('[data-rows-done]').click();
+    // a tile with sizes: a tap on its name shows them
+    const again = await open(page);
+    const row = again.locator('[data-hl-row][data-hl-sized]').first();
+    await row.locator('.name').click();
+    const second = row.locator('[data-hl-size]').nth(1);
+    await second.click();
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
+  });
 });

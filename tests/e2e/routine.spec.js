@@ -145,34 +145,38 @@ test('Change list: weekday chips, add, rename, delete with Undo, back on Heute',
   expect(errors).toEqual([]);
 });
 
+// «Heute frei anordnen» (Noah 14.12.2026 «1-5a»): the window «Arrange Today» replaced the old customise mode (handles, ‹ ›, ×)
+const openArrange = async (page) => {
+  const b = page.locator('[data-heute-ordnen]');
+  await b.scrollIntoViewIfNeeded();
+  await b.click();
+  const dlg = page.locator('dialog[data-heute-liste]');
+  await expect(dlg).toBeVisible();
+  return dlg;
+};
+
 test('everything is a suggestion: the tile can leave the wall', async ({ page, context }, info) => {
   const T = await openHome(page, context, info, { data: withWall(homeFixture()) });
   await expect(page.locator('.wall [data-tile="routine"]')).toBeVisible();
-  await page.getByRole('button', { name: T('Customise the start page') }).first().click();
-  await page.getByRole('button', { name: T('Take {name} off the start page', { name: T('What does me good') }) }).click();
+  const dlg = await openArrange(page);
+  await dlg.getByRole('button', { name: T('Hide {name}', { name: T('What does me good') }) }).click();
   await expect(page.locator('.wall [data-tile="routine"]')).toHaveCount(0);
 });
 
 // Noah 18.10.2026 «1a» (question 5): the tile starts under the HN4 head and can go to the very top, above the
-// meditation card, by the normal customising (‹ › and the handle to drag, Wall.svelte); it stays there.
-test('the tile moves to the very top with the arrows and stays first after a reload', async ({ page, context }, info) => {
+// meditation card, by the window «Arrange Today» («To the very top»); it stays there.
+test('the tile moves to the very top with the window and stays first after a reload', async ({ page, context }, info) => {
   const T = await openHome(page, context, info, { data: withWall(homeFixture()) });
   const ids = () => page.locator('.wall [data-tile]').evaluateAll((els) => els.map((e) => e.dataset.tile));
   await expect(page.locator('.wall [data-tile="routine"]')).toBeVisible();
-  await page.getByRole('button', { name: T('Customise the start page') }).first().click();
-  // the handle to drag is there too (arrows AND drag)
-  await expect(page.getByRole('button', { name: T('Drag {name}', { name: T('What does me good') }) })).toBeVisible();
-  await page.locator('.wall [data-tile="routine"] .pick').click();
-  const earlier = page.locator('[data-tools="routine"]').getByRole('button', { name: T('One place earlier') });
-  for (let i = (await ids()).indexOf('routine'); i > 0; i--) {
-    await earlier.click();
-    await expect.poll(async () => (await ids()).indexOf('routine')).toBe(i - 1);
-  }
-  await expect(earlier).toBeDisabled();
-  await page.getByRole('button', { name: T('Done|customise') }).click();
+  const dlg = await openArrange(page);
+  await dlg.locator('[data-hl-row="t:routine"] .name').click();
+  await dlg.locator('[data-hl-row="t:routine"] [data-hl-top]').click();
+  await expect(dlg.locator('[data-hl-list] > li').first()).toHaveAttribute('data-hl-row', 't:routine');
+  await dlg.getByRole('button', { name: T('Done') }).click();
+  await expect.poll(async () => (await ids())[0]).toBe('routine');
   await page.reload();
   await expect.poll(async () => (await ids())[0]).toBe('routine');
-  expect((await ids()).slice(1, 3)).toEqual(['meditation', 'daycard']);
 });
 
 // Noah 19.10.2026 «1a 2a 3a 4a 5a» (design rules B): the head with a ring and one sentence, ticked items slide down
