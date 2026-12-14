@@ -1,6 +1,6 @@
 # Tipp-Wächter: Skitouren führt immer mit der festen Adresse zum Start-Check
 
-PR folgt · 14.12.2026 · Auftrag: Reparatur mit Vorrang (Koordinator 14.12. 16:33: PR 2385 und 2387 am Handy rot, `tests/e2e/tippzahl.spec.js` meldet `#/ski/start`). Kein Test wird gelockert, `TAP_GAPS` wächst nicht.
+PR 2389 · 14.12.2026 · Auftrag: Reparatur mit Vorrang (Koordinator 14.12. 16:33: PR 2385 und 2387 am Handy rot, `tests/e2e/tippzahl.spec.js` meldet `#/ski/start`). Kein Test wird gelockert, `TAP_GAPS` wächst nicht.
 
 ## Was ist neu
 - `src/pages/ski/SkiHome.svelte`: Die Zeile «Start-Check am Parkplatz» auf der Skitouren-Seite führte bei einer geplanten Tour zu `#/ski/start/<Tour>`, sonst zu `#/ski/start`. Der Tipp-Wächter zählt nur die feste Adresse `#/ski/start` als Seite der Funktion «Start-Check»; je nach Testdaten war die Seite deshalb mal nah (drei Tipps), mal fern. Seit PR 2356 (die Adresse stand nicht mehr in `TAP_GAPS`) wurde das rot. Die Zeile führt jetzt immer zu `#/ski/start`.
