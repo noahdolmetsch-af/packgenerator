@@ -73,7 +73,7 @@ export default {
   'This is what is made. Take off what you do not need.': 'Das wird angelegt. Nimm weg, was du nicht brauchst.',
   'Set up|los': 'Anlegen',
   'What is made': 'Was angelegt wird',
-  'Bike trip with the packing list for {temp} · {h} h': 'Velotour mit der Packliste für {temp} · {h} Std.',
+  'Bike trip with the packing list for {temp} · {h} h': 'Velotour mit der Packliste für {temp} · {h} h',
   'Reminder the evening before, 18:00': 'Erinnerung am Vorabend, 18:00',
   'Mark the dream «{name}» as planned': 'Den Traum «{name}» als geplant markieren',
   'Choose at least one part.': 'Wähle mindestens einen Teil.',

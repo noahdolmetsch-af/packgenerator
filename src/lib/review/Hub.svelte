@@ -28,7 +28,7 @@
   import { loadActsLite } from './actdata.js';
   import { activitiesForTrip } from '../training.js';
   import { homeTrips } from '../home/heute.js';
-  import { rideTime, elapsed, n0, n1, hours, temps, kg, dates, monthShort, monthLong, dayLong, rainText, DASH } from './fmt.js';
+  import { rideTime, elapsed, n0, n1, hours, dauerH, temps, kg, dates, monthShort, monthLong, dayLong, rainText, DASH } from './fmt.js';
   import { paceOf, ruleOf } from '../pace.js';
   import { openTrip } from '../nav.js';
   import { heartBetween, heartOfRide } from '../kmbook.js';
@@ -526,7 +526,7 @@
                   {#if last.rideProfile}<div class="lprof"><Profile detail points={last.rideProfile} plan={last.planProfile} label="Elevation of the ride" /></div>{/if}
                   {#if lastPlan}
                     {@const mins = Math.round(lastPlan.diff * 60)}
-                    <p class="plan"><Gauge size={16} aria-hidden="true" /><span>{t('Planned {plan} h, ridden {real} h:', { plan: hours(lastPlan.plan), real: hours(lastPlan.real) })} <b>{mins < 0 ? t('{n} min faster', { n: -mins }) : mins > 0 ? t('{n} min slower', { n: mins }) : t('right on time')}</b>.</span></p>
+                    <p class="plan"><Gauge size={16} aria-hidden="true" /><span>{t('Planned {plan}, ridden {real}:', { plan: dauerH(lastPlan.plan), real: dauerH(lastPlan.real) })} <b>{mins < 0 ? t('{n} min faster', { n: -mins }) : mins > 0 ? t('{n} min slower', { n: mins }) : t('right on time')}</b>.</span></p>
                   {/if}
                   {#if last.learnings.length || last.special}
                     <ul class="learned">

@@ -162,7 +162,7 @@ export default {
   'black and white by default, colour possible': 'normal schwarzweiss, Farbe möglich',
   'Black and white': 'Schwarzweiss',
   Grayscale: 'Graustufen',
-  'Black and white reads well and stays small (about 0.2 MB a page).': 'Schwarzweiss ist gut lesbar und bleibt klein (etwa 0,2 MB pro Seite).',
+  'Black and white reads well and stays small (about 0.2 MB a page).': 'Schwarzweiss ist gut lesbar und bleibt klein (etwa 0.2 MB pro Seite).',
   'Grayscale keeps pencil and stamps.': 'Graustufen behalten Bleistift und Stempel.',
   'Colour for photos, stamps and maps; bigger.': 'Farbe für Fotos, Stempel und Karten; grösser.',
   '{n} photo': '{n} Foto',

@@ -24,7 +24,7 @@ export default {
   'Next departures from {stop}': 'Nächste Abfahrten ab {stop}',
   'Pl. {p}': 'Gl. {p}',
   'Pl. {p} (changed)': 'Gl. {p} (geändert)',
-  'in {n} min': 'in {n} Min.',
+  'in {n} min': 'in {n} min',
   'Timetable: transport.opendata.ch': 'Fahrplan: transport.opendata.ch',
   'No connection. The timetable needs the internet.': 'Keine Verbindung. Der Fahrplan braucht Internet.',
   'The timetable is not answering right now. Try again later.': 'Der Fahrplan antwortet gerade nicht. Versuch es später nochmals.',

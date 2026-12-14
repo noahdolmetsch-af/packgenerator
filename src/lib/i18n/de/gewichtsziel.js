@@ -3,7 +3,7 @@ export default {
   'Weight target': 'Gewichtsziel',
   'Set a target': 'Ziel setzen',
   'Target for this tour in kg': 'Ziel für diese Tour in kg',
-  'Please write a number like 12 or 12,5 (kilograms).': 'Schreib eine Zahl wie 12 oder 12,5 (Kilogramm).',
+  'Please write a number like 12 or 12,5 (kilograms).': 'Schreib eine Zahl wie 12 oder 12.5 (Kilogramm).',
   'Remove target': 'Ziel entfernen',
   '{kg} kg over your target of {goal} kg': '{kg} kg über deinem Ziel von {goal} kg',
   '{kg} kg below your target of {goal} kg': '{kg} kg unter deinem Ziel von {goal} kg',

@@ -77,7 +77,7 @@ export default {
   '12–20 °C: arm warmers, wind jacket': '12–20 °C: Ärmlinge, Windjacke',
   '5–12 °C: long, long gloves': '5–12 °C: lang, lange Handschuhe',
   'Below 5 °C: also overshoes and a cap': 'Unter 5 °C: dazu Überschuhe und Mütze',
-  'Measure the chain now and then. With 11 and 12 speeds about 0.5 % stretch is the time to change it.': 'Miss die Kette ab und zu. Bei 11- und 12-fach gilt etwa 0,5 % Längung als Zeit zum Wechseln.',
+  'Measure the chain now and then. With 11 and 12 speeds about 0.5 % stretch is the time to change it.': 'Miss die Kette ab und zu. Bei 11- und 12-fach gilt etwa 0.5 % Längung als Zeit zum Wechseln.',
   'Tyres lose air even without a hole. Press them briefly before every ride.': 'Reifen verlieren auch ohne Loch Luft. Drück vor jeder Fahrt kurz drauf.',
   'Clean the chain first, then oil it. Wipe off what is too much: dirt sticks to oil.': 'Zuerst die Kette putzen, dann ölen. Wisch ab, was zu viel ist: Dreck klebt an Öl.',
   'Brake pads wear faster in rain and mud. Look at them after a wet ride.': 'Bremsbeläge nutzen sich bei Regen und Schlamm schneller ab. Schau sie nach einer nassen Fahrt an.',

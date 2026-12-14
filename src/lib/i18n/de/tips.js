@@ -25,7 +25,7 @@ export default {
 
   /* ---------- Plan ---------- */
   'Quick start in 1 tap': 'Schnellstart in 1 Tipp',
-  'One tap plans a ride for today: 2.5 h, the bike ridden last, with the weather.': 'Ein Tipp plant eine Tour für heute: 2,5 Std., zuletzt gefahrenes Velo, mit dem Wetter.',
+  'One tap plans a ride for today: 2.5 h, the bike ridden last, with the weather.': 'Ein Tipp plant eine Tour für heute: 2.5 h, zuletzt gefahrenes Velo, mit dem Wetter.',
   'New trip with building blocks': 'Neue Tour mit Bausteinen',
   'Building blocks such as sleep, cook or rain bring their items into a new trip.': 'Bausteine wie Schlafen, Kochen oder Regen bringen ihre Teile in eine neue Tour.',
   'Show building blocks': 'Bausteine zeigen',

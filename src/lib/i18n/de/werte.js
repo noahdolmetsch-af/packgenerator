@@ -8,7 +8,7 @@ export default {
   'Minutes come with Fitbit': 'Minuten kommen mit Fitbit',
   '≈ {x}× Everest': '≈ {x}× Everest',
   'Active zone minutes': 'Aktivzonenminuten',
-  'weekly goal 150 min, changeable': 'Wochenziel 150 Min, änderbar',
+  'weekly goal 150 min, changeable': 'Wochenziel 150 min, änderbar',
   'Come with Fitbit: then the minutes of every activity count here.': 'Kommen mit Fitbit: dann zählen hier die Minuten jeder Aktivität.',
   // year goals and footprint (WU3)
   'Bike km': 'Velo-km',
@@ -35,7 +35,7 @@ export default {
   'Read only, disconnect at any time. Goes away once you are connected.': 'Nur lesen, jederzeit trennbar. Verschwindet, sobald du verbunden bist.',
   // Aktivzonenminuten auf Aktiv (Noah 19.10.2026 «1b 2b und kann manuell geleert werden. jahresziele im frontend bearbeitbar»)
   'this week · goal changeable': 'diese Woche · Ziel änderbar',
-  'of {n} min': 'von {n} Min',
+  'of {n} min': 'von {n} min',
   'Weekly goal for the active zone minutes': 'Wochenziel für die Aktivzonenminuten',
   'Change the weekly goal for the active zone minutes': 'Wochenziel für die Aktivzonenminuten ändern',
   'Active zone minutes per day': 'Aktivzonenminuten pro Tag',
@@ -46,6 +46,6 @@ export default {
   'Not counted for the year yet. Your minutes of this week are on Aktiv.': 'Fürs Jahr noch nicht gezählt. Deine Minuten dieser Woche stehen auf «Heute abhaken».',
   'No goal · set one': 'Kein Ziel · eins setzen',
   'Empty|goal': 'Leeren',
-  '{n} active zone min': '{n} Min Aktivzonen',
+  '{n} active zone min': '{n} min Aktivzonen',
   'Tap a goal to change it. Empty the field (or tap «Empty») for no goal.': 'Tippe auf ein Ziel, um es zu ändern. Feld leeren (oder «Leeren» tippen) heisst: kein Ziel.',
 };

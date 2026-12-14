@@ -43,7 +43,7 @@ test('Meditation aus der App hakt «Meditation» in der Woche ab, ein weggenomme
   await expect(page.locator('dialog.sess[open]')).toBeVisible();
   await page.clock.runFor(61_000);
   await expect(page.locator('dialog.sess[open]')).toHaveCount(0);
-  await expect(page.locator('.ftoast')).toContainText('1 Min');
+  await expect(page.locator('.ftoast')).toContainText('1 min');
 
   // after: «Meine Woche» has the habit ticked
   await expect(async () => {

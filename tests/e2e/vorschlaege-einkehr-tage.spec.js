@@ -35,7 +35,7 @@ test('Tour suggestions: a tour of two days has its stops under day 1 and day 2, 
   await expect(ek.locator('[data-vs-ek-dayh="2"]')).toContainText('Tag 2');
   const second = ek.locator('[data-vs-ek-stop]', { hasText: 'Café Tag Zwei' });
   // two kilometres after the night: a few minutes from the start of day 2, not the hours of the whole way
-  await expect(second).toContainText(/nach etwa \d+ Min/);
+  await expect(second).toContainText(/nach etwa \d+ min/);
   await expect(ek.locator('[data-vs-ek-multinote]')).toBeVisible();
   await expect(ek.locator('[data-vs-ek-variants]')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -83,7 +83,7 @@ test('Tour suggestions: more places per day and further places beside the tour',
   await ek.locator('[data-vs-ek-far-btn="2"]').click();
   const far = ek.locator('[data-vs-ek-far="2"]');
   await expect(far).toContainText('Dorfbeiz abseits');
-  await expect(far).toContainText(/Umweg etwa \d+ Min/);
+  await expect(far).toContainText(/Umweg etwa \d+ min/);
   await expect(far).toContainText(/\d+ m neben der Tour/);
   await expect(ek.locator('[data-vs-ek-far="1"]')).toHaveCount(0);
   expect(errors).toEqual([]);

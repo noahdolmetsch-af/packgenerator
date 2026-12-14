@@ -9,7 +9,7 @@ export default {
   'Measure the chain': 'Kette messen',
   'Oil the chain': 'Kette ölen',
   'your next trip': 'deiner nächsten Tour',
-  'Measured {v}: over the limit. Over 0.75 %, have the cassette and chainring checked too.': 'Gemessen {v}: über der Grenze. Über 0,75 % auch Kassette und Kettenblatt prüfen lassen.',
+  'Measured {v}: over the limit. Over 0.75 %, have the cassette and chainring checked too.': 'Gemessen {v}: über der Grenze. Über 0.75 % auch Kassette und Kettenblatt prüfen lassen.',
   'Measured {v}: at or over the limit. A new chain now saves the cassette.': 'Gemessen {v}: an oder über der Grenze. Eine neue Kette jetzt schont die Kassette.',
   'Work needed is noted on the chain.': 'Bei der Kette ist «Arbeit nötig» vermerkt.',
   'By your values it reaches {limit} around {date}. A new chain needs about 100 km to settle in: mount it a week before.': 'Nach deinen Werten erreicht sie {limit} um den {date}. Eine neue Kette braucht etwa 100 km zum Einlaufen: eine Woche vorher montieren.',

@@ -95,7 +95,7 @@ export default {
   'Open Analysis and tap the first tab «Questions».': 'Öffne Auswerten und tippe den ersten Reiter «Fragen».',
   'Read the answer under a question: one sentence with the number and its limit.': 'Lies die Antwort unter einer Frage: ein Satz mit der Zahl und ihrer Grenze.',
   'Tap «Why? How it was counted» or «More about this» to see the numbers behind it.': 'Tippe «Warum? Wie gerechnet» oder «Mehr dazu», um die Zahlen dahinter zu sehen.',
-  'Example: «In the last 90 days you ride 1.2 km/h faster on average than in the 90 days before.»': 'Beispiel: «In den letzten 90 Tagen fährst du im Schnitt 1,2 km/h schneller als in den 90 Tagen davor.»',
+  'Example: «In the last 90 days you ride 1.2 km/h faster on average than in the 90 days before.»': 'Beispiel: «In den letzten 90 Tagen fährst du im Schnitt 1.2 km/h schneller als in den 90 Tagen davor.»',
   'Six questions with an answer in one sentence': 'Sechs Fragen, jede mit einer Antwort in einem Satz',
   'Six questions about your data, each answered in one sentence.': 'Sechs Fragen zu deinen Daten, jede mit einem Satz beantwortet.',
 };

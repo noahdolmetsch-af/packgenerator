@@ -61,7 +61,7 @@ export default {
   "Add the {n} missing ones": "Die {n} fehlenden dazunehmen",
   "The first time on this route. You rode it {k} more times after.": "Dein erstes Mal auf dieser Strecke. Danach bist du sie noch {k}-mal gefahren.",
   "Your {n}th time on this route, as fast as on {day}.": "Dein {n}. Mal auf dieser Strecke, gleich schnell wie am {day}.",
-  "Your {n}th time on this route, {m} min faster than on {day}.": "Dein {n}. Mal auf dieser Strecke, {m} Min schneller als am {day}.",
-  "Your {n}th time on this route, {m} min slower than on {day}.": "Dein {n}. Mal auf dieser Strecke, {m} Min langsamer als am {day}.",
+  "Your {n}th time on this route, {m} min faster than on {day}.": "Dein {n}. Mal auf dieser Strecke, {m} min schneller als am {day}.",
+  "Your {n}th time on this route, {m} min slower than on {day}.": "Dein {n}. Mal auf dieser Strecke, {m} min langsamer als am {day}.",
   "For each thing tap the hook (used), the circle (not used) or the triangle (broken); the pencil adds a note.": "Tippe pro Sache den Haken (gebraucht), den Kreis (nicht gebraucht) oder das Dreieck (kaputt); der Stift fügt eine Notiz hinzu.",
 };

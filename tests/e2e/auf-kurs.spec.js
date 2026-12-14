@@ -58,7 +58,7 @@ test('Draussen says on course when the forecast reaches all days, with the forec
   await expect(kz).toBeVisible({ timeout: 20000 });
   await expect(kz).toHaveAttribute('data-kurs', 'ok');
   await expect(kz).toContainText('Auf Kurs');
-  await expect(kz).toContainText('Heute fehlen noch 35 Min.');
+  await expect(kz).toContainText('Heute fehlen noch 35 min.');
   await expect(kz).toContainText('etwa 40 von 40 Tagen'); // 10 of 10 decided days, carried over the 40 days
   await expect(kz).not.toContainText('verpasst');
   await shot(page, info, 'AK1-draussen');
@@ -84,7 +84,7 @@ test('Draussen says a little behind, calmly, when the forecast falls short, even
   await expect(kz).toHaveAttribute('data-kurs', 'behind');
   await expect(kz).toContainText('Etwas dahinter');
   await expect(kz).not.toContainText('Auf Kurs');
-  await expect(kz).toContainText('Heute fehlen noch 35 Min. Jeder Tag, der zählt, hilft.');
+  await expect(kz).toContainText('Heute fehlen noch 35 min. Jeder Tag, der zählt, hilft.');
   await expect(kz).toContainText('etwa 36 von 40 Tagen'); // 9 of 10 decided days, carried over the 40 days
   await shot(page, info, 'AK1b-draussen-dahinter');
   expect(errors).toEqual([]);
