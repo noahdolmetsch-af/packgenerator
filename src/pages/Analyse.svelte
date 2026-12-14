@@ -11,10 +11,11 @@
   import { ChevronRight, ChevronDown, ChevronLeft } from '@lucide/svelte';
   import Crumb from '../lib/flow/kit/Crumb.svelte';
   import PageHead from '../lib/ui/PageHead.svelte';
-  import Seg from '../lib/ui/Seg.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import { valueText as fmtValue, unitText } from '../lib/analyse/format.js';
   import { PERIODS, DEFAULT_PERIOD, SOURCES, periodDays, tilesOf, sparkPath } from '../lib/analyse.js';
+  import { spannen, WITH_WEEK, fromOld, daysOf } from '../lib/auswerten/spanne.js';
+  import SpanneSchalter from '../lib/auswerten/SpanneSchalter.svelte';
   import { analyseData } from '../lib/analyse/data.svelte.js';
   import { analyseGroups } from '../lib/analyse/catalog.js';
   import { localDay } from '../lib/localday.js';
@@ -100,7 +101,8 @@
   // Groups are closed (Noah 03.11.2026 «4a»); the open ones are remembered
   let openG = $state(Array.isArray(saved.openG) ? saved.openG : []);
   const toggleG = (k, isOpen) => (openG = isOpen ? (openG.includes(k) ? openG : [...openG, k]) : openG.filter((x) => x !== k));
-  let period = $state(PERIODS.includes(saved.period) ? saved.period : DEFAULT_PERIOD);
+  // an old choice (30, 90 days) becomes the nearest span of the fixed switch (Noah «5a» 13.12.2026)
+  let period = $state(PERIODS.includes(saved.period) ? saved.period : saved.period ? daysOf(fromOld(saved.period, WITH_WEEK, 'w4')) : DEFAULT_PERIOD);
   let on = $state(Array.isArray(saved.on) ? SOURCES.filter((s) => saved.on.includes(s)) : [...SOURCES]);
   // «Alle Werte» (Noah 27.10.2026 «zumindest optional»): also the values without any day, as dashed tiles
   let all = $state(saved.all === true);
@@ -126,7 +128,7 @@
   function applyView(v) {
     dgStart = applyDiagram(dgState, v);
     dgRun += 1;
-    if (v.tiles.period != null && PERIODS.includes(v.tiles.period)) period = v.tiles.period;
+    if (v.tiles.period != null) period = PERIODS.includes(v.tiles.period) ? v.tiles.period : daysOf(fromOld(v.tiles.period, WITH_WEEK, 'w4')); // an old view (30, 90 days): the nearest span
     if (Array.isArray(v.tiles.on)) on = SOURCES.filter((s) => v.tiles.on.includes(s));
     if (typeof v.tiles.all === 'boolean') all = v.tiles.all;
   }
@@ -151,7 +153,7 @@
   const loading = $derived(data.loading);
 
   const SRC_NAMES = { aktiv: 'Aktiv', fitbit: 'Fitbit', strava: 'Strava', body: 'Body|group', check: "Wi gaht's?|analyse" };
-  const periodOpts = $derived(PERIODS.map((p) => ({ key: String(p), name: p === 365 ? t('Year|analyse') : t('{n} days|analyse', { n: p }) })));
+  const periodOpts = $derived(spannen(WITH_WEEK).map((s) => ({ key: String(s.days), name: t(s.name) })));
 
   const filterLine = $derived(
     [
@@ -224,7 +226,7 @@
         {#if filters.includes('period')}
           <div class="pr">
             <span class="pl" id="an-period">{t('Period|tk')}</span>
-            <Seg options={periodOpts} value={String(period)} onchange={(v) => (period = Number(v))} labelledby="an-period" full={false} />
+            <SpanneSchalter keys={WITH_WEEK} by="days" value={period} onchange={(v) => (period = v)} labelledby="an-period" />
           </div>
         {/if}
         {#if filters.includes('all')}

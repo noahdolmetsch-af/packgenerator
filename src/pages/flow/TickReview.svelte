@@ -7,14 +7,15 @@
    */
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
-  import Seg from '../../lib/ui/Seg.svelte';
   import Empty from '../../lib/ui/Empty.svelte';
   import AnaSheet from '../../lib/training/AnaSheet.svelte';
   import AnswerAnalyses from '../../lib/flow/auswertung/AnswerAnalyses.svelte';
   import { historyQuery } from '../../lib/abdb.js';
   import { QUESTION, configOf } from '../../lib/abfragen.js';
   import { qText } from '../../lib/abfragen/words.js';
-  import { PERIODS, fromOf, valueQuestions, valuesOf, valueTiles } from '../../lib/flow/auswertung.js';
+  import { fromOf, valueQuestions, valuesOf, valueTiles } from '../../lib/flow/auswertung.js';
+  import { spannen, fromOld, daysOf } from '../../lib/auswerten/spanne.js';
+  import SpanneSchalter from '../../lib/auswerten/SpanneSchalter.svelte';
   import { t, num } from '../../lib/i18n.svelte.js';
   import { localDay } from '../../lib/localday.js';
 
@@ -30,12 +31,16 @@
   const qNow = $derived(qs.find((x) => x.qid === qid) ?? qs[0] ?? null);
   const vals = $derived(qNow ? valuesOf(hist.rows, qNow.qid) : []);
 
-  let period = $state(PERIODS.includes(Number(params.get('p'))) ? Number(params.get('p')) : 90);
+  // the fixed switch «Verlauf» of Auswerten (Noah «5a» 13.12.2026, auswerten/spanne.js): 4 Wochen · 3 Monate · 1 Jahr · 2 Jahre;
+  // an old address (p=30, p=90, p=365) opens the nearest span
+  const SPANS = spannen();
+  let span = $state(fromOld(params.get('p'), SPANS.map((s) => s.key), 'm3'));
+  const period = $derived(daysOf(span));
   // the choice stays in the address, so «Zurück» and a reload come back to it
   $effect(() => {
     const s = new URLSearchParams({ what: 'answers' });
     if (qNow) s.set('q', qNow.qid);
-    if (period !== 90) s.set('p', String(period));
+    if (span !== 'm3') s.set('p', span);
     try {
       history.replaceState(history.state, '', `${location.pathname}${location.search}#/flow/auswertung?${s.toString()}`);
     } catch {
@@ -47,8 +52,6 @@
   const vk = $derived(valueTiles(vals, from, today));
   const dv = $derived({ vals, from, to: today, scale: qNow?.q?.form?.kind === 'scale' });
   const unit = $derived(qNow?.q?.form?.unit ? ` ${qNow.q.form.unit}` : '');
-  const PERIOD_NAMES = { 30: '30 days|tk', 90: '90 days|tk', 365: 'Year|tk' };
-  const periodOpts = $derived(PERIODS.map((p) => ({ key: String(p), name: t(PERIOD_NAMES[p]) })));
 </script>
 
 <div class="ta">
@@ -65,7 +68,7 @@
     <div class="pick card">
       <div class="pr">
         <span class="pl" id="tk-period">{t('Period|tk')}</span>
-        <Seg options={periodOpts} value={String(period)} onchange={(v) => (period = Number(v))} labelledby="tk-period" full={false} />
+        <SpanneSchalter value={span} onchange={(v) => (span = v)} labelledby="tk-period" />
       </div>
       {#if qNow}
         <label class="pr">

@@ -19,17 +19,10 @@ export default {
   'Your usual range comes after 30 days with this value.': 'Dein Übliches kommt nach 30 Tagen mit diesem Wert.',
   'No values from your watch yet. They come with Fitbit.': 'Noch keine Werte von deiner Uhr. Sie kommen mit Fitbit.',
   'Your normal over the years': 'Dein Normal über die Jahre',
-  'Your four questions': 'Deine vier Fragen',
-  'How ready am I?': 'Wie bereit bin ich?',
-  'Form, recovery and what today suits.': 'Form, Erholung und was heute passt.',
-  'What did I do?': 'Was habe ich gemacht?',
-  'Hours per sport and your rides.': 'Stunden pro Sportart und deine Fahrten.',
-  'How do I sleep and recover?': 'Wie schlafe und erhole ich mich?',
-  'Resting pulse, HRV and sleep, day by day.': 'Ruhepuls, HFV und Schlaf, Tag für Tag.',
-  'What does me good?': 'Was tut mir gut?',
-  'What your data shows about your nights.': 'Was deine Daten über deine Nächte zeigen.',
-  'The old overview': 'Die alte Übersicht',
+  'Your questions|stand': 'Deine Fragen',
   'Status|tab': 'Stand',
+  'Good for you|tab': 'Gut tut', // fünfter Reiter (Noah «2a» 13.12.2026)
+  'Data sources|tab': 'Datenquellen', // Chip unter Stand (Noah «3a» 13.12.2026)
   // function entry
   'Analysis: Today': 'Auswerten: Heute',
   'The start of Analysis: the answer for today with its reason, your resting pulse, HRV and sleep against your own usual range of the last 12 months (the last 4 weeks as the second number), and your four questions. «Note it for today» puts the suggestion into Merken, «I see it differently» opens the morning check. Only to look at: where a value stands, never why.': 'Der Start von Auswerten: die Antwort für heute mit ihrem Grund, dein Ruhepuls, deine HFV und dein Schlaf gemessen an deinem eigenen Üblichen der letzten 12 Monate (die letzten 4 Wochen als zweite Zahl) und deine vier Fragen. «Für heute vormerken» legt den Vorschlag in Merken, «Ich sehe das anders» öffnet den Morgen-Check. Nur zum Ansehen: wo ein Wert steht, nie warum.',

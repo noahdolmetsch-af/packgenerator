@@ -65,6 +65,7 @@ describe('verlauf: the line of a value over the days', async () => {
     expect(axisValue('sleep', 420)).toBe(7);
     expect(axisValue('hrv', 70)).toBe(70);
     expect(axisValue('hrv', null)).toBeNull();
-    expect(SPANS.map((s) => s.key)).toEqual(['w4', 'w12', 'm6', 'y2']);
+    expect(SPANS.map((s) => s.key)).toEqual(['w4', 'm3', 'y1', 'y2']); // the fixed switch «Verlauf» (Noah «5a» 13.12.2026)
+    expect(SPANS.map((s) => s.grain)).toEqual(['day', 'day', 'week', 'week']);
   });
 });

@@ -8,7 +8,8 @@ import { FEATURES, findFeatures } from '../features.js';
 import { placeOf, pageOf } from '../nav.js';
 
 /** The pages that have the field: the exact address of the page, no sub-page. */
-const OF = { '#/me': 'me', '#/auswerten': 'auswerten' };
+// Auswerten › Stand has no field since Noah «1a» 13.12.2026 (thread «Bereich Auswerten verbessern»): it starts with «Bereit»; the search at the top finds everything
+const OF = { '#/me': 'me' };
 export const hereKind = (hash = '') => OF[String(hash).split('?')[0].replace(/\/$/, '')] ?? null;
 
 /** The place of a function (by its address). */
