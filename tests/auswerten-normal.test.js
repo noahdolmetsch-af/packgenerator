@@ -40,9 +40,12 @@ describe('normal: the usual range of the last 12 months', () => {
     const t = table(60, (i) => (i % 2 ? 70 : null));
     expect(valuesOf(t, 'hrv', addDays(TODAY, -60), TODAY).length).toBe(30);
   });
-  it('gives the 28-day middle as the second number, null under 7 days', () => {
+  it('gives the 28-day middle and mean as the second number, null under 7 days', () => {
     const t = table(100, (i) => (i <= 28 ? 80 : 60));
-    expect(normal28(t, 'hrv', TODAY)).toEqual({ median: 80, n: 28 });
+    expect(normal28(t, 'hrv', TODAY)).toEqual({ median: 80, mean: 80, n: 28 });
+    // «Schnitt der letzten 4 Wochen» (Noah «a» 14.12.2026): the mean, not the middle
+    const mixed = table(40, (i) => (i <= 14 ? 90 : 60));
+    expect(normal28(mixed, 'hrv', TODAY).mean).toBeCloseTo((14 * 90 + 14 * 60) / 28, 5);
     expect(normal28(table(6, () => 70), 'hrv', TODAY)).toBeNull();
   });
 });

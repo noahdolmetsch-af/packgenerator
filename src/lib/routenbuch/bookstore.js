@@ -45,5 +45,10 @@ export async function setTick(id, row, on) {
 /** The settings of the time plan (start, pace, breaks, sleep window): kept on this device next to the book data, not in the backup, not synced. */
 export const PLAN_KEY = 'routenbuch-plan:';
 export const planQuery = (id) => liveQuery(async () => (await db.meta.get(PLAN_KEY + id)) ?? null);
-export const setPlan = (id, params) => db.meta.put({ key: PLAN_KEY + id, at: new Date().toISOString(), data: params });
+/** Sets some fields of the plan settings: read fresh from the device inside one transaction, so two quick changes both stay. */
+export const setPlan = (id, patch) =>
+  db.transaction('rw', db.meta, async () => {
+    const cur = (await db.meta.get(PLAN_KEY + id))?.data ?? {};
+    await db.meta.put({ key: PLAN_KEY + id, at: new Date().toISOString(), data: { ...cur, ...patch } });
+  });
 export const resetPlan = (id) => db.meta.delete(PLAN_KEY + id);
