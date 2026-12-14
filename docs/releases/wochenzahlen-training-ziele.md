@@ -26,3 +26,4 @@ PR #<Nummer> · 14.12.2026 · Auftrag: Noah «a» (Zahlen-Abgleich vom 13.12.), 
 1. Training öffnen: Wochenkarte, «x von y geplanten Einheiten», dieselben Zahlen wie auf Aktiv und Woche.
 2. Ziele öffnen: die Zeile beim Plan der Woche sagt dasselbe.
 3. Mein Trainingsplan öffnen: das Feld «Einheiten» passt dazu.
+- Ein Haken «nur im Plan» (kein Eintrag im Verlauf) zählt in «x von y geplanten Einheiten» mit, wie vorher in «Abgehakt a von b». Das rechnet `planTicks` an der einen Stelle `training/wochenzahlen.js`, deshalb gilt es auf allen Seiten gleich (Aktiv, Woche, Training, Ziele, Mein Plan). Vergangene Wochen haben keinen Plan-Haken, dort zählt nur der Verlauf.
