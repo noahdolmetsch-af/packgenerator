@@ -293,8 +293,7 @@
     height: fit-content;
     margin: auto;
     padding-bottom: 12px;
-    border-radius: 18px;
-    box-shadow: 0 16px 40px var(--shadow);
+    border-radius: var(--radius-card);
   }
   .ma-sheet.mid .ma-grip {
     display: none;
