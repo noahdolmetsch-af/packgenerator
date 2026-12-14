@@ -60,3 +60,10 @@ A new tile of the wall: `kacheln/<Name>.svelte` with `export const id = 'name'` 
 
 Rule: no visible change by moving. Before and after a split, the same states of Heute (morning, noon, evening, night, English, no trip, trip
 under way, trip ended, customising, windows, empty device) must have the same elements, styles and positions.
+| `Teile.svelte` | with an own order (setting `homeOrder`, `src/lib/home/order.js`) it draws all blocks and tiles under the greeting in ONE list (Noah «1-5a» 14.12.2026); the places then keep only the fixed blocks (`FIXED_BLOCKS`: warnings and questions of the app, the km line) |
+
+## Own order of Heute («Heute anpassen»)
+
+`HeuteListe.svelte` (link at the end of Heute) changes the order: every block and every tile of the wall is one part (`b:<file name>` / `t:<tile id>`); ▲ ▼, hide, «Order as at the start».
+A **new block** needs a row in `BLOCK_INFO` (`src/lib/home/teile.js`: name and one line, German in `i18n/de`) unless it is fixed (`FIXED_BLOCKS` in `order.js`) or draws a tile (`TILE_BLOCK`); `tests/home-order.test.js` fails otherwise.
+
