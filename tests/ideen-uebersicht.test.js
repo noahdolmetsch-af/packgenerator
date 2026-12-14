@@ -1,6 +1,7 @@
 // Bereich: Neuland, Träume und Abenteuer
 // «Vereinfachen» 5 Stufe 1: the overview Träume, Wunschliste, Ideen only reads; fictional data.
 import { describe, it, expect } from 'vitest';
+import { sameWords } from '../src/lib/dreams.js';
 import { overview, SHOWN, ideenHref, wordOf, WORD_KEYS } from '../src/lib/ideen/uebersicht.js';
 
 const dreams = { dreams: [{ id: 'a', title: 'Test Gotthard', kind: 'alps' }, { id: 'b', title: 'Test Grimsel', kind: 'alps', tripId: 't1' }] };
@@ -41,5 +42,21 @@ describe('Träume, Wunschliste, Ideen: Übersicht', () => {
     expect(wordOf('#/me/ideen?zeige=wishes')).toBe('wishes');
     expect(wordOf('#/me/ideen?zeige=x')).toBe('');
     expect(wordOf('#/me/ideen')).toBe('');
+  });
+
+  it('derselbe Traum zweimal (auch an zwei Orten) ist eine Zeile; Wunschliste-Dinge gleichen Namens bleiben zwei', () => {
+    const twice = overview({
+      dreams: { dreams: [{ id: 'a', title: 'Test Nebelmeer: auf einen Hügel' }, { id: 'b', title: '  test  nebelmeer: auf einen Hügel ' }] },
+      compass: { boxes: [{ key: 'dreams', name: 'Dreams|compass' }], entries: [{ id: 'e1', box: 'dreams', text: 'Test Nebelmeer: auf einen Hügel' }, { id: 'e2', box: 'dreams', text: 'Test Lofoten' }] },
+      items: [{ id: 'g1', name: 'Test Pumpe', ownership: 'wishlist' }, { id: 'g2', name: 'Test Pumpe', ownership: 'to-buy' }],
+    });
+    expect(twice.dreams.rows.map((r) => [r.text, r.from])).toEqual([['Test Nebelmeer: auf einen Hügel', 'Adventure'], ['Test Lofoten', 'My compass']]);
+    expect(twice.dreams.n).toBe(2);
+    expect(twice.wishes.n).toBe(2);
+  });
+  it('gleiche Worte erkennt man ohne Gross-Schreibung und Leerzeichen-Unterschied, leer ist nie gleich', () => {
+    expect(sameWords('Über dem  Nebelmeer', ' über dem nebelmeer')).toBe(true);
+    expect(sameWords('A', 'B')).toBe(false);
+    expect(sameWords('', '')).toBe(false);
   });
 });

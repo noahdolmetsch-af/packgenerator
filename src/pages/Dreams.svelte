@@ -16,7 +16,7 @@
   import Help from '../lib/ui/Help.svelte';
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import { db } from '../lib/db.js';
-  import { DREAMS_KEY, MONTHS, linkKind, storeOf, newDream, dreamList, moveDream, monthsOf, seasonText, yearBand, nextWindow, suggestStart, kindName, addKind, renameKind, deleteKind, plannableRaces, raceDays, raceEvent, deadlines, daysUntil, WEEK_HIDE_KEY } from '../lib/dreams.js';
+  import { DREAMS_KEY, MONTHS, linkKind, storeOf, newDream, dreamList, moveDream, monthsOf, seasonText, yearBand, nextWindow, suggestStart, kindName, addKind, renameKind, deleteKind, plannableRaces, raceDays, raceEvent, deadlines, daysUntil, WEEK_HIDE_KEY, sameWords } from '../lib/dreams.js';
   import { RIG_KEY } from '../lib/inspiration.js';
   import { newTrip, toggleSet } from '../lib/trips.js';
   import { sortBikes } from '../lib/bikes.js';
@@ -127,6 +127,8 @@
     await save({ dreams: cur.dreams.filter((x) => x.id !== id) });
   };
   async function ideaDream({ title: name, months }) {
+    // the same idea a second time makes no second dream (it sat twice before); the dream that is there is named instead
+    if (store.dreams.some((x) => sameWords(x.title, name))) { done = t('«{name}» is already one of your dreams.', { name }); return; }
     const d = { ...newDream({ title: name }, { id: `dream-${Date.now().toString(36)}`, kinds }), months: [...months] };
     await save({ dreams: [d, ...store.dreams] });
     done = t('«{name}» added as a dream. Tap it to change the months.', { name: d.title });
