@@ -17,6 +17,7 @@
   import { db } from '../lib/db.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { localDay } from '../lib/localday.js';
+  import { kurzdatum } from '../lib/kurzdatum.js';
   import { POI_CACHE, POI_KIND } from '../lib/race/outside.js';
   import { cacheQuery } from '../lib/race/store.js';
   import { hhmm } from '../lib/race/race.js';
@@ -168,7 +169,7 @@
     {:else if routes.length}
       <label class="rc-lab">{t('Trip')}
         <select class="inp" bind:value={tripId} onchange={() => (say = null)} data-stops-trip>
-          {#each routes as tr (tr.id)}<option value={tr.id}>{tr.title || t('Trip')}{tr.startDate ? ` · ${tr.startDate}` : ''}</option>{/each}
+          {#each routes as tr (tr.id)}<option value={tr.id}>{tr.title || t('Trip')}{tr.startDate ? ` · ${kurzdatum(tr.startDate)}` : ''}</option>{/each}
         </select>
       </label>
       <p class="rc-note" data-stops-where>{onRoute ? t('From where you are on the route (km {km}), the next {ahead} km.', { km: num(Math.round(fromKm)), ahead: AHEAD_KM }) : t('From the start of the route, the first {ahead} km. Near the route, the list starts where you are.', { ahead: AHEAD_KM })}</p>

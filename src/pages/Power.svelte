@@ -16,6 +16,7 @@
   import { nextTrip } from '../lib/debrief.js';
   import { slotFor, addEntries, touched } from '../lib/trips.js';
   import { localDay } from '../lib/localday.js';
+  import { kurzdatum } from '../lib/kurzdatum.js';
   import { powerRole, powerInputs, powerBudget, tripDevices, missingOnTrip, usableWh, batteryOf, portsOf, BANK_USABLE } from '../lib/power.js';
   import PathHead from '../lib/ui/PathHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
@@ -106,7 +107,7 @@
     <label class="fld wide">
       <span>{t('For which trip')}</span>
       <select value={chosenId} onchange={(e) => (tripId = e.currentTarget.value)}>
-        {#each choices as c (c.id)}<option value={c.id}>{c.title || t('Trip')}{c.startDate ? ` · ${c.startDate}` : ''}</option>{/each}
+        {#each choices as c (c.id)}<option value={c.id}>{c.title || t('Trip')}{c.startDate ? ` · ${kurzdatum(c.startDate)}` : ''}</option>{/each}
         {#if trip && !choices.some((c) => c.id === trip.id)}<option value={trip.id}>{trip.title || t('Trip')}</option>{/if}
         <option value="">{t('Without a trip: all my devices')}</option>
       </select>
