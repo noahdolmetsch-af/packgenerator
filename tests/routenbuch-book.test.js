@@ -2,7 +2,7 @@
 // «Routenbuch» as a book (Noah 13.12.2026): the check of the file and the calculation of the next stops from a kilometre.
 import { describe, it, expect } from 'vitest';
 import { inventedBook } from './e2e/routenbuch-buch-fixture.js';
-import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap, climbsOf, callsOf, keyStops } from '../src/lib/routenbuch/book.js';
+import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap, climbsOf, callsOf, keyStops, bookRows, directory } from '../src/lib/routenbuch/book.js';
 
 const book = bookOf(inventedBook());
 
@@ -178,5 +178,30 @@ describe('calls', () => {
     const k = keyStops(bookOf(raw));
     expect(k[0].why).toMatchObject({ k: 'after' });
     expect(k[0].why.n).toBe(90);
+  });
+});
+
+describe('book rows', () => {
+  it('has one row every 5 km with the height and the next stops', () => {
+    const r = bookRows(book, 5);
+    expect(r.length).toBeGreaterThan(10);
+    expect(r.every((x) => x.km % 5 === 0)).toBe(true);
+    expect(r[0].km).toBeGreaterThanOrEqual(book.k0);
+    expect(r.at(-1).km).toBeLessThanOrEqual(book.k1);
+    expect(r.every((x) => x.food.length <= 5 && x.water.length <= 3 && x.sleep.length <= 3)).toBe(true);
+    expect(r.every((x) => x.food.every((s) => s.d >= -0.05))).toBe(true);
+  });
+  it('marks the row where a sector starts', () => {
+    const r = bookRows(book, 5);
+    expect(r.find((x) => x.km === 0)?.sector?.n).toBe(1);
+    expect(r.find((x) => x.km === 150)?.sector?.n).toBe(2);
+  });
+  it('lists every stop in the directory by kilometre and filters by kind', () => {
+    const all = directory(book, 'all');
+    expect(all.map((x) => x.km)).toEqual([...all.map((x) => x.km)].sort((a, b) => a - b));
+    const food = directory(book, 'food');
+    expect(food.length).toBeGreaterThan(0);
+    expect(food.every((x) => x.kind === 'food')).toBe(true);
+    expect(all.length).toBeGreaterThanOrEqual(food.length);
   });
 });
