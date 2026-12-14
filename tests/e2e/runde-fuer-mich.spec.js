@@ -1,5 +1,5 @@
 // Bereich: Touren
-// «Runde für mich» (Noah «1 alles jetzt, 2a 3a 4b 5a» 14.12.2026): von «Rund ab Zuhause» in den Tourenvorschlägen bis «Als Tour planen».
+// «Runde für mich» (Noah «1 alles jetzt, 2a 3a 4b 5a» 14.12.2026): von «Runde für mich» in den Tourenvorschlägen bis «Als Tour planen».
 // German UI, fictional data only (a home place in the middle of nowhere). The bike router, Overpass and the weather are answered by the
 // test: the first question of the router is «killed by thread-priority-watchdog», so the retry is part of the walk.
 // With SHOTS=<folder> each step also writes a picture (390 and 1440 px).

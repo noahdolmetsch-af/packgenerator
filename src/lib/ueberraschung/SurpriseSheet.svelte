@@ -6,7 +6,7 @@
    * direction hidden here. «Als Tour planen» makes a Quick start trip with this round and these hours,
    * «GPX» gives the round to the Garmin, «Andere Runde» tries another side. Everything is a suggestion.
    * Second way (Noah 14.12.2026 «2a»): «Runde für mich» builds up to three gravel rounds of a wished length from home
-   * (runde/RundeBody.svelte); `mode` says which way opens first («Rund ab Zuhause» in Vorschläge opens «round»).
+   * (runde/RundeBody.svelte); `mode` says which way opens first («Runde für mich» in Vorschläge opens «round»).
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';

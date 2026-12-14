@@ -1,7 +1,6 @@
 /** German texts: «Runde für mich» (Noah «1 alles jetzt 2a 3a 4b 5a» 14.12.2026): Runden von Zuhause bauen, messen, drei Vorschläge. Keys are the English texts. */
 export default {
   'Round for me': 'Runde für mich',
-  'Round from home': 'Rund ab Zuhause',
   'Which kind of round?': 'Welche Art Runde?',
   'a side you know little': 'eine Seite, die du wenig kennst',
   'gravel, length and day of your choice': 'Gravel, Länge und Tag nach deiner Wahl',
@@ -62,6 +61,6 @@ export default {
   'Choose length, hills and day, then tap «Build rounds».': 'Wähle Länge, Hügel und Tag, dann tippe auf «Runden bauen».',
   'Tap «Plan as a trip» or «GPX for the Edge» on a card.': 'Tippe bei einer Karte auf «Als Tour planen» oder «GPX für den Edge».',
   'Needs your home place (Weather › «Set your home place») and the internet; the bike router brouter.de is asked once per tap.': 'Braucht deinen Wohnort (Wetter › «Wohnort festlegen») und das Internet; der Velorouter brouter.de wird einmal pro Tipp gefragt.',
-  'Open Trips › Tour suggestions and tap «Round from home».': 'Öffne Touren › Tourenvorschläge und tippe auf «Rund ab Zuhause».',
+  'Open Trips › Tour suggestions and tap «Round for me».': 'Öffne Touren › Tourenvorschläge und tippe auf «Runde für mich».',
   'Example: 80 km, up to 1500 m, tomorrow: three rounds, card 2 has 71 % field and forest ways.': 'Beispiel: 80 km, bis 1500 m, morgen: drei Runden, Karte 2 hat 71 % Feld- und Waldwege.',
 };

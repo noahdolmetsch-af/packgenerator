@@ -3,7 +3,7 @@
 Noah, 14.12.2026, Thread «Drei 100-km-Gravelrunden ab Zollikon planen». Auf den Plan (Claude Doc «Runden selbst bauen») antwortete er: **«einverstanden. 1 alles jetzt 2a 3a 4b 5a»**.
 
 - **1 alles jetzt:** Alle Pakete werden jetzt gebaut, nicht erst nach dem 21.12. Das geht vor «keine neuen Funktionen bis 17.12.» (Noahs neuste Nachricht schlägt die ältere).
-- **2a Ort:** zweiter Weg im Fenster «Überraschungsrunde» (Neu-Menü) plus Chip «Rund ab Zuhause» unter Tourenvorschläge.
+- **2a Ort:** zweiter Weg im Fenster «Überraschungsrunde» (Neu-Menü) plus Chip «Runde für mich» unter Tourenvorschläge.
 - **3a Start:** immer der Wohnort aus den Einstellungen, dazu «Von hier» (einmal den Standort fragen).
 - **4b Waldanteil:** wird von selbst gezählt (nicht erst auf Tipp), als «ungefähr» beschriftet, 60 Tage auf dem Gerät gemerkt.
 - **5a Vorschläge:** drei deutlich verschiedene Runden (höchstens die Hälfte der 200-m-Felder gemeinsam).
