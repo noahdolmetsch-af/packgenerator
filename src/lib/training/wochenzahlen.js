@@ -75,6 +75,19 @@ export function geplantWeek(data, monday, today) {
   return planWeekNumbers({ units: wp?.wk.units ?? [], released: wp?.log.released ?? [], sessions: data.sessions, team: wp?.wk.team ?? [], monday });
 }
 
+/**
+ * «x von y geplanten Einheiten» (Noah «a» 14.12.2026, Zahlen-Abgleich vom 13.12.): how much of the plan is done, said the same way on every page.
+ * `done` is Erledigt (`doneWeek().n`, everything of the week: ticks, watch, Strava), `planned` the units of Geplant (`planWeekNumbers().units`).
+ * → { done, of, extra }: `of` the planned units, `done` how many of them are done (never more than `of`), `extra` the units done beyond the plan
+ *   («+ 4 weitere», e.g. recordings of the watch without a plan). Without a plan (`of` 0) all done units are `extra`.
+ */
+export function planShare(done, planned) {
+  const n = Math.max(0, Math.round(Number(done) || 0));
+  const of = Math.max(0, Math.round(Number(planned) || 0));
+  const inPlan = Math.min(n, of);
+  return { done: inPlan, of, extra: n - inPlan };
+}
+
 /** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */
 const ONLY_TICK = ['plan', 'hand'];
 
