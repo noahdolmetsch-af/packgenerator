@@ -27,7 +27,9 @@
   import { phone } from '../media.svelte.js';
   import { readFolded, writeFolded, toggleFold, readMoreOpen, writeMoreOpen } from './homeFold.js';
 
-  let { tiles = [], body, editing = false, sections = true, areas = null, onedit, onchange, onadd } = $props();
+  // `noAdd` and `run` (Noah 14.12.2026 «1-5a», own order of Heute): Teile.svelte draws one wall for every run of tiles between two blocks; only the list «Heute anpassen» adds tiles
+  // there (no «Add a tile» line under each run), and a card that would leave the rest of its row empty stretches to the end of it, as inside an area
+  let { tiles = [], body, editing = false, sections = true, areas = null, onedit, onchange, onadd, noAdd = false, run = false } = $props();
 
   let picked = $state(null); // the tile whose ‹ › and sizes show
   // Aufklappen: the areas folded on this phone (all open at the start)
@@ -166,7 +168,7 @@
   <!-- «Heute ruhiger» 3a: while customising the wall shows in its own order; Heute groups it into areas -->
   {#if sections}<p class="ehint" data-sections-hint>{t('Today shows the tiles in areas with a heading. Here you set their order inside an area; the areas themselves under «Areas of Today».')}</p>{/if}
 {:else}
-  <div class="wall" class:secs={sections} bind:this={wallEl} role="list" aria-label={t('Your start page')}>
+  <div class="wall" class:secs={sections} class:run bind:this={wallEl} role="list" aria-label={t('Your start page')}>
     {#if sections}
       {@const secs = sectionsOf(shown, areas)}
       {#each secs.filter((g) => !MORE.includes(g.key) && g.key !== NONE) as g (g.key)}{@render areaS(g)}{/each}
@@ -182,16 +184,18 @@
       {#each secs.filter((g) => g.key === NONE) as g (g.key)}{@render areaS(g)}{/each}
     {:else}
       {#each runsOf(shown) as r, i (r.key === 'quick' ? 'quick' : `${i}`)}
-        {#if r.key === 'quick'}{@render quickS(r.tiles)}{:else}{#each r.tiles as x (x.id)}{@render tileEl(x, '', undefined, seen.indexOf(x))}{/each}{/if}
+        {#if r.key === 'quick'}{@render quickS(r.tiles)}{:else}{@const f8 = run ? fillers(r.tiles) : new Map()}{@const f4 = run ? fillers(r.tiles, 4) : new Map()}{#each r.tiles as x (x.id)}{@render tileEl(x, `${f8.has(x.id) ? 'fill' : ''} ${f4.has(x.id) ? 'fill4' : ''}`, f8.get(x.id), seen.indexOf(x), f4.get(x.id))}{/each}{/if}
       {/each}
     {/if}
     {#if sections && phone.matches && folded.length}
       <!-- Noah 27.10.2026 «ja»: one tap opens every folded area again -->
       <div class="ti long unfold" role="listitem"><button type="button" class="unfold-b" onclick={() => ((folded = []), writeFolded(folded))} data-unfold-all><ChevronDown size={20} aria-hidden="true" />{t('Open all areas')}</button></div>
     {/if}
-    <div class="ti long plusw quiet" role="listitem">
-      <button type="button" class="plus" onclick={onadd} aria-haspopup="dialog"><Plus size={20} aria-hidden="true" /><span>{t('Add a tile')}</span></button>
-    </div>
+    {#if !noAdd}
+      <div class="ti long plusw quiet" role="listitem">
+        <button type="button" class="plus" onclick={onadd} aria-haspopup="dialog"><Plus size={20} aria-hidden="true" /><span>{t('Add a tile')}</span></button>
+      </div>
+    {/if}
   </div>
 {/if}
 {#if editing && pickedTile}
@@ -260,17 +264,20 @@
   }
   /* 3a: inside an area the cards keep their order (no filling up from the next area); a card that would leave its
      row half empty stretches to the end of it (span set per card: «auto / -1» would put it in the last column only) */
-  .wall.secs {
+  .wall.secs,
+  .wall.run {
     grid-auto-flow: row;
   }
   @media (min-width: 720px) {
-    .wall.secs > .ti.fill {
+    .wall.secs > .ti.fill,
+    .wall.run > .ti.fill {
       grid-column: span var(--fill, 1);
     }
   }
   /* the same on the phone (4 columns): a half-width card alone in its row stretches to the row's end */
   @media (max-width: 719.98px) {
-    .wall.secs > .ti.fill4 {
+    .wall.secs > .ti.fill4,
+    .wall.run > .ti.fill4 {
       grid-column: span var(--fill4, 1);
     }
   }

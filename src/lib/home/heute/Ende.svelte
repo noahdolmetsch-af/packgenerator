@@ -1,7 +1,7 @@
 <script>
   // Heute in Bausteine (Noah 29.11.2026 «a»): the end of Heute: while customising the name, the switches and the two buttons for habits and rows;
   // otherwise one quiet block: stops nearby, all areas, the tour, «Customise the start page» and the online line.
-  import { LayoutGrid, Footprints, SlidersHorizontal } from '@lucide/svelte';
+  import { LayoutGrid, Footprints, SlidersHorizontal, ArrowUpDown } from '@lucide/svelte';
   import AreasEdit from '../AreasEdit.svelte';
   import { db } from '../../db.js';
   import { t } from '../../i18n.svelte.js';
@@ -60,6 +60,7 @@
       <div class="lkrow">
         <a class="lkb" href="#/me/karte" data-all-areas><LayoutGrid size={16} aria-hidden="true" />{t('All areas|home')}</a>
         <button type="button" class="lkb" data-tour-end onclick={startStaerken}><Footprints size={16} aria-hidden="true" />{t('Tour of the strengths')}</button>
+        <button type="button" class="lkb" data-heute-ordnen onclick={h.openArrange}><ArrowUpDown size={16} aria-hidden="true" />{t('Arrange Today')}</button>
         <button type="button" class="lkb" data-intro="custom" onclick={h.startEditing}><SlidersHorizontal size={16} aria-hidden="true" />{t('Customise the start page')}</button>
       </div>
       <p class="ver"><span class="odot" class:off={!online}></span>{online ? t('Online') : t('Offline')} · v{__APP_VERSION__}</p>

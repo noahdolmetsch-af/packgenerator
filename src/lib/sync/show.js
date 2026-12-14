@@ -20,7 +20,7 @@ export const kindOf = (table) => t(KINDS[table] ?? 'Entry');
 const SETTINGS = {
   homePlace: 'Home place', riderWeightG: 'Your weight', userName: 'Your name', rearLimitPct: 'Rear load limit',
   sets: 'Blocks|setting', templates: 'Templates', strava: 'Strava connection', trello: 'Trello connection', health: 'Fitbit connection',
-  agenda: 'Calendar connection', 'google.own': 'Own values', homeLayout: 'Layout of Heute', homeWall: 'Tiles on Heute',
+  agenda: 'Calendar connection', 'google.own': 'Own values', homeLayout: 'Layout of Heute', homeWall: 'Tiles on Heute', homeOrder: 'Order on Heute',
   homeGoals: 'Goals on Heute', merken: 'Remember list', 'merken.lists': 'Lists', pace: 'Your pace', challenges: 'Challenges',
   flowQuestions: 'Check questions', 'sk.off': 'Check questions switched off', tagebuch: 'Diary', compass: 'Compass',
   yearGoals: 'Year goals', listOverrides: 'Lists and types', inspectList: 'Inspection list', lake: 'Lake temperature',

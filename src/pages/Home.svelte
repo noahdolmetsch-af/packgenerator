@@ -5,6 +5,11 @@
   import Kacheln from '../lib/home/heute/Kacheln.svelte';
   import Ende from '../lib/home/heute/Ende.svelte';
   import AnpassenLeiste from '../lib/home/heute/AnpassenLeiste.svelte';
+  import Teile from '../lib/home/heute/Teile.svelte';
+  import { BLOCK_LIST } from '../lib/home/heute/Bausteine.svelte';
+  import HeuteListe from '../lib/home/HeuteListe.svelte';
+  import { ORDER_KEY, isCustom, normOrder, orderRecord, arrange, startOrder, moveStep, moveEdge, hidePart, showPart, isTileId, nameOf as partName } from '../lib/home/order.js';
+  import { defaultParts, infoOf } from '../lib/home/teile.js';
   import { setHeute } from '../lib/home/heute/kontext.js';
   import { dockedRows } from '../lib/home/heute/jetzt.js';
   import { UNDO_MS } from '../lib/ui/undo.js';
@@ -189,7 +194,7 @@
   // AU1 «Ausrüstung» 4a (Noah 15.10.2026): the care due of the main equipment is a row of «Important today»
   const mainLogQ = liveQuery(async () => ((await db.items.filter((i) => !!i.main).count()) ? readAll(db, 'flowLog') : []));
   const NEWS_OFF_KEY = 'homeNewsOff'; // P6 H1: «New» on top taken away for this version
-  const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
+  const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, ORDER_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
   const setQ = liveQuery(async () => {
     const rows = await db.settings.bulkGet(SKEYS);
     return Object.fromEntries(SKEYS.map((k, i) => [k, rows[i]?.value ?? null]));
@@ -952,7 +957,16 @@
   /* ---------- v0.94.0 «Kachel-Wand»: the wall, customising and «+» ---------- */
   // the stored wall; without one the ready wall (minus sections switched off in the old layout)
   const wall = $derived(wallOf(S[WALL_KEY], S[LAYOUT_KEY]));
-  const onWall = $derived(new Set(wall.map((x) => x.id)));
+  // «Heute frei anordnen» (Noah 14.12.2026 «1-5a»): with an own order (setting homeOrder) the parts are drawn by Teile.svelte in that one list; a tile the person hid
+  // no longer counts as «on Heute» (the rules «every thing once» then show the thing at its other place). `ordPending` holds a change until the database has it.
+  let ordPending = $state(null);
+  const ordStored = $derived(ordPending ? ordPending.cfg : (S[ORDER_KEY] ?? null));
+  const ordCfg = $derived(isCustom(ordStored) ? normOrder(ordStored) : null);
+  const ordHiddenTiles = $derived((ordCfg?.hidden ?? []).filter(isTileId).map(partName));
+  $effect(() => {
+    if (ordPending && JSON.stringify(S[ORDER_KEY] ?? null) === JSON.stringify(ordPending.cfg)) ordPending = null;
+  });
+  const onWall = $derived(new Set(wall.filter((x) => !ordHiddenTiles.includes(x.id)).map((x) => x.id)));
   const on = (key) => onWall.has(key);
   let editing = $state(false);
   let catalogOpen = $state(false);
@@ -1011,7 +1025,7 @@
   // «Nachts ruhig» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 4a): from 22 to 5 o'clock the day card, «Weight this week?» and «Swim or sauna today?» wait for the morning;
   // at night «Heute abhaken», meditation and sleep stay (customising still shows them)
   const quiet = $derived([...(night ? ['daycard', 'weighin', 'suggest'] : []), ...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
-  const shownWall = $derived(editing ? hideTiles(wall, hiddenTiles) : joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet]), !!near)));
+  const shownWall = $derived(editing ? hideTiles(wall, hiddenTiles) : joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet, ...ordHiddenTiles]), !!near)));
   // Paket Q #74 (Noah 19.10.2026 «4a»): the wall follows the time of day; while editing the stored order shows
   const timeOn = $derived(S[WALL_TIME_KEY] !== false);
   // «Heute ruhiger» (Noah 26.10.2026 «3a»): the tiles in areas with a heading; a suggestion, switched off under «Customise»
@@ -1028,6 +1042,36 @@
   const pinsTile = $derived(timeWall.find((x) => x.id === 'pins') ?? null);
   const keepTop = (kept) => [...(hakenTop && hakenTile ? [hakenTile] : []), ...(pinsTop && pinsTile ? [pinsTile] : []), ...kept];
   const saveShown = (tiles) => saveWall(keepHidden(tiles, wall, hiddenTiles));
+
+  /* ---------- «Heute frei anordnen» (Noah 14.12.2026 «1-5a», docs/decisions/heute-anordnen.md): one order for blocks and tiles ---------- */
+  // own order: Heute draws the parts under the greeting as one list (Teile.svelte); not while customising the old way and not on an empty device
+  const custom = $derived(!!ordCfg && ready && !emptyDevice && !editing);
+  const partDefaults = $derived(defaultParts(BLOCK_LIST, hideTiles(wall, hiddenTiles), areasCfg));
+  // without an order of the person the list shows the app's own order, with what stood under «Mehr» hidden (the first change stores it)
+  const ordBase = $derived(ordCfg ?? startOrder(partDefaults.ids, partDefaults.more));
+  const arr = $derived(arrange(partDefaults.ids, ordBase));
+  const partRow = (id) => ({ id, ...infoOf(id) });
+  const listTiles = $derived(hideTiles(wall, [...hiddenTiles, ...quiet]));
+  let arrangeOpen = $state(false);
+  const ordWrite = (cfg) => {
+    const rec = orderRecord(cfg);
+    ordPending = { cfg: rec };
+    return db.settings.put({ key: ORDER_KEY, value: rec });
+  };
+  const ordMove = (id, dir) => ordWrite(moveStep(partDefaults.ids, ordBase, id, dir));
+  const ordEdge = (id, edge) => ordWrite(moveEdge(partDefaults.ids, ordBase, id, edge));
+  const ordHide = (id) => ordWrite(hidePart(partDefaults.ids, ordBase, id));
+  const ordShow = (id) => ordWrite(showPart(partDefaults.ids, ordBase, id));
+  async function ordReset() {
+    const before = S[ORDER_KEY] ?? null;
+    ordPending = { cfg: null };
+    await db.settings.delete(ORDER_KEY);
+    if (before)
+      say(t('Heute is back in its own order.'), async () => {
+        ordPending = { cfg: before };
+        await db.settings.put({ key: ORDER_KEY, value: before });
+      });
+  }
   const toggleTile = (id) => saveWall(onWall.has(id) ? removeTile(wall, id) : addTile(wall, id));
   const newTile = (id) => isNew(TILE[id], today);
   // v0.127.0 «Tages-Check» 2: the hint to the long press shows until it is closed (settings, in every backup)
@@ -1096,6 +1140,7 @@
     get ready() { return ready; },
     get loaded() { return loaded; },
     get editing() { return editing; },
+    get custom() { return custom; },
     get hello() { return hello; },
     get userName() { return S.userName ?? ''; },
     get shortDate() { return shortDate; },
@@ -1130,6 +1175,7 @@
     get areasCfg() { return areasCfg; },
     get timeWall() { return timeWall; },
     startEditing: () => (editing = true),
+    openArrange: () => (arrangeOpen = true),
     stopEditing: () => (editing = false),
     act,
     get backingUp() { return backingUp; },
@@ -1262,6 +1308,7 @@
     <!-- what is due today never hides (rule 11), also with a calendar and nothing else: without the body tile it stands here -->
     {#if !emptyTiles.some((x) => x.id === 'body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={careInJetzt ? 0 : due.points} sp={spDue} />{/if}
     <p class="muted emptywall" data-empty-wall>{t('Everything else (body, up now, weather) shows up as soon as you have data.')} <button type="button" class="linkq" onclick={() => (wallAnyway = true)}>{t('Show everything now')}</button></p>
+  {:else if custom}<Teile ids={arr.shown} tiles={listTiles} body={tileS} onedit={() => (arrangeOpen = true)} />
   {:else if ready}<Wall tiles={wallTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(keepTop(kept))} onadd={() => (catalogOpen = true)} />
   {:else}<Skeleton kind="home" rows={2} />{/if}
   <Bausteine slot="nach-wand" />
@@ -1290,6 +1337,7 @@
 {#if medOpen && medSt}<MedStartSheet st={medSt} {today} onclose={() => (medOpen = false)} />{/if}
 {#if rowsOpen}<RowsSheet {today} cfg={S[ROWS_KEY] ?? null} onclose={() => (rowsOpen = false)} />{/if}
 {#if habitsOpen}<HabitsSheet {today} cfg={S[HABITS_KEY] ?? null} onclose={() => (habitsOpen = false)} />{/if}
+{#if arrangeOpen}<HeuteListe shown={arr.shown.map(partRow)} hidden={arr.hidden.map(partRow)} custom={!!ordCfg} onmove={ordMove} onedge={ordEdge} onhide={ordHide} onshow={ordShow} onreset={ordReset} onadd={() => ((arrangeOpen = false), (catalogOpen = true))} onmore={() => ((arrangeOpen = false), (editing = true))} onclose={() => (arrangeOpen = false)} />{/if}
 {#if catalogOpen}<TileCatalog on={onWall} hidden={hiddenTiles} ontoggle={toggleTile} onclose={() => (catalogOpen = false)} />{/if}
 <dialog data-backdrop="own" class="sheet wear" bind:this={wearDlg} use:backClose onclose={() => (wearOpen = false)} onclick={(e) => e.target === wearDlg && (wearOpen = false)} aria-label={t('What do I wear?')}>
   <div class="wh"><button type="button" class="btn sm" onclick={() => (wearOpen = false)}>{t('Close')}</button></div>
