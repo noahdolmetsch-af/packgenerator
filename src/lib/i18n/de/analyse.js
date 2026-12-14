@@ -9,7 +9,6 @@ export default {
   Aktiv: 'Heute abhaken',
   "Wi gaht's?|analyse": "Wi gaht's?",
   'Year|analyse': 'Jahr',
-  '{n} days|analyse': '{n} Tage',
   'Highest pulse of the day': 'Höchster Puls am Tag',
   'Movement|analyse': 'Bewegung',
   'Sports and bike|analyse': 'Sport und Velo',

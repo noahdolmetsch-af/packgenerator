@@ -236,6 +236,10 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   await settle(page);
   read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
   read.schlaf = await textOf(page, '[data-value="sleep"]', /\d/);
+  read.ruhe = await textOf(page, '[data-value="rhr"]', /Üblich: \d+ bis \d+/);
+  await page.goto('./#/auswerten/fragen');
+  await settle(page);
+  read.frage = await textOf(page, '[data-frage="koerper"] [data-frage-antwort]', /\(\d+ bis \d+/);
   const n = (txt, re) => Number(txt.match(re)?.[1] ?? NaN);
   const hm = (txt) => minsOf(txt.match(/(\d+) h (\d+)/)?.[0]);
   const heute = {
@@ -259,6 +263,9 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   // «Letzte 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
   same('ueblich-heute-gestern', 'HFV «üblich» in der Körper-Karte gegen die Gestern-Karte (gleiche Heute-Seite)', { 'von Hand (Mitte der 12 Monate)': 76, 'Körper-Karte «üblich»': heute.ueblich, 'Gestern-Karte «üblich»': heute.ueblichGestern });
   same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
+  // «üblich» beim Ruhepuls (Noah «4a» 13.12.2026): «Deine Fragen» nennt dieselbe mittlere Hälfte der 12 Monate wie «Stand». Von Hand: 50 + (i % 5) für i = 1..365 → 51 bis 53.
+  const band = (txt, re) => (txt.match(re) ?? []).slice(1, 3).map(Number).join('–');
+  same('ueblich-fragen-ruhepuls', 'Ruhepuls «üblich»: Bereich auf Stand und in «Deine Fragen»', { 'von Hand (mittlere Hälfte der 12 Monate)': '51–53', 'Auswerten › Stand «Üblich: a bis b»': band(read.ruhe, /Üblich: (\d+) bis (\d+)/), 'Auswerten › Fragen «(a bis b …)»': band(read.frage, /\((\d+) bis (\d+)/) });
   same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
   expect(errors).toEqual([]);
 });

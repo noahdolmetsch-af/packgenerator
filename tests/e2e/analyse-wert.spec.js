@@ -167,12 +167,13 @@ test('Gesundheitssignale: your range, the days that stand out, a link from the b
   await expect(page).toHaveURL(/#\/auswerten\/analyse\/rhr$/);
   const sig = page.locator('[data-signals]');
   await expect(sig).toBeVisible();
-  await expect(sig.locator('[data-sig-band]')).toContainText('48');
-  // the four elevated days (20 to 23 days back) are one run above the range; a tap opens its last day
-  const run = sig.locator(`[data-sig-run="${addDays(TODAY, -23)}"]`);
-  await expect(run).toContainText('4');
+  await expect(sig.locator('[data-sig-band]')).toContainText('49 bis 51'); // the middle half of 12 months like on Stand (Noah «4a» 13.12.2026; before the middle 80 %: 48)
+  // the four elevated days (20 to 23 days back) and the 52 on each side of them (19 and 24 days back, above the middle half 49 to 51)
+  // are one run of 6 days above the range; a tap opens its last day
+  const run = sig.locator(`[data-sig-run="${addDays(TODAY, -24)}"]`);
+  await expect(run).toContainText('6');
   await run.click();
-  await expect(page.locator('[data-day]')).toHaveAttribute('data-day', addDays(TODAY, -20));
+  await expect(page.locator('[data-day]')).toHaveAttribute('data-day', addDays(TODAY, -19));
   // a sum has no signals block
   await page.goto('./#/auswerten/analyse/fitZones');
   await expect(page.locator('[data-detail="fitZones"]')).toBeVisible();

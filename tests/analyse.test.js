@@ -5,7 +5,7 @@ import { BODY_KEYS } from '../src/lib/uebersicht.js';
 
 describe('Analyse', () => {
   it('has four periods and five sources; every body value has a source chip', () => {
-    expect(PERIODS).toEqual([7, 30, 90, 365]);
+    expect(PERIODS).toEqual([7, 28, 91, 365, 730]); // the fixed switch «Verlauf» with «7 Tage» in front (Noah «5a» 13.12.2026)
     expect(SOURCES).toEqual(['aktiv', 'fitbit', 'strava', 'body', 'check']);
     for (const b of BODY_KEYS) expect(SOURCES, b.key).toContain(sourceOf(b.src));
     expect(sourceOf('fitbit')).toBe('fitbit');

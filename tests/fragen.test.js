@@ -28,9 +28,14 @@ describe('the six questions', () => {
 
 describe('koerper: resting pulse against your usual range', () => {
   const rhr = (high) => range(59, 0, (n) => 52 + (n % 7) + (high && n < 4 ? 12 : 0));
-  it('under 14 days with a value: few, with the count', () => {
-    const a = answerOf('koerper', { today, get: getter({ rhr: range(9, 0, () => 55) }) });
-    expect(a).toMatchObject({ state: 'few', n: 10, need: 14 });
+  it('under 30 days with a value (like Stand): few, with the count', () => {
+    const a = answerOf('koerper', { today, get: getter({ rhr: range(24, 0, () => 55) }) });
+    expect(a).toMatchObject({ state: 'few', n: 25, need: 30 });
+  });
+  it('the range is the middle half of the 12 months before today, like «üblich» on Stand (Noah «4a» 13.12.2026)', () => {
+    // 60 days before today: 50, 51, … 59 in turn; today 70 does not count
+    const a = answerOf('koerper', { today, get: getter({ rhr: { ...range(60, 1, (n) => 50 + (n % 10)), ...range(0, 0, () => 70) } }) });
+    expect([a.low, a.high]).toEqual([52, 57]);
   });
   it('in the range: the range and the 7-day mean, no run', () => {
     const a = answerOf('koerper', { today, get: getter({ rhr: rhr(false), sleep: range(6, 0, () => 400) }) });

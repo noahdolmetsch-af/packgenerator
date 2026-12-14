@@ -18,15 +18,17 @@ const PAGES = [
   { key: 'gelernt', href: '#/gelernt' },
 ];
 
-test('OA-1 the tab «Fahrten» of Auswerten has the four pages as chips, and Heatmap opens inside Auswerten', async ({ page, context }) => {
+test('OA-1 the tab «Wochenblick» of Auswerten has the Sports year as a chip, Erreicht has Gelernt, and Heatmap opens inside Auswerten', async ({ page, context }) => {
   // «Ganze App neu denken» Schritt 12 (Noah 18.11.2026): the pages of Auswerten are chips under five tabs (before: «Alle n»)
   await open(page, context, '#/trips/rides');
   // «Eine Ebene» (Noah 06.12.2026): on a computer the pages of the tab stand nested in the sidebar, on a phone as chips on top
   const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])');
-  await expect(chips.locator('a[href="#/gelernt"]')).toHaveCount(1);
+  // «Auswerten nach deinen Fragen» 3a (Noah 13.12.2026): the Sports year stands under the Wochenblick, «Erkenntnisse» (Gelernt) moved to «Erreicht»
+  await expect(chips.locator('a[href="#/auswerten/sportjahr"]')).toHaveCount(1);
+  await expect(chips.locator('a[href="#/gelernt"]')).toHaveCount(0);
   // «Vereinfachen» 2 (Noah 01.12.2026): Heatmap, Neuland and Jahr are chips of the fourth tab «Erreicht»
   await page.goto('./#/flow/milestones');
-  for (const href of ['#/heatmap', '#/neuland', '#/jahr']) await expect(chips.locator(`a[href="${href}"]`)).toHaveCount(1);
+  for (const href of ['#/heatmap', '#/neuland', '#/jahr', '#/gelernt']) await expect(chips.locator(`a[href="${href}"]`)).toHaveCount(1);
   await chips.locator('a[href="#/heatmap"]').click();
   await expect(page).toHaveURL(/#\/heatmap$/);
   await expect(page.locator('main[data-s2-place="analysis"]')).toHaveCount(1);

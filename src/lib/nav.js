@@ -464,7 +464,11 @@ const ANALYSIS_PAGES = {
   woche: { label: 'Week in review', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) || /^#\/flow\/review\/(obs|alle|tile)(\?|$)/.test(h) }, // Beobachtung and Wochen-Detail light the same chip (Noah «3a» 09.12.2026)
   // «Auswerten neu» Teil 3: «Verlauf» (your values over time, your normal over the years, what your data shows) is the first chip of the tab «Verlauf»
   verlauf: { label: 'Course|tab', href: '#/auswerten/verlauf', match: (h) => /^#\/auswerten\/verlauf(\/|\?|$)/.test(h) },
-  start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf)/.test(h) },
+  start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf|fragen|quellen|sportjahr)/.test(h) },
+  // «Umzüge» (Noah «3a» 13.12.2026, thread «Bereich Auswerten verbessern»): the Sports year is a chip of the Wochenblick, the data sources one of Stand
+  // (before they had no chip and their path said «Übersicht»); a sport of the Sports year (#/auswerten/sportjahr/<id>) lights the same chip
+  sportjahr: { label: 'Sports year', href: '#/auswerten/sportjahr', match: (h) => /^#\/auswerten\/sportjahr(\/|\?|$)/.test(h) },
+  quellen: { label: 'Data sources|tab', href: '#/auswerten/quellen', match: (h) => /^#\/auswerten\/quellen(\/|\?|$)/.test(h) },
   // Analyse PR 1 (Noah 27.10.2026 «1a»): every value as a tile, also behind «Mehr» on Heute
   // `solo`: the page has its own row of parts (Analyse: Übersicht, Diagramm …), so the row of sister pages is not shown above it: one row, not two (Noah «Ja, eine Ebene» 06.12.2026)
   analyse: { label: 'Analyse|page', href: '#/auswerten/analyse', match: (h) => /^#\/auswerten\/analyse(\/|\?|$)/.test(h), solo: (h) => !/^#\/auswerten\/analyse\/[^?#]/.test(h) },
@@ -547,10 +551,12 @@ const FAHRTEN_PAGES = {
 };
 
 /** A tab that holds several pages: its address is the first page's, it matches every page's address, and `subs` are the pages as chips. */
-function tabWithSubs({ key, label, subs, chips = true, home }, pages) {
+function tabWithSubs({ key, label, subs, chips = true, home, quiet = [] }, pages) {
   const list = subs.map((k) => ({ key: k, ...pages[k] }));
+  // quiet (Noah «3a» 13.12.2026): pages that belong to the tab (it is lit there) but have no chip of their own, like the Overview of Auswerten
+  const still = quiet.map((k) => ({ key: k, ...pages[k] }));
   // chips: false (Velos aufräumen, Noah 23.11.2026): the pages still belong to the tab (path line, addresses), but no row of chips shows them
-  return { key, label, href: (home ? list.find((x) => x.key === home) : list[0]).href, match: (h) => list.some((x) => x.match(h)), subs: list, chips };
+  return { key, label, href: (home ? list.find((x) => x.key === home) : list[0]).href, match: (h) => list.some((x) => x.match(h)) || still.some((x) => x.match(h)), subs: list, chips };
 }
 
 /**
@@ -618,11 +624,16 @@ export const PLACE_TABS = {
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
-    { key: 'start', label: 'Status|tab', subs: ['heute', 'fragen', 'start'] },
-    // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is the fourth tab; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
-    { key: 'rides', label: 'Week in review', subs: ['woche', 'rides', 'ticks', 'learned'] },
-    { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'insights', 'weight', 'history', 'wohl', 'weiss', 'ideen', 'analyse'] },
-    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap'] },
+    // «Bereich Auswerten verbessern» (Noah «1-5a» 13.12.2026): five tabs sorted by the question. Stand: today, the questions and where the numbers come from;
+    // the Overview left the chips (3a) and stays reachable from a line on Stand
+    { key: 'start', label: 'Status|tab', subs: ['heute', 'fragen', 'quellen'], quiet: ['start'] },
+    // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is a tab of its own; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
+    { key: 'rides', label: 'Week in review', subs: ['woche', 'sportjahr', 'rides'] },
+    { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'weight', 'analyse'] },
+    // «Gut tut» (Noah «2a» 13.12.2026): what does you good, the links in your data, what the app knows, the ideas, «Wi gaht's?» and the answers evaluated stand together
+    { key: 'good', label: 'Good for you|tab', subs: ['wohl', 'insights', 'weiss', 'ideen', 'history', 'ticks'] },
+    // «Erkenntnisse» (what the app learned from your tours) moved here from the Wochenblick (3a)
+    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
 };
 

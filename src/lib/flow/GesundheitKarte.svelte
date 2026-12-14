@@ -21,10 +21,12 @@
   import { PART_NAMES } from './form/words.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
-  let { table = new Map(), today, health = [], activities = [] } = $props();
+  // span (days): set by a page with its own period switch (Auswerten › Verlauf, Noah «5a» 13.12.2026); without it the shared switch counts
+  let { table = new Map(), today, health = [], activities = [], span = null } = $props();
+  const sp = $derived(span ?? hakenSpan.v);
 
   let metric = $state('rhr');
-  const weeks = $derived(shownWeeks(table, today, hakenSpan.v));
+  const weeks = $derived(shownWeeks(table, today, sp));
   const loc = $derived(locale());
   const dayTxt = (day, o) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const few = $derived(weeks.length <= 14);
@@ -48,8 +50,8 @@
   const lineAria = $derived(weeks.map((w) => `${dayTxt(w.key, { day: 'numeric', month: 'short' })}: ${valueText(metric, w[metric])}`).join(', '));
 
   /* Garmin against Fitbit: the sessions both recorded in the last 90 days or the shared period */
-  const days = $derived(windowDays(hakenSpan.v));
-  const pairs = $derived(pulsePairs({ health, activities, from: windowFrom(today, hakenSpan.v), to: today }));
+  const days = $derived(windowDays(sp));
+  const pairs = $derived(pulsePairs({ health, activities, from: windowFrom(today, sp), to: today }));
   const pulse = $derived(pulseSummary(pairs));
   const PULSE = { under: 'On {n} sessions that both recorded, the Fitbit showed {x} beats per minute less than the Garmin on average.', over: 'On {n} sessions that both recorded, the Fitbit showed {x} beats per minute more than the Garmin on average.', same: 'On {n} sessions that both recorded, the Fitbit and the Garmin showed about the same pulse.' };
   const pulseText = $derived(pulse ? t(PULSE[pulse.direction], { n: num(pulse.n), x: dec(Math.abs(pulse.mean)) }) : '');
