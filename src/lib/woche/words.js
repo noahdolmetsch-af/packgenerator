@@ -69,7 +69,8 @@ export function reviewLine(r) {
 export function shareStat(s) {
   if (!s) return ['', ''];
   if (s.of) return statParts(`${s.done} ${t('of {n} planned sessions done|week', { n: s.of })}${s.extra ? ` ${t('+ {n} more', { n: s.extra })}` : ''}`);
-  return statParts(tn(s.extra, '{n} session done|week', '{n} sessions done|week'));
+  // nothing done and nothing planned: the short label «Einheiten» (the tile stays one line on a narrow phone)
+  return s.extra ? statParts(tn(s.extra, '{n} session done|week', '{n} sessions done|week')) : statParts(tn(0, '{n} session|week', '{n} sessions|week'));
 }
 
 /** «5 of 11 planned sessions + 4 more» (Noah «a» 14.12.2026): the share of the plan that is done, said the same way on every page (training/wochenzahlen.js `planShare`). */
