@@ -13,6 +13,7 @@
   import BookClimbs from './BookClimbs.svelte';
   import BookGaps from './BookGaps.svelte';
   import BookInfo from './BookInfo.svelte';
+  import BookBuild from './BookBuild.svelte';
   import { raceHref } from '../parts.js';
   import { t } from '../../i18n.svelte.js';
   import '../race.css';
@@ -38,6 +39,7 @@
   <Crumb path={[{ href: '#/trips', label: t('Trips|place') }, { href: '#/race', label: t('Races') }, { href: raceHref(id, 'plan'), label: ctx.trip.title }]} here={t('Route book')} />
   <h1 class="rc-h1" tabindex="-1" data-page-title>{ctx.trip.title}: {t('Route book')}</h1>
   <p class="rc-intro">{t('{km} km, the places of the book by kilometre. Everything stays on this device.|buch', { km: Math.round(book.k1 - book.k0) })}</p>
+  <BookBuild {ctx} {stored} only="changed" />
   <nav class="rc-tabs" aria-label={t('Parts of the book|buch')}>
     {#each TABS as [k, name] (k)}
       <button type="button" class="rc-tab" aria-current={tab === k ? 'page' : undefined} onclick={() => (tab = k)} data-bk-tab={k}>{name}</button>

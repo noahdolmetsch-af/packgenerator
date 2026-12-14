@@ -66,3 +66,36 @@ test('Make the route book: a busy server leaves the book from the route and Load
   await page.locator('[data-bk-tab="now"]').click();
   await expect(page.locator('[data-bk-partial-note]')).toHaveCount(0);
 });
+
+test('Make the route book: a changed route asks to make the book again', async ({ page, context }, info) => {
+  await start(page, context, info, (r) => r.fulfill({ json: { elements: PLACES } }));
+  await page.locator('[data-bk-make]').click();
+  await expect(page.locator('[data-bk-page]')).toBeVisible();
+  await page.locator('[data-bk-tab="info"]').click();
+  await expect(page.locator('[data-bk-complete]')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('[data-bk-changed]')).toHaveCount(0);
+  // the book says it was made from a route of another length (as if a new route had been loaded)
+  await page.evaluate(() => new Promise((done, fail) => {
+    const req = indexedDB.open('pack-generator');
+    req.onerror = fail;
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction('meta', 'readwrite');
+      const store = tx.objectStore('meta');
+      const get = store.get('routenbuch-daten:race-sample');
+      get.onsuccess = () => {
+        const rec = get.result;
+        rec.data.meta.auto.km = 500;
+        store.put(rec);
+      };
+      tx.oncomplete = () => (db.close(), done());
+      tx.onerror = () => fail(tx.error);
+    };
+  }));
+  await page.reload();
+  await expect(page.locator('[data-bk-changed]')).toBeVisible();
+  await page.locator('[data-bk-redo]').click();
+  await expect(page.locator('[data-bk-changed]')).toHaveCount(0);
+  await page.locator('[data-bk-tab="info"]').click();
+  await expect(page.locator('[data-bk-complete]')).toBeVisible({ timeout: 60_000 });
+});

@@ -34,8 +34,9 @@ export const GROUPS = [
 
 /** The 21 points: where each leads to (a part of the race, or the race check). */
 export const POINTS = [
+  // the route comes first (Noah 14.12.2026 «Strecke hochladen immer als erster Schritt»): without a route this point leads to «Prepare» to load it, with one to the map
+  { key: 'route', group: 'decide', title: 'Load and study the route|planung', go: 'map' },
   { key: 'register', group: 'decide', title: 'Registration', go: 'prepare' },
-  { key: 'route', group: 'decide', title: 'Study the route', go: 'map' },
   { key: 'hours', group: 'decide', title: 'Hours per day and stops', go: 'strategy' },
   { key: 'sleep', group: 'decide', title: 'Sleep strategy', go: 'strategy' },
   { key: 'food', group: 'decide', title: 'Food strategy and resupply', go: 'route' },
@@ -96,6 +97,7 @@ export function autoOf(ctx, t = (x) => x) {
 
   const route = stored.route ?? trip?.route ?? null;
   if (route?.km) out.route = { state: 'begun', text: 'Route loaded · {km} km', args: { km: Math.round(route.km) } };
+  else out.route = { state: 'open', text: 'Load the route first: everything else builds on it|planung' };
 
   const own = stored.assume ?? {};
   if (Object.values(own).some((v) => v != null && v !== '')) out.hours = { state: 'done', text: 'Your own numbers are set' };
@@ -260,7 +262,9 @@ export function planungOf(ctx, t = (x) => x) {
     const ticked = ticks[p.key] === true;
     const state = ticked ? 'done' : (a?.state ?? 'open');
     const r = ctx.stored?.planung?.remind?.[p.key] ?? null;
-    return { ...p, href: hrefOf(p.go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, hidden: hidden[p.key] === true, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
+    // the route point leads to the loading of the route as long as there is none
+    const go = p.key === 'route' && !(ctx.stored?.route?.km || ctx.trip?.route?.km) ? 'prepare' : p.go;
+    return { ...p, href: hrefOf(go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, hidden: hidden[p.key] === true, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
   });
 }
 
