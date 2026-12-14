@@ -333,7 +333,10 @@ test('Gruss B: adjust the buttons: add with an emoji, rename, hide, delete with 
   await edit.locator('[data-hb="gahtso"] [data-hb-edit]').click();
   await bs.locator('[data-button-name]').fill('Geht so');
   await bs.locator('[data-button-save]').click();
+  // every change writes the whole record from the last copy the editor knows; the next tap before the new word stands would write the old one back
+  await expect(edit.locator('[data-hb="gahtso"]')).toContainText('Geht so');
   await edit.locator('[data-hb="muede"] [data-hb-hide]').click();
+  await expect(edit.locator('[data-hb="muede"]')).toContainText(T('hidden'));
   // the whole energy group goes: its buttons go to «Ohne Gruppe»
   await energy.locator('[data-hb-gdel]').click();
   await page.getByRole('dialog', { name: T('Delete «{name}»?', { name: T('Energy|hello') }) }).getByRole('button', { name: T('Delete'), exact: true }).click();

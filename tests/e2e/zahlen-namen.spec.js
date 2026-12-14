@@ -18,7 +18,7 @@ test('the week card and the ring name what they count', async ({ page, context }
   await page.reload();
   await ready(page);
   const top = page.locator('main [data-week-glance] .wgl');
-  await expect(top).toContainText(/\d+ von \d+ Einheiten diese Woche \(Mo bis So\)/);
+  await expect(top).toContainText(/Diese Woche: (\d+ von \d+ geplanten Einheiten|\d+ Einheiten? erledigt)/);
   const ring = page.locator('main [data-ring-way="move"], main [data-ring-fold="move"]').first();
   await expect(ring).toContainText(/von \d+ Sportzielen im Soll/);
   if (process.env.SHOTS) {

@@ -2,7 +2,7 @@
   // «Heute neu» A: the half-width trip card has no room for the weekly km check; it shows under the wall then
   export const slot = 'nach-wand';
   export const order = 10;
-  export const show = (h) => h.ready && !h.editing && h.kmRowUnderWall;
+  export const show = (h) => h.ready && h.kmRowUnderWall;
 </script>
 
 <script>

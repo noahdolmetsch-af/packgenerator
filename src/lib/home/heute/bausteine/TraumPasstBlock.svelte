@@ -2,7 +2,7 @@
   // «Abenteuer» (Noah 29.11.2026): one calm line when a dream with a trigger fits today or tomorrow (nothing is drawn otherwise)
   export const slot = 'unter-gruss';
   export const order = 85;
-  export const show = (h) => h.loaded && !h.editing;
+  export const show = (h) => h.loaded;
 </script>
 
 <script>
