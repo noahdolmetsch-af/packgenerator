@@ -50,7 +50,7 @@ async function tickUnit(page, i) {
   await expect(sheet).toBeHidden();
 }
 // «a of b» counts the units that count: «let go» ones are out
-const ticked = (a, b) => fill('Ticked off {a} of {b} units', { a, b });
+const ticked = (a, b) => fill('{done} of {planned} planned sessions', { done: a, planned: b }); // «x von y geplanten Einheiten» (Noah «a» 14.12.2026)
 
 test('Wochenplan: the week star comes when every unit is ticked, and counts in Meilensteine', async ({ page, context }, info) => {
   const errors = await open(page, context);

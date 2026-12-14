@@ -4,7 +4,11 @@
   import Gruss from '../lib/home/heute/Gruss.svelte';
   import Kacheln from '../lib/home/heute/Kacheln.svelte';
   import Ende from '../lib/home/heute/Ende.svelte';
-  import AnpassenLeiste from '../lib/home/heute/AnpassenLeiste.svelte';
+  import Teile from '../lib/home/heute/Teile.svelte';
+  import { BLOCK_LIST } from '../lib/home/heute/Bausteine.svelte';
+  import HeuteListe from '../lib/home/HeuteListe.svelte';
+  import { ORDER_KEY, isCustom, normOrder, orderRecord, arrange, startOrder, moveStep, moveEdge, hidePart, showPart, isTileId, nameOf as partName } from '../lib/home/order.js';
+  import { defaultParts, infoOf } from '../lib/home/teile.js';
   import { setHeute } from '../lib/home/heute/kontext.js';
   import { dockedRows } from '../lib/home/heute/jetzt.js';
   import { UNDO_MS } from '../lib/ui/undo.js';
@@ -119,7 +123,7 @@
   import { isEveningOn } from '../lib/dayclock.js';
   import { cfgQuery, rowsQuery as freiRows } from '../lib/freidb.js';
   import { todayImpulse } from '../lib/frei.js';
-  import { WALL_KEY, TILE, wallOf, wallRecord, addTile, removeTile, isNew, REMOVED_TILES, hideTiles, keepHidden, tripUp, HEAD_0155 } from '../lib/home/tiles.js';
+  import { WALL_KEY, TILE, wallOf, wallRecord, addTile, removeTile, isNew, REMOVED_TILES, hideTiles, tripUp, resizeTile, HEAD_0155 } from '../lib/home/tiles.js';
   import { tourNear } from '../lib/home/heuteneu.js';
   import HabitsSheet from '../lib/home/HabitsSheet.svelte';
   import RowsSheet from '../lib/home/RowsSheet.svelte';
@@ -189,7 +193,7 @@
   // AU1 «Ausrüstung» 4a (Noah 15.10.2026): the care due of the main equipment is a row of «Important today»
   const mainLogQ = liveQuery(async () => ((await db.items.filter((i) => !!i.main).count()) ? readAll(db, 'flowLog') : []));
   const NEWS_OFF_KEY = 'homeNewsOff'; // P6 H1: «New» on top taken away for this version
-  const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
+  const SKEYS = [FIRST_KEY, DREAMS_KEY, MERKEN_KEY, LISTS_KEY, TRELLO_KEY, WALL_TIME_KEY, 'riderWeightG', TEMPLATES_KEY, USAGE_KEY, LAYOUT_KEY, WALL_KEY, 'userName', NAME_ASKED_KEY, MILESTONE_KEY, SETS_KEY, HOME_PLACE, TIPS_KEY, PACE_KEY, CHALLENGES_KEY, 'homeHintLongPress', INTRO_KEY, COMPASS_KEY, WEG_KEY, WEIGH_KEY, NEWS_OFF_KEY, SECTIONS_KEY, AREAS_KEY, ORDER_KEY, HABITS_KEY, ROWS_KEY, SP_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, TRAINING_PLAN_KEY];
   const setQ = liveQuery(async () => {
     const rows = await db.settings.bulkGet(SKEYS);
     return Object.fromEntries(SKEYS.map((k, i) => [k, rows[i]?.value ?? null]));
@@ -512,7 +516,7 @@
     const value = await fillExamples(db, today, interestsOf(S[FIRST_KEY]?.interests));
     sayExamples(value);
   }
-  const emptyDevice = $derived(showFirst && !steps.bike && !steps.gear && !steps.trip && !wallAnyway && !editing && !S[WALL_KEY]);
+  const emptyDevice = $derived(showFirst && !steps.bike && !steps.gear && !steps.trip && !wallAnyway && !S[WALL_KEY]);
   // Rule 11: «Dein Körper heute» stays on top and what is due today never hides, also on an empty device
   // «VO2max auf Heute» (28.10.2026): it shows only with a value, so it stays like the body
   const EMPTY_KEEP = new Set(['body', 'important', 'vo2max']);
@@ -623,8 +627,8 @@
   const meineCard = $derived(bildTrip ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep, ohne: careInJetzt ? ['velo'] : [] }) : null);
   // «Tour nur einmal» (Noah 17.11.2026 «1-5a»): while «My tour» is on Today, the sentence, the chip and «Your moment» do not say the same about the same tour
   // the picture sits in the card «My tour» while that card names the tour (Noah 17.11.2026 «1-5a», step 3)
-  const bildInCard = $derived(!!ops.heutebild && !editing && !!bild && on('meinetour') && !!meineCard);
-  const tourOnce = $derived(!editing && on('meinetour') && !!meineCard && !!bildTrip);
+  const bildInCard = $derived(!!ops.heutebild && !!bild && on('meinetour') && !!meineCard);
+  const tourOnce = $derived(on('meinetour') && !!meineCard && !!bildTrip);
   const momentHere = $derived(momentOf({ today, hour: now.getHours(), weekday: now.getDay(), trips, debriefDone: (tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done'), careDue: due.points, inbox: notes.length }));
   const momentOnce = $derived(tourOnce && !!momentHere.trip); // «Your moment» is about the tour: «My tour» says it
   const prep = $derived.by(() => {
@@ -857,12 +861,12 @@
   const medSt = $derived($medQ ? (flowStates($medQ.acts, $medQ.log, today, $medQ.tripDays).find((x) => isMedAct(x.act) && !x.act.paused) ?? null) : null);
   let medOpen = $state(false);
   // Noah 30.11.2026 «2a»: the meditation stands once on Heute, in «Für heute» (variant C, docs/decisions/fuer-heute.md); its card, its tile and its row leave the rest
-  const medInFuer = $derived(!editing && ready && !emptyDevice && !!medSt);
+  const medInFuer = $derived(ready && !emptyDevice && !!medSt);
   // «Jede Sache nur einmal» (Noah 07.12.2026, Gesamtklicktest mit echtem Backup, docs/decisions/heute-einmal-sagen.md): where a fact has its one place on Heute, the other
   // tiles leave it out while that place is on Heute. The minutes of the challenge «Draussen» stand in the line of the card «Für heute» (it shows under the same condition as
   // FuerHeute.svelte); the care points of the bikes stand in «Jetzt dran» (only a row of a bike that is due counts).
-  const draussenInZeile = $derived(!editing && ready && !emptyDevice);
-  const careInJetzt = $derived(!editing && ready && !emptyDevice && onWall.has('important') && careRows.some((r) => String(r.key).startsWith('care:') && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
+  const draussenInZeile = $derived(ready && !emptyDevice);
+  const careInJetzt = $derived(ready && !emptyDevice && onWall.has('important') && careRows.some((r) => String(r.key).startsWith('care:') && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
   // the ready activities (meditation …) are written on the first start, as the tile «Im Flow» did before
   $effect(() => {
     if ($medQ) seedIfNeeded($medQ);
@@ -952,9 +956,17 @@
   /* ---------- v0.94.0 «Kachel-Wand»: the wall, customising and «+» ---------- */
   // the stored wall; without one the ready wall (minus sections switched off in the old layout)
   const wall = $derived(wallOf(S[WALL_KEY], S[LAYOUT_KEY]));
-  const onWall = $derived(new Set(wall.map((x) => x.id)));
+  // «Heute frei anordnen» (Noah 14.12.2026 «1-5a»): with an own order (setting homeOrder) the parts are drawn by Teile.svelte in that one list; a tile the person hid
+  // no longer counts as «on Heute» (the rules «every thing once» then show the thing at its other place). `ordPending` holds a change until the database has it.
+  let ordPending = $state(null);
+  const ordStored = $derived(ordPending ? ordPending.cfg : (S[ORDER_KEY] ?? null));
+  const ordCfg = $derived(isCustom(ordStored) ? normOrder(ordStored) : null);
+  const ordHiddenTiles = $derived((ordCfg?.hidden ?? []).filter(isTileId).map(partName));
+  $effect(() => {
+    if (ordPending && JSON.stringify(S[ORDER_KEY] ?? null) === JSON.stringify(ordPending.cfg)) ordPending = null;
+  });
+  const onWall = $derived(new Set(wall.filter((x) => !ordHiddenTiles.includes(x.id)).map((x) => x.id)));
   const on = (key) => onWall.has(key);
-  let editing = $state(false);
   let catalogOpen = $state(false);
   // «Deine Gewohnheiten» (Noah 27.10.2026 «1a»): the pencil on the card and «Choose habits on top» open the same window
   let habitsOpen = $state(false);
@@ -1011,23 +1023,55 @@
   // «Nachts ruhig» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 4a): from 22 to 5 o'clock the day card, «Weight this week?» and «Swim or sauna today?» wait for the morning;
   // at night «Heute abhaken», meditation and sleep stay (customising still shows them)
   const quiet = $derived([...(night ? ['daycard', 'weighin', 'suggest'] : []), ...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
-  const shownWall = $derived(editing ? hideTiles(wall, hiddenTiles) : joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet]), !!near)));
-  // Paket Q #74 (Noah 19.10.2026 «4a»): the wall follows the time of day; while editing the stored order shows
+  const shownWall = $derived(joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet, ...ordHiddenTiles]), !!near)));
+  // Paket Q #74 (Noah 19.10.2026 «4a»): the wall follows the time of day
   const timeOn = $derived(S[WALL_TIME_KEY] !== false);
-  // «Heute ruhiger» (Noah 26.10.2026 «3a»): the tiles in areas with a heading; a suggestion, switched off under «Customise»
+  // «Heute ruhiger» (Noah 26.10.2026 «3a»): the tiles in areas with a heading; a suggestion
   const secOn = $derived(S[SECTIONS_KEY] !== false);
   const areasCfg = $derived(S[AREAS_KEY] ?? null);
-  const timeWall = $derived(editing ? shownWall : byTime(shownWall, now.getHours(), timeOn));
+  const timeWall = $derived(byTime(shownWall, now.getHours(), timeOn));
   // «Heute abhaken» right under the chips (Noah 23.11.2026 «1a 2a»): not in the wall then, so the cards above the wall (adventure, ideas, news …) stand under it.
-  // While customising it stays a tile of the wall (move, hide, size); a wall without it shows nothing here.
-  const hakenTop = $derived(!editing && ready && !emptyDevice && on('haken'));
-  // «Favoriten» (Noah 27.11.2026 «1-5a», 1a; Noah 29.11.2026 «b»: under «Heute abhaken»); same way: not in the wall then, a tile of the wall while customising
-  const pinsTop = $derived(!editing && ready && !emptyDevice && on('pins'));
+  // A wall without it shows nothing here.
+  const hakenTop = $derived(ready && !emptyDevice && on('haken'));
+  // «Favoriten» (Noah 27.11.2026 «1-5a», 1a; Noah 29.11.2026 «b»: under «Heute abhaken»); same way: not in the wall then, a tile of the wall otherwise
+  const pinsTop = $derived(ready && !emptyDevice && on('pins'));
   const wallTiles = $derived(timeWall.filter((x) => !(hakenTop && x.id === 'haken') && !(pinsTop && x.id === 'pins')));
-  const hakenTile = $derived(timeWall.find((x) => x.id === 'haken') ?? null);
-  const pinsTile = $derived(timeWall.find((x) => x.id === 'pins') ?? null);
-  const keepTop = (kept) => [...(hakenTop && hakenTile ? [hakenTile] : []), ...(pinsTop && pinsTile ? [pinsTile] : []), ...kept];
-  const saveShown = (tiles) => saveWall(keepHidden(tiles, wall, hiddenTiles));
+
+  /* ---------- «Heute frei anordnen» (Noah 14.12.2026 «1-5a», docs/decisions/heute-anordnen.md): one order for blocks and tiles ---------- */
+  // own order: Heute draws the parts under the greeting as one list (Teile.svelte); not while customising the old way and not on an empty device
+  const custom = $derived(!!ordCfg && ready && !emptyDevice);
+  const partDefaults = $derived(defaultParts(BLOCK_LIST, hideTiles(wall, hiddenTiles), areasCfg));
+  // without an order of the person the list shows the app's own order, with what stood under «Mehr» hidden (the first change stores it)
+  const ordBase = $derived(ordCfg ?? startOrder(partDefaults.ids, partDefaults.more));
+  const arr = $derived(arrange(partDefaults.ids, ordBase));
+  // a tile part also carries its sizes (the row of the window shows them when it is opened): what «Customise the start page» did with a tap on a tile
+  const partRow = (id) => {
+    const tid = isTileId(id) ? partName(id) : null;
+    const cur = tid ? wall.find((x) => x.id === tid) : null;
+    return { id, ...infoOf(id), ...(cur && TILE[tid]?.sizes?.length > 1 ? { sizes: TILE[tid].sizes, size: cur.size } : {}) };
+  };
+  const ordSize = (id, size) => saveWall(resizeTile(wall, partName(id), size));
+  const listTiles = $derived(hideTiles(wall, [...hiddenTiles, ...quiet]));
+  let arrangeOpen = $state(false);
+  const ordWrite = (cfg) => {
+    const rec = orderRecord(cfg);
+    ordPending = { cfg: rec };
+    return db.settings.put({ key: ORDER_KEY, value: rec });
+  };
+  const ordMove = (id, dir) => ordWrite(moveStep(partDefaults.ids, ordBase, id, dir));
+  const ordEdge = (id, edge) => ordWrite(moveEdge(partDefaults.ids, ordBase, id, edge));
+  const ordHide = (id) => ordWrite(hidePart(partDefaults.ids, ordBase, id));
+  const ordShow = (id) => ordWrite(showPart(partDefaults.ids, ordBase, id));
+  async function ordReset() {
+    const before = S[ORDER_KEY] ?? null;
+    ordPending = { cfg: null };
+    await db.settings.delete(ORDER_KEY);
+    if (before)
+      say(t('Heute is back in its own order.'), async () => {
+        ordPending = { cfg: before };
+        await db.settings.put({ key: ORDER_KEY, value: before });
+      });
+  }
   const toggleTile = (id) => saveWall(onWall.has(id) ? removeTile(wall, id) : addTile(wall, id));
   const newTile = (id) => isNew(TILE[id], today);
   // v0.127.0 «Tages-Check» 2: the hint to the long press shows until it is closed (settings, in every backup)
@@ -1039,10 +1083,10 @@
   let introOn = $state(false);
   $effect(() => {
     if (introOn || !ready || $demoQ === undefined) return;
-    if (!introDue({ value: S[INTRO_KEY], updated: !!newsUpdate, editing, play: !!$demoQ, hush })) return;
+    if (!introDue({ value: S[INTRO_KEY], updated: !!newsUpdate, play: !!$demoQ, hush })) return;
     const id = setTimeout(() => {
       const onToday = /^#?\/?(\?.*)?$/.test(location.hash);
-      if (onToday && !editing && !document.querySelector('dialog[open]')) introOn = true;
+      if (onToday && !document.querySelector('dialog[open]')) introOn = true;
     }, 700);
     return () => clearTimeout(id);
   });
@@ -1095,7 +1139,7 @@
     get now() { return now; },
     get ready() { return ready; },
     get loaded() { return loaded; },
-    get editing() { return editing; },
+    get custom() { return custom; },
     get hello() { return hello; },
     get userName() { return S.userName ?? ''; },
     get shortDate() { return shortDate; },
@@ -1129,8 +1173,7 @@
     get secOn() { return secOn; },
     get areasCfg() { return areasCfg; },
     get timeWall() { return timeWall; },
-    startEditing: () => (editing = true),
-    stopEditing: () => (editing = false),
+    openArrange: () => (arrangeOpen = true),
     act,
     get backingUp() { return backingUp; },
     get calmRows() { return calmRows; },
@@ -1240,29 +1283,29 @@
   <PullRefresh />
   <!-- «Abschnitte» (Noah «d» 08.12.2026): the calm line «Sections ▾» is a block of its own right under the greeting (bausteine/AbschnitteZeile.svelte) -->
   <!-- «Paket G» (Noah 03.11.2026 «a»): the drawn landscape with the next trip and its countdown, on top; a switch in Ich › Darstellung › Bedienung takes it away -->
-  {#if ops.heutebild && !editing && bild && !bildInCard}<HeuteBild trip={bildTrip} line={bild} mood={moodOf(now.getHours(), wx?.dry === false)} weather="" href={stepHere(bildTrip).href} onopen={() => openTrip(bildTrip.id)} />{/if}
+  {#if ops.heutebild && bild && !bildInCard}<HeuteBild trip={bildTrip} line={bild} mood={moodOf(now.getHours(), wx?.dry === false)} weather="" href={stepHere(bildTrip).href} onopen={() => openTrip(bildTrip.id)} />{/if}
   <!-- «Heute neu» A (Noah «5b»): «New in …», the tip of the week and «Connect Strava» live under Ich only -->
   <!-- HG1 2a: the greeting always first on Today, the evening before a trip too; the Vorabend line follows -->
   <Gruss first={showFirst ? startHier : null} />
   <!-- the rows under the greeting (photo, «Weitermachen», due today, bag, week review, new today, Gemeinden, adventure) are blocks of their own: lib/home/heute/bausteine, place «unter-gruss» -->
   <Bausteine slot="unter-gruss" />
 
-  {#if editing}<AnpassenLeiste />{/if}
   <Bausteine slot="vor-abfrage" />
   <!-- AB3 «Deine Abfragen» (replaces SN2l): what is due now, a calm card under the greeting -->
-  {#if !editing && ready}<AbCard {today} bind:busy={roundOpen} bind:ask={abAsk} />{/if}
+  {#if ready}<AbCard {today} bind:busy={roundOpen} bind:ask={abAsk} />{/if}
   <!-- Fenster (Noah 19.10.2026 «1a 3a»): the evening before a trip and Sunday's review, only after the round window -->
-  {#if !editing && ready}<HomeWindow now={stampOf(now)} trips={allTrips} {itemsById} name={nameOf} blocked={roundOpen || showFirst || touring} />{/if}
+  {#if ready}<HomeWindow now={stampOf(now)} trips={allTrips} {itemsById} name={nameOf} blocked={roundOpen || showFirst || touring} />{/if}
   <!-- «App-Wartung» (Noah 13.10.2026): one calm line when a key runs out, a link fails or Strava's limit is near -->
-  {#if !editing}<MaintHint blocked={stravaCard} bind:shown={maintHint} />{/if}
+  <MaintHint blocked={stravaCard} bind:shown={maintHint} />
   <Bausteine slot="vor-wand" />
   <!-- v0.127.0 A-U2 (mockup «Laden»): calm placeholders until Today has read its data, then the wall -->
   {#if ready && emptyDevice}
-    {#if emptyTiles.length}<Wall tiles={emptyTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(timeWall.map((x) => kept.find((y) => y.id === x.id) ?? x))} onadd={() => (catalogOpen = true)} />{/if}
+    {#if emptyTiles.length}<Wall tiles={emptyTiles} body={tileS} sections={secOn} areas={areasCfg} onedit={() => (arrangeOpen = true)} onadd={() => (catalogOpen = true)} />{/if}
     <!-- what is due today never hides (rule 11), also with a calendar and nothing else: without the body tile it stands here -->
     {#if !emptyTiles.some((x) => x.id === 'body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={careInJetzt ? 0 : due.points} sp={spDue} />{/if}
     <p class="muted emptywall" data-empty-wall>{t('Everything else (body, up now, weather) shows up as soon as you have data.')} <button type="button" class="linkq" onclick={() => (wallAnyway = true)}>{t('Show everything now')}</button></p>
-  {:else if ready}<Wall tiles={wallTiles} body={tileS} {editing} sections={secOn} areas={areasCfg} onedit={() => (editing = true)} onchange={(kept) => saveShown(keepTop(kept))} onadd={() => (catalogOpen = true)} />
+  {:else if custom}<Teile ids={arr.shown} tiles={listTiles} body={tileS} onedit={() => (arrangeOpen = true)} />
+  {:else if ready}<Wall tiles={wallTiles} body={tileS} sections={secOn} areas={areasCfg} onedit={() => (arrangeOpen = true)} onadd={() => (catalogOpen = true)} />
   {:else}<Skeleton kind="home" rows={2} />{/if}
   <Bausteine slot="nach-wand" />
   <!-- SV1 «Strava verbinden» (Noah 13.10.2026): until Strava is connected on this device, one card;
@@ -1290,6 +1333,7 @@
 {#if medOpen && medSt}<MedStartSheet st={medSt} {today} onclose={() => (medOpen = false)} />{/if}
 {#if rowsOpen}<RowsSheet {today} cfg={S[ROWS_KEY] ?? null} onclose={() => (rowsOpen = false)} />{/if}
 {#if habitsOpen}<HabitsSheet {today} cfg={S[HABITS_KEY] ?? null} onclose={() => (habitsOpen = false)} />{/if}
+{#if arrangeOpen}<HeuteListe shown={arr.shown.map(partRow)} hidden={arr.hidden.map(partRow)} custom={!!ordCfg} onmove={ordMove} onedge={ordEdge} onhide={ordHide} onshow={ordShow} onreset={ordReset} onsize={ordSize} onadd={() => ((arrangeOpen = false), (catalogOpen = true))} userName={S.userName ?? ''} onname={(n) => db.settings.put({ key: 'userName', value: n })} showHabits={timeWall.some((x) => x.id === 'meditation')} onhabits={() => ((arrangeOpen = false), (habitsOpen = true))} onrows={() => ((arrangeOpen = false), (rowsOpen = true))} areasCfg={areasCfg} areaTiles={secOn && !ordCfg ? timeWall : null} onclose={() => (arrangeOpen = false)} />{/if}
 {#if catalogOpen}<TileCatalog on={onWall} hidden={hiddenTiles} ontoggle={toggleTile} onclose={() => (catalogOpen = false)} />{/if}
 <dialog data-backdrop="own" class="sheet wear" bind:this={wearDlg} use:backClose onclose={() => (wearOpen = false)} onclick={(e) => e.target === wearDlg && (wearOpen = false)} aria-label={t('What do I wear?')}>
   <div class="wh"><button type="button" class="btn sm" onclick={() => (wearOpen = false)}>{t('Close')}</button></div>

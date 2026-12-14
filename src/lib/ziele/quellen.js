@@ -141,7 +141,7 @@ function planItems(d) {
       of: p.week.plannedMins,
       unit: 'min',
       mark: upTo / p.week.plannedMins,
-      line: { kind: 'plan', vars: { done: p.week.doneUnits, units: p.week.units, soFar: p.soFar } },
+      line: { kind: 'plan', vars: { share: p.week.share ?? null, soFar: p.soFar } },
       history: p.weeks ? { kind: 'weeks', cols: p.weeks.map((x) => ({ key: x.monday, kw: x.kw })), ...weekSeries(p.weeks, 0) } : null,
       gas: state === 'behind' ? { kind: 'plan', vars: { missing: Math.max(0, upTo - done) }, href: '#/flow/trainingsplan' } : null,
       rank: p.week.plannedMins > 0 ? Math.max(0, upTo - done) / p.week.plannedMins : 0,

@@ -18,7 +18,6 @@ export default {
   '{left} to go today · day {dayNo} of {total}|ziele': 'Heute noch {left} · Tag {dayNo} von {total}',
   'The goal of the week is reached.|ziele': 'Das Wochenziel ist erreicht.',
   '{missing} to go until Sunday, the plan holds {planLeft}.|ziele': 'Noch {missing} bis Sonntag, der Plan hält {planLeft}.',
-  '{done} of {units} units of the plan ticked|ziele': '{done} von {units} Einheiten des Plans abgehakt',
   'Reached this week|ziele': 'Diese Woche erreicht',
   '{left} to go today|ziele': 'Heute noch {left}',
   '{left} to go in {days} days|ziele': 'Noch {left} in {days} Tagen',
