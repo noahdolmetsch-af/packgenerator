@@ -13,6 +13,7 @@ import { BUDGET_KEY, CALM_KEY, applyBudget, applyCalm } from '../ruhig/weniger.j
 import { INSPECT_RAIN } from '../inspect/inspect.js';
 import { PREFS_KEY as GRIFF_PREFS } from '../griff.js';
 import { loadHfvLimit } from '../home/hfv-data.js';
+import { loadBestRows } from '../auswerten/bestwert-data.js';
 import { homeForecast } from '../home-weather.js';
 import { outdoorActs } from '../outdoorquelle.js';
 import { REMIND_KEY, EVENING_IDS, MORNING_IDS } from '../abfragen/erinnerung.js';
@@ -108,11 +109,13 @@ export async function readData() {
   const momentDone = push?.on && push?.kinds?.moment ? await db.abAnswers.where('day').equals(from).filter((a) => EVENING_IDS.includes(a.qid)).count().catch(() => 0) : 0;
   // «HFV in den Vordergrund»: the one limit of the morning message (not a value of a day)
   const hfvLimit = await loadHfvLimit(db, from).catch(() => null);
+  // «Neue Bestwerte» (Noah 13.12.2026): the two values per day, only when the switch is on (the whole history, for the numbers a night must beat)
+  const bestRows = push?.on && push?.kinds?.best !== false ? await loadBestRows(db).catch(() => []) : [];
   // «Täglich» (Noah 13.12.2026 «4a»): the morning message is left out on a day a morning question is answered already
   const qmorningDone = push?.on && push?.kinds?.qmorning ? await db.abAnswers.where('day').equals(from).filter((a) => MORNING_IDS.includes(a.qid)).count().catch(() => 0) : 0;
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
   const abendForecast = await abendForecasts(trips, { push, homePlace }).catch(() => ({}));
-  return { abendForecast, gearItems: items, hfvLimit, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */
