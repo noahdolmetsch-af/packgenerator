@@ -5,9 +5,12 @@
    * least (ueberraschung.js) and asks the free bike router once per tap. «Ziel erst unterwegs» keeps the
    * direction hidden here. «Als Tour planen» makes a Quick start trip with this round and these hours,
    * «GPX» gives the round to the Garmin, «Andere Runde» tries another side. Everything is a suggestion.
+   * Second way (Noah 14.12.2026 «2a»): «Runde für mich» builds up to three gravel rounds of a wished length from home
+   * (runde/RundeBody.svelte); `mode` says which way opens first («Rund ab Zuhause» in Vorschläge opens «round»).
    */
+  import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { Dices, Route, Download, RefreshCw, X, EyeOff } from '@lucide/svelte';
+  import { Dices, Route, Download, RefreshCw, X, EyeOff, Trees } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, num } from '../i18n.svelte.js';
   import { backClose } from '../ui/backclose.js';
@@ -23,17 +26,20 @@
   import { routerMsg } from '../reroute.js';
   import RouterNote from '../live/RouterNote.svelte';
   import ReserveNote from '../live/ReserveNote.svelte';
+  import RundeBody from '../runde/RundeBody.svelte';
   import '../bikes/velo-dlg.css';
 
-  let { onclose } = $props();
+  let { onclose, mode: startMode = 'surprise' } = $props();
+  let mode = $state(untrack(() => startMode)); // 'surprise' | 'round'
   let dialog = $state();
   $effect(() => {
     if (dialog && !dialog.open) dialog.showModal();
   });
 
-  const homeQ = liveQuery(() => db.settings.get('homePlace'));
+  // wrapped, so that «no home place saved» (undefined) can be told from «not loaded yet»
+  const homeQ = liveQuery(async () => ({ row: (await db.settings.get('homePlace')) ?? null }));
   const tripsQ = liveQuery(() => db.trips.toArray());
-  const home = $derived($homeQ?.value && Number.isFinite(Number($homeQ.value.lat)) ? $homeQ.value : null);
+  const home = $derived($homeQ?.row?.value && Number.isFinite(Number($homeQ.row.value.lat)) ? $homeQ.row.value : null);
 
   let level = $state(LEVEL_STD);
   let hours = $state(HOURS_STD);
@@ -99,8 +105,8 @@
 <dialog class="sheet vdlg" bind:this={dialog} use:backClose onclose={() => onclose?.()} aria-labelledby="sr-h" data-surprise>
   <div class="vd-head">
     <div class="vd-t">
-      <h2 id="sr-h"><Dices size={20} aria-hidden="true" /> {t('Surprise round')}</h2>
-      <p class="vd-sub">{t('You choose adventure and time; the app suggests a round from home on the side you know least.')}</p>
+      <h2 id="sr-h">{#if mode === 'round'}<Trees size={20} aria-hidden="true" /> {t('Round for me')}{:else}<Dices size={20} aria-hidden="true" /> {t('Surprise round')}{/if}</h2>
+      <p class="vd-sub">{mode === 'round' ? t('You choose length, hills and day; the app builds three different rounds from home and tells you what to expect.') : t('You choose adventure and time; the app suggests a round from home on the side you know least.')}</p>
     </div>
     <button type="button" class="btn icon" aria-label={t('Close')} onclick={() => dialog?.close()}><X size={20} aria-hidden="true" /></button>
   </div>
@@ -109,6 +115,13 @@
     <p class="sr-note" role="status">{t('The round starts at home. Set your home place first: Weather › «Set your home place».')}</p>
     <a class="btn" href="#/wetter" onclick={() => dialog?.close()}>{t('Open the weather page')}</a>
   {:else if home}
+    <div class="sr-row sr-mode" role="group" aria-label={t('Which kind of round?')}>
+      <button type="button" class="chip" aria-pressed={mode === 'surprise'} onclick={() => (mode = 'surprise')} data-sr-mode="surprise"><b>{t('Surprise round')}</b><small>{t('a side you know little')}</small></button>
+      <button type="button" class="chip" aria-pressed={mode === 'round'} onclick={() => (mode = 'round')} data-sr-mode="round"><b>{t('Round for me')}</b><small>{t('gravel, length and day of your choice')}</small></button>
+    </div>
+    {#if mode === 'round'}
+      <RundeBody {home} trips={$tripsQ ?? []} close={() => dialog?.close()} />
+    {:else}
     <fieldset class="sr-set">
       <legend>{t('How much adventure?')}</legend>
       <div class="sr-row">
@@ -144,6 +157,7 @@
       </div>
     {/if}
     {#if err}<p class="sr-note err" role="alert">{err}</p>{/if}
+    {/if}
   {/if}
 </dialog>
 
@@ -182,6 +196,9 @@
   .chip[aria-pressed='true'] {
     border-color: var(--hi);
     box-shadow: inset 0 0 0 1px var(--hi);
+  }
+  .sr-mode {
+    margin: 0 0 12px;
   }
   .sr-hide {
     display: flex;
