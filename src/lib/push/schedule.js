@@ -38,6 +38,10 @@ import { tageszieleOf, withAuto, remindDays as zielDays } from '../tagesziel.js'
 import { wakeRows, wakeDays } from '../race/atlas-wecker.js';
 import { keyOf as raceKeyOf } from '../race/atlas.js';
 import { dailyItems } from './taeglich.js';
+import { ABEND_STD, abendUrl, abendFacts, abendBody, savedDay } from './abend.js';
+import { chargeList, isCharged } from '../charge.js';
+import { quickHints } from '../quickcare.js';
+import { rainLimit } from '../rainlimit.svelte.js';
 
 export const PUSH_KEY = 'push';
 export const AHEAD_DAYS = 14;
@@ -64,7 +68,8 @@ export const BEST_WEEK_UNTIL = '23:00';
 export const BEST_WEEKS = 2;
 export const DAY_AT = '08:00';
 export const BACKUP_AT = '19:00';
-export const EVE_STD = 19 * 60;
+/** «Der Abend davor» (Noah «2a» 13.12.2026): 20:00 at the start; before it was 19:00. «Eigene Werte» still changes it. */
+export const EVE_STD = ABEND_STD;
 export const HOT_STD = 30;
 export const BACKUP_STD = 14;
 /* Wetter-Wecker (Paket G): tours up to 10 days ahead, from tomorrow; first look at 07:00 or 18:00. */
@@ -81,7 +86,7 @@ export const RACE_BEFORE = [3, 1];
 export const KINDS = [
   { key: 'birthday', label: 'Birthdays', hint: 'The day before at 18:00 and on the day at 08:00, as set in Merken.' },
   { key: 'plant', label: 'Water the plants', hint: 'On the day a plant needs water.' },
-  { key: 'eve', label: 'Evening before a trip', hint: 'The evening-before check, at the time of «Eigene Werte».' },
+  { key: 'eve', label: 'The evening before|message', hint: 'One message the evening before a trip, at 8 pm or the time of «Eigene Werte»: the rain, the chain, the devices to charge.' },
   { key: 'weather', label: 'Weather on the tour day', hint: 'At 06:30, only for a storm, heat, ice or a thunderstorm.' },
   { key: 'ice', label: 'Ice in the morning', hint: 'From October to April at 06:30, when roads at home can be icy (around 0 °C with rain or snow). Needs your home place.' },
   { key: 'wxwatch', label: 'Weather alarm', hint: 'Before a planned tour: when a good weather window comes or the weather turns. Twice a day, up to 10 days ahead.' },
@@ -228,9 +233,15 @@ export function buildList(data) {
 
   const upcoming = (data.trips ?? []).filter((tr) => tr.status === 'planned' && !tr.skipped && DAY.test(tr.startDate ?? '') && tr.startDate >= today && tr.startDate <= addDays(today, AHEAD_DAYS));
   const tourName = (tr) => tr.title || t('Your trip');
+  // «Der Abend davor» (Noah «1a 2a 3a» 13.12.2026): the tour, the rain, the chain and the devices to charge in ONE message (push/abend.js)
   if (on('eve'))
-    for (const tr of upcoming)
-      add({ key: `eve:${tr.id}:${tr.startDate}`, at: atMs(addDays(tr.startDate, -1), hm(eveAt)), title: t('Evening before'), body: t('Tomorrow: {trip}. The evening-before check is waiting.', { trip: tourName(tr) }), url: `#/trip/${tr.id}/packed` });
+    for (const tr of upcoming) {
+      const bike = (data.bikes ?? []).find((b) => b.id === tr.bikeId);
+      const chain = bike ? quickHints(withVisits(bike, data.visits ?? []), { visits: data.visits ?? [], today }).chain : null;
+      const todo = chargeList(tr, data.gearItems ?? []).filter((r) => !isCharged(tr, r.itemId)).map((r) => r.name);
+      const facts = abendFacts({ trip: tr, day: data.abendForecast?.[tr.id] ?? savedDay(tr, now), limit: rainLimit(), chain, todo });
+      add({ key: `eve:${tr.id}:${tr.startDate}`, at: atMs(addDays(tr.startDate, -1), hm(eveAt)), title: t('The evening before|message'), body: abendBody(facts, tourName(tr), t), url: abendUrl(tr.id) });
+    }
   const placeOf = (tr) => {
     const home = data.settings?.homePlace;
     const pl = tr.route?.start ?? (Number.isFinite(tr.place?.lat) ? tr.place : null) ?? (home && Number.isFinite(home.lat) ? home : null);

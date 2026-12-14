@@ -75,7 +75,7 @@ test('Fragen: six cards, the first tab, a sentence and a limit each, and the way
 
   const ans = (k) => root.locator(`[data-frage="${k}"] [data-frage-antwort]`);
   // the resting pulse: 4 days above the usual, with the range
-  await expect(ans('koerper')).toContainText('über deinem Üblichen');
+  await expect(ans('koerper')).toContainText('über deiner üblichen Spanne');
   await expect(ans('koerper')).toContainText('bpm');
   // faster in the last 90 days (26.2 against 25.0 km/h)
   await expect(ans('tempo')).toContainText('schneller');

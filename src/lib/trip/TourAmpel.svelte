@@ -9,7 +9,8 @@
   import { Check, Clock, TriangleAlert, Minus, Lightbulb, ChevronRight, ChevronDown } from '@lucide/svelte';
 
   /** rows: ampelRows(); onact(act) runs the tap of a line. */
-  let { rows = [], onact = null, stays = '' } = $props();
+  /** open: the card comes open (the page was opened from «Der Abend davor»). */
+  let { rows = [], onact = null, stays = '', open = false } = $props();
   const head = $derived(ampelHead(rows));
   // lines with a tap come first as buttons; the calm ones (done, or nothing to fix) share one short line each
   const todo = $derived(onact ? rows.filter((r) => r.act) : []);
@@ -20,7 +21,7 @@
 
 {#if rows.length}
   <!-- closed at first: the page stays short; the signs in the title line already say how it stands, a tap opens the lines -->
-  <details class="tp-card ampel" data-ampel={head === 'Ready to go' ? 'ok' : head === 'Almost ready' ? 'wait' : 'stop'}>
+  <details class="tp-card ampel" {open} data-ampel={head === 'Ready to go' ? 'ok' : head === 'Almost ready' ? 'wait' : 'stop'}>
     <summary class="top">
       <h2>{t('Ready to go?')}</h2>
       <span class="signs" aria-hidden="true">

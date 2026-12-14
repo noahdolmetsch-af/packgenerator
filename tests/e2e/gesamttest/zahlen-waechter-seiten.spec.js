@@ -137,6 +137,33 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   expect(errors).toEqual([]);
 });
 
+/**
+ * «Letzte Woche: 9 von 1 Einheiten» (Zahlen-Abgleich 13.12.2026, Noah «a» 14.12.2026): die Zeile sagt «x von y geplanten Einheiten» und nennt, was darüber
+ * hinaus gemacht wurde, dahinter («+ n weitere»). Nie mehr erledigt als geplant. Von Hand gezählt: vier Aufzeichnungen der Uhr in der Woche davor (Mo bis Do),
+ * dazu eine TrainingPeaks-Einheit vom Samstag ohne Aufzeichnung = geplant 1, erledigt 4 → «1 von 1 geplanten Einheiten + 3 weitere».
+ */
+test('Zahlen-Waechter: Letzte Woche sagt x von y geplanten Einheiten, nie mehr erledigt als geplant', async ({ page, context }, info) => {
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  const today = day();
+  const prev = addDays(mondayOf(today), -7);
+  await flowSeeded(page);
+  const runs = [0, 1, 2, 3].map((i) => strava(`lw_${i}`, addDays(prev, i), 'run', 'Run', 8, 2700));
+  await put(page, { activities: runs, settings: [{ key: 'training.plan', value: { sessions: [tp('zw-tp-lw', addDays(prev, 5), 90, `${P}Ausdauer`)] } }] });
+  await putWall(page);
+  await page.goto('./#/week');
+  await settle(page);
+  const line = await textOf(page, '[data-review]', /Letzte Woche:/);
+  const m = line.match(/(\d+) von (\d+) geplanten Einheiten(?: \+ (\d+) weitere)?/);
+  const got = { erledigtImPlan: Number(m?.[1] ?? NaN), geplant: Number(m?.[2] ?? NaN), weitere: Number(m?.[3] ?? 0) };
+  info.annotations.push({ type: 'gelesen', description: JSON.stringify({ line, ...got }) });
+  same('letzte-woche-im-plan', 'Letzte Woche: erledigte Einheiten des Plans', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.erledigtImPlan });
+  same('letzte-woche-geplant', 'Letzte Woche: geplante Einheiten', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.geplant });
+  same('letzte-woche-weitere', 'Letzte Woche: Einheiten ohne Plan («+ n weitere»)', { 'von Hand gezählt': 3, 'Woche «Letzte Woche»': got.weitere });
+  expect(got.erledigtImPlan, 'nie mehr erledigt als geplant').toBeLessThanOrEqual(got.geplant);
+  expect(errors).toEqual([]);
+});
+
 /** Tourenzahlen von jeder Seite, die sie nennt (nach Zeitraum «Alle», sonst zählt jede Seite andere Touren). */
 async function readTours(page) {
   const out = {};

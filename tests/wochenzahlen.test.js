@@ -3,7 +3,7 @@
 // Stelle gerechnet (src/lib/training/wochenzahlen.js); Training, Wochenplan, Meine Woche und Ziele lesen sie dort. Fiktive Daten, Kalendertage.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { doneWeek, planWeekNumbers, sessionsOfWeek, weekPlanOf, geplantWeek } from '../src/lib/training/wochenzahlen.js';
+import { planShare, doneWeek, planWeekNumbers, sessionsOfWeek, weekPlanOf, geplantWeek } from '../src/lib/training/wochenzahlen.js';
 import { weekCalc } from '../src/lib/weekcalc.js';
 import { weekNumbers, DEFAULT_BOUNDS } from '../src/lib/training.js';
 import { normAct } from '../src/lib/flow.js';
@@ -153,5 +153,18 @@ describe('Wächter: the pages read the numbers at the shared place', () => {
   const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   it.each(['src/pages/flow/TrainingWeek.svelte', 'src/pages/flow/Wochenplan.svelte', 'src/pages/flow/Meinplan.svelte', 'src/lib/ziele/laden.js', 'src/pages/Woche.svelte', 'src/lib/flow/weekunits.js'])('%s imports training/wochenzahlen.js', (p) => {
     expect(src(p)).toMatch(/training\/wochenzahlen\.js/);
+  });
+});
+
+describe('planShare: «x von y geplanten Einheiten», the rest as «+ n weitere»', () => {
+  it('fewer done than planned: all done are in the plan', () => {
+    expect(planShare(5, 11)).toEqual({ done: 5, of: 11, extra: 0 });
+  });
+  it('more done than planned: the plan is full, the rest stands behind it (never «9 von 1»)', () => {
+    expect(planShare(9, 1)).toEqual({ done: 1, of: 1, extra: 8 });
+  });
+  it('no plan: everything done is extra', () => {
+    expect(planShare(4, 0)).toEqual({ done: 0, of: 0, extra: 4 });
+    expect(planShare(null, undefined)).toEqual({ done: 0, of: 0, extra: 0 });
   });
 });

@@ -60,7 +60,10 @@ export function bookOf(raw) {
   if (!pois.length) return null;
   const climbs = (Array.isArray(raw.climbs) ? raw.climbs : []).filter((c) => c && num(c.k0) !== null && num(c.k1) !== null).map((c) => ({ k0: num(c.k0), k1: num(c.k1), gain: num(c.gain) ?? 0, e0: num(c.e0) ?? 0, e1: num(c.e1) ?? 0, avg: num(c.avg) ?? 0, max: num(c.max) ?? 0, name: str(c.name) }));
   const meta = raw.meta && typeof raw.meta === 'object' ? { title: str(raw.meta.title), sectors: Array.isArray(raw.meta.sectors) ? raw.meta.sectors.filter((s) => num(s?.n) !== null && num(s?.a) !== null && num(s?.b) !== null) : [] } : { title: '', sectors: [] };
-  return { k0, k1, g0: num(raw.g0) ?? k0, step, ele, cum, climbs, pois, meta };
+  // the line of the route (lat, lon every `rtStep` km): only for the light of the time plan; a book without it just has no light column
+  const rtStep = num(raw.rtStep);
+  const rt = rtStep && rtStep > 0 && Array.isArray(raw.rt) ? raw.rt.filter((x) => Array.isArray(x) && Number.isFinite(Number(x[0])) && Number.isFinite(Number(x[1]))).map((x) => [Number(x[0]), Number(x[1])]) : [];
+  return { k0, k1, g0: num(raw.g0) ?? k0, step, ele, cum, climbs, pois, meta, ...(rt.length > 1 ? { rt, rtStep } : {}) };
 }
 
 const at = (arr, book, km) => {

@@ -181,7 +181,7 @@
     padding: 2px 9px;
     border-radius: 999px;
     background: var(--hi-soft);
-    color: var(--hi);
+    color: color-mix(in srgb, var(--hi) 88%, var(--ink)); /* 4.45 : 1 before, now above 4.5 : 1 (Testrunde 14.12.2026) */
     font-size: var(--fs-tiny);
     font-weight: 600;
   }
