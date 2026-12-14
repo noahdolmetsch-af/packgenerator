@@ -8,7 +8,7 @@
    * «Rückblick pro Sportart».
    */
   import { focus } from '../../uebersicht.js';
-  import { SPORT_ICON, sportName, hms, km2, wdLetter, rangeText } from './words.js';
+  import { SPORT_ICON, sportName, km2, wdLetter, rangeText } from './words.js';
   import ActIcon from '../ActIcon.svelte';
   import { hoursMin } from '../../charts/exact.js';
   import { numHref } from '../../analyse/zahlweg.js';
@@ -61,7 +61,7 @@
           <span class="hd"><I size={20} aria-hidden="true" /><span>{sportName(c.kind)} · {rangeText(c.from, c.to)}</span></span>
           <span class="tot">
             {#if c.km}<b class="num">{km2(c.km)} <small>km</small></b>{/if}
-            <span class="tm"><b class="num">{hms(c.time)}</b><small>{t('Total time')}</small></span>
+            <span class="tm"><b class="num">{hoursMin(c.time / 60)}</b><small>{t('Total time')}</small></span>
           </span>
           <span class="bars" role="img" aria-label={t('{name}: one bar per day, today on the right', { name: sportName(c.kind) })}>
             {#each c.bars as b (b.day)}

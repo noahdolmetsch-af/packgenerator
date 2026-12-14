@@ -5,12 +5,13 @@
    * the activity (Aktiv › Training).
    */
   import RouteShape from './RouteShape.svelte';
-  import { SPORT_ICON, hms, km2 } from './words.js';
+  import { SPORT_ICON, km2 } from './words.js';
+  import { dauerSek } from '../../dauer.js';
   import { t, num } from '../../i18n.svelte.js';
 
   let { acts = [] } = $props();
   const line = (a) =>
-    [a.movingS ? hms(a.movingS) : '', a.wDevice && a.wAvg ? t('{n} W avg power', { n: num(Math.round(a.wAvg)) }) : a.hrAvg ? t('{n} bpm avg pulse', { n: num(Math.round(a.hrAvg)) }) : ''].filter(Boolean).join(' · ');
+    [a.movingS ? dauerSek(a.movingS) : '', a.wDevice && a.wAvg ? t('{n} W avg power', { n: num(Math.round(a.wAvg)) }) : a.hrAvg ? t('{n} bpm avg pulse', { n: num(Math.round(a.hrAvg)) }) : ''].filter(Boolean).join(' · ');
 </script>
 
 <ul class="ta" data-today-acts>
@@ -23,7 +24,7 @@
           <span class="row">
             <span class="ic k-{a.kind}" aria-hidden="true"><I size={22} /></span>
             <span class="vals">
-              <b class="num">{a.km ? `${km2(a.km)} km` : hms(a.movingS)}</b>
+              <b class="num">{a.km ? `${km2(a.km)} km` : dauerSek(a.movingS)}</b>
               {#if line(a)}<small class="num">{line(a)}</small>{/if}
             </span>
           </span>

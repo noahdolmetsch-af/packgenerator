@@ -2,7 +2,7 @@
 // «Routenbuch» as a book (Noah 13.12.2026): the check of the file and the calculation of the next stops from a kilometre.
 import { describe, it, expect } from 'vitest';
 import { inventedBook } from './e2e/routenbuch-buch-fixture.js';
-import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap } from '../src/lib/routenbuch/book.js';
+import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap, climbsOf } from '../src/lib/routenbuch/book.js';
 
 const book = bookOf(inventedBook());
 
@@ -135,5 +135,24 @@ describe('gaps', () => {
     expect(w.dist).toBe(90);
     expect(nextGap(b, 0, 'egal', 5)).toBeNull();
     expect(nextGap(b, 150, 'egal')).toBeNull();
+  });
+});
+
+describe('climbs', () => {
+  it('lists the climbs in route order and can sort by metres or steepness', () => {
+    expect(climbsOf(book).map((c) => c.k0)).toEqual([8, 95, 200]);
+    expect(climbsOf(book, 'gain')[0].name).toBe('Beispiel-Joch');
+    expect(climbsOf(book, 'steep')[0].max).toBe(9.4);
+  });
+  it('names the last food before the foot and the first after the top', () => {
+    const c = climbsOf(book).find((x) => x.k0 === 95);
+    expect(c.before.km).toBeLessThanOrEqual(95.3);
+    expect(c.after.km).toBeGreaterThanOrEqual(119.7);
+    expect(c.len).toBe(25);
+  });
+  it('says nothing is before a climb when no food lies behind its foot', () => {
+    const raw = inventedBook();
+    raw.pois = raw.pois.filter((p) => p.kind !== 'food' || p.km > 50);
+    expect(climbsOf(bookOf(raw)).find((x) => x.k0 === 8).before).toBeNull();
   });
 });

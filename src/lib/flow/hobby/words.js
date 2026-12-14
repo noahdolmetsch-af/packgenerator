@@ -6,6 +6,7 @@ import { t, tn, num, locale, lang } from '../../i18n.svelte.js';
 import { actName } from '../ui.svelte.js';
 import { STAGES } from '../../flowms.js';
 import { dayShort } from '../words.js';
+import { dauer } from '../../dauer.js';
 import { PLACES, MED_MOODS_STD, HELPED } from '../../flowmed.js';
 import { nameOf } from '../../applists.js';
 import { clock } from '../../flowtimer.js';
@@ -40,6 +41,8 @@ export const almostLine = ({ m, k, left }) =>
 /** A value with its unit: «212 h», «45 min», «4'610». */
 export function val(v, unit = '') {
   const n = Number(v) || 0;
+  // hours like every time of the app: «4 h 42 of 5 h», never «4.7 h» (dauer.js, Noah «2a» 07.12.2026)
+  if (unit === 'h') return dauer(n * 60);
   const s = Number.isInteger(n) ? num(n) : n.toLocaleString(locale(), { maximumFractionDigits: 1 });
   return unit === 'days' ? tn(n, '{n} day', '{n} days') : unit ? `${s} ${unit}` : s;
 }

@@ -1,0 +1,23 @@
+// «Daraus folgt» beim Wetter und «Lieblingsteile» bei den Favoriten (Noah 13.12.2026, Navigationstest, Vorschläge 10 und 9)
+export default {
+  'What follows from this': 'Daraus folgt',
+  'Rain today': 'Regen heute',
+  'Rain tomorrow': 'Regen morgen',
+  'Rain on {day}': 'Regen am {day}',
+  'Wet roads': 'Nasse Strassen',
+  'It rained in the last 24 hours': 'Es hat in den letzten 24 Stunden geregnet',
+  'Rain in the next 24 hours': 'Regen in den nächsten 24 Stunden',
+  'Tomorrow rather inside': 'Morgen eher drinnen',
+  'Rain jacket onto the packing list for «{trip}»': 'Regenjacke auf die Packliste für «{trip}»',
+  '{done} of {n} rain things packed for «{trip}»': '{done} von {n} Regensachen gepackt für «{trip}»',
+  'Chain after rain: {bike}': 'Kette nach Regen: {bike}',
+  'Chain after rain: dry it and oil it': 'Kette nach Regen: trocknen und ölen',
+  'In the week plan, choose a unit inside, for example indoor cycling': 'Wähle im Wochenplan eine Einheit drinnen, zum Beispiel Indoor-Velo',
+  'Favourite pieces|fav': 'Lieblingsteile',
+  'Things with a star from your gear. When you pack, they come first.': 'Dinge mit Stern aus deinem Material. Beim Packen kommen sie zuerst.',
+  'last taken {day}': 'zuletzt dabei: {day}',
+  'Open «Proven things»: {n} piece': 'Bewährtes öffnen: {n} Teil',
+  'Open «Proven things»: {n} pieces': 'Bewährtes öffnen: {n} Teile',
+  'Open it in your gear, with all its details': 'Öffnet es im Material, mit allen Angaben',
+  'Take the star away, the thing stays in your gear': 'Nimmt den Stern weg, das Teil bleibt in deinem Material',
+};

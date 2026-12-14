@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../dauer.js';
   /**
    * «Nächstes Ziel» back (Noah 27.10.2026 «3a»): one line on top of «Meine Sportarten» with the milestone
    * closest to its next star (as the old page «Ziele» had it, before «Aktiv neu»): its name, the sport, how far
@@ -27,7 +28,7 @@
   });
   const act = $derived(best?.m.actId ? acts.find((a) => a.id === best.m.actId) : null);
   const name = $derived(best ? `${msName(best.m)}${act ? ` · ${tileName(act)}` : ''}` : '');
-  const fmt = (v) => `${num(Math.round(v * 10) / 10)}${best?.m.unit === 'h' ? ' h' : ''}`;
+  const fmt = (v) => (best?.m.unit === 'h' ? dauer(v * 60) : num(Math.round(v * 10) / 10));
   const href = $derived(act ? sportHref(act) : '#/flow/milestones');
 </script>
 
