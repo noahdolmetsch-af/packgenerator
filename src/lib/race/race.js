@@ -22,10 +22,24 @@ export const RACES_KEY = 'races';
 /** The stored record → the races map (a broken value gives an empty map). */
 export const racesOf = (value) => (value && typeof value === 'object' && value.races && typeof value.races === 'object' ? value.races : {});
 
+/**
+ * The goal in days lives on the trip now (one source: the days of the race, Noah 14.12.2026 «1-5a»). An old stored `targetDays` (typed in «Start and goal»,
+ * or put back by a scenario) is moved there once: → { days } (the whole days to write on the trip), or null when there is nothing to move.
+ */
+export function promoteDays(stored) {
+  const n = Math.round(Number(stored?.targetDays));
+  if (!Number.isFinite(n) || n < 1) return stored && 'targetDays' in stored ? { days: null } : null;
+  return { days: Math.min(40, n) };
+}
+
 /** One race with the suggestions filled in (never changes the stored object). */
 export function raceOf(stored, trip) {
   const r = stored && typeof stored === 'object' ? stored : {};
-  const start = r.start || (trip?.startDate ? `${trip.startDate}T${trip.rideStart || '06:00'}` : '');
+  // one source for the start (Noah 14.12.2026 «1-5a»): the DAY is the day of the trip (the same everywhere: header, planning, Rennliste), the TIME is the one of
+  // «Start and goal»; an old stored day is only the fallback of a trip without a day
+  const day = typeof trip?.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(trip.startDate) ? trip.startDate : '';
+  const time = /^\d\d:\d\d$/.test(String(r.start ?? '').slice(11, 16)) ? r.start.slice(11, 16) : trip?.rideStart || '06:00';
+  const start = day ? `${day}T${time}` : r.start || '';
   const days = Math.max(1, Number(trip?.days) || 1);
   const targetH = Number(r.targetH) > 0 ? Number(r.targetH) : days * 24 - 6;
   return {
