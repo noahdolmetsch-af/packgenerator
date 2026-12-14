@@ -38,8 +38,10 @@ describe('weiterOf', () => {
     // Sackgassen-Wächter 13.12.2026: the two long ski pages end with a way on
     expect(weiterOf('#/ski/check').map((s) => s.href)).toEqual(['#/trips']);
     expect(weiterOf('#/ski/start').map((s) => s.href)).toEqual(['#/ski', '#/trips']);
+    // Meine Aktivitäten is long once its data is there and ended with no next step (the Wächter found it on main, 13.12.): it now ends with a way on
+    expect(weiterOf('#/flow/sports').map((s) => s.href)).toEqual(['#/auswerten/sportjahr', '#/flow/training']);
     // the hubs themselves keep no line (they have their own ways)
-    for (const hub of ['#/flow/sports', '#/me/tools', '#/me/ruhig', '#/me/frei', '#/auswerten/sportjahr', '#/gear', '#/blocks', '#/timer', '#/bikes', '#/bikes?tab=care']) expect(weiterOf(hub), hub).toEqual([]);
+    for (const hub of ['#/me/tools', '#/me/ruhig', '#/me/frei', '#/auswerten/sportjahr', '#/gear', '#/blocks', '#/timer', '#/bikes', '#/bikes?tab=care']) expect(weiterOf(hub), hub).toEqual([]);
   });
   it('every name has a German text', () => {
     for (const l of WEITER_LABELS) expect(DE[l], l).toBeTruthy();

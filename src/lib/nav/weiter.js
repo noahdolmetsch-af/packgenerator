@@ -143,6 +143,7 @@ const NEXT = {
   // Sackgassen-Wächter 13.12.2026: both pages are long once their data is there and ended with the back link at the top only
   '#/ski/check': ['trips'], // a Touren page: a second name would stand above the title as «Hängt zusammen mit» (Kopf-Wächter HOEHE); Touren is in the path, so the line stays at the end
   '#/ski/start': ['ski', 'trips'],
+  '#/flow/sports': ['sportjahr', 'training'], // Meine Aktivitäten: the page is long once the data is there and ended without a next step (Sackgassen-Wächter, main 13.12.)
   '#/tagebuch': ['notes', 'album'],
   '#/wardrobe': ['gear', 'blocks'],
   '#/debrief/play-trip': ['trips', 'dreams'],
