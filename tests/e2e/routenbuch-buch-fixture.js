@@ -38,5 +38,7 @@ export function inventedBook() {
     { k0: 95, k1: 120, gain: 450, e0: 1000, e1: 1450, avg: 1.8, max: 6.2, name: '' },
     { k0: 200, k1: 230, gain: 700, e0: 900, e1: 1600, avg: 2.3, max: 9.4, name: 'Beispiel-Joch' },
   ];
-  return { k0, k1, g0: 0, step, ele, cum, climbs, pois, meta: { title: 'Muster-Buch', sectors: [{ n: 1, a: 0, b: 150 }, { n: 2, a: 150, b: 300 }] } };
+  // an invented line of the route (every 0.5 km, roughly eastwards at 46.8 N) for the light of the time plan
+  const rt = Array.from({ length: Math.round((k1 - k0) / 0.5) + 1 }, (_, i) => [46.8, 8 + (i * 0.5) / 76]);
+  return { k0, k1, g0: 0, step, ele, cum, climbs, pois, rt, rtStep: 0.5, meta: { title: 'Muster-Buch', sectors: [{ n: 1, a: 0, b: 150 }, { n: 2, a: 150, b: 300 }] } };
 }
