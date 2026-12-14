@@ -34,6 +34,16 @@ export function weekClose(days = [], monday, today, trips = 0) {
   return { done: count(done), open: count(open), move, trips, next: shiftDay(monday, 7) };
 }
 
+/**
+ * The sessions of the wrap-up from the shared «x of y planned sessions» of the week (training/wochenzahlen.js `planShare`, Noah «a» 14.12.2026), so the wrap-up, the head
+ * and Training say the same: done = everything done (in the plan and beyond), open = the planned ones not done yet. The tasks stay as they are.
+ */
+export function closeWithShare(close, share) {
+  if (!close || !share) return close;
+  const fix = (c, sessions) => ({ ...c, sessions, n: sessions + c.tasks });
+  return { ...close, done: fix(close.done, share.done + share.extra), open: fix(close.open, Math.max(0, share.of - share.done)) };
+}
+
 /** The items with the chosen ids put on a day (the time stays); the others are left as they are. */
 export const moveItems = (items = [], ids = [], day) => {
   const set = new Set(ids);

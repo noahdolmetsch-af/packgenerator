@@ -12,7 +12,7 @@
   import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History, Check } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { usualWeekMins } from '../lib/training/wiemeistens.js'; // «üblich»: the usual week of the last four full weeks, the base of «more than usual»
-  import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
+  import { loadWeekData, doneWeek, geplantWeek, weekShareOf } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
   import PageHead from '../lib/ui/PageHead.svelte';
   import Stat from '../lib/ui/Stat.svelte';
   import { statParts } from '../lib/ui/stat.js';
@@ -30,7 +30,7 @@
   import WeekGoals from '../lib/flow/WeekGoals.svelte'; // «Woche» (Schritt V1): the goals of the week stand here, not only on Aktiv
   import { flowQuery } from '../lib/flow/data.svelte.js';
   import WeekClose from '../lib/woche/WeekClose.svelte'; // «Planen 2b»: the Sunday wrap-up
-  import { weekClose, moveItems, isSunday } from '../lib/woche/abschluss.js';
+  import { weekClose, closeWithShare, moveItems, isSunday } from '../lib/woche/abschluss.js';
   import WeekDreams from '../lib/dreams/WeekDreams.svelte'; // Paket N idea 5: dreams and race deadlines of the week
   import { weekQuery, putWeek, BROWSE_WEEKS } from '../lib/woche/load.js';
   import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, lastWeekLine, hintText } from '../lib/woche/words.js';
@@ -211,6 +211,7 @@
   // the sums under the title as one number style (Stat): the number big, the rest of the counted sentence small
   const wkDone = $derived(doneWeek(wdata, monday));
   const wkPlan = $derived(geplantWeek(wdata, monday, today));
+  const wkShare = $derived(weekShareOf(wdata, monday, today));
   // the hints on the load («more than a usual week», «1 h 07 more than your weekly plan»; no percentage against last week's few rides, «1242 %») compare the same planned hours that the line above says (Geplant), not their own sum
   // «Letzte Woche»: the same numbers as the header of the week before (one place), not the few rides alone
   const lastLine = $derived.by(() => {
@@ -227,13 +228,14 @@
     return {
       trips: statParts(tn(u.trips, '{n} trip|week', '{n} trips|week')),
       // the done units are the shared Erledigt of the week; the ones still open are the sessions and dates of the week that are not done yet
-      units: wkDone ? (wkDone.n + u.sessions - u.sessionsDone ? statParts(tn(wkDone.n + u.sessions - u.sessionsDone, '{done} of {n} session done|week', '{done} of {n} sessions done|week', { done: wkDone.n })) : statParts(tn(0, '{n} session|week', '{n} sessions|week'))) : ['', ''],
+      // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the done units against the planned ones (one place, wochenzahlen.js), what was done beyond the plan stands behind it
+      units: wkShare ? (wkShare.of ? statParts(`${wkShare.done} ${t('of {n} planned sessions done|week', { n: wkShare.of })}${wkShare.extra ? ` ${t('+ {n} more', { n: wkShare.extra })}` : ''}`) : statParts(tn(wkShare.extra, '{n} session done|week', '{n} sessions done|week'))) : ['', ''],
       dates: statParts(tn(u.dates, '{n} date', '{n} dates')),
       todos: statParts(tn(u.todos, '{n} to-do', '{n} to-dos')),
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),
     };
   });
-  const wrap = $derived(week ? weekClose(week.days, monday, today, week.sums.trips) : null);
+  const wrap = $derived(week ? closeWithShare(weekClose(week.days, monday, today, week.sums.trips), wkShare) : null);
   async function wrapMove(ids) {
     const before = items();
     const day = wrap.next;
