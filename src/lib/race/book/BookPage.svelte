@@ -8,6 +8,7 @@
   import Crumb from '../../flow/kit/Crumb.svelte';
   import BookJetzt from './BookJetzt.svelte';
   import BookList from './BookList.svelte';
+  import BookPlan from './BookPlan.svelte';
   import BookCalls from './BookCalls.svelte';
   import BookClimbs from './BookClimbs.svelte';
   import BookGaps from './BookGaps.svelte';
@@ -24,6 +25,7 @@
   let km = $state(untrack(() => Math.max(book.k0, Math.min(book.k1, Math.round(Number(ctx.race?.currentKm) || 0)))));
   const TABS = $derived([
     ['now', t('Where am I?|buch')],
+    ['plan', t('Time plan|buch')],
     ['calls', t('Calls|buch')],
     ['climbs', t('Climbs|buch')],
     ['gaps', t('Gaps|buch')],
@@ -41,5 +43,5 @@
       <button type="button" class="rc-tab" aria-current={tab === k ? 'page' : undefined} onclick={() => (tab = k)} data-bk-tab={k}>{name}</button>
     {/each}
   </nav>
-  {#if tab === 'now'}<BookJetzt {book} bind:km />{:else if tab === 'calls'}<BookCalls {book} {id} start={ctx.trip.startDate ?? ''} />{:else if tab === 'climbs'}<BookClimbs {book} pick={(k) => { km = Math.round(k * 10) / 10; tab = 'now'; }} />{:else if tab === 'gaps'}<BookGaps {book} />{:else if tab === 'book'}<BookList {book} pick={(k) => { km = k; tab = 'now'; }} />{:else}<BookInfo {id} {stored} />{/if}
+  {#if tab === 'now'}<BookJetzt {book} bind:km />{:else if tab === 'plan'}<BookPlan {book} {id} start={ctx.trip.startDate ?? ''} />{:else if tab === 'calls'}<BookCalls {book} {id} start={ctx.trip.startDate ?? ''} />{:else if tab === 'climbs'}<BookClimbs {book} pick={(k) => { km = Math.round(k * 10) / 10; tab = 'now'; }} />{:else if tab === 'gaps'}<BookGaps {book} />{:else if tab === 'book'}<BookList {book} pick={(k) => { km = k; tab = 'now'; }} />{:else}<BookInfo {id} {stored} />{/if}
 </div>
