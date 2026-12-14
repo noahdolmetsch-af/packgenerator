@@ -15,6 +15,8 @@
   import { bodyHints, NO_KEY, noOf } from './bodyhints.js';
   import { HFV_KEY, hfvWording, hfvSpark, cleanHfv } from './hfv.js';
   import { loadHfvHint, loadRecoveryHint } from './hfv-data.js';
+  import { loadBestHint } from '../auswerten/bestwert-data.js';
+  import { bestSentence } from '../auswerten/bestwert-text.js';
   import { cleanSettings, SETTINGS_KEY } from '../flow/form/auffaellt.js';
   import { MARKER_KEY, markedDays } from '../flow/marker.js';
   import { putSetting } from '../flowdb.js';
@@ -65,11 +67,13 @@
   const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
   // «Hinweiszeile» (Noah 29.11.2026 «1b»): sleep or HFV far under your usual, the other side of the hints (recovery.js)
   const recq = $derived(liveQuery(() => loadRecoveryHint(db, today)));
+  // «Neue Bestwerte» (Noah 13.12.2026): today's resting pulse or HFV is the best for a long time (auswerten/bestwert.js)
+  const bestq = $derived(liveQuery(() => loadBestHint(db, today)));
   const spark = $derived(hfvSpark($hq ?? [], today, { min: cleanHfv($setq?.[4]?.value).min }));
   // all hints of today in their fixed order (Noah «4a»); the first is the line, the others wait behind «+ n more» (Noah «3b»)
   const hints = $derived(
     $setq
-      ? bodyHints({ hfv: $hfvq ?? null, recovery: $recq ?? null, health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
+      ? bodyHints({ hfv: $hfvq ?? null, recovery: $recq ?? null, best: $bestq ?? null, health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
       : [],
   );
   const hint = $derived(hints[0] ?? null);
@@ -88,11 +92,12 @@
       if (w === 'usual') return t('Your HRV is {v} ms today, above your usual {usual}. A good day for something demanding.', { v: h.v, usual: h.usual });
       return t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: h.v, min: h.min });
     }
+    if (h.kind === 'best') return bestSentence(h, today, { long: false });
     if (h.kind === 'pulse') return tn(h.n, 'Your resting pulse has been {above} beats above your usual for {n} day.', 'Your resting pulse has been {above} beats above your usual for {n} days.', { above: h.above });
     if (h.kind === 'load') return t(h.dir > 0 ? 'Active zone minutes of the last 7 days: {a}, {pct} % more than in your usual week ({b}).' : 'Active zone minutes of the last 7 days: {a}, {pct} % fewer than in your usual week ({b}).', { a: h.recent, pct: h.pct, b: h.base });
     return h.latest ? t('Daylight until {set}. To get the {n} outdoor minutes still missing, start by {latest}.', { set: h.set, n: h.missing, latest: h.latest }) : t('Daylight until {set}. It gets short for the {n} outdoor minutes still missing.', { set: h.set, n: h.missing });
   };
-  const HINT_GO = { recovery: '#/flow/form', hfv: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
+  const HINT_GO = { recovery: '#/flow/form', hfv: '#/flow/form', best: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
   const hintNo = (h) => putSetting(db, NO_KEY, { ...nq, [h.kind]: today });
   // today's level from Form und Erholung (the same answer as on Aktiv); the big calculation loads only now, not at the start
   let formLevel = $state(null);
