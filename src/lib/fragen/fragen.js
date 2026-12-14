@@ -10,6 +10,8 @@
  * ctx: { today, get(key) → (day) → number | null, trips, endOf(trip), bikes, dueOf(bike) → [names] }
  * Observation only: no answer says «because» and none gives advice on health.
  */
+// «üblich» is the one of Auswerten › Stand: the middle half of the last 12 months up to yesterday (signals.js reads auswerten/normal.js;
+// Noah «4a» 13.12.2026, thread «Bereich Auswerten verbessern»)
 import { bandOf, runsOutside, MIN_VALUES } from '../analyse/signals.js';
 import { compareWindows, running, sameDay, aroundTrip, pastTrips, AROUND } from '../analyse/compare.js';
 import { addDays } from '../analyse.js';
@@ -38,12 +40,12 @@ const meanOf = (days, get) => {
   return { mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, n: v.length };
 };
 
-/** Is my resting pulse in my usual range? Reads the personal range (middle 80 % of the last 12 months) and a run outside it. */
+/** Is my resting pulse in my usual range? Reads the usual range of Auswerten › Stand (middle half of the last 12 months) and a run outside it. */
 function koerper({ today, get }) {
   const rhr = get('rhr');
   const days = lastDays(today, 365); // Noah «1 a» 29.11.2026: the same period as Auswerten › «Dein Normal»
   const have = days.filter((d) => fin(rhr(d)) != null).length;
-  const band = bandOf(days, rhr);
+  const band = bandOf(lastDays(addDays(today, -1), 365), rhr); // like Stand: today itself is not part of «usual»
   if (!band) return { state: 'few', n: have, need: MIN_VALUES };
   const run = runsOutside(days, rhr, band)[0];
   // a run counts as «now» when it reaches yesterday or today

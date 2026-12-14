@@ -7,8 +7,6 @@
  */
 import { addDays, daysBetween } from '../flow.js';
 
-/** The periods to choose, in days ending today. */
-export const PERIODS = [30, 90, 365];
 
 const dow = (day) => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7; // 0 = Monday
 /** The Monday of the week of a day. */

@@ -4,9 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { SPANS, SPAN_DEFAULT, rhrNormal, dateMarks, peakOf } from '../src/lib/flow/form/zeitraum.js';
 
 describe('Verlauf: spans, normal, dates, peak', () => {
-  it('four spans, 12 weeks first shown', () => {
-    expect(SPANS.map((s) => s.days)).toEqual([28, 84, 182, 365]);
-    expect(SPANS.find((s) => s.key === SPAN_DEFAULT).days).toBe(84);
+  it('four spans, 3 months first shown', () => {
+    expect(SPANS.map((s) => s.days)).toEqual([28, 91, 365, 730]); // the fixed switch «Verlauf» (Noah «5a» 13.12.2026)
+    expect(SPANS.find((s) => s.key === SPAN_DEFAULT).days).toBe(91);
   });
   it('the normal resting pulse is the middle half of the 30 days before today', () => {
     const table = new Map();

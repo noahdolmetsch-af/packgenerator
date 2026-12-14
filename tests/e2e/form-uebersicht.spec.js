@@ -197,14 +197,14 @@ test('the page «Form»: Verlauf with axes, exact numbers, the day behind a tap'
   for (let i = 0; i < 3; i++) expect(await axes.nth(i).locator('span').count()).toBeGreaterThanOrEqual(3);
   await expect(axes.first().locator('span').first()).toHaveText('0');
   await expect(ch.locator('[data-normal]')).toHaveCount(1);
-  if (process.env.SHOTS) await page.locator('[data-form-curve]').screenshot({ path: `${process.env.SHOTS}/verlauf-12wo-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  if (process.env.SHOTS) await page.locator('[data-form-curve]').screenshot({ path: `${process.env.SHOTS}/verlauf-3mon-${info.project.name === 'phone' ? 390 : 1440}.png` });
   // at least three dates under the chart, the last is today
   expect(await ch.locator('[data-xdates] span').count()).toBeGreaterThanOrEqual(3);
   await expect(ch.locator('[data-xdates] span').last()).toHaveText(T('today'));
   // the line above shows today; keyboard: Home is the first day, Enter opens it
   await expect(ch.locator('[data-readout]')).toContainText(T('today'));
   const plot = ch.locator('[data-plot]');
-  expect(Number(await plot.getAttribute('data-n'))).toBe(84);
+  expect(Number(await plot.getAttribute('data-n'))).toBe(91); // 3 Monate at first, the fixed switch «Verlauf» (Noah «5a» 13.12.2026; before 12 weeks = 84)
   await plot.focus();
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowLeft');
@@ -231,7 +231,7 @@ test('the page «Form»: Verlauf with axes, exact numbers, the day behind a tap'
   await ch.locator('[data-layer="rhr"]').click();
   await expect(ch.locator('[data-layer="rhr"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(axes).toHaveCount(2);
-  await ch.getByRole('button', { name: T('4 wk|span') }).click();
+  await ch.getByRole('button', { name: T('4 weeks|spanne') }).click();
   await expect(plot).toHaveAttribute('data-n', '28');
   if (process.env.SHOTS) await ch.screenshot({ path: `${process.env.SHOTS}/verlauf-${info.project.name === 'phone' ? 390 : 1440}.png` });
   // «Als Tabelle»: the days as rows

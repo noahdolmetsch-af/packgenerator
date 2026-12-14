@@ -34,6 +34,7 @@ export const GLEICHE_SEITE = [
   ['#/me/wohl', '#/me/wohl?offen=jahr'], // «offen=» klappt nur eine Gruppe der Seite auf (Foto-Gruss, Neuland-Zeile, Fundliste verlinken so, PR 2101), die Seite bleibt dieselbe
   ['#/kurse/anlagen', '#/kurse/anlagen/depot', '#/kurse/anlagen/wunschliste', '#/kurse/anlagen/zahlen', '#/kurse/portfolio', '#/kurse/wunschliste', '#/kurse/bestand'], // «Meine Anlagen» (Noah 06.12.2026 «3a»): eine Seite mit drei Teilen; die alten Adressen zeigen denselben Teil
   ['#/kurse/gold', '#/kurse/entscheidung'], // die Entscheidung steht am Ende der Seite Gold; die alte Adresse springt dorthin
+  ['#/me/ruhig', '#/me/ruhig/weniger', '#/me/ruhig/versuche', '#/me/ruhig/herkunft', '#/me/ruhig/spaeter', '#/me/ruhig/bedeutung', '#/me/ruhig/koennen', '#/me/ruhig/teilen', '#/me/ruhig/zahlen', '#/me/ruhig/belege', '#/me/ruhig/aus'], // «Ruhig und persönlich» (Navigationstest 13.12.2026, Vorschlag 5): eine Seite mit zehn Zeilen; die alten Adressen öffnen sie mit der Zeile offen
   ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/sk-'], // eine Seite, zwei Sportarten: der Umschalter «Mountainbike | Skitouren» wechselt die Ansicht, der Titel bleibt (PR 2001); «sk-» ist die Ski-Route, die es nicht mehr gibt
 ];
 /** Seiten ohne Stern: Heute, Favoriten selbst, eine Seite, die es ohne Tour nicht gibt. */

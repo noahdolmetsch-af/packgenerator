@@ -25,8 +25,8 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { route, json, ApiError, pick, redis, redisEnv, NO_STORAGE, API_BASE, APP_ORIGIN } from './_lib/core.js';
 import { KEYS, hash, bearer as bearerOf } from './_lib/oauth.js';
 import { newVapidKeys, vapidOk, sendPush } from './_lib/webpush.js';
-import { readHrv as readHrvOf } from './_lib/googlehrv.js';
-import { devKey, cleanSub, cleanList, keepHfv, hfvStep, HFV_DONE_KEEP, nextAt, split, weatherReasons, forecastUrl, weatherMessage, KEEP_S, keepWatch, watchUrl, watchVerdict, watchNews, watchMessage, zurichDay, WATCH_EVERY_MS, keepRain, placeNow, rainUrl, rainSoon, rainMessage, RAIN_EVERY_MS, RAIN_QUIET_MS, airUrl, airVerdict, airText, fogUrl, fogVerdict, fogMessage, nightUrl, nightVerdict, nightMessage } from './_lib/push.js';
+import { readHrv as readHrvOf, readRhr as readRhrOf } from './_lib/googlehrv.js';
+import { devKey, cleanSub, cleanList, keepHfv, morningStep, keepSum, sumMessage, keepBestLog, HFV_DONE_KEEP, nextAt, split, weatherReasons, forecastUrl, weatherMessage, KEEP_S, keepWatch, watchUrl, watchVerdict, watchNews, watchMessage, zurichDay, WATCH_EVERY_MS, keepRain, placeNow, rainUrl, rainSoon, rainMessage, RAIN_EVERY_MS, RAIN_QUIET_MS, airUrl, airVerdict, airText, fogUrl, fogVerdict, fogMessage, nightUrl, nightVerdict, nightMessage } from './_lib/push.js';
 
 /** Compare two codes in constant time (their hashes, so the length does not leak); empty never matches. */
 export function sameToken(given, want) {
@@ -98,7 +98,7 @@ export async function needOwner(request, store, cfg) {
 }
 const tokenOk = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(t);
 
-export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(...a), now = () => Date.now(), send = sendPush, makeKeys = newVapidKeys, readHrv = readHrvOf } = {}) {
+export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(...a), now = () => Date.now(), send = sendPush, makeKeys = newVapidKeys, readHrv = readHrvOf, readRhr = readRhrOf } = {}) {
   /** What this server instance remembers between calls (a warm Vercel function lives for minutes): never anything a phone sent. */
   const memo = { url: '', vapid: null, vapidAt: 0, tick: '', tickAt: 0, lastTickAt: 0 };
   const fresh = (at) => now() - at < MEMO_MS;
@@ -190,15 +190,20 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
           else if (status >= 200 && status < 300) sent++;
           else keepWx.push(w);
         }
-      // «HFV in den Vordergrund»: the night's HRV asked of Fitbit once per morning, said once when it is high; the value is never kept
+      // «HFV in den Vordergrund»: the night's HRV asked of Fitbit once per morning, said once when it is high; the value is never kept.
+      // «Neue Bestwerte» (Noah 13.12.2026): the same look also asks the resting pulse and says a best (one message per morning); only the day and the kind are kept
       const keepHfvList = [];
       const hfvDone = [...(rec.hfvDone ?? [])];
+      let bestLog = rec.bestLog ?? [];
       for (const h of rec.hfv ?? []) {
         if (gone || h.at > t || hfvDone.includes(h.date)) {
           if (!hfvDone.includes(h.date)) keepHfvList.push(h);
           continue;
         }
-        const step = hfvStep(h, t > h.until ? null : await readHrv({ cfg, store, doFetch, now: () => t, date: h.date }), t);
+        const ask = { cfg, store, doFetch, now: () => t, date: h.date };
+        const open = t <= h.until;
+        const values = { hrv: open && (h.limit != null || h.best?.hrv?.length) ? await readHrv(ask) : null, rhr: open && h.best?.rhr?.length ? await readRhr(ask) : null };
+        const step = morningStep(h, values, t);
         if (step.act === 'wait') keepHfvList.push({ ...h, at: step.at });
         else if (step.act === 'send') {
           const status = await send(rec.sub, step.msg, cfg.vapid, { doFetch, now: t }).catch(() => 0);
@@ -206,8 +211,27 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
           else if (status >= 200 && status < 300) {
             sent++;
             hfvDone.push(h.date);
+            if (step.bests?.length) bestLog = keepBestLog(bestLog, step.bests.map((k) => ({ d: h.date, k })));
           } else keepHfvList.push(h); // try again on the next tick (until the window is over)
         } else hfvDone.push(h.date); // looked and not high, or the window is over: dealt with
+      }
+      // «Wochen-Zusammenfassung der Bestwerte»: on the Sunday evening, one message when the week had a best (counted from the days above)
+      const keepSumList = [];
+      const sumDone = [...(rec.sumDone ?? [])];
+      for (const s of rec.sum ?? []) {
+        if (gone || s.at > t || sumDone.includes(s.date)) {
+          if (!sumDone.includes(s.date)) keepSumList.push(s);
+          continue;
+        }
+        const msg = t > s.until ? null : sumMessage(s, bestLog, rec.texts?.wdays);
+        if (msg) {
+          const status = await send(rec.sub, msg, cfg.vapid, { doFetch, now: t }).catch(() => 0);
+          if (status === 404 || status === 410) gone = true;
+          else if (status >= 200 && status < 300) {
+            sent++;
+            sumDone.push(s.date);
+          } else keepSumList.push(s);
+        } else sumDone.push(s.date);
       }
       // Wetter-Wecker (Paket G): each planned tour twice a day until the day before; tell only news
       const today = zurichDay(t);
@@ -264,7 +288,7 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
       if (gone) {
         await store.del(k);
         await store.cmd('SREM', DEVS, k);
-      } else await store.set(k, JSON.stringify({ ...rec, items: keepItems, weather: keepWx, watch: keepWatchList, rain: keepRainList, hfv: keepHfvList, hfvDone: hfvDone.sort().slice(-HFV_DONE_KEEP) }), KEEP_S);
+      } else await store.set(k, JSON.stringify({ ...rec, items: keepItems, weather: keepWx, watch: keepWatchList, rain: keepRainList, hfv: keepHfvList, hfvDone: hfvDone.sort().slice(-HFV_DONE_KEEP), sum: keepSumList, sumDone: sumDone.sort().slice(-HFV_DONE_KEEP), bestLog }), KEEP_S);
     }
     return { sent, next: await renext(store) };
   }
@@ -310,10 +334,11 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
           list.watch = keepWatch(list.watch, prev?.watch);
           list.rain = keepRain(list.rain, prev?.rain);
           list.hfv = keepHfv(list.hfv, prev?.hfv, prev?.hfvDone);
-          await store.set(k, JSON.stringify({ sub, ...list, hfvDone: prev?.hfvDone ?? [], updated: now() }), KEEP_S);
+          list.sum = keepSum(list.sum, prev?.sum, prev?.sumDone);
+          await store.set(k, JSON.stringify({ sub, ...list, hfvDone: prev?.hfvDone ?? [], sumDone: prev?.sumDone ?? [], bestLog: prev?.bestLog ?? [], updated: now() }), KEEP_S);
           await store.cmd('SADD', DEVS, k);
           const next = await renext(store);
-          return json(request, 200, { ok: true, items: list.items.length, weather: list.weather.length, watch: list.watch.length, hfv: list.hfv.length, next });
+          return json(request, 200, { ok: true, items: list.items.length, weather: list.weather.length, watch: list.watch.length, hfv: list.hfv.length, sum: list.sum.length, next });
         }
         if (body.a === 'test') {
           const rec = await read(store, k);

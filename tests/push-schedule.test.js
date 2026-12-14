@@ -45,8 +45,10 @@ describe('push switches', () => {
     expect(p.on).toBe(false);
     expect(Object.values(p.kinds).every((v) => v === false)).toBe(true);
     // the one exception (Noah 05.11.2026 «3a»): once push is on, the morning fog line is on unless switched off
-    expect(Object.entries(pushOf({ on: true, kinds: {} }).kinds).filter(([, v]) => v).map(([k]) => k)).toEqual(['fog']);
-    expect(anyOn(pushOf({ on: true, kinds: { fog: false } }))).toBe(false);
+    // and since Noah 13.12.2026 («Neue Bestwerte», from the start) the two kinds of the personal bests
+    expect(Object.entries(pushOf({ on: true, kinds: {} }).kinds).filter(([, v]) => v).map(([k]) => k)).toEqual(['fog', 'best', 'bestweek']);
+    expect(anyOn(pushOf({ on: true, kinds: { fog: false } }))).toBe(true);
+    expect(anyOn(pushOf({ on: true, kinds: { fog: false, best: false, bestweek: false } }))).toBe(false);
     expect(anyOn(pushOf({ on: true, kinds: { eve: true } }))).toBe(true);
     expect(buildList(base({ settings: { push: { on: false, kinds: allOn.kinds } }, trips: [trip('a', '2026-10-23')] })).items).toEqual([]);
   });

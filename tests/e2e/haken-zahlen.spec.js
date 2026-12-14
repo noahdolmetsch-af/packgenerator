@@ -113,8 +113,10 @@ test('Haken-Analysen: health card sets the active zone minutes against the resti
   const errors = await open(page, context, { ...sessions(), ...health() }, 'verlauf');
   const card = page.locator('[data-gesundheit]');
   await expect(card.getByRole('heading', { name: T('What movement does for you'), level: 2 })).toBeVisible();
-  await expect(card.locator('[data-chart="gesundheit-azm"] [data-plot]')).toHaveAttribute('data-n', '12');
-  await expect(card.locator('[data-chart="gesundheit-line"] [data-plot]')).toHaveAttribute('data-n', '12');
+  // the cards follow the one switch at the top of Verlauf, 3 Monate at first (Noah «5a» 13.12.2026): 13 weeks
+  await expect(page.locator('[data-haken-zeitraum]')).toHaveCount(0);
+  await expect(card.locator('[data-chart="gesundheit-azm"] [data-plot]')).toHaveAttribute('data-n', '13');
+  await expect(card.locator('[data-chart="gesundheit-line"] [data-plot]')).toHaveAttribute('data-n', '13');
   const s = card.locator('[data-gk-sentence]');
   await expect(s).toContainText('Ruhepuls');
   await expect(s).toContainText('tiefer');
@@ -123,8 +125,9 @@ test('Haken-Analysen: health card sets the active zone minutes against the resti
   await card.getByRole('radio', { name: 'HFV' }).click();
   await expect(card.locator('[data-gk-sentence]')).toContainText('HFV');
   await expect(card.locator('[data-gk-sentence]')).toContainText('höher');
-  await page.locator('[data-haken-zeitraum]').getByRole('radio', { name: T('Year|hv') }).click();
+  await page.getByRole('button', { name: T('1 year|spanne'), exact: true }).click();
   await expect(card.locator('[data-chart="gesundheit-azm"] [data-plot]')).toHaveAttribute('data-n', '52');
+  await expect(page.locator('[data-ue-span]')).toContainText(T('1 year|spanne'));
   const w = page.viewportSize().width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   expect(errors).toEqual([]);

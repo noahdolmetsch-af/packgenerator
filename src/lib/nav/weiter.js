@@ -91,7 +91,6 @@ const PREFIX = [
   ['#/me/alltag/menschen', ['alltag', 'reminders']],
   ['#/me/frei/sammlung/', ['frei', 'album']],
   ['#/me/frei/', ['frei', 'impulse']],
-  ['#/me/ruhig/', ['ruhig', 'me']],
   ['#/flow/plans/', ['wochenplan', 'training']],
   ['#/flow/sport/', ['sportjahr', 'training']],
   ['#/flow/bags', ['training', 'abhaken']],
@@ -157,7 +156,6 @@ const NEXT = {
   '#/kurse/anlagen/depot': ['apps', 'me'],
   '#/kurse/anlagen/wunschliste': ['apps', 'me'],
   '#/kurse/anlagen/zahlen': ['kurse', 'apps'],
-  '#/kurse/ideen': ['apps', 'me'],
   '#/kurse/quellen': ['apps', 'me'],
   '#/live': ['group', 'rides', 'trips'],
   '#/me/album': ['trips', 'rides'],
@@ -168,10 +166,11 @@ const NEXT = {
   '#/me/logbuch': ['handbook', 'apps'],
   '#/me/offers': ['trips', 'pros'],
   '#/me/pros': ['trips', 'checks'],
-  // Ich aufräumen (Noah 24.11.2026): the three reminder pages lead to each other, they share one row in Ich
-  '#/me/push': ['reminders', 'hinweise', 'handbook'],
-  '#/me/hinweise': ['reminders', 'push'],
-  '#/me/reminders': ['hinweise'], // «Reminders on the phone» is the page's own row (data-push-link), no second link
+  // Ich aufräumen (Noah 24.11.2026), seit 13.12.2026 (Navigationstest, Vorschlag 6): die vier Erinnerungs-Seiten führen über den Reiter ineinander
+  // (ErinnerungenReiter.svelte); der Weg weiter zeigt, was daran anschliesst
+  '#/me/push': ['ruhig', 'handbook'],
+  '#/me/hinweise': ['trips'],
+  '#/me/reminders': ['woche'],
   '#/me/tennis': ['trips', 'me'],
   '#/quiz': ['checks', 'trips'],
   '#/stopps': ['weg', 'fuel', 'trips'],
@@ -188,7 +187,7 @@ const NEXT = {
   '#/kurse/bestand': ['kurse', 'apps'],
   '#/me/news': ['handbook', 'logbuch'],
   '#/me/phone': ['push', 'me'],
-  '#/me/ruhig/teilen': ['ruhig', 'me'],
+  '#/me/ruhig': ['push', 'me'], // the one page with ten rows has no link of its own; the reminder budget in its first row is the reminders' neighbour
   // Velos am Computer (03.12.2026, Paket 4): diese drei Unterseiten haben im Inhalt keine Reiter; der Weg weiter führt zu den Velos und zur Pflege
   '#/bikes?tab=compare&view=enter': ['velos', 'pflege'],
   '#/bikes?tab=rig&view=bags': ['velos', 'pflege'],
@@ -198,7 +197,8 @@ const NEXT = {
 /** The way on for an address: [{ href, label (the English key for t) }], at most three; [] where the page has enough ways. */
 export function weiterOf(hash = '') {
   const [path, query = ''] = String(hash).split('?');
-  const p = path.replace(/\/$/, '');
+  // the old sub-addresses of Ruhig und persönlich open the ONE page (Navigationstest 13.12.2026, Vorschlag 5): they share its way on
+  const p = path.replace(/\/$/, '').replace(/^#\/me\/ruhig\/[a-z]+$/, '#/me/ruhig');
   // a few pages are one view of a shared page (#/bikes?tab=rig&view=bags): their key keeps `tab` and `view`
   const sp = new URLSearchParams(query);
   const tv = ['tab', 'view'].filter((k) => sp.get(k)).map((k) => `${k}=${sp.get(k)}`).join('&');

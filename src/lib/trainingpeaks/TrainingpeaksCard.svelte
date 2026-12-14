@@ -8,7 +8,7 @@
   import { liveQuery } from 'dexie';
   import { Plus, RefreshCw, Trash2, CalendarRange, ArrowRight, Upload } from '@lucide/svelte';
   import { db } from '../db.js';
-  import { TP_KEY, prefsOf, cleanLink, maskLink, refresh, importIcs, withoutFeed } from '../trainingpeaks.js';
+  import { TP_KEY, prefsOf, cleanLink, maskLink, refresh, importIcs, withoutFeed, clearChoice, readChoice, putChoice } from '../trainingpeaks.js';
   import { PLAN_KEY, planOf } from '../training.js';
   import { askDelete, deleteWithUndo, saveFailed } from '../ui/ask.js';
   import { localDay } from '../localday.js';
@@ -134,6 +134,7 @@
     try {
       const cur = prefsOf((await db.settings.get(TP_KEY))?.value);
       await db.settings.put({ key: TP_KEY, value: { ...cur, pick, offered: false, offers: [], ...(pick ? {} : { seen: {}, declined: {} }) } });
+      await clearChoice(db, { all: !pick }); // the offers of the other devices go too
       await refresh(db, { today, force: true });
     } catch (err) {
       saveFailed(err);
@@ -147,14 +148,16 @@
     if (a !== 'delete') return;
     await deleteWithUndo({
       run: async () => {
-        const before = { rec: (await db.settings.get(TP_KEY))?.value, plan: (await db.settings.get(PLAN_KEY))?.value };
+        const before = { rec: (await db.settings.get(TP_KEY))?.value, plan: (await db.settings.get(PLAN_KEY))?.value, choice: await readChoice(db) };
         await db.settings.put({ key: PLAN_KEY, value: { sessions: withoutFeed(planOf(before.plan), today) } });
         await db.settings.delete(TP_KEY);
+        await clearChoice(db, { all: true }); // no offers on the other devices either
         return before;
       },
       undo: async (before) => {
         if (before.plan) await db.settings.put({ key: PLAN_KEY, value: before.plan });
         if (before.rec) await db.settings.put({ key: TP_KEY, value: before.rec });
+        await putChoice(db, before.choice);
       },
       text: t('TrainingPeaks link removed.'),
       name: t('TrainingPeaks'),
