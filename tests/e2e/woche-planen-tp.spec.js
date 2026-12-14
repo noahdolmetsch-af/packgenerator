@@ -146,3 +146,25 @@ test('Woche planen: an offered workout is replaced by a sport of My activities',
   await expect(page.locator('[data-session]')).toHaveCount(before + 1);
   expect(errors).toEqual([]);
 });
+
+test('Woche planen: a device without the TrainingPeaks link (the phone) sees the synced offers and takes them', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info, { data: fixture() });
+  await page.goto('./#/week/plan');
+  await expect(page.locator('[data-plan-days]')).toBeVisible();
+  await expect(page.locator('[data-plan-tp]')).toHaveCount(0);
+  // no record «trainingpeaks» here (it is a device setting): only the synced choice
+  await put(page, { settings: [{ key: 'trainingpeaks.auswahl', value: { offers: [offer('tp2-e2e1', 0, 'test_data_gtp_ Steady State', 60), offer('tp2-e2e2', 1, 'test_data_gtp_ VO2max', 60)], declined: {}, taken: {} } }] });
+  await page.reload();
+  const block = page.locator('[data-plan-tp]');
+  await expect(block).toBeVisible();
+  await expect(block.locator('[data-tp-offer]')).toHaveCount(2);
+  await block.locator('[data-tp-offer="tp2-e2e2"] button.tx').click();
+  await page.locator('[data-plan-sheet] [data-plan-leave-reason="busy"]').click();
+  await expect(block.locator('[data-tp-offer]')).toHaveCount(1);
+  await block.locator('[data-tp-take]').click();
+  await expect(page.locator('[data-session="tp2-e2e1"]')).toBeVisible();
+  await expect(page.locator('[data-plan-tp]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

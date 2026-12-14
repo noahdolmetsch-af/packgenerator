@@ -5,6 +5,7 @@ export default {
   'Adventures|tab': 'Abenteuer',
   'Lived|tab': 'Erlebt',
   'Up next|tab': 'Als Nächstes',
+  'Dreams and wishes|tab': 'Träume und Wünsche',
   'Adventure|page': 'Abenteuer',
   'What you did: goals, kept adventures and your year': 'Was du erlebt hast: Ziele, festgehaltene Abenteuer und dein Jahr',
   'What fits the coming days, and what your dreams wait for': 'Was zu den nächsten Tagen passt und worauf deine Träume warten',
