@@ -73,6 +73,10 @@
   <label class="bk-check"><input type="checkbox" bind:checked={wide} data-bk-wide /> {t('also show places further off the route (detour up to 2.5 km food, 1.5 km water, 4 km hotels)|buch')}</label>
 </section>
 
+{#if book.meta.auto && book.meta.auto.done.length < book.meta.auto.total}
+  <p class="bk-warn" role="status" data-bk-partial-note>{t('The places are not all loaded yet ({n} of {m} parts). Under «Info» you can load the rest.|buch', { n: num(book.meta.auto.done.length), m: num(book.meta.auto.total) })}</p>
+{/if}
+
 {#if gap}
   <p class="bk-warn" role="status" data-bk-gapwarn>{gap.which === 'any' ? t('In {d} km a gap of {len} km begins without food and water (to km {to}, about {m} m up). Take supplies.|buch', { d: fmt(gap.from - km), len: fmt(gap.dist), to: fmt(gap.to), m: num(Math.round(gap.up / 50) * 50) }) : t('In {d} km a gap of {len} km begins without a shop or bakery (to km {to}, about {m} m up). Stock up before.|buch', { d: fmt(gap.from - km), len: fmt(gap.dist), to: fmt(gap.to), m: num(Math.round(gap.up / 50) * 50) })}</p>
 {/if}

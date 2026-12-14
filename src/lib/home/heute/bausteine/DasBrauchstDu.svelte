@@ -3,7 +3,7 @@
   // «Das brauchst du heute» (Noah «1-5a» 13.12.2026, Idee 6): up to three chips under «Heute abhaken» and «Für heute», only when something applies
   export const slot = 'gruss';
   export const order = 6;
-  export const show = (h) => h.ready && !h.editing && !h.night && brauchstDu({ wx: h.wx, upRows: h.upRows }).length > 0;
+  export const show = (h) => h.ready && !h.night && brauchstDu({ wx: h.wx, upRows: h.upRows }).length > 0;
 </script>
 
 <script>

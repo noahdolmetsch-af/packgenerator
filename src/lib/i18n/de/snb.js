@@ -2,8 +2,6 @@
 // Vergangene Touren with the trip states, the folded figures and the card «Dein 2026».
 export default {
   // Rückblick: the head, the trip whose debrief is missing, the folds
-  '{n} trip ridden': '{n} Tour gefahren',
-  '{n} trips ridden': '{n} Touren gefahren',
   'Not ridden': 'Nicht gefahren',
   'Not ridden: {title}.': 'Nicht gefahren: {title}.',
   'It was not ridden: it leaves every count. You can undo it.': 'Nicht gefahren: Sie zählt nirgends mehr. Du kannst es rückgängig machen.',
@@ -30,8 +28,6 @@ export default {
   'every trip with its state': 'jede Tour mit Zustand',
   'Table, filter, year': 'Tabelle, Filter, Jahr',
   // Logbuch
-  '{n} debrief missing': '{n} Rückblick fehlt',
-  '{n} debriefs missing': '{n} Rückblicke fehlen',
   '{kmh} km/h · your rule': '{kmh} km/h · deine Regel',
   '{kmh} km/h · standard rule': '{kmh} km/h · Standardregel',
   // Dein Tempo
@@ -44,8 +40,6 @@ export default {
   'Where the rides come from': 'Woher die Fahrten kommen',
   'GPX file': 'GPX-Datei',
   // Vergangene Touren
-  '{n} in 12 months': '{n} in 12 Monaten',
-  '{n} in {year}': '{n} im Jahr {year}',
   '{n} without a debrief': '{n} ohne Rückblick',
   'Year in review': 'Jahresrückblick',
   'Your {year}: {trips}, {km} km, {rain}': 'Dein {year}: {trips}, {km} km, {rain}',

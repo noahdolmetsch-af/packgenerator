@@ -7,6 +7,7 @@
  */
 import { tripStateInfo, stateExtra } from '../tripstate.js';
 import { localDay } from '../localday.js';
+import { t, tn } from '../i18n.svelte.js';
 
 /**
  * Impeccable Runde 2 (Fahrten 2, Noah 18.10.2026): an uploaded ride without a trip waits for its short
@@ -71,4 +72,18 @@ export function keepPeriod(mode) {
   } catch {
     /* private mode: the Rückblick opens on its last choice */
   }
+}
+
+/**
+ * «Touren neu ordnen» (Noah «a» 14.12.2026, Zahlen-Abgleich): the line under the title of Fahrten and of the Tabelle says the same words
+ * for the same thing: «{n} Touren gefahren in 12 Monaten» (or «im Jahr 2026», «in allen Jahren») and «{n} ohne Rückblick».
+ * mode: '12m' | 'year' | 'all'; n: the trips of the period; missing: those waiting for their debrief; rides: uploaded rides on top (optional).
+ */
+export function ridesLine({ mode = '12m', n = 0, year = '', missing = 0, rides = 0 } = {}) {
+  const ridden = mode === 'year'
+    ? tn(n, '{n} trip ridden in {year}', '{n} trips ridden in {year}', { year })
+    : mode === 'all'
+      ? tn(n, '{n} trip ridden in all years', '{n} trips ridden in all years')
+      : tn(n, '{n} trip ridden in 12 months', '{n} trips ridden in 12 months');
+  return [ridden, rides ? tn(rides, '{n} uploaded ride', '{n} uploaded rides') : '', missing ? t('{n} without a debrief', { n: missing }) : ''].filter(Boolean).join(' · ');
 }

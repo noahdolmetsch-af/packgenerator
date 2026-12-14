@@ -14,6 +14,6 @@ export default {
   'See the bike care': 'Velo-Pflege ansehen',
   'See the inbox': 'Eingang ansehen',
   'Find an idea': 'Eine Idee finden',
-  'Today shows the moment you are in. Move or remove this card under «Customise the start page».': 'Heute zeigt den Moment, in dem du gerade bist. Verschieben oder entfernen kannst du die Karte unter «Startseite anpassen».',
+  'Today shows the moment you are in. Move or hide this card with «Arrange Today» at the end of Heute.': 'Heute zeigt den Moment, in dem du gerade bist. Verschieben oder ausblenden kannst du die Karte mit «Heute anpassen» am Ende von Heute.',
   'The moment you are in (packing, on the way, back home …), the five steps of a trip and one next step.': 'Der Moment, in dem du gerade bist (packen, unterwegs, zurück …), die fünf Schritte einer Tour und ein nächster Schritt.',
 };

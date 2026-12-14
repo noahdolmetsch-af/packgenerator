@@ -106,7 +106,7 @@ test('after an update the intro shows once: three steps, «Überspringen» ends 
   await bub.getByRole('button', { name: T('Next {i}/{n}|intro', { i: 2, n: 3 }) }).click();
   await expect(bub).toHaveAttribute('data-intro-step', 'custom');
   await expect(bub.getByRole('heading')).toHaveText(T(STEPS[2].title));
-  // the element of the step is the visible «Customise the start page» (on a phone the one below the wall)
+  // the element of the step is the visible «Arrange Today» (on a phone the one below the wall)
   const custom = page.locator('[data-intro="custom"]');
   await expect(custom).toBeVisible();
   // the page under it does not take taps

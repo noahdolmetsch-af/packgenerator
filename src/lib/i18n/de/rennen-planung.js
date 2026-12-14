@@ -8,7 +8,8 @@ export default {
   Kit: 'Ausrüstung',
   'Train and test': 'Training und Test',
   // points
-  'Study the route': 'Route studieren',
+  'Load and study the route|planung': 'Route laden und studieren',
+  'Load the route first: everything else builds on it|planung': 'Zuerst die Strecke laden: alles andere baut darauf auf',
   'Hours per day and stops': 'Stunden pro Tag und Stopps',
   'Sleep strategy': 'Schlafstrategie',
   'Food strategy and resupply': 'Verpflegung und Nachschub',

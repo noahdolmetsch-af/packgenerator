@@ -64,6 +64,13 @@ export function reviewLine(r) {
   return parts.length ? t('Last week: {list}', { list: parts.join(' · ') }) : '';
 }
 
+/** «5 of 11 planned sessions + 4 more» (Noah «a» 14.12.2026): the share of the plan that is done, said the same way on every page (training/wochenzahlen.js `planShare`). */
+export function shareLine(s) {
+  if (!s) return '';
+  if (s.of) return `${t('{done} of {planned} planned sessions', { done: s.done, planned: s.of })}${s.extra ? ` ${t('+ {n} more', { n: s.extra })}` : ''}`;
+  return s.extra ? tn(s.extra, 'One session done', '{n} sessions done') : '';
+}
+
 /**
  * «Letzte Woche: 12 of 19 sessions · 7 h 26» (Noah 08.12.2026 screenshots: the line said «1 von 8 Einheiten · 16 km · 28 Min» although the header of the week before said 12 of 19 · 7 h 26):
  * the sessions and the hours are the shared numbers of the week before (training/wochenzahlen.js doneWeek and geplantWeek, the same as that week's own header), the kilometres and to-dos from its rides.
@@ -72,9 +79,8 @@ export function reviewLine(r) {
 export function lastWeekLine(l) {
   if (!l) return '';
   const parts = [];
-  const u = planShare(l.done, l.units);
-  if (u.of) parts.push(`${t('{done} of {planned} planned sessions', { done: u.done, planned: u.of })}${u.extra ? ` ${t('+ {n} more', { n: u.extra })}` : ''}`);
-  else if (u.extra) parts.push(tn(u.extra, 'One session done', '{n} sessions done'));
+  const line = shareLine(planShare(l.done, l.units));
+  if (line) parts.push(line);
   if (l.mins) parts.push(dur(l.mins));
   if (l.km) parts.push(`${l.km} km`);
   if (l.todos) parts.push(l.todos === 1 ? t('1 to-do done') : t('{n} to-dos done', { n: l.todos }));
