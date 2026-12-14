@@ -126,4 +126,66 @@ test.describe('Heute anpassen', () => {
     await expect(second).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
+  test('short menu: a right click on a part moves it, hides it and opens the window', async ({ page, context }, info) => {
+    const errors = await start(page, context, info);
+    await page.goto('./#/');
+    await page.locator('main').waitFor();
+    // without an own order a right click does nothing special (the page is as before)
+    expect(await stored(page)).toBe(null);
+    // the first change stores the own order: from now on every part has the short menu
+    let dlg = await open(page);
+    const first = (await ids(dlg))[0];
+    await dlg.locator(`[data-hl-row="${first}"] [data-hl-down]`).click();
+    await expect.poll(() => stored(page)).not.toBe(null);
+    await dlg.getByRole('button', { name: T('Done') }).click();
+    await expect(page.locator('[data-home-sec]')).toHaveCount(0);
+    // a tile that stands in a run of tiles: right click, one place down
+    const tile = page.locator('[data-tile]').first();
+    await tile.scrollIntoViewIfNeeded();
+    const tid = `t:${await tile.getAttribute('data-tile')}`;
+    const posOf = async () => (await stored(page)).order.indexOf(tid);
+    const before = await posOf();
+    await tile.click({ button: 'right' });
+    const menu = page.locator('dialog.ma-sheet');
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('[data-menu="up"], [data-menu="down"], [data-menu="hide"], [data-menu="move"]')).not.toHaveCount(0);
+    await menu.locator('[data-menu="down"]').click();
+    await expect(menu).toBeHidden();
+    await expect.poll(posOf).toBeGreaterThan(before);
+    // hide it from the menu
+    await page.locator(`[data-tile="${tid.slice(2)}"]`).first().scrollIntoViewIfNeeded();
+    await page.locator(`[data-tile="${tid.slice(2)}"]`).first().click({ button: 'right' });
+    await expect(menu).toBeVisible();
+    await menu.locator('[data-menu="hide"]').click();
+    await expect.poll(async () => (await stored(page)).hidden).toContain(tid);
+    await expect(page.locator(`[data-tile="${tid.slice(2)}"]`)).toHaveCount(0);
+    // «Move …» opens the window
+    const other = page.locator('[data-tile]').first();
+    await other.scrollIntoViewIfNeeded();
+    await other.click({ button: 'right' });
+    await expect(menu).toBeVisible();
+    await menu.locator('[data-menu="move"]').click();
+    await expect(page.locator('dialog[data-heute-liste]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('short menu: a long press on a part opens it (touch hold)', async ({ page, context }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the hold is the same code on every width; the right click is tested above');
+    const errors = await start(page, context, info);
+    await page.goto('./#/');
+    await page.locator('main').waitFor();
+    const dlg = await open(page);
+    const first = (await ids(dlg))[0];
+    await dlg.locator(`[data-hl-row="${first}"] [data-hl-down]`).click();
+    await expect.poll(() => stored(page)).not.toBe(null);
+    await dlg.getByRole('button', { name: T('Done') }).click();
+    const tile = page.locator('[data-tile]').first();
+    await tile.scrollIntoViewIfNeeded();
+    const box = await tile.boundingBox();
+    await page.mouse.move(box.x + 12, box.y + 12);
+    await page.mouse.down();
+    await expect(page.locator('dialog.ma-sheet')).toBeVisible({ timeout: 4000 });
+    await page.mouse.up();
+    expect(errors).toEqual([]);
+  });
 });

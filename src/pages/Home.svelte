@@ -7,6 +7,7 @@
   import Teile from '../lib/home/heute/Teile.svelte';
   import { BLOCK_LIST } from '../lib/home/heute/Bausteine.svelte';
   import HeuteListe from '../lib/home/HeuteListe.svelte';
+  import TeilMenu from '../lib/home/heute/TeilMenu.svelte';
   import { ORDER_KEY, isCustom, normOrder, orderRecord, arrange, startOrder, moveStep, moveEdge, hidePart, showPart, isTileId, nameOf as partName } from '../lib/home/order.js';
   import { defaultParts, infoOf } from '../lib/home/teile.js';
   import { setHeute } from '../lib/home/heute/kontext.js';
@@ -1053,6 +1054,7 @@
   const ordSize = (id, size) => saveWall(resizeTile(wall, partName(id), size));
   const listTiles = $derived(hideTiles(wall, [...hiddenTiles, ...quiet]));
   let arrangeOpen = $state(false);
+  let menuId = $state(null); // the part whose short menu is open (a right click or a long press on a part, TeilMenu)
   const ordWrite = (cfg) => {
     const rec = orderRecord(cfg);
     ordPending = { cfg: rec };
@@ -1304,7 +1306,7 @@
     <!-- what is due today never hides (rule 11), also with a calendar and nothing else: without the body tile it stands here -->
     {#if !emptyTiles.some((x) => x.id === 'body')}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={careInJetzt ? 0 : due.points} sp={spDue} />{/if}
     <p class="muted emptywall" data-empty-wall>{t('Everything else (body, up now, weather) shows up as soon as you have data.')} <button type="button" class="linkq" onclick={() => (wallAnyway = true)}>{t('Show everything now')}</button></p>
-  {:else if custom}<Teile ids={arr.shown} tiles={listTiles} body={tileS} onedit={() => (arrangeOpen = true)} />
+  {:else if custom}<Teile ids={arr.shown} tiles={listTiles} body={tileS} onmenu={(id) => (menuId = id)} />
   {:else if ready}<Wall tiles={wallTiles} body={tileS} sections={secOn} areas={areasCfg} onedit={() => (arrangeOpen = true)} onadd={() => (catalogOpen = true)} />
   {:else}<Skeleton kind="home" rows={2} />{/if}
   <Bausteine slot="nach-wand" />
@@ -1333,6 +1335,7 @@
 {#if medOpen && medSt}<MedStartSheet st={medSt} {today} onclose={() => (medOpen = false)} />{/if}
 {#if rowsOpen}<RowsSheet {today} cfg={S[ROWS_KEY] ?? null} onclose={() => (rowsOpen = false)} />{/if}
 {#if habitsOpen}<HabitsSheet {today} cfg={S[HABITS_KEY] ?? null} onclose={() => (habitsOpen = false)} />{/if}
+{#if menuId && arr.shown.includes(menuId)}<TeilMenu part={partRow(menuId)} first={arr.shown[0] === menuId} last={arr.shown.at(-1) === menuId} onup={(id) => ordMove(id, -1)} ondown={(id) => ordMove(id, 1)} ontop={(id) => ordEdge(id, 'top')} onhide={ordHide} onmore={() => (arrangeOpen = true)} onclose={() => (menuId = null)} />{/if}
 {#if arrangeOpen}<HeuteListe shown={arr.shown.map(partRow)} hidden={arr.hidden.map(partRow)} custom={!!ordCfg} onmove={ordMove} onedge={ordEdge} onhide={ordHide} onshow={ordShow} onreset={ordReset} onsize={ordSize} onadd={() => ((arrangeOpen = false), (catalogOpen = true))} userName={S.userName ?? ''} onname={(n) => db.settings.put({ key: 'userName', value: n })} showHabits={timeWall.some((x) => x.id === 'meditation')} onhabits={() => ((arrangeOpen = false), (habitsOpen = true))} onrows={() => ((arrangeOpen = false), (rowsOpen = true))} areasCfg={areasCfg} areaTiles={secOn && !ordCfg ? timeWall : null} onclose={() => (arrangeOpen = false)} />{/if}
 {#if catalogOpen}<TileCatalog on={onWall} hidden={hiddenTiles} ontoggle={toggleTile} onclose={() => (catalogOpen = false)} />{/if}
 <dialog data-backdrop="own" class="sheet wear" bind:this={wearDlg} use:backClose onclose={() => (wearOpen = false)} onclick={(e) => e.target === wearDlg && (wearOpen = false)} aria-label={t('What do I wear?')}>

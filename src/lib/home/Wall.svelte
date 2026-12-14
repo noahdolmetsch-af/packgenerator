@@ -4,7 +4,7 @@
    * computer and 4 on a phone; a tile takes 1 (small), 2 (wide), a large block or a whole row.
    * The last field is always «+» (Add a tile).
    *
-   * A long press on a tile opens the window «Arrange Today» (onedit(); the old customise mode with its handles and sizes is gone, Noah 14.12.2026 «1-5a»).
+   * A long press on a tile opens the window «Arrange Today» (onedit(id); with `menu` a right click does too, and Heute with its own order answers with the short menu of the part, heute/TeilMenu.svelte; the old customise mode with its handles and sizes is gone, Noah 14.12.2026 «1-5a»).
    *
    * tiles: [{ id, size }]; body: snippet (tile) → the tile's content; onedit(); onadd.
    * A tile may hold another one (Im Flow + Balance, 0.155.0): its inner `data-tile` is the one a long press picks.
@@ -26,7 +26,7 @@
 
   // `noAdd` and `run` (Noah 14.12.2026 «1-5a», own order of Heute): Teile.svelte draws one wall for every run of tiles between two blocks; only the list «Heute anpassen» adds tiles
   // there (no «Add a tile» line under each run), and a card that would leave the rest of its row empty stretches to the end of it, as inside an area
-  let { tiles = [], body, sections = true, areas = null, onedit, onadd, noAdd = false, run = false } = $props();
+  let { tiles = [], body, sections = true, areas = null, onedit, onadd, noAdd = false, run = false, menu = false } = $props();
 
   // Aufklappen: the areas folded on this phone (all open at the start)
   /** The areas under «More» (Heute aufräumen, 23.11.2026): closed until the person opens them; the device remembers it. */
@@ -55,7 +55,7 @@
   let holdTimer = null;
   let hold = null;
   let swallow = 0;
-  function holdDown(e) {
+  function holdDown(e, id) {
     if (e.button) return;
     hold = { x: e.clientX, y: e.clientY };
     clearTimeout(holdTimer);
@@ -67,7 +67,7 @@
       } catch {
         /* no vibration */
       }
-      onedit?.();
+      onedit?.(id);
     }, 500);
   }
   function holdMove(e) {
@@ -84,7 +84,7 @@
 </script>
 
 {#snippet tileEl(x, cls = '', fill = undefined, i = 0, fill4 = undefined)}
-  <div class="ti {x.size} {cls}" style:--fill={fill} style:--fill4={fill4} style:--i={i} data-tile={x.id} data-size={x.size} role="listitem" onpointerdowncapture={(e) => holdDown(e)} onpointermovecapture={holdMove} onpointerupcapture={holdStop} onpointercancelcapture={holdStop} onclickcapture={holdClick}>
+  <div class="ti {x.size} {cls}" style:--fill={fill} style:--fill4={fill4} style:--i={i} data-tile={x.id} data-size={x.size} role="listitem" onpointerdowncapture={(e) => holdDown(e, x.id)} oncontextmenu={menu ? (e) => (e.preventDefault(), onedit?.(x.id)) : undefined} onpointermovecapture={holdMove} onpointerupcapture={holdStop} onpointercancelcapture={holdStop} onclickcapture={holdClick}>
     <!-- «Heute lädt nicht» (19.10.2026): an error in one tile stays in that tile; the rest of Heute works -->
     <div class="body"><svelte:boundary onerror={(e) => console.error(`Tile ${x.id}:`, e)}>{@render body(x)}{#snippet failed(_, reset)}<p class="tile-err" data-tile-error={x.id}>{t('This tile could not load.')} <button type="button" class="link" onclick={reset}>{t('Try again')}</button></p>{/snippet}</svelte:boundary></div>
   </div>
