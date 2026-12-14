@@ -56,6 +56,19 @@ test.describe('Ich › Träume, Wunschliste, Ideen', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the same dream twice shows as one row and counts once', async ({ page, context }) => {
+    const errors = await start(page, context);
+    const twice = 'test_data_gtp_ Über dem Nebelmeer: auf einen Hügel fahren';
+    await put(page, 'settings', { key: 'dreams', value: { dreams: [{ id: 'a', title: twice, kind: 'other', days: 2, at: '2026-10-01' }, { id: 'b', title: twice, kind: 'other', days: 2, at: '2026-10-02' }] } });
+    await page.goto('./#/me/ideen');
+    await page.reload();
+    await ready(page);
+    const dreams = page.locator('[data-wuensche="dreams"]');
+    await expect(dreams.locator('[data-wuensche-row]')).toHaveCount(1);
+    await expect(dreams).toContainText(twice);
+    expect(errors).toEqual([]);
+  });
+
   test('empty words say what they are for and offer the next step', async ({ page, context }) => {
     const errors = await start(page, context);
     await page.goto('./#/me/ideen');

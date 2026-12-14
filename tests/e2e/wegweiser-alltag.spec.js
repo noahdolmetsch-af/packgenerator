@@ -20,7 +20,8 @@ test('Alltag: each place shows Fits here, a tap opens the tool', async ({ page, 
   for (const [hash, place] of [['#/inbox', 'inbox'], ['#/me/docs', 'docs'], ['#/week', 'woche'], ['#/me/push', 'push']]) {
     await page.goto('./' + hash);
     const row = page.locator(`[data-passt-hier="${place}"]`);
-    await expect(row, place).toContainText(T('Fits here'));
+    // «Werkzeuge hier» (Noah «2b» 13.12.2026): the row of a place that holds only tools (the Inbox) says so
+    await expect(row, place).toContainText(T(place === 'inbox' ? 'Tools here' : 'Fits here'));
     await expect(row.locator('[data-passt-item]')).toHaveCount(count(place));
     expect(await noScroll(page), place).toBe(0);
   }

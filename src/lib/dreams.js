@@ -53,6 +53,10 @@ export function seasonText(months = [], name = (m) => String(m)) {
     .join(', ');
 }
 
+/** The words of a title for comparing: no case, one blank. Two dreams with the same words are the same dream (an idea tapped twice). */
+export const wordsKey = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const sameWords = (a, b) => !!wordsKey(a) && wordsKey(a) === wordsKey(b);
+
 /** The store made safe: { dreams: [], kinds: [] } (kinds: yours, else the Standard ones). */
 export function storeOf(value) {
   const v = value && typeof value === 'object' && !Array.isArray(value) ? value : { dreams: Array.isArray(value) ? value : [] };

@@ -2,7 +2,7 @@
 // «Routenbuch» as a book (Noah 13.12.2026): the check of the file and the calculation of the next stops from a kilometre.
 import { describe, it, expect } from 'vitest';
 import { inventedBook } from './e2e/routenbuch-buch-fixture.js';
-import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap, climbsOf } from '../src/lib/routenbuch/book.js';
+import { bookOf, eleAt, gainAt, statusOf, stopsOf, ahead, nextClimb, comfortAhead, stationsNear, warnOf, hoursOf, refillAt, gapsOf, nextGap, climbsOf, callsOf, keyStops } from '../src/lib/routenbuch/book.js';
 
 const book = bookOf(inventedBook());
 
@@ -154,5 +154,29 @@ describe('climbs', () => {
     const raw = inventedBook();
     raw.pois = raw.pois.filter((p) => p.kind !== 'food' || p.km > 50);
     expect(climbsOf(bookOf(raw)).find((x) => x.k0 === 8).before).toBeNull();
+  });
+});
+
+describe('calls', () => {
+  it('lists the marked calls by kilometre', () => {
+    const c = callsOf(book);
+    expect(c).toHaveLength(2);
+    expect(c[0].km).toBeLessThan(c[1].km);
+    expect(c[0].call).toContain('Nachtziel');
+  });
+  it('lists key stops in route order with a reason each, top hotels included', () => {
+    const k = keyStops(book);
+    expect(k.length).toBeGreaterThan(0);
+    expect(k.map((r) => r.km)).toEqual([...k.map((r) => r.km)].sort((a, b) => a - b));
+    expect(k.every((r) => ['after', 'before', 'own', 'few', 'sub', 'top'].includes(r.why.k))).toBe(true);
+    expect(k.some((r) => r.why.k === 'top')).toBe(true);
+    expect(new Set(k.map((r) => r.id)).size).toBe(k.length);
+  });
+  it('marks a stop with 15 km or more without food after it', () => {
+    const raw = inventedBook();
+    raw.pois = raw.pois.filter((p) => p.kind === 'food' && p.sub === 'Bäckerei').slice(0, 2).map((p, i) => ({ ...p, km: i ? 100 : 10 }));
+    const k = keyStops(bookOf(raw));
+    expect(k[0].why).toMatchObject({ k: 'after' });
+    expect(k[0].why.n).toBe(90);
   });
 });

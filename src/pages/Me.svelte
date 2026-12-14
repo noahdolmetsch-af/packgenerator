@@ -425,16 +425,11 @@
       <!-- «Weitere Orte» (Noah «2b» 13.12.2026, kompletter Navigationstest, Vorschlag 7): the places without a tab, open, the same list as in the menu of a phone (src/lib/nav/menumore.js) -->
       <section class="ich-sec" aria-labelledby="me-places-h" data-me-places>
         <div class="ich-h"><div><h2 id="me-places-h">{t('Other places|list')}</h2></div></div>
-        <ul class="card ich-list">
+        <!-- one row of chips, not ten rows: Ich stays short (tests/e2e/ich-aufraeumen.spec.js counts at most 20 rows) and every place is still visible -->
+        <ul class="orte card" data-orte>
           {#each ICH_ORTE as m (m.key)}
             {@const Icon = ORT_ICONS[m.icon] ?? Star}
-            <li>
-              <a class="ich-row" href={m.href} data-me-row={m.key} data-row={m.key === 'next' ? 'next' : undefined}>
-                <span class="ich-ib"><Icon size={20} aria-hidden="true" /></span>
-                <span class="ich-m"><b>{t(m.label)}</b><small>{t(m.sub)}</small></span>
-                <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-              </a>
-            </li>
+            <li><a class="ort" href={m.href} data-me-row={m.key} data-row={m.key === 'next' ? 'next' : undefined} title={t(m.sub)}><Icon size={16} aria-hidden="true" />{t(m.label)}</a></li>
           {/each}
         </ul>
       </section>
@@ -623,5 +618,34 @@
     .lang > :global(.seg) {
       flex-basis: 100%;
     }
+  }
+  /* «Weitere Orte» (Noah «2b» 13.12.2026): the places as chips; the tap area stays var(--tap) */
+  .orte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    list-style: none;
+  }
+  .ort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--tap);
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 var(--fs-small) var(--font-body);
+    text-decoration: none;
+  }
+  .ort:hover {
+    border-color: var(--line-strong);
+  }
+  .ort:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
 </style>
