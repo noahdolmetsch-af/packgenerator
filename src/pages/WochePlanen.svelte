@@ -14,6 +14,7 @@
   import PlanSheet from '../lib/ui/PlanSheet.svelte';
   import Entry from '../lib/woche/Entry.svelte';
   import WeekLine from '../lib/woche/WeekLine.svelte';
+  import MeinMix from '../lib/woche/MeinMix.svelte';
   import { weekQuery, putWeek } from '../lib/woche/load.js';
   import { titleOf, subOf, dayName, shortDate, hours, hintText, lastWeekLine } from '../lib/woche/words.js';
   import { ITEMS_KEY, NO_KEY, PLANNED_KEY, buildWeek, cleanItem, pruneItems, skipFor, planMonday, daysOf, awayOn, takeSuggestion } from '../lib/woche.js';
@@ -32,6 +33,7 @@
   import { TP_KEY, prefsOf as tpPrefs, takeOffers, declineOffers } from '../lib/trainingpeaks.js';
   import { addLetGo, LETGO_KEY } from '../lib/training/verpasst.js';
   import { proposeWeek, loadOf } from '../lib/training/tpauswahl.js';
+  import { MIX_KEY, mixOf, sumGroups, groupOfSession } from '../lib/training/mix.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn } from '../lib/i18n.svelte.js';
@@ -124,6 +126,10 @@
   /* «Von TrainingPeaks» (Noah 13.12.2026 «1-5a»): the feed only OFFERS workouts; each week you choose. The app ticks what fits the week (training/tpauswahl.js: hard days,
      hours, bike share), you tick or change, one tap takes the ticked ones into the plan. */
   const tpq = liveQuery(() => db.settings.get(TP_KEY).then((r) => tpPrefs(r?.value)));
+  /* «Mein Mix» (Noah 13.12.2026 «1-5a»): the limits are the person's own (training/mix.js); the proposal below respects the bike limit */
+  const mixq = liveQuery(() => db.settings.get(MIX_KEY).then((r) => r?.value ?? null));
+  const mix = $derived(mixOf($mixq ?? null));
+  const saveMix = (next) => (next ? db.settings.put({ key: MIX_KEY, value: next }) : db.settings.delete(MIX_KEY));
   const tpRec = $derived($tpq ?? null);
   const offers = $derived((tpRec?.pick ? tpRec.offers : []).filter((o) => inWeek(o) && o.day >= today));
   const ownUnits = $derived([
@@ -131,7 +137,7 @@
     ...(week?.days ?? []).flatMap((d) => d.entries.filter((e) => e.kind === 'sport' && !e.sid && e.mins).map((e) => ({ d: week7.indexOf(d.day), load: loadOf({ name: titleOf(e) }), mins: e.mins }))),
   ]);
   const tpProposal = $derived(
-    offers.length && week ? proposeWeek({ offers, own: ownUnits, goalMins: week.sums.goalMins, monday, today, freeDays: week7.map((d, i) => (pausedOn(d) ? i : -1)).filter((i) => i >= 0) }) : null,
+    offers.length && week ? proposeWeek({ offers, own: ownUnits, goalMins: week.sums.goalMins, bikeShare: mix.bikeMax / 100, monday, today, freeDays: week7.map((d, i) => (pausedOn(d) ? i : -1)).filter((i) => i >= 0) }) : null,
   );
   let ticks = $state({}); // id → true/false: what you ticked yourself (else the app's proposal)
   let ov = $state({}); // id → { day, time, mins }: what you changed in the window
@@ -144,6 +150,13 @@
     }),
   );
   const tpOn = $derived(tpRows.filter((r) => r.on));
+  /* the week's minutes by kind of sport: the shared week numbers, plus the ticked workouts that are not in the plan yet */
+  const mixSum = $derived(
+    sumGroups([
+      ...(wkPlan?.groups ? Object.entries(wkPlan.groups.mins).map(([group, mins]) => ({ group, mins })) : sessions.map((x) => ({ group: groupOfSession(x), mins: x.mins }))),
+      ...tpOn.map((r) => ({ group: groupOfSession(r.o), mins: r.mins })),
+    ]),
+  );
   const tpWhy = (r) => {
     const w = { moved: 'Moved to another day', shortened: 'Shortened to fit your week', hard: 'Your hard days are full, other sports count too', over: 'Over your hours for the week', bike: 'More bike than you want this week', room: 'No day has room', optional: 'TrainingPeaks calls it optional' };
     const list = (ov[r.o.id] ? [] : r.it.why).map((c) => t(w[c])).filter(Boolean);
@@ -305,6 +318,7 @@
     </p>
 
     <WeekLine planned={plannedMins} usual={usual.mins} goal={week.sums.goalMins} />
+    <MeinMix sum={mixSum} {mix} onset={saveMix} />
 
     {#if tpRows.length}
       <section class="card wc tp" aria-label={t('From TrainingPeaks')} data-plan-tp>
