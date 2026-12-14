@@ -64,9 +64,9 @@ test('Was mir gut tut: die Minuten der Challenge sind die Zeit draussen, nicht d
   await viaTab(page, 'analysis', '#/me/wohl');
   const zone = page.locator('[data-wohl-comfort]');
   // nach den Minuten: «über 90 Min» (120) trägt die guten Tage, «bis 30 Min» (10) die anderen; die Stufe «30–90» der Antwort kommt nicht vor
-  await expect(zone).toContainText('Zeit draussen: über 90 Min');
+  await expect(zone).toContainText('Zeit draussen: über 90 min');
   await zone.locator('summary').first().click();
-  await expect(zone).toContainText('bis 30 Min');
-  await expect(zone).not.toContainText('30–90 Min:');
+  await expect(zone).toContainText('bis 30 min');
+  await expect(zone).not.toContainText('30–90 min:');
   expect(errors).toEqual([]);
 });

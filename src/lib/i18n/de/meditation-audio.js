@@ -9,7 +9,7 @@ export default {
   'Audio': 'Audio',
   'Rename audio': 'Audio umbenennen',
   'No own audio yet. A file from your phone plays here, also offline.': 'Noch kein eigenes Audio. Eine Datei von deinem Handy spielt hier, auch ohne Internet.',
-  'Start with audio · {n} min': 'Mit Audio starten · {n} Min.',
+  'Start with audio · {n} min': 'Mit Audio starten · {n} min',
   'Stop the audio': 'Audio stoppen',
   'Go on': 'Weiter',
   'Playing: {name}': 'Es spielt: {name}',

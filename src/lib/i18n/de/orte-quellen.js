@@ -39,7 +39,7 @@ export default {
   // own radius
   'Own|radius': 'Eigener',
   'Own radius in km, {min} to {max}|poi': 'Eigener Umkreis in km, {min} bis {max}',
-  'Type a radius from {min} to {max} km, e.g. 15 or 7.5.|poi': 'Gib einen Umkreis von {min} bis {max} km ein, z. B. 15 oder 7,5.',
+  'Type a radius from {min} to {max} km, e.g. 15 or 7.5.|poi': 'Gib einen Umkreis von {min} bis {max} km ein, z. B. 15 oder 7.5.',
 
   // change the kinds
   'Change the kinds|poi': 'Arten ändern',

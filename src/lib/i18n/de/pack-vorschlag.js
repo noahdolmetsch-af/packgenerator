@@ -31,7 +31,7 @@ export default {
   'Next: pack step by step.': 'Als Nächstes: Schritt für Schritt packen.',
   'Open the packing list': 'Packliste öffnen',
   'Needs a trip with a packing list.': 'Braucht eine Tour mit Packliste.',
-  'Example: 46 pieces, 7.9 kg; «You are missing: warm gloves for 3°»; «Like last time?» shows the autumn round and what differs.': 'Beispiel: 46 Teile, 7,9 kg; «Das fehlt dir: warme Handschuhe für 3°»; «Wie letztes Mal?» zeigt die Herbstrunde und was anders ist.',
+  'Example: 46 pieces, 7.9 kg; «You are missing: warm gloves for 3°»; «Like last time?» shows the autumn round and what differs.': 'Beispiel: 46 Teile, 7.9 kg; «Das fehlt dir: warme Handschuhe für 3°»; «Wie letztes Mal?» zeigt die Herbstrunde und was anders ist.',
   'In «New trip» tap «Suggestion in a minute», or open Trips › Your suggestion.': 'In «Neue Tour» «Vorschlag in einer Minute» antippen oder Touren › Dein Vorschlag öffnen.',
   'Look at the steps with their weight; tap «Change» to go to that step of the packing list.': 'Die Schritte mit ihrem Gewicht ansehen; «Ändern» führt zu diesem Schritt der Packliste.',
   'Take a left-out piece along again, or compare with the last trip like this one.': 'Ein weggelassenes Teil wieder mitnehmen oder mit der letzten ähnlichen Tour vergleichen.',

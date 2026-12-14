@@ -328,8 +328,8 @@
   // v0.119.0 «Schnellstart» (mockups Q1, Q2a): one click makes the trip and Noah stays on Today; the
   // green card says what was made, «Open» goes to it, «Undo» deletes it again.
   let made = $state(null); // { id, title, line }
-  // the hours as in the approved mockup («2,5 Std.»; de-CH would write 2.5)
-  const hrs = (n) => (lang.v === 'de' ? String(n).replace('.', ',') : num(n));
+  // the hours with a decimal point («2.5 h», Noah «a» 14.12.2026: point everywhere, times «h» and «min»)
+  const hrs = (n) => num(n);
   let quickBusy = false;
   async function startQuick() {
     if (quickBusy) return;

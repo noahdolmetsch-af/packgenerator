@@ -75,7 +75,7 @@ export default {
   'only from 28 °C': 'nur ab 28 °C',
   'Föhn today: warm, dry wind from the south. Against the wind the way home can take longer than the way out.': 'Heute Föhn: warmer, trockener Wind aus Süden. Gegen den Wind dauert der Heimweg oft länger als der Hinweg.',
   'only on a föhn day': 'nur an einem Föhntag',
-  'Finland has about 3 million saunas for about 5.5 million people.': 'In Finnland gibt es rund 3 Millionen Saunen bei etwa 5,5 Millionen Menschen.',
+  'Finland has about 3 million saunas for about 5.5 million people.': 'In Finnland gibt es rund 3 Millionen Saunen bei etwa 5.5 Millionen Menschen.',
   'only on a day with sauna': 'nur an einem Tag mit Sauna',
   'Below 5 °C fingers and toes get cold first. Gloves and overshoes make the ride much nicer.': 'Unter 5 °C werden Finger und Zehen zuerst kalt. Handschuhe und Überschuhe machen die Fahrt viel angenehmer.',
   'only below 5 °C': 'nur unter 5 °C',

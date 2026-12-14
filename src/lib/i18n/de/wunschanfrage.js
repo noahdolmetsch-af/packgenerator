@@ -1,7 +1,7 @@
 // «Wunschzeit-Anfrage» (Noah 08.11.2026 «1c», «1a 2a»): the booking page without fixed times
 export default {
   'Wish time, I answer': 'Wunschzeit, ich antworte',
-  'wish times, you answer within 24 h': 'Wunschzeiten, du antwortest innert 24 Std.',
+  'wish times, you answer within 24 h': 'Wunschzeiten, du antwortest innert 24 h',
   'New wish request: {name} · {title}': 'Neue Wunschanfrage: {name} · {title}',
   '{n} new wish requests: {title}': '{n} neue Wunschanfragen: {title}',
   'Wish requests': 'Wunschanfragen',

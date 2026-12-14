@@ -21,7 +21,7 @@ export default {
   'Open the debrief of a tour (Trips › Look back).': 'Öffne den Rückblick einer Tour (Touren › Rückblick).',
   'Under «What made it good?» tap a number from 1 to 5 for the scales you want to answer.': 'Tipp unter «Was hat es gut gemacht?» bei den Skalen, die du beantworten willst, eine Zahl von 1 bis 5.',
   'Open Trips › Look back › What made it good?: the means and every tour. A second tap on a number takes it away.': 'Öffne Touren › Rückblick › Was hat es gut gemacht?: die Mittelwerte und jede Tour. Ein zweiter Tipp auf eine Zahl nimmt sie weg.',
-  'Example: riding fun 4, nature 5, flow 3 → after three tours «Nature was highest on average (4.7 of 5)».': 'Beispiel: Fahrspass 4, Natur 5, Flow 3 → nach drei Touren «Natur war im Schnitt am höchsten (4,7 von 5)».',
+  'Example: riding fun 4, nature 5, flow 3 → after three tours «Nature was highest on average (4.7 of 5)».': 'Beispiel: Fahrspass 4, Natur 5, Flow 3 → nach drei Touren «Natur war im Schnitt am höchsten (4.7 von 5)».',
   'Your answers over all tours': 'Deine Antworten über alle Touren',
   'Fun, nature, flow and company of your tours': 'Spass, Natur, Flow und Gesellschaft deiner Touren',
   'Nothing answered yet. In a debrief, tap a number under «What made it good?», and it shows up here.': 'Noch nichts beantwortet. Tipp im Rückblick eine Zahl unter «Was hat es gut gemacht?», dann erscheint es hier.',

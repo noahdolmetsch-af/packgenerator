@@ -63,7 +63,7 @@ test('Early riser and Zone 2 week count this week from the start times and the p
   await box.locator('[data-woche-idea="zone2"] input').fill('90');
   await box.locator('[data-woche-start="zone2"]').click();
   const zone = box.locator('[data-woche-card="zone2"]');
-  await expect(zone.locator('[data-woche-now]')).toContainText('100 von 90 Min in Zone 2 diese Woche', { timeout: 30000 });
+  await expect(zone.locator('[data-woche-now]')).toContainText('100 von 90 min in Zone 2 diese Woche', { timeout: 30000 });
   await expect(zone).toContainText('Diese Woche ist geschafft.');
   await expect(zone.locator('[data-woche-weeks]')).toContainText('Geschaffte Wochen: 1 von 1');
   if (SHOTS) {

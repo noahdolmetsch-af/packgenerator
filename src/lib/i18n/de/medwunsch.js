@@ -14,8 +14,8 @@ export default {
   'Then you start it next time with one tap.': 'Dann startest du sie nächstes Mal mit einem Tipp.',
   'Suggested from kind, duration and sounds. You can change it.': 'Vorschlag aus Art, Dauer und Klängen. Du kannst ihn ändern.',
   'not now': 'nicht jetzt',
-  'Start · {n} min': 'Starten · {n} Min',
-  'every {n} min': 'alle {n} Min',
+  'Start · {n} min': 'Starten · {n} min',
+  'every {n} min': 'alle {n} min',
   'sounds at random': 'Klänge zufällig',
   '{n} own sounds': '{n} eigene Klänge',
   // G, H: the four clocks of a running session

@@ -87,7 +87,7 @@ export default {
   // Wear and parts
   'When does the chain need replacing?': 'Wann muss die Kette ersetzt werden?',
   'Measure it with a chain checker. At about 0.5 % stretch a new chain is due. Wait much longer and the cassette and chainrings have to go too.':
-    'Miss sie mit einer Kettenlehre. Bei etwa 0,5 % Längung ist eine neue Kette fällig. Wartest du viel länger, müssen Kassette und Kettenblätter auch weg.',
+    'Miss sie mit einer Kettenlehre. Bei etwa 0.5 % Längung ist eine neue Kette fällig. Wartest du viel länger, müssen Kassette und Kettenblätter auch weg.',
   'A new chain costs a pizza. A new drivetrain costs a weekend away.': 'Eine neue Kette kostet eine Pizza. Ein neuer Antrieb ein Wochenende weg.',
   'How do I know the brake pads are worn?': 'Woran sehe ich, dass die Bremsbeläge runter sind?',
   'Look into the caliper: with less than about 1 mm of pad left (without the backing plate), replace them. A scraping metal sound means it is already late: check the rotor too.':
@@ -99,7 +99,7 @@ export default {
   'Threads showing is not vintage. It is a risk.': 'Sichtbare Fäden sind nicht Vintage. Sondern ein Risiko.',
   'Do brake rotors wear out?': 'Nutzen sich Bremsscheiben ab?',
   'Yes. The minimum thickness is printed on the rotor, often about 1.5 mm. Measure with a calliper; below it, replace the rotor.':
-    'Ja. Die Mindestdicke steht auf der Scheibe, oft etwa 1,5 mm. Mit der Schieblehre messen; darunter die Scheibe ersetzen.',
+    'Ja. Die Mindestdicke steht auf der Scheibe, oft etwa 1.5 mm. Mit der Schieblehre messen; darunter die Scheibe ersetzen.',
   'Rotors are thin-skinned. Literally.': 'Bremsscheiben sind dünnhäutig. Wörtlich.',
   'How often should the bike go to the bike shop?': 'Wie oft soll das Velo in die Werkstatt?',
   'A full service once a year, more often if you ride a lot or in bad weather. Suspension forks and shocks have their own intervals in the manual. The app reminds you by km, hours or days.':

@@ -21,7 +21,7 @@ export default {
   'Climb|buch': 'Anstieg',
   'Next climb: none any more.|buch': 'Nächster Anstieg: keiner mehr.',
   'I arrive:|buch': 'Ich komme an:',
-  'also show places further off the route (detour up to 2.5 km food, 1.5 km water, 4 km hotels)|buch': 'auch Orte weiter abseits zeigen (Umweg bis 2,5 km Essen, 1,5 km Wasser, 4 km Hotels)',
+  'also show places further off the route (detour up to 2.5 km food, 1.5 km water, 4 km hotels)|buch': 'auch Orte weiter abseits zeigen (Umweg bis 2.5 km Essen, 1.5 km Wasser, 4 km Hotels)',
   'Food and shopping: next 5|buch': 'Essen und Einkaufen: die nächsten 5',
   'only places that are not surely closed then|buch': 'nur Orte, die dann nicht sicher zu sind',
   'food stop|buch': 'Essensstopp',

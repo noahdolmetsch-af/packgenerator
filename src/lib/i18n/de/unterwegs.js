@@ -90,7 +90,7 @@ export default {
   '{need} needed · {have} packed': '{need} nötig · {have} gepackt',
   'Food with «one per N hours» in the packing list is counted here.': 'Essen mit «eins pro N Stunden» auf der Packliste wird hier gezählt.',
   'Hot (from {c} °C): {l} L more per hour': 'Heiss (ab {c} °C): {l} L mehr pro Stunde',
-  'A guide, not a rule: 0.5 L and about 250 kcal per riding hour. Your body knows best.': 'Ein Richtwert, keine Regel: 0,5 L und etwa 250 kcal pro Fahrstunde. Dein Körper weiss es am besten.',
+  'A guide, not a rule: 0.5 L and about 250 kcal per riding hour. Your body knows best.': 'Ein Richtwert, keine Regel: 0.5 L und etwa 250 kcal pro Fahrstunde. Dein Körper weiss es am besten.',
   // Bereit für heute? + Hör-Tipp
   'Ready for today?': 'Bereit für heute?',
   'Ready for the tour?': 'Bereit für die Tour?',
@@ -304,7 +304,7 @@ export default {
   'Eat reminder is off for this tour.': 'Ess-Erinnerung ist für diese Tour aus.',
   'Own|eat': 'Eigene',
   'Minutes between reminders': 'Minuten zwischen den Erinnerungen',
-  'min|eat': 'Min',
+  'min|eat': 'min',
   '{min} to {max} minutes': '{min} bis {max} Minuten',
   'Show the eat reminder on the way': 'Ess-Erinnerung unterwegs zeigen',
   'It only starts when you tap «Start eat reminder» on the way.': 'Sie startet erst, wenn du unterwegs auf «Ess-Erinnerung starten» tippst.',
