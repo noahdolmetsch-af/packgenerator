@@ -15,6 +15,8 @@
   import '../bikes/velo-dlg.css';
 
   let { info, id = '' } = $props();
+  // each dot has its own sheet: its heading needs its own id (several dots on one page)
+  const uid = $props.id();
 
   let dialog = $state();
   // the sheet lives under <body>, not inside the tile: a tile's own headings and links stay the tile's
@@ -48,10 +50,10 @@
   <button type="button" class="idot" aria-label={t('Where does this come from?')} onclick={open} data-info-open={id || info.fid || info.name}>
     <Info size={16} aria-hidden="true" />
   </button>
-  <dialog class="sheet vdlg from-below idlg" bind:this={dialog} use:toBody use:backClose aria-labelledby="idlg-h" data-info-sheet>
+  <dialog class="sheet vdlg from-below idlg" bind:this={dialog} use:toBody use:backClose aria-labelledby="{uid}-h" data-info-sheet>
     <div class="vd-head">
       <div class="vd-t">
-        <h2 id="idlg-h">{name}</h2>
+        <h2 id="{uid}-h">{name}</h2>
         <p class="vd-sub">{t('Where does this come from?')}</p>
       </div>
       <button type="button" class="vd-x" aria-label={t('Close')} onclick={close}><X size={20} aria-hidden="true" /></button>

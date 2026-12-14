@@ -624,7 +624,8 @@
   }
   .wx.wet,
   .wx.wet :global(svg) {
-    color: var(--l3);
+    /* a touch darker than the level colour: the small text reached 4.1 : 1, now above 4.5 : 1 (Testrunde 14.12.2026) */
+    color: color-mix(in srgb, var(--l3) 82%, var(--ink));
   }
   .bk {
     white-space: nowrap;
