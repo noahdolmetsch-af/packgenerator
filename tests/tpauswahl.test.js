@@ -3,7 +3,7 @@
 // Everything is made up: a week like Noah's in shape (tennis, hockey, a bike-only feed), no real data.
 import { describe, it, expect } from 'vitest';
 import { proposeWeek, loadOf, HARD_MAX } from '../src/lib/training/tpauswahl.js';
-import { mergeFeed, prefsOf, takeOffers, declineOffers, importIcs, TP_KEY } from '../src/lib/trainingpeaks.js';
+import { mergeFeed, prefsOf, takeOffers, declineOffers, importIcs, TP_KEY, TP_CHOICE_KEY, readChoice, clearChoice, choiceOf } from '../src/lib/trainingpeaks.js';
 import { PLAN_KEY } from '../src/lib/training.js';
 
 const MON = '2026-12-14';
@@ -191,5 +191,59 @@ describe('a read of the feed never brings the old way back', () => {
     const db = memDb({ [TP_KEY]: { url: 'https://www.trainingpeaks.com/ical/TESTaaaa11bbbb.ics', pick: false } });
     await read(db);
     expect(ids(db)).toHaveLength(3);
+  });
+});
+
+describe('the offers are the same on every device (Noah 14.12.2026 «ja»)', () => {
+  const ymd = (d) => d.replace(/-/g, '');
+  const ev = (i, n, name) => ['BEGIN:VEVENT', `UID:u${i}@t`, `SUMMARY:${name}`, `DTSTART;VALUE=DATE:${ymd(day(n))}`, 'DESCRIPTION:Planned duration: 1:30', 'END:VEVENT'];
+  const ICS = ['BEGIN:VCALENDAR', 'VERSION:2.0', ...[ev(1, 1, 'Bike K3'), ev(2, 2, 'Bike Endurance'), ev(3, 3, 'Bike Recovery')].flat(), 'END:VCALENDAR'].join('\r\n');
+  const NOW = Date.parse('2026-12-13T11:00:00Z');
+  const LINK = 'https://www.trainingpeaks.com/ical/TESTaaaa11bbbb.ics';
+  const OFFER = (id, n) => ({ id, day: day(n), kind: 'bike', name: `Bike ${id}`, mins: 60, zone: null, src: 'tp' });
+
+  it('a fetch writes the offers into the synced record, which holds no link', async () => {
+    const db = memDb({ [TP_KEY]: { url: LINK, pick: true } });
+    await importIcs(db, ICS, { today: '2026-12-13', now: NOW });
+    const c = db.peek(TP_CHOICE_KEY);
+    expect(choiceOf(c).offers).toHaveLength(3);
+    expect(JSON.stringify(c)).not.toMatch(/trainingpeaks\.com|ical/);
+  });
+  it('a device without the link (the phone) sees the offers and can take and leave out', async () => {
+    const phone = memDb({ [TP_CHOICE_KEY]: { offers: [OFFER('tp2-a', 1), OFFER('tp2-b', 2)], declined: {}, taken: {} }, [PLAN_KEY]: { sessions: [] } });
+    expect((await readChoice(phone)).offers.map((o) => o.id)).toEqual(['tp2-a', 'tp2-b']);
+    expect((await declineOffers(phone, ['tp2-b'])).left).toBe(1);
+    const r = await takeOffers(phone, [{ id: 'tp2-a' }], { today: '2026-12-13' });
+    expect(r.taken).toBe(1);
+    expect(phone.peek(TP_KEY)).toBeUndefined(); // no record with a link is made on the phone
+    const c = choiceOf(phone.peek(TP_CHOICE_KEY));
+    expect(c.offers).toEqual([]);
+    expect(c.declined).toEqual({ 'tp2-b': day(2) });
+    expect(c.taken).toEqual({ 'tp2-a': day(1) });
+    await r.undo();
+    expect((await readChoice(phone)).offers.map((o) => o.id)).toEqual(['tp2-a']);
+  });
+  it('what the phone left out is not offered again at the next fetch of the Mac', async () => {
+    const mac = memDb({ [TP_KEY]: { url: LINK, pick: true }, [TP_CHOICE_KEY]: { offers: [], declined: { 'tp2-zz': day(1) }, taken: {} } });
+    await importIcs(mac, ICS, { today: '2026-12-13', now: NOW });
+    const first = choiceOf(mac.peek(TP_CHOICE_KEY)).offers[0];
+    const phone = memDb({ [TP_CHOICE_KEY]: mac.peek(TP_CHOICE_KEY) });
+    await declineOffers(phone, [first.id]);
+    const macAgain = memDb({ [TP_KEY]: mac.peek(TP_KEY), [TP_CHOICE_KEY]: phone.peek(TP_CHOICE_KEY), [PLAN_KEY]: mac.peek(PLAN_KEY) });
+    await importIcs(macAgain, ICS, { today: '2026-12-13', now: NOW });
+    const ids = choiceOf(macAgain.peek(TP_CHOICE_KEY)).offers.map((o) => o.id);
+    expect(ids).toHaveLength(2);
+    expect(ids).not.toContain(first.id);
+  });
+  it('before the synced record exists the offers of the device record count (nothing is lost on update)', async () => {
+    const db = memDb({ [TP_KEY]: { url: LINK, pick: true, offers: [OFFER('tp2-a', 1)] } });
+    expect((await readChoice(db)).offers.map((o) => o.id)).toEqual(['tp2-a']);
+  });
+  it('switching the choice off takes the offers away everywhere', async () => {
+    const db = memDb({ [TP_CHOICE_KEY]: { offers: [OFFER('tp2-a', 1)], declined: { 'tp2-b': day(2) }, taken: {} } });
+    await clearChoice(db, { all: false });
+    expect(choiceOf(db.peek(TP_CHOICE_KEY))).toMatchObject({ offers: [], declined: { 'tp2-b': day(2) } });
+    await clearChoice(db, { all: true });
+    expect(choiceOf(db.peek(TP_CHOICE_KEY))).toEqual({ offers: [], declined: {}, taken: {} });
   });
 });

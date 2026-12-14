@@ -30,3 +30,14 @@ export async function importBookText(id, text) {
   await saveBook(id, book);
   return { book };
 }
+
+/** The ticks of «Calls» (which places you have called): kept on this device next to the book data, not in the backup, not synced. */
+export const TICK_KEY = 'routenbuch-haken:';
+export const tickQuery = (id) => liveQuery(async () => (await db.meta.get(TICK_KEY + id)) ?? null);
+export async function setTick(id, row, on) {
+  const cur = (await db.meta.get(TICK_KEY + id))?.data ?? {};
+  const next = { ...cur };
+  if (on) next[row] = true;
+  else delete next[row];
+  await db.meta.put({ key: TICK_KEY + id, at: new Date().toISOString(), data: next });
+}

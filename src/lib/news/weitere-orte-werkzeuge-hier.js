@@ -8,7 +8,7 @@ export default {
     { text: '«Tools here» on the trip page, on Setup and on Gear: trip costs, gear ratios, box labels and more, one tap away', go: { href: '#/bikes?tab=rig', where: 'At the end of the Setup page of a bike.' } },
   ],
   small: [{ box: 'nicer', text: '«Try it out», «Clean up test data» and the test leftovers moved to the closed line «Try out and tidy up» under Me' }],
-  test: ['Open Me: below «Help» the list «Other places» is open, with ten rows.', 'On a phone tap «Menu»: the same rows stand under «Other places».', 'Open a trip abroad: at the end of the trip page the row «Tools here» has trip costs, time zones, phrases and currencies.'],
+  test: ['Open Me: below «Help» the list «Other places» is open, with ten places.', 'On a phone tap «Menu»: the same rows stand under «Other places».', 'Open a trip abroad: at the end of the trip page the row «Tools here» has trip costs, time zones, phrases and currencies.'],
   since: [],
   de: {
     'Other places open, tools where you need them': 'Weitere Orte offen, Werkzeuge dort, wo man sie braucht',
@@ -20,7 +20,7 @@ export default {
     '«Tools here» on the trip page, on Setup and on Gear: trip costs, gear ratios, box labels and more, one tap away': '«Werkzeuge hier» auf der Tour-Seite, bei Setup und bei Material: Tour-Kosten, Übersetzung, Kisten-Etiketten und mehr, einen Tipp entfernt',
     'At the end of the Setup page of a bike.': 'Am Ende der Setup-Seite eines Velos.',
     '«Try it out», «Clean up test data» and the test leftovers moved to the closed line «Try out and tidy up» under Me': '«Ausprobieren», «Aufräumen von Testdaten» und die Test-Reste sind in die geschlossene Zeile «Ausprobieren und Aufräumen» unter Ich umgezogen',
-    'Open Me: below «Help» the list «Other places» is open, with ten rows.': 'Öffne Ich: unter «Hilfe» steht die Liste «Weitere Orte» offen, mit zehn Zeilen.',
+    'Open Me: below «Help» the list «Other places» is open, with ten places.': 'Öffne Ich: unter «Hilfe» steht die Liste «Weitere Orte» offen, mit zehn Orten.',
     'On a phone tap «Menu»: the same rows stand under «Other places».': 'Tippe am Handy auf «Menü»: dieselben Zeilen stehen unter «Weitere Orte».',
     'Open a trip abroad: at the end of the trip page the row «Tools here» has trip costs, time zones, phrases and currencies.': 'Öffne eine Tour im Ausland: am Ende der Tour-Seite steht die Zeile «Werkzeuge hier» mit Tour-Kosten, Zeitzonen, Sätzen und Währungen.',
   },
