@@ -6,13 +6,15 @@
    *
    * head: when given, it takes the place of the title in the top row (the week arrows with the name of the week); actions: a row under Planned and Done (kind of week, adjust the plan).
    * title: «This week»; planned: «18 h»; plannedNote: what the planned hours hold; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; doneNote: what the done hours count («8 units with a tick, watch or Strava»); handNote: «of which 1:20 h only ticked off» or '' (Noah 05.12.2026 «3a»); ticked: { a, b, quietA, quietB } or null;
+   * ticked: { a, b } units of the plan ticked (gates the lines below and the week star); share: «x of y planned sessions + n more» of the week (training/wochenzahlen.js weekShareOf, Noah «a» 14.12.2026), the one line that says how the week stands;
    * star: every unit ticked; streak: weeks in a row with a star; lines: more sentences (strings); race: { href, text } or null;
    * kurs: the quiet «On course?» line of the hours goal (always visible); children: the content of «Details»; open (bindable): whether «Details» is open.
    */
   import { ChevronRight, Star } from '@lucide/svelte';
   import { t, tn } from '../../i18n.svelte.js';
+  import { shareLine } from '../../woche/words.js';
 
-  let { title = '', planned = '', plannedNote = '', goal = '', pct = 0, done = '', doneNote = '', handNote = '', ticked = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, head, actions, open = $bindable(false), children } = $props();
+  let { title = '', planned = '', plannedNote = '', goal = '', pct = 0, done = '', doneNote = '', handNote = '', ticked = null, share = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, head, actions, open = $bindable(false), children } = $props();
 </script>
 
 <section class="card ws" aria-label={title} data-section="week-status">
@@ -27,7 +29,7 @@
   </div>
   {@render actions?.()}
   {#if ticked}
-    <p class="tk num" data-ws-ticked>{t('Ticked off {a} of {b} units', { a: ticked.a, b: ticked.b })}</p>
+    {#if share && (share.of || share.extra)}<p class="tk num" data-ws-ticked>{shareLine(share)}</p>{/if}
     {#if quiet}<p class="hint" data-wp-quiet>{t('Meditation and stretching: {a} of {b}.', { a: quiet.a, b: quiet.b })}</p>{/if}
     {#if star}<p class="st" data-wp-star><Star size={16} aria-hidden="true" /> <b>{t('Week star reached.')}</b> <a class="link" href="#/flow/milestones" data-wp-to-milestones>{t('Open the milestones')}</a></p>{/if}
     {#if streak >= 2}<p class="hint" data-wp-row>{t('{n} weeks in a row with a star.', { n: streak })}</p>{/if}

@@ -55,7 +55,7 @@
   import { buildWeek } from '../../lib/woche.js';
   import { WEEKPLAN_KEY, weekHours, TYPES, plannedMins } from '../../lib/training/wochenplan.js';
   import { planMissed, movedPlan, countedPlan, addLetGo, LETGO_KEY } from '../../lib/training/verpasst.js'; // «Verpasst? Ich verteile neu» // «Zeitplan»: the suggestions of the weekly plan
-  import { loadWeekData, doneWeek, planWeekNumbers, weekPlanOf } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: Erledigt and Geplant of the week, ONE place
+  import { loadWeekData, doneWeek, planWeekNumbers, weekPlanOf, weekShareOf } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: Erledigt and Geplant of the week, ONE place
   import { WEEKLOG_KEY, QUIET, logOf, weekLog, weekPins, setMode, hoursOverride, setDone, dismiss, movePin, clearPin, backToStandard, setReleased, setPins, withSnapshot, syncTpDone, tpTicks, tpSnapUnits, progress, suggest, streakNow, pastWeeks } from '../../lib/training/wochenlog.js';
   import YourStand from '../../lib/training/YourStand.svelte'; // V4b2: the card «Your status»
   import { restLine } from '../../lib/training/dein-stand.js';
@@ -555,6 +555,7 @@
   // what the week has ticked: the numbers for the card «This week» (only this week can be ticked)
   const prog = $derived(live && nowWeek ? progress([...nowWeek.wk.units, ...tpSnapUnits(nowWeek.wk.tp)], nowWeek.log.done, nowWeek.log.released) : null);
   const star = $derived(!!prog && prog.total > 0 && prog.done === prog.total);
+  const share = $derived(live && wdata ? weekShareOf(wdata, realMonday, today) : null); // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the one place wochenzahlen.js
   const inARow = $derived($wlQ ? streakNow(logOf($wlQ), today) : 0);
   const past = $derived($wlQ ? pastWeeks(logOf($wlQ), today) : []);
   // the week is stored as it was last seen; after Sunday it stays as it is (freezing). The write starts from the stored value read just now,
@@ -704,6 +705,7 @@
     doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
     handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
+    {share}
     {star}
     quiet={prog && prog.quietTotal > 0 ? { a: prog.quietDone, b: prog.quietTotal } : null}
     streak={inARow}
