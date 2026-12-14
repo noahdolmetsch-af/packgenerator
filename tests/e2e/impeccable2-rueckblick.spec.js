@@ -106,8 +106,8 @@ test('Rückblick: «Rückblick schreiben», «Kurz: Alles gut» with Undo, every
   // (Neuland, Chronik, Was die App gelernt hat, Jahr als Bildgeschichte, Quiz); 0.170.0 adds Heatmap.
   // The count comes from the app's own Hub, so a new row does not need a test change.
   // «Touren neu ordnen» (Noah «3» 12.12.2026): «Mehr» is its own page of the tab «Fahrten» now (Chronik and Hochladen are views of the tab)
-  const lists = page.getByRole('region', { name: T('All trips and rides') });
-  await expect(lists.locator('a')).toHaveCount(3); // Tourenbuch, Vergangene Touren and Fahrt hochladen, until they are one list
+  // «Touren neu ordnen» (Noah «A» 14.12.2026): Tourenbuch and Vergangene Touren are views of Fahrten now, a switch on top (no section of rows any more)
+  await expect(page.locator('[data-list-switch] button')).toHaveCount(3); // Rückblicke, Tourenbuch, Tabelle
   await page.goto('./#/debrief/mehr');
   const more = page.getByRole('region', { name: T('More') });
   await expect(more.locator('a[data-m-row]')).toHaveCount(M_ROWS);
