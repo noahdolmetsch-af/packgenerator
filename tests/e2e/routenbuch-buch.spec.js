@@ -61,6 +61,16 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
   }
+  // calls: the marked calls, the slip and a tick that stays
+  await page.locator('[data-bk-tab="calls"]').click();
+  await expect(page.locator('[data-bk-call]')).toHaveCount(2);
+  const tick = page.locator('[data-bk-key] [data-bk-tick]').first();
+  await expect(tick).not.toBeChecked();
+  await tick.check();
+  await expect(tick).toBeChecked();
+  await page.reload();
+  await page.locator('[data-bk-tab="calls"]').click();
+  await expect(page.locator('[data-bk-key] [data-bk-tick]').first()).toBeChecked();
   // climbs: the list, sorted by metres; a tap sends the kilometre box to the foot of the climb
   await page.locator('[data-bk-tab="climbs"]').click();
   await expect(page.locator('[data-bk-climb]')).toHaveCount(3);
