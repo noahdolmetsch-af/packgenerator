@@ -61,6 +61,22 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
   }
+  // time plan: days from the pace, a changed setting stays after a reload, back to the standard
+  await page.locator('[data-bk-tab="plan"]').click();
+  await expect(page.locator('[data-bk-plan-day]')).toHaveCount(1);
+  await expect(page.locator('[data-bk-plan-row]')).toHaveCount(13);
+  await expect(page.locator('[data-bk-plan-row]').first()).toContainText(T('Daylight|buch'));
+  await page.locator('[data-bk-plan-field="vf"]').fill('11');
+  await page.locator('[data-bk-plan-field="hmh"]').fill('200');
+  await page.locator('[data-bk-plan-field="hmh"]').blur();
+  await expect.poll(() => page.locator('[data-bk-plan-day]').count()).toBeGreaterThan(1);
+  await expect(page.locator('[data-bk-plan-reset]')).toBeVisible();
+  await page.reload();
+  await page.locator('[data-bk-tab="plan"]').click();
+  await expect(page.locator('[data-bk-plan-field="vf"]')).toHaveValue('11');
+  expect(await page.locator('[data-bk-plan-day]').count()).toBeGreaterThan(1);
+  await page.locator('[data-bk-plan-reset]').click();
+  await expect(page.locator('[data-bk-plan-day]')).toHaveCount(1);
   // calls: the marked calls, the slip and a tick that stays
   await page.locator('[data-bk-tab="calls"]').click();
   await expect(page.locator('[data-bk-call]')).toHaveCount(2);

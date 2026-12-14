@@ -409,7 +409,7 @@ export default {
   // Erinnerungen aufs Handy (Web-Push)
   'Needs Chrome on the phone. Once: «Copy the address for cron-job.org» on this page and paste it in cron-job.org.': 'Braucht Chrome auf dem Handy. Einmal: auf dieser Seite «Adresse für cron-job.org kopieren» und in cron-job.org einfügen.',
   'Switch on the reminders you want, one by one.': 'Schalte die gewünschten Erinnerungen einzeln ein.',
-  'Example: the evening before a trip at 19:00 «Tomorrow: Alpenrunde. The evening-before check is waiting.»': 'Beispiel: am Vorabend um 19:00 «Morgen: Alpenrunde. Der Vorabend-Check wartet.»',
+  'Example: the evening before, 20:00 «Tomorrow 85 km: Alpenrunde. Rain from 14:00, so the rain jacket comes along.»': 'Beispiel: am Abend davor um 20:00 «Morgen 85 km: Alpenrunde. Ab 14 Uhr Regen, also kommt die Regenjacke mit.»',
   // v0.147.0 Shop ohne Gebühren
   'Nothing to switch on; the orders wait on the server until the app fetches them.': 'Nichts einzuschalten; die Bestellungen warten auf dem Server, bis die App sie abholt.',
   'Open Me › Payments › Shop and add a product: a download, a code or a thing to send with postage and stock.': 'Öffne Ich › Bezahlen › Shop und erfasse ein Produkt: einen Download, einen Code oder etwas zum Verschicken mit Porto und Vorrat.',
