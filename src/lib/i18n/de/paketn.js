@@ -351,6 +351,7 @@ export default {
   'Rename idea': 'Idee umbenennen',
   'The months it fits:': 'Die Monate, in denen sie passt:',
   '«{name}» added as a dream. Tap it to change the months.': '«{name}» als Traum hinzugefügt. Tippe ihn an, um die Monate zu ändern.',
+  '«{name}» is already one of your dreams.': '«{name}» ist schon einer deiner Träume.',
   'What goes well in a month (sea of fog, passes open, lakes for a swim) with your own ideas; one tap makes a dream.': 'Was in einem Monat gut geht (Nebelmeer, Pässe offen, Seen zum Baden) mit eigenen Ideen; ein Tipp macht einen Traum daraus.',
   'Read the ideas of the month; tap another month in «Your year».': 'Lies die Ideen des Monats; tippe in «Dein Jahr» einen anderen Monat an.',
   'Add your own or tap «As a dream».': 'Füge eigene hinzu oder tippe «Als Traum».',
