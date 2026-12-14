@@ -5,6 +5,8 @@
  */
 import { addDays } from '../health.js';
 import { normalOf, normal28, placeIn, shareBelow, NORMAL_KEYS } from './normal.js';
+// the two names of «üblich» live with the calculation (normal.js); pages take them from here
+export { WORD } from './normal.js';
 
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 

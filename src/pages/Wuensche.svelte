@@ -33,7 +33,7 @@
 </script>
 
 <div class="ich-page wuensche" data-page="wuensche">
-  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams, wishlist, ideas')} sub={t('Everything you wish for and think of, in three words')} />
+  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams and wishes|tab')} sub={t('Everything you wish for and think of, in three words')} />
   {#if data}
     <nav class="wu-filter" aria-label={t('Show|wuensche')} data-wuensche-filter={zeige || 'all'}>
       <a href={IDEEN_HASH} aria-current={!zeige ? 'page' : undefined} data-zeige="">{t('All|wuensche')} <span class="num">{total}</span></a>

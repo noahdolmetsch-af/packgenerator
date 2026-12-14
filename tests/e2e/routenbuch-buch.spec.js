@@ -74,6 +74,7 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
   await page.reload();
   await page.locator('[data-bk-tab="plan"]').click();
   await expect(page.locator('[data-bk-plan-field="vf"]')).toHaveValue('11');
+  await expect(page.locator('[data-bk-plan-field="hmh"]')).toHaveValue('200'); // both quick changes stay
   expect(await page.locator('[data-bk-plan-day]').count()).toBeGreaterThan(1);
   await page.locator('[data-bk-plan-reset]').click();
   await expect(page.locator('[data-bk-plan-day]')).toHaveCount(1);

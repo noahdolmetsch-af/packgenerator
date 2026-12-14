@@ -1456,7 +1456,7 @@ const LISTED = {
   },
   'f.wuensche': {
     on: null,
-    steps: ['Open Me › Dreams, wishlist, ideas.', 'Each word shows every place it lives in: a row says where it comes from.', 'Tap a row to open it where it belongs; «Lives in» names the places.'],
+    steps: ['Open Tours › Adventures › Dreams and wishes.', 'Each word shows every place it lives in: a row says where it comes from.', 'Tap a row to open it where it belongs; «Lives in» names the places.'],
     example: 'Example: «Gotthard in July» (adventure dream) and «Lofoten» (travel wish) both stand under «Dreams».',
   },
   'f.compass': {

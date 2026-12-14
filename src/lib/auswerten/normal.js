@@ -45,11 +45,22 @@ export function normalOf(table, key, today, days = NORMAL_DAYS, min = MIN) {
   return { median: at(v, 0.5), q1: at(v, 0.25), q3: at(v, 0.75), p10: at(v, 0.1), p90: at(v, 0.9), n: v.length, from, to };
 }
 
-/** The usual range of the last 4 weeks (the second number next to the 12-month usual): { median, n } or null under 7 days. */
+/** The last 4 weeks (the second number next to the 12-month usual range): { median, mean, n } or null under 7 days.
+ *  The page shows the mean, named «Schnitt der letzten 4 Wochen» (WORD.mean28). */
 export function normal28(table, key, today) {
   const v = valuesOf(table, key, addDays(today, -28), addDays(today, -1));
-  return v.length < 7 ? null : { median: at(v, 0.5), n: v.length };
+  return v.length < 7 ? null : { median: at(v, 0.5), mean: v.reduce((a, b) => a + b, 0) / v.length, n: v.length };
 }
+
+/**
+ * «Üblich in zwei Wörtern» (Noah «a» 14.12.2026, Zahlen-Abgleich 13.12. Frage 3): two things, two names, and every page takes them from
+ * here. «range»: the middle half of the last 12 months (normalOf q1–q3), German «Übliche Spanne». «mean28»: the mean of the last 4 weeks,
+ * German «Schnitt der letzten 4 Wochen». A bare «üblich» no longer names a 4-week mean (tests/ueblich-woerter.test.js).
+ */
+export const WORD = Object.freeze({
+  range: 'Usual range: {lo} to {hi}',
+  mean28: 'Mean of the last 4 weeks: {n}',
+});
 
 const rowOf = (v) => ({ p10: at(v, 0.1), q1: at(v, 0.25), median: at(v, 0.5), q3: at(v, 0.75), p90: at(v, 0.9), n: v.length });
 
