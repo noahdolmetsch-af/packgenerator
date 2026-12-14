@@ -64,6 +64,6 @@ export default {
   '{n} days in a row above your range|signals': '{n} Tage in Folge über deiner Bandbreite',
   '{n} days in a row below your range|signals': '{n} Tage in Folge unter deiner Bandbreite',
   'Nothing stands out: no 3 days in a row outside your range.|signals': 'Nichts fällt auf: keine 3 Tage in Folge ausserhalb deiner Bandbreite.',
-  'Your range appears after 14 days with a value.|signals': 'Deine Bandbreite erscheint nach 14 Tagen mit einem Wert.',
+  'Your range appears after 30 days with a value.|signals': 'Deine Bandbreite erscheint nach 30 Tagen mit einem Wert.',
   'Your range and what stands out ›|signals': 'Deine Bandbreite und was auffällt ›',
 };

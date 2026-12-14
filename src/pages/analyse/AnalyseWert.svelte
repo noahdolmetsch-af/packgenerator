@@ -452,7 +452,7 @@
               <p class="hint" data-sig-none>{t('Nothing stands out: no 3 days in a row outside your range.|signals')}</p>
             {/if}
           {:else}
-            <p class="hint" data-sig-none>{t('Your range appears after 14 days with a value.|signals')}</p>
+            <p class="hint" data-sig-none>{t('Your range appears after 30 days with a value.|signals')}</p>
           {/if}
         </section>
       {/if}
