@@ -18,7 +18,6 @@ export default {
   '{part}: {km} km left': '{part}: noch {km} km',
   'Change now: {part} on {bike}.': 'Jetzt wechseln: {part} am {bike}.',
   'Next change: {part} on {bike}, in about {km} km.': 'Nächster Wechsel: {part} am {bike}, in etwa {km} km.',
-  'It answers set questions: km, what is due, wear of chain and tyres, packing, trips, weights, learnings. For anything else, ask Claude or Chrome below.': 'Sie beantwortet feste Fragen: km, was fällig ist, Verschleiss von Kette und Reifen, Packen, Touren, Gewichte, Lernpunkte. Für alles andere frag unten Claude oder Chrome.',
   'Type a question first, or tap one of the examples below.': 'Schreib zuerst eine Frage, oder tippe auf eines der Beispiele unten.',
   // Velopflege: every answer to a problem with Undo (H16)
   '«{task}» done. Solved problems stay under «All».': '«{task}» erledigt. Gelöste Probleme bleiben unter «Alle».',

@@ -17,6 +17,7 @@
 import { addDays, daysBetween } from './flow.js';
 import { sunTimes, offsetFor } from './blockplan.js';
 import { coveredBy, fitFamily, joinPieces } from './flow/dieselbe.js';
+import { isIndoorText } from './flow/innen.js';
 
 export const OUTDOOR_KEY = 'outdoor';
 export const DEFAULT_GOAL_MIN = 60; // Noah 06.12.2026: «60 minuten gilt» (it was 90)
@@ -75,9 +76,8 @@ export const isOutdoorSport = (text) => /outdoor|draussen|draußen|velo|bike|cyc
 /** Whether a Strava activity counts as time outdoors. */
 export const isOutdoor = (a) => !!a && OUTDOOR_TYPES.includes(a.type) && !a.trainer;
 
-const INDOOR = /TREADMILL|SPINN|INDOOR|STATIONARY|VIRTUAL|ZWIFT|TRAINER|ELLIPT/;
 /** Whether a workout of the watch (healthDays.exercises) is time outdoors: walking, hiking, running or a ride that is not indoors. */
-export const isOutdoorWatch = (ex) => !!ex && ['walk', 'run', 'bike'].includes(fitFamily(ex)) && !INDOOR.test(`${ex.type ?? ''} ${ex.name ?? ''}`.toUpperCase());
+export const isOutdoorWatch = (ex) => !!ex && ['walk', 'run', 'bike'].includes(fitFamily(ex)) && !isIndoorText(`${ex.type ?? ''} ${ex.name ?? ''}`);
 const WATCH_TYPE = { walk: 'Walk', run: 'Run', bike: 'Ride' };
 /**
  * The outdoor workouts of the watch that Strava does not have (coveredBy of flow/dieselbe.js, Garmin via Strava wins), as rows
