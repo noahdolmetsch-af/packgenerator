@@ -154,7 +154,7 @@
       <div>
         <ul class="surf sk-rows">
           <li>
-            <a class="sk-row" href={nx?.upcoming ? `#/ski/start/${encodeURIComponent(nx.trip.id)}` : '#/ski/start'} data-row="start">
+            <a class="sk-row" href="#/ski/start" data-row="start">
               <span class="sk-ri" aria-hidden="true"><ShieldCheck size={20} /></span>
               <span class="sk-rt"><b>{t('Start check at the car park')}</b><small>{t('Transceiver, battery, group check, bulletin, turnaround time · 30 seconds')}</small></span>
               <ChevronRight size={20} aria-hidden="true" />
