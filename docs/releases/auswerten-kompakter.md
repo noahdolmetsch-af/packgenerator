@@ -1,6 +1,6 @@
 # Auswerten: kürzer und ein Wort für jedes «üblich»
 
-PR #(offen) · 14.12.2026 · Auftrag: Noah «1 ja 2 kopf kompakter 3 vorschlag? 4 steuerteilen einklappen» und «a» (Thread «Bereich Auswerten verbessern»)
+PR #2393 · 14.12.2026 · Auftrag: Noah «1 ja 2 kopf kompakter 3 vorschlag? 4 steuerteilen einklappen» und «a» (Thread «Bereich Auswerten verbessern»)
 
 ## Was ist neu
 - Die Antwort des Tages steht als Karte nur noch auf Stand. Übersicht und Form und Erholung zeigen die Bereit-Zeile «Heute Normal 70/100 · Auf Stand ›» (`src/lib/flow/form/BereitZeile.svelte`) mit der Zeile «Was heute im Plan steht» darunter. `FormCard.svelte` fällt weg.
