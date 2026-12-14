@@ -11,7 +11,7 @@ export const MENU_MORE = [
   { key: 'kurse', href: '#/kurse', label: 'Kursblick', sub: 'Gold and the SMI, with the close of the day before', icon: 'trend' },
   { key: 'hoeren', href: '#/hoeren', label: 'Listen|place', sub: 'New podcast episodes for the topics of your app', icon: 'headphones' },
   { key: 'gemeinden', href: '#/trips/gemeinden', label: 'New municipalities', sub: 'Tours that tick off municipalities you have not seen', icon: 'map', lit: false },
-  { key: 'ideen', href: '#/me/ideen', label: 'Dreams, wishlist, ideas', sub: 'Everything you wish for and think of, in three words', icon: 'bulb', lit: false },
+  { key: 'ideen', href: '#/me/ideen', label: 'Dreams and wishes|tab', sub: 'Everything you wish for and think of, in three words', icon: 'bulb', lit: false },
   { key: 'tennis', href: '#/me/tennis', label: 'Offers and requests', sub: 'Free times, link for parents, requests, customers', icon: 'clock', lit: false },
   { key: 'next', href: '#/me/next', label: 'Project shelf', sub: 'Ideas, the way, what waits for you', icon: 'folder', lit: false },
   { key: 'aiprojects', href: '#/me/ki-projekte', label: 'My AI projects', sub: 'Your own links to projects, threads and chats', icon: 'chat', lit: false },

@@ -9,6 +9,7 @@
   import { lightTip, sunTip, windTip, compass, lightBattery } from '../toursky.js';
   import { modeHours } from '../live/lichter.js';
   import { t, nameOf } from '../i18n.svelte.js';
+  import { dauer } from '../dauer.js';
   import { Moon, Sun, Wind, Plus, Check, X } from '@lucide/svelte';
 
   // parts: which of the three hints show here («Enough for the tour?» takes the light, the conditions keep sun and wind, Noah 30.11.2026 «5a»);
@@ -56,7 +57,7 @@
           {#if light.load?.darkH > 0}
             <div class="sk-bat" data-sky-battery>
               {#if battery.length}
-                <p class="sk-s">{t('Dark on this tour: about {h} h. Your lights on a full charge:', { h: light.load.darkH })}</p>
+                <p class="sk-s">{t('Dark on this tour: about {time}. Your lights on a full charge:', { time: dauer(light.load.darkH * 60) })}</p>
                 <ul class="sk-lights">
                   {#each battery as b (b.light.id)}
                     <li data-sky-light={b.state}>
@@ -68,7 +69,7 @@
                   {/each}
                 </ul>
               {:else}
-                <p class="sk-s">{t('Dark on this tour: about {h} h.', { h: light.load.darkH })} <a href="#/live">{t('Type your lights on the live page, then the tour counts the battery.')}</a></p>
+                <p class="sk-s">{t('Dark on this tour: about {time}.', { time: dauer(light.load.darkH * 60) })} <a href="#/live">{t('Type your lights on the live page, then the tour counts the battery.')}</a></p>
               {/if}
             </div>
           {/if}

@@ -47,6 +47,7 @@
   import { joyChange } from '../lib/freude.js';
   import Hub from '../lib/review/Hub.svelte';
   import Logbook from '../lib/review/Logbook.svelte';
+  import ListenUmschalter from '../lib/review/ListenUmschalter.svelte';
   import Learned from '../lib/review/Learned.svelte';
   import Freude from '../lib/freude/Freude.svelte';
   import Technik from '../lib/technik/Technik.svelte';
@@ -749,6 +750,7 @@
       <Pace />
     {:else if param === 'logbook'}
       <!-- v0.61.0 R2 (Noah ★a): a diary of all trips, newest first; filter by year and area. -->
+      <ListenUmschalter current="tourenbuch" />
       <Logbook />
     {:else if param === 'paesse'}
       <!-- Paket E 24 (Noah 03.11.2026 «E und F»): the passes you rode over, as yellow signs -->

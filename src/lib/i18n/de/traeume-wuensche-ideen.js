@@ -1,6 +1,8 @@
 // «Vereinfachen» 5 Stufe 1 (Noah 01.12.2026): Träume, Wunschliste, Ideen in einer Übersicht
 export default {
-  'Dreams, wishlist, ideas': 'Träume, Wunschliste, Ideen',
+  'Dreams, wishlist, ideas': 'Träume, Wunschliste, Ideen', // old news texts still use it
+  'Dreams and wishes': 'Träume und Wünsche',
+  'Open Tours › Adventures › Dreams and wishes.': 'Öffne Touren › Abenteuer › Träume und Wünsche.',
   'Everything you wish for and think of, in three words': 'Alles, was du dir wünschst und ausdenkst, in drei Wörtern',
   'Places and tours you long for': 'Orte und Touren, nach denen du dich sehnst',
   'Things for your gear and your bikes you want to get': 'Dinge für Material und Velos, die du haben möchtest',
