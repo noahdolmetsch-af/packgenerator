@@ -15,6 +15,7 @@
   import Entry from '../lib/woche/Entry.svelte';
   import WeekLine from '../lib/woche/WeekLine.svelte';
   import MeinMix from '../lib/woche/MeinMix.svelte';
+  import MeineZiele from '../lib/woche/MeineZiele.svelte';
   import { weekQuery, putWeek } from '../lib/woche/load.js';
   import { titleOf, subOf, dayName, shortDate, hours, hintText, lastWeekLine } from '../lib/woche/words.js';
   import { ITEMS_KEY, NO_KEY, PLANNED_KEY, buildWeek, cleanItem, pruneItems, skipFor, planMonday, daysOf, awayOn, takeSuggestion } from '../lib/woche.js';
@@ -34,6 +35,9 @@
   import { addLetGo, LETGO_KEY } from '../lib/training/verpasst.js';
   import { proposeWeek, loadOf } from '../lib/training/tpauswahl.js';
   import { MIX_KEY, mixOf, sumGroups, groupOfSession } from '../lib/training/mix.js';
+  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer } from '../lib/training/wochenplan.js';
+  import { WEEKLOG_KEY, logOf, weekLog, setMode } from '../lib/training/wochenlog.js';
+  import { goalRows, stepForWeek, stepAlways } from '../lib/training/ziele-woche.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn } from '../lib/i18n.svelte.js';
@@ -127,6 +131,26 @@
      hours, bike share), you tick or change, one tap takes the ticked ones into the plan. */
   const tpq = liveQuery(() => readChoice(db)); // what is offered: the same on every device (training: trainingpeaks.js TP_CHOICE_KEY)
   /* «Mein Mix» (Noah 13.12.2026 «1-5a»): the limits are the person's own (training/mix.js); the proposal below respects the bike limit */
+  /* «Meine Ziele diese Woche» (Noah 13.12.2026 «1-5a», Frage 4a): + and − count for this week only (mode.counts in the week log), «Immer so» writes the standard goal */
+  const zSummer = isSummer(monday);
+  const zCfg = $derived(wdata?.planner?.weekplan != null ? (zSummer ? weekplanOf(wdata.planner.weekplan).summer : weekplanOf(wdata.planner.weekplan).winter) : null);
+  const zMode = $derived(weekLog(logOf(wdata?.planner?.weeklog ?? null), monday).mode);
+  const zRows = $derived(zCfg ? goalRows(zCfg, zMode) : []);
+  async function stepGoal(type, dir, always) {
+    const stored = (await db.settings.get(WEEKPLAN_KEY))?.value ?? null;
+    if (stored == null) return;
+    const plan = weekplanOf(stored);
+    const cfg = zSummer ? plan.summer : plan.winter;
+    const log = logOf((await db.settings.get(WEEKLOG_KEY))?.value ?? null);
+    const mode = weekLog(log, monday).mode;
+    if (always) {
+      const r = stepAlways(cfg, mode, type, dir, zSummer);
+      await db.settings.put({ key: WEEKPLAN_KEY, value: { ...plan, [zSummer ? 'summer' : 'winter']: r.cfg } });
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(log, monday, r.mode, today) });
+    } else {
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(log, monday, stepForWeek(cfg, mode, type, dir), today) });
+    }
+  }
   const mixq = liveQuery(() => db.settings.get(MIX_KEY).then((r) => r?.value ?? null));
   const mix = $derived(mixOf($mixq ?? null));
   const saveMix = (next) => (next ? db.settings.put({ key: MIX_KEY, value: next }) : db.settings.delete(MIX_KEY));
@@ -323,6 +347,7 @@
 
     <WeekLine planned={plannedMins} usual={usual.mins} goal={week.sums.goalMins} />
     <MeinMix sum={mixSum} {mix} onset={saveMix} />
+    {#if zRows.length}<MeineZiele rows={zRows} onstep={stepGoal} />{/if}
 
     {#if tpRows.length}
       <section class="card wc tp" aria-label={t('From TrainingPeaks')} data-plan-tp>
