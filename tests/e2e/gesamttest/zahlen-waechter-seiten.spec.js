@@ -71,10 +71,10 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   const read = {};
   await page.goto('./#/flow');
   await settle(page);
-  read.kopf = await textOf(page, '[data-week-glance] .wgl', /\d+ von \d+ Einheiten/);
+  read.kopf = await textOf(page, '[data-week-glance] .wgl', /\d+ von \d+ geplanten Einheiten|\d+ Einheiten? erledigt/);
   await page.goto('./#/week');
   await settle(page);
-  read.woche = await textOf(page, '[data-week-units]', /Einheiten erledigt/);
+  read.woche = await textOf(page, '[data-week-units]', /Einheiten? erledigt/);
   await page.goto('./#/flow/training');
   await settle(page);
   read.trainingAlles = await textOf(page, 'main', /Abgehakt \d+ von \d+ Einheiten/);
@@ -94,9 +94,16 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
     const r = String(txt).match(re);
     return r ? r[i] : null;
   };
-  const kopfDone = Number(m(read.kopf, /(\d+) von \d+ Einheiten/) ?? NaN);
-  const wocheDone = Number(m(read.woche, /(\d+) von \d+ Einheiten erledigt/) ?? NaN);
-  const wocheMins = minsOf(m(read.woche, /erledigt · (\d+ h(?: \d+)?)/));
+  // «x von y geplanten Einheiten + n weitere» (Noah «a» 14.12.2026): erledigt ist x plus die weiteren; ohne Plan «n Einheiten erledigt»
+  const doneOf = (txt) => {
+    const share = String(txt).match(/(\d+) von \d+ geplanten Einheiten(?: erledigt)?(?: \+ (\d+) weitere)?/);
+    if (share) return Number(share[1]) + Number(share[2] ?? 0);
+    const plain = String(txt).match(/(\d+) Einheiten? erledigt/);
+    return plain ? Number(plain[1]) : NaN;
+  };
+  const kopfDone = doneOf(read.kopf);
+  const wocheDone = doneOf(read.woche);
+  const wocheMins = minsOf(m(read.woche, /(?:erledigt|weitere) · (\d+ h(?: \d+)?)/));
   const wochePlanMins = minsOf(m(read.woche, /\(Plan: ([^)]+)\)/));
   const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+ h(?: \d\d)?|\d+ min)/));
   const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+ h(?: \d\d)?|\d+ min)/));
