@@ -1,6 +1,6 @@
 # Stand beginnt mit deiner Antwort
 
-PR #(offen) · 14.12.2026 · Auftrag: Noah «2a» 14.12.2026 (Frage 2 «Stand-Kopf», Thread «Bereich Auswerten verbessern»)
+PR #2400 · 14.12.2026 · Auftrag: Noah «2a» 14.12.2026 (Frage 2 «Stand-Kopf», Thread «Bereich Auswerten verbessern»)
 
 ## Was ist neu
 - Auswerten › Stand: Die Zeile «Was du hier tun kannst» steht am Seitenende (vor den Kacheln), nicht mehr unter dem Titel. Die Antwort des Tages folgt direkt auf den Titel (Handy 390: Karte ab etwa 270 statt 345 px).
