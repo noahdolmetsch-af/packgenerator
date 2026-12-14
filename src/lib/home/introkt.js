@@ -14,7 +14,7 @@ export const INTRO_KEY = 'homeIntroKT';
 export const STEPS = [
   { id: 'tile', sel: '.wall [data-opens]', title: 'Open tiles', text: 'Tap a tile to open its page.', key: 'Long press:', more: 'change its size or move it.' },
   { id: 'tick', sel: '[data-section="flow"] [data-act]', title: 'Tick off', text: 'A tap ticks, a second tap takes it back.', key: '••• or a long press:', more: 'duration, place, stopwatch.' },
-  { id: 'custom', sel: '[data-intro="custom"]', title: 'Your start page', text: 'Here you choose, move and resize tiles.', key: '', more: '' },
+  { id: 'custom', sel: '[data-intro="custom"]', title: 'Your start page', text: 'Here you move the parts of Heute, hide them and bring them back.', key: '', more: '' },
 ];
 
 /** The steps whose element is there (has(sel) → boolean); the order stays. */

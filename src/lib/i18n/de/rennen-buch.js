@@ -193,4 +193,6 @@ export default {
   'The route has no length. Load it again under «Prepare».|buch': 'Die Strecke hat keine Länge. Lade sie unter «Vorbereiten» neu.',
   'The places are not all loaded yet ({n} of {m} parts). Under «Info» you can load the rest.|buch': 'Die Orte sind noch nicht alle geladen ({n} von {m} Teilen). Unter «Info» kannst du den Rest laden.',
   'The data is only on this device. It is not in the backup and not synced; it can be made again from the route at any time.|buch': 'Die Daten liegen nur auf diesem Gerät. Sie sind nicht in der Sicherung und werden nicht abgeglichen; aus der Strecke lassen sie sich jederzeit neu machen.',
+  'The route has changed since the book was made. Make the book again?|buch': 'Die Strecke hat sich geändert, seit das Buch gemacht wurde. Buch neu bauen?',
+  'Make the book again|buch': 'Buch neu bauen',
 };

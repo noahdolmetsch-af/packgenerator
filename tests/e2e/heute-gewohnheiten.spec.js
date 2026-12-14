@@ -22,14 +22,15 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   const top = page.locator('.wall [data-tile="meditation"]');
 
   // Heute entdoppeln (Noah 30.11.2026 «2a», changed on purpose): nothing chosen yet: the meditation stands once, in «For today»,
-  // so this tile has no meditation card (and no pencil on it); the window opens under «Customise the start page»
+  // so this tile has no meditation card (and no pencil on it); the window opens under «Arrange Today»
   await expect(top.locator('[data-med-card]')).toHaveCount(0);
   await expect(top.locator('[data-habit-card]')).toHaveCount(0);
   await shot(page, info, 'gewohnheit-vorher', top);
 
   // 1a: «Choose habits on top» opens the window; 2a + 2b: one activity and one item
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  await page.locator('[data-habits-open]').click();
+  await page.locator('[data-heute-ordnen]').scrollIntoViewIfNeeded();
+  await page.locator('[data-heute-ordnen]').click();
+  await page.locator('[data-hl-habits]').click();
   const sheet = page.locator('[data-habits-sheet]');
   await expect(sheet.getByRole('heading', { name: T('Which habits on top of Today?') })).toBeVisible();
   await expect(sheet.locator('[data-habit-row]')).toHaveCount(1);
@@ -54,7 +55,6 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   await shot(page, info, 'gewohnheiten-waehlen');
   await sheet.locator('[data-habits-done]').click();
   await expect(sheet).toHaveCount(0);
-  await page.getByRole('button', { name: T('Done|customise') }).first().click();
 
   // Today: the card of the list item stands here, ticks with one tap and takes it back with a second. The activity has no own card any more: it stands in the
   // block «Tick off today» (Noah 05.12.2026 «1a», every tick once on Heute; tests/e2e/heute-einmal.spec.js)
@@ -74,9 +74,10 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
   await itemTick.click();
   await expect(itemTick).toHaveAttribute('aria-pressed', 'false');
 
-  // the same window under «Customise the start page»; taking all away leaves a hint; Undo brings them back
-  await page.getByRole('button', { name: T('Customise the start page') }).click();
-  await page.locator('[data-habits-open]').click();
+  // the same window under «Arrange Today»; taking all away leaves a hint; Undo brings them back
+  await page.locator('[data-heute-ordnen]').scrollIntoViewIfNeeded();
+  await page.locator('[data-heute-ordnen]').click();
+  await page.locator('[data-hl-habits]').click();
   // one removal at a time: wait until the row is gone before the next tap (the list re-draws after each one)
   await expect(sheet.locator('[data-habit-row]')).toHaveCount(3);
   for (let i = 0; i < 3; i++) {
@@ -84,7 +85,6 @@ test('habits on top of Today: meditation first, then up to three chosen ones, ti
     await expect(sheet.locator('[data-habit-row]')).toHaveCount(2 - i);
   }
   await sheet.locator('[data-habits-done]').click();
-  await page.getByRole('button', { name: T('Done|customise') }).first().click();
   await expect(top.locator('[data-habits-empty]')).toBeVisible();
   await page.getByRole('status').getByRole('button', { name: T('Undo') }).click();
   await expect(top.locator('[data-med-card], [data-habit-card]')).toHaveCount(1);
