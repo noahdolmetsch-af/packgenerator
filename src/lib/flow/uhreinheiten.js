@@ -13,6 +13,7 @@ import { fitFamily, isWalk, joinPieces, coveredBy, tooLong } from './dieselbe.js
 import { exKey, wordOfEx, saneExercises } from './healthfeel.js';
 import { idOf, typeOf, actFor, zurichAt } from './fitbittraining.js';
 import { normAct } from '../flow.js';
+import { isIndoorText } from './innen.js';
 
 const KIND = { bike: 'bike', run: 'run' };
 
@@ -105,6 +106,7 @@ export function watchUnits({ rows = [], activities = [], acts = [], log = [], de
       quelle: 'fitbit',
     };
     if (!actId) u.stravaType = w.name || String(w.exType).replace(/_/g, ' ') || 'Workout';
+    if (isIndoorText(`${w.exType ?? ''} ${w.name ?? ''}`)) u.innen = true; // «Treadmill», «Spinning»: indoors (innen.js)
     if (Number.isFinite(w.hrAvg)) u.hr = w.hrAvg;
     const key = `${actId}|${w.day}`;
     if (actId && own.has(key)) {

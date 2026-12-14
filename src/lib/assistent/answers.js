@@ -16,6 +16,7 @@ import { tripEnd, tripState } from '../tripstate.js';
 import { BAG } from '../gear.js';
 import { trainAnswer } from './trainfragen.js';
 import { zahlenAnswer } from './zahlenfragen.js';
+import { sportAnswer } from './sportfragen.js';
 import { asksNights, asksShop, nightsAnswer, shopAnswer } from './luecken.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
@@ -90,6 +91,13 @@ export function answerFor(question, data = {}) {
   const q = fold(String(question ?? '')).replace(/\s+/g, ' ').trim();
   if (q.length < 3) return null;
   const today = data.today;
+
+  // «Frag die App: Sportart und Zeitraum» (Noah «jetzt» 14.12.2026): one sport or one body value over some days («Wie viel habe ich im letzten Monat meditiert?»).
+  // First, because «Wie viele Stunden Tennis diese Woche?» must not fall into the hours of the whole week below.
+  if (data.sport) {
+    const sp = sportAnswer(q, data.sport);
+    if (sp) return sp;
+  }
 
   // «Frage deine Daten» (Noah 03.11.2026, Idee 7): questions about the training, from the Strava activities
   if (data.acts) {
@@ -238,4 +246,4 @@ export function wearAnswer(keys, wear = []) {
 }
 
 /** Example questions for the page and the empty search (English keys for t()). */
-export const EXAMPLES = ['Show me my most efficient Z2 rides', 'Compare my last four weeks', 'How many km this month?', 'What is due on my bikes?', 'When do I change the chain?', 'What is still to pack?', 'When is my next trip?', 'How heavy is my tent?', 'How many nights did I sleep outdoors this year?', 'When was I last at the workshop?'];
+export const EXAMPLES = ['Show me my most efficient Z2 rides', 'Compare my last four weeks', 'How many km this month?', 'How much did I meditate in the last month?', 'What is due on my bikes?', 'When do I change the chain?', 'What is still to pack?', 'When is my next trip?', 'How heavy is my tent?', 'How many nights did I sleep outdoors this year?', 'When was I last at the workshop?'];

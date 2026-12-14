@@ -19,6 +19,7 @@
   import { t, lang } from '../i18n.svelte.js';
   import { answerFor } from './answers.js';
   import { asksZahlen, loadZahlen } from './zahlenfragen.js';
+  import { asksSport, loadSport } from './sportfragen.js';
   import { wearRows } from '../wear.js';
   import { zones } from '../strava/zones.svelte.js';
   import { readAloud, stopReading, speechLang, voiceApi } from '../speak.js';
@@ -38,7 +39,12 @@
   $effect(() => {
     if (!zahlen && asksZahlen(q)) loadZahlen(db, today).then((z) => (zahlen = z)).catch(() => {});
   });
-  const answer = $derived($src && q.trim().length >= 3 ? answerFor(q, { ...$src, bounds: zones.bounds, zahlen }) : null);
+  // «Frag die App: Sportart und Zeitraum» (Noah «jetzt» 14.12.2026): the units and body values, read once, only for a question about numbers
+  let sport = $state(null);
+  $effect(() => {
+    if (!sport && asksSport(q)) loadSport(db, today).then((z) => (sport = z)).catch(() => {});
+  });
+  const answer = $derived($src && q.trim().length >= 3 ? answerFor(q, { ...$src, bounds: zones.bounds, zahlen, sport }) : null);
   const spoken = $derived(answer ? [answer.title, ...answer.lines].filter(Boolean).join('. ') : '');
   const canRead = !!voiceApi();
   // «Suche mit Sprache» (21.10.2026): the search knows whether the app had an answer (then Gemini waits for a tap)
@@ -99,7 +105,7 @@
     <p class="aa-from"><MessageCircle size={14} aria-hidden="true" />{t('The app answers, from your data')}</p>
     <p class="aa-t">{t('The app knows nothing about this yet.')}</p>
     <p class="aa-l">«{q}»</p>
-    {#if here}<p class="aa-l">{t('It answers set questions: km, what is due, wear of chain and tyres, packing, trips, weights, learnings. For anything else, ask Claude or Chrome below.')}</p>
+    {#if here}<p class="aa-l">{t('It answers set questions: km, what is due, wear of chain and tyres, packing, trips, weights, learnings, and how long or how often you did a sport in some days. For anything else, ask Claude or Chrome below.')}</p>
     {:else}<a class="aa-go" href={`#/assistent?q=${encodeURIComponent(q)}`} onclick={onlink}>{t('Ask in the Assistant')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
     {#if onclose}<p class="aa-tools"><button type="button" class="btn sm" onclick={onclose} aria-label={t('Close the answer')}><X size={14} aria-hidden="true" /></button></p>{/if}
   </div>
