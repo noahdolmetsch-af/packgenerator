@@ -4,6 +4,7 @@
  * Pure over the day table (messwerte.js dayTable); the page is src/pages/AuswertenVerlauf.svelte. Observation only, never a cause.
  */
 import { addDays } from '../health.js';
+import { spannen } from './spanne.js';
 
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const median = (vals) => {
@@ -13,14 +14,12 @@ const median = (vals) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-/** The ranges of the switch: key, days, and the grain of the line (a day each, or the middle of a week each). */
-export const SPANS = [
-  { key: 'w4', days: 28, name: '4 wk|verlauf', grain: 'day' },
-  { key: 'w12', days: 84, name: '12 wk|verlauf', grain: 'day' },
-  { key: 'm6', days: 182, name: '6 mo|verlauf', grain: 'week' },
-  { key: 'y2', days: 730, name: '2 yr|verlauf', grain: 'week' },
-];
-export const SPAN_DEFAULT = 'w12';
+/**
+ * The ranges of the switch: key, days, and the grain of the line (a day each, or the middle of a week each). Since Noah «5a» 13.12.2026
+ * the fixed switch «Verlauf» of Auswerten (auswerten/spanne.js): 4 Wochen · 3 Monate · 1 Jahr · 2 Jahre (before 4 Wo. · 12 Wo. · 6 Mon. · 2 Jahre).
+ */
+export const SPANS = spannen().map((s) => ({ ...s, grain: s.days > 120 ? 'week' : 'day' }));
+export const SPAN_DEFAULT = 'm3';
 
 /**
  * The line of one value over `days` days up to today: { cols: [{ key, from, to }], v: [number|null] }.

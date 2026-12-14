@@ -16,6 +16,7 @@
   import '../lib/ich/ich.css'; // the rows and cards of this page; without it a direct visit (reload, pinned link) shows them unstyled
   import Crumbs from '../lib/ui/Crumbs.svelte';
   import PageHead from '../lib/ui/PageHead.svelte';
+  import ErinnerungenReiter from '../lib/ich/ErinnerungenReiter.svelte'; // «Erinnerungen an einem Ort»: In der App · Aufs Handy · Hinweise · Termine
   import Empty from '../lib/ui/Empty.svelte';
   import NeedsCard from '../lib/ich/NeedsCard.svelte'; // idea D3: what the app still needs to know
   import { FEEDS_KEY, ALERTS_KEY, PASSES, PASS_INFO, feedsOf, alertsOf, checkFeed, seasonOf, usuallyOpen, avalancheSeason, warningsFor } from '../lib/clear/news.js';
@@ -91,6 +92,7 @@
 <section class="hw" data-page="hinweise">
   <Crumbs crumbs={[{ label: t('Me|place'), href: '#/me' }]} here={t('Alerts and news')} />
   <PageHead title={t('Alerts and news')} text={t('What concerns you on the way, and news about velo and mountains. Everything is optional.')} />
+  <ErinnerungenReiter view="alerts" />
   <AreaIntro place="alerts" />
   <NeedsCard />
   <div class="hw-top">

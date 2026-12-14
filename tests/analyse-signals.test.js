@@ -6,11 +6,12 @@ const day = (i) => new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10)
 const days = (n) => Array.from({ length: n }, (_, i) => day(i));
 
 describe('bandOf', () => {
-  it('is the middle 80 % of the days', () => {
+  it('is the middle half of the days, like «üblich» on Stand (Noah «4a» 13.12.2026)', () => {
     const ds = days(41);
     const b = bandOf(ds, (d) => ds.indexOf(d)); // 0…40
-    expect(b[0]).toBeCloseTo(4);
-    expect(b[1]).toBeCloseTo(36);
+    expect(b[0]).toBe(10);
+    expect(b[1]).toBe(30);
+    expect(MIN_VALUES).toBe(30); // the same least number of days as Stand (auswerten/normal.js MIN)
   });
   it('needs enough values and some spread', () => {
     expect(bandOf(days(MIN_VALUES - 1), () => 50)).toBeNull();

@@ -131,8 +131,45 @@ export const HFV_DONE_KEEP = 14;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * One HRV check of a morning: { key, at (ms, first look), until (ms, last look), date, limit (ms), title, body, url }. The body has «{v}» for the value
- * (and «{min}» for the limit); null when something needed is missing. The limit is the one number the person set (or learned), never a health value.
+ * «Neue Bestwerte» (Noah 13.12.2026): the tiers of a best, in days («as good as not for so many days»); 0 is a record (never before).
+ * The app sends per value the numbers a night must beat per tier (src/lib/auswerten/bestwert.js bestLimits): limits, never the value of a day.
+ */
+export const BEST_TIERS = [60, 90, 180, 365, 0];
+export const BEST_DIR = { rhr: 'low', hrv: 'high' };
+const cleanLimits = (list) =>
+  (Array.isArray(list) ? list : [])
+    .map((x) => ({ days: num(x?.days), limit: num(x?.limit) }))
+    .filter((x) => x.days != null && BEST_TIERS.includes(x.days) && x.limit != null && x.limit > 0 && x.limit < 400)
+    .slice(0, BEST_TIERS.length);
+/** The words of a best: { title, rhr: { '60': …, '0': … }, hrv: { … } }; a missing line is left out (that tier says nothing). */
+function cleanBest(b) {
+  if (!b || typeof b !== 'object') return null;
+  const title = str(b.title, 80);
+  const out = { title, rhr: cleanLimits(b.rhr), hrv: cleanLimits(b.hrv), lines: { rhr: {}, hrv: {} } };
+  for (const k of ['rhr', 'hrv']) for (const d of BEST_TIERS) out.lines[k][d] = str(b.lines?.[k]?.[d], 200);
+  if (!title || (!out.rhr.length && !out.hrv.length)) return null;
+  return out;
+}
+/** The longest tier a value beats (days, 0 = a record) or null. The same rule as tierOf() in the app. */
+export function bestTier(key, value, limits) {
+  if (!BEST_DIR[key] || !Number.isFinite(value)) return null;
+  const low = BEST_DIR[key] === 'low';
+  let got = null;
+  let rank = -1;
+  for (const { days, limit } of limits ?? []) {
+    const r = days === 0 ? Infinity : days;
+    if ((low ? value < limit : value > limit) && r > rank) {
+      got = days;
+      rank = r;
+    }
+  }
+  return got;
+}
+
+/**
+ * One check of a morning: { key, at (ms, first look), until (ms, last look), date, limit (ms, or null), title, body, url, best }. The body has «{v}» for
+ * the value of the HRV (and «{min}» for the limit); null when something needed is missing. The limit is the one number the person set (or learned),
+ * never a health value. `best` (optional) adds the personal bests of the resting pulse and the HRV (cleanBest); then the limit may be null (only bests).
  */
 export function cleanHfv(x) {
   const at = num(x?.at);
@@ -142,9 +179,11 @@ export function cleanHfv(x) {
   const date = DAY_RE.test(x?.date ?? '') ? x.date : '';
   const title = str(x?.title, 80);
   const body = str(x?.body, 200);
-  if (at == null || until == null || until <= at || until - at > HFV_MAX_WINDOW_MS || limit == null || limit < 30 || limit > 250 || !key || !date || !title || !body) return null;
+  const best = x?.best ? cleanBest(x.best) : null;
+  const limitOk = limit != null ? limit >= 30 && limit <= 250 : !!best;
+  if (at == null || until == null || until <= at || until - at > HFV_MAX_WINDOW_MS || !limitOk || !key || !date || !title || (!body && !best)) return null;
   const url = str(x?.url, 200);
-  return { key, at, until, date, limit, title, body, url: url.startsWith('#/') ? url : '#/' };
+  return { key, at, until, date, limit, title, body, url: url.startsWith('#/') ? url : '#/', ...(best ? { best } : {}) };
 }
 
 /**
@@ -169,6 +208,83 @@ export function hfvStep(h, value, t) {
   return { act: 'send', msg: { title: h.title, body: fill(h.body), url: h.url, tag: h.key } };
 }
 
+/**
+ * What to do with a due check of the morning, given the values of the night { hrv, rhr } (ms / bpm, null when Fitbit has none yet).
+ * A check without `best` is the old HRV check (hfvStep). With `best`: the bests of the resting pulse and the HRV go into ONE message
+ * (the title of the bests); a high HRV that is no best adds its old sentence to it. Waits for the values until the last half hour of the window,
+ * then says what it has. → { act: 'send', msg, bests: ['rhr' | 'hrv'] } | { act: 'quiet' } | { act: 'wait', at } | { act: 'drop' }
+ */
+export function morningStep(h, v, t) {
+  if (!h.best) return hfvStep(h, v?.hrv ?? null, t);
+  if (t > h.until) return { act: 'drop' };
+  const hrv = Number.isFinite(v?.hrv) ? v.hrv : null;
+  const rhr = Number.isFinite(v?.rhr) ? v.rhr : null;
+  const needHrv = h.limit != null || h.best.hrv.length > 0;
+  const needRhr = h.best.rhr.length > 0;
+  if (((needHrv && hrv == null) || (needRhr && rhr == null)) && t + HFV_RETRY_MS <= h.until) return { act: 'wait', at: t + HFV_RETRY_MS };
+  const fill = (s, x) => s.replaceAll('{v}', String(Math.round(x))).replaceAll('{min}', String(Math.round(h.limit ?? 0)));
+  const lines = [];
+  const bests = [];
+  for (const [key, x] of [['rhr', rhr], ['hrv', hrv]]) {
+    const tier = x == null ? null : bestTier(key, x, h.best[key]);
+    const line = tier == null ? '' : h.best.lines[key][tier];
+    if (line) {
+      lines.push(fill(line, x));
+      bests.push(key);
+    }
+  }
+  if (hrv != null && h.limit != null && hrv >= h.limit && !bests.includes('hrv') && h.body) lines.push(fill(h.body, hrv));
+  if (!lines.length) return { act: 'quiet' };
+  return { act: 'send', msg: { title: bests.length ? h.best.title : h.title, body: lines.join(' ').slice(0, 240), url: h.url, tag: h.key }, bests };
+}
+
+/**
+ * «Wochen-Zusammenfassung der Bestwerte» (Noah 13.12.2026 «E»): one message on the Sunday evening, only when the week had a best.
+ * { key, at, until, date (the Sunday), title, body ({n} = how many days, {days} = which), url }; the server counts the days it told a best
+ * (rec.bestLog: only the day and the kind, never a value).
+ */
+export const MAX_SUM = 2;
+export const SUM_KEEP = 14;
+export function cleanSum(x) {
+  const at = num(x?.at);
+  const until = num(x?.until);
+  const key = str(x?.key, 100);
+  const date = DAY_RE.test(x?.date ?? '') ? x.date : '';
+  const title = str(x?.title, 80);
+  const body = str(x?.body, 200);
+  if (at == null || until == null || until <= at || until - at > HFV_MAX_WINDOW_MS || !key || !date || !title || !body) return null;
+  const url = str(x?.url, 200);
+  return { key, at, until, date, title, body, url: url.startsWith('#/') ? url : '#/' };
+}
+export function keepSum(fresh = [], old = [], done = []) {
+  const by = new Map((old ?? []).map((h) => [h.key, h]));
+  const dealt = new Set(done ?? []);
+  return fresh.filter((h) => !dealt.has(h.date)).map((h) => (by.has(h.key) ? { ...h, at: by.get(h.key).at } : h));
+}
+const dayMs = (d) => Date.parse(`${d}T12:00:00Z`);
+/** The message of the week or null: the days of the 7 days up to `date` on which a best was told, in the words of the app (wdays: Sun … Sat). */
+export function sumMessage(s, log, wdays = []) {
+  const days = [...new Set((log ?? []).map((e) => e?.d).filter((d) => DAY_RE.test(d ?? '') && dayMs(d) <= dayMs(s.date) && dayMs(d) > dayMs(s.date) - 7 * 864e5))].sort();
+  if (!days.length) return null;
+  const names = days.map((d) => wdays[new Date(dayMs(d)).getUTCDay()] || d.slice(5)).join(', ');
+  return { title: s.title, body: s.body.replaceAll('{n}', String(days.length)).replaceAll('{days}', names).slice(0, 240), url: s.url, tag: s.key };
+}
+/** What the bestLog keeps: the days with a best told (a day and a kind, no value), the newest SUM_KEEP days. */
+export const keepBestLog = (log, add = []) => {
+  const all = [...(Array.isArray(log) ? log : []), ...add].filter((e) => DAY_RE.test(e?.d ?? '') && BEST_DIR[e?.k]);
+  const seen = new Set();
+  const out = [];
+  for (const e of all.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))) {
+    const id = `${e.d}:${e.k}`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      out.push({ d: e.d, k: e.k });
+    }
+  }
+  const days = [...new Set(out.map((e) => e.d))].slice(0, SUM_KEEP);
+  return out.filter((e) => days.includes(e.d));
+};
+
 /** What the app sent, made safe. → { items, weather, texts, hotC } */
 export function cleanList(body) {
   const items = (Array.isArray(body?.items) ? body.items : []).map(cleanItem).filter(Boolean).slice(0, MAX_ITEMS);
@@ -176,8 +292,9 @@ export function cleanList(body) {
   const watch = (Array.isArray(body?.watch) ? body.watch : []).map(cleanWatch).filter(Boolean).slice(0, MAX_WEATHER);
   const rain = (Array.isArray(body?.rain) ? body.rain : []).map(cleanRain).filter(Boolean).slice(0, RAIN_MAX_TRIPS);
   const hfv = (Array.isArray(body?.hfv) ? body.hfv : []).map(cleanHfv).filter(Boolean).slice(0, MAX_HFV);
+  const sum = (Array.isArray(body?.sum) ? body.sum : []).map(cleanSum).filter(Boolean).slice(0, MAX_SUM);
   const hot = num(body?.hotC);
-  return { items, weather, watch, rain, hfv, air: body?.air ? cleanAir(body.air) : null, texts: cleanTexts(body?.texts), hotC: hot != null && hot >= 15 && hot <= 45 ? hot : 30 };
+  return { items, weather, watch, rain, hfv, sum, air: body?.air ? cleanAir(body.air) : null, texts: cleanTexts(body?.texts), hotC: hot != null && hot >= 15 && hot <= 45 ? hot : 30 };
 }
 
 /**
@@ -202,7 +319,7 @@ export function keepRain(fresh = [], old = []) {
 }
 
 /** The earliest time anything of this record is due, or null. */
-export const nextAt = (rec) => Math.min(Infinity, ...(rec?.items ?? []).map((i) => i.at), ...(rec?.weather ?? []).map((w) => w.at), ...(rec?.watch ?? []).map((w) => w.at), ...(rec?.rain ?? []).map((w) => w.at), ...(rec?.hfv ?? []).map((w) => w.at));
+export const nextAt = (rec) => Math.min(Infinity, ...(rec?.items ?? []).map((i) => i.at), ...(rec?.weather ?? []).map((w) => w.at), ...(rec?.watch ?? []).map((w) => w.at), ...(rec?.rain ?? []).map((w) => w.at), ...(rec?.hfv ?? []).map((w) => w.at), ...(rec?.sum ?? []).map((w) => w.at));
 
 /** Split into what is due now (and not stale), what is stale (dropped) and what waits. */
 export function split(list, now) {

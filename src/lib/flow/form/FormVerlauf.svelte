@@ -22,6 +22,7 @@
   import { dayLoads, formSeries, shownForm } from '../../form.js';
   import { addDays } from '../../health.js';
   import { SPANS, SPAN_DEFAULT, rhrNormal, dateMarks, peakOf } from './zeitraum.js';
+  import SpanneSchalter from '../../auswerten/SpanneSchalter.svelte';
   import { tripsIn } from './tourtage.js';
   import { dm } from '../garmin/words.js';
   import { t, num, locale } from '../../i18n.svelte.js';
@@ -41,7 +42,7 @@
   let sel = $state(null);
   let open = $state(null);
 
-  const days = $derived(SPANS.find((s) => s.key === span)?.days ?? 84);
+  const days = $derived(SPANS.find((s) => s.key === span)?.days ?? 91);
   // the page's own series is 84 days; another span counts again from the same loads (form.js)
   const series = $derived.by(() => {
     if (days === f.series.length) return f.series;
@@ -151,7 +152,7 @@
 {#if has}
   <div class="fv" data-chart="formweeks">
     <div class="top">
-      <Seg small full={false} label={t('Span|chart')} value={span} onchange={(v) => ((span = v), (sel = null))} options={SPANS.map((s) => ({ key: s.key, name: t(s.name) }))} />
+      <SpanneSchalter label={t('Span|chart')} value={span} onchange={(v) => ((span = v), (sel = null))} />
       <Seg small full={false} label={t('Show as')} value={view} onchange={(v) => (view = v)} options={[{ key: 'chart', name: t('Chart|table') }, { key: 'table', name: t('As table') }]} />
     </div>
     <div class="chips" role="group" aria-label={t('Show|layer')}>

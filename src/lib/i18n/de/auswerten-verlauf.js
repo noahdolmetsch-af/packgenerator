@@ -2,10 +2,6 @@
 export default {
   'Course|tab': 'Verlauf',
   'How your values moved, against your own usual. Only to look at, nothing is graded.': 'Wie sich deine Werte bewegt haben, gemessen an deinem eigenen Üblichen. Nur zum Ansehen, nichts wird bewertet.',
-  '4 wk|verlauf': '4 Wo.',
-  '12 wk|verlauf': '12 Wo.',
-  '6 mo|verlauf': '6 Mon.',
-  '2 yr|verlauf': '2 Jahre',
   'Day|verlauf': 'Tag',
   'No values from your watch yet': 'Noch keine Werte von deiner Uhr',
   'HRV, resting pulse and sleep come with Fitbit. After 30 days with a value, your usual range appears here.': 'HFV, Ruhepuls und Schlaf kommen mit Fitbit. Nach 30 Tagen mit einem Wert erscheint hier dein Übliches.',
@@ -32,7 +28,7 @@ export default {
   'Analysis: Course': 'Auswerten: Verlauf',
   'The tab «Course» of Analysis: HRV, resting pulse and sleep over 4 weeks to 2 years with your own usual range of the last 12 months behind them, your normal year by year, and two patterns of your nights (the hour you went to bed, the night after a long ride). Every group needs at least 15 nights. Observation, not a cause.': 'Der Reiter «Verlauf» von Auswerten: HFV, Ruhepuls und Schlaf über 4 Wochen bis 2 Jahre mit deinem eigenen Üblichen der letzten 12 Monate dahinter, dein Normal Jahr für Jahr und zwei Muster deiner Nächte (die Stunde, zu der du ins Bett gingst, die Nacht nach einer langen Fahrt). Jede Gruppe braucht mindestens 15 Nächte. Beobachtung, keine Ursache.',
   'Open Analysis and tap the tab «Course».': 'Öffne Auswerten und tippe auf den Reiter «Verlauf».',
-  'Pick 4 weeks, 12 weeks, 6 months or 2 years and point at a day for its value.': 'Wähle 4 Wochen, 12 Wochen, 6 Monate oder 2 Jahre und zeig auf einen Tag für seinen Wert.',
+  'Pick 4 weeks, 3 months, 1 year or 2 years and point at a day for its value.': 'Wähle 4 Wochen, 3 Monate, 1 Jahr oder 2 Jahre und zeig auf einen Tag für seinen Wert.',
   'Scroll to «Your normal over the years» and see how it moved.': 'Scrolle zu «Dein Normal über die Jahre» und sieh, wie es sich bewegt hat.',
   'Example: your HRV band in 2024 lay lower than in 2026; the nights after a ride over 3 h show 62 ms against 71 ms without a ride.': 'Beispiel: Dein HFV-Band lag 2024 tiefer als 2026; die Nächte nach einer Fahrt über 3 h zeigen 62 ms gegen 71 ms ohne Fahrt.',
   'Numbers of a group with few nights are not a result. The page greys them out under 15 nights.': 'Zahlen einer Gruppe mit wenigen Nächten sind kein Ergebnis. Die Seite graut sie unter 15 Nächten aus.',
@@ -47,5 +43,5 @@ export default {
   'Switch to 2 years: the lines show a point per week.': 'Wechsle zu 2 Jahre: die Linien zeigen einen Punkt pro Woche.',
   'Scroll down: «Your normal over the years» shows one band per year, and «What your data shows» the two patterns.': 'Scrolle nach unten: «Dein Normal über die Jahre» zeigt ein Band pro Jahr und «Was deine Daten zeigen» die zwei Muster.',
   'A pattern is a hint to look, not a reason. Your nights change with many things at once.': 'Ein Muster ist ein Hinweis zum Hinschauen, kein Grund. Deine Nächte ändern sich mit vielem zugleich.',
-  'Your values over time, your normal over the years and what your data shows.': 'Deine Werte über die Zeit, dein Normal über die Jahre und was deine Daten zeigen.',
+  'Your values over time and your normal over the years.': 'Deine Werte über die Zeit und dein Normal über die Jahre.',
 };

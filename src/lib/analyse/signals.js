@@ -1,16 +1,17 @@
 /**
  * «Gesundheitssignale» (Noah 03.11.2026, Idee 3 der Cockpit-Ideen): on the page of a Fitbit value (resting
- * pulse, HRV, sleep …) your personal range and what stands out against it. The range is the middle 80 % of
- * your last 12 months (10th to 90th percentile; Noah «1 a» 29.11.2026), so it is yours and not a textbook value. «Stands out» means:
+ * pulse, HRV, sleep …) your personal range and what stands out against it. The range is «üblich» of Auswerten › Stand: the
+ * middle half of your last 12 months (auswerten/normal.js; Noah «4a» 13.12.2026, before the middle 80 %), so it is yours and not a textbook value. «Stands out» means:
  * at least RUN days in a row on the same side outside the range. Observation only, never a diagnosis.
  * Pure: days are 'YYYY-MM-DD', oldest first; nothing reads the clock or the database.
  */
-import { quantile } from './detail.js';
+import { normalOf, MIN } from '../auswerten/normal.js';
+import { shiftDays } from '../daymath.js';
 
 /** The days the range is made of, ending at the last day shown. */
 export const BAND_DAYS = 365;
 /** The least days with a value before the app says a range at all. */
-export const MIN_VALUES = 14;
+export const MIN_VALUES = MIN; // the same as Stand (30 days)
 /** The least days in a row outside the range that count as «stands out». */
 export const RUN = 3;
 /** At most this many notes. */
@@ -20,11 +21,10 @@ const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Your personal range [low, high] over the days, or null with fewer than MIN_VALUES values or no spread. */
 export function bandOf(days, get) {
-  const vals = days.map((d) => fin(get(d))).filter((v) => v != null).sort((a, b) => a - b);
-  if (vals.length < MIN_VALUES) return null;
-  const lo = quantile(vals, 0.1);
-  const hi = quantile(vals, 0.9);
-  return hi > lo ? [lo, hi] : null;
+  if (!days?.length) return null;
+  const table = new Map(days.map((d) => [d, { v: fin(get(d)) }]));
+  const n = normalOf(table, 'v', shiftDays(days.at(-1), 1), days.length, MIN_VALUES);
+  return n && n.q3 > n.q1 ? [n.q1, n.q3] : null;
 }
 
 /**

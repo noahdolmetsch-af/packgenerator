@@ -71,9 +71,9 @@ test('Woche: the tab is lit and the old pages stay chips beside it', async ({ pa
   await expect(page.locator('[data-page="auswerten-heute"]')).toHaveCount(0);
 });
 
-test('Heute: the question «What did I do?» leads to Woche', async ({ page, context }) => {
+test('Stand: the tab Wochenblick leads to Woche', async ({ page, context }) => {
   await open(page, context, '#/auswerten');
-  await page.locator('[data-question="trained"]').click();
+  await page.locator('nav.ptabs a[href="#/auswerten/woche"], .side a[href="#/auswerten/woche"]').first().click();
   await expect(page.locator('[data-page="auswerten-woche"]')).toBeVisible();
 });
 

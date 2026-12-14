@@ -31,7 +31,7 @@ async function open(page, context, hash) {
   return errors;
 }
 
-test('Heute: the answer, your normal and the four questions', async ({ page, context }) => {
+test('Heute: the answer, your questions and your normal', async ({ page, context }) => {
   const errors = await open(page, context, '#/auswerten');
   await expect(page.locator('[data-page="auswerten-heute"]')).toBeVisible();
   // content first: the answer stands before everything else
@@ -43,8 +43,16 @@ test('Heute: the answer, your normal and the four questions', async ({ page, con
   await expect(hrv.locator('[data-normal-band]')).toBeVisible();
   await expect(hrv.locator('[data-place="below"]')).toHaveText(T('Lower than usual for you'));
   await expect(page.locator('[data-heute-normal] [data-value]')).toHaveCount(3);
-  // the four questions lead to pages
-  await expect(page.locator('[data-heute-questions] [data-question]')).toHaveCount(4);
+  // «Deine Fragen» (Noah «1a» 13.12.2026): the six questions of the page Fragen stand right under the answer, before your normal;
+  // no search field, and «Alle Auswertungen» is the last thing of the page
+  const qs = page.locator('[data-heute-fragen] [data-frage]');
+  await expect(qs).toHaveCount(6);
+  const y = async (sel) => (await page.locator(sel).first().boundingBox()).y;
+  expect(await y('[data-heute-answer]')).toBeLessThan(await y('[data-heute-fragen]'));
+  expect(await y('[data-heute-fragen]')).toBeLessThan(await y('[data-heute-normal]'));
+  await expect(page.locator('[data-suche-hier]')).toHaveCount(0);
+  // «Alle Auswertungen» is one closed line (CardFold) until it is tapped, the open card after
+  expect(await y('[data-heute-normal]')).toBeLessThan(await y('[data-alle-bereiche], [data-card-line="au:alle"]'));
   const w = page.viewportSize().width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
   await page.screenshot({ path: `/tmp/claude-0/work/shots/heute-${w}.png`, fullPage: true });
