@@ -98,6 +98,14 @@ describe('Fitbit types → app activities', () => {
     expect(defaultAct('tennis', ACTS)).toBe('tennis');
     expect(defaultAct('run', ACTS)).toBe('run');
     expect(defaultAct('treadmill', ACTS)).toBe('run');
+    // the treadmill goes to the person's own indoor run when there is one (Noah 14.12.2026); outdoors stays «Laufen»
+    const INDOOR = { id: 'act-in', name: 'Rennen indoor', ring: 'move', order: 40 };
+    expect(defaultAct('treadmill', [...ACTS, INDOOR])).toBe('act-in');
+    expect(defaultAct('treadmill', [...ACTS, { ...INDOOR, name: 'Laufband' }])).toBe('act-in');
+    expect(defaultAct('treadmill', [...ACTS, { ...INDOOR, name: 'Laufen indoor' }])).toBe('act-in');
+    expect(defaultAct('treadmill', [...ACTS, { ...INDOOR, paused: true }])).toBe('run');
+    expect(defaultAct('run', [...ACTS, INDOOR])).toBe('run');
+    expect(defaultAct('spinning', [...ACTS, INDOOR])).toBe('spin');
     expect(defaultAct('outdoorbike', ACTS)).toBe('bike');
     expect(defaultAct('spinning', ACTS)).toBe('spin');
     expect(defaultAct('weights', ACTS)).toBe('gym');

@@ -58,7 +58,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   // week: the Monday the page's one period switch shows (Auswerten › Woche); without it the week of ?w= or the default
   // between: something that asks for an answer (a snippet), between «This week» and «More on it»
   // after: the rest of the page (a snippet), shown inside «More on it»
-  let { params = new URLSearchParams(), week = null, between = null, after = null } = $props();
+  // detail: the switch Ruhig · Mehr · Alles in the head; Auswerten › Wochenblick puts it in its one control line instead (Noah 14.12.2026)
+  let { params = new URLSearchParams(), week = null, between = null, after = null, detail = true } = $props();
   const today = localDay();
 
   // everything once (a person's data is small); the week only picks from it
@@ -104,7 +105,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
     const b = bands?.[BAND_OF[f.key]];
     if (!b) return '';
     const fm = (v) => (f.key === 'hours' ? dauerSek(v) : num(v));
-    return `${t(valueName(f))}: ${valueOf(f)}${unitOf(f) ? ` ${unitOf(f)}` : ''}, ${t(PLACE[placeOf(b, f.value)])} (${t('Usual: {lo} to {hi}', { lo: fm(b.q1), hi: fm(b.q3) })})`;
+    return `${t(valueName(f))}: ${valueOf(f)}${unitOf(f) ? ` ${unitOf(f)}` : ''}, ${t(PLACE[placeOf(b, f.value)])} (${t('Usual range: {lo} to {hi}', { lo: fm(b.q1), hi: fm(b.q3) })})`;
   };
   const valueName = (f) => FIVE[f.key];
   function sentenceText(s) {
@@ -203,7 +204,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   <header class="ph">
     <h2 id="wr-title" class="wr-h">{running ? t('This week') : t('Week {n}', { n: isoWeek(monday) })}</h2>
     <p class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</p>
-    <div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>
+    {#if detail}<div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>{/if}
   </header>
 
   {#if running}<GoalCheck link />{/if}

@@ -174,6 +174,10 @@ test.describe('AB Deine Abfragen', () => {
     const areas = page.locator('[data-area]');
     await expect(areas).toHaveCount(11); // 10 areas and «Eigene»
     const erholung = page.locator('[data-area="erholung"]');
+    // «Wi gaht's? kürzer» (Noah 14.12.2026, Frage 3a): every area starts as its line; a tap opens it
+    await expect(erholung.locator('[data-q]')).toHaveCount(0);
+    await expect(erholung.locator('button.ah')).toHaveAttribute('aria-expanded', 'false');
+    await erholung.locator('button.ah').click();
     // 0.171 (on purpose): the 5 sample questions that are off wait folded behind «5 Musterfragen zeigen»
     await expect(erholung.locator('[data-q]')).toHaveCount(7);
     await erholung.locator('[data-samples-show]').click();
