@@ -218,7 +218,7 @@ export const HARD_SHARE = 1.2;
 export const hardOf = (cfg, summer) => setHours(cfg, Math.min(MAX_HOURS, Math.round(cfg.hours * HARD_SHARE)), summer);
 
 /** The hours goal of a week for its modes: harder, lighter or as it is (hard and light never both). */
-export const modeCfg = (cfg, summer, mode = {}) => {
+const hoursCfg = (cfg, summer, mode = {}) => {
   // «Stunden nur diese Woche» (Noah 29.11.2026 «1-5a»): the hours written for the week replace the goal, also in a week with TrainingPeaks (5a)
   if (mode.hours >= MIN_HOURS && mode.hours <= MAX_HOURS) {
     const out = setHours(cfg, mode.hours, summer);
@@ -229,6 +229,12 @@ export const modeCfg = (cfg, summer, mode = {}) => {
   const share = mode.hard ? HARD_SHARE : LIGHT_SHARE; // the goal for weeks with TrainingPeaks follows the kind of week
   return { ...out, tpHours: Math.min(MAX_HOURS, Math.max(MIN_HOURS, Math.round(cfg.tpHours * share))) };
 };
+
+/** «Ziele diese Woche» (Noah 13.12.2026 «1-5a», Frage 4a): the goals with one more or less of a unit for this one week (`mode.counts`); the stored goals stay. */
+export const countsCfg = (cfg, summer, counts = {}) => Object.entries(counts).reduce((c, [type, d]) => (d ? stepCount(c, type, d, summer) : c), cfg);
+
+/** The goals of a week for its modes: the hours (harder, lighter, written by hand) and the units of this one week. */
+export const modeCfg = (cfg, summer, mode = {}) => countsCfg(hoursCfg(cfg, summer, mode), summer, mode.counts);
 
 /**
  * The focus of a week (Noah 23.11.2026 «3a»): «Intervals» (`hit`) or «Strength» (`kraft`), one kind of week next to lighter and harder, never both.

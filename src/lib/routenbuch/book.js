@@ -256,3 +256,32 @@ export function keyStops(book) {
   rows.sort((a, b) => a.km - b.km);
   return rows.map((r) => ({ ...r, id: `${r.p.name || r.p.sub}|${Math.round(r.km)}` }));
 }
+
+/**
+ * «Book» rows (Noah 13.12.2026): every `step` km the position, the height and the next stops in driving direction, as in the first book:
+ * five food stops, three water stops and three beds, each as «+km from there» (food and beds with the name; more places at the same stop in brackets).
+ */
+export function bookRows(book, step = 5) {
+  const out = [];
+  const sectors = book.meta.sectors;
+  const list = (kind, km, n) => ahead(book, kind, km, n, 'egal', true).map((c) => ({ d: c.km - km, name: c.lead.name || c.lead.sub, more: c.m.length - 1 }));
+  for (let km = Math.ceil(book.k0 / step) * step; km <= book.k1; km += step) {
+    const sector = sectors.find((s) => km >= s.a && km < s.b && Math.abs(km - s.a) < step / 2) ?? null;
+    out.push({ km, ele: Math.round(eleAt(book, km)), sector, food: list('food', km, 5), water: list('water', km, 3), sleep: list('sleep', km, 3) });
+  }
+  return out;
+}
+
+/** The list of all stops (the directory): food, water and sleeping stops with their leading place, plus workshops, depots and other places, by kilometre. */
+export function directory(book, kind = 'all') {
+  const rows = [];
+  for (const [k, label] of [['food', 'food'], ['water', 'water'], ['sleep', 'sleep']]) {
+    if (kind !== 'all' && kind !== k) continue;
+    for (const c of stopsOf(book, k, 'egal', true, k === 'sleep' ? (p) => p.sub !== 'Unterstand' : undefined, k === 'sleep' ? 'ns' : '')) rows.push({ km: c.km, kind: label, p: c.lead, more: c.m.slice(1) });
+  }
+  for (const p of book.pois) {
+    const k = p.kind === 'bike' ? 'bike' : p.kind === 'depot' ? 'depot' : p.kind === 'other' ? 'other' : '';
+    if (k && (kind === 'all' || kind === k)) rows.push({ km: p.km, kind: k, p, more: [] });
+  }
+  return rows.sort((a, b) => a.km - b.km);
+}

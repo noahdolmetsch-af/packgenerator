@@ -266,6 +266,30 @@ export const SHARED_WAECHTER = [
   'tests/e2e/daumen.spec.js', 'tests/e2e/seitengroesse.spec.js', 'tests/e2e/bedienregeln.spec.js', 'tests/e2e/dichte-waechter.spec.js',
 ];
 
+/**
+ * The Handy-Wächter (Noah «Wächter 1a» 13.12.2026 15:00, `docs/decisions/buendeln-waechter-handy.md`): the width of the phone (live.spec.js with the
+ * zoom to 130 %, look.spec.js), the density of the first screen (handy-dichte-waechter.spec.js) and the shared building blocks of every address
+ * (bausteine-waechter.spec.js). Until 13.12. they ran only in the night run, and three PRs of that day turned `main` red because of it. Now
+ * they run with EVERY PR that changes something visible, also a small one (an exception to «small PRs run few specs»); about 5 minutes more.
+ */
+export const HANDY_WAECHTER = [
+  'tests/e2e/live.spec.js', 'tests/e2e/look.spec.js', 'tests/e2e/handy-dichte-waechter.spec.js', 'tests/e2e/bausteine-waechter.spec.js',
+];
+/** «Visible» = a file the person sees through: a page, a part, a style or a German text under src/. News lines, docs, tests and pictures of the news show nothing. */
+const VISIBLE = [/^src\/(?:[\w.-]+\/)*[\w.-]+\.(?:svelte|css|js)$/];
+const NOT_VISIBLE = [/^src\/lib\/news\//, /^src\/lib\/i18n\/de\/(?:index|auto\.gen)\.js$/, /\.(?:test|spec)\.js$/];
+/** The Handy-Wächter a PR asks for: all four when one changed file is visible, else none (`all` = the spec files a PR run can pick from). */
+export function handySpecs(files, all = allSpecFiles()) {
+  const list = files.map((f) => f.trim()).filter(Boolean);
+  const visible = list.some((f) => VISIBLE.some((re) => re.test(f)) && !NOT_VISIBLE.some((re) => re.test(f)));
+  return { specs: visible ? HANDY_WAECHTER.filter((f) => all.includes(f)) : [] };
+}
+/** Shared parts and Handy-Wächter together (what a PR adds after the normal selection, and what the update check looks at). */
+export function extraSpecs(files, all = allSpecFiles(), read, helpers) {
+  const shared = sharedSpecs(files, all, read, helpers);
+  return { ...shared, specs: [...new Set([...shared.specs, ...handySpecs(files, all).specs])].sort() };
+}
+
 /** A helper imported by more specs than this is not a narrow link (settle.js, clock.js are in nearly every spec). */
 export const HELPER_MAX = 60;
 
@@ -401,10 +425,11 @@ if (process.argv[1] && process.argv[1].endsWith('ci-scope.mjs')) {
   const schwer = r.mode === 'all';
   if (schwer && !voll) r = quickStage(lines, await map());
   // a shared part (side bar, window system, styles) also runs the Wächter and the specs that name what it draws (not when everything runs)
-  const shared = r.mode === 'specs' ? sharedSpecs(lines) : { parts: [], specs: [] };
+  // The Handy-Wächter (Noah «Wächter 1a» 13.12.2026) join in the same way, also a PR that would run nothing and a small one.
+  const shared = r.mode === 'specs' || r.mode === 'none' ? extraSpecs(lines) : { parts: [], specs: [] };
   if (shared.specs.length) {
     const merged = [...new Set([...r.specs, ...shared.specs])].sort();
-    r = { ...r, specs: merged, parts: partsFor(merged) };
+    r = { ...r, mode: 'specs', specs: merged, parts: partsFor(merged) };
   }
   // after an update (push with --before/--after): only what main's news touches (Noah 05.12.2026)
   const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -413,7 +438,7 @@ if (process.argv[1] && process.argv[1].endsWith('ci-scope.mjs')) {
     const git = (args, input) => execFileSync('git', args, { encoding: 'utf8', input, maxBuffer: 256 * 1024 * 1024 });
     const u = await updateDelta({ base, before: arg('before'), after: arg('after'), git, green: phoneGreen }).catch((e) => ({ why: `check failed: ${String(e.message).split('\n')[0]}` }));
     if (u.delta) {
-      const a = afterUpdate(r, u.delta, await map(), sharedSpecs);
+      const a = afterUpdate(r, u.delta, await map(), extraSpecs);
       r = { mode: a.mode, specs: a.specs, parts: a.parts };
       update = { update: a.update, why: a.why };
     } else update = { update: 'no', why: u.why };
