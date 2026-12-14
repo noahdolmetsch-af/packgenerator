@@ -30,7 +30,7 @@
     ['s0', t('Sleep from|buch'), 'time'],
     ['s1', t('Sleep until|buch'), 'time'],
   ]);
-  const put = (k, v) => setPlan(id, { ...(stored ?? {}), [k]: v });
+  const put = (k, v) => setPlan(id, { [k]: v });
   const changed = $derived(!!stored && Object.keys(stored).length > 0);
   const hours = $derived(Math.round(totalHours(plan)));
   const last = $derived(plan.days.at(-1));
