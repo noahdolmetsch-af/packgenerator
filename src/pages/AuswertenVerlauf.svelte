@@ -162,7 +162,7 @@
           <ul class="hi" data-hfv-top>
             {#each topList as d (d.day)}
               <li>
-                <b class="num">{num(d.hrv)}</b>
+                <b class="num">{num(Math.round(d.hrv))}</b>
                 <span><small>{dayTxt(d.day, { weekday: 'short', day: 'numeric', month: 'short' })}</small>{before(d)}</span>
               </li>
             {/each}
@@ -293,6 +293,7 @@
   }
   .hi b {
     font-size: var(--fs-sub);
+    white-space: nowrap; /* a value never breaks into «225.» and «3» */
   }
   .hi small {
     display: block;

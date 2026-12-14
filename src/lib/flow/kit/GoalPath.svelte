@@ -1,4 +1,5 @@
 <script>
+  import { dauer } from '../../dauer.js';
   /**
    * v0.105.0 Design-Refresh P8 «Aktiv» (B22 «Ziel-Pfad», A5 and A14): a path with stations, the part
    * walked in colour, «you are here» on it, the next stations as open rings. path: aktiv.js goalPath();
@@ -28,7 +29,7 @@
     const y = u * u * u * a.y + 3 * u * u * f * a.y + 3 * u * f * f * b.y + f * f * f * b.y;
     return { x, y };
   });
-  const fmt = (v) => `${num(v)}${unit === 'h' ? ' h' : unit === 'min' ? ' min' : ''}`;
+  const fmt = (v) => (unit === 'h' ? dauer(v * 60) : `${num(v)}${unit === 'min' ? ' min' : ''}`);
   const clip = `gp-${Math.random().toString(36).slice(2, 8)}`;
 </script>
 
