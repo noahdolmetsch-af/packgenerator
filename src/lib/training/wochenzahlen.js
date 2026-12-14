@@ -91,7 +91,18 @@ export function planShare(done, planned) {
 /** «x von y geplanten Einheiten» of the week starting `monday`, from the loaded data: Erledigt (`doneWeek`) against Geplant (`geplantWeek`, Einheiten im Plan). null while the data is not read. */
 export function weekShareOf(data, monday, today) {
   if (!data) return null;
-  return planShare(doneWeek(data, monday)?.n ?? 0, geplantWeek(data, monday, today)?.units ?? 0);
+  return planShare(Math.max(doneWeek(data, monday)?.n ?? 0, planTicks(data, monday, today)), geplantWeek(data, monday, today)?.units ?? 0);
+}
+
+/**
+ * The units of this week's plan the person ticked «only in the plan» (no history entry, so Erledigt does not know them): the plan says «I did it»
+ * (weekly log `done`). Meditation and stretching have their own line; units let go are out. 0 for weeks without a weekly plan (past weeks).
+ */
+export function planTicks(data, monday, today) {
+  const wp = weekPlanOf(data?.planner, monday, today);
+  if (!wp) return 0;
+  const gone = new Set(wp.log.released ?? []);
+  return wp.wk.units.filter((u) => !gone.has(u.id) && !QUIET.includes(u.type) && wp.log.done?.[u.id]).length;
 }
 
 /** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */

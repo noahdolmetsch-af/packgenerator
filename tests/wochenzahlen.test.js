@@ -3,7 +3,7 @@
 // Stelle gerechnet (src/lib/training/wochenzahlen.js); Training, Wochenplan, Meine Woche und Ziele lesen sie dort. Fiktive Daten, Kalendertage.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { planShare, doneWeek, planWeekNumbers, sessionsOfWeek, weekPlanOf, geplantWeek } from '../src/lib/training/wochenzahlen.js';
+import { planShare, doneWeek, planWeekNumbers, sessionsOfWeek, weekPlanOf, geplantWeek, planTicks, weekShareOf } from '../src/lib/training/wochenzahlen.js';
 import { weekCalc } from '../src/lib/weekcalc.js';
 import { weekNumbers, DEFAULT_BOUNDS } from '../src/lib/training.js';
 import { normAct } from '../src/lib/flow.js';
@@ -166,5 +166,22 @@ describe('planShare: «x von y geplanten Einheiten», the rest as «+ n weitere�
   it('no plan: everything done is extra', () => {
     expect(planShare(4, 0)).toEqual({ done: 0, of: 0, extra: 4 });
     expect(planShare(null, undefined)).toEqual({ done: 0, of: 0, extra: 0 });
+  });
+});
+
+describe('«nur im Plan» ticks count in x von y (the plan says «I did it», no history entry)', () => {
+  const TODAY = '2026-11-10';
+  const planner = { weekplan: {}, weeklog: null, plan: null, sp: null };
+  it('a ticked unit of the plan counts, meditation and stretching (own line) and units let go do not; past weeks have no planner week', () => {
+    const wp = weekPlanOf(planner, MON, TODAY);
+    const live = wp.wk.units.filter((u) => !['med', 'stretch'].includes(u.type));
+    const quiet = wp.wk.units.find((u) => ['med', 'stretch'].includes(u.type));
+    const done = { [live[0].id]: TODAY, [live[1].id]: TODAY, ...(quiet ? { [quiet.id]: TODAY } : {}) };
+    const withLog = (released = []) => ({ acts: [], flowActs: FLOW, log: [], sessions: [], planner: { ...planner, weeklog: { v: 1, weeks: { [MON]: { done, no: [], pins: {}, mode: {}, released, snap: null } } } } });
+    expect(planTicks(withLog(), MON, TODAY)).toBe(2);
+    expect(planTicks(withLog([live[1].id]), MON, TODAY)).toBe(1);
+    expect(planTicks(withLog(), '2026-11-02', TODAY)).toBe(0);
+    expect(weekShareOf(withLog(), MON, TODAY).done).toBe(2);
+    expect(weekShareOf(null, MON, TODAY)).toBeNull();
   });
 });
