@@ -17,6 +17,8 @@ import { loadBestRows } from '../auswerten/bestwert-data.js';
 import { homeForecast } from '../home-weather.js';
 import { outdoorActs } from '../outdoorquelle.js';
 import { REMIND_KEY, EVENING_IDS, MORNING_IDS } from '../abfragen/erinnerung.js';
+import { fetchForecast } from '../weather.js';
+import { savedDay } from './abend.js';
 
 export const PUSH_URL = 'https://packgen-three.vercel.app/api/push';
 const TOKEN_KEY = 'push.token';
@@ -63,6 +65,32 @@ async function post(body, doFetch = fetch) {
   return out;
 }
 
+/**
+ * «Der Abend davor»: a fresh forecast day for a tour that starts tomorrow (the saved one is often days old), so the message can say «rain from 14:00».
+ * Only when «The evening before» is on, the phone is online and the saved forecast is older than 3 hours; 3 seconds at most; nothing is stored.
+ * → { [tripId]: forecast day } (a tour without a place or without an answer is left out)
+ */
+export async function abendForecasts(trips, { push, homePlace }, now = new Date()) {
+  if (!push?.on || !push?.kinds?.eve || globalThis.navigator?.onLine === false) return {};
+  const tomorrow = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
+  const out = {};
+  await Promise.all(
+    trips
+      .filter((tr) => tr.status === 'planned' && !tr.skipped && tr.startDate === tomorrow)
+      .map(async (tr) => {
+        const place = tr.route?.start ?? (Number.isFinite(tr.place?.lat) ? tr.place : null) ?? homePlace;
+        if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) return;
+        const saved = Date.parse(tr.forecast?.fetchedAt ?? '');
+        if (savedDay(tr, now) && now.getTime() - saved < 3 * 36e5) return; // fresh enough: schedule.js takes the saved one
+        const late = new Promise((ok) => setTimeout(() => ok(null), 3000));
+        const f = await Promise.race([fetchForecast({ name: '', lat: place.lat, lon: place.lon }).catch(() => null), late]);
+        const day = f?.days?.find((d) => d.date === tr.startDate);
+        if (day) out[tr.id] = day;
+      }),
+  );
+  return out;
+}
+
 /** The data schedule.js needs, read from this device. */
 export async function readData() {
   const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY, REMIND_KEY, 'qmorningRemind']), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
@@ -86,7 +114,8 @@ export async function readData() {
   // «Täglich» (Noah 13.12.2026 «4a»): the morning message is left out on a day a morning question is answered already
   const qmorningDone = push?.on && push?.kinds?.qmorning ? await db.abAnswers.where('day').equals(from).filter((a) => MORNING_IDS.includes(a.qid)).count().catch(() => 0) : 0;
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
-  return { hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind }, lastBackup: meta?.at ?? null, now: new Date() };
+  const abendForecast = await abendForecasts(trips, { push, homePlace }).catch(() => ({}));
+  return { abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */

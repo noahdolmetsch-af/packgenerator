@@ -29,8 +29,6 @@ export default {
   'The day before at 18:00 and on the day at 08:00, as set in Merken.': 'Am Vortag um 18:00 und am Tag um 08:00, wie in Merken eingestellt.',
   'Water the plants': 'Pflanzen giessen',
   'On the day a plant needs water.': 'Am Tag, an dem eine Pflanze Wasser braucht.',
-  'Evening before a trip': 'Vorabend vor der Tour',
-  'The evening-before check, at the time of «Eigene Werte».': 'Der Vorabend-Check, zur Zeit aus «Eigene Werte».',
   'Weather on the tour day': 'Wetter am Tourtag',
   'At 06:30, only for a storm, heat, ice or a thunderstorm.': 'Um 06:30, nur bei Sturm, Hitze, Glätte oder Gewitter.',
   'Ice in the morning': 'Glätte am Morgen',

@@ -159,12 +159,12 @@ test('cold: the temperature rule the app suggests follows', async ({ page, conte
   await expect(dialog.locator('#it-cold-ex')).toHaveText(T('e.g. {x}', { x: '6' }));
 });
 
-test('hot from and the evening-before reminder: settings only, standards 30 C and 19:00', async ({ page, context }, info) => {
+test('hot from and the evening-before reminder: settings only, standards 30 C and 20:00', async ({ page, context }, info) => {
   await start(page, context, info);
   await page.goto('./#/me/werte');
   await expect(row(page, 'hotC')).toContainText(T('From this temperature the app warns you on the morning of the tour day.'));
   await expect(row(page, 'hotC')).toContainText(T('Standard: {value}', { value: T('{n} °C', { n: 30 }) }));
-  await expect(row(page, 'eveRemindAt')).toContainText(T('Standard: {value}', { value: T('{time}|clock', { time: '19:00' }) }));
+  await expect(row(page, 'eveRemindAt')).toContainText(T('Standard: {value}', { value: T('{time}|clock', { time: '20:00' }) }));
   // a time in 15-minute steps: 20:37 becomes 20:30, the plus button adds 15 minutes
   await row(page, 'eveRemindAt').getByRole('textbox', { name: T(FIELD.eveRemindAt.name) }).fill('20:37');
   await row(page, 'eveRemindAt').getByRole('textbox', { name: T(FIELD.eveRemindAt.name) }).press('Enter');
