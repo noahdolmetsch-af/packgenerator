@@ -37,6 +37,7 @@
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { askDelete, deleteWithUndo } from '../../lib/ui/ask.js';
   import { SPORT_ICON, sportName, hms, km2, dm, rangeText, monthShort } from '../../lib/flow/garmin/words.js';
+  import { dauerSek } from '../../lib/dauer.js';
   import { localDay } from '../../lib/localday.js';
   import { AZM_WEEK_KEY, azmWeekOf } from '../../lib/health.js';
   import { t, num, locale } from '../../lib/i18n.svelte.js';
@@ -202,7 +203,8 @@
       undo: (saved) => putEntries(k, saved),
     });
   }
-  const fmtV = (k, v) => (k === 'time' ? hms(v) : k === 'km' ? km2(v) : num(Math.round(v)));
+  // a sum of time is written like every time of the app («12 h 05», dauer.js); one ride keeps its clock time (h:mm:ss, like its own page)
+  const fmtV = (k, v) => (k === 'time' ? dauerSek(v) : k === 'km' ? km2(v) : num(Math.round(v)));
   const unit = (k) => (k === 'km' ? 'km' : k === 'hm' ? 'm' : k === 'kcal' ? 'kcal' : '');
   const label = (k) => (monthly ? monthShort(k) : dm(k));
   const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', timeZone: 'UTC' });
