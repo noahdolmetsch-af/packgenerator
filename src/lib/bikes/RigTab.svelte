@@ -39,6 +39,7 @@
   // bike choice as one row to swipe on a phone, the bag plan says what is outside the bags (Paket C: the
   // weights stay those of the last used setup, TS 3b, so there is no trip choice), the rarely used parts in one fold at the end.
   import VeloHead from './VeloHead.svelte';
+  import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import BikeChips from './BikeChips.svelte';
   import Fold from '../ui/Fold.svelte';
   import PasstHier from '../ui/PasstHier.svelte';
@@ -157,6 +158,7 @@
     title={t('My setup|tab')}
     sub={t('{bike} · photos, weight, bags, changes', { bike: bike.name })}
   />
+  <VeloReiter view="rig" bikeId={bike.id} />
   <p class="purpose" data-purpose="setup">{t('My setup: how this bike is set up for your rides, with bags, weight and changes.')}</p>
   {#if bikes.length > 1}<BikeChips {bikes} current={bike.id} onpick={(id) => onbike?.(id)} />{/if}
   <HintCard page="rig" />

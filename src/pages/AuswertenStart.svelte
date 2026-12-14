@@ -46,7 +46,8 @@
   const title = $derived(period.mode === 'all' ? t('All time') : labelOf(period, today, locale()));
   const range = $derived({ from: win.from, to: win.to, week, title });
   const avg = $derived(week ? averages(data?.checks ?? [], today, 7) : averagesBetween(data?.checks ?? [], win.from, win.to));
-  const n1 = (v) => (v == null ? '–' : v.toLocaleString(lang.v === 'de' ? 'de-DE' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+  // one decimal like every number of the app (de-CH: «6.4», never «6,4»)
+  const n1 = (v) => (v == null ? '–' : v.toLocaleString(lang.v === 'de' ? 'de-CH' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 </script>
 
 {#snippet waiting()}

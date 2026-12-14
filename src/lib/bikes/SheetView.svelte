@@ -25,6 +25,7 @@
   import { t, tn, num, dateOf } from '../i18n.svelte.js';
   import { Copy, Printer, Pencil, Share2, Check } from '@lucide/svelte';
   import VeloHead from './VeloHead.svelte';
+  import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import SheetFolder from './SheetFolder.svelte';
   import ValueCard from './ValueCard.svelte';
   import { FIT_KEY, fitValue, setFit, readValue } from '../bikespecs.js';
@@ -606,6 +607,7 @@
       {:else}<a class="btn hi" href={bikesHash({ tab: 'setup', bike: bikeId, sheet: 'all', from })} data-explain={t('Whole folder as PDF')}><Printer size={16} aria-hidden="true" />{t('Whole folder')}</a>{/if}
       <button type="button" class="btn" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>{t('Choose sheets')}</button>
     </VeloHead>
+    <VeloReiter view="mappe" bikeId={bikeId} />
     {#if said}<p class="said noprint" role="status">{said}</p>{/if}
     <div class="svcols">
       <div class="svmain">

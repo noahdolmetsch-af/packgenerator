@@ -70,6 +70,9 @@ test('Im Fokus: the ticked sports stand next to the Strava sports, in the cards 
   await expect(cards.nth(1)).toContainText(`${T('about {time}', { time: '2 h 15' })}`);
   await expect(cards.nth(2)).toContainText('1 h 30');
   await expect(cards.nth(2)).not.toContainText(T('about {time}', { time: '1 h 30' }));
+  // the Strava card writes its time like every time of the app (50 min), not as a stopwatch (0:50:00)
+  await expect(cards.nth(0)).toContainText('50 min');
+  await expect(cards.nth(0)).not.toContainText('0:50:00');
   // a card opens the «Rückblick pro Sportart» of that sport
   await expect(cards.nth(1)).toHaveAttribute('href', '#/auswerten/sportjahr/tennis');
 

@@ -170,7 +170,7 @@ test('Zahlen-Wächter: eine bekannte Woche zählt auf Heute, in Woche und im Spo
   if (await more.count()) await more.click(); // a phone shows the first cards, the rest after «Alle n zeigen»
   const hours = page.locator('[data-ms^="x.hours"] .v b').first();
   await expect(hours).toBeVisible();
-  same('meilenstein-stunden', 'Stunden in Bewegung (dasselbe Jahr)', { 'Auswerten › Woche (Zeit in Bewegung, Haken + Strava + Uhr)': wo.hours, 'Meilensteine «Stunden in Bewegung»': first(await hours.textContent()) });
+  same('meilenstein-stunden', 'Stunden in Bewegung (dasselbe Jahr)', { 'Auswerten › Woche (Zeit in Bewegung, Haken + Strava + Uhr)': wo.hours, 'Meilensteine «Stunden in Bewegung»': hoursOf(await hours.textContent()) });
 
   expect(errors).toEqual([]);
 });
