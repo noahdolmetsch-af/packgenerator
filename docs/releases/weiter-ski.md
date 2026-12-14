@@ -1,6 +1,6 @@
-# Sackgassen-Wächter wartet aufs Laden; die zwei Ski-Checks enden mit «Weiter zu»
+# Sackgassen-Wächter wartet aufs Laden; Rucksack-Check, Start-Check und Meine Aktivitäten enden mit «Weiter zu»
 
-PR folgt · 13.12.2026 · Auftrag: Reparatur mit Vorrang (Sackgassen-Wächter aus PR 2354, auf main am Handy mal rot, mal grün; Hinweis aus dem Thread «Bereich Auswerten verbessern», Wackel-Thread). Kein Test wird gelockert, kein festes Warten, keine Altliste ergänzt.
+PR 2356 · 13.12.2026 · Auftrag: Reparatur mit Vorrang (Sackgassen-Wächter aus PR 2354, auf main am Handy mal rot, mal grün; Hinweis aus dem Thread «Bereich Auswerten verbessern», Wackel-Thread). Kein Test wird gelockert, kein festes Warten, keine Altliste ergänzt.
 
 ## Was ist neu
 - `tests/e2e/sackgassen-waechter.spec.js`: Der Wächter schaute auf das Ende der Seite, sobald sie «nicht mehr leer» war. `#/ski/check` und `#/ski/start` sind während des Ladens noch kurz (dann zählt der Zurück-Link oben als nächster Schritt), und nach dem Laden lang (dann steht der Link nicht mehr am Ende): Je nach Tempo war der Lauf grün oder rot (lokal 1 von 4 rot; nach dem Laden 3 von 3 rot). Der Wächter wartet jetzt auf den Zustand «die Höhe des Inhalts steht zehn Bilder lang still» und misst erst dann. Das kann auch weitere Seiten zeigen, die bisher nur durch die zu frühe Messung grün waren: dann bekommen sie «Weiter zu» (nicht die Altliste).
