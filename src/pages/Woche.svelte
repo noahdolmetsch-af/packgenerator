@@ -229,7 +229,7 @@
       trips: statParts(tn(u.trips, '{n} trip|week', '{n} trips|week')),
       // the done units are the shared Erledigt of the week; the ones still open are the sessions and dates of the week that are not done yet
       // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the done units against the planned ones (one place, wochenzahlen.js), what was done beyond the plan stands behind it
-      units: wkShare ? (wkShare.of ? statParts(`${wkShare.done} ${t('of {n} planned sessions done|week', { n: wkShare.of })}${wkShare.extra ? ` ${t('+ {n} more', { n: wkShare.extra })}` : ''}`) : statParts(tn(wkShare.extra, '{n} session done|week', '{n} sessions done|week'))) : ['', ''],
+      units: wkShare ? (wkShare.of ? statParts(`${wkShare.done} ${t('of {n} planned sessions done|week', { n: wkShare.of })}${wkShare.extra ? ` ${t('+ {n} more', { n: wkShare.extra })}` : ''}`) : (wkShare.extra ? statParts(tn(wkShare.extra, '{n} session done|week', '{n} sessions done|week')) : statParts(tn(0, '{n} session|week', '{n} sessions|week')))) : ['', ''],
       dates: statParts(tn(u.dates, '{n} date', '{n} dates')),
       todos: statParts(tn(u.todos, '{n} to-do', '{n} to-dos')),
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),
