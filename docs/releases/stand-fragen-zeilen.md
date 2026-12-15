@@ -1,6 +1,6 @@
 # Stand: deine Fragen als Zeilen
 
-PR #(offen) · 15.12.2026 · Auftrag: Fund F-12 des täglichen impeccable-Tests, Noah «Freigeben» 15.12.2026 10:04 (Karte im impeccable-Thread), gebaut im Thread «Bereich Auswerten verbessern»
+PR #2412 · 15.12.2026 · Auftrag: Fund F-12 des täglichen impeccable-Tests, Noah «Freigeben» 15.12.2026 10:04 (Karte im impeccable-Thread), gebaut im Thread «Bereich Auswerten verbessern»
 
 ## Was ist neu
 - Auswerten › Stand › «Deine Fragen»: Auch beantwortete Fragen sind jetzt je eine Zeile (Frage und Anfang der Antwort in einer Zeile, `FrageKarte` mit `row`); ein Tipp öffnet Antwort, Grenze, «Stand heute», wie gerechnet und «Mehr dazu». Fragen, die noch Daten brauchen, waren schon Zeilen.
