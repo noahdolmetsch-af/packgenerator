@@ -75,7 +75,12 @@ export function joinSectors(files = []) {
 
 /** Read the files (File objects) in natural order and join them. Throws with a plain reason. */
 export async function readSectorFiles(fileList) {
-  const files = naturalSort([...fileList].map((f) => f.name)).map((n) => [...fileList].find((f) => f.name === n));
+  // Sorted by file, not by name: two files with the same name (two folders, or a phone that hands them over alike) are both read,
+  // not the first one twice (Noah 15.12.2026: three files loaded, but the route came from one only).
+  const files = [...fileList]
+    .map((f, i) => ({ f, i }))
+    .sort((a, b) => a.f.name.localeCompare(b.f.name, undefined, { numeric: true, sensitivity: 'base' }) || a.i - b.i)
+    .map((x) => x.f);
   const parsed = [];
   for (const f of files) {
     const text = await f.text();

@@ -33,6 +33,14 @@ describe('the race route from sectors (learning: 11 files) and own stops', () =>
     const far = [files[0], { name: 'weit weg', points: sector(200, 5, 400, 0) }];
     expect(F.joinSectors(far).gaps.length).toBe(1);
   });
+  it('files with the same name are all read, not the first one again (Noah 15.12.2026)', async () => {
+    const gpx = (lat) => `<gpx><trk><trkseg>${Array.from({ length: 20 }, (_, i) => `<trkpt lat="${lat + i * 0.002}" lon="8"><ele>400</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
+    const file = (name, text) => ({ name, text: async () => text });
+    const { route } = await F.readSectorFiles([file('route.gpx', gpx(46)), file('route.gpx', gpx(47)), file('route.gpx', gpx(48))]);
+    expect(route.sectors.length).toBe(3);
+    expect(new Set([route.start.lat, route.end.lat]).size).toBe(2);
+    expect(route.end.lat).toBeGreaterThan(48);
+  });
   it('natural order: 2 before 10', () => {
     expect(F.naturalSort(['S-10.gpx', 'S-2.gpx', 'S-1.gpx'])).toEqual(['S-1.gpx', 'S-2.gpx', 'S-10.gpx']);
   });
