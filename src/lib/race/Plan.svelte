@@ -18,7 +18,7 @@
   import { viewQ, setBox, stateOf } from './view.js';
   import { raceHref } from './parts.js';
   import { SAMPLE_TASKS, tasksDone } from './sample.js';
-  import { t, tn, isDe } from '../i18n.svelte.js';
+  import { t, tn, isDe, num } from '../i18n.svelte.js';
   import { FUEL_KEY } from '../fuel.js';
   import { RIDER_KEY } from '../weight.js';
   import { riderKg } from '../energie.js';
@@ -157,7 +157,7 @@
           {#if sum.night1}<div><b>{sum.night1.place || (sum.night1.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</b><small>{t('Night 1 at km {km}, arrival {time}', { km: sum.night1.km, time: timeOf(sum.night1.arrive) })}</small></div>{/if}
           {#if sum.depot}<div><b>{t('Day {n}, about {time}', { n: sum.depot.n, time: timeOf(sum.depot.at) })}</b><small>{t('Depot at km {km}', { km: sum.depot.km })}</small></div>{/if}
         </div>
-        {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, gnote.args)}</p>{/if}
+        {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, Object.fromEntries(Object.entries(gnote.args).map(([k, v]) => [k, num(v)])))}</p>{/if}
         {#if sum.sundays.length}
           <ul class="rc-list">
             {#each sum.sundays as s (s.n)}<li class="rc-row"><span class="rc-row-main"><b>{t('Sunday, day {n}', { n: s.n })}</b><small>{t('km {a}–{b}: {n} shops on the way. Buy before.', { a: s.fromKm, b: s.toKm, n: s.shops })}</small></span></li>{/each}

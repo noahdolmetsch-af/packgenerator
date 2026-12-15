@@ -135,7 +135,7 @@
     </div>
     <label class="rc-lab">{t('Goal: days')}<input class="inp rc-num" type="number" min="1" max="40" value={ctx.trip.days ?? ''} onchange={saveDays} data-race-target /></label>
     {#if needH}<p class="rc-text">{t('For {n} days you ride about {h} a day (without stops).', { n: target, h: hm(needH) })}</p>{/if}
-    {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, gnote.args)}</p>{/if}
+    {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, Object.fromEntries(Object.entries(gnote.args).map(([k, v]) => [k, num(v)])))}</p>{/if}
     {#if cd && cd.days > 0}<p class="rc-note">{tn(cd.weeks, 'Still {n} week to the start.', 'Still {n} weeks to the start.')}</p>{/if}
   </RaceBox>
 
