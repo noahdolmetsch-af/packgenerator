@@ -395,6 +395,58 @@ export function simPlan(sim, km, profile = []) {
   return { start: own.start, end: own.end, kmh: km / rideH, rideH, offH: (own.end - own.start) / 36e5 - rideH, blocks: own.blocks, etaOf, kmAt, days: cal, stages: sim.days, way: sim.way, fromStrategy: true, gain: eff.gain ?? null };
 }
 
+/** The most riding hours a day the plan may stretch to, to reach a goal in days (more is not a plan any more). */
+export const GOAL_MAX_H = 16;
+
+/**
+ * The whole plan inputs of a race in ONE place (Noah 14.12.2026 «1-5a», goal 3a): the assumptions, the three ways and the chosen one.
+ * With a goal in days (the days of the trip) the plan is calculated towards it: when the plan needs more days than the goal and you did not set
+ * «Riding hours a day at most» yourself, that value is raised in steps of half an hour (up to GOAL_MAX_H) until the goal fits; the raised value
+ * is shown as the source «goal». → { as, sims, sim, fit } with fit = null (no goal) or
+ * { goal, days (of the plan used), base (days before), baseH (the assumption), maxH (the one used), raised, reached, floor (days at the most hours, when not reached) }.
+ */
+export function planFor({ km, profile = [], pois = [], start, stored = {}, fromRides = null, goalDays = null }) {
+  const base = assumptionsOf(stored, fromRides);
+  const input = { km, profile, pois, start, own: stored.ownAssume ?? [], fixed: stored.fixedNights ?? {} };
+  const way = stored.way ?? 'mixed';
+  let as = base;
+  let fit = null;
+  const goal = Math.round(Number(goalDays));
+  if (goal > 1 && km > 0 && start) {
+    const daysOf = (a) => {
+      const r = simulate({ ...input, way, as: a });
+      return r?.done ? r.days.length : null;
+    };
+    const baseH = Number(base.maxRideH?.value) || 11;
+    const d0 = daysOf(base);
+    fit = { goal, days: d0, base: d0, baseH, maxH: baseH, raised: false, reached: d0 != null && d0 <= goal, floor: null };
+    if (d0 != null && d0 > goal && base.maxRideH?.src !== 'yours') {
+      let last = d0;
+      for (let h = baseH + 0.5; h <= GOAL_MAX_H + 1e-9; h += 0.5) {
+        const a = { ...base, maxRideH: { value: h, src: 'goal' } };
+        const d = daysOf(a);
+        if (d != null) last = d;
+        if (d != null && d <= goal) {
+          as = a;
+          fit = { ...fit, days: d, maxH: h, raised: true, reached: true };
+          break;
+        }
+      }
+      if (!fit.reached) fit = { ...fit, floor: last };
+    }
+  }
+  const sims = compareWays({ ...input, as });
+  return { as, sims, sim: sims.find((x) => x?.way === way) ?? null, fit };
+}
+
+/** What the goal in days and the plan say about each other, as a sentence for «Start and goal» and the plan page; null when there is nothing to say. */
+export function goalNote(fit) {
+  if (!fit || fit.days == null) return null;
+  if (fit.raised) return { text: 'For {goal} days the plan rides up to {h} h a day (your assumption: {base} h).', args: { goal: fit.goal, h: fit.maxH, base: fit.baseH }, warn: fit.maxH >= 12 };
+  if (!fit.reached) return { text: 'The plan needs {days} days, your goal is {goal}.', args: { days: fit.days, goal: fit.goal }, warn: true };
+  return null;
+}
+
 /** All three ways side by side. */
 export const compareWays = (input) => WAYS.map((w) => simulate({ ...input, way: w.key }));
 

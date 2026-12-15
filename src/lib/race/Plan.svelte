@@ -12,7 +12,7 @@
   import EditList from './EditList.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
-  import { WAYS, ASSUMPTIONS, OWN_KINDS } from './strategy.js';
+  import { WAYS, ASSUMPTIONS, OWN_KINDS, goalNote } from './strategy.js';
   import { hm, localOf, newId, seriesKey, sameRace, raceOf } from './race.js';
   import { summaryOf, recommend, casesOf, scenarioFrom, applyScenario, playScenario, CASE_GROUPS } from './overview.js';
   import { viewQ, setBox, stateOf } from './view.js';
@@ -35,9 +35,10 @@
   const timeOf = (ms) => localOf(ms).slice(11, 16);
   const when = (ms) => `${dayFmt(ms)} ${timeOf(ms)}`;
   const wayName = (k) => t(WAYS.find((w) => w.key === k)?.name ?? '');
-  const SRC = { yours: 'yours', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
+  const SRC = { yours: 'yours', goal: 'for your goal', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
 
   const sum = $derived(summaryOf({ sim, pois: ctx.pois, km }));
+  const gnote = $derived(goalNote(ctx.fit));
   const rec = $derived(recommend(ctx.sims, t));
   const cases = $derived(casesOf({ ...ctx, km, fuel: $fuelQ?.value ?? null, kg: riderKg($kgQ?.value) }, t));
   const filled = $derived(cases.filter((c) => !c.open).length);
@@ -156,6 +157,7 @@
           {#if sum.night1}<div><b>{sum.night1.place || (sum.night1.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</b><small>{t('Night 1 at km {km}, arrival {time}', { km: sum.night1.km, time: timeOf(sum.night1.arrive) })}</small></div>{/if}
           {#if sum.depot}<div><b>{t('Day {n}, about {time}', { n: sum.depot.n, time: timeOf(sum.depot.at) })}</b><small>{t('Depot at km {km}', { km: sum.depot.km })}</small></div>{/if}
         </div>
+        {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, gnote.args)}</p>{/if}
         {#if sum.sundays.length}
           <ul class="rc-list">
             {#each sum.sundays as s (s.n)}<li class="rc-row"><span class="rc-row-main"><b>{t('Sunday, day {n}', { n: s.n })}</b><small>{t('km {a}–{b}: {n} shops on the way. Buy before.', { a: s.fromKm, b: s.toKm, n: s.shops })}</small></span></li>{/each}
