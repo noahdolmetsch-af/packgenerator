@@ -45,5 +45,5 @@
       <button type="button" class="rc-tab" aria-current={tab === k ? 'page' : undefined} onclick={() => (tab = k)} data-bk-tab={k}>{name}</button>
     {/each}
   </nav>
-  {#if tab === 'now'}<BookJetzt {book} bind:km />{:else if tab === 'plan'}<BookPlan {book} {id} start={ctx.trip.startDate ?? ''} />{:else if tab === 'calls'}<BookCalls {book} {id} start={ctx.trip.startDate ?? ''} />{:else if tab === 'climbs'}<BookClimbs {book} pick={(k) => { km = Math.round(k * 10) / 10; tab = 'now'; }} />{:else if tab === 'gaps'}<BookGaps {book} />{:else if tab === 'book'}<BookList {book} pick={(k) => { km = k; tab = 'now'; }} />{:else}<BookInfo {id} {stored} {ctx} />{/if}
+  {#if tab === 'now'}<BookJetzt {book} bind:km />{:else if tab === 'plan'}<BookPlan {book} {id} {ctx} />{:else if tab === 'calls'}<BookCalls {book} {id} start={ctx.trip.startDate ?? ''} />{:else if tab === 'climbs'}<BookClimbs {book} pick={(k) => { km = Math.round(k * 10) / 10; tab = 'now'; }} />{:else if tab === 'gaps'}<BookGaps {book} />{:else if tab === 'book'}<BookList {book} pick={(k) => { km = k; tab = 'now'; }} />{:else}<BookInfo {id} {stored} {ctx} />{/if}
 </div>

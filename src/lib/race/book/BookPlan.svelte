@@ -1,19 +1,24 @@
 <script>
   /**
-   * «Time plan» of the book (Noah 13.12.2026 «jetzt»): from the start and the pace, when you reach which kilometre, how long each race day is
-   * (the sleep window cuts the day), where to sleep near its end, and every 25 km the arrival, the light and the height. An estimate, not a promise.
-   * The settings stay on this device next to the book data (not in the backup, not synced); changed fields only, so the race date still leads.
+   * «Time plan» of the book (Noah 13.12.2026 «jetzt»; since 14.12.2026 «1-5a» it calculates nothing of its own): the times come from the plan of the race
+   * (the Strategie: start, pace, breaks, sleep and the way to sleep), laid over the book's height line. So a change of the start, the days or the pace
+   * shows here at once, like on the race map and in Race mode. Shown: when you reach which kilometre, how long each race day is, where to sleep near its
+   * end, and every 25 km the arrival, the light and the height. An estimate, not a promise.
+   * Only a race with a book but without a route to play through still gets a plain estimate, from the same values of the Strategie.
    */
-  import { planOf, planRows, sleepNear, totalHours, paramsOf, localOf } from '../../routenbuch/plan.js';
-  import { planQuery, setPlan, resetPlan } from '../../routenbuch/bookstore.js';
-  import { t, num } from '../../i18n.svelte.js';
+  import { planOf, planFromRace, paramsFromRace, planRows, sleepNear, totalHours, localOf } from '../../routenbuch/plan.js';
+  import { resetPlan } from '../../routenbuch/bookstore.js';
+  import { WAYS } from '../strategy.js';
+  import { raceHref } from '../parts.js';
+  import { t, isDe, num } from '../../i18n.svelte.js';
 
-  let { book, id, start = '' } = $props();
-  const planQ = planQuery(id);
-  const stored = $derived($planQ?.data ?? null);
-  const lead = $derived(/^\d{4}-\d{2}-\d{2}/.test(start) ? { start: `${start.slice(0, 10)}T06:00` } : {});
-  const params = $derived(paramsOf({ ...lead, ...stored }));
-  const plan = $derived(planOf(book, params));
+  let { book, id, ctx } = $props();
+  const own = $derived(planFromRace(book, ctx.plan, ctx.route?.km));
+  const plan = $derived(own ?? planOf(book, paramsFromRace(ctx.race, ctx.as)));
+  // the old own settings of the book (start 08:00, other pace) are not read any more: remove them once
+  $effect(() => {
+    resetPlan(id);
+  });
   const rows = $derived(planRows(plan, book, 25));
   const fmt = (x) => num(Math.round(x * 10) / 10);
   const WD = $derived([t('Sun|buch'), t('Mon|buch'), t('Tue|buch'), t('Wed|buch'), t('Thu|buch'), t('Fri|buch'), t('Sat|buch')]);
@@ -21,31 +26,27 @@
     const z = localOf(ms, plan.off);
     return `${WD[z.wd]} ${String(z.h).padStart(2, '0')}:${String(z.mi).padStart(2, '0')}`;
   };
+  const startText = $derived(new Date(plan.t0).toLocaleString(isDe() ? 'de-CH' : 'en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const light = (x) => (x === 'day' ? t('Daylight|buch') : x === 'dusk' ? t('Dusk|buch') : x === 'night' ? t('Night|buch') : '');
-  const FIELDS = $derived([
-    ['hmh', t('Metres of climb per hour uphill|buch'), 'number'],
-    ['vf', t('km/h on the flat|buch'), 'number'],
-    ['pause', t('Breaks in %|buch'), 'number'],
-    ['fat', t('Tiredness in % per day|buch'), 'number'],
-    ['s0', t('Sleep from|buch'), 'time'],
-    ['s1', t('Sleep until|buch'), 'time'],
-  ]);
-  const put = (k, v) => setPlan(id, { [k]: v });
-  const changed = $derived(!!stored && Object.keys(stored).length > 0);
+  const val = (k) => num(ctx.as?.[k]?.value ?? 0);
+  const wayName = $derived(t(WAYS.find((w) => w.key === ctx.way)?.name ?? 'Mixed: hotel or bivy'));
   const hours = $derived(Math.round(totalHours(plan)));
   const last = $derived(plan.days.at(-1));
+  // a book of another length than the route of the race (an old route in the race, a new one in the book)
+  const off = $derived(own && ctx.route?.km > 0 && book.k1 > 0 && Math.abs(ctx.route.km / book.k1 - 1) > 0.015);
 </script>
 
 <section class="bk-card" data-bk-plan="set">
-  <h2>{t('Your assumptions|buch')}</h2>
-  <p class="bk-note">{t('Uphill at most so many metres of climb per hour, on the flat so many km/h, faster downhill; breaks in percent and a little tiredness per race day. The result is an estimate, not a promise. Swiss time.|buch')}</p>
-  <div class="bk-pf">
-    <label class="rc-lab">{t('Start (date and time)|buch')}<input class="inp" type="datetime-local" value={params.start} onchange={(e) => e.currentTarget.value && put('start', e.currentTarget.value)} data-bk-plan-field="start" /></label>
-    {#each FIELDS as [k, label, type] (k)}
-      <label class="rc-lab">{label}<input class="inp" {type} inputmode={type === 'number' ? 'decimal' : undefined} value={params[k]} onchange={(e) => put(k, e.currentTarget.value)} data-bk-plan-field={k} /></label>
-    {/each}
-  </div>
-  {#if changed}<button type="button" class="btn sm" onclick={() => resetPlan(id)} data-bk-plan-reset>{t('Back to the standard|buch')}</button>{/if}
+  <h2>{t('Where the times come from|buch')}</h2>
+  <p class="bk-note" data-bk-plan-source>
+    {#if own}
+      {t('The times come from the plan of the race, «Strategy» ({way}): start {start}, {kmh} km/h on the flat, {mh} m of climb per hour, breaks {pause} %. Nothing is calculated here on its own.|buch', { way: wayName, start: startText, kmh: val('flatKmh'), mh: val('climbMh'), pause: val('pausePct') })}
+    {:else}
+      {t('The race has no plan yet (the route is missing). A plain estimate with the values of «Strategy»: start {start}, {kmh} km/h on the flat, {mh} m of climb per hour, breaks {pause} %.|buch', { start: startText, kmh: val('flatKmh'), mh: val('climbMh'), pause: val('pausePct') })}
+    {/if}
+  </p>
+  {#if off}<p class="bk-note" data-bk-plan-off>{t('The book is {a} km long, the route of the race {b} km. The times are converted; it is better to have the same route in both.|buch', { a: num(Math.round(book.k1)), b: num(Math.round(ctx.route.km)) })}</p>{/if}
+  <a class="btn sm" href={raceHref(id, 'strategy')} data-bk-plan-edit>{t('Change in Strategy ›|buch')}</a>
 </section>
 
 <section class="bk-card" data-bk-plan="days">
@@ -94,7 +95,6 @@
   .bk-card { min-width: 0; margin: var(--sp-3) 0; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--card); }
   h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-h3); }
   .bk-note { margin: var(--sp-2) 0; color: var(--ink-3); font-size: var(--fs-small); }
-  .bk-pf { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--sp-2); align-items: end; margin-bottom: var(--sp-2); }
   .bk-dl { margin: 0; padding: 0; list-style: none; }
   .bk-dr { display: flex; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); min-width: 0; }
   .bk-dr:first-child { border-top: 0; }
