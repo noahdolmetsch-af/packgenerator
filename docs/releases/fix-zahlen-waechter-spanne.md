@@ -1,6 +1,6 @@
 # Zahlen-Wächter liest «Übliche Spanne»
 
-PR #(offen) · 15.12.2026 · Reparatur aus dem Thread «Bereich Auswerten verbessern»
+PR #2410 · 15.12.2026 · Reparatur aus dem Thread «Bereich Auswerten verbessern»
 
 ## Was ist neu
 - `tests/e2e/gesamttest/zahlen-waechter-seiten.spec.js` (Körperwerte) liest auf Auswerten › Stand die neuen Wörter «Übliche Spanne: a bis b» und «Schnitt der letzten 4 Wochen: n» (seit «Auswerten kompakter», PR 2393). Vorher wartete der Test auf «Üblich: …» und wäre im nächsten vollen Nachtlauf rot geworden (lokal nachgestellt: rot vor, grün nach dem Fix, Handy und Desktop).
