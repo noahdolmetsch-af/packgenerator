@@ -102,7 +102,8 @@
           <section class="fq" aria-labelledby="h-fq" data-heute-fragen>
             <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
             <ul class="fql">
-              {#each okQs as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
+              <!-- one row per question, opened on demand (Noah «Freigeben» 15.12.2026, Fund F-12: four open cards pushed «Dein Normal» down) -->
+              {#each okQs as qq (qq.key)}<li><FrageKarte row q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
               {#each fewQs as qq (qq.key)}<li><FrageKarte slim q={qq} a={answers[qq.key]} /></li>{/each}
             </ul>
           </section>
