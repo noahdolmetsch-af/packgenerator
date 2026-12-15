@@ -270,7 +270,7 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   await settle(page);
   read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
   read.schlaf = await textOf(page, '[data-value="sleep"]', /\d/);
-  read.ruhe = await textOf(page, '[data-value="rhr"]', /Üblich: \d+ bis \d+/);
+  read.ruhe = await textOf(page, '[data-value="rhr"]', /Übliche Spanne: \d+ bis \d+/); // «Übliche Spanne» seit Noah «a» 14.12.2026 (WORD in auswerten/normal.js)
   await page.goto('./#/auswerten/fragen');
   await settle(page);
   read.frage = await textOf(page, '[data-frage="koerper"] [data-frage-antwort]', /\(\d+ bis \d+/);
@@ -284,9 +284,9 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   };
   const ausw = {
     anteil: n(read.hfv, /(\d+) von 100 Tagen waren tiefer/),
-    von: n(read.hfv, /Üblich: (\d+) bis/),
-    bis: n(read.hfv, /Üblich: \d+ bis (\d+)/),
-    vier: n(read.hfv, /Letzte 4 Wochen: (\d+)/),
+    von: n(read.hfv, /Übliche Spanne: (\d+) bis/),
+    bis: n(read.hfv, /Übliche Spanne: \d+ bis (\d+)/),
+    vier: n(read.hfv, /Schnitt der letzten 4 Wochen: (\d+)/),
     schlafMin: hm(read.schlaf.replace(/^Schlaf\s*/, '')),
   };
   // Von Hand gezählt (erfunden): die letzten 365 Tage liegen alle unter 105 ms (365 von 365, nie mehr als 99 gesagt), die 65 älteren Tage zu 40 % darunter;
@@ -294,12 +294,12 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   expect(heute.anteil).toBe(99);
   same('hfv-anteil', 'HFV heute: an wie vielen von 100 Tagen war sie tiefer', { 'Auswerten › Heute «n von 100 Tagen waren tiefer»': ausw.anteil, 'Heute «höher als an n von 100 Tagen»': heute.anteil });
   // «üblich» heisst überall die Mitte der letzten 12 Monate (namen.md Nr. 70); von Hand gezählt: 60 + ((i * 37) % 31), die letzten 28 Tage plus 12, für i = 1..365 hat die Mitte 76 (die 4 Wochen allein 87: ein zu kurzes Fenster fiele auf).
-  // «Letzte 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
+  // «Schnitt der letzten 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
   same('ueblich-heute-gestern', 'HFV «üblich» in der Körper-Karte gegen die Gestern-Karte (gleiche Heute-Seite)', { 'von Hand (Mitte der 12 Monate)': 76, 'Körper-Karte «üblich»': heute.ueblich, 'Gestern-Karte «üblich»': heute.ueblichGestern });
   same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
   // «üblich» beim Ruhepuls (Noah «4a» 13.12.2026): «Deine Fragen» nennt dieselbe mittlere Hälfte der 12 Monate wie «Stand». Von Hand: 50 + (i % 5) für i = 1..365 → 51 bis 53.
   const band = (txt, re) => (txt.match(re) ?? []).slice(1, 3).map(Number).join('–');
-  same('ueblich-fragen-ruhepuls', 'Ruhepuls «üblich»: Bereich auf Stand und in «Deine Fragen»', { 'von Hand (mittlere Hälfte der 12 Monate)': '51–53', 'Auswerten › Stand «Üblich: a bis b»': band(read.ruhe, /Üblich: (\d+) bis (\d+)/), 'Auswerten › Fragen «(a bis b …)»': band(read.frage, /\((\d+) bis (\d+)/) });
+  same('ueblich-fragen-ruhepuls', 'Ruhepuls «üblich»: Bereich auf Stand und in «Deine Fragen»', { 'von Hand (mittlere Hälfte der 12 Monate)': '51–53', 'Auswerten › Stand «Üblich: a bis b»': band(read.ruhe, /Übliche Spanne: (\d+) bis (\d+)/), 'Auswerten › Fragen «(a bis b …)»': band(read.frage, /\((\d+) bis (\d+)/) });
   same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
   expect(errors).toEqual([]);
 });
