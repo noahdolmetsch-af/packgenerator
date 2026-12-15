@@ -133,7 +133,7 @@ export default {
   'Still {n} weeks to the start.': 'Noch {n} Wochen bis zum Start.',
   'The day and time of the start and how many days you give yourself.': 'Tag und Uhrzeit des Starts und wie viele Tage du dir gibst.',
   'Everything else follows from it: the stages, the Sundays, the dark hours, the depot day.': 'Alles andere folgt daraus: die Etappen, die Sonntage, die dunklen Stunden, der Depot-Tag.',
-  "Your input; the trip's first day as the suggestion.": 'Deine Eingabe; der erste Tag der Tour als Vorschlag.',
+  'Your input; the day and the days are those of the trip too, so the header, the planning and the race list show the same.': 'Deine Eingabe; Tag und Tage sind zugleich die der Tour, darum zeigen Kopf, Planung und Rennliste dasselbe.',
   'Plays the whole race through three times: only hotels, hotels with an emergency bivy, and the tent.': 'Spielt das ganze Rennen dreimal durch: nur Hotels, Hotels mit Notfall-Biwak, und das Zelt.',
   'You see days, riding hours, sleep, weight, costs and risks side by side and choose with a calm head.': 'Du siehst Tage, Fahrstunden, Schlaf, Gewicht, Kosten und Risiken nebeneinander und wählst mit ruhigem Kopf.',
   'Your route and stops, your rides and the assumptions below (change any of them).': 'Deine Strecke und Stopps, deine Fahrten und die Annahmen unten (jede änderbar).',

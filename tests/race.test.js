@@ -370,3 +370,27 @@ describe('the time plan follows the stages of the chosen way', async () => {
     expect(plan.blocks.length).toBe(sim.days.length - 1);
   });
 });
+
+describe('one source for start and days (Noah 14.12.2026 «1-5a»)', () => {
+  it('the day of the start is the day of the trip, the time is the one stored in «Start and goal»', () => {
+    expect(R.raceOf({ start: '2027-06-10T08:00' }, { startDate: '2027-06-12' }).start).toBe('2027-06-12T08:00');
+    expect(R.raceOf({}, { startDate: '2027-06-12' }).start).toBe('2027-06-12T06:00');
+    expect(R.raceOf({}, { startDate: '2027-06-12', rideStart: '07:15' }).start).toBe('2027-06-12T07:15');
+    expect(R.raceOf({ start: '2027-06-10T05:30' }, null).start).toBe('2027-06-10T05:30'); // a trip without a day keeps the stored one
+    expect(R.raceOf({}, null).start).toBe('');
+  });
+  it('a new day of the trip moves the start of every part, the days give the plain target', () => {
+    const stored = { start: '2027-06-12T06:00' };
+    expect(R.raceOf(stored, { startDate: '2027-06-19', days: 12 }).start).toBe('2027-06-19T06:00');
+    expect(R.raceOf(stored, { startDate: '2027-06-12', days: 12 }).targetH).toBe(12 * 24 - 6);
+  });
+  it('an old goal in days moves to the trip once', () => {
+    expect(R.promoteDays({ targetDays: 12 })).toEqual({ days: 12 });
+    expect(R.promoteDays({ targetDays: '9.4' })).toEqual({ days: 9 });
+    expect(R.promoteDays({ targetDays: 99 })).toEqual({ days: 40 });
+    expect(R.promoteDays({ targetDays: null })).toEqual({ days: null }); // an empty goal is only removed
+    expect(R.promoteDays({ targetDays: 0 })).toEqual({ days: null });
+    expect(R.promoteDays({ way: 'tent' })).toBe(null);
+    expect(R.promoteDays(undefined)).toBe(null);
+  });
+});
