@@ -36,7 +36,7 @@ export function isRough(tags = {}) {
 }
 
 /**
- * BRouter's `messages` table (first row = the column names) → { km, paved, unpaved, unknown, rough, steps } in km
+ * BRouter's `messages` table (first row = the column names) → { km, paved, unpaved, unknown, rough, track, steps } in km
  * (steps in metres under `stepsM`), or null when the answer has no usable table.
  */
 export function surfaceOf(messages) {
@@ -45,7 +45,7 @@ export function surfaceOf(messages) {
   const di = head.indexOf('Distance');
   const wi = head.indexOf('WayTags');
   if (di < 0 || wi < 0) return null;
-  const m = { paved: 0, unpaved: 0, unknown: 0, rough: 0, stepsM: 0 };
+  const m = { paved: 0, unpaved: 0, unknown: 0, rough: 0, stepsM: 0, track: 0 };
   let total = 0;
   for (const row of messages.slice(1)) {
     const d = Number(row?.[di]);
@@ -55,10 +55,12 @@ export function surfaceOf(messages) {
     m[kindOfWay(tags)] += d;
     if (isRough(tags)) m.rough += d;
     if (tags.highway === 'steps') m.stepsM += d;
+    // field and forest ways, whatever the map says about their ground (the round builder counts them as «Feld- und Waldwege»)
+    if (tags.highway === 'track' || tags.highway === 'path' || tags.highway === 'bridleway') m.track += d;
   }
   if (!(total > 0)) return null;
   const km = (x) => Math.round(x / 10) / 100;
-  return { km: km(total), paved: km(m.paved), unpaved: km(m.unpaved), unknown: km(m.unknown), rough: km(m.rough), stepsM: Math.round(m.stepsM) };
+  return { km: km(total), paved: km(m.paved), unpaved: km(m.unpaved), unknown: km(m.unknown), rough: km(m.rough), stepsM: Math.round(m.stepsM), track: km(m.track) };
 }
 
 /** Share of a part in percent (whole numbers). */

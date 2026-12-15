@@ -6,8 +6,7 @@
    * rows / avgMin: werte.js plannedRidden(); surfaceOf(row): the surface name of the trip's bike, or ''.
    */
   import { t, tn } from '../i18n.svelte.js';
-  import { n0, dates, signedHours } from '../review/fmt.js';
-  import { hm } from '../gpx.js';
+  import { n0, dates, dauerH, signedDauer } from '../review/fmt.js';
   import { ChevronRight, ChevronUp } from '@lucide/svelte';
 
   let { rows = [], avgMin = null, surfaceOf = () => '' } = $props();
@@ -15,7 +14,7 @@
   let all = $state(false);
   const shown = $derived(all ? rows : rows.slice(0, FIRST));
   const sub = (r) => [dates(r.start, r.end), r.bike, surfaceOf(r)].filter(Boolean).join(' · ');
-  const diff = (r) => signedHours(r.diffMin / 60);
+  const diff = (r) => signedDauer(r.diffMin / 60);
 </script>
 
 <section class="rv-sec pr" aria-labelledby="pr-h" data-planned-ridden>
@@ -28,8 +27,8 @@
           {#each shown as r (r.id)}
             <tr data-trip={r.id}>
               <th scope="row"><span class="tt">{r.title}</span><small>{sub(r)}</small></th>
-              <td class="r num">{hm(r.planH)}</td>
-              <td class="r num">{hm(r.realH)}</td>
+              <td class="r num">{dauerH(r.planH)}</td>
+              <td class="r num">{dauerH(r.realH)}</td>
               <td class="r"><span class="df num">{diff(r)}</span></td>
               <td class="r num">{n0(r.km)}{#if r.planKm != null}<small>{t('planned {v}', { v: n0(r.planKm) })}</small>{/if}</td>
               <td class="r num">{n0(r.gainM)}{#if r.planGain != null}<small>{t('planned {v}', { v: n0(r.planGain) })}</small>{/if}</td>
@@ -40,7 +39,7 @@
       <ul class="prc ph-only">
         {#each shown as r (r.id)}
           <li data-trip={r.id}>
-            <span class="cm"><span class="tt">{r.title}</span><small>{sub(r)}</small><small class="num">{t('{a} h planned · {b} h ridden', { a: hm(r.planH), b: hm(r.realH) })}</small><small class="num">{[r.km != null ? `${n0(r.km)} km` : '', r.gainM != null ? `${n0(r.gainM)} Hm` : ''].filter(Boolean).join(' · ')}</small></span>
+            <span class="cm"><span class="tt">{r.title}</span><small>{sub(r)}</small><small class="num">{t('{a} planned · {b} ridden', { a: dauerH(r.planH), b: dauerH(r.realH) })}</small><small class="num">{[r.km != null ? `${n0(r.km)} km` : '', r.gainM != null ? `${n0(r.gainM)} Hm` : ''].filter(Boolean).join(' · ')}</small></span>
             <span class="df num">{diff(r)}</span>
           </li>
         {/each}

@@ -83,7 +83,7 @@ test('TR5/TR5b: power, load, power curve and the analyses on one activity', asyn
   await expect(load.locator('[data-load="power"]')).toContainText(String(pl.load));
   await expect(load.locator('[data-load="power"]')).toContainText(`TSS aus Leistung (IF ${pl.intensity.toFixed(2)} · 1 h 36)`);
   const curve = page.locator('[data-section="power-curve"]');
-  await expect(curve.locator('[data-plot]')).toHaveAttribute('aria-label', 'Leistungskurve: 5 s 584 W, 1 Min 402 W, 5 Min 296 W, 20 Min 248 W, 60 Min 214 W');
+  await expect(curve.locator('[data-plot]')).toHaveAttribute('aria-label', 'Leistungskurve: 5 s 584 W, 1 min 402 W, 5 min 296 W, 20 min 248 W, 60 min 214 W');
   await expect(curve.locator('[data-line="best"]')).toHaveCount(1);
   await expect(curve.locator('[data-line="own"]')).toHaveCount(1);
   // the exact numbers: the readout names the duration, a tap opens it, the table lists every duration

@@ -89,7 +89,7 @@ export default {
   'Check pad wear, then centre the caliper.': 'Beläge prüfen, dann den Bremssattel zentrieren.',
   'The brake again: check pads and rotor; if the lever feels soft, have it bled.': 'Wieder die Bremse: Beläge und Scheibe prüfen; ist der Hebel weich, entlüften lassen.',
   'Clean the chain, wax or lube it, and measure the wear.': 'Kette reinigen, wachsen oder ölen und den Verschleiss messen.',
-  'The chain again: measure the wear; at 0.5 % replace it.': 'Wieder die Kette: Verschleiss messen; ab 0,5 % ersetzen.',
+  'The chain again: measure the wear; at 0.5 % replace it.': 'Wieder die Kette: Verschleiss messen; ab 0.5 % ersetzen.',
   'Check the hanger and adjust the shifting.': 'Schaltauge prüfen und die Schaltung einstellen.',
   'Shifting again: let the bike shop check hanger and cable or the Di2 setting.': 'Wieder die Schaltung: Schaltauge und Zug oder die Di2-Einstellung in der Werkstatt prüfen lassen.',
   'Check the bolts with the torque wrench, then bottom bracket and headset.': 'Schrauben mit dem Drehmomentschlüssel prüfen, dann Tretlager und Steuersatz.',

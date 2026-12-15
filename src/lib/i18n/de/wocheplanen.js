@@ -51,7 +51,7 @@ export default {
   Take: 'Übernehmen',
   'Not this week': 'Nicht diese Woche',
   'Nothing left to plan.': 'Nichts mehr einzuplanen.',
-  'Plan the week (10 min)': 'Woche planen (10 Min)',
+  'Plan the week (10 min)': 'Woche planen (10 min)',
   'Plan the week again': 'Woche nochmals planen',
   'To-do': 'To-do',
   'e.g. Dentist': 'z. B. Zahnarzt',

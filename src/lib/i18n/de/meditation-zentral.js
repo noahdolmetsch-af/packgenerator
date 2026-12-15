@@ -25,7 +25,7 @@ export default {
   'before 08:00 avg. depth {a} · evenings {b}': 'vor 08:00 Ø Tiefe {a} · abends {b}',
   'Longer with the singing bowl': 'Mit Klangschale länger',
   'Longer without the singing bowl': 'Ohne Klangschale länger',
-  'avg. {a} min with, {b} min without': 'Ø {a} Min mit, {b} Min ohne',
+  'avg. {a} min with, {b} min without': 'Ø {a} min mit, {b} min ohne',
   'Favourite kind': 'Liebste Art',
   '{name} · {n} times': '{name} · {n} Mal',
   // «Was die App kann» and the handbook (0.135.0)
@@ -39,6 +39,6 @@ export default {
   'Choose a kind and a time, tap «Start».': 'Wähle eine Art und eine Zeit, tippe «Start».',
   'Open «Log» to add a note.': 'Öffne «Log», um eine Notiz dazuzuschreiben.',
   // rule A (nothing jumps by itself): after the end gong a message with a link
-  'Done · {n} min saved': 'Fertig · {n} Min gespeichert',
+  'Done · {n} min saved': 'Fertig · {n} min gespeichert',
   'How was it?|med': "Wie war's?",
 };

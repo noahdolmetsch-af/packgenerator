@@ -5,11 +5,13 @@
   // The roots of the blocks and the walls are children of Heute itself (the gaps are Heute's), as the blocks of the places are.
   import Wall from '../Wall.svelte';
   import { blockByName } from './Bausteine.svelte';
-  import { TILE_BLOCK, isBlockId, nameOf } from '../order.js';
+  import { TILE_BLOCK, isBlockId, nameOf, tileId } from '../order.js';
   import { heute } from './kontext.js';
+  import { longPress } from '../../ui/longpress.js';
 
-  // ids: the parts that show, in order; tiles: the tiles of the wall that can show now (quiet ones are left out); body: the tile snippet; onedit: a long press on a tile
-  let { ids = [], tiles = [], body, onedit } = $props();
+  // ids: the parts that show, in order; tiles: the tiles of the wall that can show now (quiet ones are left out); body: the tile snippet;
+  // onmenu(id): a long press or a right click on a part opens its short menu (TeilMenu.svelte), id is «b:Name» or «t:id»
+  let { ids = [], tiles = [], body, onmenu } = $props();
   const h = heute();
 
   /** The list as items: a block (or a tile that a block draws) or a run of tiles. */
@@ -35,8 +37,15 @@
 
 {#each items as it (it.key)}
   {#if it.run}
-    <Wall tiles={it.run} {body} sections={false} noAdd run {onedit} />
+    <Wall tiles={it.run} {body} sections={false} noAdd run menu onedit={(id) => onmenu?.(tileId(id))} />
   {:else if it.block && (!it.block.show || it.block.show(h))}
-    <it.block.Comp />
+    <div class="pm" use:longPress={() => onmenu?.(it.key)}><it.block.Comp /></div>
   {/if}
 {/each}
+
+<style>
+  /* the wrapper only carries the long press and the right click; it adds no box (the gaps stay Heute's) */
+  .pm {
+    display: contents;
+  }
+</style>

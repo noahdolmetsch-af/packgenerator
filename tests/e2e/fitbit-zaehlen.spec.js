@@ -68,7 +68,7 @@ test('Zaehlen: only real suggestions, one tap makes the tick with the minutes, U
   await expect(card.locator('[data-fz-sport="tennis"] [data-fz-row]')).toHaveCount(2);
   await expect(card.locator('[data-fz-sport="hockey"] [data-fz-row]')).toHaveCount(1);
   await expect(card.locator('[data-fz-sport]')).toHaveCount(2);
-  await expect(card).not.toContainText('40 Min'); // the walk
+  await expect(card).not.toContainText('40 min'); // the walk
   await shotCard(page, info, 'fitbit-zaehlen-karte');
 
   await press(card.locator('[data-fz-sport="hockey"] [data-fz-count]'), info);

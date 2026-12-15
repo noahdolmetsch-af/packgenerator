@@ -124,7 +124,7 @@ export default {
   'Still {n} day with a day score, then the first results show here.': 'Noch {n} Tag mit Tagesbewertung, dann erscheinen hier die ersten Ergebnisse.',
   'Still {n} days with a day score, then the first results show here.': 'Noch {n} Tage mit Tagesbewertung, dann erscheinen hier die ersten Ergebnisse.',
   // the facts of a day (lib/wohl.js FACTS)
-  'at least 30 min outside': 'mind. 30 Min draussen',
+  'at least 30 min outside': 'mind. 30 min draussen',
   'a ride': 'eine Fahrt',
   'time with friends or family': 'Zeit mit Freunden oder Familie',
   'a mindful moment': 'ein achtsamer Moment',

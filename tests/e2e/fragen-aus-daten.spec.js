@@ -139,7 +139,7 @@ test.describe('Fragen aus deinen Daten', () => {
     const q = await toQuestion(card, 'daten.schlaf');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('What kept you awake last night?'))).toBeVisible();
-    await expect(q.locator('[data-why]')).toContainText('4 Std. 55 Min.');
+    await expect(q.locator('[data-why]')).toContainText('4 h 55 min');
     await expect(card.locator('[data-q="daten.ruhepuls"]')).toHaveCount(0);
     await q.getByRole('button', { name: T('Thoughts|data'), exact: true }).click();
     await saveRound(card);
@@ -177,7 +177,7 @@ test.describe('Fragen aus deinen Daten', () => {
     const q = await toQuestion(card, 'daten.training');
     await expect(q).toBeVisible();
     await expect(q.getByText(T('How do your legs feel after yesterday?'))).toBeVisible();
-    await expect(q.locator('[data-why]')).toContainText('3 Std. 24 Min.');
+    await expect(q.locator('[data-why]')).toContainText('3 h 24 min');
     mkdirSync(SHOTS, { recursive: true });
     await card.screenshot({ path: `${SHOTS}/fad4-training-${info.project.name === 'phone' ? 390 : 1440}.png` });
     await q.getByRole('button', { name: T('Heavy legs|data'), exact: true }).click();

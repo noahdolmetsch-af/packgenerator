@@ -66,7 +66,7 @@
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -534,6 +534,7 @@
   });
   // «Als Tour planen» (Noah 29.11.2026 «4a»): the tour becomes a trip with its route; the form suggests the best weather day; the packing list opens
   let plan = $state.raw(null);
+  let roundOpen = $state(false); // «Runde für mich» (Noah 14.12.2026): the round builder, opened from the chip under the intro
   // the starred places (shared list, Noah «Stern 1-5» 13.12.2026) are ticked beforehand in the window
   const starsQ = starsQuery();
   // kept by an effect, so the page is subscribed from the start (a store read only inside planTour would come too late, a derived one that nobody reads is never subscribed)
@@ -858,6 +859,7 @@
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Mountain bike tours from the official network of SchweizMobil')} />
     <SportWahl sport="mtb" onpick={pickSport} />
     <p class="intro">{t('The app suggests tours you can ride. Everything is a suggestion: change the filters, hide what is not for you.')}</p>
+    <LinkRow data-vs-rund><button type="button" class="btn btn-link" onclick={() => (roundOpen = true)} data-vs-round><Trees size={16} aria-hidden="true" />{t('Round for me')}</button></LinkRow>
 
     {#snippet filtersBox()}
     <section class="card pad filters" aria-label={t('Filters|tour')} data-vs-filters>
@@ -1060,6 +1062,7 @@
   {/if}
 </div>
 
+{#if roundOpen}{#await import('../lib/ueberraschung/SurpriseSheet.svelte') then m}<m.default mode="round" onclose={() => (roundOpen = false)} />{:catch}{/await}{/if}
 {#if plan}
   <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} places={plan.places ?? []} picks0={plan.picks ?? []} stateAt={plan.stateAt ?? null} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}

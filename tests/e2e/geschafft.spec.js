@@ -108,7 +108,7 @@ test('a Strava tick compares with the last time of the same sport, only to look 
   await ready(page);
   const pg = page.locator('[data-geschafft]');
   await expect(pg.locator('[data-geschafft-source]')).toContainText(T('from Strava|done'));
-  await expect(pg.locator('[data-geschafft-compare]')).toContainText('46 statt 48 Min');
+  await expect(pg.locator('[data-geschafft-compare]')).toContainText('46 statt 48 min');
   await expect(pg.locator('[data-geschafft-compare]')).toContainText('8.2 statt 8 km');
   await expect(pg.locator('[data-geschafft-compare]')).toContainText('148 statt 151');
   await expect(pg.locator('[data-geschafft-obs]')).toContainText(T('Only to look at.'));
@@ -189,7 +189,7 @@ test('T2: a tap on a tile ticks and opens the page; duration and feeling are opt
   await expect(how.locator('[aria-pressed="true"]')).toHaveCount(0); // nothing is chosen for you
   await press(how.locator('[data-min="45"]'), info);
   await expect(how.locator('[data-min="45"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-geschafft-head]')).toContainText('45 Min');
+  await expect(page.locator('[data-geschafft-head]')).toContainText('45 min');
   await press(how.locator('[data-feel="good"]'), info);
   await expect(how.locator('[data-feel="good"]')).toHaveAttribute('aria-pressed', 'true');
   const savedRows = async () => (await readLog(page)).filter((e) => e.actId === 'pushups' && e.day === TODAY);
@@ -225,7 +225,7 @@ test('own length: a field next to the duration chips takes whole minutes; the va
   const savedRows = async () => (await readLog(page)).filter((e) => e.actId === 'pushups' && e.day === TODAY);
   await field.fill('75');
   await press(how.locator('[data-own-min-set]'), info);
-  await expect(page.locator('[data-geschafft-head]')).toContainText('75 Min');
+  await expect(page.locator('[data-geschafft-head]')).toContainText('75 min');
   await expect(how.locator('[data-min][aria-pressed="true"]')).toHaveCount(0); // 75 is none of the chips
   await expect.poll(async () => (await savedRows())[0]).toMatchObject({ min: 75 });
   // Enter saves too; a wrong value says so and changes nothing

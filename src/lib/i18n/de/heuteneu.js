@@ -22,7 +22,7 @@ export default {
   'No daily goal yet.': 'Noch kein Tagesziel.',
   'Idea for today|card': 'Idee für heute',
   'A ride today: one click plans it with the standard items.': 'Eine Fahrt heute: ein Klick plant sie mit den Standardteilen.',
-  'fill in the debrief · 2 min.': 'Rückblick ausfüllen · 2 Min.',
+  'fill in the debrief · 2 min.': 'Rückblick ausfüllen · 2 min.',
   'No debrief open.': 'Kein Rückblick offen.',
   'All debriefs': 'Alle Rückblicke',
   'ridden today?': 'heute gefahren?',

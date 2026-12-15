@@ -5,5 +5,5 @@ export default {
   'Further away from the tour': 'Weiter weg von der Tour',
   'Looking for places beside the tour …': 'Suche Orte neben der Tour …',
   'No further place for a bite lies beside the tour (up to {km} km).': 'Neben der Tour liegt kein weiterer Ort für einen Halt (bis {km} km).',
-  'Detour about {min} min there and back': 'Umweg etwa {min} Min. hin und zurück',
+  'Detour about {min} min there and back': 'Umweg etwa {min} min hin und zurück',
 };

@@ -67,3 +67,6 @@ under way, trip ended, customising, windows, empty device) must have the same el
 `HeuteListe.svelte` (link at the end of Heute) changes the order: every block and every tile of the wall is one part (`b:<file name>` / `t:<tile id>`); ▲ ▼, hide, «Order as at the start».
 A **new block** needs a row in `BLOCK_INFO` (`src/lib/home/teile.js`: name and one line, German in `i18n/de`) unless it is fixed (`FIXED_BLOCKS` in `order.js`) or draws a tile (`TILE_BLOCK`); `tests/home-order.test.js` fails otherwise.
 
+
+### Short menu of a part (`TeilMenu.svelte`)
+With an own order a right click or a long press on a part (a block through the wrapper `.pm` in `Teile.svelte`, a tile through `Wall` with `menu`) sets `menuId` in `Home.svelte`; `TeilMenu` opens the one menu of the app (`ui/itemverbs.js`: up, down, top, hide, move) as a sheet (`MoreActions` prop `sheet`) and calls the same `ordMove`/`ordEdge`/`ordHide` as the window. Without an own order a long press on a tile still opens the window.

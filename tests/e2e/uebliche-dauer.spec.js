@@ -113,7 +113,7 @@ test('the fold proposes the usual duration from the minutes you typed yourself a
   await expect(fold.locator('summary')).toContainText('1 Vorschlag');
   await fold.locator('summary').click();
   const row = fold.locator('[data-usual="gym"]');
-  await expect(row.locator('[data-usual-suggest]')).toContainText('40 Min');
+  await expect(row.locator('[data-usual-suggest]')).toContainText('40 min');
   await expect(row.locator('[data-usual-min]')).toHaveAttribute('data-usual-min', '60');
   await expect(fold.locator('[data-usual-suggest]')).toHaveCount(1);
   if (SHOTS) {

@@ -20,7 +20,7 @@ export default {
     'Die höchsten Tage der letzten 12 Monate ab {n} ms, mit dem, was davor kam. Eine Beobachtung, keine Ursache: vieles ändert sich gemeinsam.',
   '{h} of sleep': '{h} Schlaf',
   'a rest day before': 'ein Ruhetag davor',
-  '{n} min of moving the day before': '{n} Min in Bewegung am Tag davor',
+  '{n} min of moving the day before': '{n} min in Bewegung am Tag davor',
   'Before: {list}.': 'Davor: {list}.',
   'What these days have in common': 'Was diese Tage gemeinsam haben',
   'On your {n} high days you slept {d} longer than on the other days.': 'An deinen {n} hohen Tagen hast du {d} länger geschlafen als an den anderen Tagen.',

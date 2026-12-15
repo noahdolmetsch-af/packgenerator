@@ -50,7 +50,7 @@ export default {
   'reps|short': 'Wdh.',
   Sets: 'Sätze',
   'sets|short': 'Sätze',
-  min: 'Min.',
+  min: 'min',
   'Pace (min/km)': 'Tempo (min/km)',
   'min/km': 'min/km',
   'Grade (climbing)': 'Grad (Klettern)',

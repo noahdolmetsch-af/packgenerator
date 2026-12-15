@@ -74,7 +74,7 @@ test('Zusammenhänge: speaks from 20 times on with how sure it is, counts before
   // 22 sauna days: a line with the numbers and how sure it is
   const sauna = card.locator('[data-zh-ritual="sauna"]');
   await expect(sauna).toHaveAttribute('data-zh-kind', 'done');
-  await expect(sauna).toContainText('Tiefschlaf 90 Min. gegen 60 Min.');
+  await expect(sauna).toContainText('Tiefschlaf 90 min gegen 60 min');
   await expect(sauna).toContainText('22 Mal');
   await expect(sauna.locator('[data-zh-sure]')).toHaveAttribute('data-zh-sure', 'clear');
   // 6 meditation days: only the count
@@ -84,8 +84,8 @@ test('Zusammenhänge: speaks from 20 times on with how sure it is, counts before
   // the felt sleep against the watch (26 answers)
   const feel = card.locator('[data-zh-feel]');
   await expect(feel).toHaveAttribute('data-zh-kind', 'done');
-  await expect(feel).toContainText('450 Min.');
-  await expect(feel).toContainText('380 Min.');
+  await expect(feel).toContainText('450 min');
+  await expect(feel).toContainText('380 min');
   // «So gerechnet»
   await card.locator('[data-zh-how] summary').click();
   await expect(card.locator('[data-zh-how] p')).toContainText('20 Mal');

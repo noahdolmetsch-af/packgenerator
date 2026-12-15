@@ -6,7 +6,7 @@ export default {
   'moderate|loadzone': 'mittel',
   'hard|loadzone': 'hart',
   'peak|loadzone': 'Spitze',
-  '{min} min {zone} ×{f}|analyse': '{min} Min. {zone} ×{f}',
+  '{min} min {zone} ×{f}|analyse': '{min} min {zone} ×{f}',
   '{n} points|analyse': '{n} Punkte',
   'Example, {day}: {sum}|analyse': 'Beispiel, {day}: {sum}',
   'For example: {sum}|analyse': 'Zum Beispiel: {sum}',

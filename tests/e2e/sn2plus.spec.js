@@ -187,7 +187,10 @@ test('c) Dein Tempo: per bike and surface from 5 rides, planned and ridden, the 
   await expect(shown).toHaveCount(5);
   const abend = DATA.tables.rides.find((r) => r.tripId === `${P}abend`);
   const mins = Math.round((abend.movingH - abend.plan.hours) * 60);
-  await expect(shown.first()).toContainText(`${mins < 0 ? '−' : '+'}0:${String(Math.abs(mins)).padStart(2, '0')}`);
+  // the difference in the app's one time writing (dauer.js, Noah «2a» 07.12.2026): «+10 min», «−1 h 05»
+  const am = Math.abs(mins);
+  const diffText = am < 60 ? `${am} min` : `${Math.floor(am / 60)} h${am % 60 ? ' ' + String(am % 60).padStart(2, '0') : ''}`;
+  await expect(shown.first()).toContainText(`${mins < 0 ? '−' : '+'}${diffText}`);
   const withPlan = new Set(DATA.tables.rides.map((r) => r.tripId)).size;
   await pr.getByRole('button', { name: T('All {n} trips', { n: withPlan }) }).click();
   await expect(shown).toHaveCount(withPlan);

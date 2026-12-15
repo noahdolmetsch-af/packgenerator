@@ -72,7 +72,7 @@ test('a new run asks «Wie war’s?» at the top of Aktiv; a word is kept and th
   await expect(ask).toContainText(DE['New from Strava|feel']);
   await expect(ask).toContainText('Beispiel-Morgenrunde');
   await expect(ask).toContainText('8.2 km');
-  await expect(ask).toContainText('46 Min');
+  await expect(ask).toContainText('46 min');
   await expect(ask).toContainText('Ø Puls 148');
   await expect(ask.locator('[data-feel-word]')).toHaveText([DE['light|feel'], DE['good|feel'], DE['hard|feel']]);
   await expect(ask.locator('[data-feel-skip]')).toHaveText(DE['Later|feel']);
@@ -160,7 +160,7 @@ test('a workout of the watch asks «Wie war’s?» like Strava, with more facts;
   await expect(ask).toContainText(DE['New from Fitbit|feel']);
   await expect(ask).toContainText('Beispiel-Lauf');
   await expect(ask).toContainText('8.4 km');
-  await expect(ask).toContainText('48 Min');
+  await expect(ask).toContainText('48 min');
   await expect(ask).toContainText('Tempo 5:43 min/km');
   await expect(ask).toContainText('55 m hoch');
   await expect(ask).toContainText('Ø Puls 150');
@@ -237,7 +237,7 @@ test('the page of a Garmin ride shows the watch next to it; a ride of another de
   await expect(card.locator('[data-wc-hr]')).toContainText('Garmin Ø 148');
   await expect(card.locator('[data-wc-hr]')).toContainText('Fitbit Ø 141');
   await expect(card.locator('[data-wc-hr]')).toContainText('7 Schläge weniger');
-  await expect(card.locator('[data-wc-time]')).toContainText('Fitbit startete 6 Min später und zeichnete 11 Min weniger auf');
+  await expect(card.locator('[data-wc-time]')).toContainText('Fitbit startete 6 min später und zeichnete 11 min weniger auf');
   await shot(page, info, 'fahrt-uhr');
   await page.goto('./#/flow/training/a/8021');
   await ready(page);

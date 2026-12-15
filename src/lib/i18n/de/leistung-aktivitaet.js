@@ -15,7 +15,7 @@ export default {
   'from the power meter': 'vom Leistungsmesser',
   'NP (normalised)': 'NP (normalisiert)',
   'W/kg Ø': 'W/kg Ø',
-  'W/kg best 20 min': 'W/kg beste 20 Min',
+  'W/kg best 20 min': 'W/kg beste 20 min',
   'Work|power': 'Arbeit',
   'FTP estimated': 'FTP geschätzt',
   'FTP estimated = 95 % of your best 20 minutes of the last 90 days.': 'FTP geschätzt = 95 % deiner besten 20 Minuten der letzten 90 Tage.',
