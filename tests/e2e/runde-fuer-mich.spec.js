@@ -175,7 +175,7 @@ test('Runde für mich: drei Runden bauen, Wald zählen, GPX speichern, Tour plan
   // every card: length with climb, the kind of ways, the forest share counted by itself, light and weather
   const first = cards.first();
   await expect(first.locator('.rb-main')).toContainText('km');
-  await expect(first).toContainText(T('Field and forest ways {track} %, asphalt {paved} %', { track: '100', paved: '0' }));
+  await expect(first).toContainText(T('Type of way: field and forest {track} % · surface: asphalt {paved} %', { track: '100', paved: '0' }));
   await expect(first.locator('[data-rb-wald]')).toContainText('%', { timeout: 60_000 });
   await expect(first.locator('[data-rb-wald]')).toContainText(T('Forest and forest edge: roughly {pct} %', { pct: '100' }));
   await expect(first.locator('[data-rb-line]').first()).toBeVisible();
