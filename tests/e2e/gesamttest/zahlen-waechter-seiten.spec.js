@@ -277,7 +277,7 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   read.hfvKarte = await textOf(page, '[data-section="body"] [data-body="hrv"]', /\d/);
   read.schlafKarte = await textOf(page, '[data-section="body"] [data-body="sleep"]', /\d/);
   read.hinweis = await textOf(page, '[data-section="body"]', /von 100 Tagen/);
-  read.gestern = await textOf(page, '[data-gk-hrv]', /usual|üblich/);
+  read.gestern = await textOf(page, '[data-gk-hrv]', /üblich \d+–\d+/);
   await page.goto('./#/auswerten');
   await settle(page);
   read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
@@ -290,8 +290,11 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   const hm = (txt) => minsOf(txt.match(/(\d+) h (\d+)/)?.[0]);
   const heute = {
     anteil: n(read.hinweis, /höher als an (\d+) von 100 Tagen/),
-    ueblich: n(read.hfvKarte, /üblich (\d+)/),
-    ueblichGestern: n(read.gestern, /üblich (\d+)/),
+    // «üblich 68–84» (Noah «4a» 16.12.2026): the range of 12 months, the same two numbers as «Übliche Spanne» in Auswerten
+    ueblichVon: n(read.hfvKarte, /üblich (\d+)–\d+/),
+    ueblichBis: n(read.hfvKarte, /üblich \d+–(\d+)/),
+    gesternVon: n(read.gestern, /üblich (\d+)–\d+/),
+    gesternBis: n(read.gestern, /üblich \d+–(\d+)/),
     schlafMin: hm(read.schlafKarte),
   };
   const ausw = {
@@ -305,10 +308,10 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   // das Fenster ist die Frage: «an n von 100 Tagen» meint an beiden Orten die letzten 12 Monate (Fund B3: 93 gegen 96; erledigt in der einen Rechenstelle auswerten/normal.js).
   expect(heute.anteil).toBe(99);
   same('hfv-anteil', 'HFV heute: an wie vielen von 100 Tagen war sie tiefer', { 'Auswerten › Heute «n von 100 Tagen waren tiefer»': ausw.anteil, 'Heute «höher als an n von 100 Tagen»': heute.anteil });
-  // «üblich» heisst überall die Mitte der letzten 12 Monate (namen.md Nr. 70); von Hand gezählt: 60 + ((i * 37) % 31), die letzten 28 Tage plus 12, für i = 1..365 hat die Mitte 76 (die 4 Wochen allein 87: ein zu kurzes Fenster fiele auf).
+  // «üblich» heisst überall die mittlere Hälfte der letzten 12 Monate (namen.md Nr. 70, Noah «4a» 16.12.2026); von Hand gezählt: 60 + ((i * 37) % 31), die letzten 28 Tage
+  // plus 12, für i = 1..365 (nächster Rang) liegt das untere Viertel bei 68 und das obere bei 84 (die 4 Wochen allein: 80 bis 94, ein zu kurzes Fenster fiele auf).
   // «Schnitt der letzten 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
-  same('ueblich-heute-gestern', 'HFV «üblich» in der Körper-Karte gegen die Gestern-Karte (gleiche Heute-Seite)', { 'von Hand (Mitte der 12 Monate)': 76, 'Körper-Karte «üblich»': heute.ueblich, 'Gestern-Karte «üblich»': heute.ueblichGestern });
-  same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
+  same('ueblich-heute-gestern', 'HFV «üblich von–bis» in der Körper-Karte, in der Gestern-Karte und auf Stand', { 'von Hand (mittlere Hälfte der 12 Monate)': '68–84', 'Körper-Karte «üblich»': `${heute.ueblichVon}–${heute.ueblichBis}`, 'Gestern-Karte «üblich»': `${heute.gesternVon}–${heute.gesternBis}`, 'Auswerten › Stand «Übliche Spanne»': `${ausw.von}–${ausw.bis}` });
   // «üblich» beim Ruhepuls (Noah «4a» 13.12.2026): «Deine Fragen» nennt dieselbe mittlere Hälfte der 12 Monate wie «Stand». Von Hand: 50 + (i % 5) für i = 1..365 → 51 bis 53.
   const band = (txt, re) => (txt.match(re) ?? []).slice(1, 3).map(Number).join('–');
   same('ueblich-fragen-ruhepuls', 'Ruhepuls «üblich»: Bereich auf Stand und in «Deine Fragen»', { 'von Hand (mittlere Hälfte der 12 Monate)': '51–53', 'Auswerten › Stand «Üblich: a bis b»': band(read.ruhe, /Übliche Spanne: (\d+) bis (\d+)/), 'Auswerten › Fragen «(a bis b …)»': band(read.frage, /\((\d+) bis (\d+)/) });

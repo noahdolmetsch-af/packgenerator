@@ -3,18 +3,23 @@
    * «Tourenvorschläge»: the technical level along a tour, from OpenStreetMap (Noah 23.11.2026 «4a», 29.11.2026 «3a»): a strip of its own under the
    * ground strip. One question when the tour is opened, kept for a month. It says «only where someone entered it» and never guesses where nothing is.
    */
+  import { untrack } from 'svelte';
   import { db } from '../db.js';
   import { t, num } from '../i18n.svelte.js';
   import { loadTechnik, carryStretches } from './technik.js';
 
   /** tour: the open tour (id, km, line) */
-  let { tour } = $props();
+  /** onrec: called with the answer when it is there (the page of an own route reads the ground from it) */
+  let { tour, onrec = null } = $props();
   let rec = $state(null);
   let state = $state('loading');
   let tick = $state(0);
 
+  // the question depends on the tour itself (id, length, line), not on the object: a page that rebuilds the tour object must not ask again
+  const askKey = $derived(`${tour?.id}|${tour?.km}|${tour?.line?.length}`);
   $effect(() => {
-    const cur = tour;
+    askKey;
+    const cur = untrack(() => tour);
     const force = tick > 0;
     if (!cur?.line?.length) return;
     let gone = false;
@@ -24,6 +29,7 @@
       .then((r) => {
         if (gone) return;
         rec = r.rec;
+        if (r.rec) onrec?.(r.rec);
         state = r.rec ? 'ok' : r.error ? 'error' : 'none';
       })
       .catch(() => !gone && (state = 'error'));

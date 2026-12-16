@@ -4,15 +4,16 @@
  * only (nothing is rated). Pure: no database, no clock. The numbers come from the one calculation of weekcalc.js.
  *
  *   dayDots        the seven days of the week, a dot for each day with a session or a ride; today and the days to come are grey
- *   usualWeek      THE usual week (Noah «3a» 13.12.2026): the middle (median) of the weeks before, up to half a year (the same days when the week is still running), weeks without anything or marked as a break left out; the band of weekband.js is its middle half
+ *   usualWeek      THE usual week (Noah «3a» 13.12.2026): the middle (median) of the weeks before, up to 12 months (the same days when the week is still running), weeks without anything or marked as a break left out; the band of weekband.js is its middle half
  *   lastYearWeek   the same week one year before (52 weeks back, same weekday), only when it holds anything
  *   answerLines    «Wi gaht's?» of the week: one line per area from 3 answers, every scale question on its own, and on how many days
  */
 import { shiftDay } from './training.js';
 import { weekCalc } from './weekcalc.js';
 
-/** The weeks before that make the «usual week» (Noah «3a» 13.12.2026, one «usual» everywhere: up to half a year, as the band under the five numbers; before: the mean of the 4 weeks before). */
-export const USUAL = 26;
+/** The weeks before that make the «usual week»: up to 12 months (52 weeks), like «üblich» everywhere (Noah «a» 16.12.2026 on «12 Monate statt 26 Wochen»;
+ *  13.12.2026 «3a»: half a year; before: the mean of the 4 weeks before), the same weeks as the band under the five numbers. */
+export const USUAL = 52;
 /** An area or a question needs this many answers in the week before it is evaluated (Noah 22.11.2026: «nur ab 3 Antworten»). */
 export const MIN_ANSWERS = 3;
 

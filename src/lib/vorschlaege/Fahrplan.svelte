@@ -3,6 +3,7 @@
    * «Tourenvorschläge»: the real timetable to the start of a tour and back from its end (Noah 29.11.2026 «5a»). You choose your home station once;
    * only names of stops are sent, only when a tour is opened, the answer is kept for a day. Without the station it is one line with a field.
    */
+  import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
   import { TrainFront, Check } from '@lucide/svelte';
   import { db } from '../db.js';
@@ -22,9 +23,11 @@
   let rec = $state(null);
   let tick = $state(0);
 
+  const askKey = $derived(`${tour?.id}|${tour?.km}|${tour?.line?.length}`); // the tour itself, not the object (an own route gets its ground later)
   $effect(() => {
     const h = home;
-    const cur = tour;
+    askKey;
+    const cur = untrack(() => tour);
     const d = date;
     const force = tick > 0;
     result = null;

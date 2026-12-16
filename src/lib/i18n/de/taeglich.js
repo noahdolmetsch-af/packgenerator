@@ -9,4 +9,10 @@ export default {
   'Every morning at the time you set (6:45 at the start): one tap, how did you sleep? Not on a day you already answered.': 'Jeden Morgen zu der Zeit, die du wählst (am Anfang 6:45): ein Tipp, wie hast du geschlafen? Nicht an einem Tag, an dem du schon geantwortet hast.',
   'Good morning|reminder': 'Guten Morgen',
   'One tap: how did you sleep?': 'Ein Tipp: wie hast du geschlafen?',
+  'Meditation|daily': 'Meditation',
+  'Every morning at the time you set: a quiet reminder to sit. Not on a day you already meditated.': 'Jeden Morgen zu der Zeit, die du wählst: eine leise Erinnerung zum Sitzen. Nicht an einem Tag, an dem du schon meditiert hast.',
+  'Meditation reminder': 'Meditations-Erinnerung',
+  'Every morning at the time you set (6:45 at the start): a quiet reminder to sit. Not on a day you already meditated.': 'Jeden Morgen zu der Zeit, die du wählst (am Anfang 6:45): eine leise Erinnerung zum Sitzen. Nicht an einem Tag, an dem du schon meditiert hast.',
+  'Meditation|reminder': 'Meditation',
+  'early morning sitting 15 mins - ERLEDIGT?': 'early morning sitting 15 mins - ERLEDIGT?',
 };
