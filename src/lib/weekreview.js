@@ -205,25 +205,32 @@ export function trainStreak(data, monday, today) {
 
 /**
  * W3: two or three calm sentences, by these rules in this order (each only when it says something):
- *   plan      planned sessions (Training › Plan) done, or which stayed open (past days only)
+ *   plan      «x of y planned sessions» (planShare: training/wochenzahlen.js weekShareOf, the one place; without it the sessions of Training › Plan alone): all done, or which stayed open (past days only)
  *   sleep     the week's sleep against your own mean of the four weeks before (a point or more apart)
  *   streak    five or more days of training in a row without a day off
  *   hours     a fifth more or less time than the mean of the four weeks before
  *   base      the share in Z1–Z2 ten points or more apart from its mean of the four weeks before
  * → [{ key, kind: 'good' | 'gap' | 'note', vars }] (at most MAX_NOTES). Never a judgement on health.
  */
-export function weekNotes(data, monday, today, bounds) {
+export function weekNotes(data, monday, today, bounds, planShare = null) {
   const out = [];
   const end = shiftDay(monday, 7);
   const before = shiftDay(monday, -7 * USUAL_WEEKS);
   // plan
   const sessions = (data.sessions ?? []).filter((s) => inWeek(s.day, monday) && s.day <= today);
-  if (sessions.length) {
-    const acts = data.acts ?? [];
-    const open = sessions.filter((s) => s.day < today && !doneBy(s, acts, sessions)).sort((a, b) => a.day.localeCompare(b.day));
-    const done = sessions.length - sessions.filter((s) => !doneBy(s, acts, sessions)).length;
-    if (!open.length && done === sessions.length) out.push({ key: 'plan-all', kind: 'good', vars: { n: sessions.length } });
-    else if (open.length) out.push({ key: 'plan-open', kind: 'gap', vars: { n: done, m: sessions.length, day: open[0].day } });
+  const acts0 = data.acts ?? [];
+  const openSess = sessions.filter((s) => s.day < today && !doneBy(s, acts0, sessions)).sort((a, b) => a.day.localeCompare(b.day));
+  if (planShare) {
+    // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the numbers are the shared ones, as on Aktiv, Woche and Training; a running week speaks only once a past day stayed open
+    const over = shiftDay(monday, 6) < today;
+    // a past plan entry that was not done stays named, even when other sessions brought the count up to the plan («2 of 2 + 3 more done; Thursday stayed open»)
+    if (planShare.of > 0 && openSess.length) out.push({ key: 'plan-open', kind: 'gap', vars: { share: planShare, day: openSess[0].day, covered: planShare.done >= planShare.of } });
+    else if (planShare.of > 0 && planShare.done >= planShare.of) out.push({ key: 'plan-all', kind: 'good', vars: { n: planShare.of } });
+    else if (planShare.of > 0 && over) out.push({ key: 'plan-open', kind: 'gap', vars: { share: planShare, day: null } });
+  } else if (sessions.length) {
+    const done = sessions.length - sessions.filter((s) => !doneBy(s, acts0, sessions)).length;
+    if (!openSess.length && done === sessions.length) out.push({ key: 'plan-all', kind: 'good', vars: { n: sessions.length } });
+    else if (openSess.length) out.push({ key: 'plan-open', kind: 'gap', vars: { n: done, m: sessions.length, day: openSess[0].day } });
   }
   // sleep
   const sleep = dayValues(data, SLEEP_Q);
