@@ -1,4 +1,4 @@
-// Bereich: Woche planen
+// Bereich: Training, Woche und Challenge
 // «Lange Seiten einklappen» (Noah «4a» 13.12.2026): «Noch ohne Tag» zeigt fünf Einträge und «weitere zeigen»; auf den Träumen sind am Handy drei Karten eine Zeile.
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
