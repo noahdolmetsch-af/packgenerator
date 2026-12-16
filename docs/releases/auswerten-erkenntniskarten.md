@@ -1,6 +1,6 @@
 # Jede Erkenntnis sagt, wie sicher sie ist und was dahinter steht
 
-PR #(folgt) · 16.12.2026 · Auftrag: Noah «3b» auf den Entwurf «Auswerten Soll-Ist» (P1 «Erkenntniskarten»), gebaut im Thread «Bereich Auswerten verbessern». **Entwurf: online erst auf Noahs Wort.**
+PR #2429 · 16.12.2026 · Auftrag: Noah «3b» auf den Entwurf «Auswerten Soll-Ist» (P1 «Erkenntniskarten»), gebaut im Thread «Bereich Auswerten verbessern». **Entwurf: online erst auf Noahs Wort.**
 
 ## Was ist neu
 - **Stand › Deine Fragen:** Unter jeder Antwort steht, wie sicher sie ist (Sicher · Tendenz · Zu wenig Daten) und worauf sie beruht («aus 329 Tagen in 12 Monaten», «18 Tage mit Fahrt gegen 21 in den 90 Tagen davor»).
