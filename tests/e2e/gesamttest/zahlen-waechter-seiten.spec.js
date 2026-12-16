@@ -168,6 +168,18 @@ test('Zahlen-Waechter: Letzte Woche sagt x von y geplanten Einheiten, nie mehr e
   same('letzte-woche-geplant', 'Letzte Woche: geplante Einheiten', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.geplant });
   same('letzte-woche-weitere', 'Letzte Woche: Einheiten ohne Plan («+ n weitere»)', { 'von Hand gezählt': 3, 'Woche «Letzte Woche»': got.weitere });
   expect(got.erledigtImPlan, 'nie mehr erledigt als geplant').toBeLessThanOrEqual(got.geplant);
+  // «x von y geplanten Einheiten» im Wochenrückblick (Auswerten › Woche, Noah «4a» 16.12.2026): derselbe Satz für dieselbe Woche
+  await page.addInitScript(() => {
+    globalThis.__pgCardsOpen = true;
+  });
+  await page.goto('./#/auswerten/woche');
+  await settle(page);
+  await page.locator('main [data-period-prev]').click();
+  await page.locator('main [data-wr="notes"] [data-note^="plan-"]').waitFor();
+  const rb = (await page.locator('main [data-wr="notes"] [data-note^="plan-"]').first().innerText()).replace(/\s+/g, ' ');
+  const r = rb.match(/(\d+) von (\d+) geplanten Einheiten(?: \+ (\d+) weitere)?/);
+  info.annotations.push({ type: 'gelesen', description: JSON.stringify({ rb }) });
+  same('letzte-woche-rueckblick', 'Wochenrückblick: «x von y geplanten Einheiten + n weitere»', { 'Woche «Letzte Woche»': `${got.erledigtImPlan} von ${got.geplant} + ${got.weitere}`, 'Wochenrückblick in Auswerten': `${r?.[1]} von ${r?.[2]} + ${r?.[3] ?? 0}` });
   expect(errors).toEqual([]);
 });
 
