@@ -1,6 +1,6 @@
 # Jeder Wert sagt, was er ist und wie viele Tage dahinter stehen
 
-PR #(folgt) · 16.12.2026 · Auftrag: Noah «3b» auf den Entwurf «Auswerten Soll-Ist» (P0 «Datenvertrag»), gebaut im Thread «Bereich Auswerten verbessern». **Entwurf: online erst auf Noahs Wort.**
+PR #2428 · 16.12.2026 · Auftrag: Noah «3b» auf den Entwurf «Auswerten Soll-Ist» (P0 «Datenvertrag»), gebaut im Thread «Bereich Auswerten verbessern». **Entwurf: online erst auf Noahs Wort.**
 
 ## Was ist neu
 - **Analyse, Seite eines Werts:** Neben «Quelle Fitbit» steht «an 329 von 365 Tagen gemessen» (bei Summen wie Kilometern «an 142 Tagen in 12 Monaten»). Die Klappzeile «Wie wird gerechnet?» gibt es jetzt bei jedem Wert (bisher nur bei der Cardio-Belastung): Was der Wert ist, Quelle, wie gezählt wird und was «üblich» heisst, was ein Tag ohne Wert macht («Zählt nicht mit, nie als 0»), ob etwas doppelt zählen könnte, und die Tage mit der längsten Lücke.
