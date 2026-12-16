@@ -81,3 +81,45 @@ test('Start and goal: the day and the days are those of the trip, an old goal mo
   await expect(page.locator('[data-race-target]')).toHaveValue('9');
   expect(errors).toEqual([]);
 });
+
+test('Goal in days: the plan stretches the riding hours to reach it and says so, a goal out of reach is said', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info);
+  await page.goto('./#/race');
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page.locator('[data-race-sample]')).toBeVisible();
+  await settle(page);
+  await page.goto('./#/race/race-sample/strategy');
+  const goal = page.locator('[data-race-target]');
+  await expect(goal).toBeVisible();
+  const setGoal = async (n) => {
+    await page.goto('./#/race/race-sample/strategy');
+    await expect(goal).toBeVisible();
+    await goal.fill(String(n));
+    await goal.blur();
+    await expect.poll(async () => (await getTrip(page)).days).toBe(n);
+  };
+  const daysOfPlan = async () => {
+    await page.goto('./#/race/race-sample/plan');
+    const sum = page.locator('[data-race-summary]');
+    await expect(sum).toBeVisible();
+    return Number(/nach (\d+) Tag/.exec(await sum.innerText())[1]);
+  };
+  // a long goal: nothing to say
+  await setGoal(40);
+  const natural = await daysOfPlan();
+  expect(natural).toBeGreaterThan(3);
+  await expect(page.locator('[data-race-goal-note]')).toHaveCount(0);
+  // one day less: the plan rides longer days and says so
+  await setGoal(natural - 1);
+  const shorter = await daysOfPlan();
+  expect(shorter).toBeLessThanOrEqual(natural - 1);
+  await expect(page.locator('[data-race-goal-note]')).toContainText('bis zu');
+  await page.goto('./#/race/race-sample/strategy');
+  await expect(page.locator('[data-race-goal-note]')).toContainText(`Für ${natural - 1} Tage`);
+  // a goal that cannot be reached: the plan keeps its days and shows the gap
+  await setGoal(2);
+  await expect(page.locator('[data-race-goal-note]')).toContainText('Der Plan braucht');
+  expect(errors).toEqual([]);
+});

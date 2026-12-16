@@ -100,6 +100,8 @@ export default {
   'Start and goal': 'Start und Ziel',
   'Start day': 'Starttag',
   'Goal: days': 'Ziel: Tage',
+  'For {goal} days the plan rides up to {h} h a day (your assumption: {base} h).': 'Für {goal} Tage fährt der Plan bis zu {h} Std. am Tag (deine Annahme: {base} Std.).',
+  'The plan needs {days} days, your goal is {goal}.': 'Der Plan braucht {days} Tage, dein Ziel sind {goal}.',
   'For {n} days you ride about {h} a day (without stops).': 'Für {n} Tage fährst du etwa {h} pro Tag (ohne Pausen).',
   'Set the start day above.': 'Setz oben den Starttag.',
   'Set the start day under «Strategy».': 'Setz den Starttag unter «Strategie».',
@@ -401,6 +403,7 @@ export default {
   'Switch off': 'Ausschalten',
   // where an assumption comes from (Strategie, Plan)
   yours: 'deine',
+  'for your goal': 'für dein Ziel',
   'your loaded rides': 'deine beladenen Fahrten',
   'your rides': 'deine Fahrten',
   // Paket U2/U3 features (Was die App kann)
