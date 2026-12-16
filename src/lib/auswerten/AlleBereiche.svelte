@@ -8,6 +8,7 @@
   import CardFold from '../ui/CardFold.svelte';
   import { t } from '../i18n.svelte.js';
   import { areas } from './alle.js';
+  import { WAY_ICON } from './alle-symbole.js'; // «Symbole in Alle Auswertungen» (Noah «1-5a» 13.12.2026, Idee 2)
 
   const list = areas();
 </script>
@@ -20,7 +21,7 @@
       <h3 id={`al-${a.key}`}>{t(a.title)}</h3>
       <ul aria-labelledby={`al-${a.key}`}>
         {#each a.ways as w (w.id)}
-          <li><a href={w.href} data-alle-way={w.id}>{t(w.title)}<ChevronRight size={16} aria-hidden="true" /></a></li>
+          <li><a href={w.href} data-alle-way={w.id}>{#if WAY_ICON[w.id]}{@const Icon = WAY_ICON[w.id]}<span class="wi" aria-hidden="true"><Icon size={16} strokeWidth={2} /></span>{/if}{t(w.title)}<ChevronRight size={16} aria-hidden="true" /></a></li>
         {/each}
       </ul>
     {/each}
@@ -69,6 +70,11 @@
     color: var(--ink);
     font: 500 var(--fs-body) / 1.2 var(--font-body);
     text-decoration: none;
+  }
+  .wi {
+    display: inline-flex;
+    margin-right: var(--sp-1);
+    color: var(--pc);
   }
   a:visited {
     color: var(--ink);

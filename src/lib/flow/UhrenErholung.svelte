@@ -3,8 +3,9 @@
    * «Meine Uhren und meine Erholung» (Noah «4 a» 29.11.2026, Klicktest Gesundheit): the three health cards that stood far down on
    * Auswerten › Woche (about 5 screens deep on a phone) now stand on Auswerten › Verlauf, right under the lines of HRV, resting pulse
    * and sleep: «Was Bewegung mit dir macht» (active zone minutes against resting pulse, HRV or sleep) with «Garmin gegen Fitbit»
-   * (GesundheitKarte) and «Nach harten Tagen» (HakenErholung). The cards and their rules are unchanged; they still follow the shared
-   * period switch (flow/haken-zeitraum.svelte.js), which stands on top of the group here. Only looking, nothing is judged or saved.
+   * (GesundheitKarte) and «Nach harten Tagen» (HakenErholung). The cards and their rules are unchanged. Since Noah «5a» 13.12.2026 they
+   * follow the one switch at the top of Verlauf (`span`, days; auswerten/spanne.js): the page has one period switch, not two. Only looking,
+   * nothing is judged or saved.
    */
   import { liveQuery } from 'dexie';
   import { readLite } from '../actlite.js';
@@ -15,11 +16,11 @@
   import { TICKS_KEY, prefsOf } from '../stravaticks.js';
   import { training } from './sportjahr.js';
   import { localDay } from '../localday.js';
-  import HakenZeitraum from './HakenZeitraum.svelte';
   import GesundheitKarte from './GesundheitKarte.svelte';
   import HakenErholung from './HakenErholung.svelte';
   import { t } from '../i18n.svelte.js';
 
+  let { span = 91, spanName = '' } = $props();
   const today = localDay();
   const q = liveQuery(async () => {
     const [log, activities, acts, usual, ticks, table, healthAll] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), loadTable(db), db.healthDays.toArray()]);
@@ -32,8 +33,8 @@
 {#if d}
   <section class="ue" aria-labelledby="ue-h" data-uhren-erholung>
     <h2 id="ue-h" class="h2">{t('My watches and my recovery')}</h2>
-    <HakenZeitraum what={t('One switch for the three cards below: activity against resting pulse, Garmin against Fitbit and after hard days.')} />
-    <GesundheitKarte table={d.table} health={d.health} activities={d.activities} {today} />
+    {#if spanName}<p class="hint" data-ue-span>{t('Period: {span}, like the switch at the top.', { span: spanName })}</p>{/if}
+    <GesundheitKarte table={d.table} health={d.health} activities={d.activities} {today} {span} />
     <HakenErholung table={d.table} units={d.units} log={d.log} {today} />
   </section>
 {/if}
@@ -44,6 +45,12 @@
     flex-direction: column;
     gap: var(--sp-3);
     min-width: 0;
+  }
+  .hint {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+    line-height: 1.4;
   }
   .h2 {
     margin: var(--sp-2) 0 0;

@@ -15,7 +15,7 @@ export default {
   'Start the stopwatch': 'Stoppuhr starten',
   'Last measured with: {plug}': 'Zuletzt gemessen an: {plug}',
   'Light levels': 'Leuchtstufen',
-  'How long each level lasts on a full battery, e.g. high 1.5 h, low 12 h.': 'Wie lange jede Stufe mit vollem Akku leuchtet, z. B. hoch 1,5 h, tief 12 h.',
+  'How long each level lasts on a full battery, e.g. high 1.5 h, low 12 h.': 'Wie lange jede Stufe mit vollem Akku leuchtet, z. B. hoch 1.5 h, tief 12 h.',
   'Name of the level': 'Name der Stufe',
   'Hours of {name}': 'Stunden für {name}',
   'New level': 'Neue Stufe',

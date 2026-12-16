@@ -14,6 +14,8 @@
   import PlanSheet from '../lib/ui/PlanSheet.svelte';
   import Entry from '../lib/woche/Entry.svelte';
   import WeekLine from '../lib/woche/WeekLine.svelte';
+  import MeinMix from '../lib/woche/MeinMix.svelte';
+  import MeineZiele from '../lib/woche/MeineZiele.svelte';
   import { weekQuery, putWeek } from '../lib/woche/load.js';
   import { titleOf, subOf, dayName, shortDate, hours, hintText, lastWeekLine } from '../lib/woche/words.js';
   import { ITEMS_KEY, NO_KEY, PLANNED_KEY, buildWeek, cleanItem, pruneItems, skipFor, planMonday, daysOf, awayOn, takeSuggestion } from '../lib/woche.js';
@@ -28,7 +30,14 @@
   import { db } from '../lib/db.js';
   import { liveQuery } from 'dexie';
   import { offerDone } from '../lib/ui/rename.svelte.js';
-  import { PLAN_KEY as TRAIN_KEY, KIND_NAMES as TRAIN_KINDS, shiftDay, copyWeek, cleanSession } from '../lib/training.js';
+  import { PLAN_KEY as TRAIN_KEY, KIND_NAMES as TRAIN_KINDS, shiftDay, copyWeek, cleanSession, planOf } from '../lib/training.js';
+  import { TP_KEY, readChoice, putChoice, takeOffers, declineOffers } from '../lib/trainingpeaks.js';
+  import { addLetGo, LETGO_KEY } from '../lib/training/verpasst.js';
+  import { proposeWeek, loadOf } from '../lib/training/tpauswahl.js';
+  import { MIX_KEY, mixOf, sumGroups, groupOfSession } from '../lib/training/mix.js';
+  import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer } from '../lib/training/wochenplan.js';
+  import { WEEKLOG_KEY, logOf, weekLog, setMode } from '../lib/training/wochenlog.js';
+  import { goalRows, stepForWeek, stepAlways } from '../lib/training/ziele-woche.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn } from '../lib/i18n.svelte.js';
@@ -118,6 +127,100 @@
   };
   const sheetDays = week7.map((d) => ({ day: d, past: d < today }));
 
+  /* «Von TrainingPeaks» (Noah 13.12.2026 «1-5a»): the feed only OFFERS workouts; each week you choose. The app ticks what fits the week (training/tpauswahl.js: hard days,
+     hours, bike share), you tick or change, one tap takes the ticked ones into the plan. */
+  const tpq = liveQuery(() => readChoice(db)); // what is offered: the same on every device (training: trainingpeaks.js TP_CHOICE_KEY)
+  /* «Mein Mix» (Noah 13.12.2026 «1-5a»): the limits are the person's own (training/mix.js); the proposal below respects the bike limit */
+  /* «Meine Ziele diese Woche» (Noah 13.12.2026 «1-5a», Frage 4a): + and − count for this week only (mode.counts in the week log), «Immer so» writes the standard goal */
+  const zSummer = isSummer(monday);
+  const zCfg = $derived(wdata?.planner?.weekplan != null ? (zSummer ? weekplanOf(wdata.planner.weekplan).summer : weekplanOf(wdata.planner.weekplan).winter) : null);
+  const zMode = $derived(weekLog(logOf(wdata?.planner?.weeklog ?? null), monday).mode);
+  const zRows = $derived(zCfg ? goalRows(zCfg, zMode) : []);
+  async function stepGoal(type, dir, always) {
+    const stored = (await db.settings.get(WEEKPLAN_KEY))?.value ?? null;
+    if (stored == null) return;
+    const plan = weekplanOf(stored);
+    const cfg = zSummer ? plan.summer : plan.winter;
+    const log = logOf((await db.settings.get(WEEKLOG_KEY))?.value ?? null);
+    const mode = weekLog(log, monday).mode;
+    if (always) {
+      const r = stepAlways(cfg, mode, type, dir, zSummer);
+      await db.settings.put({ key: WEEKPLAN_KEY, value: { ...plan, [zSummer ? 'summer' : 'winter']: r.cfg } });
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(log, monday, r.mode, today) });
+    } else {
+      await db.settings.put({ key: WEEKLOG_KEY, value: setMode(log, monday, stepForWeek(cfg, mode, type, dir), today) });
+    }
+  }
+  const mixq = liveQuery(() => db.settings.get(MIX_KEY).then((r) => r?.value ?? null));
+  const mix = $derived(mixOf($mixq ?? null));
+  const saveMix = (next) => (next ? db.settings.put({ key: MIX_KEY, value: next }) : db.settings.delete(MIX_KEY));
+  const tpRec = $derived($tpq ?? null);
+  const offers = $derived((tpRec?.offers ?? []).filter((o) => inWeek(o) && o.day >= today));
+  const ownUnits = $derived([
+    ...sessions.map((x) => ({ d: week7.indexOf(x.day), load: loadOf(x), mins: x.mins, bike: x.kind === 'bike' })),
+    ...(week?.days ?? []).flatMap((d) => d.entries.filter((e) => e.kind === 'sport' && !e.sid && e.mins).map((e) => ({ d: week7.indexOf(d.day), load: loadOf({ name: titleOf(e) }), mins: e.mins }))),
+  ]);
+  const tpProposal = $derived(
+    offers.length && week ? proposeWeek({ offers, own: ownUnits, goalMins: week.sums.goalMins, bikeShare: mix.bikeMax / 100, monday, today, freeDays: week7.map((d, i) => (pausedOn(d) ? i : -1)).filter((i) => i >= 0) }) : null,
+  );
+  let ticks = $state({}); // id → true/false: what you ticked yourself (else the app's proposal)
+  let ov = $state({}); // id → { day, time, mins }: what you changed in the window
+  const tpRows = $derived(
+    (tpProposal?.items ?? []).flatMap((it) => {
+      const o = offers.find((x) => x.id === it.id);
+      if (!o) return [];
+      const c = ov[o.id];
+      return [{ o, it, day: c?.day ?? it.day, time: c?.time ?? o.time ?? '', mins: c?.mins ?? it.mins, on: ticks[o.id] ?? it.pick }];
+    }),
+  );
+  const tpOn = $derived(tpRows.filter((r) => r.on));
+  /* the week's minutes by kind of sport: the shared week numbers, plus the ticked workouts that are not in the plan yet */
+  const mixSum = $derived(
+    sumGroups([
+      ...(wkPlan?.groups ? Object.entries(wkPlan.groups.mins).map(([group, mins]) => ({ group, mins })) : sessions.map((x) => ({ group: groupOfSession(x), mins: x.mins }))),
+      ...tpOn.map((r) => ({ group: groupOfSession(r.o), mins: r.mins })),
+    ]),
+  );
+  const tpWhy = (r) => {
+    const w = { moved: 'Moved to another day', shortened: 'Shortened to fit your week', hard: 'Your hard days are full, other sports count too', over: 'Over your hours for the week', bike: 'More bike than you want this week', room: 'No day has room', optional: 'TrainingPeaks calls it optional' };
+    const list = (ov[r.o.id] ? [] : r.it.why).map((c) => t(w[c])).filter(Boolean);
+    return list.length ? list.join(' · ') : r.on ? t('Fits your week') : t('Not ticked');
+  };
+  /** The ticked offers into the plan. → { taken, undo } */
+  const takeTicked = () => takeOffers(db, tpOn.map((r) => ({ id: r.o.id, day: r.day, mins: r.mins, time: r.time })), { today });
+  /* the window of an offered workout: leave it out this week (with the reason, it teaches the app) or replace it by a sport of «My activities» */
+  const LEAVE = [['sick', 'Sick'], ['busy', 'No time'], ['nolust', 'Not in the mood'], ['other', 'Did something else']];
+  async function leaveOffer(r, reason) {
+    const rec = (await db.settings.get(TP_KEY))?.value ?? null;
+    const choice = await readChoice(db);
+    const kept = (await db.settings.get(LETGO_KEY))?.value ?? null;
+    await declineOffers(db, [r.o.id]);
+    await db.settings.put({ key: LETGO_KEY, value: addLetGo(kept, { day: r.day, reason, kind: r.o.kind, mins: r.mins }) });
+    offerDone(t('«{name}» left out this week.', { name: r.o.name }), async () => {
+      if (rec) await db.settings.put({ key: TP_KEY, value: rec });
+      await putChoice(db, choice);
+      await db.settings.put({ key: LETGO_KEY, value: kept ?? { items: [] } });
+    });
+  }
+  async function swapOffer(r, a) {
+    const rec = (await db.settings.get(TP_KEY))?.value ?? null;
+    const choice = await readChoice(db);
+    const before = src?.sessions ?? [];
+    const one = sessionOf({ actId: a.actId, name: a.name, mins: a.mins || r.mins, day: r.day, time: r.time || undefined });
+    if (!one) return;
+    await saveTrain([...before, one]);
+    await declineOffers(db, [r.o.id]);
+    offerDone(t('«{name}» replaced by «{other}».', { name: r.o.name, other: a.name }), async () => {
+      await saveTrain(before);
+      if (rec) await db.settings.put({ key: TP_KEY, value: rec });
+      await putChoice(db, choice);
+    });
+  }
+  async function takeTpNow() {
+    const r = await takeTicked();
+    if (r.taken) offerDone(tn(r.taken, '{n} workout from TrainingPeaks planned.', '{n} workouts from TrainingPeaks planned.'), r.undo);
+  }
+
   /* «Meine Aktivitäten» (Noah «6a» 07.12.2026): every sport of Aktiv can be pulled onto a day (or tapped); the window asks day, time and minutes */
   const palette = $derived(src ? paletteOf({ acts: src.flowActs, log: src.flowLog, tripDayList: $tq ?? [], usual: src.usual, today, nameOf: nameOfAct }) : []);
   let palAll = $state(false);
@@ -132,6 +235,11 @@
   let sheet = $state(null); // { p } a proposal · { s } a planned session · { a, day } an activity
   async function sheetSave({ day, time, mins }) {
     const before = src?.sessions ?? [];
+    if (sheet.o) {
+      ov = { ...ov, [sheet.o.o.id]: { day, time, mins } };
+      ticks = { ...ticks, [sheet.o.o.id]: true };
+      return;
+    }
     if (sheet.a) {
       const one = sessionOf({ actId: sheet.a.actId, name: sheet.a.name, mins: mins || sheet.a.mins, day, time });
       if (!one) return;
@@ -157,12 +265,18 @@
     gone = [...gone, p.key];
   };
   async function takeAll() {
-    const before = src?.sessions ?? [];
+    const tp = await takeTicked(); // the ticked TrainingPeaks workouts first; the plan is read again afterwards
+    const before = planOf((await db.settings.get(TRAIN_KEY))?.value);
     const add = proposals.filter((p) => !pausedOn(p.day)).map((p) => sessionOfProposal(p)).filter(Boolean);
     if (add.length) {
       await saveTrain([...before, ...add]);
       gone = [...gone, ...proposals.map((p) => p.key)];
-      offerDone(tn(add.length, '{n} session planned.', '{n} sessions planned.'), () => saveTrain(before));
+    }
+    if (add.length || tp.taken) {
+      offerDone(tn(add.length + tp.taken, '{n} session planned.', '{n} sessions planned.'), async () => {
+        if (add.length) await saveTrain(before);
+        await tp.undo();
+      });
     }
     await finish();
   }
@@ -210,7 +324,7 @@
 </script>
 
 <div class="wpl">
-  <PageHead title={t('Plan the week')} text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
+  <PageHead title={t('Plan the week')} place="week" text={t('Week of {from}–{to} · the app suggests, you decide', { from: shortDate(monday), to: shortDate(shiftDay(monday, 6)) })} />
   <AreaIntro place="planweek" />
 
   {#if finished}
@@ -232,6 +346,28 @@
     </p>
 
     <WeekLine planned={plannedMins} usual={usual.mins} goal={week.sums.goalMins} />
+    <MeinMix sum={mixSum} {mix} onset={saveMix} />
+    {#if zRows.length}<MeineZiele rows={zRows} onstep={stepGoal} />{/if}
+
+    {#if tpRows.length}
+      <section class="card wc tp" aria-label={t('From TrainingPeaks')} data-plan-tp>
+        <h2>{t('From TrainingPeaks')}</h2>
+        <p class="why" data-tp-sum>{t('TrainingPeaks offers {n} workouts ({hours}) for this week. The app ticked {k} that fit your week. You decide.', { n: tpRows.length, hours: hours(tpRows.reduce((m, r) => m + r.o.mins, 0)), k: tpRows.filter((r) => r.it.pick).length })}</p>
+        <ul class="rows">
+          {#each tpRows as r (r.o.id)}
+            <li data-tp-offer={r.o.id} data-tp-on={r.on ? 'yes' : 'no'}>
+              <button type="button" class="ib" class:ok={r.on} aria-pressed={r.on} aria-label={t('Take {name}', { name: r.o.name })} onclick={() => (ticks = { ...ticks, [r.o.id]: !r.on })}><Check size={20} aria-hidden="true" /></button>
+              <button type="button" class="tx k-bike" onclick={() => (sheet = { o: r })} aria-label={t('Change {name}', { name: r.o.name })}>
+                <b>{r.o.name}</b>
+                <small>{dayName(r.day)}{' · '}{timeOf(r)}{hours(r.mins)}{#if r.mins !== r.o.mins}{' '}{t('(TrainingPeaks: {hours})', { hours: hours(r.o.mins) })}{/if}</small>
+                <small>{tpWhy(r)}</small>
+              </button>
+            </li>
+          {/each}
+        </ul>
+        <div class="fb"><button type="button" class="btn hi" onclick={takeTpNow} disabled={!tpOn.length} data-tp-take>{tn(tpOn.length, 'Take {n} ticked workout', 'Take {n} ticked workouts')}</button></div>
+      </section>
+    {/if}
 
     <div class="body">
 
@@ -364,8 +500,8 @@
     {#if lastLine}<p class="why sm" data-review>{lastLine}</p>{/if}
 
     <div class="nav">
-      {#if proposals.length}<button type="button" class="btn hi" onclick={takeAll} data-take-all>{t('Take all')}</button>{/if}
-      <button type="button" class={proposals.length ? 'btn' : 'btn hi'} onclick={finish} data-finish>{t('Finish|week')}</button>
+      {#if proposals.length || tpOn.length}<button type="button" class="btn hi" onclick={takeAll} data-take-all>{t('Take all')}</button>{/if}
+      <button type="button" class={proposals.length || tpOn.length ? 'btn' : 'btn hi'} onclick={finish} data-finish>{t('Finish|week')}</button>
     </div>
   {/if}
 </div>
@@ -374,15 +510,20 @@
   {@const p = sheet.p}
   {@const s = sheet.s}
   {@const a = sheet.a}
+  {@const o = sheet.o}
   <PlanSheet
-    title={a ? a.name : p ? p.name || sessName(sessionOfProposal(p) ?? {}) : sessName(s)}
+    title={o ? o.o.name : a ? a.name : p ? p.name || sessName(sessionOfProposal(p) ?? {}) : sessName(s)}
     days={sheetDays}
-    day={a ? sheet.day : p ? p.day : s.day}
-    time={a ? a.time : p ? p.time : (s.time ?? '')}
-    mins={a ? a.mins : p ? p.mins : s.mins}
-    why={p?.src === 'usual' ? tn(p.weeks, 'You did this on this weekday in {n} of the last 4 weeks.', 'You did this on this weekday in {n} of the last 4 weeks.') : ''}
-    saveLabel={p || a ? t('Plan it') : t('Save')}
-    fit={p || a ? fit : () => null}
+    day={o ? o.day : a ? sheet.day : p ? p.day : s.day}
+    time={o ? o.time : a ? a.time : p ? p.time : (s.time ?? '')}
+    mins={o ? o.mins : a ? a.mins : p ? p.mins : s.mins}
+    why={o ? t('TrainingPeaks says {day}, {hours}.', { day: dayName(o.o.day), hours: hours(o.o.mins) }) : p?.src === 'usual' ? tn(p.weeks, 'You did this on this weekday in {n} of the last 4 weeks.', 'You did this on this weekday in {n} of the last 4 weeks.') : ''}
+    saveLabel={o ? t('Use this') : p || a ? t('Plan it') : t('Save')}
+    fit={o || p || a ? fit : () => null}
+    swaps={o ? palette.slice(0, 8).map((x) => ({ id: x.actId, name: x.name, a: x })) : []}
+    onswap={o ? (x) => swapOffer(o, x.a) : undefined}
+    leaveReasons={o ? LEAVE : []}
+    onleave={o ? (reason) => leaveOffer(o, reason) : undefined}
     onsave={sheetSave}
     onclose={() => (sheet = null)}
   />
@@ -531,6 +672,19 @@
   }
   .ses.prop .tx {
     border-left-style: dashed;
+  }
+  .tp .tx {
+    text-align: left;
+    border: 0;
+    border-left: 3px solid var(--k);
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    min-height: var(--tap);
+  }
+  .tp li[data-tp-on='no'] .tx {
+    opacity: 0.75;
   }
   .more {
     display: inline-flex;

@@ -28,24 +28,23 @@
   import { loadActsLite } from './actdata.js';
   import { activitiesForTrip } from '../training.js';
   import { homeTrips } from '../home/heute.js';
-  import { rideTime, elapsed, n0, n1, hours, temps, kg, dates, monthShort, monthLong, dayLong, rainText, DASH } from './fmt.js';
+  import { rideTime, elapsed, n0, n1, hours, dauerH, temps, kg, dates, monthShort, monthLong, dayLong, rainText, DASH } from './fmt.js';
   import { paceOf, ruleOf } from '../pace.js';
-  import { logEntries } from './logbook.js';
-  import { logbookLine } from '../sk/pages.js';
   import { openTrip } from '../nav.js';
   import { heartBetween, heartOfRide } from '../kmbook.js';
   import HeartLine from '../strava/HeartLine.svelte';
   import { localDay } from '../localday.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import Seg from '../ui/Seg.svelte';
+  import ListenUmschalter from './ListenUmschalter.svelte';
   import MiniBars from './MiniBars.svelte';
   import Empty from '../ui/Empty.svelte';
   import Skeleton from '../ui/Skeleton.svelte';
-  import { Upload, ChevronRight, ChevronLeft, Lightbulb, Sparkles, Sun, CloudRain, Cloud, Thermometer, Bike, Clock, Gauge, BookOpen, Mountain, Archive, Flag, Star } from '@lucide/svelte';
+  import { Upload, ChevronRight, ChevronLeft, Lightbulb, Sparkles, Sun, CloudRain, Cloud, Thermometer, Bike, Clock, Gauge, Mountain, Flag, Star } from '@lucide/svelte';
   import TripState from '../ui/TripState.svelte';
   import Profile from '../ui/Profile.svelte';
   import Btn from '../ui/Btn.svelte';
-  import { factStates, factCounts, waitingCount, PERIOD_KEY } from './state.js';
+  import { factStates, factCounts, waitingCount, ridesLine, PERIOD_KEY } from './state.js';
   import { quickDebrief } from '../debrief.js';
   import { stateExtraText } from '../tripstatetext.js';
   import './review.css';
@@ -96,7 +95,6 @@
   const lastPlan = $derived(last ? planVsReal(last).find((x) => x.key === 'movingH') ?? null : null);
   const pace = $derived(paceOf(data?.pace ?? null));
   const rule = $derived(ruleOf(pace.learned));
-  const log = $derived(data ? logEntries({ facts, events: data.events }) : []);
   // v0.78.0 «Fünf Orte» 2 (Noah O2.4a): the debriefs still open come first, each with «Write».
   const openList = $derived(facts.filter((r) => r.debrief === 'open' || r.debrief === 'draft'));
   const open = $derived(openList.length);
@@ -120,7 +118,6 @@
   const counts = $derived(stats ? factCounts(stats.rows, states) : { all: 0, done: 0, rated: 0 });
   const waiting = $derived(stats ? waitingCount(stats.rows, states) : 0);
   const rideRows = $derived(stats ? stats.rows.filter((r) => r.kind !== 'trip').length : 0);
-  const periodShort = $derived(mode === 'year' ? year : mode === 'all' ? t('All|period') : t('12 months'));
   const extraOf = (id) => stateExtraText(states[id]?.extra);
   // SN2 answer 2b (Noah 13.10.2026): the long table is open as before; 0.159.1 (Noah 14.10.2026 «a»): on a phone it starts closed
   let allFigures = $state(!phone.matches);
@@ -289,12 +286,13 @@
       {#if stats && (waiting || counts.rated)}
         <p class="pills">{#if waiting}<TripState state="done" extra={num(waiting)} />{/if}{#if counts.rated}<TripState state="rated" extra={num(counts.rated)} />{/if}</p>
       {/if}
-      {#if stats}<p class="page-sub num">{periodShort} · {tn(stats.stats[0].value ?? 0, '{n} trip ridden', '{n} trips ridden')}{#if rideRows}{' · '}{tn(rideRows, '{n} uploaded ride', '{n} uploaded rides')}{/if}</p>{/if}
+      {#if stats}<p class="page-sub num">{ridesLine({ mode, n: stats.stats[0].value ?? 0, year, rides: rideRows })}</p>{/if}
     </div>
     <div class="hacts">
       <Seg full={false} label={t('Period')} value={mode} options={PERIODS} onchange={setMode} />
     </div>
   </header>
+  <ListenUmschalter current="rueckblicke" />
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card «Was hier steht» under the title; the Einstieg carries
     the tip of the day (as on Aktiv), the tip line only when the Einstieg is taken away -->
   <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->
@@ -431,15 +429,6 @@
         {/if}
         <!-- Paket M #1027: «Früher um diese Zeit», the Chronik-Karte as a section -->
         <ChronikKarte trips={data.trips} debriefs={data.debriefs} rides={data.rides} {today} frame="section" />
-        <!-- «Touren neu ordnen» (Noah «3» 12.12.2026): the two lists stay here until they are one list (the rare pages moved to «Mehr» of the tab) -->
-        <section class="rv-sec" aria-labelledby="hall-h">
-          <div class="rv-h"><div><h2 id="hall-h">{t('All trips and rides')}</h2></div></div>
-          <ul class="rv-box">
-            <li><a class="rv-row" href="#/debrief/logbook" aria-label={t('Tour book')}><span class="rv-ic" aria-hidden="true"><BookOpen size={20} /></span><span class="rv-m"><span class="rv-t">{t('Tour book')}</span><span class="rv-s">{log.length ? logbookLine(log.filter((x) => x.kind !== 'event').length, log.filter((x) => x.kind === 'event').length) : t('No entries yet.')}</span></span><span class="rv-v">{num(log.length)}</span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/pack/past"><span class="rv-ic" aria-hidden="true"><Archive size={20} /></span><span class="rv-m"><span class="rv-t">{t('Past trips')}</span><span class="rv-s">{t('Table, filter, year')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-            <li><a class="rv-row" href="#/debrief/ride"><span class="rv-ic" aria-hidden="true"><Upload size={20} /></span><span class="rv-m"><span class="rv-t">{t('Upload ride')}</span><span class="rv-s">{t('Strava, Garmin or GPX')}</span></span><ChevronRight class="rv-chev" size={20} aria-hidden="true" /></a></li>
-          </ul>
-        </section>
       </div>
     </div>
   {/if}
@@ -537,7 +526,7 @@
                   {#if last.rideProfile}<div class="lprof"><Profile detail points={last.rideProfile} plan={last.planProfile} label="Elevation of the ride" /></div>{/if}
                   {#if lastPlan}
                     {@const mins = Math.round(lastPlan.diff * 60)}
-                    <p class="plan"><Gauge size={16} aria-hidden="true" /><span>{t('Planned {plan} h, ridden {real} h:', { plan: hours(lastPlan.plan), real: hours(lastPlan.real) })} <b>{mins < 0 ? t('{n} min faster', { n: -mins }) : mins > 0 ? t('{n} min slower', { n: mins }) : t('right on time')}</b>.</span></p>
+                    <p class="plan"><Gauge size={16} aria-hidden="true" /><span>{t('Planned {plan}, ridden {real}:', { plan: dauerH(lastPlan.plan), real: dauerH(lastPlan.real) })} <b>{mins < 0 ? t('{n} min faster', { n: -mins }) : mins > 0 ? t('{n} min slower', { n: mins }) : t('right on time')}</b>.</span></p>
                   {/if}
                   {#if last.learnings.length || last.special}
                     <ul class="learned">

@@ -18,9 +18,9 @@ export default {
   'Breathe out': 'Atme aus',
   'Time hidden': 'Zeit ausgeblendet',
   'End before the time?': 'Vor der Zeit beenden?',
-  'Only {a} of {b} min so far. Ending saves what ran.': 'Erst {a} von {b} Min. Beenden speichert, was gelaufen ist.',
-  'Under a minute: ending would not save it. Only {a} of {b} min so far.': 'Unter einer Minute: Beenden speichert nichts. Erst {a} von {b} Min.',
+  'Only {a} of {b} min so far. Ending saves what ran.': 'Erst {a} von {b} min. Beenden speichert, was gelaufen ist.',
+  'Under a minute: ending would not save it. Only {a} of {b} min so far.': 'Unter einer Minute: Beenden speichert nichts. Erst {a} von {b} min.',
   'Keep going': 'Weitermachen',
   '{n} of {b} minutes.': '{n} von {b} Minuten.',
-  '{t} min ran': '{t} Min gelaufen',
+  '{t} min ran': '{t} min gelaufen',
 };

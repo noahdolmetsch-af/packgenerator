@@ -144,7 +144,7 @@ describe('fetching', () => {
     expect(await fetchFeed('nonsense', { doFetch })).toEqual({ ok: false, code: 'no_link' });
   });
   it('adds a link, writes the plan and the record, and fetches again only when due', async () => {
-    const db = memDb({ [PLAN_KEY]: { sessions: [{ id: 'mine', day: '2026-11-20', kind: 'run', name: 'Own', mins: 30, zone: 2 }] } });
+    const db = memDb({ [TP_KEY]: { pick: false }, [PLAN_KEY]: { sessions: [{ id: 'mine', day: '2026-11-20', kind: 'run', name: 'Own', mins: 30, zone: 2 }] } }); // the old way: «Alles gleich übernehmen»
     const now = Date.parse('2026-11-19T08:00:00.000Z');
     const r = await refresh(db, { doFetch: ok(), now, today: TODAY, url: LINK });
     expect(r).toMatchObject({ ok: true, added: 3, skipped: 1, found: 3 });
@@ -175,7 +175,7 @@ describe('fetching', () => {
     expect(await refresh(memDb(), { doFetch: refused, today: TODAY, url: LINK })).toEqual({ ok: false, code: 'refused', status: 403 });
   });
   it('reads a calendar file by hand: the same plan rules, once, no link needed', async () => {
-    const db = memDb({ [PLAN_KEY]: { sessions: [{ id: 'mine', day: '2026-11-20', kind: 'run', name: 'Own', mins: 30, zone: 2 }] } });
+    const db = memDb({ [TP_KEY]: { pick: false }, [PLAN_KEY]: { sessions: [{ id: 'mine', day: '2026-11-20', kind: 'run', name: 'Own', mins: 30, zone: 2 }] } });
     const now = Date.parse('2026-11-19T08:00:00.000Z');
     const r = await importIcs(db, FEED, { now, today: TODAY });
     expect(r).toMatchObject({ ok: true, added: 3, skipped: 1, found: 3 });

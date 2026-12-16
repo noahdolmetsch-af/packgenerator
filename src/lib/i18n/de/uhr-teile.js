@@ -6,7 +6,7 @@ export default {
   'Moderate|watchzone': 'Mittel',
   'Vigorous|watchzone': 'Intensiv',
   'Peak|watchzone': 'Spitze',
-  'under 1 min': 'unter 1 Min',
+  'under 1 min': 'unter 1 min',
   'Splits per km': 'Pro Kilometer',
   'Laps': 'Runden',
   '{n} from your watch': '{n} von deiner Uhr',

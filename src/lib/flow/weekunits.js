@@ -4,8 +4,8 @@
  */
 import { liveQuery } from 'dexie';
 import { db } from '../db.js';
-import { FIXED_KEY, PLAN_KEY, fixedList, weekPlan, weekUnits } from '../flowweek.js';
-import { loadWeekData, doneWeek } from '../training/wochenzahlen.js';
+import { FIXED_KEY, PLAN_KEY, fixedList } from '../flowweek.js';
+import { loadWeekData, weekShareOf } from '../training/wochenzahlen.js';
 import { mondayOf } from '../training.js';
 import { localDay } from '../localday.js';
 
@@ -16,16 +16,10 @@ export const weekSets = liveQuery(async () => {
 });
 
 /**
- * «Eine Wochenrechnung» (Noah 06.12.2026 «ja»): the units done this week, from the one place (training/wochenzahlen.js: ticks, the watch and Strava once each,
- * the same number as Training, Heute and Auswerten). Readable store: undefined while it is read, then the number (use as $weekDoneN).
+ * «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the share of the plan done this week, from the one place (training/wochenzahlen.js `weekShareOf`:
+ * Erledigt against Geplant, the same numbers as Training, Woche, Heute and Auswerten). Readable store: undefined while it is read, then { done, of, extra } (use as $weekShare).
  */
-export const weekDoneN = liveQuery(async () => {
+export const weekShare = liveQuery(async () => {
   const today = localDay();
-  return doneWeek(await loadWeekData(db, today), mondayOf(today))?.n ?? 0;
+  return weekShareOf(await loadWeekData(db, today), mondayOf(today), today);
 });
-
-/** { done, total } of the week Monday to Sunday, or null (nothing ticked or planned yet). doneN: the shared number of the units done (weekDoneN). */
-export function unitsOfWeek({ acts = [], states = [], log = [], today, sets, doneN = null }) {
-  const s = sets ?? { fixed: [], plans: [] };
-  return weekUnits(weekPlan({ acts, states, log, today, fixed: s.fixed, plans: s.plans, no: [], forecast: null }).days, doneN);
-}

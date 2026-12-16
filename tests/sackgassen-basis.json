@@ -1,0 +1,8 @@
+{
+  "offen": {
+    "#/me/mini/abfahrt": "kleine App mit eigenem Symbol auf dem Startbildschirm: bewusst eine Seite für sich, der Weg zurück ist die Pfadzeile",
+    "#/me/mini/los": "dasselbe: kleine App, eine Seite für sich",
+    "#/tour/t": "Tour-Seite ohne Tour in der Prüfung: die Seite zeigt nur «Tour nicht gefunden»",
+    "#/flow/act/meditation/timer?new=1": "Fenster zum Anlegen eines Timers: der nächste Schritt ist «Speichern», danach steht man wieder auf der Meditation"
+  }
+}

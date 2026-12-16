@@ -70,10 +70,10 @@ test('Was mir gut tut: results with their source, experiment, Neuland, season, w
   await ready(page);
   await expect(page.locator('[data-wohl-wait]')).toHaveCount(0);
   const helps = page.locator('[data-wohl-helps]');
-  await expect(helps).toContainText('Tage mit «mind. 30 Min draussen»');
+  await expect(helps).toContainText('Tage mit «mind. 30 min draussen»');
   await helps.locator('summary').first().click();
   await expect(helps).toContainText('Aus 30 Tagen mit Tagesbewertung');
-  await expect(page.locator('[data-wohl-comfort]')).toContainText('Zeit draussen: 30–90 Min');
+  await expect(page.locator('[data-wohl-comfort]')).toContainText('Zeit draussen: 30–90 min');
   await expect(page.locator('[data-wohl-recipe]')).toContainText('Deine guten Tage (15) hatten am häufigsten');
   // the jar of good moments and the morning suggestion (battery 3 today)
   await expect(page.locator('[data-wohl-jar]')).toContainText('Kaffee am See');

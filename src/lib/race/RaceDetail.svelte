@@ -11,7 +11,7 @@
   import LazyPage from '../nav/LazyPage.svelte';
   import { db } from '../db.js';
   import { racesQuery, saveRace, cacheQuery } from './store.js';
-  import { raceOf, schedule, lineKm, countdown } from './race.js';
+  import { raceOf, schedule, lineKm, countdown, promoteDays } from './race.js';
   import { POI_CACHE } from './outside.js';
   import { mergePois } from './more.js';
   import { paceFromRides, loadedBy, assumptionsOf, compareWays, simPlan } from './strategy.js';
@@ -22,6 +22,7 @@
   import { withSampleFine } from './sample.js';
   import { atlasLine } from './atlas.js';
   import { setBox } from './view.js';
+  import { bookQuery } from '../routenbuch/bookstore.js';
   import { t, tn, num } from '../i18n.svelte.js';
   import './race.css';
   import { FileText } from '@lucide/svelte';
@@ -55,6 +56,7 @@
     ride: () => import('./RaceMode.svelte'),
     after: () => import('./After.svelte'),
     brief: () => import('./Briefing.svelte'),
+    book: () => import('./book/BookPage.svelte'),
   };
   // a trip that does not exist is `null` (not `undefined`): undefined means «still loading», so a missing race would load forever
   const tripQ = liveQuery(async () => (await db.trips.get(id)) ?? null);
@@ -65,6 +67,8 @@
   const actsQ = liveQuery(() => readLite(db, (T) => T.toArray()));
   const ridesQ = liveQuery(() => db.rides.toArray());
   const osmQ = cacheQuery(POI_CACHE + id);
+  // the finished book data of this race (Noah 13.12.2026 «2a»): with it the route book is a page of its own
+  const bookQ = bookQuery(id);
   const today = localDay();
 
   const trip = $derived($tripQ ?? undefined);
@@ -92,6 +96,19 @@
       : null,
   );
   const cd = $derived(trip?.startDate ? countdown(trip.startDate, today) : null);
+  // the goal in days lives on the trip (one source): an old stored goal, or one put back by a scenario, is moved there once
+  $effect(() => {
+    const p = trip && $racesQ !== undefined ? promoteDays(stored) : null;
+    if (!p) return;
+    (async () => {
+      if (p.days != null && p.days !== trip.days) await db.trips.update(id, { days: p.days, updatedAt: new Date().toISOString() });
+      await saveRace(id, (cur) => {
+        const next = { ...cur };
+        delete next.targetDays;
+        return next;
+      });
+    })();
+  });
 </script>
 
 {#if $tripQ === undefined}
@@ -105,6 +122,8 @@
   </div>
 {:else if part === 'brief'}
   {#if ctx}<LazyPage load={LOAD.brief} {ctx} />{/if}
+{:else if part === 'routenbuch' && $bookQ?.data}
+  {#if ctx}<LazyPage load={LOAD.book} {ctx} stored={$bookQ} />{/if}
 {:else}
   <div class="rc" class:rc-is-sample={!!stored.sample} style:--rc-edit={`"✎ ${t('You can change this')}"`} data-page="race-{part}">
     <Crumb path={[{ href: '#/trips', label: t('Trips|place') }, { href: '#/race', label: t('Races') }]} here={trip.title} />

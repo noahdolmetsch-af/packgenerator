@@ -15,6 +15,7 @@
   import { newItem } from '../gearimport.js';
   import { nextTrip } from '../debrief.js';
   import { localDay } from '../localday.js';
+  import { kurzdatum } from '../kurzdatum.js';
   import { saveFailed } from '../ui/ask.js';
   import * as engine from './engine.js';
   import { photoCanvas, lookAt } from './picture.js';
@@ -236,7 +237,7 @@
     {#if trips.length}
       <label class="tool-field"><span>{t('Packing list of')}</span>
         <select class="tool-input" bind:value={tripId} onchange={redo} data-pp-trip>
-          {#each trips as x (x.id)}<option value={x.id}>{x.title}{x.startDate ? ` · ${x.startDate}` : ''}</option>{/each}
+          {#each trips as x (x.id)}<option value={x.id}>{x.title}{x.startDate ? ` · ${kurzdatum(x.startDate)}` : ''}</option>{/each}
         </select>
       </label>
     {:else}

@@ -27,7 +27,7 @@ describe('WS2 Schnellstart everywhere', () => {
     lang.v = 'de';
     const row = commandActions('schnellstart', { bikes: BIKES }).find((r) => r.cmd.kind === 'dayride');
     expect(row?.title).toBe('Schnellstart');
-    expect(row?.sub).toBe('heute, 2,5 Std., zuletzt gefahrenes Velo');
+    expect(row?.sub).toBe('heute, 2.5 h, zuletzt gefahrenes Velo');
   });
 
   it('with a bike word: Quick start with that bike', () => {

@@ -23,7 +23,7 @@ export default {
   'Take the suggestion or start a «New matter».': 'Vorschlag übernehmen oder «Neuer Vorgang» starten.',
   'Rename or delete a matter below.': 'Unten einen Vorgang umbenennen oder löschen.',
   'Open a note › Make a memory card.': 'Notiz öffnen › Erinnerungskarte machen.',
-  'Choose the picture, record a sound (1 min).': 'Bild wählen, Ton aufnehmen (1 Min.).',
+  'Choose the picture, record a sound (1 min).': 'Bild wählen, Ton aufnehmen (1 min).',
   'All cards: Notes › Notes in context.': 'Alle Karten: Notizen › Notizen im Zusammenhang.',
   Merge: 'Zusammenführen',
   'Move to «{place}»': 'Umzug nach «{place}»',

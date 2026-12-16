@@ -251,7 +251,8 @@ test('Meditation einfach: the short page, a new template, a session from «Mehr 
   // die App hier» come on every page; the two screens are for Meditation's own content, measured without them
   // Wegweiser 18 (on purpose): the card «What you can do here» on the Meditation pages is a help card, not Meditation's own content
   // «Aktiv neu» (0.187.0, on purpose): the switch Aktiv | Auswerten on top of every Aktiv page is navigation, not Meditation's content; the path line (28.10.2026) too, and since V4a (21.11.2026) the row of chips under the tab «Training»
-  const info0 = await page.addStyleTag({ content: 'main section.hint, main [data-hint-line], main .tipl, main details.can, [data-place-switch], [data-pathline], [data-pathrow], [data-seiteninhalt-host], nav.psubs { display: none !important; }' });
+  // «Eine Seite pro Sportart» (Noah «2b» 13.12.2026, on purpose): the row Erfassen · Jahr · Rückblick is navigation like the row of chips, not Meditation's content; the limit stays 2200
+  const info0 = await page.addStyleTag({ content: 'main section.hint, main [data-hint-line], main .tipl, main details.can, [data-place-switch], [data-pathline], [data-pathrow], [data-seiteninhalt-host], nav.psubs, [data-sport-reiter] { display: none !important; }' });
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await info0.evaluate((el) => el.remove());
   info.annotations.push({ type: 'height', description: `Meditation page ${page.viewportSize().width} px: ${height} px high` });

@@ -17,6 +17,7 @@
   import { Bike, Backpack, Clock3, CloudSun, UserRound, Briefcase, ChevronRight, ChevronDown, Plus, Minus, MoreHorizontal, Mountain, Layers, Weight, ArrowRight, Undo2, GripVertical, Wrench, Package, Tag } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import PasstHier from '../ui/PasstHier.svelte';
+  import { toolsOfTrip } from '../passthier.js';
   import DecisionReview from './DecisionReview.svelte';
   import WornCard from './WornCard.svelte';
   import SwapSheet from './SwapSheet.svelte';
@@ -88,7 +89,7 @@
   import { tourNext } from '../tourpfad/naechstes.js';
   import Abschnitte from '../ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { loadTourExtra } from '../tourpfad/kontext.js';
-  let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, onionLine = '', reicht = null, place = null } = $props();
+  let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, ampelOpen = false, onionLine = '', reicht = null, place = null } = $props();
   let grouping = $state('bags');
   let stepChoice = $state({ view: null, order: [] });
   // the remembered view and order come with the first read of the settings; a list with nothing packed opens in Steps. A browser test may ask for the bags (__pgPackView).
@@ -455,6 +456,8 @@
   {@render shop?.()}
   <!-- Freie Zeit 3b (Noah 22.11.2026): a night outdoors → «Fits here» points to «First night» (the group, not the top of the page: Content first) -->
   {#if trip.overnight === 'outdoor'}<PasstHier place="night" />{/if}
+  <!-- «Werkzeuge hier» (Noah «2b» 13.12.2026, Vorschlag 8): trip costs, and for a trip abroad time zones, phrases and currency -->
+  <PasstHier place="tourtools" only={toolsOfTrip(trip)} />
 {/snippet}
 {#snippet gOthers()}<PackExtras {trip} {trips} {itemsById} only={['two']} />{/snippet}
 {#snippet gEasier()}{@render starters?.()}{/snippet}
@@ -727,7 +730,7 @@
     {#if bikeTrip}<RecipePick {trip} {fixed} />{/if}
     <!-- Tourenplanung (Noah 30.11.2026 «4a»): «Ready to go?» (Tour-Ampel, Noah 05.11.2026 Touren 3a) is the last of the five questions, at the end of the page;
          how far it is stands as a mark in the row of chips at the top. The sentence «Alles bleibt änderbar» stays inside it (Noah 24.11.2026 «1-5a») -->
-    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
+    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} open={ampelOpen} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
     <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day -->
     <TipLine page="pack" name={t('Pack')} />
     <PackMore {trip} {jumpBefore} weather={gWeather} before={gBefore} others={gOthers} easier={gEasier} learn={gLearn} />

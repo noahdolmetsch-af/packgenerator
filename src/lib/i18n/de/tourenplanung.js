@@ -41,7 +41,7 @@ export default {
   'Rest day today': 'Heute ein Ruhetag',
   'Too much for an easy day': 'Zu viel für einen leichten Tag',
   'Very long for a normal day': 'Sehr lang für einen normalen Tag',
-  'Journey about {min} min': 'Anreise etwa {min} Min',
+  'Journey about {min} min': 'Anreise etwa {min} min',
   '{km} km from Zurich': '{km} km von Zürich',
   '{km} km from home': '{km} km von zu Hause',
   'Difficult': 'Schwierig',

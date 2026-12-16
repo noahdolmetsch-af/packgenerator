@@ -17,7 +17,6 @@ export const OPEN = [
   // Haken und Antworten ausgewertet
   // Aktiv
   'src/lib/health/AzmWeek.svelte',
-  'src/lib/flow/form/FormCard.svelte',
   'src/lib/flow/garmin/Overview.svelte',
   'src/lib/flow/garmin/Focus.svelte',
   'src/lib/flow/hobby/RingsWeek.svelte',

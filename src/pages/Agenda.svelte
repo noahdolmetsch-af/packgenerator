@@ -8,6 +8,7 @@
    * A copy stays on this device (db.gEvents, db.gTasks); «Woche planen» reads it (src/lib/agenda.js).
    */
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import ErinnerungenReiter from '../lib/ich/ErinnerungenReiter.svelte'; // «Erinnerungen an einem Ort»: In der App · Aufs Handy · Hinweise · Termine
   import { askDelete } from '../lib/ui/ask.js';
   import DateInput from '../lib/ui/DateInput.svelte';
   import { agenda, connect, fetchNow, checkAllowed, saveTask, deleteTask, saveEvent, deleteEvent, chooseCals, hide } from '../lib/agenda/client.svelte.js';
@@ -283,6 +284,7 @@
 
 <div class="agendapage">
   <VeloHead crumbs={[{ label: t('Plan|place'), href: '#/week' }]} here={t('Appointments|tab')} title={t('Appointments|tab')} sub={t('Your Google calendar and Google Tasks in the app: see, tick, add. Also for «Plan the week». Voluntary, you can switch it off at any time.')} />
+  <ErinnerungenReiter view="dates" />
 
   {#if agenda.error}<p class="err" role="status">{errorText(agenda.error)}{#if p.calendar || p.tasks}{' '}{lastOkFetchLine(t, { lastOkAt: p.lastSync, when: ago })}{/if}</p>{/if}
   {#if msg}<p class="msg" role="status">{msg}</p>{/if}

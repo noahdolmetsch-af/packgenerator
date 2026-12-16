@@ -18,7 +18,7 @@
   import Sicherheit from '../flow/form/Sicherheit.svelte';
   import { keepDayWeather, loadDayData } from '../daydata.js';
   import { configOf } from '../abfragen.js';
-  import { sentenceOf, xText, leverLine, tipOf, cap, SHORT, rangeText } from './words.js';
+  import { sentenceOf, xText, leverLine, tipOf, cap, SHORT, rangeText, valOf } from './words.js';
   import { bestBand, newThisWeek } from './muster.js';
   import Muster from './Muster.svelte';
   import { counterDays } from '../ruhig/herkunft.js';
@@ -111,10 +111,10 @@
   {#if b}
     <div class="band" data-best-band>
       <b>{t('Best range: {r}', { r: rangeText(t, v, x.x, b.from, b.to) })}</b>
-      <small>{t('{y} {m} there, {o} in the other two thirds.', { y: nameOf(x.y), m: v(b.mean), o: v(b.rest) })}</small>
+      <small>{t('{y} {m} there, {o} in the other two thirds.', { y: nameOf(x.y), m: valOf(v, x.y, b.mean), o: valOf(v, x.y, b.rest) })}</small>
       <ul>
         {#each b.rows as r (r.from ?? 'lo')}
-          <li class:best={r.from === b.from}><span>{rangeText(t, v, x.x, r.from, r.to)}</span><span class="num">{v(r.mean)} · {tn(r.n, '{n} day', '{n} days')}</span></li>
+          <li class:best={r.from === b.from}><span>{rangeText(t, v, x.x, r.from, r.to)}</span><span class="num">{valOf(v, x.y, r.mean)} · {tn(r.n, '{n} day', '{n} days')}</span></li>
         {/each}
       </ul>
     </div>

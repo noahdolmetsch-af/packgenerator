@@ -7,7 +7,6 @@
   "src/lib/StorageMap.svelte",
   "src/lib/abenteuer/FesthaltenKarte.svelte",
   "src/lib/abenteuer/TraumAusloeser.svelte",
-  "src/lib/abfragen/RoundQuestions.svelte",
   "src/lib/alltag/Abos.svelte",
   "src/lib/alltag/AbroadCard.svelte",
   "src/lib/alltag/Einkauf.svelte",

@@ -21,9 +21,16 @@
  */
 import { parseIcs } from './icsparse.js';
 import { addDays } from './flow.js';
-import { cleanSession, prunePlan, PLAN_KEY } from './training.js';
+import { localDay } from './localday.js';
+import { cleanSession, prunePlan, planOf, PLAN_KEY } from './training.js';
 
 export const TP_KEY = 'trainingpeaks';
+/**
+ * «Angebote auch auf dem Handy» (Noah 14.12.2026 «ja»): what is OFFERED and what the person chose (offers, declined, taken) is not secret and lives in its own
+ * record that syncs between the devices (no link in it); the fetching device writes it, every device reads and changes it. The link, the switches and the
+ * state of the last fetch stay in TP_KEY, a DEVICE setting.
+ */
+export const TP_CHOICE_KEY = 'trainingpeaks.auswahl';
 export const TP_SRC = 'tp';
 export const TP_API = 'https://packgen-three.vercel.app/api/linkcheck?a=trainingpeaks'; // api/linkcheck.js (the free Vercel plan allows only 12 functions)
 /** Opening the app fetches again after this many minutes at the earliest (the feed itself lags up to 24 hours). */
@@ -31,6 +38,7 @@ export const STALE_MIN = 60;
 export const BACK_DAYS = 5;
 export const AHEAD_DAYS = 14;
 const MAX_SEEN = 120;
+const MAX_OFFERS = 80;
 
 /**
  * The link as it must look: https://(www.)trainingpeaks.com/ical/<key>.ics (the same rule as the server) → text or ''.
@@ -55,13 +63,42 @@ export const maskLink = (url) => (cleanLink(url) ? 'https://www.trainingpeaks.co
 
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-/** The record in settings → { url, on, fetchedAt, error, found, skipped, rest, seen } ; url '' when there is no valid link. */
+/** The record in settings → { url, on, pick, offered, offers, declined, taken, fetchedAt, error, found, skipped, rest, seen } ; url '' when there is no valid link. */
 export function prefsOf(v) {
   const o = v && typeof v === 'object' ? v : {};
   const seen = {};
   if (o.seen && typeof o.seen === 'object') for (const [k, sig] of Object.entries(o.seen).slice(0, MAX_SEEN)) if (/^tp2?-[\w]{1,12}$/.test(k) && typeof sig === 'string') seen[k] = sig.slice(0, 200);
   const n = (x) => (Number.isInteger(x) && x >= 0 && x < 10_000 ? x : 0);
-  return { url: cleanLink(o.url), on: o.on !== false, fetchedAt: typeof o.fetchedAt === 'string' ? o.fetchedAt : null, error: typeof o.error === 'string' ? o.error : '', found: n(o.found), skipped: n(o.skipped), rest: n(o.rest), seen };
+  // «Jede Woche auswählen» (Noah 13.12.2026): the workouts of the feed are only OFFERED (`offers`); a week's choice writes them into the plan (takeOffers).
+  // `pick` is on unless it was switched off («Alles gleich übernehmen» = the old way). `declined`: offers left out by hand (id → day), never offered again.
+  const offers = (Array.isArray(o.offers) ? o.offers : []).map(cleanSession).filter((x) => x && x.src === TP_SRC).slice(0, MAX_OFFERS);
+  const declined = {};
+  if (o.declined && typeof o.declined === 'object') for (const [k, day] of Object.entries(o.declined).slice(0, MAX_SEEN)) if (/^tp2?-[\w]{1,12}$/.test(k) && isDay(day)) declined[k] = day;
+  // `taken`: workouts the person chose in «Woche planen» (id → day); they stay in the plan when the feed is read again
+  const taken = {};
+  if (o.taken && typeof o.taken === 'object') for (const [k, day] of Object.entries(o.taken).slice(0, MAX_SEEN)) if (/^tp2?-[\w]{1,12}$/.test(k) && isDay(day)) taken[k] = day;
+  return { url: cleanLink(o.url), on: o.on !== false, pick: o.pick !== false, offered: o.offered === true, offers, declined, taken, fetchedAt: typeof o.fetchedAt === 'string' ? o.fetchedAt : null, error: typeof o.error === 'string' ? o.error : '', found: n(o.found), skipped: n(o.skipped), rest: n(o.rest), seen };
+}
+
+/** The choice record cleaned → { offers, declined, taken }. */
+export const choiceOf = (v) => {
+  const p = prefsOf(v);
+  return { offers: p.offers, declined: p.declined, taken: p.taken };
+};
+
+/** What is offered and chosen: the synced record; before there is one (an older version wrote the device record only) the device record. */
+export async function readChoice(db) {
+  const row = (await db.settings.get(TP_CHOICE_KEY))?.value;
+  if (row && typeof row === 'object') return choiceOf(row);
+  return choiceOf((await db.settings.get(TP_KEY))?.value);
+}
+
+export const putChoice = (db, c, now = Date.now()) => db.settings.put({ key: TP_CHOICE_KEY, value: JSON.parse(JSON.stringify({ offers: c.offers, declined: c.declined, taken: c.taken, at: new Date(now).toISOString() })) });
+
+/** The offers taken away (the switch «jede Woche auswählen» changed): `all` also forgets what was left out and chosen. */
+export async function clearChoice(db, { all = false } = {}) {
+  const c = await readChoice(db);
+  await putChoice(db, { offers: [], declined: all ? {} : c.declined, taken: all ? {} : c.taken });
 }
 
 /* ----- one entry of the feed → one planned session ----- */
@@ -215,7 +252,7 @@ export function foldCopies(plan, feed, seen = {}) {
  * The plan with the feed written in. → { plan, seen, added, changed, removed, merged }.
  * plan: the sessions now; feed: sessionsFrom(); seen: { id: sig } of the last fetch (prefs.seen).
  */
-export function mergeFeed(plan, feed, seen = {}) {
+export function mergeFeed(plan, feed, seen = {}, { offer = false, migrate = false, today = '', declined = {}, taken = {} } = {}) {
   const folded = foldCopies(plan, feed, seen);
   plan = folded.plan;
   seen = folded.seen;
@@ -236,13 +273,21 @@ export function mergeFeed(plan, feed, seen = {}) {
     }
     const f = fed.get(s.id);
     if (userOwn(s)) out.push(s);
+    else if (migrate && today && s.day >= today && !taken[s.id]) removed++; // in «auswählen» at every read: what the feed wrote, nobody touched and nobody chose is offered again (also when another device brought it back)
     else if (!f) removed++;
     else {
       if (sig(f) !== sig(s)) changed++;
       out.push({ ...f });
     }
   }
+  const offers = [];
+  const stays = new Set(out.map((s) => s.id));
   for (const f of feed.sessions) {
+    if (offer) {
+      // only offered: a workout that is not in the plan, from today on, not left out by hand; the plan stays as the person made it
+      if (!stays.has(f.id) && !declined[f.id] && (!today || f.day >= today)) offers.push({ ...f });
+      continue;
+    }
     if (byId.has(f.id)) continue;
     if (seen[f.id]) continue; // the user took it out by hand: it stays out
     out.push(f);
@@ -250,7 +295,7 @@ export function mergeFeed(plan, feed, seen = {}) {
   }
   const nextSeen = {};
   for (const f of feed.sessions) nextSeen[f.id] = sig(f);
-  return { plan: out, seen: nextSeen, added, changed, removed, merged: folded.merged };
+  return { plan: out, seen: nextSeen, added, changed, removed, merged: folded.merged, offers };
 }
 
 /** Fetch again? Never when off or without a link, at most every STALE_MIN minutes unless forced. */
@@ -305,10 +350,15 @@ async function refreshNow(db, { doFetch, now = Date.now(), force = false, today,
 /** The feed written into the plan and the record (the old sessions stay as they are changed by hand). */
 async function applyFeed(db, feed, { cur, link, now, today }) {
   const plan = (await db.settings.get(PLAN_KEY))?.value?.sessions ?? [];
-  const m = mergeFeed(plan.map(cleanSession).filter(Boolean), feed, cur.seen);
+  const ch = await readChoice(db); // what was left out and chosen on any device
+  const m = mergeFeed(plan.map(cleanSession).filter(Boolean), feed, cur.seen, { offer: cur.pick, migrate: cur.pick, today, declined: ch.declined, taken: ch.taken });
   await db.settings.put({ key: PLAN_KEY, value: { sessions: prunePlan(m.plan, today), ...(feed.rest?.length ? { rest: feed.rest } : {}) } });
-  await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...cur, url: link, on: cur.on, fetchedAt: new Date(now).toISOString(), error: '', found: feed.sessions.length, skipped: feed.skipped, rest: feed.rest?.length ?? 0, seen: m.seen })) });
-  return { ok: true, added: m.added, changed: m.changed, removed: m.removed, merged: m.merged, skipped: feed.skipped, found: feed.sessions.length, rest: feed.rest?.length ?? 0 };
+  const declined = Object.fromEntries(Object.entries(ch.declined).filter(([, day]) => day >= addDays(today, -BACK_DAYS)));
+  const taken = Object.fromEntries(Object.entries(ch.taken).filter(([, day]) => day >= addDays(today, -BACK_DAYS)));
+  const offers = cur.pick ? m.offers.slice(0, MAX_OFFERS) : [];
+  await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...cur, url: link, on: cur.on, offered: cur.pick ? true : cur.offered, offers, declined, taken, fetchedAt: new Date(now).toISOString(), error: '', found: feed.sessions.length, skipped: feed.skipped, rest: feed.rest?.length ?? 0, seen: m.seen })) });
+  await putChoice(db, { offers, declined, taken }, now);
+  return { ok: true, added: m.added, changed: m.changed, removed: m.removed, merged: m.merged, skipped: feed.skipped, found: feed.sessions.length, rest: feed.rest?.length ?? 0, offered: m.offers.length };
 }
 
 /**
@@ -325,3 +375,55 @@ export async function importIcs(db, ics, { now = Date.now(), today } = {}) {
 
 /** The link taken out: its not yet done sessions from today on go too. → { plan }. */
 export const withoutFeed = (plan, today) => plan.filter((s) => !(s.src === TP_SRC && s.day >= today && s.done !== true));
+
+/**
+ * The week's choice (Noah 13.12.2026): the offered workouts the person ticked go into the plan, each with the day, time and minutes they were given
+ * in «Woche planen» (a workout changed there stays as the person has it; `seen` still knows what the feed said). picks: [{ id, day?, time?, mins? }].
+ * The others stay offered. The record and the plan are read again just before they are written. → { taken (how many), undo }.
+ */
+export async function takeOffers(db, picks, { today = localDay() } = {}) {
+  const rawRec = await db.settings.get(TP_KEY);
+  const rec = prefsOf(rawRec?.value);
+  const before = await readChoice(db);
+  const by = new Map(before.offers.map((o) => [o.id, o]));
+  const cur = (await db.settings.get(PLAN_KEY))?.value;
+  const sessions = planOf(cur);
+  const add = [];
+  for (const p of picks) {
+    const o = by.get(p.id);
+    if (!o || sessions.some((x) => x.id === o.id)) continue;
+    const one = cleanSession({ ...o, day: p.day || o.day, mins: p.mins || o.mins, ...(p.time ? { time: p.time } : {}) });
+    if (one) add.push(one);
+  }
+  if (!add.length) return { taken: 0, undo: async () => {} };
+  const took = new Set(add.map((x) => x.id));
+  await db.settings.put({ key: PLAN_KEY, value: { ...(cur ?? {}), sessions: prunePlan([...sessions, ...add], today) } });
+  const chosen = { ...before.taken };
+  for (const x of add) chosen[x.id] = x.day;
+  const offers = before.offers.filter((o) => !took.has(o.id));
+  if (rawRec) await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...rec, taken: chosen, offers })) });
+  await putChoice(db, { offers, declined: before.declined, taken: chosen });
+  // Undo (the page offers it): the plan and the record exactly as they were
+  const undo = async () => {
+    await db.settings.put({ key: PLAN_KEY, value: cur ?? { sessions: [] } });
+    if (rawRec) await db.settings.put({ key: TP_KEY, value: rawRec.value });
+    await putChoice(db, before);
+  };
+  return { taken: add.length, undo };
+}
+
+/** Offered workouts left out by hand: they are not offered again (id → day, kept a few days past the day). → { left } (how many). */
+export async function declineOffers(db, ids) {
+  const rawRec = await db.settings.get(TP_KEY);
+  const rec = prefsOf(rawRec?.value);
+  const before = await readChoice(db);
+  const out = new Set(ids);
+  const hit = before.offers.filter((o) => out.has(o.id));
+  if (!hit.length) return { left: 0 };
+  const declined = { ...before.declined };
+  for (const o of hit) declined[o.id] = o.day;
+  const offers = before.offers.filter((o) => !out.has(o.id));
+  if (rawRec) await db.settings.put({ key: TP_KEY, value: JSON.parse(JSON.stringify({ ...rec, declined, offers })) });
+  await putChoice(db, { offers, declined, taken: before.taken });
+  return { left: hit.length };
+}

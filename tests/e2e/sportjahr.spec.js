@@ -133,9 +133,10 @@ test('Sportjahr: Everything shows one bar per year, an empty week says so and le
   expect(errors).toEqual([]);
 });
 
-test('Auswerten leads to Sportjahr with one quiet line', async ({ page, context }, info) => {
-  const errors = await open(page, context, './#/auswerten');
-  await press(page.locator('[data-sportjahr-link]'), info);
+// «Umzüge» (Noah «3a» 13.12.2026): the Sports year is a chip of the Wochenblick (before: a quiet line on Stand)
+test('Auswerten leads to Sportjahr from the chip under Wochenblick', async ({ page, context }, info) => {
+  const errors = await open(page, context, './#/auswerten/woche');
+  await press(page.locator('nav.psubs, .side li:has(> [data-side-subs])').locator('a[data-sub="sportjahr"]').first(), info);
   await expect(page).toHaveURL(/#\/auswerten\/sportjahr/);
   await expect(page.locator('[data-sportjahr] h1')).toHaveText(T('Sports year'));
   expect(errors).toEqual([]);
@@ -170,7 +171,7 @@ test('Sportjahr: Everything puts the years side by side and the sports of summer
   const pg = page.locator('[data-sportjahr]');
   await press(pg.locator('[data-period-bar] [data-key="all"]'), info);
   await expect(pg.locator('[data-sj-years] [data-sj-year]')).toHaveCount(2);
-  await expect(pg.locator('[data-sj-year="2026"]')).toContainText(T('best week {w} h · best month {m} h').split('{w}')[0].trim());
+  await expect(pg.locator('[data-sj-year="2026"]')).toContainText(T('best week {w} · best month {m}').split('{w}')[0].trim());
   await expect(pg.locator('[data-sj-year="2026"]')).toContainText(/\d+ h/);
   await expect(pg.locator('[data-sj-season-of="summer"] li').first()).toContainText(/\d+ h/);
   await expect(pg.locator('[data-sj-season-of="winter"]')).toBeVisible();

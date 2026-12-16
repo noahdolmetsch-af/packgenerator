@@ -12,7 +12,7 @@ export default {
   'That is not a YouTube link.': 'Das ist kein YouTube-Link.',
   'A playlist or a single video. The link stays on this device.': 'Eine Playlist oder ein einzelnes Video. Der Link bleibt auf diesem Gerät.',
   'Add playlist': 'Neue Playlist',
-  'Start with playlist · {n} min': 'Mit Playlist starten · {n} Min',
+  'Start with playlist · {n} min': 'Mit Playlist starten · {n} min',
   'Just play': 'Nur abspielen',
   'Open in YouTube': 'In YouTube öffnen',
   'Player: {name}': 'Player: {name}',

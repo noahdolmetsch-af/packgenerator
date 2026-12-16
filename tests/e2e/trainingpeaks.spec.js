@@ -50,9 +50,17 @@ test('TrainingPeaks: link in, workouts in My week with TP, link hidden, remove w
 
   await card.locator('[data-tp-link]').fill(LINK.replace('https://', 'webcal://'));
   await card.getByRole('button', { name: 'Testen und hinzufügen' }).click();
-  await expect(card.getByRole('status')).toContainText('2 geplante Einheiten');
+  await expect(card.getByRole('status')).toContainText('2 Einheiten zur Auswahl');
   await expect(card.getByRole('status')).toContainText('1 Eintrag ohne Dauer weggelassen');
   expect(asked).toEqual({ url: LINK });
+  // offered only: nothing is in the plan until the week is chosen
+  await page.goto('./#/flow/training');
+  await ready(page);
+  await expect(page.locator('[data-planned]')).toHaveCount(0);
+  await page.goto('./#/me/connections');
+  // the old way: «every week choose» off → everything goes into the plan at once
+  await card.locator('[data-tp-pick] input').uncheck();
+  await expect(card.locator('[data-tp-pick-help]')).toContainText('Jede Einheit von TrainingPeaks kommt in deinen Plan');
   await expect(card.locator('[data-tp-card] .masked')).not.toContainText('TEST');
   await expect(page.locator('body')).not.toContainText('TESTaaaa11');
   await card.scrollIntoViewIfNeeded();
@@ -102,7 +110,7 @@ test('TrainingPeaks: the server is refused (403) and says so; the calendar file 
   await card.locator('[data-tp-file]').scrollIntoViewIfNeeded();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tp-403-${info.project.name}.png`, fullPage: false });
   await card.locator('[data-tp-file-input]').setInputFiles({ name: 'plan.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics()) });
-  await expect(card.getByRole('status')).toContainText('2 geplante Einheiten');
+  await expect(card.getByRole('status')).toContainText('2 Einheiten zur Auswahl');
   await expect(page.locator('body')).not.toContainText('TESTaaaa11');
   await card.locator('[data-tp-file-input]').setInputFiles({ name: 'notes.ics', mimeType: 'text/calendar', buffer: Buffer.from('not a calendar') });
   await expect(card.getByRole('status')).toContainText('Diese Datei ist kein Kalender');
@@ -110,8 +118,7 @@ test('TrainingPeaks: the server is refused (403) and says so; the calendar file 
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tp-datei-${info.project.name}.png`, fullPage: false });
   await page.goto('./#/flow/training');
   await ready(page);
-  await expect(page.locator('[data-planned]')).toHaveCount(2);
-  await expect(page.locator('[data-planned]', { hasText: 'Bike - Endurance Z2' })).toContainText('TP');
+  await expect(page.locator('[data-planned]')).toHaveCount(0); // offered only
   expect(errors).toEqual([]);
 });
 

@@ -13,6 +13,8 @@
    * actions  [{ name, explain?, icon?, run, current?, danger?, sep? }]; `current` marks the row's main action (shaded);
    *          `danger` colours the entry red (Delete), `sep` draws a line above it (Noah 06.12.2026, «Jedes Ding hat ein ⋯»)
    * quiet    no visible «…» button: the list only opens from outside (show(), a long press or a right click, ui/ItemMenu.svelte)
+   * sheet    always as a sheet, also on a computer (a card without its own «…» button: the list has no place to hang under; Heute, 14.12.2026)
+   * onclose  called once after the list closed (a choice, Escape, a tap next to it)
    * small    a «…» of the old small size (32 px, 44 on touch) for dense rows
    * howto    SN6+ K4 (answer 4a): { title, count, steps } short steps shown open above the actions as text
    *
@@ -26,8 +28,17 @@
   import { backClose } from './backclose.js';
   import { away } from './away.js';
 
-  let { title = '', label = '', actions = [], small = false, howto = null, quiet = false, class: cls = '' } = $props();
+  let { title = '', label = '', actions = [], small = false, howto = null, quiet = false, sheet: asSheet = false, onclose, class: cls = '' } = $props();
   let open = $state(false);
+  const sheetMode = $derived(asSheet || phone.matches);
+  let wasOpen = false;
+  $effect(() => {
+    if (open) wasOpen = true;
+    else if (wasOpen) {
+      wasOpen = false;
+      onclose?.();
+    }
+  });
   let wrap = $state(null);
   let btn = $state(null);
   let sheet = $state(null);
@@ -37,8 +48,8 @@
     open = !open;
     if (!open) return;
     await tick();
-    if (phone.matches) sheet?.showModal();
-    (phone.matches ? sheet : wrap)?.querySelector('[role="menuitem"]')?.focus();
+    if (sheetMode) sheet?.showModal();
+    (sheetMode ? sheet : wrap)?.querySelector('[role="menuitem"]')?.focus();
   }
   /** SK: open the list from outside (a long press on a page tile, SK6). */
   export function show() {
@@ -70,7 +81,7 @@
   }
   /** A click or tap elsewhere moves the focus out of the list: it closes (desktop list). */
   function left(e) {
-    if (phone.matches) return;
+    if (sheetMode) return;
     const to = e.relatedTarget;
     if (to && wrap?.contains(to)) return;
     // a click on a blank part of the page gives no new focus target: wait for the click's own focus
@@ -101,9 +112,9 @@
 {/snippet}
 
 <!-- v0.115.0 Menü-Fix: a tap anywhere next to the open list closes it (ui/away.js); the phone sheet closes on its background -->
-<span class="ma {cls}" bind:this={wrap} onfocusout={left} use:away={() => open && !phone.matches && close(false)}>
+<span class="ma {cls}" bind:this={wrap} onfocusout={left} use:away={() => open && !sheetMode && close(false)}>
   <button type="button" class="btn dots" class:sm={small} class:quiet bind:this={btn} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? uid : undefined} onclick={toggle}><Ellipsis size={20} aria-hidden="true" /></button>
-  {#if open && !phone.matches}
+  {#if open && !sheetMode}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <!-- SN6+ K4: with steps the list is a group of the steps and the menu (a menu holds only its entries) -->
     <div class="ma-list" id={uid} role={howto ? 'group' : 'menu'} tabindex="-1" aria-label={title || label} use:inView onkeydown={keys}>
@@ -117,9 +128,9 @@
     </div>
   {/if}
 </span>
-{#if open && phone.matches}
+{#if open && sheetMode}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-  <dialog data-backdrop="own" class="ma-sheet" id={uid} bind:this={sheet} aria-label={title || label} use:backClose onclose={() => (open = false)} onkeydown={keys} onclick={(e) => e.target === sheet && close()}>
+  <dialog data-backdrop="own" class="ma-sheet" class:mid={!phone.matches} id={uid} bind:this={sheet} aria-label={title || label} use:backClose onclose={() => (open = false)} onkeydown={keys} onclick={(e) => e.target === sheet && close()}>
     <span class="ma-grip" aria-hidden="true"></span>
     {#if title}<p class="ma-h">{title}</p>{/if}
     {#if howto}{@render how(20)}{/if}
@@ -274,6 +285,18 @@
     color: var(--ink);
     box-shadow: 0 -10px 40px var(--shadow);
     overflow-y: auto;
+  }
+  /* a sheet on a computer (the prop «sheet»): in the middle, not a bar across the whole width */
+  .ma-sheet.mid {
+    inset: 0;
+    width: min(420px, calc(100vw - 32px));
+    height: fit-content;
+    margin: auto;
+    padding-bottom: 12px;
+    border-radius: var(--radius-card);
+  }
+  .ma-sheet.mid .ma-grip {
+    display: none;
   }
   .ma-sheet::backdrop {
     background: var(--scrim);

@@ -1,6 +1,6 @@
 /**
  * Paket L «Werkzeugkasten» (Noah 19.10.2026, wishes #3, #149 and the small helpers): the tools of
- * Ich › Werkzeugkasten (#/me/tools), each on its own sub-page #/me/tools/<key>. Everything works on
+ * Touren › Werkzeugkasten (#/me/tools), each on its own sub-page #/me/tools/<key>. Everything works on
  * the device; nothing is sent to a web page. Titles and lines are English keys for t().
  * Pure, tested in tests/werkzeugkasten.test.js.
  */
@@ -12,7 +12,7 @@ export const TOOLS = [
   { key: 'money', icon: 'coins', title: 'Currencies', sub: 'What it costs in Franken; rates once a day' },
   { key: 'costs', icon: 'wallet', title: 'Trip costs', sub: 'Who paid what, who owes whom', know: 'Settle up while the trip is fresh: a week later nobody remembers who paid for the fondue. A photo of the receipt is enough, the amount and date fill in by themselves.' },
   { key: 'zones', icon: 'clock', title: 'Time zones', sub: 'The time in other places', know: 'By bike across a border the time rarely changes in Europe, but in border valleys the phone sometimes jumps to the wrong network. Check here before you set the alarm for the train.' },
-  { key: 'compass', icon: 'compass', title: 'Compass', sub: 'North and your direction, from the phone' },
+  { key: 'compass', icon: 'compass', title: 'Direction|tool', sub: 'North and your direction, from the phone' },
   { key: 'phrases', icon: 'languages', title: 'Phrases abroad', sub: 'Important sentences, offline', know: 'Cemeteries almost always have a water tap. Ask anyway: a friendly «Bonjour» first opens more doors than any sentence.' },
   { key: 'ablage', icon: 'paperclip', title: 'Links and files', sub: 'Important links and small files' },
   { key: 'pdf', icon: 'file', title: 'PDF', sub: 'Merge, make smaller, share' },

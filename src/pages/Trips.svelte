@@ -37,6 +37,7 @@
    * sub 'rides'), the same page with only that list. B4: the band no longer repeats a pack draft that stands in «Geplant»;
    * its card there carries «wird gepackt · Packen öffnen ›».
    */
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import LiveLabel from '../lib/live/LiveLabel.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import AllHere from '../lib/ui/AllHere.svelte';
@@ -67,6 +68,10 @@
   import { tripWays } from '../lib/touren/wege.js'; // UI-Prüfung T2: the ways on a planned trip's card
   import { overviewCounts, weatherWindow, packBand, tileRows, rideBand, PACK_HREF } from '../lib/touren.js';
   import { homeForecast } from '../lib/home-weather.js';
+  import { toWx, forecastForTrip } from '../lib/weather.js';
+  import TourSymbol from '../lib/touren/TourSymbol.svelte';
+  import BereitRing from '../lib/touren/BereitRing.svelte';
+  import { tourArt, bereit } from '../lib/touren/tourart.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { switchTrip, openNew, openTrip, newTrip, RIDES_HREF } from '../lib/nav.js';
   import KomootSign from '../lib/komoot/KomootSign.svelte'; // SN1d (answer 3b)
@@ -221,7 +226,10 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   const ride = $derived(rideBand(plan, $tripsQ ?? [], today));
   const PLAN_SHORT = 3;
   let planAll = $state(false);
-  const planShown = $derived(planAll ? plan : plan.slice(0, PLAN_SHORT));
+  // «Laufende Tour nur im Banner» (Noah «3a» 12.12.2026): a trip that is on the way stands in the band on top and not a second time in «Geplant»
+  const rideOnTop = $derived(!!ride && !onRides && !!view && !view.empty && tours.band !== 'hidden');
+  const planList = $derived(rideOnTop ? plan.filter((r) => r.tripId !== ride.tripId) : plan);
+  const planShown = $derived(planAll ? planList : planList.slice(0, PLAN_SHORT));
   // Gesamttest 20.10.2026 B4: a pack draft whose trip stands in «Geplant» is not said twice; its card leads into Packen
   const draftInPlan = $derived(!!bandRow && planShown.some((r) => r.tripId === bandRow.tripId));
   const topBand = $derived(ride ?? (draftInPlan ? null : band));
@@ -239,7 +247,12 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     const y = iso.slice(0, 4) !== thisYear ? { year: 'numeric' } : {};
     return new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', ...y });
   };
-  const planLine = (r) => [day(r.date), tn(tripDays(r.tripId), '{n} day', '{n} days'), r.bike].filter(Boolean).join(' · ');
+  // «Tour-Karte mit Symbol» (Noah «1-5a» 13.12.2026): the weather of the saved forecast joins the plan line (no new line), only when the trip has one
+  const wxText = (id) => {
+    const w = byId[id]?.forecast ? toWx(forecastForTrip(byId[id])) : null;
+    return w ? `${w.min}–${w.max}°` : '';
+  };
+  const planLine = (r) => [day(r.date), tn(tripDays(r.tripId), '{n} day', '{n} days'), r.bike, wxText(r.tripId)].filter(Boolean).join(' · ');
 
   /* ---- SN4g: the finished trips (the same rows as Vergangene Touren, review/rueckblick.js) ---- */
   const dataQ = liveQuery(() => loadReview(db));
@@ -545,11 +558,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     <div>
       {#if onRides}
         <!-- Gesamttest 20.10.2026 B3: the tab «Fahrten» says what it holds and where the trips with a packing list are -->
-        <h1 class="title">{t('Weekly rides|tab')}</h1>
+        <h1 class="title"><AreaTile place="trips" />{t('Weekly rides|tab')}</h1>
         <p class="cnt" data-rides-intro>{t('Everything you recorded with Strava. Your trips with a packing list are under Overview.')}</p>
         <p class="cnt" data-rides-page>{t('Every ride with all its values: tap one for its laps, splits per km and segment times.')}</p>
       {:else}
-      <h1 class="title">{t('Trips|place')}</h1>
+      <h1 class="title"><AreaTile place="trips" />{t('Trips|place')}</h1>
       <!-- 0.161.0 B1 (Noah 2a): completed and rated count the chosen period, as the chips, and say which -->
       {#if counts && $dataQ}<p class="cnt num" data-counts>{[tn(counts.plan, '{n} planned', '{n} planned'), `${tn(stCounts.all, '{n} ridden', '{n} ridden')} ${periodWords}`].join(' · ')}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
       {#if hiddenTests}<p class="cnt tests" data-hidden-tests>{tn(hiddenTests, '{n} test trip hidden', '{n} test trips hidden')} · <button type="button" class="btn btn-link" onclick={() => (tidyOpen = true)}>{t('Clean up test data')}</button></p>{/if}
@@ -625,14 +638,14 @@ import { normState, skKey } from '../lib/sk/tiles.js';
         <div class="sh">
           <div>
             <h2 id="trips-plan">{t('Planned|group')}</h2>
-            {#if plan.length}<p class="ss">{tn(plan.length, '{n} trip', '{n} trips')} · {t('the next first')}</p>{/if}
+            {#if planList.length}<p class="ss">{tn(planList.length, '{n} trip', '{n} trips')} · {t('the next first')}</p>{/if}
           </div>
           <div class="sha">
             {#if tours.band === 'hidden'}<button type="button" class="btn btn-link" onclick={() => saveTours({ band: null })} data-band-show><Backpack size={16} aria-hidden="true" />{t('Show the packing band')}</button>{/if}
             <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026): no fixed bar «New trip» at the bottom on a phone any more; the «+» in the head and this link do it -->
-            <button type="button" class="btn btn-link" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
-            <!-- «Eine Liste» (Noah «4a» 07.12.2026): the list now starts the first phone screen, so «Upload ride» shares the row with «New trip» instead of a row of its own -->
-            {#if phone.matches}<span data-trips-quiet><a class="btn btn-link" href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a></span>{/if}
+            <button type="button" class="btn" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
+            <!-- «Laufende Tour nur im Banner» (Noah «3a» 12.12.2026): «New trip» and «Upload ride» are two buttons with a symbol in the head of «Geplant», on every screen -->
+            <span data-trips-quiet><a class="btn" href="#/debrief/ride" data-upload-ride><Upload size={16} aria-hidden="true" />{t('Upload ride')}</a></span>
             {#if phone.matches && (hasRidden || recentTpls.length)}<button type="button" class="btn btn-link qopen" aria-expanded={quickOpen} aria-controls="trips-quick" onclick={() => (quickOpen = !quickOpen)} data-quick-open>{t('Start quickly')}<ChevronDown size={16} aria-hidden="true" /></button>{/if}
           </div>
         </div>
@@ -646,13 +659,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
             <a class="qa" href="#/pack/templates">{t('All templates')}<ChevronRight size={16} aria-hidden="true" /></a>
           </div>
         {/if}
-        <!-- «Touren: laufende Tour zuerst»: «Upload ride» is a quiet link here instead of a button on top (komoot stays the quiet link in the head, «Knopf-Formen») -->
-        {#if !phone.matches}
-          <p class="quietrow" data-trips-quiet>
-            <a href="#/debrief/ride" data-upload-ride>{t('Upload ride')}</a>
-          </p>
-        {/if}
-        {#if plan.length}
+        {#if planList.length}
           <!-- the trips are cards, not list rows: «article» (the density guard measures list rows) -->
           <div class="pcards">
             {#each planShown as r (r.id)}
@@ -662,6 +669,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
               {@const rt = r.kind === 'trip' ? byId[r.tripId]?.route : null}
               <article class="pc" data-trip={r.tripId} data-pack-card={preparing(r) ? r.tripId : undefined}>
                 <div class="pt">
+                  <TourSymbol art={r.kind === 'ride' ? 'ride' : tourArt(byId[r.tripId], tripDays(r.tripId))} />
                   {#if r.kind === 'replan'}<b class="pn">{r.title}</b>{:else}<a class="pn whole" href={r.go.href} onclick={(e) => (e.preventDefault(), go(r))} aria-label="{t(r.go.label)}: {r.title}">{r.title}</a>{/if}
                   <TripState state="plan" extra={extraOf(r)} />
                 </div>
@@ -680,7 +688,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   <button type="button" class="btn k rp" onclick={() => planAgain(byId[r.tripId])} aria-label="{t(r.go.label)}: {r.title}"><span class="kl">{t(r.go.label)}</span></button>
                 {:else if r.kind === 'trip' && ents.length}
                   <!-- the same count as the band: the things ticked as packed -->
-                  <span class="pr"><span class="bar" aria-hidden="true"><i style:width="{p}%"></i></span><span class="num">{packed ? tn(ents.length, '{done} of {n} packed', '{done} of {n} packed', { done: packed }) : t('not packed yet')}</span></span>
+                  <span class="pr"><BereitRing share={bereit(ents)} /><span class="num">{packed ? tn(ents.length, '{done} of {n} packed', '{done} of {n} packed', { done: packed }) : t('not packed yet')}</span></span>
                 {:else if p != null}
                   <span class="pr"><span class="bar" aria-hidden="true"><i style:width="{p}%"></i></span><span class="num">{tn(r.state.total, '{done} of {n} packed', '{done} of {n} packed', { done: r.state.done ?? 0 })}</span></span>
                 {:else}
@@ -705,7 +713,9 @@ import { normState, skKey } from '../lib/sk/tiles.js';
               </article>
             {/each}
           </div>
-          {#if plan.length > PLAN_SHORT}<button type="button" class="btn btn-link more" aria-expanded={planAll} onclick={() => (planAll = !planAll)}>{planAll ? t('Fewer|list') : tn(plan.length, 'All {n} planned trip', 'All {n} planned trips')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+          {#if planList.length > PLAN_SHORT}<button type="button" class="btn btn-link more" aria-expanded={planAll} onclick={() => (planAll = !planAll)}>{planAll ? t('Fewer|list') : tn(planList.length, 'All {n} planned trip', 'All {n} planned trips')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+        {:else if rideOnTop}
+          <p class="noplan" data-no-plan><Calendar size={16} aria-hidden="true" />{t('No other trip planned.')}</p>
         {:else}
           <p class="noplan" data-no-plan><Calendar size={16} aria-hidden="true" />{t('No trip planned.')} <button type="button" class="btn btn-link" onclick={() => openNew('list')}>{t('New trip')}<ChevronRight size={14} aria-hidden="true" /></button></p>
         {/if}
@@ -851,27 +861,6 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     justify-content: space-between;
     gap: 8px 16px;
     margin: 0 0 var(--sp-4);
-  }
-  .quietrow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    margin: 0 0 8px;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .quietrow a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0 4px;
-    border: 0;
-    background: none;
-    color: var(--hi);
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
   }
   /* Gesamttest 04.12.2026 Punkt 7: on a phone the quiet links are one tight row (Races, Find a route, Tour from komoot), the list starts higher */
   @media (max-width: 700px) {
@@ -1575,17 +1564,29 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     .plan {
       margin-bottom: var(--sp-3);
     }
+    .sha > .btn,
     .sha > .btn-link,
     .sha > span {
       flex: 1 1 auto;
       justify-content: center;
     }
-    .sha > span > .btn-link {
+    /* the two buttons share one row, also with the big letters (330 px): a tight frame instead of two stacked rows */
+    .sha > .btn,
+    .sha > span {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .sha > .btn,
+    .sha > span > .btn {
+      padding-inline: 10px;
+      gap: 6px;
+    }
+    .sha > span > .btn {
       display: flex;
       justify-content: center;
     }
-    .qopen {
-      flex: none;
+    .sha > .qopen {
+      flex: 1 0 100%; /* «Schnell starten» gets its own row under the two buttons */
       min-height: var(--tap);
     }
     .qopen[aria-expanded='true'] :global(svg) {

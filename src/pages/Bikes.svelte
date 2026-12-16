@@ -5,6 +5,7 @@
    * the back button and a reload come back to the same place. The old #/care lands on Care.
    * v0.78.0 «Fünf Orte» 2: the tabs are the place's tabs on top (nav/PlaceTabs), with Masse.
    */
+  import AreaTile from '../lib/ui/AreaTile.svelte'; // «Bereichs-Symbol vor dem Titel» (Noah «1-5a» 13.12.2026)
   import BikeCards from '../lib/bikes/BikeCards.svelte';
   import PinnedLists from '../lib/merken/PinnedLists.svelte';
   import LinkedTodos from '../lib/merken/LinkedTodos.svelte'; // N3: the to-dos that belong to this bike
@@ -86,7 +87,7 @@
   <!-- Impeccable Runde 2 (Setup 1): Setup has its own head «‹ Velo › {bike} › Setup» too -->
   {#if !(route.sheet && route.bike) && !['care', 'shop', 'compare', 'garmin', 'rig'].includes(route.tab)}
     <header class="head">
-      <h1 class="title">{t('My bikes|tab')}</h1>
+      <h1 class="title"><AreaTile place="bikes" />{t('My bikes|tab')}</h1>
       <!-- Gesamttest 20.10.2026 B7: on a phone Ausrüstung shares the slot of Velos; this quiet link replaces the switch Velos | Ausrüstung -->
       <a class="eqlink" href="#/equipment" data-equipment-link>{t('Equipment|place')}<ChevronRight size={16} aria-hidden="true" /></a>
       <!-- N1 «Neue Leiste» (Noah 20.10.2026 «2a»): Material belongs to Velos; on a phone it shares this slot -->

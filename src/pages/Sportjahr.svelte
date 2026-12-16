@@ -152,7 +152,7 @@
     rows: [...bars].reverse().map((b) => ({ key: b.key, cells: [bucketTitle(b), noneOf(b) ? '–' : hoursMin(b.mins), noneOf(b) ? '–' : num(b.n)] })),
   });
   const chartLine = $derived(line ? line.map((m) => m / 60) : null);
-  const aria = $derived(bars.map((b) => `${bucketTitle(b)}: ${hrs(b.mins)} h`).join(', '));
+  const aria = $derived(bars.map((b) => `${bucketTitle(b)}: ${hoursMin(b.mins)}`).join(', '));
   const title = $derived(mode === 'all' ? t('All time') : labelOf(period, today, loc));
 
   /* a tap on a bar opens the sports of that day, month or year (ChartSheet) */
@@ -174,7 +174,7 @@
   const val = (r) => (metric === 'hours' ? r.mins : metric === 'units' ? r.n : metric === 'days' ? r.days : r.km);
   const shown = $derived(rows.filter((r) => val(r) > 0).sort((a, b) => val(b) - val(a)));
   const top = $derived(shown.length ? val(shown[0]) : 1);
-  const show = (r) => (metric === 'hours' ? `${hrs(r.mins)} h` : metric === 'km' ? `${num(Math.round(r.km))} km` : `${num(val(r))}×`);
+  const show = (r) => (metric === 'hours' ? hoursMin(r.mins) : metric === 'km' ? `${num(Math.round(r.km))} km` : `${num(val(r))}×`);
   const prevOf = (r) => (!r.prev ? null : metric === 'hours' ? r.prev.mins : metric === 'units' ? r.prev.n : metric === 'days' ? r.prev.days : r.prev.km);
   const against = (r) => {
     const p = prevOf(r);
@@ -182,7 +182,7 @@
     const pct = Math.round((val(r) / p - 1) * 100);
     return pct === 0 ? '±0 %' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)} %`;
   };
-  const roundOf = (r) => [r.ca > 0 && metric === 'hours' ? t('{n} of it «ca.»', { n: `${hrs(r.ca)} h` }) : '', r.strava > 0 ? t('{n} of them from Strava', { n: num(r.strava) }) : ''].filter(Boolean).join(' · ');
+  const roundOf = (r) => [r.ca > 0 && metric === 'hours' ? t('{n} of it «ca.»', { n: hoursMin(r.ca) }) : '', r.strava > 0 ? t('{n} of them from Strava', { n: num(r.strava) }) : ''].filter(Boolean).join(' · ');
 </script>
 
 <div class="sj" data-sportjahr>
@@ -201,14 +201,14 @@
   {:else}
     <section class="card sj-sec" aria-label={t('The period in numbers')} data-sj-totals>
       <ul class="kpis">
-        <li><b class="num" data-sj-hours>{hrs(tot.mins)} h</b><small>{t('Time in motion')}</small></li>
+        <li><b class="num" data-sj-hours>{hoursMin(tot.mins)}</b><small>{t('Time in motion')}</small></li>
         <li><b class="num" data-sj-units>{num(tot.n)}</b><small>{t('Units')}</small></li>
         <li><b class="num" data-sj-days>{num(tot.days)}</b><small>{t('Days with training')}</small></li>
         <li><b class="num" data-sj-sports>{num(tot.sports)}</b><small>{t('Sports')}</small></li>
       </ul>
       {#if tot.nCa > 0}
         <p class="note" data-sj-ca>
-          {tn(tot.nCa, 'For {n} unit the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', { h: hrs(tot.ca) })}
+          {tn(tot.nCa, 'For {n} unit the time is estimated (about {h}, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h}, «ca.») with the usual duration of the sport.', { h: hoursMin(tot.ca) })}
           <a href="#/flow/sports">{t('Change the usual duration')}</a>
         </p>
       {/if}
@@ -219,7 +219,7 @@
             <a href="#/flow/training" data-sj-goal-new>{t('Set a new goal')}</a> {t('or leave it out.')}
           {:else}
             {t('Your goal: {h} h per week.', { h: num(goal.hours) })}
-            {#if avgWeek != null}{t('In this period you had {h} h per week.', { h: hrs(avgWeek) })}{/if}
+            {#if avgWeek != null}{t('In this period you had {h} per week.', { h: hoursMin(avgWeek) })}{/if}
             <a href="#/flow/training" data-sj-goal-edit>{t('Change the goal')}</a>
           {/if}
         </p>
@@ -264,8 +264,8 @@
             <li data-sj-year={y.year}>
               <b class="yr num">{y.year}</b>
               <span class="bar" aria-hidden="true"><b style:width="{Math.max(3, Math.round((y.mins / yearTop) * 100))}%"></b></span>
-              <span class="v num">{hrs(y.mins)} h</span>
-              <small class="num">{tn(y.n, '{n} unit|sy', '{n} units|sy')} · {t('best week {w} h · best month {m} h', { w: hrs(y.bestWeek.mins), m: hrs(y.bestMonth.mins) })}</small>
+              <span class="v num">{hoursMin(y.mins)}</span>
+              <small class="num">{tn(y.n, '{n} unit|sy', '{n} units|sy')} · {t('best week {w} · best month {m}', { w: hoursMin(y.bestWeek.mins), m: hoursMin(y.bestMonth.mins) })}</small>
             </li>
           {/each}
         </ul>
@@ -281,7 +281,7 @@
               <h3>{label}</h3>
               <ul class="recs">
                 {#each season[k].slice(0, 3) as r (r.sport)}
-                  <li><span class="nm"><i style:background={colour(r.sport)}></i>{names.get(r.sport)}</span><b class="num">{hrs(r.mins)} h</b></li>
+                  <li><span class="nm"><i style:background={colour(r.sport)}></i>{names.get(r.sport)}</span><b class="num">{hoursMin(r.mins)}</b></li>
                 {:else}
                   <li><span>{t('Nothing in this season')}</span></li>
                 {/each}
@@ -296,7 +296,7 @@
       <section class="card sj-sec" aria-labelledby="sj-rec-h" data-sj-records>
         <h2 id="sj-rec-h">{t('Records and streaks')}</h2>
         <ul class="recs">
-          {#if rec.longestWeek}<li><span>{t('Longest week')}</span><b class="num">{hrs(rec.longestWeek.mins)} h</b><small class="num">{dayTxt(rec.longestWeek.mon, { day: 'numeric', month: 'short' })}</small></li>{/if}
+          {#if rec.longestWeek}<li><span>{t('Longest week')}</span><b class="num">{hoursMin(rec.longestWeek.mins)}</b><small class="num">{dayTxt(rec.longestWeek.mon, { day: 'numeric', month: 'short' })}</small></li>{/if}
           {#if rec.mostPerDay}<li><span>{t('Most units in one day')}</span><b class="num">{num(rec.mostPerDay.n)}</b><small class="num">{dayTxt(rec.mostPerDay.day, { day: 'numeric', month: 'short' })}</small></li>{/if}
           {#if rec.longestStreak}<li><span>{t('Longest streak')}</span><b class="num">{tn(rec.longestStreak.days, '{n} day', '{n} days')}</b><small class="num">{dayTxt(rec.longestStreak.end, { day: 'numeric', month: 'short' })}</small></li>{/if}
         </ul>

@@ -307,8 +307,8 @@ export default {
   'Look at «Hotels for tonight» from 12:00.': 'Schau ab 12 Uhr bei «Hotels für heute Nacht».',
   'Tap the phone, or copy the sentence.': 'Tippe aufs Telefon, oder kopiere den Satz.',
   'A nap timer for 10, 20 or 30 minutes with an alarm, the hours you are awake and a suggestion when a nap would help. The alarm only rings while the app is open; set the phone\'s alarm too.': 'Ein Timer für 10, 20 oder 30 Minuten Schlaf mit Wecker, die Stunden, die du wach bist, und ein Vorschlag, wann ein Nickerchen hilft. Der Wecker klingelt nur, solange die App offen ist; stell auch den Wecker im Handy.',
-  'Open a race › «Race mode» › «Power nap» and tap 10, 20 or 30 min.': 'Öffne ein Rennen › «Renn-Modus» › «Powernap» und tippe auf 10, 20 oder 30 Min.',
-  'Tap «20 min» under «Power nap».': 'Tippe unter «Powernap» auf «20 Min.».',
+  'Open a race › «Race mode» › «Power nap» and tap 10, 20 or 30 min.': 'Öffne ein Rennen › «Renn-Modus» › «Powernap» und tippe auf 10, 20 oder 30 min.',
+  'Tap «20 min» under «Power nap».': 'Tippe unter «Powernap» auf «20 min».',
   'Tap «I am awake» when it rings.': 'Tippe auf «Ich bin wach», wenn es klingelt.',
   'Load the list of places to sleep from the organiser or other riders (GPX, KML, KMZ or CSV; a file or a link). It shows as its own kind in «Where do I sleep tonight?», with your own spots of earlier races. Stays on this device.': 'Lade die Liste mit Schlafplätzen vom Veranstalter oder von anderen Fahrern (GPX, KML, KMZ oder CSV; als Datei oder Link). Sie erscheint als eigene Art bei «Wo schlafe ich heute?», zusammen mit deinen Plätzen früherer Rennen. Bleibt auf diesem Gerät.',
   'Open a race › «Along the route» › «Places to sleep from lists».': 'Öffne ein Rennen › «Entlang der Strecke» › «Schlafplätze aus Listen».',
@@ -431,7 +431,7 @@ export default {
   'Warnings (weather, ice, light, rain on the way, eating) still come on their own and on time.':
     'Warnungen (Wetter, Glätte, Licht, Regen unterwegs, Essen) kommen weiter einzeln und pünktlich.',
   // «Bild bearbeiten» (Noah 28.10.2026)
-  'Take the screenshot on your phone as always, then open Me › Toolbox › Edit a picture.': 'Mach den Screenshot wie immer am Handy und öffne dann Ich › Werkzeugkasten › Bild bearbeiten.',
+  'Take the screenshot on your phone as always, then open Trips › Toolbox › Edit a picture.': 'Mach den Screenshot wie immer am Handy und öffne dann Touren › Werkzeugkasten › Bild bearbeiten.',
   // «Quick Links» (Noah 28.10.2026)
   'Open Quick Links in the bar (on a computer: in the sidebar).': 'Öffne Favoriten in der Leiste (am Computer: in der Seitenleiste).',
   'Open Quick Links in the bar.': 'Öffne Favoriten in der Leiste.',
@@ -569,7 +569,7 @@ export default {
   'Open Trips › Dreams: «After-work bivouac» names the next evening.': 'Öffne Touren › Träume: «Feierabend-Biwak» nennt den nächsten Abend.',
   'Tap «Plan it» at a place to sleep: a two-day trip with the bivouac building block.': 'Tippe bei einem Schlafplatz «Einplanen»: eine Tour über zwei Tage mit dem Baustein Biwak.',
   'Under «Change evening, times, distance» set your own evening.': 'Unter «Abend, Zeiten, Distanz ändern» stellst du deinen eigenen Abend ein.',
-  'Example: Fri 31 Oct 17:30 off · Sat 9:00 back · forest clearing 12 km, about 50 min.': 'Beispiel: Fr 31. Okt. 17:30 los · Sa 9:00 zurück · Waldlichtung 12 km, etwa 50 Min.',
+  'Example: Fri 31 Oct 17:30 off · Sat 9:00 back · forest clearing 12 km, about 50 min.': 'Beispiel: Fr 31. Okt. 17:30 los · Sa 9:00 zurück · Waldlichtung 12 km, etwa 50 min.',
   // «Träume und Neuland» N8
   'Pass opening is the usual months, not live.': 'Die Pass-Öffnung sind die üblichen Monate, nicht live.',
   'Open Trips › Dreams: «Fits now» shows the ideas of this month.': 'Öffne Touren › Träume: «Passt jetzt» zeigt die Ideen dieses Monats.',

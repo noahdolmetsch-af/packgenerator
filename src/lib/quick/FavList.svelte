@@ -5,9 +5,12 @@
    * favourites; «Order groups» opens the care of the groups (rename, delete with the question where the favourites go, order, new; app rule «Gruppen überall»).
    * The quiet line under a name is your own note, else the place in the app («Training › Ziele»).
    * Used by the page «Favoriten» (`editing`: name, note, group, unpin, order) and the window «All» of Heute (`windowMode`: the star takes one out, arrows order).
+   * «Favoriten besser sichtbar» (Noah «1-5a» 13.12.2026): on the page the chips are the AREAS of the app (sicht.js: Touren, Woche …) with the icon of the place, your own
+   * groups stand behind one chip «Groups ▾»; every row wears the icon of its area; the quiet line is your note, else a live line («In 5 days», «Chain in 80 km»), else the place.
    * The owner holds the record and saves: this list only asks it to change (`change(next, text)`), `go(pin)` opens a favourite.
    */
-  import { Star, ChevronRight, Plus, ListOrdered } from '@lucide/svelte';
+  import { Star, ChevronRight, ChevronDown, Plus, ListOrdered } from '@lucide/svelte';
+  import PlaceIcon from '../nav/PlaceIcon.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import GroupActions from '../ui/GroupActions.svelte';
@@ -17,12 +20,16 @@
   import { sortable } from '../ui/sortable.js';
   import { groupChips, pinsFor, pinsIn, groupLabel, pinLabel, removePin, editPin, movePin, moveFlat, addGroup, renameGroup, deleteGroup, moveGroup } from './quicklinks.js';
   import { pinPlace } from './place.js';
+  import { areaOf, areaChips, pinsInArea } from './sicht.js';
+  import { liveLine } from './favlive.js';
   import { FEATURE } from '../features.js';
-  import { t, tn } from '../i18n.svelte.js';
+  import { t, tn, num } from '../i18n.svelte.js';
 
-  let { s, change, go, editing = false, windowMode = false } = $props();
+  let { s, change, go, editing = false, windowMode = false, live = null } = $props();
 
   let filter = $state(null); // null = all; else the id of a group ('' = without a group)
+  let area = $state(null); // null = all; else the key of an area (sicht.js areaOf); on the page the chips are the areas, the groups stand behind «Groups ▾»
+  let groupsOpen = $state(false);
   let manage = $state(false);
   let open = $state(null); // the favourite whose name and note are being changed
   let deleting = $state(null);
@@ -33,7 +40,11 @@
   const showChips = $derived(chips.some((c) => c.id !== ''));
   // a filter whose group has no favourite any more shows all of them
   const cur = $derived(filter != null && chips.some((c) => c.id === filter) ? filter : null);
-  const ps = $derived(pinsFor(s, cur));
+  const aChips = $derived(areaChips(s, t));
+  const curArea = $derived(!windowMode && cur == null && area != null && aChips.some((c) => c.key === area) ? area : null);
+  const showAreas = $derived(!windowMode && aChips.length > 1);
+  const ps = $derived(curArea != null ? pinsInArea(s, curArea) : pinsFor(s, cur));
+  const second = (p) => p.note || liveLine(p, live, t, num) || pinPlace(p, t);
   const gName = (g) => groupLabel(g, t);
   const chipName = (c) => (c.id === '' ? t('Without a group|quick') : gName(s.groups.find((g) => g.id === c.id)));
 
@@ -44,7 +55,7 @@
     offerDone(t('«{name}» unpinned.', { name: pinLabel(p, t) }), () => change(before));
   }
   const edit = (p) => (open = p.id); // «Change» and «Move …» open the form under the row: name, note and group
-  const move = (a, b) => change(cur == null ? moveFlat(s, a, b) : movePin(s, cur, a, b));
+  const move = (a, b) => change(curArea != null ? moveFlat(s, s.pins.indexOf(ps[a]), s.pins.indexOf(ps[b])) : cur == null ? moveFlat(s, a, b) : movePin(s, cur, a, b));
   const regroup = (p, gid) => change(editPin(s, p.id, { group: gid }));
   const moveG = (a, b) => change(moveGroup(s, a, b));
   const rename = (g, v) => change(renameGroup(s, g.id, v), v.trim() ? t('Group renamed to «{name}».', { name: v.trim() }) : null);
@@ -65,11 +76,24 @@
 </script>
 
 <div class="fl" data-fav-list>
-  {#if showChips}
+  {#if showAreas}
+    <div class="fl-chips" role="group" aria-label={t('Show favourites of an area')} data-fav-areas>
+      <button type="button" class="fl-chip" aria-pressed={curArea == null && cur == null} data-fav-chip-all onclick={() => ((area = null), (filter = null))}>{t('All|fav')} <span>{s.pins.length}</span></button>
+      {#each aChips as c (c.key)}
+        <button type="button" class="fl-chip" aria-pressed={curArea === c.key} data-fav-area={c.key} onclick={() => ((area = c.key), (filter = null))}><PlaceIcon place={c.icon} size={16} />{t(c.label)} <span>{c.count}</span></button>
+      {/each}
+      {#if showChips}
+        <button type="button" class="fl-chip" aria-expanded={groupsOpen} aria-pressed={cur != null} data-fav-groups-toggle onclick={() => (groupsOpen = !groupsOpen)}>{t('Groups|fav')}<ChevronDown size={16} aria-hidden="true" /></button>
+      {/if}
+    </div>
+  {/if}
+  {#if showChips && (windowMode || !showAreas || groupsOpen || cur != null)}
     <div class="fl-chips" role="group" aria-label={t('Show favourites of a group')} data-fav-chips>
-      <button type="button" class="fl-chip" aria-pressed={cur == null} data-fav-chip-all onclick={() => (filter = null)}>{t('All|fav')} <span>{s.pins.length}</span></button>
+      {#if windowMode || !showAreas}
+        <button type="button" class="fl-chip" aria-pressed={cur == null} data-fav-chip-all onclick={() => (filter = null)}>{t('All|fav')} <span>{s.pins.length}</span></button>
+      {/if}
       {#each chips as c (c.id)}
-        <button type="button" class="fl-chip" aria-pressed={cur === c.id} data-fav-chip={c.id || 'none'} onclick={() => (filter = c.id)}>{chipName(c)} <span>{c.count}</span></button>
+        <button type="button" class="fl-chip" aria-pressed={cur === c.id} data-fav-chip={c.id || 'none'} onclick={() => ((filter = c.id), (area = null))}>{chipName(c)} <span>{c.count}</span></button>
       {/each}
     </div>
   {/if}
@@ -91,7 +115,8 @@
             <ItemMenu name={pinLabel(p, t)} verbs={{ rename: () => edit(p), move: () => edit(p), remove: () => unpin(p) }}>
               <button type="button" class="fl-go" onclick={() => go(p)}>
                 {#if !editing}<span class="fl-star" aria-hidden="true"><Star size={20} fill="currentColor" /></span>{/if}
-                <span class="fl-m"><b>{pinLabel(p, t)}</b><small data-quick-note={p.note ? '' : null}>{p.note || pinPlace(p, t)}</small></span>
+                <span class="fl-ic" aria-hidden="true" data-fav-icon={areaOf(p).key}><PlaceIcon place={areaOf(p).icon} size={20} /></span>
+                <span class="fl-m"><b>{pinLabel(p, t)}</b><small data-quick-note={p.note ? '' : null}>{second(p)}</small></span>
               </button>
             </ItemMenu>
             {#if editing}<SortArrows name={pinLabel(p, t)} {i} n={ps.length} onstep={(d) => move(i, i + d)} />{/if}
@@ -206,6 +231,26 @@
   }
   .fl-chip span {
     color: var(--ink-3);
+  }
+  .fl-chip :global(svg) {
+    flex: none;
+    color: var(--ink-3);
+  }
+  .fl-chip[aria-pressed='true'] :global(svg) {
+    color: inherit;
+  }
+  .fl-ic {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-ctl);
+    background: var(--paper-2);
+    color: var(--ink-2);
+  }
+  .fl-go .fl-ic :global(svg) {
+    color: inherit;
   }
   .fl-chip[aria-pressed='true'] {
     background: var(--ink);

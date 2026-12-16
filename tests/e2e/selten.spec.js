@@ -38,7 +38,6 @@ test.describe('Ich › Selten gebraucht', () => {
   test('a new counter says when the list starts and Ich leads to it', async ({ page, context }) => {
     const errors = await start(page, context);
     await page.goto('./#/me');
-    await page.locator('details:has([data-me-row="selten"]) > summary').click();
     await page.locator('[data-me-row="selten"]').click();
     await expect(page).toHaveURL(/#\/me\/selten/);
     await expect(page.getByRole('heading', { name: 'Selten gebraucht' }).first()).toBeVisible();

@@ -17,5 +17,5 @@ export default {
   // Handbuch
   'On the live map tap «⋯» › «Find a place to sleep» and «Search around me».': 'Auf der Live-Karte «⋯» › «Schlafplatz finden» und «In meiner Nähe suchen» tippen.',
   'Tap «Go there» to plan the way, or «Save as place to sleep» where you stand.': '«Hingehen» für den Weg tippen, oder «Als Schlafplatz speichern», wo du stehst.',
-  'Example: a bus stop with a roof 1.4 km ahead → «Go there» plans the way.': 'Beispiel: Eine überdachte Haltestelle 1,4 km voraus → «Hingehen» plant den Weg.',
+  'Example: a bus stop with a roof 1.4 km ahead → «Go there» plans the way.': 'Beispiel: Eine überdachte Haltestelle 1.4 km voraus → «Hingehen» plant den Weg.',
 };

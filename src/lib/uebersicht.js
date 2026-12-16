@@ -22,8 +22,12 @@ const mean = (xs) => {
 export const KIND_ORDER = ['bike', 'run', 'hike', 'other'];
 /** The values of the sport page, in the order of its tabs. */
 export const STAT_KEYS = ['km', 'time', 'hm', 'kcal'];
-/** The ranges: 7 days, 4 weeks, 1 year (Garmin «7 Ta. / 4 Wo. / 1 J»). */
-export const RANGES = { d7: 7, w4: 28, y1: 365 };
+/**
+ * The ranges: 7 days, 4 weeks, 3 months, 1 year, 2 years. Since Noah «5a» 13.12.2026 the fixed switch «Verlauf» of Auswerten with «7 Tage»
+ * in front (auswerten/spanne.js); before 7 Ta. · 4 Wo. · 1 J. A year and two years count by month (MONTHS).
+ */
+export const RANGES = { d7: 7, w4: 28, m3: 91, y1: 365, y2: 730 };
+export const MONTHS = { y1: 12, y2: 24 };
 
 /** The days from..to (both included). */
 export function daysOf(from, to) {
@@ -134,11 +138,12 @@ export function caloriesOf(row) {
   return { total: null, active: null, rest: null, src: null };
 }
 
-/** The window of a range: 7 days or 4 weeks end today (minus `back` windows); a year is 12 months. */
+/** The window of a range: 7 days, 4 weeks or 3 months end today (minus `back` windows); a year is 12 months, two years 24. */
 export function windowOf(range, today, back = 0) {
-  if (range === 'y1') {
-    const end = monthStart(today, -12 * back);
-    const months = Array.from({ length: 12 }, (_, i) => monthStart(end, i - 11));
+  const k = MONTHS[range];
+  if (k) {
+    const end = monthStart(today, -k * back);
+    const months = Array.from({ length: k }, (_, i) => monthStart(end, i - (k - 1)));
     const to = back ? addDays(monthStart(end, 1), -1) : today;
     return { from: months[0], to, months };
   }

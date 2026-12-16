@@ -229,6 +229,8 @@
   }
 
   const save = saveQuick;
+  // «Favoriten besser sichtbar» (Noah «5a» 13.12.2026): the note that a favourite was made leads to the page with all of them
+  const SEE = { label: t('View|fav'), run: () => (location.hash = '#/quick') };
   async function toggle(m) {
     const before = $state.snapshot(s);
     if (m.view) {
@@ -237,7 +239,7 @@
         offerDone(t('«{name}» unpinned.', { name: m.viewTitle }), () => save(before));
       } else {
         await save(addView(s, m.view, m.viewTitle, '', localDay()));
-        offerDone(t('This view of «{name}» is in your Quick Links, with its filter.', { name: m.viewTitle }), () => save(before));
+        offerDone(t('This view of «{name}» is in your Quick Links, with its filter.', { name: m.viewTitle }), () => save(before), undefined, SEE);
       }
       return;
     }
@@ -250,7 +252,7 @@
       await save(addPin(s, id, '', localDay()));
       // the first time the note says what the pin does (Noah «2a»: explain where users could get lost)
       const text = hintSeen ? t('«{name}» is in your Quick Links.', { name }) : t('«{name}» is in your Quick Links. A tap there brings you right back here.', { name });
-      offerDone(text, () => save(before));
+      offerDone(text, () => save(before), undefined, SEE);
       if (!hintSeen) db.settings.put({ key: MARK_KEYS.hint, value: true });
     }
   }

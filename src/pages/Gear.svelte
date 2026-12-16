@@ -6,6 +6,8 @@
   import { backClose } from '../lib/ui/backclose.js';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
+  import PasstHier from '../lib/ui/PasstHier.svelte';
+  import AnEinemOrt from '../lib/ideen/AnEinemOrt.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import { take, openNew } from '../lib/nav.js';
   import FirstNext from '../lib/home/FirstNext.svelte';
@@ -1038,10 +1040,14 @@
         {#if tab === 'inventory' && display === 'list' && !searching}<div class="jump-dt"><ListNav groups={catJumps} active={activeCat} onjump={jump} mode="toc" /></div>{/if}
       </div>
     </div>
+    <!-- Vorschlag 3 (Noah «2b» 13.12.2026): the wishes stand in the one list with the dreams and ideas too -->
+    {#if view === 'wish' && !mode && !selecting}<AnEinemOrt word="wishes" />{/if}
     <TopButton />
     <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day under the content, not under the help box -->
     {#if items.length}<TipLine page="gear" name={t('Gear|page')} />{/if}
     {#if !selecting}<PageMore page="gear" name={t('Gear|page')} />{/if}
+    <!-- «Werkzeuge hier» (Noah «2b» 13.12.2026, Vorschlag 8): box labels, bar code and the packing list by photo, at the end of the page (Content first) -->
+    {#if !selecting && items.length}<PasstHier place="materialtools" />{/if}
     <!-- Velos aufräumen (Noah 23.11.2026): work on shoes and cleats, taken off the bike's care; only there when there is such a job -->
     {#if !selecting && !mode && view === 'all'}<GearWork />{/if}
     <!-- SK: the tile row at the page end (SK4) -->

@@ -48,22 +48,30 @@ const shot = async (page, info, name) => {
 
 test('Form klüger: good form but low HRV and a short night → rest, with the reasons; «Was auffällt» right under it', async ({ page, context }, info) => {
   const errors = await open(page, context, rows());
-  const answer = page.locator('[data-form-now]');
-  await expect(answer.locator('[data-form-answer]')).toHaveAttribute('data-form-answer', 'rest');
-  await expect(answer.locator('[data-form-answer-line]')).toContainText('Heute Ruhe oder eine lockere halbe Stunde');
-  const why = answer.locator('[data-form-why]');
+  // «Bereit nur an einem Ort» (Noah «1 ja» 14.12.2026): this page shows the answer as one line that leads to Stand ...
+  const line = page.locator('[data-bereit-zeile]');
+  await expect(line).toHaveAttribute('data-level', 'rest');
+  await expect(line).toHaveAttribute('href', '#/auswerten');
+  await expect(page.locator('[data-form-now]')).toHaveCount(0);
+  // ... and the card with its reasons stands on Stand: the same answer, the same three reasons
+  await page.goto('./#/auswerten');
+  const answer = page.locator('[data-heute-answer]');
+  await expect(answer).toHaveAttribute('data-level', 'rest');
+  await expect(answer.locator('[data-form-line]')).toContainText('Heute Ruhe oder eine lockere halbe Stunde');
+  const why = answer.locator('[data-heute-why] li');
   await expect(why).toHaveCount(3);
   await expect(answer).toContainText('HFV');
   await expect(answer).toContainText('3 h 55');
   await expect(answer).toContainText('Deine Form ist gut, aber diese Werte wiegen heute mehr');
-  // «Was auffällt» looks at HRV and sleep and stands right under the answer, before «Was heute zählt»
+  // «Was auffällt» looks at HRV and sleep and stands right under the line, before «Was heute zählt»
+  await page.goto('./#/flow/form');
   const card = page.locator('[data-auffaellt]');
   await expect(card).toHaveAttribute('data-auffaellt-state', 'up');
   await expect(card.locator('[data-auffaellt-hit="hrv"]')).toContainText('unter deinem Normal');
   await expect(card.locator('[data-auffaellt-hit="sleep"]')).toContainText('3 h 55');
   await expect(card.locator('[data-auffaellt-hit="rhr"]')).toHaveCount(0);
   await expect(card).not.toContainText('Nichts fällt auf');
-  const yAnswer = (await answer.boundingBox()).y;
+  const yAnswer = (await line.boundingBox()).y; // the line of the answer stands above «Was auffällt»
   const yCard = (await card.boundingBox()).y;
   const yParts = (await page.locator('[data-form-parts]').boundingBox()).y;
   expect(yAnswer).toBeLessThan(yCard);
@@ -82,7 +90,7 @@ test('Form klüger: a calm day says so for all three values; Verlauf starts with
   const calm = rows();
   calm.healthDays = calm.healthDays.map((d, i) => (i === 0 ? { ...d, hrvMs: 48, sleep: { ...d.sleep, asleepMin: 450 } } : d));
   const errors = await open(page, context, calm);
-  await expect(page.locator('[data-form-answer]')).not.toHaveAttribute('data-form-answer', 'rest');
+  await expect(page.locator('[data-bereit-zeile]')).not.toHaveAttribute('data-level', 'rest');
   const card = page.locator('[data-auffaellt]');
   await expect(card).toHaveAttribute('data-auffaellt-state', 'none');
   await expect(card.locator('[data-auffaellt-text]')).toContainText('Nichts fällt auf: Ruhepuls, HFV und Schlaf');

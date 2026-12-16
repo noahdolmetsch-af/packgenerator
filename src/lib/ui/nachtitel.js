@@ -5,6 +5,8 @@
  * draws again (a tab, a list that loads). Nothing is removed or hidden: the card and its line only change their place.
  * A page without an h1, or one that has not drawn its title after a moment, keeps the card where App.svelte puts it (on top).
  * The host stays hidden until it has its place, so the card does not jump from the top to the title.
+ * A page that wants the line at its end (Stand, Noah «2a» 14.12.2026: the content starts right under the title) puts an empty
+ * `<div data-hilfe-ende></div>` there; the line then goes behind that mark instead of behind the title.
  */
 
 /** How long a page may take to draw its title before the card shows on top (a page that has no h1 at all). */
@@ -67,6 +69,13 @@ export function afterTitle(host, opts = {}) {
     // nothing to show on this page: it needs no place
     if (!host.firstElementChild) {
       if (!host.isConnected) home.after(host);
+      return;
+    }
+    // the page marks its end as the place for the line (data-hilfe-ende): the line goes there, not behind the title
+    const end = main.querySelector('[data-hilfe-ende]');
+    if (end && !host.contains(end) && !end.closest(OUT)) {
+      if (!host.isConnected || host.previousElementSibling !== end) end.after(host);
+      host.dataset.placed = 'end';
       return;
     }
     const h1 = titleOf(main, host);

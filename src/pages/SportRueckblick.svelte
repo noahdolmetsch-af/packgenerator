@@ -11,6 +11,8 @@
   import { liveQuery } from 'dexie';
   import { Dumbbell } from '@lucide/svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import SportReiter from '../lib/flow/SportReiter.svelte';
+  import { isMedAct } from '../lib/flow/hobby/medstart.js';
   import Empty from '../lib/ui/Empty.svelte';
   import PeriodBar from '../lib/flow/PeriodBar.svelte';
   import SportVerlauf from '../lib/flow/SportVerlauf.svelte';
@@ -54,6 +56,8 @@
   const d = $derived($q);
   const units = $derived(d ? training(einheiten({ log: moveLog(d.log, d.acts), activities: d.activities, acts: d.acts, usual: d.usual, map: d.map, watch: d.watch })) : []);
   const mine = $derived(units.filter((u) => u.sport === sport));
+  // «Eine Seite pro Sportart» (Vorschlag 2): an activity of your own gets the row Erfassen · Verlauf · Jahr · Rückblick
+  const act = $derived(d?.acts.find((a) => a.id === sport) ?? null);
 
   const mode = $derived(period.mode);
   // «Everything» starts at the first unit of this sport, not of all sports
@@ -99,7 +103,7 @@
   const readout = (i) => ({ title: bucketTitle(bars[i]), extra: noneOf(bars[i]) ? '' : againstMean(bars[i].mins, bars.filter((x) => !noneOf(x)).map((x) => x.mins)), items: [{ label: t('Hours'), value: hoursMin(bars[i].mins) }, { label: t('Units'), value: num(bars[i].n) }] });
   const table = $derived({ head: [t('Period|sj'), t('Hours'), t('Units')], rows: [...bars].reverse().map((b) => ({ key: b.key, cells: [bucketTitle(b), noneOf(b) ? '–' : hoursMin(b.mins), noneOf(b) ? '–' : num(b.n)] })) });
   const chartLine = $derived(line ? line.map((m) => m / 60) : null);
-  const aria = $derived(bars.map((b) => `${bucketTitle(b)}: ${hrs(b.mins)} h`).join(', '));
+  const aria = $derived(bars.map((b) => `${bucketTitle(b)}: ${hoursMin(b.mins)}`).join(', '));
   /* a tap on a bar opens its hours and units (ChartSheet) */
   let open = $state(null);
   const bar = $derived(open == null ? null : bars[open]);
@@ -109,6 +113,7 @@
 
 <div class="rb" data-rueckblick={sport}>
   <VeloHead crumbs={[{ label: t('Analysis|place'), href: '#/auswerten' }, { label: t('Sports year'), href: '#/auswerten/sportjahr' }]} here={name} title={name} sub={t('Your year in this sport. Only to look at, nothing is graded.')} />
+  {#if act}<SportReiter actId={sport} here="jahr" name={name} med={isMedAct(act)} />{/if}
 
   <section class="card rb-sec" aria-label={t('Period')}>
     <PeriodBar {today} hint={false} />
@@ -121,14 +126,14 @@
   {:else}
     <section class="card rb-sec" aria-label={t('The period in numbers')} data-sr-totals>
       <ul class="kpis">
-        <li><b class="num" data-sr-hours>{hrs(rb.now.mins)} h</b><small>{t('Time in motion')}{rb.prev ? ` · ${against(`${hrs(rb.prev.mins)} h`)}` : ''}</small></li>
+        <li><b class="num" data-sr-hours>{hoursMin(rb.now.mins)}</b><small>{t('Time in motion')}{rb.prev ? ` · ${against(hoursMin(rb.prev.mins))}` : ''}</small></li>
         <li><b class="num" data-sr-units>{num(rb.now.n)}</b><small>{t('Units')}{rb.prev ? ` · ${against(num(rb.prev.n))}` : ''}</small></li>
         <li><b class="num" data-sr-avg>{rb.avgMin ? hm(rb.avgMin) : '–'}</b><small>{t('Average duration')}{rb.prevAvgMin ? ` · ${against(hm(rb.prevAvgMin))}` : ''}</small></li>
         {#if showKm}<li><b class="num" data-sr-km>{km(rb.now.km)}</b><small>{t('Distance')}{rb.prev && rb.prev.km > 0 ? ` · ${against(km(rb.prev.km))}` : ''}</small></li>{/if}
       </ul>
       {#if rb.now.nCa > 0}
         <p class="note" data-sr-ca>
-          {tn(rb.now.nCa, 'For {n} unit the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h} h, «ca.») with the usual duration of the sport.', { h: hrs(rb.now.ca) })}
+          {tn(rb.now.nCa, 'For {n} unit the time is estimated (about {h}, «ca.») with the usual duration of the sport.', 'For {n} units the time is estimated (about {h}, «ca.») with the usual duration of the sport.', { h: hoursMin(rb.now.ca) })}
           <a href="#/flow/sports">{t('Change the usual duration')}</a>
         </p>
       {/if}

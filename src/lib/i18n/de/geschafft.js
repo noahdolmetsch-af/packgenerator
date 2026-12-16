@@ -15,7 +15,7 @@ export default {
   'Time {n} this week': 'Das {n}. Mal diese Woche',
   'A new star today: {sport}': 'Heute ein neuer Stern: {sport}',
   'Compared with the last time ({date})': 'Zum letzten Mal ({date})',
-  '{now} instead of {before} min': '{now} statt {before} Min',
+  '{now} instead of {before} min': '{now} statt {before} min',
   '{now} instead of {before} km': '{now} statt {before} km',
   'Heart rate avg {now} instead of {before}': 'Puls Ø {now} statt {before}',
   'Only to look at.': 'Nur zum Anschauen.',
@@ -51,7 +51,7 @@ export default {
   'Tap a tile on Active: it ticks and this page opens.': 'Tippe auf «Heute abhaken» auf eine Kachel: sie hakt ab und diese Seite öffnet sich.',
   'Choose the duration and how it was, if you like; both are optional.': 'Wähle die Dauer und wie es war, wenn du magst; beides ist freiwillig.',
   'Tap «Back to Active», «All numbers of this training» or «Undo».': 'Tippe auf «Zurück zu «Heute abhaken»», «Alle Zahlen zu diesem Training» oder «Rückgängig».',
-  'Example: tap «Run», pick 45 min and «good»: «Time 2 this week», 2:12 h on 3 days.': 'Beispiel: «Laufen» tippen, 45 Min und «gut» wählen: «Das 2. Mal diese Woche», 2:12 h an 3 Tagen.',
+  'Example: tap «Run», pick 45 min and «good»: «Time 2 this week», 2:12 h on 3 days.': 'Beispiel: «Laufen» tippen, 45 min und «gut» wählen: «Das 2. Mal diese Woche», 2:12 h an 3 Tagen.',
   // «Eigene Dauer» (Noah 21.11.2026): a field for own minutes next to every row of duration buttons
   'Own length': 'Eigene Dauer',
   'e.g. 75': 'z. B. 75',

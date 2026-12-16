@@ -75,14 +75,14 @@ test('Fragen: six cards, the first tab, a sentence and a limit each, and the way
 
   const ans = (k) => root.locator(`[data-frage="${k}"] [data-frage-antwort]`);
   // the resting pulse: 4 days above the usual, with the range
-  await expect(ans('koerper')).toContainText('über deinem Üblichen');
+  await expect(ans('koerper')).toContainText('über deiner üblichen Spanne');
   await expect(ans('koerper')).toContainText('bpm');
   // faster in the last 90 days (26.2 against 25.0 km/h)
   await expect(ans('tempo')).toContainText('schneller');
   // the nights after a ride day are shorter
   await expect(ans('zusammen')).toContainText('kürzer');
   // the limit: never «because»
-  await expect(root.locator('[data-frage="koerper"] .lim')).toContainText(T('Observation, not a cause. {n} days with a value; your usual is the middle 80 % of the last 12 months.').replace('{n}', '100')) // the 100 fixture days all lie inside the 12 months (Noah «1 a» 29.11.2026; before: 60 of 60);
+  await expect(root.locator('[data-frage="koerper"] .lim')).toContainText(T('Observation, not a cause. {n} days with a value; your usual is the middle half of the last 12 months, like on Stand.').replace('{n}', '100')); // the 100 fixture days all lie inside the 12 months (Noah «1 a» 29.11.2026; before: 60 of 60); the middle half since «4a» 13.12.2026
   // the calm line: from today, the data reach up to the last value
   await expect(root.locator('[data-frage="koerper"] [data-frage-stand]')).toContainText('Stand heute, Daten bis');
   // «Why?» opens the rule

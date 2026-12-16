@@ -114,7 +114,7 @@ export default {
   'switch on what helps, off what is old': 'einschalten, was hilft, ausschalten, was alt ist',
   // Hilfe, Katalog und Anleitungen (alle Ideen)
   'One click on Today plans a ride for today: 2.5 h, the bike you rode last, the standard items and the weather. «New» › «Surprise round» suggests a round from home on the side you know least.':
-    'Ein Klick auf Heute plant eine Tour für heute: 2,5 Std., das zuletzt gefahrene Velo, die Standardteile und das Wetter. «Neu» › «Überraschungsrunde» schlägt eine Runde ab zu Hause vor, auf der Seite, die du am wenigsten kennst.',
+    'Ein Klick auf Heute plant eine Tour für heute: 2.5 h, das zuletzt gefahrene Velo, die Standardteile und das Wetter. «Neu» › «Überraschungsrunde» schlägt eine Runde ab zu Hause vor, auf der Seite, die du am wenigsten kennst.',
   'One weather page from free open data: the best day and start time for your ride, warnings for storm, thunderstorm, ice and heat, Föhn and Bise, compare places, the usual weather far ahead, the Landi rain radar and what you learned about clothing. At home you note how wind and sun really felt on your spot; after a few notes your own hints show.':
     'Eine Wetterseite aus freien, offenen Daten: bester Tag und beste Startzeit, Warnungen vor Sturm, Gewitter, Glätte und Hitze, Föhn und Bise, Orte vergleichen, das übliche Wetter weit voraus, das Landi-Regenradar und was du über Kleidung gelernt hast. Zu Hause notierst du, wie sich Wind und Sonne an deinem Platz angefühlt haben; nach ein paar Notizen kommen deine eigenen Hinweise.',
   'A to-do in Merken in February with what is due on each bike; the month can change. After six weeks without a ride, «After the standstill» on «Wear» lists what changes while a bike stands.':

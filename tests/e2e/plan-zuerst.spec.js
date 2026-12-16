@@ -64,7 +64,7 @@ test('the sheet: duration from the plan, feeling, Save ticks the unit in the pla
   await expect(page).toHaveURL(/#\/flow\/geschafft\?e=/);
   const pg = page.locator('[data-geschafft]');
   await expect(pg.locator('[data-geschafft-head]')).toContainText('Tennis');
-  await expect(pg.locator('[data-geschafft-head]')).toContainText(/60 Min/);
+  await expect(pg.locator('[data-geschafft-head]')).toContainText(/60 min/);
   await expect(pg.locator('[data-geschafft-source]')).toContainText(T('from your plan'));
   await shot(page, info, 'plan-zuerst-geschafft');
   const log = await read(page, 'flowLog');

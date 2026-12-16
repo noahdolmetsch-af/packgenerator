@@ -53,7 +53,7 @@ export default {
   "A worn chain eats the cassette. Changing the chain in time is cheaper than a whole new drivetrain.":
     "Eine abgenutzte Kette frisst die Kassette. Rechtzeitig die Kette wechseln ist günstiger als ein ganzer neuer Antrieb.",
   "Measure at several spots of the chain, not just one. Many shops change 11- and 12-speed chains at about 0.5 %.":
-    "Miss an mehreren Stellen der Kette, nicht nur an einer. Viele Werkstätten wechseln 11- und 12-fach-Ketten bei etwa 0,5 %.",
+    "Miss an mehreren Stellen der Kette, nicht nur an einer. Viele Werkstätten wechseln 11- und 12-fach-Ketten bei etwa 0.5 %.",
   "Noises travel through the frame: what sounds like the bottom bracket is often the pedal or the saddle.":
     "Geräusche wandern durch den Rahmen: was nach Tretlager klingt, ist oft das Pedal oder der Sattel.",
   "After rain, wipe the chain the same day. Grit and water overnight are sandpaper.":

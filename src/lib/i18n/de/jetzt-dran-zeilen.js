@@ -12,7 +12,7 @@ export default {
   'Rows of «Up now» changed.': 'Zeilen von «Jetzt dran» geändert.',
   'Hidden for a week: {text}': 'Für eine Woche ausgeblendet: {text}',
   'Ride idea for today': 'Fahr-Idee für heute',
-  'Idea: ride up to 2.5 h with the …': 'Idee: heute bis 2,5 Std. mit dem … fahren',
+  'Idea: ride up to 2.5 h with the …': 'Idee: heute bis 2.5 h mit dem … fahren',
   'Wear outlook': 'Verschleiss-Ausblick',
   'Chain waxing due in about 18 km': 'Kette wachsen in etwa 18 km fällig',
   'Open tasks (weighing, GPX …)': 'Offene Aufgaben (Wägen, GPX …)',

@@ -5,5 +5,4 @@ export default {
   'More|trips': 'Mehr',
   'Every trip and ride in one list, with its weather and what you learned': 'Jede Tour und Fahrt in einer Liste, mit Wetter und dem, was du gelernt hast',
   'How fast you ride, from your own rides': 'Wie schnell du fährst, aus deinen eigenen Fahrten',
-  'All trips and rides': 'Alle Touren und Fahrten',
 };

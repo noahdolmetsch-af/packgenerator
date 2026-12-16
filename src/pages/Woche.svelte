@@ -8,10 +8,11 @@
    * the button «Plan the week» and a small form to add a date or a to-do. On a phone the days fold to
    * one line each (Noah «2a»), today open. Rules: lib/woche.js; data: lib/woche/load.js.
    */
+  import { KIND_ICON, MAX_GLYPHS } from '../lib/woche/kindicons.js'; // «Woche mit Symbolen» (Noah «1-5a» 13.12.2026)
   import { Plus, Move, ChevronDown, ChevronUp, CalendarCheck, ChevronRight, Palmtree, Bike, Sun, CloudRain, CloudSun, Info, History, Check } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { usualWeekMins } from '../lib/training/wiemeistens.js'; // «üblich»: the usual week of the last four full weeks, the base of «more than usual»
-  import { loadWeekData, doneWeek, geplantWeek } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
+  import { loadWeekData, doneWeek, geplantWeek, weekShareOf } from '../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: done and planned of the week, ONE place
   import PageHead from '../lib/ui/PageHead.svelte';
   import Stat from '../lib/ui/Stat.svelte';
   import { statParts } from '../lib/ui/stat.js';
@@ -29,10 +30,10 @@
   import WeekGoals from '../lib/flow/WeekGoals.svelte'; // «Woche» (Schritt V1): the goals of the week stand here, not only on Aktiv
   import { flowQuery } from '../lib/flow/data.svelte.js';
   import WeekClose from '../lib/woche/WeekClose.svelte'; // «Planen 2b»: the Sunday wrap-up
-  import { weekClose, moveItems, isSunday } from '../lib/woche/abschluss.js';
+  import { weekClose, closeWithShare, moveItems, isSunday } from '../lib/woche/abschluss.js';
   import WeekDreams from '../lib/dreams/WeekDreams.svelte'; // Paket N idea 5: dreams and race deadlines of the week
   import { weekQuery, putWeek, BROWSE_WEEKS } from '../lib/woche/load.js';
-  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, lastWeekLine, hintText } from '../lib/woche/words.js';
+  import { weekTitle, titleOf, subOf, dayName, shortDate, hours, holidayName, wxWords, lastWeekLine, hintText, shareStat } from '../lib/woche/words.js';
   import { ITEMS_KEY, HIDE_KEY, NO_KEY, SG_OPEN_KEY, SG_OFF_KEY, SG_NEVER_KEY, SEASON_KEY, SUGG_SOURCES, TRAIN_NOTE, KINDS, KIND_NAMES, buildWeek, loadHints, cleanItem, pruneItems, skipFor, planMonday, dotsOf, takeSuggestion } from '../lib/woche.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { db } from '../lib/db.js';
@@ -210,6 +211,7 @@
   // the sums under the title as one number style (Stat): the number big, the rest of the counted sentence small
   const wkDone = $derived(doneWeek(wdata, monday));
   const wkPlan = $derived(geplantWeek(wdata, monday, today));
+  const wkShare = $derived(weekShareOf(wdata, monday, today));
   // the hints on the load («more than a usual week», «1 h 07 more than your weekly plan»; no percentage against last week's few rides, «1242 %») compare the same planned hours that the line above says (Geplant), not their own sum
   // «Letzte Woche»: the same numbers as the header of the week before (one place), not the few rides alone
   const lastLine = $derived.by(() => {
@@ -226,13 +228,14 @@
     return {
       trips: statParts(tn(u.trips, '{n} trip|week', '{n} trips|week')),
       // the done units are the shared Erledigt of the week; the ones still open are the sessions and dates of the week that are not done yet
-      units: wkDone ? (wkDone.n + u.sessions - u.sessionsDone ? statParts(tn(wkDone.n + u.sessions - u.sessionsDone, '{done} of {n} session done|week', '{done} of {n} sessions done|week', { done: wkDone.n })) : statParts(tn(0, '{n} session|week', '{n} sessions|week'))) : ['', ''],
+      // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the done units against the planned ones (one place, wochenzahlen.js), what was done beyond the plan stands behind it
+      units: shareStat(wkShare),
       dates: statParts(tn(u.dates, '{n} date', '{n} dates')),
       todos: statParts(tn(u.todos, '{n} to-do', '{n} to-dos')),
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),
     };
   });
-  const wrap = $derived(week ? weekClose(week.days, monday, today, week.sums.trips) : null);
+  const wrap = $derived(week ? closeWithShare(weekClose(week.days, monday, today, week.sums.trips), wkShare) : null);
   async function wrapMove(ids) {
     const before = items();
     const day = wrap.next;
@@ -290,7 +293,7 @@
 </script>
 
 <div class="wkp">
-  <PageHead {title} text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
+  <PageHead {title} place="week" text={t('For {range} · week {n}. Your dates and planned tasks. You accept new suggestions yourself.', { n: isoWeek(monday), range: rangeLong })} />
   <!-- Diese Woche aufräumen (23.11.2026): one help line «Was du hier tun kannst»; «So geht's» does not stand a second time under it -->
   <AreaIntro place="weekplan" quiet />
 
@@ -333,8 +336,9 @@
                 <b>{dayName(d.day)}</b>
                 {#if d.wx}{@render wxMark(d.wx)}{/if}
                 {#if win?.date === d.day}{@render winMark(win)}{/if}
-                <span class="dots" aria-hidden="true">{#each dotsOf(d) as k (k)}<i class="k-{k}"></i>{/each}</span>
-                <span class="cnt">{d.holiday ? holidayName(d.holiday) : d.today ? t('today') : tn(d.entries.length, '{n} entry', '{n} entries')}</span>
+                <span class="dots" aria-hidden="true">{#each dotsOf(d).slice(0, MAX_GLYPHS) as k (k)}{@const KIcon = KIND_ICON[k]}<i class="k-{k}" data-kind-glyph={k}>{#if KIcon}<KIcon size={14} strokeWidth={2} />{/if}</i>{/each}</span>
+                <!-- «Woche mit Symbolen» (Noah «1-5a» 13.12.2026): a day with entries shows its symbols and the number; the words stay for screen readers; an empty day keeps «0 entries» -->
+                <span class="cnt">{#if d.holiday}{holidayName(d.holiday)}{:else if d.today}{t('today')}{:else if d.entries.length}<span class="n num" aria-hidden="true">{d.entries.length}</span><span class="sr">{tn(d.entries.length, '{n} entry', '{n} entries')}</span>{:else}{tn(0, '{n} entry', '{n} entries')}{/if}</span>
                 <ChevronRight size={20} aria-hidden="true" />
               </summary>
               <div class="ens">
@@ -588,12 +592,15 @@
   }
   .dot,
   .dots i {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--k);
+    width: 22px;
+    height: 22px;
+    border-radius: var(--r-2);
+    background: color-mix(in srgb, var(--k) 16%, transparent);
+    color: var(--k);
   }
   .sum {
     display: flex;
@@ -931,7 +938,7 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .dr[open] summary :global(svg) {
+  .dr[open] summary > :global(svg) {
     transform: rotate(90deg);
   }
   .ens {

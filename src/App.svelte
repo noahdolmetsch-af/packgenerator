@@ -45,6 +45,7 @@
   import MeButton from './lib/nav/MeButton.svelte';
   import SkipLink from './lib/nav/SkipLink.svelte';
   import HelpButton from './lib/nav/HelpButton.svelte';
+  import FavButton from './lib/quick/FavButton.svelte'; // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026): the star next to the search on a phone
   import { menuHere } from './lib/nav/menumore.js';
   import MenuSheet from './lib/nav/MenuSheet.svelte'; // «Menü klarer machen» (Noah «1-5a» 07.12.2026): the list of the sidebar on a phone
   import { helpHere } from './lib/pageinfo/here.svelte.js';
@@ -576,6 +577,7 @@
     <div class="tools">
       <!-- «Ein Eingang» (Noah 24.11.2026 «1-3a»): the assistant has no button of its own any more; the one search opens it («Open the assistant» under a question) -->
       {#if !mini}<HelpButton />{/if}<!-- «Alles finden 2» (Noah 22.10.2026 «3a»): the help of this page -->
+      {#if !mini && !guest}<FavButton />{/if}
       <Search compact />
       {#if !guest}<button type="button" class="plus" aria-label={t('New')} aria-haspopup="dialog" aria-keyshortcuts="n" onclick={() => (newMode = 'all')}><Plus size={24} strokeWidth={2.5} aria-hidden="true" /></button>{/if}
       <MeButton inbox={$inboxQ ?? 0} current={place === 'me'} />
@@ -744,7 +746,8 @@
     <LazyPage load={PAGES.Alltag} {hash} />
   {:else if page === 'ruhig'}
     <!-- Paket C «Ruhig und persönlich» (996 Ideen): Ich › Ruhig und persönlich (#/me/ruhig/…) -->
-    {#key hash.split('?')[0]}<LazyPage load={PAGES.Ruhig} {hash} />{/key}
+    <!-- no key: a tap on a row only changes the address; the page stays and opens the row in place -->
+    <LazyPage load={PAGES.Ruhig} {hash} />
   {:else if page === 'routine'}
     <!-- Routine «Das tut mir gut» (mockup D2): compose the list, a page of Heute -->
     <LazyPage load={PAGES.Routine} />
@@ -805,7 +808,8 @@
   {:else if page === 'fragen'}
     <LazyPage load={PAGES.Fragen} />
   {:else if page === 'sportrueckblick'}
-    <LazyPage load={PAGES.SportRueckblick} />
+    <!-- K-1 (Navigationstest 13.12.2026): a step from one sport straight to the next (back/forward, search) opens the new sport, not the old one -->
+    {#key hash.split('?')[0]}<LazyPage load={PAGES.SportRueckblick} />{/key}
   {:else if page === 'sportjahr'}
     <LazyPage load={PAGES.Sportjahr} />
   {:else if page === 'quellen'}
@@ -858,7 +862,7 @@
     <!-- Ich › Kleine Apps (mockup HB2) -->
     <LazyPage load={PAGES.MiniApps} />
   {:else if page === 'tools'}
-    <!-- Paket L «Werkzeugkasten»: Ich › Werkzeugkasten and its tools (#/me/tools/<key>) -->
+    <!-- Paket L «Werkzeugkasten»: Touren › Werkzeugkasten and its tools (#/me/tools/<key>) -->
     {#key toolKeyOf(hash)}<LazyPage load={PAGES.Tools} tool={toolKeyOf(hash)} />{/key}
   {:else if page === 'weblinks'}
     <!-- Paket L «Werkzeuge und Links» (Noah 19.10.2026 «1b»): links to other apps and pages -->

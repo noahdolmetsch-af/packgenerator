@@ -17,7 +17,7 @@
    * scrolling, «Alle zuklappen» and «Blöcke». states: review/state.js factStates (for C1).
    */
   import { t, tn, num, nameOf, locale } from '../i18n.svelte.js';
-  import { rideTime, n0, n1, hours, kg, monthLong, dayLong, signedNum, signedHours, DASH } from './fmt.js';
+  import { rideTime, n0, n1, hours, dauerH, signedDauer, kg, monthLong, dayLong, signedNum, signedHours, DASH } from './fmt.js';
   import { hm } from '../gpx.js';
   import { BLOCKS as PAST_BLOCKS, GROUPS as PAST_GROUPS, toggled, monthsOf, monthSums, bestValues, lastYear, whenBuckets, PARTS, routeMap, perBike, packStats, zoneMonths, weatherSum, footprint, heartAll } from './inzahlen.js';
   import { bikeTypeName } from '../bikes.js';
@@ -328,7 +328,7 @@
             <thead><tr><th scope="col">{t('Trip')}</th><th scope="col" class="n">{t('Planned|time')}</th><th scope="col" class="n">{t('Ridden|time')}</th><th scope="col" class="n">{t('Difference')}</th></tr></thead>
             <tbody>
               {#each pr.rows as x (x.id)}
-                <tr data-pr={x.id}><th scope="row">{@render trip(x, x.title)}</th><td class="n num">{hours(x.planH)}</td><td class="n num">{hours(x.realH)}</td><td class="n num diff">{signedHours(x.diffMin / 60)}</td></tr>
+                <tr data-pr={x.id}><th scope="row">{@render trip(x, x.title)}</th><td class="n num">{dauerH(x.planH)}</td><td class="n num">{dauerH(x.realH)}</td><td class="n num diff">{signedDauer(x.diffMin / 60)}</td></tr>
               {/each}
             </tbody>
           </table></div>

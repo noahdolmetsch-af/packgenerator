@@ -19,7 +19,7 @@ test('Velos Setup: Fits here leads to gear ratios, which says what is good to kn
   await openHome(page, context, info);
   await page.goto('./#/bikes?tab=rig');
   const row = page.locator('[data-passt-hier="rig"]');
-  await expect(row).toContainText(T('Fits here'));
+  await expect(row).toContainText(T('Tools here')); // «Werkzeuge hier» (Noah «2b» 13.12.2026): a row of tools says so
   await expect(row.locator('[data-passt-item]')).toHaveCount(RIG);
   expect(await noScroll(page)).toBe(0);
   await tap(row.locator('[data-passt-item="f.gears"]'), info);

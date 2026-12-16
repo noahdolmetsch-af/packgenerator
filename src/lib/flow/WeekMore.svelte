@@ -113,7 +113,7 @@
             {/each}
           </ol>
           <span class="s">{t(NOTE[b.how])} · {t('{n} days with a value', { n: b.n })}</span>
-          {#if us}<span class="s" data-usual><b data-place={us.place}>{t(PLACE[us.place])}</b> · {t('Usual: {lo} to {hi}', { lo: val(b, us.normal.q1), hi: val(b, us.normal.q3) })}</span>{/if}
+          {#if us}<span class="s" data-usual><b data-place={us.place}>{t(PLACE[us.place])}</b> · {t('Usual range: {lo} to {hi}', { lo: val(b, us.normal.q1), hi: val(b, us.normal.q3) })}</span>{/if}
           {#if b.key === 'azm' && azn}
             {#if azn.normal != null}<span class="s" data-azm-normal>{tn(azn.weeks, 'Your usual: {m} min a week (median of {n} week).', 'Your usual: {m} min a week (median of {n} weeks).', { m: num(azn.normal) })}</span>{/if}
             {#if azn.year != null}<span class="s" data-azm-year>{t('The same week a year ago: {n} min.', { n: num(azn.year) })}</span>{/if}

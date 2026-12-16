@@ -22,7 +22,8 @@
   import { WEEKLOG_KEY } from '../../lib/training/wochenlog.js';
   import { UNIT_NAME } from '../../lib/training/wochenplan-text.js';
   import { meinPlan, LOW_PCT } from '../../lib/training/meinplan.js';
-  import { loadWeekData, doneWeek } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: the done hours are the shared Erledigt
+  import { loadWeekData, doneWeek, weekShareOf } from '../../lib/training/wochenzahlen.js';
+  import { shareStat } from '../../lib/woche/words.js'; // «Eine Wochenrechnung»: the done hours are the shared Erledigt
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
     import '../../lib/ich/ich.css';
@@ -43,6 +44,7 @@
   });
   const d = $derived($q);
   const m = $derived(d ? meinPlan({ ...d, today, done: d.wdata ? (mon) => doneWeek(d.wdata, mon)?.mins ?? null : null }) : null);
+  const share = $derived(d?.wdata && m ? weekShareOf(d.wdata, m.monday, today) : null); // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the one place wochenzahlen.js
 
   /* numbers and days in words */
   const loc = $derived(locale());
@@ -129,7 +131,7 @@
       <ul class="kpis" data-mp-kpis>
         <li><b class="num" data-mp-kw>{t('Week {n}|mp', { n: m.kw })}</b><small>{t('Calendar week')}</small></li>
         <li><b class="num" data-mp-hours>{stdOf(m.week.doneMins)}</b><small>{m.week.plannedMins > 0 ? t('of {h} h planned', { h: dauer(m.week.plannedMins) }) : t('Nothing planned')}{#if m.week.tpMins > 0}<span data-mp-tp>{' · '}{t('of which TrainingPeaks {h} h', { h: hm(m.week.tpMins) })}</span>{/if}</small></li>
-        <li><b class="num" data-mp-units>{t('{a} of {b}|mp', { a: m.week.doneUnits, b: m.week.units })}</b><small>{t('Plan units ticked off')}</small></li>
+        <li><b class="num" data-mp-units>{share ? shareStat(share)[0] : t('{a} of {b}|mp', { a: m.week.doneUnits, b: m.week.units })}</b><small>{share ? shareStat(share)[1] : t('Plan units ticked off')}</small></li>
         <li><b class="num" data-mp-pct>{m.soFar == null ? '–' : `${m.soFar} %`}</b><small>{t('of the plan hours so far')}</small></li>
       </ul>
     </section>

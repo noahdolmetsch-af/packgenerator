@@ -87,7 +87,7 @@ test('Analysen auf der Aktivität: Anstiege, Abschnitte, Verlauf, Puls mal Leist
   const svg = tl.locator('.tl svg');
   const box = await svg.boundingBox();
   await svg.click({ position: { x: box.width / 3, y: box.height / 2 } });
-  await expect(tl.locator('[data-tip]')).toContainText(/^\d+ Min · Höhe \d+ m\s*Puls \d+ · Watt \d+$/);
+  await expect(tl.locator('[data-tip]')).toContainText(/^\d+ min · Höhe \d+ m\s*Puls \d+ · Watt \d+$/);
 
   // a tapped section is shaded in the course; tapping it again clears it
   await sec.getByRole('button', { name: 'km 10–15 im Verlauf zeigen' }).click();
@@ -103,7 +103,7 @@ test('Analysen auf der Aktivität: Anstiege, Abschnitte, Verlauf, Puls mal Leist
   await expect(iv.getByRole('heading', { name: 'Harte Stücke dieser Fahrt' })).toBeVisible();
   await expect(iv).toContainText('ab 90 % deiner FTP, mindestens 3 Minuten');
   expect(SUM).toMatchObject({ same: true, n: 4, mins: 5, zone: 4, pause: 3 });
-  await expect(iv.locator('[data-pieces-summary]')).toHaveText(`4 × 5 Min in Z4, Ø ${SUM.w} W, Pause Ø 3 Min`);
+  await expect(iv.locator('[data-pieces-summary]')).toHaveText(`4 × 5 min in Z4, Ø ${SUM.w} W, Pause Ø 3 min`);
   await expect(iv.getByRole('columnheader')).toHaveText(['Start', 'Dauer', 'Ø W', 'Ø Puls', 'Zone']);
   await expect(iv.locator('tbody tr')).toHaveCount(PIECES.length);
   await expect(iv.locator('tbody tr').first()).toContainText('Min 66');
@@ -165,7 +165,7 @@ test('Analysen auf der Aktivität: Anstiege, Abschnitte, Verlauf, Puls mal Leist
   // TR7b: best values with stars and W/kg
   const best = card('best');
   await expect(best.getByRole('heading', { name: 'Bestwerte' })).toBeVisible();
-  await expect(best.getByRole('rowheader')).toHaveText(['5 s', '1 Min', '5 Min', '20 Min', '60 Min']);
+  await expect(best.getByRole('rowheader')).toHaveText(['5 s', '1 min', '5 min', '20 min', '60 min']);
   await expect(best.getByRole('columnheader')).toHaveText(['Dauer', 'Diese Fahrt', 'Beste 90 Tage', `Beste ${day(-1).slice(0, 4)}`]);
   await expect(best.locator('[data-best="5"] td').first()).toContainText('584 W');
   await expect(best.locator('[data-best="5"] td').first()).toContainText('8.1 W/kg');

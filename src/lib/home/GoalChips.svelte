@@ -2,8 +2,8 @@
   /**
    * UI-Ziele I2 / #17 (Noah 20.10.2026 «freigabe für alles»): «Was häsch vor?» as chips under the greeting.
    * One tap starts the flow: «Heute fahren» the quick start with the suggested bike, «Tour planen» a new trip,
-   * «Velo schrauben» the bike care (what is due first), «Woche planen» the week. While Heute is customised
-   * the chips are a list: switch each on or off, move it with the arrows or drag it (goals.js).
+   * «Velo schrauben» the bike care (what is due first), «Woche planen» the week. The list to switch them
+   * on and off and to move them is GoalsEdit.svelte, in the window «Heute anpassen».
    */
   import { liveQuery } from 'dexie';
   import { Bike, Map as MapIcon, Wrench, CalendarDays, NotebookPen, Hourglass, CircleCheck, TreePine } from '@lucide/svelte';
@@ -14,17 +14,14 @@
   import { countdown } from './heute.js';
   import { openTrip } from '../nav.js';
   import { db } from '../db.js';
-  import { GOALS_KEY, goalsOf, goalsRecord, moveGoal, toggleGoal } from './goals.js';
-  import { sortable } from '../ui/sortable.js';
-  import SortGrip from '../ui/SortGrip.svelte';
-  import SortArrows from '../ui/SortArrows.svelte';
+  import { GOALS_KEY, goalsOf } from './goals.js';
   import { t } from '../i18n.svelte.js';
 
   // next: the next trip (debrief.js nextTrip) for the countdown chip; now: the clock of Heute
   // hideTick: «Heute abhaken» stands right under the chips with every activity, so the chip «Abhaken» would only repeat it (Noah 27.11.2026 «2a»);
   // it is back as soon as the block is taken off Heute
   // hideTrip: «My tour» is on Today and already shows the countdown (Noah 17.11.2026 «1-5a»)
-  let { editing = false, onride = () => {}, ontrip = () => {}, next = null, now = new Date(), hideTrip = false, hideTick = false } = $props();
+  let { onride = () => {}, ontrip = () => {}, next = null, now = new Date(), hideTrip = false, hideTick = false } = $props();
   const ICON = { count: Hourglass, outdoor: TreePine, ride: Bike, tick: CircleCheck, trip: MapIcon, care: Wrench, week: CalendarDays, diary: NotebookPen };
   // the countdown chip: the trip's own name (never through t()) and «In 5 days», «Tomorrow · 22 h to go», «On the way · day 2 of 3»
   // a long trip name ends in «…» on a phone; the title keeps the full name for a tooltip and a screen reader
@@ -45,26 +42,10 @@
   const hh = heute();
   const odLine = $derived(!!hh?.draussenInZeile);
   const shown = $derived(list.filter((g) => g.on && (!g.trip || (cd && !hideTrip)) && (!g.outdoor || (od && !odLine)) && !(g.key === 'tick' && hideTick)));
-  const save = (l) => db.settings.put({ key: GOALS_KEY, value: goalsRecord(l) });
   const run = (g) => (g.key === 'ride' ? onride() : g.key === 'trip' ? ontrip() : null);
 </script>
 
-{#if editing}
-  <section class="ge" aria-labelledby="ge-h" data-goals-edit>
-    <h2 id="ge-h">{t('Chips under the greeting')}</h2>
-    <p class="hint">{t('Switch a chip off or move it with the arrows or by dragging.')}</p>
-    <ul use:sortable={{ onmove: (from, to) => save(moveGoal(list, from, to)) }}>
-      {#each list as g, i (g.key)}
-        {@const I = ICON[g.key]}
-        <li data-sort-id={g.key} data-goal-row={g.key}>
-          <SortGrip name={t(g.label)} onstep={(dir) => save(moveGoal(list, i, i + dir))} />
-          <label><input type="checkbox" role="switch" checked={g.on} onchange={() => save(toggleGoal(list, g.key))} /><I size={16} aria-hidden="true" />{t(g.label)}</label>
-          <SortArrows name={t(g.label)} {i} n={list.length} onstep={(dir) => save(moveGoal(list, i, i + dir))} />
-        </li>
-      {/each}
-    </ul>
-  </section>
-{:else if shown.length}
+{#if shown.length}
   <nav class="gc" aria-label={t('What are you up to?')} data-goals>
     {#each shown as g (g.key)}
       {@const I = ICON[g.key]}
@@ -156,41 +137,5 @@
   }
   .chip:hover {
     border-color: var(--hi);
-  }
-  .ge {
-    margin: 8px 0 0;
-    padding: 12px 14px;
-    border: 1px dashed var(--line);
-    border-radius: 12px;
-    background: var(--paper);
-  }
-  .ge h2 {
-    margin: 0;
-    font: 700 var(--fs-card) / 1.3 var(--font-body);
-  }
-  .hint {
-    margin: 2px 0 8px;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .ge ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ge li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap-m);
-    border-top: 1px solid var(--line);
-  }
-  .ge label {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap);
-    cursor: pointer;
   }
 </style>

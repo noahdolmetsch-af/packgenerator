@@ -89,7 +89,7 @@ test('Ich: Waiting for you on top, App maintenance, More and Help folded', async
   await expect(maint.locator('[data-maint="keys"]')).toBeVisible();
   // «Mehr» and «Hilfe» are folded, one tap opens them
   await expect(page.getByRole('button', { name: new RegExp(T('Try it out')) })).toBeHidden();
-  await page.locator('main summary').filter({ has: page.getByRole('heading', { name: T('More'), exact: true }) }).click();
+  await page.locator('main summary').filter({ has: page.getByRole('heading', { name: T('Try out and tidy up'), exact: true }) }).click();
   await expect(page.getByRole('button', { name: new RegExp(T('Try it out')) })).toBeVisible();
   // «Alles finden 2» (Noah 22.10.2026 «3a», changed on purpose): one row «Hilfe und Funktionen» instead of the help fold
   await expect(page.locator('main summary').filter({ hasText: T('Help|me') })).toHaveCount(0);

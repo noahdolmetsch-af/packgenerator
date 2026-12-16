@@ -55,8 +55,18 @@ A new tile of the wall: `kacheln/<Name>.svelte` with `export const id = 'name'` 
 | `TourKarte.svelte` | the trip card (countdown, boxes, packed bar, steps, the main button) |
 | `JetztKarte.svelte` | «Up now» with «Good to know», «Choose rows» (the rows themselves are made in `Home.svelte`, `allImportant`) |
 | `Kacheln.svelte` | what each tile of the wall shows |
-| `AnpassenLeiste.svelte`, `Ende.svelte` | the bar while customising; the end of Heute (name, switches, stops, all areas, online line) |
+| `Ende.svelte` | the end of Heute (stops, all areas, «Arrange Today», online line); the old customise mode with its bar is gone, its parts live in the window `../HeuteListe.svelte` |
 | `Bausteine.svelte` | draws the blocks of one place; `tests/heute-bausteine.test.js` guards the form |
 
 Rule: no visible change by moving. Before and after a split, the same states of Heute (morning, noon, evening, night, English, no trip, trip
 under way, trip ended, customising, windows, empty device) must have the same elements, styles and positions.
+| `Teile.svelte` | with an own order (setting `homeOrder`, `src/lib/home/order.js`) it draws all blocks and tiles under the greeting in ONE list (Noah «1-5a» 14.12.2026); the places then keep only the fixed blocks (`FIXED_BLOCKS`: warnings and questions of the app, the km line) |
+
+## Own order of Heute («Heute anpassen»)
+
+`HeuteListe.svelte` (link at the end of Heute) changes the order: every block and every tile of the wall is one part (`b:<file name>` / `t:<tile id>`); ▲ ▼, hide, «Order as at the start».
+A **new block** needs a row in `BLOCK_INFO` (`src/lib/home/teile.js`: name and one line, German in `i18n/de`) unless it is fixed (`FIXED_BLOCKS` in `order.js`) or draws a tile (`TILE_BLOCK`); `tests/home-order.test.js` fails otherwise.
+
+
+### Short menu of a part (`TeilMenu.svelte`)
+With an own order a right click or a long press on a part (a block through the wrapper `.pm` in `Teile.svelte`, a tile through `Wall` with `menu`) sets `menuId` in `Home.svelte`; `TeilMenu` opens the one menu of the app (`ui/itemverbs.js`: up, down, top, hide, move) as a sheet (`MoreActions` prop `sheet`) and calls the same `ordMove`/`ordEdge`/`ordHide` as the window. Without an own order a long press on a tile still opens the window.

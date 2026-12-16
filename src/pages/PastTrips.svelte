@@ -19,6 +19,7 @@
    * settings 'pastView'). On a phone each trip is a card with these values. Under the table «In Zahlen»: 10
    * blocks in 4 groups that follow the period and filters (review/InZahlen.svelte).
    */
+  import ListenUmschalter from '../lib/review/ListenUmschalter.svelte';
   import ZeilenMenu from '../lib/touren/ZeilenMenu.svelte';
   import MemoryTripSheet from '../lib/tourenc/MemoryTripSheet.svelte'; // Touren c 67
   import NeulandLine from '../lib/wohl/NeulandLine.svelte'; // Paket P #253 «Neuland im Jahresheft»
@@ -29,7 +30,7 @@
   import { db } from '../lib/db.js';
   import { loadReview } from '../lib/review/load.js';
   import { tripFacts, periodOf, periodStats, searchFacts, matchesArt, ARTS } from '../lib/review/rueckblick.js';
-  import { factStates, factCounts, matchesState, keepPeriod, waitingCount } from '../lib/review/state.js';
+  import { factStates, factCounts, matchesState, keepPeriod, waitingCount, ridesLine } from '../lib/review/state.js';
   import { stateExtraText } from '../lib/tripstatetext.js';
   import TripState from '../lib/ui/TripState.svelte';
   import StateChips from '../lib/ui/StateChips.svelte';
@@ -202,7 +203,7 @@
   <header class="head">
     <div>
       <h1 class="title">{t('Past trips')}</h1>
-      {#if $dataQ}<p class="page-sub">{[(mode === '12m' ? t('{n} in 12 months', { n: inPeriod.length }) : mode === 'year' ? t('{n} in {year}', { n: inPeriod.length, year }) : tn(inPeriod.length, '{n} trip', '{n} trips')), notRated ? t('{n} without a debrief', { n: notRated }) : ''].filter(Boolean).join(' · ')}</p>{/if}
+      {#if $dataQ}<p class="page-sub">{ridesLine({ mode, n: inPeriod.filter((r) => r.kind === 'trip').length, year, missing: notRated, rides: inPeriod.filter((r) => r.kind !== 'trip').length })}</p>{/if}
     </div>
     <span class="hbtns">
       <Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />
@@ -210,6 +211,7 @@
       <Btn icon={History} label={t('Add an old trip')} onclick={() => (memOpen = true)} data-memory-open />
     </span>
   </header>
+  <ListenUmschalter current="tabelle" />
   {#if memOpen}<MemoryTripSheet onclose={() => (memOpen = false)} />{/if}
   <!-- Hinweistexte HT 3a (Noah 14.10.2026): the card «Was hier steht» -->
   <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->
@@ -253,7 +255,7 @@
     <section class="sums" aria-labelledby="sum-h">
       <h2 id="sum-h" class="sr">{t('In this period')}</h2>
       <ul class="rv-box rv-tiles tiles" aria-label={t('Sum of the rows shown')}>
-        <li class="rv-tile"><b class="num">{num(rows.length)}</b><small>{tn(rows.length, 'trip|unit', 'trips|unit')}</small></li>
+        <li class="rv-tile"><b class="num">{num(rows.length)}</b><small>{rows.some((r) => r.kind !== 'trip') ? t('trips and rides|unit') : tn(rows.length, 'trip|unit', 'trips|unit')}</small></li>
         <li class="rv-tile"><b class="num">{n0(sums.km)}</b><small>km</small></li>
         <li class="rv-tile"><b class="num">{n0(sums.gainM)}</b><small>{t('Climbing|hm')}</small></li>
         <li class="rv-tile"><b class="num">{num(sums.wet)}</b><small>{t('with rain')}</small></li>
@@ -622,7 +624,8 @@
   }
   .wx.wet,
   .wx.wet :global(svg) {
-    color: var(--l3);
+    /* a touch darker than the level colour: the small text reached 4.1 : 1, now above 4.5 : 1 (Testrunde 14.12.2026) */
+    color: color-mix(in srgb, var(--l3) 82%, var(--ink));
   }
   .bk {
     white-space: nowrap;

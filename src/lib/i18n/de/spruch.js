@@ -21,7 +21,7 @@ export default {
   'Lowest temperature today at your home place: {t}°.': 'Tiefstwert heute an deinem Wohnort: {t}°.',
   'Active zone minutes this week: {n} of {goal}.': 'Aktivzonenminuten diese Woche: {n} von {goal}.',
   'Active zone minutes since Monday: {n} of {goal}.': 'Aktivzonenminuten seit Montag: {n} von {goal}.',
-  'Sleep last night {min} min, your normal {normal} min.': 'Schlaf letzte Nacht {min} Min., dein Normal {normal} Min.',
+  'Sleep last night {min} min, your normal {normal} min.': 'Schlaf letzte Nacht {min} min, dein Normal {normal} min.',
   'Resting pulse {v}, your normal {normal}.': 'Ruhepuls {v}, dein Normal {normal}.',
   'Your next trip starts in {n} days, packed {p} %.': 'Deine nächste Tour startet in {n} Tagen, gepackt {p} %.',
   'Your next trip starts tomorrow.': 'Deine nächste Tour startet morgen.',

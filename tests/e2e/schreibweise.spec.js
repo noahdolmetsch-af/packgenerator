@@ -25,16 +25,16 @@ test.describe('Schreibweise', () => {
     await field.blur();
     const hint = page.locator('[data-spell]');
     await expect(hint).toBeVisible();
-    await expect(page.locator('[data-spell-text]')).toHaveText('Warum hast du letzte nacht weniger als 5 Std. geschlafen?');
+    await expect(page.locator('[data-spell-text]')).toHaveText('Warum hast du letzte nacht weniger als 5 h geschlafen?');
     // the saved text is still the typed one
     await expect(field).toHaveValue('warum hast du letzte nacht weniger als 5h geschlafen?');
     await page.screenshot({ path: `/tmp/claude-0/sn-shots/spell-${info.project.name === 'phone' ? 390 : 1440}.png`, fullPage: false }).catch(() => {});
     await page.locator('[data-spell-take]').click();
-    await expect(field).toHaveValue('Warum hast du letzte nacht weniger als 5 Std. geschlafen?');
+    await expect(field).toHaveValue('Warum hast du letzte nacht weniger als 5 h geschlafen?');
     await expect(hint).toHaveCount(0);
     // the new text is kept after a reload, and no hint comes up on its own
     await page.reload();
-    await expect(page.locator('[data-rule-text="schlaf"]')).toHaveValue('Warum hast du letzte nacht weniger als 5 Std. geschlafen?');
+    await expect(page.locator('[data-rule-text="schlaf"]')).toHaveValue('Warum hast du letzte nacht weniger als 5 h geschlafen?');
     await expect(page.locator('[data-spell]')).toHaveCount(0);
   });
 

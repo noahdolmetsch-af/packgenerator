@@ -45,7 +45,7 @@ test('Deine Fahrten: compact rows, switch, bar, the newest five', async ({ page,
   const first = rows.first();
   const name = (await first.locator('.rv-t').innerText()).trim();
   await expect(first.locator('.rtime')).toContainText(T('guess {time} h').split(' ')[0]);
-  await expect(first.locator('.rbar[role="img"]')).toHaveAttribute('aria-label', /Min\. (schneller|langsamer) als geschätzt/);
+  await expect(first.locator('.rbar[role="img"]')).toHaveAttribute('aria-label', /min (schneller|langsamer) als geschätzt/);
   // 2a: the surface chip beside the title
   await expect(first.locator('.rtop select')).toBeVisible();
 

@@ -10,6 +10,8 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // Parts of Heute (Noah «1-5a» 14.12.2026): a right click or a long press on a part opens up, down, to the very top, hide and the window «Arrange Today»
+  { name: 'Parts of Heute', file: 'src/lib/home/heute/TeilMenu.svelte', marker: 'itemActions', verbs: ['move', 'up', 'down', 'top', 'hide'] },
   // Race planning (Noah «2a» 10.12.2026): every point of the planning can be hidden for this race; nothing is deleted, «Hidden» brings it back
   { name: 'Points of the race planning', file: 'src/lib/race/Planung.svelte', marker: 'ItemMenu', verbs: ['hide'] },
   // Heute › «Swim or sauna today?» (Heute): the words of the tile; the same tile in Aktiv and Meditation comes with the next places
@@ -19,11 +21,17 @@ export const ITEM_PLACES = [
   { name: 'Own words of the suggestion in Meditation', file: 'src/pages/flow/MedMore.svelte', marker: 'OwnWords', verbs: [] },
   // Favoriten (Noah «1-5a» 06.12.2026): one list; every row has the one menu, the page holds the list
   { name: 'Favourites list (rows with the menu)', file: 'src/lib/quick/FavList.svelte', marker: 'ItemMenu', verbs: ['rename', 'move', 'remove'] },
+  { name: 'Favourites: starred places (read only)', file: 'src/lib/quick/FavOrte.svelte', marker: 'ItemMenu', verbs: ['remove'] },
+  { name: 'Favourites: starred pieces of gear (Favourite pieces)', file: 'src/lib/quick/FavTeile.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   { name: 'Favourites (the page)', file: 'src/pages/Quick.svelte', marker: 'FavList', verbs: [] },
+  // Meditation › Sitzungen (Noah «1-4a» 13.12.2026): every row of the log has the menu (Change opens the note, Delete is gone at once with Undo)
+  { name: 'Sessions in the log of the meditation', file: 'src/pages/flow/MedLog.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Hören (Noah 05.12.2026): every episode row has its own ⋯ (save, heard, do not show again; each can be taken back, with Undo); the page holds the list
   { name: 'Episode row with its menu (Hören)', file: 'src/lib/hoeren/EpisodeRow.svelte', marker: 'MoreActions', verbs: [] },
   { name: 'Podcast episodes (the page Hören)', file: 'src/pages/Hoeren.svelte', marker: 'EpisodeRow', verbs: [] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
+  // Wi gaht's (Noah «2a» 13.12.2026): «Bearbeiten» on the page of a round; every question has the menu, the arrows sort them
+  { name: 'Questions on the page of a round (Wi gaht\'s)', file: 'src/lib/abfragen/RoundQuestions.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide', 'remove'] },
 ];
 
 /** A file that draws a list and deletes things (the things a person made): it needs the menu. */

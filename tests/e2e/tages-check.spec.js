@@ -23,6 +23,17 @@ import { put, addDays } from './aktiv-fixture.js';
 import { flowSeeded, putWall, wallRow } from './wall-fixture.js';
 import { saveRound, openRound, toQuestion, toLastStep } from './runde-fixture.js';
 
+// the settings of the questions sit behind one line «Einstellungen der Fragen» on the phone (Noah «3a» 14.12.2026); a person taps it first, the choice stays
+async function openSettings(page) {
+  await expect(page.locator('[data-ab-where]')).toBeVisible();
+  // the stored choice of the lines loads a moment after the page; tap again until the settings show
+  await expect(async () => {
+    const line = page.locator('[data-card-line="ab:einstellungen"]');
+    if (await line.count()) await line.click();
+    await expect(page.locator('[data-rounds]')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 const T = (en, vars) => {
   const s = DE[en] ?? en.replace(/\|[a-z]+$/, '');
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : s;
@@ -303,6 +314,7 @@ test('«Feste Runden» (was «Deine 15 Fragen»): a switch and the two times on 
   await put(page, { settings: [abConfig()] });
   await page.goto('./#/me/abfragen');
   await ready(page);
+  await openSettings(page);
   const sec = page.locator('[data-rounds]');
   await expect(sec.getByRole('heading', { name: T('Fixed rounds') })).toBeVisible();
   await expect(sec).toContainText(T('a suggestion, can be switched off'));
@@ -397,7 +409,7 @@ test('the Sunday question (was question 15): «Näher an deiner Vision?» in the
   await expect(page.locator('[data-q="visionen.vision"]')).toHaveCount(0);
 });
 
-test('no tip about the long press on Today; a long press shows the sizes of the tile', async ({ page, context }, info) => {
+test('no tip about the long press on Today; a long press opens «Arrange Today», where the tile has its sizes', async ({ page, context }, info) => {
   const errors = await open(page, context, '07:52');
   const hint = page.locator('[data-hint="longpress"]');
   // «Heute neu» A 5b (Noah 20.10.2026, changed on purpose): no hints on Today any more: neither «Connect Strava»
@@ -406,7 +418,7 @@ test('no tip about the long press on Today; a long press shows the sizes of the 
   await expect(page.locator('[data-section="strava-connect"]')).toHaveCount(0);
   await expect(hint).toHaveCount(0);
 
-  // a long press (finger on a phone, mouse on a computer) on «Deine Balance»: its sizes at once
+  // a long press (finger on a phone, mouse on a computer) on «Deine Balance» opens the window «Arrange Today» (Noah 14.12.2026 «1-5a»)
   const tile = page.locator('.wall [data-tile="balance"]');
   await tile.scrollIntoViewIfNeeded();
   const b = await tile.boundingBox();
@@ -414,20 +426,20 @@ test('no tip about the long press on Today; a long press shows the sizes of the 
   await tile.dispatchEvent('pointerdown', ev);
   await page.waitForTimeout(700);
   await tile.dispatchEvent('pointerup', ev);
-  await expect(page.getByRole('region', { name: T('Customise the start page') })).toBeVisible();
-  const tools = page.locator('[data-tools="balance"]');
-  await expect(tools).toBeVisible();
-  await tools.getByRole('button', { name: T('Whole row|tile') }).click();
+  const dlg = page.locator('dialog[data-heute-liste]');
+  await expect(dlg).toBeVisible();
+  await dlg.locator('[data-hl-row="t:balance"] .name').click();
+  await dlg.locator('[data-hl-row="t:balance"] [data-hl-size="long"]').click();
   await expect(tile).toHaveAttribute('data-size', 'long');
-  // a short tap is still a tap: no customising
-  await page.getByRole('button', { name: T('Done|customise') }).click();
-  await expect(page.locator('[data-tools]')).toHaveCount(0);
+  // a short tap is still a tap: no window
+  await dlg.getByRole('button', { name: T('Done') }).click();
+  await expect(dlg).toHaveCount(0);
   // v0.155.0: the round tile left the wall (it is in the day card); «This week» takes the short tap
   const mc = page.locator('.wall [data-tile="week"]');
   const m = await mc.boundingBox();
   await mc.dispatchEvent('pointerdown', { ...ev, clientX: m.x + 20, clientY: m.y + 20 });
   await mc.dispatchEvent('pointerup', { ...ev, clientX: m.x + 20, clientY: m.y + 20 });
   await page.waitForTimeout(700);
-  await expect(page.getByRole('region', { name: T('Customise the start page') })).toHaveCount(0);
+  await expect(page.locator('dialog[data-heute-liste]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

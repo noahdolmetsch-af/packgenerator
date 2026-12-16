@@ -81,7 +81,7 @@ test('Mein Trainingsplan: goal, the week in numbers, bars against the plan line,
   await expect(pg.locator('[data-mp-sources]')).toContainText(T('Weekly plan'));
   await expect(pg.locator('[data-mp-kw]')).toContainText('41');
   await expect(pg.locator('[data-mp-hours]')).toContainText(/\d+ h( \d\d)?|\d+ min/);
-  await expect(pg.locator('[data-mp-units]')).toContainText(/\d+ von \d+/);
+  await expect(pg.locator('[data-mp-kpis] li:has([data-mp-units])')).toContainText(/\d+\s*von \d+ geplanten Einheiten/); // the number stands big, the rest small: «2» + «von 15 geplanten Einheiten erledigt»
   await expect(pg.locator('[data-chart="meinplan"] [data-plot]')).toHaveAttribute('data-n', '8');
   const rowsN = await pg.locator('[data-mp-week] [data-mp-row]').count();
   expect(rowsN).toBeGreaterThan(3);

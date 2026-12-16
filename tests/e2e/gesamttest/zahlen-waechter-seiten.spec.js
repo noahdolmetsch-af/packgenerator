@@ -71,19 +71,19 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   const read = {};
   await page.goto('./#/flow');
   await settle(page);
-  read.kopf = await textOf(page, '[data-week-glance] .wgl', /\d+ von \d+ Einheiten/);
+  read.kopf = await textOf(page, '[data-week-glance] .wgl', /\d+ von \d+ geplanten Einheiten|\d+ Einheiten? erledigt/);
   await page.goto('./#/week');
   await settle(page);
-  read.woche = await textOf(page, '[data-week-units]', /Einheiten erledigt/);
+  read.woche = await textOf(page, '[data-week-units]', /Einheiten? erledigt/);
   await page.goto('./#/flow/training');
   await settle(page);
-  read.trainingAlles = await textOf(page, 'main', /Abgehakt \d+ von \d+ Einheiten/);
+  read.trainingAlles = await textOf(page, 'main', /\d+ von \d+ geplanten Einheiten/);
   await page.goto('./#/flow/wochenplan');
   await settle(page);
   read.wochenplan = await textOf(page, 'main', /Plan: \d+ (?:h|min)(?: \d\d)? von/);
   await page.goto('./#/flow/ziele');
   await settle(page);
-  read.ziele = await textOf(page, 'main', /Einheiten des Plans abgehakt/);
+  read.ziele = await textOf(page, 'main', /\d+ von \d+ geplanten Einheiten/);
   await page.goto('./#/auswerten/woche');
   await settle(page);
   await expect(page.locator('[data-woche-report] .kpis li b.num').first()).toBeVisible();
@@ -94,19 +94,26 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
     const r = String(txt).match(re);
     return r ? r[i] : null;
   };
-  const kopfDone = Number(m(read.kopf, /(\d+) von \d+ Einheiten/) ?? NaN);
-  const wocheDone = Number(m(read.woche, /(\d+) von \d+ Einheiten erledigt/) ?? NaN);
-  const wocheMins = minsOf(m(read.woche, /erledigt · (\d+ h(?: \d+)?)/));
+  // «x von y geplanten Einheiten + n weitere» (Noah «a» 14.12.2026): erledigt ist x plus die weiteren; ohne Plan «n Einheiten erledigt»
+  const doneOf = (txt) => {
+    const share = String(txt).match(/(\d+) von \d+ geplanten Einheiten(?: erledigt)?(?: \+ (\d+) weitere)?/);
+    if (share) return Number(share[1]) + Number(share[2] ?? 0);
+    const plain = String(txt).match(/(\d+) Einheiten? erledigt/);
+    return plain ? Number(plain[1]) : NaN;
+  };
+  const kopfDone = doneOf(read.kopf);
+  const wocheDone = doneOf(read.woche);
+  const wocheMins = minsOf(m(read.woche, /(?:erledigt|weitere) · (\d+ h(?: \d+)?)/));
   const wochePlanMins = minsOf(m(read.woche, /\(Plan: ([^)]+)\)/));
   const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+ h(?: \d\d)?|\d+ min)/));
   const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+ h(?: \d\d)?|\d+ min)/));
   const trErledigt = minsOf(m(read.trainingAlles, /Erledigt (\d+ h(?: \d\d)?|\d+ min)/));
-  const trAbgehakt = [Number(m(read.trainingAlles, /Abgehakt (\d+) von \d+ Einheiten/) ?? NaN), Number(m(read.trainingAlles, /Abgehakt \d+ von (\d+) Einheiten/) ?? NaN)];
+  const trAbgehakt = [Number(m(read.trainingAlles, /(\d+) von \d+ geplanten Einheiten/) ?? NaN), Number(m(read.trainingAlles, /\d+ von (\d+) geplanten Einheiten/) ?? NaN)];
   const trFehlt = minsOf(m(read.trainingAlles, /Dir fehlen noch (\d+ h(?: \d\d)?|\d+ min)/));
   const wpPlan = minsOf(m(read.wochenplan, /Plan: (\d+ h(?: \d\d)?|\d+ min) von/));
   const wpZiel = minsOf(m(read.wochenplan, /Plan: .+? von (\d+ h(?: \d\d)?|\d+ min)/));
   const zlFehlt = minsOf(m(read.ziele, /Noch (\d+ h(?: \d\d)?|\d+ min) bis Sonntag/));
-  const zlAbgehakt = [Number(m(read.ziele, /(\d+) von \d+ Einheiten des Plans abgehakt/) ?? NaN), Number(m(read.ziele, /\d+ von (\d+) Einheiten des Plans abgehakt/) ?? NaN)];
+  const zlAbgehakt = [Number(m(read.ziele, /(\d+) von \d+ geplanten Einheiten/) ?? NaN), Number(m(read.ziele, /\d+ von (\d+) geplanten Einheiten/) ?? NaN)];
   const [auH, auU] = read.auswerten.split(' | ');
   const auMins = minsOf(auH);
   const auUnits = Number(auU);
@@ -132,8 +139,35 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   same('geplant-wochenplan', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Wochenplan «Plan: … von …»': wpPlan });
   same('geplant-woche', 'Geplante Stunden dieser Woche', { 'Training «Geplant»': trGeplant, 'Woche (#/week) «Plan:»': wochePlanMins });
   same('ziel-wochenplan', 'Ziel der Woche (Stunden)', { 'Training «Ziel»': trZiel, 'Wochenplan «… von 15 h»': wpZiel });
-  // Einheiten des Plans zum Abhaken: Training «Abgehakt a von b» gegen Ziele «a von b Einheiten des Plans abgehakt»
-  same('plan-einheiten-ziele', 'Einheiten des Plans (abgehakt, im Plan)', { 'Training «Abgehakt a von b»': trAbgehakt.join(' von '), 'Ziele «a von b … des Plans»': zlAbgehakt.join(' von ') });
+  // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): Training und Ziele sagen dasselbe wie Woche und Kopf
+  same('plan-einheiten-ziele', 'Einheiten des Plans (abgehakt, im Plan)', { 'Training «a von b geplanten Einheiten»': trAbgehakt.join(' von '), 'Ziele «a von b geplanten Einheiten»': zlAbgehakt.join(' von ') });
+  expect(errors).toEqual([]);
+});
+
+/**
+ * «Letzte Woche: 9 von 1 Einheiten» (Zahlen-Abgleich 13.12.2026, Noah «a» 14.12.2026): die Zeile sagt «x von y geplanten Einheiten» und nennt, was darüber
+ * hinaus gemacht wurde, dahinter («+ n weitere»). Nie mehr erledigt als geplant. Von Hand gezählt: vier Aufzeichnungen der Uhr in der Woche davor (Mo bis Do),
+ * dazu eine TrainingPeaks-Einheit vom Samstag ohne Aufzeichnung = geplant 1, erledigt 4 → «1 von 1 geplanten Einheiten + 3 weitere».
+ */
+test('Zahlen-Waechter: Letzte Woche sagt x von y geplanten Einheiten, nie mehr erledigt als geplant', async ({ page, context }, info) => {
+  test.setTimeout(240_000);
+  const errors = await start(page, context, info);
+  const today = day();
+  const prev = addDays(mondayOf(today), -7);
+  await flowSeeded(page);
+  const runs = [0, 1, 2, 3].map((i) => strava(`lw_${i}`, addDays(prev, i), 'run', 'Run', 8, 2700));
+  await put(page, { activities: runs, settings: [{ key: 'training.plan', value: { sessions: [tp('zw-tp-lw', addDays(prev, 5), 90, `${P}Ausdauer`)] } }] });
+  await putWall(page);
+  await page.goto('./#/week');
+  await settle(page);
+  const line = await textOf(page, '[data-review]', /Letzte Woche:/);
+  const m = line.match(/(\d+) von (\d+) geplanten Einheiten(?: \+ (\d+) weitere)?/);
+  const got = { erledigtImPlan: Number(m?.[1] ?? NaN), geplant: Number(m?.[2] ?? NaN), weitere: Number(m?.[3] ?? 0) };
+  info.annotations.push({ type: 'gelesen', description: JSON.stringify({ line, ...got }) });
+  same('letzte-woche-im-plan', 'Letzte Woche: erledigte Einheiten des Plans', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.erledigtImPlan });
+  same('letzte-woche-geplant', 'Letzte Woche: geplante Einheiten', { 'von Hand gezählt': 1, 'Woche «Letzte Woche»': got.geplant });
+  same('letzte-woche-weitere', 'Letzte Woche: Einheiten ohne Plan («+ n weitere»)', { 'von Hand gezählt': 3, 'Woche «Letzte Woche»': got.weitere });
+  expect(got.erledigtImPlan, 'nie mehr erledigt als geplant').toBeLessThanOrEqual(got.geplant);
   expect(errors).toEqual([]);
 });
 
@@ -154,11 +188,11 @@ async function readTours(page) {
   const review = await main('./#/review', /Abgeschlossen\s*·?\s*\d+[\s\S]*Bewertet\s*·?\s*\d+/);
   out['Rückblick «Abgeschlossen»'] = num(review, /Abgeschlossen\s*·?\s*(\d+)/);
   out['Rückblick «Bewertet»'] = num(review, /Bewertet\s*·?\s*(\d+)/);
-  const past = await main('./#/pack/past', /\d+ in 12 Monaten/);
+  const past = await main('./#/pack/past', /in 12 Monaten/);
   out['Vergangene Touren «ohne Rückblick»'] = num(past, /(\d+) ohne Rückblick/);
   const log = await main('./#/debrief/logbook', /\d+ Einträge?/);
   out['Tourenbuch «Bewertet»'] = num(log, /Bewertet\s*·?\s*(\d+)/);
-  out['Tourenbuch «Rückblicke fehlen»'] = num(log, /(\d+) Rückblicke? fehl/);
+  out['Tourenbuch «Rückblicke fehlen»'] = num(log, /(\d+) ohne Rückblick/);
   return { out, trips, review, past, log };
 }
 
@@ -236,6 +270,10 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   await settle(page);
   read.hfv = await textOf(page, '[data-value="hrv"]', /von 100 Tagen/);
   read.schlaf = await textOf(page, '[data-value="sleep"]', /\d/);
+  read.ruhe = await textOf(page, '[data-value="rhr"]', /Übliche Spanne: \d+ bis \d+/); // «Übliche Spanne» seit Noah «a» 14.12.2026 (WORD in auswerten/normal.js)
+  await page.goto('./#/auswerten/fragen');
+  await settle(page);
+  read.frage = await textOf(page, '[data-frage="koerper"] [data-frage-antwort]', /\(\d+ bis \d+/);
   const n = (txt, re) => Number(txt.match(re)?.[1] ?? NaN);
   const hm = (txt) => minsOf(txt.match(/(\d+) h (\d+)/)?.[0]);
   const heute = {
@@ -246,9 +284,9 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   };
   const ausw = {
     anteil: n(read.hfv, /(\d+) von 100 Tagen waren tiefer/),
-    von: n(read.hfv, /Üblich: (\d+) bis/),
-    bis: n(read.hfv, /Üblich: \d+ bis (\d+)/),
-    vier: n(read.hfv, /Letzte 4 Wochen: (\d+)/),
+    von: n(read.hfv, /Übliche Spanne: (\d+) bis/),
+    bis: n(read.hfv, /Übliche Spanne: \d+ bis (\d+)/),
+    vier: n(read.hfv, /Schnitt der letzten 4 Wochen: (\d+)/),
     schlafMin: hm(read.schlaf.replace(/^Schlaf\s*/, '')),
   };
   // Von Hand gezählt (erfunden): die letzten 365 Tage liegen alle unter 105 ms (365 von 365, nie mehr als 99 gesagt), die 65 älteren Tage zu 40 % darunter;
@@ -256,9 +294,12 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
   expect(heute.anteil).toBe(99);
   same('hfv-anteil', 'HFV heute: an wie vielen von 100 Tagen war sie tiefer', { 'Auswerten › Heute «n von 100 Tagen waren tiefer»': ausw.anteil, 'Heute «höher als an n von 100 Tagen»': heute.anteil });
   // «üblich» heisst überall die Mitte der letzten 12 Monate (namen.md Nr. 70); von Hand gezählt: 60 + ((i * 37) % 31), die letzten 28 Tage plus 12, für i = 1..365 hat die Mitte 76 (die 4 Wochen allein 87: ein zu kurzes Fenster fiele auf).
-  // «Letzte 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
+  // «Schnitt der letzten 4 Wochen» in Auswerten ist eine eigene, benannte Zahl und wird hier nicht mit «üblich» gleichgesetzt.
   same('ueblich-heute-gestern', 'HFV «üblich» in der Körper-Karte gegen die Gestern-Karte (gleiche Heute-Seite)', { 'von Hand (Mitte der 12 Monate)': 76, 'Körper-Karte «üblich»': heute.ueblich, 'Gestern-Karte «üblich»': heute.ueblichGestern });
   same('ueblich-im-bereich', 'HFV «üblich» (Heute) liegt im «Üblich: a bis b» (Auswerten)', { 'liegt drin': true, 'Heute «üblich» im Bereich von Auswerten': heute.ueblich >= ausw.von && heute.ueblich <= ausw.bis });
+  // «üblich» beim Ruhepuls (Noah «4a» 13.12.2026): «Deine Fragen» nennt dieselbe mittlere Hälfte der 12 Monate wie «Stand». Von Hand: 50 + (i % 5) für i = 1..365 → 51 bis 53.
+  const band = (txt, re) => (txt.match(re) ?? []).slice(1, 3).map(Number).join('–');
+  same('ueblich-fragen-ruhepuls', 'Ruhepuls «üblich»: Bereich auf Stand und in «Deine Fragen»', { 'von Hand (mittlere Hälfte der 12 Monate)': '51–53', 'Auswerten › Stand «Üblich: a bis b»': band(read.ruhe, /Übliche Spanne: (\d+) bis (\d+)/), 'Auswerten › Fragen «(a bis b …)»': band(read.frage, /\((\d+) bis (\d+)/) });
   same('schlaf-minuten', 'Schlaf letzte Nacht (Minuten, 7 h 01 = 421)', { 'Rohdaten (von Hand)': 421, 'Auswerten › Heute': ausw.schlafMin, 'Heute «Dein Körper»': heute.schlafMin });
   expect(errors).toEqual([]);
 });

@@ -2,7 +2,7 @@
 export default {
   'No end': 'Ohne Ende',
   'no end': 'ohne Ende',
-  'no end, every {n} min': 'ohne Ende, alle {n} Min',
+  'no end, every {n} min': 'ohne Ende, alle {n} min',
   'Runs until you tap «End». The app counts the time.': 'Läuft, bis du «Beenden» tippst. Die App zählt die Zeit mit.',
   'Gong every': 'Gong alle',
   'Gong at the start': 'Gong am Start',
@@ -15,7 +15,7 @@ export default {
   'Now · no end': 'Jetzt · ohne Ende',
   'only at the end': 'nur am Ende',
   'only at the start': 'nur am Start',
-  'No end · gong every {n} min': 'Ohne Ende · Gong alle {n} Min',
+  'No end · gong every {n} min': 'Ohne Ende · Gong alle {n} min',
   'Still running?': 'Läuft noch?',
   'The app was not open since {time}. Is the session still running?': 'Die App war seit {time} nicht offen. Läuft die Sitzung noch?',
   'Yes, keep going': 'Ja, weiter',
