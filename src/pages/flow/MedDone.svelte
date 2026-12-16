@@ -197,7 +197,7 @@
             <p class="cap" id="ba-l">{t('Mood: before and after')}</p>
             <div class="bar" role="group" aria-labelledby="ba-l">
               <span class="bef" data-mood-before-shown><small>{t('before|mood')}</small><b>{moodLabel(sess.moodBefore)}</b></span>
-              <ArrowRight size={18} aria-hidden="true" class="arr" />
+              <ArrowRight size={16} aria-hidden="true" class="arr" />
               <span class="aft">
                 <small>{t('after|mood')}</small>
                 <span class="chips">
