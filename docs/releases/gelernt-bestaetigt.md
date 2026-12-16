@@ -1,6 +1,6 @@
 # Learnings: was noch nicht bestätigt ist
 
-PR #(folgt) · 16.12.2026 · Auftrag: Noah «2b» auf den Entwurf «Auswerten Soll-Ist» (Nr. 24 «Gelernt»), gebaut im Thread «Bereich Auswerten verbessern». Online erst auf Noahs Wort.
+PR #2424 · 16.12.2026 · Auftrag: Noah «2b» auf den Entwurf «Auswerten Soll-Ist» (Nr. 24 «Gelernt»), gebaut im Thread «Bereich Auswerten verbessern». Online erst auf Noahs Wort.
 
 ## Was ist neu
 - Fahrten › Learnings (`#/debrief/learnings`): Die Zeile über der Suche nennt, wie viele Learnings bestätigt sind («… · 3 bestätigt»). Ein Learning, das kein späterer Rückblick wieder gefunden hat, sagt in seiner grauen Zeile «noch nicht bestätigt».
