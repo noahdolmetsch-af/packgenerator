@@ -1,6 +1,6 @@
 # Wöchentlich: Sonntags-Erinnerung zum Planen der nächsten Woche (Teil 2c)
 
-PR #<Nummer> · 16.12.2026 · Auftrag: Noah «1-5a» 13.12.2026 (Teil 2c), «ja» 16.12.2026; Thread «Trainingswoche jede Woche leicht anpassen»
+PR #2430 · 16.12.2026 · Auftrag: Noah «1-5a» 13.12.2026 (Teil 2c), «ja» 16.12.2026; Thread «Trainingswoche jede Woche leicht anpassen»
 
 ## Was ist neu
 - Ich › Erinnerungen aufs Handy, Karte «Täglich»: neuer Schalter «Wöchentlich». Jeden Sonntag zu der Zeit, die du wählst (am Anfang 18:00), eine Nachricht «Nächste Woche planen» mit Weg zu Woche planen. Aus am Anfang, wie alle Schalter der Karte.
