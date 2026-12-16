@@ -5,6 +5,8 @@ import * as R from '../src/lib/race/race.js';
 import * as O from '../src/lib/race/outside.js';
 import * as F from '../src/lib/race/files.js';
 import * as M from '../src/lib/race/more.js';
+import * as S from '../src/lib/race/strategy.js';
+import { sampleStored } from '../src/lib/race/sample.js';
 
 // a straight fictional line, 0.9 km per point east, three sectors of 30 km, a climb in the middle
 const sector = (from, n, ele0, up) => Array.from({ length: n }, (_, i) => ({ lat: 47, lon: 8 + (from + i) * 0.0118, ele: ele0 + (up * i) / (n - 1) }));
@@ -32,6 +34,14 @@ describe('the race route from sectors (learning: 11 files) and own stops', () =>
   it('counts a jump between files instead of hiding it', () => {
     const far = [files[0], { name: 'weit weg', points: sector(200, 5, 400, 0) }];
     expect(F.joinSectors(far).gaps.length).toBe(1);
+  });
+  it('files with the same name are all read, not the first one again (Noah 15.12.2026)', async () => {
+    const gpx = (lat) => `<gpx><trk><trkseg>${Array.from({ length: 20 }, (_, i) => `<trkpt lat="${lat + i * 0.002}" lon="8"><ele>400</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
+    const file = (name, text) => ({ name, text: async () => text });
+    const { route } = await F.readSectorFiles([file('route.gpx', gpx(46)), file('route.gpx', gpx(47)), file('route.gpx', gpx(48))]);
+    expect(route.sectors.length).toBe(3);
+    expect(new Set([route.start.lat, route.end.lat]).size).toBe(2);
+    expect(route.end.lat).toBeGreaterThan(48);
   });
   it('natural order: 2 before 10', () => {
     expect(F.naturalSort(['S-10.gpx', 'S-2.gpx', 'S-1.gpx'])).toEqual(['S-1.gpx', 'S-2.gpx', 'S-10.gpx']);
@@ -392,5 +402,47 @@ describe('one source for start and days (Noah 14.12.2026 «1-5a»)', () => {
     expect(R.promoteDays({ targetDays: 0 })).toEqual({ days: null });
     expect(R.promoteDays({ way: 'tent' })).toBe(null);
     expect(R.promoteDays(undefined)).toBe(null);
+  });
+});
+
+describe('the plan towards the goal in days (Noah 14.12.2026 «1-5a», 3a)', () => {
+  const stored0 = sampleStored('2026-10-19');
+  const base = { km: stored0.route.km, profile: stored0.route.profile, pois: stored0.pois, start: stored0.start };
+  const natural = S.planFor({ ...base, stored: stored0 }).sim.days.length;
+  it('without a goal nothing changes', () => {
+    const p = S.planFor({ ...base, stored: stored0 });
+    expect(p.fit).toBe(null);
+    expect(p.as.maxRideH.src).toBe('standard');
+    expect(p.sims).toHaveLength(3);
+  });
+  it('a goal that the plan already reaches leaves the assumptions as they are', () => {
+    const p = S.planFor({ ...base, stored: stored0, goalDays: natural + 3 });
+    expect(p.fit).toMatchObject({ reached: true, raised: false, days: natural });
+    expect(p.as.maxRideH.src).toBe('standard');
+    expect(S.goalNote(p.fit)).toBe(null);
+  });
+  it('a shorter goal raises the riding hours a day in half hours until it fits, and says so', () => {
+    const p = S.planFor({ ...base, stored: stored0, goalDays: natural - 1 });
+    expect(p.fit.reached).toBe(true);
+    expect(p.fit.raised).toBe(true);
+    expect(p.fit.days).toBeLessThanOrEqual(natural - 1);
+    expect(p.sim.days.length).toBe(p.fit.days);
+    expect(p.as.maxRideH).toMatchObject({ src: 'goal', value: p.fit.maxH });
+    expect(p.fit.maxH).toBeGreaterThan(p.fit.baseH);
+    expect((p.fit.maxH - p.fit.baseH) % 0.5).toBe(0);
+    expect(S.goalNote(p.fit).args).toMatchObject({ goal: natural - 1, h: p.fit.maxH });
+  });
+  it('a goal that cannot be reached keeps the plain assumptions and shows the gap', () => {
+    const p = S.planFor({ ...base, stored: stored0, goalDays: 2 });
+    expect(p.fit.reached).toBe(false);
+    expect(p.as.maxRideH.src).toBe('standard');
+    expect(p.fit.floor).toBeGreaterThan(2);
+    expect(S.goalNote(p.fit)).toMatchObject({ warn: true, args: { goal: 2, days: natural } });
+  });
+  it('hours you set yourself are never changed', () => {
+    const own = { ...stored0, assume: { ...(stored0.assume ?? {}), maxRideH: 11 } };
+    const p = S.planFor({ ...base, stored: own, goalDays: natural - 1 });
+    expect(p.fit).toMatchObject({ reached: false, raised: false });
+    expect(p.as.maxRideH).toMatchObject({ src: 'yours', value: 11 });
   });
 });

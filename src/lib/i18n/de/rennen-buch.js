@@ -87,6 +87,8 @@ export default {
   'Where the times come from|buch': 'Woher die Zeiten kommen',
   'The times come from the plan of the race, «Strategy» ({way}): start {start}, {kmh} km/h on the flat, {mh} m of climb per hour, breaks {pause} %. Nothing is calculated here on its own.|buch': 'Die Zeiten kommen aus dem Plan des Rennens, Reiter «Strategie» ({way}): Start {start}, flach {kmh} km/h, bergauf {mh} Hm pro Stunde, Pausen {pause} %. Hier wird nichts mehr für sich gerechnet.',
   'The race has no plan yet (the route is missing). A plain estimate with the values of «Strategy»: start {start}, {kmh} km/h on the flat, {mh} m of climb per hour, breaks {pause} %.|buch': 'Das Rennen hat noch keinen Plan (die Strecke fehlt). Eine einfache Schätzung mit den Werten der «Strategie»: Start {start}, flach {kmh} km/h, bergauf {mh} Hm pro Stunde, Pausen {pause} %.',
+  'The book is {a} km long, the route of the race {b} km. Load the same route under «Prepare»; then everything fits.|buch': 'Das Buch ist {a} km lang, die Strecke im Rennen {b} km. Lade dieselbe Strecke unter «Vorbereiten», dann passt alles zusammen.',
+  'Prepare ›|buch': 'Vorbereiten ›',
   'The book is {a} km long, the route of the race {b} km. The times are converted; it is better to have the same route in both.|buch': 'Das Buch ist {a} km lang, die Strecke im Rennen {b} km. Die Zeiten sind umgerechnet; besser ist dieselbe Strecke in beiden.',
   'Change in Strategy ›|buch': 'In der Strategie ändern ›',
   'Remove the book data|buch': 'Buchdaten entfernen',
