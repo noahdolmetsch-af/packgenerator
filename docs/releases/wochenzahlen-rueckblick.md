@@ -1,6 +1,6 @@
 # Wochenzahlen: Wochenrückblick in Auswerten (Teil 4)
 
-PR #<Nummer> · 16.12.2026 · Auftrag: Noah «4a» 16.12.2026 (Zahlen bis Mittwoch 17.12. 18:00 gleichziehen), Thread «Trainingswoche jede Woche leicht anpassen»
+PR #2421 · 16.12.2026 · Auftrag: Noah «4a» 16.12.2026 (Zahlen bis Mittwoch 17.12. 18:00 gleichziehen), Thread «Trainingswoche jede Woche leicht anpassen»
 
 ## Was ist neu
 - Auswerten › Woche, Wochenrückblick: der Satz zum Plan («1 von 7 geplanten Einheiten erledigt; Donnerstag blieb offen») sagt jetzt «5 von 11 geplanten Einheiten + 4 weitere erledigt; Donnerstag blieb offen». Dieselbe Zahl wie Aktiv, Woche, Training und Ziele.
