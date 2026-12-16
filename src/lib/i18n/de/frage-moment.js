@@ -11,7 +11,7 @@ export default {
   'Mood|short': 'Stimmung',
   'Satisfaction|short': 'Zufriedenheit',
   '{name} {v}': '{name} {v}',
-  '{name} {v} · your usual {u}': '{name} {v} · dein Übliches {u}',
+  '{name} {v} · your usual {u}': '{name} {v} · Schnitt 30 Tage {u}',
   'Still {n} day until {a} against {b}': 'Noch {n} Tag bis {a} gegen {b}',
   'Still {n} days until {a} against {b}': 'Noch {n} Tage bis {a} gegen {b}',
   'Remind you every evening at {at}? One message, one tap, nothing else.': 'Dich jeden Abend um {at} erinnern? Eine Mitteilung, ein Tipp, sonst nichts.',

@@ -1,7 +1,7 @@
 <script>
   /**
    * «Gestern» as a card on Heute (Noah 29.11.2026 «neu: tagesrückblick (gestern)»): above the weekly card, the same look, the most important things about
-   * yesterday: three numbers (active minutes, time in zone 2, active zone minutes, each with your usual), one sentence of insight, what was ticked in three
+   * yesterday: three numbers (sleep, time in zone 2, active zone minutes; sleep and zone minutes with your usual range of 12 months, zone 2 with the middle of 4 weeks), one sentence of insight, what was ticked in three
    * groups (sport, rest), the Draussen challenge, plan against done, the high point of the day with a small route, and the bridge to today (HFV, resting pulse,
    * the night after, the feeling from «Wi gaht's», what stayed open with «Move to today», one tip that leads to «Für heute»).
    * «Not today» puts it away until tomorrow. Tempo: nothing is read at the start; the data comes a moment after the first paint, only the last 100 days.
@@ -13,6 +13,7 @@
   import { db } from '../db.js';
   import { readLite } from '../actlite.js';
   import { einheiten } from '../flow/einheiten.js';
+  import { WORD } from '../auswerten/heute.js'; // «üblich lo–hi», the one word of the usual range
   import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
   import { TICKS_KEY, prefsOf } from '../stravaticks.js';
   import { normAct } from '../flow.js';
@@ -106,7 +107,12 @@
   );
   // the sleep of last night (Noah 08.12.2026 «A», instead of the active minutes) is written like every duration: «4 h 59» (dauer.js)
   const numberText = (n) => (n.value == null ? '–' : n.key === 'sleep' ? dauer(n.value) : min(n.value));
-  const usualText = (n) => (n.usual ? t('usual: {v}', { v: n.key === 'sleep' ? dauer(n.usual) : min(n.usual) }) : '');
+  // «üblich lo–hi»: the usual range of the 12 months, as on Auswerten › Stand (Noah «4a» 16.12.2026); zone 2 names its 4 weeks instead
+  const usualText = (n) => {
+    const f = (x) => (n.key === 'sleep' ? dauer(x) : min(x));
+    if (n.span) return t(WORD.short, { lo: f(n.span.lo), hi: f(n.span.hi) });
+    return n.mid4 ? t('middle of 4 weeks: {v}', { v: f(n.mid4) }) : '';
+  };
   // only the numbers that have a value (Noah 05.12.2026 «3a», impeccable-Test of Heute): a tile with a dash is left out; with no value at all one line says so
   const shown = $derived(model ? model.numbers.filter((n) => n.value != null) : []);
   const titleText = $derived(shown.length === 3 ? t('Your yesterday in three numbers') : shown.length === 2 ? t('Your yesterday in two numbers') : shown.length === 1 ? t('Your yesterday in one number') : t('Your yesterday'));
@@ -149,16 +155,17 @@
     if (!i) return '';
     if (i.kind === 'sleep') {
       const d = Math.abs(i.diff);
-      const more = i.high ? t('more movement than usual') : t('less movement than usual');
+      const more = i.high ? t('more movement than on other days') : t('less movement than on other days');
       return i.diff > 0
         ? t('After days with {what} you sleep {d} min longer on average.', { what: more, d: num(d) })
         : t('After days with {what} you sleep {d} min shorter on average.', { what: more, d: num(d) });
     }
+    // against the middle of the 4 weeks before, and it says so (never «üblich», which is the 12-month range; Noah «4a» 16.12.2026)
     return i.level === 'strong'
-      ? t('Yesterday was a stronger day than usual: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) })
+      ? t('Yesterday was a stronger day than in the 4 weeks before: {a}, mostly {b} otherwise.', { a: dur(i.value), b: dur(i.usual) })
       : i.level === 'light'
-        ? t('Yesterday was a lighter day than usual: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) })
-        : t('Yesterday was a usual day: {a} against usual {b}.', { a: dur(i.value), b: dur(i.usual) });
+        ? t('Yesterday was a lighter day than in the 4 weeks before: {a}, mostly {b} otherwise.', { a: dur(i.value), b: dur(i.usual) })
+        : t('Yesterday was a day like in the 4 weeks before: {a}, mostly {b} otherwise.', { a: dur(i.value), b: dur(i.usual) });
   });
 
   const outdoorText = $derived.by(() => {
@@ -247,7 +254,7 @@
     {#if model.today || model.feel}
       <div class="bridge" data-gk-today>
         <p class="when2">{t('Yesterday → today')}</p>
-        {#if model.today?.hrv}<p class="ln" data-gk-hrv>{t('HRV today {v} ms', { v: num(model.today.hrv.value) })}{#if model.today.hrv.usual}{' · '}{t('usual {v}', { v: num(model.today.hrv.usual) })}{/if}{#if model.today?.rhr}{' · '}{t('resting pulse {v}', { v: num(model.today.rhr.value) })}{/if}</p>{/if}
+        {#if model.today?.hrv}<p class="ln" data-gk-hrv>{t('HRV today {v} ms', { v: num(model.today.hrv.value) })}{#if model.today.hrv.span}{' · '}{t(WORD.short, { lo: num(model.today.hrv.span.lo), hi: num(model.today.hrv.span.hi) })}{/if}{#if model.today?.rhr}{' · '}{t('resting pulse {v}', { v: num(model.today.rhr.value) })}{/if}</p>{/if}
         <!-- «Jede Sache nur einmal» (Noah 08.12.2026): the length of the night stands in the tile above; here only what the tile does not say -->
         {#if model.today?.sleep && (model.today.sleep.deepMin || model.today.sleep.start)}
           <p class="ln" data-gk-sleep>{t('Night after:')} {#if model.today.sleep.deepMin}{t('deep sleep {m} min', { m: num(model.today.sleep.deepMin) })}{/if}{#if model.today.sleep.deepMin && model.today.sleep.start}{' · '}{/if}{#if model.today.sleep.start}{t('asleep at {t}', { t: model.today.sleep.start })}{/if}</p>
