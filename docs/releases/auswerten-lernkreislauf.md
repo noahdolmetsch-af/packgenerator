@@ -1,6 +1,6 @@
 # Ein behaltener Versuch wird nachgeprüft, und eine Erkenntnis zeigt, was ihr Test ergab
 
-PR #(folgt) · 16.12.2026 · Auftrag: Noah «3b» auf den Entwurf «Auswerten Soll-Ist» (P2 «Lernkreislauf»), gebaut im Thread «Bereich Auswerten verbessern». **Entwurf: online erst auf Noahs Wort.**
+PR #2431 · 16.12.2026 · Auftrag: Noah «3b» auf den Entwurf «Auswerten Soll-Ist» (P2 «Lernkreislauf»), gebaut im Thread «Bereich Auswerten verbessern». **Entwurf: online erst auf Noahs Wort.**
 
 ## Was ist neu
 - **Experiment mit Ende:** Ein Versuch mit Tageswert, den du mit «Behalten» abgeschlossen hast, sagt zuerst «Am 30.9.2026 prüft die App nach, ob es noch hält.» Ab 4 Wochen nach dem Ende steht «5 Wochen später nachgeprüft» mit «Vor dem Versuch» gegen «Jetzt (letzte 14 Tage)» und «Hält», «Verblasst» oder «Gekippt».
