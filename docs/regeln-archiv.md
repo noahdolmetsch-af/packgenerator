@@ -641,3 +641,11 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah 12.12.2026 19:50 und 19:53: «testphase ist abgeschlossen … der funktionsstopp ist somit aufgehoben» und «Funktionsstopp ist aufgehoben»; `docs/decisions/funktionsstopp-aufgehoben.md`. Hier der Wortlaut davor:)
 
 - **Neue Ideen bis 21.12.2026 nur auf die Liste** (Noah «4a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Bis 21.12. wird nichts Neues umgesetzt; neue Ideen kommen auf die Liste «nach dem 21.12.», damit das Fertigmachen nicht gestört wird. Angefangene und fertige Pakete, Reparaturen und Test-Fixes laufen weiter.
+
+## Ersetzt am 16.12.2026 19:24: «Funktionsstopp aufgehoben» (Block 4)
+
+(Noah 16.12.2026 19:24: «funktionsstopp aufgehoben» und, auf die Frage nach dem Einfrieren, «a»; `docs/decisions/funktionsstopp-aufgehoben-16-12.md`. Die Zeile blieb vom 12.12. bis hierher stehen; hier ihr Wortlaut davor:)
+
+- **Funktionsstopp aufgehoben** (Noah 12.12.2026 19:50 und 19:53, `docs/decisions/funktionsstopp-aufgehoben.md`): Die Testphase ist abgeschlossen, der Funktionsstopp ist aufgehoben, und alles Geplante wird wieder gebaut, auch die Ideen der Liste «nach dem 21.12.». Der Plan «am 21.12. fertig und wartungsfrei» bleibt nach Angabe des Koordinators bestehen.
+
+(Der Funktionsstopp vom 17.12.2026 18:00 stand nie in `docs/regeln.md`. Nach der Zusammenfassung des Koordinators lautete er: «Noah 14.12. 17:47: bis 17.12. nur testen/polieren, keine neuen Funktionen «bis auf weiteres»; Funktionsstopp 17.12. 18:00, Einfrieren 18./19.12., wartungsfrei 21.12.» Das ist nicht Noahs Wortlaut, sondern die Kurzfassung des Koordinators.)
