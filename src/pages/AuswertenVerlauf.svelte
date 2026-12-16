@@ -23,6 +23,8 @@
   import { PART_NAMES } from '../lib/flow/form/words.js';
   import { normalOf, normalYears, NORMAL_KEYS } from '../lib/auswerten/normal.js';
   import { bedtimeGroups, rideGroups, MIN_NIGHTS } from '../lib/auswerten/muster.js';
+  import ErkenntnisBeleg from '../lib/erkenntnisse/ErkenntnisBeleg.svelte';
+  import { patternOf } from '../lib/erkenntnisse/beleg.js';
   import { highLimit, topDays, commonOfHigh, feltOfHigh, learnLimit, recoveryAfterRides } from '../lib/auswerten/hfv.js';
   import { HFV_KEY, cleanHfv } from '../lib/home/hfv.js';
   import { checkOf } from '../lib/flowcheck.js';
@@ -221,6 +223,10 @@
         <p class="det">{t('Two patterns in all your nights. An observation, not a cause: many things change together.')}</p>
         {#if bedRows.length}
           <h3 class="h3">{t('HRV by the hour you went to bed')}</h3>
+          {#if patternOf(bedRows)}{@const f = patternOf(bedRows)}
+            <p class="find" data-pattern-find="bed">{t('Highest HRV: {hi} ({a}), lowest: {lo} ({b}).|beleg', { hi: f.hi.name, a: val('hrv', f.hi.hrv), lo: f.lo.name, b: val('hrv', f.lo.hrv) })}</p>
+            <ErkenntnisBeleg b={{ level: f.level, key: '{a} against {b} nights, all nights you have|beleg', vars: { a: f.hi.n, b: f.lo.n } }} />
+          {/if}
           <ul class="pat" data-pattern="bed">
             {#each bedRows as g (g.k)}
               <li class:dim={!g.ok}>
@@ -234,6 +240,10 @@
         {/if}
         {#if rideRows.length}
           <h3 class="h3">{t('HRV in the night after a ride')}</h3>
+          {#if patternOf(rideRows)}{@const f = patternOf(rideRows)}
+            <p class="find" data-pattern-find="ride">{t('Highest HRV: {hi} ({a}), lowest: {lo} ({b}).|beleg', { hi: f.hi.name, a: val('hrv', f.hi.hrv), lo: f.lo.name, b: val('hrv', f.lo.hrv) })}</p>
+            <ErkenntnisBeleg b={{ level: f.level, key: '{a} against {b} nights, all nights you have|beleg', vars: { a: f.hi.n, b: f.lo.n } }} />
+          {/if}
           <ul class="pat" data-pattern="ride">
             {#each rideRows as g (g.k)}
               <li class:dim={!g.ok}>
@@ -256,6 +266,9 @@
 </div>
 
 <style>
+  .find {
+    margin: 0;
+  }
   .vl {
     display: flex;
     flex-direction: column;

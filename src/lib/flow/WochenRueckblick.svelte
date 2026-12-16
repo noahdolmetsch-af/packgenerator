@@ -51,6 +51,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   import CardFold from '../ui/CardFold.svelte';
   import NormalBand from '../auswerten/NormalBand.svelte'; // «Üblich-Band»: the same band as «Dein Normal», here for the five numbers (Noah «1b 2a 3b» 12.12.2026)
   import { weekBands, weekSentence, placeOf } from '../weekband.js';
+  import ErkenntnisBeleg from '../erkenntnisse/ErkenntnisBeleg.svelte';
+  import { weekBeleg } from '../erkenntnisse/beleg.js';
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
@@ -216,7 +218,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
-      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{/if}
+      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{#if bands}<ErkenntnisBeleg b={weekBeleg(bands)} />{/if}{/if}
       <ul class="five">
         {#each five as f (f.key)}
           {@const Arrow = f.diff > 0 ? ArrowUp : f.diff < 0 ? ArrowDown : Minus}
