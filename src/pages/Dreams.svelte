@@ -1,5 +1,6 @@
 <script>
   import KlappZeile from '../lib/ui/KlappZeile.svelte';
+  import CardFold from '../lib/ui/CardFold.svelte'; // «Lange Seiten einklappen»: on a phone the day's tips and the white spots start as one line
   import AnEinemOrt from '../lib/ideen/AnEinemOrt.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «1a 2b 3a und b»): Touren › Träume (#/trips/dreams).
@@ -310,7 +311,7 @@
   <MonthAdventureCard />
   <MoreDreams onmove={compassDream} ondrop={dropDream} />
   <MonthIdeas month={month || nowMonth} current={!month || month === nowMonth} onmakedream={ideaDream} />
-  <BiwakCard onplan={biwakPlan} />
+  <CardFold id="dr:biwak" label={t('After-work bivouac')} keep><BiwakCard onplan={biwakPlan} /></CardFold>
   <TrainHome />
   <SunTip />
   <DiceCard />
@@ -342,13 +343,13 @@
   {/if}
 
   <!-- «Träume: deine Träume zuerst» (Noah «1-5a» 24.11.2026, impeccable F3): the day's outing tips stand under the list, not before it -->
-  <TripTips />
+  <CardFold id="dr:tipps" label={t('Trip tips')} keep><TripTips /></CardFold>
 
   {#if view === 'map'}
   <DreamsMap dreams={list.filter((d) => !doneDay.has(d.id))} onopen={(id) => (open = id)} />
   {/if}
 
-  <WhiteSpots />
+  <CardFold id="dr:flecken" label={t('White spots nearby')} keep><WhiteSpots /></CardFold>
   <NeulandGoals />
   <!-- below the heimat measure of the functions above (2.5 screens): the row must not push «Herausforderungen mit Ende» out of it -->
   <div class="dr-passt"><PasstHier place="dreams" /></div>
