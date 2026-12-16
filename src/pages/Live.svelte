@@ -119,7 +119,7 @@
   import { nextHours, cellFlags, wearTip } from '../lib/live/next3h.js';
   import { nextWater, drinkPerH, BOTTLE_ML, DRINK_ML_H } from '../lib/live/water.js';
   import { withSampleFine } from '../lib/race/sample.js';
-  import { paceFromRides, loadedBy, assumptionsOf, compareWays, simPlan } from '../lib/race/strategy.js';
+  import { paceFromRides, loadedBy, assumptionsOf, planFor, simPlan } from '../lib/race/strategy.js';
   import { ownQuery, ownOnMap } from '../lib/map/ownpoints.js';
   import { fetchRadar, RADAR_MAX_ZOOM, RADAR_ATTRIBUTION, isOld } from '../lib/map/wx.js';
   import { minText } from '../lib/unterwegs/heimweg.js';
@@ -191,8 +191,8 @@
   const plan = $derived.by(() => {
     if (!race || !route?.km) return null;
     if (race.start) {
-      const sims = compareWays({ km: route.km, profile, pois, start: race.start, as, own: stored.ownAssume ?? [], fixed: stored.fixedNights ?? {} });
-      const sim = sims.find((x) => x?.way === (stored.way ?? 'mixed'));
+      // the same plan as the race pages (planFor, with the goal in days of the trip)
+      const { sim } = planFor({ km: route.km, profile, pois, start: race.start, stored, fromRides: paceFromRides($actsQ ?? [], $ridesQ ?? [], loadedBy($tripsQ ?? [], stored.loadedIds ?? [])), goalDays: Number(trip?.days) > 1 ? trip.days : null });
       if (sim?.done) return simPlan(sim, route.km, profile);
     }
     return schedule(race, route.km, profile);
