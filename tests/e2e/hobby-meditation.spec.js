@@ -138,15 +138,16 @@ test('Meditation einfach: start sheet → calm clock → gong → a sentence and
   await expect.poll(() => count(page, 'flowSessions')).toBe(1);
   expect(await count(page, 'flowLog')).toBe(1);
 
-  // E: the minutes, one muted line, the sentence and the depth; the rest behind «mehr erfassen»
+  // E: the minutes, one muted line and the depth; the sentence and the rest behind «mehr erfassen» (the sentence moved behind it on 13.12.2026, Noah: only «Tiefe» is asked)
   await expect(main.getByRole('heading', { level: 1, name: T('{n} minute.', { n: 1 }) })).toBeVisible();
   await expect(main).toContainText(`«${FIRST.nameDe}»`);
   await expect(main.getByRole('button', { name: T('Close without a note') })).toHaveCount(0);
   await expect(main.locator('[data-mood]').first()).toBeHidden();
-  await main.locator('[data-note]').fill('Am Anfang unruhig, dann still.');
+  await expect(main.locator('[data-note]')).toBeHidden();
   await main.locator('[data-depth="4"]').click();
   await expect(main.locator('[data-depth="4"]')).toHaveAttribute('aria-pressed', 'true');
   await main.locator('[data-more] summary').click();
+  await main.locator('[data-note]').fill('Am Anfang unruhig, dann still.');
   await main.locator('[data-mood="calm"]').click();
   await expect(main.locator('[data-mood="calm"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(main.locator('[data-next]')).toContainText(T('tomorrow'));
