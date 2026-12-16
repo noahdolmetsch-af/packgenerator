@@ -5,6 +5,7 @@
    * Free: the huts are in the app, the rest comes from OpenStreetMap once per tour (einkehr.js) and stays on this device.
    */
   import { Star, Utensils, Coffee, House, ShoppingBasket, Droplet, MapPin, Phone, Check, Clock, CalendarPlus, ExternalLink, Download, Info, TriangleAlert, RotateCw, Route, ThumbsUp, ThumbsDown } from '@lucide/svelte';
+  import { untrack } from 'svelte';
   import KlappZeile from '../ui/KlappZeile.svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
@@ -41,8 +42,11 @@
   const starMap = $derived(starsOf($starsQ));
   const isStar = (s) => Boolean(starMap[String(s.id)]);
 
+  // the places depend on the tour itself (id, length, line), not on the object: a page that rebuilds the tour object (an own route gets its ground later) must not ask again
+  const askKey = $derived(`${tour?.id}|${tour?.km}|${tour?.line?.length}`);
   $effect(() => {
-    const cur = tour;
+    askKey;
+    const cur = untrack(() => tour);
     const force = tick > 0;
     let gone = false;
     huts = [];
