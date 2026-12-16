@@ -471,6 +471,17 @@ export function discardSession() {
   toast(t('Session not saved'));
   return true;
 }
+/**
+ * «Stimmung vorher» (Noah 13.12.2026): the mood before the start, kept with the running session (it survives a reload) and saved with it
+ * as `moodBefore`; the end screen shows before and after. The same id again takes it back.
+ */
+export function setMoodBefore(id) {
+  const tm = clockState.tm;
+  if (!tm?.session) return;
+  const { moodBefore, ...rest } = tm;
+  clockState.tm = id && id !== moodBefore ? { ...rest, moodBefore: id } : rest;
+  keep();
+}
 /** The address of a session's evaluation after the gong (B3). */
 export const doneHref = (actId, id) => `#/flow/act/${encodeURIComponent(actId)}/done/${encodeURIComponent(id)}`;
 function openDone(actId, id) {

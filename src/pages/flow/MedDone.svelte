@@ -13,7 +13,7 @@
    *   «Als Nächstes»: one calm suggestion with a calendar file (.ics), can be switched off;
    *   «Wo du stehst» (the three closest milestones), the quote of the day, Fitbit as a grey «geplant» row.
    */
-  import { ChevronLeft, ChevronRight, Star, Check, Plus, CalendarPlus, X } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, ArrowRight, Star, Check, Plus, CalendarPlus, X } from '@lucide/svelte';
   import Sugg from '../../lib/flow/hobby/Sugg.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
@@ -191,7 +191,25 @@
     <div class="col">
       <section class="note" aria-labelledby="note-h">
         <h2 id="note-h" class="nk">{t('How was it? · optional')}</h2>
-        <label class="nl"><span class="sr">{t('Note')}</span><textarea class="ntext" rows="3" maxlength="1000" bind:value={note} placeholder={t('A sentence, how it was')} data-note></textarea></label>
+        {#if sess?.moodBefore}
+          <!-- «Vorher/Nachher» (Noah 13.12.2026): only when a mood before was chosen; one tap for the mood after, the same list as «mehr erfassen» -->
+          <div class="ba" data-before-after>
+            <p class="cap" id="ba-l">{t('Mood: before and after')}</p>
+            <div class="bar" role="group" aria-labelledby="ba-l">
+              <span class="bef" data-mood-before-shown><small>{t('before|mood')}</small><b>{moodLabel(sess.moodBefore)}</b></span>
+              <ArrowRight size={18} aria-hidden="true" class="arr" />
+              <span class="aft">
+                <small>{t('after|mood')}</small>
+                <span class="chips">
+                  {#each medMoodsOffered(moods) as m (m.id)}
+                    {@const on = moods.includes(m.id)}
+                    <button type="button" class="chip" class:on aria-pressed={on} onclick={() => (moods = toggleIn(moods, m.id))} data-mood-after={m.id}>{moodLabel(m.id)}</button>
+                  {/each}
+                </span>
+              </span>
+            </div>
+          </div>
+        {/if}
 
         <p class="cap" id="depth-l">{t('Depth')}</p>
         <div class="depth" role="group" aria-labelledby="depth-l">
@@ -204,9 +222,11 @@
 
         <details class="more" bind:open={moreOpen} data-more>
           <summary>
-            <span class="mt"><b>{t('record more')}</b><small>{t('Mood · what helped · kind · next up')}</small></span>
+            <span class="mt"><b>{t('record more')}</b><small>{t('A sentence · mood · what helped · kind · next up')}</small></span>
             <ChevronRight size={20} class="chev" aria-hidden="true" />
           </summary>
+
+          <label class="nl"><span class="cap">{t('A sentence, how it was')}</span><textarea class="ntext" rows="3" maxlength="1000" bind:value={note} placeholder={t('A sentence, how it was')} data-note></textarea></label>
 
           <p class="cap">{t('Mood')}</p>
           <div class="chips">
@@ -460,6 +480,36 @@
   .chip.ghost {
     border-style: dashed;
     color: var(--ink-2);
+  }
+  .ba {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .bef,
+  .aft {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .bef small,
+  .aft small {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .bef b {
+    font: 600 var(--fs-body)/1.3 var(--font-body);
+  }
+  .bar :global(.arr) {
+    color: var(--ink-2);
+    flex: none;
   }
   .addrow {
     display: flex;
