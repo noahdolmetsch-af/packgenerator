@@ -1,6 +1,6 @@
 # Nichts doppelt: aufräumen und Doppel-Wächter
 
-PR #<Nummer> · 16.12.2026 · Auftrag: Noah «1a 2a» und «a» (Thread «Doppelte Einträge in Aktivitäten entfernen»)
+PR #2423 · 16.12.2026 · Auftrag: Noah «1a 2a» und «a» (Thread «Doppelte Einträge in Aktivitäten entfernen»)
 
 ## Was ist neu
 - Nach jeder Strava-Runde räumt die App auf (`src/lib/flow/doppelt-aufraeumen.js`): ein Haken, den die Uhr selbst gemacht hat, geht, wenn die Strava-Aktivität derselben Einheit einen eigenen Haken hat; sein «Wie war's» wandert zum Strava-Haken. Dieselbe Fahrt, die Strava zweimal hat (Zwift und die Aufzeichnung des Garmin daneben, ein Lauf zweimal hochgeladen), wird zusammengefasst; die Zwift-Fahrt bleibt. Alles steht in «Zuletzt gelöscht», die Strava-Aktivität wird nicht neu geholt, und was du zurückholst, bleibt zurück.
