@@ -1,6 +1,6 @@
 # Aktivitäten: nichts steht doppelt
 
-PR #<Nummer> · 16.12.2026 · Auftrag: Noah «Bitte prüfe auf Duplikate» (Thread «Doppelte Einträge in Aktivitäten entfernen»)
+PR #2417 · 16.12.2026 · Auftrag: Noah «Bitte prüfe auf Duplikate» (Thread «Doppelte Einträge in Aktivitäten entfernen»)
 
 ## Was ist neu
 - In Training › Aktivitäten (und in der Karte «Letzte Aktivität» auf Heute) steht eine Einheit nur noch einmal: Ein Haken, den die Uhr selbst gemacht hat, wird nicht mehr als «Abgehakt» neben der Strava-Aktivität oder der Zeile «Von deiner Fitbit-Uhr» gezeigt, wenn es dieselbe Einheit ist (`watchTickCovered` in `src/lib/flow/abgeschlossen.js`).
