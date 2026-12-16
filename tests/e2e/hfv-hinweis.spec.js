@@ -145,7 +145,7 @@ test('HF6: the week card of Sunday evening says how the HFV of the week was agai
   await ready(page);
   const line = page.locator('[data-section="week-card"] [data-wk-hfv]');
   await expect(line).toBeVisible();
-  await expect(line).toContainText('HFV diese Woche: im Mittel 70 ms, 10 über deinem Üblichen.');
+  await expect(line).toContainText('HFV diese Woche: im Mittel 70 ms, über deiner üblichen Spanne (60–60).'); // «üblich» = the middle half of 12 months (Noah «4a» 16.12.2026)
 });
 
 test('HF7: the push page has the switch «Hohe HFV am Morgen», off until you switch it on', async ({ page, context }) => {

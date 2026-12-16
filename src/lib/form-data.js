@@ -40,7 +40,7 @@ export function formOf({ table, trips: allTrips = [], checks = [], plan = [], to
   const felt = { sleep: c.sleep, energy: c.energy };
   // K3: the felt sleep and energy of every answered morning, for the days behind «Was heute zählt»
   const feltBy = new Map(checks.filter((x) => x?.day).map((x) => [x.day, (({ sleep, energy }) => ({ sleep, energy }))(checkOf(x, x.day))]));
-  const parts = recoveryParts(table, today, felt);
+  const parts = recoveryParts(table, today, felt, { span: true });
   const ready = readiness({ series, parts });
   return {
     today,

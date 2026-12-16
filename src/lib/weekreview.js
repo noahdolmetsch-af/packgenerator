@@ -311,7 +311,7 @@ export function weekAhead(acts = [], sessions = [], monday, today = null, secsOf
   const planned = sessions.filter((s) => inWeek(s.day, next));
   const plan = { n: planned.length, mins: planned.reduce((s, x) => s + x.mins, 0) };
   const [, a, b, c] = series;
-  // usualRow: the one usual week of the page (weekrhythm.js usualWeek, the middle of up to half a year); without it the mean of the weeks shown here
+  // usualRow: the one usual week of the page (weekrhythm.js usualWeek, the middle of up to 12 months); without it the mean of the weeks shown here
   const usualSecs = usualRow ? usualRow.secs : Math.round(mean(bySecs.slice(0, -1)) ?? 0);
   const usualWeeks = usualRow ? usualRow.weeks : USUAL_WEEKS - 1;
   const usual = series === bySecs && usualRow ? usualRow.secs : mean(series.slice(0, -1));

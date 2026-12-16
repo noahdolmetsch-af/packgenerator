@@ -6,7 +6,7 @@
  * (time asleep of the time in bed, sleep.efficiency), which the Google interface delivers.
  * Pure functions, tested in tests/body.test.js.
  */
-import { addDays, normalOf } from '../health.js';
+import { addDays, normalOf, spanOf } from '../health.js';
 
 /** The values of a day, in their order in the «Details» sheet (HRV since the banner, 23.11.2026). */
 export const BODY_KEYS = ['pulse', 'sleep', 'score', 'azm', 'hrv', 'steps'];
@@ -54,9 +54,21 @@ export function usualOf(health = [], key, today) {
   return key === 'sleep' ? Math.round((m / 60) * 1000) / 1000 : Math.round(m);
 }
 
-/** Lower (−1), higher (1) or about the usual (0) — null without a usual value. */
-export function offOf(now, usual) {
+/** Your usual range (the middle half of the 12 months before today, the one calculation of auswerten/normal.js, at least 30 days) as { lo, hi } in the unit of valueOf(), or null. Only sleep and HRV (Noah «4a» 16.12.2026: «üblich» is this range everywhere). */
+export function usualSpanOf(health = [], key, today) {
+  if (key !== 'sleep' && key !== 'hrv') return null;
+  const s = spanOf(health ?? [], key === 'sleep' ? 'sleep' : 'hrvMs', today);
+  if (!s) return null;
+  return key === 'sleep' ? { lo: Math.round((s.lo / 60) * 1000) / 1000, hi: Math.round((s.hi / 60) * 1000) / 1000 } : { lo: Math.round(s.lo), hi: Math.round(s.hi) };
+}
+
+/**
+ * Lower (−1), higher (1) or about the usual (0) — null without a usual value. With the usual range (span) a value inside it is never
+ * «lower/higher than usual», so the mark never contradicts the line «üblich lo–hi» under it.
+ */
+export function offOf(now, usual, span = null) {
   if (now == null || usual == null || !(usual > 0)) return null;
+  if (span && now >= span.lo && now <= span.hi) return 0;
   const d = (now - usual) / usual;
   return d <= -OFF_SHARE ? -1 : d >= OFF_SHARE ? 1 : 0;
 }
@@ -91,9 +103,11 @@ export function bodyToday(health = [], today, hour = null, usualHealth = health)
     const row = { key, now, before, dir: dirOf(now, before), last: now == null ? lastOf(by, key, today) : null };
     // the banner (Noah 23.11.2026): the usual value, a quiet mark when far from it, and when Fitbit delivered the day
     row.usual = usualOf(usualHealth, key, today);
+    row.span = usualSpanOf(usualHealth, key, today);
     // steps: next to yesterday up to the same hour (when the watch gave the hours), else only yesterday's whole day
     if (key === 'steps') row.byNow = hour != null && now != null ? stepsByNow(b, hour) : null;
-    row.off = offOf(row.last ? row.last.value : now, row.usual ?? row.byNow ?? null);
+    // sleep and HRV: a mark only with the usual range (30 days and more), so the arrow and the line «üblich lo–hi» never disagree
+    row.off = offOf(row.last ? row.last.value : now, row.span ? row.usual : (row.byNow ?? null), row.span);
     row.fetched = fetchedOf((now != null ? a : by.get(row.last?.day))?.at, today);
     if (key === 'score') row.kind = num(a?.sleep?.score) != null || (now == null && num(b?.sleep?.score) != null) ? 'score' : 'efficiency';
     // the efficiency is shown with a %, Fitbit's own score without: the kind follows the day that is shown

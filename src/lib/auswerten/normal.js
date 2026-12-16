@@ -60,6 +60,12 @@ export function normal28(table, key, today) {
 export const WORD = Object.freeze({
   range: 'Usual range: {lo} to {hi}',
   mean28: 'Mean of the last 4 weeks: {n}',
+  // the same span, short, where a line has no room (Heute: Körper-Karte, «Warum?», Gestern; Noah «4a» 16.12.2026), German «üblich {lo}–{hi}»
+  short: 'usual {lo}–{hi}',
+  // the proof next to a range (Noah «1a» 16.12.2026, «Auswerten Soll-Ist»: every observation names its n and its period), German «aus {n} Tagen in 12 Monaten»
+  basis: 'from {n} days in 12 months',
+  // the same, short, where the 12 months already stand above (Stand: «Gemessen an deinen eigenen letzten 12 Monaten»), German «(aus {n} Tagen)»
+  days: '(from {n} days)',
 });
 
 const rowOf = (v) => ({ p10: at(v, 0.1), q1: at(v, 0.25), median: at(v, 0.5), q3: at(v, 0.75), p90: at(v, 0.9), n: v.length });

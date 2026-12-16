@@ -23,7 +23,7 @@
   import { LABEL_MAX } from '../../lib/charts/axis.js';
   import GridLines from '../../lib/charts/GridLines.svelte';
   import YTicks from '../../lib/charts/YTicks.svelte';
-  import { RANGES, DEFAULT_RANGE, windowOf, bucketsOf, statsOf, typicalOf, mean7, weekdays, weekdayExtremes, tripBands, yearBefore, firstDay } from '../../lib/analyse/detail.js';
+  import { RANGES, DEFAULT_RANGE, windowOf, bucketsOf, statsOf, mean7, weekdays, weekdayExtremes, tripBands, yearBefore, firstDay } from '../../lib/analyse/detail.js';
   import { addDays } from '../../lib/analyse.js';
   import { LOAD_WEIGHTS } from '../../lib/analyse/own.js';
   import { lastExample, FIXED_EXAMPLE, loadExample } from '../../lib/analyse/rechnung.js';
@@ -33,7 +33,7 @@
   import { sumBand } from '../../lib/analyse/ueblich.js';
   import { doneOn, doneText } from '../../lib/analyse/tagdavor.js';
   import { topDays, whatText } from '../../lib/analyse/hoechste.js';
-  import { BAND_DAYS, bandOf, runsOutside, hasSignals } from '../../lib/analyse/signals.js';
+  import { BAND_DAYS, bandOf, bandWith, runsOutside, hasSignals } from '../../lib/analyse/signals.js';
   import FitbitStand from '../../lib/health/FitbitStand.svelte';
   import { health } from '../../lib/health/client.svelte.js';
   import { fitbitStand } from '../../lib/health/emptyline.js';
@@ -41,6 +41,7 @@
   import { tripEnd } from '../../lib/tripstate.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { t, num, locale } from '../../lib/i18n.svelte.js';
+  import { WORD } from '../../lib/auswerten/heute.js'; // «aus n Tagen in 12 Monaten»: the proof next to the usual range (Noah «1a» 16.12.2026)
 
   let { key, range: asked = null } = $props(); // asked: a period from a link (valueHref), wins once
 
@@ -98,16 +99,19 @@
   const HOURS = Array.from({ length: 24 }, (_, i) => String(i));
   const st = $derived(item?.get ? (hours ? statsOf(HOURS, (h) => hours[Number(h)], !!item.sum) : statsOf(win.days, item.get, !!item.sum)) : null);
   const when = (d) => (hours ? `${d.padStart(2, '0')}:00` : dfmt(d, { day: 'numeric', month: 'short' }));
-  const typical = $derived(item?.get && !item.sum && !hours ? typicalOf(windowOf('m3', today).days, item.get) : null);
+  // «deine übliche Spanne» (Noah «4a» 16.12.2026, one «üblich» everywhere): the middle half of the 12 months before today,
+  // the same rule and the same numbers as «Übliche Spanne» on Stand (bandOf → auswerten/normal.js; under 30 days no box)
+  const typWith = $derived(item?.get && !item.sum && !hours ? bandWith(windowOf('y', addDays(today, -1)).days, item.get) : null);
+  const typical = $derived(typWith ? [typWith.lo, typWith.hi] : null);
   // Idea B: values that add up (cardio load, minutes) show one bar per week from 3 months on (90 day bars are hard to read); the days stay behind a tap
   const maxDaily = $derived(dailyLimit(!!item?.sum));
   const pts = $derived(item?.get ? (hours ? hours.map((v, i) => ({ key: `${i}`, v, days: [win.to] })) : bucketsOf(win.days, item.get, !!item.sum, maxDaily)) : []);
   // Idea C: values that add up have no typical range as a box, but the chart can show where your days or weeks usually lie
-  // (the middle half of the last 3 months, per week when the bars are weeks)
+  // (the middle half of the last 12 months like everywhere, Noah «4a» 16.12.2026; per week when the bars are weeks)
   const perWeek = $derived(!hours && pts.length > 0 && pts.length < win.days.length);
   const typBand = $derived.by(() => {
     if (!item?.sum || !item.get || hours || isDay) return null;
-    return sumBand(windowOf('m3', today).days, item.get, perWeek);
+    return sumBand(windowOf('y', today).days, item.get, perWeek);
   });
   const typShown = $derived(typical ?? typBand);
   const avg7 = $derived(item?.sum || hours ? [] : mean7(pts));
@@ -326,7 +330,7 @@
             <b class="num">{v(item, st?.hi?.v)}</b>
             <span>{st?.hi ? (!hours && tripOn(st.hi.day) ? t('highest ({day})|analyse', { day: (tripOn(st.hi.day).title ?? tripOn(st.hi.day).name) }) : t('highest ({day})|analyse', { day: when(st.hi.day) })) : t('highest|analyse')}</span>
           </div>
-          {#if typical}<div class="box" data-box="typ"><b class="num">{v(item, typical[0])}–{v(item, typical[1])}</b><span>{t('your typical range|analyse')}</span></div>{/if}
+          {#if typical}<div class="box" data-box="typ"><b class="num">{v(item, typical[0])}–{v(item, typical[1])}</b><span>{t('your typical range|analyse')}</span><small data-basis>{t(WORD.basis, { n: num(typWith.n) })}</small></div>{/if}
         </div>
       </section>
 
@@ -409,7 +413,7 @@
             {#if prevPts.length}<li><i class="lsw prev"></i>{t('year before|analyse')}</li>{/if}
             {#if bands.length}<li><i class="lsw band"></i>{t('{n} trips, names only where there is room|analyse', { n: bands.length })}</li>{/if}
           </ul>
-          {#if typBand && !typical}<p class="hint" data-typ-note>{perWeek ? t('The grey band: where the middle half of your weeks in the last 3 months lay.|analyse') : t('The grey band: where the middle half of your days in the last 3 months lay.|analyse')}</p>{/if}
+          {#if typBand && !typical}<p class="hint" data-typ-note>{perWeek ? t('The grey band: where the middle half of your weeks in the last 12 months lay.|analyse') : t('The grey band: where the middle half of your days in the last 12 months lay.|analyse')}</p>{/if}
           {#if !hours}<p class="hint">{t('Tap a point: the day with all its values (sleep, training, ticks, mood).')}</p>{/if}
           <!-- the points as buttons for the keyboard -->
           <div class="sr">
