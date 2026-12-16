@@ -3,14 +3,16 @@
   /**
    * One question of «Fragen» as the page and the assistant show it: the answer in one sentence, its limit, the calm line «Stand»,
    * «Why? How it was counted» and «More about this». `slim`: a question that still needs data is one slim row («Needs 5 more days
-   * with a ride»); a tap opens the sentence with its numbers, the limit, how it is counted and the way on. The words come from
+   * with a ride»); a tap opens the sentence with its numbers, the limit, how it is counted and the way on. `row` (Stand, Noah
+   * «Freigeben» 15.12.2026, Fund F-12): an answered question as one row, the question and the start of its answer in one line; a tap
+   * opens the whole card (answer, limit, «Stand», how it is counted, the way on). The words come from
    * saetze.js, the answer from `answerOf` (fragen.js): nothing is counted here.
    */
   import { ChevronDown } from '@lucide/svelte';
   import { GROUP, ASK, sentence, limit, HOW, more, need } from './saetze.js';
   import { t } from '../i18n.svelte.js';
 
-  let { q, a, stand = '', slim = false } = $props();
+  let { q, a, stand = '', slim = false, row = false } = $props();
   const m = $derived(more(q.key, a));
 </script>
 
@@ -24,6 +26,22 @@
       <div class="sb">
         <p class="ans few" data-frage-antwort>{sentence(q.key, a)}</p>
         <p class="lim">{limit(q.key, a)}</p>
+        <p class="lim">{HOW[q.key]()}</p>
+        {#if m}<a class="more" href={m.href} data-frage-mehr>{t('More about this')}: {m.label} ›</a>{/if}
+      </div>
+    </details>
+  </div>
+{:else if row}
+  <div class="slim row" data-frage={q.key} data-state={a.state} data-frage-zeile>
+    <details>
+      <summary>
+        <span class="sm"><b>{ASK[q.key]()}</b><small class="pre" data-frage-kurz>{sentence(q.key, a)}</small></span>
+        <ChevronDown size={20} aria-hidden="true" />
+      </summary>
+      <div class="sb">
+        <p class="ans" data-frage-antwort>{sentence(q.key, a)}</p>
+        <p class="lim">{limit(q.key, a)}</p>
+        {#if stand}<p class="stand" data-frage-stand>{stand}</p>{/if}
         <p class="lim">{HOW[q.key]()}</p>
         {#if m}<a class="more" href={m.href} data-frage-mehr>{t('More about this')}: {m.label} ›</a>{/if}
       </div>
@@ -110,6 +128,17 @@
   .slim .sm small {
     color: var(--ink-3);
     font-size: var(--fs-small);
+  }
+  /* the answer in one line; the whole sentence stands in the opened row */
+  .slim .sm .pre {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink-2);
+  }
+  .slim details[open] .pre {
+    display: none;
   }
   .slim details[open] summary :global(svg) {
     transform: rotate(180deg);

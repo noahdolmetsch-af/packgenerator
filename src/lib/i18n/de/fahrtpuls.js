@@ -5,8 +5,8 @@ export default {
   'the same': 'gleich',
   '{n} beats lower': '{n} Schläge weniger',
   '{n} beats higher': '{n} Schläge mehr',
-  'Fitbit started {n} min later': 'Fitbit startete {n} Min später',
-  'Fitbit started {n} min earlier': 'Fitbit startete {n} Min früher',
-  'and recorded {n} min less': 'und zeichnete {n} Min weniger auf',
-  'and recorded {n} min more': 'und zeichnete {n} Min mehr auf',
+  'Fitbit started {n} min later': 'Fitbit startete {n} min später',
+  'Fitbit started {n} min earlier': 'Fitbit startete {n} min früher',
+  'and recorded {n} min less': 'und zeichnete {n} min weniger auf',
+  'and recorded {n} min more': 'und zeichnete {n} min mehr auf',
 };

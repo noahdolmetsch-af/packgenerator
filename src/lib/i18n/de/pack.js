@@ -558,7 +558,7 @@ export default {
   'How long?': 'Wie lange?',
   'Riding hours per day': 'Fahrstunden pro Tag',
   'e.g. 2': 'z. B. 2',
-  'Riding hours per day: between 0.5 and 24, or leave it empty.': 'Fahrstunden pro Tag: zwischen 0,5 und 24, oder leer lassen.',
+  'Riding hours per day: between 0.5 and 24, or leave it empty.': 'Fahrstunden pro Tag: zwischen 0.5 und 24, oder leer lassen.',
   'Overnight': 'Übernachtung',
   'Not set for this trip: its list stays as it is until you choose.': 'Für diese Tour nicht festgelegt: Die Liste bleibt, wie sie ist, bis du wählst.',
   'More than one day without a night? Choose where you sleep.': 'Mehr als ein Tag ohne Übernachtung? Wähle, wo du schläfst.',

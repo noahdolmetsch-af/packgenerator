@@ -406,7 +406,7 @@ export default {
   '{day} {back} back': '{day} {back} zurück',
   'Night down to {n}° · {rain}': 'Nacht bis {n}° · {rain}',
   'Set your home place, then the app looks for places to sleep around it.': 'Setze deinen Wohnort, dann sucht die App Schlafplätze in der Nähe.',
-  '{km} km · about {min} min': '{km} km · etwa {min} Min.',
+  '{km} km · about {min} min': '{km} km · etwa {min} min',
   '{n} of 5 stars': '{n} von 5 Sternen',
   'After-work bivouac: {name}': 'Feierabend-Biwak: {name}',
   'No place to sleep within {km} km yet. After a trip, rate where you slept, or mark a «Place to sleep» on the map.': 'Noch kein Schlafplatz in {km} km. Bewerte nach einer Tour, wo du geschlafen hast, oder setze auf der Karte einen «Schlafplatz».',

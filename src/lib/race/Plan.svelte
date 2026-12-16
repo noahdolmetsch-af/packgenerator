@@ -13,7 +13,7 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
   import { WAYS, ASSUMPTIONS, OWN_KINDS } from './strategy.js';
-  import { hm, localOf, newId, seriesKey, sameRace } from './race.js';
+  import { hm, localOf, newId, seriesKey, sameRace, raceOf } from './race.js';
   import { summaryOf, recommend, casesOf, scenarioFrom, applyScenario, playScenario, CASE_GROUPS } from './overview.js';
   import { viewQ, setBox, stateOf } from './view.js';
   import { raceHref } from './parts.js';
@@ -90,13 +90,17 @@
   function saveScenario(e) {
     e?.preventDefault();
     const name = scName.trim() || t('Scenario {n}', { n: scenarios.length + 1 });
-    ctx.save((cur) => ({ ...cur, scenarios: [...(cur.scenarios ?? []), scenarioFrom(cur, name, newId('s'))] }));
+    ctx.save((cur) => ({ ...cur, scenarios: [...(cur.scenarios ?? []), scenarioFrom({ ...cur, start: raceOf(cur, ctx.trip).start, targetDays: ctx.trip.days > 1 ? ctx.trip.days : undefined }, name, newId('s'))] }));
     scName = '';
   }
   async function loadScenario(sc) {
     const before = structuredClone(stored);
+    const tripBefore = { startDate: ctx.trip.startDate, days: ctx.trip.days };
     await ctx.save((cur) => applyScenario(cur, sc));
-    await deleteWithUndo({ run: () => {}, undo: () => ctx.save(() => before), text: t('«{name}» is the plan now.', { name: sc.text }), name: sc.text });
+    // the day of the start is the day of the trip (one source); the days follow from the goal the scenario puts back (RaceDetail moves it to the trip)
+    const day = String(sc.start ?? '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day !== ctx.trip.startDate) await db.trips.update(ctx.trip.id, { startDate: day, updatedAt: new Date().toISOString() });
+    await deleteWithUndo({ run: () => {}, undo: async () => { await db.trips.update(ctx.trip.id, { ...tripBefore, updatedAt: new Date().toISOString() }); await ctx.save(() => before); }, text: t('«{name}» is the plan now.', { name: sc.text }), name: sc.text });
   }
 
   // learnings to tick off: your learnings that fit this race, and your own for it

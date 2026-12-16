@@ -75,7 +75,7 @@ test('one session: four numbers, the whole course to point at, the lowest point 
   await at(0.5);
   await expect(card.locator('[data-letzte-wert]')).toContainText('Puls');
   await at(0.05);
-  await expect(card.locator('[data-letzte-wert]')).toContainText('Min vor dem Start');
+  await expect(card.locator('[data-letzte-wert]')).toContainText('min vor dem Start');
   expect(asked).toHaveLength(0); // the pulse of this session was kept: nobody is asked
   expect(errors).toEqual([]);
 });

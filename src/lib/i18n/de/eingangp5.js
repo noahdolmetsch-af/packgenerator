@@ -6,7 +6,7 @@ export default {
   // Start
   '{n} note is waiting': '{n} Notiz wartet',
   '{n} notes are waiting': '{n} Notizen warten',
-  'One after the other, with a suggestion. Takes about {n} min.': 'Eine nach der anderen, mit Vorschlag. Dauert ca. {n} Min.',
+  'One after the other, with a suggestion. Takes about {n} min.': 'Eine nach der anderen, mit Vorschlag. Dauert ca. {n} min.',
   'Start the sorting round': 'Ablegen-Runde starten',
   // Runde
   'Note from {day}': 'Notiz vom {day}',

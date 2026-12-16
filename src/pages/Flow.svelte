@@ -51,7 +51,8 @@
   import { flowQuery, seedIfNeeded } from '../lib/flow/data.svelte.js';
   import { restRows } from '../lib/flow/restlist.js';
   import { flowStates, rings as ringsOf } from '../lib/flow.js';
-  import { weekSets, weekDoneN, unitsOfWeek } from '../lib/flow/weekunits.js';
+  import { weekShare } from '../lib/flow/weekunits.js';
+  import { shareLine } from '../lib/woche/words.js';
   import { ringHrefs, ringParts, TICKS_HREF } from '../lib/flow/ringweg.js';
   import { openTimer, actName } from '../lib/flow/ui.svelte.js';
   import Rings from '../lib/flow/Rings.svelte';
@@ -123,8 +124,8 @@
   // («12 goals open») and the week review («1 of 13») all count the same 13; only the ring «Bewegen» says it counts its part.
   // V3 (Noah «3a» of the Vereinfachen order): ONE number for the week, «k of n units» Monday to Sunday (ticked and planned);
   // the goals themselves stay on the week page («Goals this week») and the rings keep their own 7-day window.
-  const units = $derived(data && $weekDoneN != null ? unitsOfWeek({ acts: data.acts, states, log: data.log, today, sets: $weekSets, doneN: $weekDoneN }) : null); // «Eine Wochenrechnung»: the done units are the shared number; empty until it is read
-  const moveLine = $derived(units ? t('this week {k} of {n} units (Mon to Sun)', { k: units.done, n: units.total }) : '');
+  const share = $derived(data && $weekShare ? $weekShare : null); // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the one place wochenzahlen.js; empty until it is read
+  const moveLine = $derived(share && (share.of || share.extra) ? t('this week {share} (Mon to Sun)', { share: shareLine(share) }) : '');
   const todayLine = $derived(
     [fmt(today, { weekday: 'long', day: 'numeric', month: 'short' }), moveLine, season ? (season.half === 'summer' ? t('Summer') : t('Winter')) : ''].filter(Boolean).join(' · '),
   );
@@ -280,7 +281,7 @@
         </div>
         <div class="col">
           <Sec id="week-h" title={t('This week')} sub={t('your ticks and fixed dates · a tap plans the week')}>
-            <WeekGlance acts={data.acts} {states} log={data.log} {today} doneN={$weekDoneN} />
+            <WeekGlance acts={data.acts} {states} log={data.log} {today} share={$weekShare ?? null} />
             <!-- «Aktiv und Auswerten» 3a (Noah 03.11.2026): the way to the Wochenrückblick starts here; «Planen und Rückschau vereinen» 4a (Noah 27.11.2026):
                  two links, «Meine Woche» (Training › Woche with the tabs Mein Trainingsplan and Trainingspläne) and the Wochenrückblick;
                  from Friday evening to Monday the Sunday thread says the week is nearly over -->

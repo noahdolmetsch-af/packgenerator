@@ -11,7 +11,7 @@
   import LazyPage from '../nav/LazyPage.svelte';
   import { db } from '../db.js';
   import { racesQuery, saveRace, cacheQuery } from './store.js';
-  import { raceOf, schedule, lineKm, countdown } from './race.js';
+  import { raceOf, schedule, lineKm, countdown, promoteDays } from './race.js';
   import { POI_CACHE } from './outside.js';
   import { mergePois } from './more.js';
   import { paceFromRides, loadedBy, assumptionsOf, compareWays, simPlan } from './strategy.js';
@@ -96,6 +96,19 @@
       : null,
   );
   const cd = $derived(trip?.startDate ? countdown(trip.startDate, today) : null);
+  // the goal in days lives on the trip (one source): an old stored goal, or one put back by a scenario, is moved there once
+  $effect(() => {
+    const p = trip && $racesQ !== undefined ? promoteDays(stored) : null;
+    if (!p) return;
+    (async () => {
+      if (p.days != null && p.days !== trip.days) await db.trips.update(id, { days: p.days, updatedAt: new Date().toISOString() });
+      await saveRace(id, (cur) => {
+        const next = { ...cur };
+        delete next.targetDays;
+        return next;
+      });
+    })();
+  });
 </script>
 
 {#if $tripQ === undefined}

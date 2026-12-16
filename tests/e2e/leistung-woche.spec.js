@@ -79,7 +79,7 @@ test('Training › Woche: the analyses over the weeks, hide and undo, switch in 
   // power curve: 90 days against the year
   await expect(card('pcurve')).toContainText('beste der letzten 90 Tage');
   await expect(card('pcurve')).toContainText(`beste ${zurichToday().slice(0, 4)}`);
-  await expect(card('pcurve')).toContainText(/20 Min(: \d+ W in 90 Tagen, \d+ W im Jahr \(\w+\)| gleich: \d+ W| fast gleich: \d+ \/ \d+ W)\./);
+  await expect(card('pcurve')).toContainText(/20 min(: \d+ W in 90 Tagen, \d+ W im Jahr \(\w+\)| gleich: \d+ W| fast gleich: \d+ \/ \d+ W)\./);
   // efficiency: calm rides and a trend
   await expect(card('eff').locator('[data-point]').first()).toBeVisible();
   expect(await card('eff').locator('[data-point]').count()).toBeGreaterThanOrEqual(4);
@@ -106,7 +106,7 @@ test('Training › Woche: the analyses over the weeks, hide and undo, switch in 
   await expect(card('year')).toContainText(/\d{4} bis \d+\. \w+/);
   await expect(card('year').locator('.rn', { hasText: /^Aktivitäten$/ })).toBeVisible();
   // T1 plan kept: this week as rows (today still open), one bar per week for six weeks
-  await expect(card('plan').locator(`[data-plan-row="p9"]`)).toContainText('60 Min Z2');
+  await expect(card('plan').locator(`[data-plan-row="p9"]`)).toContainText('60 min Z2');
   await expect(card('plan').locator(`[data-plan-row="p9"]`)).toContainText('noch offen');
   await expect(card('plan').locator('[data-plan-week]')).toHaveCount(6);
   await expect(card('plan').locator('[data-plan-week]').last()).toContainText('Diese Woche');
@@ -121,7 +121,7 @@ test('Training › Woche: the analyses over the weeks, hide and undo, switch in 
   await expect(card('decouple').locator('[data-readout]')).toContainText('Mittel aller Fahrten');
   await expect(card('decouple').locator('[data-decouple-sentence]')).toHaveText(/^Auf langen ruhigen Fahrten (steigt dein Puls im Schnitt um \d+\.\d %|bleibt dein Puls im Schnitt gleich bei gleicher Leistung \(-?\d+\.\d %\)).* Unter 5 % gilt als gute Ausdauer\.$/);
   await expect(card('decouple').locator('[data-plot]')).toHaveAttribute('aria-label', /^\d+ lange ruhige Fahrten, im Schnitt -?\d+\.\d %$/);
-  await expect(card('decouple')).toContainText(/\d+ Fahrten ab 1 Std\., meist Z1–Z2/);
+  await expect(card('decouple')).toContainText(/\d+ Fahrten ab 1 h, meist Z1–Z2/);
   // T4 FTP over the months: a line over 12 months, today in W and W/kg, no hint (hard 20 minutes in the last 6 weeks)
   await expect(card('ftp').locator('[data-plot]')).toHaveAttribute('aria-label', /^Geschätzte FTP über 12 Monate, heute \d+ W · \d\.\d W\/kg$/);
   await expect(card('ftp').locator('[data-ftp-now]')).toHaveText(/^Heute\s*\d+ W · \d\.\d W\/kg$/);

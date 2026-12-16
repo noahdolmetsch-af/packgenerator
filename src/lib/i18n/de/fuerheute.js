@@ -40,7 +40,7 @@ export default {
   'Day {n} of {m} of your tour.': 'Tag {n} von {m} deiner Tour.',
   'Nothing is planned yet.': 'Noch ist nichts geplant.',
   'Moved to tomorrow.': 'Auf morgen verschoben.',
-  'In your week: {name}, {min} min.': 'In deiner Woche: {name}, {min} Min.',
+  'In your week: {name}, {min} min.': 'In deiner Woche: {name}, {min} min.',
   'Training|fh': 'Training',
   'That is harder than your values suggest.': 'Das ist mehr, als deine Werte vorschlagen.',
   'Move to tomorrow': 'Auf morgen verschieben',

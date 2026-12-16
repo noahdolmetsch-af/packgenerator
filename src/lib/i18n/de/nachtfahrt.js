@@ -11,7 +11,7 @@ export default {
   'Dark on this tour: about {time}.': 'Dunkel auf dieser Tour: etwa {time}.',
   'Type your lights on the live page, then the tour counts the battery.': 'Trag deine Lichter auf der Live-Seite ein, dann rechnet die Tour die Akkudauer.',
   'mode «{m}» lasts ({h} h)': 'Stufe «{m}» reicht ({h} h)',
-  'plan a charge on the way (empty to full: {m} min)': 'Laden unterwegs einplanen (leer bis voll: {m} Min)',
+  'plan a charge on the way (empty to full: {m} min)': 'Laden unterwegs einplanen (leer bis voll: {m} min)',
   'plan a charge or a power bank on the way': 'Laden oder eine Powerbank unterwegs einplanen',
   '{bag} holds {items} ({kg} kg). A bottle cage carries a bottle, not gear: is there a bag for these things?': '{bag}: {items} ({kg} kg). Ein Flaschenhalter trägt eine Flasche, keine Ausrüstung: gibt es eine Tasche für diese Sachen?',
 };

@@ -1,7 +1,7 @@
 <script>
   /**
    * «Schreibweise» (Noah 25.11.2026): after you save the text of an own rule, a quiet line suggests a better spelling
-   * (capital at the start of a sentence, «5 Std.» for «5h»). Only a suggestion: your text stays as you wrote it until you
+   * (capital at the start of a sentence, «5 h» for «5h»). Only a suggestion: your text stays as you wrote it until you
    * tap «Use it». `text` is the text just saved; `ontake` gets the suggested one.
    */
   import { Check } from '@lucide/svelte';

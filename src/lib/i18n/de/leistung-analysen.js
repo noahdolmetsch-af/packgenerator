@@ -13,7 +13,7 @@ export default {
   'Ø HR|an': 'Ø Puls',
   'Climb|an': 'Anstieg',
   'Break|an': 'Pause',
-  '{n} min|an': '{n} Min',
+  '{n} min|an': '{n} min',
   '{n} s|an': '{n} s',
   'today|an': 'heute',
   // Anstiege dieser Fahrt
@@ -39,7 +39,7 @@ export default {
   'Shaded: km {from}–{to}. Tap the section again to clear it.': 'Markiert: km {from}–{to}. Abschnitt nochmals antippen hebt es auf.',
   // Puls mal Leistung
   'Heart rate ↓ · power →|an': 'Puls ↓ · Leistung →',
-  '{m} min in heart rate zone {h} and power zone {p}': '{m} Min in Pulszone {h} und Leistungsbereich {p}',
+  '{m} min in heart rate zone {h} and power zone {p}': '{m} min in Pulszone {h} und Leistungsbereich {p}',
   'Minutes per heart rate zone (row) and power zone (column). Bottom left corner = high heart rate at little power.': 'Minuten pro Pulszone (Zeile) und Leistungsbereich (Spalte). Ecke unten links = hoher Puls bei wenig Leistung.',
   // Erste gegen zweite Hälfte
   'halves of equal time': 'gleich lange Hälften',

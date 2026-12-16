@@ -6,16 +6,16 @@
    * acts, states, log: from flowQuery / flowStates; the plan comes from lib/flowweek.js (no suggestions here).
    */
   import { Check, Clock, ChevronRight } from '@lucide/svelte';
-  import { weekPlan, weekUnits } from '../flowweek.js';
+  import { weekPlan } from '../flowweek.js';
   import { weekSets } from './weekunits.js';
+  import { shareLine } from '../woche/words.js';
   import { actName } from './ui.svelte.js';
   import { tileName } from './hobby/words.js';
   import { t, tn, locale } from '../i18n.svelte.js';
 
-  let { acts = [], states = [], log = [], today, doneN = null } = $props(); // doneN: the shared number of the units done (weekDoneN); null while it is read
+  let { acts = [], states = [], log = [], today, share = null } = $props(); // share: «x of y planned sessions» of the week (weekShare, one place); null while it is read
   const sets = $derived($weekSets ?? { fixed: [], plans: [] });
   const week = $derived(weekPlan({ acts, states, log, today, fixed: sets.fixed, plans: sets.plans, no: [], forecast: null }).days);
-  const units = $derived(weekUnits(week, doneN));
   const byId = $derived(new Map(acts.map((a) => [a.id, a])));
   const wd = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
   const name = (id) => {
@@ -43,7 +43,7 @@
 
 <a class="card wg" href="#/flow/week" data-week-glance onclick={openDay}>
   <span class="top">
-    <span class="wgl">{doneN == null ? '' : units ? t('{k} of {n} units this week (Mon to Sun)', { k: units.done, n: units.total }) : t('No units ticked or planned this week')}</span>
+    <span class="wgl">{share == null ? '' : share.of || share.extra ? t('This week: {share} (Mon to Sun)', { share: shareLine(share) }) : t('No units ticked or planned this week')}</span>
     <span class="go">{t('Plan the week')}<ChevronRight size={16} aria-hidden="true" /></span>
   </span>
   <ol class="days">

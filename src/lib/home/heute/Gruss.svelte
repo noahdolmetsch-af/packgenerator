@@ -33,7 +33,7 @@
       {#if h.mundart}<p class="mundart" data-mundart lang="gsw">{h.mundart}</p>{/if}
       <!-- UI-Ziele #17 (Noah 20.10.2026 «freigabe»): «Was häsch vor?» as chips; while customising a list to sort -->
       <!-- «Alltag sichtbar» (Noah 24.10.2026 «1a»): the quick start «Heute fahren» stays visible at night too -->
-      {#if h.ready}<GoalChips editing={h.editing} next={h.next} now={h.now} hideTrip={h.tourOnce} hideTick={h.hakenTop} onride={h.startQuick} ontrip={() => (countUse('trip'), openNew('list'))} />{/if}
+      {#if h.ready}<GoalChips next={h.next} now={h.now} hideTrip={h.tourOnce} hideTick={h.hakenTop} onride={h.startQuick} ontrip={() => (countUse('trip'), openNew('list'))} />{/if}
       {#if !h.wx && h.ready && !h.emptyDevice}
         {#if !h.place}
           <button type="button" class="linkq" aria-expanded={placeOpen} onclick={() => (placeOpen = !placeOpen)}>{t('Set your home place for the weather')}</button>

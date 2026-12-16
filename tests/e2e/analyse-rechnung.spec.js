@@ -23,7 +23,7 @@ test('Cardio load: «Wie wird gerechnet?» shows the weights and the newest day 
   await calc.locator('summary').click();
   await expect(calc.locator('.zw li')).toHaveCount(4);
   await expect(calc.locator('.zw')).toContainText('×4');
-  await expect(calc.locator('[data-calc-example]')).toContainText('60 Min. leicht ×1 + 12 Min. mittel ×2 + 4 Min. hart ×3 = 96 Punkte');
+  await expect(calc.locator('[data-calc-example]')).toContainText('60 min leicht ×1 + 12 min mittel ×2 + 4 min hart ×3 = 96 Punkte');
   if (process.env.ANALYSE_SHOTS) await page.screenshot({ path: `qa/analyse/analyse-rechnung-${info.project.name}.png`, fullPage: true });
   // the «?» under the title explains «Punkte», «hart» and «Spitze» (and closes again)
   const words = page.locator('[data-words]');

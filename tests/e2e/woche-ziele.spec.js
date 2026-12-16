@@ -25,7 +25,7 @@ test('Woche: «n von m Einheiten erledigt» and the goals of the week stand on t
   await page.reload();
   await ready(page);
   // two units of the ring «Bewegen» this week, both done (the meditation ticks are the goals' business)
-  await expect(page.locator('[data-week-units]')).toContainText('2 von 2 Einheiten erledigt');
+  await expect(page.locator('[data-week-units]')).toContainText('2 Einheiten erledigt') // no weekly plan saved here: «n Einheiten erledigt», no «von m» (Noah «a» 14.12.2026);
   // the goals of the week: empty at first, a tap adds one, the bar counts the two ticks
   const goals = page.locator('[data-week-goals]');
   await expect(goals).toBeVisible();

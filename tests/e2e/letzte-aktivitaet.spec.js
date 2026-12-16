@@ -78,7 +78,7 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   await expect(vals).toContainText('680');
   await expect(vals).toContainText('138');
   await expect(card.locator('[data-zones]')).toBeVisible();
-  await expect(card).toContainText(/Max \d+ · Z2 \d+ Min \(\d+ %\)/);
+  await expect(card).toContainText(/Max \d+ · Z2 \d+ min \(\d+ %\)/);
   // the time before: the same ride, the first of the earlier ones
   await expect(card.locator('[data-letzte-before]')).toContainText('Letztes Mal');
   // nothing was counted for this ride (no tick in the log): the card says no sentence of its own
@@ -200,7 +200,7 @@ test('Heute: a workout of the watch shows its pulse, the time in the zones and a
   await expect(card).toContainText('Von deiner Fitbit-Uhr');
   const puls = card.locator('[data-letzte-uhrpuls]');
   await expect(puls.locator('[data-zones]')).toBeVisible();
-  await expect(puls).toContainText(/Max \d+ · Z2 \d+ Min \(\d+ %\)/);
+  await expect(puls).toContainText(/Max \d+ · Z2 \d+ min \(\d+ %\)/);
   await expect(puls).not.toContainText('Puls von der Uhr'); // it is the watch's own workout: no extra word
   await expect(puls.locator('[data-letzte-kurve]')).toBeVisible();
   // the chart has a scale and a readout; a tap on the curve says the exact value (Noah 07.12.2026 «anklickbar … Werte ableiten»)
@@ -210,7 +210,7 @@ test('Heute: a workout of the watch shows its pulse, the time in the zones and a
   await expect(wert).toContainText('Minute');
   await expect(wert).toContainText('Puls');
   await expect(wert).toContainText('Zone');
-  await expect(puls.locator('[data-letzte-zonen]')).toContainText('Min');
+  await expect(puls.locator('[data-letzte-zonen]')).toContainText('min');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await shot(page, info, 'heute-uhr-puls');
 });

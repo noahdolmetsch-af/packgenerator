@@ -47,7 +47,7 @@ export default {
   'Change the cover photo': 'Titelbild ändern',
   'Add a cover photo': 'Neues Titelbild',
   '{day} {time} booked · Played?': '{day} {time} gebucht · Gespielt?',
-  '{min} min · {court}': '{min} Min · {court}',
+  '{min} min · {court}': '{min} min · {court}',
   'Yes, played': 'Ja, gespielt',
   'Not played': 'Nicht gespielt',
   'played today': 'heute gespielt',

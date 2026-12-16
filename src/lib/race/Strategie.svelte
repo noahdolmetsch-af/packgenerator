@@ -30,14 +30,25 @@
   const SRC = { yours: 'yours', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
 
   // start of the race (learning 17:22: start day and time are inputs; they set the Sundays and day 1)
+  // one source (Noah 14.12.2026 «1-5a»): the day and the days are those of the trip (header, planning and the race list read the same), the time is stored here
   let startDay = $state('');
   let startTime = $state('');
   $effect(() => {
     startDay = ctx.race.start ? ctx.race.start.slice(0, 10) : '';
-    startTime = ctx.race.start ? ctx.race.start.slice(11, 16) : '08:00';
+    startTime = ctx.race.start ? ctx.race.start.slice(11, 16) : '06:00';
   });
-  const saveStart = () => startDay && ctx.save({ start: `${startDay}T${startTime || '08:00'}` });
-  const target = $derived(Number(stored.targetDays) || null);
+  const touch = (fields) => db.trips.update(ctx.trip.id, { ...fields, updatedAt: new Date().toISOString() });
+  const saveStart = async () => {
+    if (!startDay) return;
+    const time = startTime || '06:00';
+    if (startDay !== ctx.trip.startDate) await touch({ startDate: startDay });
+    await ctx.save({ start: `${startDay}T${time}` });
+  };
+  const saveDays = (e) => {
+    const n = Math.round(Number(e.currentTarget.value));
+    if (e.currentTarget.value !== '' && Number.isFinite(n) && n >= 1) touch({ days: Math.min(40, n) });
+  };
+  const target = $derived(Number(ctx.trip.days) > 1 ? Number(ctx.trip.days) : null);
   const needH = $derived(target && ctx.route?.km && sim ? sim.days.reduce((s, d) => s + d.rideH, 0) / target : null);
 
   // assumptions
@@ -116,12 +127,12 @@
 </script>
 
 <div class="rc-grid">
-  <RaceBox id="start" title={t('Start and goal')} what="The day and time of the start and how many days you give yourself." why="Everything else follows from it: the stages, the Sundays, the dark hours, the depot day." from="Your input; the trip's first day as the suggestion.">
+  <RaceBox id="start" title={t('Start and goal')} what="The day and time of the start and how many days you give yourself." why="Everything else follows from it: the stages, the Sundays, the dark hours, the depot day." from="Your input; the day and the days are those of the trip too, so the header, the planning and the race list show the same.">
     <div class="rc-inline">
       <label class="rc-lab">{t('Start day')}<input class="inp" type="date" bind:value={startDay} onchange={saveStart} data-race-start-day /></label>
       <label class="rc-lab">{t('Start time')}<input class="inp" type="time" bind:value={startTime} onchange={saveStart} data-race-start-time /></label>
     </div>
-    <label class="rc-lab">{t('Goal: days')}<input class="inp rc-num" type="number" min="1" max="40" value={stored.targetDays ?? ''} placeholder={t('open')} onchange={(e) => ctx.save({ targetDays: e.currentTarget.value === '' ? null : Number(e.currentTarget.value) })} data-race-target /></label>
+    <label class="rc-lab">{t('Goal: days')}<input class="inp rc-num" type="number" min="1" max="40" value={ctx.trip.days ?? ''} onchange={saveDays} data-race-target /></label>
     {#if needH}<p class="rc-text">{t('For {n} days you ride about {h} a day (without stops).', { n: target, h: hm(needH) })}</p>{/if}
     {#if cd && cd.days > 0}<p class="rc-note">{tn(cd.weeks, 'Still {n} week to the start.', 'Still {n} weeks to the start.')}</p>{/if}
   </RaceBox>

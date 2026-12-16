@@ -193,8 +193,8 @@ test('Fitbit workout: the pulse chart can be tapped, marks the highest value, sh
   await expect(chart.locator('[data-letzte-hoechst]')).toBeVisible();
   await expect(chart.locator('[data-letzte-hoechst-text]')).toContainText(/Max 1\d\d · Minute 10/);
   await expect(chart.locator('[data-erholung]')).toContainText('Erholung');
-  await expect(chart.locator('[data-erholung]')).toContainText('Nach 1 Min');
-  await expect(chart.locator('[data-erholung]')).toContainText('Nach 2 Min');
+  await expect(chart.locator('[data-erholung]')).toContainText('Nach 1 min');
+  await expect(chart.locator('[data-erholung]')).toContainText('Nach 2 min');
   // a tap shows the value of that minute, a tap after the end says so
   const plot = chart.locator('.plot');
   await plot.scrollIntoViewIfNeeded();

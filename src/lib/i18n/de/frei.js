@@ -222,7 +222,7 @@ export default {
   'Open the calendar settings': 'Kalender-Einstellungen öffnen',
   'Looking at your appointments …': 'Termine werden angesehen …',
   'No appointment in the next hours: time is not a limit.': 'Kein Termin in den nächsten Stunden: Die Zeit setzt keine Grenze.',
-  'About {n} min free before your next appointment.': 'Etwa {n} Min. frei bis zum nächsten Termin.',
+  'About {n} min free before your next appointment.': 'Etwa {n} min frei bis zum nächsten Termin.',
   'Your own time choice stays.': 'Deine eigene Zeitwahl bleibt.',
   'Less than 15 minutes before your next appointment.': 'Weniger als 15 Minuten bis zum nächsten Termin.',
   'Where': 'Wo',

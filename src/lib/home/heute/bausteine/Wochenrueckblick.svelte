@@ -2,7 +2,7 @@
   // «Wochenrückblick» card, Sunday 17:00 to Monday 12:00 (Noah «1b»)
   export const slot = 'unter-gruss';
   export const order = 50;
-  export const show = (h) => h.loaded && !h.editing;
+  export const show = (h) => h.loaded;
 </script>
 
 <script>

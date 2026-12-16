@@ -213,7 +213,7 @@ export default {
   'Strong wind ahead ({w} km/h): windproof layer, plan slower.': 'Starker Wind voraus ({w} km/h): winddichte Schicht, plane langsamer.',
   'The next 3 hours look fine: no cold, no rain.': 'Die nächsten 3 Stunden sehen gut aus: keine Kälte, kein Regen.',
   'Now|hours': 'Jetzt',
-  '+{h} h': '+{h} Std.',
+  '+{h} h': '+{h} h',
   'Rain jacket': 'Regenjacke',
   'Warm layer, gloves': 'Warme Schicht, Handschuhe',
   'Arm warmers': 'Armlinge',

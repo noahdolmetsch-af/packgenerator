@@ -8,7 +8,7 @@ export default {
   'If you ride on now: arrival about {at}': 'Wenn du jetzt weiterfährst: Ankunft etwa {at}',
   'Pauses by reason': 'Pausen nach Grund',
   // 61 Vergessene Pause
-  'You stood still for {n} min.': 'Du bist {n} Min. gestanden.',
+  'You stood still for {n} min.': 'Du bist {n} min gestanden.',
   'Was it a pause?': 'War das eine Pause?',
   'Then the riding time and the pauses are right afterwards.': 'Dann stimmen Fahrzeit und Pausen nachher.',
   'No, leave it': 'Nein, so lassen',
@@ -78,7 +78,7 @@ export default {
   'Also keep the sound to listen to again': 'Ton zum Nachhören auch behalten',
   'Off: only the text stays, no sound is kept. On this device.': 'Aus: Nur der Text bleibt, kein Ton wird gespeichert. Auf diesem Gerät.',
   'Delete the sound': 'Ton löschen',
-  'Record the sound (1 min)': 'Ton aufnehmen (1 Min.)',
+  'Record the sound (1 min)': 'Ton aufnehmen (1 min)',
   'Sorting …': 'Gliedere …',
   'Make key points': 'Kernaussagen machen',
   'Only save as a note': 'Nur als Notiz speichern',

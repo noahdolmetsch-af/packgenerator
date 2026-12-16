@@ -162,7 +162,7 @@ export default {
   'Lower|bp': 'Unterer Wert',
   'Upper 70 to 250, lower 40 to 150, upper above lower.': 'Oberer Wert 70 bis 250, unterer 40 bis 150, der obere grösser als der untere.',
   'Blood pressure saved: {sys}/{dia}': 'Blutdruck gespeichert: {sys}/{dia}',
-  'Between 0.1 and 10 litres.': 'Zwischen 0,1 und 10 Litern.',
+  'Between 0.1 and 10 litres.': 'Zwischen 0.1 und 10 Litern.',
   'Water saved: {l} l': 'Trinkmenge gespeichert: {l} l',
   'Only this day’s entry goes.': 'Nur der Eintrag dieses Tages wird gelöscht.',
   'Only on this device, observation only. The same day again replaces its entry; the bin below deletes it.': 'Nur auf diesem Gerät, nur zum Beobachten. Derselbe Tag nochmals ersetzt seinen Eintrag; der Papierkorb unten löscht ihn.',

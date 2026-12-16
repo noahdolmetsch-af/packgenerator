@@ -102,7 +102,8 @@
           <section class="fq" aria-labelledby="h-fq" data-heute-fragen>
             <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
             <ul class="fql">
-              {#each okQs as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
+              <!-- one row per question, opened on demand (Noah «Freigeben» 15.12.2026, Fund F-12: four open cards pushed «Dein Normal» down) -->
+              {#each okQs as qq (qq.key)}<li><FrageKarte row q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
               {#each fewQs as qq (qq.key)}<li><FrageKarte slim q={qq} a={answers[qq.key]} /></li>{/each}
             </ul>
           </section>
@@ -149,6 +150,8 @@
   <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('Overview|tab')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
 
 
+  <!-- «Was du hier tun kannst» stands here at the end, not under the title (Noah «2a» 14.12.2026): the answer of the day follows the title at once -->
+  <div data-hilfe-ende></div>
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
   <PageTiles page="flow" />

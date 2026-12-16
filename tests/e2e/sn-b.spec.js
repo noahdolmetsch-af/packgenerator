@@ -56,7 +56,7 @@ test('Rückblick: state pills, the missing debrief on top with Undo, the figures
   const sub = (await page.locator('.hub .head .page-sub').textContent()) ?? '';
   const rides = Number(sub.match(/· (\d+) (?:hochgeladene|uploaded)/)?.[1] ?? 0);
   expect((await pillN(0)) + (await pillN(1)), 'Abgeschlossen + Bewertet = the trips and uploaded rides of the period').toBe(trips + rides);
-  await expect(page.locator('.hub .head .page-sub')).toContainText(`${T('12 months')} · ${T('{n} trips ridden', { n: trips })}`);
+  await expect(page.locator('.hub .head .page-sub')).toContainText(T('{n} trips ridden in 12 months', { n: trips }));
 
   // the trip whose debrief is missing: one main button «Rückblick schreiben» (Impeccable Rückblick 2), a quiet «Nicht gefahren»
   const hero = page.locator('[data-open-debrief]');
@@ -110,7 +110,7 @@ test('Logbuch: a pill per trip, chips per state, the year as a toggle', async ({
   await start(page, context);
   await page.goto('./#/debrief/logbook');
   await expect(page.getByRole('heading', { level: 1, name: T('Tour book') })).toBeVisible();
-  await expect(page.locator('.lbsub')).toContainText(new RegExp(esc(T('{n} debriefs missing', { n: 'X' })).replace('X', '\\d+')));
+  await expect(page.locator('.lbsub')).toContainText(new RegExp(esc(T('{n} without a debrief', { n: 'X' })).replace('X', '\\d+')));
 
   // the year is a toggle, no drop-down
   await expect(page.locator('#logbook select')).toHaveCount(0);

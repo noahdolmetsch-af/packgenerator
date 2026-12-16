@@ -30,7 +30,7 @@ export default {
   'Shall I remind you in future?': 'Soll ich dich in Zukunft erinnern?',
   'Pack, charge, check the weather.': 'Packen, laden, Wetter prüfen.',
   'Lube the chain: every 300 km or after a ride in the rain.': 'Kette ölen: alle 300 km oder nach einer Regenfahrt.',
-  '1 h before': '1 Std. vorher',
+  '1 h before': '1 h vorher',
   'Other time …': 'Andere Zeit …',
   'Other …': 'Andere …',
   'Reminder saved.': 'Erinnerung gespeichert.',

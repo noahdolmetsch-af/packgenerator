@@ -22,7 +22,7 @@ export default {
   'Offer not found': 'Angebot nicht gefunden',
   'It is not on this device. Load the backup that has it, or start a new offer.': 'Es ist nicht auf diesem Gerät. Lade das Backup, in dem es ist, oder starte ein neues Angebot.',
   'Tennis lesson': 'Tennis-Lektion',
-  '60 min · single or group up to 4': '60 Min · Einzel oder Gruppe bis 4',
+  '60 min · single or group up to 4': '60 min · Einzel oder Gruppe bis 4',
   Single: 'Einzel',
   'Guided bikepacking tour': 'Geführte Bikepacking-Tour',
   '2 days · up to 6 people': '2 Tage · bis 6 Personen',

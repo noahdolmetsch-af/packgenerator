@@ -24,7 +24,7 @@ export default {
   'show|filter': 'zeigen',
   'hide|filter': 'ausblenden',
   'without outliers|filter': 'ohne Ausreisser',
-  'Hides single values far off the rest (more than 1.5 times the middle half away).|filter': 'Blendet einzelne Werte aus, die weit weg vom Rest liegen (mehr als das 1,5-Fache der mittleren Hälfte).',
+  'Hides single values far off the rest (more than 1.5 times the middle half away).|filter': 'Blendet einzelne Werte aus, die weit weg vom Rest liegen (mehr als das 1.5-Fache der mittleren Hälfte).',
   'Mark days|filter': 'Tage markieren',
   'Mark the days of|filter': 'Markiere die Tage von',
   'none|filter': 'keine',

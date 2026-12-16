@@ -115,7 +115,7 @@ export default {
   fewer: 'weniger',
   '+ all': '+ alle',
   'Time is up ✓': 'Zeit um ✓',
-  'Goal {n} min': 'Ziel {n} Min',
+  'Goal {n} min': 'Ziel {n} min',
   'bowl in {t}': 'Klang in {t}',
   'No singing bowl': 'Ohne Klangschale',
   'Singing bowl at {times}': 'Klangschale bei {times}',
