@@ -41,7 +41,7 @@ export default {
   'It was ridden without a list from the app. Reopen it to add one.': 'Sie wurde ohne Liste aus der App gefahren. Öffne sie wieder, um eine anzulegen.',
   'Packing list as ridden': 'Packliste wie gefahren',
   // Heute: the open debrief and the question
-  '{title} ({date}): fill in the debrief · 2 min.': '{title} ({date}): Rückblick ausfüllen · 2 Min.',
+  '{title} ({date}): fill in the debrief · 2 min.': '{title} ({date}): Rückblick ausfüllen · 2 min.',
   '{title} ({date}): date passed. Did you ride?': '{title} ({date}): Datum vorbei. Bist du gefahren?',
   '{title} ({date}): date passed. Did you go?': '{title} ({date}): Datum vorbei. Hat sie stattgefunden?',
   'Saved: you rode {trip}. The list is fixed now.': 'Gespeichert: {trip} gefahren. Die Liste ist jetzt fest.',

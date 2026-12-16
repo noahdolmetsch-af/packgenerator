@@ -93,4 +93,6 @@ export default {
     'Sechs Schritte unter einem To-do fängt man leichter an als sechs lose To-dos; hake heute den ersten ab.',
   'Move the one thing you really want to do today to the top; the rest can wait for tomorrow with one swipe.':
     'Schieb das Eine, das du heute wirklich tun willst, nach oben; der Rest wartet mit einem Wisch bis morgen.',
+  'Start with 60 km and look at the forest share and the sunset line first: in December a round of 80 km with 1500 m up is often dark before you are back.':
+    'Fang mit 60 km an und schau zuerst auf den Waldanteil und die Zeile mit dem Sonnenuntergang: Im Dezember ist eine Runde von 80 km mit 1500 m Anstieg oft dunkel, bevor du zurück bist.',
 };

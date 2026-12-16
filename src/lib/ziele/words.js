@@ -8,6 +8,7 @@ import { dauer } from '../dauer.js';
 import { actName } from '../flow/ui.svelte.js';
 import { msName } from '../flow/hobby/words.js';
 import { weekdayLong } from '../flow/auswertung/words.js';
+import { shareLine } from '../woche/words.js';
 
 
 /** An amount with its unit: «45 min», «1:30 h», «120 km», «3». */
@@ -74,7 +75,7 @@ export function lineOf(i) {
     case 'weekHours':
       return i.state === 'done' ? t('The goal of the week is reached.|ziele') : t('{missing} to go until Sunday, the plan holds {planLeft}.|ziele', { missing: amount('min', v.missing), planLeft: amount('min', v.planLeft) });
     case 'plan':
-      return t('{done} of {units} units of the plan ticked|ziele', { done: v.done, units: v.units });
+      return shareLine(v.share);
     case 'weekGoal':
       return i.state === 'done' ? t('Reached this week|ziele') : v.days <= 1 ? t('{left} to go today|ziele', { left: amount(i.unit, v.left) }) : t('{left} to go in {days} days|ziele', { left: amount(i.unit, v.left), days: v.days });
     case 'year': {

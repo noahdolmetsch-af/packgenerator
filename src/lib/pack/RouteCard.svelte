@@ -11,6 +11,7 @@
    */
   import { readRouteFile, routeFromGpx, splitRoute } from '../route/fromgpx.js'; // «Neue Quellen» 20.10.2026: with the GPX waypoints
   import PasstHier from '../ui/PasstHier.svelte';
+  import LinkRow from '../ui/LinkRow.svelte';
   import RouteCheck from '../route/RouteCheck.svelte';
   import RouteKnown from '../route/RouteKnown.svelte'; // S3 «Route kennt deine Erfahrung»
   import RwgpsLink from '../sources/RwgpsLink.svelte';
@@ -92,6 +93,9 @@
     if (p.check && !p.check.ok) pending = p;
     else ((pending = null), useRoute(p.route));
   }
+  // «Route ändern» (Noah «1 2 4 5» 16.12.2026): the window plans a way over a tapped place; the trip takes the new route (Undo on the page of the trip)
+  let aendernOpen = $state(false);
+  const useChanged = (r) => onchange((tr) => ({ route: r }));
   const usePending = () => (pending && useRoute(pending.route), (pending = null));
   // «Neue Quellen» 20.10.2026: the GPX of a Ride with GPS link, read like a file
   const fromLink = (text, file) => ((msg = ''), offer(routeFromGpx(text, file)));
@@ -132,7 +136,12 @@
       {@render climbs()}
       <RoutePois {trip} />
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
-      <a class="fuel-lk" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}<ChevronRight size={16} aria-hidden="true" /></a>
+      <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
+      <LinkRow data-route-links>
+        <a class="btn btn-link" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}</a>
+        <a class="btn btn-link" href={`#/trips/vorschlaege/own-${trip.id}`} data-route-own>{t('Weather, light and places to eat')}</a>
+        {#if onchange}<button type="button" class="btn btn-link" onclick={() => (aendernOpen = true)} data-route-aendern-open>{t('Change the route')}</button>{/if}
+      </LinkRow>
     {:else if route}
       {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
@@ -145,20 +154,12 @@
     {#if onchange}<RwgpsLink onload={fromLink} label={route ? t('Other route from Ride with GPS') : ''} />{/if}
     {#if pending}<RouteCheck check={pending.check} name={pending.route.name} onuse={usePending} oncancel={() => (pending = null)} />{/if}
     {#if msg}<p class="warn" role="alert">{msg}</p>{/if}
+    {#if aendernOpen && route?.line?.length > 1}{#await import('../route/RouteAendern.svelte') then m}<m.default {route} tripBikeId={trip.bikeId ?? null} onapply={useChanged} onclose={() => (aendernOpen = false)} />{:catch}{/await}{/if}
     {#await import('../wetter/TourWetter.svelte') then m}<m.default {trip} />{:catch}{/await}
   </div>
 </section>
 
 <style>
-  .fuel-lk {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: var(--tap);
-    justify-self: start;
-    color: var(--accent);
-    font-weight: 600;
-  }
   .rc {
     min-width: 0;
   }

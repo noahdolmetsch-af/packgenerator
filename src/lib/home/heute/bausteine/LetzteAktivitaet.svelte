@@ -2,7 +2,7 @@
   // «Letzte Aktivität» (Noah 06.12.2026): the newest thing done, every sport, right under the chips, before «Frage des Moments» (3) and «Heute abhaken» (4)
   export const slot = 'gruss';
   export const order = 2;
-  export const show = (h) => h.loaded && !h.editing;
+  export const show = (h) => h.loaded;
 </script>
 
 <script>

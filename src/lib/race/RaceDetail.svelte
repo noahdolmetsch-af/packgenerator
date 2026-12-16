@@ -4,17 +4,17 @@
    * Paket U «Rennen»: one race (#/race/<tripId>/<part>). Builds what every part needs once (the race with
    * its suggestions, the route, the plan, the stops) and shows the five parts as tabs; each part loads on
    * its first visit. Parts get `ctx` = { trip, race, stored, save, route, pts, plan, pois, own, osm,
-   * items, bikes, bike, trips, races, today, fromRides, as, sims, sim, way, acts, rides }.
+   * items, bikes, bike, trips, races, today, fromRides, as, sims, sim, fit, way, acts, rides }.
    */
   import { liveQuery } from 'dexie';
   import Crumb from '../flow/kit/Crumb.svelte';
   import LazyPage from '../nav/LazyPage.svelte';
   import { db } from '../db.js';
   import { racesQuery, saveRace, cacheQuery } from './store.js';
-  import { raceOf, schedule, lineKm, countdown } from './race.js';
+  import { raceOf, schedule, lineKm, countdown, promoteDays } from './race.js';
   import { POI_CACHE } from './outside.js';
   import { mergePois } from './more.js';
-  import { paceFromRides, loadedBy, assumptionsOf, compareWays, simPlan } from './strategy.js';
+  import { paceFromRides, loadedBy, assumptionsOf, planFor, simPlan } from './strategy.js';
   import { PARTS, raceHref } from './parts.js';
   import { localDay } from '../localday.js';
   import SampleBar from './SampleBar.svelte';
@@ -82,8 +82,11 @@
   const pois = $derived(mergePois(own, osm));
   // Strategie: your pace (loaded apart from light), the assumptions and the three ways played through
   const fromRides = $derived(paceFromRides($actsQ ?? [], $ridesQ ?? [], loadedBy($tripsQ ?? [], stored.loadedIds ?? [])));
-  const as = $derived(assumptionsOf(stored, fromRides));
-  const sims = $derived(race?.start && route?.km ? compareWays({ km: route.km, profile: route.profile, pois, start: race.start, as, own: stored.ownAssume ?? [], fixed: stored.fixedNights ?? {} }) : []);
+  // the plan inputs of the race in ONE place (planFor): the goal in days of the trip pulls the riding hours a day up when it must
+  const planned = $derived(race?.start && route?.km ? planFor({ km: route.km, profile: route.profile, pois, start: race.start, stored, fromRides, goalDays: Number(trip?.days) > 1 ? trip.days : null }) : null);
+  const as = $derived(planned?.as ?? assumptionsOf(stored, fromRides));
+  const sims = $derived(planned?.sims ?? []);
+  const fit = $derived(planned?.fit ?? null);
   const way = $derived(stored.way ?? 'mixed');
   const sim = $derived(sims.find((x) => x?.way === way) ?? null);
   // the time plan of all parts: the stages of your way (they end at the beds), else an even plan
@@ -92,10 +95,23 @@
   // the parts wait for the stored race too: a part reads it once when it opens (Anstiege: ?climb=<n>, the minimum gain)
   const ctx = $derived(
     trip && race && $racesQ !== undefined
-      ? { trip, race, stored, save, route, pts, plan, pois, own, osm, osmAt: $osmQ?.at ?? null, items: $itemsQ ?? [], bikes: $bikesQ ?? [], bike: ($bikesQ ?? []).find((b) => b.id === trip.bikeId) ?? null, trips: $tripsQ ?? [], races: $racesQ ?? {}, today, fromRides, as, sims, sim, way, acts: $actsQ ?? [], rides: $ridesQ ?? [] }
+      ? { trip, race, stored, save, route, pts, plan, pois, own, osm, osmAt: $osmQ?.at ?? null, items: $itemsQ ?? [], bikes: $bikesQ ?? [], bike: ($bikesQ ?? []).find((b) => b.id === trip.bikeId) ?? null, trips: $tripsQ ?? [], races: $racesQ ?? {}, today, fromRides, as, sims, sim, fit, way, acts: $actsQ ?? [], rides: $ridesQ ?? [] }
       : null,
   );
   const cd = $derived(trip?.startDate ? countdown(trip.startDate, today) : null);
+  // the goal in days lives on the trip (one source): an old stored goal, or one put back by a scenario, is moved there once
+  $effect(() => {
+    const p = trip && $racesQ !== undefined ? promoteDays(stored) : null;
+    if (!p) return;
+    (async () => {
+      if (p.days != null && p.days !== trip.days) await db.trips.update(id, { days: p.days, updatedAt: new Date().toISOString() });
+      await saveRace(id, (cur) => {
+        const next = { ...cur };
+        delete next.targetDays;
+        return next;
+      });
+    })();
+  });
 </script>
 
 {#if $tripQ === undefined}

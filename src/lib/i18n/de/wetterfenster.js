@@ -13,7 +13,7 @@ export default {
   'Thunderstorms possible later, {from} to {to}.': 'Gewitter möglich später, {from} bis {to}.',
   'Rain chance up to {p} %.': 'Regenchance bis {p} %.',
   'Light for your ride': 'Licht für die Fahrt',
-  '{h} h {m} min of daylight': '{h} Std. {m} Min. Tageslicht',
+  '{h} h {m} min of daylight': '{h} h {m} min Tageslicht',
   'Lights on from {at}': 'Licht an ab {at}',
   'Sunrise and sunset from the forecast. The time for the lights is a suggestion: half an hour before sunset.': 'Sonnenauf- und -untergang aus der Vorhersage. Die Zeit für das Licht ist ein Vorschlag: eine halbe Stunde vor Sonnenuntergang.',
   'No sun times yet. Set a place and sunrise, sunset and the time for the lights show here.': 'Noch keine Sonnenzeiten. Lege einen Ort fest, dann erscheinen hier Sonnenauf- und -untergang und die Zeit für das Licht.',

@@ -9,7 +9,7 @@
    * Your own data: pace (Dein Tempo), home place and your rides (for «new for you») are only read; «Not for me» and the
    * filters stay on this device. «Keep as a dream» adds the tour to Touren › Träume.
    */
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { PACE_KEY, paceOf } from '../lib/pace.js';
@@ -44,6 +44,7 @@
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
+  import { tourOfTrip, isOwnId, tripIdOf } from '../lib/route/eigene.js'; // «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026)
   import Uebernachten from '../lib/vorschlaege/Uebernachten.svelte';
   import RoutePois from '../lib/route/RoutePois.svelte';
   import { einkehrNote, suggestPicks, reachHours, BITE } from '../lib/vorschlaege/einkehr.js';
@@ -60,13 +61,13 @@
   import { answerLine } from '../lib/flow/form/words.js';
   import { lightDay } from '../lib/wetter/licht.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, toggleSaved, savedTours, byWindow, windowOf } from '../lib/vorschlaege/merkliste.js';
   import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -286,10 +287,16 @@
   );
   // «Wetter» (Noah 24.11.2026 «a»): one forecast for the starts of all tours (wetter.js); without it the lines and the filter are simply not there
   let wx = $state(null);
+  // an own route (`own-<trip id>`) asks for the cell of its own start, kept apart (key «wx-own») so the list of the suggestions keeps its answer
+  const ownCell = $derived(ownTour ? cellOf(ownTour) : null);
   $effect(() => {
     if (!tours) return;
+    const own = ownCell;
+    if (openId && isOwnId(openId) && !own) return;
+    const list = own ? untrack(() => (ownTour ? [ownTour] : [])) : tours;
+    if (!list.length) return;
     let gone = false;
-    loadWetter(db, tours).then((d) => !gone && (wx = d)).catch(() => {});
+    loadWetter(db, list, own ? { key: 'wx-own' } : {}).then((d) => !gone && (wx = d)).catch(() => {});
     return () => (gone = true);
   });
   // «Neuland» (Noah 24.11.2026 «1 bis 5»): what is new for you on a tour. Neuland's own count (cantons, passes, peaks, with the summit book) is only read;
@@ -356,7 +363,12 @@
   const lightVerdicts = $derived(wx && tours ? Object.fromEntries(shown.map((x) => [x.id, verdictFor(x, wx, flt.wday ?? 'today', today)]).filter((e) => e[1])) : {});
   const lightMap = $derived(Object.fromEntries(Object.entries(lightVerdicts).map(([id, v]) => [id, v.level])));
   const lightTexts = $derived(Object.fromEntries(Object.entries(lightVerdicts).map(([id, v]) => [id, `${t(WX_DAY[flt.wday ?? 'today'])}: ${wxWord(v)}`])));
-  const open = $derived(tours && openId ? tours.find((x) => x.id === openId) ?? null : null);
+  // «Meine Route wie ein Vorschlag»: the route of a trip opens as `own-<trip id>`, shaped like a tour; the ground and the technique come from OpenStreetMap (Technik reports its answer)
+  let ownRec = $state(null);
+  const ownTrip = $derived(openId && isOwnId(openId) ? ($tripsQ ?? []).find((x) => String(x.id) === tripIdOf(openId)) ?? null : null);
+  const ownTour = $derived(ownTrip ? tourOfTrip(ownTrip, ownRec?.id === openId ? ownRec.rec : null) : null);
+  const isOwn = $derived(!!ownTour);
+  const open = $derived(tours && openId ? (isOwnId(openId) ? ownTour : tours.find((x) => x.id === openId) ?? null) : null);
 
   // ---- texts
   const regionName = (key) => t(REGIONS.find((r) => r.key === key)?.name ?? '');
@@ -487,7 +499,7 @@
   const original = $derived(open ? originalOf(open) : null);
   const originalText = $derived(original ? (original.src === 'osm' ? t('View the route on OpenStreetMap') : original.stage ? t('View the original: SchweizMobil route {route}, stage {stage}', { route: original.route, stage: original.stage }) : t('View the original: SchweizMobil route {route}', { route: original.route })) : '')
   const openShare = $derived(open && shareMap ? shareMap.get(open.id) ?? null : null);
-  const openCanton = $derived(open && nl ? cantonNew(open, nl) : null);
+  const openCanton = $derived(open?.region && nl ? cantonNew(open, nl) : null);
   const ticked = $derived(open ? (goal.done[thisMonth] ?? []).includes(open.id) : false);
   // the profile and the map show the same place in both directions (Noah 23.11.2026 «1-5a», idea B): the cursor of the profile
   // is the dot on the map, and a tap on the map moves the cursor
@@ -534,6 +546,7 @@
   });
   // «Als Tour planen» (Noah 29.11.2026 «4a»): the tour becomes a trip with its route; the form suggests the best weather day; the packing list opens
   let plan = $state.raw(null);
+  let roundOpen = $state(false); // «Runde für mich» (Noah 14.12.2026): the round builder, opened from the chip under the intro
   // the starred places (shared list, Noah «Stern 1-5» 13.12.2026) are ticked beforehand in the window
   const starsQ = starsQuery();
   // kept by an effect, so the page is subscribed from the start (a store read only inside planTour would come too late, a derived one that nobody reads is never subscribed)
@@ -651,8 +664,8 @@
     await saveGpx(gpxOf(tour), tour.title);
   }
   /** «Uri · One way · 2 stages»: the day tours say how many stages they join. */
-  const kindLine = (tour) => `${regionName(tour.region)} · ${t(tourClass(tour))}${tour.days > 1 ? ' · ' + t('{n} stages', { n: tour.days }) : ''}`;
-  const tourClass = (tour) => (tour.kind === 'descent' ? 'Downhill|tour' : tour.kind === 'oneway' ? 'One way|tour' : 'Round trip|tour');
+  const kindLine = (tour) => `${tour.src === 'own' ? t('Your route') : regionName(tour.region)} · ${t(tourClass(tour))}${tour.days > 1 ? ' · ' + t('{n} stages', { n: tour.days }) : ''}`;
+  const tourClass = (tour) => (tour.kind === 'descent' ? 'Downhill|tour' : tour.kind === 'oneway' || tour.kind === 'line' ? 'One way|tour' : 'Round trip|tour');
 </script>
 
 {#snippet levels(tour)}
@@ -667,7 +680,7 @@
   {#if skiMode}
     {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
-    <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={kindLine(open)} />
+    <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={kindLine(open)} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
     <div class="map" data-vs-map>
       {#await import('../lib/spur/TourMap.svelte') then m}<m.default lines={[{ id: open.id, pts: open.line, n: 1, src: 'gpx' }]} marker={mark} height={420} strong onmap={onMapTap} light={lit} {focus} old={oldRuns} spots={mapSpots} label={t('Map of «{name}»: drag to move, pinch or wheel to zoom', { name: open.title })} />{:catch}{/await}
@@ -679,13 +692,13 @@
       {/each}
     </div>
     {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.some((s) => s.kind !== 'fountain') ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
-    <p class="src">{open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
+    <p class="src">{open.src === 'own' ? t('Map and heights: © swisstopo. Ground and technique: © OpenStreetMap contributors. Check closures and snow on the spot.') : open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
 
     <ul class="facts card" data-vs-facts>
       <li><b class="num">{num(open.km)} km</b><small>{t('Length|tour')}</small></li>
       <li><b class="num">+{num(open.up)} m</b><small>{t('Climb|tour')}</small></li>
       <li><b class="num">{hoursText(hoursOf(open, pace))}</b><small>{pace.mine ? t('At your pace') : t('Time|tour')}</small></li>
-      <li><b class="num">{num(open.single)} %</b><small>{t('Single trail|tour')}</small></li>
+      {#if open.single != null}<li><b class="num">{num(open.single)} %</b><small>{t('Single trail|tour')}</small></li>{/if}
     </ul>
     <LinkRow class="jump" data-vs-jump aria-label={t('Jump to')}>
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-einkehr]')} data-vs-jump-ek>{t('Stop on the way|jump')}</button>
@@ -709,7 +722,7 @@
     <PasstMir tour={open} rides={$paceQ?.rides ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
 
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
-    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={planTour} {planned} />
+    <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={isOwn ? null : planTour} {planned} />
 
     <CardFold id="vs:schlafen" label={t('Where to sleep')} hint={t('At the start, at the end and where the stages end')} keep keepMounted>
       <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
@@ -721,7 +734,7 @@
         <div class="card pad prof">
             <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
             <Untergrund cls={open.cls} />
-            <Technik tour={open} />
+            <Technik tour={open} onrec={isOwn ? (rec) => { if (!(ownRec?.id === open.id && ownRec.rec.ground === rec.ground)) ownRec = { id: open.id, rec }; } : null} />
           </div>
         <div class="steep" data-vs-steep>
           <h3>{t('The steepest pieces')}</h3>
@@ -815,6 +828,7 @@
       </section>
     </CardFold>
 
+    {#if !isOwn}
     <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
       <details class="card pad whybox" open>
         <KlappZeile id="vs-why">{t('Why this suggestion?')}</KlappZeile>
@@ -836,21 +850,27 @@
         {#if !home}<p class="hint"><Info size={14} aria-hidden="true" />{t('Set your home place and the app says how far the start is.')}</p>{/if}
       </details>
     </section>
+    {/if}
 
     <div class="acts">
+      {#if isOwn}
+        {#if !phone.matches}<button type="button" class="btn hi" onclick={() => switchTrip(ownTrip.id, '#/pack')} data-vs-own-trip><CalendarPlus size={16} aria-hidden="true" />{t('Open the trip')}</button>{/if}
+      {:else}
       {#if !phone.matches}<button type="button" class="btn hi" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={16} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
       <button type="button" class="btn" aria-pressed={isSaved(open)} data-vs-save onclick={() => toggleSave(open)}><Star size={16} aria-hidden="true" />{isSaved(open) ? t('Kept|vs') : t('Keep on the list')}</button>
       <button type="button" class="btn" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
+      {/if}
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
       {#if original}<a class="btn" href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original><ExternalLink size={16} aria-hidden="true" />{t('View original')}</a>{/if}
-      <button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
+      {#if !isOwn}<button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>{/if}
     </div>
     {#if note && !phone.matches}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
-    <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a trip, the packing list is ready then. Or keep it as a dream for later.')}</p>
+    <p class="next"><ChevronRight size={14} aria-hidden="true" />{isOwn ? t('Next: back to the trip, the packing list waits there.') : t('Next: plan it as a trip, the packing list is ready then. Or keep it as a dream for later.')}</p>
     {#if phone.matches}
       <MainBar>
         {#snippet children()}
-          <button type="button" class="btn hi go" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={20} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>
+          {#if isOwn}<button type="button" class="btn hi go" onclick={() => switchTrip(ownTrip.id, '#/pack')} data-vs-own-trip><CalendarPlus size={20} aria-hidden="true" />{t('Open the trip')}</button>
+          {:else}<button type="button" class="btn hi go" onclick={() => planTour(open)} data-vs-plan><CalendarPlus size={20} aria-hidden="true" />{planned(open) ? t('Open the trip') : t('Plan as a trip')}</button>{/if}
         {/snippet}
       </MainBar>
     {/if}
@@ -858,6 +878,7 @@
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Mountain bike tours from the official network of SchweizMobil')} />
     <SportWahl sport="mtb" onpick={pickSport} />
     <p class="intro">{t('The app suggests tours you can ride. Everything is a suggestion: change the filters, hide what is not for you.')}</p>
+    <LinkRow data-vs-rund><button type="button" class="btn btn-link" onclick={() => (roundOpen = true)} data-vs-round><Trees size={16} aria-hidden="true" />{t('Round for me')}</button></LinkRow>
 
     {#snippet filtersBox()}
     <section class="card pad filters" aria-label={t('Filters|tour')} data-vs-filters>
@@ -1060,6 +1081,7 @@
   {/if}
 </div>
 
+{#if roundOpen}{#await import('../lib/ueberraschung/SurpriseSheet.svelte') then m}<m.default mode="round" onclose={() => (roundOpen = false)} />{:catch}{/await}{/if}
 {#if plan}
   <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} places={plan.places ?? []} picks0={plan.picks ?? []} stateAt={plan.stateAt ?? null} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}

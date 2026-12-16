@@ -380,6 +380,7 @@ export function sessionRecords(tm, elapsed, now, day) {
     bowl: tm.bowl ?? null,
     sound: tm.sound ?? DEFAULT_SOUND,
     endSound: tm.endSound ?? DEFAULT_END_SOUND,
+    ...(tm.moodBefore ? { moodBefore: tm.moodBefore } : {}), // «Stimmung vorher» (Noah 13.12.2026)
   };
   return { entry, session };
 }

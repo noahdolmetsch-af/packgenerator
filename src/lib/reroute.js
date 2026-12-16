@@ -190,7 +190,20 @@ async function askBRouter(way, profile, fetcher, alt, opts) {
         }
         throw new Error('failed');
       }
-      if (!res.ok) throw new Error(res.status === 400 || res.status === 500 ? 'noroute' : 'failed');
+      if (!res.ok) {
+        // brouter.de answers 400 «operation killed by thread-priority-watchdog» when it is overloaded: that is «busy», not «no way»
+        if (res.status === 400 || res.status === 500) {
+          let said = '';
+          try {
+            said = await res.clone().text();
+          } catch {
+            /* a fetcher without a body text: read as before */
+          }
+          if (/watchdog|too many requests|overload/i.test(said)) throw new Error('busy');
+          throw new Error('noroute');
+        }
+        throw new Error('failed');
+      }
       let json;
       try {
         json = await res.json();
@@ -216,8 +229,8 @@ export const VALHALLA = 'https://valhalla1.openstreetmap.de/route';
 export const OSRM = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving';
 /** Valhalla refuses more than 150 km of path (measured 05.11.2026); as the crow flies we stop earlier. */
 export const VALHALLA_MAX_KM = 110;
-/** Valhalla's bicycle type for each BRouter profile (it changes the speed, hardly the way). */
-export const BICYCLE_TYPE = { trekking: 'Hybrid', fastbike: 'Road', gravel: 'Cross', mtb: 'Mountain' };
+/** Valhalla's bicycle type for each BRouter profile (it changes the speed, hardly the way; «gravel» takes 'Mountain': on a test round of 96 km it found 21 % tracks, «Cross» 16 %, 14.12.2026). */
+export const BICYCLE_TYPE = { trekking: 'Hybrid', fastbike: 'Road', gravel: 'Mountain', mtb: 'Mountain' };
 /** A reserve gets this long (ms) and is asked once. */
 export const RESERVE_TIMEOUT_MS = 10000;
 /** These failures of brouter.de send the question on to the reserve; «no way», «too far» and «offline» do not. */

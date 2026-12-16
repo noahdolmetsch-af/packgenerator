@@ -117,7 +117,7 @@
         </p>
       {/if}
       {#if hw}
-        <p class="ln" data-wk-hfv>{hw.diff > 0 ? t('HRV this week: {v} ms on average, {d} above your usual.', { v: num(hw.v), d: num(hw.diff) }) : hw.diff < 0 ? t('HRV this week: {v} ms on average, {d} below your usual.', { v: num(hw.v), d: num(-hw.diff) }) : t('HRV this week: {v} ms on average, about your usual.', { v: num(hw.v) })}</p>
+        <p class="ln" data-wk-hfv>{hw.place === 'above' ? t('HRV this week: {v} ms on average, above your usual range ({lo}–{hi}).', { v: num(hw.v), lo: num(hw.lo), hi: num(hw.hi) }) : hw.place === 'below' ? t('HRV this week: {v} ms on average, below your usual range ({lo}–{hi}).', { v: num(hw.v), lo: num(hw.lo), hi: num(hw.hi) }) : t('HRV this week: {v} ms on average, in your usual range ({lo}–{hi}).', { v: num(hw.v), lo: num(hw.lo), hi: num(hw.hi) })}</p>
       {/if}
       {#if usual}
         <p class="ln" data-wk-usual>{t('Your usual week: {h} h, {km} km, {n} sessions.', { h: dauerSek(usual.secs), km: num(usual.km), n: num(Math.round(usual.n)) })}</p>

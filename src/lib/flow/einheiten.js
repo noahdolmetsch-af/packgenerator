@@ -4,7 +4,8 @@
  * (Sportjahr, review per sport) read both together. Only reading: nothing new is saved, nothing is written into a tick.
  *
  * A unit: { id, day, at, actId | null, sport, ring, name?, min | null, minQuelle: 'gemessen' | 'ca.' | null,
- *           quelle: 'strava' | 'timer' | 'hand' | 'plan' | 'weg' | 'tp' | 'fitbit', km?, hm?, hr?, stravaId?, feel? }
+ *           quelle: 'strava' | 'timer' | 'hand' | 'plan' | 'weg' | 'tp' | 'fitbit', km?, hm?, hr?, stravaId?, feel?, innen? }
+ *   innen: true when the recording is indoors (a treadmill or a trainer, innen.js); absent otherwise, never stored.
  *
  * - A Strava tick (via 'strava', stravaId) and its Strava activity are ONE unit (never counted twice); the numbers
  *   (km, hm, heart rate, time) come from the activity.
@@ -20,6 +21,7 @@ import { actFor, sportKey, SPORTS } from '../stravaticks.js';
 import { usualFor } from './usualmin.js';
 import { fasseZusammen } from './doppelt-ticks.js';
 import { clearlyLonger, doubtful } from './uhreinheiten.js';
+import { isIndoorStrava, isIndoorText } from './innen.js';
 
 const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
 const mins = (s) => (num(s) ? Math.max(1, Math.round(Number(s) / 60)) : null);
@@ -70,6 +72,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     if (e.stravaId) u.stravaId = String(e.stravaId);
     if (e.zus?.length) u.zus = e.zus; // ticks of the same sport a few minutes apart, merged into this one (doppelt-ticks.js)
     if (e.feel) u.feel = e.feel; // the feeling arrives with «Training erfassen»; only passed on
+    if (a ? isIndoorStrava(a) : isIndoorText(e.fbType)) u.innen = true; // a treadmill or trainer ride: «indoor gerannt» (the watch says «Treadmill»)
     return u;
   };
 
@@ -106,6 +109,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
       if (s.hm) u.hm = s.hm;
       if (s.hr) u.hr = s.hr;
       if (s.name) u.name = s.name;
+      if (isIndoorStrava(a)) u.innen = true;
       u.stravaId = id;
       continue;
     }
@@ -122,6 +126,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     }
     const u = { id: `strava-${id}`, day: a.day, at: a.start ?? `${a.day}T12:00:00.000Z`, actId: act ? act.id : null, sport, ring: act?.ring ?? 'move', min, minQuelle, quelle: 'strava', stravaId: id };
     if (!act) u.stravaType = sportKey(a.type, !!a.trainer);
+    if (isIndoorStrava(a)) u.innen = true;
     if (s.name) u.name = s.name;
     if (s.km) u.km = s.km;
     if (s.hm) u.hm = s.hm;

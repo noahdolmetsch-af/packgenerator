@@ -9,14 +9,14 @@
   import { Timer, Sun, Target, CloudRain, SlidersHorizontal } from '@lucide/svelte';
   import { nonstop, hm } from './nonstop.js';
   import { assumptionsOf, ASSUME } from './strategy.js';
-  import { msOf } from './race.js';
+  import { msOf, raceOf } from './race.js';
   import { t, locale } from '../i18n.svelte.js';
 
   let { ctx } = $props();
   const ns = $derived(ctx.stored.nonstop ?? {});
   const route = $derived(ctx.stored.route ?? ctx.trip.route ?? null);
   const as = $derived(assumptionsOf(ctx.stored));
-  const startDef = $derived(ctx.trip.startDate ? `${ctx.trip.startDate}T${as.startAt?.value ?? '06:00'}` : '');
+  const startDef = $derived(raceOf(ctx.stored, ctx.trip).start);
   const vals = $derived({
     km: ns.km ?? (route?.km ? Math.round(route.km) : ''),
     gainM: ns.gainM ?? (route?.gainM ? Math.round(route.gainM) : ''),

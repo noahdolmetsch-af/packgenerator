@@ -20,7 +20,7 @@ export default {
   // Rennplanung: Velo und Cut-offs
   'Wear: {name} runs out before or on the race': 'Verschleiss: {name} ist vor oder auf dem Rennen am Ende',
   'Wear: {n} parts run out before or on the race': 'Verschleiss: {n} Teile sind vor oder auf dem Rennen am Ende',
-  'The plan arrives {h} h after the cut-off at {name}': 'Der Plan kommt {h} Std. nach dem Cut-off bei {name} an',
-  'Tightest cut-off: {name}, {h} h buffer': 'Engster Cut-off: {name}, {h} Std. Puffer',
-  'Cut-offs are fine, tightest buffer {h} h': 'Cut-offs passen, engster Puffer {h} Std.',
+  'The plan arrives {h} h after the cut-off at {name}': 'Der Plan kommt {h} h nach dem Cut-off bei {name} an',
+  'Tightest cut-off: {name}, {h} h buffer': 'Engster Cut-off: {name}, {h} h Puffer',
+  'Cut-offs are fine, tightest buffer {h} h': 'Cut-offs passen, engster Puffer {h} h',
 };

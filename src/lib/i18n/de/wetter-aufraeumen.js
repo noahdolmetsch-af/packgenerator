@@ -2,7 +2,7 @@
 export default {
   'rain since {at}': 'Regen seit {at}',
   'it rains now': 'es regnet jetzt',
-  'in the next {n} h': 'in den nächsten {n} Std.',
+  'in the next {n} h': 'in den nächsten {n} h',
   'Take rain gear.': 'Regenzeug einpacken.',
   'Windy: take a wind jacket.': 'Windig: Windjacke einpacken.',
   'Cold: dress warm.': 'Kalt: warm anziehen.',

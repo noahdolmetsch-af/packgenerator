@@ -76,10 +76,10 @@ test('A1 and A5: tick tiles, rings, the tab «Meine Sportarten» opens the sport
   await expect(main.locator('section[aria-labelledby="more-h"]')).toHaveCount(0);
   await expect(main.locator('#open-h')).toHaveCount(0);
   // the head line says how the units of the week stand (V3: ONE number, ticked and planned, Monday to Sunday), not «Heute, …»
-  await expect(main.locator('[data-today-line]')).toContainText(new RegExp(T('this week {k} of {n} units (Mon to Sun)', { k: '\\d+', n: '\\d+' }).replace(/[()]/g, '\\$&')));
+  await expect(main.locator('[data-today-line]')).toContainText(new RegExp(T('this week {share} (Mon to Sun)', { share: '.+' }).replace(/[()]/g, '\\$&')));
   await expect(main.locator('[data-today-line]')).not.toContainText(T('Today, {date}', { date: '' }).trim());
   // «Heute abhaken» names the same count as the head
-  await expect(main.locator('section[aria-labelledby="tick-h"] .sh p')).toHaveText(new RegExp(T('this week {k} of {n} units (Mon to Sun)', { k: '\\d+', n: '\\d+' }).replace(/[()]/g, '\\$&'), 'i'));
+  await expect(main.locator('section[aria-labelledby="tick-h"] .sh p')).toHaveText(new RegExp(T('this week {share} (Mon to Sun)', { share: '.+' }).replace(/[()]/g, '\\$&'), 'i'));
   await tapTab(page, T('My sports|tab'));
   await expect(page).toHaveURL(/#\/flow\/sports$/);
   const row = main.locator('li[data-row="meditation"]');

@@ -154,6 +154,7 @@
     <input type="file" accept=".gpx" multiple hidden onchange={loadRoute} disabled={!!busy} />
   </label>
   <p class="rc-note">{t('Many files at once are fine: they are joined in the order of their names (Sector 1, 2 … 11).')}</p>
+  {#if route}<p class="rc-note" data-race-route-replaces>{t('Choose all files at once: loading files again replaces the route shown here (Undo stays for a few seconds).')}</p>{/if}
   {#if msg}<p class="rc-warn" role="alert">{msg}</p>{/if}
 
   {#if route}

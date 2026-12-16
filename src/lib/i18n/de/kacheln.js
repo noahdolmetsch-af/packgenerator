@@ -16,7 +16,7 @@ export default {
   'A tap ticks, a second tap takes it back.': 'Ein Tippen hakt ab, ein zweites nimmt es zurück.',
   '••• or a long press:': '••• oder lange drücken:',
   'duration, place, stopwatch.': 'Dauer, Ort, Stoppuhr.',
-  'Here you choose, move and resize tiles.': 'Hier wählst du Kacheln, verschiebst sie und änderst ihre Grösse.',
+  'Here you move the parts of Heute, hide them and bring them back.': 'Hier verschiebst du die Teile von Heute, blendest sie aus und holst sie zurück.',
   'Next {i}/{n}|intro': 'Weiter {i}/{n}',
   'Done|intro': 'Fertig',
   'Skip|intro': 'Überspringen',

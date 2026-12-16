@@ -5,7 +5,7 @@ export default {
   '1. The load of each activity|nr': '1. Die Belastung jeder Aktivität',
   '{name}: ({np} W ÷ {ftp} W)² × {h} h × 100 = {load}|nr': '{name}: ({np} W ÷ {ftp} W)² × {h} h × 100 = {load}',
   '{name}: Strava’s relative effort {load}|nr': '{name}: relative Anstrengung von Strava {load}',
-  '{name}: {min} min at an average pulse of {hr} (pulse and time, like TRIMP) = {load}|nr': '{name}: {min} Min. bei einem Durchschnittspuls von {hr} (Puls und Zeit, wie beim TRIMP) = {load}',
+  '{name}: {min} min at an average pulse of {hr} (pulse and time, like TRIMP) = {load}|nr': '{name}: {min} min bei einem Durchschnittspuls von {hr} (Puls und Zeit, wie beim TRIMP) = {load}',
   'No activity this day, so the load is 0.|nr': 'An diesem Tag keine Aktivität, die Belastung ist also 0.',
   '2. The load of the day|nr': '2. Die Belastung des Tages',
   'All activities together: {load}|nr': 'Alle Aktivitäten zusammen: {load}',

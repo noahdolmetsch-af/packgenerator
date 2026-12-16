@@ -71,7 +71,7 @@ export default {
   'last {n} weeks · tap a day to see its sessions': 'letzte {n} Wochen · Tag antippen zeigt seine Sitzungen',
   less: 'weniger',
   more: 'mehr',
-  'This week so far: {n} min': 'Diese Woche bisher: {n} Min',
+  'This week so far: {n} min': 'Diese Woche bisher: {n} min',
   'Find patterns': 'Muster finden',
   'records, time of day, length, what helped': 'Rekorde, Tageszeit, Länge, was geholfen hat',
   'What helps you': 'Was dir hilft',

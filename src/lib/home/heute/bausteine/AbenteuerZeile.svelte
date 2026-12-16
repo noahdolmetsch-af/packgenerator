@@ -2,7 +2,7 @@
   // Träume und Neuland N12 «Ein Abenteuer im Monat»: one line, no tile
   export const slot = 'unter-gruss';
   export const order = 80;
-  export const show = (h) => h.loaded && !h.editing;
+  export const show = (h) => h.loaded;
 </script>
 
 <script>

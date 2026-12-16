@@ -61,7 +61,7 @@ export default {
   'See the items that were on no trip for 12 months.': 'Sieh die Teile, die 12 Monate auf keiner Tour waren.',
   'Keep them, archive them or sell them.': 'Behalte sie, archiviere sie oder verkaufe sie.',
   'Tap «Quick start».': 'Tippe auf «Schnellstart».',
-  '2.5 h, your last bike, the standard items and the weather are set.': '2,5 h, dein letztes Velo, die Standardteile und das Wetter sind gesetzt.',
+  '2.5 h, your last bike, the standard items and the weather are set.': '2.5 h, dein letztes Velo, die Standardteile und das Wetter sind gesetzt.',
   'Tap «New» › «Plan a trip».': 'Tippe auf «Neu» › «Tour planen».',
   'Fill in sport, when and how long; the weather comes from your postcode.': 'Fülle Sport, Wann und Wie lange aus; das Wetter kommt von deiner PLZ.',
   'The packing list comes in groups; change what you like.': 'Die Packliste kommt in Gruppen; ändere, was du willst.',

@@ -182,8 +182,8 @@ test('Tips of the day: short start, another suggestion, like it, never again', a
   for (const meal of ['breakfast', 'lunch', 'dinner']) {
     const tip = page.locator(`[data-ko-tip="${meal}"]`);
     await expect(tip.locator('[data-ko-tip-title]')).toBeVisible();
-    await expect(tip).toContainText(/(\d+) Min/);
-    const mins = Number((await tip.innerText()).match(/(\d+) Min/)[1]);
+    await expect(tip).toContainText(/(\d+) min/);
+    const mins = Number((await tip.innerText()).match(/(\d+) min/)[1]);
     expect(mins).toBeLessThanOrEqual(10);
   }
   await shotTop(page, info, 'tipps');

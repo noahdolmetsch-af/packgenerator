@@ -122,7 +122,7 @@ test('Worauf hab ich Lust: your week brings the weather and the free time, «Noc
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-week-note]')).toContainText('Regen oder Gewitter');
-  await expect(page.locator('[data-week-free]')).toContainText(/Etwa (39|40) Min. frei/);
+  await expect(page.locator('[data-week-free]')).toContainText(/Etwa (39|40) min frei/);
   const first = await page.locator('[data-pick]').first().getAttribute('data-pick');
   expect(['yoga', 'games', 'stretch', 'dance']).toContain(first); // rain: ideas for inside first
   const before = await page.locator('[data-pick]').count();

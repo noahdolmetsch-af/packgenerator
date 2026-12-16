@@ -104,5 +104,5 @@ export default {
   'No km in this period.': 'Keine km in diesem Zeitraum.',
   'kg CO₂ saved': 'kg CO₂ gespart',
   '{km} km by bike instead of by car': '{km} km Velo statt Auto',
-  'Estimated with 0.15 kg CO₂ per car km.': 'Geschätzt mit 0,15 kg CO₂ pro Auto-km.',
+  'Estimated with 0.15 kg CO₂ per car km.': 'Geschätzt mit 0.15 kg CO₂ pro Auto-km.',
 };

@@ -179,7 +179,8 @@ export const MIN_WEEK_DAYS = 3;
 export const SAME_MS = 2;
 
 /**
- * Your HFV in the week from monday to sunday against your usual (the middle of the 12 months before): { v (mean), diff (ms, + = above), n (days) }
+ * Your HFV in the week from monday to sunday against your usual (the middle of the 12 months before): { v (mean), diff (ms to the middle, + = above), n (days),
+ * lo, hi (the usual range), place ('above' | 'in' | 'below' the range) }
  * or null under MIN_WEEK_DAYS days with a value or without a usual range. table: Map day → { hrv }.
  */
 export function weekHfv(table, monday, sunday) {
@@ -192,5 +193,8 @@ export function weekHfv(table, monday, sunday) {
   if (vals.length < MIN_WEEK_DAYS || !n) return null;
   const v = Math.round(mean(vals));
   const diff = v - Math.round(n.median);
-  return { v, diff: Math.abs(diff) < SAME_MS ? 0 : diff, n: vals.length };
+  // lo–hi: your usual range (the middle half of the 12 months, as on Auswerten › Stand); place says where the week lies against it (Noah «4a» 16.12.2026)
+  const lo = Math.round(n.q1);
+  const hi = Math.round(n.q3);
+  return { v, diff: Math.abs(diff) < SAME_MS ? 0 : diff, n: vals.length, lo, hi, place: v > hi ? 'above' : v < lo ? 'below' : 'in' };
 }

@@ -5,5 +5,5 @@ export default {
   'Change|sport': 'Ändern',
   'Which of your sports is this?': 'Zu welcher deiner Sportarten gehört das?',
   'Only in the plan': 'Nur im Plan',
-  '{n} min planned': '{n} Min geplant',
+  '{n} min planned': '{n} min geplant',
 };

@@ -66,11 +66,11 @@ test('Woche planen: TrainingPeaks offers, the ticked go into the plan, the rest 
   await sheet.locator('input[type="number"]').fill('45');
   await sheet.getByRole('button', { name: T('Use this') }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(row('tp2-e2e1')).toContainText('45 Min');
+  await expect(row('tp2-e2e1')).toContainText('45 min');
 
   await block.locator('[data-tp-take]').click();
   await expect(page.locator('[data-session="tp2-e2e1"]')).toBeVisible();
-  await expect(page.locator('[data-session="tp2-e2e1"]')).toContainText('45 Min');
+  await expect(page.locator('[data-session="tp2-e2e1"]')).toContainText('45 min');
   await expect(page.locator('[data-session="tp2-e2e2"]')).toBeVisible();
   await expect(page.locator('[data-session="tp2-e2e3"]')).toHaveCount(0);
   await expect(block.locator('[data-tp-offer]')).toHaveCount(1); // only the unticked one stays offered

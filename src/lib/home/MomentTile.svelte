@@ -39,7 +39,7 @@
   {/if}
   <SeasonNow {today} compact />
   <p class="act"><a class="btn hi" href={step.href} onclick={go} data-moment-step>{t(step.label)}</a></p>
-  <p class="why">{t('Today shows the moment you are in. Move or remove this card under «Customise the start page».')}</p>
+  <p class="why">{t('Today shows the moment you are in. Move or hide this card with «Arrange Today» at the end of Heute.')}</p>
 </section>
 
 <style>

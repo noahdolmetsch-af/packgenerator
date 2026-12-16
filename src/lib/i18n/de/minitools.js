@@ -380,7 +380,7 @@ export default {
   'Pick the meeting point first.': 'Wähle zuerst den Treffpunkt.',
   'Add the people below, each with their start place.': 'Füge unten die Personen hinzu, je mit ihrem Startort.',
   'the day before': 'am Vortag',
-  'A guess: straight line × 1.3 for roads and paths, at each person’s speed, plus their buffer. Hills and traffic are not in it.': 'Eine Schätzung: Luftlinie × 1,3 für Strassen und Wege, im Tempo jeder Person, plus ihr Puffer. Steigungen und Verkehr sind nicht drin.',
+  'A guess: straight line × 1.3 for roads and paths, at each person’s speed, plus their buffer. Hills and traffic are not in it.': 'Eine Schätzung: Luftlinie × 1.3 für Strassen und Wege, im Tempo jeder Person, plus ihr Puffer. Steigungen und Verkehr sind nicht drin.',
   'Who comes from where': 'Wer kommt woher',
   'Start place of {name}': 'Startort von {name}',
   'Speed of {name}': 'Tempo von {name}',

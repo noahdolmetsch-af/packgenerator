@@ -41,7 +41,7 @@ export default {
   'Open Milestones › Challenges, or the card on Today.': 'Öffne Meilensteine › Challenges oder die Karte auf Heute.',
   'Tap «New challenge»: name, unit (minutes, a count or steps), goal per day, first and last day.': 'Tippe auf «Neue Challenge»: Name, Einheit (Minuten, Anzahl oder Schritte), Ziel pro Tag, erster und letzter Tag.',
   'Each day tap «Tick off» when you reached the goal; under «More» add smaller or larger amounts.': 'Tippe jeden Tag auf «Abhaken», wenn du das Ziel erreicht hast; unter «Mehr» zählst du kleinere oder grössere Mengen dazu.',
-  'Example: «Outdoors», 60 min a day until 31 December; a walk of 40 min plus 20 min by hand reaches the day.': 'Beispiel: «Draussen», 60 Min pro Tag bis 31. Dezember; ein Spaziergang von 40 Min plus 20 Min von Hand erreichen den Tag.',
+  'Example: «Outdoors», 60 min a day until 31 December; a walk of 40 min plus 20 min by hand reaches the day.': 'Beispiel: «Draussen», 60 min pro Tag bis 31. Dezember; ein Spaziergang von 40 min plus 20 min von Hand erreichen den Tag.',
   'Open Milestones › «Challenges ›» and tap «New challenge».': 'Öffne Meilensteine › «Challenges ›» und tippe auf «Neue Challenge».',
   'Choose name, unit and goal per day, then tap «Start».': 'Wähle Name, Einheit und Ziel pro Tag, dann tippe auf «Start».',
   'Each day tap «Tick off»; under «More» add smaller amounts.': 'Tippe jeden Tag auf «Abhaken»; unter «Mehr» zählst du kleinere Mengen dazu.',

@@ -21,7 +21,7 @@ export default {
   'Your last night was short: {value}.': 'Deine letzte Nacht war kurz: {value}.',
   'Normal of the last 12 months: {normal}. Latest: {value}.': 'Normal der letzten 12 Monate: {normal}. Zuletzt: {value}.',
   'HRV and sleep are looked at the same way: the card speaks when the last days are {h} % (HRV) or {s} min (sleep) under your normal, or when the newest value is {hn} % or {sn} min under it (sleep also under {m} h).':
-    'HFV und Schlaf werden gleich angeschaut: Die Karte meldet sich, wenn die letzten Tage {h} % (HFV) oder {s} Min (Schlaf) unter deinem Normal liegen, oder wenn der neueste Wert {hn} % oder {sn} Min darunter liegt (beim Schlaf auch unter {m} h).',
+    'HFV und Schlaf werden gleich angeschaut: Die Karte meldet sich, wenn die letzten Tage {h} % (HFV) oder {s} min (Schlaf) unter deinem Normal liegen, oder wenn der neueste Wert {hn} % oder {sn} min darunter liegt (beim Schlaf auch unter {m} h).',
   // Verlauf
   'form · fitness, fatigue and resting pulse can be switched on': 'Form · Fitness, Müdigkeit und Ruhepuls lassen sich zuschalten',
   // Was wäre, wenn

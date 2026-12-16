@@ -2,7 +2,7 @@
   /**
    * «Rhythmus und Vergleich» (Noah 22.11.2026 «1a 2a 3a 4a 5a», Schritt C und H): under the five numbers of the week review. The seven days as
    * dots (a dot for each day with a session or a ride; today and the days to come grey), one sentence («an 4 von 7 Tagen in Bewegung»),
-   * and the week next to your usual week (the middle of the weeks before, up to half a year) and the same week a year ago. Observation only: nothing is
+   * and the week next to your usual week (the middle of the weeks before, up to 12 months) and the same week a year ago. Observation only: nothing is
    * rated, no arrows of good or bad. The rules are pure and tested (lib/weekrhythm.js), the numbers come from weekcalc.js.
    */
   import { shiftDay } from '../training.js';

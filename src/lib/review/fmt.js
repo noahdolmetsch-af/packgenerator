@@ -80,4 +80,8 @@ export function rainText(rain, days = 1) {
 
 /** A signed difference «+3», «−0,4», with a unit. */
 export const signedNum = (v, f = n0) => (known(v) ? `${v > 0 ? '+' : v < 0 ? '−' : '±'}${f(Math.abs(v))}` : DASH);
+/** Hours as a duration in the app's one writing «1 h 50», «34 min» (dauer.js); DASH when unknown or 0. */
+export const dauerH = (v) => (known(v) && v > 0 ? dauer(v * 60) : DASH);
+/** A signed difference of hours in the same writing: «+10 min», «−1 h 05», «±0 min». */
+export const signedDauer = (v) => (known(v) ? `${v > 0 ? '+' : v < 0 ? '−' : '±'}${dauer(Math.abs(v) * 60)}` : DASH);
 export const signedHours = (v) => (known(v) ? `${v > 0 ? '+' : v < 0 ? '−' : '±'}${hm(Math.abs(v))}` : DASH);

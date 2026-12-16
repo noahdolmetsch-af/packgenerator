@@ -37,7 +37,7 @@ export default {
   '{n} day in a row': '{n} Tag in Folge',
   '{n} days in a row': '{n} Tage in Folge',
   '{n} in one go ({month})': '{n} am Stück ({month})',
-  '{n} min longest ({month})': '{n} Min am längsten ({month})',
+  '{n} min longest ({month})': '{n} min am längsten ({month})',
   'No best yet': 'Noch kein Bestwert',
 
   // the three rings
@@ -103,7 +103,7 @@ export default {
   'Weekend|ms': 'Wochenend',
   'minutes on one Saturday + Sunday': 'Minuten an einem Samstag + Sonntag',
   Practised: 'Geübter',
-  'sessions of 60 min or more': 'Sitzungen ab 60 Min',
+  'sessions of 60 min or more': 'Sitzungen ab 60 min',
   Intense: 'Intensiver',
   'days in a row with 2 sessions': 'Tage in Folge mit 2 Sitzungen',
   'Hours on the cushion': 'Stunden auf dem Kissen',

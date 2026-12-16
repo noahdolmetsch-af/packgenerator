@@ -33,15 +33,20 @@ describe('gestern', () => {
   });
 
   it('gives the usual only with enough days', () => {
-    // the first number is the sleep of last night (Noah 08.12.2026 «A»: it replaced the active minutes); its usual is the 12-month middle of bodyToday
+    // the first number is the sleep of last night (Noah 08.12.2026 «A»: it replaced the active minutes); its usual is the 12-month range of bodyToday
+    // («üblich lo–hi», the middle half of 12 months from 30 days on, Noah «4a» 16.12.2026); zone 2 names the middle of its 4 weeks (mid4), never «usual»
     const few = numbers({ yday: Y, units: [unit(Y, 50)], activities: [], health: [{ date: TODAY, sleep: { asleepMin: 299 } }], bounds: null, body: bodyToday({ today: TODAY, health: [{ date: TODAY, sleep: { asleepMin: 299 } }] }) });
-    expect(few[0]).toMatchObject({ key: 'sleep', value: 299, usual: null });
+    expect(few[0]).toMatchObject({ key: 'sleep', value: 299, span: null });
+    expect(few[0].usual).toBeUndefined();
     const { health } = history();
     const all = [...health, { date: TODAY, azm: 30, sleep: { asleepMin: 299 } }];
     const many = numbers({ yday: Y, units: [], activities: [], health: all, bounds: null, body: bodyToday({ today: TODAY, health: all }) });
     expect(many[0]).toMatchObject({ key: 'sleep', value: 299 });
-    expect(many[0].usual).toBeGreaterThan(0);
-    expect(many[2].usual).toBeGreaterThan(0);
+    expect(many[0].span.lo).toBeGreaterThan(0);
+    expect(many[0].span.hi).toBeGreaterThanOrEqual(many[0].span.lo);
+    expect(many[2].span.lo).toBeGreaterThanOrEqual(0);
+    expect(many[2].span.hi).toBeGreaterThan(0);
+    expect(many.some((n) => 'usual' in n)).toBe(false);
   });
 
   it('has no sleep number without a night, and no active minutes in the numbers any more', () => {

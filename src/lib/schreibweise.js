@@ -1,6 +1,6 @@
 /**
  * «Schreibweise» (Noah 25.11.2026, Gesamttest-Fund C8): the text of an own rule is only ever suggested a better spelling,
- * never rewritten. Two things: a sentence starts with a capital letter, and «5h» is written «5 Std.».
+ * never rewritten. Two things: a sentence starts with a capital letter, and «5h» is written «5 h» (Noah «a» 14.12.2026: times are «h» and «min» everywhere).
  * Pure: the text in, the suggested text out (or null when nothing is to suggest).
  */
 
@@ -20,8 +20,8 @@ function capitals(text) {
   return out;
 }
 
-/** «5h» or «5 h» as «5 Std.» (also 3.5h and 3,5h). */
-const hours = (text) => text.replace(/(\d+(?:[.,]\d+)?)\s?h(?![\p{L}\d])/gu, '$1 Std.');
+/** «5h» or «5 h» as «5 h» (also 3.5h and 3,5h; the number stays as typed). */
+const hours = (text) => text.replace(/(\d+(?:[.,]\d+)?)\s?h(?![\p{L}\d])/gu, '$1 h');
 
 /** The suggested spelling of a text, or null when it is fine as it is (or empty). */
 export function suggestSpelling(text) {

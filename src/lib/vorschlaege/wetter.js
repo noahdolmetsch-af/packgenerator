@@ -238,11 +238,11 @@ export const sortByWeather = (tours = [], wx, choice, today) =>
   tours.map((t, i) => [t, RANK[verdictFor(t, wx, choice, today)?.level] ?? 3, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
 
 /** The kept answer when it is fresh, else one request (online). → the cells' map or null. A failing service keeps the old answer for a day. */
-export async function loadWetter(db, tours, { fetcher = fetch, now = Date.now(), online = typeof navigator === 'undefined' ? true : navigator.onLine !== false } = {}) {
+export async function loadWetter(db, tours, { fetcher = fetch, now = Date.now(), online = typeof navigator === 'undefined' ? true : navigator.onLine !== false, key = KEY } = {}) {
   const cells = cellsOf(tours);
   if (!cells.length) return null;
   const sig = cells.join(';');
-  const kept = (await db.meta.get(KEY)) ?? null;
+  const kept = (await db.meta.get(key)) ?? null;
   const same = kept && kept.sig === sig;
   const fresh = same && now - kept.at < MAX_AGE_H * 36e5;
   if (!fresh && online) {
@@ -251,7 +251,7 @@ export async function loadWetter(db, tours, { fetcher = fetch, now = Date.now(),
       if (res.ok) {
         const data = parseWetter(await res.json(), cells);
         if (Object.keys(data).length) {
-          await db.meta.put({ key: KEY, at: now, sig, data });
+          await db.meta.put({ key, at: now, sig, data });
           return data;
         }
       }

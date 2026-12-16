@@ -13,6 +13,6 @@ export default {
   'No plan for this week yet. The training plans can set one up.': 'Für diese Woche gibt es noch keinen Plan. Die Trainingspläne können einen anlegen.',
   'No sessions planned this week, so there is nothing to measure.': 'Diese Woche sind keine Einheiten geplant, darum gibt es nichts zu messen.',
   'No stage goal yet. It needs the length of a race day.': 'Noch kein Etappenziel. Dafür braucht es die Länge eines Renntags.',
-  '{have} of {of} min': '{have} von {of} Min.',
+  '{have} of {of} min': '{have} von {of} min',
   '{have} of {of} km': '{have} von {of} km',
 };

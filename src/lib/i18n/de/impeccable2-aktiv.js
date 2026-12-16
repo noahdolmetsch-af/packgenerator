@@ -35,6 +35,6 @@ export default {
   'Name of the quick start': 'Name des Schnellstarts',
   'Also tick off in Aktiv': 'Auch in «Heute abhaken» abhaken',
   'Which activity?': 'Welche Aktivität?',
-  'Tick off · {n} min': 'Abhaken · {n} Min',
+  'Tick off · {n} min': 'Abhaken · {n} min',
   'Ticked in Aktiv: {name}': 'In «Heute abhaken» abgehakt: {name}',
 };

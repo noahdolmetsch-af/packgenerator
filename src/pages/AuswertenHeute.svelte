@@ -102,7 +102,8 @@
           <section class="fq" aria-labelledby="h-fq" data-heute-fragen>
             <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
             <ul class="fql">
-              {#each okQs as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
+              <!-- one row per question, opened on demand (Noah «Freigeben» 15.12.2026, Fund F-12: four open cards pushed «Dein Normal» down) -->
+              {#each okQs as qq (qq.key)}<li><FrageKarte row q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
               {#each fewQs as qq (qq.key)}<li><FrageKarte slim q={qq} a={answers[qq.key]} /></li>{/each}
             </ul>
           </section>
@@ -127,7 +128,7 @@
                 <NormalBand normal={c.normal} value={c.last?.value ?? null} label={label(c)} />
                 <p class="det">
                   {#if c.place}<b data-place={c.place}>{t(PLACE[c.place])}</b>{/if}
-                  <span>{t(WORD.range, { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })}</span>
+                  <span>{t(WORD.range, { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })} <i class="bas" data-basis>{t(WORD.days, { n: num(c.normal.n) })}</i></span>
                   {#if c.normal28}<span data-mean28>{t(WORD.mean28, { n: shown(c.key, c.normal28.mean, num) })}</span>{/if}
                   {#if c.share != null}<span>{t('{n} of 100 days were lower', { n: num(c.share) })}</span>{/if}
                 </p>
@@ -149,6 +150,8 @@
   <p class="old"><a href="#/auswerten/uebersicht" data-heute-old>{t('Overview|tab')} ›</a><a href="#/flow" data-aktiv-link>{t('Tick off today')} ›</a></p>
 
 
+  <!-- «Was du hier tun kannst» stands here at the end, not under the title (Noah «2a» 14.12.2026): the answer of the day follows the title at once -->
+  <div data-hilfe-ende></div>
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
   <PageTiles page="flow" />
@@ -263,6 +266,9 @@
   .det b,
   .det span {
     display: block;
+  }
+  .det .bas {
+    font-style: normal;
   }
   /* «Deine Fragen»: the cards of the page «Fragen», one under the other (two columns from 900 px) */
   .fql {

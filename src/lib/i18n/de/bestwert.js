@@ -35,7 +35,7 @@ export default {
   'The mean of your HRV over the last 7 days ({v} ms) is the highest for {n} days.': 'Der Schnitt deiner HFV der letzten 7 Tage ({v} ms) ist der höchste seit {n} Tagen.',
   '{h} of sleep': '{h} Schlaf',
   'a rest day before': 'ein Ruhetag davor',
-  '{m} min of moving the day before': '{m} Min Bewegung am Tag davor',
+  '{m} min of moving the day before': '{m} min Bewegung am Tag davor',
   'Before it: {list}.': 'Davor: {list}.',
   'Lowest resting pulse': 'Tiefster Ruhepuls',
   'Highest HRV': 'Höchste HFV',

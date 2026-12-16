@@ -45,6 +45,26 @@ describe('abgeschlossen: one list of everything done', () => {
     const byHand = abgeschlossen({ acts, health, log: [tick('t9', 'tennis', '2026-12-04', '2026-12-04T20:00:00.000Z')] });
     expect(byHand.map((r) => r.id)).toEqual(['watch|2026-12-04|18:30|TENNIS']);
   });
+  it('a tick the watch made itself is no extra row when its session is on Strava or in the list of the watch (Noah 16.12.2026: Velo draussen und Gym standen doppelt)', () => {
+    const day = '2026-12-15';
+    const at = (hh, mm) => new Date(2026, 11, 15, hh, mm).toISOString(); // this device's clock, like the list
+    const moving = { id: 's1', day, time: '10:47', start: at(10, 47), type: 'EMountainBikeRide', kind: 'bike', name: 'Morgenrunde', movingS: 7500, elapsedS: 7620, km: 33, hm: 440 };
+    const gym = { type: 'OTHER', name: 'Sport', start: '12:34', end: '13:29', min: 55, hr: 101 };
+    const bike = { type: 'OUTDOOR_BIKE', name: 'Radfahren im Freien', start: '13:47', end: '14:44', min: 57, hr: 83, km: 20 };
+    const spin = { type: 'SPINNING', name: 'Spinning', start: '11:52', end: '12:22', min: 30 };
+    const fb = (id, actId, ex) => tick(id, actId, day, at(Number(ex.start.slice(0, 2)), Number(ex.start.slice(3))), { via: 'fitbit', min: ex.min });
+    // the Spinning piece lies inside the Strava ride, so it has no row of its own: its tick must not stand next to the ride either
+    const covered = abgeschlossen({ activities: [moving], acts: [...acts, { id: 'spin', name: 'Indoor cycling', ring: 'move', goals: [] }], log: [fb(idOf(day, spin), 'spin', spin)], health: [{ date: day, exercises: [spin] }] });
+    expect(covered.map((r) => r.id)).toEqual(['s1']);
+    // the same workout once from the watch and once as a tick with another id: one row (the watch)
+    const twice = abgeschlossen({ acts, health: [{ date: day, exercises: [gym, bike] }], log: [fb('fl-andere-id-1', 'gym', gym), fb('fl-andere-id-2', 'bike', bike)] });
+    expect(twice.map((r) => r.fromWatch)).toEqual([true, true]);
+    // a tick someone made by hand stays, also next to a Strava ride; and a neighbour 12 minutes later is no cover
+    const hand = abgeschlossen({ activities: [moving], acts, log: [tick('h1', 'gym', day, at(11, 30), { min: 20 })] });
+    expect(hand.map((r) => r.id).sort()).toEqual(['h1', 's1']);
+    const neighbour = abgeschlossen({ acts: [...acts, { id: 'spin', name: 'Indoor cycling', ring: 'move', goals: [] }], health: [{ date: day, exercises: [spin, gym] }], log: [fb('fl-andere-id-3', 'spin', spin)] });
+    expect(neighbour.map((r) => r.fromWatch)).toEqual([true, true]);
+  });
   it('only sports count: no meditation, sauna, counted amounts, ride to work or plan import', () => {
     const rows = abgeschlossen({
       acts,

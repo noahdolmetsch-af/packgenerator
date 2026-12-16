@@ -12,7 +12,7 @@ export default {
   'Start|round': 'Los',
   'Meditation, like last time': 'Meditation, wie letztes Mal',
   'Start|meditation': 'Starten',
-  'Idea: ride up to {h} h with the {bike}, today': 'Idee: heute bis {h} Std. mit dem {bike} fahren',
+  'Idea: ride up to {h} h with the {bike}, today': 'Idee: heute bis {h} h mit dem {bike} fahren',
   '{n} day until {trip}.': 'Noch {n} Tag bis {trip}.',
   '{n} days until {trip}.': 'Noch {n} Tage bis {trip}.',
   'Today: {trip}.': 'Heute: {trip}.',

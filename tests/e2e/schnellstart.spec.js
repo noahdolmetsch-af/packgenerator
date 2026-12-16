@@ -47,7 +47,7 @@ test('Q1 Q2a: Schnellstart makes a trip for today, Noah stays on Today; Undo del
   // Q1: the suggestion of today with the one button
   // «Heute neu» A (0.165.0, changed on purpose): the suggestion is one row of «Up now»
   const sugg = page.locator('[data-section="today"] li[data-row="idea"]');
-  await expect(sugg).toContainText(pattern(T('Idea: ride up to {h} h with the {bike}, today', { h: '2,5', bike: '§' })));
+  await expect(sugg).toContainText(pattern(T('Idea: ride up to {h} h with the {bike}, today', { h: '2.5', bike: '§' })));
   const go = sugg.getByRole('button', { name: T('Quick start'), exact: true });
   await expect(go).toBeVisible();
   await expect(page.getByRole('button', { name: T('Start day ride') })).toHaveCount(0);
@@ -60,7 +60,7 @@ test('Q1 Q2a: Schnellstart makes a trip for today, Noah stays on Today; Undo del
   expect(new URL(page.url()).hash).toBe('#/');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(card).toContainText(T('Trip planned: {name}', { name: STAMP }));
-  await expect(card).toContainText(pattern(T('Today · {h} h · {weather} · listed under Trips › Planned', { h: '2,5', weather: '§' })));
+  await expect(card).toContainText(pattern(T('Today · {h} h · {weather} · listed under Trips › Planned', { h: '2.5', weather: '§' })));
   await expect(card).toContainText(/7–16 °C/); // the mocked forecast for today
   await expect(card).toContainText(/Vorhersage test_data_gtp_ Heimort/);
   const made = (await dbTrips(page)).find((x) => x.title === STAMP);

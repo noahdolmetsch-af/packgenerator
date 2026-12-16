@@ -53,7 +53,7 @@ test('Zusammenhaenge: mit Challenge nennt die Seite die Minuten draussen und die
   await open(page, context, true);
   const ins = page.locator('[data-section="insights"] [data-insight="outdoor-mood"]');
   await expect(ins).toBeVisible();
-  await expect(ins).toContainText('Min draussen');
+  await expect(ins).toContainText('min draussen');
   await expect(ins).toContainText('Stimmung');
   expect(errors).toEqual([]);
 });

@@ -41,4 +41,16 @@ describe('Täglich', () => {
     const apart = dailyItems({ ...base, entries, on: on('qmorning', 'med'), data: { settings: { medRemind: { at: '06:30' } } } });
     expect(apart).toHaveLength(6);
   });
+  it('the meditation reminder: 6:45 with the morning as ONE message, not on a day with a session', () => {
+    const items = dailyItems({ ...base, on: on('qmorning', 'meditation'), data: { settings: {} } });
+    expect(items).toHaveLength(3);
+    expect(items[0].key).toBe('taeglich:2026-12-14:06:45');
+    expect(items[0].body).toBe('One tap: how did you sleep? · early morning sitting 15 mins - ERLEDIGT?');
+    const alone = dailyItems({ ...base, on: on('meditation'), data: { settings: { meditationRemind: { at: '06:30' } }, meditationDone: true } });
+    expect(alone.map((x) => [x.day, x.hm, x.body])).toEqual([
+      ['2026-12-15', '06:30', 'early morning sitting 15 mins - ERLEDIGT?'],
+      ['2026-12-16', '06:30', 'early morning sitting 15 mins - ERLEDIGT?'],
+    ]);
+    expect(DAILY.find((e) => e.kind === 'meditation').url).toBe('#/flow/act/meditation');
+  });
 });

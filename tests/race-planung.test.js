@@ -36,6 +36,15 @@ describe('the race planning', () => {
     expect(countOf(pts)).toMatchObject({ done: 0, of: 21 });
   });
 
+  it('puts the route first and sends you to load it as long as there is none (Noah 14.12.2026)', () => {
+    expect(POINTS[0].key).toBe('route');
+    const none = planungOf(ctx())[0];
+    expect(none).toMatchObject({ key: 'route', state: 'open', href: '#/race/trip-1/prepare' });
+    expect(none.text).toMatch(/Load the route first/);
+    const have = planungOf(ctx({ stored: { route: { km: 903 } } }))[0];
+    expect(have).toMatchObject({ key: 'route', state: 'begun', href: '#/race/trip-1/map' });
+  });
+
   it('reads what the race knows: bike, route, registration, packing list', () => {
     const c = ctx({
       bike: { id: 'b1', name: 'Gravelrad Beispiel' },

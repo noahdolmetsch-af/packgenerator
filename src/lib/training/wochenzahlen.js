@@ -17,9 +17,13 @@
 import { QUIET, WEEKLOG_KEY, logOf, weekLog, weekPins } from './wochenlog.js';
 import { WEEKPLAN_KEY, planOf as weekplanOf, isSummer, modeCfg, planWeek, focusOf } from './wochenplan.js';
 import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../spielerplus.js';
-import { weekCalc } from '../weekcalc.js';
+import { weekCalc, moveLog } from '../weekcalc.js';
 import { watchInput } from '../flow/uhrquelle.js';
 import { watchUnits } from '../flow/uhreinheiten.js';
+import { einheiten, looseLabel } from '../flow/einheiten.js';
+import { totals, bySport, training } from '../flow/sportjahr.js';
+import { USUAL_KEY, usualMap } from '../flow/usualmin.js';
+import { TICKS_KEY, prefsOf as ticksPrefs } from '../stravaticks.js';
 import { weekSources } from '../weeksources.js';
 import { readLite } from '../actlite.js';
 import { normAct } from '../flow.js';
@@ -88,6 +92,23 @@ export function planShare(done, planned) {
   return { done: inPlan, of, extra: n - inPlan };
 }
 
+/** «x von y geplanten Einheiten» of the week starting `monday`, from the loaded data: Erledigt (`doneWeek`) against Geplant (`geplantWeek`, Einheiten im Plan). null while the data is not read. */
+export function weekShareOf(data, monday, today) {
+  if (!data) return null;
+  return planShare(Math.max(doneWeek(data, monday)?.n ?? 0, planTicks(data, monday, today)), geplantWeek(data, monday, today)?.units ?? 0);
+}
+
+/**
+ * The units of this week's plan the person ticked «only in the plan» (no history entry, so Erledigt does not know them): the plan says «I did it»
+ * (weekly log `done`). Meditation and stretching have their own line; units let go are out. 0 for weeks without a weekly plan (past weeks).
+ */
+export function planTicks(data, monday, today) {
+  const wp = weekPlanOf(data?.planner, monday, today);
+  if (!wp) return 0;
+  const gone = new Set(wp.log.released ?? []);
+  return wp.wk.units.filter((u) => !gone.has(u.id) && !QUIET.includes(u.type) && wp.log.done?.[u.id]).length;
+}
+
 /** Ticks that count only by the tick itself: no recording of the watch, Strava or the timer stands behind them (source 'plan' or 'hand'). */
 const ONLY_TICK = ['plan', 'hand'];
 
@@ -140,4 +161,34 @@ export function planWeekNumbers({ units = [], released = [], sessions = [], team
   const quiet = live.filter((u) => QUIET.includes(u.type));
   const groups = sumGroups([...hours.map((u) => ({ group: groupOfUnit(u.type), mins: u.mins })), ...sess.map((s) => ({ group: groupOfSession(s), mins: s.mins })), ...(team ?? []).map((x) => ({ group: 'game', mins: x.mins }))]);
   return { mins: own + sessMins + teamMins, units: live.length - quiet.length + sess.length, quietUnits: quiet.length, own, sessions: sessMins, team: teamMins, groups };
+}
+
+/**
+ * «Frag die App: Sportart und Zeitraum» (Noah «jetzt» 14.12.2026): the units of every sport in a window of days, at the one place that counts them.
+ * The same units as the Sportjahr (flow/einheiten.js: ticks, Strava and the watch, every session once); `all` has every ring (meditation, sauna …),
+ * `move` only movement (the rule of the Sportjahr and the week: `moveLog`, `training`). Only reading, nothing is saved.
+ * → { acts (flowActs), all, move } (units, oldest first)
+ */
+export async function loadSportUnits(db) {
+  const [log, activities, acts, usual, ticks, input] = await Promise.all([db.flowLog.toArray(), readLite(db, (T) => T.toArray()), db.flowActs.toArray(), db.settings.get(USUAL_KEY), db.settings.get(TICKS_KEY), watchInput()]);
+  const base = { activities, acts, usual: usualMap(usual?.value), map: ticksPrefs(ticks?.value).map };
+  const watch = watchUnits({ rows: input.health, activities, acts, log, declined: input.declined, value: input.value });
+  return { acts, all: einheiten({ ...base, log, watch }), move: training(einheiten({ ...base, log: moveLog(log, acts), watch })) };
+}
+
+/** The word (English key for t()) of a Strava sport that has no activity of its own, for a list of sports. */
+export { looseLabel };
+
+/**
+ * The units of the days from..to (both included) that `keep` lets through, and their numbers as the Sportjahr says them:
+ * → { list, n, mins (measured and estimated), ca (of these estimated), nCa, km, days, sports }.
+ */
+export function unitsIn(units = [], { from, to }, keep = () => true) {
+  const list = units.filter((u) => u.day >= from && u.day <= to && keep(u));
+  return { list, ...totals(list) };
+}
+
+/** One row per sport of the units in the days from..to, most minutes first: [{ sport, actId, stravaType, mins, n, days, km }]. */
+export function sportsIn(units = [], { from, to }) {
+  return bySport(units.filter((u) => u.day >= from && u.day <= to));
 }

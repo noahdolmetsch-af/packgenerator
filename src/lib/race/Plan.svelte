@@ -12,13 +12,13 @@
   import EditList from './EditList.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
-  import { WAYS, ASSUMPTIONS, OWN_KINDS } from './strategy.js';
-  import { hm, localOf, newId, seriesKey, sameRace } from './race.js';
+  import { WAYS, ASSUMPTIONS, OWN_KINDS, goalNote } from './strategy.js';
+  import { hm, localOf, newId, seriesKey, sameRace, raceOf } from './race.js';
   import { summaryOf, recommend, casesOf, scenarioFrom, applyScenario, playScenario, CASE_GROUPS } from './overview.js';
   import { viewQ, setBox, stateOf } from './view.js';
   import { raceHref } from './parts.js';
   import { SAMPLE_TASKS, tasksDone } from './sample.js';
-  import { t, tn, isDe } from '../i18n.svelte.js';
+  import { t, tn, isDe, num } from '../i18n.svelte.js';
   import { FUEL_KEY } from '../fuel.js';
   import { RIDER_KEY } from '../weight.js';
   import { riderKg } from '../energie.js';
@@ -35,9 +35,10 @@
   const timeOf = (ms) => localOf(ms).slice(11, 16);
   const when = (ms) => `${dayFmt(ms)} ${timeOf(ms)}`;
   const wayName = (k) => t(WAYS.find((w) => w.key === k)?.name ?? '');
-  const SRC = { yours: 'yours', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
+  const SRC = { yours: 'yours', goal: 'for your goal', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
 
   const sum = $derived(summaryOf({ sim, pois: ctx.pois, km }));
+  const gnote = $derived(goalNote(ctx.fit));
   const rec = $derived(recommend(ctx.sims, t));
   const cases = $derived(casesOf({ ...ctx, km, fuel: $fuelQ?.value ?? null, kg: riderKg($kgQ?.value) }, t));
   const filled = $derived(cases.filter((c) => !c.open).length);
@@ -90,13 +91,17 @@
   function saveScenario(e) {
     e?.preventDefault();
     const name = scName.trim() || t('Scenario {n}', { n: scenarios.length + 1 });
-    ctx.save((cur) => ({ ...cur, scenarios: [...(cur.scenarios ?? []), scenarioFrom(cur, name, newId('s'))] }));
+    ctx.save((cur) => ({ ...cur, scenarios: [...(cur.scenarios ?? []), scenarioFrom({ ...cur, start: raceOf(cur, ctx.trip).start, targetDays: ctx.trip.days > 1 ? ctx.trip.days : undefined }, name, newId('s'))] }));
     scName = '';
   }
   async function loadScenario(sc) {
     const before = structuredClone(stored);
+    const tripBefore = { startDate: ctx.trip.startDate, days: ctx.trip.days };
     await ctx.save((cur) => applyScenario(cur, sc));
-    await deleteWithUndo({ run: () => {}, undo: () => ctx.save(() => before), text: t('«{name}» is the plan now.', { name: sc.text }), name: sc.text });
+    // the day of the start is the day of the trip (one source); the days follow from the goal the scenario puts back (RaceDetail moves it to the trip)
+    const day = String(sc.start ?? '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day !== ctx.trip.startDate) await db.trips.update(ctx.trip.id, { startDate: day, updatedAt: new Date().toISOString() });
+    await deleteWithUndo({ run: () => {}, undo: async () => { await db.trips.update(ctx.trip.id, { ...tripBefore, updatedAt: new Date().toISOString() }); await ctx.save(() => before); }, text: t('«{name}» is the plan now.', { name: sc.text }), name: sc.text });
   }
 
   // learnings to tick off: your learnings that fit this race, and your own for it
@@ -152,6 +157,7 @@
           {#if sum.night1}<div><b>{sum.night1.place || (sum.night1.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</b><small>{t('Night 1 at km {km}, arrival {time}', { km: sum.night1.km, time: timeOf(sum.night1.arrive) })}</small></div>{/if}
           {#if sum.depot}<div><b>{t('Day {n}, about {time}', { n: sum.depot.n, time: timeOf(sum.depot.at) })}</b><small>{t('Depot at km {km}', { km: sum.depot.km })}</small></div>{/if}
         </div>
+        {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, Object.fromEntries(Object.entries(gnote.args).map(([k, v]) => [k, num(v)])))}</p>{/if}
         {#if sum.sundays.length}
           <ul class="rc-list">
             {#each sum.sundays as s (s.n)}<li class="rc-row"><span class="rc-row-main"><b>{t('Sunday, day {n}', { n: s.n })}</b><small>{t('km {a}–{b}: {n} shops on the way. Buy before.', { a: s.fromKm, b: s.toKm, n: s.shops })}</small></span></li>{/each}

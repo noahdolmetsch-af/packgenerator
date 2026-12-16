@@ -96,6 +96,54 @@ export function planOf(book, params) {
   return { eta, days, off, params: p, t0 };
 }
 
+/**
+ * The plan of the race (the Strategie: `ctx.plan` of the race page) laid over the height line of the book (Noah 14.12.2026 «1-5a», one source per race):
+ * the book rechnet nothing of its own any more. The kilometres of the book are scaled to the length of the route of the race when they differ
+ * (a book from another version of the route), the days are the stages of the Strategie (they end at the beds), else the calendar days of the plain plan.
+ * Same shape as `planOf`: { eta, days, off, params, t0, scale, fromRace: true }; null without a plan.
+ */
+export function planFromRace(book, racePlan, routeKm) {
+  if (!racePlan?.etaOf || !(book?.ele?.length > 1) || !Number.isFinite(racePlan.start)) return null;
+  const n = book.ele.length;
+  // a book of another version of the route (a few percent off) is scaled; a very different length is read as it is (the page says so)
+  const ratio = routeKm > 0 && book.k1 > 0 ? routeKm / book.k1 : 1;
+  const scale = ratio >= 0.9 && ratio <= 1.1 ? ratio : 1;
+  const eta = new Float64Array(n);
+  for (let i = 0; i < n; i++) eta[i] = racePlan.etaOf((book.g0 + i * book.step) * scale);
+  const t0 = racePlan.start;
+  const off = zoneOffset(t0);
+  const hmBetween = (a, b) => {
+    let up = 0;
+    const i0 = Math.max(0, Math.round((a - book.g0) / book.step));
+    const i1 = Math.min(n - 1, Math.round((b - book.g0) / book.step));
+    for (let i = i0 + 1; i <= i1; i++) up += Math.max(0, book.ele[i] - book.ele[i - 1]);
+    return Math.round(up);
+  };
+  const stages = Array.isArray(racePlan.stages) && racePlan.stages.length ? racePlan.stages : null;
+  const rows = stages
+    ? stages.map((d) => ({ k0: d.fromKm / scale, k1: d.toKm / scale, t0: d.leave, t1: d.arrive }))
+    : (racePlan.days ?? []).filter((d) => d.to - d.from > 0.5).map((d) => ({ k0: d.from / scale, k1: d.to / scale, t0: racePlan.etaOf(d.from), t1: racePlan.etaOf(d.to) }));
+  if (!rows.length) return null;
+  const inBook = rows.filter((d) => Math.min(book.k1, d.k1) - Math.max(book.g0, d.k0) > 0.05);
+  if (!inBook.length) return null;
+  const days = inBook.map((d, i) => ({ n: i + 1, k0: Math.max(book.g0, d.k0), k1: Math.min(book.k1, d.k1), t0: d.t0, t1: d.t1, hm: hmBetween(d.k0, d.k1), last: i === inBook.length - 1 }));
+  return { eta, days, off, params: null, t0, scale, ratio, fromRace: true };
+}
+
+/** The settings of the plain own calculation from what the race already knows (only for a race with a book but no route to play through). */
+export function paramsFromRace(race, as = {}) {
+  const v = (k) => as?.[k]?.value;
+  return paramsOf({
+    start: typeof race?.start === 'string' && race.start.length >= 16 ? race.start.slice(0, 16) : undefined,
+    hmh: v('climbMh'),
+    vf: v('flatKmh'),
+    pause: v('pausePct'),
+    fat: v('fatiguePct'),
+    s0: v('stopBy'),
+    s1: v('startAt'),
+  });
+}
+
 /** The moment you reach a kilometre (ms). */
 export function etaAt(plan, book, km) {
   const i = (km - book.g0) / book.step;

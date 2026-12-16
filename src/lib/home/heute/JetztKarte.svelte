@@ -20,7 +20,6 @@
   const cheers = $derived(h.cheers);
   const cleanAsk = $derived(h.cleanAsk);
   const cleanTests = h.cleanTests;
-  const editing = $derived(h.editing);
   const medQ = $derived(h.medQ);
   const nachtragActs = $derived(h.nachtragActs);
   const night = $derived(h.night);
@@ -66,7 +65,7 @@
     </li>
 {/snippet}
 <div class="impw" class:line data-section="today">
-  {#if ready && !editing && $medQ}<div class="nhw"><NachtragHint {today} log={$medQ.log} acts={nachtragActs} /></div>{/if}
+  {#if ready && $medQ}<div class="nhw"><NachtragHint {today} log={$medQ.log} acts={nachtragActs} /></div>{/if}
   {#if cheers.length}
     <section class="cheers" aria-label={t('Well done')} data-cheers>
       <ul>

@@ -121,7 +121,7 @@ const sheets = (page) =>
     }),
   );
 
-/** Text rules for German UI text: capital at the start of a heading, question or sentence; «5h» → «5 Std.»; a bare «das» as a whole question. */
+/** Text rules for German UI text: capital at the start of a heading, question or sentence; «5h» → «5 h»; a bare «das» as a whole question. */
 function textProblems(text) {
   const bad = [];
   const lines = text.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -130,9 +130,9 @@ function textProblems(text) {
     if (/\b\d+([.,]\d+)?h\b/.test(s)) bad.push(`unit written «h»: «${s.slice(0, 70)}»`);
     if (/\bdas\b(?=[?.!]|$)/i.test(s) && s.length < 40 && /\?$/.test(s) && /^(Stimmt|Passt) das/.test(s)) bad.push(`question without a subject (what is «das»?): «${s}»`);
   }
-  // a number in the question and another in the reason of the same card for the same thing (5 h vs 3 Std. 23 Min.)
+  // a number in the question and another in the reason of the same card for the same thing (5 h vs 3 h 23 min)
   const q = text.match(/weniger als (\d+)\s?(h|Std)/i);
-  const reason = text.match(/(\d+)\s?Std\.?\s?(\d+)?\s?Min/);
+  const reason = text.match(/(\d+)\s?(?:h|Std\.?)\s?(\d+)?\s?min/i);
   if (q && reason && Math.abs(Number(q[1]) - Number(reason[1])) >= 1) bad.push(`question says ${q[0]} but the reason says ${reason[0]}`);
   return bad;
 }

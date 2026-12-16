@@ -7,6 +7,7 @@
    * bivouacs), «Only open on my date» hides what OpenStreetMap says is closed, and every place says how far it lies from the route itself.
    */
   import { Bed, Tent, House, Hotel, Phone, MapPin, ExternalLink, Info, TriangleAlert, RotateCw, Search, Mountain, Plus } from '@lucide/svelte';
+  import { untrack } from 'svelte';
   import { db } from '../db.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { osmUrl } from '../route/pois.js';
@@ -38,8 +39,10 @@
   const on = $derived(auto || want);
   const anchors = $derived(anchorsOf(tour));
 
+  const askKey = $derived(`${tour?.id}|${tour?.km}|${tour?.line?.length}`); // the tour itself, not the object (an own route gets its ground later)
   $effect(() => {
-    const cur = tour;
+    askKey;
+    const cur = untrack(() => tour);
     const go = on;
     const force = tick > 0;
     const rad = around;
