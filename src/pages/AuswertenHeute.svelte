@@ -128,7 +128,7 @@
                 <NormalBand normal={c.normal} value={c.last?.value ?? null} label={label(c)} />
                 <p class="det">
                   {#if c.place}<b data-place={c.place}>{t(PLACE[c.place])}</b>{/if}
-                  <span>{t(WORD.range, { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })} <small data-basis>{t(WORD.basis, { n: num(c.normal.n) })}</small></span>
+                  <span>{t(WORD.range, { lo: shown(c.key, c.normal.q1, num), hi: shown(c.key, c.normal.q3, num) })} <i class="bas" data-basis>{t(WORD.days, { n: num(c.normal.n) })}</i></span>
                   {#if c.normal28}<span data-mean28>{t(WORD.mean28, { n: shown(c.key, c.normal28.mean, num) })}</span>{/if}
                   {#if c.share != null}<span>{t('{n} of 100 days were lower', { n: num(c.share) })}</span>{/if}
                 </p>
@@ -266,6 +266,9 @@
   .det b,
   .det span {
     display: block;
+  }
+  .det .bas {
+    font-style: normal;
   }
   /* «Deine Fragen»: the cards of the page «Fragen», one under the other (two columns from 900 px) */
   .fql {

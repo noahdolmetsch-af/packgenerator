@@ -127,13 +127,15 @@
   // sleep as «4 h 10» (hours and minutes), the other values as whole numbers
   const hm = (h) => `${Math.floor(Math.round(h * 60) / 60)} h ${String(Math.round(h * 60) % 60).padStart(2, '0')}`;
   const fmt = (r, x) => (x == null ? '–' : r.key === 'sleep' ? hm(x) : r.key === 'score' && r.kind === 'efficiency' ? `${x} %` : r.key === 'steps' ? num0(x) : String(Math.round(x)));
+  // a duration never breaks inside («6 h 55» stays one piece; the range may break after its dash)
+  const keep = (x) => String(x).replace(/ /g, '\u00a0');
   const label = (r) => (r.key === 'score' && r.kind === 'efficiency' ? t('Sleep efficiency|body') : t(LABEL[r.key]));
   const banner = (rows) => BANNER_KEYS.map((k) => rows.find((r) => r.key === k)).filter(Boolean);
   // «geholt 07:12» / «geholt gestern 22:40»: when Fitbit delivered the day
   const fetched = (f) => (f ? t('fetched {when}', { when: f.day === 'today' ? f.hm : `${f.day === 'yesterday' ? t('yesterday') : shortDay(f.day)} ${f.hm}`.trim() }) : '');
   const offWord = (o, key) => (key === 'steps' ? (o < 0 ? t('fewer than yesterday by now') : t('more than yesterday by now')) : o < 0 ? t('lower than usual') : t('higher than usual'));
   // the line under a value of today: pulse = when fetched; steps = yesterday by now (else yesterday whole); sleep, HRV = your usual range (12 months, as on Stand); else yesterday
-  const subOf = (r) => (r.key === 'pulse' ? fetched(r.fetched) : r.key === 'steps' ? (r.byNow != null ? t('yesterday by now {v}', { v: fmt(r, r.byNow) }) : r.before != null ? t('yesterday, whole day {v}', { v: fmt(r, r.before) }) : '') : r.span ? t(WORD.short, { lo: fmt(r, r.span.lo), hi: fmt(r, r.span.hi) }) : r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : partial ? t('today|body') : '');
+  const subOf = (r) => (r.key === 'pulse' ? fetched(r.fetched) : r.key === 'steps' ? (r.byNow != null ? t('yesterday by now {v}', { v: fmt(r, r.byNow) }) : r.before != null ? t('yesterday, whole day {v}', { v: fmt(r, r.before) }) : '') : r.span ? t(WORD.short, { lo: keep(fmt(r, r.span.lo)), hi: keep(fmt(r, r.span.hi)) }) : r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : partial ? t('today|body') : '');
   // «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»), on every screen since Noah «2 a» 29.11.2026: «Details» opens the sheet, a tap on a value opens its curve
   let sheet = $state(false);
   const shortDay = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });

@@ -110,7 +110,9 @@
   // «üblich lo–hi»: the usual range of the 12 months, as on Auswerten › Stand (Noah «4a» 16.12.2026); zone 2 names its 4 weeks instead
   const usualText = (n) => {
     const f = (x) => (n.key === 'sleep' ? dauer(x) : min(x));
-    if (n.span) return t(WORD.short, { lo: f(n.span.lo), hi: f(n.span.hi) });
+    const keep = (x) => String(x).replace(/ /g, '\u00a0'); // «6 h 55» stays one piece
+    // minutes once at the end («29–47 min»), a sleep range as two durations («6 h 55–7 h 24»)
+    if (n.span) return t(WORD.short, { lo: keep(n.key === 'sleep' ? dauer(n.span.lo) : num(n.span.lo)), hi: keep(f(n.span.hi)) });
     return n.mid4 ? t('middle of 4 weeks: {v}', { v: f(n.mid4) }) : '';
   };
   // only the numbers that have a value (Noah 05.12.2026 «3a», impeccable-Test of Heute): a tile with a dash is left out; with no value at all one line says so

@@ -14,4 +14,5 @@ export default {
   'Mean of the last 4 weeks: {n}': 'Schnitt der letzten 4 Wochen: {n}',
   'usual {lo}–{hi}': 'üblich {lo}–{hi}',
   'from {n} days in 12 months': 'aus {n} Tagen in 12 Monaten',
+  '(from {n} days)': '(aus {n} Tagen)',
 };
