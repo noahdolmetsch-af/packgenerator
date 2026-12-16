@@ -11,7 +11,7 @@
 import { shiftDay } from './training.js';
 import { usualWeeks, USUAL } from './weekrhythm.js';
 
-/** How many weeks before count for «usual» (half a year), and how many of them must hold something before a band is shown. */
+/** How many weeks before count for «usual» (12 months, Noah «a» 16.12.2026), and how many of them must hold something before a band is shown. */
 export const BAND_WEEKS = USUAL; // the same weeks as «your usual week» (weekrhythm.js): the middle of them is the usual value, the middle half the band
 export const BAND_MIN = 8;
 

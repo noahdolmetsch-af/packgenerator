@@ -9,7 +9,7 @@
  * - the morning check (5a): felt sleep and energy (1–10).
  * Only to look at, no diagnosis. Pure functions; tests/form.test.js.
  */
-import { addDays } from './health.js';
+import { addDays, spanOf } from './health.js';
 import { powerLoad, isoWeek } from './training.js';
 import { dayAnswer } from './flow/form/tagesantwort.js';
 
@@ -111,7 +111,7 @@ export const RECOVERY_NORMAL_DAYS = 365;
  * the parts that count, each { key, v, normal, normal28, delta, points } (points: + helps, − holds back).
  * day: a row of messwerte.js dayTable (rhr, hrv, sleep in minutes); felt: { sleep, energy } 1–10 or null.
  */
-export function recoveryParts(table, today, felt = null) {
+export function recoveryParts(table, today, felt = null, { span = false } = {}) {
   const row = table.get(today) ?? {};
   const before = daysBefore(today, RECOVERY_NORMAL_DAYS).map((d) => table.get(d) ?? {});
   const last28 = before.slice(0, 28);
@@ -129,6 +129,9 @@ export function recoveryParts(table, today, felt = null) {
   }
   if (fin(felt?.sleep) != null) parts.push({ key: 'feltSleep', v: felt.sleep, normal: 6, delta: felt.sleep - 6, points: clamp((felt.sleep - 6) * 2.5, -10, 8) });
   if (fin(felt?.energy) != null) parts.push({ key: 'energy', v: felt.energy, normal: 6, delta: felt.energy - 6, points: clamp((felt.energy - 6) * 3, -12, 10) });
+  // «üblich lo–hi» next to each body value (Noah «4a» 16.12.2026): the usual range of the shared place (health.js spanOf → auswerten/normal.js),
+  // only for showing (span: true, the «Why?» of Heute); the points above stay as they were
+  if (span) for (const p of parts) if (p.key === 'rhr' || p.key === 'hrv' || p.key === 'sleep') p.span = spanOf(null, p.key, today, table);
   return parts;
 }
 

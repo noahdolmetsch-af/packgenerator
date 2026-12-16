@@ -44,7 +44,9 @@ describe('the hint', () => {
   });
   it('the wording: share, then usual, then limit', () => {
     expect(hfvWording({ v: 96, share: 97, usual: 68, min: 80 })).toBe('share');
-    expect(hfvWording({ v: 96, share: 60, usual: 68, min: 80 })).toBe('usual');
+    expect(hfvWording({ v: 96, share: 60, usual: 68, lo: 62, hi: 74, min: 80 })).toBe('usual');
+    // inside the usual range it never says «above your usual range» (Noah «4a» 16.12.2026: «üblich» is the range)
+    expect(hfvWording({ v: 85, share: 60, usual: 80, lo: 70, hi: 90, min: 80 })).toBe('limit');
     expect(hfvWording({ v: 85, share: null, usual: null, min: 80 })).toBe('limit');
     expect(hfvWording(null)).toBeNull();
   });

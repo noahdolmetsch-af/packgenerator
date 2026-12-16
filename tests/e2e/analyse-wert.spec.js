@@ -68,6 +68,9 @@ test('A tile opens the page of its value: ranges, boxes, course, layers, weekday
   // 3 months by default: four boxes, the highest day names the trip
   for (const b of ['avg', 'lo', 'hi', 'typ']) await expect(wv.locator(`[data-box="${b}"]`), b).toBeVisible();
   await expect(wv.locator('[data-box="hi"] span')).toContainText('Probefahrt Jura');
+  // «deine übliche Spanne»: the middle half of 12 months, the same numbers as the signals band below (Noah «4a» 16.12.2026)
+  await expect(wv.locator('[data-box="typ"]')).toContainText('49–51');
+  await expect(wv.locator('[data-box="typ"]')).toContainText('deine übliche Spanne');
   await expect(wv.locator('svg rect.band')).toHaveCount(1);
   await expect(wv.locator('[data-wd-note]')).toBeVisible();
   // a layer: sleep, with its own axis on the right
