@@ -9,6 +9,7 @@ export default {
   'Load other route files': 'Andere Routendateien laden',
   'Load the route files (GPX)': 'Routendateien laden (GPX)',
   'Many files at once are fine: they are joined in the order of their names (Sector 1, 2 … 11).': 'Viele Dateien auf einmal gehen: Sie werden in der Reihenfolge ihrer Namen zusammengehängt (Sektor 1, 2 … 11).',
+  'Choose all files at once: loading files again replaces the route shown here (Undo stays for a few seconds).': 'Wähle alle Dateien auf einmal: Wenn du Dateien noch einmal lädst, ersetzen sie die Strecke, die hier steht (Rückgängig bleibt ein paar Sekunden).',
   'No track found in these files.': 'In diesen Dateien ist keine Strecke.',
   'Route loaded from {n} file: {km} km.': 'Route aus {n} Datei geladen: {km} km.',
   'Route loaded from {n} files: {km} km.': 'Route aus {n} Dateien geladen: {km} km.',
