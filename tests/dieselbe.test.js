@@ -66,6 +66,15 @@ describe('pieces of one workout', () => {
   });
 });
 
+describe('the same recording twice', () => {
+  it('is one workout; two different ones at one start stay two', () => {
+    const sport = { type: 'OTHER', name: 'Sport', start: '09:30', end: '10:00', min: 30 };
+    expect(joinPieces([sport, { ...sport }])).toHaveLength(1);
+    expect(joinPieces([sport, { ...sport, type: 'TENNIS', name: 'Tennis' }])).toHaveLength(2);
+    expect(joinPieces([sport, { ...sport, min: 45 }])).toHaveLength(2);
+  });
+});
+
 describe('the cards use the rule', () => {
   it('«How was it?» does not ask about a ride Garmin has, a late-started piece or a plain walk of the watch', () => {
     const rows = [{ date: day, exercises: [{ ...ride, start: '07:50', min: 12 }, { type: 'WALKING', name: 'Gehen', start: '15:43', end: '16:16', min: 33 }] }];
