@@ -11,6 +11,7 @@
    */
   import { readRouteFile, routeFromGpx, splitRoute } from '../route/fromgpx.js'; // «Neue Quellen» 20.10.2026: with the GPX waypoints
   import PasstHier from '../ui/PasstHier.svelte';
+  import LinkRow from '../ui/LinkRow.svelte';
   import RouteCheck from '../route/RouteCheck.svelte';
   import RouteKnown from '../route/RouteKnown.svelte'; // S3 «Route kennt deine Erfahrung»
   import RwgpsLink from '../sources/RwgpsLink.svelte';
@@ -132,7 +133,11 @@
       {@render climbs()}
       <RoutePois {trip} />
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
-      <a class="fuel-lk" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}<ChevronRight size={16} aria-hidden="true" /></a>
+      <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
+      <LinkRow data-route-links>
+        <a class="btn btn-link" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}</a>
+        <a class="btn btn-link" href={`#/trips/vorschlaege/own-${trip.id}`} data-route-own>{t('Weather, light and places to eat')}</a>
+      </LinkRow>
     {:else if route}
       {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
@@ -150,15 +155,6 @@
 </section>
 
 <style>
-  .fuel-lk {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: var(--tap);
-    justify-self: start;
-    color: var(--accent);
-    font-weight: 600;
-  }
   .rc {
     min-width: 0;
   }
