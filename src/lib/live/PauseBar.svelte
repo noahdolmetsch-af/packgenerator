@@ -8,12 +8,14 @@
    * map and the data pages; your own pause keeps the big band.
    * Touren c 60 «Pausengrund»: in your own pause three chips say why (rest, repair, waiting; a second tap takes
    * it away), and the arrival «if you ride on now» stands under the times (eta: the time as text, or '').
+   * Noah 17.12.2026: in your own pause «Pause until later» (onpark) puts the ride aside: the GPS and the screen lock go and the
+   * app may close (recorder.parkRecording); «Go on» comes back on the live map and in the line on Today.
    */
   import { Pause, Play, Square } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import { WHYS } from '../tourenc/pausewhy.js';
 
-  let { paused = false, auto = false, standing = false, movingS = 0, pausedS = 0, limit = 4, bottom = 12, why = '', eta = '', onwhy = null, onpause, onresume, onstop } = $props();
+  let { paused = false, auto = false, standing = false, movingS = 0, pausedS = 0, limit = 4, bottom = 12, why = '', eta = '', onwhy = null, onpause, onresume, onstop, onpark = null } = $props();
   const hm = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
 </script>
 
@@ -39,6 +41,9 @@
       <button type="button" class="btn hi pb-go" onclick={onresume} data-live-resume><Play size={20} aria-hidden="true" />{t('Go on')}</button>
       <button type="button" class="btn" onclick={onstop} data-live-stop-paused><Square size={20} aria-hidden="true" />{t('Stop the ride')}</button>
     </div>
+    {#if onpark}
+      <button type="button" class="btn btn-link pb-park" onclick={onpark} title={t('The phone may sleep and you can close the app. The ride waits here until you go on.')} data-live-park>{t('Pause until later')}</button>
+    {/if}
   </div>
 {:else}
   {#if standing}
@@ -159,6 +164,10 @@
   .pb-go {
     flex: 1 1 140px;
   }
+  .pb-park {
+    align-self: flex-start;
+  }
+
   .pb-btn {
     position: absolute;
     left: 10px;

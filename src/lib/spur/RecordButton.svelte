@@ -33,7 +33,7 @@
 
   async function go(cont = null) {
     err = '';
-    const e = await startRecording(trip, { cont });
+    const e = await startRecording(trip, { cont, resume: !!cont });
     if (e) return (err = t(e));
     ask = false;
     view = true;
