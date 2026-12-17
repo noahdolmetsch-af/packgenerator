@@ -19,6 +19,7 @@
   import { suggestProfile } from '../live/wiefaehrst.js';
   import { routerMsg } from '../reroute.js';
   import { CHOICES, cellOf, dateOfChoice, loadWetter } from '../vorschlaege/wetter.js';
+  import EdgeKurs from '../route/EdgeKurs.svelte';
   import RouterNote from '../live/RouterNote.svelte';
   import ReserveNote from '../live/ReserveNote.svelte';
   import { KMS, KM_STD } from './kandidaten.js';
@@ -275,6 +276,7 @@
           <button type="button" class="btn hi" disabled={busy} onclick={() => plan(c)} data-rb-plan><Route size={20} aria-hidden="true" />{t('Plan as a trip')}</button>
           <button type="button" class="btn" disabled={busy} onclick={() => gpx(c)} data-rb-gpx><Download size={20} aria-hidden="true" />{t('GPX for the Edge')}</button>
         </div>
+        <EdgeKurs line={c.round.line} km={c.round.km} name={nameOf(c)} stops={c.items ? stopsOf(c.items) : []} />
       </li>
     {/each}
   </ol>
