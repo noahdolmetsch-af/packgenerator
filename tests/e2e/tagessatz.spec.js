@@ -25,12 +25,13 @@ function rows(bad) {
   return { healthDays, activities };
 }
 
-async function open(page, context, info, bad) {
+/** hour: the clock of the page (a short night of today counts from 11:00; before that it may be only half delivered, schlaf-vorlaeufig.js, Noah 17.12.2026). */
+async function open(page, context, info, bad, hour = 11) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const data = homeFixture();
   Object.assign(data.tables, rows(false));
-  await openHome(page, context, info, { data });
+  await openHome(page, context, info, { data, hour });
   await settle(page);
   if (bad) {
     // today: HRV 26 and 3 h 55 sleep (put straight into the database, then a new load)
@@ -147,6 +148,14 @@ test('Tagessatz: without a home place the question leads to the summit book', as
   await page.waitForTimeout(2500);
   await expect(line).not.toContainText('Gipfelbuch.');
   await expect(line.locator('[data-fh-go]')).toHaveAttribute('href', '#/flow/gipfelbuch');
+  expect(errors).toEqual([]);
+});
+
+test('Tagessatz: a short night of this morning may be half delivered and does not say rest before 11:00', async ({ page, context }, info) => {
+  const errors = await open(page, context, info, true, 9);
+  const line = page.locator('[data-say-day]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  await expect(line).not.toHaveAttribute('data-kind', 'rest');
   expect(errors).toEqual([]);
 });
 
