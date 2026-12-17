@@ -16,47 +16,13 @@
 import { einheiten } from './einheiten.js';
 import { watchActs } from './uhreinheiten.js';
 import { idOf, typeOf, actFor } from './fitbittraining.js';
-import { sameSession } from './dieselbe.js';
+import { tickClock, tickKind, watchTickCovered } from './tick-gleich.js';
+export { tickClock, tickKind, watchTickCovered };
 import { normAct } from '../flow.js';
 import { USUAL_KEY, usualMap } from './usualmin.js';
 import { TICKS_KEY, prefsOf } from '../stravaticks.js';
 import { HEALTH_FEEL_KEY } from './healthfeel.js';
 import { byNewest } from '../training.js';
-
-const pad = (n) => String(n).padStart(2, '0');
-/** The clock time (HH:MM, this device) of an ISO moment. */
-const clock = (iso) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '12:00' : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-/** The kind (the filter chips of the list) of a sport that has no Strava type: bike, run or other. */
-export const tickKind = (actId) => (/^(bike|spin)/.test(String(actId ?? '')) ? 'bike' : /^run/.test(String(actId ?? '')) ? 'run' : 'other');
-
-const FAMILY = { bike: 'BIKING', run: 'RUNNING', other: 'OTHER' };
-const toMin = (hhmm) => {
-  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ''));
-  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
-
-/**
- * Is this tick, made by the watch itself, the same session as a row of Strava or of the watch's own list (so it would stand twice)?
- * tick: { day, time (HH:MM), min, kind }; strava: Strava rows; watch: rows of the watch. Strava: the rule of dieselbe.js (the times touch, or the
- * same sport at most 30 minutes apart; «other» fits every sport). Watch: the times touch and the sport fits (no neighbour at some distance).
- */
-export function watchTickCovered(tick, strava = [], watch = []) {
-  const ex = { start: tick.time, min: tick.min, type: FAMILY[tick.kind] ?? 'OTHER' };
-  if (strava.some((a) => sameSession(tick.day, ex, a))) return true;
-  const fs = toMin(tick.time);
-  if (fs == null) return false;
-  const fe = fs + Math.max(1, Number(tick.min) || 1);
-  return watch.some((w) => {
-    const ws = toMin(w.time);
-    if (w.day !== tick.day || ws == null) return false;
-    const we = ws + Math.max(1, Math.round((w.movingS || 0) / 60));
-    const fits = w.kind === tick.kind || w.kind === 'other' || tick.kind === 'other';
-    return fits && fs < we && ws < fe;
-  });
-}
 
 /**
  * activities: the Strava rows (lite is enough); acts: flowActs; log: flowLog; set: { [settings key]: value } (sport.usualMin, strava.ticks, training.healthfeel);
@@ -83,7 +49,7 @@ export function abgeschlossen({ activities = [], acts = [], log = [], set = {}, 
     if (!a || a.ring !== 'move' || a.perTap > 1) continue;
     if (watchIds.has(u.id) || watchSport.has(`${u.actId}|${u.day}`)) continue;
     const kind = tickKind(u.actId);
-    const time = clock(u.at);
+    const time = tickClock(u.at);
     if (viaOf.get(u.id) === 'fitbit' && watchTickCovered({ day: u.day, time, min: u.min, kind }, strava, watch)) continue;
     ticks.push({
       id: u.id,
