@@ -41,6 +41,8 @@
   import { starsOf } from '../lib/orte/sterne.js';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
+  import Anstiege from '../lib/vorschlaege/Anstiege.svelte';
+  import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
@@ -506,18 +508,22 @@
   let cursorKm = $state(null);
   let pview = $state(null);
   let picked = $state(null); // the steep piece in the list that is lit on the map and in the profile
+  let pickedClimb = $state(null); // the climb of «Climbs» that is lit (one of the two at a time)
   $effect(() => {
     open; // a new tour starts without the dot and with the whole profile
     cursorKm = null;
     pview = null;
     picked = null;
+    pickedClimb = null;
   });
   const lineScale = $derived(open ? lineKm(open.line) / (open.km || 1) : 1);
   const mark = $derived(open && cursorKm != null ? pointAtKm(open.line, cursorKm * lineScale) : null);
   const fine = $derived(open ? fineOfTour(open) : null);
   const coarse = $derived(open ? coarseOfTour(open) : []);
   const steep = $derived(open ? steepest(open) : []);
-  const lit = $derived(open && picked != null && steep[picked] ? { pts: stretchOf(open.line, steep[picked].fromKm, steep[picked].toKm, pointAtKm, lineScale) } : null);
+  const climbs = $derived(open ? anstiegeOfTour(open, { pace }) : []);
+  const litPiece = $derived(picked != null && steep[picked] ? steep[picked] : pickedClimb != null && climbs[pickedClimb] ? climbs[pickedClimb] : null);
+  const lit = $derived(open && litPiece ? { pts: stretchOf(open.line, litPiece.fromKm, litPiece.toKm, pointAtKm, lineScale) } : null);
   // a picked piece fills the map; without one the whole tour is in view
   const focus = $derived(open ? { lines: [lit ? lit.pts : open.line] } : null);
   const ZOOM_PAD_KM = 0.4;
@@ -529,8 +535,21 @@
     }
     const s = steep[i];
     picked = i;
+    pickedClimb = null;
     pview = { from: Math.max(0, s.fromKm - ZOOM_PAD_KM), to: Math.min(open.km, s.toKm + ZOOM_PAD_KM) };
     cursorKm = Math.round(((s.fromKm + s.toKm) / 2) * 100) / 100;
+  }
+  function pickClimb(i) {
+    if (pickedClimb === i) {
+      pickedClimb = null;
+      pview = null;
+      return;
+    }
+    const c = climbs[i];
+    pickedClimb = i;
+    picked = null;
+    pview = { from: Math.max(0, c.fromKm - ZOOM_PAD_KM), to: Math.min(open.km, c.toKm + ZOOM_PAD_KM) };
+    cursorKm = c.maxAt;
   }
   const MAP_TAP_KM = 2; // a tap farther than this from the line does nothing
   function onMapTap(pos) {
@@ -758,7 +777,9 @@
       </section>
     </CardFold>
 
-
+    <CardFold id="vs:anstiege" label={t('Climbs|race')} hint={climbs.length ? tn(climbs.length, '{n} climb · {m} m up in it', '{n} climbs · {m} m up in them', { m: num(climbs.reduce((a, c) => a + c.gain, 0)) }) : t('No climb of 50 m or more on this tour.')} keep keepMounted>
+      <Anstiege list={climbs} picked={pickedClimb} onpick={pickClimb} {minText} mine={pace.mine} upTotal={open.up ?? 0} />
+    </CardFold>
 
     <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
     <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
