@@ -16,6 +16,8 @@
   import { startsTomorrow } from './morgen.js';
   import Morgen from './Morgen.svelte';
   import { HFV_KEY, cleanHfv } from '../home/hfv.js';
+  import HoerenFolge from './HoerenFolge.svelte';
+  import { linkTarget } from '../hoeren/tour.js';
   import { readiness, kmByDay, LEVEL_TEXT, SHORT_TEXT, LISTEN_KEY, tipsOf, tipsFor, addTip, renameTip, dropTip } from './bereit.js';
   import { HeartPulse, Headphones, ExternalLink, Plus, Pencil, Trash2, Check, ChevronRight } from '@lucide/svelte';
   import './unterwegs.css';
@@ -85,7 +87,7 @@
                 <button type="submit" class="btn sm"><Check size={16} aria-hidden="true" />{t('Save')}</button>
               </form>
             {:else}
-              <a class="btn uw-listen" href={x.url} target="_blank" rel="noopener noreferrer"><Headphones size={20} aria-hidden="true" /><span>{x.name}</span><ExternalLink size={14} aria-hidden="true" /><span class="sr">{t('(opens elsewhere)')}</span></a>
+              <a class="btn uw-listen" href={x.url} target="_blank" rel="noopener noreferrer"><Headphones size={20} aria-hidden="true" /><span>{x.name}</span>{#if linkTarget(x.url)}<small class="host">{linkTarget(x.url)}</small>{/if}<ExternalLink size={14} aria-hidden="true" /><span class="sr">{t('(opens elsewhere)')}</span></a>
               <button type="button" class="tp-icon-btn" aria-label={t('Rename {name}', { name: x.name })} onclick={() => ((editing = x.id), (editName = x.name))}><Pencil size={16} aria-hidden="true" /></button>
               <button type="button" class="tp-icon-btn" aria-label={t('Delete {name}', { name: x.name })} onclick={() => drop(x)}><Trash2 size={16} aria-hidden="true" /></button>
             {/if}
@@ -95,10 +97,12 @@
     {:else if !adding}
       <p class="tp-small tp-muted">{t('Your podcast or playlist for this kind of tour, one tap before you ride.')}</p>
     {/if}
+    <HoerenFolge {domain} kind={kindText(trip, t)} />
     {#if adding}
       <form class="addf" onsubmit={add}>
         <input class="inp" bind:value={name} placeholder={t('Name, e.g. Morning playlist')} aria-label={t('Name')} />
         <input class="inp" bind:value={url} type="url" inputmode="url" placeholder="https://open.spotify.com/…" aria-label={t('Link')} />
+        {#if linkTarget(url)}<p class="tp-small tp-muted" data-listen-target>{t('The tip opens in {where}', { where: linkTarget(url) })}</p>{/if}
         <div class="uw-row"><button type="submit" class="btn ink" disabled={!url.trim()}>{t('Add')}</button><button type="button" class="btn" onclick={() => (adding = false)}>{t('Cancel')}</button></div>
         {#if msg}<p class="tp-small" role="alert">{msg}</p>{/if}
       </form>
@@ -250,6 +254,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .uw-listen .host {
+    flex: none;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 400;
   }
   .addf {
     display: grid;
