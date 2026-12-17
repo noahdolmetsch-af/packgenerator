@@ -4,6 +4,7 @@
    * long ride calm: the map along the route on this phone and the voice on. Each row says yes or no and offers
    * the next step (keep the map here, switch the voice on). Nothing is forced; the ride starts either way.
    */
+  import { tick } from 'svelte';
   import { liveQuery } from 'dexie';
   import { Check, ChevronDown, Circle } from '@lucide/svelte';
   import OfflineBox from '../map/OfflineBox.svelte';
@@ -29,6 +30,13 @@
   });
   const r = $derived(readiness({ strips, present, tripId, voice }));
   let keeping = $state(false);
+  let boxEl = $state(null);
+  async function openKeep() {
+    keeping = !keeping;
+    if (!keeping) return;
+    await tick();
+    boxEl?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  }
   // Open while something is missing, closed once the map and the voice are set (Noah 23.11.2026 «a»: the page gets calmer
   // before the start). A tap on the head wins over this: a person who opened it keeps it open.
   let userOpen = $state(null);
@@ -50,8 +58,12 @@
       {#if r.mapOk}<Check size={20} aria-hidden="true" />{:else}<Circle size={20} aria-hidden="true" />{/if}
       <span class="lv-ready-main"><b>{r.mapOk ? t('The map along the route is on this phone.') : t('The map along the route is not on this phone yet.')}</b>
         <small>{r.mapOk ? t('It works without internet.') : t('Without it the map stays empty when you have no signal.')}</small></span>
-      {#if !r.mapOk}<button type="button" class="btn sm" aria-expanded={keeping} onclick={() => (keeping = !keeping)} data-live-ready-keep>{t('Keep the map')}</button>{/if}
+      {#if !r.mapOk}<button type="button" class="btn sm" aria-expanded={keeping} onclick={openKeep} data-live-ready-keep>{t('Keep the map')}</button>{/if}
     </li>
+    {#if keeping && !r.mapOk}
+      <!-- Noah 16.12.2026 (picture): the window stood at the very end of the card, below the OsmAnd and Edge rows, so the tap seemed to do nothing; now it opens right under its row and scrolls into view -->
+      <li class="lv-ready-box" bind:this={boxEl} data-live-ready-box><OfflineBox {line} {name} {tripId} {reserve} /></li>
+    {/if}
     <li class="lv-ready-row" data-live-ready-voice={r.voiceOk ? 'yes' : 'no'}>
       {#if r.voiceOk}<Check size={20} aria-hidden="true" />{:else}<Circle size={20} aria-hidden="true" />{/if}
       <span class="lv-ready-main"><b>{r.voiceOk ? t('The voice is on.') : t('The voice is off.')}</b>
@@ -69,9 +81,6 @@
     <EdgeHandoff route={{ line, name }} {points} {name} />
   </ul>
   {#if r.ready}<p class="rc-note" data-live-ready-say>{t('All set. Have a good ride.')}</p>{/if}
-  {#if keeping && !r.mapOk}
-    <div data-live-ready-box><OfflineBox {line} {name} {tripId} {reserve} /></div>
-  {/if}
 </details>
 
 <style>
@@ -124,6 +133,10 @@
     flex: 1;
     display: flex;
     flex-direction: column;
+  }
+  .lv-ready-box {
+    display: block;
+    scroll-margin-top: 80px;
   }
   .lv-ready-main small {
     color: var(--ink-2);

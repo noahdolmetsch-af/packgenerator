@@ -42,7 +42,6 @@ async function openNewTrip(page) {
   await page.getByRole('dialog', { name: T('New') }).getByRole('button', { name: T('Plan a trip') }).click();
   return page.getByRole('dialog', { name: T('Conditions|newtrip') });
 }
-const top = (loc) => loc.evaluate((el) => el.getBoundingClientRect().top);
 
 test('Neue Tour: the route block stands under the sport, a route fills the window, and without a route the trip is made as before', async ({ page, context }, info) => {
   const errors = [];
@@ -53,10 +52,22 @@ test('Neue Tour: the route block stands under the sport, a route fills the windo
   await expect(block).toBeVisible();
   await expect(dlg.locator('[data-route-step]')).toHaveCount(0);
   // the order: sport, route, intention
-  const sport = dlg.locator('fieldset.area');
-  const intent = dlg.getByText(T('What do you have in mind?')).first();
-  expect(await top(sport)).toBeLessThan(await top(block));
-  if (await intent.count()) expect(await top(block)).toBeLessThan(await top(intent));
+  // all three places in ONE read: the window can still be scrolling (the routes load and the focus moves), and two reads one after the other
+  // compare places of two different moments (Wackler 06.12./16.12.: sport at -2558, block at -3046)
+  await expect
+    .poll(() =>
+      dlg.evaluate((d, say) => {
+        const y = (el) => el.getBoundingClientRect().top;
+        const walker = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+        let node;
+        let intentEl = null;
+        while ((node = walker.nextNode())) if (node.textContent.includes(say)) { intentEl = node.parentElement; break; }
+        const sp = y(d.querySelector('fieldset.area'));
+        const bl = y(d.querySelector('[data-route-block]'));
+        return sp < bl && (!intentEl || bl < y(intentEl));
+      }, T('What do you have in mind?')),
+    )
+    .toBe(true);
   // the routes of the suggestions load by themselves; every bike sport has some
   await expect(block.locator('[data-route-row]').first()).toBeVisible();
   for (const name of [T('Gravel'), T('Cross country'), T('Downhill'), T('Bikepacking'), T('Cycling|sport')]) {

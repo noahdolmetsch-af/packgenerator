@@ -44,6 +44,9 @@ test('five stations: show me, next, skip, the end card; the sample race stays', 
   await page.locator('[data-station-show]').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S[9].title));
   await expect(page.locator('[data-challenges-page]')).toBeVisible();
+  // the card stands in the middle until the lit part is measured, then it moves to its place (bottom on the phone): a tap in between misses it
+  await expect(page.locator('.lit')).toBeVisible();
+  await expect(page.locator('.tcard')).not.toHaveClass(/middle/);
   await page.locator('.tcard .btn.hi').click();
   await expect(page.locator('#tour-h')).toHaveText(T(S.at(-1).title));
   await page.getByRole('button', { name: T('Close|tour') }).click();

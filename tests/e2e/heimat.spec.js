@@ -137,10 +137,20 @@ test('every function is visible on its home page', async ({ page, context }, inf
       return all;
     };
     let found = await lookAll();
+    // (state, not time: Heute draws its lower blocks through lazy imports, e.g. «Stops nearby»; on a slow runner they came after the old
+    // fixed 1.5 s. The look is repeated until everything is seen or 6 s are over; what is then still missing goes on to the windows below.)
     if (found.includes(false)) {
-      await page.waitForTimeout(1500);
-      const again = await lookAll();
-      found = found.map((f, i) => f || again[i]);
+      await expect
+        .poll(
+          async () => {
+            const again = await lookAll();
+            found = found.map((f, i) => f || again[i]);
+            return !found.includes(false);
+          },
+          { timeout: 6000, intervals: [200, 400, 800, 1000] },
+        )
+        .toBe(true)
+        .catch(() => {});
     }
     // since 09.11.2026 (Noah «ja, 1-3») the line «What you can do here» opens the «?» window, which holds the functions of the page too:
     // what the page itself does not show, the window shows once it is open
