@@ -589,7 +589,8 @@
   });
   let triedAlong = false;
   $effect(() => {
-    if (!hasRoute || !rec.on || triedAlong || $osmQ === undefined || pois.length || navigator.onLine === false) return;
+    // Noah 16.12.2026: also before the start (the card «Rast» needs them from the first km), not only once the ride runs
+    if (!hasRoute || triedAlong || $osmQ === undefined || pois.length || navigator.onLine === false) return;
     triedAlong = true;
     untrack(() => getAlong());
   });
@@ -1891,6 +1892,11 @@
                       </div>
                     {:else}
                       <p class="rc-empty" data-live-rest-none>{rest.next ? t('Nothing in the next {n} km. The next place is {name}, {d} km ahead.', { n: REST_RANGE_KM, name: rest.next.name || kindName(rest.next.kind), d: fmtKm(rest.next.distKm) }) : t('No place to stop found ahead. Load the stops along the route to see some.')}</p>
+                      {#if !rest.next}
+                        <!-- Noah 16.12.2026 (picture): «Lade die Stopps…» stood there with no button and no reason; now the button and the answer are right here -->
+                        <button type="button" class="btn sm" onclick={getAlong} disabled={!!busy} data-live-rest-load><RefreshCw size={16} aria-hidden="true" />{busy === 'along' ? t('Loading…') : t('Load stops along the route')}</button>
+                        {#if stopsMsg}<p class="rc-note" role="status" data-live-rest-load-msg>{stopsMsg}</p>{/if}
+                      {/if}
                     {/each}
                     {#if rest.rows?.length}
                       {#each lightPlans as p, i (i)}

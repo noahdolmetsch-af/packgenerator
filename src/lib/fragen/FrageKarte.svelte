@@ -11,9 +11,13 @@
   import { ChevronDown } from '@lucide/svelte';
   import { GROUP, ASK, sentence, limit, HOW, more, need } from './saetze.js';
   import { t } from '../i18n.svelte.js';
+  import ErkenntnisBeleg from '../erkenntnisse/ErkenntnisBeleg.svelte';
+  import { questionBeleg } from '../erkenntnisse/beleg.js';
 
   let { q, a, stand = '', slim = false, row = false } = $props();
   const m = $derived(more(q.key, a));
+  // «Erkenntniskarten» (P1 Soll-Ist, Noah «3b» 16.12.2026): how sure and how many days stand behind the answer, the same line as on Wochenblick, Verlauf and Gut tut
+  const beleg = $derived(questionBeleg(q.key, a));
 </script>
 
 {#if slim}
@@ -25,6 +29,7 @@
       </summary>
       <div class="sb">
         <p class="ans few" data-frage-antwort>{sentence(q.key, a)}</p>
+        <ErkenntnisBeleg b={beleg} />
         <p class="lim">{limit(q.key, a)}</p>
         <p class="lim">{HOW[q.key]()}</p>
         {#if m}<a class="more" href={m.href} data-frage-mehr>{t('More about this')}: {m.label} ›</a>{/if}
@@ -40,6 +45,7 @@
       </summary>
       <div class="sb">
         <p class="ans" data-frage-antwort>{sentence(q.key, a)}</p>
+        <ErkenntnisBeleg b={beleg} />
         <p class="lim">{limit(q.key, a)}</p>
         {#if stand}<p class="stand" data-frage-stand>{stand}</p>{/if}
         <p class="lim">{HOW[q.key]()}</p>
@@ -52,6 +58,7 @@
     <p class="g">{GROUP[q.group]()}</p>
     <h2 class="ask-t">{ASK[q.key]()}</h2>
     <p class="ans" data-frage-antwort>{sentence(q.key, a)}</p>
+    <ErkenntnisBeleg b={beleg} />
     <p class="lim">{limit(q.key, a)}</p>
     {#if stand}<p class="stand" data-frage-stand>{stand}</p>{/if}
     <details class="why">

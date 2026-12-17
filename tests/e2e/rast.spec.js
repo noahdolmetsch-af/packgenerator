@@ -45,6 +45,11 @@ test('Live map: Find a rest lists places to stop ahead, the shortest detour firs
   // either places (at most three) or the reason why there are none
   await expect(page.locator('[data-live-rest-row], [data-live-rest-none]').first()).toBeVisible();
   expect(await page.locator('[data-live-rest-row]').count()).toBeLessThanOrEqual(3);
+  // Noah 16.12.2026: with no place at all the card offers the load button right there (it said «load the stops» with no button)
+  if (await page.locator('[data-live-rest-none]').count()) {
+    const none = await page.locator('[data-live-rest-none]').textContent();
+    if (/No place to stop|Kein Ort zum Anhalten/.test(none ?? '')) await expect(card.locator('[data-live-rest-load]')).toBeVisible();
+  }
   await tap(card.locator('[data-live-rest-close]'), info);
   await expect(card.locator('[data-live-rest-find]')).toBeVisible();
 });
