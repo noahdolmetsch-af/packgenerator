@@ -13,6 +13,14 @@ describe('two words for «üblich»', () => {
   it('names the 12-month middle half «übliche Spanne» and the 4-week mean «Schnitt der letzten 4 Wochen»', () => {
     expect(DE[WORD.range]).toMatch(/^Übliche Spanne: \{lo\} bis \{hi\}$/);
     expect(DE[WORD.mean28]).toMatch(/^Schnitt der letzten 4 Wochen: \{n\}$/);
+    // the short form for tight lines on Heute (Noah «4a» 16.12.2026): the same range, two numbers
+    expect(DE[WORD.short]).toBe('üblich {lo}–{hi}');
+  });
+
+  it('never shows «üblich» with ONE number anywhere in the German texts (Noah «4a» 16.12.2026: «üblich» is the range of 12 months)', () => {
+    const bad = Object.entries(DE).filter(([, de]) => typeof de === 'string' && /\büblich:? \{(v|usual|u|b)\}|deinem Üblichen \(\{(usual|u|n)\}\)|dein Übliches \{/i.test(de));
+    // a single middle says what it is («die Mitte deiner 12 Monate»), never «dein Übliches»
+    expect(bad.map(([en]) => en)).toEqual([]);
   });
 
   it('never calls a number of the last 4 weeks «üblich» in the German texts of Auswerten', async () => {

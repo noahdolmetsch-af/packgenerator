@@ -21,10 +21,16 @@ const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Your personal range [low, high] over the days, or null with fewer than MIN_VALUES values or no spread. */
 export function bandOf(days, get) {
+  const b = bandWith(days, get);
+  return b ? [b.lo, b.hi] : null;
+}
+
+/** The same range with the number of days it is made of: { lo, hi, n } or null (the proof «aus n Tagen», Noah «1a» 16.12.2026). */
+export function bandWith(days, get) {
   if (!days?.length) return null;
   const table = new Map(days.map((d) => [d, { v: fin(get(d)) }]));
   const n = normalOf(table, 'v', shiftDays(days.at(-1), 1), days.length, MIN_VALUES);
-  return n && n.q3 > n.q1 ? [n.q1, n.q3] : null;
+  return n && n.q3 > n.q1 ? { lo: n.q1, hi: n.q3, n: n.n } : null;
 }
 
 /**

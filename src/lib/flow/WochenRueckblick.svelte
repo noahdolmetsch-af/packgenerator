@@ -23,6 +23,8 @@
   import { dauerSek } from '../dauer.js';
   import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
+  import { loadWeekData, weekShareOf } from '../training/wochenzahlen.js'; // «x von y geplanten Einheiten»: the one place
+  import { shareLine } from '../woche/words.js';
 import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» week (Noah «3a» 13.12.2026)
   import { localDay } from '../localday.js';
   import WeekForm from '../flow/form/WeekForm.svelte';
@@ -51,6 +53,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   import CardFold from '../ui/CardFold.svelte';
   import NormalBand from '../auswerten/NormalBand.svelte'; // «Üblich-Band»: the same band as «Dein Normal», here for the five numbers (Noah «1b 2a 3b» 12.12.2026)
   import { weekBands, weekSentence, placeOf } from '../weekband.js';
+  import ErkenntnisBeleg from '../erkenntnisse/ErkenntnisBeleg.svelte';
+  import { weekBeleg } from '../erkenntnisse/beleg.js';
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
@@ -75,9 +79,11 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
       db.settings.get(CFG_KEY),
     ]);
     const src = await weekSources(db, today); // the rides, usual durations and Fitbit days of the shared week calculation (weekcalc.js)
-    return { ...src, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), sportsCfg: cfg?.value ?? {}, tripDays: tripDays(homeTrips(trips), today) };
+    const weekData = await loadWeekData(db, today).catch(() => null);
+    return { ...src, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), sportsCfg: cfg?.value ?? {}, tripDays: tripDays(homeTrips(trips), today), weekData };
   });
   const data = $derived($q);
+  const share = $derived(data?.weekData ? weekShareOf(data.weekData, monday, today) : null); // «x von y geplanten Einheiten», the one place wochenzahlen.js
 
   let whereOpen = $state(false);
   const monday = $derived(week ?? weekParam(params.get('w'), today));
@@ -93,7 +99,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   const five = $derived(data ? weekFive(data, monday, today) : []);
   const sums = $derived(data ? weekSums(data, monday, weekEnd(monday, today)) : { nCa: 0, caSecs: 0, waiting: 0, other: { km: 0, n: 0 }, watch: { n: 0, min: 0 } });
   const strip = $derived(data ? weekStrip(data, monday, today) : []);
-  const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds) : []);
+  const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds, share) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
   const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs, usualWeek(data, monday)) : null);
   /* «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026): where the week stands in your own usual range; no band under 8 weeks of history */
@@ -173,7 +179,15 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   function noteText(n) {
     const v = n.vars;
     if (n.key === 'plan-all') return tn(v.n, 'The planned session is done.', 'All {n} planned sessions are done.');
-    if (n.key === 'plan-open') return t('{n} of {m} planned sessions done; {day} stayed open.', { n: v.n, m: v.m, day: fmt(v.day, { weekday: 'long' }) });
+    if (n.key === 'plan-open') {
+      // «x von y geplanten Einheiten» (Noah «4a» 16.12.2026); the count is the shared one, the day names the plan entry that stayed open
+      if (v.share) {
+        if (!v.day) return t('{share} done.', { share: shareLine(v.share) });
+        const day = fmt(v.day, { weekday: 'long' });
+        return v.covered ? t('{share} done; the plan for {day} stayed open.', { share: shareLine(v.share), day }) : t('{share} done; {day} stayed open.', { share: shareLine(v.share), day });
+      }
+      return t('{n} of {m} planned sessions done; {day} stayed open.', { n: v.n, m: v.m, day: fmt(v.day, { weekday: 'long' }) });
+    }
     if (n.key === 'sleep-low') return t('Sleep was a little below your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'sleep-high') return t('Sleep was a little above your own mean ({a} against {b}).', { a: num(v.a), b: num(v.b) });
     if (n.key === 'streak') return t('{n} days in a row with training, without a day off.', { n: v.n });
@@ -216,7 +230,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
-      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{/if}
+      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{#if bands}<ErkenntnisBeleg b={weekBeleg(bands)} />{/if}{/if}
       <ul class="five">
         {#each five as f (f.key)}
           {@const Arrow = f.diff > 0 ? ArrowUp : f.diff < 0 ? ArrowDown : Minus}

@@ -94,7 +94,11 @@ async function load(page, context, info, seen, { home = true } = {}) {
   });
   await context.route(/overpass/, (r) => {
     const q = decodeURIComponent(r.request().postData() ?? '');
-    seen.overpass.push(q.includes('landuse') ? 'forest' : 'food');
+    seen.overpass.push(q.includes('landuse') ? 'forest' : q.includes('"peak"') ? 'peaks' : 'food');
+    if (q.includes('"peak"')) {
+      const peaks = [['Hochfluh', 47.18, 8.0, '1510'], ['Chli Stock', 47.0, 8.26, '1320'], ['Westgrat', 47.0, 7.74, '1150']];
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: peaks.map(([name, lat, lon, ele], i) => ({ type: 'node', id: i + 1, lat, lon, tags: { name, ele } })) }) });
+    }
     if (q.includes('landuse')) {
       const ring = [[46.4, 7.4], [46.4, 8.6], [47.6, 8.6], [47.6, 7.4], [46.4, 7.4]].map(([lat, lon]) => ({ lat, lon }));
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { landuse: 'forest' }, geometry: ring }] }) });
@@ -175,7 +179,7 @@ test('Runde für mich: drei Runden bauen, Wald zählen, GPX speichern, Tour plan
   // every card: length with climb, the kind of ways, the forest share counted by itself, light and weather
   const first = cards.first();
   await expect(first.locator('.rb-main')).toContainText('km');
-  await expect(first).toContainText(T('Field and forest ways {track} %, asphalt {paved} %', { track: '100', paved: '0' }));
+  await expect(first).toContainText(T('Type of way: field and forest {track} % · surface: asphalt {paved} %', { track: '100', paved: '0' }));
   await expect(first.locator('[data-rb-wald]')).toContainText('%', { timeout: 60_000 });
   await expect(first.locator('[data-rb-wald]')).toContainText(T('Forest and forest edge: roughly {pct} %', { pct: '100' }));
   await expect(first.locator('[data-rb-line]').first()).toBeVisible();
@@ -213,5 +217,33 @@ test('Runde für mich: ohne Wohnort sagt das Fenster, was fehlt', async ({ page,
   const win = page.locator('[data-surprise]');
   await expect(win).toContainText(T('The round starts at home. Set your home place first: Weather › «Set your home place».'));
   await expect(win.locator('[data-rb-go]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Runde fuer mich: Mountainbike und Gipfel als Ziel', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await expect(win.locator('[data-rb-ride="gravel"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(win.locator('[data-rb-target="any"]')).toHaveAttribute('aria-pressed', 'true');
+  await win.locator('[data-rb-ride="mtb"]').click();
+  await win.locator('[data-rb-target="peak"]').click();
+  await expect(win.locator('[data-rb-ride="mtb"]')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'M1-wahl', { frame: win.locator('[data-rb-ride]').first().locator('xpath=../..') });
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  // the router was asked for trails and the first card carries the name and height of its peak
+  expect(seen.overpass).toContain('peaks');
+  expect(seen.router.every((u) => u.includes('profile=mtb'))).toBe(true);
+  await expect(cards.first().locator('h3')).toContainText(new RegExp(`${T('Peak {name}, {m} m', { name: 'Hochfluh', m: 'XX' }).replace('XX', '1.?510')}`));
+  await shot(page, 'M2-karten', { el: cards.first(), frame: win.locator('[data-rb-result]') });
   expect(errors).toEqual([]);
 });

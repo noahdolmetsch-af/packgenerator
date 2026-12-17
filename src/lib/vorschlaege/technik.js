@@ -9,7 +9,7 @@
  */
 import { thinLine, fetchOverpass, overpassUrls, lineHash } from '../route/pois.js';
 import { pointAtKm, lineKm } from '../spur/kmmarks.js';
-import { waysOf, nearestWay } from './osmtour.js';
+import { waysOf, nearestWay, surfaceClass } from './osmtour.js';
 
 export const TECHNIK_AROUND_M = 30;
 export const TECHNIK_STEP_KM = 0.1;
@@ -55,12 +55,14 @@ export function technikOf(json, line) {
   const ways = waysOf(json);
   const n = Math.max(1, Math.floor(km / TECHNIK_STEP_KM) + 1);
   let str = '';
+  let ground = '';
   let scaleMax = null;
   for (let i = 0; i < n; i++) {
     const p = pointAtKm(line, i * TECHNIK_STEP_KM);
     const best = nearestWay(ways, p);
     const l = best ? letterOf(best.tags) : '-';
     str += l;
+    ground += best ? surfaceClass(best.tags) : '-';
     const s = best ? scaleOf(best.tags) : null;
     if (s != null && !carryOf(best.tags) && (scaleMax == null || s > scaleMax)) scaleMax = s;
   }
@@ -68,7 +70,10 @@ export function technikOf(json, line) {
   for (const c of ['0', '2', '3', 'c', '-']) shares[c] = Math.round((100 * str.split(c).length - 100) / str.length);
   const carry = (str.match(/c+/g) ?? []).length;
   const carryM = Math.round((str.match(/c/g) ?? []).length * TECHNIK_STEP_KM * 1000);
-  return { str, n: str.length, shares, entered: 100 - shares['-'], carry, carryM, scaleMax };
+  // the ground of the same cuts (s single trail, u gravel or path, p asphalt, - no way found): the shares count the cuts with a way (for a route that is not in the data set)
+  const known = ground.replace(/-/g, '').length;
+  const part = (c) => (known ? Math.round((100 * ground.split(c).length - 100) / known) : 0);
+  return { str, n: str.length, shares, entered: 100 - shares['-'], carry, carryM, scaleMax, ground, single: part('s'), unpaved: part('u'), paved: part('p') };
 }
 
 /** The places to carry as stretches in km: [{ fromKm, toKm }] (one per run of «c» in the letters, 100 m per letter). */

@@ -100,6 +100,23 @@ describe('W3 the sentences', () => {
     const open = weekNotes({ acts, sessions: [{ day: MON, kind: 'bike', mins: 60 }, { day: '2026-10-14', kind: 'run', mins: 40 }], flowActs: [] }, MON, TODAY, DEFAULT_BOUNDS);
     expect(open[0]).toMatchObject({ key: 'plan-open', kind: 'gap', vars: { n: 1, m: 2, day: '2026-10-14' } });
   });
+  it('the plan with the shared «x of y planned sessions»: the numbers come from the one place, a running week speaks only when a past day stayed open', () => {
+    const acts = [act('a', MON)];
+    const sess = [{ day: MON, kind: 'bike', mins: 60 }, { day: '2026-10-14', kind: 'run', mins: 40 }];
+    const share = { done: 5, of: 11, extra: 2 };
+    const open = weekNotes({ acts, sessions: sess, flowActs: [] }, MON, TODAY, DEFAULT_BOUNDS, share);
+    expect(open[0]).toMatchObject({ key: 'plan-open', kind: 'gap', vars: { share, day: '2026-10-14' } });
+    // other sessions brought the count up to the plan, but a planned day still stayed open: it stays named
+    expect(weekNotes({ acts, sessions: sess, flowActs: [] }, MON, TODAY, DEFAULT_BOUNDS, { done: 11, of: 11, extra: 3 })[0]).toMatchObject({ key: 'plan-open', vars: { day: '2026-10-14', covered: true } });
+    // no past day open and the week not over: no sentence (the rest of the week is still to come)
+    expect(weekNotes({ acts, sessions: [], flowActs: [] }, MON, TODAY, DEFAULT_BOUNDS, share)).toEqual([]);
+    // the week is over: it says how much of the plan was done, also without an open session
+    const over = weekNotes({ acts, sessions: [], flowActs: [] }, MON, shiftDay(MON, 9), DEFAULT_BOUNDS, share);
+    expect(over[0]).toMatchObject({ key: 'plan-open', vars: { share, day: null } });
+    // everything done (the plan of the shared place), or no plan at all
+    expect(weekNotes({ acts, sessions: [], flowActs: [] }, MON, TODAY, DEFAULT_BOUNDS, { done: 11, of: 11, extra: 0 })[0]).toMatchObject({ key: 'plan-all', vars: { n: 11 } });
+    expect(weekNotes({ acts, sessions: [], flowActs: [] }, MON, shiftDay(MON, 9), DEFAULT_BOUNDS, { done: 0, of: 0, extra: 3 })).toEqual([]);
+  });
   it('sleep below the own mean of the four weeks before', () => {
     const answers = [];
     for (let i = 1; i <= 20; i++) answers.push({ qid: SLEEP_Q, day: shiftDay(MON, -i), value: 7 });

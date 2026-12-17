@@ -23,7 +23,7 @@
   import { LABEL_MAX } from '../../lib/charts/axis.js';
   import GridLines from '../../lib/charts/GridLines.svelte';
   import YTicks from '../../lib/charts/YTicks.svelte';
-  import { RANGES, DEFAULT_RANGE, windowOf, bucketsOf, statsOf, typicalOf, mean7, weekdays, weekdayExtremes, tripBands, yearBefore, firstDay } from '../../lib/analyse/detail.js';
+  import { RANGES, DEFAULT_RANGE, windowOf, bucketsOf, statsOf, mean7, weekdays, weekdayExtremes, tripBands, yearBefore, firstDay } from '../../lib/analyse/detail.js';
   import { addDays } from '../../lib/analyse.js';
   import { LOAD_WEIGHTS } from '../../lib/analyse/own.js';
   import { lastExample, FIXED_EXAMPLE, loadExample } from '../../lib/analyse/rechnung.js';
@@ -33,7 +33,7 @@
   import { sumBand } from '../../lib/analyse/ueblich.js';
   import { doneOn, doneText } from '../../lib/analyse/tagdavor.js';
   import { topDays, whatText } from '../../lib/analyse/hoechste.js';
-  import { BAND_DAYS, bandOf, runsOutside, hasSignals } from '../../lib/analyse/signals.js';
+  import { BAND_DAYS, bandOf, bandWith, runsOutside, hasSignals } from '../../lib/analyse/signals.js';
   import FitbitStand from '../../lib/health/FitbitStand.svelte';
   import { health } from '../../lib/health/client.svelte.js';
   import { fitbitStand } from '../../lib/health/emptyline.js';
@@ -41,6 +41,8 @@
   import { tripEnd } from '../../lib/tripstate.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { t, num, locale } from '../../lib/i18n.svelte.js';
+  import { contractOf, coverageOf, PER_TEXT, SOURCE_TEXT, MIN as USUAL_MIN } from '../../lib/auswerten/kennzahlen.js';
+  import { WORD } from '../../lib/auswerten/heute.js'; // «aus n Tagen in 12 Monaten»: the proof next to the usual range (Noah «1a» 16.12.2026)
 
   let { key, range: asked = null } = $props(); // asked: a period from a link (valueHref), wins once
 
@@ -98,16 +100,34 @@
   const HOURS = Array.from({ length: 24 }, (_, i) => String(i));
   const st = $derived(item?.get ? (hours ? statsOf(HOURS, (h) => hours[Number(h)], !!item.sum) : statsOf(win.days, item.get, !!item.sum)) : null);
   const when = (d) => (hours ? `${d.padStart(2, '0')}:00` : dfmt(d, { day: 'numeric', month: 'short' }));
-  const typical = $derived(item?.get && !item.sum && !hours ? typicalOf(windowOf('m3', today).days, item.get) : null);
+  // «deine übliche Spanne» (Noah «4a» 16.12.2026, one «üblich» everywhere): the middle half of the 12 months before today,
+  // the same rule and the same numbers as «Übliche Spanne» on Stand (bandOf → auswerten/normal.js; under 30 days no box)
+  const typWith = $derived(item?.get && !item.sum && !hours ? bandWith(windowOf('y', addDays(today, -1)).days, item.get) : null);
+  const typical = $derived(typWith ? [typWith.lo, typWith.hi] : null);
+  // «Datenvertrag» (P0 Soll-Ist, Noah «3b» 16.12.2026): what the value is and how many days of the 12 months have one, in the
+  // source line and under «Wie wird gerechnet?» (auswerten/kennzahlen.js)
+  const contract = $derived(contractOf(item));
+  const cov = $derived(item?.get && contract ? coverageOf(windowOf('y', addDays(today, -1)).days, item.get, { sum: !!item.sum }) : null);
+  const covNote = $derived(cov?.n ? (item.sum ? t('on {n} days in 12 months|vertrag', { n: num(cov.n) }) : t('measured on {n} of {of} days|vertrag', { n: num(cov.n), of: num(cov.of) })) : '');
+  const covText = $derived.by(() => {
+    if (!cov) return '';
+    if (!cov.n) return t('No value in the last 12 months.|vertrag');
+    const parts = [t('{n} of {of} days in the last 12 months.|vertrag', { n: num(cov.n), of: num(cov.of) })];
+    if (cov.status === 'old') parts.push(t('No new value since {day}.|vertrag', { day: dfmt(cov.last, { day: 'numeric', month: 'long' }) }));
+    if (cov.status === 'few') parts.push(t('Too few days for your usual range yet (from {n} days).|vertrag', { n: num(USUAL_MIN) }));
+    if (!item.sum && cov.longest) parts.push(t('{n} days without a value, the longest gap {len} days ({from} to {to}).|vertrag', { n: num(cov.gaps), len: num(cov.longest.len), from: dfmt(cov.longest.from, { day: 'numeric', month: 'short' }), to: dfmt(cov.longest.to, { day: 'numeric', month: 'short' }) }));
+    else if (!item.sum) parts.push(t('No gaps.|vertrag'));
+    return parts.join(' ');
+  });
   // Idea B: values that add up (cardio load, minutes) show one bar per week from 3 months on (90 day bars are hard to read); the days stay behind a tap
   const maxDaily = $derived(dailyLimit(!!item?.sum));
   const pts = $derived(item?.get ? (hours ? hours.map((v, i) => ({ key: `${i}`, v, days: [win.to] })) : bucketsOf(win.days, item.get, !!item.sum, maxDaily)) : []);
   // Idea C: values that add up have no typical range as a box, but the chart can show where your days or weeks usually lie
-  // (the middle half of the last 3 months, per week when the bars are weeks)
+  // (the middle half of the last 12 months like everywhere, Noah «4a» 16.12.2026; per week when the bars are weeks)
   const perWeek = $derived(!hours && pts.length > 0 && pts.length < win.days.length);
   const typBand = $derived.by(() => {
     if (!item?.sum || !item.get || hours || isDay) return null;
-    return sumBand(windowOf('m3', today).days, item.get, perWeek);
+    return sumBand(windowOf('y', today).days, item.get, perWeek);
   });
   const typShown = $derived(typical ?? typBand);
   const avg7 = $derived(item?.sum || hours ? [] : mean7(pts));
@@ -291,7 +311,7 @@
     <header>
       <Crumb path={[{ href: '#/auswerten', label: t('Analysis|place') }, { href: '#/auswerten/analyse', label: t('Analyse|page') }]} here={item.name} back={cameFrom} />
       <PageHead title={item.name} sub={`${item.how ?? t(SRC_TEXT[item.src] ?? SRC_TEXT.body)} ${t('Only to look at.|analyse')}`} />
-      <SourceLine src={item.src} stand={standText} data-source={item.src} />
+      <SourceLine src={item.src} stand={standText} note={covNote} data-source={item.src} />
       {#if fstand?.failed}<FitbitStand />{/if}
       {#if key === 'cardioLoad'}
         <!-- the technical words of this page, explained behind a «?» (Noah 08.11.2026 «1-3 ok», suggestion 3) -->
@@ -326,7 +346,7 @@
             <b class="num">{v(item, st?.hi?.v)}</b>
             <span>{st?.hi ? (!hours && tripOn(st.hi.day) ? t('highest ({day})|analyse', { day: (tripOn(st.hi.day).title ?? tripOn(st.hi.day).name) }) : t('highest ({day})|analyse', { day: when(st.hi.day) })) : t('highest|analyse')}</span>
           </div>
-          {#if typical}<div class="box" data-box="typ"><b class="num">{v(item, typical[0])}–{v(item, typical[1])}</b><span>{t('your typical range|analyse')}</span></div>{/if}
+          {#if typical}<div class="box" data-box="typ"><b class="num">{v(item, typical[0])}–{v(item, typical[1])}</b><span>{t('your typical range|analyse')}</span><small data-basis>{t(WORD.basis, { n: num(typWith.n) })}</small></div>{/if}
         </div>
       </section>
 
@@ -409,7 +429,7 @@
             {#if prevPts.length}<li><i class="lsw prev"></i>{t('year before|analyse')}</li>{/if}
             {#if bands.length}<li><i class="lsw band"></i>{t('{n} trips, names only where there is room|analyse', { n: bands.length })}</li>{/if}
           </ul>
-          {#if typBand && !typical}<p class="hint" data-typ-note>{perWeek ? t('The grey band: where the middle half of your weeks in the last 3 months lay.|analyse') : t('The grey band: where the middle half of your days in the last 3 months lay.|analyse')}</p>{/if}
+          {#if typBand && !typical}<p class="hint" data-typ-note>{perWeek ? t('The grey band: where the middle half of your weeks in the last 12 months lay.|analyse') : t('The grey band: where the middle half of your days in the last 12 months lay.|analyse')}</p>{/if}
           {#if !hours}<p class="hint">{t('Tap a point: the day with all its values (sleep, training, ticks, mood).')}</p>{/if}
           <!-- the points as buttons for the keyboard -->
           <div class="sr">
@@ -457,16 +477,26 @@
         </section>
       {/if}
 
-      {#if key === 'cardioLoad' && !hours}
+      {#if contract && !hours}
         <section class="card calc" aria-labelledby="wv-calc">
           <details data-calc>
             <KlappZeile id="wv-calc">{t('How is it calculated?|analyse')}</KlappZeile>
+            <dl class="vertrag" data-vertrag>
+              <div><dt>{t('What|vertrag')}</dt><dd data-vertrag-what>{t(contract.what)}</dd></div>
+              <div><dt>{t('Source|vertrag')}</dt><dd>{t(SOURCE_TEXT[item.src] ?? SOURCE_TEXT.body)}</dd></div>
+              <div><dt>{t('Counted|vertrag')}</dt><dd>{t(PER_TEXT[contract.per])}{#if !item.sum}{' '}{t('Usual: the middle half of the last 12 months, from {n} days.|vertrag', { n: num(USUAL_MIN) })}{/if}</dd></div>
+              <div><dt>{t('Day without a value|vertrag')}</dt><dd>{t('It does not count, never as 0.|vertrag')}</dd></div>
+              <div><dt>{t('Counts twice?|vertrag')}</dt><dd data-vertrag-double>{t(contract.double)}</dd></div>
+              {#if covText}<div><dt>{t('Days|vertrag')}</dt><dd data-vertrag-days>{covText}</dd></div>{/if}
+            </dl>
+            {#if key === 'cardioLoad'}
             <p class="hint">{t('Your watch measures how many minutes your pulse spent in each zone. A minute counts more the higher the zone:|analyse')}</p>
             <ul class="zw">
               {#each Object.entries(LOAD_WEIGHTS) as [z, f] (z)}<li><span>{t(ZONE_NAMES[z])}</span><b class="num">×{f}</b></li>{/each}
             </ul>
             <p class="ex" data-calc-example>{exampleText}</p>
             <p class="hint">{t('The points are only to look at, nothing is rated.|analyse')}</p>
+            {/if}
           </details>
         </section>
       {/if}
@@ -962,6 +992,22 @@
   .trip {
     margin: 6px 0 0;
     color: var(--ink-2);
+  }
+  .vertrag {
+    display: grid;
+    gap: var(--sp-2);
+    margin: var(--sp-2) 0 0;
+  }
+  .vertrag div {
+    display: grid;
+    grid-template-columns: minmax(90px, 30%) 1fr;
+    gap: var(--sp-3);
+  }
+  .vertrag dt {
+    color: var(--ink-3);
+  }
+  .vertrag dd {
+    margin: 0;
   }
   .zw {
     display: flex;

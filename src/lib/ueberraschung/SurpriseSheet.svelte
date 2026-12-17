@@ -117,7 +117,7 @@
   {:else if home}
     <div class="sr-row sr-mode" role="group" aria-label={t('Which kind of round?')}>
       <button type="button" class="chip" aria-pressed={mode === 'surprise'} onclick={() => (mode = 'surprise')} data-sr-mode="surprise"><b>{t('Surprise round')}</b><small>{t('a side you know little')}</small></button>
-      <button type="button" class="chip" aria-pressed={mode === 'round'} onclick={() => (mode = 'round')} data-sr-mode="round"><b>{t('Round for me')}</b><small>{t('gravel, length and day of your choice')}</small></button>
+      <button type="button" class="chip" aria-pressed={mode === 'round'} onclick={() => (mode = 'round')} data-sr-mode="round"><b>{t('Round for me')}</b><small>{t('gravel or mountain bike, any peak, length and day')}</small></button>
     </div>
     {#if mode === 'round'}
       <RundeBody {home} trips={$tripsQ ?? []} close={() => dialog?.close()} />
