@@ -411,7 +411,7 @@ const LISTED = {
   'f.routeconvert': ['Open On the way › More › «Route for other devices».', 'Choose a GPX file, or take the trip’s route.', 'Tap FIT, KML or GPX to save.'],
   'f.waterfood': ['Open On the way › More › «Water and food».', 'Read litres, refills and kcal; set «Hot» if needed.', 'Food with «one per N hours» shows needed against packed.'],
   'f.ready': ['Connect Fitbit or Strava once.', 'On the tour day it stands on On the way, before that in Pack.', 'Read the line and the signs; it is an observation, you decide.'],
-  'f.listentip': ['In «Ready for today?» tap «Add a listening tip».', 'Give a name and paste the link.', 'One tap on the tip opens it before you ride.'],
+  'f.listentip': ['In «Ready for today?» tap «More ›»: an episode from Listen waits there.', '«Other» shows the next; «Keep the show» in the «…» makes it your tip.', 'Or tap «Add a listening tip» and paste a Spotify or YouTube link.'],
   'f.skyplaces': ['Open On the way › More › «Sun, moon and places».', 'Tap «Load places» once online; the texts stay for offline.', 'Sun and moon work offline, worked out on the device.'],
   // Paket M «Aus Touren lernen»
   'f.diary': ['Open the debrief of a trip.', 'The draft of the diary is there; change anything.', '«Photos of those days» adds photos; «Copy» or «Share».'],
