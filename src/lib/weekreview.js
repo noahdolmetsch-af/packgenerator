@@ -89,6 +89,45 @@ export function weekGoalRows({ flowActs = [], log = [], tripDays = [] }, monday,
 }
 
 /**
+ * «Serie» (Noah «5a» 13.12.2026, Paket 2b): how many weeks in a row ALL goals of one ring (standard «move» = Bewegen) were reached, ending with the shown week.
+ * A shown week that is not complete yet and still runs does not break the series: it counts the weeks before it. A finished week that missed a goal ends it.
+ * Reads the same goals as weekGoalRows. → { ring, n } or null when the ring has no goal in the shown week.
+ */
+export function weekStreak(data, monday, today, ring = 'move', max = 26) {
+  const rowsAt = (m) => weekGoalRows(data, m, today).filter((r) => r.act?.ring === ring);
+  const doneAt = (m) => {
+    const r = rowsAt(m);
+    return r.length > 0 && r.every((x) => x.met);
+  };
+  if (!rowsAt(monday).length) return null;
+  const running = monday === mondayOf(today);
+  let from = doneAt(monday) ? monday : running ? shiftDay(monday, -7) : null;
+  let n = 0;
+  for (let i = 0; from && i < max && doneAt(from); i++) {
+    n += 1;
+    from = shiftDay(from, -7);
+  }
+  return { ring, n };
+}
+
+/** Weeks in «Die letzten 12 Wochen». */
+export const TREND_WEEKS = 12;
+/**
+ * «Die letzten 12 Wochen» (Noah «4a» 13.12.2026, Paket 2b): the hours of each week, oldest first, ending with the running week (or, when an older week is shown,
+ * 11 weeks after it, so the shown week stays in the strip). A week that still runs counts up to today. → [{ monday, secs, shown, running, future }]
+ */
+export function weekTrend(data, monday, today, count = TREND_WEEKS) {
+  const thisMon = mondayOf(today);
+  let end = shiftDay(monday, 7 * (count - 1));
+  if (end > thisMon) end = thisMon;
+  if (end < monday) end = monday;
+  return Array.from({ length: count }, (_, i) => {
+    const m = shiftDay(end, -7 * (count - 1 - i));
+    return { monday: m, secs: m > thisMon ? 0 : weekSums(data, m, weekEnd(m, today)).secs, shown: m === monday, running: m === thisMon, future: m > thisMon };
+  });
+}
+
+/**
  * W1: five numbers and their change against the week before.
  * → [{ key: 'hours' | 'km' | 'hm' | 'n' | 'goals', value, prev, diff }] (goals: value = met, of; hours also
  * measured, ca (secs) and nCa; km also waiting (rides in «Zum Prüfen»), other = { km, n } of the sports that are no ride,
