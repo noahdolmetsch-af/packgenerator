@@ -188,6 +188,8 @@ test('HF9: a short night shows the calm line first, a high HFV waits behind «+ 
   // the usual nights are 6 h 30 to 7 h 45; last night 4 h 50, the HFV today is high
   const rows = year(96).map((r, i) => (i === 0 ? { ...r, sleep: { asleepMin: 290, efficiency: 88 } } : { ...r, sleep: { asleepMin: 390 + (i % 6) * 15, efficiency: 91 } }));
   const body = await open(page, context, 96);
+  // 11:00: a short night of today counts from 11:00 (schlaf-vorlaeufig.js, Noah 17.12.2026)
+  await page.clock.setFixedTime(new Date(`${TODAY}T11:00:00+02:00`));
   await put(page, { healthDays: rows });
   await page.reload();
   await ready(page);

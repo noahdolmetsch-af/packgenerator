@@ -2,7 +2,7 @@
 // (HRV and sleep too), the tour readiness only when a tour is near (never the made-up examples), years without rides in a fold.
 // Fictional days only; the clock stands on Friday 9 October 2026; German UI, phone + desktop. SHOTS=<folder> saves pictures.
 import { test, expect } from '@playwright/test';
-import { D0, TODAY, addDays, put } from './aktiv-fixture.js';
+import { TODAY, addDays, put } from './aktiv-fixture.js';
 import { ready } from './settle.js';
 
 const SHOTS = process.env.SHOTS || '';
@@ -31,7 +31,8 @@ async function open(page, context, data) {
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
-  await page.clock.install({ time: new Date(D0) });
+  // 11:00: a short night of today counts from 11:00 (schlaf-vorlaeufig.js, Noah 17.12.2026)
+  await page.clock.install({ time: new Date(`${TODAY}T11:00:00+02:00`) });
   await page.goto('./#/flow');
   await ready(page);
   await put(page, data);
