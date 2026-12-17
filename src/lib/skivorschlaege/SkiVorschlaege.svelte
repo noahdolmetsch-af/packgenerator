@@ -310,7 +310,7 @@
         <small>{fmt(r.alt)} m · {r.name}{r.canton ? ` · ${r.canton}` : ''}</small>
         <span class="up"><b>↑ {fmt(r.hm)} m</b><span class="badge" title={t('SAC grade|vs')}>{gradeName(r.grade)}</span></span>
         <small class="rng">{mine ? t('{t} at your pace|ski', { t: hText(mine) }) : t('{t} after the SAC guide|ski', { t: hText(r.min) })}</small>
-        <small class="way">{#if nw}<span class="tagn">{t('New for you|vs')}</span>{/if}<Car size={14} aria-hidden="true" />{t('Car {way}', { way: wayText(w.car) })}{#if r.kind === 'hut'} · {t('Hut start, one night')}{/if}</small>
+        <small class="way">{#if nw}<span class="tagn">{t('New for you|vs')}</span>{/if}<Car size={14} aria-hidden="true" />{t('Car {way}', { way: wayText(w.car) })}{#if r.kind === 'hut'}{' · '}{t('Hut start, one night')}{/if}</small>
       </span>
     </a>
   </li>
