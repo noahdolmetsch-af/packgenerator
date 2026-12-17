@@ -7,6 +7,13 @@
  *
  * One recording at a time. It survives a reload: the open recording stays in the table (open: true)
  * and «Continue» picks it up (the time between is a gap).
+ *
+ * Fahrt pausieren und später fortsetzen (Noah 17.12.2026): «Pause bis später» (parkRecording) pauses the ride,
+ * lets go of the GPS and the screen lock and keeps the open row with parked: <ms>, so the phone may sleep and the
+ * app may close; nothing picks it up by itself (live/resume.js). «Continue» (startRecording with resume) ends the
+ * pause, or, for a ride that was left without a pause, puts the time since its last point in as a pause; the way
+ * between the last old point and the first new one is never counted. closeOpenRecording() ends a ride that is not
+ * running, so it can be kept without starting the GPS.
  */
 import { db as appDb } from '../db.js';
 import { localDay } from '../localday.js';
@@ -26,6 +33,8 @@ let saving = Promise.resolve();
 let onVis = null;
 let release = null; // no automatic reload while recording (holdreload.js)
 let jump = false; // after a pause: the way from the last point to the first new one is not counted
+/** «Continue» by hand after this long without a point: the time between is a pause (3 min = the gap of spur.js). */
+const GAP_RESUME_MS = 3 * 60_000;
 
 /*
  * Pausieren (Noah 20.10.2026 «Hinweis … dass man die Tour pausieren kann … dass die Zeit dann auch steht»):
@@ -195,13 +204,16 @@ export async function addFix(pos, db = appDb) {
 /**
  * Start (or continue) recording for a trip. Returns '' or an error key for t().
  * cont: an open recording to continue (openRecording()).
+ * resume: you chose «Continue» yourself (not the automatic pick-up after a reload): a parked or paused ride goes on at
+ * once, and for a ride left without a pause the time since its last point becomes a pause (Noah 17.12.2026).
  */
-export async function startRecording(trip, { db = appDb, cont = null, now = Date.now(), saver = false } = {}) {
+export async function startRecording(trip, { db = appDb, cont = null, now = Date.now(), saver = false, resume = false } = {}) {
   if (rec.on) return '';
   if (!navigator.geolocation) return 'This device cannot tell where it is.';
   rec.error = '';
   if (cont) {
     row = { ...cont, pts: cont.pts.slice(), breaks: (cont.breaks ?? []).map((b) => b.slice()), ...(cont.sensors ? { sensors: Object.fromEntries(Object.entries(cont.sensors).map(([k, v]) => [k, v.slice()])) } : {}), open: true };
+    delete row.parked; // it records again, it is not parked any more
     const lp = row.pts.at(-1);
     last = lp ? { lat: lp[0], lon: lp[1], at: row.startAt + lp[2] * 1000 } : null;
   } else {
@@ -212,9 +224,17 @@ export async function startRecording(trip, { db = appDb, cont = null, now = Date
     last = null;
   }
   jump = false;
-  await db.tracks.put({ ...row, pts: row.pts.slice() });
-  // a pause still open when the app closed: it goes on paused
+  // a pause still open when the app closed: it goes on paused (with «resume» it ends at once, below)
   const paused = row.breaks?.at(-1)?.[1] === null;
+  // «Continue» after a long time without a pause: the time since the last point is a pause, and the way across it is not counted
+  if (cont && resume && !paused) {
+    const lastMs = Number(row.endAt) || row.startAt;
+    if (now - lastMs > GAP_RESUME_MS) {
+      row.breaks = [...(row.breaks ?? []), [lastMs, now]];
+      jump = true;
+    }
+  }
+  await db.tracks.put({ ...row, pts: row.pts.slice() });
   Object.assign(rec, { on: true, id: row.id, tripId: row.tripId, startAt: row.startAt, pts: row.pts.length, km: row.km ?? 0, acc: null, lastAt: row.endAt, paused, auto: false, breaks: (row.breaks ?? []).map((x) => x.slice()), laps: (row.laps ?? []).map((x) => ({ ...x })), whys: { ...(row.whys ?? {}) } });
   release = hold('recording');
   await getLock();
@@ -229,6 +249,7 @@ export async function startRecording(trip, { db = appDb, cont = null, now = Date
   gpsSaver = saver;
   gpsLow = false;
   startWatch();
+  if (cont && resume && paused) await resumeRecording({ db, now });
   return '';
 }
 
@@ -259,20 +280,8 @@ export function setGpsLow(low) {
   return true;
 }
 
-let tooShort = null;
-/**
- * The last recording that was too short to keep (fewer than 2 points), once; then null.
- * Noah 28.10.2026 «nicht speichern, klar melden, kann zu testzwecken umgangen werden (trotzdem speichern)».
- */
-export function takeTooShort() {
-  const r = tooShort;
-  tooShort = null;
-  return r;
-}
-
-/** Stop recording; the recording stays (closed). Returns it, or null when it had fewer than 2 points (then it goes; takeTooShort()). */
-export async function stopRecording(db = appDb) {
-  tooShort = null;
+/** Let go of what a running recording holds: the GPS watch, the screen lock, the visibility listener, the reload hold. */
+async function letGo() {
   if (watch != null) navigator.geolocation?.clearWatch(watch);
   watch = null;
   gpsLow = false;
@@ -289,6 +298,23 @@ export async function stopRecording(db = appDb) {
   onVis = null;
   release?.();
   release = null;
+}
+
+let tooShort = null;
+/**
+ * The last recording that was too short to keep (fewer than 2 points), once; then null.
+ * Noah 28.10.2026 «nicht speichern, klar melden, kann zu testzwecken umgangen werden (trotzdem speichern)».
+ */
+export function takeTooShort() {
+  const r = tooShort;
+  tooShort = null;
+  return r;
+}
+
+/** Stop recording; the recording stays (closed). Returns it, or null when it had fewer than 2 points (then it goes; takeTooShort()). */
+export async function stopRecording(db = appDb) {
+  tooShort = null;
+  await letGo();
   await saving;
   const ob = row?.breaks?.at(-1);
   if (ob && ob[1] == null) ob[1] = Math.max(ob[0], Date.now());
@@ -301,6 +327,49 @@ export async function stopRecording(db = appDb) {
   if (done.pts.length < 2) {
     await db.tracks.delete(done.id);
     // kept in memory only: the live map asks, and «Save anyway» puts it back (Noah 28.10.2026, for tests)
+    tooShort = done;
+    return null;
+  }
+  await db.tracks.put(done);
+  return done;
+}
+
+/**
+ * «Pause bis später» (Noah 17.12.2026 «lösung für angefangene touren pausieren und später fortfahren»): the ride is
+ * paused by you and put aside: the GPS and the screen lock go, the open recording stays with parked: <ms> (the pause
+ * still open), so the phone may sleep and the app may close. Nothing picks it up by itself; «Continue» does.
+ */
+export async function parkRecording({ db = appDb, now = Date.now() } = {}) {
+  if (!rec.on || !row) return false;
+  if (!rec.paused) await pauseRecording({ db, now });
+  rec.auto = false;
+  row.parked = now;
+  await saveRow(db);
+  await saving;
+  await letGo();
+  row = null;
+  last = null;
+  jump = false;
+  Object.assign(rec, { on: false, id: null, tripId: null, startAt: 0, pts: 0, km: 0, acc: null, lastAt: 0, lock: false, here: null, paused: false, auto: false, breaks: [], laps: [], whys: {} });
+  return true;
+}
+
+/**
+ * End a recording that is NOT running (parked, or left open when the app closed) without starting the GPS: the open pause
+ * goes, the recording is closed and returned like stopRecording() does. Fewer than 2 points: it goes (takeTooShort()).
+ * → the closed row, or null (running, not found, too short).
+ */
+export async function closeOpenRecording(id, db = appDb) {
+  if (rec.on && rec.id === id) return null;
+  tooShort = null;
+  const r = await db.tracks.get(id);
+  if (!r || r.kind !== 'rec' || !r.open) return null;
+  const breaks = (r.breaks ?? []).map((b) => b.slice());
+  if (breaks.at(-1)?.[1] == null && breaks.length) breaks.pop(); // a pause that never ended is no pause
+  const { parked: _parked, ...rest } = r;
+  const done = { ...rest, breaks, open: false, day: r.pts?.length ? zurichDay(r.startAt + r.pts[0][2] * 1000) : r.day };
+  if ((done.pts?.length ?? 0) < 2) {
+    await db.tracks.delete(id);
     tooShort = done;
     return null;
   }

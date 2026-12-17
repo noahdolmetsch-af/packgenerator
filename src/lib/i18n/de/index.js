@@ -513,6 +513,7 @@ import livekarte from './livekarte.js';
 import orteKarte from './orte-karte.js';
 import liveRoute from './live-route.js';
 import livestart from './livestart.js';
+import fahrtPause from './fahrt-pause.js';
 // Paket T «Freie Zeit» (Noah 19.10.2026 «alle bauen»): Ich › Freie Zeit, Impulse, the line on Heute
 import frei from './frei.js';
 import freiReiseTraum from './frei-reise-traum.js';
@@ -1047,6 +1048,7 @@ const ORDERED = [
   karte,
   livekarte,
   livestart,
+  fahrtPause,
   orteKarte,
   liveRoute,
   tourseite,
