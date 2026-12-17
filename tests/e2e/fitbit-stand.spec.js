@@ -75,7 +75,7 @@ test('FS4: the resting pulse above the usual: one quiet line under the values, �
   await expect(note).toHaveCount(1);
   await expect(note).toHaveAttribute('data-body-note', 'pulse');
   await expect(note).toContainText('Ruhepuls');
-  await expect(note).toContainText('über deinem Üblichen');
+  await expect(note).toContainText('über deinem Normal');
   if (process.env.SHOTS) await body.scrollIntoViewIfNeeded(), await body.screenshot({ path: `${process.env.SHOTS}/hinweis-${info.project.name}.png` });
   await note.locator('[data-body-note-no]').click();
   await expect(body.locator('[data-body-note]')).toHaveCount(0);

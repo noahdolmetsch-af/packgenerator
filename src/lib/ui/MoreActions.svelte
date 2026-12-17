@@ -79,6 +79,15 @@
     const at = items.indexOf(document.activeElement);
     items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
   }
+  /**
+   * Escape closes the open desktop list wherever the focus is: it moves into the list a moment after the tap, and a screenshot or a
+   * slow device can leave it on the «…» button or on the page (then the keys of the list never hear Escape). The list's own handler
+   * stops the key, so this one only hears Escape from everywhere else.
+   */
+  function escapeAnywhere(e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || !open || sheetMode) return;
+    close();
+  }
   /** A click or tap elsewhere moves the focus out of the list: it closes (desktop list). */
   function left(e) {
     if (sheetMode) return;
@@ -90,6 +99,8 @@
     }, 0);
   }
 </script>
+
+<svelte:window onkeydown={escapeAnywhere} />
 
 {#snippet items(size)}
   {#each actions as a, n (n)}

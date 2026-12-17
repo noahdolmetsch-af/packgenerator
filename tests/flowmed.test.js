@@ -190,6 +190,11 @@ describe('the session (B7)', () => {
     expect(r.session.marks).toEqual([{ sec: 300 }, { sec: 600, sound: 'wood' }]);
     expect(sessionRecords(tm, elapsedSec(tm, now), now + 5000, day).entry.id).toBe(r.entry.id);
   });
+  it('the mood before (Noah 13.12.2026) is saved with the session, and absent when none was chosen', () => {
+    const now = t0 + 1200_000;
+    expect(sessionRecords(tm, elapsedSec(tm, now), now, day).session).not.toHaveProperty('moodBefore');
+    expect(sessionRecords({ ...tm, moodBefore: 'restless' }, elapsedSec(tm, now), now, day).session.moodBefore).toBe('restless');
+  });
   it('ended early: what ran; under a minute nothing', () => {
     const r = sessionRecords(tm, 7 * 60 + 20, t0 + 440_000, day);
     expect(r.entry.min).toBe(7);

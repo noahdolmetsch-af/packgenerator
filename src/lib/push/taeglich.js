@@ -6,9 +6,12 @@
  *
  * An entry: { id, kind (the key of the switch in KINDS), rec (settings key of its record { at, no }), std ('HH:MM' when none is set),
  * label, hint (English for t()), title, body, url, doneKey (the field of the push data that says «done today») }.
+ * Optional: weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
+ * skip(day, data) (true: that day gets none, e.g. the next week is planned already). An entry without doneKey is never «done today».
  * Another daily reminder (the meditation) adds one entry to DAILY, its kind to KINDS and its done-field to push/client.js.
  */
 import { remindDays } from '../abfragen/erinnerung.js';
+import { addDays } from '../flow.js';
 
 export const DAILY = [
   {
@@ -35,6 +38,35 @@ export const DAILY = [
     url: '#/',
     doneKey: 'momentDone',
   },
+  // Noah 13.12.2026 «early morning sitting 15 mins - ERLEDIGT?» (Thread Meditation): at 6:45 with the morning question as ONE message,
+  // not on a day that has a meditation session already
+  {
+    id: 'meditation',
+    kind: 'meditation',
+    rec: 'meditationRemind',
+    std: '06:45',
+    label: 'Meditation|daily',
+    hint: 'Every morning at the time you set: a quiet reminder to sit. Not on a day you already meditated.',
+    title: 'Meditation|reminder',
+    body: 'early morning sitting 15 mins - ERLEDIGT?',
+    url: '#/flow/act/meditation',
+    doneKey: 'meditationDone',
+  },
+  // «Wöchentlich» (Noah 13.12.2026 «1-5a», Teil 2c; «ja» 16.12.2026): Sunday 18:00, plan the next week. Not when «Woche planen» was finished for it
+  // already (settings week.planned = the Monday of the planned week, read in push/client.js as `weekPlanned`)
+  {
+    id: 'weekly',
+    kind: 'weekplan',
+    rec: 'weekplanRemind',
+    std: '18:00',
+    weekday: 0,
+    label: 'Weekly|daily',
+    hint: 'Every Sunday at the time you set (18:00 at the start): plan the next week. Not when it is planned already.',
+    title: 'Plan next week|reminder',
+    body: 'Next week is not planned yet. Two minutes?',
+    url: '#/week',
+    skip: (day, data) => typeof data?.weekPlanned === 'string' && data.weekPlanned >= addDays(day, 1),
+  },
 ];
 export const DAILY_KINDS = new Set(DAILY.map((e) => e.kind));
 
@@ -48,7 +80,11 @@ export function dailyItems({ on, data, today, nowHm, ahead, tr, entries = DAILY 
   for (const e of entries) {
     if (!on(e.kind)) continue;
     const { at, days } = remindDays({ rec: data.settings?.[e.rec], today, nowHm, answeredToday: !!data[e.doneKey], ahead, std: e.std });
-    for (const day of days) rows.push({ e, day, hm: at });
+    for (const day of days) {
+      if (e.weekday != null && new Date(`${day}T12:00:00Z`).getUTCDay() !== e.weekday) continue;
+      if (e.skip?.(day, data)) continue;
+      rows.push({ e, day, hm: at });
+    }
   }
   const groups = new Map();
   for (const r of rows) {

@@ -12,4 +12,7 @@ export default {
   // «Üblich in zwei Wörtern» (Noah «a» 14.12.2026): die Namen aus src/lib/auswerten/normal.js (WORD)
   'Usual range: {lo} to {hi}': 'Übliche Spanne: {lo} bis {hi}',
   'Mean of the last 4 weeks: {n}': 'Schnitt der letzten 4 Wochen: {n}',
+  'usual {lo}–{hi}': 'üblich {lo}–{hi}',
+  'from {n} days in 12 months': 'aus {n} Tagen in 12 Monaten',
+  '(from {n} days)': '(aus {n} Tagen)',
 };

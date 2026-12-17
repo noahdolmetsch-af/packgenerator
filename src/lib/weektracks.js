@@ -85,7 +85,7 @@ const halfOf = (xs) => {
 };
 export const USUAL_MIN_WEEKS = 8; // like the band under the five numbers (weekband.js BAND_MIN)
 export const USUAL_MIN_NIGHTS = 14;
-const NIGHT_DAYS = 182; // half a year, like the 26 weeks of «Üblich» (weekrhythm.js USUAL)
+const NIGHT_DAYS = 365; // 12 months, like the 52 weeks of «Üblich» (weekrhythm.js USUAL) and «üblich» everywhere (Noah «a» 16.12.2026)
 
 /**
  * «Dein Üblich» for the tracks. `weeks` are the weeks before that count (usualWeeks of weekrhythm.js: breaks and empty weeks already left out).

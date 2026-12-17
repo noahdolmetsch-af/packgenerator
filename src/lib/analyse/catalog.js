@@ -40,7 +40,7 @@ export function analyseGroups({ table = new Map(), weights = new Map(), ctx = {}
       get: (d) => bodyOf(table, d, key, weights, ctx, extra.part ?? null),
       ...extra,
     });
-  const PART = { sleep: 'Sleep|flow', energy: 'Energy', mood: 'Mood' };
+  const PART = { sleep: 'Sleep felt', energy: 'Energy', mood: 'Mood' }; // «Schlafgefühl», not «Schlaf» (the hours have that name; Datenvertrag 16.12.2026: one name, one unit)
   const fit = (d, k) => table.get(d)?.fit?.[k];
   const fb = (key, name, unit, get, extra = {}) => at({ key, name, unit, src: 'fitbit', get, ...extra });
   const later = (key, name, why) => ({ key, name, unit: '', src: 'fitbit', later: why, href: null });

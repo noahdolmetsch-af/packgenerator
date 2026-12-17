@@ -233,3 +233,42 @@ test('Daily morning: off at the start, switched on it shows 6:45 and the chosen 
   await settle(page);
   await expect(page.locator('#ps-at-morning')).toHaveValue('07:15');
 });
+
+test('Daily meditation: off at the start, switched on it shows 6:45 and the chosen time is kept', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
+  await open(page, context);
+  await page.goto('./#/me/push');
+  await settle(page);
+  const daily = page.locator('[data-push-page] [data-push-daily]');
+  await expect(daily.locator('[data-push-kind="meditation"] [role="switch"]')).not.toBeChecked();
+  await daily.locator('[data-push-kind="meditation"]').getByRole('switch').check();
+  await expect.poll(() => stored(page, 'push')).toMatchObject({ kinds: { meditation: true } });
+  const time = page.locator('#ps-at-meditation');
+  await expect(time).toHaveValue('06:45');
+  if (process.env.SHOTS) await daily.screenshot({ path: `${process.env.SHOTS}/erinnerung-${page.viewportSize().width <= 500 ? 390 : 1440}.png` });
+  await time.fill('06:30');
+  await expect.poll(() => stored(page, 'meditationRemind')).toMatchObject({ at: '06:30' });
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('#ps-at-meditation')).toHaveValue('06:30');
+});
+
+test('Weekly plan reminder: off at the start, switched on it shows 18:00 and the chosen time is kept', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
+  await open(page, context);
+  await page.goto('./#/me/push');
+  await settle(page);
+  const daily = page.locator('[data-push-page] [data-push-daily]');
+  await expect(daily.locator('[data-push-kind="weekplan"] [role="switch"]')).not.toBeChecked();
+  await expect(daily.locator('[data-push-kind="weekplan"]')).toContainText(T('Weekly|daily'));
+  await daily.locator('[data-push-kind="weekplan"]').getByRole('switch').check();
+  await expect.poll(() => stored(page, 'push')).toMatchObject({ kinds: { weekplan: true } });
+  const time = page.locator('#ps-at-weekly');
+  await expect(time).toHaveValue('18:00');
+  if (process.env.SHOTS) await daily.screenshot({ path: `${process.env.SHOTS}/woechentlich-${page.viewportSize().width <= 500 ? 390 : 1440}.png` });
+  await time.fill('17:30');
+  await expect.poll(() => stored(page, 'weekplanRemind')).toMatchObject({ at: '17:30' });
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('#ps-at-weekly')).toHaveValue('17:30');
+});

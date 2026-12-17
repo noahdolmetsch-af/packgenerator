@@ -60,7 +60,10 @@
     undo = null;
     await undoGroupChange(db, snap);
   }
-  const meta = (l) => [l.source === 'import' ? t('From the import') : l.source, learnedOn(l) ? dayLong(learnedOn(l)) : ''].filter(Boolean).join(' · ');
+  // «Gelernt» kennzeichnet Unbestätigtes (Noah «2b» 16.12.2026, Entwurf «Auswerten Soll-Ist» Nr. 24): a learning no later debrief found again says
+  // «not confirmed yet» in its quiet line; the confirmed ones keep «confirmed n×» on the right
+  const meta = (l) => [l.source === 'import' ? t('From the import') : l.source, learnedOn(l) ? dayLong(learnedOn(l)) : '', l.confirmed ? '' : t('not confirmed yet')].filter(Boolean).join(' · ');
+  const confirmedN = $derived(learnings.filter((l) => l.confirmed > 0).length);
   // Gesamttest 20.10.2026 (C11): 79 learnings made the page 18 phone screens long; 5 per topic, then «n weitere» (a search shows all)
   // Gesamttest 21.10.2026 (C4): still 17 phone screens with a big import; on a phone 3 per topic, and after
   // the 6th topic the rest waits behind «n weitere Themen»
@@ -77,7 +80,7 @@
 <section id="learnings" class="learned" aria-labelledby="learn-h">
   <h2 id="learn-h" class="sr">{t('Learnings')}</h2>
   <div class="lhead">
-    <p class="count num">{t('{n} learnings in {k} topics', { n: num(learnings.length), k: num(topics.length) })}</p>
+    <p class="count num" data-learn-count>{t('{n} learnings in {k} topics', { n: num(learnings.length), k: num(topics.length) })}{#if learnings.length}{' · '}<span data-learn-confirmed>{t('{n} confirmed|learn', { n: num(confirmedN) })}</span>{/if}</p>
     <button type="button" class="btn" onclick={() => (editing = { learning: null })}><Plus size={16} aria-hidden="true" />{t('Learning')}</button>
   </div>
   <label class="rv-search"><Search size={20} aria-hidden="true" /><input type="search" placeholder={t('Search learnings')} bind:value={lq} aria-label={t('Search learnings')} /></label>

@@ -1,7 +1,8 @@
 /**
  * «Gestern» on Heute (Noah 29.11.2026 «neu: tagesrückblick (gestern)», all 8 ideas and the sorted points): the pure rules of the card that shows
  * what yesterday was, above the weekly card. No database, no clock: every function gets its days. Observation only: nothing is graded,
- * a line appears only with enough behind it, the «usual» is YOUR median of the last 28 days.
+ * a line appears only with enough behind it. «üblich» is YOUR usual range of the 12 months (health.js spanOf, the same as Auswerten › Stand; Noah «4a» 16.12.2026);
+ * the zone-2 minutes and the day's minutes compare with the middle of the 4 weeks before and say so («Mitte 4 Wochen»), never «üblich».
  *
  * level: the level of the day as «Für heute» shows it (tag/lage-lokal.js shownLevel), or null; the tip follows it.
  *   gestern(input) → { day, numbers, groups, today, insight, outdoor, plan, peak, feel, open, tip, any } (every part null or [] without data)
@@ -10,7 +11,7 @@
  * top of Z1–Z4, or null), mood (Map day → 1..5), todos (merken list), outdoor (outdoorOf record), plan (the planned sport entries of
  * yesterday from woche.js: { mins, zone, done }), book (gipfelbuch record), nameOf(unit) → the name to show.
  */
-import { normalOf } from '../health.js';
+import { normalOf, spanOf } from '../health.js';
 import { addDays, daysBetween } from '../flow.js';
 import { zonesWeek } from '../weekmore.js';
 import { dayOf as outdoorDay, outdoorOf, withWatch, isOutdoorSport, goalFor } from '../outdoor.js';
@@ -74,7 +75,7 @@ const usualOf = (by, yday) => {
  * the active minutes stay in Auswerten), time in zone 2 (pulse, from the activities) and active zone minutes (Fitbit). `body` is bodyToday(): its sleep carries the usual of the
  * 12 months, the one calculation of auswerten/normal.js, the same as the line «HFV heute … üblich» uses.
  */
-export function numbers({ yday, units, activities, health, bounds, body = null }) {
+export function numbers({ yday, units, activities, health, bounds, body = null, today = addDays(yday, 1) }) {
   const unitsBy = perDay(units);
   const healthBy = new Map(health.filter((h) => h?.date).map((h) => [h.date, h]));
   const zone2 = (d) => {
@@ -85,10 +86,12 @@ export function numbers({ yday, units, activities, health, bounds, body = null }
   const azm = fin(healthBy.get(yday)?.azm);
   const z2 = zone2(yday);
   return [
-    { key: 'sleep', value: body?.sleep?.asleepMin > 0 ? body.sleep.asleepMin : null, usual: body?.sleep?.usual ?? null },
+    // sleep and active zone minutes: «üblich lo–hi», the usual range of the 12 months (the same numbers as Auswerten › Stand)
+    { key: 'sleep', value: body?.sleep?.asleepMin > 0 ? body.sleep.asleepMin : null, span: body?.sleep?.span ?? null },
     // why there is no value: no pulse zones set up, or no recording with a pulse that day (Noah 30.11.2026 «4a»)
-    { key: 'zone2', value: z2, usual: usualOf(zone2, yday), why: z2 == null ? (bounds ? 'pulse' : 'zones') : null },
-    { key: 'azm', value: azm, usual: usualOf((d) => fin(healthBy.get(d)?.azm), yday) },
+    // zone 2: the middle of the 4 weeks before (mid4), the activities of 12 months are not loaded on Heute
+    { key: 'zone2', value: z2, mid4: usualOf(zone2, yday), why: z2 == null ? (bounds ? 'pulse' : 'zones') : null },
+    { key: 'azm', value: azm, span: spanOf(health, 'azm', today) },
   ];
 }
 
@@ -122,11 +125,13 @@ export function bodyToday({ today, health }) {
   if (!row) return null;
   // the usual of the body values is the 12-month middle, the one calculation of health.js › normalOf (auswerten/normal.js); Fund B3: it was 28 days here and 12 months on the banner
   const usual = (key) => { const m = normalOf(health, key, today); return m != null && m > 0 ? round(m) : null; };
+  // «üblich lo–hi» (Noah «4a» 16.12.2026): the usual range of the 12 months, the same numbers as Auswerten › Stand and the Körper-Karte
+  const span = (key) => { const s = spanOf(health, key, today); return s ? { lo: round(s.lo), hi: round(s.hi) } : null; };
   const sl = row.sleep && fin(row.sleep.asleepMin) > 0 ? row.sleep : null;
   const out = {
-    hrv: fin(row.hrvMs) > 0 ? { value: round(row.hrvMs), usual: usual('hrvMs') } : null,
-    rhr: fin(row.restingHr) > 0 ? { value: round(row.restingHr), usual: usual('restingHr') } : null,
-    sleep: sl ? { asleepMin: round(sl.asleepMin), deepMin: fin(sl.deepMin) > 0 ? round(sl.deepMin) : null, start: typeof sl.start === 'string' ? sl.start : null, usual: usual('sleep') } : null,
+    hrv: fin(row.hrvMs) > 0 ? { value: round(row.hrvMs), usual: usual('hrvMs'), span: span('hrvMs') } : null,
+    rhr: fin(row.restingHr) > 0 ? { value: round(row.restingHr), usual: usual('restingHr'), span: span('restingHr') } : null,
+    sleep: sl ? { asleepMin: round(sl.asleepMin), deepMin: fin(sl.deepMin) > 0 ? round(sl.deepMin) : null, start: typeof sl.start === 'string' ? sl.start : null, usual: usual('sleep'), span: span('sleep') } : null,
   };
   return out.hrv || out.rhr || out.sleep ? out : null;
 }
