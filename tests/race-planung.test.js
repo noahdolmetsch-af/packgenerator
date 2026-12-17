@@ -2,7 +2,7 @@
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
 import { lackedOf, lackedPast, lackedByPoint, lackedTexts, excessOf, excessPast } from '../src/lib/race/lacked-lib.js';
-import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, SOURCE_DONE, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
 
@@ -442,3 +442,15 @@ describe('what was missing in earlier races (Noah 12.12.2026 «7»)', () => {
     expect(lackedPast({ trip: trips[2], trips, races: r2, today: '2026-12-12' }).map((r) => r.text)).toEqual(['Spare light']);
   });
 });
+
+describe('every point says where it comes from and when it is done (Noah 16.12.2026, P1)', () => {
+  it('has a source and a definition of done for each of the points, in words only', () => {
+    for (const p of POINTS) {
+      expect(SOURCE_DONE[p.key], p.key).toBeTruthy();
+      expect(SOURCE_DONE[p.key].source.endsWith('|planung')).toBe(true);
+      expect(SOURCE_DONE[p.key].done.endsWith('|planung')).toBe(true);
+    }
+    expect(Object.keys(SOURCE_DONE).sort()).toEqual(POINTS.map((p) => p.key).sort());
+  });
+});
+
