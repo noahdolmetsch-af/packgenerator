@@ -31,7 +31,7 @@ async function openWeek(page, context, info, { values }) {
   page.on('pageerror', (e) => errors.push(e.message));
   const data = homeFixture();
   if (values) Object.assign(data.tables, rows(false));
-  await openHome(page, context, info, { data });
+  await openHome(page, context, info, { data, hour: 11 }); // a short night of today counts from 11:00 (schlaf-vorlaeufig.js)
   await settle(page);
   if (values === 'bad') {
     // today: HRV 26 and 3 h 55 sleep (put straight into the database, then a new load, like the Tagessatz spec)

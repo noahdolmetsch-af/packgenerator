@@ -9,7 +9,7 @@
   import { backClose } from '../ui/backclose.js';
   import { db } from '../db.js';
   import { addTodo, removeTodo } from '../merkendb.js';
-  import { listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindPatch, remindDay, REMINDS } from './planung-lib.js';
+  import { listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindPatch, remindDay, REMINDS, SOURCE_DONE } from './planung-lib.js';
   import { lackedPast, excessPast, lackedByPoint } from './lacked-lib.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
@@ -83,6 +83,12 @@
 
   <div class="pls-body">
     {#if point.text}<p class="pls-state" data-planung-state>{t(point.text, point.args ? { ...point.args, ...(point.args.kg != null ? { kg: num(point.args.kg) } : {}) } : undefined)}</p>{/if}
+    {#if SOURCE_DONE[key]}
+      <dl class="pls-def" data-planung-def>
+        <div><dt>{t('Source|planung')}</dt><dd data-planung-source>{t(SOURCE_DONE[key].source)}</dd></div>
+        <div><dt>{t('Done when|planung')}</dt><dd data-planung-done>{t(SOURCE_DONE[key].done)}{#if point.ticked}{' · '}{t('Your tick counts|planung')}{/if}</dd></div>
+      </dl>
+    {/if}
     {#if point.seen}<p class="pls-seen" data-planung-seen><span>{t('From your rides')}:</span> {t(point.seen.text, point.seen.args ? { ...point.seen.args, ...(point.seen.args.h != null ? { h: num(point.seen.args.h) } : {}) } : undefined)}</p>{/if}
     {#if lacked.length}
       <div class="pls-seen" data-planung-lacked>
@@ -210,6 +216,11 @@
     color: var(--ink-2);
     font-size: var(--fs-label);
   }
+  .pls-def { margin: var(--sp-2) 0; display: grid; gap: var(--sp-1); font-size: var(--fs-small); color: var(--ink-3); }
+  .pls-def > div { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+  .pls-def dt { font-weight: 600; color: var(--ink-2); }
+  .pls-def dt::after { content: ':'; }
+  .pls-def dd { margin: 0; }
   .pls-state {
     font-weight: 600;
     color: var(--ink-2);

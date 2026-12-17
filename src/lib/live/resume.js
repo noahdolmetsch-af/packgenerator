@@ -12,6 +12,7 @@ export const RESUME_MIN = 180;
 /** The open recording to pick up by itself, or null. */
 export function resumeOf(open, tripId = null, now = Date.now()) {
   if (!open?.open || open.kind !== 'rec') return null;
+  if (open.parked) return null; // «Pause bis später»: only your own «Continue» picks it up again (Noah 17.12.2026)
   if ((open.tripId ?? null) !== (tripId || null)) return null;
   const last = Number(open.endAt) || Number(open.startAt) || 0;
   // a last point «after now» (the GPS clock runs ahead of the phone's) still counts as recent
