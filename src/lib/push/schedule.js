@@ -109,6 +109,7 @@ export const KINDS = [
   // «Täglich» (Noah 13.12.2026 «4a»): the morning message at 6:45, off until switched on; the switches of «Täglich» sit in their own card on the page
   { key: 'qmorning', label: 'Morning questions', hint: 'Every morning at the time you set (6:45 at the start): one tap, how did you sleep? Not on a day you already answered.' },
   { key: 'meditation', label: 'Meditation reminder', hint: 'Every morning at the time you set (6:45 at the start): a quiet reminder to sit. Not on a day you already meditated.' },
+  { key: 'weekplan', label: 'Weekly plan reminder', hint: 'Every Sunday at the time you set (18:00 at the start): plan the next week. Not when it is planned already.' },
   { key: 'moment', label: 'Evening question', hint: 'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.' },
   // «Challenges» PR 4 (Noah 22.11.2026 «c»): the question every 10 days, off until switched on
   { key: 'challengeask', label: 'Challenge question', hint: 'Every 10 days at 18:00: do you want a new challenge, a milestone or a crazy idea? Opens the page Challenges.' },
@@ -142,7 +143,7 @@ export const PUSH_GROUPS = [
   { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
-  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'meditation', 'moment', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
+  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'meditation', 'moment', 'weekplan', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
 ];
 /** Paket H (#90): the shopping and charging reminder comes this many days before the trip. */
 export const SHOP_BEFORE = 2;

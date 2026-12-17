@@ -30,7 +30,7 @@ export default {
   'A round you rode': 'Eine Runde, die du gefahren bist',
   'Round {n}': 'Runde {n}',
   'Highest point {m} m': 'Höchster Punkt {m} m',
-  'Field and forest ways {track} %, asphalt {paved} %': 'Feld- und Waldwege {track} %, Asphalt {paved} %',
+  'Type of way: field and forest {track} % · surface: asphalt {paved} %': 'Wegart: Feld- und Waldwege {track} % · Belag: asphaltiert {paved} %',
   'Forest share: counting…': 'Waldanteil: wird gezählt…',
   'Forest and forest edge: roughly {pct} %': 'Wald und Waldrand: ungefähr {pct} %',
   'Forest share: not available right now': 'Waldanteil: gerade nicht verfügbar',
