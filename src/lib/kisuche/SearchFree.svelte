@@ -30,6 +30,7 @@
   let copied = $state(''); // the question the text was copied for
   let manual = $state(false); // the clipboard refused: show the text to select
   async function copy() {
+    if (!text) return; // the entries are not loaded yet: an empty text would be copied and reported as done
     manual = false;
     try {
       await navigator.clipboard.writeText(text);
@@ -75,7 +76,7 @@
     <p class="ks-sub">{n ? tn(n, 'With {n} entry that fits. Nothing about your health.', 'With {n} entries that fit. Nothing about your health.') : t('No entry fits; only the question goes along.')}</p>
     <div class="ks-acts">
       {#if links}
-        <button type="button" class="btn sm" onclick={copy}><Copy size={16} aria-hidden="true" />{inside ? t('Copy with the entries') : t('Copy for Claude')}</button>
+        <button type="button" class="btn sm" onclick={copy} disabled={!rel}><Copy size={16} aria-hidden="true" />{inside ? t('Copy with the entries') : t('Copy for Claude')}</button>
         {#if !inside}<a class="btn sm" href="https://claude.ai/new" target="_blank" rel="noopener" onclick={copy}><ExternalLink size={16} aria-hidden="true" />{t('Copy and open Claude')}</a>{/if}
       {/if}
       {#if chrome && ai !== 'none'}
