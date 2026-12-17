@@ -10,6 +10,10 @@
  * --streng      Ausstiegscode 1, wenn etwas gefunden wurde (für den täglichen Test)
  */
 import fs from 'node:fs';
+
+// Die Uhrzeiten der Liste sind die des Geräts (Noahs Handy: Zürich). Ohne diese Zeile rechnet ein Lauf in UTC (der tägliche Test) alles um eine Stunde
+// versetzt und meldet Doppelte, die keine sind (16.12.2026: ein Haken von Hand um 20:45 neben einer langen Fahrt).
+process.env.TZ = 'Europe/Zurich';
 import { abgeschlossen } from '../src/lib/flow/abgeschlossen.js';
 import { doppelteZeilen } from '../src/lib/flow/doppelt-pruefen.js';
 import { stravaDoppel, uhrHakenNebenStrava } from '../src/lib/flow/doppelt-aufraeumen.js';
