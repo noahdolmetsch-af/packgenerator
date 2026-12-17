@@ -565,4 +565,7 @@
   .next { display: flex; gap: 4px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }
   .links { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; gap: var(--sp-2); }
   .links .btn { width: 100%; justify-content: flex-start; gap: 8px; }
+  [data-sv-up] :global([data-sv-steil]) {
+    margin-top: var(--sp-3);
+  }
 </style>
