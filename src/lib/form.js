@@ -9,6 +9,7 @@
  * - the morning check (5a): felt sleep and energy (1–10).
  * Only to look at, no diagnosis. Pure functions; tests/form.test.js.
  */
+import { sleepPending } from './schlaf-vorlaeufig.js';
 import { addDays, spanOf } from './health.js';
 import { powerLoad, isoWeek } from './training.js';
 import { dayAnswer } from './flow/form/tagesantwort.js';
@@ -123,7 +124,8 @@ export function recoveryParts(table, today, felt = null, { span = false } = {}) 
     const pct = Math.round(((row.hrv - hrvN) / hrvN) * 100);
     parts.push({ key: 'hrv', v: row.hrv, normal: hrvN, normal28: median(last28.map((r) => r.hrv)), delta: pct, points: clamp(pct * 0.6, -20, 12) });
   }
-  if (fin(row.sleep) != null) {
+  // the night of this morning may be only half delivered (Noah 17.12.2026): it does not count yet (schlaf-vorlaeufig.js)
+  if (fin(row.sleep) != null && !sleepPending(row.sleep, today)) {
     const h = row.sleep / 60;
     parts.push({ key: 'sleep', v: row.sleep, normal: 450, delta: Math.round(row.sleep - 450), points: clamp((h - 7.5) * 6, -18, 8) });
   }

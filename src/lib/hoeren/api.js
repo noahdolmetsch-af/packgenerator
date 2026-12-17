@@ -111,3 +111,13 @@ export async function loadDeeper(shelf, { now = Date.now(), fetcher = fetch, wai
   await db.meta.put({ key: HOEREN_CACHE, value: cache });
   return cache;
 }
+
+/**
+ * The line «Heute hören» and the card «Ready for today?» read the saved answer only; at rest they ask again when it is old (and only after Hören was
+ * opened once: no saved answer yet means nothing goes out). Returns the new cache, or null when nothing was asked.
+ */
+export async function refreshSaved(st, now = Date.now()) {
+  const cache = (await db.meta.get(HOEREN_CACHE))?.value ?? null;
+  if (st.off || !cache?.byShelf || cacheFresh(cache, now)) return null;
+  return (await episodesFor(st, { now })).cache;
+}

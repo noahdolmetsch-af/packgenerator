@@ -6,6 +6,7 @@
  * Pure functions, tested in tests/unterwegs-bereit.test.js.
  */
 import { normalOf, latest } from '../health.js';
+import { sleepPending } from '../schlaf-vorlaeufig.js';
 
 const addDays = (day, n) => {
   const d = new Date(`${day}T12:00:00Z`);
@@ -37,7 +38,7 @@ export function readiness({ health = [], km = {}, today, hfvLimit = null }) {
     data = true;
     const min = night.sleep.asleepMin;
     const normal = normalOf(health, 'sleep', today);
-    if (min < 360 || (normal && min < normal - 60)) signs.push({ key: 'sleep', text: 'Slept {h} h, less than usual', vars: { h: (Math.round(min / 6) / 10).toFixed(1) } });
+    if (!sleepPending(min, night.date) && (min < 360 || (normal && min < normal - 60))) signs.push({ key: 'sleep', text: 'Slept {h} h, less than usual', vars: { h: (Math.round(min / 6) / 10).toFixed(1) } });
   }
   const hrvRow = latest(health, 'hrvMs', today);
   if (hrvRow && hrvRow.date >= addDays(today, -1) && Number.isFinite(hrvRow.hrvMs)) {

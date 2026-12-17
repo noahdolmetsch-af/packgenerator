@@ -55,6 +55,16 @@ export function freeOn(core, events = [], items = [], date, now = Date.now()) {
   return { start, end, hours: Math.max(0, (end - start) / 36e5), until };
 }
 
+/**
+ * Why a tour is not doable today (Noah 17.12.2026 «Alle Touren sind heute nicht machbar. Fehler?!»): the card names the reason itself.
+ * → { key: 'rest' } (the form says rest), { key: 'free', free, day, until } (hours; the free window is shorter than the ride and the journey) or null (doable).
+ */
+export function notDoableWhy(t, { level = null, win = null, pace = null, home = null, mode = 'pt' } = {}) {
+  if (level === 'rest') return { key: 'rest' };
+  const f = freeFit(t, win, { pace, home, mode });
+  return f && f.tone !== 'ok' ? { key: 'free', free: f.free, day: f.day, until: f.why } : null;
+}
+
 /** The free window today. */
 export const freeToday = (core, events = [], items = [], now = Date.now()) => (core ? freeOn(core, events, items, localDate(now, core.offset ?? 0), now) : null);
 

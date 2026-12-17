@@ -3,7 +3,7 @@
 // Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
 import { weekTracks, trackUsual } from '../src/lib/weektracks.js';
-import { weekGoalRows, weekGoalsMet, weekStrip } from '../src/lib/weekreview.js';
+import { weekGoalRows, weekGoalsMet, weekStrip, weekStreak, weekTrend } from '../src/lib/weekreview.js';
 import { shiftDay } from '../src/lib/training.js';
 
 const MON = '2026-11-30';
@@ -116,5 +116,41 @@ describe('trackUsual: your usual behind the bars', () => {
     expect(s.lo).toBeLessThan(s.hi);
     expect(s.lo).toBeGreaterThanOrEqual(400);
     expect(s.hi).toBeLessThanOrEqual(438);
+  });
+});
+
+describe('weekStreak: weeks in a row with all goals of a ring reached', () => {
+  const act = (id, ring) => ({ id, name: id, ring, goals: [{ id: 'g', count: 1, days: 7 }], order: 1, perTap: 1, minMin: 0, paused: false, season: null, counts: [] });
+  const tick = (actId, day) => ({ id: `test_data_gtp_${actId}_${day}`, actId, day, at: `${day}T08:00:00+01:00`, n: 1, min: 40 });
+  const NOW = shiftDay(MON, 9); // Wednesday of the week after MON
+  const data = (ticks) => ({ flowActs: [act('test_data_gtp_gym', 'move'), act('test_data_gtp_sauna', 'rest')], log: ticks, tripDays: [] });
+  it('counts the finished weeks before and the shown one when it is complete', () => {
+    const d = data([-14, -7, 0, 7].map((o) => tick('test_data_gtp_gym', shiftDay(MON, o))));
+    expect(weekStreak(d, shiftDay(MON, 7), NOW)).toEqual({ ring: 'move', n: 4 });
+  });
+  it('lets a running week that is not complete yet keep the series of the weeks before', () => {
+    const d = data([-7, 0].map((o) => tick('test_data_gtp_gym', shiftDay(MON, o))));
+    expect(weekStreak(d, shiftDay(MON, 7), NOW)).toEqual({ ring: 'move', n: 2 });
+  });
+  it('ends with a finished week that missed its goal, and says nothing for a ring without goals', () => {
+    const d = data([tick('test_data_gtp_gym', shiftDay(MON, -14))]);
+    expect(weekStreak(d, MON, NOW)?.n).toBe(0); // shown week is finished and empty
+    expect(weekStreak(d, MON, NOW, 'mind')).toBeNull();
+  });
+});
+
+describe('weekTrend: the last 12 weeks', () => {
+  const NOW = shiftDay(MON, 9);
+  it('ends with the running week and holds twelve Mondays', () => {
+    const t = weekTrend({}, shiftDay(MON, 7), NOW);
+    expect(t.length).toBe(12);
+    expect(t.at(-1)).toMatchObject({ monday: shiftDay(MON, 7), shown: true, running: true, future: false });
+    expect(t[0].monday).toBe(shiftDay(MON, 7 - 77));
+  });
+  it('keeps an older shown week in the strip', () => {
+    const old = shiftDay(MON, -140);
+    const t = weekTrend({}, old, NOW);
+    expect(t.find((w) => w.shown)?.monday).toBe(old);
+    expect(t.at(-1).monday).toBe(shiftDay(old, 77));
   });
 });

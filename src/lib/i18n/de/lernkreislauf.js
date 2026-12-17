@@ -1,0 +1,25 @@
+// «Lernkreislauf» (P2 aus Noahs Entwurf «Auswerten Soll-Ist», Noah «3b» 16.12.2026, Karte «a) Erst nur Ansehen»):
+// ein behaltener Versuch wird 4 Wochen nach dem Ende nachgeprüft, «Gut tut» zeigt, was ein Versuch ergab
+export default {
+  'Still holds: as during the try, clearly different from before.|recheck': 'Hält: wie im Versuch deutlich anders als davor.',
+  'Faded: no clear difference from before the try any more.|recheck': 'Verblasst: kein deutlicher Unterschied mehr zu vor dem Versuch.',
+  'Turned: now clearly the other way than during the try.|recheck': 'Gekippt: jetzt deutlich in die andere Richtung als im Versuch.',
+  'Now higher on average than before the try.|recheck': 'Jetzt im Mittel höher als vor dem Versuch.',
+  'Now lower on average than before the try.|recheck': 'Jetzt im Mittel tiefer als vor dem Versuch.',
+  'No clear difference from before the try.|recheck': 'Kein deutlicher Unterschied zu vor dem Versuch.',
+  'On {day} the app looks again whether it still holds.|recheck': 'Am {day} prüft die App nach, ob es noch hält.',
+  'Looked again {n} week later|recheck': '{n} Woche später nachgeprüft',
+  'Looked again {n} weeks later|recheck': '{n} Wochen später nachgeprüft',
+  'Not enough values: at least {n} days with a value in the last {d} days and before the try are needed.|recheck': 'Zu wenig Werte: nötig sind mindestens {n} Tage mit Wert in den letzten {d} Tagen und vor dem Versuch.',
+  'Before the try|recheck': 'Vor dem Versuch',
+  'Now (last 14 days)|recheck': 'Jetzt (letzte 14 Tage)',
+  'Tried {from} – {to}:|tried': 'Ausprobiert {from} – {to}:',
+  'finished|tried': 'abgeschlossen',
+  '{name} during the try {a}, before {b}|tried': '{name} im Versuch {a}, davor {b}',
+  'clearly higher|tried': 'deutlich höher',
+  'clearly lower|tried': 'deutlich tiefer',
+  'no clear difference|tried': 'kein deutlicher Unterschied',
+  'still holds|recheck': 'hält bis heute',
+  'faded since|recheck': 'seither verblasst',
+  'turned since|recheck': 'seither gekippt',
+};
