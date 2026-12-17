@@ -301,6 +301,31 @@ export function seenOf(ctx) {
   return out;
 }
 
+/** Where each point gets its state from, and when it counts as done (Noah 16.12.2026 «jeder Schritt zeigt Quelle und Definition von fertig», P1 of the draft «Rennplanung Soll–Ist»). Only words; the state itself stays in autoOf. */
+export const SOURCE_DONE = {
+  route: { source: "The route of the race (tab Prepare) and the length in your race list|planung", done: "the whole route is loaded and fits the race list|planung" },
+  register: { source: "Your race list; it is what you said, not a confirmation|planung", done: "you hold the confirmation or the start number|planung" },
+  hours: { source: "Your own numbers and the cut-offs against the plan (tab Strategy)|planung", done: "the hours a day fit the route and every cut-off has a buffer|planung" },
+  sleep: { source: "The way chosen in tab Strategy|planung", done: "every night has a place and a plan B|planung" },
+  food: { source: "The stops along the route (tab Route)|planung", done: "no stretch is longer than your limit without supply, checked on the whole route|planung" },
+  bike: { source: "The bike of the trip and its wear|planung", done: "the bike is chosen and fits the race|planung" },
+  bags: { source: "The packing list of the trip|planung", done: "every place holds what fits it and nothing is left over|planung" },
+  bottles: { source: "Your list in this window|planung", done: "the litres match the longest stretch without water|planung" },
+  mounts: { source: "Your list in this window|planung", done: "every mount is on the bike and holds|planung" },
+  lights: { source: "The lights of the packing list and the longest night of the plan|planung", done: "front, rear and a spare cover the longest night|planung" },
+  bikecheck: { source: "The bike countdown|planung", done: "the service is done and a test ride follows|planung" },
+  wear: { source: "The packing list (race check)|planung", done: "what you wear at the start is chosen|planung" },
+  warm: { source: "The packing list (race check)|planung", done: "warm and rain kit fit the weather and the night|planung" },
+  electronics: { source: "The packing list (race check)|planung", done: "every device has a weight and a charging plan|planung" },
+  repair: { source: "The packing list (race check)|planung", done: "the repair kit is complete and tested|planung" },
+  hygiene: { source: "Your list in this window|planung", done: "your small kit is chosen|planung" },
+  tracker: { source: "The packing list; the rules of the race are not read|planung", done: "you know whether the race demands a tracker and it is tested|planung" },
+  training: { source: "Your rides (observation only)|planung", done: "you have a plan for the weeks left that you can keep|planung" },
+  nights: { source: "Your rides (observation only)|planung", done: "you rode a night test with light, navigation and charging|planung" },
+  long: { source: "Your rides (observation only)|planung", done: "a long loaded ride is behind you and the stops were reviewed|planung" },
+  weigh: { source: "The weights in the race check|planung", done: "the loaded bike was weighed and compared with the list|planung" },
+};
+
 /** The points with their state: your tick beats what the race knows; without both a point is open. */
 export function planungOf(ctx, t = (x) => x) {
   const ticks = ctx.stored?.planung?.ticks ?? {};
