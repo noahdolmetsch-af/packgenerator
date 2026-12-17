@@ -9,6 +9,8 @@
   import { HeartPulse, Activity, ClipboardCheck, Route, Bike, CloudSun, Wallet, ChevronRight, Plug } from '@lucide/svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
+  import ProWert from '../lib/quellen/ProWert.svelte';
   import { db } from '../lib/db.js';
   import { strava, readKey } from '../lib/strava/client.svelte.js';
   import { health } from '../lib/health/client.svelte.js';
@@ -37,6 +39,8 @@
     return { fitDays: fitDays.map(String), fitCount, fitLast: fitLast?.date ?? null, stravaCount, checkDays: checkDays.map(String), checkCount, lastCheck, trips: homeTrips(trips).length, debriefs: debriefs.filter((d) => d.status === 'done').length, bikes: bikes.length, maintenance };
   });
   const d = $derived($q);
+  // «Pro Wert» (Datenvertrag P0, Noah «3b» 16.12.2026): the list loads the Analyse data only once the line is open
+  let perValue = $state(false);
   const hasKey = readKey();
   const rows = $derived(
     d
@@ -126,6 +130,13 @@
       </ul>
     </section>
 
+    <section class="card qu-pw" aria-labelledby="qu-pw-h">
+      <details bind:open={perValue} data-quellen-prowert>
+        <KlappZeile id="qu-pw-h">{t('Per value · last 12 months|vertrag')}</KlappZeile>
+        {#if perValue}<ProWert />{/if}
+      </details>
+    </section>
+
     <section class="ich-sec" aria-labelledby="qu-next-h">
       <div class="ich-h"><div><h2 id="qu-next-h">{t('What next?')}</h2></div></div>
       <ul class="card ich-list">
@@ -137,6 +148,9 @@
 </div>
 
 <style>
+  .qu-pw {
+    margin-top: var(--sp-4);
+  }
   .qu-gap {
     color: var(--warn, var(--ink-2));
   }

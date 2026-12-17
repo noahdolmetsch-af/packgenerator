@@ -3,7 +3,7 @@ export default {
   'Round for me': 'Runde für mich',
   'Which kind of round?': 'Welche Art Runde?',
   'a side you know little': 'eine Seite, die du wenig kennst',
-  'gravel, length and day of your choice': 'Gravel, Länge und Tag nach deiner Wahl',
+  'gravel or mountain bike, any peak, length and day': 'Gravel oder Mountainbike, Gipfel, Länge und Tag',
   'You choose length, hills and day; the app builds three different rounds from home and tells you what to expect.': 'Du wählst Länge, Hügel und Tag; die App baut drei verschiedene Runden ab Zuhause und sagt dir, was dich erwartet.',
   'How long?|runde': 'Wie lang?',
   '{km} km': '{km} km',

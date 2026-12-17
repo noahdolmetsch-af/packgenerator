@@ -61,7 +61,8 @@
     {@const fits = g.rules.filter((r) => r.active && r.on !== false).length}
     <!-- folded to one line each (the page would be very long on a phone); a search opens every group -->
     <details class="ich-sec rg-sec" open={!!q.trim() || !!opened[g.key]} ontoggle={(e) => { if (!q.trim()) opened[g.key] = e.currentTarget.open; }} data-rule-group={g.key}>
-      <summary class="rg-sum">
+      <!-- the choice is kept at the tap itself (the state opens the group, the browser's own folding is held back): the «toggle» event can come after the next thing typed, and a search typed meanwhile made the group fold again when it was cleared. While a search is on, every group is open and the tap works as before. -->
+      <summary class="rg-sum" onclick={(e) => { if (q.trim()) return; e.preventDefault(); opened[g.key] = !opened[g.key]; }}>
         <span class="rg-st"><h2 id="rg-{g.key}-h">{t(g.title)}</h2><span class="ich-hs">{t(g.text)}</span></span>
         <span class="rg-n num">{tn(g.rules.length, '{n} rule', '{n} rules')}{#if fits}{' · '}<b>{tn(fits, '{n} fits now', '{n} fit now')}</b>{/if}</span>
         <ChevronDown class="rg-chev" size={20} aria-hidden="true" />

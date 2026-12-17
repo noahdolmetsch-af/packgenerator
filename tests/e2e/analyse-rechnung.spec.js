@@ -35,9 +35,12 @@ test('Cardio load: «Wie wird gerechnet?» shows the weights and the newest day 
   if (process.env.ANALYSE_SHOTS) await page.screenshot({ path: `qa/analyse/analyse-woerter-${info.project.name}.png`, fullPage: false });
   await words.getByRole('button').click();
   await expect(words.locator('[data-help]')).toHaveCount(0);
-  // other values have no such fold or «?»
+  // other values have no cardio example and no «?»; since the Datenvertrag (P0, Noah «3b» 16.12.2026) every value has the fold
+  // «Wie wird gerechnet?» with what it is (tests/e2e/datenvertrag.spec.js), so the fold is there but without the zones
   await page.goto('./#/auswerten/analyse/rhr');
-  await expect(page.locator('[data-calc]')).toHaveCount(0);
+  await expect(page.locator('[data-calc] [data-vertrag]')).toHaveCount(1);
+  await expect(page.locator('[data-calc-example]')).toHaveCount(0);
+  await expect(page.locator('[data-calc] .zw')).toHaveCount(0);
   await expect(page.locator('[data-words]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
