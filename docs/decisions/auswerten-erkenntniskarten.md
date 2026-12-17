@@ -1,0 +1,6 @@
+# Erkenntniskarten: jede Erkenntnis sagt, wie sicher sie ist und was dahinter steht
+
+- 16.12.2026, Noah «3b» auf die Frage 3 zum Entwurf «Auswerten Soll-Ist» (P1 «Erkenntniskarten: ein Ergebnis, Beleg, Unsicherheit und Aktion je Frage. Gleiche Komponenten auf Stand, Wochenblick, Verlauf und Gut tut.»): jetzt bauen, online erst auf Noahs Wort. Plan mit Skizze an Noah am 16.12.2026 abends; Frage «Merken und Verwerfen schon mit Speichern?» offen (★a: erst nur Ansehen, Merken mit P2).
+- Eine Skala für «wie sicher» (die vorhandene von `flow/form/Sicherheit.svelte`: Sicher · Tendenz · Zu wenig Daten) und eine Regel (`levelOf` in `src/lib/erkenntnisse/beleg.js`): unter der Mindestzahl zu wenig, ab der Sicher-Zahl sicher. Vergleiche zählen die kleinere Seite (ab 5 Tendenz, ab 30 sicher), Muster auf Verlauf die Nächte (15, 45), der Wochensatz die früheren Wochen (8, 26), eine übliche Spanne die Tage (30, 180). Eine einzelne Tour ist nie «sicher».
+- Eine Zeile `ErkenntnisBeleg.svelte` an vier Orten: Deine Fragen (Stand), Wochensatz (Wochenblick), «Was deine Daten zeigen» (Verlauf, neu mit einem Ergebnissatz pro Muster), Zusammenhänge (Gut tut, neu mit den zwei Gruppen). Die Aktion bleibt der vorhandene Weg zur Auswertung dahinter («Mehr dazu», «Ansehen»).
+- Keine neue Karte und kein neuer Block über dem Inhalt; nichts wird gespeichert.
