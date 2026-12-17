@@ -29,7 +29,7 @@
     </div>
     {#if picked.length}
       <ul class="tips" data-problem-tips>
-        {#each picked as p (p.id)}<li><b>{t(p.name)}</b> {t(p.tip)}</li>{/each}
+        {#each picked as p (p.id)}<li><b>{t(p.name)}:</b> {t(p.tip)}</li>{/each}
       </ul>
     {/if}
     <p class="fine">{t(SOURCE)}</p>
