@@ -22,7 +22,7 @@
     {#each weeks as w, i (w.monday)}
       <li class:shown={w.shown} class:fut={w.future} style="--i:{i}">
         <button type="button" class="b" data-trend-week={w.monday} aria-pressed={w.shown} aria-label={label(w)} disabled={w.future} onclick={() => onpick?.(w.monday)}>
-          <span class="val num" aria-hidden="true">{w.shown && w.secs ? dauerSek(w.secs) : ''}</span>
+          <span class="val num" class:own={w.shown} aria-hidden="true">{w.secs ? dauerSek(w.secs) : ''}</span>
           <span class="plot" aria-hidden="true">
             {#if band}<i class="band" data-trend-band style="bottom:{Math.round((band.q1 / top) * 100)}%;height:{Math.max(4, Math.round(((band.q3 - band.q1) / top) * 100))}%"></i>{/if}
             <i class="bar" style="height:{w.secs ? pct(w.secs) : '2px'}"></i>
@@ -41,6 +41,7 @@
 
 <style>
   .wstr {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
@@ -72,12 +73,24 @@
   .b:disabled {
     cursor: default;
   }
+  /* on a narrow card only the shown week names its hours; from about 36 px a bar on, every bar does */
   .val {
     min-block-size: 1.2em;
-    color: var(--ink);
+    color: var(--ink-2);
     font-size: var(--fs-tiny);
     text-align: center;
     white-space: nowrap;
+    visibility: hidden;
+  }
+  .val.own {
+    color: var(--ink);
+    font-weight: 700;
+    visibility: visible;
+  }
+  @container (min-width: 520px) {
+    .val {
+      visibility: visible;
+    }
   }
   .plot {
     position: relative;

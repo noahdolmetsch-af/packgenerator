@@ -23,7 +23,7 @@
   import { filterCatalog, mapRows, gapsList, toursToward } from '../../lib/gipfelkarte.js';
   import { homeOf } from '../../lib/dayride.js';
   import { localDay } from '../../lib/localday.js';
-  import { t, num } from '../../lib/i18n.svelte.js';
+  import { t, tn, num } from '../../lib/i18n.svelte.js';
 
   const today = localDay();
   const q = liveQuery(async () => {
@@ -78,7 +78,11 @@
   const map = $derived(mapRows(shown, book, home));
   const rows = $derived(map.rows);
   const gaps = $derived(gapsList(rows));
-  const picked = $derived(rows.find((r) => r.id === sel) ?? null);
+  // a dot on the map can stand for several places lying on top of each other: a tap opens all of them
+  let grp = $state([]);
+  let hiddenNames = $state(0);
+  const pickedAll = $derived((grp.includes(sel) ? grp : sel ? [sel] : []).map((id) => rows.find((r) => r.id === id)).filter(Boolean));
+  const picked = $derived(pickedAll[0] ?? null);
   const points = $derived(rows.map((r) => ({ id: r.id, lat: r.it.lat, lon: r.it.lon, st: r.st === 'have' ? 'year' : r.st === 'near' ? 'old' : '', name: r.it.name })));
   // a wide screen gets a wide map, a phone a nearly square one
   const ratio = typeof matchMedia === 'function' && matchMedia('(min-width: 1000px)').matches ? 1.35 : 0.95;
@@ -170,8 +174,9 @@
     {:else}
       <div class="lay">
         <div class="mapbox">
+          <div class="mapin">
           {#if view === 'near' && home && online && !tilesFailed}
-            <GipfelTiles center={{ lat: Number(home.lat), lon: Number(home.lon) }} {span} {ratio} {points} selId={sel} title={t('Summit map')} onpick={(id) => (sel = id)} onfail={() => (tilesFailed = true)} />
+            <GipfelTiles center={{ lat: Number(home.lat), lon: Number(home.lon) }} {span} {ratio} {points} selId={sel} title={t('Summit map')} onpick={(id, ids) => ((sel = id), (grp = ids ?? [id]))} onhidden={(n) => (hiddenNames = n)} onfail={() => (tilesFailed = true)} />
           {:else}
           <NeulandMap {view} {points} {bg} big dotLabels={view === 'near'} {span} {ratio} labelSize={ratio > 1 ? 2.1 : 3.4} selId={sel} center={home ? { lat: Number(home.lat), lon: Number(home.lon) } : null} title={t('Summit map')} onpick={(id) => (sel = id)} />
           {/if}
@@ -180,12 +185,14 @@
             <span class="mk"><span class="k have" aria-hidden="true"></span>{t('you have it')}</span>
             <span class="mk"><span class="k near" aria-hidden="true"></span>{t('open, near you')}</span>
           </p>
+          </div>
+          {#if view === 'near' && hiddenNames}<p class="sub" role="status" data-gk-hidden>{tn(hiddenNames, '{n} name has no room on the map; tap its dot.', '{n} names have no room on the map; tap a dot to see one.')}</p>{/if}
         </div>
         <div class="side">
           {#if picked}
             <section class="gkc" aria-labelledby="gk-sel-h" data-gk-picked>
-              <h2 id="gk-sel-h">{picked.it.name}</h2>
-              <ul>{@render card(picked)}</ul>
+              <h2 id="gk-sel-h">{pickedAll.length > 1 ? tn(pickedAll.length, '{n} place on this dot', '{n} places on this dot') : picked.it.name}</h2>
+              <ul>{#each pickedAll as r (r.id)}{@render card(r)}{/each}</ul>
             </section>
           {/if}
           <section class="gkc" aria-labelledby="gk-gap-h" data-gk-gaps>
@@ -287,8 +294,13 @@
     }
   }
   .mapbox {
-    position: relative;
     min-width: 0;
+  }
+  .mapin {
+    position: relative;
+  }
+  .mapbox > .sub {
+    margin-top: var(--sp-2);
   }
   .vsw {
     position: absolute;

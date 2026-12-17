@@ -37,7 +37,7 @@ test('Race page: one help line, the text of «How it works» in the help window,
   page.on('pageerror', (e) => errors.push(e.message));
   const data = homeFixture();
   Object.assign(data.tables, { healthDays: healthRows() });
-  const T = await openHome(page, context, info, { data });
+  const T = await openHome(page, context, info, { data, hour: 11 }); // a short night of today counts from 11:00 (schlaf-vorlaeufig.js)
   await settle(page);
   await badNightToday(page);
   await page.reload();
