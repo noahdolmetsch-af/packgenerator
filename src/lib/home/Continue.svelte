@@ -17,7 +17,7 @@
   import { ChevronRight, Moon, Flag, Backpack, Map as MapIcon, Bike, NotebookPen, X } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
-  import { openRecording } from '../spur/recorder.svelte.js';
+  import { openRecording, rec } from '../spur/recorder.svelte.js';
   import { zurichTime } from '../spur/spur.js';
   import { begun, putAway, awayValue, lineKey, NOT_TODAY_KEY } from './weiter.js';
   import { t, tn } from '../i18n.svelte.js';
@@ -43,6 +43,10 @@
   // lately (a trip without a date, a debrief started); «Not today any more» puts the line away for the day on this device.
   const openQ = liveQuery(() => openRecording(db));
   const ride = $derived(banner ? null : $openQ ?? null);
+  // a running ride says «running»; one put aside with «Pause until later» says so; one the app lost says it was not ended (Noah 17.12.2026)
+  const rideLine = $derived(
+    !ride ? '' : ride.parked && !rec.on ? t('Ride paused since {time}', { time: zurichTime(ride.parked) }) : rec.on || !(Number(ride.endAt) > 0) ? t('Ride running since {time}', { time: zurichTime(ride.startAt) }) : t('Ride not ended, last point {time}', { time: zurichTime(ride.endAt) }),
+  );
   const extra = $derived(banner || (lead && step) ? null : begun({ trips, debriefs, today, leadId: lead?.id ?? null })[0] ?? null);
   const stored = (() => {
     try {
@@ -84,7 +88,7 @@
     {#if ride && !hidden}
       <a class="row go ride" href="#/live" data-row="ride">
         <Bike size={20} aria-hidden="true" />
-        <span class="tx"><small class="k sl">{t('Where you left off')}</small><b>{t('Ride running since {time}', { time: zurichTime(ride.startAt) })}</b></span>
+        <span class="tx"><small class="k sl">{t('Where you left off')}</small><b>{rideLine}</b></span>
         <ChevronRight size={20} aria-hidden="true" />
       </a>
     {/if}
