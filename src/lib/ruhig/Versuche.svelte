@@ -17,6 +17,7 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { settingQ, saveSetting } from './store.js';
   import { dmy } from './base.js';
+  import { recheckOf, canRecheck, recheckFrom } from './nachpruefung.js';
   import { EXP_KEY, EXP_DAYS, EXP_CHOICES, EXP_EXAMPLES, KEEP, expsOf, newExp, expEnd, expState, expProgress, expTick, expNote, expReview, expStop, expAgain } from './versuche.js';
 
   const today = localDay();
@@ -27,7 +28,8 @@
   let open = $state({ exp: true });
 
   // a measured value (optional): the Analyse values, read the same way as on their pages
-  const data = analyseData({ from: () => addDays(today, -120) });
+  // the look again of a kept try (Lernkreislauf) reads the days before the try, so data starts early enough for it
+  const data = analyseData({ from: () => [addDays(today, -120), ...exps.filter(canRecheck).map(recheckFrom)].sort()[0] });
   const byKey = $derived(itemsByKey(analyseGroups({ table: data.table, weights: data.weights, ctx: data.ctx, acts: data.acts, log: data.log, ownKeys: data.ownKeys })));
   const metrics = $derived(EXP_METRICS.map((k) => byKey.get(k)).filter((x) => x?.get));
   // the main value and, if chosen, a second one read the same way (ride values: Idee 2)
@@ -37,6 +39,15 @@
     return RIDE_METRICS.includes(key) ? rideResult({ ...x, metric: key }, data.table, key, today, data.ctx.kgOn) : expResult({ ...x, metric: key }, byKey.get(key).get, today);
   };
   const valuesOf = (x) => [x.metric, x.also].filter(Boolean).map((key) => ({ key, ride: RIDE_METRICS.includes(key), mi: byKey.get(key), res: resultOf(x, key) })).filter((v) => v.mi && v.res);
+  const recheckFor = (x) => (canRecheck(x) && byKey.get(x.metric)?.get ? recheckOf(x, byKey.get(x.metric).get, today) : null);
+  const RECHECK = {
+    holds: 'Still holds: as during the try, clearly different from before.|recheck',
+    faded: 'Faded: no clear difference from before the try any more.|recheck',
+    turned: 'Turned: now clearly the other way than during the try.|recheck',
+    up: 'Now higher on average than before the try.|recheck',
+    down: 'Now lower on average than before the try.|recheck',
+    unclear: 'No clear difference from before the try.|recheck',
+  };
   const vt = (it, v) => `${valueText(it, v, num)} ${unitText(it)}`.trim();
   const dt = (it, v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${vt(it, Math.abs(v))}`;
   const VERDICT = {
@@ -195,6 +206,26 @@
         {:else if st === 'done'}
           {#if x.review.learned}<p class="rh-note">{x.review.learned}</p>{/if}
           {#if x.review.keep}<p class="rh-help">{t(KEEP.find((k) => k.key === x.review.keep).label)} · {dmy(x.review.at)}</p>{/if}
+          {@const rc = recheckFor(x)}
+          {#if rc}
+            {@const mi = byKey.get(x.metric)}
+            <div class="rh-res" data-exp-recheck={rc.due ? rc.verdict : 'soon'}>
+              {#if !rc.due}
+                <p class="rh-help">{t('On {day} the app looks again whether it still holds.|recheck', { day: dmy(rc.at) })}</p>
+              {:else}
+                <h4 class="rh-rt">{tn(rc.weeks, 'Looked again {n} week later|recheck', 'Looked again {n} weeks later|recheck')}</h4>
+                {#if rc.verdict === 'few'}
+                  <p class="rh-help">{t('Not enough values: at least {n} days with a value in the last {d} days and before the try are needed.|recheck', { n: MIN_SIDE, d: 14 })}</p>
+                {:else}
+                  <dl class="rh-cmp">
+                    <div><dt>{t('Before the try|recheck')}</dt><dd>{vt(mi, rc.before.mean)}<small>{tn(rc.before.n, '{n} value', '{n} values')}</small></dd></div>
+                    <div><dt>{t('Now (last 14 days)|recheck')}</dt><dd>{vt(mi, rc.now.mean)}<small>{tn(rc.now.n, '{n} value', '{n} values')}</small></dd></div>
+                  </dl>
+                  <p class="rh-help"><strong>{dt(mi, rc.diff)}</strong> · {t(RECHECK[rc.verdict])}</p>
+                {/if}
+              {/if}
+            </div>
+          {/if}
           <button type="button" class="btn sm" onclick={() => { const n = expAgain(x, today); if (n) save([n, ...exps]); }}><RotateCcw size={14} aria-hidden="true" />{t('Try again from today')}</button>
         {/if}
       </div>
