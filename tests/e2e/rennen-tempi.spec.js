@@ -34,6 +34,9 @@ test('Plan: three paces side by side, one can be taken as the plan', async ({ pa
   await expect(table.locator('th[data-pace]')).toHaveCount(3);
   await expect(table.locator('th[data-pace="cautious"]')).toHaveText('Vorsichtig');
   await expect(table.locator('th[data-pace="ambitious"]')).toHaveText('Ehrgeizig');
+  // energy: every pace has a number; the faster pace uses and eats less in total (fewer hours)
+  await expect(table.locator('[data-pace-burn]')).toHaveCount(3);
+  await expect(table.locator('[data-pace-eat="ambitious"]')).toHaveText(/\d/);
   // the plan as it is stays: nothing changes until a pace is taken
   const before = (await getRace(page)).assume ?? {};
   const flat0 = before.flatKmh ?? 25;
