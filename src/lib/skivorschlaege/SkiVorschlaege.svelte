@@ -495,7 +495,7 @@
   /* on a computer the map of the day stands beside its text and is as tall as the text (Noah «5a» 17.12.2026) */
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .hero .pic { height: auto; min-height: 340px; } }
   .pic.big { height: 300px; overflow: hidden; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
-  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: rgba(255, 255, 255, 0.88); padding: 1px 8px; border-radius: var(--r-pill); }
+  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--card) 88%, transparent); padding: 1px 8px; border-radius: var(--r-pill); }
   .hb { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
   .hb h2 { margin: 0; font-size: var(--fs-card); font-weight: 600; line-height: var(--lh-title); }
   .hb h2 a { color: inherit; text-decoration: none; }

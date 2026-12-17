@@ -86,5 +86,5 @@
   .kv { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--paper-2); border-radius: inherit; }
   .tile { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
   svg { position: absolute; inset: 0; display: block; }
-  .cr { position: absolute; right: 4px; bottom: 2px; font-size: 9px; line-height: 1.2; color: #3a3a3a; background: rgba(255, 255, 255, 0.72); padding: 0 3px; border-radius: 3px; }
+  .cr { position: absolute; right: 4px; bottom: 2px; font-size: var(--fs-tiny); line-height: 1.2; color: var(--ink-2); background: color-mix(in srgb, var(--card) 78%, transparent); padding: 0 3px; border-radius: var(--r-1); }
 </style>

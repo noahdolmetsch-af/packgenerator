@@ -234,6 +234,7 @@ test('Ski suggestions genauer: pace, numbers of the body, the mountain in number
 
   // the map is always open (Noah «3a» 17.12.2026): every route of the filter is a pin, a tap on a pin shows the preview under the map
   const box = page.locator('[data-sv-map]');
+  await box.scrollIntoViewIfNeeded(); // the map loads when it comes near the screen
   await expect(box.locator('[data-sv-map-el]')).toBeVisible({ timeout: 20000 });
   await expect(box).toContainText(T('Tap a pin: its preview with the climb shows here.'));
   await pickPin(page);
@@ -274,7 +275,7 @@ test('Ski suggestions: map preview, climb profile, usual climb, climb filter and
   const card = page.locator('[data-sv-card]').first();
   await expect(card.locator('.th svg').first()).toBeVisible();
   await expect(card.locator('.up b')).toContainText(/↑\s*[\d’]+ m/);
-  await expect(card.locator('.rng')).toContainText(/in deinem Tempo|nach SAC-Führer/);
+  await expect(card.locator('.rng')).toContainText(/bei deinem Tempo|nach SAC-Führer/);
 
   // «Like your usual climb» stands first, with the climb of the last tours (1200 m), and holds only routes near it
   const usual = page.locator('[data-sv-group="usual"]');

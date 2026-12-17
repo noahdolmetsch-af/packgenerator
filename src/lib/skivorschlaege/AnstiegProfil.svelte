@@ -103,11 +103,11 @@
 <style>
   .ap { display: grid; gap: var(--sp-2); }
   svg { display: block; background: var(--card); border-radius: var(--r-3, 10px); max-width: 100%; }
-  .tx { font-size: 11px; fill: var(--ink-2); }
+  .tx { font-size: var(--fs-tiny); fill: var(--ink-2); }
   .nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
   .nums li { display: grid; }
   .nums b { font-size: var(--fs-sub); }
   .nums small { color: var(--ink-3); }
   .fine { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }
-  .fine i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--hi); opacity: 0.35; }
+  .fine i { flex: none; width: 12px; height: 12px; border-radius: var(--r-1); background: var(--hi); opacity: 0.35; }
 </style>
