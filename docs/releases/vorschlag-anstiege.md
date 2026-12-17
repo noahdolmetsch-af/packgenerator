@@ -1,6 +1,6 @@
 # Anstiege bei jeder vorgeschlagenen Tour
 
-PR folgt · 17.12.2026 · Auftrag: Noah «1a und b» (Thread «Beste Tourenplanung aller Welten skizzieren»)
+PR 2452 · 17.12.2026 · Auftrag: Noah «1a und b» (Thread «Beste Tourenplanung aller Welten skizzieren»)
 
 ## Was ist neu
 - Tourenvorschläge › eine Tour: neue Karte «Anstiege» unter «Höhe und Untergrund». Sie listet jeden Anstieg der Tour (mindestens 50 m hoch, im Schnitt mindestens 4 %, unterwegs nie mehr als 40 m runter, dieselbe Regel wie bei einer GPX-Route in «Tour planen»).
