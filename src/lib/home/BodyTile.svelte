@@ -7,6 +7,7 @@
    * Banner (Noah 23.11.2026 «1-4a»): resting pulse (when Fitbit delivered it), active zone minutes today and yesterday,
    * sleep and HRV next to your usual, one quiet arrow when a value is far from it, «Fetch now» under the values.
    */
+  import { sleepPending } from '../schlaf-vorlaeufig.js';
   import { liveQuery } from 'dexie';
   import { Activity, ArrowUp, ArrowDown, ArrowRight, ChevronRight, Info } from '@lucide/svelte';
   import { db } from '../db.js';
@@ -116,6 +117,7 @@
   // Noah 7.11.2026 «1a 2a»: some values are of today, others not yet (Fitbit delivers the night late): each one that is
   // missing shows the last value with its day, and one line says why, with «Fetch now»
   const partial = $derived(body.rows.some((r) => r.now != null) && body.rows.some((r) => r.now == null && r.last));
+  const sleepPartial = $derived(sleepPending(($hq ?? []).find((r) => r.date === today)?.sleep?.asleepMin, today, minute));
   const showHint = $derived(health.prefs?.connected && (partial || (lastVals?.any && lastVals.rows.some((r) => r.now != null && r.day !== today))));
   const stand = $derived(fitbitStand(health));
   const dayTag = (day) => (day === addDays(today, -1) ? t('from yesterday') : shortDay(day));
@@ -231,6 +233,13 @@
     <p class="hint" data-body-hint>
       <span>{t('Fitbit has not delivered all of today\'s values yet. The last ones are shown with their day.')}</span>
       {#if !stand?.failed}<button type="button" class="again" disabled={health.busy} onclick={() => fetchNow()} data-body-fetch>{health.busy ? t('Fetching …') : t('Fetch now|fitbit')}</button>{/if}
+    </p>
+  {/if}
+  {#if sleepPartial}
+    <!-- Noah 17.12.2026: a short night in the morning may be only half delivered; it does not count for the form until 11:00 (schlaf-vorlaeufig.js) -->
+    <p class="hint" data-body-sleep-pending>
+      <span>{t('The night may not be all here yet: Fitbit often delivers it later. Until then it does not count for your form.')}</span>
+      {#if !showHint && !stand?.failed}<button type="button" class="again" disabled={health.busy} onclick={() => fetchNow()} data-body-fetch>{health.busy ? t('Fetching …') : t('Fetch now|fitbit')}</button>{/if}
     </p>
   {/if}
   <FitbitStand again={!showHint} />

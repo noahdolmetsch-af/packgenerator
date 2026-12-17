@@ -14,6 +14,8 @@
   import { historyQuery } from '../abdb.js';
   import { localDay } from '../localday.js';
   import { t, tn, num as fmt } from '../i18n.svelte.js';
+  import ErkenntnisBeleg from './ErkenntnisBeleg.svelte';
+  import { pairBeleg } from './beleg.js';
   import { seriesOf, insights, rhrHigh, lastDays, ownNumberQuestions, leversOf, leverId, soonOf, isLever, expMetricOf, certaintyOf, MIN_DAYS, SURE_DAYS, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
   import Sicherheit from '../flow/form/Sicherheit.svelte';
   import { keepDayWeather, loadDayData } from '../daydata.js';
@@ -28,11 +30,18 @@
   import MitOhne from './MitOhne.svelte';
   import { settingQ, readSetting, saveSetting } from '../ruhig/store.js';
   import { EXP_KEY, expsOf, expState, newExp } from '../ruhig/versuche.js';
+  import { lastDoneTry } from '../ruhig/nachpruefung.js';
+  import VersuchErgebnis from '../ruhig/VersuchErgebnis.svelte';
   import { HOME_PLACE } from '../know.js';
   import { readRueck, rejectedIds } from '../weiss/rueckmeldung.js';
   import '../abfragen/ab.css';
 
   let { compact = false, idp = 'ek' } = $props();
+  // «Erkenntniskarten» (P1 Soll-Ist, Noah «3b» 16.12.2026): the same proof line as Stand, Wochenblick and Verlauf: how sure and the two groups
+  const belegOf = (x) => {
+    const b = pairBeleg(x);
+    return b ? { ...b, level: certaintyOf(x), vars: { ...b.vars, x: xText(t, v, ownName, x.x, x.cut) } } : { key: '{n} days|beleg', vars: { n: x.n }, level: certaintyOf(x) };
+  };
   const today = localDay();
   const hist = historyQuery();
   const healthQ = liveQuery(() => db.healthDays.toArray());
@@ -140,6 +149,8 @@
     {#if isLever(x.x)}
       {#if openTry(x) || startedId === x.id}
         <p class="tried" data-try-running><Check size={16} aria-hidden="true" /><span>{t('Your try runs.')} <a href="#/me/ruhig/versuche">{t('Open the try')}</a></span></p>
+      {:else if lastDoneTry(exps, askOf(x), today)}
+        <VersuchErgebnis e={lastDoneTry(exps, askOf(x), today)} />
       {:else}
         <button type="button" class="btn" onclick={() => startTry(x)} data-try-start><FlaskConical size={16} aria-hidden="true" />{t('Test it for 14 days')}</button>
         <p class="ich-hs">{t('Starts a try with an end in «Experiment mit Ende». After 14 days the app shows the result next to the 14 days before.')}</p>
@@ -192,11 +203,11 @@
         <li data-insight={x.id}>
           <Lightbulb size={16} aria-hidden="true" />
           {#if compact}
-            <span><b>{sentence(x)}</b><small class="num">{tn(x.n, '{n} day', '{n} days')} · {nameOf(x.x)} → {nameOf(x.y)}</small><Sicherheit level={certaintyOf(x)} /></span>
+            <span><b>{sentence(x)}</b><small class="num">{tn(x.n, '{n} day', '{n} days')} · {nameOf(x.x)} → {nameOf(x.y)}</small><ErkenntnisBeleg b={belegOf(x)} /></span>
           {:else}
             <div class="rowc">
               <button type="button" class="row" aria-expanded={openId === x.id} onclick={() => toggle(x.id)}>
-                <span><b>{sentence(x)}</b><small class="num">{tn(x.n, '{n} day', '{n} days')} · {nameOf(x.x)} → {nameOf(x.y)}</small><Sicherheit level={certaintyOf(x)} /></span>
+                <span><b>{sentence(x)}</b><small class="num">{tn(x.n, '{n} day', '{n} days')} · {nameOf(x.x)} → {nameOf(x.y)}</small><ErkenntnisBeleg b={belegOf(x)} /></span>
                 <ChevronDown size={16} aria-hidden="true" class="chev" />
               </button>
               {#if openId === x.id}{@render detail(x)}{/if}

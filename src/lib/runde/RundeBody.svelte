@@ -7,16 +7,19 @@
    * «Als Tour planen» makes a Quick start trip with the round, «GPX für den Edge» gives it to the Garmin.
    * Nothing runs in the background: it all starts with a tap. Everything stays on the device.
    */
-  import { onDestroy } from 'svelte';
-  import { Route, Download, RefreshCw, LocateFixed, House, Trees, Utensils, Droplet, Sunset, TriangleAlert } from '@lucide/svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import { Route, Download, RefreshCw, LocateFixed, House, Trees, Utensils, Droplet, Sunset, TriangleAlert, Mountain } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn, num } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { planRound } from './planen.js';
   import { localDay } from '../localday.js';
   import { SECTORS } from '../ueberraschung.js';
+  import { sortBikes } from '../bikes.js';
+  import { suggestProfile } from '../live/wiefaehrst.js';
   import { routerMsg } from '../reroute.js';
   import { CHOICES, cellOf, dateOfChoice, loadWetter } from '../vorschlaege/wetter.js';
+  import EdgeKurs from '../route/EdgeKurs.svelte';
   import RouterNote from '../live/RouterNote.svelte';
   import ReserveNote from '../live/ReserveNote.svelte';
   import { KMS, KM_STD } from './kandidaten.js';
@@ -25,6 +28,7 @@
   import { loadWald, waldKeyOf } from './wald.js';
   import { dayLines } from './winter.js';
   import { loadPlaces, placesOf, stopsOf, remember } from './orte.js';
+  import { loadPeaks } from './gipfel.js';
 
   let { home, trips = [], close } = $props();
 
@@ -36,6 +40,9 @@
     { key: 2000, name: 'Up to 2000 m' },
   ];
 
+  let ride = $state('gravel'); // the router profile: 'gravel' | 'mtb'
+  let target = $state('any'); // 'any' | 'peak'
+  let looking = $state(false);
   let km = $state(KM_STD);
   let hills = $state(0);
   let choice = $state('tomorrow');
@@ -50,6 +57,12 @@
   let withPlaces = $state(false);
   let run = 0;
   let ctrl = null;
+
+  // the choice starts with the bike you rode last: a mountain bike asks for trails, any other bike for gravel
+  onMount(async () => {
+    const bikes = sortBikes((await db.bikes.toArray().catch(() => [])).map((b) => ({ ...b })));
+    if (suggestProfile(bikes[0]) === 'mtb') ride = 'mtb';
+  });
 
   onDestroy(() => {
     run++;
@@ -102,7 +115,16 @@
         here = here ?? (await locate());
         place = here;
       }
-      const res = await buildRounds({ home: place, km, maxGain: hills || null, trips, skip: again ? shown : [], signal: ctrl.signal, onProgress: (p) => (progress = p) });
+      let peaks = null;
+      if (target === 'peak') {
+        looking = true;
+        const found = await loadPeaks(db, place, km);
+        looking = false;
+        if (mine !== run) return;
+        if (!found.peaks) throw new Error('nopeaks');
+        peaks = found.peaks;
+      }
+      const res = await buildRounds({ home: place, km, maxGain: hills || null, trips, profile: ride, peaks, skip: again ? shown : [], signal: ctrl.signal, onProgress: (p) => (progress = p) });
       if (mine !== run) return;
       shown = [...shown, ...res.rounds.map((b) => b.plan.id)];
       source = res.reserve ? 'reserve' : '';
@@ -111,7 +133,10 @@
       await enrich(cards, place, mine);
     } catch (e) {
       if (mine !== run) return;
+      looking = false;
       if (e?.message === 'nolocation') err = t('Your position is not available. Allow the location, or start from home.');
+      else if (e?.message === 'nopeaks') err = t('The peaks around here are not available right now (map data). Choose «Anywhere» or try again.');
+      else if (e?.message === 'nopeak') err = t('No peak around here fits this length. Choose another length or «Anywhere».');
       else {
         const stock = stockRounds(trips, place, km);
         if (stock.length) {
@@ -132,7 +157,10 @@
     }
   }
 
-  const nameOf = (c) => (c.plan ? t('Towards the {dir}', { dir: t(SECTORS[c.plan.sector]) }) : c.round.name || t('A round you rode'));
+  const nameOf = (c) => {
+    if (c.plan?.peak) return c.plan.peak.ele ? t('Peak {name}, {m} m', { name: c.plan.peak.name, m: num(c.plan.peak.ele) }) : t('Peak {name}', { name: c.plan.peak.name });
+    return c.plan ? t('Towards the {dir}', { dir: t(SECTORS[c.plan.sector]) }) : c.round.name || t('A round you rode');
+  };
 
   async function gpx(c) {
     const stops = withPlaces && c.items ? stopsOf(c.items) : [];
@@ -152,6 +180,20 @@
   }
 </script>
 
+<fieldset class="rb-set">
+  <legend>{t('How do you ride?')}</legend>
+  <div class="rb-row">
+    <button type="button" class="rb-chip" aria-pressed={ride === 'gravel'} onclick={() => (ride = 'gravel')} data-rb-ride="gravel">{t('Gravel')}</button>
+    <button type="button" class="rb-chip" aria-pressed={ride === 'mtb'} onclick={() => (ride = 'mtb')} data-rb-ride="mtb">{t('Mountain bike')}</button>
+  </div>
+</fieldset>
+<fieldset class="rb-set">
+  <legend>{t('Where to?|runde')}</legend>
+  <div class="rb-row">
+    <button type="button" class="rb-chip" aria-pressed={target === 'any'} onclick={() => (target = 'any')} data-rb-target="any">{t('Anywhere|runde')}</button>
+    <button type="button" class="rb-chip" aria-pressed={target === 'peak'} onclick={() => (target = 'peak')} data-rb-target="peak"><Mountain size={16} aria-hidden="true" /> {t('To a peak|runde')}</button>
+  </div>
+</fieldset>
 <fieldset class="rb-set">
   <legend>{t('How long?|runde')}</legend>
   <div class="rb-row">
@@ -189,7 +231,9 @@
   {#if !busy}<RouterNote round cls="rb-note" />{/if}
 {/if}
 
-{#if busy && progress}
+{#if busy && looking}
+  <p class="rb-note" role="status" data-rb-looking>{t('Looking for named peaks around you… this asks the free map servers.')}</p>
+{:else if busy && progress}
   <p class="rb-note" role="status" data-rb-progress>{t('Round {n} of {total}… the router answers one loop at a time.', { n: num(Math.min(progress.total, progress.done + 1)), total: num(progress.total) })}</p>
 {/if}
 {#if err}<p class="rb-note err" role="alert" data-rb-err>{err}</p>{/if}
@@ -232,6 +276,7 @@
           <button type="button" class="btn hi" disabled={busy} onclick={() => plan(c)} data-rb-plan><Route size={20} aria-hidden="true" />{t('Plan as a trip')}</button>
           <button type="button" class="btn" disabled={busy} onclick={() => gpx(c)} data-rb-gpx><Download size={20} aria-hidden="true" />{t('GPX for the Edge')}</button>
         </div>
+        <EdgeKurs line={c.round.line} km={c.round.km} name={nameOf(c)} stops={c.items ? stopsOf(c.items) : []} />
       </li>
     {/each}
   </ol>
