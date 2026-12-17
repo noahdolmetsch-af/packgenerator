@@ -129,6 +129,7 @@
     fixesOf, paceOf, planRunning, bedTonight, stormPoints, stormUrl, skyAhead, gainBetween,
   } from '../lib/live/live-lib.js';
   import { AROUND_CACHE, ALONG_AHEAD_KM, loadAround, loadAlong, askServers } from '../lib/live/stops.js';
+  import { keptPois, keptKeyOf } from '../lib/live/gemerkt.js';
   import { queued } from '../lib/route/oneatatime.js';
   import { shelterQuery, sheltersFrom, nearestShelter } from '../lib/live/unterstand.js';
   import WayMemory from '../lib/live/WayMemory.svelte';
@@ -160,6 +161,8 @@
   const ownQ = ownQuery();
   const osmQ = cacheQuery(POI_CACHE + (tid || '-'));
   const aroundQ = cacheQuery(AROUND_CACHE);
+  // the places «Karte speichern» kept along the route (read only, gemerkt.js): «Rast» and the stops use them too, also without signal
+  const keptQ = cacheQuery(keptKeyOf(tid));
   const cfgQ = liveQuery(() => db.settings.get('live'));
   const eatQ = liveQuery(() => db.settings.get(EAT_KEY));
   const openQ = liveQuery(() => openRecording(db));
@@ -185,7 +188,8 @@
   // the stars a person set on places (orte/sterne.js, kept once): the live map only reads them (Noah «1a 2a 3a 4b 5a» 13.12.2026)
   const starQ = starsQuery();
   const starVal = $derived($starQ ?? null);
-  const pois = $derived(withStars((hasRoute ? mergePois(Array.isArray(stored?.pois) ? stored.pois : [], osm) : around).filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))), starVal));
+  const kept = $derived(hasRoute ? keptPois($keptQ, route?.line, pts) : []);
+  const pois = $derived(withStars((hasRoute ? mergePois(mergePois(Array.isArray(stored?.pois) ? stored.pois : [], osm), kept) : around).filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))), starVal));
   const own = $derived($ownQ ?? []);
   const as = $derived(isRace ? assumptionsOf(stored, paceFromRides($actsQ ?? [], $ridesQ ?? [], loadedBy($tripsQ ?? [], stored.loadedIds ?? []))) : null);
   const plan = $derived.by(() => {
