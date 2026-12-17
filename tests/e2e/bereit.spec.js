@@ -30,6 +30,13 @@ test('Live page: before the start the card «Ready for the ride?» checks the ma
   // the map: the offline strips open right there
   await tap(card.locator('[data-live-ready-keep]'), info);
   await expect(card.locator('[data-live-ready-box]')).toBeVisible();
+  // Noah 16.12.2026: the window opens right under its row (before the OsmAnd row) and lies inside the screen, so the tap is seen to do something
+  await expect(card.locator('[data-live-ready-box]')).toBeInViewport();
+  const order = await card.evaluate((el) => {
+    const all = [...el.querySelectorAll('[data-live-ready-map], [data-live-ready-box], [data-live-osmand]')];
+    return all.map((n) => (n.hasAttribute('data-live-ready-map') ? 'map' : n.hasAttribute('data-live-ready-box') ? 'box' : 'osmand'));
+  });
+  expect(order).toEqual(['map', 'box', 'osmand']);
   // «Ride with OsmAnd» (Noah 23.11.2026 «1a»): one tap makes the GPX file and a line says what to do next
   const os = card.locator('[data-live-osmand]');
   await expect(os).toBeVisible();
