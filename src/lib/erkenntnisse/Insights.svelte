@@ -30,6 +30,8 @@
   import MitOhne from './MitOhne.svelte';
   import { settingQ, readSetting, saveSetting } from '../ruhig/store.js';
   import { EXP_KEY, expsOf, expState, newExp } from '../ruhig/versuche.js';
+  import { lastDoneTry } from '../ruhig/nachpruefung.js';
+  import VersuchErgebnis from '../ruhig/VersuchErgebnis.svelte';
   import { HOME_PLACE } from '../know.js';
   import { readRueck, rejectedIds } from '../weiss/rueckmeldung.js';
   import '../abfragen/ab.css';
@@ -147,6 +149,8 @@
     {#if isLever(x.x)}
       {#if openTry(x) || startedId === x.id}
         <p class="tried" data-try-running><Check size={16} aria-hidden="true" /><span>{t('Your try runs.')} <a href="#/me/ruhig/versuche">{t('Open the try')}</a></span></p>
+      {:else if lastDoneTry(exps, askOf(x), today)}
+        <VersuchErgebnis e={lastDoneTry(exps, askOf(x), today)} />
       {:else}
         <button type="button" class="btn" onclick={() => startTry(x)} data-try-start><FlaskConical size={16} aria-hidden="true" />{t('Test it for 14 days')}</button>
         <p class="ich-hs">{t('Starts a try with an end in «Experiment mit Ende». After 14 days the app shows the result next to the 14 days before.')}</p>
