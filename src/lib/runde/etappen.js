@@ -90,9 +90,9 @@ export async function routeLoop(home, via, { fetcher = fetch, wait = pause, back
 }
 
 /** The loop on the reserve router (Valhalla «Mountain», then OSRM), asked once for the whole loop. → the round with `via: 'valhalla' | 'osrm'`, or null. */
-export async function routeLoopReserve(home, via, { fetcher = fetch } = {}) {
+export async function routeLoopReserve(home, via, { fetcher = fetch, profile = PROFILE } = {}) {
   const H = { lat: Number(home.lat), lon: Number(home.lon) };
-  const r = await askReserve([H, ...via, H], PROFILE, fetcher);
+  const r = await askReserve([H, ...via, H], profile, fetcher);
   if (!r) return null;
   return { line: r.line, km: r.km, gainM: r.gainM ?? null, min: r.min ?? null, surface: null, maxEle: maxEleOf(r.line), via: r.via };
 }
