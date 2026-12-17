@@ -24,13 +24,13 @@ const settings = [{ key: 'week.items', value: [
   { id: 'test_wk_t2', kind: 'todo', title: 'Test: send invoice', day: '2026-11-15', time: '', done: false },
 ] }];
 
-async function open(page, context, at) {
+async function open(page, context, at, extra = []) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await page.clock.install({ time: new Date(at) });
   await page.goto('./#/');
   await ready(page);
-  await put(page, { ...rows, settings });
+  await put(page, { ...rows, settings: [...settings, ...extra] });
   await page.reload();
   await ready(page);
 }
@@ -62,6 +62,28 @@ test('on Sunday evening Heute shows the week in three numbers and what slides to
     await page.screenshot({ path: `${process.env.SHOTS}/wochenkarte-${info.project.name === 'phone' ? 390 : 1440}.png`, fullPage: false });
   }
   expect(errors).toEqual([]);
+});
+
+// «Wöchentlich» (Noah «1-5a» 13.12.2026, Teil 2c): the card says whether «Woche planen» was finished for the coming week
+test('the card says whether the coming week is planned (Sunday: next week, Monday: this week)', async ({ page, context }) => {
+  await open(page, context, SUNDAY);
+  const card = page.locator('[data-section="week-card"]');
+  await expect(card.locator('[data-wk-planned]')).toHaveText(T('Next week is not planned yet.'));
+  await expect(card.locator('[data-wk-planned]')).toHaveAttribute('data-wk-planned', '0');
+  await put(page, { settings: [{ key: 'week.planned', value: '2026-11-16' }] });
+  await page.reload(); // the rows are written straight into IndexedDB, so the page reads them anew
+  await ready(page);
+  await expect(card.locator('[data-wk-planned]')).toHaveText(T('Next week is planned.'));
+  await expect(card.locator('[data-wk-planned]')).toHaveAttribute('data-wk-planned', '1');
+});
+
+test('on Monday the card says whether this week is planned', async ({ page, context }) => {
+  await open(page, context, MONDAY, [{ key: 'week.planned', value: '2026-11-16' }]);
+  await expect(page.locator('[data-section="week-card"] [data-wk-planned]')).toHaveText(T('This week is planned.'));
+  await put(page, { settings: [{ key: 'week.planned', value: '2026-11-09' }] });
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-section="week-card"] [data-wk-planned]')).toHaveText(T('This week is not planned yet.'));
 });
 
 test('«Not today» puts the card away, also after a reload', async ({ page, context }) => {
