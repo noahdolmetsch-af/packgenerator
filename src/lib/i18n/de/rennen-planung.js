@@ -189,4 +189,7 @@ export default {
   'Use this pace': 'Dieses Tempo nehmen',
   'Saved scenarios': 'Gespeicherte Szenarien',
   'The pace «{name}» is the plan now.': 'Das Tempo «{name}» ist jetzt der Plan.',
+  'You use (kcal)': 'Du verbrauchst (kcal)',
+  'You eat (kcal)': 'Du isst (kcal)',
+  'Energy is an estimate from your weight, the climbing and your values under Verpflegung. The sleeping kit weighs the same at every pace; it depends on how you sleep: see «Hotel, mixed or tent?».': 'Die Energie ist eine Schätzung aus deinem Gewicht, dem Klettern und deinen Werten unter Verpflegung. Das Schlafzeug wiegt bei jedem Tempo gleich; es hängt davon ab, wie du schläfst: siehe «Hotel, Misch oder Zelt?».',
 };

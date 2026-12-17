@@ -21,7 +21,7 @@
   import { t, tn, isDe, num } from '../i18n.svelte.js';
   import { FUEL_KEY } from '../fuel.js';
   import { RIDER_KEY } from '../weight.js';
-  import { riderKg } from '../energie.js';
+  import { riderKg, energyFor, roundBig } from '../energie.js';
 
   let { ctx } = $props();
   const learnQ = liveQuery(() => db.learnings.toArray());
@@ -109,6 +109,14 @@
   const paces = $derived(ctx.race?.start && km > 0 ? playPaces({ km, profile: ctx.route?.profile ?? [], pois: ctx.pois, start: ctx.race.start, way: ctx.way, as: ctx.as, own: stored.ownAssume ?? [], fixed: stored.fixedNights ?? {} }) : null);
   const paceVal = (pace, key) => paces?.[pace]?.changes?.[key] ?? ctx.as?.[key]?.value;
   const paceDone = (pace) => paces?.[pace]?.r?.done;
+  // energy per pace: the one energy rule (energie.js) over the riding hours of that pace
+  const paceEnergy = (pace) => {
+    const r = paces?.[pace]?.r;
+    if (!r?.done) return null;
+    const hours = r.days.reduce((a, d) => a + d.rideH, 0);
+    return energyFor({ hours, km, gainM: ctx.route?.gainM ?? 0, kg: riderKg($kgQ?.value), fuel: $fuelQ?.value ?? null });
+  };
+  const kcal = (x) => (x == null ? '–' : roundBig(x).toLocaleString('de-CH'));
   async function usePace(pace) {
     const before = structuredClone(stored);
     const changes = paces?.[pace]?.changes ?? {};
@@ -274,11 +282,14 @@
               <tr><th scope="row">{t('Finish')}</th>{#each PACES as pc (pc)}<td>{paceDone(pc) ? when(paces[pc].r.finish) : '–'}</td>{/each}</tr>
               <tr><th scope="row">{t('Riding a day')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? hm(paces[pc].r.days.reduce((s, d) => s + d.rideH, 0) / Math.max(1, paces[pc].r.days.length)) : '–'}</td>{/each}</tr>
               <tr><th scope="row">{t('Sleep in total')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? hm(paces[pc].r.sleepH) : '–'}</td>{/each}</tr>
+              <tr><th scope="row">{t('You use (kcal)')}</th>{#each PACES as pc (pc)}<td class="num" data-pace-burn={pc}>{kcal(paceEnergy(pc)?.burn)}</td>{/each}</tr>
+              <tr><th scope="row">{t('You eat (kcal)')}</th>{#each PACES as pc (pc)}<td class="num" data-pace-eat={pc}>{kcal(paceEnergy(pc)?.eat)}</td>{/each}</tr>
               <tr><th scope="row">{t('Risks')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? paces[pc].r.risks.length : '–'}</td>{/each}</tr>
               <tr><th scope="row"></th>{#each PACES as pc (pc)}<td>{#if pc !== 'normal'}<button type="button" class="btn sm" onclick={() => usePace(pc)} data-pace-use={pc}>{t('Use this pace')}</button>{/if}</td>{/each}</tr>
             </tbody>
           </table>
         </div>
+        <p class="rc-note">{t('Energy is an estimate from your weight, the climbing and your values under Verpflegung. The sleeping kit weighs the same at every pace; it depends on how you sleep: see «Hotel, mixed or tent?».')}</p>
         <h3 class="rc-h3">{t('Saved scenarios')}</h3>
       {/if}
       <form class="rc-inline" onsubmit={saveScenario}>
@@ -359,6 +370,9 @@
 {/if}
 
 <style>
+  [data-pace-table] .num {
+    white-space: nowrap;
+  }
   /* a place or «Bivy on the way» fits as whole words; the tiles get a bit wider */
   [data-race-summary] {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
