@@ -64,11 +64,12 @@ export function joinLegs(legs = []) {
 /**
  * The loop home → via → home on the free bike router, in legs. → { line, km, gainM, min, surface, maxEle }.
  * Throws like askRouter ('busy', 'timeout', 'failed', 'noroute', 'toofar', 'offline') when a leg fails after its repeats.
- * opts: { fetcher, wait (ms → promise), backoff, onLeg(done, total), profile, signal }.
+ * opts: { fetcher, wait (ms → promise), backoff, onLeg(done, total), profile, signal, end (where the way ends; at the start when left out: «Start at the station» ends at home) }.
  */
-export async function routeLoop(home, via, { fetcher = fetch, wait = pause, backoff = BACKOFF_MS, gap = GAP_MS, onLeg, profile = PROFILE, signal } = {}) {
+export async function routeLoop(home, via, { fetcher = fetch, wait = pause, backoff = BACKOFF_MS, gap = GAP_MS, onLeg, profile = PROFILE, signal, end = null } = {}) {
   const H = { lat: Number(home.lat), lon: Number(home.lon) };
-  const legs = chunksOf([H, ...via, H]);
+  const E = end ? { lat: Number(end.lat), lon: Number(end.lon) } : H;
+  const legs = chunksOf([H, ...via, E]);
   const out = [];
   for (let i = 0; i < legs.length; i++) {
     let r = null;
@@ -90,9 +91,10 @@ export async function routeLoop(home, via, { fetcher = fetch, wait = pause, back
 }
 
 /** The loop on the reserve router (Valhalla «Mountain», then OSRM), asked once for the whole loop. → the round with `via: 'valhalla' | 'osrm'`, or null. */
-export async function routeLoopReserve(home, via, { fetcher = fetch, profile = PROFILE } = {}) {
+export async function routeLoopReserve(home, via, { fetcher = fetch, profile = PROFILE, end = null } = {}) {
   const H = { lat: Number(home.lat), lon: Number(home.lon) };
-  const r = await askReserve([H, ...via, H], profile, fetcher);
+  const E = end ? { lat: Number(end.lat), lon: Number(end.lon) } : H;
+  const r = await askReserve([H, ...via, E], profile, fetcher);
   if (!r) return null;
   return { line: r.line, km: r.km, gainM: r.gainM ?? null, min: r.min ?? null, surface: null, maxEle: maxEleOf(r.line), via: r.via };
 }
