@@ -1,6 +1,6 @@
 # Doppel-Prüfung rechnet in Zürcher Zeit
 
-PR #<Nummer> · 17.12.2026 · Reparatur aus dem Thread «Doppelte Einträge in Aktivitäten entfernen» (Hinweis aus dem täglichen 4:40-Test)
+PR #2446 · 17.12.2026 · Reparatur aus dem Thread «Doppelte Einträge in Aktivitäten entfernen» (Hinweis aus dem täglichen 4:40-Test)
 
 ## Was ist neu
 - `scripts/doppel-pruefung.mjs` setzt die Zeitzone auf Europe/Zurich. Der tägliche Test läuft in UTC und meldete dadurch eine Doppelte in der Liste (ein von Hand gesetzter Haken am 14.10.2026 um 20:45 neben einer langen Strava-Fahrt), die in der App keine ist, und einen Uhr-Haken zu viel.
