@@ -6,6 +6,7 @@
  */
 import { normalOf } from '../auswerten/normal.js';
 import { valueOf } from './body.js';
+import { sleepPending } from '../schlaf-vorlaeufig.js';
 
 export const RECOVERY_KEY = 'body.recovery';
 export const RECOVERY_DEFAULTS = { on: true };
@@ -37,7 +38,8 @@ export function recoveryHint({ health, today, settings }) {
     // lo–hi: your usual range (the middle half of the 12 months, as on Auswerten › Stand); the sentence names it (Noah «4a» 16.12.2026)
     return under(diff, n.median) ? { usual: Math.round(n.median), diff: Math.round(diff), lo: Math.round(n.q1), hi: Math.round(n.q3) } : null;
   };
-  const s = low('sleep', now.sleep, (d) => d >= SLEEP_UNDER_MIN);
+  // a night that Fitbit has delivered only in part does not count yet (Noah 17.12.2026, schlaf-vorlaeufig.js)
+  const s = sleepPending(now.sleep, today) ? null : low('sleep', now.sleep, (d) => d >= SLEEP_UNDER_MIN);
   const h = low('hrv', now.hrv, (d, m) => d >= m * HRV_UNDER_SHARE);
   if (!s && !h) return null;
   return { kind: 'recovery', sleep: s ? { min: now.sleep, ...s } : null, hrv: h ? { v: now.hrv, ...h } : null };

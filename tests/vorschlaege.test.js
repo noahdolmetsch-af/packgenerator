@@ -14,7 +14,7 @@ import { stitch, lengthM, resample, climbOf, surfaceClass, condEstimate, effortK
 import { crowKm, travelMin, anreiseOf, dayHours, fitsHalfDay, withinTravel, TRAVELS, ZURICH_HB } from '../src/lib/vorschlaege/anreise.js';
 import { CELL, cellOf, cellsOf, wetterUrl, parseWetter, dayVerdict, rainBefore, wetTrail, slipperyKm, snowCheck, technical, addDays, weekdayOf, dateOfChoice, datesOfChoice, verdictFor, bestDay, weekOf, sortByWeather, loadWetter, BEST_DAYS } from '../src/lib/vorschlaege/wetter.js';
 import { NEAR_KM, HALF, spotList, reachedOf, spotsAlong, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, toursNear, goalOf, monthOf, doneIn, tickTour, GOAL_STD } from '../src/lib/vorschlaege/neuland.js';
-import { freeToday, freeOn, formFit, freeFit, bikeFit, doableToday, EASY_MAX_H } from '../src/lib/vorschlaege/passt.js';
+import { freeToday, freeOn, formFit, freeFit, bikeFit, doableToday, notDoableWhy, EASY_MAX_H } from '../src/lib/vorschlaege/passt.js';
 import { REGIONS, LEVELS, COND_STD, ARTS, artsOf, levelsOf, condOf, matchCond, matchTech, sortNear, nearKm, hoursOf, splitHours, snowOf, filterTours, splitNow, gridOf, densify, newShare, awayKm, whyOf, warnsOf, gpxOf } from '../src/lib/vorschlaege/regeln.js';
 
 const by = (id) => TOURS.find((t) => t.id === id);
@@ -550,6 +550,16 @@ describe('Tourenvorschläge: passt zu dir', () => {
     expect(doableToday(t, { level: 'rest' })).toBe(false);
     expect(doableToday(t, { level: 'hard', win: { hours: 1, end: at(10), until: 'date' } })).toBe(false);
     expect(doableToday(t, { level: 'hard', win: { hours: 24, end: at(23), until: 'late' } })).toBe(true);
+  });
+  it('nicht machbar nennt den Grund: Ruhe, zu wenig freie Zeit, sonst keinen', () => {
+    const t = by('sm-332');
+    expect(notDoableWhy(t, {})).toBeNull();
+    expect(notDoableWhy(t, { level: 'rest' })).toEqual({ key: 'rest' });
+    const w = notDoableWhy(t, { level: 'hard', win: { hours: 1, end: at(10), until: 'date' } });
+    expect(w.key).toBe('free');
+    expect(w.free).toBe(1);
+    expect(w.day).toBeGreaterThan(1);
+    expect(notDoableWhy(t, { level: 'hard', win: { hours: 24, end: at(23), until: 'late' } })).toBeNull();
   });
   it('«Warum dieser Vorschlag?» hat die Zeilen frei, Form und Velo nur, wenn die App sie kennt', () => {
     const t = by('sm-33');
