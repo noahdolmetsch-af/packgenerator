@@ -222,7 +222,7 @@ export default {
   'Connect Fitbit or Strava once.': 'Verbinde einmal Fitbit oder Strava.',
   'On the tour day it stands on On the way, before that in Pack.': 'Am Tourtag steht er auf Unterwegs, davor beim Packen.',
   'Listening tip per kind of tour': 'Hör-Tipp pro Tourart',
-  'Your podcast or playlist for each kind of tour, one tap before you ride.': 'Dein Podcast oder deine Playlist pro Tourart, ein Tipp vor der Fahrt.',
+  'Your podcast or playlist for each kind of tour, one tap before you ride, and a real episode from Listen that fits the tour, with its jump into your podcast app.': 'Dein Podcast oder deine Playlist pro Tourart, ein Tipp vor der Fahrt, und eine echte Folge aus Hören, die zur Tour passt, mit dem Sprung in deine Podcast-App.',
   'In «Ready for today?» tap «Add a listening tip».': 'Tippe in «Bereit für heute?» auf «Neuer Hör-Tipp».',
   'Give a name and paste the link.': 'Gib einen Namen und füge den Link ein.',
   'Sun, moon and places': 'Sonne, Mond und Orte',
