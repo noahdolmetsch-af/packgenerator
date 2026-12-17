@@ -90,3 +90,26 @@ test('Ruhig: keine Karte mit den letzten 12 Wochen', async ({ page, context }) =
   await expect(page.locator('[data-wochenrueckblick]')).toBeVisible();
   await expect(page.locator('[data-wr-trend]')).toHaveCount(0);
 });
+
+test('Ziele nach Art: jede Zeile steht unter der Überschrift ihrer Art', async ({ page, context }) => {
+  await open(page, context, data());
+  const ring = page.locator('[data-wring]');
+  // Zugeklappt behaelt jede Art mindestens ihre erste Zeile, also auch ihre Ueberschrift.
+  for (const k of ['move', 'rest', 'mind']) await expect(ring.locator(`section[data-ring-kind="${k}"]`)).toBeVisible();
+  const all = ring.locator('[data-ring-all]');
+  if (await all.count()) await all.click();
+  await expect(ring.locator(`[data-ring-kind="move"] [data-ring-row="act-${P}gym"]`)).toBeVisible();
+  await expect(ring.locator(`[data-ring-kind="rest"] [data-ring-row="act-${P}sauna"]`)).toBeVisible();
+  await expect(ring.locator(`[data-ring-kind="mind"] [data-ring-row="act-${P}yoga"]`)).toBeVisible();
+  await expect(ring.locator('[data-ring-kind="move"] h3')).toContainText('Bewegen');
+});
+
+test('12 Wochen: auf breiter Karte nennt jeder Balken seine Stunden, schmal nur die gezeigte Woche', async ({ page, context }) => {
+  await open(page, context, data(weeks(9)));
+  const vals = page.locator('[data-wr-trend] .val');
+  await expect(vals).toHaveCount(12);
+  const visible = await vals.evaluateAll((els) => els.filter((e) => getComputedStyle(e).visibility === 'visible' && e.textContent.trim()).length);
+  const wide = (await page.locator('[data-wr-trend]').boundingBox()).width >= 520;
+  if (wide) expect(visible).toBeGreaterThanOrEqual(9);
+  else expect(visible).toBe(1);
+});

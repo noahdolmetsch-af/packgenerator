@@ -33,7 +33,15 @@
   /** the rings that have goals, outside in: { kind, rows, met } */
   const rings = $derived(KINDS.map((kind) => ({ kind, rows: rows.filter((r) => kindOf(r) === kind).sort(byState) })).filter((g) => g.rows.length).map((g) => ({ ...g, met: g.rows.filter((r) => r.met).length })));
   const sorted = $derived(rings.flatMap((g) => g.rows));
-  const shownRows = $derived(all ? sorted : sorted.slice(0, SHOW));
+  /* a folded list shows SHOW rows, but every kind keeps at least its first row, so no ring is left without its heading */
+  const shownRows = $derived.by(() => {
+    if (all || sorted.length <= SHOW) return sorted;
+    const keep = new Set(rings.map((g) => g.rows[0]));
+    for (const r of sorted) if (keep.size < SHOW) keep.add(r);
+    return sorted.filter((r) => keep.has(r));
+  });
+  /** the shown rows grouped by kind, outside in: { kind, rows, met, of } (the numbers are those of the whole kind, also when the list is folded) */
+  const groups = $derived(rings.map((g) => ({ ...g, of: g.rows.length, rows: g.rows.filter((r) => shownRows.includes(r)) })).filter((g) => g.rows.length));
   const R0 = $derived(rings.length > 1 ? 50 : 46);
   const segs = $derived(
     rings.flatMap((g, gi) => {
@@ -63,28 +71,28 @@
       </div>
     </div>
     <div class="side">
-      {#if rings.length > 1}
-        <p class="kinds" data-ring-kinds>
-          {#each rings as g (g.kind)}<span class="kind k-{g.kind}" data-ring-kind={g.kind}><i aria-hidden="true"></i>{KIND_NAME[g.kind]} {t('{n} of {m}', { n: num(g.met), m: num(g.rows.length) })}</span>{/each}
-        </p>
-      {/if}
       {#if streak && streak.n >= 2}
         <p class="streak" data-ring-streak>{tn(streak.n, 'Series: {n} week in a row with all goals reached in «{ring}».', 'Series: {n} weeks in a row with all goals reached in «{ring}».', { ring: KIND_NAME[streak.ring] })}</p>
       {/if}
-      <ul class="leg">
-        {#each shownRows as r (r.id)}
-          <li>
-            <button type="button" class="row" class:on={pick === r.id} aria-pressed={pick === r.id} onclick={() => (pick = pick === r.id ? null : r.id)} data-ring-row={r.id}>
-              <i class="swatch k-{kindOf(r)} {r.met ? 'met' : r.n > 0 ? 'part' : 'open'}" aria-hidden="true"></i>
-              <span class="nm">{nameOf(r)}</span>
-              <span class="v num">{t('{n} of {m}', { n: num(r.n), m: num(r.of) })}<span class="rsr"> · {statusOf(r)}</span></span>
-            </button>
-          </li>
-        {/each}
-        {#if rows.length > SHOW}
-          <li><button type="button" class="row more" onclick={() => (all = !all)} data-ring-all>{all ? t('Show fewer|ring') : t('Show all {n}|ring', { n: rows.length })}</button></li>
-        {/if}
-      </ul>
+      {#each groups as g (g.kind)}
+        <section class="grp k-{g.kind}" data-ring-kind={g.kind} aria-label={KIND_NAME[g.kind]}>
+          {#if rings.length > 1}<h3 class="gh"><i aria-hidden="true"></i>{KIND_NAME[g.kind]} <span class="num">{t('{n} of {m}', { n: num(g.met), m: num(g.of) })}</span></h3>{/if}
+          <ul class="leg">
+            {#each g.rows as r (r.id)}
+              <li>
+                <button type="button" class="row" class:on={pick === r.id} aria-pressed={pick === r.id} onclick={() => (pick = pick === r.id ? null : r.id)} data-ring-row={r.id}>
+                  <i class="swatch k-{kindOf(r)} {r.met ? 'met' : r.n > 0 ? 'part' : 'open'}" aria-hidden="true"></i>
+                  <span class="nm">{nameOf(r)}</span>
+                  <span class="v num">{t('{n} of {m}', { n: num(r.n), m: num(r.of) })}<span class="rsr"> · {statusOf(r)}</span></span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
+      {#if rows.length > SHOW}
+        <button type="button" class="row more" onclick={() => (all = !all)} data-ring-all>{all ? t('Show fewer|ring') : t('Show all {n}|ring', { n: rows.length })}</button>
+      {/if}
     </div>
   </div>
   <p class="cap">{rings.length > 1 ? t('One ring per kind of activity, the outer one is Move. A full segment is a goal reached, a pale one is started, an empty one is still open. Tap a row to see its segment. Only a look back, nothing is rated.|rings') : t('A full segment is a goal reached, a pale one is started, an empty one is still open. Tap a row to see its segment. Only a look back, nothing is rated.')}</p>
@@ -108,7 +116,7 @@
   .rg {
     position: relative;
     flex: 0 0 auto;
-    inline-size: 9.5rem;
+    inline-size: 11rem;
     aspect-ratio: 1;
   }
   svg {
@@ -180,23 +188,25 @@
     gap: var(--sp-2);
     min-width: 0;
   }
-  .kinds {
+  .grp {
+    min-width: 0;
+  }
+  .gh {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-1) var(--sp-3);
-    margin: 0;
-    font-size: var(--fs-small);
-  }
-  .kind {
-    display: inline-flex;
     align-items: center;
-    gap: var(--sp-1);
+    gap: var(--sp-2);
+    margin: 0;
+    color: var(--ink-2);
+    font: 600 var(--fs-small) / 1.3 var(--font-body);
   }
-  .kind i {
+  .gh i {
     inline-size: 0.7rem;
     block-size: 0.7rem;
     border-radius: 50%;
     background: var(--c);
+  }
+  .gh .num {
+    font-weight: 400;
   }
   .streak {
     margin: 0;
@@ -263,6 +273,11 @@
     margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  @media (min-width: 900px) {
+    .rg {
+      inline-size: 13rem;
+    }
   }
   @media (max-width: 420px) {
     .body {
