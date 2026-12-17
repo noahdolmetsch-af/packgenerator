@@ -64,6 +64,8 @@
   --fs-print: 6.5pt;
   --fs-print-title: 8pt;
   --print-ink: #000;
+  --dim-bg: #000; /* «Bildschirm abdunkeln» in der Meditation: ganz schwarz, in jedem Thema */
+  --dim-ink: #3a3a3a;
   --print-paper: #fff;
   --fs-title: clamp(23px, 1.25vw + 18px, 32px);
   --lh: 1.5;

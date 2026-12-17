@@ -41,4 +41,34 @@ describe('Täglich', () => {
     const apart = dailyItems({ ...base, entries, on: on('qmorning', 'med'), data: { settings: { medRemind: { at: '06:30' } } } });
     expect(apart).toHaveLength(6);
   });
+  it('the meditation reminder: 6:45 with the morning as ONE message, not on a day with a session', () => {
+    const items = dailyItems({ ...base, on: on('qmorning', 'meditation'), data: { settings: {} } });
+    expect(items).toHaveLength(3);
+    expect(items[0].key).toBe('taeglich:2026-12-14:06:45');
+    expect(items[0].body).toBe('One tap: how did you sleep? · early morning sitting 15 mins - ERLEDIGT?');
+    const alone = dailyItems({ ...base, on: on('meditation'), data: { settings: { meditationRemind: { at: '06:30' } }, meditationDone: true } });
+    expect(alone.map((x) => [x.day, x.hm, x.body])).toEqual([
+      ['2026-12-15', '06:30', 'early morning sitting 15 mins - ERLEDIGT?'],
+      ['2026-12-16', '06:30', 'early morning sitting 15 mins - ERLEDIGT?'],
+    ]);
+    expect(DAILY.find((e) => e.kind === 'meditation').url).toBe('#/flow/act/meditation');
+  });
+  it('the weekly reminder: only Sundays at 18:00, not when the next week is planned already', () => {
+    // 2026-12-13 is a Sunday, 12-14 a Monday; ahead 14 days reaches the Sundays 12-20 and 12-27
+    const sun = { ...base, today: '2026-12-13', nowHm: '10:00', ahead: 14, on: on('weekplan') };
+    const items = dailyItems({ ...sun, data: { settings: {} } });
+    expect(items.map((x) => [x.day, x.hm, x.title])).toEqual([['2026-12-13', '18:00', 'Plan next week'], ['2026-12-20', '18:00', 'Plan next week'], ['2026-12-27', '18:00', 'Plan next week']]);
+    expect(items[0].url).toBe('#/week');
+    // the Monday of the next week is planned: that Sunday stays quiet, the ones after still come
+    const planned = dailyItems({ ...sun, data: { settings: {}, weekPlanned: '2026-12-14' } });
+    expect(planned.map((x) => x.day)).toEqual(['2026-12-20', '2026-12-27']);
+    // a week planned further ahead keeps two quiet; an older plan keeps none quiet
+    expect(dailyItems({ ...sun, data: { settings: {}, weekPlanned: '2026-12-21' } }).map((x) => x.day)).toEqual(['2026-12-27']);
+    expect(dailyItems({ ...sun, data: { settings: {}, weekPlanned: '2026-12-07' } })).toHaveLength(3);
+    // after 18:00 today's message is past; your own time is used
+    expect(dailyItems({ ...sun, nowHm: '18:30', data: { settings: {} } }).map((x) => x.day)).toEqual(['2026-12-20', '2026-12-27']);
+    expect(dailyItems({ ...sun, data: { settings: { weekplanRemind: { at: '17:30' } } } })[0].hm).toBe('17:30');
+    // off by default
+    expect(dailyItems({ ...sun, on: on(), data: { settings: {} } })).toEqual([]);
+  });
 });

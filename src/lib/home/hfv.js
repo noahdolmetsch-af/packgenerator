@@ -38,7 +38,7 @@ export const hfvTable = (health) => new Map((health ?? []).filter((r) => r?.date
 /**
  * The hint for today. health: rows of healthDays (the last 12 months for the usual range, fewer still work); today: YYYY-MM-DD;
  * settings: the stored value of HFV_KEY.
- * → { kind: 'hfv', v, via: 'min' | 'top', min, usual (median of 12 months or null), share (of 100 days lower, or null) } | null
+ * → { kind: 'hfv', v, via: 'min' | 'top', min, usual (median of 12 months or null), lo, hi (the usual range or null), share (of 100 days lower, or null) } | null
  */
 export function hfvHint({ health, today, settings }) {
   const s = cleanHfv(settings);
@@ -56,6 +56,8 @@ export function hfvHint({ health, today, settings }) {
     via: viaMin ? 'min' : 'top',
     min: s.min,
     usual: n ? Math.round(n.median) : null,
+    lo: n ? Math.round(n.q1) : null, // your usual range (the middle half of 12 months, as on Auswerten › Stand)
+    hi: n ? Math.round(n.q3) : null,
     share: shareBelow(table, 'hrv', v, today),
   };
 }
@@ -75,11 +77,11 @@ export function hfvLimit({ health, today, settings }) {
   return Math.min(HFV_MAX_LIMIT, Math.max(HFV_MIN_LIMIT, limit));
 }
 
-/** Which of the three sentences the hint says: 'share' (higher than on n of 100 days), 'usual' (above your usual) or 'limit' (above your limit). */
+/** Which of the three sentences the hint says: 'share' (higher than on n of 100 days), 'usual' (above your usual range) or 'limit' (above your limit). */
 export function hfvWording(h) {
   if (!h) return null;
   if (h.share != null && h.share >= SHARE_SAY) return 'share';
-  if (h.usual != null && h.v > h.usual) return 'usual';
+  if (h.hi != null && h.v > h.hi) return 'usual'; // above the usual range, never «above usual» while inside it (Noah «4a» 16.12.2026)
   return 'limit';
 }
 

@@ -206,7 +206,7 @@
           {#if c.round.maxEle != null}<span>{t('Highest point {m} m', { m: num(c.round.maxEle) })}</span>{/if}
         </p>
         {#if c.measure.track != null}
-          <p class="rb-fact"><Route size={14} aria-hidden="true" /> {t('Field and forest ways {track} %, asphalt {paved} %', { track: pct(c.measure.track), paved: pct(c.measure.paved ?? 0) })}</p>
+          <p class="rb-fact"><Route size={14} aria-hidden="true" /> {t('Type of way: field and forest {track} % · surface: asphalt {paved} %', { track: pct(c.measure.track), paved: pct(c.measure.paved ?? 0) })}</p>
         {/if}
         <p class="rb-fact" data-rb-wald>
           <Trees size={14} aria-hidden="true" />

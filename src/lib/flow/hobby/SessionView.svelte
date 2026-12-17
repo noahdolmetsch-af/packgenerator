@@ -20,16 +20,17 @@
    * motion.
    * acts: for the activity's symbol.
    */
-  import { Pause, Play, Square, Volume1, Volume2, Smartphone, Lock, BellRing, ChevronRight, ChevronDown, Check, Eye, EyeOff } from '@lucide/svelte';
+  import { Pause, Play, Square, Volume1, Volume2, Smartphone, Lock, BellRing, ChevronRight, ChevronDown, Check, Eye, EyeOff, MoonStar, Smile } from '@lucide/svelte';
   import Dial from './Dial.svelte';
   import ClockFace from './ClockFace.svelte';
   import ActIcon from '../ActIcon.svelte';
-  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide, discardSession } from '../ui.svelte.js';
+  import { ui, clockState, togglePause, endSession, stopClock, sessionVolume, screen, askNotify, notifyState, notifyWanted, actName, forgotContinue, clockPick, clockHide, discardSession, setMoodBefore } from '../ui.svelte.js';
   import { elapsedSec, remainingSec, isDone, clock, leadLeft } from '../../flowtimer.js';
   import { soundAt, SOUNDS, canVibrate } from '../../flowsounds.js';
-  import { bowlWords, CLOCK_KEY, CLOCK_VIEWS, MORE_CLOCK_VIEWS, CLOCK_NAMES, clockPrefOf } from '../../flowmed.js';
+  import { bowlWords, medMoodsOffered, CLOCK_KEY, CLOCK_VIEWS, MORE_CLOCK_VIEWS, CLOCK_NAMES, clockPrefOf } from '../../flowmed.js';
   import { db } from '../../db.js';
   import { putSetting } from '../../flowdb.js';
+  import { moodLabel } from './words.js';
   import { t, locale } from '../../i18n.svelte.js';
   import { wide } from '../../media.svelte.js';
 
@@ -121,6 +122,15 @@
   // the question opens below the clock: bring it into view so no button is cut off (rule «Nie abgeschnitten»)
   const reveal = (node) => void node.scrollIntoView?.({ block: 'nearest' });
   let confirmEnd = $state(false);
+  // «Bildschirm abdunkeln» (Noah 13.12.2026): one tap makes the screen black (a dark screen saves the battery and does not shine into the room), one tap anywhere brings it back;
+  // the clock, the gongs and the screen lock of the page go on. It ends with the session.
+  let dim = $state(false);
+  $effect(() => {
+    if (!tm || done || !ui.sessionOpen) dim = false;
+  });
+  // «Stimmung vorher» (Noah 13.12.2026): one optional tap before or early in the session; the end screen then shows before and after at a glance
+  let moodOpen = $state(false);
+  const moodsOffer = $derived(medMoodsOffered(tm?.moodBefore ? [tm.moodBefore] : []));
   $effect(() => {
     if (!tm || done) confirmEnd = false;
   });
@@ -215,7 +225,16 @@
           </Dial>
         {/if}
         {#if !done && lead <= 0}
-          <button type="button" class="lk hide" aria-pressed={!timeShown} onclick={() => setPref({ hideTime: !pref.hideTime })} data-hide-time>{#if timeShown}<EyeOff size={16} aria-hidden="true" />{t('Hide the time')}{:else}<Eye size={16} aria-hidden="true" />{t('Show the time')}{/if}</button>
+          <div class="hrow">
+                      <button type="button" class="lk" aria-pressed={!timeShown} onclick={() => setPref({ hideTime: !pref.hideTime })} data-hide-time>{#if timeShown}<EyeOff size={16} aria-hidden="true" />{t('Hide the time')}{:else}<Eye size={16} aria-hidden="true" />{t('Show the time')}{/if}</button>
+            <button type="button" class="lk" onclick={() => (dim = true)} data-dim><MoonStar size={16} aria-hidden="true" />{t('Dim the screen')}</button>
+            {#if tm?.session}<button type="button" class="lk" aria-expanded={moodOpen} onclick={() => (moodOpen = !moodOpen)} data-mood-before><Smile size={16} aria-hidden="true" />{tm.moodBefore ? t('Before: {mood}', { mood: moodLabel(tm.moodBefore) }) : t('Mood before')}</button>{/if}
+          </div>
+          {#if moodOpen && tm?.session}
+            <div class="mbrow" role="group" aria-label={t('Mood before')} data-mood-before-list>
+              {#each moodsOffer as m (m.id)}<button type="button" class="chip" class:on={tm.moodBefore === m.id} aria-pressed={tm.moodBefore === m.id} onclick={() => setMoodBefore(m.id)} data-mood-before-pick={m.id}>{moodLabel(m.id)}</button>{/each}
+            </div>
+          {/if}
         {/if}
         {#if done}
           <div class="acts">
@@ -258,6 +277,9 @@
         </section>
       {/if}
     </div>
+    {#if dim}
+      <button type="button" class="dimmer" onclick={() => (dim = false)} aria-label={t('Tap to bring the screen back')} data-dimmer><span>{t('Tap to bring the screen back')}</span></button>
+    {/if}
   {/if}
 </dialog>
 
@@ -384,11 +406,54 @@
   .endask .acts .btn.hi {
     flex-basis: 100%;
   }
-  .hide {
+  .hrow {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 2px 14px;
     width: 100%;
     margin: 4px auto 0;
+  }
+  .mbrow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px auto 0;
+    max-width: 440px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 6px 14px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 var(--fs-small)/1.3 var(--font-body);
+    cursor: pointer;
+  }
+  .chip.on {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+  }
+  /* black over the whole session; the text is a quiet grey so a dark room does not light up */
+  .dimmer {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 0 max(24px, env(safe-area-inset-bottom));
+    border: 0;
+    background: var(--dim-bg);
+    color: var(--dim-ink);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
   }
   .more {
     display: grid;

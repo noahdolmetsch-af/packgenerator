@@ -154,9 +154,10 @@ describe('the sentence of the week', () => {
     return m;
   }
   it('is the mean of the week against your usual', () => {
-    expect(weekHfv(t([66, 70, 68, null, 72, 64, 70]), MON, SUN)).toEqual({ v: 68, diff: 8, n: 6 });
-    expect(weekHfv(t([50, 52, 54, 50, 52, 54, 52]), MON, SUN)).toMatchObject({ v: 52, diff: -8 });
+    expect(weekHfv(t([66, 70, 68, null, 72, 64, 70]), MON, SUN)).toEqual({ v: 68, diff: 8, n: 6, lo: 60, hi: 60, place: 'above' });
+    expect(weekHfv(t([50, 52, 54, 50, 52, 54, 52]), MON, SUN)).toMatchObject({ v: 52, diff: -8, place: 'below' });
     expect(weekHfv(t([60, 61, 60, 61, 60, 61, 60]), MON, SUN).diff).toBe(0);
+    expect(weekHfv(t([60, 60, 60, 60, 60, 60, 60]), MON, SUN).place).toBe('in');
   });
   it('needs 3 days with a value and a usual range', () => {
     expect(weekHfv(t([70, 70, null, null, null, null, null]), MON, SUN)).toBeNull();

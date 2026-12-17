@@ -12,6 +12,7 @@
   import { db } from '../db.js';
   import { addDays } from '../health.js';
   import { bodyToday, bodyWeek, BANNER_KEYS } from './body.js';
+  import { WORD } from '../auswerten/heute.js'; // «üblich lo–hi»: the one word of the usual range (Noah «4a» 16.12.2026)
   import { bodyHints, NO_KEY, noOf } from './bodyhints.js';
   import { HFV_KEY, hfvWording, hfvSpark, cleanHfv } from './hfv.js';
   import { loadHfvHint, loadRecoveryHint } from './hfv-data.js';
@@ -82,19 +83,20 @@
   const hintTextOf = (h) => {
     if (!h) return '';
     if (h.kind === 'recovery') {
-      if (h.sleep && h.hrv) return t('Your sleep was {h} and your HRV is {v} ms: both are far under your usual. A calmer day fits.', { h: hmText(h.sleep.min), v: h.hrv.v });
-      if (h.sleep) return t('Your sleep was {h}, {d} less than usual. A calmer day fits.', { h: hmText(h.sleep.min), d: hmText(h.sleep.diff) });
-      return t('Your HRV is {v} ms today, {d} under your usual ({usual}). A calmer day fits.', { v: h.hrv.v, d: h.hrv.diff, usual: h.hrv.usual });
+      // «üblich» is the usual range of the 12 months (Noah «4a» 16.12.2026): the sentence names it, as on Auswerten › Stand
+      if (h.sleep && h.hrv) return t('Your sleep was {h} and your HRV is {v} ms: both are under your usual range. A calmer day fits.', { h: hmText(h.sleep.min), v: h.hrv.v });
+      if (h.sleep) return t('Your sleep was {h}, under your usual range ({lo}–{hi}). A calmer day fits.', { h: hmText(h.sleep.min), lo: hmText(h.sleep.lo), hi: hmText(h.sleep.hi) });
+      return t('Your HRV is {v} ms today, under your usual range ({lo}–{hi}). A calmer day fits.', { v: h.hrv.v, lo: h.hrv.lo, hi: h.hrv.hi });
     }
     if (h.kind === 'hfv') {
       const w = hfvWording(h);
       if (w === 'share') return t('Your HRV is {v} ms today, higher than on {share} of 100 days of yours. A good day for something demanding.', { v: h.v, share: h.share });
-      if (w === 'usual') return t('Your HRV is {v} ms today, above your usual {usual}. A good day for something demanding.', { v: h.v, usual: h.usual });
+      if (w === 'usual') return t('Your HRV is {v} ms today, above your usual range ({lo}–{hi}). A good day for something demanding.', { v: h.v, lo: h.lo, hi: h.hi });
       return t('Your HRV is {v} ms today, above your limit of {min}. A good day for something demanding.', { v: h.v, min: h.min });
     }
     if (h.kind === 'best') return bestSentence(h, today, { long: false });
     if (h.kind === 'pulse') return tn(h.n, 'Your resting pulse has been {above} beats above your usual for {n} day.', 'Your resting pulse has been {above} beats above your usual for {n} days.', { above: h.above });
-    if (h.kind === 'load') return t(h.dir > 0 ? 'Active zone minutes of the last 7 days: {a}, {pct} % more than in your usual week ({b}).' : 'Active zone minutes of the last 7 days: {a}, {pct} % fewer than in your usual week ({b}).', { a: h.recent, pct: h.pct, b: h.base });
+    if (h.kind === 'load') return t(h.dir > 0 ? 'Active zone minutes of the last 7 days: {a}, {pct} % more than a week on average in the 4 weeks before ({b}).' : 'Active zone minutes of the last 7 days: {a}, {pct} % fewer than a week on average in the 4 weeks before ({b}).', { a: h.recent, pct: h.pct, b: h.base });
     return h.latest ? t('Daylight until {set}. To get the {n} outdoor minutes still missing, start by {latest}.', { set: h.set, n: h.missing, latest: h.latest }) : t('Daylight until {set}. It gets short for the {n} outdoor minutes still missing.', { set: h.set, n: h.missing });
   };
   const HINT_GO = { recovery: '#/flow/form', hfv: '#/flow/form', best: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
@@ -125,13 +127,15 @@
   // sleep as «4 h 10» (hours and minutes), the other values as whole numbers
   const hm = (h) => `${Math.floor(Math.round(h * 60) / 60)} h ${String(Math.round(h * 60) % 60).padStart(2, '0')}`;
   const fmt = (r, x) => (x == null ? '–' : r.key === 'sleep' ? hm(x) : r.key === 'score' && r.kind === 'efficiency' ? `${x} %` : r.key === 'steps' ? num0(x) : String(Math.round(x)));
+  // a duration never breaks inside («6 h 55» stays one piece; the range may break after its dash)
+  const keep = (x) => String(x).replace(/ /g, '\u00a0');
   const label = (r) => (r.key === 'score' && r.kind === 'efficiency' ? t('Sleep efficiency|body') : t(LABEL[r.key]));
   const banner = (rows) => BANNER_KEYS.map((k) => rows.find((r) => r.key === k)).filter(Boolean);
   // «geholt 07:12» / «geholt gestern 22:40»: when Fitbit delivered the day
   const fetched = (f) => (f ? t('fetched {when}', { when: f.day === 'today' ? f.hm : `${f.day === 'yesterday' ? t('yesterday') : shortDay(f.day)} ${f.hm}`.trim() }) : '');
   const offWord = (o, key) => (key === 'steps' ? (o < 0 ? t('fewer than yesterday by now') : t('more than yesterday by now')) : o < 0 ? t('lower than usual') : t('higher than usual'));
-  // the line under a value of today: pulse = when fetched; steps = yesterday by now (else yesterday whole); sleep, HRV = your usual; else yesterday
-  const subOf = (r) => (r.key === 'pulse' ? fetched(r.fetched) : r.key === 'steps' ? (r.byNow != null ? t('yesterday by now {v}', { v: fmt(r, r.byNow) }) : r.before != null ? t('yesterday, whole day {v}', { v: fmt(r, r.before) }) : '') : r.usual != null ? t('usual {v}', { v: fmt(r, r.usual) }) : r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : partial ? t('today|body') : '');
+  // the line under a value of today: pulse = when fetched; steps = yesterday by now (else yesterday whole); sleep, HRV = your usual range (12 months, as on Stand); else yesterday
+  const subOf = (r) => (r.key === 'pulse' ? fetched(r.fetched) : r.key === 'steps' ? (r.byNow != null ? t('yesterday by now {v}', { v: fmt(r, r.byNow) }) : r.before != null ? t('yesterday, whole day {v}', { v: fmt(r, r.before) }) : '') : r.span ? t(WORD.short, { lo: keep(fmt(r, r.span.lo)), hi: keep(fmt(r, r.span.hi)) }) : r.before != null ? t('yesterday {v}', { v: fmt(r, r.before) }) : partial ? t('today|body') : '');
   // «Neuer Schwung» Blatt von unten (Noah 27.10.2026 «a»), on every screen since Noah «2 a» 29.11.2026: «Details» opens the sheet, a tap on a value opens its curve
   let sheet = $state(false);
   const shortDay = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });

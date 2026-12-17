@@ -31,13 +31,13 @@ describe('usualWeek: the middle of the weeks before (Noah «3a» 13.12.2026: one
   it('four weeks alike: the usual week is that week, same rule as the week itself', () => {
     expect(usualWeek({ acts }, MON)).toMatchObject({ secs: 5400, km: 60, n: 2, days: 2, weeks: 4 });
   });
-  it('half a year counts, not four weeks: older weeks stay out, and the band under the five numbers has the same middle', () => {
+  it('12 months count (52 weeks, Noah «a» 16.12.2026; before half a year), not four weeks: older weeks stay out, and the band under the five numbers has the same middle', () => {
     const long = [];
     for (let w = 1; w <= USUAL + 6; w++) long.push(act(`l${w}`, shiftDay(MON, -7 * w + 1), { km: 10 + w, movingS: 3600 }));
     const u = usualWeek({ acts: long }, MON);
-    expect(USUAL).toBe(26);
-    expect(u.weeks).toBe(26);
-    expect(u.km).toBe(10 + 14); // the middle of 11..36 by nearest rank
+    expect(USUAL).toBe(52);
+    expect(u.weeks).toBe(52);
+    expect(u.km).toBe(10 + 27); // the middle of 11..62 by nearest rank
     expect(weekBands({ acts: long }, MON).km.median).toBe(u.km);
   });
   it('weeks without anything are left out, fewer than two weeks give no usual week', () => {

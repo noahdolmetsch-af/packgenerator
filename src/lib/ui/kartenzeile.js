@@ -19,7 +19,9 @@ export const START_FOLDED = ['gd:pack', 'gd:trips', 'gd:bikes', 'gd:gear', 'gd:m
   // Ich › Wi gaht's? (Noah 14.12.2026, Frage 3a): die Einstellungen unter den Fragen als eine Zeile; sonst 4'800 px am Handy
   'ab:einstellungen',
   // Auswerten › Wochenblick (Noah «4 steuerteilen einklappen» 14.12.2026): Sprung-Chips, Zeitraum und Detailgrad als eine Zeile (mit always auf jedem Bildschirm)
-  'wo:steuer'];
+  'wo:steuer',
+  // Touren › Träume (Noah «4a» 13.12.2026): Biwak, Ausflugstipps und Weisse Flecken als je eine Zeile am Handy; sonst 6'600 px
+  'dr:biwak', 'dr:tipps', 'dr:flecken'];
 
 /** The stored choices, anything but true/false left out. */
 export const openMapOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'boolean')) : {});

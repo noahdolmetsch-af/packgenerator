@@ -12,6 +12,7 @@
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import PageHead from '../lib/ui/PageHead.svelte';
   import PlanSheet from '../lib/ui/PlanSheet.svelte';
+  import ShowMore from '../lib/ui/ShowMore.svelte';
   import Entry from '../lib/woche/Entry.svelte';
   import WeekLine from '../lib/woche/WeekLine.svelte';
   import MeinMix from '../lib/woche/MeinMix.svelte';
@@ -296,6 +297,10 @@
   /* to-dos and bike service without a day */
   let moved = $state({}); // ref → a day chosen by hand
   const open = $derived((week?.suggestions ?? []).filter((s) => s.kind === 'todo' || s.kind === 'bike'));
+  // «Noch ohne Tag» shows the first five; the rest is one tap away (Noah «4a» 13.12.2026, thread «Lange Seiten einklappen»)
+  const OPEN_SHOWN = 5;
+  let openAll = $state(false);
+  const openShown = $derived(openAll ? open : open.slice(0, OPEN_SHOWN));
   const load = $derived(Object.fromEntries((week?.days ?? []).map((d) => [d.day, d.entries.filter((e) => (e.kind === 'todo' || e.kind === 'bike') && !e.done).length])));
   const dayOf = $derived(spreadDays(open, { week7, today, load, moved }));
   const nextDay = (day) => week7[(week7.indexOf(day) + 1) % 7];
@@ -457,7 +462,7 @@
       <h2>{t('Still without a day')}</h2>
       <p class="why">{t('To-dos and bike service. The app proposes a day with room, never more than two a day; a tap takes it.')}</p>
       <ul class="rows">
-        {#each open as s (s.ref)}
+        {#each openShown as s (s.ref)}
           <li data-sugg={s.ref}>
             <span class="d">{dayName(dayOf[s.ref])}</span>
             <span class="tx k-{s.kind}"><b>{titleOf(s)}</b>{#if subOf(s)}<small>{subOf(s)}</small>{/if}</span>
@@ -469,6 +474,7 @@
           </li>
         {/each}
       </ul>
+      {#if open.length > OPEN_SHOWN && !openAll}<ShowMore n={open.length - OPEN_SHOWN} data-plan-open-more onclick={() => (openAll = true)} />{/if}
       {#if !open.length}<p class="none">{src?.bikeCount === 0 ? t('No to-dos without a day, and no bikes yet.') : t('No to-dos and no bike service without a day.')}</p>{/if}
       <form class="fx one" onsubmit={addTodo} data-plan-todo>
         <label>{t('New to-do')}<input type="text" bind:value={todo} maxlength="80" placeholder={t('e.g. Order a tube')} /></label>

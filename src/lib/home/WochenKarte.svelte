@@ -9,7 +9,7 @@
   import { ChevronRight, CalendarCheck } from '@lucide/svelte';
   import { db } from '../db.js';
   import { weekQuery } from '../woche/load.js';
-  import { buildWeek } from '../woche.js';
+  import { buildWeek, PLANNED_KEY } from '../woche.js';
   import { weekClose } from '../woche/abschluss.js';
   import { SLEEP_Q, MOOD_Q, weekFive, weekSums, hasAnything, diffText } from '../weekreview.js';
   import { dayDots, usualWeek } from '../weekrhythm.js';
@@ -38,6 +38,9 @@
   const recQ = liveQuery(async () => (await db.settings.get(CARD_KEY))?.value ?? {});
   const rec = $derived($recQ);
   const week = $derived(rec ? cardShown(rec, now) : null);
+  // «Wöchentlich» (Noah 13.12.2026 «1-5a», Teil 2c): the card says whether «Woche planen» was finished for the coming week (the phone message of Sunday 18:00 stays away then)
+  const plannedQ = liveQuery(async () => (await db.settings.get(PLANNED_KEY))?.value ?? null);
+  const planned = $derived(week && typeof $plannedQ === 'string' ? $plannedQ >= shiftDay(week.monday, 7) : false);
 
   // everything once, only inside the card's time (a person's data is small; the week only picks from it)
   const dataQ = $derived(
@@ -117,7 +120,7 @@
         </p>
       {/if}
       {#if hw}
-        <p class="ln" data-wk-hfv>{hw.diff > 0 ? t('HRV this week: {v} ms on average, {d} above your usual.', { v: num(hw.v), d: num(hw.diff) }) : hw.diff < 0 ? t('HRV this week: {v} ms on average, {d} below your usual.', { v: num(hw.v), d: num(-hw.diff) }) : t('HRV this week: {v} ms on average, about your usual.', { v: num(hw.v) })}</p>
+        <p class="ln" data-wk-hfv>{hw.place === 'above' ? t('HRV this week: {v} ms on average, above your usual range ({lo}–{hi}).', { v: num(hw.v), lo: num(hw.lo), hi: num(hw.hi) }) : hw.place === 'below' ? t('HRV this week: {v} ms on average, below your usual range ({lo}–{hi}).', { v: num(hw.v), lo: num(hw.lo), hi: num(hw.hi) }) : t('HRV this week: {v} ms on average, in your usual range ({lo}–{hi}).', { v: num(hw.v), lo: num(hw.lo), hi: num(hw.hi) })}</p>
       {/if}
       {#if usual}
         <p class="ln" data-wk-usual>{t('Your usual week: {h} h, {km} km, {n} sessions.', { h: dauerSek(usual.secs), km: num(usual.km), n: num(Math.round(usual.n)) })}</p>
@@ -143,6 +146,7 @@
     {#if news > 0}
       <p class="ln" data-wk-news><b>{t('New in the app:')}</b> {news === 1 ? t('1 change this week') : t('{n} changes this week', { n: news })} · <a href={NEWS_HREF}>{t('What is new')}</a></p>
     {/if}
+    <p class="ln" data-wk-planned={planned ? '1' : '0'}>{week.isSunday ? (planned ? t('Next week is planned.') : t('Next week is not planned yet.')) : planned ? t('This week is planned.') : t('This week is not planned yet.')}</p>
     <div class="acts">
       {#if any}<a class="btn hi" href="#/auswerten/woche" onclick={opened} data-wk-go>{t('Open the review')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
       <a class="btn" href="#/week" onclick={opened} data-wk-plan><CalendarCheck size={16} aria-hidden="true" />{week.isSunday ? t('Plan next week') : t('Plan the week')}</a>

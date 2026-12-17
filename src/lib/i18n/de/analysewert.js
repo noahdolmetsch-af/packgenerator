@@ -21,7 +21,7 @@ export default {
   'lowest|analyse': 'tiefster',
   'highest ({day})|analyse': 'höchster ({day})',
   'highest|analyse': 'höchster',
-  'your typical range|analyse': 'dein üblicher Bereich',
+  'your typical range|analyse': 'deine übliche Spanne',
   'Over the day|analyse': 'Über den Tag',
   'Course|analyse': 'Verlauf',
   'per hour|analyse': 'pro Stunde',

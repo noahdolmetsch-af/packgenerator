@@ -11,7 +11,7 @@
   import RaceSheet from './RaceSheet.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
-  import { WAYS, ASSUMPTIONS, ASSUME_GROUPS, OWN_KINDS, raceTime } from './strategy.js';
+  import { WAYS, ASSUMPTIONS, ASSUME_GROUPS, OWN_KINDS, raceTime, goalNote } from './strategy.js';
   import { hm, localOf, msOf, newId, sameRace, seriesKey, countdown } from './race.js';
   import { raceHref } from './parts.js';
   import { t, tn, isDe, num } from '../i18n.svelte.js';
@@ -27,7 +27,7 @@
   const dayFmt = (ms) => new Date(ms).toLocaleDateString(isDe() ? 'de-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'numeric' });
   const timeOf = (ms) => localOf(ms).slice(11, 16);
   const finishText = (r) => (r ? `${dayFmt(r.finish)} ${timeOf(r.finish)}` : '–');
-  const SRC = { yours: 'yours', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
+  const SRC = { yours: 'yours', goal: 'for your goal', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
 
   // start of the race (learning 17:22: start day and time are inputs; they set the Sundays and day 1)
   // one source (Noah 14.12.2026 «1-5a»): the day and the days are those of the trip (header, planning and the race list read the same), the time is stored here
@@ -49,6 +49,7 @@
     if (e.currentTarget.value !== '' && Number.isFinite(n) && n >= 1) touch({ days: Math.min(40, n) });
   };
   const target = $derived(Number(ctx.trip.days) > 1 ? Number(ctx.trip.days) : null);
+  const gnote = $derived(goalNote(ctx.fit));
   const needH = $derived(target && ctx.route?.km && sim ? sim.days.reduce((s, d) => s + d.rideH, 0) / target : null);
 
   // assumptions
@@ -134,6 +135,7 @@
     </div>
     <label class="rc-lab">{t('Goal: days')}<input class="inp rc-num" type="number" min="1" max="40" value={ctx.trip.days ?? ''} onchange={saveDays} data-race-target /></label>
     {#if needH}<p class="rc-text">{t('For {n} days you ride about {h} a day (without stops).', { n: target, h: hm(needH) })}</p>{/if}
+    {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, Object.fromEntries(Object.entries(gnote.args).map(([k, v]) => [k, num(v)])))}</p>{/if}
     {#if cd && cd.days > 0}<p class="rc-note">{tn(cd.weeks, 'Still {n} week to the start.', 'Still {n} weeks to the start.')}</p>{/if}
   </RaceBox>
 
