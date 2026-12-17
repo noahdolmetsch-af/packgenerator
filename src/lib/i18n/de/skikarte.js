@@ -19,6 +19,5 @@ export default {
   'Climb from|vs': 'Aufstieg ab',
   'from {n} m': 'ab {n} m',
   'Any|vs': 'Egal',
-  'Loading the map …': 'Karte wird geladen …',
   'Tap a pin: its preview with the climb shows here.': 'Tippe einen Pin: hier erscheint die Vorschau mit dem Aufstieg.',
 };
