@@ -6,9 +6,10 @@
  * Pure orchestration over etappen.js, kandidaten.js and bewerten.js; takes the router calls as options for tests.
  * Tested in tests/runde.test.js.
  */
-import { routeLoop, routeLoopReserve } from './etappen.js';
+import { PROFILE, routeLoop, routeLoopReserve } from './etappen.js';
 import { FACTOR_START, KM_STD, knownSectors, learnFactor, planOf, slots } from './kandidaten.js';
 import { pickBest } from './bewerten.js';
+import { peakSlots, planOfPeak } from './gipfel.js';
 
 export const MAX_TRIES = 6;
 /** The first loop is built again once when its length is off by more than this share. */
@@ -21,16 +22,19 @@ const RETRY = ['busy', 'timeout', 'failed'];
  * → { rounds: [{ round, score, measure, cells, plan }] (at most 3, best first), tried, failed, factor, reserve }.
  * Throws the last router error when no loop could be made (the screen puts it through routerMsg).
  * opts: { home, km, maxGain, maxEle, trips, rnd, skip (ids shown before), tries, fetcher, onProgress({ done, total, ok }), signal,
+ *         profile ('gravel' | 'mtb', the router profile), peaks (named peaks as the target: the loops go to them, gipfel.js),
  *         route, reserveRoute (for tests), wait }
  */
 export async function buildRounds(opts = {}) {
-  const { home, km = KM_STD, maxGain = null, maxEle = null, trips = [], rnd = Math.random(), skip = [], tries = MAX_TRIES, fetcher = fetch, onProgress, signal, wait } = opts;
+  const { home, km = KM_STD, maxGain = null, maxEle = null, trips = [], rnd = Math.random(), skip = [], tries = MAX_TRIES, fetcher = fetch, onProgress, signal, wait, profile = PROFILE, peaks = null } = opts;
   const route = opts.route ?? routeLoop;
   const reserveRoute = opts.reserveRoute ?? routeLoopReserve;
   const H = { lat: Number(home?.lat), lon: Number(home?.lon) };
   if (!Number.isFinite(H.lat) || !Number.isFinite(H.lon)) throw new Error('failed');
-  const list = slots({ known: knownSectors(trips, H), rnd, tries, skip });
   let factor = FACTOR_START;
+  const list = peaks ? peakSlots(H, peaks, km, { factor, rnd, tries, skip }) : slots({ known: knownSectors(trips, H), rnd, tries, skip });
+  if (!list.length) throw new Error('nopeak');
+  const planFor = (slot, f) => (slot.peak ? planOfPeak(H, slot.peak, km) : planOf(H, slot, km, f));
   const made = [];
   let failed = 0;
   let inRow = 0;
@@ -38,23 +42,23 @@ export async function buildRounds(opts = {}) {
   let lastErr = null;
   for (let i = 0; i < list.length; i++) {
     if (signal?.aborted) break;
-    let plan = planOf(H, list[i], km, factor);
+    let plan = planFor(list[i], factor);
     let round = null;
     try {
       if (reserve) {
-        round = await reserveRoute(H, plan.via, { fetcher });
+        round = await reserveRoute(H, plan.via, { fetcher, profile });
         if (!round) throw new Error(lastErr?.message || 'failed');
       } else {
-        round = await route(H, plan.via, { fetcher, signal, ...(wait ? { wait } : {}) });
+        round = await route(H, plan.via, { fetcher, signal, profile, ...(wait ? { wait } : {}) });
         inRow = 0;
         // the first answer teaches the factor; a loop far off the wanted length is built once more with it
         const off = Math.abs(round.km - km) / km;
         const next = learnFactor(factor, km, round.km);
-        if (made.length === 0 && off > RETRY_OFF && next !== factor) {
+        if (made.length === 0 && off > RETRY_OFF && next !== factor && !list[i].peak) {
           factor = next;
-          const again = planOf(H, list[i], km, factor);
+          const again = planFor(list[i], factor);
           try {
-            const r2 = await route(H, again.via, { fetcher, signal, ...(wait ? { wait } : {}) });
+            const r2 = await route(H, again.via, { fetcher, signal, profile, ...(wait ? { wait } : {}) });
             if (Math.abs(r2.km - km) < Math.abs(round.km - km)) {
               round = r2;
               plan = again;
@@ -65,7 +69,7 @@ export async function buildRounds(opts = {}) {
         }
         factor = learnFactor(factor, km, round.km);
       }
-      made.push({ ...round, plan: { id: plan.id, sector: plan.sector, shape: plan.shape, via: plan.via, plannedKm: plan.plannedKm } });
+      made.push({ ...round, plan: { id: plan.id, sector: plan.sector, shape: plan.shape, via: plan.via, plannedKm: plan.plannedKm, ...(plan.peak ? { peak: plan.peak } : {}) } });
     } catch (e) {
       if (e?.message === 'aborted') break;
       lastErr = e;
