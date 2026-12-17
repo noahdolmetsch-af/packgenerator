@@ -9,6 +9,7 @@ export default {
   ],
   test: [
     'Open a race under Trips › Races › Plan, box «Scenarios»: under the three paces are the rows «You use (kcal)» and «You eat (kcal)».',
+    'Compare the columns: the ambitious pace rides fewer hours in total than the cautious one, so the numbers differ.',
   ],
   since: [],
   de: {
@@ -18,5 +19,6 @@ export default {
     'The three paces in the race plan now show how much you use and eat in the whole race.': 'Die drei Tempi im Rennplan zeigen jetzt, wie viel du im ganzen Rennen verbrauchst und isst.',
     'The table «Three paces side by side» shows what you use and what you eat in kcal for each pace': 'Die Tabelle «Drei Tempi nebeneinander» zeigt in kcal, was du je Tempo verbrauchst und isst',
     'Open a race under Trips › Races › Plan, box «Scenarios»: under the three paces are the rows «You use (kcal)» and «You eat (kcal)».': 'Öffne ein Rennen unter Touren › Rennen › Plan, Kasten «Szenarien»: unter den drei Tempi stehen die Zeilen «Du verbrauchst (kcal)» und «Du isst (kcal)».',
+    'Compare the columns: the ambitious pace rides fewer hours in total than the cautious one, so the numbers differ.': 'Vergleiche die Spalten: Das ehrgeizige Tempo fährt insgesamt weniger Stunden als das vorsichtige, darum unterscheiden sich die Zahlen.',
   },
 };
