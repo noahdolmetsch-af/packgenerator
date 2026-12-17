@@ -35,3 +35,23 @@ export function placeLabels(dots, fs, bounds) {
   }
   return out;
 }
+
+/**
+ * Dots that lie on top of each other (their rings touch) become ONE dot with a small number («2») and one shared name
+ * (Gipfel-Karte, F-11, Noah 17.12.2026 «einverstanden»): the first dot in the list (the most important) leads, the others join it.
+ * dots: [{ id, x, y, r, name?, force? }] in the order of importance → [{ ...leader, ids: [leader id, …], n, r }] (a group of several gets
+ * at least `minR` as radius so the number fits; `force` is set when any member has it).
+ */
+export function clusterDots(dots, minR = 10) {
+  const groups = [];
+  for (const d of dots) {
+    const g = groups.find((q) => Math.hypot(q.x - d.x, q.y - d.y) < q.r + d.r);
+    if (g) {
+      g.ids.push(d.id);
+      g.n += 1;
+      g.force = g.force || !!d.force;
+      g.r = Math.max(g.r, minR);
+    } else groups.push({ ...d, ids: [d.id], n: 1 });
+  }
+  return groups;
+}
