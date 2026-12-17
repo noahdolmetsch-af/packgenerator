@@ -18,6 +18,7 @@
   import { localDay } from '../../lib/localday.js';
   import { turnFromTrain, DESCENT_MIN, addPoint, dropPoint, pointsOf } from '../../lib/skiday.js';
   import Empty from '../../lib/ui/Empty.svelte';
+  import { preCount } from '../../lib/skivorschlaege/lawinen.js'; // «Before the tour» of the plan, shown here read-only
   import { t } from '../../lib/i18n.svelte.js';
 
   let { id = '' } = $props();
@@ -50,6 +51,7 @@
     await setCheck(trip.id, 'turn', !!at);
   }
   const SUB = { group: 'Everyone tests sending once' };
+  const pre = $derived(preCount(trip?.ski?.plan));
   async function battery(e) {
     const v = String(e.currentTarget.value ?? '').trim();
     const n = v === '' ? null : Math.max(0, Math.min(100, Math.round(Number(v))));
@@ -101,6 +103,7 @@
           </div>
           {#if c.id === 'bulletin'}
             <p class="more"><a class="ext" href="https://www.slf.ch" target="_blank" rel="noopener noreferrer">{t('Avalanche bulletin on slf.ch')}<ExternalLink size={14} aria-hidden="true" /></a></p>
+            {#if pre.done}<p class="more pre" data-pre-line><a href={`#/ski/plan/${trip.id}`}>{t('Before the tour: {done} of {total} ticked', { done: pre.done, total: pre.total })}</a></p>{/if}
           {/if}
           {#if c.id === 'turn'}
             <div class="sk-chips more" role="group" aria-label={t('Turnaround time')}>
@@ -163,6 +166,12 @@
   }
   .more {
     margin: 0 0 10px 50px;
+  }
+  .pre a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--accent);
   }
   .ext {
     display: inline-flex;

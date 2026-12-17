@@ -28,6 +28,9 @@
   import { Check, ChevronRight, Download, ExternalLink, EyeOff, Info, Mountain, Shuffle, SlidersHorizontal, Sparkles, TriangleAlert, Car, TrainFront, Sun, Snowflake, Wind } from '@lucide/svelte';
   import KartenVorschau from './KartenVorschau.svelte';
   import AnstiegProfil from './AnstiegProfil.svelte';
+  import SkiSteil from './SkiSteil.svelte';
+  import LinkRow from '../ui/LinkRow.svelte';
+  import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
     import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
   import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
@@ -322,6 +325,7 @@
   <section class="card pad" aria-labelledby="sv-up" data-sv-up>
     <h2 id="sv-up" class="sh">{t('The climb')}</h2>
     <AnstiegProfil line={r.line} />
+    <SkiSteil line={r.line} />
   </section>
   <ul class="tiles card pad" data-sv-tiles>
     <li><b>↑ {fmt(r.hm)} m</b><small>{t('Climb|vs')}</small></li>
@@ -386,6 +390,9 @@
     <li><button type="button" class="btn" data-sv-gpx onclick={() => gpx(r)}><Download size={16} aria-hidden="true" />{t('Save GPX')}</button></li>
     <li><a class="btn" href={sacUrl(r)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('SAC tour portal')}</a></li>
   </ul>
+  <LinkRow data-sv-whiterisk>
+    {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
+  </LinkRow>
   <p class="src">{t('Ski routes: © swisstopo and Swiss Alpine Club SAC. The route in the terrain depends on the conditions.')}</p>
 {:else if openId && routes}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub="" />
