@@ -46,9 +46,9 @@
     const dmax = pts.at(-1).d || 1;
     const x = (d) => PX + (d / dmax) * (W - 2 * PX);
     const y = (h) => 14 + (1 - (h - lo) / Math.max(hi - lo, 1)) * (H - 30);
-    // slope per stretch of about 100 m (three steps), in degrees
+    // slope per stretch of about 100 m (50 m to each side), in degrees
     const gap = dmax / (pts.length - 1);
-    const k = Math.max(1, Math.round(100 / gap));
+    const k = Math.max(1, Math.round(50 / gap)); // 50 m to each side: a stretch of about 100 m
     const deg = pts.map((_, i) => {
       const a = pts[Math.max(0, i - k)];
       const b = pts[Math.min(pts.length - 1, i + k)];
