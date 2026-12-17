@@ -53,6 +53,21 @@ async function open(page, context, info, hash = '#/trips/vorschlaege', more = nu
   await page.goto(`./${hash}`);
 }
 
+/** A tap on a pin of the map: the pins are dots on one canvas, so the test taps over the map until one answers. */
+async function pickPin(page) {
+  const map = page.locator('[data-sv-map-el]');
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.locator('canvas')).toBeVisible({ timeout: 20000 });
+  const box = await map.boundingBox();
+  for (let y = 30; y < box.height - 30; y += 9) {
+    for (let x = 30; x < box.width - 30; x += 9) {
+      await page.mouse.click(box.x + x, box.y + y);
+      if (await page.locator('[data-sv-picked]').count()) return;
+    }
+  }
+  throw new Error('no pin answered');
+}
+
 const heroTitle = (page) => page.locator('[data-sv-hero] h2').innerText();
 const FORBIDDEN = /\b(sicher|sichere|ideal|ideale|machbar|empfohlen|optimal)\b|\bgut(e|er|es)?\s+(schnee|wetter|bedingungen|tag)/i;
 
@@ -78,7 +93,7 @@ test('Ski suggestions: choice, route of the day, groups, one route, plan, wish, 
   await expect(page.locator('[data-sv-group="high"]')).toBeVisible();
   await expect(page.locator('[data-sv-group="hut"]')).toBeVisible();
   await expect(page.locator('[data-sv-group="new"]')).toBeVisible(); // the book knows one peak
-  for (const g of ['early', 'high', 'hut', 'new']) expect(await page.locator(`[data-sv-group="${g}"] [data-sv-card]`).count()).toBeLessThanOrEqual(3);
+  for (const g of ['early', 'high', 'hut', 'new']) expect(await page.locator(`[data-sv-group="${g}"] [data-sv-card]`).count()).toBeLessThanOrEqual(4); // three on a phone, four on a laptop
 
   // the numbers of the weather (mocked), no rating
   await expect(hero.locator('[data-sv-wx]')).toBeVisible();
@@ -102,7 +117,7 @@ test('Ski suggestions: choice, route of the day, groups, one route, plan, wish, 
 
   // «Show all» of a group
   await page.locator('[data-sv-all="high"]').click();
-  expect(await page.locator('[data-sv-group="high"] [data-sv-card]').count()).toBeGreaterThan(3);
+  expect(await page.locator('[data-sv-group="high"] [data-sv-card]').count()).toBeGreaterThan(4);
 
   // one route
   await page.locator('[data-sv-hero] h2 a').click();
@@ -217,15 +232,13 @@ test('Ski suggestions genauer: pace, numbers of the body, the mountain in number
   // 2a: the pace of the last two tours (33 min per 100 m) next to the route of the day
   await expect(page.locator('[data-sv-pace-hero]')).toContainText(/In deinem Tempo etwa .* in Bewegung, rauf und runter/);
 
-  // 5a: the map opens, one pin per suggestion and the home place; a tap on a pin names the route
+  // the map is always open (Noah «3a» 17.12.2026): every route of the filter is a pin, a tap on a pin shows the preview under the map
   const box = page.locator('[data-sv-map]');
-  await box.locator('summary').click();
-  await expect(box.locator('[data-sv-map-el]')).toBeVisible();
-  const pins = box.locator('path.leaflet-interactive');
-  await expect.poll(() => pins.count(), { timeout: 20000 }).toBeGreaterThan(3);
-  await pins.first().click({ force: true });
-  await expect(box.locator('[data-sv-pin-link]')).toBeVisible();
-  await expect(box).toContainText(T('Tap a pin: the name, the way to the route and its line on the map.'));
+  await expect(box.locator('[data-sv-map-el]')).toBeVisible({ timeout: 20000 });
+  await expect(box).toContainText(T('Tap a pin: its preview with the climb shows here.'));
+  await pickPin(page);
+  await expect(box.locator('[data-sv-picked] [data-sv-card]')).toBeVisible();
+  await expect(box.locator('[data-sv-picked]')).toContainText(/↑\s*[\d’]+ m/);
 
   // one route: pace, the mountain in numbers, the numbers of your body
   await page.locator('[data-sv-hero] h2 a').click();
@@ -241,5 +254,75 @@ test('Ski suggestions genauer: pace, numbers of the body, the mountain in number
   await expect(body).toContainText(/\d+ von 100/);
   await expect(body).toContainText(T('These are your numbers from «Form and recovery». They do not say whether the tour suits you.'));
   expect(await page.locator('[data-page="vorschlaege"]').innerText()).not.toMatch(FORBIDDEN);
+  expect(errors).toEqual([]);
+});
+
+// «Karte und Anstieg» (Noah «1a 2a und b 3a 4a 5a» 17.12.2026): a real map under every route, the climb as a profile, «Like your usual climb»,
+// the climb filter «from … to …», every route in one group only with «Show all» in steps, no self link in the path line.
+test('Ski suggestions: map preview, climb profile, usual climb, climb filter and Show all in steps', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, context, info, '#/trips/vorschlaege/ski', seedMine);
+  await expect(page.locator('[data-sv-hero]')).toBeVisible();
+
+  // the path line does not name the page itself («Hängt zusammen mit: Tourenvorschläge» was a link to itself)
+  const rel = page.locator('[data-verbindung] a[href="#/trips/vorschlaege"]');
+  await expect(rel).toHaveCount(0);
+
+  // a map under the route of the day and under every card, a climb in big numbers, the source of the time
+  await expect(page.locator('[data-sv-hero] .pic svg').first()).toBeVisible();
+  const card = page.locator('[data-sv-card]').first();
+  await expect(card.locator('.th svg').first()).toBeVisible();
+  await expect(card.locator('.up b')).toContainText(/↑\s*[\d’]+ m/);
+  await expect(card.locator('.rng')).toContainText(/in deinem Tempo|nach SAC-Führer/);
+
+  // «Like your usual climb» stands first, with the climb of the last tours (1200 m), and holds only routes near it
+  const usual = page.locator('[data-sv-group="usual"]');
+  await expect(usual).toBeVisible();
+  await expect(usual).toContainText('1’200 m');
+  const ups = await usual.locator('[data-sv-card] .up b').allInnerTexts();
+  for (const u of ups) {
+    const m = Number(u.replace(/\D/g, ''));
+    expect(Math.abs(m - 1200)).toBeLessThanOrEqual(150);
+  }
+
+  // «Show all» loads in steps and reaches every route of the group
+  const all = page.locator('[data-sv-all="usual"]');
+  const total = Number((await all.innerText()).replace(/\D/g, ''));
+  expect(total).toBeGreaterThan(30);
+  await all.click();
+  const cards = usual.locator('[data-sv-card]');
+  const first = await cards.count();
+  expect(first).toBeLessThan(total);
+  await page.locator('[data-sv-more]').click();
+  expect(await cards.count()).toBeGreaterThan(first);
+  while (await page.locator('[data-sv-more]').count()) await page.locator('[data-sv-more]').click();
+  await expect(cards).toHaveCount(total);
+  await expect(usual.locator('[data-sv-shown]')).toContainText(`${total} von ${total}`);
+
+  // the climb filter «from … to …»: a lower end takes the short routes away, the upper end follows when it would show nothing
+  const filters = page.locator('[data-sv-filters]');
+  await filters.locator('summary').click();
+  const n = async () => Number((await filters.locator('summary .n').innerText()).replace(/\D/g, ''));
+  const std = await n();
+  await filters.locator('[data-sv-hm-min="800"]').click();
+  expect(await n()).toBeLessThan(std);
+  await expect(filters.locator('[data-sv-filters-text]')).toContainText('800 bis 1’300 m Aufstieg');
+  await filters.locator('[data-sv-hm-min="1200"]').click();
+  await expect(filters.locator('[data-sv-hm-min="1200"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(filters.locator('[data-sv-filters-text]')).toContainText('1’200 bis 1’300 m Aufstieg');
+  await filters.locator('[data-sv-reset]').click();
+  expect(await n()).toBe(std);
+
+  // one route: the climb as a profile of the swisstopo height model (mocked), the shaded steep stretches
+  await context.route(/api3\.geo\.admin\.ch\/rest\/services\/profile\.json/, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(Array.from({ length: 140 }, (_, i) => ({ alts: { COMB: 1500 + i * 8 + (i > 60 && i < 90 ? i * 6 : 0) }, dist: i * 40, easting: 2600000 + i, northing: 1200000 + i }))) }),
+  );
+  await page.locator('[data-sv-hero] h2 a').click();
+  const up = page.locator('[data-sv-up]');
+  await expect(up).toBeVisible();
+  await expect(up.locator('[data-sv-profile] svg')).toBeVisible({ timeout: 20000 });
+  await expect(up).toContainText(T('Climb in the height model|vs'));
+  await expect(page.locator('.pic.big svg').first()).toBeVisible();
   expect(errors).toEqual([]);
 });

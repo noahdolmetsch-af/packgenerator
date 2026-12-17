@@ -20,6 +20,10 @@ export const HM_STD = 1300;
 export const AWAY_STD = 0;
 export const AWAYS = [0, 60, 90, 120, 180];
 export const HMS = [800, 1000, 1300, 1600];
+/** «Climb from … to …» (Noah «2b» 17.12.2026): the lower end of the climb filter; 0 = no lower end. */
+export const HM_MINS = [0, 400, 600, 800, 1000, 1200];
+/** «Like your usual climb» (Noah «2b» 17.12.2026): the routes whose climb is within this many metres of the middle of your last ski tours. */
+export const USUAL_BAND = 150;
 /** The groups of the page, with their rules (minutes of the way by car, climb in m, height of the peak). */
 export const EARLY = { away: 90, hm: 1000 };
 export const HIGH_M = 3000;
@@ -86,13 +90,17 @@ export function wayOf(r, home) {
 
 /* ---------- the filters (kept on this device) ---------- */
 
-export const FILTER_STD = { regions: [], maxGrade: GRADE_STD, maxHm: HM_STD, maxAway: AWAY_STD };
+export const FILTER_STD = { regions: [], maxGrade: GRADE_STD, minHm: 0, maxHm: HM_STD, maxAway: AWAY_STD };
 export function cleanFilter(f) {
   const ok = (v, list, d) => (list.includes(v) ? v : d);
+  const maxHm = ok(f?.maxHm, HMS, HM_STD);
+  const minHm = ok(f?.minHm, HM_MINS, 0);
   return {
     regions: Array.isArray(f?.regions) ? f.regions.filter((x) => typeof x === 'string' && x.length === 2) : [],
     maxGrade: GRADES.some((_, i) => i + 1 === f?.maxGrade) ? f.maxGrade : GRADE_STD,
-    maxHm: ok(f?.maxHm, HMS, HM_STD),
+    // a «from» that is not below the «up to» would show nothing: it falls back to no lower end
+    minHm: minHm < maxHm ? minHm : 0,
+    maxHm,
     maxAway: ok(f?.maxAway, AWAYS, AWAY_STD),
   };
 }
@@ -108,7 +116,7 @@ export function filterRoutes(routes, flt, ctx = {}) {
   return routes.filter((r) => {
     if (hidden.has(r.id)) return false;
     if (f.regions.length && !f.regions.includes(r.canton)) return false;
-    if (r.grade > f.maxGrade || r.hm > f.maxHm) return false;
+    if (r.grade > f.maxGrade || r.hm > f.maxHm || r.hm < f.minHm) return false;
     if (f.maxAway > 0 && r.kind === 'day' && wayOf(r, ctx.home).car > f.maxAway) return false;
     return true;
   });
@@ -144,7 +152,11 @@ export function visitedOf(book, skiTrips = []) {
   }
   return out;
 }
-export const isNewPeak = (r, visited) => !!visited && visited.size > 0 && !visited.has(norm(r.peak));
+/** The names of a peak: «Chli Furkahorn / Klein Furkahorn» has two, any of them in your summit book makes it a peak you know. */
+export const peakNames = (p) => String(p ?? '').split(/\s\/\s/).map(norm).filter(Boolean);
+/** The name for a card: the first one (the others stay on the route page). */
+export const shortName = (p) => String(p ?? '').split(/\s\/\s/)[0].trim();
+export const isNewPeak = (r, visited) => !!visited && visited.size > 0 && !peakNames(r.peak).some((n) => visited.has(n));
 
 /** The climb of your last ski tours (metres): the middle of the last five, or null without a tour (trip.ski.hm, trip.ski.plan.hm). */
 export function usualHm(skiTrips = []) {
@@ -163,9 +175,9 @@ function scoreOf(r, ctx, rand) {
   return r.alt / 1500 + Math.max(0, 1 - way / 180) + (ctx.visited && isNewPeak(r, ctx.visited) ? 0.8 : 0) + rand() * 1.6;
 }
 
-/** Of the same peak and the same valley only one route in a list (the best of them keeps its place). */
-function spread(list, n) {
-  const peaks = new Set();
+/** Of the same peak only one route in a list (the best of them keeps its place); peaks in `taken` are left out (they stand in a group above). */
+function spread(list, n, taken = new Set()) {
+  const peaks = new Set(taken);
   const out = [];
   for (const r of list) {
     if (peaks.has(r.peak)) continue;
@@ -177,45 +189,63 @@ function spread(list, n) {
 }
 
 export const GROUPS = [
+  { key: 'usual', title: 'Like your usual climb', sub: 'About the climb of your last ski tours' },
   { key: 'early', title: 'Back home early', sub: 'Up to 90 minutes by car, under 1,000 m of climb' },
   { key: 'high', title: 'Aim high', sub: 'Peaks over 3,000 m, still a day tour' },
   { key: 'hut', title: 'With a hut, overnight', sub: 'The route starts at a hut: you need a night there' },
   { key: 'new', title: 'Something new', sub: 'Peaks that are not in your summit book yet' },
+  { key: 'more', title: 'More routes', sub: 'All the other routes of the filter' },
 ];
 const RULES = {
+  usual: (r, ctx) => ctx.usual > 0 && r.kind === 'day' && Math.abs(r.hm - ctx.usual) <= USUAL_BAND,
   early: (r, ctx) => r.kind === 'day' && wayOf(r, ctx.home).car <= EARLY.away && r.hm < EARLY.hm,
   high: (r) => r.kind === 'day' && r.alt >= HIGH_M,
   hut: (r) => r.kind === 'hut' && r.startM < 2300,
   new: (r, ctx) => r.kind === 'day' && isNewPeak(r, ctx.visited),
+  more: () => true,
 };
 
 /**
- * The groups with their first routes: [{ key, items (up to 3), total }]. A route stands in one group only, the groups in the order above
- * (a group without a route is left out). ctx: { home, hidden, visited }. seed: the day (and the shuffle).
+ * A route stands in ONE group only (Noah «4a» 17.12.2026): the first group of GROUPS whose rule it meets; «More routes» takes the rest.
+ * So the numbers of the groups add up to the routes of the filter. → { key: [routes in the order of the pool] }
  */
-export function groupsOf(routes, flt, ctx = {}, seed = '', skip = new Set()) {
-  const pool = filterRoutes(routes, flt, ctx).filter((r) => !skip.has(r.id));
-  const used = new Set();
+function bucketsOf(pool, ctx) {
+  const out = Object.fromEntries(GROUPS.map((g) => [g.key, []]));
+  for (const r of pool) out[GROUPS.find((g) => RULES[g.key](r, ctx)).key].push(r);
+  return out;
+}
+/** The group a route stands in (for the colour of its pin on the map). */
+export const groupKeyOf = (r, ctx = {}) => GROUPS.find((g) => RULES[g.key](r, ctx)).key;
+const poolOf = (routes, flt, ctx, skip) => filterRoutes(routes, flt, ctx).filter((r) => !skip.has(r.id));
+const orderOf = (list, key, ctx, seed) => {
+  const rand = rng(`${seed}|${key}`);
+  return list.map((r) => [scoreOf(r, ctx, rand), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+};
+
+/**
+ * The groups with their first routes: [{ key, items (up to 3), total }]. A route stands in one group only; total counts all its routes
+ * (a group without a route is left out). ctx: { home, hidden, visited, usual }. seed: the day (and the shuffle). skip: ids that stand elsewhere (the route of the day).
+ * size: routes shown per group (three; four where the cards stand in four columns).
+ */
+export function groupsOf(routes, flt, ctx = {}, seed = '', skip = new Set(), size = GROUP_SIZE) {
+  const buckets = bucketsOf(poolOf(routes, flt, ctx, skip), ctx);
+  const taken = new Set(routes.filter((r) => skip.has(r.id)).map((r) => r.peak));
   const out = [];
   for (const g of GROUPS) {
-    const rand = rng(`${seed}|${g.key}`);
-    const all = pool.filter((r) => RULES[g.key](r, ctx));
-    const sorted = all.map((r) => [scoreOf(r, ctx, rand), r]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).filter((r) => !used.has(r.id));
-    const items = spread(sorted, GROUP_SIZE);
-    items.forEach((r) => used.add(r.id));
-    if (items.length) out.push({ key: g.key, items, total: all.length });
+    const all = buckets[g.key];
+    if (!all.length) continue;
+    const sorted = orderOf(all, g.key, ctx, seed);
+    // the same peak is not shown in two groups; a group made only of such peaks still shows its first routes
+    const items = spread(sorted, size, taken).length ? spread(sorted, size, taken) : spread(sorted, size);
+    items.forEach((r) => taken.add(r.peak));
+    out.push({ key: g.key, items, total: all.length });
   }
   return out;
 }
 
-/** All routes of a group for «Show all»: the same order as the group. */
-export function groupAll(routes, key, flt, ctx = {}, seed = '') {
-  const rand = rng(`${seed}|${key}`);
-  return filterRoutes(routes, flt, ctx)
-    .filter((r) => RULES[key](r, ctx))
-    .map((r) => [scoreOf(r, ctx, rand), r])
-    .sort((a, b) => b[0] - a[0])
-    .map((x) => x[1]);
+/** All routes of a group for «Show all»: the same order as the group, the same routes as its total. */
+export function groupAll(routes, key, flt, ctx = {}, seed = '', skip = new Set()) {
+  return orderOf(bucketsOf(poolOf(routes, flt, ctx, skip), ctx)[key] ?? [], key, ctx, seed);
 }
 
 /** The suggestion of the day: a day tour near you, with a peak above 2,000 m; the seed (the day and the shuffle count) picks among the best. */
