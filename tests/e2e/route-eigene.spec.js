@@ -60,6 +60,10 @@ test('Own route: the page of a suggestion with ground from OpenStreetMap, and th
       const geometry = LINE.map(([lat, lon]) => ({ lat, lon }));
       return route.fulfill({ json: { elements: [{ type: 'way', id: 1, tags: { highway: 'path', 'mtb:scale': '2' }, geometry }] } });
     }
+    if (q.includes('"cafe"')) {
+      const mid = LINE[Math.floor(LINE.length / 2)];
+      return route.fulfill({ json: { elements: [{ type: 'node', id: 7, lat: mid[0], lon: mid[1], tags: { amenity: 'cafe', name: 'Café Beispiel' } }] } });
+    }
     return route.fulfill({ json: { elements: [] } });
   });
   await put(page, { trips: [TRIP] });
@@ -79,6 +83,11 @@ test('Own route: the page of a suggestion with ground from OpenStreetMap, and th
   await expect(page.locator('[data-vs-dream]')).toHaveCount(0);
   await expect(page.locator('[data-vs-gpx]')).toBeVisible();
   expect(asked).toBeGreaterThan(0);
+  // «An den Edge schicken» (Idee 5): the whole route as a FIT course with the café as a course point
+  await expect(page.locator('[data-edge-course-save]')).toBeVisible();
+  const dl = page.waitForEvent('download');
+  await page.locator('[data-edge-course-save]').click();
+  expect((await dl).suggestedFilename()).toMatch(/\.fit$/);
 
   await page.locator('[data-vs-own-trip]:visible').first().click();
   await expect(page).toHaveURL(/#\/pack/);

@@ -16,6 +16,7 @@
   import { starsOf, TIER_MARK } from '../orte/sterne.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { gpxString, saveGpx } from '../gpxout.js';
+  import EdgeKurs from '../route/EdgeKurs.svelte';
   import { osmUrl } from '../route/pois.js';
   import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
@@ -271,6 +272,8 @@
     {:else if list.length}
       <button type="button" class="btn sm" onclick={saveFull} data-vs-ek-gpx="long"><Download size={16} aria-hidden="true" />{t('Save GPX with the stops')}</button>
     {/if}
+    <!-- «An den Edge schicken» für jede Tour (Noah «1 2 4 5» 16.12.2026): the whole tour as a FIT course, places and turns as course points -->
+    <EdgeKurs line={tour.line} ele={tour.ele} km={tour.km} name={tour.title} stops={stopsOf(tour.km)} />
   </div>
 </section>
 
