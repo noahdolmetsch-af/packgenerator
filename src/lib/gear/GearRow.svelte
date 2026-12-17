@@ -11,6 +11,7 @@
    * - Computer: ••• is quiet; on hover and on keyboard focus the actions show written out.
    */
   import FavStar from './FavStar.svelte';
+  import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
   import Dots from './Dots.svelte';
   import { db } from '../db.js';
   import { BAG, formatWeight, itemWeight } from '../gear.js';
@@ -20,7 +21,7 @@
 
   // v0.102.0 Design-Refresh P3 (M1): u (the usage of materialStats) adds the last trip and a dot per trip;
   // selected marks the item shown in the right column.
-  let { item, u = null, lent = null, selected = false, showBag = false, used = false, touch = false, swiped = null, onswipe, onopen, onmenu, onassign, onarchive, ondelete } = $props();
+  let { item, photoSlot = false, u = null, lent = null, selected = false, showBag = false, used = false, touch = false, swiped = null, onswipe, onopen, onmenu, onassign, onarchive, ondelete } = $props();
 
   let offset = $state(0);
   let rest = $state(0);
@@ -139,6 +140,7 @@
     onclickcapture={guardClick}
   >
     <FavStar {item} describedby="gn-{item.id}" />
+    <ItemThumb {item} slot={photoSlot} />
     <button type="button" class="main" onclick={() => onopen(item)}>
       <span class="nm" id="gn-{item.id}">{nameOf(item)}{#if item.qty > 1}<small> × {item.qty}</small>{/if}</span>
       {#if showBag || u?.last || lent}<span class="sub">{#if lent}<span class="lent">{t('Lent to {person}', { person: lent.person })}</span>{#if showBag || u?.last}{' · '}{/if}{/if}{#if showBag}<span class="bg">{BAG[item.defaultBag] ? t(BAG[item.defaultBag]) : '–'}</span>{/if}{#if showBag && u?.last}{' · '}{/if}{#if u?.last}<span class="last">{t('last: {trip}', { trip: u.last.title })}</span>{/if}</span>{/if}
@@ -191,6 +193,9 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
+  }
+  .face > :global(.ithumb) {
+    margin: 0 8px 0 2px;
   }
   .nm {
     grid-column: 1;

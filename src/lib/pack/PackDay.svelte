@@ -1,4 +1,5 @@
 <script>
+  import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   /**
    * Pack (v0.29.0, Noah 2a, 6a): a normal page with the trip band and its tabs (was a full screen
@@ -232,6 +233,7 @@
     return [...s.entries].sort((a, b) => at(a) - at(b));
   };
   const openOf = (s) => s.entries.filter((e) => !e.packed).length;
+  const photoSlot = $derived(Object.values(itemsById ?? {}).some((i) => i?.photo)); // «Teil per Foto»: a list with photos keeps one place per row
   const names = (s) => s.entries.filter((e) => !e.packed).map((e) => (itemsById[e.itemId] ? nameOf(itemsById[e.itemId]) : e.itemId) + ((e.qty || 1) > 1 ? ` × ${e.qty}` : '')).join(' · ');
   const iconOf = (key) => (key === 'body' ? UserRound : key === 'mounted' ? Bike : Briefcase);
   const shownTips = $derived(new Set(Object.values(badges).flat().filter((b) => b.key === 'tip').map((b) => b.text)));
@@ -428,6 +430,7 @@
   {@const hint = hintOf(e.itemId)}
   <button type="button" class="it" aria-pressed={!!e.packed} disabled={fixed} onclick={(ev) => tick(s, e, ev)} use:swipeRight={() => tick(s, e)}>
     <span class="box" aria-hidden="true">{#if e.packed}<Check size={16} strokeWidth={2.5} />{/if}</span>
+    <ItemThumb item={it} size={32} slot={photoSlot} />
     <span class="nm">{it ? nameOf(it) : e.itemId}{#if (e.qty || 1) > 1}<b class="q">{' '}× {e.qty}</b>{/if}{#if hint}<small>{hint}</small>{:else if e.packed}<small class="drin">{t('in|packed')}</small>{/if}</span>
     <span class="w num">{it?.weightG != null ? formatWeight(it.weightG * (e.qty || 1)) : t('not weighed')}</span>
   </button>
