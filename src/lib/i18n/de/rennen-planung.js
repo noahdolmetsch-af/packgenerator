@@ -128,4 +128,12 @@ export default {
   'The longest stretch in the dark in your plan: {h} h.': 'Das längste Stück im Dunkeln in deinem Plan: {h} h.',
   'From the race planning': 'Aus der Rennplanung',
   'Open the race planning ›': 'Rennplanung öffnen ›',
+  'Three paces side by side': 'Drei Tempi nebeneinander',
+  'Cautious and ambitious move speed, stops and tiredness one step each way. Your plan stays as it is until you tap «Use this pace».': 'Vorsichtig und ehrgeizig verschieben Tempo, Stopps und Müdigkeit je einen Schritt nach unten und nach oben. Dein Plan bleibt, wie er ist, bis du «Dieses Tempo nehmen» tippst.',
+  'Cautious': 'Vorsichtig',
+  'Ambitious': 'Ehrgeizig',
+  'Speed on the flat': 'Tempo auf der Ebene',
+  'Use this pace': 'Dieses Tempo nehmen',
+  'Saved scenarios': 'Gespeicherte Szenarien',
+  'The pace «{name}» is the plan now.': 'Das Tempo «{name}» ist jetzt der Plan.',
 };
