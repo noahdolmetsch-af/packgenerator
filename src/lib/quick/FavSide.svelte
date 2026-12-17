@@ -34,8 +34,8 @@
 </script>
 
 {#if s.pins.length}
-  <section class="fs" aria-labelledby="fs-h" data-side-favs>
-    <a id="fs-h" class="fs-h" href="#/quick" aria-current={current ? 'page' : undefined}><Star size={14} fill="currentColor" aria-hidden="true" />{t('Favourites|quick')} <span class="num">{s.pins.length}</span></a>
+  <section class="fs" aria-labelledby="side-favs-h" data-side-favs>
+    <a id="side-favs-h" class="fs-h" href="#/quick" aria-current={current ? 'page' : undefined}><Star size={14} fill="currentColor" aria-hidden="true" />{t('Favourites|quick')} <span class="num">{s.pins.length}</span></a>
     <ul>
       {#each top as { pin } (pin.id)}
         <li><button type="button" class="fs-a" onclick={() => openPin(pin)} data-side-fav={pin.feature || pin.href}>{pinLabel(pin, t)}</button></li>

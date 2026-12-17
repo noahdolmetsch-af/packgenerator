@@ -15,6 +15,7 @@ import { db as appDb } from './db.js';
 import { normAct, newEntry, addDays, tripDays } from './flow.js';
 import { localDay } from './localday.js';
 import { tickSameSession } from './flow/dieselbe.js';
+import { raeume } from './flow/doppelt-aufraeumen.js';
 import { VIA as WATCH } from './fitbitexport.js';
 
 export const TICKS_KEY = 'strava.ticks';
@@ -145,7 +146,7 @@ export async function applyTicks(db = appDb, { now = new Date() } = {}) {
   if (prefs.mode === 'off') return { add: 0, suggest: 0 };
   const today = localDay(now);
   const trips = tripDays(await db.trips.toArray(), today);
-  return db.transaction('rw', db.settings, db.flowLog, db.flowActs, db.activities, async () => {
+  const res = await db.transaction('rw', db.settings, db.flowLog, db.flowActs, db.activities, async () => {
     const handled = (await db.settings.get(HANDLED_KEY))?.value ?? [];
     const open = (await db.settings.get(OPEN_KEY))?.value ?? [];
     const plan = planTicks({ activities: await db.activities.toArray(), acts: await db.flowActs.toArray(), log: await db.flowLog.toArray(), handled, open, prefs, today, trips });
@@ -158,6 +159,9 @@ export async function applyTicks(db = appDb, { now = new Date() } = {}) {
     if (plan.handled.length) await db.settings.put({ key: HANDLED_KEY, value: [...handled, ...plan.handled] });
     return { add: plan.add.length, suggest: plan.suggest.length, ...(plan.replace.length ? { replaced: plan.replace.length } : {}) };
   });
+  // «Nichts doppelt» (Noah «1a 2a» 16.12.2026): the same ride twice in Strava, and a tick of the watch next to the Strava activity of its session, go (kept in «Zuletzt gelöscht»)
+  const tidy = await raeume(db);
+  return tidy.doubles || tidy.ticks ? { ...res, ...(tidy.doubles ? { merged: tidy.doubles } : {}), ...(tidy.ticks ? { watchTicksGone: tidy.ticks } : {}) } : res;
 }
 
 export async function savePrefs(patch, db = appDb) {

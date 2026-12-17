@@ -23,6 +23,8 @@ import { supplyOf, supplyLimit } from './coming-lib.js';
 import { stepsOf, dueOf, daysTo } from './countdown-lib.js';
 import { WAYS, loadedBy } from './strategy.js';
 import { decodePolyline } from '../spur/polyline.js';
+import { SLOT, ON_BIKE_SLOTS, CAGE_MAX_ITEMS } from '../bikes.js';
+import { atlasLine } from './atlas.js';
 
 /** The groups in their order (Noah 05.12.2026 «3a»: decide, bike, kit, train and test). */
 export const GROUPS = [
@@ -74,6 +76,9 @@ const cnt = (list, f) => list.filter(f).length;
  * ctx.wear = wearForTrip(…) rows of the bike (parts that reach the end of their life before or on the race; «Verschleiss»), and
  * ctx.race + ctx.plan (the checkpoints with their cut-offs against the planned times).
  */
+/** The route is «not clear» when its length is this share away from the length of the race list (Noah 16.12.2026). */
+export const ROUTE_OFF = 0.15;
+
 /** Under this many hours of buffer a cut-off is tight (the same limit the briefing marks). */
 export const CUTOFF_TIGHT_H = 2;
 
@@ -93,14 +98,19 @@ export function autoOf(ctx, t = (x) => x) {
   const out = {};
 
   const atlas = stored.atlas ?? {};
-  if (atlas.registered) out.register = { state: 'done', text: 'Registered' };
+  // a point turns green only by your tick or by a check the app made itself (Noah 16.12.2026 «1a 2a 3a 4a 5jetzt»): what you only said stays «begun»
+  if (atlas.registered) out.register = { state: 'begun', text: 'Registered in your race list, not checked|planung' };
 
   const route = stored.route ?? trip?.route ?? null;
-  if (route?.km) out.route = { state: 'begun', text: 'Route loaded · {km} km', args: { km: Math.round(route.km) } };
-  else out.route = { state: 'open', text: 'Load the route first: everything else builds on it|planung' };
+  if (route?.km) {
+    out.route = { state: 'begun', text: 'Route loaded · {km} km', args: { km: Math.round(route.km) } };
+    // the race list knows the length too: a route far from it may be only a part of the race
+    const list = atlasLine(atlas)?.km ?? 0;
+    if (list > 0 && Math.abs(route.km - list) / list > ROUTE_OFF) out.route = { state: 'warn', text: 'Route {km} km loaded, your race list says {list} km: only a part?|planung', args: { km: Math.round(route.km), list: Math.round(list) } };
+  } else out.route = { state: 'open', text: 'Load the route first: everything else builds on it|planung' };
 
   const own = stored.assume ?? {};
-  if (Object.values(own).some((v) => v != null && v !== '')) out.hours = { state: 'done', text: 'Your own numbers are set' };
+  if (Object.values(own).some((v) => v != null && v !== '')) out.hours = { state: 'begun', text: 'Your own numbers are set, not checked|planung' };
   // cut-offs against the plan (Noah 06.12.2026 «1-4a»): the tightest buffer; under CUTOFF_TIGHT_H it is a warning, else it fills an open point
   const cut = tightestCutoff(ctx.race, ctx.plan);
   if (cut) {
@@ -121,7 +131,7 @@ export function autoOf(ctx, t = (x) => x) {
     const wear = Array.isArray(ctx.wear) ? ctx.wear : [];
     if (wear.length === 1) out.bike = { state: 'warn', text: 'Wear: {name} runs out before or on the race', args: { name: wear[0].name } };
     else if (wear.length > 1) out.bike = { state: 'warn', text: 'Wear: {n} parts run out before or on the race', args: { n: wear.length } };
-    else out.bike = { state: 'done', text: 'Your bike: {name}', args: { name: bike.name ?? bike.title ?? '' } };
+    else out.bike = { state: 'begun', text: 'Your bike: {name}, not checked|planung', args: { name: bike.name ?? bike.title ?? '' } };
   }
 
   if (entries.length) {
@@ -159,8 +169,48 @@ export function autoOf(ctx, t = (x) => x) {
   if (liste.done > 0) {
     for (const k of ['wear', 'warm', 'electronics', 'repair', 'hygiene']) out[k] = { state: 'begun', text: 'Basic list started' };
   }
+
+  // what the packing list really shows (Noah 16.12.2026 «5jetzt»): gaps and doubts become visible, nothing here ever turns green by itself
+  if (entries.length) {
+    const byId = Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i]));
+    const listed = entries.map((e) => ({ e, it: byId[e.itemId] })).filter((x) => x.it);
+    // bags: a bottle cage that holds more than a bottle and a snack
+    const per = {};
+    for (const e of entries) if (ON_BIKE_SLOTS.includes(e.slot)) per[e.slot] = (per[e.slot] ?? 0) + 1;
+    const crowded = Object.entries(per).filter(([, n]) => n > CAGE_MAX_ITEMS).sort((a, b) => b[1] - a[1])[0];
+    if (crowded) out.bags = { state: 'warn', text: '{n} things sit in {place}: a bag may fit better|planung', args: { n: crowded[1], place: t(SLOT[crowded[0]]?.name ?? crowded[0]) } };
+    // lights: none at all, or one end named and the other not
+    if (!lc.lights.length) out.lights = { state: 'warn', text: 'No light on the packing list yet|planung' };
+    else {
+      const front = lc.lights.some((l) => LIGHT_FRONT.test(l.name ?? ''));
+      const rear = lc.lights.some((l) => LIGHT_REAR.test(l.name ?? ''));
+      if (front && !rear) out.lights = { state: 'warn', text: 'A front light is on the list, a rear light is not|planung' };
+      else if (rear && !front) out.lights = { state: 'warn', text: 'A rear light is on the list, a front light is not|planung' };
+    }
+    // tracker: only what the list says; whether the race demands one is in its rules
+    const tr = listed.find((x) => TRACKER_NAME.test(x.it.name ?? ''));
+    out.tracker = tr ? { state: 'begun', text: 'On the packing list: {name}|planung', args: { name: tr.it.name } } : { state: 'open', text: 'No tracker on the packing list yet|planung' };
+    // weights: a sum with unknown weights is too low
+    const noW = (rows) => rows.filter((x) => x.it.weightG == null).length;
+    for (const [k, cat] of [['electronics', 'elec'], ['repair', 'tools']]) {
+      const rows = listed.filter((x) => x.it.category === cat);
+      const n = noW(rows);
+      if (n > 0) out[k] = { state: out[k]?.state ?? 'open', text: '{n} of {m} things have no weight yet|planung', args: { n, m: rows.length } };
+    }
+    const nAll = noW(listed);
+    if (nAll > 0 && !out.weigh) out.weigh = { state: 'open', text: '{n} things have no weight yet: a sum would be too low|planung', args: { n: nAll } };
+  }
+
+  // the route is not clear (far from the race list): the points that build on it do not turn green by themselves
+  if (out.route?.state === 'warn') {
+    for (const k of ['hours', 'sleep', 'food']) if (out[k]?.state === 'done') out[k] = { state: 'begun', text: 'Route not clear yet, see the first point|planung' };
+  }
   return out;
 }
+
+const LIGHT_FRONT = /front|vorn|scheinwerfer|head ?(light|lamp)|stirnlampe|helmlampe/i;
+const LIGHT_REAR = /rear|rück|hinten|tail|schlusslicht/i;
+const TRACKER_NAME = /tracker|\bspot\b|inreach|live ?track|ortung|find ?my|airtag/i;
 
 /* ---------- 3.1: what your real rides show (observation only, never a judgement) ---------- */
 
