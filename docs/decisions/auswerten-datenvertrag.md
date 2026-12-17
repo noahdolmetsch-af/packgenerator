@@ -1,0 +1,7 @@
+# Datenvertrag: jeder Wert sagt, was er ist und wie viele Tage dahinter stehen
+
+- 16.12.2026, Noah «3b» auf die Frage 3 zum Entwurf «Auswerten Soll-Ist» (P0 «Basis Datenvertrag: Quellen-ID, Gültigkeitsstatus, Zeitraum, Definition und fehlende Werte pro Kennzahl. Einheiten und mögliche Doppelzählung prüfen.»): jetzt bauen, «aber es geht erst online, wenn ich es sage». Plan mit Skizze an Noah am 16.12.2026 abends, ohne «Ändern».
+- Eine Liste für alle Werte der Analyse: `src/lib/auswerten/kennzahlen.js` (`CONTRACT`, Familien `km:`, `act:`, `felt:`, `ab:`). Sie sagt pro Wert, was er ist, pro was er zählt und ob zwei Quellen sich treffen könnten. Gültigkeit kommt aus den Daten (`coverageOf`: Tage mit Wert in 12 Monaten, Lücken, «zu wenig» unter 30 Tagen, «alt» nach 14 Tagen ohne neuen Wert).
+- Regeln, die der Wächter `tests/kennzahlen.test.js` prüft: jeder Wert hat seine Zeile, keine alte Zeile ohne Wert, ein Tag ohne Daten ist nie 0, ein Name hat eine Einheit, wo Strava, Uhr und Haken sich treffen, nennt die Zeile die Regel.
+- Fund des Wächters: zwei Werte hiessen «Schlaf» (Stunden und die Antwort in «Wi gaht's?»). Der zweite heisst in der Analyse jetzt «Schlafgefühl», das Wort, das die App schon für diese Antwort braucht.
+- Ort: keine neue Zeile über dem Inhalt. Die Tage stehen in der vorhandenen Quellenzeile (`SourceLine` neu mit `note`), die Erklärung in der vorhandenen Klappzeile «Wie wird gerechnet?» (bisher nur bei der Cardio-Belastung, jetzt bei jedem Wert), die Liste pro Wert auf Datenquellen zugeklappt und erst beim Öffnen geladen.
