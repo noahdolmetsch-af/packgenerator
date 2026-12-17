@@ -73,7 +73,20 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   const saved = $derived(savedEpisodes(st));
   const fit = $derived(todayShelf(st, { today, hour: new Date().getHours(), trips, level }));
   const opts = $derived({ today });
-  const order = $derived(fit ? [fit.shelf, ...st.shelves.filter((s) => s.id !== fit.shelf.id)] : st.shelves);
+  // «Hör-Tipp» meets «Hören» (Noah 17.12.2026): the card «Ready for today?» leads here with ?topic=<id>; that topic stands first, so it is open
+  let hash = $state(location.hash);
+  $effect(() => {
+    const on = () => (hash = location.hash);
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  });
+  const want = $derived.by(() => {
+    const m = hash.match(/[?&]topic=([^&]+)/);
+    const id = m ? decodeURIComponent(m[1]) : '';
+    return id ? (st.shelves.find((s) => s.id === id) ?? null) : null;
+  });
+  const first = $derived(want ?? fit?.shelf ?? null);
+  const order = $derived(first ? [first, ...st.shelves.filter((s) => s.id !== first.id)] : st.shelves);
 
   const total = (s) => shelfEpisodes(s, cache, st.marks, 999, opts).length;
   /** «Other suggestions» (Noah 05.12.2026 «andere Vorschläge laden»): the next episodes of this topic; when they are used up, the directory is asked for many more hits; after the last one it starts again. */
@@ -137,7 +150,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     <Cols min={440} gap="var(--sp-6)" data-hoeren-shelves>
       {#each order as s, i (s.id)}
         {@const list = shelfEpisodes(s, cache, st.marks, 3, { ...opts, skip: skip[s.id] ?? 0 })}
-        {@const why = fit && fit.shelf.id === s.id ? whyText(fit) : ''}
+        {@const why = want?.id === s.id ? t('For your tour') : fit && fit.shelf.id === s.id ? whyText(fit) : ''}
         <div class="shelf" data-shelf={s.id} data-fit={why ? '' : undefined}>
           <Section title={s.name} sub={why || count(s)} fold={phone.matches && i >= 2} count={list.length}>
             {#if list.length}

@@ -115,7 +115,19 @@ export function coveredBy(date, ex, activities = []) {
  * exercises: one day, any order. → the same list, joined, by start.
  */
 export function joinPieces(exercises = []) {
-  const list = [...exercises].filter((e) => e && Number(e.min) > 0 && !tooLong(e)).sort((a, b) => String(a.start ?? '').localeCompare(String(b.start ?? '')));
+  // the same recording twice (same type, start and minutes: Noah's backup has «Sport» 30 min at 09:30 on 19.10.2026 two times) is one workout (Doppel-Wächter, 16.12.2026)
+  const seen = new Set();
+  const list = [...exercises]
+    .filter((e) => e && Number(e.min) > 0 && !tooLong(e))
+    .filter((e) => {
+      const k = `${e.type ?? ''}|${e.name ?? ''}|${e.start ?? ''}|${Math.round(e.min)}`;
+      if (!e.start || !seen.has(k)) {
+        seen.add(k);
+        return true;
+      }
+      return false;
+    })
+    .sort((a, b) => String(a.start ?? '').localeCompare(String(b.start ?? '')));
   const out = [];
   for (const e of list) {
     const last = out[out.length - 1];
