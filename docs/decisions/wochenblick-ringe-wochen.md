@@ -1,0 +1,10 @@
+# Wochenblick: drei Ringe mit Serie und «Die letzten 12 Wochen»
+
+14.12.2026 · Noah «1a 2a 3a 4a 5a» (13.12.2026 07:36, «gerne mit Skizzen», Punkte 4 «Wochen-Wechsel und 12-Wochen-Streifen» und 5 «drei Ringe mit Serie»), Paket 2b von 2, Thread «App aus einem Guss umsetzen»
+
+- **Ringe:** Die Ziel-Karte zeigt einen Ring pro Art von Aktivität (aussen Bewegen, dann Erholung, Achtsam, Alltag; nur Arten mit einem Ziel). Ein Stück pro Ziel wie bisher (voll erreicht, blass begonnen, leer offen), «n von m» in der Mitte, eine Zeile mit «Bewegen 2 von 3 · Erholung 3 von 4 …». Der eine Ring von vorher ist damit ersetzt; Zeilenliste, Tippen und die Stücke bleiben.
+- **Worte:** Es gelten die Wörter der App (`docs/namen.md`, `Move|ring` und Verwandte): Bewegen, Erholung, Achtsam, Alltag. Die Skizze sagte «Geist»; die App nennt die Art «Achtsam».
+- **Serie:** Wochen in Folge, in denen alle Ziele von «Bewegen» erreicht waren, bis zur gezeigten Woche. Eine laufende, noch nicht vollständige Woche bricht die Serie nicht; eine abgeschlossene Woche mit verfehltem Ziel beendet sie. Gesagt wird sie ab 2 Wochen, ohne Wertung. Gerechnet mit den heutigen Zielen (`weekStreak`).
+- **Die letzten 12 Wochen:** Karte ab «Mehr» mit den Stunden je Woche, die gezeigte Woche dunkel, die laufende Woche zählt bis heute, dein Üblich (mittlere Hälfte der bis zu 26 Wochen davor, ab 8 Wochen, dieselbe Rechnung wie das Band unter den fünf Zahlen) als blasser Streifen. Ein Tipp auf einen Balken zeigt diese Woche über den einen Zeitraum-Schalter (kein zweiter Weg). Ist eine ältere Woche gezeigt, endet der Streifen 11 Wochen danach, damit sie sichtbar bleibt.
+- **Wochen-Wechsel:** Die Pfeile des Zeitraum-Schalters unter dem Titel gab es schon; neu ist der Tipp auf den Balken. Wischen ist nicht gebaut (es kollidiert am Handy mit dem Scrollen der Seite); auf Wunsch folgt es.
+- **Bewusst nicht:** Dezimalstunden wie «6.3» über den Balken (Zeiten schreibt `dauer.js`, wie überall); nur die gezeigte Woche trägt ihre Stunden.

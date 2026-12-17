@@ -55,7 +55,7 @@
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
   import { anreiseOf, dayHours, HALF_DAY_H } from '../lib/vorschlaege/anreise.js';
-  import { freeToday, freeOn, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
+  import { freeToday, freeOn, doableToday, notDoableWhy, bikeFit } from '../lib/vorschlaege/passt.js';
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
@@ -1116,7 +1116,7 @@
         {/if}
       {/if}
       {#if onlySaved && wx}{@const win10 = windowOf(tour, wx, today)}<span class="why" class:bad={!win10} data-vs-saved-window><CalendarPlus size={14} aria-hidden="true" />{win10 ? t('Best window: {day} ({word})', { day: win10.date === today ? t('Today|tour') : dateText(win10.date), word: wxWord(win10) }) : t('No good day in the next ten days.')}</span>{:else if !onlySaved && isSaved(tour)}<span class="why" data-vs-saved-mark><Star size={14} aria-hidden="true" />{t('Kept|vs')}</span>{/if}
-      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][1])}{/if}</span>{/if}
+      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{#if !doableDay || doableDay === 'today'}{@const why = notDoableWhy(tour, { level, win, pace, home, mode: flt.mode })}{#if why?.key === 'rest'}{t('Not doable today: your form says rest')}{:else if why?.key === 'free'}{t('Not doable today: only {free} free, the day needs {day}', { free: why.free < 1 ? minText(Math.round(why.free * 60)) : hoursText(why.free), day: hoursText(why.day) })}{:else}{t(DOABLE.today[1])}{/if}{:else}{t(DOABLE[doableDay][1])}{/if}{/if}</span>{/if}
       {#if taste}{@const tm = tasteMatch(tour, taste)}{#if tm.score}<span class="why" data-vs-taste><Sparkles size={14} aria-hidden="true" />{tasteText(tm)}</span>{/if}{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}
