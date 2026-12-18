@@ -97,6 +97,17 @@ test('Tour planen: avalanche problems, Before the tour, White Risk links and the
   await expect(steep).toContainText(/steiler als 30°/);
   await expect(steep.locator('.leg li.c35')).toBeVisible();
 
+  // the bulletin against the route: the plane faces south, so «S» counts metres and «N» counts none
+  const zone = page.locator('[data-plan="zone"]');
+  await zone.locator('[data-f="zoneFrom"]').fill('100');
+  await zone.locator('[data-f="zoneFrom"]').blur();
+  await zone.locator('[data-aspect="S"]').click();
+  await expect(zone.locator('[data-zone-result]')).toContainText(/[1-9][\d’.]* m deiner Route sind steiler als 30° über 100 m und in den Expositionen S/, { timeout: 20000 });
+  await zone.locator('[data-aspect="S"]').click();
+  await zone.locator('[data-aspect="N"]').click();
+  await expect(zone.locator('[data-zone-result]')).toContainText(/^0 m deiner Route sind steiler als 30° über 100 m und in den Expositionen N/);
+  await expect.poll(async () => [(await planOf(page)).zoneFrom, (await planOf(page)).aspects]).toEqual([100, ['N']]);
+
   // after a reload the notes are still there, and the start check shows them read-only
   await page.reload();
   await expect(page.locator('[data-problem="new"]')).toHaveAttribute('aria-pressed', 'true');
