@@ -15,7 +15,7 @@
   import { contextSummary, startEntries, applyContext, hasContext, contextSets, dropNightOnly, NIGHT_CHOICES, nightFields, OFFER_ONLY, hasTent } from '../context.js';
   import { ridesIntoDark } from '../blockplan.js';
   import { isEvent } from '../care.js';
-  import { tripFromTemplate, templateDefaults, tplDomain, templateParts } from '../templates.js';
+  import { tripFromTemplate, templateDefaults, tplDomain, templateParts, bestTemplate } from '../templates.js';
   import { t, tn, num, nameOf, locale } from '../i18n.svelte.js';
   import Help from '../ui/Help.svelte'; // FE14
   import { FIELD_HELP, weiter } from '../daumen.js'; // FE14, FE16
@@ -570,6 +570,25 @@
     example = null;
     useTemplate(id);
   }
+  // «Packvorlagen auffindbar» (Noah «2a» 18.12.2026): your own templates stand in a row right under the sport; the one that fits
+  // the trip (same length, then bike and night, then the most used) is named under the row with one tap «Take it». It is not
+  // chosen behind your back: a chosen template swaps the whole packing list, and the Standard list stays the quiet default.
+  let tplOwn = $state(false); // true once you tapped a template (or Standard)
+  const fit = $derived(isNew ? bestTemplate(areaTemplates, { bikeId: draft.bikeId, days, overnight: night }, trips, localDay()) : null);
+  // At most TPL_SHOWN chips stand in the row (the chosen one and the one that fits first); «+ n more» opens the rest.
+  const TPL_SHOWN = 8;
+  let tplAll = $state(false);
+  const tplChips = $derived.by(() => {
+    if (tplAll || areaTemplates.length <= TPL_SHOWN) return areaTemplates;
+    const first = [areaTemplates.find((x) => x.id === start), fit].filter(Boolean);
+    const ids = new Set(first.map((x) => x.id));
+    return [...first.filter((x, i) => first.findIndex((y) => y.id === x.id) === i), ...areaTemplates.filter((x) => !ids.has(x.id))].slice(0, TPL_SHOWN);
+  });
+  function chooseTemplate(id) {
+    tplOwn = true;
+    if (id) pickStart(id);
+    else (start = 'standard'), (example = null);
+  }
 
   // L9: "+ Add a bike" inside the dialog when there is no bike (it was a dead end: "Choose a bike." without a choice).
   let addingBike = $state(false);
@@ -858,6 +877,24 @@
 
 
 
+{#snippet tplRow()}
+  <!-- «Packvorlagen auffindbar» (Noah «2a» 18.12.2026): your own templates first, as one row; the fold at the end keeps the rest -->
+  {#if isNew && areaTemplates.length}
+    <fieldset class="ctx tplrow" data-tpl-row>
+      <legend class="lbl">{t('Your templates')}</legend>
+      <div class="tp-chips">
+        <button type="button" class="tp-chip" aria-pressed={start === 'standard' && !example} onclick={() => chooseTemplate(null)}>{t('Standard')}</button>
+        {#each tplChips as tp (tp.id)}<button type="button" class="tp-chip" aria-pressed={start === tp.id} title={tplLine(tp)} onclick={() => chooseTemplate(tp.id)}><Star size={16} aria-hidden="true" />{tp.name}</button>{/each}
+        {#if tplChips.length < areaTemplates.length}<button type="button" class="tp-chip more" onclick={() => (tplAll = true)}>{tn(areaTemplates.length - tplChips.length, '+ {n} more template', '+ {n} more templates')}</button>{/if}
+      </div>
+      {#if chosenTpl}<small class="prefrom">{tplLine(chosenTpl)}</small>{/if}
+      {#if fit && fit.id !== start && !tplOwn}
+        <p class="tplfit" data-tpl-fit><span>{t('Fits this trip: {name}', { name: fit.name })}</span> <button type="button" class="btn sm" onclick={() => chooseTemplate(fit.id)}>{t('Take it')}</button></p>
+      {/if}
+    </fieldset>
+  {/if}
+{/snippet}
+
 {#snippet templatesFold()}
   <!-- v0.114.0 (answers 1a, 3b, B2): «Vorlage wählen» folded; the starts as buttons: Standard, own templates,
        two examples of this kind of trip. Never a past trip (the bug «Letzte Tour»).
@@ -884,11 +921,12 @@
             <OptionButton pressed={start === 'history'} icon={History} label={tn(hist.from, 'From your {n} trip', 'From your {n} trips')} title={tn(hist.entries.length, '{n} item that was along at least every second time', '{n} items that were along at least every second time')} data-start="history" onclick={pickHistory} />
           </div>
         {/if}
-        <p class="grp-l">{t('Your templates')}</p>
-        <div class="obtns" role="group" aria-label={t('Your templates')}>
-          <OptionButton pressed={start === 'standard' && !example} label={t('Standard')} onclick={() => ((start = 'standard'), (example = null))} />
-          {#each areaTemplates as tp (tp.id)}<OptionButton pressed={start === tp.id} icon={Star} label={tp.name} title={tplLine(tp)} onclick={() => pickStart(tp.id)} />{/each}
-        </div>
+        {#if !areaTemplates.length}
+          <p class="grp-l">{t('Your templates')}</p>
+          <div class="obtns" role="group" aria-label={t('Your templates')}>
+            <OptionButton pressed={start === 'standard' && !example} label={t('Standard')} onclick={() => ((start = 'standard'), (example = null))} />
+          </div>
+        {/if}
         {#if examples.length}
           <p class="grp-l">{t('Examples {sport}', { sport: SPORT[sport] ? sportLabel(SPORT[sport], t) : t(domainName(area)) })}</p>
           <div class="obtns" role="group" aria-label={t('Examples')}>
@@ -976,11 +1014,12 @@
           {#if othersOpen}
             {#each otherAreas as d (d.key)}<button type="button" class="tp-chip" aria-pressed={!sport && area === d.key} onclick={() => pickArea(d.key)}>{d.raw ? d.name : t(d.name)}</button>{/each}
           {:else if otherAreas.length}
-            <button type="button" class="tp-chip more" aria-expanded="false" onclick={() => (othersOpen = true)}><Plus size={16} aria-hidden="true" />{t('Other|sport')}</button>
+            <button type="button" class="tp-chip more" onclick={() => (othersOpen = true)}><Plus size={16} aria-hidden="true" />{t('Other|sport')}</button>
           {/if}
         </div>
       </fieldset>
     {/if}
+    {@render tplRow()}
     <!-- Neue Tour (Noah 05.12.2026 «1a 2a 3a 4a 5a»): the sport first, then the route that fits it (the same block for every sport), then the intention. -->
     {#if isNew && byBike}
       {#await import('../routen/VeloRouten.svelte') then m}<m.default trips={allTrips} sport={sport ?? 'cycling'} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfull={() => (routeOpen = true)} onleave={() => dialog?.close()} />{:catch}{/await}
@@ -1258,6 +1297,15 @@
 
   .ctx .tp-chips {
     align-items: center;
+  }
+  /* «Packvorlagen auffindbar»: the offer of a better fitting template, one quiet line under the row */
+  .tplfit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 6px 0 0;
+    font-size: var(--fs-sm, 0.875rem);
   }
   /* v0.67.1: the date field is ui/DateInput.svelte (its own box around the input) */
   .tp-chips :global(.date-in) {
