@@ -80,18 +80,18 @@ export const addDays = (date, n) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** The numbers for a route: { fresh3: cm of fresh snow in the last three days, days: [{ date, sunH, snowCm, windKmh, freezeM, topC }] for today and the next two days }. */
+/** The numbers for a route: { fresh3: cm of fresh snow in the last three days, days: [{ date, sunH, snowCm, windKmh, freezeM, topC }] for today and the next two days, past: the same for the last three days }. */
 export function numbersOf(data, route, today) {
   const cell = data?.[cellOf(route)];
   if (!cell) return null;
   const up = fin(cell.elevation) ? Math.max(0, route.alt - cell.elevation) : 0;
   const by = Object.fromEntries(cell.days.map((x) => [x.date, x]));
   const fresh3 = [1, 2, 3].reduce((n, k) => n + (by[addDays(today, -k)]?.snowCm ?? 0), 0);
-  const days = [0, 1, 2]
-    .map((k) => by[addDays(today, k)])
-    .filter(Boolean)
-    .map((x) => ({ ...x, topC: fin(x.tmax) ? Math.round((x.tmax - LAPSE * up) * 10) / 10 : null }));
-  return days.length ? { fresh3: Math.round(fresh3 * 10) / 10, cellM: fin(cell.elevation) ? Math.round(cell.elevation / 10) * 10 : null, days } : null;
+  const rowOf = (x) => ({ ...x, topC: fin(x.tmax) ? Math.round((x.tmax - LAPSE * up) * 10) / 10 : null });
+  const days = [0, 1, 2].map((k) => by[addDays(today, k)]).filter(Boolean).map(rowOf);
+  // the last three days one by one (Noah 17.12.2026 «Idee 4»): what fell and blew, oldest first
+  const past = [3, 2, 1].map((k) => by[addDays(today, -k)]).filter(Boolean).map(rowOf);
+  return days.length ? { fresh3: Math.round(fresh3 * 10) / 10, cellM: fin(cell.elevation) ? Math.round(cell.elevation / 10) * 10 : null, days, past } : null;
 }
 
 /**

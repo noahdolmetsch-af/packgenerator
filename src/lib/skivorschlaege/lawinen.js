@@ -43,3 +43,12 @@ export function preCount(plan) {
 
 /** The problems of the plan with their text, in the order of the catalogue. */
 export const problemsOf = (plan) => PROBLEMS.filter((p) => (plan?.problems ?? []).includes(p.id));
+
+/** The eight aspects of the bulletin (the direction a slope faces), as a catalogue for toggleId. */
+export const ASPECTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((id) => ({ id }));
+
+/** The height from the bulletin as a whole number of metres, or null (empty, no number, under 0 or over 5000). */
+export function zoneHeight(value) {
+  const n = Number(String(value ?? '').replace(/[^\d]/g, ''));
+  return String(value ?? '').trim() && Number.isFinite(n) && n > 0 && n <= 5000 ? Math.round(n) : null;
+}
