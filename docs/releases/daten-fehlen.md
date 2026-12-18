@@ -26,4 +26,4 @@ PR · 18.12.2026 · Auftrag: Noah «1-4a» (Thread «Leere App am Handy dringend
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Ich › Daten und Backup: unter «Ist alles in Ordnung?» steht eine Zeile zum dauerhaften Speicher.
 2. Am Handy ohne Auto-Backup-Ordner: Ich › «Wartet auf dich» zeigt «Noch keine Sicherung ausserhalb der App» mit «Ordner wählen».
-3. Nur auf einer Kopie: Website-Daten der Testseite löschen, aber nicht den Browserspeicher der Marke (siehe Test): das Startfenster sagt «Deine Daten fehlen», «Backup laden» zeigt die Vorschau.
+3. Nur wenn Daten einmal fehlen (nicht absichtlich herbeiführen, ausser auf einer Testkopie `…/packgenerator/?test`): das Startfenster sagt «Deine Daten fehlen auf diesem Gerät»; «Backup laden» zeigt die Vorschau der Datei, ersetzt wird erst nach «Alle Daten ersetzen».
