@@ -1,6 +1,6 @@
 # «Bei dir» und gespeicherte Suchen bei den Tourenvorschlägen
 
-PR (Nummer folgt) · 18.12.2026 · Auftrag: Noah «fortfahren» (Thread «Beste Tourenplanung aller Welten skizzieren», Paket 4)
+PR 2468 · 18.12.2026 · Auftrag: Noah «fortfahren» (Thread «Beste Tourenplanung aller Welten skizzieren», Paket 4)
 
 ## Was ist neu
 - **«Bei dir»:** unter dem Namen jeder Tour steht klein, wo sie bei dir steht: **Idee** (auf der Merkliste oder eine Tour ohne Datum), **Geplant** (eine Tour mit Datum) oder **Gefahren** (eine Tour, die nach der einen Regel von `tripstate.js` abgeschlossen oder bewertet ist). Die höchste Stufe gewinnt. Bei den Filtern steht dazu die Gruppe «Bei dir»: Egal, Noch offen, Idee, Geplant, Gefahren, je mit der Zahl der Touren; eine Stufe ohne Touren zeigt sich nicht. Auf der Tour steht dasselbe im Untertitel.
