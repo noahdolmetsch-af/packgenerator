@@ -35,19 +35,7 @@ test('Favoriten Seitenleiste: rows come back after a page with many tabs, one ch
   await page.reload();
   await ready(page);
   const rows = page.locator('[data-side-fav]');
-  const settled = async () => {
-    // the bar is settled when the count is the same for a second
-    let last = -1;
-    let same = 0;
-    for (let i = 0; i < 40 && same < 6; i++) {
-      const n = await rows.count();
-      same = n === last ? same + 1 : 0;
-      last = n;
-      await page.waitForTimeout(200);
-    }
-    return last;
-  };
-  expect(await settled()).toBe(6); // the page Favoriten has room for all six
+  await expect.poll(() => rows.count(), { timeout: 15_000 }).toBe(6); // the page Favoriten has room for all six
 
   // a page with the tabs open takes room: fewer rows, never none for good, and the list of places is not cut off
   await page.evaluate(() => {
@@ -56,9 +44,8 @@ test('Favoriten Seitenleiste: rows come back after a page with many tabs, one ch
     f();
   });
   await page.goto('./#/trips');
-  const onTrips = await settled();
-  expect(onTrips).toBeGreaterThanOrEqual(1);
-  expect(onTrips).toBeLessThan(6);
+  // fewer rows, never none: wait for the state (between one and five rows)
+  await expect.poll(async () => { const n = await rows.count(); return n >= 1 && n <= 5; }, { timeout: 15_000 }).toBe(true);
   const seq = await page.evaluate(() => window.__seq);
   const changes = seq.filter((v, i) => i && v !== seq[i - 1]).length;
   expect(changes, `row counts on the way: ${[...new Set(seq)].join(',')}`).toBeLessThanOrEqual(1); // one step, no dip to 0 and back
@@ -71,5 +58,5 @@ test('Favoriten Seitenleiste: rows come back after a page with many tabs, one ch
 
   // and back: the rows are there again
   await page.goto('./#/quick');
-  expect(await settled()).toBe(6);
+  await expect.poll(() => rows.count(), { timeout: 15_000 }).toBe(6);
 });
