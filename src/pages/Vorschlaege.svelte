@@ -67,6 +67,9 @@
   import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, savedTours, byWindow, windowOf, withToggled, withGroup, withRenamed, withoutCollection, withNote, groupsOf, notesOf, collectionsOf, idsIn } from '../lib/vorschlaege/merkliste.js';
   import Sammlungen from '../lib/vorschlaege/Sammlungen.svelte';
+  import Suchen from '../lib/vorschlaege/Suchen.svelte';
+  import { SUCHEN_KEY, searchesOf, activeSearch } from '../lib/vorschlaege/suchen.js';
+  import { STAND_MODES, STAND_NAME, standFn, standOk, standMode, standCounts } from '../lib/vorschlaege/stand.js';
   import SammlungWahl from '../lib/vorschlaege/SammlungWahl.svelte';
   import Notiz from '../lib/vorschlaege/Notiz.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
@@ -140,24 +143,28 @@
   });
 
   // ---- filters (kept on this device)
+  // the filters of an object (the kept ones, or a saved search): a field that is not valid is dropped, a missing one gets its start value
+  const normalise = (f) => {
+    return {
+      regions: Array.isArray(f?.regions) ? f.regions.filter((k) => REGIONS.some((r) => r.key === k)) : [],
+      conds: Array.isArray(f?.conds) ? f.conds.filter((l) => LEVELS.includes(l)) : [...COND_STD],
+      techs: Array.isArray(f?.techs) ? f.techs.filter((l) => LEVELS.includes(l)) : [...TECH_STD],
+      maxHours: HOURS.includes(f?.maxHours) ? f.maxHours : null,
+      arts: Array.isArray(f?.arts) ? f.arts.filter((k) => ARTS.includes(k)) : [],
+      maxAway: AWAYS.includes(f?.maxAway) ? f.maxAway : null,
+      maxTravel: TRAVELS.includes(f?.maxTravel) ? f.maxTravel : null,
+      mode: MODES.includes(f?.mode) ? f.mode : 'pt',
+      wday: CHOICES.includes(f?.wday) ? f.wday : null,
+      neu: NEU_MODES.includes(f?.neu) ? f.neu : null,
+      stand: standMode(f?.stand),
+      mass: massOf(f?.mass),
+    };
+  };
   const read = () => {
     try {
-      const f = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null');
-      return {
-        regions: Array.isArray(f?.regions) ? f.regions.filter((k) => REGIONS.some((r) => r.key === k)) : [],
-        conds: Array.isArray(f?.conds) ? f.conds.filter((l) => LEVELS.includes(l)) : [...COND_STD],
-        techs: Array.isArray(f?.techs) ? f.techs.filter((l) => LEVELS.includes(l)) : [...TECH_STD],
-        maxHours: HOURS.includes(f?.maxHours) ? f.maxHours : null,
-        arts: Array.isArray(f?.arts) ? f.arts.filter((k) => ARTS.includes(k)) : [],
-        maxAway: AWAYS.includes(f?.maxAway) ? f.maxAway : null,
-        maxTravel: TRAVELS.includes(f?.maxTravel) ? f.maxTravel : null,
-        mode: MODES.includes(f?.mode) ? f.mode : 'pt',
-        wday: CHOICES.includes(f?.wday) ? f.wday : null,
-        neu: NEU_MODES.includes(f?.neu) ? f.neu : null,
-        mass: massOf(f?.mass),
-      };
+      return normalise(JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'));
     } catch {
-      return { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null, mass: {} };
+      return { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null, stand: null, mass: {} };
     }
   };
   let flt = $state(read());
@@ -174,7 +181,13 @@
     flt[key] = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
   };
   const resetFilters = () => {
-    flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null, mass: {} };
+    flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null, stand: null, mass: {} };
+    doableDay = null;
+  };
+  // a saved search puts its filters and its order back (read like the kept filters, so an old search never breaks)
+  const applySearch = (s) => {
+    flt = normalise(s.flt);
+    setSort(s.sort);
     doableDay = null;
   };
 
@@ -260,6 +273,9 @@
   const bikesQ = liveQuery(() => db.bikes.toArray().catch(() => []));
   const tripsQ = liveQuery(() => db.trips.toArray().catch(() => []));
   const debriefsQ = liveQuery(() => db.debriefs.toArray().catch(() => []));
+  // «Bei dir» (Noah «fortfahren» 18.12.2026): idea, planned or ridden, from the trips, the debriefs and the kept list (nothing is stored)
+  const suchenQ = liveQuery(async () => (await db.settings.get(SUCHEN_KEY))?.value ?? null); // «Saved searches»
+  const putSuchen = (value) => db.settings.put({ key: SUCHEN_KEY, value });
   // «Your taste» (Noah 12.12.2026 «1a»): what pleased you in the debrief of earlier tours; null while too few tours say it
   const taste = $derived(tours ? tasteOf({ debriefs: $debriefsQ ?? [], trips: $tripsQ ?? [], tours }) : null);
   const tasteText = (m) => {
@@ -339,12 +355,21 @@
   const okBase = $derived(neuFn ? (x) => (!wxFn || wxFn(x)) && neuFn(x) : wxFn);
   // «More filters» (size, climbs, ground): one more test next to the others
   const massTest = $derived(massFn(flt.mass));
-  const okFn = $derived(massTest ? (x) => (!okBase || okBase(x)) && massTest(x) : okBase);
+  const okMass = $derived(massTest ? (x) => (!okBase || okBase(x)) && massTest(x) : okBase);
+  const okFn = $derived(standTest ? (x) => (!okMass || okMass(x)) && standTest(x) : okMass);
   const pace = $derived(paceOf($paceQ));
   const home = $derived($homeQ?.lat != null ? $homeQ : null);
   const hidden = $derived(Array.isArray($hideQ?.hidden) ? $hideQ.hidden : []);
   const saved = $derived(savedOf($saveQ));
   const isSaved = (tour) => saved.includes(tour.id);
+  const standOf = $derived(standFn({ trips: $tripsQ ?? [], debriefs: $debriefsQ ?? [], kept: saved, today }));
+  const standTest = $derived(flt.stand ? (x) => standOk(flt.stand, standOf(x)) : null);
+  const standCount = $derived(tours ? standCounts(tours, standOf) : { none: 0, idea: 0, planned: 0, ridden: 0 });
+  /** «Ridden · Planned · Idea» of a tour as a word, or '' (an idea that is only the star on the kept list says it with the star) */
+  const standText = (tour) => {
+    const st = standOf(tour);
+    return st && !(st === 'idea' && isSaved(tour)) ? t(STAND_NAME[st]) : '';
+  };
   // every write keeps the fields it does not touch (collections and notes live in the same row)
   const putSave = (value) => db.settings.put({ key: SAVE_KEY, value });
   const toggleSave = (tour) => putSave(withToggled($saveQ, tour.id));
@@ -688,7 +713,7 @@
     if (!phone.matches && fopen) closeFilters();
   });
   const filtersChanged = $derived(
-    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || doableDay !== null || massCount(flt.mass) > 0,
+    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || flt.stand !== null || doableDay !== null || massCount(flt.mass) > 0,
   );
   const filterLine = $derived.by(() => {
     const parts = [flt.regions.length ? flt.regions.map((k) => k.toUpperCase()).join(', ') : t('All cantons|vs')];
@@ -702,6 +727,7 @@
     if (doableDay) parts.push(t(DOABLE[doableDay][0]));
     if (flt.wday) parts.push(t(WX_DAY[flt.wday]));
     if (flt.neu) parts.push(t(NEU_NAME[flt.neu]));
+    if (flt.stand) parts.push(t(STAND_NAME[flt.stand]));
     for (const n of massNames(flt.mass)) parts.push(t(n));
     return parts.join(' · ');
   });
@@ -726,7 +752,7 @@
   {#if skiMode}
     {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
-    <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={kindLine(open)} />
+    <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={[kindLine(open), standText(open)].filter(Boolean).join(' · ')} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
     <div class="map" data-vs-map>
       {#await import('../lib/spur/TourMap.svelte') then m}<m.default lines={[{ id: open.id, pts: open.line, n: 1, src: 'gpx' }]} marker={mark} height={420} strong onmap={onMapTap} light={lit} {focus} old={oldRuns} spots={mapSpots} label={t('Map of «{name}»: drag to move, pinch or wheel to zoom', { name: open.title })} />{:catch}{/await}
@@ -941,6 +967,7 @@
           <p class="only" data-vs-only-hard><span>{t('Only hard tours')}</span><button type="button" class="btn btn-link" data-vs-only-hard-off onclick={() => (flt.conds = [...LEVELS])}>{t('Show all fitness levels')}</button></p>
         {/if}
       {/if}
+      <Suchen value={$suchenQ} current={() => ({ flt: $state.snapshot(flt), sort: sortKey })} active={activeSearch($suchenQ, flt, sortKey, normalise)} onapply={applySearch} onput={putSuchen} />
       <div class="grp" role="group" aria-label={t('Region|tour')}>
         <span class="gl">{t('Region|tour')}</span>
         {#each REGIONS.filter((r) => regionCount[r.key]) as r (r.key)}
@@ -980,6 +1007,13 @@
         <button type="button" class="chip" aria-pressed={flt.wday === null} data-vs-wday="any" onclick={() => (flt.wday = null)}>{t('Any|tour')}</button>
         {#each CHOICES as c (c)}
           <button type="button" class="chip" aria-pressed={flt.wday === c} data-vs-wday={c} onclick={() => (flt.wday = c)}>{t(WX_DAY[c])}</button>
+        {/each}
+      </div>
+      <div class="grp" role="group" aria-label={t('With you|tour')} data-vs-stand-group>
+        <span class="gl">{t('With you|tour')}<Help label={t('With you|tour')} text={t('Idea: on your kept list or a trip without a date. Planned: a trip with a date. Ridden: a trip that is completed. The app reads your trips, nothing more.')} /></span>
+        <button type="button" class="chip" aria-pressed={flt.stand === null} data-vs-stand-any onclick={() => (flt.stand = null)}>{t('Any|tour')}</button>
+        {#each STAND_MODES as m (m)}
+          {#if standCount[m] || flt.stand === m}<button type="button" class="chip" aria-pressed={flt.stand === m} data-vs-stand-mode={m} onclick={() => (flt.stand = m)}>{t(STAND_NAME[m])} ({standCount[m]})</button>{/if}
         {/each}
       </div>
       <div class="grp" role="group" aria-label={t('New ground')} data-vs-neu-group>
@@ -1166,7 +1200,7 @@
   {@const todayOk = doableDay ? doableFn(tour) : level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
   <li class="tc card" class:grey data-vs-tour={tour.id}>
     <a class="tl" href={`#/trips/vorschlaege/${tour.id}`}>
-      <span class="th"><b>{tour.title}</b><small>{kindLine(tour)}</small></span>
+      <span class="th"><b>{tour.title}</b><small>{kindLine(tour)}{#if standText(tour)}<em class="stand" data-vs-stand={standOf(tour)}>{' · '}{standText(tour)}</em>{/if}</small></span>
       <span class="nums num"><span><Clock size={14} aria-hidden="true" />{hoursText(hoursOf(tour, pace))}</span><span>{num(tour.km)} km</span><span>+{num(tour.up)} m</span></span>
       {@render levels(tour)}
       {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp">{t(ART_NAME[k])}</span>{/each}</span>{/if}
@@ -1209,6 +1243,7 @@
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
   .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--ink-2); font-weight: 600; }
   .vs-sortsel { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
+  .stand { font-style: normal; font-weight: 600; color: var(--accent-ink); }
   .cols { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
   .fcol { position: sticky; top: var(--sp-3); max-height: calc(100vh - 2 * var(--sp-3)); overflow-y: auto; overflow-wrap: break-word; }
   .rcol { min-width: 0; }

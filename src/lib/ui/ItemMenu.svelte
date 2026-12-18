@@ -11,13 +11,14 @@
    * verbs    { rename, replace, copy, move, hide, remove }: a function or { run, explain }; leave out what does not fit
    * button   false: no «…» button (a quiet chip); the long press and the right click still open the list
    * title    the head line of the list (default: the name)
+   * sheet    always as a sheet, also on a computer: for a chip inside a column that scrolls or clips (the list under the button would be cut off there)
    */
   import MoreActions from './MoreActions.svelte';
   import { longPress } from './longpress.js';
   import { itemActions } from './itemverbs.js';
   import { t } from '../i18n.svelte.js';
 
-  let { name = '', verbs = {}, button = true, small = true, title = '', children } = $props();
+  let { name = '', verbs = {}, button = true, small = true, title = '', sheet = false, children } = $props();
   let menu = $state();
   const actions = $derived(itemActions(verbs));
 </script>
@@ -25,7 +26,7 @@
 {#if actions.length}
   <span class="im" data-item-menu use:longPress={() => menu?.show()}>
     {@render children?.()}
-    <MoreActions bind:this={menu} {small} quiet={!button} title={title || name} label={t('More for {name}', { name })} {actions} />
+    <MoreActions bind:this={menu} {small} {sheet} quiet={!button} title={title || name} label={t('More for {name}', { name })} {actions} />
   </span>
 {:else}
   {@render children?.()}
