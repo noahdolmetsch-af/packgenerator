@@ -6,8 +6,8 @@
    * Props: trip, plan (trip.ski.plan), part.
    */
   import { Check, ExternalLink } from '@lucide/svelte';
-  import { setPlan } from './skidb.js';
-  import { PROBLEMS, PRE_CHECKS, SOURCE, toggleId, preCount, problemsOf } from '../skivorschlaege/lawinen.js';
+  import { togglePlanList } from './planlists.js';
+  import { PROBLEMS, PRE_CHECKS, SOURCE, preCount, problemsOf } from '../skivorschlaege/lawinen.js';
   import { lawinenLinks } from '../skivorschlaege/lawinenlinks.js';
   import { t, locale } from '../i18n.svelte.js';
 
@@ -15,7 +15,7 @@
   const picked = $derived(problemsOf(plan));
   const count = $derived(preCount(plan));
   const bulletin = $derived(lawinenLinks(locale()).find((l) => l.key === 'bulletin'));
-  const flip = (field, id, all) => setPlan(trip.id, { [field]: toggleId(plan[field], id, all) });
+  const flip = (field, id, all) => togglePlanList(trip.id, field, id, all);
 </script>
 
 {#if part === 'problems'}
