@@ -4,7 +4,7 @@ export default {
   lead: 'Auswerten › Woche now shows when you ticked what, how much you do per day and week, what stands out and what movement does for your resting pulse and sleep.',
   points: [
     { text: 'One switch for the tick history, the day total and the week volume (10 days, 30 days, 3 months, year)', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-zeitraum]' }] } },
-    { text: '«What stands out» lists a series, a gap or what you often tick together, each with its reason; on Today one quiet line shows the most useful one', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-hinweise]' }] } },
+    { text: '«What stands out» lists a series, a gap or what you often tick together, each with its reason; on Today one quiet line shows the most useful one', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-hinweise]' }], where: 'Auswerten › Woche, «What stands out»: shows once the week has ticks.' } },
     { text: 'Active zone minutes per week against your resting pulse, HRV or sleep; where Garmin and Fitbit both recorded a session, the two pulses stand side by side', where: 'Only with sessions that both recorded', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-gesundheit]' }], where: 'Auswerten › Verlauf, under the lines of HRV, resting pulse and sleep: the card «What movement does for you».' } },
   ],
   small: [
@@ -19,6 +19,7 @@ export default {
   ],
   since: [],
   de: {
+    'Auswerten › Woche, «What stands out»: shows once the week has ticks.': 'Auswerten › Woche, «Was auffällt»: erscheint, sobald die Woche Haken hat.',
     'Your ticks and your health at one place': 'Deine Haken und deine Gesundheit an einem Ort',
     'Auswerten › Woche now shows when you ticked what, how much you do per day and week, what stands out and what movement does for your resting pulse and sleep.': 'Auswerten › Woche zeigt jetzt, wann du was abgehakt hast, wie viel du pro Tag und Woche machst, was auffällt und was Bewegung mit deinem Ruhepuls und Schlaf macht.',
     'One switch for the tick history, the day total and the week volume (10 days, 30 days, 3 months, year)': 'Ein Schalter für Haken-Verlauf, Tagestotal und Wochenpensum (10 Tage, 30 Tage, 3 Monate, Jahr)',

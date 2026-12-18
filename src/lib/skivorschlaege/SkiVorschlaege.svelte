@@ -29,6 +29,7 @@
   import KartenVorschau from './KartenVorschau.svelte';
   import AnstiegProfil from './AnstiegProfil.svelte';
   import SkiSteil from './SkiSteil.svelte';
+  import SkiTempoSteil from './SkiTempoSteil.svelte'; // your time with the steepness of the route
   import LinkRow from '../ui/LinkRow.svelte';
   import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
@@ -353,6 +354,7 @@
     <ul class="tl">
       <li><span>{t('Ascent after the SAC guide (a guide value)')}</span><b>{t('about {t}', { t: hText(r.min) })}</b></li>
       {#if pace}<li data-sv-pace><span>{t('At your pace, moving, up and down')}</span><b>{t('about {t}', { t: hText(myMinOf(r, pace)) })}</b></li>{/if}
+      {#if pace && r.line?.length > 1}<SkiTempoSteil {r} {trips} {hText} />{/if}
       {#if sn}<li><span>{t('Sunrise')} · {dayText(sn.day)}</span><b>{sn.rise}</b></li><li><span>{t('Sunset')} · {dayText(sn.day)}</span><b>{sn.set}</b></li>{/if}
     </ul>
     {#if pace}<p class="age">{t('From your last {n} ski tours, up and down. The SAC figure is for the ascent only.', { n: pace.n })}</p>{/if}

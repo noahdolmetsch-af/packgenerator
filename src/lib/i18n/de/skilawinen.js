@@ -76,4 +76,6 @@ export default {
   'White Risk: conditions': 'White Risk: Lage',
   'White Risk: new snow': 'White Risk: Neuschnee',
   'White Risk: tours': 'White Risk: Touren',
+  'At your pace, with the steepness of this route': 'Bei deinem Tempo, mit der Steilheit dieser Route',
+  'Per 100 m of climb about {here} min on this route, {a} min on flat ground. From your last {n} ski tours.': 'Pro 100 m Anstieg etwa {here} Min. auf dieser Route, {a} Min. auf flachem Gelände. Aus deinen letzten {n} Skitouren.',
 };

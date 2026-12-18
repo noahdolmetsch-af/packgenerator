@@ -8,7 +8,7 @@ export default {
     { text: 'Today: the tiles stand in areas with a heading', go: { href: '#/', steps: [{ sel: '[data-home-sec]' }] } },
     { text: '«New», «Tried it yet?» and the tip side by side under «Discover»', go: { href: '#/', steps: [{ sel: '[data-home-sec="discover"]' }], where: 'Shows on Today under «Discover» while an update is new or a tip waits.' } },
   ],
-  small: [{ box: 'nicer', text: 'Customise the start page: switch the areas off if you like', go: { href: '#/', steps: [{ sel: '[data-intro="custom"]' }, { sel: '[data-wall-sections]' }] } }],
+  small: [{ box: 'nicer', text: 'Customise the start page: switch the areas off if you like', go: { href: '#/', steps: [{ sel: '[data-intro="custom"]' }, { sel: '[data-home-areas]' }] } }],
   test: [
     'Open Today: the headings Now, Your body, Your week, On the road and bikes, Open quickly.',
     'Customise the start page: the switch «Show the tiles in areas» turns the headings off and on.',

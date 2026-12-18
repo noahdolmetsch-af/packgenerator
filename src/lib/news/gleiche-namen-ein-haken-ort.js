@@ -3,7 +3,7 @@ export default {
   title: 'Two activities with the same name count as one',
   lead: 'The line «Rests longest» and the sentence after a tick no longer treat two activities with the same name (for example two «Gym») as two.',
   points: [
-    { text: 'On Auswerten › Woche, «Rests longest» now counts a tick on any of the activities with the same name', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }] } },
+    { text: 'On Auswerten › Woche, «Rests longest» now counts a tick on any of the activities with the same name', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }], where: 'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.' } },
   ],
   small: [{ box: 'new', text: 'Nothing is merged or deleted: you can still merge two activities under «Merge?» on Active.' }],
   test: [
@@ -12,6 +12,7 @@ export default {
   ],
   since: [],
   de: {
+    'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.': 'Auswerten › Woche, Karte «Dein Tag und deine Woche»: erscheint, sobald die Woche Haken hat.',
     'Two activities with the same name count as one': 'Zwei Aktivitäten mit demselben Namen zählen als eine',
     'The line «Rests longest» and the sentence after a tick no longer treat two activities with the same name (for example two «Gym») as two.': 'Die Zeile «Ruht am längsten» und der Satz nach dem Haken behandeln zwei Aktivitäten mit demselben Namen (zum Beispiel zweimal «Gym») nicht mehr als zwei.',
     'On Auswerten › Woche, «Rests longest» now counts a tick on any of the activities with the same name': 'In Auswerten › Woche zählt «Ruht am längsten» jetzt einen Haken auf einer der Aktivitäten mit demselben Namen',

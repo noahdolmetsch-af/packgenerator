@@ -35,6 +35,6 @@ for (const [label, w, h] of [['handy', 390, 844], ['laptop', 1440, 800]]) {
       return t.left >= ul.left - 1 && t.right <= ul.right + 1;
     });
     expect(fits).toBe(true);
-    await expect(chip.locator('.words')).toHaveAttribute('title', /Sehr langer Velo Name/);
+    await expect(chip).toHaveAttribute('title', /Sehr langer Velo Name/);
   });
 }

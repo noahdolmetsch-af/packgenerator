@@ -23,11 +23,13 @@
     {#each chips as c (c.key)}
       {@const Icon = ICON[c.kind]}
       {@const href = hrefOf(c)}
+      {@const label = c.raw ? c.text : t(c.text)}
       <li>
+        <!-- a long bike name ends in «…» (22ch): the title keeps the whole row text, with the number that is due, for the mouse and the screen reader -->
         {#if href}
-          <a class="chip" {href} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words" title={c.raw ? c.text : undefined}><span class="tx">{c.head ?? (c.raw ? c.text : t(c.text))}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></a>
+          <a class="chip" {href} title={label} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words"><span class="tx">{c.head ?? label}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></a>
         {:else}
-          <button type="button" class="chip" onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words" title={c.raw ? c.text : undefined}><span class="tx">{c.head ?? (c.raw ? c.text : t(c.text))}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></button>
+          <button type="button" class="chip" title={label} onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words"><span class="tx">{c.head ?? label}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></button>
         {/if}
       </li>
     {/each}

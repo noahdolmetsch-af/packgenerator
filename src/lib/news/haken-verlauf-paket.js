@@ -4,7 +4,7 @@ export default {
   lead: 'Auswerten › Woche shows every tick as a line with date, time and device, explains each sentence, checks itself once a week, and your watch can count as «Gym» by itself.',
   points: [
     { text: 'The tick history is also a list: every tick with day, time, what was logged and the device (phone, computer, Strava, watch)', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-verlauf]' }] } },
-    { text: 'A tap on a sentence of «Your day and your week» shows the ticks behind the number', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }] } },
+    { text: 'A tap on a sentence of «Your day and your week» shows the ticks behind the number', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }], where: 'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.' } },
     { text: 'Once a week the app checks its numbers against your ticks and tells you where they differ', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-haken-verlauf]' }] } },
   ],
   small: [
@@ -18,6 +18,7 @@ export default {
   ],
   since: [],
   de: {
+    'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.': 'Auswerten › Woche, Karte «Dein Tag und deine Woche»: erscheint, sobald die Woche Haken hat.',
     'Your ticks as a list, and every number explains itself': 'Deine Haken als Liste, und jede Zahl erklärt sich',
     'Auswerten › Woche shows every tick as a line with date, time and device, explains each sentence, checks itself once a week, and your watch can count as «Gym» by itself.': 'Auswerten › Woche zeigt jeden Haken als Zeile mit Datum, Uhrzeit und Gerät, erklärt jeden Satz, prüft sich einmal pro Woche selbst, und deine Uhr kann von selbst als «Gym» zählen.',
     'The tick history is also a list: every tick with day, time, what was logged and the device (phone, computer, Strava, watch)': 'Der Haken-Verlauf ist auch eine Liste: jeder Haken mit Tag, Uhrzeit, was geloggt wurde und Gerät (Handy, Computer, Strava, Uhr)',
