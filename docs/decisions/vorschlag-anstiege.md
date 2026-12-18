@@ -9,3 +9,5 @@ Noah 17.12.2026 22:37, «1a und b 2a 3a 4b ja 5a», Thread «Beste Tourenplanung
 - **5a:** Kataloge für Gravel und Rennvelo (Veloland) nach den Filtern.
 
 Umsetzung Paket 1: `src/lib/vorschlaege/anstiege.js` (Rechnen, nutzt `planClimbs` und `hoursOf`), `Anstiege.svelte`, Karte `vs:anstiege` in `src/pages/Vorschlaege.svelte`.
+
+Umsetzung Paket 3 (18.12.2026): Sammlungen und Notizen in der Einstellung `tourmerkliste` (neue Felder `groups`, `notes`; `src/lib/vorschlaege/merkliste.js`, `Sammlungen.svelte`, `SammlungWahl.svelte`, `Notiz.svelte`). «Stand» und gespeicherte Suchen folgen als eigenes Paket.
