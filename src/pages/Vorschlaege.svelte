@@ -42,6 +42,7 @@
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Anstiege from '../lib/vorschlaege/Anstiege.svelte';
+  import { MASS, massOf, withStep, massCount, massFn, massCounts, massNames } from '../lib/vorschlaege/mass.js';
   import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
@@ -149,9 +150,10 @@
         mode: MODES.includes(f?.mode) ? f.mode : 'pt',
         wday: CHOICES.includes(f?.wday) ? f.wday : null,
         neu: NEU_MODES.includes(f?.neu) ? f.neu : null,
+        mass: massOf(f?.mass),
       };
     } catch {
-      return { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null };
+      return { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null, mass: {} };
     }
   };
   let flt = $state(read());
@@ -168,7 +170,7 @@
     flt[key] = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
   };
   const resetFilters = () => {
-    flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null };
+    flt = { regions: [], conds: [...COND_STD], techs: [...TECH_STD], maxHours: null, arts: [], maxAway: null, maxTravel: null, mode: 'pt', wday: null, neu: null, mass: {} };
     doableDay = null;
   };
 
@@ -330,7 +332,10 @@
   const doableFn = (x) => doableWins.some((d) => doableToday(x, { level: d.level, win: d.win, pace, home, mode: flt.mode }));
   const todayOkFn = $derived(doableDay ? doableFn : null);
   const wxFn = $derived(flt.wday && wx ? (x) => (!todayOkFn || todayOkFn(x)) && verdictFor(x, wx, flt.wday, today)?.level !== 'bad' : todayOkFn);
-  const okFn = $derived(neuFn ? (x) => (!wxFn || wxFn(x)) && neuFn(x) : wxFn);
+  const okBase = $derived(neuFn ? (x) => (!wxFn || wxFn(x)) && neuFn(x) : wxFn);
+  // «More filters» (size, climbs, ground): one more test next to the others
+  const massTest = $derived(massFn(flt.mass));
+  const okFn = $derived(massTest ? (x) => (!okBase || okBase(x)) && massTest(x) : okBase);
   const pace = $derived(paceOf($paceQ));
   const home = $derived($homeQ?.lat != null ? $homeQ : null);
   const hidden = $derived(Array.isArray($hideQ?.hidden) ? $hideQ.hidden : []);
@@ -481,6 +486,7 @@
   const spotsText = (list) => list.slice(0, 2).map((s) => s.name).join(', ') + (list.length > 2 ? ` +${list.length - 2}` : '');
   const ART_NAME = { trail: 'Single trail|tour', downhill: 'Downhill|tour', gravel: 'Gravel and paths|tour', loop: 'Round trip|tour' };
   const regionCount = $derived(tours ? tours.reduce((a, x) => ({ ...a, [x.region]: (a[x.region] ?? 0) + 1 }), {}) : {});
+  const massN = $derived(tours ? massCounts(tours) : {});
   const artCount = $derived(tours ? Object.fromEntries(ARTS.map((k) => [k, tours.filter((x) => artsOf(x).includes(k)).length])) : {});
   const toneIcon = (r) => (r.tone === 'warn' ? TriangleAlert : Check);
 
@@ -662,7 +668,7 @@
     if (!phone.matches && fopen) closeFilters();
   });
   const filtersChanged = $derived(
-    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || doableDay !== null,
+    flt.regions.length > 0 || !onlyHard || flt.techs.length > 0 || flt.maxHours !== null || flt.arts.length > 0 || flt.maxAway !== null || flt.maxTravel !== null || flt.mode !== 'pt' || flt.wday !== null || flt.neu !== null || doableDay !== null || massCount(flt.mass) > 0,
   );
   const filterLine = $derived.by(() => {
     const parts = [flt.regions.length ? flt.regions.map((k) => k.toUpperCase()).join(', ') : t('All cantons|vs')];
@@ -676,6 +682,7 @@
     if (doableDay) parts.push(t(DOABLE[doableDay][0]));
     if (flt.wday) parts.push(t(WX_DAY[flt.wday]));
     if (flt.neu) parts.push(t(NEU_NAME[flt.neu]));
+    for (const n of massNames(flt.mass)) parts.push(t(n));
     return parts.join(' · ');
   });
   const sourceOf = sourceUrl;
@@ -1003,6 +1010,17 @@
           <button type="button" class="chip" aria-pressed={flt.maxHours === h} data-vs-hours={h} onclick={() => (flt.maxHours = h)}>{t('Up to {h} h', { h })}</button>
         {/each}
       </div>
+      <details class="goalbox" data-vs-mass open={massCount(flt.mass) > 0 || undefined}>
+        <KlappZeile>{massCount(flt.mass) ? t('More filters · {n} chosen', { n: massCount(flt.mass) }) : t('More filters: length, climbs, ground')}</KlappZeile>
+        {#each MASS as g (g.key)}
+          <div class="grp" role="group" aria-label={t(g.name)} data-vs-mass-group={g.key}>
+            <span class="gl">{t(g.name)}</span>
+            {#each g.steps.filter((x) => massN[`${g.key}.${x.key}`] || flt.mass[g.key] === x.key) as x (x.key)}
+              <button type="button" class="chip" aria-pressed={flt.mass[g.key] === x.key} data-vs-mass={`${g.key}.${x.key}`} onclick={() => (flt.mass = withStep(flt.mass, g.key, x.key))}>{t(x.name)}</button>
+            {/each}
+          </div>
+        {/each}
+      </details>
     </section>
     {/snippet}
 
