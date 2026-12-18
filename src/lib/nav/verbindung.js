@@ -7,7 +7,12 @@
 import { weiterOf } from './weiter.js';
 import { placeKeyOf } from './wege.js';
 
-export const verbindungOf = (hash = '') => (placeKeyOf(hash) === 'trips' ? weiterOf(hash) : []);
+/**
+ * The page itself is never named («Hängt zusammen mit: Tourenvorschläge» on the tour suggestions, Noah 17.12.2026): the sport addresses
+ * #/trips/vorschlaege/ski and /mtb are the suggestions page too.
+ */
+const ownOf = (hash = '') => String(hash).split('?')[0].replace(/\/$/, '').replace(/^(#\/trips\/vorschlaege)\/(?:ski|mtb)$/, '$1');
+export const verbindungOf = (hash = '') => (placeKeyOf(hash) === 'trips' ? weiterOf(hash).filter((r) => r.href !== ownOf(hash)) : []);
 
 /**
  * «Nichts doppelt» (Test «Gesamt-Navigation» 09.12.2026): a link that already stands in the path of the same line is not named again in

@@ -10,6 +10,7 @@ import { distKm } from './route.js';
 import { decodePolyline } from './spur/polyline.js';
 import { passHitsOnLine } from './paesse/katalog.js';
 import { hitLevel } from './passregel.js';
+import { recParts } from './spur/spur.js';
 import { sportOfType, isVelo, MIN_RISE, NEAR_KM } from './gipfelbuch.js';
 
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -156,7 +157,7 @@ export function catalogSuggestions(book, catalog, { acts = [], rides = [] } = {}
       .slice(0, MAX_PER_RIDE);
     for (const h of found) {
       const place = placeFor(book, h.it, NEAR_KM);
-      if (place && book.visits.some((v) => v.ref === ref && v.placeId === place.id)) continue;
+      if (place && book.visits.some((v) => v.placeId === place.id && (v.ref === ref || v.day === day))) continue; // same place, same day: already in the book, from whichever source
       if (gone.has(hitRef(ref, h.key))) continue;
       out.push({ ref, day, sport, title, ele: h.it.m, rise: null, lat: h.it.lat, lon: h.it.lon, hm, name: h.it.name, match: place?.id ?? null, cat: h.key, level: hitLevel(h.km) ?? 'maybe', km: h.km });
     }
@@ -169,9 +170,52 @@ export function catalogSuggestions(book, catalog, { acts = [], rides = [] } = {}
   }
   for (const r of rides) {
     if (!r.date) continue;
-    hits(r, `ride:${r.id}`, r.date, 'bike', r.name || '', Number.isFinite(r.gainM) ? Math.round(r.gainM) : null);
+    hits(r, r.ref ?? `ride:${r.id}`, r.date, 'bike', r.name || '', Number.isFinite(r.gainM) ? Math.round(r.gainM) : null);
   }
-  return out.sort((x, y) => y.day.localeCompare(x.day) || x.km - y.km);
+  return oneVisitPerDay(out).sort((x, y) => y.day.localeCompare(x.day) || x.km - y.km);
+}
+
+/* ---------- the tours and recordings of the app as a source (Noah 18.12.2026: «Albispass wurde nicht erkannt») ---------- */
+/** Which source tells the most about a day: the Strava activity, the ride from a file, the app's own recording, last the route of the tour. */
+const RANK = { act: 0, ride: 1, rec: 2, trip: 3 };
+const rankOf = (ref) => RANK[String(ref).split(':')[0]] ?? 4;
+
+/** One place on one day is one visit, however many sources (Strava, file, recording, tour) saw it: the best source stays. */
+function oneVisitPerDay(list) {
+  const best = new Map();
+  for (const s of list) {
+    const k = `${s.cat}|${s.day}`;
+    const b = best.get(k);
+    if (!b || rankOf(s.ref) < rankOf(b.ref) || (rankOf(s.ref) === rankOf(b.ref) && s.km < b.km)) best.set(k, s);
+  }
+  return list.filter((s) => best.get(`${s.cat}|${s.day}`) === s);
+}
+
+const okPt = (p) => Array.isArray(p) && Number.isFinite(+p[0]) && Number.isFinite(+p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
+
+/**
+ * The lines the summit book reads besides Strava and the files, like «Neuland» does: the app's own recordings (db.tracks, kind «rec»,
+ * the real way, in parts when the recording paused) and the route of a one-day tour from its start day on (not skipped, not a test
+ * tour). A tour whose way is already known from a file or a recording is left out (the real way wins). Multi-day tours stay out: their
+ * route has no day per place. Each comes as a ride: { id, ref ('rec:<id>' | 'trip:<id>'), date, name, line, gainM }.
+ */
+export function pathSources({ trips = [], recordings = [], rides = [], today = null } = {}) {
+  const out = [];
+  const known = new Set([...rides.map((r) => r?.tripId), ...recordings.filter((x) => x?.kind === 'rec').map((x) => x?.tripId)].filter(Boolean));
+  const names = new Map(trips.map((x) => [x?.id, x?.title ?? '']));
+  for (const x of recordings) {
+    if (x?.kind !== 'rec' || !x.day || (today && x.day > today)) continue;
+    recParts(x).forEach((part, i) => {
+      const line = part.filter(okPt);
+      if (line.length >= 5) out.push({ id: `${x.id}${i ? `#${i}` : ''}`, ref: `rec:${x.id}${i ? `:${i}` : ''}`, date: x.day, name: names.get(x.tripId) ?? '', line, gainM: null });
+    });
+  }
+  for (const tr of trips) {
+    if (!tr?.startDate || tr.skipped || tr.idea || tr.testTrip === true || (today && tr.startDate > today) || Number(tr.days) > 1 || known.has(tr.id)) continue;
+    const line = (Array.isArray(tr.route?.line) ? tr.route.line : []).filter(okPt);
+    if (line.length >= 2) out.push({ id: tr.id, ref: `trip:${tr.id}`, date: tr.startDate, name: tr.title ?? '', line, gainM: Number.isFinite(tr.route?.gainM) ? tr.route.gainM : null });
+  }
+  return out;
 }
 
 /**

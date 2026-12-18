@@ -314,6 +314,8 @@ export function visitFacts(visit, place, { acts = [], rides = [] } = {}) {
     };
   }
   if (kind === 'ride') return { ...base, source: 'gpx', title: rides.find((r) => String(r.id) === id)?.name ?? '' };
+  // the app's own recording or the route of a tour (gipfelkatalog.js pathSources): they come along as rides with their own ref
+  if (kind === 'rec' || kind === 'trip') return { ...base, source: kind, title: rides.find((r) => r.ref === visit.ref)?.name ?? '' };
   return base;
 }
 

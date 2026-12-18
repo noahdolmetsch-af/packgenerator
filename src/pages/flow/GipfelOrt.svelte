@@ -18,13 +18,14 @@
   import { shrinkImage } from '../../lib/photo.js';
   import { fetchTourWeather } from '../../lib/touren/tourwx.js';
   import { localDay } from '../../lib/localday.js';
+  import { pathSources } from '../../lib/gipfelkatalog.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
   let { id = '' } = $props();
   const today = localDay();
   const q = liveQuery(async () => {
-    const [row, fo, acts, rides, flowActs] = await Promise.all([db.settings.get(GB_KEY), db.settings.get(FOTO_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray()]);
-    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), acts, rides, others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
+    const [row, fo, acts, rides, flowActs, trips, recordings] = await Promise.all([db.settings.get(GB_KEY), db.settings.get(FOTO_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : []]);
+    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), acts, rides: [...rides, ...pathSources({ trips, recordings, rides, today: localDay() })], others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
   });
   const data = $derived($q);
   const book = $derived(data?.book ?? bookOf(null));
@@ -62,7 +63,7 @@
   const dayShort = (day) => (day ? new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', year: '2-digit', timeZone: 'UTC' }) : '–');
   const sportName = (p) => (p.sport === 'other' && p.label ? p.label : t(sportOf(p.sport).name));
   const starText = (s) => (s.kind === 'pass2000' ? t('First pass over 2000 m') : s.kind === 'passes' ? t('{n} passes by bike', { n: s.n }) : s.kind === 'top' ? t('Highest point {year}', { year: s.year }) : t('5 new places in {year}', { year: s.year }));
-  const where = (f) => (f.source === 'strava' ? t('Strava ride') : f.source === 'gpx' ? t('Ride from a file') : t('Entered by hand'));
+  const where = (f) => (f.source === 'strava' ? t('Strava ride') : f.source === 'gpx' ? t('Ride from a file') : f.source === 'rec' ? t('Recording of the app') : f.source === 'trip' ? t('Route of your tour') : t('Entered by hand'));
   const temp = (v, f) => {
     const lo = f.tmin ?? v.wx?.tmin;
     const hi = f.tmax ?? v.wx?.tmax;

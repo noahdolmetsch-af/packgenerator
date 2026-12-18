@@ -138,3 +138,51 @@ describe('the name of a top without a name (Noah 08.12.2026 «gipfelbuch jetzt»
     expect(K.nearName({ lat: null, lon: null }, c)).toBe('');
   });
 });
+
+// Noah 18.12.2026 «Albispass wurde nicht erkannt»: the summit book also reads the tours and the app's own recordings
+describe('tours and recordings as a source', () => {
+  const line = [[46.45, 8.35], [46.5, 8.4], [46.55, 8.45]];
+  const trip = { id: 'trip-1', title: 'Testrunde', startDate: '2026-07-10', days: 1, route: { line, gainM: 900 } };
+  // a recording keeps many points: the line of the test, five times as dense
+  const dense = [[46.45, 8.35], [46.475, 8.375], [46.5, 8.4], [46.525, 8.425], [46.55, 8.45]];
+  const rec = { id: 'rec-1', kind: 'rec', tripId: null, day: '2026-07-10', pts: dense.map((p, i) => [p[0], p[1], i * 10]) };
+  const today = '2026-12-18';
+  const act = { id: 'a1', type: 'Ride', day: '2026-07-10', name: 'Passfahrt', hm: 1400, line };
+  const found = (b, sources, acts = []) => K.catalogSuggestions(b, cat(), { acts, rides: sources });
+
+  it('reads the route of a one-day tour from its day on, as a ride with its own ref', () => {
+    const src = K.pathSources({ trips: [trip], today });
+    expect(src).toHaveLength(1);
+    expect(src[0]).toMatchObject({ ref: 'trip:trip-1', date: '2026-07-10', name: 'Testrunde', gainM: 900 });
+    const s = found(emptyBook(), src);
+    expect(s).toHaveLength(1);
+    expect(s[0]).toMatchObject({ ref: 'trip:trip-1', name: 'Testpass', level: 'sure', day: '2026-07-10' });
+  });
+  it('leaves out skipped, test, idea, future and multi-day tours and tours without a route', () => {
+    const odd = [{ skipped: true }, { testTrip: true }, { idea: true }, { startDate: '2027-01-01' }, { days: 3 }, { route: null }, { route: { line: [[46.5, 8.4]] } }];
+    expect(K.pathSources({ trips: odd.map((o, i) => ({ ...trip, id: `t${i}`, ...o })), today })).toEqual([]);
+  });
+  it('reads the own recordings, in parts when the recording paused', () => {
+    const paused = { ...rec, id: 'rec-2', pts: [...dense, ...dense].map((p, i) => [p[0], p[1], i < 5 ? i * 10 : 9999 + i * 10]) };
+    const src = K.pathSources({ recordings: [rec, paused], today });
+    expect(src.map((x) => x.ref)).toEqual(['rec:rec-1', 'rec:rec-2', 'rec:rec-2:1']);
+    expect(found(emptyBook(), src.slice(0, 1))[0]).toMatchObject({ ref: 'rec:rec-1', name: 'Testpass' });
+  });
+  it('lets the real way win: a tour with a recording or a file is not read twice', () => {
+    expect(K.pathSources({ trips: [trip], recordings: [{ ...rec, tripId: 'trip-1' }], today }).map((x) => x.ref)).toEqual(['rec:rec-1']);
+    expect(K.pathSources({ trips: [trip], rides: [{ id: 'r1', tripId: 'trip-1' }], today })).toEqual([]);
+  });
+  it('shows one visit per place and day: the Strava activity beats the recording beats the tour', () => {
+    const src = K.pathSources({ trips: [trip], recordings: [rec], today });
+    const both = found(emptyBook(), [...src, { id: 'x', ref: 'ride:x', date: '2026-07-10', line, name: 'Datei' }], [{ ...act, day: '2026-07-10' }]);
+    expect(both.map((x) => x.ref)).toEqual(['act:a1']);
+    expect(found(emptyBook(), src).map((x) => x.ref)).toEqual(['rec:rec-1']);
+    expect(found(emptyBook(), K.pathSources({ trips: [trip], today })).map((x) => x.ref)).toEqual(['trip:trip-1']);
+  });
+  it('does not suggest a place again that the book already has for that day', () => {
+    const b = addPlace(emptyBook(), { name: 'Testpass', sport: 'bike', lat: 46.5, lon: 8.4 }, { day: '2026-07-10', ref: 'act:a1' });
+    expect(found(b, K.pathSources({ trips: [trip], today }))).toEqual([]);
+    const other = { ...trip, id: 'trip-2', startDate: '2026-08-01' };
+    expect(found(b, K.pathSources({ trips: [other], today })).map((x) => x.ref)).toEqual(['trip:trip-2']);
+  });
+});
