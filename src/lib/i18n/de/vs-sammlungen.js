@@ -1,0 +1,26 @@
+// «Sammlungen» und Notiz bei der Merkliste der Tourenvorschläge (Noah «1a und b» 17.12.2026, «3a»)
+// Schon anderswo übersetzt (nicht doppelt): 'Rename collection', 'Your note', 'Delete collection «{name}»?', 'Save', 'Cancel', 'Close'.
+export default {
+  'Collections': 'Sammlungen',
+  'Collection': 'Sammlung',
+  'All kept': 'Alle gemerkten',
+  'No collection': 'Ohne Sammlung',
+  'Delete collection': 'Sammlung löschen',
+  'The kept tours stay in it.': 'Die gemerkten Touren bleiben darin.',
+  'This collection exists already.': 'Diese Sammlung gibt es schon.',
+  '{n} kept tour': '{n} gemerkte Tour',
+  '{n} kept tours': '{n} gemerkte Touren',
+  'The tours stay on your kept list. No tour is deleted.': 'Die Touren bleiben auf deiner Merkliste. Keine Tour wird gelöscht.',
+  'Collection renamed to «{name}».': 'Sammlung umbenannt in «{name}».',
+  'Collection «{name}» deleted.': 'Sammlung «{name}» gelöscht.',
+  'Collection: {name}': 'Sammlung: {name}',
+  'Put in a collection': 'In eine Sammlung legen',
+  'Put «{name}» in a collection': '«{name}» in eine Sammlung legen',
+  'Which collection?': 'Welche Sammlung?',
+  'New collection …': 'Neue Sammlung …',
+  'Name of the collection': 'Name der Sammlung',
+  'Put in «{name}».': 'In «{name}» gelegt.',
+  'Taken out of its collection.': 'Aus der Sammlung genommen.',
+  'Note saved.': 'Notiz gespeichert.',
+  'For example: only when the snow is gone, with Marc': 'Zum Beispiel: erst wenn der Schnee weg ist, mit Marc',
+};

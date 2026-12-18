@@ -347,11 +347,11 @@ export function wearRows(bike, { km = null, gainM = null } = {}) {
 /* ---------- Packliste, wie gepackt (U5) ---------- */
 
 /**
- * The packed list as it was: [{ slot, name, items: [{ id, name, nameDe, g, qty }], g, n }] in the order of the
+ * The packed list as it was: [{ slot, name, items: [{ id, name, nameDe, g, qty, photo? }], g, n }] in the order of the
  * trip; g null when nothing in the bag is weighed. snap: the list kept on the saved debrief (debrief.packed),
  * taken as it is; else it is built from the trip and the gear now.
  */
-export function packedList(trip, items = [], containers = [], snap = null) {
+export function packedList(trip, items = [], containers = [], snap = null, thumbs = null) {
   if (Array.isArray(snap) && snap.length) return snap;
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
   const out = [];
@@ -369,7 +369,8 @@ export function packedList(trip, items = [], containers = [], snap = null) {
     }
     const qty = e.qty || 1;
     const w = it.weightG == null ? null : it.weightG * qty;
-    g.items.push({ id: it.id, name: it.name, nameDe: it.nameDe ?? null, g: w, qty });
+    // «Teil per Foto» Paket 2: a tiny photo of the item, kept with the name (thumbs: { itemId: data URL }, only when it has one)
+    g.items.push({ id: it.id, name: it.name, nameDe: it.nameDe ?? null, g: w, qty, ...(thumbs?.[it.id] ? { photo: thumbs[it.id] } : {}) });
     g.n += 1;
     if (w != null) g.g = (g.g ?? 0) + w;
   }
