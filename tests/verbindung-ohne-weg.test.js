@@ -19,3 +19,13 @@ describe('ohneWeg', () => {
     expect(shown.length).toBe(all.length - 1);
   });
 });
+
+describe('the page itself', () => {
+  it('is never named in «Hängt zusammen mit», also not on the sport addresses of the suggestions', () => {
+    for (const h of ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/mtb']) {
+      expect(verbindungOf(h).map((x) => x.href)).not.toContain('#/trips/vorschlaege');
+    }
+    // a route page of the suggestions keeps its link back to the list
+    expect(verbindungOf('#/trips/fuel').length).toBeGreaterThan(0);
+  });
+});
