@@ -14,16 +14,17 @@
   import Dots from './Dots.svelte';
   import DotsLegend from './DotsLegend.svelte';
   import { formatWeight, itemWeight } from '../gear.js';
+  import { tripsWith } from '../dabei/dabei.js'; // «Was war dabei» (Noah 18.12.2026 «2a»): every tour this item was on
   import { usageOf, learnedRule, ruleText, alternatives, lighterAlts, ageOf, ageText, costPerUse, ALT_DISMISSED_KEY, dismissValue } from './material.js';
   import { lastFold, keepFold, nextFold } from './detail.js';
   import { db } from '../db.js';
   import { liveQuery } from 'dexie';
   import { t, tn, nameOf, locale } from '../i18n.svelte.js';
-  import { Route, Scale, Clock, Sparkles, ArrowLeftRight, ListChecks, ChevronRight } from '@lucide/svelte';
+  import { Route, Scale, Clock, Sparkles, ArrowLeftRight, ListChecks, ChevronRight, Package } from '@lucide/svelte';
 
   // folds (v0.63.0): the parts as rows that fold away (the detail column); line: a summary line under the numbers.
   // weight (v0.72.0): false in the item window, whose row «Weight» shows the lighter alternatives itself.
-  let { item, items = [], stats, log = [], today, compact = false, folds = false, line = '', weight = true } = $props();
+  let { item, items = [], stats, log = [], today, compact = false, folds = false, line = '', weight = true, trips = [], debriefs = [] } = $props();
   // The year is open until you open or close a row; the rows draw their content only when open.
   let openFold = $state(folds ? lastFold('panel', 'y') : null);
   function onFold(key, open) {
@@ -62,6 +63,10 @@
       .slice(0, compact ? 3 : 5)
       .map((r) => ({ ...r, state: !r.ids.has(item.id) ? 'home' : r.items[item.id] === 'unused' ? 'unused' : 'used' })),
   );
+  // «Was war dabei» (Noah 18.12.2026 «2a»): every tour the item was on, each a way into that tour's page; the first six are shown
+  const along = $derived(trips.length ? tripsWith(item.id, trips, debriefs, today) : []);
+  let allAlong = $state(false);
+  const alongShown = $derived(allAlong ? along : along.slice(0, 6));
   const alts = $derived(alternatives(item, items));
   const lightest = $derived(alts[0] && alts[0].diffG != null && alts[0].diffG < 0 ? alts[0] : null);
   const bars = $derived.by(() => {
@@ -85,6 +90,11 @@
     <details class="sec pf" data-fold={key} open={openFold === key} ontoggle={(e) => onFold(key, e.currentTarget.open)}>
       <summary><Icon size={18} aria-hidden="true" /><span class="ft">{title}</span><span class="fv">{value}</span><ChevronRight class="chev" size={20} aria-hidden="true" /></summary>
       {#if openFold === key}<div class="pbody">{@render body()}</div>{/if}
+    </details>
+  {:else if key === 'along'}
+    <details class="sec" data-along-fold>
+      <summary class="sh"><Icon size={18} aria-hidden="true" />{title}{' '}<small class="num">{value}</small><ChevronRight class="chev" size={18} aria-hidden="true" /></summary>
+      {@render body()}
     </details>
   {:else}
     <section class="sec" aria-labelledby="life-{key}-{item.id}">
@@ -114,6 +124,18 @@
       </li>
     {/each}
   </ul>
+{/snippet}
+
+{#snippet alongBody()}
+  <ul class="trips" data-along>
+    {#each alongShown as r (r.id)}
+      <li>
+        <a class="tt" href="#/dabei/{encodeURIComponent(r.id)}" data-along-trip={r.id}>{r.title}<small>{fmtDay(r.date)}</small></a>
+        {#if r.state}<span class="pill" class:ok={r.state === 'used'} class:warn={r.state === 'unused'}>{t(STATE[r.state])}</span>{/if}
+      </li>
+    {/each}
+  </ul>
+  {#if along.length > alongShown.length}<button type="button" class="more" onclick={() => (allAlong = true)}>{t('Show all {n} trips', { n: along.length })}</button>{/if}
 {/snippet}
 
 {#snippet weightBody()}
@@ -158,6 +180,7 @@
 
   {@render part('y', Route, t('Its year on tour'), u.dots.length ? t('used on {a} of {b}', { a: u.dots.filter((d) => d === 'used').length, b: u.dots.length }) : t('none yet'), yearBody)}
   {#if u.taken && recent.length}{@render part('trips', ListChecks, t('Last trips'), recent[0]?.title ?? '', tripsBody)}{/if}
+  {#if along.length}{@render part('along', Package, t('Along on trips'), tn(along.length, '{n} trip', '{n} trips'), alongBody)}{/if}
   {#if weight && (bars.length || suggested.length || lightest || (hidden && hidden.itemId === item.id))}
     {@render part('w', Scale, t('Weight'), lighter.length ? tn(lighter.length, '{n} lighter option', '{n} lighter options') : '', weightBody)}
   {/if}
@@ -211,6 +234,23 @@
     gap: 8px;
     margin: 0 0 10px;
     font: 600 var(--fs-sub) / 1.3 var(--font-body);
+  }
+  summary.sh {
+    cursor: pointer;
+    list-style: none;
+    min-height: var(--tap);
+    margin-bottom: 0;
+  }
+  summary.sh::-webkit-details-marker {
+    display: none;
+  }
+  summary.sh :global(.chev) {
+    margin-left: auto;
+    color: var(--ink-3);
+    transition: transform 0.15s;
+  }
+  [data-along-fold][open] > summary.sh :global(.chev) {
+    transform: rotate(90deg);
   }
   .sh small {
     color: var(--ink-3);
@@ -269,6 +309,21 @@
     min-width: 0;
     font-weight: 500;
     overflow-wrap: break-word;
+  }
+  a.tt {
+    color: inherit;
+    text-decoration: none;
+  }
+  .more {
+    margin-top: 6px;
+    min-height: var(--tap);
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
   }
   .tt small {
     display: block;
