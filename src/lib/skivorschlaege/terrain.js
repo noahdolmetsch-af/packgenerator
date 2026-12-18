@@ -79,6 +79,26 @@ export function slopeClasses(terr = []) {
   return out;
 }
 
+/**
+ * Klicktest B11: the route in cells from the start to the peak, the steepest class of each cell ('c0' … 'c45'), for a bar that shows WHERE it is steep.
+ * A cell without a sample takes the class before it.
+ */
+export function alongCells(terr = [], n = 48) {
+  if (terr.length < 2) return [];
+  const cnt = Math.max(2, Math.min(n, terr.length));
+  const total = terr.at(-1).d || 1;
+  const deg = Array.from({ length: cnt }, () => null);
+  for (const p of terr) {
+    const i = Math.min(cnt - 1, Math.floor((p.d / total) * cnt));
+    deg[i] = Math.max(deg[i] ?? 0, p.slope);
+  }
+  let last = 0;
+  return deg.map((g) => {
+    if (g != null) last = g;
+    return classOf(last).key;
+  });
+}
+
 export const sectorOf = (deg) => SECTORS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 
 /** Metres of the route that are steeper than 30°, above `fromM` (null = anywhere) and facing one of `sectors` (empty = any). */

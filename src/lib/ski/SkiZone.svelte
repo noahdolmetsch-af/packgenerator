@@ -33,6 +33,8 @@
   <h2 id="zo-h" class="sk-title">{t('Bulletin and your route')}</h2>
   <p class="sk-quiet">{t('Type the height and the aspects the bulletin names. The app counts the metres of your route over 30° there. Only a count: it does not judge.')}</p>
   <label class="sk-field"><span>{t('Danger spots above (m)')}</span><input class="inp num" inputmode="numeric" value={plan.zoneFrom ?? ''} onchange={(e) => setPlan(trip.id, { zoneFrom: zoneHeight(e.currentTarget.value) })} data-f="zoneFrom" /></label>
+  <p class="sk-quiet" data-zone-hint>{t('In the bulletin it reads «above 2200 m». Leave the field empty when the bulletin names no height.')}</p>
+  <p class="sk-quiet" data-aspect-hint>{t('Aspects: the slope directions of the danger rose in the bulletin. N is north, NE north-east, E east, and so on.')}</p>
   <div class="sk-chips" role="group" aria-label={t('Aspects named in the bulletin')}>
     {#each ASPECTS as a (a.id)}
       <button type="button" class="sk-chip num" aria-pressed={aspects.includes(a.id)} onclick={() => togglePlanList(trip.id, 'aspects', a.id, ASPECTS)} data-aspect={a.id}>{label(a.id)}</button>

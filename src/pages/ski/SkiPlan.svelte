@@ -13,6 +13,7 @@
   import { DANGER_LEVELS, SUB_LEVELS, BULLETIN_URL, MORNING, dangerOf } from '../../lib/skiplan.js';
   import { newTrip } from '../../lib/nav.js';
   import { localDay } from '../../lib/localday.js';
+  import { daylight } from '../../lib/skiday.js';
   import SkiHoehe from '../../lib/ski/SkiHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026 «4b»)
   import Empty from '../../lib/ui/Empty.svelte';
   import DateInput from '../../lib/ui/DateInput.svelte';
@@ -33,6 +34,9 @@
   const ski = $derived(trip?.ski ?? {});
   const plan = $derived(ski.plan ?? {});
   const level = $derived(dangerOf(plan.level));
+  // Klicktest B11: «Dein Morgen» starts empty; the two numbers one needs for the arithmetic are known, so they stand there (no time is filled in)
+  const hmText = (min) => { const h = Math.floor(min / 60); const m = Math.round(min % 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; };
+  const sun = $derived(trip?.startDate ? daylight(trip.startDate, null) : null);
   const routeLine = $derived(Array.isArray(trip?.route?.line) && trip.route.line.length > 1 ? trip.route.line : null);
   /** The day of the tour: a tour made from a suggestion starts on the next weekend, here it is changed (with Undo). */
   function changeDay(day) {
@@ -121,6 +125,9 @@
         <section class="surf sk-pad box" aria-labelledby="mo-h" data-plan="morning">
           <h2 id="mo-h" class="sk-title">{t('Your morning')}</h2>
           <p class="sk-quiet">{t('Only what helps you. Turnaround and last train are the same as in the start check.')}</p>
+          {#if plan.timeMin > 0 || sun}
+            <p class="sk-quiet num" data-morning-hint>{plan.timeMin > 0 ? t('The ascent takes about {time} (guide value).', { time: hmText(plan.timeMin) }) : ''}{plan.timeMin > 0 && sun ? ' ' : ''}{sun ? t('The sun sets at {set}.', { set: sun.set }) : ''}</p>
+          {/if}
           <div class="sk-grid2">
             {#each MORNING as r (r.key)}
               <label class="sk-field"><span>{t(r.name)}</span><input class="inp num" type="time" value={timeOf(r)} onchange={(e) => setTime(r, e.currentTarget.value)} data-time={r.key} /></label>
