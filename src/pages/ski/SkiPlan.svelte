@@ -8,7 +8,7 @@
    * No trip given: the next ski tour.
    */
   import { ChevronLeft, ExternalLink, TriangleAlert } from '@lucide/svelte';
-  import { skiQuery, setPlan, setSki, setTripDay } from '../../lib/ski/skidb.js';
+  import { skiQuery, setPlan, setSki, setTripDayWithUndo } from '../../lib/ski/skidb.js';
   import { nextSkiTrip, turnTime, parseDuration, durationText, SKI } from '../../lib/ski.js';
   import { DANGER_LEVELS, SUB_LEVELS, BULLETIN_URL, MORNING, dangerOf } from '../../lib/skiplan.js';
   import { newTrip } from '../../lib/nav.js';
@@ -16,7 +16,6 @@
   import SkiHoehe from '../../lib/ski/SkiHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026 «4b»)
   import Empty from '../../lib/ui/Empty.svelte';
   import DateInput from '../../lib/ui/DateInput.svelte';
-  import { offerDone } from '../../lib/ui/rename.svelte.js';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import SkiZug from '../../lib/ski/SkiZug.svelte'; // the timetable to the start and back
   import SkiOffline from '../../lib/ski/SkiOffline.svelte'; // the map of the route offline (one closed line)
@@ -36,10 +35,9 @@
   const level = $derived(dangerOf(plan.level));
   const routeLine = $derived(Array.isArray(trip?.route?.line) && trip.route.line.length > 1 ? trip.route.line : null);
   /** The day of the tour: a tour made from a suggestion starts on the next weekend, here it is changed (with Undo). */
-  async function changeDay(day) {
+  function changeDay(day) {
     if (!trip || !day || day === trip.startDate) return;
-    const before = await setTripDay(trip.id, day);
-    if (before) offerDone(t('Day of the tour changed.'), () => setTripDay(trip.id, before));
+    return setTripDayWithUndo(trip.id, day, t('Day of the tour changed.'));
   }
   const SUB_NAMES = { '-': 'low within the level', '=': 'middle', '+': 'high within the level' };
 

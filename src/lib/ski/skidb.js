@@ -6,6 +6,7 @@
 import { liveQuery } from 'dexie';
 import { db } from '../db.js';
 import { touched } from '../trips.js';
+import { offerDone } from '../ui/rename.svelte.js';
 import { CARE_KEY, CARE_TASKS_KEY, togglePacked, withStartChecks, afterLearnings, careEntry, mergeStrava } from '../ski.js';
 import { GOAL_KEY, WISHES_KEY, LVS_KEY, COURSES_KEY } from '../skiplan.js';
 
@@ -155,6 +156,12 @@ export async function setTripDay(tripId, day) {
     if (before !== day) await db.trips.update(tripId, touched({ startDate: day }));
   });
   return before;
+}
+
+/** Changes the day and offers Undo (the toast text comes from the page). */
+export async function setTripDayWithUndo(tripId, day, text) {
+  const before = await setTripDay(tripId, day);
+  if (before && before !== day) offerDone(text, () => setTripDay(tripId, before));
 }
 
 /**
