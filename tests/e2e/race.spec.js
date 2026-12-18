@@ -27,7 +27,9 @@ test('Races: the sample race plays through, its tasks tick, the 40 functions swi
   await expect(page).toHaveURL(/#\/race\/race-sample$/);
   await expect(page.locator('[data-race-sample]')).toBeVisible();
   await expect(page.locator('h1')).toHaveText(T('Sample race 1000'));
-  // the plan: summary, day plan, three ways with a recommendation
+  // a race opens on its first tab «Ready?» (Noah «1-5a» 18.12.2026); the plan is the tab «Time plan»: summary, day plan, three ways with a recommendation
+  await expect(page.locator('[data-race-tab="planung"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('[data-race-tab="plan"]').click();
   await expect(page.locator('[data-race-summary]')).toBeVisible();
   const rows = page.locator('[data-plan-days] tbody tr');
   await expect.poll(() => rows.count()).toBeGreaterThan(5);

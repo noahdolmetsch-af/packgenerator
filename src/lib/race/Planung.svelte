@@ -5,7 +5,8 @@
    * the race already knows (planung-lib.js); a point you ticked off by hand counts as done. Gets `ctx` from RaceDetail.
    */
   import { Check, ChevronRight, TriangleAlert, Bell } from '@lucide/svelte';
-  import { planungOf, countOf, tickPatch, hidePatch, sumPatch, remindsToMove, remindPatch, snapsOf, GROUPS } from './planung-lib.js';
+  import { planungOf, countOf, tickPatch, hidePatch, sumPatch, remindsToMove, remindPatch, snapsOf, takeCounts, GROUPS } from './planung-lib.js';
+  import LinkRow from '../ui/LinkRow.svelte'; // the two quiet links in one row of chips (Noah «1-5a» 18.12.2026)
   import ItemMenu from '../ui/ItemMenu.svelte'; // «Jedes Ding hat ein ⋯»: every point can be hidden for this race
   import { offerDone } from '../ui/rename.svelte.js';
   import PlanungSheet from './PlanungSheet.svelte';
@@ -60,16 +61,24 @@
     })();
   });
   const snapN = $derived(snapsOf(ctx.stored).length);
+  // «Take over» is quiet while no other race has a planning: it still opens (and says so), but it does not look like an action
+  const canTake = $derived((ctx.trips ?? []).some((tr) => tr.id !== ctx.trip.id && ctx.races?.[tr.id] && Object.values(takeCounts(ctx.races[tr.id])).some((n) => n > 0)));
   const count = $derived(countOf(points));
   const next = $derived(points.find((p) => !p.hidden && p.state !== 'done') ?? null);
   const hiddenPoints = $derived(points.filter((p) => p.hidden));
   let showHidden = $state(false);
   const toStart = $derived(ctx.trip.startDate ? Math.round((Date.parse(`${ctx.trip.startDate}T12:00:00Z`) - Date.parse(`${ctx.today}T12:00:00Z`)) / 864e5) : null);
   const seenArgs = (a) => (a ? { ...a, ...(a.h != null ? { h: num(a.h) } : {}) } : undefined);
-  const say = (p) => (p.text ? t(p.text, p.args ? { ...p.args, ...(p.args.kg != null ? { kg: num(p.args.kg) } : {}), ...(p.args.h != null ? { h: num(p.args.h) } : {}) } : undefined) : t('Nothing yet'));
+  const say = (p) => (p.text ? t(p.text, p.args ? { ...p.args, ...(p.args.kg != null ? { kg: num(p.args.kg) } : {}), ...(p.args.h != null ? { h: num(p.args.h) } : {}) } : undefined) : p.ticked ? t('Ticked off by you|planung') : p.hint ? t(p.hint) : t('Nothing yet'));
   const dayOf = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   // every save builds its change from the record as it is in the store at that moment (two quick taps must both count)
   const tick = (p) => ctx.save((cur) => ({ ...cur, ...tickPatch(cur, p.key, !p.ticked) }));
+  // «Erledigt» in the window of a point (Noah «1-5a» 18.12.2026): ticks it off and offers Undo
+  async function markDone(key) {
+    const title = t(points.find((p) => p.key === key)?.title ?? key);
+    await ctx.save((cur) => ({ ...cur, ...tickPatch(cur, key, true) }));
+    offerDone(t('«{title}» is ticked off.|planung', { title }), () => ctx.save((cur) => ({ ...cur, ...tickPatch(cur, key, false) })));
+  }
   // «Ausblenden» (Noah «2a» 10.12.2026): a point that does not fit this race goes away from the list and from the count; nothing is deleted, «Hidden» brings it back
   const setHidden = (key, on) => ctx.save((cur) => ({ ...cur, ...hidePatch(cur, key, on) }));
   async function hide(p) {
@@ -99,10 +108,10 @@
       {/each}
     </div>
     {#if next}<p class="pl-next">{t('Next: {title}', { title: t(next.title) })}</p>{/if}
-    <div class="pl-acts">
-      <button type="button" class="pl-take" onclick={() => (taking = true)} data-planung-take-open>{t('Take over from another race')}</button>
-      <button type="button" class="pl-take" onclick={() => (keeping = true)} data-planung-snaps-open>{t('Keep a state')}{#if snapN}{' '}({snapN}){/if}</button>
-    </div>
+    <LinkRow class="pl-acts">
+      <button type="button" class="btn btn-link" class:pl-quiet={!canTake} onclick={() => (taking = true)} data-planung-take-open>{t('Take over from another race')}</button>
+      <button type="button" class="btn btn-link" onclick={() => (keeping = true)} data-planung-snaps-open>{t('Keep a state')}{#if snapN}{' '}({snapN}){/if}</button>
+    </LinkRow>
   </section>
 
   {#each GROUPS as g (g.key)}
@@ -159,7 +168,7 @@
   {/if}
   <p class="pl-foot">{t('A point ticks itself when the race knows the answer. Everything else you tick off yourself.')}</p>
 </div>
-{#if openPoint}<PlanungSheet ctx={pctx} point={openPoint} onclose={() => (openKey = '')} />{/if}
+{#if openPoint}<PlanungSheet ctx={pctx} point={openPoint} onclose={() => (openKey = '')} onmarkdone={markDone} />{/if}
 {#if taking}<PlanungUebernehmen {ctx} onclose={() => (taking = false)} />{/if}
 {#if keeping}<PlanungStaende {ctx} onclose={() => (keeping = false)} />{/if}
 
@@ -221,10 +230,8 @@
     color: var(--ink-2);
     font-size: var(--fs-label);
   }
-  .pl-acts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
+  .pl-quiet {
+    color: var(--ink-3);
   }
   .pl-take {
     min-height: var(--tap);

@@ -23,11 +23,12 @@
   import { atlasLine } from './atlas.js';
   import { setBox } from './view.js';
   import { bookQuery } from '../routenbuch/bookstore.js';
+  import { tabsFit } from './tabsfit.js';
   import { t, tn, num } from '../i18n.svelte.js';
   import './race.css';
   import { FileText } from '@lucide/svelte';
 
-  let { id, part = 'plan', box = '' } = $props();
+  let { id, part = 'planung', box = '' } = $props();
   // «Try it» from Plan › All 40 functions: show the box (on again if it was off) and scroll to it
   $effect(() => {
     if (!box) return;
@@ -140,7 +141,7 @@
       <p class="rc-note" data-race-atlas-line>{al.km && al.hm ? t('Your race list says {km} km and {hm} m up.', { km: num(al.km), hm: num(al.hm) }) : al.km ? t('Your race list says {km} km.', { km: num(al.km) }) : t('Your race list says {hm} m up.', { hm: num(al.hm) })}</p>
     {/if}
     {#if stored.sample}<SampleBar {stored} />{/if}
-    <nav class="rc-tabs" aria-label={t('Parts of the race')}>
+    <nav class="rc-tabs" aria-label={t('Parts of the race')} use:tabsFit={part}>
       {#each PARTS as p (p.key)}
         <a class="rc-tab" href={raceHref(id, p.key)} aria-current={p.key === part ? 'page' : undefined} data-race-tab={p.key}>{t(p.title)}</a>
       {/each}
