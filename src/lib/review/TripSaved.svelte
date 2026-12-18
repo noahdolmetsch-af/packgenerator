@@ -772,7 +772,7 @@
           <!-- SN2x U5: the list as it was packed -->
           {#if packed.length}
             <section class="rv-sec" aria-labelledby="pk-h" data-packed>
-              <div class="rv-h"><div><h2 id="pk-h">{t('Packing list, as packed')}</h2><p class="rv-sub">{[tn(ptot.bags, '{n} bag', '{n} bags'), tn(ptot.n, '{n} item', '{n} items'), ptot.g ? kg(ptot.g) : ''].filter(Boolean).join(' · ')}</p></div></div>
+              <div class="rv-h"><div><h2 id="pk-h">{t('Packing list, as packed')}</h2><p class="rv-sub">{[tn(ptot.bags, '{n} bag', '{n} bags'), tn(ptot.n, '{n} item', '{n} items'), ptot.g ? kg(ptot.g) : ''].filter(Boolean).join(' · ')}</p></div><a class="rv-more" href="#/dabei/{encodeURIComponent(trip.id)}" data-dabei-link>{t('What was along')}</a></div>
               <ul class="rv-box">
                 {#each packed as b (b.slot)}
                   <li><details class="pkb"><summary class="rv-row"><span class="rv-ic" aria-hidden="true"><Briefcase size={18} /></span><span class="rv-m"><span class="rv-t">{t(b.name)}</span><span class="rv-s">{b.items.map((x) => nameOf(x) + (x.qty > 1 ? ` × ${x.qty}` : '')).join(', ')}</span></span><span class="rv-v">{b.g != null ? kg(b.g) : DASH}</span><ChevronRight class="rv-chev" size={18} aria-hidden="true" /></summary>

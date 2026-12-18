@@ -908,7 +908,7 @@
 {/snippet}
 
 {#snippet lifeBody()}
-  <ItemLife item={$liveQ ?? item} items={allItems} stats={life.stats} log={life.log} {today} weight={false} />
+  <ItemLife item={$liveQ ?? item} items={allItems} stats={life.stats} log={life.log} {today} weight={false} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} />
 {/snippet}
 
 <!-- v0.72.0 (Noah 1a): the rows in Noah's order: weight, where, blocks, weather, its history, name …, templates. -->

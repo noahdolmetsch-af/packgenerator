@@ -1031,7 +1031,7 @@
                 </div>
               {:else}
               <!-- v0.63.0 (Noah 1a): the numbers, one line on how it comes along, then rows that fold away -->
-              <ItemLife item={selItem} {items} stats={mstats} log={mlog} {today} compact folds line={comesLine(selItem, blocks)} />
+              <ItemLife item={selItem} {items} stats={mstats} log={mlog} {today} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} compact folds line={comesLine(selItem, blocks)} />
               <div class="dacts">
                 <button type="button" class="btn hi" onclick={() => open(selItem)} data-explain={t('Open and edit')}>{t('Open|item')}</button>
                 <button type="button" class="btn" onclick={() => assignOne(selItem)}>{t('Assign …')}</button>
