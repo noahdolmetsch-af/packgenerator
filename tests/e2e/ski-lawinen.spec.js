@@ -32,10 +32,10 @@ function fixture(path) {
 
 async function open(page, context, info, hash) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
-  // the height model of swisstopo, mocked: a plane that rises 0.7 m per metre to the north (35° slope, faces south)
+  // the height model of swisstopo, mocked: a plane that rises 0.7 m per metre to the north (35° slope, faces south), about 1760 to 3150 m high on the route
   await context.route(/api3\.geo\.admin\.ch\/rest\/services\/profile\.json/, (route) => {
     const geom = JSON.parse(decodeURIComponent(route.request().url().split('geom=')[1].split('&')[0]));
-    const rows = geom.coordinates.map(([e, n]) => ({ alts: { COMB: 1500 + 0.7 * (n - 1175000) }, dist: 0, easting: e, northing: n }));
+    const rows = geom.coordinates.map(([e, n]) => ({ alts: { COMB: 1500 + 0.7 * (n - 1163000) }, dist: 0, easting: e, northing: n }));
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rows) });
   });
   // the public timetable, mocked: the stop at the start, two trains there and three back
