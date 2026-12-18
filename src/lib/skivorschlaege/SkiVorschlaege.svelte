@@ -269,20 +269,29 @@
   const nowYear = new Date().getFullYear();
 </script>
 
-{#snippet numbers(r)}
+{#snippet dayRow(d)}
+  <div>
+    <b>{dayText(d.date)}</b>
+    {#if d.sunH != null}<span><Sun size={14} aria-hidden="true" />{t('{h} h sun', { h: d.sunH })}</span>{/if}
+    {#if d.snowCm != null}<span><Snowflake size={14} aria-hidden="true" />{t('{cm} cm fresh snow', { cm: Math.round(d.snowCm) })}</span>{/if}
+    {#if d.windKmh != null}<span><Wind size={14} aria-hidden="true" />{t('Wind {n} km/h', { n: Math.round(d.windKmh) })}</span>{/if}
+    {#if d.freezeM != null}<span>{t('Freezing level {m} m', { m: fmt(d.freezeM) })}</span>{/if}
+    {#if d.topC != null}<span>{t('At the peak about {c} °C', { c: d.topC.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>{/if}
+  </div>
+{/snippet}
+
+{#snippet numbers(r, withPast = false)}
   {@const n = numsOf(r)}
   {#if n}
+    {#if withPast && n.past?.length}
+      <h3 class="pastt" data-sv-past-title>{t('The last three days')}</h3>
+      <div class="wx" data-sv-past>
+        {#each n.past as d (d.date)}{@render dayRow(d)}{/each}
+      </div>
+      <h3 class="pastt">{t('The next days')}</h3>
+    {/if}
     <div class="wx" data-sv-wx>
-      {#each n.days as d (d.date)}
-        <div>
-          <b>{dayText(d.date)}</b>
-          {#if d.sunH != null}<span><Sun size={14} aria-hidden="true" />{t('{h} h sun', { h: d.sunH })}</span>{/if}
-          {#if d.snowCm != null}<span><Snowflake size={14} aria-hidden="true" />{t('{cm} cm fresh snow', { cm: Math.round(d.snowCm) })}</span>{/if}
-          {#if d.windKmh != null}<span><Wind size={14} aria-hidden="true" />{t('Wind {n} km/h', { n: Math.round(d.windKmh) })}</span>{/if}
-          {#if d.freezeM != null}<span>{t('Freezing level {m} m', { m: fmt(d.freezeM) })}</span>{/if}
-          {#if d.topC != null}<span>{t('At the peak about {c} °C', { c: d.topC.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>{/if}
-        </div>
-      {/each}
+      {#each n.days as d (d.date)}{@render dayRow(d)}{/each}
     </div>
     <p class="age" data-sv-age>{numLine(n)} · {ageH >= 3 ? t('Status of {h} hours ago.', { h: ageH }) : t('Numbers of Open-Meteo, a forecast.')}</p>
   {:else if routes}
@@ -374,8 +383,8 @@
     </section>
   {/if}
   <section class="card pad" aria-labelledby="sv-wx">
-    <h2 id="sv-wx" class="sh">{t('The numbers of the next days')}</h2>
-    {@render numbers(r)}
+    <h2 id="sv-wx" class="sh">{t('The weather numbers')}</h2>
+    {@render numbers(r, true)}
   </section>
   <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
   <div class="acts">
@@ -568,4 +577,5 @@
   [data-sv-up] :global([data-sv-steil]) {
     margin-top: var(--sp-3);
   }
+  .pastt { margin: var(--sp-2) 0 0; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
 </style>

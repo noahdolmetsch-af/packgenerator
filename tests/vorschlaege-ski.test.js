@@ -300,6 +300,9 @@ describe('weather: only numbers, one request for the cells of the routes', () =>
     expect(n.days.map((d) => d.date)).toEqual(['2026-12-01', '2026-12-02', '2026-12-03']);
     // the peak is 1700 m above the weather point: 4 - 0.0065 * 1700
     expect(n.days[0].topC).toBe(-7);
+    // the last three days one by one, oldest first, with the same fields as the days ahead
+    expect(n.past.map((d) => d.date)).toEqual(['2026-11-28', '2026-11-29', '2026-11-30']);
+    expect(n.past.reduce((m, d) => m + (d.snowCm ?? 0), 0)).toBe(n.fresh3);
     expect(numbersOf({}, r1, '2026-12-01')).toBe(null);
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
