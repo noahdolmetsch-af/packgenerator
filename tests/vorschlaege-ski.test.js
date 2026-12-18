@@ -4,8 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import ROWS from '../src/lib/skivorschlaege/data/routen.js';
 import {
-  GRADES, gradeName, routesOf, routeOf, sacUrl, BULLETIN_URL, wayOf, cleanFilter, isStd, FILTER_STD, filterRoutes, rng, visitedOf, isNewPeak, usualHm,
-  groupsOf, groupAll, heroOf, reasonsOf, hm, addRouteWish, wishOf, skiFieldsOf, tripFromRoute, plannedOf, GROUPS, GRADE_STD, HM_STD, AWAY_STD,
+  GRADES, gradeName, routesOf, routeOf, sacUrl, BULLETIN_URL, wayOf, cleanFilter, isStd, FILTER_STD, filterRoutes, rng, visitedOf, isNewPeak, peakNames, shortName, usualHm,
+  groupsOf, groupAll, heroOf, reasonsOf, hm, addRouteWish, wishOf, skiFieldsOf, tripFromRoute, plannedOf, GROUPS, GRADE_STD, HM_STD, AWAY_STD, USUAL_BAND,
 } from '../src/lib/skivorschlaege/regeln.js';
 import { CELL, KEY, cellKey, cellOf, cellsOf, wetterUrl, parseWetter, numbersOf, addDays, loadWetter } from '../src/lib/skivorschlaege/wetter.js';
 
@@ -75,9 +75,9 @@ describe('the way and the filters', () => {
   });
 
   it('starts with the standard (up to WS+, 1300 m, the whole of Switzerland) and cleans a damaged value', () => {
-    expect(FILTER_STD).toEqual({ regions: [], maxGrade: GRADE_STD, maxHm: HM_STD, maxAway: AWAY_STD });
+    expect(FILTER_STD).toEqual({ regions: [], maxGrade: GRADE_STD, minHm: 0, maxHm: HM_STD, maxAway: AWAY_STD });
     expect(isStd(null)).toBe(true);
-    expect(cleanFilter({ maxGrade: 99, maxHm: 5, maxAway: 'x', regions: ['UR', 5, 'Uri'] })).toEqual({ regions: ['UR'], maxGrade: GRADE_STD, maxHm: HM_STD, maxAway: AWAY_STD });
+    expect(cleanFilter({ maxGrade: 99, maxHm: 5, maxAway: 'x', regions: ['UR', 5, 'Uri'] })).toEqual({ regions: ['UR'], maxGrade: GRADE_STD, minHm: 0, maxHm: HM_STD, maxAway: AWAY_STD });
     expect(isStd({ maxGrade: 7 })).toBe(false);
   });
 
@@ -85,6 +85,15 @@ describe('the way and the filters', () => {
     const list = [mk('a'), mk('b', { grade: 9 }), mk('c', { hm: 1500 })];
     expect(filterRoutes(list, null, CTX).map((r) => r.id)).toEqual(['a']);
     expect(filterRoutes(list, { maxGrade: 13, maxHm: 1600 }, CTX).map((r) => r.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('has a lower end of the climb («from … to …», Noah 17.12.2026) and drops one that would show nothing', () => {
+    const list = [mk('a', { hm: 500 }), mk('b', { hm: 900 }), mk('c', { hm: 1200 })];
+    expect(filterRoutes(list, { minHm: 800, maxHm: 1300 }, CTX).map((r) => r.id)).toEqual(['b', 'c']);
+    expect(filterRoutes(list, { minHm: 400, maxHm: 800 }, CTX).map((r) => r.id)).toEqual(['a']);
+    expect(cleanFilter({ minHm: 1200, maxHm: 800 }).minHm).toBe(0);
+    expect(cleanFilter({ minHm: 777 }).minHm).toBe(0);
+    expect(isStd({ minHm: 600 })).toBe(false);
   });
 
   it('holds back a far day tour but not a hut tour, and never shows a hidden route', () => {
@@ -105,6 +114,16 @@ describe('what you have been on', () => {
     expect(isNewPeak({ peak: 'Tödi' }, v)).toBe(false);
     expect(isNewPeak({ peak: 'Piz Segnas' }, v)).toBe(true);
     expect(isNewPeak({ peak: 'Piz Segnas' }, new Set())).toBe(false);
+  });
+
+  it('knows a peak by any of its names: «Chli Furkahorn / Klein Furkahorn» is not new when one of them is in the book', () => {
+    const v = visitedOf({ places: [{ name: 'Chli Furkahorn' }] });
+    expect(peakNames('Chli Furkahorn / Klein Furkahorn')).toEqual(['chli furkahorn', 'klein furkahorn']);
+    expect(isNewPeak({ peak: 'Chli Furkahorn / Klein Furkahorn' }, v)).toBe(false);
+    expect(isNewPeak({ peak: 'Klein Furkahorn / Chli Furkahorn' }, v)).toBe(false);
+    expect(isNewPeak({ peak: 'Piz Segnas / Piz Sardona' }, v)).toBe(true);
+    expect(shortName('Chli Furkahorn / Klein Furkahorn')).toBe('Chli Furkahorn');
+    expect(shortName('Tödi')).toBe('Tödi');
   });
 
   it('takes the middle of the last five climbs as the usual climb', () => {
@@ -141,7 +160,42 @@ describe('the suggestions', () => {
     expect(groups.find((g) => g.key === 'high').items.every((r) => r.kind === 'day' && r.alt >= 3000)).toBe(true);
     expect(groups.find((g) => g.key === 'hut').items.every((r) => r.kind === 'hut')).toBe(true);
     expect(groups.find((g) => g.key === 'early').items.every((r) => r.hm < 1000 && wayOf(r, HOME).car <= 90)).toBe(true);
-    expect(GROUPS.map((g) => g.key)).toEqual(['early', 'high', 'hut', 'new']);
+    expect(GROUPS.map((g) => g.key)).toEqual(['usual', 'early', 'high', 'hut', 'new', 'more']);
+  });
+
+  it('counts every route once: the numbers of the groups add up to the routes of the filter, and «Show all» lists exactly those', () => {
+    const ctx = { ...CTX, visited: visitedOf({ places: [{ name: 'Tödi' }] }), usual: 1000 };
+    const hero = heroOf(ROUTES, null, ctx, 's');
+    const skip = new Set([hero.id]);
+    const groups = groupsOf(ROUTES, null, ctx, 's', skip);
+    const found = filterRoutes(ROUTES, null, ctx).length;
+    expect(groups.reduce((n, g) => n + g.total, 0)).toBe(found - 1);
+    const ids = new Set();
+    for (const g of groups) {
+      const all = groupAll(ROUTES, g.key, null, ctx, 's', skip);
+      expect(all).toHaveLength(g.total);
+      for (const r of g.items) expect(all.map((x) => x.id)).toContain(r.id);
+      for (const r of all) {
+        expect(ids.has(r.id)).toBe(false);
+        ids.add(r.id);
+      }
+    }
+    expect(ids.size).toBe(found - 1);
+  });
+
+  it('shows «Like your usual climb» only with a usual climb, and only day tours within the band', () => {
+    expect(groupsOf(ROUTES, null, CTX, 's').some((g) => g.key === 'usual')).toBe(false);
+    const ctx = { ...CTX, usual: 1000 };
+    const all = groupAll(ROUTES, 'usual', null, ctx, 's');
+    expect(all.length).toBeGreaterThan(5);
+    expect(all.every((r) => r.kind === 'day' && Math.abs(r.hm - 1000) <= USUAL_BAND)).toBe(true);
+    expect(groupsOf(ROUTES, null, ctx, 's')[0].key).toBe('usual');
+  });
+
+  it('does not show the same peak in two groups at the top', () => {
+    const ctx = { ...CTX, visited: visitedOf({ places: [{ name: 'Tödi' }] }), usual: 1000 };
+    const peaks = groupsOf(ROUTES, null, ctx, '2026-12-01').flatMap((g) => g.items.map((r) => r.peak));
+    expect(new Set(peaks).size).toBe(peaks.length);
   });
 
   it('leaves the group «Something new» out while the summit book is empty, and shows the whole group with «Show all»', () => {
