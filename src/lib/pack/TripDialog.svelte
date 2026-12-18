@@ -865,7 +865,7 @@
   <section class="tplbox" class:open={tplOpen}>
     <button type="button" class="tplhead" aria-expanded={tplOpen} aria-controls="tpl-body" onclick={() => (tplOpen = !tplOpen)}>
       <span class="tplic" aria-hidden="true"><Star size={20} /></span>
-      <span class="tplt"><b>{t('Choose a template')}</b><small>{tplOpen ? t('The packing list starts with it: the last trip ridden with this bike or a template.') : t('{name} chosen · {own} own, {ex} examples', { name: chosenTpl ? chosenTpl.name : chosenEx ? t(chosenEx.name) : start === 'last' && lastRidden ? t('Like the last trip') : start === 'history' && hist ? t('From your trips') : t('Standard'), own: areaTemplates.length, ex: examples.length })}</small></span>
+      <span class="tplt"><b>{t('Choose a template')}</b><small>{tplOpen ? (byBike ? t('The packing list starts with it: the last trip ridden with this bike or a template.') : t('The packing list starts with it: the last trip of this kind or a template.')) : t('{name} chosen · {own} own, {ex} examples', { name: chosenTpl ? chosenTpl.name : chosenEx ? t(chosenEx.name) : start === 'last' && lastRidden ? t('Like the last trip') : start === 'history' && hist ? t('From your trips') : t('Standard'), own: areaTemplates.length, ex: examples.length })}</small></span>
       {#if tplOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
     </button>
     {#if tplOpen}

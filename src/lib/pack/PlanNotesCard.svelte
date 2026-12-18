@@ -15,7 +15,7 @@
   import { localDay } from '../localday.js';
   import { keepTyped } from '../ui/keeptyped.js';
   import { NotebookPen, Check, ChevronDown } from '@lucide/svelte';
-  import { MADE, MADE_WORD, EXAMPLES, planNotesOf, addPlanNote, removePlanNote, setMade, withTask, withStandard, planItem, planRepair, rowId } from '../plannotes.js';
+  import { MADE, MADE_WORD, examplesOf, planNotesOf, addPlanNote, removePlanNote, setMade, withTask, withStandard, planItem, planRepair, rowId } from '../plannotes.js';
 
   let { trip, bike = null, fixed = false } = $props();
   const notes = $derived(planNotesOf(trip));
@@ -117,7 +117,7 @@
       </ul>
     {:else if !fixed}
       <div class="pn-ex" role="group" aria-label={t('Examples')}>
-        {#each EXAMPLES as ex (ex)}<button type="button" class="btn sm" data-example={t(ex)} onclick={() => add(t(ex))}>+ {t(ex)}</button>{/each}
+        {#each examplesOf(trip) as ex (ex)}<button type="button" class="btn sm" data-example={t(ex)} onclick={() => add(t(ex))}>+ {t(ex)}</button>{/each}
       </div>
     {/if}
     {#if !fixed}

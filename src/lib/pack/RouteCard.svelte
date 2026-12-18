@@ -54,7 +54,9 @@
   // (distance, ascent, climbs, riding time); the line under the map keeps only the night stops and the places
   const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
   const werteQ = liveQuery(() => loadWerte(db));
-  const rideMin = $derived(route ? tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }).minutes : null);
+  // Klicktest A2: a ski tour is no bike ride: its time is the climb time of the guide (SAC), and the bike-only helpers stay out
+  const isSki = $derived(trip.domain === 'ski');
+  const rideMin = $derived(route ? (isSki ? Number(trip.ski?.plan?.timeMin) || null : tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }).minutes) : null);
   const hasProfile = $derived(!!route && (route.profile?.length > 1 || !!route.profileFine));
   const climbN = $derived(route && hasProfile ? planClimbs({ route, minGain: minOf(trip) }).length : null);
   const nums = $derived(
@@ -63,7 +65,7 @@
           { key: 'km', value: `${num(Math.round(route.km))}`, unit: 'km', name: t('Distance') },
           route.gainM ? { key: 'gain', value: num(Math.round(route.gainM)), unit: 'Hm', name: t('Ascent') } : null,
           climbN != null ? { key: 'climbs', value: num(climbN), unit: '', name: t('Climbs|race') } : null,
-          rideMin ? { key: 'time', value: hoursText(rideMin), unit: '', name: t('Riding time') } : null,
+          rideMin ? { key: 'time', value: hoursText(rideMin), unit: '', name: isSki ? t('Climb time|guide') : t('Riding time') } : null,
         ].filter(Boolean)
       : [],
   );
@@ -134,13 +136,18 @@
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />
       {@render climbs()}
-      <RoutePois {trip} />
+      {#if !isSki}<RoutePois {trip} />{/if}
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
       <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
       <LinkRow data-route-links>
-        <a class="btn btn-link" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}</a>
-        <a class="btn btn-link" href={`#/trips/vorschlaege/own-${trip.id}`} data-route-own>{t('Weather, light and places to eat')}</a>
-        {#if onchange}<button type="button" class="btn btn-link" onclick={() => (aendernOpen = true)} data-route-aendern-open>{t('Change the route')}</button>{/if}
+        {#if isSki}
+          <a class="btn btn-link" href={`#/ski/plan/${encodeURIComponent(trip.id)}`} data-ski-plan-link>{t('Plan the tour')}</a>
+          <a class="btn btn-link" href={`#/ski/check/${encodeURIComponent(trip.id)}`} data-ski-check-link>{t('Backpack check')}</a>
+        {:else}
+          <a class="btn btn-link" href={`#/trips/fuel?trip=${encodeURIComponent(trip.id)}`} data-fuel-link>{t('Food and water plan')}</a>
+          <a class="btn btn-link" href={`#/trips/vorschlaege/own-${trip.id}`} data-route-own>{t('Weather, light and places to eat')}</a>
+          {#if onchange}<button type="button" class="btn btn-link" onclick={() => (aendernOpen = true)} data-route-aendern-open>{t('Change the route')}</button>{/if}
+        {/if}
       </LinkRow>
     {:else if route}
       {@render figures()}
@@ -151,7 +158,7 @@
       <!-- Wegweiser 5: no GPX yet → draw the line on the map and save it as GPX -->
       <PasstHier place="route" />
     {/if}
-    {#if onchange}<RwgpsLink onload={fromLink} label={route ? t('Other route from Ride with GPS') : ''} />{/if}
+    {#if onchange && !isSki}<RwgpsLink onload={fromLink} label={route ? t('Other route from Ride with GPS') : ''} />{/if}
     {#if pending}<RouteCheck check={pending.check} name={pending.route.name} onuse={usePending} oncancel={() => (pending = null)} />{/if}
     {#if msg}<p class="warn" role="alert">{msg}</p>{/if}
     {#if aendernOpen && route?.line?.length > 1}{#await import('../route/RouteAendern.svelte') then m}<m.default {route} tripBikeId={trip.bikeId ?? null} onapply={useChanged} onclose={() => (aendernOpen = false)} />{:catch}{/await}{/if}
