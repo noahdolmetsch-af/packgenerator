@@ -1305,7 +1305,7 @@
     gap: 8px;
     flex-wrap: wrap;
     margin: 6px 0 0;
-    font-size: var(--fs-sm, 0.875rem);
+    font-size: var(--fs-small);
   }
   /* v0.67.1: the date field is ui/DateInput.svelte (its own box around the input) */
   .tp-chips :global(.date-in) {
