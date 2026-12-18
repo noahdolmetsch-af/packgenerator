@@ -103,7 +103,8 @@ export function laterSet(day) {
     /* private window: the window comes back at the next start, as before */
   }
 }
-export const isSnoozed = (today, stored) => !!stored && /^\d{4}-\d{2}-\d{2}$/.test(stored) && today < addDays(stored, LATER_DAYS);
+/** days: how long «Later» rests (3; the window «Your data is missing» rests one day only, hadData.js). */
+export const isSnoozed = (today, stored, days = LATER_DAYS) => !!stored && /^\d{4}-\d{2}-\d{2}$/.test(stored) && today < addDays(stored, days);
 
 /** The interests made safe: known keys only; none at all → all. */
 export const interestsOf = (list) => {

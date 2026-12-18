@@ -8,6 +8,8 @@
   import { settling } from './settled.js';
   import { blocksAfterImport } from './updates.js';
   import { liveQuery } from 'dexie';
+  import { takeBackupFile } from './backupHandoff.js';
+  import { standalone } from './install.js';
   import { db, DATA_TABLES } from './db.js';
   import { restoreBackup, validateBackup, countRows, downloadBackup, importImpact, shareBackup, lastChangeOf, markImported, compareStates, LAST_CHANGE, LAST_BACKUP, OFFSITE_KEY, backupDue, syncAdvice, markSync, SYNC_KEY } from './backup.js';
   import { keepState, askKeep } from './storagekeep.js';
@@ -180,6 +182,17 @@
   // what needs you opens its fold by itself: a picked file waiting, a locked file, a message about the file
   const when = (iso) => new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+  // «Load backup» in the welcome window (data missing): the file picked there waits in backupHandoff.js; read it like a picked one.
+  // The event comes when this page is already open under the window.
+  $effect(() => {
+    const take = () => {
+      const held = takeBackupFile();
+      if (held) readFile(held);
+    };
+    take();
+    window.addEventListener('pg-backup-handoff', take);
+    return () => window.removeEventListener('pg-backup-handoff', take);
+  });
   async function pickFile(event) {
     const file = event.target.files[0];
     event.target.value = '';
@@ -497,6 +510,10 @@
       <div class="card ich-body status" class:bad={anyWarn} data-status={anyWarn ? 'warn' : 'ok'}>
         <p class="stline"><span class="dot {anyWarn ? 'warn' : 'ok'}" aria-hidden="true"></span><span data-head-line>{headLine}</span></p>
         <p class="ich-help">{lastIso ? t('Last backup: {when}', { when: when(lastIso) }) : t('Last backup: never')}{#if $changeQ?.at}{' · '}{t('last change {when}', { when: when($changeQ.at) })}{/if}</p>
+        <!-- «Kept by the browser» in words (Noah «1-4a» 18.12.2026): green is no protection against cleared website data; red says how to get the browser to keep it -->
+        {#if keep !== 'unknown'}
+          <p class="ich-help" data-keep-line={keep}>{keep === 'kept' ? t('The browser keeps your data for good. That does not help when you or Android clear the website data: only a backup outside the app protects you then.') : `${t('The browser may delete your data when the device runs low on space.')} ${standalone() ? t('A backup outside the app protects you meanwhile.') : t('Put the app on your home screen (Chrome menu › Add to home screen) and use it every day: then the browser keeps the data.')}`}</p>
+        {/if}
         <div class="ich-acts">
           {#if due.due}<button type="button" class="btn hi" onclick={exportFile} disabled={!!$demoQ} data-status-save>{t('Back up now')}</button>{/if}
           <button type="button" class="btn" aria-expanded={lightsOpen} aria-controls="status-details" onclick={() => (lightsOpen = !lightsOpen)} data-status-details>{lightsOpen ? t('Hide details') : t('Details|status')}</button>

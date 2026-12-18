@@ -66,7 +66,7 @@
   import { db } from '../lib/db.js';
   import { localDay } from '../lib/localday.js';
   import { LAST_BACKUP, LAST_IMPORT, backupDue, downloadBackup } from '../lib/backup.js';
-  import { folderBackupSupported, folderStatus, allowAgain } from '../lib/folderBackup.js';
+  import { folderBackupSupported, folderStatus, allowAgain, chooseFolder } from '../lib/folderBackup.js';
   import { backupAfterTrip } from '../lib/todos.js';
   import { zustandRows } from '../lib/home/zustand.js';
   import { keepState, askKeep } from '../lib/storagekeep.js';
@@ -571,14 +571,27 @@
   // until the click the folder backup writes nothing, so Today says it and offers the one tap
   let folderNeedsOk = $state(false);
   let folderName = $state('');
+  let folderState = $state('unknown');
   $effect(() => {
     $metaQ; // re-check when the stored folder changes
     if (!folderBackupSupported) return;
     folderStatus(db).then((f) => {
       folderNeedsOk = f.state === 'needs-ok';
       folderName = f.name ?? '';
+      folderState = f.state;
     }).catch(() => {});
   });
+  // «Nothing saved outside the app» (Noah «1-4a» 18.12.2026): only on a phone (touch or narrow), see zustand.js
+  const onPhone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse), (max-width: 700px)').matches;
+  async function pickFolder() {
+    try {
+      await chooseFolder(db);
+      folderState = 'on';
+      say(t('Done: the app now writes the newest backup into your folder.'));
+    } catch (err) {
+      if (err?.name !== 'AbortError') say(t('That folder did not work. Choose another one: some system folders are not allowed.'));
+    }
+  }
   // «Ist alles in Ordnung?» (Noah 02.11.2026): space, «browser keeps the data» and the sync show here only when not right
   let space = $state(null);
   let keep = $state('unknown');
@@ -591,7 +604,7 @@
     keep = await askKeep();
     say(keep === 'kept' ? t('Done: the browser keeps your data now.') : t('The browser said no for now. It decides by itself; the app icon on the home screen and regular use help. Your backups protect you meanwhile.'));
   }
-  const zustand = $derived(zustandRows({ storage: space, keep, sync: autoSync, health: autoSync.health, hasData: items.length + allTrips.length > 0 && !$demoQ }, { keepNow: keepNow, syncNow: () => runSync(), onlyOne: () => db.meta.put({ key: 'syncNudge', off: true, at: new Date().toISOString() }) }));
+  const zustand = $derived(zustandRows({ storage: space, keep, sync: autoSync, health: autoSync.health, hasData: items.length + allTrips.length > 0 && !$demoQ, folder: { supported: folderBackupSupported, state: folderState === 'unknown' ? 'on' : folderState, phone: onPhone } }, { keepNow: keepNow, folderNow: pickFolder, syncNow: () => runSync(), onlyOne: () => db.meta.put({ key: 'syncNudge', off: true, at: new Date().toISOString() }) }));
   async function allowFolder() {
     folderNeedsOk = !(await allowAgain(db));
   }
@@ -812,7 +825,7 @@
   // «Jetzt dran». Only when something urgent waits (no backup, changes not sent) Heute shows one quiet line (`appWait`).
   const isAppRow = (r) => r.key === 'backup' || r.key === 'backupfrom' || r.key === 'inbox' || String(r.key).startsWith('z:');
   const important = $derived(allImportant.filter((r) => r.tone !== 'party' && !isAppRow(r)));
-  const appUrgent = $derived(allImportant.filter((r) => r.key === 'backup' || r.key === 'z:unsent'));
+  const appUrgent = $derived(allImportant.filter((r) => r.key === 'backup' || r.key === 'z:unsent' || (r.key === 'z:folder' && !backup.due)));
   const appWait = $derived(appUrgent.length ? { text: appUrgent[0].short ?? appUrgent[0].text, more: appUrgent.length - 1, href: '#/me' } : null);
   const compassStep = $derived(todayStep(compassOf(S[COMPASS_KEY]), today));
   const wegStep = $derived(wegTodayStep(wegOf(S[WEG_KEY]), today));
