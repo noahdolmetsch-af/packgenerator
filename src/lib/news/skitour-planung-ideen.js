@@ -5,10 +5,9 @@ export default {
   points: [
     { text: 'Type the height and the aspects the bulletin names: the app counts the metres of your route over 30° there (a count, no rating)', go: { href: '#/ski/plan', where: 'Ski tours › Plan the tour › «Bulletin and your route».' } },
     { text: 'The timetable to the start and the last connection back; a tap puts a time into «Leave» or «Last train back»', go: { href: '#/ski/plan', where: 'Ski tours › Plan the tour › «Train to the start and back».' } },
-    { text: 'The map of the route can be kept offline, the size shows first', go: { href: '#/ski/plan', where: 'Ski tours › Plan the tour › «Keep the map of the route offline».' } },
     { text: 'A route page shows the last three days one by one: fresh snow, wind and freezing level', go: { href: '#/trips/vorschlaege/ski', where: 'Trips › Tour suggestions › Ski touring › open a route: «The weather numbers».' } },
   ],
-  small: [],
+  small: [{ box: 'new', text: 'The map of the route can be kept offline, the size shows first' }],
   test: [
     'Open Ski tours › Plan the tour of a tour with a route: tap «N» and «NE» under «Bulletin and your route», type 2400: a line counts the metres.',
     'Tap «Look up the timetable» under «Train to the start and back» (needs your home station from Tour suggestions): trains appear, «Use as «Leave»» fills the time.',
