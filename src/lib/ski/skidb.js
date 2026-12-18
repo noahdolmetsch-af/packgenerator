@@ -144,6 +144,19 @@ export async function setTripFields(tripId, fields) {
   });
 }
 
+/** Change the day of a ski tour (the page «Plan the tour»). → the day before, for Undo, or null. */
+export async function setTripDay(tripId, day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day ?? ''))) return null;
+  let before = null;
+  await db.transaction('rw', db.trips, async () => {
+    const trip = await db.trips.get(tripId);
+    if (!trip) return;
+    before = trip.startDate ?? null;
+    if (before !== day) await db.trips.update(tripId, touched({ startDate: day }));
+  });
+  return before;
+}
+
 /**
  * Paket P2: change one of the ski settings ('ski.goal', 'ski.wishes', 'ski.lvs', 'ski.courses');
  * fn gets the stored value (or `empty`) and returns the new one. Returns the value before (for Undo).

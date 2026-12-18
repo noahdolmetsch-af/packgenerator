@@ -22,6 +22,7 @@
   import { localDay } from '../localday.js';
   import { deleteWithUndo } from '../ui/ask.js';
   import { offerDone } from '../ui/rename.svelte.js';
+  import { deleteTrip } from '../touren/loeschen.js';
   import Empty from '../ui/Empty.svelte';
   import VeloHead from '../bikes/VeloHead.svelte';
   import { t, locale } from '../i18n.svelte.js';
@@ -34,7 +35,7 @@
   import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
     import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
-  import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
+  import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, pastOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
   import { loadWetter, numbersOf } from './wetter.js';
   import { WISHES_KEY } from '../skiplan.js';
 
@@ -94,8 +95,9 @@
   const hidden = $derived(Array.isArray($hiddenQ?.hidden) ? $hiddenQ.hidden : []);
   const trips = $derived($skiQ?.trips ?? []);
   const wishes = $derived($skiQ?.wishes ?? []);
-  const visited = $derived(visitedOf(bookOf($bookQ), trips));
-  const ctx = $derived({ home, hidden: new Set(hidden), visited, usual: usualHm(trips) });
+  const gone = $derived(pastOf(trips, today));
+  const visited = $derived(visitedOf(bookOf($bookQ), gone));
+  const ctx = $derived({ home, hidden: new Set(hidden), visited, usual: usualHm(gone) });
   const seed = $derived(`${today}|${shuffle}`);
   // «genauer» (Noah 04.12.2026 «2a 3a»): your pace from your last ski tours, your numbers of the last days (read once, from Form und Erholung)
   const pace = $derived(paceOf(trips));
@@ -235,6 +237,7 @@
       const base = newPackTrip({ title: r.peak, startDate: null, days: r.kind === 'hut' ? 2 : 1, domain: 'ski', readyStandard: ready?.value ?? null }, all, items);
       const trip = tripFromRoute(r, base, dateOfChoice('weekend', today));
       await db.trips.put(touched(trip));
+      offerDone(t('Tour planned for {day}. The day can be changed on the next page.', { day: longDay(trip.startDate) }), () => deleteTrip(db, trip.id));
       location.hash = `#/ski/plan/${trip.id}`;
     } finally {
       busy = false;
