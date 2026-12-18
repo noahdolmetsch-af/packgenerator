@@ -41,7 +41,7 @@
       L.circleMarker(h, { radius: 8, color: '#1d3b30', weight: 3, fillColor: '#4a7360', fillOpacity: 0.9, interactive: false }).addTo(layer);
       pts.push(h);
     }
-    if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 11 });
+    if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 11, animate: false });
   }
 
   function drawTrace() {
@@ -50,7 +50,7 @@
     trace = null;
     if (!selected?.line?.length) return;
     trace = L.polyline(selected.line, { color: COLOUR[selected.group] ?? COLOUR.more, weight: 5, opacity: 0.95, interactive: false }).addTo(map);
-    map.fitBounds(trace.getBounds().pad(1.2), { maxZoom: 12 });
+    map.fitBounds(trace.getBounds().pad(1.2), { maxZoom: 12, animate: false });
   }
 
   onMount(() => {
@@ -73,6 +73,7 @@
     })();
     return () => {
       gone = true;
+      map?.stop(); // a running zoom or pan must not reach a removed map («_leaflet_pos» of undefined)
       map?.remove();
       map = null;
     };
