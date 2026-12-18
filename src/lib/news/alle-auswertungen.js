@@ -4,7 +4,7 @@ export default {
   lead: 'Where you see tick figures, a line at the end now leads to Auswerten › Woche, the one place for the analyses.',
   points: [
     { text: 'Active, Sports year, Week in review and Form and recovery end with the line «All analyses»', go: { href: '#/flow/form', steps: [{ sel: '[data-alle-auswertungen]' }] } },
-    { text: 'The line leads to Auswerten › Woche: your day, your week, the history of your ticks and what stands out', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }] } },
+    { text: 'The line leads to Auswerten › Woche: your day, your week, the history of your ticks and what stands out', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }], where: 'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.' } },
   ],
   small: [{ box: 'new', text: 'Nothing was removed: all old places and addresses stay.' }],
   test: [
@@ -13,6 +13,7 @@ export default {
   ],
   since: [],
   de: {
+    'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.': 'Auswerten › Woche, Karte «Dein Tag und deine Woche»: erscheint, sobald die Woche Haken hat.',
     'One way to all analyses': 'Ein Weg zu allen Auswertungen',
     'Where you see tick figures, a line at the end now leads to Auswerten › Woche, the one place for the analyses.': 'Wo du Zahlen zu deinen Haken siehst, führt jetzt am Ende eine Zeile zu Auswerten › Woche, dem einen Ort für die Auswertungen.',
     'Active, Sports year, Week in review and Form and recovery end with the line «All analyses»': 'Aktiv, Sportjahr, Wochenrückblick und Form und Erholung enden mit der Zeile «Alle Auswertungen»',

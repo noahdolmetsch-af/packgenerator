@@ -12,7 +12,7 @@ export default {
   de: {
     'Analysis ends with Course': 'Auswerten endet mit Verlauf',
     'The tab «Course» of Analysis shows your values over time, your normal over the years and what your data shows about your nights.': 'Der Reiter «Verlauf» in Auswerten zeigt deine Werte über die Zeit, dein Normal über die Jahre und was deine Daten über deine Nächte zeigen.',
-    'HRV, resting pulse and sleep with your own usual range behind the line, from 4 weeks to 2 years': 'HFV, Ruhepuls und Schlaf mit deinem eigenen Üblichen hinter der Linie, von 4 Wochen bis 2 Jahre',
+    'HRV, resting pulse and sleep with your own usual range behind the line, from 4 weeks to 2 years': 'HFV, Ruhepuls und Schlaf mit deiner eigenen üblichen Spanne hinter der Linie, von 4 Wochen bis 2 Jahre',
     'Your normal year by year, and two patterns of your nights (bedtime, a long ride), each only with 15 nights or more': 'Dein Normal Jahr für Jahr und zwei Muster deiner Nächte (Bettzeit, eine lange Fahrt), jedes nur ab 15 Nächten',
     'Analysis › Course: the three lines.': 'Auswerten › Verlauf: die drei Linien.',
     'Analysis › Course: «Your normal over the years».': 'Auswerten › Verlauf: «Dein Normal über die Jahre».',
