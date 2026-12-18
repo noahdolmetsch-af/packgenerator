@@ -65,6 +65,7 @@ export default {
   'Look up the timetable': 'Fahrplan nachschlagen',
   'The timetable could not be loaded. Try again with the internet.': 'Der Fahrplan konnte nicht geladen werden. Versuche es mit Internet noch einmal.',
   'No stop found near the start.': 'Keine Haltestelle in der Nähe des Starts gefunden.',
+  '{km} km from the start': '{km} km vom Start',
   '{m} m from the start': '{m} m vom Start',
   'Your home station is this stop.': 'Dein Heimbahnhof ist diese Haltestelle.',
   'Use as «Leave»': 'Als «Abfahrt» übernehmen',

@@ -10,7 +10,7 @@
   import { setPlan, setSki } from './skidb.js';
   import { HEIM_KEY } from '../vorschlaege/fahrplan.js';
   import { loadSkiTrain } from '../skivorschlaege/skifahrplan.js';
-  import { t } from '../i18n.svelte.js';
+  import { t, num } from '../i18n.svelte.js';
 
   let { trip, line = [] } = $props();
   const homeQ = liveQuery(async () => (await db.settings.get(HEIM_KEY))?.value?.name ?? null);
@@ -42,7 +42,7 @@
     {:else if rec?.none}
       <p class="sk-quiet">{t('No stop found near the start.')}</p>
     {:else if rec?.stop}
-      <p data-train-stop><b>{rec.stop.name}</b>{#if rec.stop.m != null} · {t('{m} m from the start', { m: rec.stop.m })}{/if}</p>
+      <p data-train-stop><b>{rec.stop.name}</b>{#if rec.stop.m != null}{' · '}{rec.stop.m >= 1000 ? t('{km} km from the start', { km: num(Math.round(rec.stop.m / 100) / 10) }) : t('{m} m from the start', { m: rec.stop.m })}{/if}</p>
       {#if rec.same}
         <p class="sk-quiet">{t('Your home station is this stop.')}</p>
       {:else}
