@@ -26,6 +26,7 @@ main.calm .calm-pack { --calm-muted: var(--ink-3); --calm-line: var(--line); --c
 .calm-pack .planning-row.open .row-chevron { transform: rotate(180deg); }
 .calm-pack .item-name { min-width: 0; overflow-wrap: break-word; font-family: var(--font-body); font-weight: 400; }
 /* v0.30.1 (Noah B1): the name, × n and the hint lines in the app's face; only size and colour step down. */
+.calm-pack .item-name .ithumb { vertical-align: middle; margin-right: 8px; } /* «Teil per Foto»: the small photo before the name */
 .calm-pack .item-name > span, .calm-pack .item-name small { font-family: inherit; font-style: normal; }
 /* v0.25.0 (M3, Noah 8a): "Buy … on the way?" under a multi-day or capped amount. */
 .calm-pack .carry-hint { display: block; font: 400 var(--fs-small)/1.35 var(--font-body); color: var(--calm-muted); }
