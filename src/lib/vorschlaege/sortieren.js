@@ -6,6 +6,10 @@
  *   travel  = shortest journey first (the longer of there and back, public transport or car as chosen)
  *   neu     = most new ground first (the share of new line, only with your own rides)
  *   length  = shortest tour first (km)
+ *   longer  = longest tour first (km)
+ *   up      = most metres up first
+ *   steep   = steepest on average first (metres up per km)
+ *   high    = highest point first
  *   taste   = «Your taste»: the tours with the most traits that pleased you in the debrief first (geschmack.js; only offered once the app has learned one)
  */
 import { hoursOf } from './regeln.js';
@@ -14,13 +18,17 @@ import { doableToday } from './passt.js';
 import { neuSort } from './neuland.js';
 import { tasteSort } from './geschmack.js';
 
-export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'taste'];
+export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'longer', 'up', 'steep', 'high', 'taste'];
 export const SORT_NAME = {
   default: 'As suggested',
   fit: 'Fits you today',
   travel: 'Shortest journey',
   neu: 'Most new ground',
   length: 'Shortest tour',
+  longer: 'Longest tour',
+  up: 'Most metres up',
+  steep: 'Steepest on average',
+  high: 'Highest point',
   taste: 'Your taste',
 };
 
@@ -31,6 +39,10 @@ export function sortTours(tours = [], key = 'default', ctx = {}) {
   if (key === 'neu') return neuSort(list, ctx.shareOf ?? (() => null));
   const by = (score) => list.map((x, i) => [x, score(x), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((e) => e[0]);
   if (key === 'length') return by((x) => x.km ?? 0);
+  if (key === 'longer') return by((x) => -(x.km ?? 0));
+  if (key === 'up') return by((x) => -(x.up ?? 0));
+  if (key === 'steep') return by((x) => -((x.km ?? 0) > 0 ? (x.up ?? 0) / x.km : 0));
+  if (key === 'high') return by((x) => -(x.max ?? 0));
   if (key === 'travel') {
     return by((x) => {
       const a = anreiseOf(x, ctx.home ?? null, ctx.mode ?? 'pt');
