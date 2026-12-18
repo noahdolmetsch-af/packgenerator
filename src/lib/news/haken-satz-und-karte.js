@@ -4,8 +4,8 @@ export default {
   lead: 'After a tick you read what it means for this activity, and Auswerten › Woche tells you about your day and your week.',
   points: [
     { text: 'After a tick, a card on the page «Done» says what it means: a series, a long pause, how often this week', go: { href: '#/flow', steps: [{ sel: '[data-act]' }] } },
-    { text: 'Choose the kind of each sport (strength, endurance …), in the sport or for all at once', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }] } },
-    { text: 'On Auswerten › Woche: your day and your week against your usual, and your resting pulse and sleep after hard days', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }] } },
+    { text: 'Choose the kind of each sport (strength, endurance …), in the sport or for all at once', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }], where: 'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.' } },
+    { text: 'On Auswerten › Woche: your day and your week against your usual, and your resting pulse and sleep after hard days', go: { href: '#/auswerten/woche', steps: [{ sel: '[data-tagwoche]' }], where: 'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.' } },
   ],
   small: [{ box: 'new', text: 'Where minutes are missing, the ticks are counted. Nothing is graded.' }],
   test: [
@@ -14,6 +14,7 @@ export default {
   ],
   since: [],
   de: {
+    'Auswerten › Woche, card «Your day and your week»: shows once the week has ticks.': 'Auswerten › Woche, Karte «Dein Tag und deine Woche»: erscheint, sobald die Woche Haken hat.',
     'The app evaluates your ticks': 'Die App wertet deine Haken aus',
     'After a tick you read what it means for this activity, and Auswerten › Woche tells you about your day and your week.': 'Nach einem Haken liest du, was er für diese Aktivität heisst, und Auswerten › Woche erzählt dir von deinem Tag und deiner Woche.',
     'After a tick, a card on the page «Done» says what it means: a series, a long pause, how often this week': 'Nach einem Haken sagt eine Karte auf der Seite «Geschafft», was er heisst: eine Serie, eine lange Pause, wie oft diese Woche',
