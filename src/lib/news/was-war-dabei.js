@@ -11,7 +11,7 @@ export default {
     'Open a saved debrief and tap «What was along» at «Packing list, as packed»: the page shows the gear of the trip by bag, items you did not use are marked.',
     'Open an item in Gear and open the row «Along on trips»: tap a trip to get to its page.',
   ],
-  since: ['f.waswardabei'],
+  since: [],
   de: {
     'What was along': 'Was war dabei',
     'Every trip now has a page that shows all the gear that was along, with the small photos. And every item tells you on which trips it was along.': 'Jede Tour hat jetzt eine Seite, die zeigt, was alles dabei war, mit den kleinen Fotos. Und jedes Teil sagt dir, auf welchen Touren es dabei war.',

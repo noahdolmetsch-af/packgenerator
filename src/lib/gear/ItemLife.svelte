@@ -93,7 +93,7 @@
     </details>
   {:else if key === 'along'}
     <details class="sec" data-along-fold>
-      <summary class="sh"><Icon size={18} aria-hidden="true" />{title}{' '}<small class="num">{value}</small><ChevronRight class="chev" size={18} aria-hidden="true" /></summary>
+      <summary class="sh"><Icon size={18} aria-hidden="true" />{title}{' '}<small class="num">{value}</small><ChevronRight class="chev" size={20} aria-hidden="true" /></summary>
       {@render body()}
     </details>
   {:else}
