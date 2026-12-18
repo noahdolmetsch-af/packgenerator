@@ -6,9 +6,11 @@ export default {
     { text: 'A route shows its steepness in classes: how many metres lie under 30°, at 30–35°, 35–40°, 40–45° and over 45° (a model of swisstopo, no rating)', go: { href: '#/trips/vorschlaege/ski', where: 'Trips › Tour suggestions › Ski touring › open a route: «The climb».' } },
     { text: 'In «Plan the tour» you tick the avalanche problems of the bulletin (new snow, drifted snow, wet snow, old snow, gliding snow) and read one short sentence each', go: { href: '#/ski/plan', where: 'Ski tours › Plan the tour › «Avalanche problems».' } },
     { text: 'New card «Before the tour» with six points to tick at home; the start check shows how many you ticked', go: { href: '#/ski/plan', where: 'Ski tours › Plan the tour › «Before the tour».' } },
-    { text: 'Four White Risk links (bulletin, conditions, new snow map, tour map) on the route page and in «Plan the tour»', go: { href: '#/ski/plan', where: 'Ski tours › Plan the tour › «Avalanche danger».' } },
   ],
-  small: [{ box: 'new', text: 'The standard list for ski tours has a power bank, map and compass and an avalanche airbag (if you have one)' }],
+  small: [
+    { box: 'new', text: 'Four White Risk links (bulletin, conditions, new snow map, tour map) on the route page and in «Plan the tour»' },
+    { box: 'new', text: 'The standard list for ski tours has a power bank, map and compass and an avalanche airbag (if you have one)' },
+  ],
   test: [
     'Open Trips › Tour suggestions › Ski touring, open a route: under «The climb» a bar shows the metres per steepness class.',
     'Open Ski tours › Plan the tour: tap «Drifted snow» under «Avalanche problems»; a short sentence appears.',
