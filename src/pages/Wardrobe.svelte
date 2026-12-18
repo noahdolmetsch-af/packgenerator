@@ -17,7 +17,7 @@
   import PasstHier from '../lib/ui/PasstHier.svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
-  import { wardrobe, USES, LAYERS, ZONES, tempRange, tempKey, tempKits, CLOTHING_OFFSET, WEAR_RULE, wearRule, wardrobeGaps, gapWish, offsetLine, resetOffset, kitFromOutfit, rangeAround, barStyle } from '../lib/wardrobe.js';
+  import { wardrobe, USES, LAYERS, ZONES, layerKey, zoneGroup, tempRange, tempKey, tempKits, CLOTHING_OFFSET, WEAR_RULE, wearRule, wardrobeGaps, gapWish, offsetLine, resetOffset, kitFromOutfit, rangeAround, barStyle } from '../lib/wardrobe.js';
   import { SETS_KEY, allSets } from '../lib/sets.js';
   import { tick, untrack } from 'svelte';
   import { slide } from 'svelte/transition';
@@ -37,11 +37,12 @@
   import { noRange, everydayGuess, duplicateGroups, oddWeight } from '../lib/wardrobe-tidy.js';
   import { setupPatch, rangeOfLevels } from '../lib/wardrobe-setup.js';
   import { SvelteSet } from 'svelte/reactivity';
-  import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Undo2, Check, Thermometer, Sparkles, Heart, Layers, X } from '@lucide/svelte';
+  import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Undo2, Check, Thermometer, Sparkles, Heart, Layers, Plus, X } from '@lucide/svelte';
   import { phone } from '../lib/media.svelte.js';
   import Empty from '../lib/ui/Empty.svelte';
   import ShareBar from '../lib/ui/ShareBar.svelte';
-  import { addItem } from '../lib/nav.js';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
+  import ActionRow from '../lib/ui/ActionRow.svelte';
 
   const itemsQ = liveQuery(() => db.items.toArray());
   const offsetQ = liveQuery(() => db.settings.get(CLOTHING_OFFSET));
@@ -321,6 +322,20 @@
   /* ---------- a row's own menu ---------- */
   let openRow = $state(null);
   let editing = $state(null);
+  // «Neue Kleider direkt anlegen» (Noah 18.12.2026): the window for a new piece opens right here, not on Material.
+  // It starts with what this page already knows: the switch (cycling or everyday), a layer or zone chosen at the figure.
+  let adding = $state(null);
+  function startAdd() {
+    const everyday = use === 'everyday';
+    const zone = fZone ? ZONES.find((z) => z.key === fZone)?.set : null;
+    adding = { category: everyday ? 'offbike' : 'onbike', domains: everyday ? ['everyday'] : ['bikepacking'], ...(fLayer ? { layer: fLayer } : {}), ...(zone ? { zone } : {}) };
+  }
+  // A piece without layer and zone waits under «To sort» (the page guesses from the name); the note says where it is.
+  function addedNote(made) {
+    const placed = layerKey(made.layer) && zoneGroup(made.zone);
+    if (!placed) sortOpen = true;
+    offerDone(placed ? t('"{name}" saved in the wardrobe.', { name: nameOf(made) }) : t('"{name}" saved. It waits under «To sort» for its layer and zone.', { name: nameOf(made) }));
+  }
   const flip = (id) => (openRow = openRow === id ? null : id);
   const zoneOf = (item) => ZONES.find((z) => z.of.includes(String(item.zone ?? '').toLowerCase()))?.key ?? null;
 
@@ -388,10 +403,13 @@
         <p class="offset"><Thermometer size={16} aria-hidden="true" /><span class="num">{t(offLine.text, { n: offLine.n })}</span><button type="button" class="linkbtn" onclick={resetOff}>{t('Reset|offset')}</button></p>
       {/if}
     </div>
-    {#if suggestion.state !== 'none'}
-      <!-- v0.47.0: the one main action of the page -->
+    <!-- v0.47.0: the one main action of the page; «Neue Kleider direkt anlegen» (Noah 18.12.2026): «Clothing» beside it, on a phone in the same row -->
+    <ActionRow class="hacts" data-wardrobe-actions>
+      {#if suggestion.state !== 'none'}
       <button type="button" class="btn hi wear-btn" aria-controls="w-today" onclick={showToday}><Sparkles size={20} aria-hidden="true" />{suggestion.win?.tomorrow ? t('What do I wear tomorrow?') : t('What do I wear today?')}{#if suggestion.state === 'ok'}<span class="num"> · {suggestion.outfit.c}°</span>{/if}</button>
-    {/if}
+      {/if}
+      <button type="button" class="btn add-btn" onclick={startAdd} aria-label={t('Add clothing')} data-wardrobe-add><Plus size={20} aria-hidden="true" />{t('Clothing|add')}</button>
+    </ActionRow>
   </header>
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card, the tip of the day, at the end the example «Was trage ich bei wie viel Grad?».
     Without an open trip the Einstieg carries the tip of the day (as on Aktiv), the tip line only when it is taken away. -->
@@ -617,7 +635,7 @@
 
       {#if $itemsQ && !w.n}
         <!-- v0.127.0 A-U2: the one empty building block -->
-        <div class="nowear"><Empty icon={Layers} title={t('No clothing yet')} text={t('No clothing here yet. Clothing is every item of the categories On-bike clothing, Rain & cold, Off-bike clothing and Shoes, and every item with a layer or a body zone.')} action={{ label: t('Add item'), onclick: () => addItem() }} /></div>
+        <div class="nowear"><Empty icon={Layers} title={t('No clothing yet')} text={t('No clothing here yet. Clothing is every item of the categories On-bike clothing, Rain & cold, Off-bike clothing and Shoes, and every item with a layer or a body zone.')} action={{ label: t('Add clothing'), onclick: startAdd }} /></div>
       {/if}
 
       <TopButton />
@@ -793,6 +811,7 @@
 {/if}
 
 {#if editing}<ItemDialog item={editing} {items} onclose={() => (editing = null)} />{/if}
+{#if adding}<ItemDialog item={null} {items} preset={adding} onsaved={addedNote} onclose={() => (adding = null)} />{/if}
 
 <style>
   /* v0.47.0 «Aufpimpen» (design release D1, style sheet «Gletscher»): a header with one main action,
@@ -848,6 +867,12 @@
   }
   .offset :global(svg) {
     color: var(--l3);
+  }
+  .add-btn {
+    min-height: var(--tap-m);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: var(--fs-body);
   }
   .wear-btn {
     min-height: var(--tap-m);
@@ -1397,7 +1422,7 @@
     color: var(--ink);
   }
   @media (max-width: 719px) {
-    .wear-btn {
+    :global(.hacts) {
       width: 100%;
     }
   }
