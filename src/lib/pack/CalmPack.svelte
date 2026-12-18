@@ -605,7 +605,7 @@
           </section>
         {/if}
         <div class="bag-groups blist" class:cols={!phone.matches}>
-          {#if worn.n}<WornCard {worn} {itemsById} {reasons} totalG={stats?.onMeG ?? null} range={swapRange} {wardrobeHref} onswap={(entry, item) => (swapping = { entry, item })} />{/if}
+          {#if worn.n}<WornCard {worn} {itemsById} {reasons} totalG={stats?.onMeG ?? null} range={swapRange} {wardrobeHref} readonly={fixed} onreopen={actions.reopen} onswap={(entry, item) => (swapping = { entry, item })} />{/if}
           {#each groups as group (group.key)}
             {@const Icon = icon(group)}
             {@const full = litresOver(group)}
