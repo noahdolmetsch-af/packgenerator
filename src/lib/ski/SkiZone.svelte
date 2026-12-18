@@ -7,8 +7,9 @@
    */
   import { onMount } from 'svelte';
   import { setPlan } from './skidb.js';
+  import { togglePlanList } from './planlists.js';
   import { loadTerrain, zoneMeters } from '../skivorschlaege/terrain.js';
-  import { ASPECTS, toggleId, zoneHeight } from '../skivorschlaege/lawinen.js';
+  import { ASPECTS, zoneHeight } from '../skivorschlaege/lawinen.js';
   import { t, num } from '../i18n.svelte.js';
 
   let { trip, plan = {}, line = [] } = $props();
@@ -34,7 +35,7 @@
   <label class="sk-field"><span>{t('Danger spots above (m)')}</span><input class="inp num" inputmode="numeric" value={plan.zoneFrom ?? ''} onchange={(e) => setPlan(trip.id, { zoneFrom: zoneHeight(e.currentTarget.value) })} data-f="zoneFrom" /></label>
   <div class="sk-chips" role="group" aria-label={t('Aspects named in the bulletin')}>
     {#each ASPECTS as a (a.id)}
-      <button type="button" class="sk-chip num" aria-pressed={aspects.includes(a.id)} onclick={() => setPlan(trip.id, { aspects: toggleId(plan.aspects, a.id, ASPECTS) })} data-aspect={a.id}>{label(a.id)}</button>
+      <button type="button" class="sk-chip num" aria-pressed={aspects.includes(a.id)} onclick={() => togglePlanList(trip.id, 'aspects', a.id, ASPECTS)} data-aspect={a.id}>{label(a.id)}</button>
     {/each}
   </div>
   {#if metres != null && where}
