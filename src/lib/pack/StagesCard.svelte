@@ -13,7 +13,8 @@
   import { ChevronRight, Tent, Flag } from '@lucide/svelte';
   import { weiter } from '../daumen.js'; // FE16: «Weiter» to the next field, the number keyboard
 
-  let { trip, onchange = null } = $props();
+  // onplan: opens «Plan the stages» (days by riding time, beds at the end of each day)
+  let { trip, onchange = null, onplan = null } = $props();
 
   const plan = $derived(stagePlan(trip));
   const own = $derived(ownStages(trip));
@@ -48,7 +49,12 @@
       <h2 id="sc-h">{t('Stages|trip')}</h2>
       <p class="sub">{sub}</p>
     </div>
-    {#if onchange}<button type="button" class="btn btn-link lk" onclick={edit}>{t('Divide|stages')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+    {#if onchange}
+      <span class="lks">
+        {#if onplan && hasRoute}<button type="button" class="btn btn-link lk" onclick={onplan} data-stages-plan>{t('Plan the stages')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}
+        <button type="button" class="btn btn-link lk" onclick={edit}>{t('Divide|stages')}<ChevronRight size={16} aria-hidden="true" /></button>
+      </span>
+    {/if}
   </div>
   <ol class="card rows">
     {#each plan as s (s.day)}
@@ -104,6 +110,12 @@
     margin: 2px 0 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .lks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 8px;
   }
   .lk {
     gap: 2px;
