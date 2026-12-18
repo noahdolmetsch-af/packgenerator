@@ -135,7 +135,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="mapbox" data-route-map onclick={(e) => !e.target.closest('.mk, button, a') && (bigMap = true)}>
         <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
-        <button type="button" class="big btn icon" aria-label={t('Open the map big')} onclick={() => (bigMap = true)} data-route-map-big><Maximize2 size={18} aria-hidden="true" /></button>
+        <button type="button" class="big btn icon" aria-label={t('Open the map big')} onclick={() => (bigMap = true)} data-route-map-big><Maximize2 size={16} aria-hidden="true" /></button>
       </div>
       {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
