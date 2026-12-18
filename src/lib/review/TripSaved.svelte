@@ -21,6 +21,7 @@
    * free for the tile row of the SK round.
    */
   import { t, tn, num, nameOf, locale } from '../i18n.svelte.js';
+  import ItemThumb from '../ui/ItemThumb.svelte';
   import { stravaName } from '../stravanames.js';
   import { formatWeight } from '../gear.js';
   import { tripFacts, planVsReal, nextTripAfter, nextHints, withActs } from './rueckblick.js';
@@ -303,6 +304,9 @@
   /* ---------- SN2x: Gepäck und Velo ---------- */
   const packed = $derived(packedList(trip, items, containers, d.packed ?? null));
   const ptot = $derived(packedTotals(packed));
+  // «Teil per Foto» Paket 2: the tiny photo kept on the saved debrief; an older debrief has none, so the item's photo of today is shown
+  const thumbOf = (x) => x.photo ?? byId[x.id]?.photo ?? '';
+  const packedPhotos = $derived(packed.some((b) => b.items.some((x) => thumbOf(x))));
   // Klick-Rundgang 22.10.2026 H12: the trip head shows the one trip weight (packed and worn); this line names
   // it too and says how much of it is in the bags, so the two numbers no longer seem to disagree
   const allG = $derived(tripStats(trip, items, containers, bike, 0)?.packG ?? null);
@@ -772,7 +776,7 @@
               <ul class="rv-box">
                 {#each packed as b (b.slot)}
                   <li><details class="pkb"><summary class="rv-row"><span class="rv-ic" aria-hidden="true"><Briefcase size={18} /></span><span class="rv-m"><span class="rv-t">{t(b.name)}</span><span class="rv-s">{b.items.map((x) => nameOf(x) + (x.qty > 1 ? ` × ${x.qty}` : '')).join(', ')}</span></span><span class="rv-v">{b.g != null ? kg(b.g) : DASH}</span><ChevronRight class="rv-chev" size={18} aria-hidden="true" /></summary>
-                    <ul class="pki">{#each b.items as x (x.id)}<li><span>{nameOf(x)}{x.qty > 1 ? ` × ${x.qty}` : ''}</span><span class="num">{x.g != null ? formatWeight(x.g) : DASH}</span></li>{/each}</ul></details></li>
+                    <ul class="pki">{#each b.items as x (x.id)}<li><span class="pkn"><ItemThumb item={{ photo: thumbOf(x) }} size={28} slot={packedPhotos} />{nameOf(x)}{x.qty > 1 ? ` × ${x.qty}` : ''}</span><span class="num">{x.g != null ? formatWeight(x.g) : DASH}</span></li>{/each}</ul></details></li>
                 {/each}
               </ul>
               <p class="rv-note"><Lightbulb size={16} aria-hidden="true" /><span>{d.packed ? t('As it was packed. The list stays fixed, also when you change gear or the template later.') : t('From the trip and your gear today.')}</span></p>
@@ -1242,6 +1246,12 @@
     padding: 0;
     list-style: none;
     font-size: var(--fs-small);
+  }
+  .pkn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
   .pki li {
     display: flex;
