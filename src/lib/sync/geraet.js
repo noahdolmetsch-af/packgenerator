@@ -59,6 +59,7 @@ export const GERAET_DATEIEN = {
   'lib/draw/DrawSheet.svelte': 'ansicht',
   'lib/fehler/felog.js': 'laufend',
   'lib/firststart.js': 'gemerkt',
+  'lib/hadData.js': 'gemerkt', // «this device had data» (Noah «1-4a» 18.12.2026): the mark has to survive an emptied database, so it lives next to it
   'lib/flow/NachtragHint.svelte': 'gemerkt',
   'lib/flow/hobby/MsHow.svelte': 'gemerkt',
   'lib/flow/ui.svelte.js': 'laufend',
