@@ -1,6 +1,6 @@
 # Rennplanung: leichter zurechtfinden
 
-PR (Nummer nach dem Öffnen) · 18.12.2026 · Auftrag: Noah «1-5a» (Thread «Rennplanung online als Nutzer durchklicken»)
+PR 2476 · 18.12.2026 · Auftrag: Noah «1-5a» (Thread «Rennplanung online als Nutzer durchklicken»)
 
 ## Was ist neu
 - Ein Rennen öffnet auf dem ersten Reiter «Bereit?» (früher «Planung»). Der frühere Reiter «Plan» heisst «Zeitplan».
