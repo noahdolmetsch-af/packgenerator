@@ -57,6 +57,7 @@
   import TripSaved from '../lib/review/TripSaved.svelte';
   import UndoToast from '../lib/review/UndoToast.svelte';
   import { packedList } from '../lib/review/ganz.js';
+  import { snapThumbs } from '../lib/gear/snapfoto.js';
   import PageTiles from '../lib/sk/PageTiles.svelte'; // SK: the tile row at the page end
   import { mainStep, betweenHref, isDayTrip } from '../lib/phase.js';
   import TemplateOffer from '../lib/debrief/TemplateOffer.svelte';
@@ -368,6 +369,10 @@
     const out = applyDebrief({ ...$state.snapshot(d), rideNotes: $state.snapshot(freeNotes) }, trip, items, learnings, templates, on, { newItemId: (n) => `W${stamp}${n}` });
     const km = kmUpdate(bike, d);
     const sortedAt = new Date().toISOString();
+    // «Teil per Foto» Paket 2: tiny photos of the packed items are made before the transaction (it must not wait for a picture)
+    // (the gear is read fresh here: «Packing list, as packed» must never be made from a list that has not finished loading)
+    const gear = await db.items.toArray();
+    const thumbs = await snapThumbs(trip, gear);
     await db.transaction('rw', [db.items, db.learnings, db.debriefs, db.trips, db.settings, db.bikes, db.notes, db.kmBook], async () => {
       // v0.26.1 (Noah 19b): an Inbox note that became a learning here is sorted there too (no second learning later).
       for (const n of out.notes) await db.notes.update(n.id, { status: 'sorted', to: { kind: 'learning', label: 'Learning', ref: n.learningId }, sortedAt });
@@ -390,7 +395,7 @@
       if (out.templates) await saveTemplates(db, out.templates);
       d.applied = [...d.applied, ...on];
       // SN2x U5 «Packliste, wie gepackt»: the list as it was packed, kept fixed on the debrief
-      d.packed = packedList(trip, items, $bagsQ ?? []);
+      d.packed = packedList(trip, gear, $bagsQ ?? [], null, thumbs);
       d.status = 'done';
       d.doneAt = new Date().toISOString();
       await db.debriefs.put($state.snapshot(d));
