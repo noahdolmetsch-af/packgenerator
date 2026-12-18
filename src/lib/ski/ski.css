@@ -52,6 +52,12 @@ div.sk {
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
+.sk-daybar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
 .sk-pad {
   padding: 16px 18px;
   min-width: 0;

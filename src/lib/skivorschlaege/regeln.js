@@ -142,6 +142,9 @@ export function rng(seed) {
 }
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^a-zäöüéèàç0-9]+/g, ' ').trim();
+/** The ski trips that are over (finished, or their day has passed), not skipped: only these say what you usually climb and which peaks you know (a trip that is only planned has not happened yet). */
+export const pastOf = (skiTrips = [], today = '') =>
+  skiTrips.filter((t) => t && !t.skipped && (!!t.finished || t.status === 'done' || (!!t.startDate && !!today && t.startDate < today)));
 /** The peaks you have been on: the names of the peaks in the Gipfelbuch (ski or hike) and on your ski tours. → a Set of normalised names. */
 export function visitedOf(book, skiTrips = []) {
   const out = new Set();
