@@ -15,6 +15,10 @@
   import { localDay } from '../../lib/localday.js';
   import SkiHoehe from '../../lib/ski/SkiHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026 «4b»)
   import Empty from '../../lib/ui/Empty.svelte';
+  import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import SkiLawinen from '../../lib/ski/SkiLawinen.svelte'; // «Lawinenprobleme» and «Vor der Tour» (Noah 18.12.2026 «1a 2a 3a 4a 5a»)
+  import SkiSteil from '../../lib/skivorschlaege/SkiSteil.svelte'; // the steepness of the route in classes
+  import { lawinenLinks } from '../../lib/skivorschlaege/lawinenlinks.js'; // the four White Risk pages
   import { t, locale } from '../../lib/i18n.svelte.js';
 
   let { id = '' } = $props();
@@ -25,6 +29,7 @@
   const ski = $derived(trip?.ski ?? {});
   const plan = $derived(ski.plan ?? {});
   const level = $derived(dangerOf(plan.level));
+  const routeLine = $derived(Array.isArray(trip?.route?.line) && trip.route.line.length > 1 ? trip.route.line : null);
   const longDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const SUB_NAMES = { '-': 'low within the level', '=': 'middle', '+': 'high within the level' };
 
@@ -72,7 +77,19 @@
             <p class="sk-tip" data-level-text>{#if level.level >= 4}<TriangleAlert size={16} aria-hidden="true" />{/if}<span>{t(level.text)}</span></p>
           {/if}
           <a class="ext" href={BULLETIN_URL} target="_blank" rel="noopener">{t('Open the avalanche bulletin (SLF)')}<ExternalLink size={14} aria-hidden="true" /></a>
+          <LinkRow data-whiterisk>
+            {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
+          </LinkRow>
         </section>
+
+        <SkiLawinen {trip} {plan} part="problems" />
+
+        {#if routeLine}
+          <section class="surf sk-pad box" aria-labelledby="st-h" data-plan="steep">
+            <h2 id="st-h" class="sk-title">{t('Steepness of the route')}</h2>
+            <SkiSteil line={routeLine} />
+          </section>
+        {/if}
 
         <section class="surf sk-pad box" aria-labelledby="cd-h" data-plan="conditions">
           <h2 id="cd-h" class="sk-title">{t('Conditions')}</h2>
@@ -103,6 +120,7 @@
             <label class="sk-field"><span>{t('Time moving (planned)')}</span><input class="inp num" value={durationText(plan.timeMin)} placeholder="3:30" onchange={(e) => setPlan(trip.id, { timeMin: parseDuration(e.currentTarget.value) })} data-f="time" /></label>
           </div>
         </section>
+        <SkiLawinen {trip} {plan} part="pre" />
         <a class="btn hi sk-go" href="#/ski" data-plan-done>{t('Done')}</a>
       </div>
     </div>
