@@ -16,11 +16,11 @@ export const PARTS = [
 ];
 export const PART_KEYS = PARTS.map((p) => p.key);
 
-/** #/race → null; #/race/trip-1 → { id, part: 'plan' }; #/race/trip-1/route → { id, part: 'route' }. */
+/** #/race → null; #/race/trip-1 → { id, part: 'planung' } (the first tab, Noah «1-5a» 18.12.2026); #/race/trip-1/route → { id, part: 'route' }. */
 export function raceRoute(hash = '') {
   const parts = hash.split('?')[0].split('/').slice(2).map((x) => decodeURIComponent(x));
   if (!parts[0]) return null;
   if (parts[0] === 'brief') return { id: parts[1] ?? '', part: 'brief' };
-  return { id: parts[0], part: PART_KEYS.includes(parts[1]) ? parts[1] : 'plan' };
+  return { id: parts[0], part: PART_KEYS.includes(parts[1]) ? parts[1] : 'planung' };
 }
 export const raceHref = (id, part = '') => `#/race/${encodeURIComponent(id)}${part ? `/${part}` : ''}`;

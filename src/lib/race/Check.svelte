@@ -9,6 +9,7 @@
   import { Upload, Eraser, ChevronLeft, ChevronRight, Copy, History, ClipboardCheck, Scale, Check as CheckIcon } from '@lucide/svelte';
   import { SHEETS, STATIONS, RACE_QUESTIONS, BAGS, LIST, SLEEP_COLS, SLEEP_ROWS, NIGHT, DAY_BEFORE, dayBeforeDone, AFTER, afterNotes, afterCount, valueOf, withValue, answersFrom, filled, takeOver, setupWeight } from './check-lib.js';
   import { offerDone } from '../ui/rename.svelte.js';
+  import { queryOf } from '../frei.js';
   import { askDelete } from '../ui/ask.js';
   import { t, tn, num } from '../i18n.svelte.js';
 
@@ -33,6 +34,26 @@
     }
     document.querySelector('[data-race-check]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
+  // «Dorthin gehen» from the planning (Noah «1-5a» 18.12.2026): ?sheet=<id> opens that sheet, ?to=countdown the bike countdown; the page scrolls
+  // there and the place flashes once (the same flash as «Try it» in the race parts)
+  $effect(() => {
+    const want = queryOf(location.hash, 'sheet');
+    const to = queryOf(location.hash, 'to');
+    const inSheets = SHEETS.some((x) => x.id === want);
+    if (!inSheets && to !== 'countdown') return;
+    if (inSheets) sheet = want;
+    let n = 0;
+    const timer = setInterval(() => {
+      const el = document.querySelector(inSheets ? '[data-race-check]' : '[data-race-countdown]');
+      if (el || ++n > 40) clearInterval(timer);
+      if (!el) return;
+      el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const box = inSheets ? el.querySelector('[data-check-sheet]') : el;
+      box?.classList.add('rc-flash');
+      setTimeout(() => box?.classList.remove('rc-flash'), 2400);
+    }, 100);
+    return () => clearInterval(timer);
+  });
   const at = $derived(SHEETS.findIndex((x) => x.id === sheet));
   const cur = $derived(SHEETS[at]);
   const check = $derived(ctx.stored.check ?? null);
