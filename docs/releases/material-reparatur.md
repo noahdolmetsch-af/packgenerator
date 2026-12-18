@@ -1,6 +1,6 @@
 # Material: fünf Fehler aus dem Klicktest repariert
 
-PR #<Nummer> · 18.12.2026 · Auftrag: Noah «reparatur bauen» (Thread «Material online als Nutzer durchklicken»)
+PR #2474 · 18.12.2026 · Auftrag: Noah «reparatur bauen» (Thread «Material online als Nutzer durchklicken»)
 
 ## Was ist neu
 - Das Fenster eines Teils öffnet sich oben und nicht mehr schon halb nach unten gescrollt (A1). Ursache: ein leeres Meldungsfeld am Fussende wurde als «neue Meldung» in Sicht gerollt; leere Meldungen rollen nicht mehr.
