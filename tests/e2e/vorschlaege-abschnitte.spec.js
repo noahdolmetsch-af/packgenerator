@@ -10,7 +10,7 @@ const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 const TOUR = FIRST200.find((x) => x.km >= 25 && x.km <= 60 && x.line.length > 40 && !x.days && x.et > 0);
 test.use({ cardsOpen: false }); // this spec looks at the closed lines themselves
 
-test('Tour page on a phone: four parts are one line each, a tap opens one, the jump row opens a folded part', async ({ page, context }, info) => {
+test('Tour page on a phone: five parts are one line each, a tap opens one, the jump row opens a folded part', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone', 'the parts fold only on a phone');
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -19,7 +19,7 @@ test('Tour page on a phone: four parts are one line each, a tap opens one, the j
   await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
   await ready(page);
 
-  for (const id of ['vs:schlafen', 'vs:hoehe', 'vs:anreise', 'vs:neuland']) await expect(page.locator(`[data-card-line="${id}"]`)).toBeVisible();
+  for (const id of ['vs:schlafen', 'vs:hoehe', 'vs:anstiege', 'vs:anreise', 'vs:neuland']) await expect(page.locator(`[data-card-line="${id}"]`)).toBeVisible();
   // the line of the height part says what is in it, the part itself is not shown
   await expect(page.locator('[data-card-line="vs:hoehe"] .cf-hint')).toContainText(/km · \+.* m · höchster Punkt/);
   await expect(page.locator('#vs-prof')).toBeHidden();
