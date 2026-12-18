@@ -1,6 +1,6 @@
 # Sammlungen und Notizen bei der Merkliste der Tourenvorschläge
 
-PR folgt · 18.12.2026 · Auftrag: Noah «1a und b», «3a» (Thread «Beste Tourenplanung aller Welten skizzieren»)
+PR 2465 · 18.12.2026 · Auftrag: Noah «1a und b», «3a» (Thread «Beste Tourenplanung aller Welten skizzieren»)
 
 ## Was ist neu
 - Eine gemerkte Tour liegt in höchstens einer **Sammlung** deiner Wahl (oder in keiner). Auf der Tour: Knopf «In eine Sammlung legen» (Fenster: keine, eine bestehende oder «Neue Sammlung …»), dasselbe im ⋯-Menü der Karte.
