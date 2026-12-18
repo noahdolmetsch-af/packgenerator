@@ -1,6 +1,6 @@
 # Mehr Filter bei den Tourenvorschlägen
 
-PR folgt · 17.12.2026 · Auftrag: Noah «1a und b» (Thread «Beste Tourenplanung aller Welten skizzieren»)
+PR 2459 · 17.12.2026 · Auftrag: Noah «1a und b» (Thread «Beste Tourenplanung aller Welten skizzieren»)
 
 ## Was ist neu
 - Tourenvorschläge › Filter: neue geschlossene Zeile «Mehr Filter: Länge, Anstiege, Untergrund» (`src/lib/vorschlaege/mass.js`). Sechs Gruppen mit je einer Wahl: Länge, Höhenmeter, Höhenmeter je km (flach, wellig, steil), höchster Punkt, Anstiege (kein Anstieg steiler als 12 %, längster Anstieg bis 3 km, ein Anstieg über 5 km) und Untergrund (viel Singletrail, wenig Asphalt, meist Schotter und Wege).
