@@ -8,6 +8,7 @@ PR · 18.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» und «zudem, wichtig, folge
 - **Vor der Tour** (neue Karte, sechs Haken, `trip.ski.plan.pre`); der Start-Check zeigt nur lesend «Vor der Tour: n von 6 abgehakt» mit Link.
 - **White Risk**: die vier Seiten (Bulletin, Lage, Neuschnee, Tourenkarte) als Linkreihe in der Karte «Lawinengefahr» und auf der Routenseite.
 - **Standardliste Skitour**: Powerbank, Karte und Kompass, Lawinenairbag (falls vorhanden).
+- Behoben (aus dem Live-Test des Vorgänger-PRs 2451): ein Leaflet-Fehler «_leaflet_pos» am Handy beim Verlassen der Karte der Vorschläge (Zoom-Flug lief in die entfernte Karte); die Karte springt jetzt ohne Flug.
 - `skiRouteById(key)` (`lookup.js`): eine Skiroute aus ihrem Schlüssel `sk-<n>`, für die Sammlungen des Threads «Beste Tourenplanung».
 
 ## Was fällt weg oder rutscht tiefer
