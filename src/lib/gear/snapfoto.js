@@ -1,12 +1,12 @@
 /**
  * «Teil per Foto» Paket 2 (Noah 17.12.2026 «4a», written ja 18.12.2026): when a trip is closed (the debrief is saved),
  * the list «Packing list, as packed» keeps the NAME and a tiny PHOTO of every item that was packed. The photo is a
- * thumbnail of the item's photo (128 px, about 3 KB), so a trip of 50 items adds about 150 KB to the backup at most.
+ * thumbnail of the item's photo (192 px, about 6 to 12 KB), so a trip of 50 items adds about 600 KB to the backup at most.
  * Items without a photo add nothing. Nothing is migrated: only the debrief that is saved from now on carries photos;
  * older ones show the item's photo of today (see TripSaved.svelte).
  */
-export const SNAP_PX = 128;
-export const SNAP_QUALITY = 0.65;
+export const SNAP_PX = 192;
+export const SNAP_QUALITY = 0.7;
 
 /** A thumbnail (JPEG data URL, longest side SNAP_PX) of a photo data URL; '' when it cannot be made. Needs a browser. */
 export async function snapThumb(dataUrl, px = SNAP_PX, quality = SNAP_QUALITY) {

@@ -3,7 +3,7 @@
 Auftrag: Noah 17.12.2026 «4a» und geschriebenes Ja 18.12.2026. Thread «Material per Foto erfassen».
 
 ## Was ist neu
-- Beim Speichern eines Rückblicks hält die Liste «Packliste, wie gepackt» zu jedem Teil mit Foto ein winziges Foto fest (128 px, etwa 3 bis 7 KB). Im Rückblick, Gruppe «Gepäck und Velo», steht es klein vor dem Namen. Teile ohne Foto halten den Platz frei, damit die Namen in einer Spalte stehen.
+- Beim Speichern eines Rückblicks hält die Liste «Packliste, wie gepackt» zu jedem Teil mit Foto ein winziges Foto fest (192 px, etwa 6 bis 12 KB). Im Rückblick, Gruppe «Gepäck und Velo», steht es klein vor dem Namen. Teile ohne Foto halten den Platz frei, damit die Namen in einer Spalte stehen.
 - Das Foto bleibt so, wie es auf dieser Tour war, auch wenn du das Teil oder sein Foto später änderst oder löschst.
 - Früher gespeicherte Rückblicke zeigen das Foto des Teils von heute.
 - Behoben: Wer einen Rückblick unmittelbar nach dem Öffnen speicherte, konnte eine leere Packliste festhalten, weil die Teileliste noch lud.

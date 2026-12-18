@@ -27,7 +27,7 @@ describe('Teil per Foto Paket 2: Schnappschuss mit kleinem Foto', () => {
     expect(packedList(trip, later, [], structuredClone(snap), { A: 'data:image/jpeg;base64,NEW' })).toEqual(snap);
   });
   it('a thing that is not a photo, or a photo this device cannot read, gives no thumbnail (no browser here)', async () => {
-    expect(SNAP_PX).toBe(128);
+    expect(SNAP_PX).toBe(192);
     expect(await snapThumb('')).toBe('');
     expect(await snapThumb('https://example.org/a.jpg')).toBe('');
     expect(await snapThumb('data:image/jpeg;base64,AAAA')).toBe('');
