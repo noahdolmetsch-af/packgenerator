@@ -1,6 +1,6 @@
 # Weglassen sagt die Wahrheit
 
-PR #<Nummer> · 18.12.2026 · Auftrag: Noah «wen ich dinge weglasse, bleiben sie trotzdem sichtbar» (Thread «Weggelassene Kleider aus Packliste entfernen»)
+PR #2471 · 18.12.2026 · Auftrag: Noah «wen ich dinge weglasse, bleiben sie trotzdem sichtbar» (Thread «Weggelassene Kleider aus Packliste entfernen»)
 
 ## Was ist neu
 - Bei einer schon gefahrenen (abgeschlossenen oder bewerteten) Tour ist die Karte «Am Körper» nur zum Lesen: kein «Tauschen» und kein «Weglassen» mehr. Vorher sagte die App «… weggelassen, bleibt im Kleiderschrank», änderte aber nichts, weil die Liste einer gefahrenen Tour fest ist.
