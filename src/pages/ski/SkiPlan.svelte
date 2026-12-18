@@ -16,6 +16,8 @@
   import SkiHoehe from '../../lib/ski/SkiHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026 «4b»)
   import Empty from '../../lib/ui/Empty.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import SkiZug from '../../lib/ski/SkiZug.svelte'; // the timetable to the start and back
+  import SkiOffline from '../../lib/ski/SkiOffline.svelte'; // the map of the route offline (one closed line)
   import SkiZone from '../../lib/ski/SkiZone.svelte'; // the bulletin's height and aspects against the route
   import SkiLawinen from '../../lib/ski/SkiLawinen.svelte'; // «Lawinenprobleme» and «Vor der Tour» (Noah 18.12.2026 «1a 2a 3a 4a 5a»)
   import SkiSteil from '../../lib/skivorschlaege/SkiSteil.svelte'; // the steepness of the route in classes
@@ -91,6 +93,7 @@
             <SkiSteil line={routeLine} />
           </section>
           <SkiZone {trip} {plan} line={routeLine} />
+          <SkiOffline {trip} line={routeLine} />
         {/if}
 
         <section class="surf sk-pad box" aria-labelledby="cd-h" data-plan="conditions">
@@ -114,6 +117,8 @@
             {/each}
           </div>
         </section>
+
+        {#if routeLine}<SkiZug {trip} line={routeLine} />{/if}
 
         <section class="surf sk-pad box" aria-labelledby="pl-h" data-plan="numbers">
           <h2 id="pl-h" class="sk-title">{t('The plan in numbers')}</h2>
