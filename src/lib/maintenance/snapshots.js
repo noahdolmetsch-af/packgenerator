@@ -11,6 +11,7 @@ import { TEST_MODE, TEST_SNAP_DB } from '../testmodus.js';
 import { buildBackup, backupHeader, restoreBackup, countRows } from '../backup.js';
 import { readMaint } from './settings.js';
 import { DATA_TABLES, DEVICE_SETTINGS } from '../db.js';
+import { hadDataForget } from '../hadData.js';
 
 export const SNAP_DB = TEST_MODE ? TEST_SNAP_DB : 'pack-generator-snapshots'; // «Testkopie» (?test): its own copies
 // P3b «Daten sicher» (Noah 15.10.2026, rule 5a): also a copy before every import of a backup file
@@ -237,6 +238,7 @@ export async function resetAll(db, sdb, { current = null, now = new Date() } = {
       if (keep.length) await table.bulkPut(keep);
     }
   });
+  hadDataForget(); // on purpose: the next empty start is a new start, not «your data is missing» (hadData.js)
   return id;
 }
 

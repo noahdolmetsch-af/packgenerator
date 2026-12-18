@@ -1,0 +1,10 @@
+# Die App merkt, wenn Daten fehlen, und sichert ausserhalb der App
+
+18.12.2026 · Auftrag: Noah «1-4a» (Antwort auf vier Fragen nach dem Fund «App ist leer, keine Daten mehr», Thread «Leere App am Handy dringend reparieren»)
+
+- **Befund** (18.12. 10:18): Auf Noahs Handy (Samsung A56, App auf dem Startbildschirm) war der gesamte Website-Speicher leer: die Datenbank, auch die Kopien «Vor Updates», dazu keine Backup-Datei und kein Auto-Backup-Ordner. Die kleinen Merker des Browsers (`localStorage`, z. B. «Neu seit deinem letzten Besuch») blieben. Seit 15.12. änderte kein Update Datenbank oder Schema (2452, 2453, 2454 und die Bibliotheken-Aktualisierung fassen sie nicht an), und `snapshotOnStart` macht ohne Daten keine Kopie, löscht aber auch nichts. Wahrscheinliche Ursache: Android oder Chrome verwarf den Website-Speicher; «dauerhafter Speicher» war vorher grün und half nicht.
+- **Entscheid 1a:** Das Startfenster erkennt «dieses Gerät hatte schon Daten» (Marke `pg.hadData` in `localStorage`, Tag des letzten Starts mit Daten, nicht in Daten, Backup oder Abgleich) und zeigt dann «Deine Daten fehlen auf diesem Gerät» mit «Backup laden» an erster Stelle; Beispiele und «Leer starten» kommen erst nach «Stattdessen neu beginnen». «Später» ruht einen Tag statt drei. Die Marke löscht nur ein bewusstes «Neu beginnen» (`resetAll`).
+- **Entscheid 2a:** Am Handy ohne Auto-Backup-Ordner sagt eine ruhige Zeile in Ich › «Wartet auf dich» und auf Heute «Noch keine Sicherung ausserhalb der App» mit «Ordner wählen». Ist ein Backup ohnehin fällig, zeigt Heute nur diese rote Zeile.
+- **Entscheid 3a:** Der Abgleich als zweite Sicherung wird nicht gebaut, sondern erst auf seine Datenmenge geprüft (das Backup ist 147 MB) und dann Noah vorgeschlagen.
+- **Entscheid 4a:** Ich › Daten und Backup sagt in Worten, ob der Browser die Daten dauerhaft behält, dass Grün nicht gegen gelöschte Website-Daten hilft, und bei Rot, wie man die App auf den Startbildschirm legt.
+- **Daten:** keine Änderung an Schema, Tabellen oder Backup-Format. Die Marke und die gewählte Datei (nur im Speicher der Seite) liegen ausserhalb der Daten.

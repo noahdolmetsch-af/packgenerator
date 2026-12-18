@@ -73,6 +73,7 @@
   import { latestOf } from '../lib/weight.js';
   import { SYNC_WISH, NUDGE_KEY, needsNudge } from '../lib/sync/nudge.js';
   import { zustandRows } from '../lib/home/zustand.js';
+  import { folderBackupSupported, chooseFolder } from '../lib/folderBackup.js';
   import { keepState, askKeep } from '../lib/storagekeep.js';
 
   // v0.125.0 A-J1: the hint «now under + New and at the bike» shows for 30 days from the first time
@@ -152,7 +153,19 @@
     navigator.storage?.estimate?.().then((e) => (space = e?.quota ? { used: e.usage ?? 0, quota: e.quota } : null), () => {});
     keepState().then((k) => (keep = k));
   });
-  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData }, { keepNow: async () => (keep = await askKeep()) }).filter((r) => r.key === 'z:space' || r.key === 'z:keep'));
+  // «Nothing saved outside the app» (Noah «1-4a» 18.12.2026): on a phone without an auto-backup folder, with the button that picks it (zustand.js)
+  const onPhone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse), (max-width: 700px)').matches;
+  // done: the line goes away by itself (the folder is in the database now); a folder the system does not allow says so in the line
+  let folderFail = $state(false);
+  async function pickFolder() {
+    folderFail = false;
+    try {
+      await chooseFolder(db);
+    } catch (err) {
+      folderFail = err?.name !== 'AbortError';
+    }
+  }
+  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData, folder: { supported: folderBackupSupported, state: $waitQ?.folder ? 'on' : 'off', phone: onPhone } }, { keepNow: async () => (keep = await askKeep()), folderNow: pickFolder }).filter((r) => r.key === 'z:space' || r.key === 'z:keep' || r.key === 'z:folder'));
   const waits = $derived.by(() => {
     const w = $waitQ;
     if (!w) return [];
@@ -166,7 +179,7 @@
     if (docDue) out.push({ key: 'docs', icon: FileText, text: tn(docDue, 'Documents: {n} expires soon', 'Documents: {n} expire soon'), sub: t('Passport, insurance, emergency sheet'), label: t('Open'), href: '#/me/docs' });
     // Noah 19.10.2026 «1a»: while the sync is off, a line with «Switch on» (it opens Data and backup at «Phone and computer»)
     if (w.sync) out.push({ key: 'sync', icon: Link2, text: t('Sync phone and computer: off'), sub: t('New entries stay on this device'), label: t('Switch on'), onclick: openSync, skip: { label: t('Only one device'), onclick: hideSync } });
-    for (const r of stateRows) if (!(r.key === 'z:keep' && w.backup)) out.push({ key: r.key.replace('z:', ''), icon: Database, text: r.short, sub: r.text, label: r.act.label, href: r.act.href, onclick: r.act.run });
+    for (const r of stateRows) if (!((r.key === 'z:keep' || r.key === 'z:folder') && w.backup)) out.push({ key: r.key.replace('z:', ''), icon: Database, text: r.short, sub: r.key === 'z:folder' && folderFail ? t('That folder did not work. Choose another one: some system folders are not allowed.') : r.text, label: r.act.label, href: r.act.href, onclick: r.act.run });
     return out;
   });
   function openSync() {
