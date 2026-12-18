@@ -1,6 +1,6 @@
 // Bereich: Heute
 import { describe, it, expect } from 'vitest';
-import { brauchstDu, MAX_CHIPS } from '../src/lib/home/brauchst.js';
+import { brauchstDu, splitName, MAX_CHIPS } from '../src/lib/home/brauchst.js';
 
 describe('Das brauchst du heute', () => {
   it('shows nothing when nothing applies', () => {
@@ -22,6 +22,13 @@ describe('Das brauchst du heute', () => {
     expect(c.map((x) => x.kind)).toEqual(['chain', 'care', 'charge']);
     expect(c[0].bikeId).toBe('b1');
     expect(c[2].href).toBe('#/pack?charge');
+  });
+  it('splits the bike name from the number so the chip can shorten only the name', () => {
+    expect(splitName('Gravel Bike: 4 due')).toEqual({ head: 'Gravel Bike', tail: ': 4 due' });
+    expect(splitName('Rain')).toEqual({ head: 'Rain', tail: '' });
+    const c = brauchstDu({ upRows: [{ key: 'care:b', text: 'Very long bike name: 4 due' }] });
+    expect(c[0].head).toBe('Very long bike name');
+    expect(c[0].tail).toBe(': 4 due');
   });
   it('shows at most three chips, the rain first', () => {
     const rows = ['chain:a', 'care:b', 'charge'].map((key) => ({ key, text: key }));

@@ -25,9 +25,9 @@
       {@const href = hrefOf(c)}
       <li>
         {#if href}
-          <a class="chip" {href} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="tx">{c.raw ? c.text : t(c.text)}</span></a>
+          <a class="chip" {href} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words" title={c.raw ? c.text : undefined}><span class="tx">{c.head ?? (c.raw ? c.text : t(c.text))}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></a>
         {:else}
-          <button type="button" class="chip" onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="tx">{c.raw ? c.text : t(c.text)}</span></button>
+          <button type="button" class="chip" onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words" title={c.raw ? c.text : undefined}><span class="tx">{c.head ?? (c.raw ? c.text : t(c.text))}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></button>
         {/if}
       </li>
     {/each}
@@ -81,5 +81,21 @@
     max-width: 22ch;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* the bike name gives way, the number behind it never does */
+  .words {
+    display: inline-flex;
+    min-width: 0;
+  }
+  .tx:has(+ .tail) {
+    max-width: 16ch;
+  }
+  @media (max-width: 480px) {
+    .tx:has(+ .tail) {
+      max-width: 10ch;
+    }
+  }
+  .tail {
+    flex: none;
   }
 </style>
