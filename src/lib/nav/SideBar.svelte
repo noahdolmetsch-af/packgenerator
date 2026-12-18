@@ -38,16 +38,53 @@
   // place of the page scrolls into view, so «Material» is never hidden behind the open «Velos»
   let placesEl = $state(null);
   let more = $state({ up: false, down: false });
-  // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026): the favourites under the places take the room that is left; a row goes while the places would have to scroll,
-  // a row comes back when more than a row of room is free (a row is about 32 px, 38 px of room is needed: no flicker)
+  // «Favoriten besser sichtbar» (Noah «1a» 13.12.2026): the favourites under the places take the room that is left. The room is measured against the NATURAL height
+  // of the list of places (its <ul>): the box itself stretches to fill the bar, so its own scrollHeight never shows free room (the rows only went away and never came back,
+  // Noah 18.12.2026 «favoriten menü spinnt»). The count is worked out in one step from the free room and the rows shown now, so it settles and never flickers.
   let favRows = $state(4);
+  const FAV_MAX = 6;
+  const btnRoom = (el) => {
+    const b = el.parentElement?.querySelector('.moredn');
+    return b ? b.offsetHeight + 6 : 0;
+  };
   const edges = () => {
     const el = placesEl;
     if (!el) return;
-    more = { up: el.scrollTop > 2, down: el.scrollTop + el.clientHeight < el.scrollHeight - 2 };
-    const slack = el.clientHeight - el.scrollHeight;
-    if (slack < -2 && favRows > 0) favRows -= 1;
-    else if (slack >= 38 && favRows < 6) favRows += 1;
+    // «Show more places» takes room from the list itself: the list only counts as cut off when it would still be cut off WITHOUT the button
+    // (else the button, once shown, keeps itself alive by the few pixels it takes: Noah 18.12.2026)
+    more = { up: el.scrollTop > 2, down: el.scrollTop + el.clientHeight + btnRoom(el) < el.scrollHeight - 2 };
+    settle();
+  };
+  // the count of favourites is measured once the bar stopped changing: a page change builds the tabs in steps, and every step would show another count.
+  // It is measured again every 120 ms and applied when two measures in a row agree (at most 8 times).
+  let settling = 0;
+  $effect(() => () => clearTimeout(settling));
+  const measure = () => {
+    const el = placesEl;
+    if (!el) return null;
+    const list = el.firstElementChild;
+    const natural = list ? list.offsetHeight : el.scrollHeight;
+    const rows = el.parentElement?.querySelectorAll('[data-side-fav]') ?? [];
+    const rowH = rows[0]?.offsetHeight || 32;
+    // the button «Show more places» appears while the list overflows and takes room too: it goes when the list fits, so its room counts as free
+    const free = el.clientHeight - natural + rows.length * rowH + btnRoom(el);
+    return Math.max(0, Math.min(FAV_MAX, Math.floor((free - 2) / rowH)));
+  };
+  const settle = () => {
+    clearTimeout(settling);
+    let last = null;
+    let n = 0;
+    const step = () => {
+      const target = measure();
+      if (target === null) return;
+      if (target === last || ++n >= 8) {
+        if (target !== favRows) favRows = target;
+        return;
+      }
+      last = target;
+      settling = setTimeout(step, 120);
+    };
+    settling = setTimeout(step, 120);
   };
   $effect(() => {
     void place, hash;

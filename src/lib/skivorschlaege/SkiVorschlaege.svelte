@@ -26,11 +26,14 @@
   import VeloHead from '../bikes/VeloHead.svelte';
   import { t, locale } from '../i18n.svelte.js';
   import { Check, ChevronRight, Download, ExternalLink, EyeOff, Info, Mountain, Shuffle, SlidersHorizontal, Sparkles, TriangleAlert, Car, TrainFront, Sun, Snowflake, Wind } from '@lucide/svelte';
-  import Linie from './Linie.svelte';
+  import KartenVorschau from './KartenVorschau.svelte';
+  import AnstiegProfil from './AnstiegProfil.svelte';
+  import SkiSteil from './SkiSteil.svelte';
+  import LinkRow from '../ui/LinkRow.svelte';
+  import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
-  import SkiKarte from './SkiKarte.svelte';
-  import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
-  import { routesOf, gradeName, GRADES, GROUPS, HMS, AWAYS, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName } from './regeln.js';
+    import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
+  import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
   import { loadWetter, numbersOf } from './wetter.js';
   import { WISHES_KEY } from '../skiplan.js';
 
@@ -106,7 +109,15 @@
   });
 
   const hero = $derived(routes ? heroOf(routes, flt, ctx, seed) : null);
-  const groups = $derived(routes ? groupsOf(routes, flt, ctx, seed, new Set(hero ? [hero.id] : [])) : []);
+  // four cards per group where the cards stand in four columns (a laptop), else three (Noah «5a» 17.12.2026)
+  let wideScreen = $state(typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1100px)').matches);
+  onMount(() => {
+    const mq = matchMedia('(min-width: 1100px)');
+    const on = () => (wideScreen = mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  });
+  const groups = $derived(routes ? groupsOf(routes, flt, ctx, seed, new Set(hero ? [hero.id] : []), wideScreen ? 4 : 3) : []);
   const found = $derived(routes ? filterRoutes(routes, flt, ctx).length : 0);
   const open = $derived(routes && openId ? routes.find((r) => r.id === openId) ?? null : null);
   const cantons = $derived(routes ? [...new Set(routes.map((r) => r.canton).filter(Boolean))].sort() : []);
@@ -122,13 +133,28 @@
     loadWetter(db, list).then((w) => live && (wx = w)).catch(() => {});
     return () => (live = false);
   });
-  // ---- «5a» the map of the suggestions: the routes of the suggestion of the day and the groups
-  let mapOpen = $state(false);
+  // ---- the map of the suggestions (Noah «3a» 17.12.2026): always open, every route of the filter is a pin; a tap shows its preview under the map
+  let SkiKarteC = $state(null); // Leaflet loads when the map comes near the screen
+  let mapBox = $state(null);
+  $effect(() => {
+    if (!mapBox || SkiKarteC) return;
+    const load = () => import('./SkiKarte.svelte').then((m) => (SkiKarteC = m.default));
+    if (typeof IntersectionObserver === 'undefined') {
+      load();
+      return;
+    }
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && (io.disconnect(), load()), { rootMargin: '300px' });
+    io.observe(mapBox);
+    return () => io.disconnect();
+  });
   const pins = $derived(
-    [hero ? { r: hero, group: 'hero' } : null, ...groups.flatMap((g) => g.items.map((r) => ({ r, group: g.key })))]
-      .filter(Boolean)
-      .map(({ r, group }) => ({ id: r.id, peak: r.peak, alt: r.alt, lat: r.start[0], lon: r.start[1], line: r.line, group })),
+    routes
+      ? filterRoutes(routes, flt, ctx).map((r) => ({ id: r.id, peak: r.peak, alt: r.alt, lat: r.start[0], lon: r.start[1], group: r.id === hero?.id ? 'hero' : groupKeyOf(r, ctx) }))
+      : [],
   );
+  let pickedId = $state(null);
+  const picked = $derived(pickedId && routes ? routes.find((r) => r.id === pickedId && pins.some((p) => p.id === r.id)) ?? null : null);
+  const selected = $derived(picked ? { id: picked.id, line: picked.line, group: picked.id === hero?.id ? 'hero' : groupKeyOf(picked, ctx) } : null);
   const numsOf = (r) => (wx ? numbersOf(wx.data, r, today) : null);
   const ageH = $derived(wx ? Math.floor((Date.now() - wx.at) / 36e5) : 0);
 
@@ -146,7 +172,7 @@
     [
       flt.regions.length ? flt.regions.join(', ') : t('All cantons'),
       t('up to {g}', { g: gradeName(flt.maxGrade) }),
-      t('up to {n} m climb', { n: fmt(flt.maxHm) }),
+      flt.minHm ? t('{a} to {b} m climb', { a: fmt(flt.minHm), b: fmt(flt.maxHm) }) : t('up to {n} m climb', { n: fmt(flt.maxHm) }),
       flt.maxAway ? t('way up to {n} min', { n: flt.maxAway }) : t('Whole Switzerland'),
     ].join(' · '),
   );
@@ -226,25 +252,46 @@
     return { day, rise: f(s.rise), set: f(s.set) };
   };
   const groupInfo = Object.fromEntries(GROUPS.map((g) => [g.key, g]));
+  const subOf = (g) => (g.key === 'usual' ? t('About {n} m of climb, like your last ski tours', { n: fmt(Math.round(ctx.usual / 50) * 50) }) : t(groupInfo[g.key].sub));
+  const STEP = 24; // «Show all» loads this many more routes with each tap, so every route of the group can be reached
   let all = $state(null); // the group that shows all its routes
-  const allList = $derived(all && routes ? groupAll(routes, all, flt, ctx, seed) : []);
+  let shown = $state(STEP);
+  const openAll = (key) => {
+    all = key;
+    shown = STEP;
+  };
+  const allList = $derived(all && routes ? groupAll(routes, all, flt, ctx, seed, new Set(hero ? [hero.id] : [])) : []);
+  // the climb filter «from … to …»: a lower end that is not below the upper one lifts the upper one
+  const setMinHm = (m) => {
+    flt.minHm = m;
+    if (flt.maxHm <= m) flt.maxHm = HMS.find((x) => x > m) ?? HMS[HMS.length - 1];
+  };
   const nowYear = new Date().getFullYear();
 </script>
 
-{#snippet numbers(r)}
+{#snippet dayRow(d)}
+  <div>
+    <b>{dayText(d.date)}</b>
+    {#if d.sunH != null}<span><Sun size={14} aria-hidden="true" />{t('{h} h sun', { h: d.sunH })}</span>{/if}
+    {#if d.snowCm != null}<span><Snowflake size={14} aria-hidden="true" />{t('{cm} cm fresh snow', { cm: Math.round(d.snowCm) })}</span>{/if}
+    {#if d.windKmh != null}<span><Wind size={14} aria-hidden="true" />{t('Wind {n} km/h', { n: Math.round(d.windKmh) })}</span>{/if}
+    {#if d.freezeM != null}<span>{t('Freezing level {m} m', { m: fmt(d.freezeM) })}</span>{/if}
+    {#if d.topC != null}<span>{t('At the peak about {c} °C', { c: d.topC.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>{/if}
+  </div>
+{/snippet}
+
+{#snippet numbers(r, withPast = false)}
   {@const n = numsOf(r)}
   {#if n}
+    {#if withPast && n.past?.length}
+      <h3 class="pastt" data-sv-past-title>{t('The last three days')}</h3>
+      <div class="wx" data-sv-past>
+        {#each n.past as d (d.date)}{@render dayRow(d)}{/each}
+      </div>
+      <h3 class="pastt">{t('The next days')}</h3>
+    {/if}
     <div class="wx" data-sv-wx>
-      {#each n.days as d (d.date)}
-        <div>
-          <b>{dayText(d.date)}</b>
-          {#if d.sunH != null}<span><Sun size={14} aria-hidden="true" />{t('{h} h sun', { h: d.sunH })}</span>{/if}
-          {#if d.snowCm != null}<span><Snowflake size={14} aria-hidden="true" />{t('{cm} cm fresh snow', { cm: Math.round(d.snowCm) })}</span>{/if}
-          {#if d.windKmh != null}<span><Wind size={14} aria-hidden="true" />{t('Wind {n} km/h', { n: Math.round(d.windKmh) })}</span>{/if}
-          {#if d.freezeM != null}<span>{t('Freezing level {m} m', { m: fmt(d.freezeM) })}</span>{/if}
-          {#if d.topC != null}<span>{t('At the peak about {c} °C', { c: d.topC.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>{/if}
-        </div>
-      {/each}
+      {#each n.days as d (d.date)}{@render dayRow(d)}{/each}
     </div>
     <p class="age" data-sv-age>{numLine(n)} · {ageH >= 3 ? t('Status of {h} hours ago.', { h: ageH }) : t('Numbers of Open-Meteo, a forecast.')}</p>
   {:else if routes}
@@ -263,14 +310,16 @@
 {#snippet card(r)}
   {@const w = wayOf(r, home)}
   {@const nw = ctx.visited.size > 0 && reasonsOf(r, ctx).some((x) => x.key === 'new')}
+  {@const mine = myMinOf(r, pace)}
   <li class="rc" data-sv-card={r.id}>
     <a class="rl" href="#/trips/vorschlaege/{r.id}">
-      <span class="th"><Linie line={r.line} w={140} h={78} pad={8} stroke={2} r={3} /></span>
+      <span class="th"><KartenVorschau line={r.line} pad={12} stroke={2.6} r={3.6} label={false} /></span>
       <span class="tx">
-        <b>{r.peak} · {fmt(r.alt)} m</b>{#if nw}<span class="tagn">{t('New for you|vs')}</span>{/if}
-        <small>{r.name}{r.canton ? ` · ${r.canton}` : ''}</small>
-        {@render facts(r)}
-        <small class="way">{#if r.kind === 'hut'}{t('Hut start, one night')}{:else}<Car size={14} aria-hidden="true" />{t('Car {way}', { way: wayText(w.car) })}{/if}</small>
+        <b class="nm">{shortName(r.peak)}</b>
+        <small>{fmt(r.alt)} m · {r.name}{r.canton ? ` · ${r.canton}` : ''}</small>
+        <span class="up"><b>↑ {fmt(r.hm)} m</b><span class="badge" title={t('SAC grade|vs')}>{gradeName(r.grade)}</span></span>
+        <small class="rng">{mine ? t('{t} at your pace|ski', { t: hText(mine) }) : t('{t} after the SAC guide|ski', { t: hText(r.min) })}</small>
+        <small class="way">{#if nw}<span class="tagn">{t('New for you|vs')}</span>{/if}<Car size={14} aria-hidden="true" />{t('Car {way}', { way: wayText(w.car) })}{#if r.kind === 'hut'}{' · '}{t('Hut start, one night')}{/if}</small>
       </span>
     </a>
   </li>
@@ -281,7 +330,12 @@
   {@const have = planned(r)}
   {@const sn = sun(r)}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={r.peak} here={r.peak} sub={`${r.name}${r.canton ? ` · ${r.canton}` : ''}`} />
-  <div class="pic big"><Linie line={r.line} w={340} h={200} pad={26} stroke={3.2} r={5} /><span class="lab">{fmt(r.startM)} m → {fmt(r.alt)} m</span></div>
+  <div class="pic big"><KartenVorschau line={r.line} pad={34} stroke={3.6} r={6} /><span class="lab">{fmt(r.startM)} m → {fmt(r.alt)} m</span></div>
+  <section class="card pad" aria-labelledby="sv-up" data-sv-up>
+    <h2 id="sv-up" class="sh">{t('The climb')}</h2>
+    <AnstiegProfil line={r.line} />
+    <SkiSteil line={r.line} />
+  </section>
   <ul class="tiles card pad" data-sv-tiles>
     <li><b>↑ {fmt(r.hm)} m</b><small>{t('Climb|vs')}</small></li>
     <li><b>{hText(r.min)}</b><small>{t('Ascent after the SAC guide|vs')}</small></li>
@@ -329,8 +383,8 @@
     </section>
   {/if}
   <section class="card pad" aria-labelledby="sv-wx">
-    <h2 id="sv-wx" class="sh">{t('The numbers of the next days')}</h2>
-    {@render numbers(r)}
+    <h2 id="sv-wx" class="sh">{t('The weather numbers')}</h2>
+    {@render numbers(r, true)}
   </section>
   <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
   <div class="acts">
@@ -345,6 +399,9 @@
     <li><button type="button" class="btn" data-sv-gpx onclick={() => gpx(r)}><Download size={16} aria-hidden="true" />{t('Save GPX')}</button></li>
     <li><a class="btn" href={sacUrl(r)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('SAC tour portal')}</a></li>
   </ul>
+  <LinkRow data-sv-whiterisk>
+    {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
+  </LinkRow>
   <p class="src">{t('Ski routes: © swisstopo and Swiss Alpine Club SAC. The route in the terrain depends on the conditions.')}</p>
 {:else if openId && routes}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub="" />
@@ -361,7 +418,7 @@
   {:else}
     {#if hero}
       <section class="hero card" aria-labelledby="sv-hero" data-sv-hero>
-        <a class="pic" href="#/trips/vorschlaege/{hero.id}" aria-label={hero.peak}><Linie line={hero.line} w={340} h={170} pad={22} stroke={3} r={5} /><span class="lab">{t('Suggestion of the day')}</span></a>
+        <a class="pic" href="#/trips/vorschlaege/{hero.id}" aria-label={hero.peak}><KartenVorschau line={hero.line} pad={26} stroke={3.4} r={5.5} /><span class="lab">{t('Suggestion of the day')}</span></a>
         <div class="hb">
           <div><h2 id="sv-hero"><a href="#/trips/vorschlaege/{hero.id}">{hero.peak} · {fmt(hero.alt)} m</a></h2><p class="sub">{hero.name}{hero.canton ? ` · ${hero.canton}` : ''}</p></div>
           {@render facts(hero)}
@@ -384,24 +441,33 @@
     {#each groups as g (g.key)}
       <section class="grp" aria-labelledby="sv-g-{g.key}" data-sv-group={g.key}>
         <h2 id="sv-g-{g.key}">{t(groupInfo[g.key].title)}</h2>
-        <p class="sub">{t(groupInfo[g.key].sub)}</p>
+        <p class="sub">{subOf(g)}</p>
         <ul class="cards">{#each g.items as r (r.id)}{@render card(r)}{/each}</ul>
         {#if g.total > g.items.length}
           {#if all === g.key}
-            <ul class="cards">{#each allList.filter((x) => !g.items.some((y) => y.id === x.id) && x.id !== hero?.id).slice(0, 30) as r (r.id)}{@render card(r)}{/each}</ul>
-            <button type="button" class="btn btn-link" onclick={() => (all = null)}>{t('Show less')}</button>
+            {@const rest = allList.filter((x) => !g.items.some((y) => y.id === x.id))}
+            <ul class="cards" data-sv-rest>{#each rest.slice(0, shown) as r (r.id)}{@render card(r)}{/each}</ul>
+            <div class="more">
+              {#if rest.length > shown}<button type="button" class="btn" data-sv-more onclick={() => (shown += STEP)}>{t('Show {n} more', { n: Math.min(STEP, rest.length - shown) })}</button>{/if}
+              <span class="age" data-sv-shown>{t('{a} of {b} shown', { a: Math.min(shown, rest.length) + g.items.length, b: g.total })}</span>
+              <button type="button" class="btn btn-link" onclick={() => (all = null)}>{t('Show less')}</button>
+            </div>
           {:else}
-            <button type="button" class="btn btn-link" data-sv-all={g.key} onclick={() => (all = g.key)}>{t('Show all {n}', { n: g.total })} ›</button>
+            <button type="button" class="btn btn-link" data-sv-all={g.key} onclick={() => openAll(g.key)}>{t('Show all {n}', { n: g.total })} ›</button>
           {/if}
         {/if}
       </section>
     {/each}
 
-    <details class="card pad kartebox" data-sv-map ontoggle={(e) => (mapOpen = e.currentTarget.open)}>
-      <KlappZeile><b>{t('Map of the suggestions')}</b> · <span class="n">{t('{n} suggestions', { n: pins.length })}</span></KlappZeile>
-      {#if mapOpen}<SkiKarte {pins} {home} />{/if}
-      <p class="hint"><Info size={14} aria-hidden="true" />{t('Tap a pin: the name, the way to the route and its line on the map.')}</p>
-    </details>
+    <section class="card pad kartebox" data-sv-map bind:this={mapBox} aria-labelledby="sv-map-h">
+      <h2 id="sv-map-h" class="sh"><b>{t('Map of the suggestions')}</b> · <span class="n">{t('{n} routes', { n: pins.length })}</span></h2>
+      {#if SkiKarteC}<SkiKarteC {pins} {home} {selected} onpick={(id) => (pickedId = id)} />{:else}<div class="mapwait" role="status">{t('Loading the map …')}</div>{/if}
+      {#if picked}
+        <ul class="cards pick" data-sv-picked>{@render card(picked)}</ul>
+      {:else}
+        <p class="hint"><Info size={14} aria-hidden="true" />{t('Tap a pin: its preview with the climb shows here.')}</p>
+      {/if}
+    </section>
 
     <details class="card pad filters" data-sv-filters>
       <KlappZeile><b>{t('Filter|vs')}</b> · <span data-sv-filters-text>{filterLine}</span> <span class="n">{t('{n} routes', { n: found })}</span></KlappZeile>
@@ -412,6 +478,10 @@
       <div class="fg" role="group" aria-label={t('Grade|vs')}>
         <span class="gl">{t('Grade|vs')}</span>
         {#each GRADE_CHOICES as g (g)}<button type="button" class="chip" aria-pressed={flt.maxGrade === g} data-sv-grade={g} onclick={() => (flt.maxGrade = g)}>{t('up to {g}', { g: GRADES[g - 1] })}</button>{/each}
+      </div>
+      <div class="fg" role="group" aria-label={t('Climb from|vs')}>
+        <span class="gl">{t('Climb from|vs')}</span>
+        {#each HM_MINS as m (m)}<button type="button" class="chip" aria-pressed={flt.minHm === m} data-sv-hm-min={m} onclick={() => setMinHm(m)}>{m ? t('from {n} m', { n: fmt(m) }) : t('Any|vs')}</button>{/each}
       </div>
       <div class="fg" role="group" aria-label={t('Climb|vs')}>
         <span class="gl">{t('Climb|vs')}</span>
@@ -437,9 +507,11 @@
   .pad { padding: var(--sp-3); }
   .sub { margin: 2px 0 0; color: var(--ink-3); font-size: var(--fs-small); overflow-wrap: break-word; }
   .hero { display: grid; margin-bottom: var(--sp-5); overflow: hidden; padding: 0; }
-  .pic { display: block; position: relative; height: 170px; padding: 8px; background: var(--paper-2); }
-  .pic.big { height: 200px; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
-  .lab { position: absolute; left: 12px; top: 10px; font-size: var(--fs-small); font-weight: 700; color: var(--ink-2); }
+  .pic { display: block; position: relative; height: 230px; background: var(--paper-2); }
+  /* on a computer the map of the day stands beside its text and is as tall as the text (Noah «5a» 17.12.2026) */
+  @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .hero .pic { height: auto; min-height: 340px; } }
+  .pic.big { height: 300px; overflow: hidden; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
+  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--card) 88%, transparent); padding: 1px 8px; border-radius: var(--r-pill); }
   .hb { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
   .hb h2 { margin: 0; font-size: var(--fs-card); font-weight: 600; line-height: var(--lh-title); }
   .hb h2 a { color: inherit; text-decoration: none; }
@@ -458,11 +530,21 @@
   .grp { margin-bottom: var(--sp-5); display: grid; gap: var(--sp-2); }
   .grp h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; }
   .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  /* as many columns as fit (four on a laptop), never fewer than the text needs */
+  @media (min-width: 900px) { .cards { grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); } }
+  .more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .mapwait { height: min(60vh, 560px); min-height: 300px; display: grid; place-items: center; color: var(--ink-3); background: var(--paper-2); border-radius: var(--r-3, 12px); }
+  .kartebox .n { color: var(--ink-3); font-weight: 400; }
+  .pick { margin-top: var(--sp-3); }
   .rc { background: var(--card); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-card, 12px); min-width: 0; }
-  .rl { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 10px; color: inherit; text-decoration: none; min-height: var(--tap); }
+  .rl { display: grid; grid-template-columns: 108px 1fr; gap: 12px; align-items: center; padding: 10px; color: inherit; text-decoration: none; min-height: var(--tap); }
   @media (min-width: 900px) { .rl { grid-template-columns: 1fr; } }
-  .th { display: block; height: 78px; background: var(--paper-2); border-radius: var(--r-3); padding: 4px; }
+  .th { display: block; height: 96px; background: var(--paper-2); border-radius: var(--r-3); overflow: hidden; }
+  @media (min-width: 900px) { .th { height: 130px; } }
+  .nm { overflow-wrap: break-word; }
+  .up { display: flex; align-items: center; gap: 10px; }
+  .up b { font-size: var(--fs-card); font-weight: 700; }
+  .rng { color: var(--ink-2); }
   .tx { display: grid; gap: 2px; min-width: 0; }
   .tx b { overflow-wrap: break-word; }
   .tx small { color: var(--ink-3); overflow-wrap: break-word; }
@@ -492,4 +574,8 @@
   .next { display: flex; gap: 4px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }
   .links { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; gap: var(--sp-2); }
   .links .btn { width: 100%; justify-content: flex-start; gap: 8px; }
+  [data-sv-up] :global([data-sv-steil]) {
+    margin-top: var(--sp-3);
+  }
+  .pastt { margin: var(--sp-2) 0 0; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
 </style>

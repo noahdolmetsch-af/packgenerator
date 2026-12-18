@@ -14,14 +14,14 @@
   import { db } from '../db.js';
   import { WAYS, ASSUMPTIONS, OWN_KINDS, goalNote } from './strategy.js';
   import { hm, localOf, newId, seriesKey, sameRace, raceOf } from './race.js';
-  import { summaryOf, recommend, casesOf, scenarioFrom, applyScenario, playScenario, CASE_GROUPS } from './overview.js';
+  import { summaryOf, recommend, casesOf, scenarioFrom, applyScenario, playScenario, playPaces, PACES, CASE_GROUPS } from './overview.js';
   import { viewQ, setBox, stateOf } from './view.js';
   import { raceHref } from './parts.js';
   import { SAMPLE_TASKS, tasksDone } from './sample.js';
   import { t, tn, isDe, num } from '../i18n.svelte.js';
   import { FUEL_KEY } from '../fuel.js';
   import { RIDER_KEY } from '../weight.js';
-  import { riderKg } from '../energie.js';
+  import { riderKg, energyFor, roundBig } from '../energie.js';
 
   let { ctx } = $props();
   const learnQ = liveQuery(() => db.learnings.toArray());
@@ -102,6 +102,26 @@
     const day = String(sc.start ?? '').slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day !== ctx.trip.startDate) await db.trips.update(ctx.trip.id, { startDate: day, updatedAt: new Date().toISOString() });
     await deleteWithUndo({ run: () => {}, undo: async () => { await db.trips.update(ctx.trip.id, { ...tripBefore, updatedAt: new Date().toISOString() }); await ctx.save(() => before); }, text: t('«{name}» is the plan now.', { name: sc.text }), name: sc.text });
+  }
+
+  // three paces side by side (Noah 17.12.2026 «Gross: Szenarien vergleichen»): computed from the plan as it is, nothing stored until «Use this pace»
+  const PACE_NAME = { cautious: 'Cautious', normal: 'As planned', ambitious: 'Ambitious' };
+  const paces = $derived(ctx.race?.start && km > 0 ? playPaces({ km, profile: ctx.route?.profile ?? [], pois: ctx.pois, start: ctx.race.start, way: ctx.way, as: ctx.as, own: stored.ownAssume ?? [], fixed: stored.fixedNights ?? {} }) : null);
+  const paceVal = (pace, key) => paces?.[pace]?.changes?.[key] ?? ctx.as?.[key]?.value;
+  const paceDone = (pace) => paces?.[pace]?.r?.done;
+  // energy per pace: the one energy rule (energie.js) over the riding hours of that pace
+  const paceEnergy = (pace) => {
+    const r = paces?.[pace]?.r;
+    if (!r?.done) return null;
+    const hours = r.days.reduce((a, d) => a + d.rideH, 0);
+    return energyFor({ hours, km, gainM: ctx.route?.gainM ?? 0, kg: riderKg($kgQ?.value), fuel: $fuelQ?.value ?? null });
+  };
+  const kcal = (x) => (x == null ? '–' : roundBig(x).toLocaleString('de-CH'));
+  async function usePace(pace) {
+    const before = structuredClone(stored);
+    const changes = paces?.[pace]?.changes ?? {};
+    await ctx.save((cur) => ({ ...cur, assume: { ...(cur.assume ?? {}), ...changes } }));
+    await deleteWithUndo({ run: () => {}, undo: () => ctx.save(() => before), text: t('The pace «{name}» is the plan now.', { name: t(PACE_NAME[pace]) }), name: t(PACE_NAME[pace]) });
   }
 
   // learnings to tick off: your learnings that fit this race, and your own for it
@@ -249,6 +269,29 @@
     {/if}
 
     <RaceBox id="scenarios" title={t('Scenarios')} what="Saves the current assumptions, nights, way, start and goal under a name, and plays all saved ones through side by side." why="Compare for example 8 against 10 days, or hotels against the tent, and go back to one with a tap." from="Your saved scenarios; each is played through with your route and stops as they are now.">
+      {#if paces}
+        <h3 class="rc-h3">{t('Three paces side by side')}</h3>
+        <p class="rc-note">{t('Cautious and ambitious move speed, stops and tiredness one step each way. Your plan stays as it is until you tap «Use this pace».')}</p>
+        <div class="rc-scroll">
+          <table class="rc-table" data-pace-table>
+            <thead><tr><th></th>{#each PACES as pc (pc)}<th scope="col" data-pace={pc}>{t(PACE_NAME[pc])}</th>{/each}</tr></thead>
+            <tbody>
+              <tr><th scope="row">{t('Speed on the flat')}</th>{#each PACES as pc (pc)}<td class="num">{num(paceVal(pc, 'flatKmh'))} km/h</td>{/each}</tr>
+              <tr><th scope="row">{t('Stops')}</th>{#each PACES as pc (pc)}<td class="num">{num(paceVal(pc, 'pausePct'))} %</td>{/each}</tr>
+              <tr><th scope="row">{t('Days')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? paces[pc].r.days.length : '–'}</td>{/each}</tr>
+              <tr><th scope="row">{t('Finish')}</th>{#each PACES as pc (pc)}<td>{paceDone(pc) ? when(paces[pc].r.finish) : '–'}</td>{/each}</tr>
+              <tr><th scope="row">{t('Riding a day')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? hm(paces[pc].r.days.reduce((s, d) => s + d.rideH, 0) / Math.max(1, paces[pc].r.days.length)) : '–'}</td>{/each}</tr>
+              <tr><th scope="row">{t('Sleep in total')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? hm(paces[pc].r.sleepH) : '–'}</td>{/each}</tr>
+              <tr><th scope="row">{t('You use (kcal)')}</th>{#each PACES as pc (pc)}<td class="num" data-pace-burn={pc}>{kcal(paceEnergy(pc)?.burn)}</td>{/each}</tr>
+              <tr><th scope="row">{t('You eat (kcal)')}</th>{#each PACES as pc (pc)}<td class="num" data-pace-eat={pc}>{kcal(paceEnergy(pc)?.eat)}</td>{/each}</tr>
+              <tr><th scope="row">{t('Risks')}</th>{#each PACES as pc (pc)}<td class="num">{paceDone(pc) ? paces[pc].r.risks.length : '–'}</td>{/each}</tr>
+              <tr><th scope="row"></th>{#each PACES as pc (pc)}<td>{#if pc !== 'normal'}<button type="button" class="btn sm" onclick={() => usePace(pc)} data-pace-use={pc}>{t('Use this pace')}</button>{/if}</td>{/each}</tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="rc-note">{t('Energy is an estimate from your weight, the climbing and your values under Verpflegung. The sleeping kit weighs the same at every pace; it depends on how you sleep: see «Hotel, mixed or tent?».')}</p>
+        <h3 class="rc-h3">{t('Saved scenarios')}</h3>
+      {/if}
       <form class="rc-inline" onsubmit={saveScenario}>
         <input class="inp" bind:value={scName} maxlength="60" placeholder={t('e.g. 10 days with hotels')} aria-label={t('Name of the scenario')} data-scenario-name />
         <button type="submit" class="btn hi" data-scenario-save>{t('Save scenario')}</button>
@@ -327,6 +370,9 @@
 {/if}
 
 <style>
+  [data-pace-table] .num {
+    white-space: nowrap;
+  }
   /* a place or «Bivy on the way» fits as whole words; the tiles get a bit wider */
   [data-race-summary] {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

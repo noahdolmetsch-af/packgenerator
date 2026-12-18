@@ -21,7 +21,7 @@
   import { rideTimeS } from '../review/fmt.js';
   import { PLAN_KEY, planOf, mondayOf, shiftDay, isoWeek, typeKey } from '../training.js';
   import { dauerSek } from '../dauer.js';
-  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
+  import { SLEEP_Q, MOOD_Q, weekParam, weekSums, weekEnd, weekFive, weekStrip, weekGoalRows, weekStreak, weekTrend, weekNotes, weekHighs, weekAhead, diffText, hasAnything } from '../weekreview.js';
   import { weekSources } from '../weeksources.js';
   import { loadWeekData, weekShareOf } from '../training/wochenzahlen.js'; // «x von y geplanten Einheiten»: the one place
   import { shareLine } from '../woche/words.js';
@@ -32,6 +32,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   import WeekRhythm from '../flow/WeekRhythm.svelte';
   import Zusammenhaenge from '../flow/Zusammenhaenge.svelte';
   import AlleWoche from '../flow/AlleWoche.svelte';
+  import WochenStreifen from '../flow/WochenStreifen.svelte'; // «Die letzten 12 Wochen» (Noah «4a» 13.12.2026, Paket 2b)
+  import { setPeriod } from './zeitraum.svelte.js';
   import WochenRing from '../flow/WochenRing.svelte'; // «Wochenring» (Noah «D und E» 13.12.2026, Skizze D)
   import WocheSpuren from '../flow/WocheSpuren.svelte'; // «Spuren-Karte» (Skizze E)
   import { weekTracks, dayFacts, trackUsual } from '../weektracks.js';
@@ -53,6 +55,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   import CardFold from '../ui/CardFold.svelte';
   import NormalBand from '../auswerten/NormalBand.svelte'; // «Üblich-Band»: the same band as «Dein Normal», here for the five numbers (Noah «1b 2a 3b» 12.12.2026)
   import { weekBands, weekSentence, placeOf } from '../weekband.js';
+  import ErkenntnisBeleg from '../erkenntnisse/ErkenntnisBeleg.svelte';
+  import { weekBeleg } from '../erkenntnisse/beleg.js';
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
@@ -123,6 +127,14 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   }
   /* «Wochenring» und «Spuren-Karte» (Noah «D und E» 13.12.2026): the goals as one ring, the week in tracks; both only from what the week calculation already has */
   const goalRows = $derived(data ? weekGoalRows(data, monday, today) : []);
+  const streak = $derived(data ? weekStreak(data, monday, today) : null);
+  const trend = $derived(data && atLeast('mehr') ? weekTrend(data, monday, today) : []);
+  /* a tap on a bar of the strip shows that week: the one period switch counts the weeks back from the running week */
+  const showWeek = (m) => {
+    let back = 0;
+    for (let x = mondayOf(today); x > m && back < 400; x = shiftDay(x, -7)) back += 1;
+    setPeriod({ mode: 'week', back });
+  };
   /* «Mehr Spuren» (Noah «2a» 13.12.2026): pulse zones per day, the week before as a dashed line, «Dein Üblich» behind the bars, the colour of each sport */
   const zoneDays = $derived.by(() => {
     if (!data || !atLeast('mehr')) return {};
@@ -228,7 +240,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
 
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
-      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{/if}
+      {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{#if bands}<ErkenntnisBeleg b={weekBeleg(bands)} />{/if}{/if}
       <ul class="five">
         {#each five as f (f.key)}
           {@const Arrow = f.diff > 0 ? ArrowUp : f.diff < 0 ? ArrowDown : Minus}
@@ -280,7 +292,9 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
       <!-- «Form und Erholung» (Noah 20.10.2026): fitness and form at the end of the week -->
       <WeekForm end={running ? today : sunday} />
 
-      {#if goalRows.length >= 2}<WochenRing rows={goalRows} nameOf={(r) => flowActName(r.act)} />{/if}
+      {#if goalRows.length >= 2}<WochenRing rows={goalRows} nameOf={(r) => flowActName(r.act)} {streak} />{/if}
+
+      {#if atLeast('mehr') && trend.length}<WochenStreifen weeks={trend} band={bands?.hours ?? null} onpick={showWeek} />{/if}
 
       {#if alle && atLeast('alles')}<AlleWoche week={alle} names={ritNames} />{/if}
 

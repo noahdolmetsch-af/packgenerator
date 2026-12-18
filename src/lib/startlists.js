@@ -126,6 +126,9 @@ export const STARTERS = {
     { name: 'Rescue blanket', words: ['blanket', 'rettungsdecke', 'biwak'] },
     { name: 'Head torch', words: ['head', 'stirnlampe', 'headlamp'] },
     { name: 'Phone', words: ['phone', 'handy', 'telefon'] },
+    { name: 'Power bank', words: ['power bank', 'powerbank', 'akku'] },
+    { name: 'Map and compass', words: ['compass', 'kompass', 'map', 'karte'] },
+    { name: 'Avalanche airbag (if you have one)', words: ['airbag'] },
   ],
   hiking: [
     { name: 'Hiking boots', words: ['boot', 'schuh', 'wanderschuh'] },

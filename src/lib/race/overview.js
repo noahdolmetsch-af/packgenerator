@@ -11,7 +11,7 @@ import { localOf, countdown, climbsOf, samples, countriesOf, COUNTRY, sameRace, 
 import { biggestGaps } from './files.js';
 import { dryStretches, exitStations } from './outside.js';
 import { laundryPlan, careAfter, PAPERS } from './more.js';
-import { simulate, assumptionsOf } from './strategy.js';
+import { simulate, assumptionsOf, ASSUME } from './strategy.js';
 import { sunTimes } from '../blockplan.js';
 import { energyFor, roundBig } from '../energie.js';
 
@@ -229,4 +229,39 @@ export function playScenario(sc, { km, profile, pois, fromRides, trip }) {
   const start = sc.start || (trip?.startDate ? `${trip.startDate}T${trip.rideStart || '06:00'}` : '');
   if (!start || !(km > 0)) return null;
   return simulate({ km, profile, pois, start, way: sc.way ?? 'mixed', as: assumptionsOf(sc, fromRides), own: sc.ownAssume ?? [], fixed: sc.fixedNights ?? {} });
+}
+
+/* ---------- three paces side by side (Noah 17.12.2026 «Gross: Szenarien vergleichen», package 1) ---------- */
+
+/** The paces: «normal» is the plan as it is now; the other two move the pace assumptions one step each way. Nothing is stored. */
+export const PACES = ['cautious', 'normal', 'ambitious'];
+const PACE_RULES = {
+  cautious: [['flatKmh', 'mul', 0.9], ['climbMh', 'mul', 0.9], ['pausePct', 'add', 5], ['fatiguePct', 'add', 5], ['maxRideH', 'add', -1]],
+  ambitious: [['flatKmh', 'mul', 1.1], ['climbMh', 'mul', 1.1], ['pausePct', 'add', -5], ['fatiguePct', 'add', -5], ['maxRideH', 'add', 1]],
+};
+const valueOf = (as, k) => (as?.[k] != null && typeof as[k] === 'object' && 'value' in as[k] ? as[k].value : as?.[k]);
+/** The assumptions a pace changes: { key: value } (empty for «normal»), each kept inside its limits and rounded to its step. */
+export function paceChanges(as = {}, pace = 'normal') {
+  const out = {};
+  for (const [key, kind, n] of PACE_RULES[pace] ?? []) {
+    const a = ASSUME[key];
+    const cur = Number(valueOf(as, key));
+    if (!a || !Number.isFinite(cur)) continue;
+    const raw = kind === 'mul' ? cur * n : cur + n;
+    const stepped = Math.round(raw / a.step) * a.step;
+    out[key] = Math.round(Math.min(a.max, Math.max(a.min, stepped)) * 100) / 100;
+  }
+  return out;
+}
+/** The three paces played through: → { [pace]: { changes, r } }, r = the simulate() result or null. as: the assumptions in use (planFor). */
+export function playPaces({ km, profile = [], pois = [], start, way = 'mixed', as = {}, own = [], fixed = {} }) {
+  if (!start || !(km > 0)) return null;
+  const out = {};
+  for (const pace of PACES) {
+    const changes = paceChanges(as, pace);
+    const a = { ...as };
+    for (const [k, value] of Object.entries(changes)) a[k] = { value, src: 'yours' };
+    out[pace] = { changes, r: simulate({ km, profile, pois, start, way, as: a, own, fixed }) };
+  }
+  return out;
 }

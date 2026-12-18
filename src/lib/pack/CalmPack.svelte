@@ -1,4 +1,5 @@
 <script module>
+  import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   // L2: the trips whose open suggestions were already asked about on "Next: Pack" (once per visit of the app).
   const asked = new Set();
@@ -127,6 +128,7 @@
   let whyId = $state(null); // P3 (RG1): the row whose «Why?» window is open
   // v0.59.0 «Tauschen» (OP2a, Noah a): the worn clothing is the first card «On me» (a tap swaps); the
   // groups below leave it out, so a piece stands in one place. «On me» without other things goes away.
+  const photoSlot = $derived(Object.values(itemsById ?? {}).some((i) => i?.photo)); // «Teil per Foto»: a list with photos keeps one place per row
   const worn = $derived(wornClothes(trip, itemsById));
   const groups = $derived((grouping === 'steps' ? stepGroups(stats.zones, items, stepChoice.order) : planningGroups(stats, items, grouping)).map((g) => (worn.n ? { ...g, entries: g.entries.filter((e) => !worn.ids.has(e.itemId)) } : g)).filter((g) => !worn.n || g.entries.length || (grouping === 'bags' && g.key !== 'body')));
   const swapRange = $derived(tripRange(trip));
@@ -662,7 +664,7 @@
                         <GripVertical class="drag-handle" size={20} aria-hidden="true" />
                         <!-- TZ-2: a fixed list: the row only to read (no amount, move or take out) -->
                         <svelte:element this={fixed ? 'div' : 'button'} class="row-main" class:ro={fixed} {...(fixed ? {} : { 'aria-label': t('Amount, move or take out: {name}', { name }), 'aria-describedby': why?.line || why?.note ? `calm-r-${entry.itemId} calm-w-${entry.itemId}` : `calm-w-${entry.itemId}`, 'aria-expanded': open, 'aria-controls': `calm-act-${entry.itemId}`, onclick: () => (itemMenu = open ? null : entry.itemId) })}>
-                          <span class="item-name"><span>{name}</span>{#if qty > 1}{' '}<span class="item-qty">× {qty}</span>{/if}{#if why?.line || why?.note}<small class="carry-hint row-reason" id={`calm-r-${entry.itemId}`}>{why.line}{#if why.note}{#if why.line}<br />{/if}{t('Note: {text}', { text: why.note })}{/if}</small>{/if}{#if carry.has(entry.itemId)}<small class="carry-hint">{t('Buy {name} on the way?', { name })}</small>{/if}</span>
+                          <span class="item-name"><ItemThumb {item} size={28} slot={photoSlot} /><span>{name}</span>{#if qty > 1}{' '}<span class="item-qty">× {qty}</span>{/if}{#if why?.line || why?.note}<small class="carry-hint row-reason" id={`calm-r-${entry.itemId}`}>{why.line}{#if why.note}{#if why.line}<br />{/if}{t('Note: {text}', { text: why.note })}{/if}</small>{/if}{#if carry.has(entry.itemId)}<small class="carry-hint">{t('Buy {name} on the way?', { name })}</small>{/if}</span>
                           <span class="item-weight" id={`calm-w-${entry.itemId}`}>{#if item?.weightG == null}<i class="tp-badge">{t('not weighed')}</i>{:else}{formatWeight(item.weightG * qty)}{/if}</span>
                           {#if !fixed}<ChevronDown class="row-chevron" size={20} aria-hidden="true" />{/if}
                         </svelte:element>

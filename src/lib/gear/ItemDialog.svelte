@@ -783,6 +783,7 @@
     <dl class="facts">
       {#if item.brand}<div><dt>{t('Brand')}</dt><dd>{item.brand}</dd></div>{/if}
       {#if item.model}<div><dt>{t('Model')}</dt><dd>{item.model}</dd></div>{/if}
+      {#if item.artNo}<div><dt>{t('Item number')}</dt><dd>{item.artNo}</dd></div>{/if}
       <div><dt>{t('Status')}</dt><dd>{t(OWNERSHIP[item.ownership] ?? '')}</dd></div>
       {#if item.favorite}<div><dt>{t('Favourite')}</dt><dd><Star size={14} class="ic-in" aria-hidden="true" /> {item.favNote || t('Tested, one of my best items')}</dd></div>{/if}
       <div><dt>{t('Areas')}</dt><dd>{itemDomains(item).map((d) => t(domainName(d))).join(', ')}</dd></div>
@@ -811,6 +812,9 @@
       </Field>
       <Field id="it-model" label={t('Model / colour')} optional example={t('e.g. {x}', { x: 'Edge 1040 Solar' })}>
         {#snippet children(f)}<input class="inp" {...f.attrs} bind:value={draft.model} />{/snippet}
+      </Field>
+      <Field id="it-artno" label={t('Item number')} optional example={t('e.g. {x}', { x: 'F5301' })}>
+        {#snippet children(f)}<input class="inp" {...f.attrs} bind:value={draft.artNo} />{/snippet}
       </Field>
       <Field id="it-qty" label={t('Quantity')} example={t('pieces you own, e.g. 2')} error={errors.qty}>
         {#snippet children(f)}<input class="inp num" type="number" inputmode="numeric" min="1" {...f.attrs} bind:value={draft.qty} />{/snippet}

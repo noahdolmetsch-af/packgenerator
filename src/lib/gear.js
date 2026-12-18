@@ -268,7 +268,7 @@ export function matches(item, { q = '', category = '', role = '', fav = false, d
   if (!text) return true;
   const cat = CATEGORY[item.category]?.name;
   const bag = BAG[item.defaultBag];
-  const hay = [item.name, item.brand, item.model, item.id, item.nameDe, cat, cat && t(cat), bag, bag && t(bag)]
+  const hay = [item.name, item.brand, item.model, item.artNo, item.id, item.nameDe, cat, cat && t(cat), bag, bag && t(bag)]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
@@ -353,11 +353,12 @@ const numOrNull = (v) => (v == null || String(v).trim() === '' || !Number.isFini
 export function itemRecord(draft, { item = null, items = [], weightG = null, now = new Date().toISOString() } = {}) {
   // Data cleanup 14.10.2026 (Noah 3a): the old fields role standard / optional, always and kits are
   // not written again; what they said goes into the blocks (blocks2026.js oldFieldsPatch).
-  const { grams, always, kits, homeSpot, expires, stock, minStock, runH, chargeH, mah, ports, fillG, ...old } = draft;
+  const { grams, always, kits, homeSpot, expires, stock, minStock, runH, chargeH, mah, ports, fillG, artNo, ...old } = draft;
   const rest = { ...old, ...oldFieldsPatch(draft) };
   return {
     ...rest,
     id: item ? item.id : nextId(items, rest.category),
+    ...(String(artNo ?? '').trim() ? { artNo: String(artNo).trim() } : {}), // «Teil per Foto» (Noah 17.12.2026): the maker's item number
     name: rest.name.trim(),
     qty: Math.max(1, Number(rest.qty) || 1),
     role: rest.role === 'worn' ? 'worn' : null,

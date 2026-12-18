@@ -79,8 +79,9 @@
   import LiveWebcam from '../lib/live/LiveWebcam.svelte';
   import { camsQuery, camsOnMap, camOfPoint } from '../lib/wetter/webcamsmap.js';
   import { db } from '../lib/db.js';
-  import { rec, startRecording, stopRecording, takeTooShort, openRecording, pauseRecording, resumeRecording, addSensor, setGpsLow, lapRecording, setPauseWhy, addPastPause } from '../lib/spur/recorder.svelte.js';
+  import { rec, startRecording, stopRecording, takeTooShort, openRecording, pauseRecording, resumeRecording, parkRecording, closeOpenRecording, addSensor, setGpsLow, lapRecording, setPauseWhy, addPastPause } from '../lib/spur/recorder.svelte.js';
   import PauseBar from '../lib/live/PauseBar.svelte';
+  import OpenRideCard from '../lib/live/OpenRideCard.svelte';
   import ForgotPause from '../lib/tourenc/ForgotPause.svelte'; // Touren c 61
   import { forgotStep, whyOf } from '../lib/tourenc/pausewhy.js'; // Touren c 60/61
   import TurnHint from '../lib/live/TurnHint.svelte';
@@ -104,7 +105,6 @@
 
   import { autoKmhOf, autoPauseStep, speedKmh, movingNow, totalNow, pausedNow, HINT_S, AUTO_MIN_KMH, AUTO_MAX_KMH } from '../lib/live/pause.js';
   import { resumeOf } from '../lib/live/resume.js';
-  import { zurichTime } from '../lib/spur/spur.js';
   import { racesQuery, cacheQuery, cacheGet, cacheSet, saveRace } from '../lib/race/store.js';
   import { raceOf, schedule, lineKm, climbsOf, hhmm, dayOfMs } from '../lib/race/race.js';
   import { POI_CACHE, POI_KIND, WX_CACHE } from '../lib/race/outside.js';
@@ -129,6 +129,7 @@
     fixesOf, paceOf, planRunning, bedTonight, stormPoints, stormUrl, skyAhead, gainBetween,
   } from '../lib/live/live-lib.js';
   import { AROUND_CACHE, ALONG_AHEAD_KM, loadAround, loadAlong, askServers } from '../lib/live/stops.js';
+  import { keptPois, keptKeyOf } from '../lib/live/gemerkt.js';
   import { queued } from '../lib/route/oneatatime.js';
   import { shelterQuery, sheltersFrom, nearestShelter } from '../lib/live/unterstand.js';
   import WayMemory from '../lib/live/WayMemory.svelte';
@@ -143,7 +144,7 @@
   import SavedCard from '../lib/live/SavedCard.svelte';
   import { deleteEntries } from '../lib/kmbookdb.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
-  import { saveFailed } from '../lib/ui/ask.js';
+  import { saveFailed, askDelete, deleteWithUndo } from '../lib/ui/ask.js';
   import EndRideSheet from '../lib/live/EndRideSheet.svelte';
   import TooShortSheet from '../lib/live/TooShortSheet.svelte';
   import { pointDots } from '../lib/live/event.js';
@@ -160,6 +161,8 @@
   const ownQ = ownQuery();
   const osmQ = cacheQuery(POI_CACHE + (tid || '-'));
   const aroundQ = cacheQuery(AROUND_CACHE);
+  // the places «Karte speichern» kept along the route (read only, gemerkt.js): «Rast» and the stops use them too, also without signal
+  const keptQ = cacheQuery(keptKeyOf(tid));
   const cfgQ = liveQuery(() => db.settings.get('live'));
   const eatQ = liveQuery(() => db.settings.get(EAT_KEY));
   const openQ = liveQuery(() => openRecording(db));
@@ -185,7 +188,8 @@
   // the stars a person set on places (orte/sterne.js, kept once): the live map only reads them (Noah «1a 2a 3a 4b 5a» 13.12.2026)
   const starQ = starsQuery();
   const starVal = $derived($starQ ?? null);
-  const pois = $derived(withStars((hasRoute ? mergePois(Array.isArray(stored?.pois) ? stored.pois : [], osm) : around).filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))), starVal));
+  const kept = $derived(hasRoute ? keptPois($keptQ, route?.line, pts) : []);
+  const pois = $derived(withStars((hasRoute ? mergePois(mergePois(Array.isArray(stored?.pois) ? stored.pois : [], osm), kept) : around).filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))), starVal));
   const own = $derived($ownQ ?? []);
   const as = $derived(isRace ? assumptionsOf(stored, paceFromRides($actsQ ?? [], $ridesQ ?? [], loadedBy($tripsQ ?? [], stored.loadedIds ?? []))) : null);
   const plan = $derived.by(() => {
@@ -221,7 +225,8 @@
   const loadAfter = Object.values(AFTER)[0] ?? null;
 
   const rideName = (ride, tr = trip) => tr?.title || t('Ride {date}', { date: new Date(ride.startAt || Date.now()).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' }) });
-  async function start(cont = null) {
+  // manual: you chose «Go on with this ride» yourself (the pick-up after a reload below is not manual)
+  async function start(cont = null, { manual = false } = {}) {
     err = '';
     after = null;
     // a ride before that was never ended is not lost: it goes to Touren as its own entry first
@@ -242,7 +247,7 @@
         console.error(x);
       }
     }
-    const e = await startRecording(trip, { cont, saver: cfg.battery });
+    const e = await startRecording(trip, { cont, saver: cfg.battery, resume: manual });
     if (e) return (err = t(e));
     eatFromKm = null;
     batFirst = null;
@@ -271,6 +276,15 @@
   }
   async function stop() {
     const ride = await stopRecording();
+    await keepRide(ride);
+    // the group ride ends with the ride: every place of it is deleted (an event group of several days goes on)
+    groupEnded = await endKeptGroup(db);
+    groupRows = [];
+    me = null;
+    row = null;
+  }
+  // the closed ride is kept at once as its own entry in Touren and its km go to the bike (ride: the closed row, or null when it was too short)
+  async function keepRide(ride) {
     let saved = null;
     if (ride) {
       const name = rideName(ride);
@@ -293,11 +307,40 @@
       const s = takeTooShort();
       tooShort = { points: s?.pts?.length ?? 0, ride: s };
     }
-    // the group ride ends with the ride: every place of it is deleted (an event group of several days goes on)
-    groupEnded = await endKeptGroup(db);
-    groupRows = [];
-    me = null;
-    row = null;
+  }
+
+  /* ---------- «Pause bis später» and the ride that is open but not running (Noah 17.12.2026) ---------- */
+  // put the ride aside: the GPS and the screen lock go, the phone may sleep and the app may close (recorder.parkRecording)
+  async function parkNow() {
+    standing = false;
+    standSince = null;
+    if (await parkRecording()) {
+      me = null;
+      row = null;
+      offerDone(t('Ride paused. The phone may sleep and you can close the app. Go on whenever you like: here on the live map.'));
+    }
+  }
+  // «Go on with this ride»: a parked ride ends its pause, a left one gets the time since its last point as a pause
+  const goOnWith = (r) => start(r, { manual: true });
+  async function endLeft(r) {
+    err = '';
+    const ride = await closeOpenRecording(r.id);
+    await keepRide(ride);
+  }
+  async function discardLeft(r) {
+    const kmText = num(Math.round((Number(r.km) || 0) * 10) / 10);
+    const a = await askDelete({ title: t('Discard this ride?'), text: t('{km} km of this ride are deleted. You can take it back for a moment.', { km: kmText }), goes: t('the recorded points of this ride'), label: t('Discard') });
+    if (a !== 'delete') return;
+    await deleteWithUndo({
+      run: async () => {
+        const saved = await db.tracks.get(r.id);
+        await db.tracks.delete(r.id);
+        return saved;
+      },
+      undo: (saved) => (saved ? db.tracks.put(saved) : null),
+      text: t('Ride discarded.'),
+      name: t('Live ride'),
+    });
   }
 
   let tooShort = $state.raw(null); // { points, ride } after a ride too short to keep
@@ -589,7 +632,8 @@
   });
   let triedAlong = false;
   $effect(() => {
-    if (!hasRoute || !rec.on || triedAlong || $osmQ === undefined || pois.length || navigator.onLine === false) return;
+    // Noah 16.12.2026: also before the start (the card «Rast» needs them from the first km), not only once the ride runs
+    if (!hasRoute || triedAlong || $osmQ === undefined || pois.length || navigator.onLine === false) return;
     triedAlong = true;
     untrack(() => getAlong());
   });
@@ -1382,9 +1426,9 @@
         <button type="button" class="btn hi" onclick={() => (small = false)} data-live-open><Maximize2 size={20} aria-hidden="true" />{t('Back to the live map')}</button>
       </div>
     {:else}
+      {#if left}<OpenRideCard ride={left} onresume={() => goOnWith(left)} onend={() => endLeft(left)} ondiscard={() => discardLeft(left)} />{/if}
       <div class="lv-go-row">
-        <button type="button" class="btn hi lv-start" onclick={() => start()} data-live-start><Play size={20} aria-hidden="true" />{t('Start the ride')}</button>
-        {#if left}<button type="button" class="btn" onclick={() => start(left)} data-live-continue>{t('Continue the ride from {time}', { time: zurichTime(left.startAt) })}</button>{/if}
+        <button type="button" class={left ? 'btn lv-start' : 'btn hi lv-start'} onclick={() => start()} data-live-start><Play size={20} aria-hidden="true" />{t('Start the ride')}</button>
       </div>
     {/if}
     {#if resumed && rec.on}<p class="rc-note" role="status" data-live-resumed>{t('The app had loaded anew: your ride goes on. What you rode is saved; the time between is a gap in the travel track.')}</p>{/if}
@@ -1603,7 +1647,7 @@
       </div>
 
       {#if !rec.paused}<button type="button" class="lvf-lap" style:bottom="{padB + 12}px" onclick={newLap} aria-label={t('New lap')} data-live-lap><Flag size={20} aria-hidden="true" /><small>{lap?.n ?? 1}</small></button>{/if}
-      <PauseBar paused={rec.paused} auto={rec.auto} {standing} movingS={movingLive} pausedS={pausedLive} limit={autoKmh} bottom={padB + 12} why={whyOf(rec.whys, rec.breaks.at(-1)?.[0])} eta={arr ? when(arr.eta) : ''} onwhy={(w) => setPauseWhy(w)} onpause={() => pauseNow(false)} onresume={goOn} onstop={stop} />
+      <PauseBar paused={rec.paused} auto={rec.auto} {standing} movingS={movingLive} pausedS={pausedLive} limit={autoKmh} bottom={padB + 12} why={whyOf(rec.whys, rec.breaks.at(-1)?.[0])} eta={arr ? when(arr.eta) : ''} onwhy={(w) => setPauseWhy(w)} onpause={() => pauseNow(false)} onresume={goOn} onstop={stop} onpark={parkNow} />
       {#if forgotAsk && !rec.paused}<ForgotPause ask={forgotAsk} bottom={padB + 12} onanswer={answerForgot} />{/if}
       <button type="button" class="lvf-ic lvf-photo" class:lvf-hidden={snap === 'full' || dpIndex > 0} onclick={() => (place = true)} style:bottom="{padB + 70}px" aria-label={t('Photo or note with the place')} data-live-photo><Camera size={24} aria-hidden="true" /></button>
 
@@ -1891,6 +1935,11 @@
                       </div>
                     {:else}
                       <p class="rc-empty" data-live-rest-none>{rest.next ? t('Nothing in the next {n} km. The next place is {name}, {d} km ahead.', { n: REST_RANGE_KM, name: rest.next.name || kindName(rest.next.kind), d: fmtKm(rest.next.distKm) }) : t('No place to stop found ahead. Load the stops along the route to see some.')}</p>
+                      {#if !rest.next}
+                        <!-- Noah 16.12.2026 (picture): «Lade die Stopps…» stood there with no button and no reason; now the button and the answer are right here -->
+                        <button type="button" class="btn sm" onclick={getAlong} disabled={!!busy} data-live-rest-load><RefreshCw size={16} aria-hidden="true" />{busy === 'along' ? t('Loading…') : t('Load stops along the route')}</button>
+                        {#if stopsMsg}<p class="rc-note" role="status" data-live-rest-load-msg>{stopsMsg}</p>{/if}
+                      {/if}
                     {/each}
                     {#if rest.rows?.length}
                       {#each lightPlans as p, i (i)}

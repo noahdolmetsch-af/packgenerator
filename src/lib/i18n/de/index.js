@@ -470,6 +470,7 @@ import verpflegung from './verpflegung.js';
 
 // Paket K «Unterwegs»
 import unterwegs from './unterwegs.js';
+import hoerentipp from './hoerentipp.js'; // «Hör-Tipp» trifft «Hören» (Noah 17.12.2026)
 
 // Paket M «Aus Touren lernen» and «Neuland»
 import lernen from './lernen.js';
@@ -513,6 +514,7 @@ import livekarte from './livekarte.js';
 import orteKarte from './orte-karte.js';
 import liveRoute from './live-route.js';
 import livestart from './livestart.js';
+import fahrtPause from './fahrt-pause.js';
 // Paket T «Freie Zeit» (Noah 19.10.2026 «alle bauen»): Ich › Freie Zeit, Impulse, the line on Heute
 import frei from './frei.js';
 import freiReiseTraum from './frei-reise-traum.js';
@@ -1008,6 +1010,7 @@ const ORDERED = [
   bergnotfall,
   werkzeugkasten,
   unterwegs,
+  hoerentipp,
   lernen,
   lernenquiz,
   lernenrueckschau,
@@ -1047,6 +1050,7 @@ const ORDERED = [
   karte,
   livekarte,
   livestart,
+  fahrtPause,
   orteKarte,
   liveRoute,
   tourseite,

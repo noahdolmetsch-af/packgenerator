@@ -41,6 +41,8 @@
   import { starsOf } from '../lib/orte/sterne.js';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
+  import Anstiege from '../lib/vorschlaege/Anstiege.svelte';
+  import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
@@ -55,7 +57,7 @@
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
   import { anreiseOf, dayHours, HALF_DAY_H } from '../lib/vorschlaege/anreise.js';
-  import { freeToday, freeOn, doableToday, bikeFit } from '../lib/vorschlaege/passt.js';
+  import { freeToday, freeOn, doableToday, notDoableWhy, bikeFit } from '../lib/vorschlaege/passt.js';
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
@@ -506,18 +508,22 @@
   let cursorKm = $state(null);
   let pview = $state(null);
   let picked = $state(null); // the steep piece in the list that is lit on the map and in the profile
+  let pickedClimb = $state(null); // the climb of «Climbs» that is lit (one of the two at a time)
   $effect(() => {
     open; // a new tour starts without the dot and with the whole profile
     cursorKm = null;
     pview = null;
     picked = null;
+    pickedClimb = null;
   });
   const lineScale = $derived(open ? lineKm(open.line) / (open.km || 1) : 1);
   const mark = $derived(open && cursorKm != null ? pointAtKm(open.line, cursorKm * lineScale) : null);
   const fine = $derived(open ? fineOfTour(open) : null);
   const coarse = $derived(open ? coarseOfTour(open) : []);
   const steep = $derived(open ? steepest(open) : []);
-  const lit = $derived(open && picked != null && steep[picked] ? { pts: stretchOf(open.line, steep[picked].fromKm, steep[picked].toKm, pointAtKm, lineScale) } : null);
+  const climbs = $derived(open ? anstiegeOfTour(open, { pace }) : []);
+  const litPiece = $derived(picked != null && steep[picked] ? steep[picked] : pickedClimb != null && climbs[pickedClimb] ? climbs[pickedClimb] : null);
+  const lit = $derived(open && litPiece ? { pts: stretchOf(open.line, litPiece.fromKm, litPiece.toKm, pointAtKm, lineScale) } : null);
   // a picked piece fills the map; without one the whole tour is in view
   const focus = $derived(open ? { lines: [lit ? lit.pts : open.line] } : null);
   const ZOOM_PAD_KM = 0.4;
@@ -529,8 +535,21 @@
     }
     const s = steep[i];
     picked = i;
+    pickedClimb = null;
     pview = { from: Math.max(0, s.fromKm - ZOOM_PAD_KM), to: Math.min(open.km, s.toKm + ZOOM_PAD_KM) };
     cursorKm = Math.round(((s.fromKm + s.toKm) / 2) * 100) / 100;
+  }
+  function pickClimb(i) {
+    if (pickedClimb === i) {
+      pickedClimb = null;
+      pview = null;
+      return;
+    }
+    const c = climbs[i];
+    pickedClimb = i;
+    picked = null;
+    pview = { from: Math.max(0, c.fromKm - ZOOM_PAD_KM), to: Math.min(open.km, c.toKm + ZOOM_PAD_KM) };
+    cursorKm = c.maxAt;
   }
   const MAP_TAP_KM = 2; // a tap farther than this from the line does nothing
   function onMapTap(pos) {
@@ -676,7 +695,7 @@
   </span>
 {/snippet}
 
-<div class="ich-page vs" class:wide={!skiMode && !open && !phone.matches} data-page="vorschlaege">
+<div class="ich-page vs" class:wide={(skiMode ? !openId || openId === 'ski' : !open) && !phone.matches} data-page="vorschlaege">
   {#if skiMode}
     {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
@@ -758,7 +777,9 @@
       </section>
     </CardFold>
 
-
+    <CardFold id="vs:anstiege" label={t('Climbs|race')} hint={climbs.length ? tn(climbs.length, '{n} climb · {m} m up in it', '{n} climbs · {m} m up in them', { m: num(climbs.reduce((a, c) => a + c.gain, 0)) }) : t('No climb of 50 m or more on this tour.')} keep keepMounted>
+      <Anstiege list={climbs} picked={pickedClimb} onpick={pickClimb} {minText} mine={pace.mine} upTotal={open.up ?? 0} />
+    </CardFold>
 
     <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
     <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
@@ -1116,7 +1137,7 @@
         {/if}
       {/if}
       {#if onlySaved && wx}{@const win10 = windowOf(tour, wx, today)}<span class="why" class:bad={!win10} data-vs-saved-window><CalendarPlus size={14} aria-hidden="true" />{win10 ? t('Best window: {day} ({word})', { day: win10.date === today ? t('Today|tour') : dateText(win10.date), word: wxWord(win10) }) : t('No good day in the next ten days.')}</span>{:else if !onlySaved && isSaved(tour)}<span class="why" data-vs-saved-mark><Star size={14} aria-hidden="true" />{t('Kept|vs')}</span>{/if}
-      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][1])}{/if}</span>{/if}
+      {#if todayOk !== null}<span class="why" class:bad={!todayOk} data-vs-doable={todayOk ? 'yes' : 'no'}>{#if todayOk}<Check size={14} aria-hidden="true" />{t(DOABLE[doableDay ?? 'today'][0])}{:else}<TriangleAlert size={14} aria-hidden="true" />{#if !doableDay || doableDay === 'today'}{@const why = notDoableWhy(tour, { level, win, pace, home, mode: flt.mode })}{#if why?.key === 'rest'}{t('Not doable today: your form says rest')}{:else if why?.key === 'free'}{t('Not doable today: only {free} free, the day needs {day}', { free: why.free < 1 ? minText(Math.round(why.free * 60)) : hoursText(why.free), day: hoursText(why.day) })}{:else}{t(DOABLE.today[1])}{/if}{:else}{t(DOABLE[doableDay][1])}{/if}{/if}</span>{/if}
       {#if taste}{@const tm = tasteMatch(tour, taste)}{#if tm.score}<span class="why" data-vs-taste><Sparkles size={14} aria-hidden="true" />{tasteText(tm)}</span>{/if}{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}

@@ -94,7 +94,16 @@ async function load(page, context, info, seen, { home = true } = {}) {
   });
   await context.route(/overpass/, (r) => {
     const q = decodeURIComponent(r.request().postData() ?? '');
-    seen.overpass.push(q.includes('landuse') ? 'forest' : 'food');
+    seen.overpass.push(q.includes('landuse') ? 'forest' : q.includes('"peak"') ? 'peaks' : 'food');
+    if (q.includes('"railway"="station"')) {
+      seen.overpass.push('stations');
+      const st = [['Hinwil', 47.38, 8.0], ['Uster', 47.0, 8.55], ['Wald', 47.0, 7.45], ['Muri', 46.62, 8.0]];
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: st.map(([name, lat, lon], i) => ({ type: 'node', id: i + 1, lat, lon, tags: { name, railway: 'station' } })) }) });
+    }
+    if (q.includes('"peak"')) {
+      const peaks = [['Hochfluh', 47.18, 8.0, '1510'], ['Chli Stock', 47.0, 8.26, '1320'], ['Westgrat', 47.0, 7.74, '1150']];
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: peaks.map(([name, lat, lon, ele], i) => ({ type: 'node', id: i + 1, lat, lon, tags: { name, ele } })) }) });
+    }
     if (q.includes('landuse')) {
       const ring = [[46.4, 7.4], [46.4, 8.6], [47.6, 8.6], [47.6, 7.4], [46.4, 7.4]].map(([lat, lon]) => ({ lat, lon }));
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { landuse: 'forest' }, geometry: ring }] }) });
@@ -213,5 +222,63 @@ test('Runde für mich: ohne Wohnort sagt das Fenster, was fehlt', async ({ page,
   const win = page.locator('[data-surprise]');
   await expect(win).toContainText(T('The round starts at home. Set your home place first: Weather › «Set your home place».'));
   await expect(win.locator('[data-rb-go]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Runde fuer mich: Mountainbike und Gipfel als Ziel', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await expect(win.locator('[data-rb-ride="gravel"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(win.locator('[data-rb-target="any"]')).toHaveAttribute('aria-pressed', 'true');
+  await win.locator('[data-rb-ride="mtb"]').click();
+  await win.locator('[data-rb-target="peak"]').click();
+  await expect(win.locator('[data-rb-ride="mtb"]')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'M1-wahl', { frame: win.locator('[data-rb-ride]').first().locator('xpath=../..') });
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  // the router was asked for trails and the first card carries the name and height of its peak
+  expect(seen.overpass).toContain('peaks');
+  expect(seen.router.every((u) => u.includes('profile=mtb'))).toBe(true);
+  await expect(cards.first().locator('h3')).toContainText(new RegExp(`${T('Peak {name}, {m} m', { name: 'Hochfluh', m: 'XX' }).replace('XX', '1.?510')}`));
+  await shot(page, 'M2-karten', { el: cards.first(), frame: win.locator('[data-rb-result]') });
+  expect(errors).toEqual([]);
+});
+
+test('Runde fuer mich: mit dem Zug hin, Velo heim', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await win.locator('[data-rb-from="train"]').click();
+  await expect(win.locator('[data-rb-from="train"]')).toHaveAttribute('aria-pressed', 'true');
+  // the goal «to a peak» makes no sense when the start is a station: it is not shown
+  await expect(win.locator('[data-rb-target]')).toHaveCount(0);
+  await shot(page, 'B1-wahl', { frame: win.locator('[data-rb-from="train"]') });
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  expect(seen.overpass).toContain('stations');
+  // every ride starts at a station (first point of the first leg) and ends at home
+  const first = new URL(seen.router[0]).searchParams.get('lonlats').split('|')[0].split(',').map(Number);
+  expect(Math.hypot(first[1] - HOME.lat, first[0] - HOME.lon)).toBeGreaterThan(0.2);
+  await expect(cards.first().locator('h3')).toContainText(T('From {name} home', { name: 'XX' }).split('XX')[0]);
+  // no home station chosen yet: the card says so (the timetable is not asked)
+  await expect(cards.first().locator('[data-rb-train]')).toContainText(T('Take the train to {name}. Choose your home station once under «Journey by train» on the page of a tour to see the times.', { name: 'XX' }).split('XX')[0]);
+  await shot(page, 'B2-karten', { el: cards.first(), frame: win.locator('[data-rb-result]') });
   expect(errors).toEqual([]);
 });

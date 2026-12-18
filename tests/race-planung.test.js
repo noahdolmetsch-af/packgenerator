@@ -2,7 +2,7 @@
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
 import { lackedOf, lackedPast, lackedByPoint, lackedTexts, excessOf, excessPast } from '../src/lib/race/lacked-lib.js';
-import { POINTS, GROUPS, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, SOURCE_DONE, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
 
@@ -52,8 +52,8 @@ describe('the race planning', () => {
       trip: { ...trip, entries: [{ packed: true }, { packed: false }] },
     });
     const by = Object.fromEntries(planungOf(c).map((p) => [p.key, p]));
-    expect(by.bike.state).toBe('done');
-    expect(by.register.state).toBe('done');
+    expect(by.bike.state).toBe('begun'); // chosen, not checked: green only by your tick
+    expect(by.register.state).toBe('begun');
     expect(by.route.state).toBe('begun');
     expect(by.sleep.state).toBe('done');
     expect(by.bags).toMatchObject({ state: 'begun', args: { a: 1, b: 2 } });
@@ -61,8 +61,8 @@ describe('the race planning', () => {
 
   it('Verschleiss: a part that runs out before or on the race turns the point Bike into a warning', () => {
     const bike = { id: 'b1', name: 'Gravelrad Beispiel' };
-    expect(autoOf(ctx({ bike })).bike.state).toBe('done');
-    expect(autoOf(ctx({ bike, wear: [] })).bike.state).toBe('done');
+    expect(autoOf(ctx({ bike })).bike.state).toBe('begun');
+    expect(autoOf(ctx({ bike, wear: [] })).bike.state).toBe('begun');
     expect(autoOf(ctx({ bike, wear: [{ key: 'chain', name: 'Chain', when: 'during', left: 80 }] })).bike).toMatchObject({ state: 'warn', args: { name: 'Chain' } });
     expect(autoOf(ctx({ bike, wear: [{ name: 'Chain' }, { name: 'Tyres' }] })).bike).toMatchObject({ state: 'warn', args: { n: 2 } });
     expect(autoOf(ctx({ bike: null, wear: [{ name: 'Chain' }] })).bike).toBeUndefined();
@@ -80,8 +80,8 @@ describe('the race planning', () => {
     expect(tight.state).toBe('warn');
     expect(tight.args.name).toBe('CP200');
     expect(buf([at(100, 6), at(200, 5)]).state).toBe('begun');
-    // your own numbers keep the point done when nothing is tight
-    expect(autoOf(ctx({ race: race([at(100, 6)]), plan, stored: { assume: { kmh: 22 } } })).hours.state).toBe('done');
+    // your own numbers are said, not checked: the point stays begun even when nothing is tight
+    expect(autoOf(ctx({ race: race([at(100, 6)]), plan, stored: { assume: { kmh: 22 } } })).hours.state).toBe('begun');
   });
 
   it('warns when a stretch is longer than your limit without supply', () => {
@@ -134,7 +134,7 @@ describe('the race planning', () => {
     const plan = { start: t0, end: t0 + 40 * H, blocks: [] };
     // the night of the 12th: sunset 19:00, sunrise 05:00 next day (UTC ms) → 10 h in the dark
     const sun = (d) => ({ set: Date.parse(`${d}T19:00:00Z`), rise: Date.parse(`${d}T05:00:00Z`) });
-    const items = [{ id: 'l1', name: 'Front', runH: 6, chargeH: 4 }, { id: 'l2', name: 'Helm', runH: 8, chargeH: null }, { id: 'x', name: 'Zelt' }];
+    const items = [{ id: 'l1', name: 'Licht eins', runH: 6, chargeH: 4 }, { id: 'l2', name: 'Licht zwei', runH: 8, chargeH: null }, { id: 'x', name: 'Zelt' }];
     const c = ctx({ items, plan, sun, trip: { ...trip, entries: [{ itemId: 'l1' }, { itemId: 'l2' }, { itemId: 'x' }, { itemId: 'l1' }] } });
     const lc = lightsOf(c);
     expect(lc.lights.map((l) => l.id)).toEqual(['l1', 'l2']);
@@ -442,3 +442,75 @@ describe('what was missing in earlier races (Noah 12.12.2026 «7»)', () => {
     expect(lackedPast({ trip: trips[2], trips, races: r2, today: '2026-12-12' }).map((r) => r.text)).toEqual(['Spare light']);
   });
 });
+
+describe('every point says where it comes from and when it is done (Noah 16.12.2026, P1)', () => {
+  it('has a source and a definition of done for each of the points, in words only', () => {
+    for (const p of POINTS) {
+      expect(SOURCE_DONE[p.key], p.key).toBeTruthy();
+      expect(SOURCE_DONE[p.key].source.endsWith('|planung')).toBe(true);
+      expect(SOURCE_DONE[p.key].done.endsWith('|planung')).toBe(true);
+    }
+    expect(Object.keys(SOURCE_DONE).sort()).toEqual(POINTS.map((p) => p.key).sort());
+  });
+});
+
+describe('the planning says only what is known (Noah 16.12.2026 «1a 2a 3a 4a 5jetzt»)', () => {
+  const items = [
+    { id: 'l1', name: 'Frontlicht Beispiel', category: 'light', runH: 10, weightG: 120 },
+    { id: 'e1', name: 'Powerbank Beispiel', category: 'elec', weightG: 300 },
+    { id: 'e2', name: 'Kabel Beispiel', category: 'elec' },
+    { id: 't1', name: 'Zange Beispiel', category: 'tools' },
+  ];
+  const withEntries = (entries, over = {}) => ctx({ items, trip: { ...trip, entries }, ...over });
+
+  it('a route far from the race list is a warning, a close one is not', () => {
+    expect(autoOf(ctx({ stored: { route: { km: 128 }, atlas: { km: 300 } } })).route).toMatchObject({ state: 'warn', args: { km: 128, list: 300 } });
+    expect(autoOf(ctx({ stored: { route: { km: 290 }, atlas: { km: 300 } } })).route.state).toBe('begun');
+    expect(autoOf(ctx({ stored: { route: { km: 128 } } })).route.state).toBe('begun'); // no length in the list: nothing to compare
+  });
+
+  it('registration, bike and own numbers are never green by themselves', () => {
+    const out = autoOf(ctx({ bike: { id: 'b1', name: 'Velo Beispiel' }, stored: { atlas: { registered: true }, assume: { kmh: 22 } } }));
+    expect(out.register.state).toBe('begun');
+    expect(out.bike.state).toBe('begun');
+    expect(out.hours.state).toBe('begun');
+    // your tick still makes the point done
+    const pts = planungOf(ctx({ stored: { atlas: { registered: true }, planung: { ticks: { register: true } } } }));
+    expect(pts.find((p) => p.key === 'register')).toMatchObject({ state: 'done', ticked: true });
+  });
+
+  it('with a route that is not clear, sleep and supply do not turn green by themselves', () => {
+    const clear = autoOf(ctx({ stored: { route: { km: 300 }, atlas: { km: 300 }, way: 'hotel' } }));
+    expect(clear.sleep.state).toBe('done');
+    const off = autoOf(ctx({ stored: { route: { km: 128 }, atlas: { km: 300 }, way: 'hotel' } }));
+    expect(off.sleep).toMatchObject({ state: 'begun', text: expect.stringMatching(/Route not clear/) });
+  });
+
+  it('a bottle cage with many things is a warning at the point Bags', () => {
+    const entries = Array.from({ length: 8 }, (_, i) => ({ itemId: 't1', slot: 'cage1', packed: false, id: i }));
+    expect(autoOf(withEntries(entries)).bags).toMatchObject({ state: 'warn', args: { n: 8 } });
+    expect(autoOf(withEntries(entries.slice(0, 3))).bags.state).toBe('begun');
+  });
+
+  it('lights: none, or only one end named, is a warning', () => {
+    expect(autoOf(withEntries([{ itemId: 'e1', slot: 'frame' }])).lights).toMatchObject({ state: 'warn', text: expect.stringMatching(/No light/) });
+    expect(autoOf(withEntries([{ itemId: 'l1', slot: 'bar' }])).lights).toMatchObject({ state: 'warn', text: expect.stringMatching(/rear light is not/) });
+    // without any list the point stays quiet
+    expect(autoOf(ctx()).lights).toBeUndefined();
+  });
+
+  it('tracker: says what the list holds, never green', () => {
+    expect(autoOf(withEntries([{ itemId: 'e1', slot: 'frame' }])).tracker.state).toBe('open');
+    const own = [{ id: 'k1', name: 'GPS Tracker Beispiel', category: 'elec', weightG: 90 }];
+    expect(autoOf(ctx({ items: own, trip: { ...trip, entries: [{ itemId: 'k1', slot: 'frame' }] } })).tracker).toMatchObject({ state: 'begun', args: { name: 'GPS Tracker Beispiel' } });
+    expect(autoOf(ctx()).tracker).toBeUndefined();
+  });
+
+  it('weights: unknown ones are counted at electronics, repair and the loaded bike', () => {
+    const out = autoOf(withEntries([{ itemId: 'e1', slot: 'frame' }, { itemId: 'e2', slot: 'frame' }, { itemId: 't1', slot: 'tool' }]));
+    expect(out.electronics).toMatchObject({ state: 'open', args: { n: 1, m: 2 } });
+    expect(out.repair).toMatchObject({ args: { n: 1, m: 1 } });
+    expect(out.weigh).toMatchObject({ state: 'open', args: { n: 2 } });
+  });
+});
+
