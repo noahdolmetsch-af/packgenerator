@@ -380,6 +380,29 @@ export function templateUse(tpl, trips, today) {
 }
 
 /**
+ * «Packvorlagen auffindbar» (Noah «2a» 18.12.2026): the template that fits a new trip best, or null. It never suggests a
+ * template of another length (one day, two days, three and more are three lengths); among those that fit, the same bike and
+ * the same overnight stay count, then the ones used most and last. A pure rule, so «New trip» can preselect it and
+ * `tests/bestetemplate.test.js` can check it.
+ * list: the templates of the chosen area; now: { bikeId, days, overnight }; trips and today: for the use (`templateUse`).
+ */
+export function bestTemplate(list, { bikeId = null, days = 1, overnight = null } = {}, trips = [], today = '') {
+  const night = (o) => (o && o !== 'none' ? o : null);
+  const want = Math.max(1, Number(days) || 1);
+  let best = null;
+  for (const tpl of list ?? []) {
+    if (!tpl || tpl.archivedAt) continue;
+    const had = Math.max(1, Number(tpl.days) || 1);
+    if (!(had === want || (had >= 3 && want >= 3))) continue;
+    const use = templateUse(tpl, trips, today);
+    const score = (night(tpl.overnight) === night(overnight) ? 2 : 0) + (bikeId && tpl.bikeId === bikeId ? 2 : 0) + Math.min(use.n, 3) * 0.5;
+    const key = [score, use.last ?? '', tpl.updatedAt ?? tpl.createdAt ?? ''];
+    if (!best || key[0] > best.key[0] || (key[0] === best.key[0] && (key[1] > best.key[1] || (key[1] === best.key[1] && key[2] > best.key[2])))) best = { tpl, key };
+  }
+  return best?.tpl ?? null;
+}
+
+/**
  * Noah 6a: "long not used": no use (or, never used, made) for 12 months, not archived, and not
  * kept with "Keep" within the last 12 months (Q6a).
  */
