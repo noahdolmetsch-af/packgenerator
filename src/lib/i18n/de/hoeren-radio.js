@@ -1,6 +1,5 @@
 // «Hören» › Reiter «Radio»: Sender live im Player (Noah 19.12.2026 «1a … 5a»)
 export default {
-  'Podcasts for the topics of your app and live radio. Everything plays right here, also in the background.': 'Podcasts zu den Themen deiner App und Radio live. Alles spielt gleich hier, auch im Hintergrund.',
   Podcasts: 'Podcasts',
   Radio: 'Radio',
   'What to listen to': 'Was du hören willst',
