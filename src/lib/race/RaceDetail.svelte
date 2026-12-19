@@ -140,7 +140,7 @@
       {@const al = atlasLine(stored.atlas)}
       <p class="rc-note" data-race-atlas-line>{al.km && al.hm ? t('Your race list says {km} km and {hm} m up.', { km: num(al.km), hm: num(al.hm) }) : al.km ? t('Your race list says {km} km.', { km: num(al.km) }) : t('Your race list says {hm} m up.', { hm: num(al.hm) })}</p>
     {/if}
-    {#if stored.sample}<SampleBar {stored} />{/if}
+    {#if stored.sample}<SampleBar {stored} at="top" />{/if}
     <nav class="rc-tabs" aria-label={t('Parts of the race')} use:tabsFit={part}>
       {#each PARTS as p (p.key)}
         <a class="rc-tab" href={raceHref(id, p.key)} aria-current={p.key === part ? 'page' : undefined} data-race-tab={p.key}>{t(p.title)}</a>
@@ -156,6 +156,7 @@
     {#if ctx}
       {#key part}<LazyPage load={LOAD[part]} {ctx} />{/key}
     {/if}
+    {#if stored.sample}<SampleBar {stored} at="end" />{/if}
   </div>
 {/if}
 
