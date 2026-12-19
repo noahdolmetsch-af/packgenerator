@@ -30,7 +30,8 @@
   import { openTrip, newTrip } from '../nav.js';
   import Btn from '../ui/Btn.svelte';
   import { localDay } from '../localday.js';
-  import { tripEnd } from '../debrief.js';
+  import { tripEnd, templateName, templateHints } from '../debrief.js';
+  import { hasBike } from '../domains.js';
   import { choiceName } from '../debrief.js';
   import { CLOTHING } from '../wardrobe.js';
   import TemplateOffer from '../debrief/TemplateOffer.svelte';
@@ -350,6 +351,10 @@
   /* SN2+ SN2f: «Aus Vorlage» per item, one at a time, with Undo; the item stays in Material and on this trip */
   const tpl = $derived(w ? tripTemplate(trip, w.templates) : null);
   const before = $derived(unusedBefore(debriefs, trips, trip));
+  // «Packvorlagen auffindbar» (Noah «3a» 18.12.2026): the Rückblick says what to do with the list: keep it as a template, or improve the template it came from
+  const tplHints = $derived(tpl ? templateHints(tpl, trips, debriefs, items).length : 0);
+  const canKeep = $derived(!!w && !trip.templateId && hasBike(trip) && (trip.entries?.length ?? 0) > 0);
+  const keepName = $derived(offer ?? templateName(trip, bike, w?.templates ?? []));
   let taken = $state({});
   let note = $state(null);
   let noteTimer;
@@ -443,7 +448,13 @@
               </ul>
             {:else}
               <div class="hero"><span class="tp-okdot" aria-hidden="true"><Check size={16} /></span><h2 id="sv-h">{t('Done. Good trip!')}</h2>{#if offer}<span class="hmore"><MoreActions title={trip.title ?? ''} label={t('More for {what}', { what: trip.title ?? '' })} actions={[{ name: t('Save as a template'), explain: t('Your next day ride then starts with New → Plan a trip → From template.'), icon: BookmarkPlus, run: () => (tplOpen = true) }]} /></span>{/if}</div>
-              {#if offer && tplOpen}<TemplateOffer {trip} name={offer} />{/if}
+              {#if tplOpen}<TemplateOffer {trip} name={keepName} />{/if}
+              {#if !tplOpen && (canKeep || tpl)}
+                <p class="tplline" data-tpl-line>
+                  {#if tpl}<span>{t('From your template «{name}»', { name: tpl.name })}</span>{#if tplHints}<a class="btn btn-link" href="#/pack/templates/{tpl.id}">{tn(tplHints, 'Improve the template: {n} hint', 'Improve the template: {n} hints')}</a>{/if}
+                  {:else}<button type="button" class="btn btn-link" onclick={() => (tplOpen = true)}>{t('Save as template')}</button><span>{t('Your next trip starts with this list.')}</span>{/if}
+                </p>
+              {/if}
               <!-- Impeccable Runde 2 (Rückblick einer Tour 2): the card «Gespeichert» is gone; its line lives here -->
               <p class="savedline" role="status" data-saved>{savedLine}</p>
               <p class="kick">{[trip.title, dates(trip.startDate, tripEnd(trip)), trip.days > 1 ? tn(trip.days, '{n} day', '{n} days') : t('Day ride|art')].join(' · ')}</p>
@@ -1291,6 +1302,15 @@
     margin: 0;
     font: 600 var(--fs-sub) / 1.3 var(--font-body);
     overflow-wrap: break-word;
+  }
+  .tplline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .savedline {
     margin: 4px 0 0;

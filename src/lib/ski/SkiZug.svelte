@@ -2,7 +2,7 @@
   /**
    * «Zug zum Start und zurück» in «Tour planen» (Noah 17.12.2026 «Idee 3»): the stop nearest to the start of the route, the first trains from your home station
    * and the last one back. Only when the person taps «Look up the timetable»; a tap on «Use as …» puts the time into the plan (Leave) or the start check
-   * (Last train back), nothing is filled in alone. The home station is set once under Tour suggestions (vorschlaege/Fahrplan.svelte).
+   * (Last train back), nothing is filled in alone. The home station is chosen once, here or under Tour suggestions (the same setting; vorschlaege/HeimWahl.svelte).
    * Props: trip, line ([[lat, lon], …] of the route).
    */
   import { liveQuery } from 'dexie';
@@ -10,6 +10,7 @@
   import { setPlan, setSki } from './skidb.js';
   import { HEIM_KEY } from '../vorschlaege/fahrplan.js';
   import { loadSkiTrain } from '../skivorschlaege/skifahrplan.js';
+  import HeimWahl from '../vorschlaege/HeimWahl.svelte';
   import { t, num } from '../i18n.svelte.js';
 
   let { trip, line = [] } = $props();
@@ -17,6 +18,7 @@
   const home = $derived($homeQ);
   let rec = $state(null);
   let busy = $state(false);
+  let editing = $state(false);
 
   async function look() {
     busy = true;
@@ -31,9 +33,10 @@
 
 <section class="surf sk-pad box" aria-labelledby="zg-h" data-plan="train">
   <h2 id="zg-h" class="sk-title">{t('Train to the start and back')}</h2>
-  {#if !home}
-    <p class="sk-quiet">{t('Choose your home station once under Tour suggestions, then the timetable can be looked up here.')}</p>
-    <a class="btn btn-link" href="#/trips/vorschlaege">{t('Tour suggestions')}</a>
+  {#if !home || editing}
+    <!-- Klicktest A4: the choice is made right here (it used to point to a page of the bike suggestions that has no field for it) -->
+    <p class="sk-quiet">{t('Choose your home station once, then the timetable can be looked up here.')}</p>
+    <HeimWahl onchosen={() => (editing = false)} oncancel={editing ? () => (editing = false) : null} />
   {:else}
     <p class="sk-quiet">{t('The timetable of {home} to the stop at the start. Only the start of the route is sent, never your place.', { home })}</p>
     <button type="button" class="btn" disabled={busy} onclick={look} data-train-look>{busy ? t('Looking up …') : t('Look up the timetable')}</button>
@@ -61,6 +64,7 @@
         <p class="fine">{t('Numbers of the public timetable (transport.opendata.ch). Check the times again on the day.')}</p>
       {/if}
     {/if}
+    <button type="button" class="btn btn-link" onclick={() => (editing = true)} data-home-change>{t('Change home station')}</button>
   {/if}
 </section>
 
