@@ -16,7 +16,8 @@
   import { GB_KEY, bookOf, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, clock, starsOfPlace, sportOf, PLACE_WORD } from '../../lib/gipfelbuch.js';
   import { FOTO_KEY, fotosOf, addFoto, removeFoto, pruneFotos } from '../../lib/gipfelfotos.js';
   import { shrinkImage } from '../../lib/photo.js';
-  import { fetchTourWeather } from '../../lib/touren/tourwx.js';
+  import { WX_KEY, wxMapOf, visitWxUrl, visitWxOf, needsVisitWx, mergeWx, withVisitWx } from '../../lib/gipfelwetter.js';
+  import { skyOf } from '../../lib/touren/ridewx.js';
   import { localDay } from '../../lib/localday.js';
   import { pathSources } from '../../lib/gipfelkatalog.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
@@ -24,8 +25,8 @@
   let { id = '' } = $props();
   const today = localDay();
   const q = liveQuery(async () => {
-    const [row, fo, acts, rides, flowActs, trips, recordings] = await Promise.all([db.settings.get(GB_KEY), db.settings.get(FOTO_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : []]);
-    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), acts, rides: [...rides, ...pathSources({ trips, recordings, rides, today: localDay() })], others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
+    const [row, fo, acts, rides, flowActs, trips, recordings, wx] = await Promise.all([db.settings.get(GB_KEY), db.settings.get(FOTO_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : [], db.settings.get(WX_KEY)]);
+    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), wx: wxMapOf(wx?.value), acts, rides: [...rides, ...pathSources({ trips, recordings, rides, today: localDay() })], others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
   });
   const data = $derived($q);
   const book = $derived(data?.book ?? bookOf(null));
@@ -65,24 +66,36 @@
   const starText = (s) => (s.kind === 'pass2000' ? t('First pass over 2000 m') : s.kind === 'passes' ? t('{n} passes by bike', { n: s.n }) : s.kind === 'top' ? t('Highest point {year}', { year: s.year }) : t('5 new places in {year}', { year: s.year }));
   const where = (f) => (f.source === 'strava' ? t('Strava ride') : f.source === 'gpx' ? t('Ride from a file') : f.source === 'rec' ? t('Recording of the app') : f.source === 'trip' ? t('Route of your tour') : t('Entered by hand'));
   const temp = (v, f) => {
-    const lo = f.tmin ?? v.wx?.tmin;
-    const hi = f.tmax ?? v.wx?.tmax;
-    const mm = v.wx?.mm;
+    const w = wxOf(v);
+    const lo = f.tmin ?? w?.tmin;
+    const hi = f.tmax ?? w?.tmax;
+    const mm = w?.mm;
     const parts = [];
     if (lo != null && hi != null) parts.push(lo === hi ? `${lo} °C` : `${lo} – ${hi} °C`);
     if (mm != null) parts.push(mm > 0 ? t('{mm} mm rain', { mm: num(mm) }) : t('dry'));
+    // the sky and the wind of the day (gipfelwetter.js)
+    const sky = skyOf(w?.code ?? null);
+    if (sky) parts.unshift(t(sky.key));
+    if (w?.wind != null) parts.push(t('wind {kmh} km/h', { kmh: num(w.wind) }));
     return parts.join(' · ');
   };
 
-  const canWx = (v, f) => place?.lat != null && place?.lon != null && f.tmin == null && !v.wx;
+  // the book fetches the weather of a visit by itself (gipfelwetter.js); the button is there when that has not worked yet
+  // the weather of a visit: the fetched one (own record 'gipfelbuch-wetter'), over the older one in the book
+  const wxOf = (v) => (data?.wx?.[v.id] ? mergeWx(v.wx, data.wx[v.id]) : (v.wx ?? null));
+  const canWx = (v) => needsVisitWx(v, place, today, data?.wx ?? {});
   async function getWx(v) {
     busy = v.id;
     msg = '';
     try {
-      const w = await fetchTourWeather({ lat: place.lat, lon: place.lon }, v.day, v.day, today);
-      const d = w.days[0];
-      if (!d || (d.min == null && d.max == null)) throw new Error('empty');
-      await save(editVisit(book, v.id, { wx: { tmin: Math.round(d.min), tmax: Math.round(d.max), mm: d.rainMm ?? null } }));
+      const res = await fetch(visitWxUrl({ lat: Number(place.lat), lon: Number(place.lon) }, v.day, today));
+      if (!res.ok) throw new Error(`weather ${res.status}`);
+      const wx = visitWxOf(await res.json());
+      if (!wx) throw new Error('empty');
+      await db.transaction('rw', db.settings, async () => {
+        const [brow, wrow] = await Promise.all([db.settings.get(GB_KEY), db.settings.get(WX_KEY)]);
+        await db.settings.put({ key: WX_KEY, value: JSON.parse(JSON.stringify(withVisitWx(wxMapOf(wrow?.value), new Map([[v.id, wx]]), bookOf(brow?.value)))) });
+      });
     } catch {
       msg = t('The weather of that day could not be loaded. Please check the connection and try again.');
     }
@@ -200,7 +213,7 @@
               <div class="acts">
                 <button type="button" class="qa" onclick={() => openNote(v)} data-gp-note-open><Pencil size={16} aria-hidden="true" />{v.note ? t('Change note') : t('Note')}</button>
                 {#if own.length < 3}<label class="qa"><Camera size={16} aria-hidden="true" />{t('Photo')}<input type="file" accept="image/*" onchange={(e) => pickPhoto(v, e)} hidden data-gp-photo /></label>{/if}
-                {#if canWx(v, f)}<button type="button" class="qa" disabled={busy === v.id} onclick={() => getWx(v)} data-gp-getwx title={t('Get the weather of that day')}><Sun size={16} aria-hidden="true" />{t('Weather')}</button>{/if}
+                {#if canWx(v)}<button type="button" class="qa" disabled={busy === v.id} onclick={() => getWx(v)} data-gp-getwx title={t('Get the weather of that day')}><Sun size={16} aria-hidden="true" />{t('Weather')}</button>{/if}
                 {#if visits.length > 1}
                   <details class="more">
                     <summary aria-label={t('More')}><Ellipsis size={20} aria-hidden="true" /></summary>
