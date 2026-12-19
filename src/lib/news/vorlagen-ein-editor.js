@@ -3,7 +3,7 @@ export default {
   title: 'One page for a template',
   lead: 'A new template only asks for a name and a sport (Cycling, Gravel, Hiking …). Then you put it together on one page, and you can rename, fill, make and delete building blocks right there.',
   points: [
-    { text: 'New template: name and sport, then one page for building blocks, single items, bike and days', go: null },
+    { text: 'New template: name and sport, then one page for building blocks, single items, bike and days', go: { href: '#/pack/templates/new', steps: [{ text: 'Create template' }] } },
     { text: 'A building block is a group of items that come along together: rename it, change its items or delete it where you build the template', go: null },
     { text: 'The sport is in the frame of the template and can be changed there', go: null },
   ],
