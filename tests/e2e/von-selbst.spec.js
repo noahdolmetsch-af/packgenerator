@@ -78,9 +78,16 @@ test('a new run asks «Wie war’s?» at the top of Aktiv; a word is kept and th
   await expect(ask.locator('[data-feel-skip]')).toHaveText(DE['Later|feel']);
   await shot(page, info, 'von-selbst-karte');
   await ask.locator('[data-feel-word="good"]').click();
+  // Noah «1-5a» 19.12.2026: after the word the same row asks «And the fun?» once, three faces or «Weiter»
+  const joyRow = ask.locator('[data-joy-row]');
+  await expect(joyRow).toContainText(DE['And the fun?']);
+  await expect(joyRow.locator('[data-joy]')).toHaveCount(3);
+  await expect(ask.locator('[data-feel-row]')).toHaveCount(0);
+  await joyRow.locator('[data-joy="3"]').click();
   await expect(ask).toHaveCount(0);
   const saved = await read(page, '8001');
   expect(saved.feelWord).toBe('good');
+  expect(saved.joy).toBe(3);
   expect(saved.feel ?? null).toBeNull();
   expect(errors).toEqual([]);
 });
@@ -168,6 +175,8 @@ test('a workout of the watch asks «Wie war’s?» like Strava, with more facts;
   await expect(ask).toContainText('520 kcal');
   await shot(page, info, 'von-selbst-fitbit');
   await ask.locator('[data-feel-word="hard"]').click();
+  await expect(ask.locator('[data-joy-row]')).toContainText(DE['And the fun?']);
+  await ask.locator('[data-joy-skip]').click(); // «Weiter»: the fun stays unanswered, nothing is written for it
   await expect(ask).toHaveCount(0);
   const kept = await readSetting(page, 'training.healthfeel');
   expect(kept).toEqual({ v: 1, map: { [`${day(0)}|06:40|RUNNING`]: { w: 'hard' } } });
@@ -193,6 +202,7 @@ test('a workout that Strava has as well is asked once (by Strava); «Später» o
   await expect(rows).toHaveCount(1);
   await expect(rows.nth(0)).toContainText('Beispiel-Strava-Lauf');
   await rows.nth(0).locator('[data-feel-word="good"]').click();
+  await ask.locator('[data-joy-skip]').click(); // «And the fun?» follows once, «Weiter» leaves it
   await expect(ask).toHaveCount(0);
   expect((await readSetting(page, 'training.healthfeel')).map[`${day(0)}|18:00|WEIGHTS`]).toEqual({ skip: true });
 });
