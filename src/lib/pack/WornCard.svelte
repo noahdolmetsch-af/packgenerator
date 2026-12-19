@@ -10,7 +10,8 @@
   import { t, tn, nameOf, locale } from '../i18n.svelte.js';
   import { formatWeight, itemWeight } from '../gear.js';
   import { ZONES, tempRange } from '../wardrobe.js';
-  let { worn, itemsById, range = null, reasons = {}, wardrobeHref, onswap, totalG = null } = $props();
+  let { worn, itemsById, range = null, reasons = {}, wardrobeHref, onswap, totalG = null, readonly = false, onreopen = null } = $props();
+  // Fixed (ridden) trip: the list stays as it was ridden, so the pieces are only read (no «Swap», no «Leave it off»); «Reopen» changes it again.
   // UI-Test T7 (G2-08): totalG = the trip's «On me» (trips.js onMeG, with the worn bags), the number of the
   // drawing and of «Weight»; without it the card adds up its own rows
 
@@ -29,7 +30,7 @@
     <span class="wi" aria-hidden="true"><UserRound size={20} /></span>
     <span class="wt">
       <h3 id="worn-h">{t('On me')}</h3>
-      <small class="num">{tn(worn.n, '{n} piece', '{n} pieces')} · {kg(grams)} · {t('a tap swaps')}</small>
+      <small class="num">{tn(worn.n, '{n} piece', '{n} pieces')} · {kg(grams)}{readonly ? '' : ` · ${t('a tap swaps')}`}</small>
     </span>
     {#if changed}<i class="pill act">{tn(changed, '{n} swapped', '{n} swapped')}</i>{/if}
   </header>
@@ -47,15 +48,15 @@
             <span class="w num">{r.item.weightG == null ? '–' : formatWeight(itemWeight(r.item) * (r.entry.qty || 1))}</span>
           </div>
           {:else}
-          <button type="button" class="wrow" data-item={r.entry.itemId} aria-label={t('Swap {name}', { name: nameOf(r.item) })} onclick={() => onswap(r.entry, r.item)}>
+          <svelte:element this={readonly ? 'div' : 'button'} class="wrow" class:plain={readonly} data-item={r.entry.itemId} {...(readonly ? {} : { type: 'button', 'aria-label': t('Swap {name}', { name: nameOf(r.item) }), onclick: () => onswap(r.entry, r.item) })}>
             <span class="dot" style="background: var(--l{LN[r.layer] ?? 4})" aria-hidden="true"></span>
             <span class="mid">
               <span class="nm">{nameOf(r.item)}{(r.entry.qty || 1) > 1 ? ` × ${r.entry.qty}` : ''}</span>
               <span class="tl"><TempBar item={r.item} mark={range} width={64} /><small class="num">{range0(r.item)}</small>{#if was}<small class="was">{t('instead of {name}', { name: nameOf(was) })}</small>{:else if reasons[r.entry.itemId]?.line}<small class="why">{reasons[r.entry.itemId].line}</small>{/if}</span>
             </span>
             <span class="w num">{r.item.weightG == null ? '–' : formatWeight(itemWeight(r.item) * (r.entry.qty || 1))}</span>
-            <span class="swi" aria-hidden="true"><ArrowLeftRight size={20} /></span>
-          </button>
+            {#if !readonly}<span class="swi" aria-hidden="true"><ArrowLeftRight size={20} /></span>{/if}
+          </svelte:element>
           {/if}
         </li>
       {/each}
@@ -63,6 +64,7 @@
   {/each}
   <p class="foot">
     <a class="btn wbtn" href={wardrobeHref} data-explain={t('Open in the wardrobe')}><Shirt size={20} aria-hidden="true" />{t('Wardrobe|open')}</a>
+    {#if readonly && onreopen}<button type="button" class="tp-link reopen" onclick={onreopen} data-worn-reopen>{t('Reopen')}</button>{/if}
   </p>
   <p class="legend">
     {#each [['base', 'Base|layer'], ['mid', 'Mid|layer'], ['outer', 'Outer|layer'], ['accessory', 'Accessories|layer']] as [k, name] (k)}<span><i style="background: var(--l{LN[k]})" aria-hidden="true"></i>{t(name)}</span>{/each}
@@ -97,6 +99,7 @@
   .w { flex: none; color: var(--ink-2); font-size: var(--fs-small); }
   .swi { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--paper-2); color: var(--ink-2); }
   .foot { margin: 10px 0 4px; }
+  .reopen { display: block; margin: 6px auto 0; }
   .wbtn { display: flex; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 6px 0 0; color: var(--ink-3); font-size: var(--fs-small); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }

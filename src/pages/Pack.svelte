@@ -784,6 +784,7 @@
   // change, so one Undo), remembers the pick (it ranks higher next time) and says so with Undo.
   const swapQ = liveQuery(() => db.settings.get(SWAP_MEMORY));
   async function swapWear(from, to) {
+    if (fixed) return;
     const prev = (await db.settings.get(SWAP_MEMORY)) ?? null;
     await change((cur) => ({ entries: swapEntries(cur.entries, from, to) }));
     await db.settings.put({ key: SWAP_MEMORY, value: rememberSwap(prev?.value, to, tripRange(trip)?.min ?? null) });
@@ -800,6 +801,7 @@
     onionDone([], t('{new} instead of {old}', { new: name(to), old: name(from) }), 'lighter');
   }
   async function takeOff(id) {
+    if (fixed) return; // a ridden list stays as it was ridden: no message for a change that does not happen
     await removeEntry(id);
     onionDone([], t('{name} left off. It stays in the wardrobe.', { name: itemsById[id] ? nameOf(itemsById[id]) : id }));
   }
