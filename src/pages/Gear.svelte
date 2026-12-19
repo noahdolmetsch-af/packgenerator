@@ -63,7 +63,7 @@
   import Seg from '../lib/ui/Seg.svelte';
   import { catIcon } from '../lib/gear/caticon.js';
   import { localDay } from '../lib/localday.js';
-  import { List, TrendingUp, Trophy, Star, PackageX, Package, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass, Camera } from '@lucide/svelte';
+  import { List, TrendingUp, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass, Camera } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import SoSiehts from '../lib/firststart/SoSiehts.svelte';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -184,10 +184,10 @@
    * and ?fav=1 open the matching view. Weighing and checking are modes (?tab=weigh, ?tab=check),
    * opened from the page header and its ••• menu.
    */
-  const VIEW_ICON = { all: List, most: TrendingUp, proven: Trophy, fav: Star, never: PackageX, unweighed: Scale, wish: Heart };
+  const VIEW_ICON = { all: List, most: TrendingUp, proven: Trophy, fav: Star, never: PackageX, home: House, unweighed: Scale, wish: Heart };
   // v0.102.0 Design-Refresh P3 (M1): one short line under each view in the card «Views»
-  const VIEW_SUB = { all: 'everything you own', most: 'used on at least half the trips', proven: 'nearly always used', fav: 'your best items', never: 'along often, never used', unweighed: 'no weight yet', wish: 'not owned yet, in no total' };
-  const VIEW_NAME = { all: 'All', most: 'Most used', proven: 'Proven', fav: 'Favourite things', never: 'Never used', unweighed: 'Unweighed', wish: 'Wishlist' };
+  const VIEW_SUB = { all: 'everything you own', most: 'used on at least half the trips', proven: 'nearly always used', fav: 'your best items', never: 'along often, never used', home: 'no longer packed by itself', unweighed: 'no weight yet', wish: 'not owned yet, in no total' };
+  const VIEW_NAME = { all: 'All', most: 'Most used', proven: 'Proven', fav: 'Favourite things', never: 'Never used', home: 'Stays at home|view', unweighed: 'Unweighed', wish: 'Wishlist' };
   function viewFrom(params) {
     const v = params.get('view');
     if (VIEWS.includes(v)) return v;
@@ -504,6 +504,7 @@
     proven: t('Taken {n} times or more and used at least 4 times in 5.', { n: PROVEN_AFTER }),
     fav: t('Marked with a star: tested, your best items.'),
     never: t('Taken {n} times or more and never used. Formerly "Dead weight".', { n: NEVER_AFTER }),
+    home: t('Marked «Stays at home»: new trips no longer pack them on their own. You can still add each one to a trip.'),
     unweighed: t('No weight yet. Weigh them and your totals are complete.'),
     wish: t('Not owned yet and in no total. Sorted by what helps most: missing on trips, needed on the bike, lighter.'),
   });
@@ -1153,7 +1154,7 @@
     </div>
   {:else}
     <Empty
-      text={view === 'fav' ? t('No favourites in your inventory yet. Tap the ☆ in front of an item to mark it.') : view === 'unweighed' ? t('Everything is weighed.') : view === 'wish' ? t('No wishlist items match.') : view === 'most' || view === 'proven' ? t('Shows up once your debriefs say what you used.') : t('Nothing found.')}
+      text={view === 'fav' ? t('No favourites in your inventory yet. Tap the ☆ in front of an item to mark it.') : view === 'unweighed' ? t('Everything is weighed.') : view === 'home' ? t('Nothing stays at home yet. After a trip the app asks about what was along 3 times and never used.') : view === 'wish' ? t('No wishlist items match.') : view === 'most' || view === 'proven' ? t('Shows up once your debriefs say what you used.') : t('Nothing found.')}
       action={view !== 'all' ? { label: t('Show all|filter'), onclick: () => setView('all'), explain: t('Show all items') } : null}
     />
   {/if}
