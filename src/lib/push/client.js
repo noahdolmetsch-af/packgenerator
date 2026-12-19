@@ -115,9 +115,11 @@ export async function readData() {
   const qmorningDone = push?.on && push?.kinds?.qmorning ? await db.abAnswers.where('day').equals(from).filter((a) => MORNING_IDS.includes(a.qid)).count().catch(() => 0) : 0;
   // Meditation reminder (Noah 13.12.2026): not on a day with a session of the meditation
   const meditationDone = push?.on && push?.kinds?.meditation ? await db.flowLog.where('actId').equals('meditation').and((l) => l.day === from).count().catch(() => 0) : 0;
+  // «Meditation merkt, wann Ruhe guttut» (Noah «5b»): the calm days known now, for the sentence of the meditation reminder (loaded only when it is on)
+  const ruheDays = push?.on && push?.kinds?.meditation ? await import('../ruhe/push.js').then((m) => m.ruheDaysAhead(db, from)).catch(() => []) : [];
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
   const abendForecast = await abendForecasts(trips, { push, homePlace }).catch(() => ({}));
-  return { abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, meditationDone: meditationDone > 0, weekPlanned: typeof weekPlanned === 'string' ? weekPlanned : null, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, meditationDone: meditationDone > 0, ruheDays, weekPlanned: typeof weekPlanned === 'string' ? weekPlanned : null, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */

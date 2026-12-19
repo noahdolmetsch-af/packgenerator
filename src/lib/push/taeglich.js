@@ -6,7 +6,7 @@
  *
  * An entry: { id, kind (the key of the switch in KINDS), rec (settings key of its record { at, no }), std ('HH:MM' when none is set),
  * label, hint (English for t()), title, body, url, doneKey (the field of the push data that says «done today») }.
- * Optional: weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
+ * Optional: bodyOn(day, data) (another body for that day, English for t(), or null), weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
  * skip(day, data) (true: that day gets none, e.g. the next week is planned already). An entry without doneKey is never «done today».
  * Another daily reminder (the meditation) adds one entry to DAILY, its kind to KINDS and its done-field to push/client.js.
  */
@@ -49,6 +49,8 @@ export const DAILY = [
     hint: 'Every morning at the time you set: a quiet reminder to sit. Not on a day you already meditated.',
     title: 'Meditation|reminder',
     body: 'early morning sitting 15 mins - ERLEDIGT?',
+    // «Meditation merkt, wann Ruhe guttut» (Noah «5b» 19.12.2026): on a calm day known in advance (ruhe/push.js) the one sentence, never a value
+    bodyOn: (day, data) => (Array.isArray(data?.ruheDays) && data.ruheDays.includes(day) ? 'Today 10 minutes of calm fit.' : null),
     url: '#/flow/act/meditation',
     doneKey: 'meditationDone',
   },
@@ -99,7 +101,7 @@ export function dailyItems({ on, data, today, nowHm, ahead, tr, entries = DAILY 
       day,
       hm,
       title: tr(g[0].e.title),
-      body: g.map((r) => tr(r.e.body)).join(' · '),
+      body: g.map((r) => tr(r.e.bodyOn?.(r.day, data) ?? r.e.body)).join(' · '),
       url: g[0].e.url,
     };
   });
