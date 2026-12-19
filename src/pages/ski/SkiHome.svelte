@@ -10,12 +10,12 @@
    * Paket P2 (Noah 21.10.2026): the card shows the danger level and «Dein Morgen» with «Tour planen»
    * (#/ski/plan); «Unterwegs» has «Gipfel erreicht»; the row «Saison» leads to #/ski/season.
    */
-  import { MountainSnow, Siren, Phone, ChevronRight, ShieldCheck, Wrench, PenLine, Ellipsis, Lightbulb, Plus, Sunrise, History, Check, CalendarRange, Flag, Compass } from '@lucide/svelte';
+  import { MountainSnow, Siren, Phone, ChevronRight, ShieldCheck, Wrench, PenLine, Ellipsis, Lightbulb, Plus, Sunrise, History, Check, CalendarRange, Flag, Search } from '@lucide/svelte';
   import { skiQuery, setSki, setTripFields } from '../../lib/ski/skidb.js';
   import SnowBox from '../../lib/mountain/SnowBox.svelte';
   import { CALLS, telOf } from '../../lib/mountain/sos.js';
   import { lastHere, daylight, underWay, reachPoint, clockOf, leftText, pointsOf } from '../../lib/skiday.js';
-  import { durationText, nextSkiTrip, checkGroups, checkCount, seasonStats, careTasks, careState, careDue, seasonHm, lastWithoutNotes, lastPastSki, hmOf, CARE_PHASES, SKI } from '../../lib/ski.js';
+  import { durationText, nextSkiTrip, checkGroups, checkCount, seasonStats, careTasks, careState, careDue, seasonHm, alsoPlanned, planHmOf, lastWithoutNotes, lastPastSki, hmOf, CARE_PHASES, SKI } from '../../lib/ski.js';
   import { dangerOf, dangerShort, morningRows, goalOf, daysToSeason } from '../../lib/skiplan.js';
   import { newTrip, openTrip } from '../../lib/nav.js';
   import { localDay } from '../../lib/localday.js';
@@ -34,6 +34,9 @@
   const open = $derived(groups.filter((g) => g.total > g.packed));
   const stats = $derived(seasonStats(trips, today));
   const longDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  /* Skitour-Weg Frage 1a (Noah 19.12.2026 «1-5a»): every other planned ski tour stays in sight */
+  const also = $derived(data && nx?.upcoming ? alsoPlanned(trips, today, nx.trip.id) : []);
+  const shortDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const nameOf = (trip) => trip?.ski?.peak?.trim() || trip?.title || t('Ski tour');
 
   /* SKB1, SKB3: the last time here and the daylight of the next tour */
@@ -78,15 +81,6 @@
   const skiLearnings = $derived((data?.learnings ?? []).filter((l) => l.area === SKI).sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))).slice(0, 5));
 </script>
 
-{#snippet sugg()}
-          <li>
-            <a class="sk-row" href="#/trips/vorschlaege/ski" data-row="vorschlaege">
-              <span class="sk-ri" aria-hidden="true"><Compass size={20} /></span>
-              <span class="sk-rt"><b>{t('Tour suggestions')}</b><small>{t('Ski routes for a day, by the way and the climb, with the numbers of the weather')}</small></span>
-              <ChevronRight size={20} aria-hidden="true" />
-            </a>
-          </li>
-{/snippet}
 
 
 <div class="sk">
@@ -101,6 +95,9 @@
   {#if data}
     <div class="sk-cols">
       <div>
+        <!-- Skitour-Weg Frage 1a: finding a new tour is the first step of the way, so it stands on top (it was the fifth row);
+             a plain button, the main button stays the one of the next tour -->
+        <a class="btn sk-find" href="#/trips/vorschlaege/ski" data-row="vorschlaege" data-to="find"><Search size={20} aria-hidden="true" /><span>{t('Find a new ski tour')}</span></a>
         {#if way}
           <section class="surf sk-pad way" aria-label={t('On the way')} data-under-way>
             <p class="sk-kicker">{t('On the way')} · {nameOf(onTour)}</p>
@@ -162,6 +159,19 @@
               <button type="button" class="btn plan" onclick={() => newTrip('standard', SKI)}><Plus size={20} aria-hidden="true" />{t('Plan a ski tour')}</button>
             {/if}
           </section>
+          {#if also.length}
+            <section class="surf sk-pad also" aria-label={t('Also planned|ski')} data-also-planned>
+              <p class="sk-kicker">{t('Also planned|ski')}</p>
+              <ul class="sk-list">
+                {#each also as x (x.id)}
+                  <li><a class="sk-row" href="#/ski/plan/{encodeURIComponent(x.id)}" data-also={x.id}>
+                    <span class="sk-rt"><b>{nameOf(x)}</b><small class="num">{shortDay(x.startDate)}{#if planHmOf(x)}{' · ↑ '}{num(planHmOf(x))} m{/if}{#if !x.ski?.plan?.level}{' · '}{t('Bulletin still open')}{/if}</small></span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </a></li>
+                {/each}
+              </ul>
+            </section>
+          {/if}
         {:else}
           <Empty text={t('No ski tour yet. Plan one: the backpack check, the start check and the care follow.')} action={{ label: t('Plan a ski tour'), onclick: () => newTrip('standard', SKI) }} />
         {/if}
@@ -169,8 +179,6 @@
 
       <div>
         <ul class="surf sk-rows">
-          <!-- Klicktest C14: with no tour yet, the way to a first tour comes first -->
-          {#if !nx}{@render sugg()}{/if}
           <li>
             <a class="sk-row" href="#/ski/start" data-row="start">
               <span class="sk-ri" aria-hidden="true"><ShieldCheck size={20} /></span>
@@ -200,7 +208,6 @@
               <ChevronRight size={20} aria-hidden="true" />
             </a>
           </li>
-          {#if nx}{@render sugg()}{/if}
           <li>
             <a class="sk-row" href="#/mountain" data-row="mountain">
               <span class="sk-ri" aria-hidden="true"><Siren size={20} /></span>
@@ -250,6 +257,21 @@
 </div>
 
 <style>
+  .sk-find {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap-m);
+    margin: 0 0 14px;
+  }
+  .also {
+    margin-top: 14px;
+  }
+  .also .sk-kicker {
+    margin: 0;
+  }
   .main {
     display: flex;
     flex-direction: column;

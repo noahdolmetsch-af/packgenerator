@@ -149,8 +149,15 @@ test('Ski suggestions: choice, route of the day, groups, one route, plan, wish, 
   await wish.locator('[data-wish-route]').click();
   await expect(page).toHaveURL(routeUrl);
 
-  // plan as a ski tour: the plan opens with the peak and the climb, a second tap opens the same trip
+  // plan as a ski tour: first the day in a small window (Noah «1-5a» 19.12.2026, Frage 2a), nothing is made before;
+  // then the plan opens with the peak and the climb on that day, a second tap opens the same trip
   await page.locator('[data-sv-plan]').click();
+  const sheet = page.locator('[data-ski-day-sheet]');
+  await expect(sheet).toBeVisible();
+  const day = await sheet.locator('[role="radio"][aria-checked="true"]').count();
+  expect(day).toBe(1);
+  await expect(page).toHaveURL(routeUrl);
+  await sheet.locator('[data-day-go]').click();
   await expect(page).toHaveURL(/#\/ski\/plan\//);
   await expect(page.locator('body')).toContainText(peak);
   const trips = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('pack-generator'); r.onsuccess = () => { const all = r.result.transaction('trips').objectStore('trips').getAll(); all.onsuccess = () => ok(all.result.filter((t) => t.fromRoute).map((t) => ({ domain: t.domain, fromRoute: t.fromRoute, peakM: t.ski?.plan?.peakM, hm: t.ski?.plan?.hm }))); }; }));
