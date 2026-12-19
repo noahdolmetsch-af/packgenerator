@@ -250,8 +250,14 @@
     padding: 0 var(--sp-1);
   }
   .sthead .sm {
+    display: grid;
+    gap: 2px;
     flex: 1 1 12rem;
     min-width: 0;
+  }
+  .sthead small {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .find {
     display: grid;

@@ -11,7 +11,6 @@
   import { t } from '../i18n.svelte.js';
   import Section from '../ui/Section.svelte';
   import Btn from '../ui/Btn.svelte';
-  import { offerDone } from '../ui/rename.svelte.js';
   import { pl } from './player.svelte.js';
   import { clock } from './player.js';
   import { EXERCISES, KINDS, KIND_NAMES, PLAY_PARAM, exerciseOf, countsAsMeditation } from './uebungen.js';
@@ -46,7 +45,6 @@
     const id = await enterAsMeditation(ue.startedAt, ranSeconds());
     if (!id) return;
     entered = true;
-    offerDone(t('Entered as a guided meditation.'));
   }
   const minOf = (ex) => t('{n} min', { n: ex.min });
 </script>
@@ -137,6 +135,15 @@
   .rhead .sm {
     flex: 1;
     min-width: 0;
+  }
+  .rhead .sm,
+  .pick .sm {
+    display: grid;
+    gap: 2px;
+  }
+  .sm small {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .say {
     display: flex;
