@@ -32,3 +32,4 @@ PR · 19.12.2026 · Auftrag: Noah 19.12.2026 13:49 «viel mehr Informationen zu 
 1. Eine Skiroute in den Tourenvorschlägen öffnen: unter «Der Anstieg» «Das Tourenblatt» mit vier Kurzzeilen und zugeklappten Zeilen. «Wildschutz», «Winterwege», «Hütten und Einkehr», «Gipfelaussicht», «Webcams» öffnen.
 2. «Lawinenbulletin (SLF)» öffnen, die Region wählen: der Text des SLF mit Zeit erscheint (oder der Hinweis, dass es nicht lädt).
 3. «Quellen und Stand»: jede Quelle ok oder nicht erreichbar; «Neu laden». Netz aus, Route noch einmal öffnen: das Blatt vom letzten Besuch ist da.
+4. Unter «Jetzt» «Die Wetterzahlen», unter «Gelände» «Aufstieg und Licht» und «Am Berg», unter «Für dich» «Warum dieser Vorschlag?» öffnen: dieselben Zahlen und Sätze wie früher in den kleinen Karten.
