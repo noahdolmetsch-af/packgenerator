@@ -1,4 +1,4 @@
-# Neue Kleider gleich im Kleiderschrank anlegen
+# Neue Kleider gleich im Kleiderschrank eintragen
 
 PR #<Nummer> · 18.12.2026 · Auftrag: Noah «hier fehlt mir, dass ich nicht einfach neue Kleider anlegen kann» (Thread «Neue Kleider direkt anlegen können»)
 
