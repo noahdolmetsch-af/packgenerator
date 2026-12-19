@@ -11,7 +11,7 @@ export default {
   small: [
     { box: 'new', text: 'When only a part of your words fits, «Similar results» shows what fits most' },
     { box: 'new', text: 'Me › Search names the questions of the last 30 days that had no answer' },
-    { box: 'fix', text: '«Schlafsack» no longer opens the sleep card, «pneu» no longer the wear card' },
+    { box: 'fixed', text: '«Schlafsack» no longer opens the sleep card, «pneu» no longer the wear card' },
   ],
   test: [
     'Type «wie lade ich eine route hoch» into the search: the function for routes stands there, and a quiet line says «Searched for: «hochladen route»».',
