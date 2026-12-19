@@ -21,6 +21,7 @@
    * free for the tile row of the SK round.
    */
   import { t, tn, num, nameOf, locale } from '../i18n.svelte.js';
+  import ItemThumb from '../ui/ItemThumb.svelte';
   import { stravaName } from '../stravanames.js';
   import { formatWeight } from '../gear.js';
   import { tripFacts, planVsReal, nextTripAfter, nextHints, withActs } from './rueckblick.js';
@@ -29,7 +30,8 @@
   import { openTrip, newTrip } from '../nav.js';
   import Btn from '../ui/Btn.svelte';
   import { localDay } from '../localday.js';
-  import { tripEnd } from '../debrief.js';
+  import { tripEnd, templateName, templateHints } from '../debrief.js';
+  import { hasBike } from '../domains.js';
   import { choiceName } from '../debrief.js';
   import { CLOTHING } from '../wardrobe.js';
   import TemplateOffer from '../debrief/TemplateOffer.svelte';
@@ -303,6 +305,9 @@
   /* ---------- SN2x: Gepäck und Velo ---------- */
   const packed = $derived(packedList(trip, items, containers, d.packed ?? null));
   const ptot = $derived(packedTotals(packed));
+  // «Teil per Foto» Paket 2: the tiny photo kept on the saved debrief; an older debrief has none, so the item's photo of today is shown
+  const thumbOf = (x) => x.photo ?? byId[x.id]?.photo ?? '';
+  const packedPhotos = $derived(packed.some((b) => b.items.some((x) => thumbOf(x))));
   // Klick-Rundgang 22.10.2026 H12: the trip head shows the one trip weight (packed and worn); this line names
   // it too and says how much of it is in the bags, so the two numbers no longer seem to disagree
   const allG = $derived(tripStats(trip, items, containers, bike, 0)?.packG ?? null);
@@ -346,6 +351,10 @@
   /* SN2+ SN2f: «Aus Vorlage» per item, one at a time, with Undo; the item stays in Material and on this trip */
   const tpl = $derived(w ? tripTemplate(trip, w.templates) : null);
   const before = $derived(unusedBefore(debriefs, trips, trip));
+  // «Packvorlagen auffindbar» (Noah «3a» 18.12.2026): the Rückblick says what to do with the list: keep it as a template, or improve the template it came from
+  const tplHints = $derived(tpl ? templateHints(tpl, trips, debriefs, items).length : 0);
+  const canKeep = $derived(!!w && !trip.templateId && hasBike(trip) && (trip.entries?.length ?? 0) > 0);
+  const keepName = $derived(offer ?? templateName(trip, bike, w?.templates ?? []));
   let taken = $state({});
   let note = $state(null);
   let noteTimer;
@@ -439,7 +448,13 @@
               </ul>
             {:else}
               <div class="hero"><span class="tp-okdot" aria-hidden="true"><Check size={16} /></span><h2 id="sv-h">{t('Done. Good trip!')}</h2>{#if offer}<span class="hmore"><MoreActions title={trip.title ?? ''} label={t('More for {what}', { what: trip.title ?? '' })} actions={[{ name: t('Save as a template'), explain: t('Your next day ride then starts with New → Plan a trip → From template.'), icon: BookmarkPlus, run: () => (tplOpen = true) }]} /></span>{/if}</div>
-              {#if offer && tplOpen}<TemplateOffer {trip} name={offer} />{/if}
+              {#if tplOpen}<TemplateOffer {trip} name={keepName} />{/if}
+              {#if !tplOpen && (canKeep || tpl)}
+                <p class="tplline" data-tpl-line>
+                  {#if tpl}<span>{t('From your template «{name}»', { name: tpl.name })}</span>{#if tplHints}<a class="btn btn-link" href="#/pack/templates/{tpl.id}">{tn(tplHints, 'Improve the template: {n} hint', 'Improve the template: {n} hints')}</a>{/if}
+                  {:else}<button type="button" class="btn btn-link" onclick={() => (tplOpen = true)}>{t('Save as template')}</button><span>{t('Your next trip starts with this list.')}</span>{/if}
+                </p>
+              {/if}
               <!-- Impeccable Runde 2 (Rückblick einer Tour 2): the card «Gespeichert» is gone; its line lives here -->
               <p class="savedline" role="status" data-saved>{savedLine}</p>
               <p class="kick">{[trip.title, dates(trip.startDate, tripEnd(trip)), trip.days > 1 ? tn(trip.days, '{n} day', '{n} days') : t('Day ride|art')].join(' · ')}</p>
@@ -768,11 +783,11 @@
           <!-- SN2x U5: the list as it was packed -->
           {#if packed.length}
             <section class="rv-sec" aria-labelledby="pk-h" data-packed>
-              <div class="rv-h"><div><h2 id="pk-h">{t('Packing list, as packed')}</h2><p class="rv-sub">{[tn(ptot.bags, '{n} bag', '{n} bags'), tn(ptot.n, '{n} item', '{n} items'), ptot.g ? kg(ptot.g) : ''].filter(Boolean).join(' · ')}</p></div></div>
+              <div class="rv-h"><div><h2 id="pk-h">{t('Packing list, as packed')}</h2><p class="rv-sub">{[tn(ptot.bags, '{n} bag', '{n} bags'), tn(ptot.n, '{n} item', '{n} items'), ptot.g ? kg(ptot.g) : ''].filter(Boolean).join(' · ')}</p></div><a class="rv-more" href="#/dabei/{encodeURIComponent(trip.id)}" data-dabei-link>{t('What was along')}</a></div>
               <ul class="rv-box">
                 {#each packed as b (b.slot)}
                   <li><details class="pkb"><summary class="rv-row"><span class="rv-ic" aria-hidden="true"><Briefcase size={18} /></span><span class="rv-m"><span class="rv-t">{t(b.name)}</span><span class="rv-s">{b.items.map((x) => nameOf(x) + (x.qty > 1 ? ` × ${x.qty}` : '')).join(', ')}</span></span><span class="rv-v">{b.g != null ? kg(b.g) : DASH}</span><ChevronRight class="rv-chev" size={18} aria-hidden="true" /></summary>
-                    <ul class="pki">{#each b.items as x (x.id)}<li><span>{nameOf(x)}{x.qty > 1 ? ` × ${x.qty}` : ''}</span><span class="num">{x.g != null ? formatWeight(x.g) : DASH}</span></li>{/each}</ul></details></li>
+                    <ul class="pki">{#each b.items as x (x.id)}<li><span class="pkn"><ItemThumb item={{ photo: thumbOf(x) }} size={28} slot={packedPhotos} />{nameOf(x)}{x.qty > 1 ? ` × ${x.qty}` : ''}</span><span class="num">{x.g != null ? formatWeight(x.g) : DASH}</span></li>{/each}</ul></details></li>
                 {/each}
               </ul>
               <p class="rv-note"><Lightbulb size={16} aria-hidden="true" /><span>{d.packed ? t('As it was packed. The list stays fixed, also when you change gear or the template later.') : t('From the trip and your gear today.')}</span></p>
@@ -1243,6 +1258,12 @@
     list-style: none;
     font-size: var(--fs-small);
   }
+  .pkn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
   .pki li {
     display: flex;
     justify-content: space-between;
@@ -1281,6 +1302,15 @@
     margin: 0;
     font: 600 var(--fs-sub) / 1.3 var(--font-body);
     overflow-wrap: break-word;
+  }
+  .tplline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .savedline {
     margin: 4px 0 0;

@@ -25,6 +25,7 @@ import { WAYS, loadedBy } from './strategy.js';
 import { decodePolyline } from '../spur/polyline.js';
 import { SLOT, ON_BIKE_SLOTS, CAGE_MAX_ITEMS } from '../bikes.js';
 import { atlasLine } from './atlas.js';
+import { PAPER_ROWS, paperDue } from './prep-lib.js';
 
 /** The groups in their order (Noah 05.12.2026 «3a»: decide, bike, kit, train and test). */
 export const GROUPS = [
@@ -43,27 +44,30 @@ export const POINTS = [
   { key: 'sleep', group: 'decide', title: 'Sleep strategy', go: 'strategy' },
   { key: 'food', group: 'decide', title: 'Food strategy and resupply', go: 'route' },
   { key: 'bike', group: 'bike', title: 'Bike', go: 'prepare' },
-  { key: 'bags', group: 'bike', title: 'Bags', go: 'check' },
+  { key: 'bags', group: 'bike', title: 'Bags', go: 'check', sheet: 'setup' },
   { key: 'bottles', group: 'bike', title: 'Bottles', go: 'prepare', list: true },
   { key: 'mounts', group: 'bike', title: 'Mounts', go: 'prepare', list: true },
-  { key: 'lights', group: 'bike', title: 'Lights|planung', go: 'check' },
-  { key: 'bikecheck', group: 'bike', title: 'Bike check a month before', go: 'check' },
-  { key: 'wear', group: 'kit', title: 'Riding gear (what you wear at the start)', go: 'check' },
-  { key: 'warm', group: 'kit', title: 'Warmth and rain', go: 'check' },
-  { key: 'electronics', group: 'kit', title: 'Electronics', go: 'check' },
-  { key: 'repair', group: 'kit', title: 'Repair and maintenance', go: 'check' },
-  { key: 'hygiene', group: 'kit', title: 'Hygiene', go: 'check', list: true },
+  { key: 'lights', group: 'bike', title: 'Lights|planung', go: 'check', sheet: 'setup' },
+  { key: 'bikecheck', group: 'bike', title: 'Bike check a month before', go: 'check', to: 'countdown' },
+  { key: 'wear', group: 'kit', title: 'Riding gear (what you wear at the start)', go: 'check', sheet: 'liste' },
+  { key: 'warm', group: 'kit', title: 'Warmth and rain', go: 'check', sheet: 'liste' },
+  { key: 'electronics', group: 'kit', title: 'Electronics', go: 'check', sheet: 'liste' },
+  { key: 'repair', group: 'kit', title: 'Repair and maintenance', go: 'check', sheet: 'liste' },
+  { key: 'hygiene', group: 'kit', title: 'Hygiene', go: 'check', list: true, sheet: 'liste' },
   { key: 'tracker', group: 'kit', title: 'Tracker', go: 'weg' },
   { key: 'training', group: 'train', title: 'Training plan', go: 'weg' },
-  { key: 'nights', group: 'train', title: 'Night rides', go: 'check' },
+  { key: 'nights', group: 'train', title: 'Night rides', go: 'check', sheet: 'nacht' },
   { key: 'long', group: 'train', title: 'Very long days', go: 'weg' },
-  { key: 'weigh', group: 'train', title: 'Weigh the loaded bike', go: 'check' },
+  { key: 'weigh', group: 'train', title: 'Weigh the loaded bike', go: 'check', sheet: 'setup' },
 ];
 
-/** The address a point leads to. */
-export function hrefOf(go, tripId) {
+/**
+ * The address a point leads to. A point of the race check names the sheet (`sheet`) or the card (`to`) it lives in, so the page
+ * opens there and not at the top of its long page (Noah «1-5a» 18.12.2026, Klicktest Rennplanung); Check.svelte reads both.
+ */
+export function hrefOf(go, tripId, at = {}) {
   const id = encodeURIComponent(tripId);
-  if (go === 'check') return `#/racecheck/${id}`;
+  if (go === 'check') return `#/racecheck/${id}${at.sheet ? `?sheet=${at.sheet}` : at.to ? `?to=${at.to}` : ''}`;
   if (go === 'weg') return '#/trips/weg';
   return `#/race/${id}/${go}`;
 }
@@ -100,6 +104,13 @@ export function autoOf(ctx, t = (x) => x) {
   const atlas = stored.atlas ?? {};
   // a point turns green only by your tick or by a check the app made itself (Noah 16.12.2026 «1a 2a 3a 4a 5jetzt»): what you only said stays «begun»
   if (atlas.registered) out.register = { state: 'begun', text: 'Registered in your race list, not checked|planung' };
+  else {
+    // the paperwork (tab Prepare) knows the day to sign up: the planning says so instead of «nothing yet» (Noah «1-5a» 18.12.2026)
+    const sign = (Array.isArray(stored.papers) ? stored.papers : PAPER_ROWS).find((r) => r?.id === 'pp-signup');
+    const day = sign ? paperDue(sign, trip?.startDate ?? '') : '';
+    if (sign?.done) out.register = { state: 'begun', text: 'Ticked in the paperwork, not checked|planung' };
+    else if (day) out.register = { state: 'open', text: 'Sign-up day in the paperwork|planung', due: today ? { day, days: daysTo(today, day) } : null };
+  }
 
   const route = stored.route ?? trip?.route ?? null;
   if (route?.km) {
@@ -326,6 +337,33 @@ export const SOURCE_DONE = {
   weigh: { source: "The weights in the race check|planung", done: "the loaded bike was weighed and compared with the list|planung" },
 };
 
+/**
+ * What to do next at a point the race knows nothing about yet: one line instead of «nothing yet» (Noah «1-5a» 18.12.2026, Klicktest
+ * Rennplanung: 17 rows said «nothing yet» and not where to begin). English keys for t().
+ */
+export const NEXT_STEP = {
+  register: 'Sign up and keep the confirmation|planung',
+  hours: 'Set your hours a day under Strategy|planung',
+  sleep: 'Choose hotel, mixed or tent under Strategy|planung',
+  food: 'Load the route and its stops first|planung',
+  bike: 'Choose the bike of this race|planung',
+  bags: 'Start the packing list of the race|planung',
+  bottles: 'Write down your bottles|planung',
+  mounts: 'Write down your mounts|planung',
+  lights: 'Put your lights on the packing list|planung',
+  bikecheck: 'Plan the service in the shop|planung',
+  wear: 'Choose what you wear at the start|planung',
+  warm: 'Choose your warm and rain kit|planung',
+  electronics: 'List your devices and how you charge them|planung',
+  repair: 'Put the repair kit together|planung',
+  hygiene: 'Write down your small kit|planung',
+  tracker: 'Choose a tracker|planung',
+  training: 'Make a plan backwards from the race day|planung',
+  nights: 'Ride one night as a test|planung',
+  long: 'Ride a long loaded day as a test|planung',
+  weigh: 'Weigh the bike with all bags|planung',
+};
+
 /** The points with their state: your tick beats what the race knows; without both a point is open. */
 export function planungOf(ctx, t = (x) => x) {
   const ticks = ctx.stored?.planung?.ticks ?? {};
@@ -339,7 +377,7 @@ export function planungOf(ctx, t = (x) => x) {
     const r = ctx.stored?.planung?.remind?.[p.key] ?? null;
     // the route point leads to the loading of the route as long as there is none
     const go = p.key === 'route' && !(ctx.stored?.route?.km || ctx.trip?.route?.km) ? 'prepare' : p.go;
-    return { ...p, href: hrefOf(go, ctx.trip.id), state, text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, hidden: hidden[p.key] === true, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
+    return { ...p, href: hrefOf(go, ctx.trip.id, p), state, hint: a?.text ? '' : NEXT_STEP[p.key] ?? '', text: a?.text ?? '', args: a?.args ?? null, due: a?.due ?? null, auto: a?.state === 'done', ticked, hidden: hidden[p.key] === true, remind: r?.day ? r : null, seen: seen[p.key] ? { text: seen[p.key].text, args: seen[p.key].args ?? null } : null };
   });
 }
 

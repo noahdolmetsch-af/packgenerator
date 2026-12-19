@@ -1,6 +1,6 @@
 // Etappe 2, Design a: a message that shows up after a tap is brought into view (src/lib/nav/alertseen.js).
 import { describe, it, expect } from 'vitest';
-import { outOfSight, alertsIn, SINCE_TAP_MS } from '../src/lib/nav/alertseen.js';
+import { outOfSight, alertsIn, isEmptyAlert, SINCE_TAP_MS } from '../src/lib/nav/alertseen.js';
 
 describe('outOfSight', () => {
   it('a message fully on the screen stays', () => expect(outOfSight({ top: 100, bottom: 140, width: 300, height: 40 }, 800)).toBe(false));
@@ -30,3 +30,12 @@ describe('alertsIn', () => {
 });
 
 it('a tap counts for a few seconds', () => expect(SINCE_TAP_MS).toBeGreaterThanOrEqual(3000));
+
+describe('isEmptyAlert', () => {
+  it('a message without words is only a held place: a sheet opens at its top', () => {
+    expect(isEmptyAlert({ textContent: '' })).toBe(true);
+    expect(isEmptyAlert({ textContent: '  \n ' })).toBe(true);
+    expect(isEmptyAlert(null)).toBe(true);
+  });
+  it('a message with words counts', () => expect(isEmptyAlert({ textContent: 'Wähle eine Kategorie.' })).toBe(false));
+});

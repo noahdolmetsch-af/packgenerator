@@ -17,6 +17,7 @@
    */
   import MoreFold from '../ui/MoreFold.svelte';
   import { t } from '../i18n.svelte.js';
+  import { starterAsk } from './starteroffen.svelte.js';
 
   let { trip, jumpBefore = false, weather = null, before = null, others = null, easier = null, learn = null } = $props();
 
@@ -29,6 +30,9 @@
       if (opened[key(k)] === undefined) opened[key(k)] = on;
     }
   });
+  // the empty list asks for the suggestion list (Klicktest A1): its group opens
+  let seenAsk = starterAsk.n;
+  $effect(() => { if (starterAsk.n !== seenAsk) { seenAsk = starterAsk.n; opened[key('easier')] = true; } });
   // a link to «Bike care» of the trip (Heute, the push) opens its group at any time
   $effect(() => { if (jumpBefore) opened[key('before')] = true; });
 
@@ -45,7 +49,7 @@
 
   const groups = $derived([
     { k: 'weather', title: t('Weather and warnings'), sub: t('Plan B for bad weather'), body: weather },
-    { k: 'before', title: t('Before and the evening before'), sub: t('Bike care, charging, papers, check-in, shopping list'), body: before },
+    { k: 'before', title: t('Before and the evening before'), sub: Array.isArray(trip.packs) ? t('Charging, papers, check-in, shopping list') : t('Bike care, charging, papers, check-in, shopping list'), body: before },
     { k: 'others', title: t('With others'), sub: t('Packing for two'), body: others },
     { k: 'easier', title: t('Packing made easier'), sub: t('Start list by sport'), body: easier },
     { k: 'learn', title: t('Learn from it'), sub: t('Earlier tours, packing time'), body: learn },

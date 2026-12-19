@@ -10,7 +10,7 @@
 
   /** rows: ampelRows(); onact(act) runs the tap of a line. */
   /** open: the card comes open (the page was opened from «Der Abend davor»). */
-  let { rows = [], onact = null, stays = '', open = false } = $props();
+  let { rows = [], onact = null, stays = '', open = false, ontemplate = null } = $props();
   const head = $derived(ampelHead(rows));
   // lines with a tap come first as buttons; the calm ones (done, or nothing to fix) share one short line each
   const todo = $derived(onact ? rows.filter((r) => r.act) : []);
@@ -60,6 +60,7 @@
         {/each}
       </ul>
     {/if}
+    {#if ontemplate}<p class="tplsave" data-ampel-template><button type="button" class="btn btn-link" onclick={ontemplate}>{t('Save as template')}</button><span>{t('Your next trip starts with this list.')}</span></p>{/if}
     <p class="fine">{stays ? `${stays} ` : ''}{t('Only a look at your data; nothing is blocked. Tap a line to fix it.')}</p>
   </details>
 {/if}
@@ -181,6 +182,15 @@
     gap: 6px;
     font-size: var(--fs-small);
     min-width: 0;
+  }
+  .tplsave {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    margin: 8px 0 0;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
   }
   .fine {
     margin: 0;

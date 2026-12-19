@@ -16,7 +16,7 @@
   import { skiQuery } from '../ski/skidb.js';
   import { localDay } from '../localday.js';
   import RouteBlock from '../routen/RouteBlock.svelte';
-  import { routesOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, visitedOf, usualHm, hm as hmParts, sacUrl, BULLETIN_URL } from './regeln.js';
+  import { routesOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, visitedOf, pastOf, usualHm, hm as hmParts, sacUrl, BULLETIN_URL } from './regeln.js';
   import { paceOf } from './genauer.js';
   import { loadWetter, numbersOf } from './wetter.js';
   import { orderedRoutes, daysOf, metaOf, chipsOf, dayNumbers, MAX_ROWS } from './neuetour.js';
@@ -40,7 +40,8 @@
   const hidden = $derived(Array.isArray($hiddenQ?.hidden) ? $hiddenQ.hidden : []);
   const trips = $derived($skiQ?.trips ?? []);
   const wishes = $derived($skiQ?.wishes ?? []);
-  const ctx = $derived({ home, hidden: new Set(hidden), visited: visitedOf(bookOf($bookQ), trips), usual: usualHm(trips) });
+  const gone = $derived(pastOf(trips, today));
+  const ctx = $derived({ home, hidden: new Set(hidden), visited: visitedOf(bookOf($bookQ), gone), usual: usualHm(gone) });
   const pace = $derived(paceOf(trips));
   const flt = (() => {
     try {

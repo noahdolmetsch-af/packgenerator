@@ -8,13 +8,14 @@
    * No trip given: the next ski tour.
    */
   import { ChevronLeft, ExternalLink, TriangleAlert } from '@lucide/svelte';
-  import { skiQuery, setPlan, setSki } from '../../lib/ski/skidb.js';
+  import { skiQuery, setPlan, setSki, setTripDayWithUndo } from '../../lib/ski/skidb.js';
   import { nextSkiTrip, turnTime, parseDuration, durationText, SKI } from '../../lib/ski.js';
   import { DANGER_LEVELS, SUB_LEVELS, BULLETIN_URL, MORNING, dangerOf } from '../../lib/skiplan.js';
   import { newTrip } from '../../lib/nav.js';
   import { localDay } from '../../lib/localday.js';
   import SkiHoehe from '../../lib/ski/SkiHoehe.svelte'; // «Temperaturen nach Höhe» (Noah 05.11.2026 «4b»)
   import Empty from '../../lib/ui/Empty.svelte';
+  import DateInput from '../../lib/ui/DateInput.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import SkiZug from '../../lib/ski/SkiZug.svelte'; // the timetable to the start and back
   import SkiOffline from '../../lib/ski/SkiOffline.svelte'; // the map of the route offline (one closed line)
@@ -33,7 +34,11 @@
   const plan = $derived(ski.plan ?? {});
   const level = $derived(dangerOf(plan.level));
   const routeLine = $derived(Array.isArray(trip?.route?.line) && trip.route.line.length > 1 ? trip.route.line : null);
-  const longDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  /** The day of the tour: a tour made from a suggestion starts on the next weekend, here it is changed (with Undo). */
+  function changeDay(day) {
+    if (!trip || !day || day === trip.startDate) return;
+    return setTripDayWithUndo(trip.id, day, t('Day of the tour changed.'));
+  }
   const SUB_NAMES = { '-': 'low within the level', '=': 'middle', '+': 'high within the level' };
 
   const pickLevel = (n) => setPlan(trip.id, plan.level === n ? { level: null, sub: '' } : { level: n, sub: n === 5 ? '' : (plan.sub ?? '') });
@@ -53,7 +58,12 @@
   <p class="sk-back"><a href="#/ski"><ChevronLeft size={16} aria-hidden="true" />{t('Ski tours')}</a></p>
   <div>
     <h1 class="sk-h1" tabindex="-1" data-page-title>{t('Plan the tour')}</h1>
-    {#if trip}<p class="sk-sub">{trip.ski?.peak?.trim() || trip.title} · {longDay(trip.startDate)}</p>{/if}
+    {#if trip}
+      <p class="sk-sub sk-daybar">
+        <span>{trip.ski?.peak?.trim() || trip.title}</span>
+        <DateInput class="inp date sk-day" value={trip.startDate} aria-label={t('Day of the tour')} onchange={changeDay} data-plan-day />
+      </p>
+    {/if}
   </div>
   {#if data && !trip}
     <Empty text={t('No ski tour planned yet. Plan one first, then the morning and the danger level.')} action={{ label: t('Plan a ski tour'), onclick: () => newTrip('standard', SKI) }} />

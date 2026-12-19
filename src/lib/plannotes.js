@@ -27,6 +27,9 @@ export const MADE_WORD = { ready: 'In the ready check', eve: 'In the evening che
 /** Examples to tap while the list is empty (Noah's content round 15.10.2026); English keys for t(). */
 export const EXAMPLES = ['Buy sunscreen', 'Have the brake pads checked', 'Confirm the accommodation', 'Train ticket for the way back', 'Load the route onto the Garmin', 'Charge the power bank'];
 
+/** Klicktest A2: the example notes of a ski tour (the bike ones talk about brake pads and routes on the Garmin). */
+export const SKI_EXAMPLES = ['Buy sunscreen', 'Read the avalanche bulletin', 'Check the transceiver batteries', 'Book the hut', 'Train ticket for the way back', 'Charge the power bank'];
+export const examplesOf = (trip) => (trip?.domain === 'ski' ? SKI_EXAMPLES : EXAMPLES);
 export const planNotesOf =(trip) => (Array.isArray(trip?.planNotes) ? trip.planNotes : []);
 
 /** Add a note at the end; empty words add nothing. */

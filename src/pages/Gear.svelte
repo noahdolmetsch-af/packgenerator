@@ -20,7 +20,7 @@
   import { untrack } from 'svelte';
   import '../lib/ui/daumen.css'; // FE1
   import { SvelteSet, MediaQuery } from 'svelte/reactivity';
-  import { gearStats, matches, groupByCategory, formatWeight, knownWeight, itemWeight, favouriteCounts, CATEGORIES, CATEGORY, UNKNOWN_CATEGORY, BAG, BAGS, OWNERSHIP, bulkOwnership } from '../lib/gear.js';
+  import { gearStats, matches, groupByCategory, formatWeight, knownWeight, itemWeight, favouriteCounts, CATEGORIES, CATEGORY, UNKNOWN_CATEGORY, BAG, BAGS, OWNERSHIP, bulkOwnership, copyPreset } from '../lib/gear.js';
   import { saveItems, deletePlan, deleteItems, undoBulk, archiveItems } from '../lib/gear/bulk.js';
   import { weighQueue } from '../lib/weigh.js';
   import { STAGED } from '../lib/gear/importdb.js';
@@ -161,6 +161,11 @@
     await db.items.update(item.id, { favorite: item.favorite ? null : true, updatedAt: new Date().toISOString() });
   }
   const assignOne = (item) => ((rowMenu = null), (assignItem = item));
+  // «Copy» (Klicktest Material 18.12.2026, A4): a second piece to change, in the window for a new item; it is made only with «Save»
+  function copyOne(item) {
+    rowMenu = null;
+    dialog = { item: null, preset: copyPreset(item, t('Copy of {name}', { name: nameOf(item) })) };
+  }
   // v0.33.0 (finding 5, stage 2): the mark item.leaveHome, out of Standard; role / always in step (comes.js).
   async function markHome(item) {
     await db.items.update(item.id, { ...leaveHomeFields(item), updatedAt: new Date().toISOString() });
@@ -1007,7 +1012,7 @@
         {#if showPanel && !selItem}
           <!-- Impeccable runde 2 (Material 2): no choice yet, a calm card instead of a random item -->
           <aside class="detail dnone" aria-label={t('Tap an item')} data-detail-none>
-            <p class="dnt"><b>{t('Tap an item')}</b> · {view === 'wish' ? t('On the right you see its price, why it is on the list and «Bought».') : t('On the right you see how often it was along, its year on tour and lighter alternatives.')}</p>
+            <p class="dnt"><b>{t('Tap an item')}</b> · {view === 'wish' ? t('On the right you see its price, why it is on the list and «Bought».') : t('On the right you see how often it was along, its year on tour and lighter alternatives.')} {t('The tap opens it to change; once closed, it stays on the right.')}</p>
           </aside>
         {/if}
         {#if showPanel && selItem}
@@ -1031,7 +1036,7 @@
                 </div>
               {:else}
               <!-- v0.63.0 (Noah 1a): the numbers, one line on how it comes along, then rows that fold away -->
-              <ItemLife item={selItem} {items} stats={mstats} log={mlog} {today} compact folds line={comesLine(selItem, blocks)} />
+              <ItemLife item={selItem} {items} stats={mstats} log={mlog} {today} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} compact folds line={comesLine(selItem, blocks)} />
               <div class="dacts">
                 <button type="button" class="btn hi" onclick={() => open(selItem)} data-explain={t('Open and edit')}>{t('Open|item')}</button>
                 <button type="button" class="btn" onclick={() => assignOne(selItem)}>{t('Assign …')}</button>
@@ -1233,9 +1238,12 @@
     {@const used = (usedN[rowMenu.id] ?? 0) > 0}
     <div class="rmh"><h2 id="rm-h" class="title">{nameOf(rowMenu)}</h2><span class="num">{rowMenu.weightG == null ? '–' : formatWeight(itemWeight(rowMenu))}</span></div>
     <ul>
-      <li><button type="button" onclick={() => favOne(rowMenu)}><span>{rowMenu.favorite ? t('Remove from favourites') : t('Mark as favourite')}</span></button></li>
+      <!-- «Jedes Ding hat ein ⋯» (Noah 06.12.2026): the words and the order of the app's menu: Change, Copy, Move (here: Assign), then Hide (here: Archive), Delete last.
+           Klicktest Material 18.12.2026 (A4): it began with the star and «Open», and had no Copy. -->
+      <li><button type="button" onclick={() => ((dialog = { item: rowMenu }), (rowMenu = null))} data-explain={t('Open and edit')}><span>{t('Change|item')}</span><small>{t('Change the name or the details, your history stays')}</small></button></li>
+      <li><button type="button" onclick={() => copyOne(rowMenu)}><span>{t('Copy|item')}</span><small>{t('Make a second one to change')}</small></button></li>
       <li><button type="button" onclick={() => assignOne(rowMenu)}><span>{t('Assign …')}</span><small>{t('Building block, trip, bag')}</small></button></li>
-      <li><button type="button" onclick={() => ((dialog = { item: rowMenu }), (rowMenu = null))} data-explain={t('Open and edit')}><span>{t('Open|item')}</span></button></li>
+      <li><button type="button" onclick={() => favOne(rowMenu)}><span>{rowMenu.favorite ? t('Remove from favourites') : t('Mark as favourite')}</span></button></li>
       {#if used}
         <li><button type="button" onclick={() => archiveOne(rowMenu)}><span>{t('Archive')}</span><small>{t('Status "Gone", stays in the look back')}</small></button></li>
       {:else}
@@ -1263,7 +1271,7 @@
       const key = CATEGORY[made.category] ? made.category : UNKNOWN_CATEGORY.key;
       folded[key] = false;
       keepOpen(key);
-      offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(made), cat: CATEGORY[made.category] ? t(CATEGORY[made.category].name) : t('No category') }));
+      offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(made), cat: CATEGORY[made.category] ? t(CATEGORY[made.category].name) : t('Other / unknown category') }));
     }}
     onplain={() => addItem()}
     onclose={() => (foto = false)}
@@ -2132,6 +2140,12 @@
     border-top: 1.5px solid var(--line-strong);
     box-shadow: 0 -4px 14px var(--shadow);
     padding: 8px max(12px, calc((100vw - 1560px) / 2)) calc(8px + env(safe-area-inset-bottom));
+  }
+  /* A computer: next to the sidebar, not over it (Klicktest Material 18.12.2026, A2: the bar covered «Ich · Daten, Eingang, Hilfe»). The same edge as the bottom bar of a page (MainBar). */
+  @media (min-width: 900px) and (min-height: 501px) {
+    .bulk {
+      left: 252px;
+    }
   }
   /* Phone: above the bottom bar with its raised + button. */
   @media (max-width: 719px) {

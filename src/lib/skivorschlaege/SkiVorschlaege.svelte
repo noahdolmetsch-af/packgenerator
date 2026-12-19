@@ -22,6 +22,7 @@
   import { localDay } from '../localday.js';
   import { deleteWithUndo } from '../ui/ask.js';
   import { offerDone } from '../ui/rename.svelte.js';
+  import { deleteTrip } from '../touren/loeschen.js';
   import Empty from '../ui/Empty.svelte';
   import VeloHead from '../bikes/VeloHead.svelte';
   import { t, locale } from '../i18n.svelte.js';
@@ -29,11 +30,12 @@
   import KartenVorschau from './KartenVorschau.svelte';
   import AnstiegProfil from './AnstiegProfil.svelte';
   import SkiSteil from './SkiSteil.svelte';
+  import SkiTempoSteil from './SkiTempoSteil.svelte'; // your time with the steepness of the route
   import LinkRow from '../ui/LinkRow.svelte';
   import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
     import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
-  import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
+  import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, pastOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
   import { loadWetter, numbersOf } from './wetter.js';
   import { WISHES_KEY } from '../skiplan.js';
 
@@ -93,8 +95,9 @@
   const hidden = $derived(Array.isArray($hiddenQ?.hidden) ? $hiddenQ.hidden : []);
   const trips = $derived($skiQ?.trips ?? []);
   const wishes = $derived($skiQ?.wishes ?? []);
-  const visited = $derived(visitedOf(bookOf($bookQ), trips));
-  const ctx = $derived({ home, hidden: new Set(hidden), visited, usual: usualHm(trips) });
+  const gone = $derived(pastOf(trips, today));
+  const visited = $derived(visitedOf(bookOf($bookQ), gone));
+  const ctx = $derived({ home, hidden: new Set(hidden), visited, usual: usualHm(gone) });
   const seed = $derived(`${today}|${shuffle}`);
   // «genauer» (Noah 04.12.2026 «2a 3a»): your pace from your last ski tours, your numbers of the last days (read once, from Form und Erholung)
   const pace = $derived(paceOf(trips));
@@ -234,6 +237,7 @@
       const base = newPackTrip({ title: r.peak, startDate: null, days: r.kind === 'hut' ? 2 : 1, domain: 'ski', readyStandard: ready?.value ?? null }, all, items);
       const trip = tripFromRoute(r, base, dateOfChoice('weekend', today));
       await db.trips.put(touched(trip));
+      offerDone(t('Tour planned for {day}. The day can be changed on the next page.', { day: longDay(trip.startDate) }), () => deleteTrip(db, trip.id));
       location.hash = `#/ski/plan/${trip.id}`;
     } finally {
       busy = false;
@@ -353,6 +357,7 @@
     <ul class="tl">
       <li><span>{t('Ascent after the SAC guide (a guide value)')}</span><b>{t('about {t}', { t: hText(r.min) })}</b></li>
       {#if pace}<li data-sv-pace><span>{t('At your pace, moving, up and down')}</span><b>{t('about {t}', { t: hText(myMinOf(r, pace)) })}</b></li>{/if}
+      {#if pace && r.line?.length > 1}<SkiTempoSteil {r} {trips} {hText} />{/if}
       {#if sn}<li><span>{t('Sunrise')} · {dayText(sn.day)}</span><b>{sn.rise}</b></li><li><span>{t('Sunset')} · {dayText(sn.day)}</span><b>{sn.set}</b></li>{/if}
     </ul>
     {#if pace}<p class="age">{t('From your last {n} ski tours, up and down. The SAC figure is for the ascent only.', { n: pace.n })}</p>{/if}

@@ -27,9 +27,9 @@
       <li>
         <!-- a long bike name ends in «…» (22ch): the title keeps the whole row text, with the number that is due, for the mouse and the screen reader -->
         {#if href}
-          <a class="chip" {href} title={label} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="tx">{label}</span></a>
+          <a class="chip" {href} title={label} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words"><span class="tx">{c.head ?? label}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></a>
         {:else}
-          <button type="button" class="chip" title={label} onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="tx">{label}</span></button>
+          <button type="button" class="chip" title={label} onclick={() => h.openWear()} data-brauchst-chip={c.kind}><Icon size={16} strokeWidth={2} aria-hidden="true" /><span class="words"><span class="tx">{c.head ?? label}</span>{#if c.tail}<span class="tail">{c.tail}</span>{/if}</span></button>
         {/if}
       </li>
     {/each}
@@ -83,5 +83,21 @@
     max-width: 22ch;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* the bike name gives way, the number behind it never does */
+  .words {
+    display: inline-flex;
+    min-width: 0;
+  }
+  .tx:has(+ .tail) {
+    max-width: 16ch;
+  }
+  @media (max-width: 480px) {
+    .tx:has(+ .tail) {
+      max-width: 10ch;
+    }
+  }
+  .tail {
+    flex: none;
   }
 </style>

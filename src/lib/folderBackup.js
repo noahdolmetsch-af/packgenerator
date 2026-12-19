@@ -10,7 +10,7 @@ import { DATA_TABLES } from './db.js';
  * once (File System Access API). We keep the folder "handle" in the database,
  * and after every change we write two files into it:
  *   pack-generator-latest.json       always the newest state
- *   pack-generator-YYYY-MM-DD.json   one file per day, as history
+ *   pack-generator-YYYY-MM-DD.json   one file per day, as history (the last KEEP_DAYS days stay)
  * If the folder is synced (Google Drive, iCloud, OneDrive …), the phone can import
  * the latest file from there.
  *
@@ -114,6 +114,33 @@ export async function tryAgain(db) {
   return writeNow(db);
 }
 
+/**
+ * Tidy up the day files (Noah «1 ja» 18.12.2026): one day file is as big as the whole backup (about 149 MB with the real
+ * data, 54 GB a year in a cloud folder), so day files older than KEEP_DAYS days go. Only files named exactly like the app's
+ * own day files (`pack-generator-YYYY-MM-DD.json`) are ever touched; `…-latest.json`, a test copy and every file with another
+ * name (also «pack-generator-2026-12-18-920.json») stay. Dates are the UTC day, like `backupFileName`.
+ */
+export const KEEP_DAYS = 14;
+const DAY_FILE = /^pack-generator-(\d{4}-\d{2}-\d{2})\.json$/;
+const dayNumber = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / 864e5;
+};
+/** Which of these names are day files that are KEEP_DAYS days or more behind `today` (YYYY-MM-DD). Pure; a future or today's date is never old. */
+export const oldDayFiles = (names, today, keep = KEEP_DAYS) =>
+  names.filter((name) => {
+    const m = DAY_FILE.exec(name);
+    return !!m && dayNumber(today) - dayNumber(m[1]) >= keep;
+  });
+/** Remove the old day files of the folder; returns the names it removed. */
+export async function pruneDayFiles(dir, today, keep = KEEP_DAYS) {
+  const names = [];
+  for await (const [name, entry] of dir.entries()) if (entry?.kind !== 'directory') names.push(name);
+  const gone = oldDayFiles(names, today, keep);
+  for (const name of gone) await dir.removeEntry(name);
+  return gone;
+}
+
 async function writeFile(dir, name, text) {
   const file = await dir.getFileHandle(name, { create: true });
   const out = await file.createWritable();
@@ -138,7 +165,19 @@ export async function writeNow(db) {
     return false;
   }
   const { error, ...ok } = rec;
-  await db.table('meta').put({ ...ok, lastWrite: new Date().toISOString() });
+  const now = new Date();
+  // Tidy up once a day, only after the newest files are safely written; a failed tidy-up never counts as a failed backup
+  const today = now.toISOString().slice(0, 10);
+  let lastPrune = rec.lastPrune;
+  if (lastPrune !== today) {
+    try {
+      await pruneDayFiles(rec.handle, today);
+      lastPrune = today;
+    } catch {
+      /* try again with the next write */
+    }
+  }
+  await db.table('meta').put({ ...ok, lastWrite: now.toISOString(), lastPrune });
   return true;
 }
 

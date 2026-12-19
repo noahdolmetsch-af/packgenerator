@@ -7,21 +7,28 @@
    * interests moved to Me › Data and backup › «Adjust the examples»; the short tour is offered on Heute (Neu hier)
    * and in the handbook, not here. Mounted by main.js after the start-up tidy-up, so it only ever sees a finished
    * database. The language can be switched right here (the examples are written in it).
+   * «Your data is missing» (Noah «1-4a» 18.12.2026): an empty database on a device that had data before (hadData.js: the browser
+   * cleared its storage) does not offer examples first; «Load backup» comes first, the other ways are quiet links.
    */
   import { onMount } from 'svelte';
   import { Bike, Check, Wrench } from '@lucide/svelte';
   import { db } from '../db.js';
-  import { t, lang, setLang } from '../i18n.svelte.js';
+  import { t, lang, setLang, locale } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
   import { settling } from '../settled.js';
   import { tidyData } from '../tidy.js';
   import { backClose } from '../ui/backclose.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { isFresh, chooseStart, interestsOfPicks, isSnoozed, laterGet, laterSet } from '../firststart.js';
+  import { hadDataGet, hadDataSet, hadDataForget, dataLost } from '../hadData.js';
+  import { holdBackupFile } from '../backupHandoff.js';
   import { sayExamples } from './meldung.js';
   import '../bikes/velo-dlg.css';
 
   let show = $state(false);
+  // the database is empty on a device that had data (hadData.js); lostDay: the day of the last start with data
+  let lost = $state(false);
+  let lostDay = $state('');
   let dialog = $state();
   let busy = $state(false);
   // «Wofür kommst du?» (Noah «4a» 07.12.2026): the three lines are picks, all on at first; at least one stays on
@@ -32,9 +39,18 @@
   };
 
   onMount(async () => {
-    // «Später» rests for three days (Noah «3a» 07.12.2026)
-    show = (await isFresh(db)) && !isSnoozed(localDay(), laterGet());
+    const fresh = await isFresh(db);
+    if (!fresh) {
+      hadDataSet(localDay()); // a start with data: remember it, next to the database (hadData.js)
+      return;
+    }
+    const had = hadDataGet();
+    lost = dataLost({ fresh, had });
+    lostDay = had ?? '';
+    // «Später» rests for three days (Noah «3a» 07.12.2026); when data is missing only until tomorrow, it must not be forgotten
+    show = !isSnoozed(localDay(), laterGet(), lost ? 1 : undefined);
   });
+  const dayText = (day) => (day ? new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) : '');
   let answered = false;
   // closed without an answer («Later», ×, Escape, back): it rests for three days
   function closed() {
@@ -55,6 +71,7 @@
         done = await chooseStart(db, choice, localDay(), interestsOfPicks(picks));
         if (choice === 'examples') await tidyData(db);
       });
+      hadDataSet(localDay());
       dialog?.close();
       busy = false;
       if (choice === 'examples') sayExamples(done);
@@ -72,19 +89,48 @@
     dialog?.close();
     location.hash = '#/me/data?verbinden=1';
   }
+  // «Load backup» (data missing): the file is picked right here, Me › Data and backup reads it and shows what is in it first
+  // (backupHandoff.js); nothing is replaced before the tap there.
+  function pickBackup(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    answered = true;
+    holdBackupFile(file);
+    dialog?.close();
+    if (location.hash.startsWith('#/me/data')) window.dispatchEvent(new Event('pg-backup-handoff'));
+    else location.hash = '#/me/data';
+  }
+  // «Start new instead»: this device starts new on purpose; the usual window with the examples follows
+  function startNew() {
+    hadDataForget();
+    lost = false;
+  }
 </script>
 
 {#if show}
   <dialog class="sheet vdlg firststart" bind:this={dialog} use:backClose onclose={closed} aria-labelledby="fs-h" data-testid="first-start">
     <div class="vd-head">
       <div class="vd-t">
-        <h2 id="fs-h">{t('Welcome to the Pack Generator')}</h2>
+        <h2 id="fs-h">{lost ? t('Your data is missing on this device') : t('Welcome to the Pack Generator')}</h2>
       </div>
       <div class="lang" role="group" aria-label={t('Language')}>
         <button type="button" aria-pressed={lang.v === 'de'} onclick={() => setLang('de')} data-lang="de" lang="de">DE</button>
         <button type="button" aria-pressed={lang.v === 'en'} onclick={() => setLang('en')} data-lang="en" lang="en">EN</button>
       </div>
     </div>
+    {#if lost}
+      <p class="lead" data-lost>{t('This device had data before, last seen on {date}. The browser has probably cleared it; no update of the app did this. Your data is safe in your last backup file.', { date: dayText(lostDay) })}</p>
+      <label class="btn hi big" data-choice="load">{t('Load backup')}<input type="file" hidden onchange={pickBackup} data-lost-file /></label>
+      <p class="hint">{t('Choose your backup file («pack-generator-….json»). You see what is in it before anything is replaced.')}</p>
+      <div class="fs-foot">
+        <button type="button" class="lnk" disabled={busy} onclick={connect} data-choice="connect">{t('I already use the app on another device')}</button>
+      </div>
+      <div class="fs-foot">
+        <button type="button" class="lnk" disabled={busy} onclick={startNew} data-choice="new">{t('Start new instead')}</button>
+        <button type="button" class="lnk" disabled={busy} onclick={() => dialog?.close()} data-choice="later">{t('Later|start')}</button>
+      </div>
+    {:else}
     <!-- Leitsatz (Noah «1a 2a» 08.12.2026): the guiding sentence of the app, shortened here; the full text stands at the end of Ich -->
     <p class="lead" data-leitsatz>{t('No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride and when your chain wants oil. Everything stays with you.')}</p>
     <div class="can" role="group" aria-labelledby="fs-pick">
@@ -102,6 +148,7 @@
       <button type="button" class="lnk" disabled={busy} onclick={connect} data-choice="connect">{t('I already use the app on another device')}</button>
       <button type="button" class="lnk" disabled={busy} onclick={() => dialog?.close()} data-choice="later">{t('Later|start')}</button>
     </div>
+    {/if}
   </dialog>
 {/if}
 

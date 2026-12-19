@@ -2,7 +2,7 @@
 // «Rennplanung» (Noah 05.12.2026): the points of the first tab of a race, their state and their count.
 import { describe, it, expect } from 'vitest';
 import { lackedOf, lackedPast, lackedByPoint, lackedTexts, excessOf, excessPast } from '../src/lib/race/lacked-lib.js';
-import { POINTS, GROUPS, SOURCE_DONE, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
+import { POINTS, GROUPS, SOURCE_DONE, NEXT_STEP, planungOf, countOf, tickPatch, hrefOf, autoOf, listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindDay, remindPatch, remindsToMove, takeCounts, takeOverPlan, snapData, snapsOf, snapCounts, addSnap, renameSnap, removeSnap, restoreSnap, seenOf, hidePatch, hiddenOf, sumPatch, sumOf, briefOf } from '../src/lib/race/planung-lib.js';
 import { PART_KEYS, raceRoute } from '../src/lib/race/parts.js';
 import { localOf } from '../src/lib/race/race.js';
 
@@ -18,9 +18,10 @@ describe('the race planning', () => {
     expect(POINTS.map((p) => p.group)).toEqual([...POINTS.map((p) => p.group)].sort((a, b) => groups.indexOf(a) - groups.indexOf(b)));
   });
 
-  it('is the first part of a race, and a race still opens on its plan', () => {
+  it('is the first part of a race, and a race opens on it (Noah «1-5a» 18.12.2026)', () => {
     expect(PART_KEYS[0]).toBe('planung');
-    expect(raceRoute('#/race/trip-1').part).toBe('plan');
+    expect(raceRoute('#/race/trip-1').part).toBe('planung');
+    expect(raceRoute('#/race/trip-1/plan').part).toBe('plan');
     expect(raceRoute('#/race/trip-1/planung').part).toBe('planung');
   });
 
@@ -512,5 +513,30 @@ describe('the planning says only what is known (Noah 16.12.2026 «1a 2a 3a 4a 5j
     expect(out.repair).toMatchObject({ args: { n: 1, m: 1 } });
     expect(out.weigh).toMatchObject({ state: 'open', args: { n: 2 } });
   });
-});
 
+  // Noah «1-5a» 18.12.2026 (Klicktest Rennplanung): no row says only «nothing yet», and a jump lands where the point lives
+  it('every point but the route (it says its own) has a next step to show while the race knows nothing about it', () => {
+    for (const p of POINTS.filter((x) => x.key !== 'route')) expect(NEXT_STEP[p.key], p.key).toMatch(/\|planung$/);
+    const row = planungOf(ctx()).find((p) => p.key === 'hygiene');
+    expect(row).toMatchObject({ text: '', hint: NEXT_STEP.hygiene });
+    // a point with a state of its own has no extra hint
+    expect(planungOf(ctx({ stored: { route: { km: 500 } } })).find((p) => p.key === 'route').hint).toBe('');
+  });
+
+  it('the race check points name their sheet or card, so the page opens there', () => {
+    const at = (key) => planungOf(ctx()).find((p) => p.key === key).href;
+    expect(at('bags')).toBe('#/racecheck/trip-1?sheet=setup');
+    expect(at('wear')).toBe('#/racecheck/trip-1?sheet=liste');
+    expect(at('nights')).toBe('#/racecheck/trip-1?sheet=nacht');
+    expect(at('bikecheck')).toBe('#/racecheck/trip-1?to=countdown');
+    expect(hrefOf('check', 'trip-1', { sheet: 'setup' })).toBe('#/racecheck/trip-1?sheet=setup');
+  });
+
+  it('registration shows the day the paperwork names, and what you ticked there', () => {
+    const reg = (over) => autoOf(ctx(over)).register;
+    expect(reg({})).toMatchObject({ state: 'open', due: { day: '2027-03-14' } });
+    expect(reg({ stored: { papers: [{ id: 'pp-signup', text: 'Registration', daysBefore: 90, done: true }] } })).toMatchObject({ state: 'begun' });
+    expect(reg({ stored: { atlas: { registered: true } } })).toMatchObject({ text: expect.stringContaining('race list') });
+    expect(reg({ trip: { ...trip, startDate: '' } })).toBeUndefined();
+  });
+});

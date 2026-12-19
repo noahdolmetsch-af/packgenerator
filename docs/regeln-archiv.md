@@ -649,3 +649,9 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 - **Funktionsstopp aufgehoben** (Noah 12.12.2026 19:50 und 19:53, `docs/decisions/funktionsstopp-aufgehoben.md`): Die Testphase ist abgeschlossen, der Funktionsstopp ist aufgehoben, und alles Geplante wird wieder gebaut, auch die Ideen der Liste «nach dem 21.12.». Der Plan «am 21.12. fertig und wartungsfrei» bleibt nach Angabe des Koordinators bestehen.
 
 (Der Funktionsstopp vom 17.12.2026 18:00 stand nie in `docs/regeln.md`. Nach der Zusammenfassung des Koordinators lautete er: «Noah 14.12. 17:47: bis 17.12. nur testen/polieren, keine neuen Funktionen «bis auf weiteres»; Funktionsstopp 17.12. 18:00, Einfrieren 18./19.12., wartungsfrei 21.12.» Das ist nicht Noahs Wortlaut, sondern die Kurzfassung des Koordinators.)
+
+## Ersetzt am 18.12.2026 18:31: Zeile «Nie zwei PRs im selben Augenblick mergen» (Block 4)
+
+(Noah «a» 18.12.2026 18:31, Antwort auf die Frage des Koordinators zum Einmischen von `main`; `docs/decisions/main-nur-bei-konflikt.md`. Die Zeile bleibt, ihr zweiter Teil ist neu gefasst; hier der Wortlaut davor:)
+
+- **Nie zwei PRs im selben Augenblick mergen** (Noah «b» 08.12.2026, `docs/decisions/kette-selbst-anstossen.md`): Ein PR wird nicht vor jedem Merge neu auf `main` aktualisiert; ein Konflikt oder eine Änderung, die `main` verschoben hat, wird erst dann nachgezogen.
