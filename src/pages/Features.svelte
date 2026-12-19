@@ -38,6 +38,7 @@
   import { switchTrip } from '../lib/nav.js';
   import { slfUrl } from '../lib/sk/links.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
   import { db } from '../lib/db.js';
   import { INTRO_KEY } from '../lib/home/introkt.js';
   import { Keyboard, Hand, Scale as RuleIcon, Clock } from '@lucide/svelte';
@@ -64,6 +65,13 @@
   const dataQ = liveQuery(featureData);
   const d = $derived($dataQ);
   const used = $derived(usedOf(d));
+  // «Funktionsverzeichnis eine Seite» (Noah «1a» 19.12.2026): one page with three views: list (#/features), steps (#/me/handbook), map (#/me/karte)
+  let { view = 'list' } = $props();
+  const VIEWS = $derived([
+    { key: 'list', name: t('Functions|view'), href: '#/features' },
+    { key: 'steps', name: t('With steps|view'), href: '#/me/handbook' },
+    { key: 'map', name: t('Map|view'), href: '#/me/karte' },
+  ]);
   // PR 7: #/features?by=moment opens the catalogue by moment («all n ›» of «Belongs to …»)
   let by = $state(typeof location !== 'undefined' && /[?&]by=(situation|page|moment)\b/.test(location.hash) ? location.hash.match(/[?&]by=(\w+)/)[1] : 'situation');
   // Paket C «Nicht für mich»: marked functions stay, at the end of their group
@@ -161,7 +169,13 @@
 
 <div class="feat" data-blocks="sn6plus">
   <!-- Design-Refresh P9 (I7): the path back to Ich. SN6: «Ich › Funktionen», one line with «tap to go there». -->
-  <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} here={t('Help and functions')} title={t('Help and functions')} sub={all ? `${t('{total} functions · you use {n}', { total: all.total, n: all.used })} · ${t('tap to go there')}` : ''} />
+  <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} here={t('Help and functions')} title={t('Help and functions')} sub={view === 'steps' ? t('How to switch on every function, with an example') : view === 'map' ? t('Every place of the app and what lives there') : all ? `${t('{total} functions · you use {n}', { total: all.total, n: all.used })} · ${t('tap to go there')}` : ''} />
+  <div class="fview" data-funktionen-ansicht={view}><ReiterLinks options={VIEWS} value={view} label={t('Help and functions')} /></div>
+  {#if view === 'steps'}
+    {#await import('./Handbook.svelte') then m}<m.default embedded />{/await}
+  {:else if view === 'map'}
+    {#await import('./AppMap.svelte') then m}<m.default embedded />{/await}
+  {:else}
   <!-- Impeccable 04.12.2026 (Punkt 12, Noah «1a»): the search is the first thing on the page, before the help rows (it stood after four link cards) -->
   <div class="ftop" data-block="search">
     <label class="ffind">
@@ -173,7 +187,6 @@
   </div>
   {#if by === 'moment'}<p class="fsub" data-moment-hint>{t('By moment: the functions sorted by the situation in which you need them. Today shows the moment you are in.')}</p>{/if}
   <ul class="fhelp" data-block="help" aria-label={t('Help|me')}>
-    <li><a href="#/me/handbook" data-help-row="handbook"><BookOpen size={20} aria-hidden="true" /><span><b>{t('Handbook')}</b><small>{t('How to switch on every function, with an example')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
     <li><a href="#/me/regeln" data-help-row="rules"><RuleIcon size={18} aria-hidden="true" /><span><b>{t('How the app decides')}</b><small>{t('Every rule, where to change it')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
     <li><button type="button" onclick={keysHelp} aria-haspopup="dialog" data-help-row="keys"><Keyboard size={18} aria-hidden="true" /><span><b>{t('Help and keyboard shortcuts')}</b><small>{t('Every page has a «?» at the top: its own help')}</small></span><ChevronRight size={16} aria-hidden="true" /></button></li>
     <li><button type="button" onclick={introAgain} data-intro-again><Hand size={18} aria-hidden="true" /><span><b>{t('Show the start page intro again')}</b></span><ChevronRight size={16} aria-hidden="true" /></button></li>
@@ -273,6 +286,7 @@
   <GestenListe {q} />
   <!-- the news of the last versions, folded at the end (Ich › Was ist neu has them all) -->
   <div class="fnews"><WhatsNew /></div>
+  {/if}
 </div>
 {#if play}<PlaySheet running={!!d?.demo} kind="weekend" day={play} onclose={() => (play = null)} />{/if}
 
@@ -288,6 +302,9 @@
     margin: 0;
   }
   /* SN6: the search and «Nach Situation | Nach Seite» on one row (on a phone below each other) */
+  .fview {
+    max-width: 100%;
+  }
   .ftop {
     display: flex;
     flex-wrap: wrap;

@@ -480,9 +480,8 @@
     Selten: () => import('./pages/Selten.svelte'), // «Vereinfachen» 9: Ich › Selten gebraucht
     Phone: () => import('./pages/Phone.svelte'),
     Checks: () => import('./pages/Checks.svelte'),
-    AppMap: () => import('./pages/AppMap.svelte'), // «Karte der App» (Noah 28.10.2026): Ich › Karte der App
     Regeln: () => import('./pages/Regeln.svelte'), // P3 «Warum? und Regeln» (RG3): Ich › So entscheidet die App
-    Push: () => import('./pages/Push.svelte'),
+    Erinnerungen: () => import('./pages/Erinnerungen.svelte'), // «Erinnerungen eine Seite» (Noah «2a» 19.12.2026): In der App · Aufs Handy · Hinweise
     Wetter: () => import('./pages/Wetter.svelte'),
     Stops: () => import('./pages/Stops.svelte'), // «Stopps in der Nähe» (Noah 24.10.2026 «1a»)
     Abfragen: () => import('./pages/Abfragen.svelte'),
@@ -492,7 +491,6 @@
     Wohl: () => import('./pages/Wohl.svelte'), // Paket P «Was mir gut tut»
     Tools: () => import('./pages/Tools.svelte'), // Paket L «Werkzeugkasten»
     WebLinks: () => import('./pages/WebLinks.svelte'), // Paket L «Werkzeuge und Links»
-    Hinweise: () => import('./pages/Hinweise.svelte'), // Paket Q #148: Ich › Hinweise und News
     Quiz: () => import('./pages/Quiz.svelte'), // Paket M «Quiz am Vorabend»
     Chronik: () => import('./pages/Chronik.svelte'), // Paket M «Chronik»
     Gelernt: () => import('./pages/Gelernt.svelte'), // Paket M «Was die App gelernt hat»
@@ -518,7 +516,6 @@
     Fuel: () => import('./pages/Fuel.svelte'), // Verpflegung (Noah 19.10.2026 «1a»): Touren › Verpflegung
     Power: () => import('./pages/Power.svelte'), // Strombudget (Noah 19.10.2026 «2a»): Material › Strom
     Pay: () => import('./pages/Pay.svelte'),
-    Handbook: () => import('./pages/Handbook.svelte'),
     MiniApps: () => import('./pages/MiniApps.svelte'),
     Inspiration: () => import('./pages/Inspiration.svelte'),
     Hoeren: () => import('./pages/Hoeren.svelte'),
@@ -527,7 +524,6 @@
     Equipment: () => import('./pages/Equipment.svelte'),
     Ski: () => import('./pages/Ski.svelte'),
     OwnValues: () => import('./pages/OwnValues.svelte'),
-    Reminders: () => import('./pages/Reminders.svelte'),
     Merken: () => import('./pages/Merken.svelte'),
     ListPage: () => import('./pages/ListPage.svelte'),
     Timer: () => import('./pages/Timer.svelte'),
@@ -697,9 +693,13 @@
   {:else if page === 'blocks'}
     <!-- v0.26.0 (Noah 2a/2b): building blocks (item sets) you can see and make -->
     <LazyPage load={PAGES.Blocks} />
-  {:else if page === 'features'}
-    <!-- v0.30.0 (Noah 3a): everything the app can do, with ✓ and how much is used -->
-    <LazyPage load={PAGES.Features} />
+  {:else if page === 'reminders' || page === 'push' || page === 'hinweise'}
+    <!-- «Erinnerungen eine Seite» (Noah «2a» 19.12.2026): In der App, Aufs Handy and Hinweise are rows of this one page; their addresses stay -->
+    <LazyPage load={PAGES.Erinnerungen} view={page === 'push' ? 'phone' : page === 'hinweise' ? 'alerts' : 'app'} {hash} />
+  {:else if page === 'features' || page === 'handbook' || page === 'karte'}
+    <!-- v0.30.0 (Noah 3a): everything the app can do, with ✓ and how much is used. «Funktionsverzeichnis eine Seite» (Noah «1a» 19.12.2026):
+         the handbook (#/me/handbook) and the map of the app (#/me/karte) are views of this one page; their addresses stay -->
+    <LazyPage load={PAGES.Features} view={page === 'handbook' ? 'steps' : page === 'karte' ? 'map' : 'list'} />
   {:else if page === 'supplies'}
     <!-- Paket H (answer 2b): Material › Vorrat, loaded only when opened -->
     <LazyPage load={PAGES.Supplies} />
@@ -758,9 +758,6 @@
   {:else if page === 'me'}
     <!-- v0.76.0 «Fünf Orte» 1: «Ich», top right -->
     <LazyPage load={PAGES.Me} />
-  {:else if page === 'hinweise'}
-    <!-- Paket Q #148: Ich › Hinweise und News -->
-    <LazyPage load={PAGES.Hinweise} />
   {:else if page === 'aiprojects'}
     <!-- «Meine KI-Projekte» (Noah 19.10.2026 «2a»): Ich › own links to AI projects and chats -->
     <LazyPage load={PAGES.AiProjects} />
@@ -847,15 +844,9 @@
   {:else if page === 'wetter'}
     <!-- Paket Y «Wetter-Kern» (Noah 20.10.2026): the weather for riding, best window, radar, webcams -->
     <LazyPage load={PAGES.Wetter} />
-  {:else if page === 'push'}
-    <!-- Erinnerungen aufs Handy (Web-Push, Noah 15.10.2026 «1a 2b 3a 4b 5a»): Ich › Erinnerungen aufs Handy -->
-    <LazyPage load={PAGES.Push} />
   {:else if page === 'checks'}
     <!-- v0.111.0 (mockup V4): Ich › Checks pro Reiseart -->
     <LazyPage load={PAGES.Checks} />
-  {:else if page === 'handbook'}
-    <!-- Ich › Handbuch (mockup HB2, Noah 14.10.2026 «hb freigeben») -->
-    <LazyPage load={PAGES.Handbook} />
   {:else if page === 'day'}
     <!-- «Mein Tag» (Noah 23.11.2026): #/day (today) and #/day/YYYY-MM-DD -->
     {#key hash}<LazyPage load={PAGES.Tag} sub={hash.split('?')[0].split('/')[2] ?? ''} />{/key}
@@ -913,9 +904,6 @@
   {:else if page === 'hoeren'}
     <!-- «Hören» (Noah 05.12.2026): podcast library, Ich › Hören -->
     <LazyPage load={PAGES.Hoeren} />
-  {:else if page === 'karte'}
-    <!-- «Karte der App» (Pfad Schritt 5): every place and function with its path -->
-    <LazyPage load={PAGES.AppMap} />
   {:else if page === 'regeln'}
     <!-- P3 «Warum? und Regeln» (RG3): Ich › So entscheidet die App -->
     <LazyPage load={PAGES.Regeln} />
@@ -946,9 +934,6 @@
   {:else if page === 'invoice'}
     <!-- Ich › Bezahlen › Rechnungen › Neue Rechnung or one invoice (mockups QR1 + QR4) -->
     <LazyPage load={PAGES.InvoiceNew} />
-  {:else if page === 'reminders'}
-    <!-- ER3 (Noah 14.10.2026 «1a 2a 3a 4a 5b er1-er3 freigabe»): Ich › Erinnerungen -->
-    <LazyPage load={PAGES.Reminders} />
   {:else if page === 'calendar'}
     <!-- PL3 (Noah 14.10.2026 «PL1-PL3 freigeben», «1a»): Kalender › Merken, the own to-dos -->
     <LazyPage load={PAGES.Merken} />

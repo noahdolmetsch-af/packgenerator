@@ -1,4 +1,5 @@
 <script>
+  let { embedded = false } = $props(); // inside the one page «Reminders» (Noah «2a» 19.12.2026): its head and tabs stay with the host
   import PasstHier from '../lib/ui/PasstHier.svelte'; // Wegweiser 8: «Fits here»
   /**
    * Erinnerungen aufs Handy (Web-Push; Noah 15.10.2026 «1a 2b 3a 4b 5a»): Ich › Erinnerungen aufs Handy
@@ -133,8 +134,10 @@
 </script>
 
 <div class="ich-page pushpage" data-push-page>
+  {#if !embedded}
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} title={t('Reminders on the phone')} sub={t('The app sends you reminders on the phone, also when it is closed. Nothing comes until you switch on «On the phone»; then you choose what should come.')} />
   <ErinnerungenReiter view="phone" />
+  {/if}
 
   <section class="card ps-card" aria-label={t('Reminders on the phone')}>
     <div class="ps-row ps-main">
