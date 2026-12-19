@@ -11,7 +11,7 @@
   import { phone } from '../lib/media.svelte.js';
   import { SLOTS, bagsFor, sortBikes, bikesHash, placesOf, isWornBag, formatVolume, containerWeight } from '../lib/bikes.js';
   import { suggestPacks, suggestBack, choosePack, rankBags, wantFor } from '../lib/backpacks.js';
-  import { CATEGORIES, catApplies, formatWeight, weightText, isInventory, matches } from '../lib/gear.js';
+  import { CATEGORIES, catApplies, formatWeight, weightText, isInventory, matches, itemDraft, itemRecord } from '../lib/gear.js';
   import { weighQueue } from '../lib/weigh.js';
   import { tripStats, packSteps, emptySteps, togglePacked, packAll, tickReady, addEntries, readyDone, whenLabel, onTrip, zoneName, freshReady, bagItemIds, NIGHT_SETS, toggleSet, WX_PRESETS, RAIN, axleLoad, axleSplit, switchBike, setQty, touched, isDayTrip } from '../lib/trips.js';
   import { suggestPlaces, applyPlaces, dismissPlace } from '../lib/bagsuggest.js';
@@ -677,6 +677,26 @@
     if (have) return addTo(zone?.key, have.id);
     newItem = { name, key: zone?.key };
   }
+  // «Ski von Anfang an» (Klicktest A1, Noah 18.12.2026): in the suggestion list one tap takes along what you
+  // have and makes what is missing as your own item (not yet owned: «unclear»); one Undo takes both back.
+  async function fillStarter({ take = [], make = [] }) {
+    if (fixed || !trip) return;
+    const pool = [...items];
+    const made = [];
+    for (const line of make) {
+      const rec = itemRecord(itemDraft(null, { name: t(line.name), category: line.cat, domains: [domain], ownership: 'unclear' }), { items: pool });
+      pool.push(rec);
+      made.push(rec);
+    }
+    if (made.length) await db.items.bulkPut(made);
+    const ids = [...take, ...made.map((r) => r.id)];
+    const z = zone && !zone.noBag ? zone.key : 'body';
+    await setEntries((es) => addEntries(es, ids, z, { packed: false }));
+    offerDone(tn(ids.length, '{n} thing is on the list now.', '{n} things are on the list now.'), async () => {
+      await undoLast();
+      if (made.length) await db.items.bulkDelete(made.map((r) => r.id));
+    });
+  }
   function packNew(record) {
     const z = stats.zones.find((x) => x.key === newItem.key);
     const slot = !z || z.noBag ? 'body' : z.key;
@@ -784,6 +804,7 @@
   // change, so one Undo), remembers the pick (it ranks higher next time) and says so with Undo.
   const swapQ = liveQuery(() => db.settings.get(SWAP_MEMORY));
   async function swapWear(from, to) {
+    if (fixed) return;
     const prev = (await db.settings.get(SWAP_MEMORY)) ?? null;
     await change((cur) => ({ entries: swapEntries(cur.entries, from, to) }));
     await db.settings.put({ key: SWAP_MEMORY, value: rememberSwap(prev?.value, to, tripRange(trip)?.min ?? null) });
@@ -800,6 +821,7 @@
     onionDone([], t('{new} instead of {old}', { new: name(to), old: name(from) }), 'lighter');
   }
   async function takeOff(id) {
+    if (fixed) return; // a ridden list stays as it was ridden: no message for a change that does not happen
     await removeEntry(id);
     onionDone([], t('{name} left off. It stays in the wardrobe.', { name: itemsById[id] ? nameOf(itemsById[id]) : id }));
   }
@@ -1296,7 +1318,7 @@
     {/snippet}
     <!-- v0.34.0 A (L3): the shopping list, a row in the folds and its sheet (#/pack?shop opens it). -->
     {#snippet shop()}<ShopList {trip} {itemsById} />{/snippet}
-    {#snippet starters()}<StarterList {trip} {items} {fixed} onadd={(id) => addTo(zone?.key, id)} onremove={removeEntry} />{/snippet}
+    {#snippet starters()}<StarterList {trip} {items} {fixed} onadd={(id) => addTo(zone?.key, id)} onremove={removeEntry} onfill={fillStarter} />{/snippet}
     {#snippet lernt()}{#if trip && !over && !fixed}<PackenLernt {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} {itemsById} {fixed} onleave={leave} onkeep={keep} onadd={helperAdd} onremove={removeEntry} onqty={setAmount} onrestore={(gone) => setEntries((es) => [...es, ...gone.filter((g) => !es.some((e) => e.itemId === g.itemId))])} />{/if}{/snippet}
   </CalmPack>
   {/if}

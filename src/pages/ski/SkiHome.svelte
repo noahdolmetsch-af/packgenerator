@@ -17,7 +17,7 @@
   import { lastHere, daylight, underWay, reachPoint, clockOf, leftText, pointsOf } from '../../lib/skiday.js';
   import { durationText, nextSkiTrip, checkGroups, checkCount, seasonStats, careTasks, careState, careDue, seasonHm, lastWithoutNotes, lastPastSki, hmOf, CARE_PHASES, SKI } from '../../lib/ski.js';
   import { dangerOf, dangerShort, morningRows, goalOf, daysToSeason } from '../../lib/skiplan.js';
-  import { newTrip } from '../../lib/nav.js';
+  import { newTrip, openTrip } from '../../lib/nav.js';
   import { localDay } from '../../lib/localday.js';
   import Empty from '../../lib/ui/Empty.svelte';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
@@ -78,6 +78,17 @@
   const skiLearnings = $derived((data?.learnings ?? []).filter((l) => l.area === SKI).sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))).slice(0, 5));
 </script>
 
+{#snippet sugg()}
+          <li>
+            <a class="sk-row" href="#/trips/vorschlaege/ski" data-row="vorschlaege">
+              <span class="sk-ri" aria-hidden="true"><Compass size={20} /></span>
+              <span class="sk-rt"><b>{t('Tour suggestions')}</b><small>{t('Ski routes for a day, by the way and the climb, with the numbers of the weather')}</small></span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </a>
+          </li>
+{/snippet}
+
+
 <div class="sk">
   <header class="sk-head">
     <span class="sk-badge" aria-hidden="true"><MountainSnow size={24} /></span>
@@ -132,13 +143,18 @@
               </p>
             {/if}
             {#if light}<p class="sk-quiet line num" data-daylight><Sunrise size={16} aria-hidden="true" /><span>{light.rough ? t('Light from {rise} to {set} (roughly, in Switzerland)', light) : t('Light from {rise} to {set}', light)}</span></p>{/if}
-            <a class="btn hi sk-go" href="#/ski/check/{encodeURIComponent(trip.id)}" data-to="check">{t('Open the backpack check')}<ChevronRight size={20} aria-hidden="true" /></a>
+            {#if count.total}
+              <a class="btn hi sk-go" href="#/ski/check/{encodeURIComponent(trip.id)}" data-to="check">{t('Open the backpack check')}<ChevronRight size={20} aria-hidden="true" /></a>
+            {:else}
+              <!-- Klicktest A1: an empty list has nothing to check; the main step is to fill it -->
+              <a class="btn hi sk-go" href="#/pack" onclick={() => openTrip(trip.id)} data-to="fill">{t('Fill the packing list')}<ChevronRight size={20} aria-hidden="true" /></a>
+            {/if}
             {#if open.length}
               <p class="sk-quiet">{t('Still open: {list}', { list: open.map((g) => `${t(g.name)} ${g.total - g.packed}`).join(' · ') })}</p>
             {:else if count.total}
               <p class="sk-quiet">{t('Everything packed.')}</p>
             {:else}
-              <p class="sk-quiet">{t('The list of this tour is empty. Add items in Pack.')}</p>
+              <p class="sk-quiet">{t('The list of this tour is empty. The suggestion list for ski tours fills it in one tap.')}</p>
             {/if}
             {#if nx.upcoming}
               <a class="btn plan" href="#/ski/plan/{encodeURIComponent(trip.id)}" data-to="plan"><CalendarRange size={20} aria-hidden="true" />{t('Plan the tour')}</a>
@@ -153,6 +169,8 @@
 
       <div>
         <ul class="surf sk-rows">
+          <!-- Klicktest C14: with no tour yet, the way to a first tour comes first -->
+          {#if !nx}{@render sugg()}{/if}
           <li>
             <a class="sk-row" href="#/ski/start" data-row="start">
               <span class="sk-ri" aria-hidden="true"><ShieldCheck size={20} /></span>
@@ -182,13 +200,7 @@
               <ChevronRight size={20} aria-hidden="true" />
             </a>
           </li>
-          <li>
-            <a class="sk-row" href="#/trips/vorschlaege/ski" data-row="vorschlaege">
-              <span class="sk-ri" aria-hidden="true"><Compass size={20} /></span>
-              <span class="sk-rt"><b>{t('Tour suggestions')}</b><small>{t('Ski routes for a day, by the way and the climb, with the numbers of the weather')}</small></span>
-              <ChevronRight size={20} aria-hidden="true" />
-            </a>
-          </li>
+          {#if nx}{@render sugg()}{/if}
           <li>
             <a class="sk-row" href="#/mountain" data-row="mountain">
               <span class="sk-ri" aria-hidden="true"><Siren size={20} /></span>

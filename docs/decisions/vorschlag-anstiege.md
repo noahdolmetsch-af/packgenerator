@@ -11,3 +11,5 @@ Noah 17.12.2026 22:37, «1a und b 2a 3a 4b ja 5a», Thread «Beste Tourenplanung
 Umsetzung Paket 1: `src/lib/vorschlaege/anstiege.js` (Rechnen, nutzt `planClimbs` und `hoursOf`), `Anstiege.svelte`, Karte `vs:anstiege` in `src/pages/Vorschlaege.svelte`.
 
 Umsetzung Paket 3 (18.12.2026): Sammlungen und Notizen in der Einstellung `tourmerkliste` (neue Felder `groups`, `notes`; `src/lib/vorschlaege/merkliste.js`, `Sammlungen.svelte`, `SammlungWahl.svelte`, `Notiz.svelte`). «Stand» und gespeicherte Suchen folgen als eigenes Paket.
+
+Umsetzung Paket 4 (18.12.2026): «Bei dir» (Idee, Geplant, Gefahren; `src/lib/vorschlaege/stand.js`, liest nur Touren, Rückblicke und Merkliste, nichts Neues gespeichert) und gespeicherte Suchen in der neuen Einstellung `toursuchen` (`suchen.js`, `Suchen.svelte`). Noah «fortfahren» nach «Als Nächstes: Stand mit gespeicherten Suchen, danach Quellen und Import». Der Name «Bei dir» statt «Stand», weil «Stand» der erste Reiter von Auswerten ist.

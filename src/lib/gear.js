@@ -340,6 +340,27 @@ export function itemDraft(item, preset = {}) {
     : { id: '', name: '', brand: '', model: '', category: '', grams: '', qty: 1, defaultBag: 'top', ownership: 'owned', role: '', note: '', sets: [], domains: ['bikepacking'], ...preset, ...layerFields(preset), ...storeFields(preset) };
 }
 
+/**
+ * «Copy» in the menu of a row (Klicktest Material 18.12.2026, A4): what a second piece of the same kind starts with, as the
+ * preset of the window for a new item. The ID, the photo, the article number, the star and the history stay with the original.
+ */
+export function copyPreset(item, name) {
+  return {
+    name,
+    brand: item.brand ?? '',
+    model: item.model ?? '',
+    category: item.category ?? '',
+    grams: item.weightG ?? '',
+    qty: item.qty ?? 1,
+    defaultBag: item.defaultBag ?? 'top',
+    ownership: item.ownership === 'gone' ? 'owned' : (item.ownership ?? 'owned'),
+    role: item.role ?? '',
+    note: item.note ?? '',
+    sets: [...(item.sets ?? [])],
+    domains: item.domains?.length ? [...item.domains] : ['bikepacking'],
+  };
+}
+
 const numOrNull = (v) => (v == null || String(v).trim() === '' || !Number.isFinite(Number(String(v).replace(',', '.'))) ? null : Number(String(v).replace(',', '.')));
 
 /**

@@ -35,7 +35,7 @@ export default {
   'Please write something.': 'Bitte schreib etwas.',
 
   // the parts
-  'Plan|race': 'Plan',
+  'Plan|race': 'Zeitplan',
   'The whole race on one page: summary, day plan, ways, scenarios, the 40 cases': 'Das ganze Rennen auf einer Seite: Übersicht, Tagesplan, Varianten, Szenarien, die 40 Fälle',
   Strategy: 'Strategie',
   'Hotel, mixed or tent side by side; every assumption yours': 'Hotel, Misch oder Zelt nebeneinander; jede Annahme gehört dir',

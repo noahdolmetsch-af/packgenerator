@@ -6,6 +6,7 @@
 import { liveQuery } from 'dexie';
 import { db } from '../db.js';
 import { touched } from '../trips.js';
+import { offerDone } from '../ui/rename.svelte.js';
 import { CARE_KEY, CARE_TASKS_KEY, togglePacked, withStartChecks, afterLearnings, careEntry, mergeStrava } from '../ski.js';
 import { GOAL_KEY, WISHES_KEY, LVS_KEY, COURSES_KEY } from '../skiplan.js';
 
@@ -142,6 +143,25 @@ export async function setTripFields(tripId, fields) {
     const trip = await db.trips.get(tripId);
     if (trip) await db.trips.update(tripId, fields);
   });
+}
+
+/** Change the day of a ski tour (the page «Plan the tour»). → the day before, for Undo, or null. */
+export async function setTripDay(tripId, day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day ?? ''))) return null;
+  let before = null;
+  await db.transaction('rw', db.trips, async () => {
+    const trip = await db.trips.get(tripId);
+    if (!trip) return;
+    before = trip.startDate ?? null;
+    if (before !== day) await db.trips.update(tripId, touched({ startDate: day }));
+  });
+  return before;
+}
+
+/** Changes the day and offers Undo (the toast text comes from the page). */
+export async function setTripDayWithUndo(tripId, day, text) {
+  const before = await setTripDay(tripId, day);
+  if (before && before !== day) offerDone(text, () => setTripDay(tripId, before));
 }
 
 /**
