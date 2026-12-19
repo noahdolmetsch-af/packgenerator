@@ -8,7 +8,7 @@
    */
   import { onMount } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { Headphones, ExternalLink, RefreshCw, ChevronRight, Podcast, Bookmark, Check, EyeOff } from '@lucide/svelte';
+  import { Headphones, ExternalLink, RefreshCw, ChevronRight, Podcast, Bookmark, Check, EyeOff, Play, Pause } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
@@ -16,6 +16,7 @@
   import MoreActions from '../ui/MoreActions.svelte';
   import { HOEREN_KEY, HOEREN_CACHE, stateOf, lengthOf, keep } from '../hoeren/hoeren.js';
   import { tourEpisode, showLink, withMark } from '../hoeren/tour.js';
+  import { pl, play } from '../hoeren/player.svelte.js';
   import { LISTEN_KEY, tipsOf, tipsFor, addTip } from './bereit.js';
 
   let { domain, kind = '' } = $props();
@@ -90,6 +91,9 @@
       />
     </div>
     <div class="uw-row links">
+      {#if e.audio}
+        <button type="button" class="tp-link" onclick={() => play(e)} data-hoeren-tour-play>{#if pl.e?.id === e.id && pl.playing}<Pause size={14} aria-hidden="true" /> {t('Pause')}{:else}<Play size={14} aria-hidden="true" /> {t('Play here')}{/if}</button>
+      {/if}
       <button type="button" class="tp-link" onclick={() => (skip += 1)} data-hoeren-tour-other><RefreshCw size={14} aria-hidden="true" /> {t('Other|listen')}</button>
       <a class="tp-link" href={go} data-hoeren-tour-more>{t('More in Listen')} <ChevronRight size={14} aria-hidden="true" /></a>
     </div>
