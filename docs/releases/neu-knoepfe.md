@@ -1,4 +1,4 @@
-# Knöpfe in «Was ist neu», die wirklich funktionieren
+# Knöpfe bei Neuigkeiten, die wirklich funktionieren
 
 PR 2487 · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle release notes buttons prüfen» (Thread «Knöpfe in «Was ist neu» reparieren»)
 

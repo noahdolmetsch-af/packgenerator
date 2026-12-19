@@ -1,6 +1,7 @@
 // «Knöpfe in Was ist neu» (Noah 19.12.2026 «Button funktioniert nicht. Bitte alle release notes buttons prüfen»): «Ausprobieren» und «Zeig mir» gibt es nur noch, wenn sie wirklich zu einer Stelle führen
+// Der Titel nennt «Was ist neu» nicht: eine h2 mit dem Namen der Seite macht die Überschrift der Seite doppelt (update-doku.spec).
 export default {
-  title: 'Buttons in «What is new» that really work',
+  title: 'Update buttons that really work',
   lead: '«Try it» and «Show me» now show only when the update has a place to lead to, and almost every older update now leads to its page.',
   points: [
     { text: '«Try it» on the newest update, «Show me» in the update window and «Try it» on Today lead to the new place, or are not shown when there is none', go: { href: '#/me/news', where: 'Me › What is new: «Try it» stands under the newest update, only when it has a place to lead to.' } },
@@ -15,7 +16,7 @@ export default {
   ],
   since: [],
   de: {
-    'Buttons in «What is new» that really work': 'Knöpfe in «Was ist neu», die wirklich funktionieren',
+    'Update buttons that really work': 'Knöpfe bei Neuigkeiten, die wirklich funktionieren',
     '«Try it» and «Show me» now show only when the update has a place to lead to, and almost every older update now leads to its page.': '«Ausprobieren» und «Zeig mir» erscheinen jetzt nur noch, wenn die Neuigkeit eine Stelle hat, zu der sie führen; fast alle älteren Neuigkeiten führen jetzt auf ihre Seite.',
     '«Try it» on the newest update, «Show me» in the update window and «Try it» on Today lead to the new place, or are not shown when there is none': '«Ausprobieren» bei der neuesten Neuigkeit, «Zeig mir» im Update-Fenster und «Ausprobieren» auf Heute führen zur neuen Stelle oder fehlen, wenn es keine gibt',
     'The updates about packing templates lead to Trips and say where the template button stands': 'Die Neuigkeiten zu Packvorlagen führen zu Touren und sagen, wo der Vorlagen-Knopf steht',
