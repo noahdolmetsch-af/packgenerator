@@ -68,6 +68,7 @@ import challenge from './challenge.js';
 import material2 from './material2.js';
 import touren2 from './touren2.js';
 import etappenPlan from './etappen-plan.js';
+import etappenRennen from './etappen-rennen.js';
 import velo2 from './velo2.js';
 import packen2 from './packen2.js';
 import aktiv2 from './aktiv2.js';
@@ -838,6 +839,7 @@ const ORDERED = [
   material2,
   touren2,
   etappenPlan,
+  etappenRennen,
   velo2,
   packen2,
   aktiv2,
