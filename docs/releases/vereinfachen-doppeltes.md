@@ -1,6 +1,6 @@
 # Hilfe und Erinnerungen je auf einer Seite
 
-PR (Nummer folgt) · 19.12.2026 · Auftrag: Noah «1-4a» (Thread «App vereinfachen, Doppeltes entfernen»)
+PR 2497 · 19.12.2026 · Auftrag: Noah «1-4a» (Thread «App vereinfachen, Doppeltes entfernen»)
 
 ## Was ist neu
 - **«Hilfe und Funktionen» ist eine Seite mit drei Ansichten:** Funktionen, Mit Schritten (das bisherige Handbuch) und Karte (die bisherige «Karte der App»). Alle drei lasen schon dieselbe Liste (`src/lib/features.js`, 536 Funktionen); jetzt stehen sie unter einem Titel (`Features.svelte` ist der Rahmen, `Handbook.svelte` und `AppMap.svelte` zeichnen mit `embedded` nur den Inhalt).
