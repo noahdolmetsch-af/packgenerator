@@ -78,7 +78,7 @@
     <Empty text={t('No ski tour planned yet. Plan one first, then the morning and the danger level.')} action={{ label: t('Plan a ski tour'), onclick: () => newTrip('standard', SKI) }} />
   {:else if trip}
     <p class="sk-quiet">{t('Everything here saves on its own and stays changeable. «After the tour» compares the plan with the day.')}</p>
-    <p class="when" data-when="now">{t('Now|skiplan')}</p>
+    <p class="zlabel when" data-when="now">{t('Now|skiplan')}</p>
     <div class="sk-cols">
       <div class="col">
         <SkiMorgen {trip} line={routeLine} {sun} />
@@ -116,7 +116,7 @@
       </div>
     </div>
 
-    <p class="when" data-when="evening">{t('The evening before (from 17:00)|skiplan')}</p>
+    <p class="zlabel when" data-when="evening">{t('The evening before (from 17:00)|skiplan')}</p>
     <details class="eve" open={eveOpen || eveKept} ontoggle={(e) => { if (e.currentTarget.open) eveKept = true; }} data-evening>
       <KlappZeile class="surf sk-pad eve-row" data-evening-row>{t('Avalanche danger, problems, before the tour')}</KlappZeile>
       <div class="sk-cols eve-body">
@@ -152,7 +152,7 @@
       </div>
     </details>
 
-    <p class="when" data-when="park">{t('At the car park|skiplan')}</p>
+    <p class="zlabel when" data-when="park">{t('At the car park|skiplan')}</p>
     <a class="surf sk-pad park" href={`#/ski/start/${trip.id}`} data-plan-start><span>{t('Start check')}</span><ChevronRight size={16} aria-hidden="true" /></a>
     <a class="btn hi sk-go" href="#/ski" data-plan-done>{t('Done')}</a>
   {/if}
@@ -160,14 +160,14 @@
 
 <style>
   .when {
-    margin: 10px 0 -4px;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-    font-weight: 600;
+    margin-bottom: -6px;
   }
   .eve {
     display: flex;
     flex-direction: column;
+  }
+  .eve > :global(.eve-row) {
+    padding: 4px 18px;
   }
   .eve[open] > :global(.eve-row) {
     margin-bottom: 14px;

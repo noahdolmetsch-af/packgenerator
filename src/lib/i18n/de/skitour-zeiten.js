@@ -11,4 +11,6 @@ export default {
   'The timetable could not be loaded. The times come from what is filled in.': 'Der Fahrplan liess sich nicht laden. Die Zeiten kommen aus dem, was schon dasteht.',
   'Fill in «Leave» or look up the train below first; for the peak also the time of the ascent.':
     'Trag zuerst «Abfahrt» ein oder such unten den Zug; für den Gipfel auch die Zeit des Aufstiegs.',
+  'The timetable has no connection to {stop} on that day. Enter «Leave» yourself.':
+    'Der Fahrplan hat an diesem Tag keine Verbindung nach {stop}. Trag «Abfahrt» selbst ein.',
 };

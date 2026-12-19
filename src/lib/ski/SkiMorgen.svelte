@@ -29,19 +29,24 @@
     busy = true;
     note = '';
     let train = null;
+    let why = '';
     const home = (await db.settings.get(HEIM_KEY))?.value?.name ?? null; // read at the tap (the same setting as the train card below)
     if (home && line?.length && trip.startDate) {
       const rec = await loadSkiTrain({ home, start: line[0], date: trip.startDate });
-      if (rec?.error) note = t('The timetable could not be loaded. The times come from what is filled in.');
-      else if (rec?.stop && !rec.same) train = { out: chosenTrain(rec.out, plan.leaveAt), stopM: rec.stop.m, back: rec.back };
+      if (rec?.error) why = t('The timetable could not be loaded. The times come from what is filled in.');
+      else if (rec?.stop && !rec.same) {
+        train = { out: chosenTrain(rec.out, plan.leaveAt), stopM: rec.stop.m, back: rec.back };
+        if (!train.out) why = t('The timetable has no connection to {stop} on that day. Enter «Leave» yourself.', { stop: rec.stop.name });
+      }
     }
     const now = Object.fromEntries(FILL_KEYS.map((k) => [k, timeOf({ key: k, at: atOf(k) })]));
     const vals = timesFrom(now, plan.timeMin, train);
     busy = false;
     if (!Object.keys(vals).length) {
-      note = t('Fill in «Leave» or look up the train below first; for the peak also the time of the ascent.');
+      note = why || t('Fill in «Leave» or look up the train below first; for the peak also the time of the ascent.');
       return;
     }
+    note = why;
     await setMorningWithUndo(trip.id, vals, t('Times filled in. The turnaround stays yours.'));
   }
 </script>
