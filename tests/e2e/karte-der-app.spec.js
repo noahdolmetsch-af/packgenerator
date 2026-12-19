@@ -9,9 +9,11 @@ const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 test('the map of the app lists places, searches and leads to a function', async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  // since «Funktionsverzeichnis eine Seite» (Noah «1a» 19.12.2026) the map is the view «Karte» of Ich › Hilfe und Funktionen
   await page.goto('./#/me');
   await ready(page);
-  await page.locator('[data-me-row="karte"]').click();
+  await page.locator('a.ich-row[href="#/features"]').click();
+  await page.locator('[data-funktionen-ansicht] a[data-key="map"]').click();
   await expect(page.locator('[data-appmap]')).toBeVisible();
   expect(await page.locator('[data-am-place]').count()).toBeGreaterThan(2);
   // the sketch (Noah 23.11.2026): the places of the bar, each with its pages as points, a mark on every point
