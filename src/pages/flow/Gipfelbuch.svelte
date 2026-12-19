@@ -29,15 +29,16 @@
   import { GB_KEY, bookOf, suggestions, addPlace, addVisit, editPlace, removePlace, dismiss, yearGroups, coreOf, sportCounts, sportOf, isVelo, gbStars, starsOfPlace, nextPassStar, placeRows, PLACE_WORD, GB_SPORTS } from '../../lib/gipfelbuch.js';
   import { loadCatalog, catalogSuggestions, pathSources, mergeSuggestions, groupFound, hitRef, nearName, collectionOf, ownCollection, COLLECTIONS, LISTS_KEY, listsOf, saveList, removeList, setHidden } from '../../lib/gipfelkatalog.js';
   import { localDay } from '../../lib/localday.js';
+  import { WX_KEY, wxMapOf, bookWithWx, visitsToFill, fetchVisitWx, withVisitWx, autoWxOn } from '../../lib/gipfelwetter.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
   const sportKeyOf = (k) => (GB_SPORTS.some((s) => s.key === k) ? k : null);
   const today = localDay();
   const year = today.slice(0, 4);
   const q = liveQuery(async () => {
-    const [row, acts, rides, flowActs, lrow, trips, recordings, fo, fog] = await Promise.all([db.settings.get(GB_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.settings.get(LISTS_KEY), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : [], db.settings.get(FOTO_KEY), db.settings.get(FOG_KEY)]);
+    const [row, acts, rides, flowActs, lrow, trips, recordings, fo, fog, wx] = await Promise.all([db.settings.get(GB_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.settings.get(LISTS_KEY), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : [], db.settings.get(FOTO_KEY), db.settings.get(FOG_KEY), db.settings.get(WX_KEY)]);
     // the tours and the app's own recordings are read like the rides: the way of a tour you rode is a source too (pathSources)
-    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), fogDays: fogDaysOf(fog?.value), lists: listsOf(lrow?.value), acts, rides, more: pathSources({ trips, recordings, rides, today }), others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
+    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), fogDays: fogDaysOf(fog?.value), wx: wxMapOf(wx?.value), lists: listsOf(lrow?.value), acts, rides, more: pathSources({ trips, recordings, rides, today }), others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
   });
   const data = $derived($q);
   const book = $derived(data?.book ?? bookOf(null));
@@ -108,8 +109,10 @@
   const placeOf = (id) => book.places.find((p) => p.id === id);
   // the album (Noah «1b 2a 5a» 19.12.2026): the cards by the year of their first visit, and the cards of the collection pages
   const albumCtx = $derived({ fotos: data?.fotos ?? {}, acts: data?.acts ?? [], fogDays: data?.fogDays ?? [] });
-  const years = $derived(albumYears(book, { ...albumCtx, sport: shown }));
-  const cards = $derived(cardsById(book, albumCtx));
+  // the cards read the weather of the visits from its own record (gipfelwetter.js); nothing of it goes into the book
+  const wxBook = $derived(bookWithWx(book, data?.wx ?? {}));
+  const years = $derived(albumYears(wxBook, { ...albumCtx, sport: shown }));
+  const cards = $derived(cardsById(wxBook, albumCtx));
   const cardWord = (n) => tn(n, '{n} card', '{n} cards');
   // the «…» of a card: Change, and Delete with the question (a place has its visits) and Undo
   const verbsFor = (c) => ({
@@ -136,6 +139,37 @@
   // a wide screen shows the newest place beside the list from the start
   $effect(() => {
     if (!sel && view === 'list' && groups[0]?.rows[0] && typeof matchMedia === 'function' && matchMedia('(min-width: 1000px)').matches) sel = groups[0].rows[0].place.id;
+  });
+
+  // the weather of every visit, fetched once (Noah «3a» 19.12.2026, docs/decisions/gipfelbuch-wetter.md): a new visit gets
+  // it right after it is in the book, old ones a few at a time whenever the book is open; kept in its own record
+  // 'gipfelbuch-wetter' beside the book, so the app never writes the book by itself
+  let wxBusy = false;
+  let wxRound = $state(0); // a finished round looks again (the next few visits of a long book)
+  const wxAsked = new Set();
+  $effect(() => {
+    void wxRound;
+    if (!data || wxBusy || !autoWxOn()) return;
+    const list = visitsToFill(book, today, wxAsked, data.wx);
+    if (!list.length) return;
+    wxBusy = true;
+    // every visit is asked only once while the page is open (the book shows the weather a moment after it is written;
+    // a visit without an answer or the rest of a round without a connection waits for the next opening of the book)
+    for (const { visit } of list) wxAsked.add(visit.id);
+    fetchVisitWx(list, today)
+      .then(async ({ found }) => {
+        if (!found.size) return;
+        // only the record of the weather is written, read fresh with the newest book (the book itself stays untouched)
+        await db.transaction('rw', db.settings, async () => {
+          const [row, wrow] = await Promise.all([db.settings.get(GB_KEY), db.settings.get(WX_KEY)]);
+          await db.settings.put({ key: WX_KEY, value: JSON.parse(JSON.stringify(withVisitWx(wxMapOf(wrow?.value), found, bookOf(row?.value)))) });
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        wxBusy = false;
+        wxRound += 1;
+      });
   });
 
   const save = async (nb, text = '') => {
