@@ -37,6 +37,7 @@
   import { INSPO_WISH } from './lib/inspiration.js';
   import { listsReady } from './lib/listsready.svelte.js';
   import TimerFloat from './lib/timer/TimerFloat.svelte';
+  import PodFloat from './lib/hoeren/PodFloat.svelte'; // «Hören» player pill (Noah 19.12.2026): what plays, on every page but Hören
   import RemindCard from './lib/remind/RemindCard.svelte';
   import CalmHome from './lib/ruhig/CalmHome.svelte'; // Paket C: on Today the calm view shows only its one thing
   import RuhigLine from './lib/ruhig/RuhigLine.svelte'; // Paket C: workspace, calm view or a due letter
@@ -999,6 +1000,7 @@
 {#if !guest}<FlowLayer page={page === 'flow' && !/^#\/flow\/?$/.test(hash) ? 'flow-sub' : page} />{/if}
 <!-- «Timer» (Z1): a running timer stays in sight on every other page -->
 {#if !guest && page !== 'timer'}<TimerFloat />{/if}
+{#if !guest && page !== 'hoeren'}<PodFloat />{/if}
 <!-- empty AI credit: the sentence once (Noah 18.10.2026 «1a») -->
 <TabTitle {hash} {page} {place} />
 <Keys bind:open={keysOpen} />

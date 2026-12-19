@@ -63,8 +63,10 @@ async function searchShelf(shelf, fetcher, wait, limit = PER_SEARCH) {
 export async function episodesFor(st, { force = false, now = Date.now(), fetcher = fetch, wait = PAUSE_MS } = {}) {
   const old = (await db.meta.get(HOEREN_CACHE))?.value ?? null;
   const ids = allShows(st);
-  const needShows = ids.length && (force || !cacheFresh({ at: old?.showsAt }, now) || !ids.every((id) => old?.byShow?.[id]));
-  const needShelf = (s) => s.terms.length && (force || old?.byShelf?.[s.id]?.sig !== sigOf(s) || !cacheFresh(old.byShelf[s.id], now));
+  // an answer saved before the player existed has no sound address: it is asked again once
+  const noSound = (h) => !!h?.eps?.length && !h.eps.some((e) => 'audio' in e);
+  const needShows = ids.length && (force || !cacheFresh({ at: old?.showsAt }, now) || !ids.every((id) => old?.byShow?.[id]) || ids.some((id) => noSound(old?.byShow?.[id])));
+  const needShelf = (s) => s.terms.length && (force || old?.byShelf?.[s.id]?.sig !== sigOf(s) || !cacheFresh(old.byShelf[s.id], now) || noSound(old.byShelf[s.id]));
   const todo = st.shelves.filter(needShelf);
   if (!needShows && !todo.length && old) return { cache: old, stale: false };
 

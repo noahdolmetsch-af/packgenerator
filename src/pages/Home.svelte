@@ -825,7 +825,8 @@
   // «Jetzt dran». Only when something urgent waits (no backup, changes not sent) Heute shows one quiet line (`appWait`).
   const isAppRow = (r) => r.key === 'backup' || r.key === 'backupfrom' || r.key === 'inbox' || String(r.key).startsWith('z:');
   const important = $derived(allImportant.filter((r) => r.tone !== 'party' && !isAppRow(r)));
-  const appUrgent = $derived(allImportant.filter((r) => r.key === 'backup' || r.key === 'z:unsent' || (r.key === 'z:folder' && !backup.due)));
+  // «Phone nearly full» (Noah «2a» 19.12.2026) goes first: it says why the backup matters now
+  const appUrgent = $derived(allImportant.filter((r) => r.key === 'backup' || r.key === 'z:unsent' || r.key === 'z:low' || (r.key === 'z:folder' && !backup.due)).sort((a, b) => (b.key === 'z:low') - (a.key === 'z:low')));
   const appWait = $derived(appUrgent.length ? { text: appUrgent[0].short ?? appUrgent[0].text, more: appUrgent.length - 1, href: '#/me' } : null);
   const compassStep = $derived(todayStep(compassOf(S[COMPASS_KEY]), today));
   const wegStep = $derived(wegTodayStep(wegOf(S[WEG_KEY]), today));

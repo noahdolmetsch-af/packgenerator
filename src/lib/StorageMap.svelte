@@ -43,6 +43,7 @@
           `${t('Browser counts')}: ${size(res.usage)}`,
           ...res.caches.map((c) => `${c.known ? t(c.label) : c.label}: ${tn(c.entries, '{n} entry', '{n} entries')}${c.opaque ? `, ${c.opaque} ${t('unreadable')}` : ''}, ${size(c.bytes)}`),
           `${t('Your data')}: ${size(dataBytes)}`,
+          `${t('Room the browser allows')}: ${size(res.quota)}, ${t('left')}: ${size(Math.max(0, res.quota - res.usage))}`,
           ...(res.copies?.n ? [`${t('Copies before updates')}: ${tn(res.copies.n, '{n} copy', '{n} copies')}, ${size(res.copies.bytes)}`] : []),
         ].join(' · ')
       : '',

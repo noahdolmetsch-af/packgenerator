@@ -165,7 +165,7 @@
       folderFail = err?.name !== 'AbortError';
     }
   }
-  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData, folder: { supported: folderBackupSupported, state: $waitQ?.folder ? 'on' : 'off', phone: onPhone } }, { keepNow: async () => (keep = await askKeep()), folderNow: pickFolder }).filter((r) => r.key === 'z:space' || r.key === 'z:keep' || r.key === 'z:folder'));
+  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData, folder: { supported: folderBackupSupported, state: $waitQ?.folder ? 'on' : 'off', phone: onPhone } }, { keepNow: async () => (keep = await askKeep()), folderNow: pickFolder }).filter((r) => r.key === 'z:low' || r.key === 'z:space' || r.key === 'z:keep' || r.key === 'z:folder'));
   const waits = $derived.by(() => {
     const w = $waitQ;
     if (!w) return [];

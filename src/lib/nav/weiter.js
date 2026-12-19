@@ -45,7 +45,7 @@ const T = {
   tools: ['#/me/tools', 'Toolbox'],
   setup: ['#/bikes?tab=rig', 'My setup|tab'],
   gear: ['#/gear', 'Gear|place'],
-  blocks: ['#/blocks', 'Take along|tab'],
+  blocks: ['#/blocks', 'Blocks|tab'],
   wardrobe: ['#/wardrobe', 'Clothes|tab'],
   kochen: ['#/me/alltag/kochen', 'Cooking'],
   einkauf: ['#/me/alltag/einkauf', 'Shopping list'],
@@ -70,6 +70,7 @@ const T = {
   tennis: ['#/me/tennis', 'Tennis'],
   pay: ['#/me/pay', 'Payments'],
   vorschlaege: ['#/trips/vorschlaege', 'Tour suggestions'],
+  skivorschlaege: ['#/trips/vorschlaege/ski', 'Tour suggestions'], // Klicktest B6: the ski side has its own address
   quick: ['#/quick', 'Quick Links|place'],
   ski: ['#/ski', 'Ski tours'],
   skistart: ['#/ski/start', 'Start check'],
@@ -120,6 +121,7 @@ const PREFIX = [
   ['#/me/pay/', ['pay', 'tennis']],
   ['#/me/shop/', ['pay', 'me']],
   ['#/kurse/titel', ['kurse', 'me']],
+  ['#/trips/vorschlaege/sk-', ['skivorschlaege', 'ski']], // a ski route: the way on is the ski list, not the bike page
   ['#/trips/vorschlaege/', ['vorschlaege', 'trips']],
   ['#/bikes?tab=shop', ['pflege', 'velos']],
   ['#/bikes?tab=garmin', ['velos', 'pflege']],
@@ -212,7 +214,7 @@ export function weiterOf(hash = '') {
   const q = query ? `${p}?${query}` : p;
   // the page itself never stands in its own list (#/bikes?tab=shop may name #/bikes)
   const self = tv ? `${p}?${tv}` : p;
-  const fam = NEXT[key] ? null : PREFIX.find(([pre]) => (pre.includes('?') ? q.startsWith(pre) : p.startsWith(pre) && (pre.endsWith('/') ? p.length > pre.length : p === pre || p.startsWith(pre + '/'))));
+  const fam = NEXT[key] ? null : PREFIX.find(([pre]) => (pre.includes('?') ? q.startsWith(pre) : p.startsWith(pre) && (pre.endsWith('/') || pre.endsWith('-') ? p.length > pre.length : p === pre || p.startsWith(pre + '/'))));
   return (NEXT[key] ?? fam?.[1] ?? []).map((k) => ({ href: T[k][0], label: T[k][1] })).filter((x) => x.href !== self).slice(0, 3);
 }
 

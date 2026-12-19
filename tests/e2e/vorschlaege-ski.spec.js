@@ -71,6 +71,11 @@ async function pickPin(page) {
 const heroTitle = (page) => page.locator('[data-sv-hero] h2').innerText();
 const FORBIDDEN = /\b(sicher|sichere|ideal|ideale|machbar|empfohlen|optimal)\b|\bgut(e|er|es)?\s+(schnee|wetter|bedingungen|tag)/i;
 
+// The rows of the Tourenblatt are closed on opening; the closed text is not read by innerText, so open them all before the word check stays as sharp as before
+async function openAllRows(page) {
+  await page.evaluate(() => document.querySelectorAll('[data-tb] details').forEach((d) => { d.open = true; }));
+}
+
 test('Ski suggestions: choice, route of the day, groups, one route, plan, wish, hide and Undo', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -125,10 +130,12 @@ test('Ski suggestions: choice, route of the day, groups, one route, plan, wish, 
   await expect(page.locator('[data-sv-tiles]')).toBeVisible();
   await expect(page.locator('[data-sv-time]')).toContainText(T('Sunrise'));
   await expect(page.locator('[data-sv-warn]')).toContainText(T('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.'));
-  await expect(page.locator('[data-sv-wx]')).toBeVisible();
+  await page.locator('[data-tb-row="wetter"] summary').click();
+  await expect(page.locator('[data-tb-row="wetter"] [data-sv-wx]')).toBeVisible();
   const links = await page.locator('[data-page="vorschlaege"] a[href^="https"]').evaluateAll((a) => a.map((x) => x.href));
   expect(links.some((h) => h.includes('slf.ch'))).toBe(true);
   expect(links.some((h) => h.includes('sac-cas.ch'))).toBe(true);
+  await openAllRows(page);
   expect(await page.locator('[data-page="vorschlaege"]').innerText()).not.toMatch(FORBIDDEN);
   const peak = (await page.locator('[data-page="vorschlaege"] h1').innerText()).trim();
   const routeUrl = page.url();
@@ -244,16 +251,19 @@ test('Ski suggestions genauer: pace, numbers of the body, the mountain in number
   // one route: pace, the mountain in numbers, the numbers of your body
   await page.locator('[data-sv-hero] h2 a').click();
   await expect(page.locator('[data-sv-pace]')).toContainText(T('At your pace, moving, up and down'));
+  await page.locator('[data-tb-row="berg"] summary').click();
   const mtn = page.locator('[data-sv-mtn]');
   await expect(mtn).toBeVisible();
   await expect(mtn.locator('[data-sv-dir]')).toContainText(/Norden|Nordosten|Osten|Südosten|Süden|Südwesten|Westen|Nordwesten/);
   await expect(mtn.locator('[data-sv-freeze]')).toContainText(/Nullgradgrenze liegt (über dem Gipfel|unter dem Start|zwischen Start und Gipfel)/);
   await expect(mtn.locator('[data-sv-depth]')).toContainText('40 cm');
   await expect(mtn).toContainText(T('The direction is the way the route runs, from the start to the peak, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.'));
+  await page.locator('[data-tb-row="koerper"] summary').click();
   const body = page.locator('[data-sv-body]');
   await expect(body).toBeVisible();
   await expect(body).toContainText(/\d+ von 100/);
   await expect(body).toContainText(T('These are your numbers from «Form and recovery». They do not say whether the tour suits you.'));
+  await openAllRows(page);
   expect(await page.locator('[data-page="vorschlaege"]').innerText()).not.toMatch(FORBIDDEN);
   expect(errors).toEqual([]);
 });

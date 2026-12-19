@@ -17,6 +17,7 @@ export const CACHE_KINDS = [
   [/^transformers-cache$/, 'AI models on this device', 'ai'],
   [/^vision-models$/, 'Picture recognition', 'ai'],
   [/^pg-cutout-lib$/, 'Cut-out tool', 'ai'],
+  [/^pg-werkzeuge$/, 'Rare tools, loaded on first use (PDF reader, photo converter)', 'app'],
   [/^google-fonts$/, 'Fonts', 'app'],
   [/^pg-shared-(ride|backup|docs)$/, 'Files shared to the app, not opened yet', 'tmp'],
   [/^kursblick-/, 'Kursblick prices', 'other'],
