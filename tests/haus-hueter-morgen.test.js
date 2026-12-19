@@ -74,4 +74,11 @@ describe('Bereit für morgen', () => {
     expect(eveningHints({ open: ['a', 'b', 'c', 'd'] })[0].vars).toEqual({ n: 4, names: 'a, b, c' });
     expect(eveningHints({ open: ['a'] })[0].text).toBe('Still to pack: {names}.');
   });
+  it('a ski tour gets the transceiver and the bulletin first, a bike tour gets neither', () => {
+    const keys = (o) => eveningHints(o).map((h) => h.key);
+    expect(keys({ ski: true })).toEqual(['lvs', 'bulletin', 'charge']);
+    expect(keys({ ski: true, wx: { min: 3 } })).toEqual(['lvs', 'bulletin', 'cold', 'charge']);
+    expect(keys({})).not.toContain('lvs');
+    expect(eveningHints({ ski: true }).find((h) => h.key === 'charge').text).toBe('Charge headlamp, phone and power bank tonight.');
+  });
 });

@@ -8,7 +8,8 @@
   import { t, nameOf } from '../i18n.svelte.js';
   import { serviceDue, checkState } from '../care.js';
   import { eveningHints } from './morgen.js';
-  import { CloudSun, Package, Wrench, Lightbulb, BatteryCharging } from '@lucide/svelte';
+  import { CloudSun, Package, Wrench, Lightbulb, BatteryCharging, ShieldAlert } from '@lucide/svelte';
+  import { isSki } from '../ski.js';
 
   let { trip } = $props();
   const itemsQ = liveQuery(() => db.items.toArray());
@@ -20,8 +21,8 @@
     if (!b) return [];
     return [...serviceDue(b).map((s) => s.name), ...checkState(b).rows.filter((r) => r.due).map((r) => r.name)];
   });
-  const hints = $derived(eveningHints({ wx: trip?.wx ?? null, open, due }));
-  const ICON = { weather: CloudSun, pack: Package, bike: Wrench, learning: Lightbulb, rest: BatteryCharging };
+  const hints = $derived(eveningHints({ wx: trip?.wx ?? null, open, due, ski: isSki(trip) }));
+  const ICON = { weather: CloudSun, pack: Package, bike: Wrench, learning: Lightbulb, rest: BatteryCharging, safety: ShieldAlert };
 </script>
 
 <div class="morgen" data-morgen>
