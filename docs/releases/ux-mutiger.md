@@ -1,6 +1,6 @@
 # Als Stapel packen, Gewicht am Velo
 
-PR #? · 19.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»)
+PR #2510 · 19.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»)
 
 ## Was ist neu
 - Am Packtag (Touren › eine Tour › Vorbereiten) der Knopf «Als Stapel packen»: die offenen Teile als Kartenstapel. Nach rechts wischen in die Tasche, nach links bleibt es zu Hause (der Rückblick fragt danach), nach oben in eine andere Tasche. Knöpfe und Pfeiltasten tun dasselbe, Rückgängig oben holt die letzte Karte zurück.
