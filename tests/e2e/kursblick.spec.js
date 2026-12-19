@@ -15,7 +15,8 @@ import { realReihe } from '../../src/lib/kurse/teuerung.js';
 import { ampel, lage, regelVorschlag, rueckblick } from '../../src/lib/kurse/signale.js';
 import { rechne, bewerteRechnung } from '../../src/lib/kurse/journal.js';
 import { vortag } from '../../src/lib/kurse/liste.js';
-import { woche, wochenZeilen, bewegt } from '../../src/lib/kurse/woche.js';
+import { woche, wochenZeilen, bewegt, gemeinsamesEnde } from '../../src/lib/kurse/woche.js';
+import { wochenKette } from '../../src/lib/kurse/wochensatz.js';
 import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS } from '../../src/lib/kurse/rechnen.js';
 
 const T = (en, vars) => {
@@ -1279,14 +1280,18 @@ test('Kursblick Wochenrückblick: die Woche in Zahlen für SMI, Welt-ETF, Gold, 
   for (const r of rows) await expect(karte.locator(`[data-woche-zeile="${r.id}"] [data-woche-pct]`)).toHaveText(fmt(woche(r.points).pct));
   expect(woche(GOLD).to[0]).toBe(GOLD[GOLD.length - 1][0]);
 
-  // a move of more than 5 % is named on top and marked in its row; the others are not
-  const gross = rows.filter((r) => bewegt(woche(r.points).pct));
+  // a move of more than 5 % is marked in its row and named in the sentence of the week at the top of Kursblick
+  // (Noah «1a 2a 3a 4a» 19.12.2026: the line on the card went into that sentence); the others are not marked
+  const gross = rows.filter((r) => bewegt(woche(r.points).pct)).sort((a, b) => Math.abs(woche(b.points).pct) - Math.abs(woche(a.points).pct));
+  await expect(karte.locator('[data-bewegt]')).toHaveCount(gross.length);
+  await expect(karte.locator('[data-woche-gross]')).toHaveCount(0);
+  const satz = page.locator('[data-wochensatz]');
+  await expect(satz).toBeVisible();
   if (gross.length) {
-    await expect(karte.locator('[data-woche-gross]')).toBeVisible();
-    await expect(karte.locator('[data-bewegt]')).toHaveCount(gross.length);
+    await expect(satz).toHaveAttribute('data-art', 'stark');
+    await expect(satz.locator('[data-wochensatz-markt]')).toContainText(T(gross[0].name));
   } else {
-    await expect(karte.locator('[data-woche-gross]')).toHaveCount(0);
-    await expect(karte.locator('[data-bewegt]')).toHaveCount(0);
+    await expect(satz).not.toHaveAttribute('data-art', 'stark');
   }
   await expect(karte.locator('[data-woche-spanne]')).toContainText('2026');
   await frame(page, '[data-wochenblick]');
@@ -1357,5 +1362,45 @@ test('Kursblick Ideen: Branchen mit Schnitt, eine Firma merken (Rückgängig), i
   // the old address of the markets and every other tab are untouched; the tab is lit on its page
   await page.goto('./#/kurse/ideen');
   await expect(reiter.getByRole('button', { name: T('Ideas|kurs'), exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Wochensatz: ein ruhiger Satz der Woche oben, der eigene Satz, fruehere Wochen, auch am kleinen Handy', async ({ page, context }) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  const satz = page.locator('[data-wochensatz]');
+  await expect(satz).toBeVisible();
+  // it is the first thing under the tabs, before the list
+  const vorListe = await page.evaluate(() => {
+    const a = document.querySelector('[data-wochensatz]');
+    const b = document.querySelector('[data-kurse] .card, [data-kurse] section:not([data-wochensatz])');
+    return !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(vorListe).toBe(true);
+
+  // the same sentence as the rules give for the invented series, for the week to Friday 20 Nov 2026
+  const punkte = { smi: FIXTURE.smi.points, usdchf: FIXTURE.usdchf.points, gold: GOLD, 'y:SWDA.SW': titelAnswer('y:SWDA.SW').points, 'y:SI=F': titelAnswer('y:SI=F').points, 'y:PL=F': titelAnswer('y:PL=F').points, 'y:PA=F': titelAnswer('y:PA=F').points };
+  const ende = gemeinsamesEnde(punkte);
+  expect(ende).toBe('2026-11-20');
+  const kette = wochenKette(punkte, ende, 8);
+  await expect(satz).toHaveAttribute('data-art', kette[0].art);
+  if (kette[0].name) await expect(satz.locator('[data-wochensatz-markt]')).toContainText(T(kette[0].name));
+  await expect(satz).toContainText(T('The week to Friday, {day}', { day: '' }).trim());
+  // the person's sentence: gold against the reference day (1 Nov 2026 unless changed), worked out on the device
+  await expect(satz.locator('[data-wochensatz-du="referenz"]')).toBeVisible();
+
+  // «Earlier weeks» opens eight weeks, newest first, each with its own sentence; no two weeks in a row name the same run or year high
+  await satz.locator('[data-wochensatz-frueher] summary').click();
+  const zeilen = satz.locator('[data-woche-ende]');
+  await expect(zeilen).toHaveCount(8);
+  await expect(zeilen.first()).toHaveAttribute('data-woche-ende', '2026-11-13');
+  await expect(zeilen.last()).toHaveAttribute('data-woche-ende', '2026-09-25');
+
+  // nothing runs off the side on a small phone
+  const size = page.viewportSize();
+  for (const w of [320, 390]) {
+    await page.setViewportSize({ width: w, height: size.height });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
   expect(errors).toEqual([]);
 });
