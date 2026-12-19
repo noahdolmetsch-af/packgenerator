@@ -69,10 +69,14 @@ export async function lockPassword(db) {
   return rec?.on && rec.password ? rec.password : null;
 }
 
-/** The text of a backup file: locked when the switch is on. */
+/**
+ * The text of a backup file: locked when the switch is on.
+ * Compact on purpose (Noah «1a» 19.12.2026, `docs/decisions/backup-kompakt.md`): with indents the file was 147 MB for
+ * 44 MB of data, and a string that big made phones run out of memory. Old indented files stay readable (it is the same JSON).
+ */
 export async function backupText(db, data) {
   const pw = await lockPassword(db);
-  return JSON.stringify(pw ? await lockBackup(data, pw) : data, null, 2);
+  return JSON.stringify(pw ? await lockBackup(data, pw) : data);
 }
 
 export const setLock = (db, password) => db.table('meta').put({ key: LOCK_KEY, on: true, password });
