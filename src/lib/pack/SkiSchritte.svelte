@@ -27,11 +27,11 @@
         <li>
           <a class="sks-r" href={r.href} data-ski-step={r.key} data-state={r.state}>
             <span class="sks-i" aria-hidden="true">
-              {#if r.state === 'done'}<Check size={18} strokeWidth={2.5} />{:else if r.state === 'later'}<Clock3 size={18} />{:else if r.state === 'part'}<CircleDot size={18} />{:else}<Circle size={18} />{/if}
+              {#if r.state === 'done'}<Check size={20} strokeWidth={2.5} />{:else if r.state === 'later'}<Clock3 size={20} />{:else if r.state === 'part'}<CircleDot size={20} />{:else}<Circle size={20} />{/if}
             </span>
             <span class="sks-t"><b><span class="num">{i + 1}</span>{' '}{w.title}</b>{#if w.line}<small>{w.line}</small>{/if}</span>
             <span class="sr">{r.state === 'done' ? t('done') : r.state === 'later' ? t('later|step') : t('open|step')}</span>
-            <ChevronRight size={18} aria-hidden="true" />
+            <ChevronRight size={16} aria-hidden="true" />
           </a>
         </li>
       {/each}
