@@ -9,10 +9,10 @@ const phone = (info) => info.project.name === 'phone';
 const tap = (loc, info) => (phone(info) ? loc.tap() : loc.click());
 const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-async function open(page, context, info, startOffset) {
+async function open(page, context, info, startOffset, extra = {}) {
   const d = homeFixture();
   const id = 'test_data_gtp_Haus-Tour';
-  d.tables.trips = [trip('Haus-Tour', day(startOffset), { days: 2, wx: { min: 2, max: 9, rain: 'rain' } }), ...d.tables.trips.filter((x) => !/TEST-Runde/.test(x.title))];
+  d.tables.trips = [trip('Haus-Tour', day(startOffset), { days: 2, wx: { min: 2, max: 9, rain: 'rain' }, ...extra }), ...d.tables.trips.filter((x) => !/TEST-Runde/.test(x.title))];
   await context.addInitScript((x) => localStorage.setItem('pack.currentTrip', x), id);
   await openHome(page, context, info, { data: d });
 }
@@ -64,4 +64,13 @@ test('Ready for tomorrow: on the evening before, hints from weather and charging
   await expect(m.locator('[data-hint="charge"]')).toBeVisible();
   // KI entfernen, Schritt 3: no AI button any more
   await expect(m.locator('[data-morgen-ask]')).toHaveCount(0);
+});
+
+test('Ready for tomorrow: a ski tour gets the transceiver and the bulletin first (Skitour-Klicktest B12)', async ({ page, context }, info) => {
+  await open(page, context, info, 1, { domain: 'ski', bikeId: undefined, bike: undefined });
+  await page.goto('./#/pack');
+  const m = page.locator('[data-bereit]').first().locator('[data-morgen]');
+  await expect(m.locator('[data-hint="lvs"]')).toContainText(T('Check the batteries of your avalanche transceiver (LVS) tonight.'));
+  await expect(m.locator('[data-hint="bulletin"]')).toContainText(T('Read the avalanche bulletin tonight: it comes out at 17:00.'));
+  await expect(m.locator('[data-hint="charge"]')).toContainText(T('Charge headlamp, phone and power bank tonight.'));
 });

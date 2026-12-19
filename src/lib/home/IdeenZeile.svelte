@@ -110,7 +110,7 @@
     if (x.kind === 'content') {
       return {
         title: t('Tour suggestions'),
-        text: t('Mountain bike tours from the SchweizMobil network, to your filters.'),
+        text: t('Mountain bike and ski tours to choose from, to your filters.'),
         why: x.dreams > 0 ? tn(x.dreams, 'You keep {n} dream but never opened the tour suggestions.', 'You keep {n} dreams but never opened the tour suggestions.') : t('You never opened the tour suggestions.'),
         href: TOUR_HREF,
         label: t('Look at it'),
