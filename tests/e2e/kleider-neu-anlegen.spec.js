@@ -1,6 +1,6 @@
 // Bereich: Kleider
 // «Neue Kleider direkt anlegen» (Noah 18.12.2026), German UI, phone and desktop: the wardrobe has its own button
-// «Kleidung» in the head, beside «Was ziehe ich an?»; it opens the window for a new piece right on the page, already
+// «Neues Teil» in the head, beside «Was ziehe ich an?»; it opens the window for a new piece right on the page, already
 // set to the switch (cycling) and to the layer and the body zone chosen at the figure. A piece saved without a layer
 // waits under «Noch einordnen». Fictional data only (fixture.json + test_data_gtp_ clothes made here); every outside
 // request is blocked. KLEIDER_NEU_SHOTS=<folder> saves the pictures for the pull request.
@@ -69,8 +69,7 @@ test('Kleider: new piece from the head button, saved under To sort, found again'
   const errors = await start(page, context, info);
   const add = page.locator('[data-wardrobe-add]');
   await expect(add).toBeVisible();
-  await expect(add).toContainText(T('Clothing|add'));
-  await expect(add).toHaveAttribute('aria-label', T('Add clothing'));
+  await expect(add).toContainText(T('Add item'));
   await shot(page, info, '1-kopf');
 
   // the window opens on the page itself (no jump to Material) with a clothing category already set

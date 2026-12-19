@@ -253,8 +253,6 @@ export default {
   '{n} piece hidden: it does not fit this trip, another one in its place does.': '{n} Teil ausgeblendet: Es passt nicht zu dieser Tour, ein anderes am selben Platz schon.',
   '{n} pieces hidden: they do not fit this trip, others in their place do.': '{n} Teile ausgeblendet: Sie passen nicht zu dieser Tour, andere am selben Platz schon.',
   // «Neue Kleider direkt anlegen» (Noah 18.12.2026)
-  'Add clothing': 'Kleidung hinzufügen',
-  'Clothing|add': 'Kleidung',
   '"{name}" saved in the wardrobe.': '«{name}» ist im Kleiderschrank gespeichert.',
   '"{name}" saved. It waits under «To sort» for its layer and zone.': '«{name}» ist gespeichert. Es wartet unter «Noch einordnen» auf Schicht und Zone.',
 };

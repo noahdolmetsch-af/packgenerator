@@ -403,12 +403,12 @@
         <p class="offset"><Thermometer size={16} aria-hidden="true" /><span class="num">{t(offLine.text, { n: offLine.n })}</span><button type="button" class="linkbtn" onclick={resetOff}>{t('Reset|offset')}</button></p>
       {/if}
     </div>
-    <!-- v0.47.0: the one main action of the page; «Neue Kleider direkt anlegen» (Noah 18.12.2026): «Clothing» beside it, on a phone in the same row -->
+    <!-- v0.47.0: the one main action of the page; «Neue Kleider direkt anlegen» (Noah 18.12.2026): «Add item» beside it, on a phone in the same row -->
     <ActionRow class="hacts" data-wardrobe-actions>
       {#if suggestion.state !== 'none'}
       <button type="button" class="btn hi wear-btn" aria-controls="w-today" onclick={showToday}><Sparkles size={20} aria-hidden="true" />{suggestion.win?.tomorrow ? t('What do I wear tomorrow?') : t('What do I wear today?')}{#if suggestion.state === 'ok'}<span class="num"> · {suggestion.outfit.c}°</span>{/if}</button>
       {/if}
-      <button type="button" class="btn add-btn" onclick={startAdd} aria-label={t('Add clothing')} data-wardrobe-add><Plus size={20} aria-hidden="true" />{t('Clothing|add')}</button>
+      <button type="button" class="btn add-btn" onclick={startAdd} data-wardrobe-add><Plus size={20} aria-hidden="true" />{t('Add item')}</button>
     </ActionRow>
   </header>
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card, the tip of the day, at the end the example «Was trage ich bei wie viel Grad?».
@@ -635,7 +635,7 @@
 
       {#if $itemsQ && !w.n}
         <!-- v0.127.0 A-U2: the one empty building block -->
-        <div class="nowear"><Empty icon={Layers} title={t('No clothing yet')} text={t('No clothing here yet. Clothing is every item of the categories On-bike clothing, Rain & cold, Off-bike clothing and Shoes, and every item with a layer or a body zone.')} action={{ label: t('Add clothing'), onclick: startAdd }} /></div>
+        <div class="nowear"><Empty icon={Layers} title={t('No clothing yet')} text={t('No clothing here yet. Clothing is every item of the categories On-bike clothing, Rain & cold, Off-bike clothing and Shoes, and every item with a layer or a body zone.')} action={{ label: t('Add item'), onclick: startAdd }} /></div>
       {/if}
 
       <TopButton />
