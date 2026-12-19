@@ -12,6 +12,7 @@ import { slotFor, alwaysEntries, freshReady } from './trips.js';
 import { placeBySetup } from './setups.js';
 import { allSets, qtyOf } from './sets.js';
 import { isInventory, itemWeight, sumKnown } from './gear.js';
+import { sportOf } from './sports.js';
 import { DOMAIN, BIKEPACKING, inDomain, packsFor, packSlot, READY_BY_DOMAIN, domainEntries } from './domains.js';
 import { STANDARD, inStandard, isWorn, blockOrder } from './blocks2026.js';
 import { hasTent } from './context.js';
@@ -42,6 +43,7 @@ export function templateFrom(trip, { id, name, now = new Date().toISOString() })
     name: name.trim(),
     // v0.39.0 (AP28): the area of the trip (a trip without a bike makes a template without a bike).
     domain: trip.domain && DOMAIN[trip.domain] ? trip.domain : BIKEPACKING,
+    sport: sportOf(trip), // Noah 19.12.2026: the sport goes along (Fahrrad, Gravel …), null for an older trip
     setup: { ...(trip.setup ?? {}) },
     entries: (trip.entries ?? []).map(({ itemId, slot, qty }) => ({ itemId, slot, qty: qty || 1 })),
     ready: (trip.ready ?? []).filter((r) => !r.itemId).map(({ id: rid, label }) => ({ id: rid, label })),
@@ -386,7 +388,7 @@ export function templateUse(tpl, trips, today) {
  * `tests/bestetemplate.test.js` can check it.
  * list: the templates of the chosen area; now: { bikeId, days, overnight }; trips and today: for the use (`templateUse`).
  */
-export function bestTemplate(list, { bikeId = null, days = 1, overnight = null } = {}, trips = [], today = '') {
+export function bestTemplate(list, { bikeId = null, days = 1, overnight = null, sport = null } = {}, trips = [], today = '') {
   const night = (o) => (o && o !== 'none' ? o : null);
   const want = Math.max(1, Number(days) || 1);
   let best = null;
@@ -395,7 +397,7 @@ export function bestTemplate(list, { bikeId = null, days = 1, overnight = null }
     const had = Math.max(1, Number(tpl.days) || 1);
     if (!(had === want || (had >= 3 && want >= 3))) continue;
     const use = templateUse(tpl, trips, today);
-    const score = (night(tpl.overnight) === night(overnight) ? 2 : 0) + (bikeId && tpl.bikeId === bikeId ? 2 : 0) + Math.min(use.n, 3) * 0.5;
+    const score = (night(tpl.overnight) === night(overnight) ? 2 : 0) + (bikeId && tpl.bikeId === bikeId ? 2 : 0) + (sport && tpl.sport === sport ? 3 : 0) + Math.min(use.n, 3) * 0.5;
     const key = [score, use.last ?? '', tpl.updatedAt ?? tpl.createdAt ?? ''];
     if (!best || key[0] > best.key[0] || (key[0] === best.key[0] && (key[1] > best.key[1] || (key[1] === best.key[1] && key[2] > best.key[2])))) best = { tpl, key };
   }
@@ -422,9 +424,9 @@ export function templateAreas(list) {
 }
 
 /** A new empty linked template (Noah 1a; 4a: Standard is always ticked). */
-export function blankTemplate({ id, name = '', domain = BIKEPACKING, now = new Date().toISOString() }) {
+export function blankTemplate({ id, name = '', domain = BIKEPACKING, sport = null, now = new Date().toISOString() }) {
   return {
-    id, name: name.trim(), domain, blocks: [STANDARD], without: {}, extras: [], slots: {}, qty: {},
+    id, name: name.trim(), domain, sport, blocks: [STANDARD], without: {}, extras: [], slots: {}, qty: {},
     bikeId: null, setup: {}, entries: [], ready: [], ride: null, hours: null, sets: {}, purpose: {},
     days: 1, overnight: null, cook: false, archivedAt: null, keptAt: null, createdAt: now, updatedAt: now,
   };
