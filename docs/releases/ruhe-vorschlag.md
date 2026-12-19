@@ -1,6 +1,6 @@
 # Heute merkt, wann Ruhe guttut
 
-PR #… · 19.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), Schritt 1 von 2
+PR #2508 · 19.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), Schritt 1 von 2
 
 ## Was ist neu
 - An einem Tag mit deutlichem Anlass (kurze Nacht, tiefe HFV, hoher Ruhepuls, tiefer Akku, aktive Woche, am Abend vor einer Tour) nennt die Karte «Für heute» genau eine Übung: «Heute: 3 Minuten Ruhe», «Jetzt starten · 3 min», «Andere Übung».
