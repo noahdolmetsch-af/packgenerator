@@ -3,9 +3,9 @@ export default {
   title: 'The app starts and opens pages faster',
   lead: 'Heute, Trips, the review, the passes and «What the app can do» used to read more than they showed. Now they read what they need once, and the copy before an update no longer stops the phone.',
   points: [
-    { text: 'The first start after an update is much calmer on the phone', go: { href: '#/' } },
-    { text: 'What the app can do opens at once, the older updates load when you open them', go: { href: '#/features' } },
-    { text: 'Trips, the review and the passes open with a shorter stop', go: { href: '#/trips' } },
+    { text: 'The first start after an update is much calmer on the phone', go: { href: '#/', where: 'Open the app after an update: Today appears and you can scroll and tap right away, no long stop in the first seconds.' } },
+    { text: 'What the app can do opens at once, the older updates load when you open them', go: { href: '#/features', where: 'Open the app after an update: Today appears and you can scroll and tap right away, no long stop in the first seconds.' } },
+    { text: 'Trips, the review and the passes open with a shorter stop', go: { href: '#/trips', where: 'Open the app after an update: Today appears and you can scroll and tap right away, no long stop in the first seconds.' } },
   ],
   small: [
     { box: 'faster', text: 'Heute reads each big table once for everything on the page' },

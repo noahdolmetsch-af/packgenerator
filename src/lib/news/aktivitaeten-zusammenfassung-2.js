@@ -2,7 +2,7 @@
 export default {
   title: 'More pages open faster',
   lead: 'Analyse, Training, Sportjahr, the tours and the races now read the short version of your rides too, so they open without a stutter.',
-  points: [{ text: 'Auswerten › Analyse, Training and Sportjahr open faster, the app no longer freezes for a moment on the way in', go: { href: '#/auswerten/analyse' } }],
+  points: [{ text: 'Auswerten › Analyse, Training and Sportjahr open faster, the app no longer freezes for a moment on the way in', go: { href: '#/auswerten/analyse', where: 'Open «Auswerten › Analyse», then «Training» and «Sportjahr»: each page stands within a moment.' } }],
   small: [{ box: 'new', text: 'The curves of a ride are untouched and still open on its own page' }],
   test: ['Open «Auswerten › Analyse», then «Training» and «Sportjahr»: each page stands within a moment.', 'Open one of your rides in Training: the heart rate, power and height curves are there as before.', 'Open «Touren» and one race: the lists and the numbers stand as before.'],
   since: [],

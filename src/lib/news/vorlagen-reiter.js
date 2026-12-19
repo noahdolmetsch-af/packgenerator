@@ -3,8 +3,8 @@ export default {
   title: 'The tab «Templates»',
   lead: 'In Bikes and gear the tab «Take along» is called «Templates» now and opens on your templates, with the chips Templates, Blocks and Bags.',
   points: [
-    { text: 'Bikes and gear › «Templates»: your templates first, then the building blocks', go: null },
-    { text: 'The chip «Bags» leads to «My setup», the bag setups of your bikes', go: null },
+    { text: 'Bikes and gear › «Templates»: your templates first, then the building blocks', go: { href: '#/pack/templates?von=mitnehmen', where: 'Open Bikes and gear: the fourth tab is «Templates» and opens your templates.' } },
+    { text: 'The chip «Bags» leads to «My setup», the bag setups of your bikes', go: { href: '#/pack/templates?von=mitnehmen', where: 'Tap the chip «Blocks»: the page of the building blocks opens and the tab stays lit; the chip «Bags» opens «My setup».' } },
   ],
   test: [
     'Open Bikes and gear: the fourth tab is «Templates» and opens your templates.',

@@ -5,7 +5,7 @@ export default {
   points: [
     {
       text: 'A wrong or old link shows «Page not found» and «To Today»',
-      go: null,
+      go: { href: '#/' },
     },
   ],
   small: [{ box: 'new', text: 'Two old links («Agenda» in the news, the bike check in the recovery step) now lead to the right page' }],

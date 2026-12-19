@@ -2,7 +2,7 @@
 export default {
   title: 'Faster start, faster saving',
   lead: 'The app no longer copies all your rides again and again, so it starts and saves faster.',
-  points: [{ text: 'Saving a trip, a setting or a ride no longer freezes the page for seconds', go: null }],
+  points: [{ text: 'Saving a trip, a setting or a ride no longer freezes the page for seconds', go: { href: '#/trips' } }],
   small: [{ box: 'new', text: 'Analysis, Trips and Plan open faster with many rides' }],
   test: ['Open Analysis, then Trips: the pages show up without a long wait.', 'Change a trip and save it: the page stays usable.'],
   since: [],

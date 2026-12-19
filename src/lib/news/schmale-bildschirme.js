@@ -3,11 +3,11 @@ export default {
   title: 'Small screens fit better',
   lead: 'Four pages no longer push the page wider or cut a button text on a small phone.',
   points: [
-    { text: 'The race to-do rows (Papierkram, Material) put their buttons on a second line, and the words stay whole', go: null },
-    { text: 'On the packing day the main button says «Fertig gepackt» in full', go: null },
-    { text: 'The list «+ Wert» in Analyse and the time-zone rows keep to the screen width', go: null },
+    { text: 'The race to-do rows (Papierkram, Material) put their buttons on a second line, and the words stay whole', go: { href: '#/race' } },
+    { text: 'On the packing day the main button says «Fertig gepackt» in full', go: { href: '#/race' } },
+    { text: 'The list «+ Wert» in Analyse and the time-zone rows keep to the screen width', go: { href: '#/race' } },
   ],
-  small: [{ box: 'new', text: 'The «Alle»-Chips of Analyse stay on the page at 320 px', go: null }],
+  small: [{ box: 'new', text: 'The «Alle»-Chips of Analyse stay on the page at 320 px', go: { href: '#/race' } }],
   test: [
     'Open a race › Vorbereiten, scroll to «Papierkram»: each row shows the name in full, the buttons sit on a line below.',
     'Open a trip › Packen (Tag), look at the main button at the bottom: «Fertig gepackt» is readable in full.',

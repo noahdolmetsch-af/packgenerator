@@ -2,7 +2,7 @@
 export default {
   title: 'A calmer wishlist',
   lead: 'The wishlist is called wishlist everywhere, and every wish has one row of buttons.',
-  points: [{ text: 'On the wishlist each wish has «Bought» and «…»; «Wait 30 days» is the first entry in the «…», the thumb button says «+ Wish»', go: null }],
+  points: [{ text: 'On the wishlist each wish has «Bought» and «…»; «Wait 30 days» is the first entry in the «…», the thumb button says «+ Wish»', go: { href: '#/gear' } }],
   test: ['Open Gear › Wishlist on a phone: each wish has one row with «Bought» and «…».', 'Tap «…» on a wish, then «Wait 30 days»: the card says until when; «Undo» takes it back.'],
   de: {
     'A calmer wishlist': 'Eine ruhigere Wunschliste',

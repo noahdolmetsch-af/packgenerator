@@ -3,8 +3,8 @@ export default {
   title: 'Packing list first',
   lead: 'On the page of a tour the packing list now comes right after the head. The cards for the weather, the effort and the tip follow under it.',
   points: [
-    { text: 'One row of chips (tasks, route, weather) and «All n» for every jump mark of the page; one line for the weather and the onion', go: null },
-    { text: 'The weather card, the guess for the effort and the tip stand under the list; on a phone the weight and the bike with its bags come before the route', go: null },
+    { text: 'One row of chips (tasks, route, weather) and «All n» for every jump mark of the page; one line for the weather and the onion', go: { href: '#/pack' } },
+    { text: 'The weather card, the guess for the effort and the tip stand under the list; on a phone the weight and the bike with its bags come before the route', go: { href: '#/pack' } },
   ],
   test: ['Open the packing list of a tour on a phone: the title, one row of chips and the line with the weather come first, then «Ready to go?» and «Packing list».', 'Tap «All n»: the window lists every part of the page; a tap on «Packing list» or «Weather» goes there.', 'Tap the line with the weather: the card with the conditions and the onion opens below the list.'],
   de: {

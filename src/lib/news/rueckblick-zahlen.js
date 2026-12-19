@@ -3,8 +3,8 @@ export default {
   title: 'Debrief with numbers',
   lead: 'The saved debrief says in grams what you carried for nothing and how much of the food you ate.',
   points: [
-    { text: 'The line «Luggage and bike» names the weight of what was not used: «2 items not used, 205 g carried for nothing»', go: null },
-    { text: 'The line «On the way» says «Food: 5 of 8 items eaten» when you booked what was used', go: null },
+    { text: 'The line «Luggage and bike» names the weight of what was not used: «2 items not used, 205 g carried for nothing»', go: { href: '#/debrief' } },
+    { text: 'The line «On the way» says «Food: 5 of 8 items eaten» when you booked what was used', go: { href: '#/debrief' } },
   ],
   small: [],
   test: ['Open a saved debrief of a tour on which you marked things as not used.', 'The line of «Luggage and bike» now names the grams. After «Book what was used» the line of «On the way» names the food eaten.'],

@@ -3,7 +3,7 @@ export default {
   title: 'Long lists show the rest on a tap',
   lead: 'Recipes, past trips and the history no longer run for ten screens: the newest come first, a button shows the rest. A few long names now wrap instead of ending in dots.',
   points: [
-    { text: 'Recipes (Kochen), past trips and the history show the first rows and «Show … more»', go: { href: '#/me/alltag/kochen' } },
+    { text: 'Recipes (Kochen), past trips and the history show the first rows and «Show … more»', go: { href: '#/me/alltag/kochen', where: 'Open Free time › Kochen: below «All recipes» stand ten recipes and «Show … more»; a tap shows the rest.' } },
     { text: 'Long names in the weekly highlights and in a few charts wrap to a second line', go: null },
   ],
   small: [],

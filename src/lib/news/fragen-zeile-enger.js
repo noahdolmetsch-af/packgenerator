@@ -3,7 +3,7 @@ export default {
   title: 'The question line sits closer',
   lead: 'The line «More questions» under the question of the moment takes less room, so the first screen of Today keeps «Tick off today» on a phone.',
   points: [
-    { text: 'The line «More questions» sits closer under the question; the tap area stays as big as before', go: null },
+    { text: 'The line «More questions» sits closer under the question; the tap area stays as big as before', go: { href: '#/' } },
   ],
   small: [],
   test: [

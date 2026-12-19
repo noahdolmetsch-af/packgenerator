@@ -2,7 +2,7 @@
 export default {
   title: 'Smoother scrolling',
   lead: 'Scrolling is lighter: the small pins wait until the page stands still.',
-  points: [{ text: 'The pins on cards appear a moment after you stop scrolling', go: null }],
+  points: [{ text: 'The pins on cards appear a moment after you stop scrolling', go: { href: '#/' } }],
   small: [],
   test: ['Scroll Today up and down with a finger.', 'Stop: the small pins appear on the cards after a moment.'],
   since: [],

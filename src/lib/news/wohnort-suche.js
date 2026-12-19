@@ -4,7 +4,7 @@ export default {
   lead: 'The search shows your trips, notes and bikes before the pages and functions. The home place has one word everywhere.',
   points: [
     { text: 'In the search your own trips, notes, bikes and rides stand above the pages and functions; a note that names the word in its first three words counts as a real hit', go: null },
-    { text: 'One word for the place you live: «Home place» everywhere; the search finds it and opens its window under Me', go: { href: '#/me?wohnort' } },
+    { text: 'One word for the place you live: «Home place» everywhere; the search finds it and opens its window under Me', go: { href: '#/me?wohnort', where: 'Open the search and type the name of one of your trips: the trip stands first, the pages and functions come after it.' } },
     { text: 'Today without a home place: one line to set it, the second link to the weather page is gone (the date line leads there)', go: null },
   ],
   test: [

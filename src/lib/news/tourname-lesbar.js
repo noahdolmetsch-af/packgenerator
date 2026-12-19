@@ -2,7 +2,7 @@
 export default {
   title: 'Readable trip names',
   lead: 'A quick start is called «Ride Wed 28 Oct», not «202610281545».',
-  points: [{ text: 'Trips: a quick-start trip has the weekday and the day as its name', href: '#/trips', go: null }],
+  points: [{ text: 'Trips: a quick-start trip has the weekday and the day as its name', href: '#/trips', go: { href: '#/trips' } }],
   test: ['On Today tap «Quick start»: the new trip is called «Ride» with the weekday and the day.', 'Tap «Quick start» again on the same day: the second one gets « (2)».'],
   de: {
     'Readable trip names': 'Lesbare Tour-Namen',

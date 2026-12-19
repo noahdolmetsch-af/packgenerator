@@ -231,7 +231,7 @@
             {#snippet extra()}
               <Warum id={newest.id} />
               <div class="ich-acts wn-topacts">
-                <a class="btn k hi" href={hrefOf(tryRow?.g) ?? NEWS_HREF} onclick={tryIt} data-news-try>{t('Try it')}<ChevronRight size={16} aria-hidden="true" /></a>
+                {#if tryRow}<a class="btn k hi" href={hrefOf(tryRow.g) ?? NEWS_HREF} onclick={tryIt} data-news-try>{t('Try it')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
                 {#if newest.test?.length}<button type="button" class="btn k" onclick={showTest}>{t('How to test it')}</button>{/if}
               </div>
             {/snippet}

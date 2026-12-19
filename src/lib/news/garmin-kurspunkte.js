@@ -2,7 +2,7 @@
 export default {
   title: 'Course points for the Garmin',
   lead: 'The route with its shops, water and beds as a FIT course: the Edge announces them on the way.',
-  points: [{ text: 'Next to «GPX with n stops» there is a new button «FIT course with n points» (route card, Supplies, race map); the Edge 850 and 1040 say «Water in 12 km» on the way, even when the phone is off', go: null }],
+  points: [{ text: 'Next to «GPX with n stops» there is a new button «FIT course with n points» (route card, Supplies, race map); the Edge 850 and 1040 say «Water in 12 km» on the way, even when the phone is off', go: { href: '#/trips/fuel' } }],
   test: ['Open Supplies for a tour with a route and load the places from OpenStreetMap.', 'Under the stops tap «FIT course with n points»: a .fit file is saved.', 'Copy it into the folder «NewFiles» of the Edge and open it as a course: the places are announced on the way.'],
   since: [],
   de: {

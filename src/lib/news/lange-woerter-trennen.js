@@ -2,7 +2,7 @@
 export default {
   title: 'Long words break at a syllable',
   lead: 'In narrow cards a long name no longer breaks in the middle of a letter.',
-  points: [{ text: 'Neu window, Kleiderschrank layers and the bike shop row in Velopflege show whole words or a clean syllable break', go: null }],
+  points: [{ text: 'Neu window, Kleiderschrank layers and the bike shop row in Velopflege show whole words or a clean syllable break', go: { href: '#/bikes?tab=care' } }],
   small: [],
   test: ['Open «New» on the computer: «Überraschungsrunde» shows whole or with a hyphen at a syllable.', 'Velopflege on a small phone: the row «Bike shop & 2026» keeps its words whole and its numbers wrap to the next line.'],
   since: [],

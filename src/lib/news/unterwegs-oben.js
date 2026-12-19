@@ -3,8 +3,8 @@ export default {
   title: 'On the way: «Now» comes first',
   lead: 'On the way shows «Now» (weather, wear, eat, drink, light) right under the step bar; the rest moved below.',
   points: [
-    { text: '«Now» stands right under the days; «Ready for today?» is one line («More ›» opens the signs and the listening tip) and the base check follows below it', go: null },
-    { text: 'The tiles «Wear» and «Eat» name three things and «all 6 ›»; the state reads «On the way · Day 2 of 3»', go: null },
+    { text: '«Now» stands right under the days; «Ready for today?» is one line («More ›» opens the signs and the listening tip) and the base check follows below it', go: { href: '#/ride' } },
+    { text: 'The tiles «Wear» and «Eat» name three things and «all 6 ›»; the state reads «On the way · Day 2 of 3»', go: { href: '#/ride' } },
   ],
   test: ['Open On the way on a tour that runs: under the step bar come the days and «Now» with the weather, wear, eat, drink and light.', 'Tap «More ›» on the line «Ready for today?»: the signs and your listening tip open. Tap «all 5 ›» in the tile «Eat»: the whole list shows.'],
   de: {
