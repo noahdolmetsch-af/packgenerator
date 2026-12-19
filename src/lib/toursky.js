@@ -49,7 +49,8 @@ export function lightTip(trip, items, place) {
   if (!ridesIntoDark(trip, place)) return null;
   const sun = place && trip?.startDate ? sunTimes(trip.startDate, place.lat, place.lon) : null;
   const set = sun ? new Date(sun.set + offsetFor(trip.startDate) * 6e4).toISOString().slice(11, 16) : null;
-  return { set, want: wants(['lamp', 'vest', 'nightglasses'], trip, items), load: darkLoad(trip, place) };
+  // Klicktest A2: on a ski tour only the head torch matters (no vest, no night glasses for riding)
+  return { set, want: wants(domainOf(trip) === 'ski' ? ['lamp'] : ['lamp', 'vest', 'nightglasses'], trip, items), load: darkLoad(trip, place) };
 }
 
 /** Sonne: { uv, want } from UV 6 (on a ski tour from 3, with the glacier glasses), else null. */

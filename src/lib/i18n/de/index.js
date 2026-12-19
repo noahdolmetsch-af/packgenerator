@@ -405,6 +405,7 @@ import impeccable2Rueckblick from './impeccable2-rueckblick.js';
 import impeccable2Ich from './impeccable2-ich.js';
 // Impeccable runde 2 (18.10.2026), Gruppe 2: Material, Einkauf, Bausteine, Kleider, Favoriten, Import prüfen
 import impeccable2Material from './impeccable2-material.js';
+import materialReparatur from './material-reparatur.js';
 // Impeccable (18.10.2026): Aktiv › Heute and the timer
 import impeccableAktiv from './impeccable-aktiv.js';
 // Impeccable runde 2 (18.10.2026): Aktiv › Heute, the head line
@@ -989,6 +990,7 @@ const ORDERED = [
   impeccable2Rueckblick,
   impeccable2Ich,
   impeccable2Material,
+  materialReparatur,
   impeccableAktiv,
   impeccable2Aktivheute,
   impeccable2Aktiv,

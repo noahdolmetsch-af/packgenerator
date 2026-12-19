@@ -9,12 +9,12 @@
   import { backClose } from '../ui/backclose.js';
   import { db } from '../db.js';
   import { addTodo, removeTodo } from '../merkendb.js';
-  import { listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindPatch, remindDay, REMINDS, SOURCE_DONE } from './planung-lib.js';
+  import { listOf, addToList, changeInList, removeFromList, bottlesOf, lightsOf, lightPatch, notePatch, remindPatch, remindDay, tickPatch, REMINDS, SOURCE_DONE } from './planung-lib.js';
   import { lackedPast, excessPast, lackedByPoint } from './lacked-lib.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { ctx, point, onclose } = $props();
+  let { ctx, point, onclose, onmarkdone } = $props();
   let dialog;
   $effect(() => {
     dialog.showModal();
@@ -48,6 +48,14 @@
     text = '';
     litres = '';
   }
+
+  // «Erledigt» (Noah «1-5a» 18.12.2026): the main button ticks the point off and closes; before, «Done» only closed the window and the point
+  // stayed open, though the window had just said when it is done. The page does the tick and offers Undo (onmarkdone).
+  async function markDone() {
+    await onmarkdone?.(key);
+    dialog.close();
+  }
+  const takeBack = () => upd((cur) => tickPatch(cur, key, false));
 
   let ownDay = $state('');
   /** Set or take back the reminder: a to-do with the day in «Merken» (src tells where it came from). */
@@ -191,7 +199,14 @@
 
   <div class="vd-foot pls-foot">
     {#if point.go}<a class="btn" href={point.href} data-planung-goto>{t('Open the place')}</a>{/if}
-    <button type="button" class="btn hi" onclick={() => dialog.close()}>{t('Done')}</button>
+    {#if point.ticked}
+      <button type="button" class="btn" onclick={takeBack} data-planung-untick>{t('Take the tick back|planung')}</button>
+      <button type="button" class="btn hi" onclick={() => dialog.close()} data-planung-close>{t('Close')}</button>
+    {:else if point.auto}
+      <button type="button" class="btn hi" onclick={() => dialog.close()} data-planung-close>{t('Close')}</button>
+    {:else}
+      <button type="button" class="btn hi" onclick={markDone} data-planung-markdone>{t('Mark as done|planung')}</button>
+    {/if}
   </div>
 </dialog>
 

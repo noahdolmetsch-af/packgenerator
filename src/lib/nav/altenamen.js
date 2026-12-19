@@ -10,6 +10,7 @@ export const ALTE_NAMEN = [
   { href: '#/auswerten/woche', alt: ['Woche', 'Wochenrückblick'], neu: 'Wochenblick' },
   { href: '#/bikes', alt: ['Velos'], neu: 'Meine Velos' },
   { href: '#/blocks', alt: ['Bausteine'], neu: 'Mitnehmen' },
+  { href: '#/pack/templates', alt: ['Set', 'Sets', 'Packset', 'Packsets'], neu: 'Vorlagen' }, // «Packvorlagen auffindbar» (Noah «1a» 18.12.2026): the tab «Sets» became «Mitnehmen» on 01.12.2026; the saved packing list is still looked for as a set
   { href: '#/flow/milestones', alt: ['Meilensteine'], neu: 'Erreicht' },
   { href: '#/me/agenda', alt: ['Termine und Aufgaben'], neu: 'Termine' },
   { href: '#/flow/ziele', alt: ['Ziele im Blick'], neu: 'Ziele' },

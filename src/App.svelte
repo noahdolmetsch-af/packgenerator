@@ -500,6 +500,7 @@
     Neuland: () => import('./pages/Neuland.svelte'), // «Neuland»
     Heatmap: () => import('./pages/Heatmap.svelte'), // «Heatmap» (20.10.2026)
     Spur: () => import('./pages/Spur.svelte'), // Paket S «Reise-Spur»
+    Dabei: () => import('./pages/Dabei.svelte'), // «Was war dabei» (Noah 18.12.2026 «1b»): one tour's items as photos
     Tour: () => import('./pages/Tour.svelte'), // «Tour» (Noah 19.10.2026 «1a»): one finished tour
     SpurLink: () => import('./pages/SpurLink.svelte'), // Paket S: the family's read link
     Gruppe: () => import('./pages/Gruppe.svelte'), // Gruppen-Live-Karte: a friend's view of the group ride
@@ -669,6 +670,9 @@
   {:else if page === 'spur'}
     <!-- Paket S «Reise-Spur»: a tour's map, days, read link and travel book; loaded only when opened (with its map) -->
     {#key param}<LazyPage load={PAGES.Spur} id={decodeURIComponent(param.split('?')[0])} />{/key}
+  {:else if page === 'dabei'}
+    <!-- «Was war dabei» (Noah 18.12.2026 «1b»): everything that was with you on one tour, #/dabei/<tripId> -->
+    {#key param}<LazyPage load={PAGES.Dabei} id={decodeURIComponent(param.split('?')[0])} />{/key}
   {:else if page === 'tour'}
     <!-- «Tour» (Noah 19.10.2026 «1a»): the page of one finished tour, #/tour/<a:…|g:…|t:…> -->
     {#key param}<LazyPage load={PAGES.Tour} key={decodeURIComponent(param.split('?')[0])} />{/key}

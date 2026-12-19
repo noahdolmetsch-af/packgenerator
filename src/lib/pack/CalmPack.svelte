@@ -79,8 +79,10 @@
   import { packSteps } from '../trips.js';
   import { missingOf, missingText } from '../touren/tourstep.js';
   // Klick-Rundgang H33 (parked until Noah's OK): an empty list offers a template's list in one tap
-  import { tripFromTemplate, tplDomain } from '../templates.js';
+  import { tripFromTemplate, tplDomain, templateEntries } from '../templates.js';
   import { domainOf } from '../domains.js';
+  import { startersFor } from '../startlists.js';
+  import { askStarters } from './starteroffen.svelte.js';
   import { SETS_KEY } from '../sets.js';
   import { db } from '../db.js';
   import BagShot from './BagShot.svelte'; // K1 «Taschen-Fotos»: one photo per bag
@@ -161,7 +163,8 @@
   });
   const tpl = $derived(templates.find((x) => x.id === trip.templateId) ?? null);
   // H33: the template of this area that an empty list can take over (the trip's own template first).
-  const example = $derived(fixed || trip.entries.length || !onlist ? null : [tpl, ...templates].find((x) => x && !x.archivedAt && tplDomain(x) === domainOf(trip)) ?? null);
+  // Klicktest A1: an example that gives nothing from your gear is no example; a sport with a suggestion list shows that instead.
+  const example = $derived(fixed || trip.entries.length || !onlist ? null : [tpl, ...templates].find((x) => x && !x.archivedAt && tplDomain(x) === domainOf(trip) && (!startersFor(domainOf(trip)).length || templateEntries(x, items, []).length)) ?? null);
   async function useExample() {
     const from = $state.snapshot(example);
     if (!from) return;
@@ -603,11 +606,11 @@
           <!-- v0.127.0 A-U2: the one empty building block -->
           <section class="empty-list" aria-labelledby="empty-list-h">
             {#if fixed}<Empty level={3} headId="empty-list-h" title={t('No packing list for this trip.')} text={t('It was ridden without a list from the app. Reopen it to add one.')} action={{ label: t('Reopen'), onclick: actions.reopen }} />
-            {:else}<Empty level={3} headId="empty-list-h" title={t('Your packing list is still empty.')} text={items.length ? t('Pick what you take along from your gear.') : t('Add your first item here; it goes into your gear for every next trip.')} action={{ label: t('Add gear'), onclick: () => show('add') }} action2={example ? { label: t('Use example list'), onclick: useExample } : null} />{/if}
+            {:else}<Empty level={3} headId="empty-list-h" title={t('Your packing list is still empty.')} text={items.length ? t('Pick what you take along from your gear.') : t('Add your first item here; it goes into your gear for every next trip.')} action={{ label: t('Add gear'), onclick: () => show('add') }} action2={example ? { label: t('Use example list'), onclick: useExample } : startersFor(domainOf(trip)).length ? { label: t('See the suggestion list'), onclick: askStarters } : null} />{/if}
           </section>
         {/if}
         <div class="bag-groups blist" class:cols={!phone.matches}>
-          {#if worn.n}<WornCard {worn} {itemsById} {reasons} totalG={stats?.onMeG ?? null} range={swapRange} {wardrobeHref} onswap={(entry, item) => (swapping = { entry, item })} />{/if}
+          {#if worn.n}<WornCard {worn} {itemsById} {reasons} totalG={stats?.onMeG ?? null} range={swapRange} {wardrobeHref} readonly={fixed} onreopen={actions.reopen} onswap={(entry, item) => (swapping = { entry, item })} />{/if}
           {#each groups as group (group.key)}
             {@const Icon = icon(group)}
             {@const full = litresOver(group)}
@@ -734,7 +737,7 @@
     {#if bikeTrip}<RecipePick {trip} {fixed} />{/if}
     <!-- Tourenplanung (Noah 30.11.2026 «4a»): «Ready to go?» (Tour-Ampel, Noah 05.11.2026 Touren 3a) is the last of the five questions, at the end of the page;
          how far it is stands as a mark in the row of chips at the top. The sentence «Alles bleibt änderbar» stays inside it (Noah 24.11.2026 «1-5a») -->
-    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} open={ampelOpen} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
+    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} open={ampelOpen} ontemplate={bikeTrip ? actions.template : null} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
     <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day -->
     <TipLine page="pack" name={t('Pack')} />
     <PackMore {trip} {jumpBefore} weather={gWeather} before={gBefore} others={gOthers} easier={gEasier} learn={gLearn} />
