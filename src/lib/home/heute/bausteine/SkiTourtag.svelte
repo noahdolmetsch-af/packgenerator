@@ -43,7 +43,7 @@
     <a class="btn hi go" href={step.href} data-tourtag-go={step.key}>{t(step.label)}</a>
     <p class="fine">
       {t('Only your own entries, no judgement.')}
-      {#each CALLS as c (c.key)}{' · '}<a href={`tel:${c.number}`}><Phone size={12} aria-hidden="true" />{t(c.label)}</a>{/each}
+      {#each CALLS as c (c.key)}{' · '}<a href={`tel:${c.number}`}><Phone size={14} aria-hidden="true" />{t(c.label)}</a>{/each}
     </p>
   </section>
 {/if}
