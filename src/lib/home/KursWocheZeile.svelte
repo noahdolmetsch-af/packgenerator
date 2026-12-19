@@ -28,7 +28,7 @@
 
 {#if satz}
   <a class="kw" href="#/kurse" data-kurs-woche-heute data-art={satz.art}>
-    <TrendingUp size={18} aria-hidden="true" />
+    <TrendingUp size={20} aria-hidden="true" />
     <span class="tx"><small>{t('Kursblick')} · {satz.kopf}</small><b>{satz.text}</b></span>
     <ChevronRight class="chev" size={16} aria-hidden="true" />
   </a>
@@ -42,7 +42,7 @@
     min-height: var(--row);
     padding: 8px 14px;
     border: 1px solid var(--card-line);
-    border-radius: 14px;
+    border-radius: var(--r-3);
     background: var(--paper);
     color: var(--ink);
     text-decoration: none;
