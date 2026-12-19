@@ -3,7 +3,7 @@ export default {
   title: 'Clearer week, better search',
   lead: 'A walk through the whole app as a user: the time away in «This week» now says what it is, and the search finds more of what people type.',
   points: [
-    { text: 'In «This week», the line with the palm tree now starts with the word «Away» before the days, so you know what the days mean', go: null },
+    { text: 'In «This week», the line with the palm tree now starts with the word «Away» before the days, so you know what the days mean', go: { href: '#/week' } },
     { text: 'The search now finds «holiday» when you type «urlaub», the light and dark colours when you type «dunkelmodus», and the breakdown help when you type «reifen wechseln»', go: null },
   ],
   small: [],
