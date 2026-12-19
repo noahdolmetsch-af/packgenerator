@@ -8,7 +8,7 @@ export default {
   '40–45°': '40–45°',
   'over 45°': 'über 45°',
   'of {total} are steeper than 30°': 'von {total} sind steiler als 30°',
-  'steepest spot {deg}°': 'steilste Stelle {deg}°',
+  'steepest single spot {deg}°': 'steilste einzelne Stelle {deg}°',
   'Avalanches can release on slopes from about 30°. A model of swisstopo with a 20 m grid, not a measurement: the slope on the spot can differ.': 'Lawinen können ab etwa 30° Neigung anbrechen. Ein Modell von swisstopo mit 20 m Raster, keine Messung: die Neigung im Gelände kann abweichen.',
   'The steepness could not be loaded. Try again with the internet.': 'Die Steilheit konnte nicht geladen werden. Versuche es mit Internet noch einmal.',
   'Avalanche problems': 'Lawinenprobleme',
