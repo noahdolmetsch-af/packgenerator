@@ -42,6 +42,11 @@
   const sun = $derived(trip?.startDate ? daylight(trip.startDate, null) : null);
   // Noah 19.12.2026 «1-5a», Frage 5: the page by time. «Am Vorabend» is one closed row until the bulletin of the evening before (17:00) or until something is in it.
   const eveOpen = $derived(trip ? eveningOpen(trip.startDate, new Date(), plan) : false);
+  // once open it stays open (taking the last problem away must not close the row under the finger)
+  let eveKept = $state(false);
+  $effect(() => {
+    if (eveOpen) eveKept = true;
+  });
   const routeLine = $derived(Array.isArray(trip?.route?.line) && trip.route.line.length > 1 ? trip.route.line : null);
   /** The day of the tour: a tour made from a suggestion starts on the next weekend, here it is changed (with Undo). */
   function changeDay(day) {
@@ -112,7 +117,7 @@
     </div>
 
     <p class="when" data-when="evening">{t('The evening before (from 17:00)|skiplan')}</p>
-    <details class="eve" open={eveOpen} data-evening>
+    <details class="eve" open={eveOpen || eveKept} ontoggle={(e) => { if (e.currentTarget.open) eveKept = true; }} data-evening>
       <KlappZeile class="surf sk-pad eve-row" data-evening-row>{t('Avalanche danger, problems, before the tour')}</KlappZeile>
       <div class="sk-cols eve-body">
         <div class="col">
