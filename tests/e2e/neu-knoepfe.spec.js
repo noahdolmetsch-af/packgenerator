@@ -6,7 +6,7 @@
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
 import { settle } from './settle.js';
-import { WHATS_NEW } from '../../src/lib/whatsnew-full.js';
+import { WHATS_NEW, DE_OLDER } from '../../src/lib/whatsnew-full.js';
 import { GO } from '../../src/lib/know/newsgo-map.js';
 
 // the specs cannot load know/newsgo.js (it reads the catalogue, which needs the Svelte runtime): the same rule in short
@@ -99,4 +99,27 @@ test('a line of an older update opens its page and says New here', async ({ page
   await expect(page.locator('.spot-note')).toBeVisible({ timeout: 5000 });
   if (first && typeof first.g === 'object' && first.g.href && first.g.href !== '#/me/news') expect(await page.evaluate(() => location.hash)).toContain(first.g.href.replace(/\?.*$/, ''));
   expect(row).toBeTruthy();
+});
+
+// Noah 19.12.2026 «a» (die genaue Stelle für die Oktober-Neuigkeiten): a line of a hand-numbered update (0.1 to 0.234) with a place line
+// opens its page and says, in German, where the new thing is (the test step written for it at the time, know/newsgo-map.js)
+test('a line of an October update says in German where the new thing is', async ({ page, context }, info) => {
+  await start(page, context, info);
+  let entry = null;
+  let line = null;
+  for (const e of WHATS_NEW.filter((x) => !x.id)) {
+    line = [...e.points, ...(e.small ?? [])].find((p) => GO[p.text]?.where && DE_OLDER[GO[p.text].where] && DE_OLDER[p.text]);
+    if (line) { entry = e; break; }
+  }
+  expect(entry, 'an October update with a place line').toBeTruthy();
+  const g = GO[line.text];
+  await page.evaluate(([c]) => localStorage.setItem('wasneu.mute', c), [CURRENT]);
+  await page.goto('./#/me/news');
+  await page.reload();
+  await settle(page);
+  await page.locator('.wn-vfind input').fill(entry.version);
+  await page.locator(`[data-row="${entry.version}"]`).first().click();
+  await page.locator('.wn-vopen').getByRole('link', { name: DE_OLDER[line.text], exact: false }).first().click();
+  await expect(page.locator('[data-spot-note]').first()).toContainText(DE_OLDER[g.where].slice(0, 40), { timeout: 5000 });
+  expect(await page.evaluate(() => location.hash)).toContain(g.href.replace(/\?.*$/, ''));
 });

@@ -12,9 +12,13 @@ PR 2487 · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle r
 - Nach dem Tippen steht immer die Zeile «Neu hier: …» mit dem Satz der Neuigkeit, auch bei Zielen, die nur eine Seite nennen (`src/lib/know/newsRun.js`).
 - 9 Neuigkeiten haben bewusst keine Stelle (ein Test, eine Seite, die es nicht mehr gibt, nichts Sichtbares): sie tragen in ihrer Datei die Zeile `// Ohne Stelle: <Grund>`.
 - `tests/newsgo.test.js` prüft jetzt: jede Neuigkeits-Datei hat ein Ziel oder sagt «Ohne Stelle»; die Zeilen der älteren Versionen werden gegen die ganze Liste geprüft (vorher nur gegen die zehn neuesten).
-- Zweite Etappe: 253 Neuigkeiten führten nur auf eine Seite. Wo ihr erster Testschritt die Stelle nennt («Öffne Touren › …»), steht er jetzt als Ortszeile beim Tippen (12 Dateien in `src/lib/news/`, 27 Zeilen in `GO`). Die Testschritte der ältesten Versionen haben noch kein Deutsch, dort bleibt es bei der Seite und der Zeile «Neu hier: …».
-- Noch offen: die rund 230 Neuigkeiten aus der Zeit vor Version 0.232 (Oktober 2026, noch von Hand nummeriert) führen auf ihre Seite, aber noch nicht auf einen leuchtenden Punkt; viele der Stellen wurden seither umgebaut.
-
+- Zweite Etappe: 253 Neuigkeiten führten nur auf eine Seite. Wo ihr erster Testschritt die Stelle nennt («Öffne Touren › …»), steht er jetzt als Ortszeile beim Tippen (12 Dateien in `src/lib/news/`).
+- Dritte Etappe (Noah 19.12.2026 «a»: die Oktober-Neuigkeiten vor Version 0.232, von Hand nummeriert, 849 Zeilen): alle Zeilen durchgesehen.
+  - 55 Zeilen führen jetzt zur Funktion von heute (`features.js`): ihr Ort wandert mit, wenn die App umgebaut wird.
+  - 134 Zeilen sagen beim Tippen auf Deutsch, wo die Neuerung steht: der Testschritt, der damals für genau diese Zeile geschrieben wurde. Ein Schritt gehört nur der Zeile, zu der er am besten passt; Schritte mit Namen, die es in der App nicht mehr gibt, fallen weg.
+  - Das Deutsch dieser Schritte steht in `src/lib/whatsnew-alt-de.js` und lädt mit der Liste aller Versionen. `tests/newsgo.test.js` und der Klicktest `tests/e2e/ausprobieren.spec.js` lesen es jetzt auch von dort (vorher hätte der Klicktest diese Zeilen auf Englisch gesucht).
+  - Die übrigen Zeilen mit Seite öffnen ihre Seite und sagen «Neu hier: …». Rund 130 Zeilen ohne eigene Seite (z. B. «Neue Versionen kommen schneller», Fehlerseite) bekommen keinen geratenen Link: ein falscher Link wäre schlechter als keiner.
+  - Ein vorheriger Versuch mit «immer der erste Testschritt» gab falsche Ortszeilen (z. B. «Tour vorbereiten» zeigte den Schritt von «Touren nebeneinander»); er ist ersetzt.
 ## Was fällt weg oder rutscht tiefer
 - «Ausprobieren» / «Zeig mir» bei Neuigkeiten ohne Stelle (sie führten nirgends hin; vorher in der Liste nur auf die Seite «Was ist neu»).
 
@@ -30,6 +34,7 @@ PR 2487 · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle r
 - keine Änderung
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
+0. Ich › Was ist neu › Suche «0.220»: «Velo-Jahresrückblick» antippen: Velos › Pflege › Jahresrückblick öffnet sich, unten steht, wo er ist.
 1. Ich › Was ist neu: unter der neuesten Neuigkeit steht «Ausprobieren» nur, wenn sie eine Stelle hat; ein Tipp führt dorthin.
 2. «So testest du es» öffnet die Schritte weiter unten.
 3. Nach dem nächsten Update: im Fenster «Neu seit deinem letzten Besuch» steht «Zeig mir» nur bei Neuigkeiten mit Stelle.

@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NEWS, NEWS_DE } from '../src/lib/news/index.gen.js';
-import { WHATS_NEW } from '../src/lib/whatsnew-full.js';
+import { WHATS_NEW, DE_OLDER } from '../src/lib/whatsnew-full.js';
 import { GO } from '../src/lib/know/newsgo-map.js';
 import { goOf, isExact, hrefOf, tryOf } from '../src/lib/know/newsgo.js';
 import { FEATURE } from '../src/lib/features.js';
@@ -11,10 +11,14 @@ import { DAYS } from '../src/lib/play.js';
 import DE from '../src/lib/i18n/de/index.js';
 
 const de = { ...DE, ...NEWS_DE };
+// the lines of the hand-numbered versions show only in the list of all versions, which loads their German (whatsnew-all.js addDe):
+// a place line of newsgo-map.js may take its German from there
+const deOlder = { ...de, ...DE_OLDER };
+const DE_NEW = de;
 const own = (s) => String(s).replace(/\|.*$/, '');
 
 /** The problems of one target (an empty list when it is fine). */
-function wrong(g) {
+function wrong(g, de = DE_NEW) {
   if (g === null) return [];
   if (typeof g === 'string') return FEATURE[g] ? [] : [`no function ${g} in features.js`];
   const bad = [];
@@ -64,7 +68,7 @@ describe('older versions: newsgo-map.js', () => {
     expect(Object.keys(GO).filter((k) => !texts.has(k))).toEqual([]);
   });
   it('every target is well formed', () => {
-    const bad = Object.entries(GO).flatMap(([k, g]) => wrong(g).map((w) => `${k}: ${w}`));
+    const bad = Object.entries(GO).flatMap(([k, g]) => wrong(g, deOlder).map((w) => `${k}: ${w}`));
     expect(bad).toEqual([]);
   });
 });
