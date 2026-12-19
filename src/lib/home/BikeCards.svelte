@@ -8,8 +8,6 @@
   import { bikesHash } from '../bikes.js';
   import { readyLight, quickHints, LIGHT_WORD } from '../quickcare.js';
   import { hubBike, openIdeas, IDEAS_KEY } from '../hubs.js';
-  import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
-  import MessenDialog from '../bikes/MessenDialog.svelte'; // «Werte messen» W5 + W6
   import { bikeBirthdays } from './geburtstag.js';
   import { t, tn, num } from '../i18n.svelte.js';
 
@@ -107,9 +105,9 @@
       <p class="saved" role="status">{t(savedText[saved.kind])} <a href={savedHref(saved)} onclick={() => saved.kind === 'idea' && wantIdeas()}>{t('Open')}</a></p>
     {/if}
   </section>
-  {#if messen}<MessenDialog kind={messen} bikeId={hubBike(next, bikes)} onclose={() => (messen = null)} />{/if}
+  {#if messen}{#await import('../bikes/MessenDialog.svelte') then { default: MessenDialog }}<MessenDialog kind={messen} bikeId={hubBike(next, bikes)} onclose={() => (messen = null)} />{/await}{/if}
   {#if dialog}
-    <BikeQuickDialog kind={dialog} {bikes} bikeId={hubBike(next, bikes)} tripId={next?.id ?? null} onsaved={done} onclose={() => (dialog = null)} />
+    {#await import('../hubs/BikeQuickDialog.svelte') then { default: BikeQuickDialog }}<BikeQuickDialog kind={dialog} {bikes} bikeId={hubBike(next, bikes)} tripId={next?.id ?? null} onsaved={done} onclose={() => (dialog = null)} />{/await}
   {/if}
 {/if}
 
