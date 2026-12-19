@@ -2,7 +2,7 @@
 export default {
   title: 'Analyse opens faster',
   lead: 'Auswerten › Analyse works out your readiness for every day of the year much quicker.',
-  points: [{ text: 'Auswerten › Analyse: the page stops stuttering when it opens, the numbers are the same', go: { href: '#/auswerten/analyse' } }],
+  points: [{ text: 'Auswerten › Analyse: the page stops stuttering when it opens, the numbers are the same', go: { href: '#/auswerten/analyse', where: 'Open Auswerten › Analyse: the tiles show up and scrolling is smooth right away.' } }],
   small: [{ box: 'new', text: 'Nothing looks different: only the calculation behind the readiness is lighter' }],
   test: ['Open Auswerten › Analyse: the tiles show up and scrolling is smooth right away.', 'Open a readiness tile: the values and the chart are as before.'],
   since: [],

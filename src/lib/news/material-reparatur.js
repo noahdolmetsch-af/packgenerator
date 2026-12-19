@@ -3,11 +3,11 @@ export default {
   title: 'Material: five faults from the click test repaired',
   lead: 'A thing now opens at its top, the bar for selecting no longer covers the side bar, and the menu of a row can change and copy.',
   points: [
-    { text: 'Tap a thing in Gear: its window starts at the name, not scrolled down', go: { href: '#/gear' } },
-    { text: '••• on a row: Change, Copy, Assign … in the order of the other menus', go: { href: '#/gear' } },
+    { text: 'Tap a thing in Gear: its window starts at the name, not scrolled down', go: { href: '#/gear', where: 'Open Gear and tap any thing: the window shows the name and the weight at the top.' } },
+    { text: '••• on a row: Change, Copy, Assign … in the order of the other menus', go: { href: '#/gear', where: 'Open Gear and tap any thing: the window shows the name and the weight at the top.' } },
   ],
   small: [
-    { box: 'fixed', text: 'Select on a computer: the bar at the bottom stays next to the side bar', go: { href: '#/gear' } },
+    { box: 'fixed', text: 'Select on a computer: the bar at the bottom stays next to the side bar', go: { href: '#/gear', where: 'Open Gear and tap any thing: the window shows the name and the weight at the top.' } },
     { box: 'fixed', text: 'A thing saved from a photo says «under No category» like everywhere else', go: null },
   ],
   test: ['Open Gear and tap any thing: the window shows the name and the weight at the top.', 'Tap ••• on a row: «Change» and «Copy» are the first two lines. «Copy» opens a new thing with the same values; nothing is made until «Save».', 'On a computer tap «Select»: the bar at the bottom starts right of the side bar.'],

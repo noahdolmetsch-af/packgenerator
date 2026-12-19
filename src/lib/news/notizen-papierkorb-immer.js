@@ -2,7 +2,7 @@
 export default {
   title: 'Trash always in Notes',
   lead: 'Without notes the trash link stays there.',
-  points: [{ text: 'Plan › Notes: «Trash · empty» under the empty page', href: '#/notes', go: null }],
+  points: [{ text: 'Plan › Notes: «Trash · empty» under the empty page', href: '#/notes', go: { href: '#/notes' } }],
   test: ['Open Plan › Notes without notes: under the empty page «Trash · empty» shows.', 'Tap it: the trash opens and says it is empty.'],
   de: {
     'Trash always in Notes': 'Papierkorb immer in Notizen',

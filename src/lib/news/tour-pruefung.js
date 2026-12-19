@@ -3,9 +3,9 @@ export default {
   title: 'Long night ride: route, bags, light and food',
   lead: 'The tour page of a long ride into the night checks the route, the bags, your lights and the food.',
   points: [
-    { text: 'The map names start and finish and shows every real climb (4 % or more on average) as a numbered dot; a tap opens it with bottom height, riding time and fountains', go: null },
-    { text: 'A bottle cage with more than 6 things asks for a bag, and the light hint counts the dark hours against your lights', go: null },
-    { text: 'A line under the packing list gives the carbohydrates and water of your food plan for the riding hours', go: null },
+    { text: 'The map names start and finish and shows every real climb (4 % or more on average) as a numbered dot; a tap opens it with bottom height, riding time and fountains', go: { href: '#/pack' } },
+    { text: 'A bottle cage with more than 6 things asks for a bag, and the light hint counts the dark hours against your lights', go: { href: '#/pack' } },
+    { text: 'A line under the packing list gives the carbohydrates and water of your food plan for the riding hours', go: { href: '#/pack' } },
   ],
   test: ['Open a planned tour with a GPX route: the map names start and finish and shows a numbered dot for every climb; tap a dot and the climb opens below.', 'On a long ride into the night read the hint «You ride after sunset»: it names the dark hours and each of your lights with «lasts» or «does not last»; many things in one bottle cage ask for a bag.', 'Under the packing list read the food line: carbohydrates with your products and the litres of water for the riding hours.'],
   de: {

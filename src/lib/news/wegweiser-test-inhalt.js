@@ -1,4 +1,5 @@
 // «Wegweiser statt Katalog» PR 24: a test checks the content of every function (what for, steps, example, good to know). Nothing visible changes.
+// Ohne Stelle: ein Test für Hilfetexte, an der App ändert sich nichts
 export default {
   title: 'A check for the help texts',
   lead: 'Nothing changes in the app: a test now checks that every function says what it is for and how it works.',

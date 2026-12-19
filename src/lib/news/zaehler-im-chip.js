@@ -3,7 +3,7 @@ export default {
   title: 'Count in the chosen chip',
   lead: 'The small number in the chosen chip is readable again.',
   points: [
-    { text: 'The count in the chosen chip (for example in Neuland) no longer gets lost in the dark fill', go: null },
+    { text: 'The count in the chosen chip (for example in Neuland) no longer gets lost in the dark fill', go: { href: '#/neuland' } },
   ],
   small: [],
   test: [

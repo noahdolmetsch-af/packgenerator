@@ -3,8 +3,8 @@ export default {
   title: 'One next step for each tour',
   lead: 'Heute, Tours and the tour page now say the same thing about what comes next.',
   points: [
-    { text: 'The button on the tour page and on the cards of Tours says «Go on with …» and names the next open step of the tour path, like «My tour» on Heute', go: null },
-    { text: 'The step opens its own place: route, weather and the other rows of the tour page jump to their card, packing opens the packing list', go: null },
+    { text: 'The button on the tour page and on the cards of Tours says «Go on with …» and names the next open step of the tour path, like «My tour» on Heute', go: { href: '#/trips' } },
+    { text: 'The step opens its own place: route, weather and the other rows of the tour page jump to their card, packing opens the packing list', go: { href: '#/trips' } },
   ],
   test: ['Open Tours: the card of a planned tour says «Go on with …» and names the same step as the card «My tour» on Heute.', 'Open the same tour: the main button below the title says the same words; a tap leads to the card or the page of that step.'],
   de: {

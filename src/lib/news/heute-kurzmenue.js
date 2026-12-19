@@ -3,8 +3,8 @@ export default {
   title: 'A short menu on every part of Today',
   lead: 'Press a card for a moment and move or hide it, without opening the long list.',
   points: [
-    { text: 'Once you have your own order, a right click (computer) or a long press (phone) on a card of Today opens a short menu: up, down, to the very top, hide', go: null },
-    { text: '«Move …» in that menu opens the whole list «Arrange Today» with the sizes', go: null },
+    { text: 'Once you have your own order, a right click (computer) or a long press (phone) on a card of Today opens a short menu: up, down, to the very top, hide', go: { href: '#/' } },
+    { text: '«Move …» in that menu opens the whole list «Arrange Today» with the sizes', go: { href: '#/' } },
   ],
   small: [],
   test: [

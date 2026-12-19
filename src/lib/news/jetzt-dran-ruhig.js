@@ -2,10 +2,10 @@
 export default {
   title: 'Up now: only what is urgent',
   lead: 'The tile «Up now» counts and shows only what is due. Calm hints wait in a folded line below.',
-  points: [{ text: 'The calm hints (care outlook, weighing, unused parts, tidy-up) sit under «Good to know · N»', go: null }],
+  points: [{ text: 'The calm hints (care outlook, weighing, unused parts, tidy-up) sit under «Good to know · N»', go: { href: '#/' } }],
   small: [
-    { box: 'nicer', text: 'The number at the top of «Up now» counts only the urgent rows', go: null },
-    { box: 'new', text: 'When nothing is urgent, «Up now» says so and keeps the folded hints', go: null },
+    { box: 'nicer', text: 'The number at the top of «Up now» counts only the urgent rows', go: { href: '#/' } },
+    { box: 'new', text: 'When nothing is urgent, «Up now» says so and keeps the folded hints', go: { href: '#/' } },
   ],
   test: [
     'Open Today: the rows under «Jetzt dran» all have a red, amber or blue dot, and the number matches them.',

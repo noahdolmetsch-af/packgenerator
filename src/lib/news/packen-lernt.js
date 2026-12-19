@@ -3,9 +3,9 @@ export default {
   title: 'Packing learns',
   lead: 'At the top of the packing list a card suggests what to leave out and what to take along, learned from your last trips of the same kind.',
   points: [
-    { text: 'What was not used on 3 trips of the same kind in a row can be left out, from 20 g, with the reason and the weight; «Leave out» or «Keep»', go: null },
-    { text: 'What was missing on 2 of the last 3 trips of the same kind can be taken along with one tap; «No» hides it', go: null },
-    { text: 'Nothing changes by itself, and every change offers «Undo» for 8 seconds. The old «Ballast» line under Plan is part of the card now', go: null },
+    { text: 'What was not used on 3 trips of the same kind in a row can be left out, from 20 g, with the reason and the weight; «Leave out» or «Keep»', go: { href: '#/pack' } },
+    { text: 'What was missing on 2 of the last 3 trips of the same kind can be taken along with one tap; «No» hides it', go: { href: '#/pack' } },
+    { text: 'Nothing changes by itself, and every change offers «Undo» for 8 seconds. The old «Ballast» line under Plan is part of the card now', go: { href: '#/pack' } },
   ],
   test: ['Open a trip whose last three trips of the same kind did not use the same item (for example one day long): the card «Packing learns» stands at the top of the packing list.', 'Tap «Leave out»: the item leaves the list and the line says how much lighter it is; «Undo» brings it back.'],
   de: {

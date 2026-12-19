@@ -3,9 +3,9 @@ export default {
   title: 'A clearer first start',
   lead: 'The first start of the app now says what to do next, remembers «Later» and leads from step to step.',
   points: [
-    { text: 'While the app is new, «Start here» stands right under the greeting; the idea row and the goal cards wait until you have a trip or gear', go: null },
-    { text: 'The welcome window asks what brings you here; «Later» rests for 3 days, and after the examples a button «See the example trip ›» opens them', go: null },
-    { text: '«Continue to step 2» opens the gear page, «Continue to step 3» opens the new trip', go: null },
+    { text: 'While the app is new, «Start here» stands right under the greeting; the idea row and the goal cards wait until you have a trip or gear', go: { href: '#/' } },
+    { text: 'The welcome window asks what brings you here; «Later» rests for 3 days, and after the examples a button «See the example trip ›» opens them', go: { href: '#/' } },
+    { text: '«Continue to step 2» opens the gear page, «Continue to step 3» opens the new trip', go: { href: '#/' } },
   ],
   small: [],
   test: [

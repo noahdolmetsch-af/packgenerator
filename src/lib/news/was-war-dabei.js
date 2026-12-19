@@ -3,9 +3,9 @@ export default {
   title: 'What was along',
   lead: 'Every trip now has a page that shows all the gear that was along, with the small photos. And every item tells you on which trips it was along.',
   points: [
-    { text: 'New page «What was along»: the gear of a trip by bag, as tiles with the photo (without a photo the name and the category symbol)', go: null },
-    { text: 'In an item: the row «Along on trips» lists every trip with its date and whether you used it', go: null },
-    { text: 'Open the page from the debrief, at «Packing list, as packed»', go: null },
+    { text: 'New page «What was along»: the gear of a trip by bag, as tiles with the photo (without a photo the name and the category symbol)', go: { href: '#/debrief' } },
+    { text: 'In an item: the row «Along on trips» lists every trip with its date and whether you used it', go: { href: '#/debrief' } },
+    { text: 'Open the page from the debrief, at «Packing list, as packed»', go: { href: '#/debrief' } },
   ],
   test: [
     'Open a saved debrief and tap «What was along» at «Packing list, as packed»: the page shows the gear of the trip by bag, items you did not use are marked.',

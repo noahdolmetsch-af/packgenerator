@@ -2,7 +2,7 @@
 export default {
   title: 'The number in «What you need today» stays visible',
   lead: 'With a long bike name the chip under «Tick off today» cut off the number. Now only the name is shortened.',
-  points: [{ text: 'A long bike name no longer hides «5 due» in the chip «What you need today»', go: null }],
+  points: [{ text: 'A long bike name no longer hides «5 due» in the chip «What you need today»', go: { href: '#/' } }],
   test: [
     'Give a bike a long name (for example «Gravelbike Carbon Rennversion») that has care due, and open Today.',
     'The chip under «Tick off today» shows the shortened name with «…», and the number («5 due») stays fully visible.',

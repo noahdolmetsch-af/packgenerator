@@ -2,7 +2,7 @@
 export default {
   title: 'Page titles look the same',
   lead: 'Every page title now has the same size and weight, and the cards on a few pages share one corner.',
-  points: [{ text: 'The title of Week, Notes, Meditation, Timer and other pages is as big as on Touren and Velos', go: null }],
+  points: [{ text: 'The title of Week, Notes, Meditation, Timer and other pages is as big as on Touren and Velos', go: { href: '#/week' } }],
   small: [{ box: 'new', text: 'Cards that had their own corner now use the one of the app' }],
   test: [
     'Open Plan › Week and Touren one after the other: the two titles have the same size.',

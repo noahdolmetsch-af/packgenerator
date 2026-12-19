@@ -3,9 +3,9 @@ export default {
   title: 'Questions after the ride: later, from the file, as a picture',
   lead: 'Three short questions after 1 day, 1 week and 1 month, a question from the temperature of the ride file, and a mini report as a picture.',
   points: [
-    { text: 'The debrief of a trip has «Later, three questions each»: every stage waits until its day, every answer is optional and can be changed', go: null },
-    { text: 'On a ride page «Learnings from this ride» asks «3 h below 5 °C. Did you freeze?» (or «Did you drink enough?» in the heat) when the file has the temperature; «Yes, remember» keeps a rule for the next packing', go: null },
-    { text: 'In «After the race» the box «Race report» has «Mini report as a picture»: the line of the race, km, metres up, riding time and days; share or save it', go: null },
+    { text: 'The debrief of a trip has «Later, three questions each»: every stage waits until its day, every answer is optional and can be changed', go: { href: '#/debrief' } },
+    { text: 'On a ride page «Learnings from this ride» asks «3 h below 5 °C. Did you freeze?» (or «Did you drink enough?» in the heat) when the file has the temperature; «Yes, remember» keeps a rule for the next packing', go: { href: '#/debrief' } },
+    { text: 'In «After the race» the box «Race report» has «Mini report as a picture»: the line of the race, km, metres up, riding time and days; share or save it', go: { href: '#/debrief' } },
   ],
   test: [
     'Open the debrief of a trip that is over and scroll to «Later, three questions each».',

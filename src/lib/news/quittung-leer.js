@@ -2,10 +2,10 @@
 export default {
   title: 'No empty notes',
   lead: 'A quick note with only «Workshop receipt:» and nothing after it is not saved any more.',
-  points: [{ text: 'Today no longer shows a learning that is only a label like «Workshop receipt:»', go: null }],
+  points: [{ text: 'Today no longer shows a learning that is only a label like «Workshop receipt:»', go: { href: '#/inbox' } }],
   small: [
-    { box: 'fixed', text: 'A new note for a receipt waits for your words or a photo before it is saved', go: null },
-    { box: 'new', text: 'Old empty learnings stay in the list of learnings, where you can delete them', go: null },
+    { box: 'fixed', text: 'A new note for a receipt waits for your words or a photo before it is saved', go: { href: '#/inbox' } },
+    { box: 'new', text: 'Old empty learnings stay in the list of learnings, where you can delete them', go: { href: '#/inbox' } },
   ],
   test: [
     'Open New › Note + photo, choose «Workshop receipt» and tap «Save» without writing more: it asks for a few words or a photo.',

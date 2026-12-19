@@ -2,7 +2,7 @@
 export default {
   title: 'Backup file before every update',
   lead: 'After an update the app also saves a backup file in your downloads folder.',
-  points: [{ text: 'Ich › App maintenance: «Also save a backup file before every update» (on, you can switch it off)', go: null }],
+  points: [{ text: 'Ich › App maintenance: «Also save a backup file before every update» (on, you can switch it off)', go: { href: '#/me/data' } }],
   small: [],
   test: ['Open Ich › App maintenance: the switch «Also save a backup file before every update» is on.', 'After the next update the file pack-generator-… .json is in your downloads folder (the browser may ask once).'],
   since: [],

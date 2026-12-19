@@ -1,4 +1,5 @@
 // «Eintragsblock» (Noah 23.11.2026 «1-5 a», Design-Abgleich): the block of one entry, ready for Mein Tag and Heute
+// Ohne Stelle: der Baustein wird erst in späteren Schritten gezeigt
 export default {
   title: 'One look for the entries of your day',
   lead: 'The block of an entry (time, name, tick) now has one look for every kind: sport, date, to-do, trip, bike work, rest and meals.',

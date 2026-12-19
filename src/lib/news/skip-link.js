@@ -3,7 +3,7 @@ export default {
   title: 'Skip to content with the keyboard',
   lead: 'The first Tab key shows a button «Zum Inhalt springen» at the top.',
   points: [
-    { text: 'Press Tab once and a button «Zum Inhalt springen» appears at the top; Enter moves you straight into the page, past the menu and the top bar', go: null },
+    { text: 'Press Tab once and a button «Zum Inhalt springen» appears at the top; Enter moves you straight into the page, past the menu and the top bar', go: { href: '#/' } },
   ],
   small: [],
   test: [
