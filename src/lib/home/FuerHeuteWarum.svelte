@@ -7,11 +7,32 @@
   import { X } from '@lucide/svelte';
   import { MUTS } from '../tag/tageslage.js';
   import { backClose } from '../ui/backclose.js';
-  import { t, num } from '../i18n.svelte.js';
+  import { t, tn, num } from '../i18n.svelte.js';
   import { WORD } from '../auswerten/heute.js';
+  import { tplName } from '../flow/hobby/words.js';
   import '../bikes/velo-dlg.css';
 
-  let { parts = [], azm = null, title = '', mut = 'normal', shift = null, onmut, onforget, onno, onclose } = $props();
+  // ruhe: the calm card of the day (ruhe/anlass.js + uebung.js): { kind, uebung: { tpl, list } }, or null
+  let { parts = [], azm = null, title = '', ruhe = null, mut = 'normal', shift = null, onmut, onforget, onno, onclose } = $props();
+  /** «Why this exercise?» (Noah 19.12.2026 «1a 2a 3a 4b 5b»): the first three exercises for today's reason with what the days named calm showed. */
+  const AFTER = {
+    night: ['after {n} short night', 'after {n} short nights'],
+    hrv: ['after {n} day with a low HRV', 'after {n} days with a low HRV'],
+    pulse: ['after {n} day with a high resting pulse', 'after {n} days with a high resting pulse'],
+    akku: ['after {n} day with a low battery', 'after {n} days with a low battery'],
+    week: ['after {n} busy week', 'after {n} busy weeks'],
+    tour: ['after {n} evening before a tour', 'after {n} evenings before a tour'],
+  };
+  const ruheRows = $derived(
+    (ruhe?.uebung?.list ?? []).slice(0, 3).map(({ tpl, stat }) => ({
+      id: tpl.id,
+      name: tplName(tpl),
+      sub: stat?.n ? tn(stat.n, ...AFTER[ruhe.kind]) : t('not tried yet on such a day'),
+      value: stat?.dN >= 2 ? t('Depth {d}', { d: num(stat.depth) }) : stat?.n ? t('{n} of {m}', { n: num(stat.dN), m: num(2) }) : '',
+      small: stat?.dN >= 2 ? (stat.drop != null ? t('Pulse −{n}', { n: num(Math.round(stat.drop)) }) : '') : stat?.n ? t('still learning') : '',
+      on: tpl.id === ruhe.uebung.tpl.id,
+    })),
+  );
   const MUT_NAME = { careful: 'Careful', normal: 'Normal|mut', bold: 'Bold|mut' };
 
   let dialog;
@@ -59,20 +80,35 @@
       </li>
     {/if}
   </ul>
+  {#if ruhe}
+    <h3 class="sl">{t('Why this exercise?')}</h3>
+    <ul class="rows" data-ruhe-rows>
+      {#each ruheRows as r (r.id)}
+        <li class:on={r.on} data-ruhe-row={r.id}>
+          <span class="nm">{r.name}<small>{r.sub}</small></span>
+          <span class="vl">{r.value}<small>{r.small}</small></span>
+        </li>
+      {/each}
+    </ul>
+    <p class="hint">{t('At most twice a week. The app learns from the depth after a session and the pulse of your watch, never from others.')}</p>
+  {/if}
   <p class="hint">{t('This is a look at your numbers, no diagnosis. It is only a suggestion: you decide.')}</p>
 
-  <h3 class="sl">{t('How bold should it be?')}</h3>
-  <div class="seg" role="radiogroup" aria-label={t('How bold should it be?')} data-fuerheute-mut>
-    {#each MUTS as m (m)}
-      <button type="button" role="radio" aria-checked={mut === m} class="btn sm" class:hi={mut === m} onclick={() => onmut?.(m)} data-fh-mut={m}>{t(MUT_NAME[m])}</button>
-    {/each}
-  </div>
-  <p class="hint">{t('Careful suggests one step calmer, bold one step more. Only for this card.')}</p>
-  {#if shift?.learned}
-    <p class="hint" data-fh-learned>
-      {shift.learned < 0 ? t('Because you noted «Too much for me» twice this week, the card is one step calmer.') : t('Because you noted «Too little for me» twice this week, the card is one step more.')}
-      <button type="button" class="btn btn-link" onclick={() => onforget?.()} data-fh-forget>{t('Forget my notes')}</button>
-    </p>
+  <!-- a calm day does not get bolder or calmer: the slider would change nothing there, so it is not shown -->
+  {#if !ruhe}
+    <h3 class="sl">{t('How bold should it be?')}</h3>
+    <div class="seg" role="radiogroup" aria-label={t('How bold should it be?')} data-fuerheute-mut>
+      {#each MUTS as m (m)}
+        <button type="button" role="radio" aria-checked={mut === m} class="btn sm" class:hi={mut === m} onclick={() => onmut?.(m)} data-fh-mut={m}>{t(MUT_NAME[m])}</button>
+      {/each}
+    </div>
+    <p class="hint">{t('Careful suggests one step calmer, bold one step more. Only for this card.')}</p>
+    {#if shift?.learned}
+      <p class="hint" data-fh-learned>
+        {shift.learned < 0 ? t('Because you noted «Too much for me» twice this week, the card is one step calmer.') : t('Because you noted «Too little for me» twice this week, the card is one step more.')}
+        <button type="button" class="btn btn-link" onclick={() => onforget?.()} data-fh-forget>{t('Forget my notes')}</button>
+      </p>
+    {/if}
   {/if}
 
   <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 3): the card on Heute has one main button and «Nicht jetzt»; «Wrong for me» lives here -->
@@ -99,6 +135,10 @@
   .nm,
   .vl {
     font-weight: 600;
+  }
+  /* the exercise the card names today */
+  li.on .nm {
+    color: var(--hi);
   }
   .vl {
     text-align: right;

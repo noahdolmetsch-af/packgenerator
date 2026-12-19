@@ -31,6 +31,9 @@ async function open(page, context, info, bad, hour = 11) {
   page.on('pageerror', (e) => errors.push(e.message));
   const data = homeFixture();
   Object.assign(data.tables, rows(false));
+  // «Ruhe» (Noah 19.12.2026 «1a 2a 3a 4b 5b», changed on purpose): on a bad day without a meditation the card names a few minutes of calm
+  // (tests/e2e/ruhe-vorschlag.spec.js); a meditation this morning keeps the rest card these tests look at
+  if (bad) data.tables.flowLog = [...(data.tables.flowLog ?? []), { id: `${P}med`, actId: 'meditation', day: TODAY, at: `${TODAY}T06:30:00+02:00`, n: 1, min: 10 }];
   await openHome(page, context, info, { data, hour });
   await settle(page);
   if (bad) {
