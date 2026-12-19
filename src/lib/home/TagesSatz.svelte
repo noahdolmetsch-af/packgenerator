@@ -19,13 +19,10 @@
   import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
   import { toast } from '../flow/ui.svelte.js';
   import ChallengeLine from './ChallengeLine.svelte';
-  import { RUHE_KEY, ruheAnlass, markDay, dayIn } from '../ruhe/anlass.js';
-  import { pickUebung, learned } from '../ruhe/uebung.js';
   import { lowToday } from '../wohl.js';
   import { medQuery } from '../flow/data.svelte.js';
   import { beginMed, tplStart, medTemplates, isMedAct } from '../flow/hobby/medstart.js';
   import { tplName } from '../flow/hobby/words.js';
-  import { readRows } from '../flow/medpuls.js';
   import { ensureMedSeed3, putSetting } from '../flowdb.js';
   import { clockState } from '../flow/ui.svelte.js';
   import { t, num } from '../i18n.svelte.js';
@@ -103,6 +100,10 @@
   const tourTomorrow = $derived(phase0 === 'tomorrow' ? tourOfDay(trips, addDays(today, 1)) : null);
   // «Ruhe» (Noah 19.12.2026 «1a 2a 3a 4b 5b», ruhe/): a clear reason for calm today (or the evening before a tour) names ONE exercise.
   // The meditation data loads only on such a day; the record `ruhe` notes the day, its reason and the exercise named (the app learns from it).
+  // the rule and the choice load with import() (ruhe/heute.js), so the start does not grow; the key is RUHE_KEY of ruhe/anlass.js
+  const RUHE_KEY = 'ruhe';
+  let R = $state(null);
+  let rFail = $state(false);
   const rq = $derived(
     show && loaded
       ? liveQuery(async () => {
@@ -113,37 +114,40 @@
       : null,
   );
   const r0 = $derived($rq ?? null);
+  $effect(() => {
+    if (r0?.actId && !R && !rFail) import('../ruhe/heute.js').then((m) => (R = m)).catch(() => (rFail = true));
+  });
   const ruheArgs = $derived(r0?.actId ? { today, phase: phase0, parts: ready?.parts ?? [], low: lowToday(r0.answers, today), azm, tour: tourTomorrow, rec: r0.rec } : null);
-  const maybe = $derived(ruheArgs ? ruheAnlass(ruheArgs) : null);
+  const maybe = $derived(R && ruheArgs ? R.ruheAnlass(ruheArgs) : null);
   const mq = $derived(maybe ? medQuery(r0.actId, today) : null);
   const md = $derived(mq ? $mq : null);
-  const pq2 = $derived(maybe ? liveQuery(() => readRows(db)) : null);
+  const pq2 = $derived(maybe ? liveQuery(() => R.readRows(db)) : null);
   const medToday = $derived(!!md?.log?.some((e) => e.day === today));
   let seedFail = $state(false);
   // the exercise is chosen only once the three short ones are there, so the first choice is not an old template that then sticks
   const seeded = $derived(!!md?.medSeeded3 || seedFail);
-  const anlass = $derived(md && ruheArgs ? ruheAnlass({ ...ruheArgs, medToday }) : null);
+  const anlass = $derived(R && md && ruheArgs ? R.ruheAnlass({ ...ruheArgs, medToday }) : null);
   $effect(() => {
     // the three short templates come on the first calm day (Noah «3a»), once
     if (anlass && md && !md.medSeeded3) ensureMedSeed3(db, r0.actId).catch(() => (seedFail = true));
   });
   // «Andere Übung» names the next one; the choice is saved for the day, so a reload keeps it (and never moves on by itself)
   let chosen = $state(null);
-  const stats = $derived(anlass && md ? learned({ rec: r0.rec, sessions: md.sessions, pulse: pq2 ? ($pq2 ?? []) : [] }) : new Map());
-  const uebung = $derived(anlass && md && seeded ? pickUebung({ kind: anlass.kind, tpls: medTemplates(md), stats, from: chosen ?? dayIn(r0.rec, today)?.ex ?? null }) : null);
+  const stats = $derived(anlass && md ? R.learned({ rec: r0.rec, sessions: md.sessions, pulse: pq2 ? ($pq2 ?? []) : [] }) : new Map());
+  const uebung = $derived(anlass && md && seeded ? R.pickUebung({ kind: anlass.kind, tpls: medTemplates(md), stats, from: chosen ?? R.dayIn(r0.rec, today)?.ex ?? null }) : null);
   const ruhe = $derived(anlass && uebung ? { ...anlass, uebung, stats } : null);
 
   const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions, tourNext: tourTomorrow, ruhe }) : null);
   // a possible calm day waits for the meditation data, so the card does not first say «Heute erholen» and then change
-  const ruhePending = $derived(!!maybe && (!md || (!!anlass && !seeded)));
+  const ruhePending = $derived((!!ruheArgs && !R && !rFail) || (!!maybe && (!md || (!!anlass && !seeded))));
   const line = $derived(lage && !ruhePending && !isAway(nj.rec, 'fuerHeute', today) && !(lage.card?.kind === 'next-tour' && alreadyShown(tourTomorrow, tourShown)) ? lage.card : null);
   const tomorrow = $derived(lage?.phase === 'tomorrow');
   const isRuhe = $derived(line?.kind === 'ruhe');
   // note the day once it is shown (it counts for «at most twice a week» and the app learns from it), and the exercise named last
   $effect(() => {
-    if (!isRuhe || !ruhe || !r0) return;
-    const d = dayIn(r0.rec, today);
-    if (!d || d.ex !== ruhe.uebung.tpl.id || d.kind !== ruhe.kind) putSetting(db, RUHE_KEY, markDay(r0.rec, today, ruhe.kind, ruhe.uebung.tpl.id)).catch(() => {});
+    if (!isRuhe || !ruhe || !r0 || !R) return;
+    const d = R.dayIn(r0.rec, today);
+    if (!d || d.ex !== ruhe.uebung.tpl.id || d.kind !== ruhe.kind) putSetting(db, RUHE_KEY, R.markDay(r0.rec, today, ruhe.kind, ruhe.uebung.tpl.id)).catch(() => {});
   });
   /** The sentences of the calm card: the reason (one or two), then the exercise. */
   const REASON = { night: 'A short night.', hrv: 'Your HRV is low today.', pulse: 'Your resting pulse is higher than usual.', akku: 'Your battery is low today.', week: 'A busy week is behind you.' };
@@ -227,7 +231,7 @@
     <p class="acts">
       {#if isRuhe}
         <button type="button" class="btn sm hi" onclick={startRuhe} data-fh-go data-ruhe-start={ruhe.uebung.tpl.id}>{running ? t('Open the running session') : t('Start now · {n} min', { n: num(ruhe.uebung.tpl.minutes) })}</button>
-        <button type="button" class="btn btn-link" onclick={() => (chosen = pickUebung({ kind: ruhe.kind, tpls: medTemplates(md), stats, from: ruhe.uebung.tpl.id, skip: 1 })?.tpl.id ?? null)} data-ruhe-other>{t('Other exercise')}</button>
+        <button type="button" class="btn btn-link" onclick={() => (chosen = R.pickUebung({ kind: ruhe.kind, tpls: medTemplates(md), stats, from: ruhe.uebung.tpl.id, skip: 1 })?.tpl.id ?? null)} data-ruhe-other>{t('Other exercise')}</button>
       {:else}
         <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
       {/if}
