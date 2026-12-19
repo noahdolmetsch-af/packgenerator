@@ -343,9 +343,10 @@
             </li>
             {#if byBike}
               <li>
-                <button type="button" class="srow irow" aria-expanded={openMore === 'bike'} onclick={() => toggleMore('bike')}>
+                <!-- «Velo und Taschen» (Noah «5a» 19.12.2026): the bike and its bags for this template, also reached from «My setup» -->
+                <button type="button" class="srow irow" aria-expanded={openMore === 'bike'} onclick={() => toggleMore('bike')} data-tpl-bike>
                   <span class="sib" aria-hidden="true"><Bike size={20} /></span>
-                  <span class="sm"><b>{bike ? bike.name : t('Without bike')}</b><small>{bike ? tn(Object.values(tpl.setup ?? {}).filter(Boolean).length, '{n} bag', '{n} bags') : t('chosen with the trip')}</small></span>
+                  <span class="sm"><b>{t('Bike and bags')}</b><small>{bike ? `${bike.name} · ${tn(Object.values(tpl.setup ?? {}).filter(Boolean).length, '{n} bag', '{n} bags')}` : `${t('Without bike')} · ${t('chosen with the trip')}`}</small></span>
                   <ChevronRight class="schev chev" size={20} aria-hidden="true" />
                 </button>
                 {#if openMore === 'bike'}<div class="inner"><BagSplit {tpl} {items} {setsValue} {bags} {bikes} onchange={edit} /></div>{/if}
